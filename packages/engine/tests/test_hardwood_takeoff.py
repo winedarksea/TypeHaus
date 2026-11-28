@@ -472,7 +472,10 @@ def test_elm_screen_rough_stock_and_rendered_parts_agree(rows, catlin_model_ro):
         assert row["finished_width_in"] == 2.5
         assert row["layup"] == "one board"
         assert row["stock_note"] is None
-    assert cuts["slat"].length.inches == pytest.approx(104.3125)
+    assert cuts["slat"].length.inches == pytest.approx(103.6875)
+    # The screen scribes 1/4" under the living room's resolved ceiling; nothing else grades it.
+    living = next(r for r in catlin_model_ro.rooms if r.tag == "RM-M-LIVING")
+    assert screen.height.meters <= living.clear_height_m - 0.25 * 0.0254 + 1e-9
     parts = model_parts(screen.plan_symbol, *(d.meters for d in screen.footprint),
                         screen.height.meters)
     slats = [part for part in parts if part["size"][0] < 0.1]

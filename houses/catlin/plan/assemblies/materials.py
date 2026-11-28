@@ -294,7 +294,7 @@ MATERIALS = [
              hatch="lumber", density=560.0, color="#bd9975", finish="oak-board",
              species="elm", nominal_quarters=6, milling_profile="S4S",
              requires_custom_milling=True,
-             source="6/4 rough elm (sawn ~1 5/8\" green) dressed to 1\" and ripped to 2 1/2\", one piece per slat or plate. Saw through-and-through; logs bucked 10'-0\" to 10'-6\" for the 104 5/16\" slats. Kiln-dried to 6-8% MC; rift sticks off the board edges, no pith; rip oversize, rest indoors a week or two, then dress; mill ~25% extra and reject any stick that moves. Hardwax oil all faces."),
+             source="6/4 rough elm (sawn ~1 5/8\" green) dressed to 1\" and ripped to 2 1/2\", one piece per slat or plate. Saw through-and-through; logs bucked 10'-0\" to 10'-6\" for the 103 11/16\" slats. Kiln-dried to 6-8% MC; rift sticks off the board edges, no pith; rip oversize, rest indoors a week or two, then dress; mill ~25% extra and reject any stick that moves. Hardwax oil all faces."),
     # The booth's acoustic felt, band 36" to 9'-0" on the south and north walls
     # of RM-M-STUDY-CLOSET. ** NO `species`. ** That one field is the gate on `haus millwork`
     # (takeoff/hardwood.py — "a milling schedule is only about wood"); set it and PET felt is

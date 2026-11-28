@@ -78,7 +78,8 @@ PENINSULA_BACK_PANEL = FurnitureType(
 # ~1/2" to take out bow over the 104" length; the 2 1/2" depth is ripped. Keep 22 slats
 # on the existing 2 3/4" pitch (1 3/4" clear gaps). Visible top and bottom plates use the
 # same stock. Heights allow 1/4" for scribing below the
-# resolved ceiling underside, measured from the finished floor.
+# resolved ceiling underside, measured from the finished floor: gypsum at 107" over the
+# datum, LVP at +1.026", so 105.97" clear (2026-11-27; 106 5/16" was off older planes).
 _SLAT_FINISHED_THICKNESS_IN = 1.0
 _SLAT_DEPTH_IN = 2.5
 _PLATE_FINISHED_THICKNESS_IN = 1.0
@@ -111,8 +112,8 @@ def _slats(tag: str, name: str, width_in: float, height_in: float, slats: int,
 
 
 LIVING_SLATS_FULL = _slats(
-    "FT-LIV-SLAT-ELM-FULL", 'Elm slat partition, 60 1/2 x 2 1/2 x 106 5/16", floor to ceiling',
-    60.5, 106.3125, 22, "One piece, gwb to its west end, south of the north run's end panel.")
+    "FT-LIV-SLAT-ELM-FULL", 'Elm slat partition, 60 1/2 x 2 1/2 x 105 11/16", floor to ceiling',
+    60.5, 105.6875, 22, "One piece, gwb to its west end, south of the north run's end panel.")
 # The seating cantilever's hidden support (notes/kitchen_stock_cabinet_details.md K6). The
 # section is the published hidden flat bar's: Original Granite Bracket and Iron Supports both
 # rate 1/2 x 2 1/2 steel at ~325 lb a bracket; a 1/4 x 3 bar yields near 95 lb on a 12" arm.
