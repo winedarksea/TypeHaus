@@ -219,6 +219,9 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - The laundry pocket door omits the openings the selected LG WashTower requires. The schedule specifies a flush hollow-core slab. LG’s closet-installation detail for this ventless model calls for 48 in² of ventilation opening high and 24 in² low. (Note we probably don't need to detail this, the solid core is fine. The ERV system + undercut should maintain airflow)
 - The north hall linen closet as possible laundry closet (plumbing routing might be awkward)
 
+- Stair lighting to second story, research handrails with built in channels, or easy ways to put channels in wood hand rails. An alternative is skirt lighting with a standard 45-degree V-channel (e.g., Muzata U103) mounted under a trim lip so it throws light out onto the treads, not just straight down the skirt board.
+- Consider using more 'generic' channels like https://www.beeslighting.com/products/diode-led-di-cpchb-scnc-48-48in-sconce-channel-bundle-with-frosted-cover or https://www.wired4signsusa.com/products/up-down-wall-accent-led-light-profile-model-kentucky for sconces in the theater, and also possibly these vertical strips on the east living room wall (rather than ceiling there). The goal is to try and use relatively commodity/cheap channels that still look good.
+
 
 # Project Management
 
