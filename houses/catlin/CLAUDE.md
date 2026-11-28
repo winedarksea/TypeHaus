@@ -273,8 +273,8 @@ not instruction: when it disagrees with this file or the model, it is the one th
   edit disjoint files: `mep_erv_l1` (the system header — the machine, the home-run
   argument, the routing declarations — plus the basement plenums and their six radials),
   `mep_erv_l2` (the two RM-M-MECH plenums, the thirteen FS-S-WEST radials), `mep_erv_l3`
-  (the attic plenum, `EQ-S-ERV-MIX` and the FS-ATTIC radials), `mep_erv_outdoor` (the two
-  north-facade hoods and their wall penetrations), `mep_erv_outdoor_legs`
+  (the attic plenum, `EQ-S-ERV-MIX` and the FS-ATTIC radials), `mep_erv_outdoor` (the west-wall
+  intake and north-wall discharge hoods and their wall penetrations), `mep_erv_outdoor_legs`
   (`DUCTS_ERV_OUTDOOR_LEGS`: `DU-ERV-OA`/`-EA`) and `mep_erv_risers` (`DUCTS_ERV_RISERS`: the
   two chase risers and the level-2 feeds; `EQ-M-ERV-MAN-SUP` is fed from below through
   `FO-M-ERV-SUP-FEED`, note §10.25). `DU-ERV-RISER-SUP`'s foot is one skewed leg 0.17" off
@@ -1053,8 +1053,12 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     piece keeping a hosted opening. Exception: `W-A-STU-W`'s north end dies short into
     `W-A-STU-N`'s face, so `N-A-WW-N` carries `open_end=True`. `RB-HOUSE.bearing_refs`
     names all five segments; `test_ridge_beam_depth.py` pins the tuple.
-  - ERV hoods: NORTH face, intake +5'-0" at x=3'-4" (main), discharge +17'-0" at x=2'-0"
-    (second) — off the attic GABLE (where the leg crossed both gable windows' ROs) and, since
+  - ERV hoods: the DISCHARGE is on the NORTH face, +17'-0" at x=2'-0" (second). **The INTAKE is
+    on the WEST wall of the mud closet since 2026-11-27** (`W-M-W1C`, y=27'-6", +1'-0"; IMC 401.4
+    wants 10 ft from the garage, 17 ft here; the duct drops through `FO-M-ERV-OA-DROP`, one bay,
+    no joist cut; `mep.erv_terminal_lot_lines:DU-ERV-OA` is suppressed on the placeholder
+    parcel, re-grade when the survey lands). The rest of this bullet is the north-wall history —
+    off the attic GABLE (where the leg crossed both gable windows' ROs) and, since
     2026-09-15, off the WEST facade too (`plan/mep_erv_outdoor.py`). The gable objection is about
     W-A-N* at +23'-0" and never applied to W-M-N3B/W-S-N3B. (→ log4.md, why the gable failed)
   - `CD-A-DATA-NE` routes SOUTH — the only option, since
@@ -3355,8 +3359,8 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 - **Elm slat partition (2026-10-20):** `FURN-M-LIV-SLAT-FULL` is one floor-to-ceiling
   piece, 60 1/2" west from the gwb, centred y=12'-11 1/2" over the old
   deck line (now one LVP field). 22 American elm slats finish 1 x 2 1/2" from **6/4 rough** (2026-11-27), on a 2 3/4" pitch
-  (1 3/4" clear gaps); top and bottom plates also finish 1 x 2 1/2". Slats are 104 5/16"
-  long within the 106 5/16" overall height. Kiln-dried, rift sticks off the board edges,
+  (1 3/4" clear gaps); top and bottom plates also finish 1 x 2 1/2". Slats are 103 11/16"
+  long within the 105 11/16" overall height (1/4" under the 105.97" clear). Kiln-dried, rift sticks off the board edges,
   rip-rest-dress, ~25% overage to reject movers (`elm-slat-6q`); logs bucked 10'-0"–10'-6". Ceiling plate needs
   blocking between FS-S-EAST joists 144/160; floor plate fixes to the subfloor (the old
   movement joint is retired, #112). The LVP remains floating with its expansion gap around the plate.

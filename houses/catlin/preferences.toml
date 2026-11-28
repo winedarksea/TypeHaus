@@ -336,6 +336,10 @@ permit_drop = ["A-502", "A-507"]
 # pair at zero (the ERV level-2 re-route closed the last two on 2026-11-08).
 [checks]
 suppress = [
+  # ERV intake on the west wall, 2026-11-27: the placeholder parcel's west line (x=-7') is
+  # 6.3 ft off the hood, under IMC 401.4's 10 ft. Owner 2026-11-27: the real lot is likely larger
+  # than the modelled parcel; re-grade when the survey lands (`haus check --no-suppress`).
+  "mep.erv_terminal_lot_lines:DU-ERV-OA",
   # The west tapestry is clipped to FURN-B-PLAY-TAPESTRY-W-ROD, not fastened at its bottom.
   # BK-B-PLAY-TAPESTRY-ROD backs the rod brackets; no backing belongs behind the loose hem.
   "advisory.wall_backing_present:FURN-B-PLAY-TAPESTRY-W",

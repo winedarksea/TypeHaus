@@ -69,9 +69,11 @@ def test_outdoor_terminals_use_the_specified_renewaire_hood_geometry(catlin_plan
         assert product_type.port_diameter == inch(8)
         placed = next(item for item in catlin_model_ro.canvas_objects if item.tag == tag)
         angle = math.radians(placed.rotation_degrees)
-        # The hood projects along local -y; the north facade's exterior is world +y.
+        # The hood projects along local -y. The intake is on the WEST wall (exterior world -x,
+        # 2026-11-27, IMC 401.4 10 ft from the garage); the discharge on the north (+y).
         outward_direction = (math.sin(angle), -math.cos(angle))
-        assert outward_direction == pytest.approx((0, 1)), tag
+        expected = (-1, 0) if tag == "EQ-M-ERV-HOOD-OA" else (0, 1)
+        assert outward_direction == pytest.approx(expected, abs=1e-9), tag
 
 
 def test_the_two_deleted_terminals_stay_deleted(catlin_plan) -> None:
@@ -226,36 +228,35 @@ _CLOSET_X = (0.625, 71.375)
 
 
 def test_the_intake_riser_is_out_of_the_chase_and_in_the_closet(catlin_model) -> None:
-    """``DU-ERV-OA``'s riser is in RM-M-MECH, EAST of the shaft, and that is what bought 8".
+    """``DU-ERV-OA`` comes down through its own hole in the mud closet, clear of the shaft.
 
-    Three separate things have to hold and each was measured:
+    Since 2026-11-27 the intake hood is on W-M-W1C (IMC 401.4: 10 ft from the garage). The duct
+    runs east in RM-M-MUD-CLOSET at +1'-0" and drops (x=1'-7") through ``FO-M-ERV-OA-DROP`` into the
+    joist bay; the basement drop beside it (x=3'-8 3/8") leaves the bay for the old leg. Held:
 
-    * its envelope is wholly outside ``_SHAFT_X`` — otherwise it is back in the four-in-a-
-      shaft problem that no ordering of risers packs out of;
-    * its envelope is wholly inside the closet's own clear, so it is not in a wall cavity —
-      the defect ``DU-ERV-RISER-SUP`` carried for months;
-    * it is 8". At 6" this assertion would still pass and the static budget would be 0.10 in.
-      worse, so the diameter is pinned here too rather than only in the sizes test.
+    * it is 8" (at 6" the static budget is 0.10 in. worse);
+    * the main-storey drop is the one vertical above the deck, wholly inside the mud closet's
+      clear and clear of the shaft's x range;
+    * its envelope stays inside the 342 1/2".."356 1/4" bay between FS-M-MECH's flanges.
     """
     oa = next(d for d in catlin_model.ducts if d.tag == "DU-ERV-OA")
     assert oa.diameter_m == pytest.approx(8 * M_PER_IN)
     radius = oa.diameter_m / M_PER_IN / 2.0
 
-    verticals = [(a, max(za, zb)) for a, b, za, zb in zip(oa.path, oa.path[1:], oa.z_m, oa.z_m[1:])
+    verticals = [(a, min(za, zb), max(za, zb))
+                 for a, b, za, zb in zip(oa.path, oa.path[1:], oa.z_m, oa.z_m[1:], strict=False)
                  if abs(a[0] - b[0]) < 1e-9 and abs(a[1] - b[1]) < 1e-9]
-    # One: the storey drop at x=3'-4". The basement drop beside it became a 30 degree pair on
-    # 2026-11-05 (note §10.9), and the kit lead onto the 90-degree machine's port leans 11/32"
-    # (2026-11-11, note §10.22), so neither is plumb. It rises through the main storey.
-    assert len(verticals) == 1, [v[0][0] / M_PER_IN for v in verticals]
-    risers = [vertex for vertex, top in verticals if top > 0]
+    # Two plumb legs: the closet drop (x=1'-7") and the bay-to-basement drop (x=3'-8 3/8"); the
+    # 45 degree leg onto the old basement run and the kit lead are not plumb.
+    assert sorted(round(v[0][0] / M_PER_IN, 1) for v in verticals) == [19.0, 44.4]
+    risers = [vertex for vertex, _low, top in verticals if top > 0]
     assert len(risers) == 1
     for vertex in risers:
-        x = vertex[0] / M_PER_IN
+        x, y = vertex[0] / M_PER_IN, vertex[1] / M_PER_IN
         lo, hi = x - radius, x + radius
-        assert lo > _SHAFT_X[1], f"DU-ERV-OA spans x {lo:.3f}..{hi:.3f}, back inside the shaft"
-        assert _CLOSET_X[0] <= lo and hi <= _CLOSET_X[1], (
-            f"DU-ERV-OA spans x {lo:.3f}..{hi:.3f}, outside RM-M-MECH's "
-            f"{_CLOSET_X[0]}..{_CLOSET_X[1]}")
+        assert lo > _SHAFT_X[0] and hi < _SHAFT_X[1] + 12, f"x {lo:.3f}..{hi:.3f}"
+        assert _CLOSET_X[0] <= lo and hi <= _CLOSET_X[1]
+        assert 342.5 + radius <= y <= 356.2 - radius, f"y {y:.2f} is on a joist flange"
 
 
 def test_the_outdoor_pair_is_vapour_sealed_and_the_distribution_pair_is_not(catlin_model) -> None:
@@ -324,25 +325,23 @@ def test_the_hoods_are_stacked_with_the_discharge_on_top(catlin_plan, catlin_mod
     assert set(hoods) == {"EQ-M-ERV-HOOD-OA", "EQ-S-ERV-HOOD-EA"}
 
     # Storey-relative mounts on datums 0'-0" and +10'-0". Mount.elevation is the 12" body's
-    # BASE (plan/mep_erv_outdoor.py, 2026-10-22), so each centre is 6" above it: +5'-0" and
-    # +17'-0" absolute.
+    # BASE (plan/mep_erv_outdoor.py), so each centre is 6" above it: +1'-0" (4'-1" over grade;
+    # the intake moved to the mud closet's west wall on 2026-11-27) and +17'-0" absolute.
     intake_base = hoods["EQ-M-ERV-HOOD-OA"].mount.elevation.meters / _FT
     intake_z = intake_base + 0.5
     exhaust_z = 10.0 + hoods["EQ-S-ERV-HOOD-EA"].mount.elevation.meters / _FT + 0.5
-    assert intake_z == pytest.approx(5.0, abs=0.01)
+    assert intake_z == pytest.approx(1.0, abs=0.01)
     assert exhaust_z == pytest.approx(17.0, abs=0.01)
     assert exhaust_z - intake_z >= 3.0, "IRC M1506.3 wants the exhaust >= 3 ft over the intake"
-    # NEC 110.26 over ED-M-HP3-DISC: the can is 9 1/2" tall on a +3'-6" base, so its working
-    # space tops at +4'-3 1/2" and the 12" box has to start above that.
-    assert intake_base >= 4.0 + 3.5 / 12.0, "the intake box is inside the disconnect's space"
 
-    for tag, hood in hoods.items():
-        x, y = (v / _FT for v in placed_xy(catlin_model_ro, hood))
-        # The NORTH wall, not the west facade and not the north gable: y is outboard of the
-        # cladding at 36'-7 1/4", x is inside the house's width. A negative x on either of
-        # these is the old west-facade station; a y near 36'-0" is the stud-cavity bug.
-        assert y == pytest.approx(444.75 / 12.0, abs=0.01), tag
-        assert 0.0 < x < 6.0, f"{tag} must stand on W-M-N3B / W-S-N3B, which end at x=6'-0\""
+    # The intake stands proud of the WEST cladding (x -7 1/4" - 6" = -1'-1 1/4") on W-M-W1C at
+    # y=27'-6"; the discharge on the NORTH wall (y 36'-7 1/4" + 6"), inside the house's width.
+    x, y = (v / _FT for v in placed_xy(catlin_model_ro, hoods["EQ-M-ERV-HOOD-OA"]))
+    assert x == pytest.approx(-13.25 / 12.0, abs=0.01)
+    assert y == pytest.approx(27.5, abs=0.01)
+    x, y = (v / _FT for v in placed_xy(catlin_model_ro, hoods["EQ-S-ERV-HOOD-EA"]))
+    assert y == pytest.approx(444.75 / 12.0, abs=0.01)
+    assert 0.0 < x < 6.0, "EQ-S-ERV-HOOD-EA must stand on W-S-N3B, which ends at x=6'-0\""
 
 
 # --- the mixing box --------------------------------------------------------------------

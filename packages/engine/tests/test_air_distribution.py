@@ -65,10 +65,11 @@ def test_a_run_on_a_one_collar_hood_of_another_size_fails(catlin_model) -> None:
 def test_the_wrap_is_drawn_and_stops_at_the_sheathing(catlin_model_ro) -> None:
     wrap = next(s for s in catlin_model_ro.solids if s.tag == "DU-ERV-OA-WRAP")
     assert wrap.category == "insulation_wrap"
-    # W-M-N3B's sheathing room face is y=35'-11 1/2"; the bare duct runs on to the hood.
-    assert max(y for _, y in wrap.outline) / M_PER_IN <= 431.5 + 0.01
+    # W-M-W1C's sheathing room face is x=0'-0 1/2" (the intake is on this west wall since
+    # 2026-11-27); the wrap stops there and the bare duct runs on to the hood.
+    assert min(x for x, _ in wrap.outline) / M_PER_IN >= 0.5 - 0.01
     duct = next(s for s in catlin_model_ro.solids if s.tag == "DU-ERV-OA-RUN")
-    assert max(y for _, y in duct.outline) / M_PER_IN > 436.0
+    assert min(x for x, _ in duct.outline) / M_PER_IN < -7.0
 
 
 def test_every_typed_neck_is_placed_and_clear(catlin_model_ro) -> None:

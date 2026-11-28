@@ -18,7 +18,9 @@ def _pieces(model):
 def test_trim_inventory_by_profile(catlin_model_ro):
     counts = Counter(s.product for s in _pieces(catlin_model_ro))
     assert counts == {
-        "PBR_WINDOW_JAMB": 36, "WINDOW_JAMB_CUSTOM": 46, "WINDOW_SILL_CUSTOM": 41,
+        # AO-M-ERV-OA's two jambs moved from the BBD75 north wall to the PBR west wall
+        # (2026-11-27): 36/46 before.
+        "PBR_WINDOW_JAMB": 38, "WINDOW_JAMB_CUSTOM": 44, "WINDOW_SILL_CUSTOM": 41,
         "OPENING_HEAD": 41,  # 42 until WIN-S-BED3-N went (2026-11-16)
         "PBR_BASE": 11, "BBD_BASE": 10, "CORRUGATED_BASE": 12,
         "BBD_TRANSITION": 8,  # 10 until TR-SG-BAND took the balcony (2026-11-19)

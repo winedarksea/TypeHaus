@@ -1945,9 +1945,14 @@ FLOOR_OPENINGS = [
     # riser now stands at y=33'-11.6", exactly where the two holes' trimmer packs met. It
     # cuts both joists (33'-9 3/8" and 35'-1 3/8"); the header at x=4'-0 1/2" clears
     # DU-ERV-OA's wrapped 12" by 1 1/2", and the span stays 1/2" under the 48" branch.
+    # ** 2026-11-27: THE OPENING LOST ITS EAST 7 1/2". ** DU-ERV-OA's riser at x=3'-4" was the
+    # only run east of x=2'-9" (FO-S-ERV-CHASE's edge); the intake now comes down through
+    # FO-M-ERV-OA-DROP in the mud closet. The east edge is x=3'-5" (41"), 1 3/4" past
+    # FO-S-BATH1-TUB-DRAIN's hole (x 36 3/4".."39 1/4"), which has to stay stacked over this chase
+    # for R302.11 (`code.fireblock_chase`). The header notes above describe the old 48 1/2" edge.
     FloorOpening(uid="6KE3VP3HY1", tag="FO-M-ERV-OA", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(6), ft(33, 5.5)), pt(inch(48.5), ft(33, 5.5)),
-                          pt(inch(48.5), ft(35, 6.25)), pt(inch(6), ft(35, 6.25))),
+                 outline=(pt(inch(6), ft(33, 5.5)), pt(inch(41), ft(33, 5.5)),
+                          pt(inch(41), ft(35, 6.25)), pt(inch(6), ft(35, 6.25))),
                  bearing_refs=("W-B-W1",),
                  # The shaft closed in the deck plane (R302.11); holes follow the runs. The
                  # spare conduit leaves 0.6" of sheet beside the 6" riser, so wool packs under.
@@ -1970,6 +1975,14 @@ FLOOR_OPENINGS = [
                  outline=(pt(inch(58.5), inch(408.75)), pt(inch(65.5), inch(408.75)),
                           pt(inch(65.5), inch(415.25)), pt(inch(58.5), inch(415.25))),
                  penetration_for=("DU-M-ERV-SUP-FEED",)),
+    # DU-ERV-OA's drop into the basement ceiling zone (2026-11-27): a 10 1/4" hole for its 10"
+    # wrapped section, centred (19", 347.6") in FS-M-MECH's bay between the 341 3/8" and
+    # 357 3/8" joist lines (flange edges 342.5"..356.2"), so it cuts no joist and needs no header
+    # or lid. It is the mud closet's floor, where the duct comes down from the west-wall hood.
+    FloorOpening(uid="1YHDTHPEFG", tag="FO-M-ERV-OA-DROP", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(13.875), inch(342.475)), pt(inch(24.125), inch(342.475)),
+                          pt(inch(24.125), inch(352.725)), pt(inch(13.875), inch(352.725))),
+                 penetration_for=("DU-ERV-OA",)),
 ]
 
 # The tub deck's cap: 3/4" exterior-grade plywood over W-M-TUBDK-W/-S and the two room walls

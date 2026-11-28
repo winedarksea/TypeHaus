@@ -172,7 +172,7 @@ def test_the_opening_band_is_measured_from_the_framing_base(catlin_model) -> Non
     second-storey twin, on a wall whose base and z0 coincide, reported correctly.
     """
     walls = {w.tag: w for w in catlin_model.walls}
-    wall = walls["W-M-W1B"]
+    wall = walls["W-M-W1C"]
     assert wall.plate_base_z_m is not None, "the wall this is about is extended over the rim"
     assert wall.base_ref_z_m != wall.z0_m, "...so the two datums genuinely differ"
 
@@ -184,10 +184,10 @@ def test_the_opening_band_is_measured_from_the_framing_base(catlin_model) -> Non
     bands = {tag: (low, high)
              for tag, _d, _h, _p, low, high, _pen in opening_prisms(_Ctx())}
     low, _high = bands["AO-M-ERV-OA"]
-    # Authored sill 55.5" on a framing base of 0'-0", which is where the duct is at +5'-0".
-    # It was 44.5"/+4'-0" on W-M-W1B until 2026-09-15; the hood moved to the north wall and
-    # rose a foot to clear ED-M-HP3-DISC's NEC 110.26 working space.
-    assert low == pytest.approx(55.5 * 0.0254, abs=1e-6)
+    # Authored sill 7.5" on a framing base of 0'-0": the duct's +1'-0" centre less its 4 1/2"
+    # half-width. The opening is on W-M-W1C (the intake moved there 2026-11-27 from the north
+    # wall, where it had been 55.5"/+5'-0" since 2026-09-15 and 44.5" on W-M-W1B before that).
+    assert low == pytest.approx(7.5 * 0.0254, abs=1e-6)
 
 
 def test_a_run_through_a_door_swing_is_caught(catlin_model) -> None:

@@ -93,11 +93,17 @@ BRANCH_RACEWAYS = [
     # 13" web opening of each truss to y=35'-3 1/2" and drops against the north wall (1/2" off
     # the face, as RC1's drop does) to the box's top knockout. 206 degrees after the hall
     # body; pull boxes at 8 (RM-B-BATH) and 11 (the hall).
+    #
+    # (2026-11-27) The first leg south runs on x=1'-9 5/8", not 3'-4": DU-ERV-OA's drop to its
+    # basement leg passes at x=3'-8 3/8" and needs air beside it. West of x=2'-0" the line clears
+    # CO-B-WC2-HEAD's cap (x 2'-2 1/2"), PR-M-BATH2-WC-VENT's elbow (x 2'-6"..3'-1 1/2") and
+    # PR-B-WC1-DRAIN's drop (x=2'-0 1/2"), each of which a line at 2'-3 5/8" or 2'-10" met; it
+    # stays 1 1/2" off CD-B-DATA-STUDY's x=1'-8" leg (2 1/8" under it, one EMT OD apart).
     ConduitRun(uid="FD1J045HS6", tag="CD-B-PLAY-SPARE", trade_size=inch(0.75),
                service=None,
                path=(pt(inch(9.5), inch(349.375)), pt(inch(9.5), inch(349.375)),
-                     pt(inch(40), inch(349.375)),
-                     pt(inch(40), inch(243.5)), pt(inch(76), inch(243.5)),
+                     pt(inch(21.6), inch(349.375)),
+                     pt(inch(21.6), inch(243.5)), pt(inch(76), inch(243.5)),
                      pt(inch(82), inch(243.5)), pt(inch(95), inch(243.5)),
                      pt(inch(101), inch(243.5)), pt(inch(162.25), inch(243.5)),
                      pt(inch(162.25), inch(230.75)), pt(inch(194.75), inch(230.75)),

@@ -3,8 +3,8 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** 0ba573dee0c447c5  
-**Lines:** 276
+**Model hash:** aa53eb95b72157cd  
+**Lines:** 277
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, the decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -27,7 +27,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 1 1/2" x 14" LSL, 8' (1.5x14 LSL) | 5 | pc | blocking | 40 LF | building |
 | 1 3/4" x 11 7/8" LSL 1.55E, 16' (1.75x11.875 LSL) | 2 | pc | rim board | 32 LF | building |
 | 1 3/4" x 11 7/8" LSL 1.55E, 20' (1.75x11.875 LSL) | 2 | pc | rim board | 40 LF | building |
-| 1 3/4" x 11 7/8" LVL 2.0E, 8' (1.75x11.875 LVL) | 11 | pc | sister joist, trimmer | 88 LF | building |
+| 1 3/4" x 11 7/8" LVL 2.0E, 8' (1.75x11.875 LVL) | 10 | pc | sister joist, trimmer | 80 LF | building |
 | 1 3/4" x 11 7/8" LVL 2.0E, 10' (1.75x11.875 LVL) | 2 | pc | trimmer | 20 LF | building |
 | 1 3/4" x 11 7/8" LVL 2.0E, 20' (1.75x11.875 LVL) | 4 | pc | trimmer | 80 LF | building |
 | 11 7/8" TJI 230, 8' (11.875 TJI 230) | 27 | pc | blocking, joist | 216 LF | building |
@@ -68,7 +68,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x2 SPF No. 2 & Btr framing lumber, 10' (2x2) | 2 | pc | plate | 20 LF | building |
 | 2x3 SPF No. 2 & Btr framing lumber, 8' (2x3) | 6 | pc | corner stud, plate, stud | 48 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 82 | pc | corner stud, king stud, stud | 632.9 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 157 | pc | blocking, corner stud, cripple stud, header, jack stud, king stud, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1256 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 156 | pc | blocking, corner stud, cripple stud, header, jack stud, king stud, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1248 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 242 | pc | corner stud, king stud, stud | 2109.9 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 31 | pc | partition backer, plate, raked top plate | 310 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 14' (2x4) | 12 | pc | plate | 168 LF | building |
@@ -124,9 +124,9 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 19/32" roof (cdx-plywood:roof) | 49 | sheets 4x8 | 49 sheets 4x8 over 1544.4 SF net | building |
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" sheathing rip (cdx-plywood:sheathing rip) | 1 | sheets 4x8 | 1 sheets 4x8 over 3.0 SF net | building |
 | LP SmartSide 38 Series 3/8" Brushed Smooth primed panel siding, 4x8, vertical, 3/8" cladding panel (lp-smartside-smooth-panel:cladding panel) | 5 | sheets 4x8 | 5 sheets 4x8 over 86.4 SF net | building |
-| 3/4" plywood subfloor, 3/4" fireblock (plywood-subfloor:fireblock) | 1 | sheets 4x8 | 1 sheets 4x8 over 11.3 SF net | building |
+| 3/4" plywood subfloor, 3/4" fireblock (plywood-subfloor:fireblock) | 1 | sheets 4x8 | 1 sheets 4x8 over 10.6 SF net | building |
 | 3/4" plywood subfloor, 3/4" stair subdeck (plywood-subfloor:stair subdeck) | 1 | sheets 4x8 | 1 sheets 4x8 over 29.6 SF net | building |
-| 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 112 | sheets 4x8 | 112 sheets 4x8 over 3560.5 SF net | building |
+| 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 112 | sheets 4x8 | 112 sheets 4x8 over 3561.1 SF net | building |
 | Structural 1 plywood, 7/8" bearing stiffener rip (struct-1-plywood:bearing stiffener rip) | 3 | sheets 4x8 | 3 sheets 4x8 over 71.0 SF net | building |
 | Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | 19 | sheets 4x8 | 19 sheets 4x8 over 463.5 SF net | building |
 | Structural 1 plywood, 19/32" roof (struct-1-plywood:roof) | 28 | sheets 4x8 | 28 sheets 4x8 over 882.8 SF net | building |
@@ -249,7 +249,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 18 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:eave gutter girt standoffs) | 72 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,215 | ea |  | building |
-| Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,786 | ea |  | building |
+| Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,787 | ea |  | building |
 
 ## Other structural solids
 
@@ -293,7 +293,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
-| Fireblock sealant bead, 24 penetrations (firestop-sealant) | 29 | LF |  | attic, main, second |
+| Fireblock sealant bead, 23 penetrations (firestop-sealant) | 26.3 | LF |  | attic, main, second |
 
 ## Construction returns
 
@@ -331,7 +331,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | rough opening, 3.5" x 3.5" (no type) (None) | 1 | ea | 3 1/2" x 3 1/2" | main |
 | rough opening, 4" x 4" (no type) (None) | 1 | ea | 4" x 4" | main |
 | rough opening, 4.5" x 4.5" (no type) (None) | 1 | ea | 4 1/2" x 4 1/2" | attic |
-| rough opening, 9" x 9" (no type) (None) | 2 | ea | 9" x 9" | main, second |
+| rough opening, 9" x 9" (no type) (None) | 1 | ea | 9" x 9" | main |
+| rough opening, 9" x 9" (no type) (None) | 1 | ea | 9" x 9" | second |
 | rough opening, 10.5" x 6.5" (no type) (None) | 2 | ea | 10 1/2" x 6 1/2" | second |
 | rough opening, 12" x 10" (no type) (None) | 1 | ea | 12" x 10" | main |
 | rough opening, 30" x 80" (no type) (None) | 1 | ea | 30" x 80" | second |
@@ -599,7 +600,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | butyl-tape-beam, 3 1/2" on beam (butyl-tape-beam) | BM-SG-BLE, BM-SG-BLW |
 | butyl-tape-beam, 4 1/2" on beam (butyl-tape-beam) | BM-BW-FE |
 | butyl-tape-beam, 5 1/2" on beam (butyl-tape-beam) | BM-BW-RE, BM-BW-RW |
-| Fireblock sealant bead, 24 penetrations (firestop-sealant) | FO-A-ERV-CHASE, FO-M-ERV-OA, FO-S-BATH1-TUB-DRAIN, FO-S-ERV-CHASE |
+| Fireblock sealant bead, 23 penetrations (firestop-sealant) | FO-A-ERV-CHASE, FO-M-ERV-OA, FO-S-BATH1-TUB-DRAIN, FO-S-ERV-CHASE |
 | Treated sill plate, Pressure-treated southern yellow pine No. 2 (sill plate) (pt-sill-plate) | — |
 | Sill seal foam gasket, under the sill plate (sill-seal-foam) | — |
 | Sill seal peel-and-stick membrane, under the sill plate (sill-seal-peel-stick) | — |
@@ -617,7 +618,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | rough opening, 3.5" x 3.5" (no type) (None) | AO-M-RFG-HP3 |
 | rough opening, 4" x 4" (no type) (None) | AO-M-RFG-HP1 |
 | rough opening, 4.5" x 4.5" (no type) (None) | AO-A-ERV-STAIR |
-| rough opening, 9" x 9" (no type) (None) | AO-M-ERV-OA, AO-S-ERV-EA |
+| rough opening, 9" x 9" (no type) (None) | AO-M-ERV-OA |
+| rough opening, 9" x 9" (no type) (None) | AO-S-ERV-EA |
 | rough opening, 10.5" x 6.5" (no type) (None) | AO-S-XFER-PLANT-HI, AO-S-XFER-PLANT-LO |
 | rough opening, 12" x 10" (no type) (None) | AO-M-XFER-MUD |
 | rough opening, 30" x 80" (no type) (None) | D-S-STUDY2 |

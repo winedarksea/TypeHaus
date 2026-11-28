@@ -1,6 +1,6 @@
 # haus: editable
-# Catlin MEP — the ERV's OUTDOOR side: the two north-facade hoods, the two wall
-# penetrations they stand on, and the two wall seals.
+# Catlin MEP — the ERV's OUTDOOR side: the intake hood (WEST wall, mud closet) and the
+# discharge hood (NORTH wall, second storey), the two wall penetrations and the two seals.
 #
 # The legs that reach them, DU-ERV-OA and DU-ERV-EA, are in plan/mep_erv_outdoor_legs.py, in
 # DUCTS_ERV_OUTDOOR_LEGS (split out of plan/mep_erv_risers.py, 2026-11-12).
@@ -20,7 +20,20 @@ from typehaus import (
 )
 from typehaus.model import Location, WallAttachment
 
-# THE TWO EXTERIOR HOODS — NORTH facade, stacked, exhaust over intake.
+# ** THE INTAKE LEFT THE NORTH FACE ON 2026-11-27 (owner). ** IMC 401.4 item 1 wants an
+# intake 10 ft from buildings on the lot; the north face is 7.0 ft (plan) from the garage's
+# SW corner (5'-11 1/4", 43'-1 7/8") and no point on it reaches 10 ft. The whole west face does.
+# `EQ-M-ERV-HOOD-OA` is now on W-M-W1C, the mud closet's west wall, at y=27'-6" (the 320"..336"
+# stud bay), centre +1'-0" (4'-1" over grade, over the 3 ft snow line),
+# 16'+ from the garage and 15'+ from the discharge. The duct runs east inside the closet at
+# +1'-0", north to the next joist bay, drops through `FO-M-ERV-OA-DROP` (one bay, no joist cut,
+# no header), runs east in that bay at -0'-6 1/8" and drops slanted into the basement ceiling
+# zone onto the old leg (plan/mep_erv_outdoor_legs.py). The closet is Occupancy.CLOSET, an
+# exposed-service room by occupancy, so the 10" duct stays open at floor level; the house boxes
+# only runs under a ceiling (`Soffit`) and has no floor-level cover element. The rest of this
+# block, written for two north hoods, now holds for the discharge hood only.
+#
+# THE TWO EXTERIOR HOODS — NORTH facade, stacked, exhaust over intake (history).
 #
 # ** THEY MOVED OFF THE WEST FACADE ON 2026-09-15, AND THE CLASHES ARE WHY. ** Each run had
 # to sweep the NW chase to reach a west hood — DU-ERV-OA across x -0'-8"..2'-3 5/8" at
@@ -105,28 +118,17 @@ from typehaus.model import Location, WallAttachment
 # The north walls run west: their default rotation puts the hood's local +y mounting
 # plate against the cladding and its local -y rain cover outward toward world +y.
 EQUIPMENT_ERV_HOODS_MAIN = [
+    # West wall, mud closet bay y=27'-6" (330" in the 320".."336" stud bay, 1" clear of
+    # W-M-STOS's board). Mount.elevation is the body's BASE: +0'-6" makes the 12" box centre +1'-0", the screen 4'-1" over grade (grade -2'-10").
+    # It stands 6" above the base girt course and below the next (24"), and 6" clear of
+    # ED-M-RSD-INIT's box (north of y=28'-4"). The old north-wall note on the 4 1/2" hood height
+    # over ED-M-HP3-DISC's work space no longer applies. room=None as for the discharge.
     Equipment(uid="0NF97ZR9Z3", tag="EQ-M-ERV-HOOD-OA", kind=EquipmentKind.DUCT_MANIFOLD,
               footprint=(inch(12), inch(12)),
-              # Keep this intake high for splash and debris clearance. The 12" hood is
-              # centred on +5'-0" main datum by AO-M-ERV-OA's 4'-7 1/2" sill; Mount.elevation
-              # is the body's BASE, so it is +4'-6", not +5'. With site grade at -2'-10",
-              # the screen spans +7'-4"..+8'-4" above grade. Service it from a portable
-              # ladder; keep the temporary ladder setup clear of permanent obstructions.
-              # The exhaust hood centre is +17'-0", leaving 12'-0" between hood centres.
-              #
-              # ** THE LAST 6" ABOVE HP3'S DISCONNECT WORK SPACE IS NOT AVAILABLE. **
-              # ED-M-HP3-DISC stands on this wall at (4'-4", +3'-6"). Its working space is
-              # 30" wide — x 3'-1"..5'-7", which this hood overlaps — and runs from grade
-              # to the greater of 6'-6" above grade or the equipment top. The can is 9 1/2"
-              # tall on a 3'-6" base, so its top is +4'-3 1/2" and sets that limit. The
-              # hood starts at +4'-6", giving 2 1/2" of vertical separation. An air intake
-              # is not equipment associated with the electrical installation, so
-              # 110.26(A)(3)'s 6" overhang allowance does not apply: keep the hood wholly
-              # above the work space.
               room=None, type_ref="EQ-T-ERV-HOOD-8",
-              mount=Mount(kind=MountKind.WALL, elevation=ft(4, 6)),
+              mount=Mount(kind=MountKind.WALL, elevation=inch(6)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-N3B", face="right", distance_from_start=inch(32),
+                  wall_ref="W-M-W1C", face="right", distance_from_start=inch(25.5),
                   normal_gap=inch(0)))),
 ]
 EQUIPMENT_ERV_HOODS_SECOND = [
@@ -186,27 +188,20 @@ EQUIPMENT_ERV_HOODS_SECOND = [
 #     courses at z=192" and z=216" by 4" and 7 1/2" and both studs by 2 3/4".
 #
 PENETRATIONS_ERV_MAIN = [
-    # W-M-N3B runs N-M-MECH3 (x=6'-0") west to N-M-NW (x=0'-0"), studs at x 5'-4"/4'-0"/
-    # 2'-8"/1'-4"/0'-6 3/4". DU-ERV-OA leaves at x=3'-4", so the 9" opening spans
-    # x 2'-11 1/2"..3'-8 1/2", clearing the 2'-8" stud by 2 3/4" and the 4'-0" stud by
-    # 3 3/4" — one bay, no king/jack/header pack.
-    #
-    # `from_node` measures to the NEAR JAMB, not the centre: 27 1/2" + half of 9" puts
-    # `center_along` at 32", i.e. x = 6'-0" - 2'-8" = 3'-4". That 32" is one of the four
-    # stations `structural.door_framing_module` will accept on this wall (16" centres off an
-    # 8" residue), and it is the ONLY one the duct can stand on too — see the run itself for
-    # why the other three are each inside a pipe. Sill 4'-7 1/2" centres the hole on the
-    # duct's +5'-0".
-    RoughOpening(uid="PNDXBSMTFB", tag="AO-M-ERV-OA", host="W-M-N3B",
-                 position=from_node("N-M-MECH3", inch(27.5)),
-                 width=inch(9), height=inch(9), sill_height=inch(55.5),
+    # W-M-W1C runs N-M-MUDC1 (y=29'-7 1/2") south to N-M-W1 (26'-7 1/2"), studs at y 320"/336".
+    # DU-ERV-OA leaves at y=27'-6" (330"), so the 9" opening spans 325.5"..334.5", one bay, no
+    # king/jack/header pack. `from_node` measures to the NEAR JAMB: 21" + 4 1/2" = 25 1/2" from
+    # the node, y = 355.5" - 25.5" = 330". Sill 7 1/2" centres the hole on the duct's +1'-0".
+    RoughOpening(uid="PNDXBSMTFB", tag="AO-M-ERV-OA", host="W-M-W1C",
+                 position=from_node("N-M-MUDC1", inch(21)),
+                 width=inch(9), height=inch(9), sill_height=inch(7.5),
                  penetration_for=("DU-ERV-OA",)),
     # The intake's wall seal: the band from the sheathing out, centred on the duct.
-    SleevePenetration(uid="D51H6TBG8C", tag="SP-M-ERV-OA-SEAL", host_ref="W-M-N3B",
-                      position=pt(ft(3, 4), ft(36, 3)), pipe_diameter=inch(8),
+    SleevePenetration(uid="D51H6TBG8C", tag="SP-M-ERV-OA-SEAL", host_ref="W-M-W1C",
+                      position=pt(inch(-3), ft(27, 6)), pipe_diameter=inch(8),
                       sleeve_diameter=inch(9), serves_duct="DU-ERV-OA",
                       purpose=Service.OUTDOOR_AIR, axis="horizontal",
-                      center_elevation=inch(60),
+                      center_elevation=inch(12),
                       seal="low-expansion PU foam (PROD-AIR-WALL-SEAL-FOAM) bonded to the duct through the sheathing hole, the 4in ccSPF sprayed tight to it; hood plate sealed over the RO",
                       insulation="canned-foam annulus; the elastomeric wrap stops in the stud bay and is taped to the foam"),
 ]

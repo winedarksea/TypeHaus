@@ -13,6 +13,20 @@ got wrong, because every failure is a *relationship* rather than a property of t
 * a hood set low on a rim band spends February under a drift, and a blocked intake stops
   the whole balanced system rather than half of it.
 
+* an intake within ten feet of a lot line or another building's wall on the lot, or an
+  exhaust within three feet of a lot line (IMC 401.4 item 1, 501.3.1 item 3; Minn. R. 1346
+  adopts the IMC). The lot-line half is its own check, ``mep.erv_terminal_lot_lines``, so a
+  house can carry a placeholder parcel apart from the building clearance.
+
+  Paraphrase, read on UpCodes: 401.4 item 1 puts every air-intake opening at least 10 ft
+  from lot lines and from buildings on the same lot (to the street centreline where it
+  fronts a street); item 3 wants intakes 3 ft below any contaminant within 10 ft; 501.3.1
+  item 3 puts environmental-air exhaust 3 ft from property lines and operable openings
+  and 10 ft from mechanical intakes. No exception is stated. Read here: a "building" is an
+  enclosed structure, i.e. its walls bound a room (a canopy, screen, bridge landing or open
+  court is not one); the distance to it is plan (horizontal), the conservative reading,
+  since item 1 does not say "horizontally" but gives no credit for height either.
+
 Each is a distance the model can measure and nobody can eyeball off a plan. What the model
 cannot do is *place* them — that is a facade decision (see ``houses/catlin/CLAUDE.md``) —
 so this grades a placement rather than proposing one.
@@ -43,6 +57,10 @@ _INTAKE_TO_CONTAMINANT_FT = 3.0
 #: of a foot of drift. An intake below it is graded advisory, never a hard FAIL — the number
 #: is a rule of thumb and says so.
 _HOOD_ABOVE_GRADE_FT = 3.0
+#: IMC 401.4 item 1: intake to a lot line or another building on the same lot.
+_INTAKE_TO_LOT_FT = 10.0
+#: IMC 501.3.1 item 3: environmental-air exhaust to a property line.
+_EXHAUST_TO_LOT_FT = 3.0
 
 
 def _outdoor_end(duct) -> tuple[float, float, float] | None:
@@ -110,6 +128,56 @@ def _ends_outdoors(ctx: CheckContext, duct) -> bool:
     return True
 
 
+def _lot_edges(ctx: CheckContext) -> list | None:
+    """The parcel ring's edges as lines, or None where no ring is modelled."""
+    from shapely.geometry import LineString
+
+    ring = [p.xy_m for p in ctx.plan.project.site.parcel]
+    if len(ring) < 3:
+        return None
+    return [LineString([ring[i], ring[(i + 1) % len(ring)]]) for i in range(len(ring))]
+
+
+def _enclosing_walls(ctx: CheckContext, storey: str) -> list[tuple[str, object]]:
+    """``(building tag, wall)`` for each wall of another building that bounds a room.
+
+    "Building" is read as an enclosed structure: a wall counts when its axis lies on the
+    axis cell of a resolved room on its own storey. Canopies, screens, bridge landings and
+    open courts bound no room, so they are not buildings. The run's own building and
+    sitework are out. Ownership is the storey's authored building, never a tag prefix.
+    """
+    from shapely.geometry import LineString
+
+    plan = ctx.plan
+    skip = {plan.building_of(storey)} | {b.tag for b in plan.buildings()
+                                         if b.kind == "sitework"}
+    cells: dict[str, list] = {}
+    for room in ctx.model.rooms:
+        if len(axis_ring(room)) >= 3:
+            cells.setdefault(room.storey, []).append(axis_polygon(room).boundary)
+    out: list[tuple[str, object]] = []
+    for wall in ctx.model.walls:
+        tag = plan.building_of(wall.storey)
+        if tag in skip:
+            continue
+        axis = LineString(wall.axis)
+        if any(axis.distance(edge) < 0.05 for edge in cells.get(wall.storey, ())):
+            out.append((tag, wall))
+    return out
+
+
+def _distance_to_wall_ft(point: tuple[float, float, float], wall) -> float | None:
+    """Plan feet from ``point`` to the wall's footprint (all layers, so cladding counts)."""
+    from shapely.geometry import Point, Polygon
+
+    from typehaus.resolve.overlay import union_all
+
+    bodies = [Polygon(layer.polygon) for layer in wall.body_layers() if len(layer.polygon) >= 3]
+    if not bodies:
+        return None
+    return Point(point[:2]).distance(union_all(bodies)) / 0.3048
+
+
 def _dryer_terminations(ctx: CheckContext) -> list[tuple[str, tuple[float, float, float]]]:
     out: list[tuple[str, tuple[float, float, float]]] = []
     for duct in ctx.model.ducts:
@@ -121,9 +189,33 @@ def _dryer_terminations(ctx: CheckContext) -> list[tuple[str, tuple[float, float
     return out
 
 
+def _intake_site_clearances(intake, hood, neighbours) -> list[Finding]:
+    """IMC 401.4 item 1: the hood to each other building wall, in plan."""
+    cid, code = "mep.erv_outdoor_terminals", "IMC 401.4"
+    out: list[Finding] = []
+    nearest: dict[str, float] = {}
+    for tag, wall in neighbours:
+        feet = _distance_to_wall_ft(hood, wall)
+        if feet is not None and feet < nearest.get(tag, math.inf):
+            nearest[tag] = feet
+    for tag, feet in nearest.items():
+        if feet < _INTAKE_TO_LOT_FT - 1e-6:
+            out.append(failed(
+                cid, f"{intake.tag}'s intake hood stands {feet:.1f}' from the {tag} "
+                     f"building's wall on the same lot; IMC 401.4 item 1 wants "
+                     f"{_INTAKE_TO_LOT_FT:.0f}'",
+                (intake.tag,), code=code,
+                fix="re-site the hood to a face 10' clear of every other building wall"))
+        else:
+            out.append(passed(cid, f"{intake.tag}'s intake stands {feet:.1f}' from the "
+                                   f"{tag} building's wall (>= {_INTAKE_TO_LOT_FT:.0f}')",
+                              (), code=code))
+    return out
+
+
 @check(Tier.CODE, "mep.erv_outdoor_terminals")
 def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
-    """Intake/exhaust separation, contaminant separation and snow clearance for the hoods."""
+    """Intake/exhaust and contaminant separation, building clearance, snow."""
     cid = "mep.erv_outdoor_terminals"
     intakes = [d for d in ctx.model.ducts if d.system == DuctSystem.OUTDOOR_AIR.value]
     if not intakes:
@@ -149,6 +241,7 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
     contaminants = _plumbing_vent_terminals(ctx) + _dryer_terminations(ctx)
 
     for intake in intakes:
+        neighbours = _enclosing_walls(ctx, intake.storey)
         # An outdoor-air run is authored from its hood inward, so the hood is vertex 0.
         hood = _first_end(intake)
         if hood is None:
@@ -183,6 +276,7 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
                          f"{_INTAKE_TO_CONTAMINANT_FT:.0f}' is the minimum from a plumbing "
                          "vent or a dryer exhaust",
                     (intake.tag, tag), code="M1602.2"))
+        out.extend(_intake_site_clearances(intake, hood, neighbours))
         if grade_m is None:
             out.append(unknown(cid, f"the site states no grade, so {intake.tag}'s hood "
                                     "height above it cannot be graded", (intake.tag,),
@@ -204,3 +298,46 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
     return out
 
 
+
+
+@check(Tier.CODE, "mep.erv_terminal_lot_lines")
+def erv_terminal_lot_lines(ctx: CheckContext) -> list[Finding]:
+    """IMC 401.4 item 1 (intake 10 ft) and 501.3.1 item 3 (discharge 3 ft) to a lot line.
+
+    Its own check id so a house whose parcel is a placeholder can suppress it per run
+    (``mep.erv_terminal_lot_lines:DU-ERV-OA``) without touching the building clearance.
+    Plan distance from the hood vertex to the parcel ring; no ring is UNKNOWN. N/A only
+    where the house has neither an outdoor-air nor an outdoor exhaust run.
+    """
+    from shapely.geometry import Point
+
+    cid = "mep.erv_terminal_lot_lines"
+    runs = [(d, _INTAKE_TO_LOT_FT, "IMC 401.4", "intake", _first_end(d))
+            for d in ctx.model.ducts if d.system == DuctSystem.OUTDOOR_AIR.value]
+    runs += [(d, _EXHAUST_TO_LOT_FT, "IMC 501.3.1", "discharge", _outdoor_end(d))
+             for d in ctx.model.ducts
+             if d.system == DuctSystem.EXHAUST.value and _ends_outdoors(ctx, d)]
+    if not runs:
+        return [not_applicable(cid, "this house has no outdoor-air intake or outdoor "
+                                    "exhaust hood to measure to a lot line", (),
+                               code="IMC 401.4")]
+    edges = _lot_edges(ctx)
+    out: list[Finding] = []
+    for duct, need_ft, code, role, end in runs:
+        if end is None:
+            continue
+        if edges is None:
+            out.append(unknown(cid, f"the site models no parcel ring, so {duct.tag}'s {role} "
+                                    "cannot be measured to a lot line", (duct.tag,),
+                               code=code))
+            continue
+        feet = min(Point(end[:2]).distance(e) for e in edges) / 0.3048
+        if feet < need_ft - 1e-6:
+            out.append(failed(
+                cid, f"{duct.tag}'s {role} stands {feet:.1f}' from a lot line; {code} wants "
+                     f"{need_ft:.0f}'", (duct.tag,), code=code,
+                fix="re-site the hood, or confirm the parcel against a survey"))
+        else:
+            out.append(passed(cid, f"{duct.tag}'s {role} stands {feet:.1f}' from the nearest "
+                                   f"lot line (>= {need_ft:.0f}')", (), code=code))
+    return out

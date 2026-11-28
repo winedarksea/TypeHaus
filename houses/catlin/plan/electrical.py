@@ -1374,8 +1374,11 @@ CONDUIT_TRUNKS = [
     # RM-B-PLAY-N's volume. 0.75" EMT, 314 degrees between pull points: ramp 46, north 90,
     # east 90, riser 90.
     ConduitRun(uid="CDT003AAAA", tag="CD-B-KITCHEN", trade_size=inch(0.75),
-               # Up out of ED-B-PANEL's top at x=9 1/2" to the ceiling band, then east.
-               path=(pt(inch(9.5), ft(29)), pt(inch(9.5), ft(29)), pt(ft(9, 6.625), ft(29)),
+               # Up out of ED-B-PANEL's top at x=9 1/2" to the ceiling band, east to x=2'-9 5/8", 6"
+               # north there (2026-11-27: clear of DU-ERV-OA's drop; four bends, 360 degrees to
+               # the first body), then east.
+               path=(pt(inch(9.5), ft(29)), pt(inch(9.5), ft(29)), pt(inch(33.6), ft(29)),
+                     pt(inch(33.6), ft(29, 6)), pt(ft(9, 6.625), ft(29, 6)),
                      pt(ft(9, 6.625), ft(19, 11)), pt(ft(13, 3.5), ft(19, 11)),
                      pt(ft(13, 3.5), ft(18, 11.75)), pt(ft(16, 5.5), ft(18, 11.75)),
                      pt(ft(16, 5.5), inch(280)), pt(inch(209), inch(280)),
@@ -1384,10 +1387,11 @@ CONDUIT_TRUNKS = [
                start_elevation=inch(-31.4375), end_elevation=ft(3, 6),
                elevations=(inch(-31.4375), ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25),
                            ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25),
-                           inch(-3.5), inch(-3.5), inch(-3.5), inch(-3.5), ft(3, 6)),
-               # NEC 358.26 conduit bodies, covers down: 3 = RM-B-FURNACE (9'-6 5/8", 19'-11");
-               # 7 = the hall, at the foot of the ramp (16'-5 1/2", 23'-4").
-               pull_points=(3, 7),
+                           ft(-1, -4.25), ft(-1, -4.25), inch(-3.5), inch(-3.5), inch(-3.5),
+                           inch(-3.5), ft(3, 6)),
+               # NEC 358.26 conduit bodies, covers down: 5 = RM-B-FURNACE (9'-6 5/8", 19'-11");
+               # 9 = the hall, at the foot of the ramp (16'-5 1/2", 23'-4").
+               pull_points=(5, 9),
                circuits=("CKT-KITCH-SA2",),
                from_ref="ED-B-PANEL", to_ref="ED-M-LIVING-KGF3"),
     # South out of the basement to the hot tub disconnect under the porch. The east leg runs

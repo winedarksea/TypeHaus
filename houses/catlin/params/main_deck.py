@@ -349,7 +349,8 @@ MECH_FLOOR = FloorSystem(
     # the discharge, which stayed in the chase but re-stationed. Each cuts one joist. The
     # vents, radon riser and conduits through this deck are still undrawn (plan/storeys/main.py).
     # FO-M-ERV-SUP-FEED (2026-11-12): DU-M-ERV-SUP-FEED's 6" hole in one bay, no member cut.
-    openings=("FO-M-ERV-OA", "FO-M-ERV-SUP-FEED"),
+    # FO-M-ERV-OA-DROP (2026-11-27): DU-ERV-OA's 10 1/4" hole in the next bay, likewise.
+    openings=("FO-M-ERV-OA", "FO-M-ERV-SUP-FEED", "FO-M-ERV-OA-DROP"),
     # W-B-N3 at x=8', W-B-N4 at x=5'-10", its east end: the FO-M-ERV-OA chase (x 6"..48 1/2")
     # and DU-ERV-RISER-SUP's 6" run west through the third space (x 17"..68") leave no other
     # spot. The station also serves W-B-N3's west end. FO-M-ERV-OA's north pack stops at x=55"

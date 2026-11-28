@@ -605,8 +605,8 @@ MN_2020 = JurisdictionProfile(
         # UNKNOWN, so the line can gate without failing a house that owns none of the
         # equipment.
         PermitItemSpec("ERV outdoor-air intake and exhaust terminations",
-                       ("mep.erv_outdoor_terminals",),
-                       ("IRC M1602.2",)),
+                       ("mep.erv_outdoor_terminals", "mep.erv_terminal_lot_lines"),
+                       ("IRC M1602.2", "IMC 401.4", "IMC 501.3.1")),
 
         # --- Engineered design ----------------------------------------------------------
         #

@@ -110,63 +110,36 @@ DUCTS_ERV_OUTDOOR_LEGS = [
     # check-driven number outlived the geometry it was standing in for.
     # -0'-8" carries each run 3/4" past the cladding, into the hood's collar.
     DuctRun(uid="MW0MY7GDME", tag="DU-ERV-OA", system=DuctSystem.OUTDOOR_AIR,
-            # ** IT LEFT THE CHASE ENTIRELY ON 2026-09-15, AND THAT IS THE POINT. ** This run
-            # only ever goes main -> basement; it is the one ERV leg that does NOT need a
-            # continuous basement-to-attic shaft, and it was in the chase purely because its
-            # hood was on the west facade and the chase was what lay between. Hood on the
-            # NORTH wall, riser at x=3'-4", and it touches the chase nowhere.
-            #
-            # It is a straight drop, and every station is a measured clearance:
-            #   x=3'-4"   — W-M-N3B's stud module. The wall frames on 16" centres off an 8"
-            #               residue, so `structural.door_framing_module` takes an opening at
-            #               x=2'-0", 3'-4", 4'-8" or 6'-0" and nowhere else without cutting a
-            #               stud. 2'-0" is inside DU-ERV-RISER-EXH's lane; 4'-8" and 6'-0"
-            #               put the riser through PR-B-KITCH-DRAIN (x 4'-5"..4'-7") and
-            #               PR-B-CW-TRUNK (x 4'-11 3/8"..5'-0 5/8"). 3'-4" is the one legal
-            #               station the duct can also stand on: at 8" its metal runs
-            #               x 3'-0"..3'-8", 9" clear of the kitchen drain and 1'-3 3/8" of
-            #               the cold-water trunk.
-            #   y=33'-11" — 4 5/8" north of W-M-MECH-S's face (the wall spans y 33'-1 5/8"..
-            #               33'-6 3/8"), so the duct's own edge clears it by 5/8"; and its
-            #               north edge is 2" short of the y=34'-6" vent bundle, which
-            #               crosses the closet at -15", -16 1/2", +112" and +117" and is
-            #               what makes every other latitude in this bay unusable.
-            #   +5'-0"    — NEC 110.26 over ED-M-HP3-DISC; see the hood.
-            #   -2'-3"    — the basement radial layer, joined 4" short of the machine so the
-            #               last leg is a straight east run onto the port.
-            #
-            # ** IT IS SHORTER THAN WHAT IT REPLACED. ** 18.07 ft on six elbows as built
-            # (the 2026-10-17 ERV move added the east leg), against the west-facade route's
-            # longer sweep — which is why the 6" -> 8" step bought what §7 priced it at.
-            #
-            # PR-M-S-BATH1-TUB-DRAIN looks like it is in this lane and is not: it drops at
-            # (3'-3 1/4", 34'-1 1/2") but between +10'-0 3/4" and +9'-7 15/16", in the SECOND
-            # storey's floor zone. It never reaches the main deck or this riser's +5'-0".
-            # y=34'-1" since 2026-09-23: wrapped, 33'-11" stood 1/4" inside W-M-MECH-S.
-            # (2026-11-21, §10.31) The drop is 3/4" south of the old 34'-1" (1" clear of
-            # W-M-MECH-S's face, 1/4" of FO-M-ERV-OA's ledger) so DU-ERV-EA's raised foot leg
-            # passes north of it. Down x=3'-4" over the panels' working spaces (wrap >= 78"
-            # AFF), east on y=28'-4 3/8" past EA's corner (1/8" clear), down a 30 degree pair
-            # to 81" (wrap 76" AFF) once clear of ED-B-PANEL's space, south on x=5'-10.8"
-            # under both risers (DU-ERV-RISER-EXH stacked over it) and east on y=24'-8 3/4"
-            # onto the machine's south-east port: kit lead and 3/8" of pipe, the row 27/32"
-            # south of the port so the two 10" leads clear (the flex takes about 4 degrees).
-            path=(pt(ft(3, 4), ft(36, 8)), pt(ft(3, 4), inch(408.25)),
-                  pt(ft(3, 4), inch(408.25)), pt(ft(3, 4), ft(31, 8)),
-                  pt(ft(3, 4), inch(373.2)), pt(ft(3, 4), inch(340.375)),
+            # ** THE INTAKE IS ON THE WEST WALL SINCE 2026-11-27 (owner; IMC 401.4 item 1, 10 ft
+            # from the garage, plan/mep_erv_outdoor.py). ** Hood-first: out of the hood at
+            # y=27'-6", +1'-0" on W-M-W1C (the 10" envelope stands 1" clear of W-M-STOS's board),
+            # east 2'-3" inside the mud closet to x=1'-7" (1" east of BC-M-GEC-UFER's x=1'-1" leg),
+            # north to y=28'-11.6", down through FO-M-ERV-OA-DROP into the FS-M-MECH bay between
+            # the 341 3/8" and 357 3/8" joist lines (flange edges 342.5"..356.2"), east along the
+            # bay at -0'-6 1/8" (the 10" envelope 3/8" under the sheet) over
+            # DU-ERV-RISER-EXH/-SUP (below the board), then plumb 11 1/4" (the elbows'
+            # take-offs want 11.1") past the joist's bottom flange and a 45 degree
+            # leg 7 1/4" south onto the old
+            # basement leg at (3'-8 3/8", 28'-4 3/8", -2'-1"). The plumb part stays clear of
+            # CD-B-KITCHEN (moved to y=29'-6") and PR-B-SAUNA-VENT's corner at (4'-3 1/2",
+            # 28'-8"). The leg then runs as before: east on y=28'-4 3/8" (EA's corner is at
+            # y=29'-2 1/2"), south on x=5'-10.8" under both risers and east onto the machine's
+            # south-east port (kit lead and 3/8" of pipe, the row 27/32" south of the port so the
+            # two 10" leads clear; the flex takes about 4 degrees).
+            path=(pt(inch(-8), ft(27, 6)), pt(inch(19), ft(27, 6)),
+                  pt(inch(19), inch(347.6)), pt(inch(19), inch(347.6)),
+                  pt(inch(44.4), inch(347.6)), pt(inch(44.4), inch(347.6)),
+                  pt(inch(44.4), inch(340.375)),
                   pt(inch(54), inch(340.375)), pt(inch(60.06), inch(340.375)),
                   pt(inch(70.8), inch(340.375)), pt(inch(70.8), inch(296.75)),
                   pt(inch(96.625), inch(296.75)), pt(inch(96.625), inch(297.59375))),
-            elevations=(inch(60), inch(60), inch(-21), inch(-21),
-                        inch(-24.9375), inch(-24.9375), inch(-24.9375), inch(-28.4375),
+            elevations=(inch(12), inch(12), inch(12), inch(-6.1), inch(-6.1), inch(-17.5),
+                        inch(-24.9375), inch(-24.9375), inch(-28.4375),
                         inch(-28.4375), inch(-28.4375), inch(-28.4375), inch(-47.8375)),
-            # ** 8", AND THE MOVE IS WHAT PAID FOR IT. ** notes/erv_static_budget.md §7's
-            # upsize was blocked by the chase (at the old x=2'-3 5/8" an 8" envelope overran
-            # the shaft's east face). Out here the lane is 1'-10"; the term fell 0.1318 ->
-            # 0.0315 and handed the governing side back to EXTRACT, so §7 is spent.
+            # 8" (notes/erv_static_budget.md §7: the upsize the old chase could not hold).
             diameter=inch(8), routing=DuctRouting.CHASE, material="galvanized",
             insulation=INSULATION_ERV_WRAP, design_cfm=DU_ERV_OA,
-            adjustable_elbows=(5,)),
+            adjustable_elbows=(6,)),
     DuctRun(uid="BYAVBJKRS6", tag="DU-ERV-EA", system=DuctSystem.EXHAUST,
             # Manifold first, hood last — the direction the air goes, and the direction
             # `erv_outdoor_terminals` reads an EXHAUST run.

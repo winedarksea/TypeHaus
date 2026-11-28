@@ -64,9 +64,6 @@ is the unsuppressed score. `mep.run_interference` (2026-11-08) and `mep.riser_th
 `notes/flexx_ultra_geometry.md`). The room stays conditioned while it holds the unit; only its
 finished area drops out.
 
-- [ ] No check grades the passageway from `D-A-STUDY` or the level service space; they exist
-  only in `mep_hvac.py` prose.
-
 **Plumbing**
 
 - [ ] **Basement backwater protection, before under-slab rough-in.** Once the upstream
@@ -215,13 +212,9 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
   flange: owner.
 
 - If in st paul, and if the north side is the street, then the current garage is not set back far enough. Also if north is the "street" side, then the north street façade has about 6% openings against a 15% requirement.
-- **ERV intake 7.0 ft from the garage wall** (Minn. R. 1346.0401, IMC 401.4 item A: 10 ft to lot lines and
-  buildings on the lot; 1322 R403.5.11 sends dwelling intakes there). Owner: no roof intake, ignore lot
-  lines for now, garage wall not canopy. The north face cannot reach 10 ft; the whole west face can, but
-  the OA duct cannot reach the ERV through the packed basement ceiling (best drop 0.04' short of
-  CD-B-PLAY-SPARE); the intake/exhaust swap needs a header redesign and passes only in 3-D. The graded
-  check (plan distance, enclosed buildings only, lot lines split out as `mep.erv_terminal_lot_lines`) is
-  ready in out/lane-b/erv_terminals.adjusted.py, unapplied (it FAILs catlin today). Owner to pick.
+- ERV intake lot line (2026-11-27): the intake moved to the mud-closet west wall (17.0 ft from the
+  garage), but it stands 6.3 ft from the placeholder parcel's west line against IMC 401.4's 10 ft.
+  `mep.erv_terminal_lot_lines:DU-ERV-OA` is suppressed; re-grade when the survey lands.
 - Court storm reserve (owner, 2026-11-27): not pursued. The 7.4" St Paul 100-yr/24-hr depth only overruns the threshold reserve (273 vs 267 ft³) when a blocked balcony gutter also dumps into the court: two edge cases at once.
 - The laundry pocket door omits the openings the selected LG WashTower requires. The schedule specifies a flush hollow-core slab. LG’s closet-installation detail for this ventless model calls for 48 in² of ventilation opening high and 24 in² low. (Note we probably don't need to detail this, the solid core is fine. The ERV system + undercut should maintain airflow)
 - The north hall linen closet as possible laundry closet (plumbing routing might be awkward)
