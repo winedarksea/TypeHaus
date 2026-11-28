@@ -8,6 +8,7 @@ from _helpers import check_context
 
 from typehaus.checks.mep.electrical_grounding import (
     concrete_encased_electrode,
+    lone_rod_resistance,
     rod_electrodes,
     separate_buildings,
 )
@@ -16,6 +17,7 @@ from typehaus.checks.mep.electrical_grounding_bonds import (
     lightning_bond,
     water_pipe_bond,
 )
+from typehaus.checks.mep.electrical_grounding_advisory import lightning_ready
 from typehaus.checks.mep.electrical_grounding_service import gec_size, neutral_bond
 from typehaus.checks.structural.footing_size import footing_size
 from typehaus.model import (
@@ -107,10 +109,25 @@ def test_ufer_counts_conductive_bar_only_and_its_footing_stays_plain():
     assert any("FT-1" in f.element_tags for f in sized), [f.message for f in sized]
 
 
-def test_a_lone_rod_and_a_close_pair_fail():
-    lone = _results(rod_electrodes, _plan(_METER, _rod("GE-1", 0), _gec("BC-1", "GE-1")))
-    assert [f.result.value for f in lone] == ["fail"]
-    assert "lone rod" in lone[0].message
+def test_a_lone_rod_needs_a_reading_and_a_close_pair_fails():
+    # 250.53(A)(2) Ex.: a lone rod needs a measured 25 ohm or a supplement.
+    def lone(ohms):
+        rod = _rod("GE-1", 0)
+        rod = rod.model_copy(update={"measured_resistance_ohms": ohms})
+        return _results(lone_rod_resistance, _plan(_METER, rod, _gec("BC-1", "GE-1")))
+
+    assert [f.result.value for f in lone(None)] == ["unknown"]
+    assert "lone rod" in lone(None)[0].message
+    assert [f.result.value for f in lone(24.9)] == ["pass"]
+    assert [f.result.value for f in lone(25.0)] == ["pass"]
+    assert [f.result.value for f in lone(31.0)] == ["fail"]
+    plain = _results(rod_electrodes, _plan(_METER, _rod("GE-1", 0), _gec("BC-1", "GE-1")))
+    assert [f.result.value for f in plain] == ["pass"]  # the supplement is the other check
+    from typehaus.checks.code.mn_residential.profile import get_profile
+
+    items = {i.label: i for i in get_profile("mn-2020").permit_items}
+    assert items["Electrode earth contact and rod resistance"].blocking is False
+    assert items["Grounding electrode system"].blocking is True
     pair = _results(rod_electrodes, _plan(_METER, _rod("GE-1", 0), _rod("GE-2", 4),
                                           _gec("BC-1", "GE-1"), _gec("BC-2", "GE-2")))
     assert "fail" in [f.result.value for f in pair]
@@ -125,6 +142,38 @@ def test_an_isolated_lightning_terminal_fails_250_106():
                  _gec("BC-1", "GE-1"), _gec("BC-2", "GE-2"))
     found = {f.element_tags[0]: f.result.value for f in _results(lightning_bond, plan)}
     assert found == {"GE-LPS": "fail"}
+
+
+def _cp(tag: str, a: str, b: str) -> BondingConductor:
+    return BondingConductor(tag=tag, from_ref=a, to_ref=b, role="counterpoise", size="2")
+
+
+def test_lightning_ready_grades_only_what_is_authored():
+    base = (_METER, _rod("GE-1", 0), _rod("GE-2", 7), _gec("BC-1", "GE-1"), _gec("BC-2", "GE-2"))
+    # No terminal, no counterpoise, no down-lead: nothing to grade.
+    none = lightning_ready(check_context(_plan(*base)))
+    assert [f.result.value for f in none] == ["not_applicable"]
+    # A down-lead alone: the corners goal is not claimed, the lead is still graded.
+    lead = BondingConductor(tag="BC-DL", from_ref="GE-1", to_ref="GE-2", role="down_lead",
+                            size="1/0", material="aluminum",
+                            path=(pt(ft(0), ft(0)), pt(ft(0), ft(0))),
+                            elevations=(ft(-5), ft(20)))
+    found = lightning_ready(check_context(_plan(*base, lead)))
+    assert [f.result.value for f in found][0] == "not_applicable"
+    assert len(found) == 2 and "BC-DL" in found[1].message
+    # One terminal on a counterpoise: the two-corner goal fails.
+    one = (*base, _rod("GE-LPS1", 30, "lps_terminal"), _cp("BC-CP", "GE-2", "GE-LPS1"))
+    got = lightning_ready(check_context(_plan(*one)))
+    assert [f.result.value for f in got] == ["fail"]
+    assert "1 lightning terminal" in got[0].message
+    # Two terminals off the service's system fail; on it, the roomless synthetic building
+    # cannot name corners, so UNKNOWN (catlin's rooms are the PASS path).
+    two = (*base, _rod("GE-L1", 30, "lps_terminal"), _rod("GE-L2", 40, "lps_terminal"))
+    off = lightning_ready(check_context(_plan(*two)))
+    assert [f.result.value for f in off] == ["fail"]
+    on = lightning_ready(check_context(_plan(*two, _cp("BC-C1", "GE-2", "GE-L1"),
+                                             _cp("BC-C2", "GE-L1", "GE-L2"))))
+    assert [f.result.value for f in on] == ["unknown"]
 
 
 def test_a_garage_fed_by_two_circuits_needs_its_own_electrodes():

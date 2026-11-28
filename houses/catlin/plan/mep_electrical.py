@@ -48,6 +48,9 @@ ELECTRICAL_DEVICE_TYPES = (
                           # dimensioned on the sheet); the box alone sits behind PANEL-2's front.
                           footprint=(inch(14.3), inch(4)), height=inch(17.9),
                           plan_symbol="panel", spaces=12, sccr_a=65000,
+                          # Type 1 QO cover, mains up: fixed right hinge (Schneider FAQ FA100849,
+                          # read 2026-11-28).
+                          door_hinge="right",
                           product_ref="PROD-SQUARED-QO112L125PG",
                           source="Schneider Electric product data sheet QO112L125PG (se.com, read 2026-11-14): 12 spaces / 24 circuits, 125 A main lugs, Max Short Circuit Current Rating 65 kA, NEMA 1, 17.9 x 14.3 x 3.7 in; cover ordered separately. https://www.se.com/us/en/product/QO112L125PG/",
                           ports=(ServicePort(tag="feed", service=Service.POWER_240,
@@ -85,9 +88,11 @@ PANEL = [
     ElectricalDevice(uid="CEP901AAAA", tag="ED-B-PANEL", kind=DeviceKind.PANEL,
                      # x=0'-10": face-mounted on W-B-W1/W2, whose inside face is x=0'-8".
                      type_ref="ED-T-PANEL",
+                     # 82" (was 84"): its right-hinged door and ED-B-BACKUP-PANEL's, both open,
+                     # leave 25 1/2" between them (110.26 access; 24" needed).
                      mount=Mount(kind=MountKind.WALL, elevation=inch(38.63)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-W1", face="left", distance_from_start=inch(84),
+                         wall_ref="W-B-W1", face="left", distance_from_start=inch(82),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     # Feeder 2's panel, on the same W-B-W1/W2 face, SOUTH of ED-B-BACKUP-PANEL. The bays
     # north of ED-B-PANEL are full and nothing grades a device-on-device overlap: the wall

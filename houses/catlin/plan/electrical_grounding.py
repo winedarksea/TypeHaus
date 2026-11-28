@@ -2,8 +2,8 @@
 # Grounding electrode system, bonding, surge and lightning hooks (decision #123).
 # Basis, oracle sums and the rejected ideas: notes/grounding_bonding.md.
 #
-# Elevations here are ABSOLUTE (project frame). Grade is -2'-10" (-34"); every rod top and
-# the counterpoise are 24" below it (-58"), clear over the 3 ft-deep power lateral at y=18'.
+# Elevations here are ABSOLUTE (project frame). Grade is -2'-10" (-34"); every rod top
+# is 24" below it (-58"), clear over the 3 ft-deep power lateral at y=18'.
 # Rods stand 2 ft outside the west cladding (x=-31"), inside the x=-7' lot line.
 # A bond with no path is the electrician's route: billed and graded on the straight line.
 
@@ -33,18 +33,18 @@ GROUNDING_STANDARD = [
                       encased_clamp_product_ref="GND-UFER-CLAMP", ibt_product_ref="GND-IBT",
                       transition_product_ref="GND-AL-CU-TRANS",
                       conductor_fastener_product_ref="GND-CLIP-S5",
-                      conductor_fastener_spacing=inch(36), counterpoise_size="2",
-                      counterpoise_material="copper", counterpoise_depth=inch(24),
+                      conductor_fastener_spacing=inch(36),
                       down_lead_size="1/0", down_lead_material="aluminum",
                       transition_min_height=inch(18), min_rod_spacing=ft(6)),
 ]
 
-# --- house electrode system: the Ufer, two rods, the counterpoise and its terminals ------
+# --- house electrode system: the Ufer and two rods --------------------------------------
 HOUSE_GROUNDING = [
     # #4 HDG in FT-B-W1 tied through into FT-B-W2 (params/foundations.py), stubbed up at
-    # the panel bay inboard of W-B-W1, in the 4" between CZ-B-WS-BACKUP-PANEL and
-    # CZ-B-WS-PANEL (110.26). ** TIE AND STUB BEFORE THE FOOTING POUR. **
-    GroundingElectrode(uid="FVBPJHVC3F", tag="GE-B-UFER", kind="concrete_encased", position=pt(inch(13), inch(336)),
+    # y=30'-0 1/2", 3 3/8" north of ED-B-PANEL and 4" south of ED-B-NET-PATCH, outside every
+    # panel's 110.26 window (ED-B-PANEL's door hinges north and needs the 24" south of it
+    # clear). ** TIE AND STUB BEFORE THE FOOTING POUR. **
+    GroundingElectrode(uid="FVBPJHVC3F", tag="GE-B-UFER", kind="concrete_encased", position=pt(inch(13), inch(360.5)),
                        top_elevation=inch(-96), host_ref="FT-B-W1",
                        description="Concrete-encased electrode stub, inside face of W-B-W1"),
     # 14'-4" apart, south of the leader extension (y>=424") and 2 ft north of the lateral.
@@ -52,27 +52,11 @@ HOUSE_GROUNDING = [
                        top_elevation=inch(-58)),
     GroundingElectrode(uid="CS16YCN7KK", tag="GE-B-ROD-2", kind="rod", position=pt(inch(-31), inch(240)),
                        top_elevation=inch(-58)),
-    # Lightning-ready corner terminals, diagonally opposite (NFPA 780 hooks only).
-    GroundingElectrode(uid="3SEJP8W2AV", tag="GE-B-LPS-SW", kind="rod", use="lps_terminal",
-                       position=pt(inch(-31), inch(-31)), top_elevation=inch(-58)),
-    GroundingElectrode(uid="JG1FXZ7WM4", tag="GE-B-LPS-NE", kind="rod", use="lps_terminal",
-                       position=pt(inch(463), inch(478)), top_elevation=inch(-58)),
-    # Counterpoise: bare #2 Cu, SW terminal north along the west wall through both rods,
-    # round the NW corner, and east at y=39'-10" (clear of the entry piers <=459", the
-    # garage pads >=497", and both HP pads <=471.5") to the NE terminal.
-    BondingConductor(uid="CCEVM9H2Y7", tag="BC-B-CP-W1", role="counterpoise", from_ref="GE-B-LPS-SW",
-                     to_ref="GE-B-ROD-2", size="2",
-                     path=(pt(inch(-31), inch(-31)), pt(inch(-31), inch(240))),
+    # Rod-to-rod jumper along the west wall (250.53(C)); #6 is the sole-link cap (250.66(A)).
+    BondingConductor(uid="YSWHCT3H3G", tag="BC-B-ROD-JUMPER", role="gec", from_ref="GE-B-ROD-1",
+                     to_ref="GE-B-ROD-2", size="6",
+                     path=(pt(inch(-31), inch(412)), pt(inch(-31), inch(240))),
                      elevations=(inch(-58), inch(-58))),
-    BondingConductor(uid="CP5Y556KHK", tag="BC-B-CP-W2", role="counterpoise", from_ref="GE-B-ROD-2",
-                     to_ref="GE-B-ROD-1", size="2",
-                     path=(pt(inch(-31), inch(240)), pt(inch(-31), inch(412))),
-                     elevations=(inch(-58), inch(-58))),
-    BondingConductor(uid="X3XQ155X90", tag="BC-B-CP-N", role="counterpoise", from_ref="GE-B-ROD-1",
-                     to_ref="GE-B-LPS-NE", size="2",
-                     path=(pt(inch(-31), inch(412)), pt(inch(-31), inch(478)),
-                           pt(inch(463), inch(478))),
-                     elevations=(inch(-58), inch(-58), inch(-58))),
     # Water bonds (250.104(A)): the copper cold at the heater, a jumper across the heater,
     # and the copper bath branch. #2 Cu: Table 250.102(C)(1) on the 320 A service (310.12(A):
     # 300 Cu / 400 Al) and on the summed 2 x 4/0 Al feeders alike. Landing on the Ufer stub
@@ -118,7 +102,7 @@ SERVICE_GROUNDING = [
                      to_ref="GE-B-UFER", size="2", bare=False,
                      path=(pt(inch(-11.2), inch(357.1)), pt(inch(-11.2), inch(357.1)),
                            pt(inch(-11.2), inch(354)), pt(inch(13), inch(354)),
-                           pt(inch(13), inch(336)), pt(inch(13), inch(336))),
+                           pt(inch(13), inch(360.5)), pt(inch(13), inch(360.5))),
                      elevations=(inch(0), inch(-6), inch(-6), inch(-6), inch(-6), inch(-96))),
     BondingConductor(uid="F15125QS01", tag="BC-M-IBT", role="ibt", from_ref="ED-M-IBT", to_ref="ED-M-METER",
                      size="6"),
@@ -179,19 +163,14 @@ PV_GROUNDING = [
 ]
 
 # --- garage: a separate building fed by one feeder (250.32) ------------------------------
-# Stone footings, so no Ufer: a rod pair west of W-G-W, its GEC on the ground bar of the
-# subpanel ED-G-PANEL, where the feeder's EGC lands (250.32(B)(1); neutral isolated there).
+# Stone footings, so no Ufer: one rod west of W-G-W (owner 2026-11-27), its GEC on the ground
+# bar of the subpanel ED-G-PANEL, where the feeder's EGC lands (250.32(B)(1); neutral isolated
+# there). A lone rod needs a measured 25 ohm (250.53(A)(2)): construction_holds.md.
 GARAGE_GROUNDING = [
     GroundingElectrode(uid="ZXWN35CW68", tag="GE-G-ROD-1", kind="rod", position=pt(inch(40), inch(600)),
                        top_elevation=inch(-58)),
-    GroundingElectrode(uid="809R3NTWXK", tag="GE-G-ROD-2", kind="rod", position=pt(inch(40), inch(792)),
-                       top_elevation=inch(-58)),
     BondingConductor(uid="E3V16RT8WC", tag="BC-G-GEC", role="gec", from_ref="ED-G-PANEL", to_ref="GE-G-ROD-1",
                      size="6"),
-    BondingConductor(uid="Q1GM2C34KQ", tag="BC-G-ROD-JUMPER", role="gec", from_ref="GE-G-ROD-1",
-                     to_ref="GE-G-ROD-2", size="6",
-                     path=(pt(inch(40), inch(600)), pt(inch(40), inch(792))),
-                     elevations=(inch(-58), inch(-58))),
     # 250.94(A): an IBT at the building, bonded to the subpanel's ground bar.
     ElectricalDevice(uid="592BENDBNY", tag="ED-G-IBT", kind=DeviceKind.JUNCTION_BOX, type_ref="ED-T-IBT",
                      room="RM-GARAGE", mount=Mount(kind=MountKind.WALL, elevation=inch(30)),

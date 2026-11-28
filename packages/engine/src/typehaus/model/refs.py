@@ -230,6 +230,9 @@ class PublishedSpan(HausModel):
     #: How a roof-joist row's high end is held: ``"bearing"`` on a wall or support beam, or
     #: ``"hung"`` off a beam's face. ``structural.rafter_span`` refuses a mismatch.
     high_end: Literal["bearing", "hung"] | None = None
+    #: The building width the row is verified at, in feet (a header guide's "structure width"
+    #: column). Increase-only like ``carried_span``: a wider building drifts, a narrower is fine.
+    structure_width_ft: float | None = None
 
 
 class PublishedCapacity(HausModel):

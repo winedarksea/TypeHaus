@@ -26,7 +26,7 @@ refine in place to a permit-ready set, or hand off an IFC an architect can build
 entry point — no `PYTHONPATH`, no `uv`.
 
 ```bash
-pip install -e packages/engine           # once, into a 3.11+ venv
+pip install -e packages/engine           # once, into a 3.11+ venv (.venv here)
 .venv/bin/haus ls houses/starter --summary          # compact plan digest
 .venv/bin/haus build houses/starter                 # -> houses/starter/out/model.json (+ IFC)
 .venv/bin/haus check houses/starter                 # integrity/code/advisory/structural findings
@@ -53,12 +53,6 @@ Terminal 1
 ```bash
 .venv/bin/haus serve houses/starter --port 8000
 ```
-Using a local dev environment, terminal 1 may look more like this:
-```bash
-alias haus='PYTHONPATH=packages/engine/src python3 -m typehaus.cli.app'
-haus build houses/catlin
-PYTHONPATH=packages/engine/src /Users/colincatlin/mambaforge/bin/python3.11 -m typehaus.cli.app serve houses/catlin --port 8000
-```
 
 Terminal 2
 ```bash
@@ -68,6 +62,13 @@ cd ui && HAUS_ENGINE=http://127.0.0.1:8000 npm run dev
 `haus serve` watches the house directory only — restart it after editing
 `packages/engine/`, or the viewer keeps serving stale geometry.
 
+
+## Where to look
+
+- [llms.txt](llms.txt): link index for LLM agents.
+- [docs/README.md](docs/README.md): index of the format specs and engineering docs.
+- [houses/catlin/README.md](houses/catlin/README.md): "ask it this" map for the reference house: assemblies, nailing schedules, notes by topic, and which command gives counts, bids, order lists, millwork, countertops, schedule, inspections and the permit print.
+- [CLAUDE.md](CLAUDE.md): repo guide and non-negotiables.
 
 ## Layout
 

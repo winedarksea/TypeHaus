@@ -17,11 +17,6 @@ their concealed 24 V wiring needs a Chapter 3 method or a Class 2 swap).
 
 ## Owner
 
-- **110.26 access at `W-B-W1` (design finding).** With every enclosure door open at 90 degrees,
-  no hinge assignment leaves 24 in. at `ED-B-BACKUP-PANEL`: the best is 23.87 in. between
-  `ED-B-PANEL-2`'s north leaf and its own (PANEL-2 must hinge north to clear itself). Move the
-  backup panel or PANEL-2 about 1/4 in. apart, or confirm the doors' hinge sides and leaf widths;
-  then wire `access_findings` (`checks/mep/electrical_panel_doors.py`) into the check.
 - **Meter-main pick** (230.71(B)(4) separate compartments, Xcel §4.11 approved lever bypass,
   ringless). Shortlist, 2026-11-14: (1) Eaton 400 A meter breaker, X (Xcel) bypass code,
   compartmented 200 A mains (brochure PA003034EN; exact catalog number from a distributor);

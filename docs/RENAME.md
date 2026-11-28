@@ -7,7 +7,8 @@
 3. Find/replace `typehaus` imports across the tree.
 4. `packages/engine/src/typehaus/_meta.py` — `PROJECT_NAME`, `PROJECT_URL`,
    `IFC_APP_NAME`, `PSET_PREFIX`. (The pset prefix `Pset_TH` is brand-agnostic; keep or bump.)
-5. `ui/src/branding.ts` — the single UI brand constant file (M2).
+5. UI brand strings — no single constant file exists yet; grep `Type:Haus` in `ui/index.html`
+   and `ui/src/` (`components/shell/TopBar.tsx`, `engine/openHouse.ts`, `model/handoff.ts`, `styles/`).
 6. GitHub repo name, docs site, `docs/RENAME.md` header.
 
 The CLI binary stays `haus` regardless — user muscle memory survives a rename.

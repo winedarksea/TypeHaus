@@ -130,7 +130,6 @@ the nearest other run in its height band.
 | ED-B-GYM-RC5 / RC6 / RC7 | 77.6" each | > 6 ft |
 | ED-B-STAIR-RC1 / RC2 | 24.6" / 17.2" | stop under CD-B-GARAGE at −1'-6 7/8" |
 | ED-B-PLAY-N-SCONCE1..6 | 8.9" each | ≥ 9.6" |
-| ED-B-PLAY-N-SW | 38.8" | stops under DU-B-ERV-R-PLAY at −1'-9 3/16" |
 
 None qualifies for MC. Every drop is short and vertical with room around it, and no run is
 orphaned. No MC is modelled.
@@ -144,9 +143,8 @@ ADVISORY, not a grade):
 | Drop | Stops under | NM off the sleeve |
 |---|---|---|
 | ED-B-STAIR-RC1 / RC2 | CD-B-GARAGE | ~6" |
-| ED-B-PLAY-N-SW | DU-B-ERV-R-PLAY | ~7" |
 
-All three are at the joists. ED-B-SUMP-RC used to stop 2'-4" short under DU-ERV-EA. On
+Both are at the joists. ED-B-PLAY-N-SW moved to framed W-B-CE (a flush box, no sleeve). ED-B-SUMP-RC used to stop 2'-4" short under DU-ERV-EA. On
 2026-10-29 it moved along W-B-N4 to x=1'-2", west of the duct's wall leg, and its sleeve now
 runs to the ceiling.
 

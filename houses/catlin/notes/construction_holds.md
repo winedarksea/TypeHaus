@@ -120,6 +120,8 @@ the model goes back to `plans/TODO.md` as a design item.
   authored isolated); a load-port OCPD or a 50 A backup-panel main (705.60); restart after an
   overload shutdown (702.4(A)(3)); RSD switch NO or NC; WallMount breaker opens + and −
   (706.15(D)(1)); the UL 9540 certificate; the 702.6 signal means.
+- **ED-B-BACKUP-ENCL (custom enclosure):** order the door hinged right, facing it (110.26 access at
+  `W-B-W1`); ask the supplier to confirm.
 - **Square D / Schneider:** HOM290 terminal temperature (75 °C allows #3 on `CKT-GAR-FEEDER`)
   and a 90 A plug-on in the HOM2040M200PC; HOM1224M100PRB at the unheated garage (rated
   23-104 °F); HOM2175SB label wording ("type 1" vs "type II", 10 kA taken as In); QO1PAF
@@ -208,6 +210,14 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   200 A; the model assumes 225 A, and at 200 A 705.12's 120% rule fails, 241.25 A against 240 A);
   the FS140's In (230.67(E)) and where a Type 2 lands at the meter-main (load side of a main);
   the DU222RB date code (Schneider PRB-207512 lists 1401-1803).
+
+- **Garage ground rod resistance (owner, 2026-11-27: one rod, `GE-G-ROD-1`).** NEC 250.53(A)(2): a
+  lone rod needs a measured 25 ohm or less, or a supplemental electrode bonded to it. After
+  driving it, have the electrician fall-of-potential test it, keep the test record, and author
+  the reading as `measured_resistance_ohms` on `GE-G-ROD-1` (`plan/electrical_grounding.py`).
+  `code.NEC_250_53_lone_rod_resistance` is UNKNOWN until then, PASS at 25 ohm or under, FAIL
+  over (drive a second rod 6 ft off or add a plate). It is staged (non-blocking) at the permit
+  print but holds the rough electrical inspection.
 
 ## Commissioning
 

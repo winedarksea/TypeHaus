@@ -166,7 +166,8 @@ def single_point_entry(ctx: CheckContext) -> list[Finding]:
 
 @check(Tier.ADVISORY, LPS_CID)
 def lightning_ready(ctx: CheckContext) -> list[Finding]:
-    """Two terminals at opposite corners on one counterpoise with the GES; Al down-leads."""
+    """Two terminals at opposite corners on one counterpoise with the GES (when authored);
+    Al down-leads."""
     code = (f"{NFPA780.GROUND_RING} / {NFPA780.COMMON_GROUNDING} / "
             f"{NFPA780.DISSIMILAR_METALS}")
     g = grounding(ctx)
@@ -175,7 +176,11 @@ def lightning_ready(ctx: CheckContext) -> list[Finding]:
     if not terms and not leads:
         return [_f(LPS_CID, Result.NOT_APPLICABLE, "no lightning hooks are authored",
                    code=code)]
-    out = [_corners(ctx, g, terms, code)]
+    if terms or any(b.role == "counterpoise" for b in g.bonds):
+        out = [_corners(ctx, g, terms, code)]
+    else:  # no terminal, no counterpoise: positive evidence the corners goal is not claimed
+        out = [_f(LPS_CID, Result.NOT_APPLICABLE, "no lightning terminal or counterpoise is "
+                  "authored; only the PV down-lead is graded", tuple(b.tag for b in leads), code)]
     std = g.standard
     rise = (std.transition_min_height.meters
             if std is not None and std.transition_min_height is not None else _TRANSITION_M)

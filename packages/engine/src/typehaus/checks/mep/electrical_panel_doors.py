@@ -11,9 +11,7 @@ square to the face from the hinge edge, over the enclosure's own height.
   crosses (zero leaf thickness). Panels whose leaves reach each other's windows are graded as
   one group, since one hinge assignment must serve all of them; an unstated hinge is tried
   both ways: every combination passing is PASS, some is UNKNOWN naming the types that need
-  ``door_hinge``, none is FAIL. **Not wired yet**: on Catlin's W-B-W1 no assignment clears
-  ``ED-B-BACKUP-PANEL`` (23.87" between ``ED-B-PANEL-2``'s north leaf and its own), a design
-  question for the owner (``plans/TODO-nec-2026.md``).
+  ``door_hinge``, none is FAIL. Wired into ``panel_working_space``.
 """
 
 from __future__ import annotations

@@ -31,13 +31,18 @@ PANEL_TYPES = (
     panel_type("ED-T-PANEL-225A", tag="ED-T-PANEL",
                name="225A bus, 200A main (feeder 1 of the 320A service)", sccr_a=22000,
                # The QO154M200P sheet's photo: main breaker at the top of the interior.
-               main_feed_end="top"),
+               main_feed_end="top",
+               # Type 1 cover, mains top: "hinged on the Right side ... standard design and
+               # CANNOT be changed" (Schneider FAQ FA100849, read 2026-11-28; QO and Homeline).
+               door_hinge="right"),
     # Feeder 2 of the Class 320 service: the wellness and EV loads, which are what made the
     # 120.82 total need a service upgrade in the first place. 20 spaces for the 5 two-pole
     # circuits in use, including the workshop. ``bus_amps=200`` equals the main:
     # nothing backfeeds this bus, and a 225A bus here would buy headroom nobody needs.
     panel_type("ED-T-PANEL-200A", tag="ED-T-PANEL-2",
                name="200A main (feeder 2 of the 320A service)", sccr_a=22000,
+               # Homeline Type 1 cover, same fixed right hinge as ED-T-PANEL (FAQ FA100849).
+               door_hinge="right",
                ports=(ServicePort(tag="feed", service=Service.POWER_240,
                                   position=(ft(0), ft(0), ft(0))),)),
     # The garage subpanel (owner, 2026-11-14): one 90 A feeder from ED-B-PANEL-2, so the
@@ -52,6 +57,10 @@ PANEL_TYPES = (
                               "NEMA 3R (garage subpanel)",
                          footprint=(inch(14.8), inch(4.5)), height=inch(18.9),
                          plan_symbol="panel", spaces=12, service_amps=100, sccr_a=22000,
+                         # NEMA 3R side-hinged: "requires a minimum of 1.25" on the left side
+                         # ... for the door to open" (Schneider FAQ FA123730, read 2026-11-28).
+                         # The sheet gives that clearance, not the hinge side: left is read from it.
+                         door_hinge="left",
                          source="Square D HOM1224M100PRB product data sheet (Schneider "
                                 "Electric): 12 spaces, 100 A main, 22 kA, 18.9 x 14.8 x 4.5 in",
                          ports=(ServicePort(tag="feed", service=Service.POWER_240,

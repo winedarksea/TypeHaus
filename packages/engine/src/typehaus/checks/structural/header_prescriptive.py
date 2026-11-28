@@ -86,11 +86,24 @@ def header_within_prescriptive(ctx: CheckContext) -> list[Finding]:
             # NOTHING where the site's ground snow is not the 50 psf those figures are
             # derived at: an unverified guard is UNKNOWN, not a silent PASS (2026-09-18).
             demand_psf=_wide_header_demand_psf(ctx),
+            structure_width_ft=_structure_width_ft(ctx, op, index, published),
             fix=("author Door.published_span with the manufacturer's header-table row "
                  "that sizes this beam, or leave the opening to an engineered design") if wide
             else ("re-read the manufacturer's header-table row at the model's own "
                   "condition, or drop header_spec and let R602.7 size the header")))
     return out
+
+
+def _structure_width_ft(ctx, op, index, published) -> float | None:
+    """The derived building width at ``op`` (feet), asked for only by a row that states one."""
+    if published is None or published.structure_width_ft is None or index is None:
+        return None
+    wall = ctx.model.wall(op.host_wall)
+    if wall is None:
+        return None
+    lo, hi = published_stations(ctx, op)
+    width_m = index.condition(wall, lo, hi).building_width_m
+    return None if width_m is None else width_m / 0.3048
 
 
 def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:

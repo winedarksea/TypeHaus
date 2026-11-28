@@ -102,6 +102,8 @@ DEVICE_TYPES = (
     ElectricalDeviceType(tag="ED-T-BACKUP-ENCL",
                           name="Backup control enclosure (DIN rail: relays, 24V PSU, UPS)",
                           footprint=(inch(16), inch(6)), height=inch(20),
+                          # specified: order right-hinged (110.26 at W-B-W1 needs it)
+                          door_hinge="right",
                           plan_symbol="panel",
                           ports=(ServicePort(tag="power", service=Service.POWER_120,
                                              position=(ft(0), ft(0), ft(0))),)),
@@ -200,12 +202,13 @@ BACKUP_ENCLOSURE = [
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     # The subpanel the two backup tiers are homed to (plan/circuits.py). On the west wall
     # 2'-0" south of ED-B-PANEL, so the inverter's grid conductors and its load conductors
-    # run to two enclosures a person can stand between.
+    # run to two enclosures a person can stand between. 107 1/2" (was 108"): 1/2" further
+    # from ED-B-PANEL-2 so both doors open at once with 24 1/2" clear (110.26 access).
     ElectricalDevice(uid="CEE060AAAA", tag="ED-B-BACKUP-PANEL", kind=DeviceKind.PANEL,
                      type_ref="ED-T-BACKUP-PANEL",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(60.1)), room="RM-B-FURNACE",
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-W1", face="left", distance_from_start=inch(108),
+                         wall_ref="W-B-W1", face="left", distance_from_start=inch(107.5),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
 ]
 
@@ -1318,12 +1321,13 @@ CONDUIT_TRUNKS = [
     # 17.2" and 16.9"). Buried EMT would need approved corrosion
     # protection (358.10(B)(1)); Sch 80 PVC needs none and is a (D)(4) method where it rises.
     # EMT-to-PVC adapter at the wall; duct seal at CD-B-GARAGE's LB (its pull point 5), the
-    # first accessible fitting on the warm side of this start.
+    # first accessible fitting on the warm side of this start. Stub tops out at 16.9" abs, the
+    # panel's bottom (48" AFF; was 5'-10", 34" over its top).
     ConduitRun(uid="5PEMG38MHJ", tag="CD-B-GAP-EV", trade_size=inch(1.25), material="pvc",
                pvc_schedule=80, sealed_ends=("start",),
                sealant="Polywater FST foam duct sealant (TDS: compatible with common cable jacket materials; complies with NEC raceway-seal articles; UL Classified R39313)",
                path=(pt(ft(16), ft(35, 5)), pt(ft(16), ft(44, 3.375)), pt(ft(16), ft(44, 3.375))),
-               start_elevation=inch(-53.25), end_elevation=ft(5, 10), elevations=(inch(-53.25), inch(-53.25), ft(5, 10)),
+               start_elevation=inch(-53.25), end_elevation=inch(16.9), elevations=(inch(-53.25), inch(-53.25), inch(16.9)),
                circuits=("CKT-GAR-FEEDER",),
                from_ref="ED-B-PANEL-2", to_ref="ED-G-PANEL"),
     # ** V2H SPARE, ROUTED (backup_power.md section 10). ** One empty 2" Sch 80 PVC, pull string

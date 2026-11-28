@@ -92,7 +92,7 @@ table is here: **a feature and its slice are the same money.**
 |---|---:|---|---|
 | **Habitable cathedral-roofed attic** — 1,281 sf of floor and the hot roof over it | **$69,100–133,900** | 7.5% / 7.1% | vs a modelled trussed cold attic. $59–114/sf — the cheapest floor area in the building |
 | **Sunken garden / porch / balcony** — the freestanding concrete structure | **$45,200–82,100** | 4.9% / 4.3% | −$2,700–4,800 on 2026-09-10: the court went 28' → 26' and all five strips 8'-0" → 7'-0". Balcony alone is $10,300–19,100 of it; brick veneer's BOM row is $2,455–3,876 since the 2026-09-04 buff swap (its ablation figure is stale — see *Cost cutting*) |
-| ⏳ **PV array + battery** — 5.28 kW, 14.3 kWh, EG4 12kPV | **$38,000–73,000** | 4.1% / 3.9% | defer, but pre-wire — see *Upgrades* |
+| ⏳ **PV array + battery** — 7.38 kW, 14.3 kWh, EG4 12kPV | **$38,000–73,000** | 4.1% / 3.9% | defer, but pre-wire — see *Upgrades* |
 | **Sauna** — 127 sf, heater, benches, T&G liner, shower, its own ERV pair | **$12,700–29,500** | 1.4% / 1.6% | Two basement walls carry a second house-local liner stack |
 | **Insulated + heated detached garage** — the insulation and heat only | **$12,500–23,600** | 1.4% / 1.2% | the whole garage is $62,300–119,100 |
 | ⏳ **Raised garden apron** — 245 SF of SRW wrapping the sunken garden | **$8,700–17,400** | 0.9% / 0.9% | defer — a landscape contract |
@@ -400,7 +400,7 @@ steel at 50% (25% on derivatives) while Canadian softwood duties are provisional
 | # | question | what it moves |
 |---|---|---|
 | 1 | **Is the attic staying?** The largest single decision left in the model | $69,100–133,900 |
-| 2 | **The PV allowance is retired but the array is not quoted.** `[solar_modules]` prices 5,280 W at $3.00–5.20/W. One quote settles the band | $6,000–22,000 |
+| 2 | **The PV allowance is retired but the array is not quoted.** `[solar_modules]` prices 7,380 W at $3.00–5.20/W. One quote settles the band | $6,000–22,000 |
 | 3 | One roofing quote | ~$15,500–34,000 of boundary |
 | 4 | Is 761 LF the right drain-tile length, or should it be one perimeter ring? | $3,000–7,200 |
 | 5 | The balcony plank: one call to Versadeck, (651) 356-1870, turns the least certain row in the file into a real one | $3,400–10,000 |

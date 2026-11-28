@@ -31,6 +31,8 @@ _SERVICE_REACH_M = 0.5
 UFER_CID = "code.NEC_250_52_ufer"
 SYSTEM_CID = "code.NEC_250_50_electrode_system"
 ROD_CID = "code.NEC_250_53_rods"
+LONE_ROD_CID = "code.NEC_250_53_lone_rod_resistance"
+LONE_ROD_OHMS = 25.0  # 250.53(A)(2) Exception
 SEPARATE_CID = "code.NEC_250_32_separate_buildings"
 
 
@@ -282,9 +284,6 @@ def rod_electrodes(ctx: CheckContext) -> list[Finding]:
         system = g.system_of(rod.tag)
         others = [e for e in g.electrodes if e.tag != rod.tag and e.tag in system
                   and e.use == "ges"]
-        if not others:
-            problems.append("a lone rod with no supplemental electrode in its system "
-                            "(250.53(A)(2); a proven 25 ohm is not modeled)")
         for other in others:
             if other.kind == "rod" and other.tag > rod.tag:
                 gap = math.dist(rod.xy, other.xy)
@@ -303,8 +302,43 @@ def rod_electrodes(ctx: CheckContext) -> list[Finding]:
                                   "the foundation, its top at or below grade"))
         else:
             out.append(passed(ROD_CID, f"{rod.tag}: {rod.length_m / _FT:.0f} ft rod in the soil, "
-                              "top at or below grade, outside the footprint, supplemented, 6 ft "
-                              "from every other system's rods", (rod.tag,), code))
+                              "top at or below grade, outside the footprint, 6 ft from every "
+                              "other system's rods; (A)(2) supplement is graded "
+                              f"in {LONE_ROD_CID}", (rod.tag,), code))
+    return out
+
+
+@check(Tier.CODE, LONE_ROD_CID)
+def lone_rod_resistance(ctx: CheckContext) -> list[Finding]:
+    """250.53(A)(2) -- a rod alone in its system needs a supplemental electrode, or a measured
+    25 ohm or less (Exception). Staged in the permit: the test comes after the rod is driven."""
+    code = cite(NEC.ROD_INSTALLATION)
+    g = grounding(ctx)
+    out = []
+    for rod in (e for e in g.electrodes if e.kind == "rod" and e.use == "ges"):
+        system = g.system_of(rod.tag)
+        if any(e.tag != rod.tag and e.tag in system and e.use == "ges" for e in g.electrodes):
+            continue
+        el = ctx.plan.by_tag(rod.tag)
+        ohms = getattr(el, "measured_resistance_ohms", None)
+        tags = (rod.tag,)
+        if ohms is None:
+            out.append(unknown(LONE_ROD_CID, f"{rod.tag}: a lone rod with no supplemental "
+                               "electrode in its system; 250.53(A)(2) is met only by a measured "
+                               "25 ohm or less, and none is recorded", tags, code,
+                               fix="fall-of-potential test it and author "
+                                   "measured_resistance_ohms, or add a bonded supplemental "
+                                   "electrode"))
+        elif ohms <= LONE_ROD_OHMS:
+            out.append(passed(LONE_ROD_CID, f"{rod.tag}: a lone rod measured {ohms:g} ohm, within "
+                              "250.53(A)(2) Exception's 25 ohm", tags, code))
+        else:
+            out.append(failed(LONE_ROD_CID, f"{rod.tag}: a lone rod measured {ohms:g} ohm, over "
+                              "25 ohm, and no supplemental electrode is bonded to it", tags, code,
+                              fix="drive a second rod at least 6 ft away or add a plate, bonded"))
+    if not out:
+        out.append(not_applicable(LONE_ROD_CID, "no rod stands alone in its electrode system",
+                                  code=code))
     return out
 
 

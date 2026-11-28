@@ -1101,7 +1101,10 @@ OPENINGS = [
     Door(uid="CMD201AAAA", tag="D-M-ENTRY", host="W-M-N3", type_ref="DT-EXT-SWING36",
          egress=True,
          # Its sill, pan and landing joint: plan/french_door_installations.py.
-         position=from_node("N-M-N2", ft(0, 6))),
+         position=from_node("N-M-N2", ft(0, 6)),
+         # NONBEARING host: a 2-2x6 on edge (head cripples back the sheathing), not the
+         # flat nailer, like D-M-PORCH.
+         header_spec="2-2x6"),
     # Stands directly under D-S-BALCONY, so the south face reads as one column of French
     # pairs. Its published 63 5/16" RO is re-centred at 8 11/32" off N-M-S1, like the pair
     # above (owner, 2026-10-29: the mirrored facade beats the stud module, suppressed).
@@ -1216,6 +1219,7 @@ OPENINGS = [
              member='2-ply 9.5" LVL',
              span=ft(6, 8),
              load_psf=52.0,
+             structure_width_ft=36.0,
              condition="the house is 36' wide and p.4 publishes no column past 32', so this is the 32' row plus a load comparison, not a literal cell (the literal 36' read is p.9 Floor Beams, 8 ft clear span: 3-1/2 x 9-1/2 on 2 trimmers; owner item in plans/TODO.md); the row is a full floor framing flush into the header over a 32' width (52 psf x 16' = 832 plf plus 60 plf of interior wall); this header carries FO-A-HALL's trimmer strip of FS-ATTIC, W-A-HALL-S on it, W-S-SN3 and FS-S-WEST's subfloor strip, ~240 plf, because neither floor frames onto this line; BM-S-BATH-E's hung reaction lands on the strike king and jack through squash block P-S-SN3-SQUASH, not in the span; clear span 74 1/2\" (36\" RO + 38 1/2\" cavity) against the row's 80\"; deflection L/360 live, L/240 total; dry use; uniform load only; see notes/header_spans_r602_7.md §4")),
     # Offset 6 11/16" off N-M-E4, not the 1'-2 11/16" it was: N-M-E4 moved north 8" with the
     # closet line, and this offset moved the same 8" so the door itself did not
@@ -1427,6 +1431,7 @@ OPENINGS = [
                member='2-ply 11.875" LVL',
                span=ft(7, 2),
                load_psf=65.0,
+               structure_width_ft=36.0,
                condition="the row is for trusses over a 32' width with a full-width floor (18' of roof and 16' of floor on the header); W-M-E1 carries a zero-overhang ridge-beam rafter roof (17'-9 3/4\" run, ~8'-11\" to this wall) and FS-S-EAST's 17'-9 1/2\" I-joists (~8'-11\"), so both tributaries are about half the row's; Ps is 35 psf against the row's 50; the row assumes 80 plf of wall above and the second storey's 10' wall is ~100-120 plf, but the total (~1,030 plf) is under half the row's (~2,080 plf); the 11-7/8\" substitute is deeper than the tabulated 11-1/4\" at the same width; the bolded depth needs double trimmers, authored as header_jacks=2; deflection L/360 live and L/240 total; dry use; uniform load only; see notes/dining_window_header.md")),
     # Moved to the north wall 2026-07-30 with the sink (plan/placeables.py's kitchen header).
     # The north three-storey column moved 28'-0" -> 29'-4" so the window could

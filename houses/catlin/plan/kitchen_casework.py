@@ -156,7 +156,8 @@ MAIN_KITCHEN_CASEWORK = [
                   normal_gap=inch(5.35375), rotation_offset=deg(-180)))),
     # Door face flush with the AXSTAD fronts at y=400 5/8: the 24 5/8" body ends 1/4" off the wall.
     Appliance(uid="XPA5ZCQM5Q", tag="APPL-M-DW", type_ref="APPL-LG-DISHWASHER", room="RM-M-LIVING",
-              position=pt(inch(321.375), inch(412.9375)), plugs_into=("ED-M-LIVING-KDW1",)),
+              position=pt(inch(321.375), inch(412.9375)), plugs_into=("ED-M-LIVING-KDW1",),
+              install_parts=("Dishwasher supply line, 48 in. braided stainless, 3/8 in. compression x 3/8 in. compression",)),
     # Trash + recycling, emptied to the garage carts; compost is a counter caddy.
     Furniture(uid="3QTQ2NFWYD", tag="FURN-M-KIT-E2", type_ref="SEKT-B18-WASTE", room="RM-M-LIVING",
               position=pt(inch(378.375), inch(413.375))),

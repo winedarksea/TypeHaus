@@ -1,0 +1,54 @@
+# Type:Haus
+
+> Infrastructure as code for a house: typed Python plan source compiles to an IFC4 model, quantity takeoffs, code/structural checks, permit PDFs and a 2D/3D editor. The reference house is `houses/catlin`. Run `.venv/bin/haus <command> houses/catlin` from the repo root.
+
+Quantities are the product; dollars are opt-in and live in each house's `prices.toml`. Never hand-write a `uid` (`haus fmt` mints them). UI-movable elements live only in `# haus: editable` files.
+
+## Start here
+
+- [README.md](README.md): what it is, quickstart, UI start
+- [CLAUDE.md](CLAUDE.md): repo guide, commands, non-negotiables, geometry registries
+- [AGENTS.md](AGENTS.md): code principles (files under 500 lines)
+- [docs/README.md](docs/README.md): index of every doc
+
+## The Catlin house
+
+- [houses/catlin/README.md](houses/catlin/README.md): "ask it this" map: where assemblies, nailing schedules and notes live; which command gives counts, bids, orders, permit print
+- [houses/catlin/brief.md](houses/catlin/brief.md): design intent
+- [houses/catlin/CLAUDE.md](houses/catlin/CLAUDE.md): constraints that must stay true (large; grep by tag)
+- [houses/catlin/DESIGN-LOG.md](houses/catlin/DESIGN-LOG.md): reasoning and rejected alternatives
+- [houses/catlin/notes/README.md](houses/catlin/notes/README.md): index of calculation and detail notes
+- [houses/catlin/prices.toml](houses/catlin/prices.toml): house-owned unit prices
+- [houses/catlin/tasks.toml](houses/catlin/tasks.toml): crews, visits, work packages
+- [houses/catlin/inspections.toml](houses/catlin/inspections.toml): inspection record
+
+## Quantities, bids, ordering, building
+
+- [docs/prices-toml-format.md](docs/prices-toml-format.md): prices.toml grammar
+- [docs/bid-package-format.md](docs/bid-package-format.md): `haus bids`, one RFQ per crew
+- [docs/order-list-format.md](docs/order-list-format.md): `haus order`, retailer shopping lists
+- [docs/countertop-fabrication-format.md](docs/countertop-fabrication-format.md): `haus countertops`
+- [docs/site-state-format.md](docs/site-state-format.md): `haus schedule`, `haus inspections`, visits
+
+## Drawings, permit, engineering
+
+- [docs/mn-permit-guide.md](docs/mn-permit-guide.md): `haus permit-check`, `haus print`
+- [docs/review-exports.md](docs/review-exports.md): `haus render` SVG/PNG/PSD
+- [docs/calc-package-format.md](docs/calc-package-format.md): `haus calcs`
+- [docs/handoff-bundle-format.md](docs/handoff-bundle-format.md): `haus handoff`
+- [docs/engineering-toml-format.md](docs/engineering-toml-format.md): the seal register
+- [docs/routing.md](docs/routing.md): `haus route` MEP proposals
+
+## Design docs
+
+- [plans/00-overview.md](plans/00-overview.md): plan set overview
+- [plans/01-decisions.md](plans/01-decisions.md): numbered decision log
+- [plans/02-architecture.md](plans/02-architecture.md): architecture
+- [plans/TODO.md](plans/TODO.md): open items
+- [CONTRIBUTING.md](CONTRIBUTING.md): promoting house-local items into the shared library
+
+## Optional
+
+- [docs/print3d.md](docs/print3d.md): `haus print3d`
+- [docs/RENAME.md](docs/RENAME.md): rebrand checklist
+- [docs/design_patterns.md](docs/design_patterns.md): Alexander pattern reference

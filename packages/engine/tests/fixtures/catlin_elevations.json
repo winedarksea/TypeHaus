@@ -1932,7 +1932,7 @@
 "canvas_objects/FURN-M-LIV-E-END-N/body_z1_m": 0.92775,
 "canvas_objects/FURN-M-LIV-E-END-N/z_m": 0.02605,
 "canvas_objects/FURN-M-LIV-SLAT-FULL/body_z0_m": 0.02605,
-"canvas_objects/FURN-M-LIV-SLAT-FULL/body_z1_m": 2.7263875,
+"canvas_objects/FURN-M-LIV-SLAT-FULL/body_z1_m": 2.7105125,
 "canvas_objects/FURN-M-LIV-SLAT-FULL/z_m": 0.02605,
 "canvas_objects/FURN-M-LIV-TRACK-PORCH/body_z0_m": 0.03875,
 "canvas_objects/FURN-M-LIV-TRACK-PORCH/body_z1_m": 2.26125,
@@ -2739,12 +2739,12 @@
 "fc6f06d0499e"
 ],
 "conduits/CD-B-DATA-STUDY/z_start_m": -0.3302,
-"conduits/CD-B-GAP-EV/z_end_m": 1.778,
+"conduits/CD-B-GAP-EV/z_end_m": 0.42926,
 "conduits/CD-B-GAP-EV/z_m": [
 -1.35255,
-1.778,
+0.42926,
 3,
-"dcbe2cc7649d"
+"af17c60d4cf8"
 ],
 "conduits/CD-B-GAP-EV/z_start_m": -1.35255,
 "conduits/CD-B-GARAGE/z_end_m": -1.35255,
@@ -7850,12 +7850,6 @@
 2,
 "cfa880ed8d16"
 ],
-"geometry/3SEJP8W2AV-run/body": [
--3.9116,
--1.4732,
-16,
-"7f95efe976e4"
-],
 "geometry/3TKS0Y8EH7/layer:gwb-a-tee-0": [
 6.096,
 7.635875,
@@ -8812,9 +8806,9 @@
 ],
 "geometry/5PEMG38MHJ-run/body": [
 -1.373632,
-1.778,
+0.42926,
 48,
-"8eecc1c2be8d"
+"ae01ab6d54fa"
 ],
 "geometry/5RGKWZZSY0-run/body": [
 -0.4698916,
@@ -9763,12 +9757,6 @@
 1.27,
 2,
 "9d8df78270b2"
-],
-"geometry/809R3NTWXK-run/body": [
--3.9116,
--1.4732,
-16,
-"7f95efe976e4"
 ],
 "geometry/80A9PJCFAC-box-support/body": [
 6.51002,
@@ -24715,12 +24703,6 @@
 -1.1428955,
 2,
 "e94521794aad"
-],
-"geometry/CCEVM9H2Y7-run/body": [
--1.4772,
--1.4692,
-16,
-"dd1ac9e70802"
 ],
 "geometry/CDT001AAAA-run/body": [
 -0.7477125,
@@ -41516,11 +41498,23 @@
 8,
 "a208e72dc592"
 ],
+"geometry/CMW107AAAA::framing/member:cripple-head-0-01": [
+2.263775,
+2.670175,
+8,
+"7205680901e1"
+],
+"geometry/CMW107AAAA::framing/member:cripple-head-0-02": [
+2.263775,
+2.670175,
+8,
+"7205680901e1"
+],
 "geometry/CMW107AAAA::framing/member:header-0": [
 2.124075,
-2.162175,
+2.263775,
 8,
-"c2ce7ef1f5b2"
+"a082ca69cdab"
 ],
 "geometry/CMW107AAAA::framing/member:jack-0-l0": [
 0.05715,
@@ -49321,12 +49315,6 @@
 -0.0254,
 24,
 "1f3e426cf838"
-],
-"geometry/CP5Y556KHK-run/body": [
--1.4772,
--1.4692,
-16,
-"dd1ac9e70802"
 ],
 "geometry/CQRJZCM0R1/layer:gwb-a": [
 -2.7797125,
@@ -73550,12 +73538,6 @@
 96,
 "ec80316a34d1"
 ],
-"geometry/JG1FXZ7WM4-run/body": [
--3.9116,
--1.4732,
-16,
-"7f95efe976e4"
-],
 "geometry/JJ2EMNAQQ0-box-support/body": [
 -1.6257905,
 -1.5305405,
@@ -76531,12 +76513,6 @@
 -0.122301,
 168,
 "fcd8d3dfbb95"
-],
-"geometry/Q1GM2C34KQ-run/body": [
--1.4772,
--1.4692,
-16,
-"dd1ac9e70802"
 ],
 "geometry/Q3DEES5ZH3-connector-1/body": [
 6.3223218,
@@ -84476,12 +84452,6 @@
 914,
 "47ec23f7474b"
 ],
-"geometry/X3XQ155X90-run/body": [
--1.4772,
--1.4692,
-32,
-"48d2b7b2ddf2"
-],
 "geometry/X4M2QP7B0K-run/body": [
 -0.233045,
 -0.213995,
@@ -84979,6 +84949,12 @@
 3.9497594,
 2,
 "1532e84f2bd5"
+],
+"geometry/YSWHCT3H3G-run/body": [
+-1.4772,
+-1.4692,
+16,
+"dd1ac9e70802"
 ],
 "geometry/YTKPDYS5YV-run/body": [
 2.8295604,
@@ -104883,11 +104859,23 @@
 2,
 "4df23ad8095c"
 ],
+"member/CMW107AAAA/cripple-head-0-01": [
+2.263775,
+2.670175,
+2,
+"87ea7e780d00"
+],
+"member/CMW107AAAA/cripple-head-0-02": [
+2.263775,
+2.670175,
+2,
+"87ea7e780d00"
+],
 "member/CMW107AAAA/header-0": [
 2.124075,
-2.162175,
+2.263775,
 2,
-"ffebc04ede15"
+"a056b92c438b"
 ],
 "member/CMW107AAAA/jack-0-l0": [
 0.05715,
@@ -128964,16 +128952,10 @@
 "solids/AO-S-ERV-EA-TRIM-SILL-1/z1_m": 5.086858,
 "solids/BC-A-PV-DOWN-RUN/z0_m": -0.4064,
 "solids/BC-A-PV-DOWN-RUN/z1_m": 8.6915244,
-"solids/BC-B-CP-N-RUN/z0_m": -1.4772,
-"solids/BC-B-CP-N-RUN/z1_m": -1.4692,
-"solids/BC-B-CP-W1-RUN/z0_m": -1.4772,
-"solids/BC-B-CP-W1-RUN/z1_m": -1.4692,
-"solids/BC-B-CP-W2-RUN/z0_m": -1.4772,
-"solids/BC-B-CP-W2-RUN/z1_m": -1.4692,
 "solids/BC-B-PV-TAIL-RUN/z0_m": -1.4772,
 "solids/BC-B-PV-TAIL-RUN/z1_m": -0.4064,
-"solids/BC-G-ROD-JUMPER-RUN/z0_m": -1.4772,
-"solids/BC-G-ROD-JUMPER-RUN/z1_m": -1.4692,
+"solids/BC-B-ROD-JUMPER-RUN/z0_m": -1.4772,
+"solids/BC-B-ROD-JUMPER-RUN/z1_m": -1.4692,
 "solids/BC-M-GEC-ROD-RUN/z0_m": -1.4772,
 "solids/BC-M-GEC-ROD-RUN/z1_m": 0.0,
 "solids/BC-M-GEC-UFER-RUN/z0_m": -2.4384,
@@ -129025,7 +129007,7 @@
 "solids/CD-B-DATA-STUDY-RUN/z0_m": -0.3800094,
 "solids/CD-B-DATA-STUDY-RUN/z1_m": 0.8128,
 "solids/CD-B-GAP-EV-RUN/z0_m": -1.373632,
-"solids/CD-B-GAP-EV-RUN/z1_m": 1.778,
+"solids/CD-B-GAP-EV-RUN/z1_m": 0.42926,
 "solids/CD-B-GARAGE-RUN/z0_m": -1.35255,
 "solids/CD-B-GARAGE-RUN/z1_m": -0.427863,
 "solids/CD-B-INV-BACKUP-RUN/z0_m": -2.2356826,
@@ -133682,18 +133664,12 @@
 "solids/FX-M-BATH2-TUB:lower-return-2/z1_m": 0.10795,
 "solids/FX-M-BATH2-TUB:mortar-bed-0/z0_m": 0.01905,
 "solids/FX-M-BATH2-TUB:mortar-bed-0/z1_m": 0.04445,
-"solids/GE-B-LPS-NE-RUN/z0_m": -3.9116,
-"solids/GE-B-LPS-NE-RUN/z1_m": -1.4732,
-"solids/GE-B-LPS-SW-RUN/z0_m": -3.9116,
-"solids/GE-B-LPS-SW-RUN/z1_m": -1.4732,
 "solids/GE-B-ROD-1-RUN/z0_m": -3.9116,
 "solids/GE-B-ROD-1-RUN/z1_m": -1.4732,
 "solids/GE-B-ROD-2-RUN/z0_m": -3.9116,
 "solids/GE-B-ROD-2-RUN/z1_m": -1.4732,
 "solids/GE-G-ROD-1-RUN/z0_m": -3.9116,
 "solids/GE-G-ROD-1-RUN/z1_m": -1.4732,
-"solids/GE-G-ROD-2-RUN/z0_m": -3.9116,
-"solids/GE-G-ROD-2-RUN/z1_m": -1.4732,
 "solids/INSUL-CEIL-RM-GARAGE-1/z0_m": 2.2352,
 "solids/INSUL-CEIL-RM-GARAGE-1/z1_m": 2.6035,
 "solids/INSUL-RF-HOUSE-1/z0_m": 6.22935,

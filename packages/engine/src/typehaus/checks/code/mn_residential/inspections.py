@@ -176,6 +176,7 @@ MN_INSPECTIONS: tuple[InspectionSpec, ...] = (
                    "electrical.room_lighting", "electrical.circuit_refs",
                    "electrical.panel_spaces", "electrical.wet_location",
                    "electrical.panel_handle_height", "code.NEC_250_53_rods",
+                   "code.NEC_250_53_lone_rod_resistance",
                    "code.NEC_250_66_gec_size", "code.NEC_250_32_separate_buildings",
                    "code.NEC_250_24_neutral_bond",
                    "code.NEC_250_94_ibt", "code.NEC_250_104_water_bond",

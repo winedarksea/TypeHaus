@@ -371,8 +371,11 @@ MN_2020 = JurisdictionProfile(
                         cite(NEC.GEC_SIZE), cite(NEC.SERVICE_GROUNDING))),
         # Staged: whether a footing on a drained, foam-sided bed is "in direct contact with
         # the earth" is the inspector's reading, so it answers UNKNOWN until they make it.
-        PermitItemSpec("Concrete-encased electrode", ("code.NEC_250_52_ufer",),
-                       (cite(NEC.CONCRETE_ENCASED),), blocking=False),
+        # A lone rod's 25 ohm reading (250.53(A)(2) Ex.) is staged too: taken once driven.
+        PermitItemSpec("Electrode earth contact and rod resistance",
+                       ("code.NEC_250_52_ufer", "code.NEC_250_53_lone_rod_resistance"),
+                       (cite(NEC.CONCRETE_ENCASED), cite(NEC.ROD_INSTALLATION)),
+                       blocking=False),
         PermitItemSpec("Separate building grounding", ("code.NEC_250_32_separate_buildings",),
                        (cite(NEC.SEPARATE_BUILDING),)),
         PermitItemSpec("Intersystem, water pipe and lightning bonding",

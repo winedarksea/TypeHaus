@@ -1,4 +1,4 @@
-# Grounding, bonding, surge and lightning hooks (decision #123, 2026-11-10)
+# Grounding, bonding, surge and lightning hooks (decision #123, 2026-11-10; lightning rods and counterpoise dropped 2026-11-27)
 
 Model: `plan/electrical_grounding.py` (elements), `plan/grounding_types.py` (parts),
 `params/foundations.py` (`_ELECTRODE`, the Ufer bar). Engine: `resolve/grounding.py`,
@@ -8,9 +8,11 @@ here is unread first-hand.
 
 ## 1. Owner decisions (2026-11-10)
 
-- **Electrodes:** a Ufer in FT-B-W1/W2 plus two rods at the meter-main.
-- **Lightning:** design hooks only — a counterpoise with two corner terminals, a PV down-lead,
-  coordinated SPDs, single-point entry with an IBT. No air terminals.
+- **Electrodes:** a Ufer in FT-B-W1/W2 plus two rods at the meter-main; the garage has one rod (2026-11-27).
+- **Lightning:** design hooks only — a PV down-lead, coordinated SPDs, single-point entry with an
+  IBT. No air terminals. **2026-11-27: the two corner terminal rods (`GE-B-LPS-SW`/`-NE`) and the
+  ~130 LF bare #2 Cu counterpoise are dropped;** `grounding.lightning_ready` stays and grades
+  whatever hooks are authored (N/A for the corner goal while none is).
 - **No Faraday cage** (§5). **No resistor/diode/capacitor between grounds** (§6).
 
 ## 2. What was wrong before
@@ -44,7 +46,7 @@ Table 250.66 and Table 250.102(C)(1) both give **#2 Cu** there. A lateral over 5
 **GEC sizes (250.66).** The row gives #2 Cu, but a sole connection to rods needs no more than
 #6 Cu (250.66(A)) and to a concrete-encased electrode no more than #4 Cu (250.66(B)).
 - `BC-M-GEC-ROD` is #6 Cu, 9.7 ft.
-- `BC-M-GEC-UFER` is **#2 Cu**, 10.4 ft, over the #4 cap: the water bond lands on its stub, and
+- `BC-M-GEC-UFER` is **#2 Cu**, 10.8 ft, over the #4 cap: the water bond lands on its stub, and
   250.104(A)(1) lets it land on an electrode only if that GEC is as large as the bond. It is
   insulated through the rim and inside the wall.
 - Garage (250.32(E)): the one feeder `CKT-GAR-FEEDER`'s #2 Cu gives #8 Cu; `BC-G-GEC` is #6, landed
@@ -55,16 +57,22 @@ Table 250.66 and Table 250.102(C)(1) both give **#2 Cu** there. A lateral over 5
 copper it reaches).
 
 **Rods (250.53).**
-- Both rods are 8 ft. House rods are at (-31", 20'-0") and (-31", 34'-4"): 172" = 14'-4" apart, at
-  least 6 ft. Garage rods are at (3'-4", 50'-0") and (3'-4", 66'-0"): 16'-0" apart.
-- Every rod top is 24" below grade (-58" absolute), clear above the 3 ft power lateral at y=18'.
-- The rods are a backstop: the Ufer's earth contact is the AHJ's call (§4), and the rods qualify
+- Both house rods are 8 ft, at (-31", 20'-0") and (-31", 34'-4"): 172" = 14'-4" apart, at
+  least 6 ft, jumpered by `BC-B-ROD-JUMPER` (#6 Cu, 14'-4", 250.53(C); it replaced the counterpoise
+  as ROD-2's bond). The garage has ONE rod, `GE-G-ROD-1` at (3'-4", 50'-0").
+- **Lone garage rod (250.53(A)(2)):** it needs a measured 25 ohm or a supplemental electrode.
+  `code.NEC_250_53_lone_rod_resistance` reads `GroundingElectrode.measured_resistance_ohms`:
+  UNKNOWN while unauthored, PASS at 25 or under, FAIL over. Author the reading on `GE-G-ROD-1`
+  only from a test record (hold in `construction_holds.md`). The check is a staged permit item
+  (non-blocking, like the Ufer) and stays on the rough electrical inspection. `code.NEC_250_53_rods`
+  (length, depth, spacing) is unaffected and stays blocking.
+- The house rods are a backstop: the Ufer's earth contact is the AHJ's call (§4), and the rods qualify
   either way.
 
 **Conductors billed.**
 - 1/0 Al: 41.5 LF.
-- #2 Cu: 130.7 LF (counterpoise, PV tail, `BC-M-GEC-UFER` and the three water bonds).
-- #6 Cu: 35.0 LF (with the garage IBT bond).
+- #2 Cu: see `haus takeoff` (PV tail, `BC-M-GEC-UFER` and the three water bonds; the counterpoise is gone).
+- #6 Cu: see `haus takeoff` (the rod jumper, GECs and the garage IBT bond).
 - No slack is added. Water bonds, the IBT bond and the garage GEC are straight-line (the
   electrician routes them).
 
@@ -113,11 +121,10 @@ by the coordinated SPDs and single-point entry with an IBT.
 
 ## 8. Lightning hooks
 
-- **Counterpoise:** bare #2 Cu, 24" deep. It runs from `GE-B-LPS-SW` north along the west wall
-  through both service rods, round the NW corner at y=39'-10", and east to `GE-B-LPS-NE`
-  (diagonally opposite).
-  - It clears the entry piers (y <= 38'-3"), the garage pads (y >= 41'-6"), both HP pads, the
-    sewer (8 ft deep) and the water service (6 ft).
+- **Counterpoise and corner terminals: dropped 2026-11-27 (owner).** Was bare #2 Cu at 24" from
+  `GE-B-LPS-SW` along the west wall through both rods, round the NW corner and east to
+  `GE-B-LPS-NE`. To restore, author two `use="lps_terminal"` rods at diagonal corners and
+  `role="counterpoise"` bonds through the rods; `grounding.lightning_ready` grades them again.
 - **PV down-lead:** 1/0 aluminium on screw-mounted holders (`GND-CLIP-S5`, Thompson A166 loop,
   UL 96; PBR has no seam to clamp) from SP-A-PV-W9, north to the rake, down the rake and the NW
   corner trim. Each holder takes one 316 stainless screw with an EPDM washer into a panel flat, on

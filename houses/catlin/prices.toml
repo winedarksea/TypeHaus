@@ -6614,7 +6614,8 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "PROD-DEKTITE-1" = { low = 9.00, high = 18.00 }
 "PROD-DEKTITE-3" = { low = 15.00, high = 28.00 }
 "PROD-DEKTITE-4" = { low = 20.00, high = 35.00 }
-"PROD-LINESET-WALL-INLET" = { low = 8.00, high = 20.00 }
+# DiversiTech 230-WC4 wall inlet: Jackson Systems $23.50, Consolidated $32.50 (2026-11-28 reads; Platt $76.50 outlier).
+"PROD-LINESET-WALL-INLET" = { low = 23.50, high = 32.50 }
 "PROD-CELLULAR-PVC-SHEET-3-4" = { low = 3.40, high = 5.60, unit = "SF" }
 "PROD-UNISTRUT-P1000-PG" = { low = 4.25, high = 11.40, unit = "LF" }
 "PROD-UNISTRUT-P1006" = { low = 0.60, high = 1.50 }
@@ -6668,6 +6669,12 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # Sigma, 2026-10), ENT fittings at Carlon retail. Elbows: 1/2"-1" EMT is FIELD BENT on this
 # job (a hand bender), so those rows are $0 — the bend is labour already in the $/LF; 1 1/4"
 # and up are factory 90s. A pull box is a 4-11/16" square box and blank cover or an LB body.
+# 2026-11-27 PVC and EMT 2" pull-box rows (the Sch 80 runs CD-B-GAP-EV, CD-B-V2H-GAP/-SPARE; all
+# Cantex/Carlon unless noted; low = a listing read, high = small-order allowance, NOT a quote).
+# Elliott Electric Supply item pages: elbow 5121056 (1-1/4", $10.94-12.04 across reads) and 5121058
+# (2", $18.14; Kraloy 078625 $15.78), adapter 5140106 $1.17 / 5140108 $2.03, coupling 6141626 $0.76 /
+# 6141628 $1.38, LB 5133668 $22.01-24.22; clamps from Standard Electric Supply pack prices
+# (E977GC, E977JC). The EMT 2" LB is a search-listing read (Zoro EALB200), not a fetched page.
 "bushing EMT 0.75" = { low = 0.3, high = 0.8 }  # nonmetallic insulating bushing, NM entry
 "bushing ENT 0.5" = { low = 0.3, high = 0.8 }
 "connector EMT 0.5" = { low = 0.6, high = 1.2 }
@@ -6676,6 +6683,8 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "connector EMT 1.25" = { low = 2.8, high = 4.5 }
 "connector EMT 1.5" = { low = 4, high = 6 }
 "connector EMT 2" = { low = 5, high = 9 }
+"connector PVC 1.25" = { low = 1.17, high = 2 }  # Sch 80 PVC: terminal (male) adapter + locknut
+"connector PVC 2" = { low = 2.03, high = 3.5 }
 "connector ENT 0.5" = { low = 0.8, high = 1.5 }
 "connector ENT 0.75" = { low = 1, high = 2 }
 "coupling EMT 0.75" = { low = 0.8, high = 1.5 }
@@ -6683,12 +6692,16 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "coupling EMT 1.25" = { low = 2.5, high = 4 }
 "coupling EMT 1.5" = { low = 3.5, high = 5.5 }
 "coupling EMT 2" = { low = 5, high = 8 }
+"coupling PVC 1.25" = { low = 0.76, high = 1.5 }  # Sch 40 socket coupling, rated for Sch 40 and 80
+"coupling PVC 2" = { low = 1.38, high = 2.5 }
 "elbow EMT 0.5" = { low = 0, high = 0 }  # field bend
 "elbow EMT 0.75" = { low = 0, high = 0 }  # field bend
 "elbow EMT 1" = { low = 0, high = 0 }  # field bend
 "elbow EMT 1.25" = { low = 9, high = 15 }
 "elbow EMT 1.5" = { low = 12, high = 20 }
 "elbow EMT 2" = { low = 18, high = 30 }
+"elbow PVC 1.25" = { low = 10.94, high = 16 }  # Sch 80 factory 90 (a sweep; PVC is not field bent)
+"elbow PVC 2" = { low = 15.78, high = 22 }
 "end_cap ENT 0.5" = { low = 0.5, high = 1.5 }
 "end_cap ENT 0.75" = { low = 0.8, high = 2 }
 "offset_connector EMT 0.75" = { low = 2, high = 4 }
@@ -6696,12 +6709,16 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "pull_box EMT 1" = { low = 10, high = 18 }
 "pull_box EMT 1.25" = { low = 14, high = 25 }
 "pull_box EMT 1.5" = { low = 18, high = 30 }
+"pull_box EMT 2" = { low = 24.19, high = 35 }  # Hubbell Raco EALB200 set-screw LB with cover and gasket (Zoro listing)
+"pull_box PVC 2" = { low = 22.01, high = 30 }  # Cantex 5133668 Type LB with lid, gasket, screws
 "strap EMT 0.5" = { low = 0.15, high = 0.4 }
 "strap EMT 0.75" = { low = 0.2, high = 0.5 }
 "strap EMT 1" = { low = 0.3, high = 0.7 }
 "strap EMT 1.25" = { low = 0.45, high = 0.9 }
 "strap EMT 1.5" = { low = 0.6, high = 1.2 }
 "strap EMT 2" = { low = 0.8, high = 1.6 }
+"strap PVC 1.25" = { low = 3.21, high = 5 }  # Carlon E977GC 2-hole clamp, $160.55 per 50
+"strap PVC 2" = { low = 4.06, high = 5.79 }  # Carlon E977JC, $101.48 per 25 (Elliott lists $5.79)
 "strap ENT 0.5" = { low = 0.1, high = 0.3 }
 "strap ENT 0.75" = { low = 0.15, high = 0.35 }
 
@@ -6896,6 +6913,9 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # Severin WK 3422 adapter (3000 W = 12.5 A at 240 V). No >= 13 A grounded unit confirmed
 # (World Cord Sets AD-620UNIV $8.31 is 10 A; Amazon B0GKB57MPR 15 A unread), 2026-11-04.
 "NEMA 6-20P to UK BS 1363 grounded plug adapter, 250 V, 15 A min" = { low = 8, high = 15 }
+# 2026-11-27 dishwasher hose (APPL-M-DW's port is a 48 in. 3/8 in. compression line, hose_length): listing reads, not
+# fetched pages. Low: Plumbshop PLS1-48DW at Home Depot, $6.51. High: Fluidmaster 6W48 (polymer core, braided stainless), Zoro, $15.99.
+"Dishwasher supply line, 48 in. braided stainless, 3/8 in. compression x 3/8 in. compression" = { low = 6.51, high = 15.99 }  # 1 ea
 "Dearborn P9703WBG 1-1/2-inch tubular P-trap with PVC adapter" = { low = 1.89, high = 15 }
 "Kitchen trap PVC connector kit: reducing sanitary tee, vent reducer, joint consumables" = { low = 10.96, high = 20.96 }
 # 2026-10-29: the stop itself is PA-M-KITCH-STOP-CW/HW "shutoff" in [plumbing_specialties]; these keep the reducer / tee / branch only.

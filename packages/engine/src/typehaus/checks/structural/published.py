@@ -68,6 +68,7 @@ def graded_against_published(
     loads_both_sides: bool | None = None,
     throat_in: float | None = None,
     high_end: str | None = None,
+    structure_width_ft: float | None = None,
     fix: str | None = None,
 ) -> Finding:
     """One member, graded against the row authored on it. Always returns exactly one finding."""
@@ -82,7 +83,8 @@ def graded_against_published(
                    service_condition=service_condition, species_grade=species_grade,
                    treatment=treatment, bearing_in=bearing_in,
                    deflection_limit=deflection_limit, loads_both_sides=loads_both_sides,
-                   throat_in=throat_in, high_end=high_end)
+                   throat_in=throat_in, high_end=high_end,
+                   structure_width_ft=structure_width_ft)
     if drift is not None:
         return structural_advisory(
             cid, f"{subject}: the authored published row no longer describes this "
@@ -220,7 +222,8 @@ def _drift(published: PublishedSpan, member: str | None, spacing_in: float | Non
            deflection_limit: str | None = None,
            loads_both_sides: bool | None = None,
            throat_in: float | None = None,
-           high_end: str | None = None) -> str | None:
+           high_end: str | None = None,
+           structure_width_ft: float | None = None) -> str | None:
     """What stops this row from describing the model, or ``None`` when nothing does.
 
     ** A GUARD THE CALLER CANNOT ANSWER IS A MISMATCH, NOT AGREEMENT — AND THAT IS THE
@@ -253,6 +256,12 @@ def _drift(published: PublishedSpan, member: str | None, spacing_in: float | Non
             and carried_span_ft > published.carried_span.feet + 0.01):
         return (f"the row is indexed at a {published.carried_span.feet:g}' carried "
                 f"span and this member picks up {carried_span_ft:.2f}'")
+    if published.structure_width_ft is not None and structure_width_ft is None:
+        return _unanswered("a structure width", f"{published.structure_width_ft:g}'")
+    if (structure_width_ft is not None and published.structure_width_ft is not None
+            and structure_width_ft > published.structure_width_ft + 0.01):
+        return (f"the row is verified at a {published.structure_width_ft:g}' structure "
+                f"width and the building is {structure_width_ft:.2f}' wide")
     if published.load_psf is not None and demand_psf is None:
         return _unanswered("a load basis", f"{published.load_psf:g} psf")
     if (demand_psf is not None and published.load_psf is not None

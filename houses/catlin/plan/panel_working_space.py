@@ -3,8 +3,8 @@ from typehaus import ClearZone, inch, pt
 
 # NEC 110.26(A) working space in front of the four W-B-W1 enclosures: 36" deep from the
 # front (Table 110.26(A)(1), 0-150 V to ground), 30" wide or the equipment's width, 6'-6"
-# high (110.26(A)(3)). Width may sit off-centre; each band is placed clear of ED-B-UTIL-RC1
-# (y 334..338, 5/8" proud); edges stand 1/16" off faces so abutting bodies don't graze.
+# high (110.26(A)(3)). Width may sit off-centre; each band starts at the panel's front face
+# (wall devices like ED-B-UTIL-RC1 stand behind it); edges stand 1/16" off faces.
 # Spaces may overlap each other and CZ-B-DRYFIRE.
 # https://iaeimagazine.org/2013/julyaugust-2013/working-space-for-electrical-equipment/
 PANEL_WORKING_SPACE = [
@@ -19,9 +19,11 @@ PANEL_WORKING_SPACE = [
               bottom=inch(0), top=inch(78),
               purpose="NEC 110.26(A) working space, ED-B-BACKUP-PANEL"),
     # ED-B-PANEL's front is 4.79" proud (QO box 3.75" + QOCMF54UC cover 1.04").
+    # Its 30" band ends flush with the panel's north edge (y 357 1/8"): the right-hinged door
+    # opens there, and the Ufer stub (GE-B-UFER, y 360 1/2") stands past the band.
     ClearZone(uid="XJW4X47MYM", tag="CZ-B-WS-PANEL",
-              outline=(pt(inch(12.875), inch(338.0625)), pt(inch(48.8125), inch(338.0625)),
-                       pt(inch(48.8125), inch(368.0625)), pt(inch(12.875), inch(368.0625))),
+              outline=(pt(inch(12.875), inch(327.125)), pt(inch(48.8125), inch(327.125)),
+                       pt(inch(48.8125), inch(357.125)), pt(inch(12.875), inch(357.125))),
               bottom=inch(0), top=inch(78),
               purpose="NEC 110.26(A) working space, ED-B-PANEL"),
     ClearZone(uid="CBWDYWN9AK", tag="CZ-B-WS-BACKUP-ENCL",

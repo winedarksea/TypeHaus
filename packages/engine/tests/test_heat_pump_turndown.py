@@ -96,7 +96,8 @@ _CATLIN = {
     # 14,420 before W-B-S2-FR/-S3-FR rose 1 9/16" to meet the joists (eebf8f8f0, 2026-11-23).
     # 14,424 / 26.2 °F before the LP court face (2026-11-24): the walkout is EXT_2X6 (4" ccSPF)
     # where GARDEN_FRAMED_2X6 carried 4" XPS, -21 Btu/h (14,424 still under court-face-brick).
-    "EQ-M-HP2-OD": (14_403, 8_800, 5.0, 0.61, 26.1, not _ADVISED),
+    # 14,403 before D-M-ENTRY's on-edge 2-2x6 header (2026-11-28).
+    "EQ-M-HP2-OD": (14_402, 8_800, 5.0, 0.61, 26.1, not _ADVISED),
     # D-M-ENTRY's Therma-Tru unit replaces its 36x80 void (2026-10-29): 905 -> 921.
     # 921 / 3.04 before RM-M-MUD-CLOSET went 13.84 -> 12.96 sf (2x6 STOS wall, 2026-11-01).
     # 919 before #112 (2026-11-01): the same ventilation-share dilution, 918.59 -> 918.46.

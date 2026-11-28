@@ -303,7 +303,7 @@ an item id `<kind>/<element-tag>` that a professional seal can cover (decision #
   Author a `PublishedSpan` on the element (source, the row in its own words, the member, the
   span, and the conditions the row assumes) and grade it with
   `checks/structural/published.py`, which refuses the row when the model drifts away from
-  what it was read at. PBR cladding is the precedent: it stays out of the register on the
+  what it was read at (`carried_span`, `structure_width_ft`: increase-only guards). PBR cladding is the precedent: it stays out of the register on the
   strength of three published wall span tables. `engineered()` is for what no table
   publishes.
 - **Every calculation is oracled against an independently hand-worked note** in

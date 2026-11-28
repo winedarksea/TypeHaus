@@ -77,6 +77,8 @@ class GroundingElectrode(Element):
     top_elevation: Length
     length: Length | None = None
     host_ref: str | None = None
+    #: Field reading, NEC 250.53(A)(2) Exception; author only from a test record.
+    measured_resistance_ohms: float | None = None
     description: str = ""
 
 
