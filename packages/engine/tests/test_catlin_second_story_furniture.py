@@ -32,8 +32,9 @@ SECOND_STORY_UI_PLACEMENTS = (
 )
 
 
+# FT-SUITEBATH-SHELF-0730 went with the suite tub's rotation (2026-11-28).
 @pytest.mark.parametrize("type_ref,shelf_count", [
-    ("FT-BATH1-SHELF-1630", 5), ("FT-SUITEBATH-SHELF-0730", 8),
+    ("FT-BATH1-SHELF-1630", 5),
 ])
 def test_bath_alcove_models_keep_locust_on_the_fronts(catlin_plan, type_ref, shelf_count):
     furniture = next(item for item in catlin_plan.library.furniture_types if item.tag == type_ref)

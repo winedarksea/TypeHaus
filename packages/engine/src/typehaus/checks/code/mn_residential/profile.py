@@ -655,9 +655,10 @@ MN_2020 = JurisdictionProfile(
         PermitItemSpec("Headers up to 8' (IRC R602.7 tables) and wall roles",
                        ("structural.header_span", "structural.wall_role_load",
                         "structural.flat_2x4_nonbearing_header",
-                        "structural.stacked_line_ladder"),
+                        "structural.stacked_line_ladder", "structural.point_load_on_plate"),
                        ("IRC R602.7", "IRC R602.7.4", "IRC Table R602.7(1)",
-                        "IRC Table R602.7(2)"), blocking=False),
+                        "IRC Table R602.7(2)", "IRC R602.3.2", "IRC R602.3.3"),
+                       blocking=False),
         # A deck hung off a wall: the ledger, its anchors and the wall face. On concrete the
         # anchor spacing is the anchor maker's, so the verdict there is UNKNOWN until read.
         PermitItemSpec("Deck ledgers and their attachment",
@@ -717,6 +718,11 @@ MN_2020 = JurisdictionProfile(
         PermitItemSpec("Cast-in strap hold-downs (ESR-2920)",
                        ("structural.strap_hold_down_embedment",),
                        ("IRC R104.11", "ICC-ES ESR-2920 Table 1")),
+        # A scheduled connector's nails and screws against the substrate its solid lands in
+        # (wood fasteners never into concrete or masonry; added 2026-11-28).
+        PermitItemSpec("Connector fasteners land in a rated substrate (Simpson C-C-2026)",
+                       ("structural.connector_substrate",),
+                       ("IRC R104.11", "Simpson Strong-Tie C-C-2026")),
         # A bolted hold-down (HTT) on its cast-in SSTB: the tie's row and the anchor's
         # stem-wall row, the lesser governing (added 2026-11-20).
         PermitItemSpec("Bolted hold-downs on cast-in anchors (Simpson C-C-2026)",

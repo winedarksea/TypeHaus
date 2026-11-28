@@ -143,8 +143,8 @@ def test_a_wall_something_bears_on_is_not_a_partition(catlin_model_ro, tag: str)
 def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_model_ro) -> None:
     """Partitions, including the four new study return/rear segments; W-M-WELL and
     W-B-WELL left, standing in their wells to the floor above; W-M-HS3/-HS4 left as BEARING (#116);
-    W-S-BD-N1B joined as NONBEARING (owner, 2026-11-06); W-S-SBF, the suite tub's furred
-    plumbing end (2026-11-08); W-S-CLN-S, full height once SF-S-HP1 retired (2026-11-11);
+    W-S-BD-N1B joined as NONBEARING (owner, 2026-11-06); W-S-STE, the suite tub's west end
+    (2026-11-28, in for W-S-SBF); W-S-CLN-S, full height once SF-S-HP1 retired (2026-11-11);
     the basement replan's W-B-BT-N/-N2/-W and W-B-CL-E (2026-11-25): 66.
 
     Not a tautology: the pass MOVES the plate it selects on, so a full-height tolerance
@@ -239,10 +239,12 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
     # W-B-ESS-S, W-M-MECH-S -> under a parallel member. Walls that lose one real-count
     # phantom and stay perpendicular: W-A-BA-E, W-B-CW, W-B-ESS-W, W-M-PAN-E, W-S-BW1/-BW4,
     # W-S-CH-W (-1 each); W-M-MECH-E 3 -> 1 (north LSL rim and ERV-chase trimmer dropped).
+    # 91/180 -> 93/178 (2026-11-28, suite tub option R): W-S-SBF and its two blocked bays are
+    # gone; W-S-STE, the tub's west end, runs north-south and crosses FS-ATTIC's y=240"/256".
     assert counts == {
-        "partition top plate, perpendicular framing above": 91,
+        "partition top plate, perpendicular framing above": 93,
         "partition top plate, under a parallel member": 20,
-        "partition top plate, blocking between parallel members": 180,
+        "partition top plate, blocking between parallel members": 178,
     }
 
 

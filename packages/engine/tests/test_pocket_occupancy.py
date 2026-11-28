@@ -86,11 +86,11 @@ def test_laundry_pocket_follows_the_aligned_stud_cavity(catlin_model_ro) -> None
 
 
 def test_a_pipe_over_the_head_track_is_not_in_the_pocket(catlin_model) -> None:
-    """``PR-M-S-SUITE-LAV-DRAIN`` crosses ``D-M-LAUN``'s pocket squarely in plan and clears
-    it by 32" in elevation. Drop that run to the leaf's own height and the finding comes
-    back — same plan geometry, so it is the z term and nothing else deciding it."""
+    """``PR-B-CW-SUITE`` crosses ``D-M-LAUN``'s pocket in plan and clears it in elevation.
+    Drop that run to the leaf's own height and the finding comes back — same plan geometry,
+    so it is the z term and nothing else deciding it."""
     original = next(r for r in catlin_model.pipe_runs
-                    if r.tag == "PR-M-S-SUITE-LAV-DRAIN")
+                    if r.tag == "PR-B-CW-SUITE")
     assert not _fails(catlin_model)
 
     dropped = dataclasses.replace(original, z_m=tuple(40 * 0.0254 for _ in original.z_m))
@@ -100,12 +100,12 @@ def test_a_pipe_over_the_head_track_is_not_in_the_pocket(catlin_model) -> None:
                         for r in catlin_model.pipe_runs))
     fails = _fails(model)
     assert [f.element_tags for f in fails] == [("D-M-LAUN", "W-M-HS4",
-                                                "PR-M-S-SUITE-LAV-DRAIN")]
+                                                "PR-B-CW-SUITE")]
 
 
 def test_a_duct_in_the_leafs_travel_fails(catlin_model) -> None:
     """The duct branch: any main-storey duct laid on that same plan line at 40" is in it."""
-    lav = next(r for r in catlin_model.pipe_runs if r.tag == "PR-M-S-SUITE-LAV-DRAIN")
+    lav = next(r for r in catlin_model.pipe_runs if r.tag == "PR-B-CW-SUITE")
     original = next(d for d in catlin_model.ducts if d.storey == "main")
     moved = dataclasses.replace(original, path=lav.path,
                                 z_m=tuple(40 * 0.0254 for _ in lav.path))

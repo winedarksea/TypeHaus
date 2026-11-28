@@ -2751,6 +2751,8 @@ model (+176 lb of other drift, inside the tests' tolerance); D = 286,781 − 6,8
 add 203.6 lb of house D, 280,270.6 lb: the shared numerator is 0.25 x 280,270.6 + 32,375.0 =
 102,442.6, so FS capped 102,442.6 / 27,315.75 = **3.7503** (d/c 0.4000) and basis 8
 102,442.6 / 43,656.2 = **2.3466** (d/c 0.6392). T and the at-rest term are unchanged.
+2026-11-28: W-S-SBF is gone (suite tub option R) and the 2 1/2" W-S-STE stands in; the
+house D above is not re-totalled for it.
 
 2026-11-10: the double eave plate and the walls under the raised roof add about 207 lb of house
 D: numerator 102,494.3, FS capped **3.7522** (d/c 0.3998), basis 8 **2.3478** (d/c 0.6389).

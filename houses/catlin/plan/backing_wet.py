@@ -31,7 +31,7 @@
 # GRAB course now backs the two vanity top rails — FX-S-BATH1-SH stands on W-S-N3 instead.
 # Fixtures with NO grab course today, for the record: FX-S-BATH1-SH (W-S-N3/W-S-CH-W; it
 # has furred flange nailers instead, below),
-# FX-S-SUITEBATH-TUBSH's back wall (W-S-C2C), FX-S-BATH1-WC (W-S-W1), FX-B-BATH-WC
+# FX-S-SUITEBATH-TUBSH's ends (W-S-C2C, W-S-STE), FX-S-BATH1-WC (W-S-W1), FX-B-BATH-WC
 # (W-B-SA-N), FX-B-BATH-SH and FX-A-STUBATH-SH.
 #
 # A per-bay block can be omitted or shifted at the bay a shower valve and its risers occupy;
@@ -168,21 +168,22 @@ SECOND_WET_BACKING = [
                 elevation=_HIGH_ELEVATION, height=_HIGH_HEIGHT,
                 profile=_HIGH_PROFILE, material_ref="spf",
                 purpose="FURN-S-VANITY-MIRROR1/2 arch heads; sconce tops"),
-    # The WC's grab course. The tub-shower's end is now W-S-SBF, ahead of this wall (2026-11-08).
+    # The WC's grab course; the tub's back runs over its east part (2026-11-28).
     WallBacking(uid="YQESA1JG5K", tag="BK-S-SN3-GRAB", wall_ref="W-S-SN3", face="right",
                 elevation=_GRAB_ELEVATION, datum="finished-floor", height=_GRAB_HEIGHT,
                 profile=_GRAB_PROFILE, material_ref="spf",
                 purpose="FX-S-SUITEBATH-WC grab bar (CRC R328.1.1)"),
-    WallBacking(uid="KHQD8PAMQT", tag="BK-S-SN3-MID", wall_ref="W-S-SN3", face="right",
-                start=inch(29.25), length=inch(46.5),
+    # The suite lav's mirror and light bar, on W-S-C2C south of the tub (2026-11-28).
+    WallBacking(uid="KHQD8PAMQT", tag="BK-S-C2C-MID", wall_ref="W-S-C2C", face="left",
+                start=inch(17.75), length=inch(30.5),
                 elevation=_MID_ELEVATION, height=_MID_HEIGHT,
                 profile=_MID_PROFILE, material_ref="spf",
                 purpose="FURN-S-SUITEBATH-MIRROR bottom (46 in.)"),
-    WallBacking(uid="8Y7R1WNS1Q", tag="BK-S-SN3-HIGH", wall_ref="W-S-SN3", face="right",
-                start=inch(29.25), length=inch(46.5),
+    WallBacking(uid="8Y7R1WNS1Q", tag="BK-S-C2C-HIGH", wall_ref="W-S-C2C", face="left",
+                start=inch(17.75), length=inch(30.5),
                 elevation=_HIGH_ELEVATION, height=_HIGH_HEIGHT,
                 profile=_HIGH_PROFILE, material_ref="spf",
-                purpose="FURN-S-SUITEBATH-MIRROR top hang (74 in.)"),
+                purpose="FURN-S-SUITEBATH-MIRROR top hang (74 in.); light box; tub flange south bay"),
     # FX-S-BATH1-SH's flange stands 1 1/2" off W-S-N3's studs and 1" off the chase's (C6 E9),
     # so its top flange nails to furred nailers, not to air. Top at subfloor + 74 3/4", over
     # the Sterling 71370116's flange top at 74 1/4" (1214192-4-A p.2). The N3 nailer runs
@@ -192,19 +193,23 @@ SECOND_WET_BACKING = [
                 start=inch(7.25), length=inch(75.25), elevation=inch(72), height=inch(3.5),
                 profile="2x4", material_ref="spf", furred=True,
                 purpose="FX-S-BATH1-SH top flange, furred 1 1/2 in. to the insert back"),
-    # FX-S-SUITEBATH-TUBSH (the same Sterling 71370116, flange top 74 1/4") lands exactly on
-    # W-S-C2C's finish face and W-S-SBF's, so its flanges lie on the board, not 1 1/2" off the
-    # studs: plain fitted blocks (not furred) give the top flange wood between the studs. Same
-    # 72"-75 1/2" course. C2C's fills the bays behind the tub's 60" (y 200 1/8"..260 1/8") out
-    # to the wall's end; SBF's is its east bay only, the west one holds the tub vent riser (x=15'-5 1/2").
+    # FX-S-SUITEBATH-TUBSH (Sterling 71370126, flange top 74 1/4") lands exactly on W-S-SN3's
+    # finish face (back), W-S-C2C's (valve end) and W-S-STE's (west end), so its flanges lie
+    # on the board: plain fitted blocks (not furred) give the top flange wood between the
+    # studs. Same 72"-75 1/2" course on all three (C2C's south bay is BK-S-C2C-HIGH); the
+    # shower riser bores C2C's at the valve.
     WallBacking(uid="PF63H9NWRP", tag="BK-S-C2C-TUB-NAILER", wall_ref="W-S-C2C", face="left",
-                start=inch(1.75), length=inch(75.25), elevation=inch(72), height=inch(3.5),
+                start=inch(49.75), length=inch(27), elevation=inch(72), height=inch(3.5),
                 profile="2x4", material_ref="spf",
-                purpose="FX-S-SUITEBATH-TUBSH top flange, back (W-S-C2C)"),
-    WallBacking(uid="XN7KM6JA3R", tag="BK-S-SBF-TUB-NAILER", wall_ref="W-S-SBF", face="right",
-                start=inch(16.755), length=inch(11.75), elevation=inch(72), height=inch(3.5),
+                purpose="FX-S-SUITEBATH-TUBSH top flange, valve end (W-S-C2C)"),
+    WallBacking(uid="7YN3J1Q3PN", tag="BK-S-SN3-TUB-NAILER", wall_ref="W-S-SN3", face="right",
+                start=inch(29.25), length=inch(67), elevation=inch(72), height=inch(3.5),
                 profile="2x4", material_ref="spf",
-                purpose="FX-S-SUITEBATH-TUBSH top flange, plumbing end (W-S-SBF)"),
+                purpose="FX-S-SUITEBATH-TUBSH top flange, back (W-S-SN3)"),
+    WallBacking(uid="QBM3JPMQ1P", tag="BK-S-STE-TUB-NAILER", wall_ref="W-S-STE", face="left",
+                elevation=inch(72), height=inch(3.5),
+                profile="2x4", material_ref="spf",
+                purpose="FX-S-SUITEBATH-TUBSH top flange, west end (W-S-STE)"),
     WallBacking(uid="HFF2YZC7BB", tag="BK-S-CH-W-TUB-NAILER", wall_ref="W-S-CH-W", face="right",
                 start=inch(0), length=inch(27.625), elevation=inch(72), height=inch(3.5),
                 profile="1.0x3.5", material_ref="spf", furred=True,

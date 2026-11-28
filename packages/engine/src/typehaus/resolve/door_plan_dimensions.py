@@ -36,7 +36,8 @@ def door_plan_dimensions(opening, wall) -> DoorPlanDimensions:
     return DoorPlanDimensions(
         hinge_half_m=hinge_half,
         leaf_width_m=sizing.leaf_w_m if sizing else opening.width_m,
-        leaf_thickness_m=product.leaf_thickness_m if product else defaults.leaf_thickness_m,
+        leaf_thickness_m=(product.leaf_thickness_m if product else
+                          getattr(opening, "leaf_thickness_m", None) or defaults.leaf_thickness_m),
         jamb_thickness_m=(product.jamb_thickness_m if product
                           else min(defaults.jamb_thickness_m, allowance)),
         frame_normal_low_m=min(faces), frame_normal_high_m=max(faces),

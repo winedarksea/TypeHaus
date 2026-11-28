@@ -11,7 +11,11 @@ house-ridge LSTA24) — their nails are commodity and ride in the framing rate.
 
 from __future__ import annotations
 
-from typehaus.hardware.connector_fastening import ConnectorFastening, SiteBolt
+from typehaus.hardware.connector_fastening import (
+    CONCRETE,
+    ConnectorFastening,
+    SiteBolt,
+)
 from typehaus.library.hardware.ties import HL33HDG_HEAVY_ANGLE, HL43HDG_HEAVY_ANGLE
 
 HDG_8D = "8d common 0.131x2.5"
@@ -20,6 +24,14 @@ HDG_16D = "16d common 0.162x3.5"
 HDG_0131_15 = "0.131x1.5 connector nail"
 HDG_0148_15 = "0.148x1.5 connector nail"
 HDG_0148_25 = "10d short common 0.148x2.5"
+
+#: Fastener models rated into something other than wood (default: wood nails and screws).
+#: Titen HD: cracked and uncracked concrete, ICC-ES ESR-2713 s.2.0; masonry is ESR-1056 and
+#: is not read here.
+FASTENER_SUBSTRATES: dict[str, frozenset[str]] = {
+    "THD50600H6SS": frozenset({CONCRETE}),
+    "THD50600H4SS": frozenset({CONCRETE}),
+}
 
 _CC = "Simpson Strong-Tie C-C-2026"
 _RECORD = "transcribed from the catalog record's AllowableLoads.fasteners"
@@ -66,7 +78,8 @@ CONNECTOR_FASTENERS: dict[str, ConnectorFastening] = {
     "H2.5ASS": ConnectorFastening("ss316", _pair(5, "SSA8D", "rafter", "plates"), _RECORD),
     "H10ASS": ConnectorFastening("ss316", _pair(9, "SSNA10D", "joist", "beam"), _RECORD),
     "HETA20Z": ConnectorFastening("zmax", ((6, HDG_16D, "member"),),
-                                  _RECORD + " (6 per strap; the cast leg takes none)"),
+                                  _RECORD + " (6 per strap; the cast leg takes none)",
+                                  cast_in=True),
     "ACE6Z": ConnectorFastening("zmax", _pair(10, HDG_16D, "beam", "post"),
                                 _RECORD + " (MAX nailing)"),
     "A35Z": ConnectorFastening("zmax", _pair(6, "SD9112", "leg 1", "leg 2"), _RECORD),
@@ -76,12 +89,13 @@ CONNECTOR_FASTENERS: dict[str, ConnectorFastening] = {
     # Every nail lands in the pt-syp sill, so the strap is ZMAX too (R317.3.1).
     "MASAZ": ConnectorFastening(
         "zmax", ((3, HDG_0148_15, "sill sides"), (6, HDG_0148_15, "sill top")),
-        f"{_CC} p.34, standard installation, 2x sill"),
+        f"{_CC} p.34, standard installation, 2x sill", cast_in=True),
     "SP4Z": ConnectorFastening("zmax", ((6, HDG_0148_15, "stud"),),
                                f"{_CC}, SP4: (6) 0.148 x 1-1/2 into the stud"),
     # Plain ABU44 is ZMAX: the catalog lists only ABU44Z (C-C-2026 p.76).
     "ABU44": ConnectorFastening("zmax", ((12, HDG_16D, "post"),),
-                                f"{_CC} pp.76-77, ABU44Z: (12) 0.162 x 3-1/2 into the post"),
+                                f"{_CC} pp.76-77, ABU44Z: (12) 0.162 x 3-1/2 into the post",
+                                seats_on_plate=True),
     "CBSTQ66Z-SDS2": ConnectorFastening(
         "zmax", (), f"{_CC} p.84: the -SDS2 model ships with its (14) SDS 1/4 x 2 screws"),
     "DTT2Z": ConnectorFastening(

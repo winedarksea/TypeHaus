@@ -139,13 +139,14 @@ SECOND_MIRRORS = [
             location=Location(attachment=WallAttachment(
                 wall_ref="W-S-BD-N", face="right", distance_from_start=inch(65.3125),
                 normal_gap=inch(0), rotation_offset=deg(0)))),
-    # P5 three-light bar (2026-10-31): flanking sconces would stand in the tub's spray zone.
+    # P5 three-light bar (2026-10-31) over the lav on W-S-C2C (2026-11-28): flanking sconces
+    # would stand by the tub's end.
     ElectricalDevice(uid="QTS000EAAA", tag="ED-S-SUITEBATH-MIRROR", kind=DeviceKind.LIGHT,
             type_ref="ED-T-LT-KARLIE-3-BN", room="RM-S-SUITEBATH",
             circuit="CKT-LT-UPPER", controlled_by=("ED-S-SUITEBATH-SW",),
             mount=Mount(kind=MountKind.WALL, elevation=inch(76)),
             location=Location(attachment=WallAttachment(
-                wall_ref="W-S-SN3", face="right", distance_from_start=inch(50.5),
+                wall_ref="W-S-C2C", face="left", distance_from_start=inch(28),
                 normal_gap=inch(0), rotation_offset=deg(-180)))),
     WallBacking(uid="95329D8DEB", tag="BK-S-BD-N-MIRROR-HANG", wall_ref="W-S-BD-N", face="right",
         elevation=inch(60), height=inch(11.25), profile="2x12",

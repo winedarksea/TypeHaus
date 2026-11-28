@@ -47,9 +47,10 @@ def test_the_derived_drain_points_are_what_the_note_says(catlin_model_ro) -> Non
     """
     from typehaus.resolve.mep import _expected_drain_point
 
-    current_terminals = {**_TERMINALS, "FX-S-SUITEBATH-LAV": (165.5, 264.755),
+    # Since 2026-11-28 (option R): the lav's stub on W-S-C2C, the right-drain tub's w-and-o.
+    current_terminals = {**_TERMINALS, "FX-S-SUITEBATH-LAV": (212.75, 219.0),
                          "FX-S-SUITEBATH-WC": (134.81, 252.406),  # the 12" rough-in flange
-                         "FX-S-SUITEBATH-TUBSH": (197.615, 251.875)}  # the furred end, 8 1/4"
+                         "FX-S-SUITEBATH-TUBSH": (204.365, 250.0)}  # 8 1/4" off the end
     for tag, expected in current_terminals.items():
         point = _expected_drain_point(catlin_model_ro, tag)
         assert point is not None, tag
@@ -99,16 +100,17 @@ def test_the_collector_profile_is_the_note_s_arithmetic(catlin_model_ro) -> None
 def test_the_two_arms_arrive_above_the_collector_they_tie_into(catlin_model_ro) -> None:
     """§2's closing paragraph. The parent's centreline is interpolated at each tie station
     and each arm arrives above it — a side entry into the upper half, inside
-    `_TIE_IN_INVERT_TOL_M` so `drain_tie_ins` still links the load. The tub ties onto the
-    collector's south leg, the lav onto the tub's arm (2026-11-05)."""
+    `_TIE_IN_INVERT_TOL_M` so `drain_tie_ins` still links the load. Both tie onto the
+    collector's x=12'-0" leg: the tub at y=19'-0", the lav's branch at y=19'-3 3/4"
+    (2026-11-28), inside the 3" collector's 1 1/2" upper half."""
     runs = {r.tag: r for r in catlin_model_ro.pipe_runs}
-    for tag, parent_at, expected in (
-            ("PR-M-S-SUITE-TUB-DRAIN", 114.4 - 1.8 * (18 / 30), 113.32),
-            ("PR-M-S-SUITE-LAV-DRAIN", 115.6 - 0.35 * (5.5 / 15.25), 115.474)):
+    for tag, parent_at, expected, upper in (
+            ("PR-M-S-SUITE-TUB-DRAIN", 114.4 - 1.8 * (18 / 30), 113.32, 1.0),
+            ("PR-M-S-SUITE-LAV-BRANCH", 112.6 + 1.8 * (3.75 / 30), 112.825, 1.5)):
         assert parent_at == pytest.approx(expected, abs=0.001)
         arrival = _in(runs[tag].z_m[-1])
         assert arrival > parent_at
-        assert arrival - parent_at < 1.0, tag
+        assert arrival - parent_at < upper, tag
 
 
 # --- §3 the bay ------------------------------------------------------------------------

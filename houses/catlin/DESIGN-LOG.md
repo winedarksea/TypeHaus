@@ -9547,3 +9547,16 @@ The owner kept the review and changed seven rooms. Rules updated in
   nails at 6" edge and field (+$47-72); no sill buck on a
   curb-seated door; porch prop kept; `bed_friction_max` kept at 1.00; the BBD75 base screens'
   5.6 in3 graze on the LP top girt accepted; the LP/KDAT yard quote is a construction hold.
+
+## Suite tub rotated, no furring; grounding trimmed; main panel shifted (2026-11-28, owner)
+
+- **Suite tub (option R, `notes/suite_tub_placement_options.md`).** The tub's back is on W-S-SN3
+  and its plumbing end is east on W-S-C2C (right-drain Sterling 71370126). W-S-SBF's furring, the
+  access panel and the 7 1/2" shelf are gone; a 2.5" stub closes the west end. The lav moves to
+  C2C and drains down inside its vanity base into the 209.75-222.25 truss bay. The tub trap is
+  reached from RM-M-STUDY-CLOSET's ceiling. Rejected: sliding the tub south (its drain or vent
+  lands on a truss), option 0 (keeps the "tiny shower + tiny furring").
+- **Grounding.** No lightning terminals or counterpoise; one garage rod, its 25 ohm reading
+  owed (`measured_resistance_ohms`, construction holds).
+- **Main panel.** Square D's door is fixed right-hinged, so 110.26's open-door access moved
+  ED-B-PANEL 2" north and the Ufer stub to y=30'-0 1/2" (before the pour).

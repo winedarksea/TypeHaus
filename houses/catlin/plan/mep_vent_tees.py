@@ -48,21 +48,21 @@ VENT_TEES = [
             serves=("FX-S-SUITEBATH-WC",)),
     # Lavatory: off the arm's 3 1/4" tee straight up the axis, 1 7/8" off both stops' lines,
     # then 2" west on a 45 under ED-S-SUITEBATH-MIRROR's box (above the rim's 6", MN 905.3).
-    PipeRun(uid="HWQ8NKKF76", tag="PR-S-SUITEBATH-LAV-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(165.5), inch(268)), pt(inch(165.5), inch(268)),
-                  pt(inch(163.5), inch(268)), pt(inch(163.5), inch(268)),
-                  pt(inch(163.5), inch(266.25))),
+    # Lavatory (2026-11-28): off the arm's tee in W-S-C2C, plumb to 7'-2 1/4" AFF (over the
+    # shower head and the mirror backing), north in C2C's cavity and west in W-S-SN3's at
+    # 1/4"/ft onto PR-S-SUITEBATH-TUB-VENT's riser.
+    PipeRun(uid="PTQ78SF3NE", tag="PR-S-SUITEBATH-LAV-VENT", system=PipeSystem.VENT,
+            path=(pt(inch(215.75), inch(219)), pt(inch(215.75), inch(219)),
+                  pt(inch(215.75), inch(266.25)), pt(inch(185.5), inch(266.25))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(141.43), inch(190), inch(192.1), inch(212.9), inch(214.77)),
+            elevations=(inch(141.4375), inch(207), inch(208), inch(208.6)),
             serves=("FX-S-SUITEBATH-LAV",)),
-    # Tub-shower: off the arm's north leg under W-S-SBF (0.6" under the weir), plumb up that
-    # furred end's cavity at x=15'-5 1/2", then north through its board into W-S-SN3 onto
-    # PR-S-SUITEBATH-VENT's east end.
+    # Tub-shower (2026-11-28): off the arm's north leg under W-S-SN3 (0.8" under the weir),
+    # plumb up SN3's cavity at x=15'-5 1/2" onto PR-S-SUITEBATH-VENT's east end.
     PipeRun(uid="3N5Q44A8PA", tag="PR-S-SUITEBATH-TUB-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(185.5), inch(262.375)), pt(inch(185.5), inch(262.375)),
-                  pt(inch(185.5), inch(266.25))),
+            path=(pt(inch(185.5), inch(266.25)), pt(inch(185.5), inch(266.25))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(116.33), inch(211.8), inch(213.8)),
+            elevations=(inch(116.1), inch(213.8)),
             serves=("FX-S-SUITEBATH-TUBSH",)),
     # RM-S-VANITY: the stack vent. The double vanity's arm drops into PR-M-S-BATH1-DRAIN at
     # (5'-0", 26'-8") from a sanitary tee at the TOP of that drop (140.38", 1.12" under LAV1's

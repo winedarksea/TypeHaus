@@ -141,11 +141,11 @@ MAIN_SUPPLY_BRANCHES = [
                   elevation=inch(128.5), accessible=True, room="RM-S-BATH1",
                   model='1/2 in. quarter-turn angle stop on a floor supply',
                   serves=("FX-S-BATH1-WC",)),
-    # RM-S-SUITEBATH, all in W-S-SN3's staggered cavity off the suite risers: the WC west on
-    # the axis, the tub-shower pair east (hot on the axis, cold in the south half 6" lower,
-    # under the lav stops' drops). The tub-shower pair crosses south into W-S-SBF, the tub's
-    # furred end (2026-11-08), rises there in its R10000 inlet's plane, 1 1/2" outboard, and
-    # elbows once into the side hub.
+    # RM-S-SUITEBATH, off the suite risers in W-S-SN3: the WC west on the axis. The tub-shower
+    # pair (2026-11-28) runs east in SN3 to the W-S-C2C corner and south in C2C's cavity to
+    # the R10000 at the tub's east end: hot off the riser's head on the axis at 150", into
+    # the north hub; cold in SN3's north half at 144", down C2C's axis, under the
+    # valve and back north into the south hub.
     PipeRun(uid="N9GFY7KNY7", tag="PR-S-SUITE-WC-CW", system=PipeSystem.WATER_COLD,
             path=(pt(inch(163.2), inch(268)), pt(inch(128.935), inch(268)),
                   pt(inch(128.935), inch(268)), pt(inch(128.935), inch(264.406)),),
@@ -155,17 +155,18 @@ MAIN_SUPPLY_BRANCHES = [
                   pipe_ref="PR-S-SUITE-WC-CW", position=pt(inch(128.935), inch(264.406)),
                   elevation=inch(128.5), accessible=True, room="RM-S-SUITEBATH",
                   model=_ANGLE_STOP, serves=("FX-S-SUITEBATH-WC",)),
-    PipeRun(uid="KNTMDJRJPN", tag="PR-S-SUITE-TUBSH-HW", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(171.6), inch(268)), pt(inch(194.115), inch(268)),
-                  pt(inch(194.115), inch(261.875)), pt(inch(194.115), inch(261.875)),
-                  pt(inch(195.615), inch(261.875)),),
-            elevations=(inch(146.5), inch(146.5), inch(146.5), inch(150.75), inch(150.75),),
+    PipeRun(uid="8438ZCEGAV", tag="PR-S-SUITE-TUBSH-HW", system=PipeSystem.WATER_HOT,
+            path=(pt(inch(171.6), inch(268)), pt(inch(214.365), inch(268)),
+                  pt(inch(214.365), inch(253.125)), pt(inch(214.365), inch(253.125)),
+                  pt(inch(214.365), inch(251.625)),),
+            elevations=(inch(150), inch(150), inch(150), inch(150.75), inch(150.75),),
             diameter=inch(0.5), material="pex", serves=("FX-S-SUITEBATH-TUBSH",)),
-    PipeRun(uid="TRYB9RHBHH", tag="PR-S-SUITE-TUBSH-CW", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(163.2), inch(268)), pt(inch(163.2), inch(266.375)),
-                  pt(inch(201.115), inch(266.375)), pt(inch(201.115), inch(261.875)),
-                  pt(inch(201.115), inch(261.875)), pt(inch(199.615), inch(261.875)),),
-            elevations=(inch(144), inch(144), inch(144), inch(144), inch(150.75),
+    PipeRun(uid="GAPPT41GCE", tag="PR-S-SUITE-TUBSH-CW", system=PipeSystem.WATER_COLD,
+            path=(pt(inch(163.2), inch(268)), pt(inch(163.2), inch(270)),
+                  pt(inch(216), inch(270)), pt(inch(216), inch(246.125)),
+                  pt(inch(214.365), inch(246.125)), pt(inch(214.365), inch(246.125)),
+                  pt(inch(214.365), inch(247.625)),),
+            elevations=(inch(144), inch(144), inch(144), inch(144), inch(144), inch(150.75),
                         inch(150.75),),
             diameter=inch(0.5), material="pex", serves=("FX-S-SUITEBATH-TUBSH",)),
     # RM-A-STUBATH: the WC stop off the cold riser in W-A-STU-W, south in the cavity; the

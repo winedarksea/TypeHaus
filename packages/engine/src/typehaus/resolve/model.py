@@ -539,6 +539,8 @@ class ResolvedOpening:
     doorway: DoorwayAssembly | None = None
     cased_product: CasedDoorSpec | None = None
     bypass_door: BypassDoorPlacement | None = None
+    # ``DoorType.leaf_thickness`` when stated; None keeps the 45 mm schematic leaf.
+    leaf_thickness_m: float | None = None
     # A flashed window's unit envelope inside the RO (``resolve/opening_flashing``).
     window_seat: WindowSeat | None = None
     frame_material_ref: str | None = None

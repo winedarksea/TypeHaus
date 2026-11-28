@@ -71,19 +71,24 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
         assert distance == pytest.approx(gap)
     # 4 1/2" east with the chase wall since the tub end was furred (2026-11-08).
     assert objects["FURN-S-BATH1-TP"].position[0] / IN == pytest.approx(31.5)
-    for tag, y in (("FURN-B-BATH-TP", 112.625), ("FURN-S-SUITEBATH-TP", 248.25),
-                   ("FURN-A-STUBATH-TP", 253)):
+    for tag, y in (("FURN-B-BATH-TP", 112.625), ("FURN-A-STUBATH-TP", 253)):
         holder = objects[tag]
         vanity = objects[holder.host_fixture_ref]
         assert holder.position[1] / IN == pytest.approx(y)
-        assert Polygon(holder.footprint).bounds[2] == pytest.approx(
-            Polygon(vanity.footprint).bounds[0] + (0.46875 * IN if vanity.tag == "FX-S-SUITEBATH-LAV" else 0))
+        assert Polygon(holder.footprint).bounds[2] == pytest.approx(Polygon(vanity.footprint).bounds[0])
+    # The suite's is on W-S-STE's WC face since 2026-11-28 (the lav moved to W-S-C2C): back on
+    # the stub's 150.115" face, its centre 2.53" behind the bowl's front.
+    holder = objects["FURN-S-SUITEBATH-TP"]
+    assert holder.attachment_wall == "W-S-STE" and holder.host_fixture_ref is None
+    assert Polygon(holder.footprint).bounds[2] / IN == pytest.approx(150.115)
+    bowl = Polygon(objects["FX-S-SUITEBATH-WC"].footprint).bounds
+    assert holder.position[1] / IN - bowl[1] / IN == pytest.approx(2.5262, abs=1e-3)
 
 
 def test_both_posts_have_exact_support_and_blocks_fill_stud_bays(catlin_ctx):
     findings = [f for f in wall_fixing_support(catlin_ctx)
                 if any(tag.endswith("-TP") for tag in f.element_tags)]
-    assert len(findings) == 6
+    assert len(findings) == 8  # two posts on each of the four wall-mounted holders
     assert all(f.result.value == "pass" for f in findings)
     bands = backing_bands(catlin_ctx.plan)
     count = 0
@@ -98,7 +103,7 @@ def test_both_posts_have_exact_support_and_blocks_fill_stud_bays(catlin_ctx):
             assert band.profile == "2x6" and band.material_ref == "spf"
             centre = wall.base_ref_z_m + band.elevation_m + band.height_m / 2
             assert centre == pytest.approx(holder.z_m + 0.67 * IN)
-    assert count == 4
+    assert count == 5
 
 
 def test_loaded_roll_and_upward_pivot_clear_bodies_and_door_swings(catlin_model_ro):
@@ -130,7 +135,7 @@ def test_panel_is_raised_and_cabinet_pads_cover_both_post_stations(catlin_plan, 
     assert catlin_plan.by_tag("BK-S-CH-S-AP").elevation.inches == pytest.approx(34)
     assert objects[panel.tag].body_z0_m > objects["FURN-S-BATH1-TP"].z_m + 8.11 * IN
     pads = [obj for obj in objects.values() if obj.type_ref == "FT-TP-CABINET-BACKING-12"]
-    assert len(pads) == 3
+    assert len(pads) == 2
     for pad in pads:
         holder = objects[pad.tag.removesuffix("-PAD")]
         vanity = objects[pad.host_fixture_ref]
@@ -142,7 +147,7 @@ def test_panel_is_raised_and_cabinet_pads_cover_both_post_stations(catlin_plan, 
         # Pads sit inward of a 3/4 in. cabinet side; their through-fasteners stay on
         # the side panel, clear of the front plane and basin plumbing in the centre.
         assert Polygon(pad.footprint).bounds[0] == pytest.approx(
-            Polygon(vanity.footprint).bounds[0] + (0.46875 * IN if vanity.tag == "FX-S-SUITEBATH-LAV" else 0) + 0.75 * IN)
+            Polygon(vanity.footprint).bounds[0] + 0.75 * IN)
 
 
 def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):
@@ -158,7 +163,7 @@ def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):
         indices = {index for index, band in enumerate(ordered) if "-TP" in band.tag}
         blocks.extend(member for member in wall.members if any(
             member.child_key.startswith(f"backing-{index}-") for index in indices))
-    assert len(blocks) == 4
+    assert len(blocks) == 5
     sections = run_sections(model)
     for member in blocks:
         outline, bottom, top = member_footprint(member)
@@ -184,7 +189,7 @@ def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):
 def test_holders_and_pads_are_counted_and_keep_host_in_model_json(catlin_model_ro):
     rows = placeables_takeoff(catlin_model_ro)
     assert sum(row["count"] for row in rows if row["type"] in {"FT-MOEN-ALIGN-TP", "FT-MOEN-ALIGN-TP-CH"}) == 6
-    assert sum(row["count"] for row in rows if row["type"] == "FT-TP-CABINET-BACKING-12") == 3
+    assert sum(row["count"] for row in rows if row["type"] == "FT-TP-CABINET-BACKING-12") == 2
     payload = model_to_dict(catlin_model_ro)
     holders = [obj for obj in payload["canvas_objects"] if obj["type"] in {"FT-MOEN-ALIGN-TP", "FT-MOEN-ALIGN-TP-CH"}]
     assert len(holders) == 6
@@ -195,10 +200,10 @@ def test_holders_and_pads_are_counted_and_keep_host_in_model_json(catlin_model_r
 def test_host_reference_survives_source_writeback():
     source_path = Path(__file__).resolve().parents[3] / "houses/catlin/plan/bath_accessories.py"
     result = apply_ops_to_source(source_path.read_text(), [PatchOp(
-        "update", "Furniture", "FURN-S-SUITEBATH-TP",
-        {"position": RawExpr("pt(inch(148.83), inch(248.5))")})])
-    assert 'host_fixture_ref="FX-S-SUITEBATH-LAV"' in result.source
-    assert "inch(248.5)" in result.source
+        "update", "Furniture", "FURN-B-BATH-TP",
+        {"position": RawExpr("pt(inch(186.83), inch(112.875))")})])
+    assert 'host_fixture_ref="FX-B-BATH-LAV"' in result.source
+    assert "inch(112.875)" in result.source
 
 
 def test_ifc_keeps_six_furnishing_occurrences_and_cabinet_support(catlin_ifc_path):

@@ -18,7 +18,8 @@ counts three insulated conductors per cable (the interconnect), through-fed; fix
 not counted (314.16(B)(1) exception). A gang bank is one box: each member counts its own
 cables and yokes at its own circuit's gauge, and the grounds, clamps, fittings and blocks
 count once, at the largest gauge present (314.16(B)(2), (5)); the deepest requirement of any
-member sets the depth.
+member sets the depth. A luminaire type's ``in_box_volume_in3`` (an in-box transformer, off
+its maker's sheet) is added as the space the gear fills.
 Hand-worked oracle:
 ``houses/catlin/notes/basement_surface_wiring.md`` §Box fill.
 
@@ -182,6 +183,10 @@ def _grade(box: Any, circuits: dict[str, Any], types: dict[str, Any],
         return unknown(_CID, f"{where} names no circuit for {missing}, so its conductors are "
                              "unknown", tags, code=_CODE, fix="name the device's circuit")
     ungauged = next((w for w in wired if w.gauge is None), wired[0])
+    if ungauged.gauge is not None and box.volume_in3 is None and box.box_supplied:
+        return unknown(_CID, f"{where} ships with the fixture and its maker publishes no marked "
+                             "volume (314.16(A)(2))", tags, code=_CODE,
+                       fix="read the volume off the box on delivery and author it on its BoxRow")
     if ungauged.gauge is None or box.volume_in3 is None:
         return unknown(_CID, f"{where}: no gauge for a {ungauged.circuit.breaker_amps} A "
                              "breaker or no box volume", tags, code=_CODE)
@@ -218,10 +223,14 @@ def _grade(box: Any, circuits: dict[str, Any], types: dict[str, Any],
             required += (w.cables * w.per_cable + 2 * w.gangs) * VOLUME_PER_CONDUCTOR_IN3[w.gauge]
             continue
         required += conductor_volume_in3(w.gauge, w.circuit.poles, neutral, w.gangs, w.cables)
+    gear = sum(getattr(w.product_type, "in_box_volume_in3", None) or 0.0 for w in wired)
+    required += gear  # a maker's in-box transformer takes its own volume
     feed = "+".join(sorted({"through-fed" if w.cables == 2 else "end-fed" for w in wired}))
     gauges = "/".join(str(g) for g in sorted({w.gauge for w in wired}, reverse=True))
     note = (f" ({mark(NEC.BOX_FILL_CLAMPS)} clamps not stated, so counted)"
             if box.internal_clamps is None else "")
+    if gear:
+        note += f" (incl. {gear:g} in³ of in-box gear)"
     if required > box.volume_in3 + 1e-6:
         return failed(_CID, f"{where} holds {box.volume_in3:g} in³; {feed} {gauges} AWG "
                             f"needs {required:.2f} in³{note}", tags, code=_CODE,

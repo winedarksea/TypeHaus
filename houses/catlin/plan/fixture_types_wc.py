@@ -431,7 +431,8 @@ SHOWER_36_NEO_B_COMBO = SHOWER_36_NEO_COMBO.model_copy(update={
     "source": 'RM-B-BATH, owner selection 2026-09-06, neo-angle 2026-11-26. ' + SHOWER_36_NEO_COMBO.source,
 })
 
-# RM-S-BATH1 and RM-S-SUITEBATH. The two 60" combos, and the two places a handshower earns
+# RM-S-BATH1 and RM-S-SUITEBATH (its right-drain twin since 2026-11-28, plan/fixture_types.py).
+# The two 60" combos, and the two places a handshower earns
 # its diverter outright: bathing children, rinsing hair over the rim, rinsing the tub itself.
 # Slide bar in one, wall elbow and hook in the other — same valve either way.
 #
@@ -439,8 +440,9 @@ SHOWER_36_NEO_B_COMBO = SHOWER_36_NEO_COMBO.model_copy(update={
 # with the unit, and the FX-TUBSHOWER-60
 # price basis already buys and hangs them. The insert is a 4-piece Sterling Ensemble Medley
 # 71370116: 73" finished, flange top 74 1/4" (2026-11-06). The flanges nail to the two
-# framed walls plus each alcove's millwork return
-# (FT-BATH1-SHELF-1630, FT-SUITEBATH-SHELF-0730). A panel over it would bill the walls twice.
+# framed walls plus BATH1's millwork return (FT-BATH1-SHELF-1630) and the suite's W-S-STE
+# stub; the suite takes the right-drain twin (plan/fixture_types.py). A panel over it would
+# bill the walls twice.
 # Of the five showers: BATH2 and STUBATH carry a modelled panel (WP-M-BATH2-SURR,
 # WP-A-STUBATH-SURR), the sauna a tile splash (WP-B-SAUNA-SPLASH), these two are integral.
 TUBSHOWER_60_DIVERTED = TUB_SHOWER.model_copy(update={

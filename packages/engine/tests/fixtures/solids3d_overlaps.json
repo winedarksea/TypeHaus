@@ -235,6 +235,7 @@
   "earth|wall": [13, 0.68093],
   "electrical_box|electrical_box": [1, 0.000462],
   "electrical_box|electrical_box_support": [47, 5.9e-05],
+  "electrical_box|framing": [1, 2.7e-05],
   "electrical_box|insulation": [14, 0.004632],
   "electrical_box|pipe_vent": [8, 0.000436],
   "electrical_box|pipe_water_cold": [2, 2.2e-05],

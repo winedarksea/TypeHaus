@@ -13,6 +13,9 @@ from dataclasses import dataclass
 STAINLESS_FINISHES = frozenset({"ss304", "ss316"})
 ZINC_FINISHES = frozenset({"zmax", "hdg", "g90", "mech_galv"})
 
+#: Substrate classes a fastener lands in (``structural.connector_substrate``).
+WOOD, CONCRETE, MASONRY, STEEL = "wood", "concrete", "masonry", "steel"
+
 
 @dataclass(frozen=True)
 class SiteBolt:
@@ -39,6 +42,19 @@ class ConnectorFastening:
     fasteners: tuple[tuple[int, str, str], ...]
     citation: str
     site_bolts: tuple[SiteBolt, ...] = ()
+    #: A standing base: its plate bears on what is under it and is not nailed to it.
+    seats_on_plate: bool = False
+    #: A leg or end cast into a pour (a HETA, a MASA): contact with it is anchorage.
+    cast_in: bool = False
+
+    def rated_substrates(self) -> frozenset[str]:
+        """Substrate classes this schedule's fasteners are rated into: a model not in
+        ``FASTENER_SUBSTRATES`` is a wood nail or screw, and so is a lag."""
+        out = {s for _count, model, _into in self.fasteners
+               for s in fastener_substrates(model)}
+        if any(b.kind == "lag" for b in self.site_bolts):
+            out.add(WOOD)
+        return frozenset(out)
 
     @property
     def per_connector(self) -> int:
@@ -54,3 +70,10 @@ def connector_fastening(model: str) -> ConnectorFastening | None:
     from typehaus.library.hardware.connector_schedules import CONNECTOR_FASTENERS
 
     return CONNECTOR_FASTENERS.get(model)
+
+
+def fastener_substrates(model: str) -> frozenset[str]:
+    """The substrate classes a fastener model is rated into; wood unless the table says."""
+    from typehaus.library.hardware.connector_schedules import FASTENER_SUBSTRATES
+
+    return FASTENER_SUBSTRATES.get(model, frozenset({WOOD}))

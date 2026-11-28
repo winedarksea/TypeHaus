@@ -157,6 +157,12 @@ def door_undercut_m(door_type, trim_standard=None) -> float:
     return house.hung.meters if house is not None else CASED_DOOR_DEFAULTS.undercut_m
 
 
+def stated_leaf_thickness_m(door_type) -> float | None:
+    """The slab thickness the type states, else None (the schematic default applies)."""
+    stated = getattr(door_type, "leaf_thickness", None)
+    return stated.meters if stated is not None else None
+
+
 def leaf_thickness_m(door_type) -> float:
     """The slab's thickness as the type states it, else the schematic default."""
     stated = getattr(door_type, "leaf_thickness", None)

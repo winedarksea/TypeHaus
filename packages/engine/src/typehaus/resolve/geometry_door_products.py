@@ -74,14 +74,15 @@ def concealed_jamb(width: float, leaf_width: float | None) -> float:
 def concealed_leaf(faces: tuple[float, float], swing_sign: float, width: float,
                    base_z: float, height: float, leaf_set: str = "pull",
                    leaf_width: float | None = None,
+                   thickness: float = _CONCEALED_LEAF_THICKNESS_M,
                    ) -> tuple[float, float, float, float, float]:
     """``(leaf_width, leaf_height, bottom_z, pull_face, push_face)`` of a concealed-frame leaf."""
     if leaf_set == "push":
         back = (faces[0] if swing_sign > 0 else faces[1]) + swing_sign * _PUSH_SET_REBATE_M
-        flush = back + swing_sign * _CONCEALED_LEAF_THICKNESS_M
+        flush = back + swing_sign * thickness
     else:
         flush = faces[1] if swing_sign > 0 else faces[0]
-        back = flush - swing_sign * _CONCEALED_LEAF_THICKNESS_M
+        back = flush - swing_sign * thickness
     jamb = concealed_jamb(width, leaf_width)
     leaf_width = width - 2.0 * (jamb + _SHADOW_GAP_M)
     bottom = base_z + _CONCEALED_UNDERCUT_M
@@ -92,7 +93,8 @@ def concealed_leaf(faces: tuple[float, float], swing_sign: float, width: float,
 def concealed_frame_parts(box: BoxFn, faces: tuple[float, float], swing_sign: float,
                           width: float, base_z: float, height: float,
                           leaf_set: str = "pull", is_glazed: bool = False,
-                          leaf_width: float | None = None) -> list[GPart]:
+                          leaf_width: float | None = None,
+                          thickness: float = _CONCEALED_LEAF_THICKNESS_M) -> list[GPart]:
     """Liner, leaf, stop and shadow strips of a concealed-frame door.
 
     The liner lines the whole jamb depth and stops flush with both finish faces. The stop
@@ -103,7 +105,7 @@ def concealed_frame_parts(box: BoxFn, faces: tuple[float, float], swing_sign: fl
     depth, mid = hi - lo, (hi + lo) / 2.0
     j, g, p = concealed_jamb(width, leaf_width), _SHADOW_GAP_M, _CONCEALED_STOP_M
     leaf_w, leaf_h, leaf_z0, flush, back = concealed_leaf(faces, swing_sign, width, base_z,
-                                                          height, leaf_set, leaf_width)
+                                                          height, leaf_set, leaf_width, thickness)
     push = lo if swing_sign > 0 else hi
     head_z = base_z + height
     liner = (
@@ -130,17 +132,17 @@ def concealed_frame_parts(box: BoxFn, faces: tuple[float, float], swing_sign: fl
         # preserves borrowed light. The jamb/stop still have no sill across the undercut.
         rail = min(_GLAZED_LEAF_FRAME_WIDTH_M, leaf_w / 4.0, leaf_h / 4.0)
         leaf_solids = (
-            box(rail, leaf_h, _CONCEALED_LEAF_THICKNESS_M, -leaf_w / 2.0 + rail / 2.0,
+            box(rail, leaf_h, thickness, -leaf_w / 2.0 + rail / 2.0,
                 leaf_mid_z, leaf_mid_normal),
-            box(rail, leaf_h, _CONCEALED_LEAF_THICKNESS_M, leaf_w / 2.0 - rail / 2.0,
+            box(rail, leaf_h, thickness, leaf_w / 2.0 - rail / 2.0,
                 leaf_mid_z, leaf_mid_normal),
-            box(leaf_w - 2.0 * rail, rail, _CONCEALED_LEAF_THICKNESS_M, 0.0,
+            box(leaf_w - 2.0 * rail, rail, thickness, 0.0,
                 leaf_z0 + rail / 2.0, leaf_mid_normal),
-            box(leaf_w - 2.0 * rail, rail, _CONCEALED_LEAF_THICKNESS_M, 0.0,
+            box(leaf_w - 2.0 * rail, rail, thickness, 0.0,
                 leaf_z0 + leaf_h - rail / 2.0, leaf_mid_normal),
         )
     else:
-        leaf_solids = (box(leaf_w, leaf_h, _CONCEALED_LEAF_THICKNESS_M, 0.0,
+        leaf_solids = (box(leaf_w, leaf_h, thickness, 0.0,
                            leaf_mid_z, leaf_mid_normal),)
     parts = [
         GPart(key="jamb_liner", material_key=_CONCEALED_FRAME_KEY, solids=liner),

@@ -167,38 +167,6 @@ BATH1_SHELF_1630 = FurnitureType(
 )
 
 
-# RM-S-SUITEBATH's alcove return, the hall bath's shelf turned to face west (2026-10-03).
-# FX-S-SUITEBATH-TUBSH is a flanged insert with its SOUTH end open; this case's north
-# divider is that third side, over a framed 2x4 for the flange, and its back panel sits on
-# W-S-C2C. 6 3/4" wide is the leftover between the tub and W-S-SBS (11 1/4" until the tub
-# moved south onto W-S-SBF, 2026-11-08); 30" deep is the tub's
-# own width; 84" is the surround head. Open to the room, no closed base: eight nosed plywood
-# boards make seven openings of about 11".
-SUITEBATH_SHELF_0730 = FurnitureType(
-    tag="FT-SUITEBATH-SHELF-0730", name='Suite bath alcove shelf, 6 3/4" x 30"',
-    footprint=(inch(6.75), inch(30)), height=inch(84),
-    storage=True, work_surface=False,
-    built_in_bookcase=BuiltInBookcaseSpec(
-        bays=(BuiltInBookcaseBay(clear_width=inch(5.25), height=inch(84),
-                                 horizontal_board_count=8),),
-        shelf_depth=inch(29.25), horizontal_board_thickness=inch(0.75),
-        divider_thickness=inch(0.75), back_thickness=inch(0.75),
-        panel_material_ref="maple-ply-prefin-34",
-        shelf_nosing_depth=inch(0.75), shelf_nosing_height=inch(1.5),
-        face_strip_width=inch(1.5),
-    ),
-    wood_material_ref="locust-shelf-4q",
-    cut_list=(FurnitureCut(part="shelf nosing", count=8, thickness=inch(0.75),
-                           width=inch(1.5), length=inch(5.25)),
-              FurnitureCut(part="face strip", count=2, thickness=inch(0.75),
-                           width=inch(1.5), length=inch(84))),
-    source="Site-built millwork: a 3/4\" plywood carcass scribed into the south end of "
-           "RM-S-SUITEBATH's tub alcove, open to the west. Its north divider carries "
-           "FX-S-SUITEBATH-TUBSH's south flange over a framed 2x4. "
-           "Shelves are prefinished maple plywood (SB-S-SUITEBATH); locust heartwood nosings and "
-           "face strips, film-finished on all six faces; stainless pins and fasteners only.",
-)
-
 # RM-S-SUITEBATH's robe pegs, on W-S-DC2 north of the door leaf (2026-10-03). The closet
 # rail's build at 24", four knobs.
 SUITEBATH_PEGS_24 = FurnitureType(
@@ -458,7 +426,7 @@ FURNITURE_TYPES = (STUDY_BUILT_IN_BOOKCASE,
                    ACCESS_PANEL_1414, ACCESS_PANEL_1429, ACCESS_PANEL_CLG_3029,
                    TUB_ACCESS_PANEL_1414, TUB_ACCESS_PANEL_2015,
                    BATH1_SHELF_1630,
-                   MEDIA_SECTIONAL_U, SUITEBATH_SHELF_0730,
+                   MEDIA_SECTIONAL_U,
                    SUITEBATH_PEGS_24, SUITEBATH_MIRROR_ESTERO,
                    *PANTRY_SHELF_TYPES,
                    STUDY_BENCH, STUDY_DESK, FOLD_LEAF, STUDY_FOOTREST,

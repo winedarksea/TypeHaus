@@ -25,7 +25,12 @@ height the standard series is built for, and a taller pocket is a made-to-order 
 from __future__ import annotations
 
 from typehaus import DoorType, u_us
-from typehaus.quantities import ft
+from typehaus.quantities import ft, inch
+
+# The slab as sold: 1 3/8" commodity hollow core, 1 3/4" solid core. A house stating its own
+# type overrides it (catlin buys solid core at 1 3/8").
+_HC = inch(1.375)
+_SC = inch(1.75)
 
 # The commodity ladder. One frame kit per door width, all-steel split studs on an extruded
 # aluminium track, rated 125 lb per door and 3-1/2" minimum wall structure — an ordinary
@@ -43,13 +48,15 @@ _CAVITY_SLIDER = (
 )
 
 DT_POCKET_INT_24 = DoorType(
-    tag="DT-POCKET-INT-24", width=ft(2), height=ft(6, 8), operation="pocket", source=_JOHNSON_1500
+    tag="DT-POCKET-INT-24", width=ft(2), height=ft(6, 8), operation="pocket",
+    leaf_thickness=_HC, source=_JOHNSON_1500
 )
 DT_POCKET_INT_28 = DoorType(
     tag="DT-POCKET-INT-28",
     width=ft(2, 4),
     height=ft(6, 8),
     operation="pocket",
+    leaf_thickness=_HC,
     source=_JOHNSON_1500,
 )
 DT_POCKET_INT_30 = DoorType(
@@ -57,6 +64,7 @@ DT_POCKET_INT_30 = DoorType(
     width=ft(2, 6),
     height=ft(6, 8),
     operation="pocket",
+    leaf_thickness=_HC,
     source=_JOHNSON_1500,
 )
 DT_POCKET_INT_32 = DoorType(
@@ -64,10 +72,12 @@ DT_POCKET_INT_32 = DoorType(
     width=ft(2, 8),
     height=ft(6, 8),
     operation="pocket",
+    leaf_thickness=_HC,
     source=_JOHNSON_1500,
 )
 DT_POCKET_INT_36 = DoorType(
     tag="DT-POCKET-INT-36", width=ft(3), height=ft(6, 8), operation="pocket",
+    leaf_thickness=_HC,
     source=(_JOHNSON_1500 + "; Johnson 1560 series for 2x6 walls "
             "(https://johnsonhardware.com/1560-series-36-x-80-pocket-door-frame)"),
 )
@@ -75,7 +85,8 @@ DT_POCKET_INT_36 = DoorType(
 # a 4'-0" solid-core leaf is past both. Keep the source distinct — a takeoff that orders a
 # 1500PF kit for this door gets a frame the leaf will pull off the wall.
 DT_POCKET_INT_48 = DoorType(
-    tag="DT-POCKET-INT-48", width=ft(4), height=ft(6, 8), operation="pocket", source=_CAVITY_SLIDER
+    tag="DT-POCKET-INT-48", width=ft(4), height=ft(6, 8), operation="pocket",
+    leaf_thickness=_SC, source=_CAVITY_SLIDER
 )
 
 POCKET_DOOR_TYPES = (
@@ -122,16 +133,21 @@ STANDARD_DOOR_TYPES = (
         vt=0.5,
         source=_STANDARD_SOURCE,
     ),
-    DoorType(tag="DT-INT-SWING24", width=ft(2), height=ft(6, 8), source=_STANDARD_SOURCE),
-    DoorType(tag="DT-INT-SWING30", width=ft(2, 6), height=ft(6, 8), source=_STANDARD_SOURCE),
-    DoorType(tag="DT-INT-SWING32", width=ft(2, 8), height=ft(6, 8), source=_STANDARD_SOURCE),
-    DoorType(tag="DT-INT-SWING36", width=ft(3), height=ft(6, 8), source=_STANDARD_SOURCE),
+    DoorType(tag="DT-INT-SWING24", width=ft(2), height=ft(6, 8),
+             leaf_thickness=_HC, source=_STANDARD_SOURCE),
+    DoorType(tag="DT-INT-SWING30", width=ft(2, 6), height=ft(6, 8),
+             leaf_thickness=_HC, source=_STANDARD_SOURCE),
+    DoorType(tag="DT-INT-SWING32", width=ft(2, 8), height=ft(6, 8),
+             leaf_thickness=_HC, source=_STANDARD_SOURCE),
+    DoorType(tag="DT-INT-SWING36", width=ft(3), height=ft(6, 8),
+             leaf_thickness=_HC, source=_STANDARD_SOURCE),
     DoorType(
         tag="DT-INT-SWING30-GLAZED",
         width=ft(2, 6),
         height=ft(6, 8),
         glazed=True,
         tempered=True,
+        leaf_thickness=_HC,
         source=_STANDARD_SOURCE,
     ),
     DoorType(
@@ -139,6 +155,7 @@ STANDARD_DOOR_TYPES = (
         width=ft(3),
         height=ft(6, 8),
         trimless=True,
+        leaf_thickness=_HC,
         source=_STANDARD_SOURCE,
     ),
     DoorType(
@@ -147,6 +164,7 @@ STANDARD_DOOR_TYPES = (
         height=ft(6, 8),
         operation="bifold",
         function="closet",
+        leaf_thickness=_HC,
         source=_STANDARD_SOURCE,
     ),
     DoorType(
@@ -155,6 +173,7 @@ STANDARD_DOOR_TYPES = (
         height=ft(6, 8),
         operation="slide",
         function="closet",
+        leaf_thickness=_HC,
         source=_STANDARD_SOURCE,
     ),
     DoorType(
@@ -163,6 +182,7 @@ STANDARD_DOOR_TYPES = (
         height=ft(6, 8),
         operation="slide",
         function="closet",
+        leaf_thickness=_HC,
         source=_STANDARD_SOURCE,
     ),
     DoorType(
@@ -171,6 +191,7 @@ STANDARD_DOOR_TYPES = (
         height=ft(6, 8),
         operation="double_swing",
         core="solid",
+        leaf_thickness=_SC,
         source=_STANDARD_SOURCE,
     ),
     DoorType(
@@ -190,12 +211,12 @@ ALL_DOOR_TYPES = (*POCKET_DOOR_TYPES, *STANDARD_DOOR_TYPES)
 # Short leaves for service and under-stair openings, where the head cannot give 6'-8".
 # Opt-in: not in ALL_DOOR_TYPES.
 DT_INT_ACCESS24 = DoorType(
-    tag="DT-INT-ACCESS24", width=ft(2), height=ft(3), function="passage",
+    tag="DT-INT-ACCESS24", width=ft(2), height=ft(3), function="passage", leaf_thickness=_HC,
     source="2'-0\" x 3'-0\" service door: IRC M1305.1.3 asks a passageway of not less than "
            "30 in. high and 22 in. wide to reach an appliance",
 )
 DT_INT_CLOSET24 = DoorType(
-    tag="DT-INT-CLOSET24", width=ft(2), height=ft(6), function="closet",
+    tag="DT-INT-CLOSET24", width=ft(2), height=ft(6), function="closet", leaf_thickness=_HC,
     source="2'-0\" x 6'-0\" closet leaf, for a head (under a stair flight) that cannot "
            "give 6'-8\" plus a header",
 )

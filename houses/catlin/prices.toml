@@ -3292,7 +3292,6 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # The suite bath's twin of it, open to the west since 2026-10-03: the same build and the same
 # two ends of the band, a little lower, as 11 1/4" x 30" is less carcass than 20" x 30" and
 # it has no closed base.
-"FT-SUITEBATH-SHELF-0730" = { material = { low = 160, high = 620 }, labour = { low = 150, high = 450 } }  # 1 ea
 # RM-M-BATH2's over-toilet cabinet (2026-08-31). [placeables], not [furnishings] — it is
 # screwed to W-M-HS1's studs and cannot be carried out of the room. Basis: ~2 sheets (3/4"
 # paint-grade ply carcass + 5/8" MDF for three flush doors), 6 concealed hinges, 3 push
@@ -3754,7 +3753,8 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # +$65-100/ea for the 52535-SS head over the boxed one (2026-10-12; street $64-73).
 # 2026-10-29: high was $700 above FX-TUBSHOWER-60's; the trim delta is Delta T14459-SS $270-310 + R10000 $53-65 + head $65-100 + handshower ~$60-150 = ~$450-625.
 # 2026-11-06: the insert is Sterling Ensemble Medley 71370116 ($1,164.53, shopkohlernj.com, read 2026-11-06), inside the band.
-"FX-TUBSHOWER-60-DIVERTED" = { material = { low = 900, high = 2200 }, labour = { low = 450, high = 1050 } }  # 2 ea
+"FX-TUBSHOWER-60-DIVERTED" = { material = { low = 900, high = 2200 }, labour = { low = 450, high = 1050 } }  # 1 ea
+"FX-TUBSHOWER-60-DIVERTED-RH" = { material = { low = 900, high = 2200 }, labour = { low = 450, high = 1050 } }  # 1 ea, right-drain 71370126
 "FX-TUB-60" = { material = { low = 400, high = 1600 }, labour = { low = 330, high = 800 } }  # 1 ea
 # THE CHOSEN BATH — Kohler K-1130-W1-0 Underscore 60x32 with the Bask heated surface, RM-M-BATH2
 # (K-5713-W1-0 until 2026-10-22; the range held: 1130-W1 street $2,492 biscuit / $2,556 black,

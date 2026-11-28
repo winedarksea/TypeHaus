@@ -40,17 +40,13 @@ SECOND_BATH_ACCESSORIES = [
               location=Location(attachment=WallAttachment(
                   wall_ref="W-S-CH-S", face="left", distance_from_start=inch(6),
                   rotation_offset=deg(-180)))),
-    # Explicit point, checked against the west side of the vanity. A host ref records
-    # support, not a transform; moving the vanity requires moving holder and pad together.
+    # On W-S-STE's WC face (2026-11-28), beside the bowl's front; the lav moved to W-S-C2C.
+    # W-S-DC2 was tried: PR-A-COND-HP1 drops through its bay and the bath towel hangs north.
     Furniture(uid="TPSBATH201", tag="FURN-S-SUITEBATH-TP", type_ref="FT-MOEN-ALIGN-TP",
-              room="RM-S-SUITEBATH", host_fixture_ref="FX-S-SUITEBATH-LAV",
-              position=pt(inch(148.83), inch(248.25)), rotation=deg(-90),
-              mount=Mount(kind=MountKind.WALL, elevation=_HOLDER_BASE)),
-    Furniture(uid="TPSBATH202", tag="FURN-S-SUITEBATH-TP-PAD", type_ref="FT-TP-CABINET-BACKING-12",
-              room="RM-S-SUITEBATH", host_fixture_ref="FX-S-SUITEBATH-LAV",
-              position=pt(inch(151.625), inch(250.25)), rotation=deg(-90),
-              mount=Mount(kind=MountKind.WALL, elevation=_PAD_BASE,
-                          recessed_into_host_surface=True)),
+              room="RM-S-SUITEBATH", mount=Mount(kind=MountKind.WALL, elevation=_HOLDER_BASE),
+              location=Location(attachment=WallAttachment(
+                  wall_ref="W-S-STE", face="right", distance_from_start=inch(26.12),
+                  rotation_offset=deg(0)))),
 ]
 
 ATTIC_BATH_ACCESSORIES = [

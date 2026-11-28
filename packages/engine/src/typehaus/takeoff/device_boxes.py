@@ -21,8 +21,8 @@ def device_box_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     for box in model.device_boxes:
         for role, ref in (("box", box.box_product), ("cover", box.cover_product),
                           ("plate", box.plate_product), ("support", box.support_product)):
-            if ref is None:
-                continue
+            if ref is None or (role == "box" and box.box_supplied):
+                continue  # a fixture-supplied box is in the fixture's price
             product = model.plan.library.product(ref)
             row = rows.setdefault((ref, box.mounting), {
                 "product": ref, "role": role, "mounting": box.mounting,

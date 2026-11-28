@@ -462,7 +462,8 @@ def test_a_double_swing_door_ships_two_leaves_split_by_a_center_mullion(catlin_m
     mullion_width = min(frame_width, clear_width / _DOUBLE_SWING_MULLION_CLEAR_WIDTH_DIVISOR)
     leaf_width = (clear_width - mullion_width) / 2
 
-    leaf_thickness = _WINDOW_GLAZING_THICKNESS_M if glazed else _DOOR_LEAF_THICKNESS_M
+    leaf_thickness = (_WINDOW_GLAZING_THICKNESS_M if glazed
+                      else opening.leaf_thickness_m or _DOOR_LEAF_THICKNESS_M)
     leaves = [s for s in solids if s.has_thickness(leaf_thickness)]
     rough_base = wall.base_ref_z_m + opening.sill_m
     jamb_base = opening.doorway.jamb_bottom_z_m

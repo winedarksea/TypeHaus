@@ -30,7 +30,8 @@ VANITIES = {
     "FX-B-BATH-LAV": ("FX-VANITY-24-SEKTION-SS", "basement", "W-B-SA-N", "+y"),
     "FX-M-BATH1-LAV": ("FX-DURAVIT-DCODE-070545", "main", "W-M-HS1", "+y"),
     "FX-S-BATH1-LAV": ("FX-HAVBACK-36", "second", "W-S-BA-E1B", "-x"),
-    "FX-S-SUITEBATH-LAV": ("FX-CHULTON-30", "second", "W-S-SN3", "-y"),
+    # On W-S-C2C's bath face since 2026-11-28 (the tub took W-S-SN3).
+    "FX-S-SUITEBATH-LAV": ("FX-CHULTON-30", "second", "W-S-C2C", "-x"),
     "FX-S-VANITY-LAV1": ("FX-VANITY-30-SEKTION", "second", "W-S-BD-N", "-y"),
     "FX-S-VANITY-LAV2": ("FX-VANITY-30-SEKTION", "second", "W-S-BD-N", "-y"),
 }

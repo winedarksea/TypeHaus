@@ -209,3 +209,20 @@ def test_a_box_through_the_humid_liners_membrane_is_air_sealed(catlin_model_ro):
     assert spot.box_use == "air-sealed-luminaire-round" and spot.shape == "round"
     study = _box(catlin_model_ro, "ED-S-STUDY2-RC1")  # the other face of no liner
     assert not study.air_barrier and study.box_use is None
+
+
+def test_fixture_supplied_box_is_unbilled_and_its_volume_is_not_guessed(catlin_model_ro):
+    from types import SimpleNamespace
+
+    from typehaus.checks.mep.electrical_boxes import box_fill
+    from typehaus.takeoff.device_boxes import device_box_takeoff
+
+    bantam = _box(catlin_model_ro, "ED-S-STUDY2-STAIR-SC1")  # Bantam: ships its JB-0501
+    assert (bantam.box_product, bantam.box_supplied) == ("PROD-MODERNFORMS-JB-0501", True)
+    assert all(row["product"] != bantam.box_product
+               for row in device_box_takeoff(catlin_model_ro))
+    ctx = SimpleNamespace(model=catlin_model_ro, plan=catlin_model_ro.plan)
+    found = {f.element_tags[0]: f for f in box_fill(ctx) if len(f.element_tags) == 1}
+    assert found["ED-S-STUDY2-STAIR-SC1"].result.name == "UNKNOWN"  # no marked volume published
+    # WAC LINE: 12.00 in3 of conductors + its 2.00 x 1.38 x 1.02 in. transformer = 14.82.
+    assert "14.82 in³" in found["ED-S-SUITE-LAMP"].message

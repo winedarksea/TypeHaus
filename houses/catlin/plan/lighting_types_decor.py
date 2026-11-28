@@ -54,6 +54,7 @@ _BANTAM_UPLIGHT = LuminaireType(
     tag="ED-T-LT-SCONCE-STAIR", replaceable_lamp=False,
     name="Stair wall sconce, ADA projection", form=LuminaireForm.SCONCE, type_mark="K",
     footprint=(inch(9), inch(4)), height=inch(3.5), plan_symbol="sconce-bantam",
+    box_use="slim-fixture", canopy=(inch(9), inch(3.5)),
     lamp="LED integrated", watts=6.0, lumens=400.0, cct_k=3000, cri=90,
     dimmable=True, load_va=6.0, ports=_POWER_120,
     product_ref="PROD-MODERNFORMS-WS-38109",
@@ -62,8 +63,9 @@ _BANTAM_UPLIGHT = LuminaireType(
            "projection limit is a specification, this is a real and "
            "different product, and J's head stands 9\" tall — which is the "
            "hazard this row exists to avoid. Ships its own JB-0501 slim box "
-           "(installation sheet p.2); canopy left unset until the engine can "
-           "derive a fixture-supplied box. Geometry: manufacturer drawing and photo read "
+           "(installation sheet p.2, `slim-fixture` row): the 9 x 3 1/2 body's back covers it "
+           "(the sheet draws no separate canopy; the 8 3/4 x 1 in. plate is only the bracket). "
+           "Geometry: manufacturer drawing and photo read "
            "2026-11-17, 9 W x 4 projection x 3 1/2 H in.; tall face toward the room "
            "shields the wall-side upward lens. Manufacturer permits all wall orientations.")
 

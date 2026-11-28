@@ -337,6 +337,21 @@ PLANT_INT_2X4_HUMID = Assembly(
 # 24" o.c. under ONE top plate since 2026-10-22 (IRC R602.5, interior nonbearing 2x3): the
 # 21 3/4" x 16 1/4" bays are what give the K-1130-W1's 20" x 15" heater-end access panel a
 # clear opening with no stud cut and no header.
+# RM-S-SUITEBATH's tub end stub (2026-11-28): 2 1/2" so FX-S-SUITEBATH-WC keeps 15" to its
+# face. Built 2x4 on the flat; modelled as 2x2 (the same 1 1/2" depth), 1/2" MR board each side.
+INT_2X2_TUB_END_HALF = Assembly(
+    tag="INT_2X2_TUB_END_HALF",
+    layers=(
+        Layer(name="gwb-a", material_ref="gwb-mr", thickness=inch(0.5),
+              function=LayerFunction.FINISH),
+        Layer(name="stud", material_ref="spf", thickness=inch(1.5),
+              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x2")),
+        Layer(name="gwb-b", material_ref="gwb-mr", thickness=inch(0.5),
+              function=LayerFunction.FINISH),
+    ),
+    source="Nonbearing tub end, 2x4 laid flat at 16 in. o.c. under 1/2 in. moisture-resistant gypsum each side; the Sterling 71370126 end flange nails to its studs.",
+)
+
 TUBDECK_INT_2X3 = Assembly(
     tag="TUBDECK_INT_2X3",
     layers=(

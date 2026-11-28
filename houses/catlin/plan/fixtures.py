@@ -253,9 +253,9 @@ SECOND_FIXTURES = (
     Fixture(uid="CSQ803AAAA", tag="FX-S-BATH1-SH", type_ref="FX-TUBSHOWER-60-DIVERTED", room="RM-S-BATH1",
             position=pt(inch(70.25), inch(409.5)), wall_ref="W-S-BD-N",
             drain_position=pt(inch(48.5), inch(409.5))),
-    # The suite's own bath (source: 46.01sf). D-S-SUITEBATH's 2'-6" leaf sweeps the room's SW
-    # quadrant clear, so WC sits north of the swing against the north wall, lav east of it
-    # also against the north wall, shower in the NE corner.
+    # The suite's own bath (source: 46.01sf). Since 2026-11-28 (owner, option R in
+    # notes/suite_tub_placement_options.md): WC and tub on the north wall W-S-SN3, the tub's
+    # plumbing end on W-S-C2C, the lav on C2C south of the tub. No furred end wall.
     #
     # `wall_ref` is W-S-SN3 — no `rotation` is authored, and this house's own convention is
     # that an un-rotated FX-TOILET-STD backs a HORIZONTAL wall (FX-M-BATH2-WC on W-M-HS1,
@@ -263,55 +263,29 @@ SECOND_FIXTURES = (
     # FX-A-STUBATH-WC on W-A-STU-W). W-S-SN3 is horizontal — this WC physically backs it.
     #
     # Tank 3/4" off that wall (SS-02072, 2026-11-06): y=249.875" holds the flange and stop
-    # where the flush tank put them. Nothing grades a WC against a wall face.
+    # where the flush tank put them. 15.3" from its centre to W-S-STE, the tub's west end.
     #
     # **W-S-DC2 still MUST stay a full-depth wet wall**, though not for anything in THIS
-    # room: `PR-S-SUITEBATH-VENT` takes off on SN3 now and its riser is entirely north of
-    # DC2. What still needs DC2's 5.5" cavity is the ATTIC studio bath one storey up —
-    # `PR-A-STUBATH-DRAIN` drops 10'-0" inside it and `PR-A-CW/HW-STUBATH` rise through it
-    # into W-A-STU-W. Retyping DC2 to a 2x4 assembly (e.g. for resilient channel) would
-    # leave those with nowhere to run.
+    # room: `PR-A-STUBATH-DRAIN` drops 10'-0" inside it and `PR-A-CW/HW-STUBATH` rise through
+    # it into W-A-STU-W. Retyping DC2 to a 2x4 assembly would leave those nowhere to run.
     Fixture(uid="CSQ804AAAA", tag="FX-S-SUITEBATH-WC", type_ref="FX-TOTO-AQUIA-IV",
             room="RM-S-SUITEBATH", position=pt(inch(134.81), inch(249.875)),
             wall_ref="W-S-SN3"),
-    # Chulton 30: maker top measures 30 15/16 x 22 7/16 in.; north face retained.
+    # Chulton 30: maker top measures 30 15/16 x 22 7/16 in. Back on W-S-C2C (2026-11-28),
+    # its north side against the tub apron's end; 10.3" to W-S-SBS for the hand towel.
     # Maker white-model image specifies a single faucet hole; Genta LX 6702 fits.
-    # Rough-ins remain approximate until the manufacturer installation drawing is read.
     Fixture(uid="CSQ805AAAA", tag="FX-S-SUITEBATH-LAV", type_ref="FX-CHULTON-30",
-            room="RM-S-SUITEBATH", position=pt(inch(165.5), inch(253.53625)),
-            wall_ref="W-S-SN3"),
-    # Suite bath takes a tub-shower (not the old 36" pan): room's clear face is
-    # 9'-8 1/8" x ~6'-4", and the east wall has 5'-0" of run for a 60"x30" alcove. Rotated
-    # -90, back turns east onto W-S-C2C; footprint keeps the old pan's north/east edges,
-    # extended south, clearing the WC zone, the south lav, and the door swing.
-    #
-    # ** THE OPEN END IS CLOSED (2026-09-06), THE SAME WAY THE HALL BATH'S WAS: **
-    # FURN-S-SUITEBATH-RETURN (plan/placeables.py) is a 6 3/4" x 30" x 84" open shelf in
-    # the gap, open to the west since 2026-10-03; its north divider is the tub's south
-    # return, with a 2x4 framed behind it for the flange.
-    #
-    # ** THE NORTH END IS W-S-SBF SINCE 2026-11-08 **, a 4 1/2" furred wet wall on W-S-SN3:
-    # the tub moved 4 1/2" south so its drain clears the y=256" truss (framing_bore_limits.md
-    # §12). That is what took the shelf from 11 1/4" to 6 3/4".
-    #
-    # ** AND THE TUB IS RE-SEATED ON ITS OWN TWO CLOSED WALLS. ** The 10.4" this note used
-    # to quote went stale on 2026-08-30 when W-S-SBS was retyped to a 4 3/4"
-    # INT_2X4_PARTITION and both its faces moved 1"; the gap was 11.42". Worse, the same
-    # 1" shuffle left this FLANGED insert not touching either wall it is supposed to be
-    # flanged to: 1.05" off W-S-C2C's face (x=212.615") to the east, and 0.17" THROUGH
-    # W-S-SN3's finish face (y=264.625") to the north. x moves +1.047" and y -0.173" so the
-    # back and the north end land exactly on those two planes — which is also what makes
-    # the south gap exactly 11 1/4" for the carcass to be built to.
-    # ** NOTHING GRADED ANY OF THIS: ** no check tests a flanged fixture against the faces
-    # it is flanged to, and the 0.17" over-run read as 0 FAIL.
-    # ** `drain_position` IS THE WASTE-AND-OVERFLOW AT THE NORTH END. ** Rotated -90, the
-    # 60" dimension runs in y (200.125"..260.125") and the long centreline is x=197.615".
-    # The plumbing end is the north one, against W-S-SBF. The w-and-o is the sheet's 8 1/4"
-    # in from that face, y=251.875", in the 241.75"..254.25" bay. Without this the derivation
-    # projects onto `wall_ref` W-S-C2C's axis at x=18'-0", inside a bearing wall's studs.
-    Fixture(uid="CSQ809AAAA", tag="FX-S-SUITEBATH-TUBSH", type_ref="FX-TUBSHOWER-60-DIVERTED",
-            room="RM-S-SUITEBATH", position=pt(inch(197.615), inch(230.125)), rotation=deg(-90),
-            wall_ref="W-S-C2C", drain_position=pt(inch(197.615), inch(251.875))),
+            room="RM-S-SUITEBATH", position=pt(inch(201.53125), inch(219)), rotation=deg(-90),
+            wall_ref="W-S-C2C"),
+    # The tub-shower: right-drain Sterling 71370126 (FX-TUBSHOWER-60-DIVERTED-RH), back on
+    # W-S-SN3's face (y=264.625"), valve end on W-S-C2C's (x=212.615"), west end on W-S-STE.
+    # The w-and-o is 8 1/4" off the east end and 14 5/8" off the back, (204.365", 250.0"), in
+    # the 241.75"..254.25" truss bay: 3.06" / 4.25" clear, no furring
+    # (framing_bore_limits.md §12). The arm runs west in the bay and the vent rises in SN3.
+    # The open (south) side is the apron; curtain rod between W-S-STE and C2C.
+    Fixture(uid="CSQ809AAAA", tag="FX-S-SUITEBATH-TUBSH", type_ref="FX-TUBSHOWER-60-DIVERTED-RH",
+            room="RM-S-SUITEBATH", position=pt(inch(182.615), inch(249.625)),
+            wall_ref="W-S-SN3", drain_position=pt(inch(204.365), inch(250.0))),
     # The double-vanity alcove off the landing (source: 18.23 sf, two lavatories), backed
     # onto W-S-BD-N — the same 2x6 wet wall the hall bath drains into.
     #

@@ -89,7 +89,12 @@ def test_jbead_stops_with_the_bare_face_and_slivers_are_not_corners(catlin_model
     # A clear face's ~1" mitre sliver (the closet's SW corner, the attic's building corners)
     # is an inside corner.
     rooms = {t.room for t in trims if t.kind == "outside_corner" and len(t.tags) == 1}
-    assert not rooms & {"RM-S-NCLOSET", "RM-B-ESS", "RM-A-POCKET", "RM-S-SUITEBATH"}
+    assert not rooms & {"RM-S-NCLOSET", "RM-B-ESS", "RM-A-POCKET"}
+    # RM-S-SUITEBATH's two are real since 2026-11-28: W-S-STE's free end (the tub's west
+    # stub), one bead each side, over its full 106.63" (`ResolvedModel.wall_ends`).
+    suite = [t for t in trims if t.kind == "outside_corner" and t.room == "RM-S-SUITEBATH"]
+    assert [t.tags for t in suite] == [("W-S-STE",)] * 2
+    assert [t.length_m / _IN for t in suite] == pytest.approx([106.63] * 2, abs=0.01)
 
 
 def test_a_tile_end_reveal_stops_at_what_covers_the_board(catlin_model_ro):

@@ -191,15 +191,15 @@ SECOND_TOWEL_ACCESSORIES = [
             )
         ),
     ),
-    # North end of the west vanity side, separated horizontally and vertically from TP.
+    # Back end of the vanity's south side (2026-11-28), in the 10" to W-S-SBS.
     Furniture(
         uid="TWSSHAND01",
         tag="FURN-S-SUITEBATH-HAND-TOWEL",
         type_ref="FT-MOEN-ALIGN-HAND-TOWEL",
         room="RM-S-SUITEBATH",
         host_fixture_ref="FX-S-SUITEBATH-LAV",
-        position=pt(inch(148.835), inch(258.5)),
-        rotation=deg(-90),
+        position=pt(inch(206.495), inch(202.335)),
+        rotation=deg(0),
         mount=Mount(kind=MountKind.WALL, elevation=inch(31.83)),
     ),
     Furniture(
@@ -208,8 +208,8 @@ SECOND_TOWEL_ACCESSORIES = [
         type_ref="FT-TOWEL-CABINET-BACKING-12",
         room="RM-S-SUITEBATH",
         host_fixture_ref="FX-S-SUITEBATH-LAV",
-        position=pt(inch(151.625), inch(257.625)),
-        rotation=deg(-90),
+        position=pt(inch(205.62), inch(205.125)),
+        rotation=deg(0),
         mount=Mount(kind=MountKind.WALL, elevation=inch(31), recessed_into_host_surface=True),
     ),
     # North of the existing robe pegs; a separate towel has its full hanging drop.

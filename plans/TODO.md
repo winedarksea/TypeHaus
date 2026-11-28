@@ -98,13 +98,18 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 
 ### Someday (low value)
 
-- **Derive a fixture-supplied box** (Bantam's JB-0501) so SCONCE-STAIR can state its canopy.
 - **Pipe support spacing is ungraded** (UPC Table 313.3 via Minn. R. 4714.0313, plus MN Table
   313.3.1); the profile says so. Needs a `support_spacing_in` on `PipeRun` and a
   `mep.pipe_support` check. Field-inspected, not a permit gap.
-- [ ] Deferred checks: M1506.3's 3 ft exception and the operable-opening distance; a damper
-  actuator inside a duct; `mep.pipe_insulation` (#154) leaves R403.4.2 items 2, 5 and 8
-  (multi-dwelling, heater-to-manifold, recirculation) and R403.3 linesets unread.
+- [ ] `structural.point_load_on_plate` (2026-11-28) is UNKNOWN for three header jack packs landing
+  6-10" from a stud: D-S-SUITE's left pack on W-M-C1 (~152"), D-A-HALVES's two on W-S-C1 (~70",
+  ~105.7"). Fix: derive a stud under a jack pack with no support within 5" (no authored extra-stud
+  field exists), or move D-A-HALVES ~5" south (owner's door call). Then add the check to the
+  framing inspection. About 400 connectors with no fastening schedule (LTP4, H8, H2.5A, LS30,
+  LSTA, ...) are not graded by `structural.connector_substrate`.
+- [ ] Deferred checks: M1506.3's 3 ft exception (the ERV exhaust's operable-opening distance is
+  graded under IMC 501.3.1; dryer exhaust is not); a damper actuator inside a duct; R403.3
+  linesets unread (`mep.pipe_insulation`, #154). A recirculation pump has no model element.
 
 ## Questions
 
@@ -144,7 +149,7 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
   - [ ] D-M-LAUN after the 2026-11-07 move (review of 8b1cf155d). Owner: (1) **washer** (done 2026-11-07): valves behind the tower in W-M-CLN; the washer drains into the laundry tub (Minn. R. 4714.1001's adjacent-washer exception). Confirm with the AHJ against 4714.0804. The tower stands 0" off W-M-CLN against LG's 4" (guide p.14), so it needs 90-degree inlet hoses; name the washer valves at order. (2) **tub access**: 20" of the tub stands behind the strike wall; it is reached through the opening's west 8 1/4" and the 13 3/4" strip in front of the tower (pinned in `test_mep_plumbing.py`). (3) **36' width**: the header reads Boise p.4's 32' column (the widest) plus a load comparison; the literal 36' cell is p.9 Floor Beams 8'-0": 3 1/2 x 9 1/2, 2 trimmers, i.e. a 2-ply 9 1/2" LVL on doubled jacks (the engine frames one jack here; `WIN-M-DINING-E` reads its 32' column the same way). (4) **W-S-SN3's uniform load into W-M-HS3**: `resolve/stacked_ladder.py` records the FS-S-WEST line (W-S-SN2/SN3 over W-M-HS3/HS4, 256/272 bay) and lays nothing on an open-web deck; `structural.stacked_line_ladder` is UNKNOWN until TrimJoist's shop layout carries the line (a blocking panel or a truss over the wall), and the header reads "assumes a ladder in FS-S-WEST". `P-S-SN3-SQUASH` still carries BM-S-BATH-E's point.
   - [ ] Owner decisions left open by the 2026-11-06 fit pass (REPORT §1.20-32): C4 E8 runs vs backing; C4 E14 supply items; O2-110 pocket head (Eclisse detail). Backing bands: the owner kept BK-M-S1-HP2-BED, BK-M-S2-HP2-LIVING and BK-M-N2-HP3-STAIR.
   - [ ] Fit residue after the 2026-11-06 fit pass: no readable DensShield price (`gwb-glass-mat` unpriced, ~99 SF billed since the review); Sterling drain 8 1/4" (kept by owner, 2026-11-08; `notes/framing_bore_limits.md` §12); FX-S-SUITE-WC tank 1.09" off (flange held); Uponor LF2821050 A 14.95" (submittal) vs 14.675" carried; seat beams: the LUS26-2Z now hangs on an 11/32" filler notched round the CBSTQ strap (end gap 0.1055" vs note m's 1/8"; `notes/canopy_west_band.md` 2026-11-06 (b)). Simpson publishes no filler installation, so ask Simpson to confirm. It does not gate gravity (the beam bears on the pack); the fallback is a cast-in HETA20Z pair.
-  - [ ] Smaller open items, by cluster file: C1 E11 (O1-102 relief doors), O2-110 pocket head (Eclisse detail); C2 E12 rest; C3 I4-004/005; E8, E14. SCONCE-CANDLE (Livex 4451-04, no published backplate) and SCONCE-STAIR (see `BoxRow` shape) state no `LuminaireType.canopy`; `plan_box` centres a wall-light box on the body's mid-height, not its canopy; the WAC LINE's in-box transformer is not in `electrical.box_fill`.
+  - [ ] Smaller open items, by cluster file: C1 E11 (O1-102 relief doors), O2-110 pocket head (Eclisse detail); C2 E12 rest; C3 I4-004/005; E8, E14. SCONCE-CANDLE (Livex 4451-04) states no canopy: no published backplate (retail listings say 6" H x 4" W, 7" from centre, which `plan_box`'s mid-height centring would not handle). The Bantam's JB-0501 has no published volume: read it off the delivered box onto the `slim-fixture` row (`box_fill` UNKNOWN x4); its type's 6 W / 400 lm vs the spec sheet's 15.7 W / 393 lm. `plan/lighting_types.py` is over 500 lines.
   - [ ] TB-SG-W1/E1 closure boards 8" vs FT-B-S2/S3 at 10" (F5-104); FB-B-CS drain-tile ring 1" into FT-B-S2/S3 (F5-105); 14" north-entry pier cage 0.806% (engineer hold, C2 E6).
 - **Max Light sill adaptor is PROVISIONAL** (2026-11-15): all twelve Max Light units carry a modelled 30 mm sill adaptor (Drutex's 54123 figure) that lifts the 1" stool about 6 mm over the 1 1/2" pan back dam; it costs the escape units 30 mm of estimated clear height (smallest 6.00 sf vs 5.7). Replace it with Słowińscy's sill section and back-dam detail (`notes/window_and_door_procurement.md` §2.6 item 11).
 - Improve the wainscot of the mudrooms (the wainscot should be tall—typically 54" to 66" high (or roughly two-thirds of the wall height), mid-to-dark tone (e.g., muddy green, slate blue, warm mushroom, or charcoal), Satin or Semi-Gloss finish using a high-end urethane alkyd enamel (like Sherwin-Williams Emerald Urethane or Benjamin Moore Scuff-X) (Scuff-X is held for this item; the house paint systems are decision #113, houses/catlin/notes/paint_selection.md), 1x6 or 1x8 Cellular PVC board for the bottom baseboard, smooth 1/4" MDF panel backers (if walls are textured) with 1x3 Primed Poplar (for impact resistance) or Primed MDF (for lowest cost) for the vertical battens (or shiplap))
@@ -196,15 +201,10 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - `RL-A-FLIGHT-GUARD`'s newel (x=27'-1 1/2"): its fascia bracket screws into stringer-0 under the study ceiling; the skirt-to-newel fixing is undrawn.
 - Attic suite simplified to unfinished space. Done 2026-11-11: the bedroom count (RM-A-STUDIO is `Occupancy.HOBBY`, a craft room, so R403.5 drops 15 cfm) and a finished-area report that already leaves out RM-A-EAST-UNFIN and RM-A-POCKET (4,021 sf finished vs 4,898 CFA). Still open, if wanted: take the suite itself out of the finished area (leaving just the small attic study), although likely still keeping an ERV terminal of some sort in the attic suite, and likely still basic rough in stubs for plumbing so we can realize this design later. We would still want to keep the current products used for it in the library, and a clear set of notes so we could swap these items into the design easily.
 - Try to keep most interior doors as 1/2" factory undercut or privacy doors where decided
-- Door residue: the steel and sauna slabs are modelled cut down 1/8" (the steel may need ordering to size); the library interior types and the plan door symbol still use the 45 mm schematic leaf.
+- Door residue: the steel and sauna slabs are modelled cut down 1/8" (the steel may need ordering to size).
 - AD-SG-COURT connection: resolve the bottom-drop adapter/product; the named [NDS 1200](https://www.adspipe.com/nds/products/drainage/catch-basins-and-grates/square-catch-basins/1200-12-in-square-catch-basin-drain-with-2-openings) has lateral outlets. Geometry remains representative, within the authored nominal envelope.
 - ED-M-FIRE-RC: measure the delivered RACO 862 handy-box cover. It must be no wider than the pocket's 2 3/8" strip (nominal 2 5/16"; Hubbell's table reads 2.425").
 - `PR-B-SUMP-DISCH` runs unlagged outside along the foundation foam face from SP-B-N4-SUMP to the leader riser: freeze protection (lag, heat or drain-back) is undecided.
-- FX-S-SUITEBATH-TUBSH: flange nailers done 2026-11-27. Open: (a) the drain/vent tee is in the
-  floor bay 3.7" under W-S-SBF's plate, so FURN-S-SUITEBATH-AP (SN3 hall face, x=200") reaches
-  neither it nor the riser; access the trap from the main-floor ceiling (BATH1's pattern), or move
-  the panel + BK-S-SN3-AP to the x 177..191 bay for the riser only? (b) shelf at 84" vs the 74 1/4"
-  flange: owner.
 
 - If in st paul, and if the north side is the street, then the current garage is not set back far enough. Also if north is the "street" side, then the north street façade has about 6% openings against a 15% requirement.
 - ERV intake lot line (2026-11-27): the intake moved to the mud-closet west wall (17.0 ft from the

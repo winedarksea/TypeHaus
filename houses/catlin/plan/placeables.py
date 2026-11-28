@@ -605,13 +605,6 @@ SECOND_PLACEABLES = [
     # The recentered 30" mirror ends at y=389.5", leaving 5" to the case.
     Furniture(uid="640HBGH1XS", tag="FURN-S-BATH1-SHELF", type_ref="FT-BATH1-SHELF-1630",
               room="RM-S-BATH1", position=pt(inch(108), inch(409.5))),
-    # The suite bath's twin of it, turned to open west (2026-10-03): FX-S-SUITEBATH-TUBSH's
-    # SOUTH return, in the 6 3/4" between the tub (y=200.125") and W-S-SBS (y=193.375").
-    # x 15'-2 5/8"..17'-8 5/8" is the tub's own 30" width; the back sits on W-S-C2C.
-    # Millwork, not a wall, for the hall bath's reason: a return partition would tee into
-    # bearing W-S-C2C and re-phase its stud grid. D-S-SUITEBATH's leaf parks ~36" west of it.
-    Furniture(uid="P1NESXCW7K", tag="FURN-S-SUITEBATH-RETURN", type_ref="FT-SUITEBATH-SHELF-0730",
-              room="RM-S-SUITEBATH", position=pt(inch(197.615), inch(196.75)), rotation=deg(-90)),
     # Robe pegs on W-S-DC2's bath face, shifted 24" south to y 16'-9"..18'-9", behind
     # the door leaf's parked position (y < ~18'-5"). Rail bottom 64", as in the closet.
     Furniture(uid="GG09CD7KYB", tag="FURN-S-SUITEBATH-PEGS", type_ref="FT-SUITEBATH-PEGS-24",
@@ -620,13 +613,14 @@ SECOND_PLACEABLES = [
                   wall_ref="W-S-DC2", face="right", distance_from_start=inch(22),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
     # The Estero arch mirror (owner, 2026-10-03), shelf facing into the room, centred on
-    # FX-S-SUITEBATH-LAV, with ED-S-SUITEBATH-MIRROR's bar above it. Bottom 46", so the
-    # shelf clears the faucet by ~10"; the top at 74" hangs off the SN3 72"-79 1/4" backing course.
+    # FX-S-SUITEBATH-LAV on W-S-C2C (2026-11-28), with ED-S-SUITEBATH-MIRROR's bar above it.
+    # Bottom 46", so the shelf clears the faucet by ~10"; the top at 74" hangs off the C2C
+    # 72"-79 1/4" backing course.
     Furniture(uid="P0MWNTP6QE", tag="FURN-S-SUITEBATH-MIRROR", type_ref="FT-SUITEBATH-MIRROR-ESTERO",
               room="RM-S-SUITEBATH", mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-SN3", face="right", distance_from_start=inch(50.5),
-                  normal_gap=inch(0.25), rotation_offset=deg(0))), rotation=deg(0)),
+                  wall_ref="W-S-C2C", face="left", distance_from_start=inch(28),
+                  normal_gap=inch(0.25), rotation_offset=deg(-180))), rotation=deg(0)),
     # RM-S-PLANT: a place to sit among the plants, program divides along y — plants on the
     # south glass, seating behind. Plants sit directly under ED-S-PLANT-TUBE1/2 (x=3'-4"/8'-8",
     # 2'-3" below ceiling, on a photoperiod timer) and under WIN-S-PLANT1/2 (same x, the
@@ -661,19 +655,7 @@ SECOND_PLACEABLES = [
                          wall_ref="W-S-PS1", face="right", distance_from_start=inch(50.75),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 
-    # --- plumbing access panel ----------------------------------
-    # FX-S-SUITEBATH-TUBSH's waste-and-overflow tee is at its north end, 1" off W-S-SN3 (the
-    # RM-S-HALL partition), so the panel goes in the hall face of W-S-SN3 (2 3/8" off the
-    # 4 3/4" partition's centreline) on the tub's x centre — reachable from the hall.
-    # FX-S-BATH1-SH gets none deliberately: its drain end is west, into the plumbing chase
-    # (not a room, no standing room), and the only reachable face puts a panel over the tub
-    # itself — no better than pulling the apron. Left for the ceiling below.
-    # Neither fixture carries a `drain_position`; recheck this placement if one is authored.
-    Furniture(uid="NHFPDD49RB", tag="FURN-S-SUITEBATH-AP", type_ref="FT-ACCESS-PANEL-1414", room="RM-S-HALL",
-              mount=Mount(kind=MountKind.WALL, elevation=ft(0, 6), recessed_into_host_surface=True),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-SN3", face="left", distance_from_start=inch(84.5),
-                  normal_gap=inch(-1.5), rotation_offset=deg(-180)))),
+    # No suite tub panel (2026-11-28): its trap is reached from RM-M-STUDY-CLOSET's ceiling below.
     # --- mechanical-shaft access panel --------------------------
     # The NW shaft (W-S-CH-W/CH-S) is the house's basement-to-attic pipe highway, not a
     # leftover corner: VR-M-STACK's 3" combined radon/plumbing riser stands in it at

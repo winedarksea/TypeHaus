@@ -109,8 +109,9 @@ def test_the_tree_mode_routes_each_branch_at_its_own_derived_size(runner) -> Non
 
     **A tie down the stack** (`mep_tree_ripup_basis.md` §6): the head alone sits inside
     STUBATH's prism, so a branch may wye in lower on the stack; the lavatory does (rung
-    107.875). The tub and the WC find no lane to the stack at any rung, and say what
-    stopped them. Which refusal is "tightest" flips with unrelated framing (D14 held by
+    107.875). The WC finds no lane to the stack at any rung, and says what stopped it; the
+    tub (right drain on W-S-SN3 since 2026-11-28) is refused in plan on the first 2" pass and
+    laid on the second, a 28.7 ft detour east the authored route does not take. Which refusal is "tightest" flips with unrelated framing (D14 held by
     PR-B-CW-SUITE, then a member window, then D14 again after the 2026-11-18 LSL rims),
     so the test pins only that one is named.
     """
@@ -120,11 +121,11 @@ def test_the_tree_mode_routes_each_branch_at_its_own_derived_size(runner) -> Non
     assert result.exit_code == 0, result.output  # the lavatory is proposed
     assert '3 branch sizes (3", 2", 1.25")' in result.output
     output = " ".join(result.output.split())
-    assert re.search(r"FX-S-SUITEBATH-TUBSH: no route to [^#]*?the tightest refusal was",
+    assert re.search(r"FX-S-SUITEBATH-WC: no route to [^#]*?the tightest refusal was",
                      output)
-    for said in ("FX-S-SUITEBATH-TUBSH: no route",
+    for said in ("FX-S-SUITEBATH-TUBSH: no route in plan",
                  "FX-S-SUITEBATH-WC: no route", "stack ties tried: 115.50, 107.88, 96.00",
-                 "FX-S-SUITEBATH-LAV-PROPOSED"):
+                 "FX-S-SUITEBATH-TUBSH-PROPOSED", "FX-S-SUITEBATH-LAV-PROPOSED"):
         assert said in output
     assert "FX-S-SUITEBATH-LAV: no route to" not in output
     assert "deepest first" in result.output

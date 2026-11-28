@@ -421,6 +421,11 @@ BOX_STANDARD = [
                    box_size=(inch(4), inch(4), inch(2.25)), box_volume_in3=20.0,
                    material_ref="box-pvc-blue",
                    support=NAIL_ON),
+            # The Bantam's own slim box (WS-38109 install sheet p.2): anchors in the board, so
+            # no stud mount; no volume is published, so box_fill is UNKNOWN until it is read.
+            BoxRow(mounting="flush", gangs=1, use="slim-fixture", fixture_supplied=True,
+                   box_product_ref="PROD-MODERNFORMS-JB-0501",
+                   box_size=(inch(3.75), inch(3.5), inch(1.125))),
             # A box that must hold its station mid-bay: on a stud-to-stud bar (device box_use).
             BoxRow(mounting="flush", gangs=1, use="bracket", box_product_ref="PROD-RACO-601",
                    box_size=(inch(2), inch(3), inch(3.5)), designation="3 x 2 x 3-1/2 device",

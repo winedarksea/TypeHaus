@@ -14,6 +14,7 @@ from typehaus.checks.structural import (
     concrete_durability,  # noqa: F401 - registers checks
     concrete_interference,  # noqa: F401 - registers checks
     concrete_materials,  # noqa: F401 - registers checks
+    connector_substrate,  # noqa: F401 - registers checks
     deck,  # noqa: F401 - registers checks
     deck_ledger,  # noqa: F401 - registers checks
     door_module,  # noqa: F401 - registers checks
@@ -36,6 +37,7 @@ from typehaus.checks.structural import (
     masonry_joint,  # noqa: F401 - registers checks
     partition_fasteners,  # noqa: F401 - registers checks
     placeable_interference,  # noqa: F401 - registers checks
+    point_load_on_plate,  # noqa: F401 - registers checks
     post_base_interference,  # noqa: F401 - registers checks
     rafter_birdsmouth,  # noqa: F401 - registers checks
     rake_overhang,  # noqa: F401 - registers checks

@@ -420,14 +420,13 @@ SECOND_DEVICES = [
     # None is a habitable occupancy, so `electrical.room_lighting` does not require these;
     # they are here because a windowless bath, an interior alcove, the stair arrival and a
     # closet all need a switched light to be usable.
-    # ED-S-SUITEBATH-LT is the dry zone's can (2026-10-03): x 12'-6 3/4" is mid-way across
-    # it, 11" in front of the vanity. Both suite-bath cans sit on y 19'-4", the middle of the
-    # clear FS-ATTIC bay between the I-joists at 18'-8"/20'-0"; it was under DU-A-ERV-R-BED3
-    # at 18'-0". ~15" clear of PR-A-STUBATH-DRAIN. Nothing grades this; re-measure after
-    # a move. (2 x 500 + 2,400 Karlie bulb source) lm x CU 0.6 x LLF 0.8 / 46 sf = ~35 fc
-    # (the Karlie's delivered lumens are unpublished).
+    # ED-S-SUITEBATH-LT is the dry zone's can (2026-11-28): x 13'-9" is mid-way between the
+    # WC and the vanity, 2 1/2" south of the tub's front. It sits on y 19'-4", the middle of
+    # the clear FS-ATTIC bay between the I-joists at 18'-8"/20'-0" (PR-A-COND-HP1 holds the
+    # 18'-0" bay); ~31" east of PR-A-STUBATH-DRAIN's end. (2 x 500 + 2,400 Karlie bulb source)
+    # lm x CU 0.6 x LLF 0.8 / 46 sf = ~35 fc (the Karlie's delivered lumens are unpublished).
     ElectricalDevice(uid="CED013K1AA", tag="ED-S-SUITEBATH-LT", kind=DeviceKind.LIGHT,
-                     position=pt(ft(12, 6.75), ft(19, 4)), type_ref="ED-T-LT-CAN4", circuit="CKT-LT-UPPER",
+                     position=pt(ft(13, 9), ft(19, 4)), type_ref="ED-T-LT-CAN4", circuit="CKT-LT-UPPER",
                      room="RM-S-SUITEBATH", controlled_by=("ED-S-SUITEBATH-SW",),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
     # On the bath face east of D-S-SUITEBATH, 55 1/2" from the wall start; clear of its casing.

@@ -970,22 +970,16 @@ SECOND_DEVICES = [
     # stay for the reason they were always right; only the claim that nothing grades them
     # is retired.
     #
-    # SUITEBATH sits on W-S-SN3 immediately WEST of the 30" vanity rather than beside its
-    # mirror: the mirror is 24" wide on a 30" cabinet, which leaves 3 1/2" and 2 1/2" of wall
-    # at the two ends and a device plate needs 4". About 12" to the basin's nearest edge. It
-    # is west of the water closet's 15" side band in plan, which does not matter -- at 44" AFF
-    # it is nowhere near that envelope's clear FLOOR space, and `_clearance_conflicts` tests
-    # bodies that stand in the zone, not things hung above it.
-    # At 18" its nail-on box seats on stud-002's east face (#149): 30 1/8" seated east of
-    # stud-004, 2'-9" from the tub; the next bay east holds PR-S-SUITEBATH-WC-VENT and the
-    # hall face's back-to-back stair switches.
+    # SUITEBATH (2026-11-28): on W-S-C2C in the 10" strip south of the vanity, ~5" from the
+    # basin's edge and 36" from the tub. On a bar mid-bay: nailed on, it seated against the
+    # corner stud, its plate 3/4" off W-S-SBS's face.
     ElectricalDevice(uid="ZQBJ03VGYD", tag="ED-S-SUITEBATH-RC1", kind=DeviceKind.RECEPTACLE_GFCI,
-                     type_ref="ED-T-LEV-GFCI-GUIDE",
+                     type_ref="ED-T-LEV-GFCI-GUIDE", box_use="bracket",
                      circuit="CKT-BATH-RC", room="RM-S-SUITEBATH",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(44)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-S-SN3", face="right", distance_from_start=inch(18),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
+                         wall_ref="W-S-C2C", face="left", distance_from_start=inch(7.5),
+                         normal_gap=inch(0), rotation_offset=deg(-180)))),
     # ** ONE OUTLET SERVES BOTH BOWLS IN THE ALCOVE, AND THAT IS DELIBERATE. ** 210.52(D)
     # asks for one within 36" of EACH sink, not one per sink. At x=5'-4 1/2", east of
     # ED-S-VANITY-SW and past MIRROR2's end, it is 8.9" from the east bowl's edge and 33.2"

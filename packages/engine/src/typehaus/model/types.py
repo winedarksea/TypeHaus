@@ -1221,6 +1221,9 @@ class LuminaireType(ElectricalDeviceType):
     # A wall fixture's backplate (width, height) off its sheet: what must cover the box
     # face it mounts on (`electrical.canopy_covers_box`).
     canopy: tuple[Length, Length] | None = None
+    # Gear the maker's sheet puts INSIDE the wall box (an in-box transformer): its volume
+    # comes off the box's fill (`electrical.box_fill`). None = none stated.
+    in_box_volume_in3: float | None = None
     track_lighting: TrackLightingSpec | None = None
     # STRIP forms: the tape (or rigid bar) and its channel (→ model/led.py).
     strip: LedStrip | None = None

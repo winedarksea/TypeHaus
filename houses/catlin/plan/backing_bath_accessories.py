@@ -30,4 +30,8 @@ SECOND_TP_BACKING = [
                 start=inch(1.25), length=inch(14), elevation=inch(24.75),
                 height=inch(5.5), profile="2x6", material_ref="spf",
                 purpose="FURN-S-BATH1-TP both posts below raised shaft access panel"),
+    WallBacking(uid="7XSWV5PF6S", tag="BK-S-SUITEBATH-TP", wall_ref="W-S-STE", face="right",
+                start=inch(16.75), length=inch(12), elevation=inch(24.75),
+                height=inch(5.5), profile="2x6", material_ref="spf",
+                purpose="FURN-S-SUITEBATH-TP north post; south post on stud-002"),
 ]

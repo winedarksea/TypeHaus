@@ -9,7 +9,12 @@ from dataclasses import replace
 
 from typehaus.model.enums import DoorOperation
 from typehaus.model.millwork import TrimStandard
-from typehaus.resolve.door_sizing import CASED_DOOR_DEFAULTS, door_undercut_m, leaf_thickness_m
+from typehaus.resolve.door_sizing import (
+    CASED_DOOR_DEFAULTS,
+    door_undercut_m,
+    leaf_thickness_m,
+    stated_leaf_thickness_m,
+)
 from typehaus.resolve.geometry import opening_center, pocket_centerline_offset, wall_frame
 from typehaus.resolve.geometry_door_products import finish_faces, handing
 from typehaus.resolve.geometry_walls import is_raked, wall_top_at
@@ -155,5 +160,7 @@ def resolve_door_products(model) -> None:
                                  finished_floors=tuple(floors))
         bypass = resolve_bypass_door(wall, opening, product_type, standard,
                                      max(floors, default=floor_z))
-        resolved.append(replace(opening, cased_product=spec, bypass_door=bypass))
+        leaf_t = None if product_type.exterior else stated_leaf_thickness_m(product_type)
+        resolved.append(replace(opening, cased_product=spec, bypass_door=bypass,
+                                leaf_thickness_m=leaf_t))
     model.openings = resolved

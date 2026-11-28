@@ -83,6 +83,14 @@ MODERN_FORMS_BANTAM = Product(
            "decoration: inverse-square means a 2,400 lm globe 12 ft up the stairwell "
            "delivers almost nothing to the treads, so the sconces are the stair's real light.",
 )
+MODERN_FORMS_JB0501 = Product(
+    tag="PROD-MODERNFORMS-JB-0501", brand="Modern Forms", model="JB-0501",
+    name="1 in. slim junction box, ships with the Bantam WS-38109",
+    url="https://modernforms.com/images/products/INST_SHEET/WS-38109-30_INSSHT.pdf",
+    source="WS-38109 installation sheet (Sep 2020) p.2, read 2026-11-28: 3 3/4 x 3 1/2 x "
+           "1 1/8 in., 4 5/8 in. across its ears, recessed 1/8 in. under the wall face, held "
+           "by two anchors or wood screws. No marked volume is published: read it off the box.",
+)
 CRAFTMADE_FORCE_XL = Product(
     tag="PROD-CRAFTMADE-FXL60DGT3", brand="Craftmade", model="FXL60DGT3",
     name='Force XL 60" wet-rated outdoor ceiling fan with 3000K LED',
@@ -208,7 +216,7 @@ LIGHTING_PRODUCTS = (
     HUNTER_GALLEGOS,
     *IKEA_LIGHTING_PRODUCTS,
     *SELECTED_LIGHTING_PRODUCTS, WESTGATE_VAPORTIGHT, DOLRIA_PC0008,
-    MODERN_FORMS_BANTAM, CRAFTMADE_FORCE_XL,
+    MODERN_FORMS_BANTAM, MODERN_FORMS_JB0501, CRAFTMADE_FORCE_XL,
     ARMACOST_RIBBONFLEX_COB, DIODE_VALENT_X, DIODE_OMNIDRIVE_X, DIODE_S45_CHANNEL,
     LEDSUPPLY_SAUNA_STRIP, ALCON_11414_KN_GARDEN_FLOOD, FLYACHILLES_DJ3616_2L,
 )

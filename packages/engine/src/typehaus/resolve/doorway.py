@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.model.base import HausModel
 from typehaus.model.doorway import BARE_FINISH, DoorwayProductSpec, DoorwayTreatment
+from typehaus.resolve.door_sizing import leaf_thickness_m
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.geometry_door_products import finish_faces
 from typehaus.resolve.room_floor import SLAB_MATCH_TOLERANCE_M
@@ -197,7 +198,8 @@ def resolve_doorway(model, wall, opening, door_type=None, treatment=None):
     if trimless and faces:
         from typehaus.resolve.geometry_door_products import concealed_leaf, handing
         _, _, _, flush, back = concealed_leaf(faces, handing(opening)[1], opening.width_m,
-                                             base, opening.height_m, door_type.leaf_set)
+                                             base, opening.height_m, door_type.leaf_set,
+                                             thickness=leaf_thickness_m(door_type))
         joint = (flush + back) / 2
     same = known and (floors[0].finish_ref == floors[1].finish_ref
                      and abs(floors[0].surface_m - floors[1].surface_m)

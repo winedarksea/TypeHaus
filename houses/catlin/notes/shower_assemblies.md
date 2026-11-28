@@ -46,7 +46,8 @@ body, head shapes, hoses and lever dimensions remain illustrative envelopes.
 - BATH1: retain the shared cold drop and WC tee at (32 1/2, 410 1/4) inches. A terminal
   valve-height branch reaches y=413, turns east to hub plane x=38 1/2, then south into the
   cold hub at y=411 1/2. The WC tee does not move. Hot approaches its hub from the south.
-- Suite tub: the existing two horizontal side-hub arrivals in W-S-SBF are retained.
+- Suite tub (right-drain since 2026-11-28): valve in W-S-C2C at the east end; hot arrives
+  into its north hub from SN3's corner, cold loops under the valve into the south hub.
 
 BATH2's SS-3636 **molded centre-drain connection is resolved**: joist 011 moves from y=176
 to 170 inches and a full-span TJI is added at y=186, keeping every bay at or below 16 inches.

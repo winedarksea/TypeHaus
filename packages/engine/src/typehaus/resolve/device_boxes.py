@@ -100,6 +100,8 @@ class ResolvedDeviceBox:
     #: The box breaches an air-control membrane; ``box_use`` is the row it took.
     air_barrier: bool = False
     box_use: str | None = None
+    #: The box ships with the fixture (``BoxRow.fixture_supplied``): the takeoff skips it.
+    box_supplied: bool = False
     #: The row's 314.16(B)(2)/(3) facts: clamps (None = not stated) and support fittings.
     internal_clamps: bool | None = None
     support_fittings: int = 0
@@ -187,7 +189,7 @@ def standard_findings(plan: Any) -> list[Finding]:
             out.append(_error(standard.tag, f"box standard {standard.tag} names no product "
                                             f"{ref!r}"))
     for row in standard.rows:
-        if row.volume_in3 is None:
+        if row.volume_in3 is None and not row.fixture_supplied:
             out.append(_error(standard.tag, (
                 f"box standard {standard.tag}'s {row.mounting} {row.gangs}-gang row has no "
                 f"volume: name a {NEC.BOX_VOLUME_TABLE} designation or author the marked "

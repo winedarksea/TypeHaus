@@ -179,12 +179,12 @@ SECOND_LIGHTING = [
                          wall_ref="W-S-DC1", face="right", distance_from_start=inch(35),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 
-    # RM-S-SUITEBATH: the tub's can, on its long centreline 2.6" south of its middle, in
-    # the same clear FS-ATTIC bay as ED-S-SUITEBATH-LT (plan/mep_electrical.py). It was
-    # under PR-A-STUBATH-SH-DRAIN's trap at y 20'-6". Nothing grades this; re-measure after
-    # a move. The mirror bar is on the north wall over FX-S-SUITEBATH-LAV.
+    # RM-S-SUITEBATH: the tub's can (2026-11-28), mid-length over the tub and 2" north of
+    # its centreline, in the FS-ATTIC bay between the 20'-0"/21'-4" I-joists: its 5" housing
+    # stands 1/2" north of PR-A-STUBATH-SH-DRAIN's y=20'-7 5/8" lane and 3/4" off the north
+    # joist's flange. The mirror bar is on W-S-C2C over FX-S-SUITEBATH-LAV.
     ElectricalDevice(uid="QTS000DAAA", tag="ED-S-SUITEBATH-CAN2", kind=DeviceKind.LIGHT,
-                     position=pt(ft(16, 5.625), ft(19, 4)), type_ref="ED-T-LT-CAN4-WET",
+                     position=pt(inch(182.6), inch(251.6)), type_ref="ED-T-LT-CAN4-WET",
                      circuit="CKT-LT-UPPER", room="RM-S-SUITEBATH",
                      controlled_by=("ED-S-SUITEBATH-SW",),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),

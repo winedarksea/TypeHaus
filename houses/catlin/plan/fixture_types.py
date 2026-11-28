@@ -17,7 +17,9 @@ from __future__ import annotations
 
 from library.placeables import front_zone
 from plan.bath2_vanity_types import BATH2_VANITY_48
-from plan.fixture_types_wc import WC_AND_SHOWER_TYPES
+from plan.fixture_types_wc import TUBSHOWER_60_DIVERTED, WC_AND_SHOWER_TYPES
+from plan.shower_assemblies import TUB_SHOWER_ASSEMBLY_RH
+from plan.wet_ports import floor_drain_port
 from plan.kitchen_sink_types import KITCHEN_SINK_32_SINGLE
 from typehaus.model import FixtureType, Mount, MountKind, PortCertainty, ProductPart, Service, ServicePort, inch, m
 
@@ -115,6 +117,27 @@ DCODE_WALL_BASIN = FixtureType(
            '?ncat=washbasins&nser=7120&product=94764',
 )
 
+# RM-S-SUITEBATH's tub (2026-11-28): the right-drain twin of FX-TUBSHOWER-60-DIVERTED, same
+# wall set and trim. Plumbing end at local +x; drain 8 1/4" off the end, 14 5/8" off the back
+# (local +y), 1/4" drain bottom to floor (Sterling spec sheet 71370126, Kohler techcomm,
+# 11-24-2026 p.2). Back on W-S-SN3, valve end on W-S-C2C.
+TUBSHOWER_60_DIVERTED_RH = TUBSHOWER_60_DIVERTED.model_copy(update={
+    "tag": "FX-TUBSHOWER-60-DIVERTED-RH",
+    "name": 'Alcove tub-shower, 60", right drain, complete trim with diverter and handshower',
+    "shower_assembly": TUB_SHOWER_ASSEMBLY_RH,
+    "ports": (floor_drain_port(21.75, 0.375, size_in=1.5, note="Waste-and-overflow 8 1/4\" off "
+                               "the end, 14 5/8\" off the back (71370126 spec p.2)"),
+              *TUB_SHOWER_ASSEMBLY_RH.inlet_ports()),
+    "source": "RM-S-SUITEBATH, owner 2026-11-28 (notes/suite_tub_placement_options.md, option R). "
+              "INSERT: Sterling Ensemble Medley 60 x 30 bath/shower with Aging in Place "
+              "backerboards, RIGHT drain, 71370126-0 = wall set 71374106 + bath 71171120. Spec "
+              "sheet https://techcomm.kohler.com/techcomm/pdf/71370126_spec_US-CA_Sterling_en.pdf "
+              "(read 2026-11-28): drain 8 1/4 in. off the end, 14 5/8 in. off the back, 1/4 in. "
+              "drain bottom to floor, 74 1/4 in. to the flange top, 60 1/8-60 1/4 in. rough "
+              "length; the left-drain 71370116 sheet reads the same numbers mirrored. Trim, head "
+              "and handshower as FX-TUBSHOWER-60-DIVERTED.",
+})
+
 FIXTURE_TYPES = (KOHLER_UNDERSCORE_6032, MOEN_ALIGN_ROMAN, BATH2_VANITY_48, DCODE_WALL_BASIN,
                  KITCHEN_SINK_32_SINGLE,
-                 *WC_AND_SHOWER_TYPES)
+                 TUBSHOWER_60_DIVERTED_RH, *WC_AND_SHOWER_TYPES)

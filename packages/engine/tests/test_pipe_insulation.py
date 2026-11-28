@@ -39,3 +39,41 @@ def test_a_run_serving_a_kitchen_outlet_needs_r3_wherever_the_room(catlin_model_
     model = catlin_model_ro
     assert _verdict(model, "PR-M-DW-HW") is Result.PASS  # wrapped
     assert _verdict(_with(model, "PR-M-DW-HW", insulation=None), "PR-M-DW-HW") is Result.FAIL
+
+
+def _findings(model):
+    return run_from_model(model, [], tier=Tier.CODE, only="mep.pipe_insulation").findings
+
+
+def _item(model, n: int):
+    return next(f for f in _findings(model) if f"item {n} (" in f.message)
+
+
+def test_items_2_and_8_are_na_on_evidence_and_item_5_grades_the_trunk(catlin_model_ro) -> None:
+    """One dwelling building and one kitchen; a heater with no return port and no hot run
+    on its cold side; the trunk runs heater -> EQ-B-HW-HEADER."""
+    model = catlin_model_ro
+    assert _item(model, 2).result is Result.NOT_APPLICABLE
+    assert _item(model, 8).result is Result.NOT_APPLICABLE
+    trunk = next(f for f in _findings(model) if f.element_tags == ("PR-B-HW-TRUNK",))
+    assert "from EQ-B-WH to EQ-B-HW-HEADER (item 5)" in trunk.message
+
+
+def test_a_hot_run_returning_to_the_heater_is_unproven_not_na(catlin_model_ro) -> None:
+    from typehaus.resolve.mep_ports import placed_ports
+
+    model = catlin_model_ro
+    cold = next(p for p in placed_ports(model) if p.equipment_tag == "EQ-B-WH"
+                and p.port_tag == "cold")
+    run = next(r for r in model.pipe_runs if r.tag == "PR-B-HW-BATH")
+    looped = _with(model, run.tag, path=(*run.path[:-1], cold.point[:2]),
+                   z_m=(*run.z_m[:-1], cold.z_m))
+    assert _item(looped, 8).result is Result.UNKNOWN
+
+
+def test_a_manifold_no_run_feeds_is_unknown(catlin_model_ro) -> None:
+    model = catlin_model_ro
+    cut = _with(model, "PR-B-HW-TRUNK", path=(*model.pipe_runs[0].path[:2],),
+                z_m=(0.0, 0.0))
+    found = [f for f in _findings(cut) if f.element_tags == ("EQ-B-HW-HEADER",)]
+    assert found and found[0].result is Result.UNKNOWN

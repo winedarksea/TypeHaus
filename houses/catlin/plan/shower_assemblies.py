@@ -43,3 +43,8 @@ TUB_SHOWER_ASSEMBLY = ShowerAssemblySpec(
                                 connection="diverter"),
                 ShowerComponent(name="handheld", kind="handheld", lateral_offset=inch(-8),
                                 vertical_offset=inch(26), connection="handheld-connection")))
+# The right-drain twin (RM-S-SUITEBATH, 2026-11-28): valve at the +x end, handshower toward the back.
+TUB_SHOWER_ASSEMBLY_RH = TUB_SHOWER_ASSEMBLY.model_copy(update={
+    "valve_face": (inch(30), inch(0), inch(30)), "wall_direction": (1, 0),
+    "components": tuple(c.model_copy(update={"lateral_offset": -c.lateral_offset})
+                        for c in TUB_SHOWER_ASSEMBLY.components)})

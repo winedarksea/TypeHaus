@@ -507,8 +507,8 @@ SECOND_BRANCH_DRAINS = [
     # 137 1/2"..150 1/2" opening, NORTH across the 256" truss under W-S-SN3, where
     # PR-S-SUITEBATH-WC-VENT rises plumb off its crown, then south at x=12'-0" across three
     # trusses (crown 117.7" at 256", 1/2" over DU-M-ERV-R-STUDY) to the stack at 9'-3". The
-    # two legs share the opening 1" apart. PR-A-STUBATH-DRAIN lands at y=19'-7"; the tub and
-    # lav branch at y=19'-0", both downstream of the closet.
+    # two legs share the opening 1" apart. PR-A-STUBATH-DRAIN lands at y=19'-7"; the tub
+    # branch at y=19'-0", downstream of the closet; the lav at y=19'-3 3/4".
     PipeRun(uid="885X4850FE", tag="PR-M-S-SUITE-WC-DRAIN", system=PipeSystem.DRAIN,
             # TrimJoist pockets (2026-11-06): the north leg leaves the flange at its own x (D9).
             # OPEN: the south leg (x=12'-0") still lands in D10 above the 115.2" a 3.5" pipe may
@@ -521,32 +521,40 @@ SECOND_BRANCH_DRAINS = [
             elevations=(ft(10, 0.75), inch(115.4), inch(115.1), inch(114.85),
                         inch(114.4), inch(112.6), ft(9, 3)),
             serves=("FX-S-SUITEBATH-WC",)),
-    # The 30" vanity: a 3 1/4" arm into W-S-SN3 at 20 3/4" AFF to PR-S-SUITEBATH-LAV-VENT's
-    # tee (2D is 3"), down the wall between the cold riser and the hot tee, and 4" south onto
-    # the tub branch's crown.
-    PipeRun(uid="HNBWJNTS71", tag="PR-M-S-SUITE-LAV-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(165.5), inch(264.755)), pt(inch(165.5), inch(268)),
-                  pt(inch(165.5), inch(268)), pt(inch(165.5), inch(264)),),
+    # The 30" vanity on W-S-C2C (2026-11-28): a 3" arm into C2C to
+    # PR-S-SUITEBATH-LAV-VENT's tee (2D), down the cavity to 3" over the plate, out through the
+    # board into the vanity's base and down through the subfloor inside it (the squash
+    # blocks under C2C leave no way down in the wall). Two runs, so the drop in the base
+    # reads as the trap's (`fixture_trim`): PR-M-S-SUITE-LAV-BRANCH carries on west in the
+    # 209.75"..222.25" truss bay on y=19'-3 3/4", over PR-B-HW-SUITE and past
+    # DU-M-ERV-R-LAUNDRY's drop (0.8" in plan), onto the WC collector's x=12'-0" leg.
+    PipeRun(uid="CHAPCM68N9", tag="PR-M-S-SUITE-LAV-DRAIN", system=PipeSystem.DRAIN,
+            path=(pt(inch(212.75), inch(219)), pt(inch(215.75), inch(219)),
+                  pt(inch(215.75), inch(219)), pt(inch(210.5), inch(219.75)),
+                  pt(inch(210.5), inch(219.75)),),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(141.5), inch(141.43), inch(116.2), inch(115.85),),
+            elevations=(inch(141.5), inch(141.4375), inch(124), inch(123.875), inch(117.5),),
             serves=("FX-S-SUITEBATH-LAV",)),
-    # The tub-shower, from the waste-and-overflow at (197.615", 251.875") in the 241.75"..
-    # 254.25" truss bay (2026-11-08, `haus route` alternative B): the trap hangs under the
-    # deck (weir 116.94"), its arm runs west in the bay to x=15'-5 1/2" and north through the
-    # y=256" truss's pocket D13 (PR-B-CW-SUITE takes D14 there) under W-S-SBF, where
-    # PR-S-SUITEBATH-TUB-VENT takes off at y=262.375", then west on y=22'-0" over
-    # CD-M-DATA-KITCH and under PR-A-HW-STUBATH, takes the lav at x=13'-9 1/2", south at
-    # x=12'-11 3/4" (pocket D11) and west on y=19'-0" to the collector.
-    # 2" since 2026-11-10 (3 DFU, UPC Table 703.2); the y=22'-0" leg sits 1/4" lower to pass
-    # under PR-A-HW-STUBATH.
+    PipeRun(uid="W26S8YE3RR", tag="PR-M-S-SUITE-LAV-BRANCH", system=PipeSystem.DRAIN,
+            path=(pt(inch(210.5), inch(219.75)), pt(inch(144), inch(219.75)),),
+            diameter=inch(1.5), material="pvc",
+            elevations=(inch(117.5), inch(114.3),),
+            serves=("FX-S-SUITEBATH-LAV",)),
+    # The tub-shower (2026-11-28, option R), from the right-drain w-and-o at (204.365", 250.0")
+    # in the 241.75"..254.25" truss bay: the trap hangs under the deck (weir 116.94"), its arm
+    # runs west in the bay to x=15'-5 1/2" and north through the y=256" truss's pocket D13
+    # under W-S-SN3, where PR-S-SUITEBATH-TUB-VENT takes off at y=266.25", then west on
+    # y=266.25" over CD-M-DATA-KITCH and under PR-A-HW-STUBATH, south at x=12'-11 3/4"
+    # (pocket D11) and west on y=19'-0" to the collector. 1/4"/ft or more on every leg.
+    # 2" (3 DFU, UPC Table 703.2).
     PipeRun(uid="WVNA8G8ZHX", tag="PR-M-S-SUITE-TUB-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(197.615), inch(251.875)), pt(inch(197.615), inch(251.875)),
-                  pt(inch(197.615), inch(249.25)), pt(inch(185.5), inch(249.25)),
-                  pt(inch(185.5), inch(264)), pt(inch(171), inch(264)),
-                  pt(inch(155.75), inch(264)), pt(inch(155.75), ft(19)), pt(ft(12), ft(19))),
+            path=(pt(inch(204.365), inch(250.0)), pt(inch(204.365), inch(250.0)),
+                  pt(inch(204.365), inch(249.25)), pt(inch(185.5), inch(249.25)),
+                  pt(inch(185.5), inch(266.25)), pt(inch(171), inch(266.25)),
+                  pt(inch(155.75), inch(266.25)), pt(inch(155.75), ft(19)), pt(ft(12), ft(19))),
             diameter=inch(2), material="pvc",
-            elevations=(ft(10, 0.75), inch(116.9375), inch(116.875), inch(116.62),
-                        inch(116.31), inch(115.6), inch(115.25), inch(114.5), inch(114.2)),
+            elevations=(ft(10, 0.75), inch(116.9375), inch(116.875), inch(116.47),
+                        inch(116.1), inch(115.6), inch(115.25), inch(114.45), inch(114.2)),
             serves=("FX-S-SUITEBATH-TUBSH",)),
 ]
 

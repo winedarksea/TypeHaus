@@ -22,7 +22,8 @@ got wrong, because every failure is a *relationship* rather than a property of t
   from lot lines and from buildings on the same lot (to the street centreline where it
   fronts a street); item 3 wants intakes 3 ft below any contaminant within 10 ft; 501.3.1
   item 3 puts environmental-air exhaust 3 ft from property lines and operable openings
-  and 10 ft from mechanical intakes. No exception is stated. Read here: a "building" is an
+  and 10 ft from mechanical intakes (the operable-opening half is
+  ``erv_exhaust_openings``). No exception is stated. Read here: a "building" is an
   enclosed structure, i.e. its walls bound a room (a canopy, screen, bridge landing or open
   court is not one); the distance to it is plan (horizontal), the conservative reading,
   since item 1 does not say "horizontally" but gives no credit for height either.
@@ -37,6 +38,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks._authoring import advisory, failed, not_applicable, passed, unknown
+from typehaus.checks.mep.erv_exhaust_openings import exhaust_opening_clearances
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import DuctSystem, EquipmentKind
@@ -295,6 +297,7 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
             out.append(passed(
                 cid, f"{intake.tag}'s intake hood sits {above_ft * 12:.0f}\" above grade "
                      f"(>= {_HOOD_ABOVE_GRADE_FT * 12:.0f}\")", (), code="M1602.2"))
+    out.extend(exhaust_opening_clearances(ctx, discharges, _outdoor_end))
     return out
 
 

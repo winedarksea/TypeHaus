@@ -1,6 +1,29 @@
 # Suite bath tub placement: options (2026-11-28)
 
-Owner brief: reconsider `FX-S-SUITEBATH-TUBSH` as a whole. Move it south, drop `W-S-SBF`'s
+## Built: option R (owner, 2026-11-28)
+
+The owner chose R to lose the furring and the tiny shelf. What went into `plan/`:
+
+| Item | Built |
+|---|---|
+| Tub | `FX-TUBSHOWER-60-DIVERTED-RH` (new, `plan/fixture_types.py`): Sterling Ensemble Medley **71370126**, right drain = wall set 71374106 + bath 71171120. Spec sheet [71370126](https://techcomm.kohler.com/techcomm/pdf/71370126_spec_US-CA_Sterling_en.pdf) (11-24-2026, p.2): drain 8 1/4 off the end, 14 5/8 off the back, 1/4 drain bottom to floor, 74 1/4 to the flange top, 60 1/8..60 1/4 rough. The 71370116 sheet is the mirror. Valve assembly `TUB_SHOWER_ASSEMBLY_RH` (`plan/shower_assemblies.py`) |
+| Placement | (182.615, 249.625), rotation 0, back on W-S-SN3, valve end on W-S-C2C; w-and-o (204.365, 250.0), 3.06 / 4.25 clear of trusses 240 / 256 |
+| Walls | W-S-SBF and its nodes deleted. West end **W-S-STE**, 2 1/2" (`INT_2X2_TUB_END_HALF` in `plan/assemblies/interior_wet.py`: 2x4 laid flat, modelled 2x2), x 150.1..152.6. WC centre to its face 15.3" |
+| Flange nailers | `BK-S-SN3-TUB-NAILER`, `BK-S-STE-TUB-NAILER`, `BK-S-C2C-TUB-NAILER` (north two bays); C2C's south bay is `BK-S-C2C-HIGH` (mirror course, 72") |
+| Shelf (TODO b) | Gone with the layout: `FURN-S-SUITEBATH-RETURN`, `SB-S-SUITEBATH`, `FT-SUITEBATH-SHELF-0730` deleted. No shelf remains, so (b) is moot |
+| Access panel | `FURN-S-SUITEBATH-AP` and `BK-S-SN3-AP` deleted; trap reached from RM-M-STUDY-CLOSET's ceiling (TODO a closed) |
+| Tub DWV | The hand route below, re-graded: 1/4"/ft or more on every leg (arm 116.875 -> 116.47 -> 116.1; 114.45 at (155.75, 228)). Vent `PR-S-SUITEBATH-TUB-VENT` at (185.5, 266.25) in SN3. Trap arm 40" of 60" |
+| PR-B-HW-SUITE | Its plate-level leg could not slide north (sister-0-0 at y 269 leaves 0.06"). It now climbs on a 45 to 118.5" and runs west on y=262.25", over the arm, then north to the riser west of the vent |
+| Lav | On W-S-C2C at (201.53, 219), rotation -90, its north side against the tub apron |
+| Lav DWV | Squash blocks fill C2C's floor under every bay, and the 1-014 cheek gap holds `PR-M-KITCH-VENT`. So: 3" arm to a tee in C2C, drain down the cavity to 3" over the plate, out into the vanity base, down through the subfloor inside it (`PR-M-S-SUITE-LAV-DRAIN`), then `PR-M-S-SUITE-LAV-BRANCH` west in the 209.75..222.25 bay on y=219.75 onto the WC collector's x=144 leg (114.3", upper-half entry). Vent `PR-S-SUITEBATH-LAV-VENT` plumb in C2C to 207" (over the head and mirror backing), north in C2C and west in SN3 onto the tub vent. `haus route --fixture` found no below-floor lane: its three proposals ran 3" over the deck through the east room (FAIL `run_in_finished_volume`) |
+| Supplies | Tub pair east in SN3 (hot off the riser head at 150", cold at y=270, 144") and south in C2C to the R10000; lav pair tee off them in C2C's east half to stubs at y 222 / 216 |
+| Accessories | Hand towel and its pad on the vanity's south side; TP on W-S-STE beside the bowl's front (`BK-S-SUITEBATH-TP`; cabinet pad deleted; W-S-DC2 holds PR-A-COND-HP1's drop and the bath towel); mirror, light bar and `BK-S-C2C-MID/HIGH` on C2C over the lav |
+| Electrical | `ED-S-SUITEBATH-RC1` on C2C south of the vanity (bracket box), 5" to the lav (E3901.6 PASS), 36" from the tub. `ED-S-SUITEBATH-CAN2` (wet) over the tub at (182.6, 251.6), between PR-A-STUBATH-SH-DRAIN and the 256 I-joist; `ED-S-SUITEBATH-LT` at (165, 232) |
+| Score | `haus check`: 0 FAIL; the suite's non-PASS rows are the three approximate-station UNKNOWNs it had before |
+
+The rest of this note is the study as written before the decision.
+
+Owner brief (the study): reconsider `FX-S-SUITEBATH-TUBSH` as a whole. Move it south, drop `W-S-SBF`'s
 furring, rotate it if that helps, and lose the access panel (`FURN-S-SUITEBATH-AP`,
 `BK-S-SN3-AP`). This note is a decision aid; nothing in `plan/` has changed. Trials ran on
 `git archive HEAD` copies (scratch); `haus check` baseline is 0 FAIL.

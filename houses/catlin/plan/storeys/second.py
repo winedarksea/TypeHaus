@@ -148,9 +148,9 @@ NODES = [
          open_end=True),
     Node(uid="DXS13T771Y", tag="N-S-KNEE-N", position=pt(inch(167.9375), ft(31, 10.375)),
          open_end=True),
-    # W-S-SBF, FX-S-SUITEBATH-TUBSH's furred plumbing end (see the wall).
-    Node(uid="NDKXJJQSF8", tag="N-S-SBF-W", position=pt(inch(182.615), inch(262.375)), open_end=True),
-    Node(uid="BVFT1NKH09", tag="N-S-SBF-E", position=pt(inch(212.615), inch(262.375)), open_end=True),
+    # W-S-STE, FX-S-SUITEBATH-TUBSH's west end (see the wall).
+    Node(uid="2F81XHTETN", tag="N-S-STE-N", position=pt(inch(151.365), inch(264.74)), open_end=True),
+    Node(uid="P3B3DNE7SQ", tag="N-S-STE-S", position=pt(inch(151.365), inch(234.5)), open_end=True),
 ]
 
 # North/south walls below carry the board & batten `layer_materials=` override — see the
@@ -429,13 +429,11 @@ WALLS = [
     Wall(uid="CSW147AAAA", tag="W-S-SN3", start_node="N-S-D4", end_node="N-S-C2C",
          assembly="INT_2X6_BRG_HALF", structural_role=StructuralRole.BEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9), stacks_on="W-M-HS3"),
-    # FX-S-SUITEBATH-TUBSH's plumbing end (owner, 2026-11-08): a 4 1/2" 2x4 wall on W-S-SN3's
-    # face, the tub's width, so the one-piece unit's drain (8 1/4" off the end studs) lands at
-    # y=251.875", 1.4" south of the y=256" truss. Valve, risers and vent stand in its cavity.
-    # Its own open-ended node pair: a tee into bearing W-S-C2C would re-phase that stud grid.
-    Wall(uid="SH0353BNAG", tag="W-S-SBF", start_node="N-S-SBF-W", end_node="N-S-SBF-E",
-         assembly="INT_2X4_PARTITION_HALF",
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9),
+    # FX-S-SUITEBATH-TUBSH's west end (2026-11-28, option R): the tub turned onto W-S-SN3 with
+    # its plumbing end on W-S-C2C, so W-S-SBF's furring is gone. 2 1/2" so FX-S-SUITEBATH-WC
+    # keeps 15.3" to this face. Its own open-ended node pair, the way W-S-SBF had.
+    Wall(uid="QTHE8PNCSP", tag="W-S-STE", start_node="N-S-STE-N", end_node="N-S-STE-S",
+         assembly="INT_2X2_TUB_END_HALF", top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CSW148AAAA", tag="W-S-VE", start_node="N-S-V1", end_node="N-S-V2",
          assembly="INT_2X4_PARTITION_HALF",

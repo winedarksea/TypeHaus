@@ -264,6 +264,9 @@ class BoxRow(HausModel):
     allowance; False is a datasheet showing none. ``support_fittings`` (314.16(B)(3)) counts
     the kinds of fixture stud or hickey inside; ``terminal_blocks`` (314.16(B)(6)) the
     terminal-block assemblies, one allowance each.
+    ``fixture_supplied`` marks a box that ships in the fixture's own carton (a Bantam's
+    JB-0501): ``plan_box`` still uses it, the takeoff skips it, and a volume the maker does
+    not publish stays unauthored (``electrical.box_fill`` is then UNKNOWN, not a guess).
     ``fan_rated`` marks a box listed to support a ceiling fan (NEC 314.27(B)(1)) and
     ``rated_load_lb`` the luminaire weight it is marked for (314.27(A)(2)); None = unmarked.
     """
@@ -287,6 +290,7 @@ class BoxRow(HausModel):
     terminal_blocks: int = 0
     #: The box ships with its own trim plate (a recessed receptacle box): no wall plate.
     plate_included: bool = False
+    fixture_supplied: bool = False
     fan_rated: bool = False
     rated_load_lb: float | None = None
     #: How the box holds to the framing (#149); None draws no mount (screwed to concrete).

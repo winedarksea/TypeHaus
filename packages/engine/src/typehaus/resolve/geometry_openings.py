@@ -212,6 +212,7 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
         )
         return GPrism(ring=ring, z0_m=elevation - box_h / 2.0, z1_m=elevation + box_h / 2.0)
 
+    leaf_t = getattr(opening, "leaf_thickness_m", None) or _DOOR_LEAF_THICKNESS_M
     parts: list[GPart] = []
     mid_elev = z0 + sill + available_height / 2.0
     hinge_sign, swing_sign = handing(opening)
@@ -222,9 +223,10 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
             and operation in (None, DoorOperation.SWING)):
         leaf = sizing.leaf_w_m if sizing is not None else None
         parts.extend(concealed_frame_parts(box, faces, swing_sign, width, z0 + sill,
-                                           available_height, leaf_set, is_glazed, leaf))
+                                           available_height, leaf_set, is_glazed, leaf,
+                                           leaf_t))
         leaf_w, _h, _z, flush, back = concealed_leaf(faces, swing_sign, width, z0 + sill,
-                                                     available_height, leaf_set, leaf)
+                                                     available_height, leaf_set, leaf, leaf_t)
         hardware = hardware_part(lever_solids(box, -hinge_sign * leaf_w / 2.0, hinge_sign,
                                               (flush, back), z0 + sill))
         return tuple(parts) + ((hardware,) if hardware is not None else ())
@@ -282,7 +284,7 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
         leaf_width = max(_OPENING_MIN_PANEL_DIMENSION_M,
                          (clear_width - mullion_width) / _DOUBLE_SWING_LEAF_COUNT)
         leaf_offset = mullion_width / 2.0 + leaf_width / 2.0
-        leaf_thickness = _WINDOW_GLAZING_THICKNESS_M if is_glazed else _DOOR_LEAF_THICKNESS_M
+        leaf_thickness = _WINDOW_GLAZING_THICKNESS_M if is_glazed else leaf_t
         parts.append(GPart(key="mullion", material_key=frame_key,
                            solids=(box(mullion_width, available_height, depth, 0.0, mid_elev),)))
         parts.append(GPart(
@@ -306,7 +308,7 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
                            solids=(box(stile_width, panel_height, depth, 0.0, panel_elev),)))
 
         panel_thickness = (_WINDOW_GLAZING_THICKNESS_M if is_glazed
-                           else _DOOR_LEAF_THICKNESS_M)
+                           else leaf_t)
         parts.append(GPart(
             key="sliding_panel", material_key=_GLASS_KEY if is_glazed else solid_leaf_key,
             solids=(
@@ -324,7 +326,7 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
         )
         first_leaf_center = -clear_width / 2.0 + leaf_width / 2.0
         parts.append(GPart(key="bifold_leaf", material_key=solid_leaf_key, solids=tuple(
-            box(leaf_width, panel_height, _DOOR_LEAF_THICKNESS_M,
+            box(leaf_width, panel_height, leaf_t,
                 first_leaf_center + index * (leaf_width + fold_gap), panel_elev)
             for index in range(_BIFOLD_LEAF_COUNT)
         )))
@@ -346,7 +348,7 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
                 z0 + sill + frame_width + panel_height - track_height / 2.0),)))
         parts.append(GPart(key="leaf", material_key=solid_leaf_key, solids=(
             box(max(_OPENING_MIN_PANEL_DIMENSION_M, clear_width), leaf_height,
-                _DOOR_LEAF_THICKNESS_M, 0.0,
+                leaf_t, 0.0,
                 z0 + sill + frame_width + leaf_height / 2.0),)))
     elif opening.kind == "door" and not is_glazed:
         # A sectional overhead door is a factory-finished panel, not a wood leaf and not the
@@ -354,11 +356,10 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
         leaf_key = (_OVERHEAD_KEY if operation is DoorOperation.OVERHEAD else solid_leaf_key)
         parts.append(GPart(key="leaf", material_key=leaf_key, solids=(
             box(max(_OPENING_MIN_PANEL_DIMENSION_M, clear_width), panel_height,
-                _DOOR_LEAF_THICKNESS_M, 0.0, panel_elev),)))
+                leaf_t, 0.0, panel_elev),)))
         if operation in (None, DoorOperation.SWING):
             lever_list = lever_solids(box, -hinge_sign * clear_width / 2.0, hinge_sign,
-                                      (-_DOOR_LEAF_THICKNESS_M / 2.0,
-                                       _DOOR_LEAF_THICKNESS_M / 2.0), z0 + sill)
+                                      (-leaf_t / 2.0, leaf_t / 2.0), z0 + sill)
     else:
         # A seated unit's glass rides in its frame, wherever the frame landed in depth.
         glass_offset = frame_offset if seat is not None else 0.0

@@ -371,13 +371,15 @@ AMBIENT_LUMINAIRE_TYPES = (
                   replaceable_lamp=False, name='24" linear LED wall light, brushed black',
                   form=LuminaireForm.WALL_LAMP, type_mark="G",
                   footprint=(inch(24), inch(2)), height=inch(4), plan_symbol="linear-light",
-                  canopy=(inch(6.5), inch(4.3125)),
+                  canopy=(inch(6.5), inch(4.3125)), in_box_volume_in3=2.82,
                   lamp="LED integrated, ELV", watts=22.0, lumens=1140.0, cct_k=3000, cri=90,
                   dimmable=True, damp_rated=True, load_va=22.0, ports=_POWER_120,
                   product_ref="PROD-WAC-WS-6724-30-BK",
                   source="WAC dweLED LINE WS-6724-30-BK (spec sheet), 3000 K with the house "
                          "standard: 2700 K makes white oak read orange. Back plate 6 1/2 W x "
-                         "4 5/16 H (installation sheet p.2, read 2026-11-07)."),
+                         "4 5/16 H (installation sheet p.2, read 2026-11-07). Its transformer "
+                         "sits INSIDE the junction box (sheet step 6); 2.00 x 1.38 x 1.02 in. = "
+                         "2.82 in3 (waclighting.com/product/line-2, read 2026-11-28)."),
 
     # --- T: RM-M-PANTRY's jamb channels (2026-10-30; two since 2026-11-20) --------------
     # One per end upright's inside face, 1" behind the shelf front, aimed into the one open

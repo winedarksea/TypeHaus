@@ -347,10 +347,6 @@ SECOND_BACKING = [
                 start=inch(0), length=inch(15.25),
                 elevation=inch(34), height=inch(7.25), profile="2x8",
                 material_ref="spf", purpose="bath 1 chase access panel frame"),
-    WallBacking(uid="W2XZ7J1J2X", tag="BK-S-SN3-AP", wall_ref="W-S-SN3",
-                start=inch(77.25), length=inch(14.5),
-                elevation=inch(4), height=inch(7.25), profile="2x8",
-                material_ref="spf", purpose="FURN-S-SUITEBATH-AP access panel frame"),
     # FX-S-BALCONY-HYD's seat, the balcony half of the same 2026-09-15 mount fix. One bay, one
     # block, both ends bearing: W-S-S1's stud-003 at 144" to king-2-l0 at 158 3/4", so the
     # block runs 144 3/4"..158" under the hydrant at 12'-8" (2026-11-03).

@@ -735,6 +735,10 @@ placeholder 3 1/2" is gone), and each plumbing end is 4 1/2" deeper:
   truss's pocket D13 under W-S-SBF, where the vent takes off. That truss's seven pockets D9..D15
   were all spoken for, so `PR-B-CW-SUITE` moved from D13 to D14 and `CD-M-DATA-KITCH` left the
   truss for the 257.75..270.25 bay at y=22'-2".
+  **Superseded 2026-11-28 (owner, option R, `suite_tub_placement_options.md`):** W-S-SBF is
+  gone. The tub turned onto W-S-SN3 as the right-drain 71370126, plumbing end on W-S-C2C: the
+  w-and-o is (204.365", 250.0"), 3.06" / 4.25" clear in the 241.75..254.25 bay, with no
+  furring. The arm still crosses the y=256" truss in D13 (x=185.5") and the vent rises in SN3.
 
 ---
 

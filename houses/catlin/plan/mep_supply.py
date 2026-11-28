@@ -636,19 +636,20 @@ SUPPLY = [
             # to 9'-6" under CD-M-DATA-KITCH at y=21'-1.3" and through truss 016's opening,
             # steps to 9'-7" for DU-M-ERV-R-KITCH. North of truss 017 it jogs 5" west to
             # x=16'-0" (2026-11-05), clear of the tub's trap and under its arm, and climbs to
-            # 9'-10" only under W-S-SN3 before turning west over the cold.
+            # 9'-10 1/2" on a 45 and turns west on y=21'-10 1/4" (2026-11-28), over the tub's arm, and
+            # north to the riser west of its vent (x=15'-5 1/2"), which fills y=22'-4".
             path=(pt(inch(158), inch(196.16)), pt(inch(158), inch(196.16)), pt(inch(158), inch(204)),
                   pt(inch(163), inch(204)), pt(inch(197), inch(204)), pt(inch(197), inch(216)),
                   pt(inch(197), inch(216)), pt(inch(197), inch(216)), pt(inch(197), inch(216)),
                   pt(inch(201.75), inch(216)), pt(inch(201.75), inch(249)),
                   pt(inch(201.75), inch(251.625)), pt(inch(201.75), inch(258.75)),
-                  pt(inch(201.75), inch(265.5)), pt(inch(201.75), inch(268)),
+                  pt(inch(201.75), inch(262.25)), pt(inch(171.6), inch(262.25)),
                   pt(inch(171.6), inch(268)), pt(inch(171.6), inch(268)),
                   pt(inch(171.6), inch(268))),
             diameter=inch(0.75), material="pex", insulation='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
             elevations=(inch(95.5), inch(105.4), inch(105.4), inch(105.4), inch(105.4),
                   inch(105.4), inch(109.438), inch(217.312), inch(224.125), inch(224.125),
-                  inch(224.125), inch(223.438), inch(224.438), inch(224.438), inch(226.938),
+                  inch(224.125), inch(223.438), inch(224.438), inch(227.938), inch(227.938),
                   inch(227.438), inch(229.438), inch(259.438)),
             wall_refs=(None, None, None, None, None, None, "W-M-CLN2", None, None, None, None, None, None,
                   None, None, None, "W-S-SN3"),
