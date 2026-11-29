@@ -6,8 +6,8 @@
 # distributor listings; "confirm" marks a part number or price not yet read off the page.
 #   * LED (owner 2026-10-30, replacing a 1.44"-deep plaster-in channel that rose into the
 #     joists): a 5/8" x 5/8" Z shadow bead where the ceiling board stops 5/8" short of the
-#     washed wall. Its reveal is the board's depth, so nothing rises past the board; the 8 mm
-#     COB tape sticks to the bead's back, facing down. A run is moved onto the reveal centre.
+#     washed wall. Its reveal is the board's depth, so nothing rises past the board; the 10-12 mm
+#     COB tape (E6/E4) sticks to the bead's back, facing down. A run is moved onto the reveal centre.
 #   * J-bead by board thickness (review I4-003): a 1/2" J does not seat on 5/8" board.
 #   * Tile stop: an F reveal where the BATH tile stops on painted board (materials.py tile
 #     note: a shadow-gap reveal, not a profile).

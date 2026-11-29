@@ -182,7 +182,7 @@ replacement channel at all.
 
 Most of the choices in this pass fall out of four rules rather than out of taste.
 
-1. **Grout length per square foot is 144 × (1/a + 1/b).** A 24×24 gives 1.0 lineal ft/sf; a
+1. **Grout length per square foot is 144 × (1/a + 1/b) inches** (a, b in inches; ÷12 for lineal ft). A 24×24 gives 1.0 lineal ft/sf; a
    3×12 subway gives 5.0; a penny round gives 24+. Large-format is ~3× easier to keep clean
    than subway and ~9× easier than mosaic. Grout colour and grout chemistry come second and
    third, a long way behind.

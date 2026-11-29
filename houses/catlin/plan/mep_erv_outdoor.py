@@ -141,9 +141,9 @@ EQUIPMENT_ERV_HOODS_SECOND = [
               # duct against a member, so it read 0 FAIL. y=34'-0" is the centre of the
               # 400 3/4"..415 1/4" bay: a 7" rough opening clears each stud by 3 15/16".
               # The 9" offset from the intake this spends was only cosmetic — see the hood
-              # note above; the 12'-0" centre separation exceeds Broan's 6'-0" guidance.
-              # The discharge centre is +17'-0", 12'-0" above the intake centre. Filed on
-              # `second`, so Mount.elevation is storey-relative and is the body's BASE:
+              # note above; the 16'-0" centre separation exceeds Broan's 6'-0" guidance.
+              # The discharge centre is +17'-0", 16'-0" above the west-wall intake (+1'-0").
+              # Filed on `second`, so Mount.elevation is storey-relative and is the body's BASE:
               # +6'-6" on a +10'-0" datum gives a +16'-6" base and +17'-0" centre. The duct
               # behind it leaves the second-storey chase notch in RM-S-BATH1's NW corner,
               # capped at +19'-0"; the 12" box top is +17'-6", leaving 1'-6" of clearance.

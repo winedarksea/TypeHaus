@@ -9,8 +9,8 @@ on its west, north and east edges in one continuous pour; the heat pump is bolte
 afterward. The pad drains north onto the walk, leaving 42 3/4" of paved passage beyond it.
 ED-M-HP1-DISC stays at x 32'-5" with clear working space. The earlier open-yard
 clearance argument and east-of-garage coordinates below describe former sitings.
-[The implemented siting study](../../../plans/hp1-canopy-siting-study.md) records the
-manufacturer-acceptance assumption and current geometry.
+The canopy siting study was never committed; this paragraph and `params/hp1_north_pad.py` are
+the record of the manufacturer-acceptance assumption and current geometry.
 
 Model: `params/sunken_garden.py` (`HP_PAD`, `_HP_STAND_AT`, `HP_STAND_LEGS`,
 `HP_STAND_ANCHORS`) for **system 2 alone in the pocket**, `params/hp3_pad.py` for system 3's

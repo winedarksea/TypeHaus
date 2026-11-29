@@ -280,8 +280,9 @@ AMBIENT_LUMINAIRE_TYPES = (
     # ** COMMODITY PARTS, STANDARD SIZE, 24V (2026-10-28). ** The WAC InvisiLED kit was
     # ~$2,900 of tape for 73.5 LF; this is an off-the-shelf IP67 COB tape in a generic
     # 1/2" aluminium U-channel with a clear cover, each run split in two halves, each half on
-    # its own Class 2 HLG-100H (PSU-96-WE) INDOORS behind a GL-C-001P. No fixture listing is
-    # claimed: the tape is cheap to swap, and the listed part is the Class 2 driver.
+    # its own HLG-100H (PSU-96-WE) INDOORS behind a GL-C-208M. No fixture listing is claimed:
+    # the tape is cheap to swap, and the listed part is the driver (UL 8750; its sheet states
+    # no Class 2 — see PSU-96-WE).
     #
     # ** damp_rated AND wet_rated ARE IP67, NOT A UL WET LISTING. ** Every run is under a
     # soffit, aperture down, in a closed channel; the gable run is the wet one (NEC 410.10).
@@ -323,7 +324,7 @@ AMBIENT_LUMINAIRE_TYPES = (
     # a stratified room: the 194 F (90 C) löyly peak is a CEILING number, and the air at the
     # 18" foot-bench lip runs 40-60 F below it. This tape cannot go where the ferrules went
     # and does not have to. Nothing electrical is left in the hot room at all — the driver is
-    # a surface box on the workshop face of W-B-SA-N and the dimmer is in the gym.
+    # a surface box on the workshop face of W-B-SA-W and the dimmer is in the gym.
     #
     # ** 2700K, AND THAT ARGUMENT IS CARRIED OVER FROM MARK V, NOT INVENTED HERE: ** the
     # room is basswood-lined and read by firelight standards, and a bright fixture in a small
