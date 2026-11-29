@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** aa53eb95b72157cd  
+**Model hash:** d89f5fe4395d8353  
 **Lines:** 277
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, the decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -47,7 +47,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 1 3/4" x 14" LVL 2.0E, 20' (2-1.75x14 LVL) | 2 | pc | header (2-ply) | 40 LF | building |
 | 1 3/4" x 9 1/2" LVL 2.0E, 8' (2-1.75x9.5 LVL) | 8 | pc | header (2-ply) | 64 LF | building |
 | 2x10 SPF No. 2 & Btr framing lumber, 8' (2-2x10) | 6 | pc | header (2-ply) | 48 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2-2x6) | 4 | pc | header (2-ply) | 32 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2-2x6) | 6 | pc | header (2-ply) | 48 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 8' (2-2x6:spf) | 6 | pc | blocking (2-ply) | 48 LF | building |
 | 2x8 SPF No. 2 & Btr framing lumber, 8' (2-2x8) | 12 | pc | header (2-ply) | 96 LF | building |
 | 2x8 SPF No. 2 & Btr framing lumber, 8' (2-2x8:spf) | 4 | pc | blocking (2-ply) | 32 LF | building |
@@ -64,12 +64,12 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x12 KDAT southern yellow pine No. 2 (treated exterior framing), 20' (2x12:kdat) | 20 | pc | joist | 400 LF | building |
 | 2x12 White-painted PT lumber, 10' (2x12:kdat:post-paint-white) | 2 | pc | rim board | 20 LF | building |
 | 2x12 SPF No. 2 & Btr framing lumber, 8' (2x12:spf) | 4 | pc | blocking | 32 LF | building |
-| 2x2 SPF No. 2 & Btr framing lumber, 8' (2x2) | 23 | pc | blocking, plate, stud | 184 LF | building |
-| 2x2 SPF No. 2 & Btr framing lumber, 10' (2x2) | 2 | pc | plate | 20 LF | building |
+| 2x2 SPF No. 2 & Btr framing lumber, 8' (2x2) | 24 | pc | blocking, plate, stud | 192 LF | building |
+| 2x2 SPF No. 2 & Btr framing lumber, 10' (2x2) | 5 | pc | plate, stud | 50 LF | building |
 | 2x3 SPF No. 2 & Btr framing lumber, 8' (2x3) | 6 | pc | corner stud, plate, stud | 48 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 82 | pc | corner stud, king stud, stud | 632.9 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 156 | pc | blocking, corner stud, cripple stud, header, jack stud, king stud, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1248 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 242 | pc | corner stud, king stud, stud | 2109.9 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 157 | pc | blocking, corner stud, cripple stud, header, jack stud, king stud, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1256 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 239 | pc | corner stud, king stud, stud | 2083.8 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 31 | pc | partition backer, plate, raked top plate | 310 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 14' (2x4) | 12 | pc | plate | 168 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x4:kdat) | 226 | pc | girt strapping, truss ladder blocking | 1808 LF | building |
@@ -81,8 +81,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 4 | pc | plate | 32 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 17 | pc | blocking, ceiling furring, girt strapping | 136 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 120 | pc | corner stud, king stud, stud | 926.2 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 392 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, king stud, plate, raked top plate, sill, strongback, stud | 3136 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 208 | pc | corner stud, king stud, stud | 1813.5 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 391 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, king stud, plate, raked top plate, sill, strongback, stud | 3128 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 210 | pc | corner stud, king stud, stud | 1830.9 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 116 5/8" PET (2x6) | 6 | pc | king stud, stud | 58.3 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 10' (2x6) | 46 | pc | plate, raked top plate, strongback | 460 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 12' (2x6) | 5 | pc | plate | 60 LF | building |
@@ -96,7 +96,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x6 KDAT southern yellow pine No. 2 (treated exterior framing), 10' (2x6:kdat) | 6 | pc | plate, girt strapping | 60 LF | building |
 | 2x6 KDAT southern yellow pine No. 2 (treated exterior framing), 14' (2x6:kdat) | 1 | pc | girt strapping | 14 LF | building |
 | 2x6 Laminated strand lumber, 8' (2x6:lsl) | 69 | pc | cripple stud, door blocking, jack stud | 552 LF | building |
-| 2x6 Laminated strand lumber, 104 5/8" PET (2x6:lsl) | 133 | pc | corner stud, king stud, stud | 1159.6 LF | building |
+| 2x6 Laminated strand lumber, 104 5/8" PET (2x6:lsl) | 134 | pc | corner stud, king stud, stud | 1168.3 LF | building |
 | 2x6 Red oak 8/4, custom-milled S4S to 1 1/2", 8' (2x6:oak-8q) | 4 | pc | blocking | 32 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x6:pt-syp) | 11 | pc | plate | 88 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 10' (2x6:pt-syp) | 1 | pc | plate | 10 LF | building |
@@ -230,8 +230,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | HDG steel U-saddle on a 4 1/2 in (3-ply 2x) joist line, two 5/8 in through-bolts (SADDLE-4.5-2x58-HDG:suspension anchor) | 4 | ea |  | basement |
 | Strong-Drive SD connector screw, #10 x 1-1/2in (SD10112:connector fasteners) | 48 | ea |  | building |
 | Strong-Drive SD connector screw, #9 x 1-1/2in (SD9112:connector fasteners) | 1,544 | ea |  | building |
-| Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, blocking between parallel members) | 180 | ea |  | building |
-| Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, perpendicular framing above) | 91 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, blocking between parallel members) | 178 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, perpendicular framing above) | 93 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, under a parallel member) | 20 | ea |  | building |
 | slat brace plate screw (SDWS22400DB:slat brace plate screw) | 16 | ea |  | main |
 | SDWS Timber Screw (0.220 in shank), ridge plate to wall top plates (SDWS22600DB:ridge plate) | 36 | ea |  | building |
@@ -243,7 +243,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | SCNR ring-shank connector nail, 0.148in x 3in, Type 316 (SSA10D:connector fasteners) | 192 | ea |  | building |
 | SCNR ring-shank connector nail, 0.131in x 2.5in, Type 316 (SSA8D:connector fasteners) | 100 | ea |  | building |
 | SCNR ring-shank connector nail, 0.148in x 1.5in, Type 316 (SSNA10D:connector fasteners) | 360 | ea |  | building |
-| 15-gauge DA finishing nail, 2-1/2in, Type 316 (T15N250SFN:trim fasteners) | 416 | ea |  | building |
+| 15-gauge DA finishing nail, 2-1/2in, Type 316 (T15N250SFN:trim fasteners) | 424 | ea |  | building |
 | THA422 top-flange floor truss hanger (THA422:hung framing) | 1 | ea |  | building |
 | THA422 top-flange floor truss hanger (THA422:hung framing) | 2 | ea |  | building |
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 18 | ea |  | building |

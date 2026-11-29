@@ -187,7 +187,7 @@ STACK_TOLERANCE_M = 0.5 * _IN_M
 
 
 def orphan_studs(model: Any) -> tuple[int, dict[str, int]]:
-    """``(stacked studs walked, {upper wall tag: studs standing over nothing})``.
+    """``(grid studs walked, {upper wall tag: grid studs standing over nothing})``.
 
     "Orphaned" is not "wrong". A module stud suppressed under a window on one storey and not
     the other, and jamb packs at differing stations because the openings differ, are both
@@ -232,6 +232,9 @@ def orphan_studs(model: Any) -> tuple[int, dict[str, int]]:
 
         below = [station(stud) for tag in lower_tags for stud in studs(walls[tag])]
         for stud in studs(upper):
+            # A header pack sets the station of its load stud independently of the grid.
+            if stud.child_key.startswith("stud-load-"):
+                continue
             total += 1
             if not any(abs(station(stud) - other) <= STACK_TOLERANCE_M for other in below):
                 per_wall[upper_tag] = per_wall.get(upper_tag, 0) + 1

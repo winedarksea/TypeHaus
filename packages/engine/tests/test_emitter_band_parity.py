@@ -257,7 +257,7 @@ def test_the_sauna_liner_no_longer_runs_across_its_own_door_and_window(catlin_mo
 
 
 def test_an_unsplit_banded_layer_keeps_its_globalid(catlin_model_ro, catlin_ifc):
-    """59 of the 65 do not split, and their GUIDs must not move because the call changed.
+    """Each unsplit banded layer retains its derived GlobalId.
 
     65 since 2026-10-25: W-BW-SCREEN's east veneer stack adds four banded layers (brick,
     setting mortar, cement board, drainage mat), all whole-height and unsplit; the face
@@ -277,6 +277,8 @@ def test_an_unsplit_banded_layer_keeps_its_globalid(catlin_model_ro, catlin_ifc)
     (``resolve/layer_material_extent.py``), and a split pair is never in the body prism.
     75 since the 2026-11-25 basement replan: W-B-BA-N and W-B-SA-N2 left, W-B-BA-E and the new
     W-B-CL-E took AR-below/plain-above pairs, and W-B-WELL-HEAD's gypsum no longer splits at a tee.
+    77 since 2026-11-29: W-S-BW4's new AR-below/plain-above face adds the two expected gypsum
+    parts; all 75 earlier unsplit keys retain their GlobalIds.
 
     A GlobalId is an identity a federated model and its issue log hold onto. Re-keying a
     part that still means exactly what it meant before would break those references for
@@ -290,7 +292,9 @@ def test_an_unsplit_banded_layer_keeps_its_globalid(catlin_model_ro, catlin_ifc)
                if f"{w.tag}:{ly.name}" in parts]
     untouched = [(w, ly) for w, ly in unsplit
                  if not (ly.slot or "").startswith("service-region:")]
-    assert len(untouched) == 75, "unaffected banded layers retain their identity"
+    assert len(untouched) == 77, "unaffected banded layers retain their identity"
+    assert {name for name in parts if name.startswith("W-S-BW4:gwb-b")} == {
+        "W-S-BW4:gwb-b", "W-S-BW4:gwb-b-upper"}
     for wall, layer in unsplit:
         assert parts[f"{wall.tag}:{layer.name}"] == derive_child_guid(
             project_uuid, "wall-parts", f"{wall.uid}/{layer.name}")
@@ -478,14 +482,13 @@ def test_a_lifted_envelope_wall_exports_its_interior_finishes_as_parts(catlin_mo
 
     wall_type = next(iter(_wall(catlin_ifc, _LIFTED_ENVELOPE).IsTypedBy)).RelatingType
     assert wall_type.Name == "EXT_2X6"
-    # House-wide: a ``~lining`` suffix on a lifted EXT_2X6 wall means a real override
-    # (``Room.wall_lining`` or ``Wall.layer_materials``: B&B cladding, main-storey LSL
-    # studs; W-S-E2's accent paint), never the trim. 5 of the 28 have no override at all and
-    # every one of them is on the bare type.
+    # A ``~lining`` suffix records an override to the base type. W-S-E2 already had accent
+    # paint. The AR board on W-S-E3/E4 newly changes their types. Plate trim preserves the
+    # assigned type on every wall.
     lifted = [w for w in catlin_model_ro.walls
               if w.assembly in {"EXT_2X6", "EXT_2X6_BOARD_BATTEN"} and w.plate_top_z_m is not None]
     assert len(lifted) == 28
-    bare = [w for w in lifted if w.assembly == "EXT_2X6"
+    bare = {w.tag for w in lifted if w.assembly == "EXT_2X6"
             if next(iter(_wall(catlin_ifc, w.tag).IsTypedBy)).RelatingType.Name
-            == "EXT_2X6"]
-    assert len(bare) == 5
+            == "EXT_2X6"}
+    assert bare == {"W-S-E1", "W-S-W1B", "W-S-W3"}

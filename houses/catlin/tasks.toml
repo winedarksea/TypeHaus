@@ -655,7 +655,7 @@ rows = ["allowances:cabinet-closet-shelving-and-rod",
 [visits."task/carpentry/second/stair-skirts"]
 label = "ST-M2S skirt boards — poplar 1x12, scribed to the walls before the stair goes in"
 rows = ["interior_trim:poplar-skirt-paint"]
-depends_on = ["task/drywall/building", "task/drywall/second"]
+depends_on = ["task/drywall/building"]
 constraints = [
   { label = "boards primed and back-primed; finish coats with the trim (task/paint/building/interior#trim)" },
 ]
@@ -665,5 +665,4 @@ label = "Second-floor fit-out — shelving, mirrors, bath accessories, IKEA fron
 
 [visits."task/stairs/building/flights"]
 label = "Stairs — stringers, oak treads and risers, landings and rails"
-depends_on = ["task/drywall/building", "task/drywall/second",
-              "task/carpentry/second/stair-skirts"]
+depends_on = ["task/drywall/building", "task/carpentry/second/stair-skirts"]

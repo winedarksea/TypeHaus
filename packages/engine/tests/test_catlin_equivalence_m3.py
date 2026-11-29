@@ -73,17 +73,9 @@ _SG_SIDE_STRIP_TRIMMED = (
 )
 
 DECLARED_DIVERGENCES = {
-    # Declared until 2026-09-04, dropped when the matcher started PAIRING it with
-    # SL-SG-FROST-W (the sunken garden's R403.3 wing insulation, 1.644 m away, reported
-    # `divergent` on placement) — a nearest-slab-on-the-basement-storey coincidence rather
-    # than a recovery of the recess. Back on 2026-09-13, and the pairing is what went away:
-    # SL-SG-FROST-W is the COURT's slab and is filed on `court-low` now, so it is no longer
-    # a candidate for a reference element on the house's basement. The spurious match is
-    # gone; the honest unmatched name it was hiding is what remains.
-    "Basement Shower Recess (placeholder)": (
-        "the port has no shower recess: RM-B-SAUNA is a real room with its own plumbing "
-        "instead, and nothing in the new house is a placeholder for it"
-    ),
+    # "Basement Shower Recess (placeholder)" now pairs with SL-B-FLOOR:dish-0, the
+    # retained dish to the sauna drain after the shower moved into RM-B-BATH. The report
+    # records a divergent pair on placement, dimensions and layer count.
     # "House Basement Center Wall (N-S)" was declared here until 2026-09-07 — the old
     # one-piece 36' solid against a centerline split at door and stair openings. It PAIRS
     # again now, and the same-day hall changes are what did it: deleting W-B-CW2B and

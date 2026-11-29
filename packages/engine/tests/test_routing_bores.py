@@ -103,27 +103,26 @@ def test_an_over_size_bore_names_the_member_the_limit_and_the_actual(catlin_ctx)
         assert finding.fix_hint
 
 
-def test_a_penetration_wider_than_the_stud_is_not_reported_as_an_over_size_bore(
-        catlin_ctx) -> None:
-    """A 6" duct does not go THROUGH a 2x6; it goes through a framed opening with a header
-    over it, and R602.6 governs neither. Reporting it as an over-size bore is arithmetic
-    about a hole nobody would drill."""
+def test_catlin_has_no_current_penetrations_wider_than_a_stud(catlin_ctx) -> None:
+    """The wide ERV routes that once met Catlin studs have moved; no live route crosses a
+    stud with an opening-sized penetration. The threshold behavior is pinned independently
+    by ``test_mep_bores.test_a_penetration_as_wide_as_the_member_is_not_a_bore_at_all``."""
     findings = run_through_stud(catlin_ctx)
-    unknowns = [f for f in findings if f.result.value == "unknown"]
-    assert unknowns, "catlin runs 6\", 10\" and 18\" ducts through walls"
-    assert all("framed opening" in f.message or "a block rather than a stud" in f.message
-               for f in unknowns)
+    oversized_opening_unknowns = [f for f in findings if f.result.value == "unknown"
+                                  and "wider than the" in f.message]
+    assert not oversized_opening_unknowns, [f.message for f in oversized_opening_unknowns]
 
 
-def test_the_conduit_through_the_short_cripple_over_the_gym_door_is_unknown(
-        catlin_ctx) -> None:
-    """`PR-B-COND` crosses `W-B-CS3`'s 6" cripple over the header: 1.05" is well under
-    40% of a 2x6, and the depth rule alone read PASS about a hole in a block."""
+def test_the_conduit_now_bores_full_height_studs_on_w_b_cs3(catlin_ctx) -> None:
+    """The gym door moved to W-B-CS2; W-B-CS3 has no opening or short cripple now.
+    PR-B-COND crosses two full-height bearing studs, so its 1.05-in bore is a normal PASS."""
     [finding] = [f for f in run_through_stud(catlin_ctx)
                  if f.element_tags == ("PR-B-COND", "W-B-CS3")]
-    assert finding.result.value == "unknown"
-    assert "cripple-head-0-02" in finding.message
-    assert "a block rather than a stud" in finding.message
+    assert finding.result.value == "pass"
+    assert "would bore 2 member(s)" in finding.message
+    assert "tightest is stud-001" in finding.message
+    assert '1.05" through a bearing-wall stud (2x6)' in finding.message
+    assert '40% = 2.20" limit' in finding.message
 
 
 def test_the_sauna_vent_cuts_no_plate_since_its_re_line(catlin_ctx) -> None:
