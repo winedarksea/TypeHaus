@@ -90,9 +90,9 @@ x, parallel to it. What comes down is `FO-A-HALL`'s south trimmer, a 2-ply 1 3/4
 ### 4b. Where it lands now
 
 RO x = 121 1/2"..157 1/2" (`from_node("N-M-D1", 23 1/2")`), cavity 38 1/2" to x = 196".
-Strike end, from the model: king x 118 1/2..120", jack 120..121 1/2", header 120..197 1/2"
-bearing on the jack. **The hanger's x = 120" is the king/jack seam: the pack is centred on
-it** (and inside the 3-ply beam's 117 3/8..122 5/8" bearing above). P goes down the pack to
+Strike end, from the model: king x 117..118 1/2", jacks 118 1/2..121 1/2" (two since
+2026-11-28, §4c), header bearing on the jacks. **The hanger's x = 120" is the seam between the
+jacks: the pack is under it** (and inside the 3-ply beam's 117 3/8..122 5/8" bearing above). P goes down the pack to
 the floor; the header's clear span is 121 1/2..196", **L = 74.5" = 6.21'**, uniform only.
 
 **Through the floor (decision 22, 2026-11-22).** `FS-S-WEST`'s trusses run in x at y = 256"/272",
@@ -120,8 +120,8 @@ side). The widest bore through `W-S-SN3` is the 1 1/2" vents' 1.90" outside (`PR
 `-LAV-VENT`, `-WC-VENT`): 0.86 of the limit, 1.80" of stud either side; nothing is 2" or larger.
 `mep.run_through_stud` PASSes every one (`notes/framing_bore_limits.md` §2).
 
-Pack in bearing on the bottom plate: (570 + header end 745) / (2 x 1.5 x 3.5) = 125 psi
-against SPF Fc⊥ 425 psi — 0.29.
+Pack in bearing on the bottom plate: (570 + header end 745) / (3 x 1.5 x 3.5) = 84 psi
+against SPF Fc⊥ 425 psi — 0.20 (king and two jacks since 2026-11-28; 125 psi, 0.29, on one).
 
 The engine reads the same: `resolve/header_loads.py` puts the trimmer's strip on this wall as
 `FS-ATTIC` and routes `BM-S-BATH-E`'s hung end through the trimmer's bearing to x = 120",
@@ -134,16 +134,18 @@ outside the span (`tests/test_header_spans.py`).
 - **Boise Cascade EWP, *VERSA-LAM 1.7 2650 Header Guide* (Eastern), 06/2009 r 07/21/2011, p.4,
   "3½" VERSA-LAM 1.7 2650 Header Look Up Tables"** (read from the PDF 2026-11-07): Door and
   Window Headers, **Floor - 1 Story, 40 PSF Live, 12 PSF Dead, Flush Joists**. The 6'-8" row
-  reads 7" at 24'-0", 28'-0" and 32'-0"; 6'-2" is 0.5" short of 74.5". **Authored at 32'-0"**,
-  the widest column. **The house is 36' wide and p.4 publishes no 36' column**, so this is the
-  32' row plus a load comparison (§4d), not a literal cell: at 36' the row's own load would be
-  52 x 18 + 60 = 996 plf, still 4x this header's 240. The literal 36' read is p.9 "Floor
-  Beams", 40+12 psf, 36'-0" structure width, 8'-0" clear span: **3½" x 9½"** (not red, so 2
-  trimmer studs, 3" bearing) — a 2-ply 9 1/2" LVL on a doubled jack each end. Owner item
-  (`plans/TODO.md`), the `WIN-M-DINING-E` precedent reads the 32' column the same way. Not bolded,
-  so single trimmers. Page notes: L/360 live, L/240 total (or 5/16" total for 7" and smaller);
-  interior wall 60 plf; "Tables based upon uniform loading applications shown in tables only";
-  "Double 1¾" VERSA-LAM 1.7 2650 may be substituted". p.3 publishes no 1 3/4" ply below 9 1/2"
+  reads 7" at 24'-0", 28'-0" and 32'-0", and p.4 publishes no 36' column. This was the
+  authored read (the 32' row plus a load comparison, §4d) until 2026-11-28.
+- **Authored since 2026-11-28: p.9, "Floor Beams"** (re-read from the PDF that day), 40 psf
+  live + 12 psf dead, **36'-0" structure width, 8'-0" clear span: 3½" x 9½"**, a literal cell
+  at the house's width. The cell is plain type, and the legend reads "Minimum End Bearing
+  Lengths: 2 trimmer studs (3"). Bolded sizes require 3 trimmer studs (4½")." So it is a
+  2-ply 9 1/2" LVL on **two jacks each end** (`header_jacks=2`, `min_bearing_in=3.0`). The row is
+  a floor beam under half the structure width (~936 plf) against this header's ~240 plf. Page
+  notes: L/360 live, L/240 total; uniform loading only; lateral support at each support and
+  along the compression edge; roof framing on exterior walls only; dry use only; "Double 1¾"
+  VERSA-LAM® 1.7 2650 may be substituted". The strike pack is now king x 117..118 1/2" and jacks
+  118 1/2..121 1/2", still under the hanger at x = 120". p.3 publishes no 1 3/4" ply below 9 1/2"
 (7 1/4" is a 1 1/2" width), so the member is **2-ply 1 3/4 x 9 1/2 VERSA-LAM**, the
 smallest 1 3/4" depth, the `WIN-M-DINING-E` idiom (corrected 2026-11-08 from a 7 1/4" ply).
 
@@ -156,7 +158,9 @@ Row load at 32': 52 x 16 = 832 + 60 = 892 plf over 6'-8" (6.67'): M = 892 x 6.67
     V = 240 x 6.21 / 2   =   745 lb      (0.25)
     Δ ∝ w L^4: (240 / 892) x (6.21 / 6.67)^4 = 0.20 of the row's
 
-All under the row; the read is the row and the conditions, not this arithmetic.
+All under the row; the read is the row and the conditions, not this arithmetic. The p.9 cell
+authored since 2026-11-28 is wider still: 52 x 18 = 936 plf over 8'-0", and 240 plf over 6.21'
+is 0.16 of its moment.
 `structural.header_prescriptive` grades it (6.21' <= 6.67', PASS) and refuses it while a point
 load bears inside the span. `structural.header_span` steps aside for a published row.
 

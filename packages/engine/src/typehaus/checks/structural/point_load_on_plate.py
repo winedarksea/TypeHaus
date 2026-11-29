@@ -11,7 +11,9 @@ below (stud, king, corner, vertical blocking), centre to centre along the wall:
 * a pack on a SINGLE plate past 1" FAILs where it is a joist (R602.3.2 exception item 2);
 * past those, the code publishes no row: UNKNOWN, the plate carrying it as an engineered beam.
 
-A load over a lower header is that header's (``structural.header_span`` reads its point loads).
+A jack pack past those limits takes a derived stud in the wall below
+(``resolve/framing/load_studs.py``); one still graded UNKNOWN fell in a keepout. A load over a
+lower header is that header's (``structural.header_span`` reads its point loads).
 The load's size is not derived: ``header_loads`` knows *what* bears, not plf. Posts standing
 inside a wall are ``structural.wall_post_bearing``'s. Hand check:
 houses/catlin/notes/point_load_on_plate.md.
@@ -29,6 +31,8 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import StructuralRole
 from typehaus.resolve.framing.footprint import member_footprint
+from typehaus.resolve.framing.load_studs import CENTRED_IN, DOUBLE_PLATE_IN
+from typehaus.resolve.framing.load_studs import FULL_HEIGHT as _FULL
 from typehaus.resolve.header_loads import LoadIndex
 from typehaus.resolve.overlay import union_all
 from typehaus.resolve.stacked_ladder import walls_over
@@ -36,9 +40,6 @@ from typehaus.resolve.stacked_ladder import walls_over
 CID = "structural.point_load_on_plate"
 CODE = "IRC R602.3.2, R602.3.3"
 _IN = 0.0254
-CENTRED_IN = 1.0  # R602.3.2 exception item 2
-DOUBLE_PLATE_IN = 5.0  # R602.3.3
-_FULL = frozenset({"stud", "king", "corner", "blocking"})
 _TRIMMER = re.compile(r"^trimmer-(?P<fo>.+)-(?P<side>\d+)-\d+$")
 _JACK = re.compile(r"^jack-(?P<idx>\d+)-(?P<side>[lr])")
 _LATERAL_M = 4 * _IN  # a stud this far off the load laterally is in another wall

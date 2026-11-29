@@ -321,13 +321,13 @@ MAIN_LIGHTING = [
                      controlled_by=("ED-M-LAUNDRY-SW",),
                      mount=Mount(kind=MountKind.CEILING, drop=LAUNDRY_TRACK_DROP)),
     # ED-M-LAUNDRY-SW moved off W-M-BA2E (2026-11-07): with the door 11 1/2" east that face
-    # was 20" behind the strike wall. It is inside the strike jamb now, between stud-001
-    # and the king.
+    # was 20" behind the strike wall. West of stud-001 since the strike pack doubled
+    # (2026-11-28: the stud-to-king bay closed to 2 1/4").
     ElectricalDevice(uid="QTM000TAAA", tag="ED-M-LAUNDRY-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW1",
                      circuit="CKT-LT-MAIN", room="RM-M-LAUNDRY",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-M-HS3", face="right", distance_from_start=inch(18),
+                         wall_ref="W-M-HS3", face="right", distance_from_start=inch(14),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 ]

@@ -690,12 +690,13 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   `gwb-stem` band, and `FO-S-STAIR`/`FO-M-STAIR`'s `gwb-well` linings (the joist clip is struck behind them).
   "Regular" means standard weight, never lightweight (UltraLight) board.
   Upgrade boards are all 1/2" and are swapped by material only: `gwb-ar` on hall and stair faces
-  and in the mudroom (a supply-yard item: 1/2" standard-weight regular or Type C is an accepted
+  and in the mudroom, plus RM-S-BED1/2/3 faces (2026-11-28: lower 48" on BW1-BW4, full height on SS2 and the exterior linings, where a band breaks window returns; not BD1/BD2) (a supply-yard item: 1/2" standard-weight regular or Type C is an accepted
   substitute where it is not readily stocked at a reasonable price); `gwb-mr` on bath faces and the laundry (BATH2's two closed shower walls are DensShield glass-mat, `gwb-glass-mat`, 2026-11-06); `gwb-c` (Firecode C) on solid acoustic walls and the staggered `_X_HALF` partitions.
   STC upgrades go only where `advisory.acoustic_adjacency` finds a sleeping room sharing a wall
   with a noisy room and no door between them. Resilient channel is dropped on the door walls
   (undercut doors leak more than a channel saves). Bath ceilings are 5/8" mold-resistant via
   `Room.ceiling_lining`. Owner's rule and the reasons: DESIGN-LOG.md, "Wall board policy (2026-10-23)".
+  W-S-BD1/BD2 stay 5/8": IR-761's 1/2" Type X + channel build tests 43-46, under 45 at its lowest run (2026-11-28 amendment).
 - `INT_2X4_PARTITION` has NO insulation. Exception: `W-S-SS2` uses `INT_2X4_RC_HALF` (resilient
   channel, STC 42 cited) instead of a batt.
   - Rated STC 34 (USG SA924/UL U305/U314) at 16" o.c. — do not difference against the old

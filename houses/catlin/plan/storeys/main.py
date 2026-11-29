@@ -1205,22 +1205,26 @@ OPENINGS = [
     #
     # ** 11 1/2" EAST SINCE 2026-11-07 (owner), SO ITS STRIKE PACK STANDS UNDER A HANGER. **
     # BM-S-BATH-E's south end (~570 lb) hangs in FO-A-HALL's trimmer at x=10'-0", and that
-    # trimmer bears on W-S-SN3 over this wall. RO x=10'-1 1/2"..13'-1 1/2": king and jack
-    # (x 118 1/2..121 1/2") centre on the hanger, so the header carries uniform load only and
-    # reads Boise's header guide (notes/header_spans_r602_7.md §4). The cavity runs to
+    # trimmer bears on W-S-SN3 over this wall. RO x=10'-1 1/2"..13'-1 1/2": the strike pack
+    # (two jacks x 118 1/2..121 1/2", king west of them) stands under the hanger, so the header
+    # carries uniform load only and reads Boise's p.9 36' cell on two trimmers (2026-11-28,
+    # notes/header_spans_r602_7.md §4). The cavity runs to
     # x=16'-4" (Eclisse RO 196"), still clear of N-M-C2. The east jamb meets W-M-LS's
     # laundry face, which takes that casing leg (`advisory.casing_clipped`), and the tower
     # moved east under the opening with the tub west of it (plan/fixtures.py).
     Door(uid="CMD207AAAA", tag="D-M-LAUN", host="W-M-HS3", type_ref="DT-POCKET-INT-36",
          position=from_node("N-M-D1", inch(23.5)), header_spec='2-ply 9.5" LVL',
+         header_jacks=2,
          published_span=PublishedSpan(
-             source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.4, 3-1/2\" VERSA-LAM 1.7 2650 Header Look Up Tables",
-             table="Door and window headers, Floor - 1 Story, floor load 40 psf live + 12 psf dead, flush joists, 32'-0\" structure width, 6'-8\" clear span: 7\" (not bolded, single trimmers); double 1-3/4\" substituted per the table note, at the smallest 1-3/4\" depth p.3 publishes, 9-1/2\"",
+             source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.9, 3-1/2\" VERSA-LAM 1.7 2650 Header Sizing Tables, Floor Beams",
+             table="Floor Beams, floor load 40 psf live + 12 psf dead, 36'-0\" structure width, 8'-0\" clear span: 3-1/2\" x 9-1/2\" (not bolded: minimum end bearing 2 trimmer studs, 3\"); double 1-3/4\" substituted per the table note",
              member='2-ply 9.5" LVL',
-             span=ft(6, 8),
+             span=ft(8),
              load_psf=52.0,
              structure_width_ft=36.0,
-             condition="the house is 36' wide and p.4 publishes no column past 32', so this is the 32' row plus a load comparison, not a literal cell (the literal 36' read is p.9 Floor Beams, 8 ft clear span: 3-1/2 x 9-1/2 on 2 trimmers; owner item in plans/TODO.md); the row is a full floor framing flush into the header over a 32' width (52 psf x 16' = 832 plf plus 60 plf of interior wall); this header carries FO-A-HALL's trimmer strip of FS-ATTIC, W-A-HALL-S on it, W-S-SN3 and FS-S-WEST's subfloor strip, ~240 plf, because neither floor frames onto this line; BM-S-BATH-E's hung reaction lands on the strike king and jack through squash block P-S-SN3-SQUASH, not in the span; clear span 74 1/2\" (36\" RO + 38 1/2\" cavity) against the row's 80\"; deflection L/360 live, L/240 total; dry use; uniform load only; see notes/header_spans_r602_7.md §4")),
+             page="9",
+             min_bearing_in=3.0,
+             condition="a literal cell at the house's 36' width (p.4's header columns stop at 32'); the row is a floor beam carrying half the structure width of 40+12 psf floor, ~936 plf; this header carries FO-A-HALL's trimmer strip of FS-ATTIC, W-A-HALL-S on it, W-S-SN3 and FS-S-WEST's subfloor strip, ~240 plf, because neither floor frames onto this line; BM-S-BATH-E's hung reaction lands on the strike pack through squash block P-S-SN3-SQUASH, not in the span; clear span 74 1/2\" (36\" RO + 38 1/2\" cavity) against the row's 96\"; two trimmer studs each end (header_jacks=2); roof framing on exterior walls only; lateral support at each support and along the compression edge (plates and head cripples); dry use; uniform load only; see notes/header_spans_r602_7.md §4")),
     # Offset 6 11/16" off N-M-E4, not the 1'-2 11/16" it was: N-M-E4 moved north 8" with the
     # closet line, and this offset moved the same 8" so the door itself did not
     # move. 6 11/16" clears the corner stud pack (the D-M-MECH margin); the wall is only
@@ -1432,6 +1436,7 @@ OPENINGS = [
                span=ft(7, 2),
                load_psf=65.0,
                structure_width_ft=36.0,
+               min_bearing_in=3.0,
                condition="the row is for trusses over a 32' width with a full-width floor (18' of roof and 16' of floor on the header); W-M-E1 carries a zero-overhang ridge-beam rafter roof (17'-9 3/4\" run, ~8'-11\" to this wall) and FS-S-EAST's 17'-9 1/2\" I-joists (~8'-11\"), so both tributaries are about half the row's; Ps is 35 psf against the row's 50; the row assumes 80 plf of wall above and the second storey's 10' wall is ~100-120 plf, but the total (~1,030 plf) is under half the row's (~2,080 plf); the 11-7/8\" substitute is deeper than the tabulated 11-1/4\" at the same width; the bolded depth needs double trimmers, authored as header_jacks=2; deflection L/360 live and L/240 total; dry use; uniform load only; see notes/dining_window_header.md")),
     # Moved to the north wall 2026-07-30 with the sink (plan/placeables.py's kitchen header).
     # The north three-storey column moved 28'-0" -> 29'-4" so the window could

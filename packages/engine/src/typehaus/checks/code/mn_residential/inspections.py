@@ -199,6 +199,7 @@ MN_INSPECTIONS: tuple[InspectionSpec, ...] = (
         check_ids=("structural.ijoist_span", "structural.rafter_span",
                    "structural.header_prescriptive", "structural.header_span",
                    "structural.wall_role_load", "structural.stacked_line_ladder",
+                   "structural.point_load_on_plate",
                    "structural.ridge_beam_depth", "structural.ridge_bearing",
                    "structural.stair_stringer", "structural.landing_rim_support",
                    "structural.member_interference", "structural.floor_opening_header",

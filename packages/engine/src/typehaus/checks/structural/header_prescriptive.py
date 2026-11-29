@@ -87,11 +87,20 @@ def header_within_prescriptive(ctx: CheckContext) -> list[Finding]:
             # derived at: an unverified guard is UNKNOWN, not a silent PASS (2026-09-18).
             demand_psf=_wide_header_demand_psf(ctx),
             structure_width_ft=_structure_width_ft(ctx, op, index, published),
+            bearing_in=_jack_bearing_in(ctx, op),
             fix=("author Door.published_span with the manufacturer's header-table row "
                  "that sizes this beam, or leave the opening to an engineered design") if wide
             else ("re-read the manufacturer's header-table row at the model's own "
                   "condition, or drop header_spec and let R602.7 size the header")))
     return out
+
+
+def _jack_bearing_in(ctx, op) -> float | None:
+    """The framed jacks' bearing under ``op``'s header (the row's trimmer count), inches."""
+    wall = ctx.model.wall(op.host_wall)
+    header = next((m for m in getattr(wall, "members", ()) if m.category == "header"
+                   and m.opening_tag == op.tag), None)
+    return None if header is None else _pack(wall, header)[0] * _STUD_FACE_IN
 
 
 def _structure_width_ft(ctx, op, index, published) -> float | None:

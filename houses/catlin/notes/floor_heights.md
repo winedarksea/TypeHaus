@@ -14,6 +14,9 @@ tile it meets. Each such doorway tucks the carpet into an aluminium Z-bar flush 
 hard floor, with no reducer. Every doorway product is named in `plan/doorway_transitions.py`
 and graded by `integrity.doorway_assembly`. See [bedroom carpet](bedroom_carpet.md).
 
+**Coverings kept, 2026-11-28 (owner):** no move to a common 3/4-in build-up; the current
+coverings and reducers stand.
+
 ## Assemblies above the 3/4-in framed subfloor
 
 **The subfloor is modelled at its 3/4-in nominal** (2026-11-01, review F3-009). The panel

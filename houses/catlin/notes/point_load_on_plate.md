@@ -57,7 +57,7 @@ The pack stands beside the king, not on it: 1/8" of its face overlaps the king's
 the code simply gives no number. North pack (y 105.75..109.25", straddling `W-S-E1`/`W-S-E2` and
 `W-S-C1`/`W-S-C2`): 4.5" to the nearest stud on the far wall, PASS but 1/2" under the limit.
 
-## 4. The three UNKNOWNs in catlin (header jack packs over a plate)
+## 4. The three header jack packs that landed off a stud (derived studs since 2026-11-28)
 
 | load | on | support | gap |
 |---|---|---|---|
@@ -66,7 +66,11 @@ the code simply gives no number. North pack (y 105.75..109.25", straddling `W-S-
 | `D-A-HALVES` jack pack r (`W-A-C1B`, station 105.7") | `W-S-C1` (ends y 108") | `stud-003`, y 96" | 9.7" |
 
 Each lands in the last foot of a wall run, where the 16" module has run out. A stud added under the pack
-settles it (centre-to-centre 0"). Sanity of the plate carrying 500 lb unaided: plate flat-wise, two 1.5" x
+settles it (centre-to-centre 0"). Since 2026-11-28 the engine derives it
+(`resolve/framing/load_studs.py`): `W-M-C1` `stud-load-0` at y 152.1" and `W-S-C1` `stud-load-1` at
+105.7", each under its pack. The 70" pack's bay holds `AO-S-XFER-PLANT-HI/-LO` (RO 66.75..77.25"), so
+`stud-load-0` is a sister nailed to `stud-001` at 65.5": 4.5" off the pack, inside R602.3.3's 5" on the
+double plate, 1/2" clear of the RO. All three PASS. Sanity of the plate carrying 500 lb unaided: plate flat-wise, two 1.5" x
 5.5" plies, S = 2 x 5.5 x 1.5^2 / 6 = 4.1 in^3; 500 lb at mid-span of a 14.5" clear bay, M = P L / 4 =
 1,812 in-lb, f_b = 440 psi. Compare with the NDS allowable for the plate species and grade (not tabulated
 here); it is a demand, not a verdict.

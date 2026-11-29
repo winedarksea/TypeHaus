@@ -4901,7 +4901,8 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "gwb"
+      "material": "gwb-ar",
+      "fill": "#d3dbe3"
     },
     {
       "space": "model",
@@ -6186,11 +6187,11 @@
         ],
         [
           265.25,
-          227.37500000000003
+          168.75
         ],
         [
           264.75,
-          227.37500000000003
+          168.75
         ]
       ],
       "layer": "A-WALL-FINI",
@@ -6211,6 +6212,63 @@
         [
           265.25,
           120.0
+        ],
+        [
+          265.25,
+          168.75
+        ],
+        [
+          264.75,
+          168.75
+        ]
+      ],
+      "pattern": "gypsum",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "gwb-ar",
+      "fill": "#d3dbe3"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          264.75,
+          168.75
+        ],
+        [
+          265.25,
+          168.75
+        ],
+        [
+          265.25,
+          227.37500000000003
+        ],
+        [
+          264.75,
+          227.37500000000003
+        ]
+      ],
+      "layer": "A-WALL-FINI",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CSW123AAAA",
+      "tag": "W-S-BW2/gwb-b-upper"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          264.75,
+          168.75
+        ],
+        [
+          265.25,
+          168.75
         ],
         [
           265.25,

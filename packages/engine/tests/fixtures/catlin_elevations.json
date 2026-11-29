@@ -43943,6 +43943,12 @@
 8,
 "6be4faac9cfd"
 ],
+"geometry/CMW112AAAA::framing/member:stud-load-0": [
+0.05715,
+2.670175,
+8,
+"6be4faac9cfd"
+],
 "geometry/CMW112AAAA::framing/member:tee-N-M-C1-block-00": [
 0.66675,
 0.70485,
@@ -45587,7 +45593,19 @@
 8,
 "8017e63ed9e5"
 ],
+"geometry/CMW124AAAA::framing/member:jack-0-l1": [
+0.05715,
+2.1406,
+8,
+"8017e63ed9e5"
+],
 "geometry/CMW124AAAA::framing/member:jack-0-r0": [
+0.05715,
+2.1406,
+8,
+"8017e63ed9e5"
+],
+"geometry/CMW124AAAA::framing/member:jack-0-r1": [
 0.05715,
 2.1406,
 8,
@@ -61775,6 +61793,18 @@
 8,
 "2902d6e507c1"
 ],
+"geometry/CSW114AAAA::framing/member:stud-load-0": [
+3.10515,
+5.718175,
+8,
+"2902d6e507c1"
+],
+"geometry/CSW114AAAA::framing/member:stud-load-1": [
+3.10515,
+5.718175,
+8,
+"2902d6e507c1"
+],
 "geometry/CSW115AAAA/layer:gwb-a-tee-0": [
 3.048,
 5.7912,
@@ -62653,9 +62683,15 @@
 ],
 "geometry/CSW122AAAA/layer:gwb-b-tee-0": [
 3.048,
+4.28625,
+6,
+"7a2c95ad5dbf"
+],
+"geometry/CSW122AAAA/layer:gwb-b-upper-tee-0": [
+4.28625,
 5.775325,
-8,
-"54f84b66bd55"
+6,
+"e0cc7f98736d"
 ],
 "geometry/CSW122AAAA/layer:stud": [
 3.048,
@@ -62809,9 +62845,15 @@
 ],
 "geometry/CSW123AAAA/layer:gwb-b-tee-0": [
 3.048,
+4.28625,
+6,
+"7a2c95ad5dbf"
+],
+"geometry/CSW123AAAA/layer:gwb-b-upper-tee-0": [
+4.28625,
 5.775325,
-8,
-"54f84b66bd55"
+6,
+"e0cc7f98736d"
 ],
 "geometry/CSW123AAAA/layer:stud": [
 3.048,
@@ -62965,9 +63007,15 @@
 ],
 "geometry/CSW124AAAA/layer:gwb-b-tee-0": [
 3.048,
+4.28625,
+6,
+"7a2c95ad5dbf"
+],
+"geometry/CSW124AAAA/layer:gwb-b-upper-tee-0": [
+4.28625,
 5.775325,
-8,
-"54f84b66bd55"
+6,
+"e0cc7f98736d"
 ],
 "geometry/CSW124AAAA/layer:stud": [
 3.048,
@@ -63079,9 +63127,15 @@
 ],
 "geometry/CSW125AAAA/layer:gwb-b": [
 3.048,
+4.28625,
+2,
+"a10c7bf192a9"
+],
+"geometry/CSW125AAAA/layer:gwb-b-upper": [
+4.28625,
 5.775325,
 2,
-"b7b31aff550e"
+"10a44ddc3763"
 ],
 "geometry/CSW125AAAA/layer:stud": [
 3.048,
@@ -106878,6 +106932,12 @@
 2,
 "a57cf2e964c3"
 ],
+"member/CMW112AAAA/stud-load-0": [
+0.05715,
+2.670175,
+2,
+"a57cf2e964c3"
+],
 "member/CMW112AAAA/tee-N-M-C1-block-00": [
 0.66675,
 0.70485,
@@ -108258,7 +108318,19 @@
 2,
 "83f671090bb0"
 ],
+"member/CMW124AAAA/jack-0-l1": [
+0.05715,
+2.1406,
+2,
+"83f671090bb0"
+],
 "member/CMW124AAAA/jack-0-r0": [
+0.05715,
+2.1406,
+2,
+"83f671090bb0"
+],
+"member/CMW124AAAA/jack-0-r1": [
 0.05715,
 2.1406,
 2,
@@ -118939,6 +119011,18 @@
 "51451d2d8a27"
 ],
 "member/CSW114AAAA/stud-003": [
+3.10515,
+5.718175,
+2,
+"51451d2d8a27"
+],
+"member/CSW114AAAA/stud-load-0": [
+3.10515,
+5.718175,
+2,
+"51451d2d8a27"
+],
+"member/CSW114AAAA/stud-load-1": [
 3.10515,
 5.718175,
 2,

@@ -40,7 +40,8 @@ Boise Cascade EWP, **VERSA-LAM 1.7 2650 Header Guide** (Eastern), 06/2009 r 07/2
 **Roof Only + 1 Floor (no mid support)**, roof load **50 PSF Snow (115%), 15 PSF Dead**,
 **32'-0" structure width**, clear span **7'-2"** → **11 1/4"**, **bolded** (set in the
 table's red bold face): "Bolded beam depths require double 2x trimmers at each end", so the
-window authors `header_jacks=2`.
+window authors `header_jacks=2`, and the row's `min_bearing_in=3.0` makes
+`structural.header_prescriptive` refuse it on fewer jacks (2026-11-28).
 
 The rest of that row's 50 psf / 32' column, for context: 5'-8" → 8 5/8" (the 63" picture's
 read, not bolded), 6'-2" → 8 5/8", 6'-8" → 9 1/2", 8'-2" → 11 1/4" (bolded).

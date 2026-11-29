@@ -995,6 +995,28 @@ separate access allowances cover only fabrication and retention. See
 - **Viewer colour by board type.** Each board's colour is its authored `Material.color`. Coplanar
   finish faces are ranked by `WALL_FINISH_POLYGON_OFFSET` (`ui/src/three/builders/walls.ts`), not
   by thickening the layer; glTF has no `polygonOffset`, so an exported `.glb` can still shimmer.
+- **Amendment, 2026-11-28 (owner answers on TODO "wall and floor thicknesses").**
+  - *Kids' rooms take AR board.* The bedroom face of `W-S-BW1`-`BW4` (`gwb-b`) carries `gwb-ar`
+    on the lower 48" (`AR_LOWER_BAND`, decision #144). `W-S-SS2`'s channel face and the `gwb-int`
+    lining of `W-S-E2`/`E3`/`E4`/`N1` (each runs exactly one bedroom) take it FULL HEIGHT: banded,
+    the split lining left `resolve.window_returns` UNKNOWN at every bedroom window (no piece
+    covers the reveal) and the split on SS2 tripped `code.R311_7_1_handrail_projection` for
+    RL-A-HANDRAIL. Both are engine gaps; revert to the band when they close.
+    `W-S-BD1`/`BD2` keep their cited 5/8" board full height.
+  - *Type C program: nothing new to swap.* The only doorless sleeping/noisy walls without a cited
+    STC are the accepted gaps (`W-S-C2C`, `W-M-C2`, `W-S-PS1`); the suite's bath walls are already
+    Type C (`INT_2X4_STAGGERED_X_HALF`), and `W-M-BDN1` has `D-M-BATH2` in it. A Type C face is
+    not graded by `advisory.acoustic_adjacency`: it reads the assembly's cited STC only.
+  - *BD1/BD2 stay 5/8" `INT_2X4_RC` (STC 48).* The owner asked for 1/2". IR-761's 13 mm Type X
+    + 90 mm glass fibre + RC 610 + 406 wood studs (pp.156-160) tests at STC 46 (TL-93-125), 44
+    (TL-93-177), 46 (TL-93-178), 46 (TL-93-179, other batt) and 43 (TL-93-148, BX board, p.157).
+    The lowest same-build run is under the 45 target, and the house cites the lower run (the
+    `INT_2X4_STAGGERED_X_HALF` precedent), so no 1/2" assembly qualifies. Taking it anyway would
+    be a 5.00" wall (1/8" thinner a face), an accepted ~44.
+  - *Floors:* coverings and reducers kept as they are (TODO 192 closed).
+  - *Sheathing:* undecided; `notes/wall_sheathing_advantech.md` recommends keeping CDX.
+  - *Not taken:* the reviewer's MDF/MDO/LP SmartSide panels, 1/2" soffit board on bath ceilings
+    and polyiso tile backer. Ceilings stay 5/8" (24" o.c.).
 
 
 ## W-M-STRW: 1/2" MDO stair face and poplar hook rails (2026-10-23)

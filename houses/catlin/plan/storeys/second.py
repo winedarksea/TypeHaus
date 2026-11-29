@@ -175,7 +175,7 @@ WALLS = [
          assembly="EXT_2X6", alignment=face("sheathing-ext"), top=ft(9),
          structural_role=StructuralRole.BEARING, stacks_on="W-M-E1"),
     Wall(uid="CSW102BAAA", tag="W-S-E2", start_node="N-S-E1", end_node="N-S-E2",
-         assembly="EXT_2X6", alignment=face("sheathing-ext"), top=ft(9),
+         assembly="EXT_2X6", alignment=face("sheathing-ext"), layer_materials=(LayerMaterial(layer="gwb-int", material="gwb-ar"),), top=ft(9),
          structural_role=StructuralRole.BEARING, stacks_on="W-M-E1"),
     # stacks_on repointed to W-M-E1: main.py merged W-M-E1/E2 into one wall
     # for WIN-M-EAST-MID, retiring the W-M-E2 tag. The resolver links only one upper wall
@@ -183,13 +183,13 @@ WALLS = [
     # STOREY_STACK/WALL_FOUNDATION boundary condition is dropped rather than merely
     # repointed — see the note on the merged wall in main.py.
     Wall(uid="CSW104AAAA", tag="W-S-E3", start_node="N-S-E2", end_node="N-S-E3",
-         assembly="EXT_2X6", alignment=face("sheathing-ext"), top=ft(9),
+         assembly="EXT_2X6", alignment=face("sheathing-ext"), layer_materials=(LayerMaterial(layer="gwb-int", material="gwb-ar"),), top=ft(9),
          structural_role=StructuralRole.BEARING, stacks_on="W-M-E1"),
     Wall(uid="CSW105AAAA", tag="W-S-E4", start_node="N-S-E3", end_node="N-S-NE",
-         assembly="EXT_2X6", alignment=face("sheathing-ext"), top=ft(9),
+         assembly="EXT_2X6", alignment=face("sheathing-ext"), layer_materials=(LayerMaterial(layer="gwb-int", material="gwb-ar"),), top=ft(9),
          structural_role=StructuralRole.BEARING, stacks_on="W-M-E1"),
     Wall(uid="CSW107AAAA", tag="W-S-N1", start_node="N-S-NE", end_node="N-S-B5",
-         assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
+         assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), layer_materials=(LayerMaterial(layer="gwb-int", material="gwb-ar"),), top=ft(9),
          structural_role=StructuralRole.NONBEARING, stacks_on="W-M-N1"),
     # Re-pointed W-M-N1 -> W-M-N1B: the main storey's north wall split at
     # x=24'-4" for RM-M-PANTRY's east partition, and this segment (x 21'-11"..18'-0") sits
@@ -333,9 +333,13 @@ WALLS = [
     # Nothing is hosted on either face: no device, fixture, luminaire or MEP run names this
     # wall, so unlike the 2026-08-30 block there is nothing to follow the face.
     Wall(uid="CSW121AAAA", tag="W-S-SS2", start_node="N-S-B1", end_node="N-S-E1",
-         assembly="INT_2X4_RC_HALF", interior_room="RM-S-BED1", top=ft(9),
+         assembly="INT_2X4_RC_HALF", layer_materials=(LayerMaterial(layer="gwb-resilient", material="gwb-ar"),), interior_room="RM-S-BED1", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75))),
     # --- east bedroom block ------------------------------------------------------
+    #
+    # Kids' AR board (owner, 2026-11-28): BW1-BW4 band the bedroom face's lower 48"; SS2's
+    # bedroom face and E2/E3/E4/N1's lining take gwb-ar full height, because a banded face
+    # breaks window returns and the ST-S2A rail read (engine gap). BD1/BD2 keep 5/8" board.
     #
     # W-S-BD1 and W-S-BD2 retain INT_2X4_RC: 5/8" gypsum on both faces, 1/2" channel on
     # one face, 3.5" studs, and the tested STC 48 assembly. Their explicit stud-face
@@ -348,22 +352,22 @@ WALLS = [
     # which leaks more sound than the channels would save.
     Wall(uid="CSW122AAAA", tag="W-S-BW1", start_node="N-S-B1", end_node="N-S-B2",
          assembly="INT_2X4_PARTITION_HALF",
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-HALL", top=ft(9),
+         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-HALL", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75)),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CSW123AAAA", tag="W-S-BW2", start_node="N-S-B2", end_node="N-S-B3",
          assembly="INT_2X4_PARTITION_HALF",
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-HALL", top=ft(9),
+         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-HALL", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75)),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CSW124AAAA", tag="W-S-BW3", start_node="N-S-B3", end_node="N-S-B4",
          assembly="INT_2X4_PARTITION_HALF",
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-HALL", top=ft(9),
+         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-HALL", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75)),
          structural_role=StructuralRole.NONBEARING),
     # W-S-BW4 stays a plain half-board partition like W-S-BW3 (undercut door into the hall).
     Wall(uid="CSW125AAAA", tag="W-S-BW4", start_node="N-S-B4", end_node="N-S-B5",
-         assembly="INT_2X4_PARTITION_HALF", interior_room="RM-S-NCLOSET", top=ft(9),
+         assembly="INT_2X4_PARTITION_HALF", layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-NCLOSET", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75))),
     Wall(uid="CSW126AAAA", tag="W-S-BD1", start_node="N-S-B2", end_node="N-S-E2",
          assembly="INT_2X4_RC", interior_room="RM-S-BED1", top=ft(9),

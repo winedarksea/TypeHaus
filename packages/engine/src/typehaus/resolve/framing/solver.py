@@ -48,6 +48,7 @@ from typehaus.resolve.framing.frame_end_supports import (
 )
 from typehaus.resolve.framing.header_choice import choose_headers
 from typehaus.resolve.framing.header_flush import flush_headers
+from typehaus.resolve.framing.load_studs import place_load_studs
 from typehaus.resolve.framing.openings import (
     WallOpening,
     frame_end_supported,
@@ -126,7 +127,8 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
                continuation_start: str | None = None,
                continuation_end: str | None = None,
                line: object | None = None,
-               lap_start: bool = True, lap_end: bool = True) \
+               lap_start: bool = True, lap_end: bool = True,
+               load_stations: tuple[tuple[float, float], ...] = ()) \
         -> tuple[FramedMember, ...]:
     """Generate studs, plates, and opening framing for one resolved wall.
 
@@ -169,6 +171,10 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
     assembly's
     ``FramingSpec.corner_style``. Per-end because a corner belongs to two walls and the
     override lives on the owning end, so two walls never fight over one corner's style.
+
+    ``load_stations`` are (station, reach) pairs where a jack pack of the wall above lands
+    off this wall's studs (``framing/load_studs.py``); each takes a full-depth
+    ``stud-load-<i>`` at the nearest admissible station within its reach, or none.
     """
     layer = structure_layer(plan, rw.assembly)
     if not frames_as_members(layer):
@@ -359,6 +365,22 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
         members.append(FramedMember(rw.uid, f"stud-{index:03d}", "stud", profile,
                                     point, point, stud_z0, stud_top, stud_top - stud_z0,
                                     orient=d))
+    # Under a jack pack of the wall above (own keys, so the module keeps its indices).
+    load_studs = place_load_studs(
+        load_stations,
+        [*stud_zones, *((o.center_m, o.width_m / 2 + thickness / 2) for o in openings)],
+        [*stud_stations, *jamb_pack_stations(list(openings), thickness, module_spacing,
+                                             module_phase),
+         *(stud.station_m for studs in corner_studs.values() for stud in studs),
+         *(station for station, _key in tee_stations)],
+        thickness)
+    for index, station in enumerate(load_studs):
+        point = add(p0, scale(d, station))
+        stud_top = top_at(station)
+        members.append(FramedMember(rw.uid, f"stud-load-{index}", "stud", frame_member,
+                                    point, point, stud_z0, stud_top, stud_top - stud_z0,
+                                    orient=d))
+    stud_stations = sorted([*stud_stations, *load_studs])
 
     # --- opening framing (king/jack/header/cripple/sill) ----------------------
     # Staggered walls frame their openings full plate depth: a king/jack pack split
@@ -926,8 +948,22 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
         return neighbour_band_insets(polygon, p0, direction, axis_len,
                                      at_start=endpoint == "start")
 
-    for rw in model.walls:
-        findings.extend(_short_wall_finding(plan, rw))
+    # Top storey down, so a wall is framed after the walls standing on it: their jack packs
+    # decide its load studs (``framing/load_studs.py``). Findings and order stay per wall.
+    from typehaus.resolve.framing.load_studs import jack_landings
+    from typehaus.resolve.header_loads import LoadIndex
+    from typehaus.resolve.stacked_ladder import walls_over
+
+    elevation = {storey.tag: storey.elevation.meters for storey in plan.storeys}
+    order = sorted(range(len(model.walls)),
+                   key=lambda i: -elevation.get(model.walls[i].storey, 0.0))
+    framed_at: dict[int, ResolvedWall] = {}
+    wall_findings: dict[int, list[Finding]] = {}
+    load_index = None
+    for i in order:
+        rw = model.walls[i]
+        own: list[Finding] = wall_findings.setdefault(i, [])
+        own.extend(_short_wall_finding(plan, rw))
         framing_start, framing_end = _framing_axis(rw)
         framing_direction = unit(sub(framing_end, framing_start))
         framing_len = length(sub(framing_end, framing_start))
@@ -963,37 +999,46 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
             wall_top_bands = post_bands(
                 tuple(p for p in wall_posts if cuts_top_plates(p, framing_h, top_m)),
                 rw.axis[0], axis_dir)
-            findings.extend(short_post_findings(wall_posts, rw.tag, framing_h, top_m))
-        members = frame_wall(plan, rw, by_host.get(rw.tag, []),
-                             backing=tuple(backing_by_wall.get(rw.tag, ())),
-                             corner_start="start" in endpoints,
-                             corner_end="end" in endpoints,
-                             butting_start="start" in butting,
-                             butting_end="end" in butting,
-                             lap_start=_laps(rw, "start"),
-                             lap_end=_laps(rw, "end"),
-                             open_start="start" in open_endpoints.get(rw.tag, ()),
-                             open_end="end" in open_endpoints.get(rw.tag, ()),
-                             tee_stations=tee_stations,
-                             corner_style_start=corner_style_overrides.get(
-                                 (rw.tag, "start"),
-                                 getattr(authored, "corner_style_start", None)),
-                             corner_style_end=corner_style_overrides.get(
-                                 (rw.tag, "end"),
-                                 getattr(authored, "corner_style_end", None)),
-                             neighbour_insets_start=_neighbour_insets(
-                                 rw, "start", framing_start, framing_direction,
-                                 framing_len),
-                             neighbour_insets_end=_neighbour_insets(
-                                 rw, "end", framing_start, framing_direction,
-                                 framing_len),
-                             stud_keepouts=tuple(keepouts.get(rw.tag, ())),
-                             carrier_bays=tuple(bays_by_wall.get(rw.tag, ())),
-                             post_bands=wall_post_bands,
-                             post_top_bands=wall_top_bands,
-                             continuation_start=continuations.get((rw.tag, "start")),
-                             continuation_end=continuations.get((rw.tag, "end")),
-                             line=lines_for_wall.get(rw.tag))
+            own.extend(short_post_findings(wall_posts, rw.tag, framing_h, top_m))
+        kwargs = dict(
+            backing=tuple(backing_by_wall.get(rw.tag, ())),
+            corner_start="start" in endpoints,
+            corner_end="end" in endpoints,
+            butting_start="start" in butting,
+            butting_end="end" in butting,
+            lap_start=_laps(rw, "start"),
+            lap_end=_laps(rw, "end"),
+            open_start="start" in open_endpoints.get(rw.tag, ()),
+            open_end="end" in open_endpoints.get(rw.tag, ()),
+            tee_stations=tee_stations,
+            corner_style_start=corner_style_overrides.get(
+                (rw.tag, "start"),
+                getattr(authored, "corner_style_start", None)),
+            corner_style_end=corner_style_overrides.get(
+                (rw.tag, "end"),
+                getattr(authored, "corner_style_end", None)),
+            neighbour_insets_start=_neighbour_insets(
+                rw, "start", framing_start, framing_direction,
+                framing_len),
+            neighbour_insets_end=_neighbour_insets(
+                rw, "end", framing_start, framing_direction,
+                framing_len),
+            stud_keepouts=tuple(keepouts.get(rw.tag, ())),
+            carrier_bays=tuple(bays_by_wall.get(rw.tag, ())),
+            post_bands=wall_post_bands,
+            post_top_bands=wall_top_bands,
+            continuation_start=continuations.get((rw.tag, "start")),
+            continuation_end=continuations.get((rw.tag, "end")),
+            line=lines_for_wall.get(rw.tag))
+        members = frame_wall(plan, rw, by_host.get(rw.tag, []), **kwargs)
+        uppers = [upper for upper, _run in walls_over(plan, list(framed_at.values()), rw)]
+        if uppers and members:
+            load_index = load_index or LoadIndex.of(plan, model)
+            stations = jack_landings(plan, load_index, replace(rw, members=members), uppers,
+                                     framing_start, framing_direction)
+            if stations:
+                members = frame_wall(plan, rw, by_host.get(rw.tag, []),
+                                     load_stations=stations, **kwargs)
         # Before the stud stock: a wet sill's cripples keep the treated stock.
         sill_layer = structure_layer(plan, rw.assembly)
         members = stamp_exterior_door_sills(
@@ -1003,8 +1048,11 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
         members = stamp_stud_stock(members, rw, authored)
         # ``replace`` rather than a field-by-field rebuild: this pass only adds members,
         # and respelling the constructor here silently drops any field added later.
-        findings.extend(short_member_findings(rw.tag, members))
-        framed.append(replace(rw, members=members))
+        own.extend(short_member_findings(rw.tag, members))
+        framed_at[i] = replace(rw, members=members)
+    for i in range(len(model.walls)):
+        findings.extend(wall_findings[i])
+        framed.append(framed_at[i])
     model.walls = framed
     complete_frame_end_supports(model, support_connections)
     return findings

@@ -186,6 +186,9 @@ a release or for exhaustive local verification.
   cripples bear) at or above `HeaderStandard.min_bearing_header`, with its NJ; a NONBEARING one
   up to 8' takes the R602.7.4 flat 2x within 24" of the plates. No row → the old ladder as a
   placeholder, `structural.header_span` UNKNOWN; `structural.wall_role_load` grades the roles.
+  A carrying header's jack pack landing past R602.3.3's 5" (1" on a single plate) off every stud
+  below takes a derived `stud-load-<i>` there (`resolve/framing/load_studs.py`; walls frame top
+  storey down), a sister where an opening blocks the spot; graded by `point_load_on_plate`.
 - **A stair underside is derived from `Stair.underside_material`** (`resolve/stair_undersides.py`):
   `stair_soffit` boards under each flight's rake and landing, plumb returns and free-side faces,
   clipped at a ceiling over them, coated with the room's ceiling coat; `ResolvedStair.undersides`
