@@ -300,8 +300,7 @@ MARAZZI_MODERN_FORMATION = Product(
            "the spec sheet, not the sales copy. The price of rectified is that square "
            "arrises show lippage -- budget a levelling-clip system and a flat substrate, not "
            "fancier tile. ** V3 HIGH SHADE VARIATION: lay out eight pieces from a full box "
-           "before committing. ** The mudroom takes the same tile in TEXTURED for a higher "
-           "wet DCOF against snowmelt, salt and grit.",
+           "before committing. **",
 )
 TILEBAR_BRONX_WHITE = Product(
     tag="PROD-TILEBAR-BRONX-WHITE", brand="TileBar", model="Bronx White 12x24 matte",
