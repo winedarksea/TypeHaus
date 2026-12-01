@@ -111,7 +111,6 @@ def test_catlin_prototypes_and_colours(catlin_model_ro) -> None:
     assert {types["PT-MAL-HONEYCRISP"].fruit_material,
             types["PT-COR-MOONBEAM"].bloom_material} <= set(materials)
     solids = {s.uid for s in model.solids if s.category == "plant"}
-    assert len(model.plants) == 582
     assert {p.uid for p in model.plants} == solids
     assert all(p.model_ref in model.plant_models for p in model.plants)
     espaliers = [p for p in model.plants if p.training == "espalier"]
@@ -139,7 +138,7 @@ def test_model_json_plants_block_budget(catlin_model_ro) -> None:
     from typehaus.server.model_json_plants import plants_json
 
     block = plants_json(catlin_model_ro)
-    assert len(block["plants"]) == 582
+    assert len(block["plants"]) == len(catlin_model_ro.plants)
     assert len(block["plant_models"]) == len(catlin_model_ro.plant_models)
     # Budget the parts: prototypes are fixed per type, instances scale with the beds
     # (~195 KB and ~247 B each at 564 plants).
@@ -154,7 +153,7 @@ def test_glb_instances_share_meshes(catlin_model_ro) -> None:
     gltf, _ = emit_gltf_dict(catlin_model_ro)
     plant_uids = {p.uid for p in catlin_model_ro.plants}
     instances = [n for n in gltf["nodes"] if "translation" in n]
-    assert len(instances) == 582
+    assert len(instances) == len(plant_uids)
     assert {n["extras"]["uid"] for n in instances} == plant_uids
     assert all(n["extras"]["kind"] == "solid" for n in instances)
     shared = {n["mesh"] for n in instances}

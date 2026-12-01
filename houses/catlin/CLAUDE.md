@@ -3450,9 +3450,9 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   C-101 only**: floor plans skip `role="flatwork"` slabs and their pockets, or the drive would
   drop A-101 to 3/16". The on-lot drive is priced as a slab; the
   `concrete-driveway-apron-and-walks` allowance is the off-lot ROW apron alone.
-- **Bluestem grid `PB-S-GRID`** south of `W-RG-BLOCK`, 1' inside the W/E/rear lot lines: 380 cells at 15", 44 accents on the
-  `(i + 3j) mod 9` lattice. The basin reuses the same grid code for its slope and floor
-  beds. `notes/grid_garden.md`.
+- **Bluestem grid `PB-S-GRID`** south of `W-RG-BLOCK`, 1' inside the W/E/rear lot lines,
+  has 256 cells at 18" with 29 accents on the `(i + 3j) mod 9` lattice. The basin slope
+  and floor beds use 15" spacing. See `notes/grid_garden.md` for the landscape choice.
 - **The raised-garden terrace is filled and planted** (owner, 2026-09-23): `PB-TER-S`/`-W`/`-E`
   in `params/raised_garden.py`, three strips tiling the U from the apron's inner block face to
   the court walls' dimpleboard face. `PlantingBed.soil_depth`/`fill_depth` build it: 12" of

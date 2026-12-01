@@ -2,12 +2,12 @@
 
 **House:** catlin
 **Structure:** `PB-S-GRID`, `PB-RG-SLOPE-W`/`-E`, `PB-RG-FLOOR` (`params/landscape_gardens.py`).
-**Written:** 2026-09-21, by hand.
+**Written:** 2026-09-21, by hand. Rear grid revised 2026-12-01.
 **Oracle for:** `resolve/landscape.py::grid_cells` and `accent_type`, and the `planting`
 takeoff table; reproduced by `tests/test_catlin_gardens.py`.
 **What is asked of the reviewer:** the accent cell list in §2.
 
-> ⚠ 'Moonbeam' is rhizomatous and drifts to about 24" in a 15" cell. Divide it every 3-4
+> ⚠ 'Moonbeam' is rhizomatous and drifts to about 24" in an 18" cell. Divide it every 3-4
 > years or the grid blurs at exactly the accents meant to punctuate it.
 
 ---
@@ -21,19 +21,25 @@ Cell (i, j) is an accent when (a·i + b·j) mod `every` = 0; its type is
 
 ## 2. PB-S-GRID — south of W-RG-BLOCK
 
-x −6'..42' (W 48'), y −47'-6"..−34'-6" (H 13'), s = 15" = 1.25', ground −3'-4". The bed
+x −6'..42' (W 48'), y −47'-6"..−34'-6" (H 13'), s = 18" = 1.5', ground −3'-4". The bed
 stops 1'-0" inside the west, east and rear lot lines.
-Columns ⌊46.75/1.25⌋ + 1 = 38; rows ⌊11.75/1.25⌋ + 1 = 10; **380 cells**.
+The grid has ⌊46.5/1.5⌋ + 1 = 32 columns and ⌊11.5/1.5⌋ + 1 = 8 rows, for **256 cells**.
 
-Accents: (i + 3j) mod 9 = 0, i in 0..37. Per row the residue −3j mod 9 cycles 0, 6, 3:
-residue 0 takes i = 0, 9, 18, 27, 36 (5), residues 6 and 3 take 4 each. Rows j = 0..9 take
-5, 4, 4, 5, 4, 4, 5, 4, 4, 5 = **44 accents** (one in 8.6).
+**Landscape choice.** The former 15" grid used 380 plants and intentionally overlapped
+mature ‘Jazz’ for faster initial coverage. The 18" grid saves buying and planting **124
+plants** in this bed and lets adjacent ‘Jazz’ clumps meet at their nominal mature spread.
+[Chicago Botanic Garden’s ‘Jazz’ profile](https://www.chicagobotanic.org/plant-information/plant-finder/schizachyrium-scoparium-jazz-little-bluestem)
 
-Types `(M, M, M, A, M, M, M, C)[(i + j) mod 8]`:
-- Angelina (index 3): (27,0), (0,3), (15,4), (30,5), (3,8), (18,9) → **6**
-- Caramel (index 7): (6,1), (21,2), (36,3), (9,6), (24,7) → **5**
-- Moonbeam: 44 − 11 = **33**
-- 'Jazz': 380 − 44 = **336**
+Accents satisfy (i + 3j) mod 9 = 0, i in 0..31. Per row the residue −3j mod 9 cycles
+0, 6, 3, giving four, three and four accents respectively. Rows j = 0..7 take
+4, 3, 4, 4, 3, 4, 4, 3 = **29 accents**.
+
+The type cycle is `(M, M, M, A, M, M, M, C)[(i + j) mod 8]`.
+
+- Angelina (index 3): (27,0), (0,3), (15,4), (30,5) → **4**
+- Caramel (index 7): (6,1), (21,2), (9,6), (24,7) → **4**
+- Moonbeam: 29 − 8 = **21**
+- 'Jazz': 256 − 29 = **227**
 
 ## 3. The basin beds (15" grid)
 
@@ -54,11 +60,12 @@ other 20 cells take the field mix `(OCTOBER SKY, NORTHWIND)[j mod 2]`: even j (2
 
 ## 4. Totals
 
-Two basins: 'Jazz' 336 + 4 × 28 = **448**; Moonbeam 33; Angelina 6; Caramel 5;
-'October Sky' 20; 'Northwind' 20; iris 6; milkweed 4. The whole-house count, pockets,
-apples and terrace included, is `test_planting_counts`.
+The rear bed and both basins together have **339 ‘Jazz’** (227 + 4 × 28),
+21 Moonbeam, 4 Angelina, 4 Caramel, 20 ‘October Sky’, 20 ‘Northwind’, 6 iris and
+4 milkweed. The whole-house count, including pockets, apples and terrace, is
+`test_planting_counts`.
 
 ## 5. What is NOT graded here
 
-Plant health, spacing against mature spread (a 15" grid of 18" bluestem touches by design),
-and the zone-1/zone-3 moisture split, which is the planting designer's.
+The planting designer judges plant health, spacing against mature spread, and the
+zone-1/zone-3 moisture split.

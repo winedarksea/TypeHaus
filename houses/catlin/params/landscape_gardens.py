@@ -10,7 +10,6 @@ and -3'-1" in the garage-side strips; the south yard is -3'-4".
 
 from __future__ import annotations
 
-from typehaus.geometry import rect
 from typehaus import (
     AccentRule,
     GridLayout,
@@ -21,6 +20,7 @@ from typehaus import (
     inch,
     pt,
 )
+from typehaus.geometry import rect
 
 # --- rain gardens -----------------------------------------------------------------------
 # Two basins, mirrored about the lot's centre line x=18'-0", each hugging its side lot line
@@ -45,10 +45,9 @@ _SLOPE_FT = RG_SIDE_SLOPE * RG_PONDING.feet
 _rect = rect
 
 
-# Zone 3 (rim and side slopes): 'Jazz' on the house bluestem grid; zone 1 (the floor):
-# switchgrass, 'October Sky' and 'Northwind' alternating, with iris and milkweed. Same
-# layout code, same rendering.
-_GRID = GridLayout(spacing=inch(15))
+# Zone 3 (rim and side slopes): 'Jazz'; zone 1 (the floor): switchgrass, 'October Sky'
+# and 'Northwind' alternating, with iris and milkweed.
+_SLOPE_GRID = GridLayout(spacing=inch(15))
 # The floor is 1'-3" wide at 12" of ponding; the grid centres ONE row on it. The 6" inset
 # keeps 25 plants down its 31' (the default 7 1/2" keeps 24).
 _FLOOR_GRID = GridLayout(spacing=inch(15), edge_inset=inch(6),
@@ -73,10 +72,10 @@ def _basin(side: str, uids: tuple[str, str, str, str], bed_prefix: str):
     beds = [
         PlantingBed(uid=uids[1], tag=f"{bed_prefix}-SLOPE-W", type_ref="PT-SCH-JAZZ",
                     outline=_rect(x0, RG_Y_S, x0 + _SLOPE_FT, RG_Y_N),
-                    grid=_GRID, ground_elevation=_MID_SLOPE),
+                    grid=_SLOPE_GRID, ground_elevation=_MID_SLOPE),
         PlantingBed(uid=uids[2], tag=f"{bed_prefix}-SLOPE-E", type_ref="PT-SCH-JAZZ",
                     outline=_rect(x1 - _SLOPE_FT, RG_Y_S, x1, RG_Y_N),
-                    grid=_GRID, ground_elevation=_MID_SLOPE),
+                    grid=_SLOPE_GRID, ground_elevation=_MID_SLOPE),
         PlantingBed(uid=uids[3], tag=f"{bed_prefix}-FLOOR", type_ref="PT-PAN-OCTSKY",
                     outline=_rect(x0 + _SLOPE_FT, RG_Y_S + _SLOPE_FT,
                                   x1 - _SLOPE_FT, RG_Y_N - _SLOPE_FT),
@@ -94,14 +93,14 @@ RAIN_GARDEN_E, RG_E_BEDS = _basin(
     "E", ("XNMR3NGZ8J", "QVSA31HR4Y", "6KFZGTX63Y", "TTEM5PP402"), "PB-RGE")
 
 # --- the Longwood grid ------------------------------------------------------------------
-# South of W-RG-BLOCK (south face -33'-10", levelling pad to about -34'-6"), 15" square,
+# South of W-RG-BLOCK (south face -33'-10", levelling pad to about -34'-6"), 18" square,
 # out to 1'-0" inside the west, east and rear lot lines.
 # One accent in nine on a diagonal lattice, mostly 'Moonbeam': from the house and the porch
 # the field still reads as one lawn-like texture.
 GRID_BED = PlantingBed(
     uid="GRDNPB0004", tag="PB-S-GRID", type_ref="PT-SCH-JAZZ",
     outline=_rect(-6.0, -47.5, 42.0, -34.5),
-    grid=_GRID, ground_elevation=ft(-3, -4),
+    grid=GridLayout(spacing=inch(18)), ground_elevation=ft(-3, -4),
     accents=AccentRule(type_refs=("PT-COR-MOONBEAM", "PT-COR-MOONBEAM", "PT-COR-MOONBEAM",
                                   "PT-SED-ANGELINA", "PT-COR-MOONBEAM", "PT-COR-MOONBEAM",
                                   "PT-COR-MOONBEAM", "PT-HEU-CARAMEL"),

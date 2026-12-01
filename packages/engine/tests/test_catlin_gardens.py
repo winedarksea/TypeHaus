@@ -177,17 +177,23 @@ def test_the_east_garage_leader_drops_clear_of_both_walks(catlin_model_ro) -> No
 
 
 def test_planting_counts(catlin_model_ro) -> None:
+    rear_bed = Counter(p.type_ref for p in catlin_model_ro.plants
+                       if p.source_ref == "PB-S-GRID")
+    assert rear_bed == {
+        "PT-SCH-JAZZ": 227, "PT-COR-MOONBEAM": 21, "PT-SED-ANGELINA": 4,
+        "PT-HEU-CARAMEL": 4,
+    }
     rows = {r["item"]: r["quantity"] for r in planting_takeoff(catlin_model_ro)}
     assert rows == {
-        "PT-SCH-JAZZ": 448, "PT-COR-MOONBEAM": 33, "PT-SED-ANGELINA": 6,
-        "PT-HEU-CARAMEL": 5, "PT-PAN-OCTSKY": 20,
+        "PT-SCH-JAZZ": 339, "PT-COR-MOONBEAM": 21, "PT-SED-ANGELINA": 4,
+        "PT-HEU-CARAMEL": 4, "PT-PAN-OCTSKY": 20,
         "PT-PAN-NORTHWIND": 20, "PT-IRI-VERS": 6, "PT-ASC-INCA": 4,
         "PT-CAL-NEPETA": 4, "PT-ALL-MILLENIUM": 5, "PT-SPO-TARA": 5, "PT-SAL-PURP": 4,
         "PT-MAL-HONEYCRISP": 1, "PT-MAL-ZESTAR": 1, "PT-MAL-HARALSON": 1,
         "PT-MAL-SNOWSWEET": 1, "PT-SOL-TOMATO": 18,
         "trellis-post:4x4:kdat": 6, "trellis-wire:12.5 ga high-tensile galvanized": 104.0,
     }
-    assert len(catlin_model_ro.plants) == 582
+    assert len(catlin_model_ro.plants) == 458
 
 
 def test_basin_plants_are_centred_in_their_beds(catlin_model_ro) -> None:
