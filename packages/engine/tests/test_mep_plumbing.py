@@ -10,6 +10,10 @@ from _helpers import CATLIN
 
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import Tier
+from typehaus.emit.draw.schedules.plumbing import rough_in_rows
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.mep_tie_ins import drain_tie_ins
+from typehaus.resolve.mep_trap_arm import developed_arm, wet_vent_data
 from typehaus.resolve.placeables import placed_xy
 
 
@@ -465,25 +469,44 @@ def test_laundry_goods_fit_the_alcove_and_clear_each_other(catlin_model):
     assert objects["FURN-M-LAUNDRY-RACK"].z_m >= objects["FX-M-LAUNDRY-SINK"].z_m + tub_height
 
 
-def test_washer_is_served_from_behind_the_tower_and_drains_into_the_tub(catlin_model):
-    """Owner 2026-11-07: nothing of the washer reaches W-M-BA2E or BATH2. Its valves are
-    behind the inlets on W-M-CLN (hose reach 60"), and its waste is the tub's, over the rim."""
+def test_washer_has_its_own_vented_standpipe_and_branch(catlin_model):
+    """The washer can pump out while the tub's plug is closed."""
+    runs = {r.tag: r for r in catlin_model.pipe_runs}
     washer = next(a for a in catlin_model.plan.all_elements()
                   if getattr(a, "tag", None) == "FX-M-LAUNDRY")
     wx, wy = washer.position.xy_m
     for tag in ("PR-M-WASH-CW", "PR-M-WASH-HW"):
-        run = next(r for r in catlin_model.pipe_runs if r.tag == tag)
+        run = runs[tag]
         ex, ey = run.path[-1]
         assert "FX-M-LAUNDRY" in run.serves
         assert abs(ex - wx) <= 12 * 0.0254 and abs(ey - wy) <= 24 * 0.0254, tag
-    tags = {r.tag for r in catlin_model.pipe_runs}
-    assert not {"PR-M-WASH-STANDPIPE", "PR-B-WASH-DRAIN"} & tags
-    tub_drain = next(r for r in catlin_model.pipe_runs if r.tag == "PR-B-LSINK-DRAIN")
-    assert {"FX-M-LAUNDRY", "FX-M-LAUNDRY-SINK"} <= set(tub_drain.serves)
-    # The branches stay in W-M-CLN's cavity east of the tub pair's terminals (x 109.5").
-    for tag in ("PR-M-WASH-CW", "PR-M-WASH-HW"):
-        run = next(r for r in catlin_model.pipe_runs if r.tag == tag)
+        # Keep the supply branches east of the tub's terminals in W-M-CLN.
         assert min(x for x, _ in run.path) >= 109 * 0.0254, tag
+
+    standpipe = runs["PR-M-WASH-STANDPIPE"]
+    washer_drain = runs["PR-B-WASH-DRAIN"]
+    tub_drain = runs["PR-B-LSINK-DRAIN"]
+    vent = runs["PR-M-WASH-VENT"]
+    assert washer_drain.serves == (washer.tag,)
+    assert vent.serves == (washer.tag,)
+    assert tub_drain.serves == ("FX-M-LAUNDRY-SINK",)
+    parents = drain_tie_ins(catlin_model.pipe_runs)
+    assert parents[washer_drain.tag] == parents[tub_drain.tag] == "PR-B-MAIN-DRAIN"
+
+    assert standpipe.diameter_m == washer_drain.diameter_m == pytest.approx(2 * M_PER_IN)
+    tower = next(o for o in catlin_model.canvas_objects if o.tag == washer.tag)
+    # The trap arm is authored at its centreline, one inch above the weir.
+    weir_z = washer_drain.z_m[0] - washer_drain.diameter_m / 2
+    assert (weir_z - tower.z_m) / M_PER_IN == pytest.approx(12, abs=0.01)
+    assert (standpipe.z_m[0] - weir_z) / M_PER_IN == pytest.approx(24)
+    drain_row = next(row for row in rough_in_rows(catlin_model)
+                     if row[0] == washer.tag and row[4] == "DRAIN")
+    assert drain_row[3:] == ("receptor rim", "DRAIN", "3'-0\"", "fin. floor", standpipe.tag)
+    vent_data = wet_vent_data(catlin_model)
+    arm_length, *_ = developed_arm(washer_drain.tag, vent_data.drains, vent_data.radii,
+                                   vent_data.vent_ends[washer.tag])
+    assert arm_length is not None
+    assert 4 <= arm_length / M_PER_IN <= 60
 
 
 def test_laundry_tub_drain_clears_the_centre_cross_wall(catlin_model):

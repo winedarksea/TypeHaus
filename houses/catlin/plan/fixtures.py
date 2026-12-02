@@ -158,39 +158,23 @@ MAIN_FIXTURES = (
     # it, 20" of it behind the door's strike wall, reached by stepping into its 25" of
     # standing room.
     #
-    # ** THE WASHER BOX IS BEHIND THE TOWER AND THE WASHER DRAINS INTO THE TUB (owner,
-    # 2026-11-07). ** Its supplies come from a recessed box in W-M-CLN, 5" behind the rear
-    # inlets (PR-M-WASH-CW/-HW, mep_supply.py); its drain hose hangs over the tub's rim, so
-    # the tub's trap and arm carry both (PR-B-LSINK-DRAIN; Minn. R. 4714.1001 lets a laundry
-    # tub receive an adjacent washer). Nothing of the washer reaches W-M-BA2E or BATH2 now.
-    # (Swapping tower and tub was rejected: the tower must stay in the opening, used from the
-    # hall.) `wall_ref` W-M-BA2E is the wall the tub's supply risers climb, not the back wall;
-    # the wastes drop through the floor to the basement, so there is no wall stack here.
-    #
-    # Stacked pair (uid/tag kept so mep.py's `serves=("FX-M-LAUNDRY",)` refs still resolve).
-    # Heat-pump dryer is ventless; its condensate hose joins the washer's (LG drain-hose
-    # connector) over the tub. It is the LG WashTower (plan/appliance_types.py), 27"x32 3/4"x74 3/8",
-    # leaving 12 5/8" of clear floor to the door plane.
+    # The washer supply box and independent standpipe are on W-M-CLN. LG's
+    # connector sends the washer and dryer to the same standpipe (laundry_standpipe.py).
+    # The tower moves 1 1/2" forward to reserve room for the trap access panel while
+    # retaining the 12" approach to the tub. Final LG rear clearance remains a layout hold.
     Appliance(uid="CMQ804AAAA", tag="FX-M-LAUNDRY", type_ref="APPL-LG-WASHTOWER",
-              room="RM-M-LAUNDRY", position=pt(m(3.63855), m(6.01059)), rotation=deg(180),
-              wall_ref="W-M-BA2E", plugs_into=("ED-M-LAUNDRY-DR1", "ED-M-LAUNDRY-RC1")),
+              room="RM-M-LAUNDRY", position=pt(m(3.63855), m(6.04869)), rotation=deg(180),
+              wall_ref="W-M-BA2E", drain_receptor_ref="PR-M-WASH-STANDPIPE",
+              plugs_into=("ED-M-LAUNDRY-DR1", "ED-M-LAUNDRY-RC1")),
     # Utility tub, 4 1/4" west of the stack, 1/4" off W-M-BA2E. Its faucet's hose adapter is not used here
     # (owner, 2026-10-24), so no vacuum breaker or hose-bibb tee is carried.
     #
-    # `drain_position` at y=18'-10 5/8" — clear of W-B-CW2 (12" concrete on the y=18' axis)
+    # `drain_position` at y=18'-10 5/8" — clear of the basement partition line at y=18'
     # and joist-0-014's flange — is where PR-B-LSINK-DRAIN drops; it was 18'-9" until
     # 2026-10-30, 1 5/8" off the pipe, which the tub's DRAIN port now catches.
     #
-    # SL-M-DECK (9" concrete) means every main-storey fixture drops straight down its own
-    # sleeve rather than running a trap arm sideways — same as PR-B-SINK2/WASH-DRAIN. The
-    # tub wet-vents off the laundry stack: a 40" 2" branch (MN Plumbing Table 1002.2 caps
-    # 1 1/2" at 42") ties into PR-M-BATH2-VENT's x=8'-2 1/2" leg, no new pipe. y = 5.86920 m
-    # (was 5.82791) is the basin backed onto W-M-CLN, INT_2X4_STAGGERED_GWB's face;
-    # `wall_ref`-relative, so it tracks the wall without a coordinate edit here.
-    # ** `wall_ref` STILL SAYS W-M-BA2E AND THAT IS NOT THE WALL IT TOUCHES: **
-    # W-M-BA2E is beside it and is where PR-B-CW-WASH/PR-B-HW-WASH rise; the basin's back
-    # is on W-M-CLN. Left as authored because `wall_ref` is what the supply pair names as
-    # its riser wall and repointing it would move the risers, not the sink.
+    # The tub has its own trap, vent and drop to PR-B-MAIN-DRAIN. It backs onto
+    # W-M-CLN. Its wall_ref names the side wall used by the cold supply riser.
     Fixture(uid="J7VY2GZ062", tag="FX-M-LAUNDRY-SINK", type_ref="FX-LAUNDRY-SINK-24", room="RM-M-LAUNDRY",
             position=pt(m(2.884231), m(5.86920)), rotation=deg(180), wall_ref="W-M-BA2E",
             drain_position=pt(ft(9, 4), ft(18, 10.625))),

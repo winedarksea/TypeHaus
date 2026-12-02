@@ -4,7 +4,8 @@ The rough-in crew had no height anywhere on P-101..P-104 (M2-105). Every number 
 read off the model: a port's station is the fixture type's declared ``ServicePort``, placed
 by ``mep_sleeves.placed_port_point``, and measured from the owning room's FINISHED floor
 (``room_floor.room_finished_floor_elevation``), which is what "AFF" means. A fixture outside
-any room is measured from its storey datum and says so.
+any room is measured from its storey datum and says so. An appliance discharging into an
+open receptor schedules the receptor rim.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ def rough_in_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     library = plan.library
     types = {entry.tag: entry for entry in (*library.fixture_types, *library.appliance_types)}
     placed = {obj.tag: obj for obj in model.canvas_objects}
+    receptors = {run.tag: run for run in model.pipe_runs if run.system == "drain" and run.z_m}
     datum = {storey.tag: storey.elevation.meters for storey in plan.storeys}
     order = {storey.tag: index for index, storey in enumerate(
         sorted(plan.storeys, key=lambda storey: storey.elevation.meters))}
@@ -45,16 +47,28 @@ def rough_in_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
         room = room_owning(model, obj.storey, obj.position)
         floor = (room_finished_floor_elevation(model, room) if room is not None
                  else datum.get(obj.storey, 0.0))
+        drain_receptor_ref = getattr(element, "drain_receptor_ref", None)
+        receptor_port = next((port for port in fixture_type.ports
+                              if port.service.value == "drain"), None)
         for port in fixture_type.ports:
             service = _SERVICE_TEXT.get(port.service.value)
             point = placed_port_point(model, element.tag, port) if service else None
             if point is None:
                 continue
             z = datum.get(obj.storey, 0.0) + point[2]
-            run = _stub_run(model, element.tag, port.service.value, (*point[:2], z))
+            port_name = port.tag
+            receptor_tag = drain_receptor_ref if port is receptor_port else None
+            if receptor_tag is None:
+                run = _stub_run(model, element.tag, port.service.value, (*point[:2], z))
+            else:
+                receptor = receptors.get(receptor_tag)
+                z = receptor.z_m[0] if receptor is not None else None
+                run = receptor_tag
+                port_name = "receptor rim"
+            height = feet_inches_8th((z - floor) / M_PER_IN) if z is not None else _DASH
             rows.append((order.get(obj.storey, 0), (
                 element.tag, room.tag if room is not None else _DASH, fixture_type.tag,
-                port.tag, service, feet_inches_8th((z - floor) / M_PER_IN),
+                port_name, service, height,
                 "fin. floor" if room is not None else f"{obj.storey} datum", run)))
     return tuple(row for _order, row in sorted(rows, key=lambda item: (item[0], item[1])))
 

@@ -2080,8 +2080,8 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     stand under `BM-S-BATH-E`'s hung south end (down through `P-S-SN3-SQUASH`, a 4x4 block
     between `FS-S-WEST`'s parallel trusses): the 2-ply 7 1/4" LVL header carries uniform load
     only and reads Boise's Floor - 1 Story row (`notes/header_spans_r602_7.md` §4). The tower
-    stands under the opening, the tub west of it; the washer box and standpipe are on
-    `W-M-BA2E` at y=20'-7", the switch inside the strike jamb. `W-S-SN3` above is BEARING since
+    stands under the opening with the tub west of it. The washer supply box and dedicated
+    standpipe are on `W-M-CLN`. The switch sits inside the strike jamb. `W-S-SN3` above is BEARING since
     2026-11-22: its ~240 plf reaches `W-M-HS3`/`HS4` through one 1 1/4" LSL rim on edge
     sistered to the y=272 truss (`params/second_deck.py`; header note §4b).
   - **A split stud that ever reaches the top plate destroys the `W-M-LS` plate tie** — a

@@ -103,12 +103,8 @@ LG_WASHTOWER = ApplianceType(
                        position=(inch(-5), inch(16.375), inch(34)), connection_size=inch(0.75),
                        direction=(0, 1, 0), hose_length=ft(5),
                        notes="Rear inlet; station scaled, not dimensioned"),
-           # The washer's discharge and the dryer's condensate leave together: LG's drain-hose
-           # connector joins the dryer hose to the washer's, and the short hose hangs over the
-           # side of the laundry tub (FX-M-LAUNDRY-SINK, owner 2026-11-07) on the elbow bracket.
-           # LG installation manual MFL71983225 pp.17-19: washer hose end 24"-96" over the
-           # washer base (best <= 66"), dryer hose end <= 38" over it. p.18's "<= 41 in."
-           # (105 cm) is the short hose's REACH to a sink-tailpiece spigot, not a height.
+           # LG's drain-hose connector combines washer discharge and dryer condensate.
+           # Its short outlet is secured in the open W-M-CLN standpipe.
            ServicePort(tag="drain", service=Service.DRAIN,
                        position=(inch(10), inch(16.375), inch(30)), connection_size=inch(1),
                        direction=(0, 1, 0),

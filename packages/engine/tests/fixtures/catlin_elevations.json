@@ -3672,6 +3672,8 @@
 "drain_cleanouts/CO-M-SH2-HEAD/fitting_z_m": -0.0877122,
 "drain_cleanouts/CO-M-SUITE/cap_z_m": 0.6096,
 "drain_cleanouts/CO-M-SUITE/fitting_z_m": -0.127,
+"drain_cleanouts/CO-M-WASH/cap_z_m": 0.397129,
+"drain_cleanouts/CO-M-WASH/fitting_z_m": 0.355854,
 "ducts/DU-A-ERV-R-ATTIC/z_m": [
 6.0452,
 6.16585,
@@ -22163,6 +22165,12 @@
 48,
 "df7243fc2100"
 ],
+"geometry/CBPD06AAAA-run/body": [
+-0.6127549,
+0.3817836,
+216,
+"5f243dbc2098"
+],
 "geometry/CBPD08AAAA-run/body": [
 -3.1924526,
 -2.9702208,
@@ -34103,11 +34111,23 @@
 8,
 "80db91a70531"
 ],
-"geometry/CMFS01AAAA::framing/member:partition-block-W-B-CW2-000": [
+"geometry/CMFS01AAAA::framing/member:partition-block-W-B-CW2-000-cheek-lo": [
 -0.301625,
+-0.0381,
+8,
+"9d3ab9b09c49"
+],
+"geometry/CMFS01AAAA::framing/member:partition-block-W-B-CW2-000-p1-rail-top": [
+-0.0381,
 0.0,
 8,
-"80db91a70531"
+"7bbc6bf9443f"
+],
+"geometry/CMFS01AAAA::framing/member:partition-block-W-B-CW2-000-rail-top": [
+-0.0381,
+0.0,
+8,
+"7bbc6bf9443f"
 ],
 "geometry/CMFS01AAAA::framing/member:partition-block-W-B-CW2-003": [
 -0.301625,
@@ -34150,12 +34170,6 @@
 0.0,
 8,
 "7bbc6bf9443f"
-],
-"geometry/CMFS01AAAA::framing/member:partition-block-W-B-CW3-001-rail-bottom": [
--0.301625,
--0.263525,
-8,
-"6d029dbcf714"
 ],
 "geometry/CMFS01AAAA::framing/member:partition-block-W-B-CW3-001-rail-top": [
 -0.0381,
@@ -73055,6 +73069,24 @@
 2,
 "87e36c76f813"
 ],
+"geometry/GY0KWQ6WXR-CAP/body": [
+0.367665,
+0.426593,
+24,
+"3d8c28c6cb4d"
+],
+"geometry/GY0KWQ6WXR-EXT/body": [
+0.374269,
+0.457454,
+48,
+"0a28600c9bbb"
+],
+"geometry/GY0KWQ6WXR/body": [
+0.305054,
+0.457454,
+24,
+"b1848586fc8e"
+],
 "geometry/GZRCE5HPW4-run/body": [
 0.0,
 0.5651455,
@@ -76348,6 +76380,12 @@
 8.1534,
 8,
 "bdcf7f12e883"
+],
+"geometry/P8A9ADNE6N-run/body": [
+0.41275,
+0.9405938,
+72,
+"895fe53df524"
 ],
 "geometry/PC6FXJSP4T/body": [
 3.66903,
@@ -86236,6 +86274,12 @@
 -0.377825,
 8,
 "0bc4a3174cbf"
+],
+"geometry/Z4WH2AMGT7-run/body": [
+0.352552,
+2.9616383,
+120,
+"adfd76ecdcb3"
 ],
 "geometry/Z5314GVSNX/layer:brick": [
 1.2430125,
@@ -99168,11 +99212,23 @@
 2,
 "07a4d7ea6917"
 ],
-"member/CMFS01AAAA/partition-block-W-B-CW2-000": [
+"member/CMFS01AAAA/partition-block-W-B-CW2-000-cheek-lo": [
 -0.301625,
+-0.0381,
+2,
+"a32493a6504c"
+],
+"member/CMFS01AAAA/partition-block-W-B-CW2-000-p1-rail-top": [
+-0.0381,
 0.0,
 2,
-"07a4d7ea6917"
+"94aa84910cbe"
+],
+"member/CMFS01AAAA/partition-block-W-B-CW2-000-rail-top": [
+-0.0381,
+0.0,
+2,
+"94aa84910cbe"
 ],
 "member/CMFS01AAAA/partition-block-W-B-CW2-003": [
 -0.301625,
@@ -99215,12 +99271,6 @@
 0.0,
 2,
 "94aa84910cbe"
-],
-"member/CMFS01AAAA/partition-block-W-B-CW3-001-rail-bottom": [
--0.301625,
--0.263525,
-2,
-"0d85c1985bcb"
 ],
 "member/CMFS01AAAA/partition-block-W-B-CW3-001-rail-top": [
 -0.0381,
@@ -127577,6 +127627,14 @@
 "3d2643315914"
 ],
 "pipe_runs/PR-B-USINK-TERMINAL-HW/z_start_m": -2.0828,
+"pipe_runs/PR-B-WASH-DRAIN/z_end_m": -0.587375,
+"pipe_runs/PR-B-WASH-DRAIN/z_m": [
+-0.587375,
+0.3563937,
+10,
+"b58178ae4f01"
+],
+"pipe_runs/PR-B-WASH-DRAIN/z_start_m": 0.3563937,
 "pipe_runs/PR-B-WC1-DRAIN/z_end_m": -0.4318,
 "pipe_runs/PR-B-WC1-DRAIN/z_m": [
 -0.4318,
@@ -127961,6 +128019,22 @@
 "a2105138cbdf"
 ],
 "pipe_runs/PR-M-WASH-HW/z_start_m": 1.0668,
+"pipe_runs/PR-M-WASH-STANDPIPE/z_end_m": 0.41275,
+"pipe_runs/PR-M-WASH-STANDPIPE/z_m": [
+0.41275,
+0.9405938,
+4,
+"c96e090379a9"
+],
+"pipe_runs/PR-M-WASH-STANDPIPE/z_start_m": 0.9405938,
+"pipe_runs/PR-M-WASH-VENT/z_end_m": 2.94259,
+"pipe_runs/PR-M-WASH-VENT/z_m": [
+0.352552,
+2.94259,
+6,
+"77999f142a41"
+],
+"pipe_runs/PR-M-WASH-VENT/z_start_m": 0.352552,
 "pipe_runs/PR-M-WC-VENT/z_end_m": 5.909056,
 "pipe_runs/PR-M-WC-VENT/z_m": [
 2.85496,
@@ -131075,6 +131149,12 @@
 "solids/CO-M-SUITE-EXT/z1_m": 0.64389,
 "solids/CO-M-SUITE/z0_m": -0.1778,
 "solids/CO-M-SUITE/z1_m": -0.0254,
+"solids/CO-M-WASH-CAP/z0_m": 0.367665,
+"solids/CO-M-WASH-CAP/z1_m": 0.426593,
+"solids/CO-M-WASH-EXT/z0_m": 0.374269,
+"solids/CO-M-WASH-EXT/z1_m": 0.457454,
+"solids/CO-M-WASH/z0_m": 0.305054,
+"solids/CO-M-WASH/z1_m": 0.457454,
 "solids/D-B-GYM-wrap-a-head/z0_m": -0.7604125,
 "solids/D-B-GYM-wrap-a-head/z1_m": -0.7477125,
 "solids/D-B-GYM-wrap-a-jamb-left/z0_m": -2.7797125,
@@ -135239,6 +135319,8 @@
 "solids/PR-B-USINK-TERMINAL-CW-RUN/z1_m": -2.0828,
 "solids/PR-B-USINK-TERMINAL-HW-RUN/z0_m": -2.2717125,
 "solids/PR-B-USINK-TERMINAL-HW-RUN/z1_m": -2.0828,
+"solids/PR-B-WASH-DRAIN-RUN/z0_m": -0.6127549,
+"solids/PR-B-WASH-DRAIN-RUN/z1_m": 0.3817836,
 "solids/PR-B-WC1-DRAIN-RUN/z0_m": -0.4698916,
 "solids/PR-B-WC1-DRAIN-RUN/z1_m": 0.02605,
 "solids/PR-B-WC2-DRAIN-RUN/z0_m": -0.6845136,
@@ -135341,6 +135423,10 @@
 "solids/PR-M-WASH-CW-RUN/z1_m": 1.025525,
 "solids/PR-M-WASH-HW-RUN/z0_m": 0.94615,
 "solids/PR-M-WASH-HW-RUN/z1_m": 1.07315,
+"solids/PR-M-WASH-STANDPIPE-RUN/z0_m": 0.41275,
+"solids/PR-M-WASH-STANDPIPE-RUN/z1_m": 0.9405938,
+"solids/PR-M-WASH-VENT-RUN/z0_m": 0.352552,
+"solids/PR-M-WASH-VENT-RUN/z1_m": 2.9616383,
 "solids/PR-M-WC-VENT-RUN/z0_m": 2.8295602,
 "solids/PR-M-WC-VENT-RUN/z1_m": 5.934447,
 "solids/PR-S-BATH1-LAV-CW-RUN/z0_m": 3.6953063,

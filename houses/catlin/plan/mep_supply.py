@@ -404,8 +404,8 @@ SUPPLY = [
     # threads between two offset stud rows and bores nothing but that one corner post.
     PipeRun(uid="CBPW37AAAA", tag="PR-B-CW-WASH", system=PipeSystem.WATER_COLD,
             # ** 2" EAST OF THE WALL'S AXIS, NOT ON IT (P3, 2026-09-19). ** It kept clear of the
-            # washer standpipe and its riser (retired 2026-11-07, the washer drains to the tub)
-            # and still clears the hot riser on the axis: the wall is 6 3/4" (2x6), so a
+            # former W-M-BA2E washer standpipe and still clears the hot riser on the axis:
+            # the wall is 6 3/4" (2x6), so a
             # 3/4" PEX 2" off the axis is 3/10" clear of the stud face.
             # The riser tops out at the run's own 40" and turns south inside the wall.
             path=(pt(ft(8, 4), inch(176)), pt(ft(8, 4), m(6.22941)), pt(ft(8, 4), m(6.22941)), pt(ft(8, 4), m(6.22941)), pt(ft(8, 4), ft(18, 1)), pt(ft(8, 6.5), ft(18, 1)), pt(inch(109.5), ft(18, 1)), pt(inch(109.5), ft(18, 1)),),
@@ -437,7 +437,7 @@ SUPPLY = [
             serves=("FX-M-LAUNDRY", "FX-M-LAUNDRY-SINK")),
     # ** THE WASHER BOX IS BEHIND THE TOWER, ON W-M-CLN (owner, 2026-11-07). ** It stood on
     # W-M-BA2E at y=20'-7", 4' of hose from the machine's rear inlets and against BATH2's tub
-    # wall; its valves are 5" behind the rear inlets, 8" apart about x=141.5" (hot 137.5", cold
+    # wall; its valves are 8" apart about x=141.5" (hot 137.5", cold
     # 145.5"; the WashTower's inlet stations are scaled, not dimensioned), on a branch that tees off the tub pair's terminal corner and
     # runs east in the same staggered cavity, in the y=215" lane: 1" clear of PR-M-LSINK-VENT's
     # riser at (124", 217.5"), 1 3/4" short of PR-M-S-SUITE-DRAIN's 3" barrel at x=12'-6", and 5.7" under the receptacle boxes ED-M-LAUNDRY-RC1/DR1

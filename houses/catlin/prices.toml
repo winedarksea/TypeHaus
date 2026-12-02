@@ -7675,6 +7675,10 @@ tape_connector = { unit = "EA", material = { low = 2, high = 5 }, labour = { low
 # did declare would otherwise read as the exceptions.
 
 [allowances]
+# One laundry rough-in. Pipe, derived fittings and CO-M-WASH are measured separately.
+# Carry the Oatey 37970 with faceplate, PVC 706 X trap, both vent tees, blocking and
+# removable service panel here. The range is a budget allowance before layout and quote.
+plumbing-laundry-standpipe-pocket = { material = { low = 50, high = 110 }, labour = { low = 100, high = 250 } }
 # ==========================================================================================
 # NEW SECTION 2026-08-20 — [low, high] LUMP SUMS. Owner decision: author the whole
 # missing-scope register from plans/cost-options.md into the estimate.
@@ -8886,6 +8890,7 @@ allowances = true
 "allowances:porch-enclosure-panels-mesh" = false
 "allowances:porch-enclosure-panels-vinyl" = false
 "allowances:plumbing-wall-hung-wc-carrier" = false
+"allowances:plumbing-laundry-standpipe-pocket" = false
 "allowances:finish-canopy-east-pvc-column-wrap" = false
 "allowances:cabinet-peninsula-bar-subtop" = false
 "allowances:cabinet-kitchen-run-subtop" = false

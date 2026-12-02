@@ -8,8 +8,10 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model import Service
+from typehaus.model.placeables import ServicePort
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_sleeves import placed_port_point
+from typehaus.resolve.model import ResolvedPipeRun
 
 CHECK_ID = "mep.fixture_port_connection"
 PLUMBING_SERVICES = (Service.DRAIN, Service.WATER_HOT, Service.WATER_COLD)
@@ -28,6 +30,7 @@ def fixture_port_connection(ctx: CheckContext) -> list[Finding]:
     storeys = {element.tag: storey for storey in ctx.plan.storeys
                for element in ctx.plan.storey_elements(storey.tag)}
     preferences = ctx.preferences.plumbing
+    drain_runs = {run.tag: run for run in ctx.model.pipe_runs if run.system == Service.DRAIN.value}
     out: list[Finding] = []
     placeables = (*ctx.plan.elements_of_kind("Fixture"), *ctx.plan.elements_of_kind("Appliance"))
     for fixture in placeables:
@@ -48,6 +51,15 @@ def fixture_port_connection(ctx: CheckContext) -> list[Finding]:
                 if drift > preferences.fixture_port_exact_tolerance_in * M_PER_IN:
                     out.append(failed(CHECK_ID, f"{fixture.tag} authored drain_position drifts "
                                       f'{drift / M_PER_IN:.2f}" from DRAIN port {port.tag}', tags))
+            # The rough-in for a hose is the open receptor. The trap arm starts
+            # downstream and its endpoint is not a hose connection.
+            receptor_ref = getattr(fixture, "drain_receptor_ref", None)
+            if port is first_drain and receptor_ref is not None:
+                z = point[2] + storeys[fixture.tag].elevation.meters
+                out.append(_open_receptor_connection(
+                    (*point[:2], z), port, tags, receptor_ref,
+                    drain_runs.get(receptor_ref)))
+                continue
             runs = [run for run in ctx.model.pipe_runs
                     if fixture.tag in run.serves and run.system == port.service.value]
             if not runs:
@@ -79,3 +91,23 @@ def fixture_port_connection(ctx: CheckContext) -> list[Finding]:
             else:
                 out.append(failed(CHECK_ID, message, tags))
     return out or [not_applicable(CHECK_ID, "no served fixture plumbing ports", ())]
+
+
+def _open_receptor_connection(
+    port_point: tuple[float, float, float],
+    port: ServicePort,
+    port_tags: tuple[str, str],
+    receptor_ref: str,
+    receptor: ResolvedPipeRun | None,
+) -> Finding:
+    tags = (*port_tags, receptor_ref)
+    if receptor is None or not receptor.z_m or receptor.z_m[0] is None:
+        return failed(CHECK_ID, f"{tags[0]} requires a located drain receptor {receptor_ref}", tags)
+    reach_in = dist(port_point, (*receptor.path[0], receptor.z_m[0])) / M_PER_IN
+    message = f'{tags[0]} drain hose to {receptor_ref}: {reach_in:.1f}" straight-line reach'
+    hose_length = port.hose_length
+    if hose_length is None or not port.is_exact():
+        return unknown(CHECK_ID, message + ". Confirm the supplied hose and installed route.", tags)
+    if reach_in > hose_length.inches:
+        return failed(CHECK_ID, message + f' exceeds the {hose_length.inches:.1f}" hose', tags)
+    return passed(CHECK_ID, message + f' is within the {hose_length.inches:.1f}" hose', tags)

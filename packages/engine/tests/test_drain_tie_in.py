@@ -26,13 +26,12 @@ def test_catlin_is_clean(catlin_plan, catlin_model_ro) -> None:
     findings = drain_tie_in(check_context(plan=catlin_plan, model=catlin_model_ro))
     fails = [f for f in findings if f.result is Result.FAIL]
     assert not fails, [f.message for f in fails]
-    # incl. two kitchen waste connections and PR-B-USINK-DRAIN; the washer's standpipe and
-    # drop went when it began draining into the laundry tub (2026-11-07), and PR-B-WH-COND
-    # ends at its own air gap since 2026-11-09; PR-B-BATH-WC-DRAIN joined 2026-11-10, and
+    # Includes the dedicated washer branch. PR-B-WH-COND ends at its own air gap
+    # since 2026-11-09; PR-B-BATH-WC-DRAIN joined 2026-11-10, and
     # PR-M-S-VANITY-LAV1-DRAIN the same day (the vanity drain split at LAV2 for its 2" leg); and
     # PR-B-COND-HP2-GYM, the gym head's pumped line, 2026-11-12; PR-M-S-SUITE-LAV-BRANCH when the
     # suite lav moved to W-S-C2C (2026-11-28)
-    assert len(findings) == 37
+    assert len(findings) == 38
     # E16: a branch entering a stack prints its 3D station, not 120" over the stack's foot.
     wc = next(f for f in findings if "PR-M-S-BATH1-WC-DRAIN" in f.element_tags)
     assert "on its centreline" in wc.message, wc.message
@@ -48,6 +47,7 @@ def test_terminal_runs_are_not_graded_as_rejected_junctions(catlin_model_ro) -> 
     assert orphans == {
         "PR-B-COND", "PR-B-MAIN-DRAIN", "PR-B-ERV-COND", "PR-B-WH-TPR", "PR-B-WH-COND",
         "PR-M-COND-HP3", "PR-A-COND-HP1", "PR-B-ERV-EA-DRAIN",
+        "PR-M-WASH-STANDPIPE",  # the specified P-trap joins this barrel to its arm
     }
     assert all(tie.drop_m is None for tie in records if tie.parent is None)
 

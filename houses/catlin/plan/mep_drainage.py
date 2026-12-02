@@ -225,21 +225,7 @@ DRAINS = [
             diameter=inch(2), material="pvc",
             elevations=(ft(9, 1.4375), inch(94.5375), inch(83.2375)),
             serves=("FX-M-BATH2-SINK",)),
-    # The laundry tub, AND THE WASHER TOWER'S WASTE. The tub drops through the deck, then
-    # runs 3'-4" west under it to PR-B-MAIN-DRAIN's x=6' collector (the same two-move shape
-    # as PR-B-SINK2-DRAIN). Its 2" arm is a trap arm too (Table 1002.2 allows 60" on 2" vs.
-    # 42" on 1 1/2") with the vent 3'-9" away.
-    # ** THE WASHER DISCHARGES INTO THIS TUB (owner, 2026-11-07). ** The old standpipe and its
-    # drop stood on W-M-BA2E, 4' of hose from the machine and against BATH2's tub wall; both
-    # are gone. LG's guide p.20-21 (WKHC252H*A) connects the drain hose "to either a
-    # standpipe or laundry tub", hung over the tub side on the elbow bracket, hose end 24"-96"
-    # over the washer's base and no more than 41" for the short hose on the dryer-condensate
-    # connector; the tub's 34" rim meets all three. Minn. R. 4714.1001 (UPC 1001.2): each
-    # washer and each laundry tub has its own trap, "except that a laundry tub shall be
-    # permitted to also receive the waste from a clothes washer set adjacent thereto" — the
-    # tower stands 4" east of the tub. The washer's 3 DFU and the tub's 2 ride this arm. The
-    # AHJ is to confirm 4714.0804's general bar on a domestic fixture as an indirect-waste
-    # receptor does not override that sentence (plans/TODO.md).
+    # The utility tub has its own trap, dry vent and branch to the collector.
     PipeRun(uid="ZK49S63X8X", tag="PR-B-LSINK-DRAIN", system=PipeSystem.DRAIN,
             # 18'-10 5/8", clear of joist-0-014's flange at 18'-9 1/4"; at 18'-9" it took 1.44".
             # The drop moved from x=12'-0" with the tub (2026-11-07); it lands on the old
@@ -248,7 +234,7 @@ DRAINS = [
                   pt(ft(6), ft(18, 10.625))),
             diameter=inch(2), material="pvc",
             elevations=(ft(9, 1.4375), inch(91.25), inch(87.75)),
-            serves=("FX-M-LAUNDRY-SINK", "FX-M-LAUNDRY")),
+            serves=("FX-M-LAUNDRY-SINK",)),
     # --- the basement slab-fixture branches ------------------------------------------
     #
     # Every fixture on these runs stands *on* the basement floor, too low to reach the

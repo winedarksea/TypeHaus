@@ -471,6 +471,9 @@ class Appliance(Element):
     mount: Mount = Mount()
     wall_ref: str | None = None
     drain_position: Point2D | None = None
+    # Open receiving PipeRun, with its opening at the first vertex. Its rim sets
+    # the hose rough-in height. Fixture units belong on the branch after the trap.
+    drain_receptor_ref: str | None = None
     install_parts: tuple[str, ...] = ()  # loose kit billed with this installation
     # Door hinge side as installed, seen from the front; None keeps the type's factory side.
     door_hinge: Literal["left", "right"] | None = None
