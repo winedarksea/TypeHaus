@@ -190,6 +190,7 @@
     "cleanout_extension": 3684413,
     "cleanout_fitting": 2697518,
     "column": 10066334,
+    "column_bead": 15921901,
     "conduit_data": 3057819,
     "conduit_power": 9129395,
     "connector": 1710620,
@@ -433,6 +434,7 @@
     "cleanout_extension": 3684413,
     "cleanout_fitting": 2697518,
     "column": 10066334,
+    "column_bead": 15921901,
     "conduit_data": 3057819,
     "conduit_power": 9129395,
     "connector": 1710620,
@@ -645,6 +647,9 @@
     ],
     "column": [
       "framing"
+    ],
+    "column_bead": [
+      "concrete"
     ],
     "conduit_data": [
       "electrical"
@@ -969,6 +974,7 @@
     "cleanout_extension": "plumbing",
     "cleanout_fitting": "plumbing",
     "column": "framing",
+    "column_bead": "concrete",
     "conduit_data": "electrical",
     "conduit_power": "electrical",
     "connector": "framing",

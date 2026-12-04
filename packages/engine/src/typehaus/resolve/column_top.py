@@ -31,7 +31,7 @@ def _revolve(center, profile, *, closed: bool) -> GMesh:
         start = len(positions)
         positions.extend((x, y, z) for x, y in ring)
         rings.append([start + (i if radius > 0 else 0) for i in range(COLUMN_FACETS)])
-    pairs = list(zip(rings, rings[1:]))
+    pairs = list(zip(rings, rings[1:], strict=False))
     if closed:
         pairs.append((rings[-1], rings[0]))
     triangles = []
@@ -61,7 +61,7 @@ def _body_profile(post: Post, top: ColumnTop, radius: float, z0: float, z1: floa
     if groove is not None:
         lo, hi, depth = groove
         if not (z0 < lo < hi < z1 - edge) or not 0.0 < depth < radius:
-            raise ValueError(f"{post.tag}: the reveal does not fit between the base and the top edge")
+            raise ValueError(f"{post.tag}: the reveal does not fit between base and top edge")
         profile += [(radius, lo), (radius - depth, lo), (radius - depth, hi), (radius, hi)]
     if top.edge == "radius" and edge > 0:
         profile += [(radius - edge + edge * math.cos(a), z1 - edge + edge * math.sin(a))
@@ -74,7 +74,8 @@ def _body_profile(post: Post, top: ColumnTop, radius: float, z0: float, z1: floa
     return profile
 
 
-def apply_column_top(post: Post, solid: ResolvedSolid) -> tuple[ResolvedSolid, ResolvedSolid | None]:
+def apply_column_top(post: Post,
+                     solid: ResolvedSolid) -> tuple[ResolvedSolid, ResolvedSolid | None]:
     """The post's solid with its turned body, and its bead solid (``None`` without a bead)."""
     top = post.top
     section = cross_section(post.size)

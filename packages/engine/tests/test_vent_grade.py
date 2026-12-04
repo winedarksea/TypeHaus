@@ -51,8 +51,9 @@ def test_catlin_vents_all_pass_the_code_check(catlin_model_ro) -> None:
     findings = _grade(catlin_model_ro)
     # includes powder basin and local kitchen protecting vents, and since 2026-11-01 the
     # five trap-arm risers in plan/mep_vent_tees.py, and since 2026-11-02 the C6-E7 vent tees,
-    # and since 2026-11-05 the BATH2 tub's and the suite lav's and tub's
-    assert len(findings) == 31
+    # and since 2026-11-05 the BATH2 tub's and the suite lav's and tub's, and since 2026-12-01
+    # the washer standpipe's (PR-M-WASH-VENT)
+    assert len(findings) == 32
     assert all(f.result is Result.PASS for f in findings)
     assert all(f.code_ref == "MN Plumbing Code (ch. 4714) 905.1" for f in findings)
 
@@ -120,7 +121,7 @@ def test_four_runs_clear_the_house_grade(catlin_model_ro) -> None:
         "PR-A-STUBATH-WC-VENT", "PR-S-VANITY-VENT", "PR-S-BATH1-LAV-VENT",
         "PR-S-SUITEBATH-WC-VENT", "PR-S-SUITEBATH-LAV-VENT",
         "PR-S-BATH1-WC-VENT", "PR-S-BATH1-SH-VENT",
-        "PR-A-STUBATH-SH-TEE"}
+        "PR-A-STUBATH-SH-TEE", "PR-M-WASH-VENT"}
     assert '1.518"/ft' in _for(findings, "PR-B-BATH-VENT").message
     assert '0.097"/ft' in _for(findings, "PR-A-STUBATH-VENT").message
     assert _for(findings, "PR-A-BAR-VENT").message.startswith("ADVISORY — ")

@@ -20,7 +20,8 @@ SINK_ADAPTER_X_IN = 113.55
 # The appliance's north/front face and the basin's front interior. Fixture bodies are
 # floor-relative, so their task elevations follow the same finished walking surface.
 TASK_TARGETS_IN = (
-    (MACHINE_ADAPTER_X_IN, 253.012, MAIN_FINISHED_FLOOR_LVP.inches + 74.375 / 2),
+    # The tower stands 1 1/2" forward since 2026-12-01 (trap access), so its front is 254.512".
+    (MACHINE_ADAPTER_X_IN, 254.512, MAIN_FINISHED_FLOOR_LVP.inches + 74.375 / 2),
     (SINK_ADAPTER_X_IN, 240.0, MAIN_FINISHED_FLOOR_LVP.inches + 34.0),
 )
 # Even pitch, end spots at the bar ends (assembly sheet drawing; IKEA dimensions only the

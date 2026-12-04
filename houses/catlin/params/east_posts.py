@@ -22,19 +22,27 @@ cast-in HDG anchors and levelling nuts over an open, drained gap at the foot —
 standoff rule, no grout pad. Stainless and galvanized never share a joint.
 **kdat** (owner 2026-09-29): a 6x6 KDAT post as `PT-BW-CW`, on the same pier, an
 `ACE6Z` end cap where the glulam ends flush on it (2026-10-28) and a cast-in `CBSTQ66Z-SDS2`
-base, with a
-removable, drained PVC column wrap. The wrap is
-nonstructural and is kept clear of both the cap and standoff base.
+base, built bare but graded for its 7 1/2" PVC wrap (`design_assembly`, 2026-12-03). Its piers take
+`EAST_PIER_TOP`: a radiused edge and a beaded reveal ring.
 **cast**: the 2026-09-20 design — 12" rounds poured full height from a common −10'-2" plane,
 fixed at the base, shim pack + cast-in `HETA20Z` pair at the head.
 """
 
-from typehaus import Connector, ConnectorKind, Pad, Post, ft, pt
+from typehaus import ColumnReveal, ColumnTop, Connector, ConnectorKind, Pad, Post, ft, inch, pt
 
 from params.column_heads import CBSTQ66Z_HEAD, HETA20Z_PAIR_HEAD
 
 #: The pier top under a pinned east post: 3'-0" over `Site.grade` (−2'-10"), i.e. +0'-2".
 PIER_TOP_FT = 2 / 12
+
+#: The east piers' finished top (owner, 2026-12-03): a 1/2in radius edge and a reveal ring
+#: 3in down, a 1 x 1/4in groove cast off a strip taped in the tube, the half-round bedded in
+#: it standing 1/4in proud. The court columns keep their plain wash and drip lip.
+EAST_PIER_TOP = ColumnTop(
+    edge="radius", edge_size=inch(0.5),
+    reveal=ColumnReveal(centre_below_top=inch(3), height=inch(1), depth=inch(0.25),
+                        bead_ref="PROD-BW-PIER-BEAD", bead_width=inch(1),
+                        bead_thickness=inch(0.5), sealant_ref="PROD-BW-PIER-BEAD-SEALANT"))
 
 #: Variant-specific values only. Every uid here was minted once and must never be re-typed.
 _EAST_VARIANTS = {
@@ -59,9 +67,11 @@ _EAST_VARIANTS = {
                       "to +0ft 2in under the pinned steel east posts"),
     ),
     "kdat": dict(
-        post_size="6x6", post_assembly="POST_KDAT_WRAPPED_PVC",
+        # Built bare, designed wrapped (owner, 2026-12-03): the wind still sees the 7 1/2in
+        # jacket, so a wrap added later needs no re-check; nothing bills or draws it.
+        post_size="6x6", post_assembly="POST_KDAT", design_assembly="POST_KDAT_WRAPPED_PVC",
         # 14": the CBSTQ's 3" side cover (params/north_entry_frame.py::_PIER_SIZE).
-        pier_size="14 round",
+        pier_size="14 round", pier_top=EAST_PIER_TOP,
         piers={"RE": ("34ET0SKQAZ", "PT-BW-PE"), "RNE": ("1NKNZQCQTQ", "PT-BW-PNE")},
         moment_piers=frozenset(),
         # The header ENDS on both posts: ACE6Z end caps (ESR-2604 §3.1.3). The uids are
@@ -77,11 +87,10 @@ _EAST_VARIANTS = {
                    "nailing, HDG 16d, "
                    "with A35Z angles on the free post faces up to the glulam soffit for the "
                    "across-beam direction; CBSTQ66Z-SDS2 bases CAST INTO 14in piers PT-BW-PE / "
-                   "-PNE, tops 3ft 0in above grade, straps >= 3in from the pier edge. Each "
-                   "east post has a NONSTRUCTURAL removable PVC column wrap: leave its bottom "
-                   "OPEN above the pier wash so the 1in standoff and post end drain and can be "
-                   "inspected; vent at the top below the cap; do not fasten through a cap or "
-                   "base. Verify post MC <= 19% before closing the wrap (ESR-2604 §3.2.2)"),
+                   "-PNE, tops 3ft 0in above grade, straps >= 3in from the pier edge. The "
+                   "east posts are left BARE, but designed for a later 8x8 PVC wrap. Each east pier top takes a 1/2in radius edge and "
+                   "a reveal 3in down: a 1in x 1/4in groove cast off a strip taped inside the "
+                   "tube, then a 1in half-round bedded in polyurethane in it after the strip"),
         landing_note=("PT-BW-PE (house plane) and PT-BW-PNE (garage plane) are 14in piers "
                       "to +0ft 2in under the pinned KDAT east posts"),
     ),
@@ -169,7 +178,7 @@ def east_supports(system, *, x_ft, stations, header_soffit_ft, pack_ft, cages, h
             uid=pier_uid, tag=pier_tag, position=pt(ft(x_ft), ft(y_ft)),
             head_connector=spec["pier_head"], size=spec["pier_size"],
             height=ft(PIER_TOP_FT - pad_top_ft),
-            assembly=pier_assembly(spec["pier_size"]),
+            assembly=pier_assembly(spec["pier_size"]), top=spec.get("pier_top"),
             vertical_reinforcement=cages[spec["pier_size"]][2],
             reinforcement=cages[spec["pier_size"]][1], supported_by=pad_tag))
         pads.append(Pad(uid=pad_uid, tag=pad_tag, outline=outline(y_ft),
@@ -178,7 +187,8 @@ def east_supports(system, *, x_ft, stations, header_soffit_ft, pack_ft, cages, h
         posts.append(Post(
             uid=uid, tag=f"PT-BW-{key}", position=pt(ft(x_ft), ft(y_ft)),
             size=spec["post_size"], height=ft(header_soffit_ft - PIER_TOP_FT),
-            assembly=spec["post_assembly"], supported_by=pier_tag))
+            assembly=spec["post_assembly"], design_assembly=spec.get("design_assembly"),
+            supported_by=pier_tag))
     return posts, piers, pads
 
 

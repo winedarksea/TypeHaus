@@ -291,7 +291,9 @@ def test_an_undriven_allowance_can_never_report_an_overlap(tmp_path) -> None:
 #
 # ``finish-door-hardware-pocket-privacy`` joined on 2026-11-25: D-B-BATH, the one pocket
 # privacy door, became a 30" swing door in the bath replan.
-_DRIVES_TO_ZERO: set[str] = {"finish-door-hardware-pocket-privacy"}
+# The east posts' PVC wrap is deferred (built bare, designed wrapped, 2026-12-03).
+_DRIVES_TO_ZERO: set[str] = {"finish-door-hardware-pocket-privacy",
+                             "finish-canopy-east-pvc-column-wrap"}
 
 
 def test_catlin_drives_most_of_its_allowance_block(catlin_model, catlin_areas) -> None:

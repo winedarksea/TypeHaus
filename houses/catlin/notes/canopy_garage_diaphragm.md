@@ -40,7 +40,7 @@ Every row is under 0.92. **Amended 2026-11-23 (§12): the decks are graded at th
 | variant | above the pier | pier | end fixity |
 |---|---|---|---|
 | `steel` | HSS 4x4x1/4 A500 Gr C, 74.125" | 12" round | pinned-pinned |
-| `kdat` (built) | 6x6 KDAT, ACE6Z head, cast-in CBSTQ66Z-SDS2, PVC wrap | **14"** round (the CBSTQ's cover) | pinned-pinned |
+| `kdat` (built) | 6x6 KDAT, ACE6Z head, cast-in CBSTQ66Z-SDS2, built bare, graded for its 7 1/2" PVC wrap (`Post.design_assembly`, 2026-12-03) | **14"** round (the CBSTQ's cover) | pinned-pinned |
 | `cast` | 12" round, full height, one pour, base -10'-2" | none | fixed base |
 
 ## 2. The demand the canopy delivers (oracles `roof_lateral.py`)

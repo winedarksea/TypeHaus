@@ -30,6 +30,7 @@ from typehaus.model.braces import SlatBrace, StrapBrace
 from typehaus.model.built_in_bench import BuiltInBenchSpec
 from typehaus.model.bypass_door import BypassDoorSpec
 from typehaus.model.clear_zones import ClearZone
+from typehaus.model.column_top import ColumnReveal, ColumnTop
 from typehaus.model.concrete_materials import AsrSpec, CementSpec, ScmFractions
 from typehaus.model.curtain_track import CurtainStack, CurtainTrackSpec
 from typehaus.model.diaphragm_attachment import (
@@ -212,7 +213,6 @@ from typehaus.model.project import Building, Project, Site, Storey
 from typehaus.model.published_cladding import PublishedCladdingLoad
 from typehaus.model.published_web import PublishedWebOpenings
 from typehaus.model.raceway_cables import RacewayCable
-from typehaus.model.column_top import ColumnReveal, ColumnTop
 from typehaus.model.rebar import BarSpec, HookConfinement, ReinforcementSpec, RibLayout
 from typehaus.model.refs import (
     Arch,

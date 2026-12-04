@@ -607,6 +607,10 @@ class Post(Element):
     #: quoted from the maker's document. Read by ``engineering/column_head_joint.py``; ``None``
     #: on a column that is no lateral system, and INCOMPLETE on one that is.
     head_connector: HeadConnector | None = None
+    #: An assembly the post is DESIGNED to wear but is not built with (a deferred wrap): the
+    #: wind face is read off it (``engineering/roof_lateral.drag_width_ft``); nothing draws
+    #: or bills it, which ``assembly`` alone still does.
+    design_assembly: str | None = None
     #: A cast round post's finished top edge and reveal ring (``resolve/column_top.py``).
     top: ColumnTop | None = None
 

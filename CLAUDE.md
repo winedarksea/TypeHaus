@@ -230,6 +230,9 @@ a release or for exhaustive local verification.
 - **A pitched cross-section is `FramedMember.section_ring`**: a ring in the run's
   (left-normal, up) frame that `member_solid` sweeps (the formed drip edge). The box fields
   only bound it; every emitter and the viewer read the sweep.
+- **A round post's top is `Post.top`** (`ColumnTop`: edge radius/chamfer, a `ColumnReveal` groove
+  and optional half-round bead): `resolve/column_top.py` turns the post into a revolved `body_mesh`
+  on the outline's `COLUMN_FACETS` and the bead into a `column_bead` solid, billed in `[column_trim]`.
 - **Wall mounts are hosted** (decision #83): a `WallAttachment` and no `position`. Read a
   placeable's plan point through `resolve/placeables.placed_xy`, never `.position`.
 - **Equipment collides** (decision #84): only an authored relation pardons a contact.

@@ -191,13 +191,16 @@ def _member_station_ft(plan: Any, tag: str, axis: str) -> float | None:
 
 def drag_width_ft(ctx: EngineeringContext, post: Any) -> float:
     """The face the wind sees: the section plus twice every non-structural layer of the
-    post's assembly (a jacket and its cavity), not the bare core."""
+    post's assembly (a jacket and its cavity), not the bare core. A ``design_assembly`` (a
+    deferred wrap) is read in its place, so the post is graded for the finish it may wear."""
     from typehaus.model.enums import LayerFunction
     from typehaus.resolve.framing.profiles import cross_section
 
     core = (cross_section(post.size).width_m or 0.0) / _M_PER_FT
-    assembly = (ctx.plan.library.resolve_assembly(post.assembly)
-                if getattr(post, "assembly", None) else None)
+    tag = getattr(post, "design_assembly", None) or getattr(post, "assembly", None)
+    assembly = ctx.plan.library.resolve_assembly(tag) if tag else None
+    if tag and assembly is None and getattr(post, "design_assembly", None):
+        raise ValueError(f"{post.tag}: design_assembly {tag!r} names no assembly")
     extra = sum(layer.thickness.inches for layer in getattr(assembly, "layers", ())
                 if layer.function is not LayerFunction.STRUCTURE) / 12.0
     return core + 2.0 * extra

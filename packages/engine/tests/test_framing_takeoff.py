@@ -293,6 +293,8 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
                         "equipment_hangers",
                         # Metal-wall penetrations and mounts (#142).
                         "wall_penetrations",
+                        # A round column's reveal bead and bed (Post.top).
+                        "column_trim",
                         # The species-wood rollup (hardwood pass).
                         "wood_surfaces",
                         # Edge trim by the lineal foot: the fascia/soffit/flashing family,

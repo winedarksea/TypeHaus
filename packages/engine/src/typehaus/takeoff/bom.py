@@ -17,6 +17,7 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.anchors import sill_gasket_rows
 from typehaus.takeoff.backup_calc import backup_runtime_summary
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
+from typehaus.takeoff.column_trim import column_trim_takeoff
 from typehaus.takeoff.countertops import countertop_takeoff
 from typehaus.takeoff.data import data_device_schedule, data_raceway_takeoff, poe_budget
 from typehaus.takeoff.device_boxes import device_box_takeoff
@@ -94,7 +95,6 @@ from typehaus.takeoff.steel import steel_members_takeoff
 from typehaus.takeoff.track_lighting import track_lighting_materials
 from typehaus.takeoff.trim_paint import trim_paint_rows
 from typehaus.takeoff.wall_penetrations import wall_penetration_takeoff
-from typehaus.takeoff.column_trim import column_trim_takeoff
 from typehaus.takeoff.wall_structure import wall_structure_takeoff
 from typehaus.takeoff.wood_surfaces import wood_surfaces_takeoff
 
