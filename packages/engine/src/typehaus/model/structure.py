@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Literal
 
 from typehaus.model.base import Element, HausModel
+from typehaus.model.column_top import ColumnTop
 from typehaus.model.drain_column import DrainColumn
 from typehaus.model.elements import Wall
 from typehaus.model.enums import ConnectorKind, RailingKind
@@ -606,6 +607,8 @@ class Post(Element):
     #: quoted from the maker's document. Read by ``engineering/column_head_joint.py``; ``None``
     #: on a column that is no lateral system, and INCOMPLETE on one that is.
     head_connector: HeadConnector | None = None
+    #: A cast round post's finished top edge and reveal ring (``resolve/column_top.py``).
+    top: ColumnTop | None = None
 
 
 @register_element

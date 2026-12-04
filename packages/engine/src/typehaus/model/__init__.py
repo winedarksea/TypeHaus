@@ -212,6 +212,7 @@ from typehaus.model.project import Building, Project, Site, Storey
 from typehaus.model.published_cladding import PublishedCladdingLoad
 from typehaus.model.published_web import PublishedWebOpenings
 from typehaus.model.raceway_cables import RacewayCable
+from typehaus.model.column_top import ColumnReveal, ColumnTop
 from typehaus.model.rebar import BarSpec, HookConfinement, ReinforcementSpec, RibLayout
 from typehaus.model.refs import (
     Arch,
@@ -429,6 +430,7 @@ for _name, _obj in (
     ("TrussOrder", TrussOrder),
     ("PanelEdgeBlocking", PanelEdgeBlocking),
     ("HeadConnector", HeadConnector), ("InServiceMoisture", InServiceMoisture),
+    ("ColumnTop", ColumnTop), ("ColumnReveal", ColumnReveal),
     ("Library", Library), ("PlanModel", PlanModel),
     ("BookcaseDoorSpec", BookcaseDoorSpec),
     ("Footprint2D", Footprint2D), ("CountertopHole", CountertopHole),
@@ -515,7 +517,7 @@ __all__ = [
     "ShearPanelSpec", "DiaphragmSpec", "DiaphragmDelivery", "ReceivingLine", "HeadConnector",
     "CollectorBlocking", "JointNailing", "PanelEdgeBlocking",
     "SpecifiedReaction", "TrussAppliedLoad", "TrussOrder",
-    "InServiceMoisture",
+    "InServiceMoisture", "ColumnTop", "ColumnReveal",
     "Embed", "outside_of", "inside_of", "layers", "from_node", "centered",
     "in_slab", "under_subfloor",
     "PipeRun", "PipeAccessory", "DrainCleanout", "SleevePenetration", "DuctRun", "DuctDrain",

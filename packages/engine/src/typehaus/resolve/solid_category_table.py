@@ -52,6 +52,8 @@ ROWS: tuple[C, ...] = (
       finish_group="element", material_refile="cast", supports_on_top=True, collision=_HARD),
     C("column", trade="framing", ifc_class="IfcColumn", elevation_family="body",
       finish_group="element", material_refile="cast", supports_on_top=True, collision=_HARD),
+    # The bead in a round column's reveal ring (Post.top), billed in [column_trim].
+    _trim("column_bead", trade="concrete"),
     # Routed plumbing, one category per PipeSystem.
     *(_pipe(s) for s in ("drain", "vent", "water_hot", "water_cold", "gas", "radon",
                          "sump_discharge")),

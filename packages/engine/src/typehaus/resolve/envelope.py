@@ -20,6 +20,7 @@ from typehaus.resolve.ceiling_over import (
     ceiling_decks_over,
     deck_structure_underside_m,
 )
+from typehaus.resolve.column_top import apply_column_top
 from typehaus.resolve.drain_tile import clear_of_pours, drain_tile_solids, resolved_spec
 from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.framing.solver import band_axis
@@ -658,6 +659,10 @@ def resolve_columns_and_beams(model: ResolvedModel) -> list[Finding]:
             if isinstance(element, Post):
                 solid = _resolve_post(element, storey.tag, elevation, solid_top,
                                       storey, post_drop, post_insets)
+                if element.top is not None:  # a turned round top (resolve/column_top.py)
+                    solid, bead = apply_column_top(element, solid)
+                    if bead is not None:
+                        model.solids.append(bead)
                 model.solids.append(solid)
                 # A post can bear on another post — a 6x6 standing on the concrete pier that
                 # lifts it clear of the ground. Publishing each resolved top as we go is what
