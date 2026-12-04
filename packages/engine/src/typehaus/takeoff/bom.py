@@ -94,6 +94,7 @@ from typehaus.takeoff.steel import steel_members_takeoff
 from typehaus.takeoff.track_lighting import track_lighting_materials
 from typehaus.takeoff.trim_paint import trim_paint_rows
 from typehaus.takeoff.wall_penetrations import wall_penetration_takeoff
+from typehaus.takeoff.column_trim import column_trim_takeoff
 from typehaus.takeoff.wall_structure import wall_structure_takeoff
 from typehaus.takeoff.wood_surfaces import wood_surfaces_takeoff
 
@@ -215,6 +216,8 @@ def bill_of_materials(
         "cladding_trim": cladding_trim_takeoff(model),
         # Metal-wall sleeves, boots, inlets, blocks and strut (#142).
         "wall_penetrations": wall_penetration_takeoff(model),
+        # The bead in a round column's reveal ring and its bed (Post.top).
+        "column_trim": column_trim_takeoff(model),
         # Joist/beam tape by the foot of member it covers. Neither `framing` (sticks by
         # profile, house-wide) nor `structural_solids` (beams by the yard) can address
         # "the two garden decks' joists", so nothing could bill the membrane that keeps

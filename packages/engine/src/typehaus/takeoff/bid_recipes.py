@@ -127,6 +127,7 @@ SHAPES: dict[str, Shape] = {
     "duct_supports": Shape("Duct hangers, by the piece"),
     "equipment_hangers": Shape("Equipment trapeze rod, strut and lags"),
     "wall_penetrations": Shape("Metal-wall sleeves, boots, inlets, blocks and strut"),
+    "column_trim": Shape("Column reveal bead by the stick, its sealant by the tube"),
     "duct_sealing": Shape("Duct mastic and tape, by the container"),
     "placeables": Shape("Fixtures, devices and equipment, by model"),
     "floor_heat": Shape("Radiant floor heat cable"),
@@ -207,7 +208,7 @@ RECIPES: dict[str, Recipe] = {
                        "the cast columns, the reinforcing steel, the cast-in anchors and "
                        "sleeves, and the foam board set with the forms and under the slabs.",
                        ("concrete", "wall_structure", "reinforcement", "hardware",
-                        "envelope_layers", "allowances"),
+                        "envelope_layers", "column_trim", "allowances"),
                        ("S-100", "S-101", "A-301")),
     "masonry": Recipe("Masonry", "Brick veneer and the fireplace wythe, by the yard.",
                       ("wall_structure", "construction_returns"), ("A-201", "A-301")),
