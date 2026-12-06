@@ -55,6 +55,7 @@ from typehaus.resolve.coatings import is_coating
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals, slice_part
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.resolve.roof_geometry import roof_plane_z
+from typehaus.resolve.roof_linings import SLOPED_CEILING_CATEGORY
 from typehaus.resolve.slab_layers import FINISH_CATEGORY as SLAB_FINISH_CATEGORY
 from typehaus.resolve.solid_categories import in_slab_family
 
@@ -111,8 +112,10 @@ def build_section(model: ResolvedModel, view: Slice, joints=None,
     for solid in model.solids:
         # A marker for a part billed elsewhere is not a thing the section cuts through: a
         # 1/4" tie in a wall cut is noise, and drawing it would move all 86 section goldens.
-        # A slab's lifted FINISH run is derived too, but it is cut material (a Corian top).
-        if solid.derived and solid.category != SLAB_FINISH_CATEGORY:
+        # A slab's lifted FINISH run is derived too, but it is cut material (a Corian top),
+        # and so is a rafter roof's sloped ceiling board (its fill is the roof cut's).
+        if solid.derived and solid.category not in (SLAB_FINISH_CATEGORY,
+                                                    SLOPED_CEILING_CATEGORY):
             continue
         if sheet_cuts is not None and solid.category in sheet_metal.SHEET_SOLID_CATEGORIES:
             sheet_cuts += sheet_metal.solid_sheet_cuts(model, solid, plane)
@@ -138,7 +141,8 @@ def build_section(model: ResolvedModel, view: Slice, joints=None,
     # structure is not drawn twice. Without the rafters a plain building section would show
     # a roof stack floating over nothing.
     _emit_member_cuts(b, model, plane, crop,
-                      walls_and_floors=joints is not None or is_detail, sheet_cuts=sheet_cuts)
+                      walls_and_floors=joints is not None or is_detail, sheet_cuts=sheet_cuts,
+                      stand_in_beyond=bool(joints is not None and joints.stand_in_beyond))
     sheet_metal.emit_sheet_cuts(b, sheet_cuts or [], crop, scale)
     if joints is not None:
         b.extend(list(joints.treatments))
@@ -174,6 +178,15 @@ def build_center_section(model: ResolvedModel) -> Scene:
     # A section through "the building" is a section through the DWELLING. A house that
     # declares no buildings has one implicit dwelling holding every storey, which is the
     # whole-model behaviour this had before the list was bolted on.
+    scene = build_annotated_section(model, center_section_view(model))
+    # The platform stud stack the section draws, as the framer cuts it (decision #110).
+    from typehaus.emit.draw.stud_stack_note import stud_stack_notes
+
+    return scene.model_copy(update={"notes": scene.notes + stud_stack_notes(model)})
+
+
+def center_section_view(model: ResolvedModel) -> Slice:
+    """The house-centre cut A-301 draws: an ``x`` cut at the dwelling walls' mid ``y``."""
     plan = model.plan
     dwelling = {storey.tag for building in plan.buildings() if building.kind == "dwelling"
                 for storey in plan.storeys_of(building.tag)}
@@ -181,13 +194,15 @@ def build_center_section(model: ResolvedModel) -> Scene:
     stations = [coordinate for wall in house_walls
                 for coordinate in (wall.axis[0][1], wall.axis[1][1])]
     station = (min(stations) + max(stations)) / 2.0 if stations else 0.0
-    view = Slice(uid="RNDSEC00001", tag="SECTION-HOUSE-CENTER", kind=SliceKind.SECTION,
+    return Slice(uid="RNDSEC00001", tag="SECTION-HOUSE-CENTER", kind=SliceKind.SECTION,
                  cut_origin=pt(m(0), m(station)), cut_direction="x")
-    scene = build_annotated_section(model, view)
-    # The platform stud stack the section draws, as the framer cuts it (decision #110).
-    from typehaus.emit.draw.stud_stack_note import stud_stack_notes
 
-    return scene.model_copy(update={"notes": scene.notes + stud_stack_notes(model)})
+
+def section_plane(view: Slice) -> CutPlane:
+    """A section ``Slice``'s cut plane."""
+    axis = view.cut_direction or "x"
+    origin = view.cut_origin.xy_m
+    return CutPlane(axis=axis, station_m=origin[1] if axis == "x" else origin[0])
 
 
 def build_annotated_section(model: ResolvedModel, view: Slice,
@@ -206,9 +221,7 @@ def build_annotated_section(model: ResolvedModel, view: Slice,
     fragment with no storey ladder to hang off and no ground within a hundred feet of its
     crop, which is what the docstring on :func:`build_center_section` has always said.
     """
-    plane = CutPlane(axis=view.cut_direction or "x",
-                     station_m=(view.cut_origin.xy_m[1] if (view.cut_direction or "x") == "x"
-                                else view.cut_origin.xy_m[0]))
+    plane = section_plane(view)
     crop = None
     if view.crop is not None:
         crop = (view.crop[0].xy_m, view.crop[1].xy_m)

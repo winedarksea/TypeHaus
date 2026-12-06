@@ -4238,10 +4238,10 @@
 "28170ef43e97"
 ],
 "geometry/03GPR9ZAA5/layer:gwb-int-tee-2": [
-7.6581,
+7.629525,
 8.036602,
 6,
-"f83b9ab856d1"
+"a851f689d305"
 ],
 "geometry/03GPR9ZAA5/layer:outer-girt": [
 6.096,
@@ -7861,6 +7861,12 @@
 20,
 "5c84d168f1d7"
 ],
+"geometry/3TKS0Y8EH7/layer:gwb-a-tee-1": [
+7.629525,
+7.6581,
+6,
+"3aa333ed8430"
+],
 "geometry/3TKS0Y8EH7/layer:gwb-b": [
 6.096,
 7.6581,
@@ -10821,21 +10827,21 @@
 ],
 "geometry/9WC345CCP1/layer:gwb-a": [
 6.096,
-7.6581,
+7.629525,
 20,
-"d2a48c2f0a1c"
+"d062835ced9a"
 ],
 "geometry/9WC345CCP1/layer:gwb-b": [
 6.096,
-7.6581,
+7.629525,
 20,
-"d2a48c2f0a1c"
+"d062835ced9a"
 ],
 "geometry/9WC345CCP1/layer:stud": [
 6.096,
-7.6581,
+7.629525,
 20,
-"d2a48c2f0a1c"
+"d062835ced9a"
 ],
 "geometry/9WC345CCP1::framing/member:plate-bottom": [
 6.11505,
@@ -10844,16 +10850,16 @@
 "8a5317cb78c0"
 ],
 "geometry/9WC345CCP1::framing/member:plate-top-0": [
-7.62,
-7.6581,
+7.591425,
+7.629525,
 8,
-"cc8a3eede91d"
+"5a943983aeda"
 ],
 "geometry/9WC345CCP1::framing/member:plate-top-1": [
-7.5819,
-7.62,
+7.553325,
+7.591425,
 8,
-"8b0a013cad88"
+"1a12a63c498e"
 ],
 "geometry/9WC345CCP1::framing/member:roughhead-0": [
 7.42315,
@@ -10869,75 +10875,75 @@
 ],
 "geometry/9WC345CCP1::framing/member:stud-000": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-001": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-002": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-003": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-004": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-005": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-006": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-007": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-008": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-009": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-010": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WC345CCP1::framing/member:stud-011": [
 6.15315,
-7.5819,
+7.553325,
 8,
-"c8590d9eb9b0"
+"6859508af06a"
 ],
 "geometry/9WYCKYE6FK-box-support/body": [
 7.319772,
@@ -20114,10 +20120,10 @@
 "1757c99e75e3"
 ],
 "geometry/CAW105AAAA/layer:gwb-int-tee-1": [
-7.6581,
+7.629525,
 8.014377,
 6,
-"4ff0f59e8c79"
+"6afe915ae35c"
 ],
 "geometry/CAW105AAAA/layer:outer-girt": [
 6.096,
@@ -20618,10 +20624,10 @@
 "15040319daba"
 ],
 "geometry/CAW113AAAA::framing/member:plate-raked-1": [
-8.131175,
+8.175625,
 8.804275,
 8,
-"9ff969420ef0"
+"a2aa30f04e4b"
 ],
 "geometry/CAW113AAAA::framing/member:stud-000": [
 6.15315,
@@ -75428,10 +75434,10 @@
 "8f8b0b0c61b6"
 ],
 "geometry/P8A4BWAL02::framing/member:plate-raked-1": [
-6.8087875,
-8.169275,
+6.8532375,
+8.213725,
 8,
-"58f768951427"
+"b089c1304ba7"
 ],
 "geometry/P8A4BWAL02::framing/member:stud-000": [
 6.15315,
@@ -75519,9 +75525,9 @@
 ],
 "geometry/P8A4CWAL04::framing/member:plate-raked-1": [
 6.1341,
-6.8468875,
+6.8913375,
 8,
-"c002f00a2cfc"
+"d29851d24ac4"
 ],
 "geometry/P8A4CWAL04::framing/member:stud-000": [
 6.15315,
@@ -75543,27 +75549,27 @@
 ],
 "geometry/P8A4EWAL03/layer:gwb-a": [
 6.096,
-6.9072125,
+6.8786375,
 6,
-"3dcef26ccc1f"
+"dbe3f5577d2d"
 ],
 "geometry/P8A4EWAL03/layer:gwb-b": [
 6.096,
-6.9072125,
+6.8786375,
 6,
-"3dcef26ccc1f"
+"dbe3f5577d2d"
 ],
 "geometry/P8A4EWAL03/layer:stud": [
 6.096,
-6.9072125,
+6.8786375,
 6,
-"3dcef26ccc1f"
+"dbe3f5577d2d"
 ],
 "geometry/P8A4EWAL03::framing/member:corner-start": [
 6.15315,
-6.8310125,
+6.8024375,
 8,
-"6eaea69ab389"
+"0c8dd7379c71"
 ],
 "geometry/P8A4EWAL03::framing/member:plate-bottom": [
 6.11505,
@@ -75572,52 +75578,52 @@
 "8a5317cb78c0"
 ],
 "geometry/P8A4EWAL03::framing/member:plate-top-0": [
-6.8691125,
-6.9072125,
+6.8405375,
+6.8786375,
 8,
-"fd5a1e423ab8"
+"e7905f3f341a"
 ],
 "geometry/P8A4EWAL03::framing/member:plate-top-1": [
-6.8310125,
-6.8691125,
+6.8024375,
+6.8405375,
 8,
-"957f17fffb7c"
+"89e22dc688e9"
 ],
 "geometry/P8A4EWAL03::framing/member:stud-000": [
 6.15315,
-6.8310125,
+6.8024375,
 8,
-"6eaea69ab389"
+"0c8dd7379c71"
 ],
 "geometry/P8A4EWAL03::framing/member:stud-001": [
 6.15315,
-6.8310125,
+6.8024375,
 8,
-"6eaea69ab389"
+"0c8dd7379c71"
 ],
 "geometry/P8A4WWAL01/layer:gwb-a": [
 6.096,
-8.2296,
+8.201025,
 6,
-"092d198c9908"
+"1d5686159b6b"
 ],
 "geometry/P8A4WWAL01/layer:gwb-b": [
 6.096,
-8.2296,
+8.201025,
 6,
-"092d198c9908"
+"1d5686159b6b"
 ],
 "geometry/P8A4WWAL01/layer:stud": [
 6.096,
-8.2296,
+8.201025,
 6,
-"092d198c9908"
+"1d5686159b6b"
 ],
 "geometry/P8A4WWAL01::framing/member:corner-start": [
 6.15315,
-8.1534,
+8.124825,
 8,
-"bdcf7f12e883"
+"496762cf56fc"
 ],
 "geometry/P8A4WWAL01::framing/member:plate-bottom": [
 6.11505,
@@ -75626,28 +75632,28 @@
 "8a5317cb78c0"
 ],
 "geometry/P8A4WWAL01::framing/member:plate-top-0": [
-8.1915,
-8.2296,
+8.162925,
+8.201025,
 8,
-"2e181f023364"
+"2d9ab068ad8f"
 ],
 "geometry/P8A4WWAL01::framing/member:plate-top-1": [
-8.1534,
-8.1915,
+8.124825,
+8.162925,
 8,
-"46f164696111"
+"7a576bc7412c"
 ],
 "geometry/P8A4WWAL01::framing/member:stud-000": [
 6.15315,
-8.1534,
+8.124825,
 8,
-"bdcf7f12e883"
+"496762cf56fc"
 ],
 "geometry/P8A4WWAL01::framing/member:stud-001": [
 6.15315,
-8.1534,
+8.124825,
 8,
-"bdcf7f12e883"
+"496762cf56fc"
 ],
 "geometry/P8A9ADNE6N-run/body": [
 0.41275,
@@ -78122,10 +78128,10 @@
 "5d7d8c1c3ae0"
 ],
 "geometry/REREWJKFAZ::framing/member:plate-raked-1": [
-7.559675,
+7.489825,
 8.804275,
 8,
-"7c01e2a883b5"
+"a8f42f7608ae"
 ],
 "geometry/REREWJKFAZ::framing/member:stud-000": [
 6.15315,
@@ -78422,10 +78428,10 @@
 "45a77def4014"
 ],
 "geometry/RV6PJZ6WWM/layer:gwb-a-tee-1": [
-7.6581,
+7.629525,
 7.680325,
 6,
-"93fabe1b1fd9"
+"66a30c0d5166"
 ],
 "geometry/RV6PJZ6WWM/layer:gwb-b": [
 6.096,
@@ -85599,27 +85605,27 @@
 ],
 "geometry/ZEF56D047J/layer:bath-furring": [
 6.096,
-7.60095,
+7.559675,
 6,
-"462e6714f845"
+"bd788791e091"
 ],
 "geometry/ZEF56D047J/layer:gwb-a": [
 6.096,
-7.60095,
+7.559675,
 6,
-"462e6714f845"
+"bd788791e091"
 ],
 "geometry/ZEF56D047J/layer:gwb-b": [
 6.096,
-7.60095,
+7.559675,
 6,
-"462e6714f845"
+"bd788791e091"
 ],
 "geometry/ZEF56D047J/layer:stud": [
 6.096,
-7.60095,
+7.559675,
 6,
-"462e6714f845"
+"bd788791e091"
 ],
 "geometry/ZEF56D047J::framing/member:backing-0-000": [
 6.930898,
@@ -85634,76 +85640,76 @@
 "8a5317cb78c0"
 ],
 "geometry/ZEF56D047J::framing/member:plate-top-0": [
-7.56285,
-7.60095,
+7.521575,
+7.559675,
 8,
-"ef59361a45d8"
+"c48f774de694"
 ],
 "geometry/ZEF56D047J::framing/member:plate-top-1": [
-7.52475,
-7.56285,
+7.483475,
+7.521575,
 8,
-"c19148ade521"
+"cc45bdcae0d4"
 ],
 "geometry/ZEF56D047J::framing/member:strapping-bath-furring-000": [
 6.096,
-7.60095,
+7.559675,
 8,
-"956a425ffabf"
+"1d6bb46c47e4"
 ],
 "geometry/ZEF56D047J::framing/member:strapping-bath-furring-001": [
 6.096,
-7.60095,
+7.559675,
 8,
-"956a425ffabf"
+"1d6bb46c47e4"
 ],
 "geometry/ZEF56D047J::framing/member:strapping-bath-furring-002": [
 6.096,
-7.60095,
+7.559675,
 8,
-"956a425ffabf"
+"1d6bb46c47e4"
 ],
 "geometry/ZEF56D047J::framing/member:strapping-bath-furring-003": [
 6.096,
-7.60095,
+7.559675,
 8,
-"956a425ffabf"
+"1d6bb46c47e4"
 ],
 "geometry/ZEF56D047J::framing/member:strapping-bath-furring-004": [
 6.096,
-7.60095,
+7.559675,
 8,
-"956a425ffabf"
+"1d6bb46c47e4"
 ],
 "geometry/ZEF56D047J::framing/member:stud-000": [
 6.15315,
-7.52475,
+7.483475,
 8,
-"f2740152cbf7"
+"e58063f49003"
 ],
 "geometry/ZEF56D047J::framing/member:stud-001": [
 6.15315,
-7.52475,
+7.483475,
 8,
-"f2740152cbf7"
+"e58063f49003"
 ],
 "geometry/ZEF56D047J::framing/member:stud-002": [
 6.15315,
-7.52475,
+7.483475,
 8,
-"f2740152cbf7"
+"e58063f49003"
 ],
 "geometry/ZEF56D047J::framing/member:stud-003": [
 6.15315,
-7.52475,
+7.483475,
 8,
-"f2740152cbf7"
+"e58063f49003"
 ],
 "geometry/ZEF56D047J::framing/member:stud-004": [
 6.15315,
-7.52475,
+7.483475,
 8,
-"f2740152cbf7"
+"e58063f49003"
 ],
 "geometry/ZG0Q6KGNXB/layer:brick": [
 -0.3413125,
@@ -88395,16 +88401,16 @@
 "d5a76636d650"
 ],
 "member/9WC345CCP1/plate-top-0": [
-7.62,
-7.6581,
+7.591425,
+7.629525,
 2,
-"54e3a6781264"
+"8f2619b089fa"
 ],
 "member/9WC345CCP1/plate-top-1": [
-7.5819,
-7.62,
+7.553325,
+7.591425,
 2,
-"1b79936dca67"
+"ef2db837d4c3"
 ],
 "member/9WC345CCP1/roughhead-0": [
 7.42315,
@@ -88420,75 +88426,75 @@
 ],
 "member/9WC345CCP1/stud-000": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-001": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-002": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-003": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-004": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-005": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-006": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-007": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-008": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-009": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-010": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/9WC345CCP1/stud-011": [
 6.15315,
-7.5819,
+7.553325,
 2,
-"0cd6874677e2"
+"e23d7b609362"
 ],
 "member/A5K4RVWPWW/frame-support-D-M-PANTRY-start": [
 0.05715,
@@ -95253,10 +95259,10 @@
 "cc7ef4be67ca"
 ],
 "member/CAW113AAAA/plate-raked-1": [
-8.131175,
+8.175625,
 8.804275,
 4,
-"5d85efeb4304"
+"6e5ed08ced90"
 ],
 "member/CAW113AAAA/stud-000": [
 6.15315,
@@ -122547,10 +122553,10 @@
 "bcf86f2a5c61"
 ],
 "member/P8A4BWAL02/plate-raked-1": [
-6.8087875,
-8.169275,
+6.8532375,
+8.213725,
 4,
-"8f5fcdc9af31"
+"d35a481414ee"
 ],
 "member/P8A4BWAL02/stud-000": [
 6.15315,
@@ -122620,9 +122626,9 @@
 ],
 "member/P8A4CWAL04/plate-raked-1": [
 6.1341,
-6.8468875,
+6.8913375,
 4,
-"855823e02ad2"
+"02fef241e2c2"
 ],
 "member/P8A4CWAL04/stud-000": [
 6.15315,
@@ -122644,9 +122650,9 @@
 ],
 "member/P8A4EWAL03/corner-start": [
 6.15315,
-6.8310125,
+6.8024375,
 2,
-"5cedefb8ed5d"
+"b77ca0c8b2ea"
 ],
 "member/P8A4EWAL03/plate-bottom": [
 6.11505,
@@ -122655,34 +122661,34 @@
 "d5a76636d650"
 ],
 "member/P8A4EWAL03/plate-top-0": [
-6.8691125,
-6.9072125,
+6.8405375,
+6.8786375,
 2,
-"8b0c42e12063"
+"cb5f21e81fb9"
 ],
 "member/P8A4EWAL03/plate-top-1": [
-6.8310125,
-6.8691125,
+6.8024375,
+6.8405375,
 2,
-"8cf300187f2f"
+"6ae157e8500b"
 ],
 "member/P8A4EWAL03/stud-000": [
 6.15315,
-6.8310125,
+6.8024375,
 2,
-"5cedefb8ed5d"
+"b77ca0c8b2ea"
 ],
 "member/P8A4EWAL03/stud-001": [
 6.15315,
-6.8310125,
+6.8024375,
 2,
-"5cedefb8ed5d"
+"b77ca0c8b2ea"
 ],
 "member/P8A4WWAL01/corner-start": [
 6.15315,
-8.1534,
+8.124825,
 2,
-"e16c67d8ee2e"
+"86ba094b4986"
 ],
 "member/P8A4WWAL01/plate-bottom": [
 6.11505,
@@ -122691,28 +122697,28 @@
 "d5a76636d650"
 ],
 "member/P8A4WWAL01/plate-top-0": [
-8.1915,
-8.2296,
+8.162925,
+8.201025,
 2,
-"ae057e9863db"
+"fe26fec960b4"
 ],
 "member/P8A4WWAL01/plate-top-1": [
-8.1534,
-8.1915,
+8.124825,
+8.162925,
 2,
-"42c9bae44c03"
+"4759bbe22998"
 ],
 "member/P8A4WWAL01/stud-000": [
 6.15315,
-8.1534,
+8.124825,
 2,
-"e16c67d8ee2e"
+"86ba094b4986"
 ],
 "member/P8A4WWAL01/stud-001": [
 6.15315,
-8.1534,
+8.124825,
 2,
-"e16c67d8ee2e"
+"86ba094b4986"
 ],
 "member/Q3ZJD83QVD/bearing-block-0-000": [
 -0.301625,
@@ -123621,10 +123627,10 @@
 "2b764b087e1c"
 ],
 "member/REREWJKFAZ/plate-raked-1": [
-7.559675,
+7.489825,
 8.804275,
 4,
-"2a58fed5de8d"
+"43f92147fdc9"
 ],
 "member/REREWJKFAZ/stud-000": [
 6.15315,
@@ -126033,76 +126039,76 @@
 "d5a76636d650"
 ],
 "member/ZEF56D047J/plate-top-0": [
-7.56285,
-7.60095,
+7.521575,
+7.559675,
 2,
-"127a88aed890"
+"1e30678e23d4"
 ],
 "member/ZEF56D047J/plate-top-1": [
-7.52475,
-7.56285,
+7.483475,
+7.521575,
 2,
-"fbe0e10c3fa9"
+"8df8b7f686df"
 ],
 "member/ZEF56D047J/strapping-bath-furring-000": [
 6.096,
-7.60095,
+7.559675,
 2,
-"febd9d497982"
+"5fc2f9165fe4"
 ],
 "member/ZEF56D047J/strapping-bath-furring-001": [
 6.096,
-7.60095,
+7.559675,
 2,
-"febd9d497982"
+"5fc2f9165fe4"
 ],
 "member/ZEF56D047J/strapping-bath-furring-002": [
 6.096,
-7.60095,
+7.559675,
 2,
-"febd9d497982"
+"5fc2f9165fe4"
 ],
 "member/ZEF56D047J/strapping-bath-furring-003": [
 6.096,
-7.60095,
+7.559675,
 2,
-"febd9d497982"
+"5fc2f9165fe4"
 ],
 "member/ZEF56D047J/strapping-bath-furring-004": [
 6.096,
-7.60095,
+7.559675,
 2,
-"febd9d497982"
+"5fc2f9165fe4"
 ],
 "member/ZEF56D047J/stud-000": [
 6.15315,
-7.52475,
+7.483475,
 2,
-"46735d46508f"
+"e0efe10ced2b"
 ],
 "member/ZEF56D047J/stud-001": [
 6.15315,
-7.52475,
+7.483475,
 2,
-"46735d46508f"
+"e0efe10ced2b"
 ],
 "member/ZEF56D047J/stud-002": [
 6.15315,
-7.52475,
+7.483475,
 2,
-"46735d46508f"
+"e0efe10ced2b"
 ],
 "member/ZEF56D047J/stud-003": [
 6.15315,
-7.52475,
+7.483475,
 2,
-"46735d46508f"
+"e0efe10ced2b"
 ],
 "member/ZEF56D047J/stud-004": [
 6.15315,
-7.52475,
+7.483475,
 2,
-"46735d46508f"
+"e0efe10ced2b"
 ],
 "mount_blocks/MB-CN-A-LEADER-E1/z0_m": 1.4351,
 "mount_blocks/MB-CN-A-LEADER-E1/z1_m": 1.6129,
@@ -137959,10 +137965,10 @@
 "wall_penetrations/WP-VR-M-STACK-4in-vent-W-A-N2/z_m": 7.2136,
 "wall_penetrations/WP-VR-M-STACK-radon-W-A-N2/z_m": 7.2136,
 "walls/W-A-BA-E/plate_seat_z_m": 6.11505,
-"walls/W-A-BA-E/top_z0_m": 7.6581,
-"walls/W-A-BA-E/top_z1_m": 7.6581,
+"walls/W-A-BA-E/top_z0_m": 7.629525,
+"walls/W-A-BA-E/top_z1_m": 7.629525,
 "walls/W-A-BA-E/z0_m": 6.096,
-"walls/W-A-BA-E/z1_m": 7.6581,
+"walls/W-A-BA-E/z1_m": 7.629525,
 "walls/W-A-BATH-S/plate_seat_z_m": 6.11505,
 "walls/W-A-BATH-S/top_z0_m": 7.60095,
 "walls/W-A-BATH-S/top_z1_m": 8.8773,
@@ -138033,20 +138039,20 @@
 "walls/W-A-SN-EAST/z0_m": 6.096,
 "walls/W-A-SN-EAST/z1_m": 6.9072125,
 "walls/W-A-SN-ER/plate_seat_z_m": 6.11505,
-"walls/W-A-SN-ER/top_z0_m": 6.9072125,
-"walls/W-A-SN-ER/top_z1_m": 6.9072125,
+"walls/W-A-SN-ER/top_z0_m": 6.8786375,
+"walls/W-A-SN-ER/top_z1_m": 6.8786375,
 "walls/W-A-SN-ER/z0_m": 6.096,
-"walls/W-A-SN-ER/z1_m": 6.9072125,
+"walls/W-A-SN-ER/z1_m": 6.8786375,
 "walls/W-A-SN-REAR/plate_seat_z_m": 6.11505,
 "walls/W-A-SN-REAR/top_z0_m": 8.2296,
 "walls/W-A-SN-REAR/top_z1_m": 6.9072125,
 "walls/W-A-SN-REAR/z0_m": 6.096,
 "walls/W-A-SN-REAR/z1_m": 8.2296,
 "walls/W-A-SN-WR/plate_seat_z_m": 6.11505,
-"walls/W-A-SN-WR/top_z0_m": 8.2296,
-"walls/W-A-SN-WR/top_z1_m": 8.2296,
+"walls/W-A-SN-WR/top_z0_m": 8.201025,
+"walls/W-A-SN-WR/top_z1_m": 8.201025,
 "walls/W-A-SN-WR/z0_m": 6.096,
-"walls/W-A-SN-WR/z1_m": 8.2296,
+"walls/W-A-SN-WR/z1_m": 8.201025,
 "walls/W-A-SN/plate_seat_z_m": 6.11505,
 "walls/W-A-SN/top_z0_m": 8.8773,
 "walls/W-A-SN/top_z1_m": 8.2296,
@@ -138058,10 +138064,10 @@
 "walls/W-A-STU-N/z0_m": 6.096,
 "walls/W-A-STU-N/z1_m": 7.6581,
 "walls/W-A-STU-W/plate_seat_z_m": 6.11505,
-"walls/W-A-STU-W/top_z0_m": 7.60095,
-"walls/W-A-STU-W/top_z1_m": 7.60095,
+"walls/W-A-STU-W/top_z0_m": 7.559675,
+"walls/W-A-STU-W/top_z1_m": 7.559675,
 "walls/W-A-STU-W/z0_m": 6.096,
-"walls/W-A-STU-W/z1_m": 7.60095,
+"walls/W-A-STU-W/z1_m": 7.559675,
 "walls/W-A-W1/z0_m": 6.11505,
 "walls/W-A-W1/z1_m": 6.19125,
 "walls/W-A-W1B/z0_m": 6.11505,

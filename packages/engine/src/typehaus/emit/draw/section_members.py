@@ -9,7 +9,7 @@ assembly ones.
 
 from __future__ import annotations
 
-from typehaus.emit.draw.lineweights import FAINT, PROFILE
+from typehaus.emit.draw.lineweights import FAINT, LIGHT, PROFILE
 from typehaus.emit.draw.palette import library_hatch
 from typehaus.emit.draw.scene import Hatch, Polyline
 from typehaus.emit.draw.section_clip import (
@@ -31,7 +31,7 @@ from typehaus.resolve.geometry_slice import CutPlane
 
 
 def emit_framing_cuts(b, model, hosts, plane, crop, representative_roles=(),
-                      sheet_cuts: list | None = None) -> None:
+                      sheet_cuts: list | None = None, stand_in_beyond: bool = False) -> None:
     """Slice each host's ``<uid>::framing`` element — one loop for every family of stick.
 
     ``member_solid`` is the one member solid every emitter already shares, so the cut face
@@ -42,7 +42,8 @@ def emit_framing_cuts(b, model, hosts, plane, crop, representative_roles=(),
     ``representative_roles`` names the roles that get the *nearest member* when none is cut.
     A rafter runs along the cut plane, so it draws only when one lands on the station — which
     a wall-midpoint cut rarely does, and an eave detail with no rafter in it is not an eave
-    detail. ``nearest_station`` names and tests that logic.
+    detail. ``nearest_station`` names and tests that logic. ``stand_in_beyond`` draws that
+    member as a light outline beyond the cut instead (``JointPlan.stand_in_beyond``).
     """
     from typehaus.resolve.geometry_slice import nearest_station, slice_part
 
@@ -89,8 +90,12 @@ def emit_framing_cuts(b, model, hosts, plane, crop, representative_roles=(),
                 continue
             stand_in = CutPlane(axis=plane.axis, station_m=station)
             for part in parts:
-                _emit_part_profiles(b, slice_part(part, stand_in), crop, host.uid,
-                                    part.catalog, model.plan.library)
+                if stand_in_beyond:
+                    _emit_beyond_profiles(b, slice_part(part, stand_in), crop, host.uid,
+                                          part.catalog.name)
+                else:
+                    _emit_part_profiles(b, slice_part(part, stand_in), crop, host.uid,
+                                        part.catalog, model.plan.library)
 
 
 def _trusses_by_uid(host) -> dict:
@@ -207,6 +212,16 @@ def _emit_part_profiles(b, profiles, crop, uid, catalog, library=None) -> None:
                              pattern, material)
 
 
+def _emit_beyond_profiles(b, profiles, crop, uid, tag) -> None:
+    """A stand-in member the cut misses, seen BEYOND it: a light outline, no hatch or flanges."""
+    for profile in profiles:
+        clipped = clip_polygon(profile.outline, crop)
+        if len(clipped) >= 3:
+            b.add(Polyline(points=tuple((u / M_PER_IN, z / M_PER_IN) for (u, z) in clipped),
+                           layer="A-WALL-BEYD", closed=True, lineweight=LIGHT,
+                           uid=uid, tag=tag))
+
+
 def _emit_member_profile(b, profile, crop, uid, tag, member_profile, pattern,
                          material) -> None:
     """One cut face of one member: its outline, its hatch and its flange datums."""
@@ -275,7 +290,7 @@ def _emit_raked_flanges(b, profile, crop, uid, tag, member_profile) -> None:
 
 
 def _emit_member_cuts(b, model, plane, crop, walls_and_floors=True,
-                      sheet_cuts: list | None = None) -> None:
+                      sheet_cuts: list | None = None, stand_in_beyond: bool = False) -> None:
     """Draw the framing members crossing the cut (top plates, rafters, joists).
 
     ``walls_and_floors`` is the detail-mode gate. Roof members are outside it: the roof's
@@ -288,8 +303,8 @@ def _emit_member_cuts(b, model, plane, crop, walls_and_floors=True,
         # any other. A drainage wedge used to be *synthesised* by the breezeway detail
         # vocabulary because nothing modelled it — now it is modelled, so it is cut.
         emit_framing_cuts(b, model, model.braces, plane, crop)
-    emit_framing_cuts(b, model, model.roofs, plane, crop,
-                      representative_roles=("rafter",), sheet_cuts=sheet_cuts)
+    emit_framing_cuts(b, model, model.roofs, plane, crop, representative_roles=("rafter",),
+                      sheet_cuts=sheet_cuts, stand_in_beyond=stand_in_beyond)
 
 
 def _member_flange_nodes(u0, u1, z0, z1, profile, uid, tag) -> list:

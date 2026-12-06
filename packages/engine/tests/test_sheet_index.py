@@ -145,6 +145,10 @@ def test_the_permit_set_fits_what_a_plan_checker_will_read(catlin_sheet_index):
 
     97 -> 98 on 2026-11-08: SL-D-EAVE-RIB, the eave cut along a seam. Image II's guide
     requires every exposed rib end filled, and a mid-pan cut cannot show one.
+
+    2026-12-05: derived details pack six to a shared sheet (``callouts.detail_pages``), so
+    the permit set's 28 derived sheets became 6 (88 -> 16 in the full set; 66 sheets on
+    ARCH D). The cap stays.
     """
     permit = catlin_sheet_index(sets="permit")
     assert len(permit) <= 98, [s.number for s in permit]
@@ -183,7 +187,8 @@ def test_a_house_can_put_a_dropped_series_back_in_one_line(catlin_model_ro,
 
 
 def test_a_decimal_series_prefix_names_one_member():
-    """``permit_drop = ["A-560.1"]`` drops that detail and its enlargements, never A-560.10."""
+    """``permit_drop = ["A-401.1"]``-style decimal prefixes name one member and what nests
+    under it (A-560.1.2), never A-560.10."""
     from types import SimpleNamespace
 
     from typehaus.checks.registry import Preferences, PrintPreferences

@@ -57,14 +57,24 @@ def test_the_gap_is_three_quarters_of_an_inch() -> None:
 
 
 def test_every_attic_partition_rakes_to_the_rafter_soffit(catlin_model_ro) -> None:
-    """Both endpoint elevations, against ``roof_underside_at`` read at the same points."""
+    """Both endpoint elevations, against ``roof_underside_at`` at the wall's lower face.
+
+    A wall across the rafters has a flat top: read at its axis, its low face ran into the
+    rafter (W-A-STU-W by 7/8"). Its faces come off its layers, since a furred axis is off-centre.
+    """
     roof = next(r for r in catlin_model_ro.roofs if r.tag == "RF-HOUSE")
     for tag in _ATTIC:
         wall = catlin_model_ro.wall(tag)
         assert wall is not None, tag
         assert wall.plate_top_z_m is None, f"{tag} rakes; it has no flat plate"
-        for point, top in zip(wall.axis, (wall.top_z0_m, wall.top_z1_m), strict=True):
-            expected = roof_underside_at(catlin_model_ro, roof, point) - DEFLECTION_GAP_M
+        (x0, y0), (x1, y1) = wall.axis
+        run = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+        nx, ny = -(y1 - y0) / run, (x1 - x0) / run
+        offsets = [(px - x0) * nx + (py - y0) * ny
+                   for layer in wall.layers for px, py in layer.polygon]
+        for (x, y), top in zip(wall.axis, (wall.top_z0_m, wall.top_z1_m), strict=True):
+            expected = min(roof_underside_at(catlin_model_ro, roof, (x + nx * f, y + ny * f))
+                           for f in (min(offsets), max(offsets))) - DEFLECTION_GAP_M
             assert top == pytest.approx(expected, abs=1e-9), tag
 
 
@@ -210,7 +220,9 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
     Splitting the parallel case in two is not optional: coding only the blocking branch
     would call for blocking in the bays that already have a joist in them.
     """
-    counts = {row["scope"]: row["count"] for row in sdpw_rows}
+    counts: dict = {}
+    for row in sdpw_rows:  # a scope splits by required length (the attic reads a wider gap)
+        counts[row["scope"]] = counts.get(row["scope"], 0) + row["count"]
     # Current plan counts: 105 perpendicular crossings (106 until the 2026-10-21 bath 1
     # rework moved N-S-W1/-V2/-BA1 1 1/2" north and W-S-BW2 lost one), 12 parallel-member
     # pitches, and 71 blocked bays between parallel members (a trimmer takes the screw since
@@ -251,10 +263,10 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
 def test_the_attic_bills_nine_crossings_and_only_because_the_plates_came_down(
         sdpw_rows) -> None:
     """Before Part 1 the attic gap read -11 7/8" and every one of these was a refusal."""
-    row = next(r for r in sdpw_rows
-               if r["scope"] == "partition top plate, perpendicular framing above")
+    attic = sum(r["by_storey"].get("attic", 0) for r in sdpw_rows
+                if r["scope"] == "partition top plate, perpendicular framing above")
     # 10 -> 9 (2026-11-27): W-A-BA-E's rafter-036 sits 4.8" past its plate's end.
-    assert row["by_storey"]["attic"] == 9
+    assert attic == 9
 
 
 def test_a_partition_under_a_sip_soffit_is_refused_and_says_so(sdpw_rows) -> None:

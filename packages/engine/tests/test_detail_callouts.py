@@ -28,12 +28,15 @@ def test_the_two_numberings_agree(catlin_model_ro, catlin_sheet_index):
     mapping is DERIVED TWICE from the same input. This is what stops the two drifting: a
     callout naming a sheet the set does not emit is worse than no callout.
     """
-    derived = detail_sheet_numbers(catlin_model_ro)
+    from typehaus.emit.draw.callouts import CELLS_PER_SHEET, detail_pages, detail_sheets
+
     index = [s.number for s in catlin_sheet_index(sets="full")
              if s.number.startswith(f"A-{FIRST_DETAIL_SHEET // 100}")]
-    # An enlarged head/sill (A-560.1.1) is a sub-sheet of its detail, never a callout target.
-    details = [n for n in index if "." not in n or n.rsplit(".", 1)[0] not in set(index)]
-    assert sorted(derived.values(), key=sheet_sort_key) == details
+    # A derived detail is cell 3 of sheet A-581 ("A-581.3"): its sheet is what the set emits.
+    sheets = [number.partition(".")[0] for number, _item in detail_sheets(catlin_model_ro)]
+    assert list(dict.fromkeys(sheets)) == index
+    assert all(n.partition(".")[0] in index for n in detail_sheet_numbers(catlin_model_ro).values())
+    assert all(0 < len(page.cells) <= CELLS_PER_SHEET for page in detail_pages(catlin_model_ro))
 
 
 def test_details_number_by_family_with_headroom(catlin_model_ro):
@@ -49,7 +52,7 @@ def test_details_number_by_family_with_headroom(catlin_model_ro):
 
 def test_a_detail_keeps_its_number_in_both_sets(catlin_sheet_index):
     """Every detail is numbered before the set filter, so the permit set drops sheets
-    without renumbering the ones it keeps. A callout pointing at A-540.4 must not move
+    without renumbering the ones it keeps. A callout pointing at A-541.4 must not move
     because an unstarred sheet ahead of it was filtered out."""
     full = {s.number: s.title for s in catlin_sheet_index(sets="full")}
     for sheet in catlin_sheet_index(sets="permit"):

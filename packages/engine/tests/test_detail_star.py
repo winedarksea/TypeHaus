@@ -20,7 +20,7 @@ from typehaus.source.coordinator import ProjectCoordinator
 from typehaus.source.ops import PatchOp
 from _helpers import CATLIN as CATLIN_DIR, copy_house
 
-#: A detail sheet — A-501 or a series member A-540.4 — never an enlarged child A-560.1.1.
+#: A detail sheet: an authored A-501 or a derived series' shared A-541.
 _DETAIL_NUMBER = re.compile(r"A-5\d\d(\.\d+)?$")
 
 
@@ -138,12 +138,16 @@ def test_per_condition_overrides_curate_the_permit_sheet_set(catlin_model_ro,
     eaves = [d for d in derived if d.transition.tag == rows[interior]["transition"]]
     assert not any(d.transition.star for d in eaves)
     assert 0 < len({d.key for d in eaves} & starred) < len(eaves)
-    # The primary sheet set drops exactly the details ``stars()`` says are not primary.
-    det_all = [s for s in catlin_sheet_index(sets="full")
-               if _DETAIL_NUMBER.match(s.number)]
-    det_permit = [s for s in catlin_sheet_index(sets="permit")
-                  if _DETAIL_NUMBER.match(s.number)]
-    assert len(det_all) - len(det_permit) == len(derived) - len(starred)
+    # The permit set prints a shared sheet when ``stars()`` holds for any detail on it; a
+    # family packs starred first, so those are its leading sheets and drop none of them.
+    from typehaus.emit.draw.callouts import detail_pages, detail_sheet_numbers
+
+    permit = {s.number for s in catlin_sheet_index(sets="permit")}
+    unstarred_pages = [page.sheet for page in detail_pages(catlin_model_ro)
+                       if not any(item.key in starred for _n, item in page.cells)]
+    assert unstarred_pages and not permit & set(unstarred_pages)
+    numbers = detail_sheet_numbers(catlin_model_ro)
+    assert all(numbers[key].partition(".")[0] in permit for key in starred)
 
 
 def test_stale_override_keys_are_reported(catlin_model_ro):

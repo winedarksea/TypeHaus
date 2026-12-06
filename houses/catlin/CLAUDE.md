@@ -2556,8 +2556,8 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     east (inside `_axis_match`'s 1/2" tolerance). **Do not recess the EPS to hold the face
     still** — that re-opens the old rain shelf.
 
-- **A-570.3 is `TR-CATLIN-GARAGE-EAVE`** (derived details number in one decimal series per
-  condition kind since 2026-11-06, `emit/draw/callouts.py`) (overlay `overhang-eave`, `notes/garage_eave_detail.md`),
+- **A-580.3 is `TR-CATLIN-GARAGE-EAVE`** (derived details pack six to a shared sheet per
+  condition kind, starred first, since 2026-12-05, `emit/draw/callouts.py`) (overlay `overhang-eave`, `notes/garage_eave_detail.md`),
   listed BEFORE `TR-CATLIN-EAVE` because transition matching is first-match. The sheet only
   names the derived fascia, soffit, drip edge and K-gutter the cut draws — no schematic metal.
 

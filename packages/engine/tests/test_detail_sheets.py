@@ -17,22 +17,26 @@ from typehaus.checks import load_preferences
 from typehaus.emit.draw import build_sheet_index
 from typehaus.emit.draw.scene import Hatch
 from typehaus.emit.draw.schedules.architectural import SYMBOLS
+from typehaus.emit.draw.callouts import DERIVED_SERIES
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 
 
 def test_catlin_emits_authored_then_derived_detail_sheets(catlin_sheet_index):
     sheets = catlin_sheet_index()
-    authored = [s.number for s in sheets if s.number.startswith("A-5") and "." not in s.number]
+    first_derived = min(DERIVED_SERIES.values())
+    authored = [s.number for s in sheets if s.number.startswith("A-5")
+                and int(s.number[2:5]) < first_derived]
     # The authored details keep whole numbers from A-501, contiguous, in authoring order.
     assert authored[:4] == ["A-501", "A-502", "A-503", "A-504"]
     assert authored == [f"A-{n}" for n in range(501, 501 + len(authored))]
     titles = {s.number: s.title for s in sheets}
     assert titles["A-501"] == "Foundation detail"
     assert titles["A-502"] == "Floor truss bearing detail"
-    # Derived details follow as one decimal series per condition kind (A-540.1 ...).
-    derived = [s.number for s in sheets if s.number.startswith("A-5") and "." in s.number]
-    assert "A-540.1" in derived and "A-570.1" in derived
+    # Derived details follow, six to a shared sheet, each kind on its own base.
+    assert titles["A-540"] == "Storey stack details"
+    assert titles["A-541"] == "Storey stack details (cont.)"
+    assert titles["A-580"] == "Wall to roof details"
 
 
 def test_deckbrg_scene_seats_the_truss_on_the_pour(catlin_model_ro, catlin_sheet_index):

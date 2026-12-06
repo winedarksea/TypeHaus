@@ -130,7 +130,7 @@ def _outboard_leg(model, assembly: str) -> tuple:
 def _exterior_reference(model, derived, host, opening) -> list[str]:
     """O5-104: a liner recipe (the plant room's) draws only the inside; its outboard leg is
     a standard wall's, so name that wall's enlarged head and sill, numbered from the set."""
-    from typehaus.emit.draw.callouts import detail_sheet_numbers
+    from typehaus.emit.draw.callouts import enlarged_detail_numbers
     from typehaus.emit.draw.detail_components.geometry import condition_walls
     from typehaus.emit.draw.detail_enlarged import enlarged_details
     from typehaus.emit.draw.details import derive_detail_slices
@@ -145,10 +145,11 @@ def _exterior_reference(model, derived, host, opening) -> list[str]:
                 or not enlarged_details_apply(other)
                 or _outboard_leg(model, walls[0].assembly) != leg):
             continue
-        sheet = detail_sheet_numbers(model).get(other.key)
-        parts = [f"{sheet}.{i} ({child.part.upper()})"
-                 for i, child in enumerate(enlarged_details(model, other), start=1)]
-        if sheet is not None and parts:
+        numbers = enlarged_detail_numbers(model)
+        parts = [f"{numbers[(other.key, child.part)]} ({child.part.upper()})"
+                 for child in enlarged_details(model, other)
+                 if (other.key, child.part) in numbers]
+        if parts:
             return [f"EXTERIOR HEAD AND SILL AS {', '.join(parts)}"]
     return []
 

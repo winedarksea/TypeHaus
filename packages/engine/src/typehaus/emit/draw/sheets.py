@@ -14,11 +14,10 @@ from io import BytesIO
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.callouts import detail_sheets
+from typehaus.emit.draw.callouts import authored_detail_sheets, detail_pages, is_starred
 from typehaus.emit.draw.cover_sheets import add_cover, cover_inputs
 from typehaus.emit.draw.datum import model_at_level
-from typehaus.emit.draw.detail_derive import DerivedDetail
-from typehaus.emit.draw.detail_enlarged import enlarged_details
+from typehaus.emit.draw.detail_sheet import series_title, write_detail_sheet
 from typehaus.emit.draw.details import build_authored_detail_scene
 from typehaus.emit.draw.elevation import elevation_sheets, elevation_title, keys_by_display
 from typehaus.emit.draw.floorplan import build_floorplan
@@ -240,28 +239,24 @@ def build_sheet_index(model: ResolvedModel,
                                     scene=partial(enlarged_plan_sheet, group=group,
                                                   build=build, setout=kind == "bath")))
 
-    # A junction cut at 1-1/2" = 1'-0" is a DETAIL and belongs in the 5 series: authored
-    # slices on whole numbers, each derived condition kind its own decimal series
-    # (→ callouts.detail_sheets, which the callouts read too).
-    for number, item in detail_sheets(model):
-        if not isinstance(item, DerivedDetail):
-            sheets.append(SheetSpec(number, item.title or item.tag,
-                                    scene=partial(build_authored_detail_scene, view=item)))
-            continue
-        tr = item.transition
-        starred = bool(tr.stars(item.key)) if tr is not None else False
-        # NUMBERED BEFORE FILTERED, so a detail's number is the same in the permit set and
-        # the full set: a callout must not move because a sheet ahead of it dropped.
-        title = _derived_detail_title(item, model)
-        sets_for = BOTH_SETS if starred else FULL_ONLY
-        sheets.append(SheetSpec(number, title,
-                                scene=partial(_derived_detail_scene, derived=item),
-                                sets=sets_for))
-        # Enlarged head/sill (C7-E4): A-560.1.1/.2 beside their parent, same sets.
-        for index, child in enumerate(enlarged_details(model, item), start=1):
-            sheets.append(SheetSpec(f"{number}.{index}", f"{title} · {child.part}",
-                                    scene=partial(_derived_detail_scene, derived=child),
-                                    sets=sets_for))
+    # A junction cut is a DETAIL and belongs in the 5 series: authored slices one to a sheet
+    # on whole numbers, each derived condition kind packed six to a shared sheet on its own
+    # base (-> callouts.detail_pages, which the callouts read too).
+    for number, item in authored_detail_sheets(model):
+        sheets.append(SheetSpec(number, item.title or item.tag,
+                                scene=partial(build_authored_detail_scene, view=item)))
+    kinds_seen: set = set()
+    for detail_page in detail_pages(model):
+        # NUMBERED BEFORE FILTERED, and starred cells pack first, so the permit set prints
+        # each family's leading sheets whole and a callout never differs between sets.
+        starred = any(is_starred(item) for _cell, item in detail_page.cells
+                      if item.part is None)
+        sheets.append(SheetSpec(detail_page.sheet,
+                                series_title(detail_page, detail_page.kind not in kinds_seen),
+                                scale_note="AS NOTED",
+                                page=partial(write_detail_sheet, detail_page=detail_page),
+                                sets=BOTH_SETS if starred else FULL_ONLY))
+        kinds_seen.add(detail_page.kind)
 
     # A-601 used to be doors, windows AND fixtures on one sheet. They are three schedules
     # with three readers — a door supplier, a glazing supplier, and whoever is setting

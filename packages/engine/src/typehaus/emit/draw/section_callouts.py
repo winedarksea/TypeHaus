@@ -23,16 +23,28 @@ def _detail_callouts(model: ResolvedModel, scene: Scene, plane: CutPlane,
     pair) standing on one line of the cut. Anything else points at nothing (D2-003).
     """
     from typehaus.emit.draw.callouts import callout_label, callout_nodes, detail_sheet_numbers
+
+    sheets = detail_sheet_numbers(model)
+    out: list = []
+    for derived, anchor in callout_anchors(model, plane, crop):
+        number, series = callout_label(sheets[derived.key])
+        out.extend(callout_nodes(anchor, number, series, scene.frame.scale
+                                 if scene.frame is not None else None))
+    return out
+
+
+def callout_anchors(model: ResolvedModel, plane: CutPlane, crop=None) -> list:
+    """``(DerivedDetail, (u, z))`` for every callout a section at ``plane`` places."""
+    from typehaus.emit.draw.callouts import detail_sheet_numbers
     from typehaus.emit.draw.details import derive_detail_slices
 
     sheets = detail_sheet_numbers(model)
     placed: list[tuple[float, float]] = []
     out: list = []
     for derived in derive_detail_slices(model):
-        sheet = sheets.get(derived.key)
         # Star is the curation the house has already done — the details a builder actually
         # opens. Bubbling all 76 would put more callouts on the section than section.
-        if not sheet or derived.transition is None \
+        if not sheets.get(derived.key) or derived.transition is None \
                 or not derived.transition.stars(derived.key):
             continue
         anchor = _condition_point(model, derived, plane)
@@ -47,9 +59,23 @@ def _detail_callouts(model: ResolvedModel, scene: Scene, plane: CutPlane,
                     and cz0 / M_PER_IN <= anchor[1] <= cz1 / M_PER_IN):
                 continue
         placed.append(anchor)
-        number, series = callout_label(sheet)
-        out.extend(callout_nodes(anchor, number, series, scene.frame.scale
-                                 if scene.frame is not None else None))
+        out.append((derived, anchor))
+    return out
+
+
+def called_from(model: ResolvedModel) -> dict[str, str]:
+    """``detail key -> the section sheet whose callout reaches it`` (A-301, A-301.1 …)."""
+    from typehaus.emit.draw.section import center_section_view, section_plane
+
+    views = [("A-301", center_section_view(model))]
+    sections = [item for item in model.plan.elements_of_kind("Slice")
+                if item.kind.value == "section"]
+    views += [(f"A-301.{i}", view) for i, view in enumerate(sections, start=1)]
+    out: dict[str, str] = {}
+    for sheet, view in views:
+        crop = (view.crop[0].xy_m, view.crop[1].xy_m) if view.crop is not None else None
+        for derived, _anchor in callout_anchors(model, section_plane(view), crop):
+            out.setdefault(derived.key, sheet)
     return out
 
 

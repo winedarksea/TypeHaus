@@ -72,6 +72,12 @@ TRANSITIONS = (
     # An interior partition under the roof is no eave (E1-107): no gutter, no water chain and
     # no envelope claim, so no overlay and no continuity. Ahead of TR-CATLIN-EAVE, which is
     # first-match; its INT_* sheet notes come from the same file.
+    # W-A-STU-W's furred plumbing wall meets the rafters across them, the same joint as
+    # INT_2X4_PARTITION_HALF's sheet; the furring and the wall's width change nothing at the top.
+    Transition(uid="3EBGH6SKRH", tag="TR-CATLIN-PARTITION-ROOF-FURRED", title="Partition to roof (furred)",
+               condition_pattern="wall_roof:INT_2X6_PLUMBING_HALF_FURRED|ROOF",
+               notes="notes/roof_wall_eave_detail.md", suppress=True,
+               suppress_reason="same partition-to-roof joint as INT_2X4_PARTITION_HALF across the rafters; drawn once there"),
     Transition(uid="YX6CQ2WE4W", tag="TR-CATLIN-PARTITION-ROOF", title="Partition to roof",
                condition_pattern="wall_roof:INT_*",
                notes="notes/roof_wall_eave_detail.md"),

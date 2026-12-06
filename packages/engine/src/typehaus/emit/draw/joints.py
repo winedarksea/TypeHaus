@@ -50,6 +50,10 @@ class JointPlan:
 
     terminations: dict[tuple[str, str], TerminationPlane] = field(default_factory=dict)
     treatments: list[IRNode] = field(default_factory=list)
+    #: A rafter the cut misses draws as an outline beyond it, not as cut. Set for an
+    #: interior wall under a roof, where the stand-in would hatch over the bay fill; an
+    #: eave keeps its cut stand-in, which is how its birdsmouth reads.
+    stand_in_beyond: bool = False
 
     def termination(self, uid: str, layer: str) -> TerminationPlane | None:
         return self.terminations.get((uid, layer))

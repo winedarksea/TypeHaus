@@ -58,8 +58,8 @@ def enlarged_details(model, derived: DerivedDetail) -> list[DerivedDetail]:
 def enlarged_frame(card, center_u: float, center_z: float):
     """The card at ``ENLARGED_SCALE``, re-centred for the gutters at that scale.
 
-    Honoured even where the 8-1/2 x 11 card overflows: the ledger sheet the permit set
-    prints it on holds a 2' x 2' crop at 3" = 1'-0".
+    Honoured even where the card or sheet cell overflows: the cell clips it, and a head or
+    sill crop is about 2' x 2', which a sheet cell holds at 3" = 1'-0".
     """
     from typehaus.emit.draw.detail_card import CALLOUT_GUTTER_IN, LADDER_GUTTER_IN
 

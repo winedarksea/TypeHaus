@@ -299,6 +299,10 @@ def _flange(member) -> float:
     return section.flange_width_m or section.width_m
 
 
+#: A sloped ceiling's solid category; the section admits it although it is derived.
+SLOPED_CEILING_CATEGORY = "ceiling"
+
+
 def _sloped_ceilings(model: ResolvedModel, roof: ResolvedRoof) -> list[ResolvedSolid]:
     plan = model.plan
     coatings = coating_tags(plan.library)
@@ -323,7 +327,7 @@ def _sloped_ceilings(model: ResolvedModel, roof: ResolvedRoof) -> list[ResolvedS
                                 lambda x, y: (x, y, soffit(x, y)), (0.0, 0.0, -deep))
                   for half in _halves(roof, polygon) for part in _simple(half)]
         if sheets:
-            solids.append(_solid(uid, tag, storey, "ceiling", combine_sheets(sheets),
+            solids.append(_solid(uid, tag, storey, SLOPED_CEILING_CATEGORY, combine_sheets(sheets),
                                  finish.material_ref, roof.tag))
     return solids
 

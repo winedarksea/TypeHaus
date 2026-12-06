@@ -27,6 +27,7 @@ either.
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from typing import Any
 
@@ -83,10 +84,24 @@ def roof_underside_rake(model: ResolvedModel, wall: ResolvedWall,
     """The raked plate elevations at ``wall``'s two axis ends.
 
     Subtracting one constant from the rafter soffit at each end keeps the plate parallel to
-    the rafters, which is what a raked top plate is.
+    the rafters, which is what a raked top plate is. Each end reads the lower of the wall's
+    two faces: a wall across the rafters has a flat top, and read at its axis its low face
+    runs half a thickness x pitch into the rafter. Along the rafters the faces agree.
     """
-    return (roof_underside_at(model, roof, wall.axis[0]) - DEFLECTION_GAP_M,
-            roof_underside_at(model, roof, wall.axis[1]) - DEFLECTION_GAP_M)
+    (x0, y0), (x1, y1) = wall.axis[0], wall.axis[1]
+    length = math.hypot(x1 - x0, y1 - y0)
+    nx, ny = (-(y1 - y0) / length, (x1 - x0) / length) if length > 1e-9 else (0.0, 0.0)
+    # The faces off the layers, not ``thickness/2``: a furred wall's axis is off-centre.
+    offsets = [(px - x0) * nx + (py - y0) * ny
+               for layer in wall.layers for px, py in layer.polygon]
+    faces = ((min(offsets), max(offsets)) if offsets
+             else (-wall.thickness_m / 2.0, wall.thickness_m / 2.0))
+
+    def low_face(x: float, y: float) -> float:
+        return min(roof_underside_at(model, roof, (x + nx * f, y + ny * f))
+                   for f in faces) - DEFLECTION_GAP_M
+
+    return (low_face(x0, y0), low_face(x1, y1))
 
 
 def apply_partition_tops(model: ResolvedModel) -> None:

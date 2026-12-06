@@ -176,14 +176,14 @@ def _sheet_note_index(model: ResolvedModel, in_set: tuple[str, ...] | None = Non
     knows there is guidance about the eave can find which sheet carries it. One line per
     notes file, so it is bounded by the six files rather than by their 637 lines.
     """
-    from typehaus.emit.draw.callouts import detail_sheet_numbers, sheet_sort_key
+    from typehaus.emit.draw.callouts import detail_sheet_numbers, sheet_of, sheet_sort_key
     from typehaus.emit.draw.details import derive_detail_slices
 
     sheets = detail_sheet_numbers(model)
     where: dict[str, list[str]] = {}
     for derived in derive_detail_slices(model):
         rel = getattr(derived.transition, "notes", None) if derived.transition else None
-        sheet = sheets.get(derived.key)
+        sheet = sheet_of(sheets[derived.key]) if derived.key in sheets else None
         if not rel or not sheet or (in_set is not None and sheet not in in_set):
             continue
         where.setdefault(Path(rel).stem.replace("_", " ").upper(), []).append(sheet)

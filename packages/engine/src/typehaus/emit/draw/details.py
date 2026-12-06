@@ -76,14 +76,17 @@ def _annotation_specs(model: ResolvedModel, derived: DerivedDetail) -> list[dict
     return specs
 
 
-def build_detail(model: ResolvedModel, derived: DerivedDetail) -> tuple[Scene, list[Finding]]:
+def build_detail(model: ResolvedModel, derived: DerivedDetail,
+                 cell: tuple[float, float] | None = None) -> tuple[Scene, list[Finding]]:
     """Build the detail scene: model cut + joint treatments + annotation nodes.
 
+    ``cell`` frames it for one cell of a shared sheet (``detail_card.card_for_crop``).
     Returns the scene and any anchor-resolution findings.
     """
     joints = build_joint_plan(model, derived.condition, derived.transition,
                               derived.direction, derived.station)
-    frame = _detail_frame(model, derived, joints)
+    joints.stand_in_beyond = _interior_under_roof(model, derived)
+    frame = _detail_frame(model, derived, joints, cell)
     scene = build_section(model, derived.view, joints=joints, frame=frame)
 
     # ``build_section`` stamps an oversized slice tag above the crop; the derived
@@ -130,7 +133,19 @@ def build_detail(model: ResolvedModel, derived: DerivedDetail) -> tuple[Scene, l
     return scene, findings
 
 
-def _detail_frame(model: ResolvedModel, derived: DerivedDetail, joints):
+def _interior_under_roof(model: ResolvedModel, derived: DerivedDetail) -> bool:
+    """A wall-to-roof detail whose walls are all unclad: a partition, not an eave."""
+    from typehaus.emit.draw.detail_components.geometry import condition_walls
+    from typehaus.model.enums import ConditionKind
+    from typehaus.resolve.partition import is_clad
+
+    if derived.condition.kind is not ConditionKind.WALL_ROOF:
+        return False
+    walls = condition_walls(model, derived.condition)
+    return bool(walls) and not any(is_clad(wall) for wall in walls)
+
+
+def _detail_frame(model: ResolvedModel, derived: DerivedDetail, joints, cell=None):
     """Choose the card before anything is cut, from ``derived.view.crop``.
 
     The crop is exactly what the geometry will be clipped to, so it is the drawing's size —
@@ -153,7 +168,7 @@ def _detail_frame(model: ResolvedModel, derived: DerivedDetail, joints):
         if bounds is None:
             return None
         u0, z0, u1, z1 = bounds
-    card = card_for_crop(u1 - u0, z1 - z0, ((u0 + u1) / 2.0, (z0 + z1) / 2.0))
+    card = card_for_crop(u1 - u0, z1 - z0, ((u0 + u1) / 2.0, (z0 + z1) / 2.0), cell=cell)
     if derived.part is not None:  # an enlarged head/sill: the sheet's scale, not the card's
         from typehaus.emit.draw.detail_enlarged import enlarged_frame
 

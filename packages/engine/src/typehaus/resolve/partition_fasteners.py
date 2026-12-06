@@ -295,6 +295,8 @@ def classify(wall: Any, members: tuple, spacing_in: float | None,
             _point, along_member, along_wall = hit
             if not plate_lo - _PLATE_EPS_M <= along_wall * run <= plate_hi + _PLATE_EPS_M:
                 continue  # the axis reaches it, the plate does not
+            along_member = _screw_station(member, member_run, abs(ux * my - uy * mx),
+                                          along_member, plate_half_in, rules)
             # The screw stands where the wall crosses: its distance to the nearer end of
             # the member it lands in is a real number the model can hand a guard.
             end_in = ((min(along_member, 1.0 - along_member) * member_run) / M_PER_IN
@@ -333,6 +335,20 @@ def classify(wall: Any, members: tuple, spacing_in: float | None,
         if plate_half_in + half_in - offset_in >= rules.minimum_member_overlap_in:
             over_plate.append(hit)
     return (crossings, over_plate, in_bay)
+
+
+def _screw_station(member: Any, member_run: float, sin_cross: float, along: float,
+                   plate_half_in: float, rules: PartitionDeflectionRules) -> float:
+    """``along`` moved to the crossing screw's station: the plate's low edge, in by
+    ``crossing_edge_distance_in``. A raked member over a flat plate is lowest there, and the
+    axis reading overstates the gap by half the plate x pitch."""
+    if (member.z0_end_m is None or abs(member.z0_end_m - member.z0_m) <= 1e-9
+            or sin_cross <= 1e-9):
+        return along
+    shift_m = max(plate_half_in - rules.crossing_edge_distance_in, 0.0) * M_PER_IN
+    step = shift_m / sin_cross / member_run
+    toward_low = -step if member.z0_end_m > member.z0_m else step
+    return min(max(along + toward_low, 0.0), 1.0)
 
 
 def in_range(gap_in: float, rules: PartitionDeflectionRules) -> bool:

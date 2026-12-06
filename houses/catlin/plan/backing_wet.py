@@ -224,8 +224,8 @@ ATTIC_WET_BACKING = [
     WallBacking(uid="NC7DEA0992", tag="BK-A-HALL-S-VANITY-FOOT", wall_ref="W-A-HALL-S", face="right",
                 start=inch(32.625), length=inch(32.125), elevation=inch(5), height=inch(5.5),
                 profile="2x6", material_ref="spf", purpose="SEKTION 24 ledger foot"),
-    # W-A-STU-W's plate is at 72 3/4" and `CARF01AAAA:rafter-020` rakes across it 60 7/8"
-    # above its floor, so a course here stays low; the WC's own bay is all it needs.
+    # W-A-STU-W's flat plate stops 56 7/8" over the subfloor, 3/4" under the rafters at its
+    # low face, so a course here stays low; the WC's own bay is all it needs.
     WallBacking(uid="GCV1Y8MJ5J", tag="BK-A-STU-W-GRAB", wall_ref="W-A-STU-W", face="right",
                 start=inch(16.75), length=inch(14.5),
                 elevation=_GRAB_ELEVATION, datum="finished-floor", height=_GRAB_HEIGHT,

@@ -93,7 +93,7 @@ def drawing_box(view: tuple[float, float, float, float]) -> tuple[float, float]:
 
 
 def card_for_crop(span_u_in: float, span_z_in: float, center: tuple[float, float],
-                  *, notes: bool = True) -> Frame:
+                  *, notes: bool = True, cell: tuple[float, float] | None = None) -> Frame:
     """The card and scale for a drawing of this size — the larger scale wins.
 
     Both orientations are tried and the one that admits a *bigger* entry from
@@ -103,11 +103,15 @@ def card_for_crop(span_u_in: float, span_z_in: float, center: tuple[float, float
     ``(None, NTS_LABEL)`` from the ladder is kept rather than papered over. It means nothing
     standard fits, the writer must fit-to-viewport, and the sheet has to say so — which is a
     true statement about the drawing, unlike a scale that is off the ladder.
+
+    ``cell`` is one drawing's ``(w, h)`` on a shared detail sheet: only that paper is tried,
+    its whole area is the viewport (no title, legend or notes band; the sheet carries them),
+    and the gutters stay.
     """
     best: Frame | None = None
     best_scale = -1.0
-    for paper in (PORTRAIT, LANDSCAPE):
-        view = viewport(paper, notes=notes)
+    for paper in ((cell,) if cell is not None else (PORTRAIT, LANDSCAPE)):
+        view = (0.0, 0.0, *paper) if cell is not None else viewport(paper, notes=notes)
         draw_w, draw_h = drawing_box(view)
         scale, label = _select(span_u_in, span_z_in, draw_w, draw_h)
         rank = scale if scale is not None else 0.0
@@ -121,7 +125,8 @@ def card_for_crop(span_u_in: float, span_z_in: float, center: tuple[float, float
             shift = (LADDER_GUTTER_IN - CALLOUT_GUTTER_IN) / 2.0 * 12.0 / chosen
             best = Frame(paper=paper, viewport=view,
                          center=(center[0] - shift, center[1]),
-                         scale=chosen, scale_label=label, bands=bands(paper, notes))
+                         scale=chosen, scale_label=label,
+                         bands={} if cell is not None else bands(paper, notes))
     assert best is not None
     return best
 

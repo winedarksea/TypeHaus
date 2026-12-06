@@ -27,7 +27,11 @@ from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.geometry_walls import cuts_layer
-from typehaus.resolve.roof_geometry import roof_plane_z, roof_ridge_coordinate
+from typehaus.resolve.roof_geometry import (
+    roof_plane_z,
+    roof_ridge_coordinate,
+    roof_slope_factor,
+)
 from typehaus.resolve.roof_layer_setbacks import assembly_layer_spans, structure_datum_m
 
 
@@ -276,6 +280,7 @@ def emit_roof_cavity(b, roof, asm, plane: CutPlane, crop,
     structure_span = _rafter_plan_span(roof, plane.axis)
     attic = _truss_attic(roof, plane) if any(fill for (_band, fill) in bands) else None
     fill_base = max((d1 for ((_layer, _d0, d1), fill) in bands if fill), default=0.0)
+    slope = roof_slope_factor(roof)
     drawn: list[DrawnBand] = []
 
     def plane_z(u: float) -> float:
@@ -305,9 +310,10 @@ def emit_roof_cavity(b, roof, asm, plane: CutPlane, crop,
                                       lambda u: plane_z(u) - attic[3],
                                       ridge_u if slope_along_cut else None)
             else:
+                # The depths are perpendicular to the plane; a section offsets vertically.
                 top = top_line(a, b_)
-                polygon = ([(u, z - d0) for (u, z) in top]
-                           + [(u, z - d1) for (u, z) in reversed(top)])
+                polygon = ([(u, z - d0 * slope) for (u, z) in top]
+                           + [(u, z - d1 * slope) for (u, z) in reversed(top)])
             clipped = clip_polygon(polygon, crop)
             if len(clipped) < 3:
                 continue

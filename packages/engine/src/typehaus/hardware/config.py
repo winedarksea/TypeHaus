@@ -353,6 +353,10 @@ class PartitionDeflectionRules:
     #: reads NA for the SDPW14312 at 1-1/2 in, and "cells with NA represent conditions that
     #: should not be built"). Outside it the row is refused and reported, never billed.
     maximum_gap_in: float = 1.5
+    #: Where a crossing's screw stands: in from the plate's LOW edge, the side nearest the
+    #: rafter above. A flat plate under a raked member closes toward its low edge, and the
+    #: installer drives there. A stated placement, not a published one.
+    crossing_edge_distance_in: float = 0.75
     #: How far below the design gap a measured crossing may read and still be that joint —
     #: float slack plus the sub-1/32" a rake accumulates over a 20' wall.
     gap_search_tolerance_in: float = 0.05
