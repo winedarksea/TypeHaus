@@ -32,6 +32,15 @@ MAIN_BATH_ACCESSORIES = [
               location=Location(attachment=WallAttachment(
                   wall_ref="W-M-W3", face="left", distance_from_start=inch(41.26),
                   rotation_offset=deg(-180)))),
+    # Shared vertical bar (2026-12-06, owner): a pull for rising off the WC and a steady over
+    # the tub head deck, NOT ADA side-wall geometry. Bay B of W-M-HS1 (studs x 40/56), clear
+    # of the WC's 15" (x 45) and the cabinets (x 48); flanges 33"/57" AFF on BK-M-HS1-GRAB-S
+    # and -GRAB-S-V.
+    Furniture(uid="JN7XX15R4R", tag="FURN-M-BATH2-GRAB", type_ref="FT-GRAB-24-V-CH",
+              room="RM-M-BATH2", mount=Mount(kind=MountKind.WALL, elevation=inch(31.375)),
+              location=Location(attachment=WallAttachment(
+                  wall_ref="W-M-HS1", face="right", distance_from_start=inch(51),
+                  rotation_offset=deg(0)))),
 ]
 
 SECOND_BATH_ACCESSORIES = [

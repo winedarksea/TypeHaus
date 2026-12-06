@@ -29,10 +29,10 @@
 # fixture plumbs into. Three walls that carried one never had a fixture in front:
 # W-M-BAE (both main-floor WCs back onto W-M-HS1), W-S-BA-E1B (a vanity), and W-S-BD-N, whose
 # GRAB course now backs the two vanity top rails — FX-S-BATH1-SH stands on W-S-N3 instead.
-# Fixtures with NO grab course today, for the record: FX-S-BATH1-SH (W-S-N3/W-S-CH-W; it
-# has furred flange nailers instead, below),
-# FX-S-SUITEBATH-TUBSH's ends (W-S-C2C, W-S-STE), FX-S-BATH1-WC (W-S-W1), FX-B-BATH-WC
-# (W-B-SA-N), FX-B-BATH-SH and FX-A-STUBATH-SH.
+# Fixtures with NO grab course today, for the record: the two Sterling tub-showers
+# (FX-S-BATH1-SH, FX-S-SUITEBATH-TUBSH) have factory backers in the insert and take bars only
+# there (notes/wall_backing.md §4a); FX-B-BATH-WC (W-B-SA-N), FX-B-BATH-SH and
+# FX-A-STUBATH-SH, declined 2026-12-06.
 #
 # A per-bay block can be omitted or shifted at the bay a shower valve and its risers occupy;
 # valve body, tub spout and shower arm are the plumber's rough-in blocking, not this file's.
@@ -85,7 +85,14 @@ MAIN_WET_BACKING = [
     WallBacking(uid="1EF6BNF7X9", tag="BK-M-HS1-GRAB-S", wall_ref="W-M-HS1", face="right",
                 elevation=_GRAB_ELEVATION, datum="finished-floor", height=_GRAB_HEIGHT,
                 profile=_GRAB_PROFILE, material_ref="spf",
-                purpose="FX-M-BATH2-WC grab bar (CRC R328.1.1), FX-M-BATH2-TUB end"),
+                purpose="FX-M-BATH2-WC grab bar (CRC R328.1.1), FX-M-BATH2-TUB end; FURN-M-BATH2-GRAB lower flange"),
+    # FURN-M-BATH2-GRAB's upper flange (57" AFF), bay B only (studs x 40/56), clear above
+    # MID-S's 51 3/4" AFF top.
+    WallBacking(uid="H2QCQ3SM1Z", tag="BK-M-HS1-GRAB-S-V", wall_ref="W-M-HS1", face="right",
+                start=inch(40.75), length=inch(14.5),
+                elevation=inch(53.5), datum="finished-floor", height=_GRAB_HEIGHT,
+                profile=_GRAB_PROFILE, material_ref="spf",
+                purpose="FURN-M-BATH2-GRAB upper flange"),
     # Above the carrier head, fitted from the x=32 cripple to the x=48 stud.
     WallBacking(uid="RNKWND9P9B", tag="BK-M-HS1-MID", wall_ref="W-M-HS1", face="left",
                 start=inch(32.75), length=inch(14.5),
@@ -168,6 +175,14 @@ SECOND_WET_BACKING = [
                 elevation=_HIGH_ELEVATION, height=_HIGH_HEIGHT,
                 profile=_HIGH_PROFILE, material_ref="spf",
                 purpose="FURN-S-VANITY-MIRROR1/2 arch heads; sconce tops"),
+    # FX-S-BATH1-WC's back-wall course (2026-12-06, owner): the WC bay (studs y 368/384) and the
+    # two south of it; the north bay ends at the wall end with no stud. 1/4" under the
+    # standard 32" so the window bay's 2x8 fits tight under WIN-S-BATH-W's rough sill.
+    WallBacking(uid="G0T1WC5ZNA", tag="BK-S-W1-GRAB", wall_ref="W-S-W1", face="left",
+                start=inch(13.625), length=inch(46.5),
+                elevation=inch(31.75), datum="finished-floor", height=_GRAB_HEIGHT,
+                profile=_GRAB_PROFILE, material_ref="spf",
+                purpose="FX-S-BATH1-WC grab bar (CRC R328.1.1)"),
     # The WC's grab course; the tub's back runs over its east part (2026-11-28).
     WallBacking(uid="YQESA1JG5K", tag="BK-S-SN3-GRAB", wall_ref="W-S-SN3", face="right",
                 elevation=_GRAB_ELEVATION, datum="finished-floor", height=_GRAB_HEIGHT,

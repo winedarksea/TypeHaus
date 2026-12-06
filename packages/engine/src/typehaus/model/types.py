@@ -446,7 +446,8 @@ class ProductPart(HausModel):
 
     role: Literal["basin", "faucet", "trap", "top", "drain",
                   "frame", "front", "drawer", "hinge", "damper", "leg", "toe_kick", "rail",
-                  "shelf", "knob", "pull", "cover_panel", "fitting", "trim", "lamp"]
+                  "shelf", "knob", "pull", "cover_panel", "fitting", "trim", "lamp",
+                  "grab_bar"]
     product_ref: str
     quantity: int = Field(default=1, gt=0)
     length: Length | None = None

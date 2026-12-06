@@ -38,6 +38,7 @@ from typehaus.model import (
     Mount,
     MountKind,
     PortCertainty,
+    ProductPart,
     Service,
     ServicePort,
     ShowerEnclosure,
@@ -462,8 +463,8 @@ TUBSHOWER_60_DIVERTED = TUB_SHOWER.model_copy(update={
                                "end studs (1214192-4-A p.2): confirm on the delivered bath"),
               *TUB_SHOWER_ASSEMBLY.inlet_ports()),
     "source": 'RM-S-BATH1 and RM-S-SUITEBATH, owner selection 2026-09-06. INSERT: Sterling '
-              'Ensemble 30" bath and Medley wall surround with backer boards, left drain, '
-              '71370116-0, Sterling spec sheet '
+              'Ensemble 30" bath and Medley wall surround with Aging in Place backerboards, '
+              'left drain, 71370116-0 = wall set 71374106 + bath 71171110, Sterling spec sheet '
               '1214192-4-A p.1-2: 60 x 30 1/8 x 73 in. finished, 60 1/4 x 31 1/4 x 74 1/4 in. '
               'rough-in including the flange, 16 in. to the threshold, 4-piece modular. '
               'Delta MultiChoice '
@@ -478,10 +479,13 @@ TUBSHOWER_60_DIVERTED = TUB_SHOWER.model_copy(update={
               'hard and several sibling SKUs came back discontinued. If it has gone, the '
               'substitute is Moen Spot Resist Brushed Nickel throughout — mixing Delta '
               'SpotShield BN and Moen Spot Resist BN across rooms is fine, mixing them in '
-              'the SAME room is not, they are visibly different tones. ** NOTHING '
-              'PENETRATES THE INTEGRAL INSERT ** except coordinated plumbing knockouts: no '
-              'niche, no grab-bar screw, no accessory. Use the moulded shelves; a hole in a '
-              'one-piece insert has nothing behind it to lap to.',
+              'the SAME room is not, they are visibly different tones. ** PENETRATE THE '
+              'TONGUE-AND-GROOVE WALL SET ONLY ** at the coordinated plumbing knockouts and at '
+              'Sterling\'s factory backerboard locations ("Attach grab bars at the specified '
+              'backerboard locations only", spec sheet p.2): no niche, no other accessory; use '
+              'the moulded shelves. Backer zones and the entry bar: notes/wall_backing.md §4a.',
+    # The entry bar, at the end wall's factory backer (owner 2026-12-06); the RH twin inherits.
+    "parts": (ProductPart(role="grab_bar", product_ref="PROD-STERLING-80001018N"),),
 })
 
 WC_AND_SHOWER_TYPES = (

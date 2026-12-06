@@ -134,8 +134,8 @@ TUBSHOWER_60_DIVERTED_RH = TUBSHOWER_60_DIVERTED.model_copy(update={
               "sheet https://techcomm.kohler.com/techcomm/pdf/71370126_spec_US-CA_Sterling_en.pdf "
               "(read 2026-11-28): drain 8 1/4 in. off the end, 14 5/8 in. off the back, 1/4 in. "
               "drain bottom to floor, 74 1/4 in. to the flange top, 60 1/8-60 1/4 in. rough "
-              "length; the left-drain 71370116 sheet reads the same numbers mirrored. Trim, head "
-              "and handshower as FX-TUBSHOWER-60-DIVERTED.",
+              "length; the left-drain 71370116 sheet reads the same numbers mirrored. Trim, head, "
+              "handshower, entry bar and the backer-only rule as FX-TUBSHOWER-60-DIVERTED.",
 })
 
 FIXTURE_TYPES = (KOHLER_UNDERSCORE_6032, MOEN_ALIGN_ROMAN, BATH2_VANITY_48, DCODE_WALL_BASIN,

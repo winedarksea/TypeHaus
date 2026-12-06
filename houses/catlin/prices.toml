@@ -2460,6 +2460,10 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "FT-TOWEL-CABINET-BACKING-12" = { material = { low = 5, high = 12 }, labour = { low = 15, high = 35 } } # 3 ea; installation allowances, includes through-fasteners
 "FT-MOEN-ALIGN-TP" = { material = { low = 65.10, high = 86.80 }, labour = { low = 20, high = 45 } }  # 5 ea
 "FT-TP-CABINET-BACKING-12" = { material = { low = 5, high = 12 }, labour = { low = 15, high = 35 } }  # 2 ea, includes bolts/washers/locking nuts
+# Grab bars (2026-12-06): retail estimates, not read off a cart. Labour is a stud/backer
+# mount with the supplied screws; the Sterling bar goes into the insert's factory backer.
+"FT-GRAB-24-V-CH" = { material = { low = 55, high = 90 }, labour = { low = 30, high = 60 } }  # 1 ea, BATH2
+"PROD-STERLING-80001018N" = { material = { low = 45, high = 80 }, labour = { low = 30, high = 60 } }  # 2 ea, part of the Sterling tub-showers
 # RESEARCHED 2026-08-08, LABOUR ADDED 2026-08-20, FX-* REPRICED 2026-08-21 — [low, high] $
 # each, unit price PLUS the labour to set and connect it. (Until 2026-08-20 this section was
 # the unit only, and this header still said so for a day after it stopped being true.) What

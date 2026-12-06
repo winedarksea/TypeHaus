@@ -42,5 +42,38 @@ PAPER_HOLDER_CHROME = PAPER_HOLDER.model_copy(update={
     "product_ref": MOEN_ALIGN_PAPER_HOLDER_CHROME.tag, "plan_symbol": "pivoting-paper-holder-chrome",
 })
 
-BATH_ACCESSORY_PRODUCTS = (MOEN_ALIGN_PAPER_HOLDER, MOEN_ALIGN_PAPER_HOLDER_CHROME)
-BATH_ACCESSORY_TYPES = (PAPER_HOLDER, PAPER_HOLDER_CHROME, CABINET_BACKING_PAD)
+# BATH2's shared WC/tub-head bar (2026-12-06), Align to match the chrome TP holder.
+MOEN_ALIGN_GRAB_24_CHROME = Product(
+    tag="PROD-MOEN-YG0424CH", brand="Moen", model="YG0424CH",
+    name='Align 24" designer grab bar, chrome',
+    url="https://shop.moen.com/products/yg0424ch",
+    source="Moen product page (2026-12-06): 1.25 in. bar, 27.24 in. overall, ADA, 500 lb pull "
+           "into studs or blocking. Retail listings (build.com, First Supply): 24 in. mounting "
+           "centres, 3 in. projection, flange 3 1/4 in. Moen names bars by centres (Iso sheet "
+           "spc14389: 24 nominal = 24 in. centres, 27 1/4 in. overall).",
+)
+
+GRAB_24_VERTICAL_CHROME = FurnitureType(
+    tag="FT-GRAB-24-V-CH", name='Moen Align YG0424CH 24" grab bar, vertical',
+    footprint=(inch(3.25), inch(3)), height=inch(27.25),
+    product_ref=MOEN_ALIGN_GRAB_24_CHROME.tag,
+    wall_fixing_points=((inch(0), inch(1.625)), (inch(0), inch(25.625))),
+    source="Hung vertical: flange centres 1 5/8 in. and 25 5/8 in. above the base (24 in. "
+           "apart), 3 1/4 in. flanges, 3 in. off the finish face.",
+)
+
+# The factory-backer entry bar for the two Sterling tub-showers, a part of their type.
+STERLING_GRAB_18_NICKEL = Product(
+    tag="PROD-STERLING-80001018N", brand="Sterling", model="80001018-N",
+    name='18" straight grab bar, nickel',
+    url="https://techcomm.kohler.com/techcomm/pdf/80001018_spec_US-CA_Sterling_en.pdf",
+    source="Sterling spec sheet 80001018 (7-16-2026) p.1-2: anodized aluminium, ASTM F446, "
+           "18 1/4 in. long, adjustable brackets 12 to 15 1/2 in. centres, 2 7/8 in. "
+           "projection; no load rating published. Recommended on wall set 71374106; mount at "
+           "its backerboard locations only (notes/wall_backing.md §4a).",
+)
+
+BATH_ACCESSORY_PRODUCTS = (MOEN_ALIGN_PAPER_HOLDER, MOEN_ALIGN_PAPER_HOLDER_CHROME,
+                           MOEN_ALIGN_GRAB_24_CHROME, STERLING_GRAB_18_NICKEL)
+BATH_ACCESSORY_TYPES = (PAPER_HOLDER, PAPER_HOLDER_CHROME, CABINET_BACKING_PAD,
+                        GRAB_24_VERTICAL_CHROME)

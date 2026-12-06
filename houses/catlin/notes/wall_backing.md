@@ -125,11 +125,13 @@ off the wall the fixture's footprint is against and never off `Fixture.wall_ref`
 leaves 14 bath courses (was 49). Where a `-MID` or `-HIGH` course already backed a mirror or
 cabinet, it stays and is renamed for that body.
 
-Fixtures with **no grab course** today, by geometry: `FX-S-BATH1-SH` (on `W-S-N3` /
-`W-S-CH-W`; the course on `W-S-BD-N` was never in front of it and now backs the two vanity
-top rails), `FX-S-SUITEBATH-TUBSH` (ends `W-S-C2C` and `W-S-STE` since 2026-11-28, its back over `W-S-SN3`'s WC course; the insert takes no grab-bar screw),
-`FX-S-BATH1-WC` (`W-S-W1`), `FX-B-BATH-WC` and `FX-B-BATH-SH` (`W-B-SA-N`, since 2026-11-25)
-and `FX-A-STUBATH-SH`. Each is a band to add if a bar is wanted there.
+Fixtures with **no grab course** today, by geometry: the two Sterling tub-showers
+(`FX-S-BATH1-SH`, `FX-S-SUITEBATH-TUBSH`) have **factory backers, no framing**: a bar goes only
+on the wall set's own backers (§4a). `FX-B-BATH-WC` and `FX-B-BATH-SH` (`W-B-SA-N`) and
+`FX-A-STUBATH-SH` were declined by the owner on 2026-12-06, as was the suite WC's side wall.
+Each is a band to add if a bar is wanted there later. Added that day: `BK-S-W1-GRAB` behind
+`FX-S-BATH1-WC` (three bays, 31 3/4" AFF so the window bay's 2x8 fits tight under
+WIN-S-BATH-W's rough sill) and `BK-M-HS1-GRAB-S-V` for BATH2's vertical bar (§4a).
 
 **Tub flange nailers (not grab courses).** `FX-S-BATH1-SH` and `FX-S-SUITEBATH-TUBSH` are the same
 Sterling insert, flange top 74 1/4", so each has a 72"-75 1/2" 2x4 course for it. BATH1's
@@ -148,6 +150,53 @@ Only the grab bar is this file's business.
 **Take-off after the 2026-10-10 trim:** 2x8 blocking 356 LF ordered (was 624), 2x10 24 LF
 (was 106), 2x6 26 LF (was 28). About $880–1,425 off the framing range. `prices.toml` keeps
 the two retired plywood rows at 0 LF.
+
+## 4a. Grab bars (2026-12-06, owner)
+
+A young family: buy what is cheap now and costly later, not an aging-in-place fit-out.
+
+**Sterling tub-showers (S-BATH1, SUITEBATH).** Both inserts (71370116 left, 71370126 right) use
+wall set **71374106**, tongue-and-groove with **Aging in Place backerboards**. Its p.2 note:
+"Attach grab bars at the specified backerboard locations only." Each tub takes one Sterling
+**80001018-N** (18", brackets 12"–15 1/2" c-c, ASTM F446, no load published), billed as a part of
+the fixture type. No framing: the backer is in the panel.
+
+![Sterling 71374106 backer zones, transcribed from the 71370116 sheet p.2](assets/sterling_backer_zones.svg)
+
+Transcribed from p.2 (drawn once, unmirrored, on both sheets; not to scale):
+
+| Wall | Backer | Position |
+| --- | --- | --- |
+| End | vertical strip at the front (apron) edge | 20" to 38 1/2" above the datum line |
+| End | short horizontal pad, lower, near the front | about 12 1/2" above datum, 5 1/4" in (read off a small figure) |
+| Back | four Ø5" discs | columns 24" c-c, the first 16 1/2" off the end; rows 7" and 15" above datum |
+
+**Datum.** The dimensions run from the line where the panels seat on the bath, which the
+same view puts **17 1/2" above the floor**, so the end strip is about 37 1/2"–56" AFF. The
+80001018 fits it vertical (12"–15 1/2" in an 18 1/2" strip).
+
+**Which end.** The entry bar goes vertical at the front edge of the end wall **away from the
+valve**, which in both rooms is the step-in side with the open floor: in S-BATH1 the east end,
+whose panel nails to the millwork return (FT-BATH1-SHELF-1630); the valve end at W-S-CH-W has
+the WC in front of it. In the suite the west end at W-S-STE, on the door side; the valve end at
+W-S-C2C has the lav in front of it. The sheet draws one end wall and does not say which; if
+the far panel has no strip, the bar goes at the valve end instead. That is read off the panels
+at install and changes no framing or order (one bar per tub either way). The datum is
+confirmed: the sheet's 7" and 17 1/2" dimensions both end on the top-of-rim line (re-read
+2026-12-06). Sterling publishes no load rating for the 80001018, only ASTM F446.
+
+**BATH2 shared vertical bar.** `FURN-M-BATH2-GRAB`, a Moen Align YG0424CH (24", chrome, to
+match the TP holder), vertical on W-M-HS1's south face in bay B (studs x 40/56), centre x 51".
+Flanges at 33" and 57" AFF: the lower on `BK-M-HS1-GRAB-S` (32"–39 1/4"), the upper on
+`BK-M-HS1-GRAB-S-V` (53 1/2"–60 3/4", above MID-S's 51 3/4" top). It clears the WC's 15"
+side line (x 45) and the cabinets (x 48) and stands short of the tub deck face (x 58.6).
+It is a pull for rising off the WC and a steady over the deck at the tub head. **It is not
+ADA side-wall geometry and cannot be:** the tub side is open deck and the west wall holds
+WIN-M-BATH2. 24" is the mounting centres (Moen names its bars by centres: the Iso sheet
+spc14389 gives 24" nominal = 24" centres, 27 1/4" overall, as Align's listings do); rated 500 lb
+pull into studs or blocking.
+`PR-B-HW-BATH1`'s stub at (50.5, 266.25) tops at 25" above the main datum, 7 1/2" under the
+GRAB-S block, so the lower flange's screws meet no pipe.
 
 ## 5. Not done, and why
 

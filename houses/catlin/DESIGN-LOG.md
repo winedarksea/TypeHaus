@@ -9586,3 +9586,23 @@ The owner kept the review and changed seven rooms. Rules updated in
   owed (`measured_resistance_ohms`, construction holds).
 - **Main panel.** Square D's door is fixed right-hinged, so 110.26's open-door access moved
   ED-B-PANEL 2" north and the Ufer stub to y=30'-0 1/2" (before the pour).
+
+## Grab bars (2026-12-06, owner)
+
+- **Scope.** A young family: buy what is cheap now and costly later. Not an aging-in-place fit-out.
+- **Sterling tub-showers.** Both inserts are wall set 71374106 with factory Aging in Place
+  backerboards, so the spec text's "nothing penetrates the one-piece insert" was wrong twice: the
+  wall set is 4-piece tongue-and-groove, and Sterling's own note says bars go at the backers. Fixed in
+  both types' `source`. Each tub takes a Sterling 80001018-N entry bar, billed as a `grab_bar` part
+  of `FX-TUBSHOWER-60-DIVERTED` (the RH twin inherits it). No framing; zones and the end each bar
+  takes in `notes/wall_backing.md` §4a.
+- **BATH2.** `FURN-M-BATH2-GRAB`, a vertical Moen Align 24" on W-M-HS1's south face at x 51",
+  flanges 33"/57" AFF on `BK-M-HS1-GRAB-S` and the new `BK-M-HS1-GRAB-S-V`. It is a pull off the WC
+  and a steady at the tub head, not ADA side-wall geometry, which BATH2 cannot have: the tub side is
+  open deck and the west wall holds WIN-M-BATH2. The planned `PR-B-HW-BATH1` jog move was not needed:
+  its stub tops at 25" above the main datum, 7 1/2" under GRAB-S (the clash came from a wrong storey offset).
+- **S-BATH1 WC.** `BK-S-W1-GRAB` behind the bowl on W-S-W1, three bays (the north bay ends at the
+  wall end with no stud), 31 3/4" AFF so the window bay's 2x8 sits tight under WIN-S-BATH-W's rough
+  sill. It displaces 1 1/2" of batt in an exterior bay, as the other exterior courses do.
+- **Declined:** blocking at the basement and attic showers, the basement WC and the suite WC's side wall.
+
