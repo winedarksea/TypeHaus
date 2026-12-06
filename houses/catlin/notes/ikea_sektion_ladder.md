@@ -64,8 +64,8 @@ MAXIMERA is a product choice, not a geometry vocabulary. Peninsula B36/B24/B24 a
 drawer stacks. North B18 is trash/recycling: one AXSTAD 18x30 on a Rev-A-Shelf
 5149-18DM-217 double 35 qt pull-out (2026-11-03). The kitchen B12 and all six living B36 use doors and
 shelves; the living MAXIMERA specification is superseded. Sink base uses
-doors, carousel corners use the retained bifold/carousel hardware. The tall pantry retains
-Rev-A-Shelf 5374-24FL swing-out inserts. The garage retains its full-extension shelf and
+doors, carousel corners use the retained bifold/carousel hardware. PANTRY-S2 keeps one
+Rev-A-Shelf 5374-24FL; PANTRY-S1 takes hinged doors and UTRUSTA wire baskets. The garage retains its full-extension shelf and
 lift-up/roll-up front; it is not an appliance-lift base cabinet.
 
 ## Verified manufacturer sources

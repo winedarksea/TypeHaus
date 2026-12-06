@@ -83,6 +83,7 @@ it fits.
 | Lift-up fronts (pantry tops, hung stack, study seats) | UTRUSTA 804.654.15 is the version "with damper" |
 | Carousel corner bifold | UTRUSTA 104.272.62 has a damper |
 | Rev-A-Shelf 5374-24FL | The slides are soft close |
+| UTRUSTA wire basket 24x24 (PANTRY-S1) | Pull-out stop, no damper: **flagged** |
 
 **Flagged: soft close not confirmed.**
 - **Corner wall door (`SEKT-CORNER-W26-30`).** Its hinges come with frame 102.655.04, so check that they are damped.

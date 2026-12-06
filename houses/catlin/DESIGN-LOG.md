@@ -1,3 +1,7 @@
+## Kitchen pantries: one rack, one basket cabinet (2026-12-05, owner)
+
+A reviewer proposed one Rev-A-Shelf 5374-24FL instead of two; the owner kept it in PANTRY-S2 and gave S1 hinged doors, three UTRUSTA wire baskets and two shelves, saving about $300–975 (the rack cabinet also stops billing five hinges and a knob).
+
 ## Basement replan: one bath north of the sauna, sauna re-laid, water heater in an alcove (2026-11-25, owner)
 
 The owner wanted one bathroom instead of a bath plus a sauna rinse, easy to build, costing no

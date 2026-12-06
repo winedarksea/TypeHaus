@@ -178,9 +178,15 @@ over the ash slab, 36 3/4 to 101, one piece over frame and top; S1's north side 
 36 to 56. Both stand outside the module width. The price includes frame, front, hinges, rail and installation. The former shallow
 frames, rear decks, restraint cheeks, rear-bay cover and custom 20-high tops are removed.
 
-Keep the two Rev-A-Shelf 5374-24FL swing-out inserts and their door brackets. Check the
-22 1/4 minimum clear opening against the 22 1/2 nominal inside width and actual hinge
-intrusion; adjust hinges to preserve that opening. Maintain full manufacturer deployment.
+One Rev-A-Shelf 5374-24FL, in PANTRY-S2 (2026-12-05): its slides carry both fronts, joined
+by a UTRUSTA connector 303.669.17 and the rack's door brackets, so no hinges and one knob.
+Clear opening 22 1/4 minimum against the 22 1/2 inside width. **Hold:** the connector's
+clearance to the 5374 door brackets needs a shop detail; the installer reads the bracket sheet
+(5374ins.pdf, unread here).
+
+PANTRY-S1: hinged 50/30 doors, three UTRUSTA 24x24 wire baskets low in the 50-inch bay, one
+waist-height shelf for appliances, one shelf in the 30-inch bay. Confirm the basket rails clear
+the 110° hinges with the door full open, and the baskets' METOD fit in SEKTION.
 
 ## K5 — Living north run and sealed joint
 
@@ -246,7 +252,7 @@ the pantry sweep. Panel thickness must not increase the bar's end coordinate.
 
 Stool centres: x=315 1/8, 339 5/8, 364 1/8; y=302. Centres are 24 1/2 apart.
 Each stool footprint fits within the shortened bar. Verify both pantry doors through their
-entire 90-degree swing, plus the retained rack's full 18 1/2-inch deployment, against
+entire 90-degree swing, plus S2's rack at its full 18 1/2-inch deployment, against
 bar, stools, counter and panel. Geometry tests include the full swept sector, not only an
 open-door line. The quartz is north of the pantry bank and the projecting back panel stops
 at the bar end. Field-adjust reveals within the one-inch front allowance; do not enlarge
@@ -296,7 +302,7 @@ the factory instructions. Cabinets bear on the wall rail, independently of the a
 
 The placeable rows in prices.toml buy the actual stock frames, coordinated fronts and
 shelves, corner hinges, support plywood, finish boards and fitting labour. The pantry rack
-allowance buys the preserved specialty hardware; the hung-frame allowance buys its underside cover and fixing. The rear-finish
+allowance buys one rack (S2); the hung-frame allowance buys its underside cover and fixing. The rear-finish
 allowance buys the exposed backs' paint and edge band. The existing floor-anchor allowance remains; the new bar-support allowance
 buys the ply sub-top and bar pockets; the five bars bill as `FT-KIT-CT-BRACKET-24`. Kitchen B12/B18/W12/corner and the living B36/B18/B15 rows are priced; removed
 filler and custom top rows are deleted. These are material/labour budget bands, not live delivered quotations.
@@ -314,8 +320,8 @@ The kitchen B12 is a door/shelf unit; the peninsula bases are three 10-inch draw
 fronts each. The B18 is the trash/recycling pull-out: one 18x30 front on a Rev-A-Shelf
 5149-18DM-217 (min opening 14 1/2 W x 22 D, inside 16 1/2 W; 2026-11-03). Sink fronts are paired doors; carousel fronts are bifold leaves. All four
 living north-run bases have doors and shelves, including the north-hinged B24 beside
-the slat partition. High frames use 50-inch lower and 30-inch upper fronts; retain the
-Rev-A-Shelf inserts and coordinate linked fronts/door brackets with their full deployment.
+the slat partition. High frames use 50-inch lower and 30-inch upper fronts. S2's fronts ride its Rev-A-Shelf
+rack, linked by the connector; S1's are hinged over wire baskets.
 
 ERV trash-odour pickup (2026-11-03): a ~3-4 cfm return in the B18's floor is an option, but there is no clear path yet. `EQ-B-ERV-MAN-EXH` has no free collar, and `haus route`'s best route was 53 ft through `RM-B-ESS`, two bored top plates and the x=18' blocking.
 
