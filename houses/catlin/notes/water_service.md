@@ -257,7 +257,7 @@ trunk (conservative for the two 3/4" tees): 19.3 ft x 0.0429 = 0.83 gal in the c
 | powder lav, `PR-B-HW-BATH1` | 12.8 | 0.95 | 20.8 | 0.72 |
 | utility sink, `PR-B-HW-BATH` (the old stair-foot bath's lav until 2026-11-25) | 15.8 | 0.97 | 14.2 | 0.66 |
 | suite and attic (`PR-B-HW-SUITE`, 3/4" PEX) | 41.0 | 1.60 | 25.6 | 1.01 |
-| hall bath upstairs (`PR-B-HW-SBATH`, 3/4" PEX-A since 2026-11-19) | 21.7 | 1.37 | 39.7 | 1.28 |
+| hall bath shower upstairs (`PR-B-HW-SBATH`, 3/4" PEX-A since 2026-11-19, + `PR-S-BATH1-SH-HW`) | 21.7 | 1.37 | 39.7 + 21.2 | 1.40 |
 
 At 1.5 gpm the kitchen waits ~37 s (was ~54 s in the closet, ~28 s with the tank in the workshop
 corner: the alcove costs ~9 s). Three branches got longer: the powder lav (+8.0 ft, it now
@@ -272,6 +272,12 @@ cost is friction. Hazen-Williams at C = 150 and 5 gpm (the straight branch, befo
 gives 2.72 psi/100 ft x 39.7 ft = 1.1 psi in copper (ID 0.785") and 5.44 psi/100 ft = 2.2 psi
 in PEX (ID 0.681"). Its fittings are all catalogued (`mep.fitting_pattern`), and the tee stays
 on the copper trunk, 66" from the heater (`mep.pex_water_heater_clearance`).
+
+**Traced to the shower valve (2026-12-05).** The 1.28 gal stopped at the riser head and took the
+whole trunk. Tap to the SBATH tee is 10.7 ft of the trunk's 12.4 (0.46 gal), then 39.7 ft of
+3/4" PEX-A (0.75 gal) and `PR-S-BATH1-SH-HW`'s 21.2 ft of 1/2" PEX (0.19 gal): 1.40 gal, ~56 s
+at 1.5 gpm. Use 56 s as the comparison if the bath or heater moves; 5 s more does not justify
+recirculation.
 
 **Pressure on the 1/2" kitchen branch, by hand (2026-11-08).** Hazen-Williams, C = 150, ID
 0.475": psi/100 ft = 0.433 x 0.2083 x (100/150)^1.852 x Q^1.852 / 0.475^4.8655. Length was
