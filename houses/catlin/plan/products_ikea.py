@@ -208,12 +208,21 @@ UTRUSTA_SHELVES = tuple(
     for w, d, sku in ((12, 24, "902.655.24"), (18, 24, "202.655.32"), (24, 24, "002.655.33"),
                       (36, 24, "802.655.34"), (12, 15, "402.655.31"), (30, 15, "502.655.35"),
                       (36, 15, "402.655.26")))
+# PANTRY-S1 (K4). Both pages say "Fits METOD": confirm fit in SEKTION at order.
+UTRUSTA_WIRE_BASKET = _ikea(
+    "PROD-IKEA-UTRUSTA-WIRE-BASKET-24-24", "", "UTRUSTA wire basket 24x24",
+    'UTRUSTA pull-out wire basket, 24 x 24", steel rails, 22 lb max',
+    "IKEA US listing, read 2026-12-05; the 24x24 article is not shown (802.656.52 is the "
+    "15x24), confirm at order.")
+UTRUSTA_DOOR_CONNECTOR = _ikea(
+    "PROD-IKEA-UTRUSTA-DOOR-CONNECTOR", "303.669.17", "UTRUSTA door connection fitting",
+    "UTRUSTA connection fitting, connects two doors to one", "IKEA US listing, read 2026-12-05.")
 
 # --- Not IKEA: what the kitchen buys elsewhere ---------------------------------------------
 REV_A_SHELF_SWING_OUT = Product(
     tag="PROD-REVASHELF-5374-24FL", brand="Rev-A-Shelf", model="5374-24FL", sku="5374-24FL",
     name="Swing-out pantry insert, 24-inch, with door mount brackets",
-    source="Kept in each 24-inch high pantry (notes/kitchen_stock_cabinet_details.md K4); "
+    source="Kept in PANTRY-S2 only (notes/kitchen_stock_cabinet_details.md K4); "
            "needs a 22 1/4-inch clear opening.")
 REV_A_SHELF_WASTE_PULLOUT = Product(
     tag="PROD-REVASHELF-5149-18DM-217", brand="Rev-A-Shelf", model="5149-18DM-217",
@@ -249,6 +258,7 @@ IKEA_PRODUCTS = (
     WALL_FRAME_36_30, WALL_FRAME_30_20, WALL_FRAME_36_20, HIGH_FRAME_24_80, TOP_FRAME_30_20,
     *AXSTAD_DOORS, *AXSTAD_DRAWER_FRONTS, *MAXIMERA_MEDIUM, *VOXTORP_FRONTS,
     UTRUSTA_HINGE, UTRUSTA_HORIZONTAL_HINGE, UTRUSTA_CORNER_HINGES, UTRUSTA_CAROUSEL,
-    SEKTION_LEG, FORBATTRA_TOE_KICK, *UTRUSTA_SHELVES,
+    SEKTION_LEG, FORBATTRA_TOE_KICK, *UTRUSTA_SHELVES, UTRUSTA_WIRE_BASKET,
+    UTRUSTA_DOOR_CONNECTOR,
     REV_A_SHELF_SWING_OUT, REV_A_SHELF_WASTE_PULLOUT, AXILO_LEVELER, MITTLED,
 )

@@ -48,6 +48,11 @@ _FRAMES = {
 _PENINSULA = {"SEKT-B24", "SEKT-B36"}
 _CORNER_TOE_KICK_IN = 28  # both 14" notch faces of the 38x38 L
 _KNOB = ProductPart(role="knob", product_ref="PROD-IKEA-BAGGANAS-KNOB-BLACK")
+# A 24" high pantry stands on AXILO feet behind a cut matte panel toe.
+_PANTRY_BASE = (
+    ProductPart(role="leg", product_ref="PROD-HAFELE-AXILO-637-76-355", quantity=4),
+    ProductPart(role="toe_kick", product_ref="PROD-IKEA-FORBATTRA-MATTE-25-30",
+                cut=(inch(24), inch(6))))
 
 
 def _depth_in(cabinet):
@@ -72,12 +77,14 @@ def _parts(cabinet, frame_symbol):
                             length=inch(26)))
     layout = kitchen_layout(symbol, width, cabinet.height.inches)
     if cabinet.tag == "SEKT-HIGH24-80":
-        # The lower bay holds the Rev-A-Shelf swing-out; AXILO feet behind a cut panel toe.
-        return sektion_parts(width, 24, layout, "none", AXSTAD_HARDWARE, shelves=1, extra=(
-            ProductPart(role="fitting", product_ref="PROD-REVASHELF-5374-24FL"),
-            ProductPart(role="leg", product_ref="PROD-HAFELE-AXILO-637-76-355", quantity=4),
-            ProductPart(role="toe_kick", product_ref="PROD-IKEA-FORBATTRA-MATTE-25-30",
-                        cut=(inch(width), inch(6)))))
+        # PANTRY-S2 (K4): both fronts ride the Rev-A-Shelf slides as one, joined by the
+        # connector; no hinges, one knob. The 75" rack leaves 3 1/2" of the 78 1/2" box: no shelf.
+        return sektion_parts(width, 24, FrontLayout(layout.frame_height_in, ()), "none",
+                             AXSTAD_HARDWARE, shelves=0, extra=(
+            *(ProductPart(role="front", product_ref=AXSTAD_HARDWARE.fronts[
+                ("door", width, r.height_in)]) for r in layout.rows), _KNOB,
+            ProductPart(role="fitting", product_ref="PROD-IKEA-UTRUSTA-DOOR-CONNECTOR"),
+            ProductPart(role="fitting", product_ref="PROD-REVASHELF-5374-24FL"), *_PANTRY_BASE))
     support = "legs" if frame_symbol in ("base-cabinet", "sink-base", "tall-cabinet") else "none"
     return sektion_parts(width, _depth_in(cabinet), layout, support, AXSTAD_HARDWARE,
                          rail=cabinet.tag not in _PENINSULA,
@@ -139,4 +146,19 @@ WASTE_TYPES = tuple(
         "source": (cabinet.source or "") + " One 18x30 front on a Rev-A-Shelf 5149-18DM-217 "
                   "double 35 qt pull-out; no hinges, one pull.",
     }) for cabinet in KITCHEN_SEKTION_TYPES if cabinet.tag == "SEKT-B18"
+)
+
+# PANTRY-S1: hinged 50/30 doors, three wire baskets low, a waist shelf and one upper (K4).
+PANTRY_BASKET_TYPES = tuple(
+    cabinet.model_copy(update={
+        "tag": "SEKT-HIGH24-80-BASKETS",
+        "name": cabinet.name + ", hinged doors, wire baskets",
+        "parts": sektion_parts(24, 24, kitchen_layout(cabinet.plan_symbol, 24, 86), "none",
+                               AXSTAD_HARDWARE, shelves=2, extra=(ProductPart(
+                                   role="fitting", quantity=3,
+                                   product_ref="PROD-IKEA-UTRUSTA-WIRE-BASKET-24-24"),
+                                   *_PANTRY_BASE)),
+        "source": (cabinet.source or "") + " PANTRY-S1: hinged doors, three UTRUSTA wire "
+                  "baskets in the lower bay, two shelves.",
+    }) for cabinet in KITCHEN_SEKTION_TYPES if cabinet.tag == "SEKT-HIGH24-80"
 )

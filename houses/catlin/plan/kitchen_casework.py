@@ -201,10 +201,10 @@ MAIN_KITCHEN_CASEWORK = [
               room="RM-M-LIVING",
               position=pt(ft(33, 10.375), ft(28, 2.375)), rotation=deg(-90)),
 
-    # S1 meets the garage. Rev-A-Shelf 5374-24FL remains in each 24-inch frameless box:
-    # 22 1/4 W x 18 3/4 D x 75 H minimum opening; 22 1/2 W x ~22 1/2 D x 78 1/2 H provided.
-    # Their west-opening doors and racks need the clear area reserved at the bar's end.
-    Furniture(uid="77DB93R0QZ", tag="FURN-M-KIT-PANTRY-S1", type_ref="SEKT-HIGH24-80",
+    # S1 meets the garage: hinged doors over wire baskets, clear of the stools' pull-out zone.
+    # S2 keeps the Rev-A-Shelf 5374-24FL: 22 1/4 W x 18 3/4 D x 75 H minimum opening;
+    # 22 1/2 W x ~22 1/2 D x 78 1/2 H provided. Its rack pulls west into open floor.
+    Furniture(uid="77DB93R0QZ", tag="FURN-M-KIT-PANTRY-S1", type_ref="SEKT-HIGH24-80-BASKETS",
               room="RM-M-LIVING",
               position=pt(inch(413.5), inch(307.375)), rotation=deg(-90)),
     Furniture(uid="K09MANH37J", tag="FURN-M-KIT-PANTRY-S2", type_ref="SEKT-HIGH24-80",

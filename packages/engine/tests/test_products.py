@@ -299,8 +299,10 @@ def test_ikea_order_list_covers_every_sektion_frame(catlin_model_ro):
         symbol = entry.plan_symbol or ""
         if symbol.startswith("sektion") and symbol != "sektion-cover-panel":
             assert library.product(entry.product_ref).brand == "IKEA", entry.tag
-    kitchen = [entry for entry in placed if entry.plan_symbol in KITCHEN_SEKTION_CONFIGURATIONS]
-    # Hinges on the kitchen-glyph frames equal the doors their glyphs draw.
+    # Hinges on the kitchen-glyph frames equal the doors their glyphs draw; the rack
+    # pantry's drawn doors ride its slides instead.
+    kitchen = [entry for entry in placed if entry.plan_symbol in KITCHEN_SEKTION_CONFIGURATIONS
+               and entry.tag != "SEKT-HIGH24-80"]
     expected = sum(
         hinges_per_door(row.height_in) * row.count
         for entry in kitchen

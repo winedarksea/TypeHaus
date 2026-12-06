@@ -2770,8 +2770,9 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # West pantry: 90-inch frame, 30/40/20 AXSTAD fronts and hardware; budget, not a quote.
 "SEKT-HIGH24-90" = { material = { low = 190, high = 520 }, labour = { low = 120, high = 300 } }  # 0 ea
 # Stock 80-inch frames on four AXILO 637.76.355 levelers behind a FÖRBÄTTRA 25x30 toe; the
-# levelers, toe panel and Rev-A-Shelf swing-out are their own rows. No frame cuts.
-"SEKT-HIGH24-80" = { material = { low = 168, high = 193 }, labour = { low = 140, high = 330 } }  # 2 ea, 202.654.38
+# levelers, toe panel, rack (S2) and baskets (S1) are their own rows. No frame cuts.
+"SEKT-HIGH24-80" = { material = { low = 168, high = 193 }, labour = { low = 140, high = 330 } }  # 1 ea (S2, rack), 202.654.38
+"SEKT-HIGH24-80-BASKETS" = { material = { low = 168, high = 193 }, labour = { low = 140, high = 330 } }  # 1 ea (S1), 202.654.38
 "SEKT-HIGH18-90" = { material = { low = 171, high = 197 }, labour = { low = 120, high = 300 } }  # 1 ea, 002.654.39
 # East pantry tops and the hung stack's top: stock 904.997.35.
 "SEKT-TS24-15" = { material = { low = 88, high = 101 }, labour = { low = 90, high = 220 } }  # 3 ea, 904.997.35
@@ -2831,12 +2832,14 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "PROD-IKEA-UTRUSTA-SHELF-12-15" = { material = 5, labour = 0 }
 "PROD-IKEA-UTRUSTA-SHELF-30-15" = { material = 11, labour = 0 }
 "PROD-IKEA-UTRUSTA-SHELF-36-15" = { material = 14.5, labour = 0 }
+"PROD-IKEA-UTRUSTA-WIRE-BASKET-24-24" = { material = 33, labour = 0 }  # read 2026-12-05; article unread
+"PROD-IKEA-UTRUSTA-DOOR-CONNECTOR" = { material = 5, labour = 0 }  # 303.669.17, read 2026-12-05
 "PROD-IKEA-FORBATTRA-MATTE-25-30" = { material = 53, labour = 0 }  # the pantry toe panels
 "PROD-IKEA-FORBATTRA-MATTE-25-80" = { material = 127, labour = 0 }  # the peninsula seating face
 "PROD-IKEA-SEKTION-CONNECTOR-RAIL" = { material = { low = 15, high = 30 }, labour = 0 }  # unread
 "PROD-IKEA-SEKTION-FLOOR-ANCHOR" = { material = 0, labour = 0 }  # in cabinet-peninsula-floor-anchor
 "PROD-IKEA-SEKTION-WALL-12-AXSTAD" = { material = 132, labour = 0 }  # bath2's 12" combination
-# Bought elsewhere. The swing-out moved here from [allowances] (2 x Rev-A-Shelf 5374-24FL).
+# Bought elsewhere. The swing-out moved here from [allowances] (1 x Rev-A-Shelf 5374-24FL, PANTRY-S2; 2026-12-05).
 "PROD-REVASHELF-5374-24FL" = { material = { low = 450, high = 1100 }, labour = 0 }
 # Kitchen B18 waste pull-out: supremekitchenbath.com lists 5149-18DM-217 at $520.49 (2026-11-04).
 "PROD-REVASHELF-5149-18DM-217" = { material = { low = 400, high = 560 }, labour = 0 }
@@ -8683,7 +8686,7 @@ finish-transitions-and-stair-nosings = { low = 4.5, high = 12, unit = "LF", driv
 # ordering, which is the only place a $1,000 of inserts ever goes missing. Model numbers are
 # named because both are the specific article the design depends on, not a category.
 #
-# The two east tall cabinets are FURN-M-KIT-PANTRY-S1/S2, CASE-PANTRY-CLOSET-24 carcasses.
+# The two east tall cabinets are FURN-M-KIT-PANTRY-S1/S2; only S2 takes the rack (S1: baskets).
 # ** A 24"-wide tall PULL-OUT is not a stock item ** — Rev-A-Shelf's tall pullout ladder tops
 # out at the 5758-20 (20 11/16" wide), because the limit is the cantilevered moment on a 74"
 # rack, not the slide. The 5374-24FL SWING-OUT is the 24" article and gives the same
@@ -8692,7 +8695,7 @@ finish-transitions-and-stair-nosings = { low = 4.5, high = 12, unit = "LF", driv
 # to the door leaf — not door-mounted racks, which an earlier note here claimed). Requires a
 # 22 1/4" clear opening, so it fits the frameless 24" carcass by 1/4" and would NOT fit a
 # face-framed one; see kitchen_stock_cabinet_details.md for the installation clearances.
-# Billed since 2026-10-30 as [placeables] PROD-REVASHELF-5374-24FL, a part of SEKT-HIGH24-80.
+# Billed since 2026-10-30 as [placeables] PROD-REVASHELF-5374-24FL, a part of SEKT-HIGH24-80 (S2 only).
 # FURN-M-KIT-E-HUNG's underside and fixing (2026-10-25, replacing the mixer-garage pull-out
 # and door): white cover panel over the exposed melamine underside, and the back-rail screws
 # into BK-M-E1-MIXER-CAP. Budget band, not a quote.

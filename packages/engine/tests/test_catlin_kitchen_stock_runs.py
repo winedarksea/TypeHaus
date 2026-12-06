@@ -320,12 +320,13 @@ def test_pantry_doors_and_racks_clear_the_seating_bar(catlin_model_ro, kitchen_o
         sweep = hinge.buffer(PANTRY_DOOR_WIDTH_IN * INCH, quad_segs=64).intersection(
             box((front - 25) * INCH, south * INCH, front * INCH, north * INCH)
         )
+        # Only S2 carries the swing-out rack; S1 is hinged doors over baskets.
         rack = box(
             (front - DOOR_FRONT_ALLOWANCE_IN - PANTRY_RACK_EXTENSION_IN) * INCH,
             south * INCH,
             front * INCH,
             north * INCH,
-        )
+        ) if n == 2 else Polygon()
         assert sweep.intersection(bar).area == 0
         assert sweep.intersection(back).area == 0
         assert rack.intersection(bar).area == 0
