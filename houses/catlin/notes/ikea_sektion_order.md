@@ -87,6 +87,7 @@ it fits.
 
 **Flagged: soft close not confirmed.**
 - **Corner wall door (`SEKT-CORNER-W26-30`).** Its hinges come with frame 102.655.04, so check that they are damped.
+- **UTRUSTA wire baskets (PANTRY-S1).** A pull-out stop and no damper; accept, or add a damped runner.
 - **Vanity combinations** (bath2 36 in. and 12 in., RM-S-VANITY 30 in., attic 24 in.). Each IKEA "s" combination includes its own hinges, so check that they are UTRUSTA with a damper.
 
 ## Known over-orders and open items

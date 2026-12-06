@@ -41,7 +41,7 @@ restraint bridges are detailed and priced; the exposed south rear bay has a fini
 Garage doors face west. The custom lower box carries the stock upper, and each has
 independent wall restraint. The westward shelf lands on the existing supported quartz.
 The 73 1/2 quartz seating overhang and projecting back panel leave 25 inches to the
-pantry's nominal front, allowing the retained swing-out rack and door to deploy. Three
+pantry's nominal front, allowing S2's swing-out rack and S1's door to deploy. Three
 stools have 24 1/2 centre spacing. The knee is 15 inches on five hidden steel bars (K6).
 
 The fireplace-adjacent living bases retain their mirrored offsets. The north bank runs
@@ -65,8 +65,8 @@ drawer stacks. North B18 is trash/recycling: one AXSTAD 18x30 on a Rev-A-Shelf
 5149-18DM-217 double 35 qt pull-out (2026-11-03). The kitchen B12 and all six living B36 use doors and
 shelves; the living MAXIMERA specification is superseded. Sink base uses
 doors, carousel corners use the retained bifold/carousel hardware. PANTRY-S2 keeps one
-Rev-A-Shelf 5374-24FL; PANTRY-S1 takes hinged doors and UTRUSTA wire baskets. The garage retains its full-extension shelf and
-lift-up/roll-up front; it is not an appliance-lift base cabinet.
+Rev-A-Shelf 5374-24FL; PANTRY-S1 takes hinged doors and UTRUSTA wire baskets. The garage
+retains its full-extension shelf and lift-up/roll-up front; it is not an appliance-lift base cabinet.
 
 ## Verified manufacturer sources
 

@@ -48,7 +48,7 @@ IKEA_SEKTION = Product(
     source="IKEA US product literature and 2025-26 tariff position, read 2026-09-06. The "
            "carcass system only; kitchen fronts are PROD-IKEA-AXSTAD-WH. Frameless, which is what "
            "makes a 24\" box give a 22 1/2\" clear opening and is why the Rev-A-Shelf "
-           "5374-24FL swing-out in plan/placeables.py fits at all.",
+           "5374-24FL swing-out in plan/kitchen_front_types.py fits at all.",
 )
 IKEA_VOXTORP_WHITE = Product(
     tag="PROD-IKEA-VOXTORP-WH", brand="IKEA", model="VOXTORP matt white",

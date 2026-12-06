@@ -3367,7 +3367,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   movement joint is retired, #112). The LVP remains floating with its expansion gap around the plate.
 - **Bar and projecting back panel:**73 1/2 long, end x=376 3/8, leaving25 to the
   pantry nominal front. The remaining25 of cabinet backs are painted and edge-banded.
-  Stools x=315 1/8,339 5/8,364 1/8 at their previous y. Preserve Rev-A-Shelf5374-24FL in PANTRY-S2.
+  Stools x=315 1/8,339 5/8,364 1/8 at their previous y. Preserve Rev-A-Shelf 5374-24FL in PANTRY-S2.
 - **Support height:** kitchen bases on 4" legs: 30 frame + 3/4 ply sub-top + 1/16 setting under
   3 cm quartz = 36 (K1, 2026-11-01). Quartz stands 1 5/8 past the frames (7/8 past the fronts);
   peninsula 40 5/8 deep. Frigidaire pair: 1" rear, 3/16" sides, 66 1/4" bay (PANTRYC 1/2" south); living ash is a 1 1/4 slab over a 1 1/4 subtop. Follow

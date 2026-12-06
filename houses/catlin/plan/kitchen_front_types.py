@@ -153,7 +153,8 @@ PANTRY_BASKET_TYPES = tuple(
     cabinet.model_copy(update={
         "tag": "SEKT-HIGH24-80-BASKETS",
         "name": cabinet.name + ", hinged doors, wire baskets",
-        "parts": sektion_parts(24, 24, kitchen_layout(cabinet.plan_symbol, 24, 86), "none",
+        "parts": sektion_parts(24, 24, kitchen_layout(cabinet.plan_symbol, 24,
+                                                      cabinet.height.inches), "none",
                                AXSTAD_HARDWARE, shelves=2, extra=(ProductPart(
                                    role="fitting", quantity=3,
                                    product_ref="PROD-IKEA-UTRUSTA-WIRE-BASKET-24-24"),
