@@ -48,7 +48,8 @@ def is_parts_furniture(furniture_type: Any) -> bool:
 
     symbol = model_symbol_for(furniture_type) or ""
     return symbol.startswith("sektion-") or symbol in {
-        "sunnersta-frame", "solid-surface-access-leaf", "fixed-ladder",
+        "sunnersta-frame", "solid-surface-access-leaf", "fixed-ladder", "fixed-ladder-flush",
+        "floor-hatch",
         "pivoting-paper-holder", "towel-bar", "towel-hook",
         "pivoting-paper-holder-chrome", "towel-bar-chrome", "towel-hook-chrome"}
 

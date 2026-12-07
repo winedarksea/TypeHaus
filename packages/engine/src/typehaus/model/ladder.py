@@ -22,9 +22,12 @@ class LadderSpec(HausModel):
     rung_spacing: Length  # on centre, vertically; R310.3.2.1 wants <= 18"
     rung_count: int = Field(gt=0)
     first_rung_height: Length = inch(12)
-    # How the user leaves the top: stepping sideways off the rail extension, or over the top.
-    exit: Literal["side_step", "top"] = "side_step"
-    rail_extension: Length = inch(14)  # rail above the top rung (the hand hold at the exit)
+    # How the user leaves the top: stepping sideways off the rail extension, over the top, or
+    # up through a floor hatch (``model/hatch.py``) in the deck that overlies the ladder.
+    exit: Literal["side_step", "top", "hatch"] = "side_step"
+    # The hand hold above the top rung: the rail, or for a hatch exit a post that rises above
+    # the exit floor (the rails end below the closed lid).
+    rail_extension: Length = inch(14)
     rated_load_lb: float = Field(default=300.0, gt=0)
 
     @property

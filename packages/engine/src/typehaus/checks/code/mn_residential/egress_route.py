@@ -6,11 +6,15 @@ that floor is an area well deeper than 44", the well has a permanently affixed l
 The door's own floor is not enough: the sunken garden's door opens 75" below grade into a court
 closed by walls on every side. This follows the chain from that floor: a stair that reaches
 grade, or a ladder graded on its rung rules whose exit surface is joined by stairs to grade.
-Paraphrase only (IRC 2018 R310.3.2.1; the text read on UpCodes 2026-11-27).
+A ladder that exits up through a floor (``LadderSpec.exit == "hatch"``) needs a hatch in that
+floor over its rungs, and the hatch is a device on the route: R310.4 wants it released from
+inside without key, tool or special knowledge.
+Paraphrase only (IRC 2018 R310.3.2.1, R310.4; the text read on UpCodes 2026-11-27).
 """
 
 from __future__ import annotations
 
+from shapely import affinity
 from shapely.geometry import LineString, Polygon
 
 from typehaus.model.structure import Railing
@@ -94,10 +98,43 @@ def _stair_on_floor(stair, floor_top_m: float, floor_poly: Polygon) -> bool:
     return ring.is_valid and ring.distance(floor_poly) <= _ON_FLOOR_TOL_M
 
 
+def _furniture_type(ctx, obj):
+    return next((f for f in ctx.plan.library.furniture_types if f.tag == obj.type_ref), None)
+
+
 def _ladder_spec(ctx, obj):
-    for furniture in ctx.plan.library.furniture_types:
-        if furniture.tag == obj.type_ref:
-            return furniture.ladder
+    furniture = _furniture_type(ctx, obj)
+    return furniture.ladder if furniture is not None else None
+
+
+def _local_ring(obj, width: float, y0: float, y1: float) -> Polygon:
+    """A rectangle in ``obj``'s own frame (x across, +y to its back), placed in plan."""
+    ring = Polygon([(-width / 2, y0), (width / 2, y0), (width / 2, y1), (-width / 2, y1)])
+    ring = affinity.rotate(ring, obj.rotation_degrees, origin=(0, 0))
+    return affinity.translate(ring, *obj.position)
+
+
+def _rung_line(ctx, obj, spec) -> LineString:
+    """The rungs in plan: the inside width, ``rung_projection`` in front of the wall (+y)."""
+    furniture = _furniture_type(ctx, obj)
+    y = furniture.footprint[1].meters / 2 - spec.rung_projection.meters
+    line = LineString([(-spec.rung_inside_width.meters / 2, y),
+                       (spec.rung_inside_width.meters / 2, y)])
+    line = affinity.rotate(line, obj.rotation_degrees, origin=(0, 0))
+    return affinity.translate(line, *obj.position)
+
+
+def _hatch_over(ctx, rungs: LineString, top: float):
+    """``(placeable, spec)`` for a hatch at ``top`` whose clear opening holds ``rungs``."""
+    for obj in ctx.model.canvas_objects:
+        furniture = _furniture_type(ctx, obj) if obj.type_ref else None
+        spec = getattr(furniture, "hatch", None)
+        if spec is None or abs(obj.z_m - top) > _ON_FLOOR_TOL_M:
+            continue
+        clear = _local_ring(obj, spec.clear_width.meters, -spec.clear_depth.meters / 2,
+                            spec.clear_depth.meters / 2)
+        if clear.buffer(1e-6).contains(rungs):
+            return obj, spec
     return None
 
 
@@ -136,7 +173,29 @@ def _ladder_chain(ctx, opening, obj, grade: float, surfaces) -> tuple[str, str]:
     if not exits:
         return "fail", (f"its top rung ({(top_rung - grade) / .0254:+.0f}\" to grade) meets no "
                         "walkable surface beside it within 18\"")
-    name, poly, top = max(exits, key=lambda item: item[2])
+    via = ""
+    if spec.exit == "hatch":
+        # The floor overlies the ladder; its rungs must stand in a hatch's clear opening.
+        rungs = _rung_line(ctx, obj, spec)
+        exits = [item for item in exits if item[1].intersects(rungs)]
+        if not exits:
+            return "fail", "no floor over the ladder for its hatch exit to open in"
+        name, poly, top = max(exits, key=lambda item: item[2])
+        found = _hatch_over(ctx, rungs, top)
+        if found is None:
+            return "fail", (f"{name} covers its rungs with no hatch (FurnitureType.hatch) "
+                            "whose clear opening holds them")
+        hatch, hspec = found
+        if hspec.inside_release is False:
+            return "fail", (f"hatch {hatch.tag} does not release from inside; R310.4 wants "
+                            "no key, tool or special knowledge")
+        if hspec.inside_release is None:
+            return "unknown", (f"hatch {hatch.tag} states no inside release (R310.4: no "
+                               "key, tool or special knowledge)")
+        via = (f" through hatch {hatch.tag} ({hspec.clear_width.inches:.1f}\" x "
+               f"{hspec.clear_depth.inches:.1f}\" clear, inside release)")
+    else:
+        name, poly, top = max(exits, key=lambda item: item[2])
     gap = (top - top_rung) / .0254
     if spec.exit == "side_step":
         guards = [r for r in ctx.plan.all_elements() if isinstance(r, Railing)
@@ -151,7 +210,7 @@ def _ladder_chain(ctx, opening, obj, grade: float, surfaces) -> tuple[str, str]:
             "grade")
     return "pass", (f"{obj.tag} ({spec.rung_count} rungs at {spec.rung_spacing.inches:.0f}\", "
                     f"{spec.rung_inside_width.inches:.0f}\" wide, {spec.rung_projection.inches:.0f}"
-                    f"\" proud) exits onto {name}, then {onward} to grade")
+                    f"\" proud) exits{via} onto {name}, then {onward} to grade")
 
 
 def _near(railing, foot: Polygon, reach_m: float) -> bool:

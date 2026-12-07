@@ -195,10 +195,14 @@ def test_the_porch_hangs_on_two_ledgers_off_the_side_walls(catlin_model) -> None
     assert joists
     west_face = max(p[0] for p in _solid(catlin_model, "BM-SG-LDGW").outline)
     east_face = min(p[0] for p in _solid(catlin_model, "BM-SG-LDGE").outline)
+    # Lines 001/002 are tail joists on FO-SG-HATCH's header (2026-12-06), not ledger to ledger.
+    header = next(m for m in _floor(catlin_model, "FS-SG-PORCH").members
+                  if m.category == "header")
     for member in joists:
         xs = sorted((member.p0[0], member.p1[0]))
         assert xs[0] == pytest.approx(west_face, abs=1e-3), member.child_key
-        assert xs[1] == pytest.approx(east_face, abs=1e-3), member.child_key
+        assert xs[1] in (pytest.approx(east_face, abs=1e-3),
+                         pytest.approx(header.p0[0] - 0.75 * INCH, abs=1e-3)), member.child_key
 
 
 def test_the_corner_columns_are_cast_concrete_with_a_cage(catlin_model) -> None:
@@ -263,29 +267,30 @@ def test_the_corner_columns_are_flush_with_both_faces_of_the_wall_they_stand_on(
         assert max(column_xs) == pytest.approx(east_face, abs=1e-3), tag
 
 
-def test_the_porch_deck_is_unbroken_and_blocks_only_its_guard_posts(catlin_model) -> None:
-    """``FS-SG-PORCH`` carries no chase and no pillar, and its only blocking is the guard's.
+def test_the_porch_deck_frames_only_its_hatch_and_blocks_only_its_guard_posts(
+        catlin_model) -> None:
+    """``FS-SG-PORCH`` carries no chase and no pillar; its one hole is the escape hatch.
 
-    The two 9" chases (``FO-SG-BF2`` / ``FO-SG-BR2``) that let the centre pillars through the
-    joist plane retired with them on 2026-09-22, and with them the headers and trimmers.
-    What is left is the south guard (2026-11-04): its five bases stand on the plank 2 5/8"
-    inside the edge, outer screws in the edge joist (or a ledger), inner screws in a block
-    in the first bay behind it — one under each inner screw column the ledgers miss.
+    The two 9" chases (``FO-SG-BF2`` / ``FO-SG-BR2``) retired with the centre pillars on
+    2026-09-22. ``FO-SG-HATCH`` (2026-12-06) is headed once at x 23'-0" with single trimmers
+    (R502.10.1). The south guard's five bases stand on the plank 2 5/8" inside the edge,
+    inner screws in a block in the first bay behind it, one under each inner screw column the
+    ledgers miss; the hatch's south trimmer, ledger to ledger, cuts each block in two.
     """
     floor = _floor(catlin_model, "FS-SG-PORCH")
     assert [m for m in floor.members if m.category == "sister_joist"] == []
-    assert not [m for m in floor.members if m.category in ("header", "trimmer")]
+    framing = sorted((m.category, m.profile) for m in floor.members
+                     if m.category in ("header", "trimmer"))
+    assert framing == [("header", "2x12:kdat")] + [("trimmer", "2x12:kdat")] * 2
     assert not [o for o in catlin_model.plan.all_elements()
                 if o.element_kind == "FloorOpening" and o.tag in ("FO-SG-BF2", "FO-SG-BR2")]
     blocks = [m for m in floor.members if m.category == "blocking"]
     from typehaus.resolve.railings.guard_line import guard_post_stations
 
-    # The south leg is RL-SG-PORCH plus its gate leaf (2026-11-27), sharing one post.
-    posts = [x for tag in ("RL-SG-PORCH", "RL-SG-PORCH-GATE")
-             for x, _y in guard_post_stations(catlin_model.plan.library,
-                                              catlin_model.plan.by_tag(tag))]
+    posts = [x for x, _y in guard_post_stations(catlin_model.plan.library,
+                                                catlin_model.plan.by_tag("RL-SG-PORCH"))]
     columns = [x + side * 1.875 * INCH for x in posts for side in (-1, 1)]
-    assert len(blocks) == 8
+    assert len({round(b.p0[0], 6) for b in blocks}) == 8
     for block in blocks:
         assert min(abs(block.p0[0] - x) for x in columns) < 1e-6, block.child_key
     edge = min(_porch_outline(catlin_model), key=lambda p: p[1])[1]

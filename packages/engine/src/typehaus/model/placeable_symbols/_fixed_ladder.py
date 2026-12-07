@@ -1,4 +1,8 @@
-"""Tri-Arc WLA6SS-style fixed ladder. The back (+y) is the wall face."""
+"""Fixed ladders. The back (+y) is the wall face.
+
+``fixed-ladder`` is the WLA6SS style (round rails 14" past the top rung). ``fixed-ladder-flush``
+is a flat-bar ladder whose rails stop at the top rung, under a floor hatch's lid.
+"""
 
 from typehaus.model.placeable_symbols._frame import Part, Stroke, box, rect
 from typehaus.model.placeable_symbols._round_hardware import round_cylinder
@@ -22,11 +26,21 @@ _WALL_PLATE_INSET = 0.5 * M_PER_IN
 
 def fixed_ladder(width: float, depth: float, height: float
                  ) -> tuple[tuple[Stroke, ...], tuple[Part, ...]]:
+    return _ladder(width, depth, height, _RAIL_EXTENSION)
+
+
+def fixed_ladder_flush(width: float, depth: float, height: float
+                       ) -> tuple[tuple[Stroke, ...], tuple[Part, ...]]:
+    return _ladder(width, depth, height, _RUNG_DIAMETER / 2)
+
+
+def _ladder(width: float, depth: float, height: float, extension: float
+            ) -> tuple[tuple[Stroke, ...], tuple[Part, ...]]:
     rail_x = (width - _RAIL_DIAMETER) / 2
     rail_y = -depth / 2 + _RAIL_DIAMETER / 2
     wall_y = depth / 2
     plate_front_y = wall_y - _WALL_PLATE_THICKNESS
-    top_rung_z = height - _RAIL_EXTENSION
+    top_rung_z = height - extension
 
     parts = [round_cylinder((sign * rail_x, rail_y, height / 2), _RAIL_DIAMETER / 2,
                             height, axis=2, color="metal") for sign in (-1, 1)]

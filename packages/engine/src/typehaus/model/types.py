@@ -35,6 +35,7 @@ from typehaus.model.enums import (
 from typehaus.model.exterior_door import DoorCatalogDimensions
 from typehaus.model.fascia_mount import FasciaMountSpec
 from typehaus.model.furniture_cut import FurnitureCut
+from typehaus.model.hatch import HatchSpec
 from typehaus.model.ladder import LadderSpec
 from typehaus.model.led import LedController, LedStrip
 from typehaus.model.linesets import RefrigerantLimits
@@ -517,6 +518,8 @@ class FurnitureType(HausModel):
     curtain_track: CurtainTrackSpec | None = None
     # A permanently affixed escape ladder (model/ladder.py); graded by R310.1's well route.
     ladder: LadderSpec | None = None
+    # A purchased floor hatch (model/hatch.py): the lid a hatch-exit ladder climbs through.
+    hatch: HatchSpec | None = None
     # The catalog ``Material`` its generic ``wood`` parts are made of (a shelf, a side, every
     # board of a built-in, or a sauna symbol's seat/supports). Colour and 3D texture follow
     # that material; ``wood-dark`` backs keep their shadow tone. ``None`` draws generic wood.

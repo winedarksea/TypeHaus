@@ -9606,3 +9606,38 @@ The owner kept the review and changed seven rooms. Rules updated in
   sill. It displaces 1 1/2" of batt in an exterior bay, as the other exterior courses do.
 - **Declined:** blocking at the basement and attic showers, the basement WC and the suite WC's side wall.
 
+
+## Court escape: ladder through a porch hatch (2026-12-06, owner)
+
+- **What failed.** The 2026-11-27 ladder (Tri-Arc WLA6SS, south of the porch) met R310.3.2.1's
+  rung text. Its route did not. The climber side-stepped through `RL-SG-PORCH-GATE`, a gate in the
+  porch's required south guard 110" over the court floor. The curtain enclosure crossed that exit
+  in both seasons. The rails stopped 12" above the plank, and the 7" stand-off was never
+  confirmed.
+- **Owner goals.** The bare egress minimum, durable aluminium, a ladder (it discourages casual
+  use), no gate, access from east or west, the curtain kept whole (a slight shift is fine), and
+  the sheltered east spot kept.
+- **Chosen.** Acudor LAD-AL (published 7" stand-off) on W-SG-E1 under the porch, climbing
+  through a Bilco J-AL special-size floor hatch in FS-SG-PORCH just west of ST-SG-PORCH's head.
+  The climber steps forward off the hatch's east frame through the walk-through. Oracle:
+  `notes/court_escape_ladder.md`.
+- **The plan's 30" x 30" hatch did not fit.** North-south the hole is boxed by the SE guard post's
+  base (south) and daybed line 003 (north), which leaves a 27 3/4" rough opening and 23 1/2"
+  clear. The front curtain run, which the plan had not counted, lands on the south channel. The
+  east flank moved 3" east (26'-0" to 26'-3") so its hem lands on the east channel. Rough
+  opening east edge on the ledger face (a cut short of it would leave plank boards unsupported).
+- **Rejected:**
+  - **Keep the gate.** It breaks a required guard over a 110" drop, and the curtain crosses the
+    exit.
+  - **East exit onto the raised terrace** (south of BF3). The terrace rule is "NOBODY WALKS ON
+    THIS" (`params/raised_garden.py`); it would need 40" of new steps and guards.
+  - **East step-off at the old spot.** BF3 (x 26.5-27.5, y -10.33..-9.33) blocks it.
+  - **Ship's stair along E1, rising north.** The fallback, not built: it is not a ladder and it
+    invites casual use. Use it only if the hatch cannot be framed or the curtain cannot clear it.
+  - **Full R311.7 stair.** About 12' of run in a 17' court.
+  - **Spiral.** Cost and footprint, for a route meant to be rare.
+  - **Sprinkler the basement** (Minn. R. 1309.0310 exceptions 2/3). The owner chose the ladder.
+- **Engine gap recorded.** A floor-opening trimmer that hangs in a beam bills no hanger
+  (`trimmer` is not in `HangerDetectionRules.hangable_member_categories`). Widening it re-bills
+  `BM-S-BATH-E`, `BM-S-HALL` and `BM-M-HALL`, with an I-joist part on LVL plies, so it was left;
+  the porch's four trimmer-end LUS210SS are a hand line in the note.

@@ -26,7 +26,7 @@ from library import (
     WINDOW_TYPES_16_INCH_MODULE, with_product_refs,
 )
 
-from params import (breezeway, driveway, entry_band_brace, foundations, hp1_north_pad, hp3_pad,
+from params import (breezeway, court_escape, driveway, entry_band_brace, foundations, hp1_north_pad, hp3_pad,
                     landscape_gardens, landscape_walk, main_deck, porch_guards, raised_garden,
                     roof_trim, roof_wind_clamps, second_deck, solar, court_face,
                     sunken_garden, sunken_garden_drainage)
@@ -519,7 +519,8 @@ PLAN = (
     .with_elements("court-low", [*sunken_garden.BASEMENT_ELEMENTS,
                                  *sunken_garden_drainage.BASEMENT_ELEMENTS,
                                  *court_daybed.COURT_DAYBED, *court_ladder.COURT_LADDER])
-    .with_elements("court-main", [*sunken_garden.MAIN_ELEMENTS, *porch_guards.MAIN_ELEMENTS])
+    .with_elements("court-main", [*sunken_garden.MAIN_ELEMENTS, *porch_guards.MAIN_ELEMENTS,
+                                  *court_escape.MAIN_ELEMENTS, *court_ladder.COURT_HATCH])
     .with_elements("court-upper", [*sunken_garden.SECOND_ELEMENTS])
     # --- entry (north bridge) --------------------------------------------------------------
     #

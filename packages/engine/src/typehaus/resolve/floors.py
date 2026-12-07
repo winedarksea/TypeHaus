@@ -350,8 +350,10 @@ def _resolve_floor(model: ResolvedModel, system: FloorSystem, storey, anchors=()
     penetrations = tuple(
         (f.opening.tag, box(f), tuple(getattr(f.opening, "penetration_for", ()) or ()))
         for f in opening_boxes if getattr(f.opening, "penetration_for", ()))
+    # A HATCH is closed by its own lid (a purchased floor door): floor, like a ledgered lid.
     lids = tuple((f.opening.tag, box(f)) for f in opening_boxes
-                 if getattr(f.opening, "lid", None) is not None)
+                 if getattr(f.opening, "lid", None) is not None
+                 or getattr(f.opening, "purpose", None) is FloorOpeningPurpose.HATCH)
 
     return ResolvedFloor(
         uid=system.uid, tag=system.tag, storey=storey.tag, web_openings=spec.web_openings,

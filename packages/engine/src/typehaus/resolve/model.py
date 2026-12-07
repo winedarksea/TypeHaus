@@ -989,8 +989,8 @@ class ResolvedFloor:
     #: ``routing/obstacles`` need it and may not reach a ``PlanModel``. Each truss's own
     #: layout is ``FramedMember.web``.
     web_openings: PublishedWebOpenings | None = None
-    #: ``(tag, ring)`` per lidded ``FloorOpening`` (``resolve/opening_lid.py``). Still in
-    #: ``deck_voids`` (the subfloor is cut; the lid is the fireblock sheet), but walkable.
+    #: ``(tag, ring)`` per lidded ``FloorOpening`` (``resolve/opening_lid.py``) and per HATCH
+    #: (its purchased lid). Still in ``deck_voids`` (the subfloor is cut), but walkable.
     lids: tuple[tuple[str, Ring], ...] = ()
 
     @property

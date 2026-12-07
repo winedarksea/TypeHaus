@@ -34,7 +34,7 @@ def attic_access(ctx: CheckContext) -> list[Finding]:
     the stair rather than a demand for a scuttle nobody would build.
     """
     cid, code = "code.R807_1_attic_access", "R807.1"
-    from typehaus.model.floors import FloorOpening, FloorOpeningPurpose
+    from typehaus.model.floors import FloorOpening, FloorOpeningPurpose, FloorSystem
 
     if not ctx.plan.storeys:
         return [_unknown(cid, "the plan states no storeys", (), code)]
@@ -63,8 +63,13 @@ def attic_access(ctx: CheckContext) -> list[Finding]:
         return [_pass(cid, f"attic ({area_sf:.0f} sf at 30\") is reached by stair "
                       f"{stair.tag}", code)]
 
+    # Only a hatch in the top storey's own deck reaches the attic (a porch floor door does not).
+    top_floors = {f.tag for f in ctx.model.floors if f.storey == top.tag}
+    attic_openings = {tag for e in ctx.plan.all_elements()
+                      if isinstance(e, FloorSystem) and e.tag in top_floors for tag in e.openings}
     hatches = [e for e in ctx.plan.all_elements()
-               if isinstance(e, FloorOpening) and e.purpose is FloorOpeningPurpose.HATCH]
+               if isinstance(e, FloorOpening) and e.purpose is FloorOpeningPurpose.HATCH
+               and e.tag in attic_openings]
     if not hatches:
         return [_fail(cid, f"attic has {area_sf:.0f} sf at 30\" of height with no stair and "
                       "no hatch; R807.1 requires a 22\" x 30\" access", (top.tag,), code)]

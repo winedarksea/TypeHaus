@@ -131,6 +131,7 @@ from typehaus.model.grounding import (
     GroundingStandard,
     ServiceEntrance,
 )
+from typehaus.model.hatch import HatchSpec
 from typehaus.model.joist_flange import JoistFlangeAllowance
 from typehaus.model.joist_holes import JoistHoleChart
 from typehaus.model.ladder import LadderSpec
@@ -481,7 +482,7 @@ __all__ = [
     "ConstructionRule", "Substitution", "Material", "Product",
     "DoorType", "BookcaseDoorSpec", "BypassDoorSpec", "WindowType", "FurnitureType", "FurnitureCut",
     "BuiltInBenchSpec", "CurtainStack", "CurtainTrackSpec", "FixtureType", "LadderSpec",
-    "ProductPart",
+    "HatchSpec", "ProductPart",
     "TubEnclosureSpec",
     "ApplianceType", "EquipmentType",
     "BuiltInBookcaseBay", "BuiltInBookcaseSpec",

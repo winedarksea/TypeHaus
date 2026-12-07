@@ -267,7 +267,7 @@ def test_both_garden_decks_block_only_where_something_is_bolted_down(catlin_mode
     post's line (one bay at the two rear stations, against the field edge).
 
     TWENTY answer an **envelope** joint. The porch enclosure's two flank tracks run N-S at
-    x = 10'-0"/26'-0", PERPENDICULAR to these joists, so the curtain plane crosses every bay
+    x = 10'-0"/26'-3", PERPENDICULAR to these joists, so the curtain plane crosses every bay
     (``houses/catlin/notes/porch_enclosure.md``). Five entries per flank — the front track's
     spare joist at -9'-0" and every second line north of it (-7'-6" .. -1'-6"), since one
     entry blocks the bay on EACH side of its line — for ten blocks a flank. Authoring every
@@ -285,7 +285,9 @@ def test_both_garden_decks_block_only_where_something_is_bolted_down(catlin_mode
     deck_blocks = [m for m in by_tag["FS-SG-BALCONY"].members if m.category == "blocking"]
     assert len(deck_blocks) == 35, len(deck_blocks)
     porch_blocks = [m for m in by_tag["FS-SG-PORCH"].members if m.category == "blocking"]
-    assert len(porch_blocks) == 8, len(porch_blocks)
+    # Eight stations; FO-SG-HATCH's south trimmer (ledger to ledger) cuts each in two.
+    assert len({round(m.p0[0], 6) for m in porch_blocks}) == 8, porch_blocks
+    assert len(porch_blocks) == 16, len(porch_blocks)
     assert [m for m in by_tag["FS-SG-PORCH"].members
             if m.category == "sister_joist"] == [], "plies=1 must sister nothing"
 

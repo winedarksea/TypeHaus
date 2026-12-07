@@ -99,7 +99,14 @@ Construction, both sets:
   to grade via `ST-SG-PORCH`. Anywhere else and the enclosure's one opening does not line up
   with the porch's one exit. 8 magnets — the published count is 5 under 8' tall and these
   are 9'-4". Nothing in the engine will ask: `code.R312_1_guard_height` PASSes across that
-  gap either way.
+  gap either way. **Since 2026-12-06 it is also the basement's escape exit**: the court ladder
+  climbs through `FURN-SG-ESCAPE-HATCH` just west of it, and the climber steps off the hatch's
+  east frame straight through this seam (`notes/court_escape_ladder.md`). Never latch it,
+  never add a zip or a lock.
+- **East flank at x 26'-3" (2026-12-06, was 26'-0").** Moved 3" east so its hem lands on the
+  hatch's frame channel, not the lid; the front run's hem (y −8'-11 1/4") lands on the hatch's
+  south channel. FS-SG-BALCONY's east flank blocks moved with it (`_ENCLOSURE_TRACK_X`). The
+  lid swings west, away from both curtains, so neither panel set fouls it.
 - Panels come down in minutes — unsnap, slide the carriers out, pull the rods, machine
   wash, store.
 

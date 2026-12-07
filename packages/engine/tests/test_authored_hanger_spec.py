@@ -17,7 +17,9 @@ _SPECS = {("BM-M-HALL", "FS-S-EAST"): "IUS2.37/11.88",
           ("BM-S-HALL", "FS-ATTIC"): "IUS2.37/11.88",
           ("BM-S-BATH-E", "FS-ATTIC"): "IUS2.37/11.88",
           ("BM-SG-LDGW", "FS-SG-PORCH"): "LUS210SS",
-          ("BM-SG-LDGE", "FS-SG-PORCH"): "LUS210SS"}
+          ("BM-SG-LDGE", "FS-SG-PORCH"): "LUS210SS",
+          # A floor-opening header is a carrier by member key (FO-SG-HATCH's tail joists).
+          ("SGFS01AAAA:header-FO-SG-HATCH-0", "FS-SG-PORCH"): "LUS210SS"}
 
 
 def _takes_the_spec(connection) -> bool:
@@ -36,7 +38,8 @@ def test_every_hung_end_of_a_spec_joint_takes_the_authored_part(catlin_model_ro)
         expected = hung[pair]
         assert expected > 0, pair
         rows = [row for row in hardware_takeoff(catlin_model_ro, CONFIG)
-                if row["part_number"] == part and pair[0] in str(row.get("basis", ""))]
+                if row["part_number"] == part
+                and pair[0].split(":")[-1] in str(row.get("basis", ""))]
         assert all(row["scope"] == "hung framing" for row in rows), "the spec billed itself"
         assert sum(row["count"] for row in rows) == expected, pair
         joints = [j for j in derived_joints(catlin_model_ro, CONFIG)
