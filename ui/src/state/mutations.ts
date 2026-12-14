@@ -18,6 +18,7 @@ import { DERIVED_SELECTION_KINDS } from "./vocabulary";
 import { foldMacroResult, foldPatchOps } from "./sessionEdits";
 import type { SaveState } from "./pending";
 import type { StoreState } from "./store";
+import { canEdit } from "./editMode";
 
 export interface MutationActions {
   applyOps: (ops: PatchOp[]) => Promise<boolean>;
@@ -106,6 +107,14 @@ export function createMutationActions(
     if (!get().offline) set({ saveState: "saving" });
     return prior;
   };
+  // Every journaled write is Edit-mode only (state/editMode.ts), checked when it is asked for:
+  // a gesture finishing after Edit was left must not land. Nothing that writes plan source
+  // is a review action, so there is no exemption.
+  const refusedOutsideEdit = (): boolean => {
+    if (canEdit(get())) return false;
+    get().toast("Turn on Edit to change the model", "error");
+    return true;
+  };
   const pausedOnConflict = (): boolean => {
     if (!get().conflict) return false;
     get().toast("Resolve the conflict before editing again", "error");
@@ -127,6 +136,12 @@ export function createMutationActions(
     return result;
   };
 
+  // Checked when asked for and again when the job reaches the head of the queue: leaving Edit
+  // while an earlier write is in flight must drop the writes still waiting behind it.
+  const editQueued = <T>(refused: T, job: () => Promise<T>): Promise<T> =>
+    refusedOutsideEdit() ? Promise.resolve(refused)
+      : queued(() => (refusedOutsideEdit() ? Promise.resolve(refused) : job()));
+
   const stepHistory = async (direction: "undo" | "redo") => {
     const prior = beginWrite();
     try {
@@ -146,7 +161,7 @@ export function createMutationActions(
   };
 
   return {
-  applyOps: (ops) => queued(async () => {
+  applyOps: (ops) => editQueued(false, async () => {
     const { client, model } = get();
     if (!model || pausedOnConflict()) return false;
     const prior = beginWrite();
@@ -166,7 +181,7 @@ export function createMutationActions(
   // Geometry / library macros (server owns the math, → 21b). Same journaled patch path as
   // applyOps, but returns the MacroResult so callers can select minted elements and surface
   // what the edit did to its neighbours (impacts; `warnings` from an older server).
-  runMacro: (request) => queued(async () => {
+  runMacro: (request) => editQueued<MacroResult | null>(null, async () => {
     const { client, model } = get();
     if (!model || pausedOnConflict()) return null;
     const prior = beginWrite();
@@ -214,7 +229,7 @@ export function createMutationActions(
   // uid → {type, tag} from the live model since PatchOp addresses elements by tag.
   deleteSelection: async () => {
     const { model, selection, applyOps, select } = get();
-    if (!model || !selection.uid) return;
+    if (!model || !selection.uid || refusedOutsideEdit()) return;
     // Derived geometry has no authored record to address: a "column" solid may come from a
     // Post, a "railing" solid from one Railing's many balusters, and a construction return
     // from a library rule that owns no element at all. Rather than guess an element type from
@@ -289,7 +304,7 @@ export function createMutationActions(
 
   duplicateSelection: async () => {
     const { model, selection, runMacro } = get();
-    if (!model || !selection.uid) return;
+    if (!model || !selection.uid || refusedOutsideEdit()) return;
     let tag: string | null = null;
     let storey: string | null = null;
     if (selection.kind === "canvas_object") {
@@ -313,6 +328,7 @@ export function createMutationActions(
   },
 
   calibrateUnderlay: async (calibration) => {
+    if (refusedOutsideEdit()) return false;
     try {
       await get().client.calibrateUnderlay(calibration);
       await get().reload();
@@ -324,7 +340,7 @@ export function createMutationActions(
     }
   },
 
-  undo: () => queued(() => stepHistory("undo")),
-  redo: () => queued(() => stepHistory("redo")),
+  undo: () => editQueued<void>(undefined, () => stepHistory("undo")),
+  redo: () => editQueued<void>(undefined, () => stepHistory("redo")),
   };
 }

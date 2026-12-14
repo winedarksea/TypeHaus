@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Inspection } from "../../model/scheduleTypes";
 import {
   authorityOf,
@@ -10,6 +10,8 @@ import {
 } from "../../model/inspections";
 import { uidByTag } from "../../model/tagIndex";
 import { useStore } from "../../state/store";
+import { locateFromSite } from "../../state/siteReturn";
+import { useSiteRestore } from "./useSiteRestore";
 
 const CHECK_DOT: Record<string, string> = {
   pass: "site-dot-done", fail: "site-dot-blocked",
@@ -31,8 +33,11 @@ export function InspectionDetail({ record }: { record: Inspection }) {
   const writable = useStore((s) => s.writable);
   const tickOnSite = useStore((s) => s.tickOnSite);
   const setSitePage = useStore((s) => s.setSitePage);
-  const setSurface = useStore((s) => s.setSurface);
-  const zoomToUid = useStore((s) => s.zoomToUid);
+  const setSiteNav = useStore((s) => s.setSiteNav);
+  const from = useStore((s) => s.siteInspectionFrom);
+  const visits = useStore((s) => s.schedule?.visits);
+  const root = useRef<HTMLDivElement>(null);
+  useSiteRestore(root);
 
   const index = useMemo(() => (model ? uidByTag(model) : new Map<string, string>()), [model]);
   const authority = authorityOf(inspections, record);
@@ -50,15 +55,26 @@ export function InspectionDetail({ record }: { record: Inspection }) {
   const [corrections, setCorrections] = useState("");
   const [approved, setApproved] = useState("");
 
-  const locate = (tag: string) => {
+  const locate = (tag: string, el: Element) => {
     const uid = index.get(tag);
-    if (!uid) return;
-    setSurface("design");
-    zoomToUid(uid);
+    if (uid) locateFromSite(uid, { label: record.label, from: el });
+  };
+  // Opened from a visit's blocker: the way back is to that visit, not to this list.
+  // A visit no longer in the schedule is not reopened (→ siteReturn.ts): the board instead.
+  const visitExists = (slug: string) => visits?.some((v) => v.slug === slug) ?? false;
+  const openVisit = (slug: string) => {
+    setSiteNav({ siteOpenInspection: null, siteInspectionFrom: null,
+                 siteOpenVisit: visitExists(slug) ? slug : null, siteFocusItem: null });
+    setSitePage("board");
   };
 
   return (
-    <div className="site-detail">
+    <div className="site-detail" ref={root}>
+      {from && (
+        <button className="site-assist-chip" onClick={() => openVisit(from.slug)}>
+          Back to {visitExists(from.slug) ? from.label : "the board"}
+        </button>
+      )}
       <p className="site-chip">{readinessLabel(record)}</p>
       {record.applies !== true && record.evidence && (
         <p className="site-support">{record.evidence}</p>
@@ -81,7 +97,11 @@ export function InspectionDetail({ record }: { record: Inspection }) {
                   <span className="site-list-support">{prerequisite.kind.replace("_", " ")}</span>
                 </span>
                 {prerequisite.kind === "visit" && (
-                  <button className="site-assist-chip" onClick={() => setSitePage("board")}>
+                  <button
+                    className="site-assist-chip"
+                    onClick={() => (visitExists(prerequisite.ref ?? "")
+                      ? openVisit(prerequisite.ref!) : setSitePage("board"))}
+                  >
                     Board
                   </button>
                 )}
@@ -130,7 +150,7 @@ export function InspectionDetail({ record }: { record: Inspection }) {
                         key={tag}
                         className="site-tag"
                         disabled={!index.has(tag)}
-                        onClick={() => locate(tag)}
+                        onClick={(e) => locate(tag, e.currentTarget)}
                         title={index.has(tag) ? `Find ${tag} on the drawing` : tag}
                       >
                         {tag}

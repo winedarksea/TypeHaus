@@ -1,4 +1,5 @@
-import { findSheet, groupSheets, nextSheet, prevSheet, seriesOf } from "./sheets";
+import { groupSheets, resolveSheet, nextSheet, prevSheet, seriesOf } from "./sheets";
+import { sheetProvenance } from "./sheetProvenance";
 import type { SheetEntry } from "../engine/EngineClient";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -46,11 +47,34 @@ export function runSheetGroupingTests() {
 
   assert(groupSheets([]).length === 0, "an empty set groups to nothing, not to empty groups");
 
-  assert(findSheet(SHEETS, "S-101")?.title === "Foundation", "lookup is by exact number");
-  assert(findSheet(SHEETS, "S-10") === null, "a sheet number is not a prefix");
-  assert(findSheet([{ number: "S-103.1", title: "Braced", page: 1 }], "S-103")?.number === "S-103.1",
-         "a series number opens its first sheet");
-  assert(findSheet(SHEETS, null) === null, "no selection resolves to no sheet");
+  const resolved = (requested: string | null, hint: string | null = null, sheets = SHEETS) => {
+    const r = resolveSheet(sheets, requested, hint);
+    return r.kind === "exact" ? r.sheet.number : r.kind === "ambiguous"
+      ? `?${r.candidates.map((c) => c.number).join(",")}` : r.kind;
+  };
+  assert(resolved("S-101") === "S-101", "lookup is by exact number");
+  assert(resolved(" s-101 ") === "S-101", "a typed or linked number ignores case and spaces");
+  assert(resolved("S-10") === "missing", "a sheet number is not a prefix");
+  assert(resolved(null) === "none", "no selection resolves to nothing");
+  // The Catlin case: S-103 must not silently open the basement when the visit is main.
+  const braced: SheetEntry[] = [
+    { number: "S-103.1", title: "Braced wall plan — basement", page: 1 },
+    { number: "S-103.2", title: "Braced wall plan — main", page: 2 },
+    { number: "S-103.3", title: "Braced wall plan — second", page: 3 },
+  ];
+  assert(resolved("S-103", null, braced) === "?S-103.1,S-103.2,S-103.3", "a series asks which level");
+  assert(resolved("S-103", "main", braced) === "S-103.2", "a level hint picks its sheet");
+  assert(resolved("S-103", "garage", braced).startsWith("?"), "an unmatched hint still asks");
+  assert(resolved("S-103", null, braced.slice(0, 1)) === "S-103.1", "a one-sheet series is exact");
+
+  // Provenance never claims more than the hashes show: same source, or different, or unknown.
+  const printed = { content_hash: "1fee1f90ed22b8df", printed_at: "2026-12-05" };
+  const today = new Date(2026, 11, 13);
+  assert(sheetProvenance(printed, "1fee1f90ed22b8df", today).kind === "match", "equal hashes match");
+  assert(sheetProvenance(printed, "e01483f69db6d3ed", today).summary
+    === "Printed Dec 5 · Different model source", "no chronology, so no 'changed since'");
+  assert(sheetProvenance(printed, undefined, today).summary === "Comparison unavailable",
+    "a missing hash is unavailable, not a match");
 
   // Stepping is through the *set*, in page order — across series boundaries, the way you
   // page through the PDF.

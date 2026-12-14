@@ -18,9 +18,9 @@
 }
 
 .seg-btn.active {
-  background: var(--accent);
-  color: var(--canvas-white);
-  border-color: var(--accent);
+  background: var(--control-selected-bg);
+  color: var(--control-selected-fg);
+  border-color: var(--control-selected-bg);
 }
 
 /* ── MD3 state layer ────────────────────────────────────────────────────────
@@ -140,11 +140,7 @@
 /* ── MD3 segmented button ───────────────────────────────────────────────────
    MD3 renders a segmented button as a single pill subdivided by hairlines, so the
    outer corners are fully rounded, the inner ones square, and adjacent borders are
-   collapsed with a negative margin rather than doubled.
-
-   The selected segment uses secondary-container rather than a filled accent: it is
-   one choice among peers, not a primary action, and a full-accent fill made a row of
-   these read as separate competing calls to action. */
+   collapsed with a negative margin rather than doubled. */
 .seg-group {
   display: flex;
   align-items: center;
@@ -177,14 +173,14 @@
   border-radius: var(--md-shape-sm);
 }
 
-/* One selected-state treatment for both. Secondary-container, not a filled accent:
-   these are one choice among peers, and a full-accent fill made a row of six read
-   as six separate calls to action. */
+/* One selected-state treatment everywhere (plans/frontend-design-review.md, Visual
+   direction): the control-selected pair, not the drawing accent — white on #6D8A96 was
+   3.67:1. Its neighbours stay flat, so one strong fill in a row reads as the choice. */
 .seg-group .seg-btn.active,
 .seg-row .seg-btn.active {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
-  border-color: var(--md-outline);
+  background: var(--control-selected-bg);
+  color: var(--control-selected-fg);
+  border-color: var(--control-selected-bg);
   /* Lift the selected segment's shared borders above its neighbours' so the
      outline reads as one continuous shape rather than a seam. */
   z-index: 1;

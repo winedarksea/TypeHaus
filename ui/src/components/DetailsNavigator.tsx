@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useStore } from "../state/store";
+import { useCanEdit } from "../hooks/useCanEdit";
 import type { Condition } from "../model/types";
 import type { DetailIndexEntry } from "../engine/EngineClient";
 import { nextStarFields } from "../model/detailStar";
@@ -17,6 +18,7 @@ export function DetailsNavigator() {
   const select = useStore((s) => s.select);
   const client = useStore((s) => s.client);
   const applyOps = useStore((s) => s.applyOps);
+  const canEdit = useCanEdit(); // the star writes the Transition: Edit mode only
   const [details, setDetails] = useState<Record<string, DetailIndexEntry>>({});
   const [viewerOpen, setViewerOpen] = useState(false);
   const revision = model?.revision;
@@ -86,6 +88,7 @@ export function DetailsNavigator() {
               {entry?.transition && (
                 <button
                   className="btn detail-star"
+                  disabled={!canEdit}
                   onClick={() => void toggleStar(entry)}
                   title={starred
                     ? "Starred: in the primary drawing export — click to unstar"

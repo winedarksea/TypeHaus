@@ -8,6 +8,7 @@ import type { StateCreator } from "zustand";
 import type { MacroRequest, MacroResult } from "../engine/EngineClient";
 import type { Vec2 } from "../model/types";
 import type { StoreState } from "./store";
+import { canEdit } from "./editMode";
 
 export interface PendingTransform {
   position_m?: Vec2;
@@ -51,6 +52,11 @@ export const createPendingSlice: StateCreator<StoreState, [], [], PendingSlice> 
   clearPendingTransforms: () => set({ pendingTransforms: {} }),
 
   commitTransform: async (item, overlay, request) => {
+    // No overlay for a write runMacro would refuse outside Edit: the glyph must not move.
+    if (!canEdit(get())) {
+      get().toast("Turn on Edit to change the model", "error");
+      return null;
+    }
     const seq = ++transformSeq;
     const previous = get().pendingTransforms[item.uid];
     set({

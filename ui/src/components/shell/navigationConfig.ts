@@ -114,15 +114,19 @@ export interface ToolGroupSpec {
   tools: ToolSpec[];
 }
 
-/** The rail renders this directly; the flyout drills into it. */
-export const TOOL_GROUPS: ToolGroupSpec[] = [
+/**
+ * The authoring tools, shown only in Edit mode (state/editMode.ts). Resize wall lives here
+ * rather than beside the tape: it drives a wall's length, which is a write.
+ */
+export const EDIT_TOOL_GROUPS: ToolGroupSpec[] = [
   { id: "select", icon: "cursor", label: "Select", tools: [
-    { id: "select", icon: "cursor", label: "Select", hint: "Select and move elements" },
+    { id: "select", icon: "cursor", label: "Select", hint: "Select, drag and resize elements" },
   ] },
   { id: "build", icon: "wall", label: "Build", tools: [
     { id: "wall", icon: "wall", label: "Wall", hint: "Draw wall (tap → tap; Shift = ortho)" },
     { id: "room", icon: "room", label: "Room", hint: "Claim a room" },
     { id: "stair", icon: "stairs", label: "Stair", hint: "Add a stair (tap on a floor)" },
+    { id: "dimension", icon: "dimension", label: "Resize wall", hint: "Tap a wall, then type its new length" },
   ] },
   { id: "openings", icon: "opening", label: "Openings", tools: [
     { id: "opening", icon: "opening", label: "Window / Door", hint: "Place a window or door on a wall" },
@@ -130,11 +134,13 @@ export const TOOL_GROUPS: ToolGroupSpec[] = [
   { id: "components", icon: "component", label: "Components", tools: [
     { id: "placeable", icon: "component", label: "Place", hint: "Place furniture, fixtures, and devices" },
   ] },
-  { id: "measure", icon: "measure", label: "Measure", tools: [
-    { id: "dimension", icon: "dimension", label: "Dimension", hint: "Drive a wall's length" },
-    { id: "measure", icon: "measure", label: "Measure", hint: "Tap two points to measure (Shift = ortho)" },
-  ] },
 ];
+
+/** The read-only tape: a top-level destination, usable offline and outside Edit. */
+export const MEASURE_TOOL: ToolSpec = {
+  id: "measure", icon: "measure", label: "Measure",
+  hint: "Tap two points to measure the model (Shift = ortho)",
+};
 
 /** Which group owns the active tool — drives the rail's active highlight. */
 export const GROUP_OF_TOOL: Record<Tool, ToolGroup> = {
@@ -142,9 +148,9 @@ export const GROUP_OF_TOOL: Record<Tool, ToolGroup> = {
   wall: "build",
   room: "build",
   stair: "build",
+  dimension: "build",
   opening: "openings",
   placeable: "components",
-  dimension: "measure",
   measure: "measure",
 };
 

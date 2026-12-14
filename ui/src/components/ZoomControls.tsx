@@ -16,8 +16,10 @@ import { Icon } from "../icons/Icon";
 // chunk of a session that never opens the 3D pane.
 export const BUTTON_DOLLY_FACTOR = 1.3;
 
-export function ZoomControls({ onZoom, label }: {
+export function ZoomControls({ onZoom, onFit, label }: {
   onZoom: (factor: number) => void;
+  /** Frame the whole drawing again. Grouped with zoom: it is the way back from any zoom. */
+  onFit?: () => void;
   label: string;
 }) {
   return (
@@ -30,6 +32,12 @@ export function ZoomControls({ onZoom, label }: {
         onClick={() => onZoom(BUTTON_DOLLY_FACTOR)}>
         <Icon name="zoom-out" size={18} />
       </button>
+      {onFit && (
+        <button className="seg-btn zoom-fit" aria-label="Fit to view" title="Fit to view"
+          onClick={onFit}>
+          Fit
+        </button>
+      )}
     </div>
   );
 }

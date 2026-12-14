@@ -5,6 +5,7 @@
 // plan — hinge side, swing side, arc sweep, the sill/head line weights — and memoizing it is
 // what keeps a pan from redrawing every door in the house.
 import { useStore } from "../../state/store";
+import { canEditNow } from "../../hooks/useCanEdit";
 import { memo, useRef, useState } from "react";
 import type { DoorOperation, Model, Opening, Stair, Vec2, Wall, WindowOperation } from "../../model/types";
 import { doorStrokeGlyph, doorSymbolPoint, hostWallThicknessM, passageStrokes, windowStrokeGlyph } from "../../model/doorSymbols";
@@ -122,11 +123,13 @@ export const OpeningShape = memo(function OpeningShape({ o, host, project, scale
   const [hovered, setHovered] = useState(false);
   const DRAG_THRESHOLD_PX = 4;
   return (
-    <g onDoubleClick={() => !preview && onEdit(o, [cx, cy])}
+    <g onDoubleClick={() => !preview && canEditNow() && onEdit(o, [cx, cy])}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onPointerDown={(event) => {
         if (preview || useStore.getState().tool !== "select") return;
+        // Review: a tap selects (the inspector opens); no drag, no settings popover.
+        if (!canEditNow()) { event.stopPropagation(); onSelect("opening", o.uid); return; }
         event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId);
         downRef.current = [event.clientX, event.clientY];
         movedRef.current = false;

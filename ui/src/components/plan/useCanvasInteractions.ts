@@ -9,7 +9,8 @@ import type { Selection } from "../../state/vocabulary";
 import type { CanvasObject, Opening, Vec2, Wall } from "../../model/types";
 import { formatFtIn, openingFitsWall, openingStartFromCenter } from "../../model/geometry";
 import { nearestOpeningHost } from "./OpeningShapes";
-import type { DoorPopup, OpeningDragPreview, PlaceableDrop, WallAssemblyPopup } from "./canvasTypes";
+import type { DoorPopup, OpeningDragPreview, PlaceableDrop } from "./canvasTypes";
+import { canEditNow } from "../../hooks/useCanEdit";
 
 export interface CanvasInteractions {
   project: (p: Vec2) => Vec2;
@@ -21,7 +22,7 @@ export interface CanvasInteractions {
   rotatePlaceableFromHandle: (item: CanvasObject, degrees: number, freeRotation: boolean) => void;
   moveOpeningFromDrag: (opening: Opening, host: Wall, position: Vec2) => void;
   previewOpeningFromDrag: (opening: Opening, host: Wall, position: Vec2) => void;
-  selectWallWithPopup: (wall: Wall, event: React.MouseEvent<SVGGElement>) => void;
+  selectWallFromPlan: (wall: Wall) => void;
 }
 
 export function useCanvasInteractions(args: {
@@ -29,9 +30,8 @@ export function useCanvasInteractions(args: {
   setDoorPopup: (popup: DoorPopup | null) => void;
   setWindowPopup: (popup: DoorPopup | null) => void;
   setOpeningDragPreview: (preview: OpeningDragPreview | null) => void;
-  setWallAssemblyPopup: (popup: WallAssemblyPopup | null) => void;
 }): CanvasInteractions {
-  const { svgRef, setDoorPopup, setWindowPopup, setOpeningDragPreview, setWallAssemblyPopup } = args;
+  const { svgRef, setDoorPopup, setWindowPopup, setOpeningDragPreview } = args;
   const view = useStore((s) => s.view);
   const walls = useStore((s) => s.model!.walls);
   const runMacro = useStore((s) => s.runMacro);
@@ -77,7 +77,8 @@ export function useCanvasInteractions(args: {
   // until the engine's model catches up, and the queue orders back-to-back drags.
   const dropPlaceable = useCallback((item: CanvasObject, drop: PlaceableDrop) => {
     const s = useStore.getState();
-    if (s.tool !== "select") return;
+    // A gesture can outlive Edit mode (E pressed mid-drag): its drop must not land.
+    if (s.tool !== "select" || !canEditNow()) return;
     if (drop.kind === "slide") {
       void s.commitTransform(item, { position_m: drop.position },
         { macro: "slide_placeable", storey: item.storey, tag: item.tag, distance: drop.station });
@@ -93,14 +94,14 @@ export function useCanvasInteractions(args: {
   }, []);
   const rotatePlaceableFromHandle = useCallback((item: CanvasObject, degrees: number, freeRotation: boolean) => {
     const s = useStore.getState();
-    if (s.tool !== "select") return;
+    if (s.tool !== "select" || !canEditNow()) return;
     void s.commitTransform(item, { rotation: degrees },
       { macro: "rotate_placeable", storey: item.storey, tag: item.tag, degrees, free_rotation: freeRotation });
   }, []);
   const moveOpeningFromDrag = useCallback((opening: Opening, host: Wall, position: Vec2) => {
-    if (useStore.getState().tool !== "select") return;
-    const target = nearestOpeningHost(walls, host.storey, position);
     setOpeningDragPreview(null);
+    if (useStore.getState().tool !== "select" || !canEditNow()) return;
+    const target = nearestOpeningHost(walls, host.storey, position);
     if (!target || target.distance_m > 0.6) return;
     const along = formatFtIn(openingStartFromCenter(target.along_m, opening.width_m));
     if (target.wall.tag === host.tag) {
@@ -121,20 +122,13 @@ export function useCanvasInteractions(args: {
       valid: openingFitsWall(target.wall, target.along_m, opening.width_m),
     });
   }, [walls, setOpeningDragPreview]);
-  const selectWallWithPopup = useCallback((wall: Wall, event: React.MouseEvent<SVGGElement>) => {
+  const selectWallFromPlan = useCallback((wall: Wall) => {
     const s = useStore.getState();
-    if (s.tool !== "select") return;
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    s.select("wall", wall.uid);
-    setWallAssemblyPopup({
-      wallUid: wall.uid,
-      screen: [event.clientX - rect.left, event.clientY - rect.top],
-    });
-  }, [svgRef, setWallAssemblyPopup]);
+    if (s.tool === "select") s.select("wall", wall.uid);
+  }, []);
 
   return {
     project, unproject, selectEl, hoverEl, editOpeningStable, dropPlaceable,
-    rotatePlaceableFromHandle, moveOpeningFromDrag, previewOpeningFromDrag, selectWallWithPopup,
+    rotatePlaceableFromHandle, moveOpeningFromDrag, previewOpeningFromDrag, selectWallFromPlan,
   };
 }

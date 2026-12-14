@@ -26,7 +26,7 @@ interface LoadHouseMsg {
 }
 interface CallMsg {
   id: number;
-  type: "engineering" | "model" | "checks" | "bom" | "rebar" | "costs" | "glb" | "ifc" | "detailIndex" | "notes" | "undo" | "redo";
+  type: "engineering" | "model" | "bom" | "rebar" | "costs" | "glb" | "ifc" | "detailIndex" | "notes" | "undo" | "redo";
 }
 interface DetailMsg {
   id: number;
@@ -195,13 +195,6 @@ async function handle(msg: InMsg): Promise<unknown> {
       } finally {
         payload.destroy();
       }
-    }
-    case "checks": {
-      await ensureReady();
-      const d = engine.findings_json();
-      const out = d.toJs({ dict_converter: Object.fromEntries });
-      d.destroy();
-      return out;
     }
     case "glb": {
       await ensureReady();

@@ -3,6 +3,7 @@
 // Split from components/Canvas2D.tsx so the interaction hooks, the tool dispatch and the
 // overlay layer all speak the same types without importing the component itself.
 import type { Opening, Vec2, Wall } from "../../model/types";
+import type { MeasurementSnap } from "./measurement";
 
 export interface Pending {
   opening: Opening;
@@ -28,6 +29,9 @@ export interface RoomRectDraft {
 export interface MeasureDraft {
   start: Vec2;
   end: Vec2 | null;
+  // What each fixed end snapped to, for its glyph (→ measurement.ts).
+  startSnap?: MeasurementSnap;
+  endSnap?: MeasurementSnap;
 }
 
 // A node being dragged (stretch). `tag` is the authored node tag the macro moves.
@@ -54,13 +58,6 @@ export type Placement =
 export type PlaceableDrop =
   | { kind: "move"; position: Vec2; rotation?: number }
   | { kind: "slide"; position: Vec2; station: number };
-
-// A read-only wall summary kept local to the canvas. The inspector remains the source for
-// edits; this card only makes the essential assembly information available at the click.
-export interface WallAssemblyPopup {
-  wallUid: string;
-  screen: Vec2;
-}
 
 // An opening settings popover request (door: type/handing; window: type), anchored at the
 // opening's screen point.

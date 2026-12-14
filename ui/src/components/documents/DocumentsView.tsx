@@ -15,8 +15,9 @@ import { ReportsTab } from "./ReportsTab";
  * who came for a sheet number and finds it in a note should not have to navigate to get from
  * one to the other — hence the note's "on sheet A-401" chips, which cross the tabs.
  *
- * It reuses `ReaderShell` rather than inventing a shell: the Back-to-canvas breadcrumb, the
- * dimmed canvas and the body scroll are exactly the reader treatment, and the hub is one.
+ * It reuses `ReaderShell` rather than inventing a shell: the Back breadcrumb (to the canvas, or
+ * to whatever surface opened a sheet), the dimmed canvas and the body scroll are exactly the
+ * reader treatment, and the hub is one.
  */
 
 const TABS: { id: DocumentsTab; label: string }[] = [
@@ -30,7 +31,7 @@ export function DocumentsView() {
   const engineReady = useStore((s) => s.engineReady);
   const tab = useStore((s) => s.documentsTab);
   const setDocumentsTab = useStore((s) => s.setDocumentsTab);
-  const setDetailView = useStore((s) => s.setDetailView);
+  const closeReader = useStore((s) => s.closeReader);
   const [filter, setFilter] = useState("");
   const stripRef = useRef<HTMLDivElement>(null);
 
@@ -53,7 +54,8 @@ export function DocumentsView() {
       wide
       title="Documents"
       subtitle={model ? model.project.name : "—"}
-      onClose={() => setDetailView("none")}
+      className="documents-reader"
+      onClose={closeReader}
       toolbar={
         <>
           {tab === "notes" && (

@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../icons/Icon";
 import { useStore } from "../state/store";
+import { readerBackLabel } from "../state/readerView";
 import { uidByTag } from "../model/tagIndex";
 import type { Model } from "../model/types";
 
@@ -23,11 +24,16 @@ export function ReaderShell({ title, subtitle, onClose, toolbar, children, wide,
   // Full-size by default; `wide` is the card width once restored.
   const full = useStore((s) => s.readerFull);
   const setFull = useStore((s) => s.setReaderFull);
+  // Named for where `onClose` (closeReader) actually goes: the hub, an opener such as a Site
+  // visit, or the canvas.
+  const backTo = useStore(readerBackLabel);
   return (
     <div className={full ? "workbench-backdrop is-full" : "workbench-backdrop"}>
       <div className={["workbench", wide && "workbench-wide", full && "workbench-full", className].filter(Boolean).join(" ")} role="dialog" aria-label={title}>
         <div className="workbench-bread">
-          <button className="btn" onClick={onClose} title="Back to canvas"><Icon name="arrow-left" size={18} /> Back</button>
+          <button className="btn reader-back" onClick={onClose} title={`Back to ${backTo}`}>
+            <Icon name="arrow-left" size={18} /> <span className="reader-back-label">Back to {backTo}</span>
+          </button>
           <span className="workbench-title">{title}</span>
           <span className="muted reader-subtitle">{subtitle}</span>
           <span className="spacer" style={{ flex: 1 }} />

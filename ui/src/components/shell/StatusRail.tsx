@@ -1,7 +1,9 @@
 import { useStore } from "../../state/store";
 import { visibleFindings } from "../../state/locate";
-import { ALL_TRADES } from "../../state/vocabulary";
-import { FLASHING_FACETS } from "../../model/visibilityFacets";
+import { findingCounts } from "../../model/findings";
+import { activeLevelKey } from "../../model/levels";
+import { visibilitySummary } from "../../model/visibilitySummary";
+import { levelName } from "../plan/PlanChrome";
 import { LENSES } from "../LensBar";
 import { Menu } from "../ui/Menu";
 
@@ -21,14 +23,8 @@ export function StatusRail() {
   const activePanel = useStore((s) => s.activePanel);
   const setActivePanel = useStore((s) => s.setActivePanel);
 
-  const findings = model ? visibleFindings(model.findings) : [];
-  const errCount = findings.filter((f) => f.severity === "error").length;
-  const warnCount = findings.filter((f) => f.severity === "warn").length;
-  const adviseCount = findings.filter((f) => f.severity === "info").length;
+  const counts = findingCounts(model ? visibleFindings(model.findings) : []);
 
-  const shownTrades = ALL_TRADES.filter((t) => visibleTrades[t]).length;
-  const flashingOnly = Object.entries(visibleTrades).every(([key, on]) =>
-    on === FLASHING_FACETS.some((facet) => facet === key));
   const activeLensSpec = LENSES.find((l) => l.id === activeLens) ?? LENSES[0];
 
   return (
@@ -40,12 +36,10 @@ export function StatusRail() {
         onClick={() => setActivePanel("views")}
         title="Open Views — level, disciplines, 3D levels"
       >
-        <span>{activeStorey ?? "—"}</span>
+        {/* The one quiet level readout, named as the plan's selector names it. */}
+        <span>{model ? levelName(activeLevelKey(model, activeStorey) ?? "") || "—" : "—"}</span>
         <span className="sep">·</span>
-        <span>
-          {flashingOnly ? "Flashing only" : shownTrades === ALL_TRADES.length ? "All trades"
-            : `${shownTrades} of ${ALL_TRADES.length} trades`}
-        </span>
+        <span>{visibilitySummary(visibleTrades)}</span>
         {hiddenLevels.length > 0 && (<>
           <span className="sep">·</span>
           <span>{`${hiddenLevels.length} level${hiddenLevels.length === 1 ? "" : "s"} hidden in 3D`}</span>
@@ -78,9 +72,14 @@ export function StatusRail() {
         onClick={() => setActivePanel("issues")}
         title="Design health — errors · warnings · advisories (open Issues)"
       >
-        <span className="hp-err">{errCount} err</span>
-        <span className="hp-warn">{warnCount} warn</span>
-        <span>{adviseCount} adv</span>
+        {/* Partial counts during a check run read as a verdict, so they are not shown as one. */}
+        {!model ? <span>No model</span> : model.checksPending ? (
+          <span role="status">Checking · {counts.total} finding{counts.total === 1 ? "" : "s"} so far</span>
+        ) : (<>
+          <span className="hp-err">{counts.error} err</span>
+          <span className="hp-warn">{counts.warn} warn</span>
+          <span>{counts.advisory} adv</span>
+        </>)}
       </button>
       <span className="sep">·</span>
       <span>{model?.units ?? "ft-in"}</span>

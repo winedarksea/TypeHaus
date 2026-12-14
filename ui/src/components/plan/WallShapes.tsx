@@ -117,47 +117,6 @@ export const WallShape = memo(function WallShape({ w, openings, project, selecte
   );
 });
 
-export function WallAssemblyPopupCard({ wall, screen, viewport, onClose }: {
-  wall: Wall;
-  screen: Vec2;
-  viewport: DOMRect | null;
-  onClose: () => void;
-}) {
-  const totalThickness = wall.layers.reduce((sum, layer) => sum + layer.thickness_m, 0);
-  // Keep the card in the pane even when the click is close to an edge. The CSS height cap
-  // makes this conservative vertical allowance work for long assemblies on small screens.
-  const left = Math.max(12, Math.min(screen[0] + 12, Math.max(12, (viewport?.width ?? 0) - 292)));
-  const top = Math.max(12, Math.min(screen[1] + 12, Math.max(12, (viewport?.height ?? 0) - 372)));
-
-  return (
-    <aside className="wall-assembly-popup" style={{ left, top }} aria-label={`${wall.tag} wall assembly`}>
-      <div className="wall-assembly-popup-header">
-        <div>
-          <div className="wall-assembly-popup-title">Wall · {wall.tag}</div>
-          <div className="wall-assembly-popup-assembly">{wall.assembly || "UNCONFIGURED"}</div>
-        </div>
-        <button className="wall-assembly-popup-close" onClick={onClose} aria-label="Close wall assembly popup">×</button>
-      </div>
-      <div className="wall-assembly-popup-dimensions">
-        <span><b>Length</b>{formatFtIn(wallLength(wall))}</span>
-        <span><b>Height</b>{formatFtIn(wall.z1_m - wall.z0_m)}</span>
-        <span><b>Thickness</b>{formatFtIn(totalThickness)}</span>
-      </div>
-      <div className="wall-assembly-popup-layers">
-        <div className="wall-assembly-popup-layer-heading">Resolved layers</div>
-        {wall.layers.length > 0 ? wall.layers.map((layer, index) => (
-          <div className="layer-row" key={`${layer.name}-${index}`}>
-            <span className="swatch" style={{ background: materialColor(layer.material) }} />
-            <span className="wall-assembly-popup-layer-name">{layer.name}</span>
-            <span>{formatFtIn(layer.thickness_m)}</span>
-            <span className="wall-assembly-popup-layer-material">{layer.material}</span>
-          </div>
-        )) : <div className="muted">No resolved layers.</div>}
-      </div>
-    </aside>
-  );
-}
-
 export function WallDimension({ w, project }: { w: Wall; project: (p: Vec2) => Vec2 }) {
   const [a, b] = w.axis;
   const mid: Vec2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];

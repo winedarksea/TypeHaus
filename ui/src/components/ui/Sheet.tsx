@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Icon } from "../../icons/Icon";
 
 const FOCUSABLE =
@@ -24,15 +24,21 @@ export function Sheet({ title, onClose, children }: {
   children: ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Callers pass inline closures; a ref keeps Escape current without re-running the mount effect.
+  const onCloseRef = useRef(onClose);
+  useLayoutEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
+  // Mount only: initial focus, unless a child already placed it (a restored checklist item).
   useEffect(() => {
     const panel = panelRef.current;
-    panel?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    if (!panel?.contains(document.activeElement)) {
+      panel?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    }
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== "Tab" || !panel) return;
@@ -45,7 +51,7 @@ export function Sheet({ title, onClose, children }: {
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="sheet-scrim" onPointerDown={onClose}>

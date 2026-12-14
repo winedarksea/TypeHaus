@@ -1,6 +1,7 @@
 import { findingsForElements, junctionDiagnosticMarkers, openEndMarker } from "./planWarnings";
 import { humanizeOccupancy, spaceLabel, spaceLabelLineBudget } from "./spaceLabels";
 import type { Model, Wall } from "./types";
+import { withNormalizedFindings } from "./findings";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -46,17 +47,17 @@ export function runPlanWarningTests() {
   const undeclared = openEndMarker(undeclaredModel, "basement", [3.3528, 7.62], [strWall], 0.1);
   assert(undeclared.tier === "warn", "An undeclared free end stays a warning");
 
-  // Findings are addressed by uid *or* authored tag, so both must resolve onto the marker.
-  const withFindings = model({
+  // A marker matches a finding by uid *or* authored tag, so both must resolve onto it.
+  const withFindings = withNormalizedFindings(model({
     walls: [strWall],
     findings: [
-      { severity: "warn", message: "by uid", element: "WB1", result: "fail" },
-      { severity: "info", message: "by tag", elements: ["W-B-STR"], result: "unknown" },
-      { severity: "info", message: "passing", element: "WB1", result: "pass" },
-      { severity: "warn", message: "elsewhere", element: "OTHER", result: "fail" },
-    ],
-  });
-  const related = findingsForElements(withFindings, ["W-B-STR"], ["WB1"]);
+      { severity: "warn", check_id: "a", message: "by tag", element_tags: ["W-B-STR"], result: "fail" },
+      { severity: "warn", check_id: "b", message: "by node", element_tags: ["N-B-STR"], result: "unknown" },
+      { severity: "warn", check_id: "c", message: "passing", element_tags: ["W-B-STR"], result: "pass" },
+      { severity: "warn", check_id: "d", message: "elsewhere", element_tags: ["OTHER"], result: "fail" },
+    ] as unknown as Model["findings"],
+  }));
+  const related = findingsForElements(withFindings, ["N-B-STR"], ["WB1"]);
   assert(related.length === 2, "Findings resolve by uid and by authored tag, passing ones excluded");
 
   const diagnostic = junctionDiagnosticMarkers(model({

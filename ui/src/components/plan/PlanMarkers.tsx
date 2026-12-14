@@ -9,11 +9,11 @@
 // selection change re-renders Canvas2D without redrawing any of them. WallDraftLayer is left
 // plain on purpose — its props are the live rubber-band, which changes on every pointer move,
 // so a comparator would only add work.
-import { memo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import type { PreviewGeometry } from "../../engine/EngineClient";
-import type { PlanWarningMarker } from "../../model/planWarnings";
 import { projectedExtentPx, spaceLabel, spaceLabelLineBudget } from "../../model/spaceLabels";
 import type { Model, Room, Solid, Vec2, Wall } from "../../model/types";
+import { nameFitsRoom, nameLabelBox, placeLabels } from "../../model/roomLabelPlacement";
 import {
   formatFtIn, normalizeRect, snapWorld, type Node as GeoNode,
 } from "../../model/geometry";
@@ -22,27 +22,52 @@ import { PLAN_TEXT_HALO, PlanLabel } from "./PlanLabelLayer";
 import { collinearAt } from "./PlanChrome";
 import type { LabelMode } from "../../state/vocabulary";
 import type { MeasureDraft, RoomRectDraft, RubberBand, WallDraft } from "./canvasTypes";
+import type { MeasurementPoint, MeasurementSnap } from "./measurement";
 
 // Rooms (tinted fills, behind walls) — a live drag's preview cascades into neighboring
-// rooms' clear-face polygons, matched by tag against the last preview. Labels drop from the
-// bottom up (name → id → area) as the space runs out of room on screen.
-export const RoomLayer = memo(function RoomLayer({ rooms, previewGeom, tool, labelMode, project, onSelect }: {
+// rooms' clear-face polygons, matched by tag against the last preview. "all" labels every room,
+// dropping lines from the bottom up (name → id → area) as space runs out; "hover" (shown as
+// Auto) names the largest rooms that fit without colliding, more as the user zooms, and gives
+// the hovered room its full label (→ model/roomLabelPlacement.ts).
+export const RoomLayer = memo(function RoomLayer({ rooms, previewGeom, tool, labelMode, scale, project, onSelect }: {
   rooms: Room[];
   previewGeom: PreviewGeometry | null;
   tool: string;
   labelMode: LabelMode;
+  /** px/m. Placement depends on zoom only, so a pan (a new `project`) reuses it. */
+  scale: number;
   project: (p: Vec2) => Vec2;
   onSelect: (room: Room) => void;
 }) {
   // Rooms are few (tens, not thousands), so one hovered-uid state for the whole layer is
   // cheaper than the store round-trip a shared hover would cost.
   const [hoveredUid, setHoveredUid] = useState<string | null>(null);
+  // Laid out in a pan-free frame (world × scale, y down); only the draw below translates.
+  const { drawn, autoNamed } = useMemo(() => {
+    const drawn = rooms.map((r) => {
+      const clearFace = previewGeom?.rooms.find((x) => x.tag === r.tag)?.clear_face ?? r.clear_face;
+      const centroid: Vec2 = clearFace.length ? [
+        clearFace.reduce((sum, point) => sum + point[0], 0) / clearFace.length,
+        clearFace.reduce((sum, point) => sum + point[1], 0) / clearFace.length,
+      ] : [0, 0];
+      const extent = projectedExtentPx(clearFace, ([x, y]) => [x * scale, -y * scale]);
+      return { r, clearFace, label: spaceLabel(r), extent, centroid };
+    });
+    const autoNamed = labelMode === "hover" ? placeLabels(drawn
+      .filter((d) => d.clearFace.length > 0 && d.r.uid !== hoveredUid
+        && nameFitsRoom(d.label.name, d.extent[0], d.extent[1]))
+      .map((d) => ({ key: d.r.uid, priority: d.extent[0] * d.extent[1],
+        box: nameLabelBox(d.label.name, d.centroid[0] * scale, -d.centroid[1] * scale) }))) : null;
+    return { drawn, autoNamed };
+  }, [rooms, previewGeom, labelMode, hoveredUid, scale]);
   return (
     <>
-      {rooms.map((r) => {
-        const clearFace = previewGeom?.rooms.find((x) => x.tag === r.tag)?.clear_face
-          ?? r.clear_face;
-        const showLabel = labelMode === "all" || (labelMode === "hover" && hoveredUid === r.uid);
+      {drawn.map(({ r, clearFace, label, extent, centroid }) => {
+        const [x, y] = project(centroid);
+        const full = labelMode === "all" || (labelMode === "hover" && hoveredUid === r.uid);
+        const nameOnly = !full && autoNamed?.has(r.uid);
+        // Name (occupancy) on top, then the id a plan edit references, then area.
+        const lines = full ? spaceLabelLineBudget(extent[0], extent[1]) : 0;
         return (
           <g key={r.uid} onClick={() => tool === "select" && onSelect(r)}
             onPointerEnter={() => labelMode === "hover" && setHoveredUid(r.uid)}
@@ -50,31 +75,21 @@ export const RoomLayer = memo(function RoomLayer({ rooms, previewGeom, tool, lab
             style={{ cursor: tool === "select" ? "pointer" : undefined }}>
             <polygon points={clearFace.map(project).map((p) => p.join(",")).join(" ")}
               fill="var(--canvas-selection)" stroke="none" />
-            {showLabel && clearFace.length > 0 && (() => {
-              // Name (occupancy) on top, then the id a plan edit references, then area —
-              // dropped from the bottom up as the space runs out of room on screen.
-              const label = spaceLabel(r);
-              const [widthPx, heightPx] = projectedExtentPx(clearFace, project);
-              const lines = spaceLabelLineBudget(widthPx, heightPx);
-              if (lines === 0) return null;
-              const centroid: Vec2 = [
-                clearFace.reduce((sum, point) => sum + point[0], 0) / clearFace.length,
-                clearFace.reduce((sum, point) => sum + point[1], 0) / clearFace.length,
-              ];
-              const [x, y] = project(centroid);
-              return <PlanLabel><text x={x} y={y - (lines - 1) * 7} textAnchor="middle" pointerEvents="none"
-                fill="var(--canvas-ink)" fontSize={12} fontWeight={700} style={PLAN_TEXT_HALO}>
-                <tspan x={x}>{lines >= 2 ? label.name : label.id}</tspan>
-                {lines >= 2 && (
-                  <tspan x={x} dy={14} fontSize={10} fontWeight={600} className="space-label-id">
-                    {label.id}
-                  </tspan>
-                )}
-                {lines >= 3 && (
-                  <tspan x={x} dy={13} fontSize={10} fontWeight={500}>{label.area}</tspan>
-                )}
-              </text></PlanLabel>;
-            })()}
+            {nameOnly && <PlanLabel><text x={x} y={y + 4} textAnchor="middle" pointerEvents="none"
+              fill="var(--canvas-ink)" fontSize={12} fontWeight={700} style={PLAN_TEXT_HALO}>
+              {label.name}</text></PlanLabel>}
+            {lines > 0 && <PlanLabel><text x={x} y={y - (lines - 1) * 7} textAnchor="middle" pointerEvents="none"
+              fill="var(--canvas-ink)" fontSize={12} fontWeight={700} style={PLAN_TEXT_HALO}>
+              <tspan x={x}>{lines >= 2 ? label.name : label.id}</tspan>
+              {lines >= 2 && (
+                <tspan x={x} dy={14} fontSize={10} fontWeight={600} className="space-label-id">
+                  {label.id}
+                </tspan>
+              )}
+              {lines >= 3 && (
+                <tspan x={x} dy={13} fontSize={10} fontWeight={500}>{label.area}</tspan>
+              )}
+            </text></PlanLabel>}
           </g>
         );
       })}
@@ -173,7 +188,7 @@ export const SumpOutlines = memo(function SumpOutlines({ sumps, project }: {
 });
 
 // Plain nodes; heal affordance on collinear 2-wall joints (select tool).
-export const PlanNodesLayer = memo(function PlanNodesLayer({ nodes, openEnds, model, tool, project, nearestNodeTag, onHeal }: {
+export const PlanNodesLayer = memo(function PlanNodesLayer({ nodes, openEnds, model, tool, editable, project, nearestNodeTag, onHeal }: {
   nodes: Map<string, GeoNode>;
   openEnds: Set<string>;
   model: Model;
@@ -181,6 +196,8 @@ export const PlanNodesLayer = memo(function PlanNodesLayer({ nodes, openEnds, mo
   project: (p: Vec2) => Vec2;
   nearestNodeTag: (p: Vec2) => string | null;
   onHeal: (tag: string) => void;
+  /** Healing a joint is a write: Edit mode only. */
+  editable: boolean;
 }) {
   const pinned = new Set((model.nodes ?? []).filter((n) => n.anchored).map((n) => n.tag));
   return (
@@ -192,7 +209,7 @@ export const PlanNodesLayer = memo(function PlanNodesLayer({ nodes, openEnds, mo
           return <rect key={n.id} x={x - 4.5} y={y - 4.5} width={9} height={9} fill={NORDIC_LINE}
             pointerEvents="none"><title>Pinned node {tag}</title></rect>;
         }
-        const healable = tool === "select" && n.walls.length === 2 && collinearAt(n, model);
+        const healable = editable && tool === "select" && n.walls.length === 2 && collinearAt(n, model);
         return (
           <g key={n.id}>
             <circle
@@ -210,37 +227,8 @@ export const PlanNodesLayer = memo(function PlanNodesLayer({ nodes, openEnds, mo
   );
 });
 
-// Diagnostic markers: each one names itself on click, and a *declared* open end reads as
-// advisory rather than as an error (→ model/planWarnings.ts).
-export const WarningMarkerLayer = memo(function WarningMarkerLayer({ markers, activeKey, project, onOpen }: {
-  markers: PlanWarningMarker[];
-  activeKey: string | null;
-  project: (p: Vec2) => Vec2;
-  onOpen: (marker: PlanWarningMarker, event: React.MouseEvent) => void;
-}) {
-  return (
-    <>
-      {markers.map((marker) => {
-        const [x, y] = project(marker.position);
-        const active = activeKey === marker.key;
-        const color = marker.tier === "error" ? "var(--error)"
-          : marker.tier === "warn" ? "var(--warn, var(--error))" : NORDIC_ACCENT;
-        return (
-          <g key={marker.key} style={{ cursor: "pointer" }}
-            onClick={(event) => onOpen(marker, event)}>
-            <circle cx={x} cy={y} r={9} fill="transparent" />
-            <circle cx={x} cy={y} r={active ? 8 : 6.5} fill={color}
-              opacity={marker.tier === "info" ? 0.65 : 0.9}
-              stroke="var(--canvas-white)" strokeWidth={1.5} />
-            <text x={x} y={y + 3} fontSize={9} fontWeight={800} textAnchor="middle"
-              fill="var(--canvas-white)" pointerEvents="none">?</text>
-            <title>{marker.title} · {marker.id} — click for details</title>
-          </g>
-        );
-      })}
-    </>
-  );
-});
+// Diagnostic markers live in their own module (shapes, labels, overview clustering).
+export { WarningMarkerLayer } from "./WarningMarkerLayer";
 
 // Wall draft (start marker + rubber band + live length) and the snap indicator for the wall
 // tool's next click.
@@ -341,15 +329,30 @@ export function RoomRectDraftLayer({ draft, end, project }: {
   );
 }
 
-export function MeasurementTargetLayer({ point, project }: { point: Vec2; project: (p: Vec2) => Vec2 }) {
+// Endpoint feedback: a node snap is a filled accent square, a grid snap a ringed cross, a free
+// point a plain ring — so a reader can tell a corner-to-corner figure from an eyeballed one.
+function TapeEnd({ point, snap, project }: { point: Vec2; snap?: MeasurementSnap; project: (p: Vec2) => Vec2 }) {
   const [x, y] = project(point);
-  return <circle cx={x} cy={y} r={4} fill="var(--canvas-white)"
-    stroke="var(--canvas-ink)" strokeWidth={1.5} pointerEvents="none" />;
+  if (snap === "node") {
+    return <rect x={x - 5} y={y - 5} width={10} height={10} fill={NORDIC_ACCENT}
+      stroke="var(--canvas-white)" strokeWidth={1.5} />;
+  }
+  return <>
+    <circle cx={x} cy={y} r={snap === "grid" ? 6 : 4} fill="var(--canvas-white)"
+      stroke="var(--canvas-ink)" strokeWidth={1.5} />
+    {snap === "grid" && <path d={`M ${x - 4} ${y} H ${x + 4} M ${x} ${y - 4} V ${y + 4}`}
+      stroke="var(--canvas-ink)" strokeWidth={1} />}
+  </>;
 }
 
-export function MeasureTapeLayer({ measure, end, project }: {
+export function MeasurementTargetLayer({ target, project }: { target: MeasurementPoint; project: (p: Vec2) => Vec2 }) {
+  return <g pointerEvents="none"><TapeEnd point={target.point} snap={target.snap} project={project} /></g>;
+}
+
+export function MeasureTapeLayer({ measure, end, endSnap, project }: {
   measure: MeasureDraft;
   end: Vec2;
+  endSnap?: MeasurementSnap;
   project: (p: Vec2) => Vec2;
 }) {
   const [sx, sy] = project(measure.start);
@@ -359,8 +362,8 @@ export function MeasureTapeLayer({ measure, end, project }: {
     <g pointerEvents="none" aria-label="Measurement">
       <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="var(--canvas-ink)" strokeWidth={1.5}
         strokeDasharray={measure.end ? undefined : "5 4"} />
-      <circle cx={sx} cy={sy} r={4} fill="var(--canvas-white)" stroke="var(--canvas-ink)" strokeWidth={1.5} />
-      <circle cx={ex} cy={ey} r={4} fill="var(--canvas-white)" stroke="var(--canvas-ink)" strokeWidth={1.5} />
+      <TapeEnd point={measure.start} snap={measure.startSnap} project={project} />
+      <TapeEnd point={end} snap={endSnap} project={project} />
       {d_m > 0.001 && (
         <text x={(sx + ex) / 2} y={(sy + ey) / 2 - 8} fill="var(--canvas-ink)" fontSize={12}
           textAnchor="middle" style={{ paintOrder: "stroke" }}

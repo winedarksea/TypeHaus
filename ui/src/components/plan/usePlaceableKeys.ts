@@ -5,6 +5,7 @@
 import { useEffect } from "react";
 import type { Wall } from "../../model/types";
 import { useStore } from "../../state/store";
+import { canEditNow } from "../../hooks/useCanEdit";
 import { placeableDragBlockedReason } from "./ObjectShapes";
 import { nudgeVector, rotateStep } from "./objectKeys";
 import { pointOnWall, slideForNudge, stationOnWall, wallFrame } from "./wallSnap";
@@ -18,7 +19,8 @@ function isTyping(target: EventTarget | null): boolean {
 export function usePlaceableKeys(walls: Wall[]): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
+      // Nudge and rotate are writes: review mode leaves the arrows to the page.
+      if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey || !canEditNow()) return;
       const s = useStore.getState();
       const isRotate = event.key === "r" || event.key === "R";
       if (s.tool === "placeable") {
@@ -32,7 +34,6 @@ export function usePlaceableKeys(walls: Wall[]): void {
       const item = (s.model?.canvas_objects ?? []).find((candidate) => candidate.uid === s.selection.uid);
       if (!item?.position_m) return;
       event.preventDefault();
-      if (s.offline) { s.toast("Editing needs the server (offline)", "error"); return; }
       const blocked = placeableDragBlockedReason(item, s.sessionEdits.created.includes(item.tag));
       if (blocked) { s.toast(blocked); return; }
       const pending = s.pendingTransforms[item.uid];

@@ -1,5 +1,5 @@
 // Plan chrome: the things drawn *around* the model rather than from it — the background grid,
-// the storey tabs, the current tool's hint line — plus the small graph predicates the editor
+// the level selector, the current tool's hint line — plus the small graph predicates the editor
 // asks about the wall network it just drew.
 //
 // Split out of components/Canvas2D.tsx with the rest of the presentational layer.
@@ -7,11 +7,11 @@ import { useMemo } from "react";
 import { useStore } from "../../state/store";
 import type { Model, PlanNode, Vec2, Wall } from "../../model/types";
 import { deriveNodes, type Node as GeoNode } from "../../model/geometry";
-import { activeLevelKey, levelsOf } from "../../model/levels";
+import { activeLevelKey, levelsOf, type Level } from "../../model/levels";
+import { useIsCompact } from "../../hooks/useBreakpoint";
 
-export function ToolHint({ tool, draft, assembly, assemblies, onAssembly, onSplit, measurementSnappingEnabled, onMeasurementSnappingChange }: {
-  measurementSnappingEnabled: boolean;
-  onMeasurementSnappingChange: (enabled: boolean) => void;
+// The tape has its own card (MeasureCard.tsx); this covers the authoring tools.
+export function ToolHint({ tool, draft, assembly, assemblies, onAssembly, onSplit }: {
   tool: string;
   draft: boolean;
   assembly: string | null;
@@ -24,20 +24,13 @@ export function ToolHint({ tool, draft, assembly, assemblies, onAssembly, onSpli
     opening: "Tap a wall to place a window or door",
     room: "Tap inside an enclosed area to claim a room",
     stair: "Tap on a floor to add a stair up to the next level",
-    dimension: "Tap a wall to drive its length",
-    measure: "Tap two points to measure · Shift = ortho · Esc clears",
+    dimension: "Tap a wall, then type its new length",
   };
+  const titles: Record<string, string> = { dimension: "Resize wall" };
   return (
     <div>
-      <div style={{ fontWeight: 600, textTransform: "capitalize", marginBottom: 4 }}>{tool} tool</div>
+      <div style={{ fontWeight: 600, textTransform: "capitalize", marginBottom: 4 }}>{titles[tool] ?? `${tool} tool`}</div>
       <div className="muted">{hints[tool]}</div>
-      {tool === "measure" && (
-        <label style={{ display: "block", marginTop: 6, fontSize: 12 }}>
-          <input type="checkbox" checked={measurementSnappingEnabled}
-            onChange={(event) => onMeasurementSnappingChange(event.target.checked)} />{" "}
-          Snap to nodes/grid
-        </label>
-      )}
       {tool === "wall" && assembly != null && (
         <label style={{ display: "block", marginTop: 6, fontSize: 12 }}>Assembly{" "}
           <select value={assembly} onChange={(e) => onAssembly(e.target.value)}>
@@ -53,8 +46,12 @@ export function ToolHint({ tool, draft, assembly, assemblies, onAssembly, onSpli
 }
 
 // A draggable wall endpoint. Captures the pointer so the drag survives leaving the circle.
+/** The plan's zoom range, px/m. */
+export const PLAN_SCALE_MIN = 8;
+export const PLAN_SCALE_MAX = 2000;
+
 export function clampScale(s: number): number {
-  return Math.min(2000, Math.max(8, s));
+  return Math.min(PLAN_SCALE_MAX, Math.max(PLAN_SCALE_MIN, s));
 }
 
 export function BackgroundGrid({ view }: { view: { scale: number; tx: number; ty: number } }) {
@@ -75,28 +72,46 @@ export function BackgroundGrid({ view }: { view: { scale: number; tx: number; ty
   );
 }
 
-// One tab per LEVEL, never per storey: catlin's fourteen storeys are four floors, and the
-// extra tags are the same floor of another structure — the garage, the porch, the north
-// entry — which a plan wants drawn WITH the house, not beside it (→ model/levels.ts).
-export function StoreyTabs({ model }: { model: Model }) {
+// The one level selector (the Views panel, rail, context bar and extents card no longer each
+// state the level). One choice per LEVEL, never per storey: catlin's fourteen storeys are four
+// floors, and the extra tags are the same floor of another structure — the garage, the porch,
+// the north entry — which a plan wants drawn WITH the house, not beside it (→ model/levels.ts).
+// Tabs where there is width; on a phone one large, named native select, whose OS picker is
+// the most reachable list a thumb gets.
+export function LevelSelector({ model }: { model: Model }) {
   const activeStorey = useStore((s) => s.activeStorey);
   const setActiveStorey = useStore((s) => s.setActiveStorey);
+  const isCompact = useIsCompact();
   const levels = useMemo(() => levelsOf(model), [model]);
   const active = activeLevelKey(model, activeStorey);
   if (levels.length <= 1) return null;
+  const alsoDrawn = (l: Level) => l.storeys.length > 1
+    ? `Also drawn here: ${l.storeys.filter((t) => t !== l.key).join(", ")}` : undefined;
+  if (isCompact) {
+    return (
+      <label className="level-select">
+        <span className="level-select-caption">Level</span>
+        <select value={active ?? ""} onChange={(e) => setActiveStorey(e.target.value || null)}>
+          {levels.map((l) => <option key={l.key} value={l.key}>{levelName(l.key)}</option>)}
+        </select>
+      </label>
+    );
+  }
   return (
-    <div className="hud" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+    <div className="seg-group level-tabs" role="group" aria-label="Level">
       {levels.map((l) => (
         <button key={l.key} className={`seg-btn${active === l.key ? " active" : ""}`}
-          onClick={() => setActiveStorey(l.key)}
-          title={l.storeys.length > 1
-            ? `also drawn here: ${l.storeys.filter((t) => t !== l.key).join(", ")}`
-            : undefined}>
-          {l.key}
+          aria-pressed={active === l.key} onClick={() => setActiveStorey(l.key)} title={alsoDrawn(l)}>
+          {levelName(l.key)}
         </button>
       ))}
     </div>
   );
+}
+
+/** A level's display name: its key, capitalised ("main" → "Main"). */
+export function levelName(key: string): string {
+  return key ? key[0].toUpperCase() + key.slice(1) : key;
 }
 
 export function openEndKeys(walls: Wall[]): Set<string> {

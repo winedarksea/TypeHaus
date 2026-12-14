@@ -14,6 +14,7 @@ function harness(initial: Record<string, unknown> = {}) {
   const get = () => ({
     ...state,
     reloadIfStale: async (rev: string) => { reloaded.push(rev); },
+    scheduleReviewRefresh: () => undefined,
   }) as never;
   const set = (partial: Record<string, unknown>) => Object.assign(state, partial);
   return { state, reloaded, fire: (e: EngineEvent) => handleEvent(get, set as never, e) };

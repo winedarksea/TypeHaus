@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../icons/Icon";
+import { MAX_ZOOM, usePdfZoom, ZOOM_STEP } from "./usePdfZoom";
 
 /**
  * One page of the permit set, rendered to a canvas by pdf.js.
@@ -29,13 +30,13 @@ interface PdfDocumentProxy {
   destroy(): Promise<void>;
 }
 
-const ZOOM_STEPS = [0.5, 0.75, 1, 1.5, 2, 3, 4];
-
 // iOS caps a canvas at roughly 16.7 megapixels and, past it, silently hands back a blank
 // bitmap rather than throwing. A 24x36 sheet at 4x on a 3x-DPR display is well over that, so
 // the device-pixel scale is clamped down until the canvas fits — the page renders slightly
 // softer instead of white.
 const MAX_CANVAS_PIXELS = 15_000_000;
+// A pinch or wheel burst settles before the bitmap is redrawn; meanwhile the old one stretches.
+const RENDER_SETTLE_MS = 120;
 
 export function PdfPage({ blob, page, label }: {
   blob: Blob | null;
@@ -45,11 +46,15 @@ export function PdfPage({ blob, page, label }: {
   label: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const docRef = useRef<PdfDocumentProxy | null>(null);
+  const pageRef = useRef<PdfPageProxy | null>(null);
   const taskRef = useRef<RenderTask | null>(null);
-  const [zoom, setZoom] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  // The page's size at zoom 1, in CSS px; set once the page is fetched, read by the fit modes.
+  const [pageSize, setPageSize] = useState<{ w: number; h: number } | null>(null);
+  const { zoom, fit, minZoom, fitTo, zoomBy, actualSize } = usePdfZoom(scrollRef, canvasRef, pageSize);
 
   // One `getDocument` per blob. Re-parsing the whole set on every page turn is what made an
   // early version take a second per sheet on a 40-page catlin print.
@@ -80,95 +85,114 @@ export function PdfPage({ blob, page, label }: {
     };
   }, [blob]);
 
-  // Render whenever the page or the zoom changes, cancelling whatever was still drawing:
-  // pdf.js throws if two renders share a canvas, and paging fast is exactly how a reader
-  // finds a sheet.
+  // Fetch the page (its size drives the fit) before anything renders it.
   useEffect(() => {
     const doc = docRef.current;
-    const canvas = canvasRef.current;
-    if (!ready || !doc || !canvas) return;
+    if (!ready || !doc) return;
     let live = true;
+    setError(null);
+    // Not clamped: a page past the end means the index and the PDF are different prints.
+    if (page < 1 || page > doc.numPages) {
+      setError(`the index names page ${page}, but this PDF has ${doc.numPages}.`);
+      return;
+    }
+    // The previous size stays until this one lands: sheets in a set share a paper size.
     void (async () => {
-      taskRef.current?.cancel();
-      taskRef.current = null;
-      const index = Math.min(Math.max(page, 1), doc.numPages);
-      let pageProxy: PdfPageProxy;
       try {
-        pageProxy = await doc.getPage(index);
-      } catch {
-        return; // the document was destroyed under us — a new blob is already loading
+        const proxy = await doc.getPage(page);
+        if (!live) return;
+        pageRef.current = proxy;
+        const base = proxy.getViewport({ scale: 1 });
+        setPageSize({ w: base.width, h: base.height });
+      } catch (err) {
+        // A destroyed doc means a new blob is already loading; anything else is this page.
+        if (live && docRef.current === doc) setError(err instanceof Error ? err.message : String(err));
       }
-      if (!live) return;
-      const base = pageProxy.getViewport({ scale: 1 });
+    })();
+    return () => {
+      live = false;
+      taskRef.current?.cancel();
+      pageRef.current?.cleanup();
+      pageRef.current = null;
+    };
+  }, [ready, page]);
+
+  // Redraw once the zoom settles, cancelling whatever was still drawing: pdf.js throws if two
+  // renders share a canvas, and paging fast is exactly how a reader finds a sheet. It draws
+  // off screen and copies in, so the sheet on show never blanks mid-render.
+  useEffect(() => {
+    const proxy = pageRef.current;
+    const canvas = canvasRef.current;
+    if (!pageSize || !proxy || !canvas) return;
+    let live = true;
+    const timer = window.setTimeout(() => void (async () => {
+      taskRef.current?.cancel();
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const wanted = zoom * dpr;
-      const pixels = base.width * base.height * wanted * wanted;
-      const scale = pixels > MAX_CANVAS_PIXELS
-        ? wanted * Math.sqrt(MAX_CANVAS_PIXELS / pixels)
-        : wanted;
-      const viewport = pageProxy.getViewport({ scale });
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      // CSS size is the *zoom* size; the canvas backing store is the device-pixel size, so
-      // the sheet stays crisp without the layout knowing about DPR at all.
-      canvas.style.width = `${Math.floor(base.width * zoom)}px`;
-      canvas.style.height = `${Math.floor(base.height * zoom)}px`;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      const task = pageProxy.render({ canvasContext: ctx, viewport });
-      taskRef.current = task;
+      const pixels = pageSize.w * pageSize.h * wanted * wanted;
+      const scale = pixels > MAX_CANVAS_PIXELS ? wanted * Math.sqrt(MAX_CANVAS_PIXELS / pixels) : wanted;
+      const viewport = proxy.getViewport({ scale });
+      const buffer = document.createElement("canvas");
+      buffer.width = Math.floor(viewport.width);
+      buffer.height = Math.floor(viewport.height);
+      const bufferCtx = buffer.getContext("2d");
+      if (!bufferCtx) return;
+      let task: RenderTask | null = null;
       try {
+        // Inside the try: a synchronous throw would otherwise be an unhandled rejection.
+        task = proxy.render({ canvasContext: bufferCtx, viewport });
+        taskRef.current = task;
         await task.promise;
+        // A page turn mid-render: the old sheet must not paint under the new one's label.
+        if (!live || pageRef.current !== proxy) return;
+        canvas.width = buffer.width;
+        canvas.height = buffer.height;
+        canvas.getContext("2d")?.drawImage(buffer, 0, 0);
       } catch {
         /* cancelled by the next render — not an error */
       } finally {
-        if (taskRef.current === task) taskRef.current = null;
-        pageProxy.cleanup();
+        if (task && taskRef.current === task) taskRef.current = null;
+        // Free the copy now: iOS counts every live canvas against one memory budget.
+        buffer.width = 0;
+        buffer.height = 0;
       }
-    })();
-    return () => { live = false; };
-  }, [ready, page, zoom]);
+    })(), RENDER_SETTLE_MS);
+    return () => { live = false; window.clearTimeout(timer); };
+  }, [page, pageSize, zoom]);
 
   useEffect(() => () => { taskRef.current?.cancel(); }, []);
 
-  const step = (delta: 1 | -1) => setZoom((current) => {
-    const index = ZOOM_STEPS.indexOf(current);
-    const from = index >= 0 ? index
-      : ZOOM_STEPS.findIndex((z) => z > current) - (delta === 1 ? 1 : 0);
-    const next = ZOOM_STEPS[Math.min(Math.max(from + delta, 0), ZOOM_STEPS.length - 1)];
-    return next ?? current;
-  });
-
-  if (error) {
-    return <div className="doc-pdf-empty" role="alert">Could not open the drawing set: {error}</div>;
-  }
-
+  const percent = Math.round(zoom * 100);
   return (
     <>
-      <div className="doc-chip-row">
-        <button className="btn icon-btn" onClick={() => step(-1)} title="Zoom out"
-          disabled={zoom <= ZOOM_STEPS[0]}>
+      {!error && <div className="doc-chip-row doc-zoom-row" role="toolbar" aria-label="Sheet zoom">
+        <button className={`btn${fit === "sheet" ? " active" : ""}`} aria-pressed={fit === "sheet"}
+          onClick={() => fitTo("sheet")} title="Show the whole sheet">Fit sheet</button>
+        <button className={`btn${fit === "width" ? " active" : ""}`} aria-pressed={fit === "width"}
+          onClick={() => fitTo("width")} title="Fill the width">Fit width</button>
+        <button className="btn icon-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} aria-label="Zoom out"
+          title="Zoom out" disabled={zoom <= minZoom + 1e-3}>
           <Icon name="zoom-out" size={18} />
         </button>
-        <span className="doc-meta" aria-live="polite">{Math.round(zoom * 100)}%</span>
-        <button className="btn icon-btn" onClick={() => step(1)} title="Zoom in"
-          disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}>
+        <span className="doc-meta doc-zoom-readout" aria-live="polite">{percent}%</span>
+        <button className="btn icon-btn" onClick={() => zoomBy(ZOOM_STEP)} aria-label="Zoom in"
+          title="Zoom in" disabled={zoom >= MAX_ZOOM - 1e-3}>
           <Icon name="zoom-in" size={18} />
         </button>
-      </div>
-      <div
-        className="doc-pdf-scroll"
-        // Ctrl/⌘+wheel is the browser's zoom gesture on a document, and a trackpad pinch
-        // arrives as exactly that. Plain wheel keeps scrolling the sheet.
-        onWheel={(event) => {
-          if (!event.ctrlKey && !event.metaKey) return;
-          event.preventDefault();
-          step(event.deltaY < 0 ? 1 : -1);
-        }}
-      >
-        {ready
-          ? <canvas ref={canvasRef} className="doc-pdf-canvas" role="img" aria-label={label} />
-          : <div className="doc-pdf-empty">Opening the drawing set…</div>}
+        <button className="btn" onClick={actualSize} disabled={!fit && percent === 100}
+          title="Reset zoom to 100%">100%</button>
+      </div>}
+      {/* Ctrl/⌘+wheel (a trackpad pinch arrives as exactly that) and a two-finger pinch zoom
+          under the pointer; a plain wheel or one finger keeps scrolling the sheet. Mounted even
+          on an error: usePdfZoom binds its listeners and observer to this node once. */}
+      <div className="doc-pdf-scroll" ref={scrollRef}>
+        {error
+          ? <div className="doc-pdf-empty" role="alert">Could not open the drawing set: {error}</div>
+          : ready
+            ? <canvas ref={canvasRef} className="doc-pdf-canvas" role="img" aria-label={label}
+                style={pageSize ? { width: Math.floor(pageSize.w * zoom), height: Math.floor(pageSize.h * zoom) }
+                  : undefined} />
+            : <div className="doc-pdf-empty">Opening the drawing set…</div>}
       </div>
     </>
   );

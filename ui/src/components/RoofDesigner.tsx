@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import type { Model, Roof } from "../model/types";
 import { useStore } from "../state/store";
+import { useCanEdit } from "../hooks/useCanEdit";
 
 // This editor only writes typed Roof inputs. The resolver remains the sole authority for roof
 // planes, raked framing, attic geometry, and the R305 result shown after each resolve.
 export function RoofDesigner({ model }: { model: Model }) {
   const roofs = model.roofs ?? [];
   const applyOps = useStore((state) => state.applyOps);
+  const canEdit = useCanEdit();
   const [selectedTag, setSelectedTag] = useState(roofs[0]?.tag ?? "");
   const roof = roofs.find((item) => item.tag === selectedTag) ?? roofs[0];
   const [pitch, setPitch] = useState("4/12");
@@ -41,6 +43,8 @@ export function RoofDesigner({ model }: { model: Model }) {
         <span className="k">Finished peak above average grade</span><span>{metersToFeet(height.peak_above_grade_m)}</span>
       </>}
     </div>
+    {/* One fieldset disables every input: the roof's inputs are writes, Edit mode only. */}
+    <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0 }}>
     <label style={{ display: "block", marginTop: 5 }}>Pitch <input value={pitch}
       onChange={(event) => setPitch(event.target.value)} /></label>
     <label style={{ display: "block", marginTop: 5 }}>Ridge <select value={ridgeDirection}
@@ -50,6 +54,7 @@ export function RoofDesigner({ model }: { model: Model }) {
     <label style={{ display: "block", marginTop: 5 }}>Overhang <input value={overhang}
       onChange={(event) => setOverhang(event.target.value)} /></label>
     <button className="btn" style={{ marginTop: 7 }} onClick={() => void save()}>Resolve roof</button>
+    </fieldset>
     <div className="muted" style={{ fontSize: 12, marginTop: 5 }}>
       R305/headroom, raked studs, rafters, and unsupported-form findings update after resolve.
     </div>

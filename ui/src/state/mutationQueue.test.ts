@@ -24,6 +24,7 @@ function harness() {
   const toasts: string[] = [];
   const state: Record<string, unknown> = {
     model: { revision: "r0" }, conflict: null, offline: false, saveState: "idle",
+    editing: true, engineReady: true,
     savedRevision: null, sessionEdits: emptySessionEdits(),
   };
   const client = {
@@ -129,7 +130,8 @@ async function deletingAWallWarnsBeforeItDangles() {
   const ran: MacroRequest[] = [];
   const sentCount = () => ran.length;  // via a call, or tsc narrows the length to a literal
   const selection = { kind: "wall" as const, uid: wall.uid };
-  const state: Record<string, unknown> = { model: { revision: "r0", walls: [wall] }, selection };
+  const state: Record<string, unknown> = { model: { revision: "r0", walls: [wall] }, selection,
+    editing: true, engineReady: true };
   const get = () => ({
     ...state,
     selection,

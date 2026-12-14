@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useMemo, useRef, useState } from "react";
 import { useStore } from "../state/store";
+import { useCanEdit } from "../hooks/useCanEdit";
 import type { Model, Wall } from "../model/types";
 import { RoofDesigner } from "./RoofDesigner";
 import { DetailsNavigator } from "./DetailsNavigator";
@@ -8,6 +9,7 @@ import { useIsCompact } from "../hooks/useBreakpoint";
 import { useLightDismiss } from "../hooks/useLightDismiss";
 import { AddFloorForm } from "./AddFloorForm";
 import { ProjectHouseSection } from "./ProjectHouseSection";
+import { BuildingExtents } from "./BuildingExtents";
 
 // Left project drawer: the house, its storeys, its contents, then the always-on dashboards
 // evicted from the strict inspector. Each part is a collapsible DrawerSection so the drawer
@@ -17,6 +19,7 @@ export function ProjectDrawer() {
   const open = useStore((s) => s.activePanel === "project");
   const setActivePanel = useStore((s) => s.setActivePanel);
   const setWorkbench = useStore((s) => s.setWorkbench);
+  const canEdit = useCanEdit();
 
   // Same light dismiss as ViewsPanel, and desktop-only for the same reason (the compact
   // Sheet already scrims). Hooks before the early return.
@@ -44,6 +47,10 @@ export function ProjectDrawer() {
         <Storeys model={model} />
       </DrawerSection>
 
+      <DrawerSection title="Building extents">
+        <BuildingExtents model={model} />
+      </DrawerSection>
+
       <DrawerSection title="Contents">
         <Contents model={model} />
       </DrawerSection>
@@ -51,7 +58,8 @@ export function ProjectDrawer() {
       <DrawerSection
         title="Assemblies"
         defaultOpen
-        right={<button className="btn" onClick={() => setWorkbench("assembly")}>Edit</button>}
+        right={<button className="btn" disabled={!canEdit} title={canEdit ? undefined : "Turn on Edit to change assemblies"}
+          onClick={() => setWorkbench("assembly")}>Edit</button>}
       >
         <AssemblyPicker model={model} />
       </DrawerSection>
@@ -96,7 +104,9 @@ function DrawerSection({ title, defaultOpen = false, right, children }: {
 function Storeys({ model }: { model: Model }) {
   const activeStorey = useStore((s) => s.activeStorey);
   const setActiveStorey = useStore((s) => s.setActiveStorey);
-  const canAddFloor = useStore((s) => s.project?.capabilities.includes("add_storey") ?? false);
+  // Adding a floor writes the plan: Edit mode only, like every other authored change.
+  const canEdit = useCanEdit();
+  const canAddFloor = useStore((s) => s.project?.capabilities.includes("add_storey") ?? false) && canEdit;
   const [addingFloor, setAddingFloor] = useState(false);
   // Buildings in the order the project declares them. An older model.json names no
   // building, and then there is one implicit group.
@@ -137,7 +147,7 @@ function Storeys({ model }: { model: Model }) {
         </div>
       ))}
       {buildingGroups.length === 0 && addPill}
-      {addingFloor && <AddFloorForm model={model} onDone={() => setAddingFloor(false)} />}
+      {addingFloor && canAddFloor && <AddFloorForm model={model} onDone={() => setAddingFloor(false)} />}
     </div>
   );
 }

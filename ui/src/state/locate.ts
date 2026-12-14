@@ -4,6 +4,7 @@
 // the 2D/3D panels agree on what a uid *is* without importing the store machinery.
 import type { Finding, Model, Provenance, Vec2 } from "../model/types";
 import { locateMember, memberCentroid } from "../model/memberIdentity";
+import { pointAlong } from "../model/geometry";
 import type { SelectionKind } from "./vocabulary";
 
 // uid resolution ------------------------------------------------------------
@@ -53,7 +54,7 @@ export function locateUid(model: Model, uid: string): LocatedElement | null {
     const host = model.walls.find((w) => w.tag === opening.host);
     return { kind: "opening", tag: opening.tag, storey: host?.storey ?? null,
       source: sourceOf(opening.provenance), editable: editableOf(opening.provenance),
-      centroid: host ? [(host.axis[0][0] + host.axis[1][0]) / 2, (host.axis[0][1] + host.axis[1][1]) / 2] : null };
+      centroid: host ? pointAlong(host, opening.center_along_m) : null };
   }
 
   const room = model.rooms.find((r) => r.uid === uid);
@@ -124,6 +125,6 @@ export function visibleFindings(findings: Finding[]): Finding[] {
 export function findingsFor(model: Model | null, uid: string | null): Finding[] {
   if (!model || !uid) return [];
   return visibleFindings(
-    model.findings.filter((f) => f.element === uid || (f.elements ?? []).includes(uid)),
+    model.findings.filter((f) => f.targets.some((target) => target.uid === uid)),
   );
 }

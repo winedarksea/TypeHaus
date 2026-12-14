@@ -71,7 +71,8 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => !k.startsWith(CACHE_VERSION))
+            // The page's "Save for field" copies (state/fieldCache.ts) outlive a worker update.
+            .filter((k) => !k.startsWith(CACHE_VERSION) && k !== "typehaus-field")
             .map((k) => caches.delete(k)),
         ),
       )

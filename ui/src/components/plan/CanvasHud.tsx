@@ -1,22 +1,22 @@
-// The floorplan's fixed chrome: the storey tabs + service-lens/clearances HUD in the
-// corner, and the tool hint card shown while a drawing tool is armed. Split from
+// The floorplan's fixed chrome: the level selector in the corner (Services, Clearances and Sun
+// moved to the Views panel), and the tool hint card shown while a drawing tool is armed. Split from
 // components/Canvas2D.tsx — pure presentation over props; the canvas keeps the state.
 import type { Model } from "../../model/types";
 import type { Tool } from "../../state/vocabulary";
-import { StoreyTabs, ToolHint } from "./PlanChrome";
+import { LevelSelector, ToolHint } from "./PlanChrome";
+import { MeasureCard } from "./MeasureCard";
+import type { MeasureDraft } from "./canvasTypes";
+import type { MeasurementPoint } from "./measurement";
 
-export function CanvasHud({
-  model, serviceOptions, activeService, setActiveService, showClearances, setShowClearances,
-  tool, draft, wallAssembly, onAssembly, onSplit, measurementSnappingEnabled, onMeasurementSnappingChange,
-}: {
+export function CanvasHud({ model, tool, draft, wallAssembly, onAssembly, onSplit, tape }: {
   model: Model;
-  serviceOptions: string[];
-  activeService: string;
-  setActiveService: (service: string) => void;
-  showClearances: boolean;
-  setShowClearances: (show: boolean) => void;
-  measurementSnappingEnabled: boolean;
-  onMeasurementSnappingChange: (enabled: boolean) => void;
+  tape: {
+    measure: MeasureDraft | null;
+    target: MeasurementPoint | null;
+    snappingEnabled: boolean;
+    setSnappingEnabled: (enabled: boolean) => void;
+    setMeasure: (measure: MeasureDraft | null) => void;
+  };
   tool: Tool;
   draft: boolean;
   wallAssembly: string;
@@ -24,30 +24,20 @@ export function CanvasHud({
   onSplit: (() => void) | null;
 }) {
   return (
-    <>
-      <div className="canvas-context-controls">
-        <StoreyTabs model={model} />
-      <div className="hud" style={{ display: "flex", gap: 6, alignItems: "center" }}>
-        <label style={{ fontSize: 12 }}>Services <select value={activeService}
-          onChange={(event) => setActiveService(event.target.value)}>
-          <option value="">all</option>
-          {serviceOptions.map((service) => <option key={service} value={service}>{service}</option>)}
-        </select></label>
-        <button className="btn" onClick={() => setShowClearances(!showClearances)}>
-          {showClearances ? "Hide clearances" : "Clearances"}
-        </button>
-      </div>
-      </div>
+    <div className="canvas-context-controls">
+      <LevelSelector model={model} />
+      {/* In the column, not pinned at a fixed left: that sat it under the rail. */}
       {tool !== "select" && (
-        <div className="hud" style={{ left: 12, right: "auto", bottom: "auto", top: "calc(44px + 84px)", maxWidth: 260 }}>
-          <ToolHint measurementSnappingEnabled={measurementSnappingEnabled}
-            onMeasurementSnappingChange={onMeasurementSnappingChange} tool={tool} draft={draft}
+        <div className="hud" style={{ maxWidth: 260 }}>
+          {tool === "measure" ? <MeasureCard measure={tape.measure} target={tape.target}
+            snappingEnabled={tape.snappingEnabled} onSnappingChange={tape.setSnappingEnabled}
+            onClear={() => tape.setMeasure(null)} /> : <ToolHint tool={tool} draft={draft}
             assembly={tool === "wall" ? wallAssembly : null}
             assemblies={model.catalog?.assemblies.map((a) => a.tag) ?? []}
             onAssembly={onAssembly}
-            onSplit={onSplit} />
+            onSplit={onSplit} />}
         </div>
       )}
-    </>
+    </div>
   );
 }

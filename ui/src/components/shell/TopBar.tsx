@@ -1,28 +1,30 @@
 import { useStore } from "../../state/store";
 import { useIsCompact } from "../../hooks/useBreakpoint";
+import { useCanEdit } from "../../hooks/useCanEdit";
 import { Icon } from "../../icons/Icon";
 import { OverflowMenu } from "./OverflowMenu";
+import { EditToggle } from "./EditToggle";
+import { IssuesStatusButton } from "./IssuesStatusButton";
 import { REPORTS, VIEW_MODES } from "./navigationConfig";
 import type { PwaState } from "../../pwa/register";
 import type { ViewMode } from "../../state/vocabulary";
 
 /**
- * The top app bar: identity and location on the left, global actions on the right.
- *
- * Two rules keep it from silting up — the bar carries only what is used constantly (view
- * mode, undo/redo, search), and everything else goes behind a named trigger.
+ * The top app bar: identity and location on the left, a visible Find in the middle, the view
+ * switch and the explicit Edit action on the right. Undo/redo appear only while editing —
+ * review is the default, and a reviewer has nothing to undo.
  */
 export function TopBar({ pwa }: { pwa: PwaState }) {
   const model = useStore((s) => s.model);
   const offline = useStore((s) => s.offline);
   const offlineHouse = useStore((s) => s.offlineHouse);
-  const engineReady = useStore((s) => s.engineReady);
   const setCommandPaletteOpen = useStore((s) => s.setCommandPaletteOpen);
   const detailView = useStore((s) => s.detailView);
   const setDetailView = useStore((s) => s.setDetailView);
   const viewMode = useStore((s) => s.viewMode);
   const setViewMode = useStore((s) => s.setViewMode);
   const isCompact = useIsCompact();
+  const canEdit = useCanEdit();
   const undo = useStore((s) => s.undo);
   const redo = useStore((s) => s.redo);
 
@@ -34,9 +36,7 @@ export function TopBar({ pwa }: { pwa: PwaState }) {
           navigational, the app's own name is not. */}
       {!isCompact && <span className="title">Type:Haus</span>}
 
-      {/* Project name only. The active storey is already stated three other places — the
-          storey switcher on the canvas, the Views panel's Level control, and the status
-          rail's view readout — and a breadcrumb that cannot be navigated is just a label. */}
+      {/* Project name only. The active storey is already stated on the canvas and in Views. */}
       <nav className="breadcrumb" aria-label="Project">
         <span className="crumb-current">{model?.project.name ?? "—"}</span>
       </nav>
@@ -49,9 +49,23 @@ export function TopBar({ pwa }: { pwa: PwaState }) {
 
       <div className="spacer" />
 
-      {/* The readers used to hang off a Reports menu here. They live in the Documents hub
-          now (rail destination → Reports tab), so the bar keeps only the readout: which
-          reader is open, since the hub's own Back is offscreen while one is. */}
+      {/* A field that looks like one, not a magnifier: rooms, tags, sheets and notes are
+          found here (the palette is its dropdown). On a phone Find is a bottom-bar slot. */}
+      {!isCompact && (
+        <button className="find-field" onClick={() => setCommandPaletteOpen(true)}
+          title="Find rooms, tags, products, sheets, notes and commands (⌘K)">
+          <Icon name="search" size={16} />
+          <span className="find-field-placeholder">Find room, tag, sheet…</span>
+          <kbd className="find-field-kbd">⌘K</kbd>
+        </button>
+      )}
+
+      <div className="spacer" />
+
+      {isCompact && <IssuesStatusButton />}
+
+      {/* The readers live in the Documents hub; the bar keeps only the readout of which one
+          is open, since the hub's own Back is offscreen while one is. */}
       {!isCompact && activeReport && (
         <button
           className="btn reports-trigger active"
@@ -78,20 +92,14 @@ export function TopBar({ pwa }: { pwa: PwaState }) {
         ))}
       </div>
 
-      {!isCompact && (
+      {!isCompact && <EditToggle />}
+      {!isCompact && canEdit && (
         <>
-          <button className="btn icon-btn" onClick={() => void undo()} title="Undo (⌘Z)" disabled={!engineReady}>
+          <button className="btn icon-btn" onClick={() => void undo()} title="Undo (⌘Z)">
             <Icon name="undo" />
           </button>
-          <button className="btn icon-btn" onClick={() => void redo()} title="Redo (⇧⌘Z)" disabled={!engineReady}>
+          <button className="btn icon-btn" onClick={() => void redo()} title="Redo (⇧⌘Z)">
             <Icon name="redo" />
-          </button>
-          <button
-            className="btn icon-btn"
-            onClick={() => setCommandPaletteOpen(true)}
-            title="Command palette (⌘K)"
-          >
-            <Icon name="search" />
           </button>
         </>
       )}

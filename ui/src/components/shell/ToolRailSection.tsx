@@ -1,40 +1,37 @@
 import { useStore } from "../../state/store";
+import { useCanEdit } from "../../hooks/useCanEdit";
 import { Icon } from "../../icons/Icon";
 import { Menu } from "../ui/Menu";
-import { TOOL_GROUPS, GROUP_OF_TOOL, type ToolGroupSpec } from "./navigationConfig";
+import { EDIT_TOOL_GROUPS, GROUP_OF_TOOL, type ToolGroupSpec } from "./navigationConfig";
 
 /**
- * The drawing tools, as the lower zone of the navigation rail.
+ * The authoring tools, as the rail's Edit-mode zone. The parent mounts it only in Edit mode
+ * and scrolls it on its own, so the reading destinations above never scroll out at 1024×768.
  *
  * Multi-tool groups open through the shared Menu rather than a bespoke `.tool-flyout`: the
- * rail scrolls, so anything positioned outside it would clip on both axes (see Menu.place's
+ * zone scrolls, so anything positioned inside it would clip on both axes (see Menu.place's
  * note). Menu positions in viewport coordinates and cannot be clipped by an ancestor.
  */
 export function ToolRailSection() {
   const tool = useStore((s) => s.tool);
   const setTool = useStore((s) => s.setTool);
-  const offline = useStore((s) => s.offline);
-  const engineReady = useStore((s) => s.engineReady);
   const selection = useStore((s) => s.selection);
   const deleteSelection = useStore((s) => s.deleteSelection);
   const duplicateSelection = useStore((s) => s.duplicateSelection);
+  const canEdit = useCanEdit();
   const canDuplicate = selection.kind === "opening" || selection.kind === "canvas_object";
 
   const activeGroup = GROUP_OF_TOOL[tool];
 
   const renderGroup = (group: ToolGroupSpec) => {
-    // Authoring is gated offline (→ 40); only Select survives.
-    const disabled = (offline || !engineReady) && group.id !== "select";
     const active = activeGroup === group.id;
-    const hint = disabled ? "Editing needs `haus serve` — unavailable offline" : group.label;
-
     if (group.tools.length === 1) {
       return (
         <button
           key={group.id}
           className={`rail-item${active ? " active" : ""}`}
-          title={hint}
-          disabled={disabled}
+          title={group.tools[0].hint}
+          disabled={!canEdit}
           aria-pressed={active}
           onClick={() => setTool(group.tools[0].id)}
         >
@@ -48,7 +45,7 @@ export function ToolRailSection() {
       <Menu
         key={group.id}
         label={group.label}
-        title={hint}
+        title={group.label}
         placement="side"
         triggerClassName={`rail-item rail-menu-trigger${active ? " active" : ""}`}
         triggerContent={
@@ -63,7 +60,7 @@ export function ToolRailSection() {
           icon: t.icon,
           hint: t.hint,
           selected: tool === t.id,
-          disabled,
+          disabled: !canEdit,
           onSelect: () => setTool(t.id),
         }))}
       />
@@ -71,12 +68,10 @@ export function ToolRailSection() {
   };
 
   return (
-    <>
-      {TOOL_GROUPS.map(renderGroup)}
+    <div className="rail-edit-section" role="group" aria-label="Edit tools">
+      {EDIT_TOOL_GROUPS.map(renderGroup)}
 
-      <div className="rail-spacer" />
-
-      {selection.uid && !offline && canDuplicate && (
+      {selection.uid && canEdit && canDuplicate && (
         <button
           className="rail-item"
           title="Duplicate selected opening or placeable (⌘/Ctrl+D)"
@@ -86,12 +81,12 @@ export function ToolRailSection() {
           <span className="rail-label">Copy</span>
         </button>
       )}
-      {selection.uid && !offline && (
+      {selection.uid && canEdit && (
         <button className="rail-item" title="Delete selected (Del)" onClick={() => void deleteSelection()}>
           <span className="rail-indicator"><Icon name="delete" size={22} /></span>
           <span className="rail-label">Delete</span>
         </button>
       )}
-    </>
+    </div>
   );
 }

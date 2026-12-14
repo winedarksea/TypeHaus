@@ -1,21 +1,33 @@
-// Pan / zoom / tap gesture handling for the SVG floorplan, plus the once-per-storey fit.
+// Pan / zoom / tap gesture handling for the SVG floorplan, plus the storey fit and its refits.
 // Split from components/Canvas2D.tsx along its documented seam: pointer bookkeeping lives
 // here (pan vs. pinch vs. tap discrimination, post-pan click suppression); what a *tap*
 // means is the tool dispatch's business, reached through the `onTap` callback.
-import { useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { MutableRefObject, RefObject } from "react";
 import { useStore } from "../../state/store";
 import type { Model, Vec2, Wall } from "../../model/types";
+import type { ViewTransform } from "../../state/vocabulary";
 import { clampScale } from "./PlanChrome";
+import { fitView, measureFreeBox } from "./planFit";
+import type { PlanBounds } from "../../model/elementBounds";
 import { TAP_PX } from "./canvasTypes";
 
 export interface PanZoomHandlers {
   /** Zoom about the viewport centre. Factor > 1 means *further away*, as in the 3D panel. */
   zoomBy: (factor: number) => void;
+  /** Fit the floor into the free pane and hold that fit through resizes until the next pan/zoom. */
+  fit: () => void;
   onPointerDown: (e: React.PointerEvent) => void;
   onPointerMove: (e: React.PointerEvent) => void;
   onPointerUp: (e: React.PointerEvent) => void;
   onClickCapture: (e: React.MouseEvent<SVGSVGElement>) => void;
+}
+
+function planBoundsOfPoints(points: readonly Vec2[]): PlanBounds | null {
+  if (!points.length) return null;
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
 export function usePanZoom(args: {
@@ -43,46 +55,96 @@ export function usePanZoom(args: {
   const suppressPostPanClick = useRef(false);
   const fittedStorey = useRef<string | null>(null);
 
-  // The authored model is in metres, while screen dimensions are only known after the
-  // SVG enters its pane.  Fit once per storey so a fresh single-pane view starts with
-  // the whole floor visible rather than an arbitrary 120 px/m slice near the origin.
+  // A fit is "held" while the view is still exactly the one the last fit produced: any pan,
+  // zoom, pinch, locator jump or saved view changes it and so releases the hold, with no
+  // per-gesture bookkeeping. While held, the plan refits when the space it has changes.
+  const lastFit = useRef<ViewTransform | null>(null);
+  const fitHeld = () => {
+    const fit = lastFit.current;
+    const now = useStore.getState().view;
+    return fit != null && Math.abs(fit.scale - now.scale) < 1e-6
+      && Math.abs(fit.tx - now.tx) < 0.5 && Math.abs(fit.ty - now.ty) < 0.5;
+  };
+
+  const storeyBounds = useMemo(() => planBoundsOfPoints([
+    ...wallsOnStorey.flatMap((wall) => [wall.axis[0], wall.axis[1],
+      ...wall.layers.flatMap((layer) => layer.polygon)]),
+    ...model.rooms.filter((room) => room.storey === activeStorey).flatMap((room) => room.clear_face),
+  ]), [activeStorey, model.rooms, wallsOnStorey]);
+  const boundsRef = useRef(storeyBounds);
+  boundsRef.current = storeyBounds;
+
+  // Fit the floor into the part of the pane no chrome covers (→ planFit.measureFreeBox, the
+  // same measure the locator's fit uses). False until the svg has a size.
+  const fitToPane = useCallback((): boolean => {
+    const svg = svgRef.current;
+    const bounds = boundsRef.current;
+    if (!svg || !bounds) return false;
+    const { width, height } = svg.getBoundingClientRect();
+    if (width <= 0 || height <= 0) return false;
+    const next = fitView(bounds, measureFreeBox(svg));
+    setView(next);
+    lastFit.current = next;
+    return true;
+  }, [svgRef, setView]);
+
+  // Fit once per storey, so a fresh view starts with the whole floor visible rather than an
+  // arbitrary 120 px/m slice near the origin.
   useLayoutEffect(() => {
     if (!activeStorey || fittedStorey.current === activeStorey) return;
+    // A locator jump or Back changed the storey with a view of its own: let the effect below
+    // apply it rather than fitting the whole floor over it.
+    if (useStore.getState().planFocus) { fittedStorey.current = activeStorey; return; }
+    // An empty storey counts as fitted: the first room drawn on it must not jump the camera.
+    if (!storeyBounds || fitToPane()) fittedStorey.current = activeStorey;
+  }, [activeStorey, storeyBounds, fitToPane]);
+
+  // Refit for the space left: split toggle and rotation resize the svg; a panel opening or
+  // closing changes what covers it. Only while the fit is held — a manual view is kept.
+  const storeyRef = useRef(activeStorey);
+  storeyRef.current = activeStorey;
+
+  // The locator's fit (or Back's restored view). False — and left pending, for the resize
+  // observer below to retry — until the svg has a size.
+  const applyFocus = useCallback((): boolean => {
+    const focus = useStore.getState().planFocus;
+    const svg = svgRef.current;
+    if (!focus || !svg) return false;
+    const { width, height } = svg.getBoundingClientRect();
+    if (width <= 0 || height <= 0) return false;
+    setView(focus.view ?? (focus.bounds ? fitView(focus.bounds, measureFreeBox(svg)) : {}));
+    if (storeyRef.current) fittedStorey.current = storeyRef.current;
+    useStore.getState().clearPlanFocus();
+    return true;
+  }, [svgRef, setView]);
+
+  useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-
-    const points: Vec2[] = [
-      ...wallsOnStorey.flatMap((wall) => [wall.axis[0], wall.axis[1],
-        ...wall.layers.flatMap((layer) => layer.polygon)]),
-      ...model.rooms.filter((room) => room.storey === activeStorey)
-        .flatMap((room) => room.clear_face),
-    ];
-    // An empty storey counts as fitted: the first room drawn on it must not jump the camera.
-    if (!points.length) { fittedStorey.current = activeStorey; return; }
-
-    const fit = () => {
-      if (fittedStorey.current === activeStorey) return;
-      const { width, height } = svg.getBoundingClientRect();
-      if (width <= 0 || height <= 0) return;
-      const xs = points.map(([x]) => x);
-      const ys = points.map(([, y]) => y);
-      const spanX = Math.max(0.1, Math.max(...xs) - Math.min(...xs));
-      const spanY = Math.max(0.1, Math.max(...ys) - Math.min(...ys));
-      const padding = 64;
-      const scale = clampScale(Math.min((width - padding * 2) / spanX, (height - padding * 2) / spanY));
-      setView({
-        scale,
-        tx: width / 2 - ((Math.min(...xs) + Math.max(...xs)) / 2) * scale,
-        ty: height / 2 + ((Math.min(...ys) + Math.max(...ys)) / 2) * scale,
-      });
-      fittedStorey.current = activeStorey;
+    const refit = () => {
+      if (useStore.getState().planFocus) { applyFocus(); return; }
+      const storey = storeyRef.current;
+      if (storey && fittedStorey.current !== storey) {
+        // The first fit found a zero-size pane; this is its retry.
+        if (!useStore.getState().planFocus && fitToPane()) fittedStorey.current = storey;
+      } else if (fitHeld()) {
+        fitToPane();
+      }
     };
-
-    const observer = new ResizeObserver(fit);
+    const observer = new ResizeObserver(refit);
     observer.observe(svg);
-    fit();
-    return () => observer.disconnect();
-  }, [activeStorey, model.rooms, setView, svgRef, wallsOnStorey]);
+    // After the panel has mounted (or gone), so the measure sees it.
+    const unsubscribe = useStore.subscribe((state, prev) => {
+      if (state.activePanel !== prev.activePanel) requestAnimationFrame(refit);
+    });
+    return () => { observer.disconnect(); unsubscribe(); };
+  }, [svgRef, fitToPane, applyFocus]);
+
+  // Declared after the storey fit so a jump that also switches floor is applied last.
+  const planFocus = useStore((s) => s.planFocus);
+  useLayoutEffect(() => {
+    if (planFocus) applyFocus();
+  }, [planFocus, applyFocus]);
 
   // Scale about a point in viewport coordinates, keeping the world point under it fixed.
   // Reads the live view out of the store rather than the closed-over render value, so the same
@@ -208,5 +270,7 @@ export function usePanZoom(args: {
     e.stopPropagation();
   };
 
-  return { zoomBy, onPointerDown, onPointerMove, onPointerUp, onClickCapture };
+  const fit = () => { fitToPane(); };
+
+  return { zoomBy, fit, onPointerDown, onPointerMove, onPointerUp, onClickCapture };
 }

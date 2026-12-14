@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { groupInspectionsByMilestone, readinessLabel, requestable }
   from "../../model/inspections";
 import { useStore } from "../../state/store";
@@ -19,7 +19,11 @@ const MILESTONE_LABELS: Record<string, string> = {
 /** Every inspection, in the order the jurisdiction's own rule states them. */
 export function InspectionsList() {
   const payload = useStore((s) => s.inspections);
-  const [openId, setOpenId] = useState<string | null>(null);
+  // In the store (→ state/siteNav.ts): survives a trip to the drawing and back.
+  const openId = useStore((s) => s.siteOpenInspection);
+  const setSiteNav = useStore((s) => s.setSiteNav);
+  const setOpenId = (id: string | null) =>
+    setSiteNav({ siteOpenInspection: id, siteInspectionFrom: null });
 
   const groups = useMemo(() => groupInspectionsByMilestone(payload), [payload]);
   const open = payload?.inspections.find((record) => record.id === openId) ?? null;
@@ -68,7 +72,7 @@ export function InspectionsList() {
       )}
 
       {open && (
-        <DetailHost title={open.label} onClose={() => setOpenId(null)}>
+        <DetailHost title={open.label} onClose={() => setOpenId(null)} key={open.id}>
           <InspectionDetail record={open} />
         </DetailHost>
       )}

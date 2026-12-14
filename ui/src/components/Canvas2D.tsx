@@ -6,13 +6,13 @@ import { anyTradeVisible, canvasObjectTrades } from "../model/visibility";
 import { storeysAtDatum } from "../model/levels";
 import { primaryTradeVisible, wallTrades } from "../model/tradeVisibility";
 import type { PlanWarningMarker } from "../model/planWarnings";
-import {
-  formatFtIn, M_PER_FT, openingHostWall, snapWorld, orthoLock,
-} from "../model/geometry";
+import { M_PER_FT, openingHostWall, snapWorld, orthoLock } from "../model/geometry";
 import { NorthArrow } from "./NorthArrow";
 import { SunIndicator } from "./SunIndicator";
 import { ZoomControls } from "./ZoomControls";
-import { BackgroundGrid } from "./plan/PlanChrome";
+import { BackgroundGrid, clampScale, PLAN_SCALE_MAX } from "./plan/PlanChrome";
+import { fitView, measureFreeBox } from "./plan/planFit";
+import { clusterBounds, clusterPlanMarkers, type MarkerCluster } from "../model/planMarkerClusters";
 import { CanvasHud } from "./plan/CanvasHud";
 import { CanvasObjectFootprint, ClearanceOverlays } from "./plan/ObjectShapes";
 import { WallDimension, WallShape } from "./plan/WallShapes";
@@ -24,18 +24,20 @@ import {
 } from "./plan/PlanMarkers";
 import { CanvasOverlays } from "./plan/CanvasOverlays";
 import { PlanLabelLayer } from "./plan/PlanLabelLayer";
+import { ChangeOverlay } from "./plan/ChangeOverlay";
 import { useCanvasInteractions } from "./plan/useCanvasInteractions";
 import { useStoreySlice } from "./plan/useStoreySlice";
 import { usePanZoom } from "./plan/usePanZoom";
-import { useMeasurementShift } from "./plan/useMeasurementShift";
-import { resolveMeasurementPoint } from "./plan/measurement";
+import { useMeasureTape } from "./plan/useMeasureTape";
+import { useCanvasKeys } from "./plan/useCanvasKeys";
+import { useCanEdit } from "../hooks/useCanEdit";
 import { dispatchTap } from "./plan/toolDispatch";
 import { useCanvasCommits } from "./plan/useCanvasCommits";
 import { usePlaceableKeys } from "./plan/usePlaceableKeys";
 import { PlaceableGhost } from "./plan/PlaceableGhost";
 import type {
-  DoorPopup, LengthEntry, MeasureDraft, NodeDrag, OpeningDragPreview, Pending, Placement, RoomRectDraft,
-  WallAssemblyPopup, WallDraft,
+  DoorPopup, LengthEntry, NodeDrag, OpeningDragPreview, Pending, Placement, RoomRectDraft,
+  WallDraft,
 } from "./plan/canvasTypes";
 
 // The SVG floorplan editor (→ 21 §Stack: SVG editor). Renders model.json faithfully and
@@ -59,6 +61,7 @@ export function Canvas2D() {
   const view = useStore((s) => s.view);
   const selection = useStore((s) => s.selection);
   const select = useStore((s) => s.select);
+  const setView = useStore((s) => s.setView);
   const hoverUid = useStore((s) => s.hoverUid);
   const labelMode = useStore((s) => s.labelMode);
   // The plan reads the same visibility model the 3D panel does (→ model/visibility.ts), so a
@@ -68,8 +71,7 @@ export function Canvas2D() {
   const activeStorey = useStore((s) => s.activeStorey);
   const workspace = useStore((s) => s.activeWorkspace);
   const tool = useStore((s) => s.tool);
-  const deleteSelection = useStore((s) => s.deleteSelection);
-  const duplicateSelection = useStore((s) => s.duplicateSelection);
+  const canEdit = useCanEdit(); // review is the default: handles and writes need Edit mode
   const offline = useStore((s) => s.offline);
   const toast = useStore((s) => s.toast);
   const pendingTransforms = useStore((s) => s.pendingTransforms);
@@ -88,9 +90,6 @@ export function Canvas2D() {
   const healNodeRef = useRef<(tag: string) => Promise<void>>(async () => {});
   const [pending, setPending] = useState<Pending | null>(null);
   const [draft, setDraft] = useState<WallDraft | null>(null);
-  const [measure, setMeasure] = useState<MeasureDraft | null>(null); // read-only two-tap tape
-  const [measurementSnappingEnabled, setMeasurementSnappingEnabled] = useState(false);
-  const [measurementShiftPressed, setMeasurementShiftPressed] = useMeasurementShift(tool === "measure", shift);
   const [roomDraft, setRoomDraft] = useState<RoomRectDraft | null>(null); // room tool first corner
   const [cursor, setCursor] = useState<Vec2 | null>(null); // world-space hover/rubber-band
   const [nodeDrag, setNodeDrag] = useState<NodeDrag | null>(null);
@@ -101,7 +100,8 @@ export function Canvas2D() {
   const [previewGeom, setPreviewGeom] = useState<PreviewGeometry | null>(null);
   const [openingDragPreview, setOpeningDragPreview] = useState<OpeningDragPreview | null>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
-  const [wallAssemblyPopup, setWallAssemblyPopup] = useState<WallAssemblyPopup | null>(null);
+  // The wall card is retired: a plan click opens only the docked Inspector. Tap dispatch still
+  // clears it, so the setter stays a no-op until those callers drop it.
   const [warningPopup, setWarningPopup] = useState<{ marker: PlanWarningMarker; screen: Vec2 } | null>(null);
   const [doorPopup, setDoorPopup] = useState<DoorPopup | null>(null);
   const [windowPopup, setWindowPopup] = useState<DoorPopup | null>(null);
@@ -111,14 +111,15 @@ export function Canvas2D() {
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
   const drawAssembly = useStore((s) => s.drawAssembly) ?? "";
   const setDrawAssembly = useStore((s) => s.setDrawAssembly);
-  const [activeService, setActiveService] = useState<string>("");
-  const [showClearances, setShowClearances] = useState(false);
+  // Services / Clearances / Sun are chosen in the Views panel (→ state/planOverlays.ts).
+  const activeService = useStore((s) => s.activeService);
+  const showClearances = useStore((s) => s.showClearances);
 
   const {
     project, unproject, selectEl, hoverEl, editOpeningStable, dropPlaceable,
-    rotatePlaceableFromHandle, moveOpeningFromDrag, previewOpeningFromDrag, selectWallWithPopup,
+    rotatePlaceableFromHandle, moveOpeningFromDrag, previewOpeningFromDrag, selectWallFromPlan,
   } = useCanvasInteractions({
-    svgRef, setDoorPopup, setWindowPopup, setOpeningDragPreview, setWallAssemblyPopup,
+    svgRef, setDoorPopup, setWindowPopup, setOpeningDragPreview,
   });
 
   const tolM = 12 / view.scale;
@@ -128,9 +129,15 @@ export function Canvas2D() {
     wallsOnStorey, nodes, openEnds, storeyNodes, stairsOnStorey, slabsOnStorey, railingsOnStorey,
     sumpsOnStorey, gradeBeamsOnStorey,
     snapNodes,
-    defaultAssembly, serviceOptions, canvasTypes, warningMarkers, nearestNodeTag, storeyHintFile,
+    defaultAssembly, canvasTypes, warningMarkers, nearestNodeTag, storeyHintFile,
   } = useStoreySlice(model, activeStorey, tolM);
+  // Overview zoom folds nearby markers into counted badges; only singles take a tap.
+  const markerGroups = useMemo(() => clusterPlanMarkers(warningMarkers, view.scale, PLAN_SCALE_MAX),
+    [warningMarkers, view.scale]);
   const wallAssembly = drawAssembly || defaultAssembly;
+  // The read-only two-tap tape (→ plan/useMeasureTape.ts).
+  const tape = useMeasureTape({ tool, cursor, shiftRef: shift, snapNodes, tolM, gridM, activeStorey });
+  const { measure, setMeasure } = tape;
   // The whole datum, not the one storey — see useStoreySlice's note and model/levels.ts.
   const levelStoreys = useMemo(() => storeysAtDatum(model, activeStorey), [model, activeStorey]);
   const onLevel = useCallback(
@@ -178,19 +185,6 @@ export function Canvas2D() {
       anyTradeVisible(canvasObjectTrades(item), visibleTrades) &&
       onLevel(item.storey)),
   [model.canvas_objects, visibleTrades, onLevel]);
-  const popupWall = useMemo(
-    () => wallAssemblyPopup ? model.walls.find((wall) => wall.uid === wallAssemblyPopup.wallUid) ?? null : null,
-    [model.walls, wallAssemblyPopup],
-  );
-
-  // A popup is meaningful only while its wall remains selected. This also covers selection
-  // changes initiated by the sidebar rather than by the SVG itself.
-  useEffect(() => {
-    if (!wallAssemblyPopup) return;
-    if (selection.kind !== "wall" || selection.uid !== wallAssemblyPopup.wallUid || !popupWall) {
-      setWallAssemblyPopup(null);
-    }
-  }, [popupWall, selection, wallAssemblyPopup]);
 
   // A popover outlives neither its marker nor the storey it belongs to.
   useEffect(() => {
@@ -214,6 +208,19 @@ export function Canvas2D() {
   const selectRoom = useCallback((room: Room) => select("room", room.uid), [select]);
   const selectWall = useCallback((wall: Wall) => select("wall", wall.uid), [select]);
   const healNodeStable = useCallback((tag: string) => { void healNodeRef.current(tag); }, []);
+  // A badge's tap fits its members, zooming at least far enough to split them (and no further
+  // than 8x, so markers at one point do not jump to the scale clamp).
+  const expandMarkers = useCallback((cluster: MarkerCluster) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const current = useStore.getState().view.scale;
+    const box = measureFreeBox(svg);
+    const bounds = clusterBounds(cluster);
+    const fitScale = fitView(bounds, box).scale;
+    const scale = clampScale(Math.min(Math.max(fitScale, current * 2.5), current * 8));
+    const [cx, cy] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+    setView({ scale, tx: cx - ((bounds[0] + bounds[2]) / 2) * scale, ty: cy + ((bounds[1] + bounds[3]) / 2) * scale });
+  }, [setView]);
   const openWarningPopup = useCallback((marker: PlanWarningMarker, event: React.MouseEvent) => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -222,55 +229,36 @@ export function Canvas2D() {
 
   // ---- tool tap dispatch (→ plan/toolDispatch.ts) ----------------------------
   const handleTap = (world: Vec2, screen: Vec2) => dispatchTap({
-    tool, offline, scale: view.scale, placement, draft, measure, measurementSnappingEnabled, shiftRef: shift, wallsOnStorey,
-    stairsOnStorey, warningMarkers, snapNodes, tolM, gridM, activeStorey, project, select,
-    toast, setPlacement, setDraft, setMeasure, setDimWall, setWallAssemblyPopup, setWarningPopup,
+    tool, offline, canEdit, scale: view.scale, placement, draft, measure,
+    measurementSnappingEnabled: tape.snappingEnabled, shiftRef: shift, wallsOnStorey,
+    stairsOnStorey, warningMarkers: markerGroups.singles, snapNodes, tolM, gridM, activeStorey, project, select,
+    toast, setPlacement, setDraft, setMeasure, setDimWall, setWarningPopup,
     setDoorPopup, setWindowPopup, commitWall, commitStair,
     placementType, commitPlaceable, openPlacementCatalog: () => setPlacementCatalogOpen(true),
     roomMode, roomDraft, setRoomDraft, commitRoomRect,
   }, world, screen);
 
-  const { zoomBy, onPointerDown, onPointerMove, onPointerUp, onClickCapture } = usePanZoom({
+  const { zoomBy, fit, onPointerDown, onPointerMove, onPointerUp, onClickCapture } = usePanZoom({
     svgRef, model, activeStorey, wallsOnStorey, unproject, onTap: handleTap,
-    shiftRef: shift, setCursor, onShiftChange: setMeasurementShiftPressed,
+    shiftRef: shift, setCursor, onShiftChange: tape.setShiftPressed,
   });
 
-  // ---- keyboard: Esc cancels the in-flight gesture, Delete removes selection --
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (target && (target.tagName === "INPUT" || target.tagName === "SELECT" || target.tagName === "TEXTAREA")) return;
-      if (e.key === "Escape") {
-        setDraft(null); setMeasure(null); setPlacement(null); setWallAssemblyPopup(null); setDimWall(null); setNodeDrag(null); setPending(null); setDoorPopup(null); setWindowPopup(null);
-        setPreviewGeom(null); setLengthEntry(null); setWarningPopup(null); setRoomDraft(null);
-      } else if ((e.key === "Enter" || /^[0-9]$/.test(e.key)) && draftRef.current && !lengthEntryOpen.current) {
-        // Precise segment: type a length to place the next corner at an exact distance along the
-        // current rubber-band direction (falls back to +x when the pointer sits on the start).
-        const d = draftRef.current;
-        const r = rubberRef.current;
-        let dir: Vec2 = [1, 0];
-        if (r && r.len > 1e-4) dir = [(r.end[0] - d.start[0]) / r.len, (r.end[1] - d.start[1]) / r.len];
-        e.preventDefault();
-        setLengthEntry({ start: d.start, dir, initial: /^[0-9]$/.test(e.key) ? e.key : formatFtIn(r?.len ?? 0) });
-      } else if ((e.key === "Delete" || e.key === "Backspace") && selection.uid && !offline) {
-        e.preventDefault();
-        void deleteSelection();
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d" && selection.uid && !offline
-          && (selection.kind === "opening" || selection.kind === "canvas_object")) {
-        e.preventDefault();
-        void duplicateSelection();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [selection.uid, selection.kind, offline, deleteSelection, duplicateSelection]);
+  // ---- keyboard (→ plan/useCanvasKeys.ts); leaving Edit cancels the edit drafts ----
+  useCanvasKeys({
+    draftRef, rubberRef, lengthEntryOpen, setLengthEntry,
+    cancelEditDrafts: () => {
+      setDraft(null); setPlacement(null); setDimWall(null); setNodeDrag(null); setPending(null);
+      setDoorPopup(null); setWindowPopup(null); setPreviewGeom(null); setLengthEntry(null);
+      setRoomDraft(null); setOpeningDragPreview(null);
+    },
+    clearReadOnly: () => { setMeasure(null); setWarningPopup(null); },
+  });
 
   // End a wall run when leaving the wall tool; the cursor also feeds the Place tool's ghost.
   useEffect(() => { if (tool !== "wall") setDraft(null); if (tool !== "wall" && tool !== "placeable" && tool !== "room" && tool !== "measure") setCursor(null); }, [tool]);
   useEffect(() => { if (tool !== "room" || roomMode !== "rect") setRoomDraft(null); }, [tool, roomMode]);
   usePlaceableKeys(wallsOnStorey);
-  useEffect(() => { if (tool !== "measure") setMeasure(null); }, [tool]);
-  useEffect(() => { setMeasure(null); setCursor(null); }, [activeStorey]);
+  useEffect(() => { setCursor(null); }, [activeStorey]);
 
   // Mirror the in-flight draw gesture into the store so the ContextBar / interaction-state
   // label and App's Esc hierarchy (Phase 2) can see it.
@@ -284,15 +272,7 @@ export function Canvas2D() {
     const end = shift.current ? orthoLock(draft.start, snap.point) : snap.point;
     return { end, len: Math.hypot(end[0] - draft.start[0], end[1] - draft.start[1]) };
   }, [tool, draft, cursor, snapNodes, tolM, gridM]);
-  const measurementTarget = useMemo(() => {
-    if (tool !== "measure" || !cursor) return null;
-    return resolveMeasurementPoint(cursor, {
-      snappingEnabled: measurementSnappingEnabled, nodes: snapNodes, toleranceM: tolM,
-      gridM, start: measure && !measure.end ? measure.start : null,
-      shiftPressed: measurementShiftPressed,
-    });
-  }, [tool, cursor, measure, measurementSnappingEnabled, snapNodes, tolM, gridM, measurementShiftPressed]);
-  const measureEnd = measure?.end ?? measurementTarget;
+  const measureEnd = measure?.end ?? tape.target?.point ?? null;
 
   draftRef.current = draft;
   rubberRef.current = rubber;
@@ -336,7 +316,7 @@ export function Canvas2D() {
           {/* rooms next (tinted fills, behind walls; → plan/PlanMarkers.tsx::RoomLayer) */}
           <RoomLayer rooms={roomsOnStorey}
             previewGeom={previewGeom} tool={tool} labelMode={labelMode}
-            project={project} onSelect={selectRoom} />
+            scale={view.scale} project={project} onSelect={selectRoom} />
           {/* walls — likewise shown at their previewed axis (tag-matched) while a node drag is
               in flight, so connected walls visibly stretch/shrink before the commit lands */}
           {wallsOnStorey.map((w) => {
@@ -356,7 +336,7 @@ export function Canvas2D() {
                 showLayers={layersVisible}
                 visibleTrades={visibleTrades}
                 activeLens={activeLens}
-                onSelect={selectWallWithPopup}
+                onSelect={selectWallFromPlan}
                 onHover={hoverEl}
               />
             );
@@ -422,12 +402,12 @@ export function Canvas2D() {
               onDrop={dropPlaceable} onRotate={rotatePlaceableFromHandle} />)}
           {showClearances && <ClearanceOverlays model={model} storey={activeStorey} project={project}
             scale={view.scale} />}
-          <PlanNodesLayer nodes={nodes} openEnds={openEnds} model={model} tool={tool}
+          <PlanNodesLayer nodes={nodes} openEnds={openEnds} model={model} tool={tool} editable={canEdit}
             project={project} nearestNodeTag={nearestNodeTag} onHeal={healNodeStable} />
-          <WarningMarkerLayer markers={warningMarkers} activeKey={warningPopup?.marker.key ?? null}
-            project={project} onOpen={openWarningPopup} />
+          <WarningMarkerLayer groups={markerGroups} activeKey={warningPopup?.marker.key ?? null}
+            scale={view.scale} project={project} onOpen={openWarningPopup} onExpand={expandMarkers} />
           {/* draggable endpoint handles on the selected wall (stretch → move_nodes) */}
-          {tool === "select" && selection.kind === "wall" && (() => {
+          {tool === "select" && canEdit && selection.kind === "wall" && (() => {
             const w = wallsOnStorey.find((x) => x.uid === selection.uid);
             return w ? <WallNodeHandles wall={w} model={model} activeStorey={activeStorey}
               nodeDrag={nodeDrag} setNodeDrag={setNodeDrag} setPreviewGeom={setPreviewGeom}
@@ -443,9 +423,12 @@ export function Canvas2D() {
             end={snapWorld(cursor, snapNodes, tolM, gridM).point} project={project} />}
           {workspace === "document" && <DetailMarkerLayer model={model} activeStorey={activeStorey}
             project={project} onSelectWall={selectWall} />}
-          {tool === "measure" && measurementTarget && (!measure || measure.end) &&
-            <MeasurementTargetLayer point={measurementTarget} project={project} />}
-          {measure && measureEnd && <MeasureTapeLayer measure={measure} end={measureEnd} project={project} />}
+          {tool === "measure" && tape.target && (!measure || measure.end) &&
+            <MeasurementTargetLayer target={tape.target} project={project} />}
+          {measure && measureEnd && <MeasureTapeLayer measure={measure} end={measureEnd}
+            endSnap={measure.end ? measure.endSnap : tape.target?.snap} project={project} />}
+          {/* review loop: baseline footprint dashed, current solid (→ plan/ChangeOverlay.tsx) */}
+          <ChangeOverlay project={project} activeStorey={activeStorey} />
           {/* dimension line for selected wall */}
           {selection.kind === "wall" && (() => {
             const w = wallsOnStorey.find((x) => x.uid === selection.uid);
@@ -472,23 +455,18 @@ export function Canvas2D() {
         lengthEntry={lengthEntry} setLengthEntry={setLengthEntry}
         onCommitWall={(start, end) => void commitWall(start, end)}
         placement={placement} setPlacement={setPlacement} hintFile={storeyHintFile()}
-        wallAssemblyPopup={wallAssemblyPopup} setWallAssemblyPopup={setWallAssemblyPopup}
-        popupWall={popupWall}
         warningPopup={warningPopup} setWarningPopup={setWarningPopup}
         ctxMenu={ctxMenu} setCtxMenu={setCtxMenu}
       />
       {/* Bottom-left is the extents card, so zoom, sun and north stack on the right. */}
       <div className="canvas-nav-controls side">
-        <ZoomControls label="Plan zoom" onZoom={zoomBy} />
+        <ZoomControls label="Plan zoom" onZoom={zoomBy} onFit={fit} />
         <SunIndicator model={model} />
         <NorthArrow model={model} />
       </div>
-      <CanvasHud model={model} serviceOptions={serviceOptions}
-        activeService={activeService} setActiveService={setActiveService}
-        showClearances={showClearances} setShowClearances={setShowClearances}
+      <CanvasHud model={model}
         tool={tool} draft={Boolean(draft)} wallAssembly={wallAssembly}
-        measurementSnappingEnabled={measurementSnappingEnabled}
-        onMeasurementSnappingChange={setMeasurementSnappingEnabled}
+        tape={tape}
         onAssembly={setDrawAssembly}
         onSplit={selection.kind === "wall" ? () => {
           const w = wallsOnStorey.find((x) => x.uid === selection.uid);

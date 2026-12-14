@@ -1,32 +1,38 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Model } from "../model/types";
+import { useStore } from "../state/store";
+import { Icon } from "../icons/Icon";
 
 // NOAA's fractional-year solar-position approximation. It is deliberately an orientation
-// aid only: the editor reports azimuth/altitude but never claims a shadow simulation.
+// aid only: the editor reports azimuth/altitude but never claims a shadow simulation. Opened
+// from the Views panel (→ state/planOverlays.ts), so no launcher sits on the drawing.
 export function SunIndicator({ model }: { model: Model }) {
-  const [visible, setVisible] = useState(false);
+  const open = useStore((s) => s.sunIndicatorOpen);
+  const setOpen = useStore((s) => s.setSunIndicatorOpen);
   const [day, setDay] = useState(172);
   const [hour, setHour] = useState(12);
   const position = useMemo(() => model.site ? solarPosition(model.site.lat, day, hour) : null,
     [model.site, day, hour]);
+  // A house with no site has no sun: drop the flag so Views does not show it on.
+  useEffect(() => { if (!model.site && open) setOpen(false); }, [model.site, open, setOpen]);
 
-  if (!model.site) return null;
+  if (!model.site || !open || !position) return null;
   return (
     // Placement belongs to the cluster that hosts it (→ .canvas-nav-controls.side).
-    <div className="hud" style={{ width: visible ? 206 : "auto" }}>
-      <button className="btn" onClick={() => setVisible(!visible)} title="Solar orientation indicator">
-        ☀ Sun
-      </button>
-      {visible && position && (
-        <div style={{ marginTop: 8, display: "grid", gap: 5, fontSize: 12 }}>
-          <span>Az {position.azimuth.toFixed(0)}° · Alt {position.altitude.toFixed(0)}°</span>
-          <label>Day {day}<input type="range" min="1" max="365" value={day}
-            onChange={(event) => setDay(Number(event.target.value))} /></label>
-          <label>Solar time {hour.toFixed(1)}<input type="range" min="0" max="24" step="0.5" value={hour}
-            onChange={(event) => setHour(Number(event.target.value))} /></label>
-          <span className="muted">True north {model.site.true_north_deg.toFixed(0)}° · no shadow casting</span>
-        </div>
-      )}
+    <div className="hud sun-card" style={{ width: 206 }}>
+      <div className="sun-card-head">
+        <span className="sun-card-title">Sun</span>
+        <button className="btn icon-btn" onClick={() => setOpen(false)} aria-label="Close sun"
+          title="Close sun"><Icon name="close" size={16} /></button>
+      </div>
+      <div style={{ display: "grid", gap: 5, fontSize: 12 }}>
+        <span>Az {position.azimuth.toFixed(0)}° · Alt {position.altitude.toFixed(0)}°</span>
+        <label>Day {day}<input type="range" min="1" max="365" value={day}
+          onChange={(event) => setDay(Number(event.target.value))} /></label>
+        <label>Solar time {hour.toFixed(1)}<input type="range" min="0" max="24" step="0.5" value={hour}
+          onChange={(event) => setHour(Number(event.target.value))} /></label>
+        <span className="muted">True north {model.site.true_north_deg.toFixed(0)}° · no shadow casting</span>
+      </div>
     </div>
   );
 }

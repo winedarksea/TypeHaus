@@ -10,6 +10,7 @@ import { useStore } from "../../state/store";
 import { ProductRows } from "../ProductRows";
 import { Provenance } from "../Provenance";
 import { stationOnWall, wallFrame } from "../plan/wallSnap";
+import { EditFields } from "./EditFields";
 import { useSyncedField } from "./useSyncedField";
 
 const NO_IMPACTS: Impact[] = [];
@@ -138,6 +139,7 @@ export function CanvasObjectInspector({ model, item }: { model: Model; item: Can
         ))}
       </ul>
     </div>}
+    <EditFields>
     <label className="field-label">Product type
       <select value={item.type ?? ""} onChange={(event) => void changeType(event.target.value)}>
         {compatibleTypes.map((candidate) => <option key={candidate.tag} value={candidate.tag}>
@@ -186,5 +188,6 @@ export function CanvasObjectInspector({ model, item }: { model: Model; item: Can
       {item.attachment && <button className="btn" onClick={() => void runMacro({ macro: "detach_placeable", storey: item.storey, tag: item.tag,
         ...(position ? { position: [formatFtIn(position[0]), formatFtIn(position[1])] as [string, string] } : {}) })}>Detach</button>}
     </div>
+    </EditFields>
   </div>;
 }

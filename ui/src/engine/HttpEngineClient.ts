@@ -5,7 +5,7 @@ import type { EngineeringCalculations } from "./engineeringTypes";
 // (server/app.py). Same-origin relative paths — the Vite dev proxy and the wheel-served
 // production build both route these to the engine (→ 21 §EngineClient boundary).
 
-import type { Finding, Model, RebarPayload } from "../model/types";
+import type { Model, RebarPayload } from "../model/types";
 import {
   type BuildResult,
   type CostsOp,
@@ -38,6 +38,7 @@ import {
   type NewProjectResult,
   type ProjectInfo,
 } from "./EngineClient";
+import type { ReviewChangesPayload, ReviewIdentity } from "./reviewTypes";
 
 const ARTIFACT_PATHS: Record<EngineArtifact, string> = {
   ifc: "/model.ifc",
@@ -70,13 +71,6 @@ export class HttpEngineClient implements EngineClient {
     const bytes = await res.arrayBuffer();
     bootMark("modelFetch", performance.now() - t0);
     return decodeModel(bytes);
-  }
-
-  async getChecks(): Promise<Finding[]> {
-    const res = await fetch(this.url("/checks"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    const body = (await res.json()) as { findings: Finding[] };
-    return body.findings;
   }
 
   async getEngineeringCalculations(): Promise<EngineeringCalculations> {
@@ -284,6 +278,28 @@ export class HttpEngineClient implements EngineClient {
 
   newProject(request: NewProjectRequest): Promise<NewProjectResult> {
     return this.postJson<NewProjectResult>("/project/new", request);
+  }
+
+  async getReviewBaseline(): Promise<ReviewIdentity | null> {
+    const res = await fetch(this.url("/review/baseline"));
+    if (!res.ok) throw new EngineError(await readError(res), res.status);
+    return ((await res.json()) as { baseline: ReviewIdentity | null }).baseline;
+  }
+
+  // Slow by design: the server waits for in-flight checks so the baseline's findings are whole.
+  async markReviewed(request: { label?: string; note?: string }): Promise<ReviewIdentity> {
+    return (await this.postJson<{ baseline: ReviewIdentity }>("/review/baseline", request)).baseline;
+  }
+
+  async clearReviewBaseline(): Promise<void> {
+    const res = await fetch(this.url("/review/baseline"), { method: "DELETE" });
+    if (!res.ok) throw new EngineError(await readError(res), res.status);
+  }
+
+  async getReviewChanges(): Promise<ReviewChangesPayload> {
+    const res = await fetch(this.url("/review/changes"));
+    if (!res.ok) throw new EngineError(await readError(res), res.status);
+    return (await res.json()) as ReviewChangesPayload;
   }
 
   private async postJson<T>(path: string, body: unknown): Promise<T> {

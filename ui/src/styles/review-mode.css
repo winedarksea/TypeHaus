@@ -1,0 +1,128 @@
+/* Review-first chrome (plans/frontend-design-review.md §4): the header's Find field and Edit
+   toggle, the rail's Edit-mode tool zone, the phone's issues status, the tape's card and the
+   armed-tool badge. Last in the cascade so the badge's position beats shell.css. */
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.find-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: clamp(180px, 28vw, 360px);
+  height: calc(var(--hit) - 8px);
+  padding: 0 10px;
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius-input);
+  background: var(--bg);
+  color: var(--line);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: text;
+}
+.find-field:hover { border-color: var(--line); }
+.find-field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.find-field-placeholder {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.find-field-kbd {
+  font: inherit;
+  font-size: 11px;
+  opacity: 0.7;
+}
+/* The Find field yields first on a narrow laptop: the rail's palette shortcut still works. */
+@media (max-width: 860px) {
+  .find-field { width: auto; }
+  .find-field-placeholder, .find-field-kbd { display: none; }
+}
+
+.edit-toggle {
+  gap: 6px;
+  font-weight: 600;
+}
+/* Edit mode is the one strong state in the header: you are changing the model. */
+.edit-toggle.active {
+  background: var(--control-selected-bg);
+  color: var(--control-selected-fg);
+  border-color: transparent;
+}
+
+.issues-status {
+  gap: 4px;
+  padding: 0 10px;
+  min-height: var(--hit);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.issues-status.error { color: var(--md-error); }
+.issues-status.warn { color: var(--md-warn); }
+.issues-status.active { background: var(--md-secondary-container); }
+
+/* ── Rail: Edit-mode tools scroll inside their own zone ─────────────────── */
+.rail-edit-section {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+.rail-edit-section .menu-root { width: 100%; }
+
+/* ── Armed-tool badge: top centre, clear of the level control ───────────── */
+.app .interaction-state {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+/* On a phone the context bar (or the tape's card) already names the tool. */
+@media (max-width: 679px) {
+  .app .interaction-state { display: none; }
+}
+
+/* ── The tape's card ────────────────────────────────────────────────────── */
+.measure-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+.measure-card-title { font-weight: 600; }
+.measure-card-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.measure-card-distance {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.measure-card-snap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+}
+.measure-snap-chip {
+  padding: 1px 6px;
+  border-radius: var(--md-shape-full);
+  border: 1px solid var(--panel-line);
+}
+.measure-snap-chip.node {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  border-color: transparent;
+}
+.measure-card-actions {
+  display: flex;
+  gap: 6px;
+}

@@ -7,7 +7,6 @@
 }
 .rail-primary .rail-indicator {
   background: var(--md-primary-container);
-  box-shadow: var(--md-elev-1);
 }
 .rail-primary.active {
   color: var(--md-on-primary-container);
@@ -40,11 +39,11 @@
 }
 @keyframes rail-primary-beckon {
   0% {
-    box-shadow: var(--md-elev-1), 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
   }
   70%,
   100% {
-    box-shadow: var(--md-elev-1), 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {

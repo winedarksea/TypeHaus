@@ -24,7 +24,8 @@ export function ContextBar() {
   const placementCatalogOpen = useStore((s) => s.placementCatalogOpen);
   const setPlacementCatalogOpen = useStore((s) => s.setPlacementCatalogOpen);
 
-  if (tool === "select") return null;
+  // The tape carries its own card on the canvas (plan/MeasureCard.tsx), with its readout.
+  if (tool === "select" || tool === "measure") return null;
 
   const assemblies = model?.catalog?.assemblies ?? [];
   const armedType = model?.catalog?.canvas_object_types?.find((type) => type.tag === placementType);
@@ -66,7 +67,6 @@ export function ContextBar() {
             />
             <span>Chain</span>
           </label>
-          <span className="ctx-static">Level {activeStorey ?? "—"}</span>
         </>
       )}
 
@@ -121,7 +121,7 @@ export function ContextBar() {
       )}
 
       {tool === "dimension" && (
-        <span className="ctx-static">Select a wall, then type a length to drive it</span>
+        <span className="ctx-static">Tap a wall, then type its new length</span>
       )}
 
       {offline && (
@@ -138,5 +138,6 @@ const TOOL_TITLES: Record<string, string> = {
   opening: "Place Opening",
   placeable: "Place Component",
   room: "Room",
-  dimension: "Dimension",
+  stair: "Stair",
+  dimension: "Resize wall",
 };

@@ -10,9 +10,9 @@ function assert(condition: unknown, message: string): asserts condition {
 export function runHandoffTests(): void {
   const model = {
     revision: "abc", rooms: [], findings: [
-      { severity: "error", code: "integrity.stack_ambiguous", message: "x", result: "fail" },
-      { severity: "warn", code: "mep.fixture_drain_reach", message: "y", result: "fail" },
-      { severity: "info", code: "code.R303_1", message: "z", result: "unknown" },
+      { severity: "error", check_id: "integrity.stack_ambiguous", message: "x", result: "fail" },
+      { severity: "warn", check_id: "mep.fixture_drain_reach", message: "y", result: "fail" },
+      { severity: "warn", check_id: "code.R303_1", message: "z", result: "unknown" },
     ],
   } as unknown as Model;
   const edits = {
@@ -32,6 +32,9 @@ export function runHandoffTests(): void {
   assert(text.includes("ERROR checks: `integrity.stack_ambiguous`"), "names the ERROR check ids");
   assert(text.includes("haus route . --unconnected"), "an unconnected fixture suggests the router");
   assert(text.includes("/add-room"), "a storey with no rooms suggests adding one");
+
+  const partial = buildHandoff({ ...model, checksPending: true } as Model, edits, { name: "starter", houseDir: null }, "main");
+  assert(partial.includes("Checking · 3 findings so far"), "a pending run says its counts are partial");
 
   const quiet = buildHandoff({ ...model, findings: [], rooms: [{ storey: "main" }] } as unknown as Model,
     emptySessionEdits(), { name: "catlin", houseDir: "houses/catlin" }, "main");

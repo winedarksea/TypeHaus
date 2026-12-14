@@ -1,10 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import type { Visit } from "../../model/scheduleTypes";
-import { attention, blockers, visitSheets } from "../../model/schedule";
+import { attention, visitSheets } from "../../model/schedule";
 import { ArrivalBrief } from "./ArrivalBrief";
 import { uidByTag } from "../../model/tagIndex";
 import { useStore } from "../../state/store";
+import { locateFromSite, openBomFromSite, openSheetFromSite } from "../../state/siteReturn";
+import { OnSiteBlock } from "./OnSiteBlock";
+import { SaveForField } from "./SaveForField";
 import { StatusSegmented } from "./StatusSegmented";
+import { useSiteRestore } from "./useSiteRestore";
 
 /**
  * The arrival package: everything the owner needs in hand when this sub turns up, and the
@@ -23,30 +27,27 @@ export function VisitDetail({ visit }: { visit: Visit }) {
   const addException = useStore((s) => s.addException);
   const writable = useStore((s) => s.writable);
   const contractors = useStore((s) => s.schedule?.contractors ?? {});
-  const setSurface = useStore((s) => s.setSurface);
-  const setSitePage = useStore((s) => s.setSitePage);
-  const zoomToUid = useStore((s) => s.zoomToUid);
-  const openDocuments = useStore((s) => s.openDocuments);
+  const focusItem = useStore((s) => s.siteFocusItem);
+  const root = useRef<HTMLDivElement>(null);
+  useSiteRestore(root);
 
   const index = useMemo(() => (model ? uidByTag(model) : new Map<string, string>()), [model]);
   const today = new Date().toISOString().slice(0, 10);
 
-  const locate = (tag: string) => {
+  // Every jump out carries "Back to <visit>", restoring this visit, its scroll and the item.
+  const locate = (tag: string, from: Element, item: string | null = null) => {
     const uid = index.get(tag);
-    if (!uid) return;
-    setSurface("design");
-    zoomToUid(uid);
+    if (uid) locateFromSite(uid, { label: visit.label, item, from });
   };
 
   const sheets = visitSheets(visit);
-  const open = blockers(visit);
   const soft = attention(visit);
   const authored = visit.constraints.filter((c) => c.kind === "authored");
   const contractor = visit.contractor ? contractors[visit.contractor] : undefined;
   const dates = visit.dates;
 
   return (
-    <div className="site-detail">
+    <div className="site-detail" ref={root}>
       {/* Exceptions first, always. "We went ahead against an open hold" outranks every
           other line on this visit, and the hold it names is still open. */}
       {visit.exceptions.length > 0 && (
@@ -67,6 +68,8 @@ export function VisitDetail({ visit }: { visit: Visit }) {
           </ul>
         </section>
       )}
+
+      <OnSiteBlock visit={visit} index={index} onLocate={(tag, from) => locate(tag, from)} />
 
       {visit.needs_rewalk && (
         <p className="site-chip site-chip-warn">
@@ -172,30 +175,6 @@ export function VisitDetail({ visit }: { visit: Visit }) {
         </p>
       )}
 
-      {open.length > 0 && (
-        <section className="site-section">
-          <h3 className="site-section-head">In the way</h3>
-          <ul className="site-list">
-            {open.map((constraint, i) => (
-              <li key={`${constraint.kind}:${constraint.ref ?? i}`} className="site-list-item">
-                <span className="site-dot site-dot-blocked" aria-hidden />
-                <span className="site-list-text">
-                  <span className="site-list-title">{constraint.label}</span>
-                  <span className="site-list-support">
-                    {constraint.kind === "inspection" ? "inspection" : constraint.kind}
-                  </span>
-                </span>
-                {constraint.kind === "inspection" && (
-                  <button className="site-assist-chip" onClick={() => setSitePage("inspections")}>
-                    Open
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {authored.length > 0 && (
         <section className="site-section">
           <h3 className="site-section-head">Holds you put on yourself</h3>
@@ -253,7 +232,8 @@ export function VisitDetail({ visit }: { visit: Visit }) {
           <h3 className="site-section-head">Leave in place</h3>
           <ul className="site-list">
             {visit.handoff.map((item) => (
-              <li key={item.id} className="site-list-item">
+              <li key={item.id} data-site-item={item.id} tabIndex={-1}
+                  className={`site-list-item${focusItem === item.id ? " site-list-item-focus" : ""}`}>
                 <input
                   type="checkbox"
                   className="site-check"
@@ -278,7 +258,7 @@ export function VisitDetail({ visit }: { visit: Visit }) {
                         key={tag}
                         className="site-tag"
                         disabled={!index.has(tag)}
-                        onClick={() => locate(tag)}
+                        onClick={(e) => locate(tag, e.currentTarget, item.id)}
                         title={index.has(tag) ? `Find ${tag} on the drawing` : tag}
                       >
                         {tag}
@@ -287,10 +267,8 @@ export function VisitDetail({ visit }: { visit: Visit }) {
                     {item.sheet_ref && (
                       <button
                         className="site-assist-chip"
-                        onClick={() => {
-                          setSurface("design");
-                          openDocuments("drawings", { sheet: item.sheet_ref! });
-                        }}
+                        onClick={(e) => openSheetFromSite(item.sheet_ref!, visit.storey,
+                          { label: visit.label, item: item.id, from: e.currentTarget })}
                       >
                         Open {item.sheet_ref}
                       </button>
@@ -380,14 +358,12 @@ export function VisitDetail({ visit }: { visit: Visit }) {
 
       <ArrivalBrief visit={visit} sheets={sheets} contractorName={contractor?.name ?? null} />
 
-      {sheets.length > 0 && (
-        <p className="site-support">Bring: {sheets.join(", ")}</p>
-      )}
+      <SaveForField visit={visit} sheets={sheets} />
 
       {visit.rows.length > 0 && (
         <button
           className="site-assist-chip"
-          onClick={() => { setSurface("design"); useStore.getState().setDetailView("bom"); }}
+          onClick={(e) => openBomFromSite({ label: visit.label, from: e.currentTarget })}
         >
           Open {visit.rows.length} row(s) in the BOM
         </button>

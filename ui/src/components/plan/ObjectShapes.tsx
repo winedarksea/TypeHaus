@@ -18,6 +18,7 @@ import type { PendingTransform } from "../../state/pending";
 import { NORDIC_ACCENT } from "../../nordic/palette";
 import { PLAN_INK_TEXT_HALO, PlanLabel } from "./PlanLabelLayer";
 import { useStore } from "../../state/store";
+import { canEditNow, useCanEdit } from "../../hooks/useCanEdit";
 import type { LabelMode, Selection } from "../../state/vocabulary";
 
 // A drag is a writeback: the engine has to find an editable plan file hosting this object's
@@ -102,6 +103,7 @@ export const CanvasObjectFootprint = memo(function CanvasObjectFootprint({ item,
   // useCanvasInteractions.ts).
   const [hovered, setHovered] = useState(false);
   const createdThisSession = useStore((s) => s.sessionEdits.created.includes(item.tag));
+  const canEdit = useCanEdit();
   // One gesture's worth of state. A ref, not state: the threshold has to be readable inside the
   // very pointermove that crosses it, before any re-render.
   const gesture = useRef<{ downScreen: Vec2; grabOffset: Vec2; dragging: boolean } | null>(null);
@@ -113,6 +115,8 @@ export const CanvasObjectFootprint = memo(function CanvasObjectFootprint({ item,
     setDraggedRotation(null);
     setGuide(null);
   };
+  // Leaving Edit mid-gesture drops it like Esc: the pose snaps back, nothing commits.
+  useEffect(() => { if (!canEdit) cancel(); }, [canEdit]);
   // Esc mid-gesture restores the pre-drag pose with no commit. Capture phase, so the app's
   // own Esc (which would also clear the selection) never sees it.
   const gestureActive = draggedPosition !== null || draggedRotation !== null;
@@ -156,14 +160,16 @@ export const CanvasObjectFootprint = memo(function CanvasObjectFootprint({ item,
     return { drop: { kind: "move", position: cursorCentre }, guide: snap ? { point: snap.facePoint, solid: false } : null };
   };
 
-  return <g opacity={dragBlocked ? 0.55 : 0.92} style={{ cursor: dragBlocked ? "not-allowed" : "grab" }}
+  return <g opacity={dragBlocked ? 0.55 : 0.92}
+    style={{ cursor: !canEdit ? "pointer" : dragBlocked ? "not-allowed" : "grab" }}
     onPointerDown={(event) => {
       // Under a drawing tool the tap belongs to the plan (a lamp placed on a table).
       if (useStore.getState().tool !== "select") return;
       event.stopPropagation();
       onSelect("canvas_object", item.uid);
-      // Selection still works on a non-editable object (the inspector shows its provenance);
-      // only the pointer capture that starts the drag is withheld.
+      // Selection still works on a non-editable object (the inspector shows its provenance)
+      // and outside Edit mode; only the pointer capture that starts the drag is withheld.
+      if (!canEditNow()) return;
       if (dragBlocked) { useStore.getState().toast(dragBlocked); return; }
       gesture.current = {
         downScreen: [event.clientX, event.clientY],
@@ -198,7 +204,7 @@ export const CanvasObjectFootprint = memo(function CanvasObjectFootprint({ item,
       gesture.current = null;
       // Never dragged → a pure select, and crucially no writeback: a plain click would
       // otherwise commit whatever sub-millimetre delta the pointer happened to land on.
-      if (active.dragging) {
+      if (active.dragging && canEditNow()) {
         const { drop } = dropFor(draggedCenter(active.grabOffset, toWorld(event.clientX, event.clientY)), event.altKey);
         // Commit first: the pending overlay must be in the store before the local drag state
         // clears, or the glyph flashes back to where it started.
@@ -222,7 +228,7 @@ export const CanvasObjectFootprint = memo(function CanvasObjectFootprint({ item,
         </text>
       </PlanLabel>}
     {/* Rotation is a writeback too, so a non-editable object shows no rotate handle. */}
-    {selected && !dragBlocked && <g>
+    {selected && !dragBlocked && canEdit && <g>
       <line x1={x} y1={y - depth / 2} x2={x} y2={y - depth / 2 - 18}
         stroke="var(--ink)" strokeWidth={1.2} pointerEvents="none" />
       <circle cx={x} cy={y - depth / 2 - 23} r={5} fill="var(--canvas-selection)" stroke="var(--ink)"

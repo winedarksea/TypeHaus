@@ -1,8 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useStore } from "../state/store";
-import type { DoorTypeSpec, Model, Opening, Stair, Wall } from "../model/types";
-import { formatFtIn, openingHostWall, openingStartFromCenter, wallLength } from "../model/geometry";
-import { SectionCard } from "./SectionCard";
+import type { DoorTypeSpec, Model, Opening, Stair } from "../model/types";
+import { formatFtIn, openingHostWall, openingStartFromCenter } from "../model/geometry";
 import { DetailViewer } from "./DetailViewer";
 import { StairDesigner } from "./StairDesigner";
 import { Provenance } from "./Provenance";
@@ -12,10 +11,13 @@ import { pieceProduct, productFor } from "../model/products";
 import { FloorInspector, FootingBeddingInspector, LightRunInspector, MemberUidInspector, PanelingInspector, RoofInspector, SolarPanelInspector, SolidInspector } from "./DerivedInspectors";
 import { locateUid } from "../state/locate";
 import { useIsCompact } from "../hooks/useBreakpoint";
-import { Sheet } from "./ui/Sheet";
+import { CompactInspector } from "./inspector/CompactInspector";
+import { WallInspector } from "./inspector/WallInspector";
+import { SelectionFindings } from "./inspector/SelectionFindings";
+import { EditFields, EditLockContext } from "./inspector/EditFields";
+import { useCanEdit } from "../hooks/useCanEdit";
 import { AlarmInspector } from "./inspector/AlarmInspector";
 import { CanvasObjectInspector } from "./inspector/CanvasObjectInspector";
-import { WallPinControls } from "./inspector/WallPinControls";
 
 // Strict contextual inspector (Phase 3): answers only "what can I change about the selected
 // thing?" — hidden when nothing is selected. Extracted from the retired Sidebar; the
@@ -48,6 +50,7 @@ export function Inspector() {
   const asideRef = useRef<HTMLElement>(null);
   const isCompact = useIsCompact();
   const select = useStore((s) => s.select);
+  const canEdit = useCanEdit();
   const [dragging, setDragging] = useState(false);
   const widthRef = useRef(width);
   widthRef.current = width;
@@ -87,12 +90,14 @@ export function Inspector() {
   //
   // Reverts to the token default while the panel is hidden: the reserved gutter is only
   // honest about a panel that is actually on screen.
+  // `data-inspector-open` lets the issues drawer stop short of the docked panel (locator.css).
   useEffect(() => {
-    const root = document.documentElement.style;
-    if (!visible) return;
-    root.setProperty("--inspector-w", `${width}px`);
-    return () => { root.removeProperty("--inspector-w"); };
-  }, [width, visible]);
+    const root = document.documentElement;
+    if (!visible || isCompact) return;
+    root.style.setProperty("--inspector-w", `${width}px`);
+    root.dataset.inspectorOpen = "";
+    return () => { root.style.removeProperty("--inspector-w"); delete root.dataset.inspectorOpen; };
+  }, [width, visible, isCompact]);
 
   // Strict: no selection → no panel.
   if (!model || !selection.uid) return null;
@@ -112,24 +117,24 @@ export function Inspector() {
       onShowDetails={setDetailKey}
     />
   );
-  // One fieldset rather than a `disabled` prop threaded through a dozen sub-inspectors: it
-  // covers every control natively and can't drift as new fields are added.
-  const guarded = readOnly ? (
-    <>
-      <p className="inspector-readonly" role="note">
+  // Each sub-inspector wraps only its write controls in <EditFields>, which reads this lock,
+  // so navigation (junctions, hosted openings, schedule badges) works in review mode too.
+  const guarded = (
+    <EditLockContext.Provider value={readOnly || !canEdit}>
+      <SelectionFindings model={model} uid={selection.uid} />
+      {readOnly && <p className="inspector-readonly" role="note">
         Params-generated — edit {located?.source ?? "its source"} to change this.
-      </p>
-      <fieldset className="inspector-readonly-fields" disabled>{body}</fieldset>
-    </>
-  ) : body;
+      </p>}
+      {body}
+    </EditLockContext.Provider>
+  );
 
-  // On a phone the inspector is a sheet like the other panels. Closing it clears the
-  // selection, because a selection you cannot see is the thing that makes the next tap
-  // do something unexpected.
   if (isCompact) {
+    const title = located ? `${located.kind.replace(/_/g, " ")} · ${located.tag}` : "Selection";
     return (
       <>
-        <Sheet title="Selection" onClose={() => select(null, null)}>{guarded}</Sheet>
+        <CompactInspector uid={selection.uid} title={title[0].toUpperCase() + title.slice(1)}
+          onClear={() => select(null, null)}>{guarded}</CompactInspector>
         {detailKey !== null && <DetailViewer initialKey={detailKey} onClose={() => setDetailKey(null)} />}
       </>
     );
@@ -333,6 +338,7 @@ function OpeningInspector({ model, opening }: { model: Model; opening: Opening }
         Select whole {opening.is_door ? "door" : "window"}
       </button></span>
     </div>}
+    <EditFields>
     <label className="field-label">Start-jamb station along wall
       <span><input value={along} onChange={(event) => setAlong(event.target.value)} />
         <button className="btn" onClick={() => void move()} disabled={!host}>Move</button></span>
@@ -366,6 +372,7 @@ function OpeningInspector({ model, opening }: { model: Model; opening: Opening }
         Delete {rough ? "rough opening" : opening.is_door ? "door" : "window"}
       </button>
     </div>
+    </EditFields>
     <Provenance p={opening.provenance} />
   </div>;
 }
@@ -373,109 +380,9 @@ function OpeningInspector({ model, opening }: { model: Model; opening: Opening }
 function StairInspector({ model, stair }: { model: Model; stair: Stair }) {
   return <div>
     <h3>Stair · {stair.tag}</h3>
-    <StairDesigner model={model} focus={stair} />
+    <EditFields><StairDesigner model={model} focus={stair} /></EditFields>
     <Provenance p={stair.provenance} />
   </div>;
-}
-
-function WallInspector({ model, w, onShowDetails }: { model: Model; w: Wall; onShowDetails: (key: string) => void }) {
-  const select = useStore((s) => s.select);
-  const setHover = useStore((s) => s.setHover);
-  // Which derived boundary conditions this wall participates in (→ 11b transition details).
-  // Deduped by key, because that is the granularity the engine draws at: a wall meeting the
-  // same roof at two openings is one detail, not two. Each key gets its own button so the
-  // viewer opens on *that* junction rather than the first one in the index.
-  const conditions = [...new Map((model.conditions ?? [])
-    .filter((c) => c.elements.includes(w.tag))
-    .map((c) => [c.key, c] as const)).values()];
-  const applyOps = useStore((s) => s.applyOps);
-  const toast = useStore((s) => s.toast);
-  const setWorkbench = useStore((s) => s.setWorkbench);
-  const confirmed = w.assembly && w.assembly !== "UNCONFIGURED";
-  const assemblies = model.catalog?.assemblies ?? [];
-  const assignAssembly = async (tag: string) => {
-    const ok = await applyOps([
-      { op: "update", type: w.kind ?? "Wall", tag: w.tag, fields: { assembly: tag } },
-    ]);
-    if (ok) toast(`${w.tag} → ${tag}`);
-  };
-  return (
-    <div>
-      <h3>Wall · {w.tag}</h3>
-      {/* The assembly picker is a control, not a fact, so it gets a labelled field of its
-          own rather than a cell in the kv grid: a <select> cannot shrink below its widest
-          option, and inside a grid cell that starved the key column to 0px and painted
-          every label underneath its own value. */}
-      {assemblies.length > 0 ? (
-        <label className="field-label">
-          <span className="field-label-head">
-            Assembly
-            {!confirmed && <span className="badge confirm">confirm</span>}
-          </span>
-          <span>
-            <select value={w.assembly || ""} onChange={(e) => void assignAssembly(e.target.value)}>
-              {!w.assembly && <option value="">—</option>}
-              {assemblies.map((a) => <option key={a.tag} value={a.tag}>{a.tag}</option>)}
-            </select>
-          </span>
-        </label>
-      ) : (
-        <div className="kv">
-          <span className="k">Assembly</span>
-          <span>{w.assembly || "—"}{" "}
-            {!confirmed && <span className="badge confirm">confirm</span>}</span>
-        </div>
-      )}
-      <div className="kv">
-        <span className="k">Length</span>
-        <span>{formatFtIn(wallLength(w))}</span>
-        <span className="k">Height</span>
-        <span>{formatFtIn(w.z1_m - w.z0_m)}</span>
-        <span className="k">Storey</span>
-        <span>{w.storey}</span>
-        <span className="k">Members</span>
-        <span>{w.members.length}</span>
-      </div>
-      <WallPinControls model={model} w={w} />
-      <Provenance p={w.provenance} />
-      <div style={{ height: 10 }} />
-      <SectionCard layers={w.layers} title={w.assembly || "Assembly"}
-        condensation={model.building_science?.condensation.find((item) => item.assembly === w.assembly)} />
-      <div style={{ marginTop: 6 }}>
-        <button className="btn" onClick={() => setWorkbench("assembly")}>Edit assembly…</button>
-      </div>
-      {conditions.length > 0 && (
-        <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 4 }}>
-          {conditions.map((c) => (
-            <button key={c.key} className="btn" onClick={() => onShowDetails(c.key)} title={c.key}>
-              {conditions.length === 1 ? "View junction detail…" : `Detail · ${c.kind}`}
-            </button>
-          ))}
-        </div>
-      )}
-      <div style={{ marginTop: 8 }}>
-        <span className="muted">Openings hosted: </span>
-        {model.openings.filter((o) => o.host === w.tag).length === 0 ? (
-          <span className="muted">none</span>
-        ) : (
-          model.openings
-            .filter((o) => o.host === w.tag)
-            .map((o) => (
-              <button
-                key={o.uid}
-                className="badge"
-                onClick={() => select("opening", o.uid)}
-                onMouseEnter={() => setHover(o.uid)}
-                onMouseLeave={() => setHover(null)}
-                style={{ marginRight: 4, cursor: "pointer" }}
-              >
-                {o.tag}
-              </button>
-            ))
-        )}
-      </div>
-    </div>
-  );
 }
 
 export function storeyRise(model: Model, stair: Stair): number {

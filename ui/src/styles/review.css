@@ -1,0 +1,140 @@
+/* The review loop (plans/frontend-design-review.md §5): the Changes panel, its banner-stack
+   pills and the plan overlay. Old = dashed --warn, new = solid --accent; status is spelled out
+   in text beside its colour. */
+
+.changes-panel {
+  position: absolute;
+  top: calc(var(--topbar-h) + var(--gutter));
+  bottom: calc(var(--statusrail-h) + var(--gutter));
+  left: calc(var(--rail-w) + var(--gutter) + var(--safe-l));
+  width: calc(var(--drawer-w) + 60px);
+  z-index: var(--z-panel);
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-2);
+  overflow-y: auto;
+  padding: var(--pad-panel);
+  font-size: var(--text-sm);
+}
+.changes-panel h3 {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--line);
+}
+.sheet-body .changes-panel {
+  position: static;
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+.sheet-body .changes-panel .drawer-header { display: none; }
+
+.review-summary { display: grid; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--panel-line); }
+.review-layers { color: var(--line); }
+.review-warn { color: var(--error); }
+.review-pending {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--warn-bg);
+  color: var(--ink);
+  border-left: 3px solid var(--warn);
+}
+.review-empty { padding: 8px 0; }
+.review-empty p { margin: 0 0 8px; }
+.review-stepper { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 0; }
+.review-section { padding-bottom: 6px; }
+.review-storey-head { font-weight: 600; padding: 8px 0 2px; }
+.review-room-head { color: var(--line); font-size: 12px; padding: 4px 0 2px; }
+
+.change-row { border-bottom: 1px solid var(--panel-line); padding: 4px 0 6px; border-left: 3px solid transparent; }
+.change-row.focused { border-left-color: var(--accent); background: var(--md-secondary-container); }
+.change-jump {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  padding: 2px 4px;
+  font: inherit;
+}
+.change-jump:hover .change-name { text-decoration: underline; }
+.change-kind { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--line); grid-row: span 2; }
+.change-kind.kind-added { color: var(--ok); }
+.change-kind.kind-deleted { color: var(--error); }
+.change-delta { grid-column: 2; }
+.change-confidence, .change-related { grid-column: 2; font-size: 12px; }
+.change-related { padding: 2px 4px 0 4px; }
+.change-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 4px 0; }
+.change-actions .btn { min-height: 28px; padding: 0 8px; font-size: 12px; }
+.change-status { font-size: 12px; color: var(--muted); margin-right: auto; }
+.change-status.status-reviewed { color: var(--ok); }
+.change-status.status-sent-back { color: var(--warn); font-weight: 600; }
+.change-note {
+  display: block;
+  margin: 4px 4px 0;
+  border: 0;
+  border-left: 2px solid var(--warn);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  padding: 2px 6px;
+  cursor: text;
+}
+.change-note-form { padding: 4px; }
+.change-note-form textarea { width: 100%; box-sizing: border-box; font: inherit; }
+
+.review-finding { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; border-bottom: 1px solid var(--panel-line); }
+.review-finding .sev-dot { margin-top: 5px; }
+.review-finding-main { display: grid; gap: 2px; min-width: 0; }
+.review-finding-result { font-size: 11px; color: var(--line); }
+
+.review-footer {
+  position: sticky;
+  bottom: calc(-1 * var(--pad-panel));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0;
+  background: var(--panel);
+  border-top: 1px solid var(--panel-line);
+}
+.review-footer .btn.review-primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+.review-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  box-shadow: var(--shadow-1);
+  padding: 2px 4px 2px 12px;
+  font-size: var(--text-sm);
+}
+.review-notice .btn { border: 0; background: transparent; min-height: 28px; }
+.review-notice-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.change-overlay .change-old,
+.change-overlay .change-new { fill: none; vector-effect: non-scaling-stroke; }
+.change-overlay .change-old { stroke: var(--warn); }
+.change-overlay .change-new { stroke: var(--accent); }
+.change-overlay .focused .change-old,
+.change-overlay .focused .change-new { stroke-width: 2.5; }
+.change-overlay .faint { opacity: 0.55; }
+.change-overlay .faint .change-old,
+.change-overlay .faint .change-new { stroke-width: 1.25; }
+.change-label { fill: var(--canvas-ink); font-weight: 600; }
+.change-overlay .focused .change-new { fill: color-mix(in srgb, var(--accent) 12%, transparent); }

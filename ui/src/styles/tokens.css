@@ -82,6 +82,17 @@
   --md-secondary-container: color-mix(in srgb, var(--accent) 20%, var(--md-surface-container-high));
   --md-on-secondary-container: color-mix(in srgb, var(--accent) 55%, var(--ink));
 
+  /* ── Interface control roles ───────────────────────────────────────────────
+     The ONE strong selected state (level, view mode, segmented choices). Literal per theme
+     rather than derived from --accent: white on the drawing accent #6D8A96 is only 3.67:1,
+     and moving --accent would recolour the drawing. Ratios (WCAG 2.x):
+       light  #FFFFFF on #235A63 = 7.74:1; the fill against #F7F4EE chrome = 7.05:1
+       dark   #1F2630 on #8FD3E0 = 9.11:1; the fill against #3F4757 chrome = 5.58:1 */
+  --control-selected-bg: #235a63;
+  --control-selected-fg: #ffffff;
+  /* Chrome hairline: dividers between flat toolbar groups, in place of card shadows. */
+  --chrome-hairline: var(--md-outline-variant);
+
   --md-error: var(--error);
   --md-on-error: var(--canvas-white);
   --md-error-container: var(--error-bg);
@@ -148,6 +159,10 @@
   --text-sm: 13px;
   --text-md: 14px;
   --text-lg: 16px;
+  /* A measurement that is the point of its card (extents, the tape): 18–22px tabular. */
+  --text-readout: 20px;
+  /* The touch target for a field action, whatever the stored density says. */
+  --hit-field: 48px;
 
   /* Spacing scale. */
   --space-1: 4px;
@@ -276,6 +291,8 @@
   --md-surface-container-highest: #4C566A;
   --md-outline-variant: #4C566A;
   --md-scrim: rgba(0, 0, 0, 0.5);
+  --control-selected-bg: #8fd3e0;
+  --control-selected-fg: #1f2630;
   --canvas-white: #ECEFF4;
   --canvas-wood: #D6B06F;
   --canvas-wood-soft: rgba(214, 176, 111, 0.18);

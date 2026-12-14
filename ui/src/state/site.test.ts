@@ -8,7 +8,13 @@ import {
   makeSchedule,
   makeVisit,
 } from "../model/scheduleFixtures";
-import { applyInspectionLocally, applyVisitLocally, cacheKey } from "./site";
+import { createStore } from "zustand/vanilla";
+import { applyInspectionLocally, applyVisitLocally, createSiteSlice, type SiteSlice } from "./site";
+import { createSiteNavSlice, type SiteNavSlice } from "./siteNav";
+import {
+  cacheKey, houseIdentity, legacyCacheKey, listSnapshots, readSnapshot, writeSnapshot,
+  type KeyStore,
+} from "./siteCache";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -40,7 +46,7 @@ const INSPECTIONS: InspectionsPayload = makeInspections({
   })],
 });
 
-export function runSiteStoreTests(): void {
+export async function runSiteStoreTests(): Promise<void> {
   const slug = "task/concrete/building/footings";
 
   const onSite = applyVisitLocally(SCHEDULE, { op: "set_visit", slug,
@@ -96,11 +102,66 @@ export function runSiteStoreTests(): void {
   assert(INSPECTIONS.inspections[0].on_site[0].checked === false,
     "the original payload survives for the revert");
 
-  // The cache key carries the origin as well as the house: two engines on one laptop wrote
-  // over each other's board, and it looked exactly like an engine bug.
-  assert(cacheKey("catlin", "http://localhost:8765")
-    !== cacheKey("catlin", "http://localhost:8766"),
+  // Two houses served in turn on one origin never share a snapshot, and the v1 key —
+  // which ended in the literal "house" — is never offered as anyone's board.
+  const origin = "http://localhost:8765";
+  assert(cacheKey("catlin", origin) !== cacheKey("catlin", "http://localhost:8766"),
     "two servers do not share a cache entry");
+  const store = memoryStore();
+  store.setItem(legacyCacheKey(origin), JSON.stringify({ schedule: SCHEDULE, inspections: null, at: 1 }));
+  const catlin = houseIdentity({ project: { name: "Catlin", uuid: "u-catlin" } }, null)!;
+  const starter = houseIdentity({ project: { name: "Starter", uuid: "u-starter" } }, null)!;
+  assert(houseIdentity(null, null) === null, "no model, no identity — never a default");
+  assert(listSnapshots(store, origin).length === 0, "the legacy key is not listed");
+  writeSnapshot(store, origin, { house: catlin, schedule: SCHEDULE, inspections: null, at: 5 });
+  assert(readSnapshot(store, origin, starter.id) === null, "starter cannot read catlin's board");
+  assert(readSnapshot(store, origin, catlin.id)?.house.name === "Catlin", "catlin reads its own");
+  assert(store.getItem(legacyCacheKey(origin)) === null, "a keyed write retires the legacy key");
+  writeSnapshot(store, origin, { house: starter, schedule: null, inspections: INSPECTIONS, at: 9 });
+  assert(listSnapshots(store, origin).map((s) => s.house.name).join() === "Starter,Catlin",
+    "an unknown house is offered both, by name, newest first");
+  assert(listSnapshots(store, "http://localhost:8766").length === 0, "per origin");
 
+  await houseSwitchDropsTheLoad();
   console.log("Site optimistic-write tests passed.");
+}
+
+function memoryStore(): KeyStore {
+  const map = new Map<string, string>();
+  return {
+    get length() { return map.size; },
+    key: (i) => [...map.keys()][i] ?? null,
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => { map.set(k, v); },
+    removeItem: (k) => { map.delete(k); },
+  };
+}
+
+// A board fetched while house A was served, landing after the model names house B, must be
+// dropped — not shown, and never filed under B's key.
+async function houseSwitchDropsTheLoad(): Promise<void> {
+  let land!: (payload: SchedulePayload) => void;
+  const client = {
+    getSchedule: () => new Promise<SchedulePayload>((resolve) => { land = resolve; }),
+    getInspections: async () => INSPECTIONS,
+    patchVisits: async () => SCHEDULE,
+    patchInspections: async () => INSPECTIONS,
+  };
+  type Host = SiteSlice & SiteNavSlice & {
+    client: typeof client;
+    model: { project: { name: string; uuid: string } } | null;
+    project: null;
+  };
+  const store = createStore<Host>()((set, get, api) => ({
+    client, project: null, model: { project: { name: "A", uuid: "a" } },
+    ...createSiteNavSlice(set, get, api),
+    ...createSiteSlice(set, get, api),
+  }));
+  const loading = store.getState().loadSite();
+  store.setState({ model: { project: { name: "B", uuid: "b" } } });
+  land(SCHEDULE);
+  await loading;
+  assert(store.getState().schedule === null, "A's board is not shown once B is served");
+  assert(store.getState().siteHouse === null, "and is not labelled B");
+  assert(store.getState().siteLoading === false, "and the refresh control is released");
 }

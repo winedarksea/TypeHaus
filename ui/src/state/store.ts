@@ -7,30 +7,28 @@
 // small records (Tool, Trade, SelectionKind, Selection, Toast…), state/locate.ts the pure
 // uid → element lookup and the finding filters, and state/mutations.ts every action that
 // writes through the EngineClient. The first two are importable without pulling in an
-// EngineClient, which is why they are not re-exported from here.
+// EngineClient, which is why they are not re-exported from here. state/engineSession.ts
+// opens the house, fetches the model and folds pushed engine events in.
 
 import { create } from "zustand";
-import type { EngineClient, EngineEvent, ProjectInfo } from "../engine/EngineClient";
+import type { EngineClient, ProjectInfo } from "../engine/EngineClient";
 import { HttpEngineClient } from "../engine/HttpEngineClient";
-import { PyodideEngineClient } from "../engine/PyodideEngineClient";
-import { pickHouseDirectory } from "../engine/openHouse";
-import { createBundledClient } from "../engine/bundledClient";
-
-// The standalone PWA (built for type-house.com/app) has no local server: it boots the bundled
-// Catlin house in the in-browser pyodide engine by default. `haus serve` builds leave this unset
-// and keep the HttpEngineClient default.
-const PWA_STANDALONE = import.meta.env.VITE_PWA_STANDALONE === "1";
 import type { Model, RebarSet, Severity } from "../model/types";
 import {
   allVisibleTrades, defaultVisibleTrades, onlyTrades, type VisibilityKey, type VisibleTrades,
 } from "../model/tradeVisibility";
-import { locateUid } from "./locate";
 import type { PanelId } from "./panels";
-import { createMutationActions, markSavedIfDrained, type MutationActions } from "./mutations";
+import { createMutationActions, type MutationActions } from "./mutations";
+import { createEngineSessionSlice, type EngineSessionActions } from "./engineSession";
 import { createSiteSlice, type SiteSlice } from "./site";
+import { createSiteNavSlice, type SiteNavSlice } from "./siteNav";
 import { createPendingSlice, type PendingSlice } from "./pending";
 import { createPlacementSlice, type PlacementSlice } from "./placement";
 import { createReaderViewSlice, type ReaderViewSlice } from "./readerView";
+import { canEdit, createEditModeSlice, EDIT_TOOLS, type EditModeSlice } from "./editMode";
+import { createLocatorSlice, type LocatorSlice } from "./locator";
+import { createPlanOverlaysSlice, type PlanOverlaysSlice } from "./planOverlays";
+import { createReviewSlice, type ReviewSlice } from "./review";
 import { markViewsDiscovered, viewsDiscovered } from "./viewsDiscovered";
 import { emptySessionEdits, type SessionEdits } from "./sessionEdits";
 import {
@@ -42,7 +40,8 @@ import {
 } from "./vocabulary";
 
 export interface StoreState
-  extends MutationActions, SiteSlice, PendingSlice, PlacementSlice, ReaderViewSlice {
+  extends MutationActions, SiteSlice, PendingSlice, PlacementSlice, ReaderViewSlice, EditModeSlice,
+  LocatorSlice, SiteNavSlice, ReviewSlice, PlanOverlaysSlice, EngineSessionActions {
   client: EngineClient;
   offline: boolean; // true once running against the in-browser pyodide engine
   offlineHouse: string | null;
@@ -116,13 +115,6 @@ export interface StoreState
   project: ProjectInfo | null;
 
   // actions
-  init: () => Promise<void>;
-  retryEngine: () => Promise<void>;
-  reload: () => Promise<void>;
-  // Revision-deduped reload: skips the fetch when the model already matches `revision`,
-  // and coalesces the mutation-action reload with the WS-echo reload into one GET /model.
-  reloadIfStale: (revision?: string) => Promise<void>;
-  openOfflineHouse: () => Promise<void>;
   setTool: (t: Tool) => void;
   setSubOperation: (v: boolean) => void;
   setDrawAssembly: (tag: string | null) => void;
@@ -169,9 +161,6 @@ export interface StoreState
   setHover: (uid: string | null) => void;
   setActiveStorey: (tag: string | null) => void;
   setView: (v: Partial<ViewTransform>) => void;
-  // Navigate to an element (Phase 5 issue jump): switch to its storey, select + highlight it,
-  // and pan the 2D view so its centroid sits at the viewport center.
-  zoomToUid: (uid: string) => void;
   dismissConflict: () => void;
   dismissWritebackFailure: () => void;
   toast: (message: string, kind?: Toast["kind"]) => void;
@@ -182,20 +171,20 @@ export interface StoreState
 
 let toastSeq = 1;
 
-let unsubscribeEvents: (() => void) | null = null;
-
-// One in-flight GET /model at a time, tagged with the revision it targets. A second caller
-// asking for the same (or an already-loaded) revision rides the existing promise instead of
-// firing a duplicate fetch — this is what collapses the old action+WS double reload (1a).
-let inflightReload: { revision: string | null; promise: Promise<void> } | null = null;
-
 export const useStore = create<StoreState>((set, get, store) => ({
   // The site surface (→ state/site.ts). A separate slice, not a separate store: it needs
   // the same EngineClient and the same zoomToUid, and click-to-locate crosses between them.
   ...createSiteSlice(set, get, store),
+  ...createSiteNavSlice(set, get, store),
   ...createPendingSlice(set, get, store),
   ...createPlacementSlice(set, get, store),
   ...createReaderViewSlice(set, get, store),
+  ...createEditModeSlice(set, get, store),
+  ...createLocatorSlice(set, get, store),
+  ...createPlanOverlaysSlice(set, get, store),
+  ...createReviewSlice(set, get, store),
+  // init / reload / the WebSocket event fold (→ state/engineSession.ts).
+  ...createEngineSessionSlice(set, get, store),
 
   client: new HttpEngineClient(),
   offline: false,
@@ -245,119 +234,9 @@ export const useStore = create<StoreState>((set, get, store) => ({
   sessionEdits: emptySessionEdits(),
   project: null,
 
-  init: async () => {
-    // Standalone PWA first boot: replace the default HttpEngineClient with the offline pyodide
-    // engine seeded with the bundled Catlin house, so new visitors get a working editor with no
-    // server and no folder pick.
-    if (PWA_STANDALONE && !get().offline) {
-      // Both fetches begin before the worker starts loading Pyodide. A late snapshot cannot
-      // replace an engine model; this also lets a failed snapshot fall through silently.
-      const previewClient = createBundledClient((model, client) => {
-        if (!get().engineReady && get().client === client) {
-          set((state) => ({ model, loading: false, activeStorey: state.activeStorey ??
-            model.storeys.find((storey) => storey.tag === "main")?.tag ??
-            model.storeys[0]?.tag ?? null }));
-        }
-      });
-      set({
-        client: previewClient,
-        offline: true,
-        offlineHouse: "Catlin house (demo)",
-        loading: true,
-        engineReady: false,
-      });
-    }
-    const { client } = get();
-    set({ sessionEdits: emptySessionEdits(), pendingTransforms: {}, saveState: "idle", savedRevision: null });
-    unsubscribeEvents?.();
-    unsubscribeEvents = client.events(
-      (e) => handleEvent(get, set, e),
-      (up) => set({ connected: up }),
-    );
-    set({ project: null });
-    void client.getProject().then((project) => {
-      if (get().client === client) set({ project });
-    }).catch(() => undefined);
-    await get().reload();
-  },
-
-  retryEngine: async () => {
-    if (!PWA_STANDALONE) return get().reload();
-    set({ client: createBundledClient(), engineReady: false, error: null, loading: true });
-    await get().init();
-  },
-
-  // Switch to the offline in-browser engine (→ 40): pick a house folder via the File System
-  // Access API and run the pyodide EngineClient. No server required.
-  openOfflineHouse: async () => {
-    try {
-      const opened = await pickHouseDirectory();
-      if (!opened) return; // user cancelled
-      const client = new PyodideEngineClient(opened.files);
-      set({
-        client,
-        offline: true,
-        offlineHouse: opened.name,
-        connected: false,
-        loading: true,
-        engineReady: false,
-        error: null,
-        model: null,
-      });
-      await get().init();
-    } catch (err) {
-      get().toast((err as Error).message, "error");
-    }
-  },
-
-  reload: async () => {
-    const { client } = get();
-    set({ loading: true, error: null });
-    try {
-      const model = await client.getModel();
-      if (get().client !== client) return;
-      const prev = get();
-      set({
-        model,
-        loading: false,
-        engineReady: true,
-        conflict: null,
-        activeStorey:
-          prev.activeStorey ??
-          model.storeys.find((s) => s.tag === "main")?.tag ??
-          model.storeys[0]?.tag ??
-          null,
-      });
-    } catch (err) {
-      if (get().client === client) set({ loading: false, error: (err as Error).message });
-    }
-  },
-
-  reloadIfStale: (revision) => {
-    // Already showing this exact revision and nothing in flight → nothing to do.
-    const current = get().model?.revision;
-    if (revision !== undefined && current === revision && !inflightReload) {
-      return Promise.resolve();
-    }
-    // A fetch targeting this revision (or an untargeted one) is already running → join it.
-    if (
-      inflightReload &&
-      (revision === undefined || inflightReload.revision === revision ||
-        inflightReload.revision === null)
-    ) {
-      return inflightReload.promise;
-    }
-    const promise = get()
-      .reload()
-      .finally(() => {
-        if (inflightReload?.promise === promise) inflightReload = null;
-      });
-    inflightReload = { revision: revision ?? null, promise };
-    return promise;
-  },
-
   // Arming Place with no type chosen opens the catalog: there is nothing to tap with yet.
-  setTool: (tool) => set((s) => ({
+  // An authoring tool outside Edit mode is refused here, behind every menu that offers it.
+  setTool: (tool) => EDIT_TOOLS.has(tool) && !canEdit(get()) ? undefined : set((s) => ({
     tool, subOperation: false,
     placementCatalogOpen: tool === "placeable" && s.placementType === null,
   })),
@@ -406,11 +285,18 @@ export const useStore = create<StoreState>((set, get, store) => ({
   showEverything: () => set({ visibleTrades: allVisibleTrades() }),
   // Leaving for the canvas always clears the origin: whatever opened the reader, the user
   // is now back at the plan, and a stale "came from Documents" would send the *next* Back
-  // to a hub nobody opened.
-  setDetailView: (detailView) => set(
-    detailView === "none" ? { detailView, readerOrigin: "canvas" as const } : { detailView }),
+  // to a hub nobody opened. The opener's return target (readerView.ts) lapses the same way,
+  // and when another reader replaces the hub other than from inside it.
+  setDetailView: (detailView) => set((s) => (
+    detailView === "none"
+      ? { detailView, readerOrigin: "canvas" as const, readerReturn: null, sheetLevelHint: null }
+      : detailView !== "documents" && s.readerOrigin !== "documents"
+        ? { detailView, readerReturn: null } : { detailView })),
+  // The hub is now the top of the reader stack, so a stale "documents" origin would make
+  // its first Back a no-op. readerReturn stays: openSheetFrom sets it just before this.
   openDocuments: (tab, selection) => set((s) => ({
     detailView: "documents",
+    readerOrigin: "canvas" as const,
     documentsTab: tab ?? s.documentsTab,
     documentsSelection: selection
       ? { sheet: selection.sheet ?? null, note: selection.note ?? null }
@@ -418,9 +304,15 @@ export const useStore = create<StoreState>((set, get, store) => ({
   })),
   setDocumentsTab: (documentsTab) => set({ documentsTab }),
   setReaderOrigin: (readerOrigin) => set({ readerOrigin }),
-  closeReader: () => set((s) => (s.readerOrigin === "documents"
-    ? { detailView: "documents" as DetailView, readerOrigin: "canvas" as const }
-    : { detailView: "none" as DetailView, readerOrigin: "canvas" as const })),
+  closeReader: () => {
+    const { readerOrigin, readerReturn } = get();
+    if (readerOrigin === "documents") {
+      set({ detailView: "documents", readerOrigin: "canvas" });
+      return;
+    }
+    set({ detailView: "none", readerOrigin: "canvas", readerReturn: null, sheetLevelHint: null });
+    readerReturn?.restore();
+  },
 
   select: (kind, uid, piece = null) => set({ selection: { kind, uid, piece } }),
   // Select an element by its authored tag (uids are minted server-side, so a freshly drawn
@@ -440,23 +332,6 @@ export const useStore = create<StoreState>((set, get, store) => ({
   setHover: (hoverUid) => set({ hoverUid }),
   setActiveStorey: (activeStorey) => set({ activeStorey }),
   setView: (v) => set((s) => ({ view: { ...s.view, ...v } })),
-  zoomToUid: (uid) => {
-    const { model, view, viewMode } = get();
-    if (!model) return;
-    const located = locateUid(model, uid);
-    if (!located) return;
-    // Show the plan outright rather than half of it: the user asked to look at a
-    // specific element, and a half-width plan was never the better answer.
-    if (viewMode === "3d") set({ viewMode: "2d" });
-    if (located.storey) set({ activeStorey: located.storey });
-    set({ selection: { kind: located.kind, uid }, hoverUid: uid });
-    // Pan so the centroid lands at the viewport center (project: sx = tx + x·scale, sy = ty − y·scale).
-    if (located.centroid) {
-      const w = typeof window !== "undefined" ? window.innerWidth : 1200;
-      const h = typeof window !== "undefined" ? window.innerHeight : 800;
-      set({ view: { ...view, tx: w / 2 - located.centroid[0] * view.scale, ty: h / 2 + located.centroid[1] * view.scale } });
-    }
-  },
   dismissConflict: () => set({ conflict: null }),
   dismissWritebackFailure: () => set({ writebackFailure: null }),
   toast: (message, kind = "info") =>
@@ -466,59 +341,4 @@ export const useStore = create<StoreState>((set, get, store) => ({
   ...createMutationActions(set, get),
 }));
 
-// Exported for the event-handling suite: the writeback-failed path has no other seam.
-export function handleEvent(
-  get: () => StoreState,
-  set: (partial: Partial<StoreState>) => void,
-  e: EngineEvent,
-): void {
-  switch (e.type) {
-    case "file-changed": {
-      // External VSCode/Claude edit. If the user has no pending local edit, hot-reload
-      // silently; the conflict banner is reserved for the 409 precondition path (#30).
-      void get().reloadIfStale(e.revision);
-      // tasks.toml and inspections.toml are hand-editable and watched, so an owner editing
-      // them in the terminal has to move the board in the browser on the same event.
-      if (get().surface === "site") void get().loadSite();
-      break;
-    }
-    case "writeback-failed": {
-      // The engine already reverted to source truth; reload so the canvas matches, and say
-      // why the edit disappeared instead of hot-reloading it away silently. Overlays go too:
-      // they show edits that are no longer true.
-      set({ writebackFailure: e.detail, saveState: "failed", pendingTransforms: {} });
-      void get().reloadIfStale(e.revision).then(() => markSavedIfDrained(get, set));
-      break;
-    }
-    case "saved": {
-      set({ savedRevision: e.revision });
-      markSavedIfDrained(get, set);
-      // The server bumps the revision when a writeback gives new elements their source; the
-      // chip can only settle once that reload lands.
-      void get().reloadIfStale(e.revision).then(() => markSavedIfDrained(get, set));
-      break;
-    }
-    case "checks": {
-      // Same revision → patch the findings in place (no reload, no 3D rebuild); otherwise
-      // the model is behind and a fetch brings findings with it.
-      const model = get().model;
-      if (model && model.revision === e.revision) {
-        set({ model: { ...model, findings: e.findings, ok: e.ok, checksPending: false } });
-      } else {
-        void get().reloadIfStale(e.revision);
-      }
-      break;
-    }
-    case "patched":
-    case "build":
-    case "undo":
-    case "redo":
-      // Our own mutation already kicked a reloadIfStale keyed on this same revision, so this
-      // echo joins that in-flight fetch (no double GET); for other tabs it fetches fresh (1a).
-      void get().reloadIfStale(e.revision);
-      // A rebuild re-derives every visit and every finding behind a blocker.
-      if (get().surface === "site") void get().loadSite();
-      break;
-  }
-  set({});
-}
+export { handleEvent } from "./engineSession";

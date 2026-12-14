@@ -65,12 +65,39 @@ export function groupSheets(sheets: readonly SheetEntry[]): SheetGroup[] {
   return groups;
 }
 
-/** The sheet `number` names, or null. Exact match first; a series number ("S-103" where the
- *  set prints S-103.1…) falls to its first sheet. Never a bare prefix: "S-10" is no sheet. */
-export function findSheet(sheets: readonly SheetEntry[], number: string | null): SheetEntry | null {
-  if (!number) return null;
-  return sheets.find((sheet) => sheet.number === number)
-    ?? sheets.find((sheet) => sheet.number.startsWith(`${number}.`)) ?? null;
+/** What a requested sheet number names in this set. */
+export type SheetResolution =
+  | { kind: "none" }
+  | { kind: "exact"; sheet: SheetEntry }
+  | { kind: "ambiguous"; requested: string; candidates: SheetEntry[] }
+  | { kind: "missing"; requested: string };
+
+const normalised = (number: string) => number.trim().toUpperCase();
+
+/**
+ * Resolve `requested` against the set. Exact number first. A series number ("S-103" where the
+ * set prints S-103.1…) is exact only when one sheet carries it, or when `levelHint` (a storey
+ * tag such as "main") names exactly one candidate's title; otherwise it is ambiguous, because
+ * the first sheet of a series is a different floor, not a better guess. Never a bare prefix:
+ * "S-10" is no sheet.
+ */
+export function resolveSheet(sheets: readonly SheetEntry[], requested: string | null,
+                             levelHint: string | null = null): SheetResolution {
+  if (!requested?.trim()) return { kind: "none" };
+  const wanted = normalised(requested);
+  const exact = sheets.find((sheet) => normalised(sheet.number) === wanted);
+  if (exact) return { kind: "exact", sheet: exact };
+  const candidates = sheets.filter((sheet) => normalised(sheet.number).startsWith(`${wanted}.`))
+    .sort((a, b) => a.page - b.page);
+  if (candidates.length === 1) return { kind: "exact", sheet: candidates[0] };
+  if (!candidates.length) return { kind: "missing", requested: requested.trim() };
+  const hint = levelHint?.trim().toLowerCase();
+  if (hint) {
+    const word = new RegExp(`\\b${hint.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+    const named = candidates.filter((sheet) => word.test(sheet.title));
+    if (named.length === 1) return { kind: "exact", sheet: named[0] };
+  }
+  return { kind: "ambiguous", requested: requested.trim(), candidates };
 }
 
 /** Step through the set in page order. Returns null at the ends rather than wrapping: a

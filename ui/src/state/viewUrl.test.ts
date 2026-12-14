@@ -65,6 +65,15 @@ export function runViewUrlTests(): void {
     `estimate grouping prints only what differs: ${viewParamsFor(estimate)}`);
   assert(parseViewParams("?egroup=level&esort=nope").estimateGroup === "level"
     && parseViewParams("?esort=nope").estimateSort === undefined, "estimate params validate");
+  const sheetLink = viewParamsFor(snapshot({ detailView: "documents", documentsTab: "drawings",
+    documentsSelection: { sheet: "A-102", note: null } }));
+  assert(sheetLink === "reader=documents&tab=drawings&sheet=A-102", `a sheet prints: ${sheetLink}`);
+  const opened = parseViewParams(`?${sheetLink}`);
+  assert(opened.documentsTab === "drawings" && opened.documentsSheet === "A-102",
+    "a shared sheet link names the sheet");
+  assert(parseViewParams("?sheet=<x>").documentsSheet === undefined, "a junk sheet is dropped");
+  assert(parseViewParams("?reader=documents&sheet=A-102").documentsTab === "drawings",
+    "a sheet without a tab opens the drawings");
 
   assert(mergeSearch("?foo=1&mode=3d&preset=framer", "mode=split") === "?foo=1&mode=split",
     "foreign params survive, ours are replaced");

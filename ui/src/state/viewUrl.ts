@@ -14,7 +14,7 @@ import {
   type VisibilityKey, type VisibleTrades,
 } from "../model/tradeVisibility";
 import type {
-  DetailView, LabelMode, Lens, ThreeMode, ViewMode, Workspace,
+  DetailView, DocumentsTab, LabelMode, Lens, ThreeMode, ViewMode, Workspace,
 } from "./vocabulary";
 
 export interface ViewParams {
@@ -31,6 +31,10 @@ export interface ViewParams {
   detailView?: DetailView;
   estimateGroup?: GroupKey;
   estimateSort?: SortKey;
+  /** The Documents hub's tab and its selection, so a link opens exactly that sheet. */
+  documentsTab?: DocumentsTab;
+  documentsSheet?: string;
+  documentsNote?: string;
 }
 
 const MODES: ViewMode[] = ["2d", "split", "3d"];
@@ -38,6 +42,9 @@ const THREE: ThreeMode[] = ["nordic", "schematic"];
 const LABELS: LabelMode[] = ["all", "hover", "off"];
 const LENSES: Lens[] = ["none", "air", "water", "thermal", "vapor"];
 const WORKSPACES: Workspace[] = ["design", "analyze", "document"];
+const DOCUMENT_TABS: DocumentsTab[] = ["drawings", "notes", "reports"];
+// Checked against the set when it loads (→ resolveSheet); this only keeps junk out.
+const SHEET_NUMBER = /^[A-Za-z0-9][A-Za-z0-9.\-]{0,31}$/;
 // Every report is linkable: a hand list here silently dropped the ones added after it.
 const READERS: DetailView[] = [...REPORTS.map((report) => report.id), "documents"];
 
@@ -50,7 +57,7 @@ const DEFAULTS = {
 /** Every query key this module owns; anything else in the search string is left alone. */
 const OWN_KEYS = [
   "preset", "mode", "three", "show", "group", "storey", "hideLevels", "labels", "lens", "ws", "reader",
-  "egroup", "esort",
+  "egroup", "esort", "tab", "sheet", "note",
 ];
 
 const structure = () => expandRolePreset(ROLE_PRESETS.Structure);
@@ -96,6 +103,12 @@ export function parseViewParams(search: string): ViewParams {
   set("estimateGroup", pick(q.get("egroup"), GROUP_KEYS));
   set("estimateSort", pick(q.get("esort"), SORT_KEYS));
   set("activeStorey", q.get("storey") || undefined);
+  const sheet = q.get("sheet")?.trim();
+  set("documentsSheet", sheet && SHEET_NUMBER.test(sheet) ? sheet : undefined);
+  set("documentsNote", q.get("note")?.trim() || undefined);
+  // A hand-written `?reader=documents&sheet=A-102` means the drawings, not the last tab open.
+  set("documentsTab", pick(q.get("tab"), DOCUMENT_TABS)
+    ?? (out.documentsSheet ? "drawings" : out.documentsNote ? "notes" : undefined));
   const hidden = list(q.get("hideLevels"));
   if (hidden.length) out.hiddenLevels = hidden;
   if (q.has("show") || q.has("group")) {
@@ -121,6 +134,9 @@ export interface ViewSnapshot {
   detailView: DetailView;
   /** Printed only while the Estimate reader is open. */
   estimateView?: EstimateViewState;
+  /** Printed only while the Documents hub is open. */
+  documentsTab?: DocumentsTab;
+  documentsSelection?: { sheet: string | null; note: string | null };
   model: Model | null;
 }
 
@@ -151,8 +167,14 @@ export function viewParamsFor(state: ViewSnapshot): string {
     put("egroup", state.estimateView.group, DEFAULT_ESTIMATE_VIEW.group);
     put("esort", state.estimateView.sort, DEFAULT_ESTIMATE_VIEW.sort);
   }
-  // Commas and colons read better unescaped, and both are legal in a query.
-  return q.toString().replace(/%2C/gi, ",").replace(/%3A/gi, ":");
+  if (state.detailView === "documents" && state.documentsTab) {
+    q.set("tab", state.documentsTab);
+    const chosen = state.documentsSelection;
+    if (state.documentsTab === "drawings" && chosen?.sheet) q.set("sheet", chosen.sheet);
+    if (state.documentsTab === "notes" && chosen?.note) q.set("note", chosen.note);
+  }
+  // Commas, colons and a note's slashes read better unescaped, and all are legal in a query.
+  return q.toString().replace(/%2C/gi, ",").replace(/%3A/gi, ":").replace(/%2F/gi, "/");
 }
 
 /** `search` with this module's keys replaced by `params`; foreign keys survive. */
@@ -174,7 +196,7 @@ interface ViewSetters {
   setActiveWorkspace: (w: Workspace) => void;
   setDetailView: (v: DetailView) => void;
   setEstimateView: (next: Partial<EstimateViewState>) => void;
-  openDocuments: () => void;
+  openDocuments: (tab?: DocumentsTab, selection?: { sheet?: string; note?: string }) => void;
   setViewMode: (v: ViewMode) => void;
 }
 
@@ -195,7 +217,7 @@ function applyModelFree(s: ViewSetters, p: ViewParams): void {
 }
 
 /** Storey and reader wait for the model: a storey is checked against it. The view mode goes
- *  last: zoomToUid forces 2D when it moves the storey. */
+ *  last, so nothing applied before it can override the linked mode. */
 function applyWithModel(s: ViewSetters, model: Model, p: ViewParams): void {
   const storey = p.activeStorey;
   if (storey && (model.storeys.some((st) => st.tag === storey)
@@ -206,7 +228,11 @@ function applyWithModel(s: ViewSetters, model: Model, p: ViewParams): void {
     const known = new Set(levelsOf(model).map((l) => l.key));
     s.setHiddenLevels(p.hiddenLevels.filter((k) => known.has(k)));
   }
-  if (p.detailView === "documents") s.openDocuments();
+  if (p.detailView === "documents") {
+    const chosen = p.documentsSheet || p.documentsNote
+      ? { sheet: p.documentsSheet, note: p.documentsNote } : undefined;
+    s.openDocuments(p.documentsTab, chosen);
+  }
   else if (p.detailView) s.setDetailView(p.detailView);
   if (p.viewMode) s.setViewMode(p.viewMode);
 }

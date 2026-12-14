@@ -1,5 +1,7 @@
-import { useCallback, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useStore } from "../state/store";
+import { houseIdentity } from "../state/siteCache";
+import { loadSavedViews, persistSavedViews } from "../state/savedViews";
 import { activeLevelKey, levelsOf } from "../model/levels";
 import {
   DEFAULT_EARTH_OPACITY, DEFAULT_EARTH_TONE,
@@ -7,7 +9,10 @@ import {
 } from "../state/vocabulary";
 import { viewParamsFor } from "../state/viewUrl";
 import { migrateSavedVisibility, type VisibleTrades } from "../model/tradeVisibility";
-import { DisciplinesGrid } from "./views/DisciplinesGrid";
+import { DisciplinesGrid, RolePresets } from "./views/DisciplinesGrid";
+import { PlanOverlayControls } from "./views/PlanOverlayControls";
+import { visibilitySummary } from "../model/visibilitySummary";
+import { levelName } from "./plan/PlanChrome";
 import { Icon } from "../icons/Icon";
 import { useIsCompact } from "../hooks/useBreakpoint";
 import { useLightDismiss } from "../hooks/useLightDismiss";
@@ -34,9 +39,12 @@ const EARTH_TONE_HINT: Record<EarthTone, string> = {
 
 const LABEL_MODE_HINT: Record<LabelMode, string> = {
   all: "Every room and object names itself.",
-  hover: "A label appears only under the pointer; selected elements always show theirs.",
+  hover: "The largest rooms name themselves, more as you zoom; full labels under the pointer.",
   off: "No name text on the plan.",
 };
+// "hover" stays the stored value (saved views and links carry it); it reads as Auto because
+// it now names rooms without a pointer too.
+const LABEL_MODE_NAME: Record<LabelMode, string> = { all: "All", hover: "Auto", off: "Off" };
 
 interface SavedView {
   name: string;
@@ -68,21 +76,17 @@ interface SavedView {
   workspace?: Workspace;
   view: ViewTransform;
 }
-const SAVED_VIEWS_KEY = "typehaus.saved-views";
-
+// Per house (→ state/savedViews.ts), read from the store at call time.
+function currentHouseId(): string | null {
+  const s = useStore.getState();
+  return houseIdentity(s.model, s.project)?.id ?? null;
+}
 function loadViews(): SavedView[] {
-  try {
-    return JSON.parse(window.localStorage.getItem(SAVED_VIEWS_KEY) ?? "[]");
-  } catch {
-    return [];
-  }
+  const storeys = useStore.getState().model?.storeys.map((storey) => storey.tag) ?? [];
+  return loadSavedViews<SavedView>(currentHouseId(), storeys);
 }
 function persistViews(views: SavedView[]): void {
-  try {
-    window.localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(views));
-  } catch {
-    /* private browsing */
-  }
+  persistSavedViews(currentHouseId(), views);
 }
 
 export function ViewsPanel() {
@@ -91,7 +95,6 @@ export function ViewsPanel() {
   const model = useStore((s) => s.model);
 
   const activeStorey = useStore((s) => s.activeStorey);
-  const setActiveStorey = useStore((s) => s.setActiveStorey);
   const hiddenLevels = useStore((s) => s.hiddenLevels);
   const toggleHiddenLevel = useStore((s) => s.toggleHiddenLevel);
   const threeMode = useStore((s) => s.threeMode);
@@ -108,8 +111,12 @@ export function ViewsPanel() {
   const workspace = useStore((s) => s.activeWorkspace);
   const setWorkspace = useStore((s) => s.setActiveWorkspace);
   const viewMode = useStore((s) => s.viewMode);
+  const activeService = useStore((s) => s.activeService);
+  const showClearances = useStore((s) => s.showClearances);
 
   const [views, setViews] = useState<SavedView[]>(loadViews);
+  const houseId = useStore((s) => houseIdentity(s.model, s.project)?.id ?? null);
+  useEffect(() => setViews(loadViews()), [houseId]);
   const [newName, setNewName] = useState("");
 
   // Light dismiss, desktop only: at compact the panel is wrapped in a Sheet, which already
@@ -182,23 +189,64 @@ export function ViewsPanel() {
     persistViews(next);
   };
 
+  const summary = [
+    levelName(activeLevelKey(model, activeStorey) ?? "") || "All levels",
+    visibilitySummary(visibleTrades),
+    activeService && `${activeService} only`,
+    showClearances && "clearances",
+    hiddenLevels.length > 0 && `${hiddenLevels.length} hidden in 3D`,
+  ].filter(Boolean).join(" · ");
+
+  // Order (plans/frontend-design-review.md, Visual direction): what you came to pick first —
+  // saved views and role presets — then the plan overlays, then the trade rows on demand.
   return (
     <aside className="views-panel" ref={panelRef}>
       <div className="drawer-header">
         <h3 style={{ margin: 0 }}>Views</h3>
         <button className="btn icon-btn" onClick={() => setActivePanel(null)} title="Close views"><Icon name="close" /></button>
       </div>
+      <p className="views-summary" role="status">{summary}</p>
+
+      <h3>Saved views</h3>
+      <div style={{ display: "flex", gap: 6 }}>
+        <input
+          value={newName}
+          placeholder="Name this view…"
+          onChange={(e) => setNewName(e.target.value)}
+          style={{ flex: 1, padding: "5px 7px" }}
+        />
+        <button className="btn" onClick={saveCurrent}>Save</button>
+        <button className="btn" onClick={copyLink} title="Copy a link that opens this view">Copy link</button>
+      </div>
+      {views.length === 0 ? (
+        <div className="muted" style={{ marginTop: 6 }}>No saved views yet.</div>
+      ) : (
+        <div style={{ marginTop: 6 }}>
+          {views.map((v) => (
+            <div key={v.name} className="saved-view-row">
+              <button className="saved-view-apply" onClick={() => applyView(v)}>{v.name}</button>
+              <button className="saved-view-del" onClick={() => deleteView(v.name)} title="Delete"><Icon name="close" size={16} /></button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <RolePresets />
+
+      <PlanOverlayControls model={model} />
 
       <DisciplinesGrid viewMode={viewMode} />
 
-      <h3>Level</h3>
-      {/* Levels, not storeys: fourteen storeys make four levels here (→ model/levels.ts). */}
-      <select value={activeLevelKey(model, activeStorey) ?? ""}
-        onChange={(e) => setActiveStorey(e.target.value || null)} style={{ width: "100%" }}>
-        {levelsOf(model).map((l) => (
-          <option key={l.key} value={l.key}>{l.key}</option>
+      <h3>Labels</h3>
+      <div className="seg-row">
+        {(["all", "hover", "off"] as LabelMode[]).map((m) => (
+          <button key={m} className={`seg-btn${labelMode === m ? " active" : ""}`}
+            onClick={() => setLabelMode(m)} title={LABEL_MODE_HINT[m]}>
+            {LABEL_MODE_NAME[m]}
+          </button>
         ))}
-      </select>
+      </div>
+      <div className="muted views-hint">{LABEL_MODE_HINT[labelMode]}</div>
 
       {/* Relocated from the topbar (Phase 11): the workspace only re-emphasizes panels, which
           is a view-recipe concern, not a top-level mode; the assembly and BOM readers open
@@ -214,7 +262,7 @@ export function ViewsPanel() {
       </div>
       <div className="muted views-hint">{WORKSPACE_HINT[workspace]}</div>
 
-      {/* Any subset, unlike the Level select above, which picks the one level the plan draws. */}
+      {/* Any subset, unlike the plan's level selector, which picks the one level drawn. */}
       <h3>Levels in 3D</h3>
       <div className="trade-grid">
         {[...levelsOf(model)].sort((a, b) => a.elevation_m - b.elevation_m).map((l) => {
@@ -293,40 +341,6 @@ export function ViewsPanel() {
       </div>
       <div className="muted views-hint">{ELECTRICAL_HIGHLIGHT_HINT}</div>
 
-      <h3>Labels</h3>
-      <div className="seg-row">
-        {(["all", "hover", "off"] as LabelMode[]).map((m) => (
-          <button key={m} className={`seg-btn${labelMode === m ? " active" : ""}`}
-            onClick={() => setLabelMode(m)} title={LABEL_MODE_HINT[m]}>
-            {m[0].toUpperCase() + m.slice(1)}
-          </button>
-        ))}
-      </div>
-      <div className="muted views-hint">{LABEL_MODE_HINT[labelMode]}</div>
-
-      <h3>Saved views</h3>
-      <div style={{ display: "flex", gap: 6 }}>
-        <input
-          value={newName}
-          placeholder="Name this view…"
-          onChange={(e) => setNewName(e.target.value)}
-          style={{ flex: 1, padding: "5px 7px" }}
-        />
-        <button className="btn" onClick={saveCurrent}>Save</button>
-        <button className="btn" onClick={copyLink} title="Copy a link that opens this view">Copy link</button>
-      </div>
-      {views.length === 0 ? (
-        <div className="muted" style={{ marginTop: 6 }}>No saved views yet.</div>
-      ) : (
-        <div style={{ marginTop: 6 }}>
-          {views.map((v) => (
-            <div key={v.name} className="saved-view-row">
-              <button className="saved-view-apply" onClick={() => applyView(v)}>{v.name}</button>
-              <button className="saved-view-del" onClick={() => deleteView(v.name)} title="Delete"><Icon name="close" size={16} /></button>
-            </div>
-          ))}
-        </div>
-      )}
     </aside>
   );
 }

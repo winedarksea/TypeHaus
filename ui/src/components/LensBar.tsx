@@ -32,8 +32,9 @@ export function lensData(model: Model | null, domain: string): LensData {
     }
   }
   const discontinuities = (model.findings ?? [])
-    .filter((f) => f.code === CONTINUITY_CODE)
-    .map((f) => ({ message: f.message, element: f.element ?? f.elements?.[0] ?? null }));
+    .filter((f) => f.check_id === CONTINUITY_CODE)
+    .map((f) => ({ message: f.message,
+      element: f.targets.find((target) => target.uid !== null && target.kind !== null)?.uid ?? null }));
   return {
     controlLayerCount,
     discontinuities,

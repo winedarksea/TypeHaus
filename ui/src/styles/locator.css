@@ -1,0 +1,91 @@
+/* Finding → object: issue rows, the Back chip, the one banner stack over both panes, and the
+   compact inspector peek. */
+
+.issue-row { align-items: flex-start; }
+.issue-row > .sev-dot { margin-top: 9px; }
+.issue-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0;
+  font-size: var(--text-sm);
+}
+.issue-main .issue-jump { min-height: 24px; padding: 0; }
+.issue-headline { font-weight: 600; }
+.issue-text { color: var(--ink); }
+.issue-targets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.issue-targets .reader-tag { font-family: inherit; }
+.issue-details summary {
+  cursor: pointer;
+  color: var(--line);
+  font-size: 11px;
+  width: max-content;
+}
+.issue-details .kv { grid-template-columns: auto minmax(0, 1fr); font-size: 12px; margin-top: 4px; }
+.issue-details .kv > span { overflow-wrap: anywhere; }
+.issue-detail-actions { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.issues-pending { padding: 6px 0 0; font-size: 12px; }
+
+/* The docked inspector owns the right edge: the issues drawer stops short of it. */
+:root[data-inspector-open] .issues-drawer {
+  right: calc(var(--inspector-w) + var(--gutter) + var(--gutter));
+}
+
+/* One stack for every pane-level banner, so 3D-only mode sees them too and two banners never
+   land on the same spot. */
+.banner-stack {
+  position: absolute;
+  top: calc(var(--topbar-h) + var(--space-2));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: min(720px, calc(100% - 24px));
+  pointer-events: none;
+}
+.banner-stack:empty { display: none; }
+.banner-stack > * { pointer-events: auto; }
+.banner-stack > .banner { position: static; transform: none; }
+
+.locator-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-1);
+  padding: 2px;
+  font-size: var(--text-sm);
+}
+.locator-back .btn { border: 0; background: transparent; min-height: 28px; }
+
+/* Compact: the selection starts as a one-line peek above the bottom nav, leaving the target
+   on screen; Details opens the full sheet. */
+.inspector-peek {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--bottomnav-h, 64px) + var(--safe-b, 0px) + var(--space-2));
+  z-index: var(--z-panel);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-sm);
+}
+.inspector-peek-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.inspector-edit-fields { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+.selection-findings { list-style: none; margin: 0 0 var(--space-2); padding: 0; font-size: 12px; }
+.selection-findings li { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; }

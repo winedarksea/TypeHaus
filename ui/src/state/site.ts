@@ -17,6 +17,9 @@
 // lands nowhere, and an optimistic paint would tell the owner they had recorded something.
 // `writable` is false while the payloads came from the cache, and every control reads it.
 //
+// **A cached board belongs to one house** (→ siteCache.ts). Nothing is read from the cache
+// until the model names the house; offline with no name, the owner picks a snapshot.
+//
 // **A failed save stays visible until it is dismissed.** The optimistic paint reverts, the
 // error does not.
 
@@ -32,50 +35,15 @@ import type {
   Visit,
   VisitOp,
 } from "../model/scheduleTypes";
+import type { ProjectInfo } from "../engine/projectTypes";
+import {
+  browserStore, currentOrigin, houseIdentity, listSnapshots, readSnapshot, writeSnapshot,
+  type HouseIdentity, type SnapshotSummary,
+} from "./siteCache";
+import { SITE_NAV_RESET, type SiteNavSlice } from "./siteNav";
 
 export type Surface = "design" | "site";
 export type SitePage = "board" | "inspections";
-
-const CACHE_PREFIX = "typehaus.site-cache";
-
-interface SiteCache {
-  schedule: SchedulePayload | null;
-  inspections: InspectionsPayload | null;
-  /** When this device last heard from the engine. Shown beside the stale banner. */
-  at: number;
-}
-
-/**
- * The cache key is the house plus the server origin.
- *
- * Two engines on one laptop — `haus serve houses/catlin` and `haus serve houses/starter`,
- * or the same house on two ports — wrote over each other's board under one key, and the
- * failure looked exactly like an engine bug: the wrong house's visits under the right
- * house's title.
- */
-export function cacheKey(house: string, origin: string): string {
-  return `${CACHE_PREFIX}:${origin}:${house}`;
-}
-
-function readCache(key: string): SiteCache {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return { schedule: null, inspections: null, at: 0 };
-    return JSON.parse(raw) as SiteCache;
-  } catch {
-    // A private window, cleared site data, or a browser refusing storage. The board still
-    // works; it just starts empty.
-    return { schedule: null, inspections: null, at: 0 };
-  }
-}
-
-function writeCache(key: string, cache: SiteCache): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(cache));
-  } catch {
-    /* storage full or blocked — the cache is a convenience, never a requirement */
-  }
-}
 
 export interface SiteSlice {
   surface: Surface;
@@ -90,6 +58,13 @@ export interface SiteSlice {
   siteError: string | null;
   /** False while the board is an offline snapshot: every write control is disabled. */
   writable: boolean;
+  /** The house the payloads on screen belong to; null until the model names it. */
+  siteHouse: HouseIdentity | null;
+  /** Offline, house unknown, nothing on screen: the snapshots to choose from explicitly. */
+  siteSnapshots: SnapshotSummary[];
+  chooseSiteSnapshot: (houseId: string) => void;
+  /** Bumped when the model names a different house; async work compares it before writing. */
+  siteGeneration: () => number;
 
   setSurface: (surface: Surface) => void;
   setSitePage: (page: SitePage) => void;
@@ -214,12 +189,28 @@ interface SiteClient {
     => Promise<InspectionsPayload>;
 }
 
-export const createSiteSlice: StateCreator<
-  SiteSlice & { client: SiteClient; house?: string }, [], [], SiteSlice
-> = (set, get) => {
-  const origin = typeof location === "undefined" ? "local" : location.origin;
-  const key = cacheKey("house", origin);
-  const cached = readCache(key);
+const OFFLINE = new Error(
+  "This board is an offline snapshot — reconnect before recording anything.");
+const HOUSE_CHANGED = new Error("The house changed before this was sent — nothing was recorded.");
+const HOUSE_CHANGED_MIDWAY = new Error(
+  "The house changed while this was saving — check the board before recording it again.");
+
+type SiteHost = SiteSlice & Pick<SiteNavSlice, "setSiteNav"> & {
+  client: SiteClient;
+  model: { project: { name: string; uuid?: string } } | null;
+  project: ProjectInfo | null;
+};
+
+export const createSiteSlice: StateCreator<SiteHost, [], [], SiteSlice> = (set, get, api) => {
+  const store = browserStore();
+  const origin = currentOrigin();
+  // A live payload that arrived before the model named its house: written once it does.
+  let unpersisted = false;
+  // Bumped when the model names a different house: any load or write begun under the old
+  // generation is discarded rather than filed under the new house.
+  let generation = 0;
+  // Latest loadSite wins; an earlier one resolving late is dropped.
+  let loadSeq = 0;
   // One promise chain, so two thumbs on two controls do not race the engine's revision
   // check. Failures are swallowed here and reported by the caller that queued the write.
   let queue: Promise<unknown> = Promise.resolve();
@@ -235,16 +226,60 @@ export const createSiteSlice: StateCreator<
     return false;
   }
 
+  function persist(): void {
+    const { siteHouse, schedule, inspections, siteCachedAt } = get();
+    unpersisted = !siteHouse;
+    if (siteHouse) writeSnapshot(store, origin, { house: siteHouse, schedule, inspections, at: siteCachedAt });
+  }
+
+  function showSnapshot(houseId: string): boolean {
+    const snap = readSnapshot(store, origin, houseId);
+    if (!snap) return false;
+    set({ schedule: snap.schedule, inspections: snap.inspections, siteHouse: snap.house,
+          siteCachedAt: snap.at, siteStale: true, writable: false, siteSnapshots: [] });
+    return true;
+  }
+
+  // The model names the house. A board on screen that belongs to another house is dropped
+  // rather than shown under this one's name; an empty offline board takes this house's own
+  // snapshot, and only that one.
+  let lastId: string | null = null;
+  api.subscribe((s) => {
+    const house = houseIdentity(s.model, s.project);
+    if (!house || house.id === lastId) return;
+    if (lastId !== null) generation++;
+    lastId = house.id;
+    const { siteHouse, schedule, inspections, surface } = get();
+    if (siteHouse && siteHouse.id !== house.id) {
+      unpersisted = false;
+      set({ schedule: null, inspections: null, siteHouse: null, siteStale: false,
+            writable: false, siteCachedAt: 0, siteSnapshots: [] });
+      // An open visit, a return chip or a scroll belong to the old house's board.
+      get().setSiteNav(SITE_NAV_RESET);
+      if (surface === "site") void get().loadSite();
+    } else if (schedule === null && inspections === null) {
+      if (!showSnapshot(house.id)) set({ siteSnapshots: [] });
+      // The house is named now: try the engine again rather than settle for the snapshot.
+      if (surface === "site") void get().loadSite();
+    } else if (!siteHouse) {
+      set({ siteHouse: house });
+      if (unpersisted) persist();
+    }
+  });
+
   return {
     surface: "design",
     sitePage: "board",
-    schedule: cached.schedule,
-    inspections: cached.inspections,
+    // Nothing until a house is named: a snapshot read here could only be keyed by origin.
+    schedule: null,
+    inspections: null,
     siteLoading: false,
-    siteStale: cached.schedule !== null || cached.inspections !== null,
-    siteCachedAt: cached.at,
+    siteStale: false,
+    siteCachedAt: 0,
     siteError: null,
     writable: false,
+    siteHouse: null,
+    siteSnapshots: [],
 
     setSurface: (surface) => {
       set({ surface });
@@ -252,8 +287,18 @@ export const createSiteSlice: StateCreator<
     },
     setSitePage: (sitePage) => set({ sitePage }),
     dismissSiteError: () => set({ siteError: null }),
+    chooseSiteSnapshot: (houseId) => { showSnapshot(houseId); },
+    siteGeneration: () => generation,
 
     loadSite: async () => {
+      const seq = ++loadSeq;
+      const gen = generation;
+      // Superseded by a later load, or begun under another house: dropped, never labelled.
+      const current = () => {
+        if (seq === loadSeq && gen === generation) return true;
+        if (seq === loadSeq) set({ siteLoading: false });
+        return false;
+      };
       set({ siteLoading: true });
       try {
         // Both at once: the board links to inspections and the inspections page names
@@ -262,14 +307,25 @@ export const createSiteSlice: StateCreator<
           get().client.getSchedule(),
           get().client.getInspections(),
         ]);
-        const at = Date.now();
-        set({ schedule, inspections, siteLoading: false, siteStale: false,
-              siteCachedAt: at, writable: true, siteError: null });
-        writeCache(key, { schedule, inspections, at });
+        if (!current()) return;
+        // Same generation, so the house named now is the one named (or not yet) at the start.
+        const s = get();
+        set({ schedule, inspections, siteLoading: false, siteStale: false, siteSnapshots: [],
+              siteCachedAt: Date.now(), writable: true, siteError: null,
+              siteHouse: houseIdentity(s.model, s.project) });
+        persist();
       } catch (cause) {
+        if (!current()) return;
         // The last good payload stays on screen with the stale flag raised, and the board
         // goes read-only. A board that blanked itself when the laptop went to sleep would
         // be useless in a basement; one that took ticks it could not send would be worse.
+        if (get().schedule === null && get().inspections === null) {
+          const s = get();
+          const house = houseIdentity(s.model, s.project);
+          if (!house || !showSnapshot(house.id)) {
+            set({ siteSnapshots: house ? [] : listSnapshots(store, origin) });
+          }
+        }
         set({
           siteLoading: false,
           siteStale: get().schedule !== null || get().inspections !== null,
@@ -279,42 +335,53 @@ export const createSiteSlice: StateCreator<
       }
     },
 
-    sendVisitOp: (op) => enqueue(async () => {
-      if (!get().writable) return fail(new Error(
-        "This board is an offline snapshot — reconnect before recording anything."));
-      const before = get().schedule;
-      if (before) set({ schedule: applyVisitLocally(before, op) });
-      try {
-        const schedule = await get().client
-          .patchVisits([op], before?.revision ?? undefined);
-        set({ schedule, siteStale: false, siteError: null, siteCachedAt: Date.now() });
-        writeCache(key, { schedule, inspections: get().inspections, at: Date.now() });
-        return true;
-      } catch (cause) {
-        set({ schedule: before });
-        return fail(cause);
-      }
-    }),
+    sendVisitOp: (op) => {
+      const gen = generation;
+      return enqueue(async () => {
+        if (gen !== generation) return fail(HOUSE_CHANGED);
+        if (!get().writable) return fail(OFFLINE);
+        const before = get().schedule;
+        const optimistic = before ? applyVisitLocally(before, op) : null;
+        if (optimistic) set({ schedule: optimistic });
+        try {
+          const schedule = await get().client
+            .patchVisits([op], before?.revision ?? undefined);
+          if (gen !== generation) return fail(HOUSE_CHANGED_MIDWAY);
+          set({ schedule, siteStale: false, siteError: null, siteCachedAt: Date.now() });
+          persist();
+          return true;
+        } catch (cause) {
+          // Only undo our own paint: a refresh that landed meanwhile stands.
+          if (get().schedule === optimistic) set({ schedule: before });
+          return fail(cause);
+        }
+      });
+    },
 
-    sendInspectionOp: (op) => enqueue(async () => {
-      if (!get().writable) return fail(new Error(
-        "This board is an offline snapshot — reconnect before recording anything."));
-      const before = get().inspections;
-      if (before) set({ inspections: applyInspectionLocally(before, op) });
-      try {
-        const inspections = await get().client
-          .patchInspections([op], before?.revision ?? undefined);
-        set({ inspections, siteStale: false, siteError: null });
-        writeCache(key, { schedule: get().schedule, inspections, at: Date.now() });
-        // A passed inspection un-blocks visits, so the board is stale the moment this lands.
-        const schedule = await get().client.getSchedule().catch(() => null);
-        if (schedule) set({ schedule });
-        return true;
-      } catch (cause) {
-        set({ inspections: before });
-        return fail(cause);
-      }
-    }),
+    sendInspectionOp: (op) => {
+      const gen = generation;
+      return enqueue(async () => {
+        if (gen !== generation) return fail(HOUSE_CHANGED);
+        if (!get().writable) return fail(OFFLINE);
+        const before = get().inspections;
+        const optimistic = before ? applyInspectionLocally(before, op) : null;
+        if (optimistic) set({ inspections: optimistic });
+        try {
+          const inspections = await get().client
+            .patchInspections([op], before?.revision ?? undefined);
+          if (gen !== generation) return fail(HOUSE_CHANGED_MIDWAY);
+          set({ inspections, siteStale: false, siteError: null, siteCachedAt: Date.now() });
+          persist();
+          // A passed inspection un-blocks visits, so the board is stale the moment this lands.
+          const schedule = await get().client.getSchedule().catch(() => null);
+          if (schedule && gen === generation) { set({ schedule }); persist(); }
+          return true;
+        } catch (cause) {
+          if (get().inspections === optimistic) set({ inspections: before });
+          return fail(cause);
+        }
+      });
+    },
 
     setVisit: (op) => get().sendVisitOp({ op: "set_visit", ...op }),
     setInspection: (op) => get().sendInspectionOp({ op: "set_inspection", ...op }),

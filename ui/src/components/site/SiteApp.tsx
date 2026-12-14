@@ -4,6 +4,8 @@ import { BuildBoard } from "./BuildBoard";
 import { InspectionsList } from "./InspectionsList";
 import { SiteAppBar } from "./SiteAppBar";
 import { SiteNav } from "./SiteNav";
+import { SnapshotChooser } from "./SnapshotChooser";
+import { syncAge } from "./syncAge";
 
 const TITLES = { board: "Build board", inspections: "Inspections" } as const;
 
@@ -15,22 +17,15 @@ const TITLES = { board: "Build board", inspections: "Inspections" } as const;
  * a second top-level surface, so a phone standing in a basement runs no WebGL, fetches no
  * three.js chunk, and holds no plan geometry in memory.
  */
-function age(at: number): string {
-  if (!at) return "";
-  const minutes = Math.round((Date.now() - at) / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`;
-}
-
 export function SiteApp() {
   const sitePage = useStore((s) => s.sitePage);
-  const loadSite = useStore((s) => s.loadSite);
   const stale = useStore((s) => s.siteStale);
   const cachedAt = useStore((s) => s.siteCachedAt);
   const error = useStore((s) => s.siteError);
   const dismiss = useStore((s) => s.dismissSiteError);
+  const choosing = useStore((s) => s.schedule === null && s.inspections === null
+    && s.siteSnapshots.length > 0);
+  const setSiteNav = useStore((s) => s.setSiteNav);
   // Both banners ride on BOTH pages. `checks_pending` was shipped end to end and rendered
   // by nothing: a board built between a rebuild and the check job shows every
   // finding-derived blocker as absent, which is the one wrong answer this surface must not
@@ -40,14 +35,17 @@ export function SiteApp() {
   const errors = useStore(
     (s) => (sitePage === "board" ? s.schedule?.errors : s.inspections?.errors) ?? []);
 
-  useEffect(() => { void loadSite(); }, [loadSite]);
+  // No load here: setSurface("site") already started one (route sync goes through it too).
+  // Back in Site by any route: the canvas chip has nothing left to do, and a scroll the
+  // detail did not consume (it runs its layout effect first) must not fire later.
+  useEffect(() => { setSiteNav({ siteReturn: null, siteRestoreScroll: null }); }, [setSiteNav]);
 
   return (
     <div className="site-app">
       <SiteAppBar title={TITLES[sitePage]} />
       {stale && (
         <p className="site-banner" role="status">
-          Offline snapshot from {age(cachedAt)} — nothing can be recorded until the engine
+          Offline snapshot from {syncAge(cachedAt)} — nothing can be recorded until the engine
           is back. {error ?? "The engine is not reachable."}
         </p>
       )}
@@ -79,7 +77,7 @@ export function SiteApp() {
         </p>
       )}
       <main className="site-main">
-        {sitePage === "board" ? <BuildBoard /> : <InspectionsList />}
+        {choosing ? <SnapshotChooser /> : sitePage === "board" ? <BuildBoard /> : <InspectionsList />}
       </main>
       <SiteNav />
     </div>

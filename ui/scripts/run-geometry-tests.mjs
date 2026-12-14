@@ -25,8 +25,11 @@ try {
   const { runEstimateGroupTests } = await server.ssrLoadModule("/src/model/estimateGroups.test.ts");
   const { runEstimateRowDetailTests } = await server.ssrLoadModule("/src/model/estimateRowDetail.test.ts");
   const { runPlanWarningTests, runSpaceLabelTests } = await server.ssrLoadModule("/src/model/planWarnings.test.ts");
+  const { runPlanChromeTests } = await server.ssrLoadModule("/src/model/planChrome.test.ts");
   const { runTransitionTests } = await server.ssrLoadModule("/src/model/transitions.test.ts");
   const { runTagIndexTests } = await server.ssrLoadModule("/src/model/tagIndex.test.ts");
+  const { runFindIndexTests } = await server.ssrLoadModule("/src/model/findIndex.test.ts");
+  const { runFindingNormalizerTests } = await server.ssrLoadModule("/src/model/findings.test.ts");
   const { runDetailStarTests } = await server.ssrLoadModule("/src/model/detailStar.test.ts");
   const { runVaporTests } = await server.ssrLoadModule("/src/model/vapor.test.ts");
   const { runProductTests } = await server.ssrLoadModule("/src/model/products.test.ts");
@@ -68,6 +71,7 @@ try {
   const { runPlaceableDragTests, runObjectDragMathTests } = await server.ssrLoadModule("/src/components/plan/objectDrag.test.ts");
   const { runStoreEventTests } = await server.ssrLoadModule("/src/state/storeEvents.test.ts");
   const { runHandoffTests } = await server.ssrLoadModule("/src/model/handoff.test.ts");
+  const { runReviewDecisionTests } = await server.ssrLoadModule("/src/model/reviewDecisions.test.ts");
   const { runAddFloorTests } = await server.ssrLoadModule("/src/model/addFloor.test.ts");
   const { runMutationQueueTests } = await server.ssrLoadModule("/src/state/mutationQueue.test.ts");
   const { runPendingTransformTests } = await server.ssrLoadModule("/src/state/pending.test.ts");
@@ -86,7 +90,7 @@ try {
   await runEngineeringCacheTests();
   runScheduleTests();
   runInspectionTests();
-  runSiteStoreTests();
+  await runSiteStoreTests();
   runRouteTests();
   runViewUrlTests();
   const { runDoorwayTests } = await server.ssrLoadModule("/src/three/builders/doorway.test.ts");
@@ -119,8 +123,11 @@ try {
   runEstimateRowDetailTests();
   runPlanWarningTests();
   runSpaceLabelTests();
+  runPlanChromeTests();
   runTransitionTests();
   runTagIndexTests();
+  runFindIndexTests();
+  runFindingNormalizerTests();
   runDetailStarTests();
   runVaporTests();
   runProductTests();
@@ -179,6 +186,7 @@ try {
   await runMutationQueueTests();
   await runPendingTransformTests();
   runHandoffTests();
+  runReviewDecisionTests();
   runAddFloorTests();
   runSheetGroupingTests();
   runNoteGroupingTests();

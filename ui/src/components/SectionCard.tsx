@@ -78,7 +78,7 @@ export function SectionCard({ layers, title, condensation }: {
   );
 }
 
-function CondensationPlot({ profile }: { profile: CondensationProfile }) {
+export function CondensationPlot({ profile }: { profile: CondensationProfile }) {
   if (profile.status === "unknown") {
     return <div className="muted" style={{ marginTop: 8 }}>Glaser: unknown — {profile.unknown_materials.join(", ")}</div>;
   }

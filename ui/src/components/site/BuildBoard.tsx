@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { currentMilestone, firstBlockerLabel, groupByMilestone }
   from "../../model/schedule";
+import { searchVisits } from "../../model/siteSearch";
 import { useStore } from "../../state/store";
 import { ActionList } from "./ActionList";
 import { DetailHost } from "./DetailHost";
@@ -19,11 +20,24 @@ const DOT: Record<string, string> = {
  */
 export function BuildBoard() {
   const schedule = useStore((s) => s.schedule);
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [milestoneFilter, setMilestoneFilter] = useState<string | null>(null);
+  // In the store (→ state/siteNav.ts), so a trip to the drawing comes back to this view.
+  const openSlug = useStore((s) => s.siteOpenVisit);
+  const expanded = useStore((s) => s.siteExpanded);
+  const milestoneFilter = useStore((s) => s.siteMilestoneFilter);
+  const query = useStore((s) => s.siteQuery);
+  const setSiteNav = useStore((s) => s.setSiteNav);
+  const setOpenSlug = (slug: string | null) =>
+    setSiteNav({ siteOpenVisit: slug, siteFocusItem: null });
+  // Stable, so a board re-render does not re-run the sheet's effects.
+  const closeVisit = useCallback(
+    () => setSiteNav({ siteOpenVisit: null, siteFocusItem: null }), [setSiteNav]);
+  const setExpanded = (id: string) => setSiteNav({ siteExpanded: id });
+  const setMilestoneFilter = (id: string | null) => setSiteNav({ siteMilestoneFilter: id });
 
   const groups = useMemo(() => groupByMilestone(schedule), [schedule]);
+  const hits = useMemo(() => searchVisits(schedule?.visits ?? [], query), [schedule, query]);
+  const milestoneLabel = (id: string) =>
+    schedule?.milestones.find((milestone) => milestone.id === id)?.label ?? id;
   const current = currentMilestone(schedule);
   const openVisit = schedule?.visits.find((visit) => visit.slug === openSlug) ?? null;
 
@@ -35,6 +49,34 @@ export function BuildBoard() {
     <div className="site-page">
       <ActionList onOpen={setOpenSlug} />
 
+      <input
+        type="search" className="site-input site-search" value={query}
+        placeholder="Find a visit, tag, sheet or checklist item"
+        aria-label="Search every milestone"
+        onChange={(e) => setSiteNav({ siteQuery: e.target.value })}
+      />
+      {query.trim() !== "" && (
+        <section className="site-section">
+          <h2 className="site-section-head">
+            {hits.length} match{hits.length === 1 ? "" : "es"} across milestones
+          </h2>
+          <ul className="site-list">
+            {hits.map(({ visit, why }) => (
+              <li key={visit.slug} className="site-list-item">
+                <span className={`site-dot ${DOT[visit.readiness] ?? ""}`} aria-hidden />
+                <button className="site-list-text" onClick={() => setOpenSlug(visit.slug)}>
+                  <span className="site-list-title">{visit.label}</span>
+                  <span className="site-list-support">
+                    {milestoneLabel(visit.milestone)} · {why}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {query.trim() === "" && <>
       <div className="site-chip-row" role="group" aria-label="Filter by milestone">
         <button
           className={`site-filter-chip${milestoneFilter === null ? " active" : ""}`}
@@ -132,6 +174,7 @@ export function BuildBoard() {
             </section>
           );
         })}
+      </>}
 
       {schedule.dropped_gates.length > 0 && (
         <details className="site-collapsed">
@@ -161,7 +204,7 @@ export function BuildBoard() {
       )}
 
       {openVisit && (
-        <DetailHost title={openVisit.label} onClose={() => setOpenSlug(null)}>
+        <DetailHost title={openVisit.label} onClose={closeVisit} key={openVisit.slug}>
           <VisitDetail visit={openVisit} />
         </DetailHost>
       )}

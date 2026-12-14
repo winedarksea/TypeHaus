@@ -2,7 +2,7 @@ import { useStore } from "../../state/store";
 import { useTheme, useDensity, type ThemePreference, type Density } from "../../theme/theme";
 import { promptInstall, type PwaState } from "../../pwa/register";
 import { Menu, type MenuSection } from "../ui/Menu";
-import { DOCUMENT_DESTINATIONS } from "./navigationConfig";
+import { compactMoreSections } from "./compactMoreSections";
 import type { IconName } from "../../icons/names";
 
 const DENSITIES: { id: Density; label: string; icon: IconName }[] = [
@@ -28,50 +28,13 @@ export function OverflowMenu({ pwa, compact = false }: { pwa: PwaState; compact?
   const { preference: themePreference, setPreference: setThemePreference } = useTheme();
   const { density, setDensity } = useDensity();
   const connected = useStore((s) => s.connected);
-  const engineReady = useStore((s) => s.engineReady);
-  const detailView = useStore((s) => s.detailView);
-  const setDetailView = useStore((s) => s.setDetailView);
-  const openDocuments = useStore((s) => s.openDocuments);
-  const setCommandPaletteOpen = useStore((s) => s.setCommandPaletteOpen);
-  const documentsTab = useStore((s) => s.documentsTab);
-  const undo = useStore((s) => s.undo);
-  const redo = useStore((s) => s.redo);
+  // Subscribed only so the phone's Project/Edit rows re-render when these change.
+  useStore((s) => [s.editing, s.offline, s.engineReady, s.tool, s.activePanel].join("|"));
+  useStore((s) => s.reviewChanges); // the Changes row's unreviewed badge
+  useStore((s) => s.reviewDecisions);
 
   const sections: MenuSection[] = [
-    // On a phone these are not overflow in the "rarely used" sense — they are the constant
-    // actions the bar no longer has room for, so they come first.
-    ...(compact
-      ? [
-          // Three items, not seven: the readers moved into the Documents hub's Reports tab,
-          // and a menu row is cheap enough to name each tab. This is the escape hatch for a
-          // viewport narrow enough that the bar is the only chrome left.
-          {
-            id: "documents",
-            label: "Read",
-            items: DOCUMENT_DESTINATIONS.map((doc) => ({
-              id: `documents-${doc.tab}`,
-              label: doc.label,
-              icon: doc.icon,
-              hint: doc.hint,
-              selected: detailView === "documents" && documentsTab === doc.tab,
-              onSelect: () => (detailView === "documents" && documentsTab === doc.tab
-                ? setDetailView("none") : openDocuments(doc.tab)),
-            })),
-          },
-          {
-            id: "actions",
-            label: "Edit",
-            items: [
-              { id: "undo", label: "Undo", icon: "undo" as IconName, disabled: !engineReady,
-                onSelect: () => { void undo(); } },
-              { id: "redo", label: "Redo", icon: "redo" as IconName, disabled: !engineReady,
-                onSelect: () => { void redo(); } },
-              { id: "search", label: "Command palette", icon: "search" as IconName,
-                onSelect: () => setCommandPaletteOpen(true) },
-            ],
-          },
-        ]
-      : []),
+    ...(compact ? compactMoreSections(useStore.getState()) : []),
     {
       id: "density",
       label: "Density",

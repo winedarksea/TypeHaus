@@ -1,6 +1,7 @@
 import { useStore } from "../state/store";
 import { Panel3D } from "./Panel3DLazy";
 import { Icon } from "../icons/Icon";
+import { useIsCompact } from "../hooks/useBreakpoint";
 
 // Floating synchronized 3D preview (Phase 10): a small 3D window over the 2D plan — the
 // recommended everyday mode. Selection, hover, level, and visibility already sync through the
@@ -10,8 +11,11 @@ export function Preview3D() {
   const open = useStore((s) => s.preview3DOpen);
   const setOpen = useStore((s) => s.setPreview3DOpen);
 
-  // Only meaningful as an overlay when the main stage is the 2D plan.
-  if (viewMode !== "2d") return null;
+  const isCompact = useIsCompact();
+
+  // Only meaningful as an overlay when the main stage is the 2D plan. Not on a phone: a 300px
+  // window covers most of the plan, and the header's 2D/3D switch already opens 3D.
+  if (viewMode !== "2d" || isCompact) return null;
 
   if (!open) {
     return (

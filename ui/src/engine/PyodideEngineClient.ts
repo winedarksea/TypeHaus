@@ -2,15 +2,15 @@ import { bootMark } from "./bootMarks";
 import { decodeModel } from "./decodeModel";
 import type { EngineeringCalculations } from "./engineeringTypes";
 // The offline EngineClient (→ 40 WP4.2; editing added in U9). Runs the engine in a pyodide Web
-// Worker; no server, no network after first load. Read/compute is fully supported — getModel,
-// getChecks, build, getArtifact("glb"). Editing (patchPlan/undo/redo) is served in-browser by
+// Worker; no server, no network after first load. Read/compute is fully supported — getModel
+// (findings ride on it), build, getArtifact("glb"). Editing (patchPlan/undo/redo) is served in-browser by
 // the pure-Python, libcst-free writeback backend, so the PWA is a real editor offline. Macros
 // (generative params/ logic) stay local-serve features. IFC export live-loads the packaged
 // extension tarball client-side (V6); until an ifcopenshell-wasm wheel is bundled it still
 // surfaces a clear "requires local install" degradation. This is the second implementation of
 // the same interface HttpEngineClient satisfies.
 
-import type { Finding, Model, RebarPayload } from "../model/types";
+import type { Model, RebarPayload } from "../model/types";
 import PyodideWorker from "./pyodide/worker?worker";
 import {
   type BuildResult,
@@ -43,6 +43,7 @@ import {
   type NewProjectResult,
   type ProjectInfo,
 } from "./EngineClient";
+import type { ReviewChangesPayload, ReviewIdentity } from "./reviewTypes";
 
 // A house loaded from disk via the File System Access API: relative path -> text content.
 export type HouseFiles = Record<string, string>;
@@ -157,11 +158,6 @@ export class PyodideEngineClient implements EngineClient {
     const bytes = await this.call<Uint8Array>("model");
     bootMark("modelFetch", performance.now() - t0);
     return decodeModel(bytes);
-  }
-
-  async getChecks(): Promise<Finding[]> {
-    await this.initialized;
-    return this.call<Finding[]>("checks");
   }
 
   async getEngineeringCalculations(): Promise<EngineeringCalculations> {
@@ -327,6 +323,20 @@ export class PyodideEngineClient implements EngineClient {
 
   newProject(_request: NewProjectRequest): Promise<NewProjectResult> {
     return Promise.reject(new OfflineUnsupported("Creating a house"));
+  }
+
+  // No baseline file offline, and no fake comparison in its place.
+  getReviewBaseline(): Promise<ReviewIdentity | null> {
+    return Promise.reject(new OfflineUnsupported("Change review"));
+  }
+  markReviewed(_request: { label?: string; note?: string }): Promise<ReviewIdentity> {
+    return Promise.reject(new OfflineUnsupported("Change review"));
+  }
+  clearReviewBaseline(): Promise<void> {
+    return Promise.reject(new OfflineUnsupported("Change review"));
+  }
+  getReviewChanges(): Promise<ReviewChangesPayload> {
+    return Promise.reject(new OfflineUnsupported("Change review"));
   }
 
   // --- Mutation surface: the pure-Python (libcst-free) writeback backend runs in-worker (U9).

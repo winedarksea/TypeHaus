@@ -15,6 +15,9 @@ export interface PlanWarningMarker {
   id: string; // the identifier a person can search for — a node tag where one exists
   code: string; // check-style code, so this reads like the findings it sits beside
   tier: Severity;
+  /** What the marker IS, drawn as its shape (not just its colour): a deliberate free end, an
+   *  unjoined one, or a junction the resolver could only approximate. */
+  kind: "intended_end" | "open_end" | "junction";
   title: string;
   message: string;
   position: Vec2;
@@ -25,17 +28,14 @@ export interface PlanWarningMarker {
 const OPEN_END_CODE = "plan.open_wall_end";
 const JUNCTION_FALLBACK_CODE = "plan.junction_diagnostic";
 
-// Findings address elements by uid, but a junction/node names authored *tags*, so both are
-// matched. Passing findings that already resolve elsewhere is harmless — the popover is the
-// only consumer and it is opened by an explicit click.
+// A junction/node names authored *tags* (which a node may have and no record does), a wall by
+// uid; a normalized finding carries both on its targets. Passing findings that already resolve
+// elsewhere is harmless — the popover is the only consumer and it is opened by an explicit click.
 export function findingsForElements(model: Model, tags: string[], uids: string[]): Finding[] {
   const wanted = new Set([...tags, ...uids]);
   if (wanted.size === 0) return [];
-  return model.findings.filter((finding) => {
-    if (finding.result === "pass") return false;
-    const referenced = [finding.element, ...(finding.elements ?? [])];
-    return referenced.some((value) => typeof value === "string" && wanted.has(value));
-  });
+  return model.findings.filter((finding) => finding.result !== "pass" && finding.targets
+    .some((target) => wanted.has(target.tag) || (target.uid !== null && wanted.has(target.uid))));
 }
 
 // The authored node record, when the plan has one at this point. A node that declares
@@ -75,6 +75,7 @@ export function openEndMarker(
     id,
     code: OPEN_END_CODE,
     tier: declared ? "info" : "warn",
+    kind: declared ? "intended_end" : "open_end",
     title: declared ? "Declared open wall end" : "Unjoined wall end",
     message: declared
       ? `${id} is authored with open_end = true, so this free end${where} is intentional. Nothing to fix.`
@@ -94,6 +95,7 @@ function junctionMarker(model: Model, junction: Junction): PlanWarningMarker {
     id: junction.node,
     code: JUNCTION_FALLBACK_CODE,
     tier: junction.supported ? "warn" : "error",
+    kind: "junction",
     title: `${junction.kind.toUpperCase()} junction fallback`,
     message: junction.diagnostic ?? "The resolver fell back to conservative geometry here.",
     position: junction.point,

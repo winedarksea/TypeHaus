@@ -66,7 +66,7 @@ export function LoadErrorBanner() {
   const errors = (model?.findings ?? []).filter((f) => f.severity === "error");
   // Keyed on the errors themselves, not the revision: every edit bumps the revision, and a
   // house mid-authoring carries the same code reds through dozens of them.
-  const signature = errors.map((f) => `${f.code ?? f.check_id}|${f.message}`).sort().join("\n");
+  const signature = errors.map((f) => `${f.check_id}|${f.message}`).sort().join("\n");
 
   useEffect(() => {
     if (errors.length === 0 || toasted.current === signature) return;

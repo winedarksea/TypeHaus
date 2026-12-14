@@ -3,7 +3,7 @@
 // in through `TapDeps`, so this module owns the routing (marker > wall > stair under the
 // select tool; snap/ortho under the wall and measure tools; placement popovers; the dimension
 // pick) and nothing else.
-import { resolveMeasurementPoint } from "./measurement";
+import { resolveMeasurement } from "./measurement";
 import type { MutableRefObject } from "react";
 import type { PlanWarningMarker } from "../../model/planWarnings";
 import type { Stair, Vec2, Wall } from "../../model/types";
@@ -13,12 +13,13 @@ import type { RoomMode, Selection, Tool } from "../../state/vocabulary";
 import { pointInPolygon } from "./OpeningShapes";
 import {
   HIT_PX, WARNING_MARKER_HIT_PX,
-  type DoorPopup, type MeasureDraft, type Placement, type RoomRectDraft, type WallAssemblyPopup, type WallDraft,
+  type DoorPopup, type MeasureDraft, type Placement, type RoomRectDraft, type WallDraft,
 } from "./canvasTypes";
 
 export interface TapDeps {
   tool: Tool;
   offline: boolean;
+  canEdit: boolean; // Edit mode (state/editMode.ts); setTool already refuses, this is the backstop
   scale: number; // view.scale, for screen-px hit tests
   placement: Placement | null;
   draft: WallDraft | null;
@@ -39,7 +40,6 @@ export interface TapDeps {
   setDraft: (draft: WallDraft | null) => void;
   setMeasure: (measure: MeasureDraft | null) => void;
   setDimWall: (wall: Wall | null) => void;
-  setWallAssemblyPopup: (popup: WallAssemblyPopup | null) => void;
   setWarningPopup: (popup: { marker: PlanWarningMarker; screen: Vec2 } | null) => void;
   setDoorPopup: (popup: DoorPopup | null) => void;
   setWindowPopup: (popup: DoorPopup | null) => void;
@@ -59,15 +59,19 @@ export interface TapDeps {
 
 export function dispatchTap(deps: TapDeps, world: Vec2, screen: Vec2): void {
   const {
-    tool, offline, scale, placement, draft, measure, measurementSnappingEnabled, shiftRef, wallsOnStorey, stairsOnStorey,
+    tool, offline, canEdit, scale, placement, draft, measure, measurementSnappingEnabled, shiftRef, wallsOnStorey, stairsOnStorey,
     warningMarkers, snapNodes, tolM, gridM, activeStorey, project, select, toast,
-    setPlacement, setDraft, setMeasure, setDimWall, setWallAssemblyPopup, setWarningPopup,
+    setPlacement, setDraft, setMeasure, setDimWall, setWarningPopup,
     setDoorPopup, setWindowPopup, commitWall, commitStair, placementType, commitPlaceable,
     openPlacementCatalog, roomMode, roomDraft, setRoomDraft, commitRoomRect,
   } = deps;
   if (placement) { setPlacement(null); return; }
-  // Measure is read-only (nothing is journaled), so it survives offline alongside select.
-  if (offline && tool !== "select" && tool !== "measure") { toast("Editing needs the server (offline)", "error"); return; }
+  // Measure is read-only (nothing is journaled), so it survives offline and outside Edit
+  // alongside select; every other tool authors and needs both.
+  if (tool !== "select" && tool !== "measure") {
+    if (offline) { toast("Editing needs the server (offline)", "error"); return; }
+    if (!canEdit) { toast("Turn on Edit to use this tool", "error"); return; }
+  }
   switch (tool) {
     case "select": {
       // Diagnostic markers win the tap. They sit on top of the walls they annotate, and the
@@ -79,7 +83,6 @@ export function dispatchTap(deps: TapDeps, world: Vec2, screen: Vec2): void {
       });
       if (markerHit) {
         setWarningPopup({ marker: markerHit, screen });
-        setWallAssemblyPopup(null);
         break;
       }
       setWarningPopup(null);
@@ -89,7 +92,6 @@ export function dispatchTap(deps: TapDeps, world: Vec2, screen: Vec2): void {
       const hit = nearestWallHit(wallsOnStorey, world);
       if (hit && hit.dist_m * scale < HIT_PX) {
         select("wall", hit.wall.uid);
-        setWallAssemblyPopup({ wallUid: hit.wall.uid, screen });
       } else {
         // Pointer capture on the viewport keeps pan/touch reliable but swallows the
         // per-<g> click on filled shapes, so stairs (unlike rooms/placeables, which run
@@ -97,12 +99,10 @@ export function dispatchTap(deps: TapDeps, world: Vec2, screen: Vec2): void {
         const stairHit = stairsOnStorey.find((stair) => pointInPolygon(world, stair.outline));
         if (stairHit) {
           select("stair", stairHit.uid);
-          setWallAssemblyPopup(null);
           setDoorPopup(null);
           setWindowPopup(null);
         } else {
           select(null, null);
-          setWallAssemblyPopup(null);
           setDoorPopup(null);
           setWindowPopup(null);
         }
@@ -168,11 +168,11 @@ export function dispatchTap(deps: TapDeps, world: Vec2, screen: Vec2): void {
     }
     case "measure": {
       const start = measure && !measure.end ? measure.start : null;
-      const point = resolveMeasurementPoint(world, {
+      const { point, snap } = resolveMeasurement(world, {
         snappingEnabled: measurementSnappingEnabled, nodes: snapNodes, toleranceM: tolM,
         gridM, start, shiftPressed: shiftRef.current,
       });
-      setMeasure(start ? { start, end: point } : { start: point, end: null });
+      setMeasure(start ? { ...measure!, end: point, endSnap: snap } : { start: point, end: null, startSnap: snap });
       break;
     }
   }

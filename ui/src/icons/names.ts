@@ -27,6 +27,7 @@ export type IconName =
   | "framing"
   | "duplicate"
   | "delete"
+  | "edit"
   // Top bar
   | "undo"
   | "redo"

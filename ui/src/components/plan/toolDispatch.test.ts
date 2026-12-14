@@ -18,14 +18,14 @@ function harness(opts: { shift?: boolean; gridM?: number | null; offline?: boole
   const noop = () => {};
   const tap = (world: Vec2) => {
     const deps = {
-      tool: "measure", offline: opts.offline ?? false, scale: 100, placement: null, draft: null,
+      tool: "measure", offline: opts.offline ?? false, canEdit: true, scale: 100, placement: null, draft: null,
       measure: state.measure, measurementSnappingEnabled: snappingEnabled, shiftRef, wallsOnStorey: [], stairsOnStorey: [],
       warningMarkers: [], snapNodes, tolM: 0.2,
       gridM: opts.gridM === undefined ? null : opts.gridM, activeStorey: "L1",
       project: (p: Vec2) => p, select: noop, toast: noop,
       setPlacement: noop, setDraft: noop,
       setMeasure: (m: MeasureDraft | null) => { state.measure = m; },
-      setDimWall: noop, setWallAssemblyPopup: noop, setWarningPopup: noop,
+      setDimWall: noop, setWarningPopup: noop,
       setDoorPopup: noop, setWindowPopup: noop,
       commitWall: async () => {}, commitStair: async () => {},
     } as unknown as TapDeps;
@@ -55,11 +55,11 @@ function placeableHarness(placementType: string | null) {
   const log = { placed: [] as Vec2[], catalogOpened: 0, toasts: [] as string[] };
   const noop = () => {};
   const deps = {
-    tool: "placeable", offline: false, scale: 100, placement: null, draft: null, measure: null,
+    tool: "placeable", offline: false, canEdit: true, scale: 100, placement: null, draft: null, measure: null,
     shiftRef: { current: false }, wallsOnStorey: [], stairsOnStorey: [], warningMarkers: [],
     snapNodes: new Map(), tolM: 0.2, gridM: null, activeStorey: "main", project: (p: Vec2) => p,
     select: noop, toast: (message: string) => { log.toasts.push(message); },
-    setPlacement: noop, setDraft: noop, setMeasure: noop, setDimWall: noop, setWallAssemblyPopup: noop,
+    setPlacement: noop, setDraft: noop, setMeasure: noop, setDimWall: noop,
     setWarningPopup: noop, setDoorPopup: noop, setWindowPopup: noop,
     commitWall: async () => {}, commitStair: async () => {},
     placementType,
@@ -91,11 +91,11 @@ function roomHarness(roomMode: "rect" | "claim") {
   const state: { roomDraft: RoomRectDraft | null } = { roomDraft: null };
   const noop = () => {};
   const tap = (world: Vec2) => dispatchTap({
-    tool: "room", offline: false, scale: 100, placement: null, draft: null, measure: null,
+    tool: "room", offline: false, canEdit: true, scale: 100, placement: null, draft: null, measure: null,
     shiftRef: { current: false }, wallsOnStorey: [], stairsOnStorey: [], warningMarkers: [],
     snapNodes: new Map(), tolM: 0.2, gridM: 1, activeStorey: "main", project: (p: Vec2) => p,
     select: noop, toast: noop, setPlacement: (p: unknown) => { if (p) log.placements.push(p); },
-    setDraft: noop, setMeasure: noop, setDimWall: noop, setWallAssemblyPopup: noop,
+    setDraft: noop, setMeasure: noop, setDimWall: noop,
     setWarningPopup: noop, setDoorPopup: noop, setWindowPopup: noop,
     commitWall: async () => {}, commitStair: async () => {},
     roomMode, roomDraft: state.roomDraft,

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useStore } from "../state/store";
+import { useCanEdit } from "../hooks/useCanEdit";
 import type { DetailIndexEntry, DetailPayload } from "../engine/EngineClient";
 import { DetailCanvas } from "./DetailCanvas";
 import {
@@ -31,6 +32,8 @@ export function DetailViewer({ initialKey, onClose }: { initialKey?: string | nu
   const runMacro = useStore((s) => s.runMacro);
   const model = useStore((s) => s.model);
   const toast = useStore((s) => s.toast);
+  // Dragging, adding and appending write the house: Edit mode only; reading is not.
+  const canEdit = useCanEdit();
   // Refetch the drawing after any patch: a committed annotation drag bumps the revision, and
   // the fresh payload carries the persisted (anchor-relative) offset.
   const revision = useStore((s) => s.model?.revision);
@@ -121,7 +124,7 @@ export function DetailViewer({ initialKey, onClose }: { initialKey?: string | nu
   // printed sheet, not a drawn callout — so no rebuild/refetch of the scene is needed; the
   // server returns the updated markdown and we patch it into the current payload.
   const appendNote = async (text: string): Promise<boolean> => {
-    if (!selectedKey) return false;
+    if (!selectedKey || !canEdit) return false;
     try {
       const md = await client.appendDetailNote(selectedKey, text);
       setPayload((p) => (p ? { ...p, notes_markdown: md } : p));
@@ -191,13 +194,13 @@ export function DetailViewer({ initialKey, onClose }: { initialKey?: string | nu
         <div style={{ flex: 1, display: "flex", flexDirection: "column", paddingLeft: 8, minWidth: 0 }}>
           <div style={{ flex: 1, minHeight: 0 }}>
             {loading && !payload && <div className="muted">Rendering…</div>}
-            {payload && <DetailCanvas payload={payload} onMoveAnnotation={moveAnnotation} />}
+            {payload && <DetailCanvas payload={payload} onMoveAnnotation={canEdit ? moveAnnotation : undefined} />}
           </div>
-          {payload && <AddAnnotationBar anchor={anchor} onAdd={addAnnotation} />}
+          {payload && canEdit && <AddAnnotationBar anchor={anchor} onAdd={addAnnotation} />}
           {payload && <AnnotationsPanel payload={payload} />}
         </div>
 
-        {payload && <NotesPanel payload={payload} onAppend={appendNote} />}
+        {payload && <NotesPanel payload={payload} onAppend={canEdit ? appendNote : undefined} />}
       </div>
     </div>,
     document.body,
@@ -304,7 +307,8 @@ function NotesPanel({
   onAppend,
 }: {
   payload: DetailPayload;
-  onAppend: (text: string) => Promise<boolean>;
+  /** Absent outside Edit mode: the notes read, the append row is not offered. */
+  onAppend?: (text: string) => Promise<boolean>;
 }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -312,7 +316,7 @@ function NotesPanel({
 
   const submit = async () => {
     const trimmed = text.trim();
-    if (!trimmed || busy) return;
+    if (!trimmed || busy || !onAppend) return;
     setBusy(true);
     const ok = await onAppend(trimmed);
     setBusy(false);
@@ -347,7 +351,7 @@ function NotesPanel({
           ),
         )}
       </div>
-      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+      {onAppend && <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
         <input
           style={{ flex: 1 }}
           placeholder={payload.notes ? "Add construction note…" : "This detail has no notes file"}
@@ -360,7 +364,7 @@ function NotesPanel({
         <button className="btn" disabled={!payload.notes || busy || !text.trim()} onClick={() => void submit()}>
           {busy ? "Adding…" : "Add"}
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

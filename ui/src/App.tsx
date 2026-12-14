@@ -8,6 +8,7 @@ import { NavigationRail } from "./components/shell/NavigationRail";
 import { BottomNav } from "./components/shell/BottomNav";
 import { PanelHost } from "./components/shell/PanelHost";
 import { StatusRail } from "./components/shell/StatusRail";
+import { SiteReturnChip } from "./components/site/SiteReturnChip";
 import { ContextBar } from "./components/ContextBar";
 import { CommandPalette } from "./components/CommandPalette";
 import { Workbench } from "./components/Workbench";
@@ -18,9 +19,12 @@ import { Panel3D, preloadPanel3D, preloadPanel3DWhenIdle } from "./components/Pa
 import { Loading3D } from "./components/Loading3D";
 import { parseViewParams } from "./state/viewUrl";
 import { Inspector } from "./components/Inspector";
-import { ConflictBanner, EngineStaleBanner, LoadErrorBanner } from "./components/ConflictBanner";
+import { BannerStack } from "./components/BannerStack";
+import { ReviewNotice } from "./components/review/ReviewNotice";
 import { ExtentsHUD } from "./components/ExtentsHUD";
 import { Toasts } from "./components/Toasts";
+import { canEditNow, useEditToolGuard } from "./hooks/useCanEdit";
+import { canEnterEdit } from "./state/editMode";
 import { ReaderErrorBoundary } from "./components/ReaderErrorBoundary";
 
 // The readers are full-screen, opened one at a time from a menu, and none of them is on the
@@ -59,8 +63,9 @@ const DocumentsView = lazy(() => import("./components/documents/DocumentsView")
 const SiteApp = lazy(() => import("./components/site/SiteApp")
   .then((m) => ({ default: m.SiteApp })));
 
-// Interaction-state label shown near the top-left canvas corner (Phase 2).
-function interactionLabel(tool: string, subOperation: boolean): string {
+// The armed-tool badge. Select is the resting state and gets none: an idle "SELECT" only
+// covered the level control (plans/frontend-design-review.md, visual direction).
+function interactionLabel(tool: string, subOperation: boolean): string | null {
   switch (tool) {
     case "wall":
       return subOperation ? "DRAW WALL — chaining" : "DRAW WALL";
@@ -70,10 +75,14 @@ function interactionLabel(tool: string, subOperation: boolean): string {
       return "PLACE COMPONENT";
     case "room":
       return "CLAIM ROOM";
+    case "stair":
+      return "DRAW STAIR";
     case "dimension":
+      return "RESIZE WALL";
+    case "measure":
       return "MEASURE";
     default:
-      return "SELECT";
+      return null;
   }
 }
 
@@ -102,6 +111,7 @@ export function App() {
   const setActivePanel = useStore((s) => s.setActivePanel);
 
   const isCompact = useIsCompact();
+  useEditToolGuard();
   const setViewMode = useStore((s) => s.setViewMode);
   const surface = useStore((s) => s.surface);
 
@@ -143,10 +153,18 @@ export function App() {
         e.preventDefault();
         setCommandPaletteOpen(!useStore.getState().commandPaletteOpen);
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+        // A field's own undo wins while typing; the model's history is an Edit-mode action.
+        if (typing || !canEditNow()) return;
         e.preventDefault();
-        if (!useStore.getState().engineReady) return;
         if (e.shiftKey) void redo();
         else void undo();
+      } else if ((e.key === "e" || e.key === "E") && !typing && !e.repeat && !e.metaKey && !e.ctrlKey
+          && !e.altKey && !(target?.isContentEditable)) {
+        // Held keys and keys meant for Find's results never flip the mode.
+        const s = useStore.getState();
+        if (s.surface !== "site" && !s.commandPaletteOpen && (s.editing || canEnterEdit(s))) {
+          s.setEditing(!s.editing);
+        }
       } else if (e.key === "Escape" && !typing) {
         // Predictable Esc hierarchy (Phase 2): close reader → close a docked panel →
         // cancel sub-op → exit tool → clear selection. Canvas2D independently clears its
@@ -157,7 +175,7 @@ export function App() {
         // deliberately not in the chain — it is a work list you keep open while fixing what
         // it names, which is exactly the case the other two panels are not.
         if (useStore.getState().detailView !== "none") {
-          setDetailView("none");
+          useStore.getState().closeReader(); // honours the reader's return target
         } else if (activePanel === "views" || activePanel === "project") {
           setActivePanel(null);
         } else if (subOperation) {
@@ -224,10 +242,6 @@ export function App() {
               ) : (
                 <Canvas2D />
               )}
-              <ConflictBanner />
-              <EngineStaleBanner />
-              <LoadErrorBanner />
-              {engineBanner}
               <ExtentsHUD />
             </div>
           )}
@@ -238,25 +252,28 @@ export function App() {
               {model ? <Panel3D /> : error ? <div className="muted" style={{ padding: 24 }}>
                 Engine startup failed: {error} <button className="btn" onClick={() => void retryEngine()}>Retry engine</button>
               </div> : <Loading3D label="Loading model…" />}
-              {viewMode === "3d" && engineBanner}
             </div>
           )}
         </div>
+        <BannerStack>{engineBanner}<ReviewNotice /></BannerStack>
       </div>
 
       <TopBar pwa={pwa} />
 
       {isCompact ? <BottomNav /> : <NavigationRail />}
       <ContextBar />
-      <div className="interaction-state" aria-live="polite">
-        {interactionLabel(tool, subOperation)}
-      </div>
+      {interactionLabel(tool, subOperation) && (
+        <div className="interaction-state" aria-live="polite">
+          {interactionLabel(tool, subOperation)}
+        </div>
+      )}
       <LensBar />
       <Preview3D />
       <PanelHost />
       <Inspector />
 
       <StatusRail />
+      <SiteReturnChip />
 
       {/* Nothing to show while a reader's chunk arrives: the canvas behind it is still the
           screen, and a spinner over it would read as the canvas breaking. */}

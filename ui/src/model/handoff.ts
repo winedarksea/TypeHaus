@@ -13,9 +13,7 @@ const MAX_LISTED_CHECKS = 12;
 // Checks whose FAIL the router can propose a fix for (`haus route --unconnected`).
 const ROUTABLE_CHECKS = ["mep.fixture_drain_reach"];
 
-function checkId(finding: Finding): string {
-  return finding.code ?? (typeof finding.check_id === "string" ? finding.check_id : "");
-}
+const checkId = (finding: Finding): string => finding.check_id;
 
 function tagList(tags: string[]): string {
   return tags.length ? tags.map((tag) => `\`${tag}\``).join(", ") : "—";
@@ -51,7 +49,10 @@ export function buildHandoff(
   const fails = model.findings.filter((f) => f.result === "fail");
   const unknowns = model.findings.filter((f) => f.result === "unknown");
   const errorIds = [...new Set(errors.map(checkId).filter(Boolean))].sort();
-  lines.push("", "## Checks", "", `- ERROR ${errors.length} · FAIL ${fails.length} · UNKNOWN ${unknowns.length}`);
+  lines.push("", "## Checks", "");
+  // A partial run must not read as the house's state: say so before the counts.
+  if (model.checksPending) lines.push(`- Checking · ${model.findings.length} findings so far — counts below are partial`);
+  lines.push(`- ERROR ${errors.length} · FAIL ${fails.length} · UNKNOWN ${unknowns.length}`);
   if (errorIds.length) {
     const shown = errorIds.slice(0, MAX_LISTED_CHECKS).map((id) => `\`${id}\``).join(", ");
     const more = errorIds.length > MAX_LISTED_CHECKS ? ` and ${errorIds.length - MAX_LISTED_CHECKS} more` : "";

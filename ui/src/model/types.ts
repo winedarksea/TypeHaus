@@ -1,4 +1,5 @@
 import type { DoorwayAssembly } from "./doorway";
+import type { SelectionKind } from "../state/vocabulary";
 // TypeScript mirror of the server's model.json contract (→ 20 §model.json,
 // server/model_json.py). All geometry is canonical SI meters; the UI is a pure view
 // over this document and never re-measures geometry (→ 21b: every number derives from
@@ -2091,18 +2092,37 @@ export type Severity = "error" | "warn" | "info";
 // condition the rule governs does not exist in this building.
 export type CheckResult = "pass" | "fail" | "unknown" | "not_applicable" | "advisory";
 
-export interface Finding {
-  // The checks framework's Finding (→ 12 §Checks). Fields are permissive because
-  // different check families carry different metadata; the UI reads the common ones.
-  code?: string;
-  severity: Severity;
+// What the engine sends (typehaus/findings.py `Finding.model_dump`): GET /model, GET /checks
+// and the WS "checks" push all carry this shape. Read it only through model/findings.ts.
+export interface WireFinding {
+  severity: "error" | "warn";
+  check_id: string;
   message: string;
-  element?: string | null;
-  elements?: string[];
-  file?: string | null;
-  line?: number | null;
+  element_tags?: string[];
+  code_ref?: string | null;
+  source_loc?: { file: string; line: number; column?: number } | null;
+  fix_hint?: string | null;
   result?: CheckResult;
-  [k: string]: unknown;
+  authority?: "prescriptive" | "engineered";
+  engineering_item?: string | null;
+}
+
+/** One element a finding names, resolved through the tag index. `uid` null = no record. */
+export interface FindingTarget {
+  tag: string;
+  uid: string | null;
+  kind: SelectionKind | null; // null: a record the locator cannot select (PV module, light run)
+  storey: string | null;
+  label: string; // the type or occupancy name ("Smoke alarm"), else the family and tag
+}
+
+// A finding as the store holds it, normalized once where payloads enter (model/findings.ts).
+export interface Finding extends WireFinding {
+  element_tags: string[];
+  targets: FindingTarget[];
+  advisory: boolean; // result === "advisory": the third count, whatever the severity
+  tier: Severity; // the drawer's group: error, warn, or "info" for an advisory
+  key: string; // stable across revisions, for locally persisted dispositions
 }
 
 export interface Model {

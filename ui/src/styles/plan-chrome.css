@@ -1,0 +1,146 @@
+/* Plan chrome and Views drawer, per plans/frontend-design-review.md "Visual direction": one
+   level selector, zoom + Fit grouped clear of the bars, flat hairline toolbars, 12–13px
+   navigation, 14px+ body, 18–22px tabular readouts, 48px field targets on touch. Its own file
+   because shell.css is past the 500-line budget; last in the cascade. */
+
+/* ── Level selector ─────────────────────────────────────────────────────── */
+.level-tabs .seg-btn {
+  min-height: calc(var(--hit) - 4px);
+  padding: 0 14px;
+  font-size: var(--text-sm);
+  background: var(--md-surface-container);
+}
+.level-tabs .seg-btn.active { font-weight: 600; }
+
+/* Phone: one large, named control. The caption keeps it a *level* picker at a glance. */
+.level-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--hit-field);
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--chrome-hairline);
+  border-radius: var(--radius-menu);
+  background: var(--md-surface-container);
+  color: var(--line);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.level-select select {
+  min-height: calc(var(--hit-field) - 8px);
+  min-width: 9em;
+  border: 0;
+  background: var(--control-selected-bg);
+  color: var(--control-selected-fg);
+  border-radius: var(--radius-input);
+  padding: 0 10px;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── Zoom + Fit ─────────────────────────────────────────────────────────── */
+.zoom-controls { gap: 0; padding: 0; overflow: hidden; }
+.zoom-controls .seg-btn {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* Hairlines between the three, not three bordered cards. */
+.zoom-controls .seg-btn + .seg-btn { border-top: 1px solid var(--chrome-hairline); }
+.zoom-fit { font-size: var(--text-xs); font-weight: 600; }
+
+/* ── Extents card: the numbers are the point ────────────────────────────── */
+.extents-hud { display: grid; gap: 2px; }
+.extents-hud-title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--line);
+}
+.extents-hud-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.extents-hud-row .k { font-size: var(--text-xs); color: var(--line); }
+.extents-hud-value {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── Sun card (opened from Views) ───────────────────────────────────────── */
+.sun-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.sun-card-title { font-weight: 600; font-size: var(--text-sm); }
+
+/* ── Views drawer ───────────────────────────────────────────────────────── */
+.views-panel { font-size: var(--text-md); }
+.views-panel .views-hint { font-size: var(--text-xs); }
+.views-summary {
+  margin: 4px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--chrome-hairline);
+  color: var(--line);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.views-disciplines { margin-top: 12px; border-top: 1px solid var(--chrome-hairline); }
+.views-expander-summary {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--line);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.views-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.views-field select { flex: 0 1 60%; min-height: var(--hit); }
+.views-toggles { gap: 6px; }
+
+/* ── Rail density at laptop/tablet heights ─────────────────────────────────
+   At 1024×768 the reading zone plus Changes left the Edit tools ~77px. A shorter indicator
+   and tighter padding keep 12px labels and leave room for three tools before it scrolls. */
+@media (max-height: 860px) {
+  .nav-rail { padding: 4px 0; gap: 0; }
+  .nav-rail .rail-item { padding: 2px 0 3px; gap: 1px; }
+  .nav-rail .rail-indicator { height: 26px; }
+  .nav-rail .rail-primary .rail-indicator { height: 34px; width: 52px; }
+  .nav-rail .rail-divider { margin: 4px 0; }
+}
+
+/* ── Phone ──────────────────────────────────────────────────────────────── */
+@media (max-width: 679px) {
+  /* Field actions take 48px targets regardless of the stored density. */
+  .canvas-nav-controls .seg-btn,
+  .canvas-nav-controls .btn {
+    min-width: var(--hit-field);
+    min-height: var(--hit-field);
+  }
+  /* Zoom/Fit sits inside the usable canvas: above the bottom bar, right edge, clear of the
+     extents card on the left. */
+  .canvas-nav-controls.side {
+    bottom: calc(var(--bottomnav-h) + var(--safe-b) + var(--gutter));
+    right: calc(var(--gutter) + var(--safe-r));
+  }
+  /* canvas.css's .hud bottom (status rail) loads after shell.css's phone rule, so the card
+     sat under the bottom bar; restate it here, last in the cascade. */
+  .extents-hud {
+    bottom: calc(var(--bottomnav-h) + var(--safe-b) + var(--gutter));
+    max-width: calc(100% - var(--hit-field) - 4 * var(--gutter));
+  }
+  .extents-hud-value { font-size: var(--text-lg); }
+}

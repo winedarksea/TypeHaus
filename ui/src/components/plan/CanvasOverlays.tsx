@@ -6,16 +6,16 @@ import { formatFtIn, openingStartFromCenter, wallLength } from "../../model/geom
 import type { RefObject } from "react";
 import type { Vec2, Wall } from "../../model/types";
 import { useStore } from "../../state/store";
+import { useCanEdit } from "../../hooks/useCanEdit";
 import { DoorSettingsPopover } from "../DoorSettingsPopover";
 import { WindowSettingsPopover } from "../WindowSettingsPopover";
 import { FtInKeypad } from "../FtInKeypad";
 import { PlacementPopover } from "../PlacementPopover";
 import { PlanWarningPopover } from "../PlanWarningPopover";
 import type { PlanWarningMarker } from "../../model/planWarnings";
-import { WallAssemblyPopupCard } from "./WallShapes";
 import { hostStorey } from "./OpeningShapes";
 import type {
-  DoorPopup, LengthEntry, Pending, Placement, WallAssemblyPopup,
+  DoorPopup, LengthEntry, Pending, Placement,
 } from "./canvasTypes";
 
 export function CanvasOverlays(props: {
@@ -35,9 +35,6 @@ export function CanvasOverlays(props: {
   placement: Placement | null;
   setPlacement: (placement: Placement | null) => void;
   hintFile: string | undefined;
-  wallAssemblyPopup: WallAssemblyPopup | null;
-  setWallAssemblyPopup: (popup: WallAssemblyPopup | null) => void;
-  popupWall: Wall | null;
   warningPopup: { marker: PlanWarningMarker; screen: Vec2 } | null;
   setWarningPopup: (popup: { marker: PlanWarningMarker; screen: Vec2 } | null) => void;
   ctxMenu: { x: number; y: number } | null;
@@ -46,7 +43,7 @@ export function CanvasOverlays(props: {
   const {
     svgRef, pending, setPending, doorPopup, setDoorPopup, windowPopup, setWindowPopup,
     dimWall, setDimWall, onCommitDim, lengthEntry, setLengthEntry, onCommitWall,
-    placement, setPlacement, hintFile, wallAssemblyPopup, setWallAssemblyPopup, popupWall,
+    placement, setPlacement, hintFile,
     warningPopup, setWarningPopup, ctxMenu, setCtxMenu,
   } = props;
   const model = useStore((s) => s.model)!;
@@ -58,7 +55,7 @@ export function CanvasOverlays(props: {
   const runMacro = useStore((s) => s.runMacro);
   const deleteSelection = useStore((s) => s.deleteSelection);
   const duplicateSelection = useStore((s) => s.duplicateSelection);
-  const offline = useStore((s) => s.offline);
+  const canEdit = useCanEdit(); // the menu's writes are Edit-mode only, like their keys
   const toast = useStore((s) => s.toast);
 
   // Opening driven-dimension edit (double-click an opening).
@@ -161,14 +158,6 @@ export function CanvasOverlays(props: {
           onClose={() => setPlacement(null)}
         />
       )}
-      {wallAssemblyPopup && popupWall && (
-        <WallAssemblyPopupCard
-          wall={popupWall}
-          screen={wallAssemblyPopup.screen}
-          viewport={svgRef.current?.getBoundingClientRect() ?? null}
-          onClose={() => setWallAssemblyPopup(null)}
-        />
-      )}
       {warningPopup && (
         <PlanWarningPopover
           marker={warningPopup.marker}
@@ -184,10 +173,10 @@ export function CanvasOverlays(props: {
             {selection.uid ? (
               <>
                 <button role="menuitem" onClick={() => { select(null, null); setCtxMenu(null); }}>Deselect</button>
-                {!offline && (selection.kind === "opening" || selection.kind === "canvas_object") && (
+                {canEdit && (selection.kind === "opening" || selection.kind === "canvas_object") && (
                   <button role="menuitem" onClick={() => { void duplicateSelection(); setCtxMenu(null); }}>Duplicate</button>
                 )}
-                {!offline && (
+                {canEdit && (
                   <button role="menuitem" className="ctx-danger" onClick={() => { void deleteSelection(); setCtxMenu(null); }}>Delete</button>
                 )}
               </>

@@ -65,6 +65,8 @@ try {
   await navigate(session, `${base}/`);
   await evaluate(session, `window.__errs = []; addEventListener("error", (e) => __errs.push(String(e.message))); return 1;`);
   await waitFor(session, `return !!${S}.model && !!document.querySelector("svg.canvas-svg")`, 60_000, "model");
+  // Review is the default; every scenario here writes, so enter Edit mode once.
+  await waitFor(session, `const s = ${S}; s.setEditing(true); return s.editing;`, 30_000, "edit mode");
   // 40 px/m puts the 36' x 12' layout left of centre, clear of the inspector a selection opens.
   await evaluate(session, `const s = ${S}; s.setActiveStorey("main");
     const r = document.querySelector("svg.canvas-svg").getBoundingClientRect();

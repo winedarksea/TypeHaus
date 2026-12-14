@@ -4,7 +4,7 @@ import type { EngineeringCalculations } from "./engineeringTypes";
 // HttpEngineClient; a PyodideEngineClient (in-browser engine in a Web Worker) can slot in
 // for the offline PWA (→ 40) without touching any editor code.
 
-import type { Finding, Model, RebarPayload } from "../model/types";
+import type { Model, RebarPayload, WireFinding } from "../model/types";
 // The site surface's payloads. They live in model/scheduleTypes.ts rather than here
 // because that file is the frozen contract the engine was built against, and it deliberately
 // imports nothing.
@@ -22,6 +22,7 @@ import type {
   AddStoreyRequest, AddStoreyResult, NewProjectRequest, NewProjectResult, ProjectInfo,
 } from "./projectTypes";
 export type { AddStoreyRequest, AddStoreyResult, NewProjectRequest, NewProjectResult, ProjectInfo };
+import type { ReviewChangesPayload, ReviewIdentity } from "./reviewTypes"; // docs/review-baseline-format.md
 
 // A patch op mirrors the server's PatchOp (source/ops.py): element-level and flat.
 // `fields` carry authored-unit strings ("12'-6\"") and plain scalars; the server encodes
@@ -102,14 +103,16 @@ export type EngineEvent =
   | { type: "build"; revision: string }
   | { type: "undo"; revision: string; undo: number; redo: number }
   | { type: "redo"; revision: string; undo: number; redo: number }
-  | { type: "file-changed"; revision: string; ok: boolean }
+  // origin: watcher = "external"; this server's own POST/PUT = "request"; absent on older servers
+  | { type: "file-changed"; revision: string; ok: boolean; origin?: "external" | "request" | "writeback" }
   // A queued source writeback failed; the server reverted to source truth, so the edit the
   // user already saw applied is gone. Detail is the engine's WritebackError message.
   | { type: "writeback-failed"; revision: string; detail: string }
   // The source writeback queue drained: every accepted edit is on disk.
   | { type: "saved"; revision: string }
   // The background check tier landed for `revision`.
-  | { type: "checks"; revision: string; ok: boolean; findings: Finding[] };
+  | { type: "checks"; revision: string; ok: boolean; findings: WireFinding[] }
+  | { type: "review-baseline"; baseline_id: string | null }; // marked or cleared
 
 export type EngineArtifact = "ifc" | "glb" | "permit_pdf";
 
@@ -414,7 +417,6 @@ export interface MacroResult extends PatchResult {
 
 export interface EngineClient {
   getModel(): Promise<Model>;
-  getChecks(): Promise<Finding[]>;
   getEngineeringCalculations(): Promise<EngineeringCalculations>;
   // Transition details — read-only scene JSON, rendered client-side (→ 11b).
   getDetailIndex(): Promise<DetailIndexEntry[]>;
@@ -473,6 +475,10 @@ export interface EngineClient {
   addStorey(request: AddStoreyRequest): Promise<AddStoreyResult>;
   // Scaffolds a house into a new/empty directory; the server keeps serving this one.
   newProject(request: NewProjectRequest): Promise<NewProjectResult>;
+  getReviewBaseline(): Promise<ReviewIdentity | null>; // review loop: OfflineUnsupported offline
+  markReviewed(request: { label?: string; note?: string }): Promise<ReviewIdentity>;
+  clearReviewBaseline(): Promise<void>;
+  getReviewChanges(): Promise<ReviewChangesPayload>;
   // Subscribe to server push; returns an unsubscribe function.
   events(onEvent: (e: EngineEvent) => void, onStatus?: (up: boolean) => void): () => void;
 }

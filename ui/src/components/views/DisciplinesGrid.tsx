@@ -11,13 +11,14 @@ import { useStore } from "../../state/store";
 import type { Trade } from "../../state/vocabulary";
 import { TRADE_SURFACES } from "../../model/visibility";
 import {
-  ALL_VISIBILITY_KEYS, baseTrade, expandRolePreset, groupState, ROLE_PRESETS, TRADE_GROUPS,
+  ALL_VISIBILITY_KEYS, baseTrade, defaultVisibleTrades, expandRolePreset, groupState, ROLE_PRESETS, TRADE_GROUPS,
   type VisibilityKey, visibilityKeyLabel, visibilityKeysOf, type VisibleTrades,
   visibilityState,
 } from "../../model/tradeVisibility";
 import { FLASHING_FACETS } from "../../model/visibilityFacets";
 import { TriStateCheckbox } from "../ui/TriStateCheckbox";
 import { Icon } from "../../icons/Icon";
+import { visibilitySummary } from "../../model/visibilitySummary";
 
 export function roleMatches(role: string, visible: VisibleTrades): boolean {
   const wanted = new Set<VisibilityKey>(expandRolePreset(ROLE_PRESETS[role]));
@@ -38,9 +39,11 @@ export function DisciplinesGrid({ viewMode }: { viewMode: "2d" | "split" | "3d" 
   const setTradeVisible = useStore((s) => s.setTradeVisible);
   const setTradesVisible = useStore((s) => s.setTradesVisible);
   const showOnlyTrades = useStore((s) => s.showOnlyTrades);
-  const showEverything = useStore((s) => s.showEverything);
   const setViewMode = useStore((s) => s.setViewMode);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  // The rows are a refinement, not the first thing a reader needs: presets and saved views
+  // come first, and the per-trade rows open on demand.
+  const [rowsOpen, setRowsOpen] = useState(false);
   const flashingState = visibilityState(FLASHING_FACETS, visibleTrades);
 
   const toggleExpanded = (id: string) => setExpanded((prev) => {
@@ -50,8 +53,14 @@ export function DisciplinesGrid({ viewMode }: { viewMode: "2d" | "split" | "3d" 
   });
 
   return (
-    <>
-      <h3>Disciplines</h3>
+    <section className="views-disciplines">
+      <button type="button" className="drawer-section-toggle views-expander" aria-expanded={rowsOpen}
+        onClick={() => setRowsOpen(!rowsOpen)}>
+        <Icon name={rowsOpen ? "chevron-down" : "chevron-right"} size={16} className="chev" />
+        <span className="drawer-section-title">Disciplines</span>
+        <span className="views-expander-summary">{visibilitySummary(visibleTrades)}</span>
+      </button>
+      {rowsOpen && <>
       <div className={`trade-chip${flashingState === "off" ? "" : " on"}`}>
         <TriStateCheckbox state={flashingState} label="Flashing"
           onChange={(checked) => setTradesVisible(FLASHING_FACETS, checked)} />
@@ -123,21 +132,42 @@ export function DisciplinesGrid({ viewMode }: { viewMode: "2d" | "split" | "3d" 
       {viewMode === "2d" && (
         <div className="muted views-hint">Trades marked 3D have no plan geometry to hide.</div>
       )}
+      </>}
+    </section>
+  );
+}
 
+/** Role presets isolate the trades one discipline cares about in a single tap; "Default
+ *  visibility" restores the initial recipe and "All" turns literally everything on. */
+export function RolePresets() {
+  const visibleTrades = useStore((s) => s.visibleTrades);
+  const showOnlyTrades = useStore((s) => s.showOnlyTrades);
+  const showEverything = useStore((s) => s.showEverything);
+  const defaults = defaultVisibleTrades();
+  const defaultKeys = ALL_VISIBILITY_KEYS.filter((key) => defaults[key]);
+  const summary = visibilitySummary(visibleTrades);
+  return (
+    <>
       <h3>Roles</h3>
-      {/* Role presets isolate the trades one discipline cares about in a single tap. */}
       <div className="seg-row" style={{ flexWrap: "wrap" }}>
+        <button className={`seg-btn${summary === "Default visibility" ? " active" : ""}`}
+          aria-pressed={summary === "Default visibility"}
+          onClick={() => showOnlyTrades(defaultKeys)} title="The view the app opens with">
+          Default visibility
+        </button>
         {Object.keys(ROLE_PRESETS).map((role) => (
           <button
             key={role}
             className={`seg-btn${roleMatches(role, visibleTrades) ? " active" : ""}`}
+            aria-pressed={roleMatches(role, visibleTrades)}
             onClick={() => showOnlyTrades(expandRolePreset(ROLE_PRESETS[role]))}
             title={`Show only ${role} trades`}
           >
             {role}
           </button>
         ))}
-        <button className="seg-btn" onClick={showEverything}>
+        <button className={`seg-btn${summary === "All trades" ? " active" : ""}`}
+          aria-pressed={summary === "All trades"} onClick={showEverything} title="Every trade and facet on">
           All
         </button>
       </div>

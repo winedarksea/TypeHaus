@@ -51,7 +51,8 @@ import {
   type PlanCenter,
 } from "../three/planGeometry";
 import { useTheme } from "../theme/theme";
-import { ZoomControls } from "./ZoomControls";
+import { ViewCompass, ViewNavControls } from "./panel3d/ViewHud";
+import { boxOfUids, useFrameRequest, type FrameOutcome } from "./panel3d/useFrameRequest";
 
 export { warmProceduralTextures } from "../three/warmTextures";
 
@@ -108,14 +109,18 @@ export function Panel3D({ compact = false }: { compact?: boolean }) {
   const framedForClient = useRef<EngineClient | null>(null);
   // The progressive build's progress; null once the scene is complete (→ Loading3D).
   const [building, setBuilding] = useState<BuildProgress | null>(null);
+  const markBuilt = useFrameRequest(api);
 
   useEffect(() => {
     if (!mountRef.current) return;
     const a = createScene(mountRef.current, compassRef.current, (kind, uid, piece) => select(kind, uid, piece),
-      (progress) => setBuilding(progress.complete ? null : progress));
+      (progress) => {
+        setBuilding(progress.complete ? null : progress);
+        if (progress.complete) markBuilt();
+      });
     api.current = a;
     return () => a.dispose();
-  }, [select]);
+  }, [select, markBuilt]);
 
   useEffect(() => {
     api.current?.setPalette(RESOLVED_NORDIC_PALETTE[theme]);
@@ -208,47 +213,9 @@ export function Panel3D({ compact = false }: { compact?: boolean }) {
           background: viewportBackgroundCss(RESOLVED_NORDIC_PALETTE[theme]),
         }}
       />
-      <svg
-        ref={compassRef}
-        className="hud"
-        aria-label="Geographic orientation compass"
-        viewBox="0 0 72 72"
-        style={{ top: 96, bottom: "auto", left: 76, width: 72, height: 72, padding: 0, pointerEvents: "none" }}
-      >
-        <circle cx="36" cy="36" r="27" fill="var(--panel)" fillOpacity="0.82"
-          stroke="var(--line)" strokeWidth="1" />
-        <circle cx="36" cy="36" r="2" fill="var(--muted)" />
-        {(["N", "E", "S", "W"] as const).map((label, index) => (
-          <text key={label} data-compass-bearing={index * 90} x="36" y="15"
-            textAnchor="middle" dominantBaseline="middle" fontSize="11"
-            fontWeight={label === "N" ? 800 : 600}
-            fill={label === "N" ? "var(--accent)" : "var(--ink)"}>
-            {label}
-          </text>
-        ))}
-      </svg>
-      {/* Pan and zoom are one cluster: a flex box owns the corner, so neither has to know how
-          wide the other is (→ styles/shell.css .canvas-nav-controls). */}
-      {!compact && <div className="canvas-nav-controls">
-        <div
-          className="hud"
-          aria-label="3D view navigation"
-          style={{ display: "grid", gridTemplateColumns: "repeat(3, var(--hit))", gap: 4, padding: 4 }}
-        >
-          <span />
-          <button className="seg-btn" aria-label="Pan view up" title="Pan up" onClick={() => api.current?.pan("up")}>↑</button>
-          <span />
-          <button className="seg-btn" aria-label="Pan view left" title="Pan left" onClick={() => api.current?.pan("left")}>←</button>
-          <button className="seg-btn" aria-label="Reset 3D view"
-            title="Frame the whole model (three-quarter view)"
-            onClick={() => api.current?.resetView()}>⌾</button>
-          <button className="seg-btn" aria-label="Pan view right" title="Pan right" onClick={() => api.current?.pan("right")}>→</button>
-          <span />
-          <button className="seg-btn" aria-label="Pan view down" title="Pan down" onClick={() => api.current?.pan("down")}>↓</button>
-          <span />
-        </div>
-        <ZoomControls label="3D view zoom" onZoom={(factor) => api.current?.zoomBy(factor)} />
-      </div>}
+      <ViewCompass compassRef={compassRef} />
+      {!compact && <ViewNavControls onPan={(direction) => api.current?.pan(direction)}
+        onReset={() => api.current?.resetView()} onZoom={(factor) => api.current?.zoomBy(factor)} />}
       {/* Nordic/schematic switch + discipline toggles live in the shared Views panel (Phase 6). */}
       {(building || !model) && <Loading3D progress={building} />}
     </div>
@@ -268,6 +235,8 @@ interface SceneApi {
   setEarthOpacity: (opacity: number) => void;
   setEarthTone: (tone: EarthTone) => void;
   setElectricalHighlight: (on: boolean) => void;
+  /** Fit these uids' meshes at the current orbit angles ("pending" while a build runs). */
+  frameUids: (uids: readonly string[]) => FrameOutcome;
   dispose: () => void;
 }
 
@@ -693,8 +662,12 @@ function createScene(
 
   // Dispose every mesh's geometry/material before dropping it: content.clear() only detaches
   // Object3Ds, it never calls .dispose(), so skipping this leaks on every setModel().
+  // True once the current build's stages have all landed: before that `registry.picks` is
+  // still filling, so a frame miss means "not yet", not "no 3D body".
+  let sceneComplete = false;
   const clear = () => {
     sceneGeneration++;
+    sceneComplete = false;
     for (const trade of ALL_TRADES) {
       disposeGroup(tradeGroups[trade]);
       tradeGroups[trade].clear();
@@ -777,6 +750,18 @@ function createScene(
 
   const resetView = () => applyFraming(true);
 
+  // The locator's 3D jump (state/locator.ts): keep the user's angle, move target and dolly.
+  const frameUids = (uids: readonly string[]): FrameOutcome => {
+    if (!sceneComplete) return "pending";
+    const box = boxOfUids(registry.picks, uids);
+    if (box.isEmpty()) return "missing";
+    const to = box.getCenter(new THREE.Vector3());
+    animateTo(theta, phi, clampDollyRadius(frameRadiusForBounds(
+      box, to, theta, phi, THREE.MathUtils.degToRad(camera.fov), camera.aspect)), to);
+    viewAdjustedByUser = true;
+    return "framed";
+  };
+
   // Observe only now that `resize` can safely call back into the framing helpers above.
   ro.observe(mount);
   resize();
@@ -839,7 +824,10 @@ function createScene(
     void buildSceneProgressively(stages, {
       tradeGroups,
       aborted: () => generation !== sceneGeneration,
-      onProgress: onBuildProgress,
+      onProgress: (progress) => {
+        if (progress.complete) sceneComplete = true;
+        onBuildProgress(progress);
+      },
       // What a slice added arrives under the user's filter, not all-visible.
       onSlice: (before) => applyVisibilitySince(tradeGroups, before, visibleTrades, hiddenStoreys),
       // The building box is the shell: fit the sun and the camera to it, then draw it.
@@ -1000,6 +988,7 @@ function createScene(
     setEarthOpacity,
     setEarthTone,
     setElectricalHighlight,
+    frameUids,
     dispose: () => {
       sceneGeneration++; // abandons an in-flight progressive build
       publishBuilding(false);

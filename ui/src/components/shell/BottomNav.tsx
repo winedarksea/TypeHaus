@@ -1,102 +1,60 @@
 import { useStore } from "../../state/store";
 import { Icon } from "../../icons/Icon";
 import { PANELS } from "../../state/panels";
-import { visibleFindings } from "../../state/locate";
+import type { IconName } from "../../icons/names";
 import { PanelRailItem } from "./PanelRailItem";
-import { Menu } from "../ui/Menu";
-import { DOCUMENTS_DESTINATION, SITE_DESTINATION, TOOL_GROUPS, GROUP_OF_TOOL } from "./navigationConfig";
+import { toggleMeasureTool } from "./measureAction";
+import { DOCUMENTS_DESTINATION, MEASURE_TOOL, SITE_DESTINATION } from "./navigationConfig";
 
 /**
- * The phone-class replacement for the navigation rail.
+ * The phone-class replacement for the navigation rail: five reading destinations,
+ * Find · Views · Measure · Docs · Site. The phone case is reading a drawing in the field, so
+ * Issues rides in the header as a status button and Project and Edit sit in More.
  *
  * Separate component rather than a restyled rail: different DOM, different orientation,
  * different focus order. Rendering both and hiding one would duplicate ids and leave a
  * hidden nav in the tab order.
- *
- * The tools collapse into a single menu here. A phone has room for the destinations or for
- * eight tools, not both, and this app's phone case is reading a drawing rather than drafting
- * one — so the destinations get the bar and the tools get one clearly-labelled entry.
  */
 export function BottomNav() {
   const model = useStore((s) => s.model);
   const tool = useStore((s) => s.tool);
-  const setTool = useStore((s) => s.setTool);
-  const offline = useStore((s) => s.offline);
   const engineReady = useStore((s) => s.engineReady);
   const detailView = useStore((s) => s.detailView);
-  const setDetailView = useStore((s) => s.setDetailView);
   const openDocuments = useStore((s) => s.openDocuments);
+  const paletteOpen = useStore((s) => s.commandPaletteOpen);
+  const setCommandPaletteOpen = useStore((s) => s.setCommandPaletteOpen);
   const documentsOpen = detailView === "documents";
-
-  const findings = model ? visibleFindings(model.findings) : [];
-  const errorCount = findings.filter((f) => f.severity === "error").length;
-  const warnCount = findings.filter((f) => f.severity === "warn").length;
-
-  const activeGroup = GROUP_OF_TOOL[tool];
-  const activeToolLabel = TOOL_GROUPS.find((g) => g.id === activeGroup)?.label ?? "Tools";
+  const views = PANELS.find((p) => p.id === "views")!;
 
   return (
-    <nav className="bottom-nav" aria-label="Panels and tools">
-      {/* The primary tile keeps its tint here but drops the readout: no room. */}
-      {PANELS.map((panel) => (
-        <PanelRailItem key={panel.id} panel={panel}
-          badge={panel.id === "issues" ? errorCount || warnCount : 0}
-          badgeIsError={errorCount > 0} />
-      ))}
-
-      {/* The phone case for this app is reading a drawing, so Documents earns a bar slot. */}
-      <button
-        className={`rail-item${documentsOpen ? " active" : ""}`}
-        aria-pressed={documentsOpen}
-        title={DOCUMENTS_DESTINATION.hint}
-        onClick={() => (documentsOpen ? setDetailView("none") : openDocuments())}
-      >
-        <span className="rail-indicator">
-          <Icon name={DOCUMENTS_DESTINATION.icon} size={22} />
-        </span>
-        <span className="rail-label">{DOCUMENTS_DESTINATION.label}</span>
-      </button>
-
-      {/* The phone is where the site surface is actually used, so it earns a bar slot. */}
-      <button
-        className="rail-item"
-        title={SITE_DESTINATION.hint}
-        disabled={!engineReady}
-        onClick={() => useStore.getState().setSurface("site")}
-      >
-        <span className="rail-indicator">
-          <Icon name={SITE_DESTINATION.icon} size={22} />
-        </span>
-        <span className="rail-label">{SITE_DESTINATION.label}</span>
-      </button>
-
-      <Menu
-        label={activeToolLabel}
-        title="Drawing tools"
-        align="end"
-        triggerClassName="rail-item bottom-nav-tools"
-        triggerContent={
-          <>
-            <span className="rail-indicator">
-              <Icon name={TOOL_GROUPS.find((g) => g.id === activeGroup)?.icon ?? "cursor"} size={22} />
-            </span>
-            <span className="rail-label">{activeToolLabel}</span>
-          </>
-        }
-        sections={TOOL_GROUPS.map((group) => ({
-          id: group.id,
-          label: group.label,
-          items: group.tools.map((t) => ({
-            id: t.id,
-            label: t.label,
-            icon: t.icon,
-            hint: t.hint,
-            selected: tool === t.id,
-            disabled: (offline || !engineReady) && group.id !== "select",
-            onSelect: () => setTool(t.id),
-          })),
-        }))}
-      />
+    <nav className="bottom-nav" aria-label="Destinations">
+      <NavButton icon="search" label="Find" hint="Find rooms, tags, sheets and notes"
+        active={paletteOpen} onClick={() => setCommandPaletteOpen(!paletteOpen)} />
+      <PanelRailItem panel={views} badge={0} badgeIsError={false} />
+      <NavButton icon={MEASURE_TOOL.icon} label={MEASURE_TOOL.label} hint={MEASURE_TOOL.hint}
+        active={tool === "measure"} disabled={!model} onClick={toggleMeasureTool} />
+      <NavButton icon={DOCUMENTS_DESTINATION.icon} label="Docs" hint={DOCUMENTS_DESTINATION.hint}
+        active={documentsOpen}
+        onClick={() => (documentsOpen ? useStore.getState().closeReader() : openDocuments())} />
+      <NavButton icon={SITE_DESTINATION.icon} label={SITE_DESTINATION.label} hint={SITE_DESTINATION.hint}
+        disabled={!engineReady} onClick={() => useStore.getState().setSurface("site")} />
     </nav>
+  );
+}
+
+function NavButton({ icon, label, hint, active = false, disabled = false, onClick }: {
+  icon: IconName;
+  label: string;
+  hint: string;
+  active?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button className={`rail-item${active ? " active" : ""}`} aria-pressed={active}
+      title={hint} disabled={disabled} onClick={onClick}>
+      <span className="rail-indicator"><Icon name={icon} size={22} /></span>
+      <span className="rail-label">{label}</span>
+    </button>
   );
 }

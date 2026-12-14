@@ -47,6 +47,8 @@ try {
   await navigate(session, `${base}/`);
   await evaluate(session, `window.__errs = []; addEventListener("error", (e) => __errs.push(String(e.message))); return 1;`);
   await waitFor(session, `return ${S}.model?.rooms?.length`, 60_000, "model");
+  // Review is the default; every scenario here writes, so enter Edit mode once.
+  await waitFor(session, `const s = ${S}; s.setEditing(true); return s.editing;`, 30_000, "edit mode");
   const room = await evaluate(session, `const s = ${S};
     const r = s.model.rooms.find((room) => room.storey === s.activeStorey);
     const xs = r.clear_face.map((p) => p[0]), ys = r.clear_face.map((p) => p[1]);

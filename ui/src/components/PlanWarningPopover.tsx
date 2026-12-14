@@ -58,7 +58,7 @@ export function PlanWarningPopover({ marker, screen, viewport, onClose }: {
             {marker.findings.map((finding, index) => (
               <li key={index}>
                 <span className={`sev-dot sev-${finding.severity}`} aria-hidden />
-                {finding.code && <b className="reader-mono">{finding.code} </b>}
+                {finding.check_id && <b className="reader-mono">{finding.check_id} </b>}
                 {finding.message}
               </li>
             ))}

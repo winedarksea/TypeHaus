@@ -45,6 +45,8 @@ export const ICON_PATHS: Record<IconName, ReactNode> = {
   measure: <><path d="M3 12h18" /><path d="M7 8l-4 4 4 4" /><path d="M17 8l4 4-4 4" /></>,
   // Stud bay repetition — the framed-floorplan toggle.
   framing: <><rect x="3" y="4" width="18" height="16" rx="1" /><path d="M8 4v16" /><path d="M13 4v16" /><path d="M18 4v16" /></>,
+  // A pencil: the Edit-mode toggle.
+  edit: <><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13 7l4 4" /></>,
   duplicate: <><rect x="9" y="9" width="12" height="12" rx="1.5" /><path d="M6 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v2" /></>,
   delete: <><path d="M4 7h16" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></>,
 
