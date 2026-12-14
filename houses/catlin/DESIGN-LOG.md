@@ -9641,3 +9641,24 @@ The owner kept the review and changed seven rooms. Rules updated in
   (`trimmer` is not in `HangerDetectionRules.hangable_member_categories`). Widening it re-bills
   `BM-S-BATH-E`, `BM-S-HALL` and `BM-M-HALL`, with an I-joist part on LVL plies, so it was left;
   the porch's four trimmer-end LUS210SS are a hand line in the note.
+
+## Court escape: back to a plain ladder (2026-12-13, owner)
+
+- **Reverted** the 2026-12-06 porch hatch: no Bilco J-AL, no `FO-SG-HATCH` framing, no LU-4 post,
+  no Acudor LAD-AL. The east flank track is back at 26'-0", and the porch joists run ledger to
+  ledger again. The gate stays gone, so `RL-SG-PORCH` is one whole leg.
+- **Chosen.** The Tri-Arc WLA6SS again, now on W-SG-E2's court face at y -12'-6", south of the
+  porch, `exit="top"`. The climber goes over E2's top onto PB-TER-E. The owner reads the
+  terrace as yard ("they can go over the top of the raised terrace garden there without
+  issue"), so the route ends there. No steps down the apron, and no guard: the terrace is
+  crossed only to escape. This amends the 2026-09-14 "nobody walks on this" rule.
+- **Why not the old spot.** At y -10'-5" on E1, `PT-SG-BF3` stands on the wall top behind the
+  ladder and blocks the climb-over. E2 at y -12'-6" is the first clear station south of it.
+- **Engine, kept and added.** The hatch support stays in the engine for future designs (attic
+  access): `HatchSpec`, the hatch-exit branch, the `floor-hatch`/`fixed-ladder-flush` symbols,
+  a HATCH as a walkable lid, and R807.1 counting only top-storey hatches. No house uses it now,
+  and its catlin test went with the hatch. New: a `top` exit onto a `PlantingBed`'s ground
+  ends the route as a yard (decision #158), and `integrity.wall_mount_below_ceiling` allows a
+  top-exit ladder its `rail_extension` past its host's top.
+- **Open:** the WLA6SS stand-off is still assumed at 7", so confirm it before ordering. The AHJ
+  asks are in `notes/court_escape_ladder.md`.

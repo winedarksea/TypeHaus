@@ -89,7 +89,7 @@ PORCH_GUARDS = [
            "concrete", start="PT-SG-BR1", end="PT-SG-BF1"),
     # The south leg, on the plank: posts 2 3/4" clear of BF1/BF3, under R312.1.3's 4".
     # RL-SG-PORCH-GATE (uid 31R1ETB0WV) is retired, 2026-12-06: spent, never reuse. The
-    # escape ladder climbs through FO-SG-HATCH instead and the guard is whole again.
+    # escape ladder climbs W-SG-E2 onto the terrace instead and the guard is whole.
     _guard("SGRA02AAAA", "RL-SG-PORCH",
            [(PORCH_GUARD_S_X[0], PORCH_GUARD_S_Y), (PORCH_GUARD_S_X[1], PORCH_GUARD_S_Y)],
            "wood", bearing=PORCH_WALKING_SURFACE),

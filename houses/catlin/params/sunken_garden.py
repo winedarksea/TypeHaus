@@ -2028,7 +2028,7 @@ PORCH_GUARD_INSET_IN = _BASE_HOLE_HALF_IN + 0.75  # plus half a 1 1/2" edge memb
 PORCH_GUARD_S_Y = _y_ax_front + PORCH_GUARD_INSET_IN / 12.0
 PORCH_GUARD_S_X = (_x_in_w + PORCH_GUARD_INSET_IN / 12.0, _x_in_e - PORCH_GUARD_INSET_IN / 12.0)
 # One south leg, post to post (the 2026-11-27 ladder gate is retired: the escape ladder
-# climbs through a porch hatch, params/court_escape.py).
+# climbs W-SG-E2 onto the terrace, plan/court_ladder.py).
 _PORCH_GUARD_S_STATIONS = [x for x, _y in _guard_post_stations(
     [(PORCH_GUARD_S_X[0], PORCH_GUARD_S_Y), (PORCH_GUARD_S_X[1], PORCH_GUARD_S_Y)], 60.0 / 12.0)]
 # One block under each inner screw column; the ledgers (1 1/2" in from each end) carry the rest.
@@ -2631,8 +2631,7 @@ _BALCONY_FLANK_STATIONS = [
 # --- joist framing under the two decks (rendered members beneath the surface slabs) ---
 PORCH_JOISTS = FloorSystem(
     uid="SGFS01AAAA", tag="FS-SG-PORCH",
-    # East-west, ledger to ledger, hung at both ends: no beam, no cantilever. One opening,
-    # the escape ladder's hatch (params/court_escape.py), headed at x 23'-0". The
+    # East-west, ledger to ledger, hung at both ends: no beam, no cantilever, no opening. The
     # south edge member is a JOIST now, not a band, so there is no rim for `rim_material` to
     # paint and none is authored.
     joists=JoistSpec(member=SPEC.porch_joist, spacing=inch(SPEC.porch_joist_oc_in),
@@ -2652,7 +2651,6 @@ PORCH_JOISTS = FloorSystem(
     # ``outline`` scopes the PERPENDICULAR (y) extent: the porch's south edge (the guard line)
     # to the deck's north edge over the brick. Along the span it is ledger face to face.
     outline=_PORCH_JOIST_OUTLINE,
-    openings=("FO-SG-HATCH",),
     subfloor_outline=_PORCH_PLANK_OUTLINE,
     subfloor=TREX_ENHANCE_BASICS_DECK_LAYER,
     # Butyl over every joist and block top: the composite plank above is GAPPED.
@@ -2675,9 +2673,7 @@ PORCH_JOISTS = FloorSystem(
 # sisters and their lumber. The blocks resolve at the joists' full depth, land flush with the
 # soffit the track screws to, and inherit FS-SG-BALCONY's ``top_protection`` butyl.
 # 6" inside the side walls' court faces, as they have always been.
-# The east flank stands 3" further east since 2026-12-06, so its hem lands on the escape
-# hatch's frame channel and not on the lid (plan/court_ladder.py).
-_ENCLOSURE_TRACK_X = (_x_in_w + 0.5, _x_in_e - 0.25)   # 10'-0" / 26'-3"
+_ENCLOSURE_TRACK_X = (_x_in_w + 0.5, _x_in_e - 0.5)   # 10'-0" / 26'-0"
 # The front track's line, and the spare joist it screws to (BALCONY_JOISTS.extra_lines):
 # midway between the second and third joist lines (-9'-5 1/4" / -8'-5 1/4"), so -8'-11 1/4",
 # 6" off both neighbours so each keeps its own tie. FURN-M-PORCH-TRACK-F sits on it.

@@ -109,8 +109,7 @@ def test_porch_guard_bases_stand_wholly_on_one_substrate(catlin_model_ro):
                min(m.p0[1], m.p1[1]) - (half if m.p0[1] == m.p1[1] else 0),
                max(m.p0[0], m.p1[0]) + (half if m.p0[0] == m.p1[0] else 0),
                max(m.p0[1], m.p1[1]) + (half if m.p0[1] == m.p1[1] else 0))
-           # A trimmer is framing too: FO-SG-HATCH's south one takes the SE base's inner row.
-           for m in porch.members if m.category in ("joist", "blocking", "trimmer")])
+           for m in porch.members if m.category in ("joist", "blocking")])
     plank = Polygon(porch.deck_outline)
     hole = PRODUCT.surface_mount.display_hole_spacing.meters / 2
     bases = [s for s in model.solids if s.tag.startswith("RL-SG-PORCH") and "-BASE" in s.tag]

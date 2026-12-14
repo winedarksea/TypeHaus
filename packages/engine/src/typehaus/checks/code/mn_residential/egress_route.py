@@ -8,7 +8,8 @@ closed by walls on every side. This follows the chain from that floor: a stair t
 grade, or a ladder graded on its rung rules whose exit surface is joined by stairs to grade.
 A ladder that exits up through a floor (``LadderSpec.exit == "hatch"``) needs a hatch in that
 floor over its rungs, and the hatch is a device on the route: R310.4 wants it released from
-inside without key, tool or special knowledge.
+inside without key, tool or special knowledge. A ladder that exits over the top
+(``exit == "top"``) onto a ``PlantingBed``'s open ground has reached a yard, and the route ends.
 Paraphrase only (IRC 2018 R310.3.2.1, R310.4; the text read on UpCodes 2026-11-27).
 """
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 from shapely import affinity
 from shapely.geometry import LineString, Polygon
 
+from typehaus.model.landscape import PlantingBed
 from typehaus.model.structure import Railing
 from typehaus.quantities import inch
 
@@ -164,6 +166,12 @@ def _ladder_chain(ctx, opening, obj, grade: float, surfaces) -> tuple[str, str]:
         if leaf.is_valid and leaf.intersection(foot).area > 1e-6:
             return "fail", "the ladder stands in the door's swing"
     top_rung = obj.z_m + spec.top_rung_height.meters
+    if spec.exit == "top":
+        ground = _ground_beside(ctx, foot, top_rung, grade)
+        if ground is not None:
+            name, top = ground
+            return "pass", (f"{_ladder_text(obj, spec)} exits over the top onto {name}'s open "
+                            f"ground ({(top - top_rung) / .0254:.1f}\" above the top rung), a yard")
     # The exit surface: a walkable plane beside the ladder's top, within one rung spacing above
     # the top rung (or a hair below), and standing at or above grade less one riser.
     exits = [(name, poly, top) for name, poly, top in surfaces
@@ -208,9 +216,30 @@ def _ladder_chain(ctx, opening, obj, grade: float, surfaces) -> tuple[str, str]:
         return "unknown" if not ctx.model.stairs else "fail", (
             f"exits onto {name} ({gap:.1f}\" above the top rung) but no stair joins it to "
             "grade")
-    return "pass", (f"{obj.tag} ({spec.rung_count} rungs at {spec.rung_spacing.inches:.0f}\", "
-                    f"{spec.rung_inside_width.inches:.0f}\" wide, {spec.rung_projection.inches:.0f}"
-                    f"\" proud) exits{via} onto {name}, then {onward} to grade")
+    return "pass", f"{_ladder_text(obj, spec)} exits{via} onto {name}, then {onward} to grade"
+
+
+def _ladder_text(obj, spec) -> str:
+    return (f"{obj.tag} ({spec.rung_count} rungs at {spec.rung_spacing.inches:.0f}\", "
+            f"{spec.rung_inside_width.inches:.0f}\" wide, "
+            f"{spec.rung_projection.inches:.0f}\" proud)")
+
+
+def _ground_beside(ctx, foot: Polygon, top_rung: float, grade: float):
+    """``(tag, top)`` of a planting bed beside the ladder's top: open ground, so a yard.
+
+    Same reach and height window as a walkable exit surface; an unset ground is site grade.
+    """
+    for bed in ctx.plan.all_elements():
+        if not isinstance(bed, PlantingBed) or len(bed.outline) < 3:
+            continue
+        top = bed.ground_elevation.meters if bed.ground_elevation is not None else grade
+        poly = Polygon([p.xy_m for p in bed.outline])
+        if (poly.is_valid and poly.distance(foot) <= _EXIT_REACH_M
+                and top_rung - 0.05 <= top <= top_rung + _MAX_RUNG_SPACING
+                and top >= grade - _MAX_RISER):
+            return bed.tag, top
+    return None
 
 
 def _near(railing, foot: Polygon, reach_m: float) -> bool:

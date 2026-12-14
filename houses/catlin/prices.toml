@@ -2383,15 +2383,9 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "electric" = { material = { low = 2.3, high = 3.3 }, labour = { low = 1.5, high = 3.25 } }
 
 [placeables]
-# Court escape route (2026-12-06; the side-step gate and the WLA6SS are retired). ESTIMATES,
-# no price read: Acudor's and Bilco's pages give none to an automated fetch. Wall anchors and
-# the hatch's isolation tape are unpriced. notes/court_escape_ladder.md, "Cost".
-# Acudor LAD-AL cut to 108 in (custom length, mill-finish aluminium).
-"FT-COURT-LADDER-LAD-AL" = { low = 350, high = 700 }
-# Bilco LU-4 LadderUP post (aluminium), a part on the ladder type.
-"PROD-BILCO-LU-4" = { low = 450, high = 800 }
-# Bilco J-AL 300 psf special size, spring assist, hold-open, inside release.
-"FT-COURT-HATCH-J-AL" = { low = 1800, high = 3500 }
+# Court escape ladder (Tri-Arc WLA6SS, 10 steps): retail range read 2026-11-27 (PartsSource
+# $351.72-398.93; Zoro listing ~$241 seen in search, its page 403s). Wall anchors unpriced.
+"FT-COURT-LADDER-WLA6SS" = { low = 241, high = 399 }
 # Plant reservoir 2026-11-11: manual fill, itemized hardware. USD before tax/shipping/labour.
 # Prices are provisional unless identified in notes/plant_reservoir_procurement.csv.
 # Rack and sensor parents are zero to prevent double billing their separately counted parts.

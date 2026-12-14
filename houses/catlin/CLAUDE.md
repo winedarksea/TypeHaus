@@ -2772,16 +2772,16 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 
 ### Sunken garden court
 
-- **The court's way out is a ladder through a porch hatch (2026-12-06, `plan/court_ladder.py`,
-  `params/court_escape.py`, `notes/court_escape_ladder.md`).** D-B-SUNKEN opens 75" below grade into a
-  walled court, so `code.R310_1_storey_egress` follows the door to a route (`checks/.../egress_route.py`).
-  `LAD-SG-ESCAPE` (Acudor LAD-AL, 9 rungs at 12", 17" inside, 7" stand-off) climbs W-SG-E1's court
-  face under FS-SG-PORCH, through `FURN-SG-ESCAPE-HATCH` (Bilco J-AL special size, 23 1/2" x 36 1/4"
-  clear, inside release) in `FO-SG-HATCH`, then through the east-flank walk-through to ST-SG-PORCH.
-  No gate: `RL-SG-PORCH` is whole (uid 31R1ETB0WV, the gate's, is spent). The hole is boxed by the SE
-  guard base and daybed line 003; both curtains' hems land on the hatch frame (east flank at 26'-3").
-  Move the ladder off the hatch's clear opening or drop the hatch and the check FAILs. Climbing
-  holds alone do not meet R310.3.2.1's 12" rung rule.
+- **The court's way out is a ladder over W-SG-E2 onto the terrace (2026-12-13, `plan/court_ladder.py`,
+  `notes/court_escape_ladder.md`).** D-B-SUNKEN opens 75" below grade into a walled court, so
+  `code.R310_1_storey_egress` follows the door to a route (`checks/.../egress_route.py`):
+  `LAD-SG-ESCAPE` (Tri-Arc WLA6SS, 9 rungs at 12", 18" wide, `exit="top"`) on E2's court face at
+  y -12'-6", over the wall top onto `PB-TER-E`'s ground, which ends the route as a yard
+  (decision #158). The terrace is crossed only to escape and takes no guard
+  (`params/raised_garden.py`). No gate, no hatch: `RL-SG-PORCH` is whole (uids 31R1ETB0WV, the
+  gate's, and the hatch's 3K6XQFVY2T/6C1Y6393XW/X035EWSVB9 are spent). Move the ladder out of the
+  terrace's 0.6 m reach and the check FAILs; north of the E1/E2 joint, BF3 blocks the climb-over
+  though no check sees it. Climbing holds alone do not meet R310.3.2.1's 12" rung rule.
 
 - **Every interior face of the court is washed white, and that is a daylighting device.** An
   untinted white mineral silicate wash (`silicate-wash-white` in `library/materials/`, LRV 90)

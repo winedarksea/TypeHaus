@@ -78,7 +78,6 @@ def test_the_daybed_bills_its_bed_and_hardware(catlin_model_ro):
     for row in joist_hanger_rows(catlin_model_ro, _rules()):
         if row["size"] in ("2x12:kdat", "3-2x12:kdat"):
             hung[row["part_number"]] = hung.get(row["part_number"], 0) + row["count"]
-    # 14 ledger ends (lines 001/002 stop at FO-SG-HATCH's header) + their 2 at the header.
     assert hung == {"LUS210SS": 16, "LUS210-3Z": 4}
 
 

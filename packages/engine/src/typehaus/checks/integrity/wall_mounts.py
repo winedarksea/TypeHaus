@@ -11,6 +11,8 @@ left inside the studs after a retype. The body is graded, not the authored point
 * ``integrity.wall_mount_below_ceiling`` — the body's top stays under the surface above it
   and under its host wall's top at that station. ``Mount.elevation`` is the BASE, so a
   cabinet mounted "high on the wall" can stand through the deck with nothing else noticing.
+  A ladder that exits over the top (``LadderSpec.exit == "top"``) may stand its rails above
+  the wall top by its ``rail_extension``: they are the hand hold at the exit.
 """
 
 from __future__ import annotations
@@ -148,6 +150,13 @@ def _best_of(rows: list[_HostRow], body: Polygon, best: Host | None) -> Host | N
     return best
 
 
+def _rail_allowance(ctx: CheckContext, obj: ResolvedCanvasObject) -> float:
+    """How far a top-exit ladder's rails may rise past its host's top (0 for anything else)."""
+    furniture = next((f for f in ctx.plan.library.furniture_types if f.tag == obj.type_ref), None)
+    spec = getattr(furniture, "ladder", None)
+    return spec.rail_extension.meters if spec is not None and spec.exit == "top" else 0.0
+
+
 def _borne_at(model: ResolvedModel, obj: ResolvedCanvasObject, z: float) -> bool:
     """Something still stands behind the body at ``z``: a wall stacked on its host."""
     body = Polygon(obj.footprint)
@@ -226,7 +235,7 @@ def wall_mount_below_ceiling(ctx: CheckContext) -> list[Finding]:
             continue
         host = best_host(ctx.model, obj)
         if host is not None and host.wall is not None:
-            wall_top = wall_top_at(host.wall, *obj.position)
+            wall_top = wall_top_at(host.wall, *obj.position) + _rail_allowance(ctx, obj)
             if top > wall_top + _TOL_M and not _borne_at(ctx.model, obj, top - _TOL_M):
                 out.append(failed(
                     _BELOW, f"{obj.tag}'s top stands {(top - wall_top) / inch(1).meters:.2f}\""

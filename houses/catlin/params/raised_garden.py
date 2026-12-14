@@ -78,6 +78,13 @@ re-derived:
 If a path, a step or a seat is ever authored onto this terrace, **this paragraph stops being
 true** and the guard question is live again. Change it in the same edit.
 
+**One exception, escape only (owner, 2026-12-13).** D-B-SUNKEN's escape ladder
+(`LAD-SG-ESCAPE`, plan/court_ladder.py) climbs W-SG-E2's court face and exits over its top
+onto PB-TER-E: the terrace is the yard that route ends in (`code.R310_1_storey_egress`). It
+is crossed only in an emergency, nothing is authored onto it, and it stays planted ground with
+no guard. The terrace-as-yard and the unguarded edge are AHJ asks
+(notes/court_escape_ladder.md).
+
 Plan — a U whose north corners return three feet to the balcony railing:
 
     y = -9.5'    +--+---- . . . . . . . . . . . . . . . ----+--+   <- balcony returns

@@ -91,9 +91,9 @@ def test_opening_headers_are_multi_ply_and_deck_deep(catlin_model_ro):
 
     The PLY half is conditional, and the condition is the code's. ``opening_header_profile``
     emits a single member the size of the floor joist for an opening inside R502.10.1's 4'
-    allowance on a sawn-lumber deck, and doubles up past it. Catlin has one short SAWN
-    opening, the porch hatch (FO-SG-HATCH, 2026-12-06); the single-member half is also
-    exercised on a synthetic 2x10 deck in
+    allowance on a sawn-lumber deck, and doubles up past it. Catlin has no short SAWN
+    opening since its porch pillar chases were retired (2026-09), so the single-member half
+    is exercised on a synthetic 2x10 deck in
     :func:`test_a_short_sawn_opening_is_headed_in_single_joist_sized_members`.
     """
     from typehaus.resolve.floor_openings import (
@@ -135,9 +135,9 @@ def test_opening_headers_are_multi_ply_and_deck_deep(catlin_model_ro):
                 assert section.plies >= 2, header.child_key
             # Flush in the joist band, so the cut joists hang off it at their own depth.
             assert section.depth_m == pytest.approx(band_depth), header.child_key
-    # One short sawn opening: FO-SG-HATCH in the porch's 2x12 deck (2026-12-06), headed in a
-    # single 2x12 (the porch's two 9" pillar chases went with the centre line, 2026-09).
-    assert short == 1
+    # No short sawn opening is left in catlin (the porch's two 9" pillar chases went with
+    # the centre support line, 2026-09); the single-member branch is pinned synthetically.
+    assert short == 0
     # The sawn-lumber gate, promoted from the comment above to an assertion. Both ERV riser
     # chases sit far inside R502.10.1's span allowance and are doubled anyway because their
     # deck is I-joist; drop the ``is_sawn_lumber`` half of ``_prescriptive_short_opening``
