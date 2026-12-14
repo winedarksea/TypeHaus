@@ -19,6 +19,7 @@ class ReviewCache:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self.mark_lock = threading.Lock()  # one mark at a time (UI double-click, CLI + UI)
+        self.compute_lock = threading.Lock()  # overlapping GETs share one changes compute
         self._projection: tuple[str, list[dict[str, Any]]] | None = None
         self._changes: tuple[tuple[str, str, bool], dict[str, Any]] | None = None
 
@@ -42,23 +43,25 @@ class ReviewCache:
             self._changes = (key, payload)
 
 
-def _live(state: Any) -> tuple[Any, str, list[Any], bool, str]:
-    # content_hash is read with the model so a baseline never names another source's hash.
+def _live(state: Any) -> tuple[Any, str, list[Any], bool]:
     with state._lock:
-        return (state.model, state.revision(), list(state.findings), state.checks_pending,
-                state.content_hash)
+        return state.model, state.revision(), list(state.findings), state.checks_pending
 
 
 def mark_baseline(state: Any, cache: ReviewCache, body: dict[str, Any]) -> dict[str, Any] | None:
     """Snapshot the live model as the baseline. Blocking; None when the model does not load."""
     from typehaus.review.baseline import identity, make_baseline, write_baseline
+    from typehaus.review.identity import source_hash
     # _idle is set only after writeback AND reconcile, so the live model matches disk.
     state._idle.wait(_CHECKS_WAIT_SECONDS)
     state._checks_idle.wait(_CHECKS_WAIT_SECONDS)
     with cache.mark_lock:
-        model, revision, findings, pending, source = _live(state)
+        model, revision, findings, pending = _live(state)
         if model is None:
             return None
+        # Hash the disk, as /review/changes does: a fast edit's writeback never refreshes
+        # state.content_hash, so it would read as a source change right after marking.
+        source = source_hash(state.house_dir)
         baseline = make_baseline(
             state.house_dir, model.plan.project.name or state.house_dir.name, source,
             cache.projection(revision, model), findings, findings_complete=not pending,
@@ -77,15 +80,18 @@ def current_changes(state: Any, cache: ReviewCache) -> dict[str, Any] | None:
     baseline = read_baseline(state.house_dir)
     if baseline is None:
         return None
-    model, revision, findings, pending, _ = _live(state)
+    model, revision, findings, pending = _live(state)
     if model is None:
         raise LookupError("model does not load; fix it to compare against the baseline")
     key = (baseline["baseline_id"], revision, pending)
     payload = cache.changes(key)
     if payload is None:
-        payload = compute_changes(baseline, cache.projection(revision, model), findings,
-                                  pending, source_hash(state.house_dir))
-        cache.store_changes(key, payload)
+        with cache.compute_lock:
+            payload = cache.changes(key)
+            if payload is None:
+                payload = compute_changes(baseline, cache.projection(revision, model),
+                                          findings, pending, source_hash(state.house_dir))
+                cache.store_changes(key, payload)
     # Re-read per request: a fast edit's writeback lands after its revision is issued.
     current_source = source_hash(state.house_dir)
     return payload | {
@@ -125,7 +131,7 @@ def register_review_routes(app: Any, state: Any, bus: Any) -> None:
         head = await run_in_threadpool(mark_baseline, state, cache, body or {})
         if head is None:
             return JSONResponse({"error": "model does not load; nothing to mark"},
-                                status_code=409)
+                                status_code=503)
         await bus.broadcast({"type": "review-baseline", "baseline_id": head["baseline_id"]})
         return JSONResponse({"baseline": head})
 
@@ -139,6 +145,8 @@ def register_review_routes(app: Any, state: Any, bus: Any) -> None:
     async def get_review_changes() -> Any:
         try:
             payload = await run_in_threadpool(current_changes, state, cache)
-        except (LookupError, BaselineUnreadable) as exc:
+        except BaselineUnreadable as exc:  # 409: the file is the conflict; delete and mark again
             return JSONResponse({"error": str(exc)}, status_code=409)
+        except LookupError as exc:  # 503: the model is down; the baseline is fine
+            return JSONResponse({"error": str(exc)}, status_code=503)
         return JSONResponse({"baseline": None} if payload is None else payload)

@@ -62,15 +62,18 @@ An unreadable baseline file is a 409 naming it (delete and mark again), never a 
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/review/baseline` | `{"baseline": <identity> \| null}` |
-| POST | `/review/baseline` | body `{label?, note?}`; snapshots the **live** model; `{"baseline": <identity>}`, 409 if the model does not load |
+| POST | `/review/baseline` | body `{label?, note?}`; snapshots the **live** model; `{"baseline": <identity>}`, 503 if the model does not load |
 | DELETE | `/review/baseline` | `{"deleted": bool}` |
-| GET | `/review/changes` | changes JSON, or `{"baseline": null}` with no baseline; 409 if the model does not load |
+| GET | `/review/changes` | changes JSON, or `{"baseline": null}` with no baseline; 503 if the model does not load, 409 if the baseline file is unreadable |
 
 `<identity>` is the file without `elements`/`findings`, plus `element_count` and
 `open_finding_count`. POST waits (up to 180 s each) for pending source writes to land and for an
 in-flight check tier, then snapshots; concurrent marks are serialized.
 
 POST and DELETE broadcast on `WS /events`: `{"type": "review-baseline", "baseline_id": "…" | null}`.
+`file-changed` carries `origin`: `external` (the file watcher), `request` (this server's own
+POST/PUT, e.g. adding a floor) or `writeback` (an edit reconciled to source). The browser announces
+"Model updated · Review changes" only for `external` (or a missing origin, from an older server).
 
 Changes are cached per (baseline_id, server revision, checks_pending); the revision is the
 concurrency token. `current.source_hash` is re-read on every request.

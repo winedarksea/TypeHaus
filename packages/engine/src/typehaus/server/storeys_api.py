@@ -141,12 +141,12 @@ def register_storeys_routes(app: Any, state: Any, bus: Any) -> None:
         except (MacroRequestError, WritebackError, ExternalEdit) as exc:
             # The floor exists; only the copy failed. Tell the client both.
             await bus.broadcast({"type": "file-changed", "revision": state.revision(),
-                                 "ok": state.ok})
+                                 "ok": state.ok, "origin": "request"})
             return JSONResponse({"error": f"floor added, layout copy failed: {exc}",
                                  "tag": body.get("tag"), "revision": state.revision()},
                                 status_code=422)
         await bus.broadcast({"type": "file-changed", "revision": state.revision(),
-                             "ok": state.ok})
+                             "ok": state.ok, "origin": "request"})
         payload: dict[str, Any] = {"tag": body.get("tag"), "revision": state.revision(),
                                    "ok": state.ok}
         if copied is not None:

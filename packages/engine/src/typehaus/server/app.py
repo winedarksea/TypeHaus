@@ -55,7 +55,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
         def _notify_diverged() -> None:
             async def _broadcast() -> None:
                 await bus.broadcast({"type": "file-changed", "revision": state.revision(),
-                                     "ok": state.ok})
+                                     "ok": state.ok, "origin": "writeback"})
             loop.call_soon_threadsafe(lambda: asyncio.create_task(_broadcast()))
 
         state._notify_diverged = _notify_diverged
@@ -533,7 +533,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
             return JSONResponse({"error": str(exc)}, status_code=422)
         await _offload(state.rebuild)
         await bus.broadcast({"type": "file-changed", "revision": state.revision(),
-                             "ok": state.ok})
+                             "ok": state.ok, "origin": "request"})
         return JSONResponse({"ok": state.ok})
 
     @app.post("/build")
@@ -680,7 +680,7 @@ async def _watch(state: ProjectState, bus: EventBus) -> None:
             await _offload(state.rebuild)
             await bus.broadcast({"type": "file-changed",
                                  "revision": state.revision(),
-                                 "ok": state.ok})
+                                 "ok": state.ok, "origin": "external"})
 
 
 def _is_project_source_change(house_dir: Path, path: Path) -> bool:
