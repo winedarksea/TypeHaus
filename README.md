@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg" />
+    <img src="docs/brand/logo-light.svg" alt="Type:Haus — a star fort in plan with a house at its centre" width="240" />
+  </picture>
+</p>
+
 # Type:Haus
 
 **Infrastructure as code, but the infrastructure is a residential house.** Author a house

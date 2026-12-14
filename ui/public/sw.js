@@ -39,8 +39,10 @@ const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./icons/favicon.svg",
   "./icons/icon.svg",
   "./icons/icon-maskable.svg",
+  "./icons/apple-touch-icon.png",
 ];
 
 // Engine API surface (server/app.py) — never cached; these belong to `haus serve`.

@@ -6,7 +6,7 @@ The whole site is static. One build produces one directory; a static host serves
 site/
   index.html  styles.css  404.html  favicon.svg     ->  https://type-haus.com/
   install.sh  install.ps1                           ->  curl -LsSf https://type-haus.com/install.sh | sh
-  assets/*.png  robots.txt  sitemap.xml
+  assets/*.png  robots.txt  sitemap.xml  apple-touch-icon.png
   _headers  _redirects                              ->  host config, not served
   app/                                              ->  https://type-haus.com/app/
 ```
