@@ -18,6 +18,7 @@ from typehaus.server.documents_api import register_documents_routes
 from typehaus.server.engineering_api import register_engineering_routes
 from typehaus.server.events import EventBus
 from typehaus.server.model_response import ModelResponse
+from typehaus.server.review_api import register_review_routes
 from typehaus.server.state import ProjectState
 from typehaus.server.storeys_api import register_storeys_routes
 from typehaus.source.coordinator import ExternalEdit, RevisionMismatch
@@ -571,6 +572,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
     register_documents_routes(app, state)
     register_engineering_routes(app, state)
     register_storeys_routes(app, state, bus)
+    register_review_routes(app, state, bus)
 
     # V6 — serve the compiled SPA (must be registered LAST so every API route above wins the
     # match; this GET catch-all only fires for paths no API route claimed).

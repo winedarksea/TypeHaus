@@ -46,6 +46,7 @@ from typehaus.cli.cmd_retaining_court import retaining_court_study  # noqa: E402
 from typehaus.cli.cmd_order import order  # noqa: E402,F401
 from typehaus.cli.cmd_countertops import countertops  # noqa: E402,F401
 from typehaus.cli.cmd_print3d import print3d  # noqa: E402,F401
+from typehaus.cli.cmd_review import review_app  # noqa: E402,F401
 
 
 def main() -> None:
