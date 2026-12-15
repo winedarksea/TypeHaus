@@ -172,8 +172,8 @@ function checkTrimDrawsAtItsDepthTier() {
   const tiers = [PROFILED_METAL_SKIN_POLYGON_OFFSET, TRIM_POLYGON_OFFSET, EAVE_RAKE_POLYGON_OFFSET,
     PAN_END_POLYGON_OFFSET];
   assert(tiers.every((t, i) => t.polygonOffsetFactor === 0
-    && (i === 0 || t.polygonOffsetUnits < tiers[i - 1].polygonOffsetUnits)),
-  "skin > trim > eave/rake > pan end, in units only");
+    && (i === 0 || t.polygonOffsetUnits <= tiers[i - 1].polygonOffsetUnits - 2)),
+  "skin > trim > eave/rake > pan end, two units apart so rounding cannot tie them");
   const solid = createSolidMaterial({ category: "cladding_trim", assembly: null, material: null },
     undefined, "schematic", RESOLVED_NORDIC_PALETTE.light);
   assert(solid.polygonOffsetUnits === TRIM_POLYGON_OFFSET.polygonOffsetUnits, "Solid trim takes its tier");
@@ -191,13 +191,17 @@ function checkTrimDrawsAtItsDepthTier() {
   buildMembers(group, [member({ key: "rafter-0", category: "rafter", ...raked }),
     member({ key: "eave-0", category: "drip_edge", ...raked }),
     member({ key: "gutter-0", category: "gutter", ...raked }),
-    member({ key: "eave-1", category: "drip_edge", ...raked })],
+    member({ key: "eave-1", category: "drip_edge", ...raked }),
+    member({ key: "flange-0", category: "drip_edge", under_skin: true, ...raked })],
   CENTER, "schematic", RESOLVED_NORDIC_PALETTE.light, "RF1");
   const meshes = group.children.filter(carriesMemberIdentity) as THREE.Mesh[];
   const unitsOf = (mesh: THREE.Mesh) => (mesh.material as THREE.Material).polygonOffsetUnits;
   const eave = meshes.find((mesh) => unitsOf(mesh) === EAVE_RAKE_POLYGON_OFFSET.polygonOffsetUnits);
   const gutter = meshes.find((mesh) => unitsOf(mesh) === TRIM_POLYGON_OFFSET.polygonOffsetUnits);
-  assert(meshes.length === 3 && eave && gutter, "Lumber, eave pieces and gutter draw as three meshes");
+  const flange = meshes.find((mesh) => unitsOf(mesh) === lapped.polygonOffsetUnits);
+  assert(meshes.length === 4 && eave && gutter && flange,
+    "Lumber, eave pieces, gutter and the lapped flange draw as four meshes");
+  assert(resolveMemberPickUid(flange, null, 0) === "RF1::flange-0", "The lapped flange picks itself");
   assert(resolveMemberPickUid(eave, null, 13) === "RF1::eave-1", "The second eave box picks eave-1");
   assert(resolveMemberPickUid(gutter, null, 0) === "RF1::gutter-0", "The gutter picks itself");
 }

@@ -699,8 +699,8 @@ MAIN_EQUIPMENT = [
     # HP3 is west of the connector roof/screen, discharging NORTH into open yard.
     # Rear clearance is 12" to north cladding; cabinet x=0..2'-10 3/8". Pad and 18" stand
     # are in params/hp3_pad.py. Their shared base remains -1'-2" (20" above site grade).
-    # Its lineset (PR-M-RFG-HP3-STAIR, plan/mep_linesets.py) is a high-level wall-supported
-    # dogleg above the entry, then a drop west of the screen. Defrost drains to the west-yard
+    # Its lineset (PR-M-RFG-HP3-STAIR, plan/mep_linesets.py) runs below the cabinet's base and
+    # enters through the rim west of the screen. Defrost drains to the west-yard
     # gravel, off the walk.
     Equipment(uid="CEE027AAAA", tag="EQ-M-HP3-OD", kind=EquipmentKind.HEAT_PUMP,
               position=pt(ft(1, 5.1875), ft(38, 2.1484375)),

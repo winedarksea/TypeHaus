@@ -9,7 +9,7 @@ cavity leaves over the head trim and the 1/2" pocket behind the course stays dry
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.flashing_config import FLASHING, FlashingConfig
@@ -76,7 +76,9 @@ def head_cap_solids(model, wall, opening, frame, material, cfg: FlashingConfig =
     _, (mount, top), (water, high), _ = cap.points
     rise = cfg.head_end_dam_m
     dam = ((water, high), (mount, top), (mount, top + rise), (water, high + rise))
-    return swept_head_trim(wall, opening, frame, OPENING_HEAD_CAP, points=cap.points, dam=dam,
-                           start=cap.start, span=cap.span, product=CAP_PRODUCT,
-                           material=material, uid=f"{opening.uid}-headcap",
-                           tag=f"{opening.tag}-HEADCAP")
+    solids = swept_head_trim(wall, opening, frame, OPENING_HEAD_CAP, points=cap.points, dam=dam,
+                             start=cap.start, span=cap.span, product=CAP_PRODUCT,
+                             material=material, uid=f"{opening.uid}-headcap",
+                             tag=f"{opening.tag}-HEADCAP")
+    # Its face leg bears on the girt plane, directly behind the pan.
+    return [replace(solid, under_skin=True) for solid in solids]

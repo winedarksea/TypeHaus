@@ -54,6 +54,7 @@ def _member_json(m: FramedMember) -> dict[str, Any]:
     return {
         **({"surface_mesh": _surface_mesh_json(m.surface_mesh)}
            if m.surface_mesh is not None else {}),
+        **({"under_skin": True} if m.under_skin else {}),
         "key": m.child_key, "category": m.category, "profile": m.profile,
         # Who the member *belongs* to, which is not always the container it is serialized
         # under: a wall→roof closure band is resolved by the roof but is the wall's own skin

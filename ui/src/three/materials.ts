@@ -322,20 +322,21 @@ export const WALL_FINISH_POLYGON_OFFSET = {
   polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -1,
 };
 
-// Formed sheet metal over the profiled skin (−3): each lap is one fixed step nearer, so the
-// piece on top wins a near-coincident tie at any distance. Units only, for the reason above.
+// Formed sheet metal over the profiled skin (−5): each lap is two fixed steps nearer, so the
+// piece on top wins a near-coincident tie at any distance. One step is not enough: rounding the
+// two depths can eat it, and the piece behind speckles through. Units only, for the reason above.
 // The .glb carries no depth bias at all; it relies on the true gaps the resolver leaves.
 type PolygonOffset = typeof PROFILED_METAL_SKIN_POLYGON_OFFSET;
 const tier = (units: number): PolygonOffset =>
   ({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: units });
 /** Gutter, cladding trim and flashing. */
-export const TRIM_POLYGON_OFFSET = tier(-4);
-/** Trim the skin laps (a base's back leg): loses to the skin (−3), beats wall finish (−1). */
+export const TRIM_POLYGON_OFFSET = tier(-7);
+/** Trim the skin laps (a base's or head's back leg): loses to the skin, beats wall finish (−1). */
 export const UNDER_SKIN_TRIM_POLYGON_OFFSET = tier(-2);
 /** Eave and rake pieces (`drip_edge` members), which lap the trim and gutter flange. */
-export const EAVE_RAKE_POLYGON_OFFSET = tier(-5);
+export const EAVE_RAKE_POLYGON_OFFSET = tier(-9);
 /** The pan end, hemmed around the eave's lip. */
-export const PAN_END_POLYGON_OFFSET = tier(-6);
+export const PAN_END_POLYGON_OFFSET = tier(-11);
 const METAL_DEPTH_TIERS: Record<string, PolygonOffset> = {
   gutter: TRIM_POLYGON_OFFSET, flashing: TRIM_POLYGON_OFFSET, cladding_trim: TRIM_POLYGON_OFFSET,
   wall_corner: TRIM_POLYGON_OFFSET, beam_cap: TRIM_POLYGON_OFFSET, corner_trim: TRIM_POLYGON_OFFSET,
@@ -344,8 +345,8 @@ const METAL_DEPTH_TIERS: Record<string, PolygonOffset> = {
 };
 
 /** The depth tier a member or solid category draws at, or null for none. */
-export function metalDepthTier(category: string): PolygonOffset | null {
-  return METAL_DEPTH_TIERS[category] ?? null;
+export function metalDepthTier(category: string, underSkin = false): PolygonOffset | null {
+  return underSkin ? UNDER_SKIN_TRIM_POLYGON_OFFSET : METAL_DEPTH_TIERS[category] ?? null;
 }
 
 /** Nominal running-bond module including joints: modular brick is 8" × 2⅔" with ⅜" joints. */

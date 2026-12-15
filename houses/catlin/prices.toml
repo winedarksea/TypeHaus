@@ -8308,12 +8308,12 @@ electrical-service-entrance-and-utility = { low = 3500, high = 9000 }
 # only place they are priced (2026-09-12).
 electrical-service-feeders-4-0-al-ser = { low = 400, high = 900 }
 # DRIVEN 2026-11-20 off the five modelled linesets' pre-flared KIT footage (decision #139,
-# plan/mep_linesets.py, [linesets]): 50 + 25 + 35 + 35 + 35 = 180 ft against the old ~198 LF
+# plan/mep_linesets.py, [linesets]): 50 + 25 + 35 + 35 + 25 = 170 ft against the old ~198 LF
 # lump. ~$18-32/LF installed (kit, set, vacuum, start-up; 2026-10-29 rate). No [pipe_runs]
 # refrigerant price, or the copper bills twice. Routes and limits: notes/heat_pump_ground_pad.md.
 hvac-refrigerant-line-sets = { low = 18, high = 32, unit = "LF", driver = "linesets.kit_length_ft" }
-# The wall-held cover over each set's outdoor leg ([linesets] cover_ft; HP3's dogleg above the
-# entry is most of it). Estimate, no quote: ~$12-25/LF for PVC channel, fittings and labour.
+# The wall-held cover over each set's outdoor leg ([linesets] cover_ft; HP3's
+# run to the rim is most of it). Estimate, no quote: ~$12-25/LF for PVC channel, fittings and labour.
 # Summed per set, so HP2's three sets (one shared ~2.5 ft channel) read ~4 LF high.
 hvac-lineset-cover = { low = 12, high = 25, unit = "LF", driver = "linesets.cover_ft" }
 # Optional on Minneapolis municipal water; essential on a well.

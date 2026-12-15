@@ -337,3 +337,18 @@ def test_sealing_adds_no_solid_or_clash_exemption(house) -> None:
     _model, _roof, parts = house
     assert not any("rib-plug" in part.key or "sealant" in part.key for _role, part in parts)
 
+
+
+def test_seam_legs_run_unbroken_to_the_notch_and_lapped_metal_is_marked(catlin_model_ro) -> None:
+    """A gap between stubs shows the dark eave through the roof; an unmarked lap draws over it."""
+    roof = next(r for r in catlin_model_ro.roofs if r.tag == "RF-HOUSE")
+    seams: dict[str, list] = {}
+    for m in roof.members:
+        if m.connection == "roof:seam-end":
+            seams.setdefault(m.child_key.rsplit("-", 1)[0], []).append(m)
+    assert len(seams) == 54
+    for stubs in seams.values():
+        for a, b in itertools.pairwise(stubs):
+            assert (*a.p1, a.z0_end_m) == pytest.approx((*b.p0, b.z0_m), abs=1e-6)
+    caps = [s for s in catlin_model_ro.solids if s.product == "OPENING_HEAD_CAP"]
+    assert caps and all(s.under_skin for s in caps)

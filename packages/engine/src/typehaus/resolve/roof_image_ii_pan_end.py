@@ -3,7 +3,7 @@ around to accept Extended Eave Flashing", crimped closed).
 
 The field skin stops one ramp short of the membrane strip-in (``EaveStack.pan_cut_u``). Past
 it, per pan, one swept member carries the pan over the strip and the metal stack to the lip,
-folds 180 deg round it and returns under. The seam legs ride the same lift in short stubs and
+folds 180 deg round it and returns under. The seam legs climb with it, one stub per bend, and
 stop at the face line, short of the fold. Other eaves keep ``roof_panel_hem``'s cleat hem.
 """
 
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import replace
+from itertools import pairwise
 
 from typehaus.resolve.metal_skin_profiles import _inset_section
 from typehaus.resolve.roof_edge_geometry import abutted_run_keys, roof_edge_runs
@@ -75,13 +76,14 @@ def image_ii_pan_ends(model, roof, rect, profile, material, anchor=None):
                     run.z0_m, run.z0_m, run.normal, pan, "roof:pan-end", material)))
             if not (low < center - margin and center + margin < high):
                 continue
-            for index, (u0, u1, lift) in enumerate(stack.seam_flats()):
-                ring = [(x, (stack.membrane_top_w + lift + w) * stack.factor)
-                        for x, w in seam_ring]
+            ring = [(x, (stack.membrane_top_w + w) * stack.factor) for x, w in seam_ring]
+            path = [(u, run.z0_m - u * stack.slope + lift * stack.factor)
+                    for u, lift in stack.seam_path_ul()]
+            for index, ((u0, z0), (u1, z1)) in enumerate(pairwise(path)):
                 members.append(_flat_shaded(edge_member(
                     roof.uid, f"{run.key}-seam-end-{k}-{index}", "roof_panel_hem",
-                    at(center, u0), at(center, u1), run.z0_m - u0 * stack.slope,
-                    run.z0_m - u1 * stack.slope, along, ring, "roof:seam-end", material)))
+                    at(center, u0), at(center, u1), z0, z1, along, ring, "roof:seam-end",
+                    material)))
     return frozenset(run.edge_name for run in runs), tuple(members)
 
 

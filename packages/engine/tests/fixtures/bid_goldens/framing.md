@@ -120,7 +120,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
 | Aluminum deck board (Wahoo AridDek, Granite), 1 1/2" subfloor (aluminum-deck:subfloor) | 189.6 | SF | 6 sheets 4x8 over 189.6 SF net; 6.0 sheets in the takeoff | building |
-| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" exterior wall (cdx-plywood:exterior wall) | 106 | sheets 4x10 | 106 sheets 4x10 over 3143.8 SF net | building |
+| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" exterior wall (cdx-plywood:exterior wall) | 106 | sheets 4x10 | 106 sheets 4x10 over 3143.9 SF net | building |
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 19/32" roof (cdx-plywood:roof) | 49 | sheets 4x8 | 49 sheets 4x8 over 1544.4 SF net | building |
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" sheathing rip (cdx-plywood:sheathing rip) | 1 | sheets 4x8 | 1 sheets 4x8 over 3.0 SF net | building |
 | LP SmartSide 38 Series 3/8" Brushed Smooth primed panel siding, 4x8, vertical, 3/8" cladding panel (lp-smartside-smooth-panel:cladding panel) | 5 | sheets 4x8 | 5 sheets 4x8 over 86.4 SF net | building |
@@ -311,7 +311,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
-| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" — wall (cdx-plywood:0.5) | 3,143.8 | SF net |  | building |
+| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" — wall (cdx-plywood:0.5) | 3,143.9 | SF net |  | building |
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 19/32" — roof (cdx-plywood:0.594) | 1,544.4 | SF net |  | building |
 | 1/2" MDO plywood, two-sided overlay, painted white, 1/2" — wall (mdo-plywood-interior:0.5) | 80.8 | SF net |  | building |
 | SPF No. 2 & Btr framing lumber finish, 3/4" — window return (spf:0.75) | 2.5 | SF net |  | building |
@@ -327,7 +327,6 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 |---|---|---|---|---|
 | rough opening, 2.5" x 2.5" (no type) (None) | 1 | ea | 2 1/2" x 2 1/2" | second |
 | rough opening, 2.88" x 2.88" (no type) (None) | 1 | ea | 2 7/8" x 2 7/8" | main |
-| rough opening, 3.5" x 3.5" (no type) (None) | 1 | ea | 3 1/2" x 3 1/2" | main |
 | rough opening, 4" x 4" (no type) (None) | 1 | ea | 4" x 4" | main |
 | rough opening, 4.5" x 4.5" (no type) (None) | 1 | ea | 4 1/2" x 4 1/2" | attic |
 | rough opening, 9" x 9" (no type) (None) | 1 | ea | 9" x 9" | main |
@@ -613,7 +612,6 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | ZIP System sheathing, 7/16" — wall (zip-sheathing:0.438) | — |
 | rough opening, 2.5" x 2.5" (no type) (None) | AO-S-BALCONY-HYD |
 | rough opening, 2.88" x 2.88" (no type) (None) | AO-M-PORCH-HYD |
-| rough opening, 3.5" x 3.5" (no type) (None) | AO-M-RFG-HP3 |
 | rough opening, 4" x 4" (no type) (None) | AO-M-RFG-HP1 |
 | rough opening, 4.5" x 4.5" (no type) (None) | AO-A-ERV-STAIR |
 | rough opening, 9" x 9" (no type) (None) | AO-M-ERV-OA |

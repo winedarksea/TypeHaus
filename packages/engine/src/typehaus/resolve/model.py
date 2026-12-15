@@ -285,6 +285,8 @@ class FramedMember:
     # run's (left-normal, up) frame, metres, measured from the axis at ``z0_m``. The box
     # fields still bound it, so box-only readers stay conservative; ``member_solid`` sweeps it.
     section_ring: tuple[tuple[float, float], ...] | None = None
+    # Formed metal the profiled skin laps over (→ ``ResolvedSolid.under_skin``).
+    under_skin: bool = False
     # A cut member's side silhouette: (run from p0, absolute elevation), swept across
     # plan_width_m. Keeps plate miters and corner clips identical in every renderer.
     elevation_profile: tuple[tuple[float, float], ...] | None = None

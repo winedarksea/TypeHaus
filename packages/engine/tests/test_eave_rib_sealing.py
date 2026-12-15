@@ -42,7 +42,7 @@ def _rect(roof):
     return (0.0, 4.0, LOW, HIGH) if roof.ridge_direction == "y" else (LOW, HIGH, 0.0, 4.0)
 
 
-STACK = SimpleNamespace(seam_flats=lambda: [(0.0, 0.05, 0.01)], slope=0.5,
+STACK = SimpleNamespace(seam_path_ul=lambda: [(0.0, 0.01), (0.05, 0.01)], slope=0.5,
                         membrane_top_w=0.02, factor=1.118)
 
 

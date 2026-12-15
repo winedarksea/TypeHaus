@@ -14,10 +14,10 @@ _IN = 0.0254
 #: tag -> (developed ft, kit ft), the note's table.
 ORACLE = {
     "PR-A-RFG-HP1": (39.64, 50),
-    "PR-B-RFG-HP2-GYM": (22.06, 25),
-    "PR-M-RFG-HP2-BED": (28.12, 35),
-    "PR-M-RFG-HP2-LIVING": (24.10, 35),
-    "PR-M-RFG-HP3-STAIR": (29.89, 35),
+    "PR-B-RFG-HP2-GYM": (22.08, 25),
+    "PR-M-RFG-HP2-BED": (28.15, 35),
+    "PR-M-RFG-HP2-LIVING": (24.12, 35),
+    "PR-M-RFG-HP3-STAIR": (19.96, 25),
 }
 
 
@@ -30,11 +30,9 @@ def test_catlin_linesets_match_the_hand_oracle(catlin_model_ro) -> None:
         assert item.kit_m / _FT == pytest.approx(kit_ft), tag
     # FXU24: 31 ft precharged, 0.323 oz/ft beyond it.
     assert sets["PR-A-RFG-HP1"].field_charge_oz == pytest.approx((39.64 - 31) * 0.323, abs=0.05)
-    # Sapphire 9: 25 ft precharged, 0.2 oz/ft beyond it.
-    assert sets["PR-M-RFG-HP3-STAIR"].field_charge_oz == pytest.approx((29.89 - 25) * 0.2,
-                                                                      abs=0.05)
+    assert sets["PR-M-RFG-HP3-STAIR"].field_charge_oz == 0.0  # inside the Sapphire's 25 ft
     hp2 = [item for item in sets.values() if item.outdoor_tag == "EQ-M-HP2-OD"]
-    assert sum(item.developed_m for item in hp2) / _FT == pytest.approx(74.28, abs=0.2)
+    assert sum(item.developed_m for item in hp2) / _FT == pytest.approx(74.35, abs=0.2)
     assert all(item.field_charge_oz == 0.0 for item in hp2)  # inside the 131 ft precharge
     # The bundle: two lagged tubes side by side, 1.75 + 1.375 in.
     hp1_run = next(run for run in catlin_model_ro.pipe_runs if run.tag == "PR-A-RFG-HP1")

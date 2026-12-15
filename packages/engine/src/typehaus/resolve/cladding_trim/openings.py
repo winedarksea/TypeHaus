@@ -168,8 +168,10 @@ def window_trim_solids(model, wall, opening, frame, material, seat=None):
             solid = flashing_solid(uid=f"{opening.uid}-trim-{key}-{index}",
                 tag=f"{opening.tag}-TRIM-{key.upper()}-{index + 1}", storey=wall.storey,
                 category="cladding_trim", mesh=mesh, material=material, host_ref=opening.tag)
+            # The pan laps the head's back leg; jambs and sill are lapped over the pan.
             solids.append(replace(solid, product=profile_key, trim_length_m=end - start,
-                                  trim_stock_length_in=stock / INCH_M))
+                                  trim_stock_length_in=stock / INCH_M,
+                                  under_skin=key == "head"))
 
     # Each sheet is traced on its bearing face and stands outboard of the membrane under it:
     # metal laps over the flashing, never behind it.

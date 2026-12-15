@@ -94,7 +94,7 @@ def _sealing_runs(model, roof) -> tuple[ResolvedEaveSealingRun, ...]:
 
 def _wrapped_endpoint(run, stack, along_x: bool) -> tuple[float, float]:
     """``(across, z)`` where the seam legs stop at the eave face, at the pan's underside."""
-    _, u, lift = stack.seam_flats()[-1]
+    u, lift = stack.seam_path_ul()[-1]
     edge = run.p0[1] if along_x else run.p0[0]
     outward = run.normal[1] if along_x else run.normal[0]
     return (edge + u * outward,

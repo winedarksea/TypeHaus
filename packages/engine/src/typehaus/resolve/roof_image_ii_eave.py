@@ -219,19 +219,19 @@ class EaveStack:
         """The roofing's plan reach on this eave: the pan's fold round the lip."""
         return max(self.uz(s, w)[0] for s, w in self.pan_path_sw())
 
-    def seam_flats(self) -> list[tuple[float, float, float]]:
-        """(u0, u1, lift) for each stretch the seam legs ride at one height over the stack.
+    def seam_path_ul(self) -> list[tuple[float, float]]:
+        """(u, lift) along the seam legs, from the field skin's cut to the face line.
 
-        ``lift`` is the pan underside's rise above the field (``membrane_top_w``); the
-        legs stop at the face line, short of the fold.
+        ``lift`` is the pan underside's rise above the field (``membrane_top_w``). The legs
+        climb both ramps with the pan and stop short of the fold, where the rib is notched
+        1-1/2" off the panel end (Installation Guide 4/2026 p. 31).
         """
         start, end = self._ramp()
         field = self.strip_top_sw()[0][1] + LAP_GAP_M
         over = self.eave_top_w + 2 * LAP_GAP_M + self.strip_thickness_m
-        out = []
-        for s0, s1, w in ((self.strip_up_s(), start, field), (end, self.corner_s, over)):
-            out.append((self.uz(s0, w)[0], self.uz(s1, w)[0], w - self.membrane_top_w))
-        return out
+        return [(self.uz(s, w)[0], w - self.membrane_top_w) for s, w in (
+            (self.pan_cut_s(), self.membrane_top_w), (self.strip_up_s(), field),
+            (start, field), (end, over), (self.corner_s, over))]
 
 
 def _hem_offset_m() -> float:

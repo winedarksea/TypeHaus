@@ -9662,3 +9662,19 @@ The owner kept the review and changed seven rooms. Rules updated in
   top-exit ladder its `rail_extension` past its host's top.
 - **Open:** the WLA6SS stand-off is still assumed at 7", so confirm it before ordering. The AHJ
   asks are in `notes/court_escape_ladder.md`.
+
+## HP3 lineset through the rim, HP2's outdoor lines on the wall (2026-12-14, owner)
+
+- **Why.** In the 3D model HP3's cover climbed the NW corner and crossed above the entry, and
+  HP2's three lines fanned out over the yard.
+- **HP3.** It enters through `FS-M-MECH`'s rim at x 5'-6", runs in the main floor, and comes up
+  under the head at the stair well's north edge. 29.9 ft became 20.0 ft, the kit 35 ft became
+  25 ft, the cover 23 ft became about 8.5 ft, and the added charge is gone. `AO-M-RFG-HP3` is
+  retired. The cost is about a foot of lineset showing above `PR-B-KITCH-DRAIN`, on a strip
+  where the owner already accepts exposed pipe.
+- **Not possible: fully hidden.** The well's north edge is solid LVL from the lining to the rim,
+  so nothing passes from the floor into `W-M-N2` inside it. `W-M-STRW` is open to the mudroom.
+  Over the entry door, a 3" hole is too big for the single studs.
+- **HP2.** The same three holes (one per batten bay, and TJ-8000 hole spacing, so they cannot
+  close up). BED and GYM now run stacked and level on the wall instead of out in the yard.
+- **Engine.** `mep.run_over_void` measures its strap reach from the lagging, not the bare pipe.

@@ -183,6 +183,8 @@ export interface Member {
   // metres, from the axis at z0_m. Swept along p0->p1 with the run's rise; the box fields
   // still bound it.
   section_ring?: Vec2[] | null;
+  // Formed metal the profiled skin laps over; sent only when true.
+  under_skin?: boolean;
   // Cut side silhouette: (run from p0, absolute elevation), swept across plan_width_m.
   elevation_profile?: Vec2[] | null;
   cut_length_m?: number | null;

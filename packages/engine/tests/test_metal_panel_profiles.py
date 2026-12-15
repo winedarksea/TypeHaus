@@ -198,3 +198,26 @@ def test_image_ii_striated_section_and_bounded_fold_miters():
     inset = _inset_section(profile.section_points_m, profile.sheet_thickness_m)
     assert all(math.dist(a, b) / profile.sheet_thickness_m < 4
                for a, b in zip(profile.section_points_m, inset, strict=True))
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_a_wall_break_on_a_batten_side_keeps_that_side(side):
+    """The fold has no width, so a break landing on it once dropped it from both walls."""
+    profile = BBD75_PROFILE
+    wall = panel_wall(profile)
+    cut = 2 * profile.pitch_m + side * profile.crown_width_m / 2
+    length = wall.axis[1][0]
+    back, crown = -0.1, -0.1 - profile.depth_m
+
+    def fold_owners(a, b):
+        mesh = profile_mesh(wall, [(a, crown), (b, crown), (b, back), (a, back)], 0.0, 3.0,
+                            ((0, 0), (1, 0)), layer_name="cladding", profile=profile)
+        depth = [
+            max(ys) - min(ys) for tri in mesh.triangles
+            if all(abs(mesh.positions[i][0] - cut) < 1e-9 for i in tri)
+            for ys in [[mesh.positions[i][1] for i in tri]]
+        ]
+        return any(d > profile.depth_m / 2 for d in depth)
+
+    below, above = fold_owners(0, cut), fold_owners(cut, length)
+    assert (below, above) == ((True, False) if side > 0 else (False, True))

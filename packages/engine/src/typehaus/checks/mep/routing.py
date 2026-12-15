@@ -75,6 +75,7 @@ from typehaus.checks._authoring import advisory, passed, unknown
 from typehaus.checks.mep.routing_geometry import M_TO_FT, run_polylines, run_radii, wall_cover
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.resolve.mep_envelopes import insulation_thickness_m
 
 #: How far a deck void is shrunk before a run is tested against it. A run laid along the
 #: trimmer that frames the opening shares the opening's own coordinate; without this it reads
@@ -180,7 +181,9 @@ def run_over_void(ctx: CheckContext) -> list[Finding]:
     # hundred runs, so it is built once per storey and kept.
     covers: dict[str, Any] = {}
     sides: dict[tuple[str, float], Any] = {}
-    radii = run_radii(ctx)
+    # ``run_radii`` is the bare pipe; a clamp closes on the lagging.
+    lagging = {r.tag: insulation_thickness_m(r.insulation) or 0.0 for r in ctx.model.pipe_runs}
+    radii = {tag: r + lagging.get(tag, 0.0) for tag, r in run_radii(ctx).items()}
 
     for kind, tag, path, z in sorted(runs, key=lambda item: item[1]):
         if len(path) < 2:

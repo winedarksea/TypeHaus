@@ -17,12 +17,13 @@ between pad and screen. Its handle is 6 feet 4 inches above nominal grade; final
 height must be checked against the actual device handle and finished ground.
 
 The indoor head and backup circuit `CKT-HP3` are retained. The lineset is modelled as
-`PR-M-RFG-HP3-STAIR` (plan/mep_linesets.py; lengths in heat_pump_ground_pad.md). Route insulated
-refrigerant tubing/control wiring from the north-wall head penetration above the entry
-door, west on wall-supported covered trunking, then drop beside the condenser west of
-the screen. Keep the trunking on the house, clear of the roof movement joint and
-rainscreen outlets. Verify actual developed length, permitted lift, line sizes and extra
-charge against the selected unit installation manual before procurement. Price this
-dogleg and relocated disconnect whip explicitly; the earlier straight-punch route is retired.
+`PR-M-RFG-HP3-STAIR` (plan/mep_linesets.py; lengths in heat_pump_ground_pad.md). It leaves the west-end
+valves, drops below the cabinet's base (so the 12 inch rear clearance stays open), runs east
+along the wall and enters through the floor rim at x=5 feet 6 inches, west of the screen.
+From there it is in the main floor, shows for about a foot on the stair well's north edge
+above the kitchen drain, and rises in the wall to the head (2026-12-14; it ran above the
+entry door until then). Verify actual developed length, permitted lift, line sizes and extra
+charge against the selected unit installation manual before procurement. Price
+the relocated disconnect whip explicitly.
 
 Source: [Gree Sapphire R32 service manual](https://www.greecomfort.com/assets/our-products/sapphire-r32/documents/sapphire-r32-service-manual-a.pdf).

@@ -593,10 +593,10 @@ cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) =
 | set | legs (in.) | developed | +2 ft loop | kit | leftover |
 |---|---|---|---|---|---|
 | `PR-A-RFG-HP1` | 4.125, 12.53, 35, 13.375, 12.4, 74.5, 5.22, 123.5, 6.80, 7.63, 24.125, 29.5, 99.5, 21, 6.5 = 475.7 | **39.64 ft** | 41.64 | 50 | 8.4 |
-| `PR-B-RFG-HP2-GYM` | 27.84, 16.33, 22.01, 169.26, 4.24, 10.5, 14.5 = 264.7 | **22.06 ft** | 24.06 | 25 | 2.9 |
-| `PR-M-RFG-HP2-BED` | 15.84, 35.06, 185.65, 8.13, 92.75 = 337.4 | **28.12 ft** | 30.12 | 35 | 6.9 |
-| `PR-M-RFG-HP2-LIVING` | 3.84, 28.96, 20.6, 113.5, 7.06, 98.7, 7.06, 9.5 = 289.2 | **24.10 ft** | 26.10 | 35 | 8.9 |
-| `PR-M-RFG-HP3-STAIR` | 4, 20.35, 112.5, 140, 12.4, 66.5, 2.97 = 358.7 | **29.89 ft** | 31.89 | 35 | 3.1 |
+| `PR-B-RFG-HP2-GYM` | 7.84, 15.36, 20.1, 23.01, 169.36, 4.24, 10.5, 14.5 = 264.9 | **22.08 ft** | 24.08 | 25 | 2.9 |
+| `PR-M-RFG-HP2-BED` | 7.76, 15.19, 8.1, 20, 185.75, 8.13, 92.85 = 337.8 | **28.15 ft** | 30.15 | 35 | 6.9 |
+| `PR-M-RFG-HP2-LIVING` | 3.94, 28.96, 20.7, 113.5, 7.06, 98.7, 7.06, 9.5 = 289.4 | **24.12 ft** | 26.12 | 35 | 8.9 |
+| `PR-M-RFG-HP3-STAIR` | 4, 20.26, 70, 10.8, 23.91, 55.5, 5.66, 7.9, 8.5, 8.59, 20, 4.41 = 239.5 | **19.96 ft** | 21.96 | 25 | 3.0 |
 
 - **HP1**: 39.64 of 164 ft. The rise is 251 - (-5) = 256" = 21.3 ft, unit below, against 49.
   Charge: (39.64 - 31) x 0.323 = **2.79 oz**. The route goes west off the valves, up beside the
@@ -607,39 +607,57 @@ cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) =
   through the second floor into `FS-ATTIC`'s north bay. It comes up through the deck 4" off
   the wall, rises on a 4" westward diagonal (room for the 3.94" bend) and crosses over the air
   handler to drop onto its front ports. Exterior leg ~5.7 ft.
-- **HP2**: 74.28 ft over three ports, of 263 (re-spaced 2026-11-20, decision #142: one W-M-S2
-  batten bay each, LIVING x 380, BED 392, GYM 404, 12" c-c, each with its own wall inlet). Every port is far inside 82 ft and inside the
+- **HP2**: 74.35 ft over three ports, of 263 (re-spaced 2026-11-20, decision #142: one W-M-S2
+  batten bay each, LIVING x 380.1, BED 392.1, GYM 404.1, 12" c-c, each with its own wall inlet). Every port is far inside 82 ft and inside the
   131 ft precharge, so no charge is added. The three sets leave the valves 3" apart in height
-  (ports A/B/C; D is spare on the four-port unit) and turn north side by side: LIVING at
-  x 31'-8", BED at 32'-8", GYM at 33'-8", so none crosses another. **Re-stacked
+  (ports A/B/C; D is spare on the four-port unit). **Outdoor legs regrouped 2026-12-14**
+  (owner: three lines fanned out over the yard looked awkward). LIVING turns north at x 380.1
+  and goes straight in. BED and GYM turn north together at x 384, 4" east of it, rise to the
+  wall, and run east along it at y -11, level and stacked at -3.45 and -6.10 (2.65" c-c
+  against the 2.625" bundle, so one two-line cover holds both). BED turns in at x 392, GYM at
+  404: the same three holes, the same length, nothing standing more than 6" off the wall
+  past x 386. BED climbs 0.4" in its first leg, under LIVING, so GYM clears it by 2.7" below. **Re-stacked
   2026-11-20**: GYM used to bore the W-M-S2 starter girt (z -11.19..-7.69), leaving under 1"
   of its 3.5" face, with its rim hole 3/16" over the A35Z at x 390. Now all three cross the
   wall in the 7.69" gap between the starter girt and the 0..3.5 course (bundle centre at the
-  girt plane y -5.25: LIVING -4.00, BED -4.78, GYM -5.97; the gap holds centres -6.38..-1.31),
+  girt plane y -5.25: LIVING -4.00, BED -3.42, GYM -5.95; the gap holds centres -6.38..-1.31),
   so no girt is cut. Each crosses `FS-M-EAST`'s LSL rim in its own TJ-8000 hole (centres
-  -4.00 / -4.10 / -5.80, inside the rim's centred 7.92" circle, which holds -8.58..-3.29). The
+  -4.00 / -3.39 / -5.79, inside the rim's centred 7.92" circle, which holds -8.58..-3.29). The
   holes sit at x 380/392/404: off the window's king/jack packs (x 366.8-369, 399-402; GYM
   was at 402 for one pass and bored the pack), all above the rim-to-sill ties' tops at -9.62. Outside they clear the base trim
   (top -9.81).
   - No set falls inward through the wall: a sweating vapour line and rain on the bundle run
     out, not into the rim. LIVING is level; BED and GYM rise inward. GYM climbs 3.9" from its
-    valve to -6.1 at y -10, then 0.6" more over 22" through the wall to -5.5 at y 12. It
+    valve to -6.1 at y -11, then 0.6" more over 23" through the wall to -5.5 at y 12. It
     goes west there, 3" north of BED's leg (so it passes behind BED's corner rather than
     under it), falling 1.5" to -7 by x 234.75; a 45° jog back to y 9 (4.24" diagonal, then
-    10.5" to the drop for the 3.94" bend) puts it 3.75" under BED. It drops 14 1/2" in the 4"
+    10.5" to the drop for the 3.94" bend) puts it 3.65" under BED. It drops 14 1/2" in the 4"
     gap between the head and the south wall, ending 6.5" off the ports. (Until 2026-11-20 it
     fell 1 3/4" inward through the wall to reach -7 under BED at y 9.)
-  - BED climbs on one straight leg from its valve (-7) to -3.25 at y=9", crosses
+  - BED climbs to -3.45 at the wall, then 0.1" more to -3.35 at y=9", crosses
     the x=18' bearing (two blocking bores) into `FS-M-WEST`, cuts a 45° corner to
     `W-M-S1`'s 194-207 bay, east of `WIN-M-BED-S2`, and rises to 89 1/2", under the plate.
   - LIVING runs level at -4 to y=3.1", west to `W-M-S2`'s 352-367 bay, rises into
     `FS-S-EAST`'s south bay on a 4" westward diagonal, runs west and comes down the same way
     through the plates onto `D-M-PORCH`'s header to 100".
-- **HP3**: 29.89 ft, of 131; (29.89 - 25) x 0.2 = **0.98 oz** added. ~23 ft is outside in
-  cover. It enters `W-M-N2`'s 128-144 bay under the head's plate and rises in the cavity.
-  It exits at 8'-6 1/2" (`AO-M-RFG-HP3`, between the 8' girt and the plates, above
-  `ST-BW-ENTRY`), runs west above the entry door and canopy joint, and drops at the NW corner to the west-end valves. The leg off the
-  valves is 4" (was 3") and the head end drops 2" into its jog, both for the 3.94" bend.
+- **HP3** (re-routed 2026-12-14; it ran 23 ft outside, up the NW corner and above the entry
+  door, until then): 19.96 ft, of 131, inside the 25 ft precharge, so no charge is added. About
+  8.5 ft is outside.
+  - Off the west-end valves it drops to z -16 and runs east at y 442.5. The cover's top is at
+    the cabinet's -14 base, so Gree's 12" behind the coil stays open. That low run is also the
+    drip loop. It rises at x 66 and enters rising inward (-5.2 to -4.6), in the girt gap,
+    through `FS-M-MECH`'s rim. x 66 is a pan flat's centre and is east of `FO-M-ERV-OA`'s LVL
+    trimmers (to x 47.5), which take no 3" hole. In front of `ED-M-HP3-DISC` the cover stands
+    1.2" past the can's face, inside NEC 110.26(A)(3)'s 6".
+  - It bores joist-0-010 (TJI 230) at x 66. A 3" hole for the lagged bundle has its edge 20.0"
+    from the joist's end against the 18" ESR-1153 Table A asks. `mep.run_member_crossing`
+    reads the bare tubes (2"); the 3" column is checked here by hand.
+  - East at y 418.6 in the 406-420 bay, 2.3" over `PR-B-CW-TRUNK`. The bay north of it is
+    closed at x 120: the joist end and `FO-M-STAIR`'s trimmer leave 2.4" for a 2.75" bundle.
+  - Over `W-B-STR` in a 2x6 box, out of the stair well's west lining, then a 45 to y 422.6.
+    The lagging is 0.9" off the LVL pack, clamped to it, 6" above `PR-B-KITCH-DRAIN`, which is
+    already exposed on that strip (owner). About a foot shows, then it turns up and slants
+    into `W-M-N2`'s 128-144 bay at about z 7, above the bottom plate, and rises to the head.
 
 **Head ports are read left-rear** (`library/hvac_refrigerant.py`). The bed head's left end is
 the one clear of its window, and wall heads pipe either side. A head end stops within 12"
@@ -703,9 +721,9 @@ of this.
 - ~~The line set sleeves.~~ **Modelled since 2026-11-20 (decision #142):** every set's wall
   crossing is a derived `WP-PR-*` record off `PENETRATION-STANDARD` (PVC sleeve to the ccSPF,
   the cover's wall inlet on a flat, the cover swept along the outdoor leg); each sleeve is one
-  size over the LAGGED bundle (HP1 4", HP2/HP3 3"); `AO-M-RFG-HP3` is the sleeve's OD and HP1's
-  stays the 4" bore under its sheathing-face flange, and HP2's three cross the rim one per W-M-S2 batten
-  bay, 12" c-c at x 380/392/404. The rim holes themselves are still not drawn.
+  size over the LAGGED bundle (HP1 4", HP2/HP3 3"); HP1's `AO-M-RFG-HP1`
+  stays the 4" bore under its sheathing-face flange. HP2's three cross the rim one per W-M-S2 batten
+  bay, 12" c-c at x 380/392/404, and HP3's crosses it at x 66. The rim holes themselves are still not drawn.
 - **`CD-B-HP1`, a power raceway from the panel to the north pad.** Deliberately not added in
   the 2026-09-04 pass: no check requires one, and the omission got *cheaper* with the move
   (about 60 LF of unmodelled home run down to about 45). Adding it drags in a

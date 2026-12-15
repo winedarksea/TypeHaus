@@ -154,25 +154,42 @@ def _rect(lo: float, hi: float, z0: float, z1: float) -> list[tuple[float, float
 
 
 def cover_mesh(points: list[Vec3], size: float) -> GMesh | None:
-    """A rounded-square channel swept straight along each leg, a cube at each bend."""
-    parts = []
+    """A rounded-square channel swept along each leg, mitred into the next at each bend."""
     half = size / 2
+    legs = []
     for a, b in zip(points, points[1:], strict=False):
-        d = tuple(b[i] - a[i] for i in range(3))
-        length = math.sqrt(sum(v * v for v in d))
-        if length < 1e-4:
-            continue
-        d = tuple(v / length for v in d)
+        length = math.dist(a, b)
+        if length >= 1e-4:
+            legs.append((a, b, tuple((b[i] - a[i]) / length for i in range(3)), length))
+    parts = []
+    for k, (a, b, d, length) in enumerate(legs):
         u = (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0)
         u = _unit(_cross(_cross(d, u), d))
         v = _cross(d, u)
-        ring = _eased(-half, half, -half, half, size * 0.18)
-
-        def place(p: Vec3, ring=ring, u=u, v=v) -> list[Vec3]:
-            return [tuple(p[i] + u[i] * z + v[i] * s for i in range(3)) for s, z in ring]
-
-        parts.append(prism(place(a), place(b)))
+        ring = [tuple(u[i] * z + v[i] * s for i in range(3))
+                for s, z in _eased(-half, half, -half, half, size * 0.18)]
+        before = legs[k - 1][2] if k else d
+        after = legs[k + 1][2] if k + 1 < len(legs) else d
+        parts.append(prism(_mitred(a, ring, d, before, length),
+                           _mitred(b, ring, d, after, length)))
     return combine_meshes(*parts) if parts else None
+
+
+def _mitred(end: Vec3, ring: list[Vec3], d: Vec3, other: Vec3, length: float) -> list[Vec3]:
+    """``ring`` at ``end``, each corner slid along ``d`` onto the plane halving the bend."""
+    plane = tuple(d[i] + other[i] for i in range(3))
+    along = _dot(d, plane)
+    out = []
+    for offset in ring:
+        # A near-reversal has no mitre; a leg gives up at most half its length to one.
+        slide = -_dot(offset, plane) / along if along > 0.1 else 0.0
+        slide = max(-length / 2, min(length / 2, slide))
+        out.append(tuple(end[i] + offset[i] + d[i] * slide for i in range(3)))
+    return out
+
+
+def _dot(a: Vec3, b: Vec3) -> float:
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
 
 def _cross(a: Vec3, b: Vec3) -> Vec3:

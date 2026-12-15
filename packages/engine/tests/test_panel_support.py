@@ -105,3 +105,23 @@ def test_profiled_skin_seats_over_every_base_back_leg(catlin_model_ro):
                 assert pan_back >= leg_front - 1e-6, (solid.tag, layer.name)
                 checked += 1
     assert checked
+
+
+def test_a_wall_break_does_not_step_the_skin(catlin_model_ro):
+    """W-S-N1 hosts a flashed window and W-S-N1B none; one panel runs past their joint."""
+    walls = {wall.tag: wall for wall in catlin_model_ro.walls}
+    for line in catlin_model_ro.layout_lines:
+        pans: dict[tuple, dict[str, float]] = {}
+        for tag in (member.wall_tag for member in line.members):
+            for layer in walls[tag].layers:
+                if layer.surface_mesh is None or not layer.surface_mesh.positions:
+                    continue
+                nx, ny = -line.direction[1], line.direction[0]
+                mesh = [x * nx + y * ny for x, y, _ in layer.surface_mesh.positions]
+                ring = [x * nx + y * ny for x, y in layer.polygon]
+                plane = (layer.material_ref, round(min(ring), 5), round(max(ring), 5))
+                inner = [p[0] * nx + p[1] * ny for p in walls[tag].layers[0].polygon]
+                outward = 1 if sum(ring) / len(ring) > sum(inner) / len(inner) else -1
+                pans.setdefault(plane, {})[tag] = min(outward * v for v in mesh)
+        for plane, seats in pans.items():
+            assert max(seats.values()) - min(seats.values()) < 1e-6, (plane, seats)

@@ -229,7 +229,7 @@ function bucket(members: Member[], center: PlanCenter, materials?: readonly Mate
     // material, so it can't share the vertex-coloured merge with the lumber around it.
     // A formed section (the drip edge) sweeps its own ring, which only the raked merge draws;
     // formed trim takes that merge at its own depth tier.
-    const merge = metalDepthTier(m.category) ? out.trim : out.raked;
+    const merge = metalDepthTier(m.category, m.under_skin) ? out.trim : out.raked;
     if (m.section_ring || m.elevation_profile) merge.push(m);
     else if (isSeamMember(m, materials) && !isVerticalMember(m)) out.seam.push(m);
     // A seated I-joist is the engine's notched sweep (decision #109).
@@ -466,7 +466,7 @@ export function buildMembers(group: THREE.Group, members: Member[], center: Plan
     // Its catalog color is the drawing hatch tone, not the exposed coil finish.
     const color = metalPanelPaintColor(member, materials);
     const material = createProfiledMetalSkinMaterial(mode, color,
-      metalDepthTier(member.category) ?? undefined);
+      metalDepthTier(member.category, member.under_skin) ?? undefined);
     const mesh = makeSurfaceMesh(geometry, material);
     tagMergedMemberIdentity(mesh, memberUidsFor(ownerUid, [member]),
       [0, meshTriangleCount(member.surface_mesh!)]);
@@ -477,8 +477,8 @@ export function buildMembers(group: THREE.Group, members: Member[], center: Plan
   const buckets = bucket(boxMembers, center, materials);
   buildRectInstances(group, buckets.rect, center, mode, palette, ownerUid, materials);
   buildRakedMesh(group, buckets.raked, center, mode, palette, ownerUid, materials);
-  for (const offset of new Set(buckets.trim.map((m) => metalDepthTier(m.category)))) {
-    buildRakedMesh(group, buckets.trim.filter((m) => metalDepthTier(m.category) === offset),
+  for (const offset of new Set(buckets.trim.map((m) => metalDepthTier(m.category, m.under_skin)))) {
+    buildRakedMesh(group, buckets.trim.filter((m) => metalDepthTier(m.category, m.under_skin) === offset),
       center, mode, palette, ownerUid, materials, offset);
   }
   buildIJoists(group, buckets.ijoist, center, mode, palette, ownerUid, materials);

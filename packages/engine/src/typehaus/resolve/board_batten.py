@@ -215,6 +215,18 @@ def profile_mesh(
     )
 
 
+def _in_run(s0, s1, depth0, depth1, low, high) -> bool:
+    """Whether a section span falls inside the run. A vertical fold landing on an end has no
+    width to overlap with, so it goes to the run holding its raised side, never to neither."""
+    if s1 - s0 > CLIP_TOLERANCE_M:
+        return s1 > low and s0 < high
+    if abs(s0 - low) <= CLIP_TOLERANCE_M:
+        return depth1 > depth0
+    if abs(s0 - high) <= CLIP_TOLERANCE_M:
+        return depth1 < depth0
+    return low < s0 < high
+
+
 @lru_cache(maxsize=256)
 def _fold(footprints, height_regions, holes, section, sheet_thickness_m, pitch_m,
           low, high, support, z0, z1, frame) -> GMesh:
@@ -234,7 +246,7 @@ def _fold(footprints, height_regions, holes, section, sheet_thickness_m, pitch_m
         center = station * pitch_m
         for index, (a, b) in enumerate(zip(section, section[1:], strict=False)):
             s0, s1 = center + a[0], center + b[0]
-            if s1 <= low or s0 >= high:
+            if not _in_run(s0, s1, a[1], b[1], low, high):
                 continue
             outer_a, outer_b = (s0, support + a[1]), (s1, support + b[1])
             inner_a = (center + inset[index][0], support + inset[index][1])

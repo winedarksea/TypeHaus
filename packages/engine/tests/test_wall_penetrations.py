@@ -84,3 +84,16 @@ def test_a_flat_mount_off_its_flat_or_girt_fails(catlin_model_ro):
     assert "rigid flat" in _mount_findings(catlin_model_ro, standard, on_batten, flats)[0].message
     low = replace(mount, z0_m=mount.z0_m - 10 * _IN, z1_m=mount.z1_m - 10 * _IN)
     assert "girt" in _mount_findings(catlin_model_ro, standard, low, flats)[0].message
+
+
+def test_a_lineset_cover_is_closed_round_its_corners_and_to_the_wall(catlin_model_ro):
+    cover = next(s for s in catlin_model_ro.solids if s.tag == "PR-M-RFG-HP3-STAIR-COVER-1")
+    run = next(r for r in catlin_model_ro.pipe_runs if r.tag == "PR-M-RFG-HP3-STAIR")
+    pen = next(p for p in _pens(catlin_model_ro, "W-M-N3B") if p.run_tag == run.tag)
+    half = 2.0 * _IN
+    xs, ys, _zs = zip(*cover.body_mesh.positions, strict=True)
+    # The mitres reach the outside of the first and last plan corners.
+    assert min(xs) == pytest.approx(run.path[1][0] - half, abs=0.4 * _IN)  # the leg is raked
+    assert max(xs) == pytest.approx(run.path[4][0] + half, abs=1e-3)
+    # The last leg runs on to the cladding, behind the inlet.
+    assert min(ys) < pen.origin[1] + 0.5 * _IN

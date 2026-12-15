@@ -124,7 +124,8 @@ def _cover_solids(model: Any, standard: Any, add) -> None:
         chains, chain = [], []
         for a, b in zip(pts, pts[1:], strict=False):
             mid = tuple((a[i] + b[i]) / 2 for i in range(3))
-            if not outside(mid):
+            # The leg into the wall is mostly inside it: its stub out here is still covered.
+            if not outside(mid) and not outside(a):
                 if chain:
                     chains.append(chain)
                     chain = []
