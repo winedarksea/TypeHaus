@@ -42,6 +42,8 @@ export default defineConfig({
       "/notes": ENGINE,
       "/renders": ENGINE,
       "/reports": ENGINE,
+      // Review baseline and changes since it (server/review_api.py).
+      "/review": ENGINE,
       "/project": ENGINE,
       "/storeys": ENGINE,
       "/asset": ENGINE,

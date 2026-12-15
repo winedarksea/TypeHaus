@@ -72,7 +72,11 @@ export function registerPwa(): void {
     emit();
   });
 
-  if ("serviceWorker" in navigator) {
+  if ("serviceWorker" in navigator && import.meta.env.DEV) {
+    // Vite's dev module URLs are not content-hashed: a worker serving them from cache mixes two
+    // dependency builds, hence two Reacts ("dispatcher is null"). Remove any earlier worker.
+    void dropDevWorker().catch((err) => console.warn("[pwa] dev worker cleanup failed", err));
+  } else if ("serviceWorker" in navigator) {
     // Register after load so the SW install doesn't contend with first paint.
     window.addEventListener("load", () => {
       const swUrl = new URL("sw.js", document.baseURI).href;
@@ -81,6 +85,14 @@ export function registerPwa(): void {
       });
     });
   }
+}
+
+async function dropDevWorker(): Promise<void> {
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(registrations.map((r) => r.unregister()));
+  // Only the worker's own caches; "typehaus-field" holds the user's saved field copies.
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((k) => /^typehaus-v\d+-/.test(k)).map((k) => caches.delete(k)));
 }
 
 // The event isn't in the DOM lib yet.
