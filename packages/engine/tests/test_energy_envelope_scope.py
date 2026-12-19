@@ -437,7 +437,7 @@ def test_starter_scopes_its_exterior_and_foundation_walls(starter_dir) -> None:
         "W-101", "W-101E", "W-101W", "W-102", "W-103", "W-103E", "W-103M", "W-103W",
         "W-104", "W-104S", "W-201", "W-201D", "W-201E", "W-201W", "W-202", "W-202N", "W-203",
         "W-203E", "W-203M", "W-203W", "W-204", "W-204S", "W-B-E", "W-B-N", "W-B-S", "W-B-W",
-        "W-DM-F", "W-DM-FE",
+        "W-DM-E", "W-DM-F", "W-DM-FE", "W-DM-W",
     ]
 
 

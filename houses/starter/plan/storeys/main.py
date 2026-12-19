@@ -119,7 +119,8 @@ WALLS = [
     Wall(uid="7HKC5G3EQH", tag="W-113", start_node="N-C3", end_node="N-C4", assembly="INT_2X6_BRG",
          structural_role=StructuralRole.BEARING),
     # --- x=11'-4" (west bay | core) ---------------------------------------------------
-    Wall(uid="48YHPKSGGF", tag="W-120", start_node="N-S1", end_node="N-C1", assembly="INT_2X4_PARTITION",
+    # 2x6: VR-RADON (3") rises in this wall to the attic (plan/mep.py).
+    Wall(uid="48YHPKSGGF", tag="W-120", start_node="N-S1", end_node="N-C1", assembly="INT_2X6_PLUMBING",
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="BBQ8A7ZDJ5", tag="W-121", start_node="N-C1", end_node="N-ST1", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
@@ -181,7 +182,7 @@ OPENINGS = [
                  width=inch(32), height=ft(6, 8), sill_height=inch(0)),
     RoughOpening(uid="65YSDDSJ74", tag="O-102", host="W-140", position=from_node("N-ST1", inch(5)),
                  width=inch(31), height=ft(6, 8), sill_height=inch(0)),
-    RoughOpening(uid="3Q58VTBHM2", tag="O-103", host="W-120", position=from_node("N-S1", inch(102)),
+    RoughOpening(uid="3Q58VTBHM2", tag="O-103", host="W-120", position=from_node("N-S1", inch(98)),
                  width=inch(36), height=ft(6, 8), sill_height=inch(0)),
     Window(uid="WN10AAAAAA", tag="WIN-101", host="W-101W", type_ref="WT-2748",
            position=from_node("N-1", inch(50.5)), sill_height=ft(2, 8)),
@@ -230,7 +231,7 @@ FLOOR = [
                 subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=inch(0.75)),
                 ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb",
                                      thickness=inch(0.5), function=LayerFunction.FINISH),),
-                openings=("FO-BSMT-STAIR",),
+                openings=("FO-BSMT-STAIR", "FO-M-RADON"),
                 # Minn. R. 1309.0404 fn. f: blocking in the first three bays
                 # along W-B-W / W-B-E, 72" o.c. max.
                 reinforcements=(

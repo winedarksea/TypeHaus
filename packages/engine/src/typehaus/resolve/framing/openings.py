@@ -17,6 +17,7 @@ from typehaus.model.door_hardware import JambFraming
 from typehaus.model.enums import DoorOperation
 from typehaus.quantities import M_PER_IN
 from typehaus.quantities import m as _m
+from typehaus.resolve.framing.head_filler import head_filler
 from typehaus.resolve.framing.header_choice import HeaderChoice, ladder_header
 from typehaus.resolve.framing.short_members import MIN_STUD_LINE_M
 from typehaus.resolve.framing.stud_module import OpeningStudModule, opening_stud_module
@@ -474,6 +475,11 @@ def frame_opening(rw, direction, wall_start, opening: WallOpening, member: str,
     # required", and none are framed — that open head is the exception's point.
     if flat:
         return out
+    filler = head_filler(rw.uid, opening_index, member, header_left, header_right,
+                         header_left_station, header_right_station, cripple_bottom,
+                         top_at, opening.tag)
+    if filler is not None:
+        out.append(filler)
     _append_head_cripples(out, rw.uid, opening_index, direction, wall_start, center,
                           half, cripple_bottom, top_at, member, cripples_at,
                           getattr(opening, "head_box_spans", ()))

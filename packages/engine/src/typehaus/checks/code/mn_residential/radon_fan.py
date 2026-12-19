@@ -7,7 +7,8 @@ Same check id as :mod:`.radon`, which calls in here; split only to keep files sh
   its box (``VentRun.fan_power_ref``) and the box names a panel branch.
 * **Subp. 5.D** wants a 24"-diameter, 3 ft long clear space around the vent pipe for the fan.
   Graded on the riser's exterior (TERM) leg, a 24" cylinder clipped at the wall it rides:
-  that wall is the one thing a fan may sit against.
+  that wall is the one thing a fan may sit against. A riser straight through the roof (no
+  ``wall_ref``) is graded in the attic, below the roof's underside.
 """
 
 from __future__ import annotations
@@ -90,11 +91,18 @@ def fan_power_finding(ctx: CheckContext, riser: VentRun,
     from shapely.geometry import Point
 
     outdoors = True
+    box_z = next((o.z_m for o in ctx.model.canvas_objects if o.tag == ref), None)
     for room in ctx.model.rooms:
         if (len(axis_ring(room)) < 3 or (storey is not None and room.storey != storey)
                 or not axis_polygon(room).covers(Point(bx, by))):
             continue
         outdoors = False
+        if box_z is None:
+            return _unknown(_CID, f"{ref} resolves no height, so whether it stands in "
+                                  f"{room.tag} or over its ceiling is not derivable",
+                            (ref, riser.tag), _CODE)
+        if _above_room(ctx.model, room, box_z):
+            continue  # over its ceiling: the attic, not the room
         if room.conditioned:
             return _fail(_CID, f"{ref} stands inside conditioned room {room.tag} — subpart 6 "
                                "forbids the fan's box in any conditioned space, basement or "
@@ -113,6 +121,20 @@ def fan_power_finding(ctx: CheckContext, riser: VentRun,
     return _pass(_CID, f"{ref} powers {riser.tag}'s future fan on {circuit.tag} "
                        f"({circuit.panel_ref}{slot}){gfci}, outside conditioned space "
                        "(subpart 6)", _CODE)
+
+
+def _above_room(model: Any, room: Any, z: float) -> bool:
+    """A box standing over the room's highest ceiling (a vented attic), on evidence only."""
+    from typehaus.resolve.room_floor import room_finished_floor_elevation
+
+    if room.clear_height_m is not None:
+        return z > room_finished_floor_elevation(model, room) + room.clear_height_m
+    # A ceiling that follows the roof up to a flat cap: the attic is over the cap.
+    flat = getattr(getattr(model.plan.by_tag(room.tag), "ceiling", None), "flat_at", None)
+    storey = next((s for s in model.plan.storeys if s.tag == room.storey), None)
+    if flat is None or storey is None:
+        return False
+    return z > storey.elevation.meters + flat.meters
 
 
 def radon_leg(model: Any, riser: VentRun
@@ -140,6 +162,7 @@ def fan_space_findings(ctx: CheckContext, riser: VentRun) -> list[Finding]:
         return [_unknown(_CID, f"{riser.tag} resolves no exterior leg, so subpart 5.D's fan "
                                "space cannot be graded", (riser.tag,), _CODE)]
     _tag, (px, py), z0, z1 = leg
+    z1 = min(z1, _under_roof(ctx.model, riser, (px, py), z1))
     out = []
     wall = _wall_footprint(ctx.model, riser, (px, py))
     if wall is not None:
@@ -180,6 +203,7 @@ def _fan_space_scan(model: Any, riser: VentRun):
     if leg is None:
         return None, None
     own, (px, py), z_lo, z_hi = leg
+    z_hi = min(z_hi, _under_roof(model, riser, (px, py), z_hi))
     space = Point(px, py).buffer(FAN_SPACE_DIAMETER.meters / 2)
     wall = _wall_footprint(model, riser, (px, py))
     if wall is not None:
@@ -195,6 +219,21 @@ def _fan_space_scan(model: Any, riser: VentRun):
         blocker = blocker or hit[0]
         z += _STEP_M
     return None, blocker or "the leg's own length"
+
+
+def _under_roof(model: Any, riser: VentRun, point: tuple[float, float], top: float) -> float:
+    """For a riser through the roof (no ``wall_ref``), the lowest roof underside over the
+    fan's 24" circle: the fan stands in the attic below it. Else ``top`` unchanged."""
+    from typehaus.resolve.roof_geometry import roof_underside_at
+    from typehaus.resolve.vent_termination import roof_cleared_by
+
+    roof = roof_cleared_by(model, riser) if riser.wall_ref is None else None
+    if roof is None:
+        return top
+    r, (px, py) = FAN_SPACE_DIAMETER.meters / 2, point
+    ring = [(px + dx * r, py + dy * r) for dx, dy in
+            ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (.7, -.7), (-.7, .7), (-.7, -.7))]
+    return min(roof_underside_at(model, roof, p) for p in ring)
 
 
 def _obstacles(model: Any, riser: VentRun, own: str) -> list[tuple[str, Any, float, float]]:

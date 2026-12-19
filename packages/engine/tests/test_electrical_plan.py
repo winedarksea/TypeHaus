@@ -25,7 +25,7 @@ def starter_model(starter_dir: Path):
 def test_starter_models_a_minimal_electrical_package_on_every_storey(starter_model):
     """The template carries the smallest package a house can be wired from.
 
-    The MN 1303.2402 subp. 6 junction box beside the radon riser is required of every new
+    The MN 1303.2402 subp. 6 junction box beside the radon riser in the attic is required of every new
     MN dwelling; alone it is enough to flip ``electrical.room_lighting`` and
     ``electrical.receptacle_spacing`` from *not modeled* to *modeled and incomplete*.
     ``plan/electrical*.py`` answers them: a basement panel, a light + switch per room, and
@@ -41,7 +41,7 @@ def test_starter_models_a_minimal_electrical_package_on_every_storey(starter_mod
 
     assert "ED-PANEL" in devices("basement")
     main = devices("main")
-    assert "ED-RADON-FAN-JB" in main, "the subpart 6 box is not optional"
+    assert "ED-RADON-FAN-JB" in devices("upper"), "the subpart 6 box (attic) is not optional"
     assert {"ED-Main-RC1", "ED-Main-LT1", "ED-Main-SW1"} <= set(main)
     assert {"ED-Bed2-LT1", "ED-Bed2-SW1", "ED-Hall-LT1"} <= set(devices("upper"))
 

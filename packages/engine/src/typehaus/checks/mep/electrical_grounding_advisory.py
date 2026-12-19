@@ -17,6 +17,7 @@ from typehaus.checks.mep.electrical_grounding import (
 )
 from typehaus.checks.mep.electrical_grounding_bonds import (
     entering_data,
+    feeder_spds,
     ibts,
     service_spds,
 )
@@ -52,6 +53,9 @@ def spd_coordination(ctx: CheckContext) -> list[Finding]:
     elif found := service_spds(ctx, g.root):
         out.append(_f(SPD_CID, Result.PASS, f"service SPD at {g.root}: {', '.join(found)}",
                       found, code))
+    elif fed := feeder_spds(ctx, g.root):
+        out.append(_f(SPD_CID, Result.PASS, f"{g.root} supplies only feeders, each with its "
+                      f"own SPD ({', '.join(fed)}): 230.67(B) Ex.", (g.root, *fed), code))
     else:
         out.append(_f(SPD_CID, Result.FAIL, f"no SPD at the service {g.root}", (g.root,), code))
     out.extend(_dc_chain(ctx, code))

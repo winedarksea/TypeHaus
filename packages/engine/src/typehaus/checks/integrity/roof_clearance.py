@@ -17,7 +17,8 @@ terminals, and guards. Deliberately *not* in scope, each because something else 
 * structure and envelope — a ``ToRoof`` wall is *supposed* to rise into the roof plane, and
   ``interference`` grades framing against framing;
 * roof trim and roof-mounted parts (fascia, gutter, snow guard, seam clamp) — they live on
-  the roof by definition;
+  the roof by definition, and so does a vent riser's termination leg straight up through it
+  (a ``VentRun`` with no ``wall_ref``);
 * anything below the storey the roof covers, anything outside the roof's plan footprint,
   and anything wholly above the roof's ridge — it passes over that roof, not under it.
 
@@ -93,6 +94,23 @@ def _top_probes(solid) -> list[tuple[float, float, float]]:
     return [(pt[0], pt[1], top) for pt in (solid.outline or ())]
 
 
+def _through_roof_terminations(ctx: CheckContext) -> frozenset[str]:
+    """Uids of vent risers with no ``wall_ref``: their termination leg rises through the roof."""
+    from typehaus.model.mep import VentRun
+
+    return frozenset(e.uid for e in ctx.plan.all_elements()
+                     if isinstance(e, VentRun) and e.wall_ref is None)
+
+
+def _is_through_term(solid, through: frozenset[str]) -> bool:
+    """The termination leg of a through-roof riser, owned by uid (``RISER_LEGS``)."""
+    from typehaus.resolve.ownership import parent_uid
+    from typehaus.resolve.vent_termination import RISER_LEGS
+
+    uid = solid.uid or ""
+    return parent_uid(uid) in through and uid.endswith(f"-{RISER_LEGS[-1][0]}")
+
+
 def _bearing_boxes(ctx: CheckContext) -> list:
     """``(roof, (minx, miny, maxx, maxy))`` for every roof with a bearing footprint."""
     from typehaus.resolve.roof_geometry import roof_bearing_footprint
@@ -145,6 +163,7 @@ def element_above_roof(ctx: CheckContext) -> list[Finding]:
         )]
 
     graded = 0
+    through = _through_roof_terminations(ctx)
     boxes = _bearing_boxes(ctx)  # per roof, not per probe: ~2,300 probes on catlin
     worst: dict[str, tuple[float, float, float, str]] = {}
     for solid in ctx.model.solids:
@@ -155,6 +174,8 @@ def element_above_roof(ctx: CheckContext) -> list[Finding]:
                 or any(category.startswith(p) for p in _SUBJECT_PREFIXES)):
             continue
         tag = solid.tag or solid.uid or category
+        if _is_through_term(solid, through):
+            continue  # built to pass the roof; its 12" over it is mep.vent_termination_height's
         probes = _top_probes(solid)
         if not probes:
             continue

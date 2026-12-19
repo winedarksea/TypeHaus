@@ -105,7 +105,8 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
     ),
     _device(
         "ED-T-METER-200",
-        "200A ringless meter socket, NEMA 3R, outdoors",
+        # The service disconnect (2026 NEC 230.70(A)(1) puts it outdoors): a meter-main.
+        "200A meter-main, ringless socket with 200A main breaker, NEMA 3R, outdoors",
         (inch(11), inch(4)),
         inch(15),
         _P240,

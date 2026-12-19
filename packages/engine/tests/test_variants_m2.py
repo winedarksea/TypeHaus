@@ -120,13 +120,20 @@ def test_layer_thickness_variant_thickens_walls_without_changing_the_takeoff(
     report = compare_variants(baseline, thicker, include_checks=False)
     # Walls resize; only the devices on the exterior face ride the 1" thicker skin out.
     moved = {c.tag for c in report.diff.substantive() if c.kind.value != "resized"}
-    assert moved == {"ED-RADON-FAN-JB", "ED-Ext-RC1", "ED-Ext-RC2"}
+    assert moved == {"ED-Ext-HP-DISC", "ED-Ext-RC1", "ED-Ext-RC2", "ED-Ext-RC3", "ED-M-IBT",
+                     "ED-M-METER", "EQ-M-VT-FURN-EX", "EQ-M-VT-FURN-IN", "EQ-M-VT-WH-EX"}
     assert all(c.kind.value == "moved" for c in report.diff.substantive() if c.tag in moved)
     envelope = {(item.assembly, item.metric): item for item in report.envelope_deltas}
     assert envelope[(_ZIPR, "thickness_in")].delta == pytest.approx(1.0)
     assert envelope[(_ZIPR, "r_value")].delta > 0
-    # Sheathing thickness is not a framing member: the stud takeoff must not move.
-    assert report.quantity_deltas == []
+    # Sheathing thickness is not a framing member: the stud takeoff must not move. Only the
+    # 1/4" vinyl soffit panels, which run from the finished wall face to the fascia, narrow
+    # as the skin grows outward: same piece count, each re-sized.
+    def soffit(profile: str) -> bool:
+        return profile.endswith(" panel") and "0.25" in profile.split(" ")[0].split("x")
+    assert all(soffit(d.profile) for d in report.quantity_deltas)
+    pieces = [d for d in report.quantity_deltas if d.metric == "pieces"]
+    assert sum(d.variant - d.baseline for d in pieces) == 0
 
 
 def test_assembly_delta_compare_reads_r_thickness_layers_and_stc(starter_dir: Path):

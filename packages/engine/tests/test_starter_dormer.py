@@ -132,9 +132,9 @@ def test_dormer_ridge_is_a_board_its_ceiling_joists_tie(ctx) -> None:
     assert [m.profile for m in board] == ["1.75x16 LVL"]
 
 
-def test_tail_bays_over_the_header_are_unknown(ctx) -> None:
+def test_tail_bays_over_the_header_open_into_the_attic(ctx) -> None:
     found = run_checks(ctx, only=("code.R806_3_vent_space",)).findings
-    assert [f.result for f in found if "DM-S" in f.element_tags] == [Result.UNKNOWN]
+    assert [f.result for f in found if "DM-S" in f.element_tags] == [Result.PASS]
 
 
 def test_step_flashing_records_why_no_kickout(results) -> None:

@@ -43,8 +43,19 @@ def test_no_parcel_is_unknown(catlin_model):
     assert matched and all(f.result.value == "unknown" for f in matched)
 
 
-def test_catlin_foundation_grading_passes(catlin_model):
+def test_catlin_foundation_grading_wants_6in_within_10ft(catlin_model):
+    from typehaus.model.site import SpotElevation
+    from typehaus.quantities import ft, inch, pt
+
+    # R401.3 is 6" of fall within 10'. The garage's west spot shows 3" at 4.5' and no spot
+    # beside it reaches 6", so the 6" point is unspotted; spotting it ~9' out passes.
     report = run_from_model(catlin_model, [], tier=Tier.CODE, only="code.R401_3_grading")
+    [finding] = [f for f in report.findings if f.check_id == "code.R401_3_grading"]
+    assert finding.result.value == "unknown" and "(1.5', 55.0')" in finding.message
+    site = catlin_model.plan.project.site
+    spot = SpotElevation(position=pt(ft(-3), ft(55)), elevation=site.grade - inch(6))
+    model = _model_with_site(catlin_model, spot_elevations=(*site.spot_elevations, spot))
+    report = run_from_model(model, [], tier=Tier.CODE, only="code.R401_3_grading")
     matched = [f for f in report.findings if f.check_id == "code.R401_3_grading"]
     assert matched and all(f.result.value == "pass" for f in matched)
     assert all(f.code_ref == "R401.3" for f in matched)

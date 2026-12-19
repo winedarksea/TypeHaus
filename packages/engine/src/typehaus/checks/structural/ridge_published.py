@@ -23,6 +23,7 @@ _CID = "structural.ridge_published_span"
 _DEFLECTION = "L/240"
 _FT = 0.3048
 _IN = 0.0254
+_REACH_TOL_IN = 0.125
 
 
 def _tributary_ft(roof) -> float:
@@ -57,6 +58,24 @@ def _grade(ctx: CheckContext, roof, beam: Beam, ground) -> Finding:
         return structural_advisory(
             _CID, f"{beam.tag} names no two bearing posts, so its span is not derivable",
             tags, Result.UNKNOWN, code=beam.published_span.source)
+    # A post short of the soffit is no bearing: the span read is moot until it reaches.
+    soffit = min(m.z0_m for m in roof.members
+                 if m.category == "ridge_beam" and m.parent_uid == beam.uid)
+    tops = {s.tag: s.z1_m for s in ctx.model.solids if s.category == "column"}
+    missing = [p.tag for p in posts if p.tag not in tops]
+    if missing:
+        return structural_advisory(
+            _CID, f"{beam.tag}: {', '.join(missing)} resolved no solid, so its bearing "
+                  "under the soffit is not derivable", tags, Result.UNKNOWN,
+            code=beam.published_span.source)
+    short = [f"{p.tag} {(soffit - tops[p.tag]) / _IN:.1f}\" short" for p in posts
+             if abs(soffit - tops[p.tag]) > _REACH_TOL_IN * _IN]
+    if short:
+        return structural_advisory(
+            _CID, f"{beam.tag} under {roof.tag} does not bear on its posts: "
+                  f"{', '.join(short)} of the soffit", tags, Result.FAIL,
+            "stand each post to the beam soffit (drop Post.height to derive it)",
+            code=beam.published_span.source)
     (x0, y0), (x1, y1) = (p.position.xy_m for p in posts)
     span_ft = hypot(x1 - x0, y1 - y0) / _FT
     bearing_in = min(cross_section(p.size).width_m for p in posts) / _IN

@@ -112,6 +112,9 @@ class EnvelopeGeometry:
     # porch. A *buffer*, which is neither interior nor outdoors, and the thing this engine
     # has nowhere to get a temperature for (→ ``buffer_adjacent``).
     buffer_by_storey: dict[str, object] = field(default_factory=dict)
+    # Skinned walls with interior on both faces in plan whose flat top stands past a roof
+    # over a face: a dormer cheek, exterior above the host roof (``envelope_past_roof``).
+    past_roof_uids: frozenset[str] = frozenset()
     _wall_cache: dict[str, bool] = field(default_factory=dict, repr=False)
     # ``resolve.conditioned_area``'s CFA, which is derived from this boundary.
     conditioned_area: object | None = field(default=None, repr=False)
@@ -150,7 +153,7 @@ class EnvelopeGeometry:
             inside = line.intersection(interior).length
             if inside / line.length < _INTERIOR_MIN_FRACTION:
                 return False
-        return True
+        return wall.uid not in self.past_roof_uids
 
     def exterior_face_probe(self, wall: ResolvedWall) -> object | None:
         """The probe line off the face that is NOT interior — the outdoor side.
@@ -397,6 +400,7 @@ def _fill_holes(geom):
 def _build(model: ResolvedModel) -> EnvelopeGeometry:
     from shapely.geometry import Polygon
 
+    from typehaus.resolve.envelope_past_roof import past_roof
     from typehaus.resolve.overlay import difference, union_all
     from typehaus.resolve.room_lookup import axis_polygon
 
@@ -468,7 +472,8 @@ def _build(model: ResolvedModel) -> EnvelopeGeometry:
         if not room.conditioned and len(room.clear_face) >= 3:
             buffers.setdefault(room.storey, []).append(Polygon(room.clear_face))
     buffer_union = {storey: union_all(faces) for storey, faces in buffers.items()}
-    return EnvelopeGeometry(frozenset(bounding), interior, prisms, buffer_union)
+    return EnvelopeGeometry(frozenset(bounding), interior, prisms, buffer_union,
+                            past_roof_uids=past_roof(model))
 
 
 def envelope_geometry(model: ResolvedModel) -> EnvelopeGeometry:

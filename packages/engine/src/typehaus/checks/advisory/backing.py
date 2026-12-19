@@ -185,6 +185,13 @@ def wall_backing_present(ctx: CheckContext) -> list[Finding]:
         attachment = getattr(getattr(body, "location", None), "attachment", None)
         if (isinstance(body, ElectricalDevice) and attachment is not None
                 and face_room(ctx.model, wall, attachment.face, station) is None):
+            block = next((b for b in ctx.model.mount_blocks if body.tag in b.holds), None)
+            if block is not None:  # the derived standoff over the cladding is its backer
+                out.append(passed(
+                    "advisory.wall_backing_present",
+                    f"{body.tag} hangs on the outdoor face of {wall.tag}, on {block.kind} "
+                    f"{block.tag} over the cladding", (*tags, block.tag)))
+                continue
             out.append(advisory(
                 "advisory.wall_backing_present",
                 f"{body.tag} hangs on the outdoor face of {wall.tag}: a band in the stud "

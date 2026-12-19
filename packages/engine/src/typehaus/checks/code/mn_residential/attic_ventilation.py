@@ -16,10 +16,10 @@ vented eave anywhere scope-passes naming that, rather than failing.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import not_applicable
+from typehaus.checks._authoring import not_applicable, passed
 from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding
+from typehaus.findings import Finding, Result
 from typehaus.library.trim._image_ii import PROFILE_VENT_NFA_IN2_PER_FT
 from typehaus.model.spatial import Roof
 from typehaus.model.trim import EaveSoffit, EaveTrim
@@ -195,12 +195,53 @@ def vent_space(ctx: CheckContext) -> list[Finding]:
         else:
             out.append(_pass(cid, f"{element.tag}: {space_in:.2f}\" of air over the fill in "
                              f"every {bay.spacing_m / 0.0254:.0f}\" bay ({intake})", code))
-        # A dormer's header cuts the bays above it off their soffit.
-        out += [_unknown(cid, f"{element.tag}: the {round(o.header_span_m / bay.spacing_m)} "
-                         f"bays above {o.dormer}'s header have no soffit under them, and no "
-                         "intake through the header is modelled", (element.tag, o.dormer), code)
-                for o in getattr(ctx.model, "roof_openings", ()) if o.host_roof == element.tag]
+        # A dormer's header cuts the bays above it off their soffit. Where the header meets
+        # the flat ceiling's joists, in plan and in height, those bays open into the attic
+        # over it: their air is the attic's, graded by R806.2's net free area.
+        for o in getattr(ctx.model, "roof_openings", ()):
+            if o.host_roof != element.tag:
+                continue
+            bays = round(o.header_span_m / bay.spacing_m)
+            what = f"{element.tag}: the {bays} bays above {o.dormer}'s header"
+            tags = (element.tag, o.dormer)
+            if not _header_at_attic_floor(resolved, o.dormer):
+                out.append(_unknown(cid, f"{what} have no soffit under them, and no intake "
+                                    "through the header is modelled", tags, code))
+                continue
+            attic = attic_ventilation(ctx)[0]
+            said = f"{what} open into the attic over the flat ceiling, vented with it: "
+            if attic.result is Result.PASS:
+                out.append(passed(cid, said + attic.message, tags, code=code))
+            elif attic.result is Result.FAIL:
+                out.append(_fail(cid, said + attic.message, tags, code))
+            else:
+                out.append(_unknown(cid, said + "the attic's net free area is not graded ("
+                                    + attic.message + ")", tags, code))
     if not out:
         return [not_applicable(cid, "no vented roof fills its rafter bays, so no bay vent "
                                "path to keep open", code=code)]
     return out
+
+
+#: How far a ceiling joist's end may stand off a dormer header and still meet it.
+_HEADER_REACH_M = 0.15
+#: ...and the header's depth must overlap the joists' in height, to this tolerance.
+_Z_TOL_M = 0.5 * 0.0254
+
+
+def _header_at_attic_floor(roof, dormer: str) -> bool:
+    """Every ceiling joist across the header's span starts at it: the bays above are attic."""
+    from shapely.geometry import LineString
+
+    headers = [m for m in roof.members if m.child_key.startswith(f"opening-{dormer}-header")]
+    joists = [m for m in roof.members if m.child_key.startswith("ceiling-joist")]
+    if not headers or not joists:
+        return False
+    line = LineString([headers[0].p0[:2], headers[0].p1[:2]])
+    lo, hi = line.bounds[0:2], line.bounds[2:4]
+    along = 0 if hi[0] - lo[0] >= hi[1] - lo[1] else 1
+    across = [j for j in joists if lo[along] < j.p0[along] < hi[along]]
+    h = headers[0]
+    return bool(across) and all(
+        LineString([j.p0[:2], j.p1[:2]]).distance(line) <= _HEADER_REACH_M
+        and j.z0_m < h.z1_m + _Z_TOL_M and h.z0_m < j.z1_m + _Z_TOL_M for j in across)

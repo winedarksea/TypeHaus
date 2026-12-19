@@ -58,7 +58,7 @@ def service_spds(ctx: CheckContext, root: str) -> list[str]:
     """Type 1/2 SPD devices beside ``root``, and SPD circuits in it."""
     objs, types = objects(ctx), device_types(ctx)
     here = objs.get(root)
-    found = [c.tag for c in ctx.plan.library.circuits if c.panel_ref == root and c.spd]
+    found = spd_circuits(ctx, root)
     for obj in ctx.model.canvas_objects:
         spd = getattr(types.get(obj.type_ref or ""), "spd_class", None)
         if spd not in ("1", "2") or here is None:
@@ -66,6 +66,13 @@ def service_spds(ctx: CheckContext, root: str) -> list[str]:
         if obj.storey == here.storey and math.dist(obj.position, here.position) <= ADJACENT_M:
             found.append(obj.tag)
     return sorted(found)
+
+
+def spd_circuits(ctx: CheckContext, panel: str) -> list[str]:
+    """SPD circuits in ``panel`` whose ``spd_type_ref`` is a Type 1 or 2 device."""
+    types = device_types(ctx)
+    return [c.tag for c in ctx.plan.library.circuits if c.panel_ref == panel and c.spd
+            and getattr(types.get(c.spd_type_ref or ""), "spd_class", None) in ("1", "2")]
 
 
 @check(Tier.CODE, IBT_CID)
@@ -249,9 +256,44 @@ def service_surge_protection(ctx: CheckContext) -> list[Finding]:
         return [passed(SPD_CID, f"{g.root} has its SPD ({', '.join(found)})",
                        (g.root, *found), code)]
     downstream = sorted(c.tag for c in ctx.plan.library.circuits if c.spd)
+    fed = feeder_spds(ctx, g.root)
+    if fed:
+        return [passed(SPD_CID, f"{g.root} supplies only feeders, and each panel it feeds has "
+                       f"its own SPD ({', '.join(fed)}): 230.67(B) Ex.",
+                       (g.root, *fed), code)]
     if downstream:
         return [unknown(SPD_CID, f"no SPD beside {g.root}; {', '.join(downstream)} sit "
-                        "downstream, which 230.67(B) Ex. accepts only at the next level of "
-                        "distribution (feeder topology is not modeled)", (g.root,), code)]
+                        "downstream, which 230.67(B) Ex. accepts only on the load side of EACH "
+                        "feeder: name the fed panels in the ServiceEntrance's "
+                        "neutral_isolated_refs, each with its SPD", (g.root,), code)]
     return [failed(SPD_CID, f"no Type 1 or 2 SPD at the service disconnect {g.root}",
                    (g.root,), code, fix="place an spd_class '1' or '2' SPD beside it")]
+
+
+def feeder_spds(ctx: CheckContext, root: str) -> list[str]:
+    """230.67(B) Ex.: the SPDs on the load side of each feeder, or [] when it does not apply.
+
+    Applies only on evidence: the root holds no branch circuit (it supplies only feeders),
+    its ``ServiceEntrance`` names the panels downstream of it, and every such panel fed
+    straight from the service (no feeder circuit of its own) carries an SPD.
+    """
+    from typehaus.checks.mep.electrical_grounding import panel_feeders
+    from typehaus.checks.mep.electrical_grounding_service import service_entrance
+
+    circuits = ctx.plan.library.circuits
+    se = service_entrance(ctx, root)
+    if se is None or any(c.panel_ref == root for c in circuits):
+        return []
+    fed_by_panel = panel_feeders(ctx)
+    first = [p for p in se.neutral_isolated_refs if p not in fed_by_panel]
+    if not first:
+        return []
+    out = []
+    for panel in first:
+        spds = sorted(spd_circuits(ctx, panel))
+        if not spds:
+            spds = [t for t in service_spds(ctx, panel) if t not in out]
+        if not spds:
+            return []
+        out.extend(spds)
+    return out

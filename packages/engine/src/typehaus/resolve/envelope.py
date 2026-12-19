@@ -650,6 +650,14 @@ def resolve_columns_and_beams(model: ResolvedModel) -> list[Finding]:
     solid_top.update({s.tag: s.z1_m for s in model.solids})
     ridge_uids = {m.parent_uid for roof in model.roofs for m in roof.members
                   if m.category == "ridge_beam"}
+    # A ridge beam's bearing post with no authored height stands to the beam's soffit.
+    ridge_soffit: dict[str, float] = {}
+    beams = {e.uid: e for e in model.plan.all_elements() if isinstance(e, Beam)}
+    for roof in model.roofs:
+        for m in roof.members:
+            beam = beams.get(m.parent_uid) if m.category == "ridge_beam" else None
+            for ref in getattr(beam, "bearing_refs", ()):
+                ridge_soffit[ref] = min(ridge_soffit.get(ref, m.z0_m), m.z0_m)
     joist_drop, post_drop = _bearing_stack_drops(model)
     post_insets = _post_connector_insets(model)
     for storey in model.plan.storeys:
@@ -659,7 +667,8 @@ def resolve_columns_and_beams(model: ResolvedModel) -> list[Finding]:
         for element in model.plan.storey_elements(storey.tag):
             if isinstance(element, Post):
                 solid = _resolve_post(element, storey.tag, elevation, solid_top,
-                                      storey, post_drop, post_insets)
+                                      storey, post_drop, post_insets,
+                                      ridge_soffit.get(element.tag))
                 if element.top is not None:  # a turned round top (resolve/column_top.py)
                     solid, bead = apply_column_top(element, solid)
                     if bead is not None:
@@ -755,7 +764,8 @@ def _post_connector_insets(model: ResolvedModel) -> dict[str, tuple[float, float
 def _resolve_post(post: Post, storey_tag: str, elevation: float,
                   solid_top: dict[str, float], storey,
                   post_drop: dict[str, float],
-                  insets: dict[str, tuple[float, float]]) -> ResolvedSolid:
+                  insets: dict[str, tuple[float, float]],
+                  soffit: float | None = None) -> ResolvedSolid:
     """A post supported by a footing/pad stands up from that support; otherwise its top
     sits at its storey's deck elevation (it carries that level) and it hangs down by its
     height.
@@ -770,9 +780,14 @@ def _resolve_post(post: Post, storey_tag: str, elevation: float,
     which is the dimension a plan can actually know; the standoff and the seat are facts
     about the parts and come off the catalog."""
     cs = cross_section(post.size)
-    height = (post.height.meters if post.height is not None
-              else storey.default_ceiling_height.meters)
     base = solid_top.get(post.supported_by) if post.supported_by else None
+    if soffit is not None and post.height is None:
+        # A ridge post stands from its support (else its storey's deck) to the beam soffit.
+        base = elevation if base is None else base
+        height = soffit - base
+    else:
+        height = (post.height.meters if post.height is not None
+                  else storey.default_ceiling_height.meters)
     drop = post_drop.get(post.tag, 0.0)
     standoff, seat = insets.get(post.tag, (0.0, 0.0))
     if base is not None:

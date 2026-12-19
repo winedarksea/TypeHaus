@@ -108,7 +108,8 @@ WALLS = [
          assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"),
          top=ToRoof(roof_ref="RF-MAIN"), stacks_on="W-104S"),
     # --- bedroom | core partitions (ridge-post lines) --------------------------------------
-    Wall(uid="RE2BQFB5WX", tag="W-210", start_node="N-2S1", end_node="N-2N3", assembly="INT_2X4_PARTITION",
+    # 2x6: VR-RADON (3") rises in this wall to the attic (plan/mep.py).
+    Wall(uid="RE2BQFB5WX", tag="W-210", start_node="N-2S1", end_node="N-2N3", assembly="INT_2X6_PLUMBING",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
     Wall(uid="51ZMCTAHDJ", tag="W-212", start_node="N-DM-RE", end_node="N-2E2", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
@@ -212,7 +213,7 @@ FLOOR = [
                 subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=inch(0.75)),
                 ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb",
                                      thickness=inch(0.5), function=LayerFunction.FINISH),),
-                openings=("FO-UP-STAIR",)),
+                openings=("FO-UP-STAIR", "FO-UP-RADON")),
 ]
 
 FLOOR_OPENINGS = [

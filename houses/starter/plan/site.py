@@ -8,6 +8,7 @@
 from typehaus import (
     SetbackSpec,
     Site,
+    SpotElevation,
     StreetFrontage,
     UtilityKind,
     UtilityLine,
@@ -41,9 +42,21 @@ SITE = Site(
         SetbackSpec(edge=3, distance=ft(10), label="SIDE"),
     ),
     streets=(StreetFrontage(name="TBD", edge=0, right_of_way_ft=60.0),),
+    # R401.3: finished grade falls 6" in the first 10' off the foundation, two stations a
+    # side (4' out at 3" down, 9' out at 6" down). Clear of the well, pad and services.
+    spot_elevations=(
+        SpotElevation(position=pt(ft(8), ft(-4)), elevation=ft(-2, -3)),
+        SpotElevation(position=pt(ft(20), ft(-9)), elevation=ft(-2, -6)),
+        SpotElevation(position=pt(ft(8), ft(30)), elevation=ft(-2, -3)),
+        SpotElevation(position=pt(ft(16), ft(35)), elevation=ft(-2, -6)),
+        SpotElevation(position=pt(ft(40), ft(20)), elevation=ft(-2, -3)),
+        SpotElevation(position=pt(ft(45), ft(14)), elevation=ft(-2, -6)),
+        SpotElevation(position=pt(ft(-4), ft(8)), elevation=ft(-2, -3)),
+        SpotElevation(position=pt(ft(-9), ft(18)), elevation=ft(-2, -6)),
+    ),
     # Every service comes in from the street. Gas ends at the meter on the south wall,
-    # east of the front door; power is an underground lateral to the meter socket beside
-    # it, and the 200 A main panel is in the basement behind that wall. Sewer and water
+    # east of the front door; power is an underground lateral to the 200 A meter-main beside
+    # it, feeding the panel in the basement behind that wall. Sewer and water
     # enter through the south foundation wall under the mudroom/laundry wet wall.
     utilities=(
         UtilityLine(kind=UtilityKind.SEWER, path=(pt(ft(21), ft(-30)), pt(ft(21), ft(0))),
@@ -52,7 +65,7 @@ SITE = Site(
                     entry=pt(ft(23), ft(0)), depth=ft(7)),
         UtilityLine(kind=UtilityKind.GAS, path=(pt(ft(28), ft(-30)), pt(ft(28), ft(0))),
                     entry=pt(ft(28), ft(0)), depth=ft(3)),
-        UtilityLine(kind=UtilityKind.POWER, path=(pt(ft(31), ft(-30)), pt(ft(31), ft(0))),
-                    entry=pt(ft(31), ft(0)), depth=ft(3)),
+        UtilityLine(kind=UtilityKind.POWER, path=(pt(ft(33), ft(-30)), pt(ft(33), ft(0))),
+                    entry=pt(ft(33), ft(0)), depth=ft(3)),
     ),
 )

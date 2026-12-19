@@ -14,12 +14,12 @@ from typing import Any
 
 from shapely.geometry import Polygon
 
+from typehaus.checks.code.mn_residential import lot_drainage
 from typehaus.checks.code.mn_residential._common import (
     HABITABLE_OCCUPANCIES,
     SF_PER_M2,
     _fail,
     _foundation_enclosures,
-    _nearest_enclosure,
     _pass,
     _room_storey,
     _storey_is_below_grade,
@@ -67,12 +67,11 @@ _MIN_SLOPED_CEILING_FRACTION = 0.5
 #: constraint. It is the reason catlin carried 5'-0" knee walls.
 _MIN_HABITABLE_AREA_M2 = 70.0 / SF_PER_M2
 
-# R401.3 lot drainage: grade must fall away from the foundation within the first 10'. Pervious
-# ground needs 5% (6" per 10'), measured from spot elevations (code.R401_3_grading). Impervious
+# R401.3 lot drainage: pervious ground falls 6" within the first 10', measured from spot
+# elevations (code.R401_3_grading, checks/code/mn_residential/lot_drainage.py). Impervious
 # surfaces (walks, patios, driveways, slabs abutting the house) need only 2%, evaluated from the
 # authored ImperviousSurface hardscapes (code.R401_3_impervious).
 _GRADING_BAND = ft(10)
-_MIN_GROUND_SLOPE = 0.05  # 6" per 10' away from the foundation (pervious ground)
 _MIN_IMPERVIOUS_SLOPE = 0.02  # 2% away from the foundation (walks/patios/slabs)
 _SLOPE_EPS = 1e-3
 
@@ -338,7 +337,8 @@ def foundation_grading(ctx: CheckContext) -> list[Finding]:
     foundation walls (``_foundation_enclosures`` — the house AND the detached garage, but
     not the sunken court, which is an open excavation the site drains into by design). A
     spot elevation outside all of them and within 10' of one is a drainage station, graded
-    against the nearest, and the shallowest measured slope must reach 5% (6" per 10').
+    against the nearest: its stretch of wall must show 6" of fall within 10'
+    (``lot_drainage``).
     Impervious-surface grading (2%) is the sibling requirement asserted separately by
     ``code.R401_3_impervious``.
 
@@ -346,8 +346,6 @@ def foundation_grading(ctx: CheckContext) -> list[Finding]:
     garage the garage was discarded and graded by nothing at all — silently, since the
     house's own stations still answered the rule.
     """
-    from shapely.geometry import Point
-
     site = ctx.plan.project.site
     if site.grade is None:
         return [_unknown("code.R401_3_grading", "no average-grade datum on the site",
@@ -363,38 +361,35 @@ def foundation_grading(ctx: CheckContext) -> list[Finding]:
         return [_unknown("code.R401_3_grading",
                          "could not reconstruct a foundation footprint", (), "R401.3")]
 
-    grade_m = site.grade.meters
-    band_m = _GRADING_BAND.meters
-    worst: tuple[float, float, float] | None = None  # (slope, distance_m, elevation_m)
-    stations = 0
-    for spot in site.spot_elevations:
-        point = Point(spot.position.xy_m)
-        if any(enclosure.covers(point) for enclosure in enclosures):
-            continue  # interior grade point, not a perimeter drainage station
-        _enclosure, distance_m = _nearest_enclosure(enclosures, point)
-        if distance_m <= 1e-6 or distance_m > band_m + 1e-9:
-            continue
-        stations += 1
-        elevation_m = spot.elevation.meters
-        slope = (grade_m - elevation_m) / distance_m  # positive = falls away from the wall
-        if worst is None or slope < worst[0]:
-            worst = (slope, distance_m, elevation_m)
-    if worst is None:
+    spots = lot_drainage.stations(site, enclosures)
+    if not spots:
         return [_unknown("code.R401_3_grading",
                          "no spot elevations within 10' of the building foundation",
                          (), "R401.3")]
-    slope, distance_m, elevation_m = worst
-    if slope + _SLOPE_EPS < _MIN_GROUND_SLOPE:
-        fall_in = (grade_m - elevation_m) / 0.0254
-        run_ft = distance_m / 0.3048
+    graded = [(spot, lot_drainage.verdict(spot, spots)) for spot in spots]
+
+    def where(spot) -> str:
+        x, y = (c / 0.3048 for c in spot.xy)
+        return (f"({x:.1f}', {y:.1f}'): {spot.fall_m / 0.0254:.1f}\" over "
+                f"{spot.distance_m / 0.3048:.1f}'")
+
+    short = [where(s) for s, v in graded if v == "short"]
+    if short:
         return [_fail("code.R401_3_grading",
-                      f"grade only falls {slope * 100:.1f}% away from the foundation "
-                      f"({fall_in:+.1f}\" over {run_ft:.1f}'); R401.3 requires "
-                      f"{_MIN_GROUND_SLOPE * 100:.0f}% (6\" within 10')", (), "R401.3")]
+                      f"grade does not fall 6\" within the first 10' of the foundation at "
+                      f"{'; '.join(short)}, nor at 5% toward a lot line", (), "R401.3")]
+    unspotted = [where(s) for s, v in graded if v == "unspotted"]
+    if unspotted:
+        return [_unknown("code.R401_3_grading",
+                         f"no spot within 10' shows the 6\" of fall R401.3 asks for beside "
+                         f"{'; '.join(unspotted)} (on pace, but the 6\" point is not "
+                         "spotted)", (), "R401.3")]
+    excepted = sum(1 for _, v in graded if v == "exception")
+    tail = (f"; {excepted} by the exception's 5% to a lot line within 10'" if excepted
+            else "")
     return [_pass("code.R401_3_grading",
-                  f"grade falls at least {_MIN_GROUND_SLOPE * 100:.0f}% away from the foundation "
-                  f"at all {stations} station(s) within 10' (shallowest {slope * 100:.1f}%)",
-                  "R401.3")]
+                  f"grade falls 6\" within the first 10' of the foundation at all "
+                  f"{len(spots)} station(s) or the stretch they lie on{tail}", "R401.3")]
 
 
 @check(Tier.CODE, "code.R401_3_impervious")

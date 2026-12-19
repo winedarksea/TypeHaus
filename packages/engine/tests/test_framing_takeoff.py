@@ -355,6 +355,8 @@ _BOM_WAIVED_COLLECTIONS: dict[str, str] = {
     "embedded_straps": "where each placed STHD sits; the parts bill as connector rows and "
                        "their No. 4 bars under rebar",
     "plan": "the authored source, not a resolved quantity",
+    "roof_openings": "a dormer hole's header span, read by R806.3; its header and trimmers "
+                     "bill as roof members",
     "shower_enclosures": "a shower door's swing geometry; the door bills with its fixture "
                          "under `placeables`",
     "junctions": "derived wall-meeting topology; the framing it implies bills as members",

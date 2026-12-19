@@ -21,10 +21,11 @@ from typehaus import Circuit
 
 _PANEL = "ED-PANEL"
 
-# The panel: the library's 200A main row under this house's own tag (decision 47's
-# service), in the basement. Here, not in the editable electrical.py: that dialect has no
-# ``model_copy``.
-PANEL_TYPES = (panel_type("ED-T-PANEL-200A", tag="ED-T-PANEL"),)
+# The panel: the library's 200A-main, 54-space row under this house's own tag, in the
+# basement, fed from the outdoor meter-main (plan/electrical_service.py). 54 spaces: the
+# 20-space row was full before its SPD. Here, not in the editable electrical.py: that
+# dialect has no ``model_copy``.
+PANEL_TYPES = (panel_type("ED-T-PANEL-225A", tag="ED-T-PANEL"),)
 
 CIRCUITS = (
     Circuit(tag="CKT-LIGHTS", slot=1, panel_ref=_PANEL, breaker_amps=15, poles=1,
@@ -48,9 +49,9 @@ CIRCUITS = (
     # R314.4: the alarms' primary power from the building wiring, on nothing switchable.
     Circuit(tag="CKT-ALARMS", slot=2, panel_ref=_PANEL, breaker_amps=15, poles=1,
             afci=True, description="Smoke/CO alarms (R314.4 building wiring)"),
-    # MN 1303.2402 subp. 6's box for a future fan; an outdoor outlet, so GFCI (210.8(F)).
+    # MN 1303.2402 subp. 6's box for a future fan, in the attic beside the riser.
     Circuit(tag="CKT-RADON", slot=4, panel_ref=_PANEL, breaker_amps=15, poles=1,
-            afci=True, gfci=True, description="Future radon fan (MN 1303.2402 subp. 6)"),
+            afci=True, description="Future radon fan, attic (MN 1303.2402 subp. 6)"),
     # NEC 210.11(C)(3): a 20A circuit for the bathroom receptacles; GFCI by 210.8(A)(1).
     Circuit(tag="CKT-BATH", slot=6, panel_ref=_PANEL, breaker_amps=20, poles=1,
             afci=True, gfci=True, nema="5-20R", description="Bathroom receptacles (210.11(C)(3))"),
@@ -68,6 +69,11 @@ CIRCUITS = (
             afci=True, gfci=True, nema="14-50R", description="Electric range"),
     # GLZS5BA2410A: MCA 13.8 A, MOCP 20 A (library row's source).
     # 210.8(F): an outdoor outlet, so GFCI.
+    # The house's one SPD: a 2-pole plug-on Type 2 in this feeder panel (215.18), which is
+    # also 230.67(B) Ex.'s SPD, the meter-main feeding nothing else. Neither load nor source.
+    Circuit(tag="CKT-SPD", slot=21, panel_ref=_PANEL, breaker_amps=20, poles=2,
+            load_va=0, spd=True, spd_type_ref="ED-T-SPD-T2",
+            description="Type 2 surge protective device (NEC 215.18, 230.67(B) Ex.)"),
     Circuit(tag="CKT-HP", slot=18, panel_ref=_PANEL, breaker_amps=20, poles=2, gfci=True,
             description="Heat pump outdoor unit"),
 )

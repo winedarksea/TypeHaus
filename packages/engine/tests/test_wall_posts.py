@@ -81,13 +81,14 @@ def test_a_post_on_the_jamb_pack_fails(project, wall_assembly):
     assert finding.result is Result.FAIL, finding.message
 
 
-def test_a_post_over_a_stud_passes_and_one_mid_bay_fails(project, wall_assembly):
+def test_a_post_over_a_stud_passes_and_one_mid_bay_lands_a_load_stud(project, wall_assembly):
+    # A post with no stud under it derives a load stud below (load_studs.post_landings).
     ctx = check_context(_plan(project, wall_assembly, {"P-STUD": 32.0, "P-BAY": 40.0}))
     found = _by_post(wall_post_bearing(ctx))
     assert found["P-STUD"].result is Result.PASS
     assert "W-M:" in found["P-STUD"].message
-    assert found["P-BAY"].result is Result.FAIL
-    assert "nearest is W-M:" in found["P-BAY"].message
+    assert found["P-BAY"].result is Result.PASS
+    assert "W-M:stud-lo" in found["P-BAY"].message
 
 
 def test_no_wall_post_is_not_applicable(project, wall_assembly):

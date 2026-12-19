@@ -138,3 +138,53 @@ Against `w3/catlin_check2.txt`: 4951 → 4954 rules, 4586 → 4587 pass, 5 fail 
   - The coil seated on its host (`structural.equipment_support`).
   - The `code=` citations added to `mep.trap_arm_length` and `mep.footing_clearance`.
   - `nema="14-50R"` on `ED-T-RECEPTACLE-240`. Catlin does not use that type.
+
+## W4-C (service, bracing, grading, radon, dormer envelope, header bays)
+
+Catlin's `haus check --only all` is byte-identical to the W4 baseline (4587/5/173/173/16).
+No line moves for these:
+- `230.67(B) Ex.` in `NEC_230_67_service_spd` and `grounding.spd_coordination`: catlin has an
+  SPD at its root, so the exception path never runs.
+- `radon_fan.py`: the box's z test against its room's ceiling, and the fan space capped at
+  the roof underside for a riser with no `wall_ref`. Catlin's riser exits through W-A-N2.
+- `integrity.element_above_roof` skips a `VentRun` TERM leg with no `wall_ref` (through-roof
+  by design). Catlin has none.
+- `envelope_past_roof`: a skinned flat-topped wall whose top stands past a roof deck over a
+  face is envelope (a dormer cheek). Catlin has no such wall.
+- R806.3: the bays over a dormer header that meets the attic floor's ceiling joists PASS.
+  Catlin has no dormer.
+- `sheet_length=108"` on the library vinyl ZIP/OSB layers. Catlin does not use these walls.
+
+## W4-C follow-ups (header filler, ridge posts, soffit takeoff, exterior backers)
+
+Catlin's `haus check --only all` moves 4587/5/173/173/16 -> 4589/5/171/173/16.
+
+- `code.R401_3_grading` PASS -> UNKNOWN (IRC R401.3, `checks/code/mn_residential/lot_drainage.py`).
+  The check now grades the code's words, 6" of fall within the first 10', not a 5% slope:
+  a spot proves its stretch of wall when it, or a spot on the same stretch (feet within
+  15', facing the same way), shows 6"; a lot line within 10' admits the exception at 5%. The
+  garage's west spot (1.5', 55.0') shows 3.0" at 4.5' with no 6" spot beside it and the lot
+  line 13' off: on pace, but the 6" point is unspotted. Catlin needs a spot ~9' out there.
+
+Three lines
+flip UNKNOWN -> PASS in `advisory.wall_backing_present` (`checks/advisory/backing.py`): a
+device on the outdoor face that stands on a derived mount block or strut
+(`ResolvedModel.mount_blocks`, decision #142) is backed by it, which the check had called
+"modelled nowhere":
+- `ED-M-METER` on W-M-W1 (strut `MS-ED-M-METER`),
+- `ED-M-HP1-DISC` on W-M-N1 (block `MB-ED-M-HP1-DISC`),
+- `ED-M-HP3-DISC` on W-M-N3B (block `MB-ED-M-HP3-DISC`).
+
+No line moves for these:
+- `resolve/framing/head_filler.py`: a ripped full-depth filler over a non-flat header whose
+  gap to the plate is 1/4" to 3" (no cripple fits), so a sheet joint over the header is
+  backed (R602.10/R604 panel edges on framing). Catlin's two such gaps (D-G-SERVICE,
+  D-A-STUDY) are flat R602.7.4 headers, left open by that exception.
+- A ridge beam's bearing post with no `height` stands to the beam soffit
+  (`resolve/envelope.py`), and `structural.ridge_published_span` FAILs a post short of it.
+  Catlin's ridge beam bears on walls.
+- Review follow-ups: `ridge_published_span` is UNKNOWN for a post with no solid; R806.3's
+  dormer-header bays need the header to meet the ceiling joists in height too and take the
+  attic's R806.2 verdict; 230.67(B) Ex. feeder SPD circuits must name a Type 1/2
+  `spd_type_ref` (catlin's do); a radon box with no height is UNKNOWN; the through-roof TERM
+  leg is found by owner uid. No catlin line moves for any of these.

@@ -51,7 +51,8 @@ HOUSE_WALL_2X6_ZIP_VINYL = Assembly(
         KRAFT_FACING,
         _stud("2x6", 5.5, "fiberglass-r20-kraft"),
         Layer(name="zip", material_ref="zip-sheathing", thickness=inch(0.4375),
-              function=LayerFunction.SHEATHING, control={ControlLayer.AIR, ControlLayer.WATER}),
+              function=LayerFunction.SHEATHING, control={ControlLayer.AIR, ControlLayer.WATER},
+              sheet_length=inch(108)),  # 4x9: one sheet plate to plate (R602.10.3(2) item 8)
         *_siding(),
     ),
     default_lining=GWB_LINING_HALF,
@@ -66,7 +67,7 @@ HOUSE_WALL_2X6_OSB_WRAP_VINYL = Assembly(
         KRAFT_FACING,
         _stud("2x6", 5.5, "fiberglass-r20-kraft"),
         Layer(name="osb", material_ref="osb", thickness=inch(0.4375),
-              function=LayerFunction.SHEATHING),
+              function=LayerFunction.SHEATHING, sheet_length=inch(108)),
         Layer(name="wrb", material_ref="air-barrier", thickness=inch(0.02),
               function=LayerFunction.MEMBRANE, control={ControlLayer.AIR, ControlLayer.WATER}),
         *_siding(),
@@ -83,7 +84,8 @@ HOUSE_WALL_2X4_CI_VINYL = Assembly(
         KRAFT_FACING,
         _stud("2x4", 3.5, "fiberglass-r13-kraft"),
         Layer(name="zip", material_ref="zip-sheathing", thickness=inch(0.4375),
-              function=LayerFunction.SHEATHING, control={ControlLayer.AIR, ControlLayer.WATER}),
+              function=LayerFunction.SHEATHING, control={ControlLayer.AIR, ControlLayer.WATER},
+              sheet_length=inch(108)),  # 4x9: one sheet plate to plate (R602.10.3(2) item 8)
         Layer(name="ci", material_ref="polyiso", thickness=inch(1.0),
               function=LayerFunction.INSULATION, control={ControlLayer.THERMAL}),
         *_siding("vinyl-lap-siding-over-foam"),

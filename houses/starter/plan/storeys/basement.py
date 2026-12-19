@@ -14,6 +14,7 @@
 from typehaus import (
     Alarm,
     AlarmKind,
+    BarSpec,
     DrainTile,
     Footing,
     FootingBedding,
@@ -22,6 +23,7 @@ from typehaus import (
     Occupancy,
     Railing,
     RailingKind,
+    ReinforcementSpec,
     Room,
     Slab,
     Stair,
@@ -80,8 +82,12 @@ WALLS = [
 ]
 
 FOOTINGS = [
+    # One #4 bar the length of the strip: the concrete-encased electrode (NEC 250.52(A)(3)),
+    # not reinforcement (R403.1 reads the strip as plain).
     Footing(uid="EGWV3BP741", tag="FT-B-S", under="W-B-S", width=inch(20), depth=inch(8), offset=inch(4),
-            assembly="FOOTING_CAPILLARY_COAT"),
+            assembly="FOOTING_CAPILLARY_COAT",
+            reinforcement=ReinforcementSpec(cover=inch(3), bars=(
+                BarSpec(role="electrode", bar=4, count=1, coating="black"),))),
     Footing(uid="3XKQN4RZ6N", tag="FT-B-E", under="W-B-E", width=inch(20), depth=inch(8), offset=inch(4),
             assembly="FOOTING_CAPILLARY_COAT"),
     Footing(uid="KD07DXGYGQ", tag="FT-B-N", under="W-B-N", width=inch(20), depth=inch(8), offset=inch(4),
