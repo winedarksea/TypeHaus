@@ -20,54 +20,33 @@ from typehaus import (
 )
 from typehaus.model import Location, WallAttachment, deg
 
-# The collection point (subpart 3/4.E). It sits in the north-west corner of the floor,
-# under the upper storey's landing, so the pipe above it rises inside a closet corner
-# instead of through the middle of the room. y=16'-8" puts the vent's exit through W-204
-# between two studs: at y=16'-0" it bored stud-003, and a 3" pipe's 3.50" OD is more than
-# R602.6's 60% of a 2x6.
-#
-# The starter models no foundation yet, so the pit names no `host_ref`: add one pointing
-# at your slab when you author it. `sealed_cover=True` is what subpart 4.E grades — an
-# open pit vents the soil gas straight back into the house.
+# The collection point (subpart 3/4.E), in the slab at the basement's north-west corner,
+# between the first two I-joist lines above. `sealed_cover=True` is what subpart 4.E grades.
 SUMP = [
-    Sump(uid="Q2CDVAATY2", tag="SM-RADON", position=pt(ft(1), ft(16, 8)),
-         diameter=inch(12), depth=inch(18),
+    Sump(uid="Q2CDVAATY2", tag="SM-RADON", position=pt(inch(26), ft(23)),
+         diameter=inch(12), depth=inch(18), host_ref="SL-B-FLOOR",
          sealed_cover=True, radon_vent=True, vent_ref="VR-RADON"),
 ]
 
-# The vent (subpart 5). Up the landing's corner to 16'-0", out through the west wall, then
-# up the siding to 21'-0". `systems` is a tuple, so the one-element case still needs its
-# trailing comma; a house with plumbing would add PipeSystem.VENT here and share the chase.
-#
-# 21'-0" is authored rather than derived because the starter has no Roof element for the
-# resolver to measure from — normally you leave `roof_termination_elevation` off and let
-# the engine put the terminal 12" above the true roof surface. It is the number subpart 5
-# turns on: the highest window head in the house is the upper storey's at 16'-6", so every
-# opening sits more than 2' below the exhaust and the soil gas cannot fall back in. That
-# matters here because the footprint is only 24' x 20' — nowhere on it is a full 10' from
-# every window, so the system earns its clearance vertically.
+# The vent (subpart 5): up the basement corner, out through the west rim 18" above grade (x=-10"),
+# then up the siding. The termination is hand-set until RF-MAIN exists (P3 re-routes the
+# stack through the house and derives it 12" above the roof); 26'-0" clears the future
+# ridge and every window head by more than 2'.
 RISER = [
     VentRun(uid="BAMTTS248T", tag="VR-RADON", systems=(PipeSystem.RADON,), diameter=inch(3),
-            chase_position=pt(ft(1), ft(16, 8)), start_elevation=ft(-2),
-            exit_elevation=ft(16), exit_offset=pt(ft(-2), ft(0)),
-            roof_termination_elevation=ft(21), fan_power_ref="ED-RADON-FAN-JB",
-            wall_ref="W-204", attachment="standing_seam_clamp"),
+            chase_position=pt(inch(26), ft(23)), start_elevation=inch(-105.375),
+            exit_elevation=inch(-6), exit_offset=pt(inch(-36), ft(0)),
+            roof_termination_elevation=ft(26), fan_power_ref="ED-RADON-FAN-JB",
+            wall_ref="W-104", attachment="standing_seam_clamp"),
 ]
 
-# The future fan's power (subpart 6). An approved box gets installed with the house even
-# though the fan may never be; the rule also forbids putting it in conditioned space, a
-# basement or a crawl space, which is why it rides the siding beside the exterior riser
-# rather than sitting next to the pit.
-#
-# `circuit=` names the branch it will be fed from (plan/circuits.py). The box is provision,
-# not a load — nothing is connected to it until a fan is fitted — but naming the circuit is
-# what lets `electrical.circuit_refs` reconcile the panel schedule against the plan, and it
-# is the field a future fan would otherwise be added without.
+# The future fan's power (subpart 6): outside, on the siding beside the riser, never in the
+# basement or other conditioned space.
 FAN_BOX = [
     ElectricalDevice(uid="1S4K85KRDC", tag="ED-RADON-FAN-JB", kind=DeviceKind.JUNCTION_BOX,
                      circuit="CKT-RADON",
-                     mount=Mount(kind=MountKind.WALL, elevation=ft(10)),
+                     mount=Mount(kind=MountKind.WALL, elevation=ft(6)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-204", face="right", distance_from_start=inch(84),
+                         wall_ref="W-104", face="right", distance_from_start=inch(30),
                          normal_gap=inch(0), rotation_offset=deg(90)))),
 ]

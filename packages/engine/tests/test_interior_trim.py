@@ -1,7 +1,7 @@
 """Derived base and door casing (→ resolve/interior_trim.py, decision #85).
 
-The synthetic cases mutate the starter house, whose upper storey is two rooms either side of
-one cased interior door and whose main storey has one exterior door. The catlin cases pin
+The synthetic cases mutate the starter house: D-201 is the cased door between RM-Bed2 and
+RM-Upper-Hall, and D-101 the front door into RM-Mud. The catlin cases pin
 the expected findings the plan named for the owner to triage.
 """
 
@@ -80,7 +80,7 @@ def test_a_cased_interior_door_gets_a_frame_on_both_faces(starter) -> None:
     model, _ = _resolved(starter)
     s = _standard(starter)
     casings = [c for c in model.door_casings if c.opening_ref == "D-201"]
-    assert {c.room for c in casings} == {"RM-Upper", "RM-Upper-Hall"}
+    assert {c.room for c in casings} == {"RM-Bed2", "RM-Upper-Hall"}
     opening = next(o for o in model.openings if o.tag == "D-201")
     wall = next(w for w in model.walls if w.tag == opening.host_wall)
     inner = opening.width_m / 2 - s.jamb_allowance.meters + s.reveal.meters
@@ -107,7 +107,7 @@ def test_a_cased_interior_door_gets_a_frame_on_both_faces(starter) -> None:
 def test_an_exterior_door_is_cased_on_its_finished_face_only(starter) -> None:
     model, _ = _resolved(starter)
     casings = [c for c in model.door_casings if c.opening_ref == "D-101"]
-    assert [c.room for c in casings] == ["RM-Main"]
+    assert [c.room for c in casings] == ["RM-Mud"]
 
 
 def test_base_dies_into_the_casing_and_never_runs_through_it(starter) -> None:
@@ -163,10 +163,11 @@ def test_a_trimless_door_takes_no_casing_and_breaks_the_base_at_its_ro(starter) 
 
 def test_an_excluded_room_takes_no_base_and_no_casing(starter) -> None:
     s = _standard(starter)
-    plan = _swap(starter, s.tag, excluded_rooms=("RM-Upper",))
+    plan = _swap(starter, s.tag, excluded_rooms=("RM-Bed2",))
     model, findings = _resolved(plan)
     assert not [f for f in findings if f.check_id == "integrity.trim_standard"]
-    assert {r.room for r in model.base_runs} == {"RM-Main", "RM-Upper-Hall"}
+    rooms = {r.room for r in model.base_runs}
+    assert "RM-Bed2" not in rooms and {"RM-Main", "RM-Upper-Hall"} <= rooms
     assert {c.room for c in model.door_casings if c.opening_ref == "D-201"} == {
         "RM-Upper-Hall"}
 
@@ -185,9 +186,9 @@ def test_the_floor_material_decides_the_base_kind(starter) -> None:
 
     tile = Material(tag="t-tile", name="tile", base_detail="tile", finish_thickness_in=0.5)
     plan = _swap(_library(starter, materials=(*starter.library.materials, tile)),
-                 "RM-Upper", floor_finish="t-tile")
+                 "RM-Bed2", floor_finish="t-tile")
     model, _ = _resolved(plan)
-    upper = [r for r in model.base_runs if r.room == "RM-Upper"]
+    upper = [r for r in model.base_runs if r.room == "RM-Bed2"]
     assert upper and {r.kind for r in upper} == {"tile"}
     assert {r.material_ref for r in upper} == {"t-tile"}
     # Drawn at the tile's skin, not the board's thickness, on the tile trade.
@@ -196,7 +197,7 @@ def test_the_floor_material_decides_the_base_kind(starter) -> None:
         assert run.thickness_m == pytest.approx(0.375 * IN)
         edge = Polygon(prism.ring)
         assert edge.area == pytest.approx(run.length_m * 0.375 * IN, rel=1e-6)
-    rows = [r for r in interior_trim_takeoff(model) if r["room"] == "RM-Upper"
+    rows = [r for r in interior_trim_takeoff(model) if r["room"] == "RM-Bed2"
             and r["kind"] == "tile base"]
     assert rows and rows[0]["item"] == "tile-base"
 
@@ -207,14 +208,14 @@ def test_a_wood_band_carries_the_base_and_a_tile_band_breaks_it(starter) -> None
     lib = _library(starter, materials=(*starter.library.materials, wood, tile))
 
     def band(material: str):
-        return WallPaneling(uid="WPTESTAAAA", tag="WP-TEST", room="RM-Upper",
-                            material_ref=material, height=inch(36), walls=("W-202",))
+        return WallPaneling(uid="WPTESTAAAA", tag="WP-TEST", room="RM-Bed2",
+                            material_ref=material, height=inch(36), walls=("W-204",))
 
     model, _ = _resolved(_add(lib, "upper", band("t-pine")))
-    on_band = [r for r in model.base_runs if r.room == "RM-Upper" and r.wall_tag == "W-202"]
+    on_band = [r for r in model.base_runs if r.room == "RM-Bed2" and r.wall_tag == "W-204"]
     assert on_band and all(r.offset_m == pytest.approx(0.75 * IN) for r in on_band)
     model, _ = _resolved(_add(lib, "upper", band("t-wall-tile")))
-    assert not [r for r in model.base_runs if r.room == "RM-Upper" and r.wall_tag == "W-202"]
+    assert not [r for r in model.base_runs if r.room == "RM-Bed2" and r.wall_tag == "W-204"]
 
 
 def test_a_cabinet_beside_the_door_scribes_the_leg_and_says_so(starter) -> None:
@@ -224,22 +225,22 @@ def test_a_cabinet_beside_the_door_scribes_the_leg_and_says_so(starter) -> None:
 
     model, _ = _resolved(starter)
     casing = next(c for c in model.door_casings
-                  if c.opening_ref == "D-201" and c.room == "RM-Upper")
+                  if c.opening_ref == "D-201" and c.room == "RM-Bed2")
     leg = max((p for p in casing.pieces if p.name.startswith("leg")),
               key=lambda p: min(y for _x, y in p.outline))
-    face_x = min(x for x, _y in leg.outline)
+    face_x = max(x for x, _y in leg.outline)  # the wall face: RM-Bed2 lies to -x
     inner_y = min(y for _x, y in leg.outline)
     # A 24" base cabinet whose end stands 2 1/2" past the leg's inner edge.
     cab = FurnitureType(tag="FT-T-BASE", name="base cabinet", footprint=(inch(24), inch(24)),
                         height=inch(34.5), work_surface=True)
     item = Furniture(uid="FUTESTAAAA", tag="FURN-T-BASE", type_ref="FT-T-BASE",
-                     room="RM-Upper",
-                     position=pt(m(face_x + 12.01 * IN), m(inner_y + 2.5 * IN + 12 * IN)))
+                     room="RM-Bed2",
+                     position=pt(m(face_x - 12.01 * IN), m(inner_y + 2.5 * IN + 12 * IN)))
     plan = _add(_library(starter, furniture_types=(*starter.library.furniture_types, cab)),
                 "upper", item)
     model, _ = _resolved(plan)
     casing = next(c for c in model.door_casings
-                  if c.opening_ref == "D-201" and c.room == "RM-Upper")
+                  if c.opening_ref == "D-201" and c.room == "RM-Bed2")
     assert [(k.obstruction, k.dropped) for k in casing.clips] == [("FURN-T-BASE", False)]
     assert casing.clips[0].remaining_m == pytest.approx(2.5 * IN, abs=0.002)
     leg = next(p for p in casing.pieces if p.name == casing.clips[0].piece)
@@ -249,7 +250,7 @@ def test_a_cabinet_beside_the_door_scribes_the_leg_and_says_so(starter) -> None:
     # The base stops at the cabinet as well as at the casing.
     board = Polygon(next(o for o in model.canvas_objects if o.tag == "FURN-T-BASE").footprint)
     assert all(Polygon(r.piece.outline).intersection(board).area < 1e-9
-               for r in model.base_runs)
+               for r in model.base_runs if r.storey == "upper")
 
 
 def test_procurement_is_the_material(starter) -> None:
@@ -284,10 +285,11 @@ def test_base_and_room_stock_override_the_casing_stock(starter) -> None:
     model, findings = _resolved(plan)
     assert not [f for f in findings if f.check_id == "integrity.trim_standard"]
     casing = _standard(starter).material_ref
-    assert {(r.room, r.material_ref) for r in model.base_runs if r.kind == "trim"} == {
-        ("RM-Main", "t-base"), ("RM-Upper", "t-base"), ("RM-Upper-Hall", "t-room")}
-    assert {(c.room, c.material_ref) for c in model.door_casings} <= {
-        ("RM-Main", casing), ("RM-Upper", casing), ("RM-Upper-Hall", "t-room")}
+    trim = {(r.room, r.material_ref) for r in model.base_runs if r.kind == "trim"}
+    assert {("RM-Main", "t-base"), ("RM-Bed2", "t-base"), ("RM-Upper-Hall", "t-room")} <= trim
+    assert all((ref == "t-room") == (room == "RM-Upper-Hall") for room, ref in trim)
+    assert all((c.material_ref == "t-room") if c.room == "RM-Upper-Hall"
+               else c.material_ref == casing for c in model.door_casings)
     bad = _swap(plan, "TRIM-STANDARD",
                 room_trims=(RoomTrim(rooms=("RM-Nowhere",), material_ref="t-room"),))
     assert any(f.check_id == "integrity.trim_standard" and "RM-Nowhere" in f.message
@@ -319,17 +321,17 @@ def test_a_door_trim_cases_one_face_ahead_of_its_room_trim(starter) -> None:
     stocks = [Material(tag=t, name=t, species="cherry") for t in ("t-room", "t-accent")]
     plan = _swap(_library(starter, materials=(*starter.library.materials, *stocks)),
                  "TRIM-STANDARD",
-                 room_trims=(RoomTrim(rooms=("RM-Upper", "RM-Upper-Hall"),
+                 room_trims=(RoomTrim(rooms=("RM-Bed2", "RM-Upper-Hall"),
                                       material_ref="t-room"),),
-                 door_trims=(DoorTrim(doors=("D-201",), room="RM-Upper",
+                 door_trims=(DoorTrim(doors=("D-201",), room="RM-Bed2",
                                       material_ref="t-accent"),))
     model, findings = _resolved(plan)
     assert not [f for f in findings if f.check_id == "integrity.trim_standard"]
     assert {(c.room, c.material_ref) for c in model.door_casings
-            if c.opening_ref == "D-201"} == {("RM-Upper", "t-accent"),
+            if c.opening_ref == "D-201"} == {("RM-Bed2", "t-accent"),
                                              ("RM-Upper-Hall", "t-room")}
     # The base never reads a DoorTrim.
-    assert {r.material_ref for r in model.base_runs if r.room == "RM-Upper"} == {"t-room"}
+    assert {r.material_ref for r in model.base_runs if r.room == "RM-Bed2"} == {"t-room"}
     both = _swap(plan, "TRIM-STANDARD",
                  door_trims=(DoorTrim(doors=("D-201",), material_ref="t-accent"),))
     assert {c.material_ref for c in _resolved(both)[0].door_casings

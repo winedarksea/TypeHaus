@@ -422,10 +422,10 @@ def test_a_raked_gable_wall_is_billed_as_a_trapezoid(catlin_model_ro) -> None:
 
 # --- 4. the other two houses ----------------------------------------------------------------
 
-def test_starter_keeps_every_wall_it_had(starter_dir) -> None:
-    """The derivation was measured on ``houses/starter`` as well and moved nothing there:
-    ten walls in, ten walls out. A scope rule that only works on the house it was written
-    against is the tag-prefix list again in a different shape."""
+def test_starter_scopes_its_exterior_and_foundation_walls(starter_dir) -> None:
+    """The derivation holds on ``houses/starter`` too: every exterior and basement wall in,
+    every partition out. A scope rule that only works on the house it was written against
+    is the tag-prefix list again in a different shape."""
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
@@ -434,8 +434,9 @@ def test_starter_keeps_every_wall_it_had(starter_dir) -> None:
     model, _ = resolve(result.plan)
     geometry = envelope_geometry(model)
     assert sorted(w.tag for w in model.walls if geometry.is_envelope_wall(w)) == [
-        "W-101", "W-102", "W-103", "W-104",
-        "W-201", "W-202", "W-203", "W-203B", "W-204", "W-204B",
+        "W-101", "W-101E", "W-101W", "W-102", "W-103", "W-103E", "W-103M", "W-103W",
+        "W-104", "W-104S", "W-201", "W-201E", "W-201W", "W-202", "W-203", "W-203E",
+        "W-203M", "W-203W", "W-204", "W-B-E", "W-B-N", "W-B-S", "W-B-W",
     ]
 
 

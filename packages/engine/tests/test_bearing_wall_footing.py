@@ -88,14 +88,16 @@ def test_a_nonbearing_partition_is_out_of_scope(catlin_findings) -> None:
     assert "W-B-CW2" not in catlin_findings
 
 
-def test_starter_earns_not_applicable(starter_dir) -> None:
+def test_starter_bearing_walls_stand_on_footings(starter_dir) -> None:
+    # The basement's two stair-line bearing walls stand on the slab, each on its footing.
     from typehaus.checks.run import build_context
     from typehaus.source import load_plan
 
     ctx, _ = build_context(load_plan(starter_dir).plan, starter_dir)
     findings = bearing_wall_footing(ctx)
-    assert [f.result for f in findings] == [Result.NOT_APPLICABLE]
-    assert "none stands on a slab-on-grade" in findings[0].message
+    assert all(f.result is Result.PASS for f in findings)
+    tagged = {t for f in findings for t in f.element_tags}
+    assert {"W-B-STR-S", "W-B-STR-N"} <= tagged
 
 
 @pytest.mark.parametrize("tag, said", [

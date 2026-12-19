@@ -18,7 +18,7 @@ from typehaus.resolve.opening_head_drip import DRIP_HEAD_PRODUCT
 from typehaus.resolve.rainscreen_strips import STRIP_PRODUCT
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
 
-_HEADS = 9  # eight windows and the front door
+_HEADS = 16  # fourteen windows and two exterior doors
 
 
 @pytest.fixture(scope="module")

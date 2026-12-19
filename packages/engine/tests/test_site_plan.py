@@ -44,15 +44,14 @@ def test_drainage_arrows_point_downhill(catlin_model):
             assert e1 < e0  # arrow tip is downhill of its start
 
 
-def test_starter_omits_utilities_it_does_not_have(starter_dir: Path):
+def test_starter_draws_its_utilities(starter_dir: Path):
     result = load_plan(starter_dir)
     model, findings = resolve(result.plan)
     errors = [f for f in findings if f.severity.value == "error"]
     assert not errors, errors
     scene = build_site_plan(model)
     layers = scene.by_layer()
-    assert "C-UTIL-POWER" not in layers
-    assert "C-UTIL-SEWER" in layers and "C-UTIL-WATER" in layers
+    assert {"C-UTIL-POWER", "C-UTIL-SEWER", "C-UTIL-WATER"} <= set(layers)
 
 
 def test_site_plan_dxf_round_trips(catlin_model, tmp_path: Path):

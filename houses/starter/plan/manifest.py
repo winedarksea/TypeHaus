@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 
-from typehaus import Building, Library, PlanModel, Project, Storey, ft
+from typehaus import Building, Library, PlanModel, Project, Storey, ft, inch
 from typehaus.library import (
     TREX_ENHANCE_BASICS_PRODUCT,
     ALL_ELECTRICAL_DEVICE_TYPES,
@@ -18,10 +18,11 @@ from typehaus.library import (
     STARTER_FIXTURE_TYPES,
     STARTER_FURNITURE_PRODUCTS,
     STARTER_FURNITURE_TYPES,
+    WINDOW_TYPES_16_INCH_MODULE,
 )
 
-from plan import assemblies, circuits, electrical, mep, millwork, placeables, site, views
-from plan.storeys import main, upper
+from plan import assemblies, circuits, electrical, electrical_upper, mep, millwork, placeables, site, views
+from plan.storeys import basement, main, upper
 
 format_version = 1
 requires_engine = ">=0.1,<0.2"
@@ -32,8 +33,9 @@ PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000001")
 _library = Library(
     materials=tuple(assemblies.MATERIALS),
     assemblies=tuple(assemblies.ASSEMBLIES),
+    construction_rules=tuple(assemblies.CONSTRUCTION_RULES),
     door_types=STANDARD_DOOR_TYPES,
-    window_types=tuple(main.WINDOW_TYPES),
+    window_types=WINDOW_TYPES_16_INCH_MODULE,
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES),
     furniture_types=tuple(STARTER_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT),
@@ -51,22 +53,35 @@ _project = Project(
     requires_engine=requires_engine,
 )
 
+# Datums are the top of each deck's joists. Main to upper is 8'-1 7/8" of wall (92 5/8"
+# precut studs, three plates, the 3/4" subfloor) plus 11 7/8" joists: 9'-1 3/4".
 _storeys = (
-    Storey(uid="STMAINAAAA", tag="main", elevation=ft(0), default_ceiling_height=ft(9)),
-    Storey(uid="STUPPRAAAA", tag="upper", elevation=ft(9), default_ceiling_height=ft(9)),
+    Storey(tag="basement", elevation=inch(-105.375), default_ceiling_height=inch(93.5)),
+    Storey(uid="STMAINAAAA", tag="main", elevation=ft(0),
+           default_ceiling_height=inch(97.375)),
+    Storey(uid="STUPPRAAAA", tag="upper", elevation=inch(109.75),
+           default_ceiling_height=inch(96.75)),
 )
 
 PLAN = (
     PlanModel(project=_project, library=_library, storeys=_storeys)
     .with_elements(
+        "basement",
+        [*basement.NODES, *basement.WALLS, *basement.FOOTINGS, *basement.SLABS,
+         *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS, *mep.SUMP, *mep.RISER,
+         *electrical.BASEMENT_DEVICES],
+    )
+    .with_elements(
         "main",
         [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *main.FLOOR,
-         *main.ALARMS, *mep.SUMP, *mep.RISER, *mep.FAN_BOX, *electrical.MAIN_DEVICES,
-         *views.DETAIL_SLICES, *placeables.MAIN_PLACEABLES, *millwork.TRIM],
+         *main.FLOOR_OPENINGS, *main.BEAMS, *main.STAIRS, *main.RAILINGS, *main.ALARMS, *mep.FAN_BOX,
+         *electrical.MAIN_DEVICES, *views.DETAIL_SLICES, *placeables.MAIN_PLACEABLES,
+         *millwork.TRIM],
     )
     .with_elements(
         "upper",
-        [*upper.NODES, *upper.WALLS, *upper.OPENINGS, *upper.ROOMS, *upper.ALARMS,
-         *electrical.UPPER_DEVICES, *placeables.UPPER_PLACEABLES],
+        [*upper.NODES, *upper.WALLS, *upper.OPENINGS, *upper.ROOMS, *upper.FLOOR,
+         *upper.FLOOR_OPENINGS, *upper.BEAMS, *upper.ALARMS, *electrical_upper.UPPER_DEVICES,
+         *placeables.UPPER_PLACEABLES],
     )
 )

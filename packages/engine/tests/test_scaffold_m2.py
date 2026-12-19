@@ -92,7 +92,7 @@ def test_scaffolded_house_can_place_furniture(tmp_path: Path):
     state = ProjectState.open(house)
     result, _edit = state.apply_macro({"macro": "place_placeable", "storey": "main",
                                        "type_ref": "FURN-ARMCHAIR-35",
-                                       "position": [3.5, 3.0]})
+                                       "position": [2.0, 2.0]})
     state._flush_writes()
     tag = result.ops[0].tag
     assert tag in (house / "plan" / "placeables.py").read_text()

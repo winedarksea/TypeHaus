@@ -28,10 +28,9 @@ def test_catlin_has_foundation_content(catlin_model):
     assert has_foundation_content(catlin_model)
 
 
-def test_starter_has_no_foundation_content(starter_model):
-    # Starter is a simple two-storey box with no FoundationWall/Footing/Pad/Slab —
-    # S-100 must be omitted from the sheet index for it (build_sheet_index test covers that).
-    assert not has_foundation_content(starter_model)
+def test_starter_has_foundation_content(starter_model):
+    # The starter's basement: four poured walls, footings and a slab.
+    assert has_foundation_content(starter_model)
 
 
 def test_foundation_plan_draws_basement_walls_and_slab(catlin_model):
@@ -173,9 +172,9 @@ def test_foundation_plan_retains_bedding_specifications_in_callout_register(catl
     assert "GEOTEXTILE" in text
 
 
-def test_starter_foundation_plan_is_empty(starter_model):
+def test_starter_foundation_plan_draws_its_basement(starter_model):
     scene = build_foundation_plan(starter_model)
-    assert scene.nodes == ()
+    assert "S-FNDN" in scene.by_layer()
 
 
 def test_footing_bedding_rejects_missing_host():

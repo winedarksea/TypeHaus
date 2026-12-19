@@ -119,8 +119,10 @@ def test_layer_thickness_variant_thickens_walls_without_changing_the_takeoff(
     baseline = find_variant(starter_variants, "as-authored").selection(starter_dir)
     thicker = find_variant(starter_variants, "thicker-zip-r").selection(starter_dir)
     report = compare_variants(baseline, thicker, include_checks=False)
-    assert [change.kind.value for change in report.diff.substantive()] == \
-        ["resized"] * len(report.diff.substantive())
+    # Walls resize; only the devices on the exterior face ride the 1" thicker skin out.
+    moved = {c.tag for c in report.diff.substantive() if c.kind.value != "resized"}
+    assert moved == {"ED-RADON-FAN-JB", "ED-Ext-RC1", "ED-Ext-RC2"}
+    assert all(c.kind.value == "moved" for c in report.diff.substantive() if c.tag in moved)
     envelope = {(item.assembly, item.metric): item for item in report.envelope_deltas}
     assert envelope[(_ZIPR, "thickness_in")].delta == pytest.approx(1.0)
     assert envelope[(_ZIPR, "r_value")].delta > 0
