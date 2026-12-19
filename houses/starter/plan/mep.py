@@ -23,20 +23,19 @@ from typehaus.model import Location, WallAttachment, deg
 # The collection point (subpart 3/4.E), in the slab at the basement's north-west corner,
 # between the first two I-joist lines above. `sealed_cover=True` is what subpart 4.E grades.
 SUMP = [
-    Sump(uid="Q2CDVAATY2", tag="SM-RADON", position=pt(inch(26), ft(23)),
+    Sump(uid="Q2CDVAATY2", tag="SM-RADON", position=pt(inch(26), ft(21)),
          diameter=inch(12), depth=inch(18), host_ref="SL-B-FLOOR",
          sealed_cover=True, radon_vent=True, vent_ref="VR-RADON"),
 ]
 
 # The vent (subpart 5): up the basement corner, out through the west rim 18" above grade (x=-10"),
-# then up the siding. The termination is hand-set until RF-MAIN exists (P3 re-routes the
-# stack through the house and derives it 12" above the roof); 26'-0" clears the future
-# ridge and every window head by more than 2'.
+# then up the siding through the rake; the termination derives 12" above RF-MAIN. At y=21' it
+# stands 2'+ above the gable window heads (subpart 5).
 RISER = [
     VentRun(uid="BAMTTS248T", tag="VR-RADON", systems=(PipeSystem.RADON,), diameter=inch(3),
-            chase_position=pt(inch(26), ft(23)), start_elevation=inch(-105.375),
+            chase_position=pt(inch(26), ft(21)), start_elevation=inch(-105.375),
             exit_elevation=inch(-6), exit_offset=pt(inch(-36), ft(0)),
-            roof_termination_elevation=ft(26), fan_power_ref="ED-RADON-FAN-JB",
+            fan_power_ref="ED-RADON-FAN-JB",
             wall_ref="W-104", attachment="standing_seam_clamp"),
 ]
 
@@ -47,6 +46,6 @@ FAN_BOX = [
                      circuit="CKT-RADON",
                      mount=Mount(kind=MountKind.WALL, elevation=ft(6)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-104", face="right", distance_from_start=inch(30),
+                         wall_ref="W-104", face="right", distance_from_start=inch(54),
                          normal_gap=inch(0), rotation_offset=deg(90)))),
 ]

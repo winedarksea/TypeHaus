@@ -164,6 +164,17 @@ MATERIALS: tuple[Material, ...] = (
         color="#f3c6d0",
         source="R-19 fiberglass batt published loft and R-value.",
     ),
+    # 10-1/4 in. for a 2x12 bay; a 1-1/2 in. baffle channel above it leaves 9-3/4 in.
+    Material(
+        tag="fiberglass-r38c-kraft",
+        name="Fiberglass cathedral batt, R-38C kraft-faced, 10-1/4 in.",
+        r_per_inch=38.0 / 10.25,
+        perm_rating=116.0,
+        hatch="batt",
+        color="#f3c6d0",
+        source="Owens Corning Fiberglas Batts & Rolls 10021569-H (07/2026): R-38C kraft, "
+        "10.25 in., 15.5/23.75 in. x 48 in.; permeability as `fiberglass`",
+    ),
     Material(
         tag="fiberglass-r30c",
         name='Fiberglass cathedral batt, R-30C compressed to 6-7/8"',

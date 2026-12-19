@@ -9,6 +9,7 @@ from typehaus.model.cladding_trim import TrimCondition
 from typehaus.model.paint import PaintSpec
 from typehaus.model.published_cladding import PublishedCladdingLoad
 from typehaus.model.registry import register_constructor
+from typehaus.model.roofing import ShingleSpec
 from typehaus.model.trim_fastening import TrimFastening
 from typehaus.quantities import Length
 
@@ -70,6 +71,8 @@ class Material(HausModel):
     # supplier's different sheet regrades without an engine change. None = unstated.
     perforation_hole_in: float | None = None
     open_area_fraction: float | None = None
+    # An asphalt shingle's maker read (``model/roofing.py``); graded by ``code.R905_*``.
+    shingle: ShingleSpec | None = None
     # Purchasing metadata for decorative sheet goods; veneer species is not sawn stock.
     panel_face_grade: str | None = None
     panel_core: str | None = None

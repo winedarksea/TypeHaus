@@ -60,9 +60,9 @@ def _roof_tributary(index, tag: str, axis: int, c: float) -> float | None:
     lines = [line for ref in roof.bearing_refs
              if (line := index._line_coordinate(ref, axis)) is not None]
     resolved = next((r for r in index.model.roofs if r.tag == tag), None)
-    ridge = index._ridge_beam(resolved) if resolved is not None else None
-    if ridge is not None:
-        lines.append(index._line_coordinate(ridge, axis))
+    for ridge in index._ridge_beams(resolved) if resolved is not None else ():
+        if (line := index._line_coordinate(ridge, axis)) is not None:
+            lines.append(line)
     return _tributary(c, lines)
 
 

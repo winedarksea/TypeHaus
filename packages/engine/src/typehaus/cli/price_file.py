@@ -67,7 +67,7 @@ _SECTIONS = ("framing", "sheet_goods", "hardware", "concrete", "site", "solids",
              "plumbing_specialties", "install_parts", "pipe_insulation",
              # Self-regulating heater cable by the foot.
              "freeze_protection",
-             "edge_trim",
+             "edge_trim", "roofing",
              # Metal Sales trim by part and stock length, with closures, sealant, fasteners.
              "cladding_trim", "wall_penetrations", "column_trim",
              # Rainscreen insect screens, panel-end strips and their pads, by the foot.
@@ -191,6 +191,7 @@ ALTERNATE_UNITS: dict[str, dict[str, str]] = {
     # a printed LABEL, not a conversion. A piece row must say ``unit = "EA"`` or it prints
     # (and reads) as feet.
     "light_run_materials": {"EA": "quantity"},
+    "roofing": {"LF": "quantity", "EA": "quantity"},
     "excavation": {"SF": "quantity"},
     # Rod and strut are stock by the foot; a lag is a piece.
     "equipment_hangers": {"LF": "length_ft"},
@@ -355,6 +356,8 @@ class Prices:
     # Edge trim by the lineal foot, keyed on the row category — fascia, soffit,
     # drip_flashing, edge_cladding, corner_trim, ridge_cap ...
     edge_trim: Mapping[str, PriceRange] = field(default_factory=dict)
+    # Ice barrier (SF), starter strip and ridge vent (LF), nails (EA), keyed on the item.
+    roofing: Mapping[str, PriceRange] = field(default_factory=dict)
     # Cladding and roof-edge trim keyed on the catalog part number (or the custom profile
     # name): `ea` prices a stock piece, supply fastener or cleat; `LF` a custom cut,
     # closure, tape or sealant bead.

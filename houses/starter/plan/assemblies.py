@@ -1,7 +1,8 @@
 # haus: editable
 from library import (
+    CAPE_ATTIC_FLOOR,
+    CAPE_ROOF_2X12_VENTED,
     FOUNDATION_WALL_8_XPS4,
-    HOUSE_ROOF,
     HOUSE_WALL_2X4_CI_VINYL,
     HOUSE_WALL_2X6_OSB_WRAP_VINYL,
     HOUSE_WALL_2X6_ZIP_VINYL,
@@ -17,7 +18,8 @@ from typehaus import ConstructionRule, inch
 # variants (variants.toml) select, and a swap can only reference an assembly held here.
 MATERIALS = ALL_MATERIALS
 ASSEMBLIES = [HOUSE_WALL_2X6_ZIP_VINYL, HOUSE_WALL_2X6_OSB_WRAP_VINYL, HOUSE_WALL_2X4_CI_VINYL,
-              HOUSE_ROOF, INT_2X4_PARTITION, INT_2X6_BRG, INT_2X6_PLUMBING, FOUNDATION_WALL_8_XPS4]
+              CAPE_ROOF_2X12_VENTED, CAPE_ATTIC_FLOOR, INT_2X4_PARTITION, INT_2X6_BRG,
+              INT_2X6_PLUMBING, FOUNDATION_WALL_8_XPS4]
 EXT_WALL = "HOUSE_WALL_2X6_ZIP_VINYL"
 
 # A PT sill where framed walls and joists land on concrete (IRC R317.1).

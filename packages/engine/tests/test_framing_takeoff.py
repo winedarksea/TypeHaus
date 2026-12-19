@@ -299,7 +299,7 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
                         "wood_surfaces",
                         # Edge trim by the lineal foot: the fascia/soffit/flashing family,
                         # authored runs and derived roof trim alike (→ takeoff/edge_trim.py).
-                        "edge_trim",
+                        "edge_trim", "roofing",
                         # Framing-top membrane by the foot: joist/beam tape,
                         # which `framing` (sticks by profile, house-wide) and
                         # `structural_solids` (beams by the yard) both cannot address.
@@ -315,10 +315,11 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
                         "wall_structure"}
     # These sections may be empty for this design: no outdoor pipe run needs freeze cable;
     # no shelf uses separate-purchase procurement; and glazing panels/trims are optional
-    # take-off families for other houses. Keep the sections in the contract because a house
-    # that does use them still needs the corresponding order line.
+    # take-off families for other houses; catlin's roofs are metal (no shingles). Keep the
+    # sections in the contract because a house that does use them still needs the order line.
     empty = {name for name, section in bom.items() if not section}
-    assert empty <= {"freeze_protection", "glazing_panels", "glazing_trim", "shelving"}, \
+    assert empty <= {"freeze_protection", "glazing_panels", "glazing_trim", "roofing",
+                     "shelving"}, \
         f"BOM section(s) came back empty: {sorted(empty)}"
     # The framing section still reconciles 1:1 with the resolved members, less the panel
     # members that bill by the sheet in `sheet_goods` instead — and less the stair treads

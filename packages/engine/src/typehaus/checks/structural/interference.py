@@ -150,6 +150,9 @@ def _intended_framing_joint(a: _Candidate, b: _Candidate) -> bool:
     # gable studs beneath it.
     if kinds & _RAKE_KINDS and kinds <= (_RAKE_KINDS | _TRUSS_KINDS | _STUD_KINDS):
         return True
+    # A rafter roof's ladder over its dropped end rafter (``roof_rakes``).
+    if kinds & _RAKE_KINDS and kinds <= (_RAKE_KINDS | {"rafter"}) and same_parent:
+        return True
     # A rafter/ridge against a wall top is NOT cleared here: ``_rafter_seat.grade_seat``
     # grades it in the caller (a birdsmouth only where the seat geometry holds).
     wall_top_kinds = _WALL_TOP_KINDS
@@ -228,16 +231,13 @@ def _within_wall_pairs(plan) -> set[tuple[str, str]]:
     left too tall against a beam, or crashing a wall it never named, is still reported.
     """
     from typehaus.model.elements import Wall
-    from typehaus.model.structure import Post
+    from typehaus.resolve.framing.posts import posts_by_wall
 
     if plan is None:
         return set()
     wall_uid = {el.tag: el.uid for el in plan.all_elements() if isinstance(el, Wall)}
-    return {
-        (el.tag, wall_uid[el.within_wall])
-        for el in plan.all_elements()
-        if isinstance(el, Post) and el.within_wall in wall_uid
-    }
+    return {(post.tag, wall_uid[tag]) for tag, posts in posts_by_wall(plan).items()
+            if tag in wall_uid for post in posts}
 
 
 def _hung_pairs(plan) -> set[frozenset[str]]:

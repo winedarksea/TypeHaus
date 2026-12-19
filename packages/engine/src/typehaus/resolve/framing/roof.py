@@ -29,10 +29,12 @@ from dataclasses import replace
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.assembly import FramingSpec
 from typehaus.model.enums import ConditionKind, LayerFunction
+from typehaus.model.floors import FloorSystem
 from typehaus.model.spatial import Roof
 from typehaus.model.structure import Beam
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.roof_ceiling_joists import ceiling_joists
 from typehaus.resolve.framing.roof_eave import eave_blocking
 from typehaus.resolve.framing.roof_gable import (
     build_truss_layout,
@@ -40,6 +42,7 @@ from typehaus.resolve.framing.roof_gable import (
     is_gable_end_position,
     truss_member,
 )
+from typehaus.resolve.framing.roof_rakes import rafter_rakes
 from typehaus.resolve.framing.roof_ridge_closure import (
     RIDGE_PLATE_CONNECTION,
     plate_ring,
@@ -82,8 +85,9 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
             framed.append(replace(roof, members=_frame_trusses(model, roof, spec)))
             continue
         rafters = _roof_rafters(model, roof)
-        beam_member, beam_findings = _resolve_ridge_beam(model, roof)
+        beams, beam_findings = _resolve_ridge_beams(model, roof)
         findings.extend(beam_findings)
+        beam_member = beams[0] if beams else None
         element = _roof_element(model, roof)
         seat = element.ridge_seat if element is not None else "hung"
         if beam_member is not None:
@@ -93,17 +97,31 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
             model.conditions.append(_ridge_condition(roof, beam_member, seat))
         rafters = _seat_rafters(model, roof, rafters)
         rafters = tuple(replace(r, connection=_RAFTER_CONNECTION[seat]) for r in rafters)
+        rafters, rakes = rafter_rakes(roof, rafters)
         blocks = eave_blocking(roof, element.eave_blocking if element else None, rafters,
                                _eave_plumb_cuts(model, roof), _bearing_plate_top(model, roof))
-        if seat == "bearing" and beam_member is not None:
-            blocks += ridge_closures(roof, rafters, beam_member,
-                                     roof_structure_plumb_depth_m(model, roof), _pitch(roof))
+        if seat == "bearing":
+            blocks += _segment_closures(model, roof, rafters, beams)
         members = (rafters + bearing_stiffeners(rafters, beam_member is not None) + blocks
-                   + ((beam_member,) if beam_member is not None else ()))
+                   + beams + rakes + ceiling_joists(model, roof, rafters))
         # ``replace`` (not reconstruction) so bearing_z_m / layer_edge_setbacks survive.
         framed.append(replace(roof, members=members))
     model.roofs = framed
     return findings
+
+
+def _segment_closures(model, roof, rafters, beams) -> tuple[FramedMember, ...]:
+    """Ridge closures per beam segment, over the rafters that land on that segment."""
+    axis = 0 if roof.ridge_direction == "x" else 1
+    out: list[FramedMember] = []
+    for index, beam in enumerate(beams):
+        lo, hi = sorted((beam.p0[axis], beam.p1[axis]))
+        own = tuple(r for r in rafters if lo - 1e-6 <= r.p1[axis] <= hi + 1e-6)
+        for block in ridge_closures(roof, own, beam, roof_structure_plumb_depth_m(model, roof),
+                                    _pitch(roof)):
+            out.append(block if index == 0 else replace(
+                block, child_key=f"{block.child_key}-s{index}"))
+    return tuple(out)
 
 
 def _pitch(roof: ResolvedRoof) -> float:
@@ -342,13 +360,14 @@ def _frame_trusses(
 
 # --- ridge beam (rafter roofs) -----------------------------------------------------------
 
-def _find_ridge_beam(
+def _find_ridge_beams(
     model: ResolvedModel, roof: ResolvedRoof,
-) -> tuple[Beam, tuple[float, float], tuple[float, float]] | None:
-    """An authored Beam whose node axis is coincident+parallel with the ridge line.
+) -> list[tuple[Beam, tuple[float, float], tuple[float, float]]]:
+    """Every authored Beam whose node axis lies on the ridge line, in order along it.
 
-    Matches on the infinite line (constant x for a "y"-running ridge, constant y for
-    an "x"-running ridge), not on endpoints — the beam need not span the full ridge.
+    Matches on the infinite line (constant x for a "y"-running ridge, constant y for an
+    "x"-running ridge), not on endpoints: a ridge may come in segments, post to post. A beam
+    a floor's joists bear on is a floor beam that merely shares the line, never the ridge.
     """
     xs = [p[0] for p in roof.footprint]
     ys = [p[1] for p in roof.footprint]
@@ -356,44 +375,51 @@ def _find_ridge_beam(
     ridge_const = ((min(ys) + max(ys)) / 2 if axis == 1 else (min(xs) + max(xs)) / 2)
     nodes = {e.tag: e.position.xy_m for e in model.plan.storey_elements(roof.storey)
              if e.element_kind == "Node"}
+    floor_refs = {ref for e in model.plan.all_elements()
+                  if isinstance(e, FloorSystem) and e.joists is not None
+                  for ref in e.joists.bearing_refs}
+    found = []
     for element in model.plan.storey_elements(roof.storey):
-        if not isinstance(element, Beam):
+        if not isinstance(element, Beam) or element.tag in floor_refs:
             continue
         start, end = nodes.get(element.start_node), nodes.get(element.end_node)
         if start is None or end is None:
             continue
         if (abs(start[axis] - ridge_const) < 1e-6 and abs(end[axis] - ridge_const) < 1e-6):
-            return element, start, end
-    return None
+            found.append((element, start, end))
+    return sorted(found, key=lambda item: min(item[1][1 - axis], item[2][1 - axis]))
 
 
-def _resolve_ridge_beam(
+def _resolve_ridge_beams(
     model: ResolvedModel, roof: ResolvedRoof
-) -> tuple[FramedMember | None, list[Finding]]:
-    found = _find_ridge_beam(model, roof)
-    if found is None:
+) -> tuple[tuple[FramedMember, ...], list[Finding]]:
+    found = _find_ridge_beams(model, roof)
+    if not found:
         if roof.form != "gable":
-            return None, []
-        return None, [Finding(
+            return (), []
+        return (), [Finding(
             severity=Severity.WARN, check_id="structural.ridge_support",
             message=f"roof {roof.tag} has no authored ridge Beam — the ridge line has "
                     "no modeled support member (advisory, not engineering)",
             element_tags=(roof.tag,), result=Result.UNKNOWN,
         )]
-    beam, start, end = found
-    section = cross_section(beam.size)
-    depth = section.depth_m
     plumb = ridge_seat_plumb_m(model, roof)
-    z1 = ridge_beam_top_m(roof, section.width_m, plumb)
-    length = math.hypot(end[0] - start[0], end[1] - start[1])
     bearing = plumb is not None and roof.form == "gable"
-    member = FramedMember(
-        beam.uid, "ridge-beam", "ridge_beam", beam.size, start, end, z1 - depth, z1, length,
-        continuously_supported=_continuously_supported(model, beam, start, end),
-        connection=RIDGE_PLATE_CONNECTION if bearing else None,
-        section_ring=plate_ring(section.width_m, depth, _pitch(roof)) if bearing else None,
-    )
-    return member, []
+    members = []
+    for index, (beam, start, end) in enumerate(found):
+        section = cross_section(beam.size)
+        depth = section.depth_m
+        z1 = ridge_beam_top_m(roof, section.width_m, plumb)
+        length = math.hypot(end[0] - start[0], end[1] - start[1])
+        # The first segment keeps the historical key, so a one-piece ridge is unchanged.
+        key = "ridge-beam" if index == 0 else f"ridge-beam-{index}"
+        members.append(FramedMember(
+            beam.uid, key, "ridge_beam", beam.size, start, end, z1 - depth, z1, length,
+            continuously_supported=_continuously_supported(model, beam, start, end),
+            connection=RIDGE_PLATE_CONNECTION if bearing else None,
+            section_ring=plate_ring(section.width_m, depth, _pitch(roof)) if bearing else None,
+        ))
+    return tuple(members), []
 
 
 def _continuously_supported(

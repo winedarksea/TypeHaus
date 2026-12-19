@@ -758,7 +758,7 @@ def test_the_bom_is_json_and_its_section_keys_are_the_uis_contract(bom):
         "column_trim",
         # Base and door casing by the LF, off the TrimStandard (takeoff/interior_trim.py).
         "interior_trim",
-        "glazing_panels", "glazing_trim", "edge_trim",
+        "glazing_panels", "glazing_trim", "edge_trim", "roofing",
         # Self-adhered membrane over framing tops, by the foot of member.
         "member_protection",
         # Firestop sealant by the foot of fireblock penetration.

@@ -137,6 +137,8 @@ ESTIMATE_PLANS = (
     # pipe the cable follows, never the cable.
     ("freeze_protection", "freeze_protection", "spec", "length_ft", "LF"),
     ("edge_trim", "edge_trim", "category", "length_ft", "LF"),
+    # Shingle accessories keyed on the item; LF and EA rows say so in ``unit``.
+    ("roofing", "roofing", "item", "quantity", "SF"),
     ("cladding_trim", "cladding_trim", "part", "count", "ea"),
     # Sleeves, boots, inlets each; blocks by the SF of sheet, strut by the LF (#142).
     ("wall_penetrations", "wall_penetrations", "product", "count", "ea"),

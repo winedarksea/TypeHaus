@@ -21,7 +21,7 @@ from typehaus.library import (
     WINDOW_TYPES_16_INCH_MODULE,
 )
 
-from plan import assemblies, circuits, electrical, electrical_upper, mep, millwork, placeables, site, views
+from plan import assemblies, circuits, electrical, electrical_upper, mep, millwork, placeables, roof, site, views
 from plan.storeys import basement, main, upper
 
 format_version = 1
@@ -82,6 +82,6 @@ PLAN = (
         "upper",
         [*upper.NODES, *upper.WALLS, *upper.OPENINGS, *upper.ROOMS, *upper.FLOOR,
          *upper.FLOOR_OPENINGS, *upper.BEAMS, *upper.ALARMS, *electrical_upper.UPPER_DEVICES,
-         *placeables.UPPER_PLACEABLES],
+         *placeables.UPPER_PLACEABLES, *roof.ROOFS, *roof.BEAMS, *roof.POSTS, *roof.ROOFING],
     )
 )

@@ -144,6 +144,7 @@ SHAPES: dict[str, Shape] = {
     "openings": Shape("Windows and doors, by product", _opening, "ea"),
     "envelope_layers": Shape("Assembly layers, by material", None, "SF net"),
     "edge_trim": Shape("Trim and flashing, by profile", None, "LF"),
+    "roofing": Shape("Shingle accessories", None, "SF"),
     "cladding_trim": Shape("Cladding and roof-edge trim, by part", None, "ea"),
     "bug_screens": Shape("Rainscreen insect screens and strips", None, "LF"),
     "member_protection": Shape("Member protection tape", None, "LF"),
@@ -227,7 +228,8 @@ RECIPES: dict[str, Recipe] = {
                      ("A-301", "A-401")),
     "roofing": Recipe("Roofing", "Standing seam, underlayment, drip and ridge, and the snow "
                       "retention and clamps fastened into the skin.",
-                      ("envelope_layers", "edge_trim", "cladding_trim", "hardware", "allowances"),
+                      ("envelope_layers", "roofing", "edge_trim", "cladding_trim", "hardware",
+                       "allowances"),
                       ("A-201", "A-401")),
     "gutters": Recipe("Gutters", "Gutters and downspouts by size in feet, and the formed trim "
                       "bent from the same coil.", ("drainage", "framing", "solids"),

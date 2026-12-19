@@ -301,6 +301,7 @@ def apply_to_roof_wall_tops(model: ResolvedModel) -> None:
     than raked twice to two different planes. A wall a ridge beam bears on stops flat at
     the beam soffit (:func:`ridge_beam_soffits`) rather than standing inside the beam.
     """
+    from typehaus.resolve.framing.roof_rakes import rake_plate_drop_m
     from typehaus.resolve.layer_bands import reband
     from typehaus.resolve.layout_lines import lines_by_wall
     from typehaus.resolve.partition import bearing_ref_tags, takes_a_deflection_gap
@@ -341,6 +342,7 @@ def apply_to_roof_wall_tops(model: ResolvedModel) -> None:
         resolved.append(replace(
             wall, z1_m=max(start_top, end_top),
             top_z0_m=start_top, top_z1_m=end_top,
+            rake_plate_drop_m=rake_plate_drop_m(model, roof, wall),
         ))
     model.walls = resolved
 
@@ -377,22 +379,19 @@ def ridge_beam_soffits(model: ResolvedModel) -> dict[tuple[str, str], float]:
     The beam's top is fixed by the roof plane (:func:`ridge_beam_top_m`), so its soffit is
     known here, before framing. A truss roof carries its own ridge and has none.
     """
-    from typehaus.resolve.framing.roof import _find_ridge_beam
+    from typehaus.resolve.framing.roof import _find_ridge_beams
 
     out: dict[tuple[str, str], float] = {}
     for roof in model.roofs:
         spec = roof_structure_framing(model, roof)
         if spec is not None and spec.roof_frame == "truss":
             continue
-        found = _find_ridge_beam(model, roof)
-        if found is None:
-            continue
-        beam = found[0]
-        section = cross_section(beam.size)
-        soffit = (ridge_beam_top_m(roof, section.width_m, ridge_seat_plumb_m(model, roof))
-                  - section.depth_m)
-        for ref in beam.bearing_refs:
-            out[(roof.tag, ref)] = soffit
+        for beam, _start, _end in _find_ridge_beams(model, roof):
+            section = cross_section(beam.size)
+            soffit = (ridge_beam_top_m(roof, section.width_m, ridge_seat_plumb_m(model, roof))
+                      - section.depth_m)
+            for ref in beam.bearing_refs:
+                out[(roof.tag, ref)] = soffit
     return out
 
 

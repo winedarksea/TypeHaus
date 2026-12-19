@@ -16,6 +16,7 @@ vented eave anywhere scope-passes naming that, rather than failing.
 
 from __future__ import annotations
 
+from typehaus.checks._authoring import not_applicable
 from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
@@ -24,6 +25,15 @@ from typehaus.model.spatial import Roof
 from typehaus.model.trim import EaveSoffit, EaveTrim
 from typehaus.resolve.roof_edge_geometry import roof_ridge_run
 from typehaus.resolve.roof_geometry import roof_bearing_footprint, roof_ceiling_area_m2
+from typehaus.resolve.roof_vent_paths import (
+    VENT_SPACE_M,
+    bay_vent,
+    ridge_nfa_in2_per_ft,
+    soffit_nfa_in2_per_ft,
+)
+from typehaus.resolve.roof_vent_paths import (
+    VENTED_SOFFIT as _VENTED_SOFFIT,
+)
 
 _BASE_RATIO = 1 / 150.0   # R806.2 default
 _REDUCED_RATIO = 1 / 300.0  # R806.2 exception 2, with balanced upper/lower distribution
@@ -32,7 +42,6 @@ _MAX_UPPER_FRACTION = 0.50
 _IN2_PER_M2 = 1550.0031
 _M_PER_FT = 0.3048
 _M2_PER_SF = 0.09290304
-_VENTED_SOFFIT = "eave-trim:vented-soffit"  # the connection roof_trim stamps on vented panels
 _PROFILE_VENT = "ridge:profile-vent"  # resolve/roof_ridge_trim.py, the RDM p. 41 vented peak
 
 
@@ -118,7 +127,8 @@ def _vent_areas(model, pairs, soffits) -> tuple[float, float, list[tuple[str, st
     Each rating is per foot, so lengths come from the resolved geometry: a roof's vented soffit
     panels (the eave and rake runs its trim closes) and its ridge over the attic (the bearing
     footprint: the run past a gable overhang vents nothing). A ridge with no authored rating
-    takes its Profile Vent's printed one. An unrated run is reported, never counted as zero.
+    takes its Profile Vent's printed one. Ratings derive in ``resolve/roof_vent_paths``. An
+    unrated run is reported, never counted as zero.
     """
     intake, exhaust = 0.0, 0.0
     unrated: list[tuple[str, str]] = []
@@ -126,13 +136,14 @@ def _vent_areas(model, pairs, soffits) -> tuple[float, float, list[tuple[str, st
         soffit_ft = sum(m.length_m for m in roof.members
                         if m.connection == _VENTED_SOFFIT) / _M_PER_FT
         if soffit_ft > 0:
-            if trim.soffit_nfva_in2_per_ft is None:
+            soffit = soffit_nfa_in2_per_ft(model.plan, roof, trim)
+            if soffit is None:
                 unrated.append((roof.tag, "soffit net free area"))
             else:
-                intake += trim.soffit_nfva_in2_per_ft * soffit_ft
+                intake += soffit * soffit_ft
         ridge = roof_ridge_run(roof)
         if ridge is not None:
-            rating = trim.ridge_vent_nfva_in2_per_ft
+            rating = ridge_nfa_in2_per_ft(model.plan, trim)
             if rating is None and any(m.connection == _PROFILE_VENT for m in roof.members):
                 rating = PROFILE_VENT_NFA_IN2_PER_FT
             if rating is None:
@@ -156,3 +167,35 @@ def _ridge_over_attic_m(model, roof, ridge) -> float:
         lo = max(lo, min(p[axis] for p in footprint))
         hi = min(hi, max(p[axis] for p in footprint))
     return max(hi - lo, 0.0)
+
+
+@check(Tier.CODE, "code.R806_3_vent_space")
+def vent_space(ctx: CheckContext) -> list[Finding]:
+    """R806.3 — 1" of air over the insulation in every vented rafter bay, soffit to ridge."""
+    cid, code = "code.R806_3_vent_space", "R806.3"
+    out: list[Finding] = []
+    for element in ctx.plan.all_elements():
+        trim = getattr(element, "eave_trim", None)
+        if not isinstance(element, Roof) or trim is None or not trim.soffit_vented:
+            continue
+        resolved = next((r for r in ctx.model.roofs if r.tag == element.tag), None)
+        if resolved is None or ctx.plan.library.resolve_assembly(element.assembly or "") is None:
+            out.append(_unknown(cid, f"{element.tag}: its assembly does not resolve, so its "
+                                "rafter bays are unread", (element.tag,), code))
+            continue
+        bay = bay_vent(ctx.plan, resolved, trim)
+        if bay is None:
+            continue  # no insulated rafter bays: the attic floor carries the insulation
+        space_in = bay.space_m / 0.0254
+        intake = ("unrated" if bay.intake_in2 is None
+                  else f"{bay.intake_in2:.1f} in² effective intake per bay")
+        if bay.space_m + 1e-6 < VENT_SPACE_M:
+            out.append(_fail(cid, f"{element.tag}: {space_in:.2f}\" of air over the rafter "
+                             "fill, short of R806.3's 1\"", (element.tag,), code))
+        else:
+            out.append(_pass(cid, f"{element.tag}: {space_in:.2f}\" of air over the fill in "
+                             f"every {bay.spacing_m / 0.0254:.0f}\" bay ({intake})", code))
+    if not out:
+        return [not_applicable(cid, "no vented roof fills its rafter bays, so no bay vent "
+                               "path to keep open", code=code)]
+    return out

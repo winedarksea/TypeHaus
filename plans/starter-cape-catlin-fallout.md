@@ -39,3 +39,16 @@ byte-identical; the new N/As are W1-B's `siding_attachment` and `siding_roof_cle
 - Before: "R-43.4 vs. R-21 required". After: "R-20+26 nominal, U-0.023 vs. R-20 or 13+5
   (U-0.057) required". Still PASS. MN energy is 2012 IECC Table R402.1.1 (CZ6 wood frame
   wall "20 or 13+5", nominal) or the Table R402.1.3 U-factor alternative.
+
+### W2: shingle roof and Cape shell — no catlin result changes
+
+- `haus check houses/catlin --plain --only all` against W1: same 4583 pass / 3 fail. The only new lines
+  are N/A: the four `code.R905_*` (no shingle roof), `code.R806_3_vent_space` (truss attics and the
+  unvented TJI roof fill no vented rafter bay) and `structural.ridge_published_span` (no ridge beam
+  authors a published span row).
+- Latent fix: `resolve/header_line_load._roof_tributary` still called the retired
+  `LoadIndex._ridge_beam` after the multi-segment ridge change and crashed `haus site validate` on
+  catlin; it now reads `_ridge_beams`.
+- Guards kept catlin's framing unchanged: rake ladders (`framing/roof_rakes.py`) frame sawn rafters
+  only (RF-HOUSE is TJI), and a post above lands a load stud only where its centre stands on the
+  lower plates (a tee lapping the post's edge is not a landing).

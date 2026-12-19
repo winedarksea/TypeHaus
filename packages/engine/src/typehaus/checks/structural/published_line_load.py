@@ -1,4 +1,4 @@
-"""Grading a header against a published ALLOWABLE LOAD row: plf, not a span for a load case.
+"""Grading a header or ridge beam against a published ALLOWABLE LOAD row (plf, not a span).
 
 A maker's load table is the same read as its span table: a reviewer opens the page, finds the
 span and depth, and compares a number. The span is centre to centre of the supports and the
@@ -18,7 +18,7 @@ from .published import drift_reason
 def graded_against_published_line_load(
     cid: str, subject: str, tags: tuple[str, ...], span_ft: float, published: PublishedSpan,
     member: str | None, demand_plf: float | str, *, bearing_in: float,
-    load_basis: str = "",
+    load_basis: str = "", bearing_on: str = "the jacks", deflection_limit: str | None = None,
 ) -> Finding:
     """``demand_plf`` is the derived load, or the reason there is none."""
     code = published.source
@@ -27,7 +27,8 @@ def graded_against_published_line_load(
             cid, f"{subject}: no line load to read against the published row ({demand_plf})",
             tags, Result.UNKNOWN, code=code,
             fix_hint="make the load derivable, or re-read the header against a load case row")
-    drift = drift_reason(published, member, bearing_in=bearing_in)
+    drift = drift_reason(published, member, bearing_in=bearing_in,
+                         deflection_limit=deflection_limit)
     if drift is not None:
         return structural_advisory(
             cid, f"{subject}: the authored published row no longer describes this member — "
@@ -46,5 +47,5 @@ def graded_against_published_line_load(
         cid, f"{subject} spans {span_ft:.2f}' c-c — a prescriptive read of a published load "
              f"table: {published.table}; {demand_plf:,.0f} plf <= {capacity:,.0f} plf "
              f"(d/c {demand_plf / capacity:.2f}; {load_basis}); bearing {bearing_in:.1f}\" "
-             f"on the jacks; conditions the engine does not check: {published.condition} "
+             f"on {bearing_on}; conditions the engine does not check: {published.condition} "
              f"({published.source})", tags, Result.PASS, code=code)

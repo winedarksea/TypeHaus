@@ -58,12 +58,35 @@ def posts_by_wall(plan: PlanModel) -> dict[str, tuple[Post, ...]]:
     section. A post naming a wall tag that does not resolve stays in this dict **unread**,
     the way ``backing_bands`` leaves a band on a typo, so the reference is reported by the
     check that grades it rather than deleted here.
+
+    A within-wall post at a node also stands in every other wall of its storey whose axis
+    runs through it (a gable split at the ridge post, a tee at a partition post): each of
+    those is cut around it too.
     """
     by_wall: dict[str, list[Post]] = {}
-    for element in plan.all_elements():
-        if isinstance(element, Post) and element.within_wall:
+    for storey in plan.storeys:
+        elements = plan.storey_elements(storey.tag)
+        nodes = {e.tag: e.position.xy_m for e in elements if e.element_kind == "Node"}
+        walls = [e for e in elements if e.element_kind == "Wall"]
+        for element in elements:
+            if not (isinstance(element, Post) and element.within_wall):
+                continue
             by_wall.setdefault(element.within_wall, []).append(element)
+            reach = cross_section(element.size).width_m / 2.0 + 1e-6
+            for wall in walls:
+                ends = (nodes.get(wall.start_node), nodes.get(wall.end_node))
+                if (wall.tag != element.within_wall and None not in ends
+                        and _segment_distance(element.position.xy_m, *ends) <= reach):
+                    by_wall.setdefault(wall.tag, []).append(element)
     return {tag: tuple(posts) for tag, posts in by_wall.items()}
+
+
+def _segment_distance(point, a, b) -> float:
+    (px, py), (ax, ay), (bx, by) = point, a, b
+    dx, dy = bx - ax, by - ay
+    run = dx * dx + dy * dy
+    t = 0.0 if run <= 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / run))
+    return ((px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2) ** 0.5
 
 
 def post_bands(posts: tuple[Post, ...], axis_start: tuple[float, float],

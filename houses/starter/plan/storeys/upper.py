@@ -1,14 +1,13 @@
 # haus: editable
-# Upper storey (1 1/2-storey Cape): 18" knee walls on the long sides, gable walls at the
-# ends, a flat ceiling at 8'-0". No roof yet: the knee walls and gables stop at their own
-# heights until RF-MAIN (P3) takes them to the rafters.
+# Upper storey (1 1/2-storey Cape): 18" knee walls on the long sides, gable walls split at
+# the ridge and raked to RF-MAIN, ceilings that follow the roof up to a flat 8'-0".
 #
 #   BED 2 (west gable) | landing . hall . BATH 2 (dormer, over BATH 1) | BED 3 (east gable)
 #
 # The stair arrives at x=14'-6 3/8" heading west; the 36" landing runs to the x=11'-4"
 # partition. FO-UP-STAIR holds the whole 11'-8" run, so its foot end passes the x=24'-8"
 # partition by 1'-6 3/8": BED 3's wall jogs round it (W-215..W-217). Partitions at x=11'-4" and
-# 24'-8" are where the ridge posts stand (P3).
+# 24'-8" are where the ridge posts stand.
 from typehaus import (
     Alarm,
     AlarmKind,
@@ -17,13 +16,16 @@ from typehaus import (
     Door,
     FloorOpening,
     FloorSystem,
+    FollowRoof,
     JoistSpec,
     Layer,
     LayerFunction,
     Node,
     Occupancy,
     Room,
+    RoughOpening,
     StructuralRole,
+    ToRoof,
     Wall,
     Window,
     face,
@@ -54,6 +56,10 @@ NODES = [
     Node(uid="3AWVQEFEYS", tag="N-2WL1", position=pt(inch(174.375), ft(13)), open_end=True),
     Node(uid="RF4VVMCTHK", tag="N-2WL2", position=pt(inch(174.375), ft(16, 6)), open_end=True),
     Node(uid="1J9QE7NAPW", tag="N-2L1", position=pt(ft(19, 8), ft(20, 6))),
+    # The ridge line: gables split here; the ridge beam's segments end here.
+    Node(uid="Z3B7006EYP", tag="N-2WR", position=pt(ft(0), ft(13))),
+    Node(uid="SDVG37Z021", tag="N-2ER", position=pt(ft(36), ft(13))),
+    Node(uid="CXJNV65XH8", tag="N-2RC", position=pt(ft(11, 4), ft(13))),
     # BM-FLUSH: laps W-113 by 6 3/8" and lands on W-102's plate.
     Node(uid="Y3GQTKF7M1", tag="N-FB-W", position=pt(ft(25, 8), ft(13))),
     Node(uid="SC0WPC0GF2", tag="N-FB-E", position=pt(ft(35, 10), ft(13))),
@@ -62,26 +68,34 @@ NODES = [
 WALLS = [
     # --- knee walls (18") on the eave sides ----------------------------------------------
     Wall(uid="7RNPWZPFTH", tag="W-201W", start_node="N-201", end_node="N-2S1", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), stacks_on="W-101W"),
+         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-101W"),
     Wall(uid="W201AAAAAA", tag="W-201", start_node="N-2S1", end_node="N-2S2",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=inch(18),
+         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING,
          stacks_on="W-101"),
     Wall(uid="ZC824E7W16", tag="W-201E", start_node="N-2S2", end_node="N-202", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), stacks_on="W-101E"),
+         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-101E"),
     Wall(uid="7MMF490QFN", tag="W-203E", start_node="N-203", end_node="N-2N1", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), stacks_on="W-103E"),
+         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-103E"),
     Wall(uid="EPN9MEZ7BN", tag="W-203M", start_node="N-2N1", end_node="N-2N2", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), stacks_on="W-103M"),
+         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-103M"),
     Wall(uid="W203AAAAAA", tag="W-203", start_node="N-2N2", end_node="N-2N3",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=inch(18),
+         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING,
          stacks_on="W-103"),
     Wall(uid="VWJ40VKWSV", tag="W-203W", start_node="N-2N3", end_node="N-204", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), stacks_on="W-103W"),
-    # --- gables: to the 8' ceiling plane for now (ToRoof in P3) ----------------------------
-    Wall(uid="W202AAAAAA", tag="W-202", start_node="N-202", end_node="N-203",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=ft(8)),
-    Wall(uid="W204AAAAAA", tag="W-204", start_node="N-204", end_node="N-201",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=ft(8)),
+         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-103W"),
+    # --- gables, split at the ridge: each half rakes linearly to RF-MAIN -----------------
+    Wall(uid="W202AAAAAA", tag="W-202", start_node="N-202", end_node="N-2ER",
+         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"),
+         top=ToRoof(roof_ref="RF-MAIN"), stacks_on="W-102"),
+    Wall(uid="MMFYD41ZCC", tag="W-202N", start_node="N-2ER", end_node="N-203",
+         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"),
+         top=ToRoof(roof_ref="RF-MAIN"), stacks_on="W-102"),
+    Wall(uid="W204AAAAAA", tag="W-204", start_node="N-204", end_node="N-2WR",
+         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"),
+         top=ToRoof(roof_ref="RF-MAIN"), stacks_on="W-104"),
+    Wall(uid="3668DARRTJ", tag="W-204S", start_node="N-2WR", end_node="N-201",
+         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"),
+         top=ToRoof(roof_ref="RF-MAIN"), stacks_on="W-104S"),
     # --- bedroom | core partitions (ridge-post lines) --------------------------------------
     Wall(uid="RE2BQFB5WX", tag="W-210", start_node="N-2S1", end_node="N-2N3", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
@@ -114,12 +128,13 @@ WALLS = [
          top=ft(8), structural_role=StructuralRole.NONBEARING),
     # --- linen closet off the north hall ---------------------------------------------------
     Wall(uid="6NR5HYNGFR", tag="W-225", start_node="N-2L1", end_node="N-2E4", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
+         top=ToRoof(roof_ref="RF-MAIN"), structural_role=StructuralRole.NONBEARING),
     Wall(uid="KQ14BT9H82", tag="W-226", start_node="N-2L1", end_node="N-2N2", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
 ]
 
-# Gable-end egress casements (R310); BATH 2's light comes with the dormer (P4).
+# Gable-end egress casements (R310), two per gable, both under the flat 8' ceiling and
+# clear of the ridge post; BATH 2's light comes with the dormer (W3).
 OPENINGS = [
     Door(uid="D201AAAAAA", tag="D-201", host="W-210", type_ref="DT-INT-SWING32",
          position=from_node("N-2S1", inch(205))),
@@ -127,33 +142,34 @@ OPENINGS = [
          position=from_node("N-2E3", inch(8))),
     Door(uid="WSCS6F8HWY", tag="D-203", host="W-221", type_ref="DT-INT-SWING30",
          position=from_node("N-2B1", inch(55))),
-    Door(uid="7RVGTN7YT5", tag="D-204", host="W-225", type_ref="DT-INT-SWING30",
-         position=from_node("N-2L1", inch(15))),
-    Window(uid="WN20AAAAAA", tag="WIN-201", host="W-204", type_ref="WT-3048",
-           position=from_node("N-204", inch(145)), sill_height=ft(2)),
-    Window(uid="WN21AAAAAA", tag="WIN-202", host="W-204", type_ref="WT-2748",
-           position=from_node("N-204", inch(66.5)), sill_height=ft(2)),
-    Window(uid="WN22AAAAAA", tag="WIN-203", host="W-204", type_ref="WT-2748",
-           position=from_node("N-201", inch(74.5)), sill_height=ft(2)),
+    # The linen closet sits under the slope (W-225's plate is ~6'-1"), so it is a doorless
+    # eave alcove, not a 6'-8" door.
+    RoughOpening(uid="7RVGTN7YT5", tag="D-204", host="W-225", position=from_node("N-2L1", inch(17)),
+                 width=inch(30), height=ft(6), sill_height=inch(0)),
+    Window(uid="WN20AAAAAA", tag="WIN-201", host="W-204S", type_ref="WT-3048",
+           position=from_node("N-2WR", inch(33)), sill_height=ft(2)),
+    Window(uid="WN21AAAAAA", tag="WIN-202", host="W-204", type_ref="WT-3048",
+           position=from_node("N-204", inch(97)), sill_height=ft(2)),
     Window(uid="WN23AAAAAA", tag="WIN-204", host="W-202", type_ref="WT-3048",
-           position=from_node("N-202", inch(145)), sill_height=ft(2)),
-    Window(uid="26PGEG7QK2", tag="WIN-205", host="W-202", type_ref="WT-2748",
-           position=from_node("N-202", inch(66.5)), sill_height=ft(2)),
-    Window(uid="BE6RM26BPH", tag="WIN-206", host="W-202", type_ref="WT-2748",
-           position=from_node("N-203", inch(74.5)), sill_height=ft(2)),
+           position=from_node("N-202", inch(97)), sill_height=ft(2)),
+    Window(uid="26PGEG7QK2", tag="WIN-205", host="W-202N", type_ref="WT-3048",
+           position=from_node("N-2ER", inch(33)), sill_height=ft(2)),
 ]
+
+# Sloped up from the knee walls, flat at 8'-0" over the 3/4" subfloor under the attic.
+_CAPE_CEILING = FollowRoof(roof_ref="RF-MAIN", flat_at=inch(96.75), flat_assembly="CAPE_ATTIC_FLOOR")
 
 ROOMS = [
     Room(uid="1FA2DVNPB5", tag="RM-Bed2", seed=pt(ft(5), ft(13)), occupancy=Occupancy.BEDROOM,
-         floor_finish="carpet"),
+         floor_finish="carpet", ceiling=_CAPE_CEILING),
     Room(uid="8DF9A1A8B3", tag="RM-Bed3", seed=pt(ft(31), ft(6)), occupancy=Occupancy.BEDROOM,
-         floor_finish="carpet"),
+         floor_finish="carpet", ceiling=_CAPE_CEILING),
     Room(uid="85NHMR51YW", tag="RM-Bath2", seed=pt(ft(22), ft(9)), occupancy=Occupancy.BATHROOM,
-         floor_finish="vinyl"),
+         floor_finish="vinyl", ceiling=_CAPE_CEILING),
     Room(uid="RMUHAAAAAA", tag="RM-Upper-Hall", seed=pt(ft(12, 6), ft(14, 6)),
-         occupancy=Occupancy.HALLWAY, floor_finish="oak"),
+         occupancy=Occupancy.HALLWAY, floor_finish="oak", ceiling=_CAPE_CEILING),
     Room(uid="73NB6VRQBN", tag="RM-Linen2", seed=pt(ft(22), ft(23, 6)), occupancy=Occupancy.CLOSET,
-         floor_finish="oak"),
+         floor_finish="oak", ceiling=_CAPE_CEILING),
 ]
 
 FLOOR = [

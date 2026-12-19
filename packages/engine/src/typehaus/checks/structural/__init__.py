@@ -42,6 +42,7 @@ from typehaus.checks.structural import (
     rafter_birdsmouth,  # noqa: F401 - registers checks
     rake_overhang,  # noqa: F401 - registers checks
     ridge,  # noqa: F401 - registers checks
+    ridge_published,  # noqa: F401 - registers checks
     rim_header,  # noqa: F401 - registers checks
     sheathing_edge_support,  # noqa: F401 - registers checks
     siding,  # noqa: F401 - registers checks

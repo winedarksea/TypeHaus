@@ -64,6 +64,10 @@ from typehaus.library.assemblies.partitions_half import (
     INT_2X6_PLUMBING_HALF,
     INT_2X6_STAGGERED_PLUMBING_HALF,
 )
+from typehaus.library.assemblies.roof_cape import (
+    CAPE_ATTIC_FLOOR,
+    CAPE_ROOF_2X12_VENTED,
+)
 from typehaus.library.assemblies.structural import (
     BEAM_GLULAM_TREATED,
     BEAM_GLULAM_TREATED_DF,
@@ -90,6 +94,8 @@ ALL_ASSEMBLIES: tuple[Assembly, ...] = (
     FOUNDATION_WALL_8_XPS4,
     FOUNDATION_WALL_12_XPS4,
     HOUSE_ROOF,
+    CAPE_ROOF_2X12_VENTED,
+    CAPE_ATTIC_FLOOR,
     INT_2X4_PARTITION,
     INT_2X4_RC,
     INT_2X4_RC_DOUBLE_GWB,
@@ -160,6 +166,8 @@ __all__ = [
     "HOUSE_WALL_2X6_OSB_WRAP_VINYL",
     "HOUSE_WALL_2X4_CI_VINYL",
     "HOUSE_ROOF",
+    "CAPE_ROOF_2X12_VENTED",
+    "CAPE_ATTIC_FLOOR",
     "STARTER_FLOOR",
     "FOUNDATION_WALL_8_INT",
     "FOUNDATION_WALL_8_XPS4",

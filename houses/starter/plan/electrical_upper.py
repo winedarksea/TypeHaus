@@ -27,12 +27,12 @@ UPPER_DEVICES = [
     ElectricalDevice(uid="WCHPE2TPMF", tag="ED-Bed2-RC3", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed2", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-204", face="left", distance_from_start=inch(293),
+                         wall_ref="W-204S", face="left", distance_from_start=inch(130),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="09P3H3XKD9", tag="ED-Bed2-RC4", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed2", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-204", face="left", distance_from_start=inch(153),
+                         wall_ref="W-204", face="left", distance_from_start=inch(150),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="W5PRMB8DFC", tag="ED-Bed2-RC5", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed2", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
@@ -65,17 +65,17 @@ UPPER_DEVICES = [
     ElectricalDevice(uid="WJKNX56Q2H", tag="ED-Bed3-RC2", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed3", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-202", face="left", distance_from_start=inch(302),
+                         wall_ref="W-202N", face="left", distance_from_start=inch(146),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="EJC97FB1K9", tag="ED-Bed3-RC3", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed3", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-202", face="left", distance_from_start=inch(162),
+                         wall_ref="W-202N", face="left", distance_from_start=inch(14),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="YVJ11ZAWCT", tag="ED-Bed3-RC4", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed3", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-202", face="left", distance_from_start=inch(22),
+                         wall_ref="W-202", face="left", distance_from_start=inch(30),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="XMFCYY79BN", tag="ED-Bed3-RC5", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed3", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),

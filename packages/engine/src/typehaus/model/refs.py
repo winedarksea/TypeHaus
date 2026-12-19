@@ -74,9 +74,16 @@ class ToRoof(HausModel):
 
 
 class FollowRoof(HausModel):
-    """Room ceiling follows the interior finish face of a Roof system (#29; M3)."""
+    """Room ceiling follows the interior finish face of a Roof system (#29; M3).
+
+    ``flat_at`` caps it: a flat ceiling at that height above the storey datum (the
+    ``Storey.default_ceiling_height`` convention) wherever the slope rises past it, hung on
+    ceiling joists framed off ``flat_assembly`` (a Cape's sloped sides and flat middle).
+    """
 
     roof_ref: str
+    flat_at: Length | None = None
+    flat_assembly: str | None = None
 
 
 class Arch(HausModel):

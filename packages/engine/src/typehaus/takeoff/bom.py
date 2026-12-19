@@ -88,6 +88,7 @@ from typehaus.takeoff.raceways import (
 )
 from typehaus.takeoff.railings import railing_takeoff
 from typehaus.takeoff.reinforcement import reinforcement_takeoff
+from typehaus.takeoff.roofing import roofing_rows
 from typehaus.takeoff.shelving import shelving_takeoff
 from typehaus.takeoff.sitework import footing_bedding_takeoff
 from typehaus.takeoff.stairs import stair_finish_takeoff, stair_tread_takeoff
@@ -213,6 +214,8 @@ def bill_of_materials(
         # roof's derived formed trim. Same gap as drainage — flashing billed as cubic feet
         # of aluminium is not an order.
         "edge_trim": edge_trim_takeoff(model),
+        # Shingle accessories off the RoofingStandard: ice barrier, starter, ridge vent, nails.
+        "roofing": roofing_rows(model),
         "cladding_trim": cladding_trim_takeoff(model),
         # Metal-wall sleeves, boots, inlets, blocks and strut (#142).
         "wall_penetrations": wall_penetration_takeoff(model),

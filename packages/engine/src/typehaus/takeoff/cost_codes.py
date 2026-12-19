@@ -262,6 +262,7 @@ SECTION_CODES: dict[str, CostCode] = {
     # Heater cable is an ELECTRICAL buy on a plumbing run.
     "freeze_protection": CostCode("3200", "26 05 33", "electrical"),
     "edge_trim": CostCode("2500", "07 62 00", "roofing"),
+    "roofing": CostCode("2500", "07 31 13", "roofing"),
     "cladding_trim": CostCode("2100", "07 62 00", "siding"),
     "bug_screens": CostCode("2100", "07 62 00", "siding"),
     # Self-adhered membrane on framing tops: applied by the framer, with the framing.

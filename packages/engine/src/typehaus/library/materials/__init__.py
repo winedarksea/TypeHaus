@@ -22,6 +22,7 @@ from typehaus.library.materials import gypsum as _gypsum
 from typehaus.library.materials import hardwoods as _hardwoods
 from typehaus.library.materials import insulation as _insulation
 from typehaus.library.materials import membranes as _membranes
+from typehaus.library.materials import roofing as _roofing
 from typehaus.library.materials import sheathing as _sheathing
 from typehaus.library.materials import site as _site
 from typehaus.model import Material
@@ -35,6 +36,7 @@ _ALL = (
     + _insulation.MATERIALS
     + _membranes.MATERIALS
     + _cladding.MATERIALS
+    + _roofing.MATERIALS
     + _gypsum.MATERIALS
     + _finishes.MATERIALS
     + _drywall_accessories.MATERIALS

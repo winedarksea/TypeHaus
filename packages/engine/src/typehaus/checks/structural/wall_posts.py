@@ -10,7 +10,8 @@ pardon is blind to *what* got cut, so the two things it hides are graded here:
 * ``structural.wall_post_bearing`` — where the wall stacks on a lower framed wall, a
   vertical member of that wall (stud, king, jack, corner, or a post within it) must have its
   centreline under the post's footprint. An ungraded heavy timber is a point load the rim
-  and subfloor alone should not carry, so it needs a stud to land on. With no wall below,
+  and subfloor alone should not carry, so it needs a stud to land on (a wall below crossing
+  its line counts by a stud centre inside its outline). With no wall below,
   a post on a floor system is UNKNOWN (the joist under it is not graded here) and one on a
   slab or foundation is N/A — the ground takes it.
 """
@@ -20,12 +21,15 @@ from __future__ import annotations
 import math
 import re
 
+from shapely.geometry import Point, Polygon
+
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.floors import FloorSystem
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.posts import post_bands, posts_by_wall
+from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.layout_lines import collinear_overlap
 
 _CLEAR_CID = "structural.wall_post_opening_clearance"
@@ -87,7 +91,8 @@ def _post_walls(ctx: CheckContext):
     """``[(post, wall or None), ...]`` for every post that names a wall."""
     walls = {w.tag: w for w in ctx.model.walls}
     return [(post, walls.get(tag))
-            for tag, posts in sorted(posts_by_wall(ctx.plan).items()) for post in posts]
+            for tag, posts in sorted(posts_by_wall(ctx.plan).items()) for post in posts
+            if post.within_wall == tag]
 
 
 @check(Tier.STRUCTURAL, _CLEAR_CID)
@@ -157,6 +162,34 @@ def _walls_under(ctx: CheckContext, upper, stacked_on: list[str], station: float
     return out
 
 
+def _outline(post) -> Polygon:
+    return Polygon(post_outline(post.position.xy_m, cross_section(post.size))).buffer(1e-6)
+
+
+def _walls_crossing(ctx: CheckContext, post, upper, collinear: list) -> list:
+    """Walls on the storey below, off ``upper``'s line, whose top plates the post stands on."""
+    plan = ctx.plan
+    here = plan.storey(upper.storey).elevation.meters
+    below = [s for s in plan.storeys_of(plan.building_of(upper.storey))
+             if s.elevation.meters < here]
+    if not below:
+        return []
+    storey = max(below, key=lambda s: s.elevation.meters).tag
+    centre = Point(post.position.xy_m)
+    skip = {w.tag for w in collinear}
+    return [w for w in ctx.model.walls if w.storey == storey and w.tag not in skip
+            and any(m.category == "plate" and m.child_key.startswith("plate-top")
+                    and Polygon(member_footprint(m)[0]).buffer(1e-6).contains(centre)
+                    for m in w.members)]
+
+
+def _studs_inside(post, walls) -> list[str]:
+    outline = _outline(post)
+    return [f"{w.tag}:{m.child_key}" for w in walls for m in w.members
+            if m.category in _BEARING_MEMBERS and m.p0 == m.p1
+            and outline.contains(Point(m.p0))]
+
+
 @check(Tier.STRUCTURAL, _BEAR_CID)
 def wall_post_bearing(ctx: CheckContext) -> list[Finding]:
     """A within-wall post over a lower framed wall lands on one of its vertical members."""
@@ -174,6 +207,8 @@ def wall_post_bearing(ctx: CheckContext) -> list[Finding]:
         tags = (post.tag, wall.tag)
         low, high = _post_band(post, wall)
         lower = _walls_under(ctx, wall, below.get(wall.tag, []), (low + high) / 2.0)
+        cross = _walls_crossing(ctx, post, wall, lower)
+        lower = [*lower, *cross]
         if not lower:
             support = ctx.plan.by_tag(post.supported_by) if post.supported_by else None
             if support is None or isinstance(support, FloorSystem):
@@ -195,8 +230,9 @@ def wall_post_bearing(ctx: CheckContext) -> list[Finding]:
                               "continuous wall with no stud grid", (*tags, *lower_tags),
                               code=_BEAR_CODE))
             continue
-        stations = _bearing_stations(ctx, wall, lower)
+        stations = _bearing_stations(ctx, wall, [w for w in lower if w not in cross])
         under = [label for s, label in stations if low - 1e-9 <= s <= high + 1e-9]
+        under += _studs_inside(post, cross)
         if under:
             out.append(passed(_BEAR_CID, f"{post.tag} lands on {', '.join(under)}",
                               (*tags, *lower_tags), code=_BEAR_CODE))

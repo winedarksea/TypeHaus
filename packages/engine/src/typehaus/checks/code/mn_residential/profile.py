@@ -297,8 +297,12 @@ MN_2020 = JurisdictionProfile(
                        ("MN 1322 R403.5",), blocking=False),
         PermitItemSpec("Attic access", ("code.R807_1_attic_access",), ("IRC R807.1",),
                        blocking=False),
-        PermitItemSpec("Attic ventilation", ("code.R806_2_attic_ventilation",),
-                       ("IRC R806.2",), blocking=False),
+        PermitItemSpec("Asphalt shingle roofing", ("code.R905_2_2_shingle_slope",
+                       "code.R905_1_2_ice_barrier", "code.R905_2_4_shingle_wind_class",
+                       "code.R905_2_5_shingle_fasteners"), ("IRC R905.1.2", "IRC R905.2")),
+        PermitItemSpec("Attic ventilation", ("code.R806_2_attic_ventilation",
+                                              "code.R806_3_vent_space"),
+                       ("IRC R806.2", "IRC R806.3"), blocking=False),
         # The other half of R806, and the half catlin actually builds to. R806.2's ratio
         # scope-passes on an unvented roof by naming this section, so this item grades what
         # the unvented roof has to satisfy — insulation placement, the Table R806.5

@@ -137,8 +137,7 @@ class LoadIndex:
                              footprint=tuple(roof.footprint) if roof else ())
                 self._add(el.bearing_refs, load, beam_loads)
                 self.widths[el.tag] = self._roof_width(el)
-                ridge = self._ridge_beam(roof) if roof else None
-                if ridge is not None:
+                for ridge in (self._ridge_beams(roof) if roof else ()):
                     beam_loads.setdefault(ridge, []).append(_Load(el.tag, False, (el.tag,)))
             elif isinstance(el, FloorSystem) and el.joists is not None:
                 refs = el.joists.bearing_refs
@@ -269,11 +268,10 @@ class LoadIndex:
             floors.update(dict.fromkeys(more_floors))
         return tuple(roofs), tuple(floors)
 
-    def _ridge_beam(self, roof) -> str | None:
-        from typehaus.resolve.framing.roof import _find_ridge_beam
+    def _ridge_beams(self, roof) -> tuple[str, ...]:
+        from typehaus.resolve.framing.roof import _find_ridge_beams
 
-        found = _find_ridge_beam(self.model, roof)
-        return found[0].tag if found else None
+        return tuple(beam.tag for beam, _s, _e in _find_ridge_beams(self.model, roof))
 
     def _line_coordinate(self, ref: str, axis: int) -> float | None:
         wall = self.walls.get(ref)

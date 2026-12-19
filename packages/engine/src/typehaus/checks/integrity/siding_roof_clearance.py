@@ -9,15 +9,27 @@ behind it (R703.4 lists wall-roof intersections). Graded off the drawn J
 from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import failed, not_applicable, passed
+from typehaus.findings import failed, not_applicable, passed, unknown
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.roof_line import roof_line_spans, roofing_top_at
-from typehaus.resolve.cladding_trim.runs import kit_faces
+from typehaus.resolve.cladding_trim.runs import cladding_face, kit_faces
 
 _CID = "integrity.siding_roof_clearance"
 _CODE = "IRC R703.4 / CertainTeed CTS205"
 MIN_CLEARANCE_IN = 0.5
+
+
+def _unkitted_faces(model):
+    """Sided faces (their material carries a trim kit) whose kit names no roof-line receiver."""
+    materials = {m.tag: m for m in model.plan.library.materials}
+    for wall in model.walls:
+        layer = wall.layers[-1] if wall.layers else None
+        material = materials.get(layer.material_ref) if layer is not None else None
+        kit = material.trim_kit if material is not None else None
+        if kit and TrimCondition.ROOF_LINE not in kit and (
+                face := cladding_face(wall, layer)) is not None:
+            yield face
 
 
 @check(Tier.INTEGRITY, _CID)
@@ -27,11 +39,16 @@ def siding_roof_clearance(ctx: CheckContext) -> list:
     faces = list(kit_faces(model, TrimCondition.ROOF_LINE))
     met = sum(len(roof_line_spans(model, face, roof))
               for face, _key in faces for roof in model.roofs)
+    bare = sorted({face.wall.tag for face in _unkitted_faces(model) for roof in model.roofs
+                   if roof_line_spans(model, face, roof)})
+    out = [unknown(_CID, f"{tag}'s siding meets a roof and its kit names no roof-line "
+                   "receiver, so the clearance cannot be read", (tag,), code=_CODE)
+           for tag in bare]
     if not met:
-        return [not_applicable(_CID, f"no roof meets a sided face ({len(faces)} face(s) whose "
-                               f"siding kit has a roof-line receiver, {len(roofs)} roof(s))",
-                               code=_CODE)]
-    out = []
+        return out or [not_applicable(
+            _CID, f"no roof meets a sided face ({len(faces)} face(s) whose siding kit has a "
+            f"roof-line receiver, {len(roofs)} roof(s))", code=_CODE)]
+    graded = len(out)
     receivers = [s for s in model.solids if s.category == "cladding_trim"
                  and s.host_ref in roofs and "-ROOF-LINE-" in s.tag]
     for solid in receivers:
@@ -44,7 +61,7 @@ def siding_roof_clearance(ctx: CheckContext) -> list:
     if len(receivers) == 0:
         out.append(failed(_CID, f"{met} roof line(s) meet a sided face and no receiver is "
                           "drawn", (), code=_CODE))
-    elif not out:
+    elif len(out) == graded:
         out.append(passed(_CID, f"{len(receivers)} roof-line J piece(s) stand at least 1/2\" "
                           "off the roofing", code=_CODE))
     return out

@@ -10,18 +10,15 @@ from __future__ import annotations
 
 from shapely.geometry import Polygon
 
-from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel, Ring, SolidSweep
 from typehaus.resolve.roof_geometry import (
     roof_height_at,
     roof_ridge_coordinate,
     roof_slope_factor,
 )
+from typehaus.resolve.roof_vent_paths import VENT_SPACE_M
 from typehaus.resolve.sweep import leg_frame
 
-#: IRC R806.3: at least 1" of air between the insulation and the deck at the vent, square
-#: to the deck.
-VENT_SPACE_M = inch(1).meters
 #: Below this a section point is no fill at all; keep the ring non-degenerate.
 _MIN_DEPTH_M = 0.005
 

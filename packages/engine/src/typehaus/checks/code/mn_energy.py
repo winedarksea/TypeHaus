@@ -65,8 +65,32 @@ def _row_for_assembly(plan: PlanModel, tag: str, role: str, required_r: float) -
     if result.value is None:
         return PrescriptiveRow(tag, role, f"R-{required_r:.0f}", result.fmt(), "unknown")
     r = result.value.r_us
+    if r + 1e-6 < required_r and role == "roof":
+        # Table R402.1.1's ceiling R is NOMINAL insulation (cavity + continuous, the lining's
+        # board included); the parallel-path assembly R under-reads a framed bay against it.
+        nominal = _nominal_ceiling_r(assembly, plan)
+        if nominal is not None and nominal + 1e-6 >= required_r:
+            return PrescriptiveRow(tag, role, f"R-{required_r:.0f}",
+                                   f"R-{nominal:.1f} nominal (assembly R-{r:.1f})", "pass")
     verdict = "pass" if r + 1e-6 >= required_r else "fail"
     return PrescriptiveRow(tag, role, f"R-{required_r:.0f}", f"R-{r:.1f}", verdict)
+
+
+def _nominal_ceiling_r(assembly, plan: PlanModel) -> float | None:
+    from typehaus.checks.code.mn_energy_walls import nominal_r
+    from typehaus.model.enums import LayerFunction
+
+    core = nominal_r(assembly, plan.library)
+    if core is None:
+        return None
+    lining = 0.0
+    for layer in assembly.default_lining:
+        if layer.function is LayerFunction.INSULATION:
+            material = plan.library.material(layer.material_ref)
+            if material is None or material.r_per_inch is None:
+                return None
+            lining += material.r_per_inch * layer.thickness.inches
+    return core[0] + core[1] + lining
 
 
 def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
@@ -79,6 +103,9 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
     geometry = envelope_geometry(model)
     for tag in sorted({roof.assembly for roof in model.roofs
                        if geometry.is_envelope_roof(roof)[0]}):
+        rows.append(_row_for_assembly(plan, tag, "roof", envelope.ceiling_r))
+    # A FollowRoof's flat part (a Cape's attic floor) is a ceiling of its own assembly.
+    for tag in _flat_ceiling_assemblies(model, plan, geometry):
         rows.append(_row_for_assembly(plan, tag, "roof", envelope.ceiling_r))
     # A wall with interior on both faces is a partition, whatever its assembly is named.
     for tag in sorted({w.assembly for w in model.walls
@@ -142,6 +169,16 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
         rows.append(PrescriptiveRow(door_type.tag, "door", f"U-{envelope.door_u_max:.2f}",
                                     f"U-{u:.2f}", verdict))
     return rows
+
+
+def _flat_ceiling_assemblies(model: ResolvedModel, plan: PlanModel, geometry) -> list[str]:
+    from typehaus.model.refs import FollowRoof
+
+    envelope_roofs = {roof.tag for roof in model.roofs if geometry.is_envelope_roof(roof)[0]}
+    return sorted({room.ceiling.flat_assembly for room in plan.all_elements()
+                   if isinstance(getattr(room, "ceiling", None), FollowRoof)
+                   and room.ceiling.flat_assembly
+                   and room.ceiling.roof_ref in envelope_roofs})
 
 
 _PRESCRIPTIVE_REF = "N1102.1.2"

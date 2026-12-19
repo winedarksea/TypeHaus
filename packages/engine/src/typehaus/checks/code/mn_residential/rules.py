@@ -262,7 +262,7 @@ def _follow_roof_ceiling_finding(ctx: CheckContext, room, minimum: Length) -> Fi
 
     Heights are to the finished ceiling: ``roof_underside_depth_m`` (structure plus this
     room's lining, plumbed) is added to each threshold, since ``roof_headroom_region``
-    measures to the deck plane.
+    measures to the deck plane. A ``flat_at`` cap below a threshold empties its region.
     """
     roof = next((item for item in ctx.model.roofs if item.tag == room.ceiling.roof_ref), None)
     resolved_room = next((item for item in ctx.model.rooms if item.tag == room.tag), None)
@@ -278,7 +278,12 @@ def _follow_roof_ceiling_finding(ctx: CheckContext, room, minimum: Length) -> Fi
     floor = walkable_face(ctx, resolved_room, storey.tag).intersection(Polygon(roof.footprint))
     area = floor.area
 
+    flat = room.ceiling.flat_at
+    flat_head = None if flat is None else storey.elevation.meters + flat.meters - elevation
+
     def at_or_above(threshold_m: float) -> float:
+        if flat_head is not None and flat_head + 1e-9 < threshold_m:
+            return 0.0  # the flat part caps the room below this threshold
         region = roof_headroom_region(roof, elevation, threshold_m + depth)
         return 0.0 if region.is_empty or floor.is_empty else floor.intersection(region).area
 

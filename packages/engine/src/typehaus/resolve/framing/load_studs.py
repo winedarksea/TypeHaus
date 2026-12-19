@@ -1,29 +1,31 @@
 """A stud derived under a header jack pack that lands off the studs of the wall below.
 
 A carrying header in a BEARING wall brings its load down its jack packs, and each pack is a
-point on the lower wall's top plate. IRC R602.3.2's exception wants a member centred within
-1" of the stud beneath; R602.3.3 lets it bear up to 5" off on a double plate. Past that no
-row is published, so the framer stands a stud under the pack: ``frame_wall`` takes the
-station as a ``load_stations`` entry and frames ``stud-load-<i>`` at the nearest station
-within that reach that clears every opening's width, keepout and existing vertical (tight to
-one is a sister); with none, ``structural.point_load_on_plate`` stays UNKNOWN. A pack over a
-lower header is that header's load. Floor-opening trimmer packs are resolved after framing
-(``resolve/floors``), so they are graded, not derived.
-"""
+point on the lower wall's top plate; so is a post standing in a wall above
+(``Post.within_wall``), which needs a stud under its footprint. IRC R602.3.2's exception
+wants a member centred within 1" of the stud beneath; R602.3.3 lets it bear up to 5" off on
+a double plate. Past that no row is published, so the framer stands a stud under the pack:
+``frame_wall`` takes the station as a ``load_stations`` entry and frames ``stud-load-<i>``
+at the nearest station within that reach that clears every opening's width, keepout and
+existing vertical (tight to one is a sister); with none, ``structural.point_load_on_plate``
+stays UNKNOWN. A pack over a lower header is that header's load. Floor-opening trimmer packs
+are resolved after framing (``resolve/floors``), so they are graded, not derived. """
 
 from __future__ import annotations
 
 import math
 import re
 
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 
 from typehaus.model.enums import StructuralRole
+from typehaus.model.structure import Post
 from typehaus.resolve.framing.footprint import member_footprint
+from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.overlay import union_all
 
 __all__ = ["CENTRED_IN", "DOUBLE_PLATE_IN", "FULL_HEIGHT", "allowed_gap_in", "jack_landings",
-           "place_load_studs"]
+           "place_load_studs", "post_landings", "posts_above"]
 
 CENTRED_IN = 1.0  # R602.3.2 exception item 2
 DOUBLE_PLATE_IN = 5.0  # R602.3.3
@@ -103,6 +105,41 @@ def jack_landings(plan, index, lower, uppers, p0, d) -> tuple[tuple[float, float
                     continue
                 if all(abs(s - t) > _MERGE_M for t, _ in stations):
                     stations.append((s, limit))
+    return tuple(sorted(stations))
+
+
+def posts_above(plan, storey_tag: str) -> tuple:
+    """Within-wall posts on the next storey up from ``storey_tag`` in its building."""
+    here = plan.storey(storey_tag).elevation.meters
+    above = sorted((s for s in plan.storeys_of(plan.building_of(storey_tag))
+                    if s.elevation.meters > here), key=lambda s: s.elevation.meters)
+    if not above:
+        return ()
+    return tuple(e for e in plan.storey_elements(above[0].tag)
+                 if isinstance(e, Post) and e.within_wall)
+
+
+def post_landings(posts, lower, p0, d) -> tuple[tuple[float, float], ...]:
+    """(station, reach) on ``lower``'s axis per post above with no stud under its footprint."""
+    tops = [m for m in lower.members
+            if m.category == "plate" and m.child_key.startswith("plate-top")]
+    if not tops or not posts:
+        return ()
+    under_z = min(m.z0_m for m in tops)
+    shape = union_all([Polygon(member_footprint(m)[0]) for m in tops])
+    supports = [_station(m.p0, p0, d) for m in lower.members
+                if m.category in FULL_HEIGHT and m.p0 == m.p1 and m.z1_m >= under_z - 0.5 * _IN]
+    stations: list[tuple[float, float]] = []
+    for post in posts:
+        ring = post_outline(post.position.xy_m, cross_section(post.size))
+        land = Polygon(ring).intersection(shape)
+        # The post's centre must stand on these plates; an edge lapping a tee is not a landing.
+        if (land.is_empty or land.area < _MIN_AREA_M2
+                or not shape.buffer(1e-6).contains(Point(post.position.xy_m))):
+            continue
+        lo, hi = _span(list(land.convex_hull.exterior.coords), p0, d)
+        if not any(lo - 1e-9 <= t <= hi + 1e-9 for t in supports):
+            stations.append(((lo + hi) / 2.0, (hi - lo) / 2.0))
     return tuple(sorted(stations))
 
 

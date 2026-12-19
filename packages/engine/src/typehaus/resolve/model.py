@@ -354,6 +354,9 @@ class ResolvedWall:
     # raked top for framing, sections, and the interactive model.
     top_z0_m: float | None = None
     top_z1_m: float | None = None
+    # A gable under a laddered rake: its raked framing stops this far under the rake so the
+    # outlookers pass over it (``framing/roof_rakes``); the body still reaches the deck.
+    rake_plate_drop_m: float = 0.0
     # Platform framing (#43): an exterior/bearing wall runs base level → next level, so one
     # IfcWall covers the floor band and Revit/SketchUp read a continuous envelope. The
     # *framing* still stops at the double top plate — the band above it is rim board and

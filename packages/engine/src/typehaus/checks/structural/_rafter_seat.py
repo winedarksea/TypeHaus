@@ -135,7 +135,8 @@ def wall_readings(model) -> WallReadings:
         axes[wall.uid] = wall.axis
         z0, z1 = getattr(wall, "top_z0_m", None), getattr(wall, "top_z1_m", None)
         if z0 is not None and z1 is not None and abs(z0 - z1) > 1e-6:
-            tops[wall.uid] = (wall.axis, z0, z1)
+            drop = getattr(wall, "rake_plate_drop_m", 0.0)  # framing under a rake ladder
+            tops[wall.uid] = (wall.axis, z0 - drop, z1 - drop)
         rings = [Polygon(ly.polygon) for ly in wall.layers
                  if not ly.is_cavity and len(ly.polygon) >= 3]
         rings = [r for r in rings if r.is_valid and r.area > 0]

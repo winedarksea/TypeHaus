@@ -134,9 +134,9 @@ def ridge_bearing(ctx: CheckContext) -> list[Finding]:
     """Do joists seated on a beveled ridge plate actually bear on it (TJ-4000 R14/R14W)?"""
     out: list[Finding] = []
     for roof in ctx.model.roofs:
-        plate = next((m for m in roof.members if m.connection == RIDGE_PLATE_CONNECTION), None)
+        plates = [m for m in roof.members if m.connection == RIDGE_PLATE_CONNECTION]
         rafters = [m for m in roof.members if m.category == "rafter"]
-        if plate is not None and rafters:
+        for plate in plates if rafters else ():
             out.append(_grade_bearing(ctx, roof, plate, rafters))
     return out
 
@@ -155,7 +155,9 @@ def _grade_bearing(ctx: CheckContext, roof: ResolvedRoof, plate, rafters) -> Fin
                         f"{_MIN_END_BEARING_IN:g}\" required")
     if gap_in > _TOL_IN:
         problems.append(f"the plate's top misses the joist underside by {gap_in:.3g}\"")
-    if not plate.continuously_supported:
+    authored = ctx.plan.by_tag(tag) if ctx.plan is not None else None
+    spans = getattr(authored, "published_span", None) is not None
+    if not plate.continuously_supported and not spans:
         problems.append("the plate's bearing walls do not run its whole length")
     if problems:
         return Finding(
@@ -165,6 +167,7 @@ def _grade_bearing(ctx: CheckContext, roof: ResolvedRoof, plate, rafters) -> Fin
     return Finding(
         severity=Severity.WARN, check_id=BEARING_CHECK_ID, result=Result.PASS,
         message=(f"{roof.tag}'s {len(rafters)} joist ends bear {bearing_in:.3g}\" on ridge "
-                 f"plate {tag} ({_MIN_END_BEARING_IN:g}\" required), on a plate continuously "
-                 f"supported along its run"),
+                 f"plate {tag} ({_MIN_END_BEARING_IN:g}\" required), "
+                 + ("on a plate continuously supported along its run" if not spans else
+                    "a beam spanning its bearings (structural.ridge_published_span)")),
         element_tags=tags, code_ref="TJ-4000 Jul 2025 pp.13, 32")

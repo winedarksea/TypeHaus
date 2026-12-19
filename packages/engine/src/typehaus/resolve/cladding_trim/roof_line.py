@@ -35,6 +35,19 @@ def roofing_top_at(model, roof, point) -> float:
     return roof_height_at(roof, point) + stack * math.hypot(1.0, roof_slope(roof))
 
 
+def _face_top_at(face, station: float) -> float:
+    """The face's top at an along station: a ``ToRoof`` wall's raked top, else ``z1``."""
+    wall = face.wall
+    z0, z1 = getattr(wall, "top_z0_m", None), getattr(wall, "top_z1_m", None)
+    if z0 is None or z1 is None:
+        return face.z1
+    (ax, ay), (bx, by) = wall.axis
+    s0 = ax * face.d[0] + ay * face.d[1]
+    s1 = bx * face.d[0] + by * face.d[1]
+    t = 0.0 if abs(s1 - s0) < 1e-9 else (station - s0) / (s1 - s0)
+    return min(face.z1, z0 + (z1 - z0) * min(max(t, 0.0), 1.0))
+
+
 def roof_line_spans(model, face, roof):
     """[(s0, z0, s1, z1)] stations and roofing tops where ``roof`` meets ``face``."""
     footprint = Polygon(roof.footprint)
@@ -45,7 +58,9 @@ def roof_line_spans(model, face, roof):
         s = face.lo + (face.hi - face.lo) * i / count
         x, y = face.xy(s, reach)
         top = roofing_top_at(model, roof, (x, y))
-        inside = footprint.contains(Point(x, y)) and face.z0 + _STEP_M < top < face.z1 - _STEP_M
+        # The wall must stand above the roofing here: a raked gable top stops under its rake.
+        inside = (footprint.contains(Point(x, y))
+                  and face.z0 + _STEP_M < top < _face_top_at(face, s) - _STEP_M)
         samples.append((s, top) if inside else None)
     spans, run = [], []
     for sample in [*samples, None]:
@@ -73,13 +88,15 @@ def resolve_roof_line_trim(model) -> None:
             for n, (s0, z0, s1, z1) in enumerate(roof_line_spans(model, face, roof)):
                 length = math.hypot(s1 - s0, z1 - z0)
                 rise = (z1 - z0) / (s1 - s0)
+                # The section's up axis stands square to a sloped run, in the wall plane.
+                norm = math.hypot(1.0, rise)
+                up = (-face.d[0] * rise / norm, -face.d[1] * rise / norm, 1.0 / norm)
                 tag = f"{face.wall.tag}-ROOF-LINE-{roof.tag}-{n + 1}"
                 for index, (start, end, stock) in enumerate(_pieces(profile, length)):
                     a, b = start / length * (s1 - s0), end / length * (s1 - s0)
                     x, y = face.xy(s0 + a, depth)
                     mesh = folded_section_mesh(
-                        section, (x, y, z0 + a * rise + clearance), (*face.n, 0.0),
-                        (0.0, 0.0, 1.0),
+                        section, (x, y, z0 + a * rise + clearance), (*face.n, 0.0), up,
                         (face.d[0] * (b - a), face.d[1] * (b - a), (b - a) * rise),
                         SHEET_24_GA_M)
                     _emit(model, face, profile, key, tag, roof.tag, index, mesh, end - start,

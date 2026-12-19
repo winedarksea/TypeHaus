@@ -60,6 +60,7 @@ MATERIAL_TRADE_PATTERNS: tuple[tuple[str, str], ...] = (
     ("*brick*", "masonry"),
     ("cmu*", "masonry"),
     ("standing-seam*", "roofing"),
+    ("asphalt-shingle*", "roofing"),
     ("roof-*", "roofing"),
     ("concrete", "concrete"),
     ("tile*", "tile"),

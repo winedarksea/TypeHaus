@@ -180,6 +180,7 @@ from typehaus.model.millwork import (
 from typehaus.model.opening_size import OpeningSize
 from typehaus.model.opening_supports import OpeningFrameEndSupports
 from typehaus.model.paint import PaintSpec, PaintStandard
+from typehaus.model.roofing import RoofingStandard, ShingleSpec
 from typehaus.model.paneling import BoardAndBatten, PanelingSpan, PanelingSubstrate, WallPaneling
 from typehaus.model.penetrations import (
     BondSleeveRow,
@@ -502,7 +503,7 @@ __all__ = [
     "SuspensionAnchor", "HangingSeatType",
     "Countertop", "MillworkStandard", "RoomTrim", "StairLandingMillwork", "ShelfBank", "ShelfBay",
     "DoorTrim", "DoorUndercut", "StairSkirt", "TrimStandard", "TrimStock", "WindowStool",
-    "DrywallStandard", "ShadowGapProfile", "TerminationBead", "PaintSpec", "PaintStandard",
+    "DrywallStandard", "ShadowGapProfile", "TerminationBead", "PaintSpec", "PaintStandard", "RoofingStandard", "ShingleSpec",
     "HeaderStandard", "SheetLayoutStandard",
     "Room", "Stair", "Roof", "GridAxis", "Annotation", "Fixture", "Furniture", "Appliance",
     "Alarm",

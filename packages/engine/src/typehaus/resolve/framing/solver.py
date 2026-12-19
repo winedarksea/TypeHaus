@@ -690,8 +690,9 @@ def _wall_top_elevations(rw: ResolvedWall) -> tuple[float, float]:
     above is the rim board and joists (``plate_top_z_m``, set by the stacking extension).
     """
     default = rw.plate_top_z_m if rw.plate_top_z_m is not None else rw.z1_m
-    return (rw.top_z0_m if rw.top_z0_m is not None else default,
-            rw.top_z1_m if rw.top_z1_m is not None else default)
+    drop = rw.rake_plate_drop_m
+    return (rw.top_z0_m - drop if rw.top_z0_m is not None else default,
+            rw.top_z1_m - drop if rw.top_z1_m is not None else default)
 
 
 def _plate(rw: ResolvedWall, p0, p1, key: str, z0: float, z1: float,
@@ -950,7 +951,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
 
     # Top storey down, so a wall is framed after the walls standing on it: their jack packs
     # decide its load studs (``framing/load_studs.py``). Findings and order stay per wall.
-    from typehaus.resolve.framing.load_studs import jack_landings
+    from typehaus.resolve.framing.load_studs import jack_landings, post_landings, posts_above
     from typehaus.resolve.header_loads import LoadIndex
     from typehaus.resolve.stacked_ladder import walls_over
 
@@ -1032,10 +1033,13 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
             line=lines_for_wall.get(rw.tag))
         members = frame_wall(plan, rw, by_host.get(rw.tag, []), **kwargs)
         uppers = [upper for upper, _run in walls_over(plan, list(framed_at.values()), rw)]
-        if uppers and members:
+        posts = posts_above(plan, rw.storey)
+        if (uppers or posts) and members:
             load_index = load_index or LoadIndex.of(plan, model)
-            stations = jack_landings(plan, load_index, replace(rw, members=members), uppers,
-                                     framing_start, framing_direction)
+            bare = replace(rw, members=members)
+            stations = tuple(sorted({
+                *jack_landings(plan, load_index, bare, uppers, framing_start, framing_direction),
+                *post_landings(posts, bare, framing_start, framing_direction)}))
             if stations:
                 members = frame_wall(plan, rw, by_host.get(rw.tag, []),
                                      load_stations=stations, **kwargs)
