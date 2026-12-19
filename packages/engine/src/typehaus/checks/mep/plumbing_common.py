@@ -21,11 +21,12 @@ _M_TO_FT = 3.280839895
 VERTICAL_PLAN_FT = 1e-6
 
 
-def _advisory_fail(cid: str, msg: str, tags: tuple[str, ...]) -> Finding:
+def _advisory_fail(cid: str, msg: str, tags: tuple[str, ...],
+                   code: str | None = None) -> Finding:
     # Advisory findings never carry ERROR severity — that severity is reserved for
     # hard blockers, and permit.py's integrity gate treats any ERROR as a permit-set
     # blocker regardless of check_id.
-    return advisory(cid, msg, tags, Result.FAIL)
+    return advisory(cid, msg, tags, Result.FAIL, code=code)
 
 
 

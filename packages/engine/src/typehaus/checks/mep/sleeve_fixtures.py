@@ -17,6 +17,8 @@ from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.solid_categories import is_pour_slab
 
+SLEEVE_ALIGNMENT_CODE = "MN Plumbing Code (ch. 4714) ch. 3, general regulations"
+
 
 def walk_drain_fixtures(ctx: CheckContext) -> tuple[list[Finding], list[str]]:
     """``(FAIL findings, tags of drain fixtures over a slab that could not be graded)``.
@@ -59,6 +61,7 @@ def walk_drain_fixtures(ctx: CheckContext) -> tuple[list[Finding], list[str]]:
                     "mep.sleeve_alignment",
                     f"drain fixture {fixture.tag} sits above structural slab {host.tag} "
                     "with no sleeve serving it", (fixture.tag, host.tag),
+                    code=SLEEVE_ALIGNMENT_CODE,
                 ))
     return out, unwalked
 

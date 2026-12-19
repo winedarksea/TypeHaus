@@ -26,6 +26,7 @@ from typehaus.resolve.solid_categories import in_slab_family, is_pour_slab
 # so the margin is deliberate and the check holds the authored number rather than the code
 # minimum — a hydrant ordered with a 6' bury and installed at 4' is the defect.
 _HYDRANT_BURY_M = 1.8288  # 72"
+_HYDRANT_CODE = "MN Plumbing Code (ch. 4714) ch. 6, water supply"
 
 
 @check(Tier.CODE, "mep.hydrant_freeze_depth")
@@ -70,7 +71,7 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
     site_grade = ctx.plan.project.site.grade
     if site_grade is None:
         return [_unknown(cid, "the site declares no grade datum to measure bury depth "
-                              "against")]
+                              "against", code=_HYDRANT_CODE)]
     grade = site_grade.meters
     supply = [run for run in ctx.model.pipe_runs if run.system == PipeSystem.WATER_COLD.value]
     envelope_protected = _envelope_protected_hydrants(ctx)
@@ -82,14 +83,14 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
                 cid, f"{hydrant.tag} is a wall hydrant: its seat is inside the conditioned "
                      f"envelope (sealed at {seals}), so it has no bury depth to grade — "
                      "see mep.exterior_hydrant_protection",
-                (hydrant.tag,)))
+                (hydrant.tag,), code=_HYDRANT_CODE))
             continue
         feeds = [run for run in supply if hydrant.tag in run.serves]
         if not feeds:
             out.append(_fail(cid, f"hydrant {hydrant.tag} has no WATER_COLD supply run "
                                   "serving it — nothing carries water to it, and nothing "
                                   "records how deep its shutoff sits",
-                             (hydrant.tag,)))
+                             (hydrant.tag,), code=_HYDRANT_CODE))
             continue
         for run in feeds:
             if run.z_m is not None and len(run.z_m) >= 2:
@@ -111,14 +112,14 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
                     out.append(_pass(
                         cid, f"supply run {run.tag} stays inside the conditioned envelope, "
                              f"so it has no bury depth to hold for {hydrant.tag}",
-                        (hydrant.tag, run.tag)))
+                        (hydrant.tag, run.tag), code=_HYDRANT_CODE))
                     continue
             else:
                 elevations = [z for z in (run.z_start_m, run.z_end_m) if z is not None]
             if not elevations:
                 out.append(_unknown(cid, f"supply run {run.tag} authors no elevations, so "
                                          "its bury depth cannot be evaluated",
-                                    (hydrant.tag, run.tag)))
+                                    (hydrant.tag, run.tag), code=_HYDRANT_CODE))
                 continue
             deepest = grade - min(elevations)
             shallowest = grade - max(elevations)
@@ -127,29 +128,29 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
                     cid, f"hydrant {hydrant.tag}'s shutoff is buried "
                          f"{deepest / M_PER_IN:.0f}\" on {run.tag}, under the "
                          f"{_HYDRANT_BURY_M / M_PER_IN:.0f}\" this fixture is specified for",
-                    (hydrant.tag, run.tag)))
+                    (hydrant.tag, run.tag), code=_HYDRANT_CODE))
             elif shallowest + 1e-9 < _HYDRANT_BURY_M:
                 out.append(_fail(
                     cid, f"supply run {run.tag} rises to {shallowest / M_PER_IN:.0f}\" "
                          f"below grade — above the {_HYDRANT_BURY_M / M_PER_IN:.0f}\" bury "
                          f"{hydrant.tag} needs. A supply line freezes at its high point, "
                          "not at its ends",
-                    (hydrant.tag, run.tag)))
+                    (hydrant.tag, run.tag), code=_HYDRANT_CODE))
             else:
                 out.append(_pass(
                     cid, f"{hydrant.tag} is fed by {run.tag} at "
                          f"{deepest / M_PER_IN:.0f}\" below grade over its whole length",
-                    (hydrant.tag, run.tag)))
+                    (hydrant.tag, run.tag), code=_HYDRANT_CODE))
         # The penetration the supply comes up through: a hydrant whose sleeve is missing or
         # filed as a drain will be cored after the pour.
         sleeves = [s for s in ctx.model.sleeves if s.serves_fixture == hydrant.tag]
         if not sleeves:
             out.append(_fail(cid, f"hydrant {hydrant.tag} has no sleeve serving it — its "
                                   "supply has no pre-poured way through the slab",
-                             (hydrant.tag,)))
+                             (hydrant.tag,), code=_HYDRANT_CODE))
         else:
             out.append(_pass(cid, f"{hydrant.tag} rises through {sleeves[0].tag}",
-                             (hydrant.tag, sleeves[0].tag)))
+                             (hydrant.tag, sleeves[0].tag), code=_HYDRANT_CODE))
         # Reports what is actually authored: a hydrant with both devices passes, and one
         # missing either is named. (The vacuum breaker's own code question is
         # `mep.backflow_prevention`'s.)
@@ -162,7 +163,7 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
             out.append(_pass(
                 cid, f"{hydrant.tag} has an interior shutoff ({shutoffs[0].tag}) and a "
                      f"hose-bib vacuum breaker ({breakers[0].tag})",
-                (hydrant.tag, shutoffs[0].tag, breakers[0].tag)))
+                (hydrant.tag, shutoffs[0].tag, breakers[0].tag), code=_HYDRANT_CODE))
         else:
             missing = ", ".join(
                 label for label, found in (("an interior shutoff", shutoffs),
@@ -171,7 +172,7 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
             out.append(_advisory_fail(
                 cid, f"{hydrant.tag} has no {missing} authored as a PipeAccessory — it can "
                      "neither be isolated nor scheduled",
-                (hydrant.tag,)))
+                (hydrant.tag,), code=_HYDRANT_CODE))
     return out
 
 

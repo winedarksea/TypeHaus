@@ -29,6 +29,9 @@ from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
 from typehaus.model.placeable_symbols._yard_hydrant_config import HYDRANT_SYMBOLS
 
 _SUPPLY_SYSTEMS = (PipeSystem.WATER_COLD.value, PipeSystem.WATER_HOT.value)
+_SHUTOFF_CODE = "MN Plumbing Code (ch. 4714) 606.2, 606.6"
+_BACKFLOW_CODE = "MN Plumbing Code (ch. 4714) 603.0, 603.5.7"
+_ARRESTOR_CODE = "MN Plumbing Code (ch. 4714) 609.10"
 
 
 def _has_supply(ctx: CheckContext) -> bool:
@@ -66,24 +69,24 @@ def main_shutoff(ctx: CheckContext) -> list[Finding]:
     """
     cid = "mep.main_shutoff"
     if not _has_supply(ctx):
-        return no_water(ctx, cid, code="UPC 606.2")
+        return no_water(ctx, cid, code=_SHUTOFF_CODE)
     mains = _of_kind(ctx, PipeAccessoryKind.MAIN_SHUTOFF)
     if not mains:
         return [_fail(cid, "the water service has no main shutoff — UPC 606.2 requires a "
-                           "fullway valve controlling the whole supply")]
+                           "fullway valve controlling the whole supply", code=_SHUTOFF_CODE)]
     if len(mains) > 1:
         return [_fail(cid, "the supply declares "
                            f"{len(mains)} main shutoffs ({', '.join(a.tag for a in mains)}); "
                            "UPC 606.2's supply valve is singular",
-                      tuple(a.tag for a in mains))]
+                      tuple(a.tag for a in mains), code=_SHUTOFF_CODE)]
     main = mains[0]
     if not main.accessible:
         return [_fail(cid, f"main shutoff {main.tag} does not declare `accessible=True` — "
                            "UPC 606.6 requires a required shutoff be accessible",
-                      (main.tag,))]
+                      (main.tag,), code=_SHUTOFF_CODE)]
     where = f" in {main.room}" if main.room else ""
     return [_pass(cid, f"main shutoff {main.tag} is on {main.pipe_ref}{where} and is "
-                       "declared accessible", (main.tag,))]
+                       "declared accessible", (main.tag,), code=_SHUTOFF_CODE)]
 
 
 @check(Tier.CODE, "mep.backflow_prevention")
@@ -123,7 +126,7 @@ def backflow_prevention(ctx: CheckContext) -> list[Finding]:
     """
     cid = "mep.backflow_prevention"
     if not _has_supply(ctx):
-        return no_water(ctx, cid, code="UPC 603.0")
+        return no_water(ctx, cid, code=_BACKFLOW_CODE)
     types = {t.tag: t for t in ctx.plan.library.fixture_types}
     hydrants = [
         element for storey in ctx.plan.storeys
@@ -148,7 +151,7 @@ def backflow_prevention(ctx: CheckContext) -> list[Finding]:
             out.append(_fail(
                 cid, f"hose connection {hydrant.tag} has no vacuum breaker — UPC 603.5.7 "
                      "requires backflow protection at every hose thread on a potable line",
-                (hydrant.tag,)))
+                (hydrant.tag,), code=_BACKFLOW_CODE))
             continue
         branch = [g for g in mine if g.kind == PipeAccessoryKind.BACKFLOW_PREVENTER.value]
         if threads:
@@ -160,7 +163,8 @@ def backflow_prevention(ctx: CheckContext) -> list[Finding]:
         if branch:
             message += (f", and its branch ({', '.join(sorted(feeds)) or 'its feed'}) "
                         f"carries {' and '.join(_named(g) for g in branch)}")
-        out.append(_pass(cid, message, (hydrant.tag, *(g.tag for g in mine))))
+        out.append(_pass(cid, message, (hydrant.tag, *(g.tag for g in mine)),
+                         code=_BACKFLOW_CODE))
     known = {element.tag for storey in ctx.plan.storeys
              for element in ctx.plan.storey_elements(storey.tag)}
     for device in _of_kind(ctx, PipeAccessoryKind.BACKFLOW_PREVENTER):
@@ -172,11 +176,11 @@ def backflow_prevention(ctx: CheckContext) -> list[Finding]:
                 cid, f"backflow preventer {device.tag} declares protection for "
                      f"{', '.join(missing)}, which the model does not contain — the device "
                      "would be scheduled and installed across a connection that is not there",
-                (device.tag,)))
+                (device.tag,), code=_BACKFLOW_CODE))
             continue
         served = ", ".join(device.serves) if device.serves else device.pipe_ref or "—"
         out.append(_pass(cid, f"backflow preventer {device.tag} protects {served}",
-                         (device.tag,)))
+                         (device.tag,), code=_BACKFLOW_CODE))
     return out
 
 
@@ -194,7 +198,7 @@ def water_hammer_arrestor(ctx: CheckContext) -> list[Finding]:
     """
     cid = "mep.water_hammer_arrestor"
     if not _has_supply(ctx):
-        return no_water(ctx, cid, code="UPC 609.10")
+        return no_water(ctx, cid, code=_ARRESTOR_CODE)
     types = {t.tag: t for t in ctx.plan.library.appliance_types}
     arrestors = _of_kind(ctx, PipeAccessoryKind.WATER_HAMMER_ARRESTOR)
     out: list[Finding] = []
@@ -217,9 +221,10 @@ def water_hammer_arrestor(ctx: CheckContext) -> list[Finding]:
                         cid, f"{element.tag} has a quick-closing valve on its {label} "
                              f"supply ({', '.join(sorted(feeds))}) and no water-hammer "
                              "arrestor on it — UPC 609.10",
-                        (element.tag,)))
+                        (element.tag,), code=_ARRESTOR_CODE))
                 else:
                     out.append(_pass(
                         cid, f"{element.tag}'s {label} supply is arrested by "
-                             f"{mine[0].tag}", (element.tag, mine[0].tag)))
+                             f"{mine[0].tag}", (element.tag, mine[0].tag),
+                        code=_ARRESTOR_CODE))
     return out

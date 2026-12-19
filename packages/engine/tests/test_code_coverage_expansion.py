@@ -78,7 +78,7 @@ def _hall(width_m: float, length_m: float = 4.0, occupancy: str = "hallway"):
     ring = ((0.0, 0.0), (length_m, 0.0), (length_m, width_m), (0.0, width_m))
     room = SimpleNamespace(tag="RM-HALL", storey="main", occupancy=occupancy,
                            clear_face=ring, area_m2=width_m * length_m, conditioned=True)
-    return SimpleNamespace(model=SimpleNamespace(rooms=[room]))
+    return SimpleNamespace(model=SimpleNamespace(rooms=[room], roofs=()))
 
 
 def test_hallway_width_passes_at_thirty_six_inches():
@@ -298,7 +298,7 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
         all_elements=lambda: elements, storey_elements=lambda tag: [],
         storeys=[SimpleNamespace(tag="main", elevation=ft(0), default_ceiling_height=ft(9))])
     # No walls: the CFA is the room itself, and no duct means the rating is graded.
-    model = SimpleNamespace(rooms=[room], openings=[opening], walls=[], ducts=[],
+    model = SimpleNamespace(rooms=[room], roofs=(), openings=[opening], walls=[], ducts=[],
                             canvas_objects=[], wall=lambda tag: wall if tag == "W-S" else None)
     plan.storey_elements = lambda tag: []
     model.plan = plan
@@ -627,7 +627,7 @@ def test_afci_passes_a_protected_circuit_and_fails_an_unprotected_one():
                 library=SimpleNamespace(circuits=[circuit]),
                 storeys=[SimpleNamespace(tag="main", elevation=ft(0))],
                 storey_elements=lambda tag: [device] if tag == "main" else []),
-            model=SimpleNamespace(rooms=[room], canvas_objects=[]),
+            model=SimpleNamespace(rooms=[room], canvas_objects=[], roofs=()),
         )
 
     assert _results(afci_branch_circuits(_ctx(True))) == [Result.PASS]
@@ -659,7 +659,7 @@ def test_afci_does_not_reach_a_240v_or_oversized_circuit():
                 library=SimpleNamespace(circuits=[circuit]),
                 storeys=[SimpleNamespace(tag="main", elevation=ft(0))],
                 storey_elements=lambda tag: [device] if tag == "main" else []),
-            model=SimpleNamespace(rooms=[room], canvas_objects=[]),
+            model=SimpleNamespace(rooms=[room], canvas_objects=[], roofs=()),
         )
 
     # 240V, and a 120V circuit over 20A: both out of scope, so neither is reported at all.

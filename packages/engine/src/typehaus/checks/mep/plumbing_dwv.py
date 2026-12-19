@@ -45,6 +45,8 @@ from typehaus.resolve.vent_termination import (
 #: a latent ``test_permit_coverage.py`` failure waiting for a house with drains to reach
 #: the starter fixture.
 _UPC_CODE = "MN Plumbing Code (ch. 4714) 708.0"
+_WALL_CODE = "IRC R602.6"
+_SIZING_CODE = "MN Plumbing Code (ch. 4714) Tables 702.1, 703.2, 610.3, 610.4"
 
 # A hand-authored termination is a dimension a builder reads off the plan set, so it only
 # has to agree with the derived plane to within the 1" the elevation is drawn at.
@@ -320,15 +322,16 @@ def wet_wall_occupancy_check(ctx: CheckContext) -> list[Finding]:
         if not problems:
             walls = sorted({w for w in run.wall_refs if w is not None})
             out.append(_pass(cid, f"run {run.tag} fits its declared wall(s) "
-                                  f"{', '.join(walls)}", (run.tag, *walls)))
+                                  f"{', '.join(walls)}", (run.tag, *walls),
+                                  code=_WALL_CODE))
             continue
         for problem in problems:
             tags = (run.tag, problem["wall"]) if problem["wall"] else (run.tag,)
             if problem["kind"] == "long_horizontal":
-                out.append(_advisory_fail(cid, problem["message"], tags))
+                out.append(_advisory_fail(cid, problem["message"], tags, code=_WALL_CODE))
             else:
-                out.append(_fail(cid, problem["message"], tags))
-    return out or no_plumbing(ctx, cid)
+                out.append(_fail(cid, problem["message"], tags, code=_WALL_CODE))
+    return out or no_plumbing(ctx, cid, code=_WALL_CODE)
 
 
 @check(Tier.CODE, "structural.wet_wall_bearing")
@@ -404,13 +407,15 @@ def pipe_sizing(ctx: CheckContext) -> list[Finding]:
             continue
         if run.tag in trap_arms:
             out.append(_pass(cid, f"run {run.tag} is a trap arm, outside Table 703.2 "
-                                  "(note 1); mep.trap_arm_length grades it", (run.tag,)))
+                                  "(note 1); mep.trap_arm_length grades it", (run.tag,),
+                                  code=_SIZING_CODE))
             continue
         load, unresolved = branch_load(serves, units_by_tag, run.system)
         if load is None:
             out.append(_unknown(
                 cid, f"run {run.tag} serves {', '.join(unresolved)}, which carry no "
-                     "fixture-unit table row — its load cannot be summed", (run.tag,)))
+                     "fixture-unit table row — its load cannot be summed", (run.tag,),
+                code=_SIZING_CODE))
             continue
         diameter_in = run.diameter_m / M_PER_IN
         symbols = [units_by_tag[t].symbol for t in serves if t in units_by_tag]
@@ -420,13 +425,14 @@ def pipe_sizing(ctx: CheckContext) -> list[Finding]:
         if required is None:
             out.append(_fail(
                 cid, f"run {run.tag} carries {load:g} {unit_name} — beyond the sizing "
-                     "table; it needs an engineered size", (run.tag,)))
+                     "table; it needs an engineered size", (run.tag,), code=_SIZING_CODE))
         elif diameter_in + 0.06 >= required:
             out.append(_pass(
                 cid, f"run {run.tag} Ø{diameter_in:.2f}\" carries {load:g} {unit_name} "
-                     f"(needs >= {required}\")", (run.tag,)))
+                     f"(needs >= {required}\")", (run.tag,), code=_SIZING_CODE))
         else:
             out.append(_fail(
                 cid, f"run {run.tag} Ø{diameter_in:.2f}\" carries {load:g} {unit_name} "
-                     f"but the table requires {required}\"", (run.tag,)))
-    return out or no_plumbing(ctx, cid, "MN Plumbing Code (ch. 4714) Tables 702.1, 703.2")
+                     f"but the table requires {required}\"", (run.tag,),
+                code=_SIZING_CODE))
+    return out or no_plumbing(ctx, cid, code=_SIZING_CODE)

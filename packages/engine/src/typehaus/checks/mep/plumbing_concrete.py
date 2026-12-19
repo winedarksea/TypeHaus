@@ -25,7 +25,7 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, no_drainage, no_plumbing
-from typehaus.checks.mep.sleeve_fixtures import walk_drain_fixtures
+from typehaus.checks.mep.sleeve_fixtures import SLEEVE_ALIGNMENT_CODE, walk_drain_fixtures
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
@@ -36,6 +36,9 @@ from typehaus.resolve.solid_categories import is_pour_slab
 _ALIGNMENT_TOLERANCE_M = 0.0127  # 1/2"
 _UNDER_SLAB_COVER_M = 0.0254  # pipe crown clears the slab underside by >= 1" bedding
 _SEWER_INVERT_TOLERANCE_M = 0.0127  # 1/2" — cast-in, like the sleeve alignment gate
+_COVERAGE_CODE = "MN Plumbing Code (ch. 4714) 314.1 (footing sleeves), ch. 3 (slab sleeves)"
+_UNDER_SLAB_CODE = "MN Plumbing Code (ch. 4714) 314.4"
+_SEWER_EXIT_CODE = "MN Plumbing Code (ch. 4714) 314.1 under a footing; ch. 7 through a slab"
 
 
 @check(Tier.CODE, "mep.sleeve_alignment")
@@ -53,6 +56,7 @@ def sleeve_alignment(ctx: CheckContext) -> list[Finding]:
                 "mep.sleeve_alignment",
                 f"sleeve {sleeve.tag} has no resolvable expected drain point "
                 f"(serves_fixture={sleeve.serves_fixture})", (sleeve.tag,),
+                code=SLEEVE_ALIGNMENT_CODE,
             ))
             continue
         if sleeve.offset_m <= _ALIGNMENT_TOLERANCE_M:
@@ -60,6 +64,7 @@ def sleeve_alignment(ctx: CheckContext) -> list[Finding]:
                 "mep.sleeve_alignment",
                 f"sleeve {sleeve.tag} is {sleeve.offset_m / M_PER_IN:.2f}\" from its "
                 "expected drain point (<= 1/2\" tolerance)", (sleeve.tag,),
+                code=SLEEVE_ALIGNMENT_CODE,
             ))
             continue
         dx = (sleeve.expected_center[0] - sleeve.center[0]) / M_PER_IN
@@ -70,6 +75,7 @@ def sleeve_alignment(ctx: CheckContext) -> list[Finding]:
             "mep.sleeve_alignment",
             f"sleeve {sleeve.tag} is {sleeve.offset_m / M_PER_IN:.2f}\" off its expected "
             f"drain point — move sleeve {abs(delta):.1f}\" {sign}{axis}", (sleeve.tag,),
+            code=SLEEVE_ALIGNMENT_CODE,
         ))
     fixture_fails, unwalked = walk_drain_fixtures(ctx)
     out.extend(fixture_fails)
@@ -79,14 +85,16 @@ def sleeve_alignment(ctx: CheckContext) -> list[Finding]:
             "mep.sleeve_alignment",
             f"drain fixture(s) {', '.join(unwalked)} could not be typed or placed, so it is "
             "not known whether a pour slab needs a sleeve under them", tuple(unwalked),
+            code=SLEEVE_ALIGNMENT_CODE,
         ))
         return out
     if not out and any(run.system == "drain" for run in ctx.model.pipe_runs):
         # Earned: every drain fixture was walked and none stands over a pour slab, so no
         # sleeve has a fixture flange to line up under (others are sleeve_coverage's).
         return [_na("mep.sleeve_alignment", "no drain fixture stands over a pour slab, so no "
-                    "cast sleeve has a fixture outlet to align under", ())]
-    return out or no_drainage(ctx, "mep.sleeve_alignment")
+                    "cast sleeve has a fixture outlet to align under", (),
+                    code=SLEEVE_ALIGNMENT_CODE)]
+    return out or no_drainage(ctx, "mep.sleeve_alignment", code=SLEEVE_ALIGNMENT_CODE)
 
 
 @check(Tier.CODE, "mep.sleeve_coverage")
@@ -109,7 +117,8 @@ def sleeve_coverage(ctx: CheckContext) -> list[Finding]:
             claimed.add(crossing["sleeve"])
             out.append(_pass(
                 cid, f"run {crossing['run']} crosses {crossing['host']} through sleeve "
-                     f"{crossing['sleeve']}", (crossing["run"], crossing["sleeve"])))
+                     f"{crossing['sleeve']}", (crossing["run"], crossing["sleeve"]),
+                code=_COVERAGE_CODE))
         else:
             x, y = crossing["point"]
             out.append(_fail(
@@ -117,7 +126,7 @@ def sleeve_coverage(ctx: CheckContext) -> list[Finding]:
                      f"passes through {crossing['host_category']} {crossing['host']} at "
                      f"({x * _M_TO_FT:.1f}', {y * _M_TO_FT:.1f}') with no cast-in sleeve "
                      "— it gets cored after the pour",
-                (crossing["run"], crossing["host"])))
+                (crossing["run"], crossing["host"]), code=_COVERAGE_CODE))
     # A sleeve is only "stale" against a routed run of its own purpose family — a cold
     # supply serving FX-1 says nothing about where FX-1's *drain* sleeve belongs.
     purpose_systems = {"drain": ("drain",), "vent": ("vent",),
@@ -149,12 +158,12 @@ def sleeve_coverage(ctx: CheckContext) -> list[Finding]:
                 cid, f"sleeve {sleeve.tag} is cast into {sleeve.host_slab} but the routed "
                      f"run serving {sleeve.serves_fixture} never passes through it — a "
                      "stale sleeve position or a mis-routed run",
-                (sleeve.tag, sleeve.host_slab)))
+                (sleeve.tag, sleeve.host_slab), code=_COVERAGE_CODE))
         else:
             out.append(_unknown(
                 cid, f"sleeve {sleeve.tag} has no routed run to check against yet "
-                     f"(serves {sleeve.serves_fixture})", (sleeve.tag,)))
-    return out or no_plumbing(ctx, cid)
+                     f"(serves {sleeve.serves_fixture})", (sleeve.tag,), code=_COVERAGE_CODE))
+    return out or no_plumbing(ctx, cid, code=_COVERAGE_CODE)
 
 
 @check(Tier.CODE, "mep.under_slab_burial")
@@ -206,14 +215,14 @@ def under_slab_burial(ctx: CheckContext) -> list[Finding]:
             out.append(_pass(
                 cid, f"run {run.tag}'s crown clears {slab_tag}'s underside by "
                      f"{gap / M_PER_IN:.1f}\" (>= {_UNDER_SLAB_COVER_M / M_PER_IN:.0f}\")",
-                (run.tag, slab_tag)))
+                (run.tag, slab_tag), code=_UNDER_SLAB_CODE))
         else:
             out.append(_fail(
                 cid, f"run {run.tag}'s crown sits {gap / M_PER_IN:.1f}\" below "
                      f"{slab_tag}'s underside — under the "
                      f"{_UNDER_SLAB_COVER_M / M_PER_IN:.0f}\" bedding cover it needs",
-                (run.tag, slab_tag)))
-    return out or no_drainage(ctx, cid, code="UPC 314.4")
+                (run.tag, slab_tag), code=_UNDER_SLAB_CODE))
+    return out or no_drainage(ctx, cid, code=_UNDER_SLAB_CODE)
 
 
 class _Pour:
@@ -429,7 +438,7 @@ def sewer_exit_invert(ctx: CheckContext) -> list[Finding]:
     exits = [s for s in ctx.model.sleeves
              if s.axis == "horizontal" and s.purpose == "drain"]
     if not exits:
-        return no_drainage(ctx, cid)
+        return no_drainage(ctx, cid, code=_SEWER_EXIT_CODE)
     # Drain crossings only. ``concrete_crossings`` walks raceways too, and a dict keyed on
     # sleeve tag lets whichever crossing comes last win — so a power conduit passing near a
     # sewer sleeve could replace the drain that actually threads it and be graded as one.
@@ -440,14 +449,14 @@ def sewer_exit_invert(ctx: CheckContext) -> list[Finding]:
     for sleeve in exits:
         if sleeve.center_z_m is None:
             out.append(_unknown(cid, f"horizontal sleeve {sleeve.tag} authors no "
-                                     "center_elevation", (sleeve.tag,)))
+                                     "center_elevation", (sleeve.tag,), code=_SEWER_EXIT_CODE))
             continue
         crossing = crossings_by_sleeve.get(sleeve.tag)
         if crossing is None:
             crossing = _under_footing_crossing(ctx, sleeve)
         if crossing is None:
             out.append(_unknown(cid, f"no routed drain run reaches exit sleeve "
-                                     f"{sleeve.tag} yet", (sleeve.tag,)))
+                                     f"{sleeve.tag} yet", (sleeve.tag,), code=_SEWER_EXIT_CODE))
             continue
         run_tag = crossing["run"]
         # The crossing's z is the pipe *invert* at the wall; the sleeve is set to the
@@ -458,12 +467,12 @@ def sewer_exit_invert(ctx: CheckContext) -> list[Finding]:
             out.append(_pass(
                 cid, f"drain {run_tag} meets exit sleeve {sleeve.tag} within "
                      f"{abs(delta) / M_PER_IN:.2f}\" of its cast centerline",
-                (run_tag, sleeve.tag)))
+                (run_tag, sleeve.tag), code=_SEWER_EXIT_CODE))
         else:
             out.append(_fail(
                 cid, f"drain {run_tag} arrives {abs(delta) / M_PER_IN:.1f}\" "
                      f"{'above' if delta > 0 else 'below'} exit sleeve {sleeve.tag}'s "
-                     "cast centerline", (run_tag, sleeve.tag)))
+                     "cast centerline", (run_tag, sleeve.tag), code=_SEWER_EXIT_CODE))
     return out
 
 
