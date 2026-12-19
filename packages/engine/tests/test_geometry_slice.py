@@ -248,7 +248,9 @@ def test_the_dropped_span_the_old_rule_lost():
 
 # --- the sweep ------------------------------------------------------------------------
 
-@pytest.mark.parametrize("house", [CATLIN, STARTER], ids=["catlin", "starter"])
+@pytest.mark.parametrize("house", [
+    pytest.param(CATLIN, id="catlin"),
+    pytest.param(STARTER, id="starter", marks=pytest.mark.starter)])
 def test_no_open_chains_anywhere_in_either_house(house):
     """Every mesh in the geometry IR closes when cut, at four stations across the plan.
 

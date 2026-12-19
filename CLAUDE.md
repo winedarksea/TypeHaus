@@ -17,8 +17,9 @@ console script `.venv/bin/haus` is the real entry point. `uv` is **not** install
 any `uv sync` / `PYTHONPATH=packages/engine/src python -m typehaus.cli.app` incantation you
 find in older docs. Pytest defaults are configured in the **root** `pyproject.toml`, the only
 pytest config in the repo (`-n 6 --dist loadfile`) — bare `pytest` runs every test, including
-the `slow` modules. `scripts/verify.sh` deselects those modules by default; use `--full` before
-a release or for exhaustive local verification.
+the `slow` modules and the `starter` tests (any test reaching the `starter_dir` fixture is
+marked for you). `scripts/verify.sh` deselects both by default; use `--full` before a release
+or for exhaustive local verification.
 
 ## Non-negotiables
 

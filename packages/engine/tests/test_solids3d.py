@@ -65,7 +65,8 @@ def starter_model(starter_dir):
     return model
 
 
-@pytest.fixture(scope="module", params=["catlin", "starter"])
+@pytest.fixture(scope="module",
+                params=["catlin", pytest.param("starter", marks=pytest.mark.starter)])
 def house_model(request, catlin_model_ro):
     return catlin_model_ro if request.param == "catlin" else request.getfixturevalue(
         "starter_model")

@@ -31,9 +31,9 @@ def build():
 
 
 @pytest.fixture()
-def params_house(tmp_path: Path) -> Path:
+def params_house(tmp_path: Path, starter_dir: Path) -> Path:
     dst = tmp_path / "starter"
-    copy_house(HOUSES / "starter", dst)
+    copy_house(starter_dir, dst)
     (dst / "params").mkdir()
     (dst / "params" / "__init__.py").write_text("")
     (dst / "params" / "garden.py").write_text(PARAMS_MODULE)

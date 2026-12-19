@@ -30,11 +30,11 @@ jobs:
       # `[tool.mypy] strict = true` stays in the root pyproject: run it locally, fix a
       # module at a time, and restore this step when the count reaches zero.
       # PRs use the same short selection as `scripts/verify.sh`; manual and release runs
-      # exercise every module, including `slow`.
+      # exercise every module, including `slow` and `starter`.
       - name: pytest
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            uv run pytest packages/engine/tests -m "not slow" -q
+            uv run pytest packages/engine/tests -m "not slow and not starter" -q
           else
             uv run pytest packages/engine/tests -q
           fi

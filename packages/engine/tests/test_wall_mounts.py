@@ -6,7 +6,7 @@ import math
 from types import SimpleNamespace
 
 import pytest
-from _helpers import STARTER, copy_house
+from _helpers import copy_house
 from shapely.geometry import Polygon
 
 from typehaus.checks.integrity.wall_mounts import wall_mount_on_face
@@ -104,9 +104,9 @@ def test_placed_xy_reads_the_resolved_centre(catlin_plan, catlin_model_ro) -> No
     assert placed_xy(model, element) == obj.position
 
 
-def test_attach_slide_detach_round_trip_through_write_back(tmp_path) -> None:
+def test_attach_slide_detach_round_trip_through_write_back(tmp_path, starter_dir) -> None:
     """The server's write-back path, not a browser: every step reloads as valid source."""
-    house = copy_house(STARTER, tmp_path / "starter")
+    house = copy_house(starter_dir, tmp_path / "starter")
     coordinator = ProjectCoordinator(house)
     plan = load_plan(house).plan
     tag = "ED-Main-SW1"

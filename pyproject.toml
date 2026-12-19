@@ -60,16 +60,20 @@ mypy_path = "packages/engine/src"
 [tool.pytest.ini_options]
 testpaths = ["packages/engine/tests"]
 addopts = "-q -n 6 --dist loadfile -p no:cacheprovider"
-# The one marker. Standard verification deselects it; `scripts/verify.sh --full` and bare
-# pytest run everything, so `slow` is a fast-loop convenience and never a quarantine. Mark a
-# MODULE (module-level `pytestmark = pytest.mark.slow`) rather than scattering per-test
-# marks: the unit that costs real time here is a module's shared fixture, and `--dist loadfile`
-# schedules by module too.
+# Standard verification deselects `slow` and `starter`; `scripts/verify.sh --full` and bare
+# pytest run everything, so neither is a quarantine. Mark a MODULE (module-level
+# `pytestmark = pytest.mark.slow`) rather than scattering per-test marks: the unit that costs
+# real time here is a module's shared fixture, and `--dist loadfile` schedules by module too.
 #
-# Earn the mark — measure with `--durations` first. A module marked `slow` that is no longer
+# Earn `slow` — measure with `--durations` first. A module marked `slow` that is no longer
 # slow is just a test nobody runs. Keep focused unit tests in the standard tier.
+#
+# `starter` is applied for you to any test whose fixtures reach `starter_dir` (conftest.py);
+# mark by hand only a test that reads `_helpers.STARTER` or a "starter" param directly.
+# A test that needs a red or empty house builds one from `houses/empty`, not the starter.
 markers = [
   "slow: whole-house exports and comparisons, permit rendering, end-to-end CLI and server flows",
+  "starter: builds, checks or edits houses/starter (the full Cape template); deselected by the standard gate",
   "autorouter: real route searches on catlin; skipped unless --autorouter (run by hand after changing typehaus/routing/)",
 ]
 # Third-party noise only, not ours: FastAPI 0.141's own Body() on pydantic 2.13, and

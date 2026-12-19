@@ -17,18 +17,18 @@ import json
 from pathlib import Path
 
 import pytest
-from _helpers import HOUSE_IGNORE, STARTER
+from _helpers import HOUSE_IGNORE, HOUSES
 
 from typehaus.source import loader
 
 
 @pytest.fixture
 def house(tmp_path: Path) -> Path:
-    """A sandbox copy of the starter house — small, and safe to edit."""
+    """A sandbox copy of the empty house — small, and safe to edit."""
     import shutil
 
-    dest = tmp_path / "starter"
-    shutil.copytree(STARTER, dest, ignore=HOUSE_IGNORE)
+    dest = tmp_path / "house"
+    shutil.copytree(HOUSES / "empty", dest, ignore=HOUSE_IGNORE)
     return dest
 
 

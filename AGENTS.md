@@ -54,6 +54,11 @@ This document provides guidelines for agents working on the TypeHaus codebase.
   `scripts/verify.sh --full` and bare pytest run everything, so `slow` is a fast-loop
   convenience and never a quarantine. Earn it by measuring — `pytest --durations=40` — and
   un-mark a module that stops being slow, or it becomes a test nobody runs.
+- **The `starter` marker:** the starter is a full Cape template, so a test that builds,
+  checks or edits it is deselected by the standard gate like `slow` and run by `--full`.
+  `conftest.py` marks any test whose fixtures reach `starter_dir`; take that fixture rather
+  than `_helpers.STARTER`, or mark by hand (`pytest.param(..., marks=pytest.mark.starter)`).
+  A test needing a red or empty house builds one from `houses/empty` in a `tmp_path`.
 - **Refactor When Useful:** Code base is not deployed in production. Breaking changes are fine when they add clear value.
 
 ## 4. House Design Guidelines

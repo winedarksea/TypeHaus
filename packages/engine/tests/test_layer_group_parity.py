@@ -21,7 +21,7 @@ def test_an_unknown_function_buckets_to_other_on_both_sides() -> None:
     assert layer_visibility_group(None) == "other"
 
 
-@pytest.mark.parametrize("house", ["starter", "catlin"])
+@pytest.mark.parametrize("house", [pytest.param("starter", marks=pytest.mark.starter), "catlin"])
 def test_every_emitted_layer_group_is_in_the_vocabulary(house: str) -> None:
     result = load_plan(HOUSES / house)
     assert result.plan is not None

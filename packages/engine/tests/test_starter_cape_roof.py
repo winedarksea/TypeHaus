@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from _helpers import STARTER, check_context
+from _helpers import check_context
 
 from typehaus.checks.code.mn_residential import attic_ventilation
 from typehaus.checks.code.mn_residential import roofing as roofing_checks
@@ -15,8 +15,8 @@ from typehaus.takeoff.roofing import roofing_rows
 
 
 @pytest.fixture(scope="module")
-def ctx():
-    return check_context(plan=load_plan(STARTER).plan)
+def ctx(starter_dir):
+    return check_context(plan=load_plan(starter_dir).plan)
 
 
 _IDS = ("code.R905_2_2_shingle_slope", "code.R905_1_2_ice_barrier",

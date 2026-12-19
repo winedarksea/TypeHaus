@@ -3,18 +3,19 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
-from _helpers import STARTER, copy_house
+from _helpers import copy_house
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app
 
 
 @pytest.fixture
-def house(tmp_path: Path) -> Path:
-    return copy_house(STARTER, tmp_path / "starter")
+def house(tmp_path: Path, starter_dir: Path) -> Path:
+    return copy_house(starter_dir, tmp_path / "starter")
 
 
 def test_no_baseline_is_null_not_zero_changes(house: Path) -> None:
@@ -38,9 +39,9 @@ def test_mark_then_move_a_wall_reports_old_and_new_footprints(house: Path) -> No
         assert unchanged["changes"] == [] and not unchanged["source_changed"]
 
         storey = house / "plan" / "storeys" / "main.py"
-        storey.write_text(storey.read_text()
-                          .replace("pt(ft(24), ft(0))", "pt(ft(26), ft(0))")
-                          .replace("pt(ft(24), ft(20))", "pt(ft(26), ft(20))"))
+        # W-102 runs N-2 -> N-3: push both nodes 2 ft east, wherever the template puts them.
+        storey.write_text(re.sub(r'(tag="N-[23]", position=pt\(ft\()(\d+)',
+                                 lambda m: f"{m[1]}{int(m[2]) + 2}", storey.read_text()))
         client.app.state.project.rebuild()  # what the file watcher does
 
         payload = client.get("/review/changes").json()

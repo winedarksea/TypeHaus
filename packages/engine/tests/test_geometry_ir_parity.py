@@ -47,7 +47,8 @@ def _boxable_members(model) -> list:
     return [m for m in _all_members(model) if m.plan_outline is None]
 
 
-@pytest.fixture(scope="module", params=["starter", "catlin"])
+@pytest.fixture(scope="module",
+                params=[pytest.param("starter", marks=pytest.mark.starter), "catlin"])
 def model(request):
     result = load_plan(HOUSES / request.param)
     assert result.plan is not None

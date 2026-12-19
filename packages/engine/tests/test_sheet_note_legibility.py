@@ -9,6 +9,7 @@ will is the defect.
 from __future__ import annotations
 
 import pytest
+from _helpers import HOUSES
 
 from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.integrity.sheet_notes import _artefacts_in, sheet_note_legibility
@@ -42,12 +43,12 @@ def test_a_note_file_nothing_binds_is_out_of_subject(catlin_model_ro):
     assert "roof_wall_eave_detail" in graded
 
 
-def test_a_house_with_no_bound_notes_earns_not_applicable(starter_dir):
+def test_a_house_with_no_bound_notes_earns_not_applicable():
     """Earned from positive evidence of absence, per Result's contract — never `[]`."""
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
-    model, _ = resolve(load_plan(starter_dir).plan)
+    model, _ = resolve(load_plan(HOUSES / "empty").plan)
     findings = _run(model)
     assert len(findings) == 1
     assert findings[0].result is Result.NOT_APPLICABLE

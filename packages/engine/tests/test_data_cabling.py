@@ -13,7 +13,6 @@ import pytest
 from typehaus.model.enums import Service
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
-from _helpers import CATLIN as CATLIN_DIR
 
 
 
@@ -156,12 +155,11 @@ def test_low_voltage_devices_export_as_communications_appliances(catlin_ifc_path
     assert not any(str(name).startswith("CD-B-SPARE") for name in members)
 
 
-def test_the_starter_house_still_builds_without_any_data_system():
+def test_the_starter_house_still_builds_without_any_data_system(starter_dir):
     """`ConduitRun.service` and the type-level IFC fields must default to the old behaviour."""
     from typehaus.takeoff import poe_budget
 
-    starter = CATLIN_DIR.parent / "starter"
-    model, findings = resolve(load_plan(starter).plan)
+    model, findings = resolve(load_plan(starter_dir).plan)
     assert not [f for f in findings if f.severity.value == "error"]
     assert poe_budget(model) == {}
     assert all(run.service == Service.POWER_120.value for run in model.conduits)

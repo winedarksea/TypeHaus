@@ -177,6 +177,7 @@ def test_catlin_section_goldens(catlin_goldens, request):
     _compare("catlin", catlin_goldens, request.config.getoption("--bless"))
 
 
+@pytest.mark.starter
 def test_starter_section_goldens(starter_goldens, request):
     _compare("starter", starter_goldens, request.config.getoption("--bless"))
 

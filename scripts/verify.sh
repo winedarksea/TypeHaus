@@ -2,8 +2,8 @@
 # The short gate. Run it before every commit that touches the engine, the library, or a house.
 #
 # Usage: scripts/verify.sh [--full|--fast] [--baseline-dir DIR]
-#   (default)       short tests, strict house checks, ruff, UI typecheck and geometry tests.
-#                   Target under five minutes.
+#   (default)       short tests (no `slow`, no `starter`), catlin's strict check, ruff, UI
+#                   typecheck and geometry tests. Target under five minutes.
 #   --fast          alias for the default short gate.
 #   --full          every test, both house check suites, builds, benchmark, Pyodide smoke,
 #                   and UI build.
@@ -47,21 +47,24 @@ echo "== engine tests =="
 # Flags come from [tool.pytest.ini_options] in the root pyproject (-n 6 --dist loadfile).
 #
 # The short gate deselects `slow` (whole-house IFC/permit comparisons and end-to-end
-# command/server scenarios — see the module-level marks). The full gate keeps them live.
+# command/server scenarios — see the module-level marks) and `starter` (anything that builds,
+# checks or edits the full Cape template; conftest.py marks it). The full gate keeps both.
 if [[ "$FAST" == "1" ]]; then
-  $PY -m pytest packages/engine/tests -m "not slow"
+  $PY -m pytest packages/engine/tests -m "not slow and not starter"
 else
   $PY -m pytest packages/engine/tests
 fi
 
-echo "== starter house checks-as-tests =="
-# pytest_plugin.py is also registered as the `typehaus_checks` pytest11 entry point
-# (pyproject.toml), so passing it as a file argument too double-loads it — under pytest
-# 9.x that raises "duplicate parametrization of 'registered_check'" instead of the older,
-# silently-tolerant behavior. -p no:typehaus_checks disables the auto-load so only the
-# explicit file collection runs.
-TYPEHAUS_HOUSE=houses/starter $PY -m pytest -p no:typehaus_checks \
-  -n0 packages/engine/src/typehaus/checks/pytest_plugin.py
+if [[ "$FAST" == "0" ]]; then
+  echo "== starter house checks-as-tests =="
+  # pytest_plugin.py is also registered as the `typehaus_checks` pytest11 entry point
+  # (pyproject.toml), so passing it as a file argument too double-loads it — under pytest
+  # 9.x that raises "duplicate parametrization of 'registered_check'" instead of the older,
+  # silently-tolerant behavior. -p no:typehaus_checks disables the auto-load so only the
+  # explicit file collection runs.
+  TYPEHAUS_HOUSE=houses/starter $PY -m pytest -p no:typehaus_checks \
+    -n0 packages/engine/src/typehaus/checks/pytest_plugin.py
+fi
 
 if [[ "$FAST" == "1" ]]; then
   echo "== catlin strict house check =="

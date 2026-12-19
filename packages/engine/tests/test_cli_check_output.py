@@ -11,7 +11,7 @@ which is why nothing scripted could use it as a gate.
 from __future__ import annotations
 
 import pytest
-from _helpers import CATLIN, STARTER
+from _helpers import CATLIN, HOUSES, copy_house
 from typer.testing import CliRunner
 
 from typehaus.checks.registry import Tier
@@ -60,6 +60,26 @@ def catlin_json():
 def catlin_json_summary():
     """``haus check houses/catlin --json-summary`` — invoked once."""
     return runner.invoke(app, ["check", str(CATLIN), "--json-summary"])
+
+
+@pytest.fixture(scope="module")
+def red_house(tmp_path_factory):
+    """A one-storey fixture red only at WARN: no FAIL carries ERROR severity.
+
+    ``houses/empty`` with a placeholder parcel (a WARN FAIL, ``code.site_parcel_is_surveyed``)
+    and its two ERROR FAILs suppressed — the case the default gate catches and ERROR-only
+    lets through. Both shipped templates are now held clean, so neither can show it.
+    """
+    house = copy_house(HOUSES / "empty", tmp_path_factory.mktemp("red") / "house")
+    site = house / "plan" / "site.py"
+    anchor = "    true_north=deg(0),\n"
+    assert anchor in site.read_text()
+    site.write_text(site.read_text().replace(
+        anchor, anchor + '    parcel_basis="placeholder",\n'))
+    with (house / "preferences.toml").open("a") as fh:
+        fh.write('\n[checks]\nsuppress = ["code.R311_1_egress_door", '
+                 '"code.MN_1303_2402_radon"]\n')
+    return house
 
 
 def _finding(result: Result, severity: Severity = Severity.WARN) -> Finding:
@@ -118,32 +138,32 @@ def test_check_hides_passing_findings_by_default() -> None:
     assert not any(ln.startswith("WARN") for ln in lines)
 
 
-def test_check_exits_1_on_a_fail() -> None:
+def test_check_exits_1_on_a_fail(red_house) -> None:
     """The gate half of the contract, on a house that actually fails.
 
-    catlin exits 0 clean, so it cannot prove an exit code it does not produce. starter is
-    unfinished by design — it carries real advisory FAILs at WARN severity, which is exactly
-    the case the default gate exists to catch.
+    catlin exits 0 clean, so it cannot prove an exit code it does not produce. The fixture
+    carries a real FAIL at WARN severity, which is exactly the case the default gate exists
+    to catch.
     """
-    result = runner.invoke(app, ["check", str(STARTER), "--plain"])
+    result = runner.invoke(app, ["check", str(red_house), "--plain"])
     assert result.exit_code == 1
     lines = [ln for ln in result.output.splitlines() if ln[:1].isupper() and ":" in ln]
     assert any(ln.startswith("FAIL") for ln in lines), result.output
 
 
-def test_exit_on_error_is_the_looser_gate() -> None:
+def test_exit_on_error_is_the_looser_gate(red_house) -> None:
     """`scripts/verify.sh` uses a JSON allow-list instead. This CLI mode is looser than the
     default by construction: an
     advisory FAIL is ``severity=WARN``, so ERROR-only lets it through where the default
-    stops. starter is what shows the gap — it carries advisory FAILs and no ERROR-severity
-    finding at all, so the default gate closes on it and ERROR-only opens.
+    stops. The fixture shows the gap — a WARN FAIL and no ERROR-severity FAIL at all, so
+    the default gate closes on it and ERROR-only opens.
 
     Catlin no longer carries the hall-bath WC / floor-truss ERROR after the fixture and drain
     moved into the adjacent bay, so its ERROR-only gate opens.
     """
-    assert runner.invoke(app, ["check", str(STARTER), "--plain"]).exit_code == 1
+    assert runner.invoke(app, ["check", str(red_house), "--plain"]).exit_code == 1
     assert runner.invoke(
-        app, ["check", str(STARTER), "--exit-on", ExitOn.error.value]).exit_code == 0
+        app, ["check", str(red_house), "--exit-on", ExitOn.error.value]).exit_code == 0
     assert runner.invoke(
         app, ["check", str(CATLIN), "--exit-on", ExitOn.error.value]).exit_code == 0
 
@@ -224,12 +244,12 @@ def test_json_summary_categories_sum_to_the_totals(catlin_json_summary) -> None:
     assert isinstance(payload["unknown_check_ids"], list)
 
 
-def test_json_summary_surfaces_a_fail_on_the_starter_house() -> None:
-    """starter carries real advisory FAILs (see test_check_exits_1_on_a_fail) — the summary
-    must show them in `fail`/`fail_severity`, not only in the full `--json` dump."""
+def test_json_summary_surfaces_a_fail(red_house) -> None:
+    """The fixture carries a real advisory FAIL (see test_check_exits_1_on_a_fail) — the
+    summary must show it in `fail`/`fail_severity`, not only in the full `--json` dump."""
     import json
 
-    result = runner.invoke(app, ["check", str(STARTER), "--json-summary"])
+    result = runner.invoke(app, ["check", str(red_house), "--json-summary"])
     payload = json.loads(result.output)
     assert payload["fail"] > 0
     assert payload["failing_check_ids"]

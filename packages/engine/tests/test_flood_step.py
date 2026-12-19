@@ -16,6 +16,7 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
+from _helpers import HOUSES
 
 from typehaus.findings import Result
 
@@ -99,17 +100,17 @@ def test_a_shortened_curb_fails(ctx):
     assert finding.severity.value == "warn", finding.severity
 
 
-def test_a_plan_that_declares_no_ponding_surface_is_not_applicable(starter_dir):
+def test_a_plan_that_declares_no_ponding_surface_is_not_applicable():
     """N/A is earned here: no wall states the premise, so the rule governs nothing.
 
-    Not a PASS — a pass would be claiming the starter house has no court that ponds, which
-    is a fact about its drainage nobody has stated.
+    Not a PASS — a pass would be claiming the house has no court that ponds, which is a
+    fact about its drainage nobody has stated.
     """
     from typehaus.checks import build_context
     from typehaus.checks.building_science.flood_step import flood_step_threshold
     from typehaus.source import load_plan
 
-    plan = load_plan(starter_dir).plan
+    plan = load_plan(HOUSES / "empty").plan
     context, _ = build_context(plan)
     findings = flood_step_threshold(context)
     assert len(findings) == 1

@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from _helpers import copy_house
+from _helpers import HOUSES, copy_house
 from typer.testing import CliRunner
 
 from typehaus.findings import Severity
@@ -19,13 +19,23 @@ def house(tmp_path: Path, starter_dir: Path) -> Path:
     return copy_house(starter_dir, tmp_path / "starter")
 
 
-@pytest.fixture
-def client(house: Path):
+def _serve(house: Path):
     testclient = pytest.importorskip("fastapi.testclient")
     from typehaus.server.app import create_app
 
     with testclient.TestClient(create_app(house)) as c:
         yield c, house
+
+
+@pytest.fixture
+def client(house: Path):
+    yield from _serve(house)
+
+
+@pytest.fixture
+def project_client(tmp_path: Path):
+    """The ``/project`` routes on the empty house: they serve and scaffold, whatever is open."""
+    yield from _serve(copy_house(HOUSES / "empty", tmp_path / "empty"))
 
 
 def _write_module(house: Path, tag: str, uid: str = "STATTCAAAA", stem: str | None = None):
@@ -105,8 +115,8 @@ def test_haus_build_accepts_a_discovered_storey(house: Path) -> None:
     assert result.exit_code == 0, result.output
 
 
-def test_get_project_reports_the_house(client) -> None:
-    c, house = client
+def test_get_project_reports_the_house(project_client) -> None:
+    c, house = project_client
     body = c.get("/project").json()
     assert Path(body["house_dir"]) == house.resolve()
     assert body["revision"]
@@ -115,8 +125,8 @@ def test_get_project_reports_the_house(client) -> None:
         body["capabilities"])
 
 
-def test_post_project_new_scaffolds_a_loadable_house(client, tmp_path: Path) -> None:
-    c, house = client
+def test_post_project_new_scaffolds_a_loadable_house(project_client, tmp_path: Path) -> None:
+    c, house = project_client
     target = tmp_path / "fresh"
     res = c.post("/project/new", json={"directory": str(target), "name": "Fresh"})
     assert res.status_code == 200, res.text
@@ -127,14 +137,15 @@ def test_post_project_new_scaffolds_a_loadable_house(client, tmp_path: Path) -> 
     assert c.post("/project/new", json={"directory": str(target)}).status_code == 422
 
 
-def test_post_project_new_will_not_write_outside_the_house_root(client, tmp_path: Path) -> None:
+def test_post_project_new_will_not_write_outside_the_house_root(
+        project_client, tmp_path: Path) -> None:
     """The route creates directories and writes files, and --host 0.0.0.0 puts it on the LAN.
 
     New houses land beside the served one. A relative name resolves under that root; an
     absolute path or a ``..`` walk outside it is refused rather than clamped, and so is a
     symlink inside the root that points out of it.
     """
-    c, house = client
+    c, house = project_client
     outside = tmp_path.parent / "escaped-house"
     for directory in (str(outside), "../escaped-house", f"{house}/../../escaped-house"):
         res = c.post("/project/new", json={"directory": directory})

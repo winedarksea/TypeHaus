@@ -41,8 +41,18 @@ def pytest_addoption(parser) -> None:
                           "(after changing typehaus/routing/)")
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config, items) -> None:
-    """Skip ``autorouter`` items unless ``--autorouter``: they run real searches by hand."""
+    """Mark ``starter`` on every item whose fixtures reach ``starter_dir``, and skip
+    ``autorouter`` items unless ``--autorouter``: they run real searches by hand.
+
+    ``tryfirst`` so the mark lands before ``-m`` deselects. A test reading
+    ``_helpers.STARTER`` directly is outside the closure and carries its own mark.
+    """
+    starter = pytest.mark.starter
+    for item in items:
+        if "starter_dir" in getattr(item, "fixturenames", ()):
+            item.add_marker(starter)
     if config.getoption("--autorouter"):
         return
     skip = pytest.mark.skip(reason="run with --autorouter after changing typehaus/routing/")

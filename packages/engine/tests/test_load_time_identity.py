@@ -13,16 +13,27 @@ import pytest
 
 from typehaus.source import load_plan
 
-from _helpers import STARTER, copy_house
+from _helpers import HOUSES, copy_house
+
+# Two nodes on the empty house's one storey. A fixture's uids are written here on purpose:
+# the tests below collide them, and a template edit must not move what they collide.
+_NODES = """NODES = [
+    Node(uid="N201AAAAAA", tag="N-201", position=pt(ft(0), ft(0))),
+    Node(uid="N202AAAAAA", tag="N-202", position=pt(ft(12), ft(0))),
+]"""
 
 
 @pytest.fixture
 def sandbox(tmp_path):
-    return copy_house(STARTER, tmp_path / "starter")
+    house = copy_house(HOUSES / "empty", tmp_path / "house")
+    path = _storey(house)
+    assert "NODES = []" in path.read_text()
+    path.write_text(path.read_text().replace("NODES = []", _NODES))
+    return house
 
 
-def _upper(sandbox):
-    return sandbox / "plan" / "storeys" / "upper.py"
+def _storey(sandbox):
+    return sandbox / "plan" / "storeys" / "main.py"
 
 
 def _errors(sandbox, check_id: str):
@@ -30,13 +41,13 @@ def _errors(sandbox, check_id: str):
     return [f for f in result.findings if f.check_id == check_id]
 
 
-def test_the_starter_house_is_clean(sandbox) -> None:
+def test_the_fixture_house_is_clean(sandbox) -> None:
     result = load_plan(sandbox)
     assert result.ok, [f.render() for f in result.findings]
 
 
 def test_a_duplicate_uid_is_a_hard_load_error(sandbox) -> None:
-    path = _upper(sandbox)
+    path = _storey(sandbox)
     path.write_text(path.read_text().replace('uid="N202AAAAAA"', 'uid="N201AAAAAA"'))
 
     findings = _errors(sandbox, "loader.uid_unique")
@@ -48,7 +59,7 @@ def test_a_duplicate_uid_is_a_hard_load_error(sandbox) -> None:
 
 
 def test_a_duplicate_tag_is_a_hard_load_error(sandbox) -> None:
-    path = _upper(sandbox)
+    path = _storey(sandbox)
     path.write_text(path.read_text().replace('tag="N-202"', 'tag="N-201"'))
 
     findings = _errors(sandbox, "loader.tag_unique")

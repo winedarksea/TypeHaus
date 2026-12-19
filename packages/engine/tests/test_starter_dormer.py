@@ -6,7 +6,7 @@ import copy
 from dataclasses import replace
 
 import pytest
-from _helpers import STARTER, check_context
+from _helpers import check_context
 
 from typehaus.checks.registry import run_checks
 from typehaus.findings import Result
@@ -20,8 +20,8 @@ _IDS = ("integrity.dormer", "structural.roof_opening_framing",
 
 
 @pytest.fixture(scope="module")
-def ctx():
-    return check_context(plan=load_plan(STARTER).plan)
+def ctx(starter_dir):
+    return check_context(plan=load_plan(starter_dir).plan)
 
 
 @pytest.fixture(scope="module")
