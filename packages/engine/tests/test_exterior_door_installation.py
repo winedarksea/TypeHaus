@@ -2,6 +2,7 @@
 from dataclasses import replace
 from types import SimpleNamespace as NS
 
+import numpy as np
 import pytest
 from shapely.geometry import Point, Polygon
 
@@ -189,7 +190,7 @@ def test_inswing_clearance_moves_with_leaf_once(reverse, exterior_side):
     resolve_doorways(model)
     moved = tuple(model.openings[0].swing_clearance)
     offset = -exterior_side * (.07 - .0225)
-    assert moved == pytest.approx([(x, y + offset) for x, y in original])
+    assert np.asarray(moved) == pytest.approx(np.asarray([(x, y + offset) for x, y in original]))
     resolve_doorways(model)
     assert tuple(model.openings[0].swing_clearance) == moved
 

@@ -4,6 +4,7 @@ import math
 from dataclasses import replace
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 from _railing_fixtures import railing, resolve_railings
 from shapely.geometry import Point, Polygon
@@ -40,7 +41,8 @@ def test_corner_assembly_rotates_with_both_mounting_faces(angle, turn, variant):
     corners = [s for s in layout if s.variant == variant]
     assert len(corners) == 1
     assert len(corners[0].faces) == 2
-    assert [s.post for s in layout] == pytest.approx(guard_post_stations(model.plan.library, guard))
+    assert np.asarray([s.post for s in layout]) == pytest.approx(
+        np.asarray(guard_post_stations(model.plan.library, guard)))
     brackets = [s for s in model.solids if "FASCIA-BRACKET" in s.tag]
     assert len(brackets) == len(layout)
     assert sum(s.product == getattr(PRODUCT.fascia_mount, f"{variant}_product")

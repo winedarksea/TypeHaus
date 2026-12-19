@@ -1,5 +1,6 @@
 """NEC 210.52(C)(1): no point of a counter wall space more than 24" from a receptacle in it."""
 
+import numpy as np
 import pytest
 
 from typehaus.checks.mep.electrical_counters import obstructed_gaps, space_gaps
@@ -18,14 +19,15 @@ def test_a_48_inch_space_with_a_centred_receptacle_passes():
 
 def test_a_60_inch_space_with_a_centred_receptacle_misses_6_inches_each_end():
     # Hand-worked: 30" +/- 24" covers 6"..54", leaving 0..6" and 54..60".
-    assert _in(space_gaps([(0, 60 * IN)], [30 * IN])) == pytest.approx([(0, 6), (54, 60)])
+    assert np.asarray(_in(space_gaps([(0, 60 * IN)], [30 * IN]))) == pytest.approx(
+        np.asarray([(0, 6), (54, 60)]))
 
 
 def test_a_receptacle_serves_only_the_space_it_stands_in_and_under_12_inches_is_exempt():
     # Sink break at 40": the receptacle at 20" does not reach the 52..90" space (38" long,
     # needs one), and the 11" sliver at 40..51" owes nothing.
     gaps = space_gaps([(0, 40 * IN), (40 * IN, 51 * IN), (52 * IN, 90 * IN)], [20 * IN])
-    assert _in(gaps) == pytest.approx([(52, 90)])
+    assert np.asarray(_in(gaps)) == pytest.approx(np.asarray([(52, 90)]))
 
 
 def test_glass_at_the_counter_needs_the_count_and_an_outlet_beside_each_edge():

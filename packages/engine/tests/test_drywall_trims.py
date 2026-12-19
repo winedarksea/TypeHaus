@@ -3,6 +3,7 @@
 import copy
 import dataclasses
 
+import numpy as np
 import pytest
 from shapely.geometry import LineString, Polygon
 
@@ -72,7 +73,7 @@ def test_a_cove_moves_onto_its_reveal_and_one_out_of_reach_is_an_error(catlin_mo
     # 2" off the reveal, within the 4" reach: back onto its centre, 5/16" off the wall.
     model, found = host(2)
     moved = next(r for r in model.light_runs if r.tag == "LR-M-LIVING-W")
-    assert not found and moved.path == pytest.approx(resolved.path)
+    assert not found and np.asarray(moved.path) == pytest.approx(np.asarray(resolved.path))
     model, found = host(6)
     assert [(f.check_id, f.element_tags) for f in found] == [
         ("integrity.light_run_host", ("LR-M-LIVING-W",))]
