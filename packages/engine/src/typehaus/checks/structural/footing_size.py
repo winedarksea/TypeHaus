@@ -21,14 +21,17 @@ and T; R403.1.1's 2" <= P <= T is graded by ``structural.bearing_wall_footing``.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import failed, not_applicable, passed, unknown
+from typehaus.checks._authoring import engineered, failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import site_soil_bearing_psf
+from typehaus.checks.structural._engineering import engineering_context
 from typehaus.checks.structural.footing_tables import (
     SNOW_BANDS_PSF,
     SOIL_COLUMNS_PSF,
     required_footing_in,
 )
+from typehaus.engineering.girder_footing import girder_footing_tags
+from typehaus.engineering.item import item_id
 from typehaus.findings import Finding
 
 _CID = "structural.footing_size"
@@ -88,7 +91,10 @@ def footing_size(ctx: CheckContext) -> list[Finding]:
         if not isinstance(footing, Footing) or is_reinforced(footing.reinforcement):
             continue
         wall, solid = ctx.model.wall(footing.under), solids.get(footing.tag)
-        if wall is None or solid is None or not _is_concrete_ref(ctx.model, footing.assembly):
+        # A footing naming no assembly is cast of its own ``material``.
+        concrete = (_is_concrete_ref(ctx.model, footing.assembly) if footing.assembly
+                    else footing.material == "concrete")
+        if wall is None or solid is None or not concrete:
             continue
         strips.append((footing, wall, solid))
     if not strips:
@@ -99,9 +105,17 @@ def footing_size(ctx: CheckContext) -> list[Finding]:
     site = ctx.plan.project.site
     snow = site.ground_snow_load_psf if site is not None else None
     soil = site_soil_bearing_psf(ctx.plan, ctx.profile)
+    girder_strips = girder_footing_tags(engineering_context(ctx))
     out: list[Finding] = []
     for footing, wall, solid in sorted(strips, key=lambda s: s[0].tag):
         tags = (footing.tag, wall.tag)
+        if footing.tag in girder_strips:
+            # Footnote b's rows are distributed light-frame load; a girder's bearing is not.
+            out.append(engineered(
+                ctx, _CID, item_id("girder_footing", footing.tag),
+                f"{footing.tag}: a girder bears on {wall.tag}, outside Table R403.1(1)'s "
+                "rows", tags, code=_CODE))
+            continue
         stories = _stories_above(ctx.plan, wall.storey)
         width_ft = _house_width_ft(ctx.model, wall.storey)
         why = ("no ground snow load is stated" if snow is None else

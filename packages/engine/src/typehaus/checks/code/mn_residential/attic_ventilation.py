@@ -137,6 +137,11 @@ def _vent_areas(model, pairs, soffits) -> tuple[float, float, list[tuple[str, st
                         if m.connection == _VENTED_SOFFIT) / _M_PER_FT
         if soffit_ft > 0:
             soffit = soffit_nfa_in2_per_ft(model.plan, roof, trim)
+            # A path's NFA is its narrowest element: where a rafter bay carries the air, the
+            # baffle's per-bay rating caps the soffit's share (resolve/roof_vent_paths).
+            bay = bay_vent(model.plan, roof, trim)
+            if soffit is not None and bay is not None and bay.intake_in2 is not None:
+                soffit = min(soffit, bay.intake_in2 / (bay.spacing_m / _M_PER_FT))
             if soffit is None:
                 unrated.append((roof.tag, "soffit net free area"))
             else:

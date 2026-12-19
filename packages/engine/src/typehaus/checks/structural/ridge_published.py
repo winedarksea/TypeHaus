@@ -12,6 +12,7 @@ from math import hypot
 
 from typehaus.checks._authoring import not_applicable, structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.engineering.ridge_post import ridge_tributary_ft
 from typehaus.findings import Finding, Result
 from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF, ROOF_DEAD_PSF, ROOF_SNOW_PSF
 from typehaus.model.structure import Beam, Post
@@ -24,12 +25,6 @@ _DEFLECTION = "L/240"
 _FT = 0.3048
 _IN = 0.0254
 _REACH_TOL_IN = 0.125
-
-
-def _tributary_ft(roof) -> float:
-    axis = 1 if roof.ridge_direction == "x" else 0
-    values = [p[axis] for p in roof.footprint]
-    return (max(values) - min(values)) / 2.0 / _FT
 
 
 @check(Tier.STRUCTURAL, _CID)
@@ -79,7 +74,7 @@ def _grade(ctx: CheckContext, roof, beam: Beam, ground) -> Finding:
     (x0, y0), (x1, y1) = (p.position.xy_m for p in posts)
     span_ft = hypot(x1 - x0, y1 - y0) / _FT
     bearing_in = min(cross_section(p.size).width_m for p in posts) / _IN
-    trib = _tributary_ft(roof)
+    trib = ridge_tributary_ft(roof)
     demand: float | str = (
         (ROOF_SNOW_PSF + ROOF_DEAD_PSF) * trib
         if ground is not None and abs(float(ground) - DERIVED_AT_GROUND_SNOW_PSF) < 1e-6

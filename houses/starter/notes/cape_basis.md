@@ -84,11 +84,13 @@ horizontal.
 | BM-RIDGE-W, -E | 133¼" c/c (12' row) | 1,128 plf | 675 | 0.60 |
 | BM-RIDGE-C | 160" c/c (14' row) | 734 plf (L/240) | 675 | **0.92** |
 
-If the 15 psf dead load is read per *sloped* sf (21.2 horizontal), w = 743 plf and BM-RIDGE-C
-reads 1.01 at the 14' row. The beam's true span is 13'-4". Interpolating toward the 13' row
-recovers it, but the margin is thin. Author the 2-ply as 11⅞" only if the dead-load reading
-above is accepted. **Disagreement:** the authored `demand` basis (650 plf) omits the beam's
-self-weight and reads dead load as horizontal.
+**Basis, resolved 2026-12-19.** The assembly's layers are thicknesses measured square to the
+slope, so its weight is per *sloped* sf: 11.3 psf, 16.0 psf in plan. A flat 15 psf read per
+sloped sf (743 plf, 1.01) is not this roof. The demand is derived, not authored:
+`structural.ridge_published_span` takes D 15 + S 35 psf over 14.33' of plan to the eave tails,
+**717 plf**, BM-RIDGE-C at **0.98** of 734. That bounds the hand's 675: the extra 1.33' of
+tributary outweighs the 1 psf of dead load and the 12 plf of beam. The roof.py comment's 650 is
+gone. No member change.
 
 ### Post loads at 675 plf (simple spans)
 
@@ -103,7 +105,10 @@ The post species and grade are not authored. For a 6x6 DF-L No. 2 P&T (NDS: Fc 7
 - Fc* = 700 × 1.15 = 805 psi, Cp = 0.484;
 - P' = 390 psi × 30.25 in² = **11.8 k**, ratio 0.70.
 
-A grade with Fc ≤ ~500 psi fails. **Not graded by the engine:** name the grade on the posts.
+A grade with Fc ≤ ~500 psi fails. The posts now name it: `assembly="POST_DFL_NO2"` (6x6 DF-L
+No. 2 P&T, dry). **Engine:** `ridge_post/PO-RIDGE-CW` and `-CE` (NDS §3.7.1, Table 4D) grade
+**8,849 lb** (717 plf × (11.10 + 13.33)/2 + 91 lb of post) against **11,790 lb**, **0.75**;
+the end posts 4,071 lb, 0.35. A post with no grade is INCOMPLETE.
 
 ### Path
 
@@ -125,10 +130,18 @@ A grade with Fc ≤ ~500 psi fails. **Not graded by the engine:** name the grade
 - BM-MAIN's outer spans: 1,270 × (11.08 + 10.38)/2 = 13.6 k.
 - Σ ≈ **47.9 k** over 28.1 sf = **1,705 psf** average.
 
-That passes 2,000 psf (the soil the perimeter footing check assumes) and fails IRC Table
-R401.4.1's 1,500 psf for CL/ML. The x = 136" end takes ~15.6 k (post + west span) at the
-wall's open end. **Not graded by the engine:** `structural.footing_size` reads only the
-perimeter strips. The soil class decides it.
+That passes 2,000 psf and fails IRC Table R401.4.1's 1,500 psf for CL/ML. The x = 136" end
+takes ~15.6 k (post + west span) at the wall's open end.
+
+**Resolved 2026-12-19.** With no soils report the site states `soil_class="ML"`, R401.4.1's
+1,500 psf row (R404 keeps its 45 psf/ft column). The perimeter strips still pass Table
+R403.1(1) (20" against 19"). FT-B-STR-S is now **40" × 18"** (18" keeps the plain strip's
+projection, 17¼", under T). Its hand load is 47.9 k + 10.5 k of footing = 58.4 k over 46.8 sf =
+**1,248 psf**. `structural.footing_size` now hands a strip a girder bears on to
+`girder_footing/FT-B-STR-S`. That record is a bound: both floors at 40 + 10 psf over 13', and
+BM-MAIN's outer spans at 5/8 (continuous over the wall). It reads **67.3 k, 1,439 psf, 0.96**.
+FT-B-STR-N, which carries no girder, is read on Table R403.1(1) and widened to 20" × 9".
+BM-MAIN itself is still graded by no check.
 
 ## 4. Valleys (DM-S into RF-MAIN)
 
@@ -164,7 +177,9 @@ The header sits at y ≈ 79–80", above the cheeks' 76" back end.
 **Engine:** "6.0 ft header, 2-ply header and 2-ply trimmers, no hanger". Agrees, but on a
 0.05" margin. A ¼" move of either trimmer, or a reader that measures the header's
 centre-to-centre (73.5"), flips it to *hangers required*. Specify the two hangers: they cost
-less than the argument.
+less than the argument. **Open:** the engine has no way to declare a roof-opening hanger
+(`roof_opening.py` frames none), so it lives here as a field instruction: face-mount hangers
+on the header ends and the trimmers.
 
 ### Main-storey headers (R602.7)
 
@@ -184,12 +199,15 @@ what governs.
 The intake path per 16" bay is the lesser of the soffit panel and the baffle.
 
 - **Soffit panel:** 10.7 in²/LF, as rated off the panel → 14.3 in² per bay.
-- **Baffle:** OC Raft-R-Mate, 22.3 in² per 22½" vent, halved as a house standard →
-  **11.15 in²**. The baffle governs: **8.36 in²/LF** at each eave.
+- **Baffle (was):** OC Raft-R-Mate, 22.3 in² per 22½" vent, halved as a house standard →
+  11.15 in², 8.36 in²/LF. Two eaves gave 22.3 in² against 24.0 of ridge, 0.93×.
+- **Baffle (now, 2026-12-19):** Brentwood AccuVent ACBP11754, 1½" × 14½" for 16" o.c.,
+  15.5 in² published. The soffit's **14.3 in²** now governs each bay.
 - **Ridge:** 18 in²/LF → 24.0 in² per bay.
 
-Per bay, the two eaves give 22.3 in² against 24.0 in² of ridge. Intake is **0.93× exhaust**,
-short of decision 20's "intake ≥ exhaust".
+Per bay, two eaves give **28.6 in²** against 24.0 of ridge: **1.19×**, so decision 20 holds on
+RF-MAIN. RF-DM-S's 12" soffit gives 7.4 in² a bay, 14.8 against 24.0, so it is still short per
+bay. On the whole roof, 839 in² of intake meets 762 of exhaust.
 
 | Run | LF | in²/LF | NFA |
 |---|---|---|---|
@@ -206,9 +224,12 @@ short of decision 20's "intake ≥ exhaust".
   - on the sloped ceiling area the engine uses (1,372 sf), 1,317 in².
 - 1,431 in² passes both.
 
-**Engine:** 1,601 in². It counts the soffit panel's 10.7 in²/LF, not the baffle that the air
-also has to pass. Both pass. The difference is 170 in², and the per-bay balance flips. R806.3:
-1½" of channel over the 9¾" fill. Agrees.
+The table above is the old baffle. With AccuVent the RF-MAIN eaves read 72.4 × 10.7 = 775, and
+the total is **1,601 in²**. The upper share is 762 / 1,601 = 48%, inside the band.
+
+**Engine:** 1,601 in². It now caps each roof's soffit rate at its baffle's per-bay rating (the
+narrowest element, `attic_ventilation._vent_areas`). It read 1,432 at the old baffle, the same
+as the hand. R806.3: 1½" of channel over the 9¾" fill. Agrees.
 
 ## 7. Ice barrier (R905.1.2, MN Table R301.2(1) "Yes")
 
@@ -380,20 +401,19 @@ Story height (item 3) is 8'-1⅞" main → 9' row ×0.95, and the knee walls →
 
 | Line | Provided (sum of panels) | Hand required | Engine required |
 |---|---|---|---|
-| main W-101 | 50.5 + 58.5 + 100.75 + 50.5 + 58.5 = 318.75" = **26.56'** | 9.0 × 1.15 × 0.95 = **9.83'** | 8.55' |
-| main W-103 | 25.25 + 80 + 80 + 50.5 + 58.5 = **24.52'** | **9.83'** | 8.55' |
-| main W-102, W-104 | 66.5 + 133 + 58.5 = **21.50'** (W-104: 2 × (66.5 + 62.5), the same) | 11.5 × 1.15 × 0.95 = **12.56'** | 10.92' |
-| upper W-101 | knee walls 136 + 95.25 + 136 = **30.60'** | 4.5 × 1.30 × 0.90 × 2.0 = **10.53'** | 8.10' |
-| upper W-103 | 136 + 100 + 136 = **31.00'** | 4.5 × 1.30 × 0.90 = **5.27'** | 4.05' |
-| upper W-102, W-104 | 97 + 29 + 33 + 93 = **21.00'** | 6.0 × 1.30 × 0.90 × 2.0 = **14.04'** | 10.80' |
+| main W-101 | 50.5 + 58.5 + 100.75 + 50.5 + 58.5 = 318.75" = **26.56'** | 9.0 × 1.15 × 0.95 = **9.83'** | 9.83' |
+| main W-103 | 25.25 + 80 + 80 + 50.5 + 58.5 = **24.52'** | **9.83'** | 9.83' |
+| main W-102, W-104 | 66.5 + 133 + 58.5 = **21.50'** (W-104: 2 × (66.5 + 62.5), the same) | 11.5 × 1.15 × 0.95 = **12.56'** | 12.56' |
+| upper W-101 | knee walls 136 + 95.25 + 136 = **30.60'** | 4.5 × 1.30 × 0.90 × 2.0 = **10.53'** | 10.53' |
+| upper W-103 | 136 + 100 + 136 = **31.00'** | 4.5 × 1.30 × 0.90 = **5.27'** | 5.27' |
+| upper W-102, W-104 | 97 + 29 + 33 + 93 = **21.00'** | 6.0 × 1.30 × 0.90 × 2.0 = **14.04'** | 14.04' |
 
-Every line passes either way; the tightest is upper W-102/104 at 1.50×.
+Every line passes; the tightest is upper W-102/104 at 1.50×.
 
-**Disagreement:** the engine's item-2 factor is ×1.00. It measures from the *highest plate*
-on the top storey, and here that is a raked gable plate near the ridge, not the knee-wall
-plate the eave bears on. For a Cape the gable plates rise to the ridge, so that reading
-under-counts the roof's wind area. (Catlin's own note measures from the top plate for the
-same reason; its gables are not raked.)
+**Engine (fixed 2026-12-19):** item 2 is now measured from the plate the roof's eave bears on
+(`Roof.bearing_refs`), not from the highest top-storey plate, which here is a raked gable plate.
+It reads ×1.30 upper and ×1.15 main, the hand's figures. Catlin's datum, its second-storey
+plate, is unchanged.
 
 ## 16. Rafter span (R802.4)
 

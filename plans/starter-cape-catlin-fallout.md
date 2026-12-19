@@ -230,3 +230,25 @@ Engine changes that move no catlin line:
   stack on it, instead of being reported as ambiguous.
 - `resolve/envelope_past_roof.py`: a model with no roofs is tolerated. This W4-C regression
   broke five R303 tests that use a stub model.
+
+## W6-C (2026-12-19): Cape basis disagreements
+
+Catlin, compared against the W6-A baseline (`haus check --plain --only all`), changes in three lines.
+`structural.header_prescriptive` on D-B-GYM and D-B-SAUNA re-reads its walls-above load
+(289 → 265 and 334 plf; d/c 0.90 → 0.89 and 0.60 → 0.61), because gypsum now carries its
+ASCE 7-16 Table C3.1-1a weight and a zero-thickness coating weighs nothing. Both still PASS.
+It also gains `NOT_APPLICABLE structural.ridge_post`, because its ridge `RB-HOUSE` bears on walls
+and not on posts. That is the row for the new `ridge_post` kind (AWC NDS 2018 §3.7.1, NDS
+Table 4D). The FAIL count holds at 5, and every bracing line is unchanged.
+- `checks/structural/bracing_eval.py`: Table R602.10.3(2) item 2 now measures eave-to-ridge from
+  the eave plate the roof bears on (`Roof.bearing_refs`). It keeps the lower of that plate and
+  the top storey's highest plate, so catlin's decision #79 datum (19.0') stands.
+- Engine-wide, with no catlin line moved:
+  - `girder_footing` kind;
+  - `footing_size` reads a concrete footing that names no assembly;
+  - the R806.2 soffit is capped by its baffle;
+  - earned N/A for R312.1.3, R302.5, deck posts and footings, and lateral racking.
+
+Red catlin test: `test_calc_package::test_draft_gate_opens_but_sealed_gate_still_requires_the_register`
+fails on catlin's "Lot drainage" (W4-C, R401.3 6" in 10') and "Frame-wall interior vapour retarder"
+(W1, Minn. R. 1309.0702) permit lines, both logged above.

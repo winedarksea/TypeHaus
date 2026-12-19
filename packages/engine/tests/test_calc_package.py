@@ -111,9 +111,11 @@ def test_every_registered_kind_names_an_oracle_note_that_exists():
         f"these engineering kinds name no independently hand-worked note: "
         f"{missing_oracle}. Add one with `oracled_by(KIND, Oracle(note=...))`.")
 
+    # A kind oracled by another house's note (the starter's Cape basis) is found there.
+    note_dirs = (notes_dir, REPO_ROOT / "houses" / "starter" / "notes")
     missing_files = sorted({
         oracle.note for kind in registered_kinds() for oracle in oracles_for(kind)
-        if not (notes_dir / oracle.note).exists()})
+        if not any((d / oracle.note).exists() for d in note_dirs)})
     assert not missing_files, f"oracle notes named by a calc but absent on disk: {missing_files}"
 
     missing_tests = sorted({
@@ -126,7 +128,8 @@ def test_every_registered_kind_names_an_oracle_note_that_exists():
     superseded = sorted({
         oracle.note for kind in registered_kinds() for oracle in oracles_for(kind)
         if "superseded" in "\n".join(
-            (notes_dir / oracle.note).read_text(encoding="utf-8").splitlines()[:5]).lower()})
+            next(d / oracle.note for d in note_dirs if (d / oracle.note).exists())
+            .read_text(encoding="utf-8").splitlines()[:5]).lower()})
     assert not superseded, (
         f"these oracle notes are archived (a 'Superseded' banner in their first five "
         f"lines) and cannot verify a live calc: {superseded}")

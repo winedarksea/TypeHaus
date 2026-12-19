@@ -31,6 +31,9 @@ SITE = Site(
     design_wind_speed_mph=115.0,
     wind_exposure="B",
     risk_category="II",
+    # No soils report: presume IRC Table R401.4.1's lowest row (CL, ML, MH, CH: 1,500 psf), not
+    # the profile's metro GM (2,000). ML keeps R404's 45 psf/ft column. A real site replaces it.
+    soil_class="ML",
     parcel_basis="placeholder",
     # Edge 0 (y=-30') is the street line.
     parcel=(pt(ft(-22), ft(-30)), pt(ft(58), ft(-30)), pt(ft(58), ft(70)),

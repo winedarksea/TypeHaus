@@ -9,7 +9,7 @@ stair landing, a floor edge over a stairwell-adjacent drop) unmeasured.
 from __future__ import annotations
 
 from typehaus.checks._authoring import advisory
-from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.code.mn_residential.edge_coverage import (
     _GUARD_MIN_HEIGHT,
     _GUARD_TRIGGER_DROP,
@@ -416,7 +416,10 @@ def guard_opening_limit(ctx: CheckContext) -> list[Finding]:
     guard_walls = [e for e in ctx.plan.all_elements()
                    if isinstance(e, Wall) and e.guard]
     if not guards and not guard_walls:
-        return [_unknown(cid, "no guard railings in the plan", (), code)]
+        # No guard and no guard wall: R312.1.3 governs a guard's openings. Whether an edge
+        # needed one is code.R312_1_guard_height's question, graded on its own.
+        return [_na(cid, "no guard or guard wall in this plan; whether an edge needs one is "
+                         "graded by code.R312_1_guard_height", (), code)]
     out: list[Finding] = []
     for wall in guard_walls:
         # "Masonry" was the only kind of guard wall this house had when the branch was

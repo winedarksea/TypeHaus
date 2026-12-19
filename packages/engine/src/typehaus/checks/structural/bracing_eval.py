@@ -6,10 +6,11 @@ disagree about what the line needs.
 
 **Where the numbers come from, measured, never authored.** The story location is derived
 (how many braced stories stand above this one in the same building); the wall height is the
-line's own plates; the eave-to-ridge height is the ridge above the TOP OF THE TOPMOST
-BRACED STORY'S WALL, not the roof's own eave, because everything between that plate and the
-ridge is wind area the top story's bracing carries (decision #79 — catlin's habitable attic
-is not a story, and its gable walls ride this factor); the line spacing is the distance to
+line's own plates; the eave-to-ridge height is the ridge above the roof's eave-bearing
+plate, or above the TOP OF THE TOPMOST BRACED STORY'S WALL where that is lower, because
+everything between that plate and the ridge is wind area the top story's bracing carries
+(decision #79 — catlin's habitable attic is not a story, and its gable walls ride this
+factor); a raked gable plate is never the datum; the line spacing is the distance to
 the parallel lines beside it; the number of lines is counted per plan direction.
 
 **A factor not taken is printed with its reason.** The 0.80 hold-down credit is an
@@ -367,28 +368,39 @@ def _offset(line: BracedWallLine) -> float:
 
 
 def _eave_to_ridge_ft(model, storey: str) -> float | None:
-    """Ridge above the top of the topmost braced storey's wall, for this building.
+    """Ridge above the LOWER of the eave-bearing plate and the topmost braced storey's wall.
 
-    Measured from the WALL, not from the roof's own eave: at catlin the habitable attic
-    stands 10 ft of gable wall and 9 ft of roof above the second storey's top plate, and all
-    of it is wind area that the second storey's bracing carries.
+    Item 2 reads "roof eave-to-ridge height", so the datum is the plate the roof's eave
+    bears on (``Roof.bearing_refs``). Never higher than the top braced storey's wall: at
+    catlin the habitable attic stands 10 ft of gable wall above the second storey's plate,
+    and all of it is wind area that storey's bracing carries (decision #79). Never the
+    highest plate on that storey either: a Cape's raked gable plate climbs to the ridge.
     """
     here = model.plan.storey(storey)
     if here is None:
         return None
     building = here.building
     storey_tags = {s.tag for s in model.plan.storeys if s.building == building}
-    ridges = [roof.ridge_z_m for roof in model.roofs if roof.storey in storey_tags]
-    if not ridges:
+    roofs = [roof for roof in model.roofs if roof.storey in storey_tags]
+    if not roofs:
         return None
+    roof = max(roofs, key=lambda r: r.ridge_z_m)
     stack = braced_storeys(model, building)
-    tops = []
-    for wall in model.walls:
-        if wall.storey != (stack[-1] if stack else storey):
-            continue
-        plates = [m for m in wall.members if m.category == "plate"]
-        if plates:
-            tops.append(max(m.z1_m for m in plates))
+    top_storey = stack[-1] if stack else storey
+    tops = [_plate_top(wall) for wall in model.walls if wall.storey == top_storey]
+    tops = [t for t in tops if t is not None]
     if not tops:
         return None
-    return (max(ridges) - max(tops)) / M_PER_IN / 12.0
+    datum = max(tops)
+    authored = model.plan.by_tag(roof.tag)
+    bearing = set(getattr(authored, "bearing_refs", ()) or ())
+    eaves = [_plate_top(wall) for wall in model.walls if wall.tag in bearing]
+    eaves = [t for t in eaves if t is not None]
+    if eaves:
+        datum = min(datum, min(eaves))
+    return (roof.ridge_z_m - datum) / M_PER_IN / 12.0
+
+
+def _plate_top(wall) -> float | None:
+    plates = [m for m in wall.members if m.category == "plate"]
+    return max(m.z1_m for m in plates) if plates else None

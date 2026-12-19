@@ -79,6 +79,7 @@ from typehaus.library.assemblies.structural import (
     FOOTING_STONE_20,
     FROST_WING_XPS_1IN,
     FROST_WING_XPS_2IN,
+    POST_DFL_NO2,
     POST_KDAT,
     RETAINING_BLOCK_12,
 )
@@ -125,6 +126,7 @@ ALL_ASSEMBLIES: tuple[Assembly, ...] = (
     FOOTING_STONE_20,
     FROST_WING_XPS_1IN,
     FROST_WING_XPS_2IN,
+    POST_DFL_NO2,
     POST_KDAT,
     RETAINING_BLOCK_12,
     *HALF_PARTITIONS,
@@ -143,6 +145,7 @@ __all__ = [
     "FOOTING_STONE_20",
     "BEAM_LVL",
     "BEAM_KDAT",
+    "POST_DFL_NO2",
     "POST_KDAT",
     "BEAM_GLULAM_TREATED",
     "BEAM_GLULAM_TREATED_DF",

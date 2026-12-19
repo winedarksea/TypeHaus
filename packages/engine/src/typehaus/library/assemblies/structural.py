@@ -50,6 +50,15 @@ POST_KDAT = Assembly(
     ),
     source="6x6 kiln-dried-after-treatment post, ground-contact rated (AWPA U1 UC4B)",
 )
+POST_DFL_NO2 = Assembly(
+    tag="POST_DFL_NO2",
+    layers=(
+        Layer(name="dfl-post", material_ref="df-l-no2", thickness=inch(5.5),
+              function=LayerFunction.STRUCTURE),
+    ),
+    source="6x6 Douglas fir-larch No. 2 Posts and Timbers, grade-stamped, untreated; "
+           "dry interior service only (NDS 2018 Supplement Table 4D)",
+)
 RETAINING_BLOCK_12 = Assembly(
     tag="RETAINING_BLOCK_12",
     layers=(

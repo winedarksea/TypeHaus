@@ -259,6 +259,10 @@ https://www.buildsite.com/pdf/owenscorning/Raft-R-mate-Attic-Rafter-Vents-Produc
 - Text: "can be split in half for 16-inch o.c. rafter spacing." **No half-width NFA is published.**
 - Fallback: 22.3 / 2 = 11.15 in² per bay is arithmetic, not a maker value. Mark it a house
   standard. The sheet's own channel depth (1.5") is the thing to hold.
+- **Superseded 2026-12-19:** the starter uses Brentwood AccuVent (Original, ACBP11754),
+  1.5" deep x 14.5" x 41" for 16" o.c., "Airflow 15.5 sq/in" — READ,
+  https://www.brentwoodindustries.com/product-categories/accuvent. The half Raft-R-Mate left
+  intake at 0.93x the ridge (`cape_basis.md` §6).
 
 **2. Shingle ridge vent >= 18 in²/LF** — READ (data sheet 403s; two other copies read).
 - GAF Cobra Rigid Vent 3: "published net free ventilation area (NFVA) of 18 in / lineal foot."

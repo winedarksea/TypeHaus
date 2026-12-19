@@ -158,6 +158,9 @@ def _shoelace(ring: list[tuple[float, float]]) -> float:
     return total / 2.0
 
 
+_NO_DECK = "no floor system in this plan is a deck (FloorSystem.service), so R507 has none"
+
+
 def _decks(ctx: CheckContext) -> list[_Deck]:
     """Every authored deck that actually resolved, paired with its resolved floor."""
     by_tag = {f.tag: f for f in ctx.model.floors}
@@ -555,7 +558,7 @@ def deck_post_size(ctx: CheckContext) -> list[Finding]:
     """Deck posts vs. IRC R507.4: maximum height by post size (tributary area is reported)."""
     decks = _decks(ctx)
     if not decks:
-        return []  # no exterior deck — R507 does not apply
+        return [not_applicable("structural.deck_post_size", _NO_DECK, code="IRC R507.4")]
     out: list[Finding] = []
     for deck in decks:
         posts = _deck_posts(ctx, deck)
@@ -934,7 +937,7 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
     """
     decks = _decks(ctx)
     if not decks:
-        return []  # no exterior deck — R507 does not apply
+        return [not_applicable("structural.deck_footing_size", _NO_DECK, code="IRC R507.3.1")]
     soil_psf = site_soil_bearing_psf(ctx.plan, ctx.profile) if ctx.plan is not None else None
     if soil_psf is None:
         return [_unknown("structural.deck_footing_size",

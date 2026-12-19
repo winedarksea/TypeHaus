@@ -71,6 +71,13 @@ ROWS: tuple[ItemRow, ...] = (
             "no KDAT post in this plan carries a roof header",
             "KDAT roof post (column, cap, base, anchor)",
             ("AWC NDS 2018 §3.7", "ICC-ES ESR-2604", "ACI 318-19 Ch. 17")),
+    ItemRow("ridge_post", "ridge_post",
+            "A sawn wood post under a ridge beam: dry-service column stability at its grade.",
+            "the ridge post's axial capacity at its authored species and grade",
+            "AWC NDS 2018 §3.7.1; NDS Supplement Table 4D",
+            "no sawn wood post in this plan carries a ridge beam",
+            "Wood ridge post (column stability)",
+            ("AWC NDS 2018 §3.7.1", "NDS 2018 Supplement Table 4D")),
     ItemRow("veneer_beam", "veneer_beam",
             "A cast beam carrying a masonry wythe between two walls.",
             "a cast beam carrying a masonry wythe — flexure, shear, torsion, "

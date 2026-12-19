@@ -94,9 +94,12 @@ FOOTINGS = [
             assembly="FOOTING_CAPILLARY_COAT"),
     Footing(uid="GGZXK738FD", tag="FT-B-W", under="W-B-W", width=inch(20), depth=inch(8), offset=inch(4),
             assembly="FOOTING_CAPILLARY_COAT"),
-    Footing(uid="Y8175TP336", tag="FT-B-STR-S", under="W-B-STR-S", width=inch(24), depth=inch(10),
+    # BM-MAIN and both ridge posts land on W-B-STR-S: girder_footing/FT-B-STR-S grades it at
+    # 1,500 psf (notes/cape_basis.md §3). 18" keeps the plain strip's projection under T.
+    Footing(uid="Y8175TP336", tag="FT-B-STR-S", under="W-B-STR-S", width=inch(40), depth=inch(18),
             center_on="wall"),
-    Footing(uid="PP4Z389Z1T", tag="FT-B-STR-N", under="W-B-STR-N", width=inch(16), depth=inch(8),
+    # The stair wall carries no girder: Table R403.1(1) at 1,500 psf asks 19" x 6".
+    Footing(uid="PP4Z389Z1T", tag="FT-B-STR-N", under="W-B-STR-N", width=inch(20), depth=inch(9),
             center_on="wall"),
 ]
 

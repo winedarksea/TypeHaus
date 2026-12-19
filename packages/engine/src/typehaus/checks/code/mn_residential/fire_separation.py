@@ -12,7 +12,7 @@ forever over a garage the code does not reach.
 
 from __future__ import annotations
 
-from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import SLEEPING_OCCUPANCIES, DuctSystem, Occupancy
@@ -111,6 +111,10 @@ def garage_separation(ctx: CheckContext) -> list[Finding]:
     garages = [room for room in ctx.model.rooms
                if room.occupancy == Occupancy.GARAGE.value and len(room.clear_face) >= 3]
     if not garages:
+        # Earned only where every room names its use: an unnamed room could be the garage.
+        if ctx.model.rooms and all(room.occupancy for room in ctx.model.rooms):
+            return [_na(cid, f"no room in this plan is a garage (all {len(ctx.model.rooms)} "
+                             "rooms name their occupancy)", (), code)]
         return [_unknown(cid, "no garage modeled, so no separation requirement applies",
                          (), code)]
     # ** ON THE GARAGE'S OWN STOREY, AND THAT IS NOT A SHORTCUT. ** `_separating_walls` is a

@@ -78,8 +78,9 @@ DORMERS = [
 ]
 
 # The shingle installation (decisions 21-25); maker reads in notes/sources_makers.md.
-# Baffle NFA: OC Raft-R-Mate PDS 102899-I gives 22.3 in2 per 22-1/2" vent; halved for 16" o.c.
-# (the half-vent NFA is unpublished, so half is a house standard).
+# Baffle: Brentwood AccuVent ACBP11754, 1-1/2" x 14-1/2" for 16" o.c., 15.5 in2 airflow
+# (brentwoodindustries.com AccuVent table). The 14.3 in2 soffit share then governs each bay:
+# 2 x 14.3 = 28.6 in2 of intake per bay against 24.0 of ridge (Cape decision 20).
 ROOFING = [
     RoofingStandard(
         uid="8KZRPQRWNZ", tag="ROOFING-STANDARD",
@@ -88,7 +89,7 @@ ROOFING = [
         ridge_vent_material="shingle-ridge-vent",
         nail_material="roofing-nail-galvanized",
         ridge_vent_nfa_in2_per_ft=18.0,
-        baffle_nfa_in2_per_bay=11.15,
+        baffle_nfa_in2_per_bay=15.5,
         apron_wall_leg=inch(5),
         apron_roof_leg=inch(4),
         flashing_material="aluminum-coil-prefinished",
@@ -101,8 +102,10 @@ ROOFING = [
 ]
 
 # Dropped ridge in three segments, each read off TJ-9000 (07/2026) p.14, "2.0E Microllam LVL:
-# Roof - Snow 115% (PLF)", span centre to centre of bearing. Demand: 13' of roof at 35 psf
-# snow + 15 psf dead = 650 plf.
+# Roof - Snow 115% (PLF)", span centre to centre of bearing. The demand is derived
+# (structural.ridge_published_span): D 15 + S 35 psf over 14.33' of plan to the eave tails =
+# 717 plf. That bounds the assembly's own weight, 11.3 psf per sloped sf = 16.0 psf in plan,
+# over the 13' the ridge really carries plus 12 plf of beam: 675 plf (notes/cape_basis.md §3).
 _TJ9000 = "Weyerhaeuser TJ-9000 Trus Joist Beam, Header and Column Specifier's Guide (July 2026)"
 BEAMS = [
     Beam(uid="N5M3S1DQNQ", tag="BM-RIDGE-W", start_node="N-2WR", end_node="N-2RC", size="2-1.75x11.875 LVL",
@@ -131,11 +134,12 @@ BEAMS = [
              condition="uniform load; lateral support at bearings and at 24\" o.c. (the rafters); min. end bearing 2.6\"")),
 ]
 
-# 6x6 posts stand on the upper deck, up to the ridge beam's soffit: in the gables' 2x6 line,
-# and cased proud of the 2x4 partitions. Each gives every segment end 2-3/4" of bearing.
+# 6x6 DF-L No. 2 posts stand on the upper deck, up to the ridge beam's soffit: in the gables'
+# 2x6 line, and cased proud of the 2x4 partitions. Each gives every segment end 2-3/4" of
+# bearing. ridge_post/<tag> grades them at that grade (NDS Table 4D).
 POSTS = [
-    Post(uid="X8DTJD0W94", tag="PO-RIDGE-W", position=pt(inch(2.75), ft(13)), size="6x6", supported_by="FS-UPPER", within_wall="W-204"),
-    Post(uid="KMHQSQ5F02", tag="PO-RIDGE-CW", position=pt(ft(11, 4), ft(13)), size="6x6", supported_by="FS-UPPER", within_wall="W-210"),
-    Post(uid="4F3MWGXY9M", tag="PO-RIDGE-CE", position=pt(ft(24, 8), ft(13)), size="6x6", supported_by="FS-UPPER", within_wall="W-212"),
-    Post(uid="NF77Y1MEW9", tag="PO-RIDGE-E", position=pt(inch(429.25), ft(13)), size="6x6", supported_by="FS-UPPER", within_wall="W-202"),
+    Post(uid="X8DTJD0W94", tag="PO-RIDGE-W", position=pt(inch(2.75), ft(13)), size="6x6", assembly="POST_DFL_NO2", supported_by="FS-UPPER", within_wall="W-204"),
+    Post(uid="KMHQSQ5F02", tag="PO-RIDGE-CW", position=pt(ft(11, 4), ft(13)), size="6x6", assembly="POST_DFL_NO2", supported_by="FS-UPPER", within_wall="W-210"),
+    Post(uid="4F3MWGXY9M", tag="PO-RIDGE-CE", position=pt(ft(24, 8), ft(13)), size="6x6", assembly="POST_DFL_NO2", supported_by="FS-UPPER", within_wall="W-212"),
+    Post(uid="NF77Y1MEW9", tag="PO-RIDGE-E", position=pt(inch(429.25), ft(13)), size="6x6", assembly="POST_DFL_NO2", supported_by="FS-UPPER", within_wall="W-202"),
 ]

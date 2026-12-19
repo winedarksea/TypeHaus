@@ -112,12 +112,25 @@ def _brace_axial_per_unit_shear(post_height_ft: float, leg_ft: float) -> float |
 # --- the check ----------------------------------------------------------------------------
 
 
+def _freestanding_possible(ctx: CheckContext) -> bool:
+    """A deck, or a post not standing inside a wall of the building, could be freestanding."""
+    from typehaus.model.floors import FloorSystem
+
+    return any((isinstance(e, FloorSystem) and e.service == "deck")
+               or (isinstance(e, Post) and not e.within_wall)
+               for e in ctx.plan.all_elements())
+
+
 @check(Tier.STRUCTURAL, _CID)
 def lateral_racking(ctx: CheckContext) -> list[Finding]:
     """One finding per braced direction, plus one for the unbraced posts and one for the rail."""
     braces = [e for e in ctx.plan.all_elements() if isinstance(e, KneeBrace)]
     if not braces:
-        return _grade_moment_columns(ctx)
+        moments = _grade_moment_columns(ctx)
+        if moments or _freestanding_possible(ctx):
+            return moments
+        return [not_applicable(_CID, "no knee brace, no moment column, no deck and no post "
+                                     "outside a wall: no freestanding structure to rack")]
 
     # ** THE MOMENT ARM RUNS WHETHER OR NOT SOME OTHER STRUCTURE IS BRACED. ** Until
     # 2026-09-11 one brace anywhere in the plan sent this function down the braced path and

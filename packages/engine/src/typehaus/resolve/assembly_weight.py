@@ -55,7 +55,8 @@ def dead_load_plf(ctx: Any, wall: Any, height_m: float) -> float | None:
     # Slot regions share a depth, but each contributes its own height and mass.
     layers = wall.body_layers() if hasattr(wall, "body_layers") else wall.depth_layers()
     for layer in layers:
-        if layer.function in (LayerFunction.AIRGAP.value, "air_gap"):
+        # A coating takes no depth (resolve/coatings.py), so it weighs nothing here.
+        if layer.function in (LayerFunction.AIRGAP.value, "air_gap") or layer.thickness_m <= 0:
             continue
         layer_height = height_m
         if getattr(layer, "z0_m", None) is not None or getattr(layer, "z1_m", None) is not None:
