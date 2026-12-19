@@ -193,7 +193,9 @@ def _components(m3d, solid, settings: PrintSettings) -> tuple[list, list[float],
             groups[0].append(part)
         else:
             groups.append([part])
-    objects = [m3d.Manifold.compose(group) if len(group) > 1 else group[0] for group in groups]
+    # Decomposed parts are disjoint, so their union is the old compose (gone in manifold3d 4).
+    objects = [m3d.Manifold.batch_boolean(group, m3d.OpType.Add) if len(group) > 1 else group[0]
+               for group in groups]
     return objects, islands, [len(group) for group in groups]
 
 

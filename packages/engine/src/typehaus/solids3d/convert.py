@@ -1,7 +1,8 @@
 """Geometry IR -> manifold3d solids.
 
 Two pitfalls shape this module. IR ring winding is not normalised, so a flat ``GPrism`` is
-filled NonZero (either winding fills) less the union of its voids, each filled on its own;
+wound counter-clockwise before filling (either winding fills) less the union of its voids,
+each filled on its own;
 and every ring-pair solid (``GBox``, ``GSweep``, a raked ``GPrism``) is oriented by its
 signed volume.
 A ``GMesh`` is taken exactly as authored and never re-oriented: an inverted mesh comes back
@@ -72,16 +73,25 @@ def union(manifolds: Iterable):
 def _flat_prism(m3d, ring: Sequence, voids: Sequence, z0: float, z1: float):
     if z1 - z0 <= 0:
         return m3d.Manifold()
-    section = m3d.CrossSection([list(ring)], m3d.FillRule.NonZero)
+    section = m3d.CrossSection([_positive(ring)])
     if voids:
         section = section - _holes(m3d, voids)
     return section.extrude(z1 - z0).translate((0.0, 0.0, z0))
 
 
+def _positive(ring: Sequence) -> list:
+    """The ring wound counter-clockwise: a CrossSection fills by the Positive rule
+    (manifold3d 4 dropped FillRule), so a clockwise ring would come out empty."""
+    pts = [tuple(p[:2]) for p in ring]
+    nxt = pts[1:] + pts[:1]
+    area2 = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, nxt, strict=True))
+    return pts[::-1] if area2 < 0 else pts
+
+
 def _holes(m3d, voids: Sequence):
     """The union of the voids, each filled on its own: two overlapping voids wound opposite
-    ways would cancel to winding 0 in one NonZero section, and their overlap stay solid."""
-    sections = [m3d.CrossSection([list(void)], m3d.FillRule.NonZero) for void in voids]
+    ways would cancel to winding 0 in one section, and their overlap stay solid."""
+    sections = [m3d.CrossSection([_positive(void)]) for void in voids]
     if len(sections) == 1:
         return sections[0]
     return m3d.CrossSection.batch_boolean(sections, m3d.OpType.Add)
@@ -93,8 +103,8 @@ def mesh_manifold(positions: Sequence[Vec3], triangles: Sequence[tuple[int, int,
     if not triangles:
         return m3d.Manifold()
     mesh = m3d.Mesh64(vert_properties=np.asarray(positions, dtype=np.float64),
-                      tri_verts=np.asarray(triangles, dtype=np.uint32))
-    mesh.merge()
+                      tri_verts=np.asarray(triangles, dtype=np.uint64))
+    mesh = mesh.merge()
     return m3d.Manifold(mesh)
 
 
@@ -113,8 +123,8 @@ def ring_pair_manifold(bottom: Sequence[Vec3], top: Sequence[Vec3]):
     if signed_volume(positions, triangles) < 0:
         triangles = [(a, c, b) for a, b, c in triangles]
     mesh = m3d.Mesh64(vert_properties=np.asarray(positions, dtype=np.float64),
-                      tri_verts=np.asarray(triangles, dtype=np.uint32))
-    mesh.merge()
+                      tri_verts=np.asarray(triangles, dtype=np.uint64))
+    mesh = mesh.merge()
     return m3d.Manifold(mesh)
 
 

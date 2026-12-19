@@ -36,7 +36,7 @@ def _objects(path):
         faces = np.array(re.findall(r'v1="(\d+)" v2="(\d+)" v3="(\d+)"', triangles),
                          dtype=np.uint32)
         mesh = m3d.Mesh64(vert_properties=points, tri_verts=faces)
-        mesh.merge()
+        mesh = mesh.merge()
         yield name, m3d.Manifold(mesh)
 
 

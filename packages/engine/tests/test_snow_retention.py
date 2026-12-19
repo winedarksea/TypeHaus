@@ -158,12 +158,13 @@ def test_longer_run_draws_included_splice_without_buying_it_twice():
     assert len(layout.segments) == 2
     splices = [s for s in model.solids if "SPLICE-" in s.tag]
     assert len(splices) == 1
+    m3d = pytest.importorskip("manifold3d")
     from typehaus.solids3d.convert import to_manifold
 
     for solid in model.solids:
         manifold = to_manifold(solid.body_mesh)
         assert manifold.volume() > 0
-        assert str(manifold.status()) == "Error.NoError"
+        assert manifold.status() == m3d.Error.NoError
     rows = snow_retention_rows(model)
     stock = next(r for r in rows if r["part_number"] == "ColorGard 2.0 Unpunched")
     assert stock["count"] == 2 and "1 splices used" in stock["basis"]
