@@ -51,7 +51,7 @@ def test_structural_silent_checks_earn_na():
 
 
 _PLUMBING = [
-    ("typehaus.checks.mep.plumbing_concrete", "sleeve_alignment"),
+    ("typehaus.checks.mep.sleeve_fixtures", "sleeve_alignment"),
     ("typehaus.checks.mep.plumbing_concrete", "under_slab_burial"),
     ("typehaus.checks.mep.plumbing_concrete", "footing_clearance"),
     ("typehaus.checks.mep.plumbing_concrete", "sewer_exit_invert"),

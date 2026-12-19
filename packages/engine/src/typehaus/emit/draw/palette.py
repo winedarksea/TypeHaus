@@ -77,6 +77,7 @@ CONTROL_COLOR: dict[str, str] = {
     "water": "#2980b9",
     "vapor": "#8e44ad",
     "thermal": "#e67e22",
+    "drainage": "#16a085",
 }
 
 

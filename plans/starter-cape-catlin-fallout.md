@@ -264,3 +264,19 @@ policy rows, hosted-add routing in the coordinator). `git diff --stat houses/cat
 - Still red on catlin's accepted 5 FAILs (slow, not retargeted, they pin catlin by design):
   `test_cli_check_output::test_catlin_has_no_unsuppressed_failures` and
   `::test_no_suppress_lifts_the_house_suppressions_and_writes_nothing` (`quiet["fail"] == 0`).
+
+## Final full run (2026-12-19, HEAD after 752c799e1): red catlin tests
+
+Every one fails only on catlin reds logged above — the Minn. R. 1309.0702 vapour-retarder FAILs on
+EXT_2X6 / EXT_2X6_BOARD_BATTEN / EXT_2X6_LP_PANEL (W1), the R502.4 `parallel_wall_support` FAILs on
+W-M-HS3/HS4 under FS-M-STAIR (W3), and the R401.3 lot-drainage UNKNOWN at (1.5', 55.0') (W4-C):
+- `test_cli_check_output::test_catlin_has_no_unsuppressed_failures`, `::test_no_suppress_lifts_the_house_suppressions_and_writes_nothing`
+- `test_calc_package::test_draft_gate_opens_but_sealed_gate_still_requires_the_register` (permit gate)
+- `test_catlin_contract_m3::test_catlin_permit_checklist_opens_with_the_completed_canopy_attachments` (permit gate)
+- `test_sheet_manifest::test_haus_print_writes_the_manifest_beside_the_pdf` (permit gate)
+- `test_catlin_east_post_variants::test_the_variant_has_no_check_failures[cast|kdat|steel]`
+- `test_court_face_variants::test_the_brick_variant_has_no_check_failures`
+- `test_catlin_bath2_shower::test_center_drain_has_a_vented_sloped_connected_branch` (parallel_wall_support)
+
+`test_header_spans::test_a_stair_ledger_is_a_strip_and_the_stack_reads_a_line_load` was re-pinned to
+the D-B-GYM walls-above change logged under W6-C (D 1,098 → 1,075 plf).
