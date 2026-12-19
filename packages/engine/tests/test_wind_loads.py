@@ -38,16 +38,30 @@ def _site(**overrides) -> Site:
 
 
 def test_a_silent_site_carries_no_wind_basis():
-    """The starter house authors none of the three, and that must stay a legal Site.
+    """A Site that authors none of the three is still legal.
 
     Every consumer degrades to UNKNOWN off this. If the fields were required, adding them
-    would have been a breaking change to every house in the world that is not catlin.
+    would have been a breaking change to every house that has not stated its basis.
     """
     site = _site()
     assert site.design_wind_speed_mph is None
     assert site.wind_exposure is None
     assert site.risk_category is None
     assert wind_basis(site) is None
+
+
+def test_the_starter_states_the_cape_design_basis():
+    """Cape decision 12: V_ult 115 mph (Minn. R. 1309.0301), Exposure B, Risk Category II."""
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[3] / "houses/starter/plan/site.py"
+    spec = importlib.util.spec_from_file_location("_starter_site", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    basis = wind_basis(module.SITE)
+    assert basis is not None
+    assert basis.describe() == "V_ult = 115 mph, Exposure B, Risk Category II"
 
 
 def test_an_authored_site_round_trips_all_three():

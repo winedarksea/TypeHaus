@@ -3,8 +3,10 @@
 jurisdiction = "mn-2020"
 
 [envelope]
-window_u = 0.25
-ach50 = 1.0
+# Decision 38: Andersen 100 Series, Low-E, U 0.28 (code limit 0.32).
+window_u = 0.28
+# Design blower-door target: under N1102.4.1.2's 3.0 and MN's R402.2.8 2.6 (cape_open_reads 2).
+ach50 = 2.5
 # LBL height correction for the infiltration divisor N (base x height x shielding). Two
 # storeys, which is a reading of this house's own storey list, not a judgement about it.
 # Shielding is not stated — no `Site.wind_exposure` here, and a template has no business
@@ -24,3 +26,11 @@ system = "imperial"
 # 3" drain (3 1/2" OD) through a plate or subfloor without a drawing. A riser ON a member
 # still FAILs at any size (mep.riser_through_deck).
 max_undrawn_deck_hole_in = 4.0
+
+[checks]
+suppress = [
+  # The template ships a placeholder parcel (site.py `parcel_basis="placeholder"`): there is
+  # no lot to survey. A house made from it replaces the ring with its certified survey and
+  # deletes this line. Nothing else is suppressed; `haus check --no-suppress` shows this alone.
+  "code.site_parcel_is_surveyed",
+]

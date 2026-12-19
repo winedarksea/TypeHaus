@@ -279,8 +279,8 @@ deliverable does not get restacked as a side effect.
 
 `haus check` exits 1 on any FAIL, not only on an ERROR — `--exit-on error` is the older,
 looser gate, and `scripts/verify.sh` does **not** use it on catlin: the reference house is
-held to a clean report, 0 FAIL. See `houses/starter/CLAUDE.md` for the one house that
-*does* carry deliberate reds, and why a template is the right place for them.
+held to a clean report, 0 FAIL. So is `houses/starter`; its one suppression is the placeholder
+parcel's survey line (`--no-suppress` shows it), which a new house closes with its survey.
 
 ## Engineering, and the two gates
 

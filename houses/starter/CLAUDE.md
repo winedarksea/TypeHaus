@@ -30,40 +30,27 @@ haus ls --summary       # compact whole-plan digest to re-orient a fresh session
 After any spatial edit, **render and look** — spatial judgment ("the hallway is awkward")
 joins the text findings. After assembly edits, `haus explain <ASM> --card`.
 
-## The four `advisory.control_continuity` FAILs are ACCEPTED — do not "fix" them
+## Held to a clean report
 
-`haus check .` reports four of them, one per exterior wall, all reading *"control-layer
-continuity not declared across `storey_stack:rim:HOUSE_WALL_2X6_ZIP_VINYL`"* on
-`W-101/W-201`, `W-102/W-202`, `W-103/W-203`, `W-104/W-204B`. They are the rim band where the
-main-storey wall meets the second-storey wall, and the check is asking a real question: does
-the air/water control layer carry across that joint, and *has somebody said so*.
+`haus check .` exits 0: no FAIL. `haus check . --no-suppress` shows exactly one,
+`code.site_parcel_is_surveyed`. It is suppressed in `preferences.toml` because the template
+ships a placeholder parcel; a house made from it replaces the ring with its certified survey
+and deletes that line. Suppress nothing else. A new red is a real finding: fix the plan or the
+check, never silence it.
 
-**Accepted, deliberately, and recorded here because `scripts/verify.sh` runs the check
-plugin against this house** — so anyone who touches the transition catalog will see these
-four and be tempted to make them go away.
-
-- The answer is a `Transition`, and a transition is a **detail decision about a specific
-  building**. The starter is a template: four walls, two storeys, one assembly, no site
-  data. Authoring a rim-band detail here would ship an opinion about flashing and air
-  sealing to every house `haus new` creates, which is the opposite of a template's job.
-- It is an ADVISORY finding, not a code one. `haus check` exits 1 on any FAIL, so the
-  starter's check run is red by design; the reference house `houses/catlin` is the one held
-  to a clean gate.
-- **The right time to close them is in a real house**, by authoring the transition the
-  builder actually details. Catlin does exactly that — see its `plan/transitions.py`.
-- Same reasoning covers the starter's other reds (`integrity.condition_coverage`,
-  `mep.ventilation_distribution`): a template is a *shape*, not a buildable design. Its
-  windows and doors sit centred on the 16" stud module (the dormer's pair each on its gable
-  half's middle stud line). Do not tune the starter to a clean report; tune it to be the
-  smallest thing that loads.
-- **`electrical.*` is green.** `plan/mep.py` has to carry ED-RADON-FAN-JB (MN Rules
-  1303.2402 subpart 6), and `electrical.room_lighting` / `electrical.receptacle_spacing`
-  both gate on "does this plan model electrical at all" — so that mandatory box would flip
-  them from *not modeled* to *modeled and incomplete* without more. `plan/electrical*.py` +
-  `plan/circuits.py` are the smallest honest answer: one basement panel, the NEC 210.11
-  circuits, a light + switch in each room 210.70 names, three-way stair lights (R303.7),
-  and NEC 210.52 receptacles on their wall lines. Unlike a
-  rim-band flashing detail, none of that is an opinion about a specific building.
+- **Transitions.** The manifest imports `library/transitions/generic.py`'s
+  `GENERIC_TRANSITIONS`, an opt-in catalog that catlin does not use. It declares every
+  junction between the library assemblies here: the rim band, the openings, the wall to the
+  foundation, the wall to the roof, and the dormer cheek and apron. It stars the ones a permit
+  set details. A house that changes assemblies authors its own rows for the new junctions.
+- **Electrical** is the smallest honest set:
+  - one basement panel and the NEC 210.11 circuits;
+  - a light and a switch in each room 210.70 names, with three-way stair lights (R303.7);
+  - NEC 210.52 receptacles;
+  - ED-RADON-FAN-JB in the attic (Minn. R. 1303.2402 subp. 6).
+- **Hand-worked numbers** are in `notes/cape_basis.md`: stairs, R305 areas, the ridge load
+  path, valleys, venting, the CFA, makeup air, terminations, DFU and bracing. Re-work a
+  section there when you change what it reads.
 
 ## P6 mechanicals: placed and routed
 
@@ -80,7 +67,7 @@ dormer windows clears IMC 501.3.1's 3 ft. Bath 2's fan blows out the dormer gabl
 hood goes up into FS-UPPER and out the rim. The sump pumps out through the rim (`PR-B-SUMP-DIS`),
 with a battery-backup pump as its fallback. Open UNKNOWNs a template keeps: no per-register
 `design_cfm` (no Manual J/D), schematic lineset port stations, no basement floor drain or washer
-standpipe.
+standpipe (UNKNOWN is attention, not a red).
 
 ## Vinyl trims itself from the siding's kit
 

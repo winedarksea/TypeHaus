@@ -281,7 +281,7 @@ BEAMS = [
          bearing_refs=("W-B-W", "W-B-E", "W-B-STR-S")),
 ]
 
-# 15 risers of 7 5/16" main -> upper; 14 of 7 1/2" basement -> main. Both climb west, the
+# 15 risers of 7.36" main -> upper; 14 of 7.59" basement -> main (notes/cape_basis.md §1). Both climb west, the
 # basement flight directly under the main one; both heads land at x=14'-6 3/8", 36" from
 # the core's west partition (the R311.7.6 landing).
 STAIRS = [
