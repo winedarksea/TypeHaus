@@ -339,23 +339,27 @@ inlet within 10 ft. Grade is −24". Terminals are at +6", so **30" over grade**
 |---|---|---|---|---|
 | FURN-EX | W-101W, x = 100" | WIN-101 jamb x = 77.5", sill +32" | 21" beside (edge) | 9" (maker 12") ✓ |
 | FURN-IN | W-101W, x = 112" | D-101 jamb x = 156.9" | 43" | — ✓ |
-| WH-EX | W-104S, y = 11" | WIN-102 jamb y = 62.5" | **50" beside** | 48" ✓ |
-| WH-EX | | WIN-101 (50.5", 0) | √(50.5² + 11²) = 51.7" | 48" ✓ |
+| WH-EX | W-104S, y = 140" (16" from the N corner) | WIN-102 far jamb y = 89.5" | **50.5" beside** | 48" ✓ |
+| WH-EX | | WIN-101 (50.5", 0) | √(50.5² + 140²) = 148.8" | 48" ✓ |
 | Dryer hood | W-101, x = 272" | WIN-105 jamb x = 346.5" | 74" | 36" (IMC 501.3.1) ✓ |
 | ERV-EA | W-101, x = 264" | D-101 jamb x = 195" | 69" | 36" ✓ |
 
 Two flags the engine passes:
 
-- **WH-EX to FURN-IN is √(112² + 11²) = 112.5" = 9.4 ft, at the same height.** IFGC 503.8
-  item 3 wants the WH terminal 3 ft *above* a "forced air inlet" within 10 ft. The engine
-  reads a burner's combustion-air intake as not one. That reading is defensible: the furnace
-  intake is not a building air inlet. But Rheem's and Goodman's manuals (UNREAD,
-  `cape_open_reads.md` §11) may set their own appliance-to-appliance distance. Moving the WH
-  terminal 7" north on W-104S ends the question.
-- **ERV intake height.** EQ-M-HOOD-ERV-OA's base is at +8" (**32" over grade**). Its centre,
-  at +13", is 37". The engine's "37" ≥ 36"" reads the centre. A hood's opening faces down at
-  its base, where drifting snow reaches it. Read to the opening, the hood is 4" short: raise
-  it to +12".
+- **WH-EX to FURN-IN was √(112² + 11²) = 112.5" = 9.4 ft, at the same height.** IFGC 503.8
+  item 3 puts the WH terminal 3 ft *above* a "forced air inlet" within 10 ft. The engine reads
+  a burner's combustion-air intake as not one, but the 10 ft line is the safe reading, so the
+  terminal moved. The earlier "7" north" figure was wrong: at y = 18" the distance is still
+  9.45 ft. The clear 10 ft line needs y ≥ 43", and the window jamb holds the wall's south
+  stretch to 14.5", so the terminal now sits at the north end: **y = 140"**, √(112² + 140²)
+  = 179" = **14.9 ft** from FURN-IN on its wall line (the engine's centres read 15.4 ft), and 50.5" clear of
+  WIN-102's far jamb. Still 30" over grade, same height as the furnace terminals. No vent pipe
+  run is modelled for the WH, only the terminal.
+- **ERV intake height.** EQ-M-HOOD-ERV-OA's base is at +12" (**36" over grade**, the
+  opening's bottom), and its centre at +17" reads **41"**. Before, the base was at +8"
+  (32" over grade), and the engine's 37" centre hid it. The OA duct's outdoor leg is raised
+  4" to match (basement datum 122.375"). Its 2x10 sleeper became a 2x14 (13.25"), so the
+  saddle still bears on the same deck, now at a 14" invert.
 
 ## 14. DWV: fixture units and the building sewer (MN 4714 = 2018 UPC)
 

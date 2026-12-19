@@ -42,7 +42,7 @@ EXHAUST_UPPER = [
 
 HOODS_MAIN = [
     Equipment(uid="C2D4X8NTHW", tag="EQ-M-HOOD-ERV-OA", kind=EquipmentKind.DUCT_MANIFOLD, type_ref="EQ-T-HOOD-INTAKE",
-              footprint=(inch(10), inch(10)), mount=Mount(kind=MountKind.WALL, elevation=inch(8)),
+              footprint=(inch(10), inch(10)), mount=Mount(kind=MountKind.WALL, elevation=inch(12)),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-103M", face="right", distance_from_start=inch(24),
                   normal_gap=inch(0), rotation_offset=deg(0)))),

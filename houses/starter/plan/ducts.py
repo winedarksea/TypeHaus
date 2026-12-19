@@ -10,7 +10,7 @@
 # baths and the furnace room.
 # ERV (Broan B130E65RT, 115 cfm, interlocked to the blower): stale air from floor grilles in
 # the kitchen and laundry (one 6" leg, a 4" take-off), fresh air into EQ-B-RET-BOX (#125).
-# The intake leaves through the linen closet's north wall, 37" over grade; the exhaust
+# The intake leaves through the linen closet's north wall, its hood 36" over grade; the exhaust
 # through the south rim beside the dryer. The baths keep their own fans.
 # Elevations are basement-relative: ceiling board at 93", pipes at 89 7/8" and up.
 
@@ -120,11 +120,11 @@ DUCT_STANDARD = [
             DuctSupportRow(section="rectangular", max_size=inch(30), spacing=ft(10),
                            product_ref="PROD-DUCT-STRAP", width=inch(1),
                            thickness=inch(0.0336), source=_RECT),
-            # The intake leg in the linen closet sits on a 2x10 block on edge.
+            # The intake leg in the linen closet sits on a 2x14 block on edge (its invert is 14").
             DuctSupportRow(section="round", max_size=inch(10), spacing=ft(12), hanger="saddle",
                            product_ref="PROD-DUCT-STRAP", width=inch(1),
-                           thickness=inch(0.0336), sleeper=inch(9.25),
-                           source="Strap saddle over a 2x10 block on edge, house practice"),
+                           thickness=inch(0.0336), sleeper=inch(13.25),
+                           source="Strap saddle over a 2x14 block on edge, house practice"),
         ),
     ),
 ]
@@ -199,7 +199,7 @@ DUCTS_BASEMENT = [
                   pt(inch(344), inch(295.5)), pt(inch(344), inch(295.5)), pt(inch(344), inch(74)),
                   pt(inch(344), inch(74)), pt(inch(344), inch(41)), pt(inch(243), inch(41)),
                   pt(inch(243), inch(41))),
-            elevations=(inch(118.375), inch(118.375), inch(118.375), inch(87), inch(87), inch(100), inch(100),
+            elevations=(inch(122.375), inch(122.375), inch(122.375), inch(87), inch(87), inch(100), inch(100),
                         inch(83), inch(83), inch(83), inch(21.5))),
     DuctRun(uid="6C40V8ZR2P", system=DuctSystem.EXHAUST, tag="DU-B-ERV-EA", diameter=inch(6),
             material="galvanized", insulation=WRAP, design_cfm=115.0,

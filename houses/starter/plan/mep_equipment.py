@@ -67,8 +67,8 @@ MAIN_EQUIPMENT = [
               type_ref="EQ-T-GOODMAN-GLZS5BA2410A", footprint=(inch(29), inch(29)), circuit="CKT-HP",
               mount=Mount(kind=MountKind.FLOOR, elevation=inch(-22))),
     # The furnace's pair on the front wall, 12" apart, 30" over grade, clear of WIN-101 and
-    # D-101 by the maker's 12". The water heater's power-vent end is on the west wall, 4'
-    # beside both west windows.
+    # D-101 by the maker's 12". The water heater's power-vent end is on the west wall, 10'+
+    # from the furnace intake and 4' clear of WIN-102's jamb (IFGC 503.8 items 2-3).
     Equipment(uid="AD0B9ZE0MQ", tag="EQ-M-VT-FURN-EX", kind=EquipmentKind.VENT_TERMINAL,
               type_ref="EQ-T-PVC-TERMINAL-2", footprint=(inch(3), inch(4)), vent_of_ref="EQ-B-FURNACE", vent_role="exhaust",
               mount=Mount(kind=MountKind.WALL, elevation=inch(6)),
@@ -85,7 +85,7 @@ MAIN_EQUIPMENT = [
               type_ref="EQ-T-PVC-TERMINAL-2", footprint=(inch(3), inch(4)), vent_of_ref="EQ-B-WH", vent_role="exhaust",
               mount=Mount(kind=MountKind.WALL, elevation=inch(6)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-104S", face="right", distance_from_start=inch(145),
+                  wall_ref="W-104S", face="right", distance_from_start=inch(16),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 
