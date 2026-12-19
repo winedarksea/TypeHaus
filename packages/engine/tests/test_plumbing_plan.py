@@ -21,8 +21,8 @@ def starter_model(starter_dir: Path):
     return model
 
 
-def test_starter_has_no_plumbing_content(starter_model):
-    assert not any(has_plumbing_content(starter_model, s.tag) for s in starter_model.plan.storeys)
+def test_starter_basement_carries_plumbing(starter_model):
+    assert has_plumbing_content(starter_model, "basement")
 
 
 def _sleeve_count(scene) -> int:

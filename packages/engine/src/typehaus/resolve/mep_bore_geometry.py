@@ -99,6 +99,11 @@ def leg_crossings(wall: ResolvedWall, a: tuple[float, float], b: tuple[float, fl
     plan_half = max(radius_m, half_z) if a == b else radius_m
     axis = Point(a) if a == b else LineString([a, b])
     swept = axis.buffer(plan_half)
+    if a == b and abs(radius_m - half_z) > 1e-6:
+        # A rectangular riser in a wall is a stack laid in the cavity: its long side runs
+        # along the wall, its short side is what each plate and stud gives up.
+        swept = _riser_rect(wall, a, max(radius_m, half_z), min(radius_m, half_z))
+        plan_half = min(radius_m, half_z)
     out: list[MemberCut] = []
     for member in wall.members:
         if member.category not in _CUTTABLE_CATEGORIES:
@@ -153,6 +158,18 @@ def leg_crossings(wall: ResolvedWall, a: tuple[float, float], b: tuple[float, fl
                              member_height_m=top - member.z0_m,
                              spans_width=_spans_width(swept, member, section)))
     return out
+
+
+def _riser_rect(wall: ResolvedWall, at: tuple[float, float], along: float,
+                across: float) -> Any:
+    from shapely.geometry import Polygon
+
+    (x0, y0), (x1, y1) = wall.axis
+    length = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 or 1.0
+    tx, ty = (x1 - x0) / length, (y1 - y0) / length
+    return Polygon([(at[0] + s * along * tx - k * across * ty,
+                     at[1] + s * along * ty + k * across * tx)
+                    for s, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 
 
 def _spans_width(swept: Any, member: FramedMember, section: Any) -> bool:

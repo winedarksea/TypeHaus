@@ -136,8 +136,14 @@ def network_fallback(ctx: CheckContext) -> list[Finding]:
         else:
             out.append(_pass(cid, f"stone body of {len(tags)} bed(s) falls back to "
                                   f"{found[-1]} ({' -> '.join(found)})", tags))
+    backed = {e.tag: e.pump.discharge for e in ctx.model.plan.all_elements()
+              if isinstance(e, Sump) and e.pump is not None and e.pump.battery_backup}
     for tag in points:
         if tag in bodies:
+            continue
+        if tag in backed and not network.out_edges(tag, EdgeKind.OVERFLOW):
+            out.append(_pass(cid, f"{tag} falls back to its battery-backup pump, on its own "
+                                  f"check valve into the line to {backed[tag]}", (tag,)))
             continue
         reached, path, problem = network.reaches_disposal(
             tag, first_hop=EdgeKind.OVERFLOW, not_being=tag)

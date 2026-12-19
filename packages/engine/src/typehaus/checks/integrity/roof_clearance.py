@@ -56,7 +56,10 @@ _SUBJECT_CATEGORIES = frozenset({
 _NEVER_IN_AIR = frozenset({"drain_tile", "drywell", "sump", "pipe_sleeve",
                            "leader_extension", "rain_garden_media", "rain_garden_stone",
                            "area_drain", "area_drain_riser", "planting_soil",
-                           "planting_fill", "sub_slab"})
+                           "planting_fill", "sub_slab",
+                           # a hanger's rod ends on the member it hangs from by construction
+                           # (resolve/duct_supports): that member, not the rod, is the roof's
+                           "duct_support"})
 
 #: The roof's structural underside is where a *wall* stops. A duct strapped tight to the
 #: underside, or a guard scribed to it, reads a hair over on rounding alone. One inch is
@@ -144,12 +147,22 @@ def _lowest_roof_over(ctx: CheckContext, point: tuple[float, float], boxes: list
     for roof, (minx, miny, maxx, maxy) in boxes:
         if not (minx <= point[0] <= maxx and miny <= point[1] <= maxy):
             continue
-        if roof.ridge_z_m <= bottom_z:
+        if roof.ridge_z_m <= bottom_z or _in_hole(roof, point):
             continue
         underside = roof_underside_at(ctx.model, roof, point)
         if best is None or underside < best[1]:
             best = (roof, underside)
     return best
+
+
+def _in_hole(roof, point: tuple[float, float]) -> bool:
+    """Whether the point lies in a hole cut through the roof (a dormer's): the dormer's own
+    roof, not this one, is over it."""
+    from shapely.geometry import Point, Polygon
+
+    probe = Point(point)
+    return any(Polygon(ring).covers(probe) for plane in roof.planes
+               for ring in getattr(plane, "holes", ()) if len(ring) >= 3)
 
 
 @check(Tier.INTEGRITY, _CHECK_ID)

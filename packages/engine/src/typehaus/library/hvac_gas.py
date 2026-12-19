@@ -12,6 +12,7 @@ from typehaus import (
     ApplianceType,
     EquipmentType,
     HeatPumpRating,
+    PortCertainty,
     RatingBasis,
     RefrigerantLimits,
     RegisterType,
@@ -100,10 +101,12 @@ GOODMAN_GLZS5BA2410A = EquipmentType(
         for t, btuh in ((-5.0, 5670), (17.0, 13000), (47.0, 23000))),
     refrigerant_limits=RefrigerantLimits(
         max_total=ft(200), max_per_port=ft(200), max_rise_od_below=ft(80),
+        max_rise_od_above=ft(200),
         precharged_length=ft(15), charge_oz_per_ft=0.55,
         source=_TP110 + ": <= 250 ft equivalent, <= 200 ft linear; outdoor below indoor <= "
-               "80 ft; 0.55 oz/ft past 15 ft. " + _GLZS5_SPEC + ": charged for 15 ft. Rise "
-               "with the outdoor unit above is UNREAD."),
+               "80 ft; 0.55 oz/ft past 15 ft. " + _GLZS5_SPEC + ": charged for 15 ft. TP-110 "
+               "Section 3 item 2a: outdoor above, rise not restricted for single-stage units "
+               "(within the length limit). Minimum length is UNREAD."),
     ports=(_port("power", Service.POWER_240, 12, None, (1, 0, 0)),
            _port("control", Service.POWER_24, 12, None, (1, 0, 0)),
            _port("liquid", Service.REFRIGERANT_LIQUID, 6, 0.375, (1, 0, 0)),
@@ -120,7 +123,9 @@ GOODMAN_CAPTA2422B3 = EquipmentType(
     footprint=(inch(17.5), inch(21)), height=inch(22), plan_symbol="furnace", weight_lb=40,
     ports=(_port("liquid", Service.REFRIGERANT_LIQUID, 11, 0.375, (1, 0, 0)),
            _port("vapor", Service.REFRIGERANT_VAPOR, 13, 0.75, (1, 0, 0)),
-           _port("condensate", Service.DRAIN, 2, 0.75, (0, -1, 0))),
+           _port("condensate", Service.DRAIN, 2, 0.75, (0, -1, 0)),
+           # Cased coil: the furnace's supply air passes through it to the plenum on top.
+           _port("supply", Service.SUPPLY_AIR, 22, None, (0, 0, 1))),
     source=("Goodman CAPTA2422B3: 17 1/2 W x 21 D x 22 H in., 1 1/2 - 2 ton, 3/8 in. liquid, "
             "3/4 in. suction, 40 lb, factory TXV. " + _COIL_SPEC + ". AHRI pairing with "
             "GLZS5BA2410A UNREAD."),
@@ -140,14 +145,23 @@ RHEEM_XG40T06PV40UO = EquipmentType(
                'outside corner 24 in., inside corner 18 in., regulator vent 3 ft (not graded).'),
     needs=frozenset({Service.GAS, Service.POWER_120, Service.WATER_COLD, Service.WATER_HOT,
                      Service.VENT}),
-    ports=(_port("gas", Service.GAS, 12, 0.5, (1, 0, 0)),
+    # Water: spec table E "Water Conn. Center" 8 in., A 66 1/4 in. to the top, 3/4 in. NPT;
+    # the elevation draws hot on the left, cold on the right, seen from the front (+y local).
+    ports=(_port("gas", Service.GAS, 14, 0.5, (1, 0, 0)),
            _port("power", Service.POWER_120, 60, None, (0, 0, 1)),
-           _port("cold", Service.WATER_COLD, 66.25, 0.75, (0, 0, 1)),
-           _port("hot", Service.WATER_HOT, 66.25, 0.75, (0, 0, 1)),
+           ServicePort(tag="cold", service=Service.WATER_COLD,
+                       position=(inch(4), ft(0), inch(66.25)), connection_size=inch(0.75),
+                       direction=(0, 0, 1), certainty=PortCertainty.EXACT,
+                       notes="Spec table E (8 in. centres) and A; cold right of centre."),
+           ServicePort(tag="hot", service=Service.WATER_HOT,
+                       position=(inch(-4), ft(0), inch(66.25)), connection_size=inch(0.75),
+                       direction=(0, 0, 1), certainty=PortCertainty.EXACT,
+                       notes="Spec table E (8 in. centres) and A; hot left of centre."),
            _port("vent", Service.VENT, 66.25, 3, (0, 0, 1))),
     source=("Rheem XG40T06PV40UO: 40 gal nominal (38 rated), 40,000 Btu/h, UEF 0.69, FHR 86; "
-            "66 1/4 in. to the top, 19 3/4 in. diameter, T&P at 53 1/2 in.; vent 2 in. (7-55 "
-            "ft) or 3 in. (7-150 ft) equivalent, 90 deg = 5 ft. " + _RHEEM_SPEC + "."),
+            "66 1/4 in. to the top, 19 3/4 in. diameter, gas at 14 in., water 8 in. centres, "
+            "T&P at 53 1/2 in.; vent 2 in. (7-55 ft) or 3 in. (7-150 ft) equivalent, "
+            "90 deg = 5 ft. " + _RHEEM_SPEC + "."),
 )
 
 BROAN_B130E65RT = EquipmentType(

@@ -15,6 +15,7 @@ from typehaus import (
     LayerFunction,
     Mount,
     MountKind,
+    PipeRun,
     PipeSystem,
     Sump,
     SumpPump,
@@ -33,8 +34,20 @@ SUMP = [
          sealed_cover=True, radon_vent=True, vent_ref="VR-RADON",
          inlet_refs=("FB-B-W", "FB-B-N", "FB-B-E", "FB-B-S"),
          # The tile water leaves under power; a check valve holds the column.
+         # No gravity overflow (the pit is below grade): a battery-backup pump shares the line.
          pump=SumpPump(model="1/3 hp submersible sump pump", horsepower=0.33,
-                       discharge="daylight", circuit_ref="CKT-BSMT", check_valve=True)),
+                       discharge="daylight", circuit_ref="CKT-BSMT", check_valve=True,
+                       discharge_line_ref="PR-B-SUMP-DIS", battery_backup=True)),
+]
+
+# 1 1/2" PVC up out of the lid, west under the joists, up into the 0-16 bay and out the
+# rim 18" over grade; basement-relative, nothing climbs after the high point.
+SUMP_DISCHARGE = [
+    PipeRun(uid="KAA3VB01VD", tag="PR-B-SUMP-DIS", system=PipeSystem.SUMP_DISCHARGE, diameter=inch(1.5),
+            material="pvc",
+            path=(pt(inch(19), inch(248)), pt(inch(19), inch(248)), pt(inch(12), inch(248)),
+                  pt(inch(12), inch(248)), pt(inch(-12), inch(248))),
+            elevations=(inch(-6), inch(90), inch(90), inch(100), inch(99.5))),
 ]
 
 # The vent (subpart 5): up from the sump, jogged under BM-MAIN to (11'-4", 11'-8"), then

@@ -131,8 +131,8 @@ WALLS = [
     # --- x=24'-8" (core | kitchen bay); W-125/W-126 carry the dormer's east cheek -----
     Wall(uid="ED1W6K9A14", tag="W-125", start_node="N-S2", end_node="N-WW3", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.BEARING),
-    Wall(uid="9KQ4Q731B7", tag="W-126", start_node="N-WW3", end_node="N-C3", assembly="INT_2X4_PARTITION",
-         structural_role=StructuralRole.BEARING),
+    Wall(uid="9KQ4Q731B7", tag="W-126", start_node="N-WW3", end_node="N-C3", assembly="INT_2X6_PLUMBING",
+         alignment=face("center", inch(-1.125)), structural_role=StructuralRole.BEARING),
     Wall(uid="HBK5R8DDW0", tag="W-127", start_node="N-CL3", end_node="N-N1", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
     # --- mudroom closet, and the wet wall: washer box south, tub north, bath above ------
@@ -231,14 +231,18 @@ FLOOR = [
                 subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=inch(0.75)),
                 ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb",
                                      thickness=inch(0.5), function=LayerFunction.FINISH),),
-                openings=("FO-BSMT-STAIR", "FO-M-RADON"),
+                openings=("FO-BSMT-STAIR", "FO-M-RADON", "FO-M-SOIL-STACK",
+                          "FO-M-BED2-STACK", "FO-M-BED3-STACK", "FO-M-ERV-OA"),
                 # Minn. R. 1309.0404 fn. f: blocking in the first three bays
                 # along W-B-W / W-B-E, 72" o.c. max.
                 reinforcements=(
                     # R502.4: the dormer's cheeks bear on W-125/W-126 and W-132, along the
-                    # joists: a doubled joist centred under each.
+                    # joists: a doubled joist centred under each. The east one runs only
+                    # under the cheek (y 0..78), so Bath 1's drains and vents pass W-126's
+                    # plate beside the single line north of it.
                     JoistReinforcement(at=pt(inch(231.25), inch(80)), plies=2),
-                    JoistReinforcement(at=pt(inch(296), inch(38)), plies=2),
+                    JoistReinforcement(at=pt(inch(296), inch(38)), plies=2,
+                                       extent=(inch(0), inch(78))),
                     JoistReinforcement(at=pt(inch(16), inch(36)), plies=1, blocking=True),
                     JoistReinforcement(at=pt(inch(16), inch(104)), plies=1, blocking=True),
                     JoistReinforcement(at=pt(inch(16), inch(172)), plies=1, blocking=True),

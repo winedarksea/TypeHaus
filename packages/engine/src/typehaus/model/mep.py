@@ -455,6 +455,9 @@ class SumpPump(HausModel):
     check_valve: bool = False
     #: An ice guard / freeze relief that spills at the foundation when the receiver freezes.
     freeze_relief: bool = False
+    #: A second, battery-powered pump in the same pit on its own check valve, sharing the
+    #: line: the pit's fallback when power or the primary fails (``drainage.network_fallback``).
+    battery_backup: bool = False
 
 
 @register_element

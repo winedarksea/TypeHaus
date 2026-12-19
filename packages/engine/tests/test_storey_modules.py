@@ -36,10 +36,10 @@ def _write_module(house: Path, tag: str, uid: str = "STATTCAAAA", stem: str | No
 
 def test_rendered_module_is_discovered_and_loads(house: Path) -> None:
     path = _write_module(house, "attic")
-    assert discover(house) == [path]  # main.py/upper.py are wired, not discovered
+    assert discover(house) == [path]  # basement/main/upper.py are wired, not discovered
     result = load_plan(house)
     assert result.ok, [f.message for f in result.findings if f.severity is Severity.ERROR]
-    assert [s.tag for s in result.plan.storeys] == ["main", "upper", "attic"]
+    assert [s.tag for s in result.plan.storeys] == ["basement", "main", "upper", "attic"]
     assert result.plan.storey_elements("attic") == ()
 
 

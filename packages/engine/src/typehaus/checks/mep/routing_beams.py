@@ -33,8 +33,12 @@ def _beams(ctx: CheckContext) -> list[tuple[str, object, float, float]]:
 
 
 def _leg_overlap(a, b, za: float, zb: float, radius: float, footprint,
-                 z0: float, z1: float) -> float:
-    """How deep the leg's surface stands inside the beam, in metres (<= 0 is clear)."""
+                 z0: float, z1: float, half_z: float | None = None) -> float:
+    """How deep the leg's surface stands inside the beam, in metres (<= 0 is clear).
+
+    ``half_z`` is the run's vertical half-depth: a flat rectangular duct is its ``depth``
+    tall, not its width (``resolve/mep_envelopes``); a round run's is its radius."""
+    half_z = radius if half_z is None else half_z
     from shapely.geometry import LineString, Point
 
     if abs(a[0] - b[0]) < 1e-9 and abs(a[1] - b[1]) < 1e-9:
@@ -52,7 +56,7 @@ def _leg_overlap(a, b, za: float, zb: float, radius: float, footprint,
               for geom in getattr(clipped, "geoms", [clipped]) for xy in geom.coords]
         zs = [za + (zb - za) * t for t in ts]
         lo, hi = min(zs), max(zs)
-    return min(hi + radius, z1) - max(lo - radius, z0)
+    return min(hi + half_z, z1) - max(lo - half_z, z0)
 
 
 @check(Tier.STRUCTURAL, _CID)
@@ -63,6 +67,9 @@ def run_through_beam(ctx: CheckContext) -> list[Finding]:
     if not beams:
         return [_na(_CID, "this model resolves no beams for a run to pass through")]
     radii = run_radii(ctx)
+    # A rectangular duct's section: plan half-width from ``radii``, vertical half its depth.
+    half_depth = {duct.tag: duct.depth_m / 2.0 for duct in ctx.model.ducts
+                  if not duct.diameter_m and duct.width_m and duct.depth_m}
     out: list[Finding] = []
     for kind, tag, path, z in runs:
         if len(path) < 2 or len(z) != len(path):
@@ -70,13 +77,13 @@ def run_through_beam(ctx: CheckContext) -> list[Finding]:
         radius = radii.get(tag, 0.0)
         for beam_tag, footprint, z0, z1 in beams:
             depth = max(_leg_overlap(path[i], path[i + 1], z[i], z[i + 1], radius,
-                                     footprint, z0, z1)
+                                     footprint, z0, z1, half_depth.get(tag))
                         for i in range(len(path) - 1))
             if depth > _TOLERANCE_M:
                 out.append(_fail(
                     _CID,
                     f"{kind} {tag} passes through beam {beam_tag}: its "
-                    f"{2 * radius / M_PER_IN:.3f}\" outside stands "
+                    f"{2 * half_depth.get(tag, radius) / M_PER_IN:.3f}\" outside stands "
                     f"{depth / M_PER_IN:.3f}\" into the beam's section",
                     (tag, beam_tag),
                     fix=("reroute the run to cross the beam's line beyond its ends (through "

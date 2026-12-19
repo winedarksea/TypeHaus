@@ -91,8 +91,9 @@ Ex.: a service that supplies only feeders may put the SPD on the load side of ea
 instead. (C) Type 1 or Type 2. (D) Replacing service equipment brings all of this in. (E)
 Nominal discharge current (In) of at least 10 kA.
 - **Engine:** `code.NEC_230_67_service_spd` passes a Type 1/2 `spd_class` device within 1.5 m
-  of the service device, or an `spd` circuit in it; an SPD only downstream is UNKNOWN (the Ex.
-  needs feeder topology). `code.NEC_215_18_spd` asks for one per panel. (E) is graded by `electrical.spd_nominal_discharge`, a staged permit
+  of the service device, or an `spd` circuit in it. The Ex. passes when the service holds no
+  branch circuit and every panel its `ServiceEntrance.neutral_isolated_refs` names (fed straight
+  from it) carries its own SPD; any other SPD only downstream is UNKNOWN. `code.NEC_215_18_spd` asks for one per panel. (E) is graded by `electrical.spd_nominal_discharge`, a staged permit
   exclusion (waiting on Xcel's fault current and the unpublished In); the FS140 is
   UL 1449 Type 2 per Siemens and publishes no In, so it is UNKNOWN. Not graded: the Type of an
   `spd` circuit, (D).

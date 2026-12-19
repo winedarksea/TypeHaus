@@ -58,10 +58,13 @@ def resolve_stacking(model: ResolvedModel) -> list[Finding]:
                 # ambiguous only if authored tiebreaker absent
                 authored = plan.by_tag(lw.tag)
                 stacks_on = getattr(authored, "stacks_on", None)
+                chosen_all = None
                 chosen = next((c for c in candidates
                                if getattr(plan.by_tag(c[0].tag), "stacks_on", None) == lw.tag),
                               None)
-                if chosen is None and stacks_on is None:
+                if chosen is None and stacks_on is None and _disjoint(lw, candidates):
+                    chosen_all = candidates  # end to end along the lower wall: each stacks
+                elif chosen is None and stacks_on is None:
                     findings.append(
                         Finding(
                             severity=Severity.ERROR,
@@ -73,36 +76,48 @@ def resolve_stacking(model: ResolvedModel) -> list[Finding]:
                         )
                     )
                     continue
-                candidates = [chosen] if chosen else candidates[:1]
-            uw, ov = candidates[0]
-            width_change = abs(_total_thickness(lw) - _total_thickness(uw)) > _TOL
-            model.stack_edges.append(
-                StackEdge(lower_wall=lw.tag, upper_wall=uw.tag, overlap_m=ov,
-                          width_change=width_change)
-            )
-            asms = tuple(sorted({lw.assembly, uw.assembly}))
-            drawn = "|".join(sorted({drawn_assembly(plan, a) for a in asms}))
-            model.conditions.append(
-                BoundaryCondition(
-                    kind=ConditionKind.STOREY_STACK, assemblies=asms, detail="rim",
-                    element_tags=(lw.tag, uw.tag),
-                    key=f"storey_stack:rim:{drawn}",
-                )
-            )
-            if lw.is_foundation and not uw.is_foundation:
-                model.conditions.append(
-                    BoundaryCondition(
-                        kind=ConditionKind.WALL_FOUNDATION, assemblies=asms,
-                        detail="foundation-to-framed", element_tags=(lw.tag, uw.tag),
-                        key=f"wall_foundation:{drawn}",
-                    )
-                )
-            if width_change:
-                model.conditions.append(
-                    BoundaryCondition(
-                        kind=ConditionKind.STACK_WIDTH_CHANGE, assemblies=asms,
-                        detail="width-change", element_tags=(lw.tag, uw.tag),
-                        key=f"stack_width_change:{drawn}",
-                    )
-                )
+                if chosen_all is None:
+                    candidates = [chosen] if chosen else candidates[:1]
+            for uw, ov in candidates:
+                _stack(model, plan, lw, uw, ov)
     return findings
+
+
+def _disjoint(lower: ResolvedWall, candidates) -> bool:
+    """Whether the candidates' runs on ``lower`` sit end to end, none overlapping another."""
+    runs = sorted(collinear_overlap(lower.axis, uw.axis, _TOL) or (0.0, 0.0)
+                  for uw, _ov in candidates)
+    return all(nxt[0] >= cur[1] - _TOL for cur, nxt in zip(runs, runs[1:], strict=False))
+
+
+def _stack(model: ResolvedModel, plan, lw: ResolvedWall, uw: ResolvedWall, ov: float) -> None:
+    width_change = abs(_total_thickness(lw) - _total_thickness(uw)) > _TOL
+    model.stack_edges.append(
+        StackEdge(lower_wall=lw.tag, upper_wall=uw.tag, overlap_m=ov,
+                  width_change=width_change)
+    )
+    asms = tuple(sorted({lw.assembly, uw.assembly}))
+    drawn = "|".join(sorted({drawn_assembly(plan, a) for a in asms}))
+    model.conditions.append(
+        BoundaryCondition(
+            kind=ConditionKind.STOREY_STACK, assemblies=asms, detail="rim",
+            element_tags=(lw.tag, uw.tag),
+            key=f"storey_stack:rim:{drawn}",
+        )
+    )
+    if lw.is_foundation and not uw.is_foundation:
+        model.conditions.append(
+            BoundaryCondition(
+                kind=ConditionKind.WALL_FOUNDATION, assemblies=asms,
+                detail="foundation-to-framed", element_tags=(lw.tag, uw.tag),
+                key=f"wall_foundation:{drawn}",
+            )
+        )
+    if width_change:
+        model.conditions.append(
+            BoundaryCondition(
+                kind=ConditionKind.STACK_WIDTH_CHANGE, assemblies=asms,
+                detail="width-change", element_tags=(lw.tag, uw.tag),
+                key=f"stack_width_change:{drawn}",
+            )
+        )

@@ -37,14 +37,19 @@ BASEMENT_EQUIPMENT = [
               position=pt(inch(240), inch(36)), rotation=deg(180), room="RM-Basement",
               type_ref="EQ-T-BROAN-B130E65RT", footprint=(inch(16.125), inch(21)), circuit="CKT-MECH",
               blower_interlock_ref="EQ-B-FURNACE"),
+    # Fresh air joins the return here, upstream of the filter, blower and coil (#125).
+    Equipment(uid="ZVSSXXPN8F", tag="EQ-B-RET-BOX", kind=EquipmentKind.MIXING_BOX,
+              position=pt(inch(170), inch(39)), room="RM-Basement",
+              type_ref="EQ-T-RETURN-BOX", footprint=(inch(16), inch(26)),
+              mount=Mount(kind=MountKind.FLOOR)),
 ]
 
 # UPC 608.5 (MN 4714.0608): full size, down, ending within 18" of the floor.
 PIPES = [
     PipeRun(uid="MFD5Z26MZ9", tag="PR-B-WH-TPR", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(150), inch(36)), pt(inch(151), inch(36)), pt(inch(151), inch(36))),
+            path=(pt(inch(149.9), inch(40)), pt(inch(151.5), inch(40)), pt(inch(151.5), inch(40))),
             diameter=inch(0.75), material="copper",
-            elevations=(inch(46), inch(45.75), inch(6))),
+            elevations=(inch(53.5), inch(53.3), inch(6))),
 ]
 
 MAIN_EQUIPMENT = [
@@ -88,7 +93,7 @@ MAIN_EQUIPMENT = [
 # where it runs in conditioned space by the envelope (1322 R403.3).
 DUCTS = [
     DuctRun(uid="K1414TBPFE", tag="DU-M-DRYER", system=DuctSystem.DRYER,
-            path=(pt(inch(272), inch(8)), pt(inch(272), inch(-8))),
-            diameter=inch(4), material="galv", elevations=(inch(12), inch(12)),
-            insulation="R-8 wrap, vapour-sealed"),
+            path=(pt(inch(272), inch(8)), pt(inch(272), inch(-1.1875))),
+            diameter=inch(4), material="galvanized", elevations=(inch(12), inch(12)),
+            insulation="2 1/4 in. R-8 wrap, vapour-sealed"),
 ]

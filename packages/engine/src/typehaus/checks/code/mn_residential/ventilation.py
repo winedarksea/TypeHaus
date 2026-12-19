@@ -341,6 +341,14 @@ def bathroom_exhaust(ctx: CheckContext) -> list[Finding]:
                              f"{openable_sf:.1f} sf openable) nor an exhaust register; "
                              "R303.3 requires one", (bath.tag,), code))
             continue
+        # R303.3 / M1501.1: the air goes outdoors. A terminal with no run has nowhere
+        # stated to send it; a run's far end is graded by mep.duct_connectivity/terminations.
+        unrun = sorted(t.tag for t in terminals if t.duct_ref not in ducts)
+        if unrun:
+            out.append(_unknown(cid, f"{bath.tag} exhausts through {', '.join(unrun)} but no "
+                                "duct run carries it, so its discharge outdoors (M1501.1) "
+                                "is not shown", (bath.tag, *unrun), code))
+            continue
         rates = []
         for terminal in terminals:
             rate = terminal.design_cfm

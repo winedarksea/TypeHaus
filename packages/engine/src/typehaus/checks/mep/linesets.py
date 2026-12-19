@@ -109,6 +109,12 @@ def lineset_reach(ctx: CheckContext) -> list[Finding]:
     tolerance = standard.port_tolerance.meters if standard else None
     out: list[Finding] = []
     served = {item.head_tag for item in linesets}
+    # Dual fuel: the furnace names the outdoor unit for its switchover, but its refrigerant
+    # side is the evaporator coil cased on it (``installed_in_ref``). The lineset joins the
+    # coil's ports (Goodman CAPTA I&O: brazed suction/liquid stubs on the coil; IMC 304.1,
+    # _CODE), so a coil a lineset serves answers for the furnace it sits in, which holds
+    # no refrigerant.
+    served |= {getattr(el, "installed_in_ref", None) for el in heads if el.tag in served}
     for head in heads:
         if head.tag not in served:
             out.append(failed(_REACH, f"{head.tag}: paired with {head.outdoor_ref} and no "

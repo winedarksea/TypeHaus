@@ -29,7 +29,7 @@ from typehaus.resolve.placeables import placed_xy
 #: all; a light fixture is an ``ElectricalDevice``.
 TERMINAL_KINDS = {
     "pipe": frozenset({"Fixture", "Appliance", "Equipment"}),
-    "duct": frozenset({"Register", "Equipment"}),
+    "duct": frozenset({"Register", "Equipment", "Appliance"}),  # a range hood, a dryer
     "conduit": frozenset({"ElectricalDevice", "Alarm", "Equipment"}),
 }
 

@@ -65,10 +65,13 @@ def _in_case(model: Any, point: Point3) -> Any | None:
     """The equipment canvas object whose case holds ``point``, or None."""
     from shapely.geometry import Point, Polygon
 
-    heights = {t.tag: t.height.meters for t in model.plan.library.equipment_types
+    library = model.plan.library
+    heights = {t.tag: t.height.meters for t in (*library.equipment_types,
+                                                *library.appliance_types)
                if getattr(t, "height", None) is not None}
+    # An appliance that discharges a duct (a range hood, a dryer) takes it into its case.
     for obj in model.canvas_objects:
-        if obj.kind != "Equipment" or not obj.footprint:
+        if obj.kind not in ("Equipment", "Appliance") or not obj.footprint:
             continue
         if Polygon(obj.footprint).distance(Point(point[:2])) > DUCT_JOINT_TOLERANCE_M:
             continue
@@ -246,6 +249,13 @@ def neck_text(register_type: Any) -> str:
     return duct_size_text(None, neck.width.meters, neck.height.meters)
 
 
+def _has_air_collar(register_type: Any) -> bool:
+    from typehaus.model.enums import AIR_SERVICE_DUCT_SYSTEM
+
+    return any(port.service in AIR_SERVICE_DUCT_SYSTEM and port.section_m() is not None
+               for port in getattr(register_type, "ports", ()) or ())
+
+
 def _boots(model: Any, standard: DuctStandard,
            joints: dict[str, TerminalJoint]) -> list[ResolvedDuctPart]:
     """One boot per END, DROP, INLET or SIDE joint, at the joint; none for THROUGH or
@@ -258,6 +268,9 @@ def _boots(model: Any, standard: DuctStandard,
         duct = by_tag.get(joint.run)
         if duct is None or joint.kind not in (END, DROP, INLET, SIDE) or joint.point is None:
             continue
+        if _has_air_collar(types.get(refs.get(joint.register))):
+            continue  # a fan housing's own duct collar takes the run: no boot
+
         size = section(duct)
         neck = neck_text(types.get(refs.get(joint.register)))
         entry = boot_entry(joint)

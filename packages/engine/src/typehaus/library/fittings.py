@@ -43,6 +43,8 @@ from typehaus.hardware.fittings import (
     KIND_WYE,
     SERVICE_DRAIN,
     SERVICE_DUCT,
+    SERVICE_GAS,
+    SERVICE_SUMP_DISCHARGE,
     SERVICE_SUPPLY,
     SERVICE_VENT,
     FittingSpec,
@@ -212,6 +214,27 @@ def _supply_tees() -> list[FittingSpec]:
         for run_size in _SUPPLY_SIZES for branch in _SUPPLY_SIZES if branch <= run_size]
 
 
+#: (service, material word, sizes, source) for the pressure lines whose only stock turns are
+#: the 90 and 45 elbow: threaded malleable iron on black steel gas pipe, and Schedule 40
+#: PVC socket fittings on a sump pump's discharge. Angles are definitional; no laying length.
+_PRESSURE_ELBOWS: tuple[tuple[str, str, tuple[float, ...], str], ...] = (
+    (SERVICE_GAS, "malleable iron", (0.5, 0.75, 1.0, 1.25, 1.5, 2.0),
+     "ASME B16.3 malleable iron threaded fittings, Class 150"),
+    (SERVICE_SUMP_DISCHARGE, "Sch 40 PVC", (1.25, 1.5, 2.0),
+     "ASTM D2466 Schedule 40 PVC socket fittings"),
+)
+
+
+def _pressure_elbows() -> list[FittingSpec]:
+    return [FittingSpec(
+        tag=f"FIT-{service.upper().replace('_', '-')}-{int(angle)}-{size:g}",
+        name=f"{angle:g} degree elbow, {size:g}\" {word}",
+        service=service, kind=KIND_ELBOW, nominal_in=size, angle_deg=angle, snap_deg=5.0,
+        source=source, data_note=_NO_SUBMITTAL)
+        for service, word, sizes, source in _PRESSURE_ELBOWS
+        for angle in (90.0, 45.0) for size in sizes]
+
+
 #: Round duct sizes this repo's ventilation runs in, inches.
 _DUCT_SIZES: tuple[float, ...] = (3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0, 12.0)
 
@@ -267,5 +290,5 @@ TUBE_BEND_RULES: dict[str, tuple[float, str, float]] = {
 #: order the helpers above happen to run in.
 MEP_FITTINGS: tuple[FittingSpec, ...] = tuple(sorted(
     [*_dwv_elbows(), *_dwv_branches(), *_dwv_stack_patterns(), *_supply_elbows(),
-     *_supply_tees(), *_duct_elbows()],
+     *_supply_tees(), *_duct_elbows(), *_pressure_elbows()],
     key=lambda item: item.tag))

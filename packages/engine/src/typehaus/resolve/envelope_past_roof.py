@@ -24,7 +24,8 @@ def past_roof(model: ResolvedModel) -> frozenset[str]:
 
     from typehaus.resolve.roof_geometry import roof_height_at
 
-    roofs = [(roof, Polygon(roof.footprint)) for roof in model.roofs if len(roof.footprint) >= 3]
+    roofs = [(roof, Polygon(roof.footprint)) for roof in getattr(model, "roofs", ())
+             if len(roof.footprint) >= 3]
     out = set()
     for wall in model.walls:
         if wall.top_z0_m is not None or not carries_a_weather_skin(wall):

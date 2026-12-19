@@ -65,14 +65,22 @@ four and be tempted to make them go away.
   and NEC 210.52 receptacles on their wall lines. Unlike a
   rim-band flashing detail, none of that is an opinion about a specific building.
 
-## P6 mechanicals: placed, not yet piped or ducted
+## P6 mechanicals: placed and routed
 
-`plan/mep_equipment.py` holds the dual-fuel furnace with its coil, the water heater, the ERV,
-the heat pump on its pad, and the vent terminals. `plan/placeables.py` holds the fixtures,
-appliances and bath fans; `plan/mep_types.py` holds their types. Drains, vents, supply, ducts
-and the lineset belong to the routing wave. Until then these reds are expected:
-`mep.fixture_drain_reach`, `mep.vent_reachability`, `advisory.wet_wall_depth`,
-`mep.equipment_port_service`, `mep.lineset_reach`, `mep.ventilation_distribution`.
+`plan/mep_equipment.py` holds the dual-fuel furnace with its coil, the side-return box, the water
+heater, the ERV, the heat pump on its pad and the vent terminals; `plan/placeables.py` the
+fixtures, appliances and Bath 2's fan; `plan/mep_types.py` their types. Routes: `plan/plumbing.py`
+(DWV), `plan/supply.py` (water), `plan/gas.py`, `plan/ducts.py` (furnace supply/return, ERV legs,
+the one `DuctStandard`) and `plan/lineset.py`. Every supply branch is 3 1/4 x 10; Bed 2 and Bed 3
+rise as stacks in framed chases. The ERV's fresh air lands in `EQ-B-RET-BOX`, never on the return
+duct itself (decision #125). The intake leaves through the linen closet's north wall so its hood
+clears 36" over grade. Every outdoor duct end lands in a wall hood (`plan/exhaust.py`) on a
+derived lap block. Bath 1 exhausts through an ERV floor grille, since no rim-band hood under the
+dormer windows clears IMC 501.3.1's 3 ft. Bath 2's fan blows out the dormer gable, and the range
+hood goes up into FS-UPPER and out the rim. The sump pumps out through the rim (`PR-B-SUMP-DIS`),
+with a battery-backup pump as its fallback. Open UNKNOWNs a template keeps: no per-register
+`design_cfm` (no Manual J/D), schematic lineset port stations, no basement floor drain or washer
+standpipe.
 
 ## Vinyl trims itself from the siding's kit
 

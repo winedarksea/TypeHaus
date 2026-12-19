@@ -65,9 +65,11 @@ GROUNDING = [
                        top_elevation=inch(-30)),
     BondingConductor(uid="X0GG7KVVN1", tag="BC-ROD-JUMPER", role="gec", from_ref="GE-ROD-1", to_ref="GE-ROD-2",
                      size="6"),
-    # 250.104(A): #4 Cu (Table 250.102(C)(1), 4/0 Al), on the cold line at the water heater.
-    # Retarget it to the water service run when the supply is routed.
-    BondingConductor(uid="T83RTAPTFJ", tag="BC-WATER", role="water_bond", from_ref="GE-CEE", to_ref="EQ-B-WH",
+    # 250.104(A): #4 Cu (Table 250.102(C)(1), 4/0 Al). The service and trunks are PEX, so the
+    # only metal water piping is the heater's copper pair: clamp the cold, jumper the hot.
+    BondingConductor(uid="T83RTAPTFJ", tag="BC-WATER", role="water_bond", from_ref="GE-CEE", to_ref="PR-B-CW-WH",
+                     size="4"),
+    BondingConductor(uid="DTHA5AEJPG", tag="BC-WATER-JUMPER", role="water_bond", from_ref="PR-B-CW-WH", to_ref="PR-B-HW-WH",
                      size="4"),
     # 250.104(B) and NFPA 54 7.13: the gas piping's bond, on the rigid pipe at the furnace.
     BondingConductor(uid="FCPTAH6488", tag="BC-GAS", role="bonding_jumper", from_ref="GE-CEE",

@@ -111,8 +111,9 @@ WALLS = [
     # 2x6: VR-RADON (3") rises in this wall to the attic (plan/mep.py).
     Wall(uid="RE2BQFB5WX", tag="W-210", start_node="N-2S1", end_node="N-2N3", assembly="INT_2X6_PLUMBING",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="51ZMCTAHDJ", tag="W-212", start_node="N-DM-RE", end_node="N-2E2", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
+    Wall(uid="51ZMCTAHDJ", tag="W-212", start_node="N-DM-RE", end_node="N-2E2", assembly="INT_2X6_PLUMBING",
+         alignment=face("center", inch(-1.125)), top=ft(8), structural_role=StructuralRole.NONBEARING,
+         stacks_on="W-126"),
     Wall(uid="WV35C9HBJY", tag="W-213", start_node="N-2E3", end_node="N-2E4", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
     Wall(uid="4KH13VHFTY", tag="W-214", start_node="N-2E4", end_node="N-2N1", assembly="INT_2X4_PARTITION",
@@ -140,7 +141,7 @@ WALLS = [
          interior_room="RM-Bath2", stacks_on="W-201D"),
     Wall(uid="K4JHVFPW2P", tag="W-221", start_node="N-DM-RW", end_node="N-2B2", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="CFDTCJA9MM", tag="W-222", start_node="N-2B2", end_node="N-2E2", assembly="INT_2X4_PARTITION",
+    Wall(uid="CFDTCJA9MM", tag="W-222", start_node="N-2B2", end_node="N-2E2", assembly="INT_2X6_PLUMBING",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
     # --- the stair well's guard walls ------------------------------------------------------
     Wall(uid="0DJGBZDABX", tag="W-223", start_node="N-2WL1", end_node="N-2B2", assembly="INT_2X4_PARTITION",
@@ -206,14 +207,19 @@ FLOOR = [
                                  bearing_refs=("W-101W", "W-101", "W-101E", "W-103E",
                                                "W-103M", "W-103", "W-103W", "W-110",
                                                "W-111", "W-112", "W-113", "BM-FLUSH"),
-                                 extra_lines=(inch(231.25), inch(296))),
+                                 extra_lines=(inch(231.25), inch(294.125))),
                 # R502.4: the dormer's bearing cheek walls run along the joists, on doubled ones.
+                # The east line sits at the west edge of W-DM-E's studs and its sister only
+                # under the cheek (y 0..78), leaving W-212's cavity clear for Bath 2's waste
+                # and vents.
                 reinforcements=(JoistReinforcement(at=pt(inch(231.25), inch(38)), plies=2),
-                                JoistReinforcement(at=pt(inch(293), inch(38)), plies=2)),
+                                JoistReinforcement(at=pt(inch(296), inch(38)), plies=2,
+                                                   extent=(inch(0), inch(78)))),
                 subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=inch(0.75)),
                 ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb",
                                      thickness=inch(0.5), function=LayerFunction.FINISH),),
-                openings=("FO-UP-STAIR", "FO-UP-RADON")),
+                openings=("FO-UP-STAIR", "FO-UP-RADON", "FO-UP-BED2-STACK",
+                          "FO-UP-BED3-STACK")),
 ]
 
 FLOOR_OPENINGS = [

@@ -30,10 +30,16 @@ def test_openings_take_the_kit_receivers_and_no_casing(starter_model):
     trims = Counter(s.product for s in model.solids if s.category == "cladding_trim")
     windows = [o for o in model.openings if o.kind == "window"]
     doors = [o for o in model.openings if o.kind == "door" and o.kit_trimmed]
-    assert trims["VINYL_UNDERSILL_TRIM"] == len(windows)
-    assert trims["VINYL_J_CHANNEL"] == 3 * (len(windows) + len(doors))  # jambs + head, once
+    # A basement egress window (W4-A) sills in the concrete below the siding: no undersill.
+    below = [o for o in windows if model.wall(o.host_wall).storey == "basement"]
+    assert trims["VINYL_UNDERSILL_TRIM"] == len(windows) - len(below)
+    # Jambs + head, once, on every sided opening; the rest is roof-line J.
+    roof_j = sum(1 for s in model.solids if s.category == "cladding_trim"
+                 and s.product == "VINYL_J_CHANNEL" and "-ROOF-LINE-" in s.tag)
+    sided = len(windows) - len(below) + len(doors)
+    assert trims["VINYL_J_CHANNEL"] == 3 * sided + roof_j
     assert trims["VINYL_OUTSIDE_CORNER_POST"] > 0 and trims["VINYL_STARTER_STRIP"] > 0
-    assert all(o.kit_trimmed for o in windows)
+    assert all(o.kit_trimmed for o in windows if o not in below)
 
 
 def test_vapor_retarder_wants_a_specified_class_ii(starter_model):
@@ -70,7 +76,9 @@ def test_roof_line_spans_a_shed_against_the_wall():
     from typehaus.resolve.model import ResolvedRoof
 
     # A wall along y = 0 facing -y, a shed roof south of it rising toward the wall.
-    face = CladdingFace(wall=None, layer=SimpleNamespace(thickness_m=0.001), d=(1.0, 0.0),
+    # A wall of one cladding layer: no hollow behind it, so no hem offset (W3's hem_depth).
+    clad = SimpleNamespace(thickness_m=0.001, function="cladding")
+    face = CladdingFace(wall=SimpleNamespace(layers=(clad,)), layer=clad, d=(1.0, 0.0),
                         n=(0.0, -1.0), back=0.0, lo=0.0, hi=3.0, z0=0.0, z1=5.0)
     roof = ResolvedRoof(uid="r", tag="R-PORCH", storey="main", form="shed",
                         footprint=((0.5, -2.0), (2.5, -2.0), (2.5, 0.0), (0.5, 0.0)),
@@ -80,4 +88,5 @@ def test_roof_line_spans_a_shed_against_the_wall():
     (s0, z0, s1, z1), = roof_line_spans(model, face, roof)
     assert s0 == pytest.approx(0.5, abs=3 * M_PER_IN)
     assert s1 == pytest.approx(2.5, abs=3 * M_PER_IN)
-    assert z0 == pytest.approx(z1) and 2.9 < z0 < 3.0
+    # The roofing top is read up to the wall face, where the shed is highest.
+    assert z0 == pytest.approx(z1) and 2.9 < z0 <= 3.0 + 1e-9

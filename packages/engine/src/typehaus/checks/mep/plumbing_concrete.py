@@ -21,6 +21,7 @@ unchanged by the re-citation — only the section a reviewer opens is.
 from __future__ import annotations
 
 from typehaus.checks._authoring import failed as _fail
+from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, no_drainage, no_plumbing
@@ -72,6 +73,11 @@ def sleeve_alignment(ctx: CheckContext) -> list[Finding]:
             f"drain point — move sleeve {abs(delta):.1f}\" {sign}{axis}", (sleeve.tag,),
         ))
     out.extend(_missing_sleeve_findings(ctx))
+    if not out and any(run.system == "drain" for run in ctx.model.pipe_runs):
+        # Earned: every drain fixture was walked and none stands over a pour slab, so no
+        # sleeve has a fixture flange to line up under (others are sleeve_coverage's).
+        return [_na("mep.sleeve_alignment", "no drain fixture stands over a pour slab, so no "
+                    "cast sleeve has a fixture outlet to align under", ())]
     return out or no_drainage(ctx, "mep.sleeve_alignment")
 
 

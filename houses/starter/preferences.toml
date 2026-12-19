@@ -18,3 +18,9 @@ adequate_overhang_ft = 2.0
 
 [units]
 system = "imperial"
+
+[mep]
+# A round hole clear of every member is drilled on the day, not framed: a hole saw takes a
+# 3" drain (3 1/2" OD) through a plate or subfloor without a drawing. A riser ON a member
+# still FAILs at any size (mep.riser_through_deck).
+max_undrawn_deck_hole_in = 4.0

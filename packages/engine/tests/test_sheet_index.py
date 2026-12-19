@@ -47,12 +47,15 @@ def test_catlin_has_one_framing_sheet_per_framed_storey(catlin_sheet_index):
     assert by_number["S-101.3"].keywords == {"storey": "attic"}
 
 
-def test_starter_omits_s100_and_uses_bare_s101(starter_model):
+def test_starter_has_s100_and_one_s101_per_framed_storey(starter_model):
+    """The Cape template has a foundation (W4-A) and two framed floors since the Cape waves."""
     sheets = build_sheet_index(starter_model)
     numbers = [s.number for s in sheets]
-    assert "S-100" not in numbers
-    assert "S-101" in numbers
-    assert not any(n.startswith("S-101.") for n in numbers)
+    assert "S-100" in numbers
+    framed = sorted({floor.storey for floor in starter_model.floors})
+    expected = (["S-101"] if len(framed) == 1
+                else [f"S-101.{i}" for i in range(1, len(framed) + 1)])
+    assert [n for n in numbers if n.startswith("S-101")] == expected
 
 
 def test_s100_and_s101_no_longer_alias_floorplan_builder(catlin_sheet_index):

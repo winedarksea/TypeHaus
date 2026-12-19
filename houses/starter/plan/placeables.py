@@ -9,9 +9,11 @@ from typehaus import (Appliance, DeviceKind, DuctSystem, ElectricalDevice, Equip
 # Rotation 0 puts an object's back at +y (project north).
 
 MAIN_PLACEABLES = [
-    # Bath 1: the tub on the 2x6 wet wall, the lavatory and WC on the east wall.
+    # Bath 1: the tub in its alcove, drain at the east end, so all three fixtures are
+    # plumbed and vented in the east wall W-126 (wall_ref is the wet wall).
     Fixture(uid="6N01H8CXR0", tag="FX-Bath1-TUB", type_ref="FX-TUBSHOWER-60", room="RM-Bath1",
-            position=pt(inch(263.625), inch(72.5)), rotation=deg(180), wall_ref="W-131"),
+            position=pt(inch(263.625), inch(72.5)), rotation=deg(180), wall_ref="W-126",
+            drain_position=pt(inch(290.5), inch(72.5))),
     Fixture(uid="5B9JDHV3YZ", tag="FX-Bath1-WC", type_ref="FX-TOILET-STD", room="RM-Bath1",
             position=pt(inch(279.75), inch(135)), rotation=deg(-90), wall_ref="W-126"),
     Fixture(uid="5E66SN14HZ", tag="FX-Bath1-LAV", type_ref="FX-LAV-24", room="RM-Bath1",
@@ -22,9 +24,6 @@ MAIN_PLACEABLES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-126", face="left", distance_from_start=inch(40),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    Register(uid="JSDDYX24ND", tag="REG-Bath1-FAN", kind=DuctSystem.EXHAUST, room="RM-Bath1",
-             type_ref="REG-T-PANASONIC-FV-0511VQ1", design_cfm=80, circuit="CKT-BATH-FANS",
-             position=pt(inch(263), inch(118)), mount=Mount(kind=MountKind.CEILING)),
     # Laundry, backs on the front wall; the dryer vents straight out through it (M1502).
     Appliance(uid="W6TXYJFDEH", tag="AP-Mud-WASHER", type_ref="APPL-WASHER", room="RM-Mud",
               position=pt(inch(250.5), inch(21)), rotation=deg(180)),
@@ -49,7 +48,8 @@ MAIN_PLACEABLES = [
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # Kitchen: sink under WIN-105, dishwasher, range and its ducted 260 cfm hood.
     Fixture(uid="A80FNVVC1S", tag="FX-Kitchen-SINK", type_ref="FX-KITCHEN-SINK-33", room="RM-Kitchen",
-            position=pt(inch(346.5), inch(15)), rotation=deg(180), wall_ref="W-101E"),
+            position=pt(inch(346.5), inch(15)), rotation=deg(180), wall_ref="W-101E",
+            drain_position=pt(inch(346.5), inch(17))),
     Appliance(uid="3C4ZKB792B", tag="AP-Kitchen-DW", type_ref="APPL-DISHWASHER", room="RM-Kitchen",
               position=pt(inch(376), inch(16)), rotation=deg(180)),
     Appliance(uid="ZCPVYNP05W", tag="AP-Kitchen-RANGE", type_ref="APPL-ELECTRIC-RANGE", room="RM-Kitchen",
@@ -68,20 +68,22 @@ MAIN_PLACEABLES = [
 ]
 
 UPPER_PLACEABLES = [
-    # Bath 2 (the dormer): tub along the north wall, WC east, lavatory on the east cheek.
+    Register(uid="QSD1TP1XBC", tag="REG-Bath2-FAN", kind=DuctSystem.EXHAUST, room="RM-Bath2",
+             type_ref="REG-T-PANASONIC-FV-0511VQ1", design_cfm=80, circuit="CKT-BATH-FANS",
+             duct_ref="DU-U-BATH2-EXH", position=pt(inch(248), inch(40)), mount=Mount(kind=MountKind.CEILING)),
+    # Bath 2 (the dormer): tub along the north wall, drain at its east end; WC and
+    # lavatory on W-212, the lavatory at its south end, clear of the cheek's doubled joists.
     Fixture(uid="CM5F32609H", tag="FX-Bath2-TUB", type_ref="FX-TUBSHOWER-60", room="RM-Bath2",
-            position=pt(inch(263.625), inch(138.5)), rotation=deg(0), wall_ref="W-222"),
+            position=pt(inch(263.625), inch(137.625)), rotation=deg(0), wall_ref="W-212",
+            drain_position=pt(inch(290.5), inch(137.625))),
     Fixture(uid="W27P340626", tag="FX-Bath2-WC", type_ref="FX-TOILET-STD", room="RM-Bath2",
             position=pt(inch(279.75), inch(103)), rotation=deg(-90), wall_ref="W-212"),
     Fixture(uid="F3YZ2Q0AE0", tag="FX-Bath2-LAV", type_ref="FX-LAV-24", room="RM-Bath2",
-            position=pt(inch(282.25), inch(45)), rotation=deg(-90), wall_ref="W-DM-E"),
+            position=pt(inch(283.75), inch(76)), rotation=deg(-90), wall_ref="W-212"),
     ElectricalDevice(uid="0N8W5CF1BW", tag="ED-Bath2-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-GFCI",
                      room="RM-Bath2", circuit="CKT-BATH",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-DM-E", face="left", distance_from_start=inch(66),
+                         wall_ref="W-DM-E", face="left", distance_from_start=inch(54),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    Register(uid="ZEFWT3JW2B", tag="REG-Bath2-FAN", kind=DuctSystem.EXHAUST, room="RM-Bath2",
-             type_ref="REG-T-PANASONIC-FV-0511VQ1", design_cfm=80, circuit="CKT-BATH-FANS",
-             position=pt(inch(258), inch(90)), mount=Mount(kind=MountKind.CEILING)),
 ]

@@ -12,6 +12,7 @@ import uuid
 from typehaus import Building, Library, PlanModel, Project, Storey, ft, inch
 from typehaus.library import (
     TREX_ENHANCE_BASICS_PRODUCT,
+    ALL_DUCT_PRODUCT_TYPES,
     ALL_ELECTRICAL_DEVICE_TYPES,
     STANDARD_DOOR_TYPES,
     STARTER_FURNITURE_PRODUCTS,
@@ -19,9 +20,9 @@ from typehaus.library import (
     WINDOW_TYPES_16_INCH_MODULE,
 )
 
-from plan import (assemblies, braced_walls, circuits, electrical, electrical_service,
-                  electrical_upper, grounding_types, mep, mep_equipment, mep_types, millwork,
-                  placeables, roof, site, views)
+from plan import (assemblies, braced_walls, circuits, ducts, electrical, electrical_service,
+                  electrical_upper, exhaust, gas, grounding_types, lineset, mep, mep_equipment,
+                  mep_types, millwork, placeables, plumbing, roof, site, supply, views)
 from plan.storeys import basement, main, upper
 
 format_version = 1
@@ -40,11 +41,12 @@ _library = Library(
                              *grounding_types.GROUNDING_DEVICE_TYPES),
     furniture_types=tuple(STARTER_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
-              *grounding_types.GROUNDING_PRODUCTS),
+              *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS),
     fixture_types=mep_types.FIXTURE_TYPES,
     appliance_types=mep_types.APPLIANCE_TYPES,
     equipment_types=mep_types.EQUIPMENT_TYPES,
     register_types=mep_types.REGISTER_TYPES,
+    duct_product_types=ALL_DUCT_PRODUCT_TYPES,
     circuits=tuple(circuits.CIRCUITS),
 )
 
@@ -73,23 +75,37 @@ PLAN = (
         "basement",
         [*basement.NODES, *basement.WALLS, *basement.FOOTINGS, *basement.BEDDINGS, *basement.SLABS,
          *basement.OPENINGS, *basement.WELLS,
-         *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS, *mep.SUMP, *mep.RISER,
+         *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS,
+         *mep.SUMP, *mep.SUMP_DISCHARGE, *mep.RISER,
          *electrical.BASEMENT_DEVICES, *mep_equipment.BASEMENT_EQUIPMENT, *mep_equipment.PIPES,
-         *electrical_service.GROUNDING],
+         *electrical_service.GROUNDING, *plumbing.DRAINS_BASEMENT, *plumbing.SLEEVES_BASEMENT,
+         *plumbing.CLEANOUTS_BASEMENT, *supply.PIPE_INSULATION, *supply.SLEEVES_SUPPLY,
+         *supply.SUPPLY_BASEMENT, *supply.SUPPLY_DEVICES_BASEMENT, *supply.SUPPLY_DEVICES_MAIN,
+         *supply.SUPPLY_DEVICES_UPPER, *gas.GAS_BASEMENT, *gas.GAS_DEVICES_BASEMENT,
+         *ducts.DUCT_STANDARD, *ducts.DUCTS_BASEMENT,
+         *lineset.LINESET_STANDARD, *lineset.LINESETS_BASEMENT],
     )
     .with_elements(
         "main",
         [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *main.FLOOR,
-         *main.FLOOR_OPENINGS, *mep.DECK_HOLES_MAIN, *main.BEAMS, *main.STAIRS, *main.RAILINGS, *main.ALARMS,
-         *electrical.MAIN_DEVICES, *electrical.MOUNTS, *views.DETAIL_SLICES, *placeables.MAIN_PLACEABLES,
+         *main.FLOOR_OPENINGS, *mep.DECK_HOLES_MAIN, *main.BEAMS, *main.STAIRS, *main.RAILINGS,
+         *main.ALARMS, *electrical.MAIN_DEVICES, *electrical.MOUNTS, *views.DETAIL_SLICES,
+         *placeables.MAIN_PLACEABLES,
          *millwork.TRIM, *mep_equipment.MAIN_EQUIPMENT, *mep_equipment.DUCTS,
-         *electrical_service.SERVICE_DEVICES, *braced_walls.MAIN_BRACED_WALLS],
+         *exhaust.EXHAUST_MAIN, *exhaust.HOODS_MAIN,
+         *electrical_service.SERVICE_DEVICES, *braced_walls.MAIN_BRACED_WALLS,
+         *plumbing.DRAINS_MAIN, *plumbing.VENTS_MAIN, *plumbing.CLEANOUTS_MAIN,
+         *plumbing.DECK_HOLES_MAIN, *supply.HOSE_BIBS_MAIN, *supply.HOSE_BIB_SEALS_MAIN,
+         *supply.HOSE_BIB_BACKING_MAIN, *ducts.REGISTERS_MAIN, *ducts.STACK_HOLES_MAIN],
     )
     .with_elements(
         "upper",
         [*upper.NODES, *upper.WALLS, *upper.OPENINGS, *upper.ROOMS, *upper.FLOOR,
          *upper.FLOOR_OPENINGS, *upper.BEAMS, *upper.ALARMS, *electrical_upper.UPPER_DEVICES,
-         *placeables.UPPER_PLACEABLES, *roof.ROOFS, *roof.DORMERS, *roof.BEAMS, *roof.POSTS, *roof.ROOFING,
-         *braced_walls.UPPER_BRACED_WALLS, *mep.FAN_BOX, *mep.DECK_HOLES_UPPER],
+         *placeables.UPPER_PLACEABLES, *roof.ROOFS, *roof.DORMERS, *roof.BEAMS, *roof.POSTS,
+         *roof.ROOFING, *braced_walls.UPPER_BRACED_WALLS, *mep.FAN_BOX, *mep.DECK_HOLES_UPPER,
+         *plumbing.VENT_STACK, *plumbing.DRAINS_UPPER, *plumbing.VENTS_UPPER,
+         *ducts.REGISTERS_UPPER, *exhaust.EXHAUST_UPPER, *exhaust.HOODS_UPPER,
+         *ducts.STACK_HOLES_UPPER],
     )
 )

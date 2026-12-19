@@ -202,9 +202,12 @@ def bearing_bays(model: ResolvedModel, floor: ResolvedFloor,
             gap = clip((p_a + w_a / 2.0, p_b - w_b / 2.0), blocked)
             if gap is None:
                 continue
+            # The box's 5 1/2" rails stay inside the joist tips (a line just in from an edge
+            # rim would otherwise lay them through it), as `_partition_top_blocking`'s do.
+            box = min(max(tip + inward * RAIL_W_M / 2.0, ends.tip_lo + RAIL_W_M / 2.0),
+                      ends.tip_hi - RAIL_W_M / 2.0)
             out.append(BearingBay(f"bearing-block-{line_index}-{bay:03d}", along_x,
-                                  tip + inward * width / 2.0, tip + inward * RAIL_W_M / 2.0,
-                                  gap, z0, z1, width))
+                                  tip + inward * width / 2.0, box, gap, z0, z1, width))
     return out
 
 

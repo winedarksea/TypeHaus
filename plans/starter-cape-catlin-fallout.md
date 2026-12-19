@@ -188,3 +188,45 @@ No line moves for these:
   attic's R806.2 verdict; 230.67(B) Ex. feeder SPD circuits must name a Type 1/2
   `spd_type_ref` (catlin's do); a radon box with no height is UNKNOWN; the through-roof TERM
   leg is found by owner uid. No catlin line moves for any of these.
+
+## W5 (P6b routes): no catlin line moves
+
+Catlin's check is identical to its baseline (4589 pass, 5 fail, 171 NE, 173 N/A) after:
+- `resolve/floor_blocking.py`: the bearing box's centre is clamped inside the joist tips.
+- `checks/mep/routing_beams.py`: `run_through_beam` measures a rectangular duct by its depth
+  vertically, not its width.
+- `checks/mep/linesets.py`: a dual-fuel furnace paired with an outdoor unit is served by the
+  lineset that reaches the coil cased into it (`installed_in_ref`).
+- `library/hvac_gas.py`: exact 3/4" water ports on the Rheem WH, and a supply-air pass-through
+  port on the CAPTA coil. Both types are starter-only.
+
+## W5 review fixes: catlin lines that moved
+
+Catlin's tally went from 171 NE to 170 NE (4589 pass / 5 fail / 173 N/A, unchanged otherwise):
+- `mep.fitting_pattern`: PR-B-SUMP-DISCH UNKNOWN -> graded (737 of 740 fittings catalogued, up
+  from 734). `library/fittings.py` now catalogues 90/45 elbows for gas (ASME B16.3 malleable iron)
+  and sump discharge (ASTM D2466 Sch 40 PVC socket fittings). The angles are definitional, and
+  no laying length is recorded.
+- `integrity.element_above_roof`: the subject count fell from 1247 to 1124 solids, because a duct
+  hanger is no longer a subject. Its rod ends on the member it hangs from by construction, so
+  that member is the roof's. The verdict is still PASS.
+
+Engine changes that move no catlin line:
+- `resolve/duct_terminations.py`: an Appliance body is a duct end's case, and a fan housing's
+  own air collar takes no boot.
+- `checks/mep/routing_terminals.py`: Appliance added to the duct terminal kinds.
+- `checks/integrity/roof_clearance.py`: a point inside a dormer hole is not under the host roof.
+- `resolve/mount_blocks.py`: a wall-hung DUCT_MANIFOLD hood on lap siding takes the lap block.
+  Catlin's hoods are on metal walls.
+- `checks/code/.../ventilation.py`: R303.3 is UNKNOWN for an exhaust terminal with no run.
+- `checks/mep/sump_discharge.py`: a daylight pump with no line is UNKNOWN, and a daylight line
+  that ends indoors FAILs. `SumpPump.battery_backup` is a `network_fallback` for a pit that
+  has no overflow.
+- `checks/mep/plumbing_concrete.py`: `sleeve_alignment` is N/A when no drain fixture stands over
+  a pour slab, an earned verdict now that every fixture is walked.
+- `resolve/mep_bore_geometry.py`: a rectangular riser lies along its host wall, and the short
+  side is the cut.
+- `resolve/stacking.py`: collinear upper walls that sit end to end over one lower wall each
+  stack on it, instead of being reported as ambiguous.
+- `resolve/envelope_past_roof.py`: a model with no roofs is tolerated. This W4-C regression
+  broke five R303 tests that use a stub model.

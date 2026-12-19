@@ -151,8 +151,14 @@ def _body_width(product_type: Any, item: Any) -> float:
 
 
 def _is_vent_terminal(item: Any) -> bool:
+    """A vent terminal, or a wall-hung duct hood/cap (a ``duct_manifold`` on a wall): both
+    take the lap block on lap siding."""
     kind = getattr(item, "kind", None)
-    return item.element_kind == "Equipment" and getattr(kind, "value", kind) == "vent_terminal"
+    kind = getattr(kind, "value", kind)
+    if item.element_kind != "Equipment":
+        return False
+    hung = getattr(getattr(item, "location", None), "attachment", None) is not None
+    return kind == "vent_terminal" or (kind == "duct_manifold" and hung)
 
 
 def plan_standoff(model: Any, item: Any, product_type: Any | None,

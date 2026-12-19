@@ -47,7 +47,7 @@ def pump_discharge(ctx: CheckContext) -> list[Finding]:
     for sump in pumps:
         pump = sump.pump
         receiver = (pump.discharge or "").strip()
-        if (not receiver or receiver.lower() == DAYLIGHT) and pump.discharge_line_ref is None:
+        if not receiver and pump.discharge_line_ref is None:
             continue
         if pump.discharge_line_ref is None:
             out.append(advisory(cid, f"UNKNOWN — {sump.tag}'s pump discharges to {receiver} "
@@ -78,6 +78,9 @@ def _grade_line(ctx: CheckContext, sump: Sump, line, receiver) -> list[Finding]:
             problems.append(f"it does not start in {sump.tag}'s pit")
     if isinstance(receiver, Downspout) and line.path:
         problems.extend(_lands_on_leader(line, z, receiver))
+    if (pump.discharge or "").strip().lower() == DAYLIGHT and line.path \
+            and _indoors(ctx, line.path[-1]):
+        problems.append("it ends inside the building, not at daylight")
     if z:
         high = z.index(max(z))
         if any(b > a + _RISE_TOL_M for a, b in zip(z[high:-1], z[high + 1:], strict=True)):
@@ -92,6 +95,14 @@ def _grade_line(ctx: CheckContext, sump: Sump, line, receiver) -> list[Finding]:
         out.append(_pass(cid, f"{sump.tag} pumps through {line.tag} to "
                               f"{pump.discharge}, check valve fitted", tags))
     return out
+
+
+def _indoors(ctx: CheckContext, xy) -> bool:
+    from typehaus.resolve.room_lookup import axis_polygon, axis_ring
+
+    probe = Point(xy)
+    return any(len(axis_ring(room)) >= 3 and axis_polygon(room).covers(probe)
+               for room in ctx.model.rooms)
 
 
 def _lands_on_leader(line, z, leader: Downspout) -> list[str]:
