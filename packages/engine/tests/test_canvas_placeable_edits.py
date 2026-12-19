@@ -53,10 +53,12 @@ def test_containing_room_uses_supplied_rooms_without_resolving(starter_plan, mon
     assert _containing_room(starter_plan, "main", (5.0, 1.0), rooms=rooms) is None
 
 
-def _apply(plan, result):
+def _apply(plan, result, storey: str = "main"):
+    """Apply as the API does: an add with no storey lands on the request's storey."""
+    from typehaus.server.macros_api import _stamp_storey
     from typehaus.source.inmemory import apply_ops_to_plan
 
-    return apply_ops_to_plan(plan, result.ops)[0]
+    return apply_ops_to_plan(plan, _stamp_storey(result, storey).ops)[0]
 
 
 def _attached_chair(plan):
@@ -130,7 +132,7 @@ def test_slide_placeable_keeps_gap_and_rotation_offset(starter_plan):
     assert attachment.rotation_offset.degrees == pytest.approx(90)
     past_end = _apply(plan, slide_placeable(plan, "main", tag="F-CHAIR", distance=99))
     far = next(e for e in past_end.all_elements() if e.tag == "F-CHAIR").location.attachment
-    assert far.distance_from_start.meters == pytest.approx(7.3152)
+    assert far.distance_from_start.meters == pytest.approx(ft(13, 4).meters)  # W-101's length
     free = _apply(plan, place_placeable(plan, "main", type_ref="FURN-ARMCHAIR-35",
                                         position=(3.0, 3.0), tag="F-FREE"))
     with pytest.raises(MacroError, match="not attached"):

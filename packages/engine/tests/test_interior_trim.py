@@ -259,7 +259,8 @@ def test_procurement_is_the_material(starter) -> None:
     from typehaus.takeoff.interior_trim import interior_trim_takeoff
 
     model, _ = _resolved(starter)
-    assert {r["item"] for r in interior_trim_takeoff(model)} == {"poplar-trim-paint"}
+    boards = [r for r in interior_trim_takeoff(model) if r["kind"] in ("baseboard", "door casing")]
+    assert {r["item"] for r in boards} == {"poplar-trim-paint"}
     assert not [r for r in hardwood_takeoff(model)
                 if r["use"] in ("baseboard", "door casing")]
     milled = Material(tag="t-oak", name="oak trim", species="oak", nominal_quarters=4,
@@ -271,7 +272,7 @@ def test_procurement_is_the_material(starter) -> None:
     assert {r["use"] for r in rows} == {"baseboard", "door casing"}
     assert all(r["also_in_interior_trim"] and r["material"] == "t-oak" for r in rows)
     base = next(r for r in rows if r["use"] == "baseboard")
-    total_ft = sum(r.length_m for r in model.base_runs) / 0.3048
+    total_ft = sum(r.length_m for r in model.base_runs if r.kind == "trim") / 0.3048
     assert base["total_length_ft"] == pytest.approx(total_ft, abs=0.1)
     assert base["pieces"] * base["finished_length_in"] >= total_ft * 12 - 1e-6
 
@@ -353,7 +354,9 @@ def test_the_takeoff_reconciles_to_the_records(starter) -> None:
 
     model, _ = _resolved(starter)
     rows = interior_trim_takeoff(model)
-    base = sum(r["length_ft"] for r in rows if r["kind"] == "baseboard")
+    # Every base: boards and the floor trade's own (the starter's bath is a flash cove).
+    base = sum(r["length_ft"] for r in rows
+               if r["kind"] in ("baseboard", "tile base", "flash cove", "resilient base"))
     casing = sum(r["length_ft"] for r in rows if r["kind"] == "door casing")
     assert base == pytest.approx(sum(r.length_m for r in model.base_runs) / 0.3048, abs=0.05)
     assert casing == pytest.approx(sum(p.length_m for c in model.door_casings

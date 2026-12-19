@@ -3910,11 +3910,11 @@
       "points": [
         [
           136.0,
-          -115.375
+          -123.37499999999999
         ],
         [
           304.375,
-          -115.375
+          -123.37499999999999
         ],
         [
           304.375,
@@ -3938,11 +3938,11 @@
       "boundary": [
         [
           136.0,
-          -115.375
+          -123.37499999999999
         ],
         [
           304.375,
-          -115.375
+          -123.37499999999999
         ],
         [
           304.375,
@@ -4683,12 +4683,13 @@
           269.375
         ]
       ],
-      "pattern": "spf",
+      "pattern": "df-l-no2",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "df-l-no2",
+      "fill": "#d4b98f"
     },
     {
       "space": "model",
@@ -4739,12 +4740,13 @@
           269.375
         ]
       ],
-      "pattern": "spf",
+      "pattern": "df-l-no2",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "df-l-no2",
+      "fill": "#d4b98f"
     },
     {
       "space": "model",
@@ -4795,12 +4797,13 @@
           269.375
         ]
       ],
-      "pattern": "spf",
+      "pattern": "df-l-no2",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "df-l-no2",
+      "fill": "#d4b98f"
     },
     {
       "space": "model",
@@ -4851,12 +4854,13 @@
           269.375
         ]
       ],
-      "pattern": "spf",
+      "pattern": "df-l-no2",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "df-l-no2",
+      "fill": "#d4b98f"
     },
     {
       "space": "model",
@@ -24735,7 +24739,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "XBT0MMXD86",
-      "tag": "rafter-030"
+      "tag": "rafter-030-tail"
     },
     {
       "space": "model",
@@ -24791,7 +24795,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "XBT0MMXD86",
-      "tag": "rafter-032"
+      "tag": "rafter-032-tail"
     },
     {
       "space": "model",
@@ -24847,7 +24851,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "XBT0MMXD86",
-      "tag": "rafter-034"
+      "tag": "rafter-034-tail"
     },
     {
       "space": "model",
@@ -24903,7 +24907,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "XBT0MMXD86",
-      "tag": "rafter-036"
+      "tag": "rafter-036-tail"
     },
     {
       "space": "model",

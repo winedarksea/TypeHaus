@@ -224,6 +224,15 @@ def starter_model(starter_dir: Path):
     return model
 
 
+@pytest.fixture(scope="module")
+def box_model(tmp_path_factory):
+    from _box_house import box_house
+
+    result = load_plan(box_house(tmp_path_factory.mktemp("box") / "box"))
+    model, _findings = resolve(result.plan)
+    return model
+
+
 def _first_opening(model, kind: str):
     opening = next((op for op in model.openings if op.kind == kind), None)
     assert opening is not None, f"fixture regression: the plan lost every {kind}"
@@ -260,10 +269,11 @@ def test_murphy_door_is_an_open_shelf_cabinet_in_the_finished_gltf(catlin_model_
 
 # --- window / single-operation door ------------------------------------------------------
 
-def test_a_window_ships_a_four_piece_frame_and_one_glass_pane(starter_model):
-    opening = _first_opening(starter_model, "window")
-    wall = _host_wall(starter_model, opening)
-    gltf, blob = emit_gltf_dict(starter_model)
+def test_a_window_ships_a_four_piece_frame_and_one_glass_pane(box_model):
+    # Lap siding over ZIP: the starter's vinyl windows are kit-trimmed (J-channel, no casing).
+    opening = _first_opening(box_model, "window")
+    wall = _host_wall(box_model, opening)
+    gltf, blob = emit_gltf_dict(box_model)
     solids = _solids_of_node(gltf, blob, _opening_node(gltf, opening.uid))
 
     panes = [s for s in solids if s.has_thickness(_WINDOW_GLAZING_THICKNESS_M)]

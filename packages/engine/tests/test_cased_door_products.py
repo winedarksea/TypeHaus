@@ -238,7 +238,8 @@ def test_python_viewer_shared_fixture_pins_every_part(product_fixture):
 def test_resolver_reads_both_room_finished_floors(starter_model):
     from typehaus.resolve.room_floor import room_finished_floor_elevation
     opening = next(o for o in starter_model.openings if o.tag == "D-201")
-    rooms = [r for r in starter_model.rooms if r.tag in {"RM-Upper", "RM-Upper-Hall"}]
+    # D-201 (W-210) joins the oak hall to carpeted RM-Bed2: two different finished floors.
+    rooms = [r for r in starter_model.rooms if r.tag in {"RM-Bed2", "RM-Upper-Hall"}]
     floors = [room_finished_floor_elevation(starter_model, r) for r in rooms]
     assert len(floors) == 2
     assert sorted(opening.cased_product.finished_floor_z_m) == pytest.approx(sorted(floors))

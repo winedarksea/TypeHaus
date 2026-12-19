@@ -105,12 +105,13 @@ def _wire_empty_attic(house: Path) -> None:
         "# haus: editable\nfrom typehaus import Node, Wall\n\nNODES = []\nWALLS = []\n")
     manifest = house / "plan/manifest.py"
     src = manifest.read_text()
-    src = src.replace("from plan.storeys import main, upper",
-                      "from plan.storeys import attic, main, upper")
-    src = src.replace(
-        '    Storey(uid="STUPPRAAAA", tag="upper", elevation=ft(9), default_ceiling_height=ft(9)),\n',
-        '    Storey(uid="STUPPRAAAA", tag="upper", elevation=ft(9), default_ceiling_height=ft(9)),\n'
-        '    Storey(uid="STATTCAAAA", tag="attic", elevation=ft(18), default_ceiling_height=ft(8)),\n')
+    upper = ('    Storey(uid="STUPPRAAAA", tag="upper", elevation=inch(109.75),\n'
+             '           default_ceiling_height=inch(96.75)),\n')
+    assert "from plan.storeys import basement, main, upper" in src and upper in src
+    src = src.replace("from plan.storeys import basement, main, upper",
+                      "from plan.storeys import attic, basement, main, upper")
+    src = src.replace(upper, upper + '    Storey(uid="STATTCAAAA", tag="attic", '
+                      'elevation=ft(18), default_ceiling_height=ft(8)),\n')
     src = src.rstrip().removesuffix(")") + '    .with_elements("attic", [*attic.NODES, *attic.WALLS])\n)\n'
     manifest.write_text(src)
 

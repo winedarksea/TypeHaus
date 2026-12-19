@@ -318,7 +318,9 @@ def layout_detail(scene: Scene, frame: Frame) -> Scene:
 
     # 2. A leader that overprints a ladder slides up or down its own column.
     requests = []
-    for node in leaders:
+    # Keyed by position, never ``id()``: requests settle in key order, and an address made
+    # that order (and so which leader won a contested slot) differ from run to run.
+    for index, node in enumerate(leaders):
         if id(node) not in movable:
             continue
         cands = [Candidate(node.at, "right" if node.at[0] < node.to[0] else "left")]
@@ -327,11 +329,11 @@ def layout_detail(scene: Scene, frame: Frame) -> Scene:
                 at = (node.at[0], node.at[1] + sign * step * pitch)
                 if not _crosses_any(at, node.to, fixed_boxes):
                     cands.append(Candidate(at, cands[0].align))
-        requests.append(AnnotationRequest(f"leader:{id(node)}", node.text, node.at,
+        requests.append(AnnotationRequest(f"leader:{index:04d}", node.text, node.at,
                                           tuple(cands), height_pt=node.height_pt or 7.0,
                                           priority=20))
     for placed in run(requests).values() if requests else ():
-        node = next(n for n in leaders if f"leader:{id(n)}" == placed.request.key)
+        node = leaders[int(placed.request.key.removeprefix("leader:"))]
         replace[id(node)] = [node.model_copy(update={"at": placed.candidate.at})]
         fixed_boxes.append(placed.box)
         fixed_lines.append((placed.candidate.at, node.to))

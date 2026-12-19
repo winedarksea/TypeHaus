@@ -76,7 +76,7 @@ def test_move_opening_rewrites_structured_position_on_its_current_host(plan):
     result = macros.move_opening(plan, "main", tag="D-101", along="5'")
     (op,) = result.ops
     assert op.type == "Door" and op.tag == "D-101"
-    assert op.fields["position"].expr == 'from_node("N-1", ft(5))'
+    assert op.fields["position"].expr == 'from_node("N-S1", ft(5))'  # W-101 starts at N-S1
 
 
 def test_move_opening_rejects_wrong_storey(plan):
@@ -92,7 +92,7 @@ def test_move_opening_rejects_a_station_that_does_not_fit_the_host(plan):
 def test_place_opening_rejects_an_overlapping_host_station(plan):
     with pytest.raises(macros.MacroError, match="conflicts"):
         macros.place_opening(plan, "main", host="W-101", type_ref="DT-EXT-SWING36",
-                             along="5'", is_door=True)
+                             along="2'", is_door=True)  # over D-101
 
 
 def test_duplicate_opening_finds_a_non_overlapping_station(plan):
@@ -115,14 +115,14 @@ def test_duplicate_rough_opening_keeps_its_unfilled_opening_semantics(plan):
 
 def test_place_rough_opening_uses_the_shared_host_validation(plan):
     (op,) = macros.place_rough_opening(plan, "main", host="W-101", width="2'", height="6'",
-                                       along="12'", tag="RO-NEW").ops
+                                       along="8'", tag="RO-NEW").ops
     assert (op.op, op.type, op.tag, op.hint_list) == ("add", "RoughOpening", "RO-NEW", "OPENINGS")
 
 
 # --- split + remap -----------------------------------------------------------
 
 def test_split_keeps_survivor_and_adds_segment(plan):
-    result = macros.split_wall(plan, "main", "W-101", ("5'", "0'"))
+    result = macros.split_wall(plan, "main", "W-101", ("18'", "0'"))  # W-101: x 11'4"-24'8"
     kinds = [(o.op, o.type, o.tag) for o in result.ops]
     assert ("add", "Node", result.ops[0].tag) in kinds
     assert ("update", "Wall", "W-101") in kinds  # original survives (a-side, #33)
@@ -778,7 +778,7 @@ def test_duplicate_assembly_resolves_and_undoes_byte_identical(client):
     rev = c.get("/model").json()["revision"]
     dup = c.post("/macro", json={
         "macro": "duplicate_assembly", "revision": rev,
-        "source": "HOUSE_WALL_2X6_WITH_ZIPR", "tag": "MY_WALL",
+        "source": "HOUSE_WALL_2X6_ZIP_VINYL", "tag": "MY_WALL",
     })
     assert dup.status_code == 200, dup.json()
     text = asm_file.read_text()

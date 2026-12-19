@@ -1,6 +1,7 @@
-"""P1 ``draw_room_rect`` / ``delete_wall`` and P8 attachment remap on split/heal, on a starter
-copy. Starter main storey: a 24' x 20' loop N-1..N-4, walls W-101 (south, west→east),
-W-102 (east), W-103 (north, east→west), W-104 (west); RM-Main seeded at (12', 10')."""
+"""P1 ``draw_room_rect`` / ``delete_wall`` and P8 attachment remap on split/heal, on a box
+built from ``houses/empty``: a 24' x 20' loop N-1..N-4, walls W-101 (south, west→east),
+W-102 (east), W-103 (north, east→west), W-104 (west); RM-Main seeded at (12', 10').
+(The starter is a full Cape now; a single-room box keeps every hand-worked station here.)"""
 
 from __future__ import annotations
 
@@ -18,20 +19,22 @@ from typehaus.source.coordinator import ProjectCoordinator
 from typehaus.source.inmemory import apply_ops_to_plan
 from typehaus.source.macros_graph import station_map
 from typehaus.source.ops import PatchOp, RawExpr
-from _helpers import copy_house
+from _box_house import box_house
 
 EXT = "HOUSE_WALL_2X6_WITH_ZIPR"
 PART = "INT_2X4_PARTITION"
 
 
-@pytest.fixture
-def plan(starter_dir: Path):
-    return load_plan(starter_dir).plan
+@pytest.fixture(scope="module")
+def plan(tmp_path_factory):
+    result = load_plan(box_house(tmp_path_factory.mktemp("box") / "box"))
+    assert result.plan is not None, [f.message for f in result.findings]
+    return result.plan
 
 
 @pytest.fixture
-def house(tmp_path: Path, starter_dir: Path) -> Path:
-    return copy_house(starter_dir, tmp_path / "starter")
+def house(tmp_path: Path) -> Path:
+    return box_house(tmp_path / "box")
 
 
 def _apply(plan, result):

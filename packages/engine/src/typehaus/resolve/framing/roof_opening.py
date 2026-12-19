@@ -104,6 +104,8 @@ def _frame_host(roof: ResolvedRoof, dormer: str) -> tuple[ResolvedRoof, RoofOpen
                 tail = _cut(member, span_ax, a_lo - plies * width, None)
             if stub is not None:  # carried by the front wall: no ridge end
                 stub = replace(stub, connection="roof-opening:lookout")
+            if tail is not None:  # its own stick: the pick contract needs a unique uid
+                tail = replace(tail, child_key=f"{member.child_key}-tail")
             cut += [m for m in (stub, tail) if m is not None]
             if tail is not None:
                 tails.append(tail)

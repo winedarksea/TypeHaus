@@ -151,7 +151,8 @@ def test_floorplan_door_symbol_reflects_both_handing_flips(model):
                  for item in flipped.plan.storey_elements("main")],
     )
     symbols = [node for node in build_floorplan(flipped, "main").nodes if isinstance(node, Symbol)]
-    (door_symbol,) = [node for node in symbols if node.name == "door-swing"]
+    (door_symbol,) = [node for node in symbols
+                      if node.name == "door-swing" and node.uid == door.uid]
     assert door_symbol.params["swing_sign"] == -1
 
 
