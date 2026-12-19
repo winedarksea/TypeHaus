@@ -27,7 +27,6 @@ from typehaus.checks.mep.drain_cleanouts import drain_cleanouts  # noqa: F401 - 
 from typehaus.checks.mep.plumbing_concrete import (  # noqa: F401 - re-export + register
     footing_clearance,
     sewer_exit_invert,
-    sleeve_alignment,
     sleeve_coverage,
     under_slab_burial,
 )
@@ -44,8 +43,9 @@ from typehaus.checks.mep.plumbing_supply import (  # noqa: F401 - re-export + re
     hydrant_freeze_depth,
     pipe_material_preference,
 )
-from typehaus.checks.mep.sleeve_fixtures import (  # noqa: F401 - re-export
+from typehaus.checks.mep.sleeve_fixtures import (  # noqa: F401 - re-export + register
     missing_sleeve_findings as _missing_sleeve_findings,
 )
+from typehaus.checks.mep.sleeve_fixtures import sleeve_alignment  # noqa: F401 - register
 from typehaus.checks.mep.trap_arm import trap_arm_length  # noqa: F401 - register
 from typehaus.checks.mep.vent_connection import vent_connection  # noqa: F401 - register

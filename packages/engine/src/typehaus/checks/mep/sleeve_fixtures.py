@@ -10,13 +10,19 @@ from __future__ import annotations
 from shapely.geometry import Point, Polygon
 
 from typehaus.checks._authoring import failed as _fail
-from typehaus.checks.registry import CheckContext
+from typehaus.checks._authoring import not_applicable as _na
+from typehaus.checks._authoring import passed as _pass
+from typehaus.checks._authoring import unknown as _unknown
+from typehaus.checks.mep.plumbing_common import no_drainage
+from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import Service
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.solid_categories import is_pour_slab
 
+_ALIGNMENT_TOLERANCE_M = 0.0127  # 1/2"
 SLEEVE_ALIGNMENT_CODE = "MN Plumbing Code (ch. 4714) ch. 3, general regulations"
 
 
@@ -68,3 +74,59 @@ def walk_drain_fixtures(ctx: CheckContext) -> tuple[list[Finding], list[str]]:
 
 def missing_sleeve_findings(ctx: CheckContext) -> list[Finding]:
     return walk_drain_fixtures(ctx)[0]
+
+
+@check(Tier.CODE, "mep.sleeve_alignment")
+def sleeve_alignment(ctx: CheckContext) -> list[Finding]:
+    out: list[Finding] = []
+    for sleeve in ctx.model.sleeves:
+        if sleeve.serves_fixture is None:
+            # A supply riser, a wall crossing, a condensate drop: no fixture, so there is no
+            # flange for the sleeve to line up under and nothing here to grade. Their
+            # positions are not unchecked — `mep.sleeve_coverage` holds every one of them to
+            # a routed run actually passing through it, which is the stronger contract.
+            continue
+        if sleeve.expected_center is None:
+            out.append(_unknown(
+                "mep.sleeve_alignment",
+                f"sleeve {sleeve.tag} has no resolvable expected drain point "
+                f"(serves_fixture={sleeve.serves_fixture})", (sleeve.tag,),
+                code=SLEEVE_ALIGNMENT_CODE,
+            ))
+            continue
+        if sleeve.offset_m <= _ALIGNMENT_TOLERANCE_M:
+            out.append(_pass(
+                "mep.sleeve_alignment",
+                f"sleeve {sleeve.tag} is {sleeve.offset_m / M_PER_IN:.2f}\" from its "
+                "expected drain point (<= 1/2\" tolerance)", (sleeve.tag,),
+                code=SLEEVE_ALIGNMENT_CODE,
+            ))
+            continue
+        dx = (sleeve.expected_center[0] - sleeve.center[0]) / M_PER_IN
+        dy = (sleeve.expected_center[1] - sleeve.center[1]) / M_PER_IN
+        axis, delta = ("x", dx) if abs(dx) >= abs(dy) else ("y", dy)
+        sign = "+" if delta >= 0 else "-"
+        out.append(_fail(
+            "mep.sleeve_alignment",
+            f"sleeve {sleeve.tag} is {sleeve.offset_m / M_PER_IN:.2f}\" off its expected "
+            f"drain point — move sleeve {abs(delta):.1f}\" {sign}{axis}", (sleeve.tag,),
+            code=SLEEVE_ALIGNMENT_CODE,
+        ))
+    fixture_fails, unwalked = walk_drain_fixtures(ctx)
+    out.extend(fixture_fails)
+    if unwalked:
+        # N/A is earned only when every drain fixture was walked.
+        out.append(_unknown(
+            "mep.sleeve_alignment",
+            f"drain fixture(s) {', '.join(unwalked)} could not be typed or placed, so it is "
+            "not known whether a pour slab needs a sleeve under them", tuple(unwalked),
+            code=SLEEVE_ALIGNMENT_CODE,
+        ))
+        return out
+    if not out and any(run.system == "drain" for run in ctx.model.pipe_runs):
+        # Earned: every drain fixture was walked and none stands over a pour slab, so no
+        # sleeve has a fixture flange to line up under (others are sleeve_coverage's).
+        return [_na("mep.sleeve_alignment", "no drain fixture stands over a pour slab, so no "
+                    "cast sleeve has a fixture outlet to align under", (),
+                    code=SLEEVE_ALIGNMENT_CODE)]
+    return out or no_drainage(ctx, "mep.sleeve_alignment", code=SLEEVE_ALIGNMENT_CODE)
