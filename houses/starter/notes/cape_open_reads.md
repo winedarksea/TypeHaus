@@ -63,9 +63,8 @@ fallback. "Changes decision N" means the decision log row says so too (#159–#1
   - This is an AHJ question, recorded here. If the AHJ reads item a as general, the
     interior-only design fails, and so does the plan's XPS + R-13 fallback. The compliant
     cheap path is then R-10 exterior foam with R-5 interior, or interior ccSPF.
-- **Open (b).** No ESR-1864 reissue after Feb 2022 was found (renewal due Feb 2023; the
-  ICC-ES page 404s). P5 confirms a current listing (ESR-1864 or DrJ TER 1309-03, revised
-  2026-06-09) before the exposed-foam PASS. Fallback: ½" gypsum over the foam (R316.4).
+- **Closed (b), P5.** DrJ TER 1309-03 (rev. 2026-06-09, renewal 2027-07-01) §6.6.2.1 read:
+  TSX-8500 to 4.5" on walls only needs no barrier (`sources_makers.md`). No gypsum fallback.
 - **Changes decision 35** by adding the sealant rules and the listing gate; the design is
   otherwise unchanged.
 

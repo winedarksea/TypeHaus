@@ -17,6 +17,7 @@ from typehaus.model.air_products import (  # noqa: F401 — public authoring exp
 from typehaus.model.base import HausModel
 from typehaus.model.built_in_bench import BENCH_ENVELOPE_TOLERANCE_M, BuiltInBenchSpec
 from typehaus.model.bypass_door import BypassDoorSpec
+from typehaus.model.combustion_facts import CombustionFacts
 from typehaus.model.curtain_track import CurtainTrackSpec
 from typehaus.model.door_hardware import DoorHardwareItem, JambFraming
 from typehaus.model.doorway import DoorwayTreatment
@@ -700,6 +701,9 @@ class ApplianceType(FurnitureType, EvseElectricalFacts):
     # Factory door hinge side, seen from the front. Its swing zone is authored for it; an
     # `Appliance.door_hinge` on the other side mirrors the type's zones.
     door_hinge: Literal["left", "right"] | None = None
+    #: A ducted exhaust appliance's maximum rated airflow, cfm (a range hood): what MN 1346
+    #: Table 501.4.1 takes 80% of. None on a recirculating hood or where unstated.
+    exhaust_cfm: float | None = None
 
 
 class AirHandlingProductFacts(HausModel):
@@ -792,7 +796,8 @@ class HeatPumpRating(HausModel):
     citation: str
 
 
-class EquipmentType(FurnitureType, AirHandlingProductFacts, EquipmentElectricalFacts):
+class EquipmentType(FurnitureType, AirHandlingProductFacts, EquipmentElectricalFacts,
+                    CombustionFacts):
     air_handler_installation: AirHandlerInstallation | None = None
     #: What the unit burns, or "electric". None: unstated, which a combustion rule reads as
     #: UNKNOWN on a furnace or water heater rather than guessing all-electric.

@@ -83,3 +83,58 @@ byte-identical; the new N/As are W1-B's `siding_attachment` and `siding_roof_cle
   a Dormer). An authored Dormer whose junction fails to resolve is now UNKNOWN, not N/A.
 - `parallel_wall_support`: a BEARING wall with no structure layer, or a deck with no outline,
   is now UNKNOWN (catlin has neither; no catlin line moved).
+
+### W4-A (P5): basement envelope
+
+- `haus check houses/catlin --plain --only all`: 4586 pass / 5 fail / 172 NE / 172 N/A →
+  4586 / 5 / 173 / 172 (4951 → 4952 rules). `git diff --stat houses/catlin` empty.
+- One new line, justified by the code read: **`code.R316_5_11_rim_foam` UNKNOWN on
+  CR-PLANT-RIM-FOAM.** IRC R316.5.11 lets rim/sill spray foam stand without the R316.4 barrier
+  only at <= 3 1/4", 0.5–2.0 pcf, and FSI <= 25 / SDI <= 450 by ASTM E84. Catlin's 3" of
+  generic `closed-cell-spray-foam` meets the first two; no E84 indices are on record for a
+  generic row, and the check does not trace whether the plant room's ceiling covers the band.
+  For the catlin session: name the product (`Material.e84_indices` / `e84_max_thickness`, as
+  `ccspf-froth-pak` does from ESR-3228) or show the barrier. Not in a permit line.
+- R310.1 now reads MN's "every basement" (Minn. R. 1309.0310; exempt only mechanical-only
+  <= 200 sf): catlin's `code.R310_1_storey_egress` is unchanged — PASS through D-B-SUNKEN and
+  LAD-SG-ESCAPE; `R310_2_3_window_well` unchanged (no below-grade escape window).
+- `code.R316_4`'s walls-only listing cap (`Material.exposed_ok_walls_max`) touches no catlin
+  material; Thermax keeps its unconditional CCRR-0435 waiver. New library materials and
+  assemblies are carried in catlin's `ALL_MATERIALS` with no finding.
+
+### W4-B (P6) phase 1: mechanical engine and library
+
+- `haus check houses/catlin --plain --only all`: +3 rules (4951 → 4954 with W4-A's one); two
+  new lines, both PASS, both justified by a code read. `git diff --stat houses/catlin` empty.
+- **`code.MN_1346_0501_makeup_air` PASS**: column A (no combustion appliance), exhaust 135
+  (dryer line) and no ducted exhaust (the Broan hood is recirculating), infiltration
+  0.15 x 4,898 sf = 735 cfm, makeup −600: none (Minn. R. 1346.0501 Table 501.4.1).
+- **`mep.vent_termination_clearance` PASS on DU-ERV-OA**: intake 46" over grade, >= 12"
+  (Minn. R. 1322.0403 R403.5.11). No burner, so no combustion-terminal lines.
+- Both checks join the MN profile's permit lines ("Vent terminal clearances", "Kitchen makeup
+  air"); catlin passes both. `mep.erv_outdoor_terminals`' operable-opening measure was
+  factored into `operable_openings()` with no catlin line moving.
+
+### W4-B (P6) phase 2: review fixes and the starter's mechanicals
+
+Against `w3/catlin_check2.txt`: 4951 → 4954 rules, 4586 → 4587 pass, 5 fail unchanged.
+`git diff --stat houses/catlin` empty. The lines that changed:
+- **`mep.vent_termination_clearance` PASS on DU-ERV-OA → N/A** ("no fuel-burning appliance or
+  vent terminal"). The ERV intake was graded twice. `checks/mep/vent_terminals.py` dropped its
+  copy, and the intake height stays `mep.erv_outdoor_terminals`'s (review item 5).
+- **`code.MN_1346_0501_makeup_air` PASS** is unchanged at 0.15 x 4,898 sf. The new unfinished
+  basement term (`makeup_air._unfinished_basement_sf`, Table 501.4.1 "(including unfinished
+  basements)", read at revisor.mn.gov/rules/1346.0501) adds nothing to catlin, whose
+  basement rooms are conditioned.
+- `code.R316_5_11_rim_foam` UNKNOWN is W4-A's. It now sits on the "Thermal barrier over foam
+  plastic" permit item, which is non-blocking.
+- No line moves for these:
+  - `operable_openings()` now records an untyped exterior opening as an unmeasured skip. It
+    still passes over a blind RoughOpening (`depth`) or a sealed one (`penetration_for`), so
+    catlin's AO-* openings stay out (review item 3).
+  - The dual-fuel switchover (`checks/mep/dual_fuel.py`) and the orphan-backup UNKNOWN
+    (`takeoff/hvac.orphan_backups`).
+  - The R310.1 unresolved-mechanical-room UNKNOWN (`_common.basement_rooms_needing_escape`).
+  - The coil seated on its host (`structural.equipment_support`).
+  - The `code=` citations added to `mep.trap_arm_length` and `mep.footing_clearance`.
+  - `nema="14-50R"` on `ED-T-RECEPTACLE-240`. Catlin does not use that type.

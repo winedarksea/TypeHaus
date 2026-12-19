@@ -230,3 +230,30 @@ def _min_clear_width(ring, *, ceiling_m: float = 4.0) -> float | None:
             else:
                 lo = mid
     return lo
+
+
+# R310.1 (Minn. R. 1309.0310, as amended): "Basements, habitable attics and every sleeping
+# room" need an escape opening. A basement is exempt only as a storm shelter, as one used
+# only to house mechanical equipment and no more than 200 sf, or where sprinklered. The model
+# states neither of the latter, so only the mechanical exception is read (decision #164).
+_MECHANICAL_ONLY_MAX_SF = 200.0
+
+
+def basement_rooms_needing_escape(ctx: CheckContext, storey) -> list | None:
+    """The rooms that put a below-grade storey under R310.1, [] where it is exempt, or None
+    where an all-mechanical storey's area cannot be measured (a room did not resolve).
+
+    Every room counts unless every one is MECHANICAL and together they are <= 200 sf.
+    """
+    rooms = [e for e in ctx.plan.storey_elements(storey.tag) if e.element_kind == "Room"]
+    if not rooms:
+        return []
+    if all(room.occupancy is Occupancy.MECHANICAL for room in rooms):
+        tags = {room.tag for room in rooms}
+        resolved = [r for r in ctx.model.rooms if r.tag in tags]
+        if len({r.tag for r in resolved}) < len(tags):
+            return None
+        area_sf = sum(r.area_m2 for r in resolved) * 10.7639
+        if area_sf <= _MECHANICAL_ONLY_MAX_SF:
+            return []
+    return rooms

@@ -29,6 +29,7 @@ from typehaus.checks.code.mn_residential import (  # noqa: F401 - registers chec
     handrail_clearance,
     handrail_hardware,
     illumination,
+    makeup_air,
     open_risers,
     radon,
     roof_flashing,

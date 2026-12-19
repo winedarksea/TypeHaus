@@ -206,8 +206,17 @@ class Material(HausModel):
     # The R316.6 specific approval that lets THIS foam product stand without the R316.4
     # thermal barrier: report number, section and its limits, quoted (e.g. "Intertek
     # CCRR-0435 §5.5 ... max 4 in."). ``code.R316_4`` passes the layer and prints it. A
-    # product fact, so house-local only — never set on a generic library entry.
+    # product fact: set only on a named-product entry (house-local, or a library row that
+    # names one product, e.g. polyiso-tsx-8500), never on a generic one.
     thermal_barrier_listing: str | None = None
+    # That approval's own limit where it waives R316.4 on walls only and only up to a
+    # thickness (DrJ TER 1309-03 §6.6.2.1: 4 1/2" on walls). Set, ``code.R316_4`` passes the
+    # foam only on a wall at or under it; unset keeps the listing's waiver unconditional.
+    exposed_ok_walls_max: Length | None = None
+    # ASTM E84 (flame-spread, smoke-developed) indices the product's report holds at or under
+    # ``e84_max_thickness``: R316.5.11 item 3 (rim foam) asks <= 25 / 450. Product facts.
+    e84_indices: tuple[float, float] | None = None
+    e84_max_thickness: Length | None = None
     # "Air-impermeable insulation" as IRC R806.5 / R202 uses the phrase: an insulation
     # tested at <= 0.02 L/s.m2 at 75 Pa by ASTM E2178 or E283. Closed-cell spray foam and
     # rigid board qualify; every fibre insulation does not, at any density. It is authored

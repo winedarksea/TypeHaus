@@ -3,7 +3,7 @@
 NOT ``# haus: editable``: circuits are schedule data, not geometry. Devices, equipment and
 alarms name these tags in ``circuit=``; ``electrical.circuit_refs`` reconciles both ways.
 
-- ``poles=1`` is 120V; this house has no 240V load yet (P6 brings the mechanicals).
+- ``poles=1`` is 120V; ``poles=2`` the 240V loads P6 brought (dryer, range, heat pump).
 - ``afci=True`` is arc-fault protection at the breaker (NEC 210.12, ``code.E3902_16_afci``).
 - ``gfci=True`` where NEC 210.8(A) names the place: kitchen counters, laundry, basement,
   outdoors.
@@ -51,4 +51,23 @@ CIRCUITS = (
     # MN 1303.2402 subp. 6's box for a future fan; an outdoor outlet, so GFCI (210.8(F)).
     Circuit(tag="CKT-RADON", slot=4, panel_ref=_PANEL, breaker_amps=15, poles=1,
             afci=True, gfci=True, description="Future radon fan (MN 1303.2402 subp. 6)"),
+    # NEC 210.11(C)(3): a 20A circuit for the bathroom receptacles; GFCI by 210.8(A)(1).
+    Circuit(tag="CKT-BATH", slot=6, panel_ref=_PANEL, breaker_amps=20, poles=1,
+            afci=True, gfci=True, nema="5-20R", description="Bathroom receptacles (210.11(C)(3))"),
+    # NEC 422.12: the central heating equipment on its own branch circuit.
+    Circuit(tag="CKT-FURNACE", slot=8, panel_ref=_PANEL, breaker_amps=15, poles=1,
+            description="Furnace and its coil (422.12)"),
+    Circuit(tag="CKT-MECH", slot=10, panel_ref=_PANEL, breaker_amps=20, poles=1,
+            afci=True, gfci=True, nema="5-20R",
+            description="Water heater and ERV receptacles, basement"),
+    Circuit(tag="CKT-BATH-FANS", slot=12, panel_ref=_PANEL, breaker_amps=15, poles=1,
+            afci=True, description="Bath fans"),
+    Circuit(tag="CKT-DRYER", slot=17, panel_ref=_PANEL, breaker_amps=30, poles=2,
+            afci=True, gfci=True, nema="14-30R", description="Clothes dryer"),
+    Circuit(tag="CKT-RANGE", slot=14, panel_ref=_PANEL, breaker_amps=40, poles=2,
+            afci=True, gfci=True, nema="14-50R", description="Electric range"),
+    # GLZS5BA2410A: MCA 13.8 A, MOCP 20 A (library row's source).
+    # 210.8(F): an outdoor outlet, so GFCI.
+    Circuit(tag="CKT-HP", slot=18, panel_ref=_PANEL, breaker_amps=20, poles=2, gfci=True,
+            description="Heat pump outdoor unit"),
 )

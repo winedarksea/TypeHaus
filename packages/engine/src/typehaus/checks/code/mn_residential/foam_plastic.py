@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.assembly import Assembly, Layer
@@ -145,6 +145,37 @@ def _barrier_verdict(ctx: CheckContext,
     return "fail", "nothing between the foam and the room"
 
 
+#: Element kinds a walls-only listing reaches.
+_WALL_KINDS = frozenset({"Wall", "FoundationWall"})
+
+
+def _listing_limit(material: Material, kinds: set[str], thickness) -> str | None:
+    """Why a walls-only listing does NOT waive the barrier here, or None where it does (or
+    the material has no such cap)."""
+    cap = material.exposed_ok_walls_max
+    if cap is None or not material.thermal_barrier_listing:
+        return None
+    if not kinds <= _WALL_KINDS:
+        return f"walls only, and this assembly is used by {', '.join(sorted(kinds))}"
+    if thickness.meters > cap.meters + 1e-9:
+        return f"walls to {cap.fmt()}"
+    return None
+
+
+def _barrier_finding(ctx: CheckContext, tag: str, material: Material, label: str,
+                     thickness, inboard: Sequence[Layer]) -> Finding:
+    verdict, phrase = _barrier_verdict(ctx, list(reversed(inboard)))
+    if verdict == "pass":
+        return _pass(_CID, f"{tag}: {thickness.fmt()} of {material.tag} is behind {phrase}",
+                     _CODE)
+    if verdict == "fail":
+        return _fail(_CID, f"{tag} puts {thickness.fmt()} of {material.tag} ('{label}') "
+                           f"toward the interior with {phrase}; R316.4 requires 1/2\" "
+                           "gypsum, 23/32\" wood structural panel or an NFPA 275 barrier",
+                     (tag,), _CODE)
+    return _unknown(_CID, f"{tag}: {phrase}", (tag,), _CODE)
+
+
 @check(Tier.CODE, _CID)
 def foam_plastic_thermal_barrier(ctx: CheckContext) -> list[Finding]:
     """Every authored assembly whose interior-most substance is foam plastic needs a
@@ -205,26 +236,90 @@ def foam_plastic_thermal_barrier(ctx: CheckContext) -> list[Finding]:
             if foam is None:
                 continue
             material, label, thickness = foam
+            limit = _listing_limit(material, used[tag], thickness)
+            if limit and not layers[:index]:
+                out.append(_fail(_CID, f"{tag}: {thickness.fmt()} of {material.tag} "
+                                       f"('{label}') is outside its listing ({limit}) and "
+                                       "nothing covers it; R316.4 requires 1/2\" gypsum or "
+                                       "another barrier", (tag,), _CODE))
+                break
+            if limit:
+                out.append(_barrier_finding(ctx, tag, material, label, thickness,
+                                            layers[:index]))
+                break
             if material.thermal_barrier_listing:
                 out.append(_pass(_CID, f"{tag}: {thickness.fmt()} of {material.tag} "
                                        f"('{label}') needs no thermal barrier under its "
                                        f"R316.6 approval: {material.thermal_barrier_listing}",
                                  _CODE))
                 break
-            verdict, phrase = _barrier_verdict(ctx, list(reversed(layers[:index])))
-            if verdict == "pass":
-                out.append(_pass(_CID, f"{tag}: {thickness.fmt()} of "
-                                       f"{material.tag} is behind {phrase}", _CODE))
-            elif verdict == "fail":
-                out.append(_fail(_CID, f"{tag} puts {thickness.fmt()} of "
-                                       f"{material.tag} ('{label}') toward the "
-                                       f"interior with {phrase}; R316.4 requires 1/2\" "
-                                       "gypsum, 23/32\" wood structural panel or an "
-                                       "NFPA 275 barrier", (tag,), _CODE))
-            else:
-                out.append(_unknown(_CID, f"{tag}: {phrase}", (tag,), _CODE))
+            out.append(_barrier_finding(ctx, tag, material, label, thickness,
+                                        layers[:index]))
             break
     if not out:
         return [_pass(_CID, "no authored assembly puts foam plastic toward an interior "
                             "face — R316.4 has nothing to protect", _CODE)]
+    return out
+
+
+_RIM_CID = "code.R316_5_11_rim_foam"
+#: R316.5.11: spray foam on a sill plate, joist header or rim joist may stand without the
+#: R316.4 barrier at <= 3 1/4", 0.5-2.0 pcf, and FSI <= 25 / SDI <= 450 by ASTM E84.
+_RIM_MAX = inch(3.25)
+_RIM_DENSITY_KG_M3 = (0.5 * 16.0185, 2.0 * 16.0185)
+_RIM_E84 = (25.0, 450.0)
+
+
+@check(Tier.CODE, _RIM_CID)
+def rim_foam_exception(ctx: CheckContext) -> list[Finding]:
+    """R316.5.11 — rim-cavity spray foam left without a thermal barrier, one finding a rule.
+
+    Grades the foam the ``wall:rim_cavity_foam`` rules derive against the section's three
+    limits. A failed limit is UNKNOWN, not FAIL: a ceiling below the band may still be the
+    R316.4 barrier, which this does not trace.
+    """
+    code = "R316.5.11"
+    rims: dict[str, list] = {}
+    for ret in ctx.model.construction_returns:
+        if ret.applies_to == "wall:rim_cavity_foam":
+            rims.setdefault(ret.tag, []).append(ret)
+    rules = sorted(r.tag for r in ctx.plan.library.construction_rules
+                   if r.applies_to == "wall:rim_cavity_foam")
+    if not rims and not rules:
+        return [_na(_RIM_CID, "no construction rule sprays foam into a rim band", (), code)]
+    out: list[Finding] = [
+        _unknown(_RIM_CID, f"{tag} sprays rim foam but resolves no rim run (no scope_ref, "
+                           "or its scope matches nothing), so its foam is not graded",
+                 (tag,), code)
+        for tag in rules if tag not in rims]
+    for tag, returns in sorted(rims.items()):
+        material = _material(ctx, returns[0].material_ref)
+        thickness = max(ret.thickness_m for ret in returns)
+        if material is None:
+            out.append(_unknown(_RIM_CID, f"{tag}'s foam names no catalog material",
+                                (tag,), code))
+            continue
+        cap = _RIM_MAX.meters
+        if material.e84_max_thickness is not None:
+            cap = min(cap, material.e84_max_thickness.meters)
+        short = []
+        if thickness > cap + 1e-9:
+            short.append(f'{thickness / 0.0254:.2f}" exceeds {cap / 0.0254:.2f}"')
+        low, high = _RIM_DENSITY_KG_M3
+        if material.density is None or not low - 1e-6 <= material.density <= high + 1e-6:
+            short.append(f"density {material.density} kg/m3 is not shown within 0.5-2.0 pcf")
+        e84 = material.e84_indices
+        if e84 is None or e84[0] > _RIM_E84[0] or e84[1] > _RIM_E84[1]:
+            short.append("no ASTM E84 FSI <= 25 / SDI <= 450 is on record for it")
+        if short:
+            out.append(_unknown(_RIM_CID, f"{tag}: {material.tag} in {len(returns)} rim "
+                                          f"run(s) is not shown to meet R316.5.11 — "
+                                          f"{'; '.join(short)} — so it needs the R316.4 "
+                                          "barrier, which this does not trace",
+                                (tag,), code))
+        else:
+            out.append(_pass(_RIM_CID, f"{tag}: {thickness / 0.0254:.2f}\" of "
+                                       f"{material.tag} in {len(returns)} rim run(s) meets "
+                                       "R316.5.11 (thickness, density, E84) and needs no "
+                                       "thermal barrier", code))
     return out

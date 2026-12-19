@@ -28,6 +28,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_trap_arm import START_TOL_M, arm_leaves, developed_arm
 
 _CID = "mep.trap_arm_length"
+_CODE = "MN Plumbing Code (ch. 4714) Table 1002.2"
 
 
 @check(Tier.CODE, _CID)
@@ -54,20 +55,20 @@ def trap_arm_length(ctx: CheckContext) -> list[Finding]:
                        if r.system == "drain" and fixture.tag in r.serves and r.tag in drains]
             if point is None or not serving:
                 out.append(_unknown(_CID, f"fixture {fixture.tag} has no resolvable drain "
-                                          "point or no drain run serving it", tags))
+                                          "point or no drain run serving it", tags, code=_CODE))
                 continue
             starts = arm_leaves(serving, point, drains, radii)
             if starts[0][0][0] > START_TOL_M:
                 out.append(_unknown(_CID, f"fixture {fixture.tag}: no serving drain starts "
                                           "at its drain point, so there is no arm to walk",
-                                    tags))
+                                    tags, code=_CODE))
                 continue
             arm_run = starts[0][1]
             limit_in = trap_arm_limit_in(arm_run.diameter_m)
             size = f"Ø{arm_run.diameter_m / M_PER_IN:.2f}\""
             if limit_in is None:
                 out.append(_unknown(_CID, f"fixture {fixture.tag}'s trap arm {size} has no "
-                                          "Table 1002.2 row", tags))
+                                          "Table 1002.2 row", tags, code=_CODE))
                 continue
             ends = data.vent_ends.get(fixture.tag, [])
             arm_m, what, gap, notes = developed_arm(arm_run.tag, drains, radii, ends,
@@ -78,7 +79,8 @@ def trap_arm_length(ctx: CheckContext) -> list[Finding]:
                 if notes:
                     why = f"no true vent tee, and {'; '.join(notes)}"
                 out.append(_unknown(_CID, f"fixture {fixture.tag}: no vent meets its drain "
-                                          f"in 3D downstream of the trap — {why}", tags))
+                                          f"in 3D downstream of the trap — {why}", tags,
+                                    code=_CODE))
                 continue
             arm_in = arm_m / M_PER_IN
             skipped = f" [{'; '.join(notes)}]" if notes else ""
@@ -88,14 +90,15 @@ def trap_arm_length(ctx: CheckContext) -> list[Finding]:
             fall = _fall_before_vent(ctx.model, fixture.tag, fixture_type, storey, arm_run,
                                      arm_m, drains, radii)
             if arm_in > limit_in + 1e-6:
-                out.append(_fail(_CID, said + " — over", tags))
+                out.append(_fail(_CID, said + " — over", tags, code=_CODE))
             elif fall is not None:
                 out.append(_fail(_CID, f"{said}, but it falls {fall:.2f}\" before the "
                                           f"vent, over its {size} (905.5/1002.4: the vent "
-                                          "opening is below the weir, an S-trap)", tags))
+                                          "opening is below the weir, an S-trap)", tags,
+                                 code=_CODE))
             else:
-                out.append(_pass(_CID, said, tags))
-    return out or no_drainage(ctx, _CID, "MN Plumbing Code (ch. 4714) Table 1002.2")
+                out.append(_pass(_CID, said, tags, code=_CODE))
+    return out or no_drainage(ctx, _CID, _CODE)
 
 
 def _fall_before_vent(model, fixture: str, fixture_type, storey, arm_run, arm_m: float,

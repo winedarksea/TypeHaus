@@ -1,5 +1,7 @@
 # haus: editable
-# Unfinished full basement: 8" cast walls 8'-0" tall, strip footings, a 4" slab.
+# Unfinished full basement (decision 164): 8" cast walls 8'-0" tall, waterproofed and
+# dimple-boarded outside, exposed TSX-8500 inside; strip footings in tiled stone beds that
+# drain to SM-RADON; a 4" slab on a 10-mil retarder and 4" of stone; an egress window.
 #
 # Datums: the main deck's joists top out at 0'-0"; 11 7/8" I-joists on a 1 1/2" PT sill put
 # the wall top at -1'-1 3/8" and the 8'-0" pour's foot at -9'-1 3/8". The slab bears on the
@@ -12,7 +14,9 @@
 from typehaus import (
     Alarm,
     AlarmKind,
+    DrainTile,
     Footing,
+    FootingBedding,
     FoundationWall,
     Node,
     Occupancy,
@@ -23,7 +27,10 @@ from typehaus import (
     Stair,
     StructuralRole,
     Wall,
+    Window,
+    WindowWell,
     face,
+    from_node,
     ft,
     inch,
     pt,
@@ -41,25 +48,26 @@ NODES = [
     Node(uid="6P6FS467FD", tag="N-B-STR-N2", position=pt(ft(25, 6), ft(16, 6)), open_end=True),
 ]
 
-# The pour's outside face is on the node line, under the framed wall's stud face.
+# The pour's outside face is on the node line, under the framed wall's stud face; each
+# perimeter footing centres on the pour, 4" in from that line (not on the foam).
 WALLS = [
     FoundationWall(uid="BYG2EZ3RJN", tag="W-B-S", start_node="N-B-1", end_node="N-B-2",
-                   assembly="FOUNDATION_WALL_8_XPS4", alignment=face("concrete-ext"),
+                   assembly="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO", alignment=face("concrete-ext"),
                    top_elevation=inch(-13.375), bottom_elevation=inch(-109.375),
                    lateral_support="top_and_bottom",
                    vertical_reinforcement='#6 @ 43" o.c.'),
     FoundationWall(uid="0VDR0XP2DM", tag="W-B-E", start_node="N-B-2", end_node="N-B-3",
-                   assembly="FOUNDATION_WALL_8_XPS4", alignment=face("concrete-ext"),
+                   assembly="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO", alignment=face("concrete-ext"),
                    top_elevation=inch(-13.375), bottom_elevation=inch(-109.375),
                    lateral_support="top_and_bottom",
                    vertical_reinforcement='#6 @ 43" o.c.'),
     FoundationWall(uid="B0DTR3DQ39", tag="W-B-N", start_node="N-B-3", end_node="N-B-4",
-                   assembly="FOUNDATION_WALL_8_XPS4", alignment=face("concrete-ext"),
+                   assembly="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO", alignment=face("concrete-ext"),
                    top_elevation=inch(-13.375), bottom_elevation=inch(-109.375),
                    lateral_support="top_and_bottom",
                    vertical_reinforcement='#6 @ 43" o.c.'),
     FoundationWall(uid="S39XER0TWF", tag="W-B-W", start_node="N-B-4", end_node="N-B-1",
-                   assembly="FOUNDATION_WALL_8_XPS4", alignment=face("concrete-ext"),
+                   assembly="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO", alignment=face("concrete-ext"),
                    top_elevation=inch(-13.375), bottom_elevation=inch(-109.375),
                    lateral_support="top_and_bottom",
                    vertical_reinforcement='#6 @ 43" o.c.'),
@@ -72,18 +80,37 @@ WALLS = [
 ]
 
 FOOTINGS = [
-    Footing(uid="EGWV3BP741", tag="FT-B-S", under="W-B-S", width=inch(20), depth=inch(8), center_on="wall"),
-    Footing(uid="3XKQN4RZ6N", tag="FT-B-E", under="W-B-E", width=inch(20), depth=inch(8), center_on="wall"),
-    Footing(uid="KD07DXGYGQ", tag="FT-B-N", under="W-B-N", width=inch(20), depth=inch(8), center_on="wall"),
-    Footing(uid="GGZXK738FD", tag="FT-B-W", under="W-B-W", width=inch(20), depth=inch(8), center_on="wall"),
+    Footing(uid="EGWV3BP741", tag="FT-B-S", under="W-B-S", width=inch(20), depth=inch(8), offset=inch(4),
+            assembly="FOOTING_CAPILLARY_COAT"),
+    Footing(uid="3XKQN4RZ6N", tag="FT-B-E", under="W-B-E", width=inch(20), depth=inch(8), offset=inch(4),
+            assembly="FOOTING_CAPILLARY_COAT"),
+    Footing(uid="KD07DXGYGQ", tag="FT-B-N", under="W-B-N", width=inch(20), depth=inch(8), offset=inch(4),
+            assembly="FOOTING_CAPILLARY_COAT"),
+    Footing(uid="GGZXK738FD", tag="FT-B-W", under="W-B-W", width=inch(20), depth=inch(8), offset=inch(4),
+            assembly="FOOTING_CAPILLARY_COAT"),
     Footing(uid="Y8175TP336", tag="FT-B-STR-S", under="W-B-STR-S", width=inch(24), depth=inch(10),
             center_on="wall"),
     Footing(uid="PP4Z389Z1T", tag="FT-B-STR-N", under="W-B-STR-N", width=inch(16), depth=inch(8),
             center_on="wall"),
 ]
 
+# The perimeter beds: each ring's tile runs both faces of its footing (inside it lies in the
+# slab's stone, the interior tile), and the four rings touch at the corners as one body of
+# stone that SM-RADON sits in. The stair footings retain nothing and take no tile.
+BEDDINGS = [
+    FootingBedding(uid="3GS2ZV2HDV", tag="FB-B-S", host_ref="FT-B-S", undercut=inch(6),
+                   drain_tile_spec=DrainTile(diameter=inch(4), discharge="SM-RADON")),
+    FootingBedding(uid="1TPTJD5WSV", tag="FB-B-E", host_ref="FT-B-E", undercut=inch(6),
+                   drain_tile_spec=DrainTile(diameter=inch(4), discharge="SM-RADON")),
+    FootingBedding(uid="BDWEN7CWFB", tag="FB-B-N", host_ref="FT-B-N", undercut=inch(6),
+                   drain_tile_spec=DrainTile(diameter=inch(4), discharge="SM-RADON")),
+    FootingBedding(uid="NGRDYFYVPX", tag="FB-B-W", host_ref="FT-B-W", undercut=inch(6),
+                   drain_tile_spec=DrainTile(diameter=inch(4), discharge="SM-RADON")),
+]
+
 SLABS = [
     Slab(uid="GK3KAMK31W", tag="SL-B-FLOOR", kind="pour", thickness=inch(4),
+         assembly="SLAB_4_POLY10_STONE4",
          outline=(pt(inch(8), inch(8)), pt(inch(424), inch(8)), pt(inch(424), inch(304)),
                   pt(inch(8), inch(304)))),
 ]
@@ -93,13 +120,29 @@ STAIRS = [
     Stair(uid="93570DTJ5E", tag="ST-BSMT", floor_opening="FO-BSMT-STAIR", from_storey="basement",
           to_storey="main", width=inch(36), run_direction="x", run_reversed=True,
           start=pt(inch(304.375), inch(159.5)), riser_thickness=inch(0.75),
+          # Sealed slab to the main deck's 3/4" subfloor + 0.12" vinyl sheet (R311.7.5.1).
+          base_elevation=inch(-105.375), top_elevation=inch(0.87),
           head_nosing_material="oak",
           bearing_refs=("W-B-STR-S", "W-B-STR-N")),
 ]
 
+# R310.1 reaches every basement in MN. A 30x36 casement, sill 44" off the slab, in a 48" x
+# 36" drained well whose floor is 43 3/8" under grade, so it needs no ladder (R310.2.3.1).
+OPENINGS = [
+    Window(uid="98T3JVMPZ0", tag="WIN-B-EGRESS", host="W-B-N", type_ref="WT-3036",
+           position=from_node("N-B-3", inch(72)), sill_height=inch(44)),
+]
+
+WELLS = [
+    WindowWell(uid="7FKA7GA80D", tag="WW-B-EGRESS", serves_opening="WIN-B-EGRESS",
+               outline=(pt(ft(28), inch(312.5)), pt(ft(32), inch(312.5)),
+                        pt(ft(32), inch(348.5)), pt(ft(28), inch(348.5))),
+               floor_elevation=inch(-67.375), drained=True),
+]
+
 ROOMS = [
     Room(uid="7SPY3HC020", tag="RM-Basement", seed=pt(ft(6), ft(6)),
-         occupancy=Occupancy.UTILITY, floor_finish="concrete",
+         occupancy=Occupancy.UTILITY, floor_finish="sealed-concrete",
          exposed_services="an unfinished basement leaves its services exposed"),
 ]
 

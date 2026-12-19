@@ -45,6 +45,29 @@ MATERIALS: tuple[Material, ...] = (
         "elongation (D412), 200 ft hydrostatic head (D5385), 50 lb puncture "
         "(E154), crack-cycled 100x at -25 F unaffected (C836), 60 mil",
     ),
+    # The sprayed form of subp. 2's item 5 itself: 40 mil (dry) polymer-modified asphalt, the
+    # cheaper membrane a foundation sub sprays from a rig. No product is selected; the mil
+    # thickness and the polymer modification are the specification.
+    Material(
+        tag="waterproofing-spray",
+        name="Below-grade waterproofing (40 mil polymer-modified asphalt, spray-applied)",
+        r_per_inch=0.0,
+        hatch="membrane",
+        color="#2a2726",
+        source="Minn. R. 1309.0406 subp. 2 item 5, '40 mil polymer modified asphalt': a "
+        "specification, not a product reading",
+    ),
+    # A capillary break on the footing top, brushed on before the wall is poured, so the wall
+    # cannot wick footing moisture (BSC BSI-003). A coating: no depth of its own.
+    Material(
+        tag="footing-capillary-coating",
+        name="Footing-top capillary break (brushed elastomeric/cementitious coating)",
+        hatch="membrane",
+        color="#3a3a3a",
+        coating=True,
+        source="specification, not a product reading: a capillary-break coating on the "
+        "footing top under the foundation wall pour (BSC BSI-003)",
+    ),
     # The drained plane on a retained face: a dimpled HDPE core with a bonded non-woven
     # filter fabric on the soil side. It is not a membrane and does not try to be — it
     # protects the membrane behind it and gives water a vertical path to the collector at

@@ -71,11 +71,17 @@ def _grade(ctx: CheckContext, unit, equipment: dict, runs: set[str]) -> Finding:
         if switch not in equipment:
             return by_result(CID, Result.FAIL, f"{tag} names float_switch_ref {switch}, "
                              "which resolves to no equipment", (tag, switch), CODE)
-        if switch not in (tag, unit.outdoor_ref):
+        # A coil set on a furnace (``installed_in_ref``) may stop the furnace or its outdoor
+        # unit: either ends the water the coil makes (decision #165).
+        host = equipment.get(getattr(unit, "installed_in_ref", None) or "")
+        allowed = {tag, unit.outdoor_ref}
+        if host is not None:
+            allowed |= {host.tag, host.outdoor_ref}
+        if switch not in allowed:
             return by_result(CID, Result.FAIL, f"{tag}'s float switch shuts off {switch}, "
                              "which is neither this unit nor its outdoor unit, so a full pan "
                              "keeps making water", (tag, switch), CODE,
-                             "name the unit itself or its outdoor_ref")
+                             "name the unit, its host furnace, or their outdoor_ref")
 
     pan = unit.secondary_drain_pan
     if drain is not None:

@@ -332,7 +332,8 @@ def equipment_support(ctx: CheckContext) -> list[Finding]:
                 and Polygon(host.footprint).covers(Polygon(obj.footprint))
                 and host.body_z0_m - _SEAT_TOL_M <= z0
                 and obj.body_z1_m is not None
-                and obj.body_z1_m <= host.body_z1_m + _SEAT_TOL_M):
+                and (obj.body_z1_m <= host.body_z1_m + _SEAT_TOL_M
+                     or abs(z0 - host.body_z1_m) <= _SEAT_TOL_M)):  # inside it, or seated on it
             continue
         seats = _seats(ctx, carriers, z0)
         seats += _installation_seats(ctx, carriers, obj, products.get(obj.type_ref))

@@ -65,6 +65,15 @@ four and be tempted to make them go away.
   and NEC 210.52 receptacles on their wall lines. Unlike a
   rim-band flashing detail, none of that is an opinion about a specific building.
 
+## P6 mechanicals: placed, not yet piped or ducted
+
+`plan/mep_equipment.py` holds the dual-fuel furnace with its coil, the water heater, the ERV,
+the heat pump on its pad, and the vent terminals. `plan/placeables.py` holds the fixtures,
+appliances and bath fans; `plan/mep_types.py` holds their types. Drains, vents, supply, ducts
+and the lineset belong to the routing wave. Until then these reds are expected:
+`mep.fixture_drain_reach`, `mep.vent_reachability`, `advisory.wet_wall_depth`,
+`mep.equipment_port_service`, `mep.lineset_reach`, `mep.ventilation_distribution`.
+
 ## Vinyl trims itself from the siding's kit
 
 The wall is `HOUSE_WALL_2X6_ZIP_VINYL` (decision #163): kraft-faced R-20 batts (the Class II

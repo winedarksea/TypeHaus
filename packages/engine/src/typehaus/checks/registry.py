@@ -101,6 +101,9 @@ class MepPreferences:
     #: plan length of that end leg excused from the terminal (the rest is transit). See
     #: ``routing_terminals.terminal_leg``.
     terminal_grace_in: float = 24.0
+    #: A house snow line for vent terminals (``mep.vent_termination_clearance``), inches over
+    #: grade. Not code (12"); below it is an advisory. None: no house line.
+    vent_terminal_above_grade_in: float | None = None
     #: The head a run must keep in a room whose ``Room.exposed_services`` declares its
     #: ceiling deliberately open. Declaring a room exposed retires the ceiling-plane
     #: comparison for it; it does NOT retire the question of whether somebody walks into the

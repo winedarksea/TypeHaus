@@ -147,10 +147,20 @@ https://static1.squarespace.com/static/57a39be0579fb3a3a8540f56/t/6206a1d2ca0a0b
   maximum thickness of 4 1/2 inches (114 mm) on walls only".
 - Basements (§2.2): interior or exterior of basement foundation walls is in scope.
 
-> ⚠ **The ICC-ES listing page returns 404 and no reissue after Feb 2022 was found.** DrJ TER
-> 1309-03 is current (revised 2026-06-09, renewal 2027-07-01: https://www.drjcertification.org/ter/1309-03),
-> but its exposure clause was not read. P5 must confirm a *current* listing before the
-> exposed-foam PASS (open read 4).
+**Current listing, read 2026-12-19 (P5, closes open read 4):** DrJ TER 1309-03, revised
+2026-06-09, renewal 2027-07-01 (https://www.drjcertification.org/report/download/661).
+- §6.6.2.1: "TSX-8500, TSX-8510, ECOMAXci FR and ECOMAXci FR White: Up to 4.5" in walls only,
+  or up to 12" in ceilings only, are approved for use without a thermal barrier or ignition
+  barrier, based on large scale testing conducted in accordance with UL 1715".
+- §12.2.10: in scope "On the interior side of basement walls".
+- §6.2 table: 2.50 in. R-16.7 (ASTM C518). The ICC-ES ESR-1864 reissue stays unread.
+
+**DuPont FROTH-PAK (rim foam).** ICC-ES ESR-3228, reissued Jan 2026, renewal Jan 2027:
+https://icc-es.org/wp-content/uploads/report-directory/ESR-3228.pdf
+- §3.1: closed cell, 1.75 pcf. §3.2: FSI ≤ 25 / SDI ≤ 450 (ASTM E84) at max 2 in.
+- Table 1: R-6.2 at 1 in., R-12 at 2 in.
+- §4.6: max 2 in. "may be applied to sill plates, band joists and headers without a thermal
+  barrier or ignition barrier ... (2018 IRC Section R316.5.11)".
 
 **Delta-MS dimple board.** ESR-2303 (reissued Dec 2025, renewal Dec 2027):
 https://cdn-v2.icc-es.org/wp-content/uploads/report-directory/ESR-2303.pdf
@@ -301,8 +311,8 @@ Thermax or Kingspan. Current reissue: **UNREAD**.
 - Companion: DrJ TER 1309-03 (Rmax), "SUBJECT TO RENEWAL 7/1/2023":
   https://usa.sika.com/dam/dms/us01/6/RmaxTER1309-03_TS_TS-XP_TSX_FR_FRW.pdf
 - icc-es.org/report-listing path returned 404 and the report-directory PDF 404s under a bot
-  filter; a post-2023 reissue is not found. Fallback: the Feb 2022 text stays a stated basis
-  marked "renewal unconfirmed"; P-gate confirms the current ICC-ES listing in a browser.
+  filter; a post-2023 reissue is not found. **Closed in P5** by the current DrJ TER 1309-03
+  (§6.6.2.1, quoted above under Basement), which `polyiso-tsx-8500` cites.
 
 **5. Goodman GM9S96 vent length table and terminal clearances** — install manual **UNREAD**.
 - Read: spec sheet SS-GM9S96/GC9S96 (2/22): "Vent pipe must be either 2" or 3" in diameter,

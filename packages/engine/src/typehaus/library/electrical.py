@@ -62,6 +62,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         _ROUND_240,
         _ROUND_240_H,
         _P240,
+        nema="14-50R",
         model_representation=ModelRepresentation(symbol="receptacle-round-50"),
     ),
     _device(

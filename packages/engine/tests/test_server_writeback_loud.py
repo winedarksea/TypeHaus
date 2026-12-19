@@ -25,6 +25,11 @@ from _helpers import CATLIN, copy_house
 
 
 
+def _framed_wall(state) -> str:
+    """A ``Wall`` (not a ``FoundationWall``): the op below names the ``Wall`` kind."""
+    return next(e.tag for e in state.plan.all_elements() if e.element_kind == "Wall")
+
+
 @pytest.fixture
 def uneditable_house(tmp_path: Path) -> Path:
     dst = tmp_path / "catlin"
@@ -48,7 +53,7 @@ def test_editable_target_still_routes(starter_dir: Path, tmp_path: Path) -> None
     copy_house(starter_dir, dst)
     state = ProjectState.open(dst)
     assert state.plan is not None
-    tag = state.model.walls[0].tag  # type: ignore[union-attr]
+    tag = _framed_wall(state)
     state.apply_edit([PatchOp("update", "Wall", tag, {})], None)
 
 
@@ -64,7 +69,7 @@ def test_failed_async_writeback_fires_the_callback(starter_dir: Path, tmp_path: 
 
     state.coordinator.apply_patch = boom  # type: ignore[method-assign]
     assert state.model is not None
-    tag = state.model.walls[0].tag
+    tag = _framed_wall(state)
     state.apply_edit([PatchOp("update", "Wall", tag, {})], None)
     state._flush_writes()
     assert seen and "dialect lint" in seen[0]
@@ -93,7 +98,7 @@ def test_rehearse_passes_an_editable_target(starter_dir: Path, tmp_path: Path) -
     state = ProjectState.open(dst)
     assert state.plan is not None
     before = state._revision
-    tag = state.model.walls[0].tag  # type: ignore[union-attr]
+    tag = _framed_wall(state)
     state.rehearse([PatchOp("update", "Wall", tag, {})])
     assert state._revision == before
 

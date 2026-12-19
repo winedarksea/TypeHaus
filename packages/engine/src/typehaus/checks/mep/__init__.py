@@ -124,6 +124,7 @@ from typehaus.checks.mep import (  # noqa: F401 - register
     terminal_necks,
     vent_area,
     vent_geometry,
+    vent_terminals,
     water_heater,
     water_manifold_ports,
 )

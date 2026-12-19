@@ -123,6 +123,10 @@ def heat_pump_turndown(ctx: CheckContext) -> list[Finding]:
         tags = (zone.equipment_tag,)
         rows = zone.heating_ratings
         name = zone.type_tag or zone.equipment_tag
+        if zone.backup_tags:
+            # Dual fuel: the furnace carries the design hour, so the heat pump is graded on
+            # the rows it runs at and the message says who takes over below them.
+            name = f"{name} (dual fuel, backed by {'/'.join(zone.backup_tags)})"
         if not rows:
             out.append(_unknown(
                 cid, f"{zone.name}: {name} publishes no heating_ratings table, so there is "
@@ -153,11 +157,18 @@ def heat_pump_turndown(ctx: CheckContext) -> list[Finding]:
                                 tags))
             continue
         design_f = zone.design_temp_f
-        if not (rows[0].outdoor_db_f <= design_f <= rows[-1].outdoor_db_f):
+        if zone.backup_tags and zone.switchover_f is None:
             out.append(_unknown(
-                cid, f"{zone.name}: the site designs at {design_f:g} °F and {name}'s table "
-                     f"spans {rows[0].outdoor_db_f:g} to {rows[-1].outdoor_db_f:g} °F, so "
-                     "the design point is outside it and nothing is read by extrapolation",
+                cid, f"{zone.name}: dual fuel, but no switchover_temp is declared, so the "
+                     "heat pump's lowest running temperature is unknown", tags))
+            continue
+        # Dual fuel: the heat pump is read down to the switchover, the furnace takes below.
+        low_f = zone.switchover_f if zone.backup_tags else design_f
+        if not (rows[0].outdoor_db_f <= low_f <= rows[-1].outdoor_db_f):
+            out.append(_unknown(
+                cid, f"{zone.name}: the heat pump runs down to {low_f:g} °F and {name}'s "
+                     f"table spans {rows[0].outdoor_db_f:g} to {rows[-1].outdoor_db_f:g} °F, "
+                     "so that point is outside it and nothing is read by extrapolation",
                 tags))
             continue
         load_at_design = zone.heating_load_btu_per_hour

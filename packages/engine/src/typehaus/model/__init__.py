@@ -147,6 +147,7 @@ from typehaus.model.landscape import (
     Trellis,
 )
 from typehaus.model.led import LedCable, LedChannel, LedController, LedStandard, LedStrip
+from typehaus.model.combustion_facts import VentTerminalLimits
 from typehaus.model.linesets import LinesetStandard, RefrigerantLimits
 from typehaus.model.materials import Material
 from typehaus.model.mep import (
@@ -532,7 +533,8 @@ __all__ = [
     "RacewayCable",
     "GroundingStandard", "GroundingElectrode", "BondingConductor", "ServiceEntrance",
     "LabelStandard", "LedCable", "LedChannel", "LedController", "LedStandard", "LedStrip",
-    "LinesetStandard", "RefrigerantLimits", "PipeInsulationRow", "PipeInsulationStandard",
+    "LinesetStandard", "RefrigerantLimits", "VentTerminalLimits",
+    "PipeInsulationRow", "PipeInsulationStandard",
     "PenetrationStandard", "PenetrationSleeveRow", "BondSleeveRow", "BootRow", "StrapBlockRow",
     "LinesetInletRow", "MountBlockRow", "FlatMountRow", "StrutRow",
     "DuctStandard", "RoundGaugeRow", "DuctElbowRow", "DuctPartRow", "DuctSupportRow", "PortKit",

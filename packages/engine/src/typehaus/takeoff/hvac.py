@@ -30,6 +30,9 @@ _M2_TO_FT2 = 10.76391041671
 # The indoor halves of a split system: both pair back to a condenser and neither carries a
 # rating of its own that a zone should be sized against.
 _INDOOR_KINDS = frozenset({"indoor_head", "ducted_air_handler"})
+#: A furnace carrying the coil of a heat pump it names in ``outdoor_ref``: a head for the
+#: zone, and its backup below the switchover (dual fuel, decision #165).
+_DUAL_FUEL_KIND = "furnace"
 _VENTILATION_KINDS = frozenset({"erv"})
 # A FAN is in neither set: it is scheduled as equipment, but moves no outdoor air and
 # conditions no zone, so it claims no ventilation credit and no capacity.
@@ -133,6 +136,10 @@ class HvacUnit:
     ventilation_cfm: float | None
     sensible_recovery_effectiveness: float | None
     supplemental_heat: bool
+    #: A combustion unit's rated output (``EquipmentType.heating_output_btuh``).
+    heating_output_btuh: float | None = None
+    #: A dual-fuel backup's authored switchover, °F (``Equipment.switchover_temp``).
+    switchover_f: float | None = None
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -195,6 +202,10 @@ class HvacZone:
     heating_ratings: tuple = ()
     resistance_at_design_btuh: float | None = None
     capacity_basis: str | None = None
+    #: Dual fuel: the furnaces backing this heat pump, which carry the design hour.
+    backup_tags: tuple[str, ...] = ()
+    #: Dual fuel: the backups' switchover, °F; None where any backup declares none.
+    switchover_f: float | None = None
 
     def heating_load_at_outdoor_f(self, odb_f: float) -> float:
         """This zone's heating load at any outdoor temperature, Btu/h.
@@ -284,6 +295,9 @@ def hvac_units(model: ResolvedModel) -> list[HvacUnit]:
                 sensible_recovery_effectiveness=getattr(
                     product, "sensible_recovery_effectiveness", None),
                 supplemental_heat=bool(getattr(product, "supplemental_heat", False)),
+                heating_output_btuh=getattr(product, "heating_output_btuh", None),
+                switchover_f=(None if getattr(element, "switchover_temp", None) is None
+                              else element.switchover_temp.fahrenheit),
             ))
     return sorted(units, key=lambda unit: unit.tag)
 
@@ -303,9 +317,20 @@ def _rated(unit: HvacUnit) -> bool:
     never claim a zone either, even when their type states a nominal capacity: the outdoor
     unit is what has to make the heat at the design temperature.
     """
-    if unit.kind in _INDOOR_KINDS or unit.supplemental_heat:
+    if unit.kind in _INDOOR_KINDS or unit.supplemental_heat or _is_backup(unit):
         return False
-    return bool(unit.heating_ratings) or unit.resistance_heating_btuh is not None
+    return (bool(unit.heating_ratings) or unit.resistance_heating_btuh is not None
+            or unit.heating_output_btuh is not None)
+
+
+def orphan_backups(model: ResolvedModel, zones: list[HvacZone]) -> list[HvacUnit]:
+    """Backup furnaces whose ``outdoor_ref`` opened no zone (missing or unrated condenser)."""
+    backed = {tag for zone in zones for tag in zone.backup_tags}
+    return [u for u in hvac_units(model) if _is_backup(u) and u.tag not in backed]
+
+
+def _is_backup(unit: HvacUnit) -> bool:
+    return unit.kind == _DUAL_FUEL_KIND and unit.outdoor_ref is not None
 
 
 def _design_temp_f(model: ResolvedModel) -> float | None:
@@ -549,7 +574,7 @@ def heating_zones(
     supplemental = supplemental_heat_by_room(model)
     heads_by_outdoor: dict[str, list[HvacUnit]] = {}
     for unit in units:
-        if unit.kind in _INDOOR_KINDS and unit.outdoor_ref is not None:
+        if (unit.kind in _INDOOR_KINDS or _is_backup(unit)) and unit.outdoor_ref is not None:
             heads_by_outdoor.setdefault(unit.outdoor_ref, []).append(unit)
 
     zones: list[HvacZone] = []
@@ -577,6 +602,17 @@ def heating_zones(
         resistance = _resistance_at_design(unit, design_f)
         if at_design is None and resistance is not None:
             at_design = resistance  # a resistance-only unit IS its rating
+        if at_design is None and unit.heating_output_btuh is not None:
+            at_design = unit.heating_output_btuh  # a furnace's output is flat with weather
+        basis = None if capacity is None else capacity.basis
+        backups = [head for head in heads if _is_backup(head)]
+        if backups:
+            # Below the switchover the heat pump is locked out and the furnace runs alone,
+            # so the design hour is the furnace's output, never the two added.
+            outputs = [head.heating_output_btuh for head in backups]
+            at_design = None if None in outputs else sum(outputs)
+            basis = ("dual fuel: " + "/".join(h.tag for h in backups) + " output carries "
+                     "the design hour; the heat pump locks out below the switchover")
         air_ua, ground_btuh, air_delta = _decompose(report, preferences, design_f)
         zones.append(HvacZone(
             name=f"{unit.tag} zone" if not heads else
@@ -601,7 +637,10 @@ def heating_zones(
             ground_coupled_btuh=ground_btuh,
             heating_ratings=unit.heating_ratings,
             resistance_at_design_btuh=resistance,
-            capacity_basis=None if capacity is None else capacity.basis,
+            capacity_basis=basis,
+            backup_tags=tuple(head.tag for head in backups),
+            switchover_f=(None if not backups or any(h.switchover_f is None for h in backups)
+                          else max(h.switchover_f for h in backups)),
             _air_delta_at_design=air_delta,
         ))
     # A head whose ``outdoor_ref`` names no unit in the model claims nothing — only a rated

@@ -112,6 +112,12 @@ def _find_rim_cavity_foam(model: ResolvedModel, rule: ConstructionRule) \
     """
     if rule.scope_ref is None:
         return
+    material = rule.material_ref or _FOAM_MATERIAL
+    bands = _plan_floor_bands(model)
+    deck = [band for band in bands if band[0].tag == rule.scope_ref]
+    if deck:
+        yield from _deck_rim_foam(model, rule, deck[0], material)
+        return
     storey = _room_storey(model.plan, rule.scope_ref)
     if storey is None:
         return
@@ -119,7 +125,6 @@ def _find_rim_cavity_foam(model: ResolvedModel, rule: ConstructionRule) \
     if face is None:
         return
     depth_m = rule.dimension.meters if rule.dimension is not None else _DEFAULT_DEPTH_M
-    bands = _plan_floor_bands(model)
     room = _RoomProbe(storey.tag, list(face.exterior.coords[:-1]))
 
     for wall, (u0, u1) in bounding_walls(model, room):
@@ -129,31 +134,59 @@ def _find_rim_cavity_foam(model: ResolvedModel, rule: ConstructionRule) \
         if not outline:
             continue
         for system, band_z0, band_z1 in bands:
-            near_base = abs(band_z1 - wall.z0_m) <= _BAND_REACH_M
-            near_top = abs(band_z0 - wall.z1_m) <= _BAND_REACH_M
-            if not (near_base or near_top):
-                continue
-            yield ResolvedConstructionReturn(
-                uid=f"CR-{wall.uid}-{system.tag}-rimfoam",
-                tag=rule.tag, storey=wall.storey, kind=rule.kind,
-                applies_to=rule.applies_to, takeoff_category=rule.takeoff_category,
-                material_ref=_FOAM_MATERIAL,
-                element_tags=(wall.tag, system.tag, rule.scope_ref),
-                outline=outline,
-                z0_m=band_z0, z1_m=band_z1,
-                thickness_m=depth_m, length_m=u1 - u0,
-                lap_m=depth_m,
-                # It is the insulation, the air barrier and the vapour retarder at once —
-                # which is the entire reason it is specified here instead of a batt plus a
-                # strip of membrane.
-                thermal_continuity=True,
-                air_vapor_continuity=True,
-                sealant="foam-to-sheathing bond (no seam)",
-                returning_layer=_FOAM_MATERIAL,
-                # The rim band is already a derived storey-stack condition, so this joins the
-                # Transition that documents it rather than inventing a key of its own.
-                condition_key=None,
-            )
+            if _crosses(wall, band_z0, band_z1):
+                yield _foam_return(rule, wall, system, band_z0, band_z1, outline, depth_m,
+                                   u1 - u0, material)
+
+
+def _crosses(wall: ResolvedWall, band_z0: float, band_z1: float) -> bool:
+    return (abs(band_z1 - wall.z0_m) <= _BAND_REACH_M
+            or abs(band_z0 - wall.z1_m) <= _BAND_REACH_M)
+
+
+def _deck_rim_foam(model: ResolvedModel, rule: ConstructionRule,
+                   band: tuple[FloorSystem, float, float],
+                   material: str) -> Iterator[ResolvedConstructionReturn]:
+    """A deck-scoped rule: the whole band of one floor system, every weather wall it meets.
+
+    The basement rim is a house decision about a deck, not a room: the band over a
+    foundation is cold on every side, so the run is each crossing wall's full length.
+    """
+    system, band_z0, band_z1 = band
+    depth_m = rule.dimension.meters if rule.dimension is not None else _DEFAULT_DEPTH_M
+    for wall in model.walls:
+        if not _weather_exposed(wall) or not _crosses(wall, band_z0, band_z1):
+            continue
+        (x0, y0), (x1, y1) = wall.axis
+        run = math.hypot(x1 - x0, y1 - y0)
+        outline = _run_outline(wall, 0.0, run, depth_m)
+        if outline:
+            yield _foam_return(rule, wall, system, band_z0, band_z1, outline, depth_m, run,
+                               material)
+
+
+def _foam_return(rule, wall, system, band_z0, band_z1, outline, depth_m, run_m,
+                 material) -> ResolvedConstructionReturn:
+    return ResolvedConstructionReturn(
+        uid=f"CR-{wall.uid}-{system.tag}-rimfoam",
+        tag=rule.tag, storey=wall.storey, kind=rule.kind,
+        applies_to=rule.applies_to, takeoff_category=rule.takeoff_category,
+        material_ref=material,
+        element_tags=(wall.tag, system.tag, rule.scope_ref),
+        outline=outline,
+        z0_m=band_z0, z1_m=band_z1,
+        thickness_m=depth_m, length_m=run_m,
+        lap_m=depth_m,
+        # It is the insulation, the air barrier and the vapour retarder at once — which is
+        # the entire reason it is specified here instead of a batt plus a strip of membrane.
+        thermal_continuity=True,
+        air_vapor_continuity=True,
+        sealant="foam-to-sheathing bond (no seam)",
+        returning_layer=material,
+        # The rim band is already a derived storey-stack condition, so this joins the
+        # Transition that documents it rather than inventing a key of its own.
+        condition_key=None,
+    )
 
 
 class _RoomProbe:

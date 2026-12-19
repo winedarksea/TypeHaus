@@ -39,6 +39,12 @@ BASEMENT_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-S", face="left", distance_from_start=inch(330),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
+    # NEC 210.8(A)(5): the sump pump's own GFCI receptacle, beside SM-RADON.
+    ElectricalDevice(uid="418BDTE98A", tag="ED-Bsmt-RC3", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-GFCI", room="RM-Basement", circuit="CKT-BSMT",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-B-W", face="left", distance_from_start=inch(42),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="AT80620J3D", tag="ED-Bsmt-RC2", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-GFCI", room="RM-Basement", circuit="CKT-BSMT", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(

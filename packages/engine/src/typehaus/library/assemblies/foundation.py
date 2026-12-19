@@ -119,3 +119,60 @@ FOUNDATION_WALL_12_XPS4 = Assembly(
                           "Exterior insulation 2 x 2 in. XPS over waterproofing per "
                           "Minn. R. 1309.0406 subp. 2, which deletes IRC R406.1",
 )
+
+# --- the Cape basement (decision #164) -------------------------------------------
+#
+# Interior -> exterior: exposed TSX-8500 (R-16.7) tight to the pour, the pour, 40 mil sprayed
+# polymer-modified asphalt (Minn. R. 1309.0406 subp. 2 item 5) and DELTA-MS dimple board
+# (ESR-2303 §5.7) against the backfill. The membrane's wall-top wrap is the sill gasket the
+# PT sill rule derives (full width, closed cell). The foam stays exposed only under its
+# listing: walls only, 4 1/2" max (DrJ TER 1309-03 §6.6.2.1), which ``code.R316_4`` grades.
+FOUNDATION_WALL_8_WP_DIMPLE_POLYISO = Assembly(
+    tag="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO",
+    layers=(
+        Layer(name="polyiso", material_ref="polyiso-tsx-8500", thickness=inch(2.5),
+              function=LayerFunction.INSULATION, control={ControlLayer.THERMAL}),
+        Layer(name="concrete", material_ref="concrete", thickness=inch(8.0),
+              function=LayerFunction.STRUCTURE),
+        Layer(name="waterproofing", material_ref="waterproofing-spray", thickness=inch(0.04),
+              function=LayerFunction.MEMBRANE,
+              control={ControlLayer.AIR, ControlLayer.WATER}),
+        Layer(name="dimple-board", material_ref="dimple-board", thickness=inch(0.3125),
+              function=LayerFunction.DRAINAGE, control={ControlLayer.DRAINAGE}),
+    ),
+    interfaces=(CONCRETE_BEARING,),
+    source=_R404_SOURCE + "; 8 in. requires #6 at 48 in. o.c. vertical. 2 1/2 in. Rmax "
+                          "TSX-8500 inboard per Minn. R. 1322 R402.1.1.5 (tight to the wall, "
+                          "edges sealed); 40 mil polymer-modified asphalt waterproofing "
+                          "(Minn. R. 1309.0406 subp. 2 item 5) under Delta-MS (ESR-2303)",
+)
+
+# The basement slab (IRC R506): 4" concrete on a 10 mil E1745 Class A retarder (R506.2.3)
+# on 4" of clean #57 stone, which is also the radon gas-permeable layer (1303.2402 subp. 1).
+SLAB_4_POLY10_STONE4 = Assembly(
+    tag="SLAB_4_POLY10_STONE4",
+    layers=(
+        Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
+              function=LayerFunction.STRUCTURE),
+        Layer(name="vapour-retarder", material_ref="polyethylene", thickness=inch(0.01),
+              function=LayerFunction.MEMBRANE, control={ControlLayer.VAPOR}),
+        Layer(name="capillary-break", material_ref="capillary-break-stone", thickness=inch(4.0),
+              function=LayerFunction.SHEATHING),
+    ),
+    source="IRC R506.1 4 in. slab; R506.2.3 vapour retarder (10 mil, ASTM E1745 Class A, "
+           "laps 12 in. per Minn. R. 1303.2402 subp. 2); R506.2.2 4 in. base course",
+)
+
+# A plain strip footing with a capillary-break coating on its top, under the wall pour.
+FOOTING_CAPILLARY_COAT = Assembly(
+    tag="FOOTING_CAPILLARY_COAT",
+    layers=(
+        Layer(name="concrete", material_ref="concrete", thickness=inch(8.0),
+              function=LayerFunction.STRUCTURE),
+        Layer(name="capillary-break", material_ref="footing-capillary-coating",
+              thickness=inch(0.0625), function=LayerFunction.MEMBRANE,
+              control={ControlLayer.WATER}),
+    ),
+    source="plain concrete strip footing (IRC R403.1) with a brushed capillary-break coat "
+           "on its top before the wall is poured",
+)

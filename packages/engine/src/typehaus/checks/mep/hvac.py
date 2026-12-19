@@ -262,7 +262,9 @@ def heating_capacity(ctx: CheckContext) -> list[Finding]:
     """Per-zone block load at design temp vs the zone's outdoor unit at-design capacity.
 
     A zone is the authored ``Equipment.zone_rooms`` of a rated unit, unioned with the rooms
-    of every indoor head that names it through ``outdoor_ref``. Only equipment carrying a
+    of every indoor head that names it through ``outdoor_ref``. A furnace naming one carries
+    its coil and is the dual-fuel backup: its output is the design-hour capacity, since the
+    heat pump locks out below the switchover (decision #165). Only equipment carrying a
     published ``heating_ratings`` table (or a resistance rating) opens a zone, and the
     at-design capacity is READ from that table at ``Site.design_temp_heating`` rather than
     authored — see ``takeoff/hvac.capacity_at`` and decision #76.
@@ -309,8 +311,15 @@ def heating_capacity(ctx: CheckContext) -> list[Finding]:
         # any margin arithmetic: the unit is off at the hour the load is being sized for,
         # so whatever capacity it publishes is capacity the house does not have.
         lockout = zone.min_operating_temp_f
+        if zone.backup_tags:
+            from typehaus.checks.mep.dual_fuel import dual_fuel_findings
+
+            found, stop = dual_fuel_findings(cid, zone)
+            out.extend(found)
+            if stop:
+                continue
         if (lockout is not None and zone.design_temp_f is not None
-                and lockout > zone.design_temp_f):
+                and lockout > zone.design_temp_f and not zone.backup_tags):
             out.append(_advisory_fail(
                 cid, f"{zone.name}: {zone.type_tag or zone.equipment_tag} locks out below "
                      f"{lockout:g} °F and the site designs at {zone.design_temp_f:g} °F — "
@@ -345,6 +354,12 @@ def heating_capacity(ctx: CheckContext) -> list[Finding]:
         else:
             out.append(_advisory_fail(cid, detail + " — undersized at design temp",
                                       (zone.equipment_tag,)))
+    from typehaus.takeoff.hvac import orphan_backups
+
+    for unit in orphan_backups(ctx.model, zones):
+        out.append(_unknown(
+            cid, f"{unit.tag} is a dual-fuel backup to {unit.outdoor_ref}, which is missing "
+                 "or carries no heating rating, so its zone is not sized", (unit.tag,)))
     if unclaimed:
         # A room heated only by its own floor or space heater is mep.room_heat_source's.
         from typehaus.checks.mep.room_heat import self_heated

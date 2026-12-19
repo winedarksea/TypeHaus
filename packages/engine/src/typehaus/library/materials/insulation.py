@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typehaus.library.materials._common import _UAF
 from typehaus.model import Material
+from typehaus.quantities import inch
 
 MATERIALS: tuple[Material, ...] = (
     Material(
@@ -64,7 +65,7 @@ MATERIALS: tuple[Material, ...] = (
     # one bonded, seamless application, which is exactly why it is specified where a floor
     # band interrupts a wall's control layers: 3" runs about 0.53 perm, a Class II retarder,
     # with no seam to fail. `resolve/construction_rim.py` bills it by the lineal foot of rim.
-    Material(
+    _CCSPF := Material(
         tag="closed-cell-spray-foam",
         name="Closed-cell spray polyurethane foam (2 lb)",
         r_per_inch=6.5,
@@ -200,5 +201,42 @@ MATERIALS: tuple[Material, ...] = (
             "DuPont Thermax Sheathing PIS 43-D100094 (2025-07-25): R-13 at 2 in., 0.03 perm, "
             "1 mil aluminum both faces; max use temperature 250 F per Thermax Heavy Duty PIS "
             "43-D100093"),
+    }),
+    # Rmax TSX-8500: glass-fibre-reinforced foil both faces, the board decision #164 leaves
+    # exposed on the inside of a basement wall. The listing waives R316.4 on walls only and
+    # only to 4 1/2", so those are fields (``code.R316_4`` grades the thickness), not prose.
+    Material(
+        tag="polyiso-tsx-8500",
+        name="Rmax TSX-8500, glass-reinforced foil-faced polyiso",
+        r_per_inch=16.7 / 2.5,
+        perm_rating=0.03,
+        hatch="rigid",
+        color="#c9c7c0",
+        foam_plastic=True,
+        thermal_barrier_listing=(
+            "DrJ TER 1309-03 (rev. 2026-06-09, renewal 2027-07-01) §6.6.2.1: TSX-8500 'up to "
+            "4.5\" in walls only, or up to 12\" in ceilings only, are approved for use "
+            "without a thermal barrier or ignition barrier' (UL 1715); §12.2.10 interior side "
+            "of basement walls (ICC-ES ESR-1864 §4.3.1, Feb 2022, says the same)"),
+        exposed_ok_walls_max=inch(4.5),
+        source="DrJ TER 1309-03 §6.2 table: 2.50 in. R-16.7 (ASTM C518, 75 F); foil "
+        "permeance as `polyiso-foil`. "
+        "https://usa.sika.com/dam/dms/us01/6/RmaxTER1309-03_TS_TS-XP_TSX_FR_FRW.pdf",
+    ),
+    # DuPont FROTH-PAK: the two-cylinder closed-cell kit a crew sprays a rim with. ESR-3228
+    # §4.6 lets 2" of it stand on sill plates and band joists with no barrier (R316.5.11).
+    _CCSPF.model_copy(update={
+        "tag": "ccspf-froth-pak",
+        "name": "DuPont FROTH-PAK closed-cell spray foam (1.75 pcf)",
+        "r_per_inch": 6.0,
+        "density": 1.75 * 16.0185,
+        "e84_indices": (25.0, 450.0),
+        "e84_max_thickness": inch(2.0),
+        "source": (
+            "ICC-ES ESR-3228 (reissued Jan 2026, renewal Jan 2027): §3.1 1.75 pcf; §3.2 FSI "
+            "<=25 / SDI <=450 (ASTM E84) at max 2 in.; Table 1 R-12 at 2 in.; §4.6 2 in. max "
+            "on sill plates, band joists and headers without a barrier (IRC R316.5.11). "
+            "Permeance as `closed-cell-spray-foam`. "
+            "https://icc-es.org/wp-content/uploads/report-directory/ESR-3228.pdf"),
     }),
 )

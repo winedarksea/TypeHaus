@@ -21,9 +21,9 @@ EXHAUST_TO_OPENING_FT = 3.0
 _FT = 0.3048
 
 
-def _rect_gap_m(point, wall, opening, z0: float, z1: float) -> float | None:
-    """3D metres from ``point`` to the opening's box through the wall, or None if unseated."""
-    from shapely.geometry import Point, Polygon
+def _opening_box(wall, opening):
+    """The opening's rectangle cut into the wall's own footprint (plan), or None."""
+    from shapely.geometry import Polygon
 
     from typehaus.resolve.geometry import opening_center, wall_frame
     from typehaus.resolve.overlay import union_all
@@ -38,13 +38,19 @@ def _rect_gap_m(point, wall, opening, z0: float, z1: float) -> float | None:
                     centre[1] + t[1] * s * h + n[1] * k * 2.0)
                    for s, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     cut = union_all(bodies).intersection(box)
-    if cut.is_empty:
-        return None
-    return math.hypot(Point(point[:2]).distance(cut), max(z0 - point[2], 0.0, point[2] - z1))
+    return None if cut.is_empty else cut
 
 
-def exhaust_opening_clearances(ctx, discharges, end_of) -> list[Finding]:
-    """Each outdoor exhaust outlet against every operable opening, nearest first."""
+def box_gap_m(point, box, z0: float, z1: float) -> float:
+    """3D metres from ``point`` to a plan box standing from ``z0`` to ``z1``."""
+    from shapely.geometry import Point
+
+    return math.hypot(Point(point[:2]).distance(box), max(z0 - point[2], 0.0, point[2] - z1))
+
+
+def operable_openings(ctx) -> tuple[list[tuple[str, object, float, float]], list[str]]:
+    """``([(tag, plan box, z0, z1)], unresolved tags)`` for every opening into the house
+    that opens: an exterior door, or a non-fixed window in an exterior wall."""
     from typehaus.resolve.room_openings import rooms_by_storey, wall_is_exterior
 
     plan, model = ctx.plan, ctx.model
@@ -52,38 +58,57 @@ def exhaust_opening_clearances(ctx, discharges, end_of) -> list[Finding]:
     doors = {t.tag: t for t in plan.library.door_types}
     storeys = {s.tag: s for s in plan.storeys}
     index = rooms_by_storey(model)
+    authored = {el.tag: el for el in plan.all_elements() if el.element_kind == "RoughOpening"}
+    found: list[tuple[str, object, float, float]] = []
+    skipped: list[str] = []
+    for op in model.openings:
+        wall = model.wall(op.host_wall)
+        if wall is None or op.type_ref is None:
+            # An untyped hole in an exterior wall is unproven, unless it is blind (``depth``)
+            # or a sealed penetration for named runs: neither lets air in.
+            source = authored.get(op.tag)
+            sealed = source is not None and (getattr(source, "depth", None) is not None
+                                             or getattr(source, "penetration_for", ()))
+            if wall is None or (not sealed and wall_is_exterior(model, wall, index)):
+                skipped.append(op.tag)
+            continue
+        if op.is_door:
+            door = doors.get(op.type_ref)
+            if door is None:
+                skipped.append(op.tag)
+                continue
+            if not door.exterior:
+                continue
+        else:
+            win = windows.get(op.type_ref)
+            if win is None or getattr(win, "operation", None) is None:
+                skipped.append(op.tag)
+                continue
+            if getattr(win.operation, "value", win.operation) == "fixed" \
+                    or not wall_is_exterior(model, wall, index):
+                continue
+        box = _opening_box(wall, op)
+        if box is None:
+            skipped.append(op.tag)
+            continue
+        z0 = storeys[wall.storey].elevation.meters + op.sill_m
+        found.append((op.tag, box, z0, z0 + op.height_m))
+    return found, skipped
+
+
+def exhaust_opening_clearances(ctx, discharges, end_of) -> list[Finding]:
+    """Each outdoor exhaust outlet against every operable opening, nearest first."""
+    openings, skipped = operable_openings(ctx)
     out: list[Finding] = []
     for duct in discharges:
         end = end_of(duct)
         if end is None:
             continue
         best: tuple[float, str] | None = None
-        skipped: list[str] = []
-        for op in model.openings:
-            wall = model.wall(op.host_wall)
-            if wall is None or op.type_ref is None:
-                continue
-            if op.is_door:
-                door = doors.get(op.type_ref)
-                if door is None:
-                    skipped.append(op.tag)
-                    continue
-                if not door.exterior:
-                    continue
-            else:
-                win = windows.get(op.type_ref)
-                if win is None or getattr(win, "operation", None) is None:
-                    skipped.append(op.tag)
-                    continue
-                if getattr(win.operation, "value", win.operation) == "fixed" \
-                        or not wall_is_exterior(model, wall, index):
-                    continue
-            z0 = storeys[wall.storey].elevation.meters + op.sill_m
-            gap = _rect_gap_m(end, wall, op, z0, z0 + op.height_m)
-            if gap is None:
-                skipped.append(op.tag)
-            elif best is None or gap < best[0]:
-                best = (gap, op.tag)
+        for tag, box, z0, z1 in openings:
+            gap = box_gap_m(end, box, z0, z1)
+            if best is None or gap < best[0]:
+                best = (gap, tag)
         if skipped:
             out.append(unknown(CID, f"{duct.tag}'s outlet cannot be measured to "
                                     f"{', '.join(sorted(skipped))} (type or wall unresolved), "

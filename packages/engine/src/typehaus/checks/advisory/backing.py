@@ -64,7 +64,7 @@ _BACKED_DEVICE_KINDS = frozenset({DeviceKind.PANEL, DeviceKind.METER, DeviceKind
 #: not on a wall bracket.
 _UNBACKED_EQUIPMENT_KINDS = frozenset({EquipmentKind.DUCT_MANIFOLD, EquipmentKind.MIXING_BOX,
                                        EquipmentKind.PLENUM, EquipmentKind.WATER_MANIFOLD,
-                                       EquipmentKind.FAN})
+                                       EquipmentKind.FAN, EquipmentKind.VENT_TERMINAL})
 
 
 def _bodies_and_types(

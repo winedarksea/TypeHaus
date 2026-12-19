@@ -63,6 +63,7 @@ _MN_1309_0406_MATERIALS = {
     "waterproofing": "60 mil self-adhered rubberised asphalt (item 5, 40 mil polymer "
                      "modified asphalt, exceeded)",
     "polyethylene": "6 mil polyethylene (item 4)",
+    "waterproofing-spray": "40 mil polymer modified asphalt (item 5)",
 }
 # How far past a foundation wall's own face to probe for a room on its inboard side.
 _WALL_SIDE_PROBE_M = 0.15

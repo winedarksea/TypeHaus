@@ -14,14 +14,13 @@ from typehaus.library import (
     TREX_ENHANCE_BASICS_PRODUCT,
     ALL_ELECTRICAL_DEVICE_TYPES,
     STANDARD_DOOR_TYPES,
-    STARTER_APPLIANCE_TYPES,
-    STARTER_FIXTURE_TYPES,
     STARTER_FURNITURE_PRODUCTS,
     STARTER_FURNITURE_TYPES,
     WINDOW_TYPES_16_INCH_MODULE,
 )
 
-from plan import assemblies, circuits, electrical, electrical_upper, mep, millwork, placeables, roof, site, views
+from plan import (assemblies, circuits, electrical, electrical_upper, mep, mep_equipment, mep_types,
+                  millwork, placeables, roof, site, views)
 from plan.storeys import basement, main, upper
 
 format_version = 1
@@ -32,15 +31,17 @@ PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000001")
 
 _library = Library(
     materials=tuple(assemblies.MATERIALS),
-    assemblies=tuple(assemblies.ASSEMBLIES),
+    assemblies=(*assemblies.ASSEMBLIES, mep_types.HP_PAD),
     construction_rules=tuple(assemblies.CONSTRUCTION_RULES),
     door_types=STANDARD_DOOR_TYPES,
     window_types=WINDOW_TYPES_16_INCH_MODULE,
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES),
     furniture_types=tuple(STARTER_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT),
-    fixture_types=tuple(STARTER_FIXTURE_TYPES),
-    appliance_types=tuple(STARTER_APPLIANCE_TYPES),
+    fixture_types=mep_types.FIXTURE_TYPES,
+    appliance_types=mep_types.APPLIANCE_TYPES,
+    equipment_types=mep_types.EQUIPMENT_TYPES,
+    register_types=mep_types.REGISTER_TYPES,
     circuits=tuple(circuits.CIRCUITS),
 )
 
@@ -67,16 +68,17 @@ PLAN = (
     PlanModel(project=_project, library=_library, storeys=_storeys)
     .with_elements(
         "basement",
-        [*basement.NODES, *basement.WALLS, *basement.FOOTINGS, *basement.SLABS,
+        [*basement.NODES, *basement.WALLS, *basement.FOOTINGS, *basement.BEDDINGS, *basement.SLABS,
+         *basement.OPENINGS, *basement.WELLS,
          *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS, *mep.SUMP, *mep.RISER,
-         *electrical.BASEMENT_DEVICES],
+         *electrical.BASEMENT_DEVICES, *mep_equipment.BASEMENT_EQUIPMENT, *mep_equipment.PIPES],
     )
     .with_elements(
         "main",
         [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *main.FLOOR,
          *main.FLOOR_OPENINGS, *main.BEAMS, *main.STAIRS, *main.RAILINGS, *main.ALARMS, *mep.FAN_BOX,
          *electrical.MAIN_DEVICES, *electrical.MOUNTS, *views.DETAIL_SLICES, *placeables.MAIN_PLACEABLES,
-         *millwork.TRIM],
+         *millwork.TRIM, *mep_equipment.MAIN_EQUIPMENT, *mep_equipment.DUCTS],
     )
     .with_elements(
         "upper",

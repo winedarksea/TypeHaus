@@ -51,7 +51,7 @@ OPEN_W, OPEN_H = 20 * IN, 30 * IN
 #: A body this close over the floor (a flush grille, finish noise) is not an obstruction.
 FLUSH_M = 0.5 * IN
 _PASSIVE = frozenset({EquipmentKind.DUCT_MANIFOLD, EquipmentKind.PLENUM,
-                      EquipmentKind.MIXING_BOX})
+                      EquipmentKind.MIXING_BOX, EquipmentKind.VENT_TERMINAL})
 _HABITABLE = frozenset({
     Occupancy.BEDROOM, Occupancy.BATHROOM, Occupancy.KITCHEN, Occupancy.LIVING,
     Occupancy.DINING, Occupancy.MEDIA, Occupancy.OFFICE, Occupancy.HOBBY,

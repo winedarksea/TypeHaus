@@ -13,7 +13,6 @@ from shapely.geometry import Point, Polygon
 from shapely.ops import nearest_points
 
 from typehaus.checks.code.mn_residential._common import (
-    HABITABLE_OCCUPANCIES,
     _fail,
     _pass,
     _room_windows,
@@ -21,6 +20,7 @@ from typehaus.checks.code.mn_residential._common import (
     _storey_is_below_grade,
     _unknown,
     _wall_is_exterior,
+    basement_rooms_needing_escape,
 )
 from typehaus.checks.code.mn_residential.egress_door import designated_egress_doors
 from typehaus.checks.code.mn_residential.egress_route import door_well_verdict
@@ -37,11 +37,6 @@ _MIN_EGRESS_WIDTH = inch(20)
 _MIN_EGRESS_HEIGHT = inch(24)
 _MAX_EGRESS_SILL = inch(44)
 _MIN_EGRESS_AREA_SF = 5.7  # grade-floor 5.0; upper 5.7 (R310.2.1)
-
-# R310.1 applies to a basement holding habitable space. "Habitable" is R202's list — living,
-# sleeping, eating, cooking — and explicitly excludes bathrooms, closets, halls, storage and
-# utility space, which is why a mechanical-only cellar is not on the hook for an escape
-# opening and a finished rec room is. The one table is `_common.HABITABLE_OCCUPANCIES`.
 
 
 def _window_type(ctx: CheckContext, opening):
@@ -144,7 +139,8 @@ def egress_windows(ctx: CheckContext) -> list[Finding]:
 
 @check(Tier.CODE, "code.R310_1_storey_egress")
 def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
-    """R310.1 — a basement with habitable space needs its own escape opening.
+    """R310.1 — a basement needs its own escape opening (MN: every basement but a
+    mechanical-only one of 200 sf or less; ``basement_rooms_needing_escape``).
 
     The sibling rule ``code.R310_egress`` walks sleeping rooms; this walks *storeys*. A
     finished basement rec room with no bedroom in it is the case both an inspector and the
@@ -161,13 +157,17 @@ def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     rooms_by_storey = _rooms_by_storey(ctx)
     for storey in ctx.plan.storeys:
-        rooms = [e for e in ctx.plan.storey_elements(storey.tag)
-                 if e.element_kind == "Room" and e.occupancy in HABITABLE_OCCUPANCIES]
+        rooms = basement_rooms_needing_escape(ctx, storey)
+        if rooms is None:
+            out.append(_unknown(cid, f"storey {storey.tag} is all mechanical rooms but one did "
+                                "not resolve, so the 200 sf exemption cannot be measured",
+                                (storey.tag,), code))
+            continue
         if not rooms:
             continue
         below = _storey_is_below_grade(ctx, storey)
         if below is None:
-            out.append(_unknown(cid, f"storey {storey.tag} holds habitable space but the "
+            out.append(_unknown(cid, f"storey {storey.tag} holds rooms but the "
                                 "site states no average-grade datum, so it cannot be "
                                 "classified as a basement", (storey.tag,), code))
             continue
@@ -218,8 +218,8 @@ def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
                 out.append(_unknown(cid, f"basement storey {storey.tag}: {joined}",
                                     (storey.tag,), "R310.3.2.1"))
         else:
-            out.append(_fail(cid, f"basement storey {storey.tag} holds habitable space "
-                             f"({', '.join(sorted(room_tags))}) with no exterior escape "
+            out.append(_fail(cid, f"basement storey {storey.tag} "
+                             f"({', '.join(sorted(room_tags))}) has no exterior escape "
                              "opening meeting R310.2.1", (storey.tag, *sorted(room_tags)),
                              code))
     return out
@@ -568,8 +568,7 @@ def _required_escape_openings(ctx: CheckContext) -> list:
     for storey in ctx.plan.storeys:
         if _storey_is_below_grade(ctx, storey) is not True:
             continue
-        if not any(e.element_kind == "Room" and e.occupancy in HABITABLE_OCCUPANCIES
-                   for e in ctx.plan.storey_elements(storey.tag)):
+        if basement_rooms_needing_escape(ctx, storey) == []:
             continue
         for opening in ctx.model.openings:
             wall = ctx.model.wall(opening.host_wall)

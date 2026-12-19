@@ -150,19 +150,26 @@ def _body_width(product_type: Any, item: Any) -> float:
     return max(xs) - min(xs)
 
 
+def _is_vent_terminal(item: Any) -> bool:
+    kind = getattr(item, "kind", None)
+    return item.element_kind == "Equipment" and getattr(kind, "value", kind) == "vent_terminal"
+
+
 def plan_standoff(model: Any, item: Any, product_type: Any | None,
                   band: Band) -> StandoffPlan | None:
     """How far an exterior device stands off its metal wall, or None (not one)."""
     from typehaus.resolve.equipment_hangers import STRUT_SECTION_M
 
-    if item.element_kind != "ElectricalDevice" or product_type is None:
+    terminal = _is_vent_terminal(item)
+    if (item.element_kind != "ElectricalDevice" and not terminal) or product_type is None:
         return None
     attachment = getattr(getattr(item, "location", None), "attachment", None)
     wall = model.wall(attachment.wall_ref) if attachment is not None else None
     standard = penetration_standard(model.plan)
     if wall is None or standard is None:
         return None
-    if not is_metal_face(model, wall, attachment, band):
+    if terminal or not is_metal_face(model, wall, attachment, band):
+        # A vent terminal takes the lap block only; a metal wall's sleeve is #142's.
         row = standard.lap_mount_block
         if row is None or not is_lap_face(model, wall, attachment, band):
             return None
@@ -211,13 +218,15 @@ def station_of(wall: Any, xy: tuple[float, float]) -> float:
 
 
 def derive_mount_blocks(model: Any) -> None:
-    """Every exterior device's block or strut pair, and every strap's block."""
+    """Every exterior device's (and vent terminal's) block or strut pair, and every strap's
+    block."""
     standard = penetration_standard(model.plan)
     if standard is None:
         return
     els = {el.tag: el for el in model.plan.all_elements()
-           if el.element_kind == "ElectricalDevice"}
-    types = {t.tag: t for t in model.plan.library.electrical_device_types}
+           if el.element_kind == "ElectricalDevice" or _is_vent_terminal(el)}
+    types = {t.tag: t for t in (*model.plan.library.electrical_device_types,
+                                *model.plan.library.equipment_types)}
     blocks: list[tuple[Any, Any]] = []
     struts: dict[str, list[Any]] = {}
     flats: list[ResolvedMountBlock] = []

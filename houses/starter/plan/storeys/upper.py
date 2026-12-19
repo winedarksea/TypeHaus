@@ -192,7 +192,7 @@ ROOMS = [
     Room(uid="8DF9A1A8B3", tag="RM-Bed3", seed=pt(ft(31), ft(6)), occupancy=Occupancy.BEDROOM,
          floor_finish="carpet", ceiling=_CAPE_CEILING),
     Room(uid="85NHMR51YW", tag="RM-Bath2", seed=pt(ft(22), ft(9)), occupancy=Occupancy.BATHROOM,
-         floor_finish="vinyl", ceiling=_CAPE_CEILING),
+         floor_finish="vinyl-sheet", ceiling=_CAPE_CEILING),
     Room(uid="RMUHAAAAAA", tag="RM-Upper-Hall", seed=pt(ft(12, 6), ft(14, 6)),
          occupancy=Occupancy.HALLWAY, floor_finish="oak", ceiling=_CAPE_CEILING),
     Room(uid="73NB6VRQBN", tag="RM-Linen2", seed=pt(ft(22), ft(23, 6)), occupancy=Occupancy.CLOSET,

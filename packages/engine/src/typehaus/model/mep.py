@@ -34,7 +34,7 @@ from typehaus.model.placeables import Location, Mount, require_placed_or_hosted
 from typehaus.model.raceway_cables import RacewayCable
 from typehaus.model.registry import register_constructor, register_element
 from typehaus.model.vent_run import VentRun as VentRun  # re-export
-from typehaus.quantities import Length, Point2D
+from typehaus.quantities import Length, Point2D, Temperature
 
 
 @register_element
@@ -422,6 +422,13 @@ class Equipment(Element):
 
     #: An accessory supported inside another equipment cabinet, rather than on the floor.
     installed_in_ref: str | None = None
+    #: A VENT_TERMINAL: the appliance whose pipe ends here, and which pipe
+    #: (``mep.vent_termination_clearance``). "concentric" carries both.
+    vent_of_ref: str | None = None
+    vent_role: Literal["exhaust", "intake", "concentric"] | None = None
+    #: A dual-fuel backup furnace (``outdoor_ref`` set): the outdoor temperature below which
+    #: the heat pump locks out and this runs alone. The heat pump is graded down to it.
+    switchover_temp: Temperature | None = None
 
     @model_validator(mode="after")
     def _placed_or_hosted(self):

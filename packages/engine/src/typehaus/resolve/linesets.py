@@ -147,6 +147,12 @@ def derive_linesets(model: Any) -> None:
         od_tag = unit_of(run)
         suffix = f"-{run.outdoor_port}" if run.outdoor_port else ""
         head_pair = _pair_point(ports, head_tag, "") if head_tag else None
+        if head_pair is None and head_tag:
+            # A furnace carries its coil (decision #165): the coil names it in
+            # ``installed_in_ref`` and owns the pair.
+            head_pair = next((pair for el in equipment.values()
+                              if getattr(el, "installed_in_ref", None) == head_tag
+                              and (pair := _pair_point(ports, el.tag, "")) is not None), None)
         od_pair = _pair_point(ports, od_tag, suffix) if od_tag else None
         ends = [(*run.path[0], run.z_m[0]), (*run.path[-1], run.z_m[-1])] if run.z_m else []
         od_end = head_end = None

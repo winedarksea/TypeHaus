@@ -428,7 +428,7 @@ def footing_clearance(ctx: CheckContext) -> list[Finding]:
         routed = [r for r in ctx.model.pipe_runs if r.z_m is not None]
         if routed:
             out.append(_pass(cid, f"{len(routed)} routed runs all clear every footing's "
-                                  "45° influence line", ()))
+                                  "45° influence line", (), code="UPC 314.1"))
     return out or no_plumbing(ctx, cid, code="UPC 314.1")
 
 

@@ -211,14 +211,14 @@ ROOMS = [
     Room(uid="3XKJT730YQ", tag="RM-Linen", seed=pt(ft(21), ft(23, 6)), occupancy=Occupancy.CLOSET,
          floor_finish="oak"),
     Room(uid="3YBACT29X3", tag="RM-Mud", seed=pt(ft(13), ft(4)), occupancy=Occupancy.LAUNDRY,
-         floor_finish="vinyl"),
+         floor_finish="vinyl-sheet"),
     Room(uid="N2ZPRD8QCH", tag="RM-Mud-CL", seed=pt(ft(18), ft(6, 3)), occupancy=Occupancy.CLOSET,
-         floor_finish="vinyl"),
+         floor_finish="vinyl-sheet"),
     Room(uid="S7NHNTEXF9", tag="RM-Bath1", seed=pt(ft(22), ft(9)), occupancy=Occupancy.BATHROOM,
-         floor_finish="vinyl"),
+         floor_finish="vinyl-sheet"),
     # Kitchen + eating, open, with the stair zone, passage and back hall (see the header).
     Room(uid="BX10471YDZ", tag="RM-Kitchen", seed=pt(ft(30), ft(6)), occupancy=Occupancy.KITCHEN,
-         floor_finish="vinyl"),
+         floor_finish="vinyl-sheet"),
 ]
 
 FLOOR = [
@@ -283,6 +283,9 @@ STAIRS = [
     Stair(uid="623E5Q707Z", tag="ST-MAIN", floor_opening="FO-UP-STAIR", from_storey="main", to_storey="upper",
           width=inch(36), run_direction="x", run_reversed=True,
           start=pt(inch(314.375), inch(159.5)), riser_thickness=inch(0.75),
+          # Finished floor to finished floor: 3/4" subfloor + 0.12" vinyl sheet below,
+          # 3/4" subfloor + 3/4" oak above (R311.7.5.1 measures the walking surfaces).
+          base_elevation=inch(0.87), top_elevation=inch(111.25),
           head_nosing_material="oak",
           # Gypsum under the flight: ST-BSMT's headroom and R302.7 read it.
           underside_material="gwb",
@@ -291,7 +294,7 @@ STAIRS = [
 
 ALARMS = [
     # R314.3: outside the main-floor bedroom, in the back hall/kitchen region it opens onto.
-    Alarm(uid="ALMNAAAAAA", tag="AL-Main", kind=AlarmKind.COMBO, room="RM-Kitchen",
+    Alarm(uid="ALMNAAAAAA", tag="AL-Main", kind=AlarmKind.COMBO, room="RM-Main",
           circuit="CKT-ALARMS"),
     Alarm(uid="PWS6HNJJJX", tag="AL-Bed1", kind=AlarmKind.SMOKE, room="RM-Bed1", circuit="CKT-ALARMS"),
 ]

@@ -16,6 +16,9 @@ _MATERIALS = (
     Material(tag="polyiso", name="Polyiso", foam_plastic=True),
     Material(tag="polyiso-listed", name="Listed polyiso", foam_plastic=True,
              thermal_barrier_listing=_LISTING),
+    Material(tag="polyiso-walls", name="Walls-only polyiso", foam_plastic=True,
+             thermal_barrier_listing="TER §6.6.2.1: walls only, 4.5 in.",
+             exposed_ok_walls_max=inch(4.5)),
     Material(tag="shiplap", name="Shiplap"),
     Material(tag="plywood", name="Plywood"),
 )
@@ -67,3 +70,13 @@ def test_full_panel_sheathing_is_still_unclassified():
     [finding] = foam_plastic_thermal_barrier(ctx)
     assert finding.result is Result.UNKNOWN
     assert "also admits 23/32" in finding.message
+
+
+def test_walls_only_listing_is_held_to_its_thickness():
+    def bare(t):
+        return _ctx(_layer("foam", "polyiso-walls", t, LayerFunction.INSULATION),
+                    _layer("concrete", "concrete", 8.0, LayerFunction.STRUCTURE))
+    [ok] = foam_plastic_thermal_barrier(bare(4.5))
+    assert ok.result is Result.PASS
+    [over] = foam_plastic_thermal_barrier(bare(5.0))
+    assert over.result is Result.FAIL and "walls to" in over.message

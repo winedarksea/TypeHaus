@@ -13,6 +13,7 @@ from typehaus import (
     MountKind,
     PipeSystem,
     Sump,
+    SumpPump,
     VentRun,
     ft,
     inch,
@@ -22,10 +23,15 @@ from typehaus.model import Location, WallAttachment, deg
 
 # The collection point (subpart 3/4.E), in the slab at the basement's north-west corner,
 # between the first two I-joist lines above. `sealed_cover=True` is what subpart 4.E grades.
+# Its 18" basin touches FB-B-W's stone, so the footing tile (decision 164) drains into it.
 SUMP = [
-    Sump(uid="Q2CDVAATY2", tag="SM-RADON", position=pt(inch(26), ft(21)),
-         diameter=inch(12), depth=inch(18), host_ref="SL-B-FLOOR",
-         sealed_cover=True, radon_vent=True, vent_ref="VR-RADON"),
+    Sump(uid="Q2CDVAATY2", tag="SM-RADON", position=pt(inch(23.5), ft(21)),
+         diameter=inch(18), depth=inch(18), host_ref="SL-B-FLOOR",
+         sealed_cover=True, radon_vent=True, vent_ref="VR-RADON",
+         inlet_refs=("FB-B-W", "FB-B-N", "FB-B-E", "FB-B-S"),
+         # The tile water leaves under power; a check valve holds the column.
+         pump=SumpPump(model="1/3 hp submersible sump pump", horsepower=0.33,
+                       discharge="daylight", circuit_ref="CKT-BSMT", check_valve=True)),
 ]
 
 # The vent (subpart 5): up the basement corner, out through the west rim 18" above grade (x=-10"),

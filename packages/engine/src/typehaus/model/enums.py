@@ -476,6 +476,9 @@ class EquipmentKind(Enum):
     # A spa or hot tub body (NEC Art. 680 Part IV): the footprint its inside walls are measured
     # from. ``Equipment.circuit`` is its supply; ``EquipmentType.spa_self_contained`` its listing.
     SPA = "spa"
+    # A combustion appliance's sidewall vent or combustion-air terminal. It names its appliance
+    # in ``Equipment.vent_of_ref`` and its role in ``vent_role``; passive, never backed.
+    VENT_TERMINAL = "vent_terminal"
 
 
 class BackupTier(Enum):

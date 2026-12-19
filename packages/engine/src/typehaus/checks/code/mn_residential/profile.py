@@ -273,8 +273,9 @@ MN_2020 = JurisdictionProfile(
         # assemblies, so it can say the drawn stack puts a barrier over the foam and cannot
         # say the built one does. R316.5's exceptions are not modelled either. That is a
         # useful reviewer's line and not a gate.
-        PermitItemSpec("Thermal barrier over foam plastic", ("code.R316_4",),
-                       ("IRC R316.4",), blocking=False),
+        PermitItemSpec("Thermal barrier over foam plastic",
+                       ("code.R316_4", "code.R316_5_11_rim_foam"),
+                       ("IRC R316.4", "IRC R316.5.11"), blocking=False),
         PermitItemSpec("Under-stair protection", ("code.R302_7_under_stair_protection",),
                        ("IRC R302.7",)),
         # Two rules, one permit line: a reviewer asks "is the stair lit, and can you switch
@@ -618,6 +619,11 @@ MN_2020 = JurisdictionProfile(
         PermitItemSpec("ERV outdoor-air intake and exhaust terminations",
                        ("mep.erv_outdoor_terminals", "mep.erv_terminal_lot_lines"),
                        ("IRC M1602.2", "IMC 401.4", "IMC 501.3.1")),
+        # Decisions #165-#166 (starter Cape P6).
+        PermitItemSpec("Vent terminal clearances", ("mep.vent_termination_clearance",),
+                       ("IFGC 503.8", "Minn. R. 1322.0403 R403.5.11")),
+        PermitItemSpec("Kitchen makeup air", ("code.MN_1346_0501_makeup_air",),
+                       ("Minn. R. 1346.0501 Table 501.4.1",)),
 
         # --- Engineered design ----------------------------------------------------------
         #
