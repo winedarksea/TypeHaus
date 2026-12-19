@@ -31,6 +31,7 @@ from typehaus.model.built_in_bench import BuiltInBenchSpec
 from typehaus.model.bypass_door import BypassDoorSpec
 from typehaus.model.clear_zones import ClearZone
 from typehaus.model.column_top import ColumnReveal, ColumnTop
+from typehaus.model.combustion_facts import VentTerminalLimits
 from typehaus.model.concrete_materials import AsrSpec, CementSpec, ScmFractions
 from typehaus.model.curtain_track import CurtainStack, CurtainTrackSpec
 from typehaus.model.diaphragm_attachment import (
@@ -147,7 +148,6 @@ from typehaus.model.landscape import (
     Trellis,
 )
 from typehaus.model.led import LedCable, LedChannel, LedController, LedStandard, LedStrip
-from typehaus.model.combustion_facts import VentTerminalLimits
 from typehaus.model.linesets import LinesetStandard, RefrigerantLimits
 from typehaus.model.materials import Material
 from typehaus.model.mep import (
