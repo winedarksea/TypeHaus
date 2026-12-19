@@ -116,8 +116,9 @@ def _openings_on_boundary(model: Any, room, *, doors: bool, exterior_only: bool,
 
     if room is None or not getattr(room, "clear_face", None):
         return []
-    face = Polygon(room.clear_face)
-    boundary_band = face.boundary.buffer(_BOUNDARY_BAND_M)
+    # A distance test, not `boundary.buffer(...).covers`: buffering a near-degenerate room
+    # ring throws an uncatchable TopologyException under Pyodide's GEOS 3.12.
+    boundary = Polygon(room.clear_face).boundary
     # Built once per call, not once per opening: `wall_is_exterior` rebuilds every room
     # polygon in the house when it is handed no index, and this loop asks it 80 times.
     index = rooms_by_storey(model) if exterior_only else None
@@ -136,7 +137,7 @@ def _openings_on_boundary(model: Any, room, *, doors: bool, exterior_only: bool,
         point = opening_center(wall, opening)
         if point is None:
             continue
-        if boundary_band.covers(Point(*point)):
+        if boundary.distance(Point(*point)) <= _BOUNDARY_BAND_M:
             found.append(opening)
     return found
 

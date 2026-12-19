@@ -27,14 +27,14 @@ KIND_POLICY: dict[str, Treatment] = {
     # The building's body.
     **dict.fromkeys(("wall", "slab", "floor", "ceiling", "roof", "stair", "soffit", "fascia",
                      "column", "beam", "countertop", "slab_band", "slab_platform",
-                     "slab_finish", "pad"), _B),
+                     "slab_deck", "slab_finish", "pad"), _B),
     # Fixed things in the house.
     **dict.fromkeys(("fixture", "appliance", "casework", "equipment", "luminaire_surface",
                      "trellis"), _D),
     # Thin trim: printed only where it is already thick enough.
     **dict.fromkeys(("cladding_trim", "baseboard", "door_casing", "window_return",
                      "window_stool", "gutter", "opening_lining", "wall_end_board",
-                     "passage_return"), _T),
+                     "passage_return", "column_bead"), _T),
     # Site and landscape.
     **dict.fromkeys(("plant", "earth", "backfill_native", "backfill_cap", "footing", "sub_slab",
                      "drain_tile", "french_drain", "drywell", "area_drain", "area_drain_riser",
@@ -44,11 +44,12 @@ KIND_POLICY: dict[str, Treatment] = {
     "downspout": _X,
     # Structure detail.
     **dict.fromkeys(("framing", "connector", "connector_embedded", "connector_hanger",
-                     "panel_strap", "beam_cap", "rebar"), _X),
+                     "panel_strap", "beam_cap", "rebar", "sill_plate", "sill_gasket",
+                     "equipment_hanger"), _X),
     # MEP runs, boxes and devices.
     **dict.fromkeys(("pipe_drain", "pipe_vent", "pipe_water_cold", "pipe_water_hot",
-                     "pipe_radon", "pipe_sump_discharge", "pipe_refrigerant", "pipe_sleeve",
-                     "duct_supply",
+                     "pipe_radon", "pipe_sump_discharge", "pipe_refrigerant", "pipe_gas",
+                     "pipe_sleeve", "duct_supply", "duct_dryer", "expansion_tank",
                      "duct_return", "duct_exhaust", "duct_outdoor_air", "duct_transfer",
                      "conduit_power", "conduit_data", "grounding_electrode",
                      "grounding_conductor", "electrical_box", "electrical_box_support",
@@ -62,8 +63,9 @@ KIND_POLICY: dict[str, Treatment] = {
                      "mount_strut", "lineset_cover",
                      "luminaire_suspended"), _X),
     # Envelope accessories, glazing and leaves (openings print as clean holes).
-    **dict.fromkeys(("flashing", "opening_flashing_membrane", "opening_sill_pan", "bug_screen",
-                     "seam_clamp", "snow_guard", "movement_joint", "thermal_break",
+    **dict.fromkeys(("flashing", "opening_flashing_membrane", "opening_head_flashing",
+                     "opening_sill_pan", "bug_screen",
+                     "seam_clamp", "snow_guard", "movement_joint", "sealant_joint", "thermal_break",
                      "insulation", "tub_batt", "tub_insulation_return", "tub_mortar_bed",
                      "fireblock", "opening"), _X),
     **dict.fromkeys(("solar_panel", "railing", "railing_infill"), _X),

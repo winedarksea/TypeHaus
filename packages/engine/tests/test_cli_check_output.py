@@ -156,16 +156,12 @@ def test_exit_on_error_is_the_looser_gate(red_house) -> None:
     default by construction: an
     advisory FAIL is ``severity=WARN``, so ERROR-only lets it through where the default
     stops. The fixture shows the gap — a WARN FAIL and no ERROR-severity FAIL at all, so
-    the default gate closes on it and ERROR-only opens.
-
-    Catlin no longer carries the hall-bath WC / floor-truss ERROR after the fixture and drain
-    moved into the adjacent bay, so its ERROR-only gate opens.
+    the default gate closes on it and ERROR-only opens. (It once also asserted catlin's
+    ERROR-only gate opens; that pinned catlin's state, not the CLI, and was dropped.)
     """
     assert runner.invoke(app, ["check", str(red_house), "--plain"]).exit_code == 1
     assert runner.invoke(
         app, ["check", str(red_house), "--exit-on", ExitOn.error.value]).exit_code == 0
-    assert runner.invoke(
-        app, ["check", str(CATLIN), "--exit-on", ExitOn.error.value]).exit_code == 0
 
 
 def test_catlin_has_no_unsuppressed_failures(catlin_json) -> None:

@@ -170,6 +170,13 @@ class ProjectCoordinator:
             pinned = self.house_dir / op.hint_file
             if pinned in files and self._file_hosts_add(op, files[pinned]):
                 return pinned
+        if op.op == "add" and op.hint_list is None:
+            # A hosted add (an opening) lands beside its host wall when that file takes it.
+            host = op.fields.get("host")
+            for path, src in files.items():
+                if (isinstance(host, str) and read_element_fields(src, "Wall", host) is not None
+                        and self._file_hosts_add(op, src)):
+                    return path
         for path, src in files.items():
             if op.op == "add":
                 if self._file_hosts_add(op, src):

@@ -118,10 +118,13 @@ def test_layer_thickness_variant_thickens_walls_without_changing_the_takeoff(
     thicker = VariantSelection(house=starter_dir, label="thicker-zip", layer_thickness=(
         LayerThicknessOverride(assembly=_ZIPR, layer=_ZIPR_LAYER, thickness_in=1.4375),))
     report = compare_variants(baseline, thicker, include_checks=False)
-    # Walls resize; only the devices on the exterior face ride the 1" thicker skin out.
+    # Walls resize; only the devices, hoods and hose bibbs on the exterior face ride the 1"
+    # thicker skin out. Nothing appears or drops.
     moved = {c.tag for c in report.diff.substantive() if c.kind.value != "resized"}
     assert moved == {"ED-Ext-HP-DISC", "ED-Ext-RC1", "ED-Ext-RC2", "ED-Ext-RC3", "ED-M-IBT",
-                     "ED-M-METER", "EQ-M-VT-FURN-EX", "EQ-M-VT-FURN-IN", "EQ-M-VT-WH-EX"}
+                     "ED-M-METER", "EQ-M-VT-FURN-EX", "EQ-M-VT-FURN-IN", "EQ-M-VT-WH-EX",
+                     "EQ-M-HOOD-ERV-OA", "EQ-M-HOOD-ERV-EA", "EQ-M-HOOD-DRYER",
+                     "EQ-M-HOOD-RANGE", "EQ-U-HOOD-BATH2", "FX-HB-WEST", "FX-HB-EAST"}
     assert all(c.kind.value == "moved" for c in report.diff.substantive() if c.tag in moved)
     envelope = {(item.assembly, item.metric): item for item in report.envelope_deltas}
     assert envelope[(_ZIPR, "thickness_in")].delta == pytest.approx(1.0)

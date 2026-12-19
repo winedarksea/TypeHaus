@@ -16,14 +16,16 @@ IMC 505.2 as adopted sends a ducted domestic hood here. The table (summary in
 An exhaust is a ducted appliance (``ApplianceType.exhaust_cfm``, needs ``EXHAUST_AIR``) or a
 fan register (its type needs ``EXHAUST_AIR``) at its ``design_cfm``. A hood with no exhaust
 service is recirculating, which the table drops. The model carries no makeup-air opening, so
-a positive result FAILs with the size it needs.
+a positive result FAILs with the size it needs. With no ducted exhaust, a plan with no kitchen is
+N/A (not a dwelling's kitchen to vent), and a kitchen modelling no appliance is a gap (UNKNOWN);
+a kitchen with its appliances modelled computes on the table's fixed dryer line.
 """
 
 from __future__ import annotations
 
 from typehaus.checks.code.mn_residential._common import SF_PER_M2
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, failed, passed, unknown
+from typehaus.findings import Finding, failed, not_applicable, passed, unknown
 from typehaus.model.enums import Service
 
 CID, CODE = "code.MN_1346_0501_makeup_air", "Minn. R. 1346.0501 Table 501.4.1"
@@ -102,12 +104,33 @@ def _unfinished_basement_sf(ctx: CheckContext) -> tuple[float, list[str]]:
     return area, unsure
 
 
+def _no_exhaust_scope(ctx: CheckContext) -> Finding | None:
+    """N/A or UNKNOWN for a plan with no ducted exhaust; None where the table still runs."""
+    kitchens = [r for r in ctx.model.rooms
+                if str(getattr(r.occupancy, "value", r.occupancy)) == "kitchen"]
+    appliances = [el for el in ctx.plan.all_elements() if el.element_kind == "Appliance"]
+    if not kitchens:
+        # An open-plan kitchen sits in a living room: its appliances are the evidence.
+        return None if appliances else not_applicable(
+            CID, "no kitchen and no appliance: nothing exhausts", code=CODE)
+    tags = {r.tag for r in kitchens}
+    if not any(getattr(el, "room", None) in tags for el in appliances):
+        return unknown(CID, f"{', '.join(sorted(tags))} model no appliance, so whether a "
+                            "ducted hood exhausts is unknown", tuple(sorted(tags)), code=CODE)
+    return None
+
+
 @check(Tier.CODE, CID)
 def makeup_air(ctx: CheckContext) -> list[Finding]:
     """Table 501.4.1's makeup-air demand from the hood, the dryer and the floor area."""
     from typehaus.resolve.conditioned_area import conditioned_floor_area
 
     plan = ctx.plan
+    exhausts, unrated = _exhausts(plan)
+    if not exhausts and not unrated:
+        scope = _no_exhaust_scope(ctx)
+        if scope is not None:
+            return [scope]
     types = {t.tag: t for t in plan.library.equipment_types}
     burners = [types[e.type_ref] for e in plan.all_elements()
                if e.element_kind == "Equipment" and e.type_ref in types
@@ -126,7 +149,6 @@ def makeup_air(ctx: CheckContext) -> list[Finding]:
                              "basement (counted by Table 501.4.1) is unknown", tuple(unsure),
                         code=CODE)]
     cfa += basement_sf
-    exhausts, unrated = _exhausts(plan)
     if unrated:
         return [unknown(CID, f"{', '.join(unrated)} exhaust(s) state no rated or design cfm",
                         tuple(unrated), code=CODE)]

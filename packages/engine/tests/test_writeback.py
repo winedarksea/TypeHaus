@@ -48,7 +48,7 @@ def test_add_and_delete_round_trip_to_identity(coord, house):
     before = _main(house)
     coord.apply_patch(
         [PatchOp("add", "Window", "WIN-9", {
-            "host": "W-102", "type_ref": "WT-3050",
+            "host": "W-102", "type_ref": "WT-2748",
             "position": RawExpr("centered()"), "sill_height": "2'"})],
         coord.revision(),
     )

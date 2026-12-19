@@ -252,3 +252,15 @@ Table 4D). The FAIL count holds at 5, and every bracing line is unchanged.
 Red catlin test: `test_calc_package::test_draft_gate_opens_but_sealed_gate_still_requires_the_register`
 fails on catlin's "Lot drainage" (W4-C, R401.3 6" in 10') and "Frame-wall interior vapour retarder"
 (W1, Minn. R. 1309.0702) permit lines, both logged above.
+
+### W6-C follow-up: reds from the test reorganization
+
+`haus check houses/catlin --plain --only all` is byte-identical to `w6s/catlin.txt` after the
+engine edits (Pyodide-safe `room_openings` boundary test, makeup-air no-exhaust scope, print3d
+policy rows, hosted-add routing in the coordinator). `git diff --stat houses/catlin` empty.
+- Retargeted: `test_cli_check_output::test_exit_on_error_is_the_looser_gate` no longer asserts
+  catlin's `--exit-on error` gate opens. That line pinned catlin's state (now the logged
+  Minn. R. 1309.0702 ERROR FAILs), not the CLI; the `red_house` fixture keeps the exit semantics.
+- Still red on catlin's accepted 5 FAILs (slow, not retargeted, they pin catlin by design):
+  `test_cli_check_output::test_catlin_has_no_unsuppressed_failures` and
+  `::test_no_suppress_lifts_the_house_suppressions_and_writes_nothing` (`quiet["fail"] == 0`).
