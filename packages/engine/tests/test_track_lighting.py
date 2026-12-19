@@ -6,6 +6,7 @@ import math
 import uuid
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 from pydantic import ValidationError
 
@@ -224,8 +225,9 @@ def test_configured_plan_canvas_glb_and_ifc_share_rotated_geometry(rotation, tmp
     item = next(c for c in model.canvas_objects if c.tag == "LIGHT-0")
     plan = [n for n in build_lighting_plan(model, "main").nodes
             if getattr(n, "tag", None) == item.tag]
-    assert plan[0].points == pytest.approx([
-        (x / 0.0254, y / 0.0254) for x, y in place_local(strokes[0]["points"], item.position, rotation)])
+    placed = place_local(strokes[0]["points"], item.position, rotation)
+    assert np.asarray(plan[0].points) == pytest.approx(
+        np.asarray([(x / 0.0254, y / 0.0254) for x, y in placed]))
     gltf, _ = emit_gltf_dict(model)
     assert any(n.get("extras", {}).get("uid") == item.uid for n in gltf["nodes"])
     path = emit_ifc(model, tmp_path / "track.ifc")
