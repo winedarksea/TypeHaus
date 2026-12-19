@@ -19,6 +19,7 @@ from typehaus.library import (
     STARTER_FURNITURE_TYPES,
     WINDOW_TYPES_16_INCH_MODULE,
 )
+from typehaus.library.transitions import GENERIC_TRANSITIONS
 
 from plan import (assemblies, braced_walls, circuits, ducts, electrical, electrical_service,
                   electrical_upper, exhaust, gas, grounding_types, lineset, mep, mep_equipment,
@@ -48,6 +49,8 @@ _library = Library(
     register_types=mep_types.REGISTER_TYPES,
     duct_product_types=ALL_DUCT_PRODUCT_TYPES,
     circuits=tuple(circuits.CIRCUITS),
+    # Opt-in: every junction between library assemblies, starred where a permit set needs it.
+    transitions=GENERIC_TRANSITIONS,
 )
 
 _project = Project(

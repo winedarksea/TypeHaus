@@ -78,8 +78,9 @@ def _grade_line(ctx: CheckContext, sump: Sump, line, receiver) -> list[Finding]:
             problems.append(f"it does not start in {sump.tag}'s pit")
     if isinstance(receiver, Downspout) and line.path:
         problems.extend(_lands_on_leader(line, z, receiver))
-    if (pump.discharge or "").strip().lower() == DAYLIGHT and line.path \
-            and _indoors(ctx, line.path[-1]):
+    to_daylight = (pump.discharge or "").strip().lower() == DAYLIGHT and bool(line.path)
+    indoors = _indoors(ctx, line.path[-1]) if to_daylight else False
+    if indoors:
         problems.append("it ends inside the building, not at daylight")
     if z:
         high = z.index(max(z))
@@ -87,6 +88,10 @@ def _grade_line(ctx: CheckContext, sump: Sump, line, receiver) -> list[Finding]:
             problems.append("it re-rises after its high point, a trap that holds water")
     out = [advisory(cid, f"{sump.tag}'s line {line.tag}: {why}", tags, Result.FAIL)
            for why in problems]
+    if to_daylight and indoors is None:
+        out.append(advisory(cid, f"UNKNOWN — {sump.tag}'s line {line.tag} ends at daylight, "
+                                 "but the plan has no rooms to say whether its outlet is "
+                                 "inside the building", tags, Result.UNKNOWN))
     if not pump.check_valve:
         out.append(advisory(cid, f"{sump.tag}'s pump has no check valve: the column in "
                                  f"{line.tag} falls back into the pit", tags, Result.FAIL))
@@ -97,9 +102,12 @@ def _grade_line(ctx: CheckContext, sump: Sump, line, receiver) -> list[Finding]:
     return out
 
 
-def _indoors(ctx: CheckContext, xy) -> bool:
+def _indoors(ctx: CheckContext, xy) -> bool | None:
+    """Whether ``xy`` is inside a room; None when the plan has no rooms to ask."""
     from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
+    if not ctx.model.rooms:
+        return None
     probe = Point(xy)
     return any(len(axis_ring(room)) >= 3 and axis_polygon(room).covers(probe)
                for room in ctx.model.rooms)

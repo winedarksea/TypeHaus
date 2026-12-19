@@ -53,13 +53,12 @@ _SUBJECT_CATEGORIES = frozenset({
 })
 
 #: Buried and in-slab families share the plumbing prefixes but are never in occupied air.
+# duct_support: the hanger's top is its member's, graded as framing; the solid has no link to
+# its record (resolve/duct_supports), so the whole category is excluded rather than narrowed.
 _NEVER_IN_AIR = frozenset({"drain_tile", "drywell", "sump", "pipe_sleeve",
                            "leader_extension", "rain_garden_media", "rain_garden_stone",
                            "area_drain", "area_drain_riser", "planting_soil",
-                           "planting_fill", "sub_slab",
-                           # a hanger's rod ends on the member it hangs from by construction
-                           # (resolve/duct_supports): that member, not the rod, is the roof's
-                           "duct_support"})
+                           "planting_fill", "sub_slab", "duct_support"})
 
 #: The roof's structural underside is where a *wall* stops. A duct strapped tight to the
 #: underside, or a guard scribed to it, reads a hair over on rounding alone. One inch is
@@ -131,7 +130,8 @@ def _bearing_boxes(ctx: CheckContext) -> list:
 
 def _lowest_roof_over(ctx: CheckContext, point: tuple[float, float], boxes: list,
                       bottom_z: float = float("-inf")):
-    """The lowest roof structure over a plan point, as ``(roof, underside_z)``.
+    """The lowest roof structure over a plan point, as ``(roof, underside_z)``, or
+    ``(None, hole_roof)`` when the point sits in a hole whose covering roof is absent.
 
     A roof whose ridge is BELOW the element's own bottom is not over it: the element passes
     above that roof (a house vent outlet over a canopy on the next structure), and only a
@@ -144,15 +144,33 @@ def _lowest_roof_over(ctx: CheckContext, point: tuple[float, float], boxes: list
     element standing there would come up against first.
     """
     best = None
+    holed = None
     for roof, (minx, miny, maxx, maxy) in boxes:
         if not (minx <= point[0] <= maxx and miny <= point[1] <= maxy):
             continue
-        if roof.ridge_z_m <= bottom_z or _in_hole(roof, point):
+        if roof.ridge_z_m <= bottom_z:
+            continue
+        if _in_hole(roof, point):
+            holed = roof.tag
             continue
         underside = roof_underside_at(ctx.model, roof, point)
         if best is None or underside < best[1]:
             best = (roof, underside)
-    return best
+    if best is None and holed is not None:
+        # The hole's own roof (a dormer's) can reach past its bearing box to the valley.
+        cover = [r for r in ctx.model.roofs if r.tag != holed and r.ridge_z_m > bottom_z
+                 and _covers(r.footprint, point)]
+        if not cover:
+            return None, holed
+        best = min(((r, roof_underside_at(ctx.model, r, point)) for r in cover),
+                   key=lambda pair: pair[1])
+    return best, None
+
+
+def _covers(ring, point: tuple[float, float]) -> bool:
+    from shapely.geometry import Point, Polygon
+
+    return len(ring) >= 3 and Polygon(ring).covers(Point(point))
 
 
 def _in_hole(roof, point: tuple[float, float]) -> bool:
@@ -179,6 +197,7 @@ def element_above_roof(ctx: CheckContext) -> list[Finding]:
     through = _through_roof_terminations(ctx)
     boxes = _bearing_boxes(ctx)  # per roof, not per probe: ~2,300 probes on catlin
     worst: dict[str, tuple[float, float, float, str]] = {}
+    holed: dict[str, str] = {}  # tag -> the roof whose hole it stands in, uncovered
     for solid in ctx.model.solids:
         category = solid.category or ""
         if category in _NEVER_IN_AIR:
@@ -195,8 +214,10 @@ def element_above_roof(ctx: CheckContext) -> list[Finding]:
         graded += 1
         for x, y, top in probes:
             point = (x, y)
-            over_roof = _lowest_roof_over(ctx, point, boxes, solid.z0_m)
+            over_roof, hole_roof = _lowest_roof_over(ctx, point, boxes, solid.z0_m)
             if over_roof is None:
+                if hole_roof is not None:
+                    holed.setdefault(tag, hole_roof)
                 continue
             roof, underside = over_roof
             over = top - underside
@@ -211,7 +232,15 @@ def element_above_roof(ctx: CheckContext) -> list[Finding]:
             element_tags=(),
         )]
 
-    if not worst:
+    findings: list[Finding] = []
+    if holed:
+        findings.append(Finding(
+            severity=Severity.WARN, result=Result.UNKNOWN, check_id=_CHECK_ID,
+            message=(f"UNKNOWN — {', '.join(sorted(holed))} stand under a dormer hole whose "
+                     "dormer roof does not resolve, so nothing over them is graded"),
+            element_tags=tuple(sorted(holed)),
+        ))
+    if not worst and not holed:
         return [Finding(
             severity=Severity.WARN, result=Result.PASS, check_id=_CHECK_ID,
             message=(f"every one of {graded} railing/duct/pipe/vent solids stands under the "
@@ -219,7 +248,6 @@ def element_above_roof(ctx: CheckContext) -> list[Finding]:
             element_tags=(),
         )]
 
-    findings: list[Finding] = []
     for tag, (over, top, underside, roof_tag) in sorted(
             worst.items(), key=lambda kv: -kv[1][0]):
         findings.append(Finding(

@@ -1,0 +1,3344 @@
+{
+  "name": "detail-D-wall_foundation-FOUNDATION_WALL_8-a81473",
+  "units": "in",
+  "nodes": [
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -22.006043307086617,
+          -64.55610236220473
+        ],
+        [
+          -0.35250000000000015,
+          -64.55610236220473
+        ],
+        [
+          -0.35250000000000015,
+          -24.000000000000004
+        ],
+        [
+          -22.006043307086617,
+          -24.000000000000004
+        ]
+      ],
+      "pattern": "soil",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "soil"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -22.006043307086617,
+          -64.55610236220473
+        ],
+        [
+          -0.35250000000000015,
+          -64.55610236220473
+        ],
+        [
+          -0.35250000000000015,
+          -24.000000000000004
+        ],
+        [
+          -22.006043307086617,
+          -24.000000000000004
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.0,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": "detail-component:soil"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -22.006043307086617,
+          -24.000000000000004
+        ],
+        [
+          -0.35250000000000015,
+          -24.000000000000004
+        ]
+      ],
+      "layer": "L-SITE-GRAD",
+      "lineweight": 0.5,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": "detail-component:grade-line"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          8.0,
+          -64.55610236220473
+        ],
+        [
+          10.5,
+          -64.55610236220473
+        ],
+        [
+          10.5,
+          -13.375
+        ],
+        [
+          8.0,
+          -13.375
+        ]
+      ],
+      "layer": "A-WALL-INSU",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "BYG2EZ3RJN",
+      "tag": "W-B-S/polyiso"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          8.0,
+          -64.55610236220473
+        ],
+        [
+          10.5,
+          -64.55610236220473
+        ],
+        [
+          10.5,
+          -13.375
+        ],
+        [
+          8.0,
+          -13.375
+        ]
+      ],
+      "pattern": "rigid",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "polyiso-tsx-8500",
+      "fill": "#c9c7c0"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          -64.55610236220473
+        ],
+        [
+          8.0,
+          -64.55610236220473
+        ],
+        [
+          8.0,
+          -13.375
+        ],
+        [
+          0.0,
+          -13.375
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "BYG2EZ3RJN",
+      "tag": "W-B-S/concrete"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          -64.55610236220473
+        ],
+        [
+          8.0,
+          -64.55610236220473
+        ],
+        [
+          8.0,
+          -13.375
+        ],
+        [
+          0.0,
+          -13.375
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.04,
+          -64.55610236220473
+        ],
+        [
+          0.0,
+          -64.55610236220473
+        ],
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          -0.04,
+          -13.375
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "BYG2EZ3RJN",
+      "tag": "W-B-S/waterproofing"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -0.04,
+          -64.55610236220473
+        ],
+        [
+          0.0,
+          -64.55610236220473
+        ],
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          -0.04,
+          -13.375
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "waterproofing-spray",
+      "fill": "#2a2726"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.3525,
+          -64.55610236220473
+        ],
+        [
+          -0.04,
+          -64.55610236220473
+        ],
+        [
+          -0.04,
+          -13.375
+        ],
+        [
+          -0.3525,
+          -13.375
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "BYG2EZ3RJN",
+      "tag": "W-B-S/dimple-board"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -0.3525,
+          -64.55610236220473
+        ],
+        [
+          -0.04,
+          -64.55610236220473
+        ],
+        [
+          -0.04,
+          -13.375
+        ],
+        [
+          -0.3525,
+          -13.375
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "dimple-board",
+      "fill": "#2f3a33"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.51,
+          0.0
+        ],
+        [
+          6.010000000000001,
+          0.0
+        ],
+        [
+          6.010000000000001,
+          22.058070866141737
+        ],
+        [
+          5.51,
+          22.058070866141737
+        ]
+      ],
+      "layer": "A-WALL-FINI",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W101AAAAAA",
+      "tag": "W-101/gwb-int"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          5.51,
+          0.0
+        ],
+        [
+          6.010000000000001,
+          0.0
+        ],
+        [
+          6.010000000000001,
+          22.058070866141737
+        ],
+        [
+          5.51,
+          22.058070866141737
+        ]
+      ],
+      "pattern": "gypsum",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          5.51,
+          0.0
+        ],
+        [
+          5.51,
+          22.058070866141737
+        ],
+        [
+          5.5,
+          22.058070866141737
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W101AAAAAA",
+      "tag": "W-101/kraft"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          5.51,
+          0.0
+        ],
+        [
+          5.51,
+          22.058070866141737
+        ],
+        [
+          5.5,
+          22.058070866141737
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kraft-facing",
+      "fill": "#b08a5a"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.375
+        ],
+        [
+          5.5,
+          22.058070866141737
+        ],
+        [
+          0.0,
+          22.058070866141737
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W101AAAAAA",
+      "tag": "W-101/stud"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.375
+        ],
+        [
+          5.5,
+          22.058070866141737
+        ],
+        [
+          0.0,
+          22.058070866141737
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.43750000000000006,
+          -13.375
+        ],
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          0.0,
+          22.058070866141737
+        ],
+        [
+          -0.43750000000000006,
+          22.058070866141737
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W101AAAAAA",
+      "tag": "W-101/zip"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -0.43750000000000006,
+          -13.375
+        ],
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          0.0,
+          22.058070866141737
+        ],
+        [
+          -0.43750000000000006,
+          22.058070866141737
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "zip-sheathing"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -1.1415,
+          -13.375
+        ],
+        [
+          -0.43750000000000006,
+          -13.375
+        ],
+        [
+          -0.43750000000000006,
+          22.058070866141737
+        ],
+        [
+          -1.1415,
+          22.058070866141737
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W101AAAAAA",
+      "tag": "W-101/siding-airspace"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -1.1415,
+          -13.375
+        ],
+        [
+          -0.43750000000000006,
+          -13.375
+        ],
+        [
+          -0.43750000000000006,
+          22.058070866141737
+        ],
+        [
+          -1.1415,
+          22.058070866141737
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "air-barrier"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -1.1875,
+          -13.375
+        ],
+        [
+          -1.1415,
+          -13.375
+        ],
+        [
+          -1.1415,
+          22.058070866141737
+        ],
+        [
+          -1.1875,
+          22.058070866141737
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W101AAAAAA",
+      "tag": "W-101/cladding"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -1.1875,
+          -13.375
+        ],
+        [
+          -1.1415,
+          -13.375
+        ],
+        [
+          -1.1415,
+          22.058070866141737
+        ],
+        [
+          -1.1875,
+          22.058070866141737
+        ]
+      ],
+      "pattern": "siding",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "vinyl-lap-siding",
+      "fill": "#e6e2d6"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.375
+        ],
+        [
+          5.5,
+          22.058070866141737
+        ],
+        [
+          0.0,
+          22.058070866141737
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "fiberglass-r20-kraft",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          6.01,
+          0.0
+        ],
+        [
+          6.01,
+          22.058070866141737
+        ]
+      ],
+      "layer": "A-WALL-FINI",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "W101AAAAAA",
+      "tag": "W-101/paint-tee-0",
+      "material": "latex-paint"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.3125
+        ],
+        [
+          0.0,
+          -13.3125
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-BYG2EZ3RJN-JJDNAQJHB7-sill-gasket",
+      "tag": "W-B-S-SILL-GASKET"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.3125
+        ],
+        [
+          0.0,
+          -13.3125
+        ]
+      ],
+      "pattern": "sill-seal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "sill-seal",
+      "fill": "#5f7f9a"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          -13.3125
+        ],
+        [
+          5.5,
+          -13.3125
+        ],
+        [
+          5.5,
+          -11.812500000000002
+        ],
+        [
+          0.0,
+          -11.812500000000002
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-BYG2EZ3RJN-JJDNAQJHB7-sill-plate",
+      "tag": "W-B-S-SILL"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          -13.3125
+        ],
+        [
+          5.5,
+          -13.3125
+        ],
+        [
+          5.5,
+          -11.812500000000002
+        ],
+        [
+          0.0,
+          -11.812500000000002
+        ]
+      ],
+      "pattern": "pt-syp",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "pt-syp"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          25.999999999999996,
+          -43.37499999999999
+        ],
+        [
+          26.40192378864668,
+          -44.875
+        ],
+        [
+          27.499999999999996,
+          -45.97307621135331
+        ],
+        [
+          28.999999999999996,
+          -46.375
+        ],
+        [
+          30.5,
+          -45.97307621135331
+        ],
+        [
+          31.598076211353316,
+          -44.875
+        ],
+        [
+          32.0,
+          -43.37499999999999
+        ],
+        [
+          31.598076211353316,
+          -41.87499999999999
+        ],
+        [
+          30.5,
+          -40.77692378864668
+        ],
+        [
+          28.999999999999996,
+          -40.37499999999999
+        ],
+        [
+          27.499999999999996,
+          -40.77692378864668
+        ],
+        [
+          26.40192378864668,
+          -41.87499999999999
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "C36Q7PXNGZ-run-2",
+      "tag": "DU-B-ERV-SUP-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          25.999999999999996,
+          -43.37499999999999
+        ],
+        [
+          26.40192378864668,
+          -44.875
+        ],
+        [
+          27.499999999999996,
+          -45.97307621135331
+        ],
+        [
+          28.999999999999996,
+          -46.375
+        ],
+        [
+          30.5,
+          -45.97307621135331
+        ],
+        [
+          31.598076211353316,
+          -44.875
+        ],
+        [
+          32.0,
+          -43.37499999999999
+        ],
+        [
+          31.598076211353316,
+          -41.87499999999999
+        ],
+        [
+          30.5,
+          -40.77692378864668
+        ],
+        [
+          28.999999999999996,
+          -40.37499999999999
+        ],
+        [
+          27.499999999999996,
+          -40.77692378864668
+        ],
+        [
+          26.40192378864668,
+          -41.87499999999999
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          34.000001062992126,
+          -18.374999999999993
+        ],
+        [
+          37.99999893700788,
+          -18.374999999999993
+        ],
+        [
+          37.99999893700788,
+          -4.374999999999997
+        ],
+        [
+          34.000001062992126,
+          -4.374999999999997
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "9E7GSQYFYV-run",
+      "tag": "DU-B-ERV-RET-MUD-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          34.000001062992126,
+          -18.374999999999993
+        ],
+        [
+          37.99999893700788,
+          -18.374999999999993
+        ],
+        [
+          37.99999893700788,
+          -4.374999999999997
+        ],
+        [
+          34.000001062992126,
+          -4.374999999999997
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          34.00000105491807,
+          -18.374999999999993
+        ],
+        [
+          37.99999894508193,
+          -18.374999999999993
+        ],
+        [
+          37.99999894508193,
+          -18.638305134057383
+        ],
+        [
+          34.00000105491807,
+          -19.164914846641764
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "9E7GSQYFYV-elbow-01",
+      "tag": "DU-B-ERV-RET-MUD-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          34.00000105491807,
+          -18.374999999999993
+        ],
+        [
+          37.99999894508193,
+          -18.374999999999993
+        ],
+        [
+          37.99999894508193,
+          -18.638305134057383
+        ],
+        [
+          34.00000105491807,
+          -19.164914846641764
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          34.00000105491807,
+          -19.164914846641764
+        ],
+        [
+          34.408891067558336,
+          -20.690913148522696
+        ],
+        [
+          38.13629571181658,
+          -19.14697159241846
+        ],
+        [
+          37.99999894508193,
+          -18.638305134057383
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "9E7GSQYFYV-elbow-01",
+      "tag": "DU-B-ERV-RET-MUD-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          34.00000105491807,
+          -19.164914846641764
+        ],
+        [
+          34.408891067558336,
+          -20.690913148522696
+        ],
+        [
+          38.13629571181658,
+          -19.14697159241846
+        ],
+        [
+          37.99999894508193,
+          -18.638305134057383
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          34.40889106755833,
+          -20.690913148522693
+        ],
+        [
+          35.198805914200115,
+          -22.05908579655922
+        ],
+        [
+          38.39960084587397,
+          -19.603029462499595
+        ],
+        [
+          38.13629571181658,
+          -19.14697159241846
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "9E7GSQYFYV-elbow-01",
+      "tag": "DU-B-ERV-RET-MUD-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          34.40889106755833,
+          -20.690913148522693
+        ],
+        [
+          35.198805914200115,
+          -22.05908579655922
+        ],
+        [
+          38.39960084587397,
+          -19.603029462499595
+        ],
+        [
+          38.13629571181658,
+          -19.14697159241846
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          35.198805914200115,
+          -22.05908579655922
+        ],
+        [
+          36.31591420344078,
+          -23.176194085799885
+        ],
+        [
+          38.771970537500394,
+          -19.975399154126027
+        ],
+        [
+          38.39960084587397,
+          -19.603029462499595
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "9E7GSQYFYV-elbow-01",
+      "tag": "DU-B-ERV-RET-MUD-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          35.198805914200115,
+          -22.05908579655922
+        ],
+        [
+          36.31591420344078,
+          -23.176194085799885
+        ],
+        [
+          38.771970537500394,
+          -19.975399154126027
+        ],
+        [
+          38.39960084587397,
+          -19.603029462499595
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          36.31591420344078,
+          -23.176194085799885
+        ],
+        [
+          37.68408685147731,
+          -23.966108932441664
+        ],
+        [
+          39.22802840758153,
+          -20.238704288183413
+        ],
+        [
+          38.771970537500394,
+          -19.975399154126027
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "9E7GSQYFYV-elbow-01",
+      "tag": "DU-B-ERV-RET-MUD-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          36.31591420344078,
+          -23.176194085799885
+        ],
+        [
+          37.68408685147731,
+          -23.966108932441664
+        ],
+        [
+          39.22802840758153,
+          -20.238704288183413
+        ],
+        [
+          38.771970537500394,
+          -19.975399154126027
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          37.68408685147731,
+          -23.966108932441657
+        ],
+        [
+          39.21008515335823,
+          -24.374998945081916
+        ],
+        [
+          39.73669486594262,
+          -20.375001054918066
+        ],
+        [
+          39.22802840758153,
+          -20.238704288183417
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "9E7GSQYFYV-elbow-01",
+      "tag": "DU-B-ERV-RET-MUD-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          37.68408685147731,
+          -23.966108932441657
+        ],
+        [
+          39.21008515335823,
+          -24.374998945081916
+        ],
+        [
+          39.73669486594262,
+          -20.375001054918066
+        ],
+        [
+          39.22802840758153,
+          -20.238704288183417
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          39.21008515335823,
+          -24.374998945081916
+        ],
+        [
+          40.0,
+          -24.374998945081916
+        ],
+        [
+          40.0,
+          -20.375001054918066
+        ],
+        [
+          39.73669486594262,
+          -20.375001054918066
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "9E7GSQYFYV-elbow-01",
+      "tag": "DU-B-ERV-RET-MUD-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          39.21008515335823,
+          -24.374998945081916
+        ],
+        [
+          40.0,
+          -24.374998945081916
+        ],
+        [
+          40.0,
+          -20.375001054918066
+        ],
+        [
+          39.73669486594262,
+          -20.375001054918066
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          40.0,
+          -24.374998945081916
+        ],
+        [
+          45.93307086614174,
+          -24.374998945081916
+        ],
+        [
+          45.93307086614174,
+          -20.375001054918066
+        ],
+        [
+          40.0,
+          -20.375001054918066
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "9E7GSQYFYV-run-2",
+      "tag": "DU-B-ERV-RET-MUD-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          40.0,
+          -24.374998945081916
+        ],
+        [
+          45.93307086614174,
+          -24.374998945081916
+        ],
+        [
+          45.93307086614174,
+          -20.375001054918066
+        ],
+        [
+          40.0,
+          -20.375001054918066
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          10.5,
+          -12.375
+        ],
+        [
+          45.93307086614174,
+          -12.375
+        ],
+        [
+          45.93307086614174,
+          -11.875
+        ],
+        [
+          10.5,
+          -11.875
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "7SPY3HC020-ceiling-3",
+      "tag": "CEIL-RM-Basement-3"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          10.5,
+          -12.375
+        ],
+        [
+          45.93307086614174,
+          -12.375
+        ],
+        [
+          45.93307086614174,
+          -11.875
+        ],
+        [
+          10.5,
+          -11.875
+        ]
+      ],
+      "pattern": "gwb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          34.875,
+          -0.12999999999998577
+        ],
+        [
+          34.875,
+          1.87
+        ],
+        [
+          34.8815,
+          1.87
+        ],
+        [
+          34.888000000000005,
+          1.87
+        ],
+        [
+          34.888000000000005,
+          -0.12999999999998604
+        ],
+        [
+          34.888000000000005,
+          -2.13
+        ],
+        [
+          34.8815,
+          -2.13
+        ],
+        [
+          34.875,
+          -2.13
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "HN6TSM0Q2F-neck",
+      "tag": "REG-M-ERV-MUD-NECK"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          37.112,
+          -0.12999999999998577
+        ],
+        [
+          37.112,
+          1.87
+        ],
+        [
+          37.1185,
+          1.87
+        ],
+        [
+          37.125,
+          1.87
+        ],
+        [
+          37.125,
+          -0.12999999999998604
+        ],
+        [
+          37.125,
+          -2.13
+        ],
+        [
+          37.1185,
+          -2.13
+        ],
+        [
+          37.112,
+          -2.13
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "HN6TSM0Q2F-neck",
+      "tag": "REG-M-ERV-MUD-NECK"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          37.1185,
+          0.87
+        ],
+        [
+          37.35952613522657,
+          0.87
+        ],
+        [
+          37.625,
+          0.87
+        ],
+        [
+          37.625,
+          0.8635000000000002
+        ],
+        [
+          37.625,
+          0.8570000000000001
+        ],
+        [
+          37.35952613522657,
+          0.8570000000000001
+        ],
+        [
+          37.1185,
+          0.8570000000000001
+        ],
+        [
+          37.1185,
+          0.8634999999999999
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "HN6TSM0Q2F-neck",
+      "tag": "REG-M-ERV-MUD-NECK"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          34.64047386477343,
+          0.87
+        ],
+        [
+          34.375,
+          0.87
+        ],
+        [
+          34.375,
+          0.8634999999999999
+        ],
+        [
+          34.375,
+          0.8570000000000001
+        ],
+        [
+          34.64047386477343,
+          0.8570000000000001
+        ],
+        [
+          34.8815,
+          0.8570000000000001
+        ],
+        [
+          34.8815,
+          0.8635000000000002
+        ],
+        [
+          34.8815,
+          0.87
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "HN6TSM0Q2F-neck",
+      "tag": "REG-M-ERV-MUD-NECK"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.4613999999999999,
+          -13.375
+        ],
+        [
+          -0.4613999999999999,
+          -12.325000000000001
+        ],
+        [
+          -0.4613999999999999,
+          -11.125000000000002
+        ],
+        [
+          -0.4502466666666666,
+          -11.125000000000002
+        ],
+        [
+          -0.4374999999999999,
+          -11.125000000000002
+        ],
+        [
+          -0.4374999999999999,
+          -12.186153333333333
+        ],
+        [
+          -0.4374999999999999,
+          -13.3989
+        ],
+        [
+          -0.6348066666666664,
+          -13.3989
+        ],
+        [
+          -0.8602999999999998,
+          -13.3989
+        ],
+        [
+          -0.8602999999999998,
+          -13.154413333333332
+        ],
+        [
+          -0.8602999999999998,
+          -12.875000000000002
+        ],
+        [
+          -0.8491466666666665,
+          -12.875000000000002
+        ],
+        [
+          -0.8363999999999998,
+          -12.875000000000002
+        ],
+        [
+          -0.8363999999999998,
+          -13.108333333333333
+        ],
+        [
+          -0.8363999999999998,
+          -13.375
+        ],
+        [
+          -0.6614,
+          -13.375
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W101AAAAAA-trim-w-101-base-s1-0",
+      "tag": "TRIM-W-101-BASE-S1-1"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          -11.875
+        ],
+        [
+          1.25,
+          -11.875
+        ],
+        [
+          1.25,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "rim-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          -11.875
+        ],
+        [
+          1.25,
+          -11.875
+        ],
+        [
+          1.25,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          45.93307086614174,
+          0.0
+        ],
+        [
+          45.93307086614174,
+          0.7499999999999999
+        ],
+        [
+          0.0,
+          0.7499999999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "deck"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          45.93307086614174,
+          0.0
+        ],
+        [
+          45.93307086614174,
+          0.7499999999999999
+        ],
+        [
+          0.0,
+          0.7499999999999999
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "plywood-subfloor"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          0.7499999999999999
+        ],
+        [
+          5.5,
+          0.7499999999999999
+        ],
+        [
+          5.5,
+          2.25
+        ],
+        [
+          0.0,
+          2.25
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W101AAAAAA",
+      "tag": "plate-bottom-passage-1"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          0.7499999999999999
+        ],
+        [
+          5.5,
+          0.7499999999999999
+        ],
+        [
+          5.5,
+          2.25
+        ],
+        [
+          0.0,
+          2.25
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          2.25
+        ],
+        [
+          5.5,
+          2.25
+        ],
+        [
+          5.5,
+          22.058070866141737
+        ],
+        [
+          0.0,
+          22.058070866141737
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W101AAAAAA",
+      "tag": "stud-001"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          2.25
+        ],
+        [
+          5.5,
+          2.25
+        ],
+        [
+          5.5,
+          22.058070866141737
+        ],
+        [
+          0.0,
+          22.058070866141737
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -0.19624999999999998,
+          -16.552777777777777
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        -16.552777777777777
+      ],
+      "to": [
+        -0.19624999999999998,
+        -16.552777777777777
+      ],
+      "text": "dimple-board 5/16\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -0.02,
+          -21.608333333333334
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        -21.608333333333334
+      ],
+      "to": [
+        -0.02,
+        -21.608333333333334
+      ],
+      "text": "waterproofing 0.04\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          4.0,
+          -26.66388888888889
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        -26.66388888888889
+      ],
+      "to": [
+        4.0,
+        -26.66388888888889
+      ],
+      "text": "concrete 8\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          9.25,
+          -31.71944444444445
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        -31.71944444444445
+      ],
+      "to": [
+        9.25,
+        -31.71944444444445
+      ],
+      "text": "polyiso 2 1/2\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -1.1645,
+          18.88029308836396
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        18.88029308836396
+      ],
+      "to": [
+        -1.1645,
+        18.88029308836396
+      ],
+      "text": "cladding 0.046\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -0.7895,
+          13.824737532808404
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        13.824737532808404
+      ],
+      "to": [
+        -0.7895,
+        13.824737532808404
+      ],
+      "text": "siding-airspace 0.704\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -0.21875000000000003,
+          8.769181977252849
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        8.769181977252849
+      ],
+      "to": [
+        -0.21875000000000003,
+        8.769181977252849
+      ],
+      "text": "zip 7/16\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          2.75,
+          3.7136264216972936
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        3.7136264216972936
+      ],
+      "to": [
+        2.75,
+        3.7136264216972936
+      ],
+      "text": "stud 5 1/2\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          5.504999999999999,
+          -1.3419291338582617
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        -1.3419291338582617
+      ],
+      "to": [
+        5.504999999999999,
+        -1.3419291338582617
+      ],
+      "text": "kraft 0.01\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          5.76,
+          -6.397484689413817
+        ],
+        "name": ""
+      },
+      "at": [
+        -23.006043307086617,
+        -6.397484689413817
+      ],
+      "to": [
+        5.76,
+        -6.397484689413817
+      ],
+      "text": "gwb 1/2\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.3125
+        ],
+        [
+          0.0,
+          -13.3125
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "rubber"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.375
+        ],
+        [
+          5.5,
+          -13.3125
+        ],
+        [
+          0.0,
+          -13.3125
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": "detail-component:sill-gasket"
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        -22.006043307086617,
+        -74.55610236220473
+      ],
+      "content": "FTG 1'-8\" x 8\" · TOES 6\" / 6\" · BRG EL. -9'-9 3/8\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-DIMS",
+      "align": "left",
+      "uid": "layout-caption:0"
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -0.020000000000000333,
+          -13.375
+        ],
+        "name": "continuity-claim"
+      },
+      "at": [
+        31.5,
+        21.035848643919515
+      ],
+      "to": [
+        -0.020000000000000333,
+        -13.375
+      ],
+      "text": "air continuity — waterproofing-ext →\nwrb-ext",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -0.020000000000000333,
+          -13.375
+        ],
+        "name": "continuity-claim"
+      },
+      "at": [
+        31.5,
+        11.741404199475074
+      ],
+      "to": [
+        -0.020000000000000333,
+        -13.375
+      ],
+      "text": "water continuity — waterproofing-ext →\nwrb-ext",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        -22.006043307086617,
+        -68.55610236220473
+      ],
+      "content": "TR-GEN-FOUNDATION  ·  basement-framed-wall",
+      "height": 3.0,
+      "height_pt": 7.0,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": "layout-caption:caption"
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        7.763888888888889
+      ],
+      "content": "Type:Haus Starter",
+      "height": 3.0,
+      "height_pt": 13.0,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        7.597222222222222
+      ],
+      "content": "TR-GEN-FOUNDATION  ·  basement-framed-wall",
+      "height": 3.0,
+      "height_pt": 8.0,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        7.444444444444445
+      ],
+      "content": "SHEET A-520.1",
+      "height": 3.0,
+      "height_pt": 7.0,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        7.298611111111112
+      ],
+      "content": "Type:Haus — derived transition detail",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        1.532
+      ],
+      "content": "MATERIALS",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          1.328
+        ],
+        [
+          0.64,
+          1.328
+        ],
+        [
+          0.64,
+          1.468
+        ],
+        [
+          0.5,
+          1.468
+        ]
+      ],
+      "pattern": "rigid",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "polyiso-tsx-8500",
+      "fill": "#c9c7c0"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          1.328
+        ],
+        [
+          0.64,
+          1.328
+        ],
+        [
+          0.64,
+          1.468
+        ],
+        [
+          0.5,
+          1.468
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        1.3980000000000001
+      ],
+      "content": "polyiso-tsx-8500  2 1/2\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          1.158
+        ],
+        [
+          0.64,
+          1.158
+        ],
+        [
+          0.64,
+          1.298
+        ],
+        [
+          0.5,
+          1.298
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          1.158
+        ],
+        [
+          0.64,
+          1.158
+        ],
+        [
+          0.64,
+          1.298
+        ],
+        [
+          0.5,
+          1.298
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        1.228
+      ],
+      "content": "concrete  8\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          0.988
+        ],
+        [
+          0.64,
+          0.988
+        ],
+        [
+          0.64,
+          1.1280000000000001
+        ],
+        [
+          0.5,
+          1.1280000000000001
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "waterproofing-spray",
+      "fill": "#2a2726"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          0.988
+        ],
+        [
+          0.64,
+          0.988
+        ],
+        [
+          0.64,
+          1.1280000000000001
+        ],
+        [
+          0.5,
+          1.1280000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        1.058
+      ],
+      "content": "waterproofing-spray  0.04\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          0.8180000000000001
+        ],
+        [
+          0.64,
+          0.8180000000000001
+        ],
+        [
+          0.64,
+          0.9580000000000001
+        ],
+        [
+          0.5,
+          0.9580000000000001
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "dimple-board",
+      "fill": "#2f3a33"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          0.8180000000000001
+        ],
+        [
+          0.64,
+          0.8180000000000001
+        ],
+        [
+          0.64,
+          0.9580000000000001
+        ],
+        [
+          0.5,
+          0.9580000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        0.8880000000000001
+      ],
+      "content": "dimple-board  5/16\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          0.6480000000000001
+        ],
+        [
+          0.64,
+          0.6480000000000001
+        ],
+        [
+          0.64,
+          0.7880000000000001
+        ],
+        [
+          0.5,
+          0.7880000000000001
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "latex-paint",
+      "fill": "#f0ede6"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          0.6480000000000001
+        ],
+        [
+          0.64,
+          0.6480000000000001
+        ],
+        [
+          0.64,
+          0.7880000000000001
+        ],
+        [
+          0.5,
+          0.7880000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        0.7180000000000002
+      ],
+      "content": "latex-paint  0.01\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          1.328
+        ],
+        [
+          2.79,
+          1.328
+        ],
+        [
+          2.79,
+          1.468
+        ],
+        [
+          2.65,
+          1.468
+        ]
+      ],
+      "pattern": "gypsum",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "gwb"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          1.328
+        ],
+        [
+          2.79,
+          1.328
+        ],
+        [
+          2.79,
+          1.468
+        ],
+        [
+          2.65,
+          1.468
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        1.3980000000000001
+      ],
+      "content": "gwb  1/2\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          1.158
+        ],
+        [
+          2.79,
+          1.158
+        ],
+        [
+          2.79,
+          1.298
+        ],
+        [
+          2.65,
+          1.298
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "kraft-facing",
+      "fill": "#b08a5a"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          1.158
+        ],
+        [
+          2.79,
+          1.158
+        ],
+        [
+          2.79,
+          1.298
+        ],
+        [
+          2.65,
+          1.298
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        1.228
+      ],
+      "content": "kraft-facing  0.01\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          0.988
+        ],
+        [
+          2.79,
+          0.988
+        ],
+        [
+          2.79,
+          1.1280000000000001
+        ],
+        [
+          2.65,
+          1.1280000000000001
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "spf"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          0.988
+        ],
+        [
+          2.79,
+          0.988
+        ],
+        [
+          2.79,
+          1.1280000000000001
+        ],
+        [
+          2.65,
+          1.1280000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        1.058
+      ],
+      "content": "spf  5 1/2\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          0.8180000000000001
+        ],
+        [
+          2.79,
+          0.8180000000000001
+        ],
+        [
+          2.79,
+          0.9580000000000001
+        ],
+        [
+          2.65,
+          0.9580000000000001
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "fiberglass-r20-kraft",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          0.8180000000000001
+        ],
+        [
+          2.79,
+          0.8180000000000001
+        ],
+        [
+          2.79,
+          0.9580000000000001
+        ],
+        [
+          2.65,
+          0.9580000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        0.8880000000000001
+      ],
+      "content": "fiberglass-r20-kraft  5 1/2\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          0.6480000000000001
+        ],
+        [
+          2.79,
+          0.6480000000000001
+        ],
+        [
+          2.79,
+          0.7880000000000001
+        ],
+        [
+          2.65,
+          0.7880000000000001
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "zip-sheathing"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          0.6480000000000001
+        ],
+        [
+          2.79,
+          0.6480000000000001
+        ],
+        [
+          2.79,
+          0.7880000000000001
+        ],
+        [
+          2.65,
+          0.7880000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        0.7180000000000002
+      ],
+      "content": "zip-sheathing  7/16\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          4.8,
+          1.328
+        ],
+        [
+          4.9399999999999995,
+          1.328
+        ],
+        [
+          4.9399999999999995,
+          1.468
+        ],
+        [
+          4.8,
+          1.468
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "air-barrier"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          4.8,
+          1.328
+        ],
+        [
+          4.9399999999999995,
+          1.328
+        ],
+        [
+          4.9399999999999995,
+          1.468
+        ],
+        [
+          4.8,
+          1.468
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        4.999999999999999,
+        1.3980000000000001
+      ],
+      "content": "air-barrier  0.704\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          4.8,
+          1.158
+        ],
+        [
+          4.9399999999999995,
+          1.158
+        ],
+        [
+          4.9399999999999995,
+          1.298
+        ],
+        [
+          4.8,
+          1.298
+        ]
+      ],
+      "pattern": "siding",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "vinyl-lap-siding",
+      "fill": "#e6e2d6"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          4.8,
+          1.158
+        ],
+        [
+          4.9399999999999995,
+          1.158
+        ],
+        [
+          4.9399999999999995,
+          1.298
+        ],
+        [
+          4.8,
+          1.298
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        4.999999999999999,
+        1.228
+      ],
+      "content": "vinyl-lap-siding  0.046\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    }
+  ],
+  "notes": [],
+  "frame": {
+    "paper": [
+      11.0,
+      8.5
+    ],
+    "viewport": [
+      0.5,
+      1.75,
+      6.45,
+      5.199999999999999
+    ],
+    "center": [
+      31.96351377952756,
+      -21.249015748031496
+    ],
+    "scale": 0.375,
+    "scale_label": "3/8\" = 1'-0\"",
+    "bands": {
+      "title": [
+        0.5,
+        7.1,
+        10.0,
+        0.9
+      ],
+      "legend": [
+        0.5,
+        0.5,
+        6.45,
+        1.1
+      ],
+      "notes": [
+        7.1,
+        0.5,
+        3.4,
+        6.449999999999999
+      ]
+    }
+  }
+}

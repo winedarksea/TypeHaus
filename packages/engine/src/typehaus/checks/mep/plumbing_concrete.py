@@ -25,11 +25,10 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, no_drainage, no_plumbing
+from typehaus.checks.mep.sleeve_fixtures import walk_drain_fixtures
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
-from typehaus.model.enums import Service
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.slab_dish import lowest_lift_along
 from typehaus.resolve.solid_categories import is_pour_slab
@@ -72,49 +71,22 @@ def sleeve_alignment(ctx: CheckContext) -> list[Finding]:
             f"sleeve {sleeve.tag} is {sleeve.offset_m / M_PER_IN:.2f}\" off its expected "
             f"drain point — move sleeve {abs(delta):.1f}\" {sign}{axis}", (sleeve.tag,),
         ))
-    out.extend(_missing_sleeve_findings(ctx))
+    fixture_fails, unwalked = walk_drain_fixtures(ctx)
+    out.extend(fixture_fails)
+    if unwalked:
+        # N/A is earned only when every drain fixture was walked.
+        out.append(_unknown(
+            "mep.sleeve_alignment",
+            f"drain fixture(s) {', '.join(unwalked)} could not be typed or placed, so it is "
+            "not known whether a pour slab needs a sleeve under them", tuple(unwalked),
+        ))
+        return out
     if not out and any(run.system == "drain" for run in ctx.model.pipe_runs):
         # Earned: every drain fixture was walked and none stands over a pour slab, so no
         # sleeve has a fixture flange to line up under (others are sleeve_coverage's).
         return [_na("mep.sleeve_alignment", "no drain fixture stands over a pour slab, so no "
                     "cast sleeve has a fixture outlet to align under", ())]
     return out or no_drainage(ctx, "mep.sleeve_alignment")
-
-
-def _missing_sleeve_findings(ctx: CheckContext) -> list[Finding]:
-    """A storey tag alone isn't enough: multiple freestanding structures can share one
-    (catlin's court balcony slab is also tagged "second") — a fixture only needs a
-    sleeve through the specific slab its footprint actually sits on."""
-    from shapely.geometry import Point, Polygon
-
-    out: list[Finding] = []
-    slabs = [solid for solid in ctx.model.solids
-             if is_pour_slab(solid.category)]
-    served = {(sleeve.serves_fixture, sleeve.host_slab) for sleeve in ctx.model.sleeves
-             if sleeve.serves_fixture is not None}
-    types = {t.tag: t for t in ctx.plan.library.fixture_types}
-    for storey in ctx.plan.storeys:
-        storey_slabs = [solid for solid in slabs if solid.storey == storey.tag]
-        if not storey_slabs:
-            continue
-        for fixture in ctx.plan.storey_elements(storey.tag):
-            if fixture.element_kind != "Fixture":
-                continue
-            fixture_type = types.get(fixture.type_ref)
-            if fixture_type is None or Service.DRAIN not in fixture_type.needs:
-                continue
-            point = Point(placed_xy(ctx.model, fixture))
-            host = next((s for s in storey_slabs
-                         if Polygon(floor_outline(ctx.model, s)).contains(point)), None)
-            if host is None:
-                continue  # fixture isn't over a structural slab at all
-            if (fixture.tag, host.tag) not in served:
-                out.append(_fail(
-                    "mep.sleeve_alignment",
-                    f"drain fixture {fixture.tag} sits above structural slab {host.tag} "
-                    "with no sleeve serving it", (fixture.tag, host.tag),
-                ))
-    return out
 
 
 @check(Tier.CODE, "mep.sleeve_coverage")

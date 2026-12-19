@@ -142,8 +142,10 @@ def network_fallback(ctx: CheckContext) -> list[Finding]:
         if tag in bodies:
             continue
         if tag in backed and not network.out_edges(tag, EdgeKind.OVERFLOW):
-            out.append(_pass(cid, f"{tag} falls back to its battery-backup pump, on its own "
-                                  f"check valve into the line to {backed[tag]}", (tag,)))
+            out.append(advisory(
+                cid, f"UNKNOWN — {tag}'s battery-backup pump shares the discharge to "
+                     f"{backed[tag]}; its check valve and backup power are not modelled",
+                (tag,), Result.UNKNOWN))
             continue
         reached, path, problem = network.reaches_disposal(
             tag, first_hop=EdgeKind.OVERFLOW, not_being=tag)

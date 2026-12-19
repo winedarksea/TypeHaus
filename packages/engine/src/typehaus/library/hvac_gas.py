@@ -101,12 +101,11 @@ GOODMAN_GLZS5BA2410A = EquipmentType(
         for t, btuh in ((-5.0, 5670), (17.0, 13000), (47.0, 23000))),
     refrigerant_limits=RefrigerantLimits(
         max_total=ft(200), max_per_port=ft(200), max_rise_od_below=ft(80),
-        max_rise_od_above=ft(200),
+        # Outdoor-above rise is UNREAD: the TP-110 PDF returned no text to the fetch tool.
         precharged_length=ft(15), charge_oz_per_ft=0.55,
         source=_TP110 + ": <= 250 ft equivalent, <= 200 ft linear; outdoor below indoor <= "
-               "80 ft; 0.55 oz/ft past 15 ft. " + _GLZS5_SPEC + ": charged for 15 ft. TP-110 "
-               "Section 3 item 2a: outdoor above, rise not restricted for single-stage units "
-               "(within the length limit). Minimum length is UNREAD."),
+               "80 ft; 0.55 oz/ft past 15 ft. " + _GLZS5_SPEC + ": charged for 15 ft. "
+               "Outdoor-above rise and minimum length are UNREAD."),
     ports=(_port("power", Service.POWER_240, 12, None, (1, 0, 0)),
            _port("control", Service.POWER_24, 12, None, (1, 0, 0)),
            _port("liquid", Service.REFRIGERANT_LIQUID, 6, 0.375, (1, 0, 0)),
