@@ -522,7 +522,12 @@ export function buildRoof(parent: THREE.Group, roof: Roof, center: PlanCenter,
       layerOffsetAt = roofOffsetter(layerTriangles);
       layerPerimeter = boundaryEdges(layerTriangles);
     }
-    const faces: ProjectVertex[][] = [];
+    // A roof a dormer cuts draws the engine's bands, so the hole stays open (no double deck).
+    const cut = roof.cut_bands?.find((band) => band.layer === layer.name);
+    const faces: ProjectVertex[][] = cut
+      ? cut.faces.map((tri) => tri.map(([x, y, z]) => [[x, y], z] as ProjectVertex))
+      : [];
+    if (cut) { layerTriangles = []; layerPerimeter = []; }
     for (const tri of layerTriangles) {
       faces.push([layerOffsetAt(tri[0], top), layerOffsetAt(tri[1], top), layerOffsetAt(tri[2], top)]);
       faces.push([layerOffsetAt(tri[0], base), layerOffsetAt(tri[2], base), layerOffsetAt(tri[1], base)]);

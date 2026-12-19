@@ -80,12 +80,12 @@ UPPER_DEVICES = [
     ElectricalDevice(uid="XMFCYY79BN", tag="ED-Bed3-RC5", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed3", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-211", face="right", distance_from_start=inch(7),
+                         wall_ref="W-DM-E", face="right", distance_from_start=inch(24),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="GPWPA8RZF9", tag="ED-Bed3-RC6", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed3", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-212", face="right", distance_from_start=inch(87),
+                         wall_ref="W-212", face="right", distance_from_start=inch(57.5),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="8AVPKBR8KR", tag="ED-Bed3-RC7", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Bed3", circuit="CKT-RECEPT-2", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
@@ -103,7 +103,7 @@ UPPER_DEVICES = [
     ElectricalDevice(uid="NSCD31JPXY", tag="ED-Bath2-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Bath2", circuit="CKT-LIGHTS", 
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-221", face="right", distance_from_start=inch(48),
+                         wall_ref="W-221", face="right", distance_from_start=inch(18.5),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="SQXH40QSRP", tag="ED-Hall-LT1", kind=DeviceKind.LIGHT, position=pt(inch(200), inch(178)),
                      room="RM-Upper-Hall", circuit="CKT-LIGHTS", controlled_by=("ED-Hall-SW1", "ED-Kitchen-SW2"),

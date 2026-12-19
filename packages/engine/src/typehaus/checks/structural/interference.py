@@ -21,6 +21,7 @@ from typehaus.checks.structural._interference_geom import (
     _TOL_AREA,
     _Candidate,
     _point_on_segment,
+    bevel_cut_stud,
     framing_candidates,
 )
 from typehaus.checks.structural._rafter_seat import (
@@ -218,7 +219,7 @@ def _intended_framing_joint(a: _Candidate, b: _Candidate) -> bool:
     # wall header in its OWN raked plate is a head through the rake, not that joint.
     return ("header" in kinds
             and (kinds - {"header"}) <= {"joist", "trimmer", "plate", "raked_plate"}
-            and not ("raked_plate" in kinds and same_parent))
+            and not ("raked_plate" in kinds and same_parent)) or bevel_cut_stud(a, b)
 
 
 def _within_wall_pairs(plan) -> set[tuple[str, str]]:

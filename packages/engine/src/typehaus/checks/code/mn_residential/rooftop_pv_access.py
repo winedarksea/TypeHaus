@@ -26,6 +26,7 @@ from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unkn
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.roof_planes import plan_shape
 
 CID = "code.R324_rooftop_pv_access"
 _PATHWAY_MIN_IN = 36.0
@@ -133,7 +134,8 @@ def _grade_roof(ctx: CheckContext, roof, panels) -> list[Finding]:
     out: list[Finding] = []
 
     # R324.6.2 — setback by coverage (plan view over plan view).
-    coverage = sum(m.area_m2 for m in mods) / _shoelace(roof.footprint)
+    # plan view, less any dormer's hole: the dormer is a roof of its own
+    coverage = sum(m.area_m2 for m in mods) / plan_shape(roof).area
     need_in = _SETBACK_LOW_IN if coverage <= _COVERAGE_SPLIT else _SETBACK_HIGH_IN
     basis = (f"array {coverage * 100:.1f}% of the plan-view roof "
              f"({'<=' if coverage <= _COVERAGE_SPLIT else '>'} 33%)")

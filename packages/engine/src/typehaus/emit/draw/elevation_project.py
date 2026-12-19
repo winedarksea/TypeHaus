@@ -70,6 +70,7 @@ from typehaus.resolve.geometry_ir import (
     GSweep,
 )
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_planes import is_cut
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES
 
 Vec3 = tuple[float, float, float]
@@ -399,6 +400,9 @@ def collect_candidates(model: ResolvedModel, view: ElevationView) -> list[Candid
             "without it (resolve_preview skips the geometry stage)")
     tags = _tag_index(model)
     doors = {opening.uid for opening in model.openings if opening.is_door}
+    # A cut roof's pieces sort one by one: its eave stands in front of a dormer's wall and
+    # its slope behind it (resolve/geometry_roofs._cut_band).
+    cut_roofs = {roof.uid for roof in model.roofs if is_cut(roof)}
     candidates: dict[tuple[str, str, int], Candidate] = {}
     # (candidate key) -> the depth of the nearest *part* seen so far. A candidate's
     # ``material_ref`` is the material of whichever part stands closest to the eye, which is
@@ -415,6 +419,9 @@ def collect_candidates(model: ResolvedModel, view: ElevationView) -> list[Candid
         for part in element.parts:
             family = _family_of(element.kind, part.key, base in doors)
             if family is None:
+                continue
+            if element.uid in cut_roofs:
+                _absorb_pieces(candidates, outermost, element, part, family, base, tags, view)
                 continue
             key = (base, family, bucket)
             candidate = candidates.get(key)
@@ -438,6 +445,24 @@ def collect_candidates(model: ResolvedModel, view: ElevationView) -> list[Candid
                 candidate.material_ref = (part.catalog.material_ref
                                           if part.catalog is not None else None)
     return [candidate for candidate in candidates.values() if candidate.solids]
+
+
+def _absorb_pieces(candidates, outermost, element, part, family, base, tags, view) -> None:
+    for solid in part.solids:
+        vertices = solid_vertices(solid)
+        bucket = round(min(view.depth_of(x, y) for x, y, _z in vertices) / _DEPTH_BUCKET_M)
+        key = (base, family, bucket)
+        candidate = candidates.get(key)
+        if candidate is None:
+            candidate = Candidate(key=key, uid=base, tag=tags.get(base, base),
+                                  kind=element.kind, family=family, material_ref=None)
+            candidates[key] = candidate
+        candidate.absorb(solid, view)
+        depth = -max(z for _x, _y, z in vertices)
+        if depth < outermost.get(key, float("inf")):
+            outermost[key] = depth
+            candidate.material_ref = (part.catalog.material_ref
+                                      if part.catalog is not None else None)
 
 
 def _family_of(kind: str, part_key: str, is_door: bool) -> str | None:

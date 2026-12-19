@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.resolve.roof_geometry import roof_underside_at
+from typehaus.resolve.roof_planes import on_planes
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -88,7 +89,7 @@ class OverheadIndex:
                     and (lowest is None or underside < lowest.z_m)):
                 lowest = Overhead(underside, tag)
         for polygon, roof in self._roofs:
-            if polygon.contains(point):
+            if polygon.contains(point) and on_planes(roof, (x, y)):
                 underside = roof_underside_at(self._model, roof, (x, y))
                 if underside > z_m + OVERHEAD_EPS_M and (
                         lowest is None or underside < lowest.z_m):

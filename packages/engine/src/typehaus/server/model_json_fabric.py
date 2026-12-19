@@ -39,6 +39,7 @@ from typehaus.server.model_json_opening_parts import (
     sizing_json,
 )
 from typehaus.server.model_json_plants import plants_json
+from typehaus.server.model_json_roof_planes import cut_roof_json
 from typehaus.server.model_json_shared import (
     _enum_value,
     _layer_json,
@@ -350,12 +351,11 @@ def shell_json(model: ResolvedModel, provenance: Provenance | None) -> dict[str,
              # function alone -- and `cladding` with nobody to say "roof" is siding. The whole
              # metal roof answered to the wall's siding chip.
              "layer_trades": _roof_layer_trades(model.plan, roof.assembly),
-             "surface_area_m2": roof.surface_area_m2,
+             "surface_area_m2": roof.surface_area_m2, **cut_roof_json(model, roof),
              "members": [_member_json(member) for member in roof.members],
              "provenance": _provenance(provenance, roof.tag)}
             for roof in sorted(model.roofs, key=lambda item: item.uid)
         ],
-        # Plant prototypes + instances (→ server/model_json_plants.py).
         **plants_json(model),
     }
 

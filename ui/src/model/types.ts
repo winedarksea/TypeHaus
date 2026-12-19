@@ -1747,6 +1747,13 @@ export interface Roof {
   bearing_z_m?: number | null;
   layer_edge_setbacks?: RoofLayerSetback[];
   layer_surface_meshes?: { layer: string; surface_mesh: SurfaceMesh }[];
+  // Only on a roof a dormer cuts (server/model_json_roof_planes.py): each layer as the
+  // engine's closed band (world-metre triangles), its planes and junctions.
+  cut_bands?: { layer: string; faces: [number, number, number][][] }[];
+  planes?: { key: string; outline: [number, number][]; holes: [number, number][][];
+    equation: [number, number, number] }[];
+  junctions?: { kind: "valley" | "sidewall" | "headwall"; p0: [number, number, number];
+    p1: [number, number, number]; dormer: string; wall: string | null }[];
 }
 
 // One wall's share of a WallPaneling band — a wainscot, a tile splash (→ resolve/model.py

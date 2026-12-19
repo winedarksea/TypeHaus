@@ -50,9 +50,16 @@ def build_roof_plan(model: ResolvedModel,
     """
     b = SceneBuilder(name="roof-plan", units="in")
     for roof in model.roofs:
-        footprint = tuple(_in(p) for p in roof.footprint)
-        b.add(Polyline(points=footprint, layer="A-ROOF", closed=True, lineweight=CUT,
-                       uid=roof.uid, tag=roof.tag))
+        # A dormer draws its planes as clipped at the valleys; its host keeps its outline.
+        outlines = ([p.outline for p in roof.planes] if roof.host_roof is not None
+                    else [roof.footprint])
+        for ring in outlines:
+            b.add(Polyline(points=tuple(_in(p) for p in ring), layer="A-ROOF", closed=True,
+                           lineweight=CUT, uid=roof.uid, tag=roof.tag))
+        for index, junction in enumerate(j for j in roof.junctions if j.kind == "valley"):
+            b.add(Polyline(points=(_in(junction.p0[:2]), _in(junction.p1[:2])), layer="A-ROOF",
+                           lineweight=CUT_HEAVY, uid=roof.uid,
+                           tag=f"{roof.tag}-valley-{index + 1}"))
         minx, maxx, miny, maxy = footprint_box(roof)
         b.add(Polyline(points=tuple(_in(p) for p in ridge_line(roof)), layer="A-ROOF",
                        lineweight=CUT_HEAVY, linetype="DASHED",

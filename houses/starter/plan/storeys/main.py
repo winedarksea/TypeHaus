@@ -127,11 +127,11 @@ WALLS = [
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="S4202T8PT0", tag="W-123", start_node="N-CL1", end_node="N-N3", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
-    # --- x=24'-8" (core | kitchen bay) ------------------------------------------------
+    # --- x=24'-8" (core | kitchen bay); W-125/W-126 carry the dormer's east cheek -----
     Wall(uid="ED1W6K9A14", tag="W-125", start_node="N-S2", end_node="N-WW3", assembly="INT_2X4_PARTITION",
-         structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.BEARING),
     Wall(uid="9KQ4Q731B7", tag="W-126", start_node="N-WW3", end_node="N-C3", assembly="INT_2X4_PARTITION",
-         structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.BEARING),
     Wall(uid="HBK5R8DDW0", tag="W-127", start_node="N-CL3", end_node="N-N1", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
     # --- mudroom closet, and the wet wall: washer box south, tub north, bath above ------
@@ -140,7 +140,7 @@ WALLS = [
     Wall(uid="PP2S7CCNKB", tag="W-131", start_node="N-WW2", end_node="N-WW3", assembly="INT_2X6_PLUMBING",
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="H988J268SH", tag="W-132", start_node="N-WW2", end_node="N-MC2", assembly="INT_2X4_PARTITION",
-         structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.BEARING),
     Wall(uid="T81KN9X2HY", tag="W-133", start_node="N-MC2", end_node="N-C2", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="GRQF12GPP8", tag="W-134", start_node="N-WW1", end_node="N-MC1", assembly="INT_2X4_PARTITION",
@@ -225,7 +225,8 @@ FLOOR = [
     FloorSystem(uid="FSMNAAAAAA", tag="FS-MAIN",
                 joists=JoistSpec(member="11.875 I-joist", spacing=inch(16), direction="y",
                                  bearing_refs=("W-B-S", "W-B-N", "BM-MAIN"),
-                                 sill_tie="A35Z", station_ties=5),
+                                 sill_tie="A35Z", station_ties=5,
+                                 extra_lines=(inch(230), inch(294.75))),
                 subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=inch(0.75)),
                 ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb",
                                      thickness=inch(0.5), function=LayerFunction.FINISH),),
@@ -233,6 +234,10 @@ FLOOR = [
                 # Minn. R. 1309.0404 fn. f: blocking in the first three bays
                 # along W-B-W / W-B-E, 72" o.c. max.
                 reinforcements=(
+                    # R502.4: the dormer's cheeks bear on W-125/W-126 and W-132, along the
+                    # joists: a doubled joist centred under each.
+                    JoistReinforcement(at=pt(inch(231.25), inch(80)), plies=2),
+                    JoistReinforcement(at=pt(inch(296), inch(38)), plies=2),
                     JoistReinforcement(at=pt(inch(16), inch(36)), plies=1, blocking=True),
                     JoistReinforcement(at=pt(inch(16), inch(104)), plies=1, blocking=True),
                     JoistReinforcement(at=pt(inch(16), inch(172)), plies=1, blocking=True),

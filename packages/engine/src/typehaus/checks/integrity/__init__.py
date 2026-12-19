@@ -11,6 +11,7 @@ from typehaus.checks.integrity import (  # noqa: F401 - registers checks
     door_floor_finish,
     door_hardware,
     doorway,
+    dormer,
     drip_flashing,
     eave_rib_sealing,
     edge_run_host,

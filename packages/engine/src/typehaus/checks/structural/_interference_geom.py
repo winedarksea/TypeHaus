@@ -167,3 +167,15 @@ def plan_angle_deg(seg_a, seg_b) -> float | None:
         return None
     cos = abs(u[0] * v[0] + u[1] * v[1]) / (nu * nv)
     return math.degrees(math.acos(min(1.0, cos)))
+
+
+def bevel_cut_stud(a, b) -> bool:
+    """A stud at its own raked plate's high end (a gable split at its apex): its top is cut to
+    the plate's bevel, which the square-topped box cannot carry."""
+    if {a.kind, b.kind} != {"stud", "raked_plate"} or a.parent != b.parent:
+        return False
+    stud, plate = (a, b) if a.kind == "stud" else (b, a)
+    if min(math.dist(stud.seg[0], end) for end in plate.seg) > 1e-4:
+        return False
+    low = plate.zband_at(stud.seg[0])[0]
+    return abs(low - stud.z_hi) < 1e-3 and low >= max(plate.zlo0, plate.zlo1) - 1e-6

@@ -17,6 +17,7 @@ from typehaus import (
     FloorOpening,
     FloorSystem,
     FollowRoof,
+    JoistReinforcement,
     JoistSpec,
     Layer,
     LayerFunction,
@@ -28,6 +29,7 @@ from typehaus import (
     ToRoof,
     Wall,
     Window,
+    centered,
     face,
     from_node,
     ft,
@@ -45,13 +47,19 @@ NODES = [
     Node(uid="7F1AH7M4Q6", tag="N-2N1", position=pt(ft(24, 8), ft(26))),
     Node(uid="S3AKQ8KHA8", tag="N-2N2", position=pt(ft(19, 8), ft(26))),
     Node(uid="WB0GK3HMYA", tag="N-2N3", position=pt(ft(11, 4), ft(26))),
-    Node(uid="J474P4WR1Z", tag="N-2E1", position=pt(ft(24, 8), ft(4, 6.5))),
     Node(uid="ESSXM6Y4JM", tag="N-2E2", position=pt(ft(24, 8), ft(13))),
     Node(uid="SVVV1D4QXK", tag="N-2E3", position=pt(ft(24, 8), ft(16, 6))),
     Node(uid="62Q2SRVT31", tag="N-2E4", position=pt(ft(24, 8), ft(20, 6))),
     Node(uid="9F8AP4XZXM", tag="N-2K1", position=pt(ft(26, 4.875), ft(13))),
     Node(uid="5EK46B8FRZ", tag="N-2K2", position=pt(ft(26, 4.875), ft(16, 6))),
-    Node(uid="EQA5PA470S", tag="N-2B1", position=pt(ft(19, 3.25), ft(4, 6.5))),
+    # DM-S: the dormer's west corner on the knee wall, the cheek walls' back ends, and the
+    # front wall's own ends (it stands on the knee wall's plate, a run of its own).
+    Node(uid="D09RFRWJXX", tag="N-DM-W", position=pt(ft(19, 3.25), ft(0))),
+    Node(uid="YYPJYEK86R", tag="N-DM-RW", position=pt(ft(19, 3.25), ft(6, 4))),
+    Node(uid="ESXFYJQ85P", tag="N-DM-RE", position=pt(ft(24, 8), ft(6, 4))),
+    Node(uid="VZP4QE5XN1", tag="N-DM-F1", position=pt(ft(19, 3.25), ft(0)), open_end=True),
+    Node(uid="KSF9V5FG5J", tag="N-DM-F2", position=pt(ft(24, 8), ft(0)), open_end=True),
+    Node(uid="G9B2X4TN0F", tag="N-DM-FC", position=pt(inch(263.625), ft(0))),
     Node(uid="KRBZ1WXBSM", tag="N-2B2", position=pt(ft(19, 3.25), ft(13))),
     Node(uid="3AWVQEFEYS", tag="N-2WL1", position=pt(inch(174.375), ft(13)), open_end=True),
     Node(uid="RF4VVMCTHK", tag="N-2WL2", position=pt(inch(174.375), ft(16, 6)), open_end=True),
@@ -69,7 +77,10 @@ WALLS = [
     # --- knee walls (18") on the eave sides ----------------------------------------------
     Wall(uid="7RNPWZPFTH", tag="W-201W", start_node="N-201", end_node="N-2S1", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
          alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-101W"),
-    Wall(uid="W201AAAAAA", tag="W-201", start_node="N-2S1", end_node="N-2S2",
+    Wall(uid="W201AAAAAA", tag="W-201", start_node="N-2S1", end_node="N-DM-W",
+         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING,
+         stacks_on="W-101"),
+    Wall(uid="7YVD5DXQR0", tag="W-201D", start_node="N-DM-W", end_node="N-2S2",
          assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING,
          stacks_on="W-101"),
     Wall(uid="ZC824E7W16", tag="W-201E", start_node="N-2S2", end_node="N-202", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
@@ -99,9 +110,7 @@ WALLS = [
     # --- bedroom | core partitions (ridge-post lines) --------------------------------------
     Wall(uid="RE2BQFB5WX", tag="W-210", start_node="N-2S1", end_node="N-2N3", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="1Z85ET0RBB", tag="W-211", start_node="N-2S2", end_node="N-2E1", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="51ZMCTAHDJ", tag="W-212", start_node="N-2E1", end_node="N-2E2", assembly="INT_2X4_PARTITION",
+    Wall(uid="51ZMCTAHDJ", tag="W-212", start_node="N-DM-RE", end_node="N-2E2", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
     Wall(uid="WV35C9HBJY", tag="W-213", start_node="N-2E3", end_node="N-2E4", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
@@ -114,10 +123,21 @@ WALLS = [
          top=ft(8), structural_role=StructuralRole.NONBEARING),
     Wall(uid="GK4Y5DZ9A5", tag="W-217", start_node="N-2K2", end_node="N-2E3", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
-    # --- BATH 2, stacked on BATH 1; W-220 stacks on the W-131 wet wall ---------------------
-    Wall(uid="GGYSTX29TB", tag="W-220", start_node="N-2B1", end_node="N-2E1", assembly="INT_2X6_PLUMBING",
-         top=ft(8), structural_role=StructuralRole.NONBEARING, stacks_on="W-131"),
-    Wall(uid="K4JHVFPW2P", tag="W-221", start_node="N-2B1", end_node="N-2B2", assembly="INT_2X4_PARTITION",
+    # --- BATH 2 in the dormer DM-S, over BATH 1 ------------------------------------------
+    # The cheek walls stand on the deck over a doubled joist each, up to the 8' ceiling
+    # (decisions 10, 11); the front wall stands on the knee wall's plate.
+    Wall(uid="0HYRWVNNRN", tag="W-DM-W", start_node="N-DM-W", end_node="N-DM-RW", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         top=inch(97.25), interior_room="RM-Bath2", structural_role=StructuralRole.BEARING),
+    Wall(uid="5Y6CA2NGEF", tag="W-DM-E", start_node="N-2S2", end_node="N-DM-RE", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         top=inch(97.25), interior_room="RM-Bath2", structural_role=StructuralRole.BEARING,
+         stacks_on="W-125"),
+    Wall(uid="XT58M0P5KJ", tag="W-DM-F", start_node="N-DM-F1", end_node="N-DM-FC", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), base_elevation=inch(127.75), top=ToRoof(roof_ref="RF-DM-S"),
+         interior_room="RM-Bath2", stacks_on="W-201D"),
+    Wall(uid="CF2E8T8R1X", tag="W-DM-FE", start_node="N-DM-FC", end_node="N-DM-F2", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), base_elevation=inch(127.75), top=ToRoof(roof_ref="RF-DM-S"),
+         interior_room="RM-Bath2", stacks_on="W-201D"),
+    Wall(uid="K4JHVFPW2P", tag="W-221", start_node="N-DM-RW", end_node="N-2B2", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
     Wall(uid="CFDTCJA9MM", tag="W-222", start_node="N-2B2", end_node="N-2E2", assembly="INT_2X4_PARTITION",
          top=ft(8), structural_role=StructuralRole.NONBEARING),
@@ -134,18 +154,25 @@ WALLS = [
 ]
 
 # Gable-end egress casements (R310), two per gable, both under the flat 8' ceiling and
-# clear of the ridge post; BATH 2's light comes with the dormer (W3).
+# clear of the ridge post.
 OPENINGS = [
     Door(uid="D201AAAAAA", tag="D-201", host="W-210", type_ref="DT-INT-SWING32",
          position=from_node("N-2S1", inch(205))),
     Door(uid="D5T9W6G96X", tag="D-202", host="W-213", type_ref="DT-INT-SWING32",
          position=from_node("N-2E3", inch(8))),
     Door(uid="WSCS6F8HWY", tag="D-203", host="W-221", type_ref="DT-INT-SWING30",
-         position=from_node("N-2B1", inch(55))),
+         position=from_node("N-DM-RW", inch(25.5))),
     # The linen closet sits under the slope (W-225's plate is ~6'-1"), so it is a doorless
     # eave alcove, not a 6'-8" door.
     RoughOpening(uid="7RVGTN7YT5", tag="D-204", host="W-225", position=from_node("N-2L1", inch(17)),
                  width=inch(30), height=ft(6), sill_height=inch(0)),
+    # BATH 2's light and air (R303.3): a pair in the dormer's front gable, one per half, each
+    # on the half's middle stud line: a 14" unit in either bay sits 1" off the half's end,
+    # and a 24" one's jamb packs run into the end studs.
+    Window(uid="11GBAJ4YQH", tag="WIN-203", host="W-DM-F", type_ref="WT-2036-T", position=from_node("N-DM-F1", inch(6)),
+           sill_height=ft(2)),
+    Window(uid="YQA3XVRQZY", tag="WIN-206", host="W-DM-FE", type_ref="WT-2036-T", position=from_node("N-DM-FC", inch(6)),
+           sill_height=ft(2)),
     Window(uid="WN20AAAAAA", tag="WIN-201", host="W-204S", type_ref="WT-3048",
            position=from_node("N-2WR", inch(33)), sill_height=ft(2)),
     Window(uid="WN21AAAAAA", tag="WIN-202", host="W-204", type_ref="WT-3048",
@@ -177,7 +204,11 @@ FLOOR = [
                 joists=JoistSpec(member="11.875 I-joist", spacing=inch(16), direction="y",
                                  bearing_refs=("W-101W", "W-101", "W-101E", "W-103E",
                                                "W-103M", "W-103", "W-103W", "W-110",
-                                               "W-111", "W-112", "W-113", "BM-FLUSH")),
+                                               "W-111", "W-112", "W-113", "BM-FLUSH"),
+                                 extra_lines=(inch(231.25), inch(296))),
+                # R502.4: the dormer's bearing cheek walls run along the joists, on doubled ones.
+                reinforcements=(JoistReinforcement(at=pt(inch(231.25), inch(38)), plies=2),
+                                JoistReinforcement(at=pt(inch(293), inch(38)), plies=2)),
                 subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=inch(0.75)),
                 ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb",
                                      thickness=inch(0.5), function=LayerFunction.FINISH),),

@@ -31,6 +31,7 @@ from typehaus.resolve.model_trim import (
 from typehaus.resolve.model_window_returns import ResolvedWindowReturn
 from typehaus.resolve.model_window_seat import WindowSeat
 from typehaus.resolve.rebar.records import ResolvedRebarSet
+from typehaus.resolve.roof_planes import RoofJunction, RoofPlane
 
 if TYPE_CHECKING:
     from typehaus.model.placeable_frame import PlaceableFrame
@@ -840,6 +841,14 @@ class ResolvedRoof:
     # the glTF emitter and the three.js viewer (ui/src/three/roofGeometry.ts).
     layer_edge_setbacks: tuple = ()
     layer_surface_meshes: tuple[tuple[str, GMesh], ...] = ()
+    # The sloped planes (resolve/roof_planes.py); a dormer cuts its host's and clips its own
+    # (resolve/roof_intersection.py, decision #160). ``junctions`` are the host's derived
+    # valley/sidewall/headwall lines; ``clip_planes`` keep a dormer above its host's deck;
+    # ``host_roof`` names that host.
+    planes: tuple[RoofPlane, ...] = ()
+    junctions: tuple[RoofJunction, ...] = ()
+    clip_planes: tuple[tuple[float, float, float], ...] = ()
+    host_roof: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1810,6 +1819,8 @@ class ResolvedModel:
     solids: list[ResolvedSolid] = field(default_factory=list)
     construction_returns: list[ResolvedConstructionReturn] = field(default_factory=list)
     roofs: list[ResolvedRoof] = field(default_factory=list)
+    # Roof openings framed round a dormer (resolve/framing/roof_opening.py, R802.9).
+    roof_openings: list = field(default_factory=list)
     stairs: list[ResolvedStair] = field(default_factory=list)
     floors: list[ResolvedFloor] = field(default_factory=list)
     # A wall over a wall along a floor's joists, station by station (→ resolve/stacked_ladder.py).

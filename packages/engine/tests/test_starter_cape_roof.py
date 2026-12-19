@@ -36,8 +36,9 @@ def results(ctx):
 
 @pytest.mark.parametrize("cid", _IDS)
 def test_cape_roof_lines_pass(results, cid) -> None:
-    assert results[cid] and {f.result for f in results[cid]} == {Result.PASS}, \
-        [f.message for f in results[cid]]
+    # The dormer's own findings are test_starter_dormer.py's.
+    found = [f for f in results[cid] if "DM-S" not in f.element_tags]
+    assert found and {f.result for f in found} == {Result.PASS}, [f.message for f in found]
 
 
 def test_flat_at_caps_the_sloped_rooms_for_r305(results) -> None:
@@ -50,7 +51,7 @@ def test_ice_barrier_short_of_24_inches_fails(ctx, monkeypatch) -> None:
     standard = roofing_checks.roofing_standard(ctx.plan)
     short = standard.model_copy(update={"ice_barrier_inside_wall": inch(12)})
     monkeypatch.setattr(roofing_checks, "roofing_standard", lambda plan: short)
-    [finding] = roofing_checks.ice_barrier(ctx)
+    [finding] = [f for f in roofing_checks.ice_barrier(ctx) if f.element_tags == ("RF-MAIN",)]
     assert finding.result is Result.FAIL and "under 24" in finding.message
 
 
@@ -61,8 +62,9 @@ def test_flat_ceiling_rakes_and_roofing_accessories(ctx) -> None:
     # 12" rakes are laddered: outlookers over the dropped end rafters, a barge each side.
     kinds = {m.category for m in roof.members}
     assert {"outlooker", "barge_rafter"} <= kinds
-    rows = {row["item"]: row for row in roofing_rows(ctx.model)}
-    assert set(rows) == {"ice_barrier", "starter_strip", "ridge_vent", "roofing_nails"}
+    rows = {row["item"]: row for row in roofing_rows(ctx.model) if row["roof"] == "RF-MAIN"}
+    assert set(rows) == {"ice_barrier", "starter_strip", "ridge_vent", "roofing_nails",
+                         "valley_lining", "valley_ice_band", "step_flashing", "apron_flashing"}
     assert rows["roofing_nails"]["unit"] == "EA"
     assert {r["material"] for r in rows.values()} <= {m.tag for m in ctx.plan.library.materials}
 
@@ -78,5 +80,5 @@ def test_unresolved_assembly_is_unknown(ctx, monkeypatch) -> None:
 def test_low_slope_without_a_standard_is_unknown(ctx, monkeypatch) -> None:
     monkeypatch.setattr(roofing_checks, "roofing_standard", lambda plan: None)
     monkeypatch.setattr(roofing_checks, "_rise", lambda resolved: 3.0)
-    [finding] = roofing_checks.shingle_slope(ctx)
-    assert finding.result is Result.UNKNOWN
+    findings = roofing_checks.shingle_slope(ctx)
+    assert findings and {f.result for f in findings} == {Result.UNKNOWN}

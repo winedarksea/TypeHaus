@@ -34,6 +34,7 @@ from typehaus.model.spatial import Roof
 from typehaus.model.structure import Beam
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.ridge_board import ridge_boards
 from typehaus.resolve.framing.roof_ceiling_joists import ceiling_joists
 from typehaus.resolve.framing.roof_eave import eave_blocking
 from typehaus.resolve.framing.roof_gable import (
@@ -42,6 +43,7 @@ from typehaus.resolve.framing.roof_gable import (
     is_gable_end_position,
     truss_member,
 )
+from typehaus.resolve.framing.roof_opening import frame_roof_openings
 from typehaus.resolve.framing.roof_rakes import rafter_rakes
 from typehaus.resolve.framing.roof_ridge_closure import (
     RIDGE_PLATE_CONNECTION,
@@ -67,7 +69,8 @@ from typehaus.resolve.roof_geometry import (
 )
 
 _RAFTER_CONNECTION = {"hung": "ridge:adjustable-slope-hanger;eave:birdsmouth",
-                      "bearing": f"{RIDGE_PLATE_CONNECTION};eave:birdsmouth"}
+                      "bearing": f"{RIDGE_PLATE_CONNECTION};eave:birdsmouth",
+                      "board": "ridge:board;eave:birdsmouth"}
 _RIDGE_DETAIL = {"hung": "lvl-ridge-hanger", "bearing": "ridge-beveled-plate"}
 # How much of a beam's run its declared bearing walls may miss and still read as
 # continuous support. A stud bay — below it the beam is bridging a gap no wider than
@@ -106,8 +109,8 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
                    + beams + rakes + ceiling_joists(model, roof, rafters))
         # ``replace`` (not reconstruction) so bearing_z_m / layer_edge_setbacks survive.
         framed.append(replace(roof, members=members))
-    model.roofs = framed
-    return findings
+    model.roofs = frame_roof_openings(model, framed)
+    return findings + ridge_boards(model)  # after the openings: a dormer's ties are framed there
 
 
 def _segment_closures(model, roof, rafters, beams) -> tuple[FramedMember, ...]:
@@ -395,7 +398,7 @@ def _resolve_ridge_beams(
 ) -> tuple[tuple[FramedMember, ...], list[Finding]]:
     found = _find_ridge_beams(model, roof)
     if not found:
-        if roof.form != "gable":
+        if roof.form != "gable" or getattr(_roof_element(model, roof), "ridge_seat", "") == "board":
             return (), []
         return (), [Finding(
             severity=Severity.WARN, check_id="structural.ridge_support",

@@ -11,7 +11,8 @@ carried by the leaders that claim it, shared equally:
   back, sends each named leader the half on its side — a half no named leader stands on is
   UNCOUNTED, and is reported as such rather than guessed onto a leader nobody named.
 
-A shed has one half: its whole footprint. A leaf: reads ``model`` and ``resolve`` only.
+A shed has one half: its whole footprint. A dormer sheds onto its host, whose footprint
+already holds it, so it adds only what overhangs the host. Reads ``model`` and ``resolve`` only.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from dataclasses import dataclass, field
 from shapely.geometry import Polygon, box
 
 from typehaus.model.trim import Downspout, Gutter, downspout_refs
+from typehaus.resolve.overlay import difference
 
 
 @dataclass
@@ -57,8 +59,12 @@ def roof_catchments(model) -> Catchment:
     leaders = {e.tag: e for e in plan.all_elements() if isinstance(e, Downspout)}
     gutters = {e.tag: e for e in plan.all_elements() if isinstance(e, Gutter)}
     out = Catchment()
+    footprints = {roof.tag: Polygon(roof.footprint) for roof in model.roofs}
     for roof in model.roofs:
         halves = _halves(roof)
+        if roof.host_roof in footprints:  # a dormer sheds onto its host: only what overhangs it
+            halves = {side: difference(p, footprints[roof.host_roof])
+                      for side, p in halves.items()}
         claims: dict[str, list[str]] = {side: [] for side in halves}
         for leader in leaders.values():
             ref = leader.gutter_ref
@@ -80,7 +86,7 @@ def roof_catchments(model) -> Catchment:
         for side, polygon in halves.items():
             area = polygon.area
             if not claims[side]:
-                if area > 0.0:
+                if area > 1e-6:
                     out.uncounted.append((roof.tag, side, area))
                 continue
             share = area / len(claims[side])

@@ -61,6 +61,9 @@ WINDOW_TYPES_16_INCH_MODULE = (
     _window("WT-2748-FIX-T", inch(27), ft(4), "fixed", tempered=True),
     _window("WT-1424-T", inch(14), ft(2), "awning", tempered=True),
     _window("WT-2736-T", inch(27), ft(3), "casement", tempered=True),
+    # One stud line, with its king/jack packs clear of end studs 16" either side: the unit
+    # for a wall too short to frame a 24" or wider one on its middle stud.
+    _window("WT-2036-T", inch(20), ft(3), "casement", tempered=True),
     _window("WT-2748-T", inch(27), ft(4), "casement", tempered=True),
     _window("WT-2754-T", inch(27), ft(4, 6), "casement", tempered=True),
     _window("WT-3036-T", inch(30), ft(3), "casement", tempered=True),

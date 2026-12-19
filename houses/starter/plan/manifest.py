@@ -82,6 +82,6 @@ PLAN = (
         "upper",
         [*upper.NODES, *upper.WALLS, *upper.OPENINGS, *upper.ROOMS, *upper.FLOOR,
          *upper.FLOOR_OPENINGS, *upper.BEAMS, *upper.ALARMS, *electrical_upper.UPPER_DEVICES,
-         *placeables.UPPER_PLACEABLES, *roof.ROOFS, *roof.BEAMS, *roof.POSTS, *roof.ROOFING],
+         *placeables.UPPER_PLACEABLES, *roof.ROOFS, *roof.DORMERS, *roof.BEAMS, *roof.POSTS, *roof.ROOFING],
     )
 )

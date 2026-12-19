@@ -22,6 +22,7 @@ from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
 from typehaus.resolve.roof_edge_geometry import roof_slope
 from typehaus.resolve.roof_geometry import roof_height_at
 from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_planes import on_planes
 
 ROOF_LINE_CLEARANCE_IN = 1.0  # house standard over CTS205's 1/2" minimum
 _STEP_M = 2 * M_PER_IN
@@ -57,9 +58,12 @@ def roof_line_spans(model, face, roof):
     for i in range(count + 1):
         s = face.lo + (face.hi - face.lo) * i / count
         x, y = face.xy(s, reach)
-        top = roofing_top_at(model, roof, (x, y))
+        # The higher of the roofing at the face and outboard of it: a roof falling away
+        # from the wall (a dormer's front) is highest at the wall.
+        top = max(roofing_top_at(model, roof, face.xy(s, depth))
+                  for depth in (reach, face.layer.thickness_m, 0.0, hem_depth(face)))
         # The wall must stand above the roofing here: a raked gable top stops under its rake.
-        inside = (footprint.contains(Point(x, y))
+        inside = (footprint.contains(Point(x, y)) and on_planes(roof, (x, y))
                   and face.z0 + _STEP_M < top < _face_top_at(face, s) - _STEP_M)
         samples.append((s, top) if inside else None)
     spans, run = [], []

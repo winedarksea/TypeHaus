@@ -27,6 +27,7 @@ from typehaus.resolve.geometry_ir import GMesh, GPart, PartCatalogRef, Vec3
 from typehaus.resolve.model import ResolvedRoof
 from typehaus.resolve.roof_geometry import roof_plane_z, roof_slope_coordinate
 from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_planes import is_cut, strip_pieces, strip_triangles
 
 # The roof still has to read as a solid when its assembly declares nothing above the
 # structure — the viewer's ``buildRoof`` fallback, mirrored here so the GLB agrees with it.
@@ -50,6 +51,8 @@ def plane_triangles(roof: ResolvedRoof,
     instead of the footprint; vertex z is always evaluated from the *base* plane, so inset
     edges land at the right height and the ridge line stays on the footprint's midline.
     """
+    if is_cut(roof):  # a dormer's opening or valleys: triangulate the served planes
+        return [list(tri) for tri in strip_triangles(roof.planes, rect)]
     xs = [p[0] for p in roof.footprint]
     ys = [p[1] for p in roof.footprint]
     fminx, fmaxx, fminy, fmaxy = min(xs), max(xs), min(ys), max(ys)
@@ -213,6 +216,15 @@ def roof_parts(roof: ResolvedRoof, assembly) -> tuple[GPart, ...]:
             name, thickness = layer.name, layer.thickness.meters
             material_ref, function = layer.material_ref, layer.function.value
         entry = setbacks.get(name) if layer is not None else None
+        if is_cut(roof):
+            solids = _cut_band(roof, entry, base, thickness)
+            parts.append(GPart(key=f"layer:{name}", solids=solids,
+                               material_key=layer_material_key(material_ref, function),
+                               layer_group=layer_visibility_group(function),
+                               catalog=PartCatalogRef(material_ref=material_ref, role=function,
+                                                      name=name, thickness_m=thickness)))
+            base += thickness
+            continue
         if entry is not None:
             layer_triangles = plane_triangles(roof, layer_inset_rect(roof, entry, base))
             band = _band_mesh(layer_triangles, _offsetter(layer_triangles),
@@ -227,3 +239,18 @@ def roof_parts(roof: ResolvedRoof, assembly) -> tuple[GPart, ...]:
                                                   name=name, thickness_m=thickness)))
         base += thickness
     return tuple(parts)
+
+
+def _cut_band(roof: ResolvedRoof, entry: dict | None, base: float,
+              thickness: float) -> tuple[GMesh, ...]:
+    """A cut roof's layer as one closed band per plane piece, mitred over the whole layer.
+
+    Pieces stay separate solids so a drawing can sort the eave in front of a dormer apart
+    from the slope behind it (``emit/draw/elevation_project.py``).
+    """
+    rect = layer_inset_rect(roof, entry, base) if entry is not None else None
+    pieces = strip_pieces(roof.planes, rect)
+    offset_at = _offsetter([tri for piece in pieces for tri in piece])
+    return tuple(_band_mesh(piece, offset_at, _boundary_edges(piece), base, base + thickness)
+                 for piece in pieces)
+

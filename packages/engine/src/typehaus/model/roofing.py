@@ -60,6 +60,13 @@ class RoofingStandard(Element):
     apron_wall_leg: Length | None = None
     apron_roof_leg: Length | None = None
     flashing_material: str = ""
+    # Open metal valley lining (R905.2.8.2): a Table R905.2.8.2 row, its thickness, width,
+    # and the ice-barrier band laid under it (a house standard; empty bills none).
+    valley_lining_material: str = ""
+    valley_lining_metal: str = ""  # a Table R905.2.8.2 row key, e.g. "galvanized_steel"
+    valley_lining_thickness_in: float | None = None
+    valley_lining_width: Length | None = None
+    valley_ice_band_width: Length | None = None
     source: str = ""
 
 

@@ -31,7 +31,7 @@ def roofing_summary(inputs: SummaryInputs) -> list[SummaryTable]:
     model = inputs.model
     pitches = {e.tag: e.pitch for e in model.plan.all_elements() if e.element_kind == "Roof"}
     rows, weighted = [], defaultdict(float)
-    totals = [0.0] * 4
+    totals = [0.0] * 5
     for roof in sorted(model.roofs, key=lambda r: r.tag):
         seams = abutted_run_keys(model, roof)
         eave = rake = 0.0
@@ -48,20 +48,23 @@ def roofing_summary(inputs: SummaryInputs) -> list[SummaryTable]:
         weighted[pitch_text] += area
         for index, value in enumerate((area, eave, rake, ridge)):
             totals[index] += value
+        valley = sum(j.length_m for j in roof.junctions if j.kind == "valley")
+        totals[4] += valley
         rows.append((roof.tag, roof.form, pitch_text, area, round(area / 100, 2), ft(eave),
-                     ft(rake), ft(ridge), 0.0, 0.0))
+                     ft(rake), ft(ridge), 0.0, ft(valley)))
     if rows:
         predominant = max(sorted(weighted), key=lambda p: weighted[p])
         rows.append(("Total", "", f"{predominant} predominant", round(totals[0], 1),
                      round(totals[0] / 100, 2), ft(totals[1]), ft(totals[2]), ft(totals[3]),
-                     0.0, 0.0))
+                     0.0, ft(totals[4])))
     return [SummaryTable(
         "roof-geometry", "Roof geometry",
         ("Roof", "Form", "Pitch", "Sloped SF", "Squares", "Eave LF", "Rake LF", "Ridge LF",
          "Hip LF", "Valley LF"), tuple(rows),
         ("Sloped area is the deck out to the fascia, net of nothing. Rake length is measured "
-         "up the slope. The roof vocabulary is gable and shed, so there are no hips or "
-         "valleys; an edge where one roof continues into another is not counted.",))]
+         "up the slope. The roof vocabulary is gable and shed, so there are no hips; a valley "
+         "is where a dormer meets its host, along the slope; an edge where one roof "
+         "continues into another is not counted.",))]
 
 
 def siding_summary(inputs: SummaryInputs) -> list[SummaryTable]:

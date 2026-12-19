@@ -53,8 +53,9 @@ four and be tempted to make them go away.
   builder actually details. Catlin does exactly that — see its `plan/transitions.py`.
 - Same reasoning covers the starter's other reds (`integrity.condition_coverage`,
   `mep.ventilation_distribution`): a template is a *shape*, not a buildable design. Its
-  windows and doors do sit centred on the 16" stud module (no framing-module FAIL). Do not tune the starter to a
-  clean report; tune it to be the smallest thing that loads.
+  windows and doors sit centred on the 16" stud module (the dormer's pair each on its gable
+  half's middle stud line). Do not tune the starter to a clean report; tune it to be the
+  smallest thing that loads.
 - **`electrical.*` is green.** `plan/mep.py` has to carry ED-RADON-FAN-JB (MN Rules
   1303.2402 subpart 6), and `electrical.room_lighting` / `electrical.receptacle_spacing`
   both gate on "does this plan model electrical at all" — so that mandatory box would flip

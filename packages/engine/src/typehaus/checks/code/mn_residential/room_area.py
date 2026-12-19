@@ -25,11 +25,8 @@ from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy
 from typehaus.quantities import inch, m
 from typehaus.resolve.overlay import difference, union_all
-from typehaus.resolve.roof_geometry import (
-    roof_headroom_region,
-    roof_height_at,
-    room_countable_polygon,
-)
+from typehaus.resolve.roof_geometry import room_countable_polygon
+from typehaus.resolve.roof_headroom import ceiling_at, headroom_region
 
 _CID = "code.R304_1_floor_area"
 _MIN_HABITABLE_AREA_M2 = 70.0 / SF_PER_M2
@@ -130,14 +127,14 @@ def bath_exception_2(ctx: CheckContext, room_tag: str, roof: Any, depth_m: float
         centre = _front_clearance_centre(item)
         if centre is not None:
             graded = True
-            head = roof_height_at(roof, centre) - depth_m - floor_z_m
+            head = ceiling_at(ctx.model, roof, centre, depth_m) - floor_z_m
             notes.append(f"{item.tag} clearance centre {m(head).fmt()}")
             if head + 1e-6 < _MIN_BATH_HEAD_M:
                 failing.append(item.tag)
         if symbol in _SHOWER_SYMBOLS:
             graded = True
             pan = Polygon(item.footprint).intersection(
-                roof_headroom_region(roof, floor_z_m, _MIN_BATH_HEAD_M + depth_m))
+                headroom_region(ctx.model, roof, floor_z_m, _MIN_BATH_HEAD_M, depth_m))
             fits = not pan.buffer(-_SHOWER_HALF_SQUARE_M, join_style=JOIN_STYLE.mitre).is_empty
             notes.append(f"{item.tag} {'fits' if fits else 'has no'} 30\"x30\" at 6'-8\"")
             if not fits:

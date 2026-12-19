@@ -140,7 +140,7 @@ def test_cli_takeoff_still_works_without_prices(starter_dir: Path) -> None:
 
 
 def test_cli_variants_compare_shows_dollar_ranges(priced_starter: Path) -> None:
-    result = _run("variants", "compare", "as-authored", "2x4-ci",
+    result = _run("variants", "compare", "as-authored", "2x4-ci-vinyl",
                   "--house", str(priced_starter), "--no-checks")
     assert result.exit_code == 0, result.output
     assert "$" in result.output  # the Δ $ (est) column landed
@@ -148,7 +148,7 @@ def test_cli_variants_compare_shows_dollar_ranges(priced_starter: Path) -> None:
 
 
 def test_cli_variants_compare_still_works_without_prices(starter_dir: Path) -> None:
-    result = _run("variants", "compare", "as-authored", "2x4-ci",
+    result = _run("variants", "compare", "as-authored", "2x4-ci-vinyl",
                   "--house", str(starter_dir), "--no-checks")
     assert result.exit_code == 0, result.output
     assert "$" not in result.output

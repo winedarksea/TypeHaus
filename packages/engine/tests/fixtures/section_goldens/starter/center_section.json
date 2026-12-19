@@ -5105,19 +5105,19 @@
       "node": "polyline",
       "points": [
         [
-          443.9540000000001,
+          228.2762598425197,
           298.0437821161727
         ],
         [
-          -11.953989588424395,
+          -11.954010261890762,
           298.0437821161727
         ],
         [
-          -11.953999999999999,
-          297.15989863968946
+          -11.954015748031496,
+          297.1598986598747
         ],
         [
-          443.9540000000001,
+          227.6512598425197,
           297.15989863968946
         ]
       ],
@@ -5133,19 +5133,19 @@
       "node": "hatch",
       "boundary": [
         [
-          443.9540000000001,
+          228.2762598425197,
           298.0437821161727
         ],
         [
-          -11.953989588424395,
+          -11.954010261890762,
           298.0437821161727
         ],
         [
-          -11.953999999999999,
-          297.15989863968946
+          -11.954015748031496,
+          297.1598986598747
         ],
         [
-          443.9540000000001,
+          227.6512598425197,
           297.15989863968946
         ]
       ],
@@ -5161,19 +5161,411 @@
       "node": "polyline",
       "points": [
         [
-          443.9540000000001,
-          298.07206638742014
+          228.27626342505653,
+          298.0437821161726
         ],
         [
-          -11.953989562523855,
-          298.07206638742014
-        ],
-        [
-          -11.953999999999999,
+          299.59874015748034,
           298.0437821161727
         ],
         [
-          443.9540000000001,
+          299.59874015748034,
+          297.15989863968946
+        ],
+        [
+          227.65126347694303,
+          297.15989863968946
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/deck"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          228.27626342505653,
+          298.0437821161726
+        ],
+        [
+          299.59874015748034,
+          298.0437821161727
+        ],
+        [
+          299.59874015748034,
+          297.15989863968946
+        ],
+        [
+          227.65126347694303,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "osb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          299.59874015748034,
+          298.0437821161726
+        ],
+        [
+          443.9540084970485,
+          298.0437821161727
+        ],
+        [
+          443.9540157480315,
+          297.15989863968946
+        ],
+        [
+          299.59874015748034,
+          297.15989863968946
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/deck"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          299.59874015748034,
+          298.0437821161726
+        ],
+        [
+          443.9540084970485,
+          298.0437821161727
+        ],
+        [
+          443.9540157480315,
+          297.15989863968946
+        ],
+        [
+          299.59874015748034,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "osb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          228.27625982824657,
+          298.0437821161726
+        ],
+        [
+          -11.954010276163931,
+          298.0437821161726
+        ],
+        [
+          -11.954015748031496,
+          297.15989863968946
+        ],
+        [
+          227.6512598425197,
+          297.15989863968946
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/deck"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          228.27625982824657,
+          298.0437821161726
+        ],
+        [
+          -11.954010276163931,
+          298.0437821161726
+        ],
+        [
+          -11.954015748031496,
+          297.15989863968946
+        ],
+        [
+          227.6512598425197,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "osb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          228.27625982824657,
+          298.0437821161726
+        ],
+        [
+          299.5987385144152,
+          298.0437821161726
+        ],
+        [
+          299.59874015748034,
+          297.15989865987467
+        ],
+        [
+          227.6512598425197,
+          297.15989863968946
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/deck"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          228.27625982824657,
+          298.0437821161726
+        ],
+        [
+          299.5987385144152,
+          298.0437821161726
+        ],
+        [
+          299.59874015748034,
+          297.15989865987467
+        ],
+        [
+          227.6512598425197,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "osb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          299.59874015748034,
+          298.0437821161726
+        ],
+        [
+          443.9540124513889,
+          298.0437821161726
+        ],
+        [
+          443.9540157480315,
+          297.15989865987467
+        ],
+        [
+          299.59874015748034,
+          297.15989863968946
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/deck"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          299.59874015748034,
+          298.0437821161726
+        ],
+        [
+          443.9540124513889,
+          298.0437821161726
+        ],
+        [
+          443.9540157480315,
+          297.15989865987467
+        ],
+        [
+          299.59874015748034,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "osb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          227.65125982775317,
+          300.38489858673995
+        ],
+        [
+          -11.954010277317366,
+          298.07206638742014
+        ],
+        [
+          -11.954015748031496,
+          298.0437821168202
+        ],
+        [
+          227.65125982820987,
+          300.28489858837753
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/underlayment"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          227.65125982775317,
+          300.38489858673995
+        ],
+        [
+          -11.954010277317366,
+          298.07206638742014
+        ],
+        [
+          -11.954015748031496,
+          298.0437821168202
+        ],
+        [
+          227.65125982820987,
+          300.28489858837753
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "roof-underlayment-synthetic"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          227.6512634557984,
+          300.3848985235366
+        ],
+        [
+          299.59874015748034,
+          298.07206638742014
+        ],
+        [
+          299.59874015748034,
+          298.0437821161727
+        ],
+        [
+          227.65126345645032,
+          300.2848985271179
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/underlayment"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          227.6512634557984,
+          300.3848985235366
+        ],
+        [
+          299.59874015748034,
+          298.07206638742014
+        ],
+        [
+          299.59874015748034,
+          298.0437821161727
+        ],
+        [
+          227.65126345645032,
+          300.2848985271179
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "roof-underlayment-synthetic"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          299.59874015748034,
+          298.07206638742014
+        ],
+        [
+          443.9540084983566,
+          298.07206638742014
+        ],
+        [
+          443.9540157480315,
+          298.0437821161726
+        ],
+        [
+          299.59874015748034,
           298.0437821161727
         ]
       ],
@@ -5189,19 +5581,19 @@
       "node": "hatch",
       "boundary": [
         [
-          443.9540000000001,
+          299.59874015748034,
           298.07206638742014
         ],
         [
-          -11.953989562523855,
+          443.9540084983566,
           298.07206638742014
         ],
         [
-          -11.953999999999999,
-          298.0437821161727
+          443.9540157480315,
+          298.0437821161726
         ],
         [
-          443.9540000000001,
+          299.59874015748034,
           298.0437821161727
         ]
       ],
@@ -5217,19 +5609,301 @@
       "node": "polyline",
       "points": [
         [
-          444.55400000000003,
-          298.4256197780134
+          227.6512598425197,
+          300.38489858673984
         ],
         [
-          -12.553989581255761,
-          298.4256197780134
-        ],
-        [
-          -12.554,
+          -11.954010262550884,
           298.07206638742014
         ],
         [
-          444.55400000000003,
+          -11.954015748031496,
+          298.0437821161726
+        ],
+        [
+          227.6512598425197,
+          300.28489858837753
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/underlayment"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          227.6512598425197,
+          300.38489858673984
+        ],
+        [
+          -11.954010262550884,
+          298.07206638742014
+        ],
+        [
+          -11.954015748031496,
+          298.0437821161726
+        ],
+        [
+          227.6512598425197,
+          300.28489858837753
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "roof-underlayment-synthetic"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          227.6512598425197,
+          300.3848985867399
+        ],
+        [
+          299.59873851032745,
+          298.07206638742
+        ],
+        [
+          299.59874015748034,
+          298.0437821168202
+        ],
+        [
+          227.6512598425197,
+          300.2848985883775
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/underlayment"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          227.6512598425197,
+          300.3848985867399
+        ],
+        [
+          299.59873851032745,
+          298.07206638742
+        ],
+        [
+          299.59874015748034,
+          298.0437821168202
+        ],
+        [
+          227.6512598425197,
+          300.2848985883775
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "roof-underlayment-synthetic"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          299.59874015748034,
+          298.07206638742014
+        ],
+        [
+          443.9540124431874,
+          298.07206638742
+        ],
+        [
+          443.9540157480315,
+          298.0437821168202
+        ],
+        [
+          299.59874015748034,
+          298.0437821161726
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/underlayment"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          299.59874015748034,
+          298.07206638742014
+        ],
+        [
+          443.9540124431874,
+          298.07206638742
+        ],
+        [
+          443.9540157480315,
+          298.0437821168202
+        ],
+        [
+          299.59874015748034,
+          298.0437821161726
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "roof-underlayment-synthetic"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          227.6512598221086,
+          301.6348985664997
+        ],
+        [
+          -11.99999455500378,
+          298.42561977801336
+        ],
+        [
+          -12.000000000000002,
+          298.07206639548315
+        ],
+        [
+          227.65125982779495,
+          300.38489858688973
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/roofing"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          227.6512598221086,
+          301.6348985664997
+        ],
+        [
+          -11.99999455500378,
+          298.42561977801336
+        ],
+        [
+          -12.000000000000002,
+          298.07206639548315
+        ],
+        [
+          227.65125982779495,
+          300.38489858688973
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "asphalt-shingle",
+      "fill": "#6d6a66"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          227.65126344766884,
+          301.6348984788787
+        ],
+        [
+          299.59874015748034,
+          298.42561977801336
+        ],
+        [
+          299.59874015748034,
+          298.07206638742014
+        ],
+        [
+          227.6512634557984,
+          300.38489852353655
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/roofing"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          227.65126344766884,
+          301.6348984788787
+        ],
+        [
+          299.59874015748034,
+          298.42561977801336
+        ],
+        [
+          299.59874015748034,
+          298.07206638742014
+        ],
+        [
+          227.6512634557984,
+          300.38489852353655
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "asphalt-shingle",
+      "fill": "#6d6a66"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          299.59874015748034,
+          298.42561977801336
+        ],
+        [
+          443.99999276433203,
+          298.42561977801336
+        ],
+        [
+          444.0,
+          298.07206638742014
+        ],
+        [
+          299.59874015748034,
           298.07206638742014
         ]
       ],
@@ -5245,20 +5919,191 @@
       "node": "hatch",
       "boundary": [
         [
-          444.55400000000003,
-          298.4256197780134
+          299.59874015748034,
+          298.42561977801336
         ],
         [
-          -12.553989581255761,
-          298.4256197780134
+          443.99999276433203,
+          298.42561977801336
         ],
         [
-          -12.554,
+          444.0,
           298.07206638742014
         ],
         [
-          444.55400000000003,
+          299.59874015748034,
           298.07206638742014
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "asphalt-shingle",
+      "fill": "#6d6a66"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          227.6512543771124,
+          301.63489856649966
+        ],
+        [
+          -12.000000000000002,
+          298.42561977801336
+        ],
+        [
+          -12.000000000000002,
+          298.07206638742014
+        ],
+        [
+          227.65125437151008,
+          300.3848985868897
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/roofing"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          227.6512543771124,
+          301.63489856649966
+        ],
+        [
+          -12.000000000000002,
+          298.42561977801336
+        ],
+        [
+          -12.000000000000002,
+          298.07206638742014
+        ],
+        [
+          227.65125437151008,
+          300.3848985868897
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "asphalt-shingle",
+      "fill": "#6d6a66"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          299.5987385166699,
+          298.42561977801336
+        ],
+        [
+          227.6512598425197,
+          301.6348985664997
+        ],
+        [
+          227.6512598425197,
+          300.3848985868897
+        ],
+        [
+          299.598738514988,
+          298.07206638742014
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/roofing"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          299.5987385166699,
+          298.42561977801336
+        ],
+        [
+          227.6512598425197,
+          301.6348985664997
+        ],
+        [
+          227.6512598425197,
+          300.3848985868897
+        ],
+        [
+          299.598738514988,
+          298.07206638742014
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "asphalt-shingle",
+      "fill": "#6d6a66"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          299.59874345064765,
+          298.42561977801336
+        ],
+        [
+          444.0,
+          298.42561977801336
+        ],
+        [
+          444.0,
+          298.0720663954831
+        ],
+        [
+          299.5987434540233,
+          298.07206638742
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/roofing"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          299.59874345064765,
+          298.42561977801336
+        ],
+        [
+          444.0,
+          298.42561977801336
+        ],
+        [
+          444.0,
+          298.0720663954831
+        ],
+        [
+          299.5987434540233,
+          298.07206638742
         ]
       ],
       "pattern": "membrane",
@@ -9809,6 +10654,390 @@
       "closed": false,
       "uid": "FSMNAAAAAA",
       "tag": "joist-1-027-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          228.75,
+          -11.875
+        ],
+        [
+          231.25000000000003,
+          -11.875
+        ],
+        [
+          231.25000000000003,
+          0.0
+        ],
+        [
+          228.75,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "joist-0-x00-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          228.75,
+          -11.875
+        ],
+        [
+          231.25000000000003,
+          -11.875
+        ],
+        [
+          231.25000000000003,
+          0.0
+        ],
+        [
+          228.75,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          228.75,
+          -10.5
+        ],
+        [
+          231.25000000000003,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "joist-0-x00-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          228.75,
+          -1.375
+        ],
+        [
+          231.25000000000003,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "joist-0-x00-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          293.5,
+          -11.875
+        ],
+        [
+          296.0,
+          -11.875
+        ],
+        [
+          296.0,
+          0.0
+        ],
+        [
+          293.5,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "joist-0-x01-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          293.5,
+          -11.875
+        ],
+        [
+          296.0,
+          -11.875
+        ],
+        [
+          296.0,
+          0.0
+        ],
+        [
+          293.5,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          293.5,
+          -10.5
+        ],
+        [
+          296.0,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "joist-0-x01-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          293.5,
+          -1.375
+        ],
+        [
+          296.0,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "joist-0-x01-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          231.25000000000003,
+          -11.875
+        ],
+        [
+          233.75,
+          -11.875
+        ],
+        [
+          233.75,
+          0.0
+        ],
+        [
+          231.25000000000003,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "sister-0-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          231.25000000000003,
+          -11.875
+        ],
+        [
+          233.75,
+          -11.875
+        ],
+        [
+          233.75,
+          0.0
+        ],
+        [
+          231.25000000000003,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          231.25000000000003,
+          -10.5
+        ],
+        [
+          233.75,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "sister-0-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          231.25000000000003,
+          -1.375
+        ],
+        [
+          233.75,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "sister-0-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          296.0,
+          -11.875
+        ],
+        [
+          298.5,
+          -11.875
+        ],
+        [
+          298.5,
+          0.0
+        ],
+        [
+          296.0,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "sister-1-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          296.0,
+          -11.875
+        ],
+        [
+          298.5,
+          -11.875
+        ],
+        [
+          298.5,
+          0.0
+        ],
+        [
+          296.0,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          296.0,
+          -10.5
+        ],
+        [
+          298.5,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "sister-1-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          296.0,
+          -1.375
+        ],
+        [
+          298.5,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "sister-1-0/flange"
     },
     {
       "space": "model",
@@ -14551,6 +15780,390 @@
       "node": "polyline",
       "points": [
         [
+          230.0,
+          97.87499999999999
+        ],
+        [
+          232.5,
+          97.87499999999999
+        ],
+        [
+          232.5,
+          109.75
+        ],
+        [
+          230.0,
+          109.75
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "P8C4X1NX2V",
+      "tag": "joist-0-x00-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          230.0,
+          97.87499999999999
+        ],
+        [
+          232.5,
+          97.87499999999999
+        ],
+        [
+          232.5,
+          109.75
+        ],
+        [
+          230.0,
+          109.75
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          230.0,
+          99.24999999999999
+        ],
+        [
+          232.5,
+          99.24999999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "joist-0-x00-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          230.0,
+          108.375
+        ],
+        [
+          232.5,
+          108.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "joist-0-x00-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          294.75,
+          97.87499999999999
+        ],
+        [
+          297.25,
+          97.87499999999999
+        ],
+        [
+          297.25,
+          109.75
+        ],
+        [
+          294.75,
+          109.75
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "P8C4X1NX2V",
+      "tag": "joist-0-x01-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          294.75,
+          97.87499999999999
+        ],
+        [
+          297.25,
+          97.87499999999999
+        ],
+        [
+          297.25,
+          109.75
+        ],
+        [
+          294.75,
+          109.75
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          294.75,
+          99.24999999999999
+        ],
+        [
+          297.25,
+          99.24999999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "joist-0-x01-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          294.75,
+          108.375
+        ],
+        [
+          297.25,
+          108.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "joist-0-x01-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          232.5,
+          97.87499999999999
+        ],
+        [
+          235.00000000000003,
+          97.87499999999999
+        ],
+        [
+          235.00000000000003,
+          109.75
+        ],
+        [
+          232.5,
+          109.75
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "P8C4X1NX2V",
+      "tag": "sister-0-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          232.5,
+          97.87499999999999
+        ],
+        [
+          235.00000000000003,
+          97.87499999999999
+        ],
+        [
+          235.00000000000003,
+          109.75
+        ],
+        [
+          232.5,
+          109.75
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          232.5,
+          99.24999999999999
+        ],
+        [
+          235.00000000000003,
+          99.24999999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "sister-0-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          232.5,
+          108.375
+        ],
+        [
+          235.00000000000003,
+          108.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "sister-0-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          292.25,
+          97.87499999999999
+        ],
+        [
+          294.75,
+          97.87499999999999
+        ],
+        [
+          294.75,
+          109.75
+        ],
+        [
+          292.25,
+          109.75
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "P8C4X1NX2V",
+      "tag": "sister-1-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          292.25,
+          97.87499999999999
+        ],
+        [
+          294.75,
+          97.87499999999999
+        ],
+        [
+          294.75,
+          109.75
+        ],
+        [
+          292.25,
+          109.75
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          292.25,
+          99.24999999999999
+        ],
+        [
+          294.75,
+          99.24999999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "sister-1-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          292.25,
+          108.375
+        ],
+        [
+          294.75,
+          108.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "sister-1-0/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           172.625,
           97.87499999999999
         ],
@@ -15067,11 +16680,11 @@
           97.87499999999999
         ],
         [
-          238.75000000000003,
+          230.0,
           97.87499999999999
         ],
         [
-          238.75000000000003,
+          230.0,
           109.75
         ],
         [
@@ -15095,11 +16708,11 @@
           97.87499999999999
         ],
         [
-          238.75000000000003,
+          230.0,
           97.87499999999999
         ],
         [
-          238.75000000000003,
+          230.0,
           109.75
         ],
         [
@@ -15123,7 +16736,7 @@
           99.24999999999999
         ],
         [
-          238.75000000000003,
+          230.0,
           99.24999999999999
         ]
       ],
@@ -15143,7 +16756,7 @@
           108.375
         ],
         [
-          238.75000000000003,
+          230.0,
           108.375
         ]
       ],
@@ -15159,115 +16772,19 @@
       "node": "polyline",
       "points": [
         [
-          241.25,
+          235.00000000000003,
           97.87499999999999
         ],
         [
-          254.75,
+          238.75000000000003,
           97.87499999999999
         ],
         [
-          254.75,
+          238.75000000000003,
           109.75
         ],
         [
-          241.25,
-          109.75
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-1-017"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          241.25,
-          97.87499999999999
-        ],
-        [
-          254.75,
-          97.87499999999999
-        ],
-        [
-          254.75,
-          109.75
-        ],
-        [
-          241.25,
-          109.75
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": null
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          241.25,
-          99.24999999999999
-        ],
-        [
-          254.75,
-          99.24999999999999
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-1-017/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          241.25,
-          108.375
-        ],
-        [
-          254.75,
-          108.375
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-1-017/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          257.25,
-          97.87499999999999
-        ],
-        [
-          270.75,
-          97.87499999999999
-        ],
-        [
-          270.75,
-          109.75
-        ],
-        [
-          257.25,
+          235.00000000000003,
           109.75
         ]
       ],
@@ -15283,19 +16800,19 @@
       "node": "hatch",
       "boundary": [
         [
-          257.25,
+          235.00000000000003,
           97.87499999999999
         ],
         [
-          270.75,
+          238.75000000000003,
           97.87499999999999
         ],
         [
-          270.75,
+          238.75000000000003,
           109.75
         ],
         [
-          257.25,
+          235.00000000000003,
           109.75
         ]
       ],
@@ -15311,11 +16828,11 @@
       "node": "polyline",
       "points": [
         [
-          257.25,
+          235.00000000000003,
           99.24999999999999
         ],
         [
-          270.75,
+          238.75000000000003,
           99.24999999999999
         ]
       ],
@@ -15331,11 +16848,11 @@
       "node": "polyline",
       "points": [
         [
-          257.25,
+          235.00000000000003,
           108.375
         ],
         [
-          270.75,
+          238.75000000000003,
           108.375
         ]
       ],
@@ -15351,19 +16868,19 @@
       "node": "polyline",
       "points": [
         [
-          273.25,
+          241.25,
           97.87499999999999
         ],
         [
-          286.75,
+          254.75,
           97.87499999999999
         ],
         [
-          286.75,
+          254.75,
           109.75
         ],
         [
-          273.25,
+          241.25,
           109.75
         ]
       ],
@@ -15379,19 +16896,19 @@
       "node": "hatch",
       "boundary": [
         [
-          273.25,
+          241.25,
           97.87499999999999
         ],
         [
-          286.75,
+          254.75,
           97.87499999999999
         ],
         [
-          286.75,
+          254.75,
           109.75
         ],
         [
-          273.25,
+          241.25,
           109.75
         ]
       ],
@@ -15407,11 +16924,11 @@
       "node": "polyline",
       "points": [
         [
-          273.25,
+          241.25,
           99.24999999999999
         ],
         [
-          286.75,
+          254.75,
           99.24999999999999
         ]
       ],
@@ -15427,11 +16944,11 @@
       "node": "polyline",
       "points": [
         [
-          273.25,
+          241.25,
           108.375
         ],
         [
-          286.75,
+          254.75,
           108.375
         ]
       ],
@@ -15447,19 +16964,19 @@
       "node": "polyline",
       "points": [
         [
-          289.25,
+          257.25,
           97.87499999999999
         ],
         [
-          302.75,
+          270.75,
           97.87499999999999
         ],
         [
-          302.75,
+          270.75,
           109.75
         ],
         [
-          289.25,
+          257.25,
           109.75
         ]
       ],
@@ -15475,15 +16992,207 @@
       "node": "hatch",
       "boundary": [
         [
+          257.25,
+          97.87499999999999
+        ],
+        [
+          270.75,
+          97.87499999999999
+        ],
+        [
+          270.75,
+          109.75
+        ],
+        [
+          257.25,
+          109.75
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          257.25,
+          99.24999999999999
+        ],
+        [
+          270.75,
+          99.24999999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "bearing-block-1-020/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          257.25,
+          108.375
+        ],
+        [
+          270.75,
+          108.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "bearing-block-1-020/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          273.25,
+          97.87499999999999
+        ],
+        [
+          286.75,
+          97.87499999999999
+        ],
+        [
+          286.75,
+          109.75
+        ],
+        [
+          273.25,
+          109.75
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "P8C4X1NX2V",
+      "tag": "bearing-block-1-021"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          273.25,
+          97.87499999999999
+        ],
+        [
+          286.75,
+          97.87499999999999
+        ],
+        [
+          286.75,
+          109.75
+        ],
+        [
+          273.25,
+          109.75
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          273.25,
+          99.24999999999999
+        ],
+        [
+          286.75,
+          99.24999999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "bearing-block-1-021/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          273.25,
+          108.375
+        ],
+        [
+          286.75,
+          108.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "bearing-block-1-021/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           289.25,
           97.87499999999999
         ],
         [
-          302.75,
+          292.25,
           97.87499999999999
         ],
         [
-          302.75,
+          292.25,
+          109.75
+        ],
+        [
+          289.25,
+          109.75
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "P8C4X1NX2V",
+      "tag": "bearing-block-1-022"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          289.25,
+          97.87499999999999
+        ],
+        [
+          292.25,
+          97.87499999999999
+        ],
+        [
+          292.25,
           109.75
         ],
         [
@@ -15507,6 +17216,102 @@
           99.24999999999999
         ],
         [
+          292.25,
+          99.24999999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "bearing-block-1-022/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          289.25,
+          108.375
+        ],
+        [
+          292.25,
+          108.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "P8C4X1NX2V",
+      "tag": "bearing-block-1-022/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          297.25,
+          97.87499999999999
+        ],
+        [
+          302.75,
+          97.87499999999999
+        ],
+        [
+          302.75,
+          109.75
+        ],
+        [
+          297.25,
+          109.75
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "P8C4X1NX2V",
+      "tag": "bearing-block-1-024"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          297.25,
+          97.87499999999999
+        ],
+        [
+          302.75,
+          97.87499999999999
+        ],
+        [
+          302.75,
+          109.75
+        ],
+        [
+          297.25,
+          109.75
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          297.25,
+          99.24999999999999
+        ],
+        [
           302.75,
           99.24999999999999
         ]
@@ -15516,14 +17321,14 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-1-020/flange"
+      "tag": "bearing-block-1-024/flange"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          289.25,
+          297.25,
           108.375
         ],
         [
@@ -15536,7 +17341,7 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-1-020/flange"
+      "tag": "bearing-block-1-024/flange"
     },
     {
       "space": "model",
@@ -15564,7 +17369,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-1-021"
+      "tag": "bearing-block-1-025"
     },
     {
       "space": "model",
@@ -15612,7 +17417,7 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-1-021/flange"
+      "tag": "bearing-block-1-025/flange"
     },
     {
       "space": "model",
@@ -15632,7 +17437,7 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-1-021/flange"
+      "tag": "bearing-block-1-025/flange"
     },
     {
       "space": "model",
@@ -16616,286 +18421,6 @@
         ],
         [
           207.25,
-          281.2499964271631
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "XBT0MMXD86",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          224.75,
-          281.2499964271631
-        ],
-        [
-          224.75,
-          297.15989863968946
-        ],
-        [
-          223.25000003433433,
-          297.15989863968946
-        ],
-        [
-          223.25,
-          281.2499964271631
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "XBT0MMXD86",
-      "tag": "rafter-028"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          224.75,
-          281.2499964271631
-        ],
-        [
-          224.75,
-          297.15989863968946
-        ],
-        [
-          223.25000003433433,
-          297.15989863968946
-        ],
-        [
-          223.25,
-          281.2499964271631
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "XBT0MMXD86",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          240.75,
-          281.2499964271631
-        ],
-        [
-          240.75,
-          297.15989863968946
-        ],
-        [
-          239.25000003433436,
-          297.15989863968946
-        ],
-        [
-          239.25,
-          281.2499964271631
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "XBT0MMXD86",
-      "tag": "rafter-030"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          240.75,
-          281.2499964271631
-        ],
-        [
-          240.75,
-          297.15989863968946
-        ],
-        [
-          239.25000003433436,
-          297.15989863968946
-        ],
-        [
-          239.25,
-          281.2499964271631
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "XBT0MMXD86",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          256.75,
-          281.2499964271631
-        ],
-        [
-          256.75,
-          297.15989863968946
-        ],
-        [
-          255.25000003433436,
-          297.15989863968946
-        ],
-        [
-          255.25,
-          281.2499964271631
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "XBT0MMXD86",
-      "tag": "rafter-032"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          256.75,
-          281.2499964271631
-        ],
-        [
-          256.75,
-          297.15989863968946
-        ],
-        [
-          255.25000003433436,
-          297.15989863968946
-        ],
-        [
-          255.25,
-          281.2499964271631
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "XBT0MMXD86",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          272.75,
-          281.2499964271631
-        ],
-        [
-          272.75,
-          297.15989863968946
-        ],
-        [
-          271.25000003433433,
-          297.15989863968946
-        ],
-        [
-          271.25,
-          281.2499964271631
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "XBT0MMXD86",
-      "tag": "rafter-034"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          272.75,
-          281.2499964271631
-        ],
-        [
-          272.75,
-          297.15989863968946
-        ],
-        [
-          271.25000003433433,
-          297.15989863968946
-        ],
-        [
-          271.25,
-          281.2499964271631
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "XBT0MMXD86",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          288.75,
-          281.2499964271631
-        ],
-        [
-          288.75,
-          297.15989863968946
-        ],
-        [
-          287.2500000343344,
-          297.15989863968946
-        ],
-        [
-          287.25,
-          281.2499964271631
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "XBT0MMXD86",
-      "tag": "rafter-036"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          288.75,
-          281.2499964271631
-        ],
-        [
-          288.75,
-          297.15989863968946
-        ],
-        [
-          287.2500000343344,
-          297.15989863968946
-        ],
-        [
-          287.25,
           281.2499964271631
         ]
       ],
@@ -18767,15 +20292,15 @@
       "node": "polyline",
       "points": [
         [
-          224.75000000000003,
+          227.6512598425197,
           288.45490953007425
         ],
         [
-          224.75000000000003,
+          227.6512598425197,
           281.2499960629921
         ],
         [
-          224.75007611548546,
+          227.6513207282947,
           281.2499960629921
         ],
         [
@@ -18795,15 +20320,15 @@
           297.15989863968946
         ],
         [
-          239.24992388451457,
+          239.249939114225,
           297.15989863968946
         ],
         [
-          224.75000000000003,
+          227.6512598425197,
           297.15989863968946
         ],
         [
-          224.75000000000003,
+          227.6512598425197,
           296.40990257669733
         ]
       ],
@@ -18819,15 +20344,15 @@
       "node": "hatch",
       "boundary": [
         [
-          224.75000000000003,
+          227.6512598425197,
           288.45490953007425
         ],
         [
-          224.75000000000003,
+          227.6512598425197,
           281.2499960629921
         ],
         [
-          224.75007611548546,
+          227.6513207282947,
           281.2499960629921
         ],
         [
@@ -18847,15 +20372,15 @@
           297.15989863968946
         ],
         [
-          239.24992388451457,
+          239.249939114225,
           297.15989863968946
         ],
         [
-          224.75000000000003,
+          227.6512598425197,
           297.15989863968946
         ],
         [
-          224.75000000000003,
+          227.6512598425197,
           296.40990257669733
         ]
       ],
@@ -21847,6 +23372,454 @@
       "node": "polyline",
       "points": [
         [
+          239.25,
+          281.2499960629921
+        ],
+        [
+          240.75,
+          281.2499960629921
+        ],
+        [
+          240.75,
+          297.15989863968946
+        ],
+        [
+          239.25,
+          297.15989863968946
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "rafter-030"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          239.25,
+          281.2499960629921
+        ],
+        [
+          240.75,
+          281.2499960629921
+        ],
+        [
+          240.75,
+          297.15989863968946
+        ],
+        [
+          239.25,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          255.25,
+          281.2499960629921
+        ],
+        [
+          256.75,
+          281.2499960629921
+        ],
+        [
+          256.75,
+          297.15989863968946
+        ],
+        [
+          255.25,
+          297.15989863968946
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "rafter-032"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          255.25,
+          281.2499960629921
+        ],
+        [
+          256.75,
+          281.2499960629921
+        ],
+        [
+          256.75,
+          297.15989863968946
+        ],
+        [
+          255.25,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          271.25,
+          281.2499960629921
+        ],
+        [
+          272.75,
+          281.2499960629921
+        ],
+        [
+          272.75,
+          297.15989863968946
+        ],
+        [
+          271.25,
+          297.15989863968946
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "rafter-034"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          271.25,
+          281.2499960629921
+        ],
+        [
+          272.75,
+          281.2499960629921
+        ],
+        [
+          272.75,
+          297.15989863968946
+        ],
+        [
+          271.25,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          287.25,
+          281.2499960629921
+        ],
+        [
+          288.75,
+          281.2499960629921
+        ],
+        [
+          288.75,
+          297.15989863968946
+        ],
+        [
+          287.25,
+          297.15989863968946
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "rafter-036"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          287.25,
+          281.2499960629921
+        ],
+        [
+          288.75,
+          281.2499960629921
+        ],
+        [
+          288.75,
+          297.15989863968946
+        ],
+        [
+          287.25,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          227.6512598425197,
+          281.2499964271631
+        ],
+        [
+          227.6512598425197,
+          297.15989863968946
+        ],
+        [
+          226.15125987685406,
+          297.15989863968946
+        ],
+        [
+          226.1512598425197,
+          281.2499964271631
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "opening-DM-S-trimmer-lo-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          227.6512598425197,
+          281.2499964271631
+        ],
+        [
+          227.6512598425197,
+          297.15989863968946
+        ],
+        [
+          226.15125987685406,
+          297.15989863968946
+        ],
+        [
+          226.1512598425197,
+          281.2499964271631
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          226.1512598425197,
+          281.2499964271631
+        ],
+        [
+          226.1512598425197,
+          297.15989863968946
+        ],
+        [
+          224.65125987685406,
+          297.15989863968946
+        ],
+        [
+          224.6512598425197,
+          281.2499964271631
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "opening-DM-S-trimmer-lo-1"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          226.1512598425197,
+          281.2499964271631
+        ],
+        [
+          226.1512598425197,
+          297.15989863968946
+        ],
+        [
+          224.65125987685406,
+          297.15989863968946
+        ],
+        [
+          224.6512598425197,
+          281.2499964271631
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          299.59874015748034,
+          281.2499960629921
+        ],
+        [
+          301.09874015748034,
+          281.2499960629921
+        ],
+        [
+          301.09874015748034,
+          297.15989863968946
+        ],
+        [
+          299.59874015748034,
+          297.15989863968946
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "opening-DM-S-trimmer-hi-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          299.59874015748034,
+          281.2499960629921
+        ],
+        [
+          301.09874015748034,
+          281.2499960629921
+        ],
+        [
+          301.09874015748034,
+          297.15989863968946
+        ],
+        [
+          299.59874015748034,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          301.09874015748034,
+          281.2499960629921
+        ],
+        [
+          302.59874015748034,
+          281.2499960629921
+        ],
+        [
+          302.59874015748034,
+          297.15989863968946
+        ],
+        [
+          301.09874015748034,
+          297.15989863968946
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "opening-DM-S-trimmer-hi-1"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          301.09874015748034,
+          281.2499960629921
+        ],
+        [
+          302.59874015748034,
+          281.2499960629921
+        ],
+        [
+          302.59874015748034,
+          297.15989863968946
+        ],
+        [
+          301.09874015748034,
+          297.15989863968946
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           -12.000000000000002,
           289.90989863968946
         ],
@@ -23373,17 +25346,17 @@
         "kind": "point",
         "xy": [
           -12.750000000000002,
-          296.61034351599255
+          295.5180104715099
         ],
         "name": "CAPE_ROOF_2X12_VENTED"
       },
       "at": [
         -24.75,
-        296.61034351599255
+        295.5180104715099
       ],
       "to": [
         -12.750000000000002,
-        296.61034351599255
+        295.5180104715099
       ],
       "text": "CAPE_ROOF_2X12_VENTED",
       "height": 6.222222222222221,

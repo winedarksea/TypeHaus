@@ -100,19 +100,21 @@ def _low_head_region(model: ResolvedModel, region, elevation_m: float):
     from typehaus.resolve.overlay import union_all
     from typehaus.resolve.roof_geometry import (
         MIN_COUNTABLE_HEAD_M,
-        roof_headroom_region,
         roof_structure_plumb_depth_m,
     )
 
     cuts = []
+    from typehaus.resolve.roof_headroom import headroom_region, over_its_host
+
     for roof in model.roofs:
-        if not roof.footprint:
+        if not roof.footprint or over_its_host(roof):
             continue
         under = region.intersection(Polygon(roof.footprint))
         if under.is_empty or under.area <= 1e-9:
             continue
-        clear = roof_headroom_region(
-            roof, elevation_m, MIN_COUNTABLE_HEAD_M + roof_structure_plumb_depth_m(model, roof))
+        clear = headroom_region(
+            model, roof, elevation_m, MIN_COUNTABLE_HEAD_M,
+            roof_structure_plumb_depth_m(model, roof))
         low = under if clear.is_empty else under.difference(clear)
         if not low.is_empty and low.area > 1e-9:
             cuts.append(low)

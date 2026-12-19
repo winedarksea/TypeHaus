@@ -52,3 +52,34 @@ byte-identical; the new N/As are W1-B's `siding_attachment` and `siding_roof_cle
 - Guards kept catlin's framing unchanged: rake ladders (`framing/roof_rakes.py`) frame sawn rafters
   only (RF-HOUSE is TJI), and a post above lands a load stud only where its centre stands on the
   lower plates (a tee lapping the post's edge is not a landing).
+
+### W3 (P4): dormer and roof-to-roof junctions
+
+- `haus check houses/catlin --plain --only all`: 4583 pass / 3 fail / 169 N/A → 4585 / 5 / 172.
+  Roof geometry unchanged (elevation and catlin section goldens pass unblessed).
+- New N/A, earned: `integrity.dormer` (no Dormer authored), `structural.roof_opening_framing`
+  (no roof plane has a hole), `code.R905_2_8_2_valley_lining` (no roof meets another; envelope.py
+  rejects any meeting but a Dormer). `code.R903_2_1_wall_roof_flashing` emits nothing outside a
+  dormer's junctions (wall-roof lines elsewhere are `siding_roof_clearance`'s).
+- New `structural.parallel_wall_support` (IRC R502.4: "Joists under parallel bearing partitions
+  shall be of adequate size to support the load"; doubled joists): PASS on W-M-N2 (on W-B-N1..3)
+  and W-S-SN3 (on W-M-HS3/HS4/C3/LS and BM-M-HALL); **FAIL on W-M-HS3 and W-M-HS4** — BEARING,
+  y = 268" on FS-M-STAIR, whose joists run along them at y = 261.38" and 277.38": the stud band
+  (267.25"–270.75") has no joist, beam or wall under it (W-B-BA-N sits at 261.4"). For the catlin
+  session: a JoistReinforcement / extra joist line under them, or a beam, or a reading that says
+  otherwise.
+- Permit gate unchanged in verdicts; the "Asphalt shingle roofing" N/A now quotes the valley
+  check's reason (the item gained R905.2.8.2 and R903.2.1).
+- Kept catlin unchanged: a seam-stud top lowering in `framing/solver.py` moved five catlin end
+  studs (up to 1/2") and was reverted; the bevel-cut stud at a split gable's apex is pardoned in
+  `_interference_geom.bevel_cut_stud` instead.
+
+#### W3 review fixes
+
+- 4585 → 4586 pass (5 / 172 NE / 172 N/A unchanged). The new PASS is `code.energy_prescriptive`
+  on WT-2036-T (U-0.25 vs U-0.32 required): it grades every window type the house loads, and
+  the shared 16" preset set gained that 20" unit for the starter's dormer. One line reworded: `R905_2_8_2_valley_lining`'s
+  N/A now rests on "no Dormer is authored" (R905.2.8.2 lines a valley; a valley exists only at
+  a Dormer). An authored Dormer whose junction fails to resolve is now UNKNOWN, not N/A.
+- `parallel_wall_support`: a BEARING wall with no structure layer, or a deck with no outline,
+  is now UNKNOWN (catlin has neither; no catlin line moved).

@@ -272,8 +272,10 @@ def fortified_roof_drip_edge(ctx: CheckContext) -> list[Finding]:
         covered = {_flashing_side(f, centroid) for f in hosted}
         eave_sides, rake_sides = _eave_rake_sides(roof.ridge_direction)
         interior = _interior_sides(ctx.model, roof)
+        # a dormer's side that dies into its host roof has no edge left to drip
+        present = {run.edge_name[0].upper() for run in roof_edge_runs(roof)}
         for side in ("N", "S", "E", "W"):
-            if side in interior:
+            if side in interior or (roof.clip_planes and side not in present):
                 continue
             label = "eave" if side in eave_sides else "rake"
             if side not in covered and side in derived:

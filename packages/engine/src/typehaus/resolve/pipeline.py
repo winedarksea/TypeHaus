@@ -48,6 +48,7 @@ from typehaus.resolve.platform import (
 )
 from typehaus.resolve.roof_edge import resolve_roof_edges
 from typehaus.resolve.roof_geometry import apply_to_roof_wall_tops, apply_truss_heel_lift
+from typehaus.resolve.roof_intersection import apply_roof_planes
 from typehaus.resolve.room_paint import RoomPaint
 from typehaus.resolve.rooms import resolve_rooms
 from typehaus.resolve.soffits import resolve_soffit_contacts, resolve_soffit_finishes
@@ -113,6 +114,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         # reads the plane, or every ToRoof wall rakes to a stale roof and stops a
         # heel-plus-chord short of it (a band of daylight at the gable).
         apply_truss_heel_lift(model)
+        apply_roof_planes(model)  # planes + dormer junctions, off the final elevations
         apply_to_roof_wall_tops(model)
         # An interior partition's framing stops 3/4" under whatever is over it — the
         # rafter soffit in the attic, the joist or SIP soffit everywhere else. Strictly
@@ -406,9 +408,13 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.roof_image_ii_eave import assign_wall_head_caps
 
         assign_wall_head_caps(model)
-        from typehaus.resolve.layer_seat import seat_layers_on_falling_pours
+        from typehaus.resolve.layer_seat import (
+            seat_layers_on_falling_pours,
+            seat_layers_on_roof_planes,
+        )
 
         seat_layers_on_falling_pours(model)
+        seat_layers_on_roof_planes(model)
         resolve_profiled_metal_surfaces(model)
         from typehaus.resolve.cladding_trim.edges import resolve_corrugated_corners
         from typehaus.resolve.cladding_trim.mixed_corners import resolve_mixed_corners
@@ -489,6 +495,7 @@ def resolve_preview(plan: PlanModel) -> ResolvedModel:
     extend_walls_to_foundation(model)  # reads the openings — see the full pipeline above
     resolve_envelope_geometry(model)
     apply_truss_heel_lift(model)
+    apply_roof_planes(model)
     apply_to_roof_wall_tops(model)
     # Both call sites, always: a preview that skipped this would draw a different building
     # from the one the build produces, which is the drag preview's whole contract.

@@ -475,14 +475,16 @@ def room_countable_polygon(model: ResolvedModel,
     if floor.is_empty or floor.area <= 1e-12:
         return Polygon()
     lows = []
+    from typehaus.resolve.roof_headroom import headroom_region, over_its_host
+
     for roof in model.roofs:
-        if not roof.footprint:
+        if not roof.footprint or over_its_host(roof):
             continue
         under = floor.intersection(Polygon(roof.footprint))
         if under.is_empty or under.area <= 1e-12:
             continue
-        region = roof_headroom_region(
-            roof, elevation_m, threshold_m + roof_structure_plumb_depth_m(model, roof))
+        region = headroom_region(
+            model, roof, elevation_m, threshold_m, roof_structure_plumb_depth_m(model, roof))
         low = under if region.is_empty else difference(under, region)
         # A fully clearing roof must cut nothing exactly, or noise shaves flat rooms.
         if low.area > 1e-9:

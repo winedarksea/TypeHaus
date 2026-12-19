@@ -6,6 +6,7 @@
 # post lands on the bearing line below (W-110..W-113 over BM-MAIN and W-B-STR-S).
 from typehaus import (
     Beam,
+    Dormer,
     EaveDripEdge,
     EaveTrim,
     FasciaBoard,
@@ -23,7 +24,7 @@ from typehaus import (
 
 ROOFS = [
     Roof(uid="XBT0MMXD86", tag="RF-MAIN", form=RoofForm.GABLE, pitch=Pitch(12, 12),
-         bearing_refs=("W-201W", "W-201", "W-201E", "W-203E", "W-203M", "W-203", "W-203W"),
+         bearing_refs=("W-201W", "W-201", "W-201D", "W-201E", "W-203E", "W-203M", "W-203", "W-203W"),
          assembly="CAPE_ROOF_2X12_VENTED", overhang=inch(16),
          edge_overhangs=(("east", inch(12)), ("west", inch(12))),
          ridge_direction="x", ridge_seat="bearing",
@@ -49,6 +50,31 @@ ROOFS = [
                  wind_speed_mph=115.0, exposure="B",
                  condition="rafter to the LVL ridge beam it bears on, full published nail schedule; the nailing is not modelled here"),
          )),
+    # DM-S's gable over BATH 2: 12:12 on the cheek walls, its ceiling joists the ties (decision
+    # 10), so a ridge board, not a beam (R802.3). Its planes stop at RF-MAIN's valleys.
+    Roof(uid="0W0WDD8MXJ", tag="RF-DM-S", form=RoofForm.GABLE, pitch=Pitch(12, 12),
+         bearing_refs=("W-DM-W", "W-DM-E"), assembly="CAPE_ROOF_2X12_VENTED", overhang=inch(12),
+         ridge_direction="y", ridge_seat="board",
+         eave_trim=EaveTrim(
+             fascia=(FasciaBoard(material="spf", thickness=inch(1.5), depth=inch(7.25)),
+                     FasciaBoard(material="aluminum-coil-prefinished", thickness=inch(0.019),
+                                 depth=inch(8))),
+             soffit_material="vinyl-soffit-vented", soffit_thickness=inch(0.25),
+             soffit_vented=True,
+             drip_edge=EaveDripEdge(material="aluminum-coil-prefinished")),
+         published_uplift=(
+             PublishedCapacity(
+                 source="Simpson Strong-Tie C-C-2024 p.288, the H/TSP table, SPF/HF half",
+                 table="the eave tie; H2.5A, SPF/HF (SG 0.42), uplift 615 lbf at 160%",
+                 member="H2.5A", capacity_lb=615.0, demand_lb=70.0, spacing=inch(16),
+                 wind_speed_mph=115.0, exposure="B",
+                 condition="rafter to the cheek wall's double top plate, full published nail schedule; the nailing is not modelled here"),
+         )),
+]
+
+DORMERS = [
+    Dormer(uid="7FEJZQNKW8", tag="DM-S", host_roof="RF-MAIN", roof="RF-DM-S", front_wall=("W-DM-F", "W-DM-FE"),
+           cheek_walls=("W-DM-W", "W-DM-E")),
 ]
 
 # The shingle installation (decisions 21-25); maker reads in notes/sources_makers.md.
@@ -66,6 +92,11 @@ ROOFING = [
         apron_wall_leg=inch(5),
         apron_roof_leg=inch(4),
         flashing_material="aluminum-coil-prefinished",
+        valley_lining_material="steel-valley-24ga-prefinished",
+        valley_lining_metal="galvanized_steel",
+        valley_lining_thickness_in=0.0239,
+        valley_lining_width=inch(24),
+        valley_ice_band_width=inch(36),
         source="Owens Corning TruDefinition Duration install instructions 10014283-L (07/2026); OC Roofing Install Manual, Flashing Against Vertical Front Walls (apron legs)"),
 ]
 

@@ -83,7 +83,8 @@ def ridge_beam_depth(ctx: CheckContext) -> list[Finding]:
 
 def _grade(ctx: CheckContext, roof: ResolvedRoof) -> list[Finding]:
     beams = [m for m in roof.members if m.category == "ridge_beam"]
-    rafters = [m for m in roof.members if m.category == "rafter"]
+    rafters = [m for m in roof.members if m.category == "rafter"
+               and m.connection != "roof-opening:lookout"]
     if not beams or not rafters:
         return []  # a truss roof, or a roof with no authored ridge — not this check's business
     beam = beams[0]
@@ -135,7 +136,8 @@ def ridge_bearing(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     for roof in ctx.model.roofs:
         plates = [m for m in roof.members if m.connection == RIDGE_PLATE_CONNECTION]
-        rafters = [m for m in roof.members if m.category == "rafter"]
+        rafters = [m for m in roof.members if m.category == "rafter"
+                   and m.connection != "roof-opening:lookout"]
         for plate in plates if rafters else ():
             out.append(_grade_bearing(ctx, roof, plate, rafters))
     return out

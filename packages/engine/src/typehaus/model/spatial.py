@@ -318,8 +318,9 @@ class Roof(Element):
     # of the engineering register (``published.graded_against_published_capacity``).
     published_uplift: tuple[PublishedCapacity, ...] = ()
     # How a rafter roof's joists meet an authored ridge Beam: ``"hung"`` on face-mount hangers,
-    # or ``"bearing"`` on the Beam as a double-beveled plate over a continuous wall.
-    ridge_seat: Literal["hung", "bearing"] = "hung"
+    # or ``"bearing"`` on the Beam as a double-beveled plate over a continuous wall; ``"board"``:
+    # no Beam, a derived ridge board, its ceiling joists the ties (R802.3, framing/ridge_board).
+    ridge_seat: Literal["hung", "bearing", "board"] = "hung"
     # A trussed roof's bearing reactions off the fabricator's sealed design, one row per
     # bearing — the demand ``structural.truss_reactions`` grades the chain below the heel at.
     published_reactions: tuple[PublishedReaction, ...] = ()

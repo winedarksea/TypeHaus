@@ -59,4 +59,15 @@ MATERIALS: tuple[Material, ...] = (
         source="IRC R905.2.8.1: base and cap flashing not less than 0.019 in. metal; "
         "aluminium density 2700 kg/m3",
     ),
+    Material(
+        tag="steel-valley-24ga-prefinished",
+        name="Prefinished G90 steel valley flashing, 24 ga (0.0239 in.), W-profile",
+        r_per_inch=0.0,
+        density=7850.0,
+        vapor_permeance_perms=0.0,
+        hatch="metal",
+        color="#3a3c3e",
+        source="IRC Table R905.2.8.2: galvanized steel 0.0179 in. (26 ga G90) minimum; "
+        "24 ga nominal 0.0239 in. (MSG)",
+    ),
 )

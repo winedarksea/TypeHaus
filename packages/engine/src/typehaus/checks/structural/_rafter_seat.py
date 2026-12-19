@@ -70,14 +70,22 @@ def _sample_points(inter) -> list[tuple[float, float]]:
     return pts
 
 
-def _raked_top_at(top, pt) -> float:
-    """A raked wall's framed top at plan ``pt``, interpolated along its axis."""
+def _raked_top_at(top, pt) -> float | None:
+    """A raked wall's framed top at plan ``pt``, or None past its axis ends (a gable split
+    at its apex: that point is its colinear neighbour's to grade)."""
     (a, b), z0, z1 = top
     dx, dy = b[0] - a[0], b[1] - a[1]
     run2 = dx * dx + dy * dy
-    t = 0.0 if run2 < 1e-18 else max(0.0, min(1.0, (
-        (pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / run2))
-    return z0 + (z1 - z0) * t
+    t = 0.0 if run2 < 1e-18 else ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / run2
+    if t < -1e-6 or t > 1 + 1e-6:
+        return None
+    return z0 + (z1 - z0) * min(1.0, max(0.0, t))
+
+
+def _on_raked_plate(top, roof, inter, tol_z: float) -> bool:
+    tops = [(_raked_top_at(top, pt), pt) for pt in _sample_points(inter)]
+    tops = [(z, pt) for z, pt in tops if z is not None]
+    return bool(tops) and all(abs(z - roof.zband_at(pt)[1]) <= tol_z for z, pt in tops)
 
 
 def grade_seat(roof: _Candidate, wall: _Candidate, inter, walls: WallReadings,
@@ -95,9 +103,7 @@ def grade_seat(roof: _Candidate, wall: _Candidate, inter, walls: WallReadings,
             "the ridge beam has no end pocketed in this wall, and a beam sunk into a wall "
             "top has no seat"))
     top = walls.raked_tops.get(wall.parent)
-    if not crosses and top is not None and all(
-            abs(_raked_top_at(top, pt) - roof.zband_at(pt)[1]) <= tol_z
-            for pt in _sample_points(inter)):
+    if not crosses and top is not None and _on_raked_plate(top, roof, inter, tol_z):
         return SeatVerdict(True, roof, wall, reason="gable end rafter on its raked plate")
     depth, roof_depth, bears = 0.0, float("inf"), True
     for pt in _sample_points(inter):

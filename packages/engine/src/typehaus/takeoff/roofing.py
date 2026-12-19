@@ -2,7 +2,9 @@
 
 The shingle and underlayment fields bill in ``envelope_layers``, and drip edge and ridge cap
 in ``edge_trim``; this adds what no layer carries: the eave ice barrier (R905.1.2), starter
-strip, ridge vent and roofing nails. One row per (roof, item); ``unit`` says SF, LF or EA.
+strip, ridge vent and roofing nails, and the valley lining, its ice band, step flashing
+and aprons at a dormer's junctions (``resolve/roof_flashing.py``). One row per (roof, item);
+``unit`` says SF, LF or EA.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ from typehaus.model.enums import LayerFunction
 from typehaus.model.spatial import Roof
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_edge_geometry import roof_edge_runs, roof_ridge_run
+from typehaus.resolve.roof_flashing import roof_flashings
 from typehaus.resolve.roof_geometry import roof_slope_factor
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
@@ -68,4 +71,28 @@ def roofing_rows(model: ResolvedModel) -> list[dict[str, object]]:
             shingles = math.ceil(area / (spec.exposure.meters * spec.width.meters))
             row("roofing_nails", standard.nail_material, shingles * spec.nails_per_shingle, "EA",
                 f"{shingles} shingles x {spec.nails_per_shingle} nails (R905.2.6)")
+        exposure = spec.exposure.meters if spec.exposure is not None else None
+        _flashing_rows(model, standard, resolved.tag, exposure, row)
     return rows
+
+
+def _flashing_rows(model, standard, tag, exposure, row) -> None:
+    """Valley lining and its ice band, step flashing and aprons at the roof's junctions."""
+    found = [f for f in roof_flashings(model, exposure) if f.roof == tag]
+    valley = sum(f.length_m for f in found if f.kind == "valley")
+    if valley and standard.valley_lining_material:
+        row("valley_lining", standard.valley_lining_material, round(valley / _FT, 1), "LF",
+            "every valley, along the slope (R905.2.8.2)")
+    band = standard.valley_ice_band_width
+    if valley and band is not None and standard.ice_barrier_material:
+        row("valley_ice_band", standard.ice_barrier_material,
+            round(valley * band.meters / _SF, 1), "SF",
+            f"{valley / _FT:.1f} LF of valley x {band.meters / 0.0254:.0f}\" band")
+    steps = sum(f.count for f in found if f.kind == "step")
+    if steps and standard.flashing_material:
+        row("step_flashing", standard.flashing_material, steps, "EA",
+            "one per shingle course up each sidewall (R905.2.8.3)")
+    apron = sum(f.length_m for f in found if f.kind == "apron")
+    if apron and standard.flashing_material:
+        row("apron_flashing", standard.flashing_material, round(apron / _FT, 1), "LF",
+            "each front wall (R905.2.8.4)")

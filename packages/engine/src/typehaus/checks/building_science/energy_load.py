@@ -71,6 +71,7 @@ from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.resolve.opening_product_dimensions import opening_product_area_m2
+from typehaus.resolve.roof_planes import own_plan_fraction
 from typehaus.resolve.site_earth import (
     heated_floor_footprint,
     local_grade_elevation_m,
@@ -468,8 +469,9 @@ def estimate_block_load(
     slabs = [solid for solid in model.solids
              if is_pour_slab(solid.category) and solid.storey in conditioned_storeys
              and geometry.is_envelope_slab(solid)[0]]
+    # a dormer's part over its host's deck is already the host's roof
     roof_fraction = {roof.tag: _polygon_scope_fraction(roof.footprint, roof.storey, scope)
-                     for roof in roofs}
+                     * own_plan_fraction(model, roof) for roof in roofs}
     # The floor's authored outline: footings cast flush in it are floor too.
     slab_plan = {slab.tag: floor_outline(model, slab) for slab in slabs}
     slab_fraction = {slab.tag: _polygon_scope_fraction(slab_plan[slab.tag], slab.storey, scope)

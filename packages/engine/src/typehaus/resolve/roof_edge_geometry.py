@@ -260,7 +260,32 @@ def roof_edge_runs(roof: ResolvedRoof) -> tuple[EdgeRun, ...]:
                                 point(along, b), height(b), point(sign, 0.0),
                                 is_eave=False, corner_at_p0=(half == 0),
                                 corner_at_p1=(half == 1)))
-    return tuple(runs)
+    return tuple(_clipped(run, roof.clip_planes) for run in runs
+                 if _clipped(run, roof.clip_planes) is not None)
+
+
+def _clipped(run: EdgeRun, planes) -> EdgeRun | None:
+    """A dormer's edge run kept where it stands above its host's deck (decision #160)."""
+    t0, t1 = 0.0, 1.0
+    for a, b, c in planes:
+        f0 = run.z0_m - (a * run.p0[0] + b * run.p0[1] + c)
+        f1 = run.z1_m - (a * run.p1[0] + b * run.p1[1] + c)
+        if f0 < 0 and f1 < 0:
+            return None
+        if f0 < 0 or f1 < 0:
+            t = f0 / (f0 - f1)
+            t0, t1 = (max(t0, t), t1) if f0 < 0 else (t0, min(t1, t))
+    if t1 - t0 < 1e-3:
+        return None
+    if t0 == 0.0 and t1 == 1.0:
+        return run
+
+    def at(t):
+        return (run.p0[0] + (run.p1[0] - run.p0[0]) * t, run.p0[1] + (run.p1[1] - run.p0[1]) * t)
+    return run._replace(p0=at(t0), p1=at(t1), z0_m=run.z0_m + (run.z1_m - run.z0_m) * t0,
+                        z1_m=run.z0_m + (run.z1_m - run.z0_m) * t1,
+                        corner_at_p0=run.corner_at_p0 and t0 == 0.0,
+                        corner_at_p1=run.corner_at_p1 and t1 == 1.0)
 
 
 #: The stations along a run at which abutment is tested: interior points, clear of the corners.

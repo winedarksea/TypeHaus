@@ -195,6 +195,11 @@ def vent_space(ctx: CheckContext) -> list[Finding]:
         else:
             out.append(_pass(cid, f"{element.tag}: {space_in:.2f}\" of air over the fill in "
                              f"every {bay.spacing_m / 0.0254:.0f}\" bay ({intake})", code))
+        # A dormer's header cuts the bays above it off their soffit.
+        out += [_unknown(cid, f"{element.tag}: the {round(o.header_span_m / bay.spacing_m)} "
+                         f"bays above {o.dormer}'s header have no soffit under them, and no "
+                         "intake through the header is modelled", (element.tag, o.dormer), code)
+                for o in getattr(ctx.model, "roof_openings", ()) if o.host_roof == element.tag]
     if not out:
         return [not_applicable(cid, "no vented roof fills its rafter bays, so no bay vent "
                                "path to keep open", code=code)]

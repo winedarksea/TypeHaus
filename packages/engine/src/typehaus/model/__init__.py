@@ -41,6 +41,7 @@ from typehaus.model.diaphragm_attachment import (
 from typehaus.model.door_hardware import DoorHardwareItem, JambFraming
 from typehaus.model.door_undercut import DoorUndercut
 from typehaus.model.doorway import DoorwayProductSpec, DoorwaySectionPart, DoorwayTreatment
+from typehaus.model.dormer import Dormer
 from typehaus.model.drain_column import DrainColumn
 from typehaus.model.drywall import DrywallStandard, ShadowGapProfile, TerminationBead
 from typehaus.model.ducts import (
@@ -180,7 +181,6 @@ from typehaus.model.millwork import (
 from typehaus.model.opening_size import OpeningSize
 from typehaus.model.opening_supports import OpeningFrameEndSupports
 from typehaus.model.paint import PaintSpec, PaintStandard
-from typehaus.model.roofing import RoofingStandard, ShingleSpec
 from typehaus.model.paneling import BoardAndBatten, PanelingSpan, PanelingSubstrate, WallPaneling
 from typehaus.model.penetrations import (
     BondSleeveRow,
@@ -249,6 +249,7 @@ from typehaus.model.registry import (
     element_kinds,
     register_constructor,
 )
+from typehaus.model.roofing import RoofingStandard, ShingleSpec
 from typehaus.model.screens import SlatScreen
 from typehaus.model.sheathing_nailing import SheathingNailing
 from typehaus.model.sheet_layout import SheetLayoutStandard
@@ -503,7 +504,8 @@ __all__ = [
     "SuspensionAnchor", "HangingSeatType",
     "Countertop", "MillworkStandard", "RoomTrim", "StairLandingMillwork", "ShelfBank", "ShelfBay",
     "DoorTrim", "DoorUndercut", "StairSkirt", "TrimStandard", "TrimStock", "WindowStool",
-    "DrywallStandard", "ShadowGapProfile", "TerminationBead", "PaintSpec", "PaintStandard", "RoofingStandard", "ShingleSpec",
+    "DrywallStandard", "ShadowGapProfile", "TerminationBead", "PaintSpec", "PaintStandard",
+    "RoofingStandard", "ShingleSpec", "Dormer",
     "HeaderStandard", "SheetLayoutStandard",
     "Room", "Stair", "Roof", "GridAxis", "Annotation", "Fixture", "Furniture", "Appliance",
     "Alarm",

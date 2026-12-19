@@ -517,7 +517,8 @@ def _resolve_roof(
            for direction_x, direction_y in directions[1:]):
         return None, [element_error(
             "integrity.roof_footprint", f"roof {roof.tag} has non-parallel bearing walls; "
-            "valleys/intersecting roof masses are unsupported", roof.tag,
+            "one roof bears on parallel walls. A roof meeting another (a dormer, its valleys) "
+            "is its own Roof joined by a Dormer element (decision #160)", roof.tag,
         )]
     points = [point for wall in walls for point in wall.axis]
     # The bearing walls' outermost layer, for the cladding lap below.

@@ -31,7 +31,8 @@ from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy
 from typehaus.model.refs import FollowRoof
 from typehaus.quantities import Length, ft, inch, m
-from typehaus.resolve.roof_geometry import roof_headroom_region, roof_underside_depth_m
+from typehaus.resolve.roof_geometry import roof_underside_depth_m
+from typehaus.resolve.roof_headroom import headroom_region
 
 #: Who R305.1 is *about*, as Minn. R. 1309.0305 names them: "habitable space, hallways,
 #: bathrooms, toilet rooms, and laundry rooms". This is an ALLOWLIST on purpose. It used to
@@ -284,7 +285,7 @@ def _follow_roof_ceiling_finding(ctx: CheckContext, room, minimum: Length) -> Fi
     def at_or_above(threshold_m: float) -> float:
         if flat_head is not None and flat_head + 1e-9 < threshold_m:
             return 0.0  # the flat part caps the room below this threshold
-        region = roof_headroom_region(roof, elevation, threshold_m + depth)
+        region = headroom_region(ctx.model, roof, elevation, threshold_m, depth)
         return 0.0 if region.is_empty or floor.is_empty else floor.intersection(region).area
 
     at_min, at_five = at_or_above(minimum.meters), at_or_above(_MIN_SLOPED_CEILING.meters)
