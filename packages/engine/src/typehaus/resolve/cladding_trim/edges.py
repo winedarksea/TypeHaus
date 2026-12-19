@@ -1,10 +1,10 @@
-"""Resolve corrugated outside corners at exterior wall junctions."""
+"""Resolve kit outside corners (corrugated, vinyl corner posts) at exterior wall junctions."""
 
 from __future__ import annotations
 
 import math
 
-from typehaus.library.trim.metal_sales import CORRUGATED_OUTSIDE_CORNER
+from typehaus.library.trim.catalog import PROFILES
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_corner import _intersection
@@ -37,15 +37,26 @@ def _corner_face(wall, incident, materials, expected_key=_KEY):
     return layer, normal, offset
 
 
+#: Kit corners laid storey by storey (a vinyl post is cut at each floor line, laps unbilled).
+_PER_STOREY_KEYS = ("VINYL_OUTSIDE_CORNER_POST",)
+
+
 def resolve_corrugated_corners(model) -> None:
     """Attach one stock-split corner at each convex corrugated wall junction.
 
     Mixed-profile and stacked multi-storey corners need their own continuous run
     consolidation; this pass only handles two single-storey corrugated faces.
     """
+    _resolve_corners(model, _KEY, continuous_only=True)
+    for key in _PER_STOREY_KEYS:
+        _resolve_corners(model, key, continuous_only=False)
+
+
+def _resolve_corners(model, key, *, continuous_only) -> None:
     materials = {material.tag: material for material in model.plan.library.materials}
-    profile = CORRUGATED_OUTSIDE_CORNER
+    profile = PROFILES[key]
     section = tuple((x * M_PER_IN, y * M_PER_IN) for x, y in profile.section_in)
+    stem = "corrugated-corner" if key == _KEY else key.lower().replace("_", "-")
     for junction in model.junctions:
         if junction.kind != "l" or len(junction.incidents) != 2:
             continue
@@ -53,18 +64,18 @@ def resolve_corrugated_corners(model) -> None:
         walls = (model.wall(first.wall_tag), model.wall(second.wall_tag))
         if any(wall is None for wall in walls):
             continue
-        faces = tuple(_corner_face(wall, incident, materials)
+        faces = tuple(_corner_face(wall, incident, materials, key)
                       for wall, incident in zip(walls, (first, second), strict=True))
         if any(face is None for face in faces):
             continue
         # A corner that continues through another storey must be procured as one
         # continuous run, not restarted at each storey with extra stock and laps.
-        if any(other.storey != junction.storey
+        if continuous_only and any(other.storey != junction.storey
                and math.dist(other.point, junction.point) < _TOLERANCE
                and other.kind == "l"
                and len(other.incidents) == 2
                and all((wall := model.wall(incident.wall_tag)) is not None
-                       and _corner_face(wall, incident, materials) is not None
+                       and _corner_face(wall, incident, materials, key) is not None
                        for incident in other.incidents)
                for other in model.junctions):
             continue
@@ -88,10 +99,10 @@ def resolve_corrugated_corners(model) -> None:
                 (0.0, 0.0, end - start), SHEET_24_GA_M)
             xs, ys, zs = zip(*mesh.positions, strict=True)
             model.solids.append(ResolvedSolid(
-                uid=f"{junction.node_tag}-corrugated-corner-{index}",
+                uid=f"{junction.node_tag}-{stem}-{index}",
                 tag=f"TRIM-{junction.node_tag}-CORNER-{index + 1}", storey=junction.storey,
                 category="cladding_trim", outline=((min(xs), min(ys)), (max(xs), min(ys)),
                                                     (max(xs), max(ys)), (min(xs), max(ys))),
-                z0_m=min(zs), z1_m=max(zs), material=layer_a.material_ref, product=_KEY,
+                z0_m=min(zs), z1_m=max(zs), material=layer_a.material_ref, product=key,
                 body_mesh=mesh, host_ref=junction.node_tag,
                 trim_length_m=end - start, trim_stock_length_in=round(stock / M_PER_IN, 6)))

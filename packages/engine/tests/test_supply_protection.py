@@ -207,9 +207,9 @@ def test_the_dishwasher_is_a_quick_closing_valve_too(catlin_plan):
     assert [f.element_tags[0] for f in failed] == ["APPL-M-DW"]
 
 
-def test_the_checks_no_op_on_a_plan_with_no_supply_runs(catlin_plan, catlin_model):
-    """A house whose plumbing has not been drawn yet is not a house missing a shutoff, and
-    three FAILs against it would train the reader to ignore them."""
+def test_the_checks_are_unknown_on_a_plan_with_no_supply_runs(catlin_plan, catlin_model):
+    """A house whose plumbing has not been drawn yet is not a house missing a shutoff (no
+    FAIL), nor one without water (no N/A): its fixtures still need supply, so UNKNOWN."""
     from typehaus.model.enums import PipeSystem
     from typehaus.model.mep import PipeRun
 
@@ -222,7 +222,7 @@ def test_the_checks_no_op_on_a_plan_with_no_supply_runs(catlin_plan, catlin_mode
     model, _ = resolve(plan)
     ctx = _context(plan, model)
     for check in (main_shutoff, backflow_prevention, water_hammer_arrestor):
-        assert check(ctx) == []
+        assert [f.result for f in check(ctx)] == [Result.UNKNOWN]
 
 
 # --- the two hydrant families ---------------------------------------------------------

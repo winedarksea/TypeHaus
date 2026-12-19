@@ -41,6 +41,7 @@ from typehaus.checks.code.mn_residential import (  # noqa: F401 - registers chec
     stair_width,
     stair_winders,
     stairs,
+    vapor_retarder,
     ventilation,
     whole_house_ventilation,
 )

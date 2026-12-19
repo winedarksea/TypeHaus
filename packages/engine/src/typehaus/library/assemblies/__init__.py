@@ -17,6 +17,11 @@ from typehaus.library.assemblies.exterior import (
     HOUSE_WALL_2X4_WITH_CI,
     HOUSE_WALL_2X6_WITH_ZIPR,
 )
+from typehaus.library.assemblies.exterior_vinyl import (
+    HOUSE_WALL_2X4_CI_VINYL,
+    HOUSE_WALL_2X6_OSB_WRAP_VINYL,
+    HOUSE_WALL_2X6_ZIP_VINYL,
+)
 from typehaus.library.assemblies.floors_roofs import (
     HOUSE_ROOF,
     STARTER_FLOOR,
@@ -76,6 +81,9 @@ from typehaus.model import Assembly
 ALL_ASSEMBLIES: tuple[Assembly, ...] = (
     HOUSE_WALL_2X4_WITH_CI,
     HOUSE_WALL_2X6_WITH_ZIPR,
+    HOUSE_WALL_2X6_ZIP_VINYL,
+    HOUSE_WALL_2X6_OSB_WRAP_VINYL,
+    HOUSE_WALL_2X4_CI_VINYL,
     GARAGE_ICF,
     FOUNDATION_WALL_8_INT,
     FOUNDATION_WALL_12_INT,
@@ -148,6 +156,9 @@ __all__ = [
     "GLAZED_WALL_MULTIWALL_16MM",
     "HOUSE_WALL_2X4_WITH_CI",
     "HOUSE_WALL_2X6_WITH_ZIPR",
+    "HOUSE_WALL_2X6_ZIP_VINYL",
+    "HOUSE_WALL_2X6_OSB_WRAP_VINYL",
+    "HOUSE_WALL_2X4_CI_VINYL",
     "HOUSE_ROOF",
     "STARTER_FLOOR",
     "FOUNDATION_WALL_8_INT",

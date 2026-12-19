@@ -1,5 +1,8 @@
 """Exterior mounts on a metal wall (decision #142): blocks, flats, strut pairs, strap blocks.
 
+On hung lap siding a device stands on the standard's ``lap_mount_block`` instead (the
+siding maker's mounting block, so the course is not crushed under it).
+
 A device on a profiled-metal cladding face never sits on the bare panel. Its type's
 ``exterior_mount`` picks a 3/4" cellular-PVC block (``MountBlockRow``, ``margin`` larger all
 round, head sealed, bottom open: the feed hole hides behind it) or a vertical strut pair
@@ -24,6 +27,7 @@ from typehaus.resolve.wall_hosting import Band, face_frame
 class StandoffPlan:
     kind: str  # "block" | "strut" | "flat"
     depth_m: float  # flat: negative, the pan's depth behind the crowns
+    row: Any = None  # block: the ``MountBlockRow`` it is cut from
 
 
 @dataclass(frozen=True)
@@ -87,6 +91,21 @@ def is_metal_face(model: Any, wall: Any, attachment: Any, band: Band) -> bool:
         clad.source_layer_name or clad.name)
 
 
+def is_lap_face(model: Any, wall: Any, attachment: Any, band: Band) -> bool:
+    """Whether the face a device mounts on is lap siding hung on its hems (outermost)."""
+    from typehaus.resolve.cladding_trim.runs import cladding_face, hem_depth
+    from typehaus.resolve.device_boxes import _face_layers
+
+    clad = next((ly for ly in wall.layers if ly.function == "cladding" and not ly.is_cavity
+                 and (face := cladding_face(wall, ly)) is not None and hem_depth(face) < 0),
+                None)
+    if clad is None:
+        return False
+    layers = _face_layers(wall, face_frame(wall, attachment, band), band)
+    return bool(layers) and (layers[0].source_layer_name or layers[0].name) == (
+        clad.source_layer_name or clad.name)
+
+
 def girt_holds(wall: Any, lo: float, hi: float, z: float, edge_m: float) -> bool:
     """A horizontal girt course spans stations ``lo..hi`` and holds a screw line at ``z``."""
     from typehaus.resolve.framing.furring import STRAPPING_CATEGORY
@@ -141,8 +160,13 @@ def plan_standoff(model: Any, item: Any, product_type: Any | None,
     attachment = getattr(getattr(item, "location", None), "attachment", None)
     wall = model.wall(attachment.wall_ref) if attachment is not None else None
     standard = penetration_standard(model.plan)
-    if wall is None or standard is None or not is_metal_face(model, wall, attachment, band):
+    if wall is None or standard is None:
         return None
+    if not is_metal_face(model, wall, attachment, band):
+        row = standard.lap_mount_block
+        if row is None or not is_lap_face(model, wall, attachment, band):
+            return None
+        return StandoffPlan("block", row.thickness.meters, row)
     if getattr(product_type, "exterior_mount", "block") == "strut":
         return None if standard.strut is None else StandoffPlan("strut", STRUT_SECTION_M)
     row = standard.mount_block
@@ -153,7 +177,7 @@ def plan_standoff(model: Any, item: Any, product_type: Any | None,
         s = attachment.distance_from_start.meters
         if flat_fits(model, standard, wall, s - half, s + half, (band[0] + band[1]) / 2):
             return StandoffPlan("flat", -pan_recess_m(model, wall))
-    return StandoffPlan("block", row.thickness.meters)
+    return StandoffPlan("block", row.thickness.meters, row)
 
 
 def wall_face_frame(wall: Any, outward_sign: int | None = None
@@ -211,9 +235,9 @@ def derive_mount_blocks(model: Any) -> None:
         elif plan.kind == "flat":
             flats.append(_flat_mount(model, wall, obj))
         else:
-            blocks.append((wall, obj))
-    model.mount_blocks.extend(_merged([_device_block(standard, wall, obj)
-                                       for wall, obj in blocks]))
+            blocks.append((plan.row, wall, obj))
+    model.mount_blocks.extend(_merged([_device_block(row, wall, obj)
+                                       for row, wall, obj in blocks]))
     model.mount_blocks.extend(sorted(flats, key=lambda f: f.uid))
     for wall_tag, objs in struts.items():
         model.mount_blocks.extend(_strut_pairs(standard, model.wall(wall_tag), objs))
@@ -227,8 +251,7 @@ def _span(wall: Any, obj: Any) -> tuple[float, float]:
     return min(stations), max(stations)
 
 
-def _device_block(standard: Any, wall: Any, obj: Any) -> ResolvedMountBlock:
-    row = standard.mount_block
+def _device_block(row: Any, wall: Any, obj: Any) -> ResolvedMountBlock:
     margin = row.margin.meters
     lo, hi = _span(wall, obj)
     sign = 1 if obj.attachment_face == "left" else -1

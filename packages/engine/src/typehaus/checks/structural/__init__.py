@@ -44,6 +44,7 @@ from typehaus.checks.structural import (
     ridge,  # noqa: F401 - registers checks
     rim_header,  # noqa: F401 - registers checks
     sheathing_edge_support,  # noqa: F401 - registers checks
+    siding,  # noqa: F401 - registers checks
     sill_bearing,  # noqa: F401 - registers checks
     slab_span,  # noqa: F401 - registers checks
     snow,  # noqa: F401 - registers checks

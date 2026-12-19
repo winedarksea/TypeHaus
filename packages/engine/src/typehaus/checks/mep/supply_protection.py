@@ -14,15 +14,15 @@ governs the water supply here is the UPC as incorporated at Minn. R. 4714.0050. 
 numbers above are the ones a Minnesota reviewer opens; the IRC spellings this module used to
 carry named a chapter that does not apply in this state.
 
-Each check no-ops on a plan with no supply runs. A house with no water is not a house
-missing a shutoff — it is a house whose plumbing has not been drawn yet, and reporting three
-FAILs against it would train the reader to ignore them.
+With no supply run, each reads ``no_water``: UNKNOWN while something needs water (the
+plumbing is not drawn yet, not a missing shutoff), N/A when nothing does.
 """
 
 from __future__ import annotations
 
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
+from typehaus.checks.mep.plumbing_common import no_water
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
@@ -66,7 +66,7 @@ def main_shutoff(ctx: CheckContext) -> list[Finding]:
     """
     cid = "mep.main_shutoff"
     if not _has_supply(ctx):
-        return []
+        return no_water(ctx, cid, code="UPC 606.2")
     mains = _of_kind(ctx, PipeAccessoryKind.MAIN_SHUTOFF)
     if not mains:
         return [_fail(cid, "the water service has no main shutoff — UPC 606.2 requires a "
@@ -123,7 +123,7 @@ def backflow_prevention(ctx: CheckContext) -> list[Finding]:
     """
     cid = "mep.backflow_prevention"
     if not _has_supply(ctx):
-        return []
+        return no_water(ctx, cid, code="UPC 603.0")
     types = {t.tag: t for t in ctx.plan.library.fixture_types}
     hydrants = [
         element for storey in ctx.plan.storeys
@@ -194,7 +194,7 @@ def water_hammer_arrestor(ctx: CheckContext) -> list[Finding]:
     """
     cid = "mep.water_hammer_arrestor"
     if not _has_supply(ctx):
-        return []
+        return no_water(ctx, cid, code="UPC 609.10")
     types = {t.tag: t for t in ctx.plan.library.appliance_types}
     arrestors = _of_kind(ctx, PipeAccessoryKind.WATER_HAMMER_ARRESTOR)
     out: list[Finding] = []

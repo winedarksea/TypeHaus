@@ -8,7 +8,7 @@
 # type_ref: a product with real photometrics is a house's decision.
 
 from typehaus import DeviceKind, ElectricalDevice, Mount, MountKind, deg, inch, pt
-from typehaus.model import Location, WallAttachment
+from typehaus.model import Location, MountBlockRow, PenetrationStandard, WallAttachment
 
 BASEMENT_DEVICES = [
     ElectricalDevice(uid="95YK2Q5XDP", tag="ED-PANEL", kind=DeviceKind.PANEL, type_ref="ED-T-PANEL", room="RM-Basement", 
@@ -230,4 +230,13 @@ MAIN_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-103", face="right", distance_from_start=inch(40),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
+]
+
+# A device on the vinyl stands on a mounting block, so the course under it is not crushed
+# (CTS205). Size is the house's: a 3/4" block 1" larger than the box all round.
+MOUNTS = [
+    PenetrationStandard(
+        uid="YXF9NM6RX4", tag="PENETRATION-STANDARD",
+        lap_mount_block=MountBlockRow(thickness=inch(0.75), margin=inch(1)),
+    ),
 ]

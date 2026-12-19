@@ -6,7 +6,12 @@ import math
 
 from typehaus.library.materials._common import _UAF
 from typehaus.model import Material
-from typehaus.model.cladding_trim import CORRUGATED_KIT, FIBER_CEMENT_KIT, PBR_KIT
+from typehaus.model.cladding_trim import (
+    CORRUGATED_KIT,
+    FIBER_CEMENT_KIT,
+    PBR_KIT,
+    VINYL_SIDING_KIT,
+)
 
 _BASE_ROWS: tuple[Material, ...] = (
     # Solid PVC tongue-and-groove wall/ceiling panel (Trusscore-class): concealed screw
@@ -298,6 +303,40 @@ _BASE_ROWS: tuple[Material, ...] = (
         source="Factory sauna-liner product specification; a house that site-mills it "
         "declares a custom material locally.",
     ),
+    # Hung loose on hemmed nails over the WRB, back-vented by its own profile (the assembly
+    # spells that as an AIRGAP under it), so no permeance is authored: the Glaser walk stops
+    # at the airspace. R is credited at zero rather than read off a hollow-backed table row.
+    Material(
+        tag="vinyl-lap-siding",
+        name="Vinyl lap siding, CertainTeed Monogram Double 4 in. clapboard (0.046 in.)",
+        r_per_inch=0.0,
+        density=1400.0,
+        hatch="siding",
+        color="#e6e2d6",
+        trim_kit=VINYL_SIDING_KIT,
+        panel_fastener="corrosion-resistant siding nail, 0.120 in. shank, 0.313 in. head",
+        panel_fastener_diameter_in=0.120,
+        panel_fastener_length_in=2.0,
+        panel_fastener_head_dia_in=0.313,
+        fastener_coverage_in=8.0,
+        panel_fastener_part="siding-nail-0120-2",
+        panel_fastener_pitch_in=16.0,
+        source="ESR-1066 (CertainTeed, rev. 06/2026) Table 2 (Monogram D4, 0.046 in., ASTM "
+        "D3679), s.4.4 (0.120 in. shank, 0.313 in. head); CTS205 (nails 16 in. o.c., "
+        "1-1/4 in. into solid framing); double 4 in. = 8 in. per course; PVC density",
+    ),
+    # Decision 32: published per square foot of soffit (9.65 sq in./sf), read as a fraction.
+    Material(
+        tag="vinyl-soffit-vented",
+        name="Vented vinyl soffit, CertainTeed Perimeter Triple 3-1/3 in. hidden vent",
+        r_per_inch=0.0,
+        density=1400.0,
+        hatch="siding",
+        color="#eeeae0",
+        open_area_fraction=9.65 / 144.0,
+        source="CertainTeed Perimeter Triple 3-1/3 in. spec sheet (c 01/21, ESR-1066 code "
+        "46230): 9.65 sq in. net free area per sq ft",
+    ),
     Material(
         tag="brick",
         name="Face brick",
@@ -359,6 +398,14 @@ _VARIANTS: tuple[Material, ...] = (
                   "3'-45' lengths, over open framing or solid substrate, 412 psf outward at "
                   "2'-0\"; face-fastened with gasketed screws in the valleys. 24 ga. is "
                   "0.0239\" of steel, 4.7 kg/m2 flat, ~10% more developed length: 5.2"}),
+)
+
+# The same siding over 1 in. of foam (`HOUSE_WALL_2X4_CI_VINYL`): only the nail is longer.
+_VARIANTS += (
+    _BY_TAG["vinyl-lap-siding"].model_copy(update={
+        "tag": "vinyl-lap-siding-over-foam", "panel_fastener_length_in": 3.0,
+        "panel_fastener_part": "siding-nail-0120-3",
+        "name": "Vinyl lap siding, CertainTeed Monogram Double 4 in. (0.046 in.), over foam"}),
 )
 
 MATERIALS: tuple[Material, ...] = _BASE_ROWS + _VARIANTS

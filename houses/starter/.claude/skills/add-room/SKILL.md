@@ -11,7 +11,7 @@ Add a new room to the house and prove it closes.
 1. **Read intent first.** Skim `brief.md` (spatial program, must-haves) and
    `preferences.toml` (envelope/structure targets) so the room fits the design.
 2. **Pick the storey file** under `plan/storeys/` (default `main.py`). Read it to learn the
-   existing node tags, wall assembly tag (e.g. `EXT_2X6` / `HOUSE_WALL_2X6_WITH_ZIPR`), and
+   existing node tags, wall assembly tag (e.g. `EXT_2X6` / `HOUSE_WALL_2X6_ZIP_VINYL`), and
    coordinate frame.
 3. **Add geometry** to the editable lists, keyword-args only, dimensions via `ft(...)`:
    - `NODES`: the room corners (`Node(tag=..., position=pt(ft(x), ft(y)))`).

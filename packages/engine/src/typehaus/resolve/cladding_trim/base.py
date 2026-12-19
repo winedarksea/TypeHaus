@@ -9,6 +9,7 @@ from typehaus.resolve.cladding_trim.corner_closures import corner_end_cuts
 from typehaus.resolve.cladding_trim.runs import (
     add_horizontal_run,
     covered_below,
+    hem_depth,
     kit_faces,
     subtract_spans,
 )
@@ -55,7 +56,7 @@ def _base_spec(model, face):
 def _leg_depth_m(model, face) -> float:
     """The back leg's outer face off the back plane: isolation, then one sheet."""
     spec = _base_spec(model, face)
-    return SHEET_24_GA_M + (spec.isolation_thickness.meters if spec else 0.0)
+    return SHEET_24_GA_M + (spec.isolation_thickness.meters if spec else 0.0) + hem_depth(face)
 
 
 def base_leg_depth_m(model, wall, layer) -> float:

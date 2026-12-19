@@ -27,7 +27,6 @@ class PrescriptiveEnvelope:
     """MN 2024 Residential Code, IRC Table N1102.1.2, climate zone 6 (Minnesota)."""
 
     ceiling_r: float = 49.0
-    wood_wall_r: float = 21.0
     floor_r: float = 30.0
     basement_wall_r: float = 15.0
     slab_r: float = 10.0
@@ -52,7 +51,7 @@ class PrescriptiveRow:
     role: str  # "roof" | "above-grade wall" | "foundation wall" | "slab" | "window" | "door"
     required: str  # "R-49" | "U-0.32"
     provided: str  # "R-95.2" | "UNKNOWN (missing r_per_inch: ...)"
-    verdict: str  # "pass" | "fail" | "unknown"
+    verdict: str  # "pass" | "fail" | "unknown" | "n/a"
 
 
 
@@ -84,7 +83,11 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
     # A wall with interior on both faces is a partition, whatever its assembly is named.
     for tag in sorted({w.assembly for w in model.walls
                        if not w.is_foundation and geometry.is_envelope_wall(w)}):
-        rows.append(_row_for_assembly(plan, tag, "above-grade wall", envelope.wood_wall_r))
+        # MN Table R402.1.1 is nominal "R-20 or 13+5", or R402.1.4's U-factor (mn_energy_walls).
+        from typehaus.checks.code.mn_energy_walls import REQUIRED, wood_wall_verdict
+
+        rows.append(PrescriptiveRow(tag, "above-grade wall", REQUIRED,
+                                    *wood_wall_verdict(plan, tag)))
     for tag in sorted({w.assembly for w in model.walls
                        if w.is_foundation and geometry.is_envelope_wall(w)}):
         rows.append(_row_for_assembly(plan, tag, "foundation wall", envelope.basement_wall_r))
@@ -95,6 +98,12 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
     # ``_FREESTANDING_SLAB_PREFIXES`` was a list of this house's names for them.
     for slab in sorted((s for s in model.solids if is_pour_slab(s.category)
                        and geometry.is_envelope_slab(s)[0]), key=lambda s: s.tag):
+        depth_in = _depth_below_grade_in(model, slab)
+        if depth_in is not None:
+            rows.append(PrescriptiveRow(slab.tag, "slab", f"R-{envelope.slab_r:.0f}",
+                                        f"not slab-on-grade: top {depth_in:.0f}\" below "
+                                        "the nearest exterior grade (R402.2.9)", "n/a"))
+            continue
         if slab.assembly is None:
             rows.append(PrescriptiveRow(slab.tag, "slab", f"R-{envelope.slab_r:.0f}",
                                         "UNKNOWN (no assembly authored)", "unknown"))
@@ -136,6 +145,23 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
 
 
 _PRESCRIPTIVE_REF = "N1102.1.2"
+# 2012 IECC R402.2.9: only a slab floor surface less than 12" below grade is insulated.
+_SLAB_ON_GRADE_DEPTH_M = 12 * 0.0254
+
+
+def _depth_below_grade_in(model: ResolvedModel, slab) -> float | None:
+    """Inches the slab's highest top sits under its nearest exterior grade, when that is
+    12" or more (R402.2.9 then sets no slab requirement); None otherwise."""
+    from typehaus.resolve.site_earth import local_grade_elevation_m
+    from typehaus.resolve.slab_clip import floor_outline
+
+    outline = floor_outline(model, slab)
+    if len(outline) < 3:
+        return None
+    grade_m, _ = local_grade_elevation_m(model, outline)
+    top_m = max(slab.top_at(x, y) for x, y in outline)
+    depth_m = grade_m - top_m
+    return depth_m / 0.0254 if depth_m >= _SLAB_ON_GRADE_DEPTH_M - 1e-9 else None
 
 
 def _to_finding(row: PrescriptiveRow) -> Finding:
@@ -145,6 +171,11 @@ def _to_finding(row: PrescriptiveRow) -> Finding:
                        message=f"UNKNOWN — {row.role} {row.component} {row.provided}",
                        element_tags=(row.component,), code_ref=_PRESCRIPTIVE_REF,
                        result=Result.UNKNOWN)
+    if row.verdict == "n/a":
+        return Finding(severity=Severity.WARN, check_id="code.energy_prescriptive",
+                       message=f"N/A — {row.role} {row.component}: {row.provided}",
+                       element_tags=(row.component,), code_ref="IECC 2012 R402.2.9",
+                       result=Result.NOT_APPLICABLE)
     if row.verdict == "pass":
         return Finding(severity=Severity.WARN, check_id="code.energy_prescriptive",
                        message=message, element_tags=(row.component,),

@@ -458,7 +458,9 @@ def deck_beam_span(ctx: CheckContext) -> list[Finding]:
     """Deck beam span vs. IRC Table R507.5(1), indexed by the joist span the beam carries."""
     decks = _decks(ctx)
     if not decks:
-        return []  # no exterior deck — R507 does not apply
+        return [not_applicable("structural.deck_beam_span", "no floor system declares "
+                               "service=\"deck\", so R507 has no deck beam to size",
+                               code="IRC R507.5")]
     out: list[Finding] = []
     for deck in decks:
         joist_span_ft = deck.joist_span_ft

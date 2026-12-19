@@ -455,7 +455,7 @@ def roof_diaphragm(ctx: CheckContext) -> list[Finding]:
     is where all of that is graded, and this is the finding that puts it in front of a
     reviewer instead of leaving it in the register for somebody to go looking for.
 
-    Silent where no diaphragm is declared: a roof whose sheathing is only sheathing carries
+    N/A where no diaphragm is declared: a roof whose sheathing is only sheathing carries
     no such obligation and inventing one for it would report a defect in an ordinary deck.
 
     ** ITS OWN CHECK ID, AND NOT A THIRD FINDING ON ``lateral_racking``. ** A permit item
@@ -466,10 +466,14 @@ def roof_diaphragm(ctx: CheckContext) -> list[Finding]:
     from typehaus.model.spatial import Roof
 
     out: list[Finding] = []
-    for roof in sorted((e for e in ctx.plan.all_elements() if isinstance(e, Roof)),
-                       key=lambda r: r.tag):
-        if roof.diaphragm is None:
-            continue
+    roofs = sorted((e for e in ctx.plan.all_elements() if isinstance(e, Roof)),
+                   key=lambda r: r.tag)
+    declared = [roof for roof in roofs if roof.diaphragm is not None]
+    if not declared:
+        return [not_applicable(_DIAPHRAGM_CID, f"no roof ({len(roofs)} modelled) declares a "
+                               "diaphragm, so no frame shear is shared through one",
+                               code="IBC 2018 §1604.4")]
+    for roof in declared:
         out.extend(_one_diaphragm(ctx, roof.tag))
     return out
 

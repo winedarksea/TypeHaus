@@ -24,6 +24,10 @@ def door_face(model, wall):
 
     A kit naming a door head but no door jamb (a panel siding butted and sealed to the casing)
     takes the head alone: jamb key None, unless that head is the generic drip."""
+    from typehaus.resolve.cladding_trim.opening_kit import kit_trims_openings
+
+    if kit_trims_openings(model, wall):
+        return None  # a hung lap siding's door takes ``opening_kit``'s receivers instead
     jambs = {face.wall.tag: key for face, key in kit_faces(model, TrimCondition.DOOR_JAMB)}
     heads = {face.wall.tag: (face, key) for face, key in kit_faces(model, TrimCondition.DOOR_HEAD)}
     if wall.tag not in heads:

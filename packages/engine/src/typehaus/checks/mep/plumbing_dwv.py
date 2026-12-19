@@ -18,6 +18,7 @@ from typehaus.checks.mep.plumbing_common import (
     _M_TO_FT,
     VERTICAL_PLAN_FT,
     _advisory_fail,
+    no_plumbing,
 )
 from typehaus.checks.mep.vent_path import evaluate_vent_path
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -312,11 +313,9 @@ def wet_wall_occupancy_check(ctx: CheckContext) -> list[Finding]:
 
     cid = "mep.wet_wall_occupancy"
     out: list[Finding] = []
-    any_refs = False
     for run in ctx.model.pipe_runs:
         if not run.wall_refs or not any(w is not None for w in run.wall_refs):
             continue
-        any_refs = True
         problems = wet_wall_occupancy(run, ctx.model)
         if not problems:
             walls = sorted({w for w in run.wall_refs if w is not None})
@@ -329,9 +328,7 @@ def wet_wall_occupancy_check(ctx: CheckContext) -> list[Finding]:
                 out.append(_advisory_fail(cid, problem["message"], tags))
             else:
                 out.append(_fail(cid, problem["message"], tags))
-    if not out and any_refs:
-        return out
-    return out
+    return out or no_plumbing(ctx, cid)
 
 
 @check(Tier.CODE, "structural.wet_wall_bearing")
@@ -372,7 +369,7 @@ def wet_wall_bearing(ctx: CheckContext) -> list[Finding]:
                 cid, f"wet wall {element.tag} is non-bearing staggered "
                      f"({element.assembly}) — continuous cavity, no bored studs",
                 (element.tag,)))
-    return out
+    return out or no_plumbing(ctx, cid)
 
 
 @check(Tier.CODE, "mep.pipe_sizing")
@@ -432,4 +429,4 @@ def pipe_sizing(ctx: CheckContext) -> list[Finding]:
             out.append(_fail(
                 cid, f"run {run.tag} Ø{diameter_in:.2f}\" carries {load:g} {unit_name} "
                      f"but the table requires {required}\"", (run.tag,)))
-    return out
+    return out or no_plumbing(ctx, cid, "MN Plumbing Code (ch. 4714) Tables 702.1, 703.2")

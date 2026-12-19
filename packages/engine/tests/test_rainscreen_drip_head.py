@@ -1,4 +1,4 @@
-"""The starter's fiber-cement rainscreen heads take the generic Z drip flashing.
+"""A rainscreen head with no maker's kit takes the generic Z drip flashing (catlin's sauna).
 
 ``resolve/opening_head_drip.py`` sweeps it from the cladding Material's kit, the head strip
 closes the cavity's foot 1/4" clear of it, ``integrity.rainscreen_cavity`` grades both, and
@@ -18,29 +18,26 @@ from typehaus.resolve.opening_head_drip import DRIP_HEAD_PRODUCT
 from typehaus.resolve.rainscreen_strips import STRIP_PRODUCT
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
 
-_HEADS = 16  # fourteen windows and two exterior doors
+_HEADS = 1  # WIN-B-SAUNA; the starter's vinyl takes J heads (``opening_kit``) since #163
+_HOST = "WIN-B-SAUNA"
 
 
 @pytest.fixture(scope="module")
-def starter_model(starter_dir):
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
-
-    model, _ = resolve(load_plan(starter_dir).plan)
-    return model
+def starter_model(catlin_model_ro):
+    return catlin_model_ro
 
 
 def test_every_starter_head_is_flashed_strip_closed_and_graded(starter_model):
     model = starter_model
     heads = {s.host_ref for s in model.solids if s.product == DRIP_HEAD_PRODUCT}
     assert len(heads) == _HEADS
-    assert {s.host_ref for s in model.solids if s.product == STRIP_PRODUCT
-            and "-HEADSTRIP-" in s.tag} == heads
+    assert heads <= {s.host_ref for s in model.solids if s.product == STRIP_PRODUCT
+                     and "-HEADSTRIP-" in s.tag}
     # The legacy unbilled drip is replaced, not doubled.
     assert not [s for s in model.solids if s.host_ref in heads
                 and s.category == "opening_head_flashing"]
     findings = rainscreen_cavity._heads(model)
-    assert [f.result.name for f in findings] == ["PASS"], findings
+    assert {f.result.name for f in findings} == {"PASS"}, findings
     rows = [r for r in cladding_trim_takeoff(model) if r["part"] == DRIP_HEAD_PRODUCT]
     assert len(rows) == 1 and rows[0]["unit"] == "LF"
     assert rows[0]["length_ft"] == pytest.approx(sum(
@@ -60,11 +57,10 @@ def _lowered(solid, dz):
     ("strip on the flashing", "under the 0.25 in its maker asks"),
     ("no strip-in", "not lapped under the WRB"),
     ("short", "does not run past the casing"),
-    ("batten through", "furring batten runs through"),
 ])
 def test_drip_head_grade_fails(starter_model, case, needle):
     model = copy(starter_model)
-    host = "WIN-101"
+    host = _HOST
     if case == "no strip":
         model.solids = [s for s in model.solids
                         if not (s.host_ref == host and s.product == STRIP_PRODUCT)]

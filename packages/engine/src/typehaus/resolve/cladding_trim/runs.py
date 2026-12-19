@@ -58,6 +58,22 @@ def cladding_face(wall, layer) -> CladdingFace | None:
                         span[0], span[1], z0, z1)
 
 
+def hem_depth(face: CladdingFace) -> float:
+    """Off the back plane to the WRB where a lap siding hangs on its hems.
+
+    Vinyl's profile stands off the sheathing; the assembly spells the hollow as an AIRGAP
+    directly under the cladding, with no furring band: its accessories nail to the WRB, that
+    hollow's depth behind the siding's back plane. 0 on every other wall.
+    """
+    layers = list(face.wall.layers)
+    index = next((i for i, layer in enumerate(layers) if layer is face.layer), 0)
+    gap = layers[index - 1] if index else None
+    if gap is None or gap.function != "airgap" or (
+            index > 1 and layers[index - 2].function == "furring"):
+        return 0.0
+    return -gap.thickness_m
+
+
 def metal_faces(model, finishes: set[str]):
     """Every cladding layer whose material finish is in ``finishes``."""
     finish = {m.tag: m.finish for m in model.plan.library.materials}

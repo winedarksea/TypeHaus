@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding, Result, not_applicable
 
 from .header_spans import _pack, published_read, published_stations
 from .published import graded_against_published
@@ -92,6 +92,11 @@ def header_within_prescriptive(ctx: CheckContext) -> list[Finding]:
                  "that sizes this beam, or leave the opening to an engineered design") if wide
             else ("re-read the manufacturer's header-table row at the model's own "
                   "condition, or drop header_spec and let R602.7 size the header")))
+    if not out:
+        widest = max((op.width_m for op in ctx.model.openings), default=0.0) / 0.3048
+        return [not_applicable(_CID, f"no opening is wider than 8' (widest {widest:.1f}' of "
+                                     f"{len(ctx.model.openings)}) and none opts out of IRC "
+                                     "R602.7 with a published header read", code="IRC R602.7")]
     return out
 
 

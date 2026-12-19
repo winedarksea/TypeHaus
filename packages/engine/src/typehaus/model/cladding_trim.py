@@ -19,6 +19,9 @@ class TrimCondition(str, Enum):
     OPENING_SILL = "opening_sill"
     DOOR_HEAD = "door_head"
     DOOR_JAMB = "door_jamb"
+    #: Where a roof meets the cladding face below its top (sidewall, headwall): a receiver
+    #: held clear of the roofing (``resolve/cladding_trim/roof_line.py``).
+    ROOF_LINE = "roof_line"
 
 
 # At dissimilar exterior faces one corner covers both panels; it must be
@@ -54,4 +57,18 @@ CORRUGATED_KIT = {
     TrimCondition.SCREEN_END: "CORRUGATED_JAMB",
     TrimCondition.DOOR_HEAD: "DOOR_HEAD_CUSTOM",
     TrimCondition.DOOR_JAMB: "CORRUGATED_JAMB",
+}
+#: Vinyl lap siding's accessories (CertainTeed CTS205): starter, corner posts, J at heads,
+#: jambs, rakes and roof lines, undersill at sills, F-channel under the soffit.
+VINYL_SIDING_KIT = {
+    TrimCondition.BASE: "VINYL_STARTER_STRIP",
+    TrimCondition.OUTSIDE_CORNER: "VINYL_OUTSIDE_CORNER_POST",
+    TrimCondition.EAVE_TOP: "VINYL_F_CHANNEL",
+    TrimCondition.RAKE_TOP: "VINYL_J_CHANNEL",
+    TrimCondition.OPENING_HEAD: "VINYL_J_CHANNEL",
+    TrimCondition.OPENING_JAMB: "VINYL_J_CHANNEL",
+    TrimCondition.OPENING_SILL: "VINYL_UNDERSILL_TRIM",
+    TrimCondition.DOOR_HEAD: "VINYL_J_CHANNEL",
+    TrimCondition.DOOR_JAMB: "VINYL_J_CHANNEL",
+    TrimCondition.ROOF_LINE: "VINYL_J_CHANNEL",
 }

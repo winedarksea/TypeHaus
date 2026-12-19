@@ -1,0 +1,83 @@
+"""The spec 2x6 vinyl wall (decisions #162-#163): kit readers, casing, and its three reads."""
+
+from __future__ import annotations
+
+from collections import Counter
+from types import SimpleNamespace
+
+import pytest
+
+from typehaus.checks.code.mn_residential.vapor_retarder import retarder_verdict
+from typehaus.checks.structural.siding import siding_penetration_in
+from typehaus.library.assemblies.exterior_vinyl import (
+    HOUSE_WALL_2X4_CI_VINYL,
+    HOUSE_WALL_2X6_ZIP_VINYL,
+)
+from typehaus.quantities import M_PER_IN
+
+
+@pytest.fixture(scope="module")
+def starter_model(starter_dir):
+    from typehaus.resolve.pipeline import resolve
+    from typehaus.source import load_plan
+
+    plan = load_plan(starter_dir).plan
+    return plan, resolve(plan)[0]
+
+
+def test_openings_take_the_kit_receivers_and_no_casing(starter_model):
+    _, model = starter_model
+    trims = Counter(s.product for s in model.solids if s.category == "cladding_trim")
+    windows = [o for o in model.openings if o.kind == "window"]
+    doors = [o for o in model.openings if o.kind == "door" and o.kit_trimmed]
+    assert trims["VINYL_UNDERSILL_TRIM"] == len(windows)
+    assert trims["VINYL_J_CHANNEL"] == 3 * (len(windows) + len(doors))  # jambs + head, once
+    assert trims["VINYL_OUTSIDE_CORNER_POST"] > 0 and trims["VINYL_STARTER_STRIP"] > 0
+    assert all(o.kit_trimmed for o in windows)
+
+
+def test_vapor_retarder_wants_a_specified_class_ii(starter_model):
+    plan, _ = starter_model
+    library = plan.library
+    assert retarder_verdict(HOUSE_WALL_2X6_ZIP_VINYL, library)[0] == "pass"
+    bare = HOUSE_WALL_2X6_ZIP_VINYL.model_copy(
+        update={"layers": HOUSE_WALL_2X6_ZIP_VINYL.layers[1:]})
+    assert retarder_verdict(bare, library)[0] == "fail"  # paint-only is Class III
+    unnamed = HOUSE_WALL_2X6_ZIP_VINYL.model_copy(update={"layers": (
+        HOUSE_WALL_2X6_ZIP_VINYL.layers[0].model_copy(update={"control": set()}),
+        *HOUSE_WALL_2X6_ZIP_VINYL.layers[1:])})
+    assert retarder_verdict(unnamed, library)[0] == "fail"  # Class II not on the drawings
+
+
+def test_siding_nail_reach(starter_model):
+    plan, _ = starter_model
+    library = plan.library
+    reach, crossed = siding_penetration_in(HOUSE_WALL_2X6_ZIP_VINYL,
+                                           library.material("vinyl-lap-siding"))
+    assert reach == pytest.approx(2.0 - 1 / 16 - 0.092 - 0.4375)
+    assert [layer.name for layer in crossed] == ["zip"]
+    reach, _ = siding_penetration_in(HOUSE_WALL_2X4_CI_VINYL,
+                                     library.material("vinyl-lap-siding-over-foam"))
+    assert reach >= 1.25
+    short = library.material("vinyl-lap-siding-over-foam").model_copy(
+        update={"panel_fastener_length_in": 2.0})
+    assert siding_penetration_in(HOUSE_WALL_2X4_CI_VINYL, short)[0] < 1.25
+
+
+def test_roof_line_spans_a_shed_against_the_wall():
+    from typehaus.resolve.cladding_trim.roof_line import roof_line_spans
+    from typehaus.resolve.cladding_trim.runs import CladdingFace
+    from typehaus.resolve.model import ResolvedRoof
+
+    # A wall along y = 0 facing -y, a shed roof south of it rising toward the wall.
+    face = CladdingFace(wall=None, layer=SimpleNamespace(thickness_m=0.001), d=(1.0, 0.0),
+                        n=(0.0, -1.0), back=0.0, lo=0.0, hi=3.0, z0=0.0, z1=5.0)
+    roof = ResolvedRoof(uid="r", tag="R-PORCH", storey="main", form="shed",
+                        footprint=((0.5, -2.0), (2.5, -2.0), (2.5, 0.0), (0.5, 0.0)),
+                        eave_z_m=2.5, ridge_z_m=3.0, ridge_direction="x", assembly="",
+                        surface_area_m2=4.0)
+    model = SimpleNamespace(plan=SimpleNamespace(library=None))
+    (s0, z0, s1, z1), = roof_line_spans(model, face, roof)
+    assert s0 == pytest.approx(0.5, abs=3 * M_PER_IN)
+    assert s1 == pytest.approx(2.5, abs=3 * M_PER_IN)
+    assert z0 == pytest.approx(z1) and 2.9 < z0 < 3.0

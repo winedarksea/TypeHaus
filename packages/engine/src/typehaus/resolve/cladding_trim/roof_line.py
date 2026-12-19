@@ -1,0 +1,86 @@
+"""The receiver where a lower roof meets a sided wall (``TrimCondition.ROOF_LINE``).
+
+Lap siding stops short of the roofing in a J-channel held off it (CertainTeed CTS205: at
+least 1/2"; the house standard is 1", so a reroof does not bury it). The step flashing
+under it stays the roof's. A face is met where the roofing's top surface, just outboard of
+the siding, lies inside a roof footprint and between the face's bottom and top; the run is
+split where the roof's slope along it changes (a gable end abutting the wall).
+"""
+
+from __future__ import annotations
+
+import math
+
+from shapely.geometry import Point, Polygon
+
+from typehaus.library.trim.catalog import PROFILES
+from typehaus.model.cladding_trim import TrimCondition
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.cladding_trim.runs import _emit, _pieces, _section_m, hem_depth, kit_faces
+from typehaus.resolve.cladding_trim.section import folded_section_mesh
+from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
+from typehaus.resolve.roof_edge_geometry import roof_slope
+from typehaus.resolve.roof_geometry import roof_height_at
+from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+
+ROOF_LINE_CLEARANCE_IN = 1.0  # house standard over CTS205's 1/2" minimum
+_STEP_M = 2 * M_PER_IN
+_REACH_M = 2 * M_PER_IN  # sample this far outboard of the siding's face
+
+
+def roofing_top_at(model, roof, point) -> float:
+    """The roofing's top surface over a plan point: deck plane + the stack above it, plumb."""
+    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
+    stack = sum(layer.thickness.meters for layer in above_structure_layers(assembly))
+    return roof_height_at(roof, point) + stack * math.hypot(1.0, roof_slope(roof))
+
+
+def roof_line_spans(model, face, roof):
+    """[(s0, z0, s1, z1)] stations and roofing tops where ``roof`` meets ``face``."""
+    footprint = Polygon(roof.footprint)
+    reach = face.layer.thickness_m + _REACH_M
+    count = max(1, int((face.hi - face.lo) / _STEP_M))
+    samples = []
+    for i in range(count + 1):
+        s = face.lo + (face.hi - face.lo) * i / count
+        x, y = face.xy(s, reach)
+        top = roofing_top_at(model, roof, (x, y))
+        inside = footprint.contains(Point(x, y)) and face.z0 + _STEP_M < top < face.z1 - _STEP_M
+        samples.append((s, top) if inside else None)
+    spans, run = [], []
+    for sample in [*samples, None]:
+        if sample is not None and len(run) >= 2:
+            slope = (run[-1][1] - run[-2][1]) / (run[-1][0] - run[-2][0])
+            if abs((sample[1] - run[-1][1]) / (sample[0] - run[-1][0]) - slope) > 1e-3:
+                spans.append(run)
+                run = [run[-1]]
+        if sample is None:
+            if len(run) >= 2:
+                spans.append(run)
+            run = []
+        else:
+            run.append(sample)
+    return [(r[0][0], r[0][1], r[-1][0], r[-1][1]) for r in spans]
+
+
+def resolve_roof_line_trim(model) -> None:
+    """Lay the kit's J over every roof line a sided face meets."""
+    clearance = ROOF_LINE_CLEARANCE_IN * M_PER_IN
+    for face, key in list(kit_faces(model, TrimCondition.ROOF_LINE)):
+        profile, depth = PROFILES[key], hem_depth(face)
+        section = _section_m(profile)
+        for roof in model.roofs:
+            for n, (s0, z0, s1, z1) in enumerate(roof_line_spans(model, face, roof)):
+                length = math.hypot(s1 - s0, z1 - z0)
+                rise = (z1 - z0) / (s1 - s0)
+                tag = f"{face.wall.tag}-ROOF-LINE-{roof.tag}-{n + 1}"
+                for index, (start, end, stock) in enumerate(_pieces(profile, length)):
+                    a, b = start / length * (s1 - s0), end / length * (s1 - s0)
+                    x, y = face.xy(s0 + a, depth)
+                    mesh = folded_section_mesh(
+                        section, (x, y, z0 + a * rise + clearance), (*face.n, 0.0),
+                        (0.0, 0.0, 1.0),
+                        (face.d[0] * (b - a), face.d[1] * (b - a), (b - a) * rise),
+                        SHEET_24_GA_M)
+                    _emit(model, face, profile, key, tag, roof.tag, index, mesh, end - start,
+                          stock)

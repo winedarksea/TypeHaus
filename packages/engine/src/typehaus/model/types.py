@@ -794,6 +794,9 @@ class HeatPumpRating(HausModel):
 
 class EquipmentType(FurnitureType, AirHandlingProductFacts, EquipmentElectricalFacts):
     air_handler_installation: AirHandlerInstallation | None = None
+    #: What the unit burns, or "electric". None: unstated, which a combustion rule reads as
+    #: UNKNOWN on a furnace or water heater rather than guessing all-electric.
+    fuel: Literal["natural_gas", "propane", "oil", "wood", "electric"] | None = None
     needs: frozenset[Service] = frozenset()
     #: The published heating-capacity table, ascending in ``outdoor_db_f`` (→
     #: :class:`HeatPumpRating`). Empty: the type publishes none, and sizing checks say so.

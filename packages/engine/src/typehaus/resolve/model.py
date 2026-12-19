@@ -558,6 +558,8 @@ class ResolvedOpening:
     effective_leaf_material_ref: str | None = None
     # A typed door's leaf, unit, RO and clear passage (``resolve/door_sizing``).
     sizing: DoorSizing | None = None
+    # The siding kit's receivers trim it (``cladding_trim/opening_kit.py``): no casing drawn.
+    kit_trimmed: bool = False
 
     @property
     def is_blind(self) -> bool:

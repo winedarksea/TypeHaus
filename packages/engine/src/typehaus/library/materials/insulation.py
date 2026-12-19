@@ -28,6 +28,27 @@ MATERIALS: tuple[Material, ...] = (
         source="AHFC Alaska Building Manual Appendix 2: 100 mm (4 in.) glass fibre "
         "wool 28.97 perm = 116 perm-in",
     ),
+    # 5-1/2 in. R-20 for a 2x6 bay; its kraft facing is the `kraft-facing` layer.
+    Material(
+        tag="fiberglass-r20-kraft",
+        name="Fiberglass batt, R-20 kraft-faced, 5-1/2 in.",
+        r_per_inch=20.0 / 5.5,
+        perm_rating=116.0,
+        hatch="batt",
+        color="#f3c6d0",
+        source="Owens Corning Fiberglas Batts & Rolls 10021569-H (07/2026): R-20 kraft, "
+        "5.5 in. for 2x6; permeability as `fiberglass`",
+    ),
+    Material(
+        tag="fiberglass-r13-kraft",
+        name="Fiberglass batt, R-13 kraft-faced, 3-1/2 in.",
+        r_per_inch=13.0 / 3.5,
+        perm_rating=116.0,
+        hatch="batt",
+        color="#f3c6d0",
+        source="R-13 kraft-faced batt for a 2x4 bay, the labelled R at 3.5 in. (FTC R-value "
+        "rule, 16 CFR 460); permeability as `fiberglass`",
+    ),
     Material(
         tag="mineral-wool",
         name="Mineral wool batt",

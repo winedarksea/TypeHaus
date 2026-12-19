@@ -11,8 +11,8 @@ from typehaus.diff import (CompareReport, VariantSelection, apply_assembly_swaps
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 
-_OLD = "HOUSE_WALL_2X6_WITH_ZIPR"
-_NEW = "HOUSE_WALL_2X4_WITH_CI"
+_OLD = "HOUSE_WALL_2X6_ZIP_VINYL"
+_NEW = "HOUSE_WALL_2X4_CI_VINYL"
 
 
 def test_same_variant_has_no_substantive_change(starter_dir: Path):

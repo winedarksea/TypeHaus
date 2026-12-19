@@ -455,6 +455,8 @@ MN_2020 = JurisdictionProfile(
                        ("local zoning",), blocking=False),
         PermitItemSpec("Energy prescriptive envelope", ("code.energy_prescriptive",),
                        ("IRC N1102.1.2",)),
+        PermitItemSpec("Frame-wall interior vapour retarder",
+                       ("code.MN_1309_0702_vapor_retarder",), ("Minn. R. 1309.0702",)),
         PermitItemSpec("Envelope air-leakage target", ("code.N1102_4_air_leakage",),
                        ("IRC N1102.4.1.2", "MN Rules 1322")),
         PermitItemSpec("Foundation frost depth", ("structural.frost_depth",), ("IRC R403.1.4",)),

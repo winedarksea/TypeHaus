@@ -179,7 +179,7 @@ def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
         lap_index = suffix.isdigit() and int(suffix) > 1
         if solid.product in _SEALED:
             _supply(rows, "tube-sealant", length, solid.tag)
-        if lap_index:
+        if lap_index and profile.lap_sealant:
             _supply(rows, "tube-sealant", _LAP_SEALANT_FT * _FT, solid.tag)
         if profile.name == "1.25 inch Base" and closed:
             _supply(rows, "butyl-tape", length, solid.tag)  # beds the closure

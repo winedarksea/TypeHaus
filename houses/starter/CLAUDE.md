@@ -33,7 +33,7 @@ joins the text findings. After assembly edits, `haus explain <ASM> --card`.
 ## The four `advisory.control_continuity` FAILs are ACCEPTED — do not "fix" them
 
 `haus check .` reports four of them, one per exterior wall, all reading *"control-layer
-continuity not declared across `storey_stack:rim:HOUSE_WALL_2X6_WITH_ZIPR`"* on
+continuity not declared across `storey_stack:rim:HOUSE_WALL_2X6_ZIP_VINYL`"* on
 `W-101/W-201`, `W-102/W-202`, `W-103/W-203`, `W-104/W-204B`. They are the rim band where the
 main-storey wall meets the second-storey wall, and the check is asking a real question: does
 the air/water control layer carry across that joint, and *has somebody said so*.
@@ -52,9 +52,8 @@ four and be tempted to make them go away.
 - **The right time to close them is in a real house**, by authoring the transition the
   builder actually details. Catlin does exactly that — see its `plan/transitions.py`.
 - Same reasoning covers the starter's other reds (`integrity.condition_coverage`,
-  `structural.window_framing_module`, `structural.ijoist_span`,
-  `mep.ventilation_distribution`): a template with 36" windows on an unstated stud grid and
-  a 20' I-joist span is a *shape*, not a buildable design. Do not tune the starter to a
+  `mep.ventilation_distribution`): a template is a *shape*, not a buildable design. Its
+  windows and doors do sit centred on the 16" stud module (no framing-module FAIL). Do not tune the starter to a
   clean report; tune it to be the smallest thing that loads.
 - **`electrical.*` is green.** `plan/mep.py` has to carry ED-RADON-FAN-JB (MN Rules
   1303.2402 subpart 6), and `electrical.room_lighting` / `electrical.receptacle_spacing`
@@ -65,12 +64,14 @@ four and be tempted to make them go away.
   and NEC 210.52 receptacles on their wall lines. Unlike a
   rim-band flashing detail, none of that is an opinion about a specific building.
 
-## Rainscreen heads come from the siding's kit
+## Vinyl trims itself from the siding's kit
 
-The library `fiber-cement` Material carries `FIBER_CEMENT_KIT`, so every window and door head
-on this furred wall gets the generic Z drip flashing and a perforated strip closing the cavity
-1/4" above it (decision #101), graded PASS by `integrity.rainscreen_cavity`. Nothing in
-`plan/` names it: change the siding and the head detail follows the new Material's kit.
+The wall is `HOUSE_WALL_2X6_ZIP_VINYL` (decision #163): kraft-faced R-20 batts (the Class II
+retarder Minn. R. 1309.0702 wants named on the drawings), taped ZIP, vinyl nailed straight
+to it. The `vinyl-lap-siding` Material carries `VINYL_SIDING_KIT`, so the J at every jamb and
+head, the undersill trim, starter strip, corner posts and roof-line J are derived; windows
+take no casing. Nothing in `plan/` names them: change the siding and the trim follows. A
+device on the siding stands on the `PenetrationStandard`'s `lap_mount_block`.
 
 ## Command crib
 `haus new <dir>` · `haus serve` (UI + PATCH/undo) · `haus build` · `haus check` ·

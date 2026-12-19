@@ -7,7 +7,7 @@ included — had no rule at all, which is why a basement with zero alarms passed
 
 from __future__ import annotations
 
-from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import SLEEPING_OCCUPANCIES, AlarmKind, Occupancy
@@ -127,14 +127,15 @@ def alarm_on_every_storey(ctx: CheckContext) -> list[Finding]:
 
 @check(Tier.CODE, "code.R315_co_every_sleeping_area")
 def co_alarm_outside_sleeping_areas(ctx: CheckContext) -> list[Finding]:
-    """R315.3 — a CO alarm outside each separate sleeping area.
+    """R315.3 — a CO alarm outside each separate sleeping area, on every dwelling.
 
-    The existing R315 rule is garage-triggered: it asks for CO coverage in rooms *near a
-    garage*. R315.3's own requirement is unconditional wherever the dwelling has a
-    fuel-burning appliance or an attached garage, and it is located by sleeping area — in
+    The IRC triggers R315.2.1 on a fuel-fired appliance or an attached garage
+    (``EquipmentType.fuel``), but Minn. Stat. 299F.51 subd. 1 requires a CO alarm within
+    ten feet of every sleeping room in every single-family dwelling, with no fuel
+    condition. So an all-electric house is graded, never N/A. Located by sleeping area —
     the immediate vicinity of the bedrooms — not by storey.
     """
-    cid, code = "code.R315_co_every_sleeping_area", "R315.3"
+    cid, code = "code.R315_co_every_sleeping_area", "R315.3; Minn. Stat. 299F.51"
     out: list[Finding] = []
     for storey in ctx.plan.storeys:
         elements = ctx.plan.storey_elements(storey.tag)
@@ -186,7 +187,7 @@ def garage_heat_and_co_alarms(ctx: CheckContext) -> list[Finding]:
               if element.element_kind == "Alarm"]
     garages = [room for room in ctx.model.rooms if room.occupancy == Occupancy.GARAGE.value]
     if not garages:
-        return [_unknown(cid, "no garage modelled", (), _GARAGE_CO)]
+        return [_no_garage(ctx, cid)]
 
     # CO coverage on the dwelling side. Adjacency is measured between the resolved room
     # faces, so a breezeway-connected garage counts the same as a shared-wall one.
@@ -212,3 +213,16 @@ def garage_heat_and_co_alarms(ctx: CheckContext) -> list[Finding]:
         out.append(_pass(cid, f"{len(covered)} CO alarm(s) cover the rooms adjacent to the "
                               f"garage ({covered[0].tag})", _GARAGE_CO))
     return out
+
+
+def _no_garage(ctx: CheckContext, cid: str) -> Finding:
+    """N/A from positive absence: rooms are resolved, none is a GARAGE, and no accessory
+    building (which may be a garage drawn without rooms) stands on the site."""
+    accessory = sorted(b.tag for b in ctx.plan.buildings() if b.kind == "accessory")
+    if not ctx.model.rooms or accessory:
+        why = (f"accessory building(s) {', '.join(accessory)} resolve no GARAGE room"
+               if accessory else "no rooms resolve, so a garage cannot be ruled out")
+        return _unknown(cid, why, tuple(accessory), _GARAGE_CO)
+    return _na(cid, f"none of the {len(ctx.model.rooms)} rooms is a GARAGE and no accessory "
+                    "building stands on the site, so R315.2.1 has no garage to reach",
+               (), _GARAGE_CO)

@@ -28,6 +28,7 @@ from typehaus.checks.integrity import (  # noqa: F401 - registers checks
     roof_clearance,
     shear_panel_layer,
     sheet_notes,
+    siding_roof_clearance,
     slab_kind,
     transition_binding,
     wall_layer_material,

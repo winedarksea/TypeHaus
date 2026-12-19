@@ -24,9 +24,10 @@ from typehaus.diff.variants import (
 )
 from typehaus.source import load_plan
 
-_ZIPR = "HOUSE_WALL_2X6_WITH_ZIPR"
-_CI_2X4 = "HOUSE_WALL_2X4_WITH_CI"
-_ZIPR_LAYER = "zip-r"
+_ZIPR = "HOUSE_WALL_2X6_ZIP_VINYL"
+_CI_2X4 = "HOUSE_WALL_2X4_CI_VINYL"
+_OSB = "HOUSE_WALL_2X6_OSB_WRAP_VINYL"
+_ZIPR_LAYER = "zip"
 
 
 @pytest.fixture(scope="module")
@@ -36,14 +37,11 @@ def starter_variants(starter_dir: Path):
 
 def test_starter_declares_a_baseline_and_two_overrides(starter_variants):
     names = [spec.name for spec in starter_variants]
-    assert names == ["as-authored", "2x4-ci", "thicker-zip-r"]
+    assert names == ["as-authored", "osb-housewrap", "2x4-ci-vinyl"]
     baseline = find_variant(starter_variants, "as-authored")
     assert baseline.override_count == 0
-    swap = find_variant(starter_variants, "2x4-ci")
-    assert swap.assembly_swaps == {_ZIPR: _CI_2X4}
-    thicker = find_variant(starter_variants, "thicker-zip-r")
-    assert [(item.assembly, item.layer, item.thickness_in) for item in thicker.layer_thickness] \
-        == [(_ZIPR, _ZIPR_LAYER, 2.5)]
+    assert find_variant(starter_variants, "osb-housewrap").assembly_swaps == {_ZIPR: _OSB}
+    assert find_variant(starter_variants, "2x4-ci-vinyl").assembly_swaps == {_ZIPR: _CI_2X4}
 
 
 def test_a_house_without_the_file_declares_no_variants(tmp_path: Path):
@@ -60,17 +58,17 @@ def test_layer_thickness_override_rewrites_the_authored_assembly(starter_dir: Pa
     plan = load_plan(starter_dir).plan
     original = next(layer for layer in plan.library.assembly(_ZIPR).layers
                     if layer.name == _ZIPR_LAYER)
-    assert original.thickness.inches == pytest.approx(1.5)
+    assert original.thickness.inches == pytest.approx(0.4375)
 
     bumped = apply_layer_thickness(
-        plan, (LayerThicknessOverride(assembly=_ZIPR, layer=_ZIPR_LAYER, thickness_in=2.5),))
+        plan, (LayerThicknessOverride(assembly=_ZIPR, layer=_ZIPR_LAYER, thickness_in=1.4375),))
     layer = next(item for item in bumped.library.assembly(_ZIPR).layers
                  if item.name == _ZIPR_LAYER)
-    assert layer.thickness.inches == pytest.approx(2.5)
+    assert layer.thickness.inches == pytest.approx(1.4375)
     # The base plan is untouched: a variant never mutates what it was derived from.
     assert next(item for item in plan.library.assembly(_ZIPR).layers
-                if item.name == _ZIPR_LAYER).thickness.inches == pytest.approx(1.5)
-    # ...and the wall it thickens gets the R-value the extra insulation buys.
+                if item.name == _ZIPR_LAYER).thickness.inches == pytest.approx(0.4375)
+    # ...and the wall it thickens gets the R-value the extra sheathing buys.
     before = assembly_metrics(plan.library.resolve_assembly(_ZIPR), plan.library)
     after = assembly_metrics(bumped.library.resolve_assembly(_ZIPR), bumped.library)
     assert after.r_value.value.r_us > before.r_value.value.r_us
@@ -100,10 +98,10 @@ def test_a_swap_to_an_assembly_the_plan_cannot_resolve_is_rejected(starter_dir: 
 def test_declared_variants_build_and_compare_with_envelope_and_check_deltas(
         starter_dir: Path, starter_variants):
     baseline = find_variant(starter_variants, "as-authored").selection(starter_dir)
-    swapped = find_variant(starter_variants, "2x4-ci").selection(starter_dir)
+    swapped = find_variant(starter_variants, "2x4-ci-vinyl").selection(starter_dir)
     report = compare_variants(baseline, swapped)
 
-    assert report.label_a == "as-authored" and report.label_b == "2x4-ci"
+    assert report.label_a == "as-authored" and report.label_b == "2x4-ci-vinyl"
     assert report.diff.substantive(), "a thinner exterior wall must move geometry"
     assert report.quantity_deltas, "2x6 studs become 2x4 studs in the takeoff"
     # The envelope roll-up names both walls: one leaves the design, the other enters it.
@@ -117,7 +115,8 @@ def test_declared_variants_build_and_compare_with_envelope_and_check_deltas(
 def test_layer_thickness_variant_thickens_walls_without_changing_the_takeoff(
         starter_dir: Path, starter_variants):
     baseline = find_variant(starter_variants, "as-authored").selection(starter_dir)
-    thicker = find_variant(starter_variants, "thicker-zip-r").selection(starter_dir)
+    thicker = VariantSelection(house=starter_dir, label="thicker-zip", layer_thickness=(
+        LayerThicknessOverride(assembly=_ZIPR, layer=_ZIPR_LAYER, thickness_in=1.4375),))
     report = compare_variants(baseline, thicker, include_checks=False)
     # Walls resize; only the devices on the exterior face ride the 1" thicker skin out.
     moved = {c.tag for c in report.diff.substantive() if c.kind.value != "resized"}
@@ -137,8 +136,8 @@ def test_assembly_delta_compare_reads_r_thickness_layers_and_stc(starter_dir: Pa
     assert [item.tag for item in comparison.metrics] == [_ZIPR, _CI_2X4, "INT_2X4_PARTITION"]
 
     deltas = {item.metric: item for item in comparison.deltas[_CI_2X4]}
-    assert deltas["r_value"].delta < 0        # the 2x4 CI wall is the weaker envelope
-    assert deltas["thickness_in"].delta == pytest.approx(-1.98, abs=0.01)
+    assert deltas["r_value"].delta > 0        # 13+5: the foam out-does the 2x6's studs
+    assert deltas["thickness_in"].delta == pytest.approx(-1.0, abs=0.01)
     # STC is a lab test, never computed: unknown on both sides stays an unknown delta.
     assert deltas["stc"].delta is None
     partition = {item.metric: item for item in comparison.deltas["INT_2X4_PARTITION"]}
@@ -172,7 +171,7 @@ def test_cli_lists_variants_and_writes_the_catalog(starter_dir: Path):
     result = _run("variants", "list", str(starter_dir), "--json")
     assert result.exit_code == 0, result.output
     catalog = json.loads((starter_dir / "out" / "variants.json").read_text())
-    assert {item["name"] for item in catalog} == {"as-authored", "2x4-ci", "thicker-zip-r"}
+    assert {item["name"] for item in catalog} == {"as-authored", "osb-housewrap", "2x4-ci-vinyl"}
 
 
 def test_cli_assembly_compare_renders_the_delta_row(starter_dir: Path):
@@ -184,11 +183,11 @@ def test_cli_assembly_compare_renders_the_delta_row(starter_dir: Path):
 
 
 def test_cli_compare_writes_compare_json(starter_dir: Path):
-    result = _run("variants", "compare", "as-authored", "thicker-zip-r",
+    result = _run("variants", "compare", "as-authored", "osb-housewrap",
                   "--house", str(starter_dir), "--no-checks")
     assert result.exit_code == 0, result.output
     payload = json.loads((starter_dir / "out" / "compare.json").read_text())
-    assert payload["variants"] == {"a": "as-authored", "b": "thicker-zip-r"}
+    assert payload["variants"] == {"a": "as-authored", "b": "osb-housewrap"}
     assert payload["envelope_deltas"]
 
 

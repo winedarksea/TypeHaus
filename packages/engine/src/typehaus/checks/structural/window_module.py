@@ -130,8 +130,9 @@ def window_framing_module(ctx: CheckContext) -> list[Finding]:
         if module.straddles_awkwardly or module.offset_from_ideal_m > tolerance:
             if origin == "segment":
                 residue = segment_residue_in(wall, module_in)
-                where = (f"its host segment {wall.tag} lays out from a {residue:.1f}\" "
-                         f"residue mod {module_in:.0f}\"")
+                where = (f"its host segment {wall.tag} lays out from its start node (a "
+                         f"{residue:.1f}\" residue mod {module_in:.0f}\")")
+                residue = phase / 0.0254  # the stations below are along the wall
                 hint_tail = ("If the miss is against a window on another segment, move the "
                              "segment's start NODE instead: the grid is a property of that "
                              "node, and no window move fixes an out-of-phase segment")
@@ -145,7 +146,7 @@ def window_framing_module(ctx: CheckContext) -> list[Finding]:
                 "structural.window_framing_module",
                 f"window {opening.tag} is {module.offset_from_ideal_m / 0.0254:.1f}\" off "
                 f"its {module.ideal_label} and {break_note}; {where}, so the legal "
-                f"stations on it are {residue:.1f}\" + n\u00d7{module_in:.0f}\"",
+                f"stations along it are {residue:.1f}\" + n\u00d7{module_in:.0f}\"",
                 (opening.tag,), Result.FAIL,
                 fix_hint=(f"shift the RO centre onto its {module.ideal_label} so it "
                           f"interrupts {module.minimum_interrupted} stud(s)"

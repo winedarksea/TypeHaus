@@ -20,6 +20,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
+from typehaus.checks.mep.plumbing_common import no_drainage
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import Service
@@ -94,7 +95,7 @@ def trap_arm_length(ctx: CheckContext) -> list[Finding]:
                                           "opening is below the weir, an S-trap)", tags))
             else:
                 out.append(_pass(_CID, said, tags))
-    return out
+    return out or no_drainage(ctx, _CID, "MN Plumbing Code (ch. 4714) Table 1002.2")
 
 
 def _fall_before_vent(model, fixture: str, fixture_type, storey, arm_run, arm_m: float,

@@ -386,11 +386,25 @@ def _band(model):
     return findings
 
 
+def _no_rainscreen_reason(model) -> str:
+    """Name what the walls carry instead: a hung siding's hollow is not a furred cavity."""
+    from typehaus.resolve.cladding_trim.runs import cladding_face, hem_depth
+
+    hung = sorted({wall.tag for wall in model.walls for layer in wall.layers
+                   if layer.function == "cladding" and (face := cladding_face(wall, layer))
+                   and hem_depth(face) < 0})
+    reason = "no wall carries a drained and vented rainscreen"
+    if hung:
+        reason += (f"; {len(hung)} wall(s) hang lap siding on its hems straight over the WRB, "
+                   "back-vented by its own profile (CTS205), not over a furred cavity")
+    return reason
+
+
 @check(Tier.INTEGRITY, CAVITY)
 def rainscreen_cavity(ctx: CheckContext) -> list:
     model = ctx.model
     if not any(screens_rainscreen_base(model, wall) or opening_head_spans(model, wall)
                for wall in model.walls):
-        return [not_applicable(CAVITY, "no wall carries a drained and vented rainscreen")]
+        return [not_applicable(CAVITY, _no_rainscreen_reason(model))]
     return [*_base(model), *_kdat(model), *_panel_end_strips(model), *_heads(model),
             *_band(model)]

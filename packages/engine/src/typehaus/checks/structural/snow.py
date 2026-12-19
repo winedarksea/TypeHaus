@@ -251,10 +251,11 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                 fix="author Roof.published_span with the manufacturer's span-table row for "
                     "this joist at this spacing, or leave the roof to an engineered design"))
             continue
-        span_ft = max(member.length_m for member in rafters) / _M_PER_FT
+        # R802.4.1's spans are horizontal projections (Figure R802.4.1), as above.
+        span_ft = _horizontal_run_ft(roof, rafters)
         within = span_ft <= allowable + 1e-6
         out.append(_advisory(
-            cid, f"roof {roof.tag} {profile} rafter span {span_ft:.1f}' "
+            cid, f"roof {roof.tag} {profile} rafter span {span_ft:.1f}' (horizontal) "
                  f"{'is within' if within else 'exceeds'} the {allowable:.1f}' table limit "
                  f"at {spacing_in:.0f}\" o.c., SPF #2, Pg = {ground:.0f} psf",
             (roof.tag,), Result.PASS if within else Result.FAIL))

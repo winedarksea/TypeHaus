@@ -23,7 +23,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.plumbing_common import _M_TO_FT
+from typehaus.checks.mep.plumbing_common import _M_TO_FT, no_drainage, no_plumbing
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import Service
@@ -72,7 +72,7 @@ def sleeve_alignment(ctx: CheckContext) -> list[Finding]:
             f"drain point — move sleeve {abs(delta):.1f}\" {sign}{axis}", (sleeve.tag,),
         ))
     out.extend(_missing_sleeve_findings(ctx))
-    return out
+    return out or no_drainage(ctx, "mep.sleeve_alignment")
 
 
 def _missing_sleeve_findings(ctx: CheckContext) -> list[Finding]:
@@ -176,7 +176,7 @@ def sleeve_coverage(ctx: CheckContext) -> list[Finding]:
             out.append(_unknown(
                 cid, f"sleeve {sleeve.tag} has no routed run to check against yet "
                      f"(serves {sleeve.serves_fixture})", (sleeve.tag,)))
-    return out
+    return out or no_plumbing(ctx, cid)
 
 
 @check(Tier.CODE, "mep.under_slab_burial")
@@ -235,7 +235,7 @@ def under_slab_burial(ctx: CheckContext) -> list[Finding]:
                      f"{slab_tag}'s underside — under the "
                      f"{_UNDER_SLAB_COVER_M / M_PER_IN:.0f}\" bedding cover it needs",
                 (run.tag, slab_tag)))
-    return out
+    return out or no_drainage(ctx, cid, code="UPC 314.4")
 
 
 class _Pour:
@@ -429,7 +429,7 @@ def footing_clearance(ctx: CheckContext) -> list[Finding]:
         if routed:
             out.append(_pass(cid, f"{len(routed)} routed runs all clear every footing's "
                                   "45° influence line", ()))
-    return out
+    return out or no_plumbing(ctx, cid, code="UPC 314.1")
 
 
 @check(Tier.CODE, "mep.sewer_exit_invert")
@@ -451,7 +451,7 @@ def sewer_exit_invert(ctx: CheckContext) -> list[Finding]:
     exits = [s for s in ctx.model.sleeves
              if s.axis == "horizontal" and s.purpose == "drain"]
     if not exits:
-        return []
+        return no_drainage(ctx, cid)
     # Drain crossings only. ``concrete_crossings`` walks raceways too, and a dict keyed on
     # sleeve tag lets whichever crossing comes last win — so a power conduit passing near a
     # sewer sleeve could replace the drain that actually threads it and be graded as one.

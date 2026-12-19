@@ -75,7 +75,7 @@ PLAN = (
         "main",
         [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *main.FLOOR,
          *main.FLOOR_OPENINGS, *main.BEAMS, *main.STAIRS, *main.RAILINGS, *main.ALARMS, *mep.FAN_BOX,
-         *electrical.MAIN_DEVICES, *views.DETAIL_SLICES, *placeables.MAIN_PLACEABLES,
+         *electrical.MAIN_DEVICES, *electrical.MOUNTS, *views.DETAIL_SLICES, *placeables.MAIN_PLACEABLES,
          *millwork.TRIM],
     )
     .with_elements(

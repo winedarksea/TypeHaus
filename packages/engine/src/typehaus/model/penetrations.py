@@ -130,6 +130,8 @@ class PenetrationStandard(Element):
     strap_block: StrapBlockRow | None = None
     lineset_inlet: LinesetInletRow | None = None
     mount_block: MountBlockRow | None = None
+    #: The mounting block a device takes on hung lap siding (the siding's J-trimmed block).
+    lap_mount_block: MountBlockRow | None = None
     #: A device that fits one flat and fastens into a girt skips the block (needs a block row).
     flat_mount: FlatMountRow | None = None
     strut: StrutRow | None = None

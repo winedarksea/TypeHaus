@@ -1,0 +1,154 @@
+"""Checks that once went silent (or passed) with nothing to grade now earn N/A from positive
+absence, or stay UNKNOWN when the governed thing exists but is not drawn yet.
+
+Minimal in-test contexts (``SimpleNamespace``): each rule reads only a few model fields.
+"""
+
+from __future__ import annotations
+
+from types import SimpleNamespace as NS
+
+import pytest
+
+from typehaus.findings import Result
+from typehaus.model.enums import Occupancy, Service
+
+
+def _plan(elements=(), fixture_types=(), buildings=()):
+    library = NS(fixture_types=tuple(fixture_types), appliance_types=(), equipment_types=(),
+                 resolve_assembly=lambda tag: None)
+    return NS(all_elements=lambda: list(elements), storeys=[], storey_elements=lambda tag: [],
+              library=library, by_tag=lambda tag: None, buildings=lambda: tuple(buildings))
+
+
+def _model(plan, **fields):
+    base = dict(pipe_runs=[], sleeves=[], solids=[], rooms=[], pipe_accessories=[],
+                openings=[], floors=[], roofs=[], walls=[], plan=plan)
+    base.update(fields)
+    return NS(**base)
+
+
+def _ctx(plan=None, **model_fields):
+    plan = plan or _plan()
+    return NS(plan=plan, model=_model(plan, **model_fields),
+              preferences=NS(mep=NS(max_drain_offset_slope_in_per_ft=12.0,
+                                    max_drain_offset_fall_in=18.0)))
+
+
+def _results(findings):
+    return [f.result for f in findings]
+
+
+def test_structural_silent_checks_earn_na():
+    from typehaus.checks.structural.deck import deck_beam_span
+    from typehaus.checks.structural.header_prescriptive import header_within_prescriptive
+    from typehaus.checks.structural.lateral_racking import roof_diaphragm
+
+    ctx = _ctx(openings=[NS(tag="D-1", width_m=0.91)])
+    assert _results(header_within_prescriptive(ctx)) == [Result.NOT_APPLICABLE]
+    assert _results(deck_beam_span(ctx)) == [Result.NOT_APPLICABLE]
+    assert _results(roof_diaphragm(ctx)) == [Result.NOT_APPLICABLE]
+
+
+_PLUMBING = [
+    ("typehaus.checks.mep.plumbing_concrete", "sleeve_alignment"),
+    ("typehaus.checks.mep.plumbing_concrete", "under_slab_burial"),
+    ("typehaus.checks.mep.plumbing_concrete", "footing_clearance"),
+    ("typehaus.checks.mep.plumbing_concrete", "sewer_exit_invert"),
+    ("typehaus.checks.mep.plumbing_dwv", "wet_wall_occupancy_check"),
+    ("typehaus.checks.mep.plumbing_dwv", "wet_wall_bearing"),
+    ("typehaus.checks.mep.supply_protection", "main_shutoff"),
+    ("typehaus.checks.mep.supply_protection", "backflow_prevention"),
+    ("typehaus.checks.mep.supply_protection", "water_hammer_arrestor"),
+    ("typehaus.checks.mep.drain_geometry", "drain_offset_geometry"),
+]
+
+
+@pytest.mark.parametrize(("module", "name"), _PLUMBING)
+def test_plumbing_na_only_from_positive_absence(module, name):
+    """No fixture and no run: N/A. A drained, supplied fixture with no run: UNKNOWN."""
+    import importlib
+
+    check = getattr(importlib.import_module(module), name)
+    assert _results(check(_ctx())) == [Result.NOT_APPLICABLE]
+    lav = NS(tag="FT-LAV", needs=frozenset({Service.DRAIN, Service.WATER_COLD}))
+    fixture = NS(tag="FX-1", element_kind="Fixture", type_ref="FT-LAV")
+    assert _results(check(_ctx(_plan([fixture], [lav])))) == [Result.UNKNOWN]
+
+
+def test_no_plumbing_is_silent_once_a_run_exists():
+    from typehaus.checks.mep.plumbing_common import no_plumbing
+
+    assert no_plumbing(_ctx(pipe_runs=[NS(system="drain")]), "x") == []
+
+
+def test_drain_offset_all_vertical_is_na_not_pass():
+    from typehaus.checks.mep.drain_geometry import drain_offset_geometry
+
+    stack = NS(tag="PR-1", system="drain", path=[(0, 0), (0, 0)], z_m=[3.0, 0.0])
+    assert _results(drain_offset_geometry(_ctx(pipe_runs=[stack]))) == [Result.NOT_APPLICABLE]
+
+
+def test_garage_co_na_without_a_garage():
+    from typehaus.checks.code.mn_residential.alarms import garage_heat_and_co_alarms
+
+    bedroom = NS(tag="RM-B", occupancy=Occupancy.BEDROOM.value, clear_face=())
+    ctx = _ctx(_plan(buildings=[NS(tag="B", kind="dwelling")]), rooms=[bedroom])
+    assert _results(garage_heat_and_co_alarms(ctx)) == [Result.NOT_APPLICABLE]
+    ctx = _ctx(_plan(buildings=[NS(tag="SHED", kind="accessory")]), rooms=[bedroom])
+    assert _results(garage_heat_and_co_alarms(ctx)) == [Result.UNKNOWN]
+
+
+def test_co_alarm_graded_in_an_all_electric_house():
+    """Minn. Stat. 299F.51 subd. 1 has no fuel condition: no N/A for all-electric."""
+    from typehaus.checks.code.mn_residential.alarms import co_alarm_outside_sleeping_areas
+
+    bedroom = NS(tag="RM-B", element_kind="Room", occupancy=Occupancy.BEDROOM)
+    plan = _plan()
+    plan.storeys = [NS(tag="main")]
+    plan.storey_elements = lambda tag: [bedroom]
+    assert _results(co_alarm_outside_sleeping_areas(_ctx(plan))) == [Result.FAIL]
+
+
+def test_sawn_rafter_span_is_horizontal_projection():
+    from typehaus.checks.structural.snow import rafter_span
+
+    run, rise = 3.2, 3.2  # 10.5' run at 12:12; sloped 14.8' would fail 2x8 @ 16" (11.5')
+    rafters = [NS(category="rafter", profile="2x8", p0=(0.0, y), p1=(run, y),
+                  length_m=(run ** 2 + rise ** 2) ** 0.5, connection=None)
+               for y in (0.0, 0.4064, 0.8128)]
+    roof = NS(tag="RF-1", members=rafters, ridge_direction="y")
+    plan = _plan()
+    plan.project = NS(site=NS(ground_snow_load_psf=50.0))
+    findings = rafter_span(_ctx(plan, roofs=[roof]))
+    assert _results(findings) == [Result.PASS], findings[0].message
+
+
+def test_deep_slab_is_not_slab_on_grade(monkeypatch):
+    from typehaus.checks.code import mn_energy
+    from typehaus.resolve import site_earth, slab_clip
+
+    ring = [(0, 0), (1, 0), (1, 1)]
+    monkeypatch.setattr(slab_clip, "floor_outline", lambda model, slab: ring)
+    monkeypatch.setattr(site_earth, "local_grade_elevation_m", lambda model, outline: (0.0, None))
+    deep, shallow = (NS(top_at=lambda x, y, z=z: z) for z in (-2.4, -0.2))
+    assert mn_energy._depth_below_grade_in(None, deep) == pytest.approx(94.5, abs=0.1)
+    assert mn_energy._depth_below_grade_in(None, shallow) is None
+    row = mn_energy.PrescriptiveRow("SL-B", "slab", "R-10", "not slab-on-grade", "n/a")
+    assert mn_energy._to_finding(row).result is Result.NOT_APPLICABLE
+
+
+def test_equipment_fuel_and_library_rows():
+    from pydantic import ValidationError
+
+    from typehaus.library.electrical import ALL_ELECTRICAL_DEVICE_TYPES
+    from typehaus.model.types import EquipmentType
+
+    with pytest.raises(ValidationError):
+        EquipmentType(tag="EQ", name="x", footprint=(1, 1), height=1, fuel="coal")
+    rows = {t.tag: t for t in ALL_ELECTRICAL_DEVICE_TYPES}
+    wr = rows["ED-T-RECEPTACLE-WR-GFCI"]
+    assert wr.weather_resistant and wr.in_use_cover
+    assert rows["ED-T-SPD-T2"].spd_class == "2"
+    assert rows["ED-T-SPD-T2"].spd_nominal_discharge_ka >= 10
+    assert rows["ED-T-METER-200"].service_amps == 200

@@ -115,6 +115,20 @@ MATERIALS: tuple[Material, ...] = (
         "IRC R506.2.3 requires a vapour retarder in contact with a slab's base "
         "course; ACI 302.2R and E1745 are what specify which one",
     ),
+    # The batt's kraft facing, stapled to the stud faces: its own layer so the drawings name
+    # the Class II retarder Minn. R. 1309.0702 requires them to (decision #163). Bought with
+    # the batt, so it is never billed apart from it.
+    Material(
+        tag="kraft-facing",
+        name="Kraft facing (Class II vapour retarder) on the cavity batt",
+        r_per_inch=0.0,
+        vapor_permeance_perms=1.0,
+        hatch="membrane",
+        color="#b08a5a",
+        source="Owens Corning Fiberglas Batts & Rolls data sheet 10021569-H (07/2026): "
+        "'Water Vapor Permeance 1 perm'; 'Kraft facing is a Class II vapor retarder. "
+        "Cannot be left exposed'",
+    ),
     Material(
         tag="humid-room-membrane",
         name="Self-adhered air/vapour barrier membrane (Class I)",

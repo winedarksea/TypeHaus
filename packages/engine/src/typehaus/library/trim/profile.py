@@ -18,6 +18,8 @@ class TrimProfile:
     fastener_rows: int = 1
     #: Extra fasteners through each lap (PBR corner laps are riveted 2 in o.c.; BBD75 takes none).
     lap_fasteners: int = 0
+    #: A sealant bead in each lap (metal); vinyl laps are left dry to slide (CTS205).
+    lap_sealant: bool = True
     source: str = ""
     custom: bool = False
     maker: str = "Metal Sales"

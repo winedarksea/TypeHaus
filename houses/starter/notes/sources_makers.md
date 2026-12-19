@@ -235,3 +235,172 @@ https://assets.ajmadison.com/ajmadison/itemdocs/BKSH130-spec_sheet.pdf
 - Pick-A-Flow 50/80/110 cfm; < 0.3 sone at 0.1 in.; ≤ 0.4/0.6/0.9 sone at 0.25 in.
 - 4.0/5.9/10.6 W at 0.1 in.; 4 or 6 in. duct; ENERGY STAR.
 - The 0.375 in. values conflict between table and text; not used.
+
+## W1-C reads (2026-12)
+
+Read 2026-12-18. Each row says READ or UNREAD; an UNREAD row keeps its fallback as a house standard.
+
+**1. Raft-R-Mate baffle (Owens Corning)** — READ for the full width, half-width **UNREAD**.
+https://www.buildsite.com/pdf/owenscorning/Raft-R-mate-Attic-Rafter-Vents-Product-Data-1678986.pdf
+(Product Data Sheet, Sept 2022)
+
+- Technical Data: 22.5" x 48", air channel depth 1.5", "NET-FREE AIR FLOW 22.3 sq. inches",
+  extruded polystyrene (UL Classified, Certificate U-210).
+- Text: "can be split in half for 16-inch o.c. rafter spacing." **No half-width NFA is published.**
+- Fallback: 22.3 / 2 = 11.15 in² per bay is arithmetic, not a maker value. Mark it a house
+  standard. The sheet's own channel depth (1.5") is the thing to hold.
+
+**2. Shingle ridge vent >= 18 in²/LF** — READ (data sheet 403s; two other copies read).
+- GAF Cobra Rigid Vent 3: "published net free ventilation area (NFVA) of 18 in / lineal foot."
+  Same 18 for Rigid Vent 3 - 9", Snow Country, Snow Country Advanced (and - 9"). Cobra
+  Exhaust Vent is lower (14.1 nail gun / 16.9 hand nail); RidgeRunner 12.5.
+  Source: Trinity|ERD Florida Evaluation Report FL6267-R14, Rev. 14 09/25/2017, section 4:
+  https://floridabuilding.org/upload/PR_Tech_Docs/FL6267_R14_AE_2017_09_FINAL_GAF_Ventilation_FL6267-R14.pdf
+- GAF's own data sheet (RESCB173) returned 403 to a direct fetch:
+  https://www.gaf.com/en-us/document-library/documents/data-sheets/cobra-rigid-vent-3-exhaust-vent-for-roof-ridge-rescb173_data-sheet.pdf
+- Decision 24's "Cobra SnowCountry class, 18 in²/LF" now has a published basis (third-party
+  evaluation of GAF's published value). Air Vent ShingleVent II and OC VentSure: not read.
+
+**3. LVL guides**
+
+| Guide | Edition | Applies | Status |
+|---|---|---|---|
+| Weyerhaeuser TJ-9000, Beams, Headers and Columns | **July 2026** (footer) | 2.0E Microllam LVL, 1¾" and 2-ply 3½": "Snow Roof Load Tables" (Roof - Snow 115%, plf, total load + L/240 line) for the ridge; "Floor Load Tables" for the basement beam | READ |
+| Boise Cascade LVL-E2000, US East VL 2.1E Design Guide | Rev 06.08.20 | 2.1E 3100: "US EAST FLOOR LOAD TABLES" (total L/240, live L/360, plf, bearing) and "US EAST ROOF SNOW LOAD TABLES" (total L/180, live L/240); 1¾" 1-4 ply | READ |
+| LP SolidStart LVL Beam & Header Technical Guide (US ASD, 2.0E) | unknown | page is script-rendered, no PDF reached | **UNREAD** |
+
+- TJ-9000: https://www.weyerhaeuser.com/application/files/7917/8525/8572/TJ-9000_Specifiers_Guide_for_Trus_Joist_Beams_Headers_and_Columns.pdf
+  (library page: https://www.weyerhaeuser.com/woodproducts/document-library/tj-9000/).
+  Example row, 2.0E Microllam 1¾" x 11¼", snow roof, 12' span: total 509 plf, 488 plf at L/240.
+  Read the live row when encoding. The table is
+  in plf (convert the roof/floor area load by tributary width); it has no "ridge beam" table
+  as such, so a ridge beam uses the snow-roof table.
+- Boise LVL-E2000: https://cdn.mediavalet.com/usva/boisecascade/h0GCus6go0e4teKKi3M-aA/jrFcwJW2J0eQ8PeuS26czQ/Large/LVL-E2000%20US%20East%20VL%202_1%20design%20guide.pdf
+  (listing page: https://www.bc.com/?p=9951). Same plf form. The older W2003 header guide the
+  notes used (2011) is superseded for design by this one.
+- A beam under a bearing wall above is a point/line-load case: these tables are uniform-load
+  only, so a floor with a bearing wall above needs the wall's plf added to the floor plf.
+  Neither guide gives a bearing-wall-above table.
+- LP: https://lpcorp.com/resources/product-literature/technical-guides/lvl-beam-header-technical-guide
+  (page reached; the 2.0E PDF and its tables not). Fallback: use Weyerhaeuser and Boise only.
+
+**4. ESR-1864 / polyiso exposed in a basement** — the listing is **Rmax (Sika)**, not DuPont
+Thermax or Kingspan. Current reissue: **UNREAD**.
+- Copy read: ESR-1864, "Reissued February 2022", "subject to renewal February 2023" (report
+  holder RMAX, a business unit of Sika, Dallas TX; ICC-ES copy mirrored on squarespace):
+  https://static1.squarespace.com/static/57a39be0579fb3a3a8540f56/t/6206a1d2ca0a0b0e85d08fd6/1644601818598/ESR-1864+%282022-02%29.pdf
+- Products: Thermasheath, TSX-8500, TSX-8510, ECOMAXci FR / FR White. Section 2.2: used without
+  a thermal barrier "within or on interior walls, the inside face of exterior walls, roof
+  assemblies, floor assemblies, ceiling assemblies and wall cavities in any construction type",
+  and "on the exterior or interior of basement foundation walls in any construction type".
+  Thickness limit in 4.3.1 is 4½" on walls only or 12" on ceilings only (not both) per UL 1715 /
+  NFPA 286 room-corner tests.
+- Section 5.5: other uses need a ½" gypsum thermal barrier (IRC R316.4). Attics and crawl
+  spaces without an ignition barrier: 4.3.2 conditions (ventilation, combustion air, entry for
+  utilities only).
+- Companion: DrJ TER 1309-03 (Rmax), "SUBJECT TO RENEWAL 7/1/2023":
+  https://usa.sika.com/dam/dms/us01/6/RmaxTER1309-03_TS_TS-XP_TSX_FR_FRW.pdf
+- icc-es.org/report-listing path returned 404 and the report-directory PDF 404s under a bot
+  filter; a post-2023 reissue is not found. Fallback: the Feb 2022 text stays a stated basis
+  marked "renewal unconfirmed"; P-gate confirms the current ICC-ES listing in a browser.
+
+**5. Goodman GM9S96 vent length table and terminal clearances** — install manual **UNREAD**.
+- Read: spec sheet SS-GM9S96/GC9S96 (2/22): "Vent pipe must be either 2" or 3" in diameter,
+  depending upon furnace input, number of elbows, length of run and installation (1 or 2
+  pipes)"; the combustion-air pipe is optional and also 2" or 3" PVC. Models: GM9S960403AN to
+  GM9S961205DN.
+  https://cdn.shopify.com/s/files/1/0794/3104/1346/files/GM9S96_GC9S96_Spec_Sheet.pdf
+  (also https://cdn.shopify.com/s/files/1/0766/1171/5363/files/GM9S960603BN.pdf)
+- No GM9S96 installation manual ("*M9S96/*C9S96 & *M9S92", 68 pp., 2021) could be downloaded.
+  The Goodman GR9S96 manual (a different series) was read but is not used here.
+- Fallback stays: IFGC 503.8 governs terminals; the vent table is a house standard until read.
+
+**6. Rheem PV vent** — READ. Spec THD-PGPV N Rev. 12 (the XG40T06PV40UO sheet already above):
+https://images.thdstatic.com/catalog/pdfImages/8d/8daba46c-36ca-4520-9738-d3d858dd288c.pdf
+
+- Table "Maximum and Minimum Vent Lengths for 2 - 3" Vents", 0 to 2,000 ft: 42,000, 40,000,
+  36,000 and 32,000 Btu/h, natural and propane: **2" min 7 ft, max 55 ft; 3" min 7 ft, max
+  150 ft** (equivalent, 45° elbow termination). The 40-gal natural gas row in the 2,000 to
+  7,800 ft band drops 2" to 25 ft (3" stays 150).
+- "For the 2" and 3" vent, one 90° elbow is approximately equal to 5 feet of pipe. One 45°
+  elbow is approximately equal to 2.5 feet of pipe."
+- High-ambient kit SP21171: first 10 equivalent ft in CPVC or ABS where ambient is 100 to 175°F.
+- Closes the "vent diameter" gap: 3" or 2" both listed. Terminal clearances and T&P: still the
+  use-and-care manual, **UNREAD**.
+
+**7. Goodman CHPTA with GLZS5** — pairing AHRI capacities **UNREAD** (AHRI directory, not reachable).
+- CHPTA (R-32, "A" coils, cased, with internal TXV; catalog 06.25 and SS-GCoil-R32):
+  CHPTA2426B3 / 2426C3 1½-2 ton; **CHPTA3026B3 / 3026C3 2-2½ ton**; **CHPTA3630B3 / 3630C3
+  2½-3 ton**; weights 55/57/59/62/66/70 lb; line sets 3/8" liquid, 7/8" suction (1822: 3/4").
+  https://apps.goodmanmfg.com/brochures/files/66b687204a60bSS-GCoil-R32.pdf
+  https://apps.goodmanmfg.com/brochures/files/68596ea13d999CT-Goodman_06-25(R32).pdf
+- GLZS5BA2410A / 3010A / 3610A: nominal 24,000 / 30,000 / 36,000 Btu/h cool and heat, SEER2
+  15.2 (all single-stage; 1810A 15.2 too); GLZS5B spec says "All AHRI system ratings are
+  accessible in the System Configurator tool via PartnerLink."
+  https://cdn.shopify.com/s/files/1/0785/1494/6352/files/GLZS5B_specs.pdf
+- No per-pair AHRI cooling/heating capacity was published in a document that could be read.
+  Fallback: nominal capacities as a house standard, pairing noted "AHRI cert # unconfirmed".
+
+**8. Broan ERV HVI** — READ for the Canadian twin; the US sheet was already read above.
+- V130E65RT/RS spec (Broan-NuTone, HVI table): net airflow 35-131 cfm at 0.2 in. w.g.,
+  **35-119 cfm at 0.4 in. w.g.** (119 cfm at 0.4; 138 cfm at 0.1). Energy performance, heating:
+  32°F, 66 cfm, 30 W: sensible recovery efficiency **67%**, adjusted sensible 70%, apparent
+  sensible effectiveness 71%, latent recovery 0.56; 32°F, 110 cfm, 73 W: 63%; **-13°F, 66 cfm,
+  62 W: 56%**, adjusted 58%, apparent 72%. Cooling, 95°F, 51 cfm: 68% apparent; total 64%.
+  Rows marked "*" are not HVI certified.
+  https://www.broan-nutone.com/getmedia/261deff1-041c-499d-8ccb-26789cb130ff/Spec_Sheet_V130E65RT_V130E65RS.pdf
+- The US product page for the B130E65RT states "HVI Certified: Yes", SRE 67% at 32°F and 56%
+  at -13°F, apparent sensible 72% at 32°F (the page rounds the test cfm to 64):
+  https://broan-nutone.com/en-us/product/freshairsystems/b130e65rt
+- Not read: the HVI Certified Products Directory entry itself. So R403.5.5's "-13°F listing" rests
+  on Broan's own statement; keep "directory entry UNVERIFIED" until a P-gate reads it.
+
+**9. UPC 608.3 (2018)** — text READ (IAPMO's reproduction from the 2018 UPC Illustrated
+Training Manual, Aug 2018 Codes Spotlight; codes.iccsafe.org and UpCodes did not serve):
+https://forms.iapmo.org/email_marketing/codespotlight/2018/aug16.htm
+
+- 608.3, "Expansion Tanks, and Combination Temperature and Pressure-Relief Valves": a water
+  system with "a check valve, backflow preventer, or other normally closed device that prevents
+  dissipation of building pressure back into the water main, independent of the type of water
+  heater used, shall be provided with an approved, listed, and adequately sized expansion tank
+  or other approved device ... to control thermal expansion." It goes "on the building side of the
+  check valve, backflow preventer, or other device" and is "sized and installed in accordance
+  with the manufacturer's installation instructions."
+- A system with storage water heating equipment takes "an approved, listed, adequately sized
+  combination temperature and pressure-relief valve", "installed on the water-heating device in
+  an approved location based on its listing requirements" and "provided with a drain in
+  accordance with Section 608.5".
+- Reading: the tank trigger is the closed system (meter or PRV check), not the heater; the T&P
+  drain is 608.5 as amended by MN 4714.0608 (18" of the floor, air gap). This closes the open
+  half of item 7 in `cape_open_reads.md`. It is a training-manual reproduction, not the
+  published code page; the edition is 2018 UPC.
+
+**10. Apron flashing legs** — READ. Owens Corning Roofing Install Manual (2018-era; the copy
+cites a 2018 brand study; Technical Services Bulletin "Sidewall and Front Wall Flashing", p. 167):
+https://inspectapedia.com/roof/Owens-Corning-Roofing-Install-Manual.pdf
+
+- "Flashing Against Vertical Front Walls": "The metal flashing strip should be bent to extend
+  **at least 5" up the vertical wall and at least 4" onto the last shingle course**. Do not nail
+  the strip to the wall." Embedded in asphalt roof cement and nailed to the roof; optional extra
+  shingle row over the strip.
+- Chimney front apron (26 ga), Figure 27/28: the lower section "extends at least 4" over the
+  shingles". The upper leg figure is in the figure, not the text.
+- Replaces the house-standard fallback (>= 4" up, >= 4" on). The maker value is 5" up, 4" on.
+  Current OC Duration/Supreme sheets give step flashing only (4x4x8 or 8x6), no apron leg; GAF
+  R-173 still 403s. The manual is a third-party host copy; the OC site PDF was not reached.
+
+**11. Vinyl soffit NFA**
+
+| Product | NFA | Basis |
+|---|---|---|
+| CertainTeed Ironmax Double 5" Fully Vented | 6.4 in² / sq ft | CertainTeed brochure, "Net-free intake area / Square Foot" |
+| CertainTeed Universal Triple 4" Fully Vented | 5.9 in² / sq ft | same table |
+| CertainTeed Universal Double 5" Fully Vented | 6.4 in² / sq ft | same table |
+| CertainTeed InvisiVent Triple 3-1/3" / Perimeter Hidden Vent | > 10 / 9.65 in² / sq ft | same table (hidden-vent, not perforated) |
+| Alside D5 Punched, 12' fully vented panel | 5.3 in² / linear ft | Alside sell sheet: "Vented panels provide 5.3 square inches of net free..." |
+
+- https://www.buildsite.com/pdf/certainteed/Vinyl-Carpentry-Ironmax-Soffit-Summary-Brochure-2264028.pdf
+- https://www.alside.com/wp-content/uploads/sites/3/2023/01/Alside-D5-Punched-Soffit-Sell-Sheet.pdf
+- Units differ (per sq ft vs per linear ft; a 12" panel makes 1 sq ft = 1 LF). Royal and Mastic:
+  **UNREAD**. Use the lowest read value, **5.3 in² per LF** (Alside), as the house standard
+  for a perforated panel, and 5.9 per sq ft for a CertainTeed Universal Triple 4".

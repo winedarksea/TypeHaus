@@ -425,6 +425,11 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.cladding_trim.wall_tops import resolve_wall_top_closures
 
         resolve_wall_top_closures(model)
+        from typehaus.resolve.cladding_trim.opening_kit import resolve_kit_opening_trim
+        from typehaus.resolve.cladding_trim.roof_line import resolve_roof_line_trim
+
+        resolve_kit_opening_trim(model)
+        resolve_roof_line_trim(model)
         from typehaus.resolve.cladding_trim.openings import resolve_small_opening_trim
 
         resolve_small_opening_trim(model)

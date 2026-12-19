@@ -20,7 +20,7 @@ from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT
+from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT, no_drainage
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.quantities import M_PER_IN
@@ -103,6 +103,17 @@ def drain_offset_geometry(ctx: CheckContext) -> list[Finding]:
                     "elevations at one point), then run the horizontal leg at its own grade. "
                     "The drop has to land high enough that the leg below it still holds "
                     "1/4\"/ft to its tie-in"))
+    if not out and not graded:
+        # Nothing sloped to grade: a vertical-only drain is positive absence; else ask why.
+        drains = [r for r in ctx.model.pipe_runs if r.system == "drain"]
+        if not drains:
+            return no_drainage(ctx, cid, code=_OFFSET_CODE)
+        unrouted = [r.tag for r in drains if r.z_m is None or len(r.z_m) != len(r.path)]
+        if unrouted:
+            return [_unknown(cid, f"drain run(s) {', '.join(unrouted)} carry no elevations "
+                                  "to grade", tuple(unrouted), code=_OFFSET_CODE)]
+        return [_na(cid, f"every segment of the {len(drains)} drain run(s) is a vertical "
+                         "stack, so no sloped segment exists", code=_OFFSET_CODE)]
     if not out:
         out.append(_pass(
             cid, f"{graded} sloped drain segment(s): none falls more than "

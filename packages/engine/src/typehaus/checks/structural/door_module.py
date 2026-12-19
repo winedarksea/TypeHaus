@@ -99,9 +99,10 @@ def door_framing_module(ctx: CheckContext) -> list[Finding]:
         cost = module.interrupted - module.minimum_interrupted
         if origin == "segment":
             residue = segment_residue_in(wall, module_in)
-            where = (f"{wall.tag} lays out from a {residue:.1f}\" residue mod "
-                     f"{module_in:.0f}\", so its legal centres are {residue:.1f}\" + "
-                     f"n×{module_in:.0f}\"")
+            # The residue places the grid on the facade; stations are along the wall.
+            where = (f"{wall.tag} lays out from its start node (a {residue:.1f}\" residue "
+                     f"mod {module_in:.0f}\"), so its stud lines are {phase / _IN_M:.1f}\" "
+                     f"+ n×{module_in:.0f}\" along it")
         else:
             where = (f"{wall.tag} lays out from layout line {origin} and reaches the module "
                      f"{phase / _IN_M:.1f}\" along itself")

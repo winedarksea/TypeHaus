@@ -2,8 +2,9 @@
 from library import (
     FOUNDATION_WALL_8_XPS4,
     HOUSE_ROOF,
-    HOUSE_WALL_2X4_WITH_CI,
-    HOUSE_WALL_2X6_WITH_ZIPR,
+    HOUSE_WALL_2X4_CI_VINYL,
+    HOUSE_WALL_2X6_OSB_WRAP_VINYL,
+    HOUSE_WALL_2X6_ZIP_VINYL,
     INT_2X4_PARTITION,
     INT_2X6_BRG,
     INT_2X6_PLUMBING,
@@ -11,13 +12,13 @@ from library import (
 )
 from typehaus import ConstructionRule, inch
 
-# The starter uses library assemblies directly (no local overrides yet).
-# HOUSE_WALL_2X4_WITH_CI is carried but unused: it is the alternative the "2x4-ci" variant
-# (variants.toml) selects, and a swap can only reference an assembly the plan library holds.
+# The starter uses library assemblies directly (no local overrides yet). The OSB and 2x4
+# walls are carried but unused: they are what the "osb-housewrap" and "2x4-ci-vinyl"
+# variants (variants.toml) select, and a swap can only reference an assembly held here.
 MATERIALS = ALL_MATERIALS
-ASSEMBLIES = [HOUSE_WALL_2X6_WITH_ZIPR, HOUSE_WALL_2X4_WITH_CI, HOUSE_ROOF,
-              INT_2X4_PARTITION, INT_2X6_BRG, INT_2X6_PLUMBING, FOUNDATION_WALL_8_XPS4]
-EXT_WALL = "HOUSE_WALL_2X6_WITH_ZIPR"
+ASSEMBLIES = [HOUSE_WALL_2X6_ZIP_VINYL, HOUSE_WALL_2X6_OSB_WRAP_VINYL, HOUSE_WALL_2X4_CI_VINYL,
+              HOUSE_ROOF, INT_2X4_PARTITION, INT_2X6_BRG, INT_2X6_PLUMBING, FOUNDATION_WALL_8_XPS4]
+EXT_WALL = "HOUSE_WALL_2X6_ZIP_VINYL"
 
 # A PT sill where framed walls and joists land on concrete (IRC R317.1).
 CONSTRUCTION_RULES = [

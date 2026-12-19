@@ -52,6 +52,8 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         _DECORA_H,
         _P120,
         nema="5-20R",
+        weather_resistant=True,
+        in_use_cover=True,
         model_representation=ModelRepresentation(symbol="receptacle-gfci"),
     ),
     _device(
@@ -99,6 +101,29 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         plan_symbol="meter",
         model_representation=ModelRepresentation(symbol="meter-main-class320"),
         exterior_mount="strut",  # a 36" can hangs on a strut pair, never on a block (#142)
+    ),
+    _device(
+        "ED-T-METER-200",
+        "200A ringless meter socket, NEMA 3R, outdoors",
+        (inch(11), inch(4)),
+        inch(15),
+        _P240,
+        service_amps=200,
+        plan_symbol="meter",
+        exterior_mount="strut",
+    ),
+    # A specification class: the purchased SPD is marked UL 1449 Type 2, In 10 kA or more
+    # (NEC 230.67), and that marking is what the check reads.
+    _device(
+        "ED-T-SPD-T2",
+        "Type 2 SPD, 120/240V split phase, UL 1449, In 10 kA min",
+        (inch(5), inch(3)),
+        inch(6),
+        (),
+        plan_symbol="spd",
+        spd_class="2",
+        spd_nominal_discharge_ka=10,
+        spd_listing="UL 1449 Type 2",
     ),
     _device(
         "ED-T-DISCONNECT-3R",

@@ -28,4 +28,20 @@ TRIM_FASTENERS = (
                "Type 17 point, T20, Type 316; colour suffix per board (T08175FS75xx); "
                "counterbore bit FSBIT. A Trex TF-0823 recommended fascia fastener.",
     ),
+    # Vinyl siding nails (decision #162), counted by ``takeoff/panel_fasteners.py``. The 2 in.
+    # reaches 1-1/4 in. into the stud over 7/16 in. sheathing; the 3 in. over 1 in. foam too.
+    StructuralHardware(
+        tag="siding-nail-0120-2", name="HDG siding nail, 0.120in x 2in, 0.313in head",
+        role=ROLE_TRIM_FASTENER, manufacturer="generic", model="siding-nail-0120-2",
+        exposure=EXPOSURE_TREATED, finish="hdg",
+        source="IRC R703.11.1 and ESR-1066 s.4.4 (corrosion-resistant, 0.120 in. shank, "
+               "0.313 in. head); CTS205 (1-1/4 in. into solid framing).",
+    ),
+    StructuralHardware(
+        tag="siding-nail-0120-3", name="HDG siding nail, 0.120in x 3in, 0.313in head",
+        role=ROLE_TRIM_FASTENER, manufacturer="generic", model="siding-nail-0120-3",
+        exposure=EXPOSURE_TREATED, finish="hdg",
+        source="IRC R703.11.1 and ESR-1066 s.4.4 (corrosion-resistant, 0.120 in. shank, "
+               "0.313 in. head); CTS205 (1-1/4 in. into solid framing).",
+    ),
 )

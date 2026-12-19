@@ -511,19 +511,19 @@
       "node": "polyline",
       "points": [
         [
-          425.87500000000006,
+          425.99,
           0.0
         ],
         [
-          426.5,
+          426.49,
           0.0
         ],
         [
-          426.5,
+          426.49,
           97.375
         ],
         [
-          425.87500000000006,
+          425.99,
           97.375
         ]
       ],
@@ -539,19 +539,19 @@
       "node": "hatch",
       "boundary": [
         [
-          425.87500000000006,
+          425.99,
           0.0
         ],
         [
-          426.5,
+          426.49,
           0.0
         ],
         [
-          426.5,
+          426.49,
           97.375
         ],
         [
-          425.87500000000006,
+          425.99,
           97.375
         ]
       ],
@@ -561,6 +561,63 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          426.49,
+          0.0
+        ],
+        [
+          426.5,
+          0.0
+        ],
+        [
+          426.5,
+          97.375
+        ],
+        [
+          426.49,
+          97.375
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W102AAAAAA",
+      "tag": "W-102/kraft"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          426.49,
+          0.0
+        ],
+        [
+          426.5,
+          0.0
+        ],
+        [
+          426.5,
+          97.375
+        ],
+        [
+          426.49,
+          97.375
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kraft-facing",
+      "fill": "#b08a5a"
     },
     {
       "space": "model",
@@ -627,11 +684,11 @@
           -13.375
         ],
         [
-          433.5,
+          432.4375196850394,
           -13.375
         ],
         [
-          433.5,
+          432.4375196850394,
           109.75
         ],
         [
@@ -644,7 +701,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W102AAAAAA",
-      "tag": "W-102/zip-r"
+      "tag": "W-102/zip"
     },
     {
       "space": "model",
@@ -655,11 +712,11 @@
           -13.375
         ],
         [
-          433.5,
+          432.4375196850394,
           -13.375
         ],
         [
-          433.5,
+          432.4375196850394,
           109.75
         ],
         [
@@ -672,82 +729,82 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "zip-r"
+      "material": "zip-sheathing"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          433.5,
+          432.43750000000006,
           -13.375
         ],
         [
-          434.0,
+          433.1415,
           -13.375
         ],
         [
-          434.0,
+          433.1415,
           109.75
         ],
         [
-          433.5,
+          432.43750000000006,
           109.75
         ]
       ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W102AAAAAA",
-      "tag": "W-102/furring"
+      "tag": "W-102/siding-airspace"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          433.5,
+          432.43750000000006,
           -13.375
         ],
         [
-          434.0,
+          433.1415,
           -13.375
         ],
         [
-          434.0,
+          433.1415,
           109.75
         ],
         [
-          433.5,
+          432.43750000000006,
           109.75
         ]
       ],
-      "pattern": "lumber",
+      "pattern": "membrane",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "air-barrier"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          434.0,
+          433.1415,
           -13.375
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           -13.375
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           109.75
         ],
         [
-          434.0,
+          433.1415,
           109.75
         ]
       ],
@@ -763,19 +820,19 @@
       "node": "hatch",
       "boundary": [
         [
-          434.0,
+          433.1415,
           -13.375
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           -13.375
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           109.75
         ],
         [
-          434.0,
+          433.1415,
           109.75
         ]
       ],
@@ -784,7 +841,8 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "fiber-cement"
+      "material": "vinyl-lap-siding",
+      "fill": "#e6e2d6"
     },
     {
       "space": "model",
@@ -812,18 +870,19 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "mineral-wool"
+      "material": "fiberglass-r20-kraft",
+      "fill": "#f3c6d0"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          425.87500000000006,
+          425.99000000000007,
           0.0
         ],
         [
-          425.87500000000006,
+          425.99000000000007,
           97.375
         ]
       ],
@@ -834,6 +893,63 @@
       "uid": "W102AAAAAA",
       "tag": "W-102/paint",
       "material": "latex-paint"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          5.51,
+          0.0
+        ],
+        [
+          5.51,
+          97.375
+        ],
+        [
+          5.5,
+          97.375
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W104AAAAAA",
+      "tag": "W-104/kraft"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          5.51,
+          0.0
+        ],
+        [
+          5.51,
+          97.375
+        ],
+        [
+          5.5,
+          97.375
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kraft-facing",
+      "fill": "#b08a5a"
     },
     {
       "space": "model",
@@ -896,7 +1012,7 @@
       "node": "polyline",
       "points": [
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           -13.375
         ],
         [
@@ -908,7 +1024,7 @@
           109.75
         ],
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           109.75
         ]
       ],
@@ -917,14 +1033,14 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W104AAAAAA",
-      "tag": "W-104/zip-r"
+      "tag": "W-104/zip"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           -13.375
         ],
         [
@@ -936,7 +1052,7 @@
           109.75
         ],
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           109.75
         ]
       ],
@@ -945,7 +1061,120 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "zip-r"
+      "material": "zip-sheathing"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -1.1415,
+          -13.375
+        ],
+        [
+          -0.43750000000000006,
+          -13.375
+        ],
+        [
+          -0.43750000000000006,
+          109.75
+        ],
+        [
+          -1.1415,
+          109.75
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W104AAAAAA",
+      "tag": "W-104/siding-airspace"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -1.1415,
+          -13.375
+        ],
+        [
+          -0.43750000000000006,
+          -13.375
+        ],
+        [
+          -0.43750000000000006,
+          109.75
+        ],
+        [
+          -1.1415,
+          109.75
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "air-barrier"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -1.1875,
+          -13.375
+        ],
+        [
+          -1.1415,
+          -13.375
+        ],
+        [
+          -1.1415,
+          109.75
+        ],
+        [
+          -1.1875,
+          109.75
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W104AAAAAA",
+      "tag": "W-104/cladding"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -1.1875,
+          -13.375
+        ],
+        [
+          -1.1415,
+          -13.375
+        ],
+        [
+          -1.1415,
+          109.75
+        ],
+        [
+          -1.1875,
+          109.75
+        ]
+      ],
+      "pattern": "siding",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "vinyl-lap-siding",
+      "fill": "#e6e2d6"
     },
     {
       "space": "model",
@@ -973,7 +1202,65 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "mineral-wool"
+      "material": "fiberglass-r20-kraft",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          5.51,
+          0.0
+        ],
+        [
+          5.51,
+          97.375
+        ],
+        [
+          5.5,
+          97.375
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "JPQ010GK4H",
+      "tag": "W-104S/kraft"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          5.51,
+          0.0
+        ],
+        [
+          5.51,
+          97.375
+        ],
+        [
+          5.5,
+          97.375
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kraft-facing",
+      "fill": "#b08a5a"
     },
     {
       "space": "model",
@@ -1036,7 +1323,7 @@
       "node": "polyline",
       "points": [
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           -13.375
         ],
         [
@@ -1048,7 +1335,7 @@
           109.75
         ],
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           109.75
         ]
       ],
@@ -1057,14 +1344,14 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "JPQ010GK4H",
-      "tag": "W-104S/zip-r"
+      "tag": "W-104S/zip"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           -13.375
         ],
         [
@@ -1076,7 +1363,7 @@
           109.75
         ],
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           109.75
         ]
       ],
@@ -1085,82 +1372,82 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "zip-r"
+      "material": "zip-sheathing"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          -2.0,
+          -1.1415,
           -13.375
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           -13.375
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           109.75
         ],
         [
-          -2.0,
+          -1.1415,
           109.75
         ]
       ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "JPQ010GK4H",
-      "tag": "W-104S/furring"
+      "tag": "W-104S/siding-airspace"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          -2.0,
+          -1.1415,
           -13.375
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           -13.375
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           109.75
         ],
         [
-          -2.0,
+          -1.1415,
           109.75
         ]
       ],
-      "pattern": "lumber",
+      "pattern": "membrane",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "air-barrier"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          -2.3125,
+          -1.1875,
           -13.375
         ],
         [
-          -2.0,
+          -1.1415,
           -13.375
         ],
         [
-          -2.0,
+          -1.1415,
           109.75
         ],
         [
-          -2.3125,
+          -1.1875,
           109.75
         ]
       ],
@@ -1176,19 +1463,19 @@
       "node": "hatch",
       "boundary": [
         [
-          -2.3125,
+          -1.1875,
           -13.375
         ],
         [
-          -2.0,
+          -1.1415,
           -13.375
         ],
         [
-          -2.0,
+          -1.1415,
           109.75
         ],
         [
-          -2.3125,
+          -1.1875,
           109.75
         ]
       ],
@@ -1197,14 +1484,15 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "fiber-cement"
+      "material": "vinyl-lap-siding",
+      "fill": "#e6e2d6"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          5.5,
+          5.51,
           0.0
         ],
         [
@@ -1216,7 +1504,7 @@
           97.87499999999999
         ],
         [
-          5.5,
+          5.51,
           97.87499999999999
         ]
       ],
@@ -1232,7 +1520,7 @@
       "node": "hatch",
       "boundary": [
         [
-          5.5,
+          5.51,
           0.0
         ],
         [
@@ -1244,7 +1532,7 @@
           97.87499999999999
         ],
         [
-          5.5,
+          5.51,
           97.87499999999999
         ]
       ],
@@ -1320,11 +1608,11 @@
           80.0
         ],
         [
-          171.0,
+          173.0,
           80.0
         ],
         [
-          171.0,
+          173.0,
           97.375
         ],
         [
@@ -1348,11 +1636,11 @@
           80.0
         ],
         [
-          171.0,
+          173.0,
           80.0
         ],
         [
-          171.0,
+          173.0,
           97.375
         ],
         [
@@ -1372,7 +1660,7 @@
       "node": "polyline",
       "points": [
         [
-          171.0,
+          173.0,
           0.0
         ],
         [
@@ -1384,7 +1672,7 @@
           97.375
         ],
         [
-          171.0,
+          173.0,
           97.375
         ]
       ],
@@ -1400,7 +1688,7 @@
       "node": "hatch",
       "boundary": [
         [
-          171.0,
+          173.0,
           0.0
         ],
         [
@@ -1412,7 +1700,7 @@
           97.375
         ],
         [
-          171.0,
+          173.0,
           97.375
         ]
       ],
@@ -1540,19 +1828,19 @@
       "node": "polyline",
       "points": [
         [
-          425.87500000000006,
+          425.99,
           109.75
         ],
         [
-          426.5,
+          426.49,
           109.75
         ],
         [
-          426.5,
+          426.49,
           133.75
         ],
         [
-          425.87500000000006,
+          425.99,
           133.75
         ]
       ],
@@ -1568,19 +1856,19 @@
       "node": "hatch",
       "boundary": [
         [
-          425.87500000000006,
+          425.99,
           109.75
         ],
         [
-          426.5,
+          426.49,
           109.75
         ],
         [
-          426.5,
+          426.49,
           133.75
         ],
         [
-          425.87500000000006,
+          425.99,
           133.75
         ]
       ],
@@ -1596,19 +1884,19 @@
       "node": "polyline",
       "points": [
         [
-          425.87500000000006,
+          425.99,
           181.75
         ],
         [
-          426.5,
+          426.49,
           181.75
         ],
         [
-          426.5,
+          426.49,
           205.75
         ],
         [
-          425.87500000000006,
+          425.99,
           205.75
         ]
       ],
@@ -1624,19 +1912,19 @@
       "node": "hatch",
       "boundary": [
         [
-          425.87500000000006,
+          425.99,
           181.75
         ],
         [
-          426.5,
+          426.49,
           181.75
         ],
         [
-          426.5,
+          426.49,
           205.75
         ],
         [
-          425.87500000000006,
+          425.99,
           205.75
         ]
       ],
@@ -1646,6 +1934,120 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          426.49,
+          109.75
+        ],
+        [
+          426.5,
+          109.75
+        ],
+        [
+          426.5,
+          133.75
+        ],
+        [
+          426.49,
+          133.75
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W202AAAAAA",
+      "tag": "W-202/kraft"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          426.49,
+          109.75
+        ],
+        [
+          426.5,
+          109.75
+        ],
+        [
+          426.5,
+          133.75
+        ],
+        [
+          426.49,
+          133.75
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kraft-facing",
+      "fill": "#b08a5a"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          426.49,
+          181.75
+        ],
+        [
+          426.5,
+          181.75
+        ],
+        [
+          426.5,
+          205.75
+        ],
+        [
+          426.49,
+          205.75
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W202AAAAAA",
+      "tag": "W-202/kraft"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          426.49,
+          181.75
+        ],
+        [
+          426.5,
+          181.75
+        ],
+        [
+          426.5,
+          205.75
+        ],
+        [
+          426.49,
+          205.75
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kraft-facing",
+      "fill": "#b08a5a"
     },
     {
       "space": "model",
@@ -1768,11 +2170,11 @@
           109.75
         ],
         [
-          433.5,
+          432.4375196850394,
           109.75
         ],
         [
-          433.5,
+          432.4375196850394,
           133.75
         ],
         [
@@ -1785,7 +2187,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W202AAAAAA",
-      "tag": "W-202/zip-r"
+      "tag": "W-202/zip"
     },
     {
       "space": "model",
@@ -1796,11 +2198,11 @@
           109.75
         ],
         [
-          433.5,
+          432.4375196850394,
           109.75
         ],
         [
-          433.5,
+          432.4375196850394,
           133.75
         ],
         [
@@ -1813,7 +2215,7 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "zip-r"
+      "material": "zip-sheathing"
     },
     {
       "space": "model",
@@ -1824,11 +2226,11 @@
           181.75
         ],
         [
-          433.5,
+          432.4375196850394,
           181.75
         ],
         [
-          433.5,
+          432.4375196850394,
           205.75
         ],
         [
@@ -1841,7 +2243,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W202AAAAAA",
-      "tag": "W-202/zip-r"
+      "tag": "W-202/zip"
     },
     {
       "space": "model",
@@ -1852,11 +2254,11 @@
           181.75
         ],
         [
-          433.5,
+          432.4375196850394,
           181.75
         ],
         [
-          433.5,
+          432.4375196850394,
           205.75
         ],
         [
@@ -1869,138 +2271,138 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "zip-r"
+      "material": "zip-sheathing"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          433.5,
+          432.43750000000006,
           109.75
         ],
         [
-          434.0,
+          433.1415,
           109.75
         ],
         [
-          434.0,
+          433.1415,
           133.75
         ],
         [
-          433.5,
+          432.43750000000006,
           133.75
         ]
       ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W202AAAAAA",
-      "tag": "W-202/furring"
+      "tag": "W-202/siding-airspace"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          433.5,
+          432.43750000000006,
           109.75
         ],
         [
-          434.0,
+          433.1415,
           109.75
         ],
         [
-          434.0,
+          433.1415,
           133.75
         ],
         [
-          433.5,
+          432.43750000000006,
           133.75
         ]
       ],
-      "pattern": "lumber",
+      "pattern": "membrane",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "air-barrier"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          433.5,
+          432.43750000000006,
           181.75
         ],
         [
-          434.0,
+          433.1415,
           181.75
         ],
         [
-          434.0,
+          433.1415,
           205.75
         ],
         [
-          433.5,
+          432.43750000000006,
           205.75
         ]
       ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W202AAAAAA",
-      "tag": "W-202/furring"
+      "tag": "W-202/siding-airspace"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          433.5,
+          432.43750000000006,
           181.75
         ],
         [
-          434.0,
+          433.1415,
           181.75
         ],
         [
-          434.0,
+          433.1415,
           205.75
         ],
         [
-          433.5,
+          432.43750000000006,
           205.75
         ]
       ],
-      "pattern": "lumber",
+      "pattern": "membrane",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "air-barrier"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          434.0,
+          433.1415,
           109.75
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           109.75
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           133.75
         ],
         [
-          434.0,
+          433.1415,
           133.75
         ]
       ],
@@ -2016,19 +2418,19 @@
       "node": "hatch",
       "boundary": [
         [
-          434.0,
+          433.1415,
           109.75
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           109.75
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           133.75
         ],
         [
-          434.0,
+          433.1415,
           133.75
         ]
       ],
@@ -2037,26 +2439,27 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "fiber-cement"
+      "material": "vinyl-lap-siding",
+      "fill": "#e6e2d6"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          434.0,
+          433.1415,
           181.75
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           181.75
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           205.75
         ],
         [
-          434.0,
+          433.1415,
           205.75
         ]
       ],
@@ -2072,19 +2475,19 @@
       "node": "hatch",
       "boundary": [
         [
-          434.0,
+          433.1415,
           181.75
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           181.75
         ],
         [
-          434.31250000000006,
+          433.18750000000006,
           205.75
         ],
         [
-          434.0,
+          433.1415,
           205.75
         ]
       ],
@@ -2093,7 +2496,8 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "fiber-cement"
+      "material": "vinyl-lap-siding",
+      "fill": "#e6e2d6"
     },
     {
       "space": "model",
@@ -2121,7 +2525,8 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "mineral-wool"
+      "material": "fiberglass-r20-kraft",
+      "fill": "#f3c6d0"
     },
     {
       "space": "model",
@@ -2149,18 +2554,19 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "mineral-wool"
+      "material": "fiberglass-r20-kraft",
+      "fill": "#f3c6d0"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          425.87500000000006,
+          425.99000000000007,
           109.75
         ],
         [
-          425.87500000000006,
+          425.99000000000007,
           133.75
         ]
       ],
@@ -2177,11 +2583,11 @@
       "node": "polyline",
       "points": [
         [
-          425.87500000000006,
+          425.99000000000007,
           181.75
         ],
         [
-          425.87500000000006,
+          425.99000000000007,
           205.75
         ]
       ],
@@ -2198,11 +2604,11 @@
       "node": "polyline",
       "points": [
         [
-          425.87500000000006,
+          425.99000000000007,
           133.75
         ],
         [
-          425.87500000000006,
+          425.99000000000007,
           181.75
         ]
       ],
@@ -2218,11 +2624,31 @@
       "node": "polyline",
       "points": [
         [
-          426.18750000000006,
+          426.2400000000001,
           133.75
         ],
         [
-          426.18750000000006,
+          426.2400000000001,
+          181.75
+        ]
+      ],
+      "layer": "A-GLAZ",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "W202AAAAAA",
+      "tag": "W-202-void"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          426.4950000000001,
+          133.75
+        ],
+        [
+          426.4950000000001,
           181.75
         ]
       ],
@@ -2258,11 +2684,11 @@
       "node": "polyline",
       "points": [
         [
-          432.75,
+          432.2187598425197,
           133.75
         ],
         [
-          432.75,
+          432.2187598425197,
           181.75
         ]
       ],
@@ -2278,11 +2704,11 @@
       "node": "polyline",
       "points": [
         [
-          433.75000000000006,
+          432.78950000000003,
           133.75
         ],
         [
-          433.75000000000006,
+          432.78950000000003,
           181.75
         ]
       ],
@@ -2298,11 +2724,11 @@
       "node": "polyline",
       "points": [
         [
-          434.15625000000006,
+          433.16450000000003,
           133.75
         ],
         [
-          434.15625000000006,
+          433.16450000000003,
           181.75
         ]
       ],
@@ -2318,19 +2744,19 @@
       "node": "polyline",
       "points": [
         [
-          5.5,
+          5.51,
           109.75
         ],
         [
-          6.125,
+          6.010000000000001,
           109.75
         ],
         [
-          6.125,
+          6.010000000000001,
           133.75
         ],
         [
-          5.5,
+          5.51,
           133.75
         ]
       ],
@@ -2346,19 +2772,19 @@
       "node": "hatch",
       "boundary": [
         [
-          5.5,
+          5.51,
           109.75
         ],
         [
-          6.125,
+          6.010000000000001,
           109.75
         ],
         [
-          6.125,
+          6.010000000000001,
           133.75
         ],
         [
-          5.5,
+          5.51,
           133.75
         ]
       ],
@@ -2374,19 +2800,19 @@
       "node": "polyline",
       "points": [
         [
-          5.5,
+          5.51,
           181.75
         ],
         [
-          6.125,
+          6.010000000000001,
           181.75
         ],
         [
-          6.125,
+          6.010000000000001,
           205.75
         ],
         [
-          5.5,
+          5.51,
           205.75
         ]
       ],
@@ -2402,19 +2828,19 @@
       "node": "hatch",
       "boundary": [
         [
-          5.5,
+          5.51,
           181.75
         ],
         [
-          6.125,
+          6.010000000000001,
           181.75
         ],
         [
-          6.125,
+          6.010000000000001,
           205.75
         ],
         [
-          5.5,
+          5.51,
           205.75
         ]
       ],
@@ -2424,6 +2850,120 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.5,
+          109.75
+        ],
+        [
+          5.51,
+          109.75
+        ],
+        [
+          5.51,
+          133.75
+        ],
+        [
+          5.5,
+          133.75
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W204AAAAAA",
+      "tag": "W-204/kraft"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          5.5,
+          109.75
+        ],
+        [
+          5.51,
+          109.75
+        ],
+        [
+          5.51,
+          133.75
+        ],
+        [
+          5.5,
+          133.75
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kraft-facing",
+      "fill": "#b08a5a"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.5,
+          181.75
+        ],
+        [
+          5.51,
+          181.75
+        ],
+        [
+          5.51,
+          205.75
+        ],
+        [
+          5.5,
+          205.75
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W204AAAAAA",
+      "tag": "W-204/kraft"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          5.5,
+          181.75
+        ],
+        [
+          5.51,
+          181.75
+        ],
+        [
+          5.51,
+          205.75
+        ],
+        [
+          5.5,
+          205.75
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kraft-facing",
+      "fill": "#b08a5a"
     },
     {
       "space": "model",
@@ -2542,7 +3082,7 @@
       "node": "polyline",
       "points": [
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           109.75
         ],
         [
@@ -2554,7 +3094,7 @@
           133.75
         ],
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           133.75
         ]
       ],
@@ -2563,14 +3103,14 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W204AAAAAA",
-      "tag": "W-204/zip-r"
+      "tag": "W-204/zip"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           109.75
         ],
         [
@@ -2582,7 +3122,7 @@
           133.75
         ],
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           133.75
         ]
       ],
@@ -2591,14 +3131,14 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "zip-r"
+      "material": "zip-sheathing"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           181.75
         ],
         [
@@ -2610,7 +3150,7 @@
           205.75
         ],
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           205.75
         ]
       ],
@@ -2619,14 +3159,14 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W204AAAAAA",
-      "tag": "W-204/zip-r"
+      "tag": "W-204/zip"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           181.75
         ],
         [
@@ -2638,7 +3178,7 @@
           205.75
         ],
         [
-          -1.5000000000000002,
+          -0.43748031496062995,
           205.75
         ]
       ],
@@ -2647,138 +3187,138 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "zip-r"
+      "material": "zip-sheathing"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          -2.0,
+          -1.1415,
           109.75
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           109.75
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           133.75
         ],
         [
-          -2.0,
+          -1.1415,
           133.75
         ]
       ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W204AAAAAA",
-      "tag": "W-204/furring"
+      "tag": "W-204/siding-airspace"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          -2.0,
+          -1.1415,
           109.75
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           109.75
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           133.75
         ],
         [
-          -2.0,
+          -1.1415,
           133.75
         ]
       ],
-      "pattern": "lumber",
+      "pattern": "membrane",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "air-barrier"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          -2.0,
+          -1.1415,
           181.75
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           181.75
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           205.75
         ],
         [
-          -2.0,
+          -1.1415,
           205.75
         ]
       ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "W204AAAAAA",
-      "tag": "W-204/furring"
+      "tag": "W-204/siding-airspace"
     },
     {
       "space": "model",
       "node": "hatch",
       "boundary": [
         [
-          -2.0,
+          -1.1415,
           181.75
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           181.75
         ],
         [
-          -1.5000000000000002,
+          -0.43750000000000006,
           205.75
         ],
         [
-          -2.0,
+          -1.1415,
           205.75
         ]
       ],
-      "pattern": "lumber",
+      "pattern": "membrane",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "spf"
+      "material": "air-barrier"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          -2.3125,
+          -1.1875,
           109.75
         ],
         [
-          -2.0,
+          -1.1415,
           109.75
         ],
         [
-          -2.0,
+          -1.1415,
           133.75
         ],
         [
-          -2.3125,
+          -1.1875,
           133.75
         ]
       ],
@@ -2794,19 +3334,19 @@
       "node": "hatch",
       "boundary": [
         [
-          -2.3125,
+          -1.1875,
           109.75
         ],
         [
-          -2.0,
+          -1.1415,
           109.75
         ],
         [
-          -2.0,
+          -1.1415,
           133.75
         ],
         [
-          -2.3125,
+          -1.1875,
           133.75
         ]
       ],
@@ -2815,26 +3355,27 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "fiber-cement"
+      "material": "vinyl-lap-siding",
+      "fill": "#e6e2d6"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          -2.3125,
+          -1.1875,
           181.75
         ],
         [
-          -2.0,
+          -1.1415,
           181.75
         ],
         [
-          -2.0,
+          -1.1415,
           205.75
         ],
         [
-          -2.3125,
+          -1.1875,
           205.75
         ]
       ],
@@ -2850,19 +3391,19 @@
       "node": "hatch",
       "boundary": [
         [
-          -2.3125,
+          -1.1875,
           181.75
         ],
         [
-          -2.0,
+          -1.1415,
           181.75
         ],
         [
-          -2.0,
+          -1.1415,
           205.75
         ],
         [
-          -2.3125,
+          -1.1875,
           205.75
         ]
       ],
@@ -2871,7 +3412,8 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "fiber-cement"
+      "material": "vinyl-lap-siding",
+      "fill": "#e6e2d6"
     },
     {
       "space": "model",
@@ -2899,7 +3441,8 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "mineral-wool"
+      "material": "fiberglass-r20-kraft",
+      "fill": "#f3c6d0"
     },
     {
       "space": "model",
@@ -2927,18 +3470,19 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "mineral-wool"
+      "material": "fiberglass-r20-kraft",
+      "fill": "#f3c6d0"
     },
     {
       "space": "model",
       "node": "polyline",
       "points": [
         [
-          6.125,
+          6.01,
           109.75
         ],
         [
-          6.125,
+          6.01,
           133.75
         ]
       ],
@@ -2955,11 +3499,11 @@
       "node": "polyline",
       "points": [
         [
-          6.125,
+          6.01,
           181.75
         ],
         [
-          6.125,
+          6.01,
           205.75
         ]
       ],
@@ -2976,11 +3520,11 @@
       "node": "polyline",
       "points": [
         [
-          6.125,
+          6.01,
           133.75
         ],
         [
-          6.125,
+          6.01,
           181.75
         ]
       ],
@@ -2996,11 +3540,31 @@
       "node": "polyline",
       "points": [
         [
-          5.812499999999999,
+          5.76,
           133.75
         ],
         [
-          5.812499999999999,
+          5.76,
+          181.75
+        ]
+      ],
+      "layer": "A-GLAZ",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "W204AAAAAA",
+      "tag": "W-204-void"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.504999999999999,
+          133.75
+        ],
+        [
+          5.504999999999999,
           181.75
         ]
       ],
@@ -3036,11 +3600,11 @@
       "node": "polyline",
       "points": [
         [
-          -0.7500000000000001,
+          -0.21874015748031497,
           133.75
         ],
         [
-          -0.7500000000000001,
+          -0.21874015748031497,
           181.75
         ]
       ],
@@ -3056,11 +3620,11 @@
       "node": "polyline",
       "points": [
         [
-          -1.7499999999999996,
+          -0.7894999999999999,
           133.75
         ],
         [
-          -1.7499999999999996,
+          -0.7894999999999999,
           181.75
         ]
       ],
@@ -3076,11 +3640,11 @@
       "node": "polyline",
       "points": [
         [
-          -2.156249999999999,
+          -1.1645,
           133.75
         ],
         [
-          -2.156249999999999,
+          -1.1645,
           181.75
         ]
       ],
@@ -4225,177 +4789,6 @@
       "node": "polyline",
       "points": [
         [
-          433.5,
-          -13.375
-        ],
-        [
-          434.0,
-          -13.375
-        ],
-        [
-          434.0,
-          -11.375
-        ],
-        [
-          433.5,
-          -11.375
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "W102AAAAAA-bugscreen",
-      "tag": "W-102-BUGSCREEN"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          433.5,
-          -13.375
-        ],
-        [
-          434.0,
-          -13.375
-        ],
-        [
-          434.0,
-          -11.375
-        ],
-        [
-          433.5,
-          -11.375
-        ]
-      ],
-      "pattern": "perforated-aluminum-insect-closure",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "perforated-aluminum-insect-closure",
-      "fill": "#b6bac0"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -2.0,
-          -13.375
-        ],
-        [
-          -1.5000000000000002,
-          -13.375
-        ],
-        [
-          -1.5000000000000002,
-          -11.375
-        ],
-        [
-          -2.0,
-          -11.375
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "W104AAAAAA-bugscreen",
-      "tag": "W-104-BUGSCREEN"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          -2.0,
-          -13.375
-        ],
-        [
-          -1.5000000000000002,
-          -13.375
-        ],
-        [
-          -1.5000000000000002,
-          -11.375
-        ],
-        [
-          -2.0,
-          -11.375
-        ]
-      ],
-      "pattern": "perforated-aluminum-insect-closure",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "perforated-aluminum-insect-closure",
-      "fill": "#b6bac0"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -2.0,
-          -13.375
-        ],
-        [
-          -1.5000000000000002,
-          -13.375
-        ],
-        [
-          -1.5000000000000002,
-          -11.375
-        ],
-        [
-          -2.0,
-          -11.375
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "JPQ010GK4H-bugscreen",
-      "tag": "W-104S-BUGSCREEN"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          -2.0,
-          -13.375
-        ],
-        [
-          -1.5000000000000002,
-          -13.375
-        ],
-        [
-          -1.5000000000000002,
-          -11.375
-        ],
-        [
-          -2.0,
-          -11.375
-        ]
-      ],
-      "pattern": "perforated-aluminum-insect-closure",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "perforated-aluminum-insect-closure",
-      "fill": "#b6bac0"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
           8.0,
           -12.375
         ],
@@ -4568,11 +4961,11 @@
           97.37499999999999
         ],
         [
-          425.87500000000006,
+          425.99,
           97.37499999999999
         ],
         [
-          425.87500000000006,
+          425.99,
           97.87499999999999
         ],
         [
@@ -4596,11 +4989,11 @@
           97.37499999999999
         ],
         [
-          425.87500000000006,
+          425.99,
           97.37499999999999
         ],
         [
-          425.87500000000006,
+          425.99,
           97.87499999999999
         ],
         [
@@ -4621,19 +5014,19 @@
       "points": [
         [
           1.5748031496062993,
-          180.85499999999996
+          180.98000000000002
         ],
         [
-          6.125,
-          180.85499999999996
+          6.010000000000001,
+          180.98000000000002
         ],
         [
-          6.125,
-          181.48
+          6.010000000000001,
+          181.48000000000002
         ],
         [
           1.5748031496062993,
-          181.48
+          181.48000000000002
         ]
       ],
       "layer": "A-WALL-FINI",
@@ -4649,19 +5042,19 @@
       "boundary": [
         [
           1.5748031496062993,
-          180.85499999999996
+          180.98000000000002
         ],
         [
-          6.125,
-          180.85499999999996
+          6.010000000000001,
+          180.98000000000002
         ],
         [
-          6.125,
-          181.48
+          6.010000000000001,
+          181.48000000000002
         ],
         [
           1.5748031496062993,
-          181.48
+          181.48000000000002
         ]
       ],
       "pattern": "gwb",
@@ -4676,20 +5069,20 @@
       "node": "polyline",
       "points": [
         [
-          425.87500000000006,
-          180.85499999999996
+          425.99,
+          180.98000000000002
         ],
         [
           430.4251968503937,
-          180.85499999999996
+          180.98000000000002
         ],
         [
           430.4251968503937,
-          181.48
+          181.48000000000002
         ],
         [
-          425.87500000000006,
-          181.48
+          425.99,
+          181.48000000000002
         ]
       ],
       "layer": "A-WALL-FINI",
@@ -4704,20 +5097,20 @@
       "node": "hatch",
       "boundary": [
         [
-          425.87500000000006,
-          180.85499999999996
+          425.99,
+          180.98000000000002
         ],
         [
           430.4251968503937,
-          180.85499999999996
+          180.98000000000002
         ],
         [
           430.4251968503937,
-          181.48
+          181.48000000000002
         ],
         [
-          425.87500000000006,
-          181.48
+          425.99,
+          181.48000000000002
         ]
       ],
       "pattern": "gwb",
@@ -4726,6 +5119,474 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          432.4614,
+          -13.375
+        ],
+        [
+          432.4614,
+          -11.2328125
+        ],
+        [
+          432.4614,
+          -11.125000000000002
+        ],
+        [
+          432.4386452083334,
+          -11.125000000000002
+        ],
+        [
+          432.43750000000006,
+          -11.125000000000002
+        ],
+        [
+          432.43750000000006,
+          -13.289942291666668
+        ],
+        [
+          432.43750000000006,
+          -13.3989
+        ],
+        [
+          432.84004083333343,
+          -13.3989
+        ],
+        [
+          432.86030000000005,
+          -13.3989
+        ],
+        [
+          432.86030000000005,
+          -12.900103541666667
+        ],
+        [
+          432.86030000000005,
+          -12.875000000000002
+        ],
+        [
+          432.8375452083334,
+          -12.875000000000002
+        ],
+        [
+          432.8364,
+          -12.875000000000002
+        ],
+        [
+          432.8364,
+          -13.351041666666667
+        ],
+        [
+          432.8364,
+          -13.375
+        ],
+        [
+          432.47936875000005,
+          -13.375
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W102AAAAAA-trim-w-102-base-s1-1",
+      "tag": "TRIM-W-102-BASE-S1-2"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.4613999999999999,
+          -13.374998767545359
+        ],
+        [
+          -0.4613999999999999,
+          -11.125000000000002
+        ],
+        [
+          -0.4374999999999999,
+          -11.125000000000002
+        ],
+        [
+          -0.4374999999999999,
+          -13.3989
+        ],
+        [
+          -0.8602999999999998,
+          -13.3989
+        ],
+        [
+          -0.8602999999999998,
+          -12.875000000000002
+        ],
+        [
+          -0.8363999999999998,
+          -12.875000000000002
+        ],
+        [
+          -0.8363999999999998,
+          -13.375
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W104AAAAAA-trim-w-104-base-s1-1",
+      "tag": "TRIM-W-104-BASE-S1-2"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.4613999999999999,
+          -13.375
+        ],
+        [
+          -0.4613999999999999,
+          -11.12500005905512
+        ],
+        [
+          -0.4375000006272965,
+          -11.125000000000002
+        ],
+        [
+          -0.4374999999999999,
+          -13.398899940317586
+        ],
+        [
+          -0.860299988902887,
+          -13.3989
+        ],
+        [
+          -0.8602999999999998,
+          -12.875000013750658
+        ],
+        [
+          -0.8364000006272965,
+          -12.875000000000002
+        ],
+        [
+          -0.8363999999999998,
+          -13.374999986876642
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "JPQ010GK4H-trim-w-104s-base-s1-0",
+      "tag": "TRIM-W-104S-BASE-S1-1"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          432.43750000000006,
+          181.75
+        ],
+        [
+          432.43750000000006,
+          182.68897637795277
+        ],
+        [
+          432.43750000000006,
+          183.25
+        ],
+        [
+          432.42253897637795,
+          183.25
+        ],
+        [
+          432.41360000000003,
+          183.25
+        ],
+        [
+          432.41360000000003,
+          182.29606259842518
+        ],
+        [
+          432.41360000000003,
+          181.72609999999997
+        ],
+        [
+          432.9912582677166,
+          181.72609999999997
+        ],
+        [
+          433.3364000000001,
+          181.72609999999997
+        ],
+        [
+          433.3364000000001,
+          182.13230118110235
+        ],
+        [
+          433.3364000000001,
+          182.375
+        ],
+        [
+          433.321438976378,
+          182.375
+        ],
+        [
+          433.31250000000006,
+          182.375
+        ],
+        [
+          433.31250000000006,
+          181.98375984251967
+        ],
+        [
+          433.31250000000006,
+          181.75
+        ],
+        [
+          432.76476377952764,
+          181.75
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W202AAAAAA-win-204-trim-head-0",
+      "tag": "WIN-204-TRIM-HEAD-1"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          432.43750000000006,
+          133.75
+        ],
+        [
+          432.43750000000006,
+          132.95833333333331
+        ],
+        [
+          432.43750000000006,
+          132.49999999999997
+        ],
+        [
+          432.4526366666667,
+          132.49999999999997
+        ],
+        [
+          432.4614,
+          132.49999999999997
+        ],
+        [
+          432.4614,
+          133.27652999999998
+        ],
+        [
+          432.4614,
+          133.72609999999997
+        ],
+        [
+          432.9061266666667,
+          133.72609999999997
+        ],
+        [
+          433.16360000000003,
+          133.72609999999997
+        ],
+        [
+          433.16360000000003,
+          133.42457
+        ],
+        [
+          433.16360000000003,
+          133.25
+        ],
+        [
+          433.17873666666674,
+          133.25
+        ],
+        [
+          433.18750000000006,
+          133.25
+        ],
+        [
+          433.18750000000006,
+          133.56666666666666
+        ],
+        [
+          433.18750000000006,
+          133.75
+        ],
+        [
+          432.71250000000003,
+          133.75
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W202AAAAAA-win-204-trim-sill-0",
+      "tag": "WIN-204-TRIM-SILL-1"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.4374999999999999,
+          181.75
+        ],
+        [
+          -0.4374999999999999,
+          182.68897637795277
+        ],
+        [
+          -0.4374999999999999,
+          183.25
+        ],
+        [
+          -0.4225389763779527,
+          183.25
+        ],
+        [
+          -0.4135999999999999,
+          183.25
+        ],
+        [
+          -0.4135999999999999,
+          182.29606259842518
+        ],
+        [
+          -0.4135999999999999,
+          181.72609999999997
+        ],
+        [
+          -0.9912582677165355,
+          181.72609999999997
+        ],
+        [
+          -1.3364,
+          181.72609999999997
+        ],
+        [
+          -1.3364,
+          182.13230118110235
+        ],
+        [
+          -1.3364,
+          182.375
+        ],
+        [
+          -1.3214389763779524,
+          182.375
+        ],
+        [
+          -1.3124999999999998,
+          182.375
+        ],
+        [
+          -1.3124999999999998,
+          181.98375984251967
+        ],
+        [
+          -1.3124999999999998,
+          181.75
+        ],
+        [
+          -0.7647637795275587,
+          181.75
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W204AAAAAA-win-201-trim-head-0",
+      "tag": "WIN-201-TRIM-HEAD-1"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.4374999999999999,
+          133.75
+        ],
+        [
+          -0.4374999999999999,
+          132.95833333333331
+        ],
+        [
+          -0.4374999999999999,
+          132.49999999999997
+        ],
+        [
+          -0.4526366666666665,
+          132.49999999999997
+        ],
+        [
+          -0.4613999999999999,
+          132.49999999999997
+        ],
+        [
+          -0.4613999999999999,
+          133.27652999999998
+        ],
+        [
+          -0.4613999999999999,
+          133.72609999999997
+        ],
+        [
+          -0.9061266666666665,
+          133.72609999999997
+        ],
+        [
+          -1.1636,
+          133.72609999999997
+        ],
+        [
+          -1.1636,
+          133.42457
+        ],
+        [
+          -1.1636,
+          133.25
+        ],
+        [
+          -1.1787366666666665,
+          133.25
+        ],
+        [
+          -1.1874999999999998,
+          133.25
+        ],
+        [
+          -1.1874999999999998,
+          133.56666666666666
+        ],
+        [
+          -1.1874999999999998,
+          133.75
+        ],
+        [
+          -0.7125,
+          133.75
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W204AAAAAA-win-201-trim-sill-0",
+      "tag": "WIN-201-TRIM-SILL-1"
     },
     {
       "space": "model",
@@ -15790,7 +16651,7 @@
       "space": "model",
       "node": "text",
       "anchor": [
-        360.9375,
+        360.995,
         24.75
       ],
       "content": "Kitchen",
@@ -15806,7 +16667,7 @@
       "space": "model",
       "node": "text",
       "anchor": [
-        360.9375,
+        360.995,
         12.083333333333332
       ],
       "content": "CLG 8'-0 5/8\"",
@@ -15822,7 +16683,7 @@
       "space": "model",
       "node": "text",
       "anchor": [
-        69.875,
+        69.81750000000001,
         135.0
       ],
       "content": "Bed2",
@@ -15838,7 +16699,7 @@
       "space": "model",
       "node": "text",
       "anchor": [
-        372.5625,
+        372.62000000000006,
         135.0
       ],
       "content": "Bed3",
@@ -15872,20 +16733,20 @@
       "anchor": {
         "kind": "point",
         "xy": [
-          -2.3125,
+          -1.1875,
           48.1875
         ],
-        "name": "HOUSE_WALL_2X6_WITH_ZIPR"
+        "name": "HOUSE_WALL_2X6_ZIP_VINYL"
       },
       "at": [
         -20.029999999999998,
         48.1875
       ],
       "to": [
-        -2.3125,
+        -1.1875,
         48.1875
       ],
-      "text": "HOUSE_WALL_2X6_WITH_ZIPR",
+      "text": "HOUSE_WALL_2X6_ZIP_VINYL",
       "height": 6.222222222222221,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
