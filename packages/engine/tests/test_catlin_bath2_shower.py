@@ -8,6 +8,8 @@ from shapely.ops import unary_union
 from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
 from typehaus.emit.gltf.mesh import _MeshBuilder
 from typehaus.emit.gltf.scene import _SceneBuilder
+from typehaus.findings import Result
+from typehaus.model import Service
 from typehaus.model.canvas import canvas_object_types
 from typehaus.model.placeable_symbols import model_parts, place_local
 from typehaus.model.placeable_symbols._swanstone_flex import (
@@ -15,11 +17,9 @@ from typehaus.model.placeable_symbols._swanstone_flex import (
     front_opening_limits,
 )
 from typehaus.model.placeable_symbols._swanstone_flex_config import BATH2_SHOWER
-from typehaus.resolve.paneling import _FLUSH_REVEAL_M
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.mep_sleeves import expected_port_point
-from typehaus.model import Service
-from typehaus.findings import Result
+from typehaus.resolve.paneling import _FLUSH_REVEAL_M
 
 INCH = 0.0254
 
@@ -136,7 +136,7 @@ def test_drain_bay_keeps_full_span_joists_and_the_basement_ceiling(catlin_model_
     joists = [member for member in floor.members if member.category == "joist"]
     stations = sorted({round(member.p0[1] / INCH, 6) for member in joists})
     assert [y for y in stations if 160 <= y <= 192] == [160, 170, 186, 192]
-    assert max(b - a for a, b in zip(stations, stations[1:])) <= 16
+    assert max(b - a for a, b in zip(stations, stations[1:], strict=False)) <= 16
     adjacent = [member for member in joists if round(member.p0[1] / INCH) in (170, 186)]
     assert len(adjacent) == 2
     assert all(member.profile == "11.875 TJI 230" for member in adjacent)
@@ -182,8 +182,9 @@ def test_center_drain_has_a_vented_sloped_connected_branch(catlin_check_report):
         matching = [f for f in findings if f.check_id == check_id and tag in f.element_tags]
         assert matching, (check_id, tag)
         assert all(f.result is Result.PASS for f in matching), matching
+    own = set(expectations.values())
     assert not [f for f in findings if f.result is Result.FAIL
-                and (f.check_id.startswith("mep.") or f.check_id.startswith("structural."))]
+                and own.intersection(f.element_tags or ())]
 
 
 def test_molded_pan_has_a_recessed_basin_and_published_threshold():

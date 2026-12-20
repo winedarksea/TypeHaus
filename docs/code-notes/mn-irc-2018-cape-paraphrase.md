@@ -67,10 +67,12 @@ attics, crawls or equipment. Graded by the existing stair checks.
 ## R702.7 vapour retarder — 1309.0702 (replaced)
 
 In CZ 6 and 7, frame walls need a Class I or II retarder on the interior side. A Class II
-retarder counts **only if the construction documents specify it**. The amendment rewrites R702.7 as those two
-sentences and says nothing of its subsections (the IRC Class III table), so the check reads
-the rewritten section only. Planned:
-`code.MN_1309_0702_vapor_retarder` (P2). A kraft facing is Class II, so the wall needs the
+retarder counts **only if the construction documents specify it**. The amendment rewrites
+R702.7's two sentences only. R702.7.1 and its Class III table survive (MN Residential Code
+2020 as integrated, read 2026-12-19): a Class III warm side (latex paint) is allowed where the
+table's continuous insulation is met. In CZ 6 that is about R-7.5 over a 2x4 or R-11.25 over a
+2x6, and cavity spray foam at a low enough permeance may count. Graded by
+`code.MN_1309_0702_vapor_retarder`. A kraft facing is Class II, so a wall without ci needs the
 drawing note.
 
 ## R703 exterior covering — 1309.0703 (R703.2, R703.4 amended)

@@ -15,6 +15,7 @@ from typehaus import (
 )
 from library import (
     CONCRETE_BEARING,
+    PAINT_FINISH,
     STUD_BEARING,
 )
 from ..framing_standards import WALL_SHEATHING_NAILING
@@ -142,6 +143,7 @@ SAUNA_LINER_ON_GARDEN_CURB = Assembly(
 GARDEN_FRAMED_2X6 = Assembly(
     tag="GARDEN_FRAMED_2X6",
     layers=(
+        PAINT_FINISH,  # the Class III film R702.7.1 credits over the 4" XPS
         Layer(name="gwb-a", material_ref="gwb", thickness=inch(0.5),
               function=LayerFunction.FINISH),
         _GARDEN_FRAMED_STUD,
@@ -158,7 +160,7 @@ SAUNA_LINER_ON_GARDEN_FRAMED = Assembly(
     tag="SAUNA_LINER_ON_GARDEN_FRAMED",
     variant_of="GARDEN_FRAMED_2X6",
     substitute=(
-        Substitution(span=layers("gwb-a", "gwb-a"), replacement=_SAUNA_LINER),
+        Substitution(span=layers("paint", "gwb-a"), replacement=_SAUNA_LINER),
     ),
     source="catlin basement sauna south wall (W-B-S2-FR), framed 2026-08-28: the sauna liner over GARDEN_FRAMED_2X6's studs and outboard tail",
 )

@@ -13,7 +13,9 @@ from typehaus.library.assemblies.exterior_vinyl import (
     HOUSE_WALL_2X4_CI_VINYL,
     HOUSE_WALL_2X6_ZIP_VINYL,
 )
-from typehaus.quantities import M_PER_IN
+from typehaus.model.assembly import Layer
+from typehaus.model.enums import LayerFunction
+from typehaus.quantities import M_PER_IN, inch
 
 
 @pytest.fixture(scope="module")
@@ -53,6 +55,31 @@ def test_vapor_retarder_wants_a_specified_class_ii(starter_model):
         HOUSE_WALL_2X6_ZIP_VINYL.layers[0].model_copy(update={"control": set()}),
         *HOUSE_WALL_2X6_ZIP_VINYL.layers[1:])})
     assert retarder_verdict(unnamed, library)[0] == "fail"  # Class II not on the drawings
+    # R702.7.1: paint over a 2x6 with 4" ccSPF outboard (R-26 >= R-11.25 in zone 6).
+    foam = Layer(name="ci", material_ref="closed-cell-spray-foam", thickness=inch(4.0),
+                 function=LayerFunction.INSULATION)
+    zip_at = next(i for i, layer in enumerate(bare.layers) if layer.name == "zip")
+    ci = bare.model_copy(update={"layers": (
+        *bare.layers[:zip_at + 1], foam, *bare.layers[zip_at + 1:])})
+    verdict, said = retarder_verdict(ci, library)
+    assert verdict == "pass" and "R702.7.1" in said and "R-11.25" in said
+    thin = ci.model_copy(update={"layers": tuple(
+        layer.model_copy(update={"thickness": inch(1.5)}) if layer.name == "ci" else layer
+        for layer in ci.layers)})
+    assert retarder_verdict(thin, library)[0] == "fail"  # R-9.75 < R-11.25
+    deep = ci.model_copy(update={"layers": tuple(
+        layer.model_copy(update={"thickness": inch(7.25)}) if layer.framing else layer
+        for layer in ci.layers)})
+    assert retarder_verdict(deep, library)[0] == "unknown"  # no 2x8 row in the Table
+    # An unrated liner does not hide a Class I membrane behind it.
+    liner = (Layer(name="pvc", material_ref="pvc-panel", thickness=inch(0.5),
+                   function=LayerFunction.FINISH),
+             Layer(name="membrane", material_ref="humid-room-membrane", thickness=inch(0.04),
+                   function=LayerFunction.MEMBRANE))
+    lined = bare.model_copy(update={"default_lining": (), "layers": (*liner, *bare.layers)})
+    assert retarder_verdict(lined, library)[0] == "pass"
+    unlined = lined.model_copy(update={"layers": (liner[0], *bare.layers)})
+    assert retarder_verdict(unlined, library)[0] == "unknown"
 
 
 def test_siding_nail_reach(starter_model):

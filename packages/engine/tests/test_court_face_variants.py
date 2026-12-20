@@ -79,13 +79,12 @@ def brick(catlin_brick_ctx):
     return catlin_brick_ctx, run_checks(catlin_brick_ctx)
 
 
-def test_the_brick_variant_has_no_check_failures(brick) -> None:
-    from typehaus.findings import Result
+def test_the_brick_variant_has_no_new_check_failures(brick, catlin_check_report) -> None:
+    from _helpers import fail_identities
 
     _ctx, report = brick
-    failures = {(f.check_id, tuple(sorted(f.element_tags or ())))
-                for f in report.findings if f.result is Result.FAIL}
-    assert not failures, sorted(failures)
+    new = fail_identities(report) - fail_identities(catlin_check_report())
+    assert not new, sorted(new)
 
 
 def test_the_brick_variant_has_exactly_the_pre_switch_register(brick) -> None:

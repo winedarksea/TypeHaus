@@ -253,8 +253,9 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
     # W-S-CH-W (-1 each); W-M-MECH-E 3 -> 1 (north LSL rim and ERV-chase trimmer dropped).
     # 91/180 -> 93/178 (2026-11-28, suite tub option R): W-S-SBF and its two blocked bays are
     # gone; W-S-STE, the tub's west end, runs north-south and crosses FS-ATTIC's y=240"/256".
+    # 93 -> 94 (2026-12-19): W-B-CL-E crosses FS-M-STAIR's new joist line at y=268".
     assert counts == {
-        "partition top plate, perpendicular framing above": 93,
+        "partition top plate, perpendicular framing above": 94,
         "partition top plate, under a parallel member": 20,
         "partition top plate, blocking between parallel members": 178,
     }

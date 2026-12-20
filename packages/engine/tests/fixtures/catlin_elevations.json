@@ -35428,7 +35428,19 @@
 8,
 "80db91a70531"
 ],
+"geometry/CMFS04AAAA::framing/member:joist-0-x00-0": [
+-0.301625,
+0.0,
+8,
+"80db91a70531"
+],
 "geometry/CMFS04AAAA::framing/member:sister-0-0": [
+-0.301625,
+0.0,
+8,
+"80db91a70531"
+],
+"geometry/CMFS04AAAA::framing/member:sister-1-0": [
 -0.301625,
 0.0,
 8,
@@ -100511,7 +100523,19 @@
 2,
 "07a4d7ea6917"
 ],
+"member/CMFS04AAAA/joist-0-x00-0": [
+-0.301625,
+0.0,
+2,
+"07a4d7ea6917"
+],
 "member/CMFS04AAAA/sister-0-0": [
+-0.301625,
+0.0,
+2,
+"07a4d7ea6917"
+],
+"member/CMFS04AAAA/sister-1-0": [
 -0.301625,
 0.0,
 2,

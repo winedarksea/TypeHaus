@@ -178,7 +178,7 @@ CONSTRUCTION_RULES = [
     #
     # It is a ConstructionRule and not just a Transition because a Transition documents and
     # cannot bill (#45): TR-CATLIN-PLANT-RIM draws the detail, this puts the foam in the
-    # takeoff. 3" is the specified depth — deep enough to be the retarder (about 0.53 perm)
+    # takeoff. 3" is the specified depth — deep enough to be the retarder (about 0.54 perm)
     # rather than only the air seal.
     #
     # `scope_ref` because which rooms are run wet is a room decision, not a property of the
@@ -186,6 +186,7 @@ CONSTRUCTION_RULES = [
     ConstructionRule(
         tag="CR-PLANT-RIM-FOAM",
         applies_to="wall:rim_cavity_foam",
+        material_ref="enverge-onepass-hfo",
         kind="blocking",
         dimension=inch(3.0),
         takeoff_category="rim-spray-foam",

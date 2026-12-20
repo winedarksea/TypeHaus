@@ -166,3 +166,11 @@ def assert_wire_mesh(wire, positions, triangles) -> None:
     for got, want in zip(decoded["positions"], positions, strict=True):
         assert all(abs(g - w) <= half for g, w in zip(got, want, strict=True)), (got, want)
 
+
+
+def fail_identities(report) -> set[tuple[str, tuple[str, ...]]]:
+    """``(check_id, sorted subjects)`` of every FAIL, the key for "no new FAILs"."""
+    from typehaus.findings import Result
+
+    return {(f.check_id, tuple(sorted(f.element_tags or ())))
+            for f in report.findings if f.result is Result.FAIL}

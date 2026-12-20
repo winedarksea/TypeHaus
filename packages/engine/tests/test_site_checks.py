@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import copy
 
-
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import Tier
 
@@ -47,11 +46,11 @@ def test_catlin_foundation_grading_wants_6in_within_10ft(catlin_model):
     from typehaus.model.site import SpotElevation
     from typehaus.quantities import ft, inch, pt
 
-    # R401.3 is 6" of fall within 10'. The garage's west spot shows 3" at 4.5' and no spot
-    # beside it reaches 6", so the 6" point is unspotted; spotting it ~9' out passes.
+    # R401.3 is 6" of fall within 10'. The garage's west spot shows 3" at 4.5'; no spot beside
+    # it reaches 6", but RG-W-BASIN's floor, 15" down at 8.75', is grade on that stretch.
     report = run_from_model(catlin_model, [], tier=Tier.CODE, only="code.R401_3_grading")
     [finding] = [f for f in report.findings if f.check_id == "code.R401_3_grading"]
-    assert finding.result.value == "unknown" and "(1.5', 55.0')" in finding.message
+    assert finding.result.value == "pass" and "RG-W-BASIN" in finding.message
     site = catlin_model.plan.project.site
     spot = SpotElevation(position=pt(ft(-3), ft(55)), elevation=site.grade - inch(6))
     model = _model_with_site(catlin_model, spot_elevations=(*site.spot_elevations, spot))
@@ -59,6 +58,17 @@ def test_catlin_foundation_grading_wants_6in_within_10ft(catlin_model):
     matched = [f for f in report.findings if f.check_id == "code.R401_3_grading"]
     assert matched and all(f.result.value == "pass" for f in matched)
     assert all(f.code_ref == "R401.3" for f in matched)
+
+
+def test_a_basin_floor_is_evidence_for_its_stretch_only():
+    from typehaus.checks.code.mn_residential.lot_drainage import Station, verdict
+
+    spot = Station((0.0, 1.37), 0, (0.0, 0.0), (0.0, 1.0), 1.37, 0.076, None)
+    basin = Station((0.3, 2.67), 0, (0.3, 0.0), (0.0, 1.0), 2.67, 0.38, None, "RG-X")
+    assert verdict(spot, [spot]) == "unspotted"
+    assert verdict(spot, [spot, basin]) == "fall"
+    far = Station((9.0, 2.67), 0, (9.0, 0.0), (0.0, 1.0), 2.67, 0.38, None, "RG-X")
+    assert verdict(spot, [spot, far]) == "unspotted"  # another stretch proves nothing here
 
 
 def test_grading_fails_when_grade_rises_toward_foundation(catlin_model):

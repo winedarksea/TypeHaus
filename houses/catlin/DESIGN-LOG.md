@@ -2481,6 +2481,15 @@ not publish.
 
 ## Bearing lines and floor decks
 
+### Doubled joist under W-M-HS3/HS4 (2026-12-19)
+
+W-S-SN3 went BEARING (decision 22), so ~240 plf plus `BM-S-BATH-E`'s 570 lb point comes down
+onto HS3/HS4. Those walls stood mid-bay on FS-M-STAIR's TJIs (lines 261 3/8" and 277 3/8",
+stud band 267 1/4"-270 3/4"), so R502.4's doubled joists were missing. Fix: `extra_lines=268"`
+plus a 2-ply `JoistReinforcement` with `at` y=269", so the sister lands north at 270 5/16" and
+both plies stand in the band. Blocking was left off: R502.4 asks only for doubled joists, and the
+bays carry bath2 services. Bays are now 6 5/8" and 9 3/8", inside the 6" `floor_lines` minimum.
+
 ### The firebox got a pocket, and the pocket got the engine a blind `RoughOpening` (2026-09-20)
 
 Three things were wrong with `EQ-M-FIREPLACE` and one of them caused the other two. It was
@@ -7011,6 +7020,11 @@ closes the roof flash's 5"-beyond-E84 question for this product. Heatlok High Li
 SealTite PRO HFO stay qualifying substitutes, each reopening a Minn. R. 1300.0110 request.
 `notes/outie_window_truss_detail.md` still cites ESR-4073 §4.4.2 for the no-backing point:
 it is byte-pinned drawing content, still true of that product, and left for a drawing pass.
+
+**2026-12-19, rim foam.** `CR-PLANT-RIM-FOAM` now names `enverge-onepass-hfo`
+(`plan/spray_foam_materials.py`, figures from ER-859 rev. 2026-01-21). 3" at 2.0 pcf, FSI <=25 /
+SDI <=450 at up to 4" (§3.2.3), so `code.R316_5_11_rim_foam` went from UNKNOWN to PASS. The
+wall and roof ccSPF layers still read the generic `closed-cell-spray-foam`.
 
 
 ### Main powder-room entry and verified TOTO projection — 2026-10-21

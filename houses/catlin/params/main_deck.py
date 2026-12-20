@@ -373,6 +373,9 @@ STAIR_FLOOR = FloorSystem(
     uid="CMFS04AAAA", tag="FS-M-STAIR",
     joists=JoistSpec(member=_JOIST, spacing=_JOIST_OC, direction="x",
                      bearing_refs=("W-B-STR3B", "W-B-STR3", "W-B-STR", "W-B-CN"),
+                     # W-M-HS3/HS4 (BEARING, decision 22) stand mid-bay on stud band
+                     # y 267.25"-270.75": a line at 268" and its sister (below) both land in it.
+                     extra_lines=(inch(268),),
                      # The gable-end edge line is a 1 1/4" LSL rim board (owner, 2026-11-18).
                      edge_rims=("hi",), end_bearing=(("W-B-CN", _JOIST_BEARING),)),
     subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=_SUBFLOOR,
@@ -389,7 +392,12 @@ STAIR_FLOOR = FloorSystem(
         extent=(inch(120), inch(215.25)),
         source="third ply of FO-M-STAIR's north trimmer pack, laid against the LSL rim: the wall-top "
                "restraint of W-B-N2 as a flat beam; Microllam 2.0E, ESR-1387 plank orientation",
-        fastening=PlyFastening(fastener="screw", rows=2, spacing=inch(19.2), faces="one")),),
+        fastening=PlyFastening(fastener="screw", rows=2, spacing=inch(19.2), faces="one")),
+        # R502.4: a bearing wall parallel to the joists stands on doubled joists. The sister
+        # goes north of the 268" line, toward `at`, so the pair straddles the wall.
+        JoistReinforcement(
+            at=pt(inch(168), inch(269)), plies=2, blocking=False,
+            source="W-M-HS3/HS4 bearing partition over FS-M-STAIR (IRC R502.4)"),),
     outline=_rect(_STR_X, _MECH_Y, _CENTRE_X, _HOUSE),
     openings=("FO-M-STAIR",),
     source="catlin main floor, over the stair shaft — same joists as FS-M-WEST, spanning "

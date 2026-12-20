@@ -366,7 +366,9 @@ def foundation_grading(ctx: CheckContext) -> list[Finding]:
         return [_unknown("code.R401_3_grading",
                          "no spot elevations within 10' of the building foundation",
                          (), "R401.3")]
-    graded = [(spot, lot_drainage.verdict(spot, spots)) for spot in spots]
+    # A rain-garden floor within 10' is grade too: evidence for its stretch, never graded.
+    basins = lot_drainage.basin_stations(ctx.plan, enclosures)
+    graded = [(spot, lot_drainage.verdict(spot, spots + basins)) for spot in spots]
 
     def where(spot) -> str:
         x, y = (c / 0.3048 for c in spot.xy)
@@ -387,6 +389,9 @@ def foundation_grading(ctx: CheckContext) -> list[Finding]:
     excepted = sum(1 for _, v in graded if v == "exception")
     tail = (f"; {excepted} by the exception's 5% to a lot line within 10'" if excepted
             else "")
+    cited = lot_drainage.cited_basins(graded, spots, basins)
+    if cited:
+        tail += f"; the floor of {' and '.join(cited)} read as grade"
     return [_pass("code.R401_3_grading",
                   f"grade falls 6\" within the first 10' of the foundation at all "
                   f"{len(spots)} station(s) or the stretch they lie on{tail}", "R401.3")]

@@ -4,6 +4,8 @@ A spot within 10' showing 6" of fall proves it for its stretch of wall; a nearer
 stretch is a point on the way down. Where the lot line stands within 10' of the wall, the
 exception's drains or swales govern and a 5% (6" per 10') pitch to the line is read as one.
 A stretch spotted only short of 6", on pace for it, is UNKNOWN: the 6" point is not spotted.
+A rain-garden floor within 10' is finished grade too (``basin_stations``): evidence for the
+stretch it lies on, never a station graded in its own right.
 """
 
 from __future__ import annotations
@@ -12,8 +14,11 @@ from dataclasses import dataclass
 from math import hypot
 
 from shapely.geometry import Point, Polygon
+from shapely.ops import nearest_points
 
 from typehaus.checks.code.mn_residential._common import _nearest_enclosure
+from typehaus.model.landscape import RainGarden
+from typehaus.resolve.rain_garden import floor_ring, floor_z_m
 
 FALL_M = 6.0 * 0.0254
 BAND_M = 10.0 * 0.3048
@@ -32,6 +37,7 @@ class Station:
     distance_m: float
     fall_m: float
     lot_m: float | None  # foot to the parcel line
+    source: str = ""  # the rain garden whose floor this is; "" for a spot elevation
 
     @property
     def slope(self) -> float:
@@ -39,7 +45,6 @@ class Station:
 
 
 def stations(site, enclosures) -> list[Station]:
-    parcel = Polygon([p.xy_m for p in site.parcel]) if len(site.parcel) >= 3 else None
     out: list[Station] = []
     for spot in site.spot_elevations:
         point = Point(spot.position.xy_m)
@@ -48,14 +53,53 @@ def stations(site, enclosures) -> list[Station]:
         enclosure, distance = _nearest_enclosure(enclosures, point)
         if distance <= 1e-6 or distance > BAND_M + 1e-9:
             continue
-        foot = enclosure.exterior.interpolate(enclosure.exterior.project(point))
-        dx, dy = point.x - foot.x, point.y - foot.y
-        out.append(Station(
-            (point.x, point.y), enclosures.index(enclosure), (foot.x, foot.y),
-            (dx / distance, dy / distance), distance,
-            site.grade.meters - spot.elevation.meters,
-            parcel.exterior.distance(foot) if parcel is not None else None))
+        out.append(_station(site, enclosures, enclosure, point, distance,
+                            site.grade.meters - spot.elevation.meters))
     return out
+
+
+def _station(site, enclosures, enclosure, point: Point, distance: float, fall: float,
+             source: str = "") -> Station:
+    parcel = Polygon([p.xy_m for p in site.parcel]) if len(site.parcel) >= 3 else None
+    foot = enclosure.exterior.interpolate(enclosure.exterior.project(point))
+    dx, dy = point.x - foot.x, point.y - foot.y
+    return Station((point.x, point.y), enclosures.index(enclosure), (foot.x, foot.y),
+                   (dx / distance, dy / distance), distance, fall,
+                   parcel.exterior.distance(foot) if parcel is not None else None, source)
+
+
+def basin_stations(plan, enclosures) -> list[Station]:
+    """Each rain-garden floor within 10' of a foundation, at its point nearest the wall.
+
+    Only a basin sunk into grade counts: a rim above grade is a berm the ground climbs to,
+    and a rim reaching a foundation is not ground falling away from it.
+    """
+    site = plan.project.site
+    out: list[Station] = []
+    for storey in plan.storeys:
+        for el in plan.storey_elements(storey.tag):
+            ring = floor_ring(el) if isinstance(el, RainGarden) else []
+            if len(ring) < 3 or el.rim_elevation.meters > site.grade.meters + _EPS_M:
+                continue
+            rim = Polygon([p.xy_m for p in el.outline])
+            if any(e.intersects(rim) for e in enclosures):
+                continue
+            floor = Polygon(ring)
+            enclosure, distance = min(((e, e.distance(floor)) for e in enclosures),
+                                      key=lambda pair: pair[1])
+            if distance <= 1e-6 or distance > BAND_M + 1e-9:
+                continue
+            point = nearest_points(floor, enclosure)[0]
+            out.append(_station(site, enclosures, enclosure, point, distance,
+                                site.grade.meters - floor_z_m(el), el.tag))
+    return out
+
+
+def cited_basins(graded: list[tuple[Station, str]], spots: list[Station],
+                 basins: list[Station]) -> list[str]:
+    """The basins a ``fall`` verdict needed: its stretch shows 6" only with them."""
+    return sorted({b.source for s, v in graded if v == "fall" and verdict(s, spots) != "fall"
+                   for b in basins if b.fall_m + _EPS_M >= FALL_M and _same_stretch(s, b)})
 
 
 def _same_stretch(a: Station, b: Station) -> bool:

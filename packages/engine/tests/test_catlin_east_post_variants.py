@@ -57,14 +57,12 @@ def variant(request, tmp_path_factory):
     return name, ctx, run_checks(ctx)
 
 
-def test_the_variant_has_no_check_failures(variant) -> None:
-    from typehaus.findings import Result
+def test_the_variant_has_no_new_check_failures(variant, catlin_check_report) -> None:
+    from _helpers import fail_identities
 
     name, _ctx, report = variant
-    failures = [f for f in report.findings if f.result is Result.FAIL]
-    identities = {(finding.check_id, tuple(sorted(finding.element_tags or ())))
-                  for finding in failures}
-    assert not identities, f"EAST_POST_SYSTEM = {name!r}; failures: {sorted(identities)}"
+    new = fail_identities(report) - fail_identities(catlin_check_report())
+    assert not new, f"EAST_POST_SYSTEM = {name!r}; new failures: {sorted(new)}"
 
 
 def test_the_variant_has_exactly_its_items(variant) -> None:

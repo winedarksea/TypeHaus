@@ -137,7 +137,10 @@ ASTM C1218), the F3 SCM caps (Table 26.4.2.2(b): fly ash 25, slag 50, silica fum
     through the subfloor**, and nothing blocks it.
   - No published blocking detail between open-web trusses was found (helper search, UNVERIFIED
     negative).
-- **Plan contradiction (REVIEWABILITY).**
+- **Plan contradiction (REVIEWABILITY). RESOLVED:** W-S-SN3 has been BEARING since decision 22
+  (2026-11-22). Since 2026-12-19, W-M-HS3/HS4 stand on a doubled TJI line in FS-M-STAIR (y=268",
+  sister north; `structural.parallel_wall_support` PASS, R502.4). The J12 truss y=272 read (R2) is
+  a separate question and is not closed by that fix. The original text follows.
   - `plan/storeys/second.py:417–447` says W-S-SN3 is **"NOT BEARING (reverted 2026-08-30)"**,
     because the trimmer is "hung" on a doubled trimmer joist.
   - `plan/storeys/main.py:697,702` makes `W-M-HS3`/`HS4` **BEARING**, with the comment "FO-A-HALL
