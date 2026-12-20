@@ -47,6 +47,8 @@ check, never silence it.
   - one basement panel and the NEC 210.11 circuits;
   - a light and a switch in each room 210.70 names, with three-way stair lights (R303.7);
   - NEC 210.52 receptacles; a lampholder at the attic hatch (`plan/electrical_upper.py`);
+  - lights are library classes (`plan/lighting_types.py`), gridded to meet
+    `advisory.room_illuminance` and centred elsewhere (`notes/starter_basis.md` §12);
   - ED-RADON-FAN-JB in the attic (Minn. R. 1303.2402 subp. 6).
 - **Hand-worked numbers** are in `notes/starter_basis.md`, one section per lane: stairs,
   rooms and windows, the truss roof and attic, the dormer, foundation, bracing, ventilation,

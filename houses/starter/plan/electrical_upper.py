@@ -8,7 +8,7 @@ from typehaus.model import Location, WallAttachment
 
 UPPER_DEVICES = [
     # Child S.
-    ElectricalDevice(uid="N5J9G738WF", tag="ED-ChildS-LT1", kind=DeviceKind.LIGHT, position=pt(inch(100), inch(28)),
+    ElectricalDevice(uid="N5J9G738WF", tag="ED-ChildS-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(69.75), inch(67.75)),
                      room="RM-Child-S", circuit="CKT-LIGHTS", controlled_by=("ED-ChildS-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="TX0KDCBH3T", tag="ED-ChildS-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Child-S", circuit="CKT-LIGHTS",
@@ -37,7 +37,7 @@ UPPER_DEVICES = [
                          wall_ref="W-210", face="left", distance_from_start=inch(64),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # Child N.
-    ElectricalDevice(uid="6HR1Y86SXM", tag="ED-ChildN-LT1", kind=DeviceKind.LIGHT, position=pt(inch(65), inch(240)),
+    ElectricalDevice(uid="6HR1Y86SXM", tag="ED-ChildN-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(69.75), inch(244.25)),
                      room="RM-Child-N", circuit="CKT-LIGHTS", controlled_by=("ED-ChildN-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="5VE0K9X1GG", tag="ED-ChildN-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Child-N", circuit="CKT-LIGHTS",
@@ -66,7 +66,16 @@ UPPER_DEVICES = [
                          wall_ref="W-211N", face="left", distance_from_start=inch(16),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # The study.
-    ElectricalDevice(uid="S74MQ7MXP9", tag="ED-Study-LT1", kind=DeviceKind.LIGHT, position=pt(inch(191), inch(80)),
+    ElectricalDevice(uid="S74MQ7MXP9", tag="ED-Study-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(164.75), inch(30.875)),
+                     room="RM-Study", circuit="CKT-LIGHTS", controlled_by=("ED-Study-SW1",),
+                     mount=Mount(kind=MountKind.CEILING)),
+    ElectricalDevice(uid="CBGPNWJXJ0", tag="ED-Study-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(217.25), inch(30.875)),
+                     room="RM-Study", circuit="CKT-LIGHTS", controlled_by=("ED-Study-SW1",),
+                     mount=Mount(kind=MountKind.CEILING)),
+    ElectricalDevice(uid="0GXZPNRR4Y", tag="ED-Study-LT3", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(164.75), inch(80.75)),
+                     room="RM-Study", circuit="CKT-LIGHTS", controlled_by=("ED-Study-SW1",),
+                     mount=Mount(kind=MountKind.CEILING)),
+    ElectricalDevice(uid="3P5J4V4GXC", tag="ED-Study-LT4", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(217.25), inch(80.75)),
                      room="RM-Study", circuit="CKT-LIGHTS", controlled_by=("ED-Study-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="4NWN21AC5M", tag="ED-Study-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Study", circuit="CKT-LIGHTS",
@@ -90,7 +99,10 @@ UPPER_DEVICES = [
                          wall_ref="W-210", face="right", distance_from_start=inch(84),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # The primary: the receptacle behind the bed is on the headboard wall.
-    ElectricalDevice(uid="X25NVPB8PC", tag="ED-Primary-LT1", kind=DeviceKind.LIGHT, position=pt(inch(350), inch(140)),
+    ElectricalDevice(uid="X25NVPB8PC", tag="ED-Primary-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.25), inch(79.75)),
+                     room="RM-Primary", circuit="CKT-LIGHTS", controlled_by=("ED-Primary-SW1",),
+                     mount=Mount(kind=MountKind.CEILING)),
+    ElectricalDevice(uid="MCT383SZWP", tag="ED-Primary-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(372.5), inch(195.5)),
                      room="RM-Primary", circuit="CKT-LIGHTS", controlled_by=("ED-Primary-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="GT0G0CG4BV", tag="ED-Primary-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Primary", circuit="CKT-LIGHTS",
@@ -135,10 +147,10 @@ UPPER_DEVICES = [
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # The hall: its light and the stair's on the three-way with ED-Stair-SW1 at the foot
     # (R303.7, 210.70(A)(2)(3)); the 210.52(H) receptacle (hall over 10 ft).
-    ElectricalDevice(uid="VH39A6HFZW", tag="ED-UHall-LT1", kind=DeviceKind.LIGHT, position=pt(inch(190), inch(132)),
+    ElectricalDevice(uid="VH39A6HFZW", tag="ED-UHall-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(191), inch(133.25)),
                      room="RM-Upper-Hall", circuit="CKT-LIGHTS", controlled_by=("ED-Stair-SW1", "ED-Stair-SW2"),
                      mount=Mount(kind=MountKind.CEILING)),
-    ElectricalDevice(uid="SQXH40QSRP", tag="ED-Stair-LT1", kind=DeviceKind.LIGHT, position=pt(inch(230), inch(178)),
+    ElectricalDevice(uid="SQXH40QSRP", tag="ED-Stair-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(230), inch(178)),
                      room="RM-Upper-Hall", circuit="CKT-LIGHTS", controlled_by=("ED-Stair-SW1", "ED-Stair-SW2"),
                      serves_stair="ST-MAIN",
                      mount=Mount(kind=MountKind.CEILING)),
@@ -154,7 +166,7 @@ UPPER_DEVICES = [
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # The attic over the hall hatch: a lampholder on the chords, switched below it (210.70(C),
     # the radon fan's future service). No receptacle: the model has no attic host for one.
-    ElectricalDevice(uid="7WQNF49CV6", tag="ED-Attic-LT1", kind=DeviceKind.LIGHT, position=pt(inch(160), inch(240)),
+    ElectricalDevice(uid="7WQNF49CV6", tag="ED-Attic-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-KEYLESS", position=pt(inch(160), inch(240)),
                      circuit="CKT-LIGHTS", controlled_by=("ED-Attic-SW1",),
                      mount=Mount(kind=MountKind.FLOOR, elevation=inch(102))),
     ElectricalDevice(uid="ENJZVWSKN4", tag="ED-Attic-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Upper-Hall", circuit="CKT-LIGHTS",
@@ -163,7 +175,7 @@ UPPER_DEVICES = [
                          wall_ref="W-211", face="right", distance_from_start=inch(80),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # The baths: a GFCI within 36" of each lavatory (210.52(D)), on CKT-BATH.
-    ElectricalDevice(uid="YQFZA5YZKE", tag="ED-Bath2-LT1", kind=DeviceKind.LIGHT, position=pt(inch(212), inch(250)),
+    ElectricalDevice(uid="YQFZA5YZKE", tag="ED-Bath2-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN4-WET", position=pt(inch(212.5), inch(253.25)),
                      room="RM-Bath2", circuit="CKT-LIGHTS", controlled_by=("ED-Bath2-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="NSCD31JPXY", tag="ED-Bath2-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Bath2", circuit="CKT-LIGHTS",
@@ -176,7 +188,7 @@ UPPER_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-224M", face="left", distance_from_start=inch(50),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
-    ElectricalDevice(uid="SGTTA56YBC", tag="ED-Bath3-LT1", kind=DeviceKind.LIGHT, position=pt(inch(282), inch(253)),
+    ElectricalDevice(uid="SGTTA56YBC", tag="ED-Bath3-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN4-WET", position=pt(inch(282), inch(253.25)),
                      room="RM-Bath3", circuit="CKT-LIGHTS", controlled_by=("ED-Bath3-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="AS05Q9RC1H", tag="ED-Bath3-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Bath3", circuit="CKT-LIGHTS",

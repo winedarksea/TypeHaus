@@ -315,6 +315,25 @@ circuits: two 20 A small-appliance (kitchen + dining, fridge on SA-1 by 210.52(B
   53 A: it sees only the loads the circuits and equipment state (no range, dryer or
   dishwasher nameplates), so the hand figure governs.
 
+**Lighting** (`plan/lighting_types.py`; `advisory.room_illuminance`, lumen method, CU 0.60 x
+LLF 0.80 = 0.48). Targets: kitchen and study 300 lx (engine default); the basement 200 lx, the
+engine's mechanical figure, overriding UTILITY's 500 lx workshop default in `preferences.toml`
+(the brief calls it unfinished mechanical).
+
+| Room | Fixtures | lm | Area | lx |
+|---|---|---|---|---|
+| RM-Basement | 8 x 4' shop light (4,400) + stair lampholder (800) | 36,000 | 77.16 m² (831 sf) | 224 |
+| RM-Kitchen | 16 x 6" wafer (1,500) + 36" bar pendant (1,800) | 25,800 | 36.85 m² (397 sf) | 336 |
+| RM-Study | 4 x 6" wafer (1,500) | 6,000 | 6.76 m² (73 sf) | 426 |
+
+Kitchen: three columns at x 279 / 337 3/4 / 396 1/2" by six rows at 50" (y 31..281), half a
+pitch off each wall; the pendant replaces the can over the table, and none stands over the
+fridge. Study: a 2 x 2 on its quarter points. Every other room: one 6" wafer at its centre
+(the primary adds one in its dresser alcove); baths take the wet-listed 4" can. Basement shop
+lights sit in the bays clear of every duct within 24" below the deck
+(`advisory.luminaire_placement`), one beside the furnace for the water heater. Connected
+lighting load 1,028 VA on CKT-LIGHTS (15 A, 1,800 VA; x 1.25 = 1,285).
+
 **Panel spaces.** 14 one-pole (lights, three receptacle, two SA, laundry, basement, outdoor,
 alarms, radon, bath, furnace, ERV) + 5 two-pole (range, dryer, HP, HPWH, SPD) =
 24 of the 54-space ED-T-PANEL; `electrical.panel_spaces` agrees.

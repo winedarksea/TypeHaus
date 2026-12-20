@@ -23,11 +23,6 @@ from typehaus.model.placeable_symbols._leviton_9726_c import (
     LEVITON_9726_C_SYMBOL,
     MOUNTING_FLANGE_DIAMETER_IN,
 )
-from typehaus.model.placeable_symbols._leviton_9880 import (
-    ASSEMBLY_DIAMETER_IN,
-    LEVITON_9880_SYMBOL,
-    MOUNTING_BAND_IN,
-)
 
 from .ikea_lighting_types import GRONSPROT_EXT, GRONSPROT_NIGHT
 from .porch_lighting_types import GARDEN_FLOOD_TYPE
@@ -296,14 +291,9 @@ DECORATIVE_LUMINAIRE_TYPES = (
     # conditioned basement's work light. And note that
     # wall-box occupancy sensors are typically rated to 32 F minimum, so this room takes a
     # cold-rated ceiling PIR or a plain switch.
-    LuminaireType(tag="ED-T-LT-SHOP4",
-                  replaceable_lamp=False, name="4' vaportight LED shop light, IP66, cold rated",
-                  form=LuminaireForm.LINEAR_TUBE, type_mark="Q",
-                  footprint=(ft(4), inch(5)), height=inch(3), plan_symbol="linear-light",
-                  lamp="LED integrated", watts=46.0, lumens=4400.0, cct_k=4000, cri=80,
-                  damp_rated=True, wet_rated=True, load_va=46.0, ports=_POWER_120,
-                  product_ref="PROD-WESTGATE-LVTE-4FT",
-                  source="Westgate LVTE-4FT-30-46W-MCTP, IP66 vaportight, cold rated"),
+    luminaire_class("ED-T-LT-SHOP4").model_copy(update={
+        "type_mark": "Q", "product_ref": "PROD-WESTGATE-LVTE-4FT",
+        "source": "Westgate LVTE-4FT-30-46W-MCTP, IP66 vaportight, cold rated"}),
     # Q1 (2026-10-31): the conditioned basement's work light. Two replaceable 95-CRI 5000 K
     # T8 tubes in an LED-ready strip: the tubes are the lamp, the strip lasts the house.
     # D (the 2x4 panel) is the documented revert.
@@ -323,31 +313,18 @@ DECORATIVE_LUMINAIRE_TYPES = (
                          "Type B double-ended tube is an equal (the room can be cheap)."),
     # Q2 (2026-10-31): a keyless lampholder, the cheapest replaceable light there is, for
     # storage and equipment spaces NEC 210.70(C) wants lit.
-    LuminaireType(tag="ED-T-LT-KEYLESS",
-                  replaceable_lamp=True,
-                  lamp_base="E26", name="Keyless porcelain lampholder, A19 LED",
-                  form=LuminaireForm.PANEL, type_mark="Q2",
-                  footprint=(inch(ASSEMBLY_DIAMETER_IN), inch(ASSEMBLY_DIAMETER_IN)),
-                  height=inch(MOUNTING_BAND_IN), plan_symbol="light",
-                  model_representation=ModelRepresentation(symbol=LEVITON_9880_SYMBOL),
-                  lamp="E26 A19 LED, 800 lm, 3000K, 90 CRI, replaceable", watts=9.0,
-                  lumens=800.0, cct_k=3000, cri=90, load_va=9.0, ports=_POWER_120,
-                  product_ref="PROD-LEVITON-9880",
-                  source="Leviton 9880 keyless porcelain lampholder on a 4 in. box, A19 LED."),
+    luminaire_class("ED-T-LT-KEYLESS").model_copy(update={
+        "type_mark": "Q2", "product_ref": "PROD-LEVITON-9880",
+        "source": "Leviton 9880 keyless porcelain lampholder on a 4 in. box, A19 LED."}),
     # Q2a (2026-11-24): the same lampholder with a cold-start lamp for the unheated garage,
     # 4000 K to match its tubes.
-    LuminaireType(tag="ED-T-LT-KEYLESS-COLD",
-                  replaceable_lamp=True,
-                  lamp_base="E26", name="Keyless porcelain lampholder, A21 LED, cold-rated",
-                  form=LuminaireForm.PANEL, type_mark="Q2a",
-                  footprint=(inch(ASSEMBLY_DIAMETER_IN), inch(ASSEMBLY_DIAMETER_IN)),
-                  height=inch(MOUNTING_BAND_IN), plan_symbol="light",
-                  model_representation=ModelRepresentation(symbol=LEVITON_9880_SYMBOL),
-                  lamp="E26 A21 LED, 1600 lm, 4000K, starts to -22 F, replaceable", watts=15.0,
-                  lumens=1600.0, cct_k=4000, cri=80, load_va=15.0, ports=_POWER_120,
-                  product_ref="PROD-LEVITON-9880",
-                  source="Leviton 9880 keyless porcelain lampholder on a 4 in. box, A21 LED "
-                         "(80 CRI) rated for cold starts to -22 F."),
+    luminaire_class("ED-T-LT-KEYLESS").model_copy(update={
+        "tag": "ED-T-LT-KEYLESS-COLD", "type_mark": "Q2a", "product_ref": "PROD-LEVITON-9880",
+        "name": "Keyless porcelain lampholder, A21 LED, cold-rated",
+        "lamp": "E26 A21 LED, 1600 lm, 4000K, starts to -22 F, replaceable", "watts": 15.0,
+        "lumens": 1600.0, "cct_k": 4000, "cri": 80, "load_va": 15.0,
+        "source": "Leviton 9880 keyless porcelain lampholder on a 4 in. box, A21 LED "
+                  "(80 CRI) rated for cold starts to -22 F."}),
     # Q3 (2026-11-15): a porcelain lampholder with a receptacle, for storage you reach into
     # (the under-stair space). Wall-switched at the door; the chain is a local off only. The
     # receptacle is a basement outlet (NEC 210.8(A)(5)): feed it from a GFCI's load side.

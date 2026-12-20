@@ -23,7 +23,7 @@ from typehaus.library.transitions import GENERIC_TRANSITIONS
 
 from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts_erv, electrical,
                   electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
-                  lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
+                  lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   site, supply, views)
 from plan.storeys import basement, main, upper
 
@@ -49,6 +49,7 @@ _library = Library(
                      if t.tag == "DT-EXT-SWING36" else t for t in STANDARD_DOOR_TYPES),
     window_types=_WINDOW_TYPES,
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES,
+                             *lighting_types.LUMINAIRE_TYPES,
                              *grounding_types.GROUNDING_DEVICE_TYPES),
     furniture_types=tuple(STARTER_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,

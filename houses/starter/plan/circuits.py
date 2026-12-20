@@ -16,7 +16,6 @@ one 20A laundry circuit to the general-purpose ones.
 from __future__ import annotations
 
 from library.electrical import panel_type
-from library.lighting import LUMINAIRE_CLASSES
 
 from typehaus import Circuit
 
@@ -26,9 +25,7 @@ _PANEL = "ED-PANEL"
 # basement, fed from the outdoor meter-main (plan/electrical_service.py). 54 spaces: the
 # 20-space row was full before its SPD. Here, not in the editable electrical.py: that
 # dialect has no ``model_copy``.
-# The exterior door lights' sconce rides along: the manifest's one hook for this lane's types.
-PANEL_TYPES = (panel_type("ED-T-PANEL-225A", tag="ED-T-PANEL"),
-               *(t for t in LUMINAIRE_CLASSES if t.tag == "ED-T-LT-SCONCE-EXT"))
+PANEL_TYPES = (panel_type("ED-T-PANEL-225A", tag="ED-T-PANEL"),)
 
 CIRCUITS = (
     Circuit(tag="CKT-LIGHTS", slot=1, panel_ref=_PANEL, breaker_amps=15, poles=1,
