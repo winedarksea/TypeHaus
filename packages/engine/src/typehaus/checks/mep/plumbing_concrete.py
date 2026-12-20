@@ -322,14 +322,14 @@ def footing_clearance(ctx: CheckContext) -> list[Finding]:
                         out.append(_pass(
                             cid, f"run {run.tag} passes under footing {footing.tag} "
                                  f"through protection sleeve {sleeve.tag} (UPC 314.1)",
-                            (run.tag, footing.tag, sleeve.tag)))
+                            (run.tag, footing.tag, sleeve.tag), code="UPC 314.1"))
                     else:
                         out.append(_fail(
                             cid, f"run {run.tag} segment {i} passes under footing "
                                  f"{footing.tag} {depth_below / M_PER_IN:.0f}\" below its "
                                  "bearing plane with no protection sleeve (UPC 314.1)"
                                  + _near_miss(ctx, footing, run, i, seg),
-                            (run.tag, footing.tag)))
+                            (run.tag, footing.tag), code="UPC 314.1"))
                     continue
                 # ``.boundary``, not ``.exterior``: a pour is a union, which can come back as
                 # a MultiPolygon when two footings meet at a corner only, and that has no
@@ -342,7 +342,8 @@ def footing_clearance(ctx: CheckContext) -> list[Finding]:
                         out.append(_pass(
                             cid, f"run {run.tag} encroaches on footing {footing.tag}'s "
                                  f"influence line inside protection sleeve {sleeve.tag} "
-                                 "(UPC 314.1)", (run.tag, footing.tag, sleeve.tag)))
+                                 "(UPC 314.1)", (run.tag, footing.tag, sleeve.tag),
+                            code="UPC 314.1"))
                         continue
                     out.append(_fail(
                         cid, f"run {run.tag} segment {i} sits "
@@ -351,7 +352,7 @@ def footing_clearance(ctx: CheckContext) -> list[Finding]:
                              f"{distance / M_PER_IN:.0f}\" away — inside its 45° "
                              "influence line; deepen the footing or move the run"
                              + _near_miss(ctx, footing, run, i, seg),
-                        (run.tag, footing.tag)))
+                        (run.tag, footing.tag), code="UPC 314.1"))
     if not out:
         routed = [r for r in ctx.model.pipe_runs if r.z_m is not None]
         if routed:

@@ -241,10 +241,13 @@ def resolve_wall_geometry(plan: PlanModel, wall, storey_tag: str, z0: float,
         # whatever base the wall ends up with, which is what makes it a height and not an
         # elevation, so the order here matters.
         base = getattr(wall, "base_elevation", None)
+        storey_height = z1 - z0
         if base is not None:
             z0 = base.meters
         if getattr(wall, "top", None) is not None and hasattr(wall.top, "meters"):
             z1 = z0 + wall.top.meters
+        elif z1 <= z0:  # a ToRoof wall based above its storey's top (a dormer on the deck)
+            z1 = z0 + storey_height
 
     if room_paint is not None:
         # The rooms' paint edit (resolve/room_paint.py) touches coatings only: no face moves.

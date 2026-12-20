@@ -1,13 +1,20 @@
 # haus: editable
-# Upper storey (1 1/2-storey Cape): 18" knee walls on the long sides, gable walls split at
-# the ridge and raked to RF-MAIN, ceilings that follow the roof up to a flat 8'-0".
+# Upper storey: two full storeys under raised-heel trusses that clear-span 26' (decision 167).
 #
-#   BED 2 (west gable) | landing . hall . BATH 2 (dormer, over BATH 1) | BED 3 (east gable)
+#   x=0     7'4" 11'-4"  15'   20'-6"  26'-4 7/8"     36'
+#   y=26 +--------+------+-----+------+---------------+  north (yard)
+#        | CHILD N|LINEN |BATH2|BATH3 |  WIC (dress)  |
+#        |        +-hall-+     |      +---D-208-------+ y=20'
+#        +--CL----+ landing====STAIR WELL===+         |
+#   y=13 +--CL----+  hall south leg  |------+ PRIMARY |
+#        | CHILD S+--D-203-----------+ D-204          |
+#   y=9  |        |  STUDY  (office) |                |
+#   y=0  +--------+------------------+----------------+  south (street)
 #
-# The stair arrives at x=14'-6 3/8" heading west; the 36" landing runs to the x=11'-4"
-# partition. FO-UP-STAIR holds the whole 11'-8" run, so its foot end passes the x=24'-8"
-# partition by 1'-6 3/8": BED 3's wall jogs round it (W-215..W-217). Partitions at x=11'-4" and
-# 24'-8" are where the ridge posts stand.
+# Child closets back together on y=13'. The shared Bath 2 stacks on Bath 1 below; Bath 3 shares the
+# x=20'-6" wet wall and is entered through the WIC (the stair blocks its south side).
+# Partitions are nonbearing; the walls stop flat at the plates and the gable triangles are
+# the gable-end trusses'.
 from typehaus import (
     Alarm,
     AlarmKind,
@@ -16,20 +23,16 @@ from typehaus import (
     Door,
     FloorOpening,
     FloorSystem,
-    FollowRoof,
-    JoistReinforcement,
     JoistSpec,
     Layer,
     LayerFunction,
     Node,
     Occupancy,
     Room,
-    RoughOpening,
     StructuralRole,
     ToRoof,
     Wall,
     Window,
-    centered,
     face,
     from_node,
     ft,
@@ -43,162 +46,234 @@ NODES = [
     Node(uid="N203AAAAAA", tag="N-203", position=pt(ft(36), ft(26))),
     Node(uid="N204AAAAAA", tag="N-204", position=pt(ft(0), ft(26))),
     Node(uid="B11TG3E7DP", tag="N-2S1", position=pt(ft(11, 4), ft(0))),
-    Node(uid="939R543591", tag="N-2S2", position=pt(ft(24, 8), ft(0))),
-    Node(uid="7F1AH7M4Q6", tag="N-2N1", position=pt(ft(24, 8), ft(26))),
-    Node(uid="S3AKQ8KHA8", tag="N-2N2", position=pt(ft(19, 8), ft(26))),
+    Node(uid="939R543591", tag="N-2S2", position=pt(ft(20, 6), ft(0))),
     Node(uid="WB0GK3HMYA", tag="N-2N3", position=pt(ft(11, 4), ft(26))),
-    Node(uid="ESSXM6Y4JM", tag="N-2E2", position=pt(ft(24, 8), ft(13))),
-    Node(uid="SVVV1D4QXK", tag="N-2E3", position=pt(ft(24, 8), ft(16, 6))),
-    Node(uid="62Q2SRVT31", tag="N-2E4", position=pt(ft(24, 8), ft(20, 6))),
-    Node(uid="9F8AP4XZXM", tag="N-2K1", position=pt(ft(26, 4.875), ft(13))),
-    Node(uid="5EK46B8FRZ", tag="N-2K2", position=pt(ft(26, 4.875), ft(16, 6))),
-    # DM-S: the dormer's west corner on the knee wall, the cheek walls' back ends, and the
-    # front wall's own ends (it stands on the knee wall's plate, a run of its own).
-    Node(uid="D09RFRWJXX", tag="N-DM-W", position=pt(ft(19, 3.25), ft(0))),
-    Node(uid="YYPJYEK86R", tag="N-DM-RW", position=pt(ft(19, 3.25), ft(6, 4))),
-    Node(uid="ESXFYJQ85P", tag="N-DM-RE", position=pt(ft(24, 8), ft(6, 4))),
-    Node(uid="VZP4QE5XN1", tag="N-DM-F1", position=pt(ft(19, 3.25), ft(0)), open_end=True),
-    Node(uid="KSF9V5FG5J", tag="N-DM-F2", position=pt(ft(24, 8), ft(0)), open_end=True),
-    Node(uid="G9B2X4TN0F", tag="N-DM-FC", position=pt(inch(263.625), ft(0))),
-    Node(uid="KRBZ1WXBSM", tag="N-2B2", position=pt(ft(19, 3.25), ft(13))),
+    Node(uid="S3AKQ8KHA8", tag="N-2N2", position=pt(ft(15), ft(26))),
+    Node(uid="7F1AH7M4Q6", tag="N-2N1", position=pt(ft(20, 6), ft(26))),
+    Node(uid="D0KJPZTAM1", tag="N-2N0", position=pt(inch(316.875), ft(26))),
+    Node(uid="JR705GDB2W", tag="N-2W11", position=pt(ft(0), ft(11))),
+    Node(uid="Z3B7006EYP", tag="N-2WR", position=pt(ft(0), ft(13))),
+    Node(uid="CJNN2271RV", tag="N-2W15", position=pt(ft(0), ft(15))),
+    Node(uid="2CPH5JFPWR", tag="N-2E5", position=pt(ft(36), ft(20))),
+    # x=11'-4": the study, the closets' divider and the linen tee in from either side.
+    Node(uid="45C8J3CYPX", tag="N-2H1", position=pt(ft(11, 4), ft(9))),
+    Node(uid="CXJNV65XH8", tag="N-2C1", position=pt(ft(11, 4), ft(13))),
+    Node(uid="FZ4W82T73N", tag="N-2L0", position=pt(ft(11, 4), ft(21))),
+    # x=20'-6": study | primary, hall | primary, the wet wall.
+    Node(uid="K9RYVJF9F0", tag="N-2H2", position=pt(ft(20, 6), ft(9))),
+    Node(uid="KRBZ1WXBSM", tag="N-2C2", position=pt(ft(20, 6), ft(13))),
+    Node(uid="ESSXM6Y4JM", tag="N-2B2", position=pt(ft(20, 6), ft(16, 6))),
+    # The well's guard walls; the primary's wall jogs round its foot end.
     Node(uid="3AWVQEFEYS", tag="N-2WL1", position=pt(inch(174.375), ft(13)), open_end=True),
     Node(uid="RF4VVMCTHK", tag="N-2WL2", position=pt(inch(174.375), ft(16, 6)), open_end=True),
-    Node(uid="1J9QE7NAPW", tag="N-2L1", position=pt(ft(19, 8), ft(20, 6))),
-    # The ridge line: gables split here; the ridge beam's segments end here.
-    Node(uid="Z3B7006EYP", tag="N-2WR", position=pt(ft(0), ft(13))),
-    Node(uid="SDVG37Z021", tag="N-2ER", position=pt(ft(36), ft(13))),
-    Node(uid="CXJNV65XH8", tag="N-2RC", position=pt(ft(11, 4), ft(13))),
+    Node(uid="2EZFYHM4S5", tag="N-2B1", position=pt(ft(15), ft(16, 6))),
+    Node(uid="9F8AP4XZXM", tag="N-2K1", position=pt(inch(316.875), ft(13))),
+    Node(uid="5EK46B8FRZ", tag="N-2K2", position=pt(inch(316.875), ft(16, 6))),
+    Node(uid="P8QYPBQYAR", tag="N-2W1", position=pt(inch(316.875), ft(20))),
+    Node(uid="1J9QE7NAPW", tag="N-2L2", position=pt(ft(15), ft(21))),
+    # The children's closets.
+    Node(uid="09JY3E71GQ", tag="N-2CL1", position=pt(ft(7, 4), ft(11))),
+    Node(uid="0R3ECMJQ4G", tag="N-2CL0", position=pt(ft(7, 4), ft(13))),
+    Node(uid="419JGGFZP0", tag="N-2CL2", position=pt(ft(7, 4), ft(15))),
+    # DM-S, the overframed attic dormer on RF-MAIN's south slope (decision 168): cheeks at
+    # x=27' and 32', behind the front wall 3' up the slope, which laps their ends; the cheeks die
+    # into the deck at the back.
+    Node(uid="5MYAK8ZD1M", tag="N-DM-W", position=pt(ft(27), inch(39.5)), open_end=True),
+    Node(uid="5CXH0B6CT9", tag="N-DM-RW", position=pt(ft(27), inch(119)), open_end=True),
+    Node(uid="6ZFAEQBA8S", tag="N-DM-E", position=pt(ft(32), inch(39.5)), open_end=True),
+    Node(uid="7K0M01PMXS", tag="N-DM-RE", position=pt(ft(32), inch(119)), open_end=True),
+    Node(uid="EE6MD0XKAF", tag="N-DM-F1", position=pt(inch(322.25), inch(36)), open_end=True),
+    Node(uid="NG74VD5CP3", tag="N-DM-FC", position=pt(inch(354), inch(36))),
+    Node(uid="SN3GEV64S5", tag="N-DM-F2", position=pt(inch(385.75), inch(36)), open_end=True),
     # BM-FLUSH: laps W-113 by 6 3/8" and lands on W-102's plate.
     Node(uid="Y3GQTKF7M1", tag="N-FB-W", position=pt(ft(25, 8), ft(13))),
     Node(uid="SC0WPC0GF2", tag="N-FB-E", position=pt(ft(35, 10), ft(13))),
 ]
 
+_EXT = "HOUSE_WALL_2X6_ISS_VINYL"
+
 WALLS = [
-    # --- knee walls (18") on the eave sides ----------------------------------------------
-    Wall(uid="7RNPWZPFTH", tag="W-201W", start_node="N-201", end_node="N-2S1", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-101W"),
-    Wall(uid="W201AAAAAA", tag="W-201", start_node="N-2S1", end_node="N-DM-W",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING,
-         stacks_on="W-101"),
-    Wall(uid="7YVD5DXQR0", tag="W-201D", start_node="N-DM-W", end_node="N-2S2",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING,
-         stacks_on="W-101"),
-    Wall(uid="ZC824E7W16", tag="W-201E", start_node="N-2S2", end_node="N-202", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-101E"),
-    Wall(uid="7MMF490QFN", tag="W-203E", start_node="N-203", end_node="N-2N1", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-103E"),
-    Wall(uid="EPN9MEZ7BN", tag="W-203M", start_node="N-2N1", end_node="N-2N2", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-103M"),
-    Wall(uid="W203AAAAAA", tag="W-203", start_node="N-2N2", end_node="N-2N3",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING,
-         stacks_on="W-103"),
-    Wall(uid="VWJ40VKWSV", tag="W-203W", start_node="N-2N3", end_node="N-204", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), top=inch(18), structural_role=StructuralRole.BEARING, stacks_on="W-103W"),
-    # --- gables, split at the ridge: each half rakes linearly to RF-MAIN -----------------
-    Wall(uid="W202AAAAAA", tag="W-202", start_node="N-202", end_node="N-2ER",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"),
-         top=ToRoof(roof_ref="RF-MAIN"), stacks_on="W-102"),
-    Wall(uid="MMFYD41ZCC", tag="W-202N", start_node="N-2ER", end_node="N-203",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"),
-         top=ToRoof(roof_ref="RF-MAIN"), stacks_on="W-102"),
-    Wall(uid="W204AAAAAA", tag="W-204", start_node="N-204", end_node="N-2WR",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"),
-         top=ToRoof(roof_ref="RF-MAIN"), stacks_on="W-104"),
-    Wall(uid="3668DARRTJ", tag="W-204S", start_node="N-2WR", end_node="N-201",
-         assembly="HOUSE_WALL_2X6_ZIP_VINYL", alignment=face("stud-ext"),
-         top=ToRoof(roof_ref="RF-MAIN"), stacks_on="W-104S"),
-    # --- bedroom | core partitions (ridge-post lines) --------------------------------------
-    # 2x6: VR-RADON (3") rises in this wall to the attic (plan/mep.py).
-    Wall(uid="RE2BQFB5WX", tag="W-210", start_node="N-2S1", end_node="N-2N3", assembly="INT_2X6_PLUMBING",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="51ZMCTAHDJ", tag="W-212", start_node="N-DM-RE", end_node="N-2E2", assembly="INT_2X6_PLUMBING",
-         alignment=face("center", inch(-1.125)), top=ft(8), structural_role=StructuralRole.NONBEARING,
-         stacks_on="W-126"),
-    Wall(uid="WV35C9HBJY", tag="W-213", start_node="N-2E3", end_node="N-2E4", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="4KH13VHFTY", tag="W-214", start_node="N-2E4", end_node="N-2N1", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    # BED 3's jog round the stair well's foot end.
-    Wall(uid="2BGBFFC17B", tag="W-215", start_node="N-2E2", end_node="N-2K1", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
+    # --- exterior: full storey, each on the main wall below -----------------------------
+    Wall(uid="7RNPWZPFTH", tag="W-201W", start_node="N-201", end_node="N-2S1", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-101W"),
+    Wall(uid="W201AAAAAA", tag="W-201", start_node="N-2S1", end_node="N-2S2", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-101"),
+    Wall(uid="ZC824E7W16", tag="W-201E", start_node="N-2S2", end_node="N-202", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-101E"),
+    Wall(uid="W202AAAAAA", tag="W-202", start_node="N-202", end_node="N-2E5", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-102"),
+    Wall(uid="MMFYD41ZCC", tag="W-202N", start_node="N-2E5", end_node="N-203", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-102"),
+    Wall(uid="7MMF490QFN", tag="W-203E", start_node="N-203", end_node="N-2N0", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103E"),
+    Wall(uid="GT5A7CV7GP", tag="W-203K", start_node="N-2N0", end_node="N-2N1", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103E"),
+    Wall(uid="EPN9MEZ7BN", tag="W-203M", start_node="N-2N1", end_node="N-2N2", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103M"),
+    Wall(uid="W203AAAAAA", tag="W-203", start_node="N-2N2", end_node="N-2N3", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103"),
+    Wall(uid="VWJ40VKWSV", tag="W-203W", start_node="N-2N3", end_node="N-204", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103W"),
+    Wall(uid="W204AAAAAA", tag="W-204", start_node="N-204", end_node="N-2W15", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104"),
+    Wall(uid="JJC8QXX8HW", tag="W-204C", start_node="N-2W15", end_node="N-2WR", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104"),
+    Wall(uid="SCTQD7E8P8", tag="W-204D", start_node="N-2WR", end_node="N-2W11", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104S"),
+    Wall(uid="3668DARRTJ", tag="W-204S", start_node="N-2W11", end_node="N-201", assembly=_EXT,
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104S"),
+    # --- x=11'-4": the children's rooms | study, hall, linen --------------------------------
+    Wall(uid="RE2BQFB5WX", tag="W-210", start_node="N-2S1", end_node="N-2H1", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="YH89MN75CP", tag="W-210H", start_node="N-2H1", end_node="N-2C1", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="9FQDA6156V", tag="W-211", start_node="N-2C1", end_node="N-2L0", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="YA976YYNSN", tag="W-211N", start_node="N-2L0", end_node="N-2N3", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    # --- the children's closets, backed together on y=13' ------------------------------
+    Wall(uid="1ZJG0RGJQX", tag="W-230W", start_node="N-2WR", end_node="N-2CL0", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="GV2REQ8F0Q", tag="W-230", start_node="N-2CL0", end_node="N-2C1", assembly="INT_2X4_BATT_HALF",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="X52FS1Q403", tag="W-231", start_node="N-2W11", end_node="N-2CL1", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="MFXKVZ7RVS", tag="W-232S", start_node="N-2CL1", end_node="N-2CL0", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="9QPJTZRA8J", tag="W-232N", start_node="N-2CL0", end_node="N-2CL2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="NEYR7BZEHB", tag="W-233", start_node="N-2W15", end_node="N-2CL2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    # --- the study and the primary's west walls -----------------------------------------
+    Wall(uid="K8D62M05WT", tag="W-240", start_node="N-2H1", end_node="N-2H2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="J3FMB7GFW3", tag="W-241", start_node="N-2S2", end_node="N-2H2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="CP97HHDS51", tag="W-242", start_node="N-2H2", end_node="N-2C2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    # --- the stair well's guard walls, full height ----------------------------------------
+    Wall(uid="0DJGBZDABX", tag="W-223", start_node="N-2WL1", end_node="N-2C2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="2BGBFFC17B", tag="W-215", start_node="N-2C2", end_node="N-2K1", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
     Wall(uid="XJ9QG3786W", tag="W-216", start_node="N-2K1", end_node="N-2K2", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="GK4Y5DZ9A5", tag="W-217", start_node="N-2K2", end_node="N-2E3", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    # --- BATH 2 in the dormer DM-S, over BATH 1 ------------------------------------------
-    # The cheek walls stand on the deck over a doubled joist each, up to the 8' ceiling
-    # (decisions 10, 11); the front wall stands on the knee wall's plate.
-    Wall(uid="0HYRWVNNRN", tag="W-DM-W", start_node="N-DM-W", end_node="N-DM-RW", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         top=inch(97.25), interior_room="RM-Bath2", structural_role=StructuralRole.BEARING),
-    Wall(uid="5Y6CA2NGEF", tag="W-DM-E", start_node="N-2S2", end_node="N-DM-RE", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         top=inch(97.25), interior_room="RM-Bath2", structural_role=StructuralRole.BEARING,
-         stacks_on="W-125"),
-    Wall(uid="XT58M0P5KJ", tag="W-DM-F", start_node="N-DM-F1", end_node="N-DM-FC", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), base_elevation=inch(127.75), top=ToRoof(roof_ref="RF-DM-S"),
-         interior_room="RM-Bath2", stacks_on="W-201D"),
-    Wall(uid="CF2E8T8R1X", tag="W-DM-FE", start_node="N-DM-FC", end_node="N-DM-F2", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
-         alignment=face("stud-ext"), base_elevation=inch(127.75), top=ToRoof(roof_ref="RF-DM-S"),
-         interior_room="RM-Bath2", stacks_on="W-201D"),
-    Wall(uid="K4JHVFPW2P", tag="W-221", start_node="N-DM-RW", end_node="N-2B2", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="CFDTCJA9MM", tag="W-222", start_node="N-2B2", end_node="N-2E2", assembly="INT_2X6_PLUMBING",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    # --- the stair well's guard walls ------------------------------------------------------
-    Wall(uid="0DJGBZDABX", tag="W-223", start_node="N-2WL1", end_node="N-2B2", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="PQGMJPV0DK", tag="W-224", start_node="N-2WL2", end_node="N-2E3", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
-    # --- linen closet off the north hall ---------------------------------------------------
-    Wall(uid="6NR5HYNGFR", tag="W-225", start_node="N-2L1", end_node="N-2E4", assembly="INT_2X4_PARTITION",
-         top=ToRoof(roof_ref="RF-MAIN"), structural_role=StructuralRole.NONBEARING),
-    Wall(uid="KQ14BT9H82", tag="W-226", start_node="N-2L1", end_node="N-2N2", assembly="INT_2X4_PARTITION",
-         top=ft(8), structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="PQGMJPV0DK", tag="W-224", start_node="N-2WL2", end_node="N-2B1", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="GK4Y5DZ9A5", tag="W-224M", start_node="N-2B1", end_node="N-2B2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="WV35C9HBJY", tag="W-224E", start_node="N-2B2", end_node="N-2K2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    # --- the baths: the shared bath over Bath 1, Bath 3 off the WIC ----------------------
+    Wall(uid="K4JHVFPW2P", tag="W-250", start_node="N-2B1", end_node="N-2L2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="KQ14BT9H82", tag="W-250N", start_node="N-2L2", end_node="N-2N2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="6NR5HYNGFR", tag="W-251", start_node="N-2L0", end_node="N-2L2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    # The wet wall, over W-131: both baths' fixtures back onto it.
+    Wall(uid="CFDTCJA9MM", tag="W-255", start_node="N-2B2", end_node="N-2N1", assembly="INT_2X6_PLUMBING",
+         structural_role=StructuralRole.NONBEARING, stacks_on="W-131"),
+    Wall(uid="4KH13VHFTY", tag="W-252", start_node="N-2K2", end_node="N-2W1", assembly="INT_2X4_BATT_HALF",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="51ZMCTAHDJ", tag="W-252N", start_node="N-2W1", end_node="N-2N0", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
+    # --- DM-S: cold walls on the truss deck (base_elevation is absolute) -----------------
+    Wall(uid="KRS424AW64", tag="W-DM-W", start_node="N-DM-W", end_node="N-DM-RW", assembly="DORMER_WALL_2X4_ZIP_VINYL",
+         base_elevation=inch(247.5), top=inch(60), structural_role=StructuralRole.BEARING),
+    Wall(uid="BEC7WG34J3", tag="W-DM-E", start_node="N-DM-RE", end_node="N-DM-E", assembly="DORMER_WALL_2X4_ZIP_VINYL",
+         base_elevation=inch(247.5), top=inch(60), structural_role=StructuralRole.BEARING),
+    Wall(uid="6CDWKZ7BXM", tag="W-DM-F", start_node="N-DM-F1", end_node="N-DM-FC", assembly="DORMER_WALL_2X4_ZIP_VINYL",
+         alignment=face("stud-ext"), base_elevation=inch(247.65), top=ToRoof(roof_ref="RF-DM-S"),
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="BW07RG5A9B", tag="W-DM-FE", start_node="N-DM-FC", end_node="N-DM-F2", assembly="DORMER_WALL_2X4_ZIP_VINYL",
+         alignment=face("stud-ext"), base_elevation=inch(247.65), top=ToRoof(roof_ref="RF-DM-S"),
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="PA342WC8TZ", tag="W-253", start_node="N-2W1", end_node="N-2E5", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING),
 ]
 
-# Gable-end egress casements (R310), two per gable, both under the flat 8' ceiling and
-# clear of the ridge post.
+# Egress casements (R310) in every bedroom; the attic dormer's window is the roof's.
 OPENINGS = [
-    Door(uid="D201AAAAAA", tag="D-201", host="W-210", type_ref="DT-INT-SWING32",
-         position=from_node("N-2S1", inch(205))),
-    Door(uid="D5T9W6G96X", tag="D-202", host="W-213", type_ref="DT-INT-SWING32",
-         position=from_node("N-2E3", inch(8))),
-    Door(uid="WSCS6F8HWY", tag="D-203", host="W-221", type_ref="DT-INT-SWING30",
-         position=from_node("N-DM-RW", inch(25.5))),
-    # The linen closet sits under the slope (W-225's plate is ~6'-1"), so it is a doorless
-    # eave alcove, not a 6'-8" door.
-    RoughOpening(uid="7RVGTN7YT5", tag="D-204", host="W-225", position=from_node("N-2L1", inch(17)),
-                 width=inch(30), height=ft(6), sill_height=inch(0)),
-    # BATH 2's light and air (R303.3): a pair in the dormer's front gable, one per half, each
-    # on the half's middle stud line: a 14" unit in either bay sits 1" off the half's end,
-    # and a 24" one's jamb packs run into the end studs.
-    Window(uid="11GBAJ4YQH", tag="WIN-203", host="W-DM-F", type_ref="WT-2036-T", position=from_node("N-DM-F1", inch(6)),
-           sill_height=ft(2)),
-    Window(uid="YQA3XVRQZY", tag="WIN-206", host="W-DM-FE", type_ref="WT-2036-T", position=from_node("N-DM-FC", inch(6)),
-           sill_height=ft(2)),
-    Window(uid="WN20AAAAAA", tag="WIN-201", host="W-204S", type_ref="WT-3048",
-           position=from_node("N-2WR", inch(33)), sill_height=ft(2)),
-    Window(uid="WN21AAAAAA", tag="WIN-202", host="W-204", type_ref="WT-3048",
-           position=from_node("N-204", inch(97)), sill_height=ft(2)),
-    Window(uid="WN23AAAAAA", tag="WIN-204", host="W-202", type_ref="WT-3048",
-           position=from_node("N-202", inch(97)), sill_height=ft(2)),
-    Window(uid="26PGEG7QK2", tag="WIN-205", host="W-202N", type_ref="WT-3048",
-           position=from_node("N-2ER", inch(33)), sill_height=ft(2)),
+    Door(uid="D201AAAAAA", tag="D-201", host="W-210H", type_ref="DT-INT-SWING32-SC",
+         position=from_node("N-2H1", inch(6))),
+    Door(uid="D5T9W6G96X", tag="D-202", host="W-211", type_ref="DT-INT-SWING32-SC",
+         position=from_node("N-2C1", inch(20))),
+    Door(uid="WSCS6F8HWY", tag="D-203", host="W-240", type_ref="DT-INT-SWING30-SC",
+         position=from_node("N-2H1", inch(44))),
+    Door(uid="75XD84TJEV", tag="D-204", host="W-242", type_ref="DT-INT-SWING32-SC",
+         position=from_node("N-2H2", inch(6))),
+    Door(uid="JX9BXH4SGN", tag="D-205", host="W-250", type_ref="DT-INT-SWING30-SC",
+         position=from_node("N-2B1", inch(8))),
+    Door(uid="7RVGTN7YT5", tag="D-206", host="W-251", type_ref="DT-INT-SWING30",
+         position=from_node("N-2L0", inch(5))),
+    Door(uid="11S24FS2GZ", tag="D-207", host="W-252N", type_ref="DT-INT-SWING30-SC",
+         position=from_node("N-2W1", inch(8))),
+    Door(uid="TY25CSMJ5P", tag="D-208", host="W-253", type_ref="DT-INT-SWING30",
+         position=from_node("N-2W1", inch(10))),
+    Door(uid="7FKTS8DTWV", tag="D-209", host="W-231", type_ref="DT-INT-BYPASS60",
+         position=from_node("N-2W11", inch(17))),
+    Door(uid="8FVS6P960W", tag="D-210", host="W-233", type_ref="DT-INT-BYPASS60",
+         position=from_node("N-2W15", inch(17))),
+    # Child S: south and west.
+    Window(uid="WN20AAAAAA", tag="WIN-201", host="W-201W", type_ref="WT-2748",
+           position=from_node("N-201", inch(50.5)), sill_height=ft(2)),
+    Window(uid="WN21AAAAAA", tag="WIN-202", host="W-204S", type_ref="WT-3048",
+           position=from_node("N-2W11", inch(49)), sill_height=ft(2)),
+    # Child N: north and west.
+    Window(uid="WN23AAAAAA", tag="WIN-204", host="W-203W", type_ref="WT-2748",
+           position=from_node("N-2N3", inch(50.5)), sill_height=ft(2)),
+    Window(uid="26PGEG7QK2", tag="WIN-205", host="W-204", type_ref="WT-3048",
+           position=from_node("N-204", inch(49)), sill_height=ft(2)),
+    # The study.
+    Window(uid="11GBAJ4YQH", tag="WIN-203", host="W-201", type_ref="WT-2748",
+           position=from_node("N-2S1", inch(34.5)), sill_height=ft(2)),
+    # The primary: two south over the dining pair, one east.
+    Window(uid="YQA3XVRQZY", tag="WIN-206", host="W-201E", type_ref="WT-2748",
+           position=from_node("N-2S2", inch(34.5)), sill_height=ft(2)),
+    Window(uid="68YP419RRN", tag="WIN-207", host="W-201E", type_ref="WT-2748",
+           position=from_node("N-2S2", inch(114.5)), sill_height=ft(2)),
+    Window(uid="XECCZA2PA8", tag="WIN-208", host="W-202", type_ref="WT-3048",
+           position=from_node("N-202", inch(65)), sill_height=ft(2)),
+    # DM-S's fixed attic windows, one per front-wall half, over the deck's vent cut; no
+    # room's daylight.
+    Window(uid="77GSQXFP8B", tag="WIN-211", host="W-DM-F", type_ref="WT-2024-FIX",
+           position=from_node("N-DM-F1", inch(6)), sill_height=inch(12)),
+    Window(uid="11C5VQVCB4", tag="WIN-212", host="W-DM-FE", type_ref="WT-2024-FIX",
+           position=from_node("N-DM-FC", inch(6)), sill_height=inch(12)),
+    # The baths: high in the north wall.
+    Window(uid="H0TP25KDA9", tag="WIN-209", host="W-203M", type_ref="WT-2036-T",
+           position=from_node("N-2N1", inch(22)), sill_height=ft(4, 6)),
+    Window(uid="1A665Y3QP8", tag="WIN-210", host="W-203K", type_ref="WT-2036-T",
+           position=from_node("N-2N0", inch(22)), sill_height=ft(4, 6)),
 ]
 
-# Sloped up from the knee walls, flat at 8'-0" over the 3/4" subfloor under the attic.
-_CAPE_CEILING = FollowRoof(roof_ref="RF-MAIN", flat_at=inch(96.75), flat_assembly="CAPE_ATTIC_FLOOR")
+# The flat ceiling: the trusses' bottom chords sit on the 8'-1 7/8" plates; 1/2" board under.
+_CEILING = inch(97.375)
 
 ROOMS = [
-    Room(uid="1FA2DVNPB5", tag="RM-Bed2", seed=pt(ft(5), ft(13)), occupancy=Occupancy.BEDROOM,
-         floor_finish="carpet", ceiling=_CAPE_CEILING),
-    Room(uid="8DF9A1A8B3", tag="RM-Bed3", seed=pt(ft(31), ft(6)), occupancy=Occupancy.BEDROOM,
-         floor_finish="carpet", ceiling=_CAPE_CEILING),
-    Room(uid="85NHMR51YW", tag="RM-Bath2", seed=pt(ft(22), ft(9)), occupancy=Occupancy.BATHROOM,
-         floor_finish="vinyl-sheet", ceiling=_CAPE_CEILING),
-    Room(uid="RMUHAAAAAA", tag="RM-Upper-Hall", seed=pt(ft(12, 6), ft(14, 6)),
-         occupancy=Occupancy.HALLWAY, floor_finish="oak", ceiling=_CAPE_CEILING),
-    Room(uid="73NB6VRQBN", tag="RM-Linen2", seed=pt(ft(22), ft(23, 6)), occupancy=Occupancy.CLOSET,
-         floor_finish="oak", ceiling=_CAPE_CEILING),
+    Room(uid="1FA2DVNPB5", tag="RM-Child-S", seed=pt(ft(4), ft(5)), occupancy=Occupancy.BEDROOM,
+         floor_finish="carpet", ceiling=_CEILING),
+    Room(uid="V7VXFBW193", tag="RM-Child-S-CL", seed=pt(ft(3), ft(12)), occupancy=Occupancy.CLOSET,
+         floor_finish="carpet", ceiling=_CEILING),
+    Room(uid="8DF9A1A8B3", tag="RM-Child-N", seed=pt(ft(4), ft(21)), occupancy=Occupancy.BEDROOM,
+         floor_finish="carpet", ceiling=_CEILING),
+    Room(uid="PGP273QAZJ", tag="RM-Child-N-CL", seed=pt(ft(3), ft(14)), occupancy=Occupancy.CLOSET,
+         floor_finish="carpet", ceiling=_CEILING),
+    Room(uid="58JABGSBTS", tag="RM-Study", seed=pt(ft(15), ft(4)), occupancy=Occupancy.OFFICE,
+         floor_finish="carpet", ceiling=_CEILING),
+    Room(uid="RMUHAAAAAA", tag="RM-Upper-Hall", seed=pt(ft(13), ft(11)),
+         occupancy=Occupancy.HALLWAY, floor_finish="carpet", ceiling=_CEILING),
+    Room(uid="73NB6VRQBN", tag="RM-Linen2", seed=pt(ft(13), ft(23, 6)), occupancy=Occupancy.CLOSET,
+         floor_finish="carpet", ceiling=_CEILING),
+    Room(uid="85NHMR51YW", tag="RM-Bath2", seed=pt(ft(17, 9), ft(21)), occupancy=Occupancy.BATHROOM,
+         floor_finish="vinyl-sheet", ceiling=_CEILING),
+    Room(uid="59DP3WX7N5", tag="RM-Bath3", seed=pt(ft(23, 6), ft(21)), occupancy=Occupancy.BATHROOM,
+         floor_finish="vinyl-sheet", ceiling=_CEILING),
+    Room(uid="AXBQ3QJRFB", tag="RM-Primary", seed=pt(ft(30), ft(6)), occupancy=Occupancy.BEDROOM,
+         floor_finish="carpet", ceiling=_CEILING),
+    Room(uid="3B20K4RZFR", tag="RM-WIC", seed=pt(ft(31), ft(23)), occupancy=Occupancy.CLOSET,
+         floor_finish="carpet", ceiling=_CEILING),
 ]
 
 FLOOR = [
@@ -207,19 +282,15 @@ FLOOR = [
                                  bearing_refs=("W-101W", "W-101", "W-101E", "W-103E",
                                                "W-103M", "W-103", "W-103W", "W-110",
                                                "W-111", "W-112", "W-113", "BM-FLUSH"),
-                                 extra_lines=(inch(231.25), inch(294.125))),
-                # R502.4: the dormer's bearing cheek walls run along the joists, on doubled ones.
-                # The east line sits at the west edge of W-DM-E's studs and its sister only
-                # under the cheek (y 0..78), leaving W-212's cavity clear for Bath 2's waste
-                # and vents.
-                reinforcements=(JoistReinforcement(at=pt(inch(231.25), inch(38)), plies=2),
-                                JoistReinforcement(at=pt(inch(296), inch(38)), plies=2,
-                                                   extent=(inch(0), inch(78)))),
+                                 # Bath 2's tub drain at x=238 would land on this line.
+                                 line_overrides=((inch(240), inch(242)),)),
                 subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=inch(0.75)),
                 ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb",
                                      thickness=inch(0.5), function=LayerFunction.FINISH),),
-                openings=("FO-UP-STAIR", "FO-UP-RADON", "FO-UP-BED2-STACK",
-                          "FO-UP-BED3-STACK")),
+                openings=("FO-UP-STAIR", "FO-UP-STUDY-RET", "FO-UP-CHS-RET", "FO-UP-CHS-SUP",
+                          "FO-UP-STUDY-SUP", "FO-UP-CHN-RET", "FO-UP-CHN-SUP", "FO-UP-BATH2-EXH",
+                          "FO-UP-ERV-CHS", "FO-UP-ERV-STUDY", "FO-UP-ERV-CHN", "FO-UP-BATH3-EXH",
+                          "FO-UP-RADON")),
 ]
 
 FLOOR_OPENINGS = [
@@ -227,19 +298,20 @@ FLOOR_OPENINGS = [
     FloorOpening(uid="2WV90TBYVQ", tag="FO-UP-STAIR",
                  outline=(pt(inch(174.375), inch(159.375)), pt(inch(314.375), inch(159.375)),
                           pt(inch(314.375), inch(195.625)), pt(inch(174.375), inch(195.625))),
-                 bearing_refs=("W-140", "W-111", "W-112", "W-113")),
+                 bearing_refs=("W-140", "W-140M", "W-140E", "W-111", "W-112", "W-113")),
 ]
 
 BEAMS = [
-    # Flush over the open kitchen/eating: the upper joists hang on it.
+    # Flush over the open kitchen/dining: the upper joists hang on it.
     Beam(uid="V0WZK99MFX", tag="BM-FLUSH", start_node="N-FB-W", end_node="N-FB-E", size="2-1.75x11.875 LVL",
          bearing_refs=("W-113", "W-102"), top_elevation=inch(109.75)),
 ]
 
 ALARMS = [
-    Alarm(uid="ALUPAAAAAA", tag="AL-Upper-Bed", kind=AlarmKind.SMOKE, room="RM-Bed2",
+    Alarm(uid="ALUPAAAAAA", tag="AL-Child-S", kind=AlarmKind.SMOKE, room="RM-Child-S",
           circuit="CKT-ALARMS"),
-    Alarm(uid="CSJ1YHT5KJ", tag="AL-Bed3", kind=AlarmKind.SMOKE, room="RM-Bed3", circuit="CKT-ALARMS"),
+    Alarm(uid="CSJ1YHT5KJ", tag="AL-Child-N", kind=AlarmKind.SMOKE, room="RM-Child-N", circuit="CKT-ALARMS"),
+    Alarm(uid="JV282WP5NR", tag="AL-Primary", kind=AlarmKind.SMOKE, room="RM-Primary", circuit="CKT-ALARMS"),
     # R314.3 / R315.3: outside the sleeping rooms.
     Alarm(uid="ALUHAAAAAA", tag="AL-Upper-Hall", kind=AlarmKind.COMBO,
           room="RM-Upper-Hall", circuit="CKT-ALARMS"),

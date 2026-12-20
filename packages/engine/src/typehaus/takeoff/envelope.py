@@ -39,6 +39,7 @@ from typehaus.resolve.layer_seat import mean_bottom
 from typehaus.resolve.model import ResolvedLayer, ResolvedModel, ResolvedWall
 from typehaus.resolve.rainscreen_closures import BUG_SCREEN_MATERIAL
 from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
+from typehaus.resolve.roof_planes import layer_area_m2
 from typehaus.resolve.sheathing_corner import layer_run_m
 from typehaus.resolve.solid_categories import in_slab_family
 from typehaus.takeoff.ceiling_areas import ceiling_pieces
@@ -306,7 +307,7 @@ def envelope_layer_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         for roof_layer in assembly.layers:
             if roof_layer.function in _BILLABLE:
                 areas[("roof", roof_layer.function.value, roof_layer.material_ref,
-                       roof_layer.thickness.meters)] += roof.surface_area_m2
+                       roof_layer.thickness.meters)] += layer_area_m2(roof, roof_layer.function)
             # Cavity fill hangs off the STRUCTURE layer, which is never ``_BILLABLE`` — so
             # this cannot live inside the branch above, and for months it lived nowhere at
             # all: every rafter batt and every blown attic in the model reached no order.

@@ -1,0 +1,415 @@
+# Starter house — hand-worked basis (decision 167, two-storey family box)
+
+The numbers the model reads, worked by hand. Code and maker reads are in `p0_reads.md`;
+`cape_basis.md` keeps only the retired Cape's §3 oracle. Re-work a section when you change
+what it reads.
+
+## 1. Stairs
+<!-- structure lane -->
+Both flights are the Cape's, unchanged in plan; only the upper landing moved with the deck.
+
+| Flight | Rise | Risers | Riser | Treads | Going | Headroom (model) |
+|---|---|---|---|---|---|---|
+| ST-BSMT (slab to main) | 106.25" | 14 | 7.59" | 13 | 10" | 8.01' under ST-MAIN |
+| ST-MAIN (main to upper) | 110.38" (9'-1 3/4" + finish) | 15 | 7.36" (7.11" top) | 14 | 10" | 7.47' under FS-UPPER |
+
+R311.7.5.1: 7 3/4" max, end risers within 3/8" of typical (0.25" here). R311.7.2: 6'-8".
+FO-UP-STAIR bears on W-140/-140M/-140E and the bearing line W-111..W-113.
+
+## 2. Rooms, areas and windows (R303, R304, R305, R310)
+<!-- structure lane -->
+**Areas and light** (R304.1 70 sf; R303.1 glazing 8%, openable 4%):
+
+| Room | Floor sf | Glazing sf (needs) | Openable sf (needs) |
+|---|---|---|---|
+| Main (living) | 131 | 18.0 (10.5) | 9.0 (5.2) |
+| Flex (bedroom) | 131 | 18.0 (10.5) | 9.0 (5.2) |
+| Kitchen + dining | 397 | 36.0 (31.8) | 18.0 (15.9) |
+| Child S / Child N | 117 | 19.0 (9.4) | 9.5 (4.7) |
+| Study | 73 | 9.0 (5.8) | 4.5 (2.9) |
+| Primary | 244 | 28.0 (19.5) | 14.0 (9.8) |
+
+**Ceilings (R305, 7'-0").** Main rooms clear 7'-11 7/8" under FS-UPPER (8'-0 1/2" where
+the deck has no soffit); upper rooms 8'-1 3/8" over the datum: plate 97 7/8" less 1/2" board.
+
+**Windows on the stud module** (`structural.window_framing_module`, 16" from the segment's
+start node): bearing walls take WT-2748 (27" RO) at 16k - 13.5; the nonbearing gables take
+WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15. Every bedroom and the flex room has an
+R310 casement; the dormer's WT-2024-FIX pair lights the attic only and is no room's daylight.
+
+**Shade (P1 3).** 24" eave, soffit ~17'-3" over the main deck, upper glass 11'-1 3/4"..15'-1 3/4".
+June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 61", line at
+~12'-2", so ~3/4 of the upper south glass is shaded and the main storey not at all. Sept 22,
+45 deg: drop 24", line at ~15'-3", above every head: no shade. The west child-room gable units
+(WIN-202, WIN-205) have only a 12" rake: afternoon sun is answered by SHGC 0.28 and blinds.
+
+**Review scenes (P1 2).**
+- *Boots and the washer.* D-101 swings in at the Entry's west end; the pair faces north at the
+  east end, so an open washer door leaves ~4' of the 7'-9" Entry clear and the bench (west
+  wall) is out of both swings.
+- *Stair and fridge.* The fridge stands on the east wall (x 34'); ST-MAIN's foot lands at x
+  ~26'-2" facing the kitchen, ~5' clear of the open door.
+- *Shower and WC.* Three baths; Bath 2's tub and Bath 3's shower stack on the W-131/W-255 chase,
+  and Bath 1 on the main floor serves the flex room.
+- *Sleeping child and noise.* Child N sits over the flex room, not the kitchen; the dishwasher
+  is under the baths; the blower is in the basement. Bedroom-to-noisy walls are batt (§13).
+
+**The east-door mudroom alternative (P1 5).** Moving the laundry and bench to the kitchen's NE
+corner beside D-108 frees the south Entry for a coat closet, but puts the washer on the kitchen
+wall (no wet-wall reuse: the W-131 chase is 13' west) and the boots in the dining traffic. The
+south-centre Entry keeps the pair on W-125's plumbing wall and the front door's landing; kept.
+
+## 3. Roof, attic and trusses (R802, R806, R807, heel)
+<!-- structure lane -->
+- **Trusses:** 2x4 SPF raised-heel, 8:12, clear span 26' between W-20x/W-203x, 24" o.c., 24"
+  eaves, 12" rakes on outlookers; the gables are gable-end trusses over flat-topped walls.
+- **Heel 15.5":** R-49 over the plate with the R806.3 1" baffle space; R-60 (17.3" blown
+  cellulose) in the field. MN footnote j asks a 6" minimum heel.
+- **Uplift (R802.11):** 115 mph, Exp. B, >= 5:12, 24" o.c. The engine reads the 28' row
+  without interpolating: 176 lb (158 at 24', 176 at 28'). H2.5A SPF 615 lb, three-nail
+  reduced row 260 lb, so the heel closes whatever the nailing. The order specifies 200 lb a
+  heel at every bearing, BCDL 10 psf, L/240 snow, L/180 total (`structural.truss_reactions`);
+  the supplier's reaction schedule stays an UNKNOWN by design.
+- **Venting (R806.2):** 983 sf of attic. 1/150 = 944 in2 NFA, and 2,072 in2 is provided.
+  The 1/300 reduction would also be met: the Class II primer ceiling, with 40-50% high.
+- **Condensation:** the monthly Glaser gate stops at the fill's top (a vented attic). The
+  worst month is December, 74% RH at the fill.
+- **Access (R807.1, decision 169):** AA-UPPER-HALL, a 22 1/2" x 30 1/2" gasketed hatch
+  between trusses 006 and 007 in the upper-hall ceiling (Battic Door E-Z Hatch), 54" of
+  headroom over it. R402.2.4 asks the lid be "equivalent to the insulation on the
+  surrounding surfaces": R-60 here, so the R-80 version, not the R-50 retail kit. Its 12"
+  frame is the loose-fill dam; a 6" plywood collar on it clears 17.3" of cellulose (unbilled).
+
+## 4. Overframed dormer
+<!-- structure lane -->
+DM-S (decision 168): cold 2x4 cheeks W-DM-W/E stand on RF-MAIN's deck (`base_elevation`
+247.5"), raking on it; the front wall W-DM-F/FE bases at 247.65" under its high edge. RF-DM-S is
+12:12 2x6 rafters @16" on a ridge board, 12" overhang, uplift 70 lb (R802.11 16" o.c., 7'
+span) on H2.5A. The trusses under it run unbroken; the deck takes only a vent cut between two
+chords and the shingles take the hole. The two WT-2024-FIX lites at 12" sills light the attic.
+Its load is a row on the truss order (S-001). It is an attic dormer, outside the envelope:
+cold walls and roof, no insulation, no lining.
+
+## 5. Foundation, sub-slab and footings (R403.1, R402.2)
+<!-- structure lane -->
+- **Strip footings** stay 20" x 8" against R403.1(1)'s 19" x 6" for a two-storey house on a
+  basement (50 psf snow, 1,500 psf soil, 26' wide; footnote b). FT-B-STR-N is 20" x 9".
+- **The girder footing FT-B-STR-S** is engineered (`girder_footing/FT-B-STR-S`) and governs
+  on average bearing pressure, d/c 0.71. It was 0.96 under the Cape's ridge posts. The
+  trusses clear-span, so only FS-MAIN and FS-UPPER and the walls on the line reach it.
+- **Frost:** every base is at least 42" under the lowest adjacent grade.
+- **Sub-slab:** SLAB_4_XPS2_POLY10_STONE4. It is 2" XPS Type IV (25 psi, R-10) under the
+  10 mil retarder, on 4" of #57 stone. Code does not require it at 81" below grade: it is an
+  owner pick.
+- **Datum option A:** the slab top is unchanged; the board stops at the footing's inner face,
+  leaving a 6" uninsulated lip, so no concrete moves.
+
+## 6. Bracing (R602.10)
+<!-- structure lane -->
+Method WSP intermittent: ZIP-R is listed for WSP only, never CS-WSP (HUB 3021). Every full
+pier between openings is a panel (`plan/braced_walls.py`); the two lone 44 1/2" corner piers
+on W-101E/W-201E are under R602.10.5's 48" and are not counted. Engine reads (it takes the
+next spacing row up: 30' for the 26' lines, 40' for the 36' lines):
+
+| Line | Main req / provided (ft) | Upper req / provided (ft) |
+|---|---|---|
+| S (W-101) | 8.48 / 22.36 | 3.66 / 23.29 |
+| N (W-103) | 8.48 / 29.83 | 3.66 / 30.42 |
+| E (W-102) | 10.90 / 20.56 | 4.65 / 23.50 |
+| W (W-104) | 10.90 / 21.50 | 4.65 / 21.00 |
+
+Factors: Exp B x1.00, eave-to-ridge x0.85 (<= 5 ft row, roof plus 1 floor), 9 ft storey x0.95,
+two lines x1.00. Item 8 (unblocked joint) is not taken because the 9 ft ZIP-R's horizontal
+joint lands on the sole plate. The hand read (p0_reads §13, uninterpolated 26'/36'
+spacing) is 8.8 / 11.7 main and 4.4 / 6.0 upper. Both agree within the row rounding.
+
+## 7. Conditioned floor area and ventilation (R403.5)
+<!-- air lane -->
+- CFA as the engine reads it (to the structural face, basement in, stair wells out): 936 + 912 +
+  910 = **2,758 sf**. Bedrooms 3 + flex = 4. Total = 0.02 x 2,758 + 15 x 5 = 55.2 + 75 =
+  **130.2 cfm**; continuous 65 cfm (MN 1322 R403.5.2, p0_reads §5).
+- Unit: **Broan B160E75RT**, 140 cfm at 0.2" and 133 at 0.4" (the B130E65 gives 119 at 0.4", short).
+  `ventilation_cfm=133` is the 0.4" row, so the rating holds at the house budget.
+- Supply: a 6" riser into `EQ-B-ERV-MAN-SUP` (library 6-port box, 4" collars), then home-run
+  radials: flex 4" 26, child N 3" 27, child S 3" 27, study 3" 26, primary 4" 27 cfm (one spare
+  collar). The 3" round climbs a 2x4 stud bay, so no chase. Engine: worst path DU-B-ERV-STUDY at
+  0.210" w.g. (study 0.136", terminal 7 Pa, manifold 2.3 Pa, OA 0.021"); **139.7 cfm delivered**
+  off the fan curve. Every radial is inside its DUCT-T-GALV row's cfm cap.
+- Extract is trunk and branch, which the engine does not grade (`erv_static_budget` reads only a
+  manifold's radials). Worked by hand on a 6" galvanized trunk, friction off a ductulator, elbows at
+  C = 0.4: laundry 26 to kitchen tap (15 ft, 133 fpm) 0.001"; +kitchen 52 (7 ft) 0.002"; +Bath 3
+  79 (13.5 ft, 403 fpm) 0.007"; +Bath 1 106 (2.4 ft) 0.002"; +Bath 2 133 to the unit (7 ft, 677
+  fpm) 0.010". Elbows about 0.029", converging tees about 0.01", the 4 x 10 grille about 0.03":
+  **about 0.09"**. The EA leg (19 ft, 2 elbows, hood) adds about 0.08", so the exhaust side totals
+  **about 0.17"**, under the supply side's 0.21". The fan is balanced at the supply side's point.
+- Stale air comes from Bath 1, 2 and 3 and the laundry (in the entry) at 26-27 cfm each, plus the kitchen
+  floor pickup 13' from the range (`ventilation_distribution` wants a stale terminal there).
+
+## 8. Makeup air (1346.0501)
+<!-- air lane -->
+- Table 501.4.1 column A (sealed-combustion furnace, HPWH, no atmospheric appliance): infiltration
+  credit 0.15 x 2,758 = 414 cfm. Exhaust = dryer 135 + 0.8 x the largest (the hood).
+- Hood **BKSH130**: maker range 250/300 cfm (p0_reads §10, taken at 300). 135 + 240 = 375 < 414, so
+  **no makeup is required**. The threshold hood is (414 - 135)/0.8 = 349 cfm. The ERV is balanced,
+  and bath extract rides the ERV, so it adds nothing.
+- The hood discharges straight back through W-102 (rear 3 1/4 x 10 outlet, 14" of duct to the
+  cap at 63.5"). The dryer's 4" goes out W-101 to a damper cap with no screen (M1502.3). The entry's
+  offset transfer pair is the dryer's makeup path past a shut D-103.
+
+## 9. Ducts, returns and exhaust terminations
+<!-- air lane -->
+- **Supply** (16 x 8 trunk at 82", under BM-MAIN at 76-79.6"): every conditioned room has a
+  register; the baths take ERV extract only. No duct is in the vented attic or in the x=20'-6" wet
+  wall. Child N/S and study rise as 3 1/4 x 10 stacks in W-120/W-210 and W-123/W-211N bays.
+- **Primary riser (chase):** no stacked wall lines up from the basement to the primary. So it
+  takes one 2x2-framed corner chase, `SF-M-PRI-CHASE`, beside the fridge on W-102 (x 33'-6" to
+  35'-5", y 20'-4" to 21'-5"). It carries the 6" furnace supply and the 4" ERV feed, through
+  `FO-M-PRI-CHASE`, which is fireblocked at FS-MAIN. Both turn in FS-UPPER's 400-416 bay to floor
+  registers, so there is no hole in the upper deck.
+- **Returns:** the living room has a 12 x 14 drop (450 cfm) and a 14 x 8 connector into the head
+  of a 16 x 8 trunk on x=11'-4". That trunk takes the CHS/study wall-stack collars on its top
+  face, then runs east and north into `EQ-B-RET-BOX`. Child N (70) and the flex room (80) share a
+  10 x 6 that taps the connector's north side. The kitchen, gallery, hall and main room are open to
+  the stair. The trunk goes round PR-B-WATER-SVC's riser (x=10', y=1'-2") and stays out of
+  plumbing's FS-MAIN/FS-UPPER 240-256 bays.
+- **Primary transfer** (137 cfm: 110 furnace + 27 ERV): two offset pairs on W-215, each high in the
+  primary and low in the hall in one stud bay (262-278 and 246-262). A 10 x 8 stamped grille is
+  about 56 in2 free; the 2x4 bay is 50.75 in2; in series, A_eff = 1/sqrt(2/56^2 + 1/50.75^2) =
+  31.2 in2 a pair. With the 16 in2 undercut, A = 78.4 in2. On the check's orifice (1.07 cfm per
+  in2 per root Pa), dp = (137/(1.07 x 78.4))^2 = **2.7 Pa <= 3**. `door_transfer_air` stays
+  UNKNOWN: it does not rate a transfer grille, and it does not solve the WIC chain.
+- **Other rooms**, graded by the engine: entry 2.0 Pa; flex 2.3; study 2.6; children 2.5; baths
+  2.5-2.8 Pa in.
+- **Terminations:**
+  - The ERV intake is on W-103 at x=12'-8", 41" over grade (>= 36" snow).
+  - The ERV discharge is on the north rim at x=2'. That is 10'-8" from the intake, so >= 10 ft
+    (M1504.3, IMC 501.3.1).
+  - The dryer cap is on W-101 and the range cap on W-102.
+  - Every hood sits on a derived lap block.
+  - The EA runs low along W-B-N on SMACNA Fig. 4-8 wall bands.
+
+## 10. DWV, DFU, vent stack and radon (UPC, 1303.2402)
+<!-- plumbing lane -->
+DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
+
+| Branch | Fixtures | DFU |
+|---|---|---|
+| Bath 1 (main) | WC 3 + shower 2 + lav 1 | 6 |
+| Bath 2 (upper) | WC 3 + tub 2 + lav 1 | 6 |
+| Bath 3 (upper) | WC 3 + shower 2 + lav 1 | 6 |
+| Kitchen | sink 2 + DW 2 (through the sink's tailpiece) | 4 |
+| Laundry | washer standpipe 3 | 3 |
+| **Building drain** | | **25** |
+
+- **Collectors.** Two 3" collectors, upper 12 DFU and main 10, run in the 240-256 bay under
+  W-131/W-255. They sit in the bay, not under the joists, because the basement ceiling
+  carries the ducts. 3" horizontal allows 35 DFU (Table 703.2).
+- **Stack.** One 3" soil stack at (246, 218) carries 22 DFU; 3" vertical allows 48. Its foot
+  is a 6" long-sweep heel under the slab.
+- **Building drain.** 4" to the south sewer exit under FT-B-S, sleeved (SP-B-SEWER-EXIT);
+  180 DFU allowed at 1/4"/ft.
+- **Slope.** Every drain falls 0.33"/ft: UPC 708.1's 1/4" plus the house's 1/16" margin
+  (`mep.drain_slope_margin`).
+- **Arms.** WC arms are 3", the tub and shower arms 2" (the tub must be 2" for
+  `mep.pipe_sizing`), lavs 1 1/2". Every arm is well inside Table 1002.2's lengths.
+- **Kitchen sink.** It drops through the cabinet floor 9" from its drain point, so the
+  drain reaches within the 12" `fixture_drain_reach` allows. Its vent leaves the tee at 45°
+  into W-131.
+- **Laundry drain.** The washer takes a 2" standpipe (UPC 804.1: 24" over its trap) in a
+  recessed box in W-101. The drain drops through the slab and runs east under it onto the
+  building drain (PR-M-WASH-DRAIN).
+- **Cleanouts.**
+  - CO-B-SEWER is a two-way fitting at the sewer connection. It also stands in for the
+    building drain's upper terminal (707.4 ex. 4; the run is tagged `*MAIN-DRAIN` for that
+    reason).
+  - CO-M-KITCHEN is in the sink base (MN keeps kitchen lines above the lowest floor).
+  - CO-M-WASH is the washer arm's upper terminal, reached through the box's wall panel.
+- **Vents.**
+  - Every vent rises plumb to 6" over its fixture's rim (a shower's is its 7' body top),
+    then runs level as a 2" header under W-255's plates.
+  - The header ends on VR-STACK: 3" through the north slope (MN 4714.0906's 3" minimum).
+  - The washer is 3 DFU and far from the stack, so it has its own 1 1/2" vent, VR-LAUNDRY.
+    It runs east in W-101 to the bay that has no rim blocking, rises in W-101/W-201, and is
+    increased to 3" in the attic. That is cheaper than a 20' horizontal back to the header.
+- **Radon (1303.2402).**
+  - The pit is SM-RADON: sealed, 18", on the north wall between the stair well's LVL
+    trimmers, on FB-B-N's tile.
+  - The pump carries the tile water out through the north rim. It has a battery backup and
+    no gravity overflow.
+  - The 3" riser VR-RADON goes from the lid into FS-MAIN's 193-207 bay, then diagonally
+    through three I-joist webs (mid-web, over the water lines) to W-131's south bay. It
+    then runs plumb in 2x6 W-131/W-255 into the attic, with a fireblocked FO at each deck,
+    and out the roof.
+  - Its 3' attic leg is clear of VR-STACK's 24" circle (subp. 5.D).
+  - ED-RADON-FAN-JB stands on the chords 16" east of it (subp. 6). CKT-RADON is the
+    electrical lane's.
+  - Choice: the pit sits inside the trimmers, so no LVL is bored. An LVL bore has no chart
+    in the engine.
+
+## 11. Water supply and the HPWH (condensate, 4714.0814)
+<!-- plumbing lane -->
+- **Service.** 1" PEX at 5' cover through W-B-S, 17' west of the sewer (UPC 609.2 keeps
+  them apart). It has a 1" full-port main shutoff 4' up. The meter and backflow device are
+  the utility's.
+- **Trunks.** A 1" cold and a 3/4" hot trunk, the hot in R-3.1 sleeve (R403.4.2), run IN
+  FS-MAIN's bays (cold 9 1/2" and hot 7 1/2" under the deck) through mid-web holes.
+  - They dip exposed under the stair well's LVL trimmers instead of boring them; the
+    basement declares its services exposed.
+  - They then run as two lines either side of the wet wall.
+  - The upper floor is fed by a 3/4" riser pair in W-131's 294-306 bay.
+  - There are 1/2" stubs to 19 fixture connections, with a stop at each (606.5).
+- **Insulation.** The kitchen sink's and DW's 1/2" hot lines are insulated R-3
+  (`mep.pipe_insulation`).
+- **Washer.** Lines rise at y = 5" on W-101's room side, clear of the freeze plane
+  (`supply_freeze_exposure`). It has a box valve pair and hammer arrestors (609.10), as the
+  DW does.
+- **Hose bibs.** Woodford 19 frost-free (603.5.7 vacuum breaker) on W-104S (west) and W-102
+  (east, clear of D-108).
+  - These walls run parallel to the joists, so each barrel lies in a bay with a 2x6 rim
+    block.
+  - Each has a ball-valve stop behind a ceiling panel.
+- **HPWH (EQ-B-WH, ProPH65).**
+  - Copper connections: PR-B-CW-WH and PR-B-HW-WH, bonded at BC-WATER (604.13).
+  - The T&P discharge, PR-B-WH-TPR, is the AIR lane's.
+  - The water heater takes no gas: the PR-B-GAS-WH branch is gone. The gas main serves only
+    the furnace, a 3/4" main then a 1/2" drop. The meter is at x = 236.
+- **Condensate (MN 4714.0814 indirect waste).**
+  - 3/4" PVC runs from the heater to a slab condensate pump (VCMA-15ULS class, on the
+    heater's receptacle).
+  - Its 1/2" line rises into FS-MAIN, falls 1/4"/ft to W-101, and ends 2" over the washer
+    standpipe's rim, an air break.
+  - It never goes to the radon sump: that pit is sealed (1303.2402 subp. 4.E).
+  - Choice: the standpipe is the nearest legal receptor. A floor drain would need a slab
+    trap and a vent.
+
+## 12. Electrical (NEC 210, 220 load, panel)
+<!-- electrical lane -->
+
+Files: `plan/circuits.py` (schedule), `plan/electrical.py` (basement, main, exterior),
+`plan/electrical_upper.py`, `plan/electrical_service.py` (meter-main, grounding; unchanged).
+
+**210.11(A) general circuits.** 3 VA/sf (220.14(J)) over 26' x 36' x 3 storeys, the basement
+counted as adaptable: 2,808 sf x 3 = 8,424 VA. Supplied by CKT-LIGHTS (15 A, 1,800 VA) +
+CKT-RECEPT, -2, -3 and CKT-BSMT (20 A, 2,400 VA each) = 11,400 VA >= 8,424. Plus the 210.11(C)
+circuits: two 20 A small-appliance (kitchen + dining, fridge on SA-1 by 210.52(B)(1) Ex. 2),
+20 A laundry, 20 A bath (all three baths' receptacles, 210.11(C)(3)).
+
+**Dedicated loads.**
+
+| Circuit | Load | Breaker / wire | Basis |
+|---|---|---|---|
+| CKT-RANGE | 30" electric range, ~12 kW nameplate (assumed) | 40 A 2P, 14-50R | 210.19(A)(3) |
+| CKT-DRYER | 5,000 VA (220.54 minimum) | 30 A 2P, 14-30R | 220.54 |
+| CKT-WH | Rheem PROPH65, 4,500 W elements, max 21 A | 30 A 2P, 10 AWG Cu, 10 AWG EGC | 422.13: 21 x 1.25 = 26.3 A |
+| CKT-HP | GLZS5BA2410A, MCA 13.8 A, MOCP 20 A | 20 A 2P | 440.4(B) |
+| CKT-FURNACE | furnace blower (gas heat) | 15 A | 422.12 |
+| CKT-MECH | ERV | 20 A | — |
+
+**Service, optional method (220.82; 2026 NEC 120.82).**
+- 220.82(B): general 8,424 + small appliance 3,000 + laundry 1,500 + range 12,000 + dryer
+  5,000 + HPWH 4,500 + dishwasher 1,200 (assumed) + ERV 200 + radon fan 100 = 35,924 VA.
+  First 10,000 at 100% + 25,924 x 40% = 10,370 -> **20,370 VA**.
+- 220.82(C): heat pump with gas (not electric) supplementary heat, 100%: 13.8 A x 240 V =
+  3,312 VA + blower ~912 VA (7.6 A assumed) = **4,224 VA**; larger than the A/C alone.
+- Total 24,594 VA / 240 V = **102 A <= 200 A**. The engine's `electrical.service_load` reads
+  53 A: it sees only the loads the circuits and equipment state (no range, dryer or
+  dishwasher nameplates), so the hand figure governs.
+
+**Panel spaces.** 14 one-pole (lights, three receptacle, two SA, laundry, basement, outdoor,
+alarms, radon, bath, furnace, ERV) + 5 two-pole (range, dryer, HP, HPWH, SPD) =
+24 of the 54-space ED-T-PANEL; `electrical.panel_spaces` agrees.
+
+## 13. Acoustics
+<!-- structure lane -->
+`min_partition_stc = 36` (preferences.toml). That is the cheapest tested lift over a bare
+1/2" partition. INT_2X4_BATT_HALF adds a 3-1/2" batt for STC 36 (National Gypsum, test
+NGC 2012051). JM's guide prints 38 for the same build from NAIMA data, but cites no test, and
+NAIMA's own Intertek tests and NRC IR-761's Type X rows read 33-34, so 38 is not used. With
+resilient channel the same wall would reach 47.
+
+It goes on the four doorless bedroom/noisy walls `advisory.acoustic_adjacency` finds:
+
+| Wall | Between |
+|---|---|
+| W-110 | Flex and living; the bearing line, 2x4 is ample for one floor, R602.3(5) |
+| W-121 | Flex and kitchen |
+| W-230 | The child rooms' closet wall |
+| W-252 | Bath 3 and primary |
+
+Solid-core leaves (DT-INT-SWING30-SC / 32-SC) hang on the flex, bedroom, study and bath doors.
+Upper bedrooms, office and hall are carpet and pad.
+
+Batts in the deck bays under the upper baths and round the stack are a specification line
+only. `FloorSystem` has no local cavity fill to model them.
+<!-- structure lane -->
+
+## 14. Dormer ablation (quantities)
+<!-- structure lane -->
+What DM-S adds, by `haus takeoff --json` with and without it (2026-12-19). The comparison
+copy dropped DM-S, RF-DM-S, the W-DM-* walls and nodes, and WIN-211/212; it was created and
+removed in one script. The trusses do not change: the dormer is overframed, so the deck,
+shingles and underlayment under it stay in place, apart from the vent cut.
+
+| Item | Adds |
+|---|---|
+| 2x4 (cheek and front walls, plates, outlookers) | 47 pcs, 213 LF ordered |
+| 2x6 (dormer rafters, ridge, barge, ceiling ties) | 26 pcs, 176 LF ordered |
+| 2x10 plate on the deck; 2-2x6 headers | 1 pc; 2 pcs |
+| Roof OSB (dormer deck net of vent cut) | +84 sf, 3 sheets |
+| ZIP sheathing (cheeks and front) | 7 sheets |
+| Vinyl siding | 61 sf |
+| Shingles and underlayment (net) | +47 sf |
+| Ice barrier on RF-DM-S; valley ice band | 65 sf; 43 sf |
+| Valley lining, 24 ga | 14.4 LF |
+| Step flashing; apron | 46 ea; 5.4 LF |
+| Ridge vent, starter strip | 12.9 LF, 15.4 LF |
+| Fascia (SPF and aluminium coil), soffit, eave and rake trim | ~50 LF, ~25 LF, ~35 LF |
+| Fixed windows WT-2024-FIX | 2 |
+| Hardware: H2.5A; LS30; SP4 | 10; 8; 18 |
+| Roofing nails | +192 net (402 on the dormer, 210 fewer on RF-MAIN) |
+
+The dormer's real cost is flashing and trim labour: two valleys, 46 step flashings, an apron
+and two new gable ends of siding trim. A house that does not want the attic window can drop
+it; the trusses and the attic are unaffected.
+
+## 15. Landings, steps and roof water (exterior lane)
+
+`plan/exterior.py`. Datum 0 = top of the main deck; grade -2'-0" at the wall, -2'-3" ~5' out.
+
+- **Threshold.** Schematic adjustable in-swing sill (`EXT_SWING_DOORWAY`, merged onto
+  DT-EXT-SWING36): RO base +0.75", 1/4" seat, 1 1/4" crest = **+2.25"**; entry floor +0.87",
+  so 1.38" over it (R311.3.1 interior, <= 1.5"). The exact sill section stays UNKNOWN until a
+  product is ordered.
+- **Landing.** Both doors swing in, so R311.3.1/MN R311.3.2 allow 7.75" down outside. Top
+  -4.5" = **6.8" below the crest**. 5'-0" wide x 4'-0" deep (>= 36" x door width).
+- **Steps.** -27" (foot pad on grade) to -4.5" = 22.5" = **3 risers x 7.5"** (<= 7.75"),
+  2 treads x 11" (>= 10"), 5'-0" wide. Fewer than 4 risers: no handrail (R311.7.8); top
+  22.5" over grade < 30": no guard (R312.1.1). Three cast tiers (F3 plain concrete) on a
+  compacted base, not frost-founded (catlin's north-entry call); 5' x 3' foot pad.
+  D-101: x 11'-2"..16'-2", out to y -9'-0". D-108: y 12'-11"..17'-11", out to x 45'-0".
+- **Gutters.** 5" K-style aluminium, both 38' eaves of RF-MAIN, 1/16"/ft one way west (2.4"
+  over the run). The dormer sheds onto RF-MAIN's south slope, so it needs no gutter.
+- **Leaders.** Catchment 15' x 38' = 570 sf plan per eave. A 3x4 leader (12 in2) clears
+  ~720 sf at 8 in/hr, pro rata from catlin's 3" round (7.07 in2, ~425 sf). So **2 leaders**:
+  DS-SW and DS-NW at x = 6" on the south and north faces. DS-SW stands 10'-8" west of D-101's stoop and
+  far from D-108's; the NE corner is kept clear of the HP pad and WW-B-EGRESS. Each lets go
+  on a 6' extension, -24" to -27.5" (4.9% fall), outlet 6' clear of the foundation (>= 5').
+- **Ice barrier** passes: 24" inside the wall line. Baffle read for 24" o.c.: AccuVent
+  ACBP11739, 25.7 in2.
+
+## 16. Wall variants (`haus variants compare`, 2026-12-19)
+<!-- structure lane -->
+Each variant swaps only the exterior wall assembly (`variants.toml`). Against as-authored
+(ZIP-R + Intello Plus, R-18.75 whole-wall):
+
+| Variant | Wall R | Monthly Glaser (Jan, 35% RH) | Other change |
+|---|---|---|---|
+| `zip-plain` (kraft R-20, taped ZIP) | 15.75 | **FAIL** at the sheathing | siding_attachment PASS (no foam) |
+| `osb-housewrap` (kraft R-20, OSB) | — | **FAIL** at the sheathing | siding_attachment PASS |
+| `2x4-ci-vinyl` (R-13 + 1" polyiso) | — | PASS | thinner wall moves a rim and a receptacle: a member_interference and a receptacle_spacing FAIL to re-author if adopted |
+
+The two code-minimum walls pass 1309.0702 (Class II kraft) yet put the dew point on cold
+sheathing in January: no exterior foam keeps it warm. That is the reason the template pays
+for ZIP-R and the smart retarder. The as-authored wall's one open item is
+`structural.siding_attachment` UNKNOWN: R703.11.2 caps the wind for vinyl over foam, and no
+rated label is authored.

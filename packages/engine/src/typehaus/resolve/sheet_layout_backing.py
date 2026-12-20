@@ -62,17 +62,34 @@ class Frame:
         return abs(near - self.inner) <= _TOUCH_TOL_M
 
 
-def face_frame(layer, structure, origin, d) -> Frame | None:
-    """The run frame at ``origin`` along ``d``, its back face read off ``layer``."""
+def face_frame(layer, structure, origin, d, through: bool = False) -> Frame | None:
+    """The run frame at ``origin`` along ``d``, its back face read off ``layer``; ``through``
+    rigid foam between them, the framing's face (a nailed-through foam-backed panel)."""
     if len(layer.polygon) < 3 or len(structure.polygon) < 3:
         return None
     frame = Frame(origin, d, (-d[1], d[0]), 0.0, 1.0)
     offsets = [frame.offset(p) for p in layer.polygon]
     mid = sum(offsets) / len(offsets)
-    framing = sum(frame.offset(p) for p in structure.polygon) / len(structure.polygon)
-    side = 1.0 if framing > mid else -1.0
+    framing = [frame.offset(p) for p in structure.polygon]
+    side = 1.0 if sum(framing) / len(framing) > mid else -1.0
     inner = max(offsets) if side > 0 else min(offsets)
+    if through:
+        inner = min(framing) if side > 0 else max(framing)
     return Frame(origin, d, frame.n, inner, side)
+
+
+def through_foam(wall, layer, structure) -> float:
+    """The rigid insulation, and only that, between ``structure`` and ``layer`` (m; 0 if
+    none): the panel is nailed through it to the framing (ZIP-R, ESR-3373), which backs it."""
+    solid = [ly for ly in wall.layers if not ly.is_cavity]
+    at = {id(ly): k for k, ly in enumerate(solid)}
+    if id(layer) not in at or id(structure) not in at:
+        return 0.0
+    i, j = sorted((at[id(layer)], at[id(structure)]))
+    between = [ly for ly in solid[i + 1:j] if ly.thickness_m > 0]
+    if not between or any(ly.function != "insulation" for ly in between):
+        return 0.0
+    return sum(ly.thickness_m for ly in between)
 
 
 def _member_rects(frame: Frame, member, key: str) -> list[Rect]:
@@ -214,15 +231,17 @@ def _merged_cover(intervals, lo: float, hi: float) -> bool:
 
 
 def unbacked_length(rects, vertical: bool, at: float, lo: float, hi: float, bearing: float,
-                    holes=()) -> float:
-    return sum(b - a for a, b in unbacked_spans(rects, vertical, at, lo, hi, bearing, holes))
+                    holes=(), lap: float = 0.0) -> float:
+    return sum(b - a for a, b in unbacked_spans(rects, vertical, at, lo, hi, bearing, holes,
+                                                lap))
 
 
 def unbacked_spans(rects, vertical: bool, at: float, lo: float, hi: float, bearing: float,
-                   holes=()) -> list[tuple[float, float]]:
+                   holes=(), lap: float = 0.0) -> list[tuple[float, float]]:
     """Length of the joint at ``at`` (a station if ``vertical``, else a z) from ``lo`` to
     ``hi`` along which no framing covers ``bearing`` on both sides. ``holes`` are openings
-    as ``(across_lo, across_hi, along_lo, along_hi)``: no panel, so no joint, inside one."""
+    as ``(across_lo, across_hi, along_lo, along_hi)``: no panel, so no joint, inside one.
+    ``lap`` widens the end allowance by the foam a through-nailed panel also laps."""
     def span(r):  # (across the joint, along it)
         return ((r.s0, r.s1), (r.z0, r.z1)) if vertical else ((r.z0, r.z1), (r.s0, r.s1))
 
@@ -244,7 +263,7 @@ def unbacked_spans(rects, vertical: bool, at: float, lo: float, hi: float, beari
         else:
             missing.append((a, b))
     return [(a, b) for a, b in missing
-            if b - a > _END_ALLOWANCE_M or lo + _EPS < a and b < hi - _EPS]
+            if b - a > _END_ALLOWANCE_M + lap or lo + _EPS < a and b < hi - _EPS]
 
 
 def nearest(rects, vertical: bool, at: float, lo: float, hi: float):

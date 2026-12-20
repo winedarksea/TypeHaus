@@ -37,6 +37,7 @@ class Face:
     lo: float = 0.0
     hi: float = 0.0
     nailer: object | None = None
+    through: float = 0.0  # rigid foam (m) nailed through to the framing behind it
 
     def run_station(self, local: float) -> float:
         return self.base + self.sign * local

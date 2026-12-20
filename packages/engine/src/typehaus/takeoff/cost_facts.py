@@ -146,6 +146,8 @@ def _wood_surface_trade(row: Mapping[str, Any]) -> str | None:
 def _opening_trade(row: Mapping[str, Any]) -> str | None:
     if row.get("type") in (None, "", "None"):
         return "framing"               # a rough opening with no product (audit:2026-09-12)
+    if row.get("kind") == "attic_access":
+        return "carpentry"             # a ceiling hatch kit, set by the finish carpenter
     if row.get("kind") != "door" or row.get("exterior"):
         return None
     # An interior door is the finish carpenter's to hang; a shop-made leaf is the mill's.

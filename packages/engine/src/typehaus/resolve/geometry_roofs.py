@@ -27,7 +27,7 @@ from typehaus.resolve.geometry_ir import GMesh, GPart, PartCatalogRef, Vec3
 from typehaus.resolve.model import ResolvedRoof
 from typehaus.resolve.roof_geometry import roof_plane_z, roof_slope_coordinate
 from typehaus.resolve.roof_layer_setbacks import above_structure_layers
-from typehaus.resolve.roof_planes import is_cut, strip_pieces, strip_triangles
+from typehaus.resolve.roof_planes import deck_planes, is_cut, strip_pieces, strip_triangles
 
 # The roof still has to read as a solid when its assembly declares nothing above the
 # structure — the viewer's ``buildRoof`` fallback, mirrored here so the GLB agrees with it.
@@ -208,7 +208,7 @@ def roof_parts(roof: ResolvedRoof, assembly) -> tuple[GPart, ...]:
 
     parts: list[GPart] = []
     base = 0.0
-    for layer in (layers if layers else [None]):
+    for index, layer in enumerate(layers if layers else [None]):
         if layer is None:
             name, thickness = "roofing", _FALLBACK_THICKNESS_M
             material_ref, function = _FALLBACK_MATERIAL_REF, _FALLBACK_FUNCTION
@@ -217,7 +217,7 @@ def roof_parts(roof: ResolvedRoof, assembly) -> tuple[GPart, ...]:
             material_ref, function = layer.material_ref, layer.function.value
         entry = setbacks.get(name) if layer is not None else None
         if is_cut(roof):
-            solids = _cut_band(roof, entry, base, thickness)
+            solids = _cut_band(roof, entry, base, thickness, deck=index == 0)
             parts.append(GPart(key=f"layer:{name}", solids=solids,
                                material_key=layer_material_key(material_ref, function),
                                layer_group=layer_visibility_group(function),
@@ -242,14 +242,15 @@ def roof_parts(roof: ResolvedRoof, assembly) -> tuple[GPart, ...]:
 
 
 def _cut_band(roof: ResolvedRoof, entry: dict | None, base: float,
-              thickness: float) -> tuple[GMesh, ...]:
+              thickness: float, deck: bool = False) -> tuple[GMesh, ...]:
     """A cut roof's layer as one closed band per plane piece, mitred over the whole layer.
 
     Pieces stay separate solids so a drawing can sort the eave in front of a dormer apart
-    from the slope behind it (``emit/draw/elevation_project.py``).
+    from the slope behind it (``emit/draw/elevation_project.py``). The ``deck`` (the first
+    layer) takes its own holes: an overframed dormer keeps it.
     """
     rect = layer_inset_rect(roof, entry, base) if entry is not None else None
-    pieces = strip_pieces(roof.planes, rect)
+    pieces = strip_pieces(deck_planes(roof.planes) if deck else roof.planes, rect)
     offset_at = _offsetter([tri for piece in pieces for tri in piece])
     return tuple(_band_mesh(piece, offset_at, _boundary_edges(piece), base, base + thickness)
                  for piece in pieces)

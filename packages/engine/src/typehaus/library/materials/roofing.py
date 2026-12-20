@@ -18,7 +18,9 @@ MATERIALS: tuple[Material, ...] = (
         density=1100.0,
         vapor_permeance_perms=0.0,
         hatch="membrane",
-        color="#6d6a66",
+        # OC Duration "Estate Gray" (charcoal grey, not Onyx Black); chip read as ~#4a4b4d.
+        color="#4a4b4d",
+        finish="laminated-shingle",
         shingle=ShingleSpec(
             d7158_class="H", d3161_class="F",
             # The instructions' listed "use 6 fasteners" pattern (decision 21).
@@ -32,13 +34,13 @@ MATERIALS: tuple[Material, ...] = (
     Material(
         tag="asphalt-starter-strip",
         name="Asphalt shingle starter strip, the shingle maker's starter course",
-        hatch="membrane", color="#6d6a66",
+        hatch="membrane", color="#4a4b4d",  # Estate Gray, as the field shingle
         source=f"Starter course at the eaves and rakes per {_OC_DURATION}",
     ),
     Material(
         tag="shingle-ridge-vent",
         name="Shingle-over rigid ridge vent, GAF Cobra Rigid Vent 3 / Snow Country",
-        hatch="membrane", color="#3b3b3b",
+        hatch="membrane", color="#4a4b4d",  # shingle-over cap: Estate Gray, as the field
         source="GAF Cobra Rigid Vent 3 / Snow Country, NFVA 18 in2/LF: FL6267-R14 s.4",
     ),
     Material(

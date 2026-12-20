@@ -11,7 +11,7 @@ from typehaus.diff import (CompareReport, VariantSelection, apply_assembly_swaps
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 
-_OLD = "HOUSE_WALL_2X6_ZIP_VINYL"
+_OLD = "HOUSE_WALL_2X6_ISS_VINYL"
 _NEW = "HOUSE_WALL_2X4_CI_VINYL"
 
 

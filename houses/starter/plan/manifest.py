@@ -1,4 +1,4 @@
-"""Starter house manifest — assembles the Project from editable modules + params/.
+"""Starter house manifest — assembles the Project from the editable modules.
 
 This file is NOT ``# haus: editable``: it is the plain-Python assembler that wires the
 declarative modules together. The engine reads ``format_version``/``requires_engine``
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 
-from typehaus import Building, Library, PlanModel, Project, Storey, ft, inch
+from typehaus import Building, Library, PlanModel, Project, Storey, ft, inch, u_us
 from typehaus.library import (
     TREX_ENHANCE_BASICS_PRODUCT,
     ALL_DUCT_PRODUCT_TYPES,
@@ -21,9 +21,10 @@ from typehaus.library import (
 )
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 
-from plan import (assemblies, braced_walls, circuits, ducts, electrical, electrical_service,
-                  electrical_upper, exhaust, gas, grounding_types, lineset, mep, mep_equipment,
-                  mep_types, millwork, placeables, plumbing, roof, site, supply, views)
+from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts_erv, electrical,
+                  electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
+                  lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
+                  site, supply, views)
 from plan.storeys import basement, main, upper
 
 format_version = 1
@@ -32,22 +33,32 @@ requires_engine = ">=0.1,<0.2"
 # Generated once by `haus new`; retained in source forever.
 PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000001")
 
+# The house's window is Andersen 100 Series Low-E, U-0.28 / SHGC 0.28 (notes/sources_makers.md),
+# not the library's generic U-0.25: the energy reads use the product's numbers (p0_reads §9b).
+_WINDOW_TYPES = tuple(
+    t if t.tag.endswith("-HP") else t.model_copy(update={"u_factor": u_us(0.28), "shgc": 0.28})
+    for t in WINDOW_TYPES_16_INCH_MODULE)
+
 _library = Library(
     materials=tuple(assemblies.MATERIALS),
-    assemblies=(*assemblies.ASSEMBLIES, mep_types.HP_PAD),
+    assemblies=(*assemblies.ASSEMBLIES, mep_types.HP_PAD, mep_types.HP_STAND,
+                *exterior.ASSEMBLIES),
     construction_rules=tuple(assemblies.CONSTRUCTION_RULES),
-    door_types=STANDARD_DOOR_TYPES,
-    window_types=WINDOW_TYPES_16_INCH_MODULE,
+    # The exterior swing door takes its sill envelope from plan/exterior.py.
+    door_types=tuple(t.model_copy(update={"doorway": exterior.EXT_SWING_DOORWAY})
+                     if t.tag == "DT-EXT-SWING36" else t for t in STANDARD_DOOR_TYPES),
+    window_types=_WINDOW_TYPES,
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES,
                              *grounding_types.GROUNDING_DEVICE_TYPES),
     furniture_types=tuple(STARTER_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
-              *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS),
+              *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
+              *attic_access.ATTIC_HATCH_PRODUCTS),
     fixture_types=mep_types.FIXTURE_TYPES,
     appliance_types=mep_types.APPLIANCE_TYPES,
     equipment_types=mep_types.EQUIPMENT_TYPES,
     register_types=mep_types.REGISTER_TYPES,
-    duct_product_types=ALL_DUCT_PRODUCT_TYPES,
+    duct_product_types=(*ALL_DUCT_PRODUCT_TYPES, *ducts.DUCT_PRODUCT_TYPES),
     circuits=tuple(circuits.CIRCUITS),
     # Opt-in: every junction between library assemblies, starred where a permit set needs it.
     transitions=GENERIC_TRANSITIONS,
@@ -69,8 +80,20 @@ _storeys = (
     Storey(uid="STMAINAAAA", tag="main", elevation=ft(0),
            default_ceiling_height=inch(97.375)),
     Storey(uid="STUPPRAAAA", tag="upper", elevation=inch(109.75),
-           default_ceiling_height=inch(96.75)),
+           default_ceiling_height=inch(97.875)),
 )
+
+# Lane switches for the two-storey re-route (decision 167): each MEP lane turns its own on
+# once its module builds against the new shell. Delete the switches when all are on.
+PLUMBING_ON = True   # mep (sump, radon, riser, deck holes), plumbing, supply, gas
+AIR_ON = True         # mep_equipment, ducts, exhaust, lineset
+ELECTRICAL_ON = True  # electrical, electrical_upper, electrical_service, circuits
+STRUCTURE_ON = True   # braced_walls, millwork, views
+
+
+def _on(flag: bool, *lists: list) -> list:
+    return [item for items in lists for item in items] if flag else []
+
 
 PLAN = (
     PlanModel(project=_project, library=_library, storeys=_storeys)
@@ -79,36 +102,43 @@ PLAN = (
         [*basement.NODES, *basement.WALLS, *basement.FOOTINGS, *basement.BEDDINGS, *basement.SLABS,
          *basement.OPENINGS, *basement.WELLS,
          *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS,
-         *mep.SUMP, *mep.SUMP_DISCHARGE, *mep.RISER,
-         *electrical.BASEMENT_DEVICES, *mep_equipment.BASEMENT_EQUIPMENT, *mep_equipment.PIPES,
-         *electrical_service.GROUNDING, *plumbing.DRAINS_BASEMENT, *plumbing.SLEEVES_BASEMENT,
-         *plumbing.CLEANOUTS_BASEMENT, *supply.PIPE_INSULATION, *supply.SLEEVES_SUPPLY,
-         *supply.SUPPLY_BASEMENT, *supply.SUPPLY_DEVICES_BASEMENT, *supply.SUPPLY_DEVICES_MAIN,
-         *supply.SUPPLY_DEVICES_UPPER, *gas.GAS_BASEMENT, *gas.GAS_DEVICES_BASEMENT,
-         *ducts.DUCT_STANDARD, *ducts.DUCTS_BASEMENT,
-         *lineset.LINESET_STANDARD, *lineset.LINESETS_BASEMENT],
+         *_on(PLUMBING_ON, mep.SUMP, mep.SUMP_DISCHARGE, mep.RISER, plumbing.DRAINS_BASEMENT,
+              plumbing.SLEEVES_BASEMENT, plumbing.CLEANOUTS_BASEMENT, supply.PIPE_INSULATION,
+              supply.SLEEVES_SUPPLY, supply.SUPPLY_BASEMENT, supply.SUPPLY_UPPER,
+              supply.SUPPLY_DEVICES_BASEMENT, supply.SUPPLY_DEVICES_MAIN,
+              supply.SUPPLY_DEVICES_UPPER, gas.GAS_BASEMENT, gas.GAS_DEVICES_BASEMENT,
+              mep.SLEEVES_LAUNDRY, mep.CONDENSATE_BASEMENT),
+         *_on(AIR_ON, mep_equipment.BASEMENT_EQUIPMENT, mep_equipment.PIPES, ducts.DUCT_STANDARD,
+              ducts.DUCTS_BASEMENT, ducts_erv.ERV_DUCTS, lineset.LINESET_STANDARD,
+              lineset.LINESETS_BASEMENT),
+         *_on(ELECTRICAL_ON, electrical.BASEMENT_DEVICES, electrical_service.GROUNDING)],
     )
     .with_elements(
         "main",
         [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *main.FLOOR,
-         *main.FLOOR_OPENINGS, *mep.DECK_HOLES_MAIN, *main.BEAMS, *main.STAIRS, *main.RAILINGS,
-         *main.ALARMS, *electrical.MAIN_DEVICES, *electrical.MOUNTS, *views.DETAIL_SLICES,
-         *placeables.MAIN_PLACEABLES,
-         *millwork.TRIM, *mep_equipment.MAIN_EQUIPMENT, *mep_equipment.DUCTS,
-         *exhaust.EXHAUST_MAIN, *exhaust.HOODS_MAIN,
-         *electrical_service.SERVICE_DEVICES, *braced_walls.MAIN_BRACED_WALLS,
-         *plumbing.DRAINS_MAIN, *plumbing.VENTS_MAIN, *plumbing.CLEANOUTS_MAIN,
-         *plumbing.DECK_HOLES_MAIN, *supply.HOSE_BIBS_MAIN, *supply.HOSE_BIB_SEALS_MAIN,
-         *supply.HOSE_BIB_BACKING_MAIN, *ducts.REGISTERS_MAIN, *ducts.STACK_HOLES_MAIN],
+         *main.FLOOR_OPENINGS, *main.BEAMS, *main.STAIRS, *main.RAILINGS,
+         *main.ALARMS, *placeables.MAIN_PLACEABLES, *exterior.SLABS, *exterior.STAIRS,
+         *_on(PLUMBING_ON, mep.DECK_HOLES_MAIN, plumbing.DRAINS_MAIN, plumbing.VENTS_MAIN,
+              plumbing.CLEANOUTS_MAIN, mep.LAUNDRY_MAIN, mep.CLEANOUTS_LAUNDRY, mep.VENT_LAUNDRY,
+              supply.HOSE_BIBS_MAIN, supply.HOSE_BIB_SEALS_MAIN, supply.HOSE_BIB_BACKING_MAIN),
+         *_on(AIR_ON, mep_equipment.MAIN_EQUIPMENT, mep_equipment.DUCTS, exhaust.EXHAUST_MAIN,
+              exhaust.HOODS_MAIN, ducts.REGISTERS_MAIN, ducts.STACK_HOLES_MAIN,
+              ducts_erv.ERV_REGISTERS_MAIN, ducts_erv.ERV_HOLES_MAIN),
+         *_on(ELECTRICAL_ON, electrical.MAIN_DEVICES, electrical.MOUNTS,
+              electrical_service.SERVICE_DEVICES),
+         *_on(STRUCTURE_ON, views.DETAIL_SLICES, millwork.TRIM, braced_walls.MAIN_BRACED_WALLS)],
     )
     .with_elements(
         "upper",
         [*upper.NODES, *upper.WALLS, *upper.OPENINGS, *upper.ROOMS, *upper.FLOOR,
-         *upper.FLOOR_OPENINGS, *upper.BEAMS, *upper.ALARMS, *electrical_upper.UPPER_DEVICES,
-         *placeables.UPPER_PLACEABLES, *roof.ROOFS, *roof.DORMERS, *roof.BEAMS, *roof.POSTS,
-         *roof.ROOFING, *braced_walls.UPPER_BRACED_WALLS, *mep.FAN_BOX, *mep.DECK_HOLES_UPPER,
-         *plumbing.VENT_STACK, *plumbing.DRAINS_UPPER, *plumbing.VENTS_UPPER,
-         *ducts.REGISTERS_UPPER, *exhaust.EXHAUST_UPPER, *exhaust.HOODS_UPPER,
-         *ducts.STACK_HOLES_UPPER],
+         *upper.FLOOR_OPENINGS, *upper.BEAMS, *upper.ALARMS, *placeables.UPPER_PLACEABLES,
+         *roof.ROOFS, *roof.ROOFS_DORMER, *roof.DORMERS, *roof.ROOFING, *exterior.DOWNSPOUTS,
+         *attic_access.ATTIC_ACCESS,
+         *_on(PLUMBING_ON, mep.FAN_BOX, mep.DECK_HOLES_UPPER, plumbing.VENT_STACK,
+              plumbing.DRAINS_UPPER, plumbing.VENTS_UPPER),
+         *_on(AIR_ON, ducts.REGISTERS_UPPER, exhaust.EXHAUST_UPPER, exhaust.HOODS_UPPER,
+              ducts.STACK_HOLES_UPPER, ducts_erv.ERV_REGISTERS_UPPER, ducts_erv.ERV_HOLES_UPPER),
+         *_on(ELECTRICAL_ON, electrical_upper.UPPER_DEVICES),
+         *_on(STRUCTURE_ON, braced_walls.UPPER_BRACED_WALLS)],
     )
 )

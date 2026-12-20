@@ -1,8 +1,9 @@
 # haus: editable
 # The heat pump's lineset (decision #139): one PipeRun, 3/4" vapour x 3/8" liquid ACR, lagged
-# and taped with the control cable into one bundle, outdoor unit -> cased coil. In through the
-# east rim beside the pad, down out of the x 416-432 bay, west along y=84 under FS-MAIN
-# (clear of the supply trunk's y 92-108), south past the gas drop to the coil's side (its stubs, not its body).
+# and taped with the control cable into one bundle, outdoor unit -> cased coil. Down off the
+# stand's valves, in through the north rim at x=32'-9 1/2" (FS-MAIN's 384-400 bay), down out of
+# the bay, south under BM-MAIN, then west along y=86 (south of the supply trunk) to the
+# coil's side (its stubs, not its body).
 # Filed on basement (datum -8'-9 3/8"): elevations are basement-relative.
 
 from typehaus import LinesetStandard, PipeRun, PipeSystem, Product, ft, inch, pt
@@ -25,9 +26,12 @@ LINESET_STANDARD = [
 LINESETS_BASEMENT = [
     PipeRun(uid="62D40RMBSX", tag="PR-B-RFG-HP", system=PipeSystem.REFRIGERANT, serves=("EQ-B-COIL",),
             material="copper_acr", diameter=inch(0.75), liquid_diameter=inch(0.375),
-            path=(pt(inch(445.5), inch(84)), pt(inch(440), inch(84)), pt(inch(440), inch(84)),
-                  pt(inch(424), inch(84)), pt(inch(424), inch(84)), pt(inch(205), inch(84)),
-                  pt(inch(205), inch(44)), pt(inch(205), inch(44)), pt(inch(200.5), inch(44))),
-            elevations=(inch(90.375), inch(90.375), inch(99.375), inch(99.375), inch(84),
-                        inch(84), inch(84), inch(47.625), inch(47.625))),
+            path=(pt(inch(393.5), inch(334)), pt(inch(393.5), inch(318)), pt(inch(393.5), inch(318)),
+                  pt(inch(393.5), inch(300)), pt(inch(393.5), inch(300)), pt(inch(393.5), inch(170)),
+                  pt(inch(393.5), inch(170)), pt(inch(393.5), inch(140)), pt(inch(393.5), inch(140)),
+                  pt(inch(393.5), inch(86)), pt(inch(205), inch(86)), pt(inch(205), inch(44)),
+                  pt(inch(205), inch(44)), pt(inch(200.5), inch(44))),
+            elevations=(inch(108), inch(108), inch(99.375), inch(99.375), inch(85), inch(85),
+                        inch(78), inch(78), inch(85), inch(85), inch(85), inch(85), inch(47.625),
+                        inch(47.625))),
 ]

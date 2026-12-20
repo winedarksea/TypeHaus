@@ -1,30 +1,33 @@
 # haus: editable
 from library import (
-    CAPE_ATTIC_FLOOR,
-    CAPE_ROOF_2X12_VENTED,
+    HOUSE_ROOF_TRUSS_VENTED,
+    DORMER_ROOF_2X6_COLD,
+    DORMER_WALL_2X4_ZIP_VINYL,
     FOOTING_CAPILLARY_COAT,
     FOUNDATION_WALL_8_WP_DIMPLE_POLYISO,
     HOUSE_WALL_2X4_CI_VINYL,
+    HOUSE_WALL_2X6_ISS_VINYL,
     HOUSE_WALL_2X6_OSB_WRAP_VINYL,
     HOUSE_WALL_2X6_ZIP_VINYL,
+    INT_2X4_BATT_HALF,
     INT_2X4_PARTITION,
     INT_2X6_BRG,
     INT_2X6_PLUMBING,
     POST_DFL_NO2,
-    SLAB_4_POLY10_STONE4,
+    SLAB_4_XPS2_POLY10_STONE4,
     ALL_MATERIALS,
 )
 from typehaus import ConstructionRule, inch
 
-# The starter uses library assemblies directly (no local overrides yet). The OSB and 2x4
-# walls are carried but unused: they are what the "osb-housewrap" and "2x4-ci-vinyl"
-# variants (variants.toml) select, and a swap can only reference an assembly held here.
+# The starter uses library assemblies directly (no local overrides yet). The plain-ZIP, OSB
+# and 2x4 walls are carried but unused: they are what the "zip-plain", "osb-housewrap" and
+# "2x4-ci-vinyl" variants (variants.toml) select, and a swap can only reference an assembly held here.
 MATERIALS = ALL_MATERIALS
-ASSEMBLIES = [HOUSE_WALL_2X6_ZIP_VINYL, HOUSE_WALL_2X6_OSB_WRAP_VINYL, HOUSE_WALL_2X4_CI_VINYL,
-              CAPE_ROOF_2X12_VENTED, CAPE_ATTIC_FLOOR, INT_2X4_PARTITION, INT_2X6_BRG,
+ASSEMBLIES = [HOUSE_WALL_2X6_ISS_VINYL, HOUSE_WALL_2X6_ZIP_VINYL, HOUSE_WALL_2X6_OSB_WRAP_VINYL, HOUSE_WALL_2X4_CI_VINYL,
+              HOUSE_ROOF_TRUSS_VENTED, DORMER_ROOF_2X6_COLD, DORMER_WALL_2X4_ZIP_VINYL, INT_2X4_PARTITION, INT_2X4_BATT_HALF, INT_2X6_BRG,
               INT_2X6_PLUMBING, FOUNDATION_WALL_8_WP_DIMPLE_POLYISO,
-              SLAB_4_POLY10_STONE4, FOOTING_CAPILLARY_COAT, POST_DFL_NO2]
-EXT_WALL = "HOUSE_WALL_2X6_ZIP_VINYL"
+              SLAB_4_XPS2_POLY10_STONE4, FOOTING_CAPILLARY_COAT, POST_DFL_NO2]
+EXT_WALL = "HOUSE_WALL_2X6_ISS_VINYL"
 
 # A PT sill where framed walls and joists land on concrete (IRC R317.1).
 CONSTRUCTION_RULES = [

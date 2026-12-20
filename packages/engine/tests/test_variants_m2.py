@@ -24,7 +24,8 @@ from typehaus.diff.variants import (
 )
 from typehaus.source import load_plan
 
-_ZIPR = "HOUSE_WALL_2X6_ZIP_VINYL"
+_ZIPR = "HOUSE_WALL_2X6_ISS_VINYL"
+_ZIP_PLAIN = "HOUSE_WALL_2X6_ZIP_VINYL"
 _CI_2X4 = "HOUSE_WALL_2X4_CI_VINYL"
 _OSB = "HOUSE_WALL_2X6_OSB_WRAP_VINYL"
 _ZIPR_LAYER = "zip"
@@ -35,9 +36,9 @@ def starter_variants(starter_dir: Path):
     return load_variants(starter_dir)
 
 
-def test_starter_declares_a_baseline_and_two_overrides(starter_variants):
+def test_starter_declares_a_baseline_and_three_overrides(starter_variants):
     names = [spec.name for spec in starter_variants]
-    assert names == ["as-authored", "osb-housewrap", "2x4-ci-vinyl"]
+    assert names == ["as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl"]
     baseline = find_variant(starter_variants, "as-authored")
     assert baseline.override_count == 0
     assert find_variant(starter_variants, "osb-housewrap").assembly_swaps == {_ZIPR: _OSB}
@@ -118,13 +119,13 @@ def test_layer_thickness_variant_thickens_walls_without_changing_the_takeoff(
     thicker = VariantSelection(house=starter_dir, label="thicker-zip", layer_thickness=(
         LayerThicknessOverride(assembly=_ZIPR, layer=_ZIPR_LAYER, thickness_in=1.4375),))
     report = compare_variants(baseline, thicker, include_checks=False)
-    # Walls resize; only the devices, hoods and hose bibbs on the exterior face ride the 1"
+    # Walls resize; only the doors, devices, hoods and hose bibbs on the exterior face ride the 1"
     # thicker skin out. Nothing appears or drops.
     moved = {c.tag for c in report.diff.substantive() if c.kind.value != "resized"}
-    assert moved == {"ED-Ext-HP-DISC", "ED-Ext-RC1", "ED-Ext-RC2", "ED-Ext-RC3", "ED-M-IBT",
-                     "ED-M-METER", "EQ-M-VT-FURN-EX", "EQ-M-VT-FURN-IN", "EQ-M-VT-WH-EX",
-                     "EQ-M-HOOD-ERV-OA", "EQ-M-HOOD-ERV-EA", "EQ-M-HOOD-DRYER",
-                     "EQ-M-HOOD-RANGE", "EQ-U-HOOD-BATH2", "FX-HB-WEST", "FX-HB-EAST"}
+    assert moved == {"D-101", "D-108", "ED-Ext-HP-DISC", "ED-Ext-LT1", "ED-Ext-LT2",
+                     "ED-Ext-RC1", "ED-Ext-RC2", "ED-M-IBT", "ED-M-METER", "EQ-M-VT-FURN-EX",
+                     "EQ-M-VT-FURN-IN", "EQ-M-HOOD-ERV-OA", "EQ-M-HOOD-ERV-EA",
+                     "EQ-M-HOOD-DRYER", "EQ-M-HOOD-RANGE", "FX-HB-WEST", "FX-HB-EAST"}
     assert all(c.kind.value == "moved" for c in report.diff.substantive() if c.tag in moved)
     envelope = {(item.assembly, item.metric): item for item in report.envelope_deltas}
     assert envelope[(_ZIPR, "thickness_in")].delta == pytest.approx(1.0)
@@ -141,9 +142,9 @@ def test_layer_thickness_variant_thickens_walls_without_changing_the_takeoff(
 
 def test_assembly_delta_compare_reads_r_thickness_layers_and_stc(starter_dir: Path):
     library = load_plan(starter_dir).plan.library
-    comparison = compare_assemblies(library, [_ZIPR, _CI_2X4, "INT_2X4_PARTITION"])
-    assert comparison.baseline_tag == _ZIPR
-    assert [item.tag for item in comparison.metrics] == [_ZIPR, _CI_2X4, "INT_2X4_PARTITION"]
+    comparison = compare_assemblies(library, [_ZIP_PLAIN, _CI_2X4, "INT_2X4_PARTITION"])
+    assert comparison.baseline_tag == _ZIP_PLAIN
+    assert [item.tag for item in comparison.metrics] == [_ZIP_PLAIN, _CI_2X4, "INT_2X4_PARTITION"]
 
     deltas = {item.metric: item for item in comparison.deltas[_CI_2X4]}
     assert deltas["r_value"].delta > 0        # 13+5: the foam out-does the 2x6's studs
@@ -181,7 +182,7 @@ def test_cli_lists_variants_and_writes_the_catalog(starter_dir: Path):
     result = _run("variants", "list", str(starter_dir), "--json")
     assert result.exit_code == 0, result.output
     catalog = json.loads((starter_dir / "out" / "variants.json").read_text())
-    assert {item["name"] for item in catalog} == {"as-authored", "osb-housewrap", "2x4-ci-vinyl"}
+    assert {item["name"] for item in catalog} == {"as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl"}
 
 
 def test_cli_assembly_compare_renders_the_delta_row(starter_dir: Path):

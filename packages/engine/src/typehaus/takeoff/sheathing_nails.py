@@ -17,6 +17,7 @@ from typehaus.model.floors import FloorSystem
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_planes import layer_area_m2
 from typehaus.resolve.sheet_stock import (
     SHEET_WIDTH_IN,
     order_sheet_length_in,
@@ -110,7 +111,8 @@ def sheathing_nail_rows(model: ResolvedModel) -> list:
         assembly = model.plan.library.resolve_assembly(roof.assembly)
         for layer in assembly.layers if assembly else ():
             if layer.nailing is not None:
-                add(layer, roof.surface_area_m2, roof.storey, _support_oc_in(assembly), False,
+                add(layer, layer_area_m2(roof, layer.function), roof.storey,
+                    _support_oc_in(assembly), False,
                     roof.tag, _roof_blocked(model, roof))
 
     floors = {floor.tag: floor for floor in model.floors}

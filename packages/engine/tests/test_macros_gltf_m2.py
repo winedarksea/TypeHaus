@@ -115,7 +115,7 @@ def test_duplicate_rough_opening_keeps_its_unfilled_opening_semantics(plan):
 
 def test_place_rough_opening_uses_the_shared_host_validation(plan):
     (op,) = macros.place_rough_opening(plan, "main", host="W-101", width="2'", height="6'",
-                                       along="8'", tag="RO-NEW").ops
+                                       along="6'", tag="RO-NEW").ops
     assert (op.op, op.type, op.tag, op.hint_list) == ("add", "RoughOpening", "RO-NEW", "OPENINGS")
 
 

@@ -7,10 +7,12 @@ The placements are in the editable ``plan/mep_equipment.py`` and ``plan/placeabl
 from __future__ import annotations
 
 from typehaus import (
+                      ApplianceType,
                       Assembly,
                       ConcreteSpec,
                       EquipmentType,
                       Layer,
+                      PortCertainty,
                       LayerFunction,
                       RegisterType,
                       Service,
@@ -21,28 +23,101 @@ from typehaus import (
                       inch,
 )
 from typehaus.library import STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES
+from typehaus.library.hvac import ALL_VENTILATION_EQUIPMENT_TYPES
 from typehaus.library.hvac_gas import (
-                      BROAN_B130E65RT,
-                      BROAN_BUEZ330SS,
                       GAS_EQUIPMENT_TYPES,
                       PANASONIC_FV_0511VQ1,
+                      RHEEM_XG40T06PV40UO,
 )
 
-# Both tubs take a curtain: no swing, so MN 4714.0408's door rule is N/A, not graded.
-_CURTAIN = ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57))
+# Every shower takes a curtain: no swing, so MN 4714.0408's door rule is N/A, not graded.
+_CURTAIN = {
+    "FX-TUBSHOWER-60": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57)),
+    "FX-SHOWER-36": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(33)),
+}
 # The sink and dishwasher are the kitchen's hot outlets (2012 IECC R403.4.2 item 3).
 _KITCHEN = {"FX-KITCHEN-SINK-33", "APPL-DISHWASHER"}
 FIXTURE_TYPES = tuple(
-    t.model_copy(update={"shower_enclosure": _CURTAIN}) if t.tag == "FX-TUBSHOWER-60"
+    t.model_copy(update={"shower_enclosure": _CURTAIN[t.tag]}) if t.tag in _CURTAIN
     else t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
     for t in STARTER_FIXTURE_TYPES)
 
-APPLIANCE_TYPES = (*(t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
-                     for t in STARTER_APPLIANCE_TYPES), BROAN_BUEZ330SS)
+# Broan Sahale BKSH130 (notes/starter_basis.md §8): HVI 250 cfm high / 150 normal on 7 in.
+# round at 1.5 / 5.0 sones; 250 is under Table 501.4.1's 345 cfm makeup threshold.
+BROAN_BKSH130 = ApplianceType(
+    tag="APPL-BROAN-BKSH130", name='Broan BKSH130 30" under-cabinet hood, 250 cfm, ducted',
+    footprint=(inch(30), inch(19.875)), height=inch(5), plan_symbol="hood", exhaust_cfm=250,
+    needs=frozenset({Service.POWER_120, Service.EXHAUST_AIR}),
+    ports=(ServicePort(tag="power", service=Service.POWER_120, position=(ft(0), ft(0), inch(5))),
+           ServicePort(tag="exhaust", service=Service.EXHAUST_AIR,
+                       position=(ft(0), ft(0), inch(3)),
+                       notes="Schematic: the 3 1/4 x 10 in. rear (horizontal) outlet.")),
+    source=("Broan BKSH130 (Sahale): 300 cfm max blower; 3 1/4 x 10 in. rear or 7 in. top outlet; "
+            "HVI-2100 at 0.1 in.: 7 in. round "
+            "vertical 150/250 cfm at 1.5/5.0 sones (sibling BKSA1 sheet 99045750B, Lowe's copy: "
+            "https://pdf.lowes.com/productdocuments/7f36c4ce-bad4-4513-833d-494461fd8b4a/08325098.pdf); "
+            "120 V, 1.4 A; 30 x 19 7/8 x 5 in.; 18-24 in. over the cooktop. Product page: "
+            "https://www.broan-nutone.com/en-us/product/rangehoods/bksh130bl"),
+)
 
-# The house's design: R403.5.2 at 2,748 sf and 3 bedrooms is 0.02 x 2,748 + 15 x 4 = 115 cfm
-# total; the ERV runs it continuously, under the Broan's 119 cfm at 0.4 in. w.g.
-ERV = BROAN_B130E65RT.model_copy(update={"ventilation_cfm": 115.0})
+APPLIANCE_TYPES = (*(t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
+                     for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130)
+
+# R403.5.2 at 2,758 sf and 4 bedrooms: 0.02 x 2,758 + 15 x 5 = 130.2 cfm (notes §7). The
+# B130E65RT gives 119 at 0.4 in., so the next size: the B160E75RT, 133 cfm at 0.4 in.
+_B160 = ("Broan AI-series brochure, B160E75RS/RT column: "
+         "https://broan-nutone.com/getmedia/d3837513-9545-406d-b814-855f5089ab64/BROAN-AI-Series.pdf; "
+         "product page https://broan-nutone.com/en-us/product/freshairsystems/b160e75rt")
+ERV = EquipmentType(
+    tag="EQ-T-BROAN-B160E75RT", name="Broan B160E75RT ERV, 133 cfm at 0.4 in. w.g., 6 in. top",
+    footprint=(inch(21.0625), inch(16.125)), height=inch(21.5), plan_symbol="erv",
+    fan_curve=((0.2, 140.0), (0.4, 133.0)), ventilation_cfm=133.0,
+    # The -13 F figure (66 cfm), not the 32 F 75%.
+    sensible_recovery_effectiveness=0.63, utilization_connection="cord_and_plug",
+    ports=(ServicePort(tag="power", service=Service.POWER_120, position=(ft(0), ft(0), ft(0))),
+           *(ServicePort(tag=tag, service=service, position=(ft(0), ft(0), inch(21.5)),
+                         connection_size=inch(6), direction=(0, 0, 1),
+                         notes="Schematic station; the sheet names the top face, not the point.")
+             for tag, service in (("supply", Service.SUPPLY_AIR), ("return", Service.RETURN_AIR),
+                                  ("outdoor", Service.OUTDOOR_AIR),
+                                  ("exhaust", Service.EXHAUST_AIR)))),
+    source=("Broan B160E75RT: 140 cfm at 0.2 in. w.g., 133 at 0.4 (the only two published "
+            "stations); SRE 75% at 32 F (65 cfm), 63% at -13 F (66 cfm); 6 in. round top ports; "
+            "21 1/2 H x 21 W x 16 1/8 D in.; HVI certified. Weight and amps UNREAD. " + _B160),
+)
+
+# Rheem ProTerra PROPH65 T2 RH400-SO (notes/p0_reads.md §10). Heights other than A and the
+# top connections are UNREAD (the sheet's letter key is in the drawing), so the condensate
+# and T&P stations are scaled, not published.
+_RHEEM_HP = ("Rheem HP-400-SO spec sheet (2024-07): https://media.rheem.com/blobazrheem/wp-content/"
+             "uploads/sites/36/2024/07/HP-400-SO-RHEEM-GenV-with-Shut-Off_0718.pdf; Use & Care "
+             "AP23657 Rev 04")
+HPWH = EquipmentType(
+    tag="EQ-T-RHEEM-PROPH65", name="Rheem ProTerra PROPH65 65 gal heat pump water heater, 240 V",
+    footprint=(inch(24.25), inch(24.25)), height=inch(64.1875), plan_symbol="water-heater",
+    fuel="electric", storage_gallons=59.0, utilization_connection="fastened",
+    needs=frozenset({Service.POWER_240, Service.WATER_COLD, Service.WATER_HOT, Service.DRAIN}),
+    ports=(ServicePort(tag="cold", service=Service.WATER_COLD,
+                       position=(inch(4), ft(0), inch(64.1875)), connection_size=inch(0.75),
+                       direction=(0, 0, 1), certainty=PortCertainty.EXACT,
+                       notes="3/4 in. NPT top inlet; height A published, plan offset scaled."),
+           ServicePort(tag="hot", service=Service.WATER_HOT,
+                       position=(inch(-4), ft(0), inch(64.1875)), connection_size=inch(0.75),
+                       direction=(0, 0, 1), certainty=PortCertainty.EXACT,
+                       notes="3/4 in. NPT top outlet; height A published, plan offset scaled."),
+           ServicePort(tag="condensate", service=Service.DRAIN,
+                       position=(ft(0), inch(-12), inch(49)), connection_size=inch(0.75),
+                       direction=(0, -1, 0),
+                       notes="3/4 in. NPT female primary; height read as C 49 in. (UNREAD key)."),
+           ServicePort(tag="relief", service=Service.DRAIN,
+                       position=(inch(9.9), inch(4), inch(53.5)), connection_size=inch(0.75),
+                       direction=(1, 0, 0), notes="Factory T&P; station scaled, confirm on delivery."),
+           ServicePort(tag="power", service=Service.POWER_240, position=(ft(0), ft(0), inch(60)))),
+    source=("Rheem PROPH65 T2 RH400-SO: 65 gal (59 rated), FHR 76.6 gal, 27 gph, UEF 4.05, "
+            "4,200 Btu/h compressor, 4.5 kW elements, 208-240 V 30 A breaker (max 21 A); "
+            "64 3/16 x 24 1/4 in., 245 lb empty; 0 in. sides/rear, 6 in. top; >= 700 ft3 room "
+            "unducted (450 ft3 at reduced efficiency). " + _RHEEM_HP),
+)
 
 # The drawn body of a 2 in. PVC sidewall pipe end (coupling plus screen). Geometry only:
 # every clearance it is graded by is its appliance's ``vent_terminal_limits``.
@@ -63,29 +138,34 @@ RETURN_BOX = EquipmentType(
 
 
 
-def _hood(tag: str, name: str, service: Service | None, source: str) -> EquipmentType:
-    """A wall hood or cap on the siding: the drawn box the duct end lands in. A cap is
-    no manifold, so no ``duct_ports``. The dryer's (no ``Service`` spells dryer exhaust)
-    states no port: its run stops on the siding face, under the cap."""
+def _hood(tag: str, name: str, service: Service | None, collar_in: float,
+          source: str) -> EquipmentType:
+    """A wall hood or cap on the siding: the drawn box the duct end lands in, one collar
+    (``duct_ports=1``) for the port census. The dryer's (no ``Service`` spells dryer
+    exhaust) states no service port: its run stops on the siding face, under the cap."""
     ports = () if service is None else (
         ServicePort(tag="duct", service=service, position=(ft(0), ft(0), inch(5))),)
     return EquipmentType(
         tag=tag, name=name, footprint=(inch(10), inch(10)), height=inch(10),
-        plan_symbol="register", ports=ports, source=source)
+        plan_symbol="register", ports=ports, duct_ports=1, port_diameter=inch(collar_in),
+        source=source)
 
 
 # Every outdoor duct end lands in one of these (M1501.1, M1502.3, M1503.1).
 HOOD_TYPES = (
     _hood("EQ-T-HOOD-INTAKE", "Wall intake hood, 1/4 in. screen, no damper",
-          Service.OUTDOOR_AIR, "Stock galvanized or PVC intake hood, 6 in. collar; house standard."),
+          Service.OUTDOOR_AIR, 6, "Stock galvanized or PVC intake hood, 6 in. collar; house standard."),
     _hood("EQ-T-HOOD-EXHAUST", "Wall exhaust cap with gravity damper",
-          Service.EXHAUST_AIR, "Stock wall cap with backdraft damper, 4-7 in. collar; house standard."),
+          Service.EXHAUST_AIR, 6, "Stock wall cap with backdraft damper, 4-7 in. collar; house standard."),
     _hood("EQ-T-HOOD-DRYER", "Dryer wall cap with damper, no screen (M1502.3)",
-          None, "Stock 4 in. dryer cap, backdraft damper, no screen; house standard."),
+          None, 4, "Stock 4 in. dryer cap, backdraft damper, no screen; house standard."),
 )
 
-EQUIPMENT_TYPES = (*(t for t in GAS_EQUIPMENT_TYPES if t.tag != ERV.tag), ERV, PVC_TERMINAL,
-                   RETURN_BOX, *HOOD_TYPES)
+# The ERV's fresh-air plenum: the library's fabricated 6-port box (4 in. collars by count).
+ERV_MANIFOLD = next(t for t in ALL_VENTILATION_EQUIPMENT_TYPES if t.tag == "EQ-T-ERV-MANIFOLD-6")
+_DROPPED = {RHEEM_XG40T06PV40UO.tag, "EQ-T-BROAN-B130E65RT"}
+EQUIPMENT_TYPES = (*(t for t in GAS_EQUIPMENT_TYPES if t.tag not in _DROPPED), ERV, HPWH,
+                   PVC_TERMINAL, RETURN_BOX, ERV_MANIFOLD, *HOOD_TYPES)
 
 
 def _air(tag: str, service: Service) -> ServicePort:
@@ -142,7 +222,64 @@ AIR_TERMINAL_TYPES = (
                                    depth=inch(4), part="2 1/4x10x4 straight floor boot"),
                  source=_STOCK, ports=(_air("return", Service.RETURN_AIR),)),
 )
-REGISTER_TYPES = (PANASONIC_FV_0511VQ1, *AIR_TERMINAL_TYPES)
+# Returns, ERV grilles and the passive transfers of the two-storey re-route.
+RETURN_AND_ERV_TYPES = (
+    RegisterType(tag="REG-T-RET-WALL-10X6-STACK", name="10 x 6 sidewall return grille on a stack head",
+                 face_opening=(inch(10), inch(6)), face_style="rectangular_grille",
+                 footprint=(inch(11.75), inch(1)), height=inch(7.75), plan_symbol="register",
+                 needs=frozenset({Service.RETURN_AIR}),
+                 neck=TerminalNeck(section="rectangular", width=inch(10), height=inch(6),
+                                   depth=inch(3.25), part="3 1/4 x 10 stack head",
+                                   entry="bottom"),
+                 source=_STOCK, ports=(_air("return", Service.RETURN_AIR),)),
+    RegisterType(tag="REG-T-RET-FLOOR-6X10", name="6 x 10 floor return grille on a 10 x 6 drop",
+                 face_opening=(inch(10), inch(6)), face_style="rectangular_grille",
+                 footprint=(inch(11.75), inch(7.75)), height=inch(1), plan_symbol="register",
+                 needs=frozenset({Service.RETURN_AIR}),
+                 neck=TerminalNeck(section="rectangular", width=inch(10), height=inch(6),
+                                   depth=inch(4), part="6x10 return boot"),
+                 source=_STOCK, ports=(_air("return", Service.RETURN_AIR),)),
+    RegisterType(tag="REG-T-ERV-SUP-FLOOR-2X10", name="ERV fresh-air floor diffuser, 2 1/4 x 10, on a 4 in. boot",
+                 face_opening=(inch(10), inch(2.25)), face_style="rectangular_grille",
+                 footprint=(inch(11.75), inch(4)), height=inch(1), plan_symbol="register",
+                 ventilation_terminal=True, static_loss_pa_at_cfm=_GRILLE_PA,
+                 neck=TerminalNeck(section="rectangular", width=inch(10), height=inch(2.25),
+                                   depth=inch(4), part="2 1/4x10x4 straight floor boot"),
+                 source=_STOCK, ports=(_air("supply", Service.SUPPLY_AIR),)),
+    RegisterType(tag="REG-T-ERV-EXH-WALL-2X10", name="ERV stale-air wall grille, 2 1/4 x 10, on a 4 in. boot",
+                 face_opening=(inch(10), inch(2.25)), face_style="rectangular_grille",
+                 footprint=(inch(11.75), inch(1)), height=inch(4), plan_symbol="register",
+                 needs=frozenset({Service.RETURN_AIR}), ventilation_terminal=True,
+                 static_loss_pa_at_cfm=_GRILLE_PA,
+                 neck=TerminalNeck(section="rectangular", width=inch(10), height=inch(2.25),
+                                   depth=inch(3.5), part="2 1/4x10x4 wall boot"),
+                 source=_STOCK, ports=(_air("return", Service.RETURN_AIR),)),
+    # An offset (baffled) pair: high on the closed room's face, low on the hall's, one stud
+    # bay apart, so no line of sight. ~48 in2 free per 10 x 8 face (60% of gross).
+    # The 3 in. round ERV stacks in the 2x4 partitions end in a 6 x 2 1/4 sidewall grille.
+    RegisterType(tag="REG-T-ERV-SUP-WALL-3-STACK", name="ERV fresh-air wall grille, 6 x 2 1/4, on a 3 in. stack",
+                 face_opening=(inch(6), inch(2.25)), face_style="rectangular_grille",
+                 footprint=(inch(7.75), inch(1)), height=inch(4), plan_symbol="register",
+                 ventilation_terminal=True, static_loss_pa_at_cfm=_GRILLE_PA,
+                 neck=TerminalNeck(section="rectangular", width=inch(6), height=inch(2.25),
+                                   depth=inch(3.25), part="3 in. round to 6 x 2 1/4 stack head",
+                                   entry="bottom"),
+                 source=_STOCK, ports=(_air("supply", Service.SUPPLY_AIR),)),
+    RegisterType(tag="REG-T-ERV-EXH-WALL-3-STACK", name="ERV stale-air wall grille, 6 x 2 1/4, on a 3 in. stack",
+                 face_opening=(inch(6), inch(2.25)), face_style="rectangular_grille",
+                 footprint=(inch(7.75), inch(1)), height=inch(4), plan_symbol="register",
+                 needs=frozenset({Service.RETURN_AIR}), ventilation_terminal=True,
+                 static_loss_pa_at_cfm=_GRILLE_PA,
+                 neck=TerminalNeck(section="rectangular", width=inch(6), height=inch(2.25),
+                                   depth=inch(3.25), part="3 in. round to 6 x 2 1/4 stack head",
+                                   entry="bottom"),
+                 source=_STOCK, ports=(_air("return", Service.RETURN_AIR),)),
+    RegisterType(tag="REG-T-TRANSFER-10X8", name="10 x 8 transfer grille, half of an offset pair",
+                 face_opening=(inch(10), inch(8)), face_style="rectangular_grille",
+                 footprint=(inch(11.75), inch(1)), height=inch(9.75), plan_symbol="register",
+                 needs=frozenset(), source=_STOCK),
+)
+REGISTER_TYPES = (PANASONIC_FV_0511VQ1, *AIR_TERMINAL_TYPES, *RETURN_AND_ERV_TYPES)
 
 # The outdoor unit's pad: 4" unreinforced exterior concrete on 4" of stone, 2" proud of
 # grade. ACI 318 exposure F2 (wet, freeze-thaw, no deicer), S0, W1, C0 (no steel): 4,500 psi,
@@ -159,3 +296,11 @@ HP_PAD = Assembly(
               function=LayerFunction.SHEATHING),
     ),
     source="Starter heat-pump pad: ACI 318 F2/S0/W1/C0, 4,500 psi; no reinforcement.")
+
+# The outdoor unit's 18 in. ground stand: four 2 in. legs on the pad, one under each corner
+# (DiversiTech QSTD3000-class adjustable stand, 500 lb; snow and defrost-drain clearance).
+HP_STAND = Assembly(
+    tag="HP_STAND_18",
+    layers=(Layer(name="hp-stand", material_ref="aluminum-extrusion", thickness=inch(2.0),
+                  function=LayerFunction.STRUCTURE),),
+    source="Starter heat-pump ground stand: 18 in. legs, 2 in. square, anchored to SL-M-HP-PAD.")

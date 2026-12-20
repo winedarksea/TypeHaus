@@ -139,6 +139,11 @@ STANDARD_DOOR_TYPES = (
              leaf_thickness=_HC, source=_STANDARD_SOURCE),
     DoorType(tag="DT-INT-SWING32", width=ft(2, 8), height=ft(6, 8),
              leaf_thickness=_HC, source=_STANDARD_SOURCE),
+    # Solid-core siblings for privacy doors (bedrooms, baths, study): the same leaf sizes.
+    DoorType(tag="DT-INT-SWING30-SC", width=ft(2, 6), height=ft(6, 8), core="solid",
+             leaf_thickness=_SC, source=_STANDARD_SOURCE),
+    DoorType(tag="DT-INT-SWING32-SC", width=ft(2, 8), height=ft(6, 8), core="solid",
+             leaf_thickness=_SC, source=_STANDARD_SOURCE),
     DoorType(tag="DT-INT-SWING36", width=ft(3), height=ft(6, 8),
              leaf_thickness=_HC, source=_STANDARD_SOURCE),
     DoorType(

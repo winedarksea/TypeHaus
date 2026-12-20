@@ -14,7 +14,7 @@ This directory **is the state**: the house is defined by the editable plan sourc
 ## Editable-dialect rules (the grammar the linter enforces)
 - Only imports from `typehaus.*` / `library.*`, named constants, and **constructor calls
   with keyword args**. No loops, conditionals, math, f-strings, or comprehensions — move
-  parametric logic into `params/*.py`.
+  parametric logic into a `params/` module (create one; catlin has the pattern).
 - Every element carries a `uid=` (immutable identity) and a `tag=` (human name). If you add
   an element without a uid, run `haus fmt` to mint one. Never change an existing `uid`.
 - All dimensions go through quantity constructors (`ft(12, 6)`, `inch(5.5)`) — never bare
@@ -41,42 +41,59 @@ check, never silence it.
 - **Transitions.** The manifest imports `library/transitions/generic.py`'s
   `GENERIC_TRANSITIONS`, an opt-in catalog that catlin does not use. It declares every
   junction between the library assemblies here: the rim band, the openings, the wall to the
-  foundation, the wall to the roof, and the dormer cheek and apron. It stars the ones a permit
-  set details. A house that changes assemblies authors its own rows for the new junctions.
+  foundation, the wall to the roof, and the overframed dormer's opening and eave. It stars
+  the ones a permit set details. A house that changes assemblies authors its own rows.
 - **Electrical** is the smallest honest set:
   - one basement panel and the NEC 210.11 circuits;
   - a light and a switch in each room 210.70 names, with three-way stair lights (R303.7);
-  - NEC 210.52 receptacles;
+  - NEC 210.52 receptacles; a lampholder at the attic hatch (`plan/electrical_upper.py`);
   - ED-RADON-FAN-JB in the attic (Minn. R. 1303.2402 subp. 6).
-- **Hand-worked numbers** are in `notes/cape_basis.md`: stairs, R305 areas, the ridge load
-  path, valleys, venting, the CFA, makeup air, terminations, DFU and bracing. Re-work a
-  section there when you change what it reads.
+- **Hand-worked numbers** are in `notes/starter_basis.md`, one section per lane: stairs,
+  rooms and windows, the truss roof and attic, the dormer, foundation, bracing, ventilation,
+  makeup air, ducts, DWV and radon, water, electrical, acoustics, exterior steps and gutters.
+  `notes/p0_reads.md` holds the code and maker reads. `cape_basis.md` is the retired Cape's
+  §3, kept only as an engineering oracle. Re-work a section when you change what it reads.
+
+## The roof is a supplier's trusses
+
+RF-MAIN is `HOUSE_ROOF_TRUSS_VENTED` (8:12 raised heel, R-60 cellulose, vented soffit and
+ridge). The trusses are an order, not a calculation: `specified_reactions` and the S-001
+truss criteria carry what the supplier designs to, and uplift is the engine's R802.11 read.
+The dormer DM-S is overframed on the deck (`Dormer.framing="overframed"`): the trusses run
+unbroken, the roofing takes the hole, and its load is a truss-order row. It is cold, so it
+is outside the envelope.
 
 ## P6 mechanicals: placed and routed
 
-`plan/mep_equipment.py` holds the dual-fuel furnace with its coil, the side-return box, the water
-heater, the ERV, the heat pump on its pad and the vent terminals; `plan/placeables.py` the
-fixtures, appliances and Bath 2's fan; `plan/mep_types.py` their types. Routes: `plan/plumbing.py`
-(DWV), `plan/supply.py` (water), `plan/gas.py`, `plan/ducts.py` (furnace supply/return, ERV legs,
-the one `DuctStandard`) and `plan/lineset.py`. Every supply branch is 3 1/4 x 10; Bed 2 and Bed 3
-rise as stacks in framed chases. The ERV's fresh air lands in `EQ-B-RET-BOX`, never on the return
-duct itself (decision #125). The intake leaves through the linen closet's north wall so its hood
-clears 36" over grade. Every outdoor duct end lands in a wall hood (`plan/exhaust.py`) on a
-derived lap block. Bath 1 exhausts through an ERV floor grille, since no rim-band hood under the
-dormer windows clears IMC 501.3.1's 3 ft. Bath 2's fan blows out the dormer gable, and the range
-hood goes up into FS-UPPER and out the rim. The sump pumps out through the rim (`PR-B-SUMP-DIS`),
-with a battery-backup pump as its fallback. Open UNKNOWNs a template keeps: no per-register
-`design_cfm` (no Manual J/D), schematic lineset port stations, no basement floor drain or washer
-standpipe (UNKNOWN is attention, not a red).
+`plan/mep_equipment.py` holds the dual-fuel furnace with its coil, the side-return box, the heat
+pump water heater (`EQ-B-WH`), the ERV, the heat pump on four legs on its pad, and the vent
+terminals. `plan/placeables.py` holds fixtures and appliances, and `plan/mep_types.py` their types.
+Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan/gas.py` (the furnace only),
+`plan/ducts.py` (furnace supply and return, the one `DuctStandard`), `plan/ducts_erv.py` and
+`plan/lineset.py`.
+- **DWV:** 3" collectors run in FS-MAIN's 240-256" joist bay to one stack at (246,218), then a 4"
+  building drain south. The laundry takes a 2" standpipe with its own vent. Showers take curtains,
+  so the shower-door rule is N/A.
+- **Radon:** the riser climbs from the north-wall sump lid diagonally through I-joist webs, then up
+  W-131/W-255. Its fan sits in the vented attic, outside the envelope.
+- **Ducts:** the furnace supply and the 4" ERV feed rise to the primary in one corner chase,
+  `SF-M-PRI-CHASE`. The other upper rooms take wall stacks.
+- **ERV:** fresh air runs through a 6-port manifold to home-run radials for the bedrooms, study and
+  flex. It extracts from the three baths, the laundry and a kitchen pickup; no bath has its own fan.
+- **Hoods:** the range hood and dryer vent out the main-floor walls through `plan/exhaust.py` hoods.
+- **Open UNKNOWNs a template keeps:** no Manual J/D per-register `design_cfm`, schematic lineset
+  ports, and the primary's transfer grilles (UNKNOWN is attention, not a red).
 
 ## Vinyl trims itself from the siding's kit
 
-The wall is `HOUSE_WALL_2X6_ZIP_VINYL` (decision #163): kraft-faced R-20 batts (the Class II
-retarder Minn. R. 1309.0702 wants named on the drawings), taped ZIP, vinyl nailed straight
-to it. The `vinyl-lap-siding` Material carries `VINYL_SIDING_KIT`, so the J at every jamb and
-head, the undersill trim, starter strip, corner posts and roof-line J are derived; windows
-take no casing. Nothing in `plan/` names them: change the siding and the trim follows. A
-device on the siding stands on the `PenetrationStandard`'s `lap_mount_block`.
+The wall is `HOUSE_WALL_2X6_ISS_VINYL`: unfaced batts behind a smart Class II membrane
+(Intello Plus, the Minn. R. 1309.0702 retarder; the monthly Glaser gate reads it), ZIP-R
+insulated sheathing, vinyl nailed through the foam. Bracing reads ZIP-R as Method WSP, so
+`plan/braced_walls.py` authors `method="WSP"` on every panel. `variants.toml` carries the
+familiar walls for `haus variants compare`. The `vinyl-lap-siding` Material carries
+`VINYL_SIDING_KIT`, so the J at every jamb and head, the undersill trim, starter strip,
+corner posts and roof-line J are derived; windows take no casing. Change the siding and the
+trim follows. A device on the siding stands on the `PenetrationStandard`'s `lap_mount_block`.
 
 ## Command crib
 `haus new <dir>` · `haus serve` (UI + PATCH/undo) · `haus build` · `haus check` ·

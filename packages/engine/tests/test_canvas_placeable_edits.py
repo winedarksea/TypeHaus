@@ -123,16 +123,16 @@ def test_duplicate_copies_no_service_network(catlin_plan):
 
 def test_slide_placeable_keeps_gap_and_rotation_offset(starter_plan):
     plan = _attached_chair(starter_plan)
-    result = slide_placeable(plan, "main", tag="F-CHAIR", distance="10'")
+    result = slide_placeable(plan, "main", tag="F-CHAIR", distance="6'")
     slid = _apply(plan, result)
     attachment = next(e for e in slid.all_elements() if e.tag == "F-CHAIR").location.attachment
     assert attachment.wall_ref == "W-101" and attachment.face == "left"
-    assert attachment.distance_from_start.meters == pytest.approx(ft(10).meters)
+    assert attachment.distance_from_start.meters == pytest.approx(ft(6).meters)
     assert attachment.normal_gap.meters == pytest.approx(inch(2).meters)
     assert attachment.rotation_offset.degrees == pytest.approx(90)
     past_end = _apply(plan, slide_placeable(plan, "main", tag="F-CHAIR", distance=99))
     far = next(e for e in past_end.all_elements() if e.tag == "F-CHAIR").location.attachment
-    assert far.distance_from_start.meters == pytest.approx(ft(13, 4).meters)  # W-101's length
+    assert far.distance_from_start.meters == pytest.approx(ft(9, 2).meters)  # W-101's length
     free = _apply(plan, place_placeable(plan, "main", type_ref="FURN-ARMCHAIR-35",
                                         position=(3.0, 3.0), tag="F-FREE"))
     with pytest.raises(MacroError, match="not attached"):

@@ -9,81 +9,78 @@ from typehaus import (Appliance, DeviceKind, DuctSystem, ElectricalDevice, Equip
 # Rotation 0 puts an object's back at +y (project north).
 
 MAIN_PLACEABLES = [
-    # Bath 1: the tub in its alcove, drain at the east end, so all three fixtures are
-    # plumbed and vented in the east wall W-126 (wall_ref is the wet wall).
-    Fixture(uid="6N01H8CXR0", tag="FX-Bath1-TUB", type_ref="FX-TUBSHOWER-60", room="RM-Bath1",
-            position=pt(inch(263.625), inch(72.5)), rotation=deg(180), wall_ref="W-126",
-            drain_position=pt(inch(290.5), inch(72.5))),
+    # Bath 1 (3/4): the shower at the north end, WC and lavatory on the wet wall W-131.
+    Fixture(uid="TNB1GH33DQ", tag="FX-Bath1-SHOWER", type_ref="FX-SHOWER-36", room="RM-Bath1",
+            position=pt(inch(224.75), inch(288)), rotation=deg(0), wall_ref="W-131",
+            drain_position=pt(inch(224.75), inch(288))),
     Fixture(uid="5B9JDHV3YZ", tag="FX-Bath1-WC", type_ref="FX-TOILET-STD", room="RM-Bath1",
-            position=pt(inch(279.75), inch(135)), rotation=deg(-90), wall_ref="W-126"),
+            position=pt(inch(229), inch(250)), rotation=deg(-90), wall_ref="W-131"),
     Fixture(uid="5E66SN14HZ", tag="FX-Bath1-LAV", type_ref="FX-LAV-24", room="RM-Bath1",
-            position=pt(inch(283.75), inch(105)), rotation=deg(-90), wall_ref="W-126"),
-    ElectricalDevice(uid="57DCEGKFTA", tag="ED-Bath1-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-GFCI",
-                     room="RM-Bath1", circuit="CKT-BATH",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-126", face="left", distance_from_start=inch(40),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
-    # Laundry, backs on the front wall; the dryer vents straight out through it (M1502).
-    Appliance(uid="W6TXYJFDEH", tag="AP-Mud-WASHER", type_ref="APPL-WASHER", room="RM-Mud",
-              position=pt(inch(250.5), inch(21)), rotation=deg(180)),
-    Appliance(uid="F7YC8QPD39", tag="AP-Mud-DRYER", type_ref="APPL-DRYER", room="RM-Mud",
-              position=pt(inch(278.5), inch(21)), rotation=deg(180), plugs_into=("ED-Mud-RC240",)),
-    ElectricalDevice(uid="7N1SEFYWT0", tag="ED-Mud-RC240", kind=DeviceKind.RECEPTACLE_240, type_ref="ED-T-RECEPTACLE-1430",
-                     room="RM-Mud", circuit="CKT-DRYER",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(40)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-101", face="left", distance_from_start=inch(150),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
-    # The heat pump's service receptacle (NEC 210.63) and its disconnect in sight (440.14).
-    ElectricalDevice(uid="0WWH54W43A", tag="ED-Ext-RC3", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-WR-GFCI",
-                     circuit="CKT-OUTDOOR", mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="right", distance_from_start=inch(112),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
-    ElectricalDevice(uid="8B95M3A85K", tag="ED-Ext-HP-DISC", kind=DeviceKind.DISCONNECT, type_ref="ED-T-DISCONNECT-3R",
-                     circuit="CKT-HP", mount=Mount(kind=MountKind.WALL, elevation=inch(36)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="right", distance_from_start=inch(44),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
-    # Kitchen: sink under WIN-105, dishwasher, range and its ducted 260 cfm hood.
+            position=pt(inch(233), inch(222)), rotation=deg(-90), wall_ref="W-131"),
+    # The entry: washer and dryer on the front wall, the dryer venting straight out (M1502);
+    # boots and coats on the west wall.
+    Appliance(uid="W6TXYJFDEH", tag="AP-Entry-WASHER", type_ref="APPL-WASHER", room="RM-Entry",
+              position=pt(inch(196), inch(21)), rotation=deg(180)),
+    Appliance(uid="F7YC8QPD39", tag="AP-Entry-DRYER", type_ref="APPL-DRYER", room="RM-Entry",
+              position=pt(inch(224), inch(21)), rotation=deg(180), plugs_into=("ED-Entry-RC240",)),
+    Furniture(uid="A83E02W05N", tag="FU-Entry-BENCH", type_ref="FURN-M-MUD-BENCH", room="RM-Entry",
+              position=pt(inch(147.5), inch(62)), rotation=deg(90)),
+    # Kitchen: sink and dishwasher on the wet wall, fridge and range on the east wall, the
+    # hood ducted straight out through W-102.
     Fixture(uid="A80FNVVC1S", tag="FX-Kitchen-SINK", type_ref="FX-KITCHEN-SINK-33", room="RM-Kitchen",
-            position=pt(inch(346.5), inch(15)), rotation=deg(180), wall_ref="W-101E",
-            drain_position=pt(inch(346.5), inch(17))),
+            position=pt(inch(258), inch(262)), rotation=deg(90), wall_ref="W-131",
+            drain_position=pt(inch(260), inch(262))),
     Appliance(uid="3C4ZKB792B", tag="AP-Kitchen-DW", type_ref="APPL-DISHWASHER", room="RM-Kitchen",
-              position=pt(inch(376), inch(16)), rotation=deg(180)),
+              position=pt(inch(259), inch(234)), rotation=deg(90)),
+    Appliance(uid="4E8TD50SGN", tag="AP-Kitchen-FRIDGE", type_ref="APPL-REFRIGERATOR", room="RM-Kitchen",
+              position=pt(inch(409), inch(226)), rotation=deg(-90)),
     Appliance(uid="ZCPVYNP05W", tag="AP-Kitchen-RANGE", type_ref="APPL-ELECTRIC-RANGE", room="RM-Kitchen",
-              position=pt(inch(405), inch(19)), rotation=deg(180), plugs_into=("ED-Kitchen-RC240",)),
-    Appliance(uid="RN950Q59E5", tag="AP-Kitchen-HOOD", type_ref="APPL-BROAN-BUEZ330SS", room="RM-Kitchen",
+              position=pt(inch(413), inch(272)), rotation=deg(-90), plugs_into=("ED-Kitchen-RC240",)),
+    Appliance(uid="RN950Q59E5", tag="AP-Kitchen-HOOD", type_ref="APPL-BROAN-BKSH130", room="RM-Kitchen",
               mount=Mount(kind=MountKind.WALL, elevation=inch(66)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-101E", face="left", distance_from_start=inch(109),
+                  wall_ref="W-102", face="left", distance_from_start=inch(272),
                   normal_gap=inch(0), rotation_offset=deg(180)))),
-    ElectricalDevice(uid="KH6JVPJTJ2", tag="ED-Kitchen-RC240", kind=DeviceKind.RECEPTACLE_240, type_ref="ED-T-RECEPTACLE-240",
-                     room="RM-Kitchen", circuit="CKT-RANGE",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(4)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-101E", face="left", distance_from_start=inch(100),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
+    Furniture(uid="J6W74K152W", tag="FU-Dining-TABLE", type_ref="FURN-DINING-6", room="RM-Kitchen",
+              position=pt(inch(336), inch(72)), rotation=deg(0)),
+    # Living: the sofa backs on the bearing wall, facing the south window.
+    Furniture(uid="M9QPV8MWTA", tag="FU-Living-SOFA", type_ref="FURN-SOFA-84", room="RM-Main",
+              position=pt(inch(70), inch(135)), rotation=deg(0)),
+    # Flex: a queen, headboard on the west wall, its egress casement in the north wall.
+    Furniture(uid="1PWXMZSAJA", tag="FU-Flex-BED", type_ref="FURN-QUEEN-BED", room="RM-Flex",
+              position=pt(inch(48), inch(200)), rotation=deg(90)),
 ]
 
 UPPER_PLACEABLES = [
-    Register(uid="QSD1TP1XBC", tag="REG-Bath2-FAN", kind=DuctSystem.EXHAUST, room="RM-Bath2",
-             type_ref="REG-T-PANASONIC-FV-0511VQ1", design_cfm=80, circuit="CKT-BATH-FANS",
-             duct_ref="DU-U-BATH2-EXH", position=pt(inch(248), inch(40)), mount=Mount(kind=MountKind.CEILING)),
-    # Bath 2 (the dormer): tub along the north wall, drain at its east end; WC and
-    # lavatory on W-212, the lavatory at its south end, clear of the cheek's doubled joists.
+    # Bath 2 (shared), over Bath 1: the tub across the north end, drain at its east end.
     Fixture(uid="CM5F32609H", tag="FX-Bath2-TUB", type_ref="FX-TUBSHOWER-60", room="RM-Bath2",
-            position=pt(inch(263.625), inch(137.625)), rotation=deg(0), wall_ref="W-212",
-            drain_position=pt(inch(290.5), inch(137.625))),
+            position=pt(inch(212.5), inch(291)), rotation=deg(0), wall_ref="W-255",
+            drain_position=pt(inch(238), inch(291))),
     Fixture(uid="W27P340626", tag="FX-Bath2-WC", type_ref="FX-TOILET-STD", room="RM-Bath2",
-            position=pt(inch(279.75), inch(103)), rotation=deg(-90), wall_ref="W-212"),
+            position=pt(inch(229), inch(250)), rotation=deg(-90), wall_ref="W-255"),
     Fixture(uid="F3YZ2Q0AE0", tag="FX-Bath2-LAV", type_ref="FX-LAV-24", room="RM-Bath2",
-            position=pt(inch(283.75), inch(76)), rotation=deg(-90), wall_ref="W-212"),
-    ElectricalDevice(uid="0N8W5CF1BW", tag="ED-Bath2-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-GFCI",
-                     room="RM-Bath2", circuit="CKT-BATH",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-DM-E", face="left", distance_from_start=inch(54),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
+            position=pt(inch(233), inch(222)), rotation=deg(-90), wall_ref="W-255"),
+    # Bath 3 (the primary's), the other face of the wet wall.
+    Fixture(uid="CHXBAYH36N", tag="FX-Bath3-SHOWER", type_ref="FX-SHOWER-36", room="RM-Bath3",
+            position=pt(inch(267.5), inch(288)), rotation=deg(0), wall_ref="W-255",
+            drain_position=pt(inch(267.5), inch(288))),
+    Fixture(uid="YVDQCS5HTS", tag="FX-Bath3-WC", type_ref="FX-TOILET-STD", room="RM-Bath3",
+            position=pt(inch(263), inch(222)), rotation=deg(90), wall_ref="W-255"),
+    Fixture(uid="XFK3F59R1E", tag="FX-Bath3-LAV", type_ref="FX-LAV-24", room="RM-Bath3",
+            position=pt(inch(259), inch(252)), rotation=deg(90), wall_ref="W-255"),
+    # The bedrooms: no headboard on a shared bedroom wall.
+    Furniture(uid="WS85N7MMV6", tag="FU-Child-S-BED", type_ref="FURN-BED-TWIN", room="RM-Child-S",
+              position=pt(inch(94), inch(85)), rotation=deg(-90)),
+    Furniture(uid="Z57K2SQA5Z", tag="FU-Child-S-DESK", type_ref="FURN-DESK-48", room="RM-Child-S",
+              position=pt(inch(30), inch(18)), rotation=deg(180)),
+    Furniture(uid="3SBN2QCWCV", tag="FU-Child-N-BED", type_ref="FURN-BED-TWIN", room="RM-Child-N",
+              position=pt(inch(94), inch(245)), rotation=deg(-90)),
+    Furniture(uid="90D43WK72F", tag="FU-Child-N-DESK", type_ref="FURN-DESK-48", room="RM-Child-N",
+              position=pt(inch(30), inch(294)), rotation=deg(0)),
+    Furniture(uid="BZV13QP5JS", tag="FU-Study-DESK", type_ref="FURN-DESK-48", room="RM-Study",
+              position=pt(inch(184), inch(18)), rotation=deg(180)),
+    Furniture(uid="7QY30PA275", tag="FU-Primary-BED", type_ref="FURN-QUEEN-BED", room="RM-Primary",
+              position=pt(inch(290.5), inch(54)), rotation=deg(90)),
+    Furniture(uid="8EWPYP128A", tag="FU-Primary-DRESSER", type_ref="FURN-DRESSER-60", room="RM-Primary",
+              position=pt(inch(416), inch(160)), rotation=deg(-90)),
 ]

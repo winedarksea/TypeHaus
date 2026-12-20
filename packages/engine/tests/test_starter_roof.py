@@ -1,4 +1,4 @@
-"""The starter's Cape roof: shingle checks, venting, ridge, flat ceiling and its takeoff."""
+"""The starter's truss roof and its overframed dormer: shingle checks, venting, uplift, takeoff."""
 
 from __future__ import annotations
 
@@ -21,30 +21,36 @@ def ctx(starter_dir):
 
 _IDS = ("code.R905_2_2_shingle_slope", "code.R905_1_2_ice_barrier",
         "code.R905_2_4_shingle_wind_class", "code.R905_2_5_shingle_fasteners",
-        "code.R806_2_attic_ventilation", "code.R806_3_vent_space",
-        "structural.ridge_published_span", "structural.ridge_bearing",
-        "structural.wall_post_bearing", "structural.uplift_capacity")
+        "code.R806_2_attic_ventilation", "structural.uplift_capacity",
+        "integrity.dormer", "code.R905_2_8_2_valley_lining",
+        "code.R903_2_1_wall_roof_flashing", "integrity.siding_roof_clearance")
 
 
 @pytest.fixture(scope="module")
 def results(ctx):
     out: dict[str, list] = {}
-    for finding in run_checks(ctx, only=(*_IDS, "code.R305_ceiling_height")).findings:
+    for finding in run_checks(ctx, only=_IDS).findings:
         out.setdefault(finding.check_id, []).append(finding)
     return out
 
 
 @pytest.mark.parametrize("cid", _IDS)
-def test_cape_roof_lines_pass(results, cid) -> None:
-    # The dormer's own findings are test_starter_dormer.py's.
-    found = [f for f in results[cid] if "DM-S" not in f.element_tags]
+def test_roof_lines_pass(results, cid) -> None:
+    found = results[cid]
     assert found and {f.result for f in found} == {Result.PASS}, [f.message for f in found]
 
 
-def test_flat_at_caps_the_sloped_rooms_for_r305(results) -> None:
-    upper = [f for f in results["code.R305_ceiling_height"]
-             if f.message.split(" ")[0] in ("RM-Bed2", "RM-Bed3", "RM-Upper-Hall")]
-    assert len(upper) == 3 and {f.result for f in upper} == {Result.PASS}
+def test_trusses_and_ladders_and_roofing_accessories(ctx) -> None:
+    roof = next(r for r in ctx.model.roofs if r.tag == "RF-MAIN")
+    # 12" rakes are laddered: outlookers over the gable-end trusses, a barge each side.
+    assert {"roof_truss", "outlooker", "barge_rafter"} <= {m.category for m in roof.members}
+    (record,) = ctx.model.overframed_dormers
+    assert record.dormer == "DM-S" and not ctx.model.roof_openings
+    rows = {row["item"]: row for row in roofing_rows(ctx.model) if row["roof"] == "RF-MAIN"}
+    assert set(rows) == {"ice_barrier", "starter_strip", "ridge_vent", "roofing_nails",
+                         "valley_lining", "valley_ice_band", "step_flashing", "apron_flashing"}
+    assert rows["roofing_nails"]["unit"] == "EA"
+    assert {r["material"] for r in rows.values()} <= {m.tag for m in ctx.plan.library.materials}
 
 
 def test_ice_barrier_short_of_24_inches_fails(ctx, monkeypatch) -> None:
@@ -53,20 +59,6 @@ def test_ice_barrier_short_of_24_inches_fails(ctx, monkeypatch) -> None:
     monkeypatch.setattr(roofing_checks, "roofing_standard", lambda plan: short)
     [finding] = [f for f in roofing_checks.ice_barrier(ctx) if f.element_tags == ("RF-MAIN",)]
     assert finding.result is Result.FAIL and "under 24" in finding.message
-
-
-def test_flat_ceiling_rakes_and_roofing_accessories(ctx) -> None:
-    roof = next(r for r in ctx.model.roofs if r.tag == "RF-MAIN")
-    joists = [m for m in roof.members if m.child_key.startswith("ceiling-joist")]
-    assert joists and {m.profile for m in joists} == {"2x6"}
-    # 12" rakes are laddered: outlookers over the dropped end rafters, a barge each side.
-    kinds = {m.category for m in roof.members}
-    assert {"outlooker", "barge_rafter"} <= kinds
-    rows = {row["item"]: row for row in roofing_rows(ctx.model) if row["roof"] == "RF-MAIN"}
-    assert set(rows) == {"ice_barrier", "starter_strip", "ridge_vent", "roofing_nails",
-                         "valley_lining", "valley_ice_band", "step_flashing", "apron_flashing"}
-    assert rows["roofing_nails"]["unit"] == "EA"
-    assert {r["material"] for r in rows.values()} <= {m.tag for m in ctx.plan.library.materials}
 
 
 def test_unresolved_assembly_is_unknown(ctx, monkeypatch) -> None:

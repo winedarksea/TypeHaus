@@ -126,6 +126,7 @@ def framing_candidates(model) -> list[_Candidate]:
     from shapely.geometry import Polygon
 
     out: list[_Candidate] = []
+    gables = {roof.uid for roof in getattr(model, "roofs", ()) if roof.form == "gable"}
     for member in model.all_members():
         if member.category == STRAP_CATEGORY:
             continue  # sheet steel nailed flat across what it braces: never a clash
@@ -140,7 +141,7 @@ def framing_candidates(model) -> list[_Candidate]:
                 f"{member.parent_uid}:{member.child_key}", poly, z_lo, z_hi,
                 seg=(member.p0, member.p1), kind=member.category,
                 parent=member.parent_uid, zends=zends,
-                elevation_profile=member.elevation_profile,
+                elevation_profile=member.elevation_profile or _truss_profile(member, gables),
                 section_ring=member.section_ring))
     for solid in model.solids:
         if solid.category not in ("column", "beam"):
@@ -155,6 +156,17 @@ def framing_candidates(model) -> list[_Candidate]:
                                   seg=seg, kind=solid.category,
                                   parent=solid.tag, zends=zends))
     return out
+
+
+def _truss_profile(member, gables) -> tuple | None:
+    """A gable truss's envelope as its outline, not its box: heels at the bearings, the
+    ridge at mid-span, so what is framed on its deck (an overframed dormer) clears it."""
+    shape = getattr(member, "truss", None)
+    if shape is None or member.parent_uid not in gables:
+        return None
+    span = math.dist(member.p0, member.p1)
+    z0, heel = member.z0_m, member.z0_m + shape.heel_m
+    return ((0.0, z0), (span, z0), (span, heel), (span / 2.0, member.z1_m), (0.0, heel))
 
 
 def plan_angle_deg(seg_a, seg_b) -> float | None:

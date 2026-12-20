@@ -321,8 +321,9 @@ def test_a_single_operation_door_ships_one_full_width_panel(starter_model):
     opening = _first_opening(starter_model, "door")
     wall = _host_wall(starter_model, opening)
     gltf, blob = emit_gltf_dict(starter_model)
+    # The first door is exterior: its node also ships a swept sill pan, so read the product only.
     solids, hardware = _split_hardware(
-        gltf, _solids_of_node(gltf, blob, _opening_node(gltf, opening.uid)))
+        gltf, _product_solids_of_node(gltf, blob, starter_model, opening))
 
     panels = [s for s in solids if s.has_thickness(_DOOR_LEAF_THICKNESS_M)]
     assert len(solids) == _FRAME_PIECE_COUNT, "a door has two jambs, a head and a panel"

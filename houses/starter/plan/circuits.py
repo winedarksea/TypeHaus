@@ -3,7 +3,7 @@
 NOT ``# haus: editable``: circuits are schedule data, not geometry. Devices, equipment and
 alarms name these tags in ``circuit=``; ``electrical.circuit_refs`` reconciles both ways.
 
-- ``poles=1`` is 120V; ``poles=2`` the 240V loads P6 brought (dryer, range, heat pump).
+- ``poles=1`` is 120V; ``poles=2`` the 240V loads (dryer, range, heat pump, water heater).
 - ``afci=True`` is arc-fault protection at the breaker (NEC 210.12, ``code.E3902_16_afci``).
 - ``gfci=True`` where NEC 210.8(A) names the place: kitchen counters, laundry, basement,
   outdoors.
@@ -16,6 +16,7 @@ one 20A laundry circuit to the general-purpose ones.
 from __future__ import annotations
 
 from library.electrical import panel_type
+from library.lighting import LUMINAIRE_CLASSES
 
 from typehaus import Circuit
 
@@ -25,15 +26,19 @@ _PANEL = "ED-PANEL"
 # basement, fed from the outdoor meter-main (plan/electrical_service.py). 54 spaces: the
 # 20-space row was full before its SPD. Here, not in the editable electrical.py: that
 # dialect has no ``model_copy``.
-PANEL_TYPES = (panel_type("ED-T-PANEL-225A", tag="ED-T-PANEL"),)
+# The exterior door lights' sconce rides along: the manifest's one hook for this lane's types.
+PANEL_TYPES = (panel_type("ED-T-PANEL-225A", tag="ED-T-PANEL"),
+               *(t for t in LUMINAIRE_CLASSES if t.tag == "ED-T-LT-SCONCE-EXT"))
 
 CIRCUITS = (
     Circuit(tag="CKT-LIGHTS", slot=1, panel_ref=_PANEL, breaker_amps=15, poles=1,
             afci=True, description="Lighting, all storeys"),
     Circuit(tag="CKT-RECEPT", slot=3, panel_ref=_PANEL, breaker_amps=20, poles=1,
-            afci=True, nema="5-20R", description="Receptacles, main living and bedroom"),
+            afci=True, nema="5-20R", description="Receptacles, living and flex room"),
     Circuit(tag="CKT-RECEPT-2", slot=5, panel_ref=_PANEL, breaker_amps=20, poles=1,
-            afci=True, nema="5-20R", description="Receptacles, upper storey"),
+            afci=True, nema="5-20R", description="Receptacles, child bedrooms, upper hall, attic"),
+    Circuit(tag="CKT-RECEPT-3", slot=25, panel_ref=_PANEL, breaker_amps=20, poles=1,
+            afci=True, nema="5-20R", description="Receptacles, study and primary bedroom"),
     Circuit(tag="CKT-KITCHEN-1", slot=7, panel_ref=_PANEL, breaker_amps=20, poles=1,
             afci=True, gfci=True, nema="5-20R",
             description="Small-appliance circuit 1 (NEC 210.11(C)(1))"),
@@ -60,9 +65,7 @@ CIRCUITS = (
             description="Furnace and its coil (422.12)"),
     Circuit(tag="CKT-MECH", slot=10, panel_ref=_PANEL, breaker_amps=20, poles=1,
             afci=True, gfci=True, nema="5-20R",
-            description="Water heater and ERV receptacles, basement"),
-    Circuit(tag="CKT-BATH-FANS", slot=12, panel_ref=_PANEL, breaker_amps=15, poles=1,
-            afci=True, description="Bath fans"),
+            description="ERV, basement"),
     Circuit(tag="CKT-DRYER", slot=17, panel_ref=_PANEL, breaker_amps=30, poles=2,
             afci=True, gfci=True, nema="14-30R", description="Clothes dryer"),
     Circuit(tag="CKT-RANGE", slot=14, panel_ref=_PANEL, breaker_amps=40, poles=2,
@@ -76,4 +79,9 @@ CIRCUITS = (
             description="Type 2 surge protective device (NEC 215.18, 230.67(B) Ex.)"),
     Circuit(tag="CKT-HP", slot=18, panel_ref=_PANEL, breaker_amps=20, poles=2, gfci=True,
             description="Heat pump outdoor unit"),
+    # Rheem PROPH65 (notes/p0_reads.md): max 21 A; 422.13 x 1.25 = 26.3 A, so 30 A and 10 AWG,
+    # the sheet's own breaker. Hardwired; the breaker is its 422.31(B) lockable disconnect.
+    Circuit(tag="CKT-WH", slot=22, panel_ref=_PANEL, breaker_amps=30, poles=2,
+            load_va=4500, conductor_awg="10", egc_awg="10", breaker_lock_off=True,
+            description="Heat-pump water heater EQ-B-WH (422.13)"),
 )

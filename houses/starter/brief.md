@@ -1,22 +1,36 @@
 # Starter House — Design Brief
 
-A classic American Cape, budget-first and detailed for long life. It is the `haus new`
-scaffold, so every element earns its place: a code line or a Cape decision (#159–#166) needs it.
+A plain two-storey family box, budget-first and detailed for long life (decision 167). It is
+the `haus new` scaffold, so every element earns its place: a code line or a researched
+default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
 
-- **Form:** 26' x 36', 1½ storeys over a full basement. A 12:12 gable with an E–W ridge, 18"
-  knee walls, and one gable dormer over the upstairs bath.
+- **Form:** 26' x 36', two full storeys over a full basement. 8:12 raised-heel trusses with
+  a flat ceiling and a vented attic; one gable dormer on the south slope, overframed on the
+  truss deck over the cold attic (decision 168), with a fixed attic window. The stair is
+  stacked and climbs west.
 - **Program:**
-  - main: living, kitchen/eating, mudroom/laundry, a bath, a bedroom;
-  - upper: two gable-end bedrooms with egress casements, and the bath in the dormer;
+  - main: south entry with boots, coats and laundry; living SW, dining SE, kitchen NE on the
+    x = 20'-6" wet wall; a flex room NW (egress kept) and a 3/4 bath; an east side door
+    toward an assumed garage;
+  - upper: two child rooms in the west corners, closets back to back; a shared tub bath; a
+    study with a door; the primary with a framed walk-in and a private 3/4 bath entered
+    through it; linen at the landing;
   - basement: unfinished mechanical, with an egress window (Minn. R. 1309.0310).
 - **Climate:** Minnesota, zone 6/7. Pg 50 psf; V_ult 115 mph, Exposure B, Risk Category II.
 - **Envelope targets** (`preferences.toml`):
-  - windows U-0.28 (Andersen 100, decision 38; code 0.32);
+  - windows U-0.28 (Andersen 100), sized from a room schedule, not a WWR rule;
   - 2.5 ACH50 (code 3.0);
-  - R-20 walls, R-49 roof, R-15 ci basement.
-- **Systems:** dual fuel (96% furnace plus a 2-ton heat pump), a power-vent water heater, an
-  ERV on the furnace return, and local exhaust to outdoors.
+  - 2x6 walls with insulated structural sheathing (ZIP-R) and unfaced batts behind a smart
+    Class II membrane (Minn. R. 1309.0702); R-60 blown cellulose in the attic; R-10 under
+    the slab; R-15 ci basement.
+  - familiar walls (plain ZIP, OSB and housewrap, 2x4 with foam) are `variants.toml` rows.
+- **Acoustics:** closets and baths as buffers, solid-core leaves on the bedroom, flex, study
+  and bath doors, batts in the bed/bath partitions (`[acoustics] min_partition_stc = 36`),
+  carpet and pad upstairs; bath exhaust rides the ERV.
+- **Systems:** dual fuel (96% furnace plus a 2-ton heat pump), a heat-pump water heater, an
+  ducted ERV on its own fan, and local exhaust to outdoors.
 - **Budget:** lowest first cost that still lasts. Prefer retail parts, prescriptive table rows
-  and plain details over engineered or custom work.
+  and plain details over engineered or custom work. The trusses are a supplier order: their
+  criteria and reactions are on the drawings, not engineered here.
 - **Parcel:** a placeholder lot. A real house replaces it with its certified survey (the one
   suppressed check).

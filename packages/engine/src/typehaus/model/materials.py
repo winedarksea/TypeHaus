@@ -166,6 +166,9 @@ class Material(HausModel):
     # support crossing, at the host wall's girt spacing (``takeoff/panel_fasteners.py``).
     panel_fastener_part: str | None = None
     panel_fastener_pitch_in: float | None = None
+    # Vinyl siding's published allowable negative wind load (ASD psf) as nailed to studs: the
+    # rating IRC R703.11.2 compares to Table R703.11.2 over foam (``structural.siding_attachment``).
+    siding_wind_rating_psf: float | None = None
     # Trim fixed to wood (fascia coil, soffit channel, PVC base): counted per billed run
     # (``takeoff/trim_fasteners.py``, decision #147).
     trim_fastening: TrimFastening | None = None

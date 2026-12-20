@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 680" width="1280" height="680">
+  <title>Starter layout study with stacked stair and baths</title>
+  <desc>Two 36 by 26 foot floors. Main entry and laundry face south, kitchen faces the yard and the flex room is near the shower. Two children’s rooms occupy the west end upstairs, the primary the east. Dashed shower room is an option.</desc>
+  <style>
+    text {font-family:Helvetica,Arial,sans-serif;fill:#203c42}
+    .title {font-size:26px;font-weight:bold}
+    .note {font-size:15px;fill:#465e62}
+    .floor {font-size:17px;font-weight:bold;letter-spacing:1px}
+    .wall {fill:none;stroke:#29474a;stroke-width:5;stroke-linejoin:round}
+    .case {fill:#fffdf7;stroke:#8a8f85;stroke-width:1.5}
+    .name {font-size:15px;font-weight:600;text-anchor:middle}
+    .small {font-size:12px;fill:#395958;text-anchor:middle}
+    .win {stroke:#70b7c5;stroke-width:7}
+    .route {fill:none;stroke:#b66333;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:5 5}
+    .storage {fill:#e2d7bd;stroke:#928263;stroke-width:1.3}
+  </style>
+  <defs>
+    <!-- Coordinates are 16 drawing units per foot from the northwest corner. -->
+    <pattern id="treads" width="13.3333" height="58" patternUnits="userSpaceOnUse">
+      <path d="M0 0V58" stroke="#8da19f" stroke-width="2"/>
+    </pattern>
+    <g id="stair">
+      <rect x="232.5" y="155.2" width="186.7" height="48.3" fill="#e3e8e5"/>
+      <rect x="232.5" y="155.2" width="186.7" height="48.3" fill="url(#treads)"/>
+      <path class="wall" d="M181.3 152H419.2 M181.3 208H419.2"/>
+      <path d="M401 180H249l10 -5m-10 5 10 5" fill="none" stroke="#29474a" stroke-width="2"/>
+      <path d="M233 157V202" stroke="#29474a" stroke-width="2"/>
+    </g>
+    <g id="shell">
+      <rect x="4" y="4" width="568" height="408" fill="none" stroke="#29474a" stroke-width="8"/>
+      <path class="win" d="M4 56V101 M53 4H106 M4 295V340 M55 412H112"/>
+    </g>
+    <g id="bath">
+      <rect x="240" width="88" height="152" fill="#cce5e1"/>
+      <path class="wall" d="M240 4V92 M240 139V152 M328 4V152"/>
+    </g>
+    <g id="twin" class="case">
+      <rect width="52" height="100" rx="4"/>
+      <rect x="6" y="5" width="40" height="20" rx="4"/>
+    </g>
+  </defs>
+  <rect width="1280" height="680" fill="#fbfaf6"/>
+  <text x="42" y="42" class="title">A street entry, a yard-facing kitchen and one shared bath upstairs</text>
+  <text x="42" y="70" class="note">36 × 26 ft per floor   /   North is up   /   Openings show connections. Furniture and windows are illustrative.</text>
+  <text x="42" y="112" class="floor">01   MAIN</text>
+  <text x="662" y="112" class="floor">02   UPPER</text>
+  <text x="618" y="112" text-anchor="end" class="note">Yard ↑</text>
+  <text x="1238" y="112" text-anchor="end" class="note">Yard ↑</text>
+  <g transform="translate(42 128)">
+    <rect width="576" height="416" fill="#f5ead9"/>
+    <rect width="181.3" height="208" fill="#e6ecdb"/>
+    <rect x="181.3" width="58.7" height="208" fill="#f3f3ea"/>
+    <use href="#bath"/>
+    <use href="#stair"/>
+    <path class="wall" d="M181.3 4V96 M181.3 142V208H4 M328 152V130"/>
+    <rect x="188" y="12" width="45" height="32" class="storage"/>
+    <text x="210" y="32" class="small">Linen</text>
+    <rect x="247" y="10" width="74" height="51" rx="4" class="case"/>
+    <text x="284" y="40" class="small">Shower</text>
+    <text x="284" y="103" class="name">Bath</text>
+    <rect x="33" y="20" width="82" height="32" class="case"/>
+    <rect x="30" y="150" width="113" height="45" rx="6" class="case"/>
+    <text x="86" y="91" class="name">Flex room</text>
+    <text x="86" y="110" class="small">Work / play / sleep</text>
+    <path class="case" d="M332 10H566V200H534V42H364V145H332Z"/>
+    <rect x="534" y="72" width="32" height="40" class="storage"/>
+    <rect x="335" y="53" width="25" height="41" rx="4" fill="#cce5e1" stroke="#688d89"/>
+    <rect x="518" y="150" width="48" height="48" class="storage"/>
+    <text x="542" y="178" class="small">Fridge</text>
+    <text x="448" y="89" class="name">Kitchen</text>
+    <text x="448" y="108" class="small">Prep faces yard</text>
+    <text x="324" y="230" class="small">Stacked stair · up west</text>
+    <rect x="181.3" y="292" width="146.7" height="124" fill="#e2eae8"/>
+    <path class="wall" d="M181.3 410V292H203 M254 292H328V410"/>
+    <rect x="186" y="319" width="24" height="84" class="storage"/>
+    <rect x="279" y="325" width="44" height="38" class="case"/>
+    <rect x="279" y="366" width="44" height="38" class="case"/>
+    <text x="301" y="349" class="name">W</text>
+    <text x="301" y="390" class="name">D</text>
+    <text x="245" y="350" class="name">Entry</text>
+    <text x="199" y="363" class="small" transform="rotate(-90 199 363)">Boots + coats</text>
+    <rect x="25" y="217" width="125" height="46" rx="6" class="case"/>
+    <rect x="17" y="344" width="50" height="49" rx="6" class="case"/>
+    <rect x="111" y="344" width="50" height="49" rx="6" class="case"/>
+    <text x="90" y="310" class="name">Living</text>
+    <rect x="384" y="314" width="80" height="48" rx="5" class="case"/>
+    <path class="case" d="M391 309v-17h24v17Z M432 309v-17h24v17Z M391 367v17h24v-17Z M432 367v17h24v-17Z"/>
+    <text x="424" y="343" class="name">Dining</text>
+    <use href="#shell"/>
+    <path class="win" d="M409 4H477 M572 253V304 M385 412H460"/>
+    <path d="M217 412H265" stroke="#e2eae8" stroke-width="9"/>
+    <path class="route" d="M241 429V367 M241 327L228 302V260H482V147 M228 260H210V110H183 M210 110H239"/>
+    <text x="241" y="450" class="small">↑ Street</text>
+  </g>
+  <g transform="translate(662 128)">
+    <rect width="576" height="416" fill="#e6ecdb"/>
+    <rect x="181.3" width="147" height="416" fill="#f5ead9"/>
+    <use href="#bath"/>
+    <rect x="248" y="10" width="72" height="40" rx="4" class="case"/>
+    <text x="284" y="35" class="small">Tub</text>
+    <text x="284" y="90" class="name">Shared</text>
+    <text x="284" y="108" class="name">bath</text>
+    <rect x="188" y="12" width="45" height="32" class="storage"/>
+    <text x="210" y="32" class="small">Linen</text>
+    <use href="#stair"/>
+    <path class="wall" d="M419.2 152V208 M181.3 4V96 M181.3 142V222 M181.3 269V411 M4 208H181.3 M328 208V221 M328 269V412"/>
+    <rect x="332" y="10" width="83" height="138" fill="#d8e7da" stroke="#688e87" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <text x="373" y="63" class="name">Storage</text>
+    <text x="373" y="85" class="small">or private</text>
+    <text x="373" y="102" class="small">shower bath</text>
+    <rect x="433" y="12" width="120" height="32" class="storage"/>
+    <text x="493" y="32" class="small">Wardrobe</text>
+    <text x="491" y="91" class="name">Dressing</text>
+    <use href="#twin" x="15" y="22"/>
+    <use href="#twin" transform="translate(15 395) scale(1 -1)"/>
+    <rect x="99" y="18" width="64" height="32" class="case"/>
+    <rect x="99" y="368" width="64" height="32" class="case"/>
+    <text x="131" y="38" class="small">Desk</text>
+    <text x="131" y="388" class="small">Desk</text>
+    <text x="120" y="103" class="name">Child 1</text>
+    <text x="120" y="316" class="name">Child 2</text>
+    <rect x="16" y="171" width="112" height="32" class="storage"/>
+    <rect x="16" y="213" width="112" height="32" class="storage"/>
+    <text x="72" y="191" class="small">Closet</text>
+    <text x="72" y="233" class="small">Closet</text>
+    <rect x="195" y="374" width="118" height="29" class="case"/>
+    <text x="254" y="311" class="name">Study</text>
+    <text x="254" y="330" class="small">Open to landing</text>
+    <rect x="338" y="287" width="107" height="80" rx="4" class="case"/>
+    <rect x="343" y="293" width="22" height="31" rx="4" class="case"/>
+    <rect x="343" y="330" width="22" height="31" rx="4" class="case"/>
+    <text x="504" y="317" class="name">Primary</text>
+    <text x="504" y="336" class="small">Queen</text>
+    <use href="#shell"/>
+    <path class="win" d="M572 70V115 M572 277V337 M459 412H526 M218 412H291"/>
+    <path class="route" d="M231 180H209V116H182 M209 116H239 M209 180V244H182 M209 244H329"/>
+    <path d="M10 438H138 M10 432V444 M74 432V444 M138 432V444" stroke="#29474a" stroke-width="2"/>
+    <text x="157" y="443" class="small">8 ft</text>
+  </g>
+  <path class="route" d="M42 619H84"/>
+  <text x="96" y="624" class="note">Daily routes</text>
+  <path class="win" d="M232 619H274"/>
+  <text x="287" y="624" class="note">Candidate windows</text>
+  <rect x="470" y="608" width="30" height="18" fill="#cce5e1"/>
+  <text x="512" y="624" class="note">Stacked bathrooms</text>
+  <text x="42" y="655" class="note">Schematic only. Check finished widths, stair landings, swings, structure, fixtures, service routes and site access before approval.</text>
+</svg>

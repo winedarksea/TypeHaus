@@ -29,6 +29,19 @@ MATERIALS: tuple[Material, ...] = (
         source="AHFC Alaska Building Manual Appendix 2: 100 mm (4 in.) glass fibre "
         "wool 28.97 perm = 116 perm-in",
     ),
+    # The acoustic partition's batt (INT_2X4_BATT_HALF): its density feeds wall dead load.
+    Material(
+        tag="fiberglass-r13",
+        name="Fiberglass batt, R-13 unfaced, 3-1/2 in.",
+        r_per_inch=13.0 / 3.5,
+        perm_rating=116.0,
+        density=16.0,
+        hatch="batt",
+        color="#f3c6d0",
+        source="Owens Corning Fiberglas Batts & Rolls 10021569-H (07/2026): R-13 unfaced for "
+        "2x4; density 16 kg/m3 (1.0 pcf), within ASHRAE Fundamentals' 0.4-2.0 pcf "
+        "glass-fibre batt range, so the dead load is not understated; permeability as `fiberglass`",
+    ),
     # 5-1/2 in. R-20 for a 2x6 bay; its kraft facing is the `kraft-facing` layer.
     Material(
         tag="fiberglass-r20-kraft",
@@ -39,6 +52,30 @@ MATERIALS: tuple[Material, ...] = (
         color="#f3c6d0",
         source="Owens Corning Fiberglas Batts & Rolls 10021569-H (07/2026): R-20 kraft, "
         "5.5 in. for 2x6; permeability as `fiberglass`",
+    ),
+    # The same batt, unfaced: the ISS wall's retarder is a membrane (decision 167).
+    Material(
+        tag="fiberglass-r20",
+        name="Fiberglass batt, R-20 unfaced, 5-1/2 in.",
+        r_per_inch=20.0 / 5.5,
+        perm_rating=116.0,
+        hatch="batt",
+        color="#f3c6d0",
+        source="Owens Corning Fiberglas Batts & Rolls 10021569-H (07/2026): R-20 unfaced, "
+        "5.5 in. for 2x6; permeability as `fiberglass`",
+    ),
+    # ZIP-R3's foam, inboard of the panel's OSB; authored as its own layer so the panel's
+    # nominal R-3 and its low-perm facers each sit where they are.
+    Material(
+        tag="zip-r3-foam",
+        name="ZIP System R-sheathing R-3, polyiso layer (1/2 in.)",
+        r_per_inch=6.0,
+        vapor_permeance_perms=1.0,
+        foam_plastic=True,
+        hatch="rigid",
+        color="#e8d64f",
+        source="Huber ZIP System R-sheathing install manual HUB 3021: R-3 panel = 7/16 in. "
+        "OSB + 1/2 in. foam, 15/16 in. overall; foam facer under 1 perm (notes/p0_reads.md)",
     ),
     Material(
         tag="fiberglass-r13-kraft",
@@ -155,6 +192,16 @@ MATERIALS: tuple[Material, ...] = (
         hatch="batt",
         color="#f6d9e1",
         source="NAIMA/manufacturer loose-fill fiberglass settled-density data.",
+    ),
+    Material(
+        tag="blown-cellulose",
+        name="Blown (loose-fill) cellulose, attic",
+        r_per_inch=60.0 / 17.3,
+        perm_rating=75.0,
+        hatch="batt",
+        color="#c9b79c",
+        source="GreenFiber Sanctuary coverage card: R-60 at 17.3 in. installed, 86 bags/1000 sf "
+        "(notes/p0_reads.md §3)",
     ),
     Material(
         tag="fiberglass-r19",

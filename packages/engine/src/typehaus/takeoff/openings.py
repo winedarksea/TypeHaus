@@ -161,4 +161,34 @@ def opening_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             "count": int(entry["count"]),
             "tags": sorted(entry["tags"]),
         })
+    return rows + _attic_access_rows(model)
+
+
+def _attic_access_rows(model: ResolvedModel) -> list[dict[str, object]]:
+    """One row per ceiling hatch kit (``AtticAccess``), by product and rough opening."""
+    from typehaus.model.attic_access import AtticAccess
+
+    products = {p.tag: p for p in model.plan.library.products}
+    groups: dict[tuple[str, float, float], list[str]] = {}
+    for hatch in (e for e in model.plan.all_elements() if isinstance(e, AtticAccess)):
+        xs = [p.xy_m[0] for p in hatch.outline]
+        ys = [p.xy_m[1] for p in hatch.outline]
+        w, d = sorted((max(xs) - min(xs), max(ys) - min(ys)))
+        key = (hatch.product_ref or "", round(w / M_PER_IN, 2), round(d / M_PER_IN, 2))
+        groups.setdefault(key, []).append(hatch.tag)
+    rows: list[dict[str, object]] = []
+    for (ref, w, d), tags in sorted(groups.items()):
+        product = products.get(ref)
+        name = f"{product.brand} {product.name or product.model}".strip() if product else ""
+        rows.append({
+            "kind": "attic_access", "type": ref or None, "hardware_authored": False,
+            "takes_hardware": False, "host_assembly": None, "host_structure": None,
+            "framing_required": True,
+            "product": (f"{ref} — {name}, attic hatch kit, RO {_size(w, d)}" if product
+                        else f"attic access, RO {_size(w, d)} (no product)"),
+            "known": product is not None, "operation": None, "function": None,
+            "exterior": False, "custom_milled": False, "qualifier": None,
+            "width_in": w, "height_in": d, "arched": False,
+            "count": len(tags), "tags": sorted(tags),
+        })
     return rows

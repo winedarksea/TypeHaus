@@ -23,6 +23,7 @@ from typehaus.model.assembly import (
     SkinOverrun,
     Substitution,
 )
+from typehaus.model.attic_access import AtticAccess
 from typehaus.model.backing import WallBacking
 from typehaus.model.base import Element, HausModel
 from typehaus.model.braced_wall import BracedWallPanel
@@ -556,7 +557,7 @@ __all__ = [
     "PipeSystem", "PipeAccessoryKind", "DuctSystem", "DuctRouting", "EquipmentKind",
     "BackupTier", "DeviceKind", "LuminaireForm", "RatingBasis", "UtilityKind",
     "ConnectorKind", "RailingKind", "TrimKind", "ShelfProcurement",
-    "ClearZone", "PlacementStrategy", "MountKind", "ClearancePolicy",
+    "AtticAccess", "ClearZone", "PlacementStrategy", "MountKind", "ClearancePolicy",
     "Footprint2D", "CountertopHole", "ClearanceZone",
     "ServicePort", "PortCertainty", "ShowerAssemblySpec", "ShowerComponent",
     "ShowerValveDimensions", "ShowerValvePocket", "ShowerEnclosure",

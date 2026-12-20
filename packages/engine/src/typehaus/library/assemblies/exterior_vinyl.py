@@ -94,4 +94,48 @@ HOUSE_WALL_2X4_CI_VINYL = Assembly(
     source="Starter Cape decision 17: MN R-13+5 (2012 IECC Table R402.1.1, CZ6)",
 )
 
-VINYL_WALLS = (HOUSE_WALL_2X6_ZIP_VINYL, HOUSE_WALL_2X6_OSB_WRAP_VINYL, HOUSE_WALL_2X4_CI_VINYL)
+# Decision 167's baseline: unfaced batts behind a smart Class II membrane, ZIP-R3 (foam
+# inboard of the OSB), vinyl nailed through both. Minn. R. 1309.0702 asks Class I/II in
+# zone 6 either way; the membrane keeps the wall drying inward past the ~1 perm panel.
+# INTELLO PLUS, not MemBrain: at "under 1 perm" dry, MemBrain left the stud/foam plane wet in
+# January's mean (the monthly Glaser gate); INTELLO's published 0.23 perm keeps it under 0.83.
+SMART_RETARDER = Layer(name="smart-vr", material_ref="intello-plus", thickness=inch(0.01),
+                       function=LayerFunction.MEMBRANE,
+                       control={ControlLayer.VAPOR, ControlLayer.AIR})
+
+HOUSE_WALL_2X6_ISS_VINYL = Assembly(
+    tag="HOUSE_WALL_2X6_ISS_VINYL",
+    label="2x6 @16\", R-20 unfaced batt, smart retarder, ZIP-R3, vinyl lap siding",
+    layers=(
+        SMART_RETARDER,
+        _stud("2x6", 5.5, "fiberglass-r20"),
+        Layer(name="zip-r-foam", material_ref="zip-r3-foam", thickness=inch(0.5),
+              function=LayerFunction.INSULATION, control={ControlLayer.THERMAL}),
+        Layer(name="zip", material_ref="zip-sheathing", thickness=inch(0.4375),
+              function=LayerFunction.SHEATHING, control={ControlLayer.AIR, ControlLayer.WATER},
+              sheet_length=inch(108)),
+        *_siding("vinyl-lap-siding-over-foam"),
+    ),
+    default_lining=GWB_LINING_HALF,
+    source="Starter decision 167: OC R-20 unfaced, pro clima INTELLO PLUS, Huber ZIP System "
+           "R-sheathing R-3 (ESR-3373, HUB 3021), CertainTeed Monogram (ESR-1066)",
+)
+
+# An attic dormer's cheek and front walls (decision 168): cold on both faces, so no fill
+# and no lining; taped ZIP is the WRB, vinyl over it.
+DORMER_WALL_2X4_ZIP_VINYL = Assembly(
+    tag="DORMER_WALL_2X4_ZIP_VINYL",
+    label="2x4 @16\", 7/16\" ZIP, vinyl lap siding (cold attic dormer)",
+    layers=(
+        Layer(name="stud", material_ref="spf", thickness=inch(3.5),
+              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x4")),
+        Layer(name="zip", material_ref="zip-sheathing", thickness=inch(0.4375),
+              function=LayerFunction.SHEATHING, control={ControlLayer.AIR, ControlLayer.WATER},
+              sheet_length=inch(96)),
+        *_siding(),
+    ),
+    source="Starter decision 168: an attic dormer's walls; ZIP (ESR-1474), Monogram (ESR-1066)",
+)
+
+VINYL_WALLS = (DORMER_WALL_2X4_ZIP_VINYL, HOUSE_WALL_2X6_ISS_VINYL, HOUSE_WALL_2X6_ZIP_VINYL,
+               HOUSE_WALL_2X6_OSB_WRAP_VINYL, HOUSE_WALL_2X4_CI_VINYL)

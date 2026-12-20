@@ -126,6 +126,7 @@ def _roof(ctx: Any, model: ResolvedModel, roof: Any, preferences: object) -> lis
         out.append("  DRIFT      ASCE 7-16 7.7 STEP DRIFT ADDED TO FLAT-ROOF SNOW, "
                    f"{drifts[0].peak_psf:.1f} PSF PEAK AT THE HOUSE WALL; AT THE TRUSSES: "
                    + ", ".join(f"{k} {v:.1f}" for k, v in surcharge.items() if v > 0.0) + " PSF")
+    out += _dormers(model, roof, tcdl, flat)
     basis = wind_basis(site) if site is not None else None
     enclosure = ("OPEN FREE ROOF, NO WALL UNDER IT" if all(
         getattr(model.plan.by_tag(t), "element_kind", "") == "Beam"
@@ -209,6 +210,28 @@ def _chord_bearing(ctx: Any, model: ResolvedModel, roof: Any, element: Any, dead
         else:
             out.append(f"  CHORD BEARING ON {tag}: THE SUPPLIER CHECKS THE TRUSS CHORD'S OWN "
                        f"FC-PERP (SPF) AT MAX {peak:,.0f} LB ON THE PLATE; NOT GRADED HERE")
+    return out
+
+
+def _dormers(model: ResolvedModel, roof: Any, tcdl: float, flat: float | None) -> list[str]:
+    """An overframed dormer is a top-chord load the supplier designs for: where, and how much."""
+    out = []
+    for item in getattr(model, "overframed_dormers", ()):
+        if item.host_roof != roof.tag or not item.members:
+            continue
+        dormer = model.plan.by_tag(item.dormer)
+        area_sf = item.plan_area_m2 / _FT ** 2
+        psf = tcdl + (flat or 0.0)
+        keys = item.members
+        on = keys[0] if len(keys) == 1 else f"{keys[0]}..{keys[-1]}"
+        out.append(f"  DORMER     {item.dormer} OVERFRAMED ON {on}: ITS ROOF, {area_sf:.0f} SF IN "
+                   f"PLAN AT TCDL {tcdl:.1f} + SNOW {flat or 0.0:.0f} PSF = {area_sf * psf:,.0f} "
+                   f"LB, BEARS ON CHEEK WALLS {', '.join(dormer.cheek_walls)} AND ITS VALLEY "
+                   f"PLATES; {item.wall_length_m / _FT:.1f} LF OF CHEEK AND FRONT WALL ADD THEIR "
+                   "OWN WEIGHT (NOT COMPUTED HERE)")
+        out.append("    ATTACHMENT: SOLE AND VALLEY PLATES NAILED THROUGH THE DECK INTO THE TOP "
+                   "CHORDS; ONE DECK VENT CUT BETWEEN TWO TOP CHORDS. THE SUPPLIER DESIGNS "
+                   "THESE TRUSSES FOR IT")
     return out
 
 

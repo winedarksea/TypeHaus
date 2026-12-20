@@ -20,7 +20,7 @@ from typehaus.resolve.connector_geometry.embedded_straps import on_sill_face, st
 from typehaus.resolve.connector_geometry.mesh import box_mesh, transform_mesh
 from typehaus.resolve.connector_geometry.plate_angle import is_plate_angle, plate_angle_body
 from typehaus.resolve.connector_geometry.roof_straps import roof_strap_mesh
-from typehaus.resolve.connector_geometry.tie_frames import tie_frame
+from typehaus.resolve.connector_geometry.tie_frames import framing_face, tie_frame
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.geometry_ir import GMesh, Vec2, Vec3
 from typehaus.resolve.kbs_geometry import kbs_mesh
@@ -401,8 +401,11 @@ def _body_at_joint(index: ConnectorPlacementIndex, solid: ResolvedSolid,
             references[0] if references else None)
         support_width_m = index.support_width(support_reference, tangent)
         if support_width_m:
-            point = (point[0] - y_axis[0] * support_width_m / 2,
-                     point[1] - y_axis[1] * support_width_m / 2)
+            wall = index.model.wall(cast(str, support_reference))
+            face = framing_face(wall, y_axis) if wall is not None else None
+            shift = (face - point[0] * y_axis[0] - point[1] * y_axis[1] if face is not None
+                     else -support_width_m / 2)
+            point = (point[0] + y_axis[0] * shift, point[1] + y_axis[1] * shift)
         if part.startswith("H2.5") and member_width_m:
             point = (point[0] + x_axis[0] * member_width_m / 2,
                      point[1] + x_axis[1] * member_width_m / 2)
@@ -428,18 +431,17 @@ def _body_at_joint(index: ConnectorPlacementIndex, solid: ResolvedSolid,
         # A floor-to-floor strap stands plumb across the band: its length runs up.
         y_axis, z_axis = (0.0, 0.0, 1.0), (-y_axis[0], -y_axis[1], 0.0)
     elif part in FACE_PLATE_PARTS and references:
-        widths = [(tag, index.support_width(tag, tangent, point=point, z_m=z_m))
-                  for tag in references]
-        support_reference, width = next(((tag, width) for tag, width in widths
-                                         if width is not None), (None, None))
+        widths = [index.support_width(tag, tangent, point=point, z_m=z_m) for tag in references]
+        width = next((w for w in widths if w is not None), None)
         if width is not None:
-            wall = index.model.wall(cast(str, support_reference))
-            if wall is not None:
-                centre = _centroid(wall.axis)
-                offset = sum((centre[i] - point[i]) * y_axis[i] for i in range(2))
-                point = (point[0] + y_axis[0] * offset, point[1] + y_axis[1] * offset)
-            point = (point[0] - y_axis[0] * width / 2,
-                     point[1] - y_axis[1] * width / 2)
+            wall = index.model.wall(references[widths.index(width)])
+            face = framing_face(wall, y_axis) if wall is not None else None
+            if face is not None:  # on the framing face, under the foam and sheathing
+                shift = face - point[0] * y_axis[0] - point[1] * y_axis[1]
+            else:
+                centre = _centroid(wall.axis) if wall is not None else point
+                shift = sum((centre[i] - point[i]) * y_axis[i] for i in range(2)) - width / 2
+            point = (point[0] + y_axis[0] * shift, point[1] + y_axis[1] * shift)
     elif part.startswith("HL"):
         beam = _connected_beam(index, references)
         if beam is not None and axis is not None:

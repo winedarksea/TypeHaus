@@ -10,7 +10,7 @@
 # The centre bearing line (y=13') is a 3-ply LVL beam (BM-MAIN, storey main) pocketed into
 # the end walls. Between x=11'-4" and the stair foot it stands on a 2x6 bearing wall on its
 # own footing instead of columns: the basement stair's south stringer needs a wall to hang
-# on (DCA 6's 6'-0" sawn span), and that wall also carries both upper-storey ridge-post lines.
+# on (DCA 6's 6'-0" sawn span), and BM-MAIN lands on it.
 from typehaus import (
     Alarm,
     AlarmKind,
@@ -94,8 +94,8 @@ FOOTINGS = [
             assembly="FOOTING_CAPILLARY_COAT"),
     Footing(uid="GGZXK738FD", tag="FT-B-W", under="W-B-W", width=inch(20), depth=inch(8), offset=inch(4),
             assembly="FOOTING_CAPILLARY_COAT"),
-    # BM-MAIN and both ridge posts land on W-B-STR-S: girder_footing/FT-B-STR-S grades it at
-    # 1,500 psf (notes/cape_basis.md §3). 18" keeps the plain strip's projection under T.
+    # BM-MAIN lands on W-B-STR-S: girder_footing/FT-B-STR-S grades it at 1,500 psf
+    # (notes/starter_basis.md §5). 18" keeps the plain strip's projection under T.
     Footing(uid="Y8175TP336", tag="FT-B-STR-S", under="W-B-STR-S", width=inch(40), depth=inch(18),
             center_on="wall"),
     # The stair wall carries no girder: Table R403.1(1) at 1,500 psf asks 19" x 6".
@@ -119,7 +119,7 @@ BEDDINGS = [
 
 SLABS = [
     Slab(uid="GK3KAMK31W", tag="SL-B-FLOOR", kind="pour", thickness=inch(4),
-         assembly="SLAB_4_POLY10_STONE4",
+         assembly="SLAB_4_XPS2_POLY10_STONE4",
          outline=(pt(inch(8), inch(8)), pt(inch(424), inch(8)), pt(inch(424), inch(304)),
                   pt(inch(8), inch(304)))),
 ]

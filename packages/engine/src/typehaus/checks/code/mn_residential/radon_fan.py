@@ -129,6 +129,11 @@ def _above_room(model: Any, room: Any, z: float) -> bool:
 
     if room.clear_height_m is not None:
         return z > room_finished_floor_elevation(model, room) + room.clear_height_m
+    # No deck overhead (a trussed roof): over the room's flat ceiling board.
+    board = max(((c.z0_m if c.z1_m is None else c.z1_m) for c in model.ceilings
+                 if c.room_ref == room.tag and c.z0_m is not None), default=None)
+    if board is not None:
+        return z > board
     # A ceiling that follows the roof up to a flat cap: the attic is over the cap.
     flat = getattr(getattr(model.plan.by_tag(room.tag), "ceiling", None), "flat_at", None)
     storey = next((s for s in model.plan.storeys if s.tag == room.storey), None)

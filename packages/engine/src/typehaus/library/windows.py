@@ -59,6 +59,8 @@ WINDOW_TYPES_16_INCH_MODULE = (
     _window("WT-2736-FIX", inch(27), ft(3), "fixed"),
     _window("WT-2736-FIX-T", inch(27), ft(3), "fixed", tempered=True),
     _window("WT-2748-FIX-T", inch(27), ft(4), "fixed", tempered=True),
+    # A small fixed unit for an attic dormer's gable (decision 168).
+    _window("WT-2024-FIX", inch(20), ft(2), "fixed"),
     _window("WT-1424-T", inch(14), ft(2), "awning", tempered=True),
     _window("WT-2736-T", inch(27), ft(3), "casement", tempered=True),
     # One stud line, with its king/jack packs clear of end studs 16" either side: the unit

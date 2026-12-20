@@ -125,6 +125,25 @@ INT_2X4_TYPEC_BATT = Assembly(
             "mineral fibre) is STC 34 — use INT_2X4_RC (STC 48) where a rating matters"),
 )
 
+# The cheapest tested lift over a bare 1/2" partition: a plain batt. JM/NAIMA print STC 38
+# with no test id; NGC's lab test of the same build reads 36, NRC's Type X rows 33-34.
+INT_2X4_BATT_HALF = Assembly(
+    tag="INT_2X4_BATT_HALF",
+    layers=(
+        _gwb("gwb-a"),
+        Layer(name="stud", material_ref="spf", thickness=inch(3.5),
+              function=LayerFunction.STRUCTURE,
+              framing=FramingSpec(member="2x4", spacing=inch(16)),
+              cavity=CavityFill(material_ref="fiberglass-r13")),
+        _gwb("gwb-b"),
+    ),
+    stc=36,
+    source=("National Gypsum Gold Bond technical notes, test NGC 2012051: 2x4 wood studs 16 in. "
+            "o.c., one 1/2 in. regular gypsum each side, 3-1/2 in. glass fibre, no channel - "
+            "STC 36; https://www.buildsite.com/pdf/nationalgypsum/"
+            "Gold-Bond-XP-Gypsum-Board-Technical-Notes-2993091.pdf (JM/NAIMA print 38, uncited)"),
+)
+
 INT_2X6_PLUMBING_HALF = Assembly(
     tag="INT_2X6_PLUMBING_HALF",
     layers=(
@@ -217,6 +236,7 @@ HALF_PARTITIONS: tuple[Assembly, ...] = (
     INT_2X4_RC_HALF,
     INT_2X4_STAGGERED_X_HALF,
     INT_2X4_TYPEC_BATT,
+    INT_2X4_BATT_HALF,
     INT_2X6_PLUMBING_HALF,
     INT_2X6_STAGGERED_PLUMBING_HALF,
     INT_2X6_BRG_HALF,

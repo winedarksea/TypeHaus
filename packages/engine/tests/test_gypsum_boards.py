@@ -30,7 +30,8 @@ def test_half_presets_are_half_inch_and_cite_any_stc():
             if layer.name.startswith("gwb"):
                 assert abs(layer.thickness.inches - 0.5) < 1e-9, asm.tag
         if asm.stc is not None:
-            assert "TL-" in (asm.source or ""), asm.tag
+            # A lab test id: NRC/RAL "TL-" or a National Gypsum "NGC" report.
+            assert any(k in (asm.source or "") for k in ("TL-", "NGC ")), asm.tag
 
 
 def test_bracing_reads_any_gypsum_grade():

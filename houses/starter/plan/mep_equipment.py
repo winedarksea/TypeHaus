@@ -2,12 +2,12 @@
 # The mechanical room, the outdoor unit and the combustion terminals (P6, decision #165).
 #
 # Dual fuel: a 40 kBtu/h 96% furnace with a 2-ton cased coil on it, backed onto a 2-ton heat
-# pump outdoors. The heat pump runs down to the 20 F switchover, the furnace below. A
-# 40 gal power-vent water heater and a 130 cfm ERV sit beside the furnace, south of the stair.
-# Both burners vent through the side wall on 2" PVC (no chimney), so Table 501.4.1 is column A.
+# pump outdoors. The heat pump runs down to the 20 F switchover, the furnace below. A 65 gal
+# heat-pump water heater sits beside the furnace; the ERV (dedicated ducts) under the linen
+# closets. The furnace is the only burner, direct vent on 2" PVC: Table 501.4.1 column A.
 
 from typehaus import (DuctRun, DuctSystem, Equipment, EquipmentKind, Mount, MountKind, PipeRun,
-                      PipeSystem, Slab, WallBacking, deg, degF, inch, pt)
+                      PipeSystem, Post, Slab, WallBacking, deg, degF, inch, pt)
 from typehaus.model import Location, WallAttachment
 
 BASEMENT_EQUIPMENT = [
@@ -16,9 +16,11 @@ BASEMENT_EQUIPMENT = [
               position=pt(inch(190), inch(40)), rotation=deg(180), room="RM-Basement",
               type_ref="EQ-T-GOODMAN-GM9S960403AN", footprint=(inch(17.5), inch(28.75)), circuit="CKT-FURNACE",
               outdoor_ref="EQ-M-HP-OD", switchover_temp=degF(20),
-              zone_rooms=("RM-Basement", "RM-Main", "RM-Bed1", "RM-Bed1-CL", "RM-Linen",
-                          "RM-Mud", "RM-Mud-CL", "RM-Bath1", "RM-Kitchen", "RM-Bed2",
-                          "RM-Bed3", "RM-Bath2", "RM-Upper-Hall", "RM-Linen2"),
+              zone_rooms=("RM-Basement", "RM-Main", "RM-Entry", "RM-Gallery", "RM-Kitchen",
+                          "RM-Flex", "RM-Hall", "RM-Linen", "RM-Bath1", "RM-Child-S",
+                          "RM-Child-S-CL", "RM-Child-N", "RM-Child-N-CL", "RM-Study",
+                          "RM-Upper-Hall", "RM-Linen2", "RM-Bath2", "RM-Bath3", "RM-Primary",
+                          "RM-WIC"),
               # IMC 307.2.3: the coil sits over the furnace, so its overflow switch cuts the
               # furnace's 24 V (and through it the heat pump's call).
               float_switch_ref="EQ-B-FURNACE"),
@@ -29,15 +31,15 @@ BASEMENT_EQUIPMENT = [
               mount=Mount(kind=MountKind.FLOOR, elevation=inch(34.625))),
     Equipment(uid="1VHSKZ21P0", tag="EQ-B-WH", kind=EquipmentKind.WATER_HEATER,
               position=pt(inch(140), inch(36)), rotation=deg(180), room="RM-Basement",
-              type_ref="EQ-T-RHEEM-XG40T06PV40UO", footprint=(inch(19.75), inch(19.75)), circuit="CKT-MECH",
+              type_ref="EQ-T-RHEEM-PROPH65", footprint=(inch(24.25), inch(24.25)), circuit="CKT-WH",
               # On the slab: UPC 507.5's pan is not required (MN 4714 keeps 507.1-507.5).
+              # ~7,500 ft3 of open basement around it, ten times the maker's 700 ft3.
               relief_discharge_ref="PR-B-WH-TPR"),
-    # Interlocked with the furnace blower: it shares its return (1322.0403 R403.5).
+    # Fully ducted (ducts_erv.py): its own fan, no interlock with the furnace blower.
     Equipment(uid="7BVKYG466N", tag="EQ-B-ERV", kind=EquipmentKind.ERV,
-              position=pt(inch(240), inch(36)), rotation=deg(180), room="RM-Basement",
-              type_ref="EQ-T-BROAN-B130E65RT", footprint=(inch(16.125), inch(21)), circuit="CKT-MECH",
-              blower_interlock_ref="EQ-B-FURNACE"),
-    # Fresh air joins the return here, upstream of the filter, blower and coil (#125).
+              position=pt(inch(150), inch(288)), room="RM-Basement",
+              type_ref="EQ-T-BROAN-B160E75RT", footprint=(inch(21.0625), inch(16.125)), circuit="CKT-MECH"),
+    # The side-return box (filter rack) under the return trunk.
     Equipment(uid="ZVSSXXPN8F", tag="EQ-B-RET-BOX", kind=EquipmentKind.MIXING_BOX,
               position=pt(inch(170), inch(39)), room="RM-Basement",
               type_ref="EQ-T-RETURN-BOX", footprint=(inch(16), inch(26)),
@@ -47,28 +49,40 @@ BASEMENT_EQUIPMENT = [
 # UPC 608.5 (MN 4714.0608): full size, down, ending within 18" of the floor.
 PIPES = [
     PipeRun(uid="MFD5Z26MZ9", tag="PR-B-WH-TPR", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(149.9), inch(40)), pt(inch(151.5), inch(40)), pt(inch(151.5), inch(40))),
+            path=(pt(inch(130.1), inch(32)), pt(inch(128.5), inch(32)), pt(inch(128.5), inch(32))),
             diameter=inch(0.75), material="copper",
             elevations=(inch(53.5), inch(53.3), inch(6))),
 ]
 
 MAIN_EQUIPMENT = [
-    # The range hood's screws land in a flat 2x6 across the studs behind it.
-    WallBacking(uid="HQQJPX5SHR", tag="BK-M-HOOD", wall_ref="W-101E", face="left", start=inch(79.25),
-                length=inch(49.5), elevation=inch(66), height=inch(5.5), profile="2x6",
+    # The range hood's screws land in a flat 2x6 across the studs behind it, stud to stud.
+    WallBacking(uid="HQQJPX5SHR", tag="BK-M-HOOD", wall_ref="W-102", face="left", start=inch(256),
+                length=inch(32), elevation=inch(66), height=inch(5.5), profile="2x6",
                 material_ref="spf", purpose="AP-Kitchen-HOOD"),
+    # The stand's base: 4" of concrete on stone, 2" over grade, under the stand's feet.
     Slab(uid="TPG9W1KXEH", tag="SL-M-HP-PAD", kind="pour", assembly="HP_PAD_ON_GRADE", thickness=inch(4),
-         outline=(pt(inch(444), inch(62)), pt(inch(480), inch(62)), pt(inch(480), inch(98)),
-                  pt(inch(444), inch(98))),
+         outline=(pt(inch(390), inch(320)), pt(inch(430), inch(320)), pt(inch(430), inch(356)),
+                  pt(inch(390), inch(356))),
          top_elevation=inch(-22)),
-    # East yard, on its pad 2" over grade (grade is -2'): GLZS5 wants 10/10/18/20" clear.
+    # The 18" stand: a leg under each cabinet corner, wedge-anchored to the pad.
+    Post(uid="XHTCE1H1K7", tag="PT-M-HP-L1", position=pt(inch(398), inch(326)), size="2.0x2.0", height=inch(18),
+         supported_by="SL-M-HP-PAD", assembly="HP_STAND_18"),
+    Post(uid="D5PCDGJDPY", tag="PT-M-HP-L2", position=pt(inch(422), inch(326)), size="2.0x2.0", height=inch(18),
+         supported_by="SL-M-HP-PAD", assembly="HP_STAND_18"),
+    Post(uid="F9TS4D8149", tag="PT-M-HP-L3", position=pt(inch(398), inch(350)), size="2.0x2.0", height=inch(18),
+         supported_by="SL-M-HP-PAD", assembly="HP_STAND_18"),
+    Post(uid="JP745AS60E", tag="PT-M-HP-L4", position=pt(inch(422), inch(350)), size="2.0x2.0", height=inch(18),
+         supported_by="SL-M-HP-PAD", assembly="HP_STAND_18"),
+    # North yard behind the kitchen, under the WIC, clear of WW-B-EGRESS (x 28'-32') and the
+    # electrical lane's disconnect (x 31'-10"). On an 18" DiversiTech QSTD3000 stand (500 lb,
+    # the GLZS5 is 171 lb) over snow; defrost water falls on the pad's stone, no walk here.
+    # GLZS5 wants 10/10/18/20" clear: 10" off the wall's face.
     Equipment(uid="2QGMAZTHQ9", tag="EQ-M-HP-OD", kind=EquipmentKind.HEAT_PUMP,
-              position=pt(inch(462), inch(80)), rotation=deg(-90),
+              position=pt(inch(410), inch(338)),
               type_ref="EQ-T-GOODMAN-GLZS5BA2410A", footprint=(inch(29), inch(29)), circuit="CKT-HP",
-              mount=Mount(kind=MountKind.FLOOR, elevation=inch(-22))),
+              mount=Mount(kind=MountKind.FLOOR, elevation=inch(-4))),
     # The furnace's pair on the front wall, 12" apart, 30" over grade, clear of WIN-101 and
-    # D-101 by the maker's 12". The water heater's power-vent end is on the west wall, 10'+
-    # from the furnace intake and 4' clear of WIN-102's jamb (IFGC 503.8 items 2-3).
+    # D-101 by the maker's 12".
     Equipment(uid="AD0B9ZE0MQ", tag="EQ-M-VT-FURN-EX", kind=EquipmentKind.VENT_TERMINAL,
               type_ref="EQ-T-PVC-TERMINAL-2", footprint=(inch(3), inch(4)), vent_of_ref="EQ-B-FURNACE", vent_role="exhaust",
               mount=Mount(kind=MountKind.WALL, elevation=inch(6)),
@@ -81,19 +95,13 @@ MAIN_EQUIPMENT = [
               location=Location(attachment=WallAttachment(
                   wall_ref="W-101W", face="right", distance_from_start=inch(112),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
-    Equipment(uid="2SNPR96RQJ", tag="EQ-M-VT-WH-EX", kind=EquipmentKind.VENT_TERMINAL,
-              type_ref="EQ-T-PVC-TERMINAL-2", footprint=(inch(3), inch(4)), vent_of_ref="EQ-B-WH", vent_role="exhaust",
-              mount=Mount(kind=MountKind.WALL, elevation=inch(6)),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-104S", face="right", distance_from_start=inch(16),
-                  normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 
-# M1502: 4" rigid metal, straight out through W-101's stud bay behind the dryer, wrapped
+# M1502: 4" rigid metal, straight out through W-101's 216-232 bay behind the dryer, wrapped
 # where it runs in conditioned space by the envelope (1322 R403.3).
 DUCTS = [
     DuctRun(uid="K1414TBPFE", tag="DU-M-DRYER", system=DuctSystem.DRYER,
-            path=(pt(inch(272), inch(8)), pt(inch(272), inch(-1.1875))),
+            path=(pt(inch(224), inch(8)), pt(inch(224), inch(-1.1875))),
             diameter=inch(4), material="galvanized", elevations=(inch(12), inch(12)),
             insulation="2 1/4 in. R-8 wrap, vapour-sealed"),
 ]

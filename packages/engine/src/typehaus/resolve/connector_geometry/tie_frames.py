@@ -29,3 +29,23 @@ def tie_frame(index: Any, part: str, references: Any, point: Any, axis: str | No
         return (0.0, 0.0, -away), (-tangent[1], tangent[0], 0.0), \
             (away * tangent[0], away * tangent[1], 0.0)
     return None
+
+
+def framing_face(wall: Any, y_axis: Vec3) -> float | None:
+    """The framed layer's outer face (toward the cladding), projected on ``y_axis``.
+
+    An envelope wall's axis runs on a stud face, not its centre; a partition has no cladding,
+    so its -y_axis face stands in.
+    """
+    def project(layer: Any) -> list[float]:
+        return [x * y_axis[0] + y * y_axis[1] for x, y in layer.polygon]
+
+    framed = next((layer for layer in wall.layers if layer.framed and layer.polygon), None)
+    if framed is None:
+        return None
+    face = project(framed)
+    clad = next((layer for layer in wall.layers if layer.function == "cladding"
+                 and layer.polygon), None)
+    if clad is not None and sum(project(clad)) / 4 > sum(face) / len(face):
+        return max(face)
+    return min(face)

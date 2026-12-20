@@ -15,6 +15,7 @@ from typehaus.model.sheet_layout import SheetLayoutStandard
 from typehaus.resolve.geometry import length, polygon_area, sub
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_planes import layer_area_m2
 from typehaus.resolve.sheathing_corner import layer_run_m
 from typehaus.resolve.sheet_stock import (
     layer_sheet_length_in,
@@ -125,7 +126,7 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         for layer in assembly.layers:
             if layer.function is LayerFunction.SHEATHING:
                 areas[("roof", layer.material_ref, layer.thickness.meters,
-                       layer_sheet_length_in(layer))] += roof.surface_area_m2
+                       layer_sheet_length_in(layer))] += layer_area_m2(roof, layer.function)
 
     for storey in model.plan.storeys:
         for system in model.plan.storey_elements(storey.tag):

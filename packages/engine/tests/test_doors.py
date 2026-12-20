@@ -91,6 +91,9 @@ def test_catlin_door_catalog_tags_state_operation_and_width(catlin_plan):
         # 36". Nothing else interior did.
         "DT-INT-SWING36": (36.0, DoorOperation.SWING, False, False),
         "DT-INT-SWING30": (30.0, DoorOperation.SWING, False, False),
+        # Library solid-core siblings (the starter's privacy doors); no catlin door hangs them.
+        "DT-INT-SWING30-SC": (30.0, DoorOperation.SWING, False, False),
+        "DT-INT-SWING32-SC": (32.0, DoorOperation.SWING, False, False),
         # Interior function/core split, 2026-11-03 (plan/interior_door_types.py).
         "DT-INT-SWING30-PRIV": (30.0, DoorOperation.SWING, False, False),
         "DT-INT-SWING30-PRIV-STOCK": (30.0, DoorOperation.SWING, False, False),

@@ -7,8 +7,8 @@ its length less the 1/16" the head is left proud (the panel must slide), the nai
 (two plies of the panel), and every layer between the hem and the stud: sheathing, WRB and
 foam. The siding's own hollow is not crossed: the hem lies on the WRB.
 
-Over foam sheathing, R703.11.2 also limits the design wind the siding may see unless its
-label rates it for the foam's backing; no such rating is authored, so that half is UNKNOWN.
+Over foam sheathing, R703.11.2 asks the siding's rated pressure (``siding_wind_rating_psf``)
+to meet Table R703.11.2 (``siding_wind``); an unrated siding is UNKNOWN.
 
 A lap siding is "hung" when its cladding layer sits on its own AIRGAP with no furring
 behind it (the assembly's spelling of the hem stand-off; ``hung_lap_siding``).
@@ -16,8 +16,10 @@ behind it (the assembly's spelling of the hem stand-off; ``hung_lap_siding``).
 
 from __future__ import annotations
 
+from typehaus import wind
 from typehaus.checks._authoring import structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural.siding_wind import MAX_MEAN_ROOF_HEIGHT_FT, required_psf
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.model.enums import LayerFunction
 
@@ -57,6 +59,37 @@ def siding_penetration_in(assembly, material) -> tuple[float, tuple[str, ...]] |
     return reach, tuple(crossed)
 
 
+def _foam_wind(ctx: CheckContext, tag: str, material) -> Finding:
+    """R703.11.2: the siding's rating against Table R703.11.2 (Case 2, no gypsum credit)."""
+    code = "IRC R703.11.2"
+    rating = material.siding_wind_rating_psf
+    if rating is None:
+        return structural_advisory(
+            _CID, f"{tag}: the siding hangs over foam sheathing; R703.11.2 asks for a rated "
+            "design wind pressure and none is authored", (tag,), Result.UNKNOWN, code=code)
+    basis = wind.wind_basis(ctx.plan.project.site)
+    height = wind.mean_roof_height_ft(ctx.model)
+    if basis is None or height is None:
+        return structural_advisory(
+            _CID, f"{tag}: the site's design wind basis or the roof height is not authored",
+            (tag,), Result.UNKNOWN, code=code)
+    if height > MAX_MEAN_ROOF_HEIGHT_FT:
+        return structural_advisory(
+            _CID, f"{tag}: mean roof height {height:.1f} ft is past Table R703.11.2's 30 ft",
+            (tag,), Result.UNKNOWN, code=code)
+    need = required_psf(basis.speed_mph, basis.exposure, gypsum=False)
+    if need is None:
+        return structural_advisory(
+            _CID, f"{tag}: {basis.describe()} is not allowed over foam by Table R703.11.2",
+            (tag,), Result.FAIL, code=code)
+    ok = rating + 1e-6 >= need
+    return structural_advisory(
+        _CID, f"{tag}: over foam, {material.name} rates {rating:g} psf (ESR-1066 Table 2, "
+        f"nailed 16\" o.c. to studs) {'>=' if ok else '<'} {need:.1f} psf required by Table "
+        f"R703.11.2 ({basis.describe()}, h = {height:.1f} ft, no gypsum credit)",
+        (tag,), Result.PASS if ok else Result.FAIL, code=code)
+
+
 @check(Tier.STRUCTURAL, _CID)
 def siding_attachment(ctx: CheckContext) -> list[Finding]:
     library = ctx.plan.library
@@ -94,10 +127,7 @@ def siding_attachment(ctx: CheckContext) -> list[Finding]:
                                            f"{material.panel_fastener_pitch_in:g}\" o.c.",
                                            (tag,), Result.PASS, code=_CODE))
         if any(layer.function is LayerFunction.INSULATION for layer in crossed):
-            out.append(structural_advisory(
-                _CID, f"{tag}: the siding hangs over foam sheathing; R703.11.2 limits its "
-                "design wind unless the label rates it for that backing, and none is authored",
-                (tag,), Result.UNKNOWN, code="IRC R703.11.2"))
+            out.append(_foam_wind(ctx, tag, material))
     if not out:
         return [not_applicable(_CID, "no wall in this plan hangs lap siding on its hems "
                                "over the WRB", (), code=_CODE)]

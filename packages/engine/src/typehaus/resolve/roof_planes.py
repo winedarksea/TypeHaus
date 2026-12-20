@@ -25,6 +25,9 @@ class RoofPlane:
     equation: Equation
     holes: tuple[tuple[tuple[float, float], ...], ...] = ()
     clipped: bool = False  # the outline is not the footprint's half
+    # The deck's own holes where they differ from the roofing's: an overframed dormer keeps
+    # the deck under it but for its vent cut. None: the deck takes ``holes``.
+    deck_holes: tuple[tuple[tuple[float, float], ...], ...] | None = None
 
     def z_at(self, x: float, y: float) -> float:
         a, b, c = self.equation
@@ -86,6 +89,21 @@ def base_planes(roof) -> tuple[RoofPlane, ...]:
 def is_cut(roof) -> bool:
     """True when a junction changed the roof's planes (a hole or a clip)."""
     return any(plane.holes or plane.clipped for plane in getattr(roof, "planes", ()))
+
+
+def deck_planes(planes) -> tuple[RoofPlane, ...]:
+    """The planes as the deck sees them: each plane's ``deck_holes`` in place of its holes."""
+    from dataclasses import replace
+
+    return tuple(p if p.deck_holes is None else replace(p, holes=p.deck_holes, deck_holes=None)
+                 for p in planes)
+
+
+def layer_area_m2(roof, function) -> float:
+    """A roof layer's sloped area: the deck's own where an overframed dormer kept it."""
+    value = getattr(function, "value", function)
+    deck = getattr(roof, "deck_area_m2", None)
+    return deck if value == "sheathing" and deck is not None else roof.surface_area_m2
 
 
 def on_planes(roof, point: tuple[float, float]) -> bool:

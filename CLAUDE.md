@@ -190,6 +190,20 @@ or for exhaustive local verification.
   A carrying header's jack pack landing past R602.3.3's 5" (1" on a single plate) off every stud
   below takes a derived `stud-load-<i>` there (`resolve/framing/load_studs.py`; walls frame top
   storey down), a sister where an opening blocks the spot; graded by `point_load_on_plate`.
+- **A `Dormer` is `cut_in` or `overframed`** (`Dormer.framing`): `cut_in` frames an R802.9
+  opening in a rafter host (`resolve/framing/roof_opening.py`; a truss host FAILs
+  `integrity.dormer`). `overframed` stands on the host deck, the host unbroken
+  (`resolve/framing/dormer_overframe.py`): the roofing takes the hole, the deck only a vent cut
+  between two chords (`RoofPlane.deck_holes`, `ResolvedRoof.deck_area_m2`); cheek sole plates
+  rake on the deck, the front wall's base is the deck top under its high edge (graded by
+  `integrity.dormer`); `roof_opening_framing` is N/A; the load is a truss-order row
+  (`ResolvedModel.overframed_dormers`, S-001 truss criteria). A cold one (vented host soffit)
+  is outside the envelope (`resolve/envelope_dormer.py`).
+- **A truss attic is reached by an `AtticAccess`** (decision #169, `model/attic_access.py`):
+  under a trussed roof over the top storey, `code.R807_1_attic_access` counts no stair, only a
+  ceiling hatch clear of every chord; `code.R402_2_4_attic_access` grades its lid against the
+  surrounding fill's R and its dam against the fill depth. The Glaser stack stops at a truss
+  layer's fill: the vented attic above is outdoors.
 - **A stair underside is derived from `Stair.underside_material`** (`resolve/stair_undersides.py`):
   `stair_soffit` boards under each flight's rake and landing, plumb returns and free-side faces,
   clipped at a ceiling over them, coated with the room's ceiling coat; `ResolvedStair.undersides`

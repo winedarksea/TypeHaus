@@ -33,6 +33,7 @@ from typehaus.resolve.sheet_layout_backing import (
     face_frame,
     nearest,
     opening_rects,
+    through_foam,
     unbacked_length,
     unbacked_spans,
 )
@@ -97,8 +98,11 @@ def resolve_sheet_layouts(plan: Any, model: Any) -> list[Finding]:
                 structure = cladding_backing(wall, layer)
                 nailer = nailer_spec(plan, wall, structure)
                 z0 = panel_bottom_z(model, wall, layer)
+            through = (through_foam(wall, layer, structure)
+                       if function == "sheathing" and structure is not None else 0.0)
             faces.append(Face(wall, layer, structure, length_in * M_PER_IN, z0,
-                              _clip_above(wall, layer, laid, shapes), nailer=nailer))
+                              _clip_above(wall, layer, laid, shapes), nailer=nailer,
+                              through=through))
     nailers: dict[str, list] = {}
     model.sheet_layouts[:] = [lay_run(model, run, params, nailers) for run in build_runs(faces)]
     with_nailers(model, nailers)
@@ -150,7 +154,7 @@ def lay_run(model, run: Run, params, nailers: dict[str, list] | None = None
     size_s, size_z = (sheet_w, sheet_l) if params.vertical else (sheet_l, sheet_w)
     rects, holes, frames = [], [], {}
     for face in run.faces:
-        frame = (face_frame(face.layer, face.structure, run.origin, run.d)
+        frame = (face_frame(face.layer, face.structure, run.origin, run.d, face.through)
                  if face.structure is not None else None)
         frames[id(face)] = frame
         if frame is not None:
@@ -162,8 +166,14 @@ def lay_run(model, run: Run, params, nailers: dict[str, list] | None = None
         x, y = run.origin[0] + run.d[0] * s, run.origin[1] + run.d[1] * s
         return min(face.top, body_top_at(face.wall, x, y))
 
-    ctx = SimpleNamespace(rects=rects, holes=holes, top=top, z0=z0, params=params,
+    def bottom(s: float) -> float:  # a layer seated on a sloped plane (a dormer cheek)
+        plane = getattr(run.face_at(s).layer, "bottom_plane", None)
+        x, y = run.origin[0] + run.d[0] * s, run.origin[1] + run.d[1] * s
+        return z0 if plane is None else min(max(z0, plane.lift(x, y)), top(s))
+
+    ctx = SimpleNamespace(rects=rects, holes=holes, top=top, bottom=bottom, z0=z0, params=params,
                           size_s=size_s, size_z=size_z, framed=bool(rects),
+                          lap=max(f.through for f in run.faces),
                           nailer=first.nailer, run=run)
     centred = params.centre_cladding and first.layer.function == "cladding"
     start_end = "centre" if centred else _start_end(model, run, params)
@@ -226,13 +236,14 @@ def _peak(ctx, c0: float, c1: float) -> float:
 def _vertical_cost(ctx, x: float) -> float:
     """Unbacked length of a vertical joint at ``x`` (the whole joint where unframed); none
     where a joint nailer fits."""
+    z0 = ctx.bottom(x)
     if not ctx.framed:
-        return _joint_top(ctx, x) - ctx.z0
+        return _joint_top(ctx, x) - z0
     if ctx.nailer is not None and nailer_spans(ctx, ctx.nailer, x) is not None:
         return 0.0
     holes = [(h[1], h[2], h[3], h[4]) for h in ctx.holes]
-    return unbacked_length(ctx.rects, True, x, ctx.z0, _joint_top(ctx, x),
-                           ctx.params.bearing, holes)
+    return unbacked_length(ctx.rects, True, x, z0, _joint_top(ctx, x),
+                           ctx.params.bearing, holes, ctx.lap)
 
 
 def _horizontal_span(ctx, c0: float, c1: float, z: float) -> tuple[float, float] | None:
@@ -260,7 +271,8 @@ def _horizontal_cost(ctx, c0: float, c1: float, z: float) -> float:
     if not ctx.framed:
         return span[1] - span[0]
     holes = [(h[3], h[4], h[1], h[2]) for h in ctx.holes]
-    return unbacked_length(ctx.rects, False, z, span[0], span[1], ctx.params.bearing, holes)
+    return unbacked_length(ctx.rects, False, z, span[0], span[1], ctx.params.bearing, holes,
+                           ctx.lap)
 
 
 def _column(ctx, c0: float, c1: float, prefer_top: bool, previous: list[float]):
@@ -290,14 +302,14 @@ def _corner(edges, at: float) -> float | None:
 
 
 def _vertical_break(ctx, x: float) -> SheetBreak:
-    z1 = _joint_top(ctx, x)
+    z0, z1 = ctx.bottom(x), _joint_top(ctx, x)
     holes = [(h[1], h[2], h[3], h[4]) for h in ctx.holes]
-    spans = (unbacked_spans(ctx.rects, True, x, ctx.z0, z1, ctx.params.bearing, holes)
-             if ctx.framed else [(ctx.z0, z1)])
+    spans = (unbacked_spans(ctx.rects, True, x, z0, z1, ctx.params.bearing, holes, ctx.lap)
+             if ctx.framed else [(z0, z1)])
     missing = sum(b - a for a, b in spans)
-    key, offset = nearest(ctx.rects, True, x, ctx.z0, z1)
-    edges = [e for h in ctx.holes if h[4] > ctx.z0 and h[3] < z1 for e in (h[1], h[2])]
-    return SheetBreak(x, ctx.z0, z1, "vertical", key, offset,
+    key, offset = nearest(ctx.rects, True, x, z0, z1)
+    edges = [e for h in ctx.holes if h[4] > z0 and h[3] < z1 for e in (h[1], h[2])]
+    return SheetBreak(x, z0, z1, "vertical", key, offset,
                       ctx.framed and missing <= _GAP_TOL_M, missing, _corner(edges, x),
                       tuple(spans))
 
@@ -305,7 +317,8 @@ def _vertical_break(ctx, x: float) -> SheetBreak:
 def _horizontal_break(ctx, c0: float, c1: float, z: float) -> SheetBreak:
     span = _horizontal_span(ctx, c0, c1, z) or (c0, c0)
     holes = [(h[3], h[4], h[1], h[2]) for h in ctx.holes]
-    spans = (unbacked_spans(ctx.rects, False, z, span[0], span[1], ctx.params.bearing, holes)
+    spans = (unbacked_spans(ctx.rects, False, z, span[0], span[1], ctx.params.bearing, holes,
+                             ctx.lap)
              if ctx.framed else [span])
     missing = sum(b - a for a, b in spans)
     key, offset = nearest(ctx.rects, False, z, span[0], span[1])

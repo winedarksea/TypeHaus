@@ -4,9 +4,16 @@ The dormer's own ``Roof`` bears on its two ``cheek_walls``; its ``front_wall`` i
 under it. Nothing about the junction is authored: ``resolve/roof_intersection.py`` cuts the
 host roof's plane where the dormer stands, clips the dormer's planes behind its valleys, and
 derives the valley, step-flashing and apron lines from plane and wall geometry.
+
+``framing`` says how it is built. ``cut_in`` (rafter host) frames an R802.9 opening: the host
+rafters are cut, headed and trimmed. ``overframed`` sits the dormer on the host's deck, the
+host trusses or rafters running unbroken under it: the roofing is cut, the deck kept but for a
+vent cut joining the dormer's void to the attic, and the walls seat on the deck.
 """
 
 from __future__ import annotations
+
+from typing import Literal
 
 from typehaus.model.base import Element
 from typehaus.model.registry import register_constructor, register_element
@@ -23,6 +30,7 @@ class Dormer(Element):
     roof: str
     front_wall: tuple[str, ...]
     cheek_walls: tuple[str, ...]
+    framing: Literal["cut_in", "overframed"] = "cut_in"
 
 
 register_element(Dormer)

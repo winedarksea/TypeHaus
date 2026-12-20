@@ -6,7 +6,8 @@ and the top a header, doubled past a 4 ft header span. No hanger, framing anchor
 is derived, so the check FAILs a header past 6 ft or a tail past 12 ft. The dormer's own
 rafters stop at the host plane (valley jacks), the valley set lies on the host deck along
 each valley, and the dormer's ceiling joists bear on the cheek plates as its ties (decision
-10). ``structural.roof_opening_framing`` grades the members framed here.
+10). ``structural.roof_opening_framing`` grades the members framed here. An ``overframed``
+dormer frames no opening: ``dormer_overframe.py`` keeps the host whole under it.
 """
 
 from __future__ import annotations
@@ -34,10 +35,19 @@ class RoofOpening:
 
 
 def frame_roof_openings(model: ResolvedModel, roofs: list[ResolvedRoof]) -> list[ResolvedRoof]:
+    from typehaus.resolve.framing.dormer_overframe import overframe
+
     by_tag = {roof.tag: index for index, roof in enumerate(roofs)}
     for dormer in dormers(model.plan):
         hi, di = by_tag.get(dormer.host_roof), by_tag.get(dormer.roof)
         if hi is None or di is None:
+            continue
+        if dormer.framing == "overframed":  # the host runs unbroken under it
+            plane, ring = _hole(roofs[hi], dormer.tag)
+            if ring is not None:
+                roofs[hi], kept = overframe(model, roofs[hi], roofs[di], dormer, plane, ring)
+                model.overframed_dormers.append(kept)
+            roofs[di] = _frame_dormer(model, roofs[di], dormer)
             continue
         host, record = _frame_host(roofs[hi], dormer.tag)
         roofs[hi] = host
@@ -362,6 +372,9 @@ def _ceiling_ties(model: ResolvedModel, roof: ResolvedRoof, dormer,
                     for p in ly.polygon),
                 max(p[station_ax] for ly in w.layers if ly.function == "structure"
                     for p in ly.polygon)) for w in fronts]
+    # the rake outlookers over the gable end: a tie at plate height would cross their tails
+    blocked += [(min(m.p0[station_ax], m.p1[station_ax]), max(m.p0[station_ax], m.p1[station_ax]))
+                for m in roof.members if m.category == "outlooker"]
     tie_half = cross_section(_CEILING_TIE_PROFILE).width_m / 2
     ends = [(min(w.axis[0][station_ax], w.axis[1][station_ax]),
              max(w.axis[0][station_ax], w.axis[1][station_ax])) for w in cheeks]

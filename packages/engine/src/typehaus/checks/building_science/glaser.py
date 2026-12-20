@@ -135,6 +135,13 @@ def glaser_layers(layers: list[Layer]) -> list[Layer]:
     insect closure at the bottom of that cavity: what vents is the unfilled remainder.
     """
     for index, layer in enumerate(layers):
+        # A truss layer whose bays carry loose fill on the bottom chord is a vented attic:
+        # the fill's top is open to attic (outdoor) air, so the deck and roofing outboard
+        # carry no part of the drive and the walk stops at the fill (R806.1).
+        framing = getattr(layer, "framing", None)
+        if (framing is not None and getattr(framing, "roof_frame", None) == "truss"
+                and layer.cavity_fills):
+            return layers[:index + 1]
         if layer.function not in _VENTED or not any(
             inner.function in _WETTABLE for inner in layers[:index]
         ):

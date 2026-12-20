@@ -3,7 +3,8 @@
 jurisdiction = "mn-2020"
 
 [envelope]
-# Decision 38: Andersen 100 Series, Low-E, U 0.28 (code limit 0.32).
+# Decision 38: Andersen 100 Series, Low-E, U 0.28 (code limit 0.32); the manifest sets it on
+# the window types themselves, so this is only the fallback for a type with none.
 window_u = 0.28
 # Design blower-door target: under N1102.4.1.2's 3.0 and MN's R402.2.8 2.6 (cape_open_reads 2).
 ach50 = 2.5
@@ -34,3 +35,9 @@ suppress = [
   # deletes this line. Nothing else is suppressed; `haus check --no-suppress` shows this alone.
   "code.site_parcel_is_surveyed",
 ]
+
+[acoustics]
+# advisory.acoustic_adjacency: a doorless wall between a bedroom and a noisy room or another
+# bedroom must cite at least this STC. 36 is the cheapest tested lift over a bare 1/2"
+# partition: a batt (INT_2X4_BATT_HALF, NGC 2012051). Catlin holds 45 on channel.
+min_partition_stc = 36

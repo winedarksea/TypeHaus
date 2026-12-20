@@ -357,6 +357,8 @@ _BOM_WAIVED_COLLECTIONS: dict[str, str] = {
     "plan": "the authored source, not a resolved quantity",
     "roof_openings": "a dormer hole's header span, read by R806.3; its header and trimmers "
                      "bill as roof members",
+    "overframed_dormers": "the truss order's dormer load; its plates bill as wall and roof "
+                          "members, its kept deck through the roof's deck area",
     "shower_enclosures": "a shower door's swing geometry; the door bills with its fixture "
                          "under `placeables`",
     "junctions": "derived wall-meeting topology; the framing it implies bills as members",

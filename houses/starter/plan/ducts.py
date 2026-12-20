@@ -1,23 +1,24 @@
 # haus: editable
-# Air distribution (P6b): the furnace's supply and return, the ERV's legs, and the one duct
-# standard every part is derived from (decision #114).
+# Air distribution (P6b, two-storey re-route): the furnace's supply and return, and the one
+# duct standard every part is derived from (decision #114). The ERV is ducts_erv.py.
 #
 # Supply: a 16 x 8 plenum rises off the furnace through the cased coil to a 16 x 8 trunk on
-# y=100; every branch is 3 1/4 x 10, flat under BM-MAIN's 6'-9 5/8" soffit. Bed 2 and Bed 3
-# rise as 3 1/4 x 10 stacks in framed chases (W-120/W-210's 64-80" bay; the linen closets).
-# Return: one 6 x 30 floor grille in the living room, a 12 x 14 drop, a 16 x 8 trunk into
-# EQ-B-RET-BOX and a neck into the furnace. IMC 918.6 keeps returns out of the kitchen,
-# baths and the furnace room.
-# ERV (Broan B130E65RT, 115 cfm, interlocked to the blower): stale air from floor grilles in
-# the kitchen and laundry (one 6" leg, a 4" take-off), fresh air into EQ-B-RET-BOX (#125).
-# The intake leaves through the linen closet's north wall, its hood 36" over grade; the exhaust
-# through the south rim beside the dryer. The baths keep their own fans.
-# Elevations are basement-relative: ceiling board at 93", pipes at 89 7/8" and up.
+# y=100; every branch is 3 1/4 x 10, flat under BM-MAIN's 6'-9 5/8" soffit. The upper rooms
+# take 3 1/4 x 10 stacks: Child S and the study up W-120/W-210 (x=11'-4"), Child N up
+# W-123/W-211N; the primary a 6" round up SF-M-PRI-CHASE, the framed chase between the
+# fridge and the range on W-102 (no wall lines up under it), into FS-UPPER's 400-416 bay.
+# Return: the living room's 6 x 30 floor grille and a high 10 x 6 stack grille in each of
+# Child S, the study and Child N, and a floor grille in the flex room, all into one 16 x 8
+# trunk and EQ-B-RET-BOX. The primary's path is an offset transfer pair (ducts_erv.py).
+# IMC 918.6 keeps returns out of the kitchen, baths and the furnace room.
+# Elevations are basement-relative: ceiling board at 93", FS-MAIN's bay centre 99 3/8",
+# FS-UPPER's 209", the upper floor 215 1/8".
 
 from typehaus import (
     DuctElbowRow,
     DuctInsulationRow,
     DuctPartRow,
+    DuctProductType,
     DuctRun,
     DuctStandard,
     DuctSupportRow,
@@ -32,12 +33,13 @@ from typehaus import (
     RectElbowRow,
     Register,
     RoundGaugeRow,
+    Soffit,
     deg,
     ft,
     inch,
     pt,
 )
-from typehaus.model import Location, WallAttachment
+from typehaus.model import FramingSpec, Location, WallAttachment
 
 _STOCK = "Stock galvanized duct fitting, any maker; no submittal read (house standard)"
 _ROUND = "SMACNA HVAC DCS 1995 Table 4-2, round to 10 in."
@@ -46,6 +48,8 @@ _RECT = "SMACNA HVAC DCS 1995 Table 4-1, half-perimeter to 30 in."
 WRAP = "2 1/4 in. R-8 wrap, vapour-sealed"
 
 DUCT_PRODUCTS = (
+    Product(tag="PROD-DUCT-ELBOW-3", brand="Any", model="3 in. adjustable elbow",
+            name="3 in. adjustable 90 degree galvanized elbow", source=_STOCK),
     Product(tag="PROD-DUCT-ELBOW-4", brand="Any", model="4 in. adjustable elbow",
             name="4 in. adjustable 90 degree galvanized elbow", source=_STOCK),
     Product(tag="PROD-DUCT-ELBOW-6", brand="Any", model="6 in. adjustable elbow",
@@ -56,6 +60,15 @@ DUCT_PRODUCTS = (
             name="UL 181A-M/B-M water-based duct sealant, 1 gal", source=_STOCK),
     Product(tag="PROD-DUCT-STRAP", brand="Any", model="1 in. x 22 ga hanger strap",
             name="1 in. galvanized duct strapping, 22 ga", source=_STOCK),
+)
+
+# 3 in. round, for the ERV's stacks in 2x4 partitions (no library row below 4 in.); eps and
+# the bend length follow the library's galvanized rows (4 in.: 30 in., about 8 D).
+DUCT_PRODUCT_TYPES = (
+    DuctProductType(tag="DUCT-T-GALV-3", name="3in galvanized snap-lock round duct",
+                    material="galvanized", nominal_diameter=inch(3), bore_diameter=inch(3),
+                    roughness_m=0.0000914, max_cfm=30.0, bend_equivalent_length=inch(24),
+                    source="Stock 3 in. galvanized round pipe and adjustable elbows, any maker"),
 )
 
 DUCT_STANDARD = [
@@ -78,6 +91,8 @@ DUCT_STANDARD = [
                           source="IMC 2018 Table 603.4, round to 14 in., 1/2 in. w.g.: 0.013 in."),
         ),
         elbows=(
+            DuctElbowRow(diameter=inch(3), product_ref="PROD-DUCT-ELBOW-3", angles=(90.0, 45.0),
+                         radius_diameters=1.0, source=_STOCK),
             DuctElbowRow(diameter=inch(4), product_ref="PROD-DUCT-ELBOW-4", angles=(90.0, 45.0),
                          radius_diameters=1.0, source=_STOCK),
             DuctElbowRow(diameter=inch(6), product_ref="PROD-DUCT-ELBOW-6", angles=(90.0, 45.0),
@@ -91,10 +106,32 @@ DUCT_STANDARD = [
                         source="3 1/4 x 10 side take-off, shop-made with the trunk"),
             DuctPartRow(kind="tee", size="16x8", branch="16x8", fabricated=True,
                         source="trunk tee at the plenum, shop-made"),
+            DuctPartRow(kind="reducer", size="16x8", branch="14x8", fabricated=True,
+                        source="living connector into the trunk's head, shop-made"),
+            DuctPartRow(kind="takeoff", size="16x8", branch="3.25x10", fabricated=True,
+                        source="stack foot onto the trunk's top, shop-made with the trunk"),
+            DuctPartRow(kind="reducer", size="10x6", branch="3.25x10", fabricated=True,
+                        source="child N stack foot onto the 10 x 6, shop-made"),
+            DuctPartRow(kind="tee", size="10x6", branch="10x6", fabricated=True,
+                        source="flex room drop into the 10 x 6, shop-made"),
+            DuctPartRow(kind="boot", size="10x6", branch="10x6", entry="straight",
+                        fabricated=True, source="straight 10 x 6 floor return boot, stock"),
+            DuctPartRow(kind="collar_damper", size="4in", fabricated=True,
+                        source="4 in. manifold collar balancing damper, stock"),
+            DuctPartRow(kind="collar_damper", size="3in", fabricated=True,
+                        source="3 in. manifold collar balancing damper, stock"),
+            DuctPartRow(kind="collar_damper", size="6in", integral=True,
+                        source="the wall hood's own 6 in. collar takes the duct"),
+            DuctPartRow(kind="takeoff", size="14x8", branch="10x6", fabricated=True,
+                        source="10 x 6 side take-off on the living connector, shop-made"),
+            DuctPartRow(kind="reducer", size="12x14", branch="14x8", fabricated=True,
+                        source="living drop to connector transition, shop-made"),
             DuctPartRow(kind="takeoff", size="16x8", branch="6in", fabricated=True,
                         source="6 in. collar into the return drop, shop-made"),
             DuctPartRow(kind="takeoff", size="6in", branch="4in", fabricated=True,
                         source="4 in. side take-off on the 6 in. stale-air run, stock"),
+            DuctPartRow(kind="takeoff", size="6in", branch="3in", fabricated=True,
+                        source="3 in. side take-off on the 6 in. stale-air run, stock"),
             DuctPartRow(kind="cap", fabricated=True, source="trunk end cap, shop-made"),
             DuctPartRow(kind="boot", size="10x3.25", branch="10x4", entry="straight",
                         fabricated=True, source="straight floor boot on the stack, stock"),
@@ -112,6 +149,8 @@ DUCT_STANDARD = [
                         fabricated=True, source="straight 6 in. floor boot, stock"),
             DuctPartRow(kind="boot", size="4in", branch="10x2.25", entry="straight",
                         fabricated=True, source="straight 4 in. floor boot, stock"),
+            DuctPartRow(kind="boot", size="3in", branch="6x2.25", entry="straight",
+                        fabricated=True, source="3 in. stack head to a 6 x 2 1/4 grille, stock"),
         ),
         supports=(
             DuctSupportRow(section="round", max_size=inch(10), spacing=ft(12),
@@ -120,6 +159,10 @@ DUCT_STANDARD = [
             DuctSupportRow(section="rectangular", max_size=inch(30), spacing=ft(10),
                            product_ref="PROD-DUCT-STRAP", width=inch(1),
                            thickness=inch(0.0336), source=_RECT),
+            # The ERV's discharge low along the north foundation wall, banded to it.
+            DuctSupportRow(section="round", max_size=inch(10), spacing=ft(12), hanger="bracket",
+                           product_ref="PROD-DUCT-STRAP", width=inch(1),
+                           thickness=inch(0.0336), source="SMACNA HVAC DCS 1995 Fig. 4-8, wall band"),
             # The intake leg in the linen closet sits on a 2x14 block on edge (its invert is 14").
             DuctSupportRow(section="round", max_size=inch(10), spacing=ft(12), hanger="saddle",
                            product_ref="PROD-DUCT-STRAP", width=inch(1),
@@ -129,177 +172,268 @@ DUCT_STANDARD = [
     ),
 ]
 
+_SUP = DuctSystem.SUPPLY
+_RET = DuctSystem.RETURN
+
 DUCTS_BASEMENT = [
     # ---- furnace supply -------------------------------------------------------------------
-    DuctRun(uid="M1TT7D3RBW", system=DuctSystem.SUPPLY, tag="DU-B-SUP-TRUNK", width=inch(16), depth=inch(8),
+    DuctRun(uid="M1TT7D3RBW", system=_SUP, tag="DU-B-SUP-TRUNK", width=inch(16), depth=inch(8),
             material="galvanized",
             path=(pt(inch(190), inch(40)), pt(inch(190), inch(40)), pt(inch(190), inch(100)),
                   pt(inch(384), inch(100))),
             elevations=(inch(34), inch(82), inch(82), inch(82))),
-    DuctRun(uid="VK046RYXH3", system=DuctSystem.SUPPLY, tag="DU-B-SUP-TRUNK-W", width=inch(16), depth=inch(8),
+    DuctRun(uid="VK046RYXH3", system=_SUP, tag="DU-B-SUP-TRUNK-W", width=inch(16), depth=inch(8),
             material="galvanized",
             path=(pt(inch(190), inch(100)), pt(inch(64), inch(100))),
             elevations=(inch(82), inch(82))),
-    DuctRun(uid="ER4NPZRBKN", system=DuctSystem.SUPPLY, tag="DU-B-SUP-LIV", width=inch(10), depth=inch(3.25),
+    DuctRun(uid="ER4NPZRBKN", system=_SUP, tag="DU-B-SUP-LIV", width=inch(10), depth=inch(3.25),
             material="galvanized",
             path=(pt(inch(72), inch(100)), pt(inch(72), inch(20)), pt(inch(72), inch(20))),
             elevations=(inch(79.625), inch(79.625), inch(101))),
     # Under BM-MAIN, then up an offset over VR-RADON's diagonal leg.
-    DuctRun(uid="890AZNBG6D", system=DuctSystem.SUPPLY, tag="DU-B-SUP-BED1", width=inch(10), depth=inch(3.25),
+    DuctRun(uid="890AZNBG6D", system=_SUP, tag="DU-B-SUP-FLEX", width=inch(10), depth=inch(3.25),
             material="galvanized",
             path=(pt(inch(88), inch(100)), pt(inch(88), inch(166)), pt(inch(88), inch(174)),
                   pt(inch(88), inch(294)), pt(inch(88), inch(294))),
             elevations=(inch(79.625), inch(79.625), inch(84), inch(84), inch(101))),
-    # Bed 2: flat to the foot of a 3 1/4 x 10 stack up W-120's and W-210's 64-80" bay.
-    DuctRun(uid="T4ETM3649E", system=DuctSystem.SUPPLY, tag="DU-B-SUP-BED2", width=inch(10), depth=inch(3.25),
+    DuctRun(uid="T4ETM3649E", system=_SUP, tag="DU-B-SUP-CHS", width=inch(10), depth=inch(3.25),
             material="galvanized",
-            path=(pt(inch(136), inch(100)), pt(inch(136), inch(73))),
-            elevations=(inch(79.625), inch(79.625))),
-    DuctRun(uid="H3MF15MVEX", system=DuctSystem.SUPPLY, tag="DU-B-SUP-BED2-STACK", width=inch(3.25), depth=inch(10),
+            path=(pt(inch(152), inch(100)), pt(inch(152), inch(72.75)), pt(inch(136), inch(72.75))),
+            elevations=(inch(79.625), inch(79.625), inch(79.625))),
+    DuctRun(uid="H3MF15MVEX", system=_SUP, tag="DU-B-SUP-CHS-STACK", width=inch(3.25), depth=inch(10),
             material="galvanized",
-            path=(pt(inch(136), inch(73)), pt(inch(136), inch(73))),
+            path=(pt(inch(136), inch(72.75)), pt(inch(136), inch(72.75))),
             elevations=(inch(79.625), inch(223.125))),
-    DuctRun(uid="VX7RK9XNJM", system=DuctSystem.SUPPLY, tag="DU-B-SUP-KITCH", width=inch(10), depth=inch(3.25),
+    DuctRun(uid="3RN70V6DF0", system=_SUP, tag="DU-B-SUP-STUDY", width=inch(10), depth=inch(3.25),
+            material="galvanized",
+            path=(pt(inch(120), inch(100)), pt(inch(120), inch(86.75)), pt(inch(136), inch(86.75))),
+            elevations=(inch(79.625), inch(79.625), inch(79.625))),
+    DuctRun(uid="QGQ38R8R8Z", system=_SUP, tag="DU-B-SUP-STUDY-STACK", width=inch(3.25), depth=inch(10),
+            material="galvanized",
+            path=(pt(inch(136), inch(86.75)), pt(inch(136), inch(86.75))),
+            elevations=(inch(79.625), inch(223.125))),
+    # Child N: under BM-MAIN to the foot of W-123's 285-300 bay.
+    DuctRun(uid="VS9JWJK636", system=_SUP, tag="DU-B-SUP-CHN", width=inch(10), depth=inch(3.25),
+            material="galvanized",
+            path=(pt(inch(104), inch(100)), pt(inch(104), inch(292.75)), pt(inch(136), inch(292.75))),
+            elevations=(inch(79.625), inch(79.625), inch(79.625))),
+    DuctRun(uid="KVYQ62DHZF", system=_SUP, tag="DU-B-SUP-CHN-STACK", width=inch(3.25), depth=inch(10),
+            material="galvanized",
+            path=(pt(inch(136), inch(292.75)), pt(inch(136), inch(292.75))),
+            elevations=(inch(79.625), inch(223.125))),
+    DuctRun(uid="VX7RK9XNJM", system=_SUP, tag="DU-B-SUP-KITCH", width=inch(10), depth=inch(3.25),
             material="galvanized",
             path=(pt(inch(376), inch(100)), pt(inch(376), inch(200)), pt(inch(376), inch(200))),
             elevations=(inch(79.625), inch(79.625), inch(101))),
-    # Bed 3: up the corner of the two linen closets (FS-MAIN's and FS-UPPER's 288-294 bays),
-    # then a flat head east through W-214's 278-294" bay.
-    DuctRun(uid="VS9JWJK636", system=DuctSystem.SUPPLY, tag="DU-B-SUP-BED3", width=inch(10), depth=inch(3.25),
+    DuctRun(uid="AR5D24RJ7F", system=_SUP, tag="DU-B-SUP-DINING", width=inch(10), depth=inch(3.25),
             material="galvanized",
-            path=(pt(inch(322), inch(100)), pt(inch(322), inch(286)), pt(inch(291.0625), inch(286))),
-            elevations=(inch(79.625), inch(79.625), inch(79.625))),
-    DuctRun(uid="KVYQ62DHZF", system=DuctSystem.SUPPLY, tag="DU-B-SUP-BED3-STACK", width=inch(3.25), depth=inch(10),
+            path=(pt(inch(344), inch(100)), pt(inch(344), inch(14)), pt(inch(344), inch(14))),
+            elevations=(inch(79.625), inch(79.625), inch(101))),
+    DuctRun(uid="5MS9FZY21G", system=_SUP, tag="DU-B-SUP-ENTRY", width=inch(10), depth=inch(3.25),
             material="galvanized",
-            path=(pt(inch(291.0625), inch(286)), pt(inch(291.0625), inch(286))),
-            elevations=(inch(79.625), inch(226.875))),
-    DuctRun(uid="VAZ3VCNCRB", system=DuctSystem.SUPPLY, tag="DU-B-SUP-BED3-HEAD", width=inch(10), depth=inch(3.25),
+            path=(pt(inch(232), inch(100)), pt(inch(232), inch(62)), pt(inch(232), inch(62))),
+            elevations=(inch(79.625), inch(79.625), inch(101))),
+    # The primary: 6" off the trunk, under BM-MAIN, east to SF-M-PRI-CHASE, up it, then south
+    # in FS-UPPER's 400-416 bay to a floor register.
+    DuctRun(uid="VAZ3VCNCRB", system=_SUP, tag="DU-B-SUP-PRIMARY", diameter=inch(6),
             material="galvanized",
-            path=(pt(inch(291.0625), inch(286)), pt(inch(297.5), inch(286))),
-            elevations=(inch(226.875), inch(226.875))),
+            path=(pt(inch(360), inch(100)), pt(inch(360), inch(134)), pt(inch(360), inch(140)),
+                  pt(inch(360), inch(250.5)), pt(inch(408), inch(250.5)), pt(inch(408), inch(250.5)),
+                  pt(inch(408), inch(225)), pt(inch(408), inch(225))),
+            elevations=(inch(82), inch(82), inch(76), inch(76), inch(76), inch(209), inch(209),
+                        inch(215))),
     # ---- furnace return -------------------------------------------------------------------
-    DuctRun(uid="0EQ36HD1S5", system=DuctSystem.RETURN, tag="DU-B-RET-DROP", width=inch(12), depth=inch(14),
+    DuctRun(uid="0EQ36HD1S5", system=_RET, tag="DU-B-RET-DROP", width=inch(12), depth=inch(14),
             material="galvanized",
-            path=(pt(inch(104), inch(23)), pt(inch(104), inch(23))),
+            path=(pt(inch(88), inch(39.5)), pt(inch(88), inch(39.5))),
             elevations=(inch(101), inch(84))),
-    DuctRun(uid="G45VWT0PVT", system=DuctSystem.RETURN, tag="DU-B-RET", width=inch(16), depth=inch(8),
+    # From the living connector's corner, south on x=136 under the stacks' collars, east, north
+    # into the box (round PR-B-WATER-SVC's riser at x=10').
+    DuctRun(uid="G45VWT0PVT", system=_RET, tag="DU-B-RET", width=inch(16), depth=inch(8),
             material="galvanized",
-            path=(pt(inch(104), inch(23)), pt(inch(170), inch(23)), pt(inch(170), inch(47)),
-                  pt(inch(170), inch(47))),
-            elevations=(inch(84), inch(84), inch(84), inch(20))),
-    DuctRun(uid="PXBQN8G9X0", system=DuctSystem.RETURN, tag="DU-B-RET-NECK", width=inch(16), depth=inch(8),
+            path=(pt(inch(136), inch(53.5)), pt(inch(136), inch(12)), pt(inch(170), inch(12)),
+                  pt(inch(170), inch(36)), pt(inch(170), inch(36))),
+            elevations=(inch(84), inch(84), inch(84), inch(84), inch(20))),
+    # The living room's drop (south of PR-B-CW-HB-WEST), north, east into the trunk's head.
+    DuctRun(uid="QR8N9MVPFB", system=_RET, tag="DU-B-RET-LIV", width=inch(14), depth=inch(8),
+            material="galvanized",
+            path=(pt(inch(88), inch(39.5)), pt(inch(88), inch(53.5)), pt(inch(136), inch(53.5))),
+            elevations=(inch(84), inch(84), inch(84))),
+    DuctRun(uid="PXBQN8G9X0", system=_RET, tag="DU-B-RET-NECK", width=inch(16), depth=inch(8),
             material="galvanized",
             path=(pt(inch(175), inch(40)), pt(inch(186), inch(40))),
             elevations=(inch(9), inch(9))),
-    # ---- ERV ------------------------------------------------------------------------------
-    DuctRun(uid="VRBN80J671", system=DuctSystem.OUTDOOR_AIR, tag="DU-B-ERV-OA", diameter=inch(6),
-            material="galvanized", insulation=WRAP, design_cfm=115.0,
-            path=(pt(inch(272), inch(318)), pt(inch(272), inch(301)), pt(inch(280), inch(295.5)),
-                  pt(inch(280), inch(295.5)),
-                  pt(inch(344), inch(295.5)), pt(inch(344), inch(295.5)), pt(inch(344), inch(74)),
-                  pt(inch(344), inch(74)), pt(inch(344), inch(41)), pt(inch(243), inch(41)),
-                  pt(inch(243), inch(41))),
-            elevations=(inch(122.375), inch(122.375), inch(122.375), inch(87), inch(87), inch(100), inch(100),
-                        inch(83), inch(83), inch(83), inch(21.5))),
-    DuctRun(uid="6C40V8ZR2P", system=DuctSystem.EXHAUST, tag="DU-B-ERV-EA", diameter=inch(6),
-            material="galvanized", insulation=WRAP, design_cfm=115.0,
-            path=(pt(inch(246), inch(30)), pt(inch(246), inch(30)), pt(inch(264), inch(30)),
-                  pt(inch(264), inch(30)), pt(inch(264), inch(-4))),
-            elevations=(inch(21.5), inch(84), inch(84), inch(100), inch(100))),
-    # Fresh air into EQ-B-RET-BOX, over the furnace and coil's south edge.
-    DuctRun(uid="C36Q7PXNGZ", system=DuctSystem.SUPPLY, tag="DU-B-ERV-SUP", diameter=inch(6),
-            material="galvanized", design_cfm=115.0,
-            path=(pt(inch(236), inch(29)), pt(inch(236), inch(29)), pt(inch(170), inch(29)),
-                  pt(inch(170), inch(29))),
-            elevations=(inch(21.5), inch(62), inch(62), inch(18))),
-    # Stale air: the kitchen grille's 6" leg takes Bath 1's and the laundry's 4" on the way.
-    DuctRun(uid="W9D9HAFTXA", system=DuctSystem.RETURN, tag="DU-B-ERV-RET-KITCH", diameter=inch(6),
-            material="galvanized", design_cfm=115.0,
-            path=(pt(inch(328), inch(74)), pt(inch(328), inch(74)), pt(inch(234), inch(74)),
-                  pt(inch(234), inch(43)), pt(inch(234), inch(43))),
-            elevations=(inch(101), inch(83), inch(83), inch(83), inch(21.5))),
-    DuctRun(uid="9E7GSQYFYV", system=DuctSystem.RETURN, tag="DU-B-ERV-RET-MUD", diameter=inch(4),
-            material="galvanized", design_cfm=45.0,
-            path=(pt(inch(216), inch(36)), pt(inch(216), inch(36)), pt(inch(216), inch(56)),
-                  pt(inch(234), inch(56))),
-            elevations=(inch(101), inch(83), inch(83), inch(83))),
-    # Bath 1's local exhaust (R303.3, 20 cfm continuous): a 4" drop in the 240-256 bay, over
-    # the supply trunk and the lineset, tees down into the kitchen leg.
-    DuctRun(uid="V43YB77TK3", system=DuctSystem.EXHAUST, tag="DU-B-ERV-RET-BATH1", diameter=inch(4),
-            material="galvanized", design_cfm=35.0,
-            path=(pt(inch(248), inch(120)), pt(inch(248), inch(120)), pt(inch(248), inch(74)),
-                  pt(inch(248), inch(74))),
-            elevations=(inch(101), inch(89), inch(89), inch(83))),
+    # Down W-210/W-120 onto the trunk's x=11'-4" leg.
+    DuctRun(uid="74YBMMMP21", system=_RET, tag="DU-B-RET-STUDY-STACK", width=inch(3.25), depth=inch(10),
+            material="galvanized",
+            path=(pt(inch(136), inch(24.75)), pt(inch(136), inch(24.75))),
+            elevations=(inch(295.125), inch(84))),
+    DuctRun(uid="CPHPWHNEZ5", system=_RET, tag="DU-B-RET-CHS-STACK", width=inch(3.25), depth=inch(10),
+            material="galvanized",
+            path=(pt(inch(136), inch(40.75)), pt(inch(136), inch(40.75))),
+            elevations=(inch(295.125), inch(84))),
+    # Child N and the flex room: a flat 10 x 6 on x=10' under BM-MAIN, up over the supply
+    # trunk and the study branch, into the living connector's north side.
+    DuctRun(uid="PRG10Z8MZZ", system=_RET, tag="DU-B-RET-CHN-STACK", width=inch(3.25), depth=inch(10),
+            material="galvanized",
+            path=(pt(inch(136), inch(276.75)), pt(inch(136), inch(276.75))),
+            elevations=(inch(295.125), inch(78))),
+    DuctRun(uid="Y2FC69HYXZ", system=_RET, tag="DU-B-RET-N", width=inch(10), depth=inch(6),
+            material="galvanized",
+            path=(pt(inch(136), inch(276.75)), pt(inch(120), inch(276.75)), pt(inch(120), inch(118)),
+                  pt(inch(120), inch(118)), pt(inch(120), inch(72)), pt(inch(120), inch(66)),
+                  pt(inch(120), inch(53.5))),
+            elevations=(inch(78), inch(78), inch(78), inch(90), inch(90), inch(84), inch(84))),
+    DuctRun(uid="W7MR7PF5P6", system=_RET, tag="DU-B-RET-FLEX", width=inch(10), depth=inch(6),
+            material="galvanized",
+            path=(pt(inch(120), inch(176)), pt(inch(120), inch(176))),
+            elevations=(inch(101), inch(78))),
 ]
 
-# Framed chases for the two stacks (preferences: risers over 4" need a FloorOpening).
+# Framed holes for the stacks (preferences: risers over 4" need a FloorOpening).
 _FIREBLOCK = (Layer(name="fireblock", material_ref="plywood-subfloor", thickness=inch(0.75),
                     function=LayerFunction.SHEATHING),)
 STACK_HOLES_MAIN = [
-    FloorOpening(uid="RFTSGK34AR", tag="FO-M-ERV-OA", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(274.5), inch(290)), pt(inch(285.5), inch(290)),
-                          pt(inch(285.5), inch(301)), pt(inch(274.5), inch(301))),
-                 penetration_for=("DU-B-ERV-OA",), fireblock=_FIREBLOCK,
+    FloorOpening(uid="50K234RA9Y", tag="FO-M-STUDY-RET", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(19.75)), pt(inch(137.625), inch(19.75)),
+                          pt(inch(137.625), inch(29.75)), pt(inch(134.375), inch(29.75))),
+                 penetration_for=("DU-B-RET-STUDY-STACK",), fireblock=_FIREBLOCK,
                  fireblock_sealant="firestop-sealant"),
-    FloorOpening(uid="NTA2MZ1S2T", tag="FO-M-BED2-STACK", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(134.375), inch(68)), pt(inch(137.625), inch(68)),
-                          pt(inch(137.625), inch(78)), pt(inch(134.375), inch(78))),
-                 penetration_for=("DU-B-SUP-BED2-STACK",), fireblock=_FIREBLOCK,
+    FloorOpening(uid="H99Q2J0EEC", tag="FO-M-CHS-RET", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(35.75)), pt(inch(137.625), inch(35.75)),
+                          pt(inch(137.625), inch(45.75)), pt(inch(134.375), inch(45.75))),
+                 penetration_for=("DU-B-RET-CHS-STACK",), fireblock=_FIREBLOCK,
                  fireblock_sealant="firestop-sealant"),
-    FloorOpening(uid="M2QK2K8GM3", tag="FO-M-BED3-STACK", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(289.4375), inch(281)), pt(inch(292.6875), inch(281)),
-                          pt(inch(292.6875), inch(291)), pt(inch(289.4375), inch(291))),
-                 penetration_for=("DU-B-SUP-BED3-STACK",), fireblock=_FIREBLOCK,
+    FloorOpening(uid="WW9K560688", tag="FO-M-CHS-SUP", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(67.75)), pt(inch(137.625), inch(67.75)),
+                          pt(inch(137.625), inch(77.75)), pt(inch(134.375), inch(77.75))),
+                 penetration_for=("DU-B-SUP-CHS-STACK",), fireblock=_FIREBLOCK,
                  fireblock_sealant="firestop-sealant"),
+    FloorOpening(uid="Y2DRF1Z187", tag="FO-M-STUDY-SUP", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(81.75)), pt(inch(137.625), inch(81.75)),
+                          pt(inch(137.625), inch(91.75)), pt(inch(134.375), inch(91.75))),
+                 penetration_for=("DU-B-SUP-STUDY-STACK",), fireblock=_FIREBLOCK,
+                 fireblock_sealant="firestop-sealant"),
+    FloorOpening(uid="2JSJH7XBEB", tag="FO-M-CHN-RET", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(271.75)), pt(inch(137.625), inch(271.75)),
+                          pt(inch(137.625), inch(281.75)), pt(inch(134.375), inch(281.75))),
+                 penetration_for=("DU-B-RET-CHN-STACK",), fireblock=_FIREBLOCK,
+                 fireblock_sealant="firestop-sealant"),
+    FloorOpening(uid="SKAGHADWM8", tag="FO-M-CHN-SUP", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(287.75)), pt(inch(137.625), inch(287.75)),
+                          pt(inch(137.625), inch(297.75)), pt(inch(134.375), inch(297.75))),
+                 penetration_for=("DU-B-SUP-CHN-STACK",), fireblock=_FIREBLOCK,
+                 fireblock_sealant="firestop-sealant"),
+    # SF-M-PRI-CHASE's hole: the primary's 6" supply and its 4" ERV feed.
+    FloorOpening(uid="D3ABZW3XD9", tag="FO-M-PRI-CHASE", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(404.5), inch(247)), pt(inch(423.5), inch(247)),
+                          pt(inch(423.5), inch(254)), pt(inch(404.5), inch(254))),
+                 penetration_for=("DU-B-SUP-PRIMARY", "DU-B-ERV-PRIMARY"), fireblock=_FIREBLOCK,
+                 fireblock_sealant="firestop-sealant"),
+    # The chase: 2x2 framing and gypsum, floor to ceiling, between the fridge and the range.
+    Soffit(uid="1VT2CMJMX5", tag="SF-M-PRI-CHASE",
+           outline=(pt(inch(402), inch(244.5)), pt(inch(425.375), inch(244.5)),
+                    pt(inch(425.375), inch(256.75)), pt(inch(402), inch(256.75))),
+           underside_elevation=inch(0), framing=FramingSpec(member="2x2", spacing=inch(16))),
 ]
 STACK_HOLES_UPPER = [
-    FloorOpening(uid="BNABV2V8M1", tag="FO-UP-BED2-STACK", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(134.375), inch(68)), pt(inch(137.625), inch(68)),
-                          pt(inch(137.625), inch(78)), pt(inch(134.375), inch(78))),
-                 penetration_for=("DU-B-SUP-BED2-STACK",), fireblock=_FIREBLOCK,
+    FloorOpening(uid="YBSRHXD6TJ", tag="FO-UP-STUDY-RET", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(19.75)), pt(inch(137.625), inch(19.75)),
+                          pt(inch(137.625), inch(29.75)), pt(inch(134.375), inch(29.75))),
+                 penetration_for=("DU-B-RET-STUDY-STACK",), fireblock=_FIREBLOCK,
                  fireblock_sealant="firestop-sealant"),
-    FloorOpening(uid="QQJY221BBR", tag="FO-UP-BED3-STACK", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(289.4375), inch(281)), pt(inch(292.6875), inch(281)),
-                          pt(inch(292.6875), inch(291)), pt(inch(289.4375), inch(291))),
-                 penetration_for=("DU-B-SUP-BED3-STACK",), fireblock=_FIREBLOCK,
+    FloorOpening(uid="0BMYZ2J4HK", tag="FO-UP-CHS-RET", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(35.75)), pt(inch(137.625), inch(35.75)),
+                          pt(inch(137.625), inch(45.75)), pt(inch(134.375), inch(45.75))),
+                 penetration_for=("DU-B-RET-CHS-STACK",), fireblock=_FIREBLOCK,
+                 fireblock_sealant="firestop-sealant"),
+    FloorOpening(uid="T2TQC4FR27", tag="FO-UP-CHS-SUP", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(67.75)), pt(inch(137.625), inch(67.75)),
+                          pt(inch(137.625), inch(77.75)), pt(inch(134.375), inch(77.75))),
+                 penetration_for=("DU-B-SUP-CHS-STACK",), fireblock=_FIREBLOCK,
+                 fireblock_sealant="firestop-sealant"),
+    FloorOpening(uid="716W2CX56Y", tag="FO-UP-STUDY-SUP", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(81.75)), pt(inch(137.625), inch(81.75)),
+                          pt(inch(137.625), inch(91.75)), pt(inch(134.375), inch(91.75))),
+                 penetration_for=("DU-B-SUP-STUDY-STACK",), fireblock=_FIREBLOCK,
+                 fireblock_sealant="firestop-sealant"),
+    FloorOpening(uid="AJHQB0PZWS", tag="FO-UP-CHN-RET", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(271.75)), pt(inch(137.625), inch(271.75)),
+                          pt(inch(137.625), inch(281.75)), pt(inch(134.375), inch(281.75))),
+                 penetration_for=("DU-B-RET-CHN-STACK",), fireblock=_FIREBLOCK,
+                 fireblock_sealant="firestop-sealant"),
+    FloorOpening(uid="XYT39X03NC", tag="FO-UP-CHN-SUP", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(134.375), inch(287.75)), pt(inch(137.625), inch(287.75)),
+                          pt(inch(137.625), inch(297.75)), pt(inch(134.375), inch(297.75))),
+                 penetration_for=("DU-B-SUP-CHN-STACK",), fireblock=_FIREBLOCK,
                  fireblock_sealant="firestop-sealant"),
 ]
 
+_FLOOR = Mount(kind=MountKind.FLOOR)
 REGISTERS_MAIN = [
-    Register(uid="P5JWVY7H8K", kind=DuctSystem.SUPPLY, tag="REG-M-SUP-LIV", room="RM-Main",
-             position=pt(inch(72), inch(20)), duct_ref="DU-B-SUP-LIV",
-             type_ref="REG-T-SUP-FLOOR-4X10", mount=Mount(kind=MountKind.FLOOR)),
-    Register(uid="KQVX1XRKK6", kind=DuctSystem.SUPPLY, tag="REG-M-SUP-BED1", room="RM-Bed1",
-             position=pt(inch(88), inch(294)), duct_ref="DU-B-SUP-BED1",
-             type_ref="REG-T-SUP-FLOOR-4X10", mount=Mount(kind=MountKind.FLOOR)),
-    Register(uid="R2YK4DQMW1", kind=DuctSystem.SUPPLY, tag="REG-M-SUP-KITCH", room="RM-Kitchen",
-             position=pt(inch(376), inch(200)), duct_ref="DU-B-SUP-KITCH",
-             type_ref="REG-T-SUP-FLOOR-4X10", mount=Mount(kind=MountKind.FLOOR)),
-    Register(uid="K8Y0AK089N", kind=DuctSystem.RETURN, tag="REG-M-RET", room="RM-Main",
-             position=pt(inch(104), inch(23)), duct_ref="DU-B-RET-DROP", rotation=deg(90),
-             type_ref="REG-T-RET-FLOOR-6X30", mount=Mount(kind=MountKind.FLOOR)),
-    Register(uid="2QQT00T32F", kind=DuctSystem.RETURN, tag="REG-M-ERV-KITCH", room="RM-Kitchen",
-             position=pt(inch(328), inch(74)), duct_ref="DU-B-ERV-RET-KITCH", design_cfm=35.0,
-             type_ref="REG-T-ERV-EXH-FLOOR-4X10", mount=Mount(kind=MountKind.FLOOR)),
-    Register(uid="HN6TSM0Q2F", kind=DuctSystem.RETURN, tag="REG-M-ERV-MUD", room="RM-Mud",
-             position=pt(inch(216), inch(36)), duct_ref="DU-B-ERV-RET-MUD", design_cfm=45.0,
-             type_ref="REG-T-ERV-EXH-FLOOR-2X10", mount=Mount(kind=MountKind.FLOOR)),
-    Register(uid="KWHDZ58C81", kind=DuctSystem.EXHAUST, tag="REG-M-ERV-BATH1", room="RM-Bath1",
-             position=pt(inch(248), inch(120)), duct_ref="DU-B-ERV-RET-BATH1", design_cfm=35.0,
-             type_ref="REG-T-ERV-EXH-FLOOR-2X10", mount=Mount(kind=MountKind.FLOOR)),
+    Register(uid="P5JWVY7H8K", kind=_SUP, tag="REG-M-SUP-LIV", room="RM-Main",
+             position=pt(inch(72), inch(20)), duct_ref="DU-B-SUP-LIV", design_cfm=110.0,
+             type_ref="REG-T-SUP-FLOOR-4X10", mount=_FLOOR),
+    Register(uid="KQVX1XRKK6", kind=_SUP, tag="REG-M-SUP-FLEX", room="RM-Flex",
+             position=pt(inch(88), inch(294)), duct_ref="DU-B-SUP-FLEX", design_cfm=80.0,
+             type_ref="REG-T-SUP-FLOOR-4X10", mount=_FLOOR),
+    Register(uid="R2YK4DQMW1", kind=_SUP, tag="REG-M-SUP-KITCH", room="RM-Kitchen",
+             position=pt(inch(376), inch(200)), duct_ref="DU-B-SUP-KITCH", design_cfm=90.0,
+             type_ref="REG-T-SUP-FLOOR-4X10", mount=_FLOOR),
+    Register(uid="872FQVE1KH", kind=_SUP, tag="REG-M-SUP-DINING", room="RM-Kitchen",
+             position=pt(inch(344), inch(14)), duct_ref="DU-B-SUP-DINING", design_cfm=90.0,
+             type_ref="REG-T-SUP-FLOOR-4X10", mount=_FLOOR),
+    Register(uid="CM1MWC490C", kind=_SUP, tag="REG-M-SUP-ENTRY", room="RM-Entry",
+             position=pt(inch(232), inch(62)), duct_ref="DU-B-SUP-ENTRY", design_cfm=50.0,
+             type_ref="REG-T-SUP-FLOOR-4X10", mount=_FLOOR),
+    Register(uid="K8Y0AK089N", kind=_RET, tag="REG-M-RET", room="RM-Main",
+             position=pt(inch(88), inch(39.5)), duct_ref="DU-B-RET-DROP", rotation=deg(90),
+             design_cfm=450.0, type_ref="REG-T-RET-FLOOR-6X30", mount=_FLOOR),
+    Register(uid="Z090CM6Z09", kind=_RET, tag="REG-M-RET-FLEX", room="RM-Flex",
+             position=pt(inch(120), inch(176)), duct_ref="DU-B-RET-FLEX", rotation=deg(90),
+             design_cfm=80.0, type_ref="REG-T-RET-FLOOR-6X10", mount=_FLOOR),
 ]
 
+_LOW = Mount(kind=MountKind.WALL, elevation=inch(8))
+_HIGH = Mount(kind=MountKind.WALL, elevation=inch(80))
 REGISTERS_UPPER = [
-    Register(uid="P05X8E1AGZ", kind=DuctSystem.SUPPLY, tag="REG-U-SUP-BED2", room="RM-Bed2",
-             duct_ref="DU-B-SUP-BED2-STACK", type_ref="REG-T-SUP-WALL-10X6-STACK",
-             mount=Mount(kind=MountKind.WALL, elevation=inch(8)),
+    Register(uid="P05X8E1AGZ", kind=_SUP, tag="REG-U-SUP-CHS", room="RM-Child-S",
+             duct_ref="DU-B-SUP-CHS-STACK", type_ref="REG-T-SUP-WALL-10X6-STACK",
+             design_cfm=70.0, mount=_LOW,
              location=Location(attachment=WallAttachment(
-                 wall_ref="W-210", face="left", distance_from_start=inch(73),
+                 wall_ref="W-210", face="left", distance_from_start=inch(72.75),
                  normal_gap=inch(0), rotation_offset=deg(0)))),
-    Register(uid="0SAJMPGGAJ", kind=DuctSystem.SUPPLY, tag="REG-U-SUP-BED3", room="RM-Bed3",
-             duct_ref="DU-B-SUP-BED3-HEAD", type_ref="REG-T-SUP-WALL-10X6",
-             mount=Mount(kind=MountKind.WALL, elevation=inch(8)),
+    Register(uid="XVC6KG0GW9", kind=_RET, tag="REG-U-RET-CHS", room="RM-Child-S",
+             duct_ref="DU-B-RET-CHS-STACK", type_ref="REG-T-RET-WALL-10X6-STACK",
+             design_cfm=70.0, mount=_HIGH,
              location=Location(attachment=WallAttachment(
-                 wall_ref="W-214", face="right", distance_from_start=inch(40),
+                 wall_ref="W-210", face="left", distance_from_start=inch(40.75),
                  normal_gap=inch(0), rotation_offset=deg(0)))),
+    Register(uid="1QEZM8QCQ7", kind=_SUP, tag="REG-U-SUP-STUDY", room="RM-Study",
+             duct_ref="DU-B-SUP-STUDY-STACK", type_ref="REG-T-SUP-WALL-10X6-STACK",
+             design_cfm=60.0, mount=_LOW,
+             location=Location(attachment=WallAttachment(
+                 wall_ref="W-210", face="right", distance_from_start=inch(86.75),
+                 normal_gap=inch(0), rotation_offset=deg(0)))),
+    Register(uid="2HE892WRJ4", kind=_RET, tag="REG-U-RET-STUDY", room="RM-Study",
+             duct_ref="DU-B-RET-STUDY-STACK", type_ref="REG-T-RET-WALL-10X6-STACK",
+             design_cfm=60.0, mount=_HIGH,
+             location=Location(attachment=WallAttachment(
+                 wall_ref="W-210", face="right", distance_from_start=inch(24.75),
+                 normal_gap=inch(0), rotation_offset=deg(0)))),
+    Register(uid="0SAJMPGGAJ", kind=_SUP, tag="REG-U-SUP-CHN", room="RM-Child-N",
+             duct_ref="DU-B-SUP-CHN-STACK", type_ref="REG-T-SUP-WALL-10X6-STACK",
+             design_cfm=70.0, mount=_LOW,
+             location=Location(attachment=WallAttachment(
+                 wall_ref="W-211N", face="left", distance_from_start=inch(40.75),
+                 normal_gap=inch(0), rotation_offset=deg(0)))),
+    Register(uid="8V4YXT108M", kind=_RET, tag="REG-U-RET-CHN", room="RM-Child-N",
+             duct_ref="DU-B-RET-CHN-STACK", type_ref="REG-T-RET-WALL-10X6-STACK",
+             design_cfm=70.0, mount=_HIGH,
+             location=Location(attachment=WallAttachment(
+                 wall_ref="W-211N", face="left", distance_from_start=inch(24.75),
+                 normal_gap=inch(0), rotation_offset=deg(0)))),
+    Register(uid="1HGZ3VD60W", kind=_SUP, tag="REG-U-SUP-PRIMARY", room="RM-Primary",
+             position=pt(inch(408), inch(225)), duct_ref="DU-B-SUP-PRIMARY", rotation=deg(90),
+             design_cfm=110.0, type_ref="REG-T-SUP-FLOOR-4X10", mount=_FLOOR),
 ]

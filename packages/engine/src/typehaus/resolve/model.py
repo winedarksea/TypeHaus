@@ -849,6 +849,8 @@ class ResolvedRoof:
     junctions: tuple[RoofJunction, ...] = ()
     clip_planes: tuple[tuple[float, float, float], ...] = ()
     host_roof: str | None = None
+    # The deck's sloped area where an overframed dormer kept it (None: ``surface_area_m2``).
+    deck_area_m2: float | None = None
 
 
 @dataclass(frozen=True)
@@ -1821,6 +1823,8 @@ class ResolvedModel:
     roofs: list[ResolvedRoof] = field(default_factory=list)
     # Roof openings framed round a dormer (resolve/framing/roof_opening.py, R802.9).
     roof_openings: list = field(default_factory=list)
+    # Dormers built on their host's deck (resolve/framing/dormer_overframe.py).
+    overframed_dormers: list = field(default_factory=list)
     stairs: list[ResolvedStair] = field(default_factory=list)
     floors: list[ResolvedFloor] = field(default_factory=list)
     # A wall over a wall along a floor's joists, station by station (→ resolve/stacked_ladder.py).

@@ -52,6 +52,16 @@ MATERIALS: tuple[Material, ...] = (
     # No vapour fields: nobody has sourced one coat's permeance, so a conditioned assembly
     # carrying it grades UNKNOWN rather than on an invented number.
     Material(
+        tag="vapor-retarder-primer",
+        name="Vapour-retarder primer (Class II) on gypsum",
+        r_per_inch=0.0,
+        vapor_permeance_perms=0.58,
+        hatch="membrane",
+        color="#f2f0ea",
+        source="Benjamin Moore Insl-x VB-5000 data sheet: 0.58 perm (ASTM D1653) at 1.2-1.3 mil "
+        "DFT, one coat (notes/p0_reads.md)",
+    ),
+    Material(
         tag="gwb-primer",
         name="Drywall primer (1 coat)",
         r_per_inch=0.0,

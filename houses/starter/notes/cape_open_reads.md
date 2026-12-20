@@ -1,6 +1,9 @@
 # Cape plan P0: the open reads, closed or held open
 
 **House:** starter. **Written:** 2026-12-17.
+**Status (2026-12-19):** written for the retired Cape. Reads on code and the products the
+two-storey starter still uses stand; roof, ridge and cut-in dormer reads are history.
+`p0_reads.md` holds the reads for decision 167.
 **Companions:**
 
 - `docs/code-notes/mn-irc-2018-cape-paraphrase.md` and `mn-energy-mech-cape-paraphrase.md`:

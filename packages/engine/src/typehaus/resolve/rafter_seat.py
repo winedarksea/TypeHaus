@@ -22,6 +22,20 @@ from typehaus.quantities import inch
 #: 230's legal band at 6:12 — >= 1 3/4" bearing (TJ-4000 p.32) and a notch no deeper than
 #: the 1 1/4" flange's 1.40" plumb depth (seat <= 2.80").
 RAFTER_SEAT_RUN_M = inch(2.5).meters
+#: A steep rafter shortens its seat so the heel notch stays in the top plate course and
+#: within 1/4 of its plumb depth (the seat rule ``_rafter_seat.grade_seat`` grades), never
+#: below R802.6's 1 1/2" of bearing on wood.
+_PLATE_COURSE_M = inch(1.5).meters
+_MIN_SEAT_M = inch(1.5).meters
+
+
+def seat_run_m(depth_m: float, slope: float) -> float:
+    """The seat for a rafter ``depth_m`` deep at ``slope``: 2 1/2" unless that notches deeper
+    than the top plate course or 1/4 of the plumb depth."""
+    if slope <= 1e-9:
+        return RAFTER_SEAT_RUN_M
+    notch = min(_PLATE_COURSE_M, plumb_depth_m(depth_m, slope) / 4.0)
+    return max(_MIN_SEAT_M, min(RAFTER_SEAT_RUN_M, notch / slope))
 
 
 def plumb_depth_m(depth_m: float, slope: float) -> float:
@@ -29,20 +43,20 @@ def plumb_depth_m(depth_m: float, slope: float) -> float:
     return depth_m * math.hypot(1.0, slope)
 
 
-def heel_deck_rise_m(depth_m: float, slope: float,
-                     seat_run_m: float = RAFTER_SEAT_RUN_M) -> float:
+def heel_deck_rise_m(depth_m: float, slope: float, seat_run: float | None = None) -> float:
     """Deck plane above the plate top, at the heel."""
-    return plumb_depth_m(depth_m, slope) - seat_run_m * slope
+    seat = seat_run_m(depth_m, slope) if seat_run is None else seat_run
+    return plumb_depth_m(depth_m, slope) - seat * slope
 
 
 def eave_deck_z_m(plate_top_z_m: float, heel_inset_m: float, depth_m: float, slope: float,
-                  seat_run_m: float = RAFTER_SEAT_RUN_M) -> float:
+                  seat_run: float | None = None) -> float:
     """Deck plane at the footprint edge, ``heel_inset_m`` outboard of the heel.
 
     The one formula a house's params read (``houses/catlin/params/roof_panel.py``), so its
     trim and clamps cannot drift from the resolved plane.
     """
-    return plate_top_z_m + heel_deck_rise_m(depth_m, slope, seat_run_m) - heel_inset_m * slope
+    return plate_top_z_m + heel_deck_rise_m(depth_m, slope, seat_run) - heel_inset_m * slope
 
 
 def rafter_eave_z_m(footprint, ridge_direction: str, form: str, bearings,

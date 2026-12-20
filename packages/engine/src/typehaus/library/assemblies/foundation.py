@@ -163,6 +163,25 @@ SLAB_4_POLY10_STONE4 = Assembly(
            "laps 12 in. per Minn. R. 1303.2402 subp. 2); R506.2.2 4 in. base course",
 )
 
+# The two-storey starter's slab: the same pour, retarder and stone, over 2" of XPS (ASTM
+# C578 Type IV, 25 psi). Not code-required below 24" of grade; an owner pick (R-10).
+SLAB_4_XPS2_POLY10_STONE4 = Assembly(
+    tag="SLAB_4_XPS2_POLY10_STONE4",
+    layers=(
+        Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
+              function=LayerFunction.STRUCTURE),
+        Layer(name="vapour-retarder", material_ref="polyethylene", thickness=inch(0.01),
+              function=LayerFunction.MEMBRANE, control={ControlLayer.VAPOR}),
+        Layer(name="xps", material_ref="xps", thickness=inch(2.0),
+              function=LayerFunction.INSULATION, control={ControlLayer.THERMAL}),
+        Layer(name="capillary-break", material_ref="capillary-break-stone", thickness=inch(4.0),
+              function=LayerFunction.SHEATHING),
+    ),
+    source="IRC R506.1 4 in. slab; R506.2.3 vapour retarder (10 mil, ASTM E1745 Class A); "
+           "2 in. XPS ASTM C578 Type IV (25 psi), R-10, optional below 24 in. of grade "
+           "(Minn. R. 1322 Table R402.1.2 note); R506.2.2 4 in. base course",
+)
+
 # A plain strip footing with a capillary-break coating on its top, under the wall pour.
 FOOTING_CAPILLARY_COAT = Assembly(
     tag="FOOTING_CAPILLARY_COAT",

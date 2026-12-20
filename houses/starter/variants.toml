@@ -1,7 +1,7 @@
 # Named variants of this house (WP2.14, → 21b §Variant compare).
 #
 #   haus variants list .
-#   haus variants compare as-authored osb-housewrap --house .
+#   haus variants compare as-authored zip-plain --house .
 #
 # Each entry is the *difference* from the plan as authored — never a copy of it. Overrides
 # are applied before resolve, so every variant is built from this same source.
@@ -11,11 +11,19 @@ name = "as-authored"
 description = "the plan exactly as written — the baseline every other variant is read against"
 
 [[variant]]
+name = "zip-plain"
+description = "plain taped 7/16in ZIP and kraft R-20 batts: the code-minimum wall, no exterior foam (decision 163)"
+assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X6_ZIP_VINYL" }
+
+[[variant]]
 name = "osb-housewrap"
-description = "7/16in OSB under taped housewrap instead of taped ZIP: the common baseline"
-assembly_swaps = { HOUSE_WALL_2X6_ZIP_VINYL = "HOUSE_WALL_2X6_OSB_WRAP_VINYL" }
+description = "7/16in OSB under taped housewrap: the common baseline"
+assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X6_OSB_WRAP_VINYL" }
 
 [[variant]]
 name = "2x4-ci-vinyl"
 description = "2x4 studs with R-13 batts and 1in polyiso over the ZIP (the R-13+5 wall)"
-assembly_swaps = { HOUSE_WALL_2X6_ZIP_VINYL = "HOUSE_WALL_2X4_CI_VINYL" }
+assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X4_CI_VINYL" }
+
+# LP NovaCore (the other WSP-listed insulated panel, notes/p0_reads.md) has no library
+# assembly yet, so it has no variant.

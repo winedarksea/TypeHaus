@@ -57,6 +57,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from typehaus.model.enums import LayerFunction
+from typehaus.resolve.envelope_dormer import cold_dormer_walls
 from typehaus.resolve.roof_edge_geometry import skin_layers
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -432,6 +433,8 @@ def _build(model: ResolvedModel) -> EnvelopeGeometry:
         # and an overlay of every room would be a lot of GEOS work to get there.
         if any(body.distance(face) <= _ENVELOPE_ADJACENCY_TOLERANCE_M for face in near):
             bounding.add(wall.uid)
+
+    bounding -= cold_dormer_walls(model)
 
     # --- the interior region -----------------------------------------------------------
     interior: dict[str, object] = {}

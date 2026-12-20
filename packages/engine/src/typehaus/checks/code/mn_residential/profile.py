@@ -296,7 +296,8 @@ MN_2020 = JurisdictionProfile(
                        # Minnesota's own arithmetic, not ASHRAE 62.2's and not the IRC's:
                        # 0.02 cfm/sf + 15 cfm per (bedroom + 1), half of it continuous.
                        ("MN 1322 R403.5",), blocking=False),
-        PermitItemSpec("Attic access", ("code.R807_1_attic_access",), ("IRC R807.1",),
+        PermitItemSpec("Attic access", ("code.R807_1_attic_access",
+                       "code.R402_2_4_attic_access"), ("IRC R807.1", "IECC 2012 R402.2.4"),
                        blocking=False),
         PermitItemSpec("Asphalt shingle roofing", ("code.R905_2_2_shingle_slope",
                        "code.R905_1_2_ice_barrier", "code.R905_2_4_shingle_wind_class",

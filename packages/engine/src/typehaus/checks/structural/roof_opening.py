@@ -4,9 +4,10 @@
   ``RoofOpening`` (``resolve/framing/roof_opening.py``) against R802.9's own thresholds:
   doubled past a 4 ft header span (a single trimmer within 3 ft of its bearing), hangers
   past 6 ft, tails over 12 ft on anchors or a ledger. No hanger or anchor is ever framed.
+  An ``overframed`` dormer cuts no host member: N/A.
 * ``structural.parallel_wall_support``: a BEARING wall running along a framed floor's joists
   stands on a wall below not authored NONBEARING, a beam or a footing, or on at least two
-  joist plies inside its stud band.
+  joist plies inside its stud band. An overframed dormer's walls stand on a roof deck: N/A.
 """
 
 from __future__ import annotations
@@ -28,9 +29,18 @@ _PLIES = {"joist", "sister_joist", "rim"}
 def roof_opening_framing(ctx: CheckContext) -> list[Finding]:
     records = list(getattr(ctx.model, "roof_openings", ()))
     framed = {r.dormer for r in records}
-    out = [_advisory(_OPENING, f"{d.tag} is authored and no roof opening is framed for it",
-                     (d.tag,), Result.UNKNOWN, code=_R802_9)
-           for d in dormers(ctx.plan) if d.tag not in framed]
+    # An overframed dormer cuts no host member: the condition R802.9 governs does not exist,
+    # earned from its resolved overframe record.
+    built = {r.dormer for r in getattr(ctx.model, "overframed_dormers", ())}
+    over = [_advisory(_OPENING, f"{d.tag} is overframed on {d.host_roof}'s deck: no host "
+                      "member is cut, so no opening is framed", (d.tag,),
+                      Result.NOT_APPLICABLE, code=_R802_9) if d.tag in built else
+            _advisory(_OPENING, f"{d.tag} is overframed and found no opening in "
+                      f"{d.host_roof}", (d.tag,), Result.UNKNOWN, code=_R802_9)
+            for d in dormers(ctx.plan) if d.framing == "overframed"]
+    out = over + [_advisory(_OPENING, f"{d.tag} is authored and no roof opening is framed "
+                            "for it", (d.tag,), Result.UNKNOWN, code=_R802_9)
+                  for d in dormers(ctx.plan) if d.tag not in framed and d.framing != "overframed"]
     if not records:
         if out:
             return out
@@ -115,6 +125,14 @@ def parallel_wall_support(ctx: CheckContext) -> list[Finding]:
     graded: set[str] = set()
     bearing = [w for w in ctx.model.walls if getattr(ctx.plan.by_tag(w.tag), "structural_role",
                                                      None) is StructuralRole.BEARING]
+    # An overframed dormer's walls stand on its host's roof deck, not on a floor.
+    on_roof = {t: d for d in dormers(ctx.plan) if d.framing == "overframed"
+               for t in (*d.front_wall, *d.cheek_walls)}
+    out += [_advisory(_PARALLEL, f"{w.tag} stands on {on_roof[w.tag].host_roof}'s roof deck "
+                      f"(overframed {on_roof[w.tag].tag}), not on a floor's joists",
+                      (w.tag,), Result.NOT_APPLICABLE, code=_R502_4)
+            for w in bearing if w.tag in on_roof]
+    bearing = [w for w in bearing if w.tag not in on_roof]
     for floor in ctx.model.floors:
         cross = 0 if floor.direction == "y" else 1
         along = 1 - cross

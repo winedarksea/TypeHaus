@@ -106,7 +106,7 @@ def _wire_empty_attic(house: Path) -> None:
     manifest = house / "plan/manifest.py"
     src = manifest.read_text()
     upper = ('    Storey(uid="STUPPRAAAA", tag="upper", elevation=inch(109.75),\n'
-             '           default_ceiling_height=inch(96.75)),\n')
+             '           default_ceiling_height=inch(97.875)),\n')
     assert "from plan.storeys import basement, main, upper" in src and upper in src
     src = src.replace("from plan.storeys import basement, main, upper",
                       "from plan.storeys import attic, basement, main, upper")

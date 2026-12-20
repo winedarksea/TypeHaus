@@ -1,6 +1,9 @@
 # Maker sources for the Cape starter: products, numbers, where each came from
 
 **House:** starter (the Cape plan, decisions #159–#166)
+**Status (2026-12-19):** the two-storey starter (decision 167) keeps the shingles, windows,
+doors and siding rows; the cathedral roof, ridge and cut-in dormer rows are history. The new
+products (ZIP-R, Intello Plus, raised-heel trusses, H2.5A, the hatch) are in `p0_reads.md`.
 **Written:** 2026-12-17, from maker documents and evaluation reports. Haiku agents fetched the
 documents; the main session spot-checked the starred (*) rows against the saved text.
 **Rule:** every number carries its URL. **UNVERIFIED** means no maker document was read for it;

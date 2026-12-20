@@ -6,6 +6,7 @@
 # `grade` is the flat finished grade, 2'-0" under the main deck: the foundation top
 # (-1'-1 3/8") stands 10 5/8" clear of it (R404.1.6 asks 6").
 from typehaus import (
+    MonthlyNormal,
     SetbackSpec,
     Site,
     SpotElevation,
@@ -18,6 +19,24 @@ from typehaus import (
     pt,
 )
 
+# Minneapolis-St. Paul Intl AP (NOAA NCEI USW00014922), U.S. Climate Normals 1991-2020:
+# MLY-TAVG-NORMAL, and RH from the hourly temperature/dew-point normals (Magnus, averaged per
+# month; NCEI publishes no monthly RH normal). They feed the monthly condensation gate.
+_MSP_1991_2020_NORMALS = (
+    MonthlyNormal(temp_f=16.2, rh=73.7),  # January
+    MonthlyNormal(temp_f=20.6, rh=70.2),  # February
+    MonthlyNormal(temp_f=33.3, rh=64.5),  # March
+    MonthlyNormal(temp_f=47.1, rh=55.6),  # April
+    MonthlyNormal(temp_f=59.5, rh=57.2),  # May
+    MonthlyNormal(temp_f=69.7, rh=62.4),  # June
+    MonthlyNormal(temp_f=74.3, rh=64.4),  # July
+    MonthlyNormal(temp_f=71.8, rh=67.5),  # August
+    MonthlyNormal(temp_f=63.5, rh=67.0),  # September
+    MonthlyNormal(temp_f=49.5, rh=65.1),  # October
+    MonthlyNormal(temp_f=34.8, rh=69.4),  # November
+    MonthlyNormal(temp_f=22.0, rh=75.0),  # December
+)
+
 SITE = Site(
     lat=44.9778,
     lon=-93.2650,
@@ -26,7 +45,8 @@ SITE = Site(
     true_north=deg(0),
     grade=ft(-2),
     design_temp_heating=degF(-15),
-    design_temp_cooling=degF(90),
+    design_temp_cooling=degF(88),
+    monthly_normals=_MSP_1991_2020_NORMALS,
     ground_snow_load_psf=50.0,
     design_wind_speed_mph=115.0,
     wind_exposure="B",

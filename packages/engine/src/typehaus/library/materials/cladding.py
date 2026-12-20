@@ -312,7 +312,8 @@ _BASE_ROWS: tuple[Material, ...] = (
         r_per_inch=0.0,
         density=1400.0,
         hatch="siding",
-        color="#e6e2d6",
+        color="#f2f2ee",  # CertainTeed "Snow" white vinyl chip
+        finish="vinyl-lap-d4",
         trim_kit=VINYL_SIDING_KIT,
         panel_fastener="corrosion-resistant siding nail, 0.120 in. shank, 0.313 in. head",
         panel_fastener_diameter_in=0.120,
@@ -321,6 +322,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         fastener_coverage_in=8.0,
         panel_fastener_part="siding-nail-0120-2",
         panel_fastener_pitch_in=16.0,
+        siding_wind_rating_psf=160.6,  # ESR-1066 Table 2, Monogram D4, 16 in. nail to studs
         source="ESR-1066 (CertainTeed, rev. 06/2026) Table 2 (Monogram D4, 0.046 in., ASTM "
         "D3679), s.4.4 (0.120 in. shank, 0.313 in. head); CTS205 (nails 16 in. o.c., "
         "1-1/4 in. into solid framing); double 4 in. = 8 in. per course; PVC density",
@@ -332,7 +334,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         r_per_inch=0.0,
         density=1400.0,
         hatch="siding",
-        color="#eeeae0",
+        color="#f2f2ee",  # matches the Snow siding
         open_area_fraction=9.65 / 144.0,
         source="CertainTeed Perimeter Triple 3-1/3 in. spec sheet (c 01/21, ESR-1066 code "
         "46230): 9.65 sq in. net free area per sq ft",

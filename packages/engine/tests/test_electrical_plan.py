@@ -43,7 +43,7 @@ def test_starter_models_a_minimal_electrical_package_on_every_storey(starter_mod
     main = devices("main")
     assert "ED-RADON-FAN-JB" in devices("upper"), "the subpart 6 box (attic) is not optional"
     assert {"ED-Main-RC1", "ED-Main-LT1", "ED-Main-SW1"} <= set(main)
-    assert {"ED-Bed2-LT1", "ED-Bed2-SW1", "ED-Hall-LT1"} <= set(devices("upper"))
+    assert {"ED-ChildS-LT1", "ED-ChildS-SW1", "ED-UHall-LT1"} <= set(devices("upper"))
 
     # Every device joins the panel schedule, and every circuit it names exists.
     circuits = {c.tag for c in starter_model.plan.library.circuits}

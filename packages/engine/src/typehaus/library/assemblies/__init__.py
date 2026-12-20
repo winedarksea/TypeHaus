@@ -18,7 +18,9 @@ from typehaus.library.assemblies.exterior import (
     HOUSE_WALL_2X6_WITH_ZIPR,
 )
 from typehaus.library.assemblies.exterior_vinyl import (
+    DORMER_WALL_2X4_ZIP_VINYL,
     HOUSE_WALL_2X4_CI_VINYL,
+    HOUSE_WALL_2X6_ISS_VINYL,
     HOUSE_WALL_2X6_OSB_WRAP_VINYL,
     HOUSE_WALL_2X6_ZIP_VINYL,
 )
@@ -37,6 +39,7 @@ from typehaus.library.assemblies.foundation import (
     FOUNDATION_WALL_12_XPS4_CORE,
     FOUNDATION_WALL_XPS4_OUTBOARD,
     SLAB_4_POLY10_STONE4,
+    SLAB_4_XPS2_POLY10_STONE4,
 )
 from typehaus.library.assemblies.partitions import (
     INT_2X4_DOUBLE_STUD_MINERAL_WOOL,
@@ -57,6 +60,7 @@ from typehaus.library.assemblies.partitions import (
 )
 from typehaus.library.assemblies.partitions_half import (
     HALF_PARTITIONS,
+    INT_2X4_BATT_HALF,
     INT_2X4_PARTITION_HALF,
     INT_2X4_RC_HALF,
     INT_2X4_STAGGERED_X_HALF,
@@ -71,6 +75,7 @@ from typehaus.library.assemblies.roof_cape import (
     CAPE_ATTIC_FLOOR,
     CAPE_ROOF_2X12_VENTED,
 )
+from typehaus.library.assemblies.roof_truss import DORMER_ROOF_2X6_COLD, HOUSE_ROOF_TRUSS_VENTED
 from typehaus.library.assemblies.structural import (
     BEAM_GLULAM_TREATED,
     BEAM_GLULAM_TREATED_DF,
@@ -90,6 +95,7 @@ ALL_ASSEMBLIES: tuple[Assembly, ...] = (
     HOUSE_WALL_2X4_WITH_CI,
     HOUSE_WALL_2X6_WITH_ZIPR,
     HOUSE_WALL_2X6_ZIP_VINYL,
+    HOUSE_WALL_2X6_ISS_VINYL,
     HOUSE_WALL_2X6_OSB_WRAP_VINYL,
     HOUSE_WALL_2X4_CI_VINYL,
     GARAGE_ICF,
@@ -99,10 +105,14 @@ ALL_ASSEMBLIES: tuple[Assembly, ...] = (
     FOUNDATION_WALL_8_WP_DIMPLE_POLYISO,
     FOOTING_CAPILLARY_COAT,
     SLAB_4_POLY10_STONE4,
+    SLAB_4_XPS2_POLY10_STONE4,
     FOUNDATION_WALL_12_XPS4,
     HOUSE_ROOF,
     CAPE_ROOF_2X12_VENTED,
     CAPE_ATTIC_FLOOR,
+    HOUSE_ROOF_TRUSS_VENTED,
+    DORMER_ROOF_2X6_COLD,
+    DORMER_WALL_2X4_ZIP_VINYL,
     INT_2X4_PARTITION,
     INT_2X4_RC,
     INT_2X4_RC_DOUBLE_GWB,
@@ -137,6 +147,7 @@ __all__ = [
     "INT_2X4_RC_HALF",
     "INT_2X4_STAGGERED_X_HALF",
     "INT_2X4_TYPEC_BATT",
+    "INT_2X4_BATT_HALF",
     "INT_2X6_BRG_HALF",
     "INT_2X6_BRG_PLUMBING_HALF",
     "INT_2X6_BRG_RC_HALF",
@@ -172,17 +183,22 @@ __all__ = [
     "HOUSE_WALL_2X4_WITH_CI",
     "HOUSE_WALL_2X6_WITH_ZIPR",
     "HOUSE_WALL_2X6_ZIP_VINYL",
+    "HOUSE_WALL_2X6_ISS_VINYL",
     "HOUSE_WALL_2X6_OSB_WRAP_VINYL",
     "HOUSE_WALL_2X4_CI_VINYL",
     "HOUSE_ROOF",
     "CAPE_ROOF_2X12_VENTED",
     "CAPE_ATTIC_FLOOR",
+    "HOUSE_ROOF_TRUSS_VENTED",
+    "DORMER_ROOF_2X6_COLD",
+    "DORMER_WALL_2X4_ZIP_VINYL",
     "STARTER_FLOOR",
     "FOUNDATION_WALL_8_INT",
     "FOUNDATION_WALL_8_XPS4",
     "FOUNDATION_WALL_8_WP_DIMPLE_POLYISO",
     "FOOTING_CAPILLARY_COAT",
     "SLAB_4_POLY10_STONE4",
+    "SLAB_4_XPS2_POLY10_STONE4",
     "FOUNDATION_WALL_8_XPS4_CORE",
     "FOUNDATION_WALL_12_INT",
     "FOUNDATION_WALL_12_XPS4",

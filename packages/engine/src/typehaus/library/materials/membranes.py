@@ -152,6 +152,29 @@ MATERIALS: tuple[Material, ...] = (
         "'Water Vapor Permeance 1 perm'; 'Kraft facing is a Class II vapor retarder. "
         "Cannot be left exposed'",
     ),
+    # A variable-perm (smart) Class II retarder: closed in winter, opens to inward drying in
+    # summer. The engine reads one permeance, so it carries the dry-cup (winter) figure.
+    Material(
+        tag="smart-vapor-retarder",
+        name="Smart vapour retarder membrane (CertainTeed MemBrain)",
+        r_per_inch=0.0,
+        vapor_permeance_perms=1.0,
+        hatch="membrane",
+        color="#d8e4ea",
+        source="CertainTeed MemBrain spec sheet 30-26-074 (07/2019): under 1 perm ASTM E96 "
+        "dry cup, over 10 perm wet cup; the dry figure is the winter case (notes/p0_reads.md)",
+    ),
+    Material(
+        tag="intello-plus",
+        name="Smart vapour retarder membrane (pro clima INTELLO PLUS)",
+        r_per_inch=0.0,
+        vapor_permeance_perms=0.23,
+        hatch="membrane",
+        color="#d8e4ea",
+        source="pro clima INTELLO technical specs (proclima.com/products/internal-sealing/"
+        "intello/technical-specs): 0.23 perm ASTM E96-A dry cup, the winter case; <0.13-13 "
+        "perm humidity-variable (EN ISO 12572); ICC-ES ESR-4854",
+    ),
     Material(
         tag="humid-room-membrane",
         name="Self-adhered air/vapour barrier membrane (Class I)",
