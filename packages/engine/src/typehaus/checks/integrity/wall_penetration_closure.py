@@ -10,6 +10,8 @@ Reads ``model.wall_penetrations`` / ``mount_blocks`` (``resolve/wall_penetration
 * a strap block sits within one flat, ``batten_clearance`` off its edges, no wider than its
   row;
 * a direct-on-flat device sits on one rigid flat and its screw line lands in a girt;
+* a device block on metal has its panel's head closure, and its screws land in a girt course
+  or stud (``resolve/mount_block_fixing.py``);
 * a block or strut clears the base, band, corner and opening trim.
 """
 
@@ -48,7 +50,8 @@ def wall_penetration_closure(ctx: CheckContext) -> list[Finding]:
     if out:
         return out
     return [passed(_CID, f"{len(pens)} crossings and {len(mounts)} mounts closed, each on "
-                         "its flat, sleeves clear of the girts, blocks clear of the trim")]
+                         "its flat, sleeves clear of the girts, blocks closed, screwed to "
+                         "backing and clear of the trim")]
 
 
 class _FlatCache:
@@ -169,6 +172,8 @@ def _mount_findings(model: Any, standard: Any, mount: Any,
                               fix="narrow the block or move the strap onto a flat"))
     elif mount.kind == "flat":
         out.extend(_flat_findings(model, standard, mount, flats, tags))
+    elif mount.kind == "block":
+        out.extend(_block_findings(model, standard, mount, tags))
     trim = _trim_hit(model, mount)
     if trim is not None:
         out.append(failed(_CID, f"{mount.tag}: its {mount.kind} runs into trim {trim}",
@@ -196,6 +201,25 @@ def _flat_findings(model: Any, standard: Any, mount: Any, flats: _FlatCache,
         return [failed(_CID, f"{mount.tag}: its screw line misses a girt course", tags=tags,
                        fix="set its height so the mid-line lands in a girt")]
     return []
+
+
+def _block_findings(model: Any, standard: Any, mount: Any,
+                    tags: tuple[str, ...]) -> list[Finding]:
+    """A device block: its head closed on a metal panel, its screws in a girt or stud."""
+    from typehaus.resolve.panel_flats import panel_profile
+
+    wall = model.wall(mount.wall_tag)
+    profile = panel_profile(model, wall) if wall is not None else None
+    row = standard.mount_block if profile is not None else standard.lap_mount_block
+    out = []
+    if profile is not None and mount.head_closure is None:
+        out.append(failed(_CID, f"{mount.tag}: no closure for its head on the {profile.key} "
+                                "panel", tags=tags,
+                          fix="name the panel's face closure (FACE_CLOSURE)"))
+    if row is not None and row.screw_ref is not None and mount.backing is None:
+        out.append(failed(_CID, f"{mount.tag}: its screws land in no girt course or stud",
+                          tags=tags, fix="move the device so its block crosses a girt course"))
+    return out
 
 
 def _trim_hit(model: Any, mount: Any) -> str | None:

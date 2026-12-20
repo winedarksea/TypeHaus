@@ -166,11 +166,12 @@ SERVICE_DEVICES = [
                          wall_ref="W-M-W1", face="right", distance_from_start=inch(42.875),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # PV rapid-shutdown initiator (NEC 690.12(C)(1)(b), outdoors), 3" south of the meter-main
-    # where first responders look; handle ~grade + 4'-2". Opening the meter-main does NOT
+    # where first responders look; handle ~grade + 4'-9", raised 7" so its block screws into
+    # the 24" girt course (the courses below and above miss it). Opening the meter-main does NOT
     # shut the array down: the 12kPV islands and keeps PV on (plan/device_types.py RSD_INIT).
     ElectricalDevice(uid="DNVG0ZFWXE", tag="ED-M-RSD-INIT", kind=DeviceKind.JUNCTION_BOX,
                      type_ref="ED-T-RSD-INIT",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(12)), room=None,
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(19)), room=None,
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-M-W1C", face="right", distance_from_start=inch(13.5),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
@@ -180,7 +181,7 @@ SERVICE_DEVICES = [
                trade_size=inch(0.5),
                service=Service.POWER_24, from_ref="ED-M-RSD-INIT", to_ref="EQ-B-ESS-INV",
                path=(pt(inch(-9.375), inch(342)), pt(inch(3), inch(342))),
-               elevations=(inch(15.5), inch(15.5))),
+               elevations=(inch(22.5), inch(22.5))),
 ]
 
 # --- the backup microgrid (notes/backup_power.md) -------------------------------------

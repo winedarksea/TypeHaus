@@ -84,12 +84,20 @@ class LinesetInletRow(HausModel):
 
 
 class MountBlockRow(HausModel):
-    """The flat block an exterior device stands on: ``margin`` larger all round."""
+    """The flat block an exterior device stands on: ``margin`` larger all round.
+
+    ``screw_ref`` set: ``screws`` in one line through its margins into a girt course (on a
+    wall with no girts, a stud), ``screw_edge`` inside the member's and the block's edges.
+    None: fastened per the block's maker (a vinyl split block), not graded.
+    """
 
     thickness: Length = inch(0.75)
     margin: Length = inch(1)
     material_ref: str | None = None
     product_ref: str | None = None
+    screw_ref: str | None = None
+    screws: int = 2
+    screw_edge: Length = inch(0.75)
 
 
 class FlatMountRow(HausModel):

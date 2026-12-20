@@ -278,4 +278,9 @@ SUPPLIES = {
 PANEL_CLOSURE = {"ribbed-panel": "6460800", "board-and-batten": "55548XX",
                  "corrugated": "corrugated-closure"}
 
+#: The closure a flat member set on the panel face sits on (a mount block's head): each
+#: finish's panel-top closure, as its wall tops take it.
+FACE_CLOSURE = {"ribbed-panel": "6460800", "board-and-batten": "6411499",
+                "corrugated": "corrugated-outside-closure"}
+
 PROFILES = {key: value for key, value in globals().copy().items() if isinstance(value, TrimProfile)}

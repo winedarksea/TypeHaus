@@ -1055,9 +1055,9 @@
 "canvas_objects/ED-M-REAR-RC1/body_z0_m": 0.5715,
 "canvas_objects/ED-M-REAR-RC1/body_z1_m": 0.741426,
 "canvas_objects/ED-M-REAR-RC1/z_m": 0.5715,
-"canvas_objects/ED-M-RSD-INIT/body_z0_m": 0.3048,
-"canvas_objects/ED-M-RSD-INIT/body_z1_m": 0.485775,
-"canvas_objects/ED-M-RSD-INIT/z_m": 0.3048,
+"canvas_objects/ED-M-RSD-INIT/body_z0_m": 0.4826,
+"canvas_objects/ED-M-RSD-INIT/body_z1_m": 0.663575,
+"canvas_objects/ED-M-RSD-INIT/z_m": 0.4826,
 "canvas_objects/ED-M-SPD/body_z0_m": 0.0,
 "canvas_objects/ED-M-SPD/body_z1_m": 0.1016,
 "canvas_objects/ED-M-SPD/z_m": 0.0,
@@ -2909,14 +2909,14 @@
 "06e5234f5163"
 ],
 "conduits/CD-M-DATA-PORCH/z_start_m": 2.9972,
-"conduits/CD-M-RSD-INIT/z_end_m": 0.3937,
+"conduits/CD-M-RSD-INIT/z_end_m": 0.5715,
 "conduits/CD-M-RSD-INIT/z_m": [
-0.3937,
-0.3937,
+0.5715,
+0.5715,
 2,
-"2f8340a9593c"
+"bf8248e37b07"
 ],
-"conduits/CD-M-RSD-INIT/z_start_m": 0.3937,
+"conduits/CD-M-RSD-INIT/z_start_m": 0.5715,
 "conduits/ED-B-GYM-RC5-DROP/z_end_m": -0.3175,
 "conduits/ED-B-GYM-RC5-DROP/z_m": [
 -2.2703155,
@@ -69443,10 +69443,10 @@
 "595345f0c8a0"
 ],
 "geometry/DNVG0ZFWXE-block/body": [
-0.2794,
-0.511175,
+0.4572,
+0.688975,
 102,
-"a2bc74665b54"
+"089bd5dabc6a"
 ],
 "geometry/DP63F1BTDQ-run/body": [
 -0.22987,
@@ -75875,10 +75875,10 @@
 "f6587581478a"
 ],
 "geometry/NT48FAA2B8-run/body": [
-0.3847338,
-0.4026662,
+0.5625338,
+0.5804662,
 24,
-"3e2aaec5edb6"
+"3452bb2f0462"
 ],
 "geometry/NTBY655GF8/body": [
 2.46445,
@@ -127539,8 +127539,8 @@
 "mount_blocks/MB-ED-M-HP3-DISC/z1_m": 1.336802,
 "mount_blocks/MB-ED-M-IBT/z0_m": -0.2413,
 "mount_blocks/MB-ED-M-IBT/z1_m": -0.139446,
-"mount_blocks/MB-ED-M-RSD-INIT/z0_m": 0.2794,
-"mount_blocks/MB-ED-M-RSD-INIT/z1_m": 0.511175,
+"mount_blocks/MB-ED-M-RSD-INIT/z0_m": 0.4572,
+"mount_blocks/MB-ED-M-RSD-INIT/z1_m": 0.688975,
 "mount_blocks/MF-ED-A-RADON-RC/z0_m": 6.6675,
 "mount_blocks/MF-ED-A-RADON-RC/z1_m": 6.837426,
 "mount_blocks/MF-ED-M-DOORBELL/z0_m": 1.1938,
@@ -129680,8 +129680,8 @@
 "solids/CD-M-DATA-KITCH-TRUNK-RUN/z1_m": 2.8067,
 "solids/CD-M-DATA-PORCH-RUN/z0_m": 2.6416,
 "solids/CD-M-DATA-PORCH-RUN/z1_m": 3.0374844,
-"solids/CD-M-RSD-INIT-RUN/z0_m": 0.3847338,
-"solids/CD-M-RSD-INIT-RUN/z1_m": 0.4026662,
+"solids/CD-M-RSD-INIT-RUN/z0_m": 0.5625338,
+"solids/CD-M-RSD-INIT-RUN/z1_m": 0.5804662,
 "solids/CEIL-RF-HOUSE-1-1/z0_m": 7.6879762,
 "solids/CEIL-RF-HOUSE-1-1/z1_m": 8.855075,
 "solids/CEIL-RM-A-EAST-UNFIN/z0_m": 6.2116012,
@@ -134338,8 +134338,8 @@
 "solids/MB-ED-M-HP3-DISC/z1_m": 1.336802,
 "solids/MB-ED-M-IBT/z0_m": -0.2413,
 "solids/MB-ED-M-IBT/z1_m": -0.139446,
-"solids/MB-ED-M-RSD-INIT/z0_m": 0.2794,
-"solids/MB-ED-M-RSD-INIT/z1_m": 0.511175,
+"solids/MB-ED-M-RSD-INIT/z0_m": 0.4572,
+"solids/MB-ED-M-RSD-INIT/z1_m": 0.688975,
 "solids/MJ-SG-CURB-1/z0_m": -2.7924125,
 "solids/MJ-SG-CURB-1/z1_m": -2.7797125,
 "solids/MJ-SG-E1-STEM-1/z0_m": -2.7797125,
@@ -139333,7 +139333,7 @@
 "wall_penetrations/WP-CD-M-DATA-CAM-CANOPY-W-M-N1/z_m": 1.7526,
 "wall_penetrations/WP-CD-M-DATA-ENTRY-W-M-W1/z_m": -0.1524,
 "wall_penetrations/WP-CD-M-DATA-PORCH-W-M-S1/z_m": 2.69875,
-"wall_penetrations/WP-CD-M-RSD-INIT-W-M-W1C/z_m": 0.3937,
+"wall_penetrations/WP-CD-M-RSD-INIT-W-M-W1C/z_m": 0.5715,
 "wall_penetrations/WP-PR-A-RFG-HP1-W-M-N1/z_m": 0.762,
 "wall_penetrations/WP-PR-B-RFG-HP2-GYM-W-M-S2/z_m": -0.149722,
 "wall_penetrations/WP-PR-M-CW-PORCH-HYD-CU-W-M-S1/z_m": 0.5588,

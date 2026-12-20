@@ -68,19 +68,10 @@ def panel_flats(model: Any, wall: Any, *, bridge_m: float = 0.0,
     block laps). Empty on a wall with no profiled-metal skin.
     """
     profile = panel_profile(model, wall)
-    if profile is None:
+    frame = _datum_frame(model, wall, datums)
+    if profile is None or frame is None:
         return []
-    (ax, ay), (bx, by) = wall.axis
-    length = math.hypot(bx - ax, by - ay)
-    if length <= 0:
-        return []
-    axis_u = ((bx - ax) / length, (by - ay) / length)
-    (ox, oy), (ex, ey) = (datums or layout_datums(model)).get(wall.tag, wall.axis)
-    run = math.hypot(ex - ox, ey - oy)
-    du = ((ex - ox) / run, (ey - oy) / run)
-    # Axis station of datum station t: offset + sign * t.
-    sign = 1.0 if du[0] * axis_u[0] + du[1] * axis_u[1] >= 0 else -1.0
-    offset = (ox - ax) * axis_u[0] + (oy - ay) * axis_u[1]
+    offset, sign, length = frame
     pitch = profile.pitch_m
     pieces = _section_flats(profile, bridge_m)
     lo_t, hi_t = sorted(((0 - offset) * sign, (length - offset) * sign))
@@ -101,6 +92,42 @@ def panel_flats(model: Any, wall: Any, *, bridge_m: float = 0.0,
             merged.append((s0, s1))
     # Not clipped at the wall's ends: the skin runs on across a collinear seam.
     return [(s0, s1) for s0, s1 in merged if s1 > 0 and s0 < length]
+
+
+def _datum_frame(model: Any, wall: Any, datums: dict | None
+                 ) -> tuple[float, float, float] | None:
+    """(offset, sign, wall length): axis station of datum station t is offset + sign * t."""
+    (ax, ay), (bx, by) = wall.axis
+    length = math.hypot(bx - ax, by - ay)
+    if length <= 0:
+        return None
+    axis_u = ((bx - ax) / length, (by - ay) / length)
+    (ox, oy), (ex, ey) = (datums or layout_datums(model)).get(wall.tag, wall.axis)
+    run = math.hypot(ex - ox, ey - oy)
+    du = ((ex - ox) / run, (ey - oy) / run)
+    sign = 1.0 if du[0] * axis_u[0] + du[1] * axis_u[1] >= 0 else -1.0
+    return (ox - ax) * axis_u[0] + (oy - ay) * axis_u[1], sign, length
+
+
+def has_flats(profile: Any) -> bool:
+    """Whether a profile has any flat (a sine-wave corrugated has none)."""
+    return bool(_section_flats(profile, 0.0))
+
+
+def crown_stations(model: Any, wall: Any, lo: float, hi: float) -> list[float]:
+    """The crown centres' axis stations on ``lo..hi``, ascending."""
+    profile = panel_profile(model, wall)
+    frame = _datum_frame(model, wall, None)
+    if profile is None or frame is None:
+        return []
+    offset, sign, _length = frame
+    top = max(d for _s, d in profile.section_points_m)
+    crest = [s for s, d in profile.section_points_m if d >= top - 1e-6]
+    c, pitch = (min(crest) + max(crest)) / 2, profile.pitch_m
+    ts = sorted(((lo - offset) * sign, (hi - offset) * sign))
+    out = [offset + sign * (k * pitch + c)
+           for k in range(math.floor((ts[0] - c) / pitch), math.ceil((ts[1] - c) / pitch) + 1)]
+    return sorted(s for s in out if lo - 1e-6 <= s <= hi + 1e-6)
 
 
 def flat_holding(flats: list[tuple[float, float]], lo: float, hi: float

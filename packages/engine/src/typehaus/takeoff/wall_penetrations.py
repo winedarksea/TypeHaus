@@ -1,7 +1,8 @@
 """``[wall_penetrations]``: the metal-wall kits, off the #142 records, billed by part.
 
 Sleeves, boots and inlets each by product; blocks by the SF of 3/4" sheet they use (a strap
-block is laminated, so its face times its plies); strut by the foot and its spring nuts each;
+block is laminated, so its face times its plies), a block's head closure by the foot and its
+screws each; strut by the foot and its spring nuts each;
 a flat-mounted device by its screws (its butyl ring joins the roll); the panel urethane by the
 tube, butyl by the roll and annulus foam by the can, converted on the standard's own figures.
 Priced keyed on ``product``; a strut row says ``unit = "LF"``, a block row ``unit = "SF"``.
@@ -77,7 +78,12 @@ def wall_penetration_takeoff(model: Any) -> list[dict[str, Any]]:
         if mount.kind == "strap_block":
             row = standard.strap_block
             add("strap block screw", row.screw_ref, tag, row.screws_per_block)
-        bead += mount.width_m + 2 * height if mount.kind == "block" else 0.0  # head + sides
+            continue
+        if mount.head_closure:
+            add("block head closure", mount.head_closure, tag, 1, mount.width_m)
+        if mount.screws:
+            add("block screw", mount.screw_product, tag, len(mount.screws))
+        bead += mount.width_m + (2 * height if mount.sides_bear else 0.0)  # head (+ sides)
     tubes = math.ceil(bead / standard.sealant_bead_per_tube.meters - 1e-9) if bead else 0
     rolls = math.ceil(butyl / standard.butyl_roll_length.meters - 1e-9) if butyl else 0
     cans = math.ceil(annuli / standard.annuli_per_foam_can) if annuli else 0

@@ -6626,6 +6626,11 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "PROD-UNISTRUT-P1000-PG" = { low = 4.25, high = 11.40, unit = "LF" }
 "PROD-UNISTRUT-P1006" = { low = 0.60, high = 1.50 }
 "PROD-SS316-WOOD-SCREW-6" = { low = 1.00, high = 2.50 }
+# Mount-block screws and head closures: estimates, the closures at the [cladding_trim] LF range.
+"PROD-SS316-WOOD-SCREW-3" = { low = 0.60, high = 1.50 }
+"6460800" = { low = 0.45, high = 0.72, unit = "LF" }  # PBR Inside Closure
+"6411499" = { low = 0.45, high = 0.90, unit = "LF" }  # BBD75 Universal Closure
+"corrugated-outside-closure" = { low = 0.45, high = 0.72, unit = "LF" }
 # Flat-mounted devices (decision #155): Aspen Fasteners #14 x 2" Type A 316, $247.67 per 50 (2026-11-27), 20% off at 10+ boxes.
 "PROD-SS316-SEALING-SCREW-14X2" = { low = 3.95, high = 5.00 }
 "PROD-URETHANE-SEALANT" = { low = 9.00, high = 16.00 }

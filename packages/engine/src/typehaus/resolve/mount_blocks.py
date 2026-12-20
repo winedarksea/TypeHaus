@@ -5,13 +5,14 @@ siding maker's mounting block, so the course is not crushed under it).
 
 A device on a profiled-metal cladding face never sits on the bare panel. Its type's
 ``exterior_mount`` picks a 3/4" cellular-PVC block (``MountBlockRow``, ``margin`` larger all
-round, head sealed, bottom open: the feed hole hides behind it) or a vertical strut pair
-(the meter-main and what rides it). A ``block`` device that fits one rigid flat and whose
-screw line lands in a girt course (``FlatMountRow``, decision #155) sits direct on the pan
-instead: butyl under its back, screws into the girt, no block. ``plan_standoff`` is read once
-at placement, so the device stands off (flat: recessed onto the pan) by exactly what is
-derived here. A through-panel pipe strap stands on its
-laminated block (``resolve/strap_blocks.py``), cut parallel to a rake it would reach.
+round, head closed and sealed, bottom open: the feed hole hides behind it; widened to crowns
+on corrugated and screwed to a girt or stud, ``resolve/mount_block_fixing.py``) or a vertical
+strut pair (the meter-main and what rides it). A ``block`` device that fits one rigid flat
+and whose screw line lands in a girt course (``FlatMountRow``, decision #155) sits direct on
+the pan instead: butyl under its back, screws into the girt, no block. ``plan_standoff`` is
+read once at placement, so the device stands off (flat: recessed onto the pan) by exactly
+what is derived here. A through-panel pipe strap stands on its laminated block
+(``resolve/strap_blocks.py``), cut parallel to a rake it would reach.
 """
 
 from __future__ import annotations
@@ -58,6 +59,13 @@ class ResolvedMountBlock:
     #: Strut: each channel's centre station; the channel width.
     channels: tuple[float, ...] = ()
     channel_width_m: float = 0.0
+    #: Block: the panel's closure under its head (None off metal), whether its sides land on
+    #: crowns (and take the bead), its screws as (station, z) and the member they land in.
+    head_closure: str | None = None
+    sides_bear: bool = False
+    screws: tuple[tuple[float, float], ...] = ()
+    screw_product: str | None = None
+    backing: str | None = None
 
     @property
     def width_m(self) -> float:
@@ -251,8 +259,11 @@ def derive_mount_blocks(model: Any) -> None:
             flats.append(_flat_mount(model, wall, obj))
         else:
             blocks.append((plan.row, wall, obj))
-    model.mount_blocks.extend(_merged([_device_block(row, wall, obj)
-                                       for row, wall, obj in blocks]))
+    from typehaus.resolve.mount_block_fixing import fix_block
+
+    rows = {wall.tag: row for row, wall, _obj in blocks}
+    model.mount_blocks.extend(fix_block(model, b, rows[b.wall_tag]) for b in _merged(
+        [_device_block(model, row, wall, obj) for row, wall, obj in blocks]))
     model.mount_blocks.extend(sorted(flats, key=lambda f: f.uid))
     for wall_tag, objs in struts.items():
         model.mount_blocks.extend(_strut_pairs(standard, model.wall(wall_tag), objs))
@@ -266,15 +277,18 @@ def _span(wall: Any, obj: Any) -> tuple[float, float]:
     return min(stations), max(stations)
 
 
-def _device_block(row: Any, wall: Any, obj: Any) -> ResolvedMountBlock:
+def _device_block(model: Any, row: Any, wall: Any, obj: Any) -> ResolvedMountBlock:
+    from typehaus.resolve.mount_block_fixing import crown_span
+
     margin = row.margin.meters
     lo, hi = _span(wall, obj)
+    lo, hi = crown_span(model, wall, lo - margin, hi + margin)
     sign = 1 if obj.attachment_face == "left" else -1
     origin, tangent, normal = wall_face_frame(wall, sign)
     return ResolvedMountBlock(
         uid=f"{obj.uid}-block", tag=f"MB-{obj.tag}", kind="block", wall_tag=wall.tag,
-        storey=wall.storey, holds=(obj.tag,), station_lo_m=lo - margin,
-        station_hi_m=hi + margin, z0_m=obj.body_z0_m - margin, z1_m=obj.body_z1_m + margin,
+        storey=wall.storey, holds=(obj.tag,), station_lo_m=lo,
+        station_hi_m=hi, z0_m=obj.body_z0_m - margin, z1_m=obj.body_z1_m + margin,
         depth_m=row.thickness.meters, origin=origin, tangent=tangent, normal=normal,
         product=row.product_ref, material=row.material_ref)
 

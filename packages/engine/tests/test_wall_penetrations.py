@@ -86,6 +86,27 @@ def test_a_flat_mount_off_its_flat_or_girt_fails(catlin_model_ro):
     assert "girt" in _mount_findings(catlin_model_ro, standard, low, flats)[0].message
 
 
+def test_a_block_is_closed_at_its_head_and_screwed_to_a_girt_or_stud(catlin_model_ro):
+    from typehaus.checks.integrity.wall_penetration_closure import _FlatCache, _mount_findings
+    from typehaus.resolve.mount_blocks import penetration_standard
+
+    blocks = {t: m for m in catlin_model_ro.mount_blocks if m.kind == "block" for t in m.holds}
+    corrugated, batten = blocks["ED-G-EXT-LT-E"], blocks["ED-A-PV-JB"]
+    # Corrugated: whole 2 2/3" pitches, sides on crowns, screws down a stud.
+    assert corrugated.width_m == pytest.approx(2 * 8 / 3 * _IN, abs=1e-4)
+    assert corrugated.sides_bear and corrugated.head_closure == "corrugated-outside-closure"
+    assert corrugated.backing.startswith("stud") and len(corrugated.screws) == 2
+    # Board-and-batten: the Universal Closure, a girt course across the wall seam.
+    assert not batten.sides_bear and batten.head_closure == "6411499"
+    assert batten.backing.startswith("strapping-outer-girt")
+    standard = penetration_standard(catlin_model_ro.plan)
+    flats = _FlatCache(catlin_model_ro, standard.bridgeable_rib_height.meters)
+    loose = replace(corrugated, backing=None, head_closure=None)
+    messages = [f.message for f in _mount_findings(catlin_model_ro, standard, loose, flats)]
+    assert any("closure" in m for m in messages) and any("girt course or stud" in m
+                                                         for m in messages)
+
+
 def test_a_lineset_cover_is_closed_round_its_corners_and_to_the_wall(catlin_model_ro):
     cover = next(s for s in catlin_model_ro.solids if s.tag == "PR-M-RFG-HP3-STAIR-COVER-1")
     run = next(r for r in catlin_model_ro.pipe_runs if r.tag == "PR-M-RFG-HP3-STAIR")
