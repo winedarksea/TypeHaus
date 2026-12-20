@@ -80,7 +80,12 @@ function checkDefaultsAndCascade() {
 }
 
 function checkPresetsAndLinks() {
-  assert(expandRolePreset(ROLE_PRESETS.Structure).includes(REBAR), "Structure turns rebar on");
+  const structure = onlyTrades(expandRolePreset(ROLE_PRESETS.Structure));
+  assert(groupState("walls", structure) === "off", "Structure hides every Walls trade and facet");
+  assert(!structure["framing:sheathing"] && !structure["framing:furring"],
+    "Structure leaves the studs exposed");
+  assert(structure.framing && structure["framing:connector"] && structure.concrete
+    && structure[REBAR] && structure.roofing, "Structure keeps the frame, hardware, pour, rebar and roof");
   assert(!expandRolePreset(ROLE_PRESETS.Site).includes(REBAR),
     "Site keeps the concrete but not the cage");
   const rainscreen = expandRolePreset(ROLE_PRESETS.Rainscreen);

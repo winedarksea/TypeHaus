@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { Solid, Wall } from "../model/types";
 import {
   allVisibleTrades, baseTrade, defaultVisibleTrades, DEFAULT_OFF_KEYS, onlyTrades,
-  primaryTrade, solidTrades, solidVisibilityKeys,
+  expandRolePreset, primaryTrade, ROLE_PRESETS, solidTrades, solidVisibilityKeys,
 } from "../model/tradeVisibility";
 import { RESOLVED_NORDIC_PALETTE } from "../nordic/palette";
 import { ALL_TRADES, type Trade } from "../state/vocabulary";
@@ -95,6 +95,9 @@ export function runTradeRoutingTests() {
   assert(byTrade("siding").every((m) => !m.visible) && byTrade("drywall").every((m) => !m.visible),
     "…and the cladding and board go");
   assert(tradeGroups.siding.visible, "The container itself is never flipped");
+
+  applyTradeVisibility(root, onlyTrades(expandRolePreset(ROLE_PRESETS.Structure)));
+  assert(meshes("siding").every((m) => !m.visible), "Structure exposes the studs behind every wall band");
 
   applyTradeVisibility(root, allVisibleTrades());
   assert(meshes("siding").every((m) => m.visible), "Everything back on");

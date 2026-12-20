@@ -89,8 +89,11 @@
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
-.views-disciplines { margin-top: 12px; border-top: 1px solid var(--chrome-hairline); }
+.views-disciplines { margin-top: 12px; border-block: 1px solid var(--chrome-hairline); }
+.views-expander { width: 100%; margin: 0; padding-inline: 0; }
+.views-expander .chev { width: 16px; color: var(--line); }
 .views-expander-summary {
+  font-variant-numeric: tabular-nums;
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;

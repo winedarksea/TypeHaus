@@ -34,6 +34,11 @@ function chipKeys(trades: readonly Trade[]): VisibilityKey[] {
     .flatMap(visibilityKeysOf);
 }
 
+// Count each switchable item once. The separate Flashing shortcut spans several groups.
+const DISCIPLINE_GROUPS = TRADE_GROUPS.map((group) => ({ ...group, chips: chipKeys(group.trades) }))
+  .filter(({ chips }) => chips.length > 0);
+const DISCIPLINE_CHIPS = DISCIPLINE_GROUPS.flatMap(({ chips }) => chips);
+
 export function DisciplinesGrid({ viewMode }: { viewMode: "2d" | "split" | "3d" }) {
   const visibleTrades = useStore((s) => s.visibleTrades);
   const setTradeVisible = useStore((s) => s.setTradeVisible);
@@ -41,8 +46,7 @@ export function DisciplinesGrid({ viewMode }: { viewMode: "2d" | "split" | "3d" 
   const showOnlyTrades = useStore((s) => s.showOnlyTrades);
   const setViewMode = useStore((s) => s.setViewMode);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
-  // The rows are a refinement, not the first thing a reader needs: presets and saved views
-  // come first, and the per-trade rows open on demand.
+  // Keep the level checkboxes in reach until someone needs individual trades.
   const [rowsOpen, setRowsOpen] = useState(false);
   const flashingState = visibilityState(FLASHING_FACETS, visibleTrades);
 
@@ -58,7 +62,9 @@ export function DisciplinesGrid({ viewMode }: { viewMode: "2d" | "split" | "3d" 
         onClick={() => setRowsOpen(!rowsOpen)}>
         <Icon name={rowsOpen ? "chevron-down" : "chevron-right"} size={16} className="chev" />
         <span className="drawer-section-title">Disciplines</span>
-        <span className="views-expander-summary">{visibilitySummary(visibleTrades)}</span>
+        <span className="views-expander-summary">
+          {DISCIPLINE_CHIPS.filter((key) => visibleTrades[key]).length} of {DISCIPLINE_CHIPS.length} visible
+        </span>
       </button>
       {rowsOpen && <>
       <div className={`trade-chip${flashingState === "off" ? "" : " on"}`}>
@@ -76,9 +82,8 @@ export function DisciplinesGrid({ viewMode }: { viewMode: "2d" | "split" | "3d" 
           surfaces, the site sheet, finish floors) is marked rather than left to look broken
           when its checkbox does nothing on the plan side. */}
       <div className="trade-groups">
-        {TRADE_GROUPS.map((group) => {
-          const chips = chipKeys(group.trades);
-          if (chips.length === 0) return null;
+        {DISCIPLINE_GROUPS.map((group) => {
+          const { chips } = group;
           const state = groupState(group.id, visibleTrades);
           const on = chips.filter((key) => visibleTrades[key]).length;
           const open = expanded.has(group.id);
@@ -87,8 +92,9 @@ export function DisciplinesGrid({ viewMode }: { viewMode: "2d" | "split" | "3d" 
             <div key={group.id} className={`trade-group${state === "off" ? "" : " on"}`}>
               <div className="trade-chip trade-group-header"
                 title={planOnly3D ? `${group.label} — drawn in 3D only` : group.label}>
+                {/* Match groupState and the command palette, including Site's unlisted general trade. */}
                 <TriStateCheckbox state={state} label={group.label}
-                  onChange={(checked) => setTradesVisible(chips, checked)} />
+                  onChange={(checked) => setTradesVisible(group.trades.flatMap(visibilityKeysOf), checked)} />
                 <span className="trade-group-label" onClick={() => toggleExpanded(group.id)}>
                   {group.label}
                 </span>
@@ -161,7 +167,9 @@ export function RolePresets() {
             className={`seg-btn${roleMatches(role, visibleTrades) ? " active" : ""}`}
             aria-pressed={roleMatches(role, visibleTrades)}
             onClick={() => showOnlyTrades(expandRolePreset(ROLE_PRESETS[role]))}
-            title={`Show only ${role} trades`}
+            title={role === "Structure"
+              ? "Show the structural skeleton with framing, concrete, masonry and roofing"
+              : `Show only ${role} trades`}
           >
             {role}
           </button>

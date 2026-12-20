@@ -138,7 +138,9 @@ export function expandRolePreset(preset: RolePreset): VisibilityKey[] {
 export const ROLE_PRESETS: Record<string, RolePreset> = {
   Architecture: { groups: ["walls", "openings", "finishes", "roof", "furniture"],
     trades: ["stairs"] },
-  Structure: { groups: ["structure", "concrete_masonry"], trades: ["roofing"] },
+  // These sheets belong to Framing and would cover the studs even with Walls off.
+  Structure: { groups: ["structure", "concrete_masonry"], trades: ["roofing"],
+    exclude: ["framing:furring", "framing:sheathing"] },
   // Drainage sits in both MEP and Site: it is a service run an MEP reviewer sizes, and the
   // half of it that matters on site is read against the grade sheet.
   MEP: { groups: ["plumbing", "electrical", "mechanical"], trades: ["drainage"] },

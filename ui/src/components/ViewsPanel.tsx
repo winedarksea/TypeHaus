@@ -197,8 +197,6 @@ export function ViewsPanel() {
     hiddenLevels.length > 0 && `${hiddenLevels.length} hidden in 3D`,
   ].filter(Boolean).join(" · ");
 
-  // Order (plans/frontend-design-review.md, Visual direction): what you came to pick first —
-  // saved views and role presets — then the plan overlays, then the trade rows on demand.
   return (
     <aside className="views-panel" ref={panelRef}>
       <div className="drawer-header">
@@ -206,6 +204,37 @@ export function ViewsPanel() {
         <button className="btn icon-btn" onClick={() => setActivePanel(null)} title="Close views"><Icon name="close" /></button>
       </div>
       <p className="views-summary" role="status">{summary}</p>
+
+      <RolePresets />
+      <DisciplinesGrid viewMode={viewMode} />
+
+      {/* Any subset, unlike the plan's level selector, which picks the one level drawn. */}
+      <h3>Levels in 3D</h3>
+      <div className="trade-grid">
+        {[...levelsOf(model)].sort((a, b) => a.elevation_m - b.elevation_m).map((l) => {
+          const on = !hiddenLevels.includes(l.key);
+          return (
+            <label key={l.key} className={`trade-chip${on ? " on" : ""}`}>
+              <input type="checkbox" checked={on} onChange={() => toggleHiddenLevel(l.key)} />
+              {levelName(l.key)}
+            </label>
+          );
+        })}
+      </div>
+      <div className="muted views-hint">Checked levels are visible in 3D.</div>
+
+      <PlanOverlayControls model={model} />
+
+      <h3>Labels</h3>
+      <div className="seg-row">
+        {(["all", "hover", "off"] as LabelMode[]).map((m) => (
+          <button key={m} className={`seg-btn${labelMode === m ? " active" : ""}`}
+            onClick={() => setLabelMode(m)} title={LABEL_MODE_HINT[m]}>
+            {LABEL_MODE_NAME[m]}
+          </button>
+        ))}
+      </div>
+      <div className="muted views-hint">{LABEL_MODE_HINT[labelMode]}</div>
 
       <h3>Saved views</h3>
       <div style={{ display: "flex", gap: 6 }}>
@@ -231,23 +260,6 @@ export function ViewsPanel() {
         </div>
       )}
 
-      <RolePresets />
-
-      <PlanOverlayControls model={model} />
-
-      <DisciplinesGrid viewMode={viewMode} />
-
-      <h3>Labels</h3>
-      <div className="seg-row">
-        {(["all", "hover", "off"] as LabelMode[]).map((m) => (
-          <button key={m} className={`seg-btn${labelMode === m ? " active" : ""}`}
-            onClick={() => setLabelMode(m)} title={LABEL_MODE_HINT[m]}>
-            {LABEL_MODE_NAME[m]}
-          </button>
-        ))}
-      </div>
-      <div className="muted views-hint">{LABEL_MODE_HINT[labelMode]}</div>
-
       {/* Relocated from the topbar (Phase 11): the workspace only re-emphasizes panels, which
           is a view-recipe concern, not a top-level mode; the assembly and BOM readers open
           separately. */}
@@ -261,21 +273,6 @@ export function ViewsPanel() {
         ))}
       </div>
       <div className="muted views-hint">{WORKSPACE_HINT[workspace]}</div>
-
-      {/* Any subset, unlike the plan's level selector, which picks the one level drawn. */}
-      <h3>Levels in 3D</h3>
-      <div className="trade-grid">
-        {[...levelsOf(model)].sort((a, b) => a.elevation_m - b.elevation_m).map((l) => {
-          const on = !hiddenLevels.includes(l.key);
-          return (
-            <label key={l.key} className={`trade-chip${on ? " on" : ""}`}>
-              <input type="checkbox" checked={on} onChange={() => toggleHiddenLevel(l.key)} />
-              {l.key}
-            </label>
-          );
-        })}
-      </div>
-      <div className="muted views-hint">Hides every element filed on that level's storeys.</div>
 
       <h3>3D shading</h3>
       <div className="seg-row">
