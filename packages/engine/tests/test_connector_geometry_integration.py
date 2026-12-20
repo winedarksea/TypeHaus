@@ -12,6 +12,7 @@ from typehaus.joints.model import marker_uid
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.fasteners import fastener_mesh
 from typehaus.resolve.connector_geometry.placement import ConnectorPlacementIndex, _onto_face
+from typehaus.resolve.connector_geometry.tie_frames import framing_face
 
 SIMPSON_PREFIXES = ("LUS", "IUS", "LSSR", "LSC", "THA", "HU", "HHUS", "H2.5", "H10",
                     "ABU", "CBSTQ", "CCQ", "PC", "AC", "ACE", "HL", "L50", "STHD",
@@ -167,7 +168,11 @@ def test_derived_lateral_plates_are_on_the_sill_face(catlin_model_ro):
         solid = solids[marker_uid(joint.key)]
         offsets = [sum((p[i] - joint.point[i]) * outward[i] for i in range(2))
                    for p in solid.body_mesh.positions]
-        assert max(offsets) == pytest.approx(-width / 2), solid.tag
+        wall = catlin_model_ro.wall(joint.members[0])
+        face = framing_face(wall, (*outward, 0.0)) if wall is not None else None
+        expected = (-width / 2 if face is None
+                    else face - sum(joint.point[i] * outward[i] for i in range(2)))
+        assert max(offsets) == pytest.approx(expected), solid.tag
         tested += 1
     assert tested > 100
 

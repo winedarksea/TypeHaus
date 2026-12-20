@@ -28331,10 +28331,10 @@
 "6bdb6e0f48da"
 ],
 "geometry/CGRF01AAAA::framing/member:truss-012-outlooker-000": [
-2.107188,
-2.196088,
+2.113538,
+2.202438,
 8,
-"423c8e6390d0"
+"701f2ae1b2d2"
 ],
 "geometry/CGRF01AAAA::framing/member:truss-012-outlooker-001": [
 2.310388,
@@ -28415,10 +28415,10 @@
 "2e36bdbf31ed"
 ],
 "geometry/CGRF01AAAA::framing/member:truss-012-outlooker-014": [
-2.107188,
-2.196088,
+2.113538,
+2.202438,
 8,
-"423c8e6390d0"
+"701f2ae1b2d2"
 ],
 "geometry/CGS501AAAA-capillary-break/body": [
 -1.079754,
@@ -98784,10 +98784,10 @@
 "712f2ec00a5c"
 ],
 "member/CGRF01AAAA/truss-012-outlooker-000": [
-2.107188,
-2.196088,
+2.113538,
+2.202438,
 2,
-"93798d9e3840"
+"76cb137c6100"
 ],
 "member/CGRF01AAAA/truss-012-outlooker-001": [
 2.310388,
@@ -98868,10 +98868,10 @@
 "ed495fc52ea6"
 ],
 "member/CGRF01AAAA/truss-012-outlooker-014": [
-2.107188,
-2.196088,
+2.113538,
+2.202438,
 2,
-"93798d9e3840"
+"76cb137c6100"
 ],
 "member/CGW101AAAA/W-G-S-closure-0-cladding": [
 2.2352,

@@ -64,16 +64,16 @@ ROOFS = [
          )),
 ]
 
-# DM-S: the overframed attic dormer (decision 168): a cold 2x6 rafter gable on its cheeks,
+# DM-S: the overframed attic dormer (decision 168): a cold 2x6 rafter gable on its cheeks (fascia 1x8: it covers the 12:12 plumb tail cut),
 # ridge N-S, its planes stopping at RF-MAIN's valleys; the trusses under it run unbroken.
 ROOFS_DORMER = [
     Roof(uid="Z3327NGGNR", tag="RF-DM-S", form=RoofForm.GABLE, pitch=Pitch(12, 12),
          bearing_refs=("W-DM-W", "W-DM-E"), assembly="DORMER_ROOF_2X6_COLD", overhang=inch(12),
          ridge_direction="y", ridge_seat="board",
          eave_trim=EaveTrim(
-             fascia=(FasciaBoard(material="spf", thickness=inch(1.5), depth=inch(5.5)),
+             fascia=(FasciaBoard(material="spf", thickness=inch(1.5), depth=inch(7.25)),
                      FasciaBoard(material="aluminum-coil-prefinished", thickness=inch(0.019),
-                                 depth=inch(6))),
+                                 depth=inch(8))),
              soffit_material="vinyl-soffit-vented", soffit_thickness=inch(0.25),
              soffit_vented=True,
              drip_edge=EaveDripEdge(material="aluminum-coil-prefinished")),

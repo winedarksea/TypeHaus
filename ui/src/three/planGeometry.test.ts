@@ -15,6 +15,7 @@ import {
 } from "./planGeometry";
 import { applyStandingSeamWallUv, SEAM_PAN_WIDTH_M } from "./materials";
 import { RESOLVED_NORDIC_PALETTE } from "../nordic/palette";
+import { TAIL_SETBACK_M } from "./roofTruss";
 import { buildWindowStool } from "./builders/millwork";
 
 const PALETTE = RESOLVED_NORDIC_PALETTE.light;
@@ -310,10 +311,11 @@ function checkMemberVerticalExtents() {
   // The regression this pins: the top chords were placed a quarter-span OUTSIDE the truss
   // and inverted, so the drawing was a bottom chord with two chords flying off the eaves
   // and no apex at all — and a bounds check on y alone could not see it. The run is the
-  // span plus the two eave tails, and nothing may reach past them.
+  // span plus the two eave tails (each drawn short of the fascia), and nothing past them.
   const run = Math.max(fink.max.x - fink.min.x, fink.max.z - fink.min.z);
   const corner = roofChord;  // a raking box's corner reaches a little past its own end
-  if (run < roofSpan + 2 * tail - 1e-6 || run > roofSpan + 2 * tail + corner) {
+  const drawnTail = tail - TAIL_SETBACK_M;
+  if (run < roofSpan + 2 * drawnTail - 1e-6 || run > roofSpan + 2 * tail + corner) {
     throw new Error(`A truss runs its span plus both eave tails, drew ${run}m`);
   }
   disposeGroup(roofTruss);

@@ -37,6 +37,7 @@ const GABLE_STUD_SPACING_M = 16 * 0.0254;
 const MIN_GABLE_STUD_M = 1.5 * 0.0254;
 
 const UP = new THREE.Vector3(0, 1, 0);
+export const TAIL_SETBACK_M = 0.06;
 const _matrix = new THREE.Matrix4();
 const _color = new THREE.Color();
 
@@ -105,8 +106,11 @@ export function buildRoofTrusses(group: THREE.Group, members: Member[], center: 
     push([0, chord / 2], [span, chord / 2], chord);
     // Top chords, each from its eave tail up to the apex. The tails are the truss's own
     // overhang — what the fascia and the soffit land on.
-    const tailLo = m.truss?.tail_lo_m ?? 0;
-    const tailHi = m.truss?.tail_hi_m ?? 0;
+    // The tail's square end stops behind the fascia board (1-1/2") and its slope corner, so
+    // it never pokes through the wrap's face.
+    const setback = (tail: number) => (tail > TAIL_SETBACK_M ? tail - TAIL_SETBACK_M : tail);
+    const tailLo = setback(m.truss?.tail_lo_m ?? 0);
+    const tailHi = setback(m.truss?.tail_hi_m ?? 0);
     push([-tailLo, topChordZ(-tailLo)], [span / 2, peakZ], chord);
     push([span / 2, peakZ], [span + tailHi, topChordZ(span + tailHi)], chord);
 

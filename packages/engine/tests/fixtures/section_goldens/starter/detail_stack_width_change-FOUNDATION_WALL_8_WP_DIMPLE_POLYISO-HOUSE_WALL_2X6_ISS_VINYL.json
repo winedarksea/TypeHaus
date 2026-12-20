@@ -698,7 +698,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#e6e2d6"
+      "fill": "#f2f2ee"
     },
     {
       "space": "model",
@@ -2737,7 +2737,7 @@
       "layer": "A-DETL-CMPT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#e6e2d6"
+      "fill": "#f2f2ee"
     },
     {
       "space": "paper",

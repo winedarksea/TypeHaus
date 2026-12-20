@@ -215,3 +215,37 @@ export function applyStandingSeamRoofUv(
   }
   geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 }
+
+/**
+ * Shingle courses: `u` along the eave, `v` true slope distance up from the eave, both in tile
+ * units of `tileM` ([across, up]). Both planes of a gable start at their own eave, so the
+ * courses run parallel to it and meet at the ridge.
+ */
+export function applyShingleRoofUv(
+  geometry: THREE.BufferGeometry,
+  roof: Roof,
+  center: PlanCenter,
+  tileM: readonly [number, number],
+): void {
+  const xs = roof.footprint.map((p) => p[0]);
+  const ys = roof.footprint.map((p) => p[1]);
+  const alongRidgeIsX = roof.ridge_direction === "x";
+  const low = alongRidgeIsX ? Math.min(...ys) : Math.min(...xs);
+  const high = alongRidgeIsX ? Math.max(...ys) : Math.max(...xs);
+  const ridgeCoordinate = roof.form === "shed" ? high : (low + high) / 2;
+  const run = roof.form === "shed" ? high - low : (high - low) / 2;
+  const eaveSlope = Math.hypot(run, roof.ridge_z_m - roof.eave_z_m);
+  const positions = geometry.getAttribute("position");
+  const uv = new Float32Array(positions.count * 2);
+  for (let index = 0; index < positions.count; index++) {
+    const [planX, planY] = projectScenePointToPlan(
+      positions.getX(index), positions.getZ(index), center,
+    );
+    const alongRidge = alongRidgeIsX ? planX : planY;
+    const downSlope = (alongRidgeIsX ? planY : planX) - ridgeCoordinate;
+    const fromRidge = Math.hypot(downSlope, positions.getY(index) - roof.ridge_z_m);
+    uv[index * 2] = alongRidge / tileM[0];
+    uv[index * 2 + 1] = (eaveSlope - fromRidge) / tileM[1];
+  }
+  geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+}

@@ -395,7 +395,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#e6e2d6"
+      "fill": "#f2f2ee"
     },
     {
       "space": "model",
@@ -760,7 +760,7 @@
       "layer": "A-WALL-PATT",
       "uid": "XBT0MMXD86",
       "material": "asphalt-shingle",
-      "fill": "#6d6a66"
+      "fill": "#4a4b4d"
     },
     {
       "space": "model",
@@ -1074,7 +1074,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#e6e2d6"
+      "fill": "#f2f2ee"
     },
     {
       "space": "model",
@@ -1472,7 +1472,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-soffit-vented",
-      "fill": "#eeeae0"
+      "fill": "#f2f2ee"
     },
     {
       "space": "model",
@@ -2798,7 +2798,7 @@
       "layer": "A-DETL-CMPT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#e6e2d6"
+      "fill": "#f2f2ee"
     },
     {
       "space": "paper",
@@ -3088,7 +3088,7 @@
       "layer": "A-DETL-CMPT",
       "uid": null,
       "material": "asphalt-shingle",
-      "fill": "#6d6a66"
+      "fill": "#4a4b4d"
     },
     {
       "space": "paper",

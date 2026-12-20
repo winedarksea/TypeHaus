@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { createFloorDeckGeometry } from "../floorDeckGeometry";
 import { createSurfaceMeshGeometry } from "../surfaceMesh";
 import { createProfiledMetalSkinMaterial } from "../boardBattenMaterial";
+import { createShingleMaterial, isLaminatedShingleFinish, shingleTileM } from "../shingleMaterial";
 import { applySprayFoamUv, createSprayFoamMaterial, isSprayFoamFinish } from "../sprayFoamMaterial";
 import { soffitPanelGeometry } from "./soffitPanels";
 import type {
@@ -41,7 +42,7 @@ import {
   type ProjectVertex,
 } from "../planGeometry";
 import {
-  aboveStructureLayers, applyStandingSeamRoofUv, boundaryEdges, layerInsetRect, roofOffsetter,
+  aboveStructureLayers, applyShingleRoofUv, applyStandingSeamRoofUv, boundaryEdges, layerInsetRect, roofOffsetter,
   roofPlaneTriangles,
 } from "../roofGeometry";
 import { assemblyFaceMaterial } from "../../model/solidLabels";
@@ -549,6 +550,7 @@ export function buildRoof(parent: THREE.Group, roof: Roof, center: PlanCenter,
       : null;
     const seam = seamProfile !== null;
     const foam = isSprayFoamFinish(roofAppearance?.finish);
+    const shingle = layer.function === "cladding" && isLaminatedShingleFinish(roofAppearance?.finish);
     const roofPaint = finishBaseColor(roofAppearance?.finish);
     // World-scaled UVs, applied to the geometry below: a roof plane carries none of its own
     // (`createProjectedSurfaceGeometry` sets position and normal only), which is why the
@@ -557,6 +559,7 @@ export function buildRoof(parent: THREE.Group, roof: Roof, center: PlanCenter,
       ? createStandingSeamMaterial(mode, [1, 1],
         roofPaint ? new THREE.Color(roofPaint).getHex() : 0xE8E8E2, true, seamProfile)
       : foam ? createSprayFoamMaterial(mode, materialColor(layer.material, palette, catalog?.materials))
+      : shingle ? createShingleMaterial(mode, materialColor(layer.material, palette, catalog?.materials))
       : standardMaterial(new THREE.Color(materialColor(layer.material, palette, catalog?.materials)), mode, {
         roughness: mode === "nordic" ? NORDIC_ROUGHNESS.matte : 1,
         side: THREE.DoubleSide,
@@ -564,7 +567,8 @@ export function buildRoof(parent: THREE.Group, roof: Roof, center: PlanCenter,
     if (foam) {
       applySprayFoamUv(geo, center);
       mat.side = THREE.DoubleSide;
-    } else if (seam) applyStandingSeamRoofUv(geo, roof, center, seamProfile);
+    } else if (shingle) applyShingleRoofUv(geo, roof, center, shingleTileM);
+    else if (seam) applyStandingSeamRoofUv(geo, roof, center, seamProfile);
     const mesh = makeSurfaceMesh(geo, mat);
     // Through `layerTrades` rather than used raw, so the roof's own sheathing deck takes the
     // framing FACET the wall's does. Without that the deck and the rafter band sat on the

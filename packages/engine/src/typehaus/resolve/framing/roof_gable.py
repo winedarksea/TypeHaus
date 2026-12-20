@@ -320,7 +320,7 @@ def gable_end_members(layout: TrussLayout, index: int, key: str) -> tuple[Framed
     members: list[FramedMember] = [_drop_truss(layout, pos, key, drop)]
     if overhang > _FLUSH_RAKE_TOLERANCE_M:
         members.extend(_outlookers(layout, pos, key, rake_edge, drop, outward))
-        members.extend(_barge_rafters(layout, key, rake_edge))
+        members.extend(_barge_rafters(layout, key, rake_edge, outward))
     return tuple(members)
 
 
@@ -345,6 +345,10 @@ def _outlookers(
     spans = [layout.foot_lo + step * spacing for step in range(count + 1)]
     if spans[-1] < layout.foot_hi - 1e-9:
         spans.append(layout.foot_hi)
+    # The end outlookers sit inside the eave line, their outer faces on it.
+    half = cross_section(OUTLOOKER_PROFILE).width_m / 2.0
+    spans[0] += half
+    spans[-1] -= half
     members: list[FramedMember] = []
     for step, span in enumerate(spans):
         top = layout.plane_z(span)
@@ -357,9 +361,16 @@ def _outlookers(
     return tuple(members)
 
 
-def _barge_rafters(layout: TrussLayout, key: str, rake_edge: float) -> tuple[FramedMember, ...]:
-    """The sloped rake member at the overhang edge that the rake fascia lands on."""
-    depth = cross_section(BARGE_RAFTER_PROFILE).depth_m
+def _barge_rafters(
+    layout: TrussLayout, key: str, rake_edge: float, outward: float
+) -> tuple[FramedMember, ...]:
+    """The sloped rake member at the overhang edge that the rake fascia lands on.
+
+    Its outer face is the deck edge, so it stays under the deck and behind the fascia wrap.
+    """
+    section = cross_section(BARGE_RAFTER_PROFILE)
+    depth = section.depth_m
+    rake_edge -= outward * section.width_m / 2.0
     apex = layout.plan_pt(rake_edge, layout.span_mid)
     rise = layout.ridge_z_m - layout.eave_z_m
     return tuple(FramedMember(

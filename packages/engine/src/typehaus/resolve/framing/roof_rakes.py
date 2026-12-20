@@ -48,6 +48,7 @@ def rafter_rakes(roof: ResolvedRoof, rafters: tuple[FramedMember, ...]
     feet = [p[span] for p in roof.footprint]
     foot_lo, foot_hi = min(feet), max(feet)
     drop = cross_section(OUTLOOKER_PROFILE).depth_m
+    lookout_w = cross_section(OUTLOOKER_PROFILE).width_m
     width = cross_section(rafters[0].profile).width_m
     dropped: set[float] = set()
     extra: list[FramedMember] = []
@@ -66,19 +67,24 @@ def rafter_rakes(roof: ResolvedRoof, rafters: tuple[FramedMember, ...]
         steps = [foot_lo + i * OUTLOOKER_SPACING.meters for i in range(count + 1)]
         if steps[-1] < foot_hi - 1e-9:
             steps.append(foot_hi)
+        # The end outlookers sit inside the eave line, their outer faces on it.
+        steps[0] += lookout_w / 2.0
+        steps[-1] -= lookout_w / 2.0
         for i, s in enumerate(steps):
             top = roof_height_at(roof, pt(rake, s))
             extra.append(FramedMember(
                 roof.uid, f"rake-{side}-outlooker-{i:03d}", "outlooker", OUTLOOKER_PROFILE,
                 pt(back, s), pt(rake, s), top - drop, top, abs(rake - back),
                 connection="rake:outlooker-over-dropped-end-rafter"))
-        depth = cross_section(BARGE_RAFTER_PROFILE).depth_m
+        barge = cross_section(BARGE_RAFTER_PROFILE)
+        depth = barge.depth_m
+        edge = rake - outward * barge.width_m / 2.0  # outer face on the deck edge, under the deck
         mid = (foot_lo + foot_hi) / 2.0
         eave, ridge = roof_height_at(roof, pt(rake, foot_lo)), roof_height_at(roof, pt(rake, mid))
         for name, foot in (("lo", foot_lo), ("hi", foot_hi)):
             extra.append(FramedMember(
                 roof.uid, f"rake-{side}-barge-{name}", "barge_rafter", BARGE_RAFTER_PROFILE,
-                pt(rake, foot), pt(rake, mid), eave - depth, eave,
+                pt(edge, foot), pt(edge, mid), eave - depth, eave,
                 math.hypot(mid - foot, ridge - eave),
                 z0_end_m=ridge - depth, z1_end_m=ridge))
     out = tuple(_drop_top(r, drop) if r.category == "rafter" and r.p0[along] in dropped else r

@@ -6,6 +6,7 @@
 // raked top of a gable or ToRoof wall) rather than a straight extrusion of a resolved polygon.
 import * as THREE from "three";
 import { applySprayFoamUv, createSprayFoamMaterial, isSprayFoamFinish } from "../sprayFoamMaterial";
+import { applyLapSidingUv, createLapSidingMaterial, isLapSidingFinish } from "../lapSidingMaterial";
 import { createSurfaceMeshGeometry } from "../surfaceMesh";
 import { layerTrades, layerVisibilityKeys, primaryTrade, wallTrades } from "../../model/tradeVisibility";
 import type { Layer, MaterialSpec, Opening, Wall } from "../../model/types";
@@ -134,7 +135,9 @@ export function buildWall(
     // Mirrors the declared-finish branch in emit/gltf/palette.py::_material_finish_color.
     const foam = isSprayFoamFinish(appearance?.finish);
     const seamPaint = finishBaseColor(appearance?.finish);
-    const mat = seam
+    const lapMat = !seam && ly.function === "cladding" && isLapSidingFinish(appearance?.finish)
+      ? createLapSidingMaterial(mode, materialColor(ly.material, palette, materials)) : null;
+    const mat = lapMat ?? (seam
       ? ly.surface_mesh
         ? createProfiledMetalSkinMaterial(mode,
           seamPaint ? new THREE.Color(seamPaint).getHex() : 0xE8E8E2)
@@ -156,7 +159,7 @@ export function buildWall(
           // letting slope bias paint over timber projecting beyond the wall.
           : standardMaterial(new THREE.Color(materialColor(ly.material, palette, materials)), mode,
             appearance?.coating ? WALL_COATING_POLYGON_OFFSET
-              : ly.function === "finish" ? WALL_FINISH_POLYGON_OFFSET : {});
+              : ly.function === "finish" ? WALL_FINISH_POLYGON_OFFSET : {}));
     mats.push(mat);
     // A banded layer (`Layer.extent`, or one region of a split row via `Layer.slot`) covers
     // only part of the wall's height, and BOTH geometry paths have to honour that. Clamping
@@ -187,7 +190,8 @@ export function buildWall(
       if (!geo) continue;
       // The line, not the wall: the pan module belongs to the facade, and the outriggers it
       // clips to are laid out on that same line (resolve/framing/furring.py).
-      if (foam) applySprayFoamUv(geo, center);
+      if (lapMat) applyLapSidingUv(geo, w.axis, center, w.z0_m);
+      else if (foam) applySprayFoamUv(geo, center);
       else if (seam) applyStandingSeamWallUv(geo, w.layout_axis ?? w.axis, center, seamProfile ?? SEAM_PROFILE);
       else if (wash) {
         // The mottle belongs to the WALL, not to the triangle: without world-scaled UVs a tall
