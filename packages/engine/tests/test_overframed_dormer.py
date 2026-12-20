@@ -142,3 +142,15 @@ def test_truss_order_carries_the_dormer(ctx) -> None:
 
     block = "\n".join(truss_criteria_block(ctx.model, ctx.preferences))
     assert "DM-W OVERFRAMED ON truss-004..truss-007" in block
+
+
+def test_a_dormer_ridge_over_the_host_ridge_fails(ctx, monkeypatch) -> None:
+    from dataclasses import replace
+
+    host, own = _roof(ctx, "RF-MAIN"), _roof(ctx, "RF-DM")
+    roofs = [replace(own, ridge_z_m=host.ridge_z_m + 0.1) if r is own else r
+             for r in ctx.model.roofs]
+    monkeypatch.setattr(ctx.model, "roofs", roofs)
+    (found,) = [f for f in run_checks(ctx, only=("integrity.dormer",)).findings
+                if "DM-W" in f.element_tags]
+    assert found.result == Result.FAIL and "runs over the host ridge" in found.message

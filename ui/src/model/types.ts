@@ -321,6 +321,8 @@ export interface Wall {
   // body and its framing share a base, so z0_m is the datum. Every sill is measured from
   // `baseRefZ(wall)`, never from z0_m — mirrors ResolvedWall.base_ref_z_m.
   plate_base_z_m: number | null;
+  // An overframed dormer's wall, on the roof deck over the ceiling: no floor plan draws it.
+  on_roof_deck?: boolean;
   // The mirror at the top: where the double top plate stops when the wall body grew up
   // through the joist band (→ resolve/platform.py::extend_walls_to_platform). The band
   // between this and z1_m is rim board and joists, not wall. null = the wall body and its

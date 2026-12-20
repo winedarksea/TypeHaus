@@ -1,0 +1,3225 @@
+{
+  "name": "detail-D-wall_roof-HOUSE_ROOF_TRUSS_VENTED-75157f",
+  "units": "in",
+  "nodes": [
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.51,
+          178.09744094488187
+        ],
+        [
+          6.010000000000001,
+          178.09744094488187
+        ],
+        [
+          6.010000000000001,
+          207.62499999999997
+        ],
+        [
+          5.51,
+          207.62499999999997
+        ]
+      ],
+      "layer": "A-WALL-FINI",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W201AAAAAA",
+      "tag": "W-201/gwb-int"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          5.51,
+          178.09744094488187
+        ],
+        [
+          6.010000000000001,
+          178.09744094488187
+        ],
+        [
+          6.010000000000001,
+          207.62499999999997
+        ],
+        [
+          5.51,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "gypsum",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.5,
+          178.09744094488187
+        ],
+        [
+          5.51,
+          178.09744094488187
+        ],
+        [
+          5.51,
+          207.62499999999997
+        ],
+        [
+          5.5,
+          207.62499999999997
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W201AAAAAA",
+      "tag": "W-201/smart-vr"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          5.5,
+          178.09744094488187
+        ],
+        [
+          5.51,
+          178.09744094488187
+        ],
+        [
+          5.51,
+          207.62499999999997
+        ],
+        [
+          5.5,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "intello-plus",
+      "fill": "#d8e4ea"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          178.09744094488187
+        ],
+        [
+          5.5,
+          178.09744094488187
+        ],
+        [
+          5.5,
+          207.62499999999997
+        ],
+        [
+          0.0,
+          207.62499999999997
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W201AAAAAA",
+      "tag": "W-201/stud"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          178.09744094488187
+        ],
+        [
+          5.5,
+          178.09744094488187
+        ],
+        [
+          5.5,
+          207.62499999999997
+        ],
+        [
+          0.0,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.5,
+          178.09744094488187
+        ],
+        [
+          0.0,
+          178.09744094488187
+        ],
+        [
+          0.0,
+          207.62499999999997
+        ],
+        [
+          -0.5,
+          207.62499999999997
+        ]
+      ],
+      "layer": "A-WALL-INSU",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W201AAAAAA",
+      "tag": "W-201/zip-r-foam"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -0.5,
+          178.09744094488187
+        ],
+        [
+          0.0,
+          178.09744094488187
+        ],
+        [
+          0.0,
+          207.62499999999997
+        ],
+        [
+          -0.5,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "rigid",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "zip-r3-foam",
+      "fill": "#e8d64f"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.9375,
+          178.09744094488187
+        ],
+        [
+          -0.5,
+          178.09744094488187
+        ],
+        [
+          -0.5,
+          207.62499999999997
+        ],
+        [
+          -0.9375,
+          207.62499999999997
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W201AAAAAA",
+      "tag": "W-201/zip"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -0.9375,
+          178.09744094488187
+        ],
+        [
+          -0.5,
+          178.09744094488187
+        ],
+        [
+          -0.5,
+          207.62499999999997
+        ],
+        [
+          -0.9375,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "zip-sheathing"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -1.6415,
+          178.09744094488187
+        ],
+        [
+          -0.9375,
+          178.09744094488187
+        ],
+        [
+          -0.9375,
+          207.62499999999997
+        ],
+        [
+          -1.6415,
+          207.62499999999997
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W201AAAAAA",
+      "tag": "W-201/siding-airspace"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -1.6415,
+          178.09744094488187
+        ],
+        [
+          -0.9375,
+          178.09744094488187
+        ],
+        [
+          -0.9375,
+          207.62499999999997
+        ],
+        [
+          -1.6415,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "air-barrier"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -1.6875,
+          178.09744094488187
+        ],
+        [
+          -1.6415,
+          178.09744094488187
+        ],
+        [
+          -1.6415,
+          207.62499999999997
+        ],
+        [
+          -1.6875,
+          207.62499999999997
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W201AAAAAA",
+      "tag": "W-201/cladding"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -1.6875,
+          178.09744094488187
+        ],
+        [
+          -1.6415,
+          178.09744094488187
+        ],
+        [
+          -1.6415,
+          207.62499999999997
+        ],
+        [
+          -1.6875,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "siding",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "vinyl-lap-siding-over-foam",
+      "fill": "#f2f2ee"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          178.09744094488187
+        ],
+        [
+          5.5,
+          178.09744094488187
+        ],
+        [
+          5.5,
+          207.62499999999997
+        ],
+        [
+          0.0,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "fiberglass-r20",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          6.01,
+          178.09744094488187
+        ],
+        [
+          6.01,
+          207.62499999999997
+        ]
+      ],
+      "layer": "A-WALL-FINI",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "W201AAAAAA",
+      "tag": "W-201/paint-tee-0",
+      "material": "latex-paint"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          6.010000000000001,
+          207.11499999999998
+        ],
+        [
+          19.789527559055117,
+          207.11499999999998
+        ],
+        [
+          19.789527559055117,
+          207.62499999999997
+        ],
+        [
+          6.010000000000001,
+          207.62499999999997
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "58JABGSBTS-ceiling",
+      "tag": "CEIL-RM-Study"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          6.010000000000001,
+          207.11499999999998
+        ],
+        [
+          19.789527559055117,
+          207.11499999999998
+        ],
+        [
+          19.789527559055117,
+          207.62499999999997
+        ],
+        [
+          6.010000000000001,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "vapor-retarder-primer",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "vapor-retarder-primer",
+      "fill": "#f2f0ea"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          6.010000000000001,
+          207.62499999999997
+        ],
+        [
+          19.789527559055117,
+          207.62499999999997
+        ],
+        [
+          19.789527559055117,
+          224.92499999999998
+        ],
+        [
+          6.010000000000001,
+          224.92499999999998
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "58JABGSBTS-ceiling-insulation-1",
+      "tag": "INSUL-CEIL-RM-Study-1"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          6.010000000000001,
+          207.62499999999997
+        ],
+        [
+          19.789527559055117,
+          207.62499999999997
+        ],
+        [
+          19.789527559055117,
+          224.92499999999998
+        ],
+        [
+          6.010000000000001,
+          224.92499999999998
+        ]
+      ],
+      "pattern": "blown-cellulose",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "blown-cellulose",
+      "fill": "#c9b79c"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -24.242681335848538,
+          207.48902200377273
+        ],
+        [
+          -22.702145597935292,
+          208.51604582904824
+        ],
+        [
+          19.789527559055117,
+          236.84382793370852
+        ],
+        [
+          19.789527559055117,
+          236.3180183727034
+        ],
+        [
+          -22.461538461538453,
+          208.150641025641
+        ],
+        [
+          -24.000000000000004,
+          207.12499999999994
+        ],
+        [
+          -24.240607136396843,
+          207.48591070459517
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/deck"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -24.242681335848538,
+          207.48902200377273
+        ],
+        [
+          -22.702145597935292,
+          208.51604582904824
+        ],
+        [
+          19.789527559055117,
+          236.84382793370852
+        ],
+        [
+          19.789527559055117,
+          236.3180183727034
+        ],
+        [
+          -22.461538461538453,
+          208.150641025641
+        ],
+        [
+          -24.000000000000004,
+          207.12499999999994
+        ],
+        [
+          -24.240607136396843,
+          207.48591070459517
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "osb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          19.789527559055117,
+          236.86786494221164
+        ],
+        [
+          17.28157249470876,
+          235.19589489931406
+        ],
+        [
+          -24.253775339773046,
+          207.50566300965951
+        ],
+        [
+          -24.243931953804577,
+          207.4908979307068
+        ],
+        [
+          -24.242681335848538,
+          207.48902200377273
+        ],
+        [
+          17.29104588164269,
+          235.17817348210025
+        ],
+        [
+          19.789527559055117,
+          236.84382793370852
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/underlayment"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          19.789527559055117,
+          236.86786494221164
+        ],
+        [
+          17.28157249470876,
+          235.19589489931406
+        ],
+        [
+          -24.253775339773046,
+          207.50566300965951
+        ],
+        [
+          -24.243931953804577,
+          207.4908979307068
+        ],
+        [
+          -24.242681335848538,
+          207.48902200377273
+        ],
+        [
+          17.29104588164269,
+          235.17817348210025
+        ],
+        [
+          19.789527559055117,
+          236.84382793370852
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "roof-underlayment-synthetic"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          19.789527559055117,
+          237.15255905511808
+        ],
+        [
+          19.7658748189818,
+          237.15255905511808
+        ],
+        [
+          17.163071518857546,
+          235.41735685503525
+        ],
+        [
+          -24.392450388829353,
+          207.71367558324397
+        ],
+        [
+          -24.26934830151553,
+          207.5290224522732
+        ],
+        [
+          -24.253775339773046,
+          207.50566300965951
+        ],
+        [
+          17.28157249470876,
+          235.19589489931406
+        ],
+        [
+          19.789527559055117,
+          236.86786494221164
+        ]
+      ],
+      "layer": "A-ROOF",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "RF-MAIN/roofing"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          19.789527559055117,
+          237.15255905511808
+        ],
+        [
+          19.7658748189818,
+          237.15255905511808
+        ],
+        [
+          17.163071518857546,
+          235.41735685503525
+        ],
+        [
+          -24.392450388829353,
+          207.71367558324397
+        ],
+        [
+          -24.26934830151553,
+          207.5290224522732
+        ],
+        [
+          -24.253775339773046,
+          207.50566300965951
+        ],
+        [
+          17.28157249470876,
+          235.19589489931406
+        ],
+        [
+          19.789527559055117,
+          236.86786494221164
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "asphalt-shingle",
+      "fill": "#4a4b4d"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          207.62499999999997
+        ],
+        [
+          19.789527559055117,
+          207.62499999999997
+        ],
+        [
+          19.789527559055106,
+          224.92499999999998
+        ],
+        [
+          8.945146506760398,
+          224.92499999999998
+        ],
+        [
+          0.0,
+          218.96156899549305
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "blown-cellulose",
+      "fill": "#c9b79c"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          206.12499999999997
+        ],
+        [
+          5.5,
+          206.12499999999997
+        ],
+        [
+          5.5,
+          207.62499999999997
+        ],
+        [
+          0.0,
+          207.62499999999997
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W201AAAAAA",
+      "tag": "plate-top-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          206.12499999999997
+        ],
+        [
+          5.5,
+          206.12499999999997
+        ],
+        [
+          5.5,
+          207.62499999999997
+        ],
+        [
+          0.0,
+          207.62499999999997
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          204.62499999999997
+        ],
+        [
+          5.5,
+          204.62499999999997
+        ],
+        [
+          5.5,
+          206.12499999999997
+        ],
+        [
+          0.0,
+          206.12499999999997
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "W201AAAAAA",
+      "tag": "plate-top-1"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          204.62499999999997
+        ],
+        [
+          5.5,
+          204.62499999999997
+        ],
+        [
+          5.5,
+          206.12499999999997
+        ],
+        [
+          0.0,
+          206.12499999999997
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.9375,
+          207.62499999999997
+        ],
+        [
+          -0.5,
+          207.62499999999997
+        ],
+        [
+          -0.5,
+          218.91852351195868
+        ],
+        [
+          -0.9375,
+          218.91852351195868
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "W-201-closure-0-zip"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -0.9375,
+          207.62499999999997
+        ],
+        [
+          -0.5,
+          207.62499999999997
+        ],
+        [
+          -0.5,
+          218.91852351195868
+        ],
+        [
+          -0.9375,
+          218.91852351195868
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "zip-sheathing"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -1.6415,
+          207.62499999999997
+        ],
+        [
+          -0.9375,
+          207.62499999999997
+        ],
+        [
+          -0.9375,
+          218.91852351195868
+        ],
+        [
+          -1.6415,
+          218.91852351195868
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "W-201-closure-0-siding-airspace"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -1.6415,
+          207.62499999999997
+        ],
+        [
+          -0.9375,
+          207.62499999999997
+        ],
+        [
+          -0.9375,
+          218.91852351195868
+        ],
+        [
+          -1.6415,
+          218.91852351195868
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "air-barrier"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -1.6875,
+          207.62499999999997
+        ],
+        [
+          -1.6415,
+          207.62499999999997
+        ],
+        [
+          -1.6415,
+          218.91852351195868
+        ],
+        [
+          -1.6875,
+          218.91852351195868
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "W-201-closure-0-cladding"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -1.6875,
+          207.62499999999997
+        ],
+        [
+          -1.6415,
+          207.62499999999997
+        ],
+        [
+          -1.6415,
+          218.91852351195868
+        ],
+        [
+          -1.6875,
+          218.91852351195868
+        ]
+      ],
+      "pattern": "siding",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "vinyl-lap-siding-over-foam",
+      "fill": "#f2f2ee"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -24.000000000000004,
+          201.625
+        ],
+        [
+          -22.5,
+          201.625
+        ],
+        [
+          -22.5,
+          207.12500000000003
+        ],
+        [
+          -24.000000000000004,
+          207.12500000000003
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-fascia-0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -24.000000000000004,
+          201.625
+        ],
+        [
+          -22.5,
+          201.625
+        ],
+        [
+          -22.5,
+          207.12500000000003
+        ],
+        [
+          -24.000000000000004,
+          207.12500000000003
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -24.019000000000002,
+          201.125
+        ],
+        [
+          -24.000000000000004,
+          201.125
+        ],
+        [
+          -24.000000000000004,
+          207.67484656950828
+        ],
+        [
+          -24.019000000000002,
+          207.67484656950828
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-fascia-1"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -24.019000000000002,
+          201.125
+        ],
+        [
+          -24.000000000000004,
+          201.125
+        ],
+        [
+          -24.000000000000004,
+          207.67484656950828
+        ],
+        [
+          -24.019000000000002,
+          207.67484656950828
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "aluminum-coil-prefinished",
+      "fill": "#f2f0ea"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -22.0,
+          209.02260210794347
+        ],
+        [
+          -23.999999999999996,
+          207.68926877461013
+        ],
+        [
+          -23.999999999999996,
+          207.6508095610052
+        ],
+        [
+          -22.0,
+          208.9841428943385
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-drip-edge-flange"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -22.0,
+          209.02260210794347
+        ],
+        [
+          -23.999999999999996,
+          207.68926877461013
+        ],
+        [
+          -23.999999999999996,
+          207.6508095610052
+        ],
+        [
+          -22.0,
+          208.9841428943385
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "aluminum-coil-prefinished",
+      "fill": "#f2f0ea"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -24.051,
+          207.67484656950828
+        ],
+        [
+          -24.000000000000004,
+          207.67484656950828
+        ],
+        [
+          -24.000000000000004,
+          207.7133057831132
+        ],
+        [
+          -24.051,
+          207.7133057831132
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-drip-edge-nose"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -24.051,
+          207.67484656950828
+        ],
+        [
+          -24.000000000000004,
+          207.67484656950828
+        ],
+        [
+          -24.000000000000004,
+          207.7133057831132
+        ],
+        [
+          -24.051,
+          207.7133057831132
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "aluminum-coil-prefinished",
+      "fill": "#f2f0ea"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -24.051,
+          206.62500000000003
+        ],
+        [
+          -24.019000000000002,
+          206.62500000000003
+        ],
+        [
+          -24.019000000000002,
+          207.67484656950828
+        ],
+        [
+          -24.051,
+          207.67484656950828
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-drip-edge-face"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -24.051,
+          206.62500000000003
+        ],
+        [
+          -24.019000000000002,
+          206.62500000000003
+        ],
+        [
+          -24.019000000000002,
+          207.67484656950828
+        ],
+        [
+          -24.051,
+          207.67484656950828
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "aluminum-coil-prefinished",
+      "fill": "#f2f0ea"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -24.551,
+          206.625
+        ],
+        [
+          -25.051,
+          206.125
+        ],
+        [
+          -25.019000000000002,
+          206.125
+        ],
+        [
+          -24.519,
+          206.625
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-drip-edge-kick"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -24.551,
+          206.625
+        ],
+        [
+          -25.051,
+          206.125
+        ],
+        [
+          -25.019000000000002,
+          206.125
+        ],
+        [
+          -24.519,
+          206.625
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "aluminum-coil-prefinished",
+      "fill": "#f2f0ea"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -22.5,
+          201.625
+        ],
+        [
+          -1.6875,
+          201.625
+        ],
+        [
+          -1.6875,
+          201.875
+        ],
+        [
+          -22.5,
+          201.875
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-soffit"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -22.5,
+          201.625
+        ],
+        [
+          -1.6875,
+          201.625
+        ],
+        [
+          -1.6875,
+          201.875
+        ],
+        [
+          -22.5,
+          201.875
+        ]
+      ],
+      "pattern": "siding",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "vinyl-soffit-vented",
+      "fill": "#f2f2ee"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -24.519,
+          201.62500000000003
+        ],
+        [
+          -24.019000000000002,
+          201.62500000000003
+        ],
+        [
+          -24.019000000000002,
+          206.62500000000003
+        ],
+        [
+          -24.519,
+          206.62500000000003
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-gutter-back"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -24.519,
+          201.62500000000003
+        ],
+        [
+          -24.019000000000002,
+          201.62500000000003
+        ],
+        [
+          -24.019000000000002,
+          206.62500000000003
+        ],
+        [
+          -24.519,
+          206.62500000000003
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "aluminum-coil-prefinished",
+      "fill": "#f2f0ea"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -28.519000000000002,
+          201.62500000000003
+        ],
+        [
+          -24.519,
+          201.62500000000003
+        ],
+        [
+          -24.519,
+          202.12500000000003
+        ],
+        [
+          -28.519000000000002,
+          202.12500000000003
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-gutter-bottom"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -28.519000000000002,
+          201.62500000000003
+        ],
+        [
+          -24.519,
+          201.62500000000003
+        ],
+        [
+          -24.519,
+          202.12500000000003
+        ],
+        [
+          -28.519000000000002,
+          202.12500000000003
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "aluminum-coil-prefinished",
+      "fill": "#f2f0ea"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -29.019000000000002,
+          201.62500000000003
+        ],
+        [
+          -28.519000000000002,
+          201.62500000000003
+        ],
+        [
+          -28.519000000000002,
+          206.62500000000003
+        ],
+        [
+          -29.019000000000002,
+          206.62500000000003
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "eave-lo-gutter-front"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -29.019000000000002,
+          201.62500000000003
+        ],
+        [
+          -28.519000000000002,
+          201.62500000000003
+        ],
+        [
+          -28.519000000000002,
+          206.62500000000003
+        ],
+        [
+          -29.019000000000002,
+          206.62500000000003
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "aluminum-coil-prefinished",
+      "fill": "#f2f0ea"
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -1.6645,
+          204.99166666666665
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        204.99166666666665
+      ],
+      "to": [
+        -1.6645,
+        204.99166666666665
+      ],
+      "text": "cladding 0.046\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -1.2895,
+          201.2
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        201.2
+      ],
+      "to": [
+        -1.2895,
+        201.2
+      ],
+      "text": "siding-airspace 0.704\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -0.7187500000000001,
+          197.40833333333333
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        197.40833333333333
+      ],
+      "to": [
+        -0.7187500000000001,
+        197.40833333333333
+      ],
+      "text": "zip 7/16\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -0.25,
+          193.61666666666667
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        193.61666666666667
+      ],
+      "to": [
+        -0.25,
+        193.61666666666667
+      ],
+      "text": "zip-r-foam 1/2\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          2.75,
+          189.82500000000002
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        189.82500000000002
+      ],
+      "to": [
+        2.75,
+        189.82500000000002
+      ],
+      "text": "stud 5 1/2\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          5.504999999999999,
+          186.03333333333336
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        186.03333333333336
+      ],
+      "to": [
+        5.504999999999999,
+        186.03333333333336
+      ],
+      "text": "smart-vr 0.01\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          5.76,
+          182.2416666666667
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        182.2416666666667
+      ],
+      "to": [
+        5.76,
+        182.2416666666667
+      ],
+      "text": "gwb 1/2\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          9.397900787401575,
+          230.0903450642536
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        234.51922572178475
+      ],
+      "to": [
+        9.397900787401575,
+        230.0903450642536
+      ],
+      "text": "roofing 1/4\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          9.397900787401575,
+          229.92809525685772
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        230.7275590551181
+      ],
+      "to": [
+        9.397900787401575,
+        229.92809525685772
+      ],
+      "text": "underlayment 0.02\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          9.397900787401575,
+          229.6531719721036
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        226.93589238845144
+      ],
+      "to": [
+        9.397900787401575,
+        229.6531719721036
+      ],
+      "text": "deck 7/16\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          9.397900787401575,
+          227.28702894758038
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        223.14422572178478
+      ],
+      "to": [
+        9.397900787401575,
+        227.28702894758038
+      ],
+      "text": "truss (2x4 chords)",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          9.397900787401575,
+          216.27499999999998
+        ],
+        "name": ""
+      },
+      "at": [
+        -33.1686062992126,
+        219.35255905511812
+      ],
+      "to": [
+        9.397900787401575,
+        216.27499999999998
+      ],
+      "text": "truss fill 17.3\"",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          4.3125,
+          222.7000778726526
+        ],
+        "name": ""
+      },
+      "at": [
+        -30.519,
+        240.43341120598592
+      ],
+      "to": [
+        4.3125,
+        222.7000778726526
+      ],
+      "text": "Laminated asphalt shingle, OC\nTruDefinition Duration",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -23.0,
+          208.33670583447434
+        ],
+        "name": ""
+      },
+      "at": [
+        -30.519,
+        213.4625778726526
+      ],
+      "to": [
+        -23.0,
+        208.33670583447434
+      ],
+      "text": "formed drip edge: flange ON the deck,\nmembrane laps OVER it",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -24.034999999999997,
+          207.14992328475415
+        ],
+        "name": ""
+      },
+      "at": [
+        -30.519,
+        174.49174453931926
+      ],
+      "to": [
+        -24.034999999999997,
+        207.14992328475415
+      ],
+      "text": "drip edge face over the metal fascia,\nkick into the gutter",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -24.009499999999996,
+          204.39992328475415
+        ],
+        "name": ""
+      },
+      "at": [
+        -30.519,
+        169.15424453931925
+      ],
+      "to": [
+        -24.009499999999996,
+        204.39992328475415
+      ],
+      "text": "metal fascia over the wood nailer",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -12.093749999999998,
+          201.75
+        ],
+        "name": ""
+      },
+      "at": [
+        -30.519,
+        208.4875778726526
+      ],
+      "to": [
+        -12.093749999999998,
+        201.75
+      ],
+      "text": "vented soffit — the attic's intake",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
+          -26.519,
+          204.12500000000003
+        ],
+        "name": ""
+      },
+      "at": [
+        -30.519,
+        163.1500778726526
+      ],
+      "to": [
+        -26.519,
+        204.12500000000003
+      ],
+      "text": "5\" hung gutter, back sheet BEHIND the\ndrip edge",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        -32.1686062992126,
+        158.09744094488187
+      ],
+      "content": "TR-GEN-EAVE  ·  overhang-eave",
+      "height": 3.0,
+      "height_pt": 7.0,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": "layout-caption:caption"
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        7.763888888888889
+      ],
+      "content": "Type:Haus Starter",
+      "height": 3.0,
+      "height_pt": 13.0,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        7.597222222222222
+      ],
+      "content": "TR-GEN-EAVE  ·  overhang-eave",
+      "height": 3.0,
+      "height_pt": 8.0,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        7.444444444444445
+      ],
+      "content": "SHEET A-580.2",
+      "height": 3.0,
+      "height_pt": 7.0,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        7.298611111111112
+      ],
+      "content": "Type:Haus — derived transition detail",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.5,
+        1.532
+      ],
+      "content": "MATERIALS",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          1.328
+        ],
+        [
+          0.64,
+          1.328
+        ],
+        [
+          0.64,
+          1.468
+        ],
+        [
+          0.5,
+          1.468
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "latex-paint",
+      "fill": "#f0ede6"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          1.328
+        ],
+        [
+          0.64,
+          1.328
+        ],
+        [
+          0.64,
+          1.468
+        ],
+        [
+          0.5,
+          1.468
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        1.3980000000000001
+      ],
+      "content": "latex-paint  0.01\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          1.158
+        ],
+        [
+          0.64,
+          1.158
+        ],
+        [
+          0.64,
+          1.298
+        ],
+        [
+          0.5,
+          1.298
+        ]
+      ],
+      "pattern": "gypsum",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "gwb"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          1.158
+        ],
+        [
+          0.64,
+          1.158
+        ],
+        [
+          0.64,
+          1.298
+        ],
+        [
+          0.5,
+          1.298
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        1.228
+      ],
+      "content": "gwb  1/2\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          0.988
+        ],
+        [
+          0.64,
+          0.988
+        ],
+        [
+          0.64,
+          1.1280000000000001
+        ],
+        [
+          0.5,
+          1.1280000000000001
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "intello-plus",
+      "fill": "#d8e4ea"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          0.988
+        ],
+        [
+          0.64,
+          0.988
+        ],
+        [
+          0.64,
+          1.1280000000000001
+        ],
+        [
+          0.5,
+          1.1280000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        1.058
+      ],
+      "content": "intello-plus  0.01\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          0.8180000000000001
+        ],
+        [
+          0.64,
+          0.8180000000000001
+        ],
+        [
+          0.64,
+          0.9580000000000001
+        ],
+        [
+          0.5,
+          0.9580000000000001
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "spf"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          0.8180000000000001
+        ],
+        [
+          0.64,
+          0.8180000000000001
+        ],
+        [
+          0.64,
+          0.9580000000000001
+        ],
+        [
+          0.5,
+          0.9580000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        0.8880000000000001
+      ],
+      "content": "spf  5 1/2\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.5,
+          0.6480000000000001
+        ],
+        [
+          0.64,
+          0.6480000000000001
+        ],
+        [
+          0.64,
+          0.7880000000000001
+        ],
+        [
+          0.5,
+          0.7880000000000001
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "fiberglass-r20",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          0.5,
+          0.6480000000000001
+        ],
+        [
+          0.64,
+          0.6480000000000001
+        ],
+        [
+          0.64,
+          0.7880000000000001
+        ],
+        [
+          0.5,
+          0.7880000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        0.7,
+        0.7180000000000002
+      ],
+      "content": "fiberglass-r20  5 1/2\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          1.328
+        ],
+        [
+          2.79,
+          1.328
+        ],
+        [
+          2.79,
+          1.468
+        ],
+        [
+          2.65,
+          1.468
+        ]
+      ],
+      "pattern": "rigid",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "zip-r3-foam",
+      "fill": "#e8d64f"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          1.328
+        ],
+        [
+          2.79,
+          1.328
+        ],
+        [
+          2.79,
+          1.468
+        ],
+        [
+          2.65,
+          1.468
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        1.3980000000000001
+      ],
+      "content": "zip-r3-foam  1/2\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          1.158
+        ],
+        [
+          2.79,
+          1.158
+        ],
+        [
+          2.79,
+          1.298
+        ],
+        [
+          2.65,
+          1.298
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "zip-sheathing"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          1.158
+        ],
+        [
+          2.79,
+          1.158
+        ],
+        [
+          2.79,
+          1.298
+        ],
+        [
+          2.65,
+          1.298
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        1.228
+      ],
+      "content": "zip-sheathing  7/16\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          0.988
+        ],
+        [
+          2.79,
+          0.988
+        ],
+        [
+          2.79,
+          1.1280000000000001
+        ],
+        [
+          2.65,
+          1.1280000000000001
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "air-barrier"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          0.988
+        ],
+        [
+          2.79,
+          0.988
+        ],
+        [
+          2.79,
+          1.1280000000000001
+        ],
+        [
+          2.65,
+          1.1280000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        1.058
+      ],
+      "content": "air-barrier  0.704\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          0.8180000000000001
+        ],
+        [
+          2.79,
+          0.8180000000000001
+        ],
+        [
+          2.79,
+          0.9580000000000001
+        ],
+        [
+          2.65,
+          0.9580000000000001
+        ]
+      ],
+      "pattern": "siding",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "vinyl-lap-siding-over-foam",
+      "fill": "#f2f2ee"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          0.8180000000000001
+        ],
+        [
+          2.79,
+          0.8180000000000001
+        ],
+        [
+          2.79,
+          0.9580000000000001
+        ],
+        [
+          2.65,
+          0.9580000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        0.8880000000000001
+      ],
+      "content": "vinyl-lap-siding-over-foam  0.046\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.65,
+          0.6480000000000001
+        ],
+        [
+          2.79,
+          0.6480000000000001
+        ],
+        [
+          2.79,
+          0.7880000000000001
+        ],
+        [
+          2.65,
+          0.7880000000000001
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "blown-cellulose",
+      "fill": "#c9b79c"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          2.65,
+          0.6480000000000001
+        ],
+        [
+          2.79,
+          0.6480000000000001
+        ],
+        [
+          2.79,
+          0.7880000000000001
+        ],
+        [
+          2.65,
+          0.7880000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        2.85,
+        0.7180000000000002
+      ],
+      "content": "blown-cellulose  17.3\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          4.8,
+          1.328
+        ],
+        [
+          4.9399999999999995,
+          1.328
+        ],
+        [
+          4.9399999999999995,
+          1.468
+        ],
+        [
+          4.8,
+          1.468
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "osb"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          4.8,
+          1.328
+        ],
+        [
+          4.9399999999999995,
+          1.328
+        ],
+        [
+          4.9399999999999995,
+          1.468
+        ],
+        [
+          4.8,
+          1.468
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        4.999999999999999,
+        1.3980000000000001
+      ],
+      "content": "osb  7/16\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          4.8,
+          1.158
+        ],
+        [
+          4.9399999999999995,
+          1.158
+        ],
+        [
+          4.9399999999999995,
+          1.298
+        ],
+        [
+          4.8,
+          1.298
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "roof-underlayment-synthetic"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          4.8,
+          1.158
+        ],
+        [
+          4.9399999999999995,
+          1.158
+        ],
+        [
+          4.9399999999999995,
+          1.298
+        ],
+        [
+          4.8,
+          1.298
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        4.999999999999999,
+        1.228
+      ],
+      "content": "roof-underlayment-synthetic  0.02\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    },
+    {
+      "space": "paper",
+      "node": "hatch",
+      "boundary": [
+        [
+          4.8,
+          0.988
+        ],
+        [
+          4.9399999999999995,
+          0.988
+        ],
+        [
+          4.9399999999999995,
+          1.1280000000000001
+        ],
+        [
+          4.8,
+          1.1280000000000001
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "asphalt-shingle",
+      "fill": "#4a4b4d"
+    },
+    {
+      "space": "paper",
+      "node": "polyline",
+      "points": [
+        [
+          4.8,
+          0.988
+        ],
+        [
+          4.9399999999999995,
+          0.988
+        ],
+        [
+          4.9399999999999995,
+          1.1280000000000001
+        ],
+        [
+          4.8,
+          1.1280000000000001
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "paper",
+      "node": "text",
+      "anchor": [
+        4.999999999999999,
+        1.058
+      ],
+      "content": "asphalt-shingle  1/4\"",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-TEXT",
+      "align": "left",
+      "uid": null
+    }
+  ],
+  "notes": [],
+  "frame": {
+    "paper": [
+      11.0,
+      8.5
+    ],
+    "viewport": [
+      0.5,
+      1.75,
+      6.45,
+      5.199999999999999
+    ],
+    "center": [
+      8.81046062992126,
+      207.62499999999997
+    ],
+    "scale": 0.5,
+    "scale_label": "1/2\" = 1'-0\"",
+    "bands": {
+      "title": [
+        0.5,
+        7.1,
+        10.0,
+        0.9
+      ],
+      "legend": [
+        0.5,
+        0.5,
+        6.45,
+        1.1
+      ],
+      "notes": [
+        7.1,
+        0.5,
+        3.4,
+        6.449999999999999
+      ]
+    }
+  }
+}

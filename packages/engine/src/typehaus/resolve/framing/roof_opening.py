@@ -241,7 +241,8 @@ def _frame_dormer(model: ResolvedModel, roof: ResolvedRoof, dormer) -> ResolvedR
     rafters = [m for m in out if m.category == "rafter"]
     if rafters:
         out += _valley_jacks(roof, rafters, on_set)
-    out += _valley_plates(model, roof, dormer)
+    jacks = [m for m in out if m.connection == "valley-set:jack"]
+    out += _valley_plates(model, roof, dormer, jacks)
     out += _ceiling_ties(model, roof, dormer, rafters)
     return replace(roof, members=tuple(out))
 
@@ -327,27 +328,64 @@ def _deck_m(model: ResolvedModel, roof_tag: str, rise: float) -> float:
     return layers[0].thickness.meters * rise if layers else 0.0
 
 
-def _valley_plates(model: ResolvedModel, roof: ResolvedRoof, dormer) -> list[FramedMember]:
+def _valley_plates(model: ResolvedModel, roof: ResolvedRoof, dormer, jacks) -> list[FramedMember]:
+    """A flat plate under each valley's jack feet, its outer edge on their foot line.
+
+    Centred on the valley line, half the plate stood outside the dormer roof, through the
+    host's roofing, and the jacks (cut a heel above it) landed clear of it.
+    """
     host = next((r for r in model.roofs if r.tag == dormer.host_roof), None)
     if host is None or not roof.clip_planes:
         return []
-    a, b, _ = roof.clip_planes[0]
+    a, b, c = roof.clip_planes[0]
     deck = _deck_m(model, dormer.host_roof, math.hypot(1.0, a, b))
     section = cross_section(VALLEY_PLATE_PROFILE)
     thick, half = section.width_m, section.depth_m / 2
+    station_ax = 0 if roof.ridge_direction == "x" else 1
+    span_ax = 1 - station_ax
+    centre = sum(p[span_ax] for p in roof.footprint) / len(roof.footprint)
     out = []
     for index, junction in enumerate(j for j in host.junctions
                                      if j.kind == "valley" and j.dormer == dormer.tag):
-        (x0, y0, z0), (x1, y1, z1) = junction.p0, junction.p1
-        run = math.hypot(x1 - x0, y1 - y0)
+        p0, p1 = junction.p0[:2], junction.p1[:2]
+        run = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        if run < 1e-9 or abs(p1[station_ax] - p0[station_ax]) < 1e-9:
+            continue
+        inward = 1.0 if centre > (p0[span_ax] + p1[span_ax]) / 2 else -1.0
+
+        def valley_at(station, p0=p0, p1=p1):
+            t = (station - p0[station_ax]) / (p1[station_ax] - p0[station_ax])
+            return p0[span_ax] + (p1[span_ax] - p0[span_ax]) * t
+        # each jack's foot: its end nearer this valley, measured along the jack (span axis)
+        feet = []
+        for jack in jacks:
+            gaps = [inward * (end[span_ax] - valley_at(end[station_ax]))
+                    for end in (jack.p0, jack.p1)]
+            if -1e-6 < min(gaps) < 0.6:
+                feet.append(min(gaps))
+        # the plate's centre line: the foot line plus half its width, both read along the jack
+        sin = abs(p1[station_ax] - p0[station_ax]) / run
+        shift = inward * ((sorted(feet)[len(feet) // 2] if feet else 0.0) + half / sin)
+        ends = []
+        for p in (p0, p1):
+            q = list(p)
+            q[span_ax] = p[span_ax] + shift
+            if inward * (q[span_ax] - centre) > 0:  # past the ridge line: stop on it
+                q[span_ax] = centre
+                q[station_ax] = p0[station_ax] + (p1[station_ax] - p0[station_ax]) * (
+                    (centre - shift - p0[span_ax]) / (p1[span_ax] - p0[span_ax]))
+            ends.append((q[0], q[1]))
+        (x0, y0), (x1, y1) = ends
+        length = math.hypot(x1 - x0, y1 - y0)
+        z0, z1 = a * x0 + b * y0 + c, a * x1 + b * y1 + c
         # flat on the host deck: the plank tilts across its width with the host plane
-        tilt = (-a * (y1 - y0) + b * (x1 - x0)) / run if run > 1e-9 else 0.0
+        tilt = (-a * (y1 - y0) + b * (x1 - x0)) / length if length > 1e-9 else 0.0
         drop = abs(tilt) * half
         ring = ((-half, drop - tilt * half), (half, drop + tilt * half),
                 (half, drop + tilt * half + thick), (-half, drop - tilt * half + thick))
         out.append(FramedMember(
             roof.uid, f"valley-plate-{index}", "plate", VALLEY_PLATE_PROFILE, (x0, y0), (x1, y1),
-            z0 + deck - drop, z0 + deck + drop + thick, junction.length_m,
+            z0 + deck - drop, z0 + deck + drop + thick, length,
             z0_end_m=z1 + deck - drop, z1_end_m=z1 + deck + drop + thick,
             connection="valley-set:plate", section_ring=ring))
     return out

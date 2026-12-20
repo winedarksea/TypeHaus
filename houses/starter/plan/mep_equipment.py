@@ -97,11 +97,5 @@ MAIN_EQUIPMENT = [
                   normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 
-# M1502: 4" rigid metal, straight out through W-101's 216-232 bay behind the dryer, wrapped
-# where it runs in conditioned space by the envelope (1322 R403.3).
-DUCTS = [
-    DuctRun(uid="K1414TBPFE", tag="DU-M-DRYER", system=DuctSystem.DRYER,
-            path=(pt(inch(224), inch(8)), pt(inch(224), inch(-1.1875))),
-            diameter=inch(4), material="galvanized", elevations=(inch(12), inch(12)),
-            insulation="2 1/4 in. R-8 wrap, vapour-sealed"),
-]
+# The dryer is a ventless heat pump (APPL-DRYER-HP): no M1502 duct.
+DUCTS = []

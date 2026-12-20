@@ -9,14 +9,11 @@
 //      emit/gltf/emitter.py's add_member_box so the 3D panel and the glTF agree.
 //   3. I-joists -> three InstancedMeshes (top flange, bottom flange, web) on the member's
 //      axis; a seated one (birdsmouth) takes three notched plies via the raked merge.
-//   4. Open-web floor trusses -> chords + end blocks + diagonal webs (three/floorTruss.ts).
-//   5. Roof trusses -> a fink inside the member's envelope (three/roofTruss.ts).
-//   6. Formed trim (drip edge, corner trim, gutter) -> the raked merge again, one mesh per
-//      depth tier (three/materials.ts metalDepthTier), so a lap wins its tie with the skin.
-// The box math itself lives in three/memberBox.ts, shared with the pick highlight.
+//   4. Floor trusses (three/floorTruss.ts); 5. roof trusses (three/roofTruss.ts).
+//   6. Formed trim (drip edge, gutter) -> the raked merge, one mesh per metalDepthTier.
 //
-// Every bucket records the member uids it drew, in draw order, so a click resolves to one
-// member (→ three/memberPicking.ts) instead of to the wall/floor/roof that owns it.
+// Every bucket records its member uids in draw order, so a click resolves to one member
+// (→ three/memberPicking.ts).
 import * as THREE from "three";
 import { createSurfaceMeshGeometry } from "./surfaceMesh";
 import type { Member } from "../model/types";
@@ -42,6 +39,7 @@ import { projectPlanDirectionToScene, projectPointToScene, type PlanCenter } fro
 import { meshTriangleCount } from "./mesh";
 import { makeSurfaceMesh, markShadowCaster, standardMaterial } from "./surfaces";
 import { buildSprayFoamMembers } from "./sprayFoamMembers";
+import { buildLapMesh, isLapMember } from "./lapSkinMembers";
 import vocabulary from "../generated/vocabulary.json";
 // Generated from emit/gltf/palette.py's `_PALETTE` (member-category keys; layer-function
 // colors live in nordic/palette.ts for wall fills) — see
@@ -62,13 +60,11 @@ export function categoryColor(category: string): number {
 // outlookers, barge rafters, the fascia nailed to the rafter tails) and skin (the wall->roof
 // closure bands, the derived soffit, the roof-edge cladding). The sticks belong under the
 // framing toggle with every other stick in the building; the skin belongs with the roof shell
-// it finishes. Fascia is trim by category but framing by trade (a nailer on the rafter tails),
-// so it counts as framing here. Mirrors ROOF_SKIN_CATEGORIES in emit/gltf/members.py — keep
+// it finishes. Fascia counts as framing (a nailer on the rafter tails). Mirrors ROOF_SKIN_CATEGORIES in emit/gltf/members.py — keep
 // the two in step.
 //
-// This says *what* a member is, never *whose* it is. A closure band is skin by this test and
-// still belongs to the wall it continues, not to the roof that resolved it — ownership is
-// `Member.parent_uid`, and builders/structure.ts routes on it.
+// This says *what* a member is, never *whose*: a closure band is skin here but its owner is
+// `Member.parent_uid` (builders/structure.ts routes on it).
 const ROOF_SKIN_CATEGORIES = new Set([
   "sheathing", "membrane", "insulation", "furring", "cladding", "airgap", "air_gap",
   "lining", "finish", "soffit", "gutter", "ridge_cap", "corner_trim", "drip_edge",
@@ -219,11 +215,12 @@ interface Buckets {
   truss: Member[];
   roofTruss: Member[];
   seam: Member[];
+  lap: Member[];
   trim: Member[];
 }
 
 function bucket(members: Member[], center: PlanCenter, materials?: readonly MaterialAppearance[]): Buckets {
-  const out: Buckets = { rect: [], raked: [], ijoist: [], truss: [], roofTruss: [], seam: [], trim: [] };
+  const out: Buckets = { rect: [], raked: [], ijoist: [], truss: [], roofTruss: [], seam: [], lap: [], trim: [] };
   for (const m of members) {
     // Seam first: a standing-seam or declared ribbed-panel band needs its own textured
     // material, so it can't share the vertex-coloured merge with the lumber around it.
@@ -232,6 +229,7 @@ function bucket(members: Member[], center: PlanCenter, materials?: readonly Mate
     const merge = metalDepthTier(m.category, m.under_skin) ? out.trim : out.raked;
     if (m.section_ring || m.elevation_profile) merge.push(m);
     else if (isSeamMember(m, materials) && !isVerticalMember(m)) out.seam.push(m);
+    else if (isLapMember(m, materials) && !isVerticalMember(m)) out.lap.push(m);
     // A seated I-joist is the engine's notched sweep (decision #109).
     else if (m.shape === "i_joist") (seatedProfileVertices(m, center) ? merge : out.ijoist).push(m);
     // An open-web floor truss is not a bar: it draws as chords + webs (three/floorTruss.ts),
@@ -476,6 +474,8 @@ export function buildMembers(group: THREE.Group, members: Member[], center: Plan
   if (!boxMembers.length) return;
   const buckets = bucket(boxMembers, center, materials);
   buildRectInstances(group, buckets.rect, center, mode, palette, ownerUid, materials);
+  buckets.raked.push(...buildLapMesh(group, buckets.lap, center, mode, palette, ownerUid,
+    (m) => skinUvSpanM(m, lines), materials));
   buildRakedMesh(group, buckets.raked, center, mode, palette, ownerUid, materials);
   for (const offset of new Set(buckets.trim.map((m) => metalDepthTier(m.category, m.under_skin)))) {
     buildRakedMesh(group, buckets.trim.filter((m) => metalDepthTier(m.category, m.under_skin) === offset),

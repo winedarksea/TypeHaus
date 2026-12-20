@@ -198,7 +198,8 @@ or for exhaustive local verification.
   rake on the deck, the front wall's base is the deck top under its high edge (graded by
   `integrity.dormer`); `roof_opening_framing` is N/A; the load is a truss-order row
   (`ResolvedModel.overframed_dormers`, S-001 truss criteria). A cold one (vented host soffit)
-  is outside the envelope (`resolve/envelope_dormer.py`).
+  is outside the envelope (`resolve/envelope_dormer.py`). Its walls (`roof_intersection.deck_walls`)
+  stack on no wall and no floor plan draws them; its ridge stays under the host's (`integrity.dormer`).
 - **A truss attic is reached by an `AtticAccess`** (decision #169, `model/attic_access.py`):
   under a trussed roof over the top storey, `code.R807_1_attic_access` counts no stair, only a
   ceiling hatch clear of every chord; `code.R402_2_4_attic_access` grades its lid against the

@@ -17,14 +17,14 @@ MAIN_PLACEABLES = [
             position=pt(inch(229), inch(250)), rotation=deg(-90), wall_ref="W-131"),
     Fixture(uid="5E66SN14HZ", tag="FX-Bath1-LAV", type_ref="FX-LAV-24", room="RM-Bath1",
             position=pt(inch(233), inch(222)), rotation=deg(-90), wall_ref="W-131"),
-    # The entry: washer and dryer on the front wall, the dryer venting straight out (M1502);
-    # boots and coats on the west wall.
+    # The entry: washer and dryer side by side on the front wall west of D-101 (under WIN-110),
+    # the dryer a ventless heat pump draining to the washer's standpipe; boots and coats east.
     Appliance(uid="W6TXYJFDEH", tag="AP-Entry-WASHER", type_ref="APPL-WASHER", room="RM-Entry",
-              position=pt(inch(196), inch(21)), rotation=deg(180)),
-    Appliance(uid="F7YC8QPD39", tag="AP-Entry-DRYER", type_ref="APPL-DRYER", room="RM-Entry",
-              position=pt(inch(224), inch(21)), rotation=deg(180), plugs_into=("ED-Entry-RC240",)),
+              position=pt(inch(182), inch(21)), rotation=deg(180)),
+    Appliance(uid="F7YC8QPD39", tag="AP-Entry-DRYER", type_ref="APPL-DRYER-HP", room="RM-Entry",
+              position=pt(inch(154), inch(21)), rotation=deg(180), plugs_into=("ED-Entry-RC240",)),
     Furniture(uid="A83E02W05N", tag="FU-Entry-BENCH", type_ref="FURN-M-MUD-BENCH", room="RM-Entry",
-              position=pt(inch(147.5), inch(62)), rotation=deg(90)),
+              position=pt(inch(233.5), inch(64)), rotation=deg(-90)),
     # Kitchen: sink and dishwasher on the wet wall, fridge and range on the east wall, the
     # hood ducted straight out through W-102.
     Fixture(uid="A80FNVVC1S", tag="FX-Kitchen-SINK", type_ref="FX-KITCHEN-SINK-33", room="RM-Kitchen",

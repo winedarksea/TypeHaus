@@ -89,40 +89,48 @@ DECK_HOLES_UPPER = [
                           pt(inch(249.5), inch(207)), pt(inch(242.5), inch(207))),
                  penetration_for=("VR-RADON-radon",), cuts_ceiling_below=False,
                  fireblock=_FIREBLOCK, fireblock_sealant="firestop-sealant"),
+    # VR-LAUNDRY through FS-UPPER under W-201's plates, in the 176-192 bay: the bearing block
+    # is cut there and headed by the opening (a 1 1/2" vent's 1.9" OD does not clear its flange);
+    # its west trimmer lands on WIN-110/WIN-203's jacks, so no header carries a point load.
+    FloorOpening(uid="BWMHERGC05", tag="FO-UP-LAUNDRY-VENT", purpose=FloorOpeningPurpose.CHASE,
+                 outline=(pt(inch(174), inch(3.6)), pt(inch(190), inch(3.6)),
+                          pt(inch(190), inch(5.9)), pt(inch(174), inch(5.9))),
+                 bearing_refs=("W-201",),
+                 penetration_for=("VR-LAUNDRY-vent",), cuts_ceiling_below=False,
+                 fireblock=_FIREBLOCK, fireblock_sealant="firestop-sealant"),
 ]
 
 # --- Laundry (main-filed, absolute) ------------------------------------------------------
-# A recessed washer box in W-101's 200-216 bay behind the washer: the 2" standpipe (UPC
-# 804.1: 24" over its trap) and the valves. The arm takes its vent tee in the wall, drops
-# into FS-MAIN, north in the 208 bay, down through the slab and east under it onto the
-# building drain. The washer's 3 DFU are far from the stack, so its 1 1/2" vent is its own
-# roof vent (VR-LAUNDRY), increased to 3" in the attic (MN 4714.0906).
+# A recessed washer box in W-101's 176-192 bay behind the washer, between WIN-110 and D-101:
+# the 2" standpipe (UPC 804.1: 24" over its trap) and the valves. The arm takes its vent tee in
+# the wall, drops into FS-MAIN, north in the 176-192 bay, down through the slab (clear of
+# DU-B-RET's legs) and east under it onto the building drain. The washer's 3 DFU are far from
+# the stack, so its 1 1/2" vent is its own roof vent (VR-LAUNDRY), increased to 3" in the
+# attic (MN 4714.0906).
 LAUNDRY_MAIN = [
     PipeRun(uid="23V246SSDM", tag="PR-M-WASH-STANDPIPE", system=PipeSystem.DRAIN,
-            path=(pt(inch(209), inch(2.75)), pt(inch(209), inch(2.75))),
+            path=(pt(inch(187), inch(2.75)), pt(inch(187), inch(2.75))),
             elevations=(inch(42), inch(18)), diameter=inch(2), material="pvc"),
     PipeRun(uid="SJ7FZSZX69", tag="PR-M-WASH-DRAIN", system=PipeSystem.DRAIN, diameter=inch(2), material="pvc",
-            path=(pt(inch(207.5), inch(2.75)), pt(inch(204), inch(2.75)),
-                  pt(inch(204), inch(2.75)), pt(inch(204), inch(24)), pt(inch(204), inch(24)),
-                  pt(inch(204), inch(40)), pt(inch(316), inch(40)), pt(inch(320), inch(40)),
+            path=(pt(inch(185.5), inch(2.75)), pt(inch(182), inch(2.75)),
+                  pt(inch(182), inch(2.75)), pt(inch(182), inch(24)), pt(inch(182), inch(24)),
+                  pt(inch(182), inch(40)), pt(inch(316), inch(40)), pt(inch(320), inch(40)),
                   pt(inch(322), inch(40))),
             elevations=(inch(17.5), inch(17.4), inch(-4.5), inch(-5.1), inch(-112.875),
-                        inch(-113.315), inch(-116.395), inch(-116.505), inch(-121.36)),
+                        inch(-113.315), inch(-117.1), inch(-117.21), inch(-121.36)),
             serves=("AP-Entry-WASHER",)),
     PipeRun(uid="WETHX3KJ1Z", tag="PR-M-WASH-VENT", system=PipeSystem.VENT, diameter=inch(1.5), material="pvc",
-            path=(pt(inch(204), inch(2.75)), pt(inch(204), inch(4.5)), pt(inch(204), inch(4.5)),
-                  pt(inch(228), inch(4.5))),
-            elevations=(inch(17.4), inch(19.5), inch(50), inch(50.3)),
+            path=(pt(inch(182), inch(2.75)), pt(inch(182), inch(4.5)), pt(inch(182), inch(4.5))),
+            elevations=(inch(17.4), inch(19.5), inch(50)),
             serves=("AP-Entry-WASHER",)),
 ]
 
-# East in W-101 to the 225-241 joist bay (no rim blocking), up W-101/W-201 between studs, a
-# jog north over the bottom chords in the 216-240 truss bay to where the slope has height,
-# out the south slope.
+# Up W-101/W-201 in the 176-192 bay (between the windows and the door), over the bottom chords
+# west to x=148 and north to where the slope has height, out the south slope clear of the dormer.
 VENT_LAUNDRY = [
     VentRun(uid="FEXDVPZSC2", tag="VR-LAUNDRY", systems=(PipeSystem.VENT,), diameter=inch(1.5),
-            chase_position=pt(inch(228), inch(4.5)), start_elevation=inch(50.3),
-            chase_offset=pt(inch(0), inch(55.5)), chase_offset_elevation=inch(214),
+            chase_position=pt(inch(182), inch(4.5)), start_elevation=inch(50),
+            chase_offset=pt(inch(-35), inch(55.5)), chase_offset_elevation=inch(214),
             exit_elevation=inch(250), exit_offset=pt(inch(0), inch(0)),
             vent_increaser=VentIncreaser(diameter=inch(3), elevation=inch(230))),
 ]
@@ -130,14 +138,14 @@ VENT_LAUNDRY = [
 # UPC 707.4: the arm's upper-terminal cleanout, opened through the washer box's wall panel.
 CLEANOUTS_LAUNDRY = [
     DrainCleanout(uid="4GDB6EPTRB", tag="CO-M-WASH", pipe_ref="PR-M-WASH-DRAIN",
-                  position=pt(inch(205.75), inch(2.75)), fitting_elevation=inch(17.45),
-                  cap_position=pt(inch(205.75), inch(6)), cap_elevation=inch(17.45),
+                  position=pt(inch(183.75), inch(2.75)), fitting_elevation=inch(17.45),
+                  cap_position=pt(inch(183.75), inch(6)), cap_elevation=inch(17.45),
                   access="wall", wall_ref="W-101", clear_width=inch(18), clear_depth=inch(18)),
 ]
 
 SLEEVES_LAUNDRY = [
     SleevePenetration(uid="J12A0V99GY", tag="SP-B-SLAB-WASH", host_ref="SL-B-FLOOR",
-                      position=pt(inch(204), inch(24)), pipe_diameter=inch(2),
+                      position=pt(inch(182), inch(24)), pipe_diameter=inch(2),
                       sleeve_diameter=inch(3)),
 ]
 
@@ -153,8 +161,8 @@ CONDENSATE_BASEMENT = [
             diameter=inch(0.75), material="pvc",
             elevations=(inch(49), inch(48.9), inch(14))),
     PipeRun(uid="MYS5VYMA3Z", tag="PR-B-WH-COND-PUMP", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(140), inch(62)), pt(inch(140), inch(62)), pt(inch(201.5), inch(62)),
-                  pt(inch(201.5), inch(2)), pt(inch(201.5), inch(2)), pt(inch(208.5), inch(2.25))),
+            path=(pt(inch(140), inch(62)), pt(inch(140), inch(62)), pt(inch(178), inch(62)),
+                  pt(inch(178), inch(2)), pt(inch(178), inch(2)), pt(inch(186.5), inch(2.25))),
             diameter=inch(0.5), material="pvc",
             elevations=(inch(10), inch(102.875), inch(101.595), inch(100.345), inch(149.525),
                         inch(149.375))),

@@ -29,6 +29,8 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
   carpet and pad upstairs; bath exhaust rides the ERV.
 - **Systems:** dual fuel (96% furnace plus a 2-ton heat pump), a heat-pump water heater, an
   ducted ERV on its own fan, and local exhaust to outdoors.
+  - exhaust and vent terminals go out a sidewall or gable end where feasible and the code
+    allows, before a roof penetration (a preference only; the plan is not changed for it).
 - **Budget:** lowest first cost that still lasts. Prefer retail parts, prescriptive table rows
   and plain details over engineered or custom work. The trusses are a supplier order: their
   criteria and reactions are on the drawings, not engineered here.

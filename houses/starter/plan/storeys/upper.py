@@ -76,30 +76,31 @@ NODES = [
     Node(uid="09JY3E71GQ", tag="N-2CL1", position=pt(ft(7, 4), ft(11))),
     Node(uid="0R3ECMJQ4G", tag="N-2CL0", position=pt(ft(7, 4), ft(13))),
     Node(uid="419JGGFZP0", tag="N-2CL2", position=pt(ft(7, 4), ft(15))),
-    # DM-S, the overframed attic dormer on RF-MAIN's south slope (decision 168): cheeks at
-    # x=27' and 32', behind the front wall 3' up the slope, which laps their ends; the cheeks die
-    # into the deck at the back.
-    Node(uid="5MYAK8ZD1M", tag="N-DM-W", position=pt(ft(27), inch(39.5)), open_end=True),
-    Node(uid="5CXH0B6CT9", tag="N-DM-RW", position=pt(ft(27), inch(119)), open_end=True),
-    Node(uid="6ZFAEQBA8S", tag="N-DM-E", position=pt(ft(32), inch(39.5)), open_end=True),
-    Node(uid="7K0M01PMXS", tag="N-DM-RE", position=pt(ft(32), inch(119)), open_end=True),
-    Node(uid="EE6MD0XKAF", tag="N-DM-F1", position=pt(inch(322.25), inch(36)), open_end=True),
-    Node(uid="NG74VD5CP3", tag="N-DM-FC", position=pt(inch(354), inch(36))),
-    Node(uid="SN3GEV64S5", tag="N-DM-F2", position=pt(inch(385.75), inch(36)), open_end=True),
+    # DM-S, the overframed attic dormer on RF-MAIN's south slope (decision 168), centred on the
+    # house and on D-101 below: cheeks at x=15'-6" and 20'-6", behind the front wall 2' up the
+    # slope, which laps their ends; the cheeks die into the deck at the back.
+    Node(uid="5MYAK8ZD1M", tag="N-DM-W", position=pt(inch(186), inch(27.5)), open_end=True),
+    Node(uid="5CXH0B6CT9", tag="N-DM-RW", position=pt(inch(186), inch(89)), open_end=True),
+    Node(uid="6ZFAEQBA8S", tag="N-DM-E", position=pt(inch(246), inch(27.5)), open_end=True),
+    Node(uid="7K0M01PMXS", tag="N-DM-RE", position=pt(inch(246), inch(89)), open_end=True),
+    Node(uid="EE6MD0XKAF", tag="N-DM-F1", position=pt(inch(184.25), inch(24)), open_end=True),
+    Node(uid="NG74VD5CP3", tag="N-DM-FC", position=pt(inch(216), inch(24))),
+    Node(uid="SN3GEV64S5", tag="N-DM-F2", position=pt(inch(247.75), inch(24)), open_end=True),
     # BM-FLUSH: laps W-113 by 6 3/8" and lands on W-102's plate.
     Node(uid="Y3GQTKF7M1", tag="N-FB-W", position=pt(ft(25, 8), ft(13))),
     Node(uid="SC0WPC0GF2", tag="N-FB-E", position=pt(ft(35, 10), ft(13))),
 ]
 
 _EXT = "HOUSE_WALL_2X6_ISS_VINYL"
+_EXT_S = "HOUSE_WALL_2X6_ISS_VINYL_S"
 
 WALLS = [
     # --- exterior: full storey, each on the main wall below -----------------------------
-    Wall(uid="7RNPWZPFTH", tag="W-201W", start_node="N-201", end_node="N-2S1", assembly=_EXT,
+    Wall(uid="7RNPWZPFTH", tag="W-201W", start_node="N-201", end_node="N-2S1", assembly=_EXT_S,
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-101W"),
-    Wall(uid="W201AAAAAA", tag="W-201", start_node="N-2S1", end_node="N-2S2", assembly=_EXT,
+    Wall(uid="W201AAAAAA", tag="W-201", start_node="N-2S1", end_node="N-2S2", assembly=_EXT_S,
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-101"),
-    Wall(uid="ZC824E7W16", tag="W-201E", start_node="N-2S2", end_node="N-202", assembly=_EXT,
+    Wall(uid="ZC824E7W16", tag="W-201E", start_node="N-2S2", end_node="N-202", assembly=_EXT_S,
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-101E"),
     Wall(uid="W202AAAAAA", tag="W-202", start_node="N-202", end_node="N-2E5", assembly=_EXT,
          alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-102"),
@@ -121,7 +122,7 @@ WALLS = [
          alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104"),
     Wall(uid="SCTQD7E8P8", tag="W-204D", start_node="N-2WR", end_node="N-2W11", assembly=_EXT,
          alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104S"),
-    Wall(uid="3668DARRTJ", tag="W-204S", start_node="N-2W11", end_node="N-201", assembly=_EXT,
+    Wall(uid="3668DARRTJ", tag="W-204S", start_node="N-2W11", end_node="N-201", assembly=_EXT_S,
          alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104S"),
     # --- x=11'-4": the children's rooms | study, hall, linen --------------------------------
     Wall(uid="RE2BQFB5WX", tag="W-210", start_node="N-2S1", end_node="N-2H1", assembly="INT_2X4_PARTITION",
@@ -181,16 +182,16 @@ WALLS = [
          structural_role=StructuralRole.NONBEARING),
     # --- DM-S: cold walls on the truss deck (base_elevation is absolute) -----------------
     Wall(uid="KRS424AW64", tag="W-DM-W", start_node="N-DM-W", end_node="N-DM-RW", assembly="DORMER_WALL_2X4_ZIP_VINYL",
-         base_elevation=inch(247.5), top=inch(60), structural_role=StructuralRole.BEARING,
+         base_elevation=inch(239.5), top=inch(48), structural_role=StructuralRole.BEARING,
          skin_overrun=SkinOverrun(from_layer="zip", start=inch(4.7))),
     Wall(uid="BEC7WG34J3", tag="W-DM-E", start_node="N-DM-RE", end_node="N-DM-E", assembly="DORMER_WALL_2X4_ZIP_VINYL",
-         base_elevation=inch(247.5), top=inch(60), structural_role=StructuralRole.BEARING,
+         base_elevation=inch(239.5), top=inch(48), structural_role=StructuralRole.BEARING,
          skin_overrun=SkinOverrun(from_layer="zip", end=inch(4.7))),
     Wall(uid="6CDWKZ7BXM", tag="W-DM-F", start_node="N-DM-FC", end_node="N-DM-F1", assembly="DORMER_WALL_2X4_ZIP_VINYL",
-         alignment=face("stud-ext"), base_elevation=inch(249.98), top=ToRoof(roof_ref="RF-DM-S"),
+         alignment=face("stud-ext"), base_elevation=inch(241.98), top=ToRoof(roof_ref="RF-DM-S"),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="BW07RG5A9B", tag="W-DM-FE", start_node="N-DM-F2", end_node="N-DM-FC", assembly="DORMER_WALL_2X4_ZIP_VINYL",
-         alignment=face("stud-ext"), base_elevation=inch(249.98), top=ToRoof(roof_ref="RF-DM-S"),
+         alignment=face("stud-ext"), base_elevation=inch(241.98), top=ToRoof(roof_ref="RF-DM-S"),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="PA342WC8TZ", tag="W-253", start_node="N-2W1", end_node="N-2E5", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
@@ -221,21 +222,22 @@ OPENINGS = [
     # Child S: south and west.
     Window(uid="WN20AAAAAA", tag="WIN-201", host="W-201W", type_ref="WT-2748",
            position=from_node("N-201", inch(50.5)), sill_height=ft(2)),
+    # West gable: WIN-202/205 over WIN-102/103, 6'-8" off each corner.
     Window(uid="WN21AAAAAA", tag="WIN-202", host="W-204S", type_ref="WT-3048",
-           position=from_node("N-2W11", inch(49)), sill_height=ft(2)),
+           position=from_node("N-2W11", inch(37)), sill_height=ft(2)),
     # Child N: north and west.
     Window(uid="WN23AAAAAA", tag="WIN-204", host="W-203W", type_ref="WT-2748",
            position=from_node("N-2N3", inch(50.5)), sill_height=ft(2)),
     Window(uid="26PGEG7QK2", tag="WIN-205", host="W-204", type_ref="WT-3048",
-           position=from_node("N-204", inch(49)), sill_height=ft(2)),
+           position=from_node("N-204", inch(65)), sill_height=ft(2)),
     # The study.
     Window(uid="11GBAJ4YQH", tag="WIN-203", host="W-201", type_ref="WT-2748",
-           position=from_node("N-2S1", inch(34.5)), sill_height=ft(2)),
+           position=from_node("N-2S1", inch(10.5)), sill_height=ft(2)),
     # The primary: two south over the dining pair, one east.
     Window(uid="YQA3XVRQZY", tag="WIN-206", host="W-201E", type_ref="WT-2748",
-           position=from_node("N-2S2", inch(34.5)), sill_height=ft(2)),
+           position=from_node("N-2S2", inch(12.5)), sill_height=ft(2)),
     Window(uid="68YP419RRN", tag="WIN-207", host="W-201E", type_ref="WT-2748",
-           position=from_node("N-2S2", inch(114.5)), sill_height=ft(2)),
+           position=from_node("N-2S2", inch(108.5)), sill_height=ft(2)),
     Window(uid="XECCZA2PA8", tag="WIN-208", host="W-202", type_ref="WT-3048",
            position=from_node("N-202", inch(65)), sill_height=ft(2)),
     # DM-S's fixed attic windows, one per front-wall half, over the deck's vent cut; no
@@ -293,7 +295,7 @@ FLOOR = [
                 openings=("FO-UP-STAIR", "FO-UP-STUDY-RET", "FO-UP-CHS-RET", "FO-UP-CHS-SUP",
                           "FO-UP-STUDY-SUP", "FO-UP-CHN-RET", "FO-UP-CHN-SUP", "FO-UP-BATH2-EXH",
                           "FO-UP-ERV-CHS", "FO-UP-ERV-STUDY", "FO-UP-ERV-CHN", "FO-UP-BATH3-EXH",
-                          "FO-UP-RADON")),
+                          "FO-UP-RADON", "FO-UP-LAUNDRY-VENT")),
 ]
 
 FLOOR_OPENINGS = [

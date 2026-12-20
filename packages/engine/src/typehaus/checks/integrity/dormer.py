@@ -2,7 +2,8 @@
 
 Its host and own roof are Roofs, its front and cheek walls are Walls, the dormer roof bears
 on the cheeks, and resolution found where it meets the host (``resolve/roof_intersection.py``:
-valleys, and a hole in the host deck). A ``cut_in`` dormer needs a rafter host (a truss is
+valleys, and a hole in the host deck), its ridge standing below the host's so it dies into
+the host plane short of the host ridge. A ``cut_in`` dormer needs a rafter host (a truss is
 never cut); an ``overframed`` one has its walls seated on the host deck's top: the front
 wall's base at the deck under its structure's high edge, a cheek's no higher than the deck
 at its low end, and a cheek ending where its plates meet the deck. N/A only when no Dormer
@@ -42,6 +43,11 @@ def dormer(ctx: CheckContext) -> list:
         if not miss and (resolved is None or resolved.host_roof != item.host_roof
                          or host is None or not any(p.holes for p in host.planes)):
             miss.append(f"{item.roof} does not resolve into {item.host_roof}'s plane")
+        if not miss and resolved.ridge_z_m >= host.ridge_z_m - _TOL_M:
+            inch = 1 / 0.0254
+            miss.append(f"{item.roof}'s ridge {resolved.ridge_z_m * inch:.2f}\" is not below "
+                        f"{item.host_roof}'s {host.ridge_z_m * inch:.2f}\": it runs over the "
+                        "host ridge; lower its plates or pitch, or move it down the slope")
         if not miss:
             miss += _framing(ctx, item, host)
         if miss:

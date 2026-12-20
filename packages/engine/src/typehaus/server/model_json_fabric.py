@@ -31,6 +31,7 @@ from typehaus.resolve.geometry_millwork import (
 )
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_intersection import deck_walls
 from typehaus.resolve.slab_fall import solid_mesh
 from typehaus.server.model_json_mesh import mesh_json
 from typehaus.server.model_json_opening_parts import (
@@ -90,6 +91,7 @@ def wall_graph_json(
     """Walls, their solved junctions, the openings hosted in them, and the plan nodes."""
     walls_by_tag = {wall.tag: wall for wall in model.walls}
     openings_by_tag = {opening.tag: opening for opening in model.openings}
+    on_deck = deck_walls(model.plan)
     stools = []
     for stool in model.window_stools:
         opening = openings_by_tag.get(stool.window_ref)
@@ -109,16 +111,14 @@ def wall_graph_json(
         "walls": [
             {
                 "uid": w.uid, "tag": w.tag, "storey": w.storey, "assembly": w.assembly,
-                # The authored constructor's own class name — "Wall", "FoundationWall", …
-                # A writeback op matches the constructor `Name` LITERALLY
-                # (source/writeback_py._call_kind), so an editor that addressed every wall
-                # as `type: "Wall"` could never patch a FoundationWall: the op routed to no
-                # file and came back 422. The UI sends this back verbatim. "Wall" for a
-                # params-generated wall, which is unaddressable either way.
+                # The authored constructor's class name ("Wall", "FoundationWall"): writeback
+                # matches it literally (source/writeback_py._call_kind); the UI echoes it.
                 "kind": _wall_kind(model, w),
                 "provenance": _provenance(provenance, w.tag),
                 "axis": [list(w.axis[0]), list(w.axis[1])],
                 "z0_m": w.z0_m, "z1_m": w.z1_m, "top_z0_m": w.top_z0_m,
+                # An overframed dormer's wall: on the roof deck, so the floor plan omits it.
+                "on_roof_deck": w.tag in on_deck,
                 # Where the framing actually sits when the skin was dropped below it
                 # (resolve/platform.extend_walls_to_foundation). The viewer measures
                 # every sill from this, not from z0_m — mirrors ResolvedWall.base_ref_z_m.

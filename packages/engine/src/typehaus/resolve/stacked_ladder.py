@@ -77,12 +77,18 @@ class LadderLine:
 
 
 def walls_over(plan, walls, wall) -> list[tuple[object, tuple[float, float]]]:
-    """(upper wall, run on ``wall``) on the next storey up of its building on this line."""
+    """(upper wall, run on ``wall``) on the next storey up of its building on this line.
+
+    A dormer's walls on a roof deck (``deck_walls``) bear on the deck, not on this line."""
+    from typehaus.resolve.roof_intersection import deck_walls
+
+    on_deck = deck_walls(plan)
     here = plan.storey(wall.storey).elevation.meters
     above = sorted((s for s in plan.storeys_of(plan.building_of(wall.storey))
                     if s.elevation.meters > here), key=lambda s: s.elevation.meters)
     for storey in above:
         runs = [(upper, run) for upper in walls if upper.storey == storey.tag
+                and upper.tag not in on_deck
                 and (run := collinear_overlap(wall.axis, upper.axis, _AXIS_TOL_M))
                 and run[1] - run[0] > _OVERLAP_M]
         if runs:

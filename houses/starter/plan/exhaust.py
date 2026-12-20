@@ -45,11 +45,6 @@ HOODS_MAIN = [
               location=Location(attachment=WallAttachment(
                   wall_ref="W-103W", face="right", distance_from_start=inch(112),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
-    Equipment(uid="QNAB21XE38", tag="EQ-M-HOOD-DRYER", kind=EquipmentKind.DUCT_MANIFOLD, type_ref="EQ-T-HOOD-DRYER",
-              footprint=(inch(10), inch(10)), mount=Mount(kind=MountKind.WALL, elevation=inch(7)),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-101", face="right", distance_from_start=inch(88),
-                  normal_gap=inch(0), rotation_offset=deg(0)))),
     Equipment(uid="HZGXWZMH4W", tag="EQ-M-HOOD-RANGE", kind=EquipmentKind.DUCT_MANIFOLD, type_ref="EQ-T-HOOD-EXHAUST",
               footprint=(inch(10), inch(10)), mount=Mount(kind=MountKind.WALL, elevation=inch(63.5)),
               location=Location(attachment=WallAttachment(

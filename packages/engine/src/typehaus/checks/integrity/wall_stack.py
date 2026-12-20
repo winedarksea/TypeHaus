@@ -57,6 +57,7 @@ from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import project_onto_axis, wall_frame
 from typehaus.resolve.model import ResolvedWall
+from typehaus.resolve.roof_intersection import deck_walls
 
 _CHECK_ID = "integrity.wall_stack_continuous"
 
@@ -137,8 +138,9 @@ def _spanned_elsewhere(intervals, here, low: float, high: float) -> bool:
 @check(Tier.INTEGRITY, _CHECK_ID)
 def wall_stack_continuous(ctx: CheckContext) -> list[Finding]:
     groups: dict[tuple, list[ResolvedWall]] = defaultdict(list)
+    on_deck = deck_walls(ctx.plan)  # a dormer's walls stand on a roof deck, not a wall
     for wall in ctx.model.walls:
-        key = _plane_key(wall)
+        key = None if wall.tag in on_deck else _plane_key(wall)
         if key is not None:
             groups[(key, wall.storey)].append(wall)
 

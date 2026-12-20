@@ -203,17 +203,6 @@ ERV_REGISTERS_MAIN = [
     Register(uid="2S6PN9YM0Z", kind=_RET, tag="REG-M-ERV-KITCH", room="RM-Kitchen", position=pt(inch(328), inch(140)),
              rotation=deg(90), duct_ref="DU-B-ERV-RET-KITCH", design_cfm=26.0, type_ref=_GRILLE,
              mount=_FLOOR),
-    # The dryer's makeup path to the gallery (M1502 runs it against a shut door otherwise):
-    # high on the entry face, low on the gallery's, in W-130's 216-232 bay.
-    Register(uid="QJ75YHHZ4A", kind=DuctSystem.TRANSFER, tag="REG-M-XFER-ENTRY-A", room="RM-Entry",
-             type_ref="REG-T-TRANSFER-10X8", mount=_HIGH, location=Location(attachment=WallAttachment(
-                 wall_ref="W-130", face="right", distance_from_start=inch(88),
-                 normal_gap=inch(0), rotation_offset=deg(0)))),
-    Register(uid="YN2Y1KPVD6", kind=DuctSystem.TRANSFER, tag="REG-M-XFER-ENTRY-B", room="RM-Gallery",
-             type_ref="REG-T-TRANSFER-10X8", mount=Mount(kind=MountKind.WALL, elevation=inch(8)),
-             location=Location(attachment=WallAttachment(
-                 wall_ref="W-130", face="left", distance_from_start=inch(88),
-                 normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 
 ERV_REGISTERS_UPPER = [

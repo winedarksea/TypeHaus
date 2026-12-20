@@ -232,6 +232,8 @@ this house's threshold.
 - Pick: a hood <= 300 cfm (see section 10), which clears with 68 cfm to spare at H = 260.
 - Model: `ventilation` check in `mep` reads the Table for the vented dryer + hood; HPWH is not
   vented (no atmospheric appliance), as the Cape's PV heater no longer exists.
+- 2026-12: the dryer is now a ventless heat pump, so 2a is 0 and H = 411 / 0.8 = 514 cfm
+  (starter_basis §8 re-works it at the current 2,758 sf).
 
 ## 7. Condensate (Minn. R. 4714.0814)
 

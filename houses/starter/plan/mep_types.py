@@ -43,7 +43,7 @@ FIXTURE_TYPES = tuple(
     for t in STARTER_FIXTURE_TYPES)
 
 # Broan Sahale BKSH130 (notes/starter_basis.md §8): HVI 250 cfm high / 150 normal on 7 in.
-# round at 1.5 / 5.0 sones; 250 is under Table 501.4.1's 345 cfm makeup threshold.
+# round at 1.5 / 5.0 sones; 250 is under Table 501.4.1's 517 cfm makeup threshold.
 BROAN_BKSH130 = ApplianceType(
     tag="APPL-BROAN-BKSH130", name='Broan BKSH130 30" under-cabinet hood, 250 cfm, ducted',
     footprint=(inch(30), inch(19.875)), height=inch(5), plan_symbol="hood", exhaust_cfm=250,
@@ -60,8 +60,20 @@ BROAN_BKSH130 = ApplianceType(
             "https://www.broan-nutone.com/en-us/product/rangehoods/bksh130bl"),
 )
 
+# A ventless heat-pump dryer, as catlin's: condensate to the laundry standpipe, no duct, cap
+# or makeup path (M1502.1 exempts it; ``ductless`` is what code.M1502_dryer_exhaust reads).
+HEAT_PUMP_DRYER = ApplianceType(
+    tag="APPL-DRYER-HP", name='27" ventless heat-pump dryer', footprint=(ft(2, 3), ft(2, 6)),
+    height=ft(3, 2), plan_symbol="dryer", ductless=True,
+    needs=frozenset({Service.POWER_240, Service.DRAIN}),
+    ports=(ServicePort(tag="power", service=Service.POWER_240, position=(ft(0), ft(0), ft(0))),
+           ServicePort(tag="drain", service=Service.DRAIN, position=(ft(0), ft(0), inch(30)),
+                       notes="Condensate hose to the washer's standpipe; not a sealed joint.")),
+    source="House standard: any 27 in. 240 V heat-pump dryer on a 14-30R; no product read.",
+)
+
 APPLIANCE_TYPES = (*(t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
-                     for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130)
+                     for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130, HEAT_PUMP_DRYER)
 
 # R403.5.2 at 2,758 sf and 4 bedrooms: 0.02 x 2,758 + 15 x 5 = 130.2 cfm (notes §7). The
 # B130E65RT gives 119 at 0.4 in., so the next size: the B160E75RT, 133 cfm at 0.4 in.
@@ -151,14 +163,12 @@ def _hood(tag: str, name: str, service: Service | None, collar_in: float,
         source=source)
 
 
-# Every outdoor duct end lands in one of these (M1501.1, M1502.3, M1503.1).
+# Every outdoor duct end lands in one of these (M1501.1, M1503.1).
 HOOD_TYPES = (
     _hood("EQ-T-HOOD-INTAKE", "Wall intake hood, 1/4 in. screen, no damper",
           Service.OUTDOOR_AIR, 6, "Stock galvanized or PVC intake hood, 6 in. collar; house standard."),
     _hood("EQ-T-HOOD-EXHAUST", "Wall exhaust cap with gravity damper",
           Service.EXHAUST_AIR, 6, "Stock wall cap with backdraft damper, 4-7 in. collar; house standard."),
-    _hood("EQ-T-HOOD-DRYER", "Dryer wall cap with damper, no screen (M1502.3)",
-          None, 4, "Stock 4 in. dryer cap, backdraft damper, no screen; house standard."),
 )
 
 # The ERV's fresh-air plenum: the library's fabricated 6-port box (4 in. collars by count).

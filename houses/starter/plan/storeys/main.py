@@ -9,8 +9,8 @@
 #   y=13 +--brg---+-O-101--brg----------+ BM-FLUSH
 #        | LIVING |   gallery   |   DINING    |
 #   7'9" |        +-D-103-------+             |
-#        |        |ENTRY W/D|   |             |
-#   y=0  +--------+--D-101------+-------------+  south (street)
+#        |        | ENTRY  bench|             |
+#   y=0  +--------+-W/D-D-101-+--+-------------+  south (street; D-101 centred, x=18')
 #
 # The stair, its well and the y=13' bearing line are the Cape's: the foot opens east into
 # the kitchen/dining room, the head lands at the x=11'-4" partition. Node lines are the
@@ -79,12 +79,12 @@ NODES = [
 # `top` unset: every main wall stops under FS-UPPER (plate top 8'-1 7/8" off the datum).
 WALLS = [
     # --- exterior, split at each partition tee ----------------------------------------
-    Wall(uid="JJDNAQJHB7", tag="W-101W", start_node="N-1", end_node="N-S1", assembly="HOUSE_WALL_2X6_ISS_VINYL",
+    Wall(uid="JJDNAQJHB7", tag="W-101W", start_node="N-1", end_node="N-S1", assembly="HOUSE_WALL_2X6_ISS_VINYL_S",
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING),
     Wall(uid="W101AAAAAA", tag="W-101", start_node="N-S1", end_node="N-S2",
-         assembly="HOUSE_WALL_2X6_ISS_VINYL", alignment=face("stud-ext"),
+         assembly="HOUSE_WALL_2X6_ISS_VINYL_S", alignment=face("stud-ext"),
          structural_role=StructuralRole.BEARING, stacks_on="W-B-S"),
-    Wall(uid="Y4YXGX2WDZ", tag="W-101E", start_node="N-S2", end_node="N-2", assembly="HOUSE_WALL_2X6_ISS_VINYL",
+    Wall(uid="Y4YXGX2WDZ", tag="W-101E", start_node="N-S2", end_node="N-2", assembly="HOUSE_WALL_2X6_ISS_VINYL_S",
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING),
     Wall(uid="W102AAAAAA", tag="W-102", start_node="N-2", end_node="N-3",
          assembly="HOUSE_WALL_2X6_ISS_VINYL", alignment=face("stud-ext"),
@@ -101,7 +101,7 @@ WALLS = [
     Wall(uid="W104AAAAAA", tag="W-104", start_node="N-4", end_node="N-W1",
          assembly="HOUSE_WALL_2X6_ISS_VINYL", alignment=face("stud-ext"),
          structural_role=StructuralRole.NONBEARING, stacks_on="W-B-W"),
-    Wall(uid="JPQ010GK4H", tag="W-104S", start_node="N-W1", end_node="N-1", assembly="HOUSE_WALL_2X6_ISS_VINYL",
+    Wall(uid="JPQ010GK4H", tag="W-104S", start_node="N-W1", end_node="N-1", assembly="HOUSE_WALL_2X6_ISS_VINYL_S",
          alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING),
     # --- the bearing line (y=13'), over BM-MAIN --------------------------------------
     Wall(uid="EXV7M2MYMP", tag="W-110", start_node="N-W1", end_node="N-C1", assembly="INT_2X4_BATT_HALF",
@@ -156,7 +156,7 @@ WALLS = [
 # 16" module presets; WT-3048 is the R310 egress unit (notes/starter_basis.md, windows).
 OPENINGS = [
     Door(uid="D101AAAAAA", tag="D-101", host="W-101", type_ref="DT-EXT-SWING36", egress=True,
-         position=from_node("N-S1", inch(9))),
+         position=from_node("N-S1", inch(60.88))),
     # The side door toward the (unmodelled) garage, clear of BM-FLUSH's bearing at y=13'.
     Door(uid="0EC18215AE", tag="D-108", host="W-102", type_ref="DT-EXT-SWING36",
          position=from_node("N-2", inch(166))),
@@ -180,8 +180,14 @@ OPENINGS = [
     # Living: south and west.
     Window(uid="WN10AAAAAA", tag="WIN-101", host="W-101W", type_ref="WT-2748",
            position=from_node("N-1", inch(50.5)), sill_height=ft(2, 8)),
+    # Entry: over the washer and dryer, centre x=13'-4" (mirrors WIN-105 about D-101's 18'-0");
+    # WIN-105's size and sill; 23" off the door, so tempered.
+    Window(uid="WN1EAAAAAA", tag="WIN-110", host="W-101", type_ref="WT-2748-T",
+           position=from_node("N-S1", inch(10.5)), sill_height=ft(2, 8)),
+    # West gable: WIN-102/103 centred 6'-8" off each corner, under WIN-202/205; W-104S lays
+    # out from the line's corner origin, W-104 from N-4, so both land on a stud line.
     Window(uid="WN11AAAAAA", tag="WIN-102", host="W-104S", type_ref="WT-2748",
-           position=from_node("N-W1", inch(66.5)), sill_height=ft(2, 8)),
+           position=from_node("N-W1", inch(62.5)), sill_height=ft(2, 8)),
     # Flex: the north egress casement and a west one.
     Window(uid="WN12AAAAAA", tag="WIN-103", host="W-104", type_ref="WT-2748",
            position=from_node("N-4", inch(66.5)), sill_height=ft(2, 8)),
@@ -189,9 +195,9 @@ OPENINGS = [
            position=from_node("N-N3", inch(50.5)), sill_height=ft(2, 8)),
     # Dining: two south, one east.
     Window(uid="NFETQYN8R1", tag="WIN-105", host="W-101E", type_ref="WT-2748",
-           position=from_node("N-S2", inch(34.5)), sill_height=ft(2, 8)),
+           position=from_node("N-S2", inch(12.5)), sill_height=ft(2, 8)),
     Window(uid="R906F7CEVN", tag="WIN-109", host="W-101E", type_ref="WT-2748",
-           position=from_node("N-S2", inch(114.5)), sill_height=ft(2, 8)),
+           position=from_node("N-S2", inch(108.5)), sill_height=ft(2, 8)),
     Window(uid="2GM3FGXJMJ", tag="WIN-106", host="W-102", type_ref="WT-2748",
            position=from_node("N-2", inch(66.5)), sill_height=ft(2, 8)),
     # Kitchen: the prep counter's window facing the yard, sill over the backsplash.

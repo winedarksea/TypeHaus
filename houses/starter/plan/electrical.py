@@ -144,29 +144,29 @@ MAIN_DEVICES = [
                          wall_ref="W-130", face="left", distance_from_start=inch(14),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # Entry / laundry: the washer's receptacle (210.52(F)) and the dryer's 14-30R behind
-    # them on the front wall; the light and the porch light switched at D-101.
+    # them on the front wall, under WIN-110's sill; the light and the porch light switched at D-101 (switches on the east wall, hinge side).
     ElectricalDevice(uid="XKZ59XAH53", tag="ED-Entry-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(190.5), inch(48.25)),
                      room="RM-Entry", circuit="CKT-LIGHTS", controlled_by=("ED-Entry-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="5SEJRJEGES", tag="ED-Entry-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Entry", circuit="CKT-LIGHTS",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-120", face="right", distance_from_start=inch(20),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
+                         wall_ref="W-125", face="left", distance_from_start=inch(41),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="H83PHV9P01", tag="ED-Entry-SW2", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Entry", circuit="CKT-LIGHTS",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-120", face="right", distance_from_start=inch(23),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
+                         wall_ref="W-125", face="left", distance_from_start=inch(44),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="4JTA3SZG9E", tag="ED-Entry-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-GFCI", room="RM-Entry", circuit="CKT-LAUNDRY",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-101", face="left", distance_from_start=inch(60),
+                         wall_ref="W-101", face="left", distance_from_start=inch(34),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="7N1SEFYWT0", tag="ED-Entry-RC240", kind=DeviceKind.RECEPTACLE_240, type_ref="ED-T-RECEPTACLE-1430", room="RM-Entry", circuit="CKT-DRYER",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(40)),
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-101", face="left", distance_from_start=inch(88),
+                         wall_ref="W-101", face="left", distance_from_start=inch(28),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # Bath 1: the lavatory's GFCI on the south wall beside it (210.52(D)).
     ElectricalDevice(uid="NEXF7743N7", tag="ED-Bath1-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN4-WET", position=pt(inch(212.5), inch(253.25)),
@@ -362,7 +362,7 @@ MAIN_DEVICES = [
                      controlled_by=("ED-Entry-SW2",),
                      mount=Mount(kind=MountKind.WALL, elevation=inch(72)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-101", face="right", distance_from_start=inch(58),
+                         wall_ref="W-101", face="right", distance_from_start=inch(53),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="MP925VNEZB", tag="ED-Ext-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SCONCE-EXT", circuit="CKT-LIGHTS",
                      controlled_by=("ED-Kitchen-SW3",),

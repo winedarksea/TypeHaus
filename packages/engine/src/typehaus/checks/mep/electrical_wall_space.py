@@ -51,9 +51,12 @@ def floor_line_ring(model: ResolvedModel, room: ResolvedRoom) -> list:
     if not area.is_valid:
         return ring
     x0, y0, x1, y1 = area.bounds
+    from typehaus.resolve.roof_intersection import deck_walls
+
     inside = []
+    on_deck = deck_walls(model.plan)  # a dormer's walls stand over the ceiling, not the floor
     for wall in model.walls:
-        if wall.storey != room.storey:
+        if wall.storey != room.storey or wall.tag in on_deck:
             continue
         points = [p for layer in wall.layers if layer.polygon for p in layer.polygon]
         if not points or (max(p[0] for p in points) <= x0 or min(p[0] for p in points) >= x1

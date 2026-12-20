@@ -96,14 +96,14 @@ def test_place_opening_rejects_an_overlapping_host_station(plan):
 
 
 def test_duplicate_opening_finds_a_non_overlapping_station(plan):
-    (op,) = macros.duplicate_canvas_object(plan, "main", tag="D-101").ops
-    assert (op.op, op.type, op.tag) == ("add", "Door", "D-101-COPY")
+    (op,) = macros.duplicate_canvas_object(plan, "main", tag="D-108").ops
+    assert (op.op, op.type, op.tag) == ("add", "Door", "D-108-COPY")
 
 
 def test_duplicate_rough_opening_keeps_its_unfilled_opening_semantics(plan):
-    original = next(item for item in plan.storey_elements("main") if item.tag == "D-101")
+    original = next(item for item in plan.storey_elements("main") if item.tag == "D-108")
     rough = RoughOpening(uid=original.uid, tag="RO-1", host=original.host,
-                         position=from_node("N-1", ft(5)), width=ft(2), height=ft(6), sill_height=ft(0))
+                         position=from_node("N-2", ft(14)), width=ft(2), height=ft(6), sill_height=ft(0))
     copied_plan = plan.model_copy(update={
         "elements": {**plan.elements, "main": tuple(
             rough if item.tag == original.tag else item for item in plan.storey_elements("main")
@@ -114,8 +114,8 @@ def test_duplicate_rough_opening_keeps_its_unfilled_opening_semantics(plan):
 
 
 def test_place_rough_opening_uses_the_shared_host_validation(plan):
-    (op,) = macros.place_rough_opening(plan, "main", host="W-101", width="2'", height="6'",
-                                       along="6'", tag="RO-NEW").ops
+    (op,) = macros.place_rough_opening(plan, "main", host="W-102", width="2'", height="6'",
+                                       along="20'", tag="RO-NEW").ops
     assert (op.op, op.type, op.tag, op.hint_list) == ("add", "RoughOpening", "RO-NEW", "OPENINGS")
 
 

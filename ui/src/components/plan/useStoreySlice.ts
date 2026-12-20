@@ -43,7 +43,8 @@ export function useStoreySlice(model: Model, activeStorey: string | null, tolM: 
     [here],
   );
   const wallsOnStorey = useMemo(
-    () => model.walls.filter((w) => onLevel(w.storey)),
+    // A dormer's walls stand on the roof deck, above any floor plan's cut.
+    () => model.walls.filter((w) => onLevel(w.storey) && !w.on_roof_deck),
     [model.walls, onLevel],
   );
   // Node markers are view-local: deriving them from every storey makes unrelated

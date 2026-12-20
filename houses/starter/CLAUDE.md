@@ -82,7 +82,8 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
   `SF-M-PRI-CHASE`. The other upper rooms take wall stacks.
 - **ERV:** fresh air runs through a 6-port manifold to home-run radials for the bedrooms, study and
   flex. It extracts from the three baths, the laundry and a kitchen pickup; no bath has its own fan.
-- **Hoods:** the range hood and dryer vent out the main-floor walls through `plan/exhaust.py` hoods.
+- **Hoods:** the range hood vents out a main-floor wall through a `plan/exhaust.py` hood. The dryer
+  is a ventless heat pump (`APPL-DRYER-HP`): no duct, cap or makeup path.
 - **Open UNKNOWNs a template keeps:** no Manual J/D per-register `design_cfm`, schematic lineset
   ports, and the primary's transfer grilles (UNKNOWN is attention, not a red).
 

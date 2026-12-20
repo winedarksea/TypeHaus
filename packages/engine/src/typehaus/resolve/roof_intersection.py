@@ -31,6 +31,12 @@ def dormers(plan) -> list[Dormer]:
     return [e for e in plan.all_elements() if isinstance(e, Dormer)]
 
 
+def deck_walls(plan) -> frozenset[str]:
+    """The walls an overframed dormer stands on its host's deck: they stack on no wall."""
+    return frozenset(tag for d in dormers(plan) if d.framing == "overframed"
+                     for tag in (*d.front_wall, *d.cheek_walls))
+
+
 def apply_roof_planes(model: ResolvedModel) -> None:
     """Give every roof its planes, then cut each dormer into its host."""
     model.roofs = [replace(roof, planes=base_planes(roof)) for roof in model.roofs]

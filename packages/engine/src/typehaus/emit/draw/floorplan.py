@@ -54,6 +54,7 @@ from typehaus.resolve.assembly_material import is_cast_beam, is_flatwork
 from typehaus.resolve.door_plan_dimensions import door_plan_dimensions
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_intersection import deck_walls
 from typehaus.resolve.solid_categories import in_slab_family
 
 #: The placeable domains an ARCHITECTURAL plan draws. Electrical (``E-POWR``) and mechanical
@@ -73,7 +74,9 @@ def build_floorplan(model: ResolvedModel, storey: str, *,
     paper distances whatever the plot scale.
     """
     b = SceneBuilder(name=f"plan-{storey}", units="in")
-    walls = [w for w in model.walls if w.storey == storey]
+    # A dormer's walls stand on the roof deck, over the ceiling: no floor plan cuts them.
+    on_deck = deck_walls(model.plan)
+    walls = [w for w in model.walls if w.storey == storey and w.tag not in on_deck]
 
     for wall in walls:
         emit_wall(b, wall)

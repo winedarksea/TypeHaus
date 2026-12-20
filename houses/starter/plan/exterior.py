@@ -67,20 +67,20 @@ EXT_SWING_DOORWAY = DoorwayTreatment(
             threshold_depth=inch(6.5625), threshold_height=inch(1.25), cap_depth=inch(3),
             seat_height=inch(0.25), approach_minimum_height=inch(0.5), pan_across_ro=True)))
 
-# D-101 (centre x=13'-8"): landing 5'-0" wide x 4'-0" deep off the siding face, two 11"
+# D-101 (centre x=18'-0"): landing 5'-0" wide x 4'-0" deep off the siding face, two 11"
 # treads south. Tier 3 is the landing, tier 1 the bottom step.
 SLABS = [
     Slab(uid="G50NBBTCVA", tag="SL-STOOP-S-1", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(134), inch(-71.75)), pt(inch(194), inch(-71.75)),
-                  pt(inch(194), inch(-1.75)), pt(inch(134), inch(-1.75))),
+         outline=(pt(inch(186), inch(-71.75)), pt(inch(246), inch(-71.75)),
+                  pt(inch(246), inch(-1.75)), pt(inch(186), inch(-1.75))),
          top_elevation=inch(-19.5)),
     Slab(uid="C0MXRYKF4B", tag="SL-STOOP-S-2", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(134), inch(-60.75)), pt(inch(194), inch(-60.75)),
-                  pt(inch(194), inch(-1.75)), pt(inch(134), inch(-1.75))),
+         outline=(pt(inch(186), inch(-60.75)), pt(inch(246), inch(-60.75)),
+                  pt(inch(246), inch(-1.75)), pt(inch(186), inch(-1.75))),
          top_elevation=inch(-12)),
     Slab(uid="B0Q7KZ1D30", tag="SL-STOOP-S-3", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(134), inch(-49.75)), pt(inch(194), inch(-49.75)),
-                  pt(inch(194), inch(-1.75)), pt(inch(134), inch(-1.75))),
+         outline=(pt(inch(186), inch(-49.75)), pt(inch(246), inch(-49.75)),
+                  pt(inch(246), inch(-1.75)), pt(inch(186), inch(-1.75))),
          top_elevation=inch(-4.5)),
     # D-108 (centre y=15'-5"): the same stoop turned east.
     Slab(uid="43FRNDYC7V", tag="SL-STOOP-E-1", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
@@ -97,8 +97,8 @@ SLABS = [
          top_elevation=inch(-4.5)),
     # The foot pads, 5'-0" x 3'-0" at grade (-2'-3"): the surface the bottom riser stands on.
     Slab(uid="VPASCX8PBK", tag="SL-WALK-S", kind="pour", assembly="WALK_PAD_4", thickness=inch(4),
-         outline=(pt(inch(134), inch(-107.75)), pt(inch(194), inch(-107.75)),
-                  pt(inch(194), inch(-71.75)), pt(inch(134), inch(-71.75))),
+         outline=(pt(inch(186), inch(-107.75)), pt(inch(246), inch(-107.75)),
+                  pt(inch(246), inch(-71.75)), pt(inch(186), inch(-71.75))),
          top_elevation=inch(-27)),
     Slab(uid="50CBFWJ22A", tag="SL-WALK-E", kind="pour", assembly="WALK_PAD_4", thickness=inch(4),
          outline=(pt(inch(503.75), inch(155)), pt(inch(539.75), inch(155)),
@@ -109,7 +109,7 @@ SLABS = [
 STAIRS = [
     Stair(uid="B179T1ZSHK", tag="ST-STOOP-S", from_storey="main", to_storey="main",
           base_elevation=inch(-27), top_elevation=inch(-4.5), width=inch(60),
-          start=pt(inch(134), inch(-71.75)), run_direction="y", tread_depth=inch(11),
+          start=pt(inch(186), inch(-71.75)), run_direction="y", tread_depth=inch(11),
           nosing_depth=inch(0), material="concrete", carriage="cast"),
     Stair(uid="M1484685HB", tag="ST-STOOP-E", from_storey="main", to_storey="main",
           base_elevation=inch(-27), top_elevation=inch(-4.5), width=inch(60),

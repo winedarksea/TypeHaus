@@ -8,6 +8,7 @@ from typehaus.quantities import ft, inch
 from typehaus.resolve.assembly_equivalence import drawn_assembly
 from typehaus.resolve.layout_lines import collinear_overlap
 from typehaus.resolve.model import BoundaryCondition, ResolvedModel, ResolvedWall, StackEdge
+from typehaus.resolve.roof_intersection import deck_walls
 
 _TOL = inch(0.5).meters  # datum-face alignment tolerance
 _MIN_OVERLAP = ft(2).meters
@@ -34,7 +35,10 @@ def resolve_stacking(model: ResolvedModel) -> list[Finding]:
     ordered = sorted(plan.storeys, key=lambda s: s.elevation.meters)
     findings: list[Finding] = []
     walls_by_storey: dict[str, list[ResolvedWall]] = {}
+    on_deck = deck_walls(plan)
     for rw in model.walls:
+        if rw.tag in on_deck:
+            continue
         walls_by_storey.setdefault(rw.storey, []).append(rw)
 
     # For each wall, stack against the first storey above that carries a collinear

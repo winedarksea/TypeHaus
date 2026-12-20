@@ -44,7 +44,7 @@ from typehaus.model import FramingSpec, Location, WallAttachment
 _STOCK = "Stock galvanized duct fitting, any maker; no submittal read (house standard)"
 _ROUND = "SMACNA HVAC DCS 1995 Table 4-2, round to 10 in."
 _RECT = "SMACNA HVAC DCS 1995 Table 4-1, half-perimeter to 30 in."
-# One wrap for every duct the envelope rule reaches (ERV outdoor legs, the dryer's run).
+# One wrap for every duct the envelope rule reaches (the ERV's outdoor legs).
 WRAP = "2 1/4 in. R-8 wrap, vapour-sealed"
 
 DUCT_PRODUCTS = (

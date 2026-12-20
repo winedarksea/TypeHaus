@@ -64,10 +64,11 @@ ROOFS = [
          )),
 ]
 
-# DM-S: the overframed attic dormer (decision 168): a cold 2x6 rafter gable on its cheeks (fascia 1x8: it covers the 12:12 plumb tail cut),
-# ridge N-S, its planes stopping at RF-MAIN's valleys; the trusses under it run unbroken.
+# DM-S: the overframed attic dormer (decision 168): a cold 2x6 rafter gable on its cheeks (fascia 1x8
+# covers the plumb tail cut), ridge N-S and ~11" under RF-MAIN's, its planes stopping at RF-MAIN's
+# valleys; the trusses under it run unbroken. 9:12, not 8:12: the dropped rake rafter keeps 4x its seat.
 ROOFS_DORMER = [
-    Roof(uid="Z3327NGGNR", tag="RF-DM-S", form=RoofForm.GABLE, pitch=Pitch(12, 12),
+    Roof(uid="Z3327NGGNR", tag="RF-DM-S", form=RoofForm.GABLE, pitch=Pitch(9, 12),
          bearing_refs=("W-DM-W", "W-DM-E"), assembly="DORMER_ROOF_2X6_COLD", overhang=inch(12),
          ridge_direction="y", ridge_seat="board",
          eave_trim=EaveTrim(
@@ -83,7 +84,7 @@ ROOFS_DORMER = [
                  table="the eave tie; H2.5A, SPF/HF (SG 0.42), uplift 615 lbf at 160%",
                  member="H2.5A", capacity_lb=615.0, demand_lb=70.0, spacing=inch(16),
                  wind_speed_mph=115.0, exposure="B",
-                 condition="rafter to the cheek wall's double top plate, full published nail schedule; demand is R802.11 at 16in o.c., 7 ft span, 12:12"),
+                 condition="rafter to the cheek wall's double top plate, full published nail schedule; demand is R802.11 at 16in o.c., 7 ft span, 9:12"),
          )),
 ]
 

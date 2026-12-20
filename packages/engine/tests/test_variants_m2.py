@@ -25,6 +25,7 @@ from typehaus.diff.variants import (
 from typehaus.source import load_plan
 
 _ZIPR = "HOUSE_WALL_2X6_ISS_VINYL"
+_ZIPR_S = "HOUSE_WALL_2X6_ISS_VINYL_S"  # the south wall, its stud grid from the layout line
 _ZIP_PLAIN = "HOUSE_WALL_2X6_ZIP_VINYL"
 _CI_2X4 = "HOUSE_WALL_2X4_CI_VINYL"
 _OSB = "HOUSE_WALL_2X6_OSB_WRAP_VINYL"
@@ -41,8 +42,8 @@ def test_starter_declares_a_baseline_and_three_overrides(starter_variants):
     assert names == ["as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl"]
     baseline = find_variant(starter_variants, "as-authored")
     assert baseline.override_count == 0
-    assert find_variant(starter_variants, "osb-housewrap").assembly_swaps == {_ZIPR: _OSB}
-    assert find_variant(starter_variants, "2x4-ci-vinyl").assembly_swaps == {_ZIPR: _CI_2X4}
+    assert find_variant(starter_variants, "osb-housewrap").assembly_swaps == {_ZIPR: _OSB, _ZIPR_S: _OSB}
+    assert find_variant(starter_variants, "2x4-ci-vinyl").assembly_swaps == {_ZIPR: _CI_2X4, _ZIPR_S: _CI_2X4}
 
 
 def test_a_house_without_the_file_declares_no_variants(tmp_path: Path):
@@ -107,7 +108,7 @@ def test_declared_variants_build_and_compare_with_envelope_and_check_deltas(
     assert report.quantity_deltas, "2x6 studs become 2x4 studs in the takeoff"
     # The envelope roll-up names both walls: one leaves the design, the other enters it.
     assemblies = {item.assembly for item in report.envelope_deltas}
-    assert assemblies == {_ZIPR, _CI_2X4}
+    assert assemblies == {_ZIPR, _ZIPR_S, _CI_2X4}
     assert all(item.note for item in report.envelope_deltas if item.delta is None)
     # Losing R-value moves a code check — the answer the compare view exists to give.
     assert any(item.check_id == "code.energy_prescriptive" for item in report.check_deltas)
@@ -116,8 +117,9 @@ def test_declared_variants_build_and_compare_with_envelope_and_check_deltas(
 def test_layer_thickness_variant_thickens_walls_without_changing_the_takeoff(
         starter_dir: Path, starter_variants):
     baseline = find_variant(starter_variants, "as-authored").selection(starter_dir)
-    thicker = VariantSelection(house=starter_dir, label="thicker-zip", layer_thickness=(
-        LayerThicknessOverride(assembly=_ZIPR, layer=_ZIPR_LAYER, thickness_in=1.4375),))
+    thicker = VariantSelection(house=starter_dir, label="thicker-zip", layer_thickness=tuple(
+        LayerThicknessOverride(assembly=tag, layer=_ZIPR_LAYER, thickness_in=1.4375)
+        for tag in (_ZIPR, _ZIPR_S)))
     report = compare_variants(baseline, thicker, include_checks=False)
     # Walls resize; only the doors, devices, hoods and hose bibbs on the exterior face ride the 1"
     # thicker skin out. Nothing appears or drops.
@@ -125,7 +127,7 @@ def test_layer_thickness_variant_thickens_walls_without_changing_the_takeoff(
     assert moved == {"D-101", "D-108", "ED-Ext-HP-DISC", "ED-Ext-LT1", "ED-Ext-LT2",
                      "ED-Ext-RC1", "ED-Ext-RC2", "ED-M-IBT", "ED-M-METER", "EQ-M-VT-FURN-EX",
                      "EQ-M-VT-FURN-IN", "EQ-M-HOOD-ERV-OA", "EQ-M-HOOD-ERV-EA",
-                     "EQ-M-HOOD-DRYER", "EQ-M-HOOD-RANGE", "FX-HB-WEST", "FX-HB-EAST"}
+                     "EQ-M-HOOD-RANGE", "FX-HB-WEST", "FX-HB-EAST"}
     assert all(c.kind.value == "moved" for c in report.diff.substantive() if c.tag in moved)
     envelope = {(item.assembly, item.metric): item for item in report.envelope_deltas}
     assert envelope[(_ZIPR, "thickness_in")].delta == pytest.approx(1.0)

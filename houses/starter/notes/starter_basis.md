@@ -34,7 +34,16 @@ the deck has no soffit); upper rooms 8'-1 3/8" over the datum: plate 97 7/8" les
 
 **Windows on the stud module** (`structural.window_framing_module`, 16" from the segment's
 start node): bearing walls take WT-2748 (27" RO) at 16k - 13.5; the nonbearing gables take
-WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15. Every bedroom and the flex room has an
+WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15. The south walls (W-101W/W-101/W-101E and
+W-201x) are `HOUSE_WALL_2X6_ISS_VINYL_S`, whose grid runs from the layout line (x=0), so D-101
+(centre 18'-0" = a bay centre) and the windows mirrored about it (WIN-101/WIN-109 at 5'-4"/30'-8",
+WIN-110/WIN-105 at 13'-4"/22'-8", and WIN-201/203/206/207 above them) all land on stud lines.
+The west gable mirrors about its centre: WIN-102/202 and WIN-103/205 stack at 6'-8" and
+19'-4". A 26' wall has no 16" grid symmetric from both ends, so W-104S/W-204S lay out from the
+line's south-corner origin (`_S`) and W-104/W-204 from N-4/N-204: both pairs land on stud lines.
+WIN-110 (WT-2748-T, WIN-105's size and 32" sill) is 23" off the door's RO, so it is tempered (R308.4.2);
+its lower foot of glass stands behind the washer and dryer, whose receptacles sit at 18" under the sill.
+Every bedroom and the flex room has an
 R310 casement; the dormer's WT-2024-FIX pair lights the attic only and is no room's daylight.
 
 **Shade (P1 3).** 24" eave, soffit ~17'-3" over the main deck, upper glass 11'-1 3/4"..15'-1 3/4".
@@ -44,9 +53,10 @@ June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 
 (WIN-202, WIN-205) have only a 12" rake: afternoon sun is answered by SHGC 0.28 and blinds.
 
 **Review scenes (P1 2).**
-- *Boots and the washer.* D-101 swings in at the Entry's west end; the pair faces north at the
-  east end, so an open washer door leaves ~4' of the 7'-9" Entry clear and the bench (west
-  wall) is out of both swings.
+- *Boots and the washer.* D-101 is centred (x 18'-0") and swings in hinged east; the pair stands
+  west of it on the front wall under WIN-110 and faces north, so an open washer door leaves ~4' of
+  the 7'-9" Entry clear. The bench (east wall, W-125) is north of the door leaf's sweep and the
+  entry switches sit on that wall past the leaf's end.
 - *Stair and fridge.* The fridge stands on the east wall (x 34'); ST-MAIN's foot lands at x
   ~26'-2" facing the kitchen, ~5' clear of the open door.
 - *Shower and WC.* Three baths; Bath 2's tub and Bath 3's shower stack on the W-131/W-255 chase,
@@ -82,13 +92,24 @@ south-centre Entry keeps the pair on W-125's plumbing wall and the front door's 
 
 ## 4. Overframed dormer
 <!-- structure lane -->
-DM-S (decision 168): cold 2x4 cheeks W-DM-W/E stand on RF-MAIN's deck (`base_elevation`
-247.5"), raking on it; the front wall W-DM-F/FE bases at 247.65" under its high edge. RF-DM-S is
-12:12 2x6 rafters @16" on a ridge board, 12" overhang, uplift 70 lb (R802.11 16" o.c., 7'
-span) on H2.5A. The trusses under it run unbroken; the deck takes only a vent cut between two
-chords and the shingles take the hole. The two WT-2024-FIX lites at 12" sills light the attic.
-Its load is a row on the truss order (S-001). It is an attic dormer, outside the envelope:
-cold walls and roof, no insulation, no lining.
+DM-S (decision 168) is centred on the house and on D-101 (x = 18'): cold 2x4 cheeks W-DM-W/E at
+x = 15'-6" and 20'-6" stand on RF-MAIN's deck (`base_elevation` 239.5", plates 48" up at 287.5"),
+raking on it, and die into it at y = 89"; the front wall W-DM-F/FE, 2' up the slope, bases at
+241.98" under its high edge. RF-DM-S is 9:12 2x6 rafters @16" on a ridge board, 12" overhang,
+uplift 70 lb (R802.11 16" o.c., 7' span) on H2.5A.
+- **Ridge.** RF-DM-S's deck ridge is 316.24" against RF-MAIN's 327.12": 10.9" under it, so the
+  dormer dies into the south plane ~16" short of the main ridge and its vent runs unbroken
+  (`integrity.dormer` FAILs a dormer ridge at or over its host's). The earlier 12:12 dormer on
+  60" cheeks stood 18" over the main ridge.
+- **Pitch.** 9:12, not RF-MAIN's 8:12: the end rafter under the rake outlookers is dropped 3.5",
+  leaving 3.11" of plumb depth at 8:12, so its 1.5" birdsmouth on the cheek plate passed
+  R802.7.1's quarter-depth limit. At 9:12 it holds.
+- **Windows.** WT-2024-FIX: 12" sill + 24" + 2x6 header + plates = 44.5" against the 45.5"
+  from the front base to the cheek plate. They light the attic only.
+
+The trusses under it run unbroken; the deck takes only a vent cut between two chords and the
+shingles take the hole. Its load is a row on the truss order (S-001). It is an attic dormer,
+outside the envelope: cold walls and roof, no insulation, no lining.
 
 ## 5. Foundation, sub-slab and footings (R403.1, R402.2)
 <!-- structure lane -->
@@ -148,13 +169,13 @@ spacing) is 8.8 / 11.7 main and 4.4 / 6.0 upper. Both agree within the row round
 ## 8. Makeup air (1346.0501)
 <!-- air lane -->
 - Table 501.4.1 column A (sealed-combustion furnace, HPWH, no atmospheric appliance): infiltration
-  credit 0.15 x 2,758 = 414 cfm. Exhaust = dryer 135 + 0.8 x the largest (the hood).
-- Hood **BKSH130**: maker range 250/300 cfm (p0_reads §10, taken at 300). 135 + 240 = 375 < 414, so
-  **no makeup is required**. The threshold hood is (414 - 135)/0.8 = 349 cfm. The ERV is balanced,
-  and bath extract rides the ERV, so it adds nothing.
+  credit 0.15 x 2,758 = 414 cfm. Exhaust = 0.8 x the largest (the hood); the dryer is a ventless
+  heat pump (`APPL-DRYER-HP`, condensate to the washer's standpipe), so it exhausts nothing.
+- Hood **BKSH130**: maker range 250/300 cfm (p0_reads §10, taken at 300). 240 < 414, so **no makeup
+  is required**. The threshold hood is 414/0.8 = 517 cfm. The ERV is balanced, and bath extract
+  rides the ERV, so it adds nothing.
 - The hood discharges straight back through W-102 (rear 3 1/4 x 10 outlet, 14" of duct to the
-  cap at 63.5"). The dryer's 4" goes out W-101 to a damper cap with no screen (M1502.3). The entry's
-  offset transfer pair is the dryer's makeup path past a shut D-103.
+  cap at 63.5"). The dryer takes no duct, cap or makeup path (M1502.1 exempts a ventless one).
 
 ## 9. Ducts, returns and exhaust terminations
 <!-- air lane -->
@@ -184,7 +205,7 @@ spacing) is 8.8 / 11.7 main and 4.4 / 6.0 upper. Both agree within the row round
   - The ERV intake is on W-103 at x=12'-8", 41" over grade (>= 36" snow).
   - The ERV discharge is on the north rim at x=2'. That is 10'-8" from the intake, so >= 10 ft
     (M1504.3, IMC 501.3.1).
-  - The dryer cap is on W-101 and the range cap on W-102.
+  - The range cap is on W-102; the dryer is ventless.
   - Every hood sits on a derived lap block.
   - The EA runs low along W-B-N on SMACNA Fig. 4-8 wall bands.
 
@@ -229,8 +250,10 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
     then runs level as a 2" header under W-255's plates.
   - The header ends on VR-STACK: 3" through the north slope (MN 4714.0906's 3" minimum).
   - The washer is 3 DFU and far from the stack, so it has its own 1 1/2" vent, VR-LAUNDRY.
-    It runs east in W-101 to the bay that has no rim blocking, rises in W-101/W-201, and is
-    increased to 3" in the attic. That is cheaper than a 20' horizontal back to the header.
+    It rises in W-101/W-201's 176-192 bay (between WIN-110/WIN-203 and the door) through
+    FO-UP-LAUNDRY-VENT (a 1.9" pipe cannot clear the bearing block's flange; the opening cuts
+    joist 176 and its header replaces the block), jogs west over the chords to x=148, clear of
+    the dormer, and is increased to 3" in the attic. That is cheaper than a 20' horizontal back to the header.
 - **Radon (1303.2402).**
   - The pit is SM-RADON: sealed, 18", on the north wall between the stair well's LVL
     trimmers, on FB-B-N's tile.
@@ -272,7 +295,7 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   - Copper connections: PR-B-CW-WH and PR-B-HW-WH, bonded at BC-WATER (604.13).
   - The T&P discharge, PR-B-WH-TPR, is the AIR lane's.
   - The water heater takes no gas: the PR-B-GAS-WH branch is gone. The gas main serves only
-    the furnace, a 3/4" main then a 1/2" drop. The meter is at x = 236.
+    the furnace, a 3/4" main then a 1/2" drop. The meter is at x = 250 (clear of the stoop).
 - **Condensate (MN 4714.0814 indirect waste).**
   - 3/4" PVC runs from the heater to a slab condensate pump (VCMA-15ULS class, on the
     heater's receptacle).
@@ -364,7 +387,9 @@ only. `FloorSystem` has no local cavity fill to model them.
 
 ## 14. Dormer ablation (quantities)
 <!-- structure lane -->
-What DM-S adds, by `haus takeoff --json` with and without it (2026-12-19). The comparison
+What DM-S adds, by `haus takeoff --json` with and without it (2026-12-19). Taken on the earlier
+12:12 dormer (5' x 10' cheeks, 60" plates); the centred 9:12 one is smaller, so read these as
+an upper bound until re-run. The comparison
 copy dropped DM-S, RF-DM-S, the W-DM-* walls and nodes, and WIN-211/212; it was created and
 removed in one script. The trusses do not change: the dormer is overframed, so the deck,
 shingles and underlayment under it stay in place, apart from the vent cut.
@@ -405,12 +430,12 @@ it; the trusses and the attic are unaffected.
   2 treads x 11" (>= 10"), 5'-0" wide. Fewer than 4 risers: no handrail (R311.7.8); top
   22.5" over grade < 30": no guard (R312.1.1). Three cast tiers (F3 plain concrete) on a
   compacted base, not frost-founded (catlin's north-entry call); 5' x 3' foot pad.
-  D-101: x 11'-2"..16'-2", out to y -9'-0". D-108: y 12'-11"..17'-11", out to x 45'-0".
+  D-101: x 15'-6"..20'-6", out to y -9'-0". D-108: y 12'-11"..17'-11", out to x 45'-0".
 - **Gutters.** 5" K-style aluminium, both 38' eaves of RF-MAIN, 1/16"/ft one way west (2.4"
   over the run). The dormer sheds onto RF-MAIN's south slope, so it needs no gutter.
 - **Leaders.** Catchment 15' x 38' = 570 sf plan per eave. A 3x4 leader (12 in2) clears
   ~720 sf at 8 in/hr, pro rata from catlin's 3" round (7.07 in2, ~425 sf). So **2 leaders**:
-  DS-SW and DS-NW at x = 6" on the south and north faces. DS-SW stands 10'-8" west of D-101's stoop and
+  DS-SW and DS-NW at x = 6" on the south and north faces. DS-SW stands 15'-0" west of D-101's stoop and
   far from D-108's; the NE corner is kept clear of the HP pad and WW-B-EGRESS. Each lets go
   on a 6' extension, -24" to -27.5" (4.9% fall), outlet 6' clear of the foundation (>= 5').
 - **Ice barrier** passes: 24" inside the wall line. Baffle read for 24" o.c.: AccuVent
