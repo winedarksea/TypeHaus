@@ -38,7 +38,7 @@ def _corner_face(wall, incident, materials, expected_key=_KEY):
 
 
 #: Kit corners laid storey by storey (a vinyl post is cut at each floor line, laps unbilled).
-_PER_STOREY_KEYS = ("VINYL_OUTSIDE_CORNER_POST",)
+_PER_STOREY_KEYS = ("VINYL_OUTSIDE_CORNER_POST", "VINYL_SUPERCORNER")
 
 
 def resolve_corrugated_corners(model) -> None:

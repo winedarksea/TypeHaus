@@ -6,4 +6,4 @@ from typehaus.library.trim import generic, lp_smartside, metal_sales, vinyl
 
 PROFILES = {**metal_sales.PROFILES, **lp_smartside.PROFILES, **vinyl.PROFILES,
             **generic.PROFILES}
-SUPPLIES = metal_sales.SUPPLIES
+SUPPLIES = {**metal_sales.SUPPLIES, **vinyl.SUPPLIES}

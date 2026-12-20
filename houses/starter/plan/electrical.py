@@ -362,13 +362,13 @@ MAIN_DEVICES = [
                      controlled_by=("ED-Entry-SW2",),
                      mount=Mount(kind=MountKind.WALL, elevation=inch(72)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-101", face="right", distance_from_start=inch(53),
+                         wall_ref="W-101", face="right", distance_from_start=inch(48),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="MP925VNEZB", tag="ED-Ext-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SCONCE-EXT", circuit="CKT-LIGHTS",
                      controlled_by=("ED-Kitchen-SW3",),
                      mount=Mount(kind=MountKind.WALL, elevation=inch(78)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="right", distance_from_start=inch(212),
+                         wall_ref="W-102", face="right", distance_from_start=inch(216),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 

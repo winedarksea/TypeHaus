@@ -27,21 +27,25 @@ def starter_model(starter_dir):
     return plan, resolve(plan)[0]
 
 
-def test_openings_take_the_kit_receivers_and_no_casing(starter_model):
+def test_openings_take_the_kit_lineals_and_no_casing(starter_model):
     _, model = starter_model
     trims = Counter(s.product for s in model.solids if s.category == "cladding_trim")
     windows = [o for o in model.openings if o.kind == "window"]
     doors = [o for o in model.openings if o.kind == "door" and o.kit_trimmed]
-    # A basement egress window (W4-A) sills in the concrete below the siding: no undersill.
+    # A basement egress window (W4-A) sills in the concrete below the siding.
     below = [o for o in windows if model.wall(o.host_wall).storey == "basement"]
-    assert trims["VINYL_UNDERSILL_TRIM"] == len(windows) - len(below)
-    # Jambs + head, once, on every sided opening; the rest is roof-line J.
-    roof_j = sum(1 for s in model.solids if s.category == "cladding_trim"
-                 and s.product == "VINYL_J_CHANNEL" and "-ROOF-LINE-" in s.tag)
-    sided = len(windows) - len(below) + len(doors)
-    assert trims["VINYL_J_CHANNEL"] == 3 * sided + roof_j
-    assert trims["VINYL_OUTSIDE_CORNER_POST"] > 0 and trims["VINYL_STARTER_STRIP"] > 0
+    # VINYL_LINEAL_KIT: head, jambs and sill on every sided window, head and jambs on a door;
+    # J is left only at the roof lines.
+    assert trims["VINYL_LINEAL"] == 4 * (len(windows) - len(below)) + 3 * len(doors)
+    assert trims["VINYL_J_CHANNEL"] == sum(
+        1 for s in model.solids if s.category == "cladding_trim"
+        and s.product == "VINYL_J_CHANNEL" and "-ROOF-LINE-" in s.tag)
+    assert trims["VINYL_SUPERCORNER"] > 0 and trims["VINYL_STARTER_STRIP"] > 0
     assert all(o.kit_trimmed for o in windows if o not in below)
+    # The sill lineal hangs below the sill, mirrored from the head's.
+    sill = next(s for s in model.solids if s.product == "VINYL_LINEAL" and "-TRIM-SILL" in s.tag)
+    opening = next(o for o in model.openings if o.tag == sill.host_ref)
+    assert sill.z1_m <= model.wall(opening.host_wall).base_ref_z_m + opening.sill_m + 1e-6
 
 
 def test_vapor_retarder_wants_a_specified_class_ii(starter_model):

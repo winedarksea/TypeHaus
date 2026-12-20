@@ -12,7 +12,13 @@ class TrimProfile:
     receiver_throat_in: float | None = None
     min_lap_in: float = 2.0
     hem_notch_in: float = 0.0
+    #: A ``SUPPLIES`` part billed by the LF of this profile (a panel closure, a lineal's starter).
     closure: str | None = None
+    #: Face width in the wall plane where it is wider than the first outboard leg (a lineal);
+    #: a head run reaches this far past each jamb.
+    face_in: float | None = None
+    #: A ``SUPPLIES`` part held in the channel where this profile runs under a sill.
+    sill_insert: str | None = None
     fastener_role: str = "trim_stitch_screw"
     fastener_spacing_in: float = 12.0
     fastener_rows: int = 1

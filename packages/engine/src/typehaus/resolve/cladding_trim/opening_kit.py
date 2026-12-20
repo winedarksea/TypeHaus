@@ -1,7 +1,8 @@
 """Receivers around an opening in a hung lap siding (``TrimCondition.OPENING_*``/``DOOR_*``).
 
 Vinyl has no casing: the kit's J-channel takes the siding ends at each jamb and over the
-head, and its undersill trim holds the cut course under a window sill (CertainTeed CTS205).
+head, and its undersill trim holds the cut course under a window sill (CertainTeed CTS205);
+a lineal kit frames the opening in a flat casing whose channel does both.
 A door's receivers stand off its brickmould. The head's flashing stays the opening
 flashing's own (``resolve/opening_flashing.py``); the J laps over it. Every receiver nails
 to the WRB (``hem_depth``). A profiled-metal wall keeps its window-first kit
@@ -62,7 +63,8 @@ def resolve_kit_opening_trim(model) -> None:
             sill = wall.base_ref_z_m + opening.sill_m
             head = sill + opening.height_m + casing
             lo, hi = lo - casing, hi + casing
-            jamb_width = PROFILES[jamb_key].section_in[2][0] * 0.0254
+            jamb = PROFILES[jamb_key]
+            jamb_width = (jamb.face_in or jamb.section_in[2][0]) * 0.0254
             bottom = max(sill, face.z0)
             for side, station, inward in (("LEFT", lo, -1.0), ("RIGHT", hi, 1.0)):
                 add_vertical_run(model, face, PROFILES[jamb_key], jamb_key,
@@ -73,9 +75,14 @@ def resolve_kit_opening_trim(model) -> None:
                                    f"{opening.tag}-TRIM-HEAD", lo - jamb_width,
                                    hi + jamb_width, head, depth=depth, host_ref=opening.tag)
             if sill_key and sill > face.z0:
+                # A casing frame (sill = jamb profile) hangs mirrored and runs past both jambs.
+                frame = sill_key == jamb_key
+                reach = jamb_width if frame else 0.0
+                section = (tuple((x, -y) for x, y in PROFILES[sill_key].section_in)
+                           if frame else None)
                 add_horizontal_run(model, face, PROFILES[sill_key], sill_key,
-                                   f"{opening.tag}-TRIM-SILL", lo, hi, sill, depth=depth,
-                                   host_ref=opening.tag)
+                                   f"{opening.tag}-TRIM-SILL", lo - reach, hi + reach, sill,
+                                   depth=depth, host_ref=opening.tag, section_in=section)
             trimmed.add(opening.uid)
     if trimmed:
         model.openings = [replace(o, kit_trimmed=True) if o.uid in trimmed else o

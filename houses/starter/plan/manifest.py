@@ -24,7 +24,7 @@ from typehaus.library.transitions import GENERIC_TRANSITIONS
 from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts_erv, electrical,
                   electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
                   lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
-                  site, supply, views)
+                  siding_selection, site, supply, views)
 from plan.storeys import basement, main, upper
 
 format_version = 1
@@ -40,7 +40,7 @@ _WINDOW_TYPES = tuple(
     for t in WINDOW_TYPES_16_INCH_MODULE)
 
 _library = Library(
-    materials=tuple(assemblies.MATERIALS),
+    materials=siding_selection.with_selected_siding(assemblies.MATERIALS),
     assemblies=(*assemblies.ASSEMBLIES, mep_types.HP_PAD, mep_types.HP_STAND,
                 *exterior.ASSEMBLIES),
     construction_rules=tuple(assemblies.CONSTRUCTION_RULES),
@@ -54,7 +54,7 @@ _library = Library(
     furniture_types=tuple(STARTER_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
               *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
-              *attic_access.ATTIC_HATCH_PRODUCTS),
+              *attic_access.ATTIC_HATCH_PRODUCTS, *siding_selection.SIDING_PRODUCTS),
     fixture_types=mep_types.FIXTURE_TYPES,
     appliance_types=mep_types.APPLIANCE_TYPES,
     equipment_types=mep_types.EQUIPMENT_TYPES,

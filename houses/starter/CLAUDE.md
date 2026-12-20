@@ -93,10 +93,12 @@ The wall is `HOUSE_WALL_2X6_ISS_VINYL`: unfaced batts behind a smart Class II me
 (Intello Plus, the Minn. R. 1309.0702 retarder; the monthly Glaser gate reads it), ZIP-R
 insulated sheathing, vinyl nailed through the foam. Bracing reads ZIP-R as Method WSP, so
 `plan/braced_walls.py` authors `method="WSP"` on every panel. `variants.toml` carries the
-familiar walls for `haus variants compare`. The `vinyl-lap-siding` Material carries
-`VINYL_SIDING_KIT`, so the J at every jamb and head, the undersill trim, starter strip,
-corner posts and roof-line J are derived; windows take no casing. Change the siding and the
-trim follows. A device on the siding stands on the `PenetrationStandard`'s `lap_mount_block`.
+familiar walls for `haus variants compare`. `plan/siding_selection.py` swaps the vinyl rows for
+Monogram XL D4 20' in Colonial White carrying `VINYL_LINEAL_KIT` (`notes/vinyl_siding.md`):
+a 3-1/2" lineal frames every window and door (starter strip under it, undersill in the sill),
+6" SuperCorners, metal starter, roof-line J; soffit and coil match the siding. Change the
+siding and the trim follows. A device on the siding stands on the `PenetrationStandard`'s
+`lap_mount_block`, clear of the lineals (`integrity.wall_penetration_closure`).
 
 ## Command crib
 `haus new <dir>` · `haus serve` (UI + PATCH/undo) · `haus build` · `haus check` ·

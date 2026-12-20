@@ -72,3 +72,14 @@ VINYL_SIDING_KIT = {
     TrimCondition.DOOR_JAMB: "VINYL_J_CHANNEL",
     TrimCondition.ROOF_LINE: "VINYL_J_CHANNEL",
 }
+#: The same siding framed in flat lineals: a 3-1/2 in. casing round every window and door
+#: (head, jambs, sill) and 6 in. corners; rakes, roof lines and the eave keep J and F.
+VINYL_LINEAL_KIT = {
+    **VINYL_SIDING_KIT,
+    TrimCondition.OUTSIDE_CORNER: "VINYL_SUPERCORNER",
+    TrimCondition.OPENING_HEAD: "VINYL_LINEAL",
+    TrimCondition.OPENING_JAMB: "VINYL_LINEAL",
+    TrimCondition.OPENING_SILL: "VINYL_LINEAL",
+    TrimCondition.DOOR_HEAD: "VINYL_LINEAL",
+    TrimCondition.DOOR_JAMB: "VINYL_LINEAL",
+}

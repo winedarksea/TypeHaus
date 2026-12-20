@@ -28,7 +28,7 @@ SERVICE_DEVICES = [
     ElectricalDevice(uid="WK79DWKCXF", tag="ED-M-METER", kind=DeviceKind.METER, type_ref="ED-T-METER-200",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(24)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-101E", face="right", distance_from_start=inch(100),
+                         wall_ref="W-101E", face="right", distance_from_start=inch(96),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="K2CZRMGWC7", tag="ED-M-IBT", kind=DeviceKind.JUNCTION_BOX, type_ref="ED-T-IBT",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(12)),

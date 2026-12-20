@@ -15,7 +15,7 @@ from typehaus.library.trim._image_ii import (
     PROFILE_VENT_CLIPS_PER_PANEL,
     PROFILE_VENT_SCREWS_PER_CLIP,
 )
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import PROFILES, SUPPLIES
 from typehaus.library.trim.metal_sales import (
     BOX_GUTTER_STRAP_SPACING_FT,
     IMAGE_II_EXTENDED_EAVE,
@@ -26,7 +26,6 @@ from typehaus.library.trim.metal_sales import (
     IMAGE_II_RIDGE_COVER,
     PANEL_CLOSURE,
     RESIDENTIAL_RAKE_FACE_IN,
-    SUPPLIES,
     TrimProfile,
 )
 from typehaus.model.trim import Downspout, Gutter
@@ -48,7 +47,8 @@ _CLOSED_BY_PANEL = {WINDOW_HEAD_PRODUCT, "WINDOW_SILL_CUSTOM", "CORRUGATED_BASE"
 #: Straight window-kit cuts that combine from stock (metal_trim_kit.md, "Procurement may
 #: combine short cuts"), and joint battens; formed, lapped and closure pieces stay one stick
 #: per solid.
-_POOLED = {WINDOW_HEAD_PRODUCT, "PBR_WINDOW_JAMB", "LP_440_BATTEN_3_5"}
+_POOLED = {WINDOW_HEAD_PRODUCT, "PBR_WINDOW_JAMB", "LP_440_BATTEN_3_5", "VINYL_LINEAL",
+           "VINYL_SUPERCORNER"}
 #: Shear kerf per pooled cut, inches.
 _SHEAR_KERF_IN = 0.25
 _LAP_SEALANT_FT = 1.0
@@ -175,6 +175,8 @@ def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
             and (host, end) not in on_strip
         if closed:
             _supply(rows, closure, length, solid.tag)
+        if profile.sill_insert and "-TRIM-SILL" in solid.tag:
+            _supply(rows, profile.sill_insert, length, solid.tag)
         suffix = solid.tag.rsplit("-", 1)[-1]
         lap_index = suffix.isdigit() and int(suffix) > 1
         if solid.product in _SEALED:
