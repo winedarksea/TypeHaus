@@ -27,18 +27,19 @@ _REACH_M = 0.05  # past the well, as far as a wall face may stand off its edge
 def well_closures(ctx: CheckContext, storey: str, surface: float,
                   bounds: tuple[float, float, float, float]) -> list[list[tuple[float, float]]]:
     """Plan footprints of ``storey``'s walls that close the well ``(minx, miny, maxx, maxy)``."""
+    tops = {e.tag: e.top for e in ctx.plan.all_elements()
+            if isinstance(getattr(e, "top", None), ToRoof)}
     return [[point for layer in wall.layers for point in layer.polygon]
             for wall in ctx.model.walls
             if wall.storey == storey and wall.z0_m <= surface + 0.1
-            and _closes(ctx, wall, surface, bounds)]
+            and _closes(ctx, wall, tops.get(wall.tag), surface, bounds)]
 
 
-def _closes(ctx: CheckContext, wall: Any, surface: float,
+def _closes(ctx: CheckContext, wall: Any, top: ToRoof | None, surface: float,
             bounds: tuple[float, float, float, float]) -> bool:
     need = surface + _GUARD_MIN_HEIGHT.meters - _GUARD_SLOP_M
-    top = getattr(ctx.plan.by_tag(wall.tag), "top", None)
     roof = (next((r for r in ctx.model.roofs if r.tag == top.roof_ref), None)
-            if isinstance(top, ToRoof) else None)
+            if top is not None else None)
     if roof is None:
         return bool(wall.z1_m >= need)
     beside = LineString(wall.axis).intersection(

@@ -519,5 +519,6 @@ def test_a_wall_to_the_roof_closes_a_well_only_where_it_meets_the_roof(axis, clo
     ctx = SimpleNamespace(
         model=SimpleNamespace(walls=[wall], roofs=[roof], plan=SimpleNamespace(
             library=SimpleNamespace(resolve_assembly=lambda _tag: None))),
-        plan=SimpleNamespace(by_tag=lambda _tag: SimpleNamespace(top=ToRoof(roof_ref="RF"))))
+        plan=SimpleNamespace(all_elements=lambda: [
+            SimpleNamespace(tag="W", top=ToRoof(roof_ref="RF"))]))
     assert bool(well_closures(ctx, "s", 0.0, (0, 0, 8, 4))) is closed

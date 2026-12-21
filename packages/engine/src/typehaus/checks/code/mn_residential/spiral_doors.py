@@ -17,6 +17,7 @@ from typehaus.checks._authoring import advisory
 from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding, Result
+from typehaus.resolve.mep_door_swing import door_sweep
 from typehaus.resolve.overlay import intersection, union_all
 from typehaus.resolve.stairs.spiral_geometry import SPIRAL_HEADROOM_M
 
@@ -72,7 +73,7 @@ def door_over_spiral(ctx: CheckContext, stair: Any, cid: str, code: str) -> list
             if near and _may_sweep(ctx, door, wall, union_all(near)):
                 out.append(unswept)
             continue
-        sector = Polygon(door.swing_clearance)
+        sector = door_sweep(door, wall, ctx.plan.library.door_types)
         over = swept(sector, [p for p, z0, z1 in treads if met(z0, z1)])
         on_plate = (swept(sector, [plate])
                     if met(spiral.platform_z0_m, spiral.platform_z1_m) else 0.0)

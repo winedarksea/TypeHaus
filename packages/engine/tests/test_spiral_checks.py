@@ -134,18 +134,22 @@ def test_a_notch_between_two_contacts_stays_open():
     assert spans == [pytest.approx((0, 3)), pytest.approx((5, 9))]
 
 
-@pytest.mark.parametrize(("sector", "foot_in", "result"), [
-    ((200, 45, 230, 60), 108, Result.FAIL),      # over the treads, from the upper floor
-    ((180, 80, 200, 100), 108, Result.ADVISORY),  # over the platform, a landing
-    ((300, 80, 320, 100), 108, Result.PASS)])
-def test_a_door_leaf_over_the_spiral(ctx, sector, foot_in, result):
+@pytest.mark.parametrize(("sector", "operation", "result"), [
+    ((200, 45, 230, 60), "swing", Result.FAIL),      # over the treads, from the upper floor
+    ((180, 80, 200, 100), "swing", Result.ADVISORY),  # over the platform, a landing
+    ((300, 80, 320, 100), "swing", Result.PASS),
+    ((300, 45, 330, 60), "swing", Result.PASS),
+    ((300, 45, 330, 60), "double_swing", Result.FAIL)])  # its twin sweeps x 200..230
+def test_a_door_leaf_over_the_spiral(ctx, sector, operation, result):
     leaf = [(x * IN, y * IN) for x, y in box(*sector).exterior.coords]
-    door = SimpleNamespace(tag="D-1", is_door=True, host_wall="W", swing_clearance=leaf,
-                           sill_m=0.0, height_m=80 * IN)
-    wall = SimpleNamespace(base_ref_z_m=foot_in * IN, z0_m=foot_in * IN)
+    door = SimpleNamespace(tag="D-1", type_ref="DT", is_door=True, host_wall="W", sill_m=0.0,
+                           swing_clearance=leaf, height_m=80 * IN, center_along_m=265 * IN)
+    wall = SimpleNamespace(base_ref_z_m=108 * IN, z0_m=108 * IN, axis=((0.0, 0.0), (10.0, 0.0)))
     model = SimpleNamespace(openings=[door], wall=lambda _tag: wall)
     (stair,) = ctx.model.stairs
-    (finding,) = door_over_spiral(SimpleNamespace(model=model), stair, "x", "R311.7.6")
+    library = SimpleNamespace(door_types=(SimpleNamespace(tag="DT", operation=operation),))
+    (finding,) = door_over_spiral(SimpleNamespace(
+        model=model, plan=SimpleNamespace(library=library)), stair, "x", "R311.7.6")
     assert finding.result is result, finding.message
 
 

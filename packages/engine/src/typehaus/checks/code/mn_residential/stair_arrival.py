@@ -247,6 +247,7 @@ def door_at_stair_head(ctx: CheckContext) -> list[Finding]:
     """
     from shapely.geometry import Polygon
 
+    from typehaus.resolve.mep_door_swing import door_sweep
     from typehaus.resolve.room_lookup import room_owning
     from typehaus.resolve.stairs.walkline import stair_walk_stations
 
@@ -277,7 +278,8 @@ def door_at_stair_head(ctx: CheckContext) -> list[Finding]:
                                 "resolved swing, so whether it swings over the stairs is "
                                 "unknown", tags, code))
             continue
-        over = Polygon(door.swing_clearance).intersection(flight).area
+        sweep = door_sweep(door, ctx.model.wall(door.host_wall), ctx.plan.library.door_types)
+        over = sweep.intersection(flight).area
         if over > _SWEEP_TOL_M2:
             out.append(_fail(cid, f"{door.tag}'s leaf swings over {stair.tag} "
                              f"({over / 0.0254 ** 2:.0f} sq in of its sweep over the flight) "
