@@ -87,6 +87,19 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
 - **Open UNKNOWNs a template keeps:** no Manual J/D per-register `design_cfm`, schematic lineset
   ports, and the primary's transfer grilles (UNKNOWN is attention, not a red).
 
+## The garage is a storey beside main
+
+The attached two-car garage (decision 171) is storey `garage` (`level="main"`, datum -1'-4",
+the stem top): `plan/storeys/garage.py` and `garage_foundation.py`. On main, the house's deck,
+envelope and member checks would read it as house. Its walls reuse the dormer's cold
+`DORMER_WALL_2X4_ZIP_VINYL`; W-1G-W is a `role="lining"` skin, 1/2" gypsum on W-102's garage
+face to the RF-GARAGE deck (R302.6); D-108 is solid core and self-closing. SL-G-FLOOR falls
+1/8"/ft to the doors (R309.1). The stems step down to bear under EX-HOUSE's 1:1 cut
+(`plan/earthwork.py`), and drop under the slab at each overhead door. AL-Kitchen-CO is the
+R315.2.1 alarm. Open: BWL-W-1G-E has no parallel line on its own storey (UNKNOWN), the
+overhead-door headers have no published row, and the W-102/W-202 siding behind the garage
+roof is not yet stripped (no `wall_abutment` stage).
+
 ## Vinyl trims itself from the siding's kit
 
 The wall is `HOUSE_WALL_2X6_ISS_VINYL`: unfaced batts behind a smart Class II membrane

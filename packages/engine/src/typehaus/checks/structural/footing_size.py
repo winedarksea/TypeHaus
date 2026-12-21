@@ -5,9 +5,10 @@ R401.4.1 value. Every PLAIN concrete ``Footing`` hosted under a wall (``Footing.
 read against :mod:`footing_tables`, at:
 
 * **stories** — the building's storeys above the footing's storey, a storey sharing a
-  ``level`` counted once. A habitable attic that is a storey in the model counts: the
-  table's attic basis is half a storage attic, not a living floor, and it may not be
-  extrapolated. More than three is outside the table (UNKNOWN).
+  ``level`` counted once; a stem carrying only a ``level`` storey (a garage) is one story.
+  A habitable attic that is a storey in the model counts: the table's attic basis is half
+  a storage attic, not a living floor, and it may not be extrapolated. More than three is
+  outside the table (UNKNOWN).
 * **foundation** — a footing under storeys is read on "plus basement", the heaviest
   foundation row, so a crawl space is graded conservatively; with none above, "slab on
   grade" at one story.
@@ -50,6 +51,24 @@ def _stories_above(plan, storey_tag: str) -> int | None:
              if s.building == base.building and s.tag != base.tag
              and s.elevation.meters > base.elevation.meters + 1e-6}
     return len(above)
+
+
+def _level_storey_only(model, plan, wall) -> bool:
+    """Do only ``level`` storeys' walls stand on this one (an attached garage's stem)? Then
+    the garage is all it carries: one story, never the house's stack beside it."""
+    from typehaus.resolve.layout_lines import collinear_overlap
+
+    storeys = {s.tag: s for s in plan.storeys}
+    base = storeys.get(wall.storey)
+    over = []
+    for w in model.walls:
+        run = (collinear_overlap(wall.axis, w.axis, 0.15)
+               if w.storey != wall.storey and w.z0_m >= wall.z1_m - 0.05 else None)
+        if run is not None and run[1] - run[0] > 0.05:
+            over.append(storeys.get(w.storey))
+    over = [s for s in over if s is not None and base is not None
+            and s.building == base.building]
+    return bool(over) and all(s.level for s in over)
 
 
 def _house_width_ft(model, storey_tag: str) -> float | None:
@@ -116,7 +135,8 @@ def footing_size(ctx: CheckContext) -> list[Finding]:
                 f"{footing.tag}: a girder bears on {wall.tag}, outside Table R403.1(1)'s "
                 "rows", tags, code=_CODE))
             continue
-        stories = _stories_above(ctx.plan, wall.storey)
+        stories = (1 if _level_storey_only(ctx.model, ctx.plan, wall)
+                   else _stories_above(ctx.plan, wall.storey))
         width_ft = _house_width_ft(ctx.model, wall.storey)
         why = ("no ground snow load is stated" if snow is None else
                "no soil class or bearing value is stated" if soil is None else

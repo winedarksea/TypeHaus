@@ -1,5 +1,5 @@
 # haus: editable
-# A flat Minnesota lot, 80' x 100', street to the south (the house's long side faces it).
+# A flat Minnesota lot, 100' x 100', street to the south (the house's long side faces it).
 #
 # Design basis (decision 12): Pg 50 psf (Minn. R. 1303.1700, outside the 29 northern
 # counties); V_ult 115 mph statewide (Minn. R. 1309.0301), Exposure B, Risk Category II.
@@ -56,7 +56,7 @@ SITE = Site(
     soil_class="ML",
     parcel_basis="placeholder",
     # Edge 0 (y=-30') is the street line.
-    parcel=(pt(ft(-22), ft(-30)), pt(ft(58), ft(-30)), pt(ft(58), ft(70)),
+    parcel=(pt(ft(-22), ft(-30)), pt(ft(78), ft(-30)), pt(ft(78), ft(70)),
             pt(ft(-22), ft(70))),
     setbacks=(
         SetbackSpec(edge=0, distance=ft(25), label="FRONT"),
@@ -66,14 +66,15 @@ SITE = Site(
     ),
     streets=(StreetFrontage(name="TBD", edge=0, right_of_way_ft=60.0),),
     # R401.3: finished grade falls 6" in the first 10' off the foundation, two stations a
-    # side (4' out at 3" down, 9' out at 6" down). Clear of the well, pad and services.
+    # side (4' out at 3" down, 9' out at 6" down); the east pair off the garage's frost wall.
+    # Clear of the well, pad and services.
     spot_elevations=(
         SpotElevation(position=pt(ft(8), ft(-4)), elevation=ft(-2, -3)),
         SpotElevation(position=pt(ft(20), ft(-9)), elevation=ft(-2, -6)),
         SpotElevation(position=pt(ft(8), ft(30)), elevation=ft(-2, -3)),
         SpotElevation(position=pt(ft(16), ft(35)), elevation=ft(-2, -6)),
-        SpotElevation(position=pt(ft(40), ft(20)), elevation=ft(-2, -3)),
-        SpotElevation(position=pt(ft(45), ft(14)), elevation=ft(-2, -6)),
+        SpotElevation(position=pt(ft(64), ft(20)), elevation=ft(-2, -3)),
+        SpotElevation(position=pt(ft(69), ft(14)), elevation=ft(-2, -6)),
         SpotElevation(position=pt(ft(-4), ft(8)), elevation=ft(-2, -3)),
         SpotElevation(position=pt(ft(-9), ft(18)), elevation=ft(-2, -6)),
     ),

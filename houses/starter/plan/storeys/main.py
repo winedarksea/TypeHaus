@@ -157,8 +157,8 @@ WALLS = [
 OPENINGS = [
     Door(uid="D101AAAAAA", tag="D-101", host="W-101", type_ref="DT-EXT-SWING36", egress=True,
          position=from_node("N-S1", inch(60.88))),
-    # The side door toward the (unmodelled) garage, clear of BM-FLUSH's bearing at y=13'.
-    Door(uid="0EC18215AE", tag="D-108", host="W-102", type_ref="DT-EXT-SWING36",
+    # The house-to-garage door (R302.5.1), clear of BM-FLUSH's bearing at y=13'.
+    Door(uid="0EC18215AE", tag="D-108", host="W-102", type_ref="DT-EXT-SWING36-GAR",
          position=from_node("N-2", inch(166))),
     Door(uid="9JYJWKDKQK", tag="D-103", host="W-130", type_ref="DT-INT-SWING32",
          position=from_node("N-EN1", inch(38))),
@@ -193,13 +193,11 @@ OPENINGS = [
            position=from_node("N-4", inch(66.5)), sill_height=ft(2, 8)),
     Window(uid="WN13AAAAAA", tag="WIN-104", host="W-103W", type_ref="WT-2748",
            position=from_node("N-N3", inch(50.5)), sill_height=ft(2, 8)),
-    # Dining: two south, one east.
+    # Dining: two south (the east wall is the garage's).
     Window(uid="NFETQYN8R1", tag="WIN-105", host="W-101E", type_ref="WT-2748",
            position=from_node("N-S2", inch(12.5)), sill_height=ft(2, 8)),
     Window(uid="R906F7CEVN", tag="WIN-109", host="W-101E", type_ref="WT-2748",
            position=from_node("N-S2", inch(108.5)), sill_height=ft(2, 8)),
-    Window(uid="2GM3FGXJMJ", tag="WIN-106", host="W-102", type_ref="WT-2748",
-           position=from_node("N-2", inch(66.5)), sill_height=ft(2, 8)),
     # Kitchen: the prep counter's window facing the yard, sill over the backsplash.
     Window(uid="KBVSKRXVFE", tag="WIN-108", host="W-103E", type_ref="WT-2748",
            position=from_node("N-3", inch(66.5)), sill_height=ft(3, 4)),
@@ -306,6 +304,10 @@ ALARMS = [
     Alarm(uid="ALMNAAAAAA", tag="AL-Main", kind=AlarmKind.COMBO, room="RM-Hall",
           circuit="CKT-ALARMS", position=pt(inch(143), inch(245))),
     Alarm(uid="PWS6HNJJJX", tag="AL-Flex", kind=AlarmKind.SMOKE, room="RM-Flex", circuit="CKT-ALARMS"),
+    # CO inside the garage door D-108 (R315.2.1, the attached garage); CO only, no smoke
+    # head over the range.
+    Alarm(uid="CP88ET0P2V", tag="AL-Kitchen-CO", kind=AlarmKind.CO, room="RM-Kitchen",
+          circuit="CKT-ALARMS", position=pt(inch(400), inch(185))),
 ]
 
 RAILINGS = [

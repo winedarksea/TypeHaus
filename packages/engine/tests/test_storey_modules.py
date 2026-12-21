@@ -49,7 +49,7 @@ def test_rendered_module_is_discovered_and_loads(house: Path) -> None:
     assert discover(house) == [path]  # basement/main/upper.py are wired, not discovered
     result = load_plan(house)
     assert result.ok, [f.message for f in result.findings if f.severity is Severity.ERROR]
-    assert [s.tag for s in result.plan.storeys] == ["basement", "main", "upper", "attic"]
+    assert [s.tag for s in result.plan.storeys] == ["basement", "main", "upper", "garage", "attic"]
     assert result.plan.storey_elements("attic") == ()
 
 

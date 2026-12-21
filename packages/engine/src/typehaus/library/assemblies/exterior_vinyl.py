@@ -121,8 +121,8 @@ HOUSE_WALL_2X6_ISS_VINYL = Assembly(
            "R-sheathing R-3 (ESR-3373, HUB 3021), CertainTeed Monogram (ESR-1066)",
 )
 
-# An attic dormer's cheek and front walls (decision 168): cold on both faces, so no fill
-# and no lining; taped ZIP is the WRB, vinyl over it.
+# A wall cold on both faces: an attic dormer's cheeks and front (decision 168) or an
+# unconditioned garage (decision 171). No fill, no lining; taped ZIP is the WRB, vinyl over it.
 DORMER_WALL_2X4_ZIP_VINYL = Assembly(
     tag="DORMER_WALL_2X4_ZIP_VINYL",
     label="2x4 @16\", 7/16\" ZIP, vinyl lap siding (cold attic dormer)",

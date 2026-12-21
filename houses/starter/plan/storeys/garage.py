@@ -1,0 +1,194 @@
+# haus: editable
+# The attached two-car garage on the east gable (decision 171): 24' x 22', x 36'-60', y 4'-26',
+# set back 4' from the front and flush with the house's north face. Unconditioned; the house
+# wall W-102 stays the envelope and takes the R302.6 gypsum on its garage face.
+#
+#   x=36'     38'      47' 49'      58' 60'
+#   y=26 +-----------------------------+  W-1G-N (bearing)
+#        |  D-108                      |
+#   W-1G-W  stoop    RM-Garage         |  W-1G-E (gable end)
+#        |                             |
+#   y=4  +--+--D-G1--+---+--D-G2--+--+  W-1G-S (bearing): two 9'-0" x 7'-0" doors
+#
+# Its own building and storey (the `garage` storey, drawn with `main`): the datum is the
+# frost walls' top, -1'-4" (8" over grade), where the 2x4 walls bear. W-1G-W is no framing:
+# it is the R302.6 gypsum on W-102's sheathing, slab to roof deck, which the garage room
+# closes on. The slab falls 1/8"/ft south to the doors (R309.1). Foundation:
+# plan/storeys/garage_foundation.py.
+from typehaus import (
+    Alarm,
+    DeviceKind,
+    ElectricalDevice,
+    Mount,
+    MountKind,
+    deg,
+    AlarmKind,
+    DischargeExtension,
+    Door,
+    Downspout,
+    EaveDripEdge,
+    EaveGutter,
+    EaveTrim,
+    FasciaBoard,
+    Pitch,
+    PublishedCapacity,
+    Roof,
+    RoofForm,
+    Slab,
+    SlabFall,
+    SpecifiedReaction,
+    ToRoof,
+    Node,
+    Occupancy,
+    Room,
+    StructuralRole,
+    Wall,
+    face,
+    from_node,
+    ft,
+    inch,
+    pt,
+)
+from typehaus.model import Location, WallAttachment
+
+NODES = [
+    Node(uid="K346PY2MVQ", tag="N-G1", position=pt(inch(433.4375), ft(4))),
+    Node(uid="T1DX7M3AZ0", tag="N-G2", position=pt(ft(60), ft(4))),
+    Node(uid="G1YYWT5C6E", tag="N-G3", position=pt(ft(60), ft(26))),
+    # The R302.6 board's garage face: W-102's sheathing (stud face + 1/2" foam + 7/16" ZIP)
+    # plus 1/2" gypsum. The garage walls' end studs land on the board.
+    Node(uid="Y24EDAZBWQ", tag="N-G4", position=pt(inch(433.4375), ft(26))),
+]
+
+# 92 5/8" precuts and three plates on the frost wall's PT sill: plate top +6'-9 1/8".
+WALLS = [
+    Wall(uid="YHCA1PQ5DR", tag="W-1G-S", start_node="N-G1", end_node="N-G2", assembly="DORMER_WALL_2X4_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
+    Wall(uid="FMS43M07DT", tag="W-1G-E", start_node="N-G2", end_node="N-G3", assembly="DORMER_WALL_2X4_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="RWGSY0E16Y", tag="W-1G-N", start_node="N-G3", end_node="N-G4", assembly="DORMER_WALL_2X4_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
+    Wall(uid="1GAQ2Z3JJA", tag="W-1G-W", start_node="N-G4", end_node="N-G1", assembly="GARAGE_SEPARATION_GWB_HALF",
+         alignment=face("gwb-int"), structural_role=StructuralRole.NONBEARING,
+         top=ToRoof(roof_ref="RF-GARAGE")),
+]
+
+# Rough openings start just past a stud line (6 cut studs, not 7): piers 1'-7", 3'-0" and
+# 1'-5" off x=36'. Thresholds on the frost wall's dropped top at the slab's low edge
+# (-1'-9"), 5" under the wall base.
+OPENINGS = [
+    Door(uid="72A4YE1XTD", tag="D-G1", host="W-1G-S", type_ref="DT-EXT-OVERHEAD108",
+         position=from_node("N-G1", inch(17.5)), sill_height=inch(-5),
+         header_spec='2-ply 11-7/8" LVL'),
+    Door(uid="GHAYEJVSHC", tag="D-G2", host="W-1G-S", type_ref="DT-EXT-OVERHEAD108",
+         position=from_node("N-G1", inch(161.5)), sill_height=inch(-5),
+         header_spec='2-ply 11-7/8" LVL'),
+]
+
+ROOMS = [
+    Room(uid="BH86492KQR", tag="RM-Garage", seed=pt(ft(52), ft(15)), occupancy=Occupancy.GARAGE,
+         conditioned=False, floor_finish="sealed-concrete"),
+]
+
+# 4" on 4" of stone inside the frost walls (over the door stems), against W-B-E's dimple board; -1'-9" at the
+# south (door) edge, rising 1/8"/ft north.
+SLABS = [
+    Slab(uid="R2E8WZD7JT", tag="SL-G-FLOOR", kind="pour", assembly="GARAGE_SLAB_4_STONE4", thickness=inch(4),
+         outline=(pt(inch(433), inch(56)), pt(inch(450.9375), inch(56)), pt(inch(450.9375), inch(48)),
+                  pt(inch(558.9375), inch(48)), pt(inch(558.9375), inch(56)), pt(inch(594.9375), inch(56)),
+                  pt(inch(594.9375), inch(48)), pt(inch(702.9375), inch(48)), pt(inch(702.9375), inch(56)),
+                  pt(inch(712), inch(56)), pt(inch(712), inch(304)), pt(inch(433), inch(304))),
+         top_elevation=inch(-21),
+         fall=SlabFall(toward="south", rate_in_per_ft=0.125, low_edge=inch(48))),
+    # The drive: 4" on 4" of stone from the door line to the street, 1/2" under the
+    # thresholds and falling 1/16"/ft to the street line at -1'-11 3/4".
+    Slab(uid="90T93EY6FM", tag="SL-G-DRIVE", kind="pour", assembly="WALK_PAD_4", thickness=inch(4),
+         outline=(pt(inch(444), inch(-360)), pt(inch(708), inch(-360)), pt(inch(708), inch(48)),
+                  pt(inch(444), inch(48))),
+         top_elevation=inch(-23.75),
+         fall=SlabFall(toward="south", rate_in_per_ft=0.0625, low_edge=inch(-360))),
+]
+
+# Standard-heel trusses @24" spanning 22' N-S, ridge E-W at RF-MAIN's 8:12 so one supplier
+# and one shingle serve both; the west gable dies into W-102 (step flashing up both rakes).
+_HEEL = "all five truss-side nails in the heel, the supplier's drawing to show it"
+_BASIS = "the order's 200 lb/heel; design uplift is the R802.11 read, 176 lb"
+_DEFLECTION = ("L/240 snow", "L/180 total")
+
+ROOFS = [
+    Roof(uid="W5B1ND6P45", tag="RF-GARAGE", form=RoofForm.GABLE, pitch=Pitch(8, 12),
+         bearing_refs=("W-1G-S", "W-1G-N"), assembly="GARAGE_ROOF_TRUSS", overhang=inch(12),
+         edge_overhangs=(("east", inch(12)), ("west", inch(0))), ridge_direction="x",
+         eave_trim=EaveTrim(
+             fascia=(FasciaBoard(material="spf", thickness=inch(1.5), depth=inch(5.5)),
+                     FasciaBoard(material="aluminum-coil-prefinished", thickness=inch(0.019),
+                                 depth=inch(6))),
+             soffit_material="vinyl-soffit-vented", soffit_thickness=inch(0.25),
+             soffit_vented=True,
+             gutter=EaveGutter(material="aluminum-coil-prefinished", depth=inch(5),
+                               thickness=inch(5), top_drop=inch(0.5), edges=("south", "north"),
+                               slope="1/16 in/ft east on both eaves, to DS-G-SE and DS-G-NE",
+                               downspout_ref=("DS-G-SE", "DS-G-NE")),
+             drip_edge=EaveDripEdge(material="aluminum-coil-prefinished")),
+         # RF-MAIN's heel tie and order, read the same way (the 28 ft row covers this 22' span).
+         published_uplift=(
+             PublishedCapacity(
+                 source="Simpson Strong-Tie C-C-2024 p.288, the H/TSP table, SPF/HF half",
+                 table="the truss heel tie; H2.5A, SPF/HF (SG 0.42), uplift 615 lbf at 160%",
+                 member="H2.5A", capacity_lb=615.0, demand_lb=176.0, spacing=inch(24),
+                 wind_speed_mph=115.0, exposure="B",
+                 condition="truss heel to the double top plate, five 0.131x2-1/2in nails each side; demand is IRC R802.11 at 24in o.c., pitch >= 5:12, 115 mph Exp. B, the 28 ft row, 176 lb (rounded up, not interpolated); 15 psf dead included; overhang 12in"),
+         ),
+         specified_reactions=(
+             SpecifiedReaction(member="*", bearing="W-1G-S", uplift_lb=200.0, connector="H2.5A", truss_species="SPF", capacity_lb=615.0, reduced_capacity_lb=260.0, design_uplift_lb=176.0, heel_condition=_HEEL, bottom_chord_dead_psf=10.0, basis=_BASIS, deflection=_DEFLECTION),
+             SpecifiedReaction(member="*", bearing="W-1G-N", uplift_lb=200.0, connector="H2.5A", truss_species="SPF", capacity_lb=615.0, reduced_capacity_lb=260.0, design_uplift_lb=176.0, heel_condition=_HEEL, bottom_chord_dead_psf=10.0, basis=_BASIS, deflection=_DEFLECTION),
+         )),
+]
+
+# Each eave falls east to a 3x4 leader at its corner, 6" in from the gable; each lets go on
+# grade through a 6' extension away from the frost wall.
+DOWNSPOUTS = [
+    Downspout(uid="RQW8EN72GG", tag="DS-G-SE", position=pt(inch(714), inch(44.7)), outlet=pt(inch(714), inch(21.2)),
+              top_elevation=inch(70), bottom_elevation=inch(-24),
+              section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
+              gutter_ref="RF-GARAGE", discharge_ref="daylight",
+              extension=DischargeExtension(
+                  path=(pt(inch(714), inch(44.7)), pt(inch(786), inch(44.7))),
+                  diameter=inch(4), material="aluminum-coil-prefinished",
+                  inlet_invert=inch(-24), outlet_invert=inch(-27.5))),
+    Downspout(uid="1GH6RAJS8X", tag="DS-G-NE", position=pt(inch(714), inch(315.3)), outlet=pt(inch(714), inch(338.8)),
+              top_elevation=inch(70), bottom_elevation=inch(-24),
+              section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
+              gutter_ref="RF-GARAGE", discharge_ref="daylight",
+              extension=DischargeExtension(
+                  path=(pt(inch(714), inch(315.3)), pt(inch(714), inch(387.3))),
+                  diameter=inch(4), material="aluminum-coil-prefinished",
+                  inlet_invert=inch(-24), outlet_invert=inch(-27.5))),
+]
+
+# Not asked by R314/R315 (an attached garage takes no smoke alarm); the template's standard
+# heat detector, interconnected with the house's alarms.
+ALARMS = [
+    Alarm(uid="2SBWTVH5NN", tag="AL-Garage", kind=AlarmKind.HEAT, room="RM-Garage", circuit="CKT-ALARMS"),
+]
+
+# NEC 210.11(C)(4)/210.52(G)(1): a 20 A GFCI circuit (210.8(A)(2)) and a receptacle in each
+# bay under 5 1/2 ft; 210.70(A)(2)(a): a shop light per bay on the chords, switched at D-108.
+DEVICES = [
+    ElectricalDevice(uid="PEWZM3296N", tag="ED-Garage-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Garage", circuit="CKT-GARAGE",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-1G-N", face="left", distance_from_start=inch(210),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
+    ElectricalDevice(uid="883DE1K83A", tag="ED-Garage-RC2", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Garage", circuit="CKT-GARAGE",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-1G-N", face="left", distance_from_start=inch(78),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
+    ElectricalDevice(uid="MP925VNEZB", tag="ED-Garage-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(510), inch(180)),
+                     room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
+                     mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
+    ElectricalDevice(uid="M51ZA9W2HX", tag="ED-Garage-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(642), inch(180)),
+                     room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
+                     mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
+]

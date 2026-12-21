@@ -584,7 +584,9 @@ class Assembly(HausModel):
     # cannot both catch a thing and treat it as a declaration.
     # "flatwork" is on-grade flatwork — walks, patios, drives — that supports nothing framed,
     # so the foundation sheet's slab schedule leaves it to the site plan.
-    role: Literal["enclosure", "band", "flatwork"] = "enclosure"
+    # "lining" is a membrane fastened to another assembly's face (the R302.6 gypsum on a
+    # dwelling wall's garage side, decision #171): no structure, it stops against the frame.
+    role: Literal["enclosure", "band", "flatwork", "lining"] = "enclosure"
     source: str | None = None
 
     def depth_layers(self) -> tuple[Layer, ...]:

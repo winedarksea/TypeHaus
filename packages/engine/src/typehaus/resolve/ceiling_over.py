@@ -93,12 +93,16 @@ def ceiling_decks_over(plan: PlanModel, room_storey_tag: str,
         return []
     above = [storey for storey in sorted(plan.storeys, key=lambda s: s.elevation.meters)
              if storey.elevation.meters > room_storey.elevation.meters]
+    # "Directly overhead" is the next storey drawn as its own floor: a datum drawn with
+    # another (``Storey.level``, an attached garage's frost-wall top, decision #171) that
+    # sorts between is not the room's ceiling and must not hide the one that is.
+    overhead = next((s for s in above if not s.level), None)
     for index, storey in enumerate(above):
         candidates = [(storey, element) for element in plan.storey_elements(storey.tag)
                       if _is_ceiling_deck(element)]
         if not candidates:
             continue
-        if index == 0:
+        if index == 0 or storey is overhead:
             covering = decks_covering(face, candidates)
         else:
             # Past the storey directly overhead, an UNTESTABLE candidate is not evidence.

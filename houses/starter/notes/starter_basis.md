@@ -477,3 +477,22 @@ sheathing in January: no exterior foam keeps it warm. That is the reason the tem
 for ZIP-R and the smart retarder. The as-authored wall's one open item is
 `structural.siding_attachment` UNKNOWN: R703.11.2 caps the wind for vinyl over foam, and no
 rated label is authored.
+
+## 17. Attached garage (decision 171, 2026-12-20)
+<!-- structure lane -->
+- **Frost.** Lowest adjacent grade -2'-6" (spot at 69',14'); strips bottom at -6'-4": 46" >= 42"
+  (Minn. R. 1303.1600). 16" x 8" strips under one story: Table R403.1(1), 1 story plus basement,
+  50 psf, 1,500 psf asks 15" x 6".
+- **Over-dig.** EX-HOUSE floor -10'-7 3/8", 24" past the drain column, 1:1: the cut face is
+  z = x - 588.4" east of the toe (~38'-7"). Bottoms: -10'-7 3/8" to x=40'-10" (the floor);
+  -8'-4" to 43'-4" (face -8'-2"); frost depth east (face -5'-8" at 43'-4"). Stems retain ~6"
+  (fill both faces), under R404.1's 4'.
+- **Bracing.** One story, 30' spacing, V 115 Exp B: N needs 14.6' WSP (two 8' panels, 16');
+  S needs 4.3' CS-PF (17 1/2" + 36" + 17" = 5.9'). S's west end tees into W-102's 166" panel,
+  its R602.10.7 return. E has no parallel line on its storey: UNKNOWN.
+- **Separation.** W-1G-W 1/2" gypsum on W-102's garage face to the deck; no habitable room over
+  the garage, so not Type X (R302.6). D-108 solid core, self-closing (R302.5.1).
+- **Floor.** SL-G-FLOOR -1'-9" at the doors, +1/8"/ft north (21.7' x 1/8" = 2.7"); the drive
+  meets the thresholds 1/2" low and falls 1/16"/ft to the street.
+- **Not graded:** the overhead-door 2-ply 11 7/8" LVL headers (no published row found), the
+  lower-roof drift (ASCE 7-16 §7.7) as a truss-order row, R506.2.1 fill under the slab.

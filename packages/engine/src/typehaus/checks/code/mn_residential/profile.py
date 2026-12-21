@@ -265,6 +265,8 @@ MN_2020 = JurisdictionProfile(
         PermitItemSpec("Garage / dwelling separation",
                        ("code.R302_5_garage_separation",),
                        ("IRC R302.5.1", "IRC R302.5.2", "IRC R302.6"), blocking=False),
+        PermitItemSpec("Garage floor surface and slope", ("code.R309_1_garage_floor",),
+                       ("IRC R309.1",)),
         PermitItemSpec("Floor assembly protection", ("code.R302_13_floor_protection",),
                        ("IRC R302.13",), blocking=False),
         PermitItemSpec("Fireblocking at floor chases", ("code.fireblock_chase",),

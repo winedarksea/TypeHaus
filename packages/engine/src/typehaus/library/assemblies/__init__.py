@@ -41,6 +41,13 @@ from typehaus.library.assemblies.foundation import (
     SLAB_4_POLY10_STONE4,
     SLAB_4_XPS2_POLY10_STONE4,
 )
+from typehaus.library.assemblies.garage import (
+    GARAGE_ASSEMBLIES,
+    GARAGE_FROST_WALL_8,
+    GARAGE_ROOF_TRUSS,
+    GARAGE_SEPARATION_GWB_HALF,
+    GARAGE_SLAB_4_STONE4,
+)
 from typehaus.library.assemblies.partitions import (
     INT_2X4_DOUBLE_STUD_MINERAL_WOOL,
     INT_2X4_PARTITION,
@@ -192,6 +199,11 @@ __all__ = [
     "HOUSE_ROOF_TRUSS_VENTED",
     "DORMER_ROOF_2X6_COLD",
     "DORMER_WALL_2X4_ZIP_VINYL",
+    "GARAGE_ASSEMBLIES",
+    "GARAGE_FROST_WALL_8",
+    "GARAGE_ROOF_TRUSS",
+    "GARAGE_SEPARATION_GWB_HALF",
+    "GARAGE_SLAB_4_STONE4",
     "STARTER_FLOOR",
     "FOUNDATION_WALL_8_INT",
     "FOUNDATION_WALL_8_XPS4",

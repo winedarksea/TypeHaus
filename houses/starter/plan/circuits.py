@@ -48,6 +48,10 @@ CIRCUITS = (
             afci=True, gfci=True, nema="5-20R", description="Basement receptacles"),
     Circuit(tag="CKT-OUTDOOR", slot=15, panel_ref=_PANEL, breaker_amps=20, poles=1,
             afci=True, gfci=True, nema="5-20R", description="Outdoor receptacles, front and back"),
+    # NEC 210.11(C)(4): the garage's receptacles on their own 20 A circuit; GFCI by
+    # 210.8(A)(2). 210.12 names no garage, so no AFCI.
+    Circuit(tag="CKT-GARAGE", slot=27, panel_ref=_PANEL, breaker_amps=20, poles=1,
+            gfci=True, nema="5-20R", description="Garage receptacles (210.11(C)(4))"),
     # R314.4: the alarms' primary power from the building wiring, on nothing switchable.
     Circuit(tag="CKT-ALARMS", slot=2, panel_ref=_PANEL, breaker_amps=15, poles=1,
             afci=True, description="Smoke/CO alarms (R314.4 building wiring)"),

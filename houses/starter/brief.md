@@ -11,7 +11,9 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
 - **Program:**
   - main: south entry with boots, coats and laundry; living SW, dining SE, kitchen NE on the
     x = 20'-6" wet wall; a flex room NW (egress kept) and a 3/4 bath; an east side door
-    toward an assumed garage;
+    (D-108, solid core, self-closing) into the attached garage;
+  - garage: two cars, 24' x 22' on the east gable, unconditioned, two 9' x 7' overhead
+    doors south, its floor 1'-9" below the main floor (decision 171);
   - upper: two child rooms in the west corners, closets back to back; a shared tub bath; a
     study with a door; the primary with a framed walk-in and a private 3/4 bath entered
     through it (the walk-in's wall sits on y=14', not over BM-FLUSH at y=13', so the

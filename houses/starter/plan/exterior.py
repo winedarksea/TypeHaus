@@ -82,27 +82,10 @@ SLABS = [
          outline=(pt(inch(186), inch(-49.75)), pt(inch(246), inch(-49.75)),
                   pt(inch(246), inch(-1.75)), pt(inch(186), inch(-1.75))),
          top_elevation=inch(-4.5)),
-    # D-108 (centre y=15'-5"): the same stoop turned east.
-    Slab(uid="43FRNDYC7V", tag="SL-STOOP-E-1", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(433.75), inch(155)), pt(inch(503.75), inch(155)),
-                  pt(inch(503.75), inch(215)), pt(inch(433.75), inch(215))),
-         top_elevation=inch(-19.5)),
-    Slab(uid="CBNX9VY5S4", tag="SL-STOOP-E-2", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(433.75), inch(155)), pt(inch(492.75), inch(155)),
-                  pt(inch(492.75), inch(215)), pt(inch(433.75), inch(215))),
-         top_elevation=inch(-12)),
-    Slab(uid="WM6TZ4KG32", tag="SL-STOOP-E-3", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(433.75), inch(155)), pt(inch(481.75), inch(155)),
-                  pt(inch(481.75), inch(215)), pt(inch(433.75), inch(215))),
-         top_elevation=inch(-4.5)),
     # The foot pads, 5'-0" x 3'-0" at grade (-2'-3"): the surface the bottom riser stands on.
     Slab(uid="VPASCX8PBK", tag="SL-WALK-S", kind="pour", assembly="WALK_PAD_4", thickness=inch(4),
          outline=(pt(inch(186), inch(-107.75)), pt(inch(246), inch(-107.75)),
                   pt(inch(246), inch(-71.75)), pt(inch(186), inch(-71.75))),
-         top_elevation=inch(-27)),
-    Slab(uid="50CBFWJ22A", tag="SL-WALK-E", kind="pour", assembly="WALK_PAD_4", thickness=inch(4),
-         outline=(pt(inch(503.75), inch(155)), pt(inch(539.75), inch(155)),
-                  pt(inch(539.75), inch(215)), pt(inch(503.75), inch(215))),
          top_elevation=inch(-27)),
 ]
 
@@ -111,9 +94,26 @@ STAIRS = [
           base_elevation=inch(-27), top_elevation=inch(-4.5), width=inch(60),
           start=pt(inch(186), inch(-71.75)), run_direction="y", tread_depth=inch(11),
           nosing_depth=inch(0), material="concrete", carriage="cast"),
-    Stair(uid="M1484685HB", tag="ST-STOOP-E", from_storey="main", to_storey="main",
-          base_elevation=inch(-27), top_elevation=inch(-4.5), width=inch(60),
-          start=pt(inch(503.75), inch(155)), run_direction="x", run_reversed=True,
+]
+
+# D-108's steps stand inside the garage, on its storey.
+SLABS_GARAGE = [
+    # D-108 (centre y=15'-5"): the same stoop turned east, its landing and one step standing on
+    # the garage slab (-1'-7 5/8" at this station), so two risers (R311.3.2's exception).
+    Slab(uid="CBNX9VY5S4", tag="SL-STOOP-E-2", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
+         outline=(pt(inch(433.75), inch(155)), pt(inch(492.75), inch(155)),
+                  pt(inch(492.75), inch(215)), pt(inch(433.75), inch(215))),
+         top_elevation=inch(-12)),
+    Slab(uid="WM6TZ4KG32", tag="SL-STOOP-E-3", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
+         outline=(pt(inch(433.75), inch(155)), pt(inch(481.75), inch(155)),
+                  pt(inch(481.75), inch(215)), pt(inch(433.75), inch(215))),
+         top_elevation=inch(-4.5)),
+]
+
+STAIRS_GARAGE = [
+    Stair(uid="M1484685HB", tag="ST-STOOP-E", from_storey="garage", to_storey="garage",
+          base_elevation=inch(-19.66), top_elevation=inch(-4.5), width=inch(60),
+          start=pt(inch(492.75), inch(155)), run_direction="x", run_reversed=True,
           tread_depth=inch(11), nosing_depth=inch(0), material="concrete", carriage="cast"),
 ]
 

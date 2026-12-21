@@ -192,11 +192,16 @@ def garage_heat_and_co_alarms(ctx: CheckContext) -> list[Finding]:
     # CO coverage on the dwelling side. Adjacency is measured between the resolved room
     # faces, so a breezeway-connected garage counts the same as a shared-wall one.
     garage_tags = {room.tag for room in garages}
-    band = [Polygon(room.clear_face).buffer(_GARAGE_ADJACENCY.meters)
-            for room in garages if len(room.clear_face) >= 3]
+    # By storey band too: a garage beside the main floor is not adjacent to the basement.
+    from typehaus.checks.code.mn_residential.fire_separation import storeys_beside
+
+    near = [(Polygon(g.clear_face).buffer(_GARAGE_ADJACENCY.meters), g.storey)
+            for g in garages if len(g.clear_face) >= 3]
     neighbours = [room for room in ctx.model.rooms
                   if room.tag not in garage_tags and len(room.clear_face) >= 3
-                  and any(zone.intersects(Polygon(room.clear_face)) for zone in band)]
+                  and any(zone.intersects(Polygon(room.clear_face))
+                          and storeys_beside(ctx, storey, room.storey)
+                          for zone, storey in near)]
     if not neighbours:
         out.append(_unknown(cid, "no habitable room within "
                                  f"{_GARAGE_ADJACENCY.feet:g}' of a garage — detached, so the "

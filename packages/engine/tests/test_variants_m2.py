@@ -124,7 +124,7 @@ def test_layer_thickness_variant_thickens_walls_without_changing_the_takeoff(
     # Walls resize; only the doors, devices, hoods and hose bibbs on the exterior face ride the 1"
     # thicker skin out. Nothing appears or drops.
     moved = {c.tag for c in report.diff.substantive() if c.kind.value != "resized"}
-    assert moved == {"D-101", "D-108", "ED-Ext-HP-DISC", "ED-Ext-LT1", "ED-Ext-LT2",
+    assert moved == {"D-101", "D-108", "ED-Ext-HP-DISC", "ED-Ext-LT1",
                      "ED-Ext-RC1", "ED-Ext-RC2", "ED-M-IBT", "ED-M-METER", "EQ-M-VT-FURN-EX",
                      "EQ-M-VT-FURN-IN", "EQ-M-HOOD-ERV-OA", "EQ-M-HOOD-ERV-EA",
                      "EQ-M-HOOD-RANGE", "FX-HB-WEST", "FX-HB-EAST"}

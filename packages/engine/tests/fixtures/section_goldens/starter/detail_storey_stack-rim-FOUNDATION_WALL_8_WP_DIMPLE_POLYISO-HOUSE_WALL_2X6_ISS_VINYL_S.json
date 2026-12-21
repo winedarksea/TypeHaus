@@ -1092,6 +1092,202 @@
       "node": "polyline",
       "points": [
         [
+          -10.195019685039371,
+          -35.02854330708662
+        ],
+        [
+          -0.3525196850393701,
+          -35.02854330708662
+        ],
+        [
+          -0.3525196850393701,
+          -35.0
+        ],
+        [
+          -10.195019685039371,
+          -35.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-036",
+      "tag": "EX-HOUSE-BF-37"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -10.195019685039371,
+          -35.0
+        ],
+        [
+          -0.3525196850393701,
+          -35.0
+        ],
+        [
+          -0.3525196850393701,
+          -31.75
+        ],
+        [
+          -10.195019685039371,
+          -31.75
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-038",
+      "tag": "EX-HOUSE-BF-39"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -10.195019685039371,
+          -31.75
+        ],
+        [
+          -0.3525196850393701,
+          -31.75
+        ],
+        [
+          -0.3525196850393701,
+          -31.0
+        ],
+        [
+          -10.195019685039371,
+          -31.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-040",
+      "tag": "EX-HOUSE-BF-41"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -10.195019685039371,
+          -31.0
+        ],
+        [
+          -0.3525196850393701,
+          -31.0
+        ],
+        [
+          -0.3525196850393701,
+          -30.0
+        ],
+        [
+          -10.195019685039371,
+          -30.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-042",
+      "tag": "EX-HOUSE-BF-43"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -10.195019685039371,
+          -30.0
+        ],
+        [
+          -0.3525196850393701,
+          -30.0
+        ],
+        [
+          -0.3525196850393701,
+          -29.000000000000004
+        ],
+        [
+          -10.195019685039371,
+          -29.000000000000004
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-045",
+      "tag": "EX-HOUSE-BF-46"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -10.195019685039371,
+          -29.000000000000004
+        ],
+        [
+          -0.3525196850393701,
+          -29.000000000000004
+        ],
+        [
+          -0.3525196850393701,
+          -27.75
+        ],
+        [
+          -10.195019685039371,
+          -27.75
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-047",
+      "tag": "EX-HOUSE-BF-48"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -10.195019685039371,
+          -27.75
+        ],
+        [
+          -0.3525196850393701,
+          -27.75
+        ],
+        [
+          -0.3525196850393701,
+          -27.0
+        ],
+        [
+          -10.195019685039371,
+          -27.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-050",
+      "tag": "EX-HOUSE-BF-51"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           -0.9613999999999995,
           -13.375
         ],

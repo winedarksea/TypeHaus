@@ -125,11 +125,22 @@ def braced_storeys(model, building: str) -> list[str]:
 
 
 def _line_storeys(model, building: str) -> list[str]:
-    """Storeys carrying a ``braced`` line, low to high."""
-    storeys = sorted((s for s in model.plan.storeys if s.building == building),
+    """Storeys carrying a ``braced`` line, low to high. A ``level`` storey (an attached
+    garage drawn beside its floor) stacks on nothing and carries nothing: it is a story
+    of its own (``_stack_for``)."""
+    storeys = sorted((s for s in model.plan.storeys
+                      if s.building == building and not s.level),
                      key=lambda s: s.elevation.meters)
     return [s.tag for s in storeys
             if any(line.kind == KIND_BRACED for line in braced_wall_lines(model, s.tag))]
+
+
+def _stack_for(model, storey: str) -> list[str]:
+    """The story stack one storey's lines are read in: a ``level`` storey is its own."""
+    here = model.plan.storey(storey)
+    if here is not None and here.level:
+        return [storey]
+    return braced_storeys(model, here.building) if here is not None else []
 
 
 def story_location(model, storey: str) -> tuple[str | None, str]:
@@ -137,7 +148,7 @@ def story_location(model, storey: str) -> tuple[str | None, str]:
     here = model.plan.storey(storey)
     if here is None:
         return None, f"{storey} is not a storey of this plan"
-    stack = braced_storeys(model, here.building)
+    stack = _stack_for(model, storey)
     if storey not in stack:
         return None, f"{storey} carries no braced wall line"
     above = len(stack) - stack.index(storey) - 1
@@ -217,7 +228,7 @@ def _attic_notes(model, storey: str) -> list[str]:
 def _factors(model, line, panels, basis, row, eave_ft, wall_height_in, count, method,
              not_taken: list[str], gaps: list[str]) -> list[TableRead]:
     factors: list[TableRead] = []
-    stories = len(braced_storeys(model, model.plan.storey(line.storey).building))
+    stories = len(_stack_for(model, line.storey))
     for read, what in (
         (exposure_factor(basis.exposure, stories), f"exposure {basis.exposure}"),
         (eave_to_ridge_factor(eave_ft, _SUPPORTS[row]), "eave-to-ridge height"),
@@ -380,12 +391,15 @@ def _eave_to_ridge_ft(model, storey: str) -> float | None:
     if here is None:
         return None
     building = here.building
-    storey_tags = {s.tag for s in model.plan.storeys if s.building == building}
+    storey_tags = {s.tag for s in model.plan.storeys
+                   if s.building == building and bool(s.level) == bool(here.level)}
+    if here.level:
+        storey_tags = {storey}
     roofs = [roof for roof in model.roofs if roof.storey in storey_tags]
     if not roofs:
         return None
     roof = max(roofs, key=lambda r: r.ridge_z_m)
-    stack = braced_storeys(model, building)
+    stack = _stack_for(model, storey)
     top_storey = stack[-1] if stack else storey
     tops = [_plate_top(wall) for wall in model.walls if wall.storey == top_storey]
     tops = [t for t in tops if t is not None]

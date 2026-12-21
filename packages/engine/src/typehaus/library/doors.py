@@ -212,6 +212,15 @@ STANDARD_DOOR_TYPES = (
 
 ALL_DOOR_TYPES = (*POCKET_DOOR_TYPES, *STANDARD_DOOR_TYPES)
 
+# A single-car sectional (decision #171). Opt-in: not in ALL_DOOR_TYPES. IRC R609.4 asks a
+# garage door tested to ANSI/DASMA 108; the ordered model's label states its design pressure.
+DT_EXT_OVERHEAD108 = DoorType(
+    tag="DT-EXT-OVERHEAD108", width=ft(9), height=ft(7), exterior=True, operation="overhead",
+    function="overhead",
+    source="9'-0\" x 7'-0\" steel sectional on 2\" track, rough opening = door size, 12\" "
+           "headroom for a trolley operator; IRC R609.4 (ANSI/DASMA 108) per the maker's label",
+)
+
 
 # Short leaves for service and under-stair openings, where the head cannot give 6'-8".
 # Opt-in: not in ALL_DOOR_TYPES.

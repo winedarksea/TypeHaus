@@ -342,7 +342,8 @@ MAIN_DEVICES = [
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # Outdoors: WR GFCI front and back (210.52(E)(1)); the back one, beside the heat pump on
     # the north wall, is also its 210.63 service receptacle, and the disconnect is in sight
-    # (440.14). A light at each exterior door, switched inside it (210.70(A)(2)).
+    # (440.14). A light at the front door, switched inside it (210.70(A)(2)); D-108 opens to
+    # the garage, whose lights it switches (plan/storeys/garage.py).
     ElectricalDevice(uid="R20BR49N6A", tag="ED-Ext-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-WR-GFCI", circuit="CKT-OUTDOOR",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
                      location=Location(attachment=WallAttachment(
@@ -363,12 +364,6 @@ MAIN_DEVICES = [
                      mount=Mount(kind=MountKind.WALL, elevation=inch(72)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-101", face="right", distance_from_start=inch(48),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
-    ElectricalDevice(uid="MP925VNEZB", tag="ED-Ext-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SCONCE-EXT", circuit="CKT-LIGHTS",
-                     controlled_by=("ED-Kitchen-SW3",),
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(78)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="right", distance_from_start=inch(216),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 

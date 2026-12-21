@@ -11,6 +11,8 @@ import uuid
 
 from typehaus import Building, Library, PlanModel, Project, Storey, ft, inch, u_us
 from typehaus.library import (
+    DT_EXT_OVERHEAD108,
+    GARAGE_ASSEMBLIES,
     TREX_ENHANCE_BASICS_PRODUCT,
     ALL_DUCT_PRODUCT_TYPES,
     ALL_ELECTRICAL_DEVICE_TYPES,
@@ -25,7 +27,8 @@ from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts
                   electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
                   lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
-from plan.storeys import basement, main, upper
+from plan import earthwork
+from plan.storeys import basement, garage, garage_foundation, main, upper
 
 format_version = 1
 requires_engine = ">=0.1,<0.2"
@@ -42,11 +45,16 @@ _WINDOW_TYPES = tuple(
 _library = Library(
     materials=siding_selection.with_selected_siding(assemblies.MATERIALS),
     assemblies=(*assemblies.ASSEMBLIES, mep_types.HP_PAD, mep_types.HP_STAND,
-                *exterior.ASSEMBLIES),
+                *exterior.ASSEMBLIES, *GARAGE_ASSEMBLIES),
     construction_rules=tuple(assemblies.CONSTRUCTION_RULES),
-    # The exterior swing door takes its sill envelope from plan/exterior.py.
-    door_types=tuple(t.model_copy(update={"doorway": exterior.EXT_SWING_DOORWAY})
-                     if t.tag == "DT-EXT-SWING36" else t for t in STANDARD_DOOR_TYPES),
+    # The exterior swing door takes its sill envelope from plan/exterior.py; D-108's copy is
+    # the R302.5.1 garage door: a 1 3/4" insulated steel leaf on a closer.
+    door_types=(*(t.model_copy(update={"doorway": exterior.EXT_SWING_DOORWAY})
+                  if t.tag == "DT-EXT-SWING36" else t for t in STANDARD_DOOR_TYPES),
+                *(t.model_copy(update={"tag": "DT-EXT-SWING36-GAR", "doorway": exterior.EXT_SWING_DOORWAY,
+                                       "core": "solid", "self_closing": True})
+                  for t in STANDARD_DOOR_TYPES if t.tag == "DT-EXT-SWING36"),
+                DT_EXT_OVERHEAD108),
     window_types=_WINDOW_TYPES,
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES,
                              *lighting_types.LUMINAIRE_TYPES,
@@ -82,6 +90,10 @@ _storeys = (
            default_ceiling_height=inch(97.375)),
     Storey(uid="STUPPRAAAA", tag="upper", elevation=inch(109.75),
            default_ceiling_height=inch(97.875)),
+    # The attached garage's datum (decision 171): its frost walls' top, 8" over grade, where
+    # its walls bear. One structure with the house (NEC, IRC); drawn with main.
+    Storey(tag="garage", level="main", elevation=inch(-16),
+           default_ceiling_height=inch(97.125)),
 )
 
 # Lane switches for the two-storey re-route (decision 167): each MEP lane turns its own on
@@ -100,7 +112,8 @@ PLAN = (
     PlanModel(project=_project, library=_library, storeys=_storeys)
     .with_elements(
         "basement",
-        [*basement.NODES, *basement.WALLS, *basement.FOOTINGS, *basement.BEDDINGS, *basement.SLABS,
+        [*basement.NODES, *basement.WALLS, *basement.FOOTINGS,
+         *garage_foundation.NODES, *garage_foundation.WALLS, *garage_foundation.FOOTINGS, *earthwork.EXCAVATION, *basement.BEDDINGS, *basement.SLABS,
          *basement.OPENINGS, *basement.WELLS,
          *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS,
          *_on(PLUMBING_ON, mep.SUMP, mep.SUMP_DISCHARGE, mep.RISER, plumbing.DRAINS_BASEMENT,
@@ -128,6 +141,13 @@ PLAN = (
          *_on(ELECTRICAL_ON, electrical.MAIN_DEVICES, electrical.MOUNTS,
               electrical_service.SERVICE_DEVICES),
          *_on(STRUCTURE_ON, views.DETAIL_SLICES, millwork.TRIM, braced_walls.MAIN_BRACED_WALLS)],
+    )
+    .with_elements(
+        "garage",
+        [*garage.NODES, *garage.WALLS, *garage.OPENINGS, *garage.ROOMS, *garage.SLABS,
+         *garage.ROOFS, *garage.DOWNSPOUTS, *garage.ALARMS,
+         *_on(ELECTRICAL_ON, garage.DEVICES), *exterior.SLABS_GARAGE, *exterior.STAIRS_GARAGE,
+         *_on(STRUCTURE_ON, braced_walls.GARAGE_BRACED_WALLS)],
     )
     .with_elements(
         "upper",

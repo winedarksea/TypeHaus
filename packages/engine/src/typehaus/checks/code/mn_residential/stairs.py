@@ -430,7 +430,8 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
                          if member.category in _WALKING_CATEGORIES)
         if len(walking) < 2:
             out.append(not_applicable(cid, f"{stair.tag} resolves fewer than two walking "
-                                       "surfaces, so it has no riser to measure", code))
+                                       "surfaces, so it has no riser to measure",
+                                       (stair.tag,), code))
             continue
         # ``ResolvedStair`` carries no opening reference — the authored element does, and
         # ``resolve/stairs/dispatch.py`` has already refused any stair whose opening no deck

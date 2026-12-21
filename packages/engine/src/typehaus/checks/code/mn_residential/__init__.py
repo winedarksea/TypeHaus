@@ -25,6 +25,7 @@ from typehaus.checks.code.mn_residential import (  # noqa: F401 - registers chec
     foam_plastic,
     foundation_protection,
     foundation_wall_top,
+    garage_floor,
     glazing,
     handrail_clearance,
     handrail_hardware,

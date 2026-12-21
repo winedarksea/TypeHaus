@@ -11,8 +11,7 @@ MAIN_BRACED_WALLS = [
     BracedWallPanel(uid="7AS1KWAAZJ", tag="BWP-101W-0078", wall_ref="W-101W", start=inch(77.5), width=inch(58.5), method="WSP"),
     BracedWallPanel(uid="CVNBE7CCNA", tag="BWP-101E-0000", wall_ref="W-101E", start=inch(39.5), width=inch(69), method="WSP"),
     BracedWallPanel(uid="EH7B2Q103S", tag="BWP-101E-0061", wall_ref="W-101E", start=inch(135.5), width=inch(50.5), method="WSP"),
-    BracedWallPanel(uid="NR3NYSHAZZ", tag="BWP-102-0000", wall_ref="W-102", start=inch(0), width=inch(66.5), method="WSP"),
-    BracedWallPanel(uid="11JP1JMXKT", tag="BWP-102-0094", wall_ref="W-102", start=inch(93.5), width=inch(72.5), method="WSP"),
+    BracedWallPanel(uid="NR3NYSHAZZ", tag="BWP-102-0000", wall_ref="W-102", start=inch(0), width=inch(166), method="WSP"),
     BracedWallPanel(uid="T2QS46NZD7", tag="BWP-102-0204", wall_ref="W-102", start=inch(204.24), width=inch(107.76), method="WSP"),
     BracedWallPanel(uid="1DZZXS8D2R", tag="BWP-103E-0000", wall_ref="W-103E", start=inch(0), width=inch(66.5), method="WSP"),
     BracedWallPanel(uid="YFY53FJ7F3", tag="BWP-103E-0094", wall_ref="W-103E", start=inch(93.5), width=inch(92.5), method="WSP"),
@@ -26,6 +25,21 @@ MAIN_BRACED_WALLS = [
     BracedWallPanel(uid="95SYAD9S92", tag="BWP-104S-0000", wall_ref="W-104S", start=inch(0), width=inch(62.5), method="WSP"),
     BracedWallPanel(uid="BW8XVQZFPE", tag="BWP-104S-0090", wall_ref="W-104S", start=inch(89.5), width=inch(66.5), method="WSP"),
 ]
+
+# The garage (decision 171): its N and E walls two WSP panels each, one at each end; the door
+# wall's three piers are R602.10.6.4 CS-PF portal frames (16" at 8') on its continuous ZIP.
+# The door wall's west end tees into W-102's sheathed panel BWP-102-0000: that is its
+# Figure R602.10.7 return.
+GARAGE_BRACED_WALLS = [
+    BracedWallPanel(uid="WZV704TQHX", tag="BWP-1G-N-0000", wall_ref="W-1G-N", start=inch(0), width=inch(96), method="WSP"),
+    BracedWallPanel(uid="8HK9YDME2X", tag="BWP-1G-N-0191", wall_ref="W-1G-N", start=inch(190.5625), width=inch(96), method="WSP"),
+    BracedWallPanel(uid="8W73RC7Z3N", tag="BWP-1G-E-0000", wall_ref="W-1G-E", start=inch(0), width=inch(96), method="WSP"),
+    BracedWallPanel(uid="EGDS2CAQ23", tag="BWP-1G-E-0168", wall_ref="W-1G-E", start=inch(168), width=inch(96), method="WSP"),
+    BracedWallPanel(uid="R15071CJ1W", tag="BWP-1G-S-0000", wall_ref="W-1G-S", start=inch(0), width=inch(17.5), method="CS-PF"),
+    BracedWallPanel(uid="N3H8T10FEY", tag="BWP-1G-S-0126", wall_ref="W-1G-S", start=inch(125.5), width=inch(36), method="CS-PF"),
+    BracedWallPanel(uid="BDQ7ZF60MG", tag="BWP-1G-S-0270", wall_ref="W-1G-S", start=inch(269.5), width=inch(17.06), method="CS-PF"),
+]
+
 
 UPPER_BRACED_WALLS = [
     BracedWallPanel(uid="S388XD3XYJ", tag="BWP-201W-0000", wall_ref="W-201W", start=inch(0), width=inch(50.5), method="WSP"),

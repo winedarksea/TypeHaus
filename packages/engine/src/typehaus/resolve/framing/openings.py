@@ -465,7 +465,7 @@ def frame_opening(rw, direction, wall_start, opening: WallOpening, member: str,
     if pattern.needs_track_backing and opening.track_nailer:
         cripple_bottom = _append_track_backing(out, rw, header_left, header_right,
                                                opening_index, header_bottom + depth,
-                                               header_span)
+                                               header_span, member)
 
     _frame_rough_sill(out, rw, direction, wall_start, opening, opening_index, member,
                       z0, sill_datum, cripples_at)
@@ -579,14 +579,18 @@ def _append_track_jamb_legs(out: list[FramedMember], rw, direction, wall_start,
 
 
 def _append_track_backing(out: list[FramedMember], rw, header_left, header_right,
-                          opening_index: int, header_top: float, span_m: float) -> float:
+                          opening_index: int, header_top: float, span_m: float,
+                          stud: str) -> float:
     """Flat nailer on top of the header: what the horizontal track and operator hang from.
 
+    Never wider than the wall's studs: a 2x6 flat in a 2x4 wall stands proud of both faces.
     Returns its own top, which is what any head cripple above it bears on.
     """
-    backing_thickness = member_actual(OVERHEAD_TRACK_MEMBER)[0] * M_PER_IN
+    size = (stud if member_actual(stud)[1] < member_actual(OVERHEAD_TRACK_MEMBER)[1]
+            else OVERHEAD_TRACK_MEMBER)
+    backing_thickness = member_actual(size)[0] * M_PER_IN
     out.append(FramedMember(rw.uid, f"trackbacking-{opening_index}", "blocking",
-                            OVERHEAD_TRACK_MEMBER, header_left, header_right, header_top,
+                            size, header_left, header_right, header_top,
                             header_top + backing_thickness, span_m))
     return header_top + backing_thickness
 

@@ -99,6 +99,9 @@ def test_place_placeable_add_equivalent(house: Path):
     _assert_equivalent(house, ops)
 
 
+_IMPORTS = "from plan.storeys import basement, garage, garage_foundation, main, upper"
+
+
 def _wire_empty_attic(house: Path) -> None:
     """A third storey whose module holds only empty lists (what Add floor writes)."""
     (house / "plan/storeys/attic.py").write_text(
@@ -107,9 +110,8 @@ def _wire_empty_attic(house: Path) -> None:
     src = manifest.read_text()
     upper = ('    Storey(uid="STUPPRAAAA", tag="upper", elevation=inch(109.75),\n'
              '           default_ceiling_height=inch(97.875)),\n')
-    assert "from plan.storeys import basement, main, upper" in src and upper in src
-    src = src.replace("from plan.storeys import basement, main, upper",
-                      "from plan.storeys import attic, basement, main, upper")
+    assert _IMPORTS in src and upper in src
+    src = src.replace(_IMPORTS, _IMPORTS.replace("import ", "import attic, "))
     src = src.replace(upper, upper + '    Storey(uid="STATTCAAAA", tag="attic", '
                       'elevation=ft(18), default_ceiling_height=ft(8)),\n')
     src = src.rstrip().removesuffix(")") + '    .with_elements("attic", [*attic.NODES, *attic.WALLS])\n)\n'

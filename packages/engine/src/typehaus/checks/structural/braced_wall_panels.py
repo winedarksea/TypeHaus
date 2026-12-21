@@ -240,7 +240,8 @@ def _end_conditions(ctx, storey, line, lines, panels) -> list[EndCondition]:
             out.append(EndCondition(line.tag, where, 3, (
                 f"end condition 3: {END_CONDITIONS[3]} ({panel.length_in:.1f} in)")))
             continue
-        return_in, return_tag = _corner_return(ctx, storey, line, lines, point)
+        return_in, return_tag = max(_corner_return(ctx, storey, line, lines, point),
+                                    _tee_return(ctx, storey, line, point))
         device = _hold_down(ctx, panel)
         if return_in >= MIN_RETURN_CORNER_IN - 1e-6:
             condition = 1 if at_end else 4
@@ -286,6 +287,31 @@ def _corner_return(ctx, storey, line, lines, corner) -> tuple[float, str]:
                 clear = other.length_m - nearest
             if clear > best:
                 best, tag = clear / M_PER_IN, other.tag
+    return best, tag
+
+
+def _tee_return(ctx, storey, line, corner) -> tuple[float, str]:
+    """A ``level`` storey's line ending square against its partner storey's braced line (a
+    garage door wall butting the house wall): the sheathed run beside the tee is its return."""
+    here = ctx.model.plan.storey(storey)
+    partners = {s.tag for s in ctx.model.plan.storeys
+                if here is not None and s.tag != storey and here.level
+                and (s.tag == here.level or s.level == here.level)}
+    best, tag = 0.0, "no partner-storey braced wall line at this end"
+    for other_storey in sorted(partners):
+        for other in braced_wall_lines(ctx.model, other_storey):
+            if other.direction == line.direction or \
+                    abs(_across(other, corner)) > 2.0 * MIN_RETURN_CORNER_IN * M_PER_IN / 8:
+                continue
+            at = other.station_m(corner)
+            if not 0.0 < at < other.length_m:
+                continue
+            openings = line_openings(ctx.model, other)
+            ahead = min((o.u0_m for o in openings if o.u0_m >= at), default=other.length_m)
+            behind = max((o.u1_m for o in openings if o.u1_m <= at), default=0.0)
+            clear = max(ahead - at, at - behind) / M_PER_IN
+            if clear > best:
+                best, tag = clear, f"{other.tag} (a tee on {other_storey})"
     return best, tag
 
 

@@ -26,6 +26,8 @@ _MIN_DOOR_FIRE_RATING = 20  # R302.5.1: a 20-minute rated door assembly
 # plus lining between them; 18" clears the thickest assembly in this model without reaching
 # across a breezeway.
 _SEPARATION_REACH_M = inch(18).meters
+_MIN_SHARED_M = inch(36).meters  # a separating wall shares a run, not a corner
+_MIN_BAND_OVERLAP_M = 1.0  # storeys a garage stands beside, not above or below
 
 
 def _gypsum_grade(ctx: CheckContext, layer) -> str | None:
@@ -67,24 +69,83 @@ def _habitable_above(ctx: CheckContext, garage) -> set[str]:
     return out
 
 
+def _storey_band(ctx: CheckContext, tag: str) -> tuple[float, float] | None:
+    """``(floor, ceiling)`` of a storey: its datum up to its default ceiling height."""
+    storey = next((s for s in ctx.plan.storeys if s.tag == tag), None)
+    if storey is None:
+        return None
+    height = getattr(storey, "default_ceiling_height", None)
+    z0 = storey.elevation.meters
+    return z0, z0 + (height.meters if height is not None else 2.4)
+
+
+def _beside(ctx: CheckContext, garage, room) -> bool:
+    """Is ``room`` in the garage's building and storey band (an attached garage drawn on a
+    ``level`` storey of its own sits beside the floor it shares a wall with)?"""
+    storeys = {s.tag: s for s in ctx.plan.storeys}
+    a, b = storeys.get(garage.storey), storeys.get(room.storey)
+    if a is None or b is None or a.building != b.building:
+        return False
+    return storeys_beside(ctx, garage.storey, room.storey)
+
+
+def storeys_beside(ctx: CheckContext, a: str, b: str) -> bool:
+    """Do two storeys' bands (floor to default ceiling) overlap by a metre or more?"""
+    if a == b:
+        return True
+    ba, bb = _storey_band(ctx, a), _storey_band(ctx, b)
+    if ba is None or bb is None:
+        return False
+    return min(ba[1], bb[1]) - max(ba[0], bb[0]) >= _MIN_BAND_OVERLAP_M
+
+
 def _separating_walls(ctx: CheckContext, garage, dwelling_rooms):
-    """Walls of the garage storey that border both the garage and a dwelling room."""
+    """Walls bordering both the garage and a dwelling room for a real length: a corner
+    touch is not a separating element. Any storey: a garage's lining wall and the house
+    wall it lines are on different storeys."""
     from shapely.geometry import LineString, Polygon
 
     garage_face = Polygon(garage.clear_face)
+    storeys = {garage.storey} | {room.storey for room, _ in dwelling_rooms}
     out = []
     for wall in ctx.model.walls:
-        if wall.storey != garage.storey:
+        if wall.storey not in storeys:
             continue
         axis = LineString(wall.axis)
         reach = wall.thickness_m / 2.0 + _SEPARATION_REACH_M
         if axis.distance(garage_face) > reach:
             continue
+        near_garage = axis.intersection(garage_face.buffer(reach))
         for room, face in dwelling_rooms:
-            if axis.distance(face) <= reach:
+            if near_garage.intersection(face.buffer(reach)).length >= _MIN_SHARED_M:
                 out.append((wall, room))
                 break
     return out
+
+
+def _garage_side_gypsum(ctx: CheckContext, wall, garage) -> float:
+    """Metres of gypsum on the garage face of ``wall``: a layer no farther from the garage
+    than the wall's axis. Board on the dwelling face is not the R302.6 membrane."""
+    from shapely.geometry import LineString, Polygon
+
+    face = Polygon(garage.clear_face)
+    axis = LineString(wall.axis).distance(face)
+    total = 0.0
+    for layer in wall.layers:
+        if layer.thickness_m <= 0 or len(layer.polygon) < 3 or \
+                _gypsum_grade(ctx, layer) is None:
+            continue
+        if Polygon(layer.polygon).distance(face) <= axis + 1e-3:
+            total += layer.thickness_m
+    return total
+
+
+def _lines(wall, lining) -> bool:
+    """Does ``lining`` run along ``wall``'s face (parallel, within a foot, overlapping)?"""
+    from shapely.geometry import LineString
+
+    a, b = LineString(wall.axis), LineString(lining.axis)
+    return a.distance(b) <= 0.3 and a.buffer(0.3).intersection(b).length >= _MIN_SHARED_M
 
 
 @check(Tier.CODE, "code.R302_5_garage_separation")
@@ -125,11 +186,13 @@ def garage_separation(ctx: CheckContext) -> list[Finding]:
     # feet of outdoor air. R302.6 governs the wall BETWEEN the garage and the dwelling, and
     # that wall bounds both — so both rooms are on its storey by construction. Habitable
     # space ABOVE a garage is a different sub-rule and `_habitable_above` still answers it.
-    dwelling = [(room, Polygon(room.clear_face)) for room in ctx.model.rooms
+    # A garage on a ``level`` storey of its own (decision 171) pairs with the floor beside
+    # it by storey BAND, never across a floor: the basement below stays out.
+    def dwelling_for(garage):
+        return [(room, Polygon(room.clear_face)) for room in ctx.model.rooms
                 if room.occupancy not in (Occupancy.GARAGE.value,
                                           Occupancy.UNCONDITIONED.value)
-                and room.storey == garages[0].storey
-                and len(room.clear_face) >= 3]
+                and _beside(ctx, garage, room) and len(room.clear_face) >= 3]
     # RESOLVED, not authored: a variant's own ``layers`` is empty and its stack lives on
     # its base (#35), so a raw lookup reads it as no wall at all.
     assemblies = {a.tag: ctx.plan.library.resolve_assembly(a.tag)
@@ -140,32 +203,33 @@ def garage_separation(ctx: CheckContext) -> list[Finding]:
 
     out: list[Finding] = []
     for garage in garages:
-        shared = _separating_walls(ctx, garage, dwelling)
+        shared = _separating_walls(ctx, garage, dwelling_for(garage))
         if not shared:
             out.append(_pass(cid, f"{garage.tag} shares no wall with a dwelling room — a "
                              "detached garage, which R302.5/R302.6 do not reach", code))
             continue
 
-        # 1. the membrane on the garage side
+        # 1. the membrane on the garage side, read off the resolved layers. A wall lined by
+        # another (a ``lining`` skin over the house wall's garage face) takes its board.
+        by_wall = {wall.tag: _garage_side_gypsum(ctx, wall, garage) for wall, _ in shared}
+        linings = [wall for wall, _ in shared
+                   if getattr(assemblies.get(wall.assembly), "role", None) == "lining"]
         for wall, neighbour in shared:
-            assembly = assemblies.get(wall.assembly)
-            if assembly is None:
-                out.append(_unknown(cid, f"{wall.tag} separates {garage.tag} from "
-                                    f"{neighbour.tag} but resolves no assembly",
-                                    (wall.tag,), "R302.6"))
-                continue
-            layers = tuple(assembly.layers) + tuple(assembly.default_lining)
-            grades = [(_gypsum_grade(ctx, layer), layer.thickness) for layer in layers]
-            gypsum = sum(thickness.meters for grade, thickness in grades
-                         if grade is not None and thickness is not None)
+            gypsum, via = by_wall[wall.tag], wall.tag
+            for lining in linings:
+                if lining.tag != wall.tag and by_wall[lining.tag] > gypsum and \
+                        _lines(wall, lining):
+                    gypsum, via = by_wall[lining.tag], lining.tag
             if gypsum + 1e-9 < _MIN_GARAGE_MEMBRANE.meters:
                 out.append(_fail(cid, f"{wall.tag} separates {garage.tag} from "
-                                 f"{neighbour.tag} with {gypsum / .0254:.2f}\" of gypsum; "
-                                 "R302.6 requires 1/2\" on the garage side",
+                                 f"{neighbour.tag} with {gypsum / .0254:.2f}\" of gypsum on "
+                                 "its garage face; R302.6 requires 1/2\"",
                                  (wall.tag, garage.tag), "R302.6"))
             else:
-                out.append(_pass(cid, f"{wall.tag} carries {gypsum / .0254:.2f}\" gypsum "
-                                 f"separating {garage.tag} from {neighbour.tag}", "R302.6"))
+                lined = f" (lined by {via})" if via != wall.tag else ""
+                out.append(_pass(cid, f"{wall.tag} carries {gypsum / .0254:.2f}\" gypsum on "
+                                 f"its garage face{lined}, separating {garage.tag} from "
+                                 f"{neighbour.tag}", "R302.6"))
 
         # 2. Type X where habitable space sits over the garage. R302.6 upgrades the
         # membrane from 1/2" regular to 5/8" Type X once the thing above the garage is a
@@ -296,9 +360,11 @@ def floor_assembly_protection(ctx: CheckContext) -> list[Finding]:
     above_tags = set()
     for storey in below:
         building = ctx.plan.building_of(storey.tag)
+        # A datum drawn with another floor (``Storey.level``: an attached garage's frost-wall
+        # top) is not the floor over the basement.
         higher = sorted(
             (s for s in ctx.plan.storeys_of(building)
-             if s.elevation.meters > storey.elevation.meters),
+             if s.elevation.meters > storey.elevation.meters and not s.level),
             key=lambda s: s.elevation.meters)
         if higher:
             above_tags.add(higher[0].tag)

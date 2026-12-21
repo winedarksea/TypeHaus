@@ -398,6 +398,14 @@ def _fill_holes(geom):
     return Polygon(exterior.coords)
 
 
+def _end_only(body, cell) -> bool:
+    """A foundation wall meeting a room only with its end (a garage stem butting the
+    basement's outer face) bounds nothing: under a foot of contact, none of it inside. Not
+    framed walls: an outboard band leaf touches its room the same way and is envelope."""
+    return (not body.intersection(cell).area > 1e-6
+            and body.buffer(0.01).intersection(cell).area < 0.01 * 0.3)
+
+
 def _build(model: ResolvedModel) -> EnvelopeGeometry:
     from shapely.geometry import Polygon
 
@@ -422,7 +430,6 @@ def _build(model: ResolvedModel) -> EnvelopeGeometry:
         if body is None or body.is_empty:
             continue
         body_by_uid[wall.uid] = body
-        bodies_by_storey.setdefault(wall.storey, []).append(body)
     bounding: set[str] = set()
     for wall in model.walls:
         body = body_by_uid.get(wall.uid)
@@ -431,8 +438,16 @@ def _build(model: ResolvedModel) -> EnvelopeGeometry:
             continue
         # Distances per room polygon rather than over a union: min() answers the question
         # and an overlay of every room would be a lot of GEOS work to get there.
-        if any(body.distance(face) <= _ENVELOPE_ADJACENCY_TOLERANCE_M for face in near):
+        if any(body.distance(face) <= _ENVELOPE_ADJACENCY_TOLERANCE_M
+               and not (wall.is_foundation and _end_only(body, face)) for face in near):
             bounding.add(wall.uid)
+
+    # The interior region's walls: a foundation wall bounding no conditioned room (a garage
+    # stem ring beside the basement) would close a hole the fill below makes interior.
+    for wall in model.walls:
+        body = body_by_uid.get(wall.uid)
+        if body is not None and (wall.uid in bounding or not wall.is_foundation):
+            bodies_by_storey.setdefault(wall.storey, []).append(body)
 
     bounding -= cold_dormer_walls(model)
 

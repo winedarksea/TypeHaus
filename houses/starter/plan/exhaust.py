@@ -2,8 +2,9 @@
 # Local exhaust to outdoors (R303.3, M1501.1, M1503.1) and the hood on every outdoor duct end.
 #
 # The three baths exhaust through the ERV (ducts_erv.py), continuously, so no bath fan. The
-# range hood's 3 1/4 x 10 smooth metal duct leaves its rear outlet straight out W-102's
-# 272-288 bay to a capped hood, 3 ft clear of every operable opening. It carries the R-4.2 +
+# range hood's 3 1/4 x 10 smooth metal duct runs north from its rear outlet along W-102 (the
+# garage is east of it, decision 171) and out W-103E's corner bay to a capped hood, 3 ft
+# clear of every operable opening. It carries the R-4.2 +
 # V the 1322 table asks for within 3 ft of the envelope.
 # Hoods: each body's base is its Mount.elevation; the duct end lands inside it.
 
@@ -23,10 +24,10 @@ from typehaus.model import Location, WallAttachment
 SLIM_WRAP = "1 1/8 in. R-4.2 wrap, vapour-sealed"
 
 EXHAUST_MAIN = [
-    # Straight out the hood's 3 1/4 x 10 rear outlet, through W-102's 272-288 stud bay.
+    # North from the hood's 3 1/4 x 10 rear outlet, out W-103E 12" off the corner.
     DuctRun(uid="TT9YGQJ680", system=DuctSystem.EXHAUST, tag="DU-M-RANGE-EXH", width=inch(10),
             depth=inch(3.25), material="galvanized", insulation=SLIM_WRAP, design_cfm=250.0,
-            path=(pt(inch(424), inch(280)), pt(inch(438), inch(280))),
+            path=(pt(inch(420), inch(280)), pt(inch(420), inch(318))),
             elevations=(inch(68.5), inch(68.5))),
 ]
 
@@ -48,7 +49,7 @@ HOODS_MAIN = [
     Equipment(uid="HZGXWZMH4W", tag="EQ-M-HOOD-RANGE", kind=EquipmentKind.DUCT_MANIFOLD, type_ref="EQ-T-HOOD-EXHAUST",
               footprint=(inch(10), inch(10)), mount=Mount(kind=MountKind.WALL, elevation=inch(63.5)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-102", face="right", distance_from_start=inch(280),
+                  wall_ref="W-103E", face="right", distance_from_start=inch(12),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 

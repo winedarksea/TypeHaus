@@ -202,6 +202,12 @@ or for exhaustive local verification.
   (`ResolvedModel.overframed_dormers`, S-001 truss criteria). A cold one (vented host soffit)
   is outside the envelope (`resolve/envelope_dormer.py`). Its walls (`roof_intersection.deck_walls`)
   stack on no wall and no floor plan draws them; its ridge stays under the host's (`integrity.dormer`).
+- **An attached garage is a `level` storey of its own** (decision #171): beside its floor, not on
+  it. R602.10 reads it as a one-story stack (`bracing_eval._stack_for`), a stem under only it is
+  one story (`footing_size`), and a line ending on the partner storey's braced line takes that
+  sheathed run as its return. The R302.6 board is a `role="lining"` wall; `R302_5_garage_separation`
+  pairs rooms by storey band and reads gypsum on the garage face only; `R309_1_garage_floor`
+  grades the pour and its fall to the door.
 - **A truss attic is reached by an `AtticAccess`** (decision #169, `model/attic_access.py`):
   under a trussed roof over the top storey, `code.R807_1_attic_access` counts no stair, only a
   ceiling hatch clear of every chord; `code.R402_2_4_attic_access` grades its lid against the

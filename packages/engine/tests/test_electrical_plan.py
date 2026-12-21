@@ -33,7 +33,7 @@ def test_starter_models_a_minimal_electrical_package_on_every_storey(starter_mod
     """
     with_content = [s.tag for s in starter_model.plan.storeys
                     if has_electrical_content(starter_model, s.tag)]
-    assert with_content == ["basement", "main", "upper"]
+    assert with_content == ["basement", "main", "upper", "garage"]
 
     def devices(storey: str) -> list[str]:
         return [e.tag for e in starter_model.plan.storey_elements(storey)
@@ -42,6 +42,7 @@ def test_starter_models_a_minimal_electrical_package_on_every_storey(starter_mod
     assert "ED-PANEL" in devices("basement")
     main = devices("main")
     assert "ED-RADON-FAN-JB" in devices("upper"), "the subpart 6 box (attic) is not optional"
+    assert {"ED-Garage-RC1", "ED-Garage-LT1"} <= set(devices("garage"))
     assert {"ED-Main-RC1", "ED-Main-LT1", "ED-Main-SW1"} <= set(main)
     assert {"ED-ChildS-LT1", "ED-ChildS-SW1", "ED-UHall-LT1"} <= set(devices("upper"))
 

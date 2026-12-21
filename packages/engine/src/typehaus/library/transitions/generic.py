@@ -40,6 +40,8 @@ ON_FOUNDATION = (
     Continuity(control="thermal", from_face="foundation-insulation", to_face="rim-insulation"),
 )
 
+_GARAGE_SILL = (Continuity(control="water", from_face="concrete-ext", to_face="wrb-ext"),)
+
 GENERIC_TRANSITIONS = (
     # Openings. Starred: the egress window's buck and the sill pan, taped jambs and head
     # flashing of a framed opening are what a plan checker and the framer open.
@@ -86,14 +88,32 @@ GENERIC_TRANSITIONS = (
     # A cold attic dormer (DORMER_WALL_*) sits outside the envelope: its taped ZIP is a
     # WRB only, so a window and the dormer's own eave hand off water and nothing else.
     # Unstarred: a house without a dormer must not carry an unprintable starred sheet.
-    Transition(tag="TR-GEN-DORMER-OPENING", title="Dormer window",
+    Transition(tag="TR-GEN-DORMER-OPENING", title="Cold-wall opening",
                condition_pattern="opening_perimeter:*DORMER_WALL_*",
                overlay="window-head-jamb-sill",
                continuity=(Continuity(control="water", from_face="wrb-ext",
                                       to_face="wrb-ext"),)),
-    Transition(tag="TR-GEN-DORMER-EAVE", title="Dormer eave",
+    Transition(tag="TR-GEN-DORMER-EAVE", title="Cold-wall eave",
                condition_pattern="wall_roof:*DORMER_WALL_*", overlay="overhang-eave",
                continuity=(Continuity(control="water", from_face="wrb-ext",
                                       to_face="roof-underlayment"),)),
+    # An unconditioned attached garage (decision #171) is framed in the dormer's cold stack,
+    # so its doors and eaves take the dormer rows; the frame sits on its frost wall on a
+    # gasket. The R302.6 gypsum runs up the dwelling wall to the deck: fire, no control layer.
+    Transition(tag="TR-GEN-GARAGE-SEPARATION", title="Garage separation at the roof deck",
+               condition_pattern="wall_roof:*GARAGE_SEPARATION_*", suppress=True,
+               suppress_reason=("the R302.6 board is a fire membrane, not a control layer: it "
+                                "is cut to the deck and taped, drawn on the garage section")),
+    # The garage frames on its own storey: its sill reads as a foundation joint, or as a
+    # storey stack where the stem's envelope reading puts it there.
+    Transition(tag="TR-GEN-GARAGE-FOUNDATION", title="Garage wall on frost wall",
+               condition_pattern="wall_foundation:*GARAGE_FROST_*", overlay="basement-framed-wall",
+               continuity=_GARAGE_SILL),
+    Transition(tag="TR-GEN-GARAGE-STEM-STACK", title="Garage wall on frost wall (stack)",
+               condition_pattern="storey_stack:rim:*GARAGE_FROST_*", overlay="basement-framed-wall",
+               continuity=_GARAGE_SILL),
+    Transition(tag="TR-GEN-GARAGE-STEM-LEDGE", title="Garage stem ledge under the slab",
+               condition_pattern="stack_width_change:*GARAGE_FROST_*",
+               overlay="basement-framed-wall", continuity=_GARAGE_SILL),
     Transition(tag="TR-GEN-RIDGE", title="Ridge", condition_pattern="roof_ridge:*"),
 )

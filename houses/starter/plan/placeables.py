@@ -26,7 +26,7 @@ MAIN_PLACEABLES = [
     Furniture(uid="A83E02W05N", tag="FU-Entry-BENCH", type_ref="FURN-M-MUD-BENCH", room="RM-Entry",
               position=pt(inch(233.5), inch(64)), rotation=deg(-90)),
     # Kitchen: sink and dishwasher on the wet wall, fridge and range on the east wall, the
-    # hood ducted straight out through W-102.
+    # hood ducted north out W-103E.
     Fixture(uid="A80FNVVC1S", tag="FX-Kitchen-SINK", type_ref="FX-KITCHEN-SINK-33", room="RM-Kitchen",
             position=pt(inch(258), inch(262)), rotation=deg(90), wall_ref="W-131",
             drain_position=pt(inch(260), inch(262))),

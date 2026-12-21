@@ -502,6 +502,16 @@ def _shared_bearing(plan: PlanModel, incidents: list[JunctionIncident]) -> bool:
     return None not in materials and len(materials) == 1
 
 
+def _skin_corner(plan: PlanModel, incidents: list[JunctionIncident]) -> bool:
+    """One incident is a ``role="lining"`` skin and the other carries a bearing layer."""
+    if len(incidents) != 2:
+        return False
+    roles = [getattr(plan.library.resolve_assembly(item.assembly), "role", None)
+             for item in incidents]
+    bearing = [_bearing_material(plan, item.assembly) for item in incidents]
+    return roles.count("lining") == 1 and bearing.count(None) == 1
+
+
 def _independent_bearing(plan: PlanModel, incidents: list[JunctionIncident]) -> bool:
     """Two COLLINEAR walls of different bearing materials that stand side by side over the
     same elevations — a stud wall meeting the end of a pour on one bearing line.
@@ -642,6 +652,9 @@ def _classify_tier(plan: PlanModel, node_tag: str, storey_tag: str,
         # gravity walls meeting end-on with no transfer between them (→ _independent_bearing,
         # which carries the code reasoning and both guards).
         or (kind == "collinear" and _independent_bearing(plan, incidents))
+        # A skin-only wall (R302.6 gypsum on a dwelling wall, decision #171) turning a corner
+        # onto a framed one: it carries nothing, so it simply stops against the frame.
+        or (kind == "l" and _skin_corner(plan, incidents))
     )
     diagnostic = None if supported else (
         "mixed-assembly junction requires interface rules"
