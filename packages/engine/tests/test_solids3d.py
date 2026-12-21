@@ -56,8 +56,9 @@ from typehaus.solids3d.recorder import drawn_placeables  # noqa: E402
 # face. pipe_water_cold|wall grew by PR-B-CW-WH's 7'-7" drop inside W-B-BA-E's stud bay.
 # The study void (2026-12-21): beam|framing is the attic joists drawn to FO-A-STAIR's and the
 # nook's edge, 3 1/2" over the flush beams they hang from, as at every flush beam. beam|wall is
-# BM-S-VOID-E and the packs' ends lying in the wall rim band, whose insulation is not cut round
-# them. ceiling|column, ceiling|connector and connector|soffit are P-S-NOOK and the HHUS410 lips
+# five drawn contacts: BM-S-VOID-E on W-S-E1's plate in its rim band (0.0684 m3); the south ends of
+# it, BM-S-GALLERY and BM-S-NOOK-E 3/4" into W-S-S2's rim band (0.0005 each), a band not cut round
+# them; and BM-M-FIRE-LINTEL under its own brick (0.0091, there before). ceiling|column, ceiling|connector and connector|soffit are P-S-NOOK and the HHUS410 lips
 # (1/16") at the ceiling board, connector|railing one HHUS410 at RL-A-HOIST's end block (relieved
 # 1/8" on site), railing|spiral_stair_rail the kit's two bars let into the gallery post,
 # duct_support|electrical_box a strap 1/32" into AL-S-HALL's box.

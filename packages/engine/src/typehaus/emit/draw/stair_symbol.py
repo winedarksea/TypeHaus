@@ -426,16 +426,15 @@ def _emit_risers(b: SceneBuilder, stair, flights: dict[str, list],
                                uid=stair.uid, tag=member.child_key))
                 ledger.claim_ring(list(member.plan_outline))
                 continue
-            a, c = _mark(member)
+            pieces = [_mark(member)]
             if deck is not None and member.category == "winder":
-                seen = LineString((a, c)).difference(deck)
-                if not isinstance(seen, LineString) or seen.is_empty:
-                    continue
-                a, c = seen.coords[0], seen.coords[-1]
-            if not ledger.claim(a, c):
-                continue
-            b.add(Polyline(points=(_in(a), _in(c)), layer="A-STAIR", lineweight=LIGHT,
-                           uid=stair.uid, tag=member.child_key))
+                seen = LineString(pieces[0]).difference(deck)
+                pieces = [(part.coords[0], part.coords[-1])
+                          for part in getattr(seen, "geoms", (seen,)) if part.length > 0]
+            for a, c in pieces:
+                if ledger.claim(a, c):
+                    b.add(Polyline(points=(_in(a), _in(c)), layer="A-STAIR", lineweight=LIGHT,
+                                   uid=stair.uid, tag=member.child_key))
 
 
 def _emit_break(b: SceneBuilder, stair, segment: Segment) -> None:

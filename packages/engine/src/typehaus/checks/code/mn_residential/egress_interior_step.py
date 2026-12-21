@@ -52,12 +52,13 @@ def exterior_stair_exemption(ctx, opening, patch) -> str | None:
     from typehaus.resolve.mep_door_swing import door_sweep
 
     tag = _flight_to_threshold(ctx, opening)
-    if tag is None or len(opening.swing_clearance or ()) < 3:
+    wall = ctx.model.wall(opening.host_wall)
+    if tag is None or wall is None or len(opening.swing_clearance or ()) < 3:
         return None
     stair = next(s for s in ctx.model.stairs if s.tag == tag)
     flight = Polygon(stair.outline)
     height = stair.arrival_elevation_m - stair.base_elevation_m
-    sweep = door_sweep(opening, ctx.model.wall(opening.host_wall), ctx.plan.library.door_types)
+    sweep = door_sweep(opening, wall, ctx.plan.library.door_types)
     if (not flight.intersects(patch) or height >= _EXEMPT_STAIR_HEIGHT.meters
             or sweep.intersection(flight).area > 0.0254 ** 2):
         return None

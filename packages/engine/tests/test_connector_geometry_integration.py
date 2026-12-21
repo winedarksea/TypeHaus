@@ -82,7 +82,7 @@ def test_opposite_ridge_ties_have_separate_markers(catlin_model_ro):
     joints = [joint for joint in derived_joints(catlin_model_ro, DEFAULT_HARDWARE_TAKEOFF_CONFIG)
               if joint.part == "H8"]
     markers = {solid.uid for solid in catlin_model_ro.solids if solid.product == "H8"}
-    assert len(joints) == len({joint.key for joint in joints}) == len(markers) == 76
+    assert len(joints) == len({joint.key for joint in joints}) == len(markers) == 80
 
 
 def test_canopy_joint_straps_follow_the_roof_and_cross_the_garage_joint(catlin_model_ro):

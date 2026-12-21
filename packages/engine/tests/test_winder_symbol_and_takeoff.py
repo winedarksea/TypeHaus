@@ -189,3 +189,18 @@ def test_the_raked_skirt_bills_one_lite_not_pickets(model, bom):
     [row] = [r for r in bom["railings"] if r["tags"] == ["RL-SKIRT"]]
     assert len(_solids(model, "RL-SKIRT", "PANEL")) > row["panel_count"] == 1
     assert row["panel_area_sqft"] > 0 and not row.get("baluster_count")
+
+
+def test_a_winder_nosing_under_a_strip_of_deck_is_drawn_either_side_of_it():
+    from types import SimpleNamespace
+
+    from typehaus.emit.draw.scene import SceneBuilder
+    from typehaus.emit.draw.stair_symbol import _emit_risers, _SegmentLedger
+
+    winder = SimpleNamespace(category="winder", plan_outline=None, child_key="winder-1",
+                             nosing_line=((0.0, 0.0), (1.0, 0.0)))
+    b = SceneBuilder("plan")
+    _emit_risers(b, SimpleNamespace(uid="S"), {"f": [winder]}, _SegmentLedger(),
+                 box(0.4, -1, 0.6, 1))
+    spans = sorted(tuple(round(x * _IN, 3) for x, _ in node.points) for node in b._nodes)
+    assert spans == [(0.0, 0.4), (0.6, 1.0)]

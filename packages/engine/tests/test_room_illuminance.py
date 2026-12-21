@@ -35,7 +35,9 @@ def _ctx(overrides=None):
              SimpleNamespace(tag="RM-LIVE", occupancy="living", area_m2=20.0)]
     runs = [SimpleNamespace(tag="LR-1", type_ref="TAPE", room="RM-SHOP",
                             length_m=ft(10).meters)]
-    return SimpleNamespace(plan=plan, model=SimpleNamespace(rooms=rooms, light_runs=runs),
+    return SimpleNamespace(plan=plan, model=SimpleNamespace(rooms=rooms, light_runs=runs,
+                                                             floors=[],
+                                                             plan=SimpleNamespace(storeys=[])),
                            preferences=SimpleNamespace(mep=SimpleNamespace(
                                illuminance_lux=overrides or {})))
 
@@ -49,19 +51,35 @@ def test_short_room_is_advisory_with_tape_counted_and_the_lampless_fan_ignored()
     assert [f.result.value for f in passed] == ["pass"]
 
 
-def test_two_rooms_open_through_one_hole_are_graded_once():
-    square = ((0, 0), (4, 0), (4, 5), (0, 5))
-    ctx = _ctx()
-    ctx.model.rooms = [
-        SimpleNamespace(tag="RM-SHOP", occupancy="utility", area_m2=20.0, storey="one",
-                        clear_face=square),
-        SimpleNamespace(tag="RM-UP", occupancy="office", area_m2=20.0, storey="two",
-                        clear_face=square, field_area_m2=4.0)]
-    hole = ((1, 0), (4, 0), (4, 5), (1, 5))
-    ctx.model.floors = [SimpleNamespace(storey="two", open_voids=(hole,))]
-    (finding,) = room_illuminance(ctx)
-    # 12,000 lm x 0.48 over 20 + 4 m2 = 240 lx, against the workshop's 500.
-    assert finding.element_tags == ("RM-SHOP", "RM-UP") and "240 lx" in finding.message
-    chase = ((3, 0), (4, 0), (4, 5), (3, 5))
-    ctx.model.floors = [SimpleNamespace(storey="two", open_voids=(chase,))]
-    assert len(room_illuminance(ctx)) == 2
+def test_rooms_open_through_one_hole_are_graded_once():
+    def box(x0, x1):
+        return ((x0, 0), (x1, 0), (x1, 5), (x0, 5))
+
+    def room(tag, storey, x0, x1, field):
+        return SimpleNamespace(tag=tag, occupancy="office", storey=storey, clear_face=box(x0, x1),
+                               area_m2=5.0 * (x1 - x0), field_area_m2=field)
+
+    def graded(rooms, *floors):
+        ctx = _ctx()
+        ctx.model.rooms = rooms
+        ctx.model.plan = SimpleNamespace(storeys=[
+            SimpleNamespace(tag=tag, elevation=ft(z))
+            for tag, z in (("one", 0), ("two", 10), ("three", 20))])
+        ctx.model.floors = [SimpleNamespace(storey=storey, open_voids=(hole,),
+                                            chases=(("FO", hole),) if chase else ())
+                            for storey, hole, chase in floors]
+        return [f.element_tags for f in room_illuminance(ctx)]
+
+    shop, up = room("RM-SHOP", "one", 0, 4, 19.0), room("RM-UP", "two", 0, 4, 4.0)
+    hole = box(1, 4)
+    assert graded([shop, up], ("two", hole, False)) == [("RM-SHOP", "RM-UP")]
+    assert graded([shop, up], ("two", hole, True)) == [("RM-SHOP",), ("RM-UP",)]  # a chase
+    assert graded([shop, up], ("two", box(3, 4), False)) == [("RM-SHOP",), ("RM-UP",)]
+    # Two rooms round the hole, and a third a further hole opens on: one volume, none lost.
+    pair = [room("RM-W", "two", 0, 2, 1.0), room("RM-E", "two", 2, 4, 1.0)]
+    top = room("RM-TOP", "three", 0, 4, 4.0)
+    assert graded([shop, *pair, top], ("two", box(.5, 3.5), False), ("three", hole, False)) == [
+        ("RM-SHOP", "RM-W", "RM-E", "RM-TOP")]
+    # A room above the cut deck, or two storeys down past another room, is not under it.
+    assert graded([shop, up, top], ("two", hole, False)) == [("RM-SHOP", "RM-UP"), ("RM-TOP",)]
+    assert graded([shop, up, top], ("three", hole, False)) == [("RM-SHOP",), ("RM-UP", "RM-TOP")]

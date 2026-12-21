@@ -44,7 +44,7 @@ def _closes(ctx: CheckContext, wall: Any, top: ToRoof | None, surface: float,
         return bool(wall.z1_m >= need)
     beside = LineString(wall.axis).intersection(
         box(*bounds).buffer(wall.thickness_m + _REACH_M, join_style=2))
-    if beside.is_empty:
+    if beside.length <= 1e-6:  # clear of the well, or touching its corner
         return False
     # A partition stops a deflection gap under the rafter over its LOW face; this reads its axis.
     pitch = math.sqrt(max(roof_slope_factor(roof) ** 2 - 1.0, 0.0))

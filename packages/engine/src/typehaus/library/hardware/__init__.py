@@ -98,11 +98,6 @@ from typehaus.library.hardware.simpson_caps_bases import (
 )
 from typehaus.library.hardware.simpson_hangers import (
     HHUS410_SCL_FACE_MOUNT_HANGER,
-    HU28_2Z_FACE_MOUNT_HANGER,
-    HU212_3_FACE_MOUNT_HANGER,
-    HUC212_3_CONCRETE_HANGER,
-    HUC_CONCRETE_HANGER,
-    HUCQ_CONCRETE_HANGER,
     IUS237_TJI230_HANGER,
     IUS356_SCL_HANGER,
     IUS_FACE_MOUNT_HANGER,
@@ -114,6 +109,13 @@ from typehaus.library.hardware.simpson_hangers import (
     LUS_FACE_MOUNT_HANGER,
     LUSZ_FACE_MOUNT_HANGER,
     THA_FLOOR_TRUSS_HANGER,
+)
+from typehaus.library.hardware.simpson_hangers_hu import (
+    HU28_2Z_FACE_MOUNT_HANGER,
+    HU212_3_FACE_MOUNT_HANGER,
+    HUC212_3_CONCRETE_HANGER,
+    HUC_CONCRETE_HANGER,
+    HUCQ_CONCRETE_HANGER,
 )
 from typehaus.library.hardware.simpson_hangers_luc import (
     LUC26Z_CONCEALED_HANGER,

@@ -13,9 +13,9 @@ A kitchen in an open plan is not graded by default: the lumen method averages ov
 whole ROOM, and the great room's average says nothing about the counter. A ``KITCHEN`` room
 is graded; a house that wants the great room graded names it in ``[mep.illuminance_lux]``.
 
-Two rooms with a target and one volume are graded once: where a floor opening takes more than
-half of both the room under it and the room round it, the light of both falls on the floor of
-both (the upper one's is what its deck leaves).
+Rooms with a target and one volume are graded once: where a floor opening (never a chase)
+takes more than half of both the room under it and the room round it, the light of all of them
+falls on the floor of all of them, each one's being what its own deck leaves.
 """
 
 from __future__ import annotations
@@ -95,24 +95,36 @@ def room_lumens(ctx: CheckContext) -> tuple[dict[str, float], dict[str, float],
     return point, tape, unrated
 
 
-def open_pairs(model) -> list[tuple]:
-    """``(lower room, upper room)`` that one floor opening makes a single volume."""
+def open_volumes(model) -> list[list]:
+    """The rooms that floor openings make one volume, each group in the model's room order.
+
+    An opening joins the storey it is cut in to the nearest one below it that has a room
+    under it, and to no other.
+    """
     from shapely.geometry import Polygon
 
-    def share(room, void) -> float:
-        return intersection(Polygon(room.clear_face), void).area / room.area_m2
+    height = {storey.tag: storey.elevation.meters for storey in model.plan.storeys}
+    group = {room.tag: {room.tag} for room in model.rooms}
 
-    pairs = []
-    for floor in getattr(model, "floors", ()):
-        for ring in floor.open_voids:
-            void = Polygon(ring)
-            open_rooms = [room for room in model.rooms
-                          if room.area_m2 > 1e-9 and share(room, void) > _OPEN_SHARE]
-            uppers = [room for room in open_rooms if room.storey == floor.storey]
-            lowers = [room for room in open_rooms if room.storey != floor.storey]
-            if len(uppers) == len(lowers) == 1:
-                pairs.append((lowers[0], uppers[0]))
-    return pairs
+    def under(void, storey: str) -> list[tuple]:
+        """``(room, share of it the void takes)`` for the storey's rooms the void stands over."""
+        areas = [(room, intersection(Polygon(room.clear_face), void).area)
+                 for room in model.rooms if room.storey == storey and room.area_m2 > 1e-9]
+        return [(room, area / room.area_m2) for room, area in areas if area > 1e-6]
+
+    for floor in model.floors:
+        chases = [ring for _tag, ring in floor.chases]
+        lower = sorted((tag for tag in height if height[tag] < height[floor.storey]),
+                       key=lambda tag: -height[tag])
+        for void in (Polygon(ring) for ring in floor.open_voids if ring not in chases):
+            below = next((found for tag in lower if (found := under(void, tag))), [])
+            uppers, lowers = ([room.tag for room, share in side if share > _OPEN_SHARE]
+                              for side in (under(void, floor.storey), below))
+            if uppers and lowers:
+                joined = set().union(*(group[tag] for tag in (*uppers, *lowers)))
+                group.update(dict.fromkeys(joined, joined))
+    volumes = {id(tags): tags for tags in group.values() if len(tags) > 1}
+    return [[room for room in model.rooms if room.tag in tags] for tags in volumes.values()]
 
 
 @check(Tier.ADVISORY, "advisory.room_illuminance")
@@ -124,22 +136,25 @@ def room_illuminance(ctx: CheckContext) -> list[Finding]:
     overrides = ctx.preferences.mep.illuminance_lux
     point, tape, unrated = room_lumens(ctx)
     factor = COEFFICIENT_OF_UTILIZATION * LIGHT_LOSS_FACTOR
-    pooled = {lower.tag: upper for lower, upper in open_pairs(ctx.model)
-              if target_lux(lower, overrides) and target_lux(upper, overrides)}
-    absorbed = {upper.tag for upper in pooled.values()}
+    pooled, absorbed = {}, set()
+    for volume in open_volumes(ctx.model):
+        aimed = [room for room in volume if target_lux(room, overrides)]
+        if len(aimed) > 1:
+            pooled[aimed[0].tag] = aimed
+            absorbed.update(room.tag for room in aimed[1:])
     out: list[Finding] = []
     for room in ctx.model.rooms:
         target = target_lux(room, overrides)
         if target is None or room.tag in absorbed:
             continue
-        rooms, area_m2 = (room,), room.area_m2
-        if (upper := pooled.get(room.tag)) is not None:
-            rooms = (room, upper)
-            area_m2 += upper.field_area_m2
-            target = max(target, target_lux(upper, overrides))
+        rooms, area_m2 = pooled.get(room.tag, [room]), room.area_m2
+        if len(rooms) > 1:
+            area_m2 = sum(item.field_area_m2 for item in rooms)
+            target = max(target_lux(item, overrides) for item in rooms)
         tags = tuple(item.tag for item in rooms)
-        name = tags[0] if len(tags) == 1 else f"{tags[0]} with {tags[1]}, one volume,"
-        if room.area_m2 <= 1e-9:
+        name = (tags[0] if len(tags) == 1
+                else f"{tags[0]} with {', '.join(tags[1:])}, one volume,")
+        if area_m2 <= 1e-9:
             out.append(_unknown(cid, f"{room.tag} resolved no floor area", (room.tag,)))
             continue
         tape_lm = sum(tape.get(tag, 0.0) for tag in tags)

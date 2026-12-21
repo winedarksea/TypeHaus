@@ -60,8 +60,8 @@ nothing but wall, which is what keeps it nonbearing.
 beam at 2.4', and 120 plf of `W-A-SN`, its bookcase and 8" of floor. M = 714 + 120 × 17.8²/8 =
 **5,470 lb-ft against 17,800: 0.31**; deflection 0.32" = L/670, so the wall below keeps its gap.
 
-**Beam ends.** The three ends hung in the packs take **HHUS410**, (30) + (10) 0.162 × 3 1/2 nails: 5,635
-lb floor against 510, 0.09. The nook beam's north end sits on the post under a KBS1Z strap.
+**Beam ends.** The three ends hung in the packs take **HHUS410**, (30) + (10) 0.162 × 3 1/2 nails: 4,845
+lb floor against 510, **0.11** (SPF/HF column, the house rule; the LVL packs would allow 5,635). The nook beam's north end sits on the post under a KBS1Z strap.
 
 `BM-S-VOID-E` spans nothing. It lies on `W-S-E1`'s plate and fills the height the cut joist ends
 used to fill, so the rafter plate above and the wall below stay tied.

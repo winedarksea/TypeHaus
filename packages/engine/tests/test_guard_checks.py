@@ -502,7 +502,8 @@ def test_a_slat_screen_can_be_the_guard_and_is_graded_on_its_own_gap():
 @pytest.mark.parametrize(("axis", "closed"), [
     (((0, 0), (0, 4)), True),   # a knee wall under the eave, up to the roof all along
     (((0, 0), (8, 0)), False),  # one wall laid across the ridge: the gable stands open
-    (((0, 0), (4, 0)), True)])    # half that gable, raked to the roof
+    (((0, 0), (4, 0)), True),   # half that gable, raked to the roof
+    (((-1, 2), (-0.15000000000000002, 2)), False)])  # its end only touches the reach searched
 def test_a_wall_to_the_roof_closes_a_well_only_where_it_meets_the_roof(axis, closed):
     from typehaus.checks.code.mn_residential.roof_closures import well_closures
     from typehaus.model.refs import ToRoof

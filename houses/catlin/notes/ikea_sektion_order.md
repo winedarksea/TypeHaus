@@ -58,17 +58,18 @@ a run is allowed; carrying an offcut from one run to another is not.
 wide. Each piece stands one side across that width and spends the other along the panel's
 length; a 1/8 in. kerf goes before each piece after the first. Longest first, first panel
 it fits.
-- **25x30 (five pieces).** The bed desk cover is 24 5/8 x 30, which spends a whole panel.
+- **25x30 (four pieces).** The bed desk cover is 24 5/8 x 30, which spends a whole panel.
   PANTRY-S1's nook cover (20 x 24 5/8) and one pantry toe panel (24 x 6, cut per
-  `kitchen_stock_cabinet_details.md`) share one: 20 + 1/8 + 6 = 26 1/8. The study seat end
-  (16) and the other toe panel share the third: 22 1/8. **3 panels**, not 5.
-- **25x80 (six pieces).** The study nook cover (24 5/8 x 80) is a whole panel, and PANTRY-S2's
-  south cover (24 5/8 x 64 1/4) spends another (its 15 5/8 offcut fits nothing). The living
+  `kitchen_stock_cabinet_details.md`) share one: 20 + 1/8 + 6 = 26 1/8. The other toe panel
+  would make 32 1/4, so it takes a third. **3 panels**, not 4.
+- **25x80 (five pieces).** PANTRY-S2's south cover (24 5/8 x 64 1/4) spends a panel (its 15 5/8
+  offcut fits nothing). The living
   end panel (24 x 35 1/2) and the peninsula end panel (24 x 34 3/4) share one:
   35 1/2 + 1/8 + 34 3/4 = 70 3/8, under 80 (heights corrected 2026-11-05). The peninsula seating face is authored as two
-  whole panels. **5 panels**, not 6.
+  whole panels. **4 panels**, not 5.
 - **25x90.** The hall-bath closet cover and PANTRYC's south cover, each whole: **2 panels**.
-- **Total: 10 panels, not 13.**
+- **Total: 9 panels, not 11.** The study nook's two pieces (its cover and a seat end) went with
+  it on 2026-12-21.
 
 **Rail run check (test).**
 - Two wall frames, 48 in. and 54 in., set touching, make a 102 in. run. That needs ceil(102/84) = **2** rails.
@@ -95,4 +96,4 @@ it fits.
 - **Scribes are shop stock.** The site-cut scribes (`FT-KIT-COLD-SCRIBE-20` at 3/4 in. thick, and `FT-S-SEKTION-SCRIBE-90` at 24 7/8 in. deep) do not fit any FÖRBÄTTRA size, so they carry no IKEA product.
 - **The carousel corner** is ordered as frame 705.967.56 plus the UTRUSTA carousel and the bifold hinges. The AXSTAD bifold pair stands in for s79582533's VALLSTENA fronts. Its article number has not been read.
 - **Articles not yet read** (they show as unresolved in `haus order`): the AXSTAD 24x50 door, the AXSTAD 24x15 lift front, the AXSTAD corner pair, and bath2's 36 in. combination (894.549.45 was read off a URL and not confirmed).
-- **Not in this list.** Hardware for the vanity doors has not been selected, so no knob is counted for them. The hall bath and the study nook use VOXTORP fronts, which have no separate hardware.
+- **Not in this list.** Hardware for the vanity doors has not been selected, so no knob is counted for them. The hall bath uses VOXTORP fronts, which have no separate hardware.
