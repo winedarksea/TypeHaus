@@ -160,6 +160,8 @@ def test_stringers_are_raked_and_never_drop_below_the_subfloor(catlin_model):
     from typehaus.resolve.stairs.winder_support import floating_support
 
     for stair in catlin_model.stairs:
+        if stair.spiral is not None:
+            continue  # the kit's column carries it
         # Off a floating finish the carriage bears on the sheet beneath it (C1 E4).
         subfloor = floating_support(catlin_model, catlin_model.plan.by_tag(stair.tag),
                                     _subfloor(catlin_model, stair), stair.members)

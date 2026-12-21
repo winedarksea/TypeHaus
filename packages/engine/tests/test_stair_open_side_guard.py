@@ -30,13 +30,13 @@ def _by_stair(findings):
 
 
 def test_every_catlin_flight_is_walled_guarded_or_inside_its_own_well(ctx):
-    """All four stairs adjudicated, all four PASS, and each for its own reason.
+    """Every stair but the spiral adjudicated, all PASS, and each for its own reason.
 
     ST-B2M and ST-M2S are switchbacks in a shaft: their outer sides are wall, and their inner
     sides face each other across the well partition. ST-B2M's is closed by W-M-WELL standing
     on its partition; ST-M2S's partition stops flush with the arrival deck, so its top four
     nosings are walled by W-S-WELL-KNEE, a 36" knee wall on its top. ST-G-SERVICE is five
-    risers and never gets 30" up. ST-S2A has a genuinely open side, and it carries RL-A-FLIGHT-GUARD.
+    risers and never gets 30" up. ST-S2A's guard is its kit's (code.R311_7_10_1_spiral_stair).
 
     ST-SG-PORCH (2026-09-03) joins ST-G-SERVICE in the third category and for the same
     arithmetic: five risers off a pad, top tread 27.152" up, under the 30" trigger. Its two
@@ -44,15 +44,14 @@ def test_every_catlin_flight_is_walled_guarded_or_inside_its_own_well(ctx):
     and because a 33.94" drop off a threshold is worth guarding, NOT because this rule asked —
     which is why it is in the "passes without crediting a guard" list below.
     """
-    findings = stair_open_side_guard(ctx)
+    findings = [f for f in stair_open_side_guard(ctx) if f.result is not Result.NOT_APPLICABLE]
     by_stair = _by_stair(findings)
-    assert set(by_stair) == {"ST-B2M", "ST-M2S", "ST-S2A", "ST-G-SERVICE", "ST-SG-PORCH",
+    assert set(by_stair) == {"ST-B2M", "ST-M2S", "ST-G-SERVICE", "ST-SG-PORCH",
                              "ST-BW-ENTRY"}
     assert {f.result for f in findings} == {Result.PASS}, [f.message for f in findings]
-    assert "RL-A-FLIGHT-GUARD" in by_stair["ST-S2A"].message
     # The others pass without crediting a guard — nothing but wall stands on their sides.
     assert not [tag for tag, f in by_stair.items()
-                if tag != "ST-S2A" and "guarded by" in f.message]
+                if "guarded by" in f.message]
 
 
 def test_a_house_with_no_stairs_is_unknown_never_a_silent_pass(ctx):

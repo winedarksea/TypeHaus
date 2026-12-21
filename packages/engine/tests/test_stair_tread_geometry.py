@@ -47,6 +47,8 @@ def test_default_treads_are_eleven_inches_with_a_one_inch_nose(catlin_model):
     # the compaction a nose buys is worth nothing on either — and outdoors a nose is a lip
     # that ices.
     for stair in catlin_model.stairs:
+        if stair.spiral is not None:
+            continue
         if stair.tag == "ST-BW-ENTRY":
             # The third exception, and it is not a board at all: 18" (was 24") since
             # 2026-09-10, when the flight became four composite BOX tiers on 42" footings

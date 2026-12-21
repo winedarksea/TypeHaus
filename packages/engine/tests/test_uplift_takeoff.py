@@ -119,7 +119,7 @@ def test_an_ijoist_roof_above_3_in_12_takes_h8_not_h25a(rows) -> None:
     joist_rows = [r for r in rows if r["scope"] == "rafter bearing"
                   and r["size"] == "11.875 TJI 230"]
     assert {r["part_number"] for r in joist_rows} == {"H8"}
-    assert sum(r["count"] for r in joist_rows) == 76
+    assert sum(r["count"] for r in joist_rows) == 80  # the hoist's added rafter line, both slopes
 
 
 def test_a_truss_roof_is_tied_at_both_ends_of_every_truss(catlin_model_ro,
@@ -324,7 +324,7 @@ def test_authored_post_bases_are_not_derived_a_second_time(catlin_model_ro) -> N
     # matching. (The balcony centre pillars' ABU66SS bases retired with them, 2026-09.)
     assert [row["part_number"] for row in rows] == ["ABU44"]
     counts = {row["part_number"]: row["count"] for row in rows}
-    assert counts == {"ABU44": 2}
+    assert counts == {"ABU44": 3}  # + P-S-NOOK, on its block (2026-12-21)
     for row in rows:
         for tag in AUTHORED_POST_BASES | AUTHORED_TENSION_TIES:
             assert tag not in row["basis"]
@@ -343,7 +343,7 @@ def test_authored_post_bases_are_not_derived_a_second_time(catlin_model_ro) -> N
             if isinstance(e, Post) and e.supported_by
             and e.size in {"6x6", "4x4"}}
     assert wood == AUTHORED_POST_BASES | AUTHORED_TENSION_TIES | {
-        "P-M-STRWELL-S", "P-M-STRWELL-SS",
+        "P-M-STRWELL-S", "P-M-STRWELL-SS", "P-S-NOOK",
         "PT-BW-CW", "PT-BW-CNW", "PT-BW-RE", "PT-BW-RNE"}
 
 
@@ -414,8 +414,8 @@ def test_every_post_base_on_concrete_is_bought_its_anchor(catlin_model_ro) -> No
     # 2 ABU44 ladder rungs, and the authored-and-anchored-on-concrete half is 0 — every
     # authored base on concrete is cast in (CN-BW-BASE-*).
     derived = sum(r["count"] for r in post_base_rows(catlin_model_ro, RULES))
-    assert derived == 2
-    assert row["count"] == derived
+    assert derived == 3
+    assert row["count"] == derived - 1  # P-S-NOOK stands on wood: no anchor bolt
 
 
 def test_a_bearing_only_base_on_a_slab_is_not_bought_a_bolt(catlin_plan) -> None:
@@ -482,11 +482,11 @@ def test_an_authored_column_cap_stands_down_the_derived_strap(catlin_model_ro):
     makes the guard readable: BM-BW-RW lands on PT-BW-CW / PT-BW-CNW under an authored
     cap and must NOT be strapped again. BM-BW-LAND-HDR on PT-BW-IC/IE was the bare half,
     strapped with two KBS1Z, until the interior landing retired on 2026-10-13; no bare
-    beam-on-wood-post joint is left, so no row derives. BM-BW-RE is in neither set as of
+    beam-on-wood-post joint is left there. BM-S-NOOK-E on P-S-NOOK is the one that derives. BM-BW-RE is in neither set as of
     2026-09-10: it lands on cast concrete, and a beam-on-WOOD-post rule has no business there.
     """
-    rows = post_beam_strap_rows(catlin_model_ro, RULES)
-    assert rows == []
+    [row] = post_beam_strap_rows(catlin_model_ro, RULES)
+    assert row["count"] == 1 and "BM-S-NOOK-E" in row["basis"]
 
 
 def test_a_bare_beam_on_a_wood_post_is_strapped(catlin_plan) -> None:
@@ -518,7 +518,7 @@ def test_a_bare_beam_on_a_wood_post_is_strapped(catlin_plan) -> None:
     located = Counter(j.role for j in derived_joints(model, CONFIG))["beam_hold_down"]
     billed = sum(r["count"] for r in hardware_takeoff(model, CONFIG)
                  if r.get("role") == "beam_hold_down" and r["scope"] != "modeled connector")
-    assert located == billed == 2
+    assert located == billed == 3  # + BM-S-NOOK-E on P-S-NOOK
 
 
 def test_a_tie_at_a_beam_s_own_bearing_does_not_stand_down_the_joists_above_it(

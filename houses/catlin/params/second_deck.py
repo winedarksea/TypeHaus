@@ -227,6 +227,17 @@ WEST_FLOOR = FloorSystem(
            "plumbing/HVAC crossings this half carries",
 )
 
+# ST-S2A's column (params/study_gallery.py). 277, 74 is the one centre that keeps both the
+# doorway way-in (27 3/4") and the ceiling over the platform: an inch west costs the way-in, an
+# inch east 1/2" of headroom. A joist line is laid so a three-ply pack is centred on it: three
+# 2 5/16" flanges are 6 15/16", over the 6" base plate.
+SPIRAL_CENTER = pt(inch(277), inch(74))
+COLUMN_LINE = inch(71.6875)
+COLUMN_PACK = JoistReinforcement(
+    at=SPIRAL_CENTER, plies=3, blocking=True, source="notes/spiral_column_load.md")
+#: The y=80" line moves 1/8" so exactly one 2x filler fits between it and the pack.
+COLUMN_NEIGHBOUR = (inch(80), inch(80.125))
+
 # East half: keeps FS-SECOND's original specification and uid — the half whose IFC
 # GlobalId should survive (decision #16).
 EAST_FLOOR = FloorSystem(
@@ -235,7 +246,9 @@ EAST_FLOOR = FloorSystem(
                      bearing_refs=("W-M-C2", "W-M-E1", "BM-M-HALL"),
                      # FURN-M-LIV-TRACK-S's ceiling track screws up into this line; it runs
                      # parallel to the joists, 6 1/2" off the y=16" line.
-                     extra_lines=(inch(9.5),),
+                     # The second carries ST-S2A's column.
+                     extra_lines=(inch(9.5), COLUMN_LINE),
+                     line_overrides=(COLUMN_NEIGHBOUR,),
                      # The gable-end edge lines are a 1 1/4" LSL rim boards (owner, 2026-11-18).
                      edge_rims=("lo", "hi"),
                      end_bearing=(("W-M-C2", _JOIST_BEARING),)),
@@ -247,8 +260,7 @@ EAST_FLOOR = FloorSystem(
     outline=_rect(_CENTRE_X, _ZERO, _HOUSE, _HOUSE),
     published_span=TJI_230_FLOOR_SPAN,
     reinforcements=(
-        JoistReinforcement(at=pt(inch(374.375), inch(66.875)), plies=3, blocking=True,
-                           source="ST-S2A departing-rim reactions: sister the supporting I-joist and block both adjacent bays to the main-storey bearing walls"),
+        COLUMN_PACK,  # ST-S2A's column (notes/spiral_column_load.md)
         # D-S-BALCONY's jamb packs stand on the y=0 LSL edge rim, which TJ-8000 rates for
         # vertical load: the squash plies a TJI needed are gone (note §5, 2026-11-18).
         *BALCONY_SEAT_BACKERS,

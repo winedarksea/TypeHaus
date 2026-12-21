@@ -468,8 +468,6 @@ def test_house_configurations_preserve_shared_catalog_and_existing_furniture(cat
     assert types["SEKT-B24-AXSTAD-DOOR"].plan_symbol == "sektion-axstad-kitchen-base-door-raised"
     assert types["SEKT-TS30-20"].height.inches == 20
     assert types["FURN-M-BED-DESK-DRAWERS-15"].plan_symbol == "sektion-axstad-drawers"
-    seat = catlin_plan.by_tag("FURN-S-STUDY-NOOK-SEAT-W")
-    assert types[seat.type_ref].plan_symbol == "sektion-seat-base"
 
 
 @pytest.fixture(scope="module")
@@ -484,7 +482,7 @@ def cabinet_ifc(catlin_ifc_path):
     "FURN-M-KIT-WN1", "FURN-M-KIT-CORNER-NE", "FURN-M-KIT-OVER-FRIDGE",
     "FURN-M-KIT-PANTRYC", "FURN-M-KIT-COLD-SCRIBE-S",
     "FURN-M-KIT-E-HUNG", "FURN-M-KIT-E-HUNG-ST",
-    "FURN-M-LIV-E-B24", "FURN-M-BED-DESK-CAB-S", "FURN-S-STUDY-NOOK-SEAT-W",
+    "FURN-M-LIV-E-B24", "FURN-M-BED-DESK-CAB-S",
     "FX-M-BATH2-SINK", "FX-S-VANITY-LAV1", "FX-A-STUBATH-LAV",
 ])
 def test_configured_geometry_matches_ifc_and_glb(tag, catlin_model_ro, cabinet_ifc):

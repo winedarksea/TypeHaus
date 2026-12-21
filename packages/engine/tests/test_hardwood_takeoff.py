@@ -295,13 +295,13 @@ def test_the_elm_material_does_not_claim_to_be_board_stock(catlin_model_ro):
 
 # --- stairs ------------------------------------------------------------------------------
 
-def test_only_the_two_oak_flights_are_scheduled(rows, catlin_model_ro):
-    """29 treads: ST-M2S's 14 and ST-S2A's 15. ST-B2M is carpeted and the garage flight is
+def test_only_the_oak_flight_is_scheduled(rows, catlin_model_ro):
+    """ST-M2S's 14 treads. ST-B2M is carpeted, ST-S2A is a steel kit and the garage flight is
     KDAT, and until ``MillworkStandard`` said so that split lived in a price comment."""
     treads = _use(rows, "stair tread") + _use(rows, "stair winder")
-    assert sum(row["pieces"] for row in treads) == 29
+    assert sum(row["pieces"] for row in treads) == 14
     scheduled = {tag for row in treads for tag in row["tags"]}
-    assert scheduled == {"ST-M2S", "ST-S2A"}
+    assert scheduled == {"ST-M2S"}
     assert all(row["milling_profile"] == "bullnose" for row in treads)
 
 
@@ -322,8 +322,7 @@ def test_the_landing_decks_are_scheduled_and_flagged(rows):
     is all field (notes/stair_nosing_basis.md)."""
     nosings = {(row["location"], tuple(row["tags"])): row
                for row in _use(rows, "stair landing nosing")}
-    assert set(nosings) == {("landing-lower", ("ST-M2S",)), ("stairhead", ("ST-M2S",)),
-                            ("stairhead", ("ST-S2A",))}
+    assert set(nosings) == {("landing-lower", ("ST-M2S",)), ("stairhead", ("ST-M2S",))}
     for row in nosings.values():
         assert row["pieces"] == 1 and row["material"] == "oak-tread"
         # The blank is the flight's tread thickness (the lip) x the landing tread's face.
@@ -338,7 +337,6 @@ def test_the_landing_decks_are_scheduled_and_flagged(rows):
     # 42.437 until 2026-10-30: the stairhead nosing now fits between ST-M2S's skirts, which
     # are scribed to W-M-STRW's and W-M-WELL's faces; 41.125 until the partition centred.
     assert nosings[("stairhead", ("ST-M2S",))]["finished_length_in"] == pytest.approx(41.062)
-    assert nosings[("stairhead", ("ST-S2A",))]["finished_length_in"] == pytest.approx(36.0)
 
     boards = {row["location"]: row for row in _use(rows, "stair landing board")}
     closers = {row["location"]: row for row in _use(rows, "stair landing closing board")}
@@ -396,7 +394,7 @@ def test_the_csv_and_the_markdown_carry_the_same_rows_and_the_species(rows, tmp_
         str(entry["species"]) for entry in flat]
     landing_indexes = [index for index, row in enumerate(rows)
                        if str(row["use"]).startswith("stair landing ")]
-    assert len(landing_indexes) == 7
+    assert len(landing_indexes) == 6
     for index in landing_indexes:
         for column in ("use", "location", "milling_profile", "stock_note", "element_tags"):
             expected = "" if flat[index][column] is None else str(flat[index][column])
@@ -455,7 +453,7 @@ def test_a_stair_is_billed_once_by_its_own_rows(rows, catlin_model_ro):
     risers = _use(rows, "stair riser")
     assert {row["material"] for row in treads} == {"oak-tread"}
     assert {row["material"] for row in risers} == {"oak-riser"}
-    assert sum(row["pieces"] for row in treads) == 26
+    assert sum(row["pieces"] for row in treads) == 14
 
 
 def test_elm_screen_rough_stock_and_rendered_parts_agree(rows, catlin_model_ro):

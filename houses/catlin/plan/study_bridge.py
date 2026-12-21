@@ -26,7 +26,16 @@ INFILL = FurnitureType(
     wood_material_ref="oak-trim", source=INFILL_SOURCE,
 )
 
-STUDY_BRIDGE_TYPES = (INFILL,)
+# A low box screwed to the landing plate: it keeps feet west of x=275", where the ceiling is 78
+# 1/2" over the platform. Scribed to the column, it runs to the north wall.
+CURB = FurnitureType(
+    tag="FT-A-STUDY-CURB", name='Spiral landing curb box, 30 x 2 x 8", painted poplar',
+    footprint=(inch(30), inch(2)), height=inch(8),
+    storage=False, work_surface=False, plan_symbol="closet-board",
+    source="Site-built box, fixed to the platform plate; notes/study_void.md.",
+)
+
+STUDY_BRIDGE_TYPES = (INFILL, CURB)
 
 # SX3RBRDG02..04 (the former returns and cap) are retired; never reuse them.
 STUDY_BRIDGE = [

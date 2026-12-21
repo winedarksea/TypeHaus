@@ -413,6 +413,8 @@ def test_stairs_payload_carries_landing_depth(catlin_payload):
     # floors at the flight width. A winder authors none (test_winder_exports.py).
     assert stairs["ST-B2M"]["landing_depth_m"] == pytest.approx(inch(50.875).meters)
     for tag, stair in stairs.items():
+        if tag == "ST-S2A":  # a spiral's depth is its walkline chord
+            continue
         if tag == "ST-BW-ENTRY":
             # 24" -> 18" on 2026-09-10, when the flight became four composite BOX tiers on
             # 42" footings instead of a cut-stringer run (AN-BW-TIERS). The tread is the

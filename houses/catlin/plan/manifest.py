@@ -20,6 +20,7 @@ from typehaus import Building, Library, PlanModel, Project, Storey, ft, load_bas
 
 from library import (
     ALL_DUCT_PRODUCT_TYPES, ALL_ELECTRICAL_DEVICE_TYPES, ALL_RAILING_TYPES, RAILING_PRODUCTS,
+    ELECTRIC_HOIST_PA200, STAIR_KIT_PRODUCTS,
     ALL_REGISTER_TYPES, ALL_VENTILATION_EQUIPMENT_TYPES,
     MICROWAVE_COUNTERTOP_NN_SN686S, STANDARD_DOOR_TYPES, STARTER_APPLIANCE_TYPES,
     STARTER_CASEWORK_TYPES, STARTER_FIXTURE_TYPES, STARTER_FURNITURE_TYPES,
@@ -29,12 +30,12 @@ from library import (
 from params import (breezeway, driveway, entry_band_brace, foundations, hp1_north_pad, hp3_pad,
                     landscape_gardens, landscape_walk, main_deck, porch_guards, raised_garden,
                     roof_trim, roof_wind_clamps, second_deck, solar, court_face,
-                    sunken_garden, sunken_garden_drainage)
+                    study_gallery, sunken_garden, sunken_garden_drainage)
 from plan import (air_terminal_types, appliance_types, assemblies, attic_access, bath_finish, lav_types, products_bath_lavs, backing, backing_wet, bath1_storage,
                   decking_selection, flooring_selection, plant_liner_selection, handrail_types, mirrors, mirror_types,
                   bath_accessories, bath_accessory_types, backing_bath_accessories,
                   towel_accessories, towel_accessory_types, backing_towel_accessories,
-                  bath1_storage_types, bedroom_wardrobe_types, study_nook, study_nook_types,
+                  bath1_storage_types, bedroom_wardrobe_types, study_nook_types,
                   bed_desk, bed_desk_types, bed_frame_types, bed_reading_corner,
                   bed_reading_corner_types, window_covering_types, window_coverings,
                   study_bookcase_types, lamps, lamp_types,
@@ -76,7 +77,7 @@ _library = Library(
     assemblies=tuple(assemblies.ASSEMBLIES),
     # Brand and model for the products this house has actually chosen — identity only,
     # never a price (#28). The types above point at these by ``product_ref``.
-    products=(*products.PRODUCTS, *mirror_types.MIRROR_PRODUCTS, *bed_frame_types.BED_FRAME_PRODUCTS,
+    products=(*products.PRODUCTS, *STAIR_KIT_PRODUCTS, *mirror_types.MIRROR_PRODUCTS, *bed_frame_types.BED_FRAME_PRODUCTS,
               *opening_products.OPENING_PRODUCTS, *interior_door_products.INTERIOR_DOOR_PRODUCTS, *bath_accessory_types.BATH_ACCESSORY_PRODUCTS,
               *towel_accessory_types.TOWEL_PRODUCTS, *handrail_types.HANDRAIL_PRODUCTS, *products_bath_lavs.BATH_LAV_PRODUCTS,
               *device_types.DEVICE_PRODUCTS, *grounding_types.GROUNDING_PRODUCTS, *panel_types.PANEL_PRODUCTS, *device_boxes.BOX_PRODUCTS, *ducts.DUCT_PRODUCTS, *drywall.DRYWALL_PRODUCTS, *led_construction.LED_PRODUCTS, *mep_linesets.LINESET_PRODUCTS, *penetrations.PENETRATION_PRODUCTS, *products_paint.PAINT_PRODUCTS,
@@ -142,7 +143,7 @@ _library = Library(
     # beside the allowances rather than replacing them: the disposer and the recirculating
     # hood are still unchosen and still correctly generic. Tags are disjoint (APPL-LG-*
     # vs APPL-*), which `integrity.duplicate_catalog_tag` proves rather than assumes.
-    appliance_types=(*STARTER_APPLIANCE_TYPES, MICROWAVE_COUNTERTOP_NN_SN686S,
+    appliance_types=(*STARTER_APPLIANCE_TYPES, ELECTRIC_HOIST_PA200, MICROWAVE_COUNTERTOP_NN_SN686S,
                      *appliance_types.APPLIANCE_TYPES, *smart_home_types.APPLIANCE_TYPES,
                      *workshop_fume_types.WORKSHOP_FUME_APPLIANCE_TYPES,
                      *plant_reservoir_types.PLANT_RESERVOIR_TYPES),
@@ -453,7 +454,7 @@ PLAN = (
          *bath_accessories.MAIN_BATH_ACCESSORIES, *backing_bath_accessories.MAIN_TP_BACKING,
          *braced_walls.MAIN_BRACED_WALLS, *braced_walls.MAIN_BRACED_CONNECTORS,
          *plate_ties.MAIN_PLATE_TIES,
-         *smart_home.MAIN_ELEMENTS],
+         *smart_home.MAIN_ELEMENTS, *study_gallery.MAIN_ELEMENTS],
     )
     .with_elements("second", [*framing_charts.with_header_holes(
                                     french_door_installations.with_catalog_installations(second.ELEMENTS)), *attic_studio.SECOND_ELEMENTS,
@@ -468,8 +469,8 @@ PLAN = (
                                 *plant_reservoir.PLANT_RESERVOIR_PLACED,
                                 *bedroom_wardrobes.BEDROOM_WARDROBES,
                                 *bath1_storage.BATH1_STORAGE,
-                                *study_nook.STUDY_NOOK, *lamps.SECOND_LAMPS,
-                                *second_deck.SECOND_ELEMENTS,
+                                *lamps.SECOND_LAMPS,
+                                *second_deck.SECOND_ELEMENTS, *study_gallery.SECOND_ELEMENTS,
                                 *millwork.SECOND_SHELVES,
                                 *millwork_vanities.SECOND_VANITY_SHELVES,
                                 *countertops.SECOND_COUNTERTOPS,
@@ -483,7 +484,7 @@ PLAN = (
                                 *backing_bath_accessories.SECOND_TP_BACKING,
                                 *braced_walls.SECOND_BRACED_WALLS,
                                 *plate_ties.SECOND_PLATE_TIES, *smart_home.SECOND_ELEMENTS])
-    .with_elements("attic", [*attic.ELEMENTS, *attic_studio.ATTIC_ELEMENTS,
+    .with_elements("attic", [*attic.ELEMENTS, *study_gallery.ATTIC_ELEMENTS, *attic_studio.ATTIC_ELEMENTS,
                              *fixtures.ATTIC_FIXTURES, *lamps.ATTIC_LAMPS,
                              *roof_trim.ATTIC_ELEMENTS,
                              *mep.ATTIC_ELEMENTS, *electrical.ATTIC_ELEMENTS,

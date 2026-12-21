@@ -634,7 +634,7 @@ OPENINGS = [
     # cannot be a fixed, gasketed, thermally broken unit. WIN-S-PLANT4 takes its station.
     # The study still reaches the balcony through D-S-BALCONY, which is what the source drew.
     Door(uid="CSD211AAAA", tag="D-S-BALCONY", host="W-S-S2", type_ref="DT-EXT-FRENCH60-CATALOG",
-         position=from_node("N-S-S1", inch(8.34375)), flip_swing=True,
+         position=from_node("N-S-S1", inch(8.34375)),  # the product swings IN
          header_spec="2-2x8"),  # as D-M-PORCH (decision #116)
     # Windows — east wall, on the source's four 2'-8" openings (we build 27", the bearing cap).
     # WIN-S-STUDY3 moved off its source position (y 3'-10") to y=5'-4" for an
@@ -1075,7 +1075,7 @@ ALARMS = [
           circuit="CKT-LT-BACKUP", position=pt(inch(60), inch(195.5))),
     Alarm(uid="CSA705AAAA", tag="AL-S-HALL", kind=AlarmKind.COMBO,
           type_ref="ED-T-ALARM-COMBO-KIDDE", room="RM-S-HALL",
-          circuit="CKT-LT-BACKUP", position=pt(inch(240), inch(239.5))),
+          circuit="CKT-LT-BACKUP", position=pt(inch(240), inch(235.75))),
 ]
 
 # DITRA-HEAT is this hall bath's only heat source (REG-S-EXH1 is ERV exhaust).
@@ -1103,21 +1103,20 @@ FLOOR_HEAT = [
               stat=pt(ft(1, 6), ft(32)), thermostat_ref="ED-S-BATH1-FH-STAT"),
 ]
 
-# SF-S-DUCT is one wall-width rectangle, including the study and open landing portions.
-# Its short-axis limits resolve from W-S-C2B and W-S-BW1's room-facing finishes, so a
-# partition finish change cannot leave a second set of inset dimensions behind here.
+# SF-S-DUCT is one wall-width rectangle over the hall, from the study's north wall. Its
+# short-axis limits resolve from W-S-C2B and W-S-BW1's room-facing finishes, so a partition
+# finish change cannot leave a second set of inset dimensions behind here.
 # The west wall ends at the landing; only exposed portions receive vertical board and
 # ladders. Wall-backed portions use stud-fastened bottom ledgers. The top remains open.
 #
 # North end on W-S-CLN-S's hall face (30'-7 3/4") since SF-S-HP1 was retired (2026-11-11):
 # DU-S-HP-SUP's drop from the attic air handler lands in it at y=28'-8", and REG-S-HP-RET
-# sits in its underside north of that. South y=2'-10" encloses DU-S-HP-SOUTH, the study branch.
-# Even at the wider east face, the box clears the stair ledger beginning at x=273 7/8".
+# sits in its underside north of that.
 # The 94" face stays pinned. LR-S-HALL-GAP follows its underside perimeter with a 5/8"
 # shadow-gap reveal opening toward the walls, rather than lighting tall gaps beside a narrow box.
 SOFFITS = [
     Soffit(uid="CSF601AAAA", tag="SF-S-DUCT",
-           outline=(pt(ft(18, 6.5), ft(2, 10)), pt(ft(21, 5.5), ft(2, 10)),
+           outline=(pt(ft(18, 6.5), inch(110.25)), pt(ft(21, 5.5), inch(110.25)),
                     pt(ft(21, 5.5), inch(367.75)), pt(ft(18, 6.5), inch(367.75))),
            # ** THE FACE IS PINNED, NOT DROPPED (2026-09-07). ** 7'-10" AFF is a stated
            # design elevation — the paragraph above quotes it and DU-S-HP-SOUTH is sized
@@ -1134,6 +1133,13 @@ SOFFITS = [
                tag="AO-S-DUCT-RET",
                outline=(pt(inch(227), inch(353.5)), pt(inch(251), inch(353.5)),
                         pt(inch(251), inch(365.5)), pt(inch(227), inch(365.5)))),)),
+    # The study's own narrow box round DU-S-HP-SOUTH (2026-12-21): the hall's width would cut
+    # the headroom over ST-S2A's treads, so its east face stops at x=244", 3" short of the spiral.
+    Soffit(uid="F1J5KH344G", tag="SF-S-STUDY-DUCT",
+           outline=(pt(inch(219.25), inch(28)), pt(inch(244), inch(28)),
+                    pt(inch(244), inch(105.75)), pt(inch(219.25), inch(105.75))),
+           underside_elevation=inch(94),
+           framing=FramingSpec(member="2x2", spacing=inch(16))),
     # SF-S-HP1, the 23" air-handler box over RM-S-NCLOSET and the north hall, is RETIRED
     # (2026-11-11): EQ-S-HP1-AH could not get Gree's 24" front service space inside its
     # 36 1/2" clear width in any orientation, so the unit moved to the attic

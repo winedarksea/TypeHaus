@@ -17,9 +17,9 @@ def test_the_oak_flights_bill_owner_furnished_pieces(catlin_model_ro) -> None:
     count = {use: sum(r["pieces"] for r in rows
                       if r["use"] == use and str(r["material"]).startswith("oak"))
              for use in ("tread", "winder", "landing")}
-    assert count == {"tread": 26, "winder": 3, "landing": 2}
+    assert count == {"tread": 14, "winder": 0, "landing": 2}
     oak = [r for r in rows if str(r["material"]).startswith("oak")]
-    assert {r["stair"] for r in oak} == {"ST-M2S", "ST-S2A"}
+    assert {r["stair"] for r in oak} == {"ST-M2S"}
     assert all(r["supply"] == "owner-milled" for r in oak)
     # The carpeted flight's only finish pieces are its bought ply risers, never oak.
     b2m = [r for r in rows if r["stair"] == "ST-B2M"]

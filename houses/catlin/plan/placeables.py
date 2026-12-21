@@ -740,20 +740,20 @@ ATTIC_PLACEABLES = [
               room="RM-A-STUDY",
               location=Location(attachment=WallAttachment(
                   wall_ref="W-A-SN-REAR", face="right", distance_from_start=inch(52.0625)))),
-    # y=4'-6" and not 5'-0": D-A-STUDY's leaf sweeps x 18'-8 7/8"..21'-2 7/8", y 6'-10" to
-    # the wall, and a desk at 5'-0" put 2" of itself under it (`integrity.door_swing_conflict`).
+    # Backs onto the south wall under WIN-A-S-JUL-E; the chair sits in the gallery's south end,
+    # since the nook is 30" deep inside its guard (2026-12-21).
     Furniture(uid="DAK701AAAA", tag="FURN-A-STUDY-DESK", type_ref="FURN-DESK-48",
-              room="RM-A-STUDY", position=pt(m(5.90037), m(0.812811)), rotation=deg(90)),
+              room="RM-A-STUDY", position=pt(inch(248.5), inch(18.75)), rotation=deg(180)),
     Furniture(uid="CAK701AAAA", tag="FURN-A-STUDY-DESK-CHAIR", type_ref="FURN-DESK-CHAIR",
-              room="RM-A-STUDY", position=pt(m(6.14764), m(0.782959)), rotation=deg(-90)),
-    Furniture(uid="TAK701AAAA", tag="FURN-A-STUDY-TABLE", type_ref="FURN-DINING-2-36",
-              room="RM-A-STUDY", position=pt(m(7.83976), m(0.671138))),
-    # The west-end seat, TUCKED IN rather than pulled out. A UI drag left its back 8 1/2"
-    # inside the desk's 3'-0" pull-out zone (which ends at x 23'-4 1/4"); that zone exempts
-    # the desk's OWN chair, not a table chair. x=24'-4" clears it by 3/4" and slides the
-    # seat under the table's west end.
-    Furniture(uid="CAK702AAAA", tag="FURN-A-STUDY-CHAIR1", type_ref="FURN-DINING-CHAIR",
-              room="RM-A-STUDY", position=pt(ft(24, 4), ft(2, 2)), rotation=deg(90)),
+              room="RM-A-STUDY", position=pt(inch(232), inch(28.5)), rotation=deg(0)),
+    # The strip of ST-S2A's platform under the low roof, closed so nobody stands there.
+    Furniture(uid="AYC57BRR7Q", tag="FURN-A-STUDY-CURB", type_ref="FT-A-STUDY-CURB", room="RM-A-STUDY",
+              position=pt(inch(276), inch(90)), rotation=deg(90),
+              mount=Mount(kind=MountKind.FLOOR, elevation=inch(0))),
+    # Hook at (296", 36"), under the added rafter at y=36" (notes/attic_hook.md).
+    Appliance(uid="GJ55SDCGJ4", tag="APPL-A-HOIST", type_ref="APPL-HOIST-VEVOR-PA200", room="RM-A-STUDY",
+              position=pt(inch(294.75), inch(30.9)),
+              mount=Mount(kind=MountKind.CEILING, elevation=inch(48.645))),
     # --- the guest studio's wet bar ---------------------------------------
     # ** IT MOVED OFF THE CENTRE WALL ONTO W-A-BATH-S, 2026-09-09. ** The bar used to be three
     # pieces on W-A-C2's west face — a base, a fridge and a sink — with D-A-STUBATH swinging

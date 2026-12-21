@@ -322,7 +322,6 @@ MAIN_BACKING = [
 ]
 
 SECOND_BACKING = [
-    # RL-A-HANDRAIL's return (y=32 1/4") and bracket (y=65") land on WIN-S-STUDY3's jack packs.
     # SEKTION high rail: cabinet top 94 1/2" AFF, near-top rail, plus 1 1/2" of floor
     # build-up above the storey datum. The 90"..97 1/4" course spans the mounting screws.
     # Two bands because the rail crosses the staggered/bearing wall split at x=70 1/2".

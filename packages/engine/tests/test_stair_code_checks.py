@@ -177,7 +177,8 @@ def test_the_router_refuses_a_flights_headroom(catlin_ctx):
 
 
 def test_catlin_stair_headroom_is_measured_and_passes(catlin_ctx):
-    findings = {f.message.split()[0]: f for f in stair_headroom(catlin_ctx)}
+    findings = {f.message.split()[0]: f for f in stair_headroom(catlin_ctx)
+                if f.result is not Result.NOT_APPLICABLE}  # ST-S2A: code.R311_7_10_1_spiral_stair
     # ST-G-SERVICE: five risers from the garage slab to the service-door threshold, five
     # concrete slabs before that and invisible to every stair rule. Nothing overhangs it:
     # it climbs into open garage.
@@ -189,13 +190,11 @@ def test_catlin_stair_headroom_is_measured_and_passes(catlin_ctx):
     # plumb under the balcony against R311.7.2's 6'-8". A 3" strip of overhead is enough to
     # make the rule applicable; earning N/A back would mean pulling the deck edge off the
     # flight, and the balcony has better reasons to be where it is.
-    assert set(findings) == {"ST-B2M", "ST-M2S", "ST-S2A", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
+    assert set(findings) == {"ST-B2M", "ST-M2S", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
     assert "FS-SG-BALCONY" in findings["ST-SG-PORCH"].message
     for finding in findings.values():
         assert finding.result is Result.PASS, finding.message
         assert "plumb under" in finding.message  # a measurement, not a storey attribute
-    # The winder turn stands under intact FS-ATTIC deck, and that framing governs it.
-    assert "FS-ATTIC" in findings["ST-S2A"].message
 
 
 # ---------------------------------------------------------------------- width
@@ -207,12 +206,11 @@ def test_width_measures_the_tread_boards():
 
 
 def test_catlin_stair_widths_pass_at_or_above_the_minimum(catlin_ctx):
-    findings = stair_width(catlin_ctx)
-    # 2026-10-31: RL-A-STAIR stands on the deck behind ST-S2A's well edge (surface kit), and
-    # ST-M2S's fascia guards state their faces, so both read their posts where they stand.
+    findings = [f for f in stair_width(catlin_ctx) if f.result is not Result.NOT_APPLICABLE]
+    # 2026-10-31: ST-M2S's fascia guards state their faces, so it reads its posts where they stand.
     (m2s,) = [f for f in findings if "ST-M2S" in f.message]
     assert "38.79\" between its guard posts" in m2s.message
-    assert len(findings) == 6  # + ST-G-SERVICE + ST-SG-PORCH (2026-09-03)
+    assert len(findings) == 5  # ST-S2A is a spiral, graded by its own rule
     assert all(f.result is Result.PASS for f in findings)
     # ST-G-SERVICE rides the 36" limit exactly — the tolerance idiom is what keeps it passing.
     assert any("36.00" in f.message for f in findings)
@@ -314,8 +312,9 @@ def test_landing_depth_measures_the_deck_member():
 
 
 def test_catlin_landings_pass_both_axes(catlin_ctx):
-    findings = stair_landing_depth(catlin_ctx)
-    # Two U-stairs x two half-landings; the winder stair has no landing members.
+    findings = [f for f in stair_landing_depth(catlin_ctx)
+                if f.result is not Result.NOT_APPLICABLE]
+    # Two U-stairs x two half-landings.
     assert len(findings) == 4
     assert all(f.result is Result.PASS for f in findings)
 
@@ -346,11 +345,12 @@ def test_catlin_flights_have_graded_handrails(catlin_ctx):
     Eight since 2026-10-30: RL-SG-PSTAIR-S/N are plain guards (the Colonial top rail is no
     handrail, ESR-3485 §5.7); ST-SG-PORCH's one rail is the ADA pipe RL-SG-PSTAIR-HR.
     """
-    findings = stair_handrail(catlin_ctx)
-    assert [f.result for f in findings] == [Result.PASS] * 8, \
+    # Seven since 2026-12-21: ST-S2A is a spiral kit, graded by its own rule.
+    findings = [f for f in stair_handrail(catlin_ctx) if f.result is not Result.NOT_APPLICABLE]
+    assert [f.result for f in findings] == [Result.PASS] * 7, \
         [f.message for f in findings]
     assert {f.message.split()[0] for f in findings} == {
-        "ST-B2M", "ST-M2S", "ST-S2A", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
+        "ST-B2M", "ST-M2S", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
 
 
 def test_handrail_is_unknown_when_no_handrail_is_authored_anywhere(catlin_ctx):
@@ -364,8 +364,8 @@ def test_handrail_is_unknown_when_no_handrail_is_authored_anywhere(catlin_ctx):
         catlin_ctx,
         lambda e: None if isinstance(e, Railing)
         and e.role in ("handrail", "guard_and_handrail") else e)
-    findings = stair_handrail(ctx)
-    assert len(findings) == 6  # + ST-G-SERVICE + ST-SG-PORCH
+    findings = [f for f in stair_handrail(ctx) if f.result is not Result.NOT_APPLICABLE]
+    assert len(findings) == 5  # the spiral answers its own rule
     assert all(f.result is Result.UNKNOWN for f in findings)
     assert all("handrail" in f.message for f in findings)
 
@@ -405,11 +405,7 @@ def test_catlin_guards_pass_the_four_inch_sphere_rule(catlin_ctx):
     RL-M-STAIRHEAD (a 4 1/2" panel guard at the head of the main stairs) left on
     2026-09-23: W-M-WELL carries the well partition down to the floor there instead.
 
-    RL-A-FLIGHT-GUARD (2026-08-29) is the seventh and the first raked one: a guard on
-    ST-S2A's open south side whose top bar is also that flight's second handrail. A
-    ``guard_and_handrail`` is a guard for this rule — the census filters on role, and
-    excluding it would let the one guard in the house that stands over a stair go
-    unmeasured."""
+    ST-S2A's kit guard is no ``Railing``; ``code.R311_7_10_1_spiral_stair`` reads it."""
     from typehaus.checks.code.mn_residential.fall_protection import guard_opening_limit
 
     findings = guard_opening_limit(catlin_ctx)
@@ -423,9 +419,8 @@ def test_catlin_guards_pass_the_four_inch_sphere_rule(catlin_ctx):
     # line, so R312.1.3 has no fall to protect there, and a brace is no guard element. RL-BW-GARAGE-W left on 2026-09-11: the
     # interior landing moved into the garage's SW corner and W-G-W closes that edge, and
     # RL-BW-GARAGE-E on 2026-10-13 with the landing itself.
-    # The flight guard stops at the newel; RL-A-FLIGHT-SKIRT closes the band under it.
     # RL-BW-ENTRY left on 2026-11-15: a wall handrail, the walled tiers need no guard.
-    assert tags == ["RL-A-FLIGHT-GUARD", "RL-A-FLIGHT-SKIRT", "RL-A-STAIR",
+    assert tags == ["RL-A-HOIST", "RL-A-STAIR",
                     "RL-S-STAIR", "RL-S-STAIRHEAD",
                     "RL-SG-BALCONY", *_PORCH_PIECES,
                     "RL-SG-PSTAIR-N", "RL-SG-PSTAIR-S", "W-BW-SCREEN"], \
@@ -445,7 +440,7 @@ def test_the_sphere_rule_is_measured_off_the_drawn_infill_not_only_the_field(cat
     # RL-BW-SCREEN left with the metal guard it named; W-BW-SCREEN, which closed that edge
     # instead, is a solid wall and has no drawn gap to quote.
     assert sorted(f.message.split()[0] for f in drawn) == [
-        "RL-A-FLIGHT-GUARD", "RL-A-STAIR",
+        "RL-A-HOIST", "RL-A-STAIR",
         "RL-S-STAIR", "RL-S-STAIRHEAD",
         "RL-SG-BALCONY", *_PORCH_PIECES, "RL-SG-PSTAIR-N", "RL-SG-PSTAIR-S"]
 

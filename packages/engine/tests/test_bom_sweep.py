@@ -43,7 +43,9 @@ def test_railing_rows_still_bill_every_guard_by_its_run(bom):
     # 22 since 2026-11-05, when W-S-WELL-KNEE replaced RL-S-STAIRHEAD-N; 23 since 2026-11-27,
     # when RL-SG-PORCH-GATE (the court ladder's exit leaf) split off RL-SG-PORCH's east end;
     # 22 since 2026-12-06, when the ladder moved to a porch hatch and the gate went.
-    assert sum(int(row["count"]) for row in rows) == 22
+    # 20 since 2026-12-21: ST-S2A's kit brings its own rail, so its handrail, flight guard and
+    # skirt left; RL-A-HOIST (the lift-out section) came.
+    assert sum(int(row["count"]) for row in rows) == 20
     masonry = [row for row in bom["railings"] if row["style"] == "masonry"]
     assert [row["tags"] for row in masonry] == [["W-BW-SCREEN"]]
     assert all(row["post_count"] == 0 and row["bracket_count"] == 0 for row in masonry), \
@@ -113,7 +115,8 @@ def test_railing_rows_still_bill_every_guard_by_its_run(bom):
     # stops 5 1/2" further west under the heel-anchored roof plane (decision #109). 21.5
     # since 2026-11-05: W-S-WELL-KNEE took RL-S-STAIRHEAD-N's 4'-0 1/2" and 6" of the head.
     # 19.8 since 2026-11-15: RL-A-FLIGHT-GUARD's newel moved east, under the study ceiling.
-    assert by_type["RAILING-INT-STAIR-GUARD"] == pytest.approx(19.8, abs=0.1)
+    # 16.2 since 2026-12-21: the study gallery and hoist lines; ST-S2A's guard is in its kit.
+    assert by_type["RAILING-INT-STAIR-GUARD"] == pytest.approx(16.2, abs=0.1)
     # 45.6 over four storey groups, and this is the catch-all: every guard or handrail that
     # names no `type_ref` lands here. RL-A-HANDRAIL's 13.0 runs beside ST-S2A's winder fan as
     # well as its straight flight (per R311.7.8.2, measured by `code.R311_7_8_handrail`
@@ -146,9 +149,8 @@ def test_railing_rows_still_bill_every_guard_by_its_run(bom):
     # 2026-11-15: nothing is untyped. RL-BW-ENTRY is a wall rail (5.6) and RL-A-FLIGHT-SKIRT
     # a panel (1.7, 3.3 since its newel moved east); the interior handrails keep 34.2.
     assert "(untyped railing)" not in by_type
-    assert by_type["RAILING-INT-ALUM-HANDRAIL"] == pytest.approx(34.2, abs=0.1)
+    assert by_type["RAILING-INT-ALUM-HANDRAIL"] == pytest.approx(14.5, abs=0.1)  # RL-A-HANDRAIL left with the kit
     assert by_type["RAILING-EXT-ALUM-HANDRAIL"] == pytest.approx(5.6, abs=0.1)
-    assert by_type["RAILING-INT-SKIRT-PANEL"] == pytest.approx(3.3, abs=0.1)
     assert by_type["RAILING-INT-TI-HANDRAIL-42"] == pytest.approx(9.5, abs=0.1)
 
 

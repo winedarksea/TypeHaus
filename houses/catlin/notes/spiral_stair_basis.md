@@ -11,7 +11,12 @@ straight and U flights.
 **What is asked of the reviewer:** agree with the headroom method in section 3. The code states
 the height and not how to measure it.
 
-> ⚠ Two layouts are worked here. The owner has not chosen between them. The first does not pass.
+> ⚠ Two layouts are worked here. **Layout B is built** (owner, 2026-12-21). A does not pass.
+
+> ⚠ The drawn kit differs from section 1 in one figure: the maker's drawings scale the platform to
+> about 3.9" deep, not 2". Layout B under the platform is then 9 × 9.231 − 3.9 = 79.18, still
+> passing by 1.18. The base plate is 6" diameter (owner), and Catlin's column stands on three plies:
+> `spiral_column_load.md` replaces section 4 for this house.
 
 ---
 

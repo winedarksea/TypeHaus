@@ -5,7 +5,6 @@
 # 6:12, zero overhang (first-class). Roof underside above this floor: 1 1/2" + x/2.
 from ..doorway_transitions import D_A_HALVES_OAK_REDUCER, D_A_STUDY_OAK_NOSING
 from ..framing_standards import SUBFLOOR_FASTENING
-from typehaus.model.surface_mount import SurfacePostMount
 from typehaus import (
     Alarm,
     AlarmKind,
@@ -29,18 +28,13 @@ from typehaus import (
     Pitch,
     PublishedCapacity,
     PublishedSpan,
-    Railing,
-    RailingKind,
     Roof,
     RoofForm,
     Room,
-    Stair,
     StructuralRole,
     ToRoof,
     Wall,
     Window,
-    WinderTurnSpec,
-    WinderFramingSpec,
     face,
     from_node,
     ft,
@@ -82,22 +76,6 @@ NODES = [
     Node(uid="P8A4ESTB03", tag="N-A-SN-EB", position=pt(ft(30, 11.125), ft(9, 10.625))),
     Node(uid="P8A4ESTF04", tag="N-A-SN-EF", position=pt(ft(30, 11.125), ft(9))),
     # N-A-V2 (CAN013AAAA) and N-A-V3 (CAN014AAAA) DELETED 2026-08-29 with W-A-VE/W-A-VN.
-    # The stair well's south closure — see W-A-GC-S for why the guard stops and a wall
-    # takes over at x=28'-11". Both axes are set by pinning a FACE to the well edge and
-    # growing INT_2X4_PARTITION's 4 3/4" AWAY from the opening, the same rule W-A-SN uses on
-    # the north edge: 5'-9 5/8" - 2 3/8" = 5'-7 1/4" south, 35'-5 3/8" + 2 3/8" = 35'-7 3/4"
-    # east. A wall centred ON the edge would hang half its thickness over the void.
-    #
-    # Both ends are `open_end` and both for a real reason, not to quiet the loop check:
-    # GC1 is where the closure hands over to RL-A-STAIR and the study runs on past it, and
-    # GC2 is the free east end, stopped ON the well edge and so 5/8" short of W-A-E1's rafter
-    # plate. Neither terminus closes a polygon, so `integrity.wall_loop_open` is answering
-    # correctly and the flag is the authored way to say so. N-A-GC3 (SDBE5SHZGH) existed for
-    # a day to carry W-A-GC-E's north end and went with it.
-    Node(uid="BPSA3Z9JYP", tag="N-A-GC1", position=pt(ft(28, 11), inch(67.25)),
-         open_end=True),
-    Node(uid="67H4TA4EDQ", tag="N-A-GC2", position=pt(ft(35, 5.375), inch(67.25)),
-         open_end=True),
 ]
 
 # North/south walls below carry the board & batten `layer_materials=` override — see the
@@ -277,39 +255,6 @@ WALLS = [
          top=ToRoof(roof_ref="RF-HOUSE")),
     Wall(uid="P8A4CWAL04", tag="W-A-SN-EAST", start_node="N-A-SN-EF", end_node="N-A-E1",
          assembly="INT_2X4_PARTITION_HALF", structural_role=StructuralRole.NONBEARING,
-         top=ToRoof(roof_ref="RF-HOUSE")),
-    # ** THE STAIR WELL'S SOUTH-EAST CLOSURE. A GUARD CANNOT STAND HERE. **
-    # RL-A-STAIR was drawn along the whole south edge, when the east end of
-    # this storey was still being thought about as if it had a knee wall. It does not. The
-    # roof underside is `(36' - x)/2` above the finished floor, so a 42" guard
-    # (top at 240" + 42" = 282", its rail 3/4" more) only fits while the underside clears
-    # it, i.e. west of x=29'-0" since the heel-anchored plane (decision #109; it was 29'-4 1/2"
-    # on the old one). East of that the guard was inside the roof — 3 of 5 posts, 20 of 40
-    # balusters and the whole east leg, ending 35 7/8" proud of the rafters at x=35'-5 3/8"
-    # where there is 4 3/4" of clear height. `haus check` reported 0 FAIL through all of it
-    # until `integrity.element_above_roof` was written; only the 3D view showed it.
-    #
-    # So the guard stops at 28'-11" and a ToRoof partition closes the rest. That is not a
-    # workaround, it is the construction: where a rake meets a floor you sheet the triangle,
-    # and R312.1 is satisfied by a wall exactly as it is by a railing (`stairwell_guard`
-    # reads the wall footprint union). The panel tapers from 3'-6" at its west end to
-    # nothing at the eave, which is what the wedge is.
-    #
-    # ** THE WELL'S EAST EDGE GETS NOTHING, AND THAT IS THE ANSWER RATHER THAN AN OMISSION. **
-    # A W-A-GC-E was drawn up that edge first, and it was wrong twice over: it stood under
-    # 3 5/8" of roof, and at 4 3/4" thick it could not fit the 5/8" between the well edge at
-    # x=35'-5 3/8" and W-A-E1's rafter plate at 35'-6" — `structural.member_interference` put
-    # its studs straight through the plate. The reason it fit nowhere is that it had no job.
-    # R312.1.1 guards WALKING SURFACES, and with 4 3/4" of clear height there is no walking
-    # surface on either side of that edge; the roof plane closes it more completely than a
-    # 36" guard could. `code.R312_1_guard` says so out loud in its PASS message now rather
-    # than being satisfied by a token wall.
-    #
-    # This wall closes a face with nothing: the west end at x=28'-11" is open to
-    # RM-A-STUDY where the railing continues, so no new room polygon is carved and no outward
-    # sign flips. Non-bearing, no opening, and it stops 5/8" short of the rafter plate.
-    Wall(uid="HKFW104YS3", tag="W-A-GC-S", start_node="N-A-GC1", end_node="N-A-GC2",
-         assembly="INT_2X4_PARTITION_HALF", interior_room="RM-A-STUDY",
          top=ToRoof(roof_ref="RF-HOUSE")),
     # ** THE STAIR VESTIBULE SCREEN IS GONE. ** W-A-VE (CAW116AAAA),
     # W-A-VN (CAW117AAAA) and D-A-VEST (CAD204AAAA) were the source's Den east and north
@@ -578,7 +523,7 @@ ALARMS = [
     # AL-A-STUDIO, in storeys/attic_studio.py. Tag, uid and CKT-LT-BACKUP all unchanged.
     Alarm(uid="CAA701AAAA", tag="AL-A-COMBO", kind=AlarmKind.COMBO,
           type_ref="ED-T-ALARM-COMBO-KIDDE", room="RM-A-STUDY",
-          circuit="CKT-LT-BACKUP", position=pt(inch(324), inch(51.75))),  # box clears a rafter (#140)
+          circuit="CKT-LT-BACKUP", position=pt(inch(231), inch(99.75))),  # gallery ceiling; box clears a rafter (#140)
 ]
 
 # The hot roof itself: gable, 6:12, ridge N-S, zero overhang (first-class #29).
@@ -610,6 +555,9 @@ ROOFS = [
          # now.
          pitch=Pitch(6, 12),
          bearing_refs=("W-A-E1", "W-A-E2", "W-A-W1", "W-A-W1B"),
+         # One more rafter at y=36", for the study hoist hung from its web
+         # (notes/attic_hook.md).
+         extra_lines=(inch(36),),
          assembly="ROOF", overhang=ft(0), ridge_direction="y",
          # The joists bear on the RB-HOUSE plate (TJ-4000 R14W), not hang off it. Swap-back to
          # hangers: notes/ridge_beam_detail.md.
@@ -693,17 +641,11 @@ BEAMS = [
          bearing_refs=("W-A-C1", "W-A-C1B", "W-A-C2", "W-A-C2M", "W-A-C2B")),
 ]
 
-# The well is the source's, snapped to the *finished* faces around it like FO-S-STAIR: east
-# is the east wall's inside gwb face, north is W-S-SS2's south gwb face. This puts the outer
-# winder carriage on a wall it can bear on. Lands in RM-S-STUDY2 below.
-#
-# The hole is the STRAIGHT FLIGHT only (2026-10-09). West edge = stair head, 21'-4 3/8": the
-# flight tops out at 35'-5 3/8" - 4'-0 1/4" winder box - 10'-0" of goings, and the header
-# stands one 3/4" head riser board past that line so the top tread is a full going. South
-# edge = the flight's own south face, 5'-9 5/8", so the deck guard and the flight guard are
-# one line. The winder turn sits under intact deck east of 31'-5 1/8": its highest walking
-# surface is 12'-0" and R311.7.2 grades the headroom under the deck framing over it.
-# East edge bears on W-S-E1, the stair's own box wall, so no header stands off the rim.
+# The study void (2026-12-21): the well runs from the gallery's edge to the east wall and the
+# south wall, so Study 2 is open to the roof. West edge x=246" is BM-S-GALLERY's face, the
+# spiral platform's arrival line; FS-A-NOOK fills the southwest corner back in. South edge is
+# the trimmer pack's face on W-S-S2's plates, inside the wall's finish: that pack spans the wall
+# sideways where no floor braces it any more (notes/study_void.md, params/study_gallery.py).
 FLOOR_OPENINGS = [
     # The NW chase continues through FS-ATTIC's deck (2026-09-23): the ERV risers and the
     # three conduits turn over it at 20'-4"..20'-6". The y=33'-4" and 34'-8" joists are its
@@ -796,14 +738,14 @@ FLOOR_OPENINGS = [
                  penetration_for=("VR-M-STACK-radon",)),
     # North edge on W-A-SN's study face, 8'-9 3/4" since the 1/2" board (2026-10-23).
     FloorOpening(uid="CAF601AAAA", tag="FO-A-STAIR",
-                 outline=(pt(inch(256.375), inch(69.625)),
-                          pt(ft(35, 5.375), inch(69.625)),
-                          pt(ft(35, 5.375), ft(8, 9.75)),
-                          pt(inch(256.375), ft(8, 9.75))),
-                 bearing_refs=("W-S-E1",)),
+                 outline=(pt(inch(246), inch(5.25)),
+                          pt(inch(425.5), inch(5.25)),
+                          pt(inch(425.5), ft(8, 9.75)),
+                          pt(inch(246), ft(8, 9.75))),
+                 bearing_refs=("W-S-E1", "BM-S-GALLERY")),
     FloorOpeningPocketClosure(
         uid="P8A4POCK01", tag="PC-A-STAIR-BOOKCASE", opening_ref="FO-A-STAIR",
-        edge_interval=FloorOpeningEdgeInterval(edge="north", start=inch(12.25), end=inch(112.375)),
+        edge_interval=FloorOpeningEdgeInterval(edge="north", start=inch(22.625), end=inch(122.875)),
         wall_refs=("W-A-SN-WR", "W-A-SN-REAR", "W-A-SN-ER"),
         pocket_outline=(
             pt(ft(22, 4.625), ft(8, 9.75)),
@@ -819,10 +761,8 @@ FLOOR = [
     FloorSystem(uid="CAF602AAAA", tag="FS-ATTIC",
                 joists=JoistSpec(member="11.875 TJI 230", spacing=inch(16),
                                  direction="x",
-                                 # FO-A-STAIR's south trimmer pack (y 66 1/8..69 5/8") takes
-                                 # the y=5'-4" line's place: moved into the pack's band, it is
-                                 # absorbed instead of standing 1 1/4" off it.
                                  # Keep the new basin dry vent out of the 320" flange.
+                                 # y=64" -> 66" clears ED-S-PLANT-LT's box.
                                  line_overrides=((inch(64), inch(66)), (inch(320), inch(324))),
                                  # FURN-S-STUDY-TRACK-BALCONY's ceiling track screws up into
                                  # this line (it also crosses the plant room, harmlessly).
@@ -898,191 +838,6 @@ FLOOR = [
                           "FO-A-STUBATH-SH-TEE")),
 ]
 
-# The attic deck's edge along the well's south side, y=5'-9 5/8" — the flight's own south
-# face: 36" metal guard from the stair head east to x=28'-11", where the 6:12 rake
-# leaves no room for it and W-A-GC-S closes the rest (derivation on that wall). The well's east
-# edge has no walking surface to guard. West of the 25'-5 1/8" newel this rail also guards the
-# flight below it (see RL-A-FLIGHT-GUARD).
-STAIR_GUARD = Railing(
-    uid="CARL01AAAA", tag="RL-A-STAIR", type_ref="RAILING-INT-STAIR-GUARD", path=(
-        pt(ft(28, 11), inch(67.125)),
-        pt(inch(256.375), inch(67.125)),
-    ),
-    # 36" (R312.1.2) off the finished oak, 3/4" oak on 3/4" subfloor over the 20'-0" joist
-    # tops. At 42" the east post's top ran 1" into the roof; at 36" it clears by ~5".
-    kind=RailingKind.METAL_SURFACE_MOUNT, height=inch(36),
-    base_elevation=ft(20, 1.5), post_spacing=inch(60), post_size="3x3", rail_count=2,
-    # On the 36" surface kit, its 4.99" base's north edge on the trimmer pack's well face
-    # (y=5'-9 5/8"): posts stand on the deck, clear of the flight and its head landing
-    # (R311.7.1, R311.7.6). 4 GRK RSS 5/16" x 6" per base into SG >= 0.50 (ESR-3485 wood
-    # row): the north pair bite the pack's LVL, the south pair a 2x12 block nailed to its
-    # south face under each base.
-    mount="surface", assembly="RAILING_DARK_METAL",
-    surface_post_mounts=(
-        SurfacePostMount(elevation=ft(20, 1.5), substrate="wood",
-                         backing_size=(inch(7.25), inch(1.5), inch(11.25)),
-                         backing_offset=(inch(0), inch(-1.75)), finish_thickness=inch(1.5)),
-        SurfacePostMount(elevation=ft(20, 1.5), substrate="wood",
-                         backing_size=(inch(7.25), inch(1.5), inch(11.25)),
-                         backing_offset=(inch(0), inch(-1.75)), finish_thickness=inch(1.5)),
-        SurfacePostMount(elevation=ft(20, 1.5), substrate="wood",
-                         backing_size=(inch(7.25), inch(1.5), inch(11.25)),
-                         backing_offset=(inch(0), inch(-1.75)), finish_thickness=inch(1.5)),
-    ),
-    # R312.1.3: 4" clear between balusters — the largest opening the sphere rule admits.
-    infill="balusters", baluster_spacing=inch(4),
-)
-
-# ** THE FLIGHT'S OWN OPEN SIDE. ** ST-S2A's south side stands open over RM-S-STUDY2, so
-# R312.1.1 wants a guard over the straight run. The winders are under the 30" trigger.
-#
-# ONE RAKED BAY ON y=5'-9 5/8", 36" over the nosings, newel to the first straight riser
-# (31'-5 1/8"). The newel stands at x=27'-1 1/2", where its top (falling 3/4" per inch) is
-# 1/2" under CEIL-RM-S-STUDY2's gypsum on FO-A-STAIR's trimmer pack (18'-11 1/2"). West of
-# it RL-A-FLIGHT-SKIRT closes up to the ceiling and RL-A-STAIR guards the deck: the two
-# share no station, and the newel stands 1'-9" east of RL-A-STAIR's BASE2.
-#
-# `guard`, not `guard_and_handrail`: RL-A-HANDRAIL on the north wall is the continuous
-# R311.7.8 rail, and one rail leaves 31 1/2" of R311.7.1 clear width on the 36" flight.
-# `base_elevation` is the second storey's 10'-0": the rake comes from `serves_stair`.
-FLIGHT_GUARD = Railing(
-    uid="C75VZB9VX8", tag="RL-A-FLIGHT-GUARD", type_ref="RAILING-INT-STAIR-GUARD", path=(
-        pt(inch(325.5), inch(69.625)),
-        pt(inch(377.125), inch(69.625)),
-    ),
-    # One 51 5/8" bay, inside the Williams stair panel's 55.68" raked bay.
-    kind=RailingKind.METAL_FASCIA_MOUNT, height=inch(36),
-    base_elevation=ft(10), post_spacing=inch(55), post_size="3x3", rail_count=2,
-    # Brackets on stringer-0's study face, y=5'-9 3/4" (run east so outboard is south): the
-    # posts stand outside the flight.
-    # Bracket top 1/2" under the stringer top, 1" tread under the nosing line.
-    mount="fascia", fascia_face_offset=inch(-0.125), fascia_bracket_drop=inch(1.5),
-    assembly="RAILING_DARK_METAL",
-    role="guard", serves_stair="ST-S2A", top_height=inch(36),
-    # R312.1.3: 4" clear between balusters — the largest opening the sphere rule admits.
-    infill="balusters", baluster_spacing=inch(4),
-)
-
-# The skirt west of the newel: between the nosings and FS-ATTIC's trimmer pack (228 1/8")
-# the flight's side stays open up to ~33". A painted 3/4" board, raked with the flight,
-# screwed to stringer-0's study face and the newel: no posts, no rail. Cut level 1/8" under
-# the study ceiling's gypsum (227 1/2"); its west end is where the nosings come within 4".
-FLIGHT_SKIRT = Railing(
-    uid="CEF7HWWGNP", tag="RL-A-FLIGHT-SKIRT", type_ref="RAILING-INT-SKIRT-PANEL", path=(
-        pt(inch(324), inch(69.625)),
-        pt(inch(284.75), inch(69.625)),
-    ),
-    height=inch(34),
-    base_elevation=ft(10), post_spacing=inch(48), rail_count=0,
-    mount="panel", panel_top_elevation=inch(227.375),
-    role="guard", serves_stair="ST-S2A", infill="panel",
-)
-
-# Continuous wall rail wraps the outer faces of the turn and follows the straight run,
-# 2 3/8" off both faces (R311.7.8.2's 1 1/2" clear + the bar's radius); both ends return.
-STAIR_HANDRAIL = Railing(
-    uid="CARL02AAAA", tag="RL-A-HANDRAIL", type_ref="RAILING-INT-ALUM-HANDRAIL", path=(
-        # Return on WIN-S-STUDY3's south jamb pack, clear of the corner bookcase (30 5/8"); a
-        # support on its north pack keeps automatic subdivision out of the window.
-        pt(inch(423), inch(32.25)),
-        pt(inch(423), inch(65)),
-        pt(inch(423), inch(103.25)),
-        # One vertex per bracket, each on wood: W-S-SS2 studs at 375"/343", the FS-ATTIC
-        # trimmer pack at 310" (rail under the 240" wall top), and the W-A-SN corner stud at
-        # 267" (W-A-SN-WR). x 268"..308" has no wall at rail height. Spans 50/40/41/54".
-        pt(inch(375), inch(103.25)),
-        pt(inch(343), inch(103.25)),
-        pt(inch(310), inch(103.25)),
-        pt(inch(267), inch(103.25)),
-        pt(inch(257.125), inch(103.25)),  # the top riser's face; the header is 3/4" west
-    ),
-    kind=RailingKind.METAL_SURFACE_MOUNT, height=inch(36),
-    base_elevation=ft(20), post_spacing=inch(48), post_size="2x2", rail_count=1,
-    mount="wall", assembly="RAILING_DARK_METAL",
-    role="handrail", serves_stair="ST-S2A", top_height=inch(36),
-    graspable_profile="1.9in round — Type I",
-    start_termination="wall_return", end_termination="wall_return",
-    # Keep the grip over the top riser, but angle its return east to the fixed wall. Since
-    # D-A-STUDY narrowed (2026-11-01) its east casing ends at x=255 5/8", so the 70 mm
-    # flange at x=263" is 6" clear of it, over stud-000.
-    end_return_target=pt(inch(263), inch(105.625)),
-    # 48" plan leaves every leg one bay. All brackets are the stock EZA200 (owner 2026-11-06:
-    # ~54" spacing instead of a fabricated standoff at the old bracket 7).
-)
-
-STAIRS = [
-    # Walking surfaces, not storey data — see the note over ST-B2M in main.py. RM-S-STUDY2
-    # at the foot and RM-A-STUDY at the head are both 3/4" oak over 3/4" subfloor, so the
-    # 1 1/2" build-up cancels and the rise stays 120" over 16 risers at 7 1/2". What it
-    # fixes is the flight's elevation: derived from the datums the winders and every tread
-    # drew 1 1/2" low, and the step off the top tread onto the studio floor measured 9".
-    Stair(uid="CST703AAAA", tag="ST-S2A", floor_opening="FO-A-STAIR",
-          from_storey="second", to_storey="attic", width=ft(3), newel_profile=None,
-          base_elevation=inch(121.5), top_elevation=inch(241.5),
-          # Enter north at the east edge, then three lower winders turn the climb west.
-          # `start` is the origin the run walks from (resolve/stairs/dispatch.py), and with
-          # run_reversed on x that is the well's SE corner.
-          layout="right_angle_winder", turn_direction="left",
-          run_direction="x", run_reversed=True, winder_count=3,
-          # 5/4 oak S2S to 1", as ST-M2S.
-          tread_thickness=inch(1),
-          # The stacked boxes carry the turn without a newel; stringers attach to its rim.
-          # Three winders square-notched around a 12 1/4" corner notch: walkline
-          # 12.59/12.47/12.59", narrow ends 6.27/6.27/6.52" (R311.7.5.2.1). A 48 1/4" box.
-          winder_turn=WinderTurnSpec(
-              footprint=(
-                  pt(inch(0), inch(0)),
-                  pt(inch(0), inch(48.25)),
-                  pt(inch(48.25), inch(48.25)),
-                  pt(inch(48.25), inch(12.25)),
-                  pt(inch(36), inch(12.25)),
-                  pt(inch(36), inch(0)),
-              ),
-              inner_boundary=(
-                  pt(inch(36), inch(0)),
-                  pt(inch(36), inch(7.3125)),
-                  pt(inch(36), inch(12.25)),
-                  pt(inch(40.9375), inch(12.25)),
-                  pt(inch(48.25), inch(12.25)),
-              ),
-              riser_lines=(
-                  (pt(inch(36), inch(0)), pt(inch(0), inch(0))),
-                  (pt(inch(36), inch(7.3125)), pt(inch(0), inch(27.3125))),
-                  (pt(inch(40.9375), inch(12.25)), pt(inch(20.9375), inch(48.25))),
-                  (pt(inch(48.25), inch(12.25)), pt(inch(48.25), inch(48.25))),
-              )),
-          winder_framing=WinderFramingSpec(
-              subdeck_thickness=inch(0.75), subdeck_material="plywood-subfloor",
-              rim_profile="2x8", support_spacing=inch(16), departing_rim_plies=2),
-          # The turn is a tiered box (Haun), and a box has to be carried on its outside
-          # edges: W-S-E1 takes the east leg, W-S-SS2 the north one. Both are the walls the
-          # well was snapped to, so a ledger lands on their finished faces. Without naming
-          # them the box corners post down onto bare I-joist deck, which
-          # `structural.landing_post_bearing` correctly refuses.
-          bearing_refs=("W-S-E1", "W-S-SS2"),
-          start=pt(ft(35, 5.375), inch(57.5)),
-          # The straight flight runs 10'-0", past sawn 2x12's 6'-0" (DCA 6), so it is carried
-          # on three 1 3/4" LSL stringers read off the maker's table
-          # (notes/stair_stringer_basis.md).
-          stringer_profile="1.75x11.875 LSL", stringer_material="lsl",
-          stringer_spacing=inch(18),
-          # Closed risers, oak-riser via MW-STANDARD (notes/stair_riser_basis.md).
-          riser_thickness=inch(0.75),
-          # Painted gypsum underside over the window seat (notes/stair_underside.md).
-          underside_material="gwb",
-          published_stringer_span=PublishedSpan(
-              source="Weyerhaeuser #9010 TimberStrand LSL Stair Stringers and SturdiStep Stair Treads Specifier's Guide (June 2021) p.4, \"1-Ply TimberStrand LSL Stringers, IRC Maximum Stringer Run - 40 psf Live Load/12 psf Dead Load\"",
-              table="1 3/4\" 1.55E TimberStrand LSL, 11 7/8\", 36\" tread width, 3 stringers, without reinforcement: 11'-8\"",
-              member="1.75x11.875 LSL",
-              span=ft(11, 8),
-              spacing=inch(18),
-              carried_span=ft(3),
-              load_psf=52.0,
-              deflection_limit="L/360",
-              min_throat_in=5.75,
-              condition="1.55E TimberStrand LSL only; riser 7 3/4\" max and tread 10\" min, story 151\" max; ledger and top attachment per the guide p.3; deflection L/360 live, L/240 total")),
-]
-
+# ST-S2A, its guards, FS-A-NOOK and the hoist's lift-out rail: params/study_gallery.py.
 ELEMENTS = [*NODES, *WALLS, *OPENINGS, *ROOMS, *ALARMS, *ROOFS, *BEAMS, *FLOOR_OPENINGS,
-            *FLOOR, STAIR_GUARD, FLIGHT_GUARD, FLIGHT_SKIRT, STAIR_HANDRAIL,
-            *STAIRS]
+            *FLOOR]

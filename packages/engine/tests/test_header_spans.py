@@ -114,10 +114,10 @@ def test_catlin_oracle_conditions(catlin_plan, catlin_model_ro):
     assert _condition(index, catlin_model_ro, "D-B-CLOSET").point_loads == ()
 
 
-def test_a_stair_ledger_is_a_strip_and_the_stack_reads_a_line_load(catlin_plan, catlin_model_ro):
+def test_the_stack_reads_a_line_load(catlin_plan, catlin_model_ro):
     index = LoadIndex.of(catlin_plan, catlin_model_ro)
     niche = _condition(index, catlin_model_ro, "AO-M-FIRE-NICHE")
-    assert niche.point_loads == () and niche.strips == ("ST-S2A",)
+    assert niche.point_loads == () and niche.strips == ()
     # note §5b: 18' of roof and three floors, D + L governs. Walls above now 265 plf, not the
     # note's 288: gypsum takes its ASCE 7-16 C3.1-1a weight and coatings weigh nothing
     # (plans/starter-cape-catlin-fallout.md, W6-C).

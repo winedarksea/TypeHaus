@@ -63,12 +63,12 @@ MILLWORK = [
         stool_horn=inch(1),
         stool_profile="eased",
         stool_assemblies=("EXT_2X6", "EXT_2X6_BOARD_BATTEN"),
-        # 29 oak treads: ST-M2S (14) and ST-S2A (15, three of them winders). ST-B2M is the
+        # 14 oak treads, all ST-M2S; ST-S2A is a steel kit. ST-B2M is the
         # basement flight and is carpeted, ST-G-SERVICE is the garage's. This scope is also
         # what stamps the resolved treads red oak and the landings `oak-floor-custom` (the 3D and
         # `haus takeoff`'s [stair_treads]); no Stair repeats it.
         tread_material_ref="oak-tread",
-        tread_stairs=("ST-M2S", "ST-S2A"),
+        tread_stairs=("ST-M2S",),
         # Closed risers, 3/4" off 4/4 (notes/stair_riser_basis.md).
         riser_material_ref="oak-riser",
         landing_deck=StairLandingMillwork(

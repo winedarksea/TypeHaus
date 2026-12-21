@@ -409,7 +409,8 @@ def test_the_porch_stair_head_is_graded_against_its_wall_top(catlin_ctx):
     """``ST-SG-PORCH`` springs from ``W-SG-E1``'s top, which no element models."""
     from typehaus.checks.code.mn_residential.stair_guards import wall_top_landing_width
 
-    findings = wall_top_landing_width(catlin_ctx)
+    findings = [f for f in wall_top_landing_width(catlin_ctx)
+                if f.result is not Result.NOT_APPLICABLE]  # the spiral
     assert len(findings) == 1, [f.message for f in findings]
     assert findings[0].result is Result.PASS
     assert "W-SG-E1" in findings[0].message and "45.0\"" in findings[0].message

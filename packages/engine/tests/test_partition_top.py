@@ -38,7 +38,7 @@ from typehaus.takeoff.partition_fasteners import partition_deflection_screw_rows
 _IN = 0.0254
 
 #: Every attic partition — the seven ``ToRoof`` walls the rake used to run to the deck.
-_ATTIC = ("W-A-BA-E", "W-A-BATH-S", "W-A-GC-S", "W-A-HALL-S", "W-A-SN", "W-A-STU-N",
+_ATTIC = ("W-A-BA-E", "W-A-BATH-S", "W-A-HALL-S", "W-A-SN", "W-A-STU-N",
           "W-A-STU-W")
 
 #: Walls that pass :func:`is_interior_partition` and must NOT move: a room inside a room
@@ -136,12 +136,12 @@ def test_a_room_inside_a_room_is_left_alone(catlin_model_ro, tag: str) -> None:
     assert wall.plate_top_z_m is None or wall.plate_top_z_m == pytest.approx(wall.z1_m)
 
 
-@pytest.mark.parametrize("tag", ("W-S-SS2", "W-S-SN3"))
+@pytest.mark.parametrize("tag", ("W-S-SN3",))
 def test_a_wall_something_bears_on_is_not_a_partition(catlin_model_ro, tag: str) -> None:
-    """``ST-S2A.bearing_refs`` holds the first and a ``FloorOpening``'s holds the second.
+    """A ``FloorOpening``'s ``bearing_refs`` holds it.
 
-    Neither is a ``Wall``/``Roof``/``FloorSystem``, which is why the sweep is generic. Lower
-    these two and the stair enclosure and the deck hole's header both lose their support.
+    That is no ``Wall``/``Roof``/``FloorSystem``, which is why the sweep is generic. Lower it
+    and the deck hole's header loses its support.
     """
     refs = bearing_ref_tags(catlin_model_ro.plan)
     assert tag in refs
@@ -256,10 +256,12 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
     # gone; W-S-STE, the tub's west end, runs north-south and crosses FS-ATTIC's y=240"/256".
     # 93 -> 94 (2026-12-19): W-B-CL-E crosses FS-M-STAIR's new joist line at y=268".
     # 94/178 -> 93/175 -> 93/172 (2026-12-21): W-B-CW and W-B-CW3 are gone, then W-B-CW2.
+    # 20/172 -> 28/167 (2026-12-21): FO-A-STAIR runs wall to wall in y, so its trimmer packs
+    # stand over W-S-S2's and W-S-SS1/-SS2's plates where blocked bays were.
     assert counts == {
         "partition top plate, perpendicular framing above": 93,
-        "partition top plate, under a parallel member": 20,
-        "partition top plate, blocking between parallel members": 172,
+        "partition top plate, under a parallel member": 28,
+        "partition top plate, blocking between parallel members": 167,
     }
 
 

@@ -1,5 +1,8 @@
 # Catlin winder geometry and construction
 
+> Catlin has no winder since 2026-12-21: ST-S2A is a spiral (`spiral_stair_basis.md`). This note
+> stays as the basis for the library's winder code, which other houses use.
+
 ST-S2A retains three winders, 36-inch clear entry/departure widths, sixteen 7½-inch
 risers, and twelve 10-inch straight goings on three 1¾ × 11⅞-inch LSL stringers.
 The east and north bearing faces stay in place. Since 2026-10-09 the winders are

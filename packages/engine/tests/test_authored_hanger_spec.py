@@ -16,6 +16,9 @@ _SPECS = {("BM-M-HALL", "FS-S-EAST"): "IUS2.37/11.88",
           ("BM-M-HALL", "FS-S-WEST"): "THA422",
           ("BM-S-HALL", "FS-ATTIC"): "IUS2.37/11.88",
           ("BM-S-BATH-E", "FS-ATTIC"): "IUS2.37/11.88",
+          ("BM-S-GALLERY", "FS-ATTIC"): "IUS2.37/11.88",
+          ("BM-S-GALLERY", "FS-A-NOOK"): "IUS2.37/11.88",
+          ("BM-S-NOOK-E", "FS-A-NOOK"): "IUS2.37/11.88",
           ("BM-SG-LDGW", "FS-SG-PORCH"): "LUS210SS",
           ("BM-SG-LDGE", "FS-SG-PORCH"): "LUS210SS"}
 
@@ -33,8 +36,9 @@ def test_every_hung_end_of_a_spec_joint_takes_the_authored_part(catlin_model_ro)
                    for c in hung_connections(catlin_model_ro, CONFIG.hanger_detection)
                    if _takes_the_spec(c))
     for pair, part in _SPECS.items():
-        expected = hung[pair]
-        assert expected > 0, pair
+        # Two floors may hang in one beam on one part (BM-S-GALLERY): the rows sum over them.
+        expected = sum(hung[p] for p, q in _SPECS.items() if p[0] == pair[0] and q == part)
+        assert hung[pair] > 0, pair
         rows = [row for row in hardware_takeoff(catlin_model_ro, CONFIG)
                 if row["part_number"] == part and pair[0] in str(row.get("basis", ""))]
         assert all(row["scope"] == "hung framing" for row in rows), "the spec billed itself"

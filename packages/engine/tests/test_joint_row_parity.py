@@ -59,7 +59,6 @@ def test_every_derived_joint_is_billed_exactly_once(catlin_model_ro, role: str) 
 _WITNESSED_ELSEWHERE = {
     "stair_stringer_connector":
         "test_hung_detection.py::test_a_deck_joist_carries_a_stringer_head_and_nothing_else",
-    "beam_hold_down": "test_uplift_takeoff.py::test_a_bare_beam_on_a_wood_post_is_strapped",
     # The house's ridge bears since 2026-11-10; these two are the hung seat's.
     "sloped_joist_hanger":
         "test_hardware_takeoff.py::test_the_hung_swap_back_hangs_every_rafter_off_the_ridge_beam",
@@ -124,7 +123,8 @@ def test_the_joint_counts_are_the_ones_the_house_is_known_to_have(catlin_model_r
     # 82 -> 34 on 2026-11-10: the bearing ridge. RF-HOUSE's 38 eave ties became H8s (below)
     # and the 10 along the ridge went to plate screws, which are a run and not a joint.
     assert joints["hurricane_tie"] == 34
-    assert joints["ijoist_roof_tie"] == 76
+    # 76 -> 80 on 2026-12-21: the hoist's added rafter line, both slopes.
+    assert joints["ijoist_roof_tie"] == 80
     # 137 -> 136 in 2026-09: the main-storey sill run over the sunken garden (y = -11 3/4")
     # spans axis to axis of the court's side walls, 20'-0" -> 18'-0" with the 17'-0" court.
     # At a 4' pitch, fencepost: floor(20/4)+1 = 6 became floor(18/4)+1 = 5.
@@ -154,7 +154,7 @@ def test_the_joint_counts_are_the_ones_the_house_is_known_to_have(catlin_model_r
     assert joints["sloped_joist_hanger"] == 0
     assert joints["stair_stringer_connector"] == 0
     assert joints["ridge_tie_strap"] == 0
-    assert joints["ridge_plate_strap"] == 19
+    assert joints["ridge_plate_strap"] == 20  # the hoist's added line, 2026-12-21
     # 40 -> 6 on 2026-10-09: derived STHDs only at exterior foundation corners. The house's
     # NE corner stands down for its authored braced-panel STHDs. 6 -> 3 on 2026-11-20: the
     # garage's three corners have no plumb Figure 1 entry, so the house rule places none.

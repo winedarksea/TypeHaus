@@ -53,4 +53,4 @@ def test_a_landing_edge_without_its_nosing_fails(catlin_model_ro):
 def test_catlin_stairheads_have_36_inches(catlin_model_ro):
     findings = stair_head_landing(check_context(model=catlin_model_ro))
     passed = {f.message.split()[0] for f in findings if f.result is Result.PASS}
-    assert passed == {"ST-B2M", "ST-M2S", "ST-S2A"}, [f.message for f in findings]
+    assert passed == {"ST-B2M", "ST-M2S"}, [f.message for f in findings]
