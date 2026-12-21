@@ -82,8 +82,8 @@ ERV_DUCTS = [
     DuctRun(uid="XG905K8SMV", system=_SUP, tag="DU-B-ERV-PRIMARY", diameter=inch(4), material="galvanized",
             design_cfm=27.0,
             path=(pt(inch(152), inch(250)), pt(inch(152), inch(240)), pt(inch(420), inch(240)),
-                  pt(inch(420), inch(250.5)), pt(inch(420), inch(250.5)), pt(inch(420), inch(200)),
-                  pt(inch(420), inch(200))),
+                  pt(inch(420), inch(250.5)), pt(inch(420), inch(250.5)), pt(inch(420), inch(161.75)),
+                  pt(inch(420), inch(161.75))),
             elevations=(inch(90), inch(90), inch(90), inch(90), inch(209), inch(209), inch(215))),
     # ---- stale air ------------------------------------------------------------------------
     DuctRun(uid="W9D9HAFTXA", system=_RET, tag="DU-B-ERV-RET", diameter=inch(6),
@@ -219,8 +219,8 @@ ERV_REGISTERS_UPPER = [
                  wall_ref="W-211N", face="left", distance_from_start=inch(7),
                  normal_gap=inch(0), rotation_offset=deg(0)))),
     Register(uid="EXE88Y2DXM", kind=_SUP, tag="REG-U-ERV-PRIMARY", room="RM-Primary",
-             position=pt(inch(420), inch(200)), rotation=deg(90), duct_ref="DU-B-ERV-PRIMARY",
-             design_cfm=27.0, type_ref=_DIFFUSER, mount=_FLOOR),
+             position=pt(inch(420), inch(161.75)), rotation=deg(0), duct_ref="DU-B-ERV-PRIMARY",
+             design_cfm=27.0, type_ref="REG-T-ERV-SUP-FLOOR-4X4", mount=_FLOOR),
     Register(uid="Y2AXT86B6V", kind=_EXH, tag="REG-U-ERV-BATH2", room="RM-Bath2", duct_ref="DU-B-ERV-RET-BATH2",
              design_cfm=27.0, type_ref=_WALL_EXH, mount=_HIGH, location=Location(attachment=WallAttachment(
                  wall_ref="W-250N", face="right", distance_from_start=inch(24),

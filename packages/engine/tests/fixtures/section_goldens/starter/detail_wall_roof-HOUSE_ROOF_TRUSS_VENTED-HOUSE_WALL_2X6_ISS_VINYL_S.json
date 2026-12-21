@@ -395,7 +395,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1122,7 +1122,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1235,7 +1235,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1292,7 +1292,7 @@
       "layer": "A-WALL-PATT",
       "uid": "XBT0MMXD86",
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1349,7 +1349,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1406,7 +1406,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1463,7 +1463,7 @@
       "layer": "A-WALL-PATT",
       "uid": "XBT0MMXD86",
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1520,7 +1520,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-soffit-vented",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1577,7 +1577,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1634,7 +1634,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1691,7 +1691,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -2846,7 +2846,7 @@
       "layer": "A-DETL-CMPT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "paper",

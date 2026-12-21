@@ -23,6 +23,7 @@ from typehaus import (
                       inch,
 )
 from typehaus.library import STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES
+from typehaus.library.placeables import SHOWER_60X32, VANITY_48_SINGLE
 from typehaus.library.hvac import ALL_VENTILATION_EQUIPMENT_TYPES
 from typehaus.library.hvac_gas import (
                       GAS_EQUIPMENT_TYPES,
@@ -34,13 +35,14 @@ from typehaus.library.hvac_gas import (
 _CURTAIN = {
     "FX-TUBSHOWER-60": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57)),
     "FX-SHOWER-36": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(33)),
+    "FX-SHOWER-60X32": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57)),
 }
 # The sink and dishwasher are the kitchen's hot outlets (2012 IECC R403.4.2 item 3).
 _KITCHEN = {"FX-KITCHEN-SINK-33", "APPL-DISHWASHER"}
 FIXTURE_TYPES = tuple(
     t.model_copy(update={"shower_enclosure": _CURTAIN[t.tag]}) if t.tag in _CURTAIN
     else t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
-    for t in STARTER_FIXTURE_TYPES)
+    for t in (*STARTER_FIXTURE_TYPES, SHOWER_60X32, VANITY_48_SINGLE))
 
 # Broan Sahale BKSH130 (notes/starter_basis.md §8): HVI 250 cfm high / 150 normal on 7 in.
 # round at 1.5 / 5.0 sones; 250 is under Table 501.4.1's 517 cfm makeup threshold.
@@ -255,6 +257,15 @@ RETURN_AND_ERV_TYPES = (
                  ventilation_terminal=True, static_loss_pa_at_cfm=_GRILLE_PA,
                  neck=TerminalNeck(section="rectangular", width=inch(10), height=inch(2.25),
                                    depth=inch(4), part="2 1/4x10x4 straight floor boot"),
+                 source=_STOCK, ports=(_air("supply", Service.SUPPLY_AIR),)),
+    # The primary's fresh air, in the 416-432 bay of the 12" strip north of BM-FLUSH, where a
+    # 10" boot would cross a joist.
+    RegisterType(tag="REG-T-ERV-SUP-FLOOR-4X4", name="ERV fresh-air floor diffuser, 4 x 4, on a 4 in. round boot",
+                 face_style="rectangular_grille", face_opening=(inch(4), inch(4)),
+                 footprint=(inch(6), inch(6)), height=inch(1), plan_symbol="register",
+                 ventilation_terminal=True, static_loss_pa_at_cfm=_GRILLE_PA,
+                 neck=TerminalNeck(section="round", width=inch(4), height=inch(4),
+                                   depth=inch(4), part="4 in. round straight floor boot"),
                  source=_STOCK, ports=(_air("supply", Service.SUPPLY_AIR),)),
     RegisterType(tag="REG-T-ERV-EXH-WALL-2X10", name="ERV stale-air wall grille, 2 1/4 x 10, on a 4 in. boot",
                  face_opening=(inch(10), inch(2.25)), face_style="rectangular_grille",

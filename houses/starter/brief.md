@@ -14,7 +14,8 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
     toward an assumed garage;
   - upper: two child rooms in the west corners, closets back to back; a shared tub bath; a
     study with a door; the primary with a framed walk-in and a private 3/4 bath entered
-    through it; linen at the landing;
+    through it (the walk-in's wall sits on y=14', not over BM-FLUSH at y=13', so the
+    primary's ducts can reach it); linen at the landing;
   - basement: unfinished mechanical, with an egress window (Minn. R. 1309.0310).
 - **Climate:** Minnesota, zone 6/7. Pg 50 psf; V_ult 115 mph, Exposure B, Risk Category II.
 - **Envelope targets** (`preferences.toml`):

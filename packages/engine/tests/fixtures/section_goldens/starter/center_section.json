@@ -905,7 +905,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -1549,7 +1549,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -2309,7 +2309,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -2698,7 +2698,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -3066,7 +3066,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -3696,7 +3696,7 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "XJ9QG3786W",
-      "tag": "W-216/room-paint-b",
+      "tag": "W-216/room-paint-b-tee-0",
       "material": "latex-paint"
     },
     {
@@ -6859,62 +6859,62 @@
         ],
         [
           432.9614000000001,
-          -11.240312500000002
+          -11.66015625
         ],
         [
           432.9614000000001,
-          -11.125000000000002
+          -10.875
         ],
         [
-          432.9387248750001,
-          -11.125000000000002
-        ],
-        [
-          432.93750000000006,
-          -11.125000000000002
+          432.94500609375007,
+          -10.875
         ],
         [
           432.93750000000006,
-          -13.282362625000001
+          -10.875
+        ],
+        [
+          432.93750000000006,
+          -12.60623765625
         ],
         [
           432.93750000000006,
           -13.3989
         ],
         [
-          433.3386315000001,
-          -13.3989
-        ],
-        [
-          433.36030000000005,
+          433.22751437500006,
           -13.3989
         ],
         [
           433.36030000000005,
-          -12.901849875
+          -13.3989
+        ],
+        [
+          433.36030000000005,
+          -13.039537343750002
         ],
         [
           433.36030000000005,
           -12.875000000000002
         ],
         [
-          433.3376248750001,
-          -12.875000000000002
-        ],
-        [
-          433.3364000000001,
+          433.34390609375004,
           -12.875000000000002
         ],
         [
           433.3364000000001,
-          -13.349375
+          -12.875000000000002
+        ],
+        [
+          433.3364000000001,
+          -13.21796875
         ],
         [
           433.3364000000001,
           -13.375
         ],
         [
-          432.9806187500001,
+          433.07917343750006,
           -13.375
         ]
       ],
@@ -6931,79 +6931,35 @@
       "points": [
         [
           -0.9613999999999995,
-          -13.374998847705015
-        ],
-        [
-          -0.9613999999999995,
-          -11.125000000000002
-        ],
-        [
-          -0.9374999999999996,
-          -11.125000000000002
-        ],
-        [
-          -0.9374999999999996,
-          -13.3989
-        ],
-        [
-          -1.3602999999999994,
-          -13.3989
-        ],
-        [
-          -1.3602999999999994,
-          -12.875000000000002
-        ],
-        [
-          -1.3363999999999994,
-          -12.875000000000002
-        ],
-        [
-          -1.3363999999999994,
-          -13.375
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "W104AAAAAA-trim-w-104-base-s1-1",
-      "tag": "TRIM-W-104-BASE-S1-2"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -0.9613999999999995,
           -13.375
         ],
         [
           -0.9613999999999995,
-          -11.12500005905512
+          -10.875000082020998
         ],
         [
-          -0.9375000006272961,
-          -11.125000000000002
+          -0.9375000007841202,
+          -10.875
         ],
         [
           -0.9374999999999996,
-          -13.398899940317586
+          -13.398899917194884
         ],
         [
-          -1.3602999889028864,
+          -1.3602999861286083,
           -13.3989
         ],
         [
           -1.3602999999999994,
-          -12.875000013750658
+          -12.87500001718832
         ],
         [
-          -1.336400000627296,
+          -1.3364000007841201,
           -12.875000000000002
         ],
         [
           -1.3363999999999994,
-          -13.374999986876642
+          -13.374999983595801
         ]
       ],
       "layer": "S-FNDN",
@@ -24983,7 +24939,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25152,7 +25108,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25321,7 +25277,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25434,7 +25390,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25491,7 +25447,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25548,7 +25504,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25605,7 +25561,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25662,7 +25618,7 @@
       "layer": "A-WALL-PATT",
       "uid": "XBT0MMXD86",
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25719,7 +25675,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-soffit-vented",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25832,7 +25788,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25889,7 +25845,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -25946,7 +25902,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -26003,7 +25959,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -26060,7 +26016,7 @@
       "layer": "A-WALL-PATT",
       "uid": "XBT0MMXD86",
       "material": "aluminum-coil-prefinished",
-      "fill": "#f2f0ea"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",
@@ -26117,7 +26073,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "vinyl-soffit-vented",
-      "fill": "#f2f2ee"
+      "fill": "#f6f5f2"
     },
     {
       "space": "model",

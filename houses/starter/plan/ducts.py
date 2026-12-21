@@ -149,6 +149,8 @@ DUCT_STANDARD = [
                         fabricated=True, source="straight 6 in. floor boot, stock"),
             DuctPartRow(kind="boot", size="4in", branch="10x2.25", entry="straight",
                         fabricated=True, source="straight 4 in. floor boot, stock"),
+            DuctPartRow(kind="boot", size="4in", branch="4x4", entry="straight",
+                        fabricated=True, source="straight 4 in. round floor boot, stock"),
             DuctPartRow(kind="boot", size="3in", branch="6x2.25", entry="straight",
                         fabricated=True, source="3 in. stack head to a 6 x 2 1/4 grille, stock"),
         ),
@@ -234,12 +236,12 @@ DUCTS_BASEMENT = [
             path=(pt(inch(232), inch(100)), pt(inch(232), inch(62)), pt(inch(232), inch(62))),
             elevations=(inch(79.625), inch(79.625), inch(101))),
     # The primary: 6" off the trunk, under BM-MAIN, east to SF-M-PRI-CHASE, up it, then south
-    # in FS-UPPER's 400-416 bay to a floor register.
+    # in FS-UPPER's 400-416 bay to a floor register in the strip between BM-FLUSH and W-253.
     DuctRun(uid="VAZ3VCNCRB", system=_SUP, tag="DU-B-SUP-PRIMARY", diameter=inch(6),
             material="galvanized",
             path=(pt(inch(360), inch(100)), pt(inch(360), inch(134)), pt(inch(360), inch(140)),
                   pt(inch(360), inch(250.5)), pt(inch(408), inch(250.5)), pt(inch(408), inch(250.5)),
-                  pt(inch(408), inch(225)), pt(inch(408), inch(225))),
+                  pt(inch(408), inch(161.75)), pt(inch(408), inch(161.75))),
             elevations=(inch(82), inch(82), inch(76), inch(76), inch(76), inch(209), inch(209),
                         inch(215))),
     # ---- furnace return -------------------------------------------------------------------
@@ -434,6 +436,6 @@ REGISTERS_UPPER = [
                  wall_ref="W-211N", face="left", distance_from_start=inch(24.75),
                  normal_gap=inch(0), rotation_offset=deg(0)))),
     Register(uid="1HGZ3VD60W", kind=_SUP, tag="REG-U-SUP-PRIMARY", room="RM-Primary",
-             position=pt(inch(408), inch(225)), duct_ref="DU-B-SUP-PRIMARY", rotation=deg(90),
+             position=pt(inch(408), inch(161.75)), duct_ref="DU-B-SUP-PRIMARY", rotation=deg(0),
              design_cfm=110.0, type_ref="REG-T-SUP-FLOOR-4X10", mount=_FLOOR),
 ]

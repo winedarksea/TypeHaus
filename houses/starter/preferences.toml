@@ -27,6 +27,9 @@ system = "imperial"
 # 3" drain (3 1/2" OD) through a plate or subfloor without a drawing. A riser ON a member
 # still FAILs at any size (mep.riser_through_deck).
 max_undrawn_deck_hole_in = 4.0
+# The worst honest route: DU-B-SUP-PRIMARY rises in SF-M-PRI-CHASE, north of BM-FLUSH, and
+# doubles back south over it to the register strip at y=14' (2.78). No shorter route reaches it.
+max_run_developed_over_straight = 2.8
 
 [mep.illuminance_lux]
 # The basement is unfinished mechanical (brief.md), not a workshop: the engine's mechanical

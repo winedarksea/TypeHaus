@@ -112,6 +112,12 @@ SHOWER = FixtureType(
     plan_symbol="shower", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
 )
+# A 60 x 32 alcove pan (end drain) for a walk-in shower; opt-in, not in STARTER_FIXTURE_TYPES.
+SHOWER_60X32 = FixtureType(
+    tag="FX-SHOWER-60X32", name="Alcove shower, 60 x 32", footprint=(ft(5), ft(2, 8)),
+    height=ft(7), plan_symbol="shower", source=REFERENCE, basin=False,
+    needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+)
 # A drop-in sink's bowls hang below its deck, so the mount elevation puts that deck at the
 # standard 36" counter height rather than leaving the fixture sitting on the floor. The
 # ``kitchen-sink`` symbol puts its deck at half the type's height — 9" of bowl below, 9" of

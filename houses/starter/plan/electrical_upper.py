@@ -102,9 +102,6 @@ UPPER_DEVICES = [
     ElectricalDevice(uid="X25NVPB8PC", tag="ED-Primary-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.25), inch(79.75)),
                      room="RM-Primary", circuit="CKT-LIGHTS", controlled_by=("ED-Primary-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
-    ElectricalDevice(uid="MCT383SZWP", tag="ED-Primary-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(372.5), inch(195.5)),
-                     room="RM-Primary", circuit="CKT-LIGHTS", controlled_by=("ED-Primary-SW1",),
-                     mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="GT0G0CG4BV", tag="ED-Primary-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Primary", circuit="CKT-LIGHTS",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
                      location=Location(attachment=WallAttachment(
@@ -118,12 +115,12 @@ UPPER_DEVICES = [
     ElectricalDevice(uid="WJSH7SP8YG", tag="ED-Primary-RC2", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Primary", circuit="CKT-RECEPT-3",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-252", face="right", distance_from_start=inch(9),
+                         wall_ref="W-253", face="right", distance_from_start=inch(12),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="0Y701TK30M", tag="ED-Primary-RC3", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Primary", circuit="CKT-RECEPT-3",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-253", face="right", distance_from_start=inch(97),
+                         wall_ref="W-253", face="right", distance_from_start=inch(83),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="PT8YQ2FNS7", tag="ED-Primary-RC4", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Primary", circuit="CKT-RECEPT-3",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
@@ -188,17 +185,27 @@ UPPER_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-224M", face="left", distance_from_start=inch(50),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
-    ElectricalDevice(uid="SGTTA56YBC", tag="ED-Bath3-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN4-WET", position=pt(inch(282), inch(253.25)),
+    ElectricalDevice(uid="SGTTA56YBC", tag="ED-Bath3-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN4-WET", position=pt(inch(294.5), inch(253.25)),
                      room="RM-Bath3", circuit="CKT-LIGHTS", controlled_by=("ED-Bath3-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="AS05Q9RC1H", tag="ED-Bath3-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Bath3", circuit="CKT-LIGHTS",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-252N", face="left", distance_from_start=inch(48),
+                         wall_ref="W-252", face="left", distance_from_start=inch(45),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="9C0V0J949B", tag="ED-Bath3-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-GFCI", room="RM-Bath3", circuit="CKT-BATH",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-255", face="right", distance_from_start=inch(38),
+                         wall_ref="W-255", face="right", distance_from_start=inch(30),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
+    # The WIC: one wafer on its centreline, clear of both rods' storage (410.16), switched
+    # from the bedroom at D-208's latch.
+    ElectricalDevice(uid="JR3ZMDNG5D", tag="ED-WIC-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(385), inch(238)),
+                     room="RM-WIC", circuit="CKT-LIGHTS", controlled_by=("ED-WIC-SW1",),
+                     mount=Mount(kind=MountKind.CEILING)),
+    ElectricalDevice(uid="AXRB00D46R", tag="ED-WIC-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Primary", circuit="CKT-LIGHTS",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-253", face="right", distance_from_start=inch(67),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 ]

@@ -27,7 +27,7 @@ FO-UP-STAIR bears on W-140/-140M/-140E and the bearing line W-111..W-113.
 | Kitchen + dining | 397 | 36.0 (31.8) | 18.0 (15.9) |
 | Child S / Child N | 117 | 19.0 (9.4) | 9.5 (4.7) |
 | Study | 73 | 9.0 (5.8) | 4.5 (2.9) |
-| Primary | 244 | 28.0 (19.5) | 14.0 (9.8) |
+| Primary | 191 | 28.0 (15.3) | 14.0 (7.6) |
 
 **Ceilings (R305, 7'-0").** Main rooms clear 7'-11 7/8" under FS-UPPER (8'-0 1/2" where
 the deck has no soffit); upper rooms 8'-1 3/8" over the datum: plate 97 7/8" less 1/2" board.
@@ -61,6 +61,12 @@ June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 
   ~26'-2" facing the kitchen, ~5' clear of the open door.
 - *Shower and WC.* Three baths; Bath 2's tub and Bath 3's shower stack on the W-131/W-255 chase,
   and Bath 1 on the main floor serves the flex room.
+- *Primary suite.* Bath 3 is 7'-6 1/2" x 8'-9 3/4" (66 sf): a 60 x 32 curtain shower across the north
+  wall, closed by a 32" stub (W-256) with a towel niche under WIN-210, the WC on W-255 and a 48"
+  vanity on W-224E. Shower + WC + 48" in a row on the 105 3/4" wet wall misses UPC 402.5 by
+  2 1/4", so the vanity takes the south wall. The WIC (81 sf, rods both long sides, a nook over
+  the well's east end) is entered by D-208 on W-253. W-253 sits on y=14', not y=13': BM-FLUSH
+  is there, and the primary's ducts cannot cross it, so its two registers take the 12" strip.
 - *Sleeping child and noise.* Child N sits over the flex room, not the kitchen; the dishwasher
   is under the baths; the blower is in the basement. Bedroom-to-noisy walls are batt (§13).
 
@@ -135,7 +141,7 @@ next spacing row up: 30' for the 26' lines, 40' for the 36' lines):
 | Line | Main req / provided (ft) | Upper req / provided (ft) |
 |---|---|---|
 | S (W-101) | 8.48 / 22.36 | 3.66 / 23.29 |
-| N (W-103) | 8.48 / 29.83 | 3.66 / 30.42 |
+| N (W-103) | 8.48 / 29.83 | 3.66 / 29.58 |
 | E (W-102) | 10.90 / 20.56 | 4.65 / 23.50 |
 | W (W-104) | 10.90 / 21.50 | 4.65 / 21.00 |
 
@@ -185,8 +191,13 @@ spacing) is 8.8 / 11.7 main and 4.4 / 6.0 upper. Both agree within the row round
 - **Primary riser (chase):** no stacked wall lines up from the basement to the primary. So it
   takes one 2x2-framed corner chase, `SF-M-PRI-CHASE`, beside the fridge on W-102 (x 33'-6" to
   35'-5", y 20'-4" to 21'-5"). It carries the 6" furnace supply and the 4" ERV feed, through
-  `FO-M-PRI-CHASE`, which is fireblocked at FS-MAIN. Both turn in FS-UPPER's 400-416 bay to floor
-  registers, so there is no hole in the upper deck.
+  `FO-M-PRI-CHASE`, which is fireblocked at FS-MAIN. They turn south in FS-UPPER's 400-416
+  (supply) and 416-432 (ERV) bays, under the WIC, to floor registers in the 12" strip between
+  BM-FLUSH (y=13') and W-253 (y=14'), so there is no hole in the upper deck. Both lie long side
+  along x: the 4 x 10 at (408, 161 3/4); the ERV a 4 x 4 on a 4" round boot at (420, 161 3/4),
+  since a 10" boot in the 416-432 bay would cross joist 416. The supply develops 2.78x its
+  straight line (north to the chase, back south over the beam): the house's
+  `max_run_developed_over_straight` is 2.8 for it.
 - **Returns:** the living room has a 12 x 14 drop (450 cfm) and a 14 x 8 connector into the head
   of a 16 x 8 trunk on x=11'-4". That trunk takes the CHS/study wall-stack collars on its top
   face, then runs east and north into `EQ-B-RET-BOX`. Child N (70) and the flex room (80) share a
@@ -236,6 +247,12 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
 - **Kitchen sink.** It drops through the cabinet floor 9" from its drain point, so the
   drain reaches within the 12" `fixture_drain_reach` allows. Its vent leaves the tee at 45°
   into W-131.
+- **Bath 3.** The shower's end drain is at (262, 290), in the 256-272 bay; its arm and vent
+  land at y=286 as before. The WC drains at y=255. The vanity copies the kitchen sink: the arm
+  runs in the base to a tee at (266, 203), drops through the cabinet floor, runs north in the
+  256-272 bay and west through joist 256 onto the collector at y=230. Its vent rises in
+  W-224E (VR-RADON fills W-255's south end), through the plates, and ties into VR-STACK just
+  over the ceiling. Its `wall_ref` is W-255, the wet wall its drain and vent land on.
 - **Laundry drain.** The washer takes a 2" standpipe (UPC 804.1: 24" over its trap) in a
   recessed box in W-101. The drain drops through the slab and runs east under it onto the
   building drain (PR-M-WASH-DRAIN).
@@ -280,6 +297,8 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
     basement declares its services exposed.
   - They then run as two lines either side of the wet wall.
   - The upper floor is fed by a 3/4" riser pair in W-131's 294-306 bay.
+  - Bath 3's pair runs south in the 256-272 bay to y=206; the shower valve and WC stop come
+    off it into W-255, and the vanity's stubs rise in its base (hot on the left).
   - There are 1/2" stubs to 19 fixture connections, with a stop at each (606.5).
 - **Insulation.** The kitchen sink's and DW's 1/2" hot lines are insulated R-3
   (`mep.pipe_insulation`).
@@ -352,7 +371,8 @@ engine's mechanical figure, overriding UTILITY's 500 lx workshop default in `pre
 Kitchen: three columns at x 279 / 337 3/4 / 396 1/2" by six rows at 50" (y 31..281), half a
 pitch off each wall; the pendant replaces the can over the table, and none stands over the
 fridge. Study: a 2 x 2 on its quarter points. Every other room: one 6" wafer at its centre
-(the primary adds one in its dresser alcove); baths take the wet-listed 4" can. Basement shop
+(the WIC's is on its centreline, clear of both rods' storage, NEC 410.16, switched from the
+bedroom at D-208's latch); baths take the wet-listed 4" can. Basement shop
 lights sit in the bays clear of every duct within 24" below the deck
 (`advisory.luminaire_placement`), one beside the furnace for the water heater. Connected
 lighting load 1,028 VA on CKT-LIGHTS (15 A, 1,800 VA; x 1.25 = 1,285).
@@ -369,14 +389,14 @@ NGC 2012051). JM's guide prints 38 for the same build from NAIMA data, but cites
 NAIMA's own Intertek tests and NRC IR-761's Type X rows read 33-34, so 38 is not used. With
 resilient channel the same wall would reach 47.
 
-It goes on the four doorless bedroom/noisy walls `advisory.acoustic_adjacency` finds:
+It goes on the doorless bedroom/noisy walls `advisory.acoustic_adjacency` finds (W-252, Bath 3 |
+WIC, keeps its batt as a buffer; no bath wall faces a bedroom now):
 
 | Wall | Between |
 |---|---|
 | W-110 | Flex and living; the bearing line, 2x4 is ample for one floor, R602.3(5) |
 | W-121 | Flex and kitchen |
 | W-230 | The child rooms' closet wall |
-| W-252 | Bath 3 and primary |
 
 Solid-core leaves (DT-INT-SWING30-SC / 32-SC) hang on the flex, bedroom, study and bath doors.
 Upper bedrooms, office and hall are carpet and pad.

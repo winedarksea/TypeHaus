@@ -60,14 +60,17 @@ UPPER_PLACEABLES = [
             position=pt(inch(229), inch(250)), rotation=deg(-90), wall_ref="W-255"),
     Fixture(uid="F3YZ2Q0AE0", tag="FX-Bath2-LAV", type_ref="FX-LAV-24", room="RM-Bath2",
             position=pt(inch(233), inch(222)), rotation=deg(-90), wall_ref="W-255"),
-    # Bath 3 (the primary's), the other face of the wet wall.
-    Fixture(uid="CHXBAYH36N", tag="FX-Bath3-SHOWER", type_ref="FX-SHOWER-36", room="RM-Bath3",
-            position=pt(inch(267.5), inch(288)), rotation=deg(0), wall_ref="W-255",
-            drain_position=pt(inch(267.5), inch(288))),
+    # Bath 3 (the primary's): a 60x32 shower across the north end and the WC on the wet wall,
+    # the 48" vanity backed on W-224E (shower + WC + 48" in a row misses UPC 402.5). Its
+    # drain and vent land on W-255's collector and VR-STACK, so W-255 is its wet wall.
+    Fixture(uid="CHXBAYH36N", tag="FX-Bath3-SHOWER", type_ref="FX-SHOWER-60X32", room="RM-Bath3",
+            position=pt(inch(279.25), inch(290)), rotation=deg(0), wall_ref="W-255",
+            drain_position=pt(inch(262), inch(290))),
     Fixture(uid="YVDQCS5HTS", tag="FX-Bath3-WC", type_ref="FX-TOILET-STD", room="RM-Bath3",
-            position=pt(inch(263), inch(222)), rotation=deg(90), wall_ref="W-255"),
-    Fixture(uid="XFK3F59R1E", tag="FX-Bath3-LAV", type_ref="FX-LAV-24", room="RM-Bath3",
-            position=pt(inch(259), inch(252)), rotation=deg(90), wall_ref="W-255"),
+            position=pt(inch(263), inch(255)), rotation=deg(90), wall_ref="W-255"),
+    Fixture(uid="XFK3F59R1E", tag="FX-Bath3-LAV", type_ref="FX-VANITY-48-SINGLE", room="RM-Bath3",
+            position=pt(inch(273.25), inch(210.75)), rotation=deg(180), wall_ref="W-255",
+            drain_position=pt(inch(273.25), inch(205))),
     # The bedrooms: no headboard on a shared bedroom wall.
     Furniture(uid="WS85N7MMV6", tag="FU-Child-S-BED", type_ref="FURN-BED-TWIN", room="RM-Child-S",
               position=pt(inch(94), inch(85)), rotation=deg(-90)),
@@ -82,5 +85,5 @@ UPPER_PLACEABLES = [
     Furniture(uid="7QY30PA275", tag="FU-Primary-BED", type_ref="FURN-QUEEN-BED", room="RM-Primary",
               position=pt(inch(290.5), inch(54)), rotation=deg(90)),
     Furniture(uid="8EWPYP128A", tag="FU-Primary-DRESSER", type_ref="FURN-DRESSER-60", room="RM-Primary",
-              position=pt(inch(416), inch(160)), rotation=deg(-90)),
+              position=pt(inch(416), inch(126)), rotation=deg(-90)),
 ]
