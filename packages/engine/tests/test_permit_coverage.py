@@ -175,7 +175,10 @@ def test_every_code_finding_carries_a_citation(profile, starter_dir) -> None:
 # and airspace; ties beyond the IRC tie table) read N/A on the LP court face, so catlin no longer
 # answers them by engineering (`veneer_anchor/W-B-BRICK` is in variant `court-face-brick` only)
 # and they fall back into this lane as the profile's own non-blocking items.
-MAX_NON_BLOCKING_ITEMS = {"mn-2020": 32}
+#
+# RAISED 32 -> 33 on 2026-12-20 (decision 174): "Fill under floor slabs". R506.2.1 past 24" is
+# itself an approval the building official gives on the submitted set, so it cannot gate it.
+MAX_NON_BLOCKING_ITEMS = {"mn-2020": 33}
 
 # The engineered lines are counted separately, and the split is not bookkeeping — the two
 # lanes have different exit conditions. A staging item leaves its lane when *this engine*

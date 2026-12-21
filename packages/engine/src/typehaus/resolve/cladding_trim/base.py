@@ -33,7 +33,7 @@ def base_trim_spans(model):
     entries = list(kit_faces(model, TrimCondition.BASE))
     faces = [face for face, _ in entries]
     for face, key in entries:
-        if covered_below(face, faces):
+        if face.on_roof() or covered_below(face, faces):
             continue
         cuts = [(a, b) for opening, a, b in face.openings(model)
                 if face.wall.base_ref_z_m + opening.sill_m < face.z0 + _DOOR_REACH_M]

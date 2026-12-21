@@ -176,6 +176,7 @@
     "attic_access_block": 13412467,
     "backfill_cap": 5521454,
     "backfill_native": 7559488,
+    "backfill_stone": 10393996,
     "backflow_preventer": 12096583,
     "barge_rafter": 9200184,
     "beam": 10384711,
@@ -430,6 +431,7 @@
     "attic_access_block": 13412467,
     "backfill_cap": 5521454,
     "backfill_native": 7559488,
+    "backfill_stone": 10393996,
     "backflow_preventer": 12096583,
     "barge_rafter": 9200184,
     "beam": 10384711,
@@ -642,6 +644,9 @@
       "earth"
     ],
     "backfill_native": [
+      "earth"
+    ],
+    "backfill_stone": [
       "earth"
     ],
     "backflow_preventer": [
@@ -1020,6 +1025,7 @@
     "attic_access_block": "framing",
     "backfill_cap": "earth",
     "backfill_native": "earth",
+    "backfill_stone": "earth",
     "backflow_preventer": "plumbing",
     "beam": "framing",
     "beam_cap": "siding",

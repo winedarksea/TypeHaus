@@ -38,6 +38,7 @@ from typehaus.checks.structural.published import (
 from typehaus.engineering.registry import records_of
 from typehaus.engineering.snow_drift import drift_reach
 from typehaus.findings import Finding, Result
+from typehaus.resolve.step_drift import drift_on
 
 CID = "structural.truss_reactions"
 
@@ -215,6 +216,10 @@ def _reaction_drift(ctx: CheckContext, roof, row) -> str | None:
                     f"declares {ground:g} psf")
     structural = getattr(ctx.preferences, "structural", None)
     design = getattr(structural, "roof_beam_snow_psf", None)
+    if not row.drift_psf and (step := drift_on(ctx.model, roof.tag)) is not None:
+        return (f"{step.upper}'s step drift ({step.peak_psf:.0f} psf at the wall, "
+                f"{step.width_ft:.1f}' wide, ASCE 7-16 7.7.1) lands on {roof.tag} and the row "
+                f"states no drift surcharge")
     if design is None or row.drift_psf:
         return None
     reach = drift_reach(ctx.model, ctx.preferences, records_of(ctx), roof)

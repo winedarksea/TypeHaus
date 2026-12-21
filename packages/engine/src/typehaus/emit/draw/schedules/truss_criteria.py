@@ -18,11 +18,11 @@ from typing import Any
 
 from typehaus.emit.draw.structural_common import (
     feet_inches,
-    flat_roof_snow_psf,
-    roof_snow_thermal_factor,
     truss_heel_note,
 )
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
+from typehaus.resolve.step_drift import drift_on
 from typehaus.wind import wind_basis
 
 _FT = 0.3048
@@ -125,6 +125,14 @@ def _roof(ctx: Any, model: ResolvedModel, roof: Any, preferences: object) -> lis
     if drifts and any(v > 0.0 for v in surcharge.values()):
         out.append("  DRIFT      ASCE 7-16 7.7 STEP DRIFT ADDED TO FLAT-ROOF SNOW, "
                    f"{drifts[0].peak_psf:.1f} PSF PEAK AT THE HOUSE WALL; AT THE TRUSSES: "
+                   + ", ".join(f"{k} {v:.1f}" for k, v in surcharge.items() if v > 0.0) + " PSF")
+    elif (step := drift_on(model, roof.tag)) is not None:
+        surcharge = {m.child_key: step.surcharge_psf(m.p0) for m in trusses}
+        out.append(f"  DRIFT      ASCE 7-16 7.7.1 {step.case.upper()} STEP DRIFT OFF {step.upper} "
+                   f"(L_U {step.fetch_ft:.1f} FT, H_D {step.height_ft:.2f} FT, "
+                   f"{step.density_pcf:.1f} PCF): {step.peak_psf:.1f} PSF PEAK AT "
+                   f"{', '.join(step.walls)}, TO ZERO AT {step.width_ft:.1f} FT, ADDED TO "
+                   "BALANCED SNOW; AT THE TRUSSES: "
                    + ", ".join(f"{k} {v:.1f}" for k, v in surcharge.items() if v > 0.0) + " PSF")
     out += _dormers(model, roof, tcdl, flat)
     basis = wind_basis(site) if site is not None else None

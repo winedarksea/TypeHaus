@@ -96,9 +96,10 @@ envelope and member checks would read it as house. Its walls reuse the dormer's 
 face to the RF-GARAGE deck (R302.6); D-108 is solid core and self-closing. SL-G-FLOOR falls
 1/8"/ft to the doors (R309.1). The stems step down to bear under EX-HOUSE's 1:1 cut
 (`plan/earthwork.py`), and drop under the slab at each overhead door. AL-Kitchen-CO is the
-R315.2.1 alarm. Open: BWL-W-1G-E has no parallel line on its own storey (UNKNOWN), the
-overhead-door headers have no published row, and the W-102/W-202 siding behind the garage
-roof is not yet stripped (no `wall_abutment` stage).
+R315.2.1 alarm. Where the garage meets the house (decision 174) is derived: the siding stops
+over the garage roofing, flashing and the snow drift follow, and the 9' door headers read a
+published row (`notes/garage_reads.md`). Open: the stone under SL-G-FLOOR is deeper than
+R506.2.1's 24", so it waits on the building official (`BackfillZone.approval`).
 
 ## Vinyl trims itself from the siding's kit
 

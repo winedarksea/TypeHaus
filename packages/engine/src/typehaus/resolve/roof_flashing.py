@@ -41,7 +41,10 @@ def roof_flashings(model, exposure_m: float | None) -> list[RoofFlashing]:
                 out.append(RoofFlashing(roof.tag, "step", junction.dormer, junction.wall,
                                         junction.length_m, pieces))
                 low = min((junction.p0, junction.p1), key=lambda p: p[2])
-                if not any(_near(low, h.p0) or _near(low, h.p1) for h in heads):
+                if junction.dormer is None:  # an abutting roof's line says so itself
+                    if junction.eave_end:
+                        out.append(RoofFlashing(roof.tag, "kickout", None, junction.wall, 0.0, 1))
+                elif not any(_near(low, h.p0) or _near(low, h.p1) for h in heads):
                     out.append(RoofFlashing(roof.tag, "kickout", junction.dormer,
                                             junction.wall, 0.0, 1))
     return out

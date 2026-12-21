@@ -106,7 +106,9 @@ def _derive_detail_slices(model: ResolvedModel) -> list[DerivedDetail]:
     }
     out: list[DerivedDetail] = []
     seen: set[str] = set()
-    keyed = detail_keys(model)
+    # A wall under an abutting roof has lost its siding there: any whole wall speaks first.
+    covered = {a.wall for a in model.wall_abutments}
+    keyed = sorted(detail_keys(model), key=lambda k: _touches(model, k[0], covered))
     for cond, key, opening_kind in keyed:
         if key in seen or key in claimed:
             continue
@@ -135,6 +137,11 @@ def _derive_detail_slices(model: ResolvedModel) -> list[DerivedDetail]:
             out.append(derived)
     out.sort(key=lambda d: d.key)
     return out
+
+
+def _touches(model, cond, walls: set[str]) -> bool:
+    host = _host_wall(model, cond) if walls else None
+    return bool(walls.intersection(cond.element_tags)) or (host is not None and host.tag in walls)
 
 
 _STACK_KINDS = frozenset({"storey_stack", "stack_width_change"})

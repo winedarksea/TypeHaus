@@ -46,7 +46,7 @@ export const FACETS = [
   { key: "framing:connector-embedded", label: "Cast-in connectors", defaultOff: false,
     solidCategories: ["connector_embedded"] },
   { key: "earth:excavation", label: "Excavation", defaultOff: true,
-    solidCategories: ["backfill_native", "backfill_cap"] },
+    solidCategories: ["backfill_native", "backfill_cap", "backfill_stone"] },
   { key: "concrete:rebar", label: "Rebar", defaultOff: true, memberCategories: ["rebar"] },
   { key: "roofing:flashing", label: "Roof flashing", defaultOff: false,
     layerFunctions: ["membrane"], memberCategories: ["drip_edge", "ridge_cap", "membrane"],

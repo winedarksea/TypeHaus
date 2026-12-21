@@ -107,6 +107,7 @@ ROOFING = [
         baffle_nfa_in2_per_bay=25.7,
         apron_wall_leg=inch(5),
         apron_roof_leg=inch(4),
+        kickout_length=inch(4),
         flashing_material="aluminum-coil-prefinished",
         valley_lining_material="steel-valley-24ga-prefinished",
         valley_lining_metal="galvanized_steel",

@@ -59,7 +59,7 @@ def test_a_hand_rectangle_digs_what_the_formula_says(h_per_v, toe, expected_cut,
     outline = box(0, 0, 10, 10)
     hole = Hole(outline, [(box(10, 0, 11, 10), 0.0, 3.0, True)], [(outline, 0.0)], [],
                 grade=3.0, z_struct=0.0, working_space=1.0, h_per_v=h_per_v, cap=0.5, toe=toe)
-    cut, fill, cap, prisms = slice_hole(hole, levels(0.0, 3.0, 0.05, []))
+    cut, fill, cap, _zones, prisms = slice_hole(hole, levels(0.0, 3.0, 0.05, []))
     assert cut == pytest.approx(expected_cut, rel=1e-3)
     assert fill == pytest.approx(expected_cut - 300.0, rel=1e-3)
     assert cap == pytest.approx(expected_cap, rel=1e-3)

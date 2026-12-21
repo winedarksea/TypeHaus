@@ -36,7 +36,8 @@ KIND_POLICY: dict[str, Treatment] = {
                      "window_stool", "gutter", "opening_lining", "wall_end_board",
                      "passage_return", "column_bead"), _T),
     # Site and landscape.
-    **dict.fromkeys(("plant", "earth", "backfill_native", "backfill_cap", "footing", "sub_slab",
+    **dict.fromkeys(("plant", "earth", "backfill_native", "backfill_cap", "backfill_stone",
+                     "footing", "sub_slab",
                      "drain_tile", "french_drain", "drywell", "area_drain", "area_drain_riser",
                      "sump", "rain_garden_media", "rain_garden_stone", "planting_soil",
                      "planting_fill", "leader_extension", "drain_column", "site",

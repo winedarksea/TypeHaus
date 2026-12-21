@@ -177,6 +177,8 @@ ROWS: tuple[C, ...] = (
       ifc_object_type="BACKFILL", billed_elsewhere=True),
     C("backfill_cap", trade="earth", ifc_class=_GEO, ifc_predefined="USERDEFINED",
       ifc_object_type="BACKFILL_CAP", billed_elsewhere=True),
+    C("backfill_stone", trade="earth", ifc_class=_GEO, ifc_predefined="USERDEFINED",
+      ifc_object_type="BACKFILL_STONE", billed_elsewhere=True),
     # A below-grade escape well (resolve/window_wells.py, #172): billed in [window_wells].
     *(C(name, trade="earth", also_trades=("landscaping",), ifc_class="IfcBuildingElementProxy",
         ifc_predefined="USERDEFINED", ifc_object_type=name.upper(), elevation_family="body",

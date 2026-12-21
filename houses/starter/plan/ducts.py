@@ -337,6 +337,11 @@ STACK_HOLES_MAIN = [
            outline=(pt(inch(402), inch(244.5)), pt(inch(425.375), inch(244.5)),
                     pt(inch(425.375), inch(256.75)), pt(inch(402), inch(256.75))),
            underside_elevation=inch(0), framing=FramingSpec(member="2x2", spacing=inch(16))),
+    # The corner over the counter, hood to north wall: boxes the hood duct's jog (exhaust.py).
+    Soffit(uid="0AESNDVE1R", tag="SF-M-HOOD-DUCT",
+           outline=(pt(inch(400.5), inch(287)), pt(inch(425.375), inch(287)),
+                    pt(inch(425.375), inch(305.375)), pt(inch(400.5), inch(305.375))),
+           underside_elevation=inch(63.5), framing=FramingSpec(member="2x2", spacing=inch(16))),
 ]
 STACK_HOLES_UPPER = [
     FloorOpening(uid="YBSRHXD6TJ", tag="FO-UP-STUDY-RET", purpose=FloorOpeningPurpose.CHASE,

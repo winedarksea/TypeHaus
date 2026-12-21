@@ -79,6 +79,7 @@ const SOLID_CATEGORY_LABEL: Record<string, string> = {
   drain_column: "Drain column (#57 stone)",
   backfill_native: "Native backfill",
   backfill_cap: "Backfill cap (clay)",
+  backfill_stone: "Stone backfill",
   window_well_wall: "Window well wall",
   window_well_cap: "Window well cap",
   window_well_stone: "Window well stone",

@@ -25,13 +25,11 @@ from typehaus.emit.draw.schedule_block import (
 )
 from typehaus.emit.draw.structural_common import (
     IN_PER_FT,
-    SNOW_CT_HEATED,
     feet_inches,
-    flat_roof_snow_psf,
     outline_bbox,
     roof_snow_drift,
-    roof_snow_thermal_factor,
     snow_drift_text,
+    step_drift_text,
     truss_heel_note,
     wall_center,
 )
@@ -55,6 +53,7 @@ from typehaus.resolve.framing.roof_diaphragm import (
 )
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.roof_snow import SNOW_CT_HEATED, flat_roof_snow_psf, roof_snow_thermal_factor
 from typehaus.wind import wind_basis
 
 # The primary structural members a roof *framing plan* keys. Sheathing, cladding, furring,
@@ -315,12 +314,15 @@ def roof_framing_notes(model: ResolvedModel, roof: ResolvedRoof, preferences: ob
                      f"DECK AREA {roof.surface_area_m2:,.0f} m2.")
     if drift is _UNSET:
         drift = roof_snow_drift(model, roof, preferences)
-    snow = _snow_load_note(model, roof, drifted=drift is not None)
+    step_note = step_drift_text(model, roof) if drift is None else None
+    snow = _snow_load_note(model, roof, drifted=drift is not None, stepped=bool(step_note))
     if snow:
         notes.append(snow)
     drift_note = snow_drift_text(roof, drift, preferences)
     if drift_note:
         notes.append(drift_note)
+    elif step_note:
+        notes.append(step_note)
     if drift is not None and not drift.whole and drift.trusses:
         notes.append(f'LEADERS "{DRIFT_MARK} TRUSS-NNN" ON PLAN MARK THE DRIFT TRUSSES '
                      "NAMED ABOVE.")
@@ -343,7 +345,7 @@ def roof_framing_notes(model: ResolvedModel, roof: ResolvedRoof, preferences: ob
 # whether retention was authored for it. That is an *exposure* screen, not an impact load —
 # the sheet's disclaimer below still stands for the load itself.
 def _snow_load_note(model: ResolvedModel, roof: ResolvedRoof,
-                    drifted: bool = False) -> str | None:
+                    drifted: bool = False, stepped: bool = False) -> str | None:
     """The ground/flat-roof snow load case for this roof, when the site carries one."""
     ground = model.plan.project.site.ground_snow_load_psf
     if ground is None:
@@ -351,6 +353,7 @@ def _snow_load_note(model: ResolvedModel, roof: ResolvedRoof,
     c_t = roof_snow_thermal_factor(model, roof)
     heat = "HEATED" if c_t == SNOW_CT_HEATED else "UNHEATED"
     cases = ("DRIFT IS AUTHORED, NOT COMPUTED (NEXT NOTE); SLIDING AND UNBALANCED" if drifted
+             else "DRIFT IS THE NEXT NOTE; SLIDING AND UNBALANCED" if stepped
              else "DRIFT, SLIDING AND UNBALANCED")
     return (f"GROUND SNOW LOAD Pg = {ground:.0f} PSF; FLAT-ROOF Pf = "
             f"{flat_roof_snow_psf(ground, c_t):.0f} PSF AT Ce = Is = 1.0, Ct = {c_t:.1f} "

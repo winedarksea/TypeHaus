@@ -32,6 +32,7 @@ from typehaus import (
     FasciaBoard,
     Pitch,
     PublishedCapacity,
+    PublishedSpan,
     Roof,
     RoofForm,
     Slab,
@@ -79,10 +80,20 @@ WALLS = [
 OPENINGS = [
     Door(uid="72A4YE1XTD", tag="D-G1", host="W-1G-S", type_ref="DT-EXT-OVERHEAD108",
          position=from_node("N-G1", inch(17.5)), sill_height=inch(-5),
-         header_spec='2-ply 11-7/8" LVL'),
+         header_spec='2-ply 11-7/8" LVL',
+         published_span=PublishedSpan(
+             source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.7, 3-1/2\" VERSA-LAM 1.7 2650 Header Sizing Tables",
+             table="Garage Door and Other Roof Headers, 40 psf roof (115%) + 15 psf dead, 36'-0\" structure width, 9'-3\" clear span: 3-1/2\" x 8-5/8\" (not bolded, two trimmers); double 1-3/4\" substituted per the table note, one depth up at 11-7/8\" for CS-PF's 11-1/4\" least header",
+             member='2-ply 11-7/8" LVL', span=ft(9, 6), capacity_plf=1100.0, min_bearing_in=3.0,
+             condition="the row carries (36'/2 + 2' overhang) x 55 psf = 1,100 plf, uniform; plies nailed 2 rows 16d @ 12\" (p.22); dry use; notes/garage_reads.md section 3")),
     Door(uid="GHAYEJVSHC", tag="D-G2", host="W-1G-S", type_ref="DT-EXT-OVERHEAD108",
          position=from_node("N-G1", inch(161.5)), sill_height=inch(-5),
-         header_spec='2-ply 11-7/8" LVL'),
+         header_spec='2-ply 11-7/8" LVL',
+         published_span=PublishedSpan(
+             source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.7, 3-1/2\" VERSA-LAM 1.7 2650 Header Sizing Tables",
+             table="Garage Door and Other Roof Headers, 40 psf roof (115%) + 15 psf dead, 36'-0\" structure width, 9'-3\" clear span: 3-1/2\" x 8-5/8\" (not bolded, two trimmers); double 1-3/4\" substituted per the table note, one depth up at 11-7/8\" for CS-PF's 11-1/4\" least header",
+             member='2-ply 11-7/8" LVL', span=ft(9, 6), capacity_plf=1100.0, min_bearing_in=3.0,
+             condition="the row carries (36'/2 + 2' overhang) x 55 psf = 1,100 plf, uniform; plies nailed 2 rows 16d @ 12\" (p.22); dry use; notes/garage_reads.md section 3")),
 ]
 
 ROOMS = [
@@ -173,7 +184,7 @@ ALARMS = [
 ]
 
 # NEC 210.11(C)(4)/210.52(G)(1): a 20 A GFCI circuit (210.8(A)(2)) and a receptacle in each
-# bay under 5 1/2 ft; 210.70(A)(2)(a): a shop light per bay on the chords, switched at D-108.
+# bay under 5 1/2 ft; 210.70(A)(2)(a): six 4' shop lights (200 lx), switched at D-108.
 DEVICES = [
     ElectricalDevice(uid="PEWZM3296N", tag="ED-Garage-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Garage", circuit="CKT-GARAGE",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
@@ -185,10 +196,22 @@ DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-1G-N", face="left", distance_from_start=inch(78),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
-    ElectricalDevice(uid="MP925VNEZB", tag="ED-Garage-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(510), inch(180)),
+    ElectricalDevice(uid="MP925VNEZB", tag="ED-Garage-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(504), inch(180)),
                      room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
                      mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
-    ElectricalDevice(uid="M51ZA9W2HX", tag="ED-Garage-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(642), inch(180)),
+    ElectricalDevice(uid="M51ZA9W2HX", tag="ED-Garage-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(504), inch(276)),
+                     room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
+                     mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
+    ElectricalDevice(uid="1AYXAY1J1G", tag="ED-Garage-LT3", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(573), inch(96)),
+                     room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
+                     mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
+    ElectricalDevice(uid="NJTAET8WFK", tag="ED-Garage-LT4", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(573), inch(228)),
+                     room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
+                     mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
+    ElectricalDevice(uid="KJXVQKK76P", tag="ED-Garage-LT5", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(642), inch(180)),
+                     room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
+                     mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
+    ElectricalDevice(uid="NKEDKG39RR", tag="ED-Garage-LT6", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(642), inch(276)),
                      room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
                      mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
 ]

@@ -35,11 +35,11 @@ def test_openings_take_the_kit_lineals_and_no_casing(starter_model):
     # A basement egress window (W4-A) sills in the concrete below the siding.
     below = [o for o in windows if model.wall(o.host_wall).storey == "basement"]
     # VINYL_LINEAL_KIT: head, jambs and sill on every sided window, head and jambs on a door;
-    # J is left only at the roof lines.
+    # J is left only at the roof lines and where siding stops at the garage (decision 174).
     assert trims["VINYL_LINEAL"] == 4 * (len(windows) - len(below)) + 3 * len(doors)
     assert trims["VINYL_J_CHANNEL"] == sum(
         1 for s in model.solids if s.category == "cladding_trim"
-        and s.product == "VINYL_J_CHANNEL" and "-ROOF-LINE-" in s.tag)
+        and s.product == "VINYL_J_CHANNEL" and ("-ROOF-LINE-" in s.tag or "-ABUT-END-" in s.tag))
     assert trims["VINYL_SUPERCORNER"] > 0 and trims["VINYL_STARTER_STRIP"] > 0
     assert all(o.kit_trimmed for o in windows if o not in below)
     # The sill lineal hangs below the sill, mirrored from the head's.
@@ -108,7 +108,8 @@ def test_roof_line_spans_a_shed_against_the_wall():
 
     # A wall along y = 0 facing -y, a shed roof south of it rising toward the wall.
     # A wall of one cladding layer: no hollow behind it, so no hem offset (W3's hem_depth).
-    clad = SimpleNamespace(thickness_m=0.001, function="cladding")
+    clad = SimpleNamespace(thickness_m=0.001, function="cladding", bottom_plane=None,
+                           source_layer_name=None, name="clad")
     face = CladdingFace(wall=SimpleNamespace(layers=(clad,)), layer=clad, d=(1.0, 0.0),
                         n=(0.0, -1.0), back=0.0, lo=0.0, hi=3.0, z0=0.0, z1=5.0)
     roof = ResolvedRoof(uid="r", tag="R-PORCH", storey="main", form="shed",

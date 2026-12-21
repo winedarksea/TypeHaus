@@ -86,7 +86,23 @@ def _level_tributary(index, tags: list[str], axis: int, c: float) -> float | Non
     return (max(lefts) + max(rights)) / 2
 
 
-def header_line_load(ctx, index, wall, condition) -> HeaderLineLoad | str:
+def _roof_snow(index, tag: str, wall, span) -> tuple[float, str]:
+    """``(psf, what it is)``: a roof under a taller one's step drift takes its own balanced
+    snow plus the drift averaged over the header's ``span`` (stations, m)."""
+    from typehaus.resolve.step_drift import drift_on
+
+    drift = drift_on(index.model, tag) if span is not None else None
+    if drift is None:
+        return ROOF_SNOW_PSF, ""
+    (x0, y0), (x1, y1) = wall.axis
+    run = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+    ends = [(x0 + (x1 - x0) * s / run, y0 + (y1 - y0) * s / run) for s in span]
+    mean = drift.mean_psf(*ends)
+    return (max(ROOF_SNOW_PSF, drift.balanced_psf) + mean,
+            f" at {drift.balanced_psf:.0f} psf balanced snow + {mean:.0f} psf step drift")
+
+
+def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad | str:
     """The derived load on the span ``condition`` describes, or why there is none."""
     if condition.point_loads or condition.strips:
         return "a point load or stair ledger stands in the span"
@@ -101,8 +117,9 @@ def header_line_load(ctx, index, wall, condition) -> HeaderLineLoad | str:
             return f"{tag} has no tributary to this wall's line"
         feet = trib / _FT
         dead += feet * ROOF_DEAD_PSF
-        snow += feet * ROOF_SNOW_PSF
-        parts.append(f"{tag} {feet:.1f}'")
+        psf, note = _roof_snow(index, tag, wall, span)
+        snow += feet * psf
+        parts.append(f"{tag} {feet:.1f}'{note}")
     for level, _kind in condition.floors:
         trib = _level_tributary(index, level.split("+"), axis, c)
         if trib is None:

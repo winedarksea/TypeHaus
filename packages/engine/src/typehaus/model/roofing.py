@@ -59,6 +59,8 @@ class RoofingStandard(Element):
     step_flashing_leg: Length = inch(4)
     apron_wall_leg: Length | None = None
     apron_roof_leg: Length | None = None
+    # Kick-out where a sidewall ends at an eave: its length (MN R903.2.1: at least 2 1/2").
+    kickout_length: Length | None = None
     flashing_material: str = ""
     # Open metal valley lining (R905.2.8.2): a Table R905.2.8.2 row, its thickness, width,
     # and the ice-barrier band laid under it (a house standard; empty bills none).

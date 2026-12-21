@@ -19,7 +19,11 @@ _TOLERANCE = 1e-7
 
 def _corner_face(wall, incident, materials, expected_key=_KEY):
     """Return the exterior plane and cladding layer for a participating wall."""
-    layer = next((layer for layer in wall.layers
+    # Nearest the corner: a face cut round an attached building is several pieces.
+    corner = (wall.axis[0] if incident.endpoint == "start" else wall.axis[-1])
+    layer = next((layer for layer in sorted(
+                      wall.layers, key=lambda ly: min(
+                          (math.dist(p, corner) for p in ly.polygon), default=math.inf))
                   if layer.function == "cladding" and layer.material_ref in materials
                   and materials[layer.material_ref].trim_kit.get(TrimCondition.OUTSIDE_CORNER)
                   == expected_key), None)
@@ -88,6 +92,10 @@ def _resolve_corners(model, key, *, continuous_only) -> None:
         x, y = _intersection(normal_a, normal_b, offset_a, offset_b)
         z0_a, z1_a = layer_a.band(walls[0])
         z0_b, z1_b = layer_b.band(walls[1])
+        if layer_a.bottom_plane is not None:  # siding that stops over a roof
+            z0_a = min(max(z0_a, layer_a.bottom_plane.lift(x, y)), z1_a)
+        if layer_b.bottom_plane is not None:
+            z0_b = min(max(z0_b, layer_b.bottom_plane.lift(x, y)), z1_b)
         z0, z1 = max(z0_a, z0_b), min(z1_a, z1_b)
         if z1 - z0 <= _TOLERANCE:
             continue

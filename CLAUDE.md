@@ -208,6 +208,13 @@ or for exhaustive local verification.
   sheathed run as its return. The R302.6 board is a `role="lining"` wall; `R302_5_garage_separation`
   pairs rooms by storey band and reads gypsum on the garage face only; `R309_1_garage_floor`
   grades the pour and its fall to the door.
+- **Where a lower roof dies into a taller wall is derived** (decision #174): `resolve/wall_abutment.py`
+  gives the roof its sidewall/headwall junctions (`dormer=None`; `eave_end` wants a kick-out,
+  `RoofingStandard.kickout_length`) and cuts the wall's cladding and airgap into `<layer>-abut-<n>`
+  pieces over the roofing. `resolve/step_drift.py` reads those junctions for the ASCE 7 step drift
+  (S-001, door headers, `truss_reactions`). `Excavation.backfill_zones` (`granular` is a claim) names a refill other than
+  native spoil; `structural.footing_bearing` and `code.R506_2_1_slab_fill` read the cut face
+  through `resolve/excavation.hole_floor_at` / `dug_plan_at`.
 - **A basement escape well is derived from one `WindowWellStandard`** (decision #172,
   `model/window_well.py`): a `WindowWell` names its opening, construction row, drain and cover;
   `resolve/window_wells.py` centres block courses or a catalog liner on it, rim off the local

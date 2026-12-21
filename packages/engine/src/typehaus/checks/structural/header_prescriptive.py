@@ -132,7 +132,7 @@ def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
     lo, hi = published_stations(ctx, op)
     site = getattr(ctx.plan.project, "site", None)
     ground = getattr(site, "ground_snow_load_psf", None)
-    load = (header_line_load(ctx, index, wall, index.condition(wall, lo, hi))
+    load = (header_line_load(ctx, index, wall, index.condition(wall, lo, hi), (lo, hi))
             if ground is not None and abs(float(ground) - DERIVED_AT_GROUND_SNOW_PSF) < 1e-6
             else "the roof load figures are derived at 50 psf ground snow only")
     if isinstance(load, str):

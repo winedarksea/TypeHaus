@@ -38,14 +38,17 @@ class RoofPlane:
 class RoofJunction:
     """A derived roof line on the HOST plane: a valley, a sidewall or a headwall.
 
-    ``wall`` names the wall a sidewall/headwall line runs along; ``dormer`` the Dormer.
+    ``wall`` names the wall a sidewall/headwall line runs along; ``dormer`` the Dormer, or
+    None where a lower roof dies into a taller wall (``wall_abutment``). There ``eave_end``
+    says whether the low end is the roof's eave with wall beyond it (R903.2.1's kickout).
     """
 
     kind: str  # "valley" | "sidewall" | "headwall"
     p0: Point3
     p1: Point3
-    dormer: str
+    dormer: str | None
     wall: str | None = None
+    eave_end: bool = False
 
     @property
     def length_m(self) -> float:

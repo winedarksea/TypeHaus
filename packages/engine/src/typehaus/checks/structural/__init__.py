@@ -21,6 +21,7 @@ from typehaus.checks.structural import (
     engineered_items,  # noqa: F401 - registers checks
     equipment_hanger_clearance,  # noqa: F401 - registers checks
     equipment_hangers,  # noqa: F401 - registers checks
+    footing_bearing,  # noqa: F401 - registers checks
     footing_size,  # noqa: F401 - registers checks
     fortified_roof,  # noqa: F401 - registers checks
     foundation,  # noqa: F401 - registers checks

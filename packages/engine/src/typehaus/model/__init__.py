@@ -99,7 +99,7 @@ from typehaus.model.enums import (
     UtilityKind,
 )
 from typehaus.model.equipment_hangers import EquipmentHangers
-from typehaus.model.excavation import Excavation, SideSlope, SoilFactor
+from typehaus.model.excavation import BackfillZone, Excavation, SideSlope, SoilFactor
 from typehaus.model.exterior_door import (
     ApproachBearing,
     ExteriorDoorCatalogInstallation,
@@ -473,7 +473,8 @@ __all__ = [
     "FoundationWall", "Footing", "CrushedStoneSpec", "Pad", "FootingBedding", "DrainTile",
     "SegmentalWallSpec", "SrwDrainageZone", "SrwChartSection", "SrwDrain", "EndRestraint",
     "Post", "Beam", "SlatScreen",
-    "FrenchDrain", "Drywell", "AreaDrain", "DrainColumn", "Excavation", "SideSlope", "SoilFactor",
+    "FrenchDrain", "Drywell", "AreaDrain", "DrainColumn",
+    "BackfillZone", "Excavation", "SideSlope", "SoilFactor",
     "Dowel", "IsolationBoard", "Connector", "PlateTie", "KneeBrace", "SlatBrace", "StrapBrace",
     "Wedge",
     "Railing", "SnowRetentionSpec",

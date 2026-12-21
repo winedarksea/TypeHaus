@@ -33,13 +33,29 @@ class CladdingFace:
         off = self.back + depth
         return (station * self.d[0] + off * self.n[0], station * self.d[1] + off * self.n[1])
 
+    def foot_at(self, station: float) -> float:
+        """The layer's bottom at a station: its band floor, or the roofing it stops over."""
+        plane = self.layer.bottom_plane
+        return self.z0 if plane is None else max(self.z0, plane.lift(*self.xy(station)))
+
+    def on_roof(self) -> bool:
+        """A strip cut to an abutting roof (``wall_abutment``): no free bottom edge."""
+        return self.layer.bottom_plane is not None and "-abut-" in self.layer.name
+
     def openings(self, model):
-        """Openings cutting this face's layer as (opening, lo, hi) along-stations."""
+        """Openings cutting this face's layer as (opening, lo, hi) along-stations.
+
+        A cut face (``wall_abutment``) has only those on its own piece, over its foot."""
         origin = self.wall.axis[0][0] * self.d[0] + self.wall.axis[0][1] * self.d[1]
         for opening in model.openings:
             if (opening.host_wall == self.wall.tag
                     and cuts_layer(self.wall, self.layer.name, opening)):
                 mid = origin + opening.center_along_m
+                if "-abut-" in self.layer.name and (
+                        not self.lo < mid < self.hi
+                        or self.wall.base_ref_z_m + opening.sill_m + opening.height_m
+                        <= self.foot_at(mid)):
+                    continue
                 yield opening, mid - opening.width_m / 2, mid + opening.width_m / 2
 
 
@@ -66,6 +82,14 @@ def hem_depth(face: CladdingFace) -> float:
     hollow's depth behind the siding's back plane. 0 on every other wall.
     """
     layers = list(face.wall.layers)
+    if face.layer.source_layer_name:  # a cut layer's pieces are one layer (wall_abutment)
+        seen, one = set(), []
+        for layer in layers:
+            source = layer.source_layer_name or layer.name
+            if source not in seen:
+                one.append(face.layer if source == face.layer.source_layer_name else layer)
+            seen.add(source)
+        layers = one
     index = next((i for i, layer in enumerate(layers) if layer is face.layer), 0)
     gap = layers[index - 1] if index else None
     if gap is None or gap.function != "airgap" or (

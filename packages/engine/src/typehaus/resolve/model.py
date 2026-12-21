@@ -1825,6 +1825,8 @@ class ResolvedModel:
     roof_openings: list = field(default_factory=list)
     # Dormers built on their host's deck (resolve/framing/dormer_overframe.py).
     overframed_dormers: list = field(default_factory=list)
+    # Taller-wall faces an attached building covers (resolve/wall_abutment.py).
+    wall_abutments: list = field(default_factory=list)
     stairs: list[ResolvedStair] = field(default_factory=list)
     floors: list[ResolvedFloor] = field(default_factory=list)
     # A wall over a wall along a floor's joists, station by station (→ resolve/stacked_ladder.py).

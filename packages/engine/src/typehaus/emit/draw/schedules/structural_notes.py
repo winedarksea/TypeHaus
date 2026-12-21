@@ -18,14 +18,14 @@ from typehaus.emit.draw.schedules.special_fastening import special_fastening_blo
 from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_block
 from typehaus.emit.draw.sheet_writer import schedule_sheet
 from typehaus.emit.draw.structural_common import (
-    flat_roof_snow_psf,
     roof_snow_drift,
-    roof_snow_thermal_factor,
     snow_drift_text,
+    step_drift_text,
     truss_heel_note,
 )
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
 from typehaus.takeoff import hardware_takeoff
 from typehaus.wind import wind_basis
 
@@ -79,8 +79,8 @@ def _snow_case_rows(model: ResolvedModel, site: object,
     """Flat-roof, drift and unbalanced, as far as this model honestly knows them.
 
     ``p_f`` is DERIVED per distinct roof C_t (heated 1.0, unheated 1.2), each row naming its
-    roofs. The drift is AUTHORED (the engine computes no part of it), one row per roof it
-    reaches, read the way ``structural.truss_reactions`` grades the truss rows. Unbalanced
+    roofs. A drift is AUTHORED, or DERIVED where a roof dies into a taller wall; one row per
+    roof, read the way ``structural.truss_reactions`` grades the truss rows. Unbalanced
     and sliding print as not computed — a blank would read as "zero".
     """
     ground = getattr(site, "ground_snow_load_psf", None)
@@ -95,7 +95,7 @@ def _snow_case_rows(model: ResolvedModel, site: object,
                          f"C_t = {c_t:.1f}: {_tags(sorted(tags))}"))
     drift = [text for roof in sorted(model.roofs, key=lambda r: r.tag)
              if (text := snow_drift_text(roof, roof_snow_drift(model, roof, preferences),
-                                         preferences))]
+                                         preferences) or step_drift_text(model, roof))]
     for i, text in enumerate(drift or [NOT_STATED]):
         rows.append(_row("" if i else "DRIFT / STEP SNOW", text))
     rows.append(_row("UNBALANCED / SLIDING SNOW",

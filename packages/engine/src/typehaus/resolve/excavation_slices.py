@@ -14,7 +14,7 @@ from shapely.geometry import JOIN_STYLE, Polygon
 from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.wall_column import parts
 
-NATIVE, CAP = "backfill_native", "backfill_cap"
+NATIVE, CAP, STONE = "backfill_native", "backfill_cap", "backfill_stone"
 _MITRE = JOIN_STYLE.mitre
 _EPS_Z = 1e-6
 #: Breaks closer than this merge: a sliver slice is drawing noise, not accuracy.
@@ -26,6 +26,7 @@ class Hole:
     """``digs``: ``(core, floor, top, sloped)`` per bed — a sloped bed's dig lays back from
     its core; an interior bed's is its core alone. ``interiors``: ``(plan, underside)`` of
     each floor inside the outline. ``obstacles``: ``(plan, z0, z1)`` standing in the hole.
+    ``zones``: plans whose fill is imported (``BackfillZone``), top to bottom of the hole.
     ``toe``: a plumb lower face, cut only where a dig is no deeper than ``toe_max_depth``."""
 
     outline: Any
@@ -39,6 +40,7 @@ class Hole:
     cap: float
     toe: float = 0.0
     toe_max_depth: float = float("inf")
+    zones: tuple[Any, ...] = ()
 
     def reach(self, floor: float, top: float, z: float) -> float:
         """How far a bed's dig reaches past its core at ``z``."""
@@ -47,11 +49,14 @@ class Hole:
 
 
 def slice_hole(hole: Hole, marks: list[float]
-               ) -> tuple[float, float, float, list[tuple[str, Polygon, float, float]]]:
-    """``(cut, fill, cap, prisms)``: bank cut, placed fill and cap in m3, and the
-    ``(category, plan, z0, z1)`` prisms that draw exactly what was measured."""
+               ) -> tuple[float, float, float, list[float],
+                          list[tuple[str, Polygon, float, float, int]]]:
+    """``(cut, fill, cap, zoned, prisms)``: bank cut, placed fill (all of it), cap and each
+    zone's fill in m3, and the ``(category, plan, z0, z1, zone index or -1)`` prisms that
+    draw exactly what was measured."""
     cut = fill = cap = 0.0
-    prisms: list[tuple[str, Polygon, float, float]] = []
+    zoned = [0.0] * len(hole.zones)
+    prisms: list[tuple[str, Polygon, float, float, int]] = []
     standing: dict[tuple[int, ...], Any] = {}  # consecutive slices share a set
     for za, zb in zip(marks[:-1], marks[1:], strict=True):
         zm, dz = (za + zb) / 2, zb - za
@@ -82,13 +87,20 @@ def slice_hole(hole: Hole, marks: list[float]
             standing[active] = union_all([hole.outline,
                                           *(hole.obstacles[i][0] for i in active)])
         backfill = difference(dug, standing[active])
+        fill += backfill.area * dz
+        for index, zone in enumerate(hole.zones):
+            stone = intersection(backfill, zone)
+            if stone.area <= 1e-9:
+                continue
+            zoned[index] += stone.area * dz
+            prisms.extend((STONE, part, za, zb, index) for part in parts(stone))
+            backfill = difference(backfill, zone)
         capped = intersection(backfill, union_all(cap_zone)) if cap_zone else Polygon()
         native = difference(backfill, capped) if cap_zone else backfill
-        fill += backfill.area * dz
         cap += capped.area * dz
         for category, geometry in ((NATIVE, native), (CAP, capped)):
-            prisms.extend((category, part, za, zb) for part in parts(geometry))
-    return cut, fill, cap, prisms
+            prisms.extend((category, part, za, zb, -1) for part in parts(geometry))
+    return cut, fill, cap, zoned, prisms
 
 
 def levels(floor: float, roof: float, step: float, breaks: list[float]) -> list[float]:

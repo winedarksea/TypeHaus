@@ -27,7 +27,7 @@ from typehaus.resolve.earthwork_outline import dug_outline, polygon_of, wall_bod
 from typehaus.resolve.excavation_slices import Hole, slice_hole
 from typehaus.resolve.excavation_slices import levels as _levels
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
-from typehaus.resolve.model_earthwork import ResolvedExcavation
+from typehaus.resolve.model_earthwork import ResolvedBackfillZone, ResolvedExcavation
 from typehaus.resolve.overlay import intersection, union_all
 from typehaus.resolve.site_earth import (
     grade_strip,
@@ -94,7 +94,58 @@ def _hole(exc: Excavation, outline: Any, digs: list, interiors: list, obstacles:
     return Hole(outline, digs, interiors, obstacles, grade, z_struct,
                 exc.working_space.meters, slope.h_per_v, exc.cap_thickness.meters,
                 toe=slope.vertical_toe.meters,
-                toe_max_depth=deep.meters if deep is not None else float("inf"))
+                toe_max_depth=deep.meters if deep is not None else float("inf"),
+                zones=tuple(z for _row, z in zone_plans(exc)))
+
+
+def zone_plans(exc: Excavation) -> list[tuple[Any, Polygon]]:
+    """``(BackfillZone, plan)`` of every zone the excavation authors."""
+    return [(zone, Polygon([p.xy_m for p in zone.outline])) for zone in exc.backfill_zones]
+
+
+def hole_floor_at(model: ResolvedModel, exc: Excavation, footprint: Any) -> float | None:
+    """The highest z this dig still leaves open under ``footprint`` (a plan point or shape)
+    that no lower soil bears: the cut face's elevation at its deepest-dug point.
+
+    None where the footprint stands wholly outside the hole. Read off the same mitred reach
+    the slices draw, solved by bisection.
+    """
+    outline = dug_outline(model)
+    beds = {b.tag: b for b in model.footing_beddings}
+    hosted = [beds[t] for t in exc.hosts if t in beds]
+    if outline is None or not hosted:
+        return None
+    digs = _digs(model, hosted, outline, site_grade_elevation_m(model))
+    hole = _hole(exc, outline, digs, [], [], 0.0, 0.0)
+    lowest: float | None = None
+    for core, floor, top, sloped in digs:
+        def dug(z: float, core=core, floor=floor, top=top, sloped=sloped) -> bool:
+            plan = (core.buffer(hole.reach(floor, top, z), join_style=_MITRE) if sloped
+                    else core)
+            return bool(plan.intersects(footprint))
+        if not dug(top):
+            continue
+        lo, hi = floor, top
+        if dug(lo):
+            hi = lo
+        while hi - lo > 0.003:
+            mid = (lo + hi) / 2.0
+            lo, hi = (lo, mid) if dug(mid) else (mid, hi)
+        lowest = hi if lowest is None else min(lowest, hi)
+    return lowest
+
+
+def dug_plan_at(model: ResolvedModel, exc: Excavation, z: float) -> Any:
+    """The plan this dig leaves open at elevation ``z``, before anything is placed in it."""
+    outline = dug_outline(model)
+    beds = {b.tag: b for b in model.footing_beddings}
+    hosted = [beds[t] for t in exc.hosts if t in beds]
+    if outline is None or not hosted:
+        return Polygon()
+    digs = _digs(model, hosted, outline, site_grade_elevation_m(model))
+    hole = _hole(exc, outline, digs, [], [], 0.0, 0.0)
+    return union_all([core.buffer(hole.reach(floor, top, z), join_style=_MITRE) if sloped
+                      else core for core, floor, top, sloped in digs if floor <= z <= top])
 
 
 def top_of_cut(model: ResolvedModel, exc: Excavation) -> Any | None:
@@ -183,12 +234,13 @@ def _resolve(model: ResolvedModel, exc: Excavation, storey: str, outline: Any) -
                      + [z for _p, z in interiors] + [z_struct]
                      + [z for _p, a, b in obstacles if floor < a < roof or floor < b < roof
                         for z in (a, b)])
-    cut, fill, cap, prisms = slice_hole(hole, levels)
+    cut, fill, cap, zoned, prisms = slice_hole(hole, levels)
     solids = [ResolvedSolid(
         uid=f"{exc.uid}-BF-{n:03d}", tag=f"{exc.tag}-BF-{n + 1}", storey=storey,
         category=category, outline=list(part.exterior.coords)[:-1], z0_m=za, z1_m=zb,
-        voids=tuple(list(r.coords)[:-1] for r in part.interiors))
-        for n, (category, part, za, zb) in enumerate(prisms)]
+        voids=tuple(list(r.coords)[:-1] for r in part.interiors),
+        material=exc.backfill_zones[zone].material if zone >= 0 else None)
+        for n, (category, part, za, zb, zone) in enumerate(prisms)]
     model.solids.extend(solids)
     tags = {b.tag for b in hosted}
     model.excavations.append(ResolvedExcavation(
@@ -196,5 +248,8 @@ def _resolve(model: ResolvedModel, exc: Excavation, storey: str, outline: Any) -
         cut_bank_m3=cut, fill_m3=fill, cap_m3=cap,
         column_m3=sum(c.volume_m3 for c in model.wall_columns if c.bed_tag in tags),
         swell=exc.swell.fraction, shrink=exc.shrink.fraction, cap_material=exc.cap_material,
-        lift_m=exc.lift.meters))
+        lift_m=exc.lift.meters, zones=tuple(
+            ResolvedBackfillZone(row.material, volume, row.lift.meters, row.basis, row.approval,
+                                 tuple(p.xy_m for p in row.outline))
+            for row, volume in zip(exc.backfill_zones, zoned, strict=True))))
 

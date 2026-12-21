@@ -32,6 +32,18 @@ class ResolvedWallColumn:
 
 
 @dataclass(frozen=True)
+class ResolvedBackfillZone:
+    """One imported fill placed in the hole in place of native spoil and cap."""
+
+    material: str
+    volume_m3: float
+    lift_m: float
+    basis: str
+    approval: str
+    outline: tuple[tuple[float, float], ...]
+
+
+@dataclass(frozen=True)
 class ResolvedExcavation:
     """One hole's volumes, all in bank or placed cubic metres as named."""
 
@@ -41,7 +53,7 @@ class ResolvedExcavation:
     floor_m: float
     top_m: float
     cut_bank_m3: float
-    #: Everything backfilled outside the structure: native lifts plus the cap.
+    #: Everything backfilled outside the structure: native lifts, the cap and the zones.
     fill_m3: float
     cap_m3: float
     #: Drain-column stone placed with the backfill (also in ``model.wall_columns``).
@@ -50,15 +62,20 @@ class ResolvedExcavation:
     shrink: float
     cap_material: str
     lift_m: float
+    zones: tuple[ResolvedBackfillZone, ...] = ()
+
+    @property
+    def zoned_m3(self) -> float:
+        return sum(zone.volume_m3 for zone in self.zones)
 
     @property
     def native_m3(self) -> float:
-        return self.fill_m3 - self.cap_m3
+        return self.fill_m3 - self.cap_m3 - self.zoned_m3
 
     @property
     def bank_for_fill_m3(self) -> float:
         """Spoil, measured in the bank, that compacts to the fill."""
-        return self.fill_m3 / (1.0 - self.shrink)
+        return (self.fill_m3 - self.zoned_m3) / (1.0 - self.shrink)
 
     @property
     def haul_off_loose_m3(self) -> float:

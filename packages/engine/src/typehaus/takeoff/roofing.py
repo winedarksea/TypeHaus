@@ -96,3 +96,7 @@ def _flashing_rows(model, standard, tag, exposure, row) -> None:
     if apron and standard.flashing_material:
         row("apron_flashing", standard.flashing_material, round(apron / _FT, 1), "LF",
             "each front wall (R905.2.8.4)")
+    kickouts = sum(f.count for f in found if f.kind == "kickout")
+    if kickouts and standard.flashing_material:
+        row("kickout_flashing", standard.flashing_material, kickouts, "EA",
+            "each eave that ends on a sidewall (R903.2.1)")

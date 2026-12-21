@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typehaus.model.base import Element, HausModel
 from typehaus.model.registry import register_constructor, register_element
-from typehaus.quantities import Length, inch
+from typehaus.quantities import Length, Point2D, inch
 
 
 class SideSlope(HausModel):
@@ -33,6 +33,23 @@ class SoilFactor(HausModel):
     source: str
 
 
+class BackfillZone(HausModel):
+    """An imported fill standing in for native spoil and cap inside ``outline``.
+
+    Under a slab the native fill is not enough: IRC R506.2.1 stops earth at 8" and clean
+    sand or gravel at 24" unless approved. ``granular`` claims the fill is the latter; unclaimed, it
+    is graded as earth. ``approval`` records who approved a deeper fill and on what (a building
+    official's or geotechnical letter); blank leaves it open.
+    """
+
+    outline: tuple[Point2D, ...]
+    material: str
+    lift: Length
+    basis: str
+    granular: bool = False
+    approval: str = ""
+
+
 @register_element
 class Excavation(Element):
     """One hole, dug for the beds it ``hosts`` (``FootingBedding`` tags).
@@ -52,10 +69,12 @@ class Excavation(Element):
     cap_thickness: Length
     cap_material: str
     lift: Length
+    backfill_zones: tuple[BackfillZone, ...] = ()
     #: Drawing resolution of the terraced fill: one level prism per step at most.
     draw_step: Length = inch(12)
 
 
 for _name, _obj in (("SideSlope", SideSlope), ("SoilFactor", SoilFactor),
+                    ("BackfillZone", BackfillZone),
                     ("Excavation", Excavation)):
     register_constructor(_name, _obj)

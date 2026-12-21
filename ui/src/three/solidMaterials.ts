@@ -32,9 +32,9 @@ import vocabulary from "../generated/vocabulary.json";
 // grey, matching the emitter's `_FALLBACK`.
 export const SOLID_CATEGORY_COLOR: Record<string, number> = vocabulary.solidColors;
 
-/** Native backfill and its clay cap: they share the site sheet's opacity slider and sit
+/** Native backfill, its clay cap and imported stone: they share the site sheet's opacity slider and sit
  *  behind it (the cap top is coplanar with grade). */
-export const BACKFILL_CATEGORIES: ReadonlySet<string> = new Set(["backfill_native", "backfill_cap"]);
+export const BACKFILL_CATEGORIES: ReadonlySet<string> = new Set(["backfill_native", "backfill_cap", "backfill_stone"]);
 
 // solid category → visibility trade. Every solid used to be handed to the `concrete` group
 // regardless of what it was, which filed the standalone beams and posts away from the studs

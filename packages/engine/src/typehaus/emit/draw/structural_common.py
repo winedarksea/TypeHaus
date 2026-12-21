@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.model.assembly import FramingSpec
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 
 if TYPE_CHECKING:
@@ -119,26 +118,6 @@ def truss_heel_note(spec: FramingSpec) -> str | None:
     return f"HEEL {inches(spec.heel_height.meters)} AT OUTSIDE FACE OF BEARING"
 
 
-#: ASCE 7-16 Table 7.3-2 thermal factor: a roof over heated space, and an unheated or
-#: open-air one (a garage, a canopy).
-SNOW_CT_HEATED = 1.0
-SNOW_CT_UNHEATED = 1.2
-
-
-def roof_snow_thermal_factor(model: ResolvedModel, roof: ResolvedRoof) -> float:
-    """C_t off the derived thermal boundary, never an authored flag.
-
-    A cold vented attic over heated space (Table 7.3-2's 1.1) is not distinguished.
-    """
-    heated, _ = envelope_geometry(model).is_envelope_roof(roof)
-    return SNOW_CT_HEATED if heated else SNOW_CT_UNHEATED
-
-
-def flat_roof_snow_psf(ground_psf: float, c_t: float) -> float:
-    """p_f = 0.7 C_e C_t I_s p_g (ASCE 7 eq. 7.3-1) at C_e = I_s = 1.0."""
-    return 0.7 * c_t * ground_psf
-
-
 def roof_snow_drift(model: ResolvedModel, roof: ResolvedRoof,
                     preferences: object) -> DriftReach | None:
     """The authored drift on ``roof`` as ``structural.truss_reactions`` grades it, or ``None``."""
@@ -188,3 +167,15 @@ def snow_drift_text(roof: ResolvedRoof, drift: DriftReach | None,
     return (f"{lead}: THE DRIFT ON {drift.source} (AUTHORED DESIGN SNOW {psf:.1f} PSF, "
             f"PREFERENCES [STRUCTURAL] ROOF_BEAM_SNOW_PSF) {reach}. QUOTE THEM WITH THE "
             f"SURCHARGE NAMED, NOT ON GROUND SNOW ALONE.")
+
+
+def step_drift_text(model: ResolvedModel, roof: ResolvedRoof) -> str | None:
+    """One sentence for the drift DERIVED where ``roof`` dies into a taller wall."""
+    from typehaus.resolve.step_drift import drift_on
+
+    step = drift_on(model, roof.tag)
+    if step is None:
+        return None
+    return (f"{roof.tag}: ASCE 7-16 7.7.1 {step.case.upper()} STEP DRIFT OFF {step.upper}, "
+            f"{step.peak_psf:.1f} PSF PEAK AT {', '.join(step.walls)} TO ZERO AT "
+            f"{step.width_ft:.1f} FT, ADDED TO BALANCED SNOW.")

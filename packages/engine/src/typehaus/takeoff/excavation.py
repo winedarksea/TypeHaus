@@ -30,6 +30,10 @@ def excavation_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             _row("backfill", (exc.native_m3 + exc.column_m3) * _M3_TO_CY, "cy",
                  f"compacted, native in {exc.lift_m / 0.0254:.0f}\" lifts + column stone placed",
                  excavation=exc.tag),
+            *(_row("backfill-stone", zone.volume_m3 * _M3_TO_CY, "cy",
+                   f"placed and consolidated in {zone.lift_m / 0.0254:.0f}\" lifts",
+                   excavation=exc.tag, aggregate=zone.material)
+              for zone in exc.zones if zone.volume_m3 > 0.0),
             _row("cap", exc.cap_m3 * _M3_TO_CY, "cy", exc.cap_material, excavation=exc.tag),
         ]
     stone: dict[str, list[float]] = {}

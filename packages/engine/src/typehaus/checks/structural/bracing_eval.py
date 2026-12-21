@@ -185,6 +185,9 @@ def evaluate_line(model, line: BracedWallLine, lines: list[BracedWallLine],
         gaps.append(story_words)
     method = mine[0].method if mine else "CS-WSP"
     wall_height_in = _wall_height_in(model, line)
+    if not any(o.direction == line.direction and o.kind == KIND_BRACED and o.tag != line.tag
+               for o in lines):
+        lines = [*lines, *_beside(model, line)]
     spacing = _line_spacing_ft(line, lines)
     if spacing is None:
         gaps.append(f"{line.tag} has no parallel braced wall line to be spaced from")
@@ -357,6 +360,17 @@ def _one_wall_height_in(wall) -> float:
     if plates:
         return (max(m.z1_m for m in plates) - min(m.z0_m for m in plates)) / M_PER_IN
     return (wall.z1_m - wall.z0_m) / M_PER_IN
+
+
+def _beside(model, line: BracedWallLine) -> list[BracedWallLine]:
+    """The nearest parallel braced line of the storey a ``level`` one stands beside: the house
+    wall an attached garage dies into is what its lone far gable is spaced from."""
+    here = model.plan.storey(line.storey)
+    if here is None or not here.level:
+        return []
+    found = [o for o in braced_wall_lines(model, here.level)
+             if o.direction == line.direction and o.kind == KIND_BRACED]
+    return sorted(found, key=lambda o: abs(_offset(o) - _offset(line)))[:1]
 
 
 def _line_spacing_ft(line: BracedWallLine, lines: list[BracedWallLine]) -> float | None:

@@ -16,7 +16,14 @@ from shapely.geometry import Point, Polygon
 from typehaus.library.trim.catalog import PROFILES
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.cladding_trim.runs import _emit, _pieces, _section_m, hem_depth, kit_faces
+from typehaus.resolve.cladding_trim.runs import (
+    _emit,
+    _pieces,
+    _section_m,
+    add_vertical_run,
+    hem_depth,
+    kit_faces,
+)
 from typehaus.resolve.cladding_trim.section import folded_section_mesh
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
 from typehaus.resolve.roof_edge_geometry import roof_slope
@@ -54,6 +61,8 @@ def roof_line_spans(model, face, roof):
     footprint = Polygon(roof.footprint)
     reach = face.layer.thickness_m + _REACH_M
     count = max(1, int((face.hi - face.lo) / _STEP_M))
+    # A piece cut to the roofing (``wall_abutment``) is exactly the stretch the J runs.
+    margin = -(ROOF_LINE_CLEARANCE_IN + 0.1) * M_PER_IN if face.on_roof() else _STEP_M
     samples = []
     for i in range(count + 1):
         s = face.lo + (face.hi - face.lo) * i / count
@@ -64,7 +73,7 @@ def roof_line_spans(model, face, roof):
                   for depth in (reach, face.layer.thickness_m, 0.0, hem_depth(face)))
         # The wall must stand above the roofing here: a raked gable top stops under its rake.
         inside = (footprint.contains(Point(x, y)) and on_planes(roof, (x, y))
-                  and face.z0 + _STEP_M < top < _face_top_at(face, s) - _STEP_M)
+                  and face.z0 + margin < top < _face_top_at(face, s) - margin)
         samples.append((s, top) if inside else None)
     spans, run = [], []
     for sample in [*samples, None]:
@@ -85,17 +94,19 @@ def roof_line_spans(model, face, roof):
 def resolve_roof_line_trim(model) -> None:
     """Lay the kit's J over every roof line a sided face meets."""
     clearance = ROOF_LINE_CLEARANCE_IN * M_PER_IN
+    laid: dict[tuple[str, str], int] = {}  # a cut face is several pieces of one wall
     for face, key in list(kit_faces(model, TrimCondition.ROOF_LINE)):
         profile, depth = PROFILES[key], hem_depth(face)
         section = _section_m(profile)
         for roof in model.roofs:
-            for n, (s0, z0, s1, z1) in enumerate(roof_line_spans(model, face, roof)):
+            for s0, z0, s1, z1 in roof_line_spans(model, face, roof):
+                n = laid[(face.wall.tag, roof.tag)] = laid.get((face.wall.tag, roof.tag), 0) + 1
                 length = math.hypot(s1 - s0, z1 - z0)
                 rise = (z1 - z0) / (s1 - s0)
                 # The section's up axis stands square to a sloped run, in the wall plane.
                 norm = math.hypot(1.0, rise)
                 up = (-face.d[0] * rise / norm, -face.d[1] * rise / norm, 1.0 / norm)
-                tag = f"{face.wall.tag}-ROOF-LINE-{roof.tag}-{n + 1}"
+                tag = f"{face.wall.tag}-ROOF-LINE-{roof.tag}-{n}"
                 for index, (start, end, stock) in enumerate(_pieces(profile, length)):
                     a, b = start / length * (s1 - s0), end / length * (s1 - s0)
                     x, y = face.xy(s0 + a, depth)
@@ -105,3 +116,26 @@ def resolve_roof_line_trim(model) -> None:
                         SHEET_24_GA_M)
                     _emit(model, face, profile, key, tag, roof.tag, index, mesh, end - start,
                           stock)
+    _resolve_abutment_ends(model)
+
+
+def _resolve_abutment_ends(model) -> None:
+    """A plumb J where the siding stops against an attached building's wall, up to its roof."""
+    from typehaus.resolve.wall_abutment import CUT_NAME
+
+    for record in model.wall_abutments:
+        roof = next(r for r in model.roofs if r.tag == record.roof)
+        for face, key in list(kit_faces(model, TrimCondition.ROOF_LINE)):
+            if face.wall.tag != record.wall or f"-{CUT_NAME}-" not in face.layer.name \
+                    or face.layer.bottom_plane is not None:
+                continue
+            origin = sum(p * c for p, c in zip(face.wall.axis[0], face.d, strict=True))
+            for side, end, stop, inward in (("LO", face.hi, record.s0, -1.0),
+                                            ("HI", face.lo, record.s1, 1.0)):
+                if abs(end - origin - stop) > M_PER_IN:
+                    continue
+                top = min(face.z1, roofing_top_at(model, roof, face.xy(end)))
+                if top - face.z0 > _STEP_M:
+                    add_vertical_run(model, face, PROFILES[key], key,
+                                     f"{face.wall.tag}-ABUT-END-{side}", end, face.z0, top,
+                                     inward, depth=hem_depth(face), host_ref=roof.tag)

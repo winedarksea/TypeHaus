@@ -295,6 +295,7 @@ _PALETTE: dict[str, tuple[float, float, float, float]] = {
     "drain_column": (0.62, 0.60, 0.55, 1.0),
     "backfill_native": (0.45, 0.35, 0.25, 1.0),
     "backfill_cap": (0.33, 0.25, 0.18, 1.0),
+    "backfill_stone": (0.62, 0.60, 0.55, 1.0),
     # An escape well (#172): block reads its material; stone as the drain column; the cover
     # a clear grey; the ladder galvanized; a concrete window's buck treated wood.
     "window_well_wall": (0.66, 0.64, 0.61, 1.0),

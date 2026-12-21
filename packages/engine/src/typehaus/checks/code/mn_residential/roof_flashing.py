@@ -1,11 +1,10 @@
-"""R905.2.8.2 valley lining and R903.2.1 wall-roof flashing at a dormer's junctions.
+"""R905.2.8.2 valley lining and R903.2.1 wall-roof flashing at a roof's junctions.
 
 Both read ``resolve/roof_flashing.roof_flashings`` against the house ``RoofingStandard``.
 A valley exists only where a ``Dormer`` joins two roofs (``envelope.py`` rejects any other
 roof meeting), so a plan with no Dormer earns N/A; a Dormer whose junction does not resolve
-is UNKNOWN. Wall-roof lines are derived only
-at a dormer's cheeks and front; elsewhere ``integrity.siding_roof_clearance`` reads them, so
-this check stays silent where no dormer junction exists rather than claim their absence.
+is UNKNOWN. Wall-roof lines are a dormer's cheeks and front and the lines where a lower roof
+dies into a taller wall (``resolve/wall_abutment.py``); a plan with neither gets no finding.
 """
 
 from __future__ import annotations
@@ -27,6 +26,7 @@ VALLEY_METAL_MIN_IN = {
 }
 _MIN_WIDTH_IN = 24.0
 _MIN_STEP_LEG_IN = 4.0
+_MIN_KICKOUT_IN = 2.5  # Minn. R. 1309.0903, R903.2.1
 
 
 def _exposure_m(ctx: CheckContext) -> float | None:
@@ -117,6 +117,11 @@ def wall_roof_flashing(ctx: CheckContext) -> list[Finding]:
                                   f"{standard.apron_wall_leg.meters / _IN:.0f}\" up the wall, "
                                   f"{standard.apron_roof_leg.meters / _IN:.0f}\" on the roof, "
                                   f"{f.length_m / _IN:.0f}\" long", tags, code=code))
+        elif standard.kickout_length is not None:
+            size = standard.kickout_length.meters / _IN
+            grade = passed if size + 1e-6 >= _MIN_KICKOUT_IN else failed
+            out.append(grade(_WALL, f"{f.wall} at {f.roof}'s eave: a {size:g}\" kick-out "
+                             "against R903.2.1's 2 1/2\"", tags, code=code))
         else:
             out.append(unknown(_WALL, f"{f.wall} meets {f.roof}'s eave and the standard names "
                                "no kickout (>= 2 1/2\")", tags, code=code))

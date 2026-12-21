@@ -116,6 +116,9 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         apply_truss_heel_lift(model)
         apply_roof_planes(model)  # planes + dormer junctions, off the final elevations
         apply_to_roof_wall_tops(model)
+        from typehaus.resolve.wall_abutment import apply_abutment_junctions
+
+        apply_abutment_junctions(model)  # a lower roof dying into a taller wall (#174)
         # An interior partition's framing stops 3/4" under whatever is over it — the
         # rafter soffit in the attic, the joist or SIP soffit everywhere else. Strictly
         # after the rake, which hands its partitions over rather than raking them, and
@@ -423,6 +426,9 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
 
         seat_layers_on_falling_pours(model)
         seat_layers_on_roof_planes(model)
+        from typehaus.resolve.wall_abutment import cut_abutted_cladding
+
+        cut_abutted_cladding(model)  # before the siding's trim, which reads the cut face
         resolve_profiled_metal_surfaces(model)
         from typehaus.resolve.cladding_trim.edges import resolve_corrugated_corners
         from typehaus.resolve.cladding_trim.mixed_corners import resolve_mixed_corners

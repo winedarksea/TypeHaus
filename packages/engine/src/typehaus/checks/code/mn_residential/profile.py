@@ -269,6 +269,9 @@ MN_2020 = JurisdictionProfile(
                        ("IRC R302.5.1", "IRC R302.5.2", "IRC R302.6"), blocking=False),
         PermitItemSpec("Garage floor surface and slope", ("code.R309_1_garage_floor",),
                        ("IRC R309.1",)),
+        # Non-blocking: past 24" the rule IS an approval the building official gives on this set.
+        PermitItemSpec("Fill under floor slabs", ("code.R506_2_1_slab_fill",),
+                       ("IRC R506.2.1",), blocking=False),
         PermitItemSpec("Floor assembly protection", ("code.R302_13_floor_protection",),
                        ("IRC R302.13",), blocking=False),
         PermitItemSpec("Fireblocking at floor chases", ("code.fireblock_chase",),
@@ -481,6 +484,8 @@ MN_2020 = JurisdictionProfile(
                        blocking=False),
         PermitItemSpec("Footings under framed bearing walls",
                        ("structural.bearing_wall_footing",), ("IRC R403.1", "IRC R403.1.1")),
+        PermitItemSpec("Footings beside a deeper dig bear on undisturbed soil",
+                       ("structural.footing_bearing",), ("IRC R403.1", "IRC R401.4")),
         PermitItemSpec("Strip footing width and thickness", ("structural.footing_size",),
                        ("IRC R403.1.1", "IRC Table R403.1(1)")),
         PermitItemSpec("Sill-plate anchorage", ("code.R403_1_6_foundation_anchorage",),

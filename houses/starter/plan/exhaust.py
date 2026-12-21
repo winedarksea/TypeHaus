@@ -3,7 +3,7 @@
 #
 # The three baths exhaust through the ERV (ducts_erv.py), continuously, so no bath fan. The
 # range hood's 3 1/4 x 10 smooth metal duct runs north from its rear outlet along W-102 (the
-# garage is east of it, decision 171) and out W-103E's corner bay to a capped hood, 3 ft
+# garage is east of it, decision 171) and out W-103E's second bay to a capped hood, 3 ft
 # clear of every operable opening. It carries the R-4.2 +
 # V the 1322 table asks for within 3 ft of the envelope.
 # Hoods: each body's base is its Mount.elevation; the duct end lands inside it.
@@ -24,11 +24,12 @@ from typehaus.model import Location, WallAttachment
 SLIM_WRAP = "1 1/8 in. R-4.2 wrap, vapour-sealed"
 
 EXHAUST_MAIN = [
-    # North from the hood's 3 1/4 x 10 rear outlet, out W-103E 12" off the corner.
+    # North from the hood's 3 1/4 x 10 rear outlet, offset 12" on two 45s, out W-103E's
+    # x=400..416 bay (10" and its wrap in 14 1/2" clear): no stud cut.
     DuctRun(uid="TT9YGQJ680", system=DuctSystem.EXHAUST, tag="DU-M-RANGE-EXH", width=inch(10),
             depth=inch(3.25), material="galvanized", insulation=SLIM_WRAP, design_cfm=250.0,
-            path=(pt(inch(420), inch(280)), pt(inch(420), inch(318))),
-            elevations=(inch(68.5), inch(68.5))),
+            path=(pt(inch(420), inch(280)), pt(inch(420), inch(290)), pt(inch(408), inch(302)), pt(inch(408), inch(318))),
+            elevations=(inch(68.5), inch(68.5), inch(68.5), inch(68.5))),
 ]
 
 EXHAUST_UPPER = []
@@ -49,7 +50,7 @@ HOODS_MAIN = [
     Equipment(uid="HZGXWZMH4W", tag="EQ-M-HOOD-RANGE", kind=EquipmentKind.DUCT_MANIFOLD, type_ref="EQ-T-HOOD-EXHAUST",
               footprint=(inch(10), inch(10)), mount=Mount(kind=MountKind.WALL, elevation=inch(63.5)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-103E", face="right", distance_from_start=inch(12),
+                  wall_ref="W-103E", face="right", distance_from_start=inch(24),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 

@@ -1755,7 +1755,7 @@ export interface Roof {
   planes?: { key: string; outline: [number, number][]; holes: [number, number][][];
     equation: [number, number, number] }[];
   junctions?: { kind: "valley" | "sidewall" | "headwall"; p0: [number, number, number];
-    p1: [number, number, number]; dormer: string; wall: string | null }[];
+    p1: [number, number, number]; dormer: string | null; wall: string | null }[];
 }
 
 // One wall's share of a WallPaneling band — a wainscot, a tile splash (→ resolve/model.py
@@ -2008,6 +2008,7 @@ export interface Excavation {
   native_m3: number;
   bank_for_fill_m3: number;
   haul_off_loose_m3: number;
+  zones: { material: string; volume_m3: number; lift_m: number }[];
 }
 
 export interface Floor {

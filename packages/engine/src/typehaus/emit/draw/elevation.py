@@ -21,6 +21,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
+import shapely
+
 from typehaus.emit.draw.elevation_annotate import (
     ANNO_PT,
     ELEVATION_SCALE,
@@ -69,6 +71,7 @@ _PLANE_BUCKET_M = 0.3048  # 12"
 #: 1/2" — every exterior wall in this house aligns on ``face("sheathing-ext")``, so coplanar
 #: segments agree exactly and the tolerance only has to absorb the overlay grid.
 _COPLANAR_M = 0.0127
+_SEAM_GRID_M = 1e-5
 
 #: Ring simplification after a merge, metres. Same tolerance the projector uses.
 _SIMPLIFY_M = 1e-4
@@ -269,7 +272,9 @@ def _merge_wall_runs(pieces: list[VisiblePiece]) -> list[VisiblePiece]:
         if len(members) == 1:
             out.append(principal)
             continue
-        merged = overlay.union_all([item.geometry for item in members])
+        # The occlusion cuts leave shared edges a micron or two apart; snap them shut first.
+        merged = overlay.union_all([shapely.set_precision(item.geometry, _SEAM_GRID_M)
+                                    for item in members])
         out.append(VisiblePiece(candidate=principal.candidate,
                                 geometry=merged.simplify(_SIMPLIFY_M, preserve_topology=True)))
     return out

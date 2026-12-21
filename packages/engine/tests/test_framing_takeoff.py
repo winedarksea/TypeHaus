@@ -361,6 +361,7 @@ _BOM_WAIVED_COLLECTIONS: dict[str, str] = {
     "embedded_straps": "where each placed STHD sits; the parts bill as connector rows and "
                        "their No. 4 bars under rebar",
     "plan": "the authored source, not a resolved quantity",
+    "wall_abutments": "where a lower roof covers a wall face; the cut siding bills off its layers",
     "roof_openings": "a dormer hole's header span, read by R806.3; its header and trimmers "
                      "bill as roof members",
     "overframed_dormers": "the truss order's dormer load; its plates bill as wall and roof "
