@@ -168,8 +168,8 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "gwb-mr",
-      "fill": "#e0d6ec"
+      "material": "gwb-glass-mat",
+      "fill": "#c5c9c4"
     },
     {
       "space": "model",
@@ -846,6 +846,62 @@
       "node": "polyline",
       "points": [
         [
+          206.04038342519686,
+          -16.966535433070867
+        ],
+        [
+          206.45961657480314,
+          -16.966535433070867
+        ],
+        [
+          206.45961657480314,
+          -15.237500000000004
+        ],
+        [
+          206.04038342519686,
+          -15.237500000000004
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CBPW47AAAA-run",
+      "tag": "PR-B-HW-SAUNA-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          206.04038342519686,
+          -16.966535433070867
+        ],
+        [
+          206.45961657480314,
+          -16.966535433070867
+        ],
+        [
+          206.45961657480314,
+          -15.237500000000004
+        ],
+        [
+          206.04038342519686,
+          -15.237500000000004
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           219.25,
           -12.5
         ],
@@ -1446,7 +1502,7 @@
         213.0,
         -16.07083333333333
       ],
-      "text": "gwb-mr 1/2\"",
+      "text": "gwb-glass-mat 1/2\"",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",

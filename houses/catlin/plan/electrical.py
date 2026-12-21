@@ -327,7 +327,7 @@ BASEMENT_DEVICES = [
                          wall_ref="W-SG-W1", face="left", distance_from_start=inch(59.3125),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     # RM-B-BATH's NEC 210.52(D) receptacle: GFCI within 3'-0" of the basin's edge, on
-    # W-B-CS3's bath face at y=10'-4", 6" north of the vanity's end (2026-11-25), with no
+    # W-B-BT-W's bath face at y=10'-4", 6" north of the vanity's end (2026-12-21), with no
     # wall between plate and basin. On CKT-BATH-RC since 2026-11-07
     # (210.11(C)(3): bathroom receptacles only), whose breaker is not GFCI, so it is the GFCI
     # guide-light device the other bath vanities use rather than the plain guide duplex.
@@ -336,7 +336,7 @@ BASEMENT_DEVICES = [
                      circuit="CKT-BATH-RC", room="RM-B-BATH",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-CS3", face="right", distance_from_start=inch(32),
+                         wall_ref="W-B-BT-W", face="right", distance_from_start=inch(28.625),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 

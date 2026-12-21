@@ -219,7 +219,7 @@ def test_the_catlin_bands_are_the_ten_authored_ones(bands, catlin_model):
         assert band.thickness_m == pytest.approx(0.75 * _IN, abs=1e-6)
     # RM-B-BATH's QWALL-2 surround (2026-11-26): two 3' spans on the pan's closed sides,
     # pan top (+2") at kit height 75 5/8".
-    assert {b.wall_tag for b in by_tag["WP-B-BATH-SURR"]} == {"W-B-SA-N", "W-B-BT-W"}
+    assert {b.wall_tag for b in by_tag["WP-B-BATH-SURR"]} == {"W-B-SA-N", "W-B-CS3"}
     for band in by_tag["WP-B-BATH-SURR"]:
         assert band.run_m == pytest.approx(3 * 12 * _IN, abs=1e-6)
         assert band.z1_m - band.z0_m == pytest.approx(75.625 * _IN, abs=1e-3)

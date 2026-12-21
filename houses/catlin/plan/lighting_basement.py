@@ -498,22 +498,22 @@ BASEMENT_LIGHTING = [
                      controlled_by=("ED-B-STAIR-SW", "ED-M-STAIR-SW"),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
     # The hall's old fourth can, inside RM-B-BATH since 2026-11-25: the bath's ceiling light,
-    # moved south of DU-B-ERV-R-GYM's leg.
+    # south of DU-B-ERV-R-GYM's leg and over the open floor, clear of the pan (2026-12-21).
     ElectricalDevice(uid="K96T60Y9RX", tag="ED-B-BATH-CAN1", kind=DeviceKind.LIGHT,
-                     position=pt(inch(190), ft(10, 4)), type_ref="ED-T-LT-CAN4",
+                     position=pt(inch(160), ft(10, 4)), type_ref="ED-T-LT-CAN4",
                      circuit="CKT-LT-BSMT", room="RM-B-BATH",
                      controlled_by=("ED-B-BATH-SW",),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
 
     # RM-B-BATH (moved north of the sauna 2026-11-25). On CKT-LT-BSMT, off backup
     # (notes/backup_power.md §5): ED-B-BATH-CAN1 (the old hall CAN4, now inside the bath)
-    # and the VALLMORA over the mirror (plan/mirrors.py). D-B-BATH swings in, hinged east
-    # (clear of the WC); the switch is on W-B-BT-N's bath face at x=13'-4", the latch side.
+    # and the VALLMORA over the mirror (plan/mirrors.py). The switch is on W-B-BT-N's bath face
+    # at D-B-BATH's latch (east) side.
     ElectricalDevice(uid="QTB000LAAA", tag="ED-B-BATH-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW1",
                      circuit="CKT-LT-BSMT", room="RM-B-BATH",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-BT-N", face="right", distance_from_start=inch(40),
+                         wall_ref="W-B-BT-N", face="right", distance_from_start=inch(51),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 ]

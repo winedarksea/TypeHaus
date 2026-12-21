@@ -28,7 +28,7 @@ probe. Why this one:
 | `AL-B-UTIL-LEAK` | RM-B-WORKSHOP | utility sink, the ERV/WH condensate receptor |
 | `AL-B-SUMP-LEAK` | RM-B-WORKSHOP | sump pit overflow (sealed lid), south of the pit |
 | `AL-B-MAIN-LEAK` | RM-B-STAIR | main shutoff `PA-B-MAIN-SHUTOFF` (water entry) |
-| `AL-B-BATH-LEAK` | RM-B-BATH | basement lav, WC and shower (the bath north of the sauna since 2026-11-25), floor point (186", 103") between the WC and the vanity against `W-B-SA-N` |
+| `AL-B-BATH-LEAK` | RM-B-BATH | basement lav, WC and shower (the bath north of the sauna since 2026-11-25), floor point (148 3/16", 103") between the vanity and the WC against `W-B-SA-N` |
 | `AL-M-LAUNDRY-LEAK` | RM-M-LAUNDRY | washer tower, gap beside it (no drain pan) |
 | `AL-M-KITCH-LEAK` | RM-M-LIVING | sink base floor, 4 1/2" (cabinet bottom): sink, disposal, dishwasher hoses |
 | `AL-M-BATH1-LEAK`, `AL-M-BATH2-LEAK` | main baths | lav/WC; tub side in BATH2 |

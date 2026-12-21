@@ -23,9 +23,10 @@ def combo(valve_face, wall_direction, *, thermo=False, standing=2):
 # the slab, 4 in. east of the pan's centre to sit mid-bay between W-B-SA-N's 134" and 150"
 # studs. No valve pocket: the wall is an ordinary 2x6 now, not a sauna liner.
 BASEMENT_SHOWER = combo((4, -18, 51.4375), (0, -1))
-# The same valve station for the neo-angle pan turned 180 degrees (2026-11-26): its back is
-# local +y, so the wall is local +y and the 4 in. east of centre is local -x.
-BASEMENT_NEO_SHOWER = combo((-4, 18, 51.4375), (0, 1))
+# The neo-angle pan in the SE corner (rotation 270, 2026-12-21): W-B-SA-N is local +x, and the
+# valve is 7 in. east of centre (local +y), x=201 3/4", between stud-005 and the condensate drop.
+# It sprays north along the east glass, not at the diagonal door.
+BASEMENT_NEO_SHOWER = combo((18, 7, 51.4375), (1, 0))
 BATH2_SHOWER_ASSEMBLY = combo((0, 18, 48), (0, 1), thermo=True, standing=1.5)
 ATTIC_SHOWER = combo((0, 18, 48), (0, 1))
 TUB_SHOWER_ASSEMBLY = ShowerAssemblySpec(

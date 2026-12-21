@@ -107,8 +107,8 @@ in one 9-inch-AFF air gap over the grate at (196, 84); keep the grate and that o
 nothing stored in the aisle. Inset posts leave the west low exhaust `REG-B-EXH2` clear; keep its
 face, damper access and flow path open. No fascia, bedding or stored items may obstruct this path.
 The sauna drain's cleanout is no longer in the sauna: `CO-B-SAUNA-HEAD` is a floor cap in the
-bath, 4" in front of the lav ((200 1/2, 122)), because the 3" branch's upper terminal now sits
-under the bath's lav drop. The old aisle cap at (181, 60) and its rising extension are gone.
+bath's open floor ((172, 141 1/2) since 2026-12-21), because the 3" branch's upper terminal sits
+under the wet wall east of the bath's WC. The old aisle cap at (181, 60) and its rising extension are gone.
 
 The aisle is **30 3/4 inches** (lower deck to east liner), **16 3/4 inches** east of the step,
 **13 inches** from the lower deck to the heater and **6 1/2 inches** from the lower deck to the

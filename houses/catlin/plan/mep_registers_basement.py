@@ -96,10 +96,10 @@ REGISTERS_BASEMENT = [
             mount=Mount(kind=MountKind.CEILING, elevation=ft(7))),
     # RM-B-BATH. Filed as EXHAUST rather than RETURN, like RM-S-BATH1's terminal and unlike
     # the basement's other two stale pickups: a bathroom's air is pulled and not
-    # recirculated. A ceiling disc valve 9" outside FX-B-BATH-SH's front, at the source
-    # (2026-11-25, the bath north of the sauna); DU-B-ERV-R-BATH drops to it from above.
+    # recirculated. A ceiling disc valve outside FX-B-BATH-SH's door, at the source and
+    # across the room from D-B-BATH's undercut (2026-12-21); DU-B-ERV-R-BATH drops to it from above.
     Register(uid="CBRV05AAAA", tag="REG-B-EXH1", kind=DuctSystem.EXHAUST, room="RM-B-BATH",
-            position=pt(inch(128), inch(145)), duct_ref="DU-B-ERV-R-BATH",
+            position=pt(inch(184), inch(145)), duct_ref="DU-B-ERV-R-BATH",
             type_ref="REG-T-ERV-VALVE-EXH", design_cfm=REG_B_EXH1,
             mount=Mount(kind=MountKind.CEILING)),
 ]

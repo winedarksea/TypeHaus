@@ -38,7 +38,8 @@ VALLMORA_3 = Product(
     source=_READ + "$89.99. 23 W x 11 H x 6 D in.; brushed nickel-plated steel, frosted "
            "glass; 3 x E26 LED. Approved for damp locations, tested for bathroom use. "
            "Assembly sheet AA-1405541-2: crossbar on a junction box, oval back plate, shades "
-           "DOWN only. Back plate and shade pitch not dimensioned. Reviews: rust after ~2 "
+           "DOWN only. Back plate and shade pitch not dimensioned; the plate "
+           "scales >= 4 1/2 in. each way off the listing photo (2026-12-21). Reviews: rust after ~2 "
            "years in a shower room (this one has no shower).",
 )
 GRONSPROT = Product(
@@ -79,11 +80,12 @@ VALLMORA_VANITY = LuminaireType(
     product_ref=VALLMORA_3.tag,
     parts=(ProductPart(role="lamp", product_ref="PROD-WAVEFORM-CENTRICHOME-A19-30K",
                        quantity=3),),
+    canopy=(inch(4.5), inch(4.5)),
     # Box centre ~9" over the body bottom, scaled off the assembly sheet's drawing.
     ports=(ServicePort(tag="power", service=Service.POWER_120,
                        position=(inch(0), inch(3), inch(9))),),
     source=VALLMORA_3.source + " Lamps as the Karlie's (2,400 source lm). CONFIRM the UL/ETL "
-           "mark and the back plate against the box.",
+           "mark and the back plate's cover over the box, 1/2 in. off its centre.",
 )
 
 # R2: the basement stair night light (owner, 2026-11-24). The exterior GRÖNSPRÖT indoors,

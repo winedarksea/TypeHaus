@@ -129,13 +129,13 @@ Every WC stop, shower and tub valve body and the dishwasher has a branch reachin
 also feeds its WC: 5.5 WSFU). WCs get an angle stop each. Three are floor-fed: `FX-M-BATH2-WC`
 (its wall bay is `FX-M-BATH1-WC`'s DuoFit carrier), `FX-S-BATH1-WC` (owner: no pipe in exterior
 `W-S-W1`; the stop tees off the shower cold in the chase and runs through `FS-S-WEST`) and
-`FX-B-BATH-WC`'s (2026-11-25) is wall-fed off `PR-B-CW-SAUNA`'s bath header, down `W-B-SA-N`'s
-166 3/4"-181 1/4" bay. The hall bath's shower pair runs north in `FS-ATTIC`'s webs and
+`FX-B-BATH-WC`'s (2026-11-25) is wall-fed off `PR-B-LAV-TERMINAL-CW` (off `PR-B-CW-SAUNA`), down `W-B-SA-N`'s
+150 3/4"-165 1/4" bay. The hall bath's shower pair runs north in `FS-ATTIC`'s webs and
 drops down `W-S-CH-W`: `DU-M-ERV-EXH-TRUNK` fills `FS-S-WEST`'s depth between the risers and the
 chase. `PA-M-DW-WHA-HW` is on the dishwasher's own stub. The basement shower's (once the sauna's) stubs were swapped so hot
 meets the R10000's hot-left inlet. Updated 2026-11-09: all five showers now have axial
 side-hub arrivals from shared assemblies. Since 2026-11-25 the basement shower's valve is
-mid-bay on `W-B-SA-N`, fed by `PR-B-CW-SAUNA` (3/4") and `PR-B-HW-SAUNA`; BATH1's
+on `W-B-SA-N`, fed by `PR-B-CW-SAUNA` (3/4") and `PR-B-HW-SAUNA`; BATH1's
 WC tee stays at its original chase drop, and the attic elbows move into the hub plane above
 the vents. [Shower assembly coordination](shower_assemblies.md) records the stations,
 and BATH2's retained hot/drain clearance (the sauna qualification retired with its shower).
@@ -240,7 +240,7 @@ trunk (conservative for the two 3/4" tees): 19.3 ft x 0.0429 = 0.83 gal in the c
 | main bath tub, `PR-B-FILLER-HW` | 12.5 | 0.94 | 6.7 | 0.57 |
 | main bath sink, `PR-B-HW-BATH2` | 22.1 | 1.03 | 16.7 | 0.66 |
 | laundry, `PR-B-HW-WASH` | 16.5 | 0.98 | 9.3 | 0.59 |
-| basement bath shower and lav, `PR-B-HW-SAUNA` (the sauna shower's until 2026-11-25) | 32.1 | 1.12 | 23.0 | 0.72 |
+| basement bath shower and lav, `PR-B-HW-SAUNA` (the sauna shower's until 2026-11-25) | 32.1 | 1.12 | 23.1 | 0.72 |
 | powder lav, `PR-B-HW-BATH1` | 12.8 | 0.95 | 14.9 | 0.64 |
 | utility sink, `PR-B-HW-BATH` (the old stair-foot bath's lav until 2026-11-25) | 15.8 | 0.97 | 6.4 | 0.56 |
 | suite and attic (`PR-B-HW-SUITE`, 3/4" PEX) | 41.0 | 1.60 | 25.5 | 0.99 |

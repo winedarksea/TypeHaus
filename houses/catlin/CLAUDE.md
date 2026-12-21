@@ -2202,19 +2202,25 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   - Lighting: `LR-B-SAUNA-WEST`/`-SOUTH` along the lower deck's exposed edge at 16" AFF, split
     at the recliner's head, one switch; PSU on `W-B-SA-W`.
 
-- **Bathroom (`RM-B-BATH`), north of the sauna since 2026-11-25.** Clear x 120 1/4"..212 3/4",
+- **Bathroom (`RM-B-BATH`), north of the sauna since 2026-11-25, mirrored 2026-12-21.** Clear x 120 1/4"..212 3/4",
   y 100"..153 3/4" (34.5 sf), ceiling 84 3/16" under a 12 3/4" service cavity (R305 7'-0").
-  One door, `D-B-BATH` (32" privacy swing in `W-B-BT-N` off the hall's south end, swinging in,
-  hinged east so the leaf parks clear of the WC). On the south wet wall, west to east: a 36x36
-  neo-angle pan (`FX-SHOWER-36-NEO-B-COMBO`, turned 180 so the 16" cut faces NE and its pivot
-  door hinges at the north end and opens 90 degrees; valve mid-bay at x=142 1/4"; 408.6 by hand
-  1,059 sq in.), the Drake WC (15" off the east leg), a SEKTION 24 lav. The door's 24" front zone
-  holds the WC corner by 1.9" (advisory). All drain to one 3" `PR-B-SAUNA-DRAIN` under the wall (individual vents;
-  a wet vent would need the WC last), cleanout a floor cap in front of the lav; the head stays
-  3" west of `FT-B-CS`. QWALL-2 acrylic surround `WP-B-BATH-SURR` (the kit's, 36" on each wall, since 2026-11-26). Mirror and VALLMORA over the
-  lav, GFCI and hand towel on `W-B-CS3`, TP on the vanity's side, shower towel bar on
-  `W-B-BT-N`, can `ED-B-BATH-CAN1` and the switch by the latch on `W-B-BT-N`. Exhaust
-  `REG-B-EXH1` is a ceiling valve on its own radial.
+  One door, `D-B-BATH` (32" privacy swing at `W-B-BT-N`'s west end, RO x 127 1/4"..161 1/2"), hinged
+  on its west jamb and swinging OUT into the hall's lobe, off the stair-to-gym path. **Open, the leaf
+  crosses `D-B-SHOP`'s RO: owner accepts.** Its king stands 1/4" west of `DU-B-ERV-R-BATH`: move
+  neither alone. On the south wet wall, west to east: a SEKTION 24 lav (centre 132 1/2"), the Drake WC
+  (160 1/2"; 16" to the lav, 16 1/4" to the pan), and a 36x36 neo-angle pan in the SE corner
+  (`FX-SHOWER-36-NEO-B-COMBO`, rotation 270: 16" cut NW, pivot door hinged LEFT at the north end,
+  opens 90 degrees; 408.6 by hand 1,059 sq in.). The WC corner stands 1.1" in the door's 24" front
+  zone (advisory). The valve (x=201 3/4") shares the 198 3/4"-211 3/4" bay with the condensate drops:
+  hot drops at 206 1/4", 0.4" off `PR-B-COND`; cold drops one bay west and bores `stud-005`.
+  Drains: one 3" `PR-B-SAUNA-DRAIN` under the wall from x=172" west; the floor drain and shower reach its
+  head on 2" (`PR-B-SAUNA-FD-DROP`). Individual vents onto `PR-B-SAUNA-VENT`'s 2" header over the plates.
+  `CO-B-SAUNA-HEAD` is a floor cap at (172", 141 1/2"); keep 24" clear round it. QWALL-2 acrylic
+  surround `WP-B-BATH-SURR` (36" on `W-B-SA-N` and on `W-B-CS3`, both glass-mat). Mirror and VALLMORA over the
+  lav, GFCI and hand towel on `W-B-BT-W`, TP on the vanity's east side, shower towel bar on
+  `W-B-BT-N` east, switch at the door's latch side, can `ED-B-BATH-CAN1` over the open floor. Exhaust
+  `REG-B-EXH1` is a ceiling valve on its own radial at (184", 145"), by the shower door and across the
+  room from the door's undercut.
 
 - **Water heater niche (2026-12-21).** `EQ-B-WH` stands at (143 1/2", 243") in the old bath's
   footprint, part of `RM-B-STAIR` and open to its lobe on the whole south side: not ducted.
@@ -2258,7 +2264,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     Do not re-box either run without re-reading the declaration. `PR-B-HW-SAUNA`
     crosses the hall at x=14'-8", `PR-B-CW-SAUNA` at x=17'-2 1/2".
   - Lighting/outlets: three `ED-T-LT-CAN4` on `CKT-LT-BSMT` (off backup) at x=190",
-    y=19'-6"/15'-0" and, in the lobe, `ED-B-STAIR-CAN4` (one more, at 11'-6", is inside the bath now as `ED-B-BATH-CAN1`). Keep
+    y=19'-6"/15'-0" and, in the lobe, `ED-B-STAIR-CAN4` (`ED-B-BATH-CAN1` in the bath, at x=160", y=10'-4"). Keep
     the middle one at **15'-0"**, clear of the supply lanes.
     `ED-B-WORKSHOP-SW` (workshop face) and `ED-B-HALL-RC1` (hall face, `CKT-RC-BSMT`, NEC
     210.52(H)) share `W-B-HALL-W`'s bay north of `D-B-SHOP`; note `electrical.receptacle_spacing` only walks

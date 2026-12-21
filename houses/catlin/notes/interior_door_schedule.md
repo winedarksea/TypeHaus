@@ -81,8 +81,8 @@ sweep or automatic bottom closes its undercut (`DoorType.bottom_seal`).
 | D-B-CLOSET | under-stair storage | DT-INT-CLOSET32 | closet (dummy knob) | hollow | 1/2" (standard; the 3/4" heater undercut is retired, 2026-11-09) | - |
 
 **D-B-GYM** is not a door: a 36" rough opening with no leaf on `W-B-CS2` (moved 2026-11-25),
-hall and gym being one circulation space. `D-B-BATH` swings in and is hinged east so the leaf
-parks clear of the WC; its type is the one `D-M-BATH2` and `D-A-HALVES` use. `DT-POCKET-INT-36-PRIV`
+hall and gym being one circulation space. `D-B-BATH` swings out into the lobe, hinged west (2026-12-21),
+and its open leaf crosses `D-B-SHOP` (owner accepts); its type is the one `D-M-BATH2` and `D-A-HALVES` use. `DT-POCKET-INT-36-PRIV`
 and the 2x6 Eclisse kit are catalog-only now (`pocket_frame_eclisse.md`).
 
 **Open at order.** The sauna door's maker and its RO against the 3/4 x 9 1/4 cedar flat jamb

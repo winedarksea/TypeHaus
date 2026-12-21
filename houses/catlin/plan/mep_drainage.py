@@ -255,56 +255,60 @@ DRAINS = [
     # and enters the main on one wye: no turn cleanouts, and the upper-terminal ones are
     # wall panels (mep_cleanouts.py).
     #
-    # ** THE BATH GROUP AND THE SAUNA DRAIN, ONE 3" BRANCH (2026-11-25). ** PR-B-SAUNA-DRAIN
-    # runs under W-B-SA-N's stud line (y=8'-0 3/4") from its upper terminal under the lav's
-    # drop (x=16'-8 1/2", 3" clear of FT-B-CS; CO-B-SAUNA-HEAD, a floor cap in front of the
-    # lav) west to x=3'-6" and north to the stack's base, the same -14 3/4" end invert. 90°
-    # only. The floor drain comes north under the partition, the WC and the shower come
-    # south on short arms; each takes a vent tee downstream of its own join before the next
-    # fixture joins (individual vents, mep_venting.py: a wet vent would need the WC last, and
-    # the shower is west of it).
+    # ** THE BATH GROUP AND THE SAUNA DRAIN, ONE 3" BRANCH (2026-11-25; mirrored 2026-12-21). **
+    # PR-B-SAUNA-DRAIN runs under W-B-SA-N's stud line (y=8'-0 3/4") from its upper terminal east of
+    # the WC (x=14'-4"; CO-B-SAUNA-HEAD, a floor cap in the open floor) west to x=3'-6" and
+    # north to the stack's base at the same -14 3/4" end invert. 90° only. The floor drain and
+    # the shower arrive in line at its head on 2" (4 DFU, each under 707.4's 5 ft); the WC
+    # comes south on a short arm and the lav drops in. Each takes a vent tee downstream of its
+    # own join before the next fixture joins (individual vents, mep_venting.py: the floor
+    # drain is no bathroom-group fixture, so no wet vent).
     PipeRun(uid="CBPD08AAAA", tag="PR-B-SAUNA-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(200.5), inch(96.75)), pt(inch(42), inch(96.75)),
+            path=(pt(inch(172), inch(96.75)), pt(inch(42), inch(96.75)),
                   pt(inch(42), inch(204))),
             diameter=inch(3), material="pvc",
-            # The grade is authored and the corner's invert follows: 266" at 0.25"/ft.
-            elevations=(inch(-9.0), None, inch(-14.75)),
+            # The grade is authored and the corner's invert follows: 237" at 0.25"/ft. The head's
+            # crown is flush with the 2" line's.
+            elevations=(inch(-9.75), None, inch(-14.75)),
             slope_in_per_ft=0.25,
             serves=("FX-B-BATH-WC", "FX-B-BATH-SH", "FX-B-BATH-LAV", "FX-B-SAUNA-FD")),
     # The WC's closet bend and 3" arm south 15 1/4" to the branch; its vent tee is 2 1/4"
     # downstream (PR-B-BATH-WC-VENT).
     PipeRun(uid="0527BZ0N6K", tag="PR-B-BATH-WC-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(171.25), inch(112)), pt(inch(171.25), inch(112)),
-                  pt(inch(171.25), inch(96.75))),
+            path=(pt(inch(160.5), inch(112)), pt(inch(160.5), inch(112)),
+                  pt(inch(160.5), inch(96.75))),
             diameter=inch(3), material="pvc",
-            elevations=(ft(0), inch(-8.6), inch(-9.0)),
+            elevations=(ft(0), inch(-9.0), inch(-9.4)),
             serves=("FX-B-BATH-WC",)),
-    # The pan's drop and trap, then 21 1/4" south to the branch; its vent tee is 11 1/4"
-    # downstream (PR-B-SAUNA-VENT), a 42" arm against Table 1002.2's 60".
+    # The pan's drop and trap, south and on a 45 into PR-B-SAUNA-FD-DROP's 2" line past that
+    # drain's own vent; its vent tee is 6" downstream (PR-B-SAUNA-VENT), a 42" arm with the
+    # drop against Table 1002.2's 60".
     PipeRun(uid="6H1A2KZMZS", tag="PR-B-BATH-SH-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(138.25), inch(118)), pt(inch(138.25), inch(118)),
-                  pt(inch(138.25), inch(96.75))),
+            path=(pt(inch(194.75), inch(118)), pt(inch(194.75), inch(118)),
+                  pt(inch(194.75), inch(107.5)), pt(inch(184), inch(96.75))),
             diameter=inch(2), material="pvc",
-            elevations=(ft(0, 2), inch(-9.3), inch(-9.9)),
+            elevations=(ft(0, 2), inch(-8.3), inch(-8.55), inch(-8.9)),
             serves=("FX-B-BATH-SH",)),
-    # The lavatory's stub into W-B-SA-N's 198 3/4"-211 3/4" bay, a sanitary tee there
-    # (PR-B-BATH-LAV-VENT rises off it), and the drop through SP-B-BATH-LAV onto the branch.
+    # The lavatory's stub into W-B-SA-N's 121 1/4"-133 1/4" bay, the trap swivelled 0.9" west
+    # of the bowl's centre to clear stud-001, a sanitary tee there (PR-B-BATH-LAV-VENT rises
+    # off it), and the drop through SP-B-BATH-LAV onto the branch.
     PipeRun(uid="CBPD09AAAA", tag="PR-B-BATH-LAV-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(200.5), inch(100)), pt(inch(200.5), inch(96.75)),
-                  pt(inch(200.5), inch(96.75))),
+            path=(pt(inch(131.6), inch(100)), pt(inch(131.6), inch(96.75)),
+                  pt(inch(131.6), inch(96.75))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(20.12), inch(19.99), inch(-9.0)),
+            elevations=(inch(20.12), inch(19.99), inch(-10.59)),
             serves=("FX-B-BATH-LAV",)),
-    # The floor drain's own drop through the slab (the body *is* the penetration), then
-    # 12 3/4" north under the partition to the branch; its vent tee is 6" downstream
-    # (PR-B-SAUNA-FD-VENT). Under 5 ft and serving no sink, it needs no cleanout.
+    # The floor drain's own drop through the slab (the body *is* the penetration), 12 3/4"
+    # north under the partition, then west under it to the 3" branch's head, taking the shower
+    # at x=15'-4"; its vent tee is 6" past the turn (PR-B-SAUNA-FD-VENT). Under 5 ft and
+    # serving no sink, it needs no cleanout.
     PipeRun(uid="CBPD10AAAA", tag="PR-B-SAUNA-FD-DROP", system=PipeSystem.DRAIN,
             path=(pt(inch(196), inch(84)), pt(inch(196), inch(84)),
-                  pt(inch(196), inch(96.75))),
+                  pt(inch(196), inch(96.75)), pt(inch(172), inch(96.75))),
             diameter=inch(2), material="pvc",
             # The body sits at the bottom of SL-B-FLOOR's dish (#148), 0.657" low; the run starts at its top face.
-            elevations=(inch(-0.65), inch(-8.0), inch(-8.65)),
-            serves=("FX-B-SAUNA-FD",)),
+            elevations=(inch(-0.65), inch(-8.0), inch(-8.65), inch(-9.25)),
+            serves=("FX-B-SAUNA-FD", "FX-B-BATH-SH")),
 ]
 
 # Second-storey waste stacks, filed on ``main`` (datum 0' = the deck they drop through)

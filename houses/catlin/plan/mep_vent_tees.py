@@ -161,22 +161,20 @@ VENT_TEES = [
             diameter=inch(1.5), material="pvc",
             elevations=(inch(0), inch(15.5), inch(115.85), inch(115.9), inch(116)),
             serves=("FX-M-LAUNDRY-SINK",)),
-    # RM-B-BATH's lavatory (2026-11-25; elevations main-relative, basement +109 7/16"): the
-    # sanitary tee in W-B-SA-N's 198 3/4"-211 3/4" bay at the stub, plumb to the wall's top,
-    # then west over its plates as the header the floor drain's and WC's vents tee into, onto
-    # PR-B-SAUNA-VENT's riser at x=10'-7". Arm 3 1/4".
+    # RM-B-BATH's lavatory (elevations main-relative, basement +109 7/16"): the sanitary tee in
+    # W-B-SA-N's 121 1/4"-133 1/4" bay at the stub, plumb onto PR-B-SAUNA-VENT's header over
+    # the wall. Arm 3 1/4".
     PipeRun(uid="MFDV1SAVZT", tag="PR-B-BATH-LAV-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(200.5), inch(96.75)), pt(inch(200.5), inch(96.75)),
-                  pt(inch(127), inch(96.75))),
+            path=(pt(inch(131.6), inch(96.75)), pt(inch(131.6), inch(96.75))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(-89.4475), inch(-18.4375), inch(-18.1875)),
+            elevations=(inch(-89.4475), inch(-18.0555)),
             serves=("FX-B-BATH-LAV",)),
     # RM-B-BATH's water closet: a tee on PR-B-SAUNA-DRAIN 2 1/4" downstream of its arm (a 26"
-    # arm against Table 1002.2's 72"), plumb in W-B-SA-N's 166 3/4"-181 1/4" bay, onto the
-    # lav's header.
+    # arm against Table 1002.2's 72"), plumb in W-B-SA-N's 150 3/4"-165 1/4" bay, onto the
+    # same header.
     PipeRun(uid="KBNJYZPWCZ", tag="PR-B-BATH-WC-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(169), inch(96.75)), pt(inch(169), inch(96.75))),
+            path=(pt(inch(158.25), inch(96.75)), pt(inch(158.25), inch(96.75))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(-117.4375), inch(-18.3305)),
+            elevations=(inch(-117.8375), inch(-18.1600)),
             serves=("FX-B-BATH-WC",)),
 ]

@@ -127,7 +127,7 @@ cabinet, it stays and is renamed for that body.
 
 Fixtures with **no grab course** today, by geometry: the two Sterling tub-showers
 (`FX-S-BATH1-SH`, `FX-S-SUITEBATH-TUBSH`) have **factory backers, no framing**: a bar goes only
-on the wall set's own backers (§4a). `FX-B-BATH-WC` and `FX-B-BATH-SH` (`W-B-SA-N`) and
+on the wall set's own backers (§4a). `FX-B-BATH-WC` and `FX-B-BATH-SH` (`W-B-SA-N`, `W-B-CS3`) and
 `FX-A-STUBATH-SH` were declined by the owner on 2026-12-06, as was the suite WC's side wall.
 Each is a band to add if a bar is wanted there later. Added that day: `BK-S-W1-GRAB` behind
 `FX-S-BATH1-WC` (three bays, 31 3/4" AFF so the window bay's 2x8 fits tight under

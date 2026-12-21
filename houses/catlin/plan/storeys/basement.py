@@ -627,7 +627,8 @@ WALLS = [
     # 2026-11-25 (no opening; D-B-GYM moved north onto W-B-CS2). FT-B-CS runs on under it.
     Wall(uid="NJ21M7MF6R", tag="W-B-CS3", start_node="N-B-C1",
          end_node="N-B-SA-NE", assembly="INT_2X6_BRG_HALF_DFL",
-         layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(8),
+         # Glass-mat on the bath face: the shower's east wall (2026-12-21).
+         layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-glass-mat"),), top=ft(8),
          alignment=face("stud-ext", offset=inch(-2.75)),
          structural_role=StructuralRole.BEARING),
     # ** THE REST OF THE x=18' LINE IS FRAMED TOO (2026-11-01, decision #112). ** W-B-CS2,
@@ -809,10 +810,10 @@ WALLS = [
          assembly="INT_2X4_PARTITION_HALF",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
          interior_room="RM-B-BATH", structural_role=StructuralRole.NONBEARING),
-    # The bath's west wall, on W-B-SA-W's line: the shower's back.
+    # The bath's west wall, on W-B-SA-W's line, beside the lav.
     Wall(uid="E39DG7Y2XA", tag="W-B-BT-W", start_node="N-B-SA-NW", end_node="N-B-BT-NW",
          assembly="INT_2X4_PARTITION_HALF",
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-glass-mat"),), top=ft(8),
+         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(8),
          interior_room="RM-B-BATH", structural_role=StructuralRole.NONBEARING),
     # ** THE HALL'S WEST SIDE, ON x=10'-0" SINCE 2026-12-21 ** (was x=13'-11"): W-B-STR2's
     # line continued south to the bath, its hall face flush with W-B-STR2's (x=10'-3 1/4"),
@@ -929,10 +930,11 @@ OPENINGS = [
                      capacity_plf=3632.0,
                      min_bearing_in=1.9,
                      condition="read as a load table, not a header-type column: the guide's header columns stop at Roof + 2 Floors and this stack carries three floors; span is centre to centre of supports, read at the next tabulated span with no interpolation; Total Load limited by shear, moment or L/240, in addition to the beam's own weight, at 100% duration and compared with the governing ASD combination; 1.9\" of end bearing is the row's at its full 3632 plf, against 3\" on 2 jacks across the full 5-1/4\" width; lateral support assumed at each support and along the compression edge (plates and head cripples over it); dry use; uniform load only; see notes/header_spans_r602_7.md section 5b")),
-    # The bath's door (2026-11-25): a 32" privacy swing in W-B-BT-N off the hall's south
-    # end, swinging in and hinged east so the leaf parks clear of the WC.
+    # The bath's door: a 32" privacy swing at W-B-BT-N's west end (2026-12-21), hinged on its west
+    # jamb and swinging OUT into the lobe, off the stair-to-gym path. Open, the leaf stands in
+    # front of D-B-SHOP (owner accepts). The king stands 1/4" west of DU-B-ERV-R-BATH.
     Door(uid="CBD207AAAA", tag="D-B-BATH", host="W-B-BT-N", type_ref="DT-INT-SWING32-PRIV",
-         position=from_node("N-B-HALL-S", inch(54.5)), flip_swing=True,
+         position=from_node("N-B-HALL-S", inch(7.25)), flip_hinge=True,
          header_spec="flat 2x4 nonbearing", doorway=D_B_BATH_VINYL_REDUCER),
     # ESS closet door: a cheap 24x80 steel leaf with a small tempered vision lite in a KD
     # frame, on spring hinges (DT-INT-STEEL24-LITE; owner 2026-10-30, not a rated door). It
@@ -1274,13 +1276,13 @@ FLOOR_OPENINGS = [
 # since 2026-11-26 (owner; WP-A-STUBATH-SURR's pattern, replacing the 2026-11-25 solid-surface panel
 # and its TK-105 strip), glued to the glass-mat board on the pan's two closed sides, pan top (+2")
 # at kit height 75 5/8", painted board above to the 84" ceiling. W-B-SA-N runs east from x=9'-10"
-# (pan at 2 1/4" along it), W-B-BT-W north from y=7'-11 3/8" (pan at 4 5/8").
+# (pan at 58 3/4" along it), W-B-CS3 south from y=13'-0" (pan at 20").
 PANELING = [
     WallPaneling(uid="DQNG5Z6J7P", tag="WP-B-BATH-SURR", room="RM-B-BATH",
                  material_ref="acrylic-shower-panel", offset=inch(2), height=inch(75.625),
                  replaces_wall_finish=True, thickness=inch(0.125),
-                 spans=(PanelingSpan(wall_ref="W-B-SA-N", start=inch(2.25), length=ft(3)),
-                        PanelingSpan(wall_ref="W-B-BT-W", start=inch(4.625), length=ft(3)))),
+                 spans=(PanelingSpan(wall_ref="W-B-SA-N", start=inch(58.75), length=ft(3)),
+                        PanelingSpan(wall_ref="W-B-CS3", start=inch(20), length=ft(3)))),
 ]
 
 # --- SF-B-BATH IS RETIRED (2026-11-25) --------------------------------------------------

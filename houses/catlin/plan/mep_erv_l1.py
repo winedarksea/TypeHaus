@@ -230,11 +230,10 @@ DUCTS_ERV_BASEMENT = [
             design_cfm=DU_B_ERV_R_PLAY),
     # ** THE SAUNA SUPPLY IS A BRANCH OFF GYM'S BATH-CEILING LEG (2026-11-25). ** It taps GYM
     # at x=11'-0 1/2" and rises on a 45 to 94 3/4" (3/4" under the joists) to pass over the
-    # bath's supply band (PR-B-CW-SAUNA at y=8'-7", top 92 7/8"; HW-SAUNA only reaches east
-    # of x=12'-3") and W-B-SA-N's top (90"), between the sauna vent's riser (x=10'-7") and
-    # CW-SAUNA's drop (x=11'-5 1/2"). Over the sauna's service cavity a 45 runs it to
+    # bath's supply band (PR-B-LAV-TERMINAL-CW at y=8'-7", top 91 13/16"; the hot stops 1" east
+    # of the duct) and PR-B-SAUNA-VENT's header on W-B-SA-N's top (90"). Over the sauna's service cavity a 45 runs it to
     # x=16'-7 3/4", then 10 3/4" down to REG-B-SUP3 over the heater: Harvia's layout. x=16'-8"
-    # straight south was the first try; the bath's lav and HW lines fill that crossing.
+    # straight south was the first try; the bath's hot line fills that crossing.
     DuctRun(uid="VXGA0P0V72", tag="DU-B-ERV-R-SAUNA-SUP", system=DuctSystem.SUPPLY,
             path=(pt(inch(132.5), inch(135.5)), pt(inch(132.5), inch(131.5)),
                   pt(inch(132.5), inch(126.875)), pt(inch(132.5), inch(96)),
@@ -258,15 +257,15 @@ DUCTS_ERV_BASEMENT = [
     # `haus route`) leaves MAN-EXH's east end at 89", runs east to x=10'-8" and south over
     # the heater's niche and the lobe: a 45 down to 86 1/2" under DU-B-ERV-R-PLAY's y=19'-7 1/4" leg, a 45 up to
     # 91 1/8" (4" over the collar, two elbows' take-off), through W-B-BT-N's
-    # stud bays, and down into REG-B-EXH1's ceiling collar north of GYM's bath leg. Still its
+    # stud bays, east on y=12'-1" (north of GYM's bath leg) and down into REG-B-EXH1's ceiling collar. Still its
     # own collar-bath radial: the sauna extract it could tee onto is at 44 of 50 cfm.
     DuctRun(uid="03883CKF0H", tag="DU-B-ERV-R-BATH", system=DuctSystem.EXHAUST,
             path=(pt(inch(100.8), inch(282.84375)), pt(inch(128), inch(282.84375)),
                   pt(inch(128), inch(245)), pt(inch(128), inch(242.5)),
                   pt(inch(128), inch(230)), pt(inch(128), inch(225.375)),
-                  pt(inch(128), inch(145)), pt(inch(128), inch(145))),
+                  pt(inch(128), inch(145)), pt(inch(184), inch(145)), pt(inch(184), inch(145))),
             elevations=(inch(89), inch(89), inch(89), inch(86.5), inch(86.5), inch(91.125),
-                        inch(91.125), inch(87.125)),
+                        inch(91.125), inch(91.125), inch(87.125)),
             diameter=inch(4), routing=DuctRouting.CHASE, material="galvanized",
             design_cfm=DU_B_ERV_R_BATH),
     # It leaves MAN-EXH's west end at 90 1/2", passes OVER PR-M-S-BATH1-DRAIN's x=5'-0" fall

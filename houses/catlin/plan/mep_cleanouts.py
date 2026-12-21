@@ -43,12 +43,12 @@ BASEMENT_CLEANOUTS = [
                   cap_position=pt(inch(115), inch(229.5)), cap_elevation=inch(18),
                   access="cabinet", clear_width=inch(18), clear_depth=inch(18)),
     # No slab branch turns past 707.4's 135° (mep_drainage.py), so none needs a turn cleanout.
-    # PR-B-SAUNA-DRAIN's upper terminal (2026-11-25): a wye at its east end under W-B-SA-N,
-    # the extension north under the slab to a flush floor cap 4" in front of the lav. A 3"
-    # cap needs 24" clear, which neither the 24" cabinet nor W-B-CS3 (on FT-B-CS) gives.
+    # PR-B-SAUNA-DRAIN's upper terminal: a wye at its east end under W-B-SA-N, the extension
+    # north under the slab to a flush floor cap in the open floor between the WC and the
+    # shower's diagonal (2026-12-21), with a 3" cap's 24" clear.
     DrainCleanout(uid="COB0000007", tag="CO-B-SAUNA-HEAD", pipe_ref="PR-B-SAUNA-DRAIN",
-                  position=pt(inch(200.5), inch(96.75)), fitting_elevation=inch(-9.0),
-                  cap_position=pt(inch(200.5), inch(122)), cap_elevation=inch(0),
+                  position=pt(inch(172), inch(96.75)), fitting_elevation=inch(-9.75),
+                  cap_position=pt(inch(172), inch(141.5)), cap_elevation=inch(0),
                   access="floor", clear_width=inch(24), clear_depth=inch(24)),
     # WC2's branch runs in the basement ceiling. Its upper terminal is the closet bend's heel;
     # the cleanout is a 45 wye there, its cap 3 1/2" SW and up, off the drop's axis and away

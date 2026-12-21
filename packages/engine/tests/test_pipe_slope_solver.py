@@ -198,9 +198,12 @@ def test_a_solved_endpoint_does_not_argue_with_the_field_it_came_from() -> None:
 #: for the bath group: head -9", corner solved at 0.25 and the last leg takes the rest to
 #: its authored -14 3/4" tie (0.274). PR-B-COND leaves W-B-CS3 on authored 88.9" / 85.5" /
 #: 85.33" inverts and runs west under W-B-SA-N: legs 1 and 5 take 0.272 and 0.386.
+#:
+#: 2026-12-21 (bath mirrored): the 3" head is under the WC at x=172, so SAUNA-DRAIN's first leg
+#: is short and starts lower (-9 3/4"); same corner and tie, last leg 0.256.
 _PINNED_FT = {
     "PR-B-COND": [-1.45313, -1.64813, -1.71146, -1.99479, -2.00896, -8.32135, -8.36979],
-    "PR-B-SAUNA-DRAIN": [-9.86979, -10.14497, -10.34896],
+    "PR-B-SAUNA-DRAIN": [-9.93229, -10.15799, -10.34896],
 }
 
 #: The grade each declares in its own comment (1/4"/ft is ch. 4714 (UPC) 708.0's minimum).
@@ -211,7 +214,7 @@ _GRADE_IN_PER_FT = {
 #: Legs that land on an authored invert fall at the difference: COND's W-B-CS3 leg and its
 #: short diagonal drop to the air gap; the sauna branch's last leg to its tie.
 _LEG_GRADE = {("PR-B-COND", 1): 0.272, ("PR-B-COND", 5): 0.386,
-              ("PR-B-SAUNA-DRAIN", 1): 0.274}
+              ("PR-B-SAUNA-DRAIN", 1): 0.256}
 
 
 @pytest.mark.parametrize("tag", sorted(_PINNED_FT))

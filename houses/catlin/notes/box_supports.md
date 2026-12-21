@@ -22,7 +22,7 @@ No stud-to-stud bracket exists for a 4" round box. Carlon B620K (bar hanger, 14.
 nVent CADDY TSGB/TB brackets are made for steel boxes, and plastic-box fit is unconfirmed. No owner pick was needed: one candidate survived.
 
 **Review fan-out (211 moved devices, four zones).**
-- **Bracketed (9):** the B-BATH, M-BATH2 and S-BATH1 mirror lights, the PLAY-N up/down pair (SCONCE5/6), MUDROOM-SCONCE, PANTRY-SW, STUDIO-RC6 and SUITE-RC7. The M-BATH1, SUITEBATH and STUBATH mirror lights keep nail-on seats: each box lands under 1 3/8" off its light, inside the canopy, so the light stays put.
+- **Bracketed (8):** the M-BATH2 and S-BATH1 mirror lights, the PLAY-N up/down pair (SCONCE5/6), MUDROOM-SCONCE, PANTRY-SW, STUDIO-RC6 and SUITE-RC7. The M-BATH1, SUITEBATH, STUBATH and (since 2026-12-21, beside stud-001) B-BATH mirror lights keep nail-on seats: each box lands under 1 3/8" off its light, inside the canopy, so the light stays put.
 - **Re-stationed onto the other stud:**
   - WORKSHOP-SW3, latch side (gone 2026-12-21).
   - G-RC-W, symmetric about the heater.

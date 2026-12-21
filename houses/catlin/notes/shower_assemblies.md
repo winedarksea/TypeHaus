@@ -7,7 +7,7 @@ Components are geometry with product references, not additional `ProductPart` pu
 
 | Shower | Finished-face valve station, fixture-local inches | Into wall | Standing surface above fixture base | Head mounting station above fixture base |
 | --- | --- | --- | --- | --- |
-| Basement bath, `RM-B-BATH` (`FX-B-BATH-SH`; the sauna's rinse until 2026-11-25) | (-4, 18, 51 7/16), the neo-angle turned 180 degrees (was (4, -18) on the square pan) | south, `W-B-SA-N` | 2 in. | 80 in. |
+| Basement bath, `RM-B-BATH` (`FX-B-BATH-SH`; the sauna's rinse until 2026-11-25) | (18, 7, 51 7/16), the neo-angle at rotation 270 in the SE corner (2026-12-21; was (-4, 18) in the SW) | south, `W-B-SA-N` | 2 in. | 80 in. |
 | BATH2 | (0, 18, 48) | local north; east after -90° rotation | 1 1/2 in. | 79 1/2 in. |
 | Attic | (0, 18, 48) | north | 2 in. preliminary base allowance | 80 in. |
 | BATH1 tub | (-30, 0, 30) | west end | 2 in. preliminary tub-base allowance | 80 in. |
@@ -29,13 +29,14 @@ body, head shapes, hoses and lever dimensions remain illustrative envelopes.
 
 ## Supply coordination
 
-- Basement bath (2026-11-25; neo-angle 2026-11-26, same station and drain): the 36 x 36 pan is centred (138 1/4", 118"); the valve and head
-  stand 4 inches east of it, x=142 1/4 inches, mid-bay between `W-B-SA-N`'s 134" and 150"
-  studs, 51 7/16 inches over the slab. Hot is east (user's left facing south), cold west. Cold
-  (`PR-B-CW-SAUNA`, 3/4") and hot (`PR-B-HW-SAUNA`, 1/2") run west in the bath's hung-ceiling
-  cavity over the partition's room face, each drops in the valve's bay and ends at its hub at
-  y=98 1/4 (cold x=140 1/4, hot x=144 1/4). The hot feed's upstream turn at y=188 still clears
-  BATH2's added joist (lane x=195).
+- Basement bath (mirrored 2026-12-21): the 36 x 36 neo-angle pan is centred (194 3/4", 118"); the
+  valve and head stand 7 inches east of it, x=201 3/4 inches, in `W-B-SA-N`'s 198 3/4"-211 3/4" bay,
+  51 7/16 inches over the slab. The spray runs north along the fixed east glass, not at the
+  diagonal door. Hot is east (user's left facing south), cold west. Hot (`PR-B-HW-SAUNA`, 1/2")
+  drops at x=206 1/4, between the valve and `PR-B-COND` (x=208), into the hub at x=203 3/4. Cold
+  (`PR-B-CW-SAUNA`, 3/4") does not fit the same bay, so it drops at x=194 and bores `stud-005`
+  into the hub at x=199 3/4. Both hubs at y=98 1/4. The hot feed's upstream turn at y=188 still clears
+  BATH2's added joist (lane x=176).
 - BATH2: keep the 48-inch station, corresponding to branch elevation 158 3/16 inches above
   the basement datum. The hot riser at y=189.5 inches stays north of the added y=186 joist,
   `PR-B-SH2-DRAIN` and the cleanout extension; its final 11 1/4-inch horizontal arrival reaches

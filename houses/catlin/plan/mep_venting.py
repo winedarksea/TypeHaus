@@ -439,22 +439,22 @@ VENT_BRANCHES_BASEMENT = [
             # stock 90 (82.9; was 79.5) and the pipe leaves the wall under the plate.
             elevations=(ft(1, 3.4375), inch(92.25), inch(93.7678)),
             serves=("FX-B-UTIL-SINK",)),
-    # ** RM-B-BATH'S VENTS, ONE PER FIXTURE (2026-11-25). ** Each fixture's tee is on
-    # PR-B-SAUNA-DRAIN under W-B-SA-N, downstream of its own join, and rises in its own bay:
-    # the shower's here (121 1/4"-133 1/4" bay), the floor drain's below, the WC's in
+    # ** RM-B-BATH'S VENTS, ONE PER FIXTURE (2026-11-25; mirrored 2026-12-21). ** Each fixture's
+    # tee is under W-B-SA-N, downstream of its own join, and rises in its own bay: the
+    # shower's here (166 3/4"-181 1/4" bay), the floor drain's below, the WC's in
     # mep_vent_tees.py; the lav's tee is in the wall at its stub. Over the wall's plates (+90")
-    # the lav vent runs west as the header the others tee into, onto this riser. A 908.2 wet
-    # vent was weighed and not built: the WC must join last and the shower is west of it, and
-    # the floor drain is not a bathroom-group fixture (notes/wet_vent_basis.md).
+    # this 2" line runs west as the header the others tee into. A 908.2 wet vent was weighed
+    # and not built: the floor drain, upstream, is not a bathroom-group fixture
+    # (notes/wet_vent_basis.md).
     #
-    # From the riser head it jogs south to y=7'-9" to pass over W-B-SA-W's plates clear of
+    # At x=10'-7" it jogs south to y=7'-9" to pass over W-B-SA-W's plates clear of
     # W-B-BT-W's end stud, runs west to x=9'-0" and takes the old north route into the chase:
     # north on x=9'-0" to y=28'-8", west to x=4'-3 1/2", north between the ERV cabinet and
     # DU-ERV-RISER-SUP's port, west on y=33'-4" under FS-M-MECH's joists, north onto the vent
     # riser at x=10". PR-B-BATH-VENT ties into it at (9'-0", 19'-1 1/2").
     PipeRun(uid="CBPV02AAAA", tag="PR-B-SAUNA-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(127), inch(96.75)), pt(inch(127), inch(96.75)),
-                  pt(inch(127), inch(93)), pt(ft(9), inch(93)),
+            path=(pt(inch(178), inch(96.75)), pt(inch(178), inch(96.75)),
+                  pt(inch(127), inch(96.75)), pt(inch(127), inch(93)), pt(ft(9), inch(93)),
                   pt(ft(9), ft(19)), pt(ft(9), ft(28, 8)), pt(inch(51.5), ft(28, 8)),
                   pt(inch(51.5), inch(400)), pt(inch(10), inch(400)),
                   pt(inch(10), inch(412.9))),
@@ -463,17 +463,19 @@ VENT_BRANCHES_BASEMENT = [
             # to the drain (P3104.1), so it takes its rise early, under PR-B-LSINK-DRAIN where
             # that drain falls west across x=9'-0", and coasts the rest. The north profile keeps
             # its half inch over DU-B-ERV-R-PLAY at y=30'-6".
-            elevations=(inch(-9.0), inch(91.25), inch(91.35), inch(91.6),
+            elevations=(inch(-8.0), inch(91.2), inch(91.4), inch(91.45), inch(91.6),
                         inch(93.75), ft(7, 10.4375), ft(7, 11.14), ft(7, 11.54),
                         ft(7, 11.6), ft(7, 11.65)),
             # The fixtures whose trap this tee vents: the WC and lav vent at their own tees
             # (mep.vent_connection grades every served fixture's weir against this one).
             serves=("FX-B-BATH-SH", "FX-B-SAUNA-FD")),
-    # The floor drain's tee, 6" downstream of PR-B-SAUNA-FD-DROP's join, up W-B-SA-N's
-    # 182 3/4"-197 1/4" bay through SP-B-SLAB-SA-FDV onto the lav's header. Arm ~21".
+    # The floor drain's tee, 6" past PR-B-SAUNA-FD-DROP's turn west, up W-B-SA-N's
+    # 182 3/4"-197 1/4" bay through SP-B-SLAB-SA-FDV, and west over the plates onto the head of
+    # the shower vent's header. Arm ~21".
     PipeRun(uid="D9Z3MBW6KV", tag="PR-B-SAUNA-FD-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(190), inch(96.75)), pt(inch(190), inch(96.75))),
+            path=(pt(inch(190), inch(96.75)), pt(inch(190), inch(96.75)),
+                  pt(inch(178), inch(96.75))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(-7.4), inch(91.036)),
+            elevations=(inch(-7.65), inch(91.05), inch(91.2)),
             serves=("FX-B-SAUNA-FD",)),
 ]

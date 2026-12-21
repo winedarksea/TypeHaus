@@ -48,6 +48,7 @@ from typehaus.solids3d.recorder import drawn_placeables  # noqa: E402
 # duct_supply|duct_support is OPEN, not intended: DU-ERV-RISER-EXH's two straps rise through
 # DU-ERV-RISER-SUP stacked over its whole leg (owner decision pending: a shared trapeze or a
 # slid station). A clashing end strap whose fitting the next leg holds is dropped (2026-11-21).
+# ceiling|duct_exhaust is DU-B-ERV-R-BATH inside RM-B-BATH's dropped ceiling (2026-12-21).
 # electrical_box_support|framing is one ceiling-box bar grazing the garage roof framing.
 GOLDEN = Path(__file__).parent / "fixtures" / "solids3d_overlaps.json"
 #: The billed volume may differ from the exact solid by this much (relative, absolute m^3).

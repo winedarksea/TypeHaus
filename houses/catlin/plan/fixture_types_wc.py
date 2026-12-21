@@ -414,17 +414,18 @@ SHOWER_36_NEO_COMBO = SHOWER_36_COMBO.model_copy(update={
               'the corner and every escutcheon.',
 })
 
-# RM-B-BATH's shower (2026-11-26): the attic's neo-angle turned 180 degrees into the room's SW
-# corner, so the cut faces NE and the pivot door opens into the room's open floor. The square
-# pan's Flex door could not open: 17 3/4" to the north wall, the WC 6 1/4" off its east side
-# (`code.MN_4714_0408_shower_door`). Same kit, valve and head; the valve station is the square
-# pan's (4" east of centre, 51 7/16" over the slab), so the supplies did not move. The drain is
-# a curbed liner pan's centre, 2" up, as before. UPC 408.6 (1024 sq in., a 30" circle) by hand,
+# RM-B-BATH's shower: the attic's neo-angle in the room's SE corner since 2026-12-21 (SW from
+# 2026-11-26), so the cut faces NW and the pivot door opens over the room's open floor. A square
+# pan's Flex door could not open there (`code.MN_4714_0408_shower_door`). Same kit, valve and
+# head; hinged LEFT, on the diagonal's north end, clear of the WC: confirm the hand (or a
+# reversible door) on the ordered enclosure. The drain is the pan's centre on a 2" build-up.
+# UPC 408.6 (1024 sq in., a 30" circle) by hand,
 # not engine-graded: inside 1/4" panels on the walls and 1 1/2" of curb and glass on the open
 # sides it is 1,059 sq in. and a 31.2" circle; it fails past ~2 1/8" of open-side inset, so
 # confirm the ordered base's inside dimensions. Basis: DESIGN-LOG 2026-11-26.
 SHOWER_36_NEO_B_COMBO = SHOWER_36_NEO_COMBO.model_copy(update={
     "shower_assembly": BASEMENT_NEO_SHOWER,
+    "shower_enclosure": SHOWER_36_NEO_COMBO.shower_enclosure.model_copy(update={"hinge": "left"}),
     "tag": "FX-SHOWER-36-NEO-B-COMBO",
     "ports": (floor_drain_port(0, 0, 2, note="Neo-angle base on the slab; centre drain, "
                                "2\" build-up; confirm on the ordered base"),

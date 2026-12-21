@@ -135,7 +135,7 @@ def test_removable_decks_preserve_drain_and_exhaust(catlin_model_ro):
     # The drain sits in the aisle's NE corner, clear of both decks and the step.
     for suffix in BASE_TAGS:
         assert _footprint(_object(model, suffix)).intersection(_footprint(drain)).area < 1e-8
-    # The head cleanout is a flush floor cap in the bath, in front of the lav (2026-11-25).
+    # The head cleanout is a flush floor cap in the bath's open floor (2026-12-21).
     cleanout = next(c for c in model.drain_cleanouts if c.tag == "CO-B-SAUNA-HEAD")
     assert cleanout.access == "floor" and cleanout.wall_ref is None
     extension = next(s for s in model.solids if s.tag == "CO-B-SAUNA-HEAD-EXT")

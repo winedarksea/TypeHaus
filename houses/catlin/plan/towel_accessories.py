@@ -13,14 +13,14 @@ BASEMENT_TOWEL_ACCESSORIES = [
         mount=Mount(kind=MountKind.WALL, elevation=inch(47.33)),
         location=Location(
             attachment=WallAttachment(
-                wall_ref="W-B-CS3",
+                wall_ref="W-B-BT-W",
                 face="right",
-                distance_from_start=inch(20),
+                distance_from_start=inch(40.625),
                 rotation_offset=deg(0),
             )
         ),
     ),
-    # FX-B-BATH-SH's bar: W-B-BT-N's bath face, centred x=11'-2", across from the pan.
+    # FX-B-BATH-SH's bar: W-B-BT-N's bath face, centred x=16'-7", across from the pan.
     Furniture(
         uid="THT7PGF4XZ", tag="FURN-B-BATH-BATH-TOWEL",
         type_ref="FT-MOEN-ALIGN-BATH-TOWEL",
@@ -30,7 +30,7 @@ BASEMENT_TOWEL_ACCESSORIES = [
             attachment=WallAttachment(
                 wall_ref="W-B-BT-N",
                 face="right",
-                distance_from_start=inch(14),
+                distance_from_start=inch(79),
                 rotation_offset=deg(0),
             )
         ),

@@ -251,11 +251,11 @@ ATTIC_WET_BACKING = [
 
 # Suspension rails and ledger feet for the selected floating boxes (2026-10-24).
 BASEMENT_WET_BACKING = [
-    # FX-B-BATH-LAV's SEKTION 24 on W-B-SA-N's bath face (2026-11-25), stud-004 to stud-006.
+    # FX-B-BATH-LAV's SEKTION 24 on W-B-SA-N's bath face (2026-12-21), stud-000 to stud-002.
     WallBacking(uid="D9Q5V8QJ9N", tag="BK-B-SAN-VANITY-RAIL", wall_ref="W-B-SA-N", face="left",
-                start=inch(64.75), length=inch(29), elevation=inch(30), height=inch(7.25),
+                start=inch(3.25), length=inch(28), elevation=inch(30), height=inch(7.25),
                 profile="2x8", material_ref="spf", purpose="SEKTION 24 suspension rail and ledger head"),
     WallBacking(uid="V6VG5D1HF1", tag="BK-B-SAN-VANITY-FOOT", wall_ref="W-B-SA-N", face="left",
-                start=inch(64.75), length=inch(29), elevation=inch(5), height=inch(5.5),
+                start=inch(3.25), length=inch(28), elevation=inch(5), height=inch(5.5),
                 profile="2x6", material_ref="spf", purpose="SEKTION 24 ledger foot"),
 ]

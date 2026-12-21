@@ -381,8 +381,8 @@ def test_basement_slab_fixtures_drain_through_their_own_slab_stub_ups(catlin_mod
         # the fixture: a closet flange, a shower pan's outlet and a floor drain's body all are.
         # The WC's stub is its closet bend, 3" short of the flange; the lav's drop is in
         # W-B-SA-N under its sanitary tee, off the fixture.
-        expected = ((200.5 * 0.0254, 96.75 * 0.0254) if tag == "FX-B-BATH-LAV"
-                    else (171.25 * 0.0254, 112 * 0.0254) if tag == "FX-B-BATH-WC"
+        expected = ((131.6 * 0.0254, 96.75 * 0.0254) if tag == "FX-B-BATH-LAV"
+                    else (160.5 * 0.0254, 112 * 0.0254) if tag == "FX-B-BATH-WC"
                     else (fixture.drain_position or fixture.position).xy_m)
         assert sleeve.expected_center == pytest.approx(expected), tag
         assert sleeve.offset_m == pytest.approx(0.0, abs=1e-9), tag

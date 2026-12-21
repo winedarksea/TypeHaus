@@ -60,7 +60,7 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
     # BATH2's Carlyle II is TOTO's published 28 5/16" deep (geometry review 2026-10-31,
     # I2-008), not the 30" envelope; the TOTO tanks stand 3/4" (Drake 13/16") off the wall
     # since 2026-11-06, so the floor bowls' fronts come that much closer to the holders.
-    # RM-B-BATH's holder is on the vanity's west side now (2026-11-25), checked below.
+    # RM-B-BATH's holder is on the vanity's east side (2026-12-21), checked below.
     for room, y, gap in zip(ROOMS[1:3], (300.5, 226.74), (8, 8.9375), strict=True):
         holder = next(obj for obj in _holders(catlin_model_ro) if obj.room == room)
         toilet = next(obj for obj in objects.values()
@@ -71,11 +71,13 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
         assert distance == pytest.approx(gap)
     # 4 1/2" east with the chase wall since the tub end was furred (2026-11-08).
     assert objects["FURN-S-BATH1-TP"].position[0] / IN == pytest.approx(31.5)
-    for tag, y in (("FURN-B-BATH-TP", 112.625), ("FURN-A-STUBATH-TP", 253)):
+    # (holder edge, vanity edge) that touch: bounds are (x0, y0, x1, y1).
+    for tag, y, sides in (("FURN-B-BATH-TP", 112.625, (0, 2)), ("FURN-A-STUBATH-TP", 253, (2, 0))):
         holder = objects[tag]
         vanity = objects[holder.host_fixture_ref]
         assert holder.position[1] / IN == pytest.approx(y)
-        assert Polygon(holder.footprint).bounds[2] == pytest.approx(Polygon(vanity.footprint).bounds[0])
+        assert Polygon(holder.footprint).bounds[sides[0]] == pytest.approx(
+            Polygon(vanity.footprint).bounds[sides[1]])
     # The suite's is on W-S-STE's WC face since 2026-11-28 (the lav moved to W-S-C2C): back on
     # the stub's 150.115" face, its centre 2.53" behind the bowl's front.
     holder = objects["FURN-S-SUITEBATH-TP"]
@@ -146,8 +148,11 @@ def test_panel_is_raised_and_cabinet_pads_cover_both_post_stations(catlin_plan, 
         assert pad.body_z0_m < holder.z_m + 0.67 * IN < pad.body_z1_m
         # Pads sit inward of a 3/4 in. cabinet side; their through-fasteners stay on
         # the side panel, clear of the front plane and basin plumbing in the centre.
-        assert Polygon(pad.footprint).bounds[0] == pytest.approx(
-            Polygon(vanity.footprint).bounds[0] + 0.75 * IN)
+        # The basement's holder is on its vanity's east side, toward the WC; the attic's west.
+        inset = [abs(a - b) / IN for a, b in zip(Polygon(pad.footprint).bounds[::2],
+                                                 Polygon(vanity.footprint).bounds[::2],
+                                                 strict=True)]
+        assert min(inset) == pytest.approx(0.75)
 
 
 def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):

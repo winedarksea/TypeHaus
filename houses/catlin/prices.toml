@@ -3734,7 +3734,7 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 #   labour    set base, glue up two panels, hang enclosure, set trim       380-820
 # The membrane and glass-mat backer are gone: DreamLine glues QWALL to greenboard.
 "FX-SHOWER-36-NEO-COMBO" = { material = { low = 1850, high = 2520 }, labour = { low = 380, high = 820 } }  # 1 ea
-# RM-B-BATH's neo-angle (2026-11-26), turned 180 degrees from the attic's: the same DL-6040C-01 kit
+# RM-B-BATH's neo-angle (2026-11-26; SE corner, left-hinged since 2026-12-21): the same DL-6040C-01 kit
 # (base + QWALL-2 walls, WP-B-BATH-SURR at $0 since owner 2026-11-26), pivot enclosure and valve,
 # so the row above whole. It replaced the 1/4" solid-surface surround and TK-105 strip.
 "FX-SHOWER-36-NEO-B-COMBO" = { material = { low = 1850, high = 2520 }, labour = { low = 380, high = 820 } }  # 1 ea

@@ -168,8 +168,8 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "gwb-mr",
-      "fill": "#e0d6ec"
+      "material": "gwb-glass-mat",
+      "fill": "#c5c9c4"
     },
     {
       "space": "model",
@@ -1354,7 +1354,7 @@
         213.0,
         -15.254166666666663
       ],
-      "text": "gwb-mr 1/2\"",
+      "text": "gwb-glass-mat 1/2\"",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
@@ -1833,8 +1833,8 @@
       "angle": 0.0,
       "layer": "A-DETL-CMPT",
       "uid": null,
-      "material": "gwb-mr",
-      "fill": "#e0d6ec"
+      "material": "gwb-glass-mat",
+      "fill": "#c5c9c4"
     },
     {
       "space": "paper",
@@ -1871,7 +1871,7 @@
         0.7,
         0.8880000000000001
       ],
-      "content": "gwb-mr  1/2\"",
+      "content": "gwb-glass-mat  1/2\"",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,

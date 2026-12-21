@@ -192,7 +192,7 @@ def test_the_hall_bath_vanity_clears_the_east_hinged_door_and_tub_return(catlin_
 
 
 def test_the_basement_vanity_is_shallow_and_clears_the_swing_door(catlin_model_ro):
-    """The 18" cabinet stands clear of the 32" swing door's arc (a pocket door until 2026-11-25)."""
+    """The 18" cabinet stands clear of the 32" door, which swings out (2026-12-21)."""
     model = catlin_model_ro
     x0, x1, y0, y1 = _bbox(_obj(model, "FX-B-BATH-LAV"))
     assert round(y1 - y0, 2) == 18.0
@@ -203,7 +203,7 @@ def test_the_basement_vanity_is_shallow_and_clears_the_swing_door(catlin_model_r
     swing = Polygon(door.swing_clearance)
     top = Polygon(_obj(model, "FX-B-BATH-LAV").footprint)
     assert not top.intersects(swing)
-    assert top.distance(swing) / IN == pytest.approx(6)
+    assert top.distance(swing) / IN == pytest.approx(38)
 
 
 def test_the_alcove_is_two_bowls_at_exactly_the_code_minimum_spacing(catlin_model_ro):

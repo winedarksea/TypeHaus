@@ -12,15 +12,15 @@ from typehaus import PipeAccessory, PipeAccessoryKind, PipeRun, PipeSystem, inch
 _ANGLE_STOP = '1/2 in. quarter-turn fixture angle stop'
 
 BASEMENT_SUPPLY_BRANCHES = [
-    # FX-B-BATH-WC (2026-11-25): off PR-B-CW-SAUNA's bath header, down W-B-SA-N's
-    # 166 3/4"-181 1/4" bay (beside the WC's vent) to the stop 4 5/16" left of centre.
+    # FX-B-BATH-WC: off PR-B-LAV-TERMINAL-CW's leg west, down W-B-SA-N's 150 3/4"-165 1/4"
+    # bay (beside the WC's vent) to the stop 4 5/16" left of centre.
     PipeRun(uid="WV0NXH51VG", tag="PR-B-BATH-WC-CW", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(175.5625), inch(103)), pt(inch(175.5625), inch(98.75)),
-                  pt(inch(175.5625), inch(98.75)), pt(inch(175.5625), inch(100)),),
-            elevations=(inch(92.5), inch(92.5), inch(8.12), inch(8.12),),
+            path=(pt(inch(164.8125), inch(103)), pt(inch(164.8125), inch(98.75)),
+                  pt(inch(164.8125), inch(98.75)), pt(inch(164.8125), inch(100)),),
+            elevations=(inch(91.5), inch(91.5), inch(8.12), inch(8.12),),
             diameter=inch(0.5), material="pex", serves=("FX-B-BATH-WC",)),
     PipeAccessory(uid="GT1SR1TGKY", tag="PA-B-BATH-WC-STOP", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-B-BATH-WC-CW", position=pt(inch(175.5625), inch(100)),
+                  pipe_ref="PR-B-BATH-WC-CW", position=pt(inch(164.8125), inch(100)),
                   elevation=inch(8.12), accessible=True, room="RM-B-BATH", model=_ANGLE_STOP,
                   serves=("FX-B-BATH-WC",)),
     # FX-M-BATH2-WC. Its stop is in front of FX-M-BATH1-WC's DuoFit carrier bay (W-M-HS1,

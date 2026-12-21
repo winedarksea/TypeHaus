@@ -82,7 +82,7 @@ def test_the_epsilon_is_a_thirty_second_not_zero(catlin_plan, catlin_model_ro) -
     assert -1.0 / 32.0 < drop_in / M_PER_IN < 0.0, drop_in / M_PER_IN
 
     findings = drain_tie_in(check_context(plan=catlin_plan, model=model))
-    finding = next(f for f in findings if "PR-B-SAUNA-FD-DROP" in f.element_tags)
+    finding = next(f for f in findings if f.message.startswith("PR-B-SAUNA-FD-DROP arrives"))
     assert finding.result is Result.PASS
     assert "on its centreline" in finding.message
 

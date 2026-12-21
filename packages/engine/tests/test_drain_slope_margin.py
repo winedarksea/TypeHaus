@@ -56,7 +56,8 @@ def test_the_engine_default_is_a_sixteenth(catlin_plan, catlin_model_ro) -> None
     # 2026-11-10: PR-S-VANITY-LAV2-ARM's cabinet leg to its 2" junction, 0.306"/ft.
     # 2026-11-25 (basement replan): PR-B-BATH-DRAIN retired and the WC's own arm now falls
     # 0.315"/ft, so two left the list; PR-B-SAUNA-DRAIN (the one 3" branch) stays at 1/4.
-    assert len(fails) == 21
+    # 2026-12-21 (bath mirrored): the shower (0.276) and the floor drain's 2" lead (0.300) joined.
+    assert len(fails) == 23
     assert all(f.severity is Severity.WARN for f in fails), "ADVISORY, not a permit blocker"
 
 

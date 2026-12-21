@@ -41,11 +41,11 @@ STACK_SLEEVES = []
 SLAB_STUBS = [
     # The WC's closet bend, 3" for 3".
     SleevePenetration(uid="CBP901AAAA", tag="SP-B-BATH-WC", host_ref="SL-B-FLOOR",
-                      position=pt(inch(171.25), inch(112)), pipe_diameter=inch(3),
+                      position=pt(inch(160.5), inch(112)), pipe_diameter=inch(3),
                       sleeve_diameter=inch(4), serves_fixture="FX-B-BATH-WC"),
     # The lav's drop, in W-B-SA-N under its sanitary tee.
     SleevePenetration(uid="CBP904AAAA", tag="SP-B-BATH-LAV", host_ref="SL-B-FLOOR",
-                      position=pt(inch(200.5), inch(96.75)), pipe_diameter=inch(1.5),
+                      position=pt(inch(131.6), inch(96.75)), pipe_diameter=inch(1.5),
                       sleeve_diameter=inch(2), serves_fixture="FX-B-BATH-LAV"),
     # FX-B-UTIL-SINK's drop, inside W-B-STR2 under the vent tee (mep_lavatories.py).
     SleevePenetration(uid="RF0AQ0KDPT", tag="SP-B-SLAB-USINK", host_ref="SL-B-FLOOR",
@@ -55,11 +55,11 @@ SLAB_STUBS = [
     # The bath's and the floor drain's vent risers off PR-B-SAUNA-DRAIN, all up W-B-SA-N:
     # the WC's (mep_vent_tees.py), the shower's (PR-B-SAUNA-VENT) and the floor drain's.
     SleevePenetration(uid="PXGXETEFWC", tag="SP-B-SLAB-WC-VENT", host_ref="SL-B-FLOOR",
-                      position=pt(inch(169), inch(96.75)), pipe_diameter=inch(1.5),
+                      position=pt(inch(158.25), inch(96.75)), pipe_diameter=inch(1.5),
                       sleeve_diameter=inch(2), purpose=Service.VENT,
                       seal="continuous radon-rated elastomeric seal to pipe and slab membrane"),
     SleevePenetration(uid="1RDFAM8VSF", tag="SP-B-SLAB-SA-VENT", host_ref="SL-B-FLOOR",
-                      position=pt(inch(127), inch(96.75)), pipe_diameter=inch(2),
+                      position=pt(inch(178), inch(96.75)), pipe_diameter=inch(2),
                       sleeve_diameter=inch(3), purpose=Service.VENT,
                       seal="continuous radon-rated elastomeric seal to pipe and slab membrane"),
     SleevePenetration(uid="KY9JRBHRRZ", tag="SP-B-SLAB-SA-FDV", host_ref="SL-B-FLOOR",
@@ -69,7 +69,7 @@ SLAB_STUBS = [
     # The pan's is under the centre of the 36" x 36" curbed shower; the floor drain's is the
     # drain body itself, so its position and the fixture's are the same point.
     SleevePenetration(uid="CBP905AAAA", tag="SP-B-BATH-SH", host_ref="SL-B-FLOOR",
-                      position=pt(inch(138.25), inch(118)), pipe_diameter=inch(2),
+                      position=pt(inch(194.75), inch(118)), pipe_diameter=inch(2),
                       sleeve_diameter=inch(3), serves_fixture="FX-B-BATH-SH"),
     SleevePenetration(uid="CBP906AAAA", tag="SP-B-SAUNA-FD", host_ref="SL-B-FLOOR",
                       position=pt(inch(196), inch(84)), pipe_diameter=inch(2),

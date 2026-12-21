@@ -1710,7 +1710,7 @@ only where it is simple and cheap and never lengthens a run.
 | RM-S-BATH1 | REG-S-EXH1, ceiling (67 1/2", 392") | tub/shower, front ~y 394" | ~2" outside the tub front | already at the source |
 | RM-S-SUITEBATH | REG-S-EXH3, W-S-DC2 at 95 3/4" | tub/shower, nearest corner ~(182", 200") | ~5 1/2 ft, opposite wall | every closer station is longer or no shorter; owner: leave it |
 | RM-A-STUBATH | REG-A-STUBATH-EXH, W-A-STU-W at 3'-0" | 36" shower, west edge ~x 176 1/2" | ~4 3/4 ft | the drains and vents picked the station; no ceiling bay under the hot roof; closer is ~6 ft longer |
-| RM-B-BATH (2026-11-25) | REG-B-EXH1, ceiling (128", 145") | 36" pan, front y 136" | ~9" outside the pan | already at the source |
+| RM-B-BATH (2026-12-21) | REG-B-EXH1, ceiling (184", 145") | 36" neo-angle pan, diagonal door | ~12" outside the door | already at the source |
 | RM-M-BATH1 | | none (WC and lav only) | | not applicable |
 | RM-B-SAUNA | REG-B-EXH2 | none since 2026-11-25 (the shower moved to RM-B-BATH) | | Harvia's layout governs |
 
@@ -1853,6 +1853,15 @@ Paths (§10.31 -> now; a branch's path carries its parent, so SAUNA-SUP pays GYM
 terms inside its 0.4750), BATH 0.4190, GYM 0.3793, SAUNA-EXH 0.5486. The sauna supply path is
 still 0.077 in. under the governing one, so Harvia's inlet over the heater costs nothing at the
 curve. GYM's 48 cfm stays under the 4" limit of 50.
+
+**2026-12-21, the bath mirrored.** The shower went to the SE corner and the door to the west end, so
+`REG-B-EXH1` moved to (184", 145"), by the shower door and across the room from the undercut. `DU-B-ERV-R-BATH`
+runs 56" farther east on y=145" before its drop, one more 90:
+
+    BATH       171.995 + 56 = 227.995";  C = 3 x 0.22 + 4 x 0.132 = 1.188
+               0.03421 x (227.995/4) x 0.0032746 = 0.006385; 1.188 x 0.0032746 = 0.003890
+                                                                          total 0.010275
+    path       0.4190 + 0.002288 = 0.4213, still far under the governing 0.5669.
 
 ### 10.5 The thermal penalty of the legs (hand-worked)
 

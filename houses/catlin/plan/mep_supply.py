@@ -608,31 +608,31 @@ SUPPLY = [
                         diameter=inch(0.5), material="pex",
             elevations=(inch(84.149), inch(81.5), inch(81.5), inch(81.5), inch(81.5), inch(27.4375)),
                         serves=("FX-B-UTIL-SINK",)),
-    # RM-B-BATH's supplies (2026-11-25; the sauna shower's until then). Both still tee where
-    # they did and drop south through the floor cavity, then run west in the bath's hung-
-    # ceiling cavity as headers over W-B-SA-N's room face — cold on y=8'-7" at 7'-8 1/2", hot
-    # on y=8'-8 1/2" at 7'-9 1/2" — to the shower valve. The lav's terminals and the WC's stop
-    # tee off them (mep_lavatories.py, mep_supply_branches.py). Each drops in the valve's bay
-    # 1 1/4" behind the face and turns into the valve's side inlet. Cold is 3/4" (4.75 WSFU).
+    # RM-B-BATH's supplies (2026-11-25; mirrored 2026-12-21). Both cross the hall in the joists,
+    # drop into the bath's hung-ceiling cavity and run to the shower valve; the lav's and the
+    # WC's 1/2" branches tee off them there and run west over W-B-SA-N's room face
+    # (mep_lavatories.py, mep_supply_branches.py). Cold is 3/4" (4.75 WSFU).
     PipeRun(uid="CBPW46AAAA", tag="PR-B-CW-SAUNA", system=PipeSystem.WATER_COLD,
             # ESR-1153 Table A: x=206.5" puts the 0.88" hole 6.3" off the x=213.25 face; it tees
-            # on the trunk's y=15'-0" leg.
+            # on the trunk's y=15'-0" leg. West in the y=8'-0"..9'-4" bay over the hot, down in the
+            # 182 3/4"-197 1/4" stud bay and through stud-005 into the valve's side inlet.
             path=(pt(inch(206.5), inch(180)), pt(inch(206.5), inch(103)),
-                  pt(inch(206.5), inch(103)), pt(inch(137.5), inch(103)),
-                  pt(inch(137.5), inch(98.25)), pt(inch(137.5), inch(98.25)),
-                  pt(inch(140.25), inch(98.25))),
+                  pt(inch(194), inch(103)), pt(inch(194), inch(103)),
+                  pt(inch(194), inch(98.25)), pt(inch(194), inch(98.25)),
+                  pt(inch(199.75), inch(98.25))),
             diameter=inch(0.75), material="pex",
-            elevations=(ft(8, 4.6375), ft(8, 4.6375), inch(92.5), inch(92.5), inch(92.5),
+            elevations=(ft(8, 4.6375), ft(8, 4.6375), ft(8, 4.6375), inch(91.5), inch(91.5),
                         inch(51.4375), inch(51.4375)),
             serves=("FX-B-BATH-SH", "FX-B-BATH-LAV", "FX-B-BATH-WC")),
     PipeRun(uid="CBPW47AAAA", tag="PR-B-HW-SAUNA", system=PipeSystem.WATER_HOT,
             # Header out-8, up between the header and the wall to 103" and south in the joist web to its
             # y=15'-8" lane east (2026-12-21), crossing the hall at x=14'-8" and down over
-            # PR-B-CW-TRUNK's y=14'-8" lane (0.4" clear) into the bath's cavity.
-            path=(pt(inch(113), inch(201.311)), pt(inch(113), inch(201.311)), pt(inch(115.3), inch(201.311)), pt(inch(115.3), inch(202.6)), pt(inch(115.3), inch(202.6)), pt(inch(115.3), inch(188)), pt(inch(176), inch(188)), pt(inch(176), inch(104.5)), pt(inch(176), inch(104.5)), pt(inch(147), inch(104.5)), pt(inch(147), inch(98.7)), pt(inch(147), inch(98.7)), pt(inch(147), inch(98.25)), pt(inch(147), inch(98.25)), pt(inch(144.25), inch(98.25))),
+            # PR-B-CW-TRUNK's y=14'-8" lane (0.4" clear) into the bath's cavity, then east on
+            # y=8'-8 1/2" to its drop between the valve and PR-B-COND's.
+            path=(pt(inch(113), inch(201.311)), pt(inch(113), inch(201.311)), pt(inch(115.3), inch(201.311)), pt(inch(115.3), inch(202.6)), pt(inch(115.3), inch(202.6)), pt(inch(115.3), inch(188)), pt(inch(176), inch(188)), pt(inch(176), inch(104.5)), pt(inch(176), inch(104.5)), pt(inch(206.25), inch(104.5)), pt(inch(206.25), inch(98.25)), pt(inch(206.25), inch(98.25)), pt(inch(203.75), inch(98.25))),
             diameter=inch(0.5), material="pex",
             insulation='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
-            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(81.5), inch(103), inch(103), inch(103), inch(103), inch(94.2), inch(94.2), inch(94.2), inch(84), inch(78), inch(51.4375), inch(51.4375)),
+            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(81.5), inch(103), inch(103), inch(103), inch(103), inch(94.2), inch(94.2), inch(94.2), inch(51.4375), inch(51.4375)),
             serves=("FX-B-BATH-SH", "FX-B-BATH-LAV")),
 ]
 
