@@ -28,8 +28,8 @@ from typehaus.solids3d.recorder import drawn_placeables  # noqa: E402
 
 # Connected return runs and their boot meet EQ-S-ERV-MIX's equipment envelope;
 # those two kind-pair baselines include the intentional port connections (DU-A-HP1-EAST-RET
-# is all boot, so its 1" lap into the box is duct_fitting|equipment). The duct_*|floor/fireblock pairs
-# are NOT intended: drawn elbows (2026-11-16) dip into FS-ATTIC's deck, whose holes are cut
+# is all boot, so its 1" lap into the box is duct_fitting|equipment). The duct_*|floor/fireblock
+# pairs are NOT intended: drawn elbows (2026-11-16) dip into FS-ATTIC's deck, whose holes are cut
 # for the straight runs. Shrink them when the holes are cut round the elbows.
 # connector_embedded|passage_return: D-B-GYM's jamb returns lap the 1/16" flange of the two
 # MASAZ at the sill end (the board humps a flange). opening|slab: D-G-OVERHEAD's jambs stand
@@ -53,7 +53,14 @@ from typehaus.solids3d.recorder import drawn_placeables  # noqa: E402
 # board and only its drop to REG-B-EXH1 passes it (2026-12-21). cleanout_extension|sub_slab is
 # CO-B-SAUNA-HEAD's 3" line rising 44 3/4" to its floor cap (was 25 1/4") through foam and stone.
 # equipment|pipe_water_hot is PR-B-HW-TRUNK's elbow at EQ-B-WH's hot tap, on the riser cover's
-# face. pipe_water_cold|wall grew by PR-B-CW-WH's 7'-8" drop inside W-B-BA-E's stud bay.
+# face. pipe_water_cold|wall grew by PR-B-CW-WH's 7'-7" drop inside W-B-BA-E's stud bay.
+# The study void (2026-12-21): beam|framing is the attic joists drawn to FO-A-STAIR's and the
+# nook's edge, 3 1/2" over the flush beams they hang from, as at every flush beam. beam|wall is
+# BM-S-VOID-E and the packs' ends lying in the wall rim band, whose insulation is not cut round
+# them. ceiling|column, ceiling|connector and connector|soffit are P-S-NOOK and the HHUS410 lips
+# (1/16") at the ceiling board, connector|railing one HHUS410 at RL-A-HOIST's end block (relieved
+# 1/8" on site), railing|spiral_stair_rail the kit's two bars let into the gallery post,
+# duct_support|electrical_box a strap 1/32" into AL-S-HALL's box.
 # electrical_box_support|framing is one ceiling-box bar grazing the garage roof framing.
 GOLDEN = Path(__file__).parent / "fixtures" / "solids3d_overlaps.json"
 #: The billed volume may differ from the exact solid by this much (relative, absolute m^3).

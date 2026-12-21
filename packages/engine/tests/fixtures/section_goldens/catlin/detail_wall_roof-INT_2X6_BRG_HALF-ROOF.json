@@ -1795,7 +1795,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CARF01AAAA",
-      "tag": "rafter-002"
+      "tag": "rafter-x00"
     },
     {
       "space": "model",
@@ -1823,7 +1823,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CARF01AAAA",
-      "tag": "rafter-003"
+      "tag": "rafter-x01"
     },
     {
       "space": "model",

@@ -1063,6 +1063,34 @@
       "node": "polyline",
       "points": [
         [
+          219.25,
+          214.0
+        ],
+        [
+          229.0925196850394,
+          214.0
+        ],
+        [
+          229.0925196850394,
+          214.62500000000003
+        ],
+        [
+          219.25,
+          214.62500000000003
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "F1J5KH344G",
+      "tag": "SF-S-STUDY-DUCT"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           219.87500000000003,
           107.0
         ],

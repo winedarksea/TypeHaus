@@ -9396,102 +9396,6 @@
       "node": "polyline",
       "points": [
         [
-          8.34375,
-          228.12500000000003
-        ],
-        [
-          10.656250000000002,
-          228.12500000000003
-        ],
-        [
-          10.656250000000002,
-          240.0
-        ],
-        [
-          8.34375,
-          240.0
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CAF602AAAA",
-      "tag": "joist-0-x00-0"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          8.34375,
-          228.12500000000003
-        ],
-        [
-          10.656250000000002,
-          228.12500000000003
-        ],
-        [
-          10.656250000000002,
-          240.0
-        ],
-        [
-          8.34375,
-          240.0
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": null
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          8.34375,
-          229.37500000000003
-        ],
-        [
-          10.656250000000002,
-          229.37500000000003
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "CAF602AAAA",
-      "tag": "joist-0-x00-0/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          8.34375,
-          238.75000000000003
-        ],
-        [
-          10.656250000000002,
-          238.75000000000003
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "CAF602AAAA",
-      "tag": "joist-0-x00-0/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
           -18.0,
           -11.25
         ],
@@ -14239,6 +14143,134 @@
       "closed": false,
       "uid": "CARF01AAAA",
       "tag": "rafter-006/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          34.84375,
+          308.1644257409507
+        ],
+        [
+          34.84375,
+          315.526653616405
+        ],
+        [
+          36.126087587006964,
+          315.526653616405
+        ],
+        [
+          37.15625,
+          315.526653616405
+        ],
+        [
+          37.15625,
+          308.1644257409507
+        ],
+        [
+          37.15625,
+          302.25
+        ],
+        [
+          35.88600352112676,
+          302.25
+        ],
+        [
+          34.84375,
+          302.25
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CARF01AAAA",
+      "tag": "rafter-x00"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          34.84375,
+          308.1644257409507
+        ],
+        [
+          34.84375,
+          315.526653616405
+        ],
+        [
+          36.126087587006964,
+          315.526653616405
+        ],
+        [
+          37.15625,
+          315.526653616405
+        ],
+        [
+          37.15625,
+          308.1644257409507
+        ],
+        [
+          37.15625,
+          302.25
+        ],
+        [
+          35.88600352112676,
+          302.25
+        ],
+        [
+          34.84375,
+          302.25
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CARF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          34.84375,
+          303.5
+        ],
+        [
+          37.15625,
+          303.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "CARF01AAAA",
+      "tag": "rafter-x00/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          34.84375,
+          314.27665361640504
+        ],
+        [
+          37.15625,
+          314.27665361640504
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "CARF01AAAA",
+      "tag": "rafter-x00/flange"
     },
     {
       "space": "model",

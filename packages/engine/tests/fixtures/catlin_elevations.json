@@ -1,5 +1,5 @@
 {
-"alarm_heads/AL-A-COMBO/z": 7.5070012,
+"alarm_heads/AL-A-COMBO/z": 8.6881012,
 "alarm_heads/AL-A-STUBATH-LEAK/z": 6.118098,
 "alarm_heads/AL-A-STUDIO-LEAK/z": 6.118098,
 "alarm_heads/AL-A-STUDIO/z": 7.2022012,
@@ -32,6 +32,9 @@
 "attic_accesses/AA-GARAGE/ceiling_z_m": 2.219325,
 "attic_accesses/AA-GARAGE/chord_bottom_z_m": 2.2352,
 "attic_accesses/AA-GARAGE/chord_top_z_m": 2.3241,
+"canvas_objects/APPL-A-HOIST/body_z0_m": 7.369683,
+"canvas_objects/APPL-A-HOIST/body_z1_m": 7.840091,
+"canvas_objects/APPL-A-HOIST/z_m": 7.369683,
 "canvas_objects/APPL-A-STUDIO-FRIDGE/body_z0_m": 6.118098,
 "canvas_objects/APPL-A-STUDIO-FRIDGE/body_z1_m": 6.626098,
 "canvas_objects/APPL-A-STUDIO-FRIDGE/z_m": 6.118098,
@@ -203,12 +206,15 @@
 "canvas_objects/ED-A-STUDIO-WALL5/body_z0_m": 8.099298,
 "canvas_objects/ED-A-STUDIO-WALL5/body_z1_m": 8.404098,
 "canvas_objects/ED-A-STUDIO-WALL5/z_m": 8.099298,
+"canvas_objects/ED-A-STUDY-HOIST-RC/body_z0_m": 7.6073,
+"canvas_objects/ED-A-STUDY-HOIST-RC/body_z1_m": 7.673594,
+"canvas_objects/ED-A-STUDY-HOIST-RC/z_m": 7.6073,
+"canvas_objects/ED-A-STUDY-HOIST-SW/body_z0_m": 7.3533,
+"canvas_objects/ED-A-STUDY-HOIST-SW/body_z1_m": 7.412355,
+"canvas_objects/ED-A-STUDY-HOIST-SW/z_m": 7.3533,
 "canvas_objects/ED-A-STUDY-LT/body_z0_m": 8.1153,
 "canvas_objects/ED-A-STUDY-LT/body_z1_m": 8.4201,
 "canvas_objects/ED-A-STUDY-LT/z_m": 8.1153,
-"canvas_objects/ED-A-STUDY-RC1/body_z0_m": 6.5405,
-"canvas_objects/ED-A-STUDY-RC1/body_z1_m": 6.606794,
-"canvas_objects/ED-A-STUDY-RC1/z_m": 6.5405,
 "canvas_objects/ED-A-STUDY-RC4/body_z0_m": 6.5405,
 "canvas_objects/ED-A-STUDY-RC4/body_z1_m": 6.606794,
 "canvas_objects/ED-A-STUDY-RC4/z_m": 6.5405,
@@ -224,15 +230,30 @@
 "canvas_objects/ED-A-STUDY-SPOT/body_z0_m": 7.3533,
 "canvas_objects/ED-A-STUDY-SPOT/body_z1_m": 7.5565,
 "canvas_objects/ED-A-STUDY-SPOT/z_m": 7.3533,
-"canvas_objects/ED-A-STUDY-STAIR-SC/body_z0_m": 7.2263,
-"canvas_objects/ED-A-STUDY-STAIR-SC/body_z1_m": 7.3152,
-"canvas_objects/ED-A-STUDY-STAIR-SC/z_m": 7.2263,
+"canvas_objects/ED-A-STUDY-STAIR-LT1/body_z0_m": 7.811516,
+"canvas_objects/ED-A-STUDY-STAIR-LT1/body_z1_m": 7.868666,
+"canvas_objects/ED-A-STUDY-STAIR-LT1/z_m": 7.811516,
+"canvas_objects/ED-A-STUDY-STAIR-LT2/body_z0_m": 7.811516,
+"canvas_objects/ED-A-STUDY-STAIR-LT2/body_z1_m": 7.868666,
+"canvas_objects/ED-A-STUDY-STAIR-LT2/z_m": 7.811516,
 "canvas_objects/ED-A-STUDY-STAIR-SW/body_z0_m": 7.3533,
 "canvas_objects/ED-A-STUDY-STAIR-SW/body_z1_m": 7.412355,
 "canvas_objects/ED-A-STUDY-STAIR-SW/z_m": 7.3533,
 "canvas_objects/ED-A-STUDY-SW/body_z0_m": 7.3533,
 "canvas_objects/ED-A-STUDY-SW/body_z1_m": 7.412355,
 "canvas_objects/ED-A-STUDY-SW/z_m": 7.3533,
+"canvas_objects/ED-A-STUDY-VOID-LT1/body_z0_m": 6.973316,
+"canvas_objects/ED-A-STUDY-VOID-LT1/body_z1_m": 7.030466,
+"canvas_objects/ED-A-STUDY-VOID-LT1/z_m": 6.973316,
+"canvas_objects/ED-A-STUDY-VOID-LT2/body_z0_m": 6.973316,
+"canvas_objects/ED-A-STUDY-VOID-LT2/body_z1_m": 7.030466,
+"canvas_objects/ED-A-STUDY-VOID-LT2/z_m": 6.973316,
+"canvas_objects/ED-A-STUDY-VOID-LT3/body_z0_m": 6.465316,
+"canvas_objects/ED-A-STUDY-VOID-LT3/body_z1_m": 6.522466,
+"canvas_objects/ED-A-STUDY-VOID-LT3/z_m": 6.465316,
+"canvas_objects/ED-A-STUDY-VOID-LT4/body_z0_m": 6.465316,
+"canvas_objects/ED-A-STUDY-VOID-LT4/body_z1_m": 6.522466,
+"canvas_objects/ED-A-STUDY-VOID-LT4/z_m": 6.465316,
 "canvas_objects/ED-B-ALARM-RELAY-CO/body_z0_m": -1.7129125,
 "canvas_objects/ED-B-ALARM-RELAY-CO/body_z1_m": -1.6113125,
 "canvas_objects/ED-B-ALARM-RELAY-CO/z_m": -1.7129125,
@@ -1313,30 +1334,21 @@
 "canvas_objects/ED-S-STAIR-SW/body_z0_m": 4.2545,
 "canvas_objects/ED-S-STAIR-SW/body_z1_m": 4.320794,
 "canvas_objects/ED-S-STAIR-SW/z_m": 4.2545,
-"canvas_objects/ED-S-STUDY2-CAN2/body_z0_m": 5.7785,
-"canvas_objects/ED-S-STUDY2-CAN2/body_z1_m": 5.9309,
-"canvas_objects/ED-S-STUDY2-CAN2/z_m": 5.7785,
 "canvas_objects/ED-S-STUDY2-CAN3/body_z0_m": 5.7785,
 "canvas_objects/ED-S-STUDY2-CAN3/body_z1_m": 5.9309,
 "canvas_objects/ED-S-STUDY2-CAN3/z_m": 5.7785,
 "canvas_objects/ED-S-STUDY2-LT/body_z0_m": 5.7785,
 "canvas_objects/ED-S-STUDY2-LT/body_z1_m": 5.9309,
 "canvas_objects/ED-S-STUDY2-LT/z_m": 5.7785,
-"canvas_objects/ED-S-STUDY2-NOOK-SC/body_z0_m": 4.3053,
-"canvas_objects/ED-S-STUDY2-NOOK-SC/body_z1_m": 4.3942,
-"canvas_objects/ED-S-STUDY2-NOOK-SC/z_m": 4.3053,
-"canvas_objects/ED-S-STUDY2-NOOK-SW/body_z0_m": 3.9497,
-"canvas_objects/ED-S-STUDY2-NOOK-SW/body_z1_m": 4.015994,
-"canvas_objects/ED-S-STUDY2-NOOK-SW/z_m": 3.9497,
 "canvas_objects/ED-S-STUDY2-RC1/body_z0_m": 3.4925,
 "canvas_objects/ED-S-STUDY2-RC1/body_z1_m": 3.558794,
 "canvas_objects/ED-S-STUDY2-RC1/z_m": 3.4925,
 "canvas_objects/ED-S-STUDY2-RC2/body_z0_m": 3.4925,
 "canvas_objects/ED-S-STUDY2-RC2/body_z1_m": 3.558794,
 "canvas_objects/ED-S-STUDY2-RC2/z_m": 3.4925,
-"canvas_objects/ED-S-STUDY2-RC3/body_z0_m": 3.7465,
-"canvas_objects/ED-S-STUDY2-RC3/body_z1_m": 3.812794,
-"canvas_objects/ED-S-STUDY2-RC3/z_m": 3.7465,
+"canvas_objects/ED-S-STUDY2-RC3/body_z0_m": 3.4925,
+"canvas_objects/ED-S-STUDY2-RC3/body_z1_m": 3.558794,
+"canvas_objects/ED-S-STUDY2-RC3/z_m": 3.4925,
 "canvas_objects/ED-S-STUDY2-RC4/body_z0_m": 3.4925,
 "canvas_objects/ED-S-STUDY2-RC4/body_z1_m": 3.558794,
 "canvas_objects/ED-S-STUDY2-RC4/z_m": 3.4925,
@@ -1346,15 +1358,21 @@
 "canvas_objects/ED-S-STUDY2-RC6/body_z0_m": 3.4925,
 "canvas_objects/ED-S-STUDY2-RC6/body_z1_m": 3.558794,
 "canvas_objects/ED-S-STUDY2-RC6/z_m": 3.4925,
+"canvas_objects/ED-S-STUDY2-SCONCE1/body_z0_m": 5.0673,
+"canvas_objects/ED-S-STUDY2-SCONCE1/body_z1_m": 5.3721,
+"canvas_objects/ED-S-STUDY2-SCONCE1/z_m": 5.0673,
+"canvas_objects/ED-S-STUDY2-SCONCE2/body_z0_m": 5.0673,
+"canvas_objects/ED-S-STUDY2-SCONCE2/body_z1_m": 5.3721,
+"canvas_objects/ED-S-STUDY2-SCONCE2/z_m": 5.0673,
 "canvas_objects/ED-S-STUDY2-SPOT1/body_z0_m": 4.9149,
 "canvas_objects/ED-S-STUDY2-SPOT1/body_z1_m": 5.1181,
 "canvas_objects/ED-S-STUDY2-SPOT1/z_m": 4.9149,
 "canvas_objects/ED-S-STUDY2-SPOT2/body_z0_m": 4.9149,
 "canvas_objects/ED-S-STUDY2-SPOT2/body_z1_m": 5.1181,
 "canvas_objects/ED-S-STUDY2-SPOT2/z_m": 4.9149,
-"canvas_objects/ED-S-STUDY2-STAIR-SC1/body_z0_m": 5.3721,
-"canvas_objects/ED-S-STUDY2-STAIR-SC1/body_z1_m": 5.461,
-"canvas_objects/ED-S-STUDY2-STAIR-SC1/z_m": 5.3721,
+"canvas_objects/ED-S-STUDY2-STAIR-SC1/body_z0_m": 5.0673,
+"canvas_objects/ED-S-STUDY2-STAIR-SC1/body_z1_m": 5.1562,
+"canvas_objects/ED-S-STUDY2-STAIR-SC1/z_m": 5.0673,
 "canvas_objects/ED-S-STUDY2-STAIR-SC2/body_z0_m": 5.0673,
 "canvas_objects/ED-S-STUDY2-STAIR-SC2/body_z1_m": 5.1562,
 "canvas_objects/ED-S-STUDY2-STAIR-SC2/z_m": 5.0673,
@@ -1550,9 +1568,9 @@
 "canvas_objects/FURN-A-STUDY-BUILTIN/body_z0_m": 6.1341,
 "canvas_objects/FURN-A-STUDY-BUILTIN/body_z1_m": 7.6581,
 "canvas_objects/FURN-A-STUDY-BUILTIN/z_m": 6.1341,
-"canvas_objects/FURN-A-STUDY-CHAIR1/body_z0_m": 6.1341,
-"canvas_objects/FURN-A-STUDY-CHAIR1/body_z1_m": 7.0993,
-"canvas_objects/FURN-A-STUDY-CHAIR1/z_m": 6.1341,
+"canvas_objects/FURN-A-STUDY-CURB/body_z0_m": 6.1341,
+"canvas_objects/FURN-A-STUDY-CURB/body_z1_m": 6.3373,
+"canvas_objects/FURN-A-STUDY-CURB/z_m": 6.1341,
 "canvas_objects/FURN-A-STUDY-DESK-CHAIR/body_z0_m": 6.1341,
 "canvas_objects/FURN-A-STUDY-DESK-CHAIR/body_z1_m": 7.0993,
 "canvas_objects/FURN-A-STUDY-DESK-CHAIR/z_m": 6.1341,
@@ -1562,12 +1580,6 @@
 "canvas_objects/FURN-A-STUDY-SHADE-JUL-E/body_z0_m": 6.9088,
 "canvas_objects/FURN-A-STUDY-SHADE-JUL-E/body_z1_m": 8.2804,
 "canvas_objects/FURN-A-STUDY-SHADE-JUL-E/z_m": 6.9088,
-"canvas_objects/FURN-A-STUDY-SHADE-S3/body_z0_m": 6.9088,
-"canvas_objects/FURN-A-STUDY-SHADE-S3/body_z1_m": 7.5184,
-"canvas_objects/FURN-A-STUDY-SHADE-S3/z_m": 6.9088,
-"canvas_objects/FURN-A-STUDY-TABLE/body_z0_m": 6.1341,
-"canvas_objects/FURN-A-STUDY-TABLE/body_z1_m": 6.8961,
-"canvas_objects/FURN-A-STUDY-TABLE/z_m": 6.1341,
 "canvas_objects/FURN-B-BATH-BATH-TOWEL/body_z0_m": -1.4220825,
 "canvas_objects/FURN-B-BATH-BATH-TOWEL/body_z1_m": -1.3880465,
 "canvas_objects/FURN-B-BATH-BATH-TOWEL/z_m": -1.4220825,
@@ -2192,33 +2204,18 @@
 "canvas_objects/FURN-S-STUDY-CORNER-BOOKCASE/body_z0_m": 3.0861,
 "canvas_objects/FURN-S-STUDY-CORNER-BOOKCASE/body_z1_m": 5.086096,
 "canvas_objects/FURN-S-STUDY-CORNER-BOOKCASE/z_m": 3.0861,
-"canvas_objects/FURN-S-STUDY-NOOK-COVER/body_z0_m": 3.175,
-"canvas_objects/FURN-S-STUDY-NOOK-COVER/body_z1_m": 5.207,
-"canvas_objects/FURN-S-STUDY-NOOK-COVER/z_m": 3.175,
-"canvas_objects/FURN-S-STUDY-NOOK-CUSHION/body_z0_m": 3.5814,
-"canvas_objects/FURN-S-STUDY-NOOK-CUSHION/body_z1_m": 3.6576,
-"canvas_objects/FURN-S-STUDY-NOOK-CUSHION/z_m": 3.5814,
-"canvas_objects/FURN-S-STUDY-NOOK-END/body_z0_m": 3.175,
-"canvas_objects/FURN-S-STUDY-NOOK-END/body_z1_m": 3.5814,
-"canvas_objects/FURN-S-STUDY-NOOK-END/z_m": 3.175,
-"canvas_objects/FURN-S-STUDY-NOOK-SEAT-C/body_z0_m": 3.0861,
-"canvas_objects/FURN-S-STUDY-NOOK-SEAT-C/body_z1_m": 3.5814,
-"canvas_objects/FURN-S-STUDY-NOOK-SEAT-C/z_m": 3.0861,
-"canvas_objects/FURN-S-STUDY-NOOK-SEAT-E/body_z0_m": 3.0861,
-"canvas_objects/FURN-S-STUDY-NOOK-SEAT-E/body_z1_m": 3.5814,
-"canvas_objects/FURN-S-STUDY-NOOK-SEAT-E/z_m": 3.0861,
-"canvas_objects/FURN-S-STUDY-NOOK-SEAT-W/body_z0_m": 3.0861,
-"canvas_objects/FURN-S-STUDY-NOOK-SEAT-W/body_z1_m": 3.5814,
-"canvas_objects/FURN-S-STUDY-NOOK-SEAT-W/z_m": 3.0861,
-"canvas_objects/FURN-S-STUDY-NOOK-SHELF/body_z0_m": 3.0861,
-"canvas_objects/FURN-S-STUDY-NOOK-SHELF/body_z1_m": 5.207,
-"canvas_objects/FURN-S-STUDY-NOOK-SHELF/z_m": 3.0861,
+"canvas_objects/FURN-S-STUDY-ROCKER/body_z0_m": 3.0861,
+"canvas_objects/FURN-S-STUDY-ROCKER/body_z1_m": 4.0513,
+"canvas_objects/FURN-S-STUDY-ROCKER/z_m": 3.0861,
+"canvas_objects/FURN-S-STUDY-SHADE-BALCONY/body_z0_m": 5.3721,
+"canvas_objects/FURN-S-STUDY-SHADE-BALCONY/body_z1_m": 5.4991,
+"canvas_objects/FURN-S-STUDY-SHADE-BALCONY/z_m": 5.3721,
+"canvas_objects/FURN-S-STUDY-SIDE-TABLE/body_z0_m": 3.0861,
+"canvas_objects/FURN-S-STUDY-SIDE-TABLE/body_z1_m": 3.6957,
+"canvas_objects/FURN-S-STUDY-SIDE-TABLE/z_m": 3.0861,
 "canvas_objects/FURN-S-STUDY-TABLE/body_z0_m": 3.0861,
 "canvas_objects/FURN-S-STUDY-TABLE/body_z1_m": 3.7846,
 "canvas_objects/FURN-S-STUDY-TABLE/z_m": 3.0861,
-"canvas_objects/FURN-S-STUDY-TRACK-BALCONY/body_z0_m": 3.0988,
-"canvas_objects/FURN-S-STUDY-TRACK-BALCONY/body_z1_m": 5.7785,
-"canvas_objects/FURN-S-STUDY-TRACK-BALCONY/z_m": 3.0988,
 "canvas_objects/FURN-S-STUDY2-SHADE-E/body_z0_m": 3.9624,
 "canvas_objects/FURN-S-STUDY2-SHADE-E/body_z1_m": 5.1816,
 "canvas_objects/FURN-S-STUDY2-SHADE-E/z_m": 3.9624,
@@ -2399,6 +2396,9 @@
 "canvas_objects/LAMP-S-STUDY2-DESK/body_z0_m": 3.8227,
 "canvas_objects/LAMP-S-STUDY2-DESK/body_z1_m": 4.26466,
 "canvas_objects/LAMP-S-STUDY2-DESK/z_m": 3.8227,
+"canvas_objects/LAMP-S-STUDY2-READING/body_z0_m": 3.6957,
+"canvas_objects/LAMP-S-STUDY2-READING/body_z1_m": 3.937,
+"canvas_objects/LAMP-S-STUDY2-READING/z_m": 3.6957,
 "canvas_objects/LAMP-S-SUITE-DESK/body_z0_m": 3.8862,
 "canvas_objects/LAMP-S-SUITE-DESK/body_z1_m": 4.32816,
 "canvas_objects/LAMP-S-SUITE-DESK/z_m": 3.8862,
@@ -3061,8 +3061,6 @@
 "device_boxes/13MM2P47TQ-box/z1_m": 7.4304525,
 "device_boxes/17M93C11P3-box/z0_m": -1.7305655,
 "device_boxes/17M93C11P3-box/z1_m": -1.6289655,
-"device_boxes/17T7VZK2WG-box/z0_m": 3.935222,
-"device_boxes/17T7VZK2WG-box/z1_m": 4.030472,
 "device_boxes/1E7D8ESFT3-box/z0_m": -0.3175,
 "device_boxes/1E7D8ESFT3-box/z1_m": -0.263525,
 "device_boxes/1F178X082B-box/z0_m": 1.078372,
@@ -3087,6 +3085,8 @@
 "device_boxes/38Y8Y71C9D-box/z1_m": -0.3683,
 "device_boxes/3W86JZVH61-box/z0_m": 7.994523,
 "device_boxes/3W86JZVH61-box/z1_m": 8.089773,
+"device_boxes/4CEH8K5S7Y-box/z0_m": 7.592822,
+"device_boxes/4CEH8K5S7Y-box/z1_m": 7.688072,
 "device_boxes/4KMFZPRJPX-box/z0_m": 1.028715,
 "device_boxes/4KMFZPRJPX-box/z1_m": 1.123965,
 "device_boxes/4KWVWZGFP6-box/z0_m": -0.8118475,
@@ -3147,8 +3147,8 @@
 "device_boxes/BBVJNKQP5R-box/z1_m": 4.335272,
 "device_boxes/C75K1P71SX-box/z0_m": -1.7303115,
 "device_boxes/C75K1P71SX-box/z1_m": -1.6287115,
-"device_boxes/CAA701AAAA-box/z0_m": 7.4842828,
-"device_boxes/CAA701AAAA-box/z1_m": 7.5779964,
+"device_boxes/CAA701AAAA-box/z0_m": 8.6653828,
+"device_boxes/CAA701AAAA-box/z1_m": 8.7590964,
 "device_boxes/CBA701AAAA-box/z0_m": -0.3175,
 "device_boxes/CBA701AAAA-box/z1_m": -0.263525,
 "device_boxes/CBA702AAAA-box/z0_m": -0.422275,
@@ -3287,6 +3287,8 @@
 "device_boxes/GBMWQMH8YJ-box/z1_m": 2.2733,
 "device_boxes/GQCPVT59F6-box/z0_m": -2.0152995,
 "device_boxes/GQCPVT59F6-box/z1_m": -1.9136995,
+"device_boxes/GZYFKR7053-box/z0_m": 5.172075,
+"device_boxes/GZYFKR7053-box/z1_m": 5.267325,
 "device_boxes/H26W7D1G7P-box/z0_m": 8.220075,
 "device_boxes/H26W7D1G7P-box/z1_m": 8.315325,
 "device_boxes/HGFDJH852Y-box/z0_m": 1.078372,
@@ -3377,8 +3379,8 @@
 "device_boxes/NEC026AAAA-box/z1_m": 3.573272,
 "device_boxes/NEC027AAAA-box/z0_m": 3.478022,
 "device_boxes/NEC027AAAA-box/z1_m": 3.573272,
-"device_boxes/NEC028AAAA-box/z0_m": 3.732022,
-"device_boxes/NEC028AAAA-box/z1_m": 3.827272,
+"device_boxes/NEC028AAAA-box/z0_m": 3.478022,
+"device_boxes/NEC028AAAA-box/z1_m": 3.573272,
 "device_boxes/NEC029AAAA-box/z0_m": 3.478022,
 "device_boxes/NEC029AAAA-box/z1_m": 3.573272,
 "device_boxes/NEC030AAAA-box/z0_m": 3.484372,
@@ -3419,8 +3421,6 @@
 "device_boxes/NEC050AAAA-box/z1_m": 6.602222,
 "device_boxes/NEC055AAAA-box/z0_m": 6.506972,
 "device_boxes/NEC055AAAA-box/z1_m": 6.602222,
-"device_boxes/NEC056AAAA-box/z0_m": 6.526022,
-"device_boxes/NEC056AAAA-box/z1_m": 6.621272,
 "device_boxes/NEC059AAAA-box/z0_m": 6.526022,
 "device_boxes/NEC059AAAA-box/z1_m": 6.621272,
 "device_boxes/NEC060AAAA-box/z0_m": 6.526022,
@@ -3455,14 +3455,14 @@
 "device_boxes/PEHTPE0R62-box/z1_m": 3.618611,
 "device_boxes/PFWCRKMZJZ-box/z0_m": 7.1794828,
 "device_boxes/PFWCRKMZJZ-box/z1_m": 7.2731964,
-"device_boxes/PMAV30JY2Q-box/z0_m": 4.3053,
-"device_boxes/PMAV30JY2Q-box/z1_m": 4.3942,
 "device_boxes/PMRKTC441J-box/z0_m": 4.66471,
 "device_boxes/PMRKTC441J-box/z1_m": 4.75996,
 "device_boxes/PNBZMKXZCC-box/z0_m": 6.424422,
 "device_boxes/PNBZMKXZCC-box/z1_m": 6.519672,
 "device_boxes/PQX96QHYWG-box/z0_m": 2.219325,
 "device_boxes/PQX96QHYWG-box/z1_m": 2.2733,
+"device_boxes/Q901H3FGDF-box/z0_m": 5.172075,
+"device_boxes/Q901H3FGDF-box/z1_m": 5.267325,
 "device_boxes/QBSRR1MWVB-box/z0_m": 1.103772,
 "device_boxes/QBSRR1MWVB-box/z1_m": 1.199022,
 "device_boxes/QP7K1NEC12-box/z0_m": 8.204073,
@@ -3481,8 +3481,6 @@
 "device_boxes/QTA0005AAA-box/z1_m": 8.315325,
 "device_boxes/QTA0006AAA-box/z0_m": 7.4041,
 "device_boxes/QTA0006AAA-box/z1_m": 7.5057,
-"device_boxes/QTA0007AAA-box/z0_m": 7.2263,
-"device_boxes/QTA0007AAA-box/z1_m": 7.3152,
 "device_boxes/QTA0008AAA-box/z0_m": 8.204073,
 "device_boxes/QTA0008AAA-box/z1_m": 8.299323,
 "device_boxes/QTA000AAAA-box/z0_m": 7.4461478,
@@ -3571,8 +3569,8 @@
 "device_boxes/QTS000TAAA-box/z1_m": 5.0673,
 "device_boxes/QTS000VAAA-box/z0_m": 4.9657,
 "device_boxes/QTS000VAAA-box/z1_m": 5.0673,
-"device_boxes/QTS000WAAA-box/z0_m": 5.3721,
-"device_boxes/QTS000WAAA-box/z1_m": 5.461,
+"device_boxes/QTS000WAAA-box/z0_m": 5.0673,
+"device_boxes/QTS000WAAA-box/z1_m": 5.1562,
 "device_boxes/QTS000XAAA-box/z0_m": 5.0673,
 "device_boxes/QTS000XAAA-box/z1_m": 5.1562,
 "device_boxes/QTS001AAAA-box/z0_m": 8.2447078,
@@ -3607,6 +3605,8 @@
 "device_boxes/VTEDWAW1V7-box/z1_m": -1.529969,
 "device_boxes/VTTBTEZP59-box/z0_m": -0.3175,
 "device_boxes/VTTBTEZP59-box/z1_m": -0.263525,
+"device_boxes/WEHFGSNQXR-box/z0_m": 7.3352025,
+"device_boxes/WEHFGSNQXR-box/z1_m": 7.4304525,
 "device_boxes/WK41TSMA97-box/z0_m": 0.240172,
 "device_boxes/WK41TSMA97-box/z1_m": 0.335422,
 "device_boxes/WSP6C8GG0P-box/z0_m": -0.3175,
@@ -3921,12 +3921,6 @@
 2,
 "7fa9bf19870a"
 ],
-"ducts/DU-S-HP-STUDY2-S/z_m": [
-5.565775,
-5.565775,
-2,
-"c92699d032a5"
-],
 "ducts/DU-S-HP-STUDY2/z_m": [
 5.565775,
 5.565775,
@@ -3992,6 +3986,8 @@
 "equipment_hangers/#2/strut_top_z_m": -1.7637125,
 "equipment_hangers/#3/bridge_z_m": -0.269875,
 "equipment_hangers/#3/strut_top_z_m": -1.7637125,
+"floors/FS-A-NOOK/deck_z0_m": 6.096,
+"floors/FS-A-NOOK/deck_z1_m": 6.11505,
 "floors/FS-ATTIC/deck_z0_m": 6.096,
 "floors/FS-ATTIC/deck_z1_m": 6.11505,
 "floors/FS-BW-FLOOR/deck_z0_m": -0.023876,
@@ -4634,6 +4630,12 @@
 24,
 "04c8941b09cb"
 ],
+"geometry/06CCFB5MBS/body": [
+2.7451558,
+3.0467808,
+68,
+"9423bd4ecc20"
+],
 "geometry/08SZS6SKK5-box-support/body": [
 1.249172,
 1.344422,
@@ -4718,13 +4720,13 @@
 20,
 "4f6f3af47bf0"
 ],
-"geometry/0E3JTBJFFN-hanger-115/body": [
+"geometry/0E3JTBJFFN-hanger-114/body": [
 5.8474966,
 5.96265,
 16,
 "20316663cd01"
 ],
-"geometry/0E3JTBJFFN-hanger-116/body": [
+"geometry/0E3JTBJFFN-hanger-115/body": [
 5.8474966,
 5.96265,
 16,
@@ -4747,6 +4749,12 @@
 6.332855,
 914,
 "f6b177ea803f"
+],
+"geometry/0HRSMMPQ36/body": [
+5.794375,
+6.096,
+2,
+"ee0eeebd4433"
 ],
 "geometry/0JY6SHV11S-run/body": [
 0.1317752,
@@ -4844,6 +4852,12 @@
 2,
 "91fd4825a41a"
 ],
+"geometry/0Z02S1N73P/body": [
+5.79247,
+6.02107,
+44,
+"339cf280ace2"
+],
 "geometry/0ZZNRE9AV0-box-support/body": [
 1.179972,
 1.275222,
@@ -4903,24 +4917,6 @@
 -1.6289655,
 76,
 "e9b9b13bb296"
-],
-"geometry/17T7VZK2WG-box-support/body": [
-3.935222,
-4.030472,
-10,
-"15ecbda9b667"
-],
-"geometry/17T7VZK2WG-box/body": [
-3.935222,
-4.030472,
-18,
-"a4f331d1ebf1"
-],
-"geometry/17T7VZK2WG-plate/body": [
-3.920871,
-4.044823,
-2,
-"93e2affff8ed"
 ],
 "geometry/17XB5CH977-ceiling/body": [
 6.2116012,
@@ -6062,6 +6058,12 @@
 2,
 "ad6aeaa1cbbc"
 ],
+"geometry/1N7S0PK8E1/body": [
+5.79247,
+6.02107,
+44,
+"339cf280ace2"
+],
 "geometry/1NAESZJ528-box-support/body": [
 -1.5559405,
 -1.4606905,
@@ -6584,7 +6586,7 @@
 18,
 "1f35182e0a7b"
 ],
-"geometry/27B8FKNDPB-cap-1/body": [
+"geometry/27B8FKNDPB-boot-1/body": [
 5.489575,
 5.641975,
 10,
@@ -6615,12 +6617,6 @@
 "c51fd2336567"
 ],
 "geometry/27B8FKNDPB-takeoff-2/body": [
-5.476875,
-5.654675,
-68,
-"f0cf33245ec6"
-],
-"geometry/27B8FKNDPB-takeoff-3/body": [
 5.476875,
 5.654675,
 68,
@@ -6877,6 +6873,78 @@
 2.708275,
 8,
 "e21db283886e"
+],
+"geometry/2XSFRWVG9S-anchors2/body": [
+5.9944,
+6.152388,
+144,
+"93127472697e"
+],
+"geometry/2XSFRWVG9S-backing2/body": [
+5.81025,
+6.096,
+8,
+"df9f82978e0f"
+],
+"geometry/2XSFRWVG9S-base2/body": [
+6.1341,
+6.1468,
+556,
+"538cc5373d26"
+],
+"geometry/2XSFRWVG9S-i000/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/2XSFRWVG9S-i001/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/2XSFRWVG9S-i002/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/2XSFRWVG9S-i003/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/2XSFRWVG9S-i004/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/2XSFRWVG9S-i005/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/2XSFRWVG9S-p01/body": [
+6.1341,
+7.0485,
+2,
+"c5cda33b0fbf"
+],
+"geometry/2XSFRWVG9S-r00/body": [
+7.0104,
+7.0485,
+8,
+"4bfb81ce99d0"
+],
+"geometry/2XSFRWVG9S-r01/body": [
+6.2103,
+6.2484,
+8,
+"40acae7d50d1"
 ],
 "geometry/2ZZ3MF5VAF-collar_damper-1/body": [
 2.57175,
@@ -7748,13 +7816,13 @@
 56,
 "de080b6ec4b5"
 ],
-"geometry/3NR7A186BJ-hanger-117/body": [
+"geometry/3NR7A186BJ-hanger-116/body": [
 5.6728716,
 5.788025,
 16,
 "a6f1c00d05e1"
 ],
-"geometry/3NR7A186BJ-hanger-118/body": [
+"geometry/3NR7A186BJ-hanger-117/body": [
 5.6728716,
 5.788025,
 16,
@@ -8006,11 +8074,35 @@
 24,
 "64a95bfdd1c3"
 ],
+"geometry/46PA2QDFQJ/body": [
+5.794375,
+6.096,
+2,
+"ee0eeebd4433"
+],
 "geometry/4AQ25GM4Y2-run/body": [
 -0.7985125,
 -0.3694049,
 120,
 "4b108ef9cac8"
+],
+"geometry/4CEH8K5S7Y-box-support/body": [
+7.592822,
+7.688072,
+10,
+"1f98f94c3772"
+],
+"geometry/4CEH8K5S7Y-box/body": [
+7.592822,
+7.688072,
+18,
+"9ee3fdbc2f57"
+],
+"geometry/4CEH8K5S7Y-plate/body": [
+7.578471,
+7.702423,
+2,
+"bccfa628c680"
 ],
 "geometry/4ECA4GNDDF/body": [
 0.8630094,
@@ -10315,24 +10407,6 @@
 2.2955174,
 24,
 "828ba31aa32e"
-],
-"geometry/8RHR9QCJJS-boot-1/body": [
-5.489575,
-5.641975,
-44,
-"5a0496b544bf"
-],
-"geometry/8RHR9QCJJS-hanger-113/body": [
-5.4887216,
-5.794375,
-16,
-"baad6504d971"
-],
-"geometry/8RHR9QCJJS-run/body": [
-5.489575,
-5.641975,
-24,
-"485ca6102145"
 ],
 "geometry/8SD6TT8XXZ-box-support/body": [
 -1.6257905,
@@ -12710,144 +12784,6 @@
 76,
 "e25720e3fd8d"
 ],
-"geometry/C75VZB9VX8-fascia-bolts1/body": [
-4.689475,
-4.8085375,
-336,
-"a0713eec312f"
-],
-"geometry/C75VZB9VX8-fascia-bolts2/body": [
-3.7060188,
-3.8250813,
-336,
-"1d610daf072c"
-],
-"geometry/C75VZB9VX8-fascia-bracket1/body": [
-4.6601063,
-4.8125063,
-580,
-"a7f11e1fd25f"
-],
-"geometry/C75VZB9VX8-fascia-bracket2/body": [
-3.67665,
-3.82905,
-580,
-"22e34984b757"
-],
-"geometry/C75VZB9VX8-fascia-footblock1/body": [
-4.2953781,
-4.4573031,
-112,
-"d6c773d02969"
-],
-"geometry/C75VZB9VX8-fascia-insert1/body": [
-4.6601063,
-4.6632813,
-8,
-"affd22dbec25"
-],
-"geometry/C75VZB9VX8-fascia-insert2/body": [
-3.67665,
-3.679825,
-8,
-"ab676a7a8a8f"
-],
-"geometry/C75VZB9VX8-fascia-screws1/body": [
-4.6918563,
-4.7807563,
-192,
-"7cc991ac1f30"
-],
-"geometry/C75VZB9VX8-fascia-screws2/body": [
-3.7084,
-3.7973,
-192,
-"ba78ac96349e"
-],
-"geometry/C75VZB9VX8-i000/body": [
-4.8560182,
-5.6180182,
-2,
-"fdace0a3fa86"
-],
-"geometry/C75VZB9VX8-i001/body": [
-4.7709426,
-5.5329426,
-2,
-"966c0db5c808"
-],
-"geometry/C75VZB9VX8-i002/body": [
-4.685867,
-5.447867,
-2,
-"6c09babb0963"
-],
-"geometry/C75VZB9VX8-i003/body": [
-4.6007915,
-5.3627915,
-2,
-"0e99707ee05a"
-],
-"geometry/C75VZB9VX8-i004/body": [
-4.5157159,
-5.2777159,
-2,
-"b56b89caa39d"
-],
-"geometry/C75VZB9VX8-i005/body": [
-4.4306403,
-5.1926403,
-2,
-"7035e508ad69"
-],
-"geometry/C75VZB9VX8-i006/body": [
-4.3455648,
-5.1075648,
-2,
-"f26fe2f00da1"
-],
-"geometry/C75VZB9VX8-i007/body": [
-4.2604892,
-5.0224892,
-2,
-"8e599924ad47"
-],
-"geometry/C75VZB9VX8-i008/body": [
-4.1754136,
-4.9374136,
-2,
-"a63dc17b5db5"
-],
-"geometry/C75VZB9VX8-i009/body": [
-4.0903381,
-4.8523381,
-2,
-"8046b997e58b"
-],
-"geometry/C75VZB9VX8-p00/body": [
-4.6632813,
-5.7650063,
-2,
-"926addfb2fa6"
-],
-"geometry/C75VZB9VX8-p01/body": [
-3.679825,
-4.78155,
-2,
-"5d269e662c9f"
-],
-"geometry/C75VZB9VX8-r00/body": [
-4.74726,
-5.7611963,
-8,
-"696eeba68162"
-],
-"geometry/C75VZB9VX8-r01/body": [
-3.94716,
-4.9610963,
-8,
-"33157f90d6d7"
-],
 "geometry/C9GW5PXV2R/body": [
 -2.7085925,
 -2.6560145,
@@ -12855,16 +12791,16 @@
 "0c54416f8f7f"
 ],
 "geometry/CAA701AAAA-box-support/body": [
-7.5517282,
-7.5808362,
+8.7328282,
+8.7619362,
 30,
-"898f4c201c30"
+"a3362a19219b"
 ],
 "geometry/CAA701AAAA-box/body": [
-7.4842828,
-7.5779964,
+8.6653828,
+8.7590964,
 18,
-"176ca3ca663e"
+"4313de4d9e91"
 ],
 "geometry/CAD201AAAA-casing-l/body": [
 6.118098,
@@ -12950,18 +12886,6 @@
 2,
 "9862144f4392"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-000": [
-5.794375,
-6.096,
-8,
-"be15a1710151"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-001": [
-5.794375,
-6.096,
-8,
-"be15a1710151"
-],
 "geometry/CAF602AAAA::framing/member:bearing-block-1-002": [
 5.794375,
 6.096,
@@ -12969,6 +12893,18 @@
 "be15a1710151"
 ],
 "geometry/CAF602AAAA::framing/member:bearing-block-1-003": [
+5.794375,
+6.096,
+8,
+"be15a1710151"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-004": [
+5.794375,
+6.096,
+8,
+"be15a1710151"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-006": [
 5.794375,
 6.096,
 8,
@@ -12986,7 +12922,7 @@
 8,
 "be15a1710151"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-009": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-011": [
 5.794375,
 6.096,
 8,
@@ -13004,11 +12940,29 @@
 8,
 "be15a1710151"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-014": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-014-cheek-hi": [
+5.832475,
+6.0579,
+8,
+"d89b30a50f4b"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-014-cheek-lo": [
+5.832475,
+6.0579,
+8,
+"d89b30a50f4b"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-014-rail-bottom": [
 5.794375,
+5.832475,
+8,
+"28aa1cfa4289"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-014-rail-top": [
+6.0579,
 6.096,
 8,
-"be15a1710151"
+"68c3cbb6391b"
 ],
 "geometry/CAF602AAAA::framing/member:bearing-block-1-015-cheek-hi": [
 5.832475,
@@ -13034,95 +12988,83 @@
 8,
 "68c3cbb6391b"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-016-cheek-hi": [
-5.832475,
-6.0579,
-8,
-"d89b30a50f4b"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-016-cheek-lo": [
-5.832475,
-6.0579,
-8,
-"d89b30a50f4b"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-016-rail-bottom": [
-5.794375,
-5.832475,
-8,
-"28aa1cfa4289"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-016-rail-top": [
-6.0579,
-6.096,
-8,
-"68c3cbb6391b"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-017": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-016": [
 5.794375,
 6.096,
 8,
 "be15a1710151"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-018-cheek-hi": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-017-cheek-hi": [
 5.832475,
 6.0579,
 8,
 "d89b30a50f4b"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-018-cheek-lo": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-017-cheek-lo": [
 5.832475,
 6.0579,
 8,
 "d89b30a50f4b"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-018-rail-bottom": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-017-rail-bottom": [
 5.794375,
 5.832475,
 8,
 "28aa1cfa4289"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-018-rail-top": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-017-rail-top": [
 6.0579,
 6.096,
 8,
 "68c3cbb6391b"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-019": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-018": [
 5.794375,
 6.096,
 8,
 "be15a1710151"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-020-cheek-hi": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-019-cheek-hi": [
 5.832475,
 6.0579,
 8,
 "d89b30a50f4b"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-019-cheek-lo": [
+5.832475,
+6.0579,
+8,
+"d89b30a50f4b"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-019-p1-rail-bottom": [
+5.794375,
+5.832475,
+8,
+"28aa1cfa4289"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-019-p1-rail-top": [
+6.0579,
+6.096,
+8,
+"68c3cbb6391b"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-019-rail-bottom": [
+5.794375,
+5.832475,
+8,
+"28aa1cfa4289"
+],
+"geometry/CAF602AAAA::framing/member:bearing-block-1-019-rail-top": [
+6.0579,
+6.096,
+8,
+"68c3cbb6391b"
 ],
 "geometry/CAF602AAAA::framing/member:bearing-block-1-020-cheek-lo": [
-5.832475,
+5.794375,
 6.0579,
 8,
-"d89b30a50f4b"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-020-p1-rail-bottom": [
-5.794375,
-5.832475,
-8,
-"28aa1cfa4289"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-020-p1-rail-top": [
-6.0579,
-6.096,
-8,
-"68c3cbb6391b"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-020-rail-bottom": [
-5.794375,
-5.832475,
-8,
-"28aa1cfa4289"
+"2b1516083fda"
 ],
 "geometry/CAF602AAAA::framing/member:bearing-block-1-020-rail-top": [
 6.0579,
@@ -13130,17 +13072,11 @@
 8,
 "68c3cbb6391b"
 ],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-021-cheek-lo": [
+"geometry/CAF602AAAA::framing/member:bearing-block-1-029": [
 5.794375,
-6.0579,
-8,
-"2b1516083fda"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-021-rail-top": [
-6.0579,
 6.096,
 8,
-"68c3cbb6391b"
+"be15a1710151"
 ],
 "geometry/CAF602AAAA::framing/member:bearing-block-1-030": [
 5.794375,
@@ -13155,12 +13091,6 @@
 "be15a1710151"
 ],
 "geometry/CAF602AAAA::framing/member:bearing-block-1-032": [
-5.794375,
-6.096,
-8,
-"be15a1710151"
-],
-"geometry/CAF602AAAA::framing/member:bearing-block-1-033": [
 5.794375,
 6.096,
 8,
@@ -13185,18 +13115,6 @@
 "be15a1710151"
 ],
 "geometry/CAF602AAAA::framing/member:edge-rim-1-027-0": [
-5.794375,
-6.096,
-8,
-"be15a1710151"
-],
-"geometry/CAF602AAAA::framing/member:header-FO-A-STAIR-0": [
-5.794375,
-6.096,
-8,
-"be15a1710151"
-],
-"geometry/CAF602AAAA::framing/member:header-FO-A-STAIR-1": [
 5.794375,
 6.096,
 8,
@@ -13358,12 +13276,6 @@
 8,
 "be15a1710151"
 ],
-"geometry/CAF602AAAA::framing/member:joist-0-x00-0": [
-5.794375,
-6.096,
-8,
-"be15a1710151"
-],
 "geometry/CAF602AAAA::framing/member:joist-1-001-0": [
 5.794375,
 6.096,
@@ -13377,6 +13289,12 @@
 "be15a1710151"
 ],
 "geometry/CAF602AAAA::framing/member:joist-1-003-0": [
+5.794375,
+6.096,
+8,
+"be15a1710151"
+],
+"geometry/CAF602AAAA::framing/member:joist-1-004-0": [
 5.794375,
 6.096,
 8,
@@ -13509,12 +13427,6 @@
 "be15a1710151"
 ],
 "geometry/CAF602AAAA::framing/member:joist-1-026-0": [
-5.794375,
-6.096,
-8,
-"be15a1710151"
-],
-"geometry/CAF602AAAA::framing/member:joist-1-x00-0": [
 5.794375,
 6.096,
 8,
@@ -13925,14 +13837,14 @@
 "geometry/CARF01AAAA-bay-fill-1/body": [
 6.22935,
 9.082062,
-864,
-"81250b6712a7"
+912,
+"91d810960348"
 ],
 "geometry/CARF01AAAA-bay-fill-2/body": [
 6.19125,
 9.224052,
-864,
-"5bd062e048f3"
+912,
+"220daffb4717"
 ],
 "geometry/CARF01AAAA-ceiling-1-1/body": [
 7.6879762,
@@ -14049,6 +13961,12 @@
 "bdb65b03e787"
 ],
 "geometry/CARF01AAAA::framing/member:W-S-E1-eave-girt-block-003": [
+6.19125,
+6.33095,
+8,
+"bdb65b03e787"
+],
+"geometry/CARF01AAAA::framing/member:W-S-E1-eave-girt-block-004": [
 6.19125,
 6.33095,
 8,
@@ -14534,6 +14452,12 @@
 8,
 "bdb65b03e787"
 ],
+"geometry/CARF01AAAA::framing/member:W-S-W4-eave-girt-block-004": [
+6.19125,
+6.33095,
+8,
+"bdb65b03e787"
+],
 "geometry/CARF01AAAA::framing/member:eave-block-hi-000": [
 6.19125,
 6.33095,
@@ -14642,6 +14566,12 @@
 8,
 "bdb65b03e787"
 ],
+"geometry/CARF01AAAA::framing/member:eave-block-hi-018": [
+6.19125,
+6.33095,
+8,
+"bdb65b03e787"
+],
 "geometry/CARF01AAAA::framing/member:eave-block-lo-000": [
 6.19125,
 6.33095,
@@ -14745,6 +14675,12 @@
 "bdb65b03e787"
 ],
 "geometry/CARF01AAAA::framing/member:eave-block-lo-017": [
+6.19125,
+6.33095,
+8,
+"bdb65b03e787"
+],
+"geometry/CARF01AAAA::framing/member:eave-block-lo-018": [
 6.19125,
 6.33095,
 8,
@@ -17090,6 +17026,42 @@
 8,
 "336912997c5c"
 ],
+"geometry/CARF01AAAA::framing/member:rafter-x00": [
+6.1595,
+9.233577,
+12,
+"ba65505e9c16"
+],
+"geometry/CARF01AAAA::framing/member:rafter-x00-eave-stiffener": [
+6.1949976,
+6.5402297,
+8,
+"49b14877ab6c"
+],
+"geometry/CARF01AAAA::framing/member:rafter-x00-ridge-stiffener": [
+8.8492976,
+9.1945297,
+8,
+"336912997c5c"
+],
+"geometry/CARF01AAAA::framing/member:rafter-x01": [
+6.1595,
+9.233577,
+12,
+"ba65505e9c16"
+],
+"geometry/CARF01AAAA::framing/member:rafter-x01-eave-stiffener": [
+6.1949976,
+6.5402297,
+8,
+"49b14877ab6c"
+],
+"geometry/CARF01AAAA::framing/member:rafter-x01-ridge-stiffener": [
+8.8492976,
+9.1945297,
+8,
+"336912997c5c"
+],
 "geometry/CARF01AAAA::framing/member:rake-hi-0-image-ii-rake": [
 6.4168627,
 9.2925653,
@@ -17756,6 +17728,12 @@
 12,
 "a20f7d90b5b7"
 ],
+"geometry/CARF01AAAA::framing/member:ridge-closure-018": [
+8.886825,
+9.233577,
+12,
+"a20f7d90b5b7"
+],
 "geometry/CARF01AAAA::framing/member:ridge-closure-1--1-bottom": [
 9.1788044,
 9.2071308,
@@ -18295,264 +18273,6 @@
 6.118098,
 80,
 "3c3d60fd4110"
-],
-"geometry/CARL01AAAA-anchors1/body": [
-5.9944,
-6.152388,
-144,
-"93127472697e"
-],
-"geometry/CARL01AAAA-anchors2/body": [
-5.9944,
-6.152388,
-144,
-"93127472697e"
-],
-"geometry/CARL01AAAA-anchors3/body": [
-5.9944,
-6.152388,
-144,
-"93127472697e"
-],
-"geometry/CARL01AAAA-backing1/body": [
-5.81025,
-6.096,
-8,
-"df9f82978e0f"
-],
-"geometry/CARL01AAAA-backing2/body": [
-5.81025,
-6.096,
-8,
-"df9f82978e0f"
-],
-"geometry/CARL01AAAA-backing3/body": [
-5.81025,
-6.096,
-8,
-"df9f82978e0f"
-],
-"geometry/CARL01AAAA-base1/body": [
-6.1341,
-6.1468,
-556,
-"538cc5373d26"
-],
-"geometry/CARL01AAAA-base2/body": [
-6.1341,
-6.1468,
-556,
-"538cc5373d26"
-],
-"geometry/CARL01AAAA-base3/body": [
-6.1341,
-6.1468,
-556,
-"538cc5373d26"
-],
-"geometry/CARL01AAAA-i000/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i001/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i002/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i003/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i004/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i005/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i006/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i007/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i008/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i009/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i010/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i011/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i012/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i013/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i014/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i015/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i016/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-i017/body": [
-6.2484,
-7.0104,
-2,
-"9e747fb1ab94"
-],
-"geometry/CARL01AAAA-p00/body": [
-6.1341,
-7.0485,
-2,
-"c5cda33b0fbf"
-],
-"geometry/CARL01AAAA-p01/body": [
-6.1341,
-7.0485,
-2,
-"c5cda33b0fbf"
-],
-"geometry/CARL01AAAA-p02/body": [
-6.1341,
-7.0485,
-2,
-"c5cda33b0fbf"
-],
-"geometry/CARL01AAAA-r00/body": [
-7.0104,
-7.0485,
-8,
-"4bfb81ce99d0"
-],
-"geometry/CARL01AAAA-r01/body": [
-6.2103,
-6.2484,
-8,
-"40acae7d50d1"
-],
-"geometry/CARL02AAAA-b01/body": [
-4.1832214,
-4.2594214,
-2,
-"c6bedf49837d"
-],
-"geometry/CARL02AAAA-b02/body": [
-4.4055717,
-4.4817717,
-2,
-"06d040b48da0"
-],
-"geometry/CARL02AAAA-b03/body": [
-4.7458313,
-4.8220313,
-2,
-"4aa858870503"
-],
-"geometry/CARL02AAAA-b04/body": [
-5.3554313,
-5.4316313,
-2,
-"505fe58712c9"
-],
-"geometry/CARL02AAAA-b05/body": [
-5.9840813,
-6.0602813,
-2,
-"5c04c0df91c4"
-],
-"geometry/CARL02AAAA-b06/body": [
-6.8032313,
-6.8794313,
-2,
-"cff329ad2d16"
-],
-"geometry/CARL02AAAA-f01/body": [
-4.162425,
-4.219575,
-16,
-"46861ada089c"
-],
-"geometry/CARL02AAAA-f02/body": [
-7.019925,
-7.077075,
-16,
-"607ad355a6e7"
-],
-"geometry/CARL02AAAA-r00/body": [
-4.16687,
-7.07263,
-240,
-"2539b42b1864"
-],
-"geometry/CARL02AAAA-t01/body": [
-4.16687,
-4.21513,
-16,
-"8b7df4796f98"
-],
-"geometry/CARL02AAAA-t02/body": [
-7.02437,
-7.07263,
-16,
-"e78f9b270244"
 ],
 "geometry/CARV04AAAA-neck/body": [
 5.991098,
@@ -25736,30 +25456,6 @@
 2,
 "3e8b236be5a5"
 ],
-"geometry/CEF7HWWGNP-i000/body": [
-4.9726453,
-5.775325,
-2,
-"1fc083fcad8a"
-],
-"geometry/CEF7HWWGNP-i001/body": [
-5.1595734,
-5.775325,
-2,
-"8145b5e94f8b"
-],
-"geometry/CEF7HWWGNP-i002/body": [
-5.3465016,
-5.775325,
-2,
-"cd890bf63e33"
-],
-"geometry/CEF7HWWGNP-i003/body": [
-5.5334297,
-5.775325,
-2,
-"63eaeca5c2b7"
-],
 "geometry/CEQ020AAAA/body": [
 -2.3225125,
 -1.3985875,
@@ -26879,14 +26575,8 @@
 "geometry/CGDS01AAAA-00/body": [
 -0.4572,
 2.0611592,
-2,
-"764b1a0f23c2"
-],
-"geometry/CGDS01AAAA-01/body": [
-1.9579752,
-2.0611592,
-2,
-"3747ed7f2d4e"
+72,
+"a7dbf353ad0a"
 ],
 "geometry/CGDS01AAAA-EXT/body": [
 -1.2699921,
@@ -29294,6 +28984,12 @@
 56,
 "ba5194e2061f"
 ],
+"geometry/CM-0457a145c62e/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
+],
 "geometry/CM-051c16fc3f31/body": [
 -0.4064,
 -0.2032,
@@ -29432,17 +29128,17 @@
 56,
 "bd318eb82dc1"
 ],
-"geometry/CM-0fc5a6614378/body": [
-5.79247,
-6.02107,
-44,
-"339cf280ace2"
-],
 "geometry/CM-104ea33e80f2/body": [
 -0.2869692,
 -0.0885317,
 44,
 "079edee2aaa9"
+],
+"geometry/CM-10a7cc3c44a5/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
 ],
 "geometry/CM-113db4df3c26/body": [
 2.994025,
@@ -29601,6 +29297,12 @@
 "af33c5b21fa6"
 ],
 "geometry/CM-1a6e8e3f8099/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
+],
+"geometry/CM-1a917a3a53d8/body": [
 5.7931558,
 6.0947808,
 68,
@@ -29780,6 +29482,12 @@
 48,
 "c5a44126e669"
 ],
+"geometry/CM-25290b3715a9/body": [
+9.131344,
+9.2343926,
+16,
+"1cdb468e7b34"
+],
 "geometry/CM-25291a33e6ac/body": [
 -0.301625,
 -0.244475,
@@ -29803,6 +29511,12 @@
 0.053975,
 56,
 "bbf49d06da9a"
+],
+"geometry/CM-26e4f1b157a7/body": [
+8.7772875,
+8.9804875,
+2,
+"b9f1f7dab632"
 ],
 "geometry/CM-26e85bc63471/body": [
 -1.500425,
@@ -29894,12 +29608,6 @@
 56,
 "bd318eb82dc1"
 ],
-"geometry/CM-2dea47affcc3/body": [
-5.79247,
-6.02107,
-44,
-"339cf280ace2"
-],
 "geometry/CM-2dfda3e17697/body": [
 6.08965,
 6.29285,
@@ -29983,6 +29691,12 @@
 -2.6781125,
 2,
 "758348dd7afc"
+],
+"geometry/CM-34a476fd2934/body": [
+6.08965,
+6.29285,
+2,
+"3ed819e58eeb"
 ],
 "geometry/CM-34c9527d80f8/body": [
 5.7931558,
@@ -30134,6 +29848,12 @@
 2,
 "3ed819e58eeb"
 ],
+"geometry/CM-3ffee680e756/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
+],
 "geometry/CM-404514d7d266/body": [
 -2.8654375,
 -2.7400936,
@@ -30205,6 +29925,12 @@
 -0.244475,
 16,
 "af33c5b21fa6"
+],
+"geometry/CM-4508f38cdc1f/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
 ],
 "geometry/CM-4600338337a4/body": [
 2.994025,
@@ -30278,11 +30004,11 @@
 48,
 "1db879147abe"
 ],
-"geometry/CM-49ce0f663ab6/body": [
-5.7931558,
-6.0947808,
-68,
-"99f9817ef9ba"
+"geometry/CM-4955ccfc6b25/body": [
+8.7772875,
+8.9804875,
+2,
+"b9f1f7dab632"
 ],
 "geometry/CM-4a14e2a19a97/body": [
 6.042025,
@@ -30463,6 +30189,12 @@
 6.149975,
 56,
 "bd318eb82dc1"
+],
+"geometry/CM-59a68bc6ef2f/body": [
+6.08965,
+6.29285,
+2,
+"3ed819e58eeb"
 ],
 "geometry/CM-59c56b6e38e2/body": [
 -0.053975,
@@ -30788,6 +30520,12 @@
 56,
 "bbf49d06da9a"
 ],
+"geometry/CM-6bb9d1e0ba3e/body": [
+3.048,
+3.1877,
+56,
+"44433081cf95"
+],
 "geometry/CM-6c12aa91f9f5/body": [
 2.994025,
 3.101975,
@@ -31052,6 +30790,12 @@
 56,
 "ba5194e2061f"
 ],
+"geometry/CM-7fb490d22cbb/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
+],
 "geometry/CM-808f6a7c07d9/body": [
 8.7772875,
 8.9804875,
@@ -31093,6 +30837,12 @@
 2.3320375,
 24,
 "527867f33533"
+],
+"geometry/CM-83d7aa19fcdf/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
 ],
 "geometry/CM-83f237ce39fd/body": [
 -2.8654375,
@@ -31784,6 +31534,12 @@
 56,
 "ba5194e2061f"
 ],
+"geometry/CM-b0f3a2305f9c/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
+],
 "geometry/CM-b1b4b61bcc83/body": [
 -0.4270375,
 -0.3016936,
@@ -32108,12 +31864,6 @@
 48,
 "1db879147abe"
 ],
-"geometry/CM-c9d7ed2232f9/body": [
-5.79247,
-6.02107,
-44,
-"339cf280ace2"
-],
 "geometry/CM-c9f52e592ca4/body": [
 2.994025,
 3.101975,
@@ -32131,12 +31881,6 @@
 7.617502,
 32,
 "1135e20569f9"
-],
-"geometry/CM-cabb239fb48e/body": [
-5.7931558,
-6.0947808,
-68,
-"99f9817ef9ba"
 ],
 "geometry/CM-cb893e32f28f/body": [
 6.042025,
@@ -32276,6 +32020,12 @@
 16,
 "1cdb468e7b34"
 ],
+"geometry/CM-d2e9bb463137/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
+],
 "geometry/CM-d32be70c5c82/body": [
 -0.301625,
 -0.244475,
@@ -32305,6 +32055,12 @@
 -0.2032,
 2,
 "c0a0465b053c"
+],
+"geometry/CM-d447539fa449/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
 ],
 "geometry/CM-d4bcc270f6c9/body": [
 -0.4270375,
@@ -32522,6 +32278,12 @@
 24,
 "13be52768dc3"
 ],
+"geometry/CM-e4e069a18103/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
+],
 "geometry/CM-e4eb929c9079/body": [
 6.042025,
 6.149975,
@@ -32539,12 +32301,6 @@
 6.149975,
 56,
 "bd318eb82dc1"
-],
-"geometry/CM-e6409d5f0e5e/body": [
-5.79247,
-6.02107,
-44,
-"339cf280ace2"
 ],
 "geometry/CM-e646c413f9f7/body": [
 -0.2092452,
@@ -32779,6 +32535,12 @@
 3.101975,
 56,
 "ba5194e2061f"
+],
+"geometry/CM-f5a383bbaa57/body": [
+5.7931558,
+6.0947808,
+68,
+"99f9817ef9ba"
 ],
 "geometry/CM-f67840f50419/body": [
 2.994025,
@@ -50708,19 +50470,19 @@
 10,
 "158769ec4f4a"
 ],
-"geometry/CSDH01AAAA-hanger-121/body": [
+"geometry/CSDH01AAAA-hanger-120/body": [
 5.4887216,
 5.756275,
 16,
 "b7e73fca0d16"
 ],
-"geometry/CSDH01AAAA-hanger-122/body": [
+"geometry/CSDH01AAAA-hanger-121/body": [
 5.4887216,
 5.794375,
 16,
 "baad6504d971"
 ],
-"geometry/CSDH01AAAA-hanger-123/body": [
+"geometry/CSDH01AAAA-hanger-122/body": [
 5.4887216,
 5.794375,
 16,
@@ -50816,7 +50578,7 @@
 34,
 "dfad0519c9b0"
 ],
-"geometry/CSDH03AAAA-hanger-114/body": [
+"geometry/CSDH03AAAA-hanger-113/body": [
 5.5141216,
 5.718175,
 16,
@@ -50960,30 +50722,6 @@
 24,
 "59ace153857f"
 ],
-"geometry/CSF601AAAA/return-0-0-0": [
-5.451475,
-5.7912,
-2,
-"a24f1542f5f0"
-],
-"geometry/CSF601AAAA/return-0-1-0": [
-5.7912,
-5.794375,
-2,
-"3fb38a278edf"
-],
-"geometry/CSF601AAAA/return-1-0-0": [
-5.451475,
-5.7912,
-2,
-"a24f1542f5f0"
-],
-"geometry/CSF601AAAA/return-1-1-0": [
-5.7912,
-5.794375,
-2,
-"3fb38a278edf"
-],
 "geometry/CSF601AAAA/return-3-0-0": [
 5.451475,
 5.7912,
@@ -50997,12 +50735,6 @@
 "3fb38a278edf"
 ],
 "geometry/CSF601AAAA/underside-0": [
-5.4356,
-5.451475,
-2,
-"148010a3370a"
-],
-"geometry/CSF601AAAA/underside-1": [
 5.4356,
 5.451475,
 2,
@@ -51038,19 +50770,13 @@
 8,
 "5bf8cfc1b765"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-e-003": [
+"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-e-001": [
 5.451475,
 5.489575,
 8,
 "5bf8cfc1b765"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-e-005": [
-5.451475,
-5.489575,
-8,
-"5bf8cfc1b765"
-],
-"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-e-007": [
+"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-e-002": [
 5.451475,
 5.489575,
 8,
@@ -51062,37 +50788,25 @@
 8,
 "5bf8cfc1b765"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-w-004": [
+"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-w-001": [
 5.451475,
 5.489575,
 8,
 "5bf8cfc1b765"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-w-005": [
+"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-w-002": [
 5.451475,
 5.489575,
 8,
 "5bf8cfc1b765"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-w-007": [
+"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-w-003": [
 5.451475,
 5.489575,
 8,
 "5bf8cfc1b765"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-plate-bottom-w-008": [
-5.451475,
-5.489575,
-8,
-"5bf8cfc1b765"
-],
-"geometry/CSF601AAAA::framing/member:soffit-plate-top-e-000": [
-5.756275,
-5.794375,
-8,
-"d9c4a8757612"
-],
-"geometry/CSF601AAAA::framing/member:soffit-plate-top-w-008": [
+"geometry/CSF601AAAA::framing/member:soffit-plate-top-w-003": [
 5.756275,
 5.794375,
 8,
@@ -51188,67 +50902,25 @@
 8,
 "5bf8cfc1b765"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-rung-016": [
-5.451475,
-5.489575,
-8,
-"5bf8cfc1b765"
-],
-"geometry/CSF601AAAA::framing/member:soffit-rung-017": [
-5.451475,
-5.489575,
-8,
-"5bf8cfc1b765"
-],
-"geometry/CSF601AAAA::framing/member:soffit-rung-018": [
-5.451475,
-5.489575,
-8,
-"5bf8cfc1b765"
-],
-"geometry/CSF601AAAA::framing/member:soffit-rung-019": [
-5.451475,
-5.489575,
-8,
-"5bf8cfc1b765"
-],
-"geometry/CSF601AAAA::framing/member:soffit-rung-020a": [
-5.451475,
-5.489575,
-8,
-"5bf8cfc1b765"
-],
-"geometry/CSF601AAAA::framing/member:soffit-rung-020b": [
-5.451475,
-5.489575,
-8,
-"5bf8cfc1b765"
-],
-"geometry/CSF601AAAA::framing/member:soffit-stud-000-e": [
+"geometry/CSF601AAAA::framing/member:soffit-stud-011-w": [
 5.489575,
 5.756275,
 8,
 "82cf094910da"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-stud-001-e": [
+"geometry/CSF601AAAA::framing/member:soffit-stud-012-w": [
 5.489575,
 5.756275,
 8,
 "82cf094910da"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-stud-002-e": [
+"geometry/CSF601AAAA::framing/member:soffit-stud-013-w": [
 5.489575,
 5.756275,
 8,
 "82cf094910da"
 ],
-"geometry/CSF601AAAA::framing/member:soffit-stud-003-e": [
-5.489575,
-5.756275,
-8,
-"82cf094910da"
-],
-"geometry/CSF601AAAA::framing/member:soffit-stud-004-e": [
+"geometry/CSF601AAAA::framing/member:soffit-stud-014-w": [
 5.489575,
 5.756275,
 8,
@@ -51261,36 +50933,6 @@
 "82cf094910da"
 ],
 "geometry/CSF601AAAA::framing/member:soffit-stud-016-w": [
-5.489575,
-5.756275,
-8,
-"82cf094910da"
-],
-"geometry/CSF601AAAA::framing/member:soffit-stud-017-w": [
-5.489575,
-5.756275,
-8,
-"82cf094910da"
-],
-"geometry/CSF601AAAA::framing/member:soffit-stud-018-w": [
-5.489575,
-5.756275,
-8,
-"82cf094910da"
-],
-"geometry/CSF601AAAA::framing/member:soffit-stud-019-w": [
-5.489575,
-5.756275,
-8,
-"82cf094910da"
-],
-"geometry/CSF601AAAA::framing/member:soffit-stud-020-w": [
-5.489575,
-5.756275,
-8,
-"82cf094910da"
-],
-"geometry/CSF601AAAA::framing/member:soffit-stud-021-w": [
 5.489575,
 5.756275,
 8,
@@ -51380,13 +51022,7 @@
 8,
 "3c4d41a19688"
 ],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-007": [
-2.746375,
-3.048,
-8,
-"3c4d41a19688"
-],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-008": [
+"geometry/CSF603AAAA::framing/member:bearing-block-0-005": [
 2.746375,
 3.048,
 8,
@@ -51410,29 +51046,29 @@
 8,
 "3c4d41a19688"
 ],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-012-cheek-hi": [
+"geometry/CSF603AAAA::framing/member:bearing-block-0-012": [
+2.746375,
+3.048,
+8,
+"3c4d41a19688"
+],
+"geometry/CSF603AAAA::framing/member:bearing-block-0-013-cheek-hi": [
 2.784475,
 3.0099,
 8,
 "8445039a1102"
 ],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-012-rail-bottom": [
+"geometry/CSF603AAAA::framing/member:bearing-block-0-013-rail-bottom": [
 2.746375,
 2.784475,
 8,
 "c4d4967e8585"
 ],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-012-rail-top": [
+"geometry/CSF603AAAA::framing/member:bearing-block-0-013-rail-top": [
 3.0099,
 3.048,
 8,
 "a10a5d0008e8"
-],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-013": [
-2.746375,
-3.048,
-8,
-"3c4d41a19688"
 ],
 "geometry/CSF603AAAA::framing/member:bearing-block-0-014": [
 2.746375,
@@ -51452,59 +51088,59 @@
 8,
 "3c4d41a19688"
 ],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-017-cheek-hi": [
-2.784475,
-3.0099,
-8,
-"8445039a1102"
-],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-017-cheek-lo": [
-2.784475,
-3.0099,
-8,
-"8445039a1102"
-],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-017-rail-bottom": [
-2.746375,
-2.784475,
-8,
-"c4d4967e8585"
-],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-017-rail-top": [
-3.0099,
-3.048,
-8,
-"a10a5d0008e8"
-],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-018": [
+"geometry/CSF603AAAA::framing/member:bearing-block-0-017": [
 2.746375,
 3.048,
 8,
 "3c4d41a19688"
 ],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-019-cheek-lo": [
+"geometry/CSF603AAAA::framing/member:bearing-block-0-018-cheek-hi": [
 2.784475,
 3.0099,
 8,
 "8445039a1102"
 ],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-019-rail-bottom": [
+"geometry/CSF603AAAA::framing/member:bearing-block-0-018-cheek-lo": [
+2.784475,
+3.0099,
+8,
+"8445039a1102"
+],
+"geometry/CSF603AAAA::framing/member:bearing-block-0-018-rail-bottom": [
 2.746375,
 2.784475,
 8,
 "c4d4967e8585"
 ],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-019-rail-top": [
+"geometry/CSF603AAAA::framing/member:bearing-block-0-018-rail-top": [
 3.0099,
 3.048,
 8,
 "a10a5d0008e8"
 ],
-"geometry/CSF603AAAA::framing/member:bearing-block-0-026": [
+"geometry/CSF603AAAA::framing/member:bearing-block-0-019": [
 2.746375,
 3.048,
 8,
 "3c4d41a19688"
+],
+"geometry/CSF603AAAA::framing/member:bearing-block-0-020-cheek-lo": [
+2.784475,
+3.0099,
+8,
+"8445039a1102"
+],
+"geometry/CSF603AAAA::framing/member:bearing-block-0-020-rail-bottom": [
+2.746375,
+2.784475,
+8,
+"c4d4967e8585"
+],
+"geometry/CSF603AAAA::framing/member:bearing-block-0-020-rail-top": [
+3.0099,
+3.048,
+8,
+"a10a5d0008e8"
 ],
 "geometry/CSF603AAAA::framing/member:bearing-block-0-027": [
 2.746375,
@@ -51519,6 +51155,12 @@
 "3c4d41a19688"
 ],
 "geometry/CSF603AAAA::framing/member:bearing-block-0-029": [
+2.746375,
+3.048,
+8,
+"3c4d41a19688"
+],
+"geometry/CSF603AAAA::framing/member:bearing-block-0-030": [
 2.746375,
 3.048,
 8,
@@ -51698,6 +51340,12 @@
 8,
 "3c4d41a19688"
 ],
+"geometry/CSF603AAAA::framing/member:joist-0-x01-0": [
+2.746375,
+3.048,
+8,
+"3c4d41a19688"
+],
 "geometry/CSF603AAAA::framing/member:partition-block-W-M-PAN-S-000": [
 2.746375,
 3.048,
@@ -51853,18 +51501,6 @@
 5.794375,
 2,
 "d3a502621a04"
-],
-"geometry/CSR402AAAA-base-CSW102AAAA-0/body": [
-3.0861,
-3.175,
-2,
-"17bfcd6c7f91"
-],
-"geometry/CSR402AAAA-base-CSW103AAAA-0/body": [
-3.0861,
-3.175,
-2,
-"17bfcd6c7f91"
 ],
 "geometry/CSR402AAAA-base-CSW114AAAA-0/body": [
 3.0861,
@@ -53942,492 +53578,6 @@
 8,
 "cb0c85ff9dd0"
 ],
-"geometry/CST703AAAA::finish/stairhead:nosing": [
-6.1087,
-6.1341,
-2,
-"7fc1b46f301d"
-],
-"geometry/CST703AAAA::framing/member:hanger-winder-stringer-0": [
-3.521075,
-3.61315,
-8,
-"24becbe90a43"
-],
-"geometry/CST703AAAA::framing/member:hanger-winder-stringer-1": [
-3.521075,
-3.61315,
-8,
-"24becbe90a43"
-],
-"geometry/CST703AAAA::framing/member:hanger-winder-stringer-2": [
-3.521075,
-3.61315,
-8,
-"24becbe90a43"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder0-0": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder0-1": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder0-2": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder0-3": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder0-4": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder0-5": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder1-0": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder1-1": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder1-2": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder1-3": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder1-4": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder1-5": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder2-0": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"geometry/CST703AAAA::framing/member:landing-joist-winder2-1": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder0-0": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder0-1-ply0": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder0-1-ply1": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder0-2": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder0-3": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder0-4": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder0-5": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder1-0": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder1-1-ply0": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder1-1-ply1": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder1-2": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder1-3": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder1-4": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder1-5": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder2-0-ply0": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder2-0-ply1": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder2-1": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder2-2": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"geometry/CST703AAAA::framing/member:landing-rim-winder2-3": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"geometry/CST703AAAA::framing/member:ledger-W-S-SS2-stringer-2": [
-3.58775,
-5.9967813,
-8,
-"d7a8bf8e1d26"
-],
-"geometry/CST703AAAA::framing/member:riser-000": [
-3.6576,
-3.8227,
-8,
-"4cf87648e8b7"
-],
-"geometry/CST703AAAA::framing/member:riser-001": [
-3.8481,
-4.0132,
-8,
-"40475755c66b"
-],
-"geometry/CST703AAAA::framing/member:riser-002": [
-4.0386,
-4.2037,
-8,
-"7c5aa56a27e5"
-],
-"geometry/CST703AAAA::framing/member:riser-003": [
-4.2291,
-4.3942,
-8,
-"11c12de390a6"
-],
-"geometry/CST703AAAA::framing/member:riser-004": [
-4.4196,
-4.5847,
-8,
-"c3185fa69cf1"
-],
-"geometry/CST703AAAA::framing/member:riser-005": [
-4.6101,
-4.7752,
-8,
-"f4d1fda0eaaf"
-],
-"geometry/CST703AAAA::framing/member:riser-006": [
-4.8006,
-4.9657,
-8,
-"f82e7f1e40de"
-],
-"geometry/CST703AAAA::framing/member:riser-007": [
-4.9911,
-5.1562,
-8,
-"2e7b1e9a89f5"
-],
-"geometry/CST703AAAA::framing/member:riser-008": [
-5.1816,
-5.3467,
-8,
-"34e5ad579f95"
-],
-"geometry/CST703AAAA::framing/member:riser-009": [
-5.3721,
-5.5372,
-8,
-"38c2ea4ae9e1"
-],
-"geometry/CST703AAAA::framing/member:riser-010": [
-5.5626,
-5.7277,
-8,
-"a5170d5ed34a"
-],
-"geometry/CST703AAAA::framing/member:riser-011": [
-5.7531,
-5.9182,
-8,
-"7d018ab2287d"
-],
-"geometry/CST703AAAA::framing/member:riser-012": [
-5.9436,
-6.1087,
-8,
-"d4487aa571b0"
-],
-"geometry/CST703AAAA::framing/member:riser-winder-000": [
-3.0861,
-3.2512,
-8,
-"c7ac486c1ab9"
-],
-"geometry/CST703AAAA::framing/member:riser-winder-001": [
-3.2766,
-3.4417,
-8,
-"7d3f30d4e6bf"
-],
-"geometry/CST703AAAA::framing/member:riser-winder-002": [
-3.4671,
-3.6322,
-8,
-"e0aaf6c09a00"
-],
-"geometry/CST703AAAA::framing/member:soffit-flight": [
-3.5012313,
-5.807075,
-8,
-"4e9418f9bfc8"
-],
-"geometry/CST703AAAA::framing/member:soffit-flight-face-left": [
-3.501231,
-4.7752,
-46,
-"bd1a53bdcf3a"
-],
-"geometry/CST703AAAA::framing/member:soffit-flight-face-left-1": [
-5.260975,
-5.7785,
-18,
-"f4b2ead5f63e"
-],
-"geometry/CST703AAAA::framing/member:stair-subdeck-000-0": [
-3.23215,
-3.2512,
-2,
-"73b953ceed6e"
-],
-"geometry/CST703AAAA::framing/member:stair-subdeck-000-1": [
-3.23215,
-3.2512,
-2,
-"73b953ceed6e"
-],
-"geometry/CST703AAAA::framing/member:stair-subdeck-001-0": [
-3.42265,
-3.4417,
-2,
-"3ae4f55be6e6"
-],
-"geometry/CST703AAAA::framing/member:stair-subdeck-001-1": [
-3.42265,
-3.4417,
-2,
-"3ae4f55be6e6"
-],
-"geometry/CST703AAAA::framing/member:stair-subdeck-002-0": [
-3.61315,
-3.6322,
-2,
-"4762cc1902e7"
-],
-"geometry/CST703AAAA::framing/member:stair-subdeck-002-1": [
-3.61315,
-3.6322,
-2,
-"4762cc1902e7"
-],
-"geometry/CST703AAAA::framing/member:stringer-0": [
-3.521075,
-5.9182,
-80,
-"253711a4786b"
-],
-"geometry/CST703AAAA::framing/member:stringer-1": [
-3.521075,
-5.9182,
-80,
-"253711a4786b"
-],
-"geometry/CST703AAAA::framing/member:stringer-2": [
-3.521075,
-5.9182,
-80,
-"253711a4786b"
-],
-"geometry/CST703AAAA::framing/member:tread-000": [
-3.8227,
-3.8481,
-8,
-"2c8259fd6b14"
-],
-"geometry/CST703AAAA::framing/member:tread-001": [
-4.0132,
-4.0386,
-8,
-"364f2ebe0878"
-],
-"geometry/CST703AAAA::framing/member:tread-002": [
-4.2037,
-4.2291,
-8,
-"0da9795f3d0b"
-],
-"geometry/CST703AAAA::framing/member:tread-003": [
-4.3942,
-4.4196,
-8,
-"7d9349a1dd80"
-],
-"geometry/CST703AAAA::framing/member:tread-004": [
-4.5847,
-4.6101,
-8,
-"d8b4199ed85f"
-],
-"geometry/CST703AAAA::framing/member:tread-005": [
-4.7752,
-4.8006,
-8,
-"01eef3ac8a86"
-],
-"geometry/CST703AAAA::framing/member:tread-006": [
-4.9657,
-4.9911,
-8,
-"94e41ab4ea9a"
-],
-"geometry/CST703AAAA::framing/member:tread-007": [
-5.1562,
-5.1816,
-8,
-"5f3e3491e649"
-],
-"geometry/CST703AAAA::framing/member:tread-008": [
-5.3467,
-5.3721,
-8,
-"d2dc15a8c4a0"
-],
-"geometry/CST703AAAA::framing/member:tread-009": [
-5.5372,
-5.5626,
-8,
-"33a107812312"
-],
-"geometry/CST703AAAA::framing/member:tread-010": [
-5.7277,
-5.7531,
-8,
-"e547904b0097"
-],
-"geometry/CST703AAAA::framing/member:tread-011": [
-5.9182,
-5.9436,
-8,
-"df85b0836497"
-],
-"geometry/CST703AAAA::framing/member:winder-000": [
-3.2512,
-3.2766,
-2,
-"6cac48f560fc"
-],
-"geometry/CST703AAAA::framing/member:winder-001": [
-3.4417,
-3.4671,
-2,
-"c079b2096604"
-],
-"geometry/CST703AAAA::framing/member:winder-002": [
-3.6322,
-3.6576,
-2,
-"b5289d4c5666"
-],
 "geometry/CSW101AAAA-band-126-0/body": [
 3.1219851,
 3.2385,
@@ -55604,6 +54754,30 @@
 18,
 "1643207f0d3c"
 ],
+"geometry/CSW102AAAA::framing/member:backing-0-000": [
+5.3594,
+5.54355,
+8,
+"bcfa71ea98de"
+],
+"geometry/CSW102AAAA::framing/member:backing-0-001": [
+5.3594,
+5.54355,
+8,
+"bcfa71ea98de"
+],
+"geometry/CSW102AAAA::framing/member:backing-0-002": [
+5.3594,
+5.54355,
+8,
+"bcfa71ea98de"
+],
+"geometry/CSW102AAAA::framing/member:backing-0-003": [
+5.3594,
+5.54355,
+8,
+"bcfa71ea98de"
+],
 "geometry/CSW102AAAA::framing/member:block-2-000-00": [
 3.048,
 3.1369,
@@ -56630,6 +55804,12 @@
 2,
 "f6fb720675b7"
 ],
+"geometry/CSW102BAAA/layer:gwb-int-tee-2": [
+5.775325,
+5.7912,
+2,
+"f6fb720675b7"
+],
 "geometry/CSW102BAAA/layer:outer-girt": [
 3.048,
 6.11505,
@@ -57079,6 +56259,12 @@
 5.7912,
 8,
 "0568ed4a1003"
+],
+"geometry/CSW103AAAA/layer:gwb-int-tee-1": [
+5.775325,
+5.7912,
+2,
+"f6fb720675b7"
 ],
 "geometry/CSW103AAAA/layer:outer-girt": [
 3.048,
@@ -62776,39 +61962,27 @@
 ],
 "geometry/CSW121AAAA/layer:gwb-direct": [
 3.048,
-5.7912,
+5.775325,
 2,
-"7981cbeae3a4"
+"b7b31aff550e"
 ],
 "geometry/CSW121AAAA/layer:gwb-resilient-tee-0": [
 3.048,
-5.7912,
-2,
-"7981cbeae3a4"
-],
-"geometry/CSW121AAAA/layer:gwb-resilient-tee-1": [
 5.775325,
-5.7912,
 2,
-"f6fb720675b7"
+"b7b31aff550e"
 ],
 "geometry/CSW121AAAA/layer:resilient-channel-tee-0": [
 3.048,
-5.7912,
-2,
-"7981cbeae3a4"
-],
-"geometry/CSW121AAAA/layer:resilient-channel-tee-1": [
 5.775325,
-5.7912,
 2,
-"f6fb720675b7"
+"b7b31aff550e"
 ],
 "geometry/CSW121AAAA/layer:stud": [
 3.048,
-5.7912,
+5.775325,
 2,
-"7981cbeae3a4"
+"b7b31aff550e"
 ],
 "geometry/CSW121AAAA::framing/member:backing-0-000": [
 5.2324,
@@ -62835,16 +62009,16 @@
 "49ef86ae13ca"
 ],
 "geometry/CSW121AAAA::framing/member:plate-top-0": [
-5.756275,
-5.794375,
+5.737225,
+5.775325,
 8,
-"d9c4a8757612"
+"708c6a00acb7"
 ],
 "geometry/CSW121AAAA::framing/member:plate-top-1": [
-5.718175,
-5.756275,
+5.699125,
+5.737225,
 8,
-"dca8cf3e2f2c"
+"06106c4bc25d"
 ],
 "geometry/CSW121AAAA::framing/member:strapping-resilient-channel-000": [
 3.048,
@@ -62877,82 +62051,82 @@
 "1cf39f8f20c2"
 ],
 "geometry/CSW121AAAA::framing/member:strapping-resilient-channel-005": [
-5.7277,
-5.7912,
+5.711825,
+5.775325,
 8,
-"d7abe06b4c2b"
+"b823eb23620f"
 ],
 "geometry/CSW121AAAA::framing/member:stud-000": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-001": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-002": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-003": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-004": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-005": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-006": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-007": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-008": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-009": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-010": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW121AAAA::framing/member:stud-011": [
 3.10515,
-5.718175,
+5.699125,
 8,
-"2902d6e507c1"
+"324e755ecf95"
 ],
 "geometry/CSW122AAAA/layer:gwb-a": [
 3.048,
@@ -69404,6 +68578,12 @@
 18,
 "761420bbb872"
 ],
+"geometry/E6HD1PZ01W/body": [
+3.048,
+5.794375,
+2,
+"0214606a8f19"
+],
 "geometry/E6RNBJBD76-box-support/body": [
 6.506972,
 6.602222,
@@ -69577,6 +68757,114 @@
 -0.3724656,
 72,
 "5c0535b53f67"
+],
+"geometry/F1J5KH344G/return-0-0-0": [
+5.451475,
+5.794375,
+2,
+"31a94878c5c8"
+],
+"geometry/F1J5KH344G/return-1-0-0": [
+5.451475,
+5.794375,
+2,
+"31a94878c5c8"
+],
+"geometry/F1J5KH344G/underside-0": [
+5.4356,
+5.451475,
+2,
+"148010a3370a"
+],
+"geometry/F1J5KH344G::framing/member:soffit-end-n": [
+5.451475,
+5.489575,
+8,
+"5bf8cfc1b765"
+],
+"geometry/F1J5KH344G::framing/member:soffit-end-s": [
+5.451475,
+5.489575,
+8,
+"5bf8cfc1b765"
+],
+"geometry/F1J5KH344G::framing/member:soffit-plate-bottom-e": [
+5.451475,
+5.489575,
+8,
+"5bf8cfc1b765"
+],
+"geometry/F1J5KH344G::framing/member:soffit-plate-bottom-w-000": [
+5.451475,
+5.489575,
+8,
+"5bf8cfc1b765"
+],
+"geometry/F1J5KH344G::framing/member:soffit-plate-top-e": [
+5.756275,
+5.794375,
+8,
+"d9c4a8757612"
+],
+"geometry/F1J5KH344G::framing/member:soffit-rung-001": [
+5.451475,
+5.489575,
+8,
+"5bf8cfc1b765"
+],
+"geometry/F1J5KH344G::framing/member:soffit-rung-002": [
+5.451475,
+5.489575,
+8,
+"5bf8cfc1b765"
+],
+"geometry/F1J5KH344G::framing/member:soffit-rung-003": [
+5.451475,
+5.489575,
+8,
+"5bf8cfc1b765"
+],
+"geometry/F1J5KH344G::framing/member:soffit-rung-004": [
+5.451475,
+5.489575,
+8,
+"5bf8cfc1b765"
+],
+"geometry/F1J5KH344G::framing/member:soffit-stud-000-e": [
+5.489575,
+5.756275,
+8,
+"82cf094910da"
+],
+"geometry/F1J5KH344G::framing/member:soffit-stud-001-e": [
+5.489575,
+5.756275,
+8,
+"82cf094910da"
+],
+"geometry/F1J5KH344G::framing/member:soffit-stud-002-e": [
+5.489575,
+5.756275,
+8,
+"82cf094910da"
+],
+"geometry/F1J5KH344G::framing/member:soffit-stud-003-e": [
+5.489575,
+5.756275,
+8,
+"82cf094910da"
+],
+"geometry/F1J5KH344G::framing/member:soffit-stud-004-e": [
+5.489575,
+5.756275,
+8,
+"82cf094910da"
+],
+"geometry/F1J5KH344G::framing/member:soffit-stud-005-e": [
+5.489575,
+5.756275,
+8,
+"82cf094910da"
 ],
 "geometry/F2D3CT89ZV-run/body": [
 -1.9786219,
@@ -69812,6 +69100,18 @@
 18,
 "3c966085eece"
 ],
+"geometry/FRE94C0ZCT/body": [
+2.7451558,
+3.0467808,
+68,
+"9423bd4ecc20"
+],
+"geometry/FTTR0R8Y11/body": [
+5.79247,
+6.02107,
+44,
+"339cf280ace2"
+],
 "geometry/FY6M0PTE7C-run/body": [
 5.8578859,
 6.11505,
@@ -69997,6 +69297,30 @@
 1.625017,
 8,
 "ba050ca060a4"
+],
+"geometry/G53QZGC54Q/deck": [
+6.096,
+6.11505,
+2,
+"9862144f4392"
+],
+"geometry/G53QZGC54Q::framing/member:joist-0-000-0": [
+5.794375,
+6.096,
+8,
+"be15a1710151"
+],
+"geometry/G53QZGC54Q::framing/member:joist-0-001-0": [
+5.794375,
+6.096,
+8,
+"be15a1710151"
+],
+"geometry/G53QZGC54Q::framing/member:joist-0-002-0": [
+5.794375,
+6.096,
+8,
+"be15a1710151"
 ],
 "geometry/G5RDBXPZVD-box-support/body": [
 6.76402,
@@ -72572,6 +71896,18 @@
 48,
 "582a2a6aa79c"
 ],
+"geometry/GZYFKR7053-box-support/body": [
+5.172075,
+5.267325,
+10,
+"78ba44165b4d"
+],
+"geometry/GZYFKR7053-box/body": [
+5.172075,
+5.267325,
+18,
+"cb4d897a0798"
+],
 "geometry/GZZ0Y78PY1/body": [
 1.115762,
 1.1457594,
@@ -72733,96 +72069,6 @@
 5.8991439,
 72,
 "f9a3a753d234"
-],
-"geometry/HKFW104YS3-ENDE0/body": [
-6.11505,
-6.2182375,
-2,
-"3069f725e736"
-],
-"geometry/HKFW104YS3-ENDE0P/body": [
-6.11505,
-6.2182375,
-2,
-"3069f725e736"
-],
-"geometry/HKFW104YS3-ENDS0/body": [
-7.0485,
-7.2136,
-2,
-"7072bceed130"
-],
-"geometry/HKFW104YS3-ENDS0P/body": [
-7.0485,
-7.2136,
-2,
-"7072bceed130"
-],
-"geometry/HKFW104YS3/layer:gwb-a": [
-6.096,
-7.2136,
-6,
-"e20cb42b49c8"
-],
-"geometry/HKFW104YS3/layer:gwb-b": [
-6.096,
-7.2136,
-6,
-"e20cb42b49c8"
-],
-"geometry/HKFW104YS3/layer:stud": [
-6.096,
-7.2136,
-6,
-"e20cb42b49c8"
-],
-"geometry/HKFW104YS3::framing/member:plate-bottom": [
-6.11505,
-6.15315,
-8,
-"8a5317cb78c0"
-],
-"geometry/HKFW104YS3::framing/member:plate-raked-0": [
-6.1801375,
-7.2136,
-8,
-"85ea5c66ab04"
-],
-"geometry/HKFW104YS3::framing/member:plate-raked-1": [
-6.1420375,
-7.1755,
-8,
-"8ed3874b54d8"
-],
-"geometry/HKFW104YS3::framing/member:stud-000": [
-6.15315,
-7.127875,
-8,
-"15bea6ce2ba4"
-],
-"geometry/HKFW104YS3::framing/member:stud-001": [
-6.15315,
-6.9342,
-8,
-"4a9e4ec4b5d8"
-],
-"geometry/HKFW104YS3::framing/member:stud-002": [
-6.15315,
-6.731,
-8,
-"85fac5ce4319"
-],
-"geometry/HKFW104YS3::framing/member:stud-003": [
-6.15315,
-6.5278,
-8,
-"280ab9bd5260"
-],
-"geometry/HKFW104YS3::framing/member:stud-004": [
-6.15315,
-6.3246,
-8,
-"858dcff1ab17"
 ],
 "geometry/HP2Y52SMWG/body": [
 6.11505,
@@ -74583,22 +73829,22 @@
 "19adc2634244"
 ],
 "geometry/NEC028AAAA-box-support/body": [
-3.732022,
-3.827272,
+3.478022,
+3.573272,
 10,
-"1d3b3d5a514b"
+"8f80f9c6d147"
 ],
 "geometry/NEC028AAAA-box/body": [
-3.732022,
-3.827272,
+3.478022,
+3.573272,
 18,
-"b6007a2af945"
+"4bf4b02632f1"
 ],
 "geometry/NEC028AAAA-plate/body": [
-3.717671,
-3.841623,
+3.463671,
+3.587623,
 2,
-"692b3bd5f937"
+"19adc2634244"
 ],
 "geometry/NEC029AAAA-box-support/body": [
 3.478022,
@@ -74959,24 +74205,6 @@
 6.616573,
 2,
 "b4a54a5f127c"
-],
-"geometry/NEC056AAAA-box-support/body": [
-6.526022,
-6.621272,
-10,
-"aca55c7a8530"
-],
-"geometry/NEC056AAAA-box/body": [
-6.526022,
-6.621272,
-18,
-"9eb6fdec0be2"
-],
-"geometry/NEC056AAAA-plate/body": [
-6.511671,
-6.635623,
-2,
-"88b86bc3ab81"
 ],
 "geometry/NEC059AAAA-box-support/body": [
 6.526022,
@@ -75770,12 +74998,6 @@
 32,
 "c71abc59892b"
 ],
-"geometry/PMAV30JY2Q-box/body": [
-4.3053,
-4.3942,
-18,
-"776e95f88fe5"
-],
 "geometry/PMRKTC441J-box-support/body": [
 4.66471,
 4.75996,
@@ -75866,7 +75088,7 @@
 168,
 "0719f9b6cdd9"
 ],
-"geometry/PV9K8DR0T3-hanger-124/body": [
+"geometry/PV9K8DR0T3-hanger-123/body": [
 5.8919466,
 6.0579,
 16,
@@ -76418,6 +75640,18 @@
 2,
 "fb73e146c3a0"
 ],
+"geometry/Q901H3FGDF-box-support/body": [
+5.172075,
+5.267325,
+10,
+"78ba44165b4d"
+],
+"geometry/Q901H3FGDF-box/body": [
+5.172075,
+5.267325,
+18,
+"cb4d897a0798"
+],
 "geometry/Q9ZJ24BP84/layer:brick": [
 -0.3413125,
 0.0238125,
@@ -76574,6 +75808,12 @@
 2,
 "571870ff70f5"
 ],
+"geometry/QJZX21G3RZ/body": [
+2.746375,
+3.048,
+2,
+"e76b7cb538bf"
+],
 "geometry/QNY7KXYE7F/body": [
 2.2433885,
 2.2955174,
@@ -76687,12 +75927,6 @@
 7.5057,
 50,
 "25c29b4f285c"
-],
-"geometry/QTA0007AAA-box/body": [
-7.2263,
-7.3152,
-18,
-"69d431ffbd95"
 ],
 "geometry/QTA0008AAA-box-support/body": [
 8.204073,
@@ -77433,10 +76667,10 @@
 "2118fb2ef2ab"
 ],
 "geometry/QTS000WAAA-box/body": [
-5.3721,
-5.461,
+5.0673,
+5.1562,
 18,
-"ddcf1dee7e84"
+"4b1a74b2cee0"
 ],
 "geometry/QTS000XAAA-box/body": [
 5.0673,
@@ -78397,6 +77631,222 @@
 0.0,
 2,
 "6993e54184a0"
+],
+"geometry/RJM6314QY9-baluster-foot/body": [
+3.0861,
+3.09245,
+48,
+"e53b5ac7b781"
+],
+"geometry/RJM6314QY9-balusters/body": [
+3.09245,
+7.0071989,
+592,
+"0169edeaf751"
+],
+"geometry/RJM6314QY9-base-plate/body": [
+3.0861,
+3.1369,
+144,
+"36f61f686130"
+],
+"geometry/RJM6314QY9-column/body": [
+3.0861,
+7.0485,
+122,
+"90011e7f231b"
+],
+"geometry/RJM6314QY9-guard-tie-0/body": [
+6.223,
+6.9723,
+16,
+"fdf9a84f071e"
+],
+"geometry/RJM6314QY9-handrail-foot/body": [
+4.147125,
+4.2322241,
+24,
+"087a0c20d524"
+],
+"geometry/RJM6314QY9-handrail-head/body": [
+7.0131375,
+7.085118,
+24,
+"624714605e1b"
+],
+"geometry/RJM6314QY9-handrail/body": [
+4.199599,
+7.0457625,
+1152,
+"3b7fe293b8b1"
+],
+"geometry/RJM6314QY9-hubs/body": [
+3.1369,
+6.130925,
+2640,
+"b52b4e01d465"
+],
+"geometry/RJM6314QY9-platform-rail-east/body": [
+6.03504,
+7.0485,
+112,
+"62ca15ed4a4e"
+],
+"geometry/RJM6314QY9-platform/body": [
+6.03504,
+6.130925,
+288,
+"e7233d301f47"
+],
+"geometry/RJM6314QY9::finish/platform:top": [
+6.130925,
+6.1341,
+2,
+"80cbb1fb617e"
+],
+"geometry/RJM6314QY9::finish/winder-000:top": [
+3.3173865,
+3.3205615,
+2,
+"9dc85e5524db"
+],
+"geometry/RJM6314QY9::finish/winder-001:top": [
+3.5518481,
+3.5550231,
+2,
+"2632b7bca90c"
+],
+"geometry/RJM6314QY9::finish/winder-002:top": [
+3.7863096,
+3.7894846,
+2,
+"f04caf3cf516"
+],
+"geometry/RJM6314QY9::finish/winder-003:top": [
+4.0207712,
+4.0239462,
+2,
+"2c1b57c88036"
+],
+"geometry/RJM6314QY9::finish/winder-004:top": [
+4.2552327,
+4.2584077,
+2,
+"d44bdc0292d6"
+],
+"geometry/RJM6314QY9::finish/winder-005:top": [
+4.4896942,
+4.4928692,
+2,
+"f2968879fb8a"
+],
+"geometry/RJM6314QY9::finish/winder-006:top": [
+4.7241558,
+4.7273308,
+2,
+"b119fff87bab"
+],
+"geometry/RJM6314QY9::finish/winder-007:top": [
+4.9586173,
+4.9617923,
+2,
+"4d1eda23ee17"
+],
+"geometry/RJM6314QY9::finish/winder-008:top": [
+5.1930788,
+5.1962538,
+2,
+"472183d34e7e"
+],
+"geometry/RJM6314QY9::finish/winder-009:top": [
+5.4275404,
+5.4307154,
+2,
+"7855bc66c825"
+],
+"geometry/RJM6314QY9::finish/winder-010:top": [
+5.6620019,
+5.6651769,
+2,
+"1a76745a17b5"
+],
+"geometry/RJM6314QY9::finish/winder-011:top": [
+5.8964635,
+5.8996385,
+2,
+"8c0c2ccbe219"
+],
+"geometry/RJM6314QY9::framing/member:winder-000": [
+3.2697615,
+3.3173865,
+2,
+"fb17ec1239e4"
+],
+"geometry/RJM6314QY9::framing/member:winder-001": [
+3.5042231,
+3.5518481,
+2,
+"72bcd8b30ad4"
+],
+"geometry/RJM6314QY9::framing/member:winder-002": [
+3.7386846,
+3.7863096,
+2,
+"420414f14ea3"
+],
+"geometry/RJM6314QY9::framing/member:winder-003": [
+3.9731462,
+4.0207712,
+2,
+"4e8855b7bf36"
+],
+"geometry/RJM6314QY9::framing/member:winder-004": [
+4.2076077,
+4.2552327,
+2,
+"e8e8822c5e38"
+],
+"geometry/RJM6314QY9::framing/member:winder-005": [
+4.4420692,
+4.4896942,
+2,
+"a5aa62009cdd"
+],
+"geometry/RJM6314QY9::framing/member:winder-006": [
+4.6765308,
+4.7241558,
+2,
+"0ea3dd09a159"
+],
+"geometry/RJM6314QY9::framing/member:winder-007": [
+4.9109923,
+4.9586173,
+2,
+"da404424325d"
+],
+"geometry/RJM6314QY9::framing/member:winder-008": [
+5.1454538,
+5.1930788,
+2,
+"c2607ccfcede"
+],
+"geometry/RJM6314QY9::framing/member:winder-009": [
+5.3799154,
+5.4275404,
+2,
+"f3a93511331e"
+],
+"geometry/RJM6314QY9::framing/member:winder-010": [
+5.6143769,
+5.6620019,
+2,
+"ad729c798b30"
+],
+"geometry/RJM6314QY9::framing/member:winder-011": [
+5.8488385,
+5.8964635,
+2,
+"5afb77a251d6"
 ],
 "geometry/RKGTAV787W-box-support/body": [
 0.3850428,
@@ -83330,6 +82780,24 @@
 24,
 "033e2fad7022"
 ],
+"geometry/WEHFGSNQXR-box-support/body": [
+7.3352025,
+7.4304525,
+10,
+"20be9dfa6a34"
+],
+"geometry/WEHFGSNQXR-box/body": [
+7.3352025,
+7.4304525,
+18,
+"1462f6831d97"
+],
+"geometry/WEHFGSNQXR-plate/body": [
+7.3256775,
+7.4399775,
+2,
+"b1b07f25abfa"
+],
 "geometry/WG99M8J3BF-00/body": [
 1.1890375,
 1.2247751,
@@ -84242,13 +83710,13 @@
 56,
 "305a8fa081ea"
 ],
-"geometry/Y5DZW6J0YX-hanger-119/body": [
+"geometry/Y5DZW6J0YX-hanger-118/body": [
 5.8951216,
 6.010275,
 16,
 "8e76d9959809"
 ],
-"geometry/Y5DZW6J0YX-hanger-120/body": [
+"geometry/Y5DZW6J0YX-hanger-119/body": [
 5.8951216,
 6.010275,
 16,
@@ -84349,6 +83817,12 @@
 2.867025,
 24,
 "4c4efa9b1e80"
+],
+"geometry/YJCGHJ3CH3/body": [
+5.794375,
+6.096,
+2,
+"ee0eeebd4433"
 ],
 "geometry/YJJ1BVX3AZ-box-support/body": [
 4.240022,
@@ -85952,6 +85426,168 @@
 120,
 "0a3bd81b122a"
 ],
+"geometry/ZRX43DK6G2-anchors1/body": [
+5.9944,
+6.152388,
+144,
+"93127472697e"
+],
+"geometry/ZRX43DK6G2-anchors2/body": [
+5.9944,
+6.152388,
+144,
+"93127472697e"
+],
+"geometry/ZRX43DK6G2-anchors3/body": [
+5.9944,
+6.152388,
+144,
+"93127472697e"
+],
+"geometry/ZRX43DK6G2-backing1/body": [
+5.81025,
+6.096,
+8,
+"df9f82978e0f"
+],
+"geometry/ZRX43DK6G2-backing2/body": [
+5.81025,
+6.096,
+8,
+"df9f82978e0f"
+],
+"geometry/ZRX43DK6G2-backing3/body": [
+5.81025,
+6.096,
+8,
+"df9f82978e0f"
+],
+"geometry/ZRX43DK6G2-base1/body": [
+6.1341,
+6.1468,
+556,
+"538cc5373d26"
+],
+"geometry/ZRX43DK6G2-base2/body": [
+6.1341,
+6.1468,
+556,
+"538cc5373d26"
+],
+"geometry/ZRX43DK6G2-base3/body": [
+6.1341,
+6.1468,
+556,
+"538cc5373d26"
+],
+"geometry/ZRX43DK6G2-i000/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i001/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i002/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i003/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i004/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i005/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i006/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i007/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i008/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i009/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i010/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i011/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-i012/body": [
+6.2484,
+7.0104,
+2,
+"9e747fb1ab94"
+],
+"geometry/ZRX43DK6G2-p00/body": [
+6.1341,
+7.0485,
+2,
+"c5cda33b0fbf"
+],
+"geometry/ZRX43DK6G2-p01/body": [
+6.1341,
+7.0485,
+2,
+"c5cda33b0fbf"
+],
+"geometry/ZRX43DK6G2-p02/body": [
+6.1341,
+7.0485,
+2,
+"c5cda33b0fbf"
+],
+"geometry/ZRX43DK6G2-r00/body": [
+7.0104,
+7.0485,
+16,
+"f771f1e13bd5"
+],
+"geometry/ZRX43DK6G2-r01/body": [
+6.2103,
+6.2484,
+16,
+"4ef45d759f42"
+],
 "geometry/ZT98DS3W8G-run/body": [
 6.64845,
 6.86435,
@@ -85990,8 +85626,6 @@
 "layout_lines/LL-W-A-C1/top_z_m": 9.4488,
 "layout_lines/LL-W-A-E1/base_z_m": -2.7797125,
 "layout_lines/LL-W-A-E1/top_z_m": 6.1722,
-"layout_lines/LL-W-A-GC-S/base_z_m": 6.096,
-"layout_lines/LL-W-A-GC-S/top_z_m": 9.4488,
 "layout_lines/LL-W-A-HALL-S/base_z_m": 0.0,
 "layout_lines/LL-W-A-HALL-S/top_z_m": 9.4488,
 "layout_lines/LL-W-A-N1/base_z_m": -2.7797125,
@@ -88871,18 +88505,6 @@
 2,
 "2f213af826f0"
 ],
-"member/CAF602AAAA/bearing-block-1-000": [
-5.794375,
-6.096,
-2,
-"ee0eeebd4433"
-],
-"member/CAF602AAAA/bearing-block-1-001": [
-5.794375,
-6.096,
-2,
-"ee0eeebd4433"
-],
 "member/CAF602AAAA/bearing-block-1-002": [
 5.794375,
 6.096,
@@ -88890,6 +88512,18 @@
 "ee0eeebd4433"
 ],
 "member/CAF602AAAA/bearing-block-1-003": [
+5.794375,
+6.096,
+2,
+"ee0eeebd4433"
+],
+"member/CAF602AAAA/bearing-block-1-004": [
+5.794375,
+6.096,
+2,
+"ee0eeebd4433"
+],
+"member/CAF602AAAA/bearing-block-1-006": [
 5.794375,
 6.096,
 2,
@@ -88907,7 +88541,7 @@
 2,
 "ee0eeebd4433"
 ],
-"member/CAF602AAAA/bearing-block-1-009": [
+"member/CAF602AAAA/bearing-block-1-011": [
 5.794375,
 6.096,
 2,
@@ -88925,11 +88559,29 @@
 2,
 "ee0eeebd4433"
 ],
-"member/CAF602AAAA/bearing-block-1-014": [
+"member/CAF602AAAA/bearing-block-1-014-cheek-hi": [
+5.832475,
+6.0579,
+2,
+"afa7fad6631e"
+],
+"member/CAF602AAAA/bearing-block-1-014-cheek-lo": [
+5.832475,
+6.0579,
+2,
+"afa7fad6631e"
+],
+"member/CAF602AAAA/bearing-block-1-014-rail-bottom": [
 5.794375,
+5.832475,
+2,
+"12ceeb91b6df"
+],
+"member/CAF602AAAA/bearing-block-1-014-rail-top": [
+6.0579,
 6.096,
 2,
-"ee0eeebd4433"
+"c0916300b024"
 ],
 "member/CAF602AAAA/bearing-block-1-015-cheek-hi": [
 5.832475,
@@ -88955,95 +88607,83 @@
 2,
 "c0916300b024"
 ],
-"member/CAF602AAAA/bearing-block-1-016-cheek-hi": [
-5.832475,
-6.0579,
-2,
-"afa7fad6631e"
-],
-"member/CAF602AAAA/bearing-block-1-016-cheek-lo": [
-5.832475,
-6.0579,
-2,
-"afa7fad6631e"
-],
-"member/CAF602AAAA/bearing-block-1-016-rail-bottom": [
-5.794375,
-5.832475,
-2,
-"12ceeb91b6df"
-],
-"member/CAF602AAAA/bearing-block-1-016-rail-top": [
-6.0579,
-6.096,
-2,
-"c0916300b024"
-],
-"member/CAF602AAAA/bearing-block-1-017": [
+"member/CAF602AAAA/bearing-block-1-016": [
 5.794375,
 6.096,
 2,
 "ee0eeebd4433"
 ],
-"member/CAF602AAAA/bearing-block-1-018-cheek-hi": [
+"member/CAF602AAAA/bearing-block-1-017-cheek-hi": [
 5.832475,
 6.0579,
 2,
 "afa7fad6631e"
 ],
-"member/CAF602AAAA/bearing-block-1-018-cheek-lo": [
+"member/CAF602AAAA/bearing-block-1-017-cheek-lo": [
 5.832475,
 6.0579,
 2,
 "afa7fad6631e"
 ],
-"member/CAF602AAAA/bearing-block-1-018-rail-bottom": [
+"member/CAF602AAAA/bearing-block-1-017-rail-bottom": [
 5.794375,
 5.832475,
 2,
 "12ceeb91b6df"
 ],
-"member/CAF602AAAA/bearing-block-1-018-rail-top": [
+"member/CAF602AAAA/bearing-block-1-017-rail-top": [
 6.0579,
 6.096,
 2,
 "c0916300b024"
 ],
-"member/CAF602AAAA/bearing-block-1-019": [
+"member/CAF602AAAA/bearing-block-1-018": [
 5.794375,
 6.096,
 2,
 "ee0eeebd4433"
 ],
-"member/CAF602AAAA/bearing-block-1-020-cheek-hi": [
+"member/CAF602AAAA/bearing-block-1-019-cheek-hi": [
 5.832475,
 6.0579,
 2,
 "afa7fad6631e"
+],
+"member/CAF602AAAA/bearing-block-1-019-cheek-lo": [
+5.832475,
+6.0579,
+2,
+"afa7fad6631e"
+],
+"member/CAF602AAAA/bearing-block-1-019-p1-rail-bottom": [
+5.794375,
+5.832475,
+2,
+"12ceeb91b6df"
+],
+"member/CAF602AAAA/bearing-block-1-019-p1-rail-top": [
+6.0579,
+6.096,
+2,
+"c0916300b024"
+],
+"member/CAF602AAAA/bearing-block-1-019-rail-bottom": [
+5.794375,
+5.832475,
+2,
+"12ceeb91b6df"
+],
+"member/CAF602AAAA/bearing-block-1-019-rail-top": [
+6.0579,
+6.096,
+2,
+"c0916300b024"
 ],
 "member/CAF602AAAA/bearing-block-1-020-cheek-lo": [
-5.832475,
+5.794375,
 6.0579,
 2,
-"afa7fad6631e"
-],
-"member/CAF602AAAA/bearing-block-1-020-p1-rail-bottom": [
-5.794375,
-5.832475,
-2,
-"12ceeb91b6df"
-],
-"member/CAF602AAAA/bearing-block-1-020-p1-rail-top": [
-6.0579,
-6.096,
-2,
-"c0916300b024"
-],
-"member/CAF602AAAA/bearing-block-1-020-rail-bottom": [
-5.794375,
-5.832475,
-2,
-"12ceeb91b6df"
+"4414f72e66fc"
 ],
 "member/CAF602AAAA/bearing-block-1-020-rail-top": [
 6.0579,
@@ -89051,17 +88691,11 @@
 2,
 "c0916300b024"
 ],
-"member/CAF602AAAA/bearing-block-1-021-cheek-lo": [
+"member/CAF602AAAA/bearing-block-1-029": [
 5.794375,
-6.0579,
-2,
-"4414f72e66fc"
-],
-"member/CAF602AAAA/bearing-block-1-021-rail-top": [
-6.0579,
 6.096,
 2,
-"c0916300b024"
+"ee0eeebd4433"
 ],
 "member/CAF602AAAA/bearing-block-1-030": [
 5.794375,
@@ -89076,12 +88710,6 @@
 "ee0eeebd4433"
 ],
 "member/CAF602AAAA/bearing-block-1-032": [
-5.794375,
-6.096,
-2,
-"ee0eeebd4433"
-],
-"member/CAF602AAAA/bearing-block-1-033": [
 5.794375,
 6.096,
 2,
@@ -89106,18 +88734,6 @@
 "ee0eeebd4433"
 ],
 "member/CAF602AAAA/edge-rim-1-027-0": [
-5.794375,
-6.096,
-2,
-"ee0eeebd4433"
-],
-"member/CAF602AAAA/header-FO-A-STAIR-0": [
-5.794375,
-6.096,
-2,
-"ee0eeebd4433"
-],
-"member/CAF602AAAA/header-FO-A-STAIR-1": [
 5.794375,
 6.096,
 2,
@@ -89279,12 +88895,6 @@
 2,
 "ee0eeebd4433"
 ],
-"member/CAF602AAAA/joist-0-x00-0": [
-5.794375,
-6.096,
-2,
-"ee0eeebd4433"
-],
 "member/CAF602AAAA/joist-1-001-0": [
 5.794375,
 6.096,
@@ -89298,6 +88908,12 @@
 "ee0eeebd4433"
 ],
 "member/CAF602AAAA/joist-1-003-0": [
+5.794375,
+6.096,
+2,
+"ee0eeebd4433"
+],
+"member/CAF602AAAA/joist-1-004-0": [
 5.794375,
 6.096,
 2,
@@ -89430,12 +89046,6 @@
 "ee0eeebd4433"
 ],
 "member/CAF602AAAA/joist-1-026-0": [
-5.794375,
-6.096,
-2,
-"ee0eeebd4433"
-],
-"member/CAF602AAAA/joist-1-x00-0": [
 5.794375,
 6.096,
 2,
@@ -89795,6 +89405,12 @@
 2,
 "04ecbe50ab9a"
 ],
+"member/CARF01AAAA/W-S-E1-eave-girt-block-004": [
+6.19125,
+6.33095,
+2,
+"04ecbe50ab9a"
+],
 "member/CARF01AAAA/W-S-E2-eave-girt": [
 6.19125,
 6.33095,
@@ -90035,6 +89651,12 @@
 2,
 "04ecbe50ab9a"
 ],
+"member/CARF01AAAA/W-S-W4-eave-girt-block-004": [
+6.19125,
+6.33095,
+2,
+"04ecbe50ab9a"
+],
 "member/CARF01AAAA/eave-block-hi-000": [
 6.19125,
 6.33095,
@@ -90143,6 +89765,12 @@
 2,
 "04ecbe50ab9a"
 ],
+"member/CARF01AAAA/eave-block-hi-018": [
+6.19125,
+6.33095,
+2,
+"04ecbe50ab9a"
+],
 "member/CARF01AAAA/eave-block-lo-000": [
 6.19125,
 6.33095,
@@ -90246,6 +89874,12 @@
 "04ecbe50ab9a"
 ],
 "member/CARF01AAAA/eave-block-lo-017": [
+6.19125,
+6.33095,
+2,
+"04ecbe50ab9a"
+],
+"member/CARF01AAAA/eave-block-lo-018": [
 6.19125,
 6.33095,
 2,
@@ -92591,6 +92225,42 @@
 4,
 "0bc22098959e"
 ],
+"member/CARF01AAAA/rafter-x00": [
+6.1595,
+9.233577,
+4,
+"88192094e24f"
+],
+"member/CARF01AAAA/rafter-x00-eave-stiffener": [
+6.1949976,
+6.5402297,
+4,
+"825bce3ab7c0"
+],
+"member/CARF01AAAA/rafter-x00-ridge-stiffener": [
+8.8492976,
+9.1945297,
+4,
+"0bc22098959e"
+],
+"member/CARF01AAAA/rafter-x01": [
+6.1595,
+9.233577,
+4,
+"88192094e24f"
+],
+"member/CARF01AAAA/rafter-x01-eave-stiffener": [
+6.1949976,
+6.5402297,
+4,
+"825bce3ab7c0"
+],
+"member/CARF01AAAA/rafter-x01-ridge-stiffener": [
+8.8492976,
+9.1945297,
+4,
+"0bc22098959e"
+],
 "member/CARF01AAAA/rake-hi-0-image-ii-rake": [
 6.4168627,
 9.2925653,
@@ -93246,6 +92916,12 @@
 "03c05a2044d8"
 ],
 "member/CARF01AAAA/ridge-closure-017": [
+8.886825,
+9.233577,
+2,
+"03c05a2044d8"
+],
+"member/CARF01AAAA/ridge-closure-018": [
 8.886825,
 9.233577,
 2,
@@ -109823,19 +109499,13 @@
 2,
 "1c64b3fe4977"
 ],
-"member/CSF601AAAA/soffit-plate-bottom-e-003": [
+"member/CSF601AAAA/soffit-plate-bottom-e-001": [
 5.451475,
 5.489575,
 2,
 "1c64b3fe4977"
 ],
-"member/CSF601AAAA/soffit-plate-bottom-e-005": [
-5.451475,
-5.489575,
-2,
-"1c64b3fe4977"
-],
-"member/CSF601AAAA/soffit-plate-bottom-e-007": [
+"member/CSF601AAAA/soffit-plate-bottom-e-002": [
 5.451475,
 5.489575,
 2,
@@ -109847,37 +109517,25 @@
 2,
 "1c64b3fe4977"
 ],
-"member/CSF601AAAA/soffit-plate-bottom-w-004": [
+"member/CSF601AAAA/soffit-plate-bottom-w-001": [
 5.451475,
 5.489575,
 2,
 "1c64b3fe4977"
 ],
-"member/CSF601AAAA/soffit-plate-bottom-w-005": [
+"member/CSF601AAAA/soffit-plate-bottom-w-002": [
 5.451475,
 5.489575,
 2,
 "1c64b3fe4977"
 ],
-"member/CSF601AAAA/soffit-plate-bottom-w-007": [
+"member/CSF601AAAA/soffit-plate-bottom-w-003": [
 5.451475,
 5.489575,
 2,
 "1c64b3fe4977"
 ],
-"member/CSF601AAAA/soffit-plate-bottom-w-008": [
-5.451475,
-5.489575,
-2,
-"1c64b3fe4977"
-],
-"member/CSF601AAAA/soffit-plate-top-e-000": [
-5.756275,
-5.794375,
-2,
-"167a37f3d5e1"
-],
-"member/CSF601AAAA/soffit-plate-top-w-008": [
+"member/CSF601AAAA/soffit-plate-top-w-003": [
 5.756275,
 5.794375,
 2,
@@ -109973,67 +109631,25 @@
 2,
 "1c64b3fe4977"
 ],
-"member/CSF601AAAA/soffit-rung-016": [
-5.451475,
-5.489575,
-2,
-"1c64b3fe4977"
-],
-"member/CSF601AAAA/soffit-rung-017": [
-5.451475,
-5.489575,
-2,
-"1c64b3fe4977"
-],
-"member/CSF601AAAA/soffit-rung-018": [
-5.451475,
-5.489575,
-2,
-"1c64b3fe4977"
-],
-"member/CSF601AAAA/soffit-rung-019": [
-5.451475,
-5.489575,
-2,
-"1c64b3fe4977"
-],
-"member/CSF601AAAA/soffit-rung-020a": [
-5.451475,
-5.489575,
-2,
-"1c64b3fe4977"
-],
-"member/CSF601AAAA/soffit-rung-020b": [
-5.451475,
-5.489575,
-2,
-"1c64b3fe4977"
-],
-"member/CSF601AAAA/soffit-stud-000-e": [
+"member/CSF601AAAA/soffit-stud-011-w": [
 5.489575,
 5.756275,
 2,
 "b1883d40a2ee"
 ],
-"member/CSF601AAAA/soffit-stud-001-e": [
+"member/CSF601AAAA/soffit-stud-012-w": [
 5.489575,
 5.756275,
 2,
 "b1883d40a2ee"
 ],
-"member/CSF601AAAA/soffit-stud-002-e": [
+"member/CSF601AAAA/soffit-stud-013-w": [
 5.489575,
 5.756275,
 2,
 "b1883d40a2ee"
 ],
-"member/CSF601AAAA/soffit-stud-003-e": [
-5.489575,
-5.756275,
-2,
-"b1883d40a2ee"
-],
-"member/CSF601AAAA/soffit-stud-004-e": [
+"member/CSF601AAAA/soffit-stud-014-w": [
 5.489575,
 5.756275,
 2,
@@ -110046,36 +109662,6 @@
 "b1883d40a2ee"
 ],
 "member/CSF601AAAA/soffit-stud-016-w": [
-5.489575,
-5.756275,
-2,
-"b1883d40a2ee"
-],
-"member/CSF601AAAA/soffit-stud-017-w": [
-5.489575,
-5.756275,
-2,
-"b1883d40a2ee"
-],
-"member/CSF601AAAA/soffit-stud-018-w": [
-5.489575,
-5.756275,
-2,
-"b1883d40a2ee"
-],
-"member/CSF601AAAA/soffit-stud-019-w": [
-5.489575,
-5.756275,
-2,
-"b1883d40a2ee"
-],
-"member/CSF601AAAA/soffit-stud-020-w": [
-5.489575,
-5.756275,
-2,
-"b1883d40a2ee"
-],
-"member/CSF601AAAA/soffit-stud-021-w": [
 5.489575,
 5.756275,
 2,
@@ -110111,13 +109697,7 @@
 2,
 "e76b7cb538bf"
 ],
-"member/CSF603AAAA/bearing-block-0-007": [
-2.746375,
-3.048,
-2,
-"e76b7cb538bf"
-],
-"member/CSF603AAAA/bearing-block-0-008": [
+"member/CSF603AAAA/bearing-block-0-005": [
 2.746375,
 3.048,
 2,
@@ -110141,29 +109721,29 @@
 2,
 "e76b7cb538bf"
 ],
-"member/CSF603AAAA/bearing-block-0-012-cheek-hi": [
+"member/CSF603AAAA/bearing-block-0-012": [
+2.746375,
+3.048,
+2,
+"e76b7cb538bf"
+],
+"member/CSF603AAAA/bearing-block-0-013-cheek-hi": [
 2.784475,
 3.0099,
 2,
 "7033f5ae779f"
 ],
-"member/CSF603AAAA/bearing-block-0-012-rail-bottom": [
+"member/CSF603AAAA/bearing-block-0-013-rail-bottom": [
 2.746375,
 2.784475,
 2,
 "a34fd765ec76"
 ],
-"member/CSF603AAAA/bearing-block-0-012-rail-top": [
+"member/CSF603AAAA/bearing-block-0-013-rail-top": [
 3.0099,
 3.048,
 2,
 "4f5bebcd882e"
-],
-"member/CSF603AAAA/bearing-block-0-013": [
-2.746375,
-3.048,
-2,
-"e76b7cb538bf"
 ],
 "member/CSF603AAAA/bearing-block-0-014": [
 2.746375,
@@ -110183,59 +109763,59 @@
 2,
 "e76b7cb538bf"
 ],
-"member/CSF603AAAA/bearing-block-0-017-cheek-hi": [
-2.784475,
-3.0099,
-2,
-"7033f5ae779f"
-],
-"member/CSF603AAAA/bearing-block-0-017-cheek-lo": [
-2.784475,
-3.0099,
-2,
-"7033f5ae779f"
-],
-"member/CSF603AAAA/bearing-block-0-017-rail-bottom": [
-2.746375,
-2.784475,
-2,
-"a34fd765ec76"
-],
-"member/CSF603AAAA/bearing-block-0-017-rail-top": [
-3.0099,
-3.048,
-2,
-"4f5bebcd882e"
-],
-"member/CSF603AAAA/bearing-block-0-018": [
+"member/CSF603AAAA/bearing-block-0-017": [
 2.746375,
 3.048,
 2,
 "e76b7cb538bf"
 ],
-"member/CSF603AAAA/bearing-block-0-019-cheek-lo": [
+"member/CSF603AAAA/bearing-block-0-018-cheek-hi": [
 2.784475,
 3.0099,
 2,
 "7033f5ae779f"
 ],
-"member/CSF603AAAA/bearing-block-0-019-rail-bottom": [
+"member/CSF603AAAA/bearing-block-0-018-cheek-lo": [
+2.784475,
+3.0099,
+2,
+"7033f5ae779f"
+],
+"member/CSF603AAAA/bearing-block-0-018-rail-bottom": [
 2.746375,
 2.784475,
 2,
 "a34fd765ec76"
 ],
-"member/CSF603AAAA/bearing-block-0-019-rail-top": [
+"member/CSF603AAAA/bearing-block-0-018-rail-top": [
 3.0099,
 3.048,
 2,
 "4f5bebcd882e"
 ],
-"member/CSF603AAAA/bearing-block-0-026": [
+"member/CSF603AAAA/bearing-block-0-019": [
 2.746375,
 3.048,
 2,
 "e76b7cb538bf"
+],
+"member/CSF603AAAA/bearing-block-0-020-cheek-lo": [
+2.784475,
+3.0099,
+2,
+"7033f5ae779f"
+],
+"member/CSF603AAAA/bearing-block-0-020-rail-bottom": [
+2.746375,
+2.784475,
+2,
+"a34fd765ec76"
+],
+"member/CSF603AAAA/bearing-block-0-020-rail-top": [
+3.0099,
+3.048,
+2,
+"4f5bebcd882e"
 ],
 "member/CSF603AAAA/bearing-block-0-027": [
 2.746375,
@@ -110250,6 +109830,12 @@
 "e76b7cb538bf"
 ],
 "member/CSF603AAAA/bearing-block-0-029": [
+2.746375,
+3.048,
+2,
+"e76b7cb538bf"
+],
+"member/CSF603AAAA/bearing-block-0-030": [
 2.746375,
 3.048,
 2,
@@ -110424,6 +110010,12 @@
 "e76b7cb538bf"
 ],
 "member/CSF603AAAA/joist-0-x00-0": [
+2.746375,
+3.048,
+2,
+"e76b7cb538bf"
+],
+"member/CSF603AAAA/joist-0-x01-0": [
 2.746375,
 3.048,
 2,
@@ -111400,486 +110992,6 @@
 3.048,
 2,
 "d48d3bd7d22a"
-],
-"member/CST703AAAA/hanger-winder-stringer-0": [
-3.521075,
-3.61315,
-2,
-"a9456e475fd5"
-],
-"member/CST703AAAA/hanger-winder-stringer-1": [
-3.521075,
-3.61315,
-2,
-"a9456e475fd5"
-],
-"member/CST703AAAA/hanger-winder-stringer-2": [
-3.521075,
-3.61315,
-2,
-"a9456e475fd5"
-],
-"member/CST703AAAA/landing-joist-winder0-0": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-joist-winder0-1": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-joist-winder0-2": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-joist-winder0-3": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-joist-winder0-4": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-joist-winder0-5": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-joist-winder1-0": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-joist-winder1-1": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-joist-winder1-2": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-joist-winder1-3": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-joist-winder1-4": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-joist-winder1-5": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-joist-winder2-0": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"member/CST703AAAA/landing-joist-winder2-1": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"member/CST703AAAA/landing-rim-winder0-0": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-rim-winder0-1-ply0": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-rim-winder0-1-ply1": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-rim-winder0-2": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-rim-winder0-3": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-rim-winder0-4": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-rim-winder0-5": [
-3.06705,
-3.23215,
-2,
-"59a10d14b41a"
-],
-"member/CST703AAAA/landing-rim-winder1-0": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-rim-winder1-1-ply0": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-rim-winder1-1-ply1": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-rim-winder1-2": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-rim-winder1-3": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-rim-winder1-4": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-rim-winder1-5": [
-3.2512,
-3.42265,
-2,
-"16974213e694"
-],
-"member/CST703AAAA/landing-rim-winder2-0-ply0": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"member/CST703AAAA/landing-rim-winder2-0-ply1": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"member/CST703AAAA/landing-rim-winder2-1": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"member/CST703AAAA/landing-rim-winder2-2": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"member/CST703AAAA/landing-rim-winder2-3": [
-3.4417,
-3.61315,
-2,
-"b80b4d8bf07a"
-],
-"member/CST703AAAA/ledger-W-S-SS2-stringer-2": [
-3.58775,
-5.9967813,
-4,
-"fdda6e2d263d"
-],
-"member/CST703AAAA/riser-000": [
-3.6576,
-3.8227,
-2,
-"8242c9592928"
-],
-"member/CST703AAAA/riser-001": [
-3.8481,
-4.0132,
-2,
-"b107f6dae42d"
-],
-"member/CST703AAAA/riser-002": [
-4.0386,
-4.2037,
-2,
-"5ba87c4f7ed5"
-],
-"member/CST703AAAA/riser-003": [
-4.2291,
-4.3942,
-2,
-"1469124ef85e"
-],
-"member/CST703AAAA/riser-004": [
-4.4196,
-4.5847,
-2,
-"5ae8a0abed7f"
-],
-"member/CST703AAAA/riser-005": [
-4.6101,
-4.7752,
-2,
-"3db3d367e1b7"
-],
-"member/CST703AAAA/riser-006": [
-4.8006,
-4.9657,
-2,
-"9554d8b56e96"
-],
-"member/CST703AAAA/riser-007": [
-4.9911,
-5.1562,
-2,
-"555e0c946285"
-],
-"member/CST703AAAA/riser-008": [
-5.1816,
-5.3467,
-2,
-"4f0467ec75e8"
-],
-"member/CST703AAAA/riser-009": [
-5.3721,
-5.5372,
-2,
-"38a008b9c818"
-],
-"member/CST703AAAA/riser-010": [
-5.5626,
-5.7277,
-2,
-"e02938ee3d2a"
-],
-"member/CST703AAAA/riser-011": [
-5.7531,
-5.9182,
-2,
-"34471d2a3e04"
-],
-"member/CST703AAAA/riser-012": [
-5.9436,
-6.1087,
-2,
-"dc5f5382f4c2"
-],
-"member/CST703AAAA/riser-winder-000": [
-3.0861,
-3.2512,
-2,
-"03575a3dede9"
-],
-"member/CST703AAAA/riser-winder-001": [
-3.2766,
-3.4417,
-2,
-"420588574d9b"
-],
-"member/CST703AAAA/riser-winder-002": [
-3.4671,
-3.6322,
-2,
-"31687e32c255"
-],
-"member/CST703AAAA/soffit-flight": [
-3.5012313,
-5.807075,
-2,
-"adda0a409418"
-],
-"member/CST703AAAA/soffit-flight-face-left": [
-3.501231,
-4.7752,
-2,
-"1eabd5ff38e6"
-],
-"member/CST703AAAA/soffit-flight-face-left-1": [
-5.260975,
-5.7785,
-2,
-"4ed66ae4a017"
-],
-"member/CST703AAAA/stair-subdeck-000-0": [
-3.23215,
-3.2512,
-2,
-"73b953ceed6e"
-],
-"member/CST703AAAA/stair-subdeck-000-1": [
-3.23215,
-3.2512,
-2,
-"73b953ceed6e"
-],
-"member/CST703AAAA/stair-subdeck-001-0": [
-3.42265,
-3.4417,
-2,
-"3ae4f55be6e6"
-],
-"member/CST703AAAA/stair-subdeck-001-1": [
-3.42265,
-3.4417,
-2,
-"3ae4f55be6e6"
-],
-"member/CST703AAAA/stair-subdeck-002-0": [
-3.61315,
-3.6322,
-2,
-"4762cc1902e7"
-],
-"member/CST703AAAA/stair-subdeck-002-1": [
-3.61315,
-3.6322,
-2,
-"4762cc1902e7"
-],
-"member/CST703AAAA/stringer-0": [
-3.521075,
-6.1087,
-4,
-"169bfa5af145"
-],
-"member/CST703AAAA/stringer-1": [
-3.521075,
-6.1087,
-4,
-"169bfa5af145"
-],
-"member/CST703AAAA/stringer-2": [
-3.521075,
-6.1087,
-4,
-"169bfa5af145"
-],
-"member/CST703AAAA/tread-000": [
-3.8227,
-3.8481,
-2,
-"587da489bc92"
-],
-"member/CST703AAAA/tread-001": [
-4.0132,
-4.0386,
-2,
-"881d7a27320c"
-],
-"member/CST703AAAA/tread-002": [
-4.2037,
-4.2291,
-2,
-"59f7d7ec43a0"
-],
-"member/CST703AAAA/tread-003": [
-4.3942,
-4.4196,
-2,
-"2515f6d36550"
-],
-"member/CST703AAAA/tread-004": [
-4.5847,
-4.6101,
-2,
-"78fd59fe0d45"
-],
-"member/CST703AAAA/tread-005": [
-4.7752,
-4.8006,
-2,
-"2452a3ebbb92"
-],
-"member/CST703AAAA/tread-006": [
-4.9657,
-4.9911,
-2,
-"f318c83ddbe7"
-],
-"member/CST703AAAA/tread-007": [
-5.1562,
-5.1816,
-2,
-"ec73f4b15ef9"
-],
-"member/CST703AAAA/tread-008": [
-5.3467,
-5.3721,
-2,
-"d8d9cfc4f5c3"
-],
-"member/CST703AAAA/tread-009": [
-5.5372,
-5.5626,
-2,
-"4d4d1b03ee88"
-],
-"member/CST703AAAA/tread-010": [
-5.7277,
-5.7531,
-2,
-"d1025e54e5b5"
-],
-"member/CST703AAAA/tread-011": [
-5.9182,
-5.9436,
-2,
-"517caddb0e15"
-],
-"member/CST703AAAA/winder-000": [
-3.2512,
-3.2766,
-2,
-"6cac48f560fc"
-],
-"member/CST703AAAA/winder-001": [
-3.4417,
-3.4671,
-2,
-"c079b2096604"
-],
-"member/CST703AAAA/winder-002": [
-3.6322,
-3.6576,
-2,
-"b5289d4c5666"
 ],
 "member/CSW101AAAA/backing-0-000": [
 3.5814,
@@ -112900,6 +112012,30 @@
 5.58165,
 2,
 "dea94eae887a"
+],
+"member/CSW102AAAA/backing-0-000": [
+5.3594,
+5.54355,
+2,
+"380b03e751b9"
+],
+"member/CSW102AAAA/backing-0-001": [
+5.3594,
+5.54355,
+2,
+"380b03e751b9"
+],
+"member/CSW102AAAA/backing-0-002": [
+5.3594,
+5.54355,
+2,
+"380b03e751b9"
+],
+"member/CSW102AAAA/backing-0-003": [
+5.3594,
+5.54355,
+2,
+"380b03e751b9"
 ],
 "member/CSW102AAAA/block-2-000-00": [
 3.048,
@@ -119502,16 +118638,16 @@
 "f8261713f896"
 ],
 "member/CSW121AAAA/plate-top-0": [
-5.756275,
-5.794375,
+5.737225,
+5.775325,
 2,
-"167a37f3d5e1"
+"0ca584cde7e3"
 ],
 "member/CSW121AAAA/plate-top-1": [
-5.718175,
-5.756275,
+5.699125,
+5.737225,
 2,
-"51950418ebce"
+"4c23aa7d0322"
 ],
 "member/CSW121AAAA/strapping-resilient-channel-000": [
 3.048,
@@ -119544,82 +118680,82 @@
 "2c81a509fee2"
 ],
 "member/CSW121AAAA/strapping-resilient-channel-005": [
-5.7277,
-5.7912,
+5.711825,
+5.775325,
 2,
-"8778c0409a24"
+"cda20fa0e523"
 ],
 "member/CSW121AAAA/stud-000": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-001": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-002": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-003": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-004": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-005": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-006": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-007": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-008": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-009": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-010": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW121AAAA/stud-011": [
 3.10515,
-5.718175,
+5.699125,
 2,
-"51451d2d8a27"
+"c3a7c925afe9"
 ],
 "member/CSW122AAAA/backing-0-000": [
 5.2324,
@@ -122861,6 +121997,114 @@
 2,
 "9b97ebb11206"
 ],
+"member/F1J5KH344G/soffit-end-n": [
+5.451475,
+5.489575,
+2,
+"1c64b3fe4977"
+],
+"member/F1J5KH344G/soffit-end-s": [
+5.451475,
+5.489575,
+2,
+"1c64b3fe4977"
+],
+"member/F1J5KH344G/soffit-plate-bottom-e": [
+5.451475,
+5.489575,
+2,
+"1c64b3fe4977"
+],
+"member/F1J5KH344G/soffit-plate-bottom-w-000": [
+5.451475,
+5.489575,
+2,
+"1c64b3fe4977"
+],
+"member/F1J5KH344G/soffit-plate-top-e": [
+5.756275,
+5.794375,
+2,
+"167a37f3d5e1"
+],
+"member/F1J5KH344G/soffit-rung-001": [
+5.451475,
+5.489575,
+2,
+"1c64b3fe4977"
+],
+"member/F1J5KH344G/soffit-rung-002": [
+5.451475,
+5.489575,
+2,
+"1c64b3fe4977"
+],
+"member/F1J5KH344G/soffit-rung-003": [
+5.451475,
+5.489575,
+2,
+"1c64b3fe4977"
+],
+"member/F1J5KH344G/soffit-rung-004": [
+5.451475,
+5.489575,
+2,
+"1c64b3fe4977"
+],
+"member/F1J5KH344G/soffit-stud-000-e": [
+5.489575,
+5.756275,
+2,
+"b1883d40a2ee"
+],
+"member/F1J5KH344G/soffit-stud-001-e": [
+5.489575,
+5.756275,
+2,
+"b1883d40a2ee"
+],
+"member/F1J5KH344G/soffit-stud-002-e": [
+5.489575,
+5.756275,
+2,
+"b1883d40a2ee"
+],
+"member/F1J5KH344G/soffit-stud-003-e": [
+5.489575,
+5.756275,
+2,
+"b1883d40a2ee"
+],
+"member/F1J5KH344G/soffit-stud-004-e": [
+5.489575,
+5.756275,
+2,
+"b1883d40a2ee"
+],
+"member/F1J5KH344G/soffit-stud-005-e": [
+5.489575,
+5.756275,
+2,
+"b1883d40a2ee"
+],
+"member/G53QZGC54Q/joist-0-000-0": [
+5.794375,
+6.096,
+2,
+"ee0eeebd4433"
+],
+"member/G53QZGC54Q/joist-0-001-0": [
+5.794375,
+6.096,
+2,
+"ee0eeebd4433"
+],
+"member/G53QZGC54Q/joist-0-002-0": [
+5.794375,
+6.096,
+2,
+"ee0eeebd4433"
+],
 "member/HGVY43DYQH/corner-start": [
 0.05715,
 2.651125,
@@ -122902,54 +122146,6 @@
 2.651125,
 2,
 "252e16268b26"
-],
-"member/HKFW104YS3/plate-bottom": [
-6.11505,
-6.15315,
-2,
-"d5a76636d650"
-],
-"member/HKFW104YS3/plate-raked-0": [
-6.1801375,
-7.2136,
-4,
-"4c6d469cc13a"
-],
-"member/HKFW104YS3/plate-raked-1": [
-6.1420375,
-7.1755,
-4,
-"19c125a7e88b"
-],
-"member/HKFW104YS3/stud-000": [
-6.15315,
-7.127875,
-2,
-"3b97e72ef9d2"
-],
-"member/HKFW104YS3/stud-001": [
-6.15315,
-6.9342,
-2,
-"a8d1e3f7318f"
-],
-"member/HKFW104YS3/stud-002": [
-6.15315,
-6.731,
-2,
-"c990d80cf9ec"
-],
-"member/HKFW104YS3/stud-003": [
-6.15315,
-6.5278,
-2,
-"7ccff387765f"
-],
-"member/HKFW104YS3/stud-004": [
-6.15315,
-6.3246,
-2,
-"cfcb2f5ec896"
 ],
 "member/KKVYSAJKZF/header-0": [
 2.143775,
@@ -124198,6 +123394,78 @@
 8.33755,
 2,
 "8228deaccb6f"
+],
+"member/RJM6314QY9/winder-000": [
+3.2697615,
+3.3173865,
+2,
+"fb17ec1239e4"
+],
+"member/RJM6314QY9/winder-001": [
+3.5042231,
+3.5518481,
+2,
+"72bcd8b30ad4"
+],
+"member/RJM6314QY9/winder-002": [
+3.7386846,
+3.7863096,
+2,
+"420414f14ea3"
+],
+"member/RJM6314QY9/winder-003": [
+3.9731462,
+4.0207712,
+2,
+"4e8855b7bf36"
+],
+"member/RJM6314QY9/winder-004": [
+4.2076077,
+4.2552327,
+2,
+"e8e8822c5e38"
+],
+"member/RJM6314QY9/winder-005": [
+4.4420692,
+4.4896942,
+2,
+"a5aa62009cdd"
+],
+"member/RJM6314QY9/winder-006": [
+4.6765308,
+4.7241558,
+2,
+"0ea3dd09a159"
+],
+"member/RJM6314QY9/winder-007": [
+4.9109923,
+4.9586173,
+2,
+"da404424325d"
+],
+"member/RJM6314QY9/winder-008": [
+5.1454538,
+5.1930788,
+2,
+"c2607ccfcede"
+],
+"member/RJM6314QY9/winder-009": [
+5.3799154,
+5.4275404,
+2,
+"f3a93511331e"
+],
+"member/RJM6314QY9/winder-010": [
+5.6143769,
+5.6620019,
+2,
+"ad729c798b30"
+],
+"member/RJM6314QY9/winder-011": [
+5.8488385,
+5.8964635,
+2,
+"5afb77a251d6"
 ],
 "member/RV6PJZ6WWM/backing-0-000": [
 6.223,
@@ -128638,6 +127906,8 @@
 "soffits/SF-M-MUD-DRAIN/z1_m": 2.746375,
 "soffits/SF-S-DUCT/z0_m": 5.4356,
 "soffits/SF-S-DUCT/z1_m": 5.794375,
+"soffits/SF-S-STUDY-DUCT/z0_m": 5.4356,
+"soffits/SF-S-STUDY-DUCT/z1_m": 5.794375,
 "solids/AA-GARAGE-block-1/z0_m": 2.2352,
 "solids/AA-GARAGE-block-1/z1_m": 2.3241,
 "solids/AA-GARAGE-block-2/z0_m": 2.2352,
@@ -128650,10 +127920,10 @@
 "solids/AD-SG-COURT-RISER/z1_m": -3.0845125,
 "solids/AD-SG-COURT/z0_m": -3.0845125,
 "solids/AD-SG-COURT/z1_m": -2.7797125,
-"solids/AL-A-COMBO-BOX-SUPPORT/z0_m": 7.5517282,
-"solids/AL-A-COMBO-BOX-SUPPORT/z1_m": 7.5808362,
-"solids/AL-A-COMBO-BOX/z0_m": 7.4842828,
-"solids/AL-A-COMBO-BOX/z1_m": 7.5779964,
+"solids/AL-A-COMBO-BOX-SUPPORT/z0_m": 8.7328282,
+"solids/AL-A-COMBO-BOX-SUPPORT/z1_m": 8.7619362,
+"solids/AL-A-COMBO-BOX/z0_m": 8.6653828,
+"solids/AL-A-COMBO-BOX/z1_m": 8.7590964,
 "solids/AL-A-STUDIO-BOX-SUPPORT/z0_m": 7.2469282,
 "solids/AL-A-STUDIO-BOX-SUPPORT/z1_m": 7.2760362,
 "solids/AL-A-STUDIO-BOX/z0_m": 7.1794828,
@@ -128748,10 +128018,18 @@
 "solids/BM-M-HP3-R1/z1_m": -0.3556,
 "solids/BM-M-HP3-R2/z0_m": -0.3937,
 "solids/BM-M-HP3-R2/z1_m": -0.3556,
+"solids/BM-M-NOOK-BLK/z0_m": 2.746375,
+"solids/BM-M-NOOK-BLK/z1_m": 3.048,
 "solids/BM-S-BATH-E/z0_m": 5.794375,
 "solids/BM-S-BATH-E/z1_m": 6.096,
+"solids/BM-S-GALLERY/z0_m": 5.794375,
+"solids/BM-S-GALLERY/z1_m": 6.096,
 "solids/BM-S-HALL/z0_m": 5.794375,
 "solids/BM-S-HALL/z1_m": 6.096,
+"solids/BM-S-NOOK-E/z0_m": 5.794375,
+"solids/BM-S-NOOK-E/z1_m": 6.096,
+"solids/BM-S-VOID-E/z0_m": 5.794375,
+"solids/BM-S-VOID-E/z1_m": 6.096,
 "solids/BM-SG-BLE/z0_m": 2.384425,
 "solids/BM-SG-BLE/z1_m": 2.7474333,
 "solids/BM-SG-BLW/z0_m": 2.384425,
@@ -129320,6 +128598,10 @@
 "solids/CN-M-HD-PORCH-E/z1_m": 0.48895,
 "solids/CN-M-HD-PORCH-W/z0_m": -0.83185,
 "solids/CN-M-HD-PORCH-W/z1_m": 0.48895,
+"solids/CN-M-HGR-BLK-N/z0_m": 2.7451558,
+"solids/CN-M-HGR-BLK-N/z1_m": 3.0467808,
+"solids/CN-M-HGR-BLK-S/z0_m": 2.7451558,
+"solids/CN-M-HGR-BLK-S/z1_m": 3.0467808,
 "solids/CN-M-HP1-A1/z0_m": -0.8636,
 "solids/CN-M-HP1-A1/z1_m": -0.762,
 "solids/CN-M-HP1-A2/z0_m": -0.8636,
@@ -129376,6 +128658,12 @@
 "solids/CN-M-VENT-CLAMP1/z1_m": 7.439025,
 "solids/CN-M-VENT-CLAMP2/z0_m": 7.673975,
 "solids/CN-M-VENT-CLAMP2/z1_m": 7.693025,
+"solids/CN-S-HGR-GAL-N/z0_m": 5.79247,
+"solids/CN-S-HGR-GAL-N/z1_m": 6.02107,
+"solids/CN-S-HGR-GAL-S/z0_m": 5.79247,
+"solids/CN-S-HGR-GAL-S/z1_m": 6.02107,
+"solids/CN-S-HGR-NOOK-S/z0_m": 5.79247,
+"solids/CN-S-HGR-NOOK-S/z1_m": 6.02107,
 "solids/CN-SG-HPB1/z0_m": -0.8636,
 "solids/CN-SG-HPB1/z1_m": -0.762,
 "solids/CN-SG-HPB2/z0_m": -0.8636,
@@ -129764,6 +129052,8 @@
 "solids/CN~ABU44~P-M-STRWELL-SS~01/z1_m": -2.6400125,
 "solids/CN~ABU44~P-M-STRWELL-S~02/z0_m": -2.7797125,
 "solids/CN~ABU44~P-M-STRWELL-S~02/z1_m": -2.6400125,
+"solids/CN~ABU44~P-S-NOOK~03/z0_m": 3.048,
+"solids/CN~ABU44~P-S-NOOK~03/z1_m": 3.1877,
 "solids/CN~H2.5AZ~BM-BW-GARAGE-SEAT~01/z0_m": -0.2635885,
 "solids/CN~H2.5AZ~BM-BW-GARAGE-SEAT~01/z1_m": -0.1111885,
 "solids/CN~H2.5AZ~BM-BW-GARAGE-SEAT~02/z0_m": -0.2635885,
@@ -129908,22 +129198,22 @@
 "solids/CN~H8~CABM01AAAA:ridge-beam~37/z1_m": 8.9804875,
 "solids/CN~H8~CABM01AAAA:ridge-beam~38/z0_m": 8.7772875,
 "solids/CN~H8~CABM01AAAA:ridge-beam~38/z1_m": 8.9804875,
-"solids/CN~H8~W-A-E1~39/z0_m": 6.08965,
-"solids/CN~H8~W-A-E1~39/z1_m": 6.29285,
-"solids/CN~H8~W-A-E1~40/z0_m": 6.08965,
-"solids/CN~H8~W-A-E1~40/z1_m": 6.29285,
+"solids/CN~H8~CABM01AAAA:ridge-beam~39/z0_m": 8.7772875,
+"solids/CN~H8~CABM01AAAA:ridge-beam~39/z1_m": 8.9804875,
+"solids/CN~H8~CABM01AAAA:ridge-beam~40/z0_m": 8.7772875,
+"solids/CN~H8~CABM01AAAA:ridge-beam~40/z1_m": 8.9804875,
 "solids/CN~H8~W-A-E1~41/z0_m": 6.08965,
 "solids/CN~H8~W-A-E1~41/z1_m": 6.29285,
 "solids/CN~H8~W-A-E1~42/z0_m": 6.08965,
 "solids/CN~H8~W-A-E1~42/z1_m": 6.29285,
 "solids/CN~H8~W-A-E1~43/z0_m": 6.08965,
 "solids/CN~H8~W-A-E1~43/z1_m": 6.29285,
-"solids/CN~H8~W-A-E2~44/z0_m": 6.08965,
-"solids/CN~H8~W-A-E2~44/z1_m": 6.29285,
-"solids/CN~H8~W-A-E2~45/z0_m": 6.08965,
-"solids/CN~H8~W-A-E2~45/z1_m": 6.29285,
-"solids/CN~H8~W-A-E2~46/z0_m": 6.08965,
-"solids/CN~H8~W-A-E2~46/z1_m": 6.29285,
+"solids/CN~H8~W-A-E1~44/z0_m": 6.08965,
+"solids/CN~H8~W-A-E1~44/z1_m": 6.29285,
+"solids/CN~H8~W-A-E1~45/z0_m": 6.08965,
+"solids/CN~H8~W-A-E1~45/z1_m": 6.29285,
+"solids/CN~H8~W-A-E1~46/z0_m": 6.08965,
+"solids/CN~H8~W-A-E1~46/z1_m": 6.29285,
 "solids/CN~H8~W-A-E2~47/z0_m": 6.08965,
 "solids/CN~H8~W-A-E2~47/z1_m": 6.29285,
 "solids/CN~H8~W-A-E2~48/z0_m": 6.08965,
@@ -129946,12 +129236,12 @@
 "solids/CN~H8~W-A-E2~56/z1_m": 6.29285,
 "solids/CN~H8~W-A-E2~57/z0_m": 6.08965,
 "solids/CN~H8~W-A-E2~57/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~58/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~58/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~59/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~59/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~60/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~60/z1_m": 6.29285,
+"solids/CN~H8~W-A-E2~58/z0_m": 6.08965,
+"solids/CN~H8~W-A-E2~58/z1_m": 6.29285,
+"solids/CN~H8~W-A-E2~59/z0_m": 6.08965,
+"solids/CN~H8~W-A-E2~59/z1_m": 6.29285,
+"solids/CN~H8~W-A-E2~60/z0_m": 6.08965,
+"solids/CN~H8~W-A-E2~60/z1_m": 6.29285,
 "solids/CN~H8~W-A-W1B~61/z0_m": 6.08965,
 "solids/CN~H8~W-A-W1B~61/z1_m": 6.29285,
 "solids/CN~H8~W-A-W1B~62/z0_m": 6.08965,
@@ -129968,14 +129258,14 @@
 "solids/CN~H8~W-A-W1B~67/z1_m": 6.29285,
 "solids/CN~H8~W-A-W1B~68/z0_m": 6.08965,
 "solids/CN~H8~W-A-W1B~68/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~69/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~69/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~70/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~70/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~71/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~71/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~72/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~72/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~69/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~69/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~70/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~70/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~71/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~71/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~72/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~72/z1_m": 6.29285,
 "solids/CN~H8~W-A-W1~73/z0_m": 6.08965,
 "solids/CN~H8~W-A-W1~73/z1_m": 6.29285,
 "solids/CN~H8~W-A-W1~74/z0_m": 6.08965,
@@ -129984,24 +129274,24 @@
 "solids/CN~H8~W-A-W1~75/z1_m": 6.29285,
 "solids/CN~H8~W-A-W1~76/z0_m": 6.08965,
 "solids/CN~H8~W-A-W1~76/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~77/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~77/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~78/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~78/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~79/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~79/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~80/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~80/z1_m": 6.29285,
 "solids/CN~HHUS410~1JXQ975X9E:trimmer-FO-S-ERV-CHASE-0-0~01/z0_m": 2.74447,
 "solids/CN~HHUS410~1JXQ975X9E:trimmer-FO-S-ERV-CHASE-0-0~01/z1_m": 2.97307,
 "solids/CN~HHUS410~1JXQ975X9E:trimmer-FO-S-ERV-CHASE-1-0~02/z0_m": 2.74447,
 "solids/CN~HHUS410~1JXQ975X9E:trimmer-FO-S-ERV-CHASE-1-0~02/z1_m": 2.97307,
 "solids/CN~HHUS410~1JXQ975X9E:trimmer-FO-S-STAIR-0-0~03/z0_m": 2.74447,
 "solids/CN~HHUS410~1JXQ975X9E:trimmer-FO-S-STAIR-0-0~03/z1_m": 2.97307,
-"solids/CN~HHUS410~CAF602AAAA:trimmer-FO-A-STAIR-0-0~04/z0_m": 5.79247,
-"solids/CN~HHUS410~CAF602AAAA:trimmer-FO-A-STAIR-0-0~04/z1_m": 6.02107,
-"solids/CN~HHUS410~CAF602AAAA:trimmer-FO-A-STAIR-0-0~05/z0_m": 5.79247,
-"solids/CN~HHUS410~CAF602AAAA:trimmer-FO-A-STAIR-0-0~05/z1_m": 6.02107,
-"solids/CN~HHUS410~CAF602AAAA:trimmer-FO-A-STAIR-1-0~06/z0_m": 5.79247,
-"solids/CN~HHUS410~CAF602AAAA:trimmer-FO-A-STAIR-1-0~06/z1_m": 6.02107,
-"solids/CN~HHUS410~CAF602AAAA:trimmer-FO-A-STAIR-1-0~07/z0_m": 5.79247,
-"solids/CN~HHUS410~CAF602AAAA:trimmer-FO-A-STAIR-1-0~07/z1_m": 6.02107,
-"solids/CN~HHUS410~CMFS03AAAA:trimmer-FO-M-ERV-OA-0-0~08/z0_m": -0.30353,
-"solids/CN~HHUS410~CMFS03AAAA:trimmer-FO-M-ERV-OA-0-0~08/z1_m": -0.07493,
-"solids/CN~HHUS410~CMFS03AAAA:trimmer-FO-M-ERV-OA-1-0~09/z0_m": -0.30353,
-"solids/CN~HHUS410~CMFS03AAAA:trimmer-FO-M-ERV-OA-1-0~09/z1_m": -0.07493,
+"solids/CN~HHUS410~CMFS03AAAA:trimmer-FO-M-ERV-OA-0-0~04/z0_m": -0.30353,
+"solids/CN~HHUS410~CMFS03AAAA:trimmer-FO-M-ERV-OA-0-0~04/z1_m": -0.07493,
+"solids/CN~HHUS410~CMFS03AAAA:trimmer-FO-M-ERV-OA-1-0~05/z0_m": -0.30353,
+"solids/CN~HHUS410~CMFS03AAAA:trimmer-FO-M-ERV-OA-1-0~05/z1_m": -0.07493,
 "solids/CN~IUS2.37/11.88~BM-M-HALL~01/z0_m": 2.7451558,
 "solids/CN~IUS2.37/11.88~BM-M-HALL~01/z1_m": 3.0467808,
 "solids/CN~IUS2.37/11.88~BM-M-HALL~02/z0_m": 2.7451558,
@@ -130014,28 +129304,48 @@
 "solids/CN~IUS2.37/11.88~BM-S-BATH-E~05/z1_m": 6.0947808,
 "solids/CN~IUS2.37/11.88~BM-S-BATH-E~06/z0_m": 5.7931558,
 "solids/CN~IUS2.37/11.88~BM-S-BATH-E~06/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~07/z0_m": 5.7931558,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~07/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~08/z0_m": 5.7931558,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~08/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~09/z0_m": 5.7931558,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~09/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~10/z0_m": 5.7931558,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~10/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~11/z0_m": 5.7931558,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~11/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~12/z0_m": 5.7931558,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~12/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~13/z0_m": 5.7931558,
-"solids/CN~IUS2.37/11.88~BM-S-HALL~13/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~CAF602AAAA:header-FO-A-STAIR-0~14/z0_m": 5.7931558,
-"solids/CN~IUS2.37/11.88~CAF602AAAA:header-FO-A-STAIR-0~14/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~CAF602AAAA:header-FO-A-STAIR-0~15/z0_m": 5.7931558,
-"solids/CN~IUS2.37/11.88~CAF602AAAA:header-FO-A-STAIR-0~15/z1_m": 6.0947808,
-"solids/CN~IUS2.37/11.88~CMFS03AAAA:header-FO-M-ERV-OA-1~16/z0_m": -0.3028442,
-"solids/CN~IUS2.37/11.88~CMFS03AAAA:header-FO-M-ERV-OA-1~16/z1_m": -0.0012192,
-"solids/CN~IUS2.37/11.88~CMFS03AAAA:header-FO-M-ERV-OA-1~17/z0_m": -0.3028442,
-"solids/CN~IUS2.37/11.88~CMFS03AAAA:header-FO-M-ERV-OA-1~17/z1_m": -0.0012192,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~07/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~07/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~08/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~08/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~09/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~09/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~10/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~10/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~11/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~11/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~12/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~12/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~13/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~13/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~14/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~14/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~15/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-GALLERY~15/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~16/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~16/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~17/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~17/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~18/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~18/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~19/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~19/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~20/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~20/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~21/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~21/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~22/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-HALL~22/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-NOOK-E~23/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-NOOK-E~23/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-NOOK-E~24/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-NOOK-E~24/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~BM-S-NOOK-E~25/z0_m": 5.7931558,
+"solids/CN~IUS2.37/11.88~BM-S-NOOK-E~25/z1_m": 6.0947808,
+"solids/CN~IUS2.37/11.88~CMFS03AAAA:header-FO-M-ERV-OA-1~26/z0_m": -0.3028442,
+"solids/CN~IUS2.37/11.88~CMFS03AAAA:header-FO-M-ERV-OA-1~26/z1_m": -0.0012192,
+"solids/CN~IUS2.37/11.88~CMFS03AAAA:header-FO-M-ERV-OA-1~27/z0_m": -0.3028442,
+"solids/CN~IUS2.37/11.88~CMFS03AAAA:header-FO-M-ERV-OA-1~27/z1_m": -0.0012192,
 "solids/CN~KBS1Z~SB-BW-BAND~0+0~high:face-0/z0_m": 1.8142538,
 "solids/CN~KBS1Z~SB-BW-BAND~0+0~high:face-0/z1_m": 1.933575,
 "solids/CN~KBS1Z~SB-BW-BAND~0+0~high:face-1/z0_m": 1.8142538,
@@ -130134,6 +129444,8 @@
 "solids/CN~LSTA18~CABM01AAAA:ridge-beam~18/z1_m": 9.2343926,
 "solids/CN~LSTA18~CABM01AAAA:ridge-beam~19/z0_m": 9.131344,
 "solids/CN~LSTA18~CABM01AAAA:ridge-beam~19/z1_m": 9.2343926,
+"solids/CN~LSTA18~CABM01AAAA:ridge-beam~20/z0_m": 9.131344,
+"solids/CN~LSTA18~CABM01AAAA:ridge-beam~20/z1_m": 9.2343926,
 "solids/CN~LTP4~W-A-BA-E~03/z0_m": 6.042025,
 "solids/CN~LTP4~W-A-BA-E~03/z1_m": 6.149975,
 "solids/CN~LTP4~W-A-BA-E~04/z0_m": 6.042025,
@@ -131306,8 +130618,8 @@
 "solids/DU-S-HP-RET-HANGER-109/z1_m": 6.086475,
 "solids/DU-S-HP-RET-RUN/z0_m": 5.819775,
 "solids/DU-S-HP-RET-RUN/z1_m": 6.200775,
-"solids/DU-S-HP-SOUTH-CAP-1/z0_m": 5.489575,
-"solids/DU-S-HP-SOUTH-CAP-1/z1_m": 5.641975,
+"solids/DU-S-HP-SOUTH-BOOT-1/z0_m": 5.489575,
+"solids/DU-S-HP-SOUTH-BOOT-1/z1_m": 5.641975,
 "solids/DU-S-HP-SOUTH-HANGER-110/z0_m": 5.4887216,
 "solids/DU-S-HP-SOUTH-HANGER-110/z1_m": 5.718175,
 "solids/DU-S-HP-SOUTH-HANGER-111/z0_m": 5.4887216,
@@ -131318,8 +130630,6 @@
 "solids/DU-S-HP-SOUTH-TAKEOFF-1/z1_m": 5.743575,
 "solids/DU-S-HP-SOUTH-TAKEOFF-2/z0_m": 5.476875,
 "solids/DU-S-HP-SOUTH-TAKEOFF-2/z1_m": 5.654675,
-"solids/DU-S-HP-SOUTH-TAKEOFF-3/z0_m": 5.476875,
-"solids/DU-S-HP-SOUTH-TAKEOFF-3/z1_m": 5.654675,
 "solids/DU-S-HP-STUDY-BOOT-BOOT-1/z0_m": 5.9309,
 "solids/DU-S-HP-STUDY-BOOT-BOOT-1/z1_m": 6.0833,
 "solids/DU-S-HP-STUDY-BOOT-RUN/z0_m": 5.743575,
@@ -131330,34 +130640,28 @@
 "solids/DU-S-HP-STUDY2-HANGER-112/z1_m": 5.756275,
 "solids/DU-S-HP-STUDY2-RUN/z0_m": 5.489575,
 "solids/DU-S-HP-STUDY2-RUN/z1_m": 5.641975,
-"solids/DU-S-HP-STUDY2-S-BOOT-1/z0_m": 5.489575,
-"solids/DU-S-HP-STUDY2-S-BOOT-1/z1_m": 5.641975,
-"solids/DU-S-HP-STUDY2-S-HANGER-113/z0_m": 5.4887216,
-"solids/DU-S-HP-STUDY2-S-HANGER-113/z1_m": 5.794375,
-"solids/DU-S-HP-STUDY2-S-RUN/z0_m": 5.489575,
-"solids/DU-S-HP-STUDY2-S-RUN/z1_m": 5.641975,
 "solids/DU-S-HP-SUITE-BOOT-1/z0_m": 5.514975,
 "solids/DU-S-HP-SUITE-BOOT-1/z1_m": 5.6769,
-"solids/DU-S-HP-SUITE-HANGER-114/z0_m": 5.5141216,
-"solids/DU-S-HP-SUITE-HANGER-114/z1_m": 5.718175,
+"solids/DU-S-HP-SUITE-HANGER-113/z0_m": 5.5141216,
+"solids/DU-S-HP-SUITE-HANGER-113/z1_m": 5.718175,
 "solids/DU-S-HP-SUITE-RET-BOOT-1/z0_m": 5.82295,
 "solids/DU-S-HP-SUITE-RET-BOOT-1/z1_m": 5.94995,
+"solids/DU-S-HP-SUITE-RET-HANGER-114/z0_m": 5.8474966,
+"solids/DU-S-HP-SUITE-RET-HANGER-114/z1_m": 5.96265,
 "solids/DU-S-HP-SUITE-RET-HANGER-115/z0_m": 5.8474966,
 "solids/DU-S-HP-SUITE-RET-HANGER-115/z1_m": 5.96265,
-"solids/DU-S-HP-SUITE-RET-HANGER-116/z0_m": 5.8474966,
-"solids/DU-S-HP-SUITE-RET-HANGER-116/z1_m": 5.96265,
+"solids/DU-S-HP-SUITE-RET-LANE-HANGER-116/z0_m": 5.6728716,
+"solids/DU-S-HP-SUITE-RET-LANE-HANGER-116/z1_m": 5.788025,
 "solids/DU-S-HP-SUITE-RET-LANE-HANGER-117/z0_m": 5.6728716,
 "solids/DU-S-HP-SUITE-RET-LANE-HANGER-117/z1_m": 5.788025,
-"solids/DU-S-HP-SUITE-RET-LANE-HANGER-118/z0_m": 5.6728716,
-"solids/DU-S-HP-SUITE-RET-LANE-HANGER-118/z1_m": 5.788025,
 "solids/DU-S-HP-SUITE-RET-LANE-RUN/z0_m": 5.826125,
 "solids/DU-S-HP-SUITE-RET-LANE-RUN/z1_m": 5.946775,
 "solids/DU-S-HP-SUITE-RET-RUN/z0_m": 5.84835,
 "solids/DU-S-HP-SUITE-RET-RUN/z1_m": 5.94995,
+"solids/DU-S-HP-SUITE-RET-UP-HANGER-118/z0_m": 5.8951216,
+"solids/DU-S-HP-SUITE-RET-UP-HANGER-118/z1_m": 6.010275,
 "solids/DU-S-HP-SUITE-RET-UP-HANGER-119/z0_m": 5.8951216,
 "solids/DU-S-HP-SUITE-RET-UP-HANGER-119/z1_m": 6.010275,
-"solids/DU-S-HP-SUITE-RET-UP-HANGER-120/z0_m": 5.8951216,
-"solids/DU-S-HP-SUITE-RET-UP-HANGER-120/z1_m": 6.010275,
 "solids/DU-S-HP-SUITE-RET-UP-RUN/z0_m": 6.048375,
 "solids/DU-S-HP-SUITE-RET-UP-RUN/z1_m": 6.1214,
 "solids/DU-S-HP-SUITE-RUN/z0_m": 5.514975,
@@ -131366,12 +130670,12 @@
 "solids/DU-S-HP-SUP-CAP-1/z1_m": 5.692775,
 "solids/DU-S-HP-SUP-DROP-RUN/z0_m": 5.7912,
 "solids/DU-S-HP-SUP-DROP-RUN/z1_m": 6.1214,
+"solids/DU-S-HP-SUP-HANGER-120/z0_m": 5.4887216,
+"solids/DU-S-HP-SUP-HANGER-120/z1_m": 5.756275,
 "solids/DU-S-HP-SUP-HANGER-121/z0_m": 5.4887216,
-"solids/DU-S-HP-SUP-HANGER-121/z1_m": 5.756275,
+"solids/DU-S-HP-SUP-HANGER-121/z1_m": 5.794375,
 "solids/DU-S-HP-SUP-HANGER-122/z0_m": 5.4887216,
 "solids/DU-S-HP-SUP-HANGER-122/z1_m": 5.794375,
-"solids/DU-S-HP-SUP-HANGER-123/z0_m": 5.4887216,
-"solids/DU-S-HP-SUP-HANGER-123/z1_m": 5.794375,
 "solids/DU-S-HP-SUP-REDUCER-1/z0_m": 5.489575,
 "solids/DU-S-HP-SUP-REDUCER-1/z1_m": 5.692775,
 "solids/DU-S-HP-SUP-RUN/z0_m": 5.489575,
@@ -131394,8 +130698,8 @@
 "solids/DU-S-HP-SUP-TAKEOFF-8/z1_m": 5.7912,
 "solids/DU-S-HP-WEST-BOOT-BOOT-1/z0_m": 5.8928,
 "solids/DU-S-HP-WEST-BOOT-BOOT-1/z1_m": 6.067298,
-"solids/DU-S-HP-WEST-BOOT-HANGER-124/z0_m": 5.8919466,
-"solids/DU-S-HP-WEST-BOOT-HANGER-124/z1_m": 6.0579,
+"solids/DU-S-HP-WEST-BOOT-HANGER-123/z0_m": 5.8919466,
+"solids/DU-S-HP-WEST-BOOT-HANGER-123/z1_m": 6.0579,
 "solids/DU-S-HP-WEST-BOOT-RUN/z0_m": 5.8928,
 "solids/DU-S-HP-WEST-BOOT-RUN/z1_m": 6.0452,
 "solids/ED-A-EAST-LT-BOX-SUPPORT/z0_m": 8.1915,
@@ -131582,16 +130886,22 @@
 "solids/ED-A-STUDIO-WALL5-BOX-SUPPORT/z1_m": 8.299323,
 "solids/ED-A-STUDIO-WALL5-BOX/z0_m": 8.204073,
 "solids/ED-A-STUDIO-WALL5-BOX/z1_m": 8.299323,
+"solids/ED-A-STUDY-HOIST-RC-BOX-SUPPORT/z0_m": 7.592822,
+"solids/ED-A-STUDY-HOIST-RC-BOX-SUPPORT/z1_m": 7.688072,
+"solids/ED-A-STUDY-HOIST-RC-BOX/z0_m": 7.592822,
+"solids/ED-A-STUDY-HOIST-RC-BOX/z1_m": 7.688072,
+"solids/ED-A-STUDY-HOIST-RC-PLATE/z0_m": 7.578471,
+"solids/ED-A-STUDY-HOIST-RC-PLATE/z1_m": 7.702423,
+"solids/ED-A-STUDY-HOIST-SW-BOX-SUPPORT/z0_m": 7.3352025,
+"solids/ED-A-STUDY-HOIST-SW-BOX-SUPPORT/z1_m": 7.4304525,
+"solids/ED-A-STUDY-HOIST-SW-BOX/z0_m": 7.3352025,
+"solids/ED-A-STUDY-HOIST-SW-BOX/z1_m": 7.4304525,
+"solids/ED-A-STUDY-HOIST-SW-PLATE/z0_m": 7.3256775,
+"solids/ED-A-STUDY-HOIST-SW-PLATE/z1_m": 7.4399775,
 "solids/ED-A-STUDY-LT-BOX-SUPPORT/z0_m": 8.220075,
 "solids/ED-A-STUDY-LT-BOX-SUPPORT/z1_m": 8.315325,
 "solids/ED-A-STUDY-LT-BOX/z0_m": 8.220075,
 "solids/ED-A-STUDY-LT-BOX/z1_m": 8.315325,
-"solids/ED-A-STUDY-RC1-BOX-SUPPORT/z0_m": 6.526022,
-"solids/ED-A-STUDY-RC1-BOX-SUPPORT/z1_m": 6.621272,
-"solids/ED-A-STUDY-RC1-BOX/z0_m": 6.526022,
-"solids/ED-A-STUDY-RC1-BOX/z1_m": 6.621272,
-"solids/ED-A-STUDY-RC1-PLATE/z0_m": 6.511671,
-"solids/ED-A-STUDY-RC1-PLATE/z1_m": 6.635623,
 "solids/ED-A-STUDY-RC4-BOX-SUPPORT/z0_m": 6.526022,
 "solids/ED-A-STUDY-RC4-BOX-SUPPORT/z1_m": 6.621272,
 "solids/ED-A-STUDY-RC4-BOX/z0_m": 6.526022,
@@ -131616,8 +130926,6 @@
 "solids/ED-A-STUDY-SPOT-BOX-SUPPORT/z1_m": 7.5057,
 "solids/ED-A-STUDY-SPOT-BOX/z0_m": 7.4041,
 "solids/ED-A-STUDY-SPOT-BOX/z1_m": 7.5057,
-"solids/ED-A-STUDY-STAIR-SC-BOX/z0_m": 7.2263,
-"solids/ED-A-STUDY-STAIR-SC-BOX/z1_m": 7.3152,
 "solids/ED-A-STUDY-STAIR-SW-BOX-SUPPORT/z0_m": 7.3352025,
 "solids/ED-A-STUDY-STAIR-SW-BOX-SUPPORT/z1_m": 7.4304525,
 "solids/ED-A-STUDY-STAIR-SW-BOX/z0_m": 7.3352025,
@@ -132664,14 +131972,6 @@
 "solids/ED-S-STAIR-SW-BOX/z1_m": 4.335272,
 "solids/ED-S-STAIR-SW-PLATE/z0_m": 4.225671,
 "solids/ED-S-STAIR-SW-PLATE/z1_m": 4.349623,
-"solids/ED-S-STUDY2-NOOK-SC-BOX/z0_m": 4.3053,
-"solids/ED-S-STUDY2-NOOK-SC-BOX/z1_m": 4.3942,
-"solids/ED-S-STUDY2-NOOK-SW-BOX-SUPPORT/z0_m": 3.935222,
-"solids/ED-S-STUDY2-NOOK-SW-BOX-SUPPORT/z1_m": 4.030472,
-"solids/ED-S-STUDY2-NOOK-SW-BOX/z0_m": 3.935222,
-"solids/ED-S-STUDY2-NOOK-SW-BOX/z1_m": 4.030472,
-"solids/ED-S-STUDY2-NOOK-SW-PLATE/z0_m": 3.920871,
-"solids/ED-S-STUDY2-NOOK-SW-PLATE/z1_m": 4.044823,
 "solids/ED-S-STUDY2-RC1-BOX-SUPPORT/z0_m": 3.478022,
 "solids/ED-S-STUDY2-RC1-BOX-SUPPORT/z1_m": 3.573272,
 "solids/ED-S-STUDY2-RC1-BOX/z0_m": 3.478022,
@@ -132684,12 +131984,12 @@
 "solids/ED-S-STUDY2-RC2-BOX/z1_m": 3.573272,
 "solids/ED-S-STUDY2-RC2-PLATE/z0_m": 3.463671,
 "solids/ED-S-STUDY2-RC2-PLATE/z1_m": 3.587623,
-"solids/ED-S-STUDY2-RC3-BOX-SUPPORT/z0_m": 3.732022,
-"solids/ED-S-STUDY2-RC3-BOX-SUPPORT/z1_m": 3.827272,
-"solids/ED-S-STUDY2-RC3-BOX/z0_m": 3.732022,
-"solids/ED-S-STUDY2-RC3-BOX/z1_m": 3.827272,
-"solids/ED-S-STUDY2-RC3-PLATE/z0_m": 3.717671,
-"solids/ED-S-STUDY2-RC3-PLATE/z1_m": 3.841623,
+"solids/ED-S-STUDY2-RC3-BOX-SUPPORT/z0_m": 3.478022,
+"solids/ED-S-STUDY2-RC3-BOX-SUPPORT/z1_m": 3.573272,
+"solids/ED-S-STUDY2-RC3-BOX/z0_m": 3.478022,
+"solids/ED-S-STUDY2-RC3-BOX/z1_m": 3.573272,
+"solids/ED-S-STUDY2-RC3-PLATE/z0_m": 3.463671,
+"solids/ED-S-STUDY2-RC3-PLATE/z1_m": 3.587623,
 "solids/ED-S-STUDY2-RC4-BOX-SUPPORT/z0_m": 3.478022,
 "solids/ED-S-STUDY2-RC4-BOX-SUPPORT/z1_m": 3.573272,
 "solids/ED-S-STUDY2-RC4-BOX/z0_m": 3.478022,
@@ -132708,6 +132008,14 @@
 "solids/ED-S-STUDY2-RC6-BOX/z1_m": 3.573272,
 "solids/ED-S-STUDY2-RC6-PLATE/z0_m": 3.463671,
 "solids/ED-S-STUDY2-RC6-PLATE/z1_m": 3.587623,
+"solids/ED-S-STUDY2-SCONCE1-BOX-SUPPORT/z0_m": 5.172075,
+"solids/ED-S-STUDY2-SCONCE1-BOX-SUPPORT/z1_m": 5.267325,
+"solids/ED-S-STUDY2-SCONCE1-BOX/z0_m": 5.172075,
+"solids/ED-S-STUDY2-SCONCE1-BOX/z1_m": 5.267325,
+"solids/ED-S-STUDY2-SCONCE2-BOX-SUPPORT/z0_m": 5.172075,
+"solids/ED-S-STUDY2-SCONCE2-BOX-SUPPORT/z1_m": 5.267325,
+"solids/ED-S-STUDY2-SCONCE2-BOX/z0_m": 5.172075,
+"solids/ED-S-STUDY2-SCONCE2-BOX/z1_m": 5.267325,
 "solids/ED-S-STUDY2-SPOT1-BOX-SUPPORT/z0_m": 4.9657,
 "solids/ED-S-STUDY2-SPOT1-BOX-SUPPORT/z1_m": 5.0673,
 "solids/ED-S-STUDY2-SPOT1-BOX/z0_m": 4.9657,
@@ -132716,8 +132024,8 @@
 "solids/ED-S-STUDY2-SPOT2-BOX-SUPPORT/z1_m": 5.0673,
 "solids/ED-S-STUDY2-SPOT2-BOX/z0_m": 4.9657,
 "solids/ED-S-STUDY2-SPOT2-BOX/z1_m": 5.0673,
-"solids/ED-S-STUDY2-STAIR-SC1-BOX/z0_m": 5.3721,
-"solids/ED-S-STUDY2-STAIR-SC1-BOX/z1_m": 5.461,
+"solids/ED-S-STUDY2-STAIR-SC1-BOX/z0_m": 5.0673,
+"solids/ED-S-STUDY2-STAIR-SC1-BOX/z1_m": 5.1562,
 "solids/ED-S-STUDY2-STAIR-SC2-BOX/z0_m": 5.0673,
 "solids/ED-S-STUDY2-STAIR-SC2-BOX/z1_m": 5.1562,
 "solids/ED-S-STUDY2-STAIR-SW-BOX-SUPPORT/z0_m": 4.290822,
@@ -133492,6 +132800,8 @@
 "solids/P-M-STRWELL-S/z1_m": 0.0,
 "solids/P-M-STRWELL-SS/z0_m": -2.7497583,
 "solids/P-M-STRWELL-SS/z1_m": 0.0,
+"solids/P-S-NOOK/z0_m": 3.048,
+"solids/P-S-NOOK/z1_m": 5.794375,
 "solids/P-S-SN3-SQUASH/z0_m": 2.746375,
 "solids/P-S-SN3-SQUASH/z1_m": 3.048,
 "solids/P-S-TUDOR1/z0_m": 3.06705,
@@ -135020,82 +134330,30 @@
 "solids/RG-W-BASIN-STONE/z1_m": -1.5494,
 "solids/RG-W-BASIN/z0_m": -1.5494,
 "solids/RG-W-BASIN/z1_m": -1.2446,
-"solids/RL-A-FLIGHT-GUARD-BAL1/z0_m": 4.8560182,
-"solids/RL-A-FLIGHT-GUARD-BAL1/z1_m": 5.6180182,
-"solids/RL-A-FLIGHT-GUARD-BAL10/z0_m": 4.0903381,
-"solids/RL-A-FLIGHT-GUARD-BAL10/z1_m": 4.8523381,
-"solids/RL-A-FLIGHT-GUARD-BAL2/z0_m": 4.7709426,
-"solids/RL-A-FLIGHT-GUARD-BAL2/z1_m": 5.5329426,
-"solids/RL-A-FLIGHT-GUARD-BAL3/z0_m": 4.685867,
-"solids/RL-A-FLIGHT-GUARD-BAL3/z1_m": 5.447867,
-"solids/RL-A-FLIGHT-GUARD-BAL4/z0_m": 4.6007915,
-"solids/RL-A-FLIGHT-GUARD-BAL4/z1_m": 5.3627915,
-"solids/RL-A-FLIGHT-GUARD-BAL5/z0_m": 4.5157159,
-"solids/RL-A-FLIGHT-GUARD-BAL5/z1_m": 5.2777159,
-"solids/RL-A-FLIGHT-GUARD-BAL6/z0_m": 4.4306403,
-"solids/RL-A-FLIGHT-GUARD-BAL6/z1_m": 5.1926403,
-"solids/RL-A-FLIGHT-GUARD-BAL7/z0_m": 4.3455648,
-"solids/RL-A-FLIGHT-GUARD-BAL7/z1_m": 5.1075648,
-"solids/RL-A-FLIGHT-GUARD-BAL8/z0_m": 4.2604892,
-"solids/RL-A-FLIGHT-GUARD-BAL8/z1_m": 5.0224892,
-"solids/RL-A-FLIGHT-GUARD-BAL9/z0_m": 4.1754136,
-"solids/RL-A-FLIGHT-GUARD-BAL9/z1_m": 4.9374136,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-BOLTS1/z0_m": 4.689475,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-BOLTS1/z1_m": 4.8085375,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-BOLTS2/z0_m": 3.7060188,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-BOLTS2/z1_m": 3.8250813,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-BRACKET1/z0_m": 4.6601063,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-BRACKET1/z1_m": 4.8125063,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-BRACKET2/z0_m": 3.67665,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-BRACKET2/z1_m": 3.82905,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-FOOTBLOCK1/z0_m": 4.2953781,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-FOOTBLOCK1/z1_m": 4.4573031,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-INSERT1/z0_m": 4.6601063,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-INSERT1/z1_m": 4.6632813,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-INSERT2/z0_m": 3.67665,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-INSERT2/z1_m": 3.679825,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-SCREWS1/z0_m": 4.6918563,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-SCREWS1/z1_m": 4.7807563,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-SCREWS2/z0_m": 3.7084,
-"solids/RL-A-FLIGHT-GUARD-FASCIA-SCREWS2/z1_m": 3.7973,
-"solids/RL-A-FLIGHT-GUARD-POST1/z0_m": 4.6632813,
-"solids/RL-A-FLIGHT-GUARD-POST1/z1_m": 5.7650063,
-"solids/RL-A-FLIGHT-GUARD-POST2/z0_m": 3.679825,
-"solids/RL-A-FLIGHT-GUARD-POST2/z1_m": 4.78155,
-"solids/RL-A-FLIGHT-GUARD-RAIL1/z0_m": 4.74726,
-"solids/RL-A-FLIGHT-GUARD-RAIL1/z1_m": 5.7611963,
-"solids/RL-A-FLIGHT-GUARD-RAIL2/z0_m": 3.94716,
-"solids/RL-A-FLIGHT-GUARD-RAIL2/z1_m": 4.9610963,
-"solids/RL-A-FLIGHT-SKIRT-PANEL1/z0_m": 4.9726453,
-"solids/RL-A-FLIGHT-SKIRT-PANEL1/z1_m": 5.775325,
-"solids/RL-A-FLIGHT-SKIRT-PANEL2/z0_m": 5.1595734,
-"solids/RL-A-FLIGHT-SKIRT-PANEL2/z1_m": 5.775325,
-"solids/RL-A-FLIGHT-SKIRT-PANEL3/z0_m": 5.3465016,
-"solids/RL-A-FLIGHT-SKIRT-PANEL3/z1_m": 5.775325,
-"solids/RL-A-FLIGHT-SKIRT-PANEL4/z0_m": 5.5334297,
-"solids/RL-A-FLIGHT-SKIRT-PANEL4/z1_m": 5.775325,
-"solids/RL-A-HANDRAIL-BRACKET2/z0_m": 4.1832214,
-"solids/RL-A-HANDRAIL-BRACKET2/z1_m": 4.2594214,
-"solids/RL-A-HANDRAIL-BRACKET3/z0_m": 4.4055717,
-"solids/RL-A-HANDRAIL-BRACKET3/z1_m": 4.4817717,
-"solids/RL-A-HANDRAIL-BRACKET4/z0_m": 4.7458313,
-"solids/RL-A-HANDRAIL-BRACKET4/z1_m": 4.8220313,
-"solids/RL-A-HANDRAIL-BRACKET5/z0_m": 5.3554313,
-"solids/RL-A-HANDRAIL-BRACKET5/z1_m": 5.4316313,
-"solids/RL-A-HANDRAIL-BRACKET6/z0_m": 5.9840813,
-"solids/RL-A-HANDRAIL-BRACKET6/z1_m": 6.0602813,
-"solids/RL-A-HANDRAIL-BRACKET7/z0_m": 6.8032313,
-"solids/RL-A-HANDRAIL-BRACKET7/z1_m": 6.8794313,
-"solids/RL-A-HANDRAIL-ENDPLATE1/z0_m": 4.162425,
-"solids/RL-A-HANDRAIL-ENDPLATE1/z1_m": 4.219575,
-"solids/RL-A-HANDRAIL-ENDPLATE2/z0_m": 7.019925,
-"solids/RL-A-HANDRAIL-ENDPLATE2/z1_m": 7.077075,
-"solids/RL-A-HANDRAIL-RAIL1/z0_m": 4.16687,
-"solids/RL-A-HANDRAIL-RAIL1/z1_m": 7.07263,
-"solids/RL-A-HANDRAIL-RETURN1/z0_m": 4.16687,
-"solids/RL-A-HANDRAIL-RETURN1/z1_m": 4.21513,
-"solids/RL-A-HANDRAIL-RETURN2/z0_m": 7.02437,
-"solids/RL-A-HANDRAIL-RETURN2/z1_m": 7.07263,
+"solids/RL-A-HOIST-ANCHORS2/z0_m": 5.9944,
+"solids/RL-A-HOIST-ANCHORS2/z1_m": 6.152388,
+"solids/RL-A-HOIST-BACKING2/z0_m": 5.81025,
+"solids/RL-A-HOIST-BACKING2/z1_m": 6.096,
+"solids/RL-A-HOIST-BAL1/z0_m": 6.2484,
+"solids/RL-A-HOIST-BAL1/z1_m": 7.0104,
+"solids/RL-A-HOIST-BAL2/z0_m": 6.2484,
+"solids/RL-A-HOIST-BAL2/z1_m": 7.0104,
+"solids/RL-A-HOIST-BAL3/z0_m": 6.2484,
+"solids/RL-A-HOIST-BAL3/z1_m": 7.0104,
+"solids/RL-A-HOIST-BAL4/z0_m": 6.2484,
+"solids/RL-A-HOIST-BAL4/z1_m": 7.0104,
+"solids/RL-A-HOIST-BAL5/z0_m": 6.2484,
+"solids/RL-A-HOIST-BAL5/z1_m": 7.0104,
+"solids/RL-A-HOIST-BAL6/z0_m": 6.2484,
+"solids/RL-A-HOIST-BAL6/z1_m": 7.0104,
+"solids/RL-A-HOIST-BASE2/z0_m": 6.1341,
+"solids/RL-A-HOIST-BASE2/z1_m": 6.1468,
+"solids/RL-A-HOIST-POST2/z0_m": 6.1341,
+"solids/RL-A-HOIST-POST2/z1_m": 7.0485,
+"solids/RL-A-HOIST-RAIL1/z0_m": 7.0104,
+"solids/RL-A-HOIST-RAIL1/z1_m": 7.0485,
+"solids/RL-A-HOIST-RAIL2/z0_m": 6.2103,
+"solids/RL-A-HOIST-RAIL2/z1_m": 6.2484,
 "solids/RL-A-STAIR-ANCHORS1/z0_m": 5.9944,
 "solids/RL-A-STAIR-ANCHORS1/z1_m": 6.152388,
 "solids/RL-A-STAIR-ANCHORS2/z0_m": 5.9944,
@@ -135118,16 +134376,6 @@
 "solids/RL-A-STAIR-BAL12/z1_m": 7.0104,
 "solids/RL-A-STAIR-BAL13/z0_m": 6.2484,
 "solids/RL-A-STAIR-BAL13/z1_m": 7.0104,
-"solids/RL-A-STAIR-BAL14/z0_m": 6.2484,
-"solids/RL-A-STAIR-BAL14/z1_m": 7.0104,
-"solids/RL-A-STAIR-BAL15/z0_m": 6.2484,
-"solids/RL-A-STAIR-BAL15/z1_m": 7.0104,
-"solids/RL-A-STAIR-BAL16/z0_m": 6.2484,
-"solids/RL-A-STAIR-BAL16/z1_m": 7.0104,
-"solids/RL-A-STAIR-BAL17/z0_m": 6.2484,
-"solids/RL-A-STAIR-BAL17/z1_m": 7.0104,
-"solids/RL-A-STAIR-BAL18/z0_m": 6.2484,
-"solids/RL-A-STAIR-BAL18/z1_m": 7.0104,
 "solids/RL-A-STAIR-BAL2/z0_m": 6.2484,
 "solids/RL-A-STAIR-BAL2/z1_m": 7.0104,
 "solids/RL-A-STAIR-BAL3/z0_m": 6.2484,
@@ -135930,6 +135178,8 @@
 "solids/SF-M-MUD-DRAIN/z1_m": 2.746375,
 "solids/SF-S-DUCT/z0_m": 5.4356,
 "solids/SF-S-DUCT/z1_m": 5.794375,
+"solids/SF-S-STUDY-DUCT/z0_m": 5.4356,
+"solids/SF-S-STUDY-DUCT/z1_m": 5.794375,
 "solids/SL-A-HP1-PLATFORM/z0_m": 6.11505,
 "solids/SL-A-HP1-PLATFORM/z1_m": 6.223,
 "solids/SL-B-FLOOR/z0_m": -2.8686125,
@@ -136058,6 +135308,28 @@
 "solids/SP-S-ERV-EA-SEAL/z1_m": 5.2959,
 "solids/SP-SG-W1-CD-SPA/z0_m": -1.241425,
 "solids/SP-SG-W1-CD-SPA/z1_m": -1.196975,
+"solids/ST-S2A-BALUSTER-FOOT/z0_m": 3.0861,
+"solids/ST-S2A-BALUSTER-FOOT/z1_m": 3.09245,
+"solids/ST-S2A-BALUSTERS/z0_m": 3.09245,
+"solids/ST-S2A-BALUSTERS/z1_m": 7.0071989,
+"solids/ST-S2A-BASE-PLATE/z0_m": 3.0861,
+"solids/ST-S2A-BASE-PLATE/z1_m": 3.1369,
+"solids/ST-S2A-COLUMN/z0_m": 3.0861,
+"solids/ST-S2A-COLUMN/z1_m": 7.0485,
+"solids/ST-S2A-GUARD-TIE-0/z0_m": 6.223,
+"solids/ST-S2A-GUARD-TIE-0/z1_m": 6.9723,
+"solids/ST-S2A-HANDRAIL-FOOT/z0_m": 4.147125,
+"solids/ST-S2A-HANDRAIL-FOOT/z1_m": 4.2322241,
+"solids/ST-S2A-HANDRAIL-HEAD/z0_m": 7.0131375,
+"solids/ST-S2A-HANDRAIL-HEAD/z1_m": 7.085118,
+"solids/ST-S2A-HANDRAIL/z0_m": 4.199599,
+"solids/ST-S2A-HANDRAIL/z1_m": 7.0457625,
+"solids/ST-S2A-HUBS/z0_m": 3.1369,
+"solids/ST-S2A-HUBS/z1_m": 6.130925,
+"solids/ST-S2A-PLATFORM-RAIL-EAST/z0_m": 6.03504,
+"solids/ST-S2A-PLATFORM-RAIL-EAST/z1_m": 7.0485,
+"solids/ST-S2A-PLATFORM/z0_m": 6.03504,
+"solids/ST-S2A-PLATFORM/z1_m": 6.130925,
 "solids/TB-SG-E1-STEM/z0_m": -2.7797125,
 "solids/TB-SG-E1-STEM/z1_m": 0.0,
 "solids/TB-SG-E1/z0_m": -2.9829125,
@@ -136236,8 +135508,6 @@
 "solids/TR-G-LEADER-E-EXT-RISER/z1_m": -0.4572,
 "solids/TR-G-LEADER-E-EXT/z0_m": -1.2699921,
 "solids/TR-G-LEADER-E-EXT/z1_m": -1.1176079,
-"solids/TR-G-LEADER-E-OFFSET/z0_m": 1.9579752,
-"solids/TR-G-LEADER-E-OFFSET/z1_m": 2.0611592,
 "solids/TR-G-LEADER-E/z0_m": -0.4572,
 "solids/TR-G-LEADER-E/z1_m": 2.0611592,
 "solids/TR-G-LEADER-W-EXT-RISER/z0_m": -1.0414,
@@ -136622,14 +135892,6 @@
 "solids/VR-M-STACK-vent-OUT6/z1_m": 7.2644,
 "solids/VR-M-STACK-vent-TERM/z0_m": 7.2136,
 "solids/VR-M-STACK-vent-TERM/z1_m": 8.1239884,
-"solids/W-A-GC-S-end-0-board/z0_m": 6.11505,
-"solids/W-A-GC-S-end-0-board/z1_m": 6.2182375,
-"solids/W-A-GC-S-end-0-paint/z0_m": 6.11505,
-"solids/W-A-GC-S-end-0-paint/z1_m": 6.2182375,
-"solids/W-A-GC-S-start-0-board/z0_m": 7.0485,
-"solids/W-A-GC-S-start-0-board/z1_m": 7.2136,
-"solids/W-A-GC-S-start-0-paint/z0_m": 7.0485,
-"solids/W-A-GC-S-start-0-paint/z1_m": 7.2136,
 "solids/W-B-BA-E-end-0-board/z0_m": -2.7797125,
 "solids/W-B-BA-E-end-0-board/z1_m": -2.663825,
 "solids/W-B-BA-E-end-0-paint/z0_m": -2.7797125,
@@ -138484,11 +137746,6 @@
 "walls/W-A-E1/z1_m": 6.19125,
 "walls/W-A-E2/z0_m": 6.11505,
 "walls/W-A-E2/z1_m": 6.19125,
-"walls/W-A-GC-S/plate_seat_z_m": 6.11505,
-"walls/W-A-GC-S/top_z0_m": 7.2136,
-"walls/W-A-GC-S/top_z1_m": 6.2182375,
-"walls/W-A-GC-S/z0_m": 6.096,
-"walls/W-A-GC-S/z1_m": 7.2136,
 "walls/W-A-HALL-S/plate_seat_z_m": 6.11505,
 "walls/W-A-HALL-S/top_z0_m": 7.6581,
 "walls/W-A-HALL-S/top_z1_m": 8.8773,
@@ -139045,7 +138302,7 @@
 "walls/W-S-SS1/z0_m": 3.048,
 "walls/W-S-SS1/z1_m": 6.096,
 "walls/W-S-SS2/plate_seat_z_m": 3.06705,
-"walls/W-S-SS2/plate_top_z_m": 5.794375,
+"walls/W-S-SS2/plate_top_z_m": 5.775325,
 "walls/W-S-SS2/z0_m": 3.048,
 "walls/W-S-SS2/z1_m": 6.096,
 "walls/W-S-STE/plate_seat_z_m": 3.06705,
