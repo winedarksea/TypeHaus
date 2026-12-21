@@ -107,6 +107,7 @@ from typehaus.library.hvac import (
 from typehaus.library.materials import ALL_MATERIALS
 from typehaus.library.overrides import with_product_refs
 from typehaus.library.placeables import (
+    ELECTRIC_HOIST_PA200,
     MICROWAVE_COUNTERTOP_NN_SN686S,
     SEKTION_CASEWORK_TYPES,
     STARTER_APPLIANCE_TYPES,
@@ -211,6 +212,7 @@ __all__ = [
     "STARTER_FURNITURE_PRODUCTS", "STARTER_FURNITURE_TYPES",
     "STARTER_CASEWORK_TYPES",
     "SEKTION_CASEWORK_TYPES",
+    "ELECTRIC_HOIST_PA200",
     "MICROWAVE_COUNTERTOP_NN_SN686S",
     "STARTER_APPLIANCE_TYPES",
     "STARTER_FIXTURE_TYPES",

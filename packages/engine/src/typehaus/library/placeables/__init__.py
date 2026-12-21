@@ -16,6 +16,7 @@ from typehaus.library.placeables._zones import (
 from typehaus.library.placeables.appliances import (
     DISHWASHER,
     DRYER,
+    ELECTRIC_HOIST_PA200,
     ELECTRIC_RANGE,
     FREEZER_UPRIGHT,
     GAS_RANGE,
@@ -154,6 +155,7 @@ __all__ = [
     # appliances
     "REFRIGERATOR", "GAS_RANGE", "ELECTRIC_RANGE", "DISHWASHER", "DRYER", "MICROWAVE_OTR",
     "MICROWAVE_COUNTERTOP_NN_SN686S", "FREEZER_UPRIGHT", "HOOD_RECIRC", "WASHER",
+    "ELECTRIC_HOIST_PA200",
     # plumbing fixtures
     "TOILET", "LAVATORY", "VANITY", "VANITY_48_SINGLE", "TUB", "TUB_SHOWER", "SHOWER",
     "SHOWER_60X32", "KITCHEN_SINK",

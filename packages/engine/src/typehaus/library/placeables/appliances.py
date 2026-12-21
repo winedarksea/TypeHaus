@@ -3,7 +3,21 @@
 from __future__ import annotations
 
 from typehaus.library.placeables._zones import front_zone
-from typehaus.model import ApplianceType, Service, ServicePort, ft, inch
+from typehaus.model import (
+    ApplianceType,
+    Mount,
+    MountKind,
+    Service,
+    ServicePort,
+    ft,
+    inch,
+)
+from typehaus.model.placeable_symbols._electric_hoist import (
+    ENVELOPE_IN,
+)
+from typehaus.model.placeable_symbols._electric_hoist import (
+    SYMBOL as HOIST_SYMBOL,
+)
 
 REFERENCE = "Residential planning allowance; final appliance selection by owner."
 
@@ -186,4 +200,22 @@ BAR_REFRIGERATOR_CUBE_19 = ApplianceType(
                        position=(ft(0), ft(0), ft(1))),),
     source='Cube all-refrigerator, ~1.7 cu ft (19" x 19" x 20" nominal), 120V/15A '
            "cord-and-plug, no water connection. " + REFERENCE,
+)
+
+# A small rope hoist clamped to a level tube below an I-joist. Opt-in: not in the starter set.
+# The box is the room-side assembly; its blocks, bolts and straps run on into the ceiling. Place
+# it by the constants in ``model/placeable_symbols/_electric_hoist.py``: rotation 0 puts the
+# ceiling's fall toward +x and the motor toward -y.
+ELECTRIC_HOIST_PA200 = ApplianceType(
+    tag="APPL-HOIST-VEVOR-PA200",
+    name="Electric rope hoist, corded control, 220 lb single line (VEVOR PA200)",
+    footprint=(inch(ENVELOPE_IN[0]), inch(ENVELOPE_IN[1])), height=inch(ENVELOPE_IN[2]),
+    plan_symbol=HOIST_SYMBOL,
+    mount=Mount(kind=MountKind.CEILING),
+    needs=frozenset({Service.POWER_120}),
+    ports=(ServicePort(tag="power", service=Service.POWER_120, position=(ft(0), ft(0), ft(0))),),
+    source="VEVOR product page, SKU YKGSS440-110VNJ3CV1, read 2026-12-21: 13.4 x 5.3 x 7.9 in, "
+           "24 lb, 220 lb single line / 440 lb double, 480 W, 110 V, 39 ft of 3 mm rope, top "
+           "limit switch, 5.2 ft power cord, 6.6 ft control cord; mounting bracket 2 in wide x "
+           "1.8 in high inside. NOT stated: hook headroom, safety listing, side-pull rule.",
 )

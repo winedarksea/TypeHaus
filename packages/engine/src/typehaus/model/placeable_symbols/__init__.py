@@ -38,6 +38,7 @@ from typehaus.model.placeable_symbols._badger_disposal import (
 from typehaus.model.placeable_symbols._broan_hood import broan_recirculating_hood
 from typehaus.model.placeable_symbols._ceramic_fan_heater import ceramic_fan_heater
 from typehaus.model.placeable_symbols._eg4_storage import eg4_12kpv, eg4_wallmount_indoor
+from typehaus.model.placeable_symbols._electric_hoist import electric_hoist
 from typehaus.model.placeable_symbols._erv_wall_hood import erv_wall_hood
 from typehaus.model.placeable_symbols._fireplace_insert import fireplace_insert
 from typehaus.model.placeable_symbols._fixed_ladder import fixed_ladder, fixed_ladder_flush
@@ -116,6 +117,7 @@ _REGISTRY: dict[str, Builder] = {**FURNITURE_SYMBOLS, **APPLIANCE_SYMBOLS, **PLU
                                  "eg4-wallmount-indoor-280ah": eg4_wallmount_indoor,
                                  "renewaire-fa8-wall-hood": erv_wall_hood,
                                  "swanstone-flex-3636": swanstone_flex,
+                                 "electric-hoist": electric_hoist,
                                  "infrared-heater": infrared_heater,
                                  "ceramic-fan-heater": ceramic_fan_heater,
                                  "thermostat": thermostat,
@@ -196,7 +198,7 @@ SYMBOL_NAMES = (UNIFI_ACCESS_POINT_SYMBOLS
     "tall-cabinet-double", "tall-cabinet-triple", "besta", "tannforsen-wall", "countertop-bracket",
     # appliances + mechanical/electrical equipment
     "refrigerator", "range", "dishwasher", "washer", "dryer", "washer-dryer-stacked",
-    "liftmaster-87504-267-7ft",
+    "liftmaster-87504-267-7ft", "electric-hoist",
     "microwave", "countertop-microwave", "hood", "tea-kettle", "espresso-machine",
     "insinkerator-badger-5",
     "badger-5-with-dearborn-p9703wbg",

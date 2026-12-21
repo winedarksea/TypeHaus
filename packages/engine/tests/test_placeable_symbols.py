@@ -199,6 +199,8 @@ def test_parts_stay_inside_the_declared_box_and_name_a_real_colour(
         assert min(sx, sy, sz) > 0, f"{symbol} has a degenerate part"
         if part.get("role") == "garage-opener:installation":
             continue  # The catalog box is the motor head. Check the installation below.
+        if part.get("role") == "electric-hoist:installation":
+            continue  # Its box is the room side; the steel runs on into the ceiling. See below.
         assert abs(cx) + sx / 2 <= width / 2 + side_projection + TOLERANCE, (
             f"{symbol} part escapes width")
         assert abs(cy) + sy / 2 <= depth / 2 + projection + TOLERANCE, (
@@ -217,6 +219,59 @@ def test_liftmaster_opener_spans_the_published_length_and_reaches_the_ceiling() 
     assert front - rear == pytest.approx(inch(124).meters)
     assert ceiling == pytest.approx(inch(33.375).meters)
     assert any(part["color"] == "disposal-reset" and part["center"][2] < 0 for part in parts)
+
+
+def _dot(first, second) -> float:
+    return sum(a * b for a, b in zip(first, second, strict=True))
+
+
+def test_electric_hoist_is_true_to_size_and_its_steel_stays_off_the_flanges() -> None:
+    from collections import Counter
+
+    from typehaus.library import ELECTRIC_HOIST_PA200
+    from typehaus.model.placeable_symbols import _electric_hoist as hoist
+
+    product, m = ELECTRIC_HOIST_PA200, hoist.MOUNT
+    size = [v.meters for v in (*product.footprint, product.height)]
+    parts = model_parts(product.plan_symbol, *size)
+    room = [p for p in parts if p.get("role") != hoist.INSTALLATION_ROLE]
+    # The declared box is filled face to face: it is the assembly's envelope, not an allowance.
+    for axis, (low, high) in enumerate(((-size[0] / 2, size[0] / 2),
+                                        (-size[1] / 2, size[1] / 2), (0.0, size[2]))):
+        assert min(p["center"][axis] - p["size"][axis] / 2 for p in room) == pytest.approx(low)
+        assert max(p["center"][axis] + p["size"][axis] / 2 for p in room) == pytest.approx(high)
+    assert sum(len(p["mesh"]["triangles"]) for p in parts) < 4000
+
+    # Closed, consistently wound and outward, solid by solid.
+    for points, triangles, color, _ in hoist.hoist_solids():
+        edges = Counter(e for a, b, c in triangles for e in ((a, b), (b, c), (c, a)))
+        assert all(n == 1 and edges[(b, a)] == 1 for (a, b), n in edges.items()), color
+        assert sum(_dot(points[a], (
+            points[b][1] * points[c][2] - points[b][2] * points[c][1],
+            points[b][2] * points[c][0] - points[b][0] * points[c][2],
+            points[b][0] * points[c][1] - points[b][1] * points[c][0]))
+            for a, b, c in triangles) > 0, color
+
+    # Room-side parts hang below the sloped board; no installed corner lies in a flange.
+    ceiling = hoist.CEILING_DROP_IN
+    middle = ceiling + (m.ceiling_thickness + m.joist_depth / 2) / m.cosine
+    web = m.joist_depth / 2 - m.flange_thickness
+    for points, _, color, installed in hoist.hoist_solids():
+        for x, y, z in points:
+            if installed:
+                off_axis = abs(z - middle + m.slope * x) * m.cosine
+                assert off_axis <= web or abs(y) > m.flange_width / 2, color
+            else:
+                assert z < ceiling - m.slope * x, color
+    with pytest.raises(ValueError, match="outside the joist flange"):
+        hoist.hoist_solids(hoist.HoistMount(block_thickness=0.75))
+
+    # The published hook offset is where the plan glyph marks it.
+    mark = next(s for s in plan_symbol_strokes(product.plan_symbol, *size[:2])
+                if s["fill"] == "hoist-red")
+    xs, ys = zip(*mark["points"], strict=True)
+    assert ((min(xs) + max(xs)) / 2 / 0.0254, (min(ys) + max(ys)) / 2 / 0.0254) == pytest.approx(
+        hoist.HOOK_OFFSET_IN)
 
 
 @pytest.mark.parametrize("symbol", sorted(_REGISTRY))

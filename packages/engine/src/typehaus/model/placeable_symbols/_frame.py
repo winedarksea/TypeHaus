@@ -109,6 +109,9 @@ PART_COLORS: dict[str, tuple[float, float, float, float]] = {
     "metal": (0.62, 0.64, 0.66, 1.0),
     "disposal-gray": (0.25, 0.27, 0.26, 1.0),
     "disposal-reset": (0.65, 0.015, 0.025, 1.0),
+    # VEVOR PA200: its painted frame and stop button, and the stop switch's case.
+    "hoist-red": (0.78, 0.07, 0.14, 1.0),
+    "hoist-yellow": (0.94, 0.68, 0.07, 1.0),
     "brushed-nickel": (0.66, 0.65, 0.62, 1.0),
     "fireplace-ember": (0.30, 0.075, 0.018, 1.0),
     "fireplace-log": (0.075, 0.045, 0.028, 1.0),
