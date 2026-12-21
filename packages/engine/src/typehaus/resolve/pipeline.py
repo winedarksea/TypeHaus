@@ -192,6 +192,11 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.stair_undersides import resolve_stair_undersides
 
         resolve_stair_undersides(plan, model)
+    with _stage("window_wells"):
+        # After openings, walls and beds, before the dig whose fill a well displaces (#172).
+        from typehaus.resolve.window_wells import resolve_window_wells
+
+        findings.extend(resolve_window_wells(model))
     with _stage("earthwork"):
         # After every slab, base course and bed, and after rooms (a heated floor is
         # told from an open one by them): the dig is derived from all of them.

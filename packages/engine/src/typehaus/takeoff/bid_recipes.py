@@ -114,6 +114,8 @@ SHAPES: dict[str, Shape] = {
     "footing_bedding": Shape("Footing bedding", _members, "cy"),
     "excavation": Shape("Excavation, backfill and drain columns", _basis,
                         unit_of=lambda row: str(row.get("unit") or "cy")),
+    "window_wells": Shape("Escape wells: block, stone, fabric, cover; window bucks", _basis,
+                          unit_of=lambda row: str(row.get("unit") or "ea")),
     "pipe_runs": Shape("Pipe, by system and size", _runs, "LF"),
     "pipe_fittings": Shape("Pipe fittings, by the piece"),
     "sleeves": Shape("Cast-in sleeves, by the piece"),
@@ -196,7 +198,8 @@ RECIPES: dict[str, Recipe] = {
                       ("allowances",), ("G-001",), tags_appendix=False),
     "earth": Recipe("Earthwork", "Excavation, backfill, grading and the stone placed under the "
                     "footings, with the perimeter tile bedded in it.",
-                    ("footing_bedding", "excavation", "envelope_layers", "allowances"),
+                    ("footing_bedding", "excavation", "window_wells", "envelope_layers",
+                     "allowances"),
                     ("S-100", "C-101")),
     "drainage": Recipe("Drainage", "The stormwater run from the downspout to daylight: leader "
                        "extensions, tile, drywells and the sump.",

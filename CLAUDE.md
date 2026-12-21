@@ -208,6 +208,13 @@ or for exhaustive local verification.
   sheathed run as its return. The R302.6 board is a `role="lining"` wall; `R302_5_garage_separation`
   pairs rooms by storey band and reads gypsum on the garage face only; `R309_1_garage_floor`
   grades the pour and its fall to the door.
+- **A basement escape well is derived from one `WindowWellStandard`** (decision #172,
+  `model/window_well.py`): a `WindowWell` names its opening, construction row, drain and cover;
+  `resolve/window_wells.py` centres block courses or a catalog liner on it, rim off the local
+  grade, floor off the sill, into `ResolvedModel.window_wells` (it displaces EX backfill and
+  cuts the earth sheet). Graded by `code.R310_2_3_window_well` / `_1_well_ladder` /
+  `_2_well_drainage` / `R310_4_well_cover`, billed in `[window_wells]`. A window in bare
+  concrete takes a cast-in buck, wrap and pan (`resolve/concrete_window_buck.py`).
 - **A truss attic is reached by an `AtticAccess`** (decision #169, `model/attic_access.py`):
   under a trussed roof over the top storey, `code.R807_1_attic_access` counts no stair, only a
   ceiling hatch clear of every chord; `code.R402_2_4_attic_access` grades its lid against the

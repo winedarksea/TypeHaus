@@ -18,6 +18,7 @@ import math
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.grounding_plan import emit_site as emit_site_grounding
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.plan_window_wells import emit_site_window_wells
 from typehaus.emit.draw.scene import (
     Polyline,
     Scene,
@@ -48,6 +49,7 @@ def build_site_plan(model: ResolvedModel, metrics: BlockMetrics | None = None) -
     _emit_contours(builder, site)  # survey topo basemap, drawn under everything else
     _emit_roofs_or_wall_footprints(builder, model)
     _emit_foundation_and_post_supports(builder, model)
+    emit_site_window_wells(builder, model)
     _emit_flatwork(builder, model)
     _emit_drainage_overlay(builder, model)
     emit_site_planting(builder, model)

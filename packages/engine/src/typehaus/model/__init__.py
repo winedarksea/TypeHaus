@@ -279,7 +279,6 @@ from typehaus.model.site import (
     StreetFrontage,
     SubgradeModulus,
     UtilityLine,
-    WindowWell,
     load_basemap_geojson,
 )
 from typehaus.model.slab_fall import DrainDish, SlabFall
@@ -380,6 +379,13 @@ from typehaus.model.views import (
 )
 from typehaus.model.wall_mount import WallMountSpec
 from typehaus.model.window_install import WindowInstallFastening
+from typehaus.model.window_well import (
+    WellConstructionRow,
+    WellCoverRow,
+    WellLadderRow,
+    WindowWell,
+    WindowWellStandard,
+)
 from typehaus.quantities import (
     Angle,
     Area,
@@ -544,7 +550,7 @@ __all__ = [
     "MonthlyNormal", "SubgradeModulus", "SoilBasis", "SoilParameters", "ConcreteServiceTemperature",
     "SetbackSpec",
     "SpotElevation", "ImperviousSurface",
-    "WindowWell",
+    "WindowWell", "WindowWellStandard", "WellConstructionRow", "WellCoverRow", "WellLadderRow",
     "UtilityLine",
     "Easement", "ErosionControl", "StreetFrontage", "Benchmark",
     "Contour", "Basemap",

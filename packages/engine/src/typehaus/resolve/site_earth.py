@@ -70,6 +70,10 @@ def earth_plane_void_rings(model: ResolvedModel) -> list[Ring]:
     enclosure = dug_outline(model)
     if enclosure is not None and not enclosure.is_empty:
         footprints.append(enclosure)
+    for well in getattr(model, "window_wells", ()):  # an escape well is open to the sky
+        polygon = Polygon(well.outer_ring)
+        if polygon.is_valid and polygon.area > 0.0:
+            footprints.append(polygon)
     if not footprints:
         return []
     merged = union_all(footprints)

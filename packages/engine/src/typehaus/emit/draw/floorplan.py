@@ -45,6 +45,7 @@ from typehaus.emit.draw.plan_voids import (
     emit_floor_opening_notes,
     emit_floor_opening_rings,
 )
+from typehaus.emit.draw.plan_window_wells import emit_window_wells
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder, Symbol, Text
 from typehaus.emit.draw.stair_symbol import emit_stairs
 from typehaus.emit.draw.typography import TEXT_PT
@@ -82,6 +83,7 @@ def build_floorplan(model: ResolvedModel, storey: str, *,
         emit_wall(b, wall)
     slab_boxes = _emit_slabs(b, model, storey, dimension_scale)
     _emit_grade_beams(b, model, storey)
+    emit_window_wells(b, model, storey)
     mark_boxes = _emit_openings(b, model, {w.tag for w in walls}, storey)
     # The floor opening's RING before the stair and its NOTE after, for two different
     # reasons. The ring seeds the stair symbol's segment ledger — a well's own edge is the

@@ -1,0 +1,74 @@
+"""The resolved escape well (decision #172): geometry, verdict inputs and quantities.
+
+Billed by ``takeoff/window_wells.py`` and graded by ``checks/code/mn_residential/
+window_well.py`` off this record; its solids only draw.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from typehaus.resolve.model import Ring
+
+
+@dataclass(frozen=True)
+class ResolvedWindowWell:
+    uid: str
+    tag: str
+    storey: str
+    opening_tag: str
+    wall_tag: str
+    construction: str
+    drain: str
+    #: Net clear plan at the narrowest course, and the outermost footprint at the rim.
+    inner_ring: Ring
+    outer_ring: Ring
+    width_m: float
+    projection_m: float
+    area_m2: float
+    grade_m: float
+    rim_z_m: float
+    floor_z_m: float
+    bottom_z_m: float
+    sill_z_m: float
+    #: Well centre less the opening centre, along the wall; the gap to the finish face.
+    centre_offset_m: float
+    face_gap_m: float
+    #: The rough opening's width inside the well's net clear width.
+    covers_opening: bool
+    #: The casement sash's 90-degree sweep and whether the net clear holds it (None: no casement).
+    swing_ring: Ring | None = None
+    swing_clear: bool | None = None
+    sash_m: float = 0.0
+    product_ref: str | None = None
+    courses: int = 0
+    units: int = 0
+    cap_product_ref: str | None = None
+    caps: int = 0
+    steel_size_m: tuple[float, float, float] | None = None
+    anchor_ref: str | None = None
+    anchors: int = 0
+    bed_m3: float = 0.0
+    base_m3: float = 0.0
+    drain_column_m3: float = 0.0
+    fabric_m2: float = 0.0
+    #: Dug for the well alone (0 inside a house Excavation, whose fill it displaces instead).
+    over_dig_m3: float = 0.0
+    displaced_m3: float = 0.0
+    bed_tag: str | None = None
+    drain_tile: bool = False
+    tile_discharge: str | None = None
+    cover_product_ref: str | None = None
+    cover_releasable: bool | None = None
+    cover_area_m2: float = 0.0
+    ladder_product_ref: str | None = None
+    ladder_rungs: int = 0
+    ladder_rung_width_m: float = 0.0
+    ladder_spacing_m: float = 0.0
+    ladder_projection_m: float = 0.0
+    ladder_encroachment_m: float = 0.0
+
+    @property
+    def depth_m(self) -> float:
+        """Rim to floor: R310.2.3.1's depth."""
+        return self.rim_z_m - self.floor_z_m

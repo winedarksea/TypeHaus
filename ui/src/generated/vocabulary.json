@@ -263,11 +263,13 @@
     "movement_joint": 7561556,
     "newel": 10054466,
     "oak_bookcase": 13217932,
+    "opening_buck": 9207905,
     "opening_flashing_membrane": 4989215,
     "opening_frame": 11765071,
     "opening_head_flashing": 1316634,
     "opening_lining": 15592419,
     "opening_sill_pan": 4989215,
+    "opening_termination_bar": 11909823,
     "outlooker": 12094556,
     "overhead_door": 3816768,
     "pad": 8422021,
@@ -358,7 +360,13 @@
     "water_hammer_arrestor": 10396584,
     "winder": 11699540,
     "window_return": 15592419,
-    "window_trim": 1842980
+    "window_trim": 1842980,
+    "window_well_cap": 11709862,
+    "window_well_cover": 13424347,
+    "window_well_drain_column": 10393996,
+    "window_well_ladder": 11054512,
+    "window_well_stone": 10393996,
+    "window_well_wall": 11051932
   },
   "recordFamilyTrades": {
     "baseboard": [
@@ -507,11 +515,13 @@
     "movement_joint": 7561556,
     "newel": 10054466,
     "oak_bookcase": 13217932,
+    "opening_buck": 9207905,
     "opening_flashing_membrane": 4989215,
     "opening_frame": 11765071,
     "opening_head_flashing": 1316634,
     "opening_lining": 15592419,
     "opening_sill_pan": 4989215,
+    "opening_termination_bar": 11909823,
     "outlooker": 12094556,
     "overhead_door": 3816768,
     "pad": 8422021,
@@ -602,7 +612,13 @@
     "water_hammer_arrestor": 10396584,
     "winder": 11699540,
     "window_return": 15592419,
-    "window_trim": 1842980
+    "window_trim": 1842980,
+    "window_well_cap": 11709862,
+    "window_well_cover": 13424347,
+    "window_well_drain_column": 10393996,
+    "window_well_ladder": 11054512,
+    "window_well_stone": 10393996,
+    "window_well_wall": 11051932
   },
   "solidTradeFallback": "concrete",
   "solidTradeSets": {
@@ -784,6 +800,9 @@
     "movement_joint": [
       "masonry"
     ],
+    "opening_buck": [
+      "openings"
+    ],
     "opening_flashing_membrane": [
       "openings"
     ],
@@ -794,6 +813,9 @@
       "drywall"
     ],
     "opening_sill_pan": [
+      "openings"
+    ],
+    "opening_termination_bar": [
       "openings"
     ],
     "pad": [
@@ -957,6 +979,28 @@
     ],
     "window_return": [
       "drywall"
+    ],
+    "window_well_cap": [
+      "earth",
+      "landscaping"
+    ],
+    "window_well_cover": [
+      "earth"
+    ],
+    "window_well_drain_column": [
+      "earth",
+      "drainage"
+    ],
+    "window_well_ladder": [
+      "earth"
+    ],
+    "window_well_stone": [
+      "earth",
+      "drainage"
+    ],
+    "window_well_wall": [
+      "earth",
+      "landscaping"
     ]
   },
   "solidTrades": {
@@ -1019,10 +1063,12 @@
     "mount_block": "siding",
     "mount_strut": "electrical",
     "movement_joint": "masonry",
+    "opening_buck": "openings",
     "opening_flashing_membrane": "openings",
     "opening_head_flashing": "siding",
     "opening_lining": "drywall",
     "opening_sill_pan": "openings",
+    "opening_termination_bar": "openings",
     "pad": "concrete",
     "panel_strap": "roofing",
     "passage_return": "drywall",
@@ -1076,7 +1122,13 @@
     "wall_plate": "electrical",
     "wall_sleeve": "siding",
     "water_hammer_arrestor": "plumbing",
-    "window_return": "drywall"
+    "window_return": "drywall",
+    "window_well_cap": "earth",
+    "window_well_cover": "earth",
+    "window_well_drain_column": "earth",
+    "window_well_ladder": "earth",
+    "window_well_stone": "earth",
+    "window_well_wall": "earth"
   },
   "tradeGroups": [
     {

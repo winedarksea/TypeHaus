@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from typehaus.model.project import Project
 from typehaus.model.types import WindowType
 from typehaus.quantities import inch
+from typehaus.resolve.concrete_window_buck import concrete_buck_solids, fallback_frame
 from typehaus.resolve.flashing_config import FLASHING, FlashingConfig
 from typehaus.resolve.flashing_solids import flashing_solid
 from typehaus.resolve.framing.truss_common import BUCK_THICKNESS_IN
@@ -129,7 +130,6 @@ def opening_flashing_frame(model: ResolvedModel, wall: ResolvedWall, opening=Non
 def resolve_window_seats(model: ResolvedModel, cfg: FlashingConfig = FLASHING) -> None:
     """Seat every flashed window before anything reads its product frame (returns, stool)."""
     from typehaus.resolve.cladding_trim.openings import is_profiled_metal_wall
-    from typehaus.resolve.veneer_window_frame import veneer_backed_frame
 
     walls = {wall.tag: wall for wall in model.walls}
     seated = []
@@ -138,9 +138,8 @@ def resolve_window_seats(model: ResolvedModel, cfg: FlashingConfig = FLASHING) -
         frame = opening_flashing_frame(model, wall) if opening.kind == "window" else None
         mount = frame_mount(frame, frame is not None and is_profiled_metal_wall(model, wall))
         if frame is None and opening.kind == "window":
-            # A hand-flashed unit bucked through foam behind a separate veneer's reveal.
-            frame = veneer_backed_frame(model, wall, opening)
-            mount = "veneer" if frame is not None else None
+            # Bucked through foam behind a separate veneer, or cast into bare concrete.
+            frame, mount = fallback_frame(model, wall, opening)
         product = next((t for t in model.plan.library.window_types
                         if t.tag == opening.type_ref), None) if frame is not None else None
         seat = window_seat(opening, frame, cfg, product, metal_trim=mount == "metal_trim") \
@@ -172,7 +171,8 @@ def resolve_opening_flashing(model: ResolvedModel, cfg: FlashingConfig = FLASHIN
             continue
         wall = walls[opening.host_wall]
         frame = opening_flashing_frame(model, wall, opening)
-        if frame is None:
+        if frame is None:  # a window in bare concrete takes its own buck and wrap (#172)
+            model.solids.extend(concrete_buck_solids(model, wall, opening, cfg))
             continue
         placement = opening.doorway.exterior_placement if opening.doorway else None
         catalog = placement and placement.specification.catalog_installation

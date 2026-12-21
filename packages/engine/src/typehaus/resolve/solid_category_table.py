@@ -129,6 +129,9 @@ ROWS: tuple[C, ...] = (
       elevation_family="trim", finish_group="accessory", billed_elsewhere=True),
     _trim("opening_sill_pan", "openings", elevation=None),
     _trim("opening_flashing_membrane", "openings", elevation=None),
+    # A concrete-wall window's cast-in buck and head bar (resolve/concrete_window_buck.py).
+    _trim("opening_buck", "openings", ifc="IfcMember", elevation=None),
+    _trim("opening_termination_bar", "openings", elevation=None),
     C("ridge_cap", trade="roofing", ifc_class=_FOOTING, finish_group="accessory"),
     _trim("snow_guard", "roofing", ifc=_ACC),
     # A 3" clip is a dot at 1/4"=1'-0": real, visible, and not drawn in elevation.
@@ -174,6 +177,16 @@ ROWS: tuple[C, ...] = (
       ifc_object_type="BACKFILL", billed_elsewhere=True),
     C("backfill_cap", trade="earth", ifc_class=_GEO, ifc_predefined="USERDEFINED",
       ifc_object_type="BACKFILL_CAP", billed_elsewhere=True),
+    # A below-grade escape well (resolve/window_wells.py, #172): billed in [window_wells].
+    *(C(name, trade="earth", also_trades=("landscaping",), ifc_class="IfcBuildingElementProxy",
+        ifc_predefined="USERDEFINED", ifc_object_type=name.upper(), elevation_family="body",
+        finish_group="element", billed_elsewhere=True, collision=_HARD)
+      for name in ("window_well_wall", "window_well_cap")),
+    *(C(name, trade="earth", also_trades=("drainage",), ifc_class=_GEO,
+        ifc_predefined="USERDEFINED", ifc_object_type=name.upper(), billed_elsewhere=True)
+      for name in ("window_well_stone", "window_well_drain_column")),
+    _trim("window_well_cover", "earth", elevation="body"),
+    _trim("window_well_ladder", "earth", ifc=_ACC, elevation=None),
     # A slab's drawn base course: re-filed by its layer's material, as the takeoff bills it.
     C("sub_slab", trade="earth", ifc_class=_FOOTING, finish_group="element",
       material_refile="layer"),

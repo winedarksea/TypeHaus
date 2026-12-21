@@ -31,6 +31,7 @@ SECTION_LABELS: dict[str, str] = {
     "shelving": "Purchased shelving", "stair_treads": "Stair treads and landings",
     "openings": "Windows and doors", "footing_bedding": "Footing bedding",
     "excavation": "Excavation and backfill",
+    "window_wells": "Escape wells and window bucks",
     "pipe_runs": "Pipe", "pipe_fittings": "Pipe fittings", "ducts": "Ducts",
     "duct_fittings": "Duct fittings", "duct_insulation": "Duct insulation",
     "duct_parts": "Duct parts", "duct_supports": "Duct hangers", "duct_sealing": "Duct sealing",
@@ -429,6 +430,8 @@ def _label(section: str, bare: str, row: Mapping[str, Any], labels: LabelIndex) 
         return f"{kind}{size} — {labels.material(g('product'))}" if g("product") else kind
     if section == "footing_bedding":
         return f"Footing bedding — {g('aggregate')}" if g("aggregate") else None
+    if section == "window_wells":
+        return f"{str(g('item')).capitalize()}" + (f" — {g('basis')}" if g("basis") else "")
     if section == "excavation":
         what = bare.replace("-", " ").capitalize()
         return f"{what} — {g('aggregate') or g('basis')}"

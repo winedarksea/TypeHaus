@@ -738,6 +738,8 @@ def test_the_bom_is_json_and_its_section_keys_are_the_uis_contract(bom):
         "construction_returns", "hardware", "footing_bedding",
         # The over-dig and wall drain columns (takeoff/excavation.py).
         "excavation",
+        # Escape wells and concrete-wall window bucks (decision #172).
+        "window_wells",
         # The sill seal under the bearing plates: its own section because
         # `construction_returns` reconciles 1:1 with the resolved returns.
         "sill_gaskets",

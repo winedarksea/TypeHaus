@@ -270,6 +270,15 @@ _BASE_ROWS: tuple[Material, ...] = (
         source="S-5! S-5-N manufacturer product sheet: included 300-series stainless hardware; "
                "appearance only, thermal and strength properties unset",
     ),
+    # A corrugated window-well liner and a bolt-on well ladder (decision #172).
+    Material(
+        tag="galvanized-steel",
+        name="Galvanized sheet steel (G90), corrugated or formed",
+        hatch="metal",
+        color="#a9adb1",
+        source="ASTM A653 G90 galvanized sheet, as a corrugated egress-well liner (e.g. Shape "
+               "Products SPE4236-48MILL, 18 ga); appearance only, thermal properties unset",
+    ),
     Material(
         tag="aluminum-extrusion",
         name="Extruded aluminium glazing bar / channel",

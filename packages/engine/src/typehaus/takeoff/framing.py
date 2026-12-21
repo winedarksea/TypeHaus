@@ -389,7 +389,8 @@ def volume_billed_solids(model: ResolvedModel):
         # A second volume row could otherwise accept an unrelated bare-category rate.
         if solid.category in {"fireblock", "window_return", "passage_return",
                               "tub_insulation_return", "bug_screen", "sill_plate", "sill_gasket",
-                              "grounding_electrode", "grounding_conductor"}:
+                              "grounding_electrode", "grounding_conductor"} \
+                or solid.category.startswith("window_well_"):  # [window_wells]
             continue
         # A derived connector marker is a MARKER: the part it stands for is billed by
         # part number in ``takeoff/hardware.py``, off the joint, never off this box. Without

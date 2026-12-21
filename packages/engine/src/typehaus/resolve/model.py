@@ -1892,6 +1892,8 @@ class ResolvedModel:
     # Metal-wall crossings and exterior mounts (→ resolve/wall_penetrations.py, #142).
     wall_penetrations: list[Any] = field(default_factory=list)
     mount_blocks: list[Any] = field(default_factory=list)
+    # Below-grade escape wells (→ resolve/window_wells.py, #172).
+    window_wells: list[Any] = field(default_factory=list)
     solar_panels: list[ResolvedSolarPanel] = field(default_factory=list)
     footing_beddings: list[ResolvedFootingBedding] = field(default_factory=list)
     # Pour slab uid -> (authored outline, authored voids, voids after the clip): the floor a

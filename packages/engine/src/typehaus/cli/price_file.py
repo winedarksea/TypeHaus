@@ -48,6 +48,8 @@ _SECTIONS = ("framing", "sheet_goods", "hardware", "concrete", "site", "solids",
              "footing_bedding",
              # The over-dig and wall drain columns by the yard; fabric by the SF.
              "excavation",
+             # Escape wells and window bucks, keyed on the item (#172).
+             "window_wells",
              "pipe_runs", "pipe_fittings", "ducts",
              # Duct elbows by the piece and duct wrap by the foot — the air-side mirrors of
              # pipe_fittings/pipe_insulation.
@@ -193,6 +195,7 @@ ALTERNATE_UNITS: dict[str, dict[str, str]] = {
     "light_run_materials": {"EA": "quantity"},
     "roofing": {"LF": "quantity", "EA": "quantity"},
     "excavation": {"SF": "quantity"},
+    "window_wells": {"cy": "quantity", "SF": "quantity", "LF": "quantity"},
     # Rod and strut are stock by the foot; a lag is a piece.
     "equipment_hangers": {"LF": "length_ft"},
 }
@@ -363,6 +366,7 @@ class Prices:
     # closure, tape or sealant bead.
     cladding_trim: Mapping[str, PriceRange] = field(default_factory=dict)
     wall_penetrations: Mapping[str, PriceRange] = field(default_factory=dict)
+    window_wells: Mapping[str, PriceRange] = field(default_factory=dict)
     column_trim: Mapping[str, PriceRange] = field(default_factory=dict)
     bug_screens: Mapping[str, PriceRange] = field(default_factory=dict)
     # Self-adhered framing-top membrane by the lineal foot, keyed on the catalog material tag

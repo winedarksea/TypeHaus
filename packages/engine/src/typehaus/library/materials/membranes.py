@@ -292,6 +292,17 @@ MATERIALS: tuple[Material, ...] = (
             "resistance only."
         ),
     ),
+    # A concrete-wall window's buck wrap (resolve/concrete_window_buck.py, decision #172):
+    # lapped from the buck face onto the foundation waterproofing.
+    Material(
+        tag="self-adhered-flashing",
+        name="Self-adhered butyl/rubberized-asphalt opening flashing tape",
+        r_per_inch=0.0,
+        hatch="membrane",
+        color="#2f2f33",
+        source="Product class: self-adhered flashing to ASTM D1970 / AAMA 711 (e.g. Grace "
+               "Vycor Plus, Protecto Wrap BT20XL); compatible with asphalt waterproofing",
+    ),
     # The annulus seal where a run passes a fireblock (IRC R302.11 item 4). Billed by the
     # lineal foot of penetration perimeter (``takeoff/fireblocking.py``).
     Material(

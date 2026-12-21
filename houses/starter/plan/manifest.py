@@ -20,6 +20,7 @@ from typehaus.library import (
     STARTER_FURNITURE_PRODUCTS,
     STARTER_FURNITURE_TYPES,
     WINDOW_TYPES_16_INCH_MODULE,
+    WINDOW_WELL_PRODUCTS,
 )
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 
@@ -27,7 +28,7 @@ from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts
                   electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
                   lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
-from plan import earthwork
+from plan import earthwork, window_wells
 from plan.storeys import basement, garage, garage_foundation, main, upper
 
 format_version = 1
@@ -62,7 +63,8 @@ _library = Library(
     furniture_types=tuple(STARTER_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
               *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
-              *attic_access.ATTIC_HATCH_PRODUCTS, *siding_selection.SIDING_PRODUCTS),
+              *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS,
+              *siding_selection.SIDING_PRODUCTS),
     fixture_types=mep_types.FIXTURE_TYPES,
     appliance_types=mep_types.APPLIANCE_TYPES,
     equipment_types=mep_types.EQUIPMENT_TYPES,
@@ -114,7 +116,7 @@ PLAN = (
         "basement",
         [*basement.NODES, *basement.WALLS, *basement.FOOTINGS,
          *garage_foundation.NODES, *garage_foundation.WALLS, *garage_foundation.FOOTINGS, *earthwork.EXCAVATION, *basement.BEDDINGS, *basement.SLABS,
-         *basement.OPENINGS, *basement.WELLS,
+         *basement.OPENINGS, *basement.WELLS, *window_wells.WINDOW_WELL_STANDARD,
          *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS,
          *_on(PLUMBING_ON, mep.SUMP, mep.SUMP_DISCHARGE, mep.RISER, plumbing.DRAINS_BASEMENT,
               plumbing.SLEEVES_BASEMENT, plumbing.CLEANOUTS_BASEMENT, supply.PIPE_INSULATION,

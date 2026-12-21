@@ -116,6 +116,12 @@ from typehaus.library.placeables import (
     STARTER_FURNITURE_TYPES,
 )
 from typehaus.library.railings import ALL_RAILING_TYPES, RAILING_PRODUCTS
+from typehaus.library.window_wells import (
+    WINDOW_WELL_COVER,
+    WINDOW_WELL_LADDER,
+    WINDOW_WELL_PRODUCTS,
+    WINDOW_WELL_ROWS,
+)
 from typehaus.library.windows import WINDOW_TYPES_16_INCH_MODULE
 
 __all__ = [
@@ -216,6 +222,7 @@ __all__ = [
     "ALL_RAILING_TYPES",
     "RAILING_PRODUCTS",
     "WINDOW_TYPES_16_INCH_MODULE",
+    "WINDOW_WELL_ROWS", "WINDOW_WELL_COVER", "WINDOW_WELL_LADDER", "WINDOW_WELL_PRODUCTS",
     "ALL_ELECTRICAL_DEVICE_TYPES",
     "ALL_REGISTER_TYPES",
     "ALL_DUCT_PRODUCT_TYPES",

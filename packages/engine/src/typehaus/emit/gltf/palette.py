@@ -293,6 +293,16 @@ _PALETTE: dict[str, tuple[float, float, float, float]] = {
     "drain_column": (0.62, 0.60, 0.55, 1.0),
     "backfill_native": (0.45, 0.35, 0.25, 1.0),
     "backfill_cap": (0.33, 0.25, 0.18, 1.0),
+    # An escape well (#172): block reads its material; stone as the drain column; the cover
+    # a clear grey; the ladder galvanized; a concrete window's buck treated wood.
+    "window_well_wall": (0.66, 0.64, 0.61, 1.0),
+    "window_well_cap": (0.70, 0.68, 0.65, 1.0),
+    "window_well_stone": (0.62, 0.60, 0.55, 1.0),
+    "window_well_drain_column": (0.62, 0.60, 0.55, 1.0),
+    "window_well_cover": (0.80, 0.84, 0.86, 0.45),
+    "window_well_ladder": (0.66, 0.68, 0.69, 1.0),
+    "opening_buck": (0.55, 0.50, 0.38, 1.0),
+    "opening_termination_bar": (0.71, 0.73, 0.75, 1.0),
     "ridge_closure": (0.85, 0.86, 0.87, 1.0),
     "roof_panel_hem": (0.85, 0.86, 0.87, 1.0),
     "ridge_cap": (0.85, 0.86, 0.87, 1.0),  # vented standing-seam ridge cap

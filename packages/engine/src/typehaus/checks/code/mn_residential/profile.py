@@ -174,7 +174,9 @@ MN_2020 = JurisdictionProfile(
         # route to grade (stair, or a ladder on R310.3.2.1's rung rules): `egress_route.py`.
         PermitItemSpec("Emergency escape and rescue openings",
                        ("code.R310_egress", "code.R310_1_storey_egress",
-                        "code.R310_2_3_window_well"), ("IRC R310", "IRC R310.3.2.1"),
+                        "code.R310_2_3_window_well", "code.R310_2_3_1_well_ladder",
+                        "code.R310_2_3_2_well_drainage", "code.R310_4_well_cover"),
+                       ("IRC R310", "IRC R310.3.2.1"),
                        blocking=False),
         # R311.1: which door is the egress door is a designation (``Door.egress``), and the
         # R311.2 line below grades only that door.

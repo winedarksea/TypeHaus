@@ -97,6 +97,7 @@ from typehaus.takeoff.track_lighting import track_lighting_materials
 from typehaus.takeoff.trim_paint import trim_paint_rows
 from typehaus.takeoff.wall_penetrations import wall_penetration_takeoff
 from typehaus.takeoff.wall_structure import wall_structure_takeoff
+from typehaus.takeoff.window_wells import window_well_takeoff
 from typehaus.takeoff.wood_surfaces import wood_surfaces_takeoff
 
 
@@ -205,6 +206,8 @@ def bill_of_materials(
         "footing_bedding": footing_bedding_takeoff(model),
         # The over-dig and the wall drain columns: cut, haul, backfill, cap, stone, fabric.
         "excavation": excavation_takeoff(model),
+        # Escape wells and concrete-wall window bucks (#172).
+        "window_wells": window_well_takeoff(model),
         # Stormwater by the foot and the piece — gutter and leader were billed only as
         # cubic feet of aluminium, which is not how either is bought.
         "drainage": drainage_takeoff(model),

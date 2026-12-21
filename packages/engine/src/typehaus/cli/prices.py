@@ -101,6 +101,7 @@ ESTIMATE_PLANS = (
     ("footing_bedding", "footing_bedding", "aggregate", "volume_cubic_yards", "cy"),
     # One section over two units, as light_run_materials: the fabric row is SF.
     ("excavation", "excavation", "item", "quantity", "cy"),
+    ("window_wells", "window_wells", "item", "quantity", "ea"),
     ("pipe_runs", "pipe_runs", "system", "length_ft", "LF"),
     ("pipe_fittings", "pipe_fittings", "fitting", "count", "ea"),
     ("ducts", "ducts", "system", "length_ft", "LF"),

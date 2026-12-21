@@ -293,6 +293,8 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
                         "equipment_hangers",
                         # Metal-wall penetrations and mounts (#142).
                         "wall_penetrations",
+                        # Escape wells and window bucks (#172).
+                        "window_wells",
                         # A round column's reveal bead and bed (Post.top).
                         "column_trim",
                         # The species-wood rollup (hardwood pass).
@@ -315,11 +317,12 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
                         "wall_structure"}
     # These sections may be empty for this design: no outdoor pipe run needs freeze cable;
     # no shelf uses separate-purchase procurement; and glazing panels/trims are optional
-    # take-off families for other houses; catlin's roofs are metal (no shingles). Keep the
+    # take-off families for other houses; catlin's roofs are metal (no shingles) and it has no
+    # escape well or concrete-wall window. Keep the
     # sections in the contract because a house that does use them still needs the order line.
     empty = {name for name, section in bom.items() if not section}
     assert empty <= {"freeze_protection", "glazing_panels", "glazing_trim", "roofing",
-                     "shelving"}, \
+                     "shelving", "window_wells"}, \
         f"BOM section(s) came back empty: {sorted(empty)}"
     # The framing section still reconciles 1:1 with the resolved members, less the panel
     # members that bill by the sheet in `sheet_goods` instead — and less the stair treads
@@ -432,6 +435,7 @@ _BOM_COVERAGE: dict[str, tuple[str, ...]] = {
     "equipment_hangers": ("equipment_hangers",),
     "wall_penetrations": ("wall_penetrations",),
     "mount_blocks": ("wall_penetrations",),
+    "window_wells": ("window_wells",),
     "conduits": ("conduit", "conduit_fittings", "conductors"),
     "device_boxes": ("electrical_boxes",),
     "electrical_labels": ("electrical_labels",),

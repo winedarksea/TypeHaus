@@ -135,8 +135,10 @@ STAIRS = [
           bearing_refs=("W-B-STR-S", "W-B-STR-N")),
 ]
 
-# R310.1 reaches every basement in MN. A 30x36 casement, sill 44" off the slab, in a 48" x
-# 36" drained well whose floor is 43 3/8" under grade, so it needs no ladder (R310.2.3.1).
+# R310.1 reaches every basement in MN. A 30x36 casement, its sill 44" off the wall base (the
+# footing top), 40" off the slab. Its well is derived (decision 172, plan/window_wells.py):
+# block courses from 16" under the sill, rim ~2 1/2" over the local grade, 42" deep, so no
+# ladder (R310.2.3.1). Its stone drains down the wall face to the footing tile.
 OPENINGS = [
     Window(uid="98T3JVMPZ0", tag="WIN-B-EGRESS", host="W-B-N", type_ref="WT-3036",
            position=from_node("N-B-3", inch(72)), sill_height=inch(44)),
@@ -144,9 +146,7 @@ OPENINGS = [
 
 WELLS = [
     WindowWell(uid="7FKA7GA80D", tag="WW-B-EGRESS", serves_opening="WIN-B-EGRESS",
-               outline=(pt(ft(28), inch(312.5)), pt(ft(32), inch(312.5)),
-                        pt(ft(32), inch(348.5)), pt(ft(28), inch(348.5))),
-               floor_elevation=inch(-67.375), drained=True),
+               drain="stone_to_footing_drain"),
 ]
 
 ROOMS = [

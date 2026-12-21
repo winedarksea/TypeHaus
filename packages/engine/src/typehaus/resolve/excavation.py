@@ -46,7 +46,8 @@ _POCKETS = frozenset({"sump", "french_drain"})
 _OBSTACLES = frozenset({"sub_slab", "beam", "column", "pad", "footing", COLUMN,
                         "planting_fill", "planting_soil", "drywell", "sump", "thermal_break",
                         "rain_garden_media", "rain_garden_stone", "french_drain",
-                        "drain_tile"})  # the bed ring pokes 2" past the stone outline
+                        # the bed ring pokes 2" past the stone outline
+                        "drain_tile", "window_well_drain_column"})
 _INSIDE = 0.9
 
 
@@ -164,6 +165,11 @@ def _resolve(model: ResolvedModel, exc: Excavation, storey: str, outline: Any) -
         ring = [p for layer in wall.layers for p in layer.polygon]
         if near(wall.z0_m, wall.z1_m, ring) and (body := wall_body(wall)) is not None:
             obstacles.append((body, wall.z0_m, wall.z1_m))
+    for well in model.window_wells:  # the well and the air inside it displace fill (#172)
+        if (p := polygon_of(well.outer_ring)) is not None:
+            low = min((s.z0_m for s in model.solids if s.host_ref == well.tag
+                       and s.category != "window_well_drain_column"), default=well.bottom_z_m)
+            obstacles.append((p, low, well.rim_z_m))
     floor = min([floor] + [z for _p, z in interiors])
     grouped: dict[tuple[float, float], list[Any]] = {}
     for polygon, a, b in obstacles:  # one union per shared z range, not per slice

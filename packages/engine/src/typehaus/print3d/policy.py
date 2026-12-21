@@ -39,7 +39,9 @@ KIND_POLICY: dict[str, Treatment] = {
     **dict.fromkeys(("plant", "earth", "backfill_native", "backfill_cap", "footing", "sub_slab",
                      "drain_tile", "french_drain", "drywell", "area_drain", "area_drain_riser",
                      "sump", "rain_garden_media", "rain_garden_stone", "planting_soil",
-                     "planting_fill", "leader_extension", "drain_column", "site"), _X),
+                     "planting_fill", "leader_extension", "drain_column", "site",
+                     "window_well_wall", "window_well_cap", "window_well_stone",
+                     "window_well_drain_column", "window_well_cover", "window_well_ladder"), _X),
     # A downspout stands off the wall on brackets nobody models: printed, it floats.
     "downspout": _X,
     # Structure detail.
@@ -64,7 +66,7 @@ KIND_POLICY: dict[str, Treatment] = {
                      "luminaire_suspended"), _X),
     # Envelope accessories, glazing and leaves (openings print as clean holes).
     **dict.fromkeys(("flashing", "opening_flashing_membrane", "opening_head_flashing",
-                     "opening_sill_pan", "bug_screen",
+                     "opening_sill_pan", "opening_buck", "opening_termination_bar", "bug_screen",
                      "seam_clamp", "snow_guard", "movement_joint", "sealant_joint", "thermal_break",
                      "insulation", "tub_batt", "tub_insulation_return", "tub_mortar_bed",
                      "fireblock", "opening"), _X),

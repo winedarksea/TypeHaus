@@ -496,3 +496,27 @@ rated label is authored.
   meets the thresholds 1/2" low and falls 1/16"/ft to the street.
 - **Not graded:** the overhead-door 2-ply 11 7/8" LVL headers (no published row found), the
   lower-roof drift (ASCE 7-16 §7.7) as a truss-order row, R506.2.1 fill under the slab.
+
+
+## 18. Basement escape well (decision 172, 2026-12-20)
+- **Opening.** WIN-B-EGRESS, WT-3036 casement, sill 44" off W-B-N's base (the footing top,
+  -9'-1 3/8"): -5'-5 3/8", 40" over the slab. R310.2.1 measures from the floor, so the check
+  now adds the wall base's offset to the storey datum (-4").
+- **Derivation** (plan/window_wells.py, `resolve/window_wells.py`). Floor = sill - 4" =
+  -5'-9 3/8"; 12" washed stone under it, bottom -6'-9 3/8"; 4" #57 pad under the first course.
+  Local grade -2'-6" (grade station 3, 16',35'). 13 x 4" courses + 2" cap from the bed bottom:
+  rim -2'-3 3/8", 2 5/8" over grade (3" over grade asks a 14th course and a 46" well, so the
+  standard sets 2"). Depth rim to floor 42": no ladder (R310.2.3.1).
+- **Plan.** Width RO 30" + 2 x 6" = 42", up to the half-block module (5 7/8"): 47"; projection
+  36"; 11.8 sf net clear at the bottom course (each course steps 1/2" back). The 24" sash
+  (30" frame less two 75 mm schematic frames) opens to 90° inside the 36".
+- **Block count.** Course k centreline (47 + k + 6.75) + 2 x (36 + k/2 + 3.375) over 11.75":
+  12 to 14 a course, 166 units, 14 caps.
+- **Water.** No pipe into the tile (it runs to the sealed SM-RADON). A 12" stone column down
+  the wall face from the pad to FT-B-N's top reaches FB-B-N's tile (R310.2.3.2 PASS without a
+  standpipe); clear polycarbonate cover, releasable from inside (R310.4); fabric on soil sides.
+- **Window.** Cast-in treated 2x buck (its inner face is the RO), self-adhered wrap onto the
+  waterproofing, sloped pan with back dam, termination bar over the head where the dimple
+  board is cut (`resolve/concrete_window_buck.py`); the flashing advisory closes.
+- **Earth.** The well stands inside EX-HOUSE's cut: its footprint and the air in it come off the
+  backfill (no separate over-dig billed).

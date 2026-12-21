@@ -65,7 +65,8 @@ def _net_clear_dimensions_m(opening, window_type=None) -> tuple[float, float] | 
     return dimensions[0], dimensions[1]
 
 
-def _meets_r310_2_1(opening, *, grade_floor: bool, window_type=None) -> bool:
+def _meets_r310_2_1(opening, *, grade_floor: bool, window_type=None,
+                    floor_offset_m: float = 0.0) -> bool:
     """Does this opening satisfy the R310.2.1 net-clear dimensions?
 
     Published exact openings override nominal dimensions; custom-size formulas deduct
@@ -77,7 +78,8 @@ def _meets_r310_2_1(opening, *, grade_floor: bool, window_type=None) -> bool:
         return False
     width_m, height_m = dimensions
     seat = getattr(opening, "window_seat", None)
-    sill_m = opening.sill_m + (seat.sill_rise_m if seat is not None else 0.0)
+    # ``floor_offset_m``: the wall base above the floor (a foundation wall stands on its footing).
+    sill_m = opening.sill_m + (seat.sill_rise_m if seat is not None else 0.0) + floor_offset_m
     area_sf = width_m * height_m * 10.7639
     minimum = 5.0 if grade_floor else _MIN_EGRESS_AREA_SF
     return (width_m >= _MIN_EGRESS_WIDTH.meters
@@ -191,7 +193,8 @@ def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
                 continue
             if not opening.is_door:
                 if _meets_r310_2_1(opening, grade_floor=True,
-                                   window_type=_window_type(ctx, opening)):
+                                   window_type=_window_type(ctx, opening),
+                                   floor_offset_m=wall.base_ref_z_m - storey.elevation.meters):
                     found = opening
                     break
                 continue
@@ -531,14 +534,6 @@ def _landing_patch(ctx: CheckContext, wall, opening, rooms_by_storey):
     return patch if patch.is_valid and patch.area > 1e-9 else None
 
 
-# R310.2.3: a well serving a below-grade escape opening is at least 9 sf, and at least 36"
-# in both horizontal projection and width. Deeper than 44" it needs a fixed ladder or steps.
-_MIN_WELL_AREA_SF = 9.0
-_MIN_WELL_DIMENSION = inch(36)
-_MAX_WELL_DEPTH_WITHOUT_LADDER = inch(44)
-_MIN_WELL_LADDER_WIDTH = inch(12)
-
-
 def _required_escape_openings(ctx: CheckContext) -> list:
     """The openings this house *relies on* to satisfy R310.1 — nothing wider.
 
@@ -577,95 +572,10 @@ def _required_escape_openings(ctx: CheckContext) -> list:
             if not _wall_is_exterior(ctx, wall, rooms_by_storey):
                 continue
             if opening.is_door or _meets_r310_2_1(
-                    opening, grade_floor=True, window_type=_window_type(ctx, opening)):
+                    opening, grade_floor=True, window_type=_window_type(ctx, opening),
+                    floor_offset_m=wall.base_ref_z_m - storey.elevation.meters):
                 if opening.tag not in seen:
                     seen.add(opening.tag)
                     credited.append(opening)
                 break
     return credited
-
-
-@check(Tier.CODE, "code.R310_2_3_window_well")
-def window_well(ctx: CheckContext) -> list[Finding]:
-    """R310.2.3 — a below-grade escape opening has a well you can actually climb out of.
-
-    Applicability is the interesting half, and it is *not* "any opening big enough". The
-    subjects are the openings R310.1 makes this house depend on (``_required_escape_openings``
-    above); of those, a well is required exactly where the sill sits below the grade outside
-    it. A house whose escape openings are all above grade scope-passes, and one whose
-    below-grade escape opening has no well reports UNKNOWN rather than PASS, because the
-    absence of a well element is not evidence of an unobstructed opening.
-
-    A below-grade *door* — a walkout, which is how this basement escapes — is out of scope:
-    R310.2.3 sizes a window well, and the areaway in front of a door is R311.3's landing.
-    """
-    from typehaus.model.site import WindowWell
-
-    cid, code = "code.R310_2_3_window_well", "R310.2.3"
-    grade = ctx.plan.project.site.grade
-    if grade is None:
-        return [_unknown(cid, "the site states no average-grade datum, so no opening can be "
-                         "classified as below grade", (), code)]
-    storeys = {s.tag: s for s in ctx.plan.storeys}
-    wells = {w.serves_opening: w for w in ctx.plan.all_elements()
-             if isinstance(w, WindowWell)}
-
-    below: list = []
-    for opening in _required_escape_openings(ctx):
-        if opening.is_door:
-            continue
-        wall = ctx.model.wall(opening.host_wall)
-        storey = storeys.get(wall.storey) if wall else None
-        if storey is None:
-            continue
-        if storey.elevation.meters + opening.sill_m < grade.meters - 1e-6:
-            below.append(opening)
-    if not below:
-        return [_pass(cid, "no emergency escape opening sits below grade, so no window well "
-                      "is required", code)]
-
-    out: list[Finding] = []
-    for opening in below:
-        well = wells.get(opening.tag)
-        if well is None:
-            out.append(_unknown(cid, f"escape opening {opening.tag} sits below grade and no "
-                                "WindowWell serves it; R310.2.3 requires one, and its "
-                                "absence from the model is not evidence there is none",
-                                (opening.tag,), code))
-            continue
-        area_sf = _ring_area_sf(well.outline)
-        xs = [p.xy_m[0] for p in well.outline]
-        ys = [p.xy_m[1] for p in well.outline]
-        span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
-        smallest = min(span_x, span_y)
-        depth = ctx.plan.project.site.grade.meters - well.floor_elevation.meters
-        if area_sf + 1e-6 < _MIN_WELL_AREA_SF:
-            out.append(_fail(cid, f"{well.tag} is {area_sf:.1f} sf; R310.2.3 requires 9 sf "
-                             "of net clear area", (well.tag, opening.tag), code))
-        elif smallest + 1e-9 < _MIN_WELL_DIMENSION.meters:
-            out.append(_fail(cid, f"{well.tag} measures {smallest / .0254:.0f}\" across; "
-                             "R310.2.3 requires 36\" of both projection and width",
-                             (well.tag, opening.tag), code))
-        elif depth > _MAX_WELL_DEPTH_WITHOUT_LADDER.meters + 1e-9 and not well.ladder:
-            out.append(_fail(cid, f"{well.tag} is {depth / .0254:.0f}\" deep with no ladder; "
-                             "R310.2.3.1 requires permanently affixed steps or a ladder "
-                             "over 44\"", (well.tag, opening.tag), "R310.2.3.1"))
-        elif (well.ladder and well.ladder_width is not None
-              and well.ladder_width.meters + 1e-9 < _MIN_WELL_LADDER_WIDTH.meters):
-            out.append(_fail(cid, f"{well.tag}'s ladder is "
-                             f"{well.ladder_width.inches:.0f}\" wide; R310.2.3.1 requires "
-                             "12\"", (well.tag,), "R310.2.3.1"))
-        else:
-            out.append(_pass(cid, f"{well.tag} serves {opening.tag}: {area_sf:.1f} sf, "
-                             f"{smallest / .0254:.0f}\" across, {depth / .0254:.0f}\" deep",
-                             code))
-    return out
-
-
-def _ring_area_sf(outline) -> float:
-    from shapely.geometry import Polygon
-
-    if len(outline) < 3:
-        return 0.0
-    polygon = Polygon([p.xy_m for p in outline])
-    return polygon.area * 10.7639 if polygon.is_valid else 0.0

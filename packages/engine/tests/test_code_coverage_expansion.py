@@ -15,27 +15,23 @@ rule — it makes a claim about a house nobody measured.
 
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.attic import attic_access
-from typehaus.checks.code.mn_residential.attic_ventilation import attic_ventilation
-from typehaus.checks.code.mn_residential.glazing import safety_glazing
-from typehaus.checks.code.mn_residential.stairs import stair_handrail
-from typehaus.checks.code.mn_residential.circulation import hallway_width
-from typehaus.checks.code.mn_residential.rules import ceiling_height
+from typehaus.checks.code.mn_energy import air_leakage
 from typehaus.checks.code.mn_residential.alarms import (
     alarm_on_every_storey,
     co_alarm_outside_sleeping_areas,
 )
+from typehaus.checks.code.mn_residential.attic import attic_access
+from typehaus.checks.code.mn_residential.attic_ventilation import attic_ventilation
+from typehaus.checks.code.mn_residential.circulation import hallway_width
 from typehaus.checks.code.mn_residential.egress import (
     basement_storey_egress,
     egress_windows,
     exterior_door_landing,
     landing_step_verdict,
-    window_well,
 )
 from typehaus.checks.code.mn_residential.egress_door import (
     egress_door_designated,
@@ -51,12 +47,15 @@ from typehaus.checks.code.mn_residential.fire_separation import (
     floor_assembly_protection,
     garage_separation,
 )
+from typehaus.checks.code.mn_residential.glazing import safety_glazing
+from typehaus.checks.code.mn_residential.rules import ceiling_height
+from typehaus.checks.code.mn_residential.stairs import stair_handrail
 from typehaus.checks.code.mn_residential.ventilation import (
     bathroom_exhaust,
     habitable_light_and_ventilation,
 )
 from typehaus.checks.code.mn_residential.whole_house_ventilation import whole_house_ventilation
-from typehaus.checks.code.mn_energy import air_leakage
+from typehaus.checks.code.mn_residential.window_well import window_well
 from typehaus.checks.mep.electrical_code import afci_branch_circuits, gfci_locations
 from typehaus.checks.mep.exhaust import dryer_exhaust
 from typehaus.checks.mep.water_heater import water_heater_relief
@@ -65,7 +64,6 @@ from typehaus.findings import Result
 from typehaus.model.enums import AlarmKind, Occupancy
 from typehaus.model.refs import FollowRoof
 from typehaus.quantities import ft, inch
-
 
 
 def _results(findings) -> list[Result]:
@@ -108,7 +106,7 @@ def _egress_ctx(*, grade_ft: float | None, opening_w: float, opening_h: float,
                            occupancy=Occupancy.LIVING)
     wall = SimpleNamespace(tag="W-B-S", storey="basement", is_foundation=True,
                            thickness_m=0.3, axis=((0.0, 0.0), (6.0, 0.0)),
-                           assembly="A-FOUND")
+                           assembly="A-FOUND", base_ref_z_m=ft(-9).meters)
     opening = SimpleNamespace(tag="WIN-B-REC", host_wall="W-B-S", is_door=is_door,
                               type_ref=None if is_door else "WT",
                               width_m=opening_w, height_m=opening_h, sill_m=sill_m,
@@ -567,7 +565,7 @@ def test_safety_glazing_fails_an_untempered_glazed_door_and_passes_a_tempered_on
 
     findings = safety_glazing(_ctx(False))
     assert _results(findings) == [Result.FAIL]
-    assert "R308.4.1" == findings[0].code_ref
+    assert findings[0].code_ref == "R308.4.1"
     assert _results(safety_glazing(_ctx(True))) == [Result.PASS]
 
 
@@ -822,8 +820,8 @@ def test_the_new_geometric_elements_round_trip_through_a_model_dump():
     repr rather than a number pair — the plan's real persistence is Python source, not
     JSON. What has to hold is that the new fields survive a structural copy, which is the
     path writeback and every model_copy in the resolver take."""
-    from typehaus.model.site import WindowWell
     from typehaus.model.structure import Railing
+    from typehaus.model.window_well import WindowWell
     from typehaus.quantities import pt
 
     railing = Railing(
@@ -834,9 +832,8 @@ def test_the_new_geometric_elements_round_trip_through_a_model_dump():
     assert Railing.model_validate(railing.model_dump()) == railing
 
     well = WindowWell(
-        uid="WWAAAAAAAA", tag="WW-1", serves_opening="WIN-1",
-        outline=(pt(ft(0), ft(0)), pt(ft(4), ft(0)), pt(ft(4), ft(3)), pt(ft(0), ft(3))),
-        floor_elevation=ft(-8), ladder=True, ladder_width=inch(14), drained=True)
+        uid="WWAAAAAAAA", tag="WW-1", serves_opening="WIN-1", construction="corrugated_steel",
+        width=inch(42), drain="standpipe", cover=False)
     assert WindowWell.model_validate(well.model_dump()) == well
 
 
@@ -862,6 +859,7 @@ def test_window_well_is_registered_as_a_constructible_element():
 
     assert "WindowWell" in constructor_names()
     assert "WindowWell" in element_kinds()
+    assert "WindowWellStandard" in constructor_names()
 
 
 # --- R311.1/R311.2 the designated egress door, and R311.3 its landing ---------------------
