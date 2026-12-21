@@ -62,7 +62,7 @@ BACKUP_CIRCUITS = (
                              "ED-M-PORCH-AP", "ED-A-STUDIO-AP"),
             description="Basement outlet 1: HA server + router + PoE switch; outage charging"),
     # The kitchen under-cabinet tape, the basement stair night light and every alarm; every
-    # other light is on CKT-LT-BSMT / CKT-LT-MAIN (the furnace room and ESS closet left
+    # other light is on CKT-LT-BSMT / CKT-LT-MAIN (the old furnace room and ESS closet left
     # 2026-11-24: a flashlight serves). The alarms stay on one unswitched branch (Kidde
     # interconnect, R314.4) that rides the outage (the ESS closet's two). load_va is None: the
     # takeoff sums the devices (75 VA, the alarms at 0). duty_cycle 0.49 is a blend, ~37 W:

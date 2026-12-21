@@ -25,7 +25,8 @@ def combo(valve_face, wall_direction, *, thermo=False, standing=2):
 BASEMENT_SHOWER = combo((4, -18, 51.4375), (0, -1))
 # The neo-angle pan in the SE corner (rotation 270, 2026-12-21): W-B-SA-N is local +x, and the
 # valve is 7 in. east of centre (local +y), x=201 3/4", between stud-005 and the condensate drop.
-# It sprays north along the east glass, not at the diagonal door.
+# It sprays north at the pan's fixed north glass, beside W-B-CS3's acrylic panel; the door is on
+# the NW diagonal, west of the spray.
 BASEMENT_NEO_SHOWER = combo((18, 7, 51.4375), (1, 0))
 BATH2_SHOWER_ASSEMBLY = combo((0, 18, 48), (0, 1), thermo=True, standing=1.5)
 ATTIC_SHOWER = combo((0, 18, 48), (0, 1))

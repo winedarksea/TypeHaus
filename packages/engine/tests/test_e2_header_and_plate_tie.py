@@ -13,6 +13,7 @@ import pytest
 
 from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.registry import CheckContext, Preferences
+from typehaus.model.enums import StructuralRole
 from typehaus.model.refs import PublishedHole
 from typehaus.model.registry import constructor_names, element_kinds
 from typehaus.model.structure import PlateTie
@@ -73,12 +74,27 @@ def test_an_engineered_header_is_the_fabricator_s_chart(profile: str) -> None:
     assert "fabricator's chart" in verdict.basis
 
 
-def test_no_catlin_run_meets_a_header(catlin_model_ro) -> None:
-    """The last one, PR-M-S-BATH1-DRAIN over D-B-FURN, went with that door (2026-12-21)."""
+def test_no_catlin_run_meets_a_header_and_one_put_there_is_reported(catlin_model) -> None:
+    """The last one, PR-M-S-BATH1-DRAIN over D-B-FURN, went with that door (2026-12-21). The
+    control: a real drain moved through D-B-PLAY's header must be found, on the same model."""
+    import dataclasses
+
     from typehaus.checks.mep.routing_bores import run_through_header
 
-    findings = run_through_header(_ctx(catlin_model_ro))
-    assert [f.result.value for f in findings] == ["not_applicable"]
+    assert [f.result.value for f in run_through_header(_ctx(catlin_model))] == ["not_applicable"]
+
+    x, y0, y1, z = _header_line(catlin_model)
+    index = next(i for i, run in enumerate(catlin_model.pipe_runs)
+                 if run.tag == "PR-B-KITCH-DRAIN")
+    kept = catlin_model.pipe_runs[index]
+    catlin_model.pipe_runs[index] = dataclasses.replace(
+        kept, path=((x, y0), (x, y1)), z_m=(z, z), wall_refs=(None,))
+    try:
+        findings = run_through_header(_ctx(catlin_model))
+    finally:
+        catlin_model.pipe_runs[index] = kept
+    assert [f.result.value for f in findings] == ["unknown"]
+    assert {"PR-B-KITCH-DRAIN", "W-B-CE"} <= set(findings[0].element_tags)
 
 
 # --- §6 where along the header, and how much of it ------------------------------------
@@ -291,14 +307,17 @@ def test_published_hole_is_a_registered_dialect_constructor() -> None:
 _CUT_FROM_END_IN = 16.50
 
 
+def _header_line(model):
+    """``(x, y0, y1, z)`` of a level line square through the middle of D-B-PLAY's header."""
+    header = next(m for m in model.wall("W-B-CE").members if m.category == "header")
+    x = min(header.p0[0], header.p1[0]) + _CUT_FROM_END_IN * M_PER_IN
+    return x, 204 * M_PER_IN, 228 * M_PER_IN, (header.z0_m + header.z1_m) / 2
+
+
 def _header_cut(model):
     """A 2.38" branch put through D-B-PLAY's header; the house itself bores no header."""
-    wall = model.wall("W-B-CE")
-    header = next(m for m in wall.members if m.category == "header")
-    x = min(header.p0[0], header.p1[0]) + _CUT_FROM_END_IN * M_PER_IN
-    z = (header.z0_m + header.z1_m) / 2
-    cuts = leg_crossings(wall, (x, 204 * M_PER_IN), (x, 228 * M_PER_IN), z, z,
-                         2.375 / 2 * M_PER_IN)
+    x, y0, y1, z = _header_line(model)
+    cuts = leg_crossings(model.wall("W-B-CE"), (x, y0), (x, y1), z, z, 2.375 / 2 * M_PER_IN)
     return next(cut for cut in cuts if cut.category == "header")
 
 
@@ -332,6 +351,7 @@ def test_a_flat_nonbearing_header_takes_no_cripples(catlin_model_ro) -> None:
     """B1's contract, read on D-B-BATH: the wall's own 2x laid flat, no cripple over it."""
     wall, header = next((w, m) for w in catlin_model_ro.walls for m in w.members
                         if m.opening_tag == "D-B-BATH" and m.category == "header")
+    assert catlin_model_ro.plan.by_tag(wall.tag).structural_role is StructuralRole.NONBEARING
     assert header.profile == "2x4"
     assert (header.z1_m - header.z0_m) / M_PER_IN == pytest.approx(1.5)
     assert not [m for m in wall.members if m.category == "cripple"]

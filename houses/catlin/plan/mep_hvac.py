@@ -364,8 +364,9 @@ DUCTS_HVAC_ATTIC = [
 ]
 
 # ** IN A NICHE OPEN TO THE STAIR HALL SINCE 2026-12-21, NOT DUCTED ** (it stood in the same
-# footprint, RM-B-WH-ALCOVE, ducted, from 2026-11-25). Rheem's 700 ft3 is met by the hall and
-# the spaces open to it, and the chill still lands in the hall, not the unheated workshop
+# footprint, RM-B-WH-ALCOVE, ducted, from 2026-11-25). Rheem's 700 ft3: the hall alone is under it;
+# we count the stair and gym open to it, our reading (Rheem has no rule for a doorless niche).
+# The chill still lands in the hall, not the unheated workshop
 # (notes/basement_winter_heat.md).
 #
 # ** ROTATED -45 deg: THE SIDE EXHAUST BLOWS SOUTH-SOUTH-EAST ** out of the niche, clear of

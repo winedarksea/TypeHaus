@@ -128,7 +128,7 @@ the one that had to be checked against §2.
 | A3 | cold main | **50 °F** | St Paul annual mean; the seasonal range is roughly 40 °F (Feb) to 62 °F (Aug) |
 | A4 | drain temperature at the unit | **95 °F** | 105 °F mixed less ~10 °F to pan, trap and the 12'+ of 3" and 4" pipe between the shower and the basement |
 | A5 | HPWH in-situ COP | **3.3** | ProTerra 80 gal rated UEF ~4.0; derated for a 60–65 °F basement and resistance assist on recovery |
-| A6 | space-heat make-up | heating-season fraction **0.6**, space heat pump seasonal COP **2.8** | the HPWH takes its heat out of `RM-B-FURNACE`, and for most of a Minnesota year the Gree systems put it back |
+| A6 | space-heat make-up | heating-season fraction **0.6**, space heat pump seasonal COP **2.8** | the HPWH takes its heat out of the basement air (`RM-B-FURNACE` when written; the stair hall since 2026-12-21), and for most of a Minnesota year the Gree systems put it back |
 | A7 | electricity | **$0.1698/kWh** | Xcel Minnesota residential, Minneapolis, 2026 |
 
 ## 6. The arithmetic

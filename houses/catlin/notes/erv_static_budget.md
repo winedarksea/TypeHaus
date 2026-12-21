@@ -1863,6 +1863,12 @@ runs 56" farther east on y=145" before its drop, one more 90:
                                                                           total 0.010275
     path       0.4190 + 0.002288 = 0.4213, still far under the governing 0.5669.
 
+`DU-B-ERV-R-SAUNA-SUP` rose 1/4" to 95", so `PR-B-SAUNA-VENT` holds 1/8"/ft under it:
+
+    SAUNA-SUP  4 + 6.89429 + 30.625 + 95.10586 + 8.25 + 11                = 155.875"
+               0.02950 x (155.875/4) x 0.0118214 = 0.013590; + 0.008842 (C as above) = 0.022432
+    path       0.4897 + 0.00003, unchanged at four places.
+
 ### 10.5 The thermal penalty of the legs (hand-worked)
 
 Both legs run through conditioned space in 2" of closed-cell elastomeric (two 1" layers of

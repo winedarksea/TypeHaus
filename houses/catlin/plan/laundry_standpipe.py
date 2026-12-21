@@ -34,7 +34,7 @@ MAIN_LAUNDRY_DWV = [
 BASEMENT_LAUNDRY_DWV = [
     # The arm turns into W-M-CLN for its dry vent and deck drop. An offset under the
     # deck clears the wall below. Run high over the ERV ducts, then drop into the
-    # furnace room west of them to reach the collector wye.
+    # workshop west of them to reach the collector wye.
     # These elevations are basement-relative so the branch prints on its plumbing plan.
     PipeRun(uid="CBPD06AAAA", tag="PR-B-WASH-DRAIN", system=PipeSystem.DRAIN,
             path=(pt(inch(139.5), inch(220)), pt(inch(140.25), inch(220)),

@@ -4,7 +4,7 @@
 # Every line is 3/4" PVC, `sanitary=False`, falling at least 1/4"/ft (IMC 307.2.1 asks 1/8) to
 # an air gap over a receptor that sees water in normal use. The south heads keep the sauna
 # floor drain (plan/mep_drainage.py's PR-M-COND-HEADS / PR-B-COND), which their water keeps
-# primed. The two north units go to FX-B-UTIL-SINK in the furnace room, beside the ERV and
+# primed. The two north units go to FX-B-UTIL-SINK in the workshop, beside the ERV and
 # water-heater lines: the laundry sink's rim is level with HP3's drain, and one receptor in
 # the room where exposed pipe is accepted beats a spout in the laundry. Hoses inside a head's
 # own body are drawn as its first leg. The AH's feeder, union, trap, capped cleanout and
@@ -30,7 +30,7 @@ CONDENSATE_NORTH = [
     # bay over the under-stair closet (the old bath left 2026-11-25). The riser's hole leaves
     # the box a cheek under W-M-C5's end stud (BM-M-HALL's bearing); a run along the box
     # would strip both cheeks. Since the ERV moved to the sink (2026-11-21) it drops into the
-    # furnace room at x=9'-3", between DU-B-ERV-R-GYM's and -PLAY's lanes, runs south to
+    # workshop at x=9'-3", between DU-B-ERV-R-GYM's and -PLAY's lanes, runs south to
     # y=23'-11 3/8" (north of DU-B-ERV-R-BATH), drops again past the ERV's service gap and
     # runs south to the sink, turning east over its bowl.
     PipeRun(uid="XM4GM4VEZS", tag="PR-M-COND-HP3", system=PipeSystem.DRAIN, sanitary=False,

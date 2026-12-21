@@ -3321,6 +3321,32 @@ pocket was possible there at all.
 
 ## Basement
 
+### One room west, the water heater open to the hall, the bath mirrored (2026-12-21, owner)
+
+A reviewer's study (`plans/studies/gable-house/D2-basement.png`) asked for a 54" opening between
+the mech room and the workshop, the shop door 3'-9" west, and the water heater behind a removable
+panel off the hall. The owner went further on 2026-12-20.
+- **One room.** `W-B-CW`, `W-B-CW3`, `D-B-FURN` and `RM-B-FURNACE` are gone; `RM-B-WORKSHOP` runs
+  y 0'..36'. Nothing stacked on that wall. Nine strips are one 3-way group, the dry-fire lane
+  crosses no door, and the runs that bored the wall cross in free air. The room's 6 cfm of makeup
+  air now comes under `D-B-CLOSET`.
+- **The hall wall moved to x=10'-0"**, in line with `W-B-STR2`, taking `D-B-SHOP` with it. The hall
+  gains a lobe. The hot-water header hangs on the new wall's workshop face.
+- **The water heater is not ducted.** `W-B-CW2`, the alcove's opening and room, and
+  `plan/mep_hpwh_air.py` are gone: two ducts, two grilles and their insulation. Its chill lands in
+  the hall as before. Rheem wants 700 ft3; the hall alone has about 600, so it passes only by
+  counting the air connected through `ST-B2M`'s well and `D-B-GYM`. That is our reading: Rheem has
+  no rule for a doorless niche. `CKT-WH` is AFCI because its receptacle is in the hall now.
+- **The bath is mirrored.** Its door is at the west end, swinging out into the lobe, off the
+  stair-to-gym path; open, the leaf crosses `D-B-SHOP` (accepted). The shower is in the SE corner.
+  The condensate drops and the sauna's floor drain did not move, so the shower valve shares the
+  condensate bay and the shower joins the 3" head on 2".
+- **Review pass.** `PA-B-WH-XTANK` is drawn 4" across but is 11": as first placed its real body
+  touched the riser cover. `PR-B-CW-WH`'s drop went 14 1/2" south in `W-B-BA-E` to stand it 6" off
+  the heater. `PR-B-WC2-DRAIN` lost the 1 1/2" offset that threaded `W-B-CW`'s studs.
+- **House weight.** The framed walls removed take 966 lb off the sliding take-down: global FS 7.36
+  -> 7.35 against the court (`notes/sunken_garden_court_free_body.md` §11l).
+
 ### The radon pit went back to the corner (2026-09-24)
 
 Supersedes the 2026-09-23 entry below. `SM-B-RADON` stands at (1'-9", 34'-3"), tangent to

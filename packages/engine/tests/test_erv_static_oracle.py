@@ -355,7 +355,7 @@ def test_the_bath_replan_legs_are_the_notes(catlin_model_ro) -> None:
     ctx = check_context(model=catlin_model_ro)
     ducts = {d.tag: d for d in catlin_model_ro.ducts}
     for tag, elbows, length, drop in (("DU-B-ERV-R-GYM", 8, 289.294, 0.061584),
-                                      ("DU-B-ERV-R-SAUNA-SUP", 5, 155.522, 0.022401),
+                                      ("DU-B-ERV-R-SAUNA-SUP", 5, 155.875, 0.022432),
                                       ("DU-B-ERV-R-BATH", 7, 227.995, 0.010275)):
         assert ducts[tag].length_m / 0.0254 == pytest.approx(length, abs=1e-3), tag
         assert _duct_drop(ctx, ducts[tag], elbows).drop_in_wg == pytest.approx(

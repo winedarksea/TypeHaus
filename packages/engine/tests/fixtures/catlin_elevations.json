@@ -3737,9 +3737,9 @@
 ],
 "ducts/DU-B-ERV-R-SAUNA-SUP/z_m": [
 -0.6461125,
--0.3730625,
+-0.3667125,
 7,
-"9cb119048cec"
+"afacbe8f942b"
 ],
 "ducts/DU-B-ERV-RET-TRUNK/z_m": [
 -1.2150725,
@@ -22659,10 +22659,10 @@
 "2dbea61495b3"
 ],
 "geometry/CBPD01AAAA-run/body": [
--0.6845136,
+-0.6838448,
 0.0381,
-96,
-"ecea35402e1c"
+72,
+"7887a163ee90"
 ],
 "geometry/CBPD02AAAA-run/body": [
 -0.4111555,
@@ -22728,7 +22728,7 @@
 -2.9829125,
 -0.3248027,
 240,
-"1487f044f0cc"
+"136cab39805b"
 ],
 "geometry/CBPW18AAAA-sleeve/body": [
 -3.3123187,
@@ -73114,9 +73114,9 @@
 ],
 "geometry/KBNJYZPWCZ-run/body": [
 -2.9930725,
--0.461264,
+-0.4579214,
 24,
-"17817b0c0790"
+"537f7f6d1de7"
 ],
 "geometry/KKVYSAJKZF/layer:gwb-a": [
 0.0,
@@ -73426,9 +73426,9 @@
 ],
 "geometry/MFDV1SAVZT-run/body": [
 -2.2719665,
--0.4586097,
+-0.4507535,
 24,
-"1dd5c52288c5"
+"fc471039a98b"
 ],
 "geometry/MHP1C1AAAA/body": [
 -0.8636,
@@ -83031,76 +83031,76 @@
 "f3f95d920aa2"
 ],
 "geometry/VXGA0P0V72-elbow-02/body": [
--0.4387415,
--0.3222625,
+-0.4323915,
+-0.3159125,
 96,
-"c12427aa4356"
+"9a58c21cffe9"
 ],
 "geometry/VXGA0P0V72-elbow-03/body": [
--0.4238625,
--0.3222625,
+-0.4175125,
+-0.3159125,
 96,
-"dde86262dab3"
+"2eba0864782c"
 ],
 "geometry/VXGA0P0V72-elbow-04/body": [
--0.4238625,
--0.3222625,
+-0.4175125,
+-0.3159125,
 96,
-"dde86262dab3"
+"2eba0864782c"
 ],
 "geometry/VXGA0P0V72-elbow-05/body": [
--0.4746625,
--0.3222625,
+-0.4683125,
+-0.3159125,
 168,
-"0ba104a7b7b6"
+"45147e1ec5cf"
 ],
 "geometry/VXGA0P0V72-hanger-42/body": [
--0.4247159,
--0.3095625,
+-0.4183659,
+-0.3032125,
 16,
-"8ea80f493f3f"
+"c8960e78e618"
 ],
 "geometry/VXGA0P0V72-hanger-43/body": [
--0.4247159,
+-0.4183659,
 -0.301625,
 16,
-"c180728ac6bc"
+"eaa0f47237d9"
 ],
 "geometry/VXGA0P0V72-hanger-44/body": [
--0.4247159,
+-0.4183659,
 -0.301625,
 16,
-"c180728ac6bc"
+"eaa0f47237d9"
 ],
 "geometry/VXGA0P0V72-run-2/body": [
--0.4238625,
--0.3222625,
+-0.4175125,
+-0.3159125,
 24,
-"659cd21a9315"
+"0e19289e2897"
 ],
 "geometry/VXGA0P0V72-run-3/body": [
--0.4238625,
--0.3222625,
+-0.4175125,
+-0.3159125,
 24,
-"659cd21a9315"
+"0e19289e2897"
 ],
 "geometry/VXGA0P0V72-run-4/body": [
--0.4238625,
--0.3222625,
+-0.4175125,
+-0.3159125,
 24,
-"659cd21a9315"
+"0e19289e2897"
 ],
 "geometry/VXGA0P0V72-run-5/body": [
 -0.6461125,
--0.4746625,
+-0.4683125,
 24,
-"111a33446186"
+"e34ccded9ab8"
 ],
 "geometry/VXGA0P0V72-run/body": [
 -0.4967006,
--0.3668994,
+-0.3605494,
 24,
-"a089d9d4550b"
+"29372e1d9c5b"
 ],
 "geometry/VZK9M5DP8Y-cover-0/body": [
 -0.4645499,
@@ -127006,12 +127006,12 @@
 "e964e09428b2"
 ],
 "pipe_runs/PR-B-BATH-LAV-DRAIN/z_start_m": -2.2686645,
-"pipe_runs/PR-B-BATH-LAV-VENT/z_end_m": -0.4586097,
+"pipe_runs/PR-B-BATH-LAV-VENT/z_end_m": -0.4507535,
 "pipe_runs/PR-B-BATH-LAV-VENT/z_m": [
 -2.2719665,
--0.4586097,
+-0.4507535,
 2,
-"1adfae6e3b53"
+"8806fe74b91c"
 ],
 "pipe_runs/PR-B-BATH-LAV-VENT/z_start_m": -2.2719665,
 "pipe_runs/PR-B-BATH-SH-DRAIN/z_end_m": -3.0057725,
@@ -127046,12 +127046,12 @@
 "67d4f7654dfe"
 ],
 "pipe_runs/PR-B-BATH-WC-DRAIN/z_start_m": -2.7797125,
-"pipe_runs/PR-B-BATH-WC-VENT/z_end_m": -0.461264,
+"pipe_runs/PR-B-BATH-WC-VENT/z_end_m": -0.4579214,
 "pipe_runs/PR-B-BATH-WC-VENT/z_m": [
 -2.9930725,
--0.461264,
+-0.4579214,
 2,
-"05f49d9c7296"
+"3302cda73ae1"
 ],
 "pipe_runs/PR-B-BATH-WC-VENT/z_start_m": -2.9930725,
 "pipe_runs/PR-B-BATH2-SH-CW/z_end_m": 1.23825,
@@ -127379,7 +127379,7 @@
 -2.9829125,
 -0.3502025,
 11,
-"cb0805658645"
+"40dab2979674"
 ],
 "pipe_runs/PR-B-SAUNA-VENT/z_start_m": -2.9829125,
 "pipe_runs/PR-B-SH2-DRAIN/z_end_m": -0.61087,
@@ -127458,8 +127458,8 @@
 "pipe_runs/PR-B-WC2-DRAIN/z_m": [
 -0.6477,
 0.0381,
-5,
-"613ef35ec47d"
+4,
+"bcef694a6de5"
 ],
 "pipe_runs/PR-B-WC2-DRAIN/z_start_m": 0.0381,
 "pipe_runs/PR-B-WH-COND/z_end_m": -1.6621125,
@@ -131058,14 +131058,14 @@
 "solids/DU-B-ERV-R-SAUNA-EXH-RUN/z1_m": -2.6273125,
 "solids/DU-B-ERV-R-SAUNA-EXH-TEE-1/z0_m": -0.7540625,
 "solids/DU-B-ERV-R-SAUNA-EXH-TEE-1/z1_m": -0.6270625,
-"solids/DU-B-ERV-R-SAUNA-SUP-HANGER-42/z0_m": -0.4247159,
-"solids/DU-B-ERV-R-SAUNA-SUP-HANGER-42/z1_m": -0.3095625,
-"solids/DU-B-ERV-R-SAUNA-SUP-HANGER-43/z0_m": -0.4247159,
+"solids/DU-B-ERV-R-SAUNA-SUP-HANGER-42/z0_m": -0.4183659,
+"solids/DU-B-ERV-R-SAUNA-SUP-HANGER-42/z1_m": -0.3032125,
+"solids/DU-B-ERV-R-SAUNA-SUP-HANGER-43/z0_m": -0.4183659,
 "solids/DU-B-ERV-R-SAUNA-SUP-HANGER-43/z1_m": -0.301625,
-"solids/DU-B-ERV-R-SAUNA-SUP-HANGER-44/z0_m": -0.4247159,
+"solids/DU-B-ERV-R-SAUNA-SUP-HANGER-44/z0_m": -0.4183659,
 "solids/DU-B-ERV-R-SAUNA-SUP-HANGER-44/z1_m": -0.301625,
 "solids/DU-B-ERV-R-SAUNA-SUP-RUN/z0_m": -0.6461125,
-"solids/DU-B-ERV-R-SAUNA-SUP-RUN/z1_m": -0.4746625,
+"solids/DU-B-ERV-R-SAUNA-SUP-RUN/z1_m": -0.4683125,
 "solids/DU-B-ERV-RET-TRUNK-FLEX-1/z0_m": -1.2150725,
 "solids/DU-B-ERV-RET-TRUNK-FLEX-1/z1_m": -0.9102725,
 "solids/DU-B-ERV-RET-TRUNK-HANGER-45/z0_m": -1.0889259,
@@ -134611,7 +134611,7 @@
 "solids/PR-B-BATH-LAV-DRAIN-RUN/z0_m": -3.0486985,
 "solids/PR-B-BATH-LAV-DRAIN-RUN/z1_m": -2.2496297,
 "solids/PR-B-BATH-LAV-VENT-RUN/z0_m": -2.2719665,
-"solids/PR-B-BATH-LAV-VENT-RUN/z1_m": -0.4586097,
+"solids/PR-B-BATH-LAV-VENT-RUN/z1_m": -0.4507535,
 "solids/PR-B-BATH-SH-DRAIN-RUN/z0_m": -3.0311658,
 "solids/PR-B-BATH-SH-DRAIN-RUN/z1_m": -2.7289125,
 "solids/PR-B-BATH-VENT-RUN/z0_m": -2.3876,
@@ -134621,7 +134621,7 @@
 "solids/PR-B-BATH-WC-DRAIN-RUN/z0_m": -3.0565594,
 "solids/PR-B-BATH-WC-DRAIN-RUN/z1_m": -2.7797125,
 "solids/PR-B-BATH-WC-VENT-RUN/z0_m": -2.9930725,
-"solids/PR-B-BATH-WC-VENT-RUN/z1_m": -0.461264,
+"solids/PR-B-BATH-WC-VENT-RUN/z1_m": -0.4579214,
 "solids/PR-B-BATH2-SH-CW-RUN/z0_m": -0.22987,
 "solids/PR-B-BATH2-SH-CW-RUN/z1_m": 1.2446,
 "solids/PR-B-BATH2-SH-HW-RUN/z0_m": -0.7159625,
@@ -134724,7 +134724,7 @@
 "solids/PR-B-WASH-DRAIN-RUN/z1_m": 0.3817836,
 "solids/PR-B-WC1-DRAIN-RUN/z0_m": -0.4698916,
 "solids/PR-B-WC1-DRAIN-RUN/z1_m": 0.02605,
-"solids/PR-B-WC2-DRAIN-RUN/z0_m": -0.6845136,
+"solids/PR-B-WC2-DRAIN-RUN/z0_m": -0.6838448,
 "solids/PR-B-WC2-DRAIN-RUN/z1_m": 0.0381,
 "solids/PR-B-WH-COND-RUN/z0_m": -1.6621125,
 "solids/PR-B-WH-COND-RUN/z1_m": -1.2715919,

@@ -230,16 +230,17 @@ SUPPLY_STOPS = [
     # or a T&P valve means closing the main. It stands on the exposed leg from W-B-BA-E to the
     # riser-foot tap, 5" up, reached from the hall (2026-12-21).
     PipeAccessory(uid="XTPXNZ8PRZ", tag="PA-B-WH-STOP-CW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-B-CW-WH", position=pt(inch(161.5), inch(231.65)),
+                  pipe_ref="PR-B-CW-WH", position=pt(inch(162.25), inch(220.162)),
                   elevation=inch(5.0625), accessible=True, room="RM-B-STAIR",
                   model='1" full-port bronze ball valve, lever handle, at the tank inlet',
                   serves=("EQ-B-WH",)),
     # UPC 608.3: closed system assumed until SPRWS says whether its meter set has a check
     # (notes/water_service.md §4). On the same leg, tank side of the stop, so the stop isolates
-    # it with the heater; it stands clear of the tank in the niche's SE corner. ST-12 is Amtrol's own row for 80 gal at 40-80 psi (MC4090-09/25).
+    # it with the heater. In the niche's SE corner its 11" body stands 6" off the heater, 3" off
+    # the riser cover, 1 1/4" west of the stop's centre (lever to the south). ST-12 is Amtrol's own row for 80 gal at 40-80 psi (MC4090-09/25).
     # Precharge to the measured static pressure. The PRV waits on that pressure.
     PipeAccessory(uid="X7400QBP4T", tag="PA-B-WH-XTANK", kind=PipeAccessoryKind.EXPANSION_TANK,
-                  pipe_ref="PR-B-CW-WH", position=pt(inch(156.5), inch(230.42)),
+                  pipe_ref="PR-B-CW-WH", position=pt(inch(155.5), inch(222.524)),
                   elevation=inch(5.0625), accessible=True, room="RM-B-STAIR",
                   model='listed potable expansion tank, Amtrol ST-12 or equal (4.4 gal, 3/4" NPTM)',
                   serves=("EQ-B-WH",)),

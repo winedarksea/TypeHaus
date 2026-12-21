@@ -459,11 +459,14 @@ VENT_BRANCHES_BASEMENT = [
                   pt(inch(51.5), inch(400)), pt(inch(10), inch(400)),
                   pt(inch(10), inch(412.9))),
             diameter=inch(2), material="pvc",
+            # ** THE HEADER HOLDS 1/8"/FT TO y=19'-0" (2026-12-21) **, 0.1" under
+            # DU-B-ERV-R-SAUNA-SUP at x=11'-0 1/2". North of that it cannot
+            # (notes/vent_grade_basis.md §3): UPC 905.1 asks only that it never fall.
             # ** THE NORTH LEG BREAKS AT y=19'-0" (P1, 2026-09-19). ** A vent has to grade back
             # to the drain (P3104.1), so it takes its rise early, under PR-B-LSINK-DRAIN where
             # that drain falls west across x=9'-0", and coasts the rest. The north profile keeps
             # its half inch over DU-B-ERV-R-PLAY at y=30'-6".
-            elevations=(inch(-8.0), inch(91.2), inch(91.4), inch(91.45), inch(91.6),
+            elevations=(inch(-8.0), inch(91.2), inch(91.74), inch(91.79), inch(92.0),
                         inch(93.75), ft(7, 10.4375), ft(7, 11.14), ft(7, 11.54),
                         ft(7, 11.6), ft(7, 11.65)),
             # The fixtures whose trap this tee vents: the WC and lav vent at their own tees

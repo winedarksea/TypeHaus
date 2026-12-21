@@ -199,8 +199,8 @@ def test_a_solved_endpoint_does_not_argue_with_the_field_it_came_from() -> None:
 #: its authored -14 3/4" tie (0.274). PR-B-COND leaves W-B-CS3 on authored 88.9" / 85.5" /
 #: 85.33" inverts and runs west under W-B-SA-N: legs 1 and 5 take 0.272 and 0.386.
 #:
-#: 2026-12-21 (bath mirrored): the 3" head is under the WC at x=172, so SAUNA-DRAIN's first leg
-#: is short and starts lower (-9 3/4"); same corner and tie, last leg 0.256.
+#: 2026-12-21 (bath mirrored): the 3" head is at x=172, between the WC and the shower, so
+#: SAUNA-DRAIN's first leg is 28" shorter and starts lower (-9 3/4"); same corner and tie, last leg 0.256.
 _PINNED_FT = {
     "PR-B-COND": [-1.45313, -1.64813, -1.71146, -1.99479, -2.00896, -8.32135, -8.36979],
     "PR-B-SAUNA-DRAIN": [-9.93229, -10.15799, -10.34896],

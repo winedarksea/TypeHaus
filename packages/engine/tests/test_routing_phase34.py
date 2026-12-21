@@ -174,7 +174,7 @@ def test_catlin_ports_are_approximate_EXCEPT_the_shop_drawn_collars(catlin_model
     makes a port exact is that somebody has dimensioned it for THIS house, and a tap this
     house cuts in the field qualifies the same way a fabricated plenum's collar does. The
     PROPH80's sheets publish the heights (K, C 59", E 42 3/8") and a drawing the stations
-    are scaled from. (Its two air ports went on 2026-12-21: it is not ducted.) The collar assertion is scoped to the ERV boxes.
+    are scaled from. (Its two air ports were removed on 2026-12-21: it is not ducted.) The collar assertion is scoped to the ERV boxes.
 
     The hot-water header (2026-11-04) is exact the same way: Uponor's LF2821050 submittal
     dimensions the sweat inlet and the eight outlets (A, B + C, D pitch, G). All four of the

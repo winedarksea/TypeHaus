@@ -148,8 +148,23 @@ def test_the_tank_stands_inside_the_room_it_claims(catlin_model, water_heater) -
 
     room = next((r for r in catlin_model.rooms if r.tag == "RM-B-STAIR"), None)
     assert room is not None
-    # Hard on a wall, so a sub-micrometre tolerance on the shared faces.
-    assert Polygon(room.clear_face).buffer(1e-6).contains(Polygon(water_heater.footprint))
+    body = Polygon(water_heater.footprint)
+    assert Polygon(room.clear_face).contains(body)
+    # The hall is one big room: hold the tank to the niche's own clear faces, inches.
+    x0, y0, x1, y1 = (v / 0.0254 for v in body.bounds)
+    assert x0 > 123.25 and x1 < 163.75 and y0 > 216.0 and y1 < 259.125
+
+
+def test_the_expansion_tank_leaves_the_heater_its_service_room(catlin_model, water_heater) -> None:
+    """The symbol draws 4" across; Amtrol's ST-12 is 11" (notes/water_service.md §4). Its real
+    body stands 6" off the heater's 24 1/4" cylinder (Rheem's service room), 3" off the riser."""
+    from shapely.geometry import Point, Polygon
+
+    tank = next(a for a in catlin_model.pipe_accessories if a.tag == "PA-B-WH-XTANK")
+    at = Point(tank.position)
+    assert at.distance(Polygon(water_heater.footprint)) / 0.0254 - 5.5 >= 3.0
+    centre = Point(143.5 * 0.0254, 243 * 0.0254)
+    assert at.distance(centre) / 0.0254 - 5.5 - 24.25 / 2 >= 6.0
 
 
 def test_both_taps_stand_on_the_riser(water_heater, wh_ports) -> None:

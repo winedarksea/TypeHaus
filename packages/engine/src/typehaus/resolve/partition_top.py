@@ -63,7 +63,7 @@ def deck_underside_over(model: ResolvedModel, wall: ResolvedWall) -> float | Non
     flat framing top; a stepped plate is not expressible, and the low reading is the one
     that never runs into structure. Catlin needs both halves of that: the main floor is
     split between an I-joist soffit at -11 7/8" and ``SL-M-DECK``'s SIP soffit at
-    -13 7/16", and ``W-B-CW``/``W-B-CW3`` also see ``SL-M-TUBDK`` **20" up**, where a
+    -13 7/16", and a basement wall under ``SL-M-TUBDK`` also sees it **20" up**, where a
     ``max`` would put a basement plate 19-1/4" above the ceiling.
 
     ``ceiling_decks_over`` reads authored outlines, storey elevations and member profiles

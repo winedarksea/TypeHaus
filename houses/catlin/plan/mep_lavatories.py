@@ -4,10 +4,12 @@ from typehaus import PipeRun, PipeSystem, PipeAccessory, PipeAccessoryKind, inch
 
 BASEMENT_LAV_CONNECTIONS = [
     # FX-B-BATH-LAV: both off the shower's drops in the bath's ceiling cavity, west over
-    # W-B-SA-N's room face and straight down to their stubs (2026-12-21). The cold passes 0.9"
+    # W-B-SA-N's room face and straight down to their stubs (2026-12-21). The cold passes 1.2"
     # under DU-B-ERV-R-SAUNA-SUP and feeds the WC on the way (3.5 WSFU on 1/2").
     PipeRun(uid="XPPK42CSP2", tag="PR-B-LAV-TERMINAL-HW", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(176), inch(104.5)), pt(inch(135.5), inch(104.5)), pt(inch(135.5), inch(98.75)), pt(inch(135.5), inch(98.75)), pt(inch(135.5), inch(100)),),
+            path=(pt(inch(176), inch(104.5)), pt(inch(135.5), inch(104.5)),
+                  pt(inch(135.5), inch(98.75)), pt(inch(135.5), inch(98.75)),
+                  pt(inch(135.5), inch(100))),
             elevations=(inch(94.2), inch(94.2), inch(94.2), inch(24.12), inch(24.12),),
             diameter=inch(0.5), material="pex",
             serves=("FX-B-BATH-LAV",)),
@@ -16,7 +18,9 @@ BASEMENT_LAV_CONNECTIONS = [
                   accessible=True, room="RM-B-BATH", model='1/2 in. quarter-turn fixture angle stop',
                   serves=("FX-B-BATH-LAV",)),
     PipeRun(uid="V8Y7EWXD1J", tag="PR-B-LAV-TERMINAL-CW", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(194), inch(103)), pt(inch(129.5), inch(103)), pt(inch(129.5), inch(98.75)), pt(inch(129.5), inch(98.75)), pt(inch(129.5), inch(100)),),
+            path=(pt(inch(194), inch(103)), pt(inch(129.5), inch(103)),
+                  pt(inch(129.5), inch(98.75)), pt(inch(129.5), inch(98.75)),
+                  pt(inch(129.5), inch(100))),
             elevations=(inch(91.5), inch(91.5), inch(91.5), inch(24.12), inch(24.12),),
             diameter=inch(0.5), material="pex",
             serves=("FX-B-BATH-LAV", "FX-B-BATH-WC")),

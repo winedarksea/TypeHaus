@@ -48,7 +48,12 @@ from typehaus.solids3d.recorder import drawn_placeables  # noqa: E402
 # duct_supply|duct_support is OPEN, not intended: DU-ERV-RISER-EXH's two straps rise through
 # DU-ERV-RISER-SUP stacked over its whole leg (owner decision pending: a shared trapeze or a
 # slid station). A clashing end strap whose fitting the next leg holds is dropped (2026-11-21).
-# ceiling|duct_exhaust is DU-B-ERV-R-BATH inside RM-B-BATH's dropped ceiling (2026-12-21).
+# ceiling|duct_exhaust is DU-B-ERV-R-BATH in RM-B-BATH's hung ceiling: the "ceiling" solid is the
+# whole 12 3/4" service cavity (84 3/16"-97 9/16"), the duct's 56" east leg stands 4 5/16" over the
+# board and only its drop to REG-B-EXH1 passes it (2026-12-21). cleanout_extension|sub_slab is
+# CO-B-SAUNA-HEAD's 3" line rising 44 3/4" to its floor cap (was 25 1/4") through foam and stone.
+# equipment|pipe_water_hot is PR-B-HW-TRUNK's elbow at EQ-B-WH's hot tap, on the riser cover's
+# face. pipe_water_cold|wall grew by PR-B-CW-WH's 7'-8" drop inside W-B-BA-E's stud bay.
 # electrical_box_support|framing is one ceiling-box bar grazing the garage roof framing.
 GOLDEN = Path(__file__).parent / "fixtures" / "solids3d_overlaps.json"
 #: The billed volume may differ from the exact solid by this much (relative, absolute m^3).

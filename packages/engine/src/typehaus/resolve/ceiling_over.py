@@ -284,7 +284,7 @@ def wall_fill_face(walls: Sequence[Any], z_m: float) -> Polygon | None:
 
     Reaching the plane is necessary and NOT sufficient, which is why the caller also weighs
     how much of the opening is covered. Plenty of ordinary partitions cross this elevation —
-    catlin's ``W-B-CW3`` is a basement wall whose z band runs to the main datum — and one of
+    catlin's ``W-B-BT-N`` is a basement wall whose z band runs to the main datum — and one of
     them clipping 2% of a chase says nothing about whether the chase is full.
     """
     faces = [Polygon(layer.polygon)

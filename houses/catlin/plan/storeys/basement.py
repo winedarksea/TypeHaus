@@ -45,7 +45,8 @@ from typehaus import (
 )
 
 # Plan datums (catlin_floorplan/"Colin House_Basement_Level 1.png") are *clear* face
-# dimensions, so node lines are back-calculated from them: furnace room 8'-6" | stair
+# dimensions, so node lines are back-calculated from them (the "furnace room" is
+# RM-B-WORKSHOP's north half since 2026-12-21): furnace room 8'-6" | stair
 # shaft 7'-0" | playroom 16'-6" (north row); workshop 7'-6" | sauna 8'-0" | playroom
 # 16'-6" (south row). The shaft was the code-minimum 7'-0" well (two 3'-3 3/4" flights +
 # 4 1/2" partition) while W-B-STR at x=10' was 12" concrete, the 18' bearing grid fixing
@@ -217,7 +218,7 @@ NODES = [
     # W-B-BA-N's east end since 2026-11-25: it splits the hall's west partition into the
     # under-stair closet's face (W-B-CL-E) and the water-heater niche's (W-B-BA-E).
     Node(uid="S0NE2RPZXQ", tag="N-B-WH-NE", position=pt(inch(168), ft(21, 9.375))),
-    # ESS closet, NE corner of the furnace room. Two sides come free here — W-B-N3 on the
+    # ESS closet, NE corner of RM-B-WORKSHOP. Two sides come free here — W-B-N3 on the
     # north (concrete, inner face y=35'-4") and W-B-STR on the east (inner face
     # x=9'-8 1/2", the framed wall's Type X leaf) — so it is two framed partitions, not
     # four. x=6'-0" and y=31'-0" leave 3'-6 1/8" x 4'-1 5/8" clear, more than the 2'-8 1/4"
@@ -810,7 +811,8 @@ WALLS = [
          assembly="INT_2X4_PARTITION_HALF",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
          interior_room="RM-B-BATH", structural_role=StructuralRole.NONBEARING),
-    # The bath's west wall, on W-B-SA-W's line, beside the lav.
+    # The bath's west wall, on W-B-SA-W's line, beside the lav. Plain MR board: the shower and the
+    # glued panels that needed glass-mat left for the SE corner (2026-12-21).
     Wall(uid="E39DG7Y2XA", tag="W-B-BT-W", start_node="N-B-SA-NW", end_node="N-B-BT-NW",
          assembly="INT_2X4_PARTITION_HALF",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(8),
@@ -835,7 +837,8 @@ WALLS = [
     # The hall's west face north of y=18', split at N-B-WH-NE. The pocket (D-B-BATH) left
     # with the bath, so both halves are plain 2x6 like W-B-HALL-W. Axis 1" west of the node
     # line: the hall face is flush with W-B-WELL's (2026-11-16). W-B-BA-E is the niche's east
-    # side and ends free at y=18'-0" (2026-12-21).
+    # side and ends free at y=18'-0" (2026-12-21); with no `interior_room` its gwb-a is the hall's
+    # passage face, so the AR band and the 1" are stated for that side. The niche face is plain board.
     Wall(uid="9KNNSS9A4G", tag="W-B-CL-E", start_node="N-B-BA-NE", end_node="N-B-WH-NE",
          assembly="INT_2X6_PLUMBING_HALF",
          alignment=face("center", offset=inch(1)),
@@ -872,7 +875,7 @@ WALLS = [
     # 17.5 sf closet, RM-B-UNDERSTAIR; both are gone (2026-09-05, round three). The storage
     # runs the full length of the flight now — north past y=31'-0" and on under the landing
     # deck — and the volume is part of RM-B-STAIR again, reached only through D-B-CLOSET
-    # from the furnace room: the north end runs on under the landing, too low to walk. See
+    # from the workshop: the north end runs on under the landing, too low to walk. See
     # ROOMS for why it is no longer a `Room`: with nothing closing it, a second seed in the
     # same face resolved the SAME 114.8 sf polygon twice, and nothing grades that.
     #
@@ -932,7 +935,8 @@ OPENINGS = [
                      condition="read as a load table, not a header-type column: the guide's header columns stop at Roof + 2 Floors and this stack carries three floors; span is centre to centre of supports, read at the next tabulated span with no interpolation; Total Load limited by shear, moment or L/240, in addition to the beam's own weight, at 100% duration and compared with the governing ASD combination; 1.9\" of end bearing is the row's at its full 3632 plf, against 3\" on 2 jacks across the full 5-1/4\" width; lateral support assumed at each support and along the compression edge (plates and head cripples over it); dry use; uniform load only; see notes/header_spans_r602_7.md section 5b")),
     # The bath's door: a 32" privacy swing at W-B-BT-N's west end (2026-12-21), hinged on its west
     # jamb and swinging OUT into the lobe, off the stair-to-gym path. Open, the leaf stands in
-    # front of D-B-SHOP (owner accepts). The king stands 1/4" west of DU-B-ERV-R-BATH.
+    # front of D-B-SHOP (owner accepts). The king stands 1/4" west of DU-B-ERV-R-BATH,
+    # which crosses over the head: 6" above the flat header, 11/16" under the top plates.
     Door(uid="CBD207AAAA", tag="D-B-BATH", host="W-B-BT-N", type_ref="DT-INT-SWING32-PRIV",
          position=from_node("N-B-HALL-S", inch(7.25)), flip_hinge=True,
          header_spec="flat 2x4 nonbearing", doorway=D_B_BATH_VINYL_REDUCER),
@@ -946,7 +950,7 @@ OPENINGS = [
     # under the arriving flight reachable without walking the well. ** In W-B-STR3, opening
     # WEST into RM-B-WORKSHOP: W-B-STR3 runs north-to-south, so its default left-hand normal
     # is east — into the space under a rake, where no leaf can open. `flip_swing` sends it
-    # into the mechanical room instead. It is the only way into the storage, and the
+    # into the workshop instead. It is the only way into the storage, and the
     # full-height way in to PA-B-MAIN-SHUTOFF.
     #
     # 32" leaf on the 6'-0" head (a 6'-8" head would be six inches inside the stringer); no
@@ -1049,8 +1053,7 @@ OPENINGS = [
 ]
 
 ROOMS = [
-    # W-B-STR now separates this from the furnace room, so the stair bottom is its own
-    # space instead of dumping arrivals into the mechanical room.
+    # W-B-STR separates this from the workshop, so the stair bottom is its own space.
     # **The HALL is part of this room's loop, not a room of its own** (2026-09-05): the
     # 3'-3 15/16" slot west of W-B-CN2, from the stair foot south to the y=18' line, is inside
     # the same closed face and needs no `Room` — it is circulation on the same floor finish
@@ -1085,7 +1088,7 @@ ROOMS = [
     # land in ONE face and RM-B-STAIR and RM-B-UNDERSTAIR each resolved the same 114.8 sf
     # polygon — the whole shaft counted twice, in every area, finish and load that walks
     # rooms, at 0 FAIL. So the closet gives up its label and keeps its use: D-B-CLOSET in
-    # W-B-STR3 still opens it to the furnace room, ED-B-CLOSET-LT/-LT2 light it, and
+    # W-B-STR3 still opens it to the workshop, ED-B-CLOSET-LT/-LT2 light it, and
     # W-B-STR3 keeps its Type X leaf.
     #
     # ** W-B-STR3 IS NOT RETYPED BACK. ** `code.R302_7_understair` now passes on "no
@@ -1287,7 +1290,7 @@ PANELING = [
 
 # --- SF-B-BATH IS RETIRED (2026-11-25) --------------------------------------------------
 # It boxed the drain, vent, hot line and play radial across the old stair-foot bath. That
-# space is the water-heater alcove and the under-stair closet now, both exposed-service rooms.
+# space is the water heater's niche and the under-stair closet now, both in RM-B-STAIR.
 # --- SF-B-HALL IS RETIRED (2026-09-13) ------------------------------------------------
 #
 # ** THE HALL INHERITED THE WORKSHOP'S SERVICE CEILING (2026-09-07). ** Two runs cross the

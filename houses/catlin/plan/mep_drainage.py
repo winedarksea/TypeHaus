@@ -137,18 +137,14 @@ DRAINS = [
     # Carlyle's 12" rough-in off W-M-HS1's finish, starting at the finished floor.
     PipeRun(uid="CBPD01AAAA", tag="PR-B-WC2-DRAIN", system=PipeSystem.DRAIN,
             path=(pt(ft(2, 6), inch(252.74)), pt(ft(2, 6), inch(252.74)),
-                  pt(inch(28.5), inch(251.115)), pt(inch(28.5), ft(16, 6)),
-                  pt(ft(3), ft(16, 6))),
+                  pt(ft(2, 6), ft(16, 6)), pt(ft(3), ft(16, 6))),
             diameter=inch(3), material="pvc",
-            # The outlet stays under the bowl at x=30"; the lane is x=28 1/2" (it was
-            # set by the studs of W-B-CW, gone 2026-12-21).
-            # The offset is a 1/8 bend (~43°), not a square jog: with the 90° east into the
-            # stack that is under 707.4's 135° aggregate, so the branch carries only its
-            # upper-terminal cleanout. Square, it was 180° and wanted a second ceiling panel.
+            # Straight south from the bowl since 2026-12-21: the 1 1/2" offset only threaded the
+            # studs of W-B-CW, gone. One 90° east into the stack is under 707.4's 135°, so
+            # it needs no turn cleanout; CO-B-WC2-HEAD stays at its upper terminal.
             # The raised collector shortens the south leg's fall to 2 1/2"; the
-            # final 7 1/2" leg still falls 2", keeping the shower branch above it.
-            elevations=(ft(9, 2.9375), ft(7, 4.4375), ft(7, 4.375),
-                        ft(7, 1.9375), ft(6, 11.9375)),
+            # final 6" leg still falls 2", keeping the shower branch above it.
+            elevations=(ft(9, 2.9375), ft(7, 4.4375), ft(7, 1.9375), ft(6, 11.9375)),
             serves=("FX-M-BATH2-WC",)),
     # ** BATH1's WALL-HUNG WC, ON ITS OWN BRANCH, NOT PR-B-MAIN-DRAIN'S FIRST VERTEX. **
     #   * a wall-hung carrier connects at 3" (Geberit Duofix / TOTO DuoFit both call out
@@ -611,7 +607,8 @@ ERV_CONDENSATE = [
     # and down to its own 13" air gap over FX-B-UTIL-SINK's rim (>= 1/4"/ft). Never into the tank's own pan; no trap to
     # a non-sewer receptor (Rheem). It crosses no doorway or swing.
     PipeRun(uid="V5TVMM2BN9", tag="PR-B-WH-COND", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(130.419), inch(240.525)), pt(inch(115.6), inch(240.525)), pt(inch(115.6), inch(240.525))),
+            path=(pt(inch(130.419), inch(240.525)), pt(inch(115.6), inch(240.525)),
+                  pt(inch(115.6), inch(240.525))),
             diameter=inch(0.75), material="pvc",
             elevations=(inch(59), inch(58.55), inch(44))),
 ]
@@ -677,7 +674,7 @@ TPR_DISCHARGE = [
 ]
 
 # --- Radon sump + shared radon/plumbing vent riser ---------------------------------
-# A sealed radon sump in the basement furnace room. ** IN THE NW CORNER, at (2'-2 1/2",
+# A sealed radon sump in RM-B-WORKSHOP. ** IN THE NW CORNER, at (2'-2 1/2",
 # 33'-9 1/2") since 2026-11-05, ** 1/2" off the 25" FT-B-W1's inner edge (17.03") and
 # FT-B-N4's south edge (414.97"), outside both pours; it moved 5 1/2" each way with them, and
 # the main jogs east to make the room. It left on 2026-09-23 because `mep.pit_footing_clearance`

@@ -348,9 +348,9 @@ not instruction: when it disagrees with this file or the model, it is the one th
     and every `PR-*-HW-*` deliberately omits the WC. The heated SEAT is switched off by
     owner's choice (heated floors); it is a setting on the same appliance, so it is worth no
     line in the order either way.
-- `plan/lighting_{basement,living,main,entry,second,attic,garage}.py` — `# haus: editable`
+- `plan/lighting_{basement,basement_stair,living,main,entry,second,attic,garage}.py` — `# haus: editable`
   luminaire/LED-run/control *instances*, split by zone (2026-10-31; `lighting.py` was 1,741
-  lines; conventions header in `lighting_basement.py`). `living` is RM-M-LIVING (lounge,
+  lines; conventions header in `lighting_basement.py`; `basement_stair` is the hall, lobe and bath). `living` is RM-M-LIVING (lounge,
   dining, kitchen); `main` the pantry, bedroom, study and baths; `entry` the mudroom, closets,
   north entry and hall. Every light names its switch(es) in `controlled_by`; 24V runs name a
   `psu_ref` instead of a circuit. The `ED-*-LT` fixtures still live in `plan/mep_electrical.py` — they were
@@ -1748,7 +1748,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
       bays run east-west while every basement radial travels north-south. The band between
       the joists' underside and the top of the drain zone is 2 3/4".
     - **The corridors that ARE clear**, measured: SAUNA-EXH on x=1'-7" at
-      82 1/4"; and the furnace room's east strip south of the plenums — GYM on x=9'-0" at
+      82 1/4"; and the workshop's east strip south of the plenums — GYM on x=9'-0" at
       84" and PLAY on x=9'-6" at 83 1/8", BATH straight east over both at 89" (2026-11-21).
       Both chase risers come down the west band (x 2'-3"/2'-8") and turn east south of the
       outdoor rows, so nothing crosses OA or EA.
@@ -1882,7 +1882,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   each one built only to satisfy `mep.run_in_finished_volume`, each replaced by a
   `Room.exposed_services` sentence on `RM-B-STAIR`, `RM-B-GYM` and `RM-S-SUITE` (the suite's
   dropped 2026-11-16: nothing hangs there any more). `SF-B-BATH` went with the old bath
-  (2026-11-25): `DU-B-ERV-R-PLAY` crosses the alcove as `routing=CHASE`.
+  (2026-11-25): `DU-B-ERV-R-PLAY` crosses the heater niche as `routing=CHASE`.
   `DU-S-HP-SUITE` is `DuctRouting.EXPOSED` with an AUTHORED centreline (100 1/8"
   storey-relative), the bedroom side-collar idiom: without it `_derived_base_z` falls back to
   the storey datum. Since 2026-11-16 it is a 6" round that ENDS on the straight register box behind
@@ -2178,7 +2178,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     veneer's clear cavity is **1.94"** (IRC R703.8.4 min 1"), brick to studs 6 1/2" (2026-11-04,
     no EPS). Never re-strike this node off a parge finish face — it must sit on the foam
     itself (→ DESIGN-LOG.md, "Basement"). Walls align on
-    `face("concrete-ext")`: the furnace room and workshop gained 4" of clear on the inside
+    `face("concrete-ext")`: the workshop gained 4" of clear on the inside
     face, and `clear_face` (the finish face) shows it (`notes/basement_to_framed_wall_detail.md`).
 
 - **Sauna (`RM-B-SAUNA`), re-laid 2026-11-25** when it gave its north 2' to the bath:
@@ -2212,7 +2212,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   (`FX-SHOWER-36-NEO-B-COMBO`, rotation 270: 16" cut NW, pivot door hinged LEFT at the north end,
   opens 90 degrees; 408.6 by hand 1,059 sq in.). The WC corner stands 1.1" in the door's 24" front
   zone (advisory). The valve (x=201 3/4") shares the 198 3/4"-211 3/4" bay with the condensate drops:
-  hot drops at 206 1/4", 0.4" off `PR-B-COND`; cold drops one bay west and bores `stud-005`.
+  hot drops at 206 1/4" (lagged, 0.4" clear of `PR-B-COND`'s pipe); cold drops one bay west and bores `stud-005`.
   Drains: one 3" `PR-B-SAUNA-DRAIN` under the wall from x=172" west; the floor drain and shower reach its
   head on 2" (`PR-B-SAUNA-FD-DROP`). Individual vents onto `PR-B-SAUNA-VENT`'s 2" header over the plates.
   `CO-B-SAUNA-HEAD` is a floor cap at (172", 141 1/2"); keep 24" clear round it. QWALL-2 acrylic
@@ -2225,8 +2225,11 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 - **Water heater niche (2026-12-21).** `EQ-B-WH` stands at (143 1/2", 243") in the old bath's
   footprint, part of `RM-B-STAIR` and open to its lobe on the whole south side: not ducted.
   **Never put a door on the niche, the stairhead or `D-B-GYM`** without re-reading
-  `notes/basement_winter_heat.md`: Rheem's 700 ft3 is met only on connected air. `ED-B-WH-RC` behind
-  the tank at 78"; a keyless light and switch (`ED-B-WH-ALCOVE-*`) on `W-B-STR2`.
+  `notes/basement_winter_heat.md`: Rheem's 700 ft3 is met only by counting
+  connected air (`ST-B2M`'s well, the leafless `D-B-GYM`), our reading; Rheem has no doorless-niche rule. `ED-B-WH-RC` behind
+  the tank at 78"; a keyless light and switch (`ED-B-WH-ALCOVE-*`, tags kept) on `W-B-STR2`. Both risers
+  are in `W-B-BA-E`; `PA-B-WH-XTANK` (11" across, drawn 4") stands in the SE corner 6" off the heater, so
+  the cold drop stays at y=18'-2 1/2".
 
 - **Hall and circulation.** The hall runs from the stair foot south, west of `W-B-CN2`, the
   full way to the bath's door (`D-B-BATH`) at y=13'-0", and widens west into a lobe since
@@ -2236,7 +2239,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   bath's west-wall line. `W-B-BA-E` (niche east side, free end at y=18'-0", holds the heater's two
   risers) is aligned 1" west of the x=14'-0" node line, so its hall face (x=14'-2 1/4") is flush
   with `W-B-WELL`'s 4 1/2" (2026-11-16). All part of `RM-B-STAIR`'s loop. Circulation is stair -> hall -> gym (`D-B-GYM`) -> `D-B-PLAY`, and
-  stair -> hall -> `D-B-SHOP` -> workshop. There are now **no doors through a
+  stair -> hall -> `D-B-SHOP` -> workshop, which is also the equipment route (3'-0" leaf). There are now **no doors through a
   concrete pour** — `prices.toml`'s `concrete-window-bucks-and-blockouts` row drives to zero
   and is kept there under the `glazed-green-brick` convention.
   - `D-B-GYM` is on the hall (not the workshop), same uid. Since 2026-11-25 it is a 36"
@@ -3220,7 +3223,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 ### Water supply
 
 - **Supply is PEX-A, except copper at `EQ-B-WH`'s taps** (owner, 2026-09-26): `PR-B-HW-TRUNK`,
-  `PR-B-CW-WH` and `PR-B-CW-BATH` . `PR-B-HW-SBATH` went PEX-A on 2026-11-19 (design review §10),
+  `PR-B-CW-WH` and `PR-B-CW-BATH`. `PR-B-HW-SBATH` went PEX-A on 2026-11-19 (design review §10),
   teeing off the copper trunk.
   UPC 604.13 keeps PEX out of the first 18" of piping on any water heater, graded by
   `mep.pex_water_heater_clearance` along the developed piping; the header's PEX branches

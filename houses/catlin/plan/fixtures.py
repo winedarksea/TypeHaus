@@ -43,7 +43,7 @@ BASEMENT_FIXTURES = (
     Fixture(uid="5BBZTZNBWN", tag="FX-B-BATH-LAV", type_ref="FX-VANITY-24-SEKTION-SS",
             room="RM-B-BATH", position=pt(inch(132.5), inch(109)), rotation=deg(180),
             wall_ref="W-B-SA-N"),
-    # Furnace-room utility sink (owner 2026-10-30): SE corner, back on W-B-STR2's bare studs,
+    # The workshop's utility sink (owner 2026-10-30): beside the ERV, back on W-B-STR2's bare studs,
     # clear of the dry-fire lane, the ESS zone, the panel working space and D-B-CLOSET. The
     # bundled faucet's hose adapter is used here, behind PA-B-USINK-VB; it is the ERV/WH
     # condensate receptor too (PR-B-ERV-COND). Trap arm, vent and stubs: mep_lavatories.py.
@@ -169,15 +169,10 @@ MAIN_FIXTURES = (
     # Utility tub, 4 1/4" west of the stack, 1/4" off W-M-BA2E. Its faucet's hose adapter is not used here
     # (owner, 2026-10-24), so no vacuum breaker or hose-bibb tee is carried.
     #
-    # `drain_position` at y=18'-10 5/8" — clear of the basement partition line at y=18'
-    # and joist-0-014's flange — is where PR-B-LSINK-DRAIN drops; it was 18'-9" until
-    # 2026-10-30, 1 5/8" off the pipe, which the tub's DRAIN port now catches.
-    #
-    # The tub has its own trap, vent and drop to PR-B-MAIN-DRAIN. It backs onto
-    # W-M-CLN. Its wall_ref names the side wall used by the cold supply riser.
+    # Its derived drain is PR-B-LSINK-DRAIN's drop, clear of joist-0-014's flange. The tub has its own trap, vent and drop to PR-B-MAIN-DRAIN and
+    # backs onto W-M-CLN; its wall_ref names the side wall used by the cold supply riser.
     Fixture(uid="J7VY2GZ062", tag="FX-M-LAUNDRY-SINK", type_ref="FX-LAUNDRY-SINK-24", room="RM-M-LAUNDRY",
-            position=pt(m(2.884231), m(5.86920)), rotation=deg(180), wall_ref="W-M-BA2E",
-            drain_position=pt(ft(9, 4), ft(18, 10.625))),
+            position=pt(m(2.884231), m(5.86920)), rotation=deg(180), wall_ref="W-M-BA2E"),
     # Window-centred x=352", 5/8" east within the fixed 36" base. The 32x19 flange
     # sits forward of a 3" rear faucet zone in the 32x22 installation envelope.
     # Rim meets the underside of 3 cm quartz: 36 - 1.181 - 10 = 24.819" bowl base.

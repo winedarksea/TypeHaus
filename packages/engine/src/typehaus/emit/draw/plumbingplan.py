@@ -187,7 +187,7 @@ def build_plumbing_plan(model: ResolvedModel, storey: str) -> Scene:
         b.add(Polyline(points=tuple(_in(p) for p in run.path), layer=layer,
                        lineweight=PROFILE, linetype=linetype, uid=run.uid, tag=run.tag))
         # Placed at frame time, along the run's longest plan leg (M2-106: fixed 1 m leaders
-        # stacked at the furnace-room header).
+        # stacked at the hot-water header).
         legs = [(math.dist(a, c), a, c) for a, c in zip(run.path, run.path[1:], strict=False)]
         length, start, end = max(legs, default=(0.0, run.path[0], run.path[0]))
         if length > 1e-6:

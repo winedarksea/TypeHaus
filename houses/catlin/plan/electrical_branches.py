@@ -81,7 +81,7 @@ BRANCH_RACEWAYS = [
     # 1/2" leg, dipping 1.6" between x=6'-10" and 7'-11" on 6" ramps (15° bends; it ducked a
     # PR-B-HW-BATH leg that has since moved, and now ducks nothing) and rising back over the
     # vent's x=9'-0" leg, 2.8" over CD-B-KITCHEN and CD-B-DATA-MEDIA: the
-    # furnace room has no lane beside those two, W-B-STR3's face is at x=9'-9 1/4"),
+    # workshop has no lane beside those two, W-B-STR3's face is at x=9'-9 1/4"),
     # through W-B-STR2's top plate and RM-B-BATH, then up the hall to a body at y=25'-6" (south
     # of FO-M-STAIR, which is open well from y=26'-0 3/8").
     #

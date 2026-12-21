@@ -167,7 +167,7 @@ VENT_TEES = [
     PipeRun(uid="MFDV1SAVZT", tag="PR-B-BATH-LAV-VENT", system=PipeSystem.VENT,
             path=(pt(inch(131.6), inch(96.75)), pt(inch(131.6), inch(96.75))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(-89.4475), inch(-18.0555)),
+            elevations=(inch(-89.4475), inch(-17.7462)),
             serves=("FX-B-BATH-LAV",)),
     # RM-B-BATH's water closet: a tee on PR-B-SAUNA-DRAIN 2 1/4" downstream of its arm (a 26"
     # arm against Table 1002.2's 72"), plumb in W-B-SA-N's 150 3/4"-165 1/4" bay, onto the
@@ -175,6 +175,6 @@ VENT_TEES = [
     PipeRun(uid="KBNJYZPWCZ", tag="PR-B-BATH-WC-VENT", system=PipeSystem.VENT,
             path=(pt(inch(158.25), inch(96.75)), pt(inch(158.25), inch(96.75))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(-117.8375), inch(-18.1600)),
+            elevations=(inch(-117.8375), inch(-18.0284)),
             serves=("FX-B-BATH-WC",)),
 ]

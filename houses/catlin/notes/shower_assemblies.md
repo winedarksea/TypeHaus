@@ -31,8 +31,8 @@ body, head shapes, hoses and lever dimensions remain illustrative envelopes.
 
 - Basement bath (mirrored 2026-12-21): the 36 x 36 neo-angle pan is centred (194 3/4", 118"); the
   valve and head stand 7 inches east of it, x=201 3/4 inches, in `W-B-SA-N`'s 198 3/4"-211 3/4" bay,
-  51 7/16 inches over the slab. The spray runs north along the fixed east glass, not at the
-  diagonal door. Hot is east (user's left facing south), cold west. Hot (`PR-B-HW-SAUNA`, 1/2")
+  51 7/16 inches over the slab. The spray runs north, square to `W-B-SA-N`, at the pan's fixed
+  north glass (x 192 3/4"-212 3/4"), 11" off `W-B-CS3`'s acrylic panel; the door is on the NW diagonal, west of it. Hot is east (user's left facing south), cold west. Hot (`PR-B-HW-SAUNA`, 1/2")
   drops at x=206 1/4, between the valve and `PR-B-COND` (x=208), into the hub at x=203 3/4. Cold
   (`PR-B-CW-SAUNA`, 3/4") does not fit the same bay, so it drops at x=194 and bores `stud-005`
   into the hub at x=199 3/4. Both hubs at y=98 1/4. The hot feed's upstream turn at y=188 still clears

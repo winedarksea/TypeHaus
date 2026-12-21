@@ -109,7 +109,8 @@ def test_bath2_vent_grades_through_both_branches(
 
 def test_four_runs_clear_the_house_grade(catlin_model_ro) -> None:
     """Every vent clears 1/8 inch/ft but the attic bar's header, which MN 905.3's rim line and
-    the stack tee pin to ~0.1 (2026-11-05), and RM-B-BATH's header over W-B-SA-N's plates.
+    the stack tee pin to ~0.1 (2026-11-05), and PR-B-SAUNA-VENT north of y=19'-0", which has 2.6" under the joists for the 2.9" that 1/8"/ft
+    wants (note §3, 2026-12-21). Its header over the bath, four fixtures' vent, does clear it.
     The bath's WC vent is a plumb stub, and so is the suite tub's since
     2026-11-28 (PR-S-SUITEBATH-TUB-VENT: no level leg)."""
     findings = _margin(catlin_model_ro)
@@ -126,6 +127,10 @@ def test_four_runs_clear_the_house_grade(catlin_model_ro) -> None:
     assert '0.097"/ft' in _for(findings, "PR-A-STUBATH-VENT").message
     assert _for(findings, "PR-A-BAR-VENT").message.startswith("ADVISORY — ")
     assert _for(findings, "PR-B-SAUNA-VENT").message.startswith("ADVISORY — ")
+    sauna = catlin_model_ro.pipe_runs[_vent_index(catlin_model_ro, "PR-B-SAUNA-VENT")]
+    legs = list(zip(sauna.path, sauna.path[1:], sauna.z_m, sauna.z_m[1:], strict=False))[1:5]
+    for (x0, y0), (x1, y1), z0, z1 in legs:
+        assert (z1 - z0) / (abs(x1 - x0) + abs(y1 - y0)) * 12.0 >= 0.125
     assert all(f.result is Result.PASS for f in findings), "advisory never FAILs"
 
 

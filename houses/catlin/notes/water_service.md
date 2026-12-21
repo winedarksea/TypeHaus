@@ -85,12 +85,13 @@ building; this tank stands on the slab with nothing below, and `AL-B-WH-LEAK` ((
 **Runs** (developed lengths off the model, 2026-12-21):
 - `PR-B-HW-TRUNK` (11.8 ft; 12.4 in the alcove): an elbow at the tap, 19" level into
   `W-B-BA-E`'s y=19'-10" bay, up inside it to 86" (under `DU-B-ERV-R-PLAY`, over every head), out
-  past the tank's side, south to y=18'-3 1/2" and west over `W-B-STR2` into `EQ-B-HW-HEADER`'s
+  past the tank's side, south to y=18'-3 1/2" and west through `W-B-STR2`'s end stud bay into `EQ-B-HW-HEADER`'s
   inlet. Copper at the tap (UPC 604.13).
-- `PR-B-CW-WH` (14.8 ft): tees off `PR-B-CW-TRUNK`'s y=14'-8" leg at x=13'-11", north in the joist
-  webs at 100 5/8", down inside `W-B-BA-E` at y=19'-5", and out 5" up to the riser-foot tap. The
+- `PR-B-CW-WH` (13.7 ft): tees off `PR-B-CW-TRUNK`'s y=14'-8" leg at x=13'-11", north in the joist
+  webs at 100 5/8", down inside `W-B-BA-E` at y=18'-2 1/2", and out 5" up to the riser-foot tap. The
   full-height drop is the heat trap. `PA-B-WH-STOP-CW` and then `PA-B-WH-XTANK` are on that low
-  leg, in the open, reached from the hall. No riser stands in the hall's or niche's open air.
+  leg, in the open, reached from the hall. The tank is 11" across: at (155 1/2", 222 1/2") it clears the
+  heater's body by 6" (Rheem's service room) and the riser cover by 3". No riser stands in the hall's or niche's open air.
 - `PR-B-WH-TPR` (3.5 ft): full-size 3/4" copper from the T&P port, a 2" stub pitched down,
   then straight down 4" off `W-B-STR2` to an air gap 6" over the slab. Never into the condensate.
 
@@ -286,6 +287,6 @@ setout; manifold outlets and branch diameters are unchanged.
 
 `mep.water_manifold_ports` holds one run per outlet. `haus route houses/catlin --manifold
 EQ-B-HW-HEADER` re-lays the eight together; per-branch proposals for the workshop header ran
-branches through `W-B-HALL-W`'s cavity and around the furnace room, so the lanes were drawn by
+branches through `W-B-HALL-W`'s cavity and around the old furnace room, so the lanes were drawn by
 hand (fixture-end legs kept) and graded by `haus check` (0 FAIL).
 

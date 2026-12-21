@@ -1,7 +1,7 @@
 """The laundry utility tub, selected 2026-10-24: identity only, never a price.
 
 The cabinet and its faucet are one purchase, bought twice: the main-floor laundry tub and
-the furnace room's utility sink. The listing carries the flex-neck faucet with a garden-hose
+the workshop's utility sink. The listing carries the flex-neck faucet with a garden-hose
 adapter; the laundry declines it, the utility sink uses it behind a hose-connection vacuum
 breaker (PA-B-USINK-VB). Spec sheet not retrieved: the
 listing page refused automated reads, so every dimension here is the listing's own.

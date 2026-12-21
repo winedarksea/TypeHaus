@@ -5,6 +5,9 @@ quartz/Caxton assembly. [Powder-room support and fittings](main_bath1_basin_spec
 selected. `plan/lav_types.py`, `bath2_vanity_types.py`, `lav_ports.py` and `bath_finish.py`
 hold the catalog; placed elements remain in `fixtures.py`.
 
+*`FX-B-BATH-LAV`'s rows below are the old stair-foot bath's. Since 2026-11-25 it is a SEKTION 24 on
+`W-B-SA-N` (centre x 132 1/2" since 2026-12-21).*
+
 ## Assemblies
 
 Dimensions below are inches, width × depth. The IKEA footprint includes the ceramic top's

@@ -186,7 +186,7 @@ SERVICE_DEVICES = [
 
 # --- the backup microgrid (notes/backup_power.md) -------------------------------------
 # Four pieces, positions carry the design: EQ-B-ESS-BATT is the only thing in the RM-B-ESS
-# Type X closet, in the furnace room's NE corner; EQ-B-ESS-INV sits outside it on the north
+# Type X closet, in RM-B-WORKSHOP's NE corner; EQ-B-ESS-INV sits outside it on the north
 # concrete (W-B-N4), west of the closet (not a fire risk, needs to be reachable to reset);
 # ED-B-BACKUP-PANEL is on the west wall on the inverter's dedicated load output;
 # ED-B-BACKUP-ENCL stays in place but demoted to shed-tier relays + 24V bus only, no feed of
@@ -253,7 +253,7 @@ ESS_EQUIPMENT = [
 # the inside face is west x=0'-8", north y=35'-4", south y=0'-8" —
 # `integrity.wall_mount_on_face` reads exactly this.
 BASEMENT_DEVICES = [
-    # HA server + router (backup). Beside the panel in the furnace room. Its spare half is
+    # HA server + router (backup). Beside the panel in RM-B-WORKSHOP. Its spare half is
     # the OUTAGE CHARGING POINT (2026-11-02): CKT-HA rides the always-on tier, so no new
     # circuit (notes/backup_power.md §5).
     ElectricalDevice(uid="CEE003AAAA", tag="ED-B-UTIL-RC1", kind=DeviceKind.RECEPTACLE,
@@ -283,7 +283,7 @@ BASEMENT_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-BA-N", face="right", distance_from_start=inch(25),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    # EQ-B-ERV's 6' factory cord (120 V, 3.6 A). On W-B-STR3B's furnace-room face at 48",
+    # EQ-B-ERV's 6' factory cord (120 V, 3.6 A). On W-B-STR3B's workshop face at 48",
     # 23" off its north end (y 23'-7"), beside the case's south box side (2026-11-21, with
     # the machine). Dedicated CKT-ERV, GFCI at the breaker.
     ElectricalDevice(uid="5882M6YXNX", tag="ED-B-ERV-RC", kind=DeviceKind.RECEPTACLE,
@@ -1773,7 +1773,7 @@ BASEMENT_DATA_TRUNKS = [
     # West leg shifts 4 in. west to clear the relocated WC drop without adding bends.
     ConduitRun(uid="Z9TXYSYKWG", tag="CD-B-DATA-STUDY", cables=(RacewayCable(count=1, outside_diameter=inch(0.287), cable_type="CMR", role="indoor Cat 6A: study jack", source="trueCABLE Cat6A Riser U/UTP 23AWG CMR spec sheet rev 3: OD 7.30 mm"),),
                trade_size=inch(0.75), service=Service.DATA,
-               # Strapped under the furnace room's board (never in it); offsets under
+               # Strapped under the workshop's board (never in it); offsets under
                # CD-B-PLAY-SPARE where it crosses at y=29'-1 3/8".
                path=(pt(inch(10), ft(31)), pt(inch(20), ft(31)),
                      pt(inch(20), inch(353)), pt(inch(20), inch(351.5)),

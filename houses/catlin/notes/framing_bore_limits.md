@@ -313,6 +313,9 @@ a single blanket entry would be claiming one part does two jobs.)
 
 ## 8. A header hole chart, read — and why no row of it reaches these six (2026-09-22)
 
+**Superseded 2026-12-21 for the four over `D-B-FURN`:** that door and `W-B-CW` are removed, so no
+catlin run meets a header. The chart reading stands; read §8.2-§8.5's present tense as 2026-09-22.
+
 §6 said the verdict is UNKNOWN because no **IRC** table publishes a bore limit for a header.
 The remedy it named was "the header designer's own allowable", and for a Trus Joist header
 that allowable is published: Weyerhaeuser **TJ-9000** *Trus Joist Beam, Header and Column

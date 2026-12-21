@@ -26,7 +26,7 @@ IN = 0.0254
 # tag -> (type_ref, storey, backing wall, which face of it the cabinet stands on)
 VANITIES = {
     # The basement bath moved north of the sauna on 2026-11-25: its 24" SEKTION backs
-    # W-B-SA-N's bath face at the room's east end, facing the door.
+    # W-B-SA-N's bath face, at the room's west end since 2026-12-21, facing the door.
     "FX-B-BATH-LAV": ("FX-VANITY-24-SEKTION-SS", "basement", "W-B-SA-N", "+y"),
     "FX-M-BATH1-LAV": ("FX-DURAVIT-DCODE-070545", "main", "W-M-HS1", "+y"),
     "FX-S-BATH1-LAV": ("FX-HAVBACK-36", "second", "W-S-BA-E1B", "-x"),

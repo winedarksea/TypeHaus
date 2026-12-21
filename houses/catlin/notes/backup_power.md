@@ -138,7 +138,7 @@ owner's standard: it is cheap and senses the cabinet.
 
 ## 4. The utility sink and the condensate
 
-`FX-B-UTIL-SINK` stands in the furnace room's SE corner, back on `W-B-STR2`, clear of the
+`FX-B-UTIL-SINK` stands in the workshop beside the ERV, back on `W-B-STR2`, clear of the
 dry-fire lane, the ESS zone, the panel working space and `D-B-CLOSET`'s swing. It is the
 same Glacier Bay QL033Y as the laundry, typed `FX-UTILITY-SINK-24` because on a slab the trap
 sits in the cabinet: its 1 1/2" arm runs 5" into `W-B-STR2` and tees under

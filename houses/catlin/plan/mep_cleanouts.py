@@ -52,7 +52,7 @@ BASEMENT_CLEANOUTS = [
                   access="floor", clear_width=inch(24), clear_depth=inch(24)),
     # WC2's branch runs in the basement ceiling. Its upper terminal is the closet bend's heel;
     # the cleanout is a 45 wye there, its cap 3 1/2" SW and up, off the drop's axis and away
-    # from PR-M-BATH2-WC-VENT, just under the furnace-room ceiling. Its turn east into the
+    # from PR-M-BATH2-WC-VENT, just under the workshop ceiling. Its turn east into the
     # stack is only 90°, so it carries no turn cleanout.
     DrainCleanout(uid="COB0000011", tag="CO-B-WC2-HEAD", pipe_ref="PR-B-WC2-DRAIN",
                   position=pt(ft(2, 6), inch(252.74)),

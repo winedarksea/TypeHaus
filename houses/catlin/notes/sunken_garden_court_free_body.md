@@ -2402,6 +2402,16 @@ less; a PE reading this row should read it beside the E band. The next board up 
 > gave up the same 35 9/16" (from y 191), so the x=18' strip keeps its 196" and its 20" gap moves north
 > with `D-B-GYM`; the line stays a stub (§11m). Friction numerator 102,164.0 + 0.25 x 606 = 102,315.5; / 13,896.75 = 7.3625
 > (ratio 1.5 / 7.3625 = 0.2037). The thrust T, the line and every other row are unchanged.
+>
+> **Amendment 2026-12-21 (one room west, open heater niche).** Global FS 7.3625 -> **7.3452**.
+> Again only D moved, by framed walls at 8 psf (axis in x height in / 18 = lb). Removed:
+> W-B-CW 81 x 96.8125 (435.7), W-B-CW3 39 x 109.4375 (237.1), W-B-CW2 48 x 109.4375 (291.8), all
+> on y=18'-0": **-964.6 lb**. The bath's north wall is re-split, not lengthened: W-B-BT-N/-N2
+> 50 + 48 at 109.4375 (304.0 + 291.8) -> W-B-BT-NW 2 x 96.8125 + W-B-BT-N 96 x 109.4375
+> (10.8 + 583.7): **-1.4 lb**. W-B-HALL-W moved west at the same 60" (322.7), and nothing left the
+> zone. D -966.0 lb, friction 0.25 x 966.0 = -241.5: (102,315.5 - 241.5) / 13,896.75 = 7.3452
+> (ratio 0.2042). Brick variant: (102,566.5 - 241.5) / 27,315.75 = 3.7460 (was 3.7549); basis 8,
+> / 46,348.0 = 2.2078 (was 2.2130). T, the line and every other row are unchanged.
 
 Hand-worked before the engine; `tests/test_thermal_break.py` reproduces it. **Supersedes §11k
 as the graded basis.** The owner's brief: a detail that does not hinge on an estimated foam

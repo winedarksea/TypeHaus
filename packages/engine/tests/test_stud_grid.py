@@ -57,7 +57,7 @@ def test_it_is_dormant_on_windows_and_live_on_doors(catlin_model):
     assert on_staggered["window"] == []
     # D-S-SUITEBATH and D-M-BATH1 left this list when their hosts became plain 2x4
     # partitions. Neither wall has a plumbing assembly that needs staggered framing now.
-    # D-B-BATH left it (2026-11-25): the basement replan moved it onto W-B-BT-N2, not staggered.
+    # D-B-BATH left it (2026-11-25): the basement replan moved it onto the bath's north wall (W-B-BT-N), not staggered.
     assert sorted(on_staggered["door"]) == ["D-B-PLAY"]
 
 

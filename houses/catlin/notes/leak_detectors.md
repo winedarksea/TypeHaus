@@ -24,7 +24,7 @@ probe. Why this one:
 | Tag | Room | Risk |
 |---|---|---|
 | `AL-B-WH-LEAK` | RM-B-STAIR | HPWH (`EQ-B-WH`), beside the HydroBoost riser foot (drain valve, cold inlet), at (153 1/2", 227") in the niche; moved with the tank 2026-12-21 |
-| `AL-B-HDR-LEAK` | RM-B-WORKSHOP | hot-water header, floor below it at (161", 205"), workshop NE corner; stayed when the tank went into the alcove |
+| `AL-B-HDR-LEAK` | RM-B-WORKSHOP | hot-water header, floor below it at (112", 206"), workshop face of `W-B-HALL-W`; moved with the header 2026-12-21 |
 | `AL-B-UTIL-LEAK` | RM-B-WORKSHOP | utility sink, the ERV/WH condensate receptor |
 | `AL-B-SUMP-LEAK` | RM-B-WORKSHOP | sump pit overflow (sealed lid), south of the pit |
 | `AL-B-MAIN-LEAK` | RM-B-STAIR | main shutoff `PA-B-MAIN-SHUTOFF` (water entry) |

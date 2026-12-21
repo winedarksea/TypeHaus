@@ -1,5 +1,8 @@
 # Ease-of-repair and maintenance review — 2026-11-28
 
+*Snapshot. Since 2026-12-21 `RM-B-FURNACE` is `RM-B-WORKSHOP`'s north half and the HPWH stands in a
+niche of the stair hall.*
+
 Scope: what will be hard to service, isolate, or replace once the house is closed in, and what
 cheap change now avoids that. Construction sequence and cleaning are separate reviews
 (`review_ease_of_cleaning_2026-11.md` covers gutter guards, outer glass, and dust ledges; those
@@ -189,7 +192,7 @@ owner's manual, list the spare kept for each:
 
 ## 3. Consider (real tradeoffs; owner's call)
 
-**C-1. A cold manifold or valved hot header in RM-B-WH-ALCOVE (the hall niche since 2026-12-21).** EQ-B-HW-HEADER (Uponor, 8
+**C-1. A cold manifold or valved hot header at the water heater** (*2026-12-21: `RM-B-WH-ALCOVE` is gone; the header hangs on the workshop face of `W-B-HALL-W`*)**.** EQ-B-HW-HEADER (Uponor, 8
 outlets) has no valves, and the cold trunk tees sit above the 5/8" basement ceiling, so a burst
 branch closes the house. Uponor sells the same header with valved outlets for about $60 more.
 This conflicts with the owner's 2026-11-10 "keep fixture stops, no manifold" (W5). Valved outlets
@@ -244,7 +247,7 @@ clear of the wall, protects the part that is hardest to replace. It conflicts wi
 decision and the FORTIFIED read; it is listed so the tradeoff is explicit. The cleaning review's
 C-18 (outlet guards) is the cheaper half.
 
-**C-11. Light the HPWH alcove properly (moot 2026-12-21: open to the hall).** RM-B-WH-ALCOVE reads 360 lx against 500
+**C-11. Light the HPWH alcove properly (moot 2026-12-21: open to the hall).** It read 360 lx against 500
 (`advisory.room_illuminance`), and it is where the anode, the top-mounted inlet filter (a ladder
 job under the 8'-0 15/16" ceiling) and the T&P are serviced. Also confirm the anode type. If it
 is a rigid rod, buy a link-type replacement, because there is about 2 ft over the duct adapter.

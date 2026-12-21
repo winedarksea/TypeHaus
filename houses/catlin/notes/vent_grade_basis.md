@@ -128,6 +128,20 @@ PASS (was 0.300"/ft off the old foot). Five trap-arm risers join the set
 `PR-M-BATH1-WC-VENT` (one vertical, no horizontal to grade). The graded set is nineteen
 runs (fourteen before).
 
+**2026-12-21 update (basement bath mirrored):** `PR-B-SAUNA-VENT`'s header over `W-B-SA-N` now takes
+the shower, floor drain, WC and lav. Its bath legs clear the house 1/8"/ft:
+
+    x 178 -> 127           51"     91.20 -> 91.74   0.127"/ft
+    y 96.75 -> 93           3.75"  91.74 -> 91.79   0.160
+    x 127 -> 108           19"     91.79 -> 92.00   0.133
+    y 93 -> 228           135"     92.00 -> 93.75   0.156
+
+It is pinned at both ends: 1.19" of pipe radius over the wall's plates (90") at x=178, and under
+`DU-B-ERV-R-SAUNA-SUP` (bottom 93") at x=132.5, where the crown is 92.87". The four older legs north
+of y=228 still carry the advisory (flattest 0.06" over 41.5" = 0.017"/ft): 1/8"/ft over their 282.9" of plan
+wants 2.9", and from 93.75" to a crown touching the joists (97.56 - 1.19 = 96.37) there is 2.6"
+before any crossing. 905.1 asks only that they never fall, and they don't.
+
 ## 4. What this does not claim
 
 Not a venting *design*: whether a vent is required, where it may connect, its size and its

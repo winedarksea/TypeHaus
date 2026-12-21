@@ -13,9 +13,10 @@ source:
 
 Written 2026-11-09; **amended 2026-12-21 (tank un-ducted in the hall niche)**. Winter only. Target about 65 F with the house at 70 F; low 50s is too cold.
 
-`RM-B-FURNACE` and `RM-B-WORKSHOP` (one room since 2026-12-21) have no heat source. A hand-built room model (assumed
-U-values; not derived by the engine or measured) put them at about 53-56 F and 57-60 F with the
-tank in the furnace room. The largest single term was the tank's chill, about 1,100 Btu/h
+`RM-B-WORKSHOP` has no heat source. Until 2026-12-21 it was two rooms, the furnace room
+("mech" below) and the workshop. A hand-built room model of those two (assumed U-values; not
+derived by the engine or measured) put them at about 53-56 F and 57-60 F with the tank then in
+the furnace room. The largest single term was the tank's chill, about 1,100 Btu/h
 averaged, more than the mech room's envelope loss.
 
 Check on that term: 60 gal/day x 8.34 lb/gal x 80 F rise = 40,000 Btu/day delivered; at COP
@@ -28,7 +29,8 @@ connections were ducted there (2026-11-09 to 2026-12-20), so the table below is 
 not recalculated. The niche is in HP2's zone. Layout, Rheem's clearances and field holds:
 `notes/water_service.md` §1.
 
-**Expected, doors closed (workshop / mech), from the same room model:**
+**Expected, doors closed, from the same two-room model (one room now; expect a figure between
+the columns):**
 
 | outdoor | workshop | mech |
 |---|---|---|
@@ -68,7 +70,7 @@ niche's ~27 sf open side exceeds the 3.25 sf louver area (the manual says 1.5).
 
 With its air in the hall the tank takes roughly 1,100 Btu/h of assumed average extraction from
 the stair hall; the stair heat pump must replace that heat in winter. This improves access to a
-heated air volume but does not create heat or prove the two unheated rooms reach 65 F.
+heated air volume but does not create heat or prove the unheated workshop reaches 65 F.
 The room-temperature estimates above have not been recalculated.
 
 Sources: [AP22654 Rev 01, pp. 7-17, 26](https://media.rheem.com/media/uploads/iat/sites/36/2022/09/AP22654-Rev-01-Manual-THOR-Ph2-UC-Manual_2022-1.pdf)

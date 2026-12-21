@@ -155,7 +155,7 @@ EQUIPMENT_ERV_BASEMENT = [
 # (four collars; SAUNA-SUP and BENCH are branches). Each leaves its own collar. They travel
 # north-south below FS-M-*'s east-west joists, in the corridors that are actually clear:
 #
-#   * x=9'-0" (GYM) and x=9'-6" (PLAY): the furnace room's east strip, south from the plenum,
+#   * x=9'-0" (GYM) and x=9'-6" (PLAY): the workshop's east strip, south from the plenum,
 #     84"/83 1/8" under DU-B-ERV-R-BATH and over HW-SBATH; x=9'-0" sits under PR-B-SAUNA-VENT.
 #   * x=1'-7" (SAUNA-EXH): out of the panels' 110.26(E) space, south to y=3'-4".
 #
@@ -229,18 +229,18 @@ DUCTS_ERV_BASEMENT = [
             diameter=inch(4), routing=DuctRouting.CHASE, material="galvanized",
             design_cfm=DU_B_ERV_R_PLAY),
     # ** THE SAUNA SUPPLY IS A BRANCH OFF GYM'S BATH-CEILING LEG (2026-11-25). ** It taps GYM
-    # at x=11'-0 1/2" and rises on a 45 to 94 3/4" (3/4" under the joists) to pass over the
+    # at x=11'-0 1/2" and rises on a 45 to 95" (1/2" under the joists) to pass over the
     # bath's supply band (PR-B-LAV-TERMINAL-CW at y=8'-7", top 91 13/16"; the hot stops 1" east
     # of the duct) and PR-B-SAUNA-VENT's header on W-B-SA-N's top (90"). Over the sauna's service cavity a 45 runs it to
-    # x=16'-7 3/4", then 10 3/4" down to REG-B-SUP3 over the heater: Harvia's layout. x=16'-8"
+    # x=16'-7 3/4", then 11" down to REG-B-SUP3 over the heater: Harvia's layout. x=16'-8"
     # straight south was the first try; the bath's hot line fills that crossing.
     DuctRun(uid="VXGA0P0V72", tag="DU-B-ERV-R-SAUNA-SUP", system=DuctSystem.SUPPLY,
             path=(pt(inch(132.5), inch(135.5)), pt(inch(132.5), inch(131.5)),
-                  pt(inch(132.5), inch(126.875)), pt(inch(132.5), inch(96)),
+                  pt(inch(132.5), inch(126.625)), pt(inch(132.5), inch(96)),
                   pt(inch(199.75), inch(28.75)), pt(inch(199.75), inch(20.5)),
                   pt(inch(199.75), inch(20.5))),
-            elevations=(inch(90.125), inch(90.125), inch(94.75), inch(94.75), inch(94.75),
-                        inch(94.75), ft(7)),
+            elevations=(inch(90.125), inch(90.125), inch(95), inch(95), inch(95),
+                        inch(95), ft(7)),
             diameter=inch(4), routing=DuctRouting.CHASE, material="galvanized",
             design_cfm=DU_B_ERV_R_SAUNA_SUP),
     # The bench extract is a branch off SAUNA-EXH's x=1'-7" leg (2026-11-11). It takes off the

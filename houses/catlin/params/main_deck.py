@@ -358,7 +358,7 @@ MECH_FLOOR = FloorSystem(
     reinforcements=(*_wall_top_blocks("W-B-N3", (inch(96),), _N_WALL_LINES),
                     *_wall_top_blocks("W-B-N4", (inch(70),), _N_WALL_LINES),
                     *ENTRY_SEAT_BACKERS),  # D-M-ENTRY's sill seats
-    source="catlin main floor, over the furnace room — same joists as FS-M-WEST, spanning "
+    source="catlin main floor, over the workshop's north half — same joists as FS-M-WEST, spanning "
            "10'-0\" east-west from the west wall to the x=10' bearing line",
 )
 

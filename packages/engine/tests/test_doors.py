@@ -86,7 +86,7 @@ def test_catlin_door_catalog_tags_state_operation_and_width(catlin_plan):
         "DT-EXT-FRENCH60": (60.0, DoorOperation.DOUBLE_SWING, True, True),
         "DT-EXT-FRENCH60-CATALOG": (60.0, DoorOperation.DOUBLE_SWING, True, True),
         "DT-INT-SWING32": (32.0, DoorOperation.SWING, False, False),
-        # No door hangs it since D-B-FURN went (2026-12-21); D-B-SHOP is the STEEL36.
+        # The library's own row; the house's override went with D-B-FURN (2026-12-21).
         "DT-INT-SWING36": (36.0, DoorOperation.SWING, False, False),
         "DT-INT-SWING30": (30.0, DoorOperation.SWING, False, False),
         # Library solid-core siblings (the starter's privacy doors); no catlin door hangs them.

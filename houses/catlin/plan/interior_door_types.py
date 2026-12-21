@@ -66,7 +66,6 @@ INTERIOR_DOOR_TYPES = (
              "undercut; the suite returns through REG-S-HP-SUITE-RET.", sealed=True),
     _swing("DT-INT-SWING24-PRIV", ft(2), "privacy", "hollow", _HOLLOW.format(lever="privacy"),
            relief=True),
-    _swing("DT-INT-SWING36", ft(3), "passage", "hollow", _HOLLOW.format(lever="passage")),
     DoorType(
         tag="DT-INT-STEEL36-KEYED", width=ft(3), height=ft(6, 8), function="passage",
         leaf_thickness=inch(1.75), bottom_seal=True,

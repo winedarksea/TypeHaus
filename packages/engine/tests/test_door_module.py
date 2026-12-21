@@ -78,8 +78,8 @@ def test_the_criterion_is_studs_cut_not_distance_from_ideal(catlin_model, findin
     """Narrower than the window check's, deliberately. An opening whose ``interrupted``
     already equals its ``minimum_interrupted`` is in the cheapest bay configuration its width
     allows; being an inch off the "ideal" centre costs nothing then, and saying so would be
-    noise. ``D-B-BATH`` is the case — 1.9" off its module and cutting four studs where four
-    is the minimum for a 32" leaf on an 8" staggered rhythm."""
+    noise. ``D-B-BATH`` is the case — 0.4" off its bay centre and cutting two studs where two
+    is the minimum for a 32" leaf's RO on a 16" module."""
     from typehaus.checks.structural._stud_grid import (
         module_origin,
         structure_framing,
