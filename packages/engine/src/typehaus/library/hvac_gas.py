@@ -78,9 +78,9 @@ def _furnace(tag: str, model: str, input_btuh: int, output_btuh: int,
                _port("return", Service.RETURN_AIR, 0, None, (0, 0, -1))),
         source=(f"Goodman {model}: {input_btuh:,} Btu/h input, {output_btuh:,} output, 96% "
                 f"AFUE; {width_in:g} in. wide, 34 5/8 in. high; upflow clearances 0 sides/rear, "
-                "3 in. front, 1 in. top, 24 in. front for service. " + _GM9S96_SPEC + ". Vent 2 or 3 "
-                "in. PVC, 1 or 2 pipes; IOG-2029A Table 4 (*M9S960403AN, per pipe): 2 in. 75 ft "
-                "at 1 elbow to 40 ft at 8, 3 in. 114 to 65 ft; min 5 ft and one elbow. "
+                "3 in. front, 1 in. top, 24 in. front for service. " + _GM9S96_SPEC + ". Vent 2 "
+                "or 3 in. PVC, 1 or 2 pipes; IOG-2029A Table 4 (*M9S960403AN, per pipe): 2 in. "
+                "75 ft at 1 elbow to 40 ft at 8, 3 in. 114 to 65 ft; min 5 ft and one elbow. "
                 + _GM9S96_IOM + "."),
     )
 
