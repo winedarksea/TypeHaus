@@ -81,12 +81,11 @@ def test_floor_joist_counts_match_old_model(catlin_model):
     for tag in ("FS-ATTIC",):
         floor = next(f for f in catlin_model.floors if f.tag == tag)
         joists = [m for m in floor.members if m.category == "joist"]
-        # Less one: FO-A-STAIR's south edge is ON the y=5'-4" line, and its east-span joist
-        # is the trimmer pack now (resolve/floor_openings.py). Plus each authored extra line
-        # across both spans (y=9 1/2", FURN-S-STUDY-TRACK-BALCONY's track). Less the two
+        # FO-A-STAIR takes no line whole (2026-12-21): its cut joists keep their gallery stubs.
+        # Plus each authored extra line across both spans (y=9 1/2", FURN-S-STUDY-TRACK-BALCONY's track). Less the two
         # gable-end edge lines across both spans: LSL rim boards (``JoistSpec.edge_rims``).
         extra = len(catlin_model.plan.by_tag(tag).joists.extra_lines)
-        assert len(joists) == expected_pair_count - 1 + 2 * extra - 2 * 2, tag
+        assert len(joists) == expected_pair_count + 2 * extra - 2 * 2, tag
         # A full-bay joist is NOT ``GRID_FT`` long, and the difference is the point of
         # ``resolve/floor_ends.py``: the 18'-0" grid is the line the joists are cut *at*,
         # while the stick runs from behind the 1 3/4" LSL rim at the west framing face to
@@ -342,7 +341,8 @@ def test_roof_matches_old_pitch_knee_and_ridge(catlin_model):
     # the roof is a TJI 230 — and it is the FLANGE that this test's end-inset reads, which is
     # why the profile string matters and is not decoration: a bare "11.875 I-joist" guesses a
     # 2 1/2" flange from the depth alone, and a named series states its real 2 5/16".
-    assert len(rafters) == 38
+    # + the study hoist's added line at y=36", both slopes.
+    assert len(rafters) == 40
     assert {member.profile for member in rafters} == {"11.875 TJI 230"}
     flange_half = cross_section("11.875 TJI 230").width_m / 2.0
     stations = sorted({round(member.p0[1], 6) for member in rafters})
@@ -1138,8 +1138,8 @@ def test_stairs_render_on_both_connected_storey_plans(catlin_floorplan, catlin_m
         # breezeway entry flight and the porch stair to grade. Neither crosses a storey, so
         # neither is cut, and both were always here — the old pre-filter simply hid them.
         "main": {"CST701AAAA", "CST702AAAA", "BWST01AAAA", "SGST01AAAA"},
-        "second": {"CST702AAAA", "CST703AAAA"},
-        "attic": {"CST703AAAA"},
+        "second": {"CST702AAAA", "RJM6314QY9"},
+        "attic": {"RJM6314QY9"},
     }
     for storey, expected in expected_uids.items():
         # Collected WITHOUT pre-filtering by ``expected`` — filtering first made the
@@ -2397,13 +2397,15 @@ def test_stairs_resolve_with_code_risers(catlin_model):
     # ST-SG-PORCH (2026-09-03) is the second of those: the porch's only way down to grade,
     # five risers from the heat-pump pad at -2'-8" to the composite plank at +0'-1".
     assert set(stairs) == {"ST-B2M", "ST-M2S", "ST-S2A", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
+    spiral = stairs.pop("ST-S2A")  # R311.7.10.1's limits, not R311.7.5's
+    assert spiral.spiral is not None and spiral.riser_count == 13
     for stair in stairs.values():
         assert stair.riser_height_m <= inch(7.75).meters + 1e-9
         assert stair.tread_depth_m >= inch(10.0).meters - 1e-9
     # ST-B2M has 15 risers: the basement storey is down 4" from the others so the house can
-    # carry a 12 5/8" deck over it and keep its headroom. The three storey-to-storey flights
-    # are all in that band; ST-G-SERVICE is a 2'-10" step-down and has five.
-    assert {stairs[tag].riser_count for tag in ("ST-B2M", "ST-M2S", "ST-S2A")} <= {14, 15, 16}
+    # carry a 12 5/8" deck over it and keep its headroom. The two house flights
+    # are in that band; ST-G-SERVICE is a 2'-10" step-down and has five.
+    assert {stairs[tag].riser_count for tag in ("ST-B2M", "ST-M2S")} <= {14, 15, 16}
     assert stairs["ST-G-SERVICE"].riser_count == 5
     # Ordinary stairs stay compact by default: 11" boards with a 1" nose yield the 10"
     # code-minimum going, leaving any extra shaft length beyond the arrival platform.
@@ -2427,24 +2429,6 @@ def test_stairs_resolve_with_code_risers(catlin_model):
     # nose would have shortened the run and bought nothing — there is no shaft to fit into.
     assert stairs["ST-G-SERVICE"].going_depth_m == pytest.approx(inch(11).meters, abs=1e-9)
     assert stairs["ST-G-SERVICE"].nosing_depth_m == 0.0
-    attic = stairs["ST-S2A"]
-    assert attic.winder_count == 3
-    assert attic.run_reversed is True
-    winders = [member for member in attic.members if member.category == "winder"]
-    assert len(winders) == 3
-    # The three raised tapered panels have independent code-sized narrow ends; they no
-    # longer converge on a newel point or leave a fourth floor-level wedge at the turn.
-    # Three distinct corners is the floor: the first and last wedges are honest triangles
-    # once degenerate (coincident/collinear) ring vertices are stripped.
-    assert len({member.p0 for member in winders}) == len(winders)
-    assert all(member.plan_outline and len(member.plan_outline) >= 3 for member in winders)
-    # Off the flight's OWN springing surface, not the storey datum under it: a storey
-    # elevation is the top of joists and ST-S2A springs from the finished oak 1 1/2" above
-    # it (houses/catlin/plan/storeys/attic.py). Reading the datum here re-asserted the very
-    # conflation the authored base_elevation exists to fix.
-    assert attic.base_elevation_m is not None
-    assert [member.z1_m for member in winders] == pytest.approx(
-        [attic.base_elevation_m + attic.riser_height_m * step for step in (1, 2, 3)])
     for tag in ("ST-B2M", "ST-M2S"):
         stair = stairs[tag]
         assert stair.layout == ("u_level_landing" if tag == "ST-M2S" else "u_split_landing")
@@ -2480,10 +2464,8 @@ def test_stair_designer_contract_exposes_catlin_authored_inputs(catlin_model):
     # one.
     for tag in ("ST-B2M", "ST-M2S"):
         assert stairs[tag]["turn_direction"] == "left"
-    assert stairs["ST-S2A"]["layout"] == "right_angle_winder"
-    assert stairs["ST-S2A"]["turn_direction"] == "left"
-    assert stairs["ST-S2A"]["winder_count"] == 3
-    assert stairs["ST-S2A"]["run_reversed"] is True
+    assert stairs["ST-S2A"]["layout"] == "spiral"
+    assert stairs["ST-S2A"]["turn_direction"] == "right"
 
 
 def _wall_bodies_by_storey(model):

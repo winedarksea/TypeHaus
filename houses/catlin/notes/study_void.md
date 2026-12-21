@@ -16,9 +16,10 @@
 
 ## 1. Layout, and why it is where it is
 
-- **The opening runs wall to wall in y**, so the solver lays its trimmer pack (two 1 3/4 × 11 7/8
-  LVL) on `W-S-S2`'s plates at one end and on `W-S-SS1`/`W-S-SS2`'s at the other. An edge a few inches
-  inside the wall would have needed a separate ledge and a flat LVL tie.
+- **The opening runs wall to wall in y**, so the solver lays its south trimmer pack (two 1 3/4 ×
+  11 7/8 LVL) on `W-S-S2`'s plates. An edge a few inches inside the wall would have needed a
+  separate ledge and a flat LVL tie. The north pack spans clear over `W-S-SS1`/`W-S-SS2`, which
+  carry nothing now and keep a deflection gap (section 2).
 - **The nook fills the southwest corner back in**, x to 282 and y to 42, for a floor to land
   hoisted loads on. It bears at both ends of every member; nothing cantilevers.
 - **The column is at (277, 74).** East is held by the ceiling: 78" needs x ≤ 276.08. West is held
@@ -50,6 +51,10 @@ M allowed 17,800 lb-ft.
 420 lb at 5.35' from `W-S-C1`, on 18'. R_w = (510 × 15.5 + 420 × 12.65)/18 = 734 lb. M at 5.35' =
 734 × 5.35 − 510 × 2.85 = **2,470 lb-ft against 17,800: 0.14.** So the door's header still carries
 nothing but wall, which is what keeps it nonbearing.
+
+**North pack**, 17.8' from the centre wall to `W-S-E1`, touching nothing between: 344 lb from the gallery
+beam at 2.4', and 120 plf of `W-A-SN`, its bookcase and 8" of floor. M = 714 + 120 × 17.8²/8 =
+**5,470 lb-ft against 17,800: 0.31**; deflection 0.32" = L/670, so the wall below keeps its gap.
 
 `BM-S-VOID-E` spans nothing. It lies on `W-S-E1`'s plate and fills the height the cut joist ends
 used to fill, so the rafter plate above and the wall below stay tied.
