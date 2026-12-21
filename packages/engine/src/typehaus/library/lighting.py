@@ -14,7 +14,7 @@ from typehaus.library.track_lighting import (
     standard_track_spec,
     track_luminaire,
 )
-from typehaus.model import LuminaireType, ModelRepresentation
+from typehaus.model import LuminaireType, ModelRepresentation, Product
 from typehaus.model.placeable_symbols._leviton_9880 import (
     ASSEMBLY_DIAMETER_IN,
     LEVITON_9880_SYMBOL,
@@ -430,3 +430,37 @@ _BY_TAG = {t.tag: t for t in LUMINAIRE_CLASSES}
 def luminaire_class(tag: str) -> LuminaireType:
     """The library class for ``tag``; a KeyError names a class that does not exist."""
     return _BY_TAG[tag]
+
+
+# --- Hinkley Karlie vanity lights (decision #180). The lamp is the lampholder's 9 W A19 class
+# until a house names its own; delivered lumens through the opal shades are unpublished.
+def hinkley_karlie(model: str, count: int, finish: str) -> tuple[Product, LuminaireType]:
+    """The Karlie ``count``-light (2 or 3) in ``finish`` and its luminaire row, shades down."""
+    width = 13.25 if count == 2 else 22.5
+    product = Product(
+        tag="PROD-HINKLEY-" + model, brand="Hinkley", model=model,
+        name=f"Karlie {count}-light vanity fixture, {finish}",
+        url=f"https://www.hinkley.com/{model.lower()}.html",
+        source=f"Read 2026-10-22. {width} W x 7.5 H x 6 D in. Etched opal glass, downward "
+               "open shades, 120 V, damp listed. Medium E26 sockets, maximum 14 W LED each; "
+               "no integral driver. Junction-box centre is 5.5 in. above body bottom in the "
+               "shades-down orientation. Delivered fixture lumens are unpublished.",
+    )
+    luminaire = LuminaireType(
+        tag=f"ED-T-LT-KARLIE-{count}-{'CM' if finish == 'chrome' else 'BN'}",
+        name=product.name, form=LuminaireForm.MIRROR_LIGHT,
+        footprint=(inch(width), inch(6)), height=inch(7.5), canopy=(inch(7.25), inch(4.5)),
+        plan_symbol=f"socketed-vanity-{count}-{'chrome' if finish == 'chrome' else 'nickel'}",
+        lamp=f"{count} x E26 A19 LED, replaceable", watts=count * 9.0, load_va=count * 9.0,
+        lumens=None, cct_k=3000, cri=90, dimmable=False, damp_rated=True,
+        product_ref=product.tag, replaceable_lamp=True, lamp_base="E26",
+        ports=(ServicePort(tag="power", service=Service.POWER_120,
+                           position=(inch(0), inch(3), inch(5.5))),),
+        source=product.source + " Back plate 7.25 W x 4.5 H (Hinkley 54622BK/54623BK spec "
+               "sheets, read 2026-11-07). Lamp: the commodity 800 lm A19 class.",
+    )
+    return product, luminaire
+
+
+KARLIE_2_CHROME = hinkley_karlie("54622CM", 2, "chrome")
+KARLIE_3_CHROME = hinkley_karlie("54623CM", 3, "chrome")

@@ -168,7 +168,8 @@ MAIN_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-101", face="left", distance_from_start=inch(28),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
-    # Bath 1: the lavatory's GFCI on the south wall beside it (210.52(D)).
+    # Bath 1: the lavatory's guide-light GFCI on the south wall beside it (210.52(D)); a
+    # Karlie over the mirror on the bath switch, the can kept for the shower.
     ElectricalDevice(uid="NEXF7743N7", tag="ED-Bath1-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN4-WET", position=pt(inch(212.5), inch(253.25)),
                      room="RM-Bath1", circuit="CKT-LIGHTS", controlled_by=("ED-Bath1-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
@@ -177,7 +178,13 @@ MAIN_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-142", face="right", distance_from_start=inch(48),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    ElectricalDevice(uid="57DCEGKFTA", tag="ED-Bath1-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-GFCI", room="RM-Bath1", circuit="CKT-BATH",
+    ElectricalDevice(uid="SCCTH74K2Q", tag="ED-Bath1-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-KARLIE-2-CM", room="RM-Bath1",
+                     circuit="CKT-LIGHTS", controlled_by=("ED-Bath1-SW1",),
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(80)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-131", face="left", distance_from_start=inch(19),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
+    ElectricalDevice(uid="57DCEGKFTA", tag="ED-Bath1-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-GFCI-GUIDE", room="RM-Bath1", circuit="CKT-BATH",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-140M", face="left", distance_from_start=inch(50),

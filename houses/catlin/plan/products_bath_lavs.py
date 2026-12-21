@@ -1,19 +1,16 @@
 """Bathroom component identities; published sheets archived in notes/assets, read 2026-10-24.
 
+The HAVBÄCK, ORRSJÖN, RÄNNILEN and Moen 6702 rows are the shared library's (decision #180).
+
 Rough-in stations are installation design, not dimensions inferred from product photos.
 Purchased top/basin combinations include their overflow and drain hardware.
 """
 
+from library.placeables import HAVBACK_36_CABINET as HAVBACK_36
+from library.placeables import MOEN_6702, ORRSJON_37, RANNILEN
+
 from typehaus.model import Product
 
-MOEN_6702 = Product(
-    tag="PROD-MOEN-6702", brand="Moen", model="Genta LX 6702", sku="6702",
-    name="Genta LX single-hole lavatory faucet, chrome, metal pop-up included",
-    url="https://www.moen.com/products/6702",
-    source="Moen 6702sp.pdf, read 2026-10-24, notes/assets/moen-6702-spec.pdf: "
-           "8 7/16 in. overall, 4 9/16 in. reach, 3/8 compression supplies; optional "
-           "4 in. centerset plate. 2 1/2 in. recommended rear clearance. Not for 8 in. drilling.",
-)
 MOEN_6702BN = MOEN_6702.model_copy(update={
     "tag": "PROD-MOEN-6702BN", "model": "Genta LX 6702BN", "sku": "6702BN",
     "name": "Genta LX single-hole lavatory faucet, brushed nickel, metal pop-up included",
@@ -25,31 +22,6 @@ KRAUS_INDY = Product(
     source="Kraus KBF-1401 specification, read 2026-10-24, notes/assets/kraus-kbf-1401-spec.pdf: "
            "6 1/4 in. high, 5 1/8 in. reach, 4 5/8 in. spout height; 23 5/8 in. "
            "integrated supplies, 3/8 compression, 1 1/2 in. maximum deck. Drain separate.",
-)
-HAVBACK_36 = Product(
-    tag="PROD-IKEA-HAVBACK-36-BEIGE", brand="IKEA", model="HAVBÄCK 36", sku="305.740.11",
-    name="HAVBÄCK 36 x 21 x 25 1/8 in. wall-hung two-drawer vanity, matte beige",
-    url="https://www.ikea.com/us/en/p/havbaeck-bathroom-vanity-with-drawers-beige-30574011/",
-    source="IKEA US 305.740.11 and AA-2400661-2, read 2026-11-21. Rear plumbing space, "
-           "supplied suspension rail and 5/8 in. drawer fronts. Cabinet, ORRSJÖN and "
-           "RÄNNILEN are sold together as 396.344.35. BAGGANÄS pulls are separate.",
-)
-ORRSJON_37 = Product(
-    tag="PROD-IKEA-ORRSJON-37", brand="IKEA", model="ORRSJÖN 37", sku="705.451.06",
-    name="ORRSJÖN 37 x 21 3/4 in. white ceramic single bowl top, overflow, single faucet hole",
-    url="https://www.ikea.com/us/en/p/orrsjoen-sink-white-70545106/",
-    source="IKEA US 705.451.06 and AA-2376395-4, read 2026-11-21: "
-           "37 x 21 3/4 in., centered single bowl and faucet. Ceramic rises 2 1/2 in. above "
-           "the cabinet. RÄNNILEN separately packaged. No dimensioned bowl/drain center or "
-           "fixed wall stub elevation in the installation sheet; house setout in lav_types.py.",
-)
-RANNILEN = Product(
-    tag="PROD-IKEA-RANNILEN", brand="IKEA", model="RÄNNILEN 1-bowl", sku="504.224.13",
-    name="RÄNNILEN single-bowl space-saving water trap",
-    url="https://www.ikea.com/us/en/assembly_instructions/raennilen-water-trap-1-bowl__AA-2141893-6-100.pdf",
-    source="IKEA US AA-2141893-6, read 2026-10-24, archived in notes/assets: "
-           "1 1/2 in. wall outlet; cut-to-fit horizontal/vertical tubes, no fixed AFF outlet. "
-           "IKEA US pairs it with ORRSJÖN; accepted under owner policy.",
 )
 CHULTON_30 = Product(
     tag="PROD-KOHLER-REC39579", brand="Kohler", model="Chulton K-REC39579-ASB-0",

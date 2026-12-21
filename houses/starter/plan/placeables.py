@@ -1,7 +1,7 @@
 # haus: editable
 from typehaus import (Appliance, DeviceKind, DuctSystem, ElectricalDevice, Equipment,
                       EquipmentKind, Fixture, Furniture, Location, Mount, MountKind, Register,
-                      WallAttachment, deg, ft, inch, m, pt)
+                      WallAttachment, WallBacking, deg, ft, inch, m, pt)
 
 # Canvas placement targets: the editor's Place tool appends furniture, fixtures, appliances,
 # equipment, registers and devices here, one list per storey. The imports cover every name
@@ -15,8 +15,29 @@ MAIN_PLACEABLES = [
             drain_position=pt(inch(224.75), inch(288))),
     Fixture(uid="5B9JDHV3YZ", tag="FX-Bath1-WC", type_ref="FX-TOILET-STD", room="RM-Bath1",
             position=pt(inch(229), inch(250)), rotation=deg(-90), wall_ref="W-131"),
-    Fixture(uid="5E66SN14HZ", tag="FX-Bath1-LAV", type_ref="FX-LAV-24", room="RM-Bath1",
-            position=pt(inch(233), inch(222)), rotation=deg(-90), wall_ref="W-131"),
+    Fixture(uid="5E66SN14HZ", tag="FX-Bath1-LAV", type_ref="FX-HAVBACK-30", room="RM-Bath1",
+            position=pt(inch(231.75), inch(217)), rotation=deg(-90), wall_ref="W-131",
+            mount=Mount(kind=MountKind.WALL, elevation=inch(8.375))),
+    # A plain mirror centred on the vanity, under its light (plan/electrical.py).
+    Furniture(uid="QEXCAEAED0", tag="FU-Bath1-MIRROR", type_ref="FT-MIRROR-PLAIN-24X30", room="RM-Bath1",
+              mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
+              location=Location(attachment=WallAttachment(
+                  wall_ref="W-131", face="left", distance_from_start=inch(19),
+                  normal_gap=inch(0), rotation_offset=deg(180)))),
+    # 3/4" plywood stud to stud in the two bays behind the vanity rail and the glass (in
+    # front of the soil stack; the vent's level leg runs at 44 1/2" between them).
+    WallBacking(uid="N0GTHH9TEW", tag="BK-M-BATH1-MIRROR", wall_ref="W-131", face="left", start=inch(16.75),
+                length=inch(14.5), elevation=inch(47), height=inch(32), profile="0.75x32.0",
+                purpose="FU-Bath1-MIRROR cleat and clips"),
+    WallBacking(uid="3B6FAV7B9W", tag="BK-M-BATH1-MIRROR-W", wall_ref="W-131", face="left", start=inch(3.25),
+                length=inch(12), elevation=inch(47), height=inch(32), profile="0.75x32.0",
+                purpose="FU-Bath1-MIRROR cleat and clips"),
+    WallBacking(uid="3QPC46T4DW", tag="BK-M-BATH1-LAV", wall_ref="W-131", face="left", start=inch(16.75),
+                length=inch(14.5), elevation=inch(8), height=inch(26), profile="0.75x26.0",
+                purpose="FX-Bath1-LAV rail"),
+    WallBacking(uid="EG7XA5VXT2", tag="BK-M-BATH1-LAV-W", wall_ref="W-131", face="left", start=inch(3.25),
+                length=inch(12), elevation=inch(8), height=inch(26), profile="0.75x26.0",
+                purpose="FX-Bath1-LAV rail"),
     # The entry: washer and dryer side by side on the front wall west of D-101 (under WIN-110),
     # the dryer a ventless heat pump draining to the washer's standpipe; boots and coats east.
     Appliance(uid="W6TXYJFDEH", tag="AP-Entry-WASHER", type_ref="APPL-WASHER", room="RM-Entry",
@@ -58,19 +79,51 @@ UPPER_PLACEABLES = [
             drain_position=pt(inch(238), inch(291))),
     Fixture(uid="W27P340626", tag="FX-Bath2-WC", type_ref="FX-TOILET-STD", room="RM-Bath2",
             position=pt(inch(229), inch(250)), rotation=deg(-90), wall_ref="W-255"),
-    Fixture(uid="F3YZ2Q0AE0", tag="FX-Bath2-LAV", type_ref="FX-LAV-24", room="RM-Bath2",
-            position=pt(inch(233), inch(222)), rotation=deg(-90), wall_ref="W-255"),
-    # Bath 3 (the primary's): a 60x32 shower across the north end and the WC on the wet wall,
-    # the 48" vanity backed on W-224E (shower + WC + 48" in a row misses UPC 402.5). Its
-    # drain and vent land on W-255's collector and VR-STACK, so W-255 is its wet wall.
+    Fixture(uid="F3YZ2Q0AE0", tag="FX-Bath2-LAV", type_ref="FX-HAVBACK-30", room="RM-Bath2",
+            position=pt(inch(231.75), inch(217)), rotation=deg(-90), wall_ref="W-255",
+            mount=Mount(kind=MountKind.WALL, elevation=inch(8.375))),
+    Furniture(uid="CCZCS38294", tag="FU-Bath2-MIRROR", type_ref="FT-MIRROR-PLAIN-24X30", room="RM-Bath2",
+              mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
+              location=Location(attachment=WallAttachment(
+                  wall_ref="W-255", face="left", distance_from_start=inch(19),
+                  normal_gap=inch(0), rotation_offset=deg(180)))),
+    WallBacking(uid="6NCVA746PV", tag="BK-U-BATH2-MIRROR", wall_ref="W-255", face="left", start=inch(16.75),
+                length=inch(14.5), elevation=inch(47), height=inch(32), profile="0.75x32.0",
+                purpose="FU-Bath2-MIRROR cleat and clips"),
+    WallBacking(uid="8B44BVHT4B", tag="BK-U-BATH2-MIRROR-W", wall_ref="W-255", face="left", start=inch(3.25),
+                length=inch(12), elevation=inch(47), height=inch(32), profile="0.75x32.0",
+                purpose="FU-Bath2-MIRROR cleat and clips"),
+    WallBacking(uid="9TME56PT90", tag="BK-U-BATH2-LAV", wall_ref="W-255", face="left", start=inch(16.75),
+                length=inch(14.5), elevation=inch(8), height=inch(26), profile="0.75x26.0",
+                purpose="FX-Bath2-LAV rail"),
+    WallBacking(uid="BJ3BQEFZ8J", tag="BK-U-BATH2-LAV-W", wall_ref="W-255", face="left", start=inch(3.25),
+                length=inch(12), elevation=inch(8), height=inch(26), profile="0.75x26.0",
+                purpose="FX-Bath2-LAV rail"),
+    # Bath 3 (the primary's): a 60x32 shower in the NE corner, the WC on the wet wall and the
+    # 61" vanity against W-224E, 12" short of D-207 and flush to W-255's face. Its drain drops inside the base (the
+    # wall below carries the stair-well header); drain and vent land on W-255's collector and
+    # VR-STACK. The shower's valve is in the divider W-256 beside the linen shelves.
     Fixture(uid="CHXBAYH36N", tag="FX-Bath3-SHOWER", type_ref="FX-SHOWER-60X32", room="RM-Bath3",
-            position=pt(inch(279.25), inch(290)), rotation=deg(0), wall_ref="W-255",
-            drain_position=pt(inch(262), inch(290))),
+            position=pt(inch(309.75), inch(290)), rotation=deg(0), wall_ref="W-255",
+            drain_position=pt(inch(292.5), inch(290))),
     Fixture(uid="YVDQCS5HTS", tag="FX-Bath3-WC", type_ref="FX-TOILET-STD", room="RM-Bath3",
             position=pt(inch(263), inch(255)), rotation=deg(90), wall_ref="W-255"),
-    Fixture(uid="XFK3F59R1E", tag="FX-Bath3-LAV", type_ref="FX-VANITY-48-SINGLE", room="RM-Bath3",
-            position=pt(inch(273.25), inch(210.75)), rotation=deg(180), wall_ref="W-255",
-            drain_position=pt(inch(273.25), inch(205))),
+    Fixture(uid="XFK3F59R1E", tag="FX-Bath3-LAV", type_ref="FX-VANITY-60-SINGLE", room="RM-Bath3",
+            position=pt(inch(279.5), inch(211.375)), rotation=deg(180), wall_ref="W-255",
+            drain_position=pt(inch(280), inch(208))),
+    Furniture(uid="VHKGG249EB", tag="FU-Bath3-MIRROR", type_ref="FT-MIRROR-PLAIN-48X30", room="RM-Bath3",
+              mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
+              location=Location(attachment=WallAttachment(
+                  wall_ref="W-224E", face="left", distance_from_start=inch(33.5),
+                  normal_gap=inch(0), rotation_offset=deg(180)))),
+    # The two bays either side of the 278 stud (the vent runs west under them at 42"; the
+    # ERV stack fills the bay east of 294, so the cleat's east screw takes that stud).
+    WallBacking(uid="0204EBKV0H", tag="BK-U-BATH3-MIRROR", wall_ref="W-224E", face="left", start=inch(32.75),
+                length=inch(14.5), elevation=inch(45), height=inch(32), profile="0.75x32.0",
+                purpose="FU-Bath3-MIRROR cleat and clips"),
+    WallBacking(uid="FNNE6E37W6", tag="BK-U-BATH3-MIRROR-W", wall_ref="W-224E", face="left", start=inch(16.75),
+                length=inch(14.5), elevation=inch(45), height=inch(32), profile="0.75x32.0",
+                purpose="FU-Bath3-MIRROR cleat and clips"),
     # The bedrooms: no headboard on a shared bedroom wall.
     Furniture(uid="WS85N7MMV6", tag="FU-Child-S-BED", type_ref="FURN-BED-TWIN", room="RM-Child-S",
               position=pt(inch(94), inch(85)), rotation=deg(-90)),
@@ -82,8 +135,12 @@ UPPER_PLACEABLES = [
               position=pt(inch(30), inch(294)), rotation=deg(0)),
     Furniture(uid="BZV13QP5JS", tag="FU-Study-DESK", type_ref="FURN-DESK-48", room="RM-Study",
               position=pt(inch(184), inch(18)), rotation=deg(180)),
-    Furniture(uid="7QY30PA275", tag="FU-Primary-BED", type_ref="FURN-QUEEN-BED", room="RM-Primary",
-              position=pt(inch(290.5), inch(54)), rotation=deg(90)),
+    Furniture(uid="7QY30PA275", tag="FU-Primary-BED", type_ref="FURN-BED-KING", room="RM-Primary",
+              position=pt(inch(383.75), inch(80)), rotation=deg(-90)),
+    Furniture(uid="458MFPRGJ1", tag="FU-Primary-NS1", type_ref="FURN-NIGHTSTAND-24", room="RM-Primary",
+              position=pt(inch(417.75), inch(25)), rotation=deg(-90)),
+    Furniture(uid="FKE6D2845P", tag="FU-Primary-NS2", type_ref="FURN-NIGHTSTAND-24", room="RM-Primary",
+              position=pt(inch(417.75), inch(135)), rotation=deg(-90)),
     Furniture(uid="8EWPYP128A", tag="FU-Primary-DRESSER", type_ref="FURN-DRESSER-60", room="RM-Primary",
-              position=pt(inch(416), inch(126)), rotation=deg(-90)),
+              position=pt(inch(258.5), inch(58)), rotation=deg(90)),
 ]

@@ -49,3 +49,9 @@ Also open:
 - `W-M-C5` gains one sister stud (`stud-load-0`, y=312 1/4") under `BM-M-HALL`: +8.7 LF of 2x6
   LSL, about $23 net. `PR-M-COND-HP3` now bores 7 of that wall's members instead of 5, within
   R602.6. `catlin_elevations.json` was re-blessed for that stud alone (2 lines).
+
+- **Catlin's HAVBÄCK 36 is graded as floor-standing** (decision #180). The library row
+  (`library/placeables/havback.py`) keeps the default floor `Mount` so catlin's output does not
+  move, and catlin's lavatory placements author no wall mount, so `advisory.wall_backing_present`
+  never sees the wall-hung cabinets and no band is drawn behind their rails. The starter sets
+  `MountKind.WALL` on its own copy and on its two placements, with bands 8"-34".

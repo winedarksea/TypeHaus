@@ -356,7 +356,7 @@ STARTER_FIXTURE_TYPES = (TOILET, LAVATORY, VANITY, TUB, TUB_SHOWER, SHOWER, KITC
 
 # --- vanity ladder ----------------------------------------------------------------------
 #
-# Sink-base vanities at the stock widths (24/30/36/48). ``-SHALLOW`` is 18" deep — the depth
+# Sink-base vanities at the stock widths (24/30/36/48/60). ``-SHALLOW`` is 18" deep — the depth
 # the boxed big-box combos (cabinet and top together) come in — and ``-SINGLE`` 21". The 21"
 # front zone is a design convention, not a code minimum: UPC 402.5 names water closets and
 # bidets only. No product: a house names its own with ``model_copy(update={"product_ref": ...})``.
@@ -381,5 +381,6 @@ VANITY_30_SHALLOW = _vanity(30, 18, 'Vanity, 30" single basin, shallow', "SHALLO
 VANITY_30_SINGLE = _vanity(30, 21, 'Vanity, 30" single basin', "SINGLE")
 VANITY_36_SHALLOW = _vanity(36, 18, 'Vanity, 36" single basin, shallow', "SHALLOW")
 VANITY_48_SINGLE = _vanity(48, 21, 'Vanity, 48" single basin with drawer bank', "SINGLE")
+VANITY_60_SINGLE = _vanity(60, 21, 'Vanity, 60" single basin with two drawer banks', "SINGLE")
 VANITY_TYPES = (VANITY_24_SHALLOW, VANITY_30_SHALLOW, VANITY_30_SINGLE, VANITY_36_SHALLOW,
-                VANITY_48_SINGLE)
+                VANITY_48_SINGLE, VANITY_60_SINGLE)

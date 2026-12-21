@@ -54,8 +54,7 @@ NODES = [
     Node(uid="54ZJCAYQEP", tag="N-S2", position=pt(ft(20, 6), ft(0))),
     Node(uid="5CFSPYT2Z8", tag="N-W1", position=pt(ft(0), ft(13))),
     Node(uid="G1MKVK3056", tag="N-N1", position=pt(ft(20, 6), ft(26))),
-    # Splits the kitchen's north wall so its studs run on the wet wall's grid, W-203K's above:
-    # WIN-108 then stacks under WIN-210.
+    # Splits the kitchen's north wall so its studs run on the wet wall's grid, shared with W-203K above.
     Node(uid="QD7HDHZ2YD", tag="N-N0", position=pt(ft(31, 2), ft(26))),
     Node(uid="032MFWXCWF", tag="N-N2", position=pt(ft(15), ft(26))),
     Node(uid="Q4KJ0WE95B", tag="N-N3", position=pt(ft(11, 4), ft(26))),
@@ -205,14 +204,14 @@ OPENINGS = [
     Window(uid="WN12AAAAAA", tag="WIN-103", host="W-104", type_ref="WT-2748",
            position=from_node("N-4", inch(66.5)), sill_height=ft(2, 8)),
     Window(uid="WN13AAAAAA", tag="WIN-104", host="W-103W", type_ref="WT-2748",
-           position=from_node("N-N3", inch(50.5)), sill_height=ft(3, 4)),
+           position=from_node("N-N3", inch(18.5)), sill_height=ft(3, 4)),
     # Dining: two south (the east wall is the garage's).
     Window(uid="NFETQYN8R1", tag="WIN-105", host="W-101E", type_ref="WT-2748",
            position=from_node("N-S2", inch(12.5)), sill_height=ft(2, 8)),
     Window(uid="R906F7CEVN", tag="WIN-109", host="W-101E", type_ref="WT-2748",
            position=from_node("N-S2", inch(108.5)), sill_height=ft(2, 8)),
-    # Kitchen: the prep counter's window facing the yard, sill over the backsplash, centred
-    # under WIN-210. Bath 1 has no window: its only outside wall is the shower's.
+    # Kitchen: the prep counter's window facing the yard, sill over the backsplash.
+    # Bath 1 has no window: its only outside wall is the shower's.
     Window(uid="KBVSKRXVFE", tag="WIN-108", host="W-103K", type_ref="WT-2748",
            position=from_node("N-N0", inch(34.5)), sill_height=ft(3, 4)),
 ]

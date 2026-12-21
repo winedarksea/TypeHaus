@@ -36,8 +36,9 @@ def drawer_vanity(
         include_waste=False,
     )
     deck = deck_height(height, faucet)
+    # HAVBÄCK comes in several widths of one section: width never shrinks its details.
     scale = min(
-        width / (30.9375 if door_fronts else 37),
+        *(() if havback else (width / (30.9375 if door_fronts else 37),)),
         depth / (22.4375 if door_fronts else 21.75),
         deck / (36 if door_fronts else 27.625),
     )

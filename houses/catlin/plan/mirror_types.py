@@ -5,11 +5,20 @@ Prices live in prices.toml. The 3000 K Karlies' lamps bill as a lamp part line; 
 P3's bulbs are still in its fixture row.
 """
 
-from typehaus import (
-    FurnitureType, LuminaireForm, LuminaireType, Mount, MountKind, Product,
-    Service, ServicePort, inch,
-)
+from library.lighting import hinkley_karlie
+
 from plan.ikea_lighting_types import VALLMORA_VANITY
+from typehaus import (
+    FurnitureType,
+    LuminaireForm,
+    LuminaireType,
+    Mount,
+    MountKind,
+    Product,
+    Service,
+    ServicePort,
+    inch,
+)
 from typehaus.model import ProductPart
 
 _KOHLER_SPEC = "https://resources.kohler.com/webassets/kpna/catalog/pdf/en/K-{}_spec_US-CA_Kohler_en.pdf"
@@ -97,40 +106,31 @@ _BULB_5000 = Product(
 
 
 def _karlie(model, count, finish, type_tag, mark, *, daylight=False):
+    """The library's Karlie (decision #180) with this house's lamp, mark and wording."""
     bulb = "Sunlite " + _BULB_5000.model if daylight else "Waveform CentricHOME A19 3000K"
-    product = Product(
-        tag="PROD-HINKLEY-" + model, brand="Hinkley", model=model,
-        name=f"Karlie {count}-light vanity fixture, {finish}",
-        url=f"https://www.hinkley.com/{model.lower()}.html",
-        source=_READ_DATE + f"{13.25 if count == 2 else 22.5} W x 7.5 H x 6 D in. "
-               "Etched opal glass, downward open shades, 120 V, damp listed. "
-               "Medium E26 sockets, maximum 14 W LED each; no integral driver. "
-               f"Fit {count} {bulb} bulbs. "
-               "Replace bulbs and remove glass for cleaning. Junction-box centre is "
-               "5.5 in. above body bottom in the selected shades-down orientation. "
-               "Delivered fixture lumens are unpublished; do not substitute bulb lumens.",
-    )
-    luminaire = LuminaireType(
-        tag=type_tag, name=product.name + (", 5000 K" if daylight else ", 3000 K"),
-        form=LuminaireForm.MIRROR_LIGHT, type_mark=mark,
-        footprint=(inch(13.25 if count == 2 else 22.5), inch(6)), height=inch(7.5),
-        canopy=(inch(7.25), inch(4.5)),
-        plan_symbol=f"socketed-vanity-{count}-{'chrome' if finish == 'chrome' else 'nickel'}",
-        lamp=f"{count} x E26 A19 {bulb}, replaceable",
-        watts=count * (9 if daylight else 10), load_va=count * (9 if daylight else 10),
-        lumens=None, cct_k=5000 if daylight else 3000, cri=95,
-        dimmable=False, damp_rated=True, product_ref=product.tag,
-        replaceable_lamp=True, lamp_base="E26",
-        parts=() if daylight else (ProductPart(role="lamp", product_ref=_LAMP_3000,
-                                               quantity=count),),
-        ports=(ServicePort(tag="power", service=Service.POWER_120,
-                           position=(inch(0), inch(3), inch(5.5))),),
-        source=product.source + f" Total bulb source output {count * 800} lm; "
-               + ("published bulb R9 82." if daylight
-                  else "bulb R9 80+ rated, 91 typical; 10 W; not dimmable (its sheet).")
-               + " Back plate 7.25 W x 4.5 H (Hinkley 54622BK/54623BK spec sheets, the same "
-               "body as this finish's dimension drawing, read 2026-11-07).",
-    )
+    base_product, base = hinkley_karlie(model, count, finish)
+    product = base_product.model_copy(update={
+        "source": _READ_DATE + f"{13.25 if count == 2 else 22.5} W x 7.5 H x 6 D in. "
+                  "Etched opal glass, downward open shades, 120 V, damp listed. "
+                  "Medium E26 sockets, maximum 14 W LED each; no integral driver. "
+                  f"Fit {count} {bulb} bulbs. "
+                  "Replace bulbs and remove glass for cleaning. Junction-box centre is "
+                  "5.5 in. above body bottom in the selected shades-down orientation. "
+                  "Delivered fixture lumens are unpublished; do not substitute bulb lumens.",
+    })
+    luminaire = base.model_copy(update={
+        "tag": type_tag, "name": product.name + (", 5000 K" if daylight else ", 3000 K"),
+        "type_mark": mark, "lamp": f"{count} x E26 A19 {bulb}, replaceable",
+        "watts": count * (9 if daylight else 10), "load_va": count * (9 if daylight else 10),
+        "cct_k": 5000 if daylight else 3000, "cri": 95,
+        "parts": () if daylight else (ProductPart(role="lamp", product_ref=_LAMP_3000,
+                                                  quantity=count),),
+        "source": product.source + f" Total bulb source output {count * 800} lm; "
+                  + ("published bulb R9 82." if daylight
+                     else "bulb R9 80+ rated, 91 typical; 10 W; not dimmable (its sheet).")
+                  + " Back plate 7.25 W x 4.5 H (Hinkley 54622BK/54623BK spec sheets, the same "
+                  "body as this finish's dimension drawing, read 2026-11-07).",
+    })
     return product, luminaire
 
 

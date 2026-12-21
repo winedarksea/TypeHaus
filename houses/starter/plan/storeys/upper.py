@@ -1,20 +1,10 @@
 # haus: editable
 # Upper storey: two full storeys under raised-heel trusses that clear-span 26' (decision 167).
 #
-#   x=0     7'4" 11'-4"  15'   20'-6"    26'-4 7/8" 28'-6"     36'
-#   y=26 +--------+------+-----+-SHWR-+niche-+-----------+  north (yard)
-#        | CHILD N|LINEN |BATH2| BATH3 (WC,  |    WIC    |
-#        |        +-hall-+     | 48" vanity) D-207       |
-#        +--CL----+ landing====STAIR WELL===+------+     | y=16'-6"
-#        +--CL----+  hall       |          | nook |     |
-#   y=13 +--CL----+-------------+----------+------D-208--+ y=14' (W-253)
-#        | CHILD S+--D-203-----------+ D-204    PRIMARY  |
-#   y=9  |        |  STUDY  (office) |                   |
-#   y=0  +--------+------------------+-------------------+  south (street)
-#
-# Child closets back together on y=13'. The shared Bath 2 stacks on Bath 1 below; Bath 3 shares the
-# x=20'-6" wet wall and is entered through the WIC (the stair blocks its south side). W-253 sits
-# on y=14', not over BM-FLUSH (y=13'): the primary's two registers take the 12" strip between.
+# The primary has two independent entries beside the fixed stair. The bath projects 18"
+# east at its south end to fit D-207. Beyond the turn the two hanging runs face each other.
+# W-253 stays at y=14' so the two floor registers still clear BM-FLUSH at y=13'.
+# The baths share the x=20'-6" wet wall. The children's closets back together on y=13'.
 # Partitions are nonbearing; the walls stop flat at the plates and the gable triangles are
 # the gable-end trusses'.
 from typehaus import (
@@ -74,10 +64,14 @@ NODES = [
     Node(uid="9F8AP4XZXM", tag="N-2K1", position=pt(inch(316.875), ft(13))),
     Node(uid="5EK46B8FRZ", tag="N-2K2", position=pt(inch(316.875), ft(16, 6))),
     Node(uid="KW7D0A9ABG", tag="N-2K3", position=pt(inch(316.875), ft(14))),
+    # Turn the divider back west beyond the open bath door.
+    Node(uid="31XY9KT780", tag="N-2BA", position=pt(inch(360), inch(168))),
+    Node(uid="BWHEZNVNY9", tag="N-2BB", position=pt(inch(360), inch(238))),
+    Node(uid="GKHMVP7538", tag="N-2BC", position=pt(inch(342), inch(238))),
     # Bath 3's SE corner; the shower's end stub dies into the north wall's finish face.
-    Node(uid="T356B867P0", tag="N-2B3", position=pt(ft(28, 6), ft(16, 6))),
-    Node(uid="AV5PVJMTKW", tag="N-2SH-N", position=pt(inch(311.5), inch(306)), open_end=True),
-    Node(uid="J8S6R60SCQ", tag="N-2SH-S", position=pt(inch(311.5), inch(274)), open_end=True),
+    Node(uid="T356B867P0", tag="N-2B3", position=pt(ft(30), ft(16, 6))),
+    Node(uid="AV5PVJMTKW", tag="N-2SH-N", position=pt(inch(277.5), inch(306)), open_end=True),
+    Node(uid="J8S6R60SCQ", tag="N-2SH-S", position=pt(inch(277.5), inch(274)), open_end=True),
     Node(uid="1J9QE7NAPW", tag="N-2L2", position=pt(ft(15), ft(21))),
     # The children's closets.
     Node(uid="09JY3E71GQ", tag="N-2CL1", position=pt(ft(7, 4), ft(11))),
@@ -175,9 +169,9 @@ WALLS = [
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="WV35C9HBJY", tag="W-224E", start_node="N-2B2", end_node="N-2K2", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
-    Wall(uid="X1TZ6RCR20", tag="W-224F", start_node="N-2K2", end_node="N-2B3", assembly="INT_2X4_PARTITION",
+    Wall(uid="X1TZ6RCR20", tag="W-224F", start_node="N-2K2", end_node="N-2B3", assembly="INT_2X4_BATT_HALF",
          structural_role=StructuralRole.NONBEARING),
-    # --- the baths: the shared bath over Bath 1, Bath 3 off the WIC ----------------------
+    # --- the baths: the shared bath over Bath 1, Bath 3 off the bedroom ----------------------
     Wall(uid="K4JHVFPW2P", tag="W-250", start_node="N-2B1", end_node="N-2L2", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="KQ14BT9H82", tag="W-250N", start_node="N-2L2", end_node="N-2N2", assembly="INT_2X4_PARTITION",
@@ -187,9 +181,15 @@ WALLS = [
     # The wet wall, over W-131: both baths' fixtures back onto it.
     Wall(uid="CFDTCJA9MM", tag="W-255", start_node="N-2B2", end_node="N-2N1", assembly="INT_2X6_PLUMBING",
          structural_role=StructuralRole.NONBEARING, stacks_on="W-131"),
-    Wall(uid="4KH13VHFTY", tag="W-252", start_node="N-2B3", end_node="N-2N0", assembly="INT_2X4_BATT_HALF",
+    Wall(uid="HB9QF2TSV0", tag="W-252A", start_node="N-2BA", end_node="N-2B3", assembly="INT_2X4_BATT_HALF",
          structural_role=StructuralRole.NONBEARING),
-    # The shower's end stub: closes the 60" alcove, a towel niche east of it under WIN-210.
+    Wall(uid="JQE9NDWTA4", tag="W-252B", start_node="N-2B3", end_node="N-2BB", assembly="INT_2X4_BATT_HALF",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="RQRY79V4J4", tag="W-252C", start_node="N-2BC", end_node="N-2BB", assembly="INT_2X4_BATT_HALF",
+         structural_role=StructuralRole.NONBEARING),
+    Wall(uid="4KH13VHFTY", tag="W-252", start_node="N-2BC", end_node="N-2N0", assembly="INT_2X4_BATT_HALF",
+         structural_role=StructuralRole.NONBEARING),
+    # The shower's end stub: closes the 60" alcove, a towel niche west of it under WIN-210.
     Wall(uid="AAT3GB84GX", tag="W-256", start_node="N-2SH-N", end_node="N-2SH-S", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
     # --- DM-S: cold walls on the truss deck (base_elevation is absolute) -----------------
@@ -205,7 +205,7 @@ WALLS = [
     Wall(uid="BW07RG5A9B", tag="W-DM-FE", start_node="N-DM-F2", end_node="N-DM-FC", assembly="DORMER_WALL_2X4_ZIP_VINYL",
          alignment=face("stud-ext"), base_elevation=inch(241.98), top=ToRoof(roof_ref="RF-DM-S"),
          structural_role=StructuralRole.NONBEARING),
-    Wall(uid="PA342WC8TZ", tag="W-253", start_node="N-2K3", end_node="N-2E5", assembly="INT_2X4_PARTITION",
+    Wall(uid="PA342WC8TZ", tag="W-253", start_node="N-2BA", end_node="N-2E5", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
 ]
 
@@ -223,10 +223,10 @@ OPENINGS = [
          position=from_node("N-2B1", inch(8))),
     Door(uid="7RVGTN7YT5", tag="D-206", host="W-251", type_ref="DT-INT-SWING30",
          position=from_node("N-2L0", inch(5))),
-    Door(uid="11S24FS2GZ", tag="D-207", host="W-252", type_ref="DT-INT-SWING30-SC",
-         position=from_node("N-2B3", inch(7)), flip_hinge=True),
+    Door(uid="11S24FS2GZ", tag="D-207", host="W-224F", type_ref="DT-INT-SWING30-SC",
+         position=from_node("N-2K2", inch(5.125))),
     Door(uid="TY25CSMJ5P", tag="D-208", host="W-253", type_ref="DT-INT-SWING30",
-         position=from_node("N-2K3", inch(30)), flip_hinge=True),
+         position=from_node("N-2BA", inch(6)), flip_hinge=True),
     Door(uid="7FKTS8DTWV", tag="D-209", host="W-231", type_ref="DT-INT-BYPASS60",
          position=from_node("N-2W11", inch(17))),
     Door(uid="8FVS6P960W", tag="D-210", host="W-233", type_ref="DT-INT-BYPASS60",
@@ -237,21 +237,22 @@ OPENINGS = [
     # West gable: WIN-202/205 over WIN-102/103, 6'-8" off each corner.
     Window(uid="WN21AAAAAA", tag="WIN-202", host="W-204S", type_ref="WT-3048",
            position=from_node("N-2W11", inch(37)), sill_height=ft(2)),
-    # Child N: north and west. The north pair (WIN-204/210) shares a 60" glass centre.
+    # Child N: north and west. WIN-204 stacks on WIN-104 at x = 8'-8"; the north glass
+    # centres sit at 60".
     Window(uid="WN23AAAAAA", tag="WIN-204", host="W-203W", type_ref="WT-2748",
-           position=from_node("N-2N3", inch(50.5)), sill_height=ft(3)),
+           position=from_node("N-2N3", inch(18.5)), sill_height=ft(3)),
     Window(uid="26PGEG7QK2", tag="WIN-205", host="W-204", type_ref="WT-3048",
            position=from_node("N-204", inch(65)), sill_height=ft(2)),
     # The study.
     Window(uid="11GBAJ4YQH", tag="WIN-203", host="W-201", type_ref="WT-2748",
            position=from_node("N-2S1", inch(10.5)), sill_height=ft(2)),
-    # The primary: two south over the dining pair, one east.
+    # The primary: two south over the dining pair, fixed glass above the east headboard.
     Window(uid="YQA3XVRQZY", tag="WIN-206", host="W-201E", type_ref="WT-2748",
            position=from_node("N-2S2", inch(12.5)), sill_height=ft(2)),
     Window(uid="68YP419RRN", tag="WIN-207", host="W-201E", type_ref="WT-2748",
            position=from_node("N-2S2", inch(108.5)), sill_height=ft(2)),
-    Window(uid="XECCZA2PA8", tag="WIN-208", host="W-202", type_ref="WT-3048",
-           position=from_node("N-202", inch(65)), sill_height=ft(2)),
+    Window(uid="XECCZA2PA8", tag="WIN-208", host="W-202", type_ref="WT-2736-FIX-T",
+           position=from_node("N-202", inch(66.5)), sill_height=ft(4)),
     # DM-S's fixed attic windows, one per front-wall half, over the deck's vent cut; no
     # room's daylight.
     Window(uid="77GSQXFP8B", tag="WIN-211", host="W-DM-F", type_ref="WT-2024-FIX",
@@ -261,7 +262,7 @@ OPENINGS = [
     # Bath 3: over the towel niche, clear of the shower. Bath 2 has none: its outside wall is
     # the tub-shower's.
     Window(uid="1A665Y3QP8", tag="WIN-210", host="W-203K", type_ref="WT-2036-T",
-           position=from_node("N-2N0", inch(6.05)), sill_height=ft(3, 6)),
+           position=from_node("N-2N0", inch(70.05)), sill_height=ft(3, 6)),
 ]
 
 # The flat ceiling: the trusses' bottom chords sit on the 8'-1 7/8" plates; 1/2" board under.

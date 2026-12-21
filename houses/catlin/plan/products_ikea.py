@@ -12,6 +12,8 @@ Frame-and-front records that belong to one room stay beside that room's types
 
 from __future__ import annotations
 
+from library.placeables import BAGGANAS_PULL_BLACK
+
 from typehaus.model import Product, inch
 
 # IKEA US listings read 2026-10-30 (prices in prices.toml). "selector" = the size table on a
@@ -93,14 +95,7 @@ IKEA_BAGGANAS_KNOB_BLACK = Product(
     source="IKEA US read 2026-10-22: diameter 13/16, projection 15/16 inch; $7/2-pack. "
            "Selected for kitchen/living cabinet doors, at opening-edge rails.",
 )
-IKEA_BAGGANAS_PULL_BLACK = Product(
-    tag="PROD-IKEA-BAGGANAS-PULL-BLACK", brand="IKEA", model="BAGGANÄS black handle",
-    sku="803.384.13", name="BAGGANÄS black pull, 5 5/8 inches, with washers", pack_quantity=2,
-    url="https://www.ikea.com/us/en/p/bagganaes-handle-black-80338413/",
-    source="IKEA US read 2026-10-22: length 5 5/8, hole spacing 5 1/16, projection 1 1/4, "
-           "width 3/8 inch; $9/2-pack. One horizontal pull per kitchen drawer front. "
-           "Use the included washers. The custom garage retains its lift/roll-up operation.",
-)
+IKEA_BAGGANAS_PULL_BLACK = BAGGANAS_PULL_BLACK  # the shared library's row
 
 
 # --- Frames (frame only; fronts, hinges, legs, rail and shelves are their own rows) --------

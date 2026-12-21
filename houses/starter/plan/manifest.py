@@ -44,7 +44,8 @@ _WINDOW_TYPES = tuple(
     for t in WINDOW_TYPES_16_INCH_MODULE)
 
 _library = Library(
-    materials=siding_selection.with_selected_siding(assemblies.MATERIALS),
+    materials=(*siding_selection.with_selected_siding(assemblies.MATERIALS),
+               *mep_types.VANITY_MATERIALS),
     assemblies=(*assemblies.ASSEMBLIES, mep_types.HP_PAD, mep_types.HP_STAND,
                 *exterior.ASSEMBLIES, *GARAGE_ASSEMBLIES),
     construction_rules=tuple(assemblies.CONSTRUCTION_RULES),
@@ -58,13 +59,14 @@ _library = Library(
                 DT_EXT_OVERHEAD108),
     window_types=_WINDOW_TYPES,
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES,
-                             *lighting_types.LUMINAIRE_TYPES,
+                             *lighting_types.LUMINAIRE_TYPES, *lighting_types.DEVICE_TYPES,
                              *grounding_types.GROUNDING_DEVICE_TYPES),
-    furniture_types=tuple(STARTER_FURNITURE_TYPES),
+    furniture_types=(*STARTER_FURNITURE_TYPES, *lighting_types.MIRROR_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
               *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
               *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS,
-              *siding_selection.SIDING_PRODUCTS),
+              *siding_selection.SIDING_PRODUCTS, *mep_types.VANITY_PRODUCTS,
+              *lighting_types.LIGHTING_PRODUCTS),
     fixture_types=mep_types.FIXTURE_TYPES,
     appliance_types=mep_types.APPLIANCE_TYPES,
     equipment_types=mep_types.EQUIPMENT_TYPES,

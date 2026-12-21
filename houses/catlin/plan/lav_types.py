@@ -1,14 +1,26 @@
 """Selected vanity assemblies and their separately purchased components."""
 
+from library.placeables import HAVBACK_36 as LIBRARY_HAVBACK_36
 from library.placeables import front_zone
+
 from plan.bath_finish import (
-    THEME_FAUCET_PART, THEME_MATERIAL_REFS,
-    UTILITY_FAUCET_PART, UTILITY_MATERIAL_REFS,
+    THEME_FAUCET_PART,
+    THEME_MATERIAL_REFS,
+    UTILITY_FAUCET_PART,
+    UTILITY_MATERIAL_REFS,
 )
 from plan.lav_ports import lav_ports
 from typehaus.model import (
-    FixtureType, Footprint2D, ModelRepresentation, Mount,
-    PortCertainty, ProductPart, Service, ServicePort, inch, pt,
+    FixtureType,
+    Footprint2D,
+    ModelRepresentation,
+    Mount,
+    PortCertainty,
+    ProductPart,
+    Service,
+    ServicePort,
+    inch,
+    pt,
 )
 
 NEEDS = frozenset({Service.DRAIN, Service.WATER_HOT, Service.WATER_COLD, Service.VENT})
@@ -16,32 +28,21 @@ TUBULAR_TRAP = ProductPart(role="trap", product_ref="PROD-DEARBORN-707BN-1")
 BONDED_BOWL = ProductPart(role="basin", product_ref="PROD-SS-LAV-16X13")
 CORIAN_TOP = ProductPart(role="top", product_ref="PROD-CORIAN-GLACIER-WHITE")
 
+# The library's row (decision #180) with this house's pulls, faucet theme and wall stubs.
 _HAVBACK_PARTS = (
-    ProductPart(role="basin", product_ref="PROD-IKEA-ORRSJON-37"),
-    ProductPart(role="trap", product_ref="PROD-IKEA-RANNILEN"),
+    *LIBRARY_HAVBACK_36.parts,
     ProductPart(role="pull", product_ref="PROD-IKEA-BAGGANAS-PULL-BLACK", quantity=2),
 )
-HAVBACK_36 = FixtureType(
-    tag="FX-HAVBACK-36", name="HAVBÄCK 36 matte beige with ORRSJÖN 37 single-bowl top",
-    footprint=(inch(37), inch(21.75)), height=inch(27.625 + 8.4375),
-    flood_rim_height=inch(27.625),  # 36 in. rim AFF on its 8 3/8 in. mount
-    mount=Mount(elevation=inch(8.375)),
-    plan_symbol="drawer-vanity", basin=True, needs=NEEDS,
-    product_ref="PROD-IKEA-HAVBACK-36-BEIGE",
-    parts=(*_HAVBACK_PARTS, THEME_FAUCET_PART),
-    cabinet_body_footprint=Footprint2D(points=(
-        pt(inch(-18), inch(-10.125)), pt(inch(18), inch(-10.125)),
-        pt(inch(18), inch(10.875)), pt(inch(-18), inch(10.875)),
-    )),
-    ports=lav_ports(21.75, base_in=8.375),
-    model_representation=ModelRepresentation(
+HAVBACK_36 = LIBRARY_HAVBACK_36.model_copy(update={
+    "parts": (*_HAVBACK_PARTS, THEME_FAUCET_PART),
+    "ports": lav_ports(21.75, base_in=8.375),
+    "model_representation": ModelRepresentation(
         symbol="havback-vanity", material_refs=THEME_MATERIAL_REFS,
     ),
-    clearances=(front_zone(inch(37), inch(21.75), inch(21), "lavatory front clearance"),),
-    source="Owner 2026-11-21; IKEA US combination 396.344.35 and cabinet assembly AA-2400661-2. "
-           "One horizontal black BAGGANÄS pull centered on each drawer. 36 in. rim AFF and "
-           "house waste/supply setout at 20/24 in. for the adjustable RÄNNILEN.",
-)
+    "source": "Owner 2026-11-21; IKEA US combination 396.344.35 and cabinet assembly AA-2400661-2. "
+              "One horizontal black BAGGANÄS pull centered on each drawer. 36 in. rim AFF and "
+              "house waste/supply setout at 20/24 in. for the adjustable RÄNNILEN.",
+})
 HAVBACK_36_SS = HAVBACK_36.model_copy(update={
     "tag": "FX-HAVBACK-36-SS", "height": inch(27.625 + 6.25),
     "name": "HAVBÄCK 36 matte beige / ORRSJÖN 37, Indy stainless",

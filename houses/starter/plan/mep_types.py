@@ -8,12 +8,16 @@ from __future__ import annotations
 
 from typehaus import (
                       ApplianceType,
+                      Product,
+                      ProductPart,
                       Assembly,
                       ConcreteSpec,
                       EquipmentType,
                       Layer,
                       PortCertainty,
                       LayerFunction,
+                      Mount,
+                      MountKind,
                       RegisterType,
                       Service,
                       ServicePort,
@@ -23,7 +27,17 @@ from typehaus import (
                       inch,
 )
 from typehaus.library import STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES
-from typehaus.library.placeables import SHOWER_60X32, VANITY_48_SINGLE
+from typehaus.library.placeables import (
+                      BAGGANAS_PULL_BLACK,
+                      FAUCET_CHROME,
+                      HAVBACK_30,
+                      HAVBACK_30_CABINET,
+                      ORRSJON_31,
+                      RANNILEN,
+                      SHOWER_60X32,
+                      VANITY_60_SINGLE,
+                      front_zone,
+)
 from typehaus.library.hvac import ALL_VENTILATION_EQUIPMENT_TYPES
 from typehaus.library.hvac_gas import (
                       GAS_EQUIPMENT_TYPES,
@@ -39,10 +53,50 @@ _CURTAIN = {
 }
 # The sink and dishwasher are the kitchen's hot outlets (2012 IECC R403.4.2 item 3).
 _KITCHEN = {"FX-KITCHEN-SINK-33", "APPL-DISHWASHER"}
+# All three tops are drilled 8 in. widespread: a placeholder row so the BOM carries a
+# faucet. Brand and model are unselected.
+FAUCET_8WS = Product(
+    tag="PROD-FAUCET-8WS-CHROME", brand="Any", model="8 in. widespread lavatory faucet",
+    name="8 in. widespread two-handle lavatory faucet, polished chrome, with drain",
+    source="Placeholder: not selected. Fits the ORRSJÖN 31 (IKEA US 706.054.40) and the "
+           "CALANOVA6122SB's 8 in. drilling.")
+_FAUCET = ProductPart(role="faucet", product_ref=FAUCET_8WS.tag)
+# Baths 1 and 2: the library's HAVBÄCK 30, wall-hung on its rail (the library row keeps
+# catlin's default mount), a black BAGGANÄS pull a drawer.
+HAVBACK_30_STARTER = HAVBACK_30.model_copy(update={
+    "mount": Mount(kind=MountKind.WALL, elevation=inch(8.375)),
+    "parts": (*HAVBACK_30.parts, _FAUCET,
+              ProductPart(role="pull", product_ref=BAGGANAS_PULL_BLACK.tag, quantity=2))})
+# The primary (notes/starter_basis.md section 2): a 60 x 21 x 33 1/2 base under a 61 x 22 top,
+# rim at 34 1/4 in. Home Depot pages refuse automated reads; both rows are search listings.
+CANFIELD_60 = Product(
+    tag="PROD-GLACIER-BAY-HASSR60D4Y", brand="Glacier Bay", model="Canfield HASSR60D4Y",
+    sku="330939964", name="Canfield 60 x 21 x 33 1/2 in. vanity base, no top, sandstone",
+    url="https://www.homedepot.com/p/330939964",
+    source="Home Depot listing title via search, 2026-12-21: 60 W x 21 D x 33.5 H, "
+           "assembled, two doors and four drawers. Page not read: confirm the doors are "
+           "centred before ordering. Fallback: a 30 in. sink base between two 15 in. drawer bases.")
+CALANOVA_61 = Product(
+    tag="PROD-AA-CALANOVA6122SB", brand="A&A Surfaces", model="CALANOVA6122SB",
+    sku="322217389", name="61 x 22 in. engineered marble top, single rectangular bowl",
+    url="https://www.homedepot.com/p/322217389",
+    source="Home Depot listing via search, 2026-12-21 (also listed as Calacatta Nowy "
+           "CALNOW6122SB): 61 x 22 in., single rectangular sink, pre-drilled faucet holes, "
+           "backsplash. Page not read: confirm the bowl position and the 8 in. drilling.")
+VANITY_PRIMARY = VANITY_60_SINGLE.model_copy(update={
+    "name": 'Vanity, 61" single-bowl top on a 60" drawer base',
+    "footprint": (inch(61), inch(22)), "flood_rim_height": inch(34.25),
+    "height": inch(34.25 + 5.5), "product_ref": CANFIELD_60.tag,
+    "parts": (ProductPart(role="top", product_ref=CALANOVA_61.tag), _FAUCET),
+    "clearances": (front_zone(inch(61), inch(22), inch(21), "lavatory front clearance"),),
+})
+VANITY_PRODUCTS = (HAVBACK_30_CABINET, ORRSJON_31, RANNILEN, BAGGANAS_PULL_BLACK, CANFIELD_60,
+                   CALANOVA_61, FAUCET_8WS)
+VANITY_MATERIALS = (FAUCET_CHROME,)
 FIXTURE_TYPES = tuple(
     t.model_copy(update={"shower_enclosure": _CURTAIN[t.tag]}) if t.tag in _CURTAIN
     else t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
-    for t in (*STARTER_FIXTURE_TYPES, SHOWER_60X32, VANITY_48_SINGLE))
+    for t in (*STARTER_FIXTURE_TYPES, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY))
 
 # Broan Sahale BKSH130 (notes/starter_basis.md §8): HVI 250 cfm high / 150 normal on 7 in.
 # round at 1.5 / 5.0 sones; 250 is under Table 501.4.1's 517 cfm makeup threshold.

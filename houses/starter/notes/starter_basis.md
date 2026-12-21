@@ -27,14 +27,15 @@ FO-UP-STAIR bears on W-140/-140M/-140E and the bearing line W-111..W-113.
 | Kitchen + dining | 397 | 27.0 (31.8, Exc. 2) | 13.5 (15.9, Exc. 1) |
 | Child S / Child N | 117 | 19.0 (9.4) | 9.5 (4.7) |
 | Study | 73 | 9.0 (5.8) | 4.5 (2.9) |
-| Primary | 191 | 28.0 (15.3) | 14.0 (7.6) |
+| Primary | 199 | 24.75 (15.9) | 9.0 (8.0) |
 
 **Ceilings (R305, 7'-0").** Main rooms clear 7'-11 7/8" under FS-UPPER (8'-0 1/2" where
 the deck has no soffit); upper rooms 8'-1 3/8" over the datum: plate 97 7/8" less 1/2" board.
 
 **Windows on the stud module** (`structural.window_framing_module`, 16" from the segment's
 start node): bearing walls take WT-2748 (27" RO) at 16k - 13.5; the nonbearing gables take
-WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15. The south walls (W-101W/W-101/W-101E and
+WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15, except the fixed 27" WIN-208
+above the primary headboard at 16k - 13.5. The south walls (W-101W/W-101/W-101E and
 W-201x) are `HOUSE_WALL_2X6_ISS_VINYL_S`, whose grid runs from the layout line (x=0), so D-101
 (centre 18'-0" = a bay centre) and the windows mirrored about it (WIN-101/WIN-109 at 5'-4"/30'-8",
 WIN-110/WIN-105 at 13'-4"/22'-8", and WIN-201/203/206/207 above them) all land on stud lines.
@@ -43,10 +44,12 @@ The west gable mirrors about its centre: WIN-102/202 and WIN-103/205 stack at 6'
 line's south-corner origin (`_S`) and W-104/W-204 from N-4/N-204: both pairs land on stud lines.
 WIN-110 (WT-2748-T, WIN-105's size and 32" sill) is 23" off the door's RO, so it is tempered (R308.4.2);
 its lower foot of glass stands behind the washer and dryer, whose receptacles sit at 18" under the sill.
-**The north elevation** shares one glass centre a storey and stacks two over two. Main: 64", set by
+**The north elevation** shares one glass centre per storey. Main: 64", set by
 the 36" counter and 4" splash under WIN-108 (sill 40"), so WIN-104 sits at 40" too (R310: <= 44").
-Upper: 60", WIN-204 at 36" and WIN-210 at 42". WIN-210/108 centre on x = 27'-2" and WIN-204/104 on
-6'-0". W-103K starts at N-N0 (x = 31'-2") so its studs run on W-203K's grid. Baths 1 and 2 have no
+Upper: 60", WIN-204 at 36" and WIN-210 at 42". WIN-204 stacks on WIN-104 at x = 8'-8" (decision
+180: 32" in from 6'-0", same stud module), so the main pair (8'-8" and WIN-108's 27'-2") mirrors
+about the 18'-0" centre to within 2". WIN-210 alone sits off the grid, 64" west of WIN-108, to keep
+its sash over the towel niche. W-103K starts at N-N0 (x = 31'-2") so its studs run on W-203K's grid. Baths 1 and 2 have no
 window: their only outside wall is the shower's or tub's, and the ERV extracts from both (R303.3 Exc.).
 Every bedroom and the flex room has an
 R310 casement; the dormer's WT-2024-FIX pair lights the attic only and is no room's daylight.
@@ -64,14 +67,38 @@ June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 
   entry switches sit on that wall past the leaf's end.
 - *Stair and fridge.* The fridge stands on the east wall (x 34'); ST-MAIN's foot lands at x
   ~26'-2" facing the kitchen, ~5' clear of the open door.
-- *Shower and WC.* Three baths; Bath 2's tub and Bath 3's shower stack on the W-131/W-255 chase,
+- *Shower and WC.* Three baths; Bath 2's tub and Bath 3's shower drain to the W-131/W-255 chase,
   and Bath 1 on the main floor serves the flex room.
-- *Primary suite.* Bath 3 is 7'-6 1/2" x 8'-9 3/4" (66 sf): a 60 x 32 curtain shower across the north
-  wall, closed by a 32" stub (W-256) with a towel niche under WIN-210, the WC on W-255 and a 48"
-  vanity on W-224E. Shower + WC + 48" in a row on the 105 3/4" wet wall misses UPC 402.5 by
-  2 1/4", so the vanity takes the south wall. The WIC (81 sf, rods both long sides, a nook over
-  the well's east end) is entered by D-208 on W-253. W-253 sits on y=14', not y=13': BM-FLUSH
-  is there, and the primary's ducts cannot cross it, so its two registers take the 12" strip.
+- *Primary suite (decision 180, plans/starter-primary-bath.pdf A2).* The bath and the WIC each
+  open off the bedroom. Bath 3 (71 sf) has a 60 x 32 curtain shower in the NE corner, the WC on
+  the wet wall, the towel niche under WIN-210 (no library open shelf fits 24 x 14, so it stays
+  empty in the model) and a 61" vanity on W-224E, 12" short of D-207. The 18" jog in the divider
+  makes room for D-207 beside the fixed stair. D-208 opens into the 68 sf WIC. W-253 stays on
+  y=14' so the two floor registers clear BM-FLUSH at y=13'. The king stands on the east wall
+  under WIN-208, a fixed 27 x 36 at a 48" sill; the south pair stays operable.
+- *Vanities.* Baths 1 and 2: IKEA HAVBÄCK 30 on an ORRSJÖN 31 (996.299.59), wall-hung, rim
+  36", centred y = 217 between the south wall face (200 1/4) and the WC's 15" line (235). The
+  ORRSJÖN 31 is drilled 8" widespread (IKEA US 706.054.40), so the faucet is an 8" widespread,
+  not catlin's single-hole Moen. The cabinet hangs on its rail: 3/4" plywood 8" to 34" in
+  both bays behind it. Bath 3: a 60 x 21 x 33 1/2 drawer base (Glacier Bay Canfield
+  HASSR60D4Y) under a 61 x 22 engineered-marble top (A&A CALANOVA6122SB), rim 34 1/4", flush
+  to W-255's face and 12" short of D-207. Every top bills a placeholder 8" widespread chrome
+  faucet (`PROD-FAUCET-8WS-CHROME`); the model is not selected. Both Home Depot pages refuse automated reads: before ordering,
+  confirm the base's doors are centred, the top's bowl position, drilling and backsplash.
+  Fallback base: a 30" sink base between two 15" drawer bases.
+- *Bath lights and mirrors.* Each bath keeps its wet can over the shower and adds a Hinkley
+  Karlie (chrome, 2-light over the 31" tops, 3-light over the 61") on the bath switch, over a
+  plain mirror (24 x 30, 48 x 30) on a cleat. 3/4" plywood fills each stud bay behind the
+  glass that no pipe or duct holds: both bays in Baths 1 and 2, the two either side of the
+  278 stud in Bath 3, where the ERV stack fills the bay east of 294, so the cleat's two screws
+  (14" off centre) take the 294 stud and the west band. The GFCI is Leviton's
+  GFNL2 with a dusk guide light. In Baths 1 and 2 the light and band sit in front of the 3"
+  stack at y = 218: 1" behind the stud face, so the band is plywood and the Karlie takes a
+  shallow (pancake) box.
+- *Bath specifications the model does not carry.* Acrylic shower pan and one-piece or panel
+  walls, no grout; a hand shower on a slide bar; satin moisture-resistant paint; a
+  smooth-sided toilet if the premium is small; ask whether the Broan ERV's wall control can
+  boost on humidity.
 - *Sleeping child and noise.* Child N sits over the flex room, not the kitchen; the dishwasher
   is under the baths; the blower is in the basement. Bedroom-to-noisy walls are batt (§13).
 
@@ -201,15 +228,16 @@ next spacing row up: 30' for the 26' lines, 40' for the 36' lines):
 
 | Line | Main req / provided (ft) | Upper req / provided (ft) |
 |---|---|---|
-| S (W-101) | 8.48 / 22.36 | 3.66 / 23.29 |
-| N (W-103) | 8.48 / 29.83 | 3.66 / 29.58 |
-| E (W-102) | 10.90 / 20.56 | 4.65 / 23.50 |
-| W (W-104) | 10.90 / 21.50 | 4.65 / 21.00 |
+| S (W-101) | 9.97 / 19.04 | 5.22 / 19.04 |
+| N (W-103) | 9.97 / 29.96 | 5.22 / 30.04 |
+| E (W-102) | 12.82 / 22.81 | 6.65 / 23.50 |
+| W (W-104) | 12.82 / 21.50 | 6.65 / 21.00 |
 
-Factors: Exp B x1.00, eave-to-ridge x0.85 (<= 5 ft row, roof plus 1 floor), 9 ft storey x0.95,
+Factors: Exp B x1.00, eave-to-ridge x1.00 (10 ft row, roof plus 1 floor), 9 ft storey x0.95,
 two lines x1.00. Item 8 (unblocked joint) is not taken because the 9 ft ZIP-R's horizontal
 joint lands on the sole plate. The hand read (p0_reads §13, uninterpolated 26'/36'
-spacing) is 8.8 / 11.7 main and 4.4 / 6.0 upper. Both agree within the row rounding.
+spacing) is 8.8 / 11.7 main and 4.4 / 6.0 upper on the 0.85 eave-to-ridge row; the engine
+reads the 10 ft row (x1.00), so its demand is higher, and every line still passes by 1.5x+.
 
 ## 7. Conditioned floor area and ventilation (R403.5)
 <!-- air lane -->
@@ -313,12 +341,21 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
 - **Kitchen sink.** It drops through the cabinet floor 9" from its drain point, so the
   drain reaches within the 12" `fixture_drain_reach` allows. Its vent leaves the tee at 45°
   into W-131.
-- **Bath 3.** The shower's end drain is at (262, 290), in the 256-272 bay; its arm and vent
-  land at y=286 as before. The WC drains at y=255. The vanity copies the kitchen sink: the arm
-  runs in the base to a tee at (266, 203), drops through the cabinet floor, runs north in the
-  256-272 bay and west through joist 256 onto the collector at y=230. Its vent rises in
-  W-224E (VR-RADON fills W-255's south end), through the plates, and ties into VR-STACK just
-  over the ceiling. Its `wall_ref` is W-255, the wet wall its drain and vent land on.
+- **Baths 1 and 2 (decision 180).** The HAVBÄCK's RÄNNILEN trap sits under the bowl at
+  y = 217; its arm runs behind the drawers at about 20" to the in-wall vent tee and drop at
+  y = 226, clear of the stack at y = 218 (13" arm). The vent rises to 44 1/2" (8 1/2" over
+  the rim) and runs level under the mirror band: Bath 1's north onto the WC vent at y = 250,
+  Bath 2's to y = 238 and on up to the header. Supply stubs rise to 24".
+- **Bath 3.** The shower's end drain is at (292.5, 290), in the 288-304 bay; its arm crosses
+  joists 288, 272 and 256 to land at y=286 with its vent. The WC drains at y=255. The 61"
+  vanity copies the kitchen sink, but the wall under W-224E carries the stair-well header, so
+  the drain cannot drop in the wall: the arm runs 5" from the bowl to a tee at (280, 203) at
+  the cabinet back, drops through the cabinet floor into the 272-288 bay, runs north to
+  y = 230 and west through joists 272 and 256 onto the collector. Its vent rises in W-224E at
+  x = 280 to 42" (7 3/4" over the 34 1/4" rim), turns west under the mirror bands to
+  x = 254, west of the glass, then rises through the plates onto VR-STACK just over the
+  ceiling (VR-RADON fills W-255's south end; the ERV extract stack fills the 294-310 bay). Its `wall_ref` is W-255, the wet wall its
+  drain and vent land on.
 - **Laundry drain.** The washer takes a 2" standpipe (UPC 804.1: 24" over its trap) in a
   recessed box in W-101. The drain drops through the slab and runs east under it onto the
   building drain (PR-M-WASH-DRAIN).
@@ -363,8 +400,8 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
     basement declares its services exposed.
   - They then run as two lines either side of the wet wall.
   - The upper floor is fed by a 3/4" riser pair in W-131's 294-306 bay.
-  - Bath 3's pair runs south in the 256-272 bay to y=206; the shower valve and WC stop come
-    off it into W-255, and the vanity's stubs rise in its base (hot on the left).
+  - Bath 3's pair runs south in the 256-272 bay to y=206; the shower supplies rise in W-256,
+    the WC stop in W-255 and the vanity stubs in its base at x 276/284 (hot on the left).
   - There are 1/2" stubs to 19 fixture connections, with a stop at each (606.5).
 - **Insulation.** The kitchen sink's and DW's 1/2" hot lines are insulated R-3
   (`mep.pipe_insulation`).
@@ -442,10 +479,12 @@ Kitchen: three columns at x 279 / 337 3/4 / 396 1/2" by six rows at 50" (y 31..2
 pitch off each wall; the pendant replaces the can over the table, and none stands over the
 fridge. Study: a 2 x 2 on its quarter points. Every other room: one 6" wafer at its centre
 (the WIC's is on its centreline, clear of both rods' storage, NEC 410.16, switched from the
-bedroom at D-208's latch); baths take the wet-listed 4" can. Basement shop
+bedroom at D-208's latch); baths take the wet-listed 4" can, plus a Hinkley Karlie bar over
+each mirror (2-light in Baths 1/2, 3-light in Bath 3, 9 W A19 each, on the can's switch; decision
+180). Basement shop
 lights sit in the bays clear of every duct within 24" below the deck
 (`advisory.luminaire_placement`), one beside the furnace for the water heater. Connected
-lighting load 1,028 VA on CKT-LIGHTS (15 A, 1,800 VA; x 1.25 = 1,285).
+lighting load 1,091 VA on CKT-LIGHTS (15 A, 1,800 VA; x 1.25 = 1,364).
 
 **Panel spaces.** 15 one-pole (lights, three receptacle, two SA, laundry, basement, outdoor,
 garage, alarms, radon, bath, furnace, ERV) + 6 two-pole (range, dryer, EV, HP, HPWH, SPD) =
@@ -460,13 +499,14 @@ NAIMA's own Intertek tests and NRC IR-761's Type X rows read 33-34, so 38 is not
 resilient channel the same wall would reach 47.
 
 It (W-110 excepted) goes on the doorless bedroom/noisy walls `advisory.acoustic_adjacency` finds (W-252, Bath 3 |
-WIC, keeps its batt as a buffer; no bath wall faces a bedroom now):
+WIC, keeps its batt as a buffer; D-207 is solid core on the short wall facing the bedroom):
 
 | Wall | Between |
 |---|---|
 | W-110 | Flex and living. INT_2X4_STAGGERED_X_HALF, STC 45: 2x4s staggered on 2x6 plates, 1/2" Type C each face, 6 1/2" thick. One 16" row alone carries one floor (R602.3(5): 24" o.c., 10') |
 | W-121 | Flex and kitchen |
 | W-230 | The child rooms' closet wall |
+| W-224F | Bath 3 and the primary (D-207's wall) |
 
 Solid-core leaves (DT-INT-SWING30-SC / 32-SC) hang on the flex, bedroom, study and bath doors.
 Upper bedrooms, office and hall are carpet and pad.

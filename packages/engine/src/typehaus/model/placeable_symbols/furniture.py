@@ -207,6 +207,7 @@ FURNITURE_SYMBOLS: dict[str, Builder] = {
     "plain-arch-mirror-chrome": plain_mirror("arch", "metal"),
     "plain-arch-mirror-black": plain_mirror("arch", "metal-black"),
     "plain-soft-rectangle-mirror-nickel": plain_mirror("soft-rectangle", "brushed-nickel"),
+    "plain-soft-rectangle-mirror-chrome": plain_mirror("soft-rectangle", "metal"),
     "plain-capsule-mirror-nickel": plain_mirror("capsule", "metal"),
 
     "bed": bed(pillows=2, headboard=True),

@@ -89,8 +89,9 @@ DRAINS_MAIN = [
             serves=("FX-Bath1-WC",)),
     PipeRun(uid="TMKDQZCBJN", tag="PR-M-BATH1-LAV-DRAIN", system=PipeSystem.DRAIN, diameter=inch(1.5),
             material="pvc",
-            path=(pt(inch(244.75), inch(226)), pt(inch(244.75), inch(226)), pt(inch(246), inch(226))),
-            elevations=(inch(18), inch(-3.5), inch(-8.205)),
+            path=(pt(inch(240.5), inch(217)), pt(inch(240.5), inch(226)), pt(inch(244.75), inch(226)),
+                  pt(inch(244.75), inch(226)), pt(inch(246), inch(226))),
+            elevations=(inch(20.37), inch(20.12), inch(20), inch(-3.5), inch(-8.205)),
             serves=("FX-Bath1-LAV",)),
     # The sink's arm runs in the base to its vent tee at the cabinet back, drops through the
     # cabinet floor into the 240-256 bay and west onto the collector.
@@ -124,25 +125,26 @@ DRAINS_UPPER = [
             serves=("FX-Bath2-WC",)),
     PipeRun(uid="8BD5N6A9CY", tag="PR-U-BATH2-LAV-DRAIN", system=PipeSystem.DRAIN, diameter=inch(1.5),
             material="pvc",
-            path=(pt(inch(244.75), inch(226)), pt(inch(244.75), inch(226)), pt(inch(246), inch(226))),
-            elevations=(inch(18), inch(-3.5), inch(-8.288)),
+            path=(pt(inch(240.5), inch(217)), pt(inch(240.5), inch(226)), pt(inch(244.75), inch(226)),
+                  pt(inch(244.75), inch(226)), pt(inch(246), inch(226))),
+            elevations=(inch(20.37), inch(20.12), inch(20), inch(-3.5), inch(-8.288)),
             serves=("FX-Bath2-LAV",)),
     PipeRun(uid="BYSAW1Q3GZ", tag="PR-U-BATH3-SHOWER-DRAIN", system=PipeSystem.DRAIN, diameter=inch(2), material="pvc",
-            path=(pt(inch(262), inch(290)), pt(inch(247.25), inch(286)), pt(inch(246), inch(286))),
-            elevations=(inch(-3.3), inch(-3.72), inch(-6.638)),
+            path=(pt(inch(292.5), inch(290)), pt(inch(247.25), inch(286)), pt(inch(246), inch(286))),
+            elevations=(inch(-3.3), inch(-4.56), inch(-6.638)),
             serves=("FX-Bath3-SHOWER",)),
     PipeRun(uid="6G3Q1WYACY", tag="PR-U-BATH3-WC-DRAIN", system=PipeSystem.DRAIN, diameter=inch(3), material="pvc",
             path=(pt(inch(263), inch(255)), pt(inch(263), inch(255)),
                   pt(inch(247.25), inch(255)), pt(inch(246), inch(255))),
             elevations=(inch(0), inch(-3.5), inch(-3.933), inch(-7.491)),
             serves=("FX-Bath3-WC",)),
-    # The vanity's arm runs to its vent tee at the cabinet back, drops through the cabinet
-    # floor, north in the 256-272 bay and west through one joist (256) to the collector (the
-    # kitchen sink's pattern).
+    # The vanity's arm runs to its vent tee at the cabinet back and drops through the cabinet
+    # floor (the wall below carries the stair-well header), north in the 272-288 bay and west
+    # through joists 272 and 256 to the collector (the kitchen sink's pattern).
     PipeRun(uid="PCPCBTXD06", tag="PR-U-BATH3-LAV-DRAIN", system=PipeSystem.DRAIN, diameter=inch(1.5), material="pvc",
-            path=(pt(inch(273.25), inch(203)), pt(inch(266), inch(203)), pt(inch(266), inch(203)),
-                  pt(inch(266), inch(230)), pt(inch(247.25), inch(230)), pt(inch(246), inch(230))),
-            elevations=(inch(18), inch(17.8), inch(-3.5), inch(-4.24), inch(-4.76), inch(-8.18)),
+            path=(pt(inch(280), inch(208)), pt(inch(280), inch(203)), pt(inch(280), inch(203)),
+                  pt(inch(280), inch(230)), pt(inch(247.25), inch(230)), pt(inch(246), inch(230))),
+            elevations=(inch(18.15), inch(18), inch(-3.5), inch(-4.24), inch(-5.14), inch(-8.18)),
             serves=("FX-Bath3-LAV",)),
 ]
 
@@ -176,7 +178,7 @@ VENTS_MAIN = [
             material="pvc",
             path=(pt(inch(244.75), inch(226)), pt(inch(244.75), inch(226)),
                   pt(inch(244.75), inch(250))),
-            elevations=(inch(18), inch(47.5), inch(47.8)),
+            elevations=(inch(20), inch(44.5), inch(44.8)),
             serves=("FX-Bath1-LAV",)),
     PipeRun(uid="RFQK4J3MMY", tag="PR-M-KITCHEN-VENT", system=PipeSystem.VENT, diameter=inch(1.5),
             material="pvc",
@@ -199,20 +201,22 @@ VENTS_UPPER = [
             serves=("FX-Bath2-WC",)),
     PipeRun(uid="0N1R3VX0GZ", tag="PR-U-BATH2-LAV-VENT", system=PipeSystem.VENT, diameter=inch(1.5),
             material="pvc",
-            path=(pt(inch(244.75), inch(226)), pt(inch(244.75), inch(226))),
-            elevations=(inch(18), inch(92.925)),
+            path=(pt(inch(244.75), inch(226)), pt(inch(244.75), inch(226)),
+                  pt(inch(244.75), inch(238)), pt(inch(244.75), inch(238))),
+            elevations=(inch(20), inch(44.5), inch(44.65), inch(92.79)),
             serves=("FX-Bath2-LAV",)),
     PipeRun(uid="WY4BTD7CW3", tag="PR-U-BATH3-SHOWER-VENT", system=PipeSystem.VENT, diameter=inch(1.5), material="pvc",
             path=(pt(inch(247.25), inch(286)), pt(inch(247.25), inch(286)),
                   pt(inch(244.75), inch(286))),
-            elevations=(inch(-3.72), inch(92.12), inch(92.175)),
+            elevations=(inch(-4.56), inch(92.12), inch(92.175)),
             serves=("FX-Bath3-SHOWER",)),
-    # The vanity's vent: up W-224E (VR-RADON fills W-255's south end), through its plates
-    # and onto VR-STACK just over the ceiling.
+    # The vanity's vent: up W-224E to 42" (7 3/4" over the rim), west under the mirror's
+    # backing to x=254, west of the glass, up through the plates and onto VR-STACK just over
+    # the ceiling (VR-RADON fills W-255's south end).
     PipeRun(uid="MS2XPTR275", tag="PR-U-BATH3-LAV-VENT", system=PipeSystem.VENT, diameter=inch(1.5), material="pvc",
-            path=(pt(inch(266), inch(203)), pt(inch(266), inch(198)), pt(inch(266), inch(198)),
-                  pt(inch(246), inch(218))),
-            elevations=(inch(17.8), inch(22.8), inch(99), inch(100)),
+            path=(pt(inch(280), inch(203)), pt(inch(280), inch(198)), pt(inch(280), inch(198)),
+                  pt(inch(254), inch(198)), pt(inch(254), inch(198)), pt(inch(246), inch(218))),
+            elevations=(inch(18), inch(23), inch(42), inch(42.55), inch(99), inch(100)),
             serves=("FX-Bath3-LAV",)),
     PipeRun(uid="SY4A38AKVH", tag="PR-U-BATH3-WC-VENT", system=PipeSystem.VENT, diameter=inch(2), material="pvc",
             path=(pt(inch(247.25), inch(255)), pt(inch(247.25), inch(255)),

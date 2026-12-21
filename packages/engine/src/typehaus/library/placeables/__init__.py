@@ -63,6 +63,8 @@ from typehaus.library.placeables.fixtures import (
     TUB_SHOWER,
     VANITY,
     VANITY_48_SINGLE,
+    VANITY_60_SINGLE,
+    VANITY_TYPES,
     WALL_HYDRANT,
     WALL_HYDRANT_SELF_DRAINING,
     water_closet_required_clearance,
@@ -118,6 +120,20 @@ from typehaus.library.placeables.furniture import (
     WORKBENCH_60,
     WRITING_DESK,
 )
+from typehaus.library.placeables.havback import (
+    BAGGANAS_PULL_BLACK,
+    FAUCET_CHROME,
+    HAVBACK_30,
+    HAVBACK_30_CABINET,
+    HAVBACK_36,
+    HAVBACK_36_CABINET,
+    HAVBACK_PRODUCTS,
+    HAVBACK_TYPES,
+    MOEN_6702,
+    ORRSJON_31,
+    ORRSJON_37,
+    RANNILEN,
+)
 from typehaus.library.placeables.sektion import SEKTION_CASEWORK_TYPES
 
 __all__ = [
@@ -157,8 +173,13 @@ __all__ = [
     "MICROWAVE_COUNTERTOP_NN_SN686S", "FREEZER_UPRIGHT", "HOOD_RECIRC", "WASHER",
     "ELECTRIC_HOIST_PA200",
     # plumbing fixtures
-    "TOILET", "LAVATORY", "VANITY", "VANITY_48_SINGLE", "TUB", "TUB_SHOWER", "SHOWER",
+    "TOILET", "LAVATORY", "VANITY", "VANITY_48_SINGLE", "VANITY_60_SINGLE", "VANITY_TYPES",
+    "TUB", "TUB_SHOWER", "SHOWER",
     "SHOWER_60X32", "KITCHEN_SINK",
     "TOILET_WALL_HUNG", "LAVATORY_COMPACT", "WALL_HYDRANT",
     "WALL_HYDRANT_SELF_DRAINING", "FLOOR_DRAIN",
+    # HAVBÄCK vanities (opt-in)
+    "HAVBACK_36", "HAVBACK_30", "HAVBACK_TYPES", "HAVBACK_PRODUCTS", "HAVBACK_36_CABINET",
+    "HAVBACK_30_CABINET", "ORRSJON_37", "ORRSJON_31", "RANNILEN", "BAGGANAS_PULL_BLACK",
+    "MOEN_6702", "FAUCET_CHROME",
 ]

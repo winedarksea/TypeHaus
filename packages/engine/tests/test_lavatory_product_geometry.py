@@ -49,14 +49,16 @@ def test_orrsjon_has_a_wider_bowl_thick_ceramic_top_and_gloss_slab_drawers():
     assert not any("mesh" in p for p in fronts)  # flat fronts, unlike AXSTAD
 
 
-@pytest.mark.parametrize("symbol,faucet_height", [
-    ("havback-vanity", 8.4375), ("havback-vanity-indy", 6.25),
+@pytest.mark.parametrize("symbol,faucet_height,width", [
+    ("havback-vanity", 8.4375, 37), ("havback-vanity-indy", 6.25, 37),
+    ("havback-vanity", 8.4375, 31),  # a narrower top keeps the details full scale
 ])
-def test_havback_has_two_beige_slabs_with_centered_bagganas_pulls(symbol, faucet_height):
-    parts = model_parts(symbol, 37*IN, 21.75*IN, (27.625 + faucet_height)*IN)
+def test_havback_has_two_beige_slabs_with_centered_bagganas_pulls(symbol, faucet_height, width):
+    parts = model_parts(symbol, width*IN, 21.75*IN, (27.625 + faucet_height)*IN)
     drawers = [p for p in parts if p["color"] == "havback-beige"
                and p["size"][1] == pytest.approx(0.625*IN)]
     assert len(drawers) == 2
+    assert all(d["size"][2] == drawers[0]["size"][2] for d in drawers)
     pull_bars = [p for p in parts if p["color"] == "metal-black"
                  and p["size"][0] == pytest.approx(5.625*IN)]
     assert len(pull_bars) == 2
