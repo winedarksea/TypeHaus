@@ -253,15 +253,10 @@ SECOND_LIGHTING = [
     # RM-S-STUDY2: the notes' study sconces — down spots on the *side* walls, set back
     # from the south window wall, so the desk is lit without a lit head in the glass after
     # dark. Two stair sconces step up the north wall beside ST-S2A's flight to the attic.
-    ElectricalDevice(uid="QTS000SAAA", tag="ED-S-STUDY2-CAN2", kind=DeviceKind.LIGHT,
-                     position=pt(ft(31), ft(3)), type_ref="ED-T-LT-CAN4",
-                     circuit="CKT-LT-UPPER", room="RM-S-STUDY2",
-                     controlled_by=("ED-S-STUDY2-SW",),
-                     mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
-    # CAN3 centred on LT/CAN2's row (y=3'-0", 42" pitch), none over FURN-S-STUDY-TABLE: a desk
-    # lamp (plan/lamps.py) takes the table, and no head is lit in the south glass after dark.
+    # CAN3 shares FS-A-NOOK's ceiling with ED-S-STUDY2-LT; CAN2 retired with the ceiling it hung
+    # in (the void, 2026-12-21).
     ElectricalDevice(uid="HXYCRA72DT", tag="ED-S-STUDY2-CAN3", kind=DeviceKind.LIGHT,
-                     position=pt(ft(27, 6), ft(3)), type_ref="ED-T-LT-CAN4",
+                     position=pt(inch(264), inch(17.5)), type_ref="ED-T-LT-CAN4",
                      circuit="CKT-LT-UPPER", room="RM-S-STUDY2",
                      controlled_by=("ED-S-STUDY2-SW",),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
@@ -304,16 +299,14 @@ SECOND_LIGHTING = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-SS2", face="right", distance_from_start=inch(121),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    # ST-S2A's foot end of the stair sconces' 3-way (ED-A-STUDY-STAIR-SW is the head end), on
-    # W-S-E1 beside the bottom step: NEC 210.70(A)(2)(3) wants the stair's lighting controlled
-    # at each floor level; ED-S-STUDY2-SW is 15 ft away at the door. Since #149 it is on
-    # WIN-S-STUDY3's north king: south of the window it stood behind the corner bookcase.
+    # ST-S2A's foot end of the stair lights' 3-way (ED-A-STUDY-STAIR-SW is the head end): on
+    # W-S-C1 by the study door, a step from the bottom tread (NEC 210.70(A)(2)(3)).
     ElectricalDevice(uid="0V2B6HV409", tag="ED-S-STUDY2-STAIR-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW3", circuit="CKT-LT-UPPER", room="RM-S-STUDY2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-S-E1", face="left", distance_from_start=inch(66),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
+                         wall_ref="W-S-C1", face="right", distance_from_start=inch(88),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
 
     # RM-S-BED1/2/3, one template (2026-11-24): a generic 2x2 grid of cans, because beds and
     # desks move. It sits on the quarter points of the room's open rectangle (less the PAX

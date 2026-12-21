@@ -136,16 +136,16 @@ LIVING_LIGHTING = [
                      circuit="CKT-LT-MAIN", room="RM-M-LIVING",
                      controlled_by=("ED-M-LIVING-SW-ACCENT",),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
-    # The day pair: A1 5000 K over FURN-M-PUZZLE-COFFEE-TABLE, N-S along its long axis on the
-    # room's centre line x=26'-10 3/8", 13 1/2" either side of the fire axis. The south can
-    # takes the clear bay north of the twice-sistered y=5'-4" joist (69 3/4"..78 7/8").
+    # The day pair: A1 5000 K over FURN-M-PUZZLE-COFFEE-TABLE, on the fire axis, 13 1/2" either
+    # side of the room's centre line x=26'-10 3/8". One clear bay takes both: the bay south of it
+    # is ST-S2A's column pack (2026-12-21).
     ElectricalDevice(uid="QTM0019AAA", tag="ED-M-LIVING-CAND1", kind=DeviceKind.LIGHT,
-                     position=pt(ft(26, 10.375), ft(6, 2.5)), type_ref="ED-T-LT-CAN4-5000",
+                     position=pt(inch(308.875), ft(7, 4)), type_ref="ED-T-LT-CAN4-5000",
                      circuit="CKT-LT-MAIN", room="RM-M-LIVING",
                      controlled_by=("ED-M-LIVING-SW-DAY",),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
     ElectricalDevice(uid="QTM001AAAA", tag="ED-M-LIVING-CAND2", kind=DeviceKind.LIGHT,
-                     position=pt(ft(26, 10.375), ft(8, 5.5)), type_ref="ED-T-LT-CAN4-5000",
+                     position=pt(inch(335.875), ft(7, 4)), type_ref="ED-T-LT-CAN4-5000",
                      circuit="CKT-LT-MAIN", room="RM-M-LIVING",
                      controlled_by=("ED-M-LIVING-SW-DAY",),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),

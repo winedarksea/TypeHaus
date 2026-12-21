@@ -333,7 +333,7 @@ SECOND_DEVICES = [
                          wall_ref="W-S-S1", face="left", distance_from_start=inch(184),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="CED005K1AA", tag="ED-S-STUDY2-LT", kind=DeviceKind.LIGHT,
-                     position=pt(ft(24), ft(3)), type_ref="ED-T-LT-CAN4", circuit="CKT-LT-UPPER",
+                     position=pt(inch(264), inch(33)), type_ref="ED-T-LT-CAN4", circuit="CKT-LT-UPPER",
                      room="RM-S-STUDY2", controlled_by=("ED-S-STUDY2-SW",),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
     # West of D-S-STUDY2: the 2 1/4" box butts its west king/jack pack;

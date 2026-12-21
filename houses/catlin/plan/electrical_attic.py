@@ -58,13 +58,7 @@ NEC_FILL_ATTIC = [
                          wall_ref="W-A-SN-REAR", face="left", distance_from_start=inch(51.375),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # RC1 shifts east to x=30' so the south gable stays covered without an eave box.
-    ElectricalDevice(uid="NEC056AAAA", tag="ED-A-STUDY-RC1", kind=DeviceKind.RECEPTACLE,
-                     type_ref="ED-T-LEV-DUPLEX-15",
-                     circuit="CKT-RC-ATTIC",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-S3", face="left", distance_from_start=inch(150),
-                         normal_gap=inch(0), rotation_offset=deg(180)))),
+    # RC1 (NEC056AAAA) retired 2026-12-21: its wall now stands over the study void.
     # Removed study east-eave floor box RC2 (NEC057AAAA); its roof-to-floor boundary
     # remains an explicit spacing UNKNOWN pending the inspector's interpretation.
     # RC3 (NEC058AAAA) was previously removed as a redundant corner box. UIDs retired.
@@ -73,7 +67,7 @@ NEC_FILL_ATTIC = [
                      circuit="CKT-RC-ATTIC",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-S3", face="left", distance_from_start=inch(70.125),
+                         wall_ref="W-A-S3", face="left", distance_from_start=inch(56),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="NEC060AAAA", tag="ED-A-STUDY-RC5", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-DUPLEX-15",

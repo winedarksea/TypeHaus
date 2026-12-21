@@ -186,7 +186,7 @@ ATTIC_LIGHTING = [
                      circuit="CKT-LT-UPPER", room="RM-A-STUDY", controlled_by=("ED-A-STUDY-SW",),
                      mount=Mount(kind=MountKind.WALL, elevation=ft(4)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-C1", face="right", distance_from_start=inch(27),
+                         wall_ref="W-A-C1", face="right", distance_from_start=inch(22),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # Mount 3'-7": the roof underside here came down 2 3/8" with the heel-anchored plane and
     # the rafters' true plumb depth (decision #109), and 3'-9" stood 1 5/8" through it; 3'-7"

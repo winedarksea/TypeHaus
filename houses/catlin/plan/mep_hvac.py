@@ -269,15 +269,14 @@ DUCTS_HVAC_SECOND = [
     #
     # 99 1/8" storey is a 6"-deep duct on SF-S-DUCT's clear underside, flush with the trunk's.
     DuctRun(uid="27B8FKNDPB", tag="DU-S-HP-SOUTH", system=DuctSystem.SUPPLY,
-            path=(pt(ft(18, 10.5), ft(8, 4)), pt(ft(18, 10.5), inch(35.5))),
+            path=(pt(ft(18, 10.5), ft(8, 4)), pt(ft(18, 10.5), inch(33))),
             elevations=(inch(99.125), inch(99.125)),
             width=inch(10), depth=inch(6), routing=DuctRouting.SOFFIT,
-            soffit_ref="SF-S-DUCT", design_cfm=250, material="galvanized"),
-    # Study 2's south grille (2026-11-12): a 6" round off the 10x6's east face, 4" north of
-    # its cap, ending in the 6"-to-8x6 boot that turns onto SF-S-DUCT's end face.
-    # 382 fpm at 75 cfm. EXPOSED like DU-S-HP-STUDY2.
+            soffit_ref="SF-S-STUDY-DUCT", design_cfm=250, material="galvanized"),
+    # Study 2's south grille: a 6" round straight out of the 10x6's end into a 6"-to-8x6 boot
+    # on the box's south face (2026-12-21). 382 fpm at 75 cfm. EXPOSED like DU-S-HP-STUDY2.
     DuctRun(uid="8RHR9QCJJS", tag="DU-S-HP-STUDY2-S", system=DuctSystem.SUPPLY,
-            path=(pt(ft(18, 10.5), inch(39.5)), pt(inch(249), inch(39.5))),
+            path=(pt(ft(18, 10.5), inch(33)), pt(ft(18, 10.5), inch(27.5))),
             elevations=(inch(99.125), inch(99.125)),
             diameter=inch(6), routing=DuctRouting.EXPOSED,
             material="galvanized", design_cfm=75),

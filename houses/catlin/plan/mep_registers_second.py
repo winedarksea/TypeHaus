@@ -87,7 +87,7 @@ REGISTERS_HVAC_SECOND = [
     # The collar sits 1.5in above the trunk centre and fits fully within its 8in height.
     # Box, framing clearance and seals: notes/stair_supply_connection.md.
     Register(uid="CSRH04AAAA", tag="REG-S-HP-STAIR", kind=DuctSystem.SUPPLY, room="RM-S-HALL",
-             position=pt(inch(218.76), inch(282.625)), duct_ref="DU-S-HP-STAIR", rotation=deg(90),
+             position=pt(inch(218.76), inch(278.25)), duct_ref="DU-S-HP-STAIR", rotation=deg(90),
              type_ref="REG-T-HP-STAIR-SIDE", design_cfm=50,
              mount=Mount(kind=MountKind.WALL, elevation=inch(96.25))),
     # The suite's high sidewall supply over D-S-SUITE, throwing west into RM-S-SUITE: a Sun Gold
@@ -109,7 +109,7 @@ REGISTERS_HVAC_SECOND = [
     # Mount height is above the finished floor: 99 1/8 - 3 - 1 1/2 = 94 5/8".
     # See notes/system1_study_supply.md for grille selection and vane setting.
     Register(uid="DMVENAN0DW", tag="REG-S-HP-STUDY2", kind=DuctSystem.SUPPLY, room="RM-S-STUDY2",
-             position=pt(inch(261.25), inch(58.625)), rotation=deg(90),
+             position=pt(inch(244.5), inch(52)), rotation=deg(90),
              duct_ref="DU-S-HP-STUDY2", type_ref="REG-T-HP-STUDY-SIDE", design_cfm=75,
              mount=Mount(kind=MountKind.WALL, elevation=inch(93.75))),
     # Study 2's second 75 cfm grille (2026-11-12, replacing the plant room's supply): the
@@ -119,7 +119,7 @@ REGISTERS_HVAC_SECOND = [
     # is what makes the plant room's open-door fallback work. Body centred 1/2" off the
     # lining as at REG-S-HP-STUDY2. notes/system1_study_supply.md.
     Register(uid="QWCKXAS4SM", tag="REG-S-HP-STUDY2-S", kind=DuctSystem.SUPPLY, room="RM-S-STUDY2",
-             position=pt(inch(249), inch(33.5)), rotation=deg(0),
+             position=pt(ft(18, 10.5), inch(27.5)), rotation=deg(0),
              duct_ref="DU-S-HP-STUDY2-S", type_ref="REG-T-HP-STUDY-SIDE", design_cfm=75,
              mount=Mount(kind=MountKind.WALL, elevation=inch(93.75))),
     # THE HALL RETURN: a 24 x 12 filter-back grille (stock 12x24x1) in SF-S-DUCT's underside at

@@ -1,5 +1,12 @@
 # Second-storey study: two soffit sidewall supplies
 
+> ⚠ **2026-12-21: the soffit in the study is shorter in height and both grilles moved.** The spiral
+> took the old lane. `SF-S-STUDY-DUCT` (x 219.25–244, y 28–105.75, underside 94") now carries
+> `DU-S-HP-SOUTH`, which ends at y = 33. `REG-S-HP-STUDY2` is at (244.5, 52) on the east face;
+> `REG-S-HP-STUDY2-S` is at (226.5, 27.5), straight out of the duct's south end. Sizes and airflows
+> are unchanged. The stations and topology below are the old ones; the study is now one air volume
+> with the attic study, and the balance has not been redone.
+
 `RM-S-STUDY2` takes two 75 cfm grilles on SF-S-DUCT, both 8x6 double-deflection with an
 opposed-blade damper (`REG-T-HP-STUDY-SIDE`), both off DU-S-HP-SOUTH (owner, 2026-11-12;
 redesigned 2026-11-15).

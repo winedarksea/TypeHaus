@@ -44,7 +44,7 @@ DUCTS_HVAC_BRANCHES_SECOND = [
     # 4in at 50 cfm = 573 fpm. Start is inside the trunk; end is the register box back.
     # Elevation follows the grille at the endpoint; the start shares its current centre.
     DuctRun(uid="STAIRBOOT1", tag="DU-S-HP-STAIR", system=DuctSystem.SUPPLY,
-            path=(pt(inch(234), inch(282.625)), pt(inch(223.26), inch(282.625))),
+            path=(pt(inch(234), inch(278.25)), pt(inch(223.26), inch(278.25))),
             elevations=(inch(101.625), inch(101.625)),
             end_terminal_ref="REG-S-HP-STAIR", diameter=inch(4),
             routing=DuctRouting.EXPOSED, material="galvanized", design_cfm=50),
@@ -52,7 +52,7 @@ DUCTS_HVAC_BRANCHES_SECOND = [
     # EXPOSED follows the bedroom-collar idiom: the soffit occupancy check requires
     # named runs to remain inside the box's clear width. Framing clearance is tested.
     DuctRun(uid="STDYBOOT01", tag="DU-S-HP-STUDY2", system=DuctSystem.SUPPLY,
-            path=(pt(ft(18, 10.5), inch(58.625)), pt(inch(261.25), inch(58.625))),
+            path=(pt(ft(18, 10.5), inch(52)), pt(inch(244.5), inch(52))),
             elevations=(inch(99.125), inch(99.125)),
             diameter=inch(6), routing=DuctRouting.EXPOSED,
             material="galvanized", design_cfm=75),
