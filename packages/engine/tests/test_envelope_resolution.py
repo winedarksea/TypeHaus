@@ -149,3 +149,29 @@ def test_envelope_surfaces_feed_energy_and_stair_symbol() -> None:
     assert not any("roof/slab" in item for item in report.unknown_inputs)
     scene = build_floorplan(model, "basement")
     assert any(getattr(node, "content", "").startswith("UP ") for node in scene.nodes)
+
+
+def test_a_post_stands_on_a_support_the_plan_lists_after_it() -> None:
+    from _floor_opening_fixtures import _deck_plan
+
+    from typehaus.model import Post
+
+    ends = (Node(uid="NBEAM00001", tag="N-B0", position=pt(ft(2), ft(6))),
+            Node(uid="NBEAM00002", tag="N-B1", position=pt(ft(10), ft(6))))
+    beam = Beam(uid="BMTEST0001", tag="BM-1", start_node="N-B0", end_node="N-B1",
+                size="3.5x11.875", top_elevation=ft(3))
+    lower = Post(uid="PTTEST0001", tag="PT-1", position=pt(ft(6), ft(6)), size="6x6",
+                 height=ft(2), supported_by="BM-1")
+    upper = lower.model_copy(update={"uid": "PTTEST0002", "tag": "PT-2", "supported_by": "PT-1"})
+    plan = _deck_plan()
+
+    def bands(*order):
+        elements = {**plan.elements, "main": (*plan.elements["main"], *ends, *order)}
+        model, _ = resolve(plan.model_copy(update={"elements": elements}))
+        tags = [s.tag for s in model.solids if s.tag in {"BM-1", "PT-1", "PT-2"}]
+        assert tags == [e.tag for e in order]
+        return {s.tag: (s.z0_m, s.z1_m) for s in model.solids if s.tag in tags}
+
+    assert bands(beam, lower, upper) == bands(upper, lower, beam)
+    assert bands(upper, lower, beam)["PT-2"][0] >= bands(upper, lower, beam)["PT-1"][1]
+    assert bands(upper, lower, beam)["PT-1"][0] >= ft(3).meters

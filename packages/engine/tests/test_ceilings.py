@@ -312,3 +312,42 @@ def test_deck_only_penetration_keeps_the_ceiling_below(cuts_ceiling):
         assert face is not None and face.area == pytest.approx(ft(1).meters ** 2)
     else:
         assert face is None
+
+
+def test_the_lower_of_two_lapped_decks_is_the_ceiling() -> None:
+    """The higher deck is seen only past the lower one's edge and up through its hole."""
+    import uuid
+
+    from shapely.geometry import box
+
+    from typehaus import FloorOpening, ft, inch, pt
+    from typehaus.model import Building, Library, PlanModel, Project, Site, Slab, Storey
+    from typehaus.quantities import degF
+    from typehaus.resolve.ceiling_over import ceiling_regions
+
+    def ring(x0, y0, x1, y1):
+        return tuple(pt(ft(x), ft(y)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)))
+
+    def slab(tag, top, outline, **fields):
+        return Slab(uid=f"SL{tag:X<8}", tag=tag, outline=outline, thickness=inch(6),
+                    top_elevation=top, **fields)
+
+    plan = PlanModel(
+        project=Project(
+            name="Lap", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000d1"),
+            site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
+                      design_temp_cooling=degF(90)), building=Building(name="Lap")),
+        library=Library(),
+        storeys=(Storey(uid="STLOWER001", tag="lower", elevation=ft(0),
+                        default_ceiling_height=ft(9)),
+                 Storey(uid="STUPPER001", tag="upper", elevation=ft(10),
+                        default_ceiling_height=ft(9))),
+        elements={"upper": (
+            slab("HIGH", ft(12), ring(4, 0, 10, 10)),
+            slab("LOW", ft(10), ring(0, 0, 6, 10), openings=("FO-1",)),
+            FloorOpening(uid="FOLAP00001", tag="FO-1", outline=ring(4.5, 1, 5.5, 2)))})
+    face = box(*(ft(v).meters for v in (0, 0, 10, 10)))
+    regions = ceiling_regions(plan, "lower", face)
+    area = {tag: sum(r.face.area for r in regions if r.deck.tag == tag) / ft(1).meters ** 2
+            for tag in ("HIGH", "LOW")}
+    assert area == {"HIGH": pytest.approx(41), "LOW": pytest.approx(59)}

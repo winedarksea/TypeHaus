@@ -119,9 +119,6 @@ def adjacent_floor(model, wall, point, rough_opening_z):
     return min(candidates, key=lambda s: abs(s.deck_top_m - rough_opening_z), default=None)
 
 
-#: A spiral kit's landing plate beside the threshold: walked on, but not a floor the doorway's
-#: trim meets, so it says nothing about the finish.
-_STAIR_LANDING = object()
 #: The fitting gap a kit leaves between its plate and the wall.
 _LANDING_GAP_M = 0.0254
 #: Finish over the deck: how far a flush plate may stand above the rough opening.
@@ -129,16 +126,22 @@ _LANDING_RISE_M = 0.0381
 
 
 def _flush_landing(model, point, rough_opening_z):
+    """Top of the spiral kit's landing plate at ``point``: walked on, but not a floor the
+    doorway's trim meets, so it gives a level and no finish."""
     from shapely.geometry import Point, Polygon
 
     probe = Point(*point)
-    return any(-1e-6 <= stair.spiral.platform_z1_m - rough_opening_z <= _LANDING_RISE_M + 1e-6
-               and Polygon(stair.spiral.platform).distance(probe) <= _LANDING_GAP_M
-               for stair in getattr(model, "stairs", ()) if stair.spiral is not None)
+    return next((stair.spiral.platform_z1_m for stair in _spirals(model)
+                 if -1e-6 <= stair.spiral.platform_z1_m - rough_opening_z <= _LANDING_RISE_M + 1e-6
+                 and Polygon(stair.spiral.platform).distance(probe) <= _LANDING_GAP_M), None)
+
+
+def _spirals(model):
+    return [s for s in getattr(model, "stairs", ()) if s.spiral is not None]
 
 
 def _floor_sample_stations(model, wall, opening, center, tangent, normal, offset):
-    """Sample every finish-zone interval, including small zones close to a jamb."""
+    """Sample every finish-zone and landing-plate interval, however close to a jamb."""
     from shapely.geometry import LineString, Polygon
 
     half = max(0, opening.width_m / 2 - DOORWAY.height_tolerance_m)
@@ -147,16 +150,13 @@ def _floor_sample_stations(model, wall, opening, center, tangent, normal, offset
                 center[1] + normal[1] * offset + tangent[1] * along)
     line = LineString((point(-half), point(half)))
     stations = {-half, half, 0.0}
-    for room in model.rooms:
-        if room.storey != wall.storey:
-            continue
-        for zone in room.finish_zones:
-            if len(zone.outline) < 3:
-                continue
-            crossing = Polygon(zone.outline).boundary.intersection(line)
-            for piece in getattr(crossing, "geoms", (crossing,)):
-                for x, y in getattr(piece, "coords", ()):
-                    stations.add((x - center[0]) * tangent[0] + (y - center[1]) * tangent[1])
+    outlines = [zone.outline for room in model.rooms if room.storey == wall.storey
+                for zone in room.finish_zones if len(zone.outline) >= 3]
+    for outline in outlines + [stair.spiral.platform for stair in _spirals(model)]:
+        crossing = Polygon(outline).boundary.intersection(line)
+        for piece in getattr(crossing, "geoms", (crossing,)):
+            for x, y in getattr(piece, "coords", ()):
+                stations.add((x - center[0]) * tangent[0] + (y - center[1]) * tangent[1])
     stations = sorted(stations)
     return [point((a + b) / 2) for a, b in pairwise(stations) if b - a > 1e-9]
 
@@ -186,7 +186,7 @@ def resolve_doorway(model, wall, opening, door_type=None, treatment=None):
         unknown.append(str(error))
     rough_z = wall.base_ref_z_m + opening.sill_m
     for side, face in zip((-1, 1), faces or (0, 0), strict=True):
-        samples = []
+        samples, landings = [], []
         boundary_face = exterior[0] if exterior and side == exterior[1] else face
         offset = boundary_face + side * DOORWAY.floor_probe_m
         for point in _floor_sample_stations(model, wall, opening, center, tangent, normal, offset):
@@ -197,12 +197,16 @@ def resolve_doorway(model, wall, opening, door_type=None, treatment=None):
                     tuple(side * n for n in normal), installation, rough_z))
             else:
                 floor = adjacent_floor(model, wall, point, rough_z)
-                samples.append(_STAIR_LANDING if floor is None
-                               and _flush_landing(model, point, rough_z) else floor)
-        samples = [s for s in samples if s is not _STAIR_LANDING] or [None]
+                plate = _flush_landing(model, point, rough_z) if floor is None else None
+                if plate is None:
+                    samples.append(floor)
+                else:
+                    landings.append(plate)
+        samples = samples or [None]
         signatures = {(s.finish_ref, s.room_tag, s.surface_m is None) if s else None
                       for s in samples}
         elevations = [s.surface_m for s in samples if s is not None and s.surface_m is not None]
+        elevations += landings if elevations else []
         varies = elevations and max(elevations) - min(elevations) > DOORWAY.height_tolerance_m
         if len(signatures) != 1 or varies:
             unknown.append(f"floor varies across doorway side {side}; split finish layout required")

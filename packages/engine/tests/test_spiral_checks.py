@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -64,6 +65,14 @@ def test_the_whole_plate_bears_on_the_pack(line, plate, plies, result):
     finding = _bearing(line, plate, plies)
     assert finding.result is result, finding.message
     assert ("base plate up to" in finding.message) is (plate is None and result is Result.PASS)
+
+
+def test_the_largest_plate_it_names_is_no_larger_than_the_pack_bears():
+    """The near corner is the pack's south face, 5.25" off, where the block ends 1.25" over."""
+    most = float(re.search(r'up to ([\d.]+)"', _bearing(70, None, 4).message)[1])
+    assert most == 10.7  # 2 x hypot(5.25, 1.25) = 10.79, rounded down
+    assert _bearing(70, most, 4).result is Result.PASS
+    assert _bearing(70, most + 0.25, 4).result is Result.FAIL
 
 
 def _stair(treads, centre, rise=(121.5, 241.5)):
@@ -138,6 +147,22 @@ def test_a_door_leaf_over_the_spiral(ctx, sector, foot_in, result):
     (stair,) = ctx.model.stairs
     (finding,) = door_over_spiral(SimpleNamespace(model=model), stair, "x", "R311.7.6")
     assert finding.result is result, finding.message
+
+
+@pytest.mark.parametrize(("operation", "x", "result"), [
+    ("swing", 200, Result.UNKNOWN), ("slide", 200, Result.PASS), ("swing", 400, Result.PASS)])
+def test_a_hinged_door_with_no_swing_beside_the_spiral_is_not_passed(ctx, operation, x, result):
+    door = SimpleNamespace(tag="D-1", type_ref="DT", is_door=True, host_wall="W", sill_m=0.0,
+                           swing_clearance=(), height_m=80 * IN, width_m=32 * IN,
+                           center_along_m=60 * IN)
+    wall = SimpleNamespace(base_ref_z_m=108 * IN, z0_m=108 * IN,
+                           axis=((x * IN, 0.0), (x * IN, 144 * IN)))
+    kind = SimpleNamespace(tag="DT", operation=operation)
+    found = door_over_spiral(SimpleNamespace(
+        model=SimpleNamespace(openings=[door], wall=lambda _tag: wall),
+        plan=SimpleNamespace(library=SimpleNamespace(door_types=(kind,)))),
+        ctx.model.stairs[0], "x", "R311.7.6")
+    assert [f.result for f in found] == [result]
 
 
 def test_the_open_riser_exemption_names_its_source(ctx):

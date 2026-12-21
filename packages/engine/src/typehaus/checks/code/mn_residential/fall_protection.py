@@ -25,6 +25,7 @@ from typehaus.checks.code.mn_residential.inner_decks import (
     decks_inside,
     inner_edges,
 )
+from typehaus.checks.code.mn_residential.roof_closures import well_closures
 from typehaus.checks.guard_lines import guard_lines
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -65,7 +66,6 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
     """
     from shapely.geometry import Polygon
 
-    from typehaus.model.elements import ToRoof
     from typehaus.model.floors import FloorOpening, FloorOpeningPurpose, FloorSystem
     from typehaus.resolve.floor_opening_pockets import pocket_closure_intervals
     from typehaus.resolve.floor_openings import _rectangular_opening_box, _subtract_interval
@@ -82,8 +82,6 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
         return [_unknown(cid, "no stair floor openings in the plan", (), code)]
 
     all_railings = guard_lines(ctx.plan)
-    to_roof = {e.tag for e in ctx.plan.all_elements()
-               if isinstance(getattr(e, "top", None), ToRoof)}
     out: list[Finding] = []
     for fs, opening in wells:
         floor = next((f for f in ctx.model.floors if f.tag == fs.tag), None)
@@ -99,13 +97,7 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
             continue
         minx, maxx, miny, maxy = box
         surface = floor.deck_top_at((minx + maxx) / 2.0, (miny + maxy) / 2.0)
-        closures = [[point for layer in w.layers for point in layer.polygon]
-                    for w in ctx.model.walls
-                    if w.storey == floor.storey
-                    and w.z0_m <= surface + 0.1
-                    and (w.z1_m >= surface + _GUARD_MIN_HEIGHT.meters - 0.02
-                         # Built to the roof, a wall closes the edge however low the roof is.
-                         or w.tag in to_roof)]
+        closures = well_closures(ctx, floor.storey, surface, (minx, miny, maxx, maxy))
         railings = [(r, r.height.meters + 1e-9 >= _GUARD_MIN_HEIGHT.meters)
                     for r in all_railings
                     if abs(r.base_elevation.meters - surface) < _GUARD_BASE_TOL_M]

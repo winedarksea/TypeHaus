@@ -8,6 +8,7 @@ This grades the geometry alone. The pack's strength is the calculation its reinf
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from shapely.geometry import Point, Polygon
@@ -37,6 +38,11 @@ def _polygon(member: Any) -> Polygon:
     return Polygon(member_footprint(member)[0])
 
 
+def _closed(shapes: list[Any], gap: float) -> Any:
+    """The union with gaps up to ``gap`` filled and its outer edges where they stand."""
+    return union_all(shapes).buffer(gap / 2, join_style=2).buffer(-gap / 2, join_style=2)
+
+
 def reinforced_pack(floor: Any, index: int) -> tuple[Any, Any] | None:
     """Reinforcement ``index`` in plan: ``(joist and sisters, that plus the blocking)``."""
     sisters = [_polygon(m) for m in floor.members
@@ -46,11 +52,11 @@ def reinforced_pack(floor: Any, index: int) -> tuple[Any, Any] | None:
     reach = union_all(sisters).buffer(_PLY_GAP_M)
     joists = [p for m in floor.members if m.category == "joist"
               for p in (_polygon(m),) if intersection(p, reach).area > 1e-6]
-    pack = union_all([*sisters, *joists]).buffer(_PLY_GAP_M / 2)
+    pack = _closed([*sisters, *joists], _PLY_GAP_M)
     top = max(m.z1_m for m in floor.members if m.category == "sister_joist")
     blocks = [_polygon(m) for m in floor.members
               if m.category == "blocking" and abs(m.z1_m - top) <= _PLY_GAP_M]
-    return pack, union_all([pack, *blocks]).buffer(_PLY_GAP_M / 2)
+    return pack, _closed([pack, *blocks], _PLY_GAP_M)
 
 
 def _solid_bearing(ctx: CheckContext, foot: Polygon, base: float) -> tuple[Any, str] | None:
@@ -67,7 +73,7 @@ def _solid_bearing(ctx: CheckContext, foot: Polygon, base: float) -> tuple[Any, 
     under = [(shape, tag) for shape, tag in shapes if intersection(shape, foot).area > 1e-6]
     if not under:
         return None
-    return (union_all([shape for shape, _ in under]).buffer(_SLIVER_M),
+    return (_closed([shape for shape, _ in under], _SLIVER_M),
             ", ".join(sorted(tag for _, tag in under)))
 
 
@@ -96,11 +102,11 @@ def _grade(ctx: CheckContext, stair: Any) -> Finding:
     def whole(shape: Any, on: str, passes: str, *tags: str) -> Finding:
         """The whole plate must bear; an unsized one is told the most that would."""
         share = intersection(foot, shape).area / foot.area
-        if not shape.covers(foot):
+        if not shape.buffer(_SLIVER_M).covers(foot):
             return say(f"overhangs {on}: {share * 100:.0f}% of its foot bears", Result.FAIL,
                        *tags)
         if radius is None:
-            most = 2 * Point(x, y).distance(shape.boundary) / .0254
+            most = math.floor(20 * Point(x, y).distance(shape.boundary) / .0254 + 1e-6) / 10
             return say(f"{passes}; a base plate up to {most:.1f}\" across bears whole here, "
                        "to confirm when the kit is ordered", Result.PASS, *tags)
         return say(passes, Result.PASS, *tags)

@@ -42,12 +42,12 @@ STOWED_DROP = 16.6              # [photo] frame top to the stop switch, its 6.6'
 class HoistMount:
     """The carrying joist, the ceiling under it and the steel between them (inches)."""
 
-    slope: float = 6 / 12            # catlin RF-HOUSE pitch; 26.6 deg
+    slope: float = 6 / 12            # [design] a 6:12 roof; 26.6 deg
     joist_depth: float = 11.875      # [TJ] 11 7/8" TJI 230
     flange_width: float = 2.3125     # [TJ]
     flange_thickness: float = 1.375  # [TJ] 1 1/4-1 3/8"
     web_thickness: float = 0.375     # [TJ]
-    ceiling_thickness: float = 0.625  # catlin ROOF lining: 5/8" gypsum on the flange
+    ceiling_thickness: float = 0.625  # [design] 5/8" gypsum on the flange
     clamp_gap: float = 1.5           # [design] ceiling to the clamps, plumb at the joist
     tube_side: float = 1.75          # [design] 1 3/4" square tube in the 2 x 1.8" clamp
     tube_wall: float = 0.125         # [design]

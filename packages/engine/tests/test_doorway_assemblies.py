@@ -492,3 +492,16 @@ def test_sill_bearing_and_pan_fit_use_documented_contacts(doorway_model, monkeyp
     assert assembly.status == status, (assembly.unknown, assembly.conflicts)
     if lift:
         assert "bearing lacks modeled support" in " ".join(assembly.conflicts)
+
+
+@pytest.mark.parametrize(("lift", "edge", "varies"), [
+    (0, 2.0, False), (.01, 2.0, True), (.01, 2.4, True)])  # 2.4: a strip beside the jamb
+def test_a_spiral_platform_across_half_the_sill_is_read_with_the_floor(doorway_model, lift, edge,
+                                                                      varies):
+    model = doorway_model
+    model.solids = [replace(model.solids[0], outline=rectangle(0, -2, edge, 2)),
+                    ResolvedSolid("s2", "s2", "main", "slab", rectangle(edge, -2, 4, 0), -.1, 0)]
+    plate = NS(platform=rectangle(edge, .07, 4, 1), platform_z1_m=.25 * .0254 + lift)
+    model.stairs = [NS(spiral=plate)]
+    assembly = resolve_one(model)
+    assert any("floor varies" in reason for reason in assembly.unknown) is varies

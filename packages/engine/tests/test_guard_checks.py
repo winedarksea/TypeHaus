@@ -497,3 +497,27 @@ def test_a_slat_screen_can_be_the_guard_and_is_graded_on_its_own_gap():
     assert lines[0].baluster_spacing.inches == pytest.approx(1.5)
     assert lines[0].infill == "balusters"
     assert len(lines[0].path) == 2
+
+
+@pytest.mark.parametrize(("axis", "closed"), [
+    (((0, 0), (0, 4)), True),   # a knee wall under the eave, up to the roof all along
+    (((0, 0), (8, 0)), False),  # one wall laid across the ridge: the gable stands open
+    (((0, 0), (4, 0)), True)])    # half that gable, raked to the roof
+def test_a_wall_to_the_roof_closes_a_well_only_where_it_meets_the_roof(axis, closed):
+    from typehaus.checks.code.mn_residential.roof_closures import well_closures
+    from typehaus.model.refs import ToRoof
+    from typehaus.resolve.roof_geometry import roof_height_at
+
+    low = inch(33).meters
+    roof = SimpleNamespace(tag="RF", form="gable", ridge_direction="y", assembly="R",
+                           eave_z_m=low, ridge_z_m=low + 2,
+                           footprint=[(0, 0), (8, 0), (8, 4), (0, 4)])
+    tops = [roof_height_at(roof, point) for point in axis]
+    wall = SimpleNamespace(tag="W", storey="s", z0_m=0.0, z1_m=max(tops), top_z0_m=tops[0],
+                           top_z1_m=tops[1], thickness_m=0.1, axis=axis,
+                           layers=[SimpleNamespace(polygon=[*axis])])
+    ctx = SimpleNamespace(
+        model=SimpleNamespace(walls=[wall], roofs=[roof], plan=SimpleNamespace(
+            library=SimpleNamespace(resolve_assembly=lambda _tag: None))),
+        plan=SimpleNamespace(by_tag=lambda _tag: SimpleNamespace(top=ToRoof(roof_ref="RF"))))
+    assert bool(well_closures(ctx, "s", 0.0, (0, 0, 8, 4))) is closed

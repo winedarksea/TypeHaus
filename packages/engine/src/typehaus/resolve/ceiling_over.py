@@ -377,15 +377,22 @@ def ceiling_regions(plan: PlanModel, room_storey_tag: str, face: Polygon,
         return _cut_voids(plan, storey, deck, z, [face], walls)
     regions: list[CeilingRegion] = []
     taken: list[Polygon] = []
-    for storey, deck, z in usable:
+    # Where two outlines lap, the lower deck hides the higher except through its openings.
+    shares: dict[int, list[CeilingRegion]] = {}
+    seen: list[Polygon] = []
+    for index, (storey, deck, z) in sorted(enumerate(usable), key=lambda item: item[1][2]):
         if not getattr(deck, "outline", ()):
             continue
         # Board follows the sheet, which may run past the joist field to a flush beam's face.
         ring = getattr(deck, "subfloor_outline", ()) or deck.outline
-        outline = Polygon([point.xy_m for point in ring])
-        parts = polygon_parts(intersection(face, outline))
-        regions.extend(_cut_voids(plan, storey, deck, z, parts, walls))
+        under = intersection(face, Polygon([point.xy_m for point in ring]))
+        lapped = intersection(under, union_all(seen)).area > _MIN_REGION_M2 if seen else False
+        parts = polygon_parts(difference(under, union_all(seen)) if lapped else under)
+        shares[index] = _cut_voids(plan, storey, deck, z, parts, walls)
+        seen.extend(region.face for region in shares[index])
         taken.extend(parts)
+    for index in sorted(shares):
+        regions.extend(shares[index])
     for storey, deck, z in usable:
         if getattr(deck, "outline", ()):
             continue

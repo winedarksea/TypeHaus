@@ -36,6 +36,7 @@ from typehaus.resolve.model import (
     Ring,
     SolidSweep,
 )
+from typehaus.resolve.post_order import posts_by_bearing
 from typehaus.resolve.rafter_seat import rafter_eave_z_m
 from typehaus.resolve.roof_bearing import roof_bearings
 from typehaus.resolve.roof_edge_geometry import skin_layers, skin_stand_ins
@@ -662,36 +663,35 @@ def resolve_columns_and_beams(model: ResolvedModel) -> list[Finding]:
                 ridge_soffit[ref] = min(ridge_soffit.get(ref, m.z0_m), m.z0_m)
     joist_drop, post_drop = _bearing_stack_drops(model)
     post_insets = _post_connector_insets(model)
+    # Tops are published before anything reads them: every beam, then each post after the
+    # post it stands on. ``model.solids`` still takes them in the plan's own order.
+    placed: dict[str, list[ResolvedSolid]] = {}
     for storey in model.plan.storeys:
-        elevation = storey.elevation.meters
         nodes = {e.tag: e.position.xy_m for e in model.plan.storey_elements(storey.tag)
                  if e.element_kind == "Node"}
         for element in model.plan.storey_elements(storey.tag):
-            if isinstance(element, Post):
-                solid = _resolve_post(element, storey.tag, elevation, solid_top,
-                                      storey, post_drop, post_insets,
-                                      ridge_soffit.get(element.tag))
-                if element.top is not None:  # a turned round top (resolve/column_top.py)
-                    solid, bead = apply_column_top(element, solid)
-                    if bead is not None:
-                        model.solids.append(bead)
-                model.solids.append(solid)
-                # A post can bear on another post — a 6x6 standing on the concrete pier that
-                # lifts it clear of the ground. Publishing each resolved top as we go is what
-                # makes that chain work; ``solid_top`` was snapshotted before this loop, so a
-                # support resolved in the same pass was invisible and its post silently fell
-                # back to hanging below the storey datum.
-                solid_top[solid.tag] = solid.z1_m
-            elif isinstance(element, Beam) and element.uid not in ridge_uids:
-                solid = _resolve_beam(element, storey.tag, elevation, nodes, joist_drop)
+            if isinstance(element, Beam) and element.uid not in ridge_uids:
+                solid = _resolve_beam(element, storey.tag, storey.elevation.meters, nodes,
+                                      joist_drop)
                 if solid is None:
                     findings.append(element_error("integrity.beam_nodes",
                                            f"beam {element.tag} references missing node(s) "
                                            f"{element.start_node!r}/{element.end_node!r}",
                                            element.tag))
                 else:
-                    model.solids.append(solid)
+                    placed[element.uid] = [solid]
                     solid_top[solid.tag] = solid.z1_m  # a post can stand on a beam
+    for storey, post in posts_by_bearing(model.plan):
+        solid = _resolve_post(post, storey.tag, storey.elevation.meters, solid_top, storey,
+                              post_drop, post_insets, ridge_soffit.get(post.tag))
+        bead = None
+        if post.top is not None:  # a turned round top (resolve/column_top.py)
+            solid, bead = apply_column_top(post, solid)
+        placed[post.uid] = [solid] if bead is None else [bead, solid]
+        solid_top[solid.tag] = solid.z1_m
+    for storey in model.plan.storeys:
+        for element in model.plan.storey_elements(storey.tag):
+            model.solids += placed.get(element.uid, ())
     return findings
 
 

@@ -269,3 +269,15 @@ def test_a_sconce_under_its_own_tread_stops_counting(ctx):
     [finding] = stairway_illumination(lowered)
     assert finding.result is Result.FAIL
     assert "ED-SCONCE sits" in finding.message and "below the nosing line" in finding.message
+
+
+def test_the_fan_and_the_flight_share_their_stock_and_move_no_riser(stair):
+    """``tread_thickness`` on a turned flight: the boards thin, the walking faces do not."""
+    stated = [m for m in stair.members if m.category in {"tread", "winder", "landing"}]
+    assert {m.category for m in stated} >= {"tread", "winder"}
+    assert {round(m.z1_m - m.z0_m, 6) for m in stated} == {round(inch(1).meters, 6)}
+    faces = sorted({round(m.z1_m + stair.finish_thickness_m, 6) for m in stated})
+    rise = stair.riser_height_m
+    assert faces == pytest.approx([stair.base_elevation_m + rise * n
+                                   for n in range(1, len(faces) + 1)], abs=1e-5)
+    assert faces[-1] == pytest.approx(stair.arrival_elevation_m - rise, abs=1e-5)
