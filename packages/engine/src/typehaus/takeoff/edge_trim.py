@@ -27,6 +27,7 @@ import math
 
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_shingle_ridge import SHINGLE_RIDGE_CONNECTIONS
 from typehaus.takeoff.cladding_trim import catalog_roof_edge
 
 _M_TO_FT = 3.280839895013123
@@ -156,8 +157,9 @@ def _derived_roof_trim(model: ResolvedModel) -> list[dict[str, object]]:
     for roof in model.roofs:
         for member in roof.members:
             category = member.category
-            if category not in _DERIVED_CATEGORIES or catalog_roof_edge(member):
-                continue
+            if (category not in _DERIVED_CATEGORIES or catalog_roof_edge(member)
+                    or member.connection in SHINGLE_RIDGE_CONNECTIONS):
+                continue  # a shingle ridge bills in takeoff/roofing.py
             band = _BANDED_MEASURE.get(category)
             # One band per run reaches the order: the composed piece mitres as one.
             if band is not None and member.child_key.rpartition("-")[2] != band:

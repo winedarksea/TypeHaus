@@ -182,7 +182,7 @@ https://cdn.shopify.com/s/files/1/0794/3104/1346/files/GM9S96_GC9S96_Spec_Sheet.
 - 40k is **GM9S960403AN** (40,000 in / 38,440 out); 60k is GM9S960603BN (60,000 / 57,660).
   Both 96% AFUE.
 - Venting: 2 or 3 in. PVC by input, elbows and length; 1 or 2 pipes.
-- Cabinet: 17½ in. wide, 34⅝ in. high (0603BN); depth **UNVERIFIED** (28¾ vs 23 in.).
+- Cabinet: **14 in. wide (0403AN)**, 17½ in. (0603BN), 34⅝ in. high; depth **UNVERIFIED** (28¾ vs 23 in.).
   Upflow clearances: 0 sides/rear, 3 in. front, 1 in. top; 24 in. front for service.
 - Vent length / elbow table and termination clearances: **UNVERIFIED** (install manual not
   retrieved). IFGC 503.8 governs meanwhile.
@@ -267,16 +267,45 @@ https://www.buildsite.com/pdf/owenscorning/Raft-R-mate-Attic-Rafter-Vents-Produc
   https://www.brentwoodindustries.com/product-categories/accuvent. The half Raft-R-Mate left
   intake at 0.93x the ridge (`cape_basis.md` §6).
 
-**2. Shingle ridge vent >= 18 in²/LF** — READ (data sheet 403s; two other copies read).
-- GAF Cobra Rigid Vent 3: "published net free ventilation area (NFVA) of 18 in / lineal foot."
-  Same 18 for Rigid Vent 3 - 9", Snow Country, Snow Country Advanced (and - 9"). Cobra
-  Exhaust Vent is lower (14.1 nail gun / 16.9 hand nail); RidgeRunner 12.5.
-  Source: Trinity|ERD Florida Evaluation Report FL6267-R14, Rev. 14 09/25/2017, section 4:
-  https://floridabuilding.org/upload/PR_Tech_Docs/FL6267_R14_AE_2017_09_FINAL_GAF_Ventilation_FL6267-R14.pdf
-- GAF's own data sheet (RESCB173) returned 403 to a direct fetch:
-  https://www.gaf.com/en-us/document-library/documents/data-sheets/cobra-rigid-vent-3-exhaust-vent-for-roof-ridge-rescb173_data-sheet.pdf
-- Decision 24's "Cobra SnowCountry class, 18 in²/LF" now has a published basis (third-party
-  evaluation of GAF's published value). Air Vent ShingleVent II and OC VentSure: not read.
+**2. Shingle ridge vent, slot and caps** (decision 175) — chosen: **GAF Cobra Snow Country Advanced**
+(12 in. caps), over OC ProEdge. Kept GAF: it is the 18 in²/LF the house already read, with a snow
+filter and external baffles (GAF: "recommends ... filtered ridge vents in geographic areas prone to
+regular snowfall"), 3 in. ring shank nails and EasyTear in the box, no end caps. Not chosen: OC
+VentSure 4-ft strip (20 in²/LF per OC's page, READ as a search snippet only; its instructions
+carry no NFA and no dimensions; 1 in. slot each side, 6 in. from the rake) and Air Vent ShingleVent II
+(18 in²/LF per retailer sheets; maker instructions UNREAD, ESR-2071 not opened). Cobra Rigid Vent 3
+is the same body without the filter. GAF's data sheet (RESCB173) 403s on a direct fetch.
+
+| Field | Value | Source |
+|---|---|---|
+| NFVA | 18.0 in²/LF; sized 1/2 x (sf NFVA) x 144/18; intake must match | [G] |
+| Body (12 in. caps) | 13-13/16 in. wide x 7/8 in. high x 48 in. long; 3-16:12 slope; not on hips | [N], [G] |
+| Slot, no ridge board | 7/8 in. each side of the ridge line (1 3/4 in. total) | [G] |
+| Slot, ridge board | 1 5/8 in. each side (3 1/4 in. total, the maximum) | [G] |
+| Slot ends | >= 6 in. from end walls; >= 12 in. from hip/ridge intersections or chimneys; dormer or short ridge: >= 12 in. from the intersection | [G] fig. C, D |
+| Vent past slot | extends >= 6 in. past the slot; ends >= 6 in. short of a hip/ridge intersection | [G] |
+| Fasteners | 3 in. ring shank included (Snow Country Advanced, Rigid Vent 3); cap shingles nailed through the vent on its nail line; nails through plywood/OSB; 1/8 in. gap between sticks in cold weather | [G] |
+| Sticks | 48 in.; EasyTear in 3 in. steps; box of 10 = 40 ft (Rigid Vent 3 sell sheet) | [G], [S] |
+| Nails per box | 26 per 12 in. box (Texas TDI RV-29, search snippet) — **UNREAD** | — |
+| Cap shingle | "available in two widths to work with 12 in. or 10 in. ridge cap shingles" | [S] |
+| ProEdge cap | 12 x 12 in. piece, 6 in. exposure, 22 shingles (66 pieces) per bundle = **33 LF**; 1 nail each side, 1 in. from the edge, 7 1/4 in. from the exposed end; 12 ga, 3/8 in. head, through OSB | [P], [D] |
+| ProEdge over a vent | no restriction in [P]; OC states restrictions only for ProEdge STORM / ImpactRidge (off-ridge vents) — **UNREAD** | — |
+| ProEdge ply thickness | unpublished — house standard 1/4 in. (the field shingle's), two plies at 6 in. exposure | — |
+| OC warranty with a GAF vent | **UNREAD** (OC names VentSure in its 160 mph conditions) | C |
+| Class 3 impact | Duration is "classified as a UL 2218 and FM 4473 Class 3 Impact-Resistant shingle" (brochure fn. 6); Class 4 is an owner/insurer decision, not taken | B |
+
+- [G] GAF Cobra 4 ft plastic ridge vents install instructions, ©2019 GAF 7/19 #092 (Home Depot
+  copy; GAF's own PDF 403s): https://images.thdstatic.com/catalog/pdfImages/e4/e4f82791-5337-44a7-bc1c-29b4ccc15eec.pdf
+- [N] Miami-Dade NOA 18-0521.04 (Height 7/8", Width 13-13/16", Length 48"; its own slot text says
+  1 foot short each end, a county rule, not GAF's):
+  https://www.miamidade.gov/building/library/productcontrol/noa/18052104.pdf; FL6267-R18
+  (13-13/16 in., 48 in. sections, 3 in. nails):
+  https://www.floridabuilding.org/upload/PR_Tech_Docs/FL6267_R18_AE_2023_10_12_FINAL_PEER-GAF-001.A_VENTS_FL6267-R18.pdf
+- [S] Cobra Rigid Vent 3 sell sheet RESCB173, 7/16: https://images.homedepot-static.com/catalog/pdfImages/cb/cb576e28-03b0-4079-9575-fcbf0c7a2b22.pdf
+- [P] OC ProEdge install instructions Pub. 10017200 (04/2025): https://www.owenscorning.com/dms/10017200
+- [D] OC ProEdge data sheet Pub. 10016668-H (03/2017): https://pdf.lowes.com/productdocuments/0360b7b7-f341-448d-9129-9909a31de39e/48029182.pdf
+- OC VentSure instructions (05/2025), READ: https://www.owenscorning.com/dms/10010622
+- FL6267-R14 s.4 (earlier read): the 18 in²/LF, as before.
 
 **3. LVL guides**
 

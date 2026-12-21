@@ -19,6 +19,7 @@ from typehaus.resolve.roof_panel_trim import (
     panel_profile_for_layer,
     ridge_panel_closures,
 )
+from typehaus.resolve.roof_shingle_ridge import shingle_ridge_layout, shingle_ridge_members
 
 #: The material key for the RDM p. 41 vented peak under a 7 in ridge cover (both slopes).
 VENTED_PEAK_KIT = "IMAGE_II_VENTED_PEAK"
@@ -60,6 +61,9 @@ def ridge_vent_members(model: ResolvedModel, roof: ResolvedRoof) -> tuple[Framed
     ridge = roof_ridge_run(roof)
     if ridge is None:
         return ()
+    layout = shingle_ridge_layout(model, roof)
+    if layout is not None:  # asphalt shingles: vent and hip-and-ridge caps, not a formed cap
+        return shingle_ridge_members(model, roof, layout)
     element = model.plan.by_tag(roof.tag)
     trim = element.eave_trim if isinstance(element, Roof) else None
     assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None

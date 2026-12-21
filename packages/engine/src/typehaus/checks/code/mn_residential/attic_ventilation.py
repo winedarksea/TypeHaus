@@ -25,6 +25,7 @@ from typehaus.model.spatial import Roof
 from typehaus.model.trim import EaveSoffit, EaveTrim
 from typehaus.resolve.roof_edge_geometry import roof_ridge_run
 from typehaus.resolve.roof_geometry import roof_bearing_footprint, roof_ceiling_area_m2
+from typehaus.resolve.roof_shingle_ridge import shingle_ridge_layout
 from typehaus.resolve.roof_vent_paths import (
     VENT_SPACE_M,
     bay_vent,
@@ -151,10 +152,13 @@ def _vent_areas(model, pairs, soffits) -> tuple[float, float, list[tuple[str, st
             rating = ridge_nfa_in2_per_ft(model.plan, trim)
             if rating is None and any(m.connection == _PROFILE_VENT for m in roof.members):
                 rating = PROFILE_VENT_NFA_IN2_PER_FT
+            layout = shingle_ridge_layout(model, roof)
             if rating is None:
                 unrated.append((roof.tag, "ridge vent net free area"))
+            elif layout is not None and layout.undimensioned:
+                unrated.append((roof.tag, "ridge vent slot dimensions"))
             else:
-                exhaust += rating * _ridge_over_attic_m(model, roof, ridge) / _M_PER_FT
+                exhaust += rating * _ridge_over_attic_m(model, roof, ridge, layout) / _M_PER_FT
     for soffit in soffits:
         if soffit.net_free_area_in2_per_ft is None:
             unrated.append((soffit.tag, "net free area"))
@@ -163,10 +167,17 @@ def _vent_areas(model, pairs, soffits) -> tuple[float, float, list[tuple[str, st
     return intake, exhaust, unrated
 
 
-def _ridge_over_attic_m(model, roof, ridge) -> float:
-    """The ridge run clipped to the bearing footprint's extent along it."""
+def _ridge_over_attic_m(model, roof, ridge, layout) -> float:
+    """The ridge run clipped to the bearing footprint's extent along it, and to the slot where
+    a shingle ridge vents (the air passes only where the deck is cut)."""
     axis = 0 if roof.ridge_direction == "x" else 1
-    lo, hi = sorted((ridge.p0[axis], ridge.p1[axis]))
+    start, end = ridge.p0[axis], ridge.p1[axis]
+    if layout is not None:
+        if layout.slot is None:
+            return 0.0
+        sign = 1.0 if end >= start else -1.0
+        start, end = (start + sign * s for s in layout.slot)
+    lo, hi = sorted((start, end))
     footprint = roof_bearing_footprint(model, roof)
     if footprint is not None:
         lo = max(lo, min(p[axis] for p in footprint))

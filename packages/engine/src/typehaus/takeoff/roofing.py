@@ -14,9 +14,10 @@ import math
 from typehaus.model.enums import LayerFunction
 from typehaus.model.spatial import Roof
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.roof_edge_geometry import roof_edge_runs, roof_ridge_run
+from typehaus.resolve.roof_edge_geometry import roof_edge_runs
 from typehaus.resolve.roof_flashing import roof_flashings
 from typehaus.resolve.roof_geometry import roof_slope_factor
+from typehaus.resolve.roof_shingle_ridge import shingle_ridge_layout
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
 _FT = 0.3048
@@ -59,11 +60,7 @@ def roofing_rows(model: ResolvedModel) -> list[dict[str, object]]:
         if standard.starter_strip_material:
             row("starter_strip", standard.starter_strip_material, round(eave_m / _FT, 1), "LF",
                 "every eave")
-        ridge = roof_ridge_run(resolved)
-        if ridge is not None and standard.ridge_vent_material:
-            length = math.dist(ridge.p0, ridge.p1)
-            row("ridge_vent", standard.ridge_vent_material, round(length / _FT, 1), "LF",
-                "the ridge run")
+        _ridge_rows(model, standard, resolved, row)
         spec = material.shingle
         area = resolved.surface_area_m2
         if (standard.nail_material and spec.nails_per_shingle and spec.exposure is not None
@@ -74,6 +71,38 @@ def roofing_rows(model: ResolvedModel) -> list[dict[str, object]]:
         exposure = spec.exposure.meters if spec.exposure is not None else None
         _flashing_rows(model, standard, resolved.tag, exposure, row)
     return rows
+
+
+def _ridge_rows(model, standard, resolved, row) -> None:
+    """The vent over its own run, its sticks, and the hip-and-ridge caps end to end."""
+    layout = shingle_ridge_layout(model, resolved)
+    if layout is None:
+        return
+    vent = layout.vent
+    if vent is not None:
+        length = vent[1] - vent[0]
+        row("ridge_vent", standard.ridge_vent_material, round(length / _FT, 1), "LF",
+            f"the vent's run, over {(layout.slot[1] - layout.slot[0]) / _FT:.1f} LF of slot; "
+            "stops short of a roof the ridge dies into")
+        if standard.ridge_vent_stick_length is not None:
+            sticks = math.ceil(length / standard.ridge_vent_stick_length.meters - 1e-9)
+            row("ridge_vent_sticks", standard.ridge_vent_material, sticks, "EA",
+                f"{standard.ridge_vent_stick_length.meters / 0.0254:.0f} in. sticks, the last torn "
+                "to length (3 in. ring shank nails come in the box)")
+    if not standard.ridge_cap_material:
+        return
+    cap_m = layout.length_m
+    row("ridge_cap", standard.ridge_cap_material, round(cap_m / _FT, 1), "LF",
+        "the whole ridge, end to end, over the vent")
+    if standard.ridge_cap_lf_per_bundle:
+        row("ridge_cap_bundles", standard.ridge_cap_material,
+            math.ceil(cap_m / _FT / standard.ridge_cap_lf_per_bundle - 1e-9), "EA",
+            f"bundles of {standard.ridge_cap_lf_per_bundle:g} LF (maker's coverage)")
+    nail = standard.ridge_nail_material if vent is not None else standard.nail_material
+    if nail and standard.ridge_cap_exposure is not None and standard.ridge_cap_nails_per_piece:
+        pieces = math.ceil(cap_m / standard.ridge_cap_exposure.meters - 1e-9)
+        row("ridge_cap_nails", nail, pieces * standard.ridge_cap_nails_per_piece, "EA",
+            f"{pieces} pieces x {standard.ridge_cap_nails_per_piece} (a nail each side)")
 
 
 def _flashing_rows(model, standard, tag, exposure, row) -> None:

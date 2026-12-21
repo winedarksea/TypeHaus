@@ -50,6 +50,7 @@ from typehaus.resolve.roof_geometry import (
 )
 from typehaus.resolve.roof_image_ii_eave import wrapped_eave_head_cap_w
 from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_shingle_ridge import ridge_slot_planes
 from typehaus.resolve.roof_trim import roof_trim_members
 from typehaus.resolve.sheathing_corner import mitred_courses
 
@@ -63,7 +64,9 @@ def resolve_roof_edges(model: ResolvedModel) -> None:
                       if claimed.get(w.tag, roof.tag) == roof.tag)
         closure, girts = eave_girts(roof, _closure_members(model, roof, walls))
         extra = closure + girts + roof_trim_members(model, roof, walls)
-        resolved.append(replace(roof, members=roof.members + extra) if extra else roof)
+        planes = ridge_slot_planes(model, roof)  # a shingle ridge vent's slot, in every layer
+        resolved.append(replace(roof, members=roof.members + extra, planes=planes)
+                        if extra or planes is not roof.planes else roof)
     model.roofs = resolved
 
 

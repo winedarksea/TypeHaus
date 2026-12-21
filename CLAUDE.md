@@ -216,6 +216,11 @@ or for exhaustive local verification.
   (S-001, door headers, `truss_reactions`). `Excavation.backfill_zones` (`granular` is a claim) names a refill other than
   native spoil; `structural.footing_bearing` and `code.R506_2_1_slab_fill` read the cut face
   through `resolve/excavation.hole_floor_at` / `dug_plan_at`.
+- **A shingle ridge is a slot, a vent and caps off one `RoofingStandard`** (decision #175,
+  `resolve/roof_shingle_ridge.py`): the slot is `RoofPlane.slot` (cut from every layer above the
+  structure, area and sheets unchanged), the vent and the hip-and-ridge caps are two swept
+  `ridge_cap` members; unvented gets caps only. Vent LF/sticks and cap LF/bundles bill in
+  `takeoff/roofing.py`; R806.2 credits NFA over the slot. Branches only on a `.shingle` cladding.
 - **A basement escape well is derived from one `WindowWellStandard`** (decision #172,
   `model/window_well.py`): a `WindowWell` names its opening, construction row, drain and cover;
   `resolve/window_wells.py` centres block courses or a catalog liner on it, rim off the highest

@@ -91,8 +91,16 @@ south-centre Entry keeps the pair on W-125's plumbing wall and the front door's 
   reduced row 260 lb, so the heel closes whatever the nailing. The order specifies 200 lb a
   heel at every bearing, BCDL 10 psf, L/240 snow, L/180 total (`structural.truss_reactions`);
   the supplier's reaction schedule stays an UNKNOWN by design.
-- **Venting (R806.2):** 983 sf of attic. 1/150 = 944 in2 NFA, and 2,072 in2 is provided.
+- **Venting (R806.2):** 983 sf of attic. 1/150 = 944 in2 NFA. With the garage, 1,493 sf needs
+  1,434 in2 and 2,773 in2 is provided.
   The 1/300 reduction would also be met: the Class II primer ceiling, with 40-50% high.
+  The ridge credits 18 in2/LF over the **slot** (decision 175), not the ridge: RF-MAIN 35.0 LF
+  (630 in2), RF-GARAGE 22.9 LF (412 in2), RF-DM-S 4.6 LF (83 in2).
+- **Ridge (decision 175):** Cobra Snow Country Advanced under OC ProEdge caps, one vent and one
+  cap run per roof. The slot is 7/8" a side off the ridge line (1 5/8" over RF-DM-S's ridge
+  board), stops 6" inside an end wall (18" from a rake edge) and 12" from a roof the ridge dies into;
+  the vent runs the whole ridge, or 6" short of that roof, and the caps run end to end. Makers' numbers:
+  `sources_makers.md`, Roofing 2. The slot is cut from the full sheets, so sheet counts hold.
 - **Condensation:** the monthly Glaser gate stops at the fill's top (a vented attic). The
   worst month is December, 74% RH at the fill.
 - **Access (R807.1, decision 169):** AA-UPPER-HALL, a 22 1/2" x 30 1/2" gasketed hatch
@@ -109,7 +117,8 @@ raking on it, and die into it at y = 89"; the front wall W-DM-F/FE, 2' up the sl
 241.98" under its high edge. RF-DM-S is 9:12 2x6 rafters @16" on a ridge board, 12" overhang,
 uplift 70 lb (R802.11 16" o.c., 7' span) on H2.5A.
 - **Ridge.** RF-DM-S's deck ridge is 316.24" against RF-MAIN's 327.12": 10.9" under it, so the
-  dormer dies into the south plane ~16" short of the main ridge and its vent runs unbroken
+  dormer dies into the south plane ~16" short of the main ridge (its vent stops 6" short of
+  that plane, its slot 12" short) and its vent runs unbroken
   (`integrity.dormer` FAILs a dormer ridge at or over its host's). The earlier 12:12 dormer on
   60" cheeks stood 18" over the main ridge.
 - **Pitch.** 9:12, not RF-MAIN's 8:12: the end rafter under the rake outlookers is dropped 3.5",
@@ -325,6 +334,8 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
     heater's receptacle).
   - Its 1/2" line rises into FS-MAIN, falls 1/4"/ft to W-101, and ends 2" over the washer
     standpipe's rim, an air break.
+  - The furnace (`PR-B-FURN-COND`) and its coil (`PR-B-COIL-COND`) share one 3/4" line to the
+    same pump; Goodman IOG-2029A allows it with an open tee near the coil.
   - It never goes to the radon sump: that pit is sealed (1303.2402 subp. 4.E).
   - Choice: the standpipe is the nearest legal receptor. A floor drain would need a slab
     trap and a vent.

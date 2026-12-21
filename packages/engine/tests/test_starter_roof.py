@@ -47,7 +47,8 @@ def test_trusses_and_ladders_and_roofing_accessories(ctx) -> None:
     (record,) = ctx.model.overframed_dormers
     assert record.dormer == "DM-S" and not ctx.model.roof_openings
     rows = {row["item"]: row for row in roofing_rows(ctx.model) if row["roof"] == "RF-MAIN"}
-    assert set(rows) == {"ice_barrier", "starter_strip", "ridge_vent", "roofing_nails",
+    assert set(rows) == {"ice_barrier", "starter_strip", "ridge_vent", "ridge_vent_sticks",
+                         "ridge_cap", "ridge_cap_bundles", "ridge_cap_nails", "roofing_nails",
                          "valley_lining", "valley_ice_band", "step_flashing", "apron_flashing"}
     assert rows["roofing_nails"]["unit"] == "EA"
     assert {r["material"] for r in rows.values()} <= {m.tag for m in ctx.plan.library.materials}
@@ -114,3 +115,34 @@ def test_dormer_front_is_closed_from_siding_to_shingles(ctx) -> None:
         (steps,) = [s for s in model.solids if s.tag.startswith(f"{tag}-STEP")]
         (j,) = [s for s in model.solids if s.tag.startswith(f"{tag}-ROOF-LINE")]
         assert steps.z0_m < j.z0_m and steps.z1_m > j.z1_m
+
+
+def test_shingle_ridge_slot_vent_and_caps_nest(ctx, monkeypatch) -> None:
+    from typehaus.resolve import roof_shingle_ridge as ridge
+
+    def inches(roof, edge_of=None):
+        lay = ridge.shingle_ridge_layout(ctx.model, roof)
+        return lay, [round(v / 0.0254, 2) for v in (*lay.slot, *lay.vent, lay.length_m)]
+
+    roofs = {r.tag: r for r in ctx.model.roofs}
+    # Slot 6" inside the end wall (12" rakes stay uncut), 12" from the roof the dormer ridge dies
+    # into; the vent runs the whole ridge, or 6" short of that roof. A ridge board widens the slot.
+    assert inches(roofs["RF-MAIN"])[1] == [18.0, 438.0, 0.0, 456.0, 456.0]
+    dormer, got = inches(roofs["RF-DM-S"])
+    assert got[0] == 18.0 and got[2] == 0.0 and round(got[4] - got[1], 2) == 12.0
+    assert round(got[4] - got[3], 2) == 6.0 and round(dormer.slot_half_m / 0.0254, 3) == 1.625
+    assert round(inches(roofs["RF-MAIN"])[0].slot_half_m / 0.0254, 3) == 0.875
+    # The slot is cut from full sheets: planes carry it, the bought area does not shrink.
+    assert all(p.slot and not p.holes for p in roofs["RF-GARAGE"].planes)
+    # Vent sits on the shingles and the caps on the vent: apex to apex, no gap or overlap.
+    vent, cap = (next(m for m in roofs["RF-MAIN"].members if m.child_key == key)
+                 for key in ("ridge-vent", "ridge-cap"))
+    assert abs((cap.z0_m + cap.section_ring[1][1]) - (vent.z0_m + vent.section_ring[4][1])) < 1e-9
+    # An unvented ridge takes the caps alone: no slot, no vent.
+    standard = ridge.roofing_standard(ctx.plan)
+    bare = standard.model_copy(update={"ridge_vent_material": ""})
+    monkeypatch.setattr(ridge, "roofing_standard", lambda plan: bare)
+    lay = ridge.shingle_ridge_layout(ctx.model, roofs["RF-MAIN"])
+    assert lay.slot is None and lay.vent is None
+    assert [m.child_key for m in ridge.shingle_ridge_members(ctx.model, roofs["RF-MAIN"], lay)
+            ] == ["ridge-cap"]

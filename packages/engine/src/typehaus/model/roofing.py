@@ -52,6 +52,30 @@ class RoofingStandard(Element):
     nail_material: str = ""
     # Shingle ridge vent net free area, in² per LF, as published.
     ridge_vent_nfa_in2_per_ft: float | None = None
+    # The vent as the maker prints it (``resolve/roof_shingle_ridge.py``): across the ridge
+    # along the slope, standing height, and one stick's length (sold whole, torn to length).
+    ridge_vent_width: Length | None = None
+    ridge_vent_height: Length | None = None
+    ridge_vent_stick_length: Length | None = None
+    # Its slot, each side of the ridge line: without and with a ridge board. The slot stops
+    # this far inside an end wall, and from a roof the ridge dies into; the vent runs
+    # past the slot by ``ridge_vent_past_slot`` and stops short of that roof by the last.
+    ridge_slot_half: Length | None = None
+    ridge_slot_half_board: Length | None = None
+    ridge_slot_end_wall: Length | None = None
+    ridge_slot_end_roof: Length | None = None
+    ridge_vent_past_slot: Length | None = None
+    ridge_vent_short_of_roof: Length | None = None
+    # The hip-and-ridge shingle capping the ridge, vented or not: piece width across the ridge,
+    # exposure, lineal coverage per bundle, nails per piece and the nail (3" ring shank where
+    # the vent supplies it), and one ply's thickness (a house standard where unpublished).
+    ridge_cap_material: str = ""
+    ridge_cap_width: Length | None = None
+    ridge_cap_exposure: Length | None = None
+    ridge_cap_lf_per_bundle: float | None = None
+    ridge_cap_nails_per_piece: int | None = None
+    ridge_cap_ply_thickness: Length | None = None
+    ridge_nail_material: str = ""
     # The rafter-bay vent baffle's net free area per bay (R806.3's channel is the depth the
     # assembly's cavity fills leave; this is what flows through it).
     baffle_nfa_in2_per_bay: float | None = None

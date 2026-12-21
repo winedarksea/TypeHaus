@@ -104,6 +104,27 @@ ROOFING = [
         ridge_vent_material="shingle-ridge-vent",
         nail_material="roofing-nail-galvanized",
         ridge_vent_nfa_in2_per_ft=18.0,
+        # GAF Cobra Snow Country Advanced, 12 in. caps (notes/sources_makers.md, ridge): slot per
+        # side off the ridge line, 7/8 in. bare, 1 5/8 in. over a ridge board; stops 6 in. inside
+        # an end wall, 12 in. from a roof; the vent runs the whole ridge, 6 in. short of a roof.
+        ridge_vent_width=inch(13.8125),
+        ridge_vent_height=inch(0.875),
+        ridge_vent_stick_length=inch(48),
+        ridge_slot_half=inch(0.875),
+        ridge_slot_half_board=inch(1.625),
+        ridge_slot_end_wall=inch(6),
+        ridge_slot_end_roof=inch(12),
+        ridge_vent_past_slot=inch(6),
+        ridge_vent_short_of_roof=inch(6),
+        # OC ProEdge: 12 in. pieces, 6 in. exposure, 33 LF a bundle, a nail each side. Ply
+        # thickness is unpublished: the field shingle's 1/4 in., a house standard.
+        ridge_cap_material="asphalt-ridge-cap",
+        ridge_cap_width=inch(12),
+        ridge_cap_exposure=inch(6),
+        ridge_cap_lf_per_bundle=33.0,
+        ridge_cap_nails_per_piece=2,
+        ridge_cap_ply_thickness=inch(0.25),
+        ridge_nail_material="ridge-vent-nail-3in",
         baffle_nfa_in2_per_bay=25.7,
         apron_wall_leg=inch(5),
         apron_roof_leg=inch(4),

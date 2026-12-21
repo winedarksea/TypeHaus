@@ -29,7 +29,8 @@ MATERIALS: tuple[Material, ...] = (
             exposure=inch(5.625), width=inch(39.375),
             source=_OC_DURATION,
         ),
-        source=f"{_OC_DURATION}; ASTM D3462, D7158 Class H, D3161 Class F",
+        source=f"{_OC_DURATION}; ASTM D3462, D7158 Class H, D3161 Class F; "
+        "UL 2218 and FM 4473 Class 3 impact resistance (brochure Pub. 10024201-E fn. 6)",
     ),
     Material(
         tag="asphalt-starter-strip",
@@ -39,9 +40,26 @@ MATERIALS: tuple[Material, ...] = (
     ),
     Material(
         tag="shingle-ridge-vent",
-        name="Shingle-over rigid ridge vent, GAF Cobra Rigid Vent 3 / Snow Country",
-        hatch="membrane", color="#4a4b4d",  # shingle-over cap: Estate Gray, as the field
-        source="GAF Cobra Rigid Vent 3 / Snow Country, NFVA 18 in2/LF: FL6267-R14 s.4",
+        name="Shingle-over rigid ridge vent, GAF Cobra Snow Country Advanced (filtered)",
+        hatch="membrane", color="#2b2b2b",  # black plastic, under the caps
+        source="GAF Cobra Snow Country Advanced, 12 in. caps: 13-13/16 x 7/8 x 48 in., NFVA "
+        "18 in2/LF, 3 in. ring shank nails and EasyTear included; Miami-Dade NOA 18-0521.04, "
+        "GAF Cobra 4 ft plastic ridge vent instructions (7/19, #092), FL6267 s.4",
+    ),
+    Material(
+        tag="asphalt-ridge-cap",
+        name="Hip and ridge shingle, OC ProEdge",
+        hatch="membrane", color="#4a4b4d",  # Estate Gray, as the field
+        source="OC ProEdge Hip & Ridge, install instructions Pub. 10017200 (04/2025): 12 in. "
+        "pieces, 6 in. exposure; data sheet Pub. 10016668-H (03/2017): 22 shingles/bundle, "
+        "33 LF/bundle. Ply thickness unpublished: a house standard",
+    ),
+    Material(
+        tag="ridge-vent-nail-3in",
+        name="Galvanized 3 in. ring shank ridge nail, 12 ga, 3/8 in. head",
+        hatch="metal", color="#9a9a9a",
+        source="Supplied with GAF Cobra Snow Country Advanced / Rigid Vent 3 for the cap "
+        "shingles; OC ProEdge instructions: 12 ga, 3/8 in. head, through plywood/OSB",
     ),
     Material(
         tag="roofing-nail-galvanized",

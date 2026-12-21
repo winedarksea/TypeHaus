@@ -28,6 +28,10 @@ class RoofPlane:
     # The deck's own holes where they differ from the roofing's: an overframed dormer keeps
     # the deck under it but for its vent cut. None: the deck takes ``holes``.
     deck_holes: tuple[tuple[tuple[float, float], ...], ...] | None = None
+    # The ridge vent's slot (``resolve/roof_shingle_ridge.py``): plan rings cut from every layer
+    # above the structure. Not a hole: the roof's area, and so the sheets and bundles bought,
+    # stay whole (a slot is cut from full sheets).
+    slot: tuple[tuple[tuple[float, float], ...], ...] = ()
 
     def z_at(self, x: float, y: float) -> float:
         a, b, c = self.equation
@@ -90,8 +94,8 @@ def base_planes(roof) -> tuple[RoofPlane, ...]:
 
 
 def is_cut(roof) -> bool:
-    """True when a junction changed the roof's planes (a hole or a clip)."""
-    return any(plane.holes or plane.clipped for plane in getattr(roof, "planes", ()))
+    """True when a junction or a ridge slot changed the roof's planes (a hole, clip or slot)."""
+    return any(plane.holes or plane.clipped or plane.slot for plane in getattr(roof, "planes", ()))
 
 
 def deck_planes(planes) -> tuple[RoofPlane, ...]:
@@ -193,11 +197,13 @@ def strip_pieces(planes, rect=None) -> list[list[list[tuple[float, float, float]
     """
     from shapely.geometry import Polygon, box
 
-    from typehaus.resolve.overlay import intersection
+    from typehaus.resolve.overlay import difference, intersection
 
     shapes = []
     for plane in planes:
         shape = Polygon(plane.outline, [list(h) for h in plane.holes])
+        for ring in plane.slot:
+            shape = difference(shape, Polygon(ring))
         if rect is not None:
             shape = intersection(shape, box(rect[0], rect[2], rect[1], rect[3]))
         shapes.append((plane, shape))
@@ -221,6 +227,8 @@ def strip_pieces(planes, rect=None) -> list[list[list[tuple[float, float, float]
                 for poly in getattr(piece, "geoms", [piece]):
                     if poly.geom_type != "Polygon" or poly.area < 1e-10:
                         continue
+                    if plane.slot:  # a slot corner leaves a collinear vertex (zero-area triangle)
+                        poly = poly.simplify(1e-9)
                     ring = list(poly.exterior.coords)[:-1]
                     if not poly.exterior.is_ccw:
                         ring.reverse()
