@@ -64,8 +64,9 @@ def open_risers(ctx: CheckContext) -> list[Finding]:
     for stair in ctx.model.stairs:
         tags = (stair.tag,)
         if getattr(stair, "spiral", None) is not None:
-            out.append(_na(CHECK_ID, f"{stair.tag} is a spiral, whose open risers R311.7.5.1 "
-                           "exempts from the 4\" sphere", tags, _CODE))
+            out.append(_na(CHECK_ID, f"{stair.tag} is a spiral: \"the opening between adjacent "
+                           "treads is not limited on spiral stairways\" (IRC 2018 R311.7.5.1 "
+                           "exception 1, unamended by Minn. R. 1309.0311)", tags, _CODE))
             continue
         carriage = getattr(ctx.plan.by_tag(stair.tag), "carriage", "stringer")
         if carriage in ("box", "cast"):

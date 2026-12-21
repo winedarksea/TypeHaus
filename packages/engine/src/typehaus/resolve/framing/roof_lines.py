@@ -23,8 +23,9 @@ def extra_rafter_lines(element: Roof | None, positions: list[float], *,
         nearest = min((abs(at - p) for p in (*positions, *kept)), default=0.0)
         why = ("a truss roof takes whole trusses, not a loose rafter" if trussed
                else "only a gable rafter roof takes one" if element.form is not RoofForm.GABLE
-               else "it lies outside the rafter field" if not positions
-               or not min(positions) < at < max(positions)
+               else "the roof resolves no rafter field to lay it in" if not positions
+               else "it lies outside the rafter field"
+               if not min(positions) < at < max(positions)
                else f"it is {nearest / .0254:.2f}\" from another rafter line, under the 6\" "
                     "that keeps its own tie" if nearest < _MIN_GAP_M - 1e-9 else None)
         if why is None:

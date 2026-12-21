@@ -145,12 +145,12 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof
                   ) -> tuple[tuple[FramedMember, ...], list[Finding]]:
     assembly = model.plan.library.resolve_assembly(roof.assembly)
     if assembly is None:
-        return (), []
+        return (), extra_rafter_lines(_roof_element(model, roof), [])[1]
     structure = next((layer for layer in assembly.layers
                       if layer.function is LayerFunction.STRUCTURE
                       and layer.framing is not None), None)
     if structure is None or structure.framing is None:
-        return (), []
+        return (), extra_rafter_lines(_roof_element(model, roof), [])[1]
     spacing = (structure.framing.spacing or DEFAULT_SPACING).meters
     depth = structure.thickness.meters
     profile = structure.framing.member
@@ -406,7 +406,7 @@ def _resolve_ridge_beams(
     found = _find_ridge_beams(model, roof)
     if not found:
         if roof.form != "gable" or getattr(_roof_element(model, roof), "ridge_seat", "") == "board":
-            return (), []
+            return (), extra_rafter_lines(_roof_element(model, roof), [])[1]
         return (), [Finding(
             severity=Severity.WARN, check_id="structural.ridge_support",
             message=f"roof {roof.tag} has no authored ridge Beam — the ridge line has "

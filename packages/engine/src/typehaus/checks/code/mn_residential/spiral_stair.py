@@ -19,10 +19,11 @@ from typehaus.checks.code.mn_residential._common import (
     _unknown,
 )
 from typehaus.checks.code.mn_residential.spiral_headroom import measure_headroom, walking_platform
+from typehaus.checks.code.mn_residential.spiral_platform import clear_way
+from typehaus.checks.code.mn_residential.stair_arrival import _wall_polygon
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import inch
-from typehaus.resolve.overlay import difference, intersection
 from typehaus.resolve.railings.wall_contact import nearest_wall_face
 from typehaus.resolve.stairs.spiral_geometry import SPIRAL_HEADROOM_M
 from typehaus.resolve.stairs.spiral_solids import RAIL
@@ -34,13 +35,14 @@ MAX_WALKLINE_RADIUS_M = inch(24.5).meters
 MIN_WALKLINE_DEPTH_M = inch(6.75).meters
 MAX_RISER_M = inch(9.5).meters
 _RAIL_HEIGHT_M = (inch(34).meters, inch(38).meters)  # R311.7.8.1
-_RAIL_DIAMETER_M = (inch(1.25).meters, inch(2).meters)  # R311.7.8.3 type I
-_RAIL_CLEARANCE_M = inch(1.5).meters  # R311.7.8.2
+_RAIL_DIAMETER_M = (inch(1.25).meters, inch(2).meters)  # R311.7.8.5 type I
+_RAIL_CLEARANCE_M = inch(1.5).meters  # R311.7.8.3
 _STAIR_GUARD_M = inch(34).meters  # R312.1.2 exception 1
 _GUARD_M = inch(36).meters
 _STAIR_SPHERE_M = inch(4.375).meters  # R312.1.3 exception 2
 _SPHERE_M = inch(4).meters
 _TOL_M = 1e-6
+_WAY_TOL_M = inch(0.02).meters  # clear_way's bisection and faceted arcs
 _PROBES_M = tuple(inch(v).meters for v in (1, 2, 3, 4))
 _SAMPLE_M = inch(1).meters
 
@@ -81,15 +83,24 @@ def _size(stair: Any) -> Finding:
     if (len(treads) != spiral.tread_count or max(areas) - min(areas) > 1e-6
             or any(abs(rise - stair.riser_height_m) > _TOL_M for rise in rises)):
         problems.append("the treads are not identical")
-    hub = "hub" if spiral.hub_radius_m is not None else "column, the hub being unpublished"
+    known = spiral.hub_radius_m is not None
+    hub = "hub" if known else "column"
     text = (f"{stair.tag}: {spiral.tread_count} treads, {stair.riser_count} risers at "
             f"{_in(stair.riser_height_m)} (max 9.5\"); clear width {_in(width)} (published "
             f"{_in(spiral.published_width_m)}, drawn {_in(spiral.drawn_width_m)}, min 26\"); "
             f"walkline radius {_in(spiral.walkline_radius_m)} (12\" off the {hub}, max 24.5\"); "
-            f"depth there {_in(spiral.walkline_depth_m)} by the chord, "
-            f"{_in(spiral.walkline_square_depth_m)} square to the nosing (min 6.75\")")
+            f"depth there {_in(spiral.walkline_depth_m)} from nosing to nosing where they cross it "
+            "(R311.7.5.2.1's method, R311.7.10.1 stating none), "
+            f"{_in(spiral.walkline_square_depth_m)} square to the nosing (R311.7.5.2's), "
+            "min 6.75\"")
+    if not known:
+        text += ("; the hub is unpublished and read as the column, which understates the depth "
+                 "and overstates the drawn width, so the published width governs")
     if problems:
         return _fail(SPIRAL_CHECK, f"{text}; {'; '.join(problems)}", (stair.tag,), _CODE)
+    if spiral.walkline_square_depth_m < MIN_WALKLINE_DEPTH_M - _TOL_M:
+        return _unknown(SPIRAL_CHECK, f"{text}; the two methods disagree on 6.75\"",
+                        (stair.tag,), _CODE)
     return _pass(SPIRAL_CHECK, text, _CODE)
 
 
@@ -120,40 +131,15 @@ def _headroom(ctx: CheckContext, stair: Any) -> Finding:
                  f"{'; '.join(words(c) for c in measured.clearances[:4])} — {how}", _CODE)
 
 
-def _clear_across(stair: Any, walking: Any) -> float:
-    """The narrowest clear width over the platform, square to the way the climber arrives."""
-    spiral = stair.spiral
-    if spiral.rail is not None:
-        for side in spiral.rail.platform_sides:
-            strip = LineString(spiral.platform_edge(side)).buffer(
-                spiral.rail.diameter_m, cap_style="square")
-            walking = difference(walking, strip)
-    if walking.is_empty:
-        return 0.0
-    (ax, ay), (bx, by) = spiral.arrival_line()
-    run = math.hypot(bx - ax, by - ay)
-    ux, uy = (bx - ax) / run, (by - ay) / run
-    # Travel is the way the climber turns through the arrival edge.
-    tx, ty = spiral.sign * uy, -spiral.sign * ux
-    reach = max((x - ax) * tx + (y - ay) * ty for x, y in spiral.platform)
-    widest = []
-    steps = max(2, math.ceil(reach / _SAMPLE_M))
-    for k in range(1, steps):
-        depth = reach * k / steps
-        ox, oy = ax + tx * depth, ay + ty * depth
-        cut = intersection(walking, LineString([(ox - ux * 10, oy - uy * 10),
-                                                (ox + ux * 10, oy + uy * 10)]))
-        widest.append(max((g.length for g in getattr(cut, "geoms", (cut,))), default=0.0))
-    # A rail across the far side ends the platform there; it does not narrow it.
-    return min((w for w in widest if w > 0), default=0.0)
-
-
-def _side_states(ctx: CheckContext, stair: Any) -> dict[str, str]:
-    """Each platform side but the arrival: ``rail``, ``floor``, ``wall`` or ``open``."""
-    spiral, out = stair.spiral, {}
+def _side_states(ctx: CheckContext, stair: Any) -> tuple[dict[str, str], list[Any]]:
+    """Each platform side but the arrival (``rail``, ``floor``, ``wall`` or ``open``), and
+    every stretch of floor to step off onto."""
+    spiral, out, exits = stair.spiral, {}, []
     outward = {"south": (0.0, -1.0), "north": (0.0, 1.0), "east": (1.0, 0.0),
                "west": (-1.0, 0.0)}
     top = spiral.platform_z1_m
+    walls = [hull for wall in ctx.model.walls if wall.z0_m < top + _GUARD_M / 2 < wall.z1_m
+             and (hull := _wall_polygon(wall)) is not None]
     for side, (nx, ny) in outward.items():
         if side == spiral.arrival_side():
             continue
@@ -166,29 +152,32 @@ def _side_states(ctx: CheckContext, stair: Any) -> dict[str, str]:
         for k in range(steps):
             t = (k + 0.5) / steps
             x, y = ax + (bx - ax) * t, ay + (by - ay) * t
-            contact = nearest_wall_face(ctx.model, (x, y), top + _GUARD_M / 2)
-            if contact is not None and contact.distance_m <= _SPHERE_M:
+            # A wall across the way out, not one running alongside it.
+            way = LineString([(x, y), (x + nx * _SPHERE_M, y + ny * _SPHERE_M)])
+            if any(wall.intersects(way) for wall in walls):
                 states.add("wall")
             elif any(abs((s.surface_m if s.surface_m is not None else s.deck_top_m) - top)
                      <= stair.riser_height_m / 4 for d in _PROBES_M
                      for s in surfaces_at(ctx.model, (x + nx * d, y + ny * d))):
                 states.add("floor")
+                ends = [(ax + (bx - ax) * s, ay + (by - ay) * s)
+                        for s in (k / steps, (k + 1) / steps)]
+                exits.append((*ends, (nx, ny)))
             else:
                 states.add("open")
         out[side] = "open" if "open" in states else "floor" if "floor" in states else "wall"
-    return out
+    return out, exits
 
 
 def _platform(ctx: CheckContext, stair: Any) -> Finding:
     walking, _ = walking_platform(ctx.model, stair.spiral)
-    clear = _clear_across(stair, walking)
     flight = min(stair.spiral.published_width_m, stair.spiral.drawn_width_m)
-    states = _side_states(ctx, stair)
-    text = (f"{stair.tag}'s platform is {_in(clear)} clear across for a {_in(flight)} flight "
-            "(R311.7.6; its 36\" depth is for a straight run); sides: "
+    states, exits = _side_states(ctx, stair)
+    clear = clear_way(stair, walking, exits)
+    text = (f"{stair.tag}'s platform keeps a way {_in(clear)} wide from the last tread to the "
+            f"floor for a {_in(flight)} flight (R311.7.6; its 36\" depth is for a "
+            "straight run); sides: "
             + ", ".join(f"{side} {state}" for side, state in sorted(states.items())))
-    if clear < flight - _TOL_M:
-        return _fail(SPIRAL_CHECK, f"{text}; narrower than the flight", (stair.tag,), "R311.7.6")
     open_ = sorted(side for side, state in states.items() if state == "open")
     if open_:
         return _fail(SPIRAL_CHECK, f"{text}; open over a fall with no guard on the "
@@ -196,6 +185,8 @@ def _platform(ctx: CheckContext, stair: Any) -> Finding:
     if "floor" not in states.values():
         return _fail(SPIRAL_CHECK, f"{text}; no side steps off onto a floor at its level",
                      (stair.tag,), "R311.7.6")
+    if clear < flight - _WAY_TOL_M:
+        return _fail(SPIRAL_CHECK, f"{text}; narrower than the flight", (stair.tag,), "R311.7.6")
     return _pass(SPIRAL_CHECK, text, "R311.7.6")
 
 
@@ -224,12 +215,12 @@ def _handrail(ctx: CheckContext, stair: Any) -> list[Finding]:
         clear = near[0] - rail.diameter_m / 2
         text += f", {_in(clear)} off {near[1]} (min 1.5\")"
         if clear < _RAIL_CLEARANCE_M - _TOL_M:
-            problems.append("too close to the wall (R311.7.8.2)")
+            problems.append("too close to the wall (R311.7.8.3)")
     if problems:
         return [_fail(SPIRAL_CHECK, f"{text}; {'; '.join(problems)}", (stair.tag,), code)]
     if rail.ends is None:
         return [_unknown(SPIRAL_CHECK, f"{text}; how its ends finish is unread "
-                         "(SpiralRailSpec.ends, R311.7.8.2)", (stair.tag,), code)]
+                         "(SpiralRailSpec.ends, R311.7.8.4)", (stair.tag,), code)]
     return [_pass(SPIRAL_CHECK, f"{text}; ends: {rail.ends.replace('_', ' ')}", code)]
 
 
@@ -245,10 +236,12 @@ def _guards(stair: Any) -> Finding:
         problems.append(f"the platform's guard is {_in(rail.platform_height_m)} < 36\" "
                         "(R312.1.2)")
     gap = rail.baluster_gap_m
+    plate_gap = (rail.platform_baluster_gap_m if rail.platform_baluster_gap_m is not None
+                 else gap)  # unset: the platform's pickets are spaced as the stair's
     if gap is not None and gap >= _STAIR_SPHERE_M - _TOL_M:
         problems.append(f"baluster gap {_in(gap)} passes the 4 3/8\" sphere (R312.1.3)")
-    elif gap is not None and rail.platform_sides and gap >= _SPHERE_M + _TOL_M:
-        problems.append(f"baluster gap {_in(gap)} passes the 4\" sphere on the platform "
+    if rail.platform_sides and plate_gap is not None and plate_gap >= _SPHERE_M + _TOL_M:
+        problems.append(f"baluster gap {_in(plate_gap)} passes the 4\" sphere on the platform "
                         "(R312.1.3)")
     text = (f"{stair.tag}'s kit guard is {_in(rail.height_m)} over the nosings"
             + (f" and {_in(rail.platform_height_m)} on the platform's "
@@ -258,4 +251,5 @@ def _guards(stair: Any) -> Finding:
     if gap is None:
         return _unknown(SPIRAL_CHECK, f"{text}; its baluster gap is unread "
                         "(SpiralRailSpec.baluster_gap, R312.1.3)", (stair.tag,), code)
-    return _pass(SPIRAL_CHECK, f"{text}; balusters {_in(gap)} clear", code)
+    return _pass(SPIRAL_CHECK, f"{text}; balusters {_in(gap)} clear"
+                 + (f", {_in(plate_gap)} on the platform" if rail.platform_sides else ""), code)

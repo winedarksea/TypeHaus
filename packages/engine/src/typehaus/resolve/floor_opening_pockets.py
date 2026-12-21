@@ -28,6 +28,8 @@ _GUARD_HEIGHT_M = 36.0 * 0.0254
 _GUARD_BASE_TOL_M = 0.15  # code.R312_1_guard's own match of a railing to a deck
 _GUARD_HALF_M = 0.0127
 _SAMPLE_M = 0.05
+_FURNISHING = frozenset({"Furniture", "Appliance", "Equipment", "Fixture"})
+_STAND_M = 12.0 * 0.0254  # room for a foot
 
 
 def _wall_or_roof_closes_locally(model: ResolvedModel, wall, surface: float) -> bool:
@@ -123,6 +125,8 @@ def _guard_sides(plan, closure, storey: str,
             return [], f"guard_refs must name Railings on {storey}: {tag}"
         if rail.role not in ("guard", "guard_and_handrail") or rail.serves_stair:
             return [], f"{tag} is a stair or hand rail, not a guard standing on the deck"
+        if rail.gate:
+            return [], f"{tag} has a gate, so the pocket behind it can be entered"
         if (rail.height.meters < _GUARD_HEIGHT_M - 1e-9
                 or abs(rail.base_elevation.meters - surface) > _GUARD_BASE_TOL_M):
             return [], f"guard {tag} must stand 36 inches above this deck"
@@ -248,6 +252,14 @@ def resolve_floor_opening_pockets(plan, model: ResolvedModel) -> list[Finding]:
                 )
             )
             continue
+        if guards and any(
+            pocket.intersection(Polygon([p.xy_m for p in other.outline])).area > 1e-6
+            for other in plan.all_elements()
+            if isinstance(other, FloorOpening) and other.tag != opening.tag
+            and _storey_of(plan, other) == closure_storey and len(other.outline) >= 3
+        ):
+            findings.append(_failure(closure, "another floor opening reaches into the pocket"))
+            continue
         deck = Polygon(floor.deck_outline)
         if not deck.covers(pocket):
             findings.append(
@@ -352,6 +364,31 @@ def resolve_floor_opening_pockets(plan, model: ResolvedModel) -> list[Finding]:
                 guard_refs=closure.guard_refs,
             )
         )
+    return findings
+
+
+def drop_occupied_guard_pockets(model: ResolvedModel) -> list[Finding]:
+    """Refuse a guard-closed pocket somebody could stand in and that is furnished.
+
+    A guard is climbed over where a wall is not, so what is put behind one invites it. Runs
+    after the placeables. ``code.R312_1_guard`` then wants a guard at the well itself.
+    """
+    findings: list[Finding] = []
+    kept = []
+    for closure in model.floor_opening_pocket_closures:
+        pocket = Polygon(closure.pocket_outline)
+        bodies = sorted(
+            body.tag for body in model.canvas_objects
+            if closure.guard_refs and body.kind in _FURNISHING
+            and body.storey == closure.storey and len(body.footprint) >= 3
+            and pocket.intersection(Polygon(body.footprint)).area > _TOUCH_TOL_M**2)
+        if bodies and not pocket.buffer(-_STAND_M / 2).is_empty:
+            findings.append(element_error(
+                _CHECK_ID, f"{closure.tag}: a guard cannot close a pocket wide enough to stand "
+                f"in and furnished with {', '.join(bodies)}", closure.tag))
+        else:
+            kept.append(closure)
+    model.floor_opening_pocket_closures[:] = kept
     return findings
 
 

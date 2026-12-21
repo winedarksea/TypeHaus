@@ -25,7 +25,10 @@ from typehaus.resolve.drainage import resolve_drainage
 from typehaus.resolve.envelope import resolve_columns_and_beams, resolve_envelope_geometry
 from typehaus.resolve.floor_blocking import resolve_bearing_blocking
 from typehaus.resolve.floor_heat import resolve_floor_heat
-from typehaus.resolve.floor_opening_pockets import resolve_floor_opening_pockets
+from typehaus.resolve.floor_opening_pockets import (
+    drop_occupied_guard_pockets,
+    resolve_floor_opening_pockets,
+)
 from typehaus.resolve.floors import resolve_floors
 from typehaus.resolve.framing.furring import frame_furring
 from typehaus.resolve.framing.roof import frame_roofs
@@ -245,6 +248,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.fixture_accessories import resolve_fixture_accessories
 
         findings.extend(resolve_fixture_accessories(model))
+        findings.extend(drop_occupied_guard_pockets(model))
         # After floors, roofs, soffits and ceilings: a hung fixture's cable runs to them.
         resolve_suspensions(model)
         from typehaus.resolve.terminal_necks import emit_terminal_necks

@@ -17,7 +17,7 @@ the height and not how to measure it.
 
 ## 1. Inputs
 
-All inches. Plan angles are counter-clockwise from east.
+Lengths are in inches unless a unit is given. Plan angles are counter-clockwise from east.
 
 | term | value |
 |---|---|
@@ -44,7 +44,13 @@ with a fixed box over the platform's strip x 275 to 277.
 | Clear width as drawn | 30 − 1.5 − 1.75 | 26.75 | 26 min |
 | Rail to the north wall | 105.75 − 74 − 30 | 1.75 | 1.5 min (R311.7.8.3) |
 
-The hub's outside diameter is not published. A larger hub adds tread depth and takes clear width.
+R311.7.10.1 says "at the walkline" and gives no way to measure the depth. The chord is the
+winder method (R311.7.5.2.1: between the nosing planes where they cross the walkline). The square
+figure is the general tread method (R311.7.5.2). Both pass. R311.7.4 places a winder's walkline
+12 out from the inside of the turn; the same is assumed here.
+
+The hub's outside diameter is not published, so the column stands in for it. The published 26
+governs the clear width. A larger hub adds tread depth and takes clear width.
 
 ## 3. Headroom, 78 minimum
 
@@ -86,17 +92,21 @@ column's west face, on the platform's south edge.
 | **P on the column** | the platform's own lags to the deck are ignored | **1,580 lb** |
 
 Take a new joist line at y = 74, two plies of TJI 230 11 7/8, spanning its full 213.4 length
-(longer than the real clear span). P stands 60.2 from the west end. The line also carries 50 psf
-over 8 of floor, 33.3 plf.
+(longer than the real clear span). P stands 60.2 from the west end. The neighbouring joists are
+at y = 64 and y = 80, so the added line carries half of the 10 gap and half of the 6 gap: 8 of
+floor. At 50 psf (40 live, 10 dead) that is 50 × 8/12 = 33.3 plf.
 
 | term | working | value | allowable, 2 plies | ratio |
 |---|---|---|---|---|
 | West reaction | 1,580 × 153.2/213.4 + 33.3 × 17.78/2 | 1,430 lb | 2 × 1,655 = 3,310 | 0.43 |
 | Moment at P | 1,134 × 5.02 + 33.3 × 5.02 × 12.77/2 | 6,760 ft-lb | 2 × 4,215 = 8,430 | **0.80** |
-| Deflection from P | Pa²b²/(3EIL), EI = 2 × 347e6 | 0.30 | L/360 = 0.59 | 0.51 |
+| Deflection from P | Pa²b²/(3EIL), EI = 2 × 347e6 | 0.30 | | |
+| Deflection from the floor load | 5wL⁴/(384EI), w = 2.775 lb/in | 0.11 | | |
+| Deflection, both | 0.30 + 0.11, taken at one point | 0.41 | L/360 = 0.59 | 0.69 |
 
-Bending of the pack governs. One ply fails (1.60). The plate must bear over both plies with solid
-squash blocks beside the webs, and the pack must be blocked to the joists at y = 64 and y = 80.
+Bending of the pack governs. One ply fails (1.60). The whole plate must bear on the two plies and
+blocking tight under it, so centre the pack, not the first joist, under the column. Solid squash
+blocks go beside the webs, and the pack must be blocked to the joists at y = 64 and y = 80.
 
 ## 5. What is NOT graded here
 
@@ -109,7 +119,8 @@ squash blocks beside the webs, and the pack must be blocked to the joists at y =
 
 ## Sources
 
-- IRC 2018 R311.7.2, R311.7.8.3, R311.7.10.1, as adopted by Minn. R. ch. 1309
+- IRC 2018 R311.7.2, R311.7.4, R311.7.5.2, R311.7.5.2.1, R311.7.8.3 (handrail clearance; .2 is
+  projection), R311.7.10.1, as adopted by Minn. R. ch. 1309
 - Mylen Reroute 60" planning guide (tread angle, platform, clear path); Condor 42"/60"
   installation instructions (spacers, lags, rise range 110.5 to 123.5 for 12 treads)
 - Weyerhaeuser TJ-4000 (July 2025) p.6 and ICC-ES ESR-1153 Table 3: TJI 230 11 7/8, 4,215 ft-lb,

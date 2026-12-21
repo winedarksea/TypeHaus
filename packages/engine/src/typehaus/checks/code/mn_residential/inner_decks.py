@@ -46,9 +46,10 @@ def carried_intervals(decks: list[Any], well: Polygon, p0: Point2,
         meet = intersection(deck, just_inside)
         if meet.is_empty or meet.area < _INSET_M ** 2:
             continue
-        stations = [edge.project(Point(xy)) for g in getattr(meet, "geoms", (meet,))
-                    if isinstance(g, Polygon) for xy in g.exterior.coords]
-        out.append((min(stations), max(stations)))
+        for part in getattr(meet, "geoms", (meet,)):
+            if isinstance(part, Polygon):  # one per contact: a notch between two stays open
+                stations = [edge.project(Point(xy)) for xy in part.exterior.coords]
+                out.append((min(stations), max(stations)))
     return out
 
 
