@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from shapely.geometry import LineString, Polygon
 
-from typehaus.model.stair_spiral import SpiralSpec
+from typehaus.model.stair_spiral import SpiralDetail, SpiralSpec
 from typehaus.quantities import inch
 from typehaus.resolve.geometry import circle_outline
 from typehaus.resolve.overlay import difference
@@ -36,6 +36,8 @@ class ResolvedSpiralRail:
     baluster_diameter_m: float
     ends: str | None
     platform_sides: tuple[str, ...]
+    platform_baluster_gap_m: float | None = None
+    guard_ties: tuple[Point2, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -57,6 +59,8 @@ class ResolvedSpiral:
     published_width_m: float
     rail: ResolvedSpiralRail | None
     product_ref: str | None
+    detail: SpiralDetail = SpiralDetail()  # drawn shapes only; no check reads it
+    cover_thickness_m: float = 0.0
 
     @property
     def inner_radius_m(self) -> float:
@@ -157,9 +161,13 @@ def resolve_spiral(spec: SpiralSpec, turn_direction: str, width_m: float,
         rail=ResolvedSpiralRail(
             rail.height.meters, rail.platform_height.meters, rail.diameter.meters,
             rail.baluster_gap.meters if rail.baluster_gap is not None else None,
-            rail.baluster_diameter.meters, rail.ends, rail.platform_sides)
+            rail.baluster_diameter.meters, rail.ends, rail.platform_sides,
+            rail.platform_baluster_gap.meters if rail.platform_baluster_gap is not None else None,
+            tuple(point.xy_m for point in rail.guard_ties))
         if rail is not None else None,
-        product_ref=spec.product_ref)
+        product_ref=spec.product_ref, detail=spec.detail or SpiralDetail(),
+        cover_thickness_m=(spec.cover_thickness.meters
+                           if spec.cover_thickness is not None else 0.0))
 
 
 #: R311.7.10.1's headroom, in place of R311.7.2's 6'-8".

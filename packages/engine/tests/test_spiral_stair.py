@@ -25,6 +25,7 @@ from typehaus.model import (
     JoistReinforcement,
     JoistSpec,
     Railing,
+    SpiralDetail,
     SpiralRailSpec,
     SpiralSpec,
     Stair,
@@ -144,6 +145,78 @@ def test_refusals():
     assert _errors(_plan(_spec(center=pt(inch(190), inch(72))))) == ["integrity.stair_opening"]
     assert _errors(_plan(stringer_spacing=inch(12))) == ["integrity.stair_spiral"]
     assert _errors(_plan(layout="straight")) == ["integrity.stair_layout"]
+
+
+@pytest.mark.parametrize("field", [
+    {"tread_depth": inch(11)}, {"nosing_depth": inch(0.5)}, {"winder_count": 2},
+    {"carriage": "notched"}, {"bearing_refs": ("W-0",)}])
+def test_a_kit_refuses_a_site_built_part(field):
+    assert _errors(_plan(**field)) == ["integrity.stair_spiral"]
+
+
+DETAIL = SpiralDetail(
+    hub_diameter=inch(4), hub_height=inch(8.5), bottom_hub_height=inch(5.75),
+    spacer_diameter=inch(3.875), flange_depth=inch(4.75), sheet_thickness=inch(0.1875),
+    base_plate_diameter=inch(8), base_collar_diameter=inch(4), base_collar_height=inch(2),
+    baluster_foot_diameter=inch(3.5), column_cap_height=inch(0.375),
+    handrail_overrun=inch(3), guard_post=inch(1.25), guard_bottom_gap=inch(3.5))
+
+
+def _detailed(quadrant="nw", **fields) -> SpiralSpec:
+    return _spec(quadrant=quadrant, detail=DETAIL, cover_material="epdm",
+                 cover_thickness=inch(0.125), **fields)
+
+
+def _kit(model):
+    return [s for s in model.solids if s.category.startswith("spiral_stair")]
+
+
+@pytest.mark.parametrize(("turn", "quadrant", "side"), [
+    ("right", "nw", "east"), ("left", "nw", "south"), ("right", "se", "west"),
+    ("left", "ne", "west"), ("right", "sw", "north")])
+def test_the_detailed_kit_is_closed_steel_in_any_hand(turn, quadrant, side):
+    from collections import Counter
+
+    from typehaus.resolve.geometry_ir import signed_volume
+
+    rail = SpiralRailSpec(baluster_gap=inch(3.9), platform_sides=(side,))
+    model, _ = resolve(_plan(_detailed(quadrant, rail=rail), turn_direction=turn))
+    assert model.stairs[0].spiral.arrival_side() != side
+    kit = _kit(model)
+    assert {s.uid.removeprefix("STSPIRAL01-") for s in kit} >= {
+        "column", "base-plate", "hubs", "platform", "handrail", "balusters",
+        "baluster-foot", f"platform-rail-{side}"}
+    for solid in kit:
+        if (mesh := solid.body_mesh) is None:
+            continue
+        at = [tuple(round(v, 7) for v in p) for p in mesh.positions]
+        edges = Counter((at[t[i]], at[t[i - 2]]) for t in mesh.triangles for i in range(3))
+        assert all(edges[b, a] == n for (a, b), n in edges.items()), solid.uid
+        assert signed_volume(mesh.positions, mesh.triangles) > 0, solid.uid
+
+
+def test_detail_moves_no_finding_and_no_walking_surface(ctx):
+    fine = check_context(plan=_plan(_detailed()))
+    helix = [next(s for s in _kit(c.model) if s.category == "spiral_stair_rail").sweep.path
+             for c in (ctx, fine)]
+    assert helix[0] == helix[1]
+    for rule in (RULE, BEARING, "code.R312_1_guard"):
+        assert [(f.result, f.message) for f in _found(fine, rule)] == [
+            (f.result, f.message) for f in _found(ctx, rule)]
+    (stair,) = fine.model.stairs
+    assert len(stair.finish_parts) == 12
+    tread = max(stair.members, key=lambda m: m.z1_m)
+    assert tread.z1_m + stair.finish_thickness_m == pytest.approx(11 * stair.riser_height_m)
+
+
+def test_a_guard_tie_reaches_no_further_than_a_sphere():
+    def rail(x):
+        return SpiralRailSpec(baluster_gap=inch(3.9), platform_sides=("east",),
+                              guard_ties=(pt(inch(x), inch(CY)),))
+
+    model, _ = resolve(_plan(_detailed(rail=rail(CX - 32))))
+    assert any(s.uid.endswith("guard-tie-0") for s in _kit(model))
+    assert _errors(_plan(_detailed(rail=rail(CX - 36)))) == ["integrity.stair_spiral"]
 
 
 def test_the_kit_bills_once_and_whole(ctx):

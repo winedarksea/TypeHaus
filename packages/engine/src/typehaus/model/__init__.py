@@ -296,7 +296,7 @@ from typehaus.model.spatial import (
     WallLiningException,
 )
 from typehaus.model.srw_chart import SrwChartSection, SrwDrain
-from typehaus.model.stair_spiral import SpiralRailSpec, SpiralSpec
+from typehaus.model.stair_spiral import SpiralDetail, SpiralRailSpec, SpiralSpec
 from typehaus.model.stair_winders import WinderFramingSpec, WinderTurnSpec
 from typehaus.model.stormwater import AreaDrain
 from typehaus.model.structure import (
@@ -461,6 +461,7 @@ __all__ = [
     "ExteriorDoorSillDesign", "ExteriorDoorCatalogInstallation", "DoorCatalogDimensions",
     "ApproachBearing", "PlyFastening", "FillerBlock", "SillCourseFastening",
     "WinderTurnSpec", "WinderFramingSpec", "SpiralSpec", "SpiralRailSpec",
+    "SpiralDetail",
     "ReinforcementSpec",
     "BarSpec",
     "HookConfinement",
