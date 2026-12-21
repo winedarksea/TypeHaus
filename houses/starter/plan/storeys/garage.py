@@ -156,25 +156,26 @@ ROOFS = [
          )),
 ]
 
-# Each eave falls east to a 3x4 leader at its corner, 6" in from the gable; each lets go on
-# grade through a 6' extension away from the frost wall.
+# Each eave falls east to a 3x4 leader at its corner, 6" in from the gable; each turns
+# out into a 6' extension of the same 3x4 along grade, away from the frost wall. Tops are the
+# trough floor (+6'-0"), read off the build.
 DOWNSPOUTS = [
-    Downspout(uid="RQW8EN72GG", tag="DS-G-SE", position=pt(inch(714), inch(44.7)), outlet=pt(inch(714), inch(21.2)),
-              top_elevation=inch(70), bottom_elevation=inch(-24),
+    Downspout(uid="RQW8EN72GG", tag="DS-G-SE", position=pt(inch(714), inch(44.7)), outlet=pt(inch(714), inch(33.5)),
+              top_elevation=inch(72.1), bottom_elevation=inch(-14),
               section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
               gutter_ref="RF-GARAGE", discharge_ref="daylight",
               extension=DischargeExtension(
                   path=(pt(inch(714), inch(44.7)), pt(inch(786), inch(44.7))),
-                  diameter=inch(4), material="aluminum-coil-prefinished",
-                  inlet_invert=inch(-24), outlet_invert=inch(-27.5))),
-    Downspout(uid="1GH6RAJS8X", tag="DS-G-NE", position=pt(inch(714), inch(315.3)), outlet=pt(inch(714), inch(338.8)),
-              top_elevation=inch(70), bottom_elevation=inch(-24),
+                  material="aluminum-coil-prefinished",
+                  inlet_invert=inch(-21), outlet_invert=inch(-24))),
+    Downspout(uid="1GH6RAJS8X", tag="DS-G-NE", position=pt(inch(714), inch(315.3)), outlet=pt(inch(714), inch(326.5)),
+              top_elevation=inch(72.1), bottom_elevation=inch(-14),
               section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
               gutter_ref="RF-GARAGE", discharge_ref="daylight",
               extension=DischargeExtension(
                   path=(pt(inch(714), inch(315.3)), pt(inch(714), inch(387.3))),
-                  diameter=inch(4), material="aluminum-coil-prefinished",
-                  inlet_invert=inch(-24), outlet_invert=inch(-27.5))),
+                  material="aluminum-coil-prefinished",
+                  inlet_invert=inch(-21), outlet_invert=inch(-24))),
 ]
 
 # Not asked by R314/R315 (an attached garage takes no smoke alarm); the template's standard

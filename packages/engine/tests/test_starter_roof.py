@@ -74,3 +74,21 @@ def test_low_slope_without_a_standard_is_unknown(ctx, monkeypatch) -> None:
     monkeypatch.setattr(roofing_checks, "_rise", lambda resolved: 3.0)
     findings = roofing_checks.shingle_slope(ctx)
     assert findings and {f.result for f in findings} == {Result.UNKNOWN}
+
+
+def test_every_leader_hangs_from_its_trough_and_lets_go_on_grade(ctx) -> None:
+    """The tops are authored numbers; the troughs move with the roof."""
+    grade = ctx.plan.project.site.grade.meters
+    leaders = [s for s in ctx.model.solids if s.category == "downspout"]
+    assert {s.tag for s in leaders} == {"DS-SW", "DS-NW", "DS-G-SE", "DS-G-NE"}
+    for leader in leaders:
+        x, y, top = leader.sweep.path[0]
+        roof = next(r for r in ctx.model.roofs
+                    if r.tag == ("RF-GARAGE" if "-G-" in leader.tag else "RF-MAIN"))
+        floor = min((m for m in roof.members if m.child_key.endswith("gutter-bottom")),
+                    key=lambda m: abs(m.p0[1] - y))
+        assert floor.z0_m - 0.002 <= top <= floor.z1_m, leader.tag
+        assert abs(floor.p0[1] - y) < 0.02 and floor.p0[0] < x < floor.p1[0], leader.tag
+        foot = next(s for s in ctx.model.solids if s.tag == f"{leader.tag}-EXT")
+        assert foot.sweep.path[0] == pytest.approx(leader.sweep.path[-1]), leader.tag
+        assert foot.z0_m >= grade - 0.001, leader.tag

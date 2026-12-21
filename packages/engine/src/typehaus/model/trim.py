@@ -96,14 +96,17 @@ class Gutter(_EdgeRun):
 
 
 class DischargeExtension(HausModel):
-    """Solid pipe carrying a leader's water away underground, foot to outlet.
+    """The run carrying a leader's water away from its foot to an outlet.
+
+    With a ``diameter`` it is a buried round pipe; without one it is the leader's own section
+    turned out at a foot elbow and laid on grade.
 
     ``path`` starts at the leader and ends at the outlet (a pop-up emitter in the basin).
     Inverts are absolute; the pipe falls from ``inlet_invert`` to ``outlet_invert``.
     """
 
     path: tuple[Point2D, ...]
-    diameter: Length
+    diameter: Length | None = None
     material: str = "pvc-sdr35"
     inlet_invert: Length
     outlet_invert: Length
@@ -144,7 +147,7 @@ class Downspout(Element):
     # Where the leader lets go: a ``RainGarden``/``Drywell`` tag or "daylight". Unset keeps
     # the leader out of the drainage network (a splash block is not a connection).
     discharge_ref: str | None = None
-    # The buried pipe from the leader's foot to that receiver.
+    # The run from the leader's foot to that receiver, buried or on grade.
     extension: DischargeExtension | None = None
 
     @model_validator(mode="after")
@@ -158,6 +161,12 @@ class Downspout(Element):
         if self.section is not None:
             return self.section[0].meters / 2.0, self.section[1].meters / 2.0
         return self.diameter.meters / 2.0, self.diameter.meters / 2.0
+
+    def extension_size_m(self) -> float:
+        """The extension's nominal size: its pipe, else the leader's own larger side."""
+        if self.extension is not None and self.extension.diameter is not None:
+            return self.extension.diameter.meters
+        return 2.0 * max(self.half_extents_m())
 
     def flow_area_sq_in(self) -> float:
         """The leader's open area, which sizes it (Metal Sales PGI-18)."""

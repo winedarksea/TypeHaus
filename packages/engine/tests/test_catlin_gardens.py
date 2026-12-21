@@ -164,16 +164,26 @@ def test_the_east_garage_leader_drops_clear_of_both_walks(catlin_model_ro) -> No
     """TR-G-LEADER-E goosenecks from the trough to the garage north wall, so its drop stands
     in walk A's 12" edge band and out of the A-to-B turn (plan/storeys/garage.py)."""
     landscape_walk = catlin_params("landscape_walk")
-    from shapely.geometry import Polygon, box
+    from shapely.geometry import LineString, Point, box
 
-    drop = Polygon(next(s for s in catlin_model_ro.solids
-                        if s.tag == "TR-G-LEADER-E").outline)
+    leader = next(s for s in catlin_model_ro.solids if s.tag == "TR-G-LEADER-E")
+    _top, knee, heel, foot = leader.sweep.path
+    radius = max(u for u, _v in leader.sweep.profile)
+    drop = Point(foot[:2]).buffer(radius)
     x0, y0 = landscape_walk.B_X0, landscape_walk.A[0][1]
     lane_b = box(x0 * 0.3048, 40 * 0.3048, (x0 + 3.0) * 0.3048, y0 * 0.3048 + 1.0)
     lane_a = box(24 * 0.3048, (y0 + 28 / 12) * 0.3048, x0 * 0.3048 + 1.0, (y0 + 64 / 12) * 0.3048)
     assert not drop.intersects(lane_b) and not drop.intersects(lane_a)
     face_y = 67.2917 * 0.3048                 # W-G-N's cladding face
     assert 1.5 <= (drop.bounds[1] - face_y) / 0.0254 <= 3.0, "hung 2in off the wall"
+    # The rake back to the wall passes over the walks at better than 6'-8".
+    rake = LineString([knee, heel])
+    walk = max(s.z1_m for s in catlin_model_ro.solids if s.tag in ("SL-WK-A", "SL-WK-B"))
+    for lane in (lane_a, lane_b):
+        over = rake.intersection(lane.buffer(radius))
+        if not over.is_empty:
+            low = min(z for _x, _y, z in over.coords) - radius * 2 ** 0.5
+            assert (low - walk) / 0.0254 >= 80.0
 
 
 def test_planting_counts(catlin_model_ro) -> None:

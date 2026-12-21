@@ -120,23 +120,24 @@ STAIRS_GARAGE = [
 # RF-MAIN's two 38' eaves fall one way, west, to a 3x4 leader at each west corner: 570 sf of
 # plan per eave against ~720 sf a 12 in2 leader clears at 8 in/hr (§15). The leaders stand
 # 10'-8" and more from either stoop, and the dormer's valleys shed onto the main slope, so
-# nothing pours onto a landing. Each lets go on grade through a 6' extension, its outlet
-# 6' clear of the foundation. Tops are the trough floor (+16'-9.6"), read off the build.
+# nothing pours onto a landing. Each turns out into a 6' extension of the same 3x4,
+# falling 1/2"/ft along grade, its outlet 6' clear of the foundation. Tops are the
+# trough floor (+16'-9.6"), read off the build.
 DOWNSPOUTS = [
     Downspout(uid="WFS8GSSCXZ", tag="DS-SW", position=pt(inch(6), inch(-3.3)), outlet=pt(inch(6), inch(-26.8)),
-              top_elevation=inch(201.6), bottom_elevation=inch(-24),
+              top_elevation=inch(201.6), bottom_elevation=inch(-14),
               section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
               gutter_ref="RF-MAIN", discharge_ref="daylight",
               extension=DischargeExtension(
                   path=(pt(inch(6), inch(-3.3)), pt(inch(6), inch(-75.3))),
-                  diameter=inch(4), material="aluminum-coil-prefinished",
-                  inlet_invert=inch(-24), outlet_invert=inch(-27.5))),
+                  material="aluminum-coil-prefinished",
+                  inlet_invert=inch(-21), outlet_invert=inch(-24))),
     Downspout(uid="P20CB96D10", tag="DS-NW", position=pt(inch(6), inch(315.3)), outlet=pt(inch(6), inch(338.8)),
-              top_elevation=inch(201.6), bottom_elevation=inch(-24),
+              top_elevation=inch(201.6), bottom_elevation=inch(-14),
               section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
               gutter_ref="RF-MAIN", discharge_ref="daylight",
               extension=DischargeExtension(
                   path=(pt(inch(6), inch(315.3)), pt(inch(6), inch(387.3))),
-                  diameter=inch(4), material="aluminum-coil-prefinished",
-                  inlet_invert=inch(-24), outlet_invert=inch(-27.5))),
+                  material="aluminum-coil-prefinished",
+                  inlet_invert=inch(-21), outlet_invert=inch(-24))),
 ]

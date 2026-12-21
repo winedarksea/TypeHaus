@@ -99,11 +99,11 @@ def drainage_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
                              tag=element.tag, length_m=leader_length_m(element))
                 if element.extension is not None:
                     ext = element.extension
-                    # The buried run plus the riser from the leader's foot down to its inlet.
+                    # The run plus the riser from the leader's foot down to its inlet.
                     run = _path_length_m([p.xy_m for p in ext.path])
                     drop = max(element.bottom_elevation.meters - ext.inlet_invert.meters, 0.0)
                     rows.add("leader_extension", ext.material,
-                             ext.diameter.meters / M_PER_IN, tag=element.tag,
+                             element.extension_size_m() / M_PER_IN, tag=element.tag,
                              length_m=run + drop)
             elif isinstance(element, FrenchDrain):
                 length = _path_length_m([p.xy_m for p in element.path])

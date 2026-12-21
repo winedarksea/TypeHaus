@@ -10,6 +10,7 @@ that module is envelope trim and hardware; a trench across the yard is neither.
 from __future__ import annotations
 
 import dataclasses
+import math
 
 from typehaus.findings import Finding, element_error
 from typehaus.model.landscape import RainGarden
@@ -17,6 +18,7 @@ from typehaus.model.stormwater import AreaDrain
 from typehaus.model.structure import Drywell, FrenchDrain
 from typehaus.model.trim import Downspout
 from typehaus.resolve.area_drain_geometry import basin_mesh, riser_geometry
+from typehaus.resolve.edge_runs import leader_profile
 from typehaus.resolve.french_drain_geometry import french_drain_solids
 from typehaus.resolve.geometry import circle_outline, rect_between
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, SolidSweep
@@ -24,7 +26,13 @@ from typehaus.resolve.overlay import difference, union_all
 from typehaus.resolve.rain_garden import floor_z_m
 from typehaus.resolve.round_solids import PIPE_FACETS
 from typehaus.resolve.solid_categories import in_slab_family
-from typehaus.resolve.sweep import clean_path, round_profile, sweep_plan_silhouette, sweep_z_extent
+from typehaus.resolve.sweep import (
+    carried_up,
+    clean_path,
+    round_profile,
+    sweep_plan_silhouette,
+    sweep_z_extent,
+)
 
 #: Overlap a basin may leave outside its slab and still count as inside it: grid noise.
 _BASIN_SLACK_M2 = 1e-8
@@ -151,6 +159,9 @@ def _resolve_leader_extension(model: ResolvedModel, el: Downspout, storey: str) 
     path = [point.xy_m for point in ext.path]
     if len(path) < 2:
         return
+    if ext.diameter is None:
+        _resolve_surface_extension(model, el, storey, path)
+        return
     diameter = ext.diameter.meters
     inverts = _segment_inverts(path, ext.inlet_invert.meters, ext.outlet_invert.meters)
     # The authored elevations are pipe inverts. Sweeps are centred, so lift each vertex
@@ -177,6 +188,38 @@ def _resolve_leader_extension(model: ResolvedModel, el: Downspout, storey: str) 
                      (x - half, y + half)],
             z0_m=ext.inlet_invert.meters, z1_m=el.bottom_elevation.meters,
             material=ext.material))
+
+
+def _resolve_surface_extension(model: ResolvedModel, el: Downspout, storey: str,
+                               path: list[tuple[float, float]]) -> None:
+    """The leader's own section turned out through a 45-degree foot and laid on grade.
+
+    It stays on the leader's storey: it is above ground and comes off with the leader.
+    """
+    ext = el.extension
+    assert ext is not None
+    (x0, y0), (x1, y1) = path[:2]
+    first = math.dist(path[0], path[1])
+    if first <= 0.0:
+        return
+    ux, uy = (x1 - x0) / first, (y1 - y0) / first
+    profile = leader_profile(el, (ux, uy))
+    half = max(v for _u, v in profile)
+    inverts = _segment_inverts(path, ext.inlet_invert.meters, ext.outlet_invert.meters)
+    level = [(x, y, invert + half) for (x, y), invert in zip(path, inverts, strict=True)]
+    # The foot's two half-turns, one section deep, inside the drop above the invert.
+    turn = min(2.0 * half, first / 2.0,
+               max(el.bottom_elevation.meters - level[0][2], 0.0))
+    t = turn / first
+    heel = (x0 + ux * turn, y0 + uy * turn, level[0][2] + (level[1][2] - level[0][2]) * t)
+    points = clean_path([(x0, y0, el.bottom_elevation.meters),
+                         (x0, y0, level[0][2] + turn), heel, *level[1:]])
+    sweep = SolidSweep(path=points, profile=profile, vertical_up=carried_up(points))
+    z0, z1 = sweep_z_extent(sweep)
+    model.solids.append(ResolvedSolid(
+        uid=f"{el.uid}-EXT", tag=f"{el.tag}-EXT", storey=storey,
+        category="leader_extension", outline=sweep_plan_silhouette(sweep),
+        z0_m=z0, z1_m=z1, material=ext.material, sweep=sweep))
 
 
 def _lowest_building_storey(model: ResolvedModel, storey: str) -> str:
@@ -209,8 +252,6 @@ def _segment_inverts(path, start_m: float, end_m: float | None) -> list[float]:
     not lose half its fall in the first two feet. ``None`` at the far end is a level run and
     returns the start invert throughout.
     """
-    import math
-
     if end_m is None or len(path) < 2:
         return [start_m] * len(path)
     spans = [math.dist(a, b) for a, b in zip(path[:-1], path[1:], strict=True)]

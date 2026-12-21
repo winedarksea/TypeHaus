@@ -12,8 +12,14 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import circle_outline, rect_between
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.gutter_formed import resolve_formed_gutter
-from typehaus.resolve.model import ResolvedModel, ResolvedSolid
+from typehaus.resolve.model import ResolvedModel, ResolvedSolid, SolidSweep
 from typehaus.resolve.round_solids import PIPE_FACETS as _PIPE_FACETS
+from typehaus.resolve.sweep import (
+    carried_up,
+    rect_profile,
+    round_profile,
+    sweep_plan_silhouette,
+)
 from typehaus.resolve.trim_bands import drip_edge_bands, open_channel_bands
 
 # Trim ``TrimKind`` values collapse onto a small render/IFC category set.
@@ -136,35 +142,51 @@ def _resolve_banded_run(model: ResolvedModel, el, storey: str, path, category: s
             ))
 
 
-def resolve_downspout(model: ResolvedModel, el, storey: str) -> None:
-    """The leader as a prism from the gutter outlet down to its discharge.
+#: The gooseneck's straight stub under the trough floor, before its first elbow.
+_OUTLET_STUB_M = 2.0 * M_PER_IN
 
-    A round one is faceted exactly like the vent riser (``accessories._resolve_vent``) so the
-    two read as the same kind of round metal on the elevation; a rectangular one is its box.
+
+def leader_profile(el, direction: tuple[float, float]):
+    """The leader's section in the sweep frame of a run heading ``direction`` in plan."""
+    hx, hy = el.half_extents_m()
+    if el.section is None:
+        return round_profile(hx, _PIPE_FACETS)
+    ux, uy = abs(direction[0]), abs(direction[1])
+    return rect_profile(2.0 * (uy * hx + ux * hy), 2.0 * (ux * hx + uy * hy))
+
+
+def resolve_downspout(model: ResolvedModel, el, storey: str) -> None:
+    """The leader from the gutter outlet down to its discharge.
+
+    A plumb one is a prism, faceted like the vent riser (``accessories._resolve_vent``) or
+    its box. One whose outlet is off the drop is swept as one run: a stub, a 45-degree rake
+    back to the wall (steeper if the drop is short), and the drop.
     """
     z0, z1 = el.bottom_elevation.meters, el.top_elevation.meters
     if z1 - z0 <= 0.0:
         return
     hx, hy = el.half_extents_m()
     (cx, cy) = el.position.xy_m
+    outlet = el.outlet.xy_m if el.outlet is not None else (cx, cy)
+    offset = math.dist(outlet, (cx, cy))
+    # A drop too short for elbows, or an offset inside one leader depth, stays plumb.
+    if offset > _OUTLET_STUB_M and z1 - z0 > 4.0 * _OUTLET_STUB_M:
+        rake = min(offset, z1 - z0 - 2.0 * _OUTLET_STUB_M)
+        knee = z1 - _OUTLET_STUB_M
+        path = ((*outlet, z1), (*outlet, knee), (cx, cy, knee - rake), (cx, cy, z0))
+        direction = ((cx - outlet[0]) / offset, (cy - outlet[1]) / offset)
+        sweep = SolidSweep(path=path, profile=leader_profile(el, direction),
+                           vertical_up=carried_up(path))
+        model.solids.append(ResolvedSolid(
+            uid=f"{el.uid}-00", tag=el.tag, storey=storey, category="downspout",
+            outline=sweep_plan_silhouette(sweep), z0_m=z0, z1_m=z1, material=el.material,
+            sweep=sweep))
+        return
     outline = (circle_outline((cx, cy), hx, _PIPE_FACETS) if el.section is None else
                ((cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy)))
     model.solids.append(ResolvedSolid(
         uid=f"{el.uid}-00", tag=el.tag, storey=storey, category="downspout",
         outline=outline, z0_m=z0, z1_m=z1, material=el.material))
-    # The gooseneck: one leader depth under the trough floor, outlet to drop, run past both
-    # centres by a half-width so it covers the two elbows.
-    if el.outlet is not None and el.outlet.xy_m != el.position.xy_m:
-        a, b = el.outlet.xy_m, el.position.xy_m
-        length = math.dist(a, b)
-        ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
-        half = abs(uy) * hx + abs(ux) * hy   # across the offset run
-        reach = abs(ux) * hx + abs(uy) * hy  # along it
-        model.solids.append(ResolvedSolid(
-            uid=f"{el.uid}-01", tag=f"{el.tag}-OFFSET", storey=storey, category="downspout",
-            outline=rect_between((a[0] - ux * reach, a[1] - uy * reach),
-                                 (b[0] + ux * reach, b[1] + uy * reach), -half, half),
-            z0_m=z1 - 2.0 * half, z1_m=z1, material=el.material))
 
 
 def _cross_span(half: float, offset: float, band_t: float,

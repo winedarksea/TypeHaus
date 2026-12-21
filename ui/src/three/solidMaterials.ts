@@ -64,6 +64,9 @@ const METALLIC_SOLID_CATEGORIES = new Set([
   "bug_screen",
 ]);
 
+// In a coil that states its colour these are paint, so a leader matches its gutter member.
+const COIL_CATEGORIES: ReadonlySet<string> = new Set(["gutter", "downspout"]);
+
 // A closure strip filed with the trim it seals is not metal.
 const RUBBER_MATERIALS: ReadonlySet<string> = new Set(["epdm", "rubber"]);
 
@@ -149,7 +152,9 @@ export function createSolidMaterial(
     return createProfiledMetalSkinMaterial(mode, solidColor(solid, catalog, palette),
       metalDepthTier("cladding_trim", solid.under_skin)!);
   }
-  const metallic = !RUBBER_MATERIALS.has(solid.material ?? "") && METALLIC_SOLID_CATEGORIES.has(solid.category);
+  const painted = COIL_CATEGORIES.has(solid.category)
+    && statesOwnColor(solid.material, catalog?.materials);
+  const metallic = !painted && !RUBBER_MATERIALS.has(solid.material ?? "") && METALLIC_SOLID_CATEGORIES.has(solid.category);
   const opacity = solidOpacity(solid, catalog);
   const translucent = opacity < 1;
   const backfill = BACKFILL_CATEGORIES.has(solid.category);
