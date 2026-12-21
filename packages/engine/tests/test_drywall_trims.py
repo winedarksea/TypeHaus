@@ -178,3 +178,20 @@ def test_a_pass_through_off_the_floor_returns_across_its_sill(catlin_model_ro):
     assert all(w.bead_length_m / _IN == pytest.approx(107.24, abs=0.01) for w in wraps)
     sills = [s for s in model.solids if s.tag.endswith("-sill") and s.host_ref == "D-S-STUDY2"]
     assert len(sills) == 4  # board and paint, each face
+
+
+def test_a_house_with_no_standard_still_wraps_its_passages_and_wall_ends(starter_dir):
+    from typehaus.model.drywall import DEFAULT_DRYWALL_STANDARD, DrywallStandard
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    plan = load_plan(starter_dir).plan
+    assert not [el for el in plan.all_elements() if isinstance(el, DrywallStandard)]
+    # The default's beads are all catalog rows.
+    assert set(DEFAULT_DRYWALL_STANDARD.material_refs()) <= {m.tag for m in plan.library.materials}
+    model, _findings = resolve(plan)
+    passages = {o.tag for o in model.openings if o.is_leafless_through}
+    faces = [(w.opening, w.jambs, w.head) for w in model.passage_wraps]
+    assert passages and sorted(faces) == sorted((tag, 2, True) for tag in passages for _ in "ab")
+    # The free ends either side of the main stair's foot.
+    assert {"N-C4", "N-ST2"} <= {end.node for end in model.wall_ends}

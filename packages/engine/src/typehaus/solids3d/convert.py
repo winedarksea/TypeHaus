@@ -27,6 +27,8 @@ from typehaus.resolve.geometry_ir import (
 )
 from typehaus.solids3d import require_manifold3d
 
+#: The draped earth's skin: a surface has no depth, this only closes the mesh.
+SKIN_M = 0.005
 Vec3 = tuple[float, float, float]
 
 
@@ -58,6 +60,29 @@ def to_manifold(solid: GSolid):
 def element_manifold(element: ElementGeometry):
     """Every solid of every part of one element, unioned."""
     return union(to_manifold(solid) for part in element.parts for solid in part.solids)
+
+
+def element_solids(element: ElementGeometry) -> list:
+    """Each solid of an element as a ``Manifold``. The draped earth sheet is an open surface
+    by design (``site_surface.earth_sheet_mesh``); here it is closed as a thin skin, so its
+    winding and tears are still checked. The overlap audit leaves it out."""
+    if element.kind == "earth":
+        return [thick_sheet(solid) if isinstance(solid, GMesh) else to_manifold(solid)
+                for part in element.parts for solid in part.solids]
+    return [to_manifold(solid) for part in element.parts for solid in part.solids]
+
+
+def thick_sheet(sheet: GMesh, thickness_m: float = SKIN_M):
+    """An open surface wound up, closed by a bottom copy and a wall on every boundary edge."""
+    count = len(sheet.positions)
+    positions = [*sheet.positions, *((x, y, z - thickness_m) for x, y, z in sheet.positions)]
+    triangles = list(sheet.triangles)
+    triangles += [(count + a, count + c, count + b) for a, b, c in sheet.triangles]
+    edges = {(a, b) for a, b, c in sheet.triangles for a, b in ((a, b), (b, c), (c, a))}
+    for a, b in sorted(edges):
+        if (b, a) not in edges:
+            triangles += [(a, count + a, count + b), (a, count + b, b)]
+    return mesh_manifold(positions, triangles)
 
 
 def union(manifolds: Iterable):

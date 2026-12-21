@@ -150,7 +150,7 @@ SLEEVES_LAUNDRY = [
 ]
 
 
-# --- HPWH condensate (basement-relative) ------------------------------------------------
+# --- HPWH, furnace and coil condensate (basement-relative) ----------------------------------------
 # MN 4714.0814 indirect waste, never the radon sump: 3/4" PVC from the heater's port down to
 # a condensate pump on the slab (Little Giant VCMA-15ULS class, on the heater's room
 # receptacle), whose 1/2" line rises into FS-MAIN, falls 1/4"/ft through the joist webs to
@@ -166,4 +166,17 @@ CONDENSATE_BASEMENT = [
             diameter=inch(0.5), material="pvc",
             elevations=(inch(10), inch(102.875), inch(101.595), inch(100.345), inch(149.525),
                         inch(149.375))),
+    # Furnace: from its own factory trap, out the west panel, past the return box to the pump.
+    PipeRun(uid="9377HCBH25", tag="PR-B-FURN-COND", system=PipeSystem.DRAIN, sanitary=False,
+            path=(pt(inch(183), inch(52)), pt(inch(180.75), inch(52)), pt(inch(180.75), inch(53.5)),
+                  pt(inch(143), inch(53.5)), pt(inch(143), inch(57))),
+            diameter=inch(0.75), material="pvc",
+            elevations=(inch(9.5), inch(9.45), inch(9.4), inch(8.6), inch(8.5))),
+    # Coil: over the furnace top and down onto the furnace's line (IOG-2029A p.19 allows a
+    # common drain). Its trap and open tee, no higher than the collector box, are field parts.
+    PipeRun(uid="F9WB6Q3VP8", tag="PR-B-COIL-COND", system=PipeSystem.DRAIN, sanitary=False,
+            path=(pt(inch(195), inch(50.5)), pt(inch(195), inch(52)), pt(inch(180.75), inch(52)),
+                  pt(inch(180.75), inch(52))),
+            diameter=inch(0.75), material="pvc",
+            elevations=(inch(36.625), inch(36.55), inch(36.2), inch(9.45))),
 ]

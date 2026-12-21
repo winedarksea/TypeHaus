@@ -1,7 +1,7 @@
 """A leafless through opening's return strips by installed area, as window returns bill theirs.
 
 The wall's own finish rows stop at the rough opening; the beads bill in ``drywall_trims``
-(→ resolve/drywall_passage_wraps.py). Like the beads, nothing bills without a DrywallStandard.
+(→ resolve/drywall_passage_wraps.py). A rejected DrywallStandard bills nothing.
 """
 
 from collections import defaultdict

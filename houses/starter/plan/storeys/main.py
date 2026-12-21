@@ -133,8 +133,9 @@ WALLS = [
     # --- x=20'-6": entry | dining (the washer box), gallery | dining ---------------------
     Wall(uid="ED1W6K9A14", tag="W-125", start_node="N-S2", end_node="N-EN2", assembly="INT_2X6_PLUMBING",
          structural_role=StructuralRole.NONBEARING),
+    # Its dining face is flush with W-125's 2x6; the 2" step falls behind W-130's end.
     Wall(uid="9KQ4Q731B7", tag="W-126", start_node="N-EN2", end_node="N-C2", assembly="INT_2X4_PARTITION",
-         structural_role=StructuralRole.NONBEARING),
+         alignment=face("stud-ext", offset=inch(-2.75)), structural_role=StructuralRole.NONBEARING),
     # --- the entry's north wall ----------------------------------------------------------
     Wall(uid="KK7FFFEFQF", tag="W-130", start_node="N-EN1", end_node="N-EN2", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),

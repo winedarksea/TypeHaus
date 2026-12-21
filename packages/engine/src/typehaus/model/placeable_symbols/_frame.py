@@ -140,6 +140,9 @@ PART_COLORS: dict[str, tuple[float, float, float, float]] = {
     "eg4-status-green": (0.02, 0.80, 0.005, 1.0),
     "laundry-black-steel": (0.12, 0.13, 0.14, 1.0),
     "proterra-jacket": (0.47, 0.48, 0.46, 1.0),
+    # Goodman furnace and coil: painted cabinet, and the dark reveal between its doors.
+    "furnace-cabinet": (0.80, 0.79, 0.74, 1.0),
+    "furnace-seam": (0.16, 0.16, 0.17, 1.0),
     "proterra-badge": (0.65, 0.015, 0.025, 1.0),
     # Recessed joins in painted furniture. The shade is light enough to read as a real
     # contact shadow at a narrow seam, without turning white drawer gaps into dark graphic

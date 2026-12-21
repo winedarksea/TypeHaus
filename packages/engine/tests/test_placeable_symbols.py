@@ -164,6 +164,11 @@ def test_parts_stay_inside_the_declared_box_and_name_a_real_colour(
         # riser. Side fittings (including T&P) project beyond that nominal cylinder.
         side_projection = width * 3.5 / 24.25
         projection = depth * 3.5 / 24.25
+    if symbol in {"goodman-gm9s96-upflow", "goodman-capta-coil"}:
+        # Side fittings (gas, flue, intake, drain, lines) stand 1 1/4 in. off the cabinet;
+        # the coil's condensate stub reaches 1 in. past its front.
+        side_projection = width * 1.25 / 17.5
+        projection = depth * 1.0 / (21 if "coil" in symbol else 28.75)
     if symbol == "gree-flexx-ultra-24-outdoor":
         # Gree's B dimension includes feet; catalog depth is its cabinet F dimension.
         projection = depth * (16.8125 - 14.5625) / 2 / 14.5625

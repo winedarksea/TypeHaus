@@ -337,6 +337,10 @@ def equipment_support(ctx: CheckContext) -> list[Finding]:
             continue
         seats = _seats(ctx, carriers, z0)
         seats += _installation_seats(ctx, carriers, obj, products.get(obj.type_ref))
+        # Seated on the machine it names but wider than it (a coil one size over its furnace).
+        if (host is not None and host.tag != obj.tag and body_prism(host) is not None
+                and abs(z0 - host.body_z1_m) <= _SEAT_TOL_M):
+            seats.append(Polygon(host.footprint))
         body = Polygon(obj.footprint)
         centre = body.centroid
         carried = sum(1 for q in _quadrants(body)

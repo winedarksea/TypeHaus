@@ -46,8 +46,8 @@ class ShadowGapProfile(HausModel):
 class DrywallStandard(Element):
     """The house's drywall accessories, one material per edge kind (decision #103).
 
-    One per plan (a second is an ``integrity.drywall_standard`` error). Without one, the
-    window returns bill the library's generic beads and nothing else is derived.
+    One per plan (a second is an ``integrity.drywall_standard`` error). Without one,
+    ``DEFAULT_DRYWALL_STANDARD`` applies: the same edges, on the library's generic beads.
     ``led_profile`` puts every light run in a gypsum ceiling or soffit in a shadow gap.
     """
 
@@ -84,6 +84,18 @@ class DrywallStandard(Element):
                 *((self.led_profile.material_ref,) if self.led_profile else ()))
         return tuple(dict.fromkeys(refs))
 
+
+# What a house that authors no standard is finished with: every leafless opening and free
+# wall end wrapped, on the library's generic beads (``library/materials/drywall_accessories``).
+DEFAULT_DRYWALL_STANDARD = DrywallStandard(
+    tag="DRYWALL-STANDARD-DEFAULT",
+    outside_corner_ref="drywall-corner-bead",
+    termination_ref="drywall-j-bead",
+    door_bead_ref="drywall-l-bead-tearaway",
+    tile_reveal_ref="drywall-reveal-bead",
+    window_corner_ref="drywall-corner-bead",
+    window_frame_ref="drywall-frame-termination-bead",
+)
 
 register_constructor("DrywallStandard", DrywallStandard)
 register_constructor("ShadowGapProfile", ShadowGapProfile)

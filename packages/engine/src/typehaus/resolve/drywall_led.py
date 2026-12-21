@@ -19,7 +19,11 @@ from typing import Any
 from shapely.geometry import LineString, Polygon
 
 from typehaus.findings import Finding, Result, Severity, element_error
-from typehaus.model.drywall import DrywallStandard, ShadowGapProfile
+from typehaus.model.drywall import (
+    DEFAULT_DRYWALL_STANDARD,
+    DrywallStandard,
+    ShadowGapProfile,
+)
 from typehaus.resolve.ceiling_over import rc_depth_m, split_holes
 from typehaus.resolve.geometry import add, length, normal, scale, sub, unit
 from typehaus.resolve.interior_trim_scope import face_is_gypsum
@@ -267,10 +271,12 @@ def _cut_ceiling(model: ResolvedModel, host_uid: str, path, half_width: float,
 
 
 def drywall_standard(plan: Any) -> tuple[DrywallStandard | None, list[Finding]]:
-    """The house's one ``DrywallStandard`` (or None), with ``integrity.drywall_standard``."""
+    """The house's one ``DrywallStandard``, or the generic default where it authors none.
+
+    ``None`` only beside an ``integrity.drywall_standard`` finding (two of them, a bad ref)."""
     found = [el for el in plan.all_elements() if isinstance(el, DrywallStandard)]
     if not found:
-        return None, []
+        return DEFAULT_DRYWALL_STANDARD, []
     if len(found) > 1:
         tags = ", ".join(sorted(el.tag for el in found))
         return None, [element_error("integrity.drywall_standard",

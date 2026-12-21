@@ -23,7 +23,7 @@ import pytest
 m3d = pytest.importorskip("manifold3d")
 
 from typehaus.solids3d.audit import overlaps  # noqa: E402
-from typehaus.solids3d.convert import mesh_manifold, to_manifold  # noqa: E402
+from typehaus.solids3d.convert import element_solids, mesh_manifold, to_manifold  # noqa: E402
 from typehaus.solids3d.recorder import drawn_placeables  # noqa: E402
 
 # Connected return runs and their boot meet EQ-S-ERV-MIX's equipment envelope;
@@ -73,7 +73,7 @@ def house_model(request, catlin_model_ro):
 
 
 def _defect(solid) -> str | None:
-    manifold = to_manifold(solid)
+    manifold = solid if isinstance(solid, m3d.Manifold) else to_manifold(solid)
     if manifold.status() != m3d.Error.NoError:
         return str(manifold.status())
     if manifold.is_empty():
@@ -83,9 +83,9 @@ def _defect(solid) -> str | None:
 
 
 def test_every_ir_solid_is_a_closed_outward_manifold(house_model):
-    defects = [f"{element.uid} {part.key} {type(solid).__name__}: {problem}"
-               for element in house_model.geometry.elements for part in element.parts
-               for solid in part.solids if (problem := _defect(solid))]
+    defects = [f"{element.uid} {type(solid).__name__}: {problem}"
+               for element in house_model.geometry.elements
+               for solid in element_solids(element) if (problem := _defect(solid))]
     assert not defects, "\n".join(defects[:40])
 
 

@@ -20,7 +20,7 @@ GAS_BASEMENT = [
             serves=("EQ-B-FURNACE",)),
     PipeRun(uid="HJ4M3W0GPG", tag="PR-B-GAS-FURN", system=PipeSystem.GAS,
             path=(pt(inch(200), inch(14)), pt(inch(200), inch(40)), pt(inch(200), inch(40)),
-                  pt(inch(198.5), inch(40))),
+                  pt(inch(197), inch(40))),
             diameter=inch(0.5), material="steel",
             elevations=(inch(89), inch(89), inch(20), inch(20)),
             serves=("EQ-B-FURNACE",)),

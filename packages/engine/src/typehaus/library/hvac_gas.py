@@ -51,15 +51,15 @@ def _port(tag: str, service: Service, z_in: float = 0.0, size_in: float | None =
 
 
 def _furnace(tag: str, model: str, input_btuh: int, output_btuh: int,
-             height_in: float) -> EquipmentType:
+             width_in: float, height_in: float) -> EquipmentType:
     return EquipmentType(
         tag=tag, name=f"Goodman {model} gas furnace, {input_btuh // 1000}k, 96% AFUE, 2-pipe",
         # Depth is UNREAD (28 3/4 vs 23 in. in two copies); the larger is taken.
-        footprint=(inch(17.5), inch(28.75)), height=inch(height_in),
-        plan_symbol="furnace", fuel="natural_gas", afue=0.96, venting="direct_vent",
+        footprint=(inch(width_in), inch(28.75)), height=inch(height_in),
+        plan_symbol="goodman-gm9s96-upflow", fuel="natural_gas", afue=0.96, venting="direct_vent",
         input_btuh=input_btuh, heating_output_btuh=output_btuh,
         utilization_connection="fastened",
-        clearances=(front_zone(inch(17.5), inch(28.75), inch(24),
+        clearances=(front_zone(inch(width_in), inch(28.75), inch(24),
                                "24 in. front service clearance (spec sheet)"),),
         vent_terminal_limits=VentTerminalLimits(
             above_grade=inch(12), opening_beside=inch(12), opening_above=inch(12),
@@ -69,23 +69,25 @@ def _furnace(tag: str, model: str, input_btuh: int, output_btuh: int,
                    '... (door, window, or gravity air inlet)"; "at least 3 feet above any '
                    'forced air inlet located within 10 feet"; not over public walkways.'),
         needs=frozenset({Service.GAS, Service.POWER_120, Service.DRAIN, Service.VENT}),
-        ports=(_port("gas", Service.GAS, 20, 0.5, (1, 0, 0)),
-               _port("power", Service.POWER_120, 20, None, (1, 0, 0)),
+        # Gas and power ship on the left panel (local -x); the drain exits either side.
+        ports=(_port("gas", Service.GAS, 20, 0.5, (-1, 0, 0)),
+               _port("power", Service.POWER_120, 20, None, (-1, 0, 0)),
                _port("condensate", Service.DRAIN, 10, 0.75, (1, 0, 0)),
                _port("vent", Service.VENT, height_in, 2, (0, 0, 1)),
                _port("supply", Service.SUPPLY_AIR, height_in, None, (0, 0, 1)),
                _port("return", Service.RETURN_AIR, 0, None, (0, 0, -1))),
         source=(f"Goodman {model}: {input_btuh:,} Btu/h input, {output_btuh:,} output, 96% "
-                "AFUE; 17 1/2 in. wide, 34 5/8 in. high; upflow clearances 0 sides/rear, 3 in. "
-                "front, 1 in. top, 24 in. front for service. " + _GM9S96_SPEC + ". Vent 2 or 3 "
+                f"AFUE; {width_in:g} in. wide, 34 5/8 in. high; upflow clearances 0 sides/rear, "
+                "3 in. front, 1 in. top, 24 in. front for service. " + _GM9S96_SPEC + ". Vent 2 or 3 "
                 "in. PVC, 1 or 2 pipes; IOG-2029A Table 4 (*M9S960403AN, per pipe): 2 in. 75 ft "
                 "at 1 elbow to 40 ft at 8, 3 in. 114 to 65 ft; min 5 ft and one elbow. "
                 + _GM9S96_IOM + "."),
     )
 
 
-GOODMAN_GM9S96_40 = _furnace("EQ-T-GOODMAN-GM9S960403AN", "GM9S960403AN", 40000, 38440, 34.625)
-GOODMAN_GM9S96_60 = _furnace("EQ-T-GOODMAN-GM9S960603BN", "GM9S960603BN", 60000, 57660, 34.625)
+GOODMAN_GM9S96_40 = _furnace("EQ-T-GOODMAN-GM9S960403AN", "GM9S960403AN", 40000, 38440, 14, 34.625)
+GOODMAN_GM9S96_60 = _furnace("EQ-T-GOODMAN-GM9S960603BN", "GM9S960603BN", 60000, 57660, 17.5,
+                             34.625)
 
 # Single-stage: each row's one published output is its minimum and its maximum.
 _GLZS5_CITE = (_GLZS5_SPEC + ", heating with AMST24BU1300A (an air handler, not this house's "
@@ -116,12 +118,14 @@ GOODMAN_GLZS5BA2410A = EquipmentType(
             "sensible cooling are UNREAD, so cooling_capacity_btuh is not stated."),
 )
 
-# Upflow cased A-coil for a 17 1/2 in. furnace. The plan's CHPTA is the HORIZONTAL series.
+# Upflow cased A-coil, 17 1/2 in.: for a B (17 1/2) furnace, or an A (14) one, since
+# IOG-2029A lets the coil be one size wider. The plan's CHPTA is the HORIZONTAL series.
 GOODMAN_CAPTA2422B3 = EquipmentType(
     tag="EQ-T-GOODMAN-CAPTA2422B3", name="Goodman CAPTA2422B3 cased upflow coil, R-32, 2 ton",
-    footprint=(inch(17.5), inch(21)), height=inch(22), plan_symbol="furnace", weight_lb=40,
-    ports=(_port("liquid", Service.REFRIGERANT_LIQUID, 11, 0.375, (1, 0, 0)),
-           _port("vapor", Service.REFRIGERANT_VAPOR, 13, 0.75, (1, 0, 0)),
+    footprint=(inch(17.5), inch(21)), height=inch(22),
+    plan_symbol="goodman-capta-coil", weight_lb=40,
+    ports=(_port("liquid", Service.REFRIGERANT_LIQUID, 11, 0.375, (-1, 0, 0)),
+           _port("vapor", Service.REFRIGERANT_VAPOR, 13, 0.75, (-1, 0, 0)),
            _port("condensate", Service.DRAIN, 2, 0.75, (0, -1, 0)),
            # Cased coil: the furnace's supply air passes through it to the plenum on top.
            _port("supply", Service.SUPPLY_AIR, 22, None, (0, 0, 1))),

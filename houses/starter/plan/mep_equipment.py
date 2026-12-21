@@ -14,7 +14,7 @@ BASEMENT_EQUIPMENT = [
     # Front (service side) faces north into the open basement: 24" clear for service.
     Equipment(uid="BKECHTAKS0", tag="EQ-B-FURNACE", kind=EquipmentKind.FURNACE,
               position=pt(inch(190), inch(40)), rotation=deg(180), room="RM-Basement",
-              type_ref="EQ-T-GOODMAN-GM9S960403AN", footprint=(inch(17.5), inch(28.75)), circuit="CKT-FURNACE",
+              type_ref="EQ-T-GOODMAN-GM9S960403AN", footprint=(inch(14), inch(28.75)), circuit="CKT-FURNACE",
               outdoor_ref="EQ-M-HP-OD", switchover_temp=degF(20),
               zone_rooms=("RM-Basement", "RM-Main", "RM-Entry", "RM-Gallery", "RM-Kitchen",
                           "RM-Flex", "RM-Hall", "RM-Linen", "RM-Bath1", "RM-Child-S",
@@ -24,6 +24,7 @@ BASEMENT_EQUIPMENT = [
               # IMC 307.2.3: the coil sits over the furnace, so its overflow switch cuts the
               # furnace's 24 V (and through it the heat pump's call).
               float_switch_ref="EQ-B-FURNACE"),
+    # One size wider than the 14" furnace, as the maker allows: the 16" plenum lands on it.
     Equipment(uid="PAKPEH9TBC", tag="EQ-B-COIL", kind=EquipmentKind.AIR_HANDLER,
               position=pt(inch(190), inch(40)), rotation=deg(180), room="RM-Basement",
               type_ref="EQ-T-GOODMAN-CAPTA2422B3", footprint=(inch(17.5), inch(21)), installed_in_ref="EQ-B-FURNACE",

@@ -16,7 +16,7 @@ import numpy as np
 from shapely import STRtree, box
 
 from typehaus.resolve.geometry_ir import GeometryModel
-from typehaus.solids3d.convert import to_manifold, union
+from typehaus.solids3d.convert import element_solids, union
 
 #: Below this an intersection is coincident faces and float noise, not a clash.
 MIN_OVERLAP_M3 = 1e-6
@@ -36,8 +36,9 @@ def overlap_pairs(geometry: GeometryModel, min_volume_m3: float = MIN_OVERLAP_M3
     """Every element pair whose solids share more than ``min_volume_m3``, kinds sorted."""
     elements, parts, boxes = [], [], []
     for element in sorted(geometry.elements, key=lambda item: item.uid):
-        solids = [solid for solid in (to_manifold(item) for part in element.parts
-                                      for item in part.solids) if not solid.is_empty()]
+        if element.kind == "earth":  # a draped surface, not a body: stepped backfill grazes it
+            continue
+        solids = [solid for solid in element_solids(element) if not solid.is_empty()]
         if solids:
             elements.append(element)
             parts.append(solids)

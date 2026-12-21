@@ -55,6 +55,10 @@ from typehaus.model.placeable_symbols._gfci_in_use_cover import (
     gfci_in_use_cover,
     gfci_in_use_cover_15a,
 )
+from typehaus.model.placeable_symbols._goodman_furnace import (
+    goodman_capta_coil,
+    goodman_gm9s96,
+)
 from typehaus.model.placeable_symbols._gree_flexx import gree_flexx_horizontal
 from typehaus.model.placeable_symbols._gree_flexx_outdoor import gree_flexx_outdoor
 from typehaus.model.placeable_symbols._ibtb_bar import ibtb_bar
@@ -126,6 +130,8 @@ _REGISTRY: dict[str, Builder] = {**FURNITURE_SYMBOLS, **APPLIANCE_SYMBOLS, **PLU
                                  "fixed-ladder": fixed_ladder,
                                  "fixed-ladder-flush": fixed_ladder_flush,
                                  "floor-hatch": floor_hatch,
+                                 "goodman-gm9s96-upflow": goodman_gm9s96,
+                                 "goodman-capta-coil": goodman_capta_coil,
                                  "gree-flexx-ultra-24-horizontal": gree_flexx_horizontal,
                                  "gree-flexx-ultra-24-outdoor": gree_flexx_outdoor,
                                  "sunnersta-frame": sunnersta_frame,
@@ -199,6 +205,7 @@ SYMBOL_NAMES = (UNIFI_ACCESS_POINT_SYMBOLS
     "water-heater", "sauna-heater", "harvia-cilindro-pc110e", "panel", "register",
     "rheem-proterra-plugin-80",
     "eg4-12kpv", "eg4-wallmount-indoor-280ah",
+    "goodman-gm9s96-upflow", "goodman-capta-coil",
     "gree-flexx-ultra-24-horizontal",
     "gree-flexx-ultra-24-outdoor",
     "infrared-heater", "fireplace-insert", "ceramic-fan-heater",

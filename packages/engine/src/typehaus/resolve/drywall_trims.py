@@ -13,8 +13,8 @@ The house's ``DrywallStandard`` names one bead per edge kind; this stage finds t
 * ``tile_reveal``, ``door_l_bead``, ``window_corner`` / ``window_frame``, ``led_profile`` —
   ``resolve/drywall_trim_edges.py``.
 
-Inside corners are paper tape and stay in the board's labour rate. Without a standard only
-the window returns bill, on the library's generic beads.
+Inside corners are paper tape and stay in the board's labour rate. A house that authors no
+standard takes ``DEFAULT_DRYWALL_STANDARD``: the same edges, on the library's generic beads.
 """
 
 from __future__ import annotations
