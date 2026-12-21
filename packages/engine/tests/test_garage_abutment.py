@@ -33,6 +33,13 @@ def test_siding_stops_over_the_garage_roof_and_flashing_follows(ctx):
     assert max(y for _x, y in inside[0].polygon) < 4 * 0.3048  # none inside the garage
 
 
+def test_garage_walls_take_no_house_rim_foam(ctx):
+    """The garage stands beside FS-MAIN, its stem level with the house pour."""
+    foam = [r for r in ctx.model.construction_returns if r.tag == "CR-RIM-FOAM"]
+    storeys = {ctx.model.wall(r.element_tags[0]).storey for r in foam}
+    assert len(foam) == 11 and "garage" not in storeys
+
+
 def test_step_drift_matches_the_hand_note(ctx):
     drift = drift_on(ctx.model, "RF-GARAGE")
     assert drift.case == "leeward" and drift.upper == "RF-MAIN"

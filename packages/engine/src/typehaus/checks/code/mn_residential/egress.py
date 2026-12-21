@@ -234,9 +234,8 @@ _MIN_LANDING_DEPTH = inch(36)
 # Minn. R. 1309.0311 subp. 1 (read 2026-10-28). R311.3.1, not amended: the required egress
 # door's landing is at most 1.5" below the threshold, or 7.75" on the exterior side where the
 # door does not swing over it. MN R311.3.2: any OTHER exterior door's landing is at most
-# 7.75" below the top of the threshold, with no swing condition. (Its exception — no landing
-# where a stairway under 30" high stands outside a door that does not swing over it — is
-# not graded: such a stair's landing is already a candidate surface.)
+# 7.75" below the top of the threshold, with no swing condition; its exception (a stair under
+# 30" outside) is ``egress_interior_step.exterior_stair_exemption``.
 _MAX_LANDING_STEP_DOWN = inch(1.5)
 _MAX_NONREQUIRED_STEP_DOWN = inch(7.75)
 
@@ -307,6 +306,7 @@ def exterior_door_landing(ctx: CheckContext) -> list[Finding]:
                                 "the landing from the rough sill", (opening.tag,), code))
             continue
         from typehaus.checks.code.mn_residential.egress_interior_step import (
+            exterior_stair_exemption,
             interior_step_verdict,
         )
 
@@ -327,6 +327,12 @@ def exterior_door_landing(ctx: CheckContext) -> list[Finding]:
         covered = [(name, top) for name, top in in_plan
                    if threshold - _MAX_NONREQUIRED_STEP_DOWN.meters - 1e-6 <= top
                    <= threshold + _MAX_STEP_UP_M]
+        exempt = (exterior_stair_exemption(ctx, opening, patch)
+                  if not covered and opening.tag not in egress_tags else None)
+        if exempt is not None:
+            out.append(_pass(cid, f"{opening.tag} needs no exterior landing: {exempt}"
+                             + (f"; inside, {inside_text}" if inside == "pass" else ""), code))
+            continue
         if not covered:
             nearest = min(in_plan, key=lambda item: abs(item[1] - threshold), default=None)
             hint = "" if nearest is None else (

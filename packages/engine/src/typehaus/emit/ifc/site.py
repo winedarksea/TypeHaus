@@ -17,11 +17,12 @@ from typehaus.model.ids import derive_child_guid, derive_guid
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import compass
 from typehaus.resolve.geometry import polygon_area, rect_between
+from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel
 
 
 def _earth_sheet(model: ResolvedModel):
-    """The IR's site earth prism, or ``None`` when the model carries no derived geometry.
+    """The IR's site earth sheet (a prism, or a draped mesh), or ``None`` underived.
 
     ``resolve_preview`` skips the geometry stage deliberately, so every IR read in this
     emitter is optional rather than assumed.
@@ -51,7 +52,10 @@ def _emit_site_representation(f: Any, body: Any, ifc_site: Any, model: ResolvedM
     if len(parcel) < 3:
         return
     sheet = _earth_sheet(model)
-    if sheet is not None:
+    if isinstance(sheet, GMesh):
+        ll.assign_representation(f, ifc_site, ll.add_surface_mesh(
+            f, body, sheet.positions, sheet.triangles))
+    elif sheet is not None:
         ll.assign_representation(f, ifc_site, ll.add_prism_from_profile(
             f, body, list(sheet.ring), sheet.z1_m - sheet.z0_m, sheet.z0_m, sheet.voids))
     props = {"parcel_area_m2": abs(polygon_area(parcel))}

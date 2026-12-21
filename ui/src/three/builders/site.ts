@@ -17,6 +17,7 @@ import {
 import { makeSurfaceMesh, NORDIC_ROUGHNESS, standardMaterial } from "../surfaces";
 import { applyPieceGrainUv, boardBoxGeometry, pieceSeed, woodMaterialsForGeometry } from "../woodPiece";
 import { boardStyleFor } from "./millwork";
+import { decodeMesh } from "../mesh";
 import { createSolidBodyMesh } from "../solidBodyMesh";
 import { createModelPartMeshGeometry } from "../modelPartMesh";
 import { applyPlankPlaneUv } from "../plankMaterial";
@@ -65,17 +66,27 @@ export function earthVoids(model: Model): [number, number][][] {
     .map((ring) => ring.map(([x, y]) => [x, y] as [number, number]));
 }
 
+/** The sheet the engine draped on the authored grade, or a flat one at the site grade. */
+export function earthGeometry(model: Model, center: PlanCenter): THREE.BufferGeometry | null {
+  if (model.site?.earth_mesh) {
+    const { positions, index } = decodeMesh(model.site.earth_mesh, center);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setIndex(new THREE.BufferAttribute(index, 1));
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+  const grade = earthElevation(model);
+  return createPlanPrismGeometry(earthOutline(model, center), grade - EARTH_PLANE_THICKNESS_M,
+    grade, earthVoids(model), center);
+}
+
 export function buildEarth(
   parent: THREE.Group, model: Model, center: PlanCenter, mode: "nordic" | "schematic",
   opacity: number = EARTH_PLANE_OPACITY,
   tone: EarthTone = EARTH_PLANE_TONE,
 ) {
-  const outline = earthOutline(model, center);
-  const grade = earthElevation(model);
-  const geometry = createPlanPrismGeometry(
-    outline, grade - EARTH_PLANE_THICKNESS_M, grade,
-    earthVoids(model), center,
-  );
+  const geometry = earthGeometry(model, center);
   if (!geometry) return;
   const material = standardMaterial(EARTH_TONE_HEX[tone], mode, {
     side: THREE.DoubleSide,

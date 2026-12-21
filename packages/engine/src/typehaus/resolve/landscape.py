@@ -37,6 +37,7 @@ from typehaus.resolve.plant_models import (
     role_materials,
 )
 from typehaus.resolve.rain_garden import surface_z_m
+from typehaus.resolve.site_surface import GroundSurface, ground_surface
 from typehaus.resolve.solid_categories import in_slab_family
 
 PLANT_CATEGORY = "plant"
@@ -50,11 +51,6 @@ _PLANT_FACETS = 8
 _ESPALIER_THICKNESS_M = 6.0 * 0.0254
 _WIRE_SECTION_M = 0.25 * 0.0254
 _EPS = 1e-6
-
-
-def site_grade_m(model: ResolvedModel) -> float:
-    grade = model.plan.project.site.grade
-    return grade.meters if grade is not None else 0.0
 
 
 def grid_cells(outline, grid: GridLayout) -> list[tuple[int, int, float, float]]:
@@ -122,7 +118,7 @@ def resolve_landscape(model: ResolvedModel) -> list[Finding]:
     """Append plant and trellis solids, fill ``model.plants`` and ``model.plant_models``."""
     plan = model.plan
     types = {t.tag: t for t in plan.library.plant_types}
-    grade = site_grade_m(model)
+    grade = ground_surface(model)
     trellises: dict[str, Trellis] = {}
     basins = [el for el in plan.all_elements() if isinstance(el, RainGarden)]
     for storey in plan.storeys:
@@ -159,13 +155,19 @@ def _add_plant(model: ResolvedModel, *, uid: str, tag: str, storey: str, ptype, 
         material_by_role=tuple(role_materials(ptype).items())))
 
 
-def _resolve_specimen(model, el: Plant, storey: str, types, trellises, grade: float) -> None:
+def _resolve_specimen(model, el: Plant, storey: str, types, trellises,
+                      grade: GroundSurface) -> None:
     ptype = types.get(el.type_ref)
     if ptype is None:
         return  # integrity.plant_type_ref reports it
-    ground = el.ground_elevation.meters if el.ground_elevation is not None else grade
     x, y = el.position.xy_m
     trellis = trellises.get(el.trellis_ref or "")
+    if el.ground_elevation is not None:
+        ground = el.ground_elevation.meters
+    elif el.training == "espalier" and trellis is not None:
+        ground = _trellis_ground(trellis, grade)
+    else:
+        ground = grade.z_at(x, y)
     if el.training != "espalier" or trellis is None:
         _add_plant(model, uid=f"{el.uid}-00", tag=el.tag, storey=storey, ptype=ptype,
                    x=x, y=y, ground=ground, source=el.tag)
@@ -208,8 +210,15 @@ def _basin_under(bed: PlantingBed, basins) -> RainGarden | None:
     return None
 
 
-def _resolve_bed(model, bed: PlantingBed, storey: str, types, grade: float, basins) -> None:
-    ground = bed.ground_elevation.meters if bed.ground_elevation is not None else grade
+def _resolve_bed(model, bed: PlantingBed, storey: str, types, grade: GroundSurface,
+                 basins) -> None:
+    if bed.ground_elevation is not None:
+        ground = bed.ground_elevation.meters
+    elif len(bed.outline) >= 3:
+        middle = Polygon([p.xy_m for p in bed.outline]).centroid
+        ground = grade.z_at(middle.x, middle.y)
+    else:
+        ground = grade.grade
     _resolve_bed_earth(model, bed, storey, ground)
     if bed.grid is not None:
         basin = _basin_under(bed, basins)
@@ -282,8 +291,16 @@ def _dressed_m(nominal: str) -> float:
     return (size - 0.5) * 0.0254
 
 
-def _resolve_trellis(model, el: Trellis, storey: str, grade: float) -> None:
-    ground = el.ground_elevation.meters if el.ground_elevation is not None else grade
+def _trellis_ground(el: Trellis, grade: GroundSurface) -> float:
+    """One level for the frame, so its wires stay level: the mean ground at its posts."""
+    if el.ground_elevation is not None:
+        return el.ground_elevation.meters
+    posts = trellis_post_stations(el)
+    return sum(grade.z_at(x, y) for x, y in posts) / len(posts)
+
+
+def _resolve_trellis(model, el: Trellis, storey: str, grade: GroundSurface) -> None:
+    ground = _trellis_ground(el, grade)
     half = _dressed_m(el.post) / 2.0
     for k, (x, y) in enumerate(trellis_post_stations(el)):
         model.solids.append(ResolvedSolid(

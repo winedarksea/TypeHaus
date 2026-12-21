@@ -348,6 +348,7 @@ circuits: two 20 A small-appliance (kitchen + dining, fridge on SA-1 by 210.52(B
 | CKT-RANGE | 30" electric range, ~12 kW nameplate (assumed) | 40 A 2P, 14-50R | 210.19(A)(3) |
 | CKT-DRYER | 5,000 VA (220.54 minimum) | 30 A 2P, 14-30R | 220.54 |
 | CKT-WH | Rheem PROPH65, 4,500 W elements, max 21 A | 30 A 2P, 10 AWG Cu, 10 AWG EGC | 422.13: 21 x 1.25 = 26.3 A |
+| CKT-EV | garage 6-20R, a 16 A cord-and-plug charger, 3,840 VA | 20 A 2P GFCI, 12 AWG Cu | 625.40, 625.41: 16 x 1.25 = 20 A; 625.54 |
 | CKT-HP | GLZS5BA2410A, MCA 13.8 A, MOCP 20 A | 20 A 2P | 440.4(B) |
 | CKT-FURNACE | furnace blower (gas heat) | 15 A | 422.12 |
 | CKT-MECH | ERV | 20 A | — |
@@ -358,8 +359,9 @@ circuits: two 20 A small-appliance (kitchen + dining, fridge on SA-1 by 210.52(B
   First 10,000 at 100% + 25,924 x 40% = 10,370 -> **20,370 VA**.
 - 220.82(C): heat pump with gas (not electric) supplementary heat, 100%: 13.8 A x 240 V =
   3,312 VA + blower ~912 VA (7.6 A assumed) = **4,224 VA**; larger than the A/C alone.
-- Total 24,594 VA / 240 V = **102 A <= 200 A**. The engine's `electrical.service_load` reads
-  53 A: it sees only the loads the circuits and equipment state (no range, dryer or
+- EV at 100% of nameplate (2026 NEC 120.57): **3,840 VA**.
+- Total 28,434 VA / 240 V = **118 A <= 200 A**. The engine's `electrical.service_load` reads
+  69 A: it sees only the loads the circuits and equipment state (no range, dryer or
   dishwasher nameplates), so the hand figure governs.
 
 **Lighting** (`plan/lighting_types.py`; `advisory.room_illuminance`, lumen method, CU 0.60 x
@@ -382,9 +384,9 @@ lights sit in the bays clear of every duct within 24" below the deck
 (`advisory.luminaire_placement`), one beside the furnace for the water heater. Connected
 lighting load 1,028 VA on CKT-LIGHTS (15 A, 1,800 VA; x 1.25 = 1,285).
 
-**Panel spaces.** 14 one-pole (lights, three receptacle, two SA, laundry, basement, outdoor,
-alarms, radon, bath, furnace, ERV) + 5 two-pole (range, dryer, HP, HPWH, SPD) =
-24 of the 54-space ED-T-PANEL; `electrical.panel_spaces` agrees.
+**Panel spaces.** 15 one-pole (lights, three receptacle, two SA, laundry, basement, outdoor,
+garage, alarms, radon, bath, furnace, ERV) + 6 two-pole (range, dryer, EV, HP, HPWH, SPD) =
+27 of the 54-space ED-T-PANEL; `electrical.panel_spaces` agrees.
 
 ## 13. Acoustics
 <!-- structure lane -->
@@ -449,15 +451,16 @@ it; the trusses and the attic are unaffected.
   DT-EXT-SWING36): RO base +0.75", 1/4" seat, 1 1/4" crest = **+2.25"**; entry floor +0.87",
   so 1.38" over it (R311.3.1 interior, <= 1.5"). The exact sill section stays UNKNOWN until a
   product is ordered.
-- **Landing.** Both doors swing in, so R311.3.1/MN R311.3.2 allow 7.75" down outside. Top
+- **Landing (D-101).** It swings in, so R311.3.1 allows 7.75" down outside. Top
   -4.5" = **6.8" below the crest**. 5'-0" wide x 4'-0" deep (>= 36" x door width).
-- **Steps.** -27" (foot pad on grade) to -4.5" = 22.5" = **3 risers x 7.5"** (<= 7.75"),
+- **Steps (D-101).** -27" (foot pad on grade) to -4.5" = 22.5" = **3 risers x 7.5"** (<= 7.75"),
   2 treads x 11" (>= 10"), 5'-0" wide. Fewer than 4 risers: no handrail (R311.7.8); top
   22.5" over grade < 30": no guard (R312.1.1). Three cast tiers (F3 plain concrete) on a
   compacted base, not frost-founded (catlin's north-entry call); 5' x 3' foot pad.
-  D-101: x 15'-6"..20'-6", out to y -9'-0". D-108 (garage): landing 36" deep x
-  42 1/4", y 13'-8"..17'-2 1/4", out to x 39'-1 3/4", one 11" tread north along W-102 to
-  18'-1 1/4"; two risers off the garage slab (7.2", 7.5").
+  D-101: x 15'-6"..20'-6", out to y -9'-0". D-108 (garage): no landing. It
+  swings in, over the entry, so IRC R311.7.6 (stairs in an enclosed garage) and MN R311.3.2
+  (stair < 30" high) both except it. 3 risers x 7.27" off the slab to the sill crest (+2 1/4"),
+  2 treads x 11", 42 1/4" wide, 22" into the bay (x 37'-11 3/4").
 - **Gutters.** 5" K-style aluminium, both 38' eaves of RF-MAIN, 1/16"/ft one way west (2.4"
   over the run). The dormer sheds onto RF-MAIN's south slope, so it needs no gutter.
 - **Leaders.** Catchment 15' x 38' = 570 sf plan per eave. A 3x4 leader (12 in2) clears
@@ -490,6 +493,8 @@ rated label is authored.
 - **Frost.** Lowest adjacent grade -2'-6" (spot at 69',14'); strips bottom at -6'-4": 46" >= 42"
   (Minn. R. 1303.1600). 16" x 8" strips under one story: Table R403.1(1), 1 story plus basement,
   50 psf, 1,500 psf asks 15" x 6".
+- **Stem top.** -1'-1 3/8", the house pour's top (W-B-*), so the siding starts and courses level
+  across both. The slab, drive and D-108's steps are set off grade, not off the stem.
 - **Over-dig.** EX-HOUSE floor -10'-7 3/8", 24" past the drain column, 1:1: the cut face is
   z = x - 588.4" east of the toe (~38'-7"). Bottoms: -10'-7 3/8" to x=40'-10" (the floor);
   -8'-4" to 43'-4" (face -8'-2"); frost depth east (face -5'-8" at 43'-4"). Stems retain ~6"
@@ -521,17 +526,18 @@ rated label is authored.
   now adds the wall base's offset to the storey datum (-4").
 - **Derivation** (plan/window_wells.py, `resolve/window_wells.py`). Floor = sill - 4" =
   -5'-9 3/8"; 12" washed stone under it, bottom -6'-9 3/8"; 4" #57 pad under the first course.
-  Local grade -2'-6" (grade station 3, 16',35'). 13 x 4" courses + 2" cap from the bed bottom:
-  rim -2'-3 3/8", 2 5/8" over grade (3" over grade asks a 14th course and a 46" well, so the
-  standard sets 2"). Depth rim to floor 42": no ladder (R310.2.3.1).
+  The rim clears the highest ground against the well, -2'-0" at the house wall (the ground is
+  -2'-3" at the well's front). 15 x 4" courses + 2" cap from the bed bottom: rim -1'-7 3/8",
+  4 5/8" over grade (14 courses give 5/8"). Depth rim to floor 50": a ladder (R310.2.3.1).
 - **Plan.** Width RO 30" + 2 x 6" = 42", up to the half-block module (5 7/8"): 47"; projection
   36"; 11.8 sf net clear at the bottom course (each course steps 1/2" back). The 24" sash
   (30" frame less two 75 mm schematic frames) opens to 90° inside the 36".
 - **Block count.** Course k centreline (47 + k + 6.75) + 2 x (36 + k/2 + 3.375) over 11.75":
-  12 to 14 a course, 166 units, 14 caps.
+  12 to 14 a course, 194 units, 14 caps.
 - **Water.** No pipe into the tile (it runs to the sealed SM-RADON). A 12" stone column down
   the wall face from the pad to FT-B-N's top reaches FB-B-N's tile (R310.2.3.2 PASS without a
-  standpipe); clear polycarbonate cover, releasable from inside (R310.4); fabric on soil sides.
+  standpipe); clear polycarbonate cover, releasable from inside (R310.4), at 1:10: its
+  high edge is under the siding, on the foundation wall; fabric on soil sides.
 - **Window.** Cast-in treated 2x buck (its inner face is the RO), self-adhered wrap onto the
   waterproofing, sloped pan with back dam, termination bar over the head where the dimple
   board is cut (`resolve/concrete_window_buck.py`); the flashing advisory closes.

@@ -1,7 +1,8 @@
 """Escape wells derived off the one ``WindowWellStandard`` (decision #172).
 
 A ``WindowWell`` names its opening and drain; this finds the host's finish face, centres a
-U-shaped liner on the opening, takes the rim off the local grade and the floor off the sill,
+U-shaped liner on the opening, takes the rim off the highest finished grade against it (the
+ground falls away from the wall, so that is at the house) and the floor off the sill,
 and records the net clear, the casement's sweep and every quantity the takeoff bills. The
 solids are built in ``window_well_solids.py``.
 """
@@ -16,7 +17,7 @@ from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.model_window_well import ResolvedWindowWell
 from typehaus.resolve.opening_flashing import frame_axes
-from typehaus.resolve.site_earth import local_grade_elevation_m
+from typehaus.resolve.site_surface import GroundSurface, ground_surface
 
 _MIN_CLEAR_M = inch(36).meters
 _DEFAULT_FRAME_FACE_M = 0.075  # the schematic frame (WindowType.frame_face_width unset)
@@ -99,6 +100,7 @@ def resolve_window_wells(model: ResolvedModel) -> list[Finding]:
     if not wells:
         return []
     standard = window_well_standard(model.plan)
+    ground = ground_surface(model)
     findings: list[Finding] = []
     openings = {o.tag: o for o in model.openings}
     for storey, well in wells:
@@ -114,7 +116,7 @@ def resolve_window_wells(model: ResolvedModel) -> list[Finding]:
                                     message=f"{well.tag} derives no geometry: {problem}",
                                     element_tags=(well.tag,)))
             continue
-        record, why = _resolve(model, storey, well, standard, row, opening, wall)
+        record, why = _resolve(model, storey, well, standard, row, opening, wall, ground)
         if record is None:
             findings.append(Finding(severity=Severity.WARN, check_id=_CHECK,
                                     message=f"{well.tag} derives no geometry: {why}",
@@ -124,7 +126,7 @@ def resolve_window_wells(model: ResolvedModel) -> list[Finding]:
     return findings
 
 
-def _resolve(model, storey, well, standard, row, opening, wall):
+def _resolve(model, storey, well, standard, row, opening, wall, ground: GroundSurface):
     from typehaus.resolve.window_well_solids import well_solids
 
     frame = WellFrame(wall)
@@ -138,7 +140,7 @@ def _resolve(model, storey, well, standard, row, opening, wall):
     bottom_z = floor_z - standard.bed_depth.meters
     footprint = frame.rect(centre - width / 2 - thickness, centre + width / 2 + thickness,
                            frame.face, frame.face + projection + thickness)
-    grade, _ = local_grade_elevation_m(model, footprint)
+    grade = ground.highest_along(footprint)
     target = grade + standard.rim_above_grade.meters
     steel = None
     if row.kind == "segmental_block":

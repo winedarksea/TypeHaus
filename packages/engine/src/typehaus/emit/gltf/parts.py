@@ -7,7 +7,7 @@ from typehaus.emit.gltf.geometry import _to_gltf
 from typehaus.emit.gltf.mesh import _MeshBuilder
 from typehaus.emit.gltf.palette import _color, _material_finish_color
 from typehaus.resolve.geometry import light_run_shells
-from typehaus.resolve.geometry_ir import GBox, GPrism
+from typehaus.resolve.geometry_ir import GBox, GMesh, GPrism
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -45,9 +45,12 @@ def _add_earth(mb: _MeshBuilder, model: ResolvedModel) -> None:
     part = _ir_part(model, "site-earth", "sheet")
     if part is None:
         return
-    for prism in part.solids:
-        mb.add_prism_with_rectangular_voids(list(prism.ring), prism.voids,
-                                            prism.z0_m, prism.z1_m, _color("earth"))
+    for sheet in part.solids:
+        if isinstance(sheet, GMesh):  # draped on the grade stations
+            mb.add_mesh(sheet, _color("earth"))
+            continue
+        mb.add_prism_with_rectangular_voids(list(sheet.ring), sheet.voids,
+                                            sheet.z0_m, sheet.z1_m, _color("earth"))
 
 
 _LIGHT_RUN_BAND_ROLE = {"back": "cove_channel", "base": "cove_channel", "lip": "cove_channel",

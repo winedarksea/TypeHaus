@@ -3,7 +3,7 @@
 NOT ``# haus: editable``: circuits are schedule data, not geometry. Devices, equipment and
 alarms name these tags in ``circuit=``; ``electrical.circuit_refs`` reconciles both ways.
 
-- ``poles=1`` is 120V; ``poles=2`` the 240V loads (dryer, range, heat pump, water heater).
+- ``poles=1`` is 120V; ``poles=2`` the 240V loads (dryer, range, EV, heat pump, water heater).
 - ``afci=True`` is arc-fault protection at the breaker (NEC 210.12, ``code.E3902_16_afci``).
 - ``gfci=True`` where NEC 210.8(A) names the place: kitchen counters, laundry, basement,
   outdoors.
@@ -71,6 +71,10 @@ CIRCUITS = (
             afci=True, gfci=True, nema="14-30R", description="Clothes dryer"),
     Circuit(tag="CKT-RANGE", slot=14, panel_ref=_PANEL, breaker_amps=40, poles=2,
             afci=True, gfci=True, nema="14-50R", description="Electric range"),
+    # 625.40: the EV outlet's own circuit; a 16 A charger x 125% = 20 A (625.41). GFCI by 625.54.
+    Circuit(tag="CKT-EV", slot=26, panel_ref=_PANEL, breaker_amps=20, poles=2, gfci=True,
+            nema="6-20R", load_va=3840, conductor_awg="12", egc_awg="12",
+            description="EV charging, garage 6-20R (16 A)"),
     # GLZS5BA2410A: MCA 13.8 A, MOCP 20 A (library row's source).
     # 210.8(F): an outdoor outlet, so GFCI.
     # The house's one SPD: a 2-pole plug-on Type 2 in this feeder panel (215.18), which is

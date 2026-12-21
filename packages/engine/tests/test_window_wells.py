@@ -39,24 +39,27 @@ def _ctx(plan, *records):
 
 
 def test_the_starter_well_is_derived_off_the_opening_and_the_coursing(starter, well):
-    """RO 30" + 2 x 6" rounds to 8 half-blocks (47"); 13 courses on the bed bottom plus the
-    2" cap put the rim 2.6" over the -30" local grade, 42" over the floor: no ladder."""
+    """RO 30" + 2 x 6" rounds to 8 half-blocks (47"); 15 courses on the bed bottom plus the
+    2" cap put the rim 4.6" over the -24" grade at the wall, 50" over the floor: a ladder."""
     _plan, model = starter
     assert well.opening_tag == "WIN-B-EGRESS" and well.construction == "segmental_block"
     assert well.width_m / IN == pytest.approx(47.0)
     assert well.projection_m / IN == pytest.approx(36.0)
     assert well.floor_z_m / IN == pytest.approx(-69.375)  # sill (-65.375) less 4"
     assert well.bottom_z_m / IN == pytest.approx(-81.375)
-    assert well.courses == 13 and well.rim_z_m / IN == pytest.approx(-27.375)
-    assert well.depth_m / IN == pytest.approx(42.0)
-    assert well.swing_clear is True and well.ladder_rungs == 0
+    assert well.courses == 15 and well.rim_z_m / IN == pytest.approx(-19.375)
+    assert well.depth_m / IN == pytest.approx(50.0)
+    assert well.swing_clear is True and well.ladder_rungs == 4
     # Hand count: each course's centreline run / 11.75", rounded up, summed.
-    runs = [(47 + 2 * k * 0.5 + 6.75) + 2 * (36 + k * 0.5 + 6.75 / 2) for k in range(13)]
+    runs = [(47 + 2 * k * 0.5 + 6.75) + 2 * (36 + k * 0.5 + 6.75 / 2) for k in range(15)]
     assert well.units == sum(-(-r // 11.75) for r in runs)
     categories = {s.category for s in model.solids if s.host_ref == well.tag}
     assert {"window_well_wall", "window_well_cap", "window_well_stone",
-            "window_well_drain_column", "window_well_cover"} <= categories
-    assert "window_well_ladder" not in categories
+            "window_well_drain_column", "window_well_cover", "window_well_ladder"} <= categories
+    # The cover's high edge lands on the foundation wall, under the siding.
+    cover = next(s for s in model.solids if s.host_ref == well.tag
+                 and s.category == "window_well_cover")
+    assert cover.z1_m <= model.wall("W-103E").z0_m
 
 
 def test_a_window_in_bare_concrete_takes_a_buck_and_wrap(starter):
@@ -88,7 +91,7 @@ def test_a_deep_well_derives_a_ladder_and_grades_its_rungs(starter, well):
                         head_z=well.sill_z_m + 0.9, depth=52 * IN, grade=well.grade_m)
     assert built.ladder_rungs == 4
     assert any(s.category == "window_well_ladder" for s in built.solids)
-    deep = replace(well, rim_z_m=well.floor_z_m + 52 * IN)
+    deep = replace(well, rim_z_m=well.floor_z_m + 52 * IN, ladder_rungs=0)
     assert [f.result for f in well_ladder(_ctx(plan, deep))] == [Result.FAIL]
     laddered = replace(deep, ladder_rungs=4, ladder_rung_width_m=12 * IN,
                        ladder_spacing_m=12 * IN, ladder_projection_m=3.5 * IN,

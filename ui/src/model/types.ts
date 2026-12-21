@@ -2168,6 +2168,9 @@ export interface Model {
     // structure, resolved from every slab finishing at or below grade
     // (resolve/site_earth.py). Absent on older model.json, which leaves the sheet uncut.
     earth_voids?: Vec2[][];
+    // The sheet draped on the grade stations, voids already cut (resolve/site_surface.py).
+    // Null/absent: a flat site, drawn as a plane at grade_m.
+    earth_mesh?: PackedMesh | null;
     // kind "structure" is the top of something built (a sunken-court floor, a wall cap) —
     // a real elevation, but not the soil plane; absent on older model.json.
     spot_elevations?: { position: Vec2; elevation_m: number; kind?: "grade" | "structure" }[];

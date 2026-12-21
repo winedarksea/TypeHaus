@@ -96,24 +96,25 @@ STAIRS = [
           nosing_depth=inch(0), material="concrete", carriage="cast"),
 ]
 
-# D-108's steps stand inside the garage, on its storey, tight to the house wall so the west
-# car passes: a 36" landing (R311.3, MN R311.3.2) and one step down north along the wall,
-# clear of FX-HB-EAST. The foot reads the falling garage slab.
+# D-108's steps stand inside the garage, on its storey, straight up to the threshold with no
+# landing: D-108 swings in, over the entry, so R311.7.6's enclosed-garage exception and MN
+# R311.3.2's (< 30" high) both apply. Three 7.27" risers off the falling garage slab to the
+# sill's crest, 22" into the bay. Move the door's sill and move both tiers.
 SLABS_GARAGE = [
     Slab(uid="CBNX9VY5S4", tag="SL-STOOP-E-2", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(433.75), inch(164)), pt(inch(469.75), inch(164)),
-                  pt(inch(469.75), inch(217.25)), pt(inch(433.75), inch(217.25))),
-         top_elevation=inch(-12)),
+         outline=(pt(inch(433.75), inch(164)), pt(inch(455.75), inch(164)),
+                  pt(inch(455.75), inch(206.25)), pt(inch(433.75), inch(206.25))),
+         top_elevation=inch(-12.29)),
     Slab(uid="WM6TZ4KG32", tag="SL-STOOP-E-3", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(433.75), inch(164)), pt(inch(469.75), inch(164)),
-                  pt(inch(469.75), inch(206.25)), pt(inch(433.75), inch(206.25))),
-         top_elevation=inch(-4.5)),
+         outline=(pt(inch(433.75), inch(164)), pt(inch(444.75), inch(164)),
+                  pt(inch(444.75), inch(206.25)), pt(inch(433.75), inch(206.25))),
+         top_elevation=inch(-5.02)),
 ]
 
 STAIRS_GARAGE = [
     Stair(uid="M1484685HB", tag="ST-STOOP-E", from_storey="garage", to_storey="garage",
-          foot_on="SL-G-FLOOR", top_elevation=inch(-4.5), width=inch(36),
-          start=pt(inch(433.75), inch(217.25)), run_direction="y", run_reversed=True,
+          foot_on="SL-G-FLOOR", top_elevation=inch(2.25), width=inch(42.25),
+          start=pt(inch(455.75), inch(164)), run_direction="x", run_reversed=True,
           tread_depth=inch(11), nosing_depth=inch(0), material="concrete", carriage="cast"),
 ]
 

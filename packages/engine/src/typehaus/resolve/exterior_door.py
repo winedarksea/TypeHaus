@@ -57,14 +57,19 @@ class ExteriorDoorPlacement:
 
 
 def exterior_landing(model, wall, point, outward, installation, rough_opening_z):
-    """Find actual surfaces across a bounded drainage gap, including dropped landings."""
+    """Find actual surfaces across a bounded drainage gap, including dropped landings.
+
+    A surface in a room is not outdoors, except in a garage the door opens into."""
+    from typehaus.model.enums import Occupancy
     from typehaus.resolve.doorway import DOORWAY
 
+    garages = {r.tag for r in model.rooms if r.occupancy == Occupancy.GARAGE.value}
     distance = 0.0
     while distance <= installation.landing_search.meters + DOORWAY.height_tolerance_m:
         probe = tuple(point[i] + outward[i] * distance for i in (0, 1))
         candidates = [s for s in surfaces_at(model, probe)
-                      if s.room_tag is None and abs(s.deck_top_m - rough_opening_z)
+                      if (s.room_tag is None or s.room_tag in garages)
+                      and abs(s.deck_top_m - rough_opening_z)
                       <= installation.maximum_landing_drop.meters]
         if candidates:
             return min(candidates, key=lambda s: abs(s.deck_top_m - rough_opening_z))

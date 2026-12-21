@@ -239,6 +239,14 @@ def add_faceted_solids(f: Any, body_ctx: Any, shells_m: list[list[list[Vec3]]]) 
     return f.createIfcShapeRepresentation(body_ctx, "Body", "Brep", solids)
 
 
+def add_surface_mesh(f: Any, body_ctx: Any, positions_m, triangles) -> Any:
+    """One open ``IfcTriangulatedFaceSet``: a terrain sheet, not a closed body."""
+    points = f.createIfcCartesianPointList3D([[float(v) for v in p] for p in positions_m])
+    faces = f.create_entity("IfcTriangulatedFaceSet", Coordinates=points, Closed=False,
+                            CoordIndex=[[i + 1 for i in tri] for tri in triangles])
+    return f.createIfcShapeRepresentation(body_ctx, "Body", "Tessellation", [faces])
+
+
 # The two swept-RUN builders live next door (a run is a section carried along a polyline,
 # which is a different shape from a member's single straight axis and wanted its own file
 # rather than pushing this one past AGENTS.md's 500 lines). Re-exported, because every call

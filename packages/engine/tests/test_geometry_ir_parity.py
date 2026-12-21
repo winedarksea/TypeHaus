@@ -516,7 +516,7 @@ def test_a_floor_opening_is_cut_out_of_its_deck(model, geometry) -> None:
 def test_the_site_earth_becomes_geometry(model, geometry) -> None:
     """Blessed diff 4: the glTF `earth` trade was empty, so the export had no ground."""
     from typehaus.resolve.geometry_build import EARTH_SHEET_THICKNESS_M
-    from typehaus.resolve.geometry_ir import GPrism
+    from typehaus.resolve.geometry_ir import GMesh, GPrism
     from typehaus.resolve.site_earth import site_grade_elevation_m
 
     if len(model.plan.project.site.parcel) < 3:
@@ -524,8 +524,11 @@ def test_the_site_earth_becomes_geometry(model, geometry) -> None:
     earth = geometry.of_kind("earth")
     assert len(earth) == 1
     prism = earth[0].parts[0].solids[0]
-    assert isinstance(prism, GPrism)
     grade = site_grade_elevation_m(model)
+    if isinstance(prism, GMesh):  # draped on grade stations: test_site_surface.py
+        assert max(z for _x, _y, z in prism.positions) == pytest.approx(grade, abs=TOL)
+        return
+    assert isinstance(prism, GPrism)
     # Top face *is* grade: soil is what is under the grade plane, not a slab sitting on it.
     assert prism.z1_m == pytest.approx(grade, abs=TOL)
     assert prism.z0_m == pytest.approx(grade - EARTH_SHEET_THICKNESS_M, abs=TOL)
@@ -534,12 +537,15 @@ def test_the_site_earth_becomes_geometry(model, geometry) -> None:
 def test_earth_is_cut_by_every_excavated_slab(model, geometry) -> None:
     """The sheet is one plane at grade; without the voids it slices through the basement it
     was dug out for."""
+    from typehaus.resolve.geometry_ir import GMesh
     from typehaus.resolve.site_earth import earth_plane_void_rings
 
     expected = earth_plane_void_rings(model)
     if not expected:
         pytest.skip("house excavates nothing")
     prism = geometry.of_kind("earth")[0].parts[0].solids[0]
+    if isinstance(prism, GMesh):  # already cut; its area is pinned in test_site_surface.py
+        return
     assert len(prism.voids) == len(expected)
 
 
@@ -614,7 +620,9 @@ def test_the_earth_sheet_is_holed_rather_than_drawn_over_the_excavation(model) -
     prism = model.geometry.of_kind("earth")
     if not prism:
         pytest.skip("house has no parcel ring")
-    voids = prism[0].parts[0].solids[0].voids
+    from typehaus.resolve.site_earth import earth_plane_void_rings
+
+    voids = earth_plane_void_rings(model)
     if not voids:
         pytest.skip("house excavates nothing")
     from shapely.geometry import Point, Polygon

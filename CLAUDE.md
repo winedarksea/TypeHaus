@@ -218,8 +218,8 @@ or for exhaustive local verification.
   through `resolve/excavation.hole_floor_at` / `dug_plan_at`.
 - **A basement escape well is derived from one `WindowWellStandard`** (decision #172,
   `model/window_well.py`): a `WindowWell` names its opening, construction row, drain and cover;
-  `resolve/window_wells.py` centres block courses or a catalog liner on it, rim off the local
-  grade, floor off the sill, into `ResolvedModel.window_wells` (it displaces EX backfill and
+  `resolve/window_wells.py` centres block courses or a catalog liner on it, rim off the highest
+  grade against it, floor off the sill, into `ResolvedModel.window_wells` (it displaces EX backfill and
   cuts the earth sheet). Graded by `code.R310_2_3_window_well` / `_1_well_ladder` /
   `_2_well_drainage` / `R310_4_well_cover`, billed in `[window_wells]`. A window in bare
   concrete takes a cast-in buck, wrap and pan (`resolve/concrete_window_buck.py`).
@@ -262,6 +262,11 @@ or for exhaustive local verification.
   foot lies in a falling pour rides its plane (`ResolvedLayer.bottom_plane`, `resolve/layer_seat.py`;
   a dish never raises one): `layer_solids` makes those pieces `GBox`es, the viewer reads the
   served plane, the takeoff bills the trapezoid. `mep_concrete.concrete_hosts` carries the solid.
+- **Finished grade at a point is `resolve/site_surface.ground_surface`**: `Site.grade` at the
+  buildings, falling through the grade stations. The earth sheet is draped on it (glTF, IFC,
+  `site.earth_mesh`), plants and trellises stand on it, a window well's rim clears its highest
+  point. Frost cover, burial and exposure keep `site_earth.local_grade_elevation_m` (lowest
+  ground nearby); never size something that must stand proud of the soil off that one.
 - **Compass direction goes through `resolve/compass.py`** (decision #153): plan coordinates are
   project north; `Site.true_north` is read nowhere else (a lint), and a facade's name is
   `compass.facade_name`. Plan-frame words (`SlabFall.toward`, eave `edges`) mean project north.

@@ -60,6 +60,7 @@ from typehaus.resolve.model import (
 )
 from typehaus.resolve.placeable_bodies import bodied, body_prism
 from typehaus.resolve.site_earth import earth_plane_void_rings, site_grade_elevation_m
+from typehaus.resolve.site_surface import earth_sheet_mesh
 from typehaus.resolve.sweep import sweep_legs
 
 # The site sheet is a presentation surface, not an excavation model: thick enough to read as
@@ -273,19 +274,20 @@ def _earth_geometry(model: ResolvedModel) -> ElementGeometry | None:
 
     Blessed diff: glTF's ``earth`` trade was empty, so the exported model floated with no
     ground under it while the viewer drew a sheet. The pad hangs *below* grade — its top face
-    is the grade plane — because that is where soil is; IFC's site pad currently sits the same
-    5cm above grade it always has, and reconciling that is part of the IFC switchover.
+    is the grade plane — because that is where soil is. Where grade stations fall away from
+    the buildings the sheet is an open mesh draped on them (``site_surface.py``).
     """
     parcel = [point.xy_m for point in model.plan.project.site.parcel]
     if len(parcel) < 3:
         return None
     grade_z = site_grade_elevation_m(model)
     voids = tuple(tuple(tuple(p) for p in ring) for ring in earth_plane_void_rings(model))
-    prism = GPrism(ring=tuple(tuple(p) for p in parcel),
-                   z0_m=grade_z - EARTH_SHEET_THICKNESS_M, z1_m=grade_z, voids=voids)
+    sheet = earth_sheet_mesh(model) or GPrism(
+        ring=tuple(tuple(p) for p in parcel),
+        z0_m=grade_z - EARTH_SHEET_THICKNESS_M, z1_m=grade_z, voids=voids)
     return ElementGeometry(
         uid="site-earth", kind="earth", trades=("earth",),
-        parts=(GPart(key="sheet", solids=(prism,), material_key="earth", layer_group="other"),),
+        parts=(GPart(key="sheet", solids=(sheet,), material_key="earth", layer_group="other"),),
     )
 
 

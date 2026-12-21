@@ -1,3 +1,4 @@
+import { packMesh } from "../three/mesh";
 import * as THREE from "three";
 import type { CanvasObject, Catalog, Floor, FootingBedding, Member, ModelPart, Opening, Roof, Solid, Stair, Vec2, Wall, Model } from "../model/types";
 import { compassBearingScreenDirection } from "./Panel3D";
@@ -11,7 +12,8 @@ import {
 import { wholeHouseGlbAssignment } from "../three/wholeHouseGlb";
 import { indexPieces, isRenderedInScene, pieceKey } from "../three/builders/registry";
 import {
-  buildCanvasObjectParts, canvasObjectFallbackGeometry, earthElevation, earthOutline, earthVoids,
+  buildCanvasObjectParts, canvasObjectFallbackGeometry, earthElevation, earthGeometry, earthOutline,
+  earthVoids,
   EARTH_FALLBACK_HALF_SIZE_M,
 } from "../three/builders/site";
 import { buildOpening } from "../three/builders/openings";
@@ -295,6 +297,15 @@ export function runEarthGeometryTests() {
   assert(voids.every((ring) => ring.length === 4), "Each cut is the resolved outer ring");
   assert(voids.some(([first]) => first[0] === 10) && voids.some(([first]) => first[1] === 8),
     "The detached garage and the sunken garden both cut, though neither shares a storey with the house");
+
+  // A sloped site arrives draped: the sheet is drawn at the mesh's own elevations.
+  const draped = { site: { lat: 0, lon: 0, true_north_deg: 0, grade_m: 0,
+    earth_mesh: packMesh([[0, 0, 0], [4, 0, 0], [4, 4, -1]], [[0, 1, 2]]) } } as unknown as Model;
+  const sheet = earthGeometry(draped, [0, 0])!;
+  sheet.computeBoundingBox();
+  assert(sheet.boundingBox!.min.y === -1 && sheet.boundingBox!.max.y === 0,
+    "The earth sheet follows the engine's draped grade");
+  assert(sheet.getAttribute("normal").getY(0) > 0, "The draped sheet faces up");
 
   assert(earthVoids({} as Model).length === 0,
     "No serialized voids → a solid sheet (older model.json), never a room-derived guess");

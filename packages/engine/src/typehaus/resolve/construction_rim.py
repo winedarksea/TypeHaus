@@ -151,11 +151,17 @@ def _deck_rim_foam(model: ResolvedModel, rule: ConstructionRule,
 
     The basement rim is a house decision about a deck, not a room: the band over a
     foundation is cold on every side, so the run is each crossing wall's full length.
+    A storey that joins the deck's level stands beside the deck, not on it (#171), so its
+    walls never meet this band however close their heights.
     """
     system, band_z0, band_z1 = band
+    beside = {storey.tag for storey in model.plan.storeys
+              if storey.level and storey.level != storey.tag
+              and system not in model.plan.storey_elements(storey.tag)}
     depth_m = rule.dimension.meters if rule.dimension is not None else _DEFAULT_DEPTH_M
     for wall in model.walls:
-        if not _weather_exposed(wall) or not _crosses(wall, band_z0, band_z1):
+        if (wall.storey in beside or not _weather_exposed(wall)
+                or not _crosses(wall, band_z0, band_z1)):
             continue
         (x0, y0), (x1, y1) = wall.axis
         run = math.hypot(x1 - x0, y1 - y0)

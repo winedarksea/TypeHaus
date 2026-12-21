@@ -22,6 +22,7 @@ from typehaus.model.canvas import canvas_object_types, resolved_canvas_objects
 from typehaus.resolve import site_earth
 from typehaus.resolve.geometry_countertops import slab_hosts
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.site_surface import earth_sheet_mesh
 from typehaus.server.model_json_catalog import catalog_json, placed_type_tags
 from typehaus.server.model_json_fabric import framing_json, shell_json, wall_graph_json
 from typehaus.server.model_json_mesh import mesh_json
@@ -87,9 +88,10 @@ def _document_header(
             # room-derived cuts can only ever see one storey of one structure.
             "earth_voids": [[list(point) for point in ring]
                             for ring in site_earth.earth_plane_void_rings(model)],
-            # Spot elevations are currently consumed by 2D site/elevation emitters. Keep
-            # them in the shared UI contract so a future earth surface can triangulate the
-            # same authored grade data without inventing a second source of truth.
+            # The sheet draped on the grade stations; null where the site is flat, and the
+            # viewer then cuts a plane at grade_m by earth_voids.
+            "earth_mesh": (None if (sheet := earth_sheet_mesh(model)) is None
+                           else mesh_json(sheet.positions, sheet.triangles)),
             "spot_elevations": [
                 {"position": list(spot.position.xy_m), "elevation_m": spot.elevation.meters,
                  "kind": spot.kind}

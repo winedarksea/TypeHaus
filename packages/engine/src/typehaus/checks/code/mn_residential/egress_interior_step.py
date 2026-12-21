@@ -37,6 +37,31 @@ def interior_step_verdict(ctx, opening, threshold_m: float, egress: bool):
     return ("pass" if step <= limit + 1e-6 else "fail"), text
 
 
+#: MN R311.3.2's exception: the stairway outside is under this height.
+_EXEMPT_STAIR_HEIGHT = inch(30)
+
+
+def exterior_stair_exemption(ctx, opening, patch) -> str | None:
+    """MN R311.3.2's exception for a door other than the egress door: no landing where a
+    stairway under 30" high stands outside and the door does not swing over it.
+
+    The height is taken to the flight's arrival, at or above the interior floor the rule
+    measures from. No resolved swing earns nothing."""
+    from shapely.geometry import Polygon
+
+    tag = _flight_to_threshold(ctx, opening)
+    if tag is None or len(opening.swing_clearance or ()) < 3:
+        return None
+    stair = next(s for s in ctx.model.stairs if s.tag == tag)
+    flight = Polygon(stair.outline)
+    height = stair.arrival_elevation_m - stair.base_elevation_m
+    if (not flight.intersects(patch) or height >= _EXEMPT_STAIR_HEIGHT.meters
+            or Polygon(opening.swing_clearance).intersection(flight).area > 0.0254 ** 2):
+        return None
+    return (f'{tag} rises {height / .0254:.1f}" to the threshold outside and the door swings '
+            'clear of it (MN R311.3.2 exception, < 30")')
+
+
 def _flight_to_threshold(ctx, opening):
     """The flight with no floor opening whose head is this door, or None."""
     from typehaus.checks.code.mn_residential.stair_arrival import _door_at_head

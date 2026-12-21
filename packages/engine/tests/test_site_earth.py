@@ -80,15 +80,14 @@ def test_model_json_publishes_the_same_rings(catlin_model_ro) -> None:
     assert [[tuple(point) for point in ring] for ring in serialized] == derived
 
 
-def test_ifc_lot_slab_carries_the_voids(catlin_model_ro, catlin_ifc_path: Path) -> None:
+def test_ifc_lot_is_the_draped_sheet(catlin_model_ro, catlin_ifc_path: Path) -> None:
     ifcopenshell = pytest.importorskip("ifcopenshell")
+    from typehaus.resolve.site_surface import earth_sheet_mesh
 
     f = ifcopenshell.open(str(catlin_ifc_path))
-    site = f.by_type("IfcSite")[0]
-    solid = site.Representation.Representations[0].Items[0]
-    profile = solid.SweptArea
-    assert profile.is_a("IfcArbitraryProfileDefWithVoids")
-    assert len(profile.InnerCurves) == len(earth_plane_void_rings(catlin_model_ro))
+    faces = f.by_type("IfcSite")[0].Representation.Representations[0].Items[0]
+    assert faces.is_a("IfcTriangulatedFaceSet") and not faces.Closed
+    assert len(faces.CoordIndex) == len(earth_sheet_mesh(catlin_model_ro).triangles)
 
 
 def test_court_house_separation_is_clear_of_earth(catlin_model_ro) -> None:

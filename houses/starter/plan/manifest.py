@@ -92,9 +92,9 @@ _storeys = (
            default_ceiling_height=inch(97.375)),
     Storey(uid="STUPPRAAAA", tag="upper", elevation=inch(109.75),
            default_ceiling_height=inch(97.875)),
-    # The attached garage's datum (decision 171): its frost walls' top, 8" over grade, where
+    # The attached garage's datum (decision 171): its frost walls' top, level with the house pour, where
     # its walls bear. One structure with the house (NEC, IRC); drawn with main.
-    Storey(tag="garage", level="main", elevation=inch(-16),
+    Storey(tag="garage", level="main", elevation=inch(-13.375),
            default_ceiling_height=inch(97.125)),
 )
 

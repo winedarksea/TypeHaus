@@ -174,16 +174,17 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         # Authored site drainage, beside the accessories for the same reason: it reads the
         # slabs and footings the earlier stages produced and adds only solids.
         findings.extend(resolve_drainage(model))
-        # Plants read the walk slabs their pockets are cut in; derived display solids only.
-        from typehaus.resolve.landscape import resolve_landscape
-
-        findings.extend(resolve_landscape(model))
         # Each slab's base course and under-slab board, drawn (derived: never billed).
         from typehaus.resolve.slab_layers import resolve_slab_layers
 
         resolve_slab_layers(model)
     with _stage("rooms"):
         findings.extend(resolve_rooms(plan, model))
+        # Plants read the walk slabs their pockets are cut in, and stand on the finished-grade
+        # surface, whose buildings are told from open courts by their rooms.
+        from typehaus.resolve.landscape import resolve_landscape
+
+        findings.extend(resolve_landscape(model))
         # After resolve_rooms: needs each room's clear face to hang a ceiling under.
         resolve_ceilings(plan, model)
         from typehaus.resolve.attic_accesses import resolve_attic_accesses

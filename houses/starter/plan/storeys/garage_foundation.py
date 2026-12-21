@@ -6,6 +6,7 @@
 # at x~38'-7"): native at the floor west of x=40'-10", -8'-4" to 43'-4", frost depth east. The west ends butt W-B-E's outer
 # face on #4 dowels drilled into it. Fill stands on both faces (the garage's stone and
 # backfill to the slab, grade outside 2-5" lower), so each retains ~6" (R404.1.2's NR row).
+# Tops match the house pour, -1'-1 3/8", so one line is shot and the siding courses run through.
 # Under each overhead door the stem drops under the slab.
 from typehaus import Footing, FoundationWall, Node
 from typehaus.model import face, ft, inch, pt
@@ -28,7 +29,7 @@ NODES = [
 WALLS = [
     FoundationWall(uid="676JTW7XPZ", tag="W-GF-S1", start_node="N-GF-SW", end_node="N-GF-S1",
                    assembly="GARAGE_FROST_WALL_8", alignment=face("concrete-ext"),
-                   top_elevation=inch(-16), bottom_elevation=inch(-119.375),
+                   top_elevation=inch(-13.375), bottom_elevation=inch(-119.375),
                    unbalanced_fill=inch(6)),
     FoundationWall(uid="RJ3469DT22", tag="W-GF-S2", start_node="N-GF-S1", end_node="N-GF-S2B",
                    assembly="GARAGE_FROST_WALL_8", alignment=face("concrete-ext"),
@@ -44,7 +45,7 @@ WALLS = [
                    unbalanced_fill=inch(6)),
     FoundationWall(uid="F0EV347MWQ", tag="W-GF-S3", start_node="N-GF-S2", end_node="N-GF-S3",
                    assembly="GARAGE_FROST_WALL_8", alignment=face("concrete-ext"),
-                   top_elevation=inch(-16), bottom_elevation=inch(-68),
+                   top_elevation=inch(-13.375), bottom_elevation=inch(-68),
                    unbalanced_fill=inch(6)),
     FoundationWall(uid="8S2X0EFGYC", tag="W-GF-S4", start_node="N-GF-S3", end_node="N-GF-S4",
                    assembly="GARAGE_FROST_WALL_8", alignment=face("concrete-ext"),
@@ -52,23 +53,23 @@ WALLS = [
                    unbalanced_fill=inch(6)),
     FoundationWall(uid="ZC74PEJS3C", tag="W-GF-S5", start_node="N-GF-S4", end_node="N-GF-SE",
                    assembly="GARAGE_FROST_WALL_8", alignment=face("concrete-ext"),
-                   top_elevation=inch(-16), bottom_elevation=inch(-68),
+                   top_elevation=inch(-13.375), bottom_elevation=inch(-68),
                    unbalanced_fill=inch(6)),
     FoundationWall(uid="B1Y1648ZFW", tag="W-GF-E", start_node="N-GF-SE", end_node="N-GF-NE",
                    assembly="GARAGE_FROST_WALL_8", alignment=face("concrete-ext"),
-                   top_elevation=inch(-16), bottom_elevation=inch(-68),
+                   top_elevation=inch(-13.375), bottom_elevation=inch(-68),
                    unbalanced_fill=inch(6)),
     FoundationWall(uid="T8Q3T6HWNQ", tag="W-GF-N", start_node="N-GF-NE", end_node="N-GF-N2",
                    assembly="GARAGE_FROST_WALL_8", alignment=face("concrete-ext"),
-                   top_elevation=inch(-16), bottom_elevation=inch(-68),
+                   top_elevation=inch(-13.375), bottom_elevation=inch(-68),
                    unbalanced_fill=inch(6)),
     FoundationWall(uid="73DY7C084H", tag="W-GF-N2", start_node="N-GF-N2", end_node="N-GF-N3",
                    assembly="GARAGE_FROST_WALL_8", alignment=face("concrete-ext"),
-                   top_elevation=inch(-16), bottom_elevation=inch(-92),
+                   top_elevation=inch(-13.375), bottom_elevation=inch(-92),
                    unbalanced_fill=inch(6)),
     FoundationWall(uid="9NDHW15Q9N", tag="W-GF-N3", start_node="N-GF-N3", end_node="N-GF-NW",
                    assembly="GARAGE_FROST_WALL_8", alignment=face("concrete-ext"),
-                   top_elevation=inch(-16), bottom_elevation=inch(-119.375),
+                   top_elevation=inch(-13.375), bottom_elevation=inch(-119.375),
                    unbalanced_fill=inch(6)),
 ]
 
