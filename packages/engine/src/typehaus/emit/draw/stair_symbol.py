@@ -238,6 +238,7 @@ def _emit_one(b: SceneBuilder, model: ResolvedModel, stair, storey: str, cut_z: 
         return None, []
     if stair.spiral is not None and (plate := emit_spiral(b, stair, cut_z)) is not None:
         bands = [*bands, plate]
+        ledger.claim_ring(list(plate.exterior.coords)[:-1])  # its edge can be a nosing line
     occluder = union_all(bands) if bands else None
     cut_any = any(member.z1_m > cut_z for member in surfaces)
     visible = [member for member in surfaces

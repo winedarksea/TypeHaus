@@ -37,6 +37,9 @@ from typehaus.resolve.solid_categories import in_slab_family
 # The heights and the coverage derivation live in ``edge_coverage``; these are this
 # module's own tolerances for reading a *well* edge.
 _GUARD_GAP_TOL_M = 0.05       # uncovered slivers under ~2" are corner laps, not open sides
+# An inner deck's guards stand in from both its edges, so a run ends short of its corner. The
+# slot left past the end is R312.1.3's: under a 4" sphere.
+_INNER_GAP_TOL_M = inch(4).meters - 1e-6
 _GUARD_PLANE_TOL_M = 0.15     # a railing path within 6" of the well edge guards that edge
 _GUARD_WALL_FACE_TOL_M = 0.05  # the void is cut to the finished well, i.e. the wall face
 _GUARD_BASE_TOL_M = 0.15      # railing base matched to the walking surface (deck_guard's tol)
@@ -62,6 +65,7 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
     """
     from shapely.geometry import Polygon
 
+    from typehaus.model.elements import ToRoof
     from typehaus.model.floors import FloorOpening, FloorOpeningPurpose, FloorSystem
     from typehaus.resolve.floor_opening_pockets import pocket_closure_intervals
     from typehaus.resolve.floor_openings import _rectangular_opening_box, _subtract_interval
@@ -78,6 +82,8 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
         return [_unknown(cid, "no stair floor openings in the plan", (), code)]
 
     all_railings = guard_lines(ctx.plan)
+    to_roof = {e.tag for e in ctx.plan.all_elements()
+               if isinstance(getattr(e, "top", None), ToRoof)}
     out: list[Finding] = []
     for fs, opening in wells:
         floor = next((f for f in ctx.model.floors if f.tag == fs.tag), None)
@@ -97,7 +103,9 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
                     for w in ctx.model.walls
                     if w.storey == floor.storey
                     and w.z0_m <= surface + 0.1
-                    and w.z1_m >= surface + _GUARD_MIN_HEIGHT.meters - 0.02]
+                    and (w.z1_m >= surface + _GUARD_MIN_HEIGHT.meters - 0.02
+                         # Built to the roof, a wall closes the edge however low the roof is.
+                         or w.tag in to_roof)]
         railings = [(r, r.height.meters + 1e-9 >= _GUARD_MIN_HEIGHT.meters)
                     for r in all_railings
                     if abs(r.base_elevation.meters - surface) < _GUARD_BASE_TOL_M]
@@ -142,7 +150,7 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
                             f"({(hi - lo) / .3048:.2f}')")
         for tag, q0, q1 in inner_edges(inner, well):
             runs, short, used = _uncovered_runs(
-                q0, q1, closures, railings, stair_quads, gap_tol_m=_GUARD_GAP_TOL_M,
+                q0, q1, closures, railings, stair_quads, gap_tol_m=_INNER_GAP_TOL_M,
                 plane_tol_m=_GUARD_PLANE_TOL_M, wall_face_tol_m=_GUARD_WALL_FACE_TOL_M)
             short_guards.extend(short)
             guarding_tags |= used

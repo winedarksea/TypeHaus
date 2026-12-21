@@ -149,6 +149,17 @@ MATERIALS: tuple[Material, ...] = (
         source=f"{_UAF}: 'Air, still' 120 perm-in — the vapour path through a spaced "
         "metal section is the air between the sections, not the steel",
     ),
+    # A bought steel kit's shop finish: spiral stairs, brackets.
+    Material(
+        tag="steel-black-powder",
+        name="Mild steel, black powder coat",
+        r_per_inch=0.0,
+        density=7850.0,
+        perm_rating=0.0,
+        hatch="metal",
+        color="#232426",
+        source="Colour is a display black, not a maker's chip",
+    ),
     Material(
         tag="df-select-s4s",
         name="Douglas fir Select Structural S4S, eased corners",

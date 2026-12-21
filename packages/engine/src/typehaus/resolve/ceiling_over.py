@@ -380,7 +380,9 @@ def ceiling_regions(plan: PlanModel, room_storey_tag: str, face: Polygon,
     for storey, deck, z in usable:
         if not getattr(deck, "outline", ()):
             continue
-        outline = Polygon([point.xy_m for point in deck.outline])
+        # Board follows the sheet, which may run past the joist field to a flush beam's face.
+        ring = getattr(deck, "subfloor_outline", ()) or deck.outline
+        outline = Polygon([point.xy_m for point in ring])
         parts = polygon_parts(intersection(face, outline))
         regions.extend(_cut_voids(plan, storey, deck, z, parts, walls))
         taken.extend(parts)

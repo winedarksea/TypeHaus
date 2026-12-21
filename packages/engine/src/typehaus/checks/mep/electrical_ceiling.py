@@ -89,9 +89,12 @@ class _Frame:
         self.run_tree = STRtree([leg.footprint for leg in self.runs])
 
     def host(self, footprint: Any, z0: float) -> tuple | None:
+        centre = footprint.centroid
         over = [(max(low, z0), tag, voids) for tag, low, high, shape, voids, _ in self.hosts
-                if high >= z0 - _HOST_SLACK_M and shape.covers(footprint.centroid)]
-        return min(over, key=lambda item: item[0]) if over else None
+                if high >= z0 - _HOST_SLACK_M and shape.covers(centre)]
+        # A smaller deck filling a well's corner at the well's level is the host, not the hole.
+        return min(over, key=lambda item: (item[0], any(v.covers(centre) for v in item[2])),
+                   default=None)
 
     def member_hits(self, footprint: Any, z0: float, z1: float) -> list[str]:
         hits = []

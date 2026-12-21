@@ -691,6 +691,7 @@ def resolve_columns_and_beams(model: ResolvedModel) -> list[Finding]:
                                            element.tag))
                 else:
                     model.solids.append(solid)
+                    solid_top[solid.tag] = solid.z1_m  # a post can stand on a beam
     return findings
 
 

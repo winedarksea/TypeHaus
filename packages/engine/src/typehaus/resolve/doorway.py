@@ -119,6 +119,24 @@ def adjacent_floor(model, wall, point, rough_opening_z):
     return min(candidates, key=lambda s: abs(s.deck_top_m - rough_opening_z), default=None)
 
 
+#: A spiral kit's landing plate beside the threshold: walked on, but not a floor the doorway's
+#: trim meets, so it says nothing about the finish.
+_STAIR_LANDING = object()
+#: The fitting gap a kit leaves between its plate and the wall.
+_LANDING_GAP_M = 0.0254
+#: Finish over the deck: how far a flush plate may stand above the rough opening.
+_LANDING_RISE_M = 0.0381
+
+
+def _flush_landing(model, point, rough_opening_z):
+    from shapely.geometry import Point, Polygon
+
+    probe = Point(*point)
+    return any(-1e-6 <= stair.spiral.platform_z1_m - rough_opening_z <= _LANDING_RISE_M + 1e-6
+               and Polygon(stair.spiral.platform).distance(probe) <= _LANDING_GAP_M
+               for stair in getattr(model, "stairs", ()) if stair.spiral is not None)
+
+
 def _floor_sample_stations(model, wall, opening, center, tangent, normal, offset):
     """Sample every finish-zone interval, including small zones close to a jamb."""
     from shapely.geometry import LineString, Polygon
@@ -178,7 +196,10 @@ def resolve_doorway(model, wall, opening, door_type=None, treatment=None):
                 samples.append(exterior_landing(model, wall, point,
                     tuple(side * n for n in normal), installation, rough_z))
             else:
-                samples.append(adjacent_floor(model, wall, point, rough_z))
+                floor = adjacent_floor(model, wall, point, rough_z)
+                samples.append(_STAIR_LANDING if floor is None
+                               and _flush_landing(model, point, rough_z) else floor)
+        samples = [s for s in samples if s is not _STAIR_LANDING] or [None]
         signatures = {(s.finish_ref, s.room_tag, s.surface_m is None) if s else None
                       for s in samples}
         elevations = [s.surface_m for s in samples if s is not None and s.surface_m is not None]
