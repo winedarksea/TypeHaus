@@ -228,10 +228,41 @@ def _mesh_profiles(solid: GMesh, plane: CutPlane) -> tuple[list[SectionProfile],
             f = (station - a0) / (a1 - a0)
             hits.append((plane.u_of(p0) + f * (plane.u_of(p1) - plane.u_of(p0)),
                          p0[2] + f * (p1[2] - p0[2])))
-        if len(hits) == 2 and _distance(hits[0], hits[1]) > WELD_M:
+        if len(hits) == 2:
             segments.append((hits[0], hits[1]))
-    rings, open_chains = _chain(segments)
+    rings, open_chains = _chain([s for s in segments if _distance(*s) > WELD_M])
+    if open_chains:  # a run of sub-weld segments, dropped, can leave a gap wider than the weld
+        retry = _chain(_contract_short(segments))
+        if retry[1] < open_chains:
+            rings, open_chains = retry
     return ([SectionProfile(outline=ring) for ring in rings], open_chains)
+
+
+def _contract_short(segments: list) -> list:
+    """Drop segments shorter than the weld, merging their ends.
+
+    Each short segment's ends are unioned and every endpoint snaps to its cluster's first point.
+    """
+    parent: dict[tuple[int, int], tuple[int, int]] = {}
+
+    def find(key):
+        while parent.setdefault(key, key) != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    for a, b in segments:
+        if _distance(a, b) <= WELD_M:
+            parent[find(_key(a))] = find(_key(b))
+    if not parent:
+        return segments
+    anchor: dict = {}
+
+    def snap(point):
+        return anchor.setdefault(find(_key(point)), point) if _key(point) in parent else point
+
+    snapped = [(snap(a), snap(b)) for a, b in segments]
+    return [(a, b) for a, b in snapped if a != b]
 
 
 def _distance(a: Vec2UZ, b: Vec2UZ) -> float:

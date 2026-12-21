@@ -267,7 +267,7 @@ def test_no_open_chains_anywhere_in_either_house(house):
               for element in model.geometry.elements
               for part in element.parts
               for solid in part.solids
-              if isinstance(solid, GMesh)]
+              if isinstance(solid, GMesh) and element.kind != "earth"]  # earth: open sheet
     if not meshes:
         pytest.skip(f"{house.name} builds no meshes")
 
