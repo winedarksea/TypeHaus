@@ -85,7 +85,8 @@ or for exhaustive local verification.
   (`resolve/remote_feed_box.py`).
 - **Drywall accessories are derived from one `DrywallStandard`** (decision #103):
   `resolve/drywall_trims.py` finds outside corners, J-bead terminations, tile-stop reveals,
-  trimless-door L-bead and window-return beads off the host faces into
+  trimless-door L-bead and window-return beads (a window with no stool returns its sill too,
+  #176) off the host faces into
   `ResolvedModel.drywall_trims`, billed by the LF in `[drywall_trims]`. Its `led_profile`
   (a `ShadowGapProfile`) puts a light run in a gypsum ceiling or soffit in a `shadow_gap`
   (`resolve/drywall_led.py`): each leg moved onto the reveal's centre off the washed gypsum
@@ -246,7 +247,7 @@ or for exhaustive local verification.
   A ceiling mount over an open well with no room ceiling hangs from the stair board above it
   (`resolve/placeables.py`), past the lid of the stair it names in `serves_stair`; a recessed can
   there clears that stair's framing (`electrical.ceiling_can_framing`).
-- **A spiral stair is a bought kit off one `SpiralSpec`** (decision #176, `Stair.layout="spiral"`):
+- **A spiral stair is a bought kit off one `SpiralSpec`** (decision #177, `Stair.layout="spiral"`):
   checks measure `ResolvedStair.spiral` (`resolve/stairs/spiral_geometry.py`), never its solids
   (`spiral_solids(stair)`, `spiral_stair_*`). Graded by `code.R311_7_10_1_spiral_stair` (headroom
   plumb from the nosing line, 6'-6", its own platform included) and

@@ -1,4 +1,7 @@
-"""Three-sided gypsum reveals fitted to the resolved window product and stool.
+"""Gypsum reveals fitted to the resolved window product: jambs, head and, with no stool, sill.
+
+A stool is the sill's finish where one is authored or derived; every other window's board
+wraps all four sides (decision #176).
 
 A stool that authors a picture frame (``WindowStool.return_material_ref``) gets that one
 board instead, whatever the wall's finish: no beads, and its pieces go to the slab yard.
@@ -193,8 +196,9 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
     depth = frame_face - face
     if depth <= _GEOMETRY_TOLERANCE_M:
         raise ValueError("window frame leaves no interior reveal depth")
-    bottom = sill.z1_m
+    closed = stool is None  # nothing else finishes the sill, so the board does
     ro_sill = wall.base_ref_z_m + opening.sill_m
+    bottom = ro_sill + lining if lining > _GEOMETRY_TOLERANCE_M else sill.z0_m
     underside = None
     if stool is not None:
         prism = window_stool_prism(wall, opening, stool)
@@ -212,9 +216,11 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
                      for p in left.ring for q in left.ring)
     glass_edge = max((p[0] - center[0]) * tangent[0] + (p[1] - center[1]) * tangent[1]
                      for p in left.ring)
+    foot = bottom + total if closed else bottom  # the finished opening's lower edge
     if (total <= 0 or total >= min(jamb_width, head.z1_m - head.z0_m)
-            or top - total <= head.z0_m or -opening.width_m / 2 + inset >= glass_edge
-            or top - bottom <= total or opening.width_m <= 2 * inset):
+            or top - total <= head.z0_m or (closed and foot >= sill.z1_m)
+            or -opening.width_m / 2 + inset >= glass_edge
+            or top - foot <= total or opening.width_m <= 2 * inset):
         raise ValueError("finish stack does not fit the frame's perimeter face")
     for layer, _ in stack:
         if layer.thickness_m < 0:
@@ -235,20 +241,27 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
     remaining = total
     coating_depth = 0.0
     half = opening.width_m / 2
+    runs = 2 if closed else 1  # horizontal boards: the head, and the sill where closed
     board_depth = 0.0
     for index, (layer, coating) in enumerate(stack):
         backing = remaining - layer.thickness_m
         head_bottom = top - remaining
         head_top = top - backing
+        # The sill mirrors the head: its board runs under the jambs.
+        sill_bottom = bottom + backing
+        jamb_foot = bottom + remaining if closed else bottom
         inner_left, inner_right = -half + lining + backing, half - lining - backing
         near = face + coating_depth
         pieces = [
             ("jamb-left", ring(inner_left, inner_left + layer.thickness_m, near, frame_face),
-             bottom, head_bottom),
+             jamb_foot, head_bottom),
             ("jamb-right", ring(inner_right - layer.thickness_m, inner_right, near, frame_face),
-             bottom, head_bottom),
+             jamb_foot, head_bottom),
             ("head", ring(inner_left, inner_right, near, frame_face), head_bottom, head_top),
         ]
+        if closed:
+            pieces.append(("sill", ring(inner_left, inner_right, near, frame_face),
+                           sill_bottom, jamb_foot))
         lap_area = 0.0
         if lining > _GEOMETRY_TOLERANCE_M and not coating:
             # The field board runs past the framed RO onto the fur, to meet the return.
@@ -260,6 +273,9 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
             ))
             board_depth += layer.thickness_m
             lap_area = lining * (2 * (top - bottom) + opening.width_m)
+            if closed:
+                pieces.append(("lap-sill", ring(-half, half, *lap), bottom - lining, bottom))
+                lap_area += lining * opening.width_m
         if fabricated and not coating:
             strip = lining > _GEOMETRY_TOLERANCE_M
             jamb = ReturnPiece("jamb", head_bottom - bottom, depth,
@@ -272,11 +288,14 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
             # Wrap the room-facing cut ends too: a reveal-only film would leave a white
             # gypsum border around an accent wall. Deeper layers start behind these caps.
             far = near + layer.thickness_m
+            front_foot = sill_bottom if closed else bottom
             pieces.extend((
-                ("jamb-left-front", ring(-half, inner_left, near, far), bottom, head_top),
-                ("jamb-right-front", ring(inner_right, half, near, far), bottom, head_top),
+                ("jamb-left-front", ring(-half, inner_left, near, far), front_foot, head_top),
+                ("jamb-right-front", ring(inner_right, half, near, far), front_foot, head_top),
                 ("head-front", ring(-half, half, near, far), head_top, top),
             ))
+            if closed:
+                pieces.append(("sill-front", ring(-half, half, near, far), bottom, sill_bottom))
         if coating and layer.thickness_m == 0:
             # A coating takes no depth: draw it as a skin stood off each exposed reveal face
             # (``coatings.COATING_SKIN_M``). Its material is the room's coat: room_paint has
@@ -284,14 +303,18 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
             skin = COATING_SKIN_M
             face_left, face_right = -half + lining + backing, half - lining - backing
             under = top - backing
+            over = sill_bottom + skin if closed else bottom
             pieces = [
                 ("paint-jamb-left", ring(face_left, face_left + skin, near, frame_face),
-                 bottom, under - skin),
+                 over, under - skin),
                 ("paint-jamb-right", ring(face_right - skin, face_right, near, frame_face),
-                 bottom, under - skin),
+                 over, under - skin),
                 ("paint-head", ring(face_left, face_right, near, frame_face),
                  under - skin, under),
             ]
+            if closed:
+                pieces.append(("paint-sill", ring(face_left, face_right, near, frame_face),
+                               sill_bottom, over))
         for edge, outline, z0, z1 in pieces:
             if layer.thickness_m == 0 and not edge.startswith("paint-"):
                 continue
@@ -303,9 +326,11 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
         # Board orders include the head's lap. Paint covers the clear reveal plus the
         # narrow front border; hidden contacts between the coating prisms add no area.
         head_length = inner_right - inner_left - (2 * layer.thickness_m if coating else 0)
-        area = (depth - coating_depth) * (2 * (head_bottom - bottom) + head_length) + lap_area
+        area = ((depth - coating_depth) * (2 * (head_bottom - jamb_foot) + runs * head_length)
+                + lap_area)
         if coating:
-            area += (remaining + lining) * (opening.width_m + 2 * (head_bottom - bottom))
+            area += (remaining + lining) * (
+                runs * opening.width_m + 2 * (head_bottom - jamb_foot))
             coating_depth += layer.thickness_m
         quantities.append(WindowReturnLayer(layer.source_layer_name or layer.name,
                                              layer.material_ref,
@@ -314,8 +339,9 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
     if underside is not None and underside - ro_sill > _GEOMETRY_TOLERANCE_M:
         _sill_laps(wall, opening, quantities, solids, ring, lambda xy: sign * project(xy),
                    ro_sill, underside)
-    exposed_area = (depth * (2 * (top - total - bottom) + opening.width_m - 2 * inset)
-                    + inset * (opening.width_m + 2 * (top - total - bottom)))
+    clear_height = top - total - foot
+    corner = 2 * clear_height + runs * (opening.width_m - 2 * inset)
+    exposed_area = depth * corner + inset * (runs * opening.width_m + 2 * clear_height)
     fur = []
     if lining > _GEOMETRY_TOLERANCE_M and shell_face is not None:
         fur = _stud_zone_fur(wall, opening, point, normal, (face + total, shell_face),
@@ -327,8 +353,7 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
         uid=f"{opening.uid}-RETURN", tag=f"{opening.tag}-return",
         window_ref=opening.tag, wall_tag=wall.tag, storey=wall.storey,
         layers=tuple(quantities), exposed_area_m2=exposed_area,
-        bead_length_m=(0.0 if fabricated
-                       else 2 * (top - total - bottom) + opening.width_m - 2 * inset),
+        bead_length_m=0.0 if fabricated else corner,
         fabricated=fabricated, pieces=tuple(frame_pieces),
     ), solids, fur
 

@@ -77,8 +77,8 @@ def test_pieces_fit_frame_and_never_overlap_glazing_or_each_other(return_model):
     model = return_model()
     assert not resolve_window_returns(model)
     reveal, = model.window_returns
-    # The board's jambs and head, and the coating's skin on each (it takes no depth).
-    assert len(model.solids) == 6
+    # The board's jambs, head and (no stool) sill, and the coating's skin on each.
+    assert len(model.solids) == 8
     assert {layer.material_ref for layer in reveal.layers} == {'gwb', 'latex-paint'}
     _assert_no_overlap(model.solids)
     frame = opening_parts(model.walls[0], model.openings[0], None)
@@ -229,7 +229,7 @@ def test_zero_thickness_coating_bills_surface_and_draws_a_skin(return_model):
     model.walls[0] = replace(wall, layers=(replace(wall.layers[0], thickness_m=0),
                                          *wall.layers[1:]))
     assert not resolve_window_returns(model)
-    assert sorted(s.material for s in model.solids) == ['gwb'] * 3 + ['latex-paint'] * 3
+    assert sorted(s.material for s in model.solids) == ['gwb'] * 4 + ['latex-paint'] * 4
     skins = [s for s in model.solids if s.material == 'latex-paint']
     assert all(min(Polygon(s.outline).bounds[2] - Polygon(s.outline).bounds[0],
                    Polygon(s.outline).bounds[3] - Polygon(s.outline).bounds[1],

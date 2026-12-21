@@ -6,8 +6,8 @@
   the ceiling, and each end over the height it meets bare board (less another band carrying
   on round it, or a knee wall, deck or slab standing against the face past it);
 * ``door_l_bead`` — a trimless door, ``2·h + w`` on each gypsum face;
-* ``window_corner`` / ``window_frame`` — a window return's three-sided bead pair, on the
-  standard's beads or, where it was rejected, the library generics.
+* ``window_corner`` / ``window_frame`` — a window return's bead pair, round every returned side, on
+  the standard's beads or, where it was rejected, the library generics.
 """
 
 from __future__ import annotations

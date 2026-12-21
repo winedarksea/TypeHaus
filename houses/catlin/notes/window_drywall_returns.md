@@ -6,11 +6,11 @@ material, each board's thickness, and the authored paint layers. Cedar sauna and
 liners do not receive gypsum returns.
 
 The return meets the actual modeled frame's interior face. Its jambs start at the stool top;
-no bottom drywall is added. A fabricated stone stool (quartz or Corian, a radiused front) is
+no bottom drywall is added under a stool. A fabricated stone stool (quartz or Corian, a radiused front) is
 the exception since 2026-10-30: it is templated after the returns, its shoulder notches
 wrap the finished return corner, and the jamb board and its bead run past it to the stool's
-underside. The two garage windows have no stool, so their jambs start at the
-lower frame rail. Reversing a wall axis preserves the physical geometry. The head follows the
+underside. The two garage windows have no stool, so since 2026-12-21
+(decision 176) the board and beads wrap their sills too. Reversing a wall axis preserves the physical geometry. The head follows the
 frame's clipped height under a raked wall; arched heads and finish stacks that cannot fit
 produce an explicit resolve finding.
 

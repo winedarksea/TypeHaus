@@ -180,7 +180,8 @@ class Window(Element):
     position: OpeningPosition
     sill_height: Length
     arch: Arch | None = None
-    # Automatic only where the resolved interior finish is exposed gypsum.
+    # Automatic where the resolved interior finish is exposed gypsum: jambs and head, and the
+    # sill unless a stool covers it.
     drywall_returns: bool = True
     # Per-opening engineered-header override, as on ``Door.header_spec``; None lets the
     # framing solver size the header from R602.7.

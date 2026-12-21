@@ -102,6 +102,13 @@ over the garage roofing, flashing and the snow drift follow, and the 9' door hea
 published row (`notes/garage_reads.md`). Open: the stone under SL-G-FLOOR is deeper than
 R506.2.1's 24", so it waits on the building official (`BackfillZone.approval`).
 
+## Windows are drywall-wrapped
+
+Every window in a gypsum wall takes painted drywall returns on its jambs, head and sill, with
+corner bead at the room edge and an L-bead at the frame (decision 176). It is the default;
+nothing is authored. For a wood or stone sill, author a `WindowStool` naming the window and the
+sill board gives way to it. `drywall_returns=False` on a `Window` drops the returns.
+
 ## Vinyl trims itself from the siding's kit
 
 The wall is `HOUSE_WALL_2X6_ISS_VINYL`: unfaced batts behind a smart Class II membrane

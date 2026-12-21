@@ -693,6 +693,62 @@
       "node": "polyline",
       "points": [
         [
+          75.66141732283465,
+          30.17328125
+        ],
+        [
+          78.5625,
+          30.17328125
+        ],
+        [
+          78.5625,
+          30.798281249999995
+        ],
+        [
+          75.66141732283465,
+          30.798281249999995
+        ]
+      ],
+      "layer": "A-WALL-FINI",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGX301AAAA-RETURN-1-sill",
+      "tag": "WIN-G-N1-return-1-sill"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          75.66141732283465,
+          30.17328125
+        ],
+        [
+          78.5625,
+          30.17328125
+        ],
+        [
+          78.5625,
+          30.798281249999995
+        ],
+        [
+          75.66141732283465,
+          30.798281249999995
+        ]
+      ],
+      "pattern": "gwb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           72.4375,
           28.5
         ],
