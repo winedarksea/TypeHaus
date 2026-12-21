@@ -220,6 +220,7 @@ class PlanModel(HausModel):
         levels = []
         for key in groups:
             here = sorted(groups[key], key=lambda s: (
+                bool(s.level),  # a storey that joined another's floor never names it
                 self.building_of(s.tag) not in self._dwelling_tags(),
                 self.building_order(self.building_of(s.tag)),
                 s.elevation.meters, s.tag))
