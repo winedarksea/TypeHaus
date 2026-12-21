@@ -172,7 +172,7 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
     ``FramingSpec.corner_style``. Per-end because a corner belongs to two walls and the
     override lives on the owning end, so two walls never fight over one corner's style.
 
-    ``load_stations`` are (station, reach) pairs where a jack pack of the wall above lands
+    ``load_stations`` are (station, reach) pairs where a jack pack, post or beam above lands
     off this wall's studs (``framing/load_studs.py``); each takes a full-depth
     ``stud-load-<i>`` at the nearest admissible station within its reach, or none.
     """
@@ -365,7 +365,7 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
         members.append(FramedMember(rw.uid, f"stud-{index:03d}", "stud", profile,
                                     point, point, stud_z0, stud_top, stud_top - stud_z0,
                                     orient=d))
-    # Under a jack pack of the wall above (own keys, so the module keeps its indices).
+    # Under a point load from above (own keys, so the module keeps its indices).
     load_studs = place_load_studs(
         load_stations,
         [*stud_zones, *((o.center_m, o.width_m / 2 + thickness / 2) for o in openings)],
@@ -951,7 +951,13 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
 
     # Top storey down, so a wall is framed after the walls standing on it: their jack packs
     # decide its load studs (``framing/load_studs.py``). Findings and order stay per wall.
-    from typehaus.resolve.framing.load_studs import jack_landings, post_landings, posts_above
+    from typehaus.resolve.beam_bearings import beam_lines
+    from typehaus.resolve.framing.load_studs import (
+        beam_landings,
+        jack_landings,
+        post_landings,
+        posts_above,
+    )
     from typehaus.resolve.header_loads import LoadIndex
     from typehaus.resolve.stacked_ladder import walls_over
 
@@ -961,6 +967,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     framed_at: dict[int, ResolvedWall] = {}
     wall_findings: dict[int, list[Finding]] = {}
     load_index = None
+    beams = [line for line in beam_lines(plan, model) if line.spans()]
     for i in order:
         rw = model.walls[i]
         own: list[Finding] = wall_findings.setdefault(i, [])
@@ -1034,12 +1041,15 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
         members = frame_wall(plan, rw, by_host.get(rw.tag, []), **kwargs)
         uppers = [upper for upper, _run in walls_over(plan, list(framed_at.values()), rw)]
         posts = posts_above(plan, rw.storey)
-        if (uppers or posts) and members:
+        landing = [line for line in beams if rw.tag in line.beam.bearing_refs]
+        if (uppers or posts or landing) and members:
             load_index = load_index or LoadIndex.of(plan, model)
             bare = replace(rw, members=members)
-            stations = tuple(sorted({
+            # One entry per stud: a beam's pack repeats its station.
+            stations = tuple(sorted([*{
                 *jack_landings(plan, load_index, bare, uppers, framing_start, framing_direction),
-                *post_landings(posts, bare, framing_start, framing_direction)}))
+                *post_landings(posts, bare, framing_start, framing_direction)},
+                *beam_landings(landing, bare, framing_start, framing_direction)]))
             if stations:
                 members = frame_wall(plan, rw, by_host.get(rw.tag, []),
                                      load_stations=stations, **kwargs)

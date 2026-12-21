@@ -40,6 +40,9 @@ _TRIMMER_PLIES = 2
 # IRC R502.10.1: a header spanning 4 ft or less may be a single joist-size member, with
 # single trimmers. Doubling (R502.10.2) starts past that line.
 _SINGLE_MEMBER_SPAN_M = inch(4.0 * 12.0).meters
+# A declared flush beam this far behind the opening line still carries that edge: the deck
+# oversails it, and no header fits the gap. (A 3 1/2" beam centred under a 5 1/2" wall line.)
+_BEAM_GAP_M = inch(1.0).meters
 _IJOIST = re.compile(r"\bI-joist$|\bTJI\s+\d+$")
 
 
@@ -381,6 +384,7 @@ def _edge_carriers(model: ResolvedModel, opening: FloorOpening,
     found = []
     vertical = abs(p0[0] - p1[0]) < 1e-9
     across, along = (0, 1) if vertical else (1, 0)
+    centre = [sum(p.xy_m[i] for p in opening.outline) / len(opening.outline) for i in (0, 1)]
     for tag in opening.bearing_refs:
         axis = _bearing_axis(model, tag)
         if axis is None:
@@ -389,7 +393,11 @@ def _edge_carriers(model: ResolvedModel, opening: FloorOpening,
         if abs(a0[across] - a1[across]) > 1e-9:
             continue  # runs across the edge, not along it — it cannot carry its length
         footprint = _bearing_footprint_span(model, tag, across)
-        if footprint is None or not (footprint[0] - 1e-9 <= p0[across] <= footprint[1] + 1e-9):
+        if footprint is None:
+            continue
+        past = max(footprint[0] - p0[across], p0[across] - footprint[1])
+        behind = abs(a0[across] - centre[across]) > abs(p0[across] - centre[across])
+        if past > (_BEAM_GAP_M if model.wall(tag) is None and behind else 1e-9) + 1e-9:
             continue
         # Its real reach along the edge: a wall's polygons carry its junctions, and a beam
         # runs onto its bearings by half its own width.

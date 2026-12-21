@@ -325,8 +325,8 @@ INT_2X6_BRG_PLUMBING = Assembly(
             ),
         ),
     ),
-    source="bearing wet wall: continuous 2x6 studs (a staggered bearing wall fails "
-           "structural.wet_wall_bearing) with a 5.5 in. fiberglass batt",
+    source="bearing wet wall: continuous 2x6 studs (structural.wet_wall_bearing reads a "
+           "staggered one as one row alone) with a 5.5 in. fiberglass batt",
 )
 
 INT_2X6_PLUMBING_BATT = Assembly(

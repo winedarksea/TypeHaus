@@ -195,6 +195,11 @@ or for exhaustive local verification.
   A carrying header's jack pack landing past R602.3.3's 5" (1" on a single plate) off every stud
   below takes a derived `stud-load-<i>` there (`resolve/framing/load_studs.py`; walls frame top
   storey down), a sister where an opening blocks the spot; graded by `point_load_on_plate`.
+- **A floor beam's load is walked down its own axis** (decision #178): `resolve/beam_bearings.py`
+  reads its supports and spans off `bearing_refs`, `resolve/beam_takedown.py` its strips and
+  points; `structural.floor_beam_span` grades them against the `PublishedSpan` row (total, live,
+  `shear_lb`) and each end across the plate. A beam end on a stud wall takes a derived pack
+  (`load_studs.beam_landings`). No row is UNKNOWN.
 - **A `Dormer` is `cut_in` or `overframed`** (`Dormer.framing`): `cut_in` frames an R802.9
   opening in a rafter host (`resolve/framing/roof_opening.py`; a truss host FAILs
   `integrity.dormer`). `overframed` stands on the host deck, the host unbroken

@@ -1,0 +1,100 @@
+"""``structural.floor_beam_span`` - a floor beam's takedown against its published load row.
+
+The starter's numbers are hand-worked in ``houses/starter/notes/starter_basis.md`` §5.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from typehaus.checks.structural.floor_beam_span import _grade
+from typehaus.findings import Result
+from typehaus.model.refs import PublishedSpan
+from typehaus.quantities import ft
+from typehaus.resolve.beam_bearings import BeamBearing, BeamSpan, beam_lines
+from typehaus.resolve.beam_takedown import BeamTakedown, Load, _end_shears, _equivalent_plf
+
+_FT = 0.3048
+
+
+def _row(**over):
+    return PublishedSpan(**{
+        "source": "maker", "table": "row", "member": "3-1.75x11.875 LVL", "span": ft(4),
+        "condition": "dry", "capacity_plf": 1000.0, "live_capacity_plf": 800.0,
+        "shear_lb": 11850.0, **over})
+
+
+def _hall(ctx, row):
+    """Catlin's BM-M-HALL: 3.51' c-c under 18' of deck, so 900 plf total, 720 live."""
+    lines = {line.beam.tag: line for line in beam_lines(ctx.plan, ctx.model)}
+    line = lines["BM-M-HALL"]
+    line.beam = line.beam.model_copy(update={"published_span": row})
+    return _grade(ctx, line, BeamTakedown(ctx, lines))[0]
+
+
+def test_a_row_passes_fails_and_is_missed(catlin_ctx):
+    ok = _hall(catlin_ctx, _row())
+    assert ok.result is Result.PASS and "900 plf <= 1,000" in ok.message
+    assert _hall(catlin_ctx, _row(capacity_plf=890.0)).result is Result.FAIL
+    live = _hall(catlin_ctx, _row(live_capacity_plf=700.0))
+    assert live.result is Result.FAIL and "720 plf live" in live.message
+    assert _hall(catlin_ctx, _row(shear_lb=1500.0)).result is Result.FAIL
+    assert _hall(catlin_ctx, _row(member="2-1.75x11.875 LVL")).result is Result.UNKNOWN
+    bare = _hall(catlin_ctx, None)
+    assert bare.result is Result.UNKNOWN and "no published load row" in bare.message
+
+
+def test_a_tail_past_its_only_bearing_is_not_lying_throughout(catlin_ctx):
+    lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
+    line, takedown = lines["BM-M-HALL"], BeamTakedown(catlin_ctx, lines)
+    for tail_in, result in ((0.0, Result.PASS), (11.0, Result.UNKNOWN)):
+        line.bearings = (BeamBearing(("W",), 0.0, line.length_m - tail_in * 0.0254, "wall"),)
+        assert [f.result for f in _grade(catlin_ctx, line, takedown)] == [result]
+
+
+def test_a_point_load_reads_as_its_equivalent_uniform_load():
+    end = BeamBearing(("W",), 0.0, 0.0, "wall")
+    span = BeamSpan(end, end, 0.0, 10 * _FT)
+    dead = (1.0, 0.0, 0.0)
+    uniform = Load(0.0, 10 * _FT, 100.0, 0.0, 0.0, "w")
+    middle = Load(5 * _FT, 5 * _FT, 1000.0, 0.0, 0.0, "p")
+    assert _equivalent_plf([uniform], dead, span) == pytest.approx(100.0, rel=1e-3)
+    # PL/4 = wL²/8 -> 2P/L = 200 plf; deflection asks 1.6P/L = 160, so moment governs.
+    assert _equivalent_plf([uniform, middle], dead, span) == pytest.approx(300.0, rel=1e-3)
+    near = Load(1 * _FT, 1 * _FT, 1000.0, 0.0, 0.0, "p")
+    assert _end_shears([near], dead, span) == pytest.approx((900.0, 100.0))
+
+
+def test_starter_beams_match_the_hand_takedown(starter_dir):
+    from typehaus.checks.run import build_context_from_model
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    plan = load_plan(starter_dir).plan
+    model, findings = resolve(plan)
+    ctx = build_context_from_model(model, findings, starter_dir)
+    lines = {line.beam.tag: line for line in beam_lines(plan, model)}
+    takedown = BeamTakedown(ctx, lines)
+    hand = {"BM-MAIN-W": (11.10, 1415, 1040, 7860), "BM-MAIN-E": (10.41, 791, 629, 7372),
+            "BM-FLUSH": (9.76, 650, 520, 3199)}
+    for tag, (feet, total, live, shear) in hand.items():
+        (span,) = lines[tag].spans()
+        demand = takedown.demand(lines[tag])
+        assert span.length_m / _FT == pytest.approx(feet, abs=0.01)
+        assert (demand.total_plf, demand.live_plf, demand.shear_lb) == pytest.approx(
+            (total, live, shear), rel=0.005)
+    # Three studs under every beam end on a stud wall (decision #178).
+    half = 5.5 / 2 * 0.0254
+    for tag, wall_tag in (("BM-MAIN-W", "W-B-STR-S"), ("BM-MAIN-E", "W-B-STR-S"),
+                          ("BM-FLUSH", "W-113"), ("BM-FLUSH", "W-102")):
+        (span,) = lines[tag].spans()
+        end = span.left if wall_tag in span.left.refs else span.right
+        at = lines[tag].point(min(max(span.lo, end.lo), end.hi) if end is span.left else span.hi)
+        wall = next(w for w in model.walls if w.tag == wall_tag)
+        studs = {(round(m.p0[0], 4), round(m.p0[1], 4)) for m in wall.members
+                 if m.category in ("stud", "king", "corner") and m.p0 == m.p1
+                 and max(abs(m.p0[0] - at[0]), abs(m.p0[1] - at[1])) <= half + 0.02}
+        assert len(studs) >= 3, (tag, wall_tag, studs)
+    # The flush beam 3/4" behind the stair well's edge carries it: no header beside the beam.
+    assert not [m for f in model.floors for m in f.members
+                if m.child_key.startswith("header-FO-BSMT-STAIR")]

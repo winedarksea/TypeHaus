@@ -30,6 +30,7 @@ from typehaus import (
     LayerFunction,
     Node,
     Occupancy,
+    PublishedSpan,
     Room,
     SkinOverrun,
     StructuralRole,
@@ -319,7 +320,13 @@ FLOOR_OPENINGS = [
 BEAMS = [
     # Flush over the open kitchen/dining: the upper joists hang on it.
     Beam(uid="V0WZK99MFX", tag="BM-FLUSH", start_node="N-FB-W", end_node="N-FB-E", size="2-1.75x11.875 LVL",
-         bearing_refs=("W-113", "W-102"), top_elevation=inch(109.75)),
+         bearing_refs=("W-113", "W-102"), top_elevation=inch(109.75),
+         published_span=PublishedSpan(
+             source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.8, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+             table="3-1/2\" (2-ply) x 11-7/8\", 10' span: Total Load 1,415 plf, Live Load L/360 1,257 plf, min. end bearing 2.7\"",
+             member="2-1.75x11.875 LVL", span=ft(10), capacity_plf=1415.0, live_capacity_plf=1257.0,
+             shear_lb=7900.0, min_bearing_in=2.7, deflection_limit="L/360",
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; the top edge held by the subfloor; plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. for side load (p.28: 370 plf either outside member); notes/starter_basis.md section 5")),
 ]
 
 ALARMS = [

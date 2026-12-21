@@ -44,6 +44,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="gwb-c",
         name="Type C gypsum board",
         r_per_inch=0.9,
+        # ASCE 7-16 Table C3.1-1a's gypsum board row, as 'gwb': over the maker's 2.0 psf at 1/2".
+        density=846.0,
         perm_rating=18.8,
         gypsum_type="type-c",
         gypsum_facer="paper",

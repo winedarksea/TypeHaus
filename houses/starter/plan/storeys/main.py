@@ -29,6 +29,7 @@ from typehaus import (
     LayerFunction,
     Node,
     Occupancy,
+    PublishedSpan,
     Railing,
     RailingKind,
     Room,
@@ -74,8 +75,11 @@ NODES = [
     # The entry's north wall.
     Node(uid="X73MB51XDQ", tag="N-EN1", position=pt(ft(11, 4), ft(7, 9))),
     Node(uid="1RXKEHBNQS", tag="N-EN2", position=pt(ft(20, 6), ft(7, 9))),
-    # BM-MAIN's ends, pocketed 3" into the end pours.
+    # The basement beams: outer ends 5" on the end pours' sills, 3" in from the outer face;
+    # inner ends lapping W-B-STR-S by 5 1/2".
     Node(uid="0JR2VM3H3Q", tag="N-BM-W", position=pt(inch(3), ft(13))),
+    Node(uid="QF5KD65JQB", tag="N-BM-WI", position=pt(inch(141.5), ft(13))),
+    Node(uid="463QSE25N4", tag="N-BM-EI", position=pt(inch(298.875), ft(13))),
     Node(uid="E0HX6CNV4S", tag="N-BM-E", position=pt(inch(429), ft(13))),
 ]
 
@@ -108,8 +112,8 @@ WALLS = [
          structural_role=StructuralRole.NONBEARING, stacks_on="W-B-W"),
     Wall(uid="JPQ010GK4H", tag="W-104S", start_node="N-W1", end_node="N-1", assembly="HOUSE_WALL_2X6_ISS_VINYL_S",
          alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING),
-    # --- the bearing line (y=13'), over BM-MAIN --------------------------------------
-    Wall(uid="EXV7M2MYMP", tag="W-110", start_node="N-W1", end_node="N-C1", assembly="INT_2X4_BATT_HALF",
+    # --- the bearing line (y=13'), over W-B-STR-S and its two beams --------------------
+    Wall(uid="EXV7M2MYMP", tag="W-110", start_node="N-W1", end_node="N-C1", assembly="INT_2X4_STAGGERED_X_HALF",
          structural_role=StructuralRole.BEARING),
     Wall(uid="7NEXB3MR9H", tag="W-111", start_node="N-C1", end_node="N-C2", assembly="INT_2X6_BRG",
          structural_role=StructuralRole.BEARING, stacks_on="W-B-STR-S"),
@@ -120,15 +124,16 @@ WALLS = [
     Wall(uid="7HKC5G3EQH", tag="W-113", start_node="N-C3", end_node="N-C4", assembly="INT_2X6_BRG",
          structural_role=StructuralRole.BEARING),
     # --- x=11'-4": entry | living, living | gallery; flex | landing, hall, linen ---------
-    Wall(uid="48YHPKSGGF", tag="W-120", start_node="N-S1", end_node="N-EN1", assembly="INT_2X4_PARTITION",
+    # 2x6 where the basement duct stacks climb: 3 1/4" stacks leave 1 1/8" of plate a side.
+    Wall(uid="48YHPKSGGF", tag="W-120", start_node="N-S1", end_node="N-EN1", assembly="INT_2X6_PLUMBING",
          structural_role=StructuralRole.NONBEARING),
-    Wall(uid="GEYVRZPGB7", tag="W-120N", start_node="N-EN1", end_node="N-C1", assembly="INT_2X4_PARTITION",
+    Wall(uid="GEYVRZPGB7", tag="W-120N", start_node="N-EN1", end_node="N-C1", assembly="INT_2X6_PLUMBING",
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="BBQ8A7ZDJ5", tag="W-121", start_node="N-C1", end_node="N-ST1", assembly="INT_2X4_BATT_HALF",
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="P3VS5P7MQX", tag="W-122", start_node="N-ST1", end_node="N-CL1", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),
-    Wall(uid="S4202T8PT0", tag="W-123", start_node="N-CL1", end_node="N-N3", assembly="INT_2X4_PARTITION",
+    Wall(uid="S4202T8PT0", tag="W-123", start_node="N-CL1", end_node="N-N3", assembly="INT_2X6_PLUMBING",
          structural_role=StructuralRole.NONBEARING),
     # --- x=20'-6": entry | dining (the washer box), gallery | dining ---------------------
     Wall(uid="ED1W6K9A14", tag="W-125", start_node="N-S2", end_node="N-EN2", assembly="INT_2X6_PLUMBING",
@@ -172,8 +177,9 @@ OPENINGS = [
          position=from_node("N-ST1", inch(8))),
     Door(uid="73YQYJP3SX", tag="D-105", host="W-142", type_ref="DT-INT-SWING32-SC",
          position=from_node("N-ST3", inch(8))),
+    # Clears W-123's king stud; its casing meets the hall base, scribed 1/8" at the linen side.
     Door(uid="A55TTXJ4A4", tag="D-106", host="W-141", type_ref="DT-INT-SWING30",
-         position=from_node("N-CL1", inch(5))),
+         position=from_node("N-CL1", inch(5.9375))),
     # Cased openings: gallery -> landing, landing -> hall, living -> gallery -> dining.
     RoughOpening(uid="FEJPMWWV7S", tag="O-101", host="W-111", position=from_node("N-C1", inch(5)),
                  width=inch(32), height=ft(6, 8), sill_height=inch(0)),
@@ -235,7 +241,8 @@ ROOMS = [
 FLOOR = [
     FloorSystem(uid="FSMNAAAAAA", tag="FS-MAIN",
                 joists=JoistSpec(member="11.875 I-joist", spacing=inch(16), direction="y",
-                                 bearing_refs=("W-B-S", "W-B-N", "BM-MAIN"),
+                                 bearing_refs=("W-B-S", "W-B-N", "BM-MAIN-W", "W-B-STR-S",
+                                               "BM-MAIN-E"),
                                  sill_tie="A35Z", station_ties=5,
                                  # Bath 1's shower drain at x=224 3/4" would land on this line.
                                  line_overrides=((inch(224), inch(222)),)),
@@ -278,13 +285,28 @@ FLOOR_OPENINGS = [
     FloorOpening(uid="9EEH6YYWF9", tag="FO-BSMT-STAIR",
                  outline=(pt(inch(174.375), inch(158.5)), pt(inch(306), inch(158.5)),
                           pt(inch(306), inch(195.625)), pt(inch(174.375), inch(195.625))),
-                 bearing_refs=("W-B-STR-N", "BM-MAIN")),
+                 bearing_refs=("W-B-STR-N", "W-B-STR-S", "BM-MAIN-E")),
 ]
 
 BEAMS = [
-    # The basement centre beam; FS-MAIN's joists bear on it from both sides.
-    Beam(uid="XB3KE9N0AB", tag="BM-MAIN", start_node="N-BM-W", end_node="N-BM-E", size="3-1.75x11.875 LVL",
-         bearing_refs=("W-B-W", "W-B-E", "W-B-STR-S")),
+    # Flush either side of W-B-STR-S, which carries the joists between them
+    # (notes/starter_basis.md section 5): FS-MAIN's joists hang on both faces.
+    Beam(uid="XB3KE9N0AB", tag="BM-MAIN-W", start_node="N-BM-W", end_node="N-BM-WI", size="3-1.75x11.875 LVL",
+         bearing_refs=("W-B-W", "W-B-STR-S"), top_elevation=inch(0),
+         published_span=PublishedSpan(
+             source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.9, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+             table="5-1/4\" (3-ply) x 11-7/8\", 12' span: Total Load 1,469 plf, Live Load L/360 1,137 plf, min. end bearing 2.3\"",
+             member="3-1.75x11.875 LVL", span=ft(12), capacity_plf=1469.0, live_capacity_plf=1137.0,
+             shear_lb=11850.0, min_bearing_in=2.3, deflection_limit="L/360",
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; the top edge held by the subfloor; plies nailed 3 rows 10d (0.131 x 3) at 12 in o.c. from BOTH faces for side load (p.28: 420 plf either outside member); notes/starter_basis.md section 5")),
+    Beam(uid="HFHGDVGAJR", tag="BM-MAIN-E", start_node="N-BM-EI", end_node="N-BM-E", size="2-1.75x11.875 LVL",
+         bearing_refs=("W-B-STR-S", "W-B-E"), top_elevation=inch(0),
+         published_span=PublishedSpan(
+             source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.8, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+             table="3-1/2\" (2-ply) x 11-7/8\", 12' span: Total Load 979 plf, Live Load L/360 758 plf, min. end bearing 2.3\"",
+             member="2-1.75x11.875 LVL", span=ft(12), capacity_plf=979.0, live_capacity_plf=758.0,
+             shear_lb=7900.0, min_bearing_in=2.3, deflection_limit="L/360",
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; the top edge held by the subfloor; plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. for side load (p.28: 370 plf either outside member); notes/starter_basis.md section 5")),
 ]
 
 # 15 risers of 7.36" main -> upper; 14 of 7.59" basement -> main (notes/starter_basis.md §1). Both climb west, the

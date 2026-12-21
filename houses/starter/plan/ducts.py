@@ -3,7 +3,7 @@
 # duct standard every part is derived from (decision #114). The ERV is ducts_erv.py.
 #
 # Supply: a 16 x 8 plenum rises off the furnace through the cased coil to a 16 x 8 trunk on
-# y=100; every branch is 3 1/4 x 10, flat under BM-MAIN's 6'-9 5/8" soffit. The upper rooms
+# y=100; every branch is 3 1/4 x 10, flat at 6'-7 5/8", clear under the flush centre beams. The upper rooms
 # take 3 1/4 x 10 stacks: Child S and the study up W-120/W-210 (x=11'-4"), Child N up
 # W-123/W-211N; the primary a 6" round up SF-M-PRI-CHASE, the framed chase between the
 # fridge and the range on W-102 (no wall lines up under it), into FS-UPPER's 400-416 bay.
@@ -192,7 +192,7 @@ DUCTS_BASEMENT = [
             material="galvanized",
             path=(pt(inch(72), inch(100)), pt(inch(72), inch(20)), pt(inch(72), inch(20))),
             elevations=(inch(79.625), inch(79.625), inch(101))),
-    # Under BM-MAIN, then up an offset over VR-RADON's diagonal leg.
+    # Under BM-MAIN-W, then up an offset over VR-RADON's diagonal leg.
     DuctRun(uid="890AZNBG6D", system=_SUP, tag="DU-B-SUP-FLEX", width=inch(10), depth=inch(3.25),
             material="galvanized",
             path=(pt(inch(88), inch(100)), pt(inch(88), inch(166)), pt(inch(88), inch(174)),
@@ -214,7 +214,7 @@ DUCTS_BASEMENT = [
             material="galvanized",
             path=(pt(inch(136), inch(86.75)), pt(inch(136), inch(86.75))),
             elevations=(inch(79.625), inch(223.125))),
-    # Child N: under BM-MAIN to the foot of W-123's 285-300 bay.
+    # Child N: under BM-MAIN-W to the foot of W-123's 285-300 bay.
     DuctRun(uid="VS9JWJK636", system=_SUP, tag="DU-B-SUP-CHN", width=inch(10), depth=inch(3.25),
             material="galvanized",
             path=(pt(inch(104), inch(100)), pt(inch(104), inch(292.75)), pt(inch(136), inch(292.75))),
@@ -235,7 +235,7 @@ DUCTS_BASEMENT = [
             material="galvanized",
             path=(pt(inch(232), inch(100)), pt(inch(232), inch(62)), pt(inch(232), inch(62))),
             elevations=(inch(79.625), inch(79.625), inch(101))),
-    # The primary: 6" off the trunk, under BM-MAIN, east to SF-M-PRI-CHASE, up it, then south
+    # The primary: 6" off the trunk, under BM-MAIN-E, east to SF-M-PRI-CHASE, up it, then south
     # in FS-UPPER's 400-416 bay to a floor register in the strip between BM-FLUSH and W-253.
     DuctRun(uid="VAZ3VCNCRB", system=_SUP, tag="DU-B-SUP-PRIMARY", diameter=inch(6),
             material="galvanized",
@@ -274,7 +274,7 @@ DUCTS_BASEMENT = [
             material="galvanized",
             path=(pt(inch(136), inch(40.75)), pt(inch(136), inch(40.75))),
             elevations=(inch(295.125), inch(84))),
-    # Child N and the flex room: a flat 10 x 6 on x=10' under BM-MAIN, up over the supply
+    # Child N and the flex room: a flat 10 x 6 on x=10' under BM-MAIN-W, up over the supply
     # trunk and the study branch, into the living connector's north side.
     DuctRun(uid="PRG10Z8MZZ", system=_RET, tag="DU-B-RET-CHN-STACK", width=inch(3.25), depth=inch(10),
             material="galvanized",

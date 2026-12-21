@@ -7,10 +7,10 @@
 # the wall top at -1'-1 3/8" and the 8'-0" pour's foot at -9'-1 3/8". The slab bears on the
 # footings' inside lip, so its top (the storey datum) is 4" up, at -8'-9 3/8".
 #
-# The centre bearing line (y=13') is a 3-ply LVL beam (BM-MAIN, storey main) pocketed into
-# the end walls. Between x=11'-4" and the stair foot it stands on a 2x6 bearing wall on its
-# own footing instead of columns: the basement stair's south stringer needs a wall to hang
-# on (DCA 6's 6'-0" sawn span), and BM-MAIN lands on it.
+# The centre bearing line (y=13') is a full-height 2x6 bearing wall on its own footing from
+# x=11'-4" to the stair foot (the basement stair's south stringer needs a wall to hang on,
+# DCA 6's 6'-0" sawn span), with a flush LVL either side of it (BM-MAIN-W/-E, storey main)
+# bearing on the end pours' sills.
 from typehaus import (
     Alarm,
     AlarmKind,
@@ -73,9 +73,9 @@ WALLS = [
                    top_elevation=inch(-13.375), bottom_elevation=inch(-109.375),
                    lateral_support="top_and_bottom",
                    vertical_reinforcement='#6 @ 43" o.c.'),
-    # Under BM-MAIN: its top is the beam's soffit (-1'-11 3/4"), 6'-9 5/8" off the slab.
+    # Full height: FS-MAIN's joists bear on it between the two flush beams, which land on its ends.
     Wall(uid="S479C4V9CX", tag="W-B-STR-S", start_node="N-B-STR-S1", end_node="N-B-STR-S2",
-         assembly="INT_2X6_BRG", top=inch(81.625), structural_role=StructuralRole.BEARING),
+         assembly="INT_2X6_BRG", structural_role=StructuralRole.BEARING),
     # The stair's north side, up to the main deck; it also carries FO-BSMT-STAIR's header.
     Wall(uid="KB3Q7Q8DTY", tag="W-B-STR-N", start_node="N-B-STR-N1", end_node="N-B-STR-N2",
          assembly="INT_2X4_PARTITION", structural_role=StructuralRole.BEARING),
@@ -94,8 +94,9 @@ FOOTINGS = [
             assembly="FOOTING_CAPILLARY_COAT"),
     Footing(uid="GGZXK738FD", tag="FT-B-W", under="W-B-W", width=inch(20), depth=inch(8), offset=inch(4),
             assembly="FOOTING_CAPILLARY_COAT"),
-    # BM-MAIN lands on W-B-STR-S: girder_footing/FT-B-STR-S grades it at 1,500 psf
-    # (notes/starter_basis.md §5). 18" keeps the plain strip's projection under T.
+    # BM-MAIN-W/-E land on W-B-STR-S: girder_footing/FT-B-STR-S grades it at 1,500 psf
+    # (notes/starter_basis.md §5). 18" keeps the plain strip's projection under T; 32" x 14"
+    # passes that average but not the soil under the beam ends (§5).
     Footing(uid="Y8175TP336", tag="FT-B-STR-S", under="W-B-STR-S", width=inch(40), depth=inch(18),
             center_on="wall"),
     # The stair wall carries no girder: Table R403.1(1) at 1,500 psf asks 19" x 6".

@@ -470,11 +470,11 @@
         ],
         [
           304.375,
-          -23.750000000000004
+          -11.875000000000002
         ],
         [
           136.0,
-          -23.750000000000004
+          -11.875000000000002
         ]
       ],
       "layer": "A-WALL",
@@ -498,11 +498,11 @@
         ],
         [
           304.375,
-          -23.750000000000004
+          -11.875000000000002
         ],
         [
           136.0,
-          -23.750000000000004
+          -11.875000000000002
         ]
       ],
       "pattern": "lumber",
@@ -1843,7 +1843,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "EXV7M2MYMP",
-      "tag": "W-110/stud"
+      "tag": "W-110/staggered-studs"
     },
     {
       "space": "model",
@@ -1899,8 +1899,7 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "fiberglass-r13",
-      "fill": "#f3c6d0"
+      "material": "fiberglass"
     },
     {
       "space": "model",
@@ -4941,19 +4940,19 @@
       "points": [
         [
           3.0000000000000004,
-          -23.75
-        ],
-        [
-          429.0,
-          -23.75
-        ],
-        [
-          429.0,
           -11.875
+        ],
+        [
+          141.5,
+          -11.875
+        ],
+        [
+          141.5,
+          0.0
         ],
         [
           3.0000000000000004,
-          -11.875
+          0.0
         ]
       ],
       "layer": "S-FNDN",
@@ -4961,7 +4960,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "XB3KE9N0AB",
-      "tag": "BM-MAIN"
+      "tag": "BM-MAIN-W"
     },
     {
       "space": "model",
@@ -4969,19 +4968,75 @@
       "boundary": [
         [
           3.0000000000000004,
-          -23.75
-        ],
-        [
-          429.0,
-          -23.75
-        ],
-        [
-          429.0,
           -11.875
+        ],
+        [
+          141.5,
+          -11.875
+        ],
+        [
+          141.5,
+          0.0
         ],
         [
           3.0000000000000004,
+          0.0
+        ]
+      ],
+      "pattern": "spf",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          298.875,
           -11.875
+        ],
+        [
+          429.0,
+          -11.875
+        ],
+        [
+          429.0,
+          0.0
+        ],
+        [
+          298.875,
+          0.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "HFHGDVGAJR",
+      "tag": "BM-MAIN-E"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          298.875,
+          -11.875
+        ],
+        [
+          429.0,
+          -11.875
+        ],
+        [
+          429.0,
+          0.0
+        ],
+        [
+          298.875,
+          0.0
         ]
       ],
       "pattern": "spf",
@@ -9295,11 +9350,11 @@
         ],
         [
           136.0,
-          -23.750000000000004
+          -12.375
         ],
         [
           135.375,
-          -23.750000000000004
+          -12.375
         ]
       ],
       "layer": "S-FNDN",
@@ -9323,11 +9378,11 @@
         ],
         [
           136.0,
-          -23.750000000000004
+          -12.375
         ],
         [
           135.375,
-          -23.750000000000004
+          -12.375
         ]
       ],
       "pattern": "gwb",
@@ -9351,11 +9406,11 @@
         ],
         [
           135.375,
-          -23.750000000000004
+          -12.375
         ],
         [
           135.35531496062993,
-          -23.750000000000004
+          -12.375
         ]
       ],
       "layer": "S-FNDN",
@@ -9379,11 +9434,11 @@
         ],
         [
           135.375,
-          -23.750000000000004
+          -12.375
         ],
         [
           135.35531496062993,
-          -23.750000000000004
+          -12.375
         ]
       ],
       "pattern": "latex-paint",
@@ -9408,11 +9463,11 @@
         ],
         [
           305.0,
-          -23.750000000000004
+          -12.375
         ],
         [
           304.375,
-          -23.750000000000004
+          -12.375
         ]
       ],
       "layer": "S-FNDN",
@@ -9436,11 +9491,11 @@
         ],
         [
           305.0,
-          -23.750000000000004
+          -12.375
         ],
         [
           304.375,
-          -23.750000000000004
+          -12.375
         ]
       ],
       "pattern": "gwb",
@@ -9464,11 +9519,11 @@
         ],
         [
           305.0196850393701,
-          -23.750000000000004
+          -12.375
         ],
         [
           305.0,
-          -23.750000000000004
+          -12.375
         ]
       ],
       "layer": "S-FNDN",
@@ -9492,11 +9547,11 @@
         ],
         [
           305.0196850393701,
-          -23.750000000000004
+          -12.375
         ],
         [
           305.0,
-          -23.750000000000004
+          -12.375
         ]
       ],
       "pattern": "latex-paint",
@@ -16179,6 +16234,998 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          145.25,
+          -11.875
+        ],
+        [
+          158.75000000000003,
+          -11.875
+        ],
+        [
+          158.75000000000003,
+          0.0
+        ],
+        [
+          145.25,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-009"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          145.25,
+          -11.875
+        ],
+        [
+          158.75000000000003,
+          -11.875
+        ],
+        [
+          158.75000000000003,
+          0.0
+        ],
+        [
+          145.25,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          145.25,
+          -10.5
+        ],
+        [
+          158.75000000000003,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-009/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          145.25,
+          -1.375
+        ],
+        [
+          158.75000000000003,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-009/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          161.25,
+          -1.4999999999999998
+        ],
+        [
+          170.87500000000003,
+          -1.4999999999999998
+        ],
+        [
+          170.87500000000003,
+          0.0
+        ],
+        [
+          161.25,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-010-rail-top"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          161.25,
+          -1.4999999999999998
+        ],
+        [
+          170.87500000000003,
+          -1.4999999999999998
+        ],
+        [
+          170.87500000000003,
+          0.0
+        ],
+        [
+          161.25,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          161.25,
+          -11.875
+        ],
+        [
+          170.87500000000003,
+          -11.875
+        ],
+        [
+          170.87500000000003,
+          -10.375
+        ],
+        [
+          161.25,
+          -10.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-010-rail-bottom"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          161.25,
+          -11.875
+        ],
+        [
+          170.87500000000003,
+          -11.875
+        ],
+        [
+          170.87500000000003,
+          -10.375
+        ],
+        [
+          161.25,
+          -10.375
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          161.56250000000003,
+          -10.375
+        ],
+        [
+          163.06250000000003,
+          -10.375
+        ],
+        [
+          163.06250000000003,
+          -1.4999999999999998
+        ],
+        [
+          161.56250000000003,
+          -1.4999999999999998
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-010-cheek-lo"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          161.56250000000003,
+          -10.375
+        ],
+        [
+          163.06250000000003,
+          -10.375
+        ],
+        [
+          163.06250000000003,
+          -1.4999999999999998
+        ],
+        [
+          161.56250000000003,
+          -1.4999999999999998
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          169.0625,
+          -10.375
+        ],
+        [
+          170.5625,
+          -10.375
+        ],
+        [
+          170.5625,
+          -1.4999999999999998
+        ],
+        [
+          169.0625,
+          -1.4999999999999998
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-010-cheek-hi"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          169.0625,
+          -10.375
+        ],
+        [
+          170.5625,
+          -10.375
+        ],
+        [
+          170.5625,
+          -1.4999999999999998
+        ],
+        [
+          169.0625,
+          -1.4999999999999998
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          177.25000000000003,
+          -11.875
+        ],
+        [
+          190.75,
+          -11.875
+        ],
+        [
+          190.75,
+          0.0
+        ],
+        [
+          177.25000000000003,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-013"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          177.25000000000003,
+          -11.875
+        ],
+        [
+          190.75,
+          -11.875
+        ],
+        [
+          190.75,
+          0.0
+        ],
+        [
+          177.25000000000003,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          177.25000000000003,
+          -10.5
+        ],
+        [
+          190.75,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-013/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          177.25000000000003,
+          -1.375
+        ],
+        [
+          190.75,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-013/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          193.25,
+          -11.875
+        ],
+        [
+          206.75000000000003,
+          -11.875
+        ],
+        [
+          206.75000000000003,
+          0.0
+        ],
+        [
+          193.25,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-014"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          193.25,
+          -11.875
+        ],
+        [
+          206.75000000000003,
+          -11.875
+        ],
+        [
+          206.75000000000003,
+          0.0
+        ],
+        [
+          193.25,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          193.25,
+          -10.5
+        ],
+        [
+          206.75000000000003,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-014/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          193.25,
+          -1.375
+        ],
+        [
+          206.75000000000003,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-014/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          209.25,
+          -11.875
+        ],
+        [
+          220.75,
+          -11.875
+        ],
+        [
+          220.75,
+          0.0
+        ],
+        [
+          209.25,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-015"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          209.25,
+          -11.875
+        ],
+        [
+          220.75,
+          -11.875
+        ],
+        [
+          220.75,
+          0.0
+        ],
+        [
+          209.25,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          209.25,
+          -10.5
+        ],
+        [
+          220.75,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-015/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          209.25,
+          -1.375
+        ],
+        [
+          220.75,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-015/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          241.25,
+          -11.875
+        ],
+        [
+          254.75,
+          -11.875
+        ],
+        [
+          254.75,
+          0.0
+        ],
+        [
+          241.25,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-017"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          241.25,
+          -11.875
+        ],
+        [
+          254.75,
+          -11.875
+        ],
+        [
+          254.75,
+          0.0
+        ],
+        [
+          241.25,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          241.25,
+          -10.5
+        ],
+        [
+          254.75,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-017/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          241.25,
+          -1.375
+        ],
+        [
+          254.75,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-017/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          257.25,
+          -11.875
+        ],
+        [
+          270.75,
+          -11.875
+        ],
+        [
+          270.75,
+          0.0
+        ],
+        [
+          257.25,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-018"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          257.25,
+          -11.875
+        ],
+        [
+          270.75,
+          -11.875
+        ],
+        [
+          270.75,
+          0.0
+        ],
+        [
+          257.25,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          257.25,
+          -10.5
+        ],
+        [
+          270.75,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-018/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          257.25,
+          -1.375
+        ],
+        [
+          270.75,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-018/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          273.25,
+          -11.875
+        ],
+        [
+          286.75,
+          -11.875
+        ],
+        [
+          286.75,
+          0.0
+        ],
+        [
+          273.25,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-019"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          273.25,
+          -11.875
+        ],
+        [
+          286.75,
+          -11.875
+        ],
+        [
+          286.75,
+          0.0
+        ],
+        [
+          273.25,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          273.25,
+          -10.5
+        ],
+        [
+          286.75,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-019/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          273.25,
+          -1.375
+        ],
+        [
+          286.75,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-019/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          289.25,
+          -11.875
+        ],
+        [
+          298.875,
+          -11.875
+        ],
+        [
+          298.875,
+          0.0
+        ],
+        [
+          289.25,
+          0.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-020"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          289.25,
+          -11.875
+        ],
+        [
+          298.875,
+          -11.875
+        ],
+        [
+          298.875,
+          0.0
+        ],
+        [
+          289.25,
+          0.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          289.25,
+          -10.5
+        ],
+        [
+          298.875,
+          -10.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-020/flange"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          289.25,
+          -1.375
+        ],
+        [
+          298.875,
+          -1.375
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "FSMNAAAAAA",
+      "tag": "bearing-block-1-020/flange"
     },
     {
       "space": "model",

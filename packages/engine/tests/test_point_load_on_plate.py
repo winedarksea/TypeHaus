@@ -44,3 +44,15 @@ def test_a_blocked_station_takes_the_nearest_admissible_one():
     assert place_load_studs([(70.0, 5.0)], [(72.0, 6.0)], [64.0, 80.0], t) == [65.5]
     # Nothing inside the reach: no stud, so the check stays UNKNOWN.
     assert place_load_studs([(72.0, 1.0)], [(72.0, 6.0)], [64.0, 80.0], t) == []
+
+
+def test_a_beam_landing_takes_its_studs_and_is_graded(catlin_ctx):
+    # BM-M-HALL lands 3" on W-M-C5's end, along the wall: its king was past the lap.
+    wall = next(w for w in catlin_ctx.model.walls if w.tag == "W-M-C5")
+    (stud,) = [m for m in wall.members if m.child_key.startswith("stud-load-")]
+    assert stud.p0[1] / 0.0254 == pytest.approx(312.25, abs=0.1)
+    from typehaus.checks.structural.point_load_on_plate import _beam_loads, _Plate
+
+    plates = {w.tag: p for w in catlin_ctx.model.walls if (p := _Plate(w)).ok}
+    graded = {(load[0], tag) for load in _beam_loads(catlin_ctx, plates) for tag in load[2]}
+    assert {("BM-M-HALL", "W-M-C3"), ("BM-M-HALL", "W-M-C5")} <= graded

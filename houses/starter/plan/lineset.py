@@ -2,7 +2,7 @@
 # The heat pump's lineset (decision #139): one PipeRun, 3/4" vapour x 3/8" liquid ACR, lagged
 # and taped with the control cable into one bundle, outdoor unit -> cased coil. Down off the
 # stand's valves, in through the north rim at x=32'-9 1/2" (FS-MAIN's 384-400 bay), down out of
-# the bay, south under BM-MAIN, then west along y=86 (south of the supply trunk) to the
+# the bay, south under BM-MAIN-E, then west along y=86 (south of the supply trunk) to the
 # coil's side (its stubs, not its body).
 # Filed on basement (datum -8'-9 3/8"): elevations are basement-relative.
 

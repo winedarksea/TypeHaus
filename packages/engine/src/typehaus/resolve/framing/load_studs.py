@@ -1,4 +1,4 @@
-"""A stud derived under a header jack pack that lands off the studs of the wall below.
+"""A stud derived under a point load that lands off the studs of the wall below.
 
 A carrying header in a BEARING wall brings its load down its jack packs, and each pack is a
 point on the lower wall's top plate; so is a post standing in a wall above
@@ -8,8 +8,10 @@ a double plate. Past that no row is published, so the framer stands a stud under
 ``frame_wall`` takes the station as a ``load_stations`` entry and frames ``stud-load-<i>``
 at the nearest station within that reach that clears every opening's width, keepout and
 existing vertical (tight to one is a sister); with none, ``structural.point_load_on_plate``
-stays UNKNOWN. A pack over a lower header is that header's load. Floor-opening trimmer packs
-are resolved after framing (``resolve/floors``), so they are graded, not derived. """
+stays UNKNOWN. A pack over a lower header is that header's load. A beam's landing
+(``resolve/beam_bearings``) takes a pack as wide as the beam, tight round whatever stands there.
+Floor-opening trimmer packs are resolved after framing (``resolve/floors``), so they are graded,
+not derived. """
 
 from __future__ import annotations
 
@@ -24,8 +26,8 @@ from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.overlay import union_all
 
-__all__ = ["CENTRED_IN", "DOUBLE_PLATE_IN", "FULL_HEIGHT", "allowed_gap_in", "jack_landings",
-           "place_load_studs", "post_landings", "posts_above"]
+__all__ = ["CENTRED_IN", "DOUBLE_PLATE_IN", "FULL_HEIGHT", "SEAT_M", "allowed_gap_in",
+           "beam_landings", "jack_landings", "place_load_studs", "post_landings", "posts_above"]
 
 CENTRED_IN = 1.0  # R602.3.2 exception item 2
 DOUBLE_PLATE_IN = 5.0  # R602.3.3
@@ -34,6 +36,9 @@ _JACK = re.compile(r"^jack-(?P<idx>\d+)-(?P<side>[lr])")
 _IN = 0.0254
 _MIN_AREA_M2 = 1e-6
 _MERGE_M = 1.5 * _IN  # two packs this close share one stud
+_STUD_M = 1.5 * _IN
+_LAP_M = 0.125 * _IN  # the least of a stud's face under the beam to count
+SEAT_M = 1.0 * _IN  # a beam's soffit sits on a plate top within this
 
 
 def allowed_gap_in(plates: int) -> float:
@@ -141,6 +146,42 @@ def post_landings(posts, lower, p0, d) -> tuple[tuple[float, float], ...]:
         if not any(lo - 1e-9 <= t <= hi + 1e-9 for t in supports):
             stations.append(((lo + hi) / 2.0, (hi - lo) / 2.0))
     return tuple(sorted(stations))
+
+
+def beam_landings(lines, lower, p0, d) -> tuple[tuple[float, float], ...]:
+    """(station, reach) on ``lower``'s axis per stud missing from the pack under each beam
+    landing: as wide as the beam, or what fits the lap where the beam runs along the wall."""
+    tops = [m for m in lower.members
+            if m.category == "plate" and m.child_key.startswith("plate-top")]
+    if not tops:
+        return ()
+    top_z, under_z = max(m.z1_m for m in tops), min(m.z0_m for m in tops)
+    depth = max(cross_section(m.profile).depth_m for m in tops)
+    supports = [_station(m.p0, p0, d) for m in lower.members
+                if m.category in FULL_HEIGHT and m.p0 == m.p1 and m.z1_m >= under_z - 0.5 * _IN
+                and cross_section(m.profile).depth_m >= depth - 1e-4]
+    headers = [_span(member_footprint(m)[0], p0, d) for m in lower.members
+               if m.category == "header"]
+    shape = union_all([Polygon(member_footprint(m)[0]) for m in tops])
+    out: list[tuple[float, float]] = []
+    for line in lines:
+        if lower.tag not in line.beam.bearing_refs or abs(line.soffit_z - top_z) > SEAT_M:
+            continue
+        for _bearing, lo, hi in line.landings():
+            land = Polygon(line.ring(lo, hi)).intersection(shape)
+            if land.is_empty or land.area < _MIN_AREA_M2:
+                continue
+            a, b = _span(list(land.convex_hull.exterior.coords), p0, d)
+            mid, half = (a + b) / 2, (b - a) / 2
+            if any(h0 <= mid <= h1 for h0, h1 in headers):
+                continue  # that header's load
+            wanted = math.ceil(line.section.width_m / _STUD_M - 1e-6)
+            if abs(line.direction[0] * d[0] + line.direction[1] * d[1]) > 0.7:
+                wanted = min(wanted, max(1, int((b - a) / _STUD_M + 1e-6)))
+            reach = half + _STUD_M / 2 - _LAP_M
+            have = sum(1 for t in supports if abs(t - mid) <= reach + 1e-6)
+            out.extend([(mid, reach)] * max(0, wanted - have))
+    return tuple(out)
 
 
 def place_load_studs(requests, blocked, verticals, thickness) -> list[float]:

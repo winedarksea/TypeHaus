@@ -44434,6 +44434,12 @@
 8,
 "6be4faac9cfd"
 ],
+"geometry/CMW116AAAA::framing/member:stud-load-0": [
+0.05715,
+2.670175,
+8,
+"6be4faac9cfd"
+],
 "geometry/CMW117AAAA/layer:gwb-mudroom-upper": [
 2.1336,
 2.7432,
@@ -106866,6 +106872,12 @@
 "a57cf2e964c3"
 ],
 "member/CMW116AAAA/stud-005": [
+0.05715,
+2.670175,
+2,
+"a57cf2e964c3"
+],
+"member/CMW116AAAA/stud-load-0": [
 0.05715,
 2.670175,
 2,

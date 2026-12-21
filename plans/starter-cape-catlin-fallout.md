@@ -27,3 +27,25 @@ No catlin line moved toward FAIL or UNKNOWN. `code.R506_2_1_slab_fill` first fai
 39" of native fill; that was the check's error. It laid the court's cut back under the house, where
 the takeoff and `foundation_aggregate_and_backfill.md` §7b-c leave the bank standing.
 `resolve/excavation._open_at` now stops the lay-back at the building outline, as `slice_hole` does.
+
+## Flush centre beams (decision 178), 2026-12-21
+
+`haus check houses/catlin --only all`: before 4576 pass / 0 fail / 164 not evaluable; after
+4579 / 0 / 168. `haus engineering houses/catlin` is unchanged (the new `gwb-c` and `fiberglass`
+densities move no record). The four new UNKNOWNs are all `structural.floor_beam_span`:
+
+- `BM-M-HALL` (3-ply, 3.51' c-c): no published row. Derived 900 plf total, 720 live, 1,580 lb
+  shear; both ends pass across the plate. Author a row.
+- `BM-S-HALL` (3-ply, 8.27' c-c): no published row, and its load is not derivable: `RB-HOUSE`
+  names it in `bearing_refs` and lies along it as a ridge plate, not a spanning beam.
+- `BM-S-GALLERY`, `BM-S-NOOK-E`: `bearing_refs` give no two supports with a span between them.
+
+Also open:
+
+- **`BM-S-BATH-E` on `W-S-SN3` has no stud pack.** The beam names only `W-S-BA-E1B`; its south
+  end hangs in the opening's trimmer over `W-S-SN3`. With no second support named, neither
+  the pack nor `point_load_on_plate` sees that end. No `FloorSystem` names the beam either,
+  only `FO-A-HALL` does, so `floor_beam_span` is silent about it.
+- `W-M-C5` gains one sister stud (`stud-load-0`, y=312 1/4") under `BM-M-HALL`: +8.7 LF of 2x6
+  LSL, about $23 net. `PR-M-COND-HP3` now bores 7 of that wall's members instead of 5, within
+  R602.6. `catlin_elevations.json` was re-blessed for that stud alone (2 lines).

@@ -18,5 +18,6 @@ from typehaus.checks.advisory import (  # noqa: F401 - registers checks
     guards,
     held_rough_opening,
     interior_trim,
+    plate_remnant,
     redundant_isolation,
 )

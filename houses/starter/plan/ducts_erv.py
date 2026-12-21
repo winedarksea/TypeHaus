@@ -5,13 +5,13 @@
 # the joists, and one home-run radial per room: 4" to the flex room's floor and up the
 # fridge chase (SF-M-PRI-CHASE) to the primary's; 3" up the 2x4 partitions to a high wall
 # grille in Child S, the study (both W-120/W-210) and Child N (W-123/W-211N). The 3" pair to
-# the south rooms runs x=6'-8"/8'-0", clear of the furnace branches, under BM-MAIN.
+# the south rooms runs x=6'-8"/8'-0", clear of the furnace branches, under BM-MAIN-W.
 # Stale air: one 6" trunk from the laundry's floor grille, east and north round the stair to
 # the ERV, with the kitchen's floor pickup (13' from the range), Bath 1's floor grille and
 # 3" stacks from Bath 2 (W-143/W-250N) and Bath 3 (W-B-STR-N/W-140E/W-224E) teed in.
 # Outdoor legs, R-8 wrapped: the intake hood on the linen closet's north wall, 41" over grade;
 # the discharge low along the north wall and up through the rim at x=2', 10'-8" from the intake.
-# Elevations are basement-relative: 90" under the joists, 78" under BM-MAIN.
+# Elevations are basement-relative: 90" under the joists, 78" crossing under BM-MAIN-W.
 
 from typehaus import (
     DuctRun,

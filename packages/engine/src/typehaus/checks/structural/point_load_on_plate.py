@@ -1,9 +1,10 @@
 """``structural.point_load_on_plate`` - a concentrated load lands where a stud is under it.
 
-Two loads come down onto a wall's top plate as a point: a floor opening's trimmer pack (across
-the wall, ``resolve/floors``) and the jack pack under a bearing header of the wall above
-(header ends, ``resolve/framing``). Each is graded against the full-height members of the wall
-below (stud, king, corner, vertical blocking), centre to centre along the wall:
+Three loads come down onto a wall's top plate as a point: a floor opening's trimmer pack (across
+the wall, ``resolve/floors``), the jack pack under a bearing header of the wall above
+(header ends, ``resolve/framing``) and a beam's landing (``resolve/beam_bearings``).
+Each is graded against the full-height members of the wall below (stud, king, corner, vertical
+blocking), centre to centre along the wall:
 
 * within 1" is the IRC R602.3.2 exception's tolerance (joists "centered over the studs");
 * within 5" on a double (or thicker) plate is R602.3.3's limit on how far a framing member may
@@ -11,9 +12,9 @@ below (stud, king, corner, vertical blocking), centre to centre along the wall:
 * a pack on a SINGLE plate past 1" FAILs where it is a joist (R602.3.2 exception item 2);
 * past those, the code publishes no row: UNKNOWN, the plate carrying it as an engineered beam.
 
-A jack pack past those limits takes a derived stud in the wall below
-(``resolve/framing/load_studs.py``); one still graded UNKNOWN fell in a keepout. A load over a
-lower header is that header's (``structural.header_span`` reads its point loads).
+A jack pack past those limits takes a derived stud in the wall below, a beam a pack as wide as
+itself (``resolve/framing/load_studs.py``); one still graded UNKNOWN fell in a keepout. A load over
+a lower header is that header's (``structural.header_span`` reads its point loads).
 The load's size is not derived: ``header_loads`` knows *what* bears, not plf. Posts standing
 inside a wall are ``structural.wall_post_bearing``'s. Hand check:
 houses/catlin/notes/point_load_on_plate.md.
@@ -30,6 +31,7 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import StructuralRole
+from typehaus.resolve.beam_bearings import beam_lines
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.load_studs import CENTRED_IN, DOUBLE_PLATE_IN
 from typehaus.resolve.framing.load_studs import FULL_HEIGHT as _FULL
@@ -176,14 +178,26 @@ def _jack_loads(ctx: CheckContext, plates: dict[str, _Plate], index: LoadIndex):
                        (header.opening_tag, upper.tag, *walls), walls, rings, False)
 
 
+def _beam_loads(ctx: CheckContext, plates: dict[str, _Plate]):
+    """Each stretch of a named wall a beam's span delivers its reaction on."""
+    for line in beam_lines(ctx.plan, ctx.model):
+        for bearing, lo, hi in line.landings():
+            walls = sorted(t for t in bearing.refs if t in plates
+                           and abs(plates[t].top_z - line.soffit_z) <= _SEAT_M)
+            if walls:
+                yield (line.beam.tag, (line.beam.tag, *walls), walls,
+                       [line.ring(lo, hi)], False)
+
+
 @check(Tier.STRUCTURAL, CID)
 def point_load_on_plate(ctx: CheckContext) -> list[Finding]:
-    """Each trimmer or header-jack pack landing on a top plate has a stud under it."""
+    """Each trimmer pack, header-jack pack or beam landing on a top plate has a stud under it."""
     if ctx.plan is None:
         return []
     plates = {w.tag: p for w in ctx.model.walls if (p := _Plate(w)).ok}
     index = LoadIndex.of(ctx.plan, ctx.model)
     loads = list(_trimmer_loads(ctx, plates)) + list(_jack_loads(ctx, plates, index))
+    loads += _beam_loads(ctx, plates)
     out: list[Finding] = []
     graded: list[tuple[float, str]] = []
     over_header = 0
@@ -219,8 +233,8 @@ def point_load_on_plate(ctx: CheckContext) -> list[Finding]:
             else:
                 graded.append((gap, f"{label} on {walls} {gap:.1f}\""))
     if not (out or graded or over_header):
-        return [not_applicable(CID, "no trimmer or header jack pack lands on a framed top plate",
-                               (), CODE)]
+        return [not_applicable(CID, "no trimmer, header jack pack or beam lands on a framed "
+                               "top plate", (), CODE)]
     if graded or not out:
         worst = max(graded, default=(0.0, "none"))
         out.append(passed(

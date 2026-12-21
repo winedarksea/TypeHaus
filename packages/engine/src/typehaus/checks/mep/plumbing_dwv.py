@@ -11,6 +11,8 @@ plumbing reader uses, so the permit finding and the public page can never disagr
 
 from __future__ import annotations
 
+import math
+
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
@@ -336,13 +338,17 @@ def wet_wall_occupancy_check(ctx: CheckContext) -> list[Finding]:
 
 @check(Tier.CODE, "structural.wet_wall_bearing")
 def wet_wall_bearing(ctx: CheckContext) -> list[Finding]:
-    """A staggered-stud wall must never be load-bearing (neither face's studs align with
-    the plates' bearing), and a bearing wall that hosts plumbing must keep continuous
-    full-depth studs — the center-line rule this house is framed around."""
+    """A staggered bearing wall passes only where one row of its studs is a legal bearing
+    wall by itself (``structural/staggered_bearing.py``, decision #178); a single-row
+    bearing wall that hosts plumbing keeps continuous full-depth studs."""
+    from typehaus.checks.structural.staggered_bearing import CODE as STAGGERED_CODE
+    from typehaus.checks.structural.staggered_bearing import staggered_bearing_read
     from typehaus.model.elements import Wall
     from typehaus.model.enums import LayerFunction, PartitionLayout, StructuralRole
+    from typehaus.resolve.header_loads import LoadIndex
 
     cid = "structural.wet_wall_bearing"
+    index: LoadIndex | None = None
     wet_walls = {w for run in ctx.model.pipe_runs for w in run.wall_refs if w is not None}
     out: list[Finding] = []
     for element in ctx.plan.all_elements():
@@ -359,10 +365,24 @@ def wet_wall_bearing(ctx: CheckContext) -> list[Finding]:
         staggered = spec.layout is PartitionLayout.STAGGERED
         bearing = element.structural_role is StructuralRole.BEARING
         if staggered and bearing:
-            out.append(_fail(
-                cid, f"wall {element.tag} is BEARING but framed with staggered studs "
-                     f"({element.assembly}) — neither face's studs carry the plates' "
-                     "load; use a continuous-stud assembly", (element.tag,)))
+            wall = ctx.model.wall(element.tag)
+            if wall is None:
+                out.append(_unknown(cid, f"staggered bearing wall {element.tag} did not resolve",
+                                    (element.tag,), code=STAGGERED_CODE))
+                continue
+            index = index or LoadIndex.of(ctx.plan, ctx.model)
+            load = index.condition(wall, 0.0, math.dist(*wall.axis))
+            ok, reading = staggered_bearing_read(wall, assembly, spec, load)
+            where = f"staggered bearing wall {element.tag} ({element.assembly})"
+            if ok is None:
+                out.append(_unknown(cid, f"{where}: {reading}", (element.tag,),
+                                    code=STAGGERED_CODE))
+            elif ok:
+                out.append(_pass(cid, f"{where}: {reading}", (element.tag,),
+                                 code=STAGGERED_CODE))
+            else:
+                out.append(_fail(cid, f"{where}: {reading}", (element.tag,), code=STAGGERED_CODE,
+                                 fix="use a continuous-stud assembly, or close the term named"))
         elif bearing and element.tag in wet_walls:
             out.append(_pass(
                 cid, f"bearing wall {element.tag} hosts plumbing with continuous "

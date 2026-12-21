@@ -24,10 +24,11 @@ MATERIALS: tuple[Material, ...] = (
         name="Fiberglass batt",
         r_per_inch=3.7,
         perm_rating=116.0,
+        density=16.0,
         hatch="batt",
         color="#f3c6d0",
         source="AHFC Alaska Building Manual Appendix 2: 100 mm (4 in.) glass fibre "
-        "wool 28.97 perm = 116 perm-in",
+        "wool 28.97 perm = 116 perm-in; density 16 kg/m3 (1.0 pcf) as `fiberglass-r13`",
     ),
     # The acoustic partition's batt (INT_2X4_BATT_HALF): its density feeds wall dead load.
     Material(

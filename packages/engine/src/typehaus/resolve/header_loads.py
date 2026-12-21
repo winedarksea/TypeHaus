@@ -107,6 +107,8 @@ class LoadIndex:
     model: object
     outdoor: frozenset[str] = frozenset()
     on: dict[str, list[_Load]] = field(default_factory=dict)
+    #: What bears directly on each beam (floors, roofs, stairs); other beams are in ``on``.
+    on_beams: dict[str, list[_Load]] = field(default_factory=dict)
     floor_kind: dict[str, str] = field(default_factory=dict)
     widths: dict[str, float | None] = field(default_factory=dict)
 
@@ -126,7 +128,7 @@ class LoadIndex:
         self.beams = {el.tag: el for el in plan.all_elements() if isinstance(el, Beam)}
         resolved_roofs = {roof.tag: roof for roof in model.roofs}
         stairs = {stair.tag: stair for stair in model.stairs}
-        beam_loads: dict[str, list[_Load]] = {}
+        beam_loads = self.on_beams
         owners = {tag: el for el in plan.all_elements()
                   if isinstance(el, FloorSystem) and el.joists is not None
                   for tag in el.openings}

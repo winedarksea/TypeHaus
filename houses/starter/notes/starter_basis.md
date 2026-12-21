@@ -138,12 +138,59 @@ outside the envelope: cold walls and roof, no insulation, no lining.
 - **The girder footing FT-B-STR-S** is engineered (`girder_footing/FT-B-STR-S`) and governs
   on average bearing pressure, d/c 0.71. It was 0.96 under the Cape's ridge posts. The
   trusses clear-span, so only FS-MAIN and FS-UPPER and the walls on the line reach it.
+  It stays 40" x 18". A 32" x 14" strip passes the average (46.1 k over 37.4 sf, 1,232 psf,
+  0.82), but both beams land on its ends: worked as an elastic strip on springs of 50-200 pci
+  (assumed), its west end reads 1,360-1,710 psf against 1,500; 40" x 18" reads 1,105-1,270. The two
+  ends also bend the strip lengthwise: 270-360 psi of tension in 14" of plain concrete, 150-170
+  in 18" (2" off the depth for the soil face). **Nothing grades that bending**, and the footing
+  carries no bars; it was so before this change too.
 - **Frost:** every base is at least 42" under the lowest adjacent grade.
 - **Sub-slab:** SLAB_4_XPS2_POLY10_STONE4. It is 2" XPS Type IV (25 psi, R-10) under the
   10 mil retarder, on 4" of #57 stone. Code does not require it at 81" below grade: it is an
   owner pick.
 - **Datum option A:** the slab top is unchanged; the board stops at the footing's inner face,
   leaving a 6" uninsulated lip, so no concrete moves.
+
+### The centre line (decision 178)
+
+W-B-STR-S runs full height and carries FS-MAIN's joists between two LVLs set **flush** in the
+joist depth. Their ends lap it 5 1/2"; their outer ends sit 5" on the end pours' 1 1/2" treated
+sills (pour top -13 3/8", soffit -11 7/8"), 3" in from the outer face. Soffit: 7'-9 1/2" over the
+slab. `structural.floor_beam_span` is this table's check; the rows are Weyerhaeuser TJ-9000
+(July 2026) pp. 8-9, 2.0E Microllam, 100% duration, at the next tabulated span.
+
+| Beam | Span c-c | Total / live (plf) | Row, total / live | End shear / 3,950 lb a ply |
+|---|---|---|---|---|
+| BM-MAIN-W, 3-ply 11 7/8" | 11.10' | 1,415 / 1,040 | 12': 1,469 / 1,137 | 7,860 / 11,850 lb |
+| BM-MAIN-E, 2-ply | 10.41' | 791 / 629 | 12': 979 / 758 | 7,372 / 7,900 lb |
+| BM-FLUSH, 2-ply | 9.76' | 650 / 520 | 10': 1,415 / 1,257 | 3,199 / 7,900 lb |
+
+- **West, by hand.** 13' of each floor at 50 psf is 650 + 650; W-110 60 and W-230W/W-230 ~54:
+  1,414 plf. Shear 1,414 x 11.10/2 = 7,850 lb. The check takes 40 psf live upstairs; at R301.5's
+  30 psf for sleeping rooms it is 1,284 / 910.
+- **East, by hand.** FS-MAIN alone, 650 plf, over the whole span. The first 1.06' also carries
+  W-113, W-215, the stair's ledger and FS-UPPER, 855 plf; BM-FLUSH's 3,387 lb lands 0.80' out.
+  Shear at the wall: 3,383 + 862 + 3,127 = 7,372 lb (0.93, what governs it). Far reaction
+  3,689 lb, so M = 3,689^2 / (2 x 650) = 10,470 ft-lb, or 773 plf uniform; its deflection reads 791.
+- **End bearing**, 425 psi across the plate's grain (the reaction includes the load over the lap):
+
+  | End | Reaction | Needs / has |
+  |---|---|---|
+  | BM-MAIN-W, either end | 8,155 lb | 3.7" / 5.0" |
+  | BM-MAIN-E on W-B-STR-S | 7,717 lb | 5.2" / 5.5" |
+  | BM-MAIN-E on W-B-E | 3,823 lb | 2.6" / 5.0" |
+  | BM-FLUSH on W-113, W-102 | 3,387, 3,266 lb | 2.3" / 6.4", 2.2" / 3.5" |
+
+- **Studs.** Three under each end that lands on a stud wall (`stud-load-*`).
+- **Ply nailing (TJ-9000 p. 28).** Each face hangs 6 1/2' x 50 = 325 plf. A 3-ply beam's 2-row
+  pattern of 10d (0.131 x 3") at 12" allows 280, so BM-MAIN-W takes **3 rows from both faces**
+  (420). Two plies at 2 rows allow 370. A hanger's 3" nails stop in the second ply; the ply
+  nailing carries the rest. The IUS hanger's own load is not graded.
+- **Protection.** The LVL ends stand on treated sill, never on the pour (TJ-9000 p. 24, L4).
+- **Wall tops (Minn. R. 1309.0404).** W-B-S and W-B-N push 400 plf at the top, 533 lb a joist, and
+  the A35Zs hand it to the joists as before. The joists now stop at the flush beams, so the two
+  opposite thrusts meet through the LVL in compression: keep the joists in line across the beam
+  and cut tight to it. The check grades the tie at the wall, not this butt.
 
 ## 6. Bracing (R602.10)
 <!-- structure lane -->
@@ -199,9 +246,14 @@ spacing) is 8.8 / 11.7 main and 4.4 / 6.0 upper. Both agree within the row round
 
 ## 9. Ducts, returns and exhaust terminations
 <!-- air lane -->
-- **Supply** (16 x 8 trunk at 82", under BM-MAIN at 76-79.6"): every conditioned room has a
+- **Supply** (16 x 8 trunk at 82"; the crossings at 76-79.6" clear the flush centre beams by a
+  foot): every conditioned room has a
   register; the baths take ERV extract only. No duct is in the vented attic or in the x=20'-6" wet
   wall. Child N/S and study rise as 3 1/4 x 10 stacks in W-120/W-210 and W-123/W-211N bays.
+- **Stack walls:** W-120, W-120N and W-123 are 2x6, so each stack leaves 1 1/8" of plate a side
+  (a 2x4 left 1/8"). The walls over them stay 2x4: only their bottom plates are cut, and those
+  are nailed to the deck. `advisory.plate_remnant` asks 3/4" of top plate on one side, a house
+  practice; Bath 2's 3" extract in W-143 (2x4) leaves 1/4" and stays an open advisory.
 - **Primary riser (chase):** no stacked wall lines up from the basement to the primary. So it
   takes one 2x2-framed corner chase, `SF-M-PRI-CHASE`, beside the fridge on W-102 (x 33'-6" to
   35'-5", y 20'-4" to 21'-5"). It carries the 6" furnace supply and the 4" ERV feed, through
@@ -407,12 +459,12 @@ NGC 2012051). JM's guide prints 38 for the same build from NAIMA data, but cites
 NAIMA's own Intertek tests and NRC IR-761's Type X rows read 33-34, so 38 is not used. With
 resilient channel the same wall would reach 47.
 
-It goes on the doorless bedroom/noisy walls `advisory.acoustic_adjacency` finds (W-252, Bath 3 |
+It (W-110 excepted) goes on the doorless bedroom/noisy walls `advisory.acoustic_adjacency` finds (W-252, Bath 3 |
 WIC, keeps its batt as a buffer; no bath wall faces a bedroom now):
 
 | Wall | Between |
 |---|---|
-| W-110 | Flex and living; the bearing line, 2x4 is ample for one floor, R602.3(5) |
+| W-110 | Flex and living. INT_2X4_STAGGERED_X_HALF, STC 45: 2x4s staggered on 2x6 plates, 1/2" Type C each face, 6 1/2" thick. One 16" row alone carries one floor (R602.3(5): 24" o.c., 10') |
 | W-121 | Flex and kitchen |
 | W-230 | The child rooms' closet wall |
 

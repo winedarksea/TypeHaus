@@ -138,8 +138,9 @@ def _carried(ctx: EngineeringContext, line: _Line, s0: float, s1: float,
         east = min((s for s in stations if s is not None and s > s1), default=b1)
         lo = min(lo, s0 - CONTINUOUS_SHARE * (s0 - west))
         hi = max(hi, s1 + CONTINUOUS_SHARE * (east - s1))
-        said.append(f"{beam.tag}: {(s0 - west) / _FT:.2f}' and {(east - s1) / _FT:.2f}' to "
-                    f"its next supports, x 5/8")
+        beyond = [f"{gap / _FT:.2f}'" for gap in (s0 - west, east - s1) if gap > 0.0]
+        said.append(f"{beam.tag}: {' and '.join(beyond) or 'none'} to its next "
+                    f"support{'s' if len(beyond) > 1 else ''}, x 5/8")
     return lo, hi, said
 
 
