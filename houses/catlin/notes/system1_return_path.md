@@ -48,7 +48,7 @@ Rearranged, the free area a room needs is `A = Q / 1.853`.
 
 ## Re-graded at 3/4" (2026-11-06)
 
-Every relief door (the privacy types, `D-B-FURN`, `D-B-PLAY`) now hangs at 3/4", the top of
+Every relief door (the privacy types, `D-B-PLAY`) now hangs at 3/4", the top of
 the range; every other leaf at the factory 1/2". The check nets each zone's terminals, folds a dead-end bath or closet into the
 room it opens from, and treats the zone a stair reaches as the house:
 
@@ -102,7 +102,7 @@ passed. Per-door detail: `notes/interior_door_schedule.md`.
 |---|---|---|---|---|
 | `D-S-BATH1` | kerf seal + sweep, no undercut | `REG-S-EXH1` 20 cfm in | `REG-S-XFER-VANITY` → lined bay → `REG-S-XFER-BATH1`, 6x6 each (~24 in^2) | 10.8 in^2 |
 | `D-M-BED2` | kerf seal + automatic bottom | `REG-M-SUP3` 15 cfm out | under `D-M-BATH2` (32" x 3/4" = 24 in^2) to `REG-M-EXH2`; **keep that undercut** | 8.1 in^2 |
-| `D-B-SHOP` | weatherstrip + sweep, no undercut | `REG-B-RET1` 6 cfm in | under `D-B-FURN` (36" x 3/4" = 27 in^2) from the furnace room; **keep that undercut** | 3.2 in^2 |
+| `D-B-SHOP` | weatherstrip + sweep, no undercut | `REG-B-RET1` 6 cfm in | under `D-B-CLOSET` (32" x 1/2" = 16 in^2) from the stair, 0.1 Pa; **keep that undercut** (`D-B-FURN` went 2026-12-21) | 3.2 in^2 |
 | `D-B-SAUNA` | insulated sauna door | none | supply and exhaust balanced 20/20 (`notes/erv_static_budget.md` §10.8) | - |
 | `D-S-PLANT` | steel prehung, compression seal + sill (2026-11-12) | none from System 1 | the room's own high/low transfer pair to Study 2, hand-set 5-13 cfm (`plant_room_moisture_budget.md`) | - |
 

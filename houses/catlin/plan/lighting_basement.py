@@ -119,7 +119,9 @@ BASEMENT_LIGHTING = [
                          wall_ref="W-B-CE", face="right", distance_from_start=inch(60),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 
-    # RM-B-WORKSHOP: six Q1 strips on one 3-way pair (2026-11-24: one kind and switch group).
+    # RM-B-WORKSHOP: nine Q1 strips on one 3-way pair (one kind, circuit and switch group):
+    # these six, and FURNACE-STRIP1-3 in the north half (one room since 2026-12-21). SW is at
+    # D-B-SHOP, FURNACE-SW2 by D-B-CLOSET.
     # Bench row LT1/LT2 N-S at x=2'-8" over FURN-B-WORKSHOP-BENCH-N/-S, 6" behind the bench
     # front, south ends clear of the y=3'-4" SAUNA-EXH duct. Aisle: LT4/LT5 N-S at x=6'-6"
     # (joist mid-bays), LT6 E-W at y=4'-8" (N-S there crosses that duct). Surface on the
@@ -128,32 +130,32 @@ BASEMENT_LIGHTING = [
     ElectricalDevice(uid="QTB0005AAA", tag="ED-B-WORKSHOP-LT1", kind=DeviceKind.LIGHT,
                      position=pt(ft(2, 8), ft(6)), type_ref="ED-T-LT-STRIP-T8",
                      circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
-                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-WORKSHOP-SW3"),
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(2.5)), rotation=deg(90)),
     ElectricalDevice(uid="9YNQEQAQF1", tag="ED-B-WORKSHOP-LT2", kind=DeviceKind.LIGHT,
                      position=pt(ft(2, 8), ft(10)), type_ref="ED-T-LT-STRIP-T8",
                      circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
-                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-WORKSHOP-SW3"),
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(2.5)), rotation=deg(90)),
     ElectricalDevice(uid="64P02WRNRK", tag="ED-B-WORKSHOP-LT4", kind=DeviceKind.LIGHT,
                      position=pt(ft(6, 6), ft(8, 8)), type_ref="ED-T-LT-STRIP-T8",
                      circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
-                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-WORKSHOP-SW3"),
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(2.5)), rotation=deg(90)),
     ElectricalDevice(uid="4TA5AQX50C", tag="ED-B-WORKSHOP-LT5", kind=DeviceKind.LIGHT,
                      position=pt(ft(6, 6), ft(12, 8)), type_ref="ED-T-LT-STRIP-T8",
                      circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
-                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-WORKSHOP-SW3"),
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(2.5)), rotation=deg(90)),
     ElectricalDevice(uid="QTB0006AAA", tag="ED-B-WORKSHOP-LT6", kind=DeviceKind.LIGHT,
                      position=pt(ft(6, 6), ft(4, 8)), type_ref="ED-T-LT-STRIP-T8",
                      circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
-                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-WORKSHOP-SW3"),
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(2.5))),
     ElectricalDevice(uid="E6HC520FMQ", tag="ED-B-WORKSHOP-LT7", kind=DeviceKind.LIGHT,
                      position=pt(ft(11, 8), ft(14, 10)), type_ref="ED-T-LT-STRIP-T8",
                      circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
-                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-WORKSHOP-SW3"),
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(8))),
     # A 1-gang on W-B-HALL-W's workshop face, inside D-B-SHOP, in the bay north of its king
     # (y=17'-4"; the door moved north 2026-11-25). Distance is off the wall's north end.
@@ -183,17 +185,6 @@ BASEMENT_LIGHTING = [
                          wall_ref="W-B-STR2", face="left", distance_from_start=inch(36.375),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
 
-    # Its 3-way partner at D-B-FURN, the room's second entry (NEC 210.70(C)(1)), on W-B-CW's
-    # workshop face at x=2'-0" (latch side; the leaf hangs on the east jamb), the bay east of
-    # ED-B-FURNACE-SW3's so the two boxes do not meet back to back. Runs cross over 61".
-    ElectricalDevice(uid="GTXS39HE9Z", tag="ED-B-WORKSHOP-SW3", kind=DeviceKind.SWITCH,
-                     type_ref="ED-T-HBL-SW3",
-                     circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-CW", face="right", distance_from_start=inch(30.25),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
-
     # The under-stair storage (RM-B-STAIR's volume behind D-B-CLOSET): two Q3 lampholders,
     # one per bay (2026-11-15), on ED-B-CLOSET-SW at the door and on the load side of the
     # blank-face GFCI beside it (each lampholder's receptacle is a basement outlet). WEST: on
@@ -220,14 +211,14 @@ BASEMENT_LIGHTING = [
     # narrow): the switch, then the GFCI that protects both lampholders' receptacles.
     ElectricalDevice(uid="VTEDWAW1V7", tag="ED-B-CLOSET-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW1",
-                     circuit="CKT-LT-BSMT", room="RM-B-FURNACE",
+                     circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-STR3", face="right", distance_from_start=inch(9.5),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="X2K9AK59ZE", tag="ED-B-CLOSET-GFCI", kind=DeviceKind.RECEPTACLE_GFCI,
                      type_ref="ED-T-LEV-GFCI-DF",
-                     circuit="CKT-LT-BSMT", room="RM-B-FURNACE",
+                     circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-STR3", face="right", distance_from_start=inch(6.5),
@@ -283,8 +274,8 @@ BASEMENT_LIGHTING = [
                          wall_ref="W-B-CS", face="left", distance_from_start=inch(9.375),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
 
-    # RM-B-FURNACE: three Q1 strips on one 3-way pair, one kind, circuit and switch group
-    # (2026-11-24). Off backup: in an outage, a flashlight or a lamp on ED-B-UTIL-RC1.
+    # RM-B-WORKSHOP's north half: three more Q1 strips on the workshop's 3-way pair. Off
+    # backup: in an outage, a flashlight or a lamp on ED-B-UTIL-RC1.
     # STRIP1/2 N-S at x=1'-7.25" in front of ED-B-PANEL-2, -BACKUP-PANEL, -PANEL and the
     # backup enclosure (NEC 110.26(D)), chain-hung 9" under CD-B-DATA-STUDY and the EMT
     # (bottom 7'-4" AFF). STRIP3 E-W in the south pocket beside the utility sink, lighting it
@@ -292,35 +283,27 @@ BASEMENT_LIGHTING = [
     # under PR-M-S-BATH1-DRAIN and PR-B-MAIN-DRAIN (bottom 6'-10" AFF).
     ElectricalDevice(uid="5FCBDBTYK0", tag="ED-B-FURNACE-STRIP1", kind=DeviceKind.LIGHT,
                      position=pt(ft(1, 7.25), ft(26, 5.5)), type_ref="ED-T-LT-STRIP-T8",
-                     circuit="CKT-LT-BSMT", room="RM-B-FURNACE",
-                     controlled_by=("ED-B-FURNACE-SW2", "ED-B-FURNACE-SW3"),
+                     circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(9)), rotation=deg(90)),
     ElectricalDevice(uid="5TN9818FDS", tag="ED-B-FURNACE-STRIP2", kind=DeviceKind.LIGHT,
                      position=pt(ft(1, 7.25), ft(30, 5.5)), type_ref="ED-T-LT-STRIP-T8",
-                     circuit="CKT-LT-BSMT", room="RM-B-FURNACE",
-                     controlled_by=("ED-B-FURNACE-SW2", "ED-B-FURNACE-SW3"),
+                     circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(9)), rotation=deg(90)),
     ElectricalDevice(uid="80YS3B0N3S", tag="ED-B-FURNACE-STRIP3", kind=DeviceKind.LIGHT,
                      position=pt(ft(5, 7), ft(19, 4)), type_ref="ED-T-LT-STRIP-T8",
-                     circuit="CKT-LT-BSMT", room="RM-B-FURNACE",
-                     controlled_by=("ED-B-FURNACE-SW2", "ED-B-FURNACE-SW3"),
+                     circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(15))),
-    # SW2 mid-room on W-B-STR3B's face (y=23'-0"); SW3 at D-B-FURN (210.70(C)(1): a control
-    # at each entry), on W-B-CW's furnace face at x=1'-0", latch side, under the 61"+ runs.
+    # The pair's north control, on W-B-STR3B's face (y=23'-0") by D-B-CLOSET (210.70(C)(1)).
     ElectricalDevice(uid="8SD6TT8XXZ", tag="ED-B-FURNACE-SW2", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW3",
-                     circuit="CKT-LT-BSMT", room="RM-B-FURNACE",
+                     circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-STR3B", face="right", distance_from_start=inch(30),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    ElectricalDevice(uid="JJ2EMNAQQ0", tag="ED-B-FURNACE-SW3", kind=DeviceKind.SWITCH,
-                     type_ref="ED-T-LEV-SW3",
-                     circuit="CKT-LT-BSMT", room="RM-B-FURNACE",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-CW", face="left", distance_from_start=inch(12),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
 
     # RM-B-ESS: one keyless lampholder on the Type X lid (NEC 210.70(C), equipment needing
     # service), centred in the closet, south of EQ-B-ESS-BATT. Off backup since 2026-11-24

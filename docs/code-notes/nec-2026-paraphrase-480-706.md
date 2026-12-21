@@ -18,7 +18,7 @@ The battery voltage is now authored (`battery_nominal_voltage_v`, 51.2 V).
 ## Catlin, read against these rules
 
 - **The system.** An EG4 12kPV inverter (`EQ-B-ESS-INV`, 8 kW continuous, on `W-B-N4` in
-  `RM-B-FURNACE`) and one EG4 WallMount Indoor battery (`EQ-B-ESS-BATT`, 14.3 kWh, 282 lb, in
+  `RM-B-WORKSHOP`) and one EG4 WallMount Indoor battery (`EQ-B-ESS-BATT`, 14.3 kWh, 282 lb, in
   the Type X closet `RM-B-ESS`), about 5 ft of DC cable apart, through the sealed
   `W-B-ESS-W`. The inverter's grid port is `CKT-ESS-GRID` (50 A, 2-pole, in `ED-B-PANEL`) and
   its load port feeds `ED-B-BACKUP-PANEL`. The battery type carries `ul_9540_listed=True`,

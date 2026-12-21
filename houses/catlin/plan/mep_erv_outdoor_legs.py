@@ -83,7 +83,7 @@ DUCTS_ERV_OUTDOOR_LEGS = [
     # The outdoor side, which did not exist at all before this pass. Both legs carry
     # outdoor-temperature air through conditioned space, so both are insulated AND vapour
     # sealed — an uninsulated intake duct sweats all winter and rains on whatever is under
-    # it, which here would be RM-S-BATH1's ceiling and RM-B-FURNACE's electrical.
+    # it, which here would be RM-S-BATH1's ceiling and RM-B-WORKSHOP's electrical.
     #
     # Authored hood-end first for the intake and hood-end last for the discharge:
     # `mep.erv_outdoor_terminals` reads an OUTDOOR_AIR run from its hood inward and an

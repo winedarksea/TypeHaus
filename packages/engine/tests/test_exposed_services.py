@@ -153,9 +153,9 @@ def test_a_declaration_that_grades_nothing_says_so(catlin_model) -> None:
     nothing and must not be reported as though it had. UNKNOWN, naming the room — the
     tri-state contract's own rule, and the way an author finds out the sentence they wrote
     is decorative."""
-    declared = _findings(_declare(catlin_model, "RM-B-FURNACE"))
+    declared = _findings(_declare(catlin_model, "RM-B-ESS"))
     unknowns = [f for f in declared
-                if f.result is Result.UNKNOWN and "RM-B-FURNACE" in f.element_tags]
+                if f.result is Result.UNKNOWN and "RM-B-ESS" in f.element_tags]
     assert len(unknowns) == 1, [f.message for f in declared]
     assert "grades nothing" in unknowns[0].message
     assert _REASON in unknowns[0].message

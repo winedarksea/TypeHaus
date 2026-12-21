@@ -18,7 +18,7 @@ source:
 
 Written 2026-11-09; **amended 2026-11-25 (tank in the alcove)**. Winter only. Target about 65 F with the house at 70 F; low 50s is too cold.
 
-`RM-B-FURNACE` and `RM-B-WORKSHOP` have no heat source. A hand-built room model (assumed
+`RM-B-FURNACE` and `RM-B-WORKSHOP` (one room since 2026-12-21) have no heat source. A hand-built room model (assumed
 U-values; not derived by the engine or measured) put them at about 53-56 F and 57-60 F with the
 tank in the furnace room. The largest single term was the tank's chill, about 1,100 Btu/h
 averaged, more than the mech room's envelope loss.

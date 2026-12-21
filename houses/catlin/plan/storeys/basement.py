@@ -98,8 +98,9 @@ from typehaus import (
 #     stair -> hall -> gym -> D-B-PLAY, one room shorter than the replan left it.
 #   * **The workshop is a room, not a corridor**, with a door of its own — D-B-SHOP, 3'-0",
 #     in the hall's west side — and a way to shut it.
-#   * **The equipment route is the hall**: 3'-0" at D-B-FURN and at D-B-SHOP, straight off
-#     a 3'-5 1/16" stair flight.
+#   * **The equipment route is the hall**: 3'-0" at D-B-SHOP, straight off a 3'-5 1/16"
+#     stair flight. D-B-FURN and its y=18' partition went on 2026-12-21: furnace room and
+#     workshop are one room, RM-B-WORKSHOP.
 #
 # Nothing on the x=18' bearing grid moved and no concrete wall moved; W-B-CS2, W-B-CN and
 # W-B-CN2 were pours then; they are framed since 2026-11-01 (decision #112, see below).
@@ -167,8 +168,7 @@ NODES = [
     # y=13'-0" since 2026-11-25: the bath's north line, under main's N-M-C1, so W-B-CS2 and
     # W-M-C2 start on one station.
     Node(uid="CBN012AAAA", tag="N-B-C1", position=pt(ft(18), ft(13))),
-    # The stair shaft runs the full north-row depth and lands on the center wall, so its
-    # west wall tees into it rather than dying in the middle of the furnace room.
+    # The stair shaft's west wall ends here, cornering into W-B-CW2.
     Node(uid="CBN013AAAA", tag="N-B-STR", position=pt(ft(10), ft(18))),
     # ** BASEMENT REPLAN 2026-11-25: the sauna gives its north 2'-0 5/8" to a bathroom. **
     # The partition axis is y=7'-11 3/8": SAUNA_2X6 centred there leaves the sauna 81 1/2"
@@ -218,9 +218,6 @@ NODES = [
     # W-B-BA-N's east end since 2026-11-25: it splits the hall's west partition into the
     # under-stair closet's face (W-B-CL-E) and the water-heater alcove's (W-B-BA-E).
     Node(uid="S0NE2RPZXQ", tag="N-B-WH-NE", position=pt(inch(168), ft(21, 9.375))),
-    # W-B-CW's east end. Keep the split so the ESS partition tees into the south wall here;
-    # W-B-CW3 now continues W-B-CW's assembly at the same 2x4 stud depth. Its uid is unchanged.
-    Node(uid="CBN017AAAA", tag="N-B-CW-E", position=pt(ft(6, 9), ft(18))),
     # ESS closet, NE corner of the furnace room. Two sides come free here — W-B-N3 on the
     # north (concrete, inner face y=35'-4") and W-B-STR on the east (inner face
     # x=9'-8 1/2", the framed wall's Type X leaf) — so it is two framed partitions, not
@@ -657,7 +654,8 @@ WALLS = [
          end_node="N-B-BA-E", assembly="INT_2X6_BRG_HALF_DFL", top=ft(8),
          alignment=face("stud-ext", offset=inch(-2.75)),
          structural_role=StructuralRole.BEARING),
-    # **The y=18' cross line is framed now.** All four of these were 12" cast
+    # **The y=18' cross line is framed now**, and since 2026-12-21 its west 10' (W-B-CW,
+    # W-B-CW3, D-B-FURN) is gone: furnace room and workshop are one room. All were 12" cast
     # concrete for one reason: the 9" suspended deck over the basement was designed to span
     # between them. The deck is joists and an EPS-formed band since the basement-ceiling
     # overhaul, spanning 18'-0" east-west to the x=18' line like every storey above, so
@@ -680,26 +678,6 @@ WALLS = [
     # Where a wall above stacks on one of these, `resolve/platform.py` grows the wall solid
     # up to meet it and leaves the double top plate here, which is what platform framing is.
     #
-    # Split at the stair shaft's west wall so the shaft is a real tee, not a wall end. Also
-    # split at N-B-ESS-S for the ESS closet's west partition, the same move
-    # W-B-STR made for the bathroom. W-B-CW keeps tag/uid and the west 6'-9" (D-B-FURN
-    # unchanged); W-B-CW3 is the 3'-3" stub forming the closet's south wall.
-    #
-    # W-B-CW, W-B-CW3 and W-B-CW2 now all use 2x4 studs. PR-B-WC2-DRAIN shifts 1 1/2" west
-    # at its W-B-CW crossing (mep_drainage.py), landing in the clear bay at x=28 1/2". Other
-    # services also cross in clear bays, so no service bores a stud on this line. The two
-    # longer walls keep their painted gypsum finish in the 2x4 plumbing assembly.
-    #
-    # ** NONBEARING, stated (2026-09-22). ** FS-M-WEST's I-joists run east-west, parallel to
-    # this wall, on the y=208"/224" lines either side of it; no floor names it in
-    # `bearing_refs`, nothing `stacks_on` it, and its plate stops 3/4" under the bay's
-    # blocking. Saying so is what lets D-B-FURN take R602.7.4's flat header.
-    Wall(uid="CBW114AAAA", tag="W-B-CW", start_node="N-B-W1",
-         end_node="N-B-CW-E", assembly="INT_2X4_PLUMBING", top=ft(8),
-         structural_role=StructuralRole.NONBEARING),
-    # Former ESS-closet return; it now matches W-B-CW's stud depth and painted gypsum faces.
-    Wall(uid="CBW123AAAA", tag="W-B-CW3", start_node="N-B-CW-E",
-         end_node="N-B-STR", assembly="INT_2X4_PLUMBING", top=ft(8)),
     # Nothing runs in this one and nothing bears on it — a plain 2x4 partition. Keep the
     # tag: W-M-CLN and W-M-CLN2 name it in `stacks_on`.
     Wall(uid="CBW119AAAA", tag="W-B-CW2", start_node="N-B-STR",
@@ -724,7 +702,7 @@ WALLS = [
     # holds back no earth (`unbalanced_fill` was ft(0) the whole time it was concrete), and
     # what it actually does is carry FS-M-MECH/FS-M-STAIR's short joists — the stubs the
     # stair well leaves — and stack W-M-STRW above. That is a stud-wall job on a
-    # footing, not a pour: ~9.8 cy of concrete out, and RM-B-FURNACE gains 3 1/8".
+    # footing, not a pour: ~9.8 cy of concrete out, and the mechanical end gains 3 1/8".
     # Split at N-B-BA-W: W-B-STR keeps tag/uid and the north 14'-2 5/8" that
     # W-M-STRW stacks on; W-B-STR2 is the 3'-9 3/8" stub alongside the bathroom,
     # carrying its three ceiling-level service crossings (plan/mep.py's WALL_SLEEVES).
@@ -776,7 +754,7 @@ WALLS = [
          layer_materials=(LayerMaterial(layer="ply-stair", material="gwb-ar"),),
          interior_room="RM-B-ESS",
          structural_role=StructuralRole.BEARING),
-    # The same wall south of the closet: no Type X leaf, RM-B-FURNACE on the west face.
+    # The same wall south of the closet: no Type X leaf, RM-B-WORKSHOP on the west face.
     # FT-B-STR / FT-B-STR3 and their beddings need no edit — `Footing.under` takes any wall
     # tag and `_resolve_footing` sets z1 from the wall's own z0, which for a framed wall on
     # the basement storey is the same -109 7/16" the pour authored (params/foundations.py
@@ -790,7 +768,7 @@ WALLS = [
     Wall(uid="1H4KR79N9M", tag="W-B-STR3", start_node="N-B-ESS-SE",
          end_node="N-B-BA-NW", assembly="STAIRWALL_INT_2X6_BRG_UNDERSTAIR", top=ft(8),
          alignment=face("stud-ext", offset=inch(-2.625)),
-         interior_room="RM-B-FURNACE",
+         interior_room="RM-B-WORKSHOP",
          structural_role=StructuralRole.BEARING),
     # Split again at N-B-BA-NW (y=25'-6") when the bathroom rotated: the same wall, same
     # assembly, same alignment, same bearing role, carrying the 3'-8 5/8" between the
@@ -800,18 +778,15 @@ WALLS = [
          end_node="N-B-BA-W", assembly="INT_2X6_BRG_EXPOSED_PLY", top=ft(8),
          alignment=face("stud-ext", offset=inch(-2.625)),
          layer_materials=(LayerMaterial(layer="ply-stair", material="gwb-mr"),),
-         interior_room="RM-B-FURNACE",
+         interior_room="RM-B-WORKSHOP",
          structural_role=StructuralRole.BEARING),
     # The stub south of it: RM-B-BATH's west enclosure, nothing bearing on it, nothing
-    # dimensioned off it. It carried the ESS closet's steel-stud Type X box before the
-    # closet moved to the NE corner, and like W-B-CW3 above it is now just its neighbour
-    # continued: W-B-STR3's assembly,
+    # dimensioned off it. Just its neighbour continued: W-B-STR3's assembly,
     # W-B-STR3's `alignment`, W-B-STR3's `interior_room`, so the studs stand in the same
     # 9'-9 1/8"..10'-2 5/8" band the whole line does and W-M-STRW is plumb over all of it.
     # `structural_role` is deliberately NOT copied: the wall type is shared, the load is not.
     #
-    # Same reason as W-B-CW3: steel bearing against wood left N-B-BA-W and N-B-STR as
-    # mixed-assembly junctions with no interface rule. The 5/8" plywood face now lands on the
+    # The 5/8" plywood face now lands on the
     # bathroom rather than the stair, and the bathroom's west face moves 1" east; its three
     # ceiling-level crossings (vent, hot, cold) are bored, as they have been since the pour
     # went away.
@@ -819,7 +794,7 @@ WALLS = [
          end_node="N-B-STR", assembly="INT_2X6_BRG_EXPOSED_PLY", top=ft(8),
          alignment=face("stud-ext", offset=inch(-2.625)),
          layer_materials=(LayerMaterial(layer="ply-stair", material="gwb-mr"),),
-         interior_room="RM-B-FURNACE"),
+         interior_room="RM-B-WORKSHOP"),
     # Sauna partitions — SAUNA_2X4 carries the hot-side liner (T&G/furring/foil-faced
     # polyiso) as part of the wall type, not a room finish override; the east wall (the
     # x=18' bearing line) takes it via SAUNA_LINER_INT_2X6_BRG. `interior_room` names the
@@ -947,40 +922,6 @@ WALLS = [
 
 OPENINGS = [
     # Interior circulation
-    # (2026-10-29: PR-B-ERV-COND left this wall for the bath lavatory on 10-17 and now runs
-    # east on y=311". The pin below is history;
-    # D-B-FURN has not moved.)
-    # ** 3'-3", AND IT IS THE CONDENSATE LINE THAT SAYS SO (2026-09-05). ** A UI drag had
-    # put this at 1'-6 1/16", and `from_node` offsets the NEAR JAMB, not the centre
-    # (resolve/pipeline.py), so the 32" opening ran x 1'-6 1/16"..4'-2 1/16" — straight
-    # across all three services in this wall. `mep.run_through_opening` FAILed three times:
-    # CD-B-SPA at x=2'-0" and CD-B-DATA-SHOP then at x=2'-6", both 61" over the slab,
-    # and PR-B-ERV-COND at x=2'-11", 49 7/8" up. The data run moved to x=10" on
-    # 2026-09-29; the door's controlling condensate line has not moved.
-    #
-    # CD-B-SPA's south end is pinned at -4'-0" by two concrete sleeves, so it cannot be
-    # lifted over the head. PR-B-ERV-COND is a gravity condensate drain that already starts
-    # at 54" under an 80" head. The data run found the west-wall lane, but moving it does
-    # not buy back the opening's old position: the condensate line still binds.
-    #
-    # So the door moves. The binding constraint is the condensate line at x=2'-11": the king
-    # stud occupies [jamb-3", jamb-1 1/2"], so a jamb at 3'-3" puts the king's west face at
-    # 3'-0" and clears the pipe's surface by 0.475". Both conduits clear the opening. 1" west
-    # of the 3'-4" this door was authored at before the drag, which is why
-    # mep_drainage.py's routing note (measured against 40") was restruck with it.
-    #
-    # ** WIDENED TO 36" ON 2026-09-07 ** — this is one of the two doors on the basement's
-    # equipment route (stair -> hall -> D-B-SHOP / D-B-FURN), and a 32" leaf is not what a
-    # water heater or an air handler passes through. The position does NOT move: the near
-    # jamb is pinned west by PR-B-ERV-COND exactly as the paragraph above derives it, and
-    # the far jamb only walks 5'-11" -> 6'-3", still 6" clear of N-B-CW-E.
-    #
-    # ** A FLAT NONBEARING HEADER, NO CRIPPLES (IRC R602.7.4, 2026-09-22). ** The 2-2x8 it
-    # replaces carried nothing and had four runs through it; notes/framing_bore_limits.md §9.
-    # A flat 2x4 since 2026-10-29, the 2x4 wall's own width (a flat 2x8 overhung both faces).
-    # The derived RO raises it into PR-M-S-BATH1-DRAIN by 0.09": accepted (owner), 1.41" left.
-    Door(uid="CBD201AAAA", tag="D-B-FURN", host="W-B-CW", type_ref="DT-INT-SWING36",
-         position=from_node("N-B-W1", ft(3, 3)), header_spec="flat 2x4 nonbearing"),
     # Solid-core pair: the play room keeps the 5'-0" double opening, with flush solid
     # leaves instead of full glazing.
     # Derived RO since 2026-10-29, kept visually centred on W-B-CE (module suppressed).
@@ -1022,7 +963,7 @@ OPENINGS = [
          position=from_node("N-B-ESS-SW", inch(18.875))),
     # ** The under-stair storage's door, new 2026-09-05 — the thing that makes the floor
     # under the arriving flight reachable without walking the well. ** In W-B-STR3, opening
-    # WEST into RM-B-FURNACE: W-B-STR3 runs north-to-south, so its default left-hand normal
+    # WEST into RM-B-WORKSHOP: W-B-STR3 runs north-to-south, so its default left-hand normal
     # is east — into the space under a rake, where no leaf can open. `flip_swing` sends it
     # into the mechanical room instead. It is the only way into the storage, and the
     # full-height way in to PA-B-MAIN-SHUTOFF.
@@ -1133,8 +1074,6 @@ OPENINGS = [
 ]
 
 ROOMS = [
-    Room(uid="CBR401AAAA", tag="RM-B-FURNACE", seed=pt(ft(5), ft(30)),
-         occupancy=Occupancy.MECHANICAL, floor_finish="sealed-concrete", unpainted=True),
     # W-B-STR now separates this from the furnace room, so the stair bottom is its own
     # space instead of dumping arrivals into the mechanical room.
     # **The HALL is part of this room's loop, not a room of its own** (2026-09-05): the
@@ -1206,6 +1145,8 @@ ROOMS = [
     # its own Room, used as part of the workshop.
     Room(uid="5XK0HAS5CA", tag="RM-B-WH-ALCOVE", seed=pt(inch(143), inch(240)),
          occupancy=Occupancy.UTILITY, floor_finish="sealed-concrete"),
+    # The furnace room is this room's north half since 2026-12-21 (one face, one Room), and
+    # takes its paint. Keep-outs: the dry-fire lane and the panels' working space.
     Room(uid="CBR402AAAA", tag="RM-B-WORKSHOP", seed=pt(ft(8), ft(14)),
          occupancy=Occupancy.UTILITY, floor_finish="sealed-concrete"),
     # ** ROTATED ONTO THE GARDEN WALL 2026-09-05, THEN SHORTENED EAST THE SAME DAY ** — long

@@ -74,7 +74,7 @@ EQUIPMENT_TYPES_HEADER = (
                                      certainty=PortCertainty.EXACT))),
 )
 
-# ** IN THE WORKSHOP'S NE CORNER SINCE 2026-11-09 ** (was x=7'-6" in RM-B-FURNACE). EQ-B-WH
+# ** IN THE WORKSHOP'S NE CORNER SINCE 2026-11-09 ** (was x=7'-6", further north). EQ-B-WH
 # moved into RM-B-WH-ALCOVE behind it on 2026-11-25; the 1" trunk is now 12.4 ft. Body on
 # x=13'-4", 3 3/4" off W-B-HALL-W, inlet south, closed end 3/8" off W-B-CW2; tips at 86 1/8".
 # Copper from the tap: UPC 604.13's 18" holds.

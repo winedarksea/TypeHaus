@@ -66,8 +66,7 @@ INTERIOR_DOOR_TYPES = (
              "undercut; the suite returns through REG-S-HP-SUITE-RET.", sealed=True),
     _swing("DT-INT-SWING24-PRIV", ft(2), "privacy", "hollow", _HOLLOW.format(lever="privacy"),
            relief=True),
-    _swing("DT-INT-SWING36", ft(3), "passage", "hollow", _HOLLOW.format(lever="passage")
-           + " D-B-SHOP's makeup air passes under it.", relief=True),
+    _swing("DT-INT-SWING36", ft(3), "passage", "hollow", _HOLLOW.format(lever="passage")),
     DoorType(
         tag="DT-INT-STEEL36-KEYED", width=ft(3), height=ft(6, 8), function="passage",
         leaf_thickness=inch(1.75), bottom_seal=True,
@@ -85,8 +84,8 @@ INTERIOR_DOOR_TYPES = (
         ),
         source="Stock 36x80 flush insulated steel prehung (the cheap exterior line) in a wood "
                "jamb, ordered without a sill: compression weatherstrip at jambs and head plus a "
-               "door-bottom sweep across its 1/2in undercut, no threshold. The workshop makes up "
-               "through D-B-FURN's undercut, which must stay."),
+               "door-bottom sweep across its 1/2in undercut, no threshold. REG-B-RET1's 6 cfm makes "
+               "up under D-B-CLOSET's 1/2in undercut, which must stay."),
     # D-S-PLANT (2026-11-12): the plant room is sealed and holds its own humidity, so its door
     # is a stock exterior-grade steel prehung, the plant room the weather side, swinging into
     # Study 2. Not a storm door: those are built to sit in front of a primary door.

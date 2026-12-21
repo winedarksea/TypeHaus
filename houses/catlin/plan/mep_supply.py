@@ -173,8 +173,8 @@ SUPPLY = [
     # 35'-1 5/8", so it cuts none (the 35'-3 1/4" edge joist on W-B-N2 stays whole) and
     # passes only the deck sheet, rising 3 1/4" off the wall to clear CD-B-GARAGE at the top.
     # At the ceiling it runs west to x=5'-0" over RM-B-ESS (bored through W-B-STR and the
-    # closet partition; firestop the ESS penetrations), then south down the RM-B-FURNACE
-    # ceiling band to y=16', crossing W-B-CW with a bored hole.
+    # closet partition; firestop the ESS penetrations), then south down the
+    # workshop's ceiling band to y=16'.
     #
     # ** IT DUCKS UNDER THE x=9'-10.7" BEARING LINE AND STEPS UP AT x=9'-6" (2026-09-19). **
     # This is the one exception to the cold band above, and it is not a lane that could be
@@ -206,7 +206,7 @@ SUPPLY = [
     # These trimmers carry header-FO-M-ERV-OA-1's reaction at x=3'-11" (a point load), and
     # the band sits 3.07" off the bottom face (zone starts 3.96"). So the leg drops to
     # 8'-0 1/4" at y=34'-10", runs under both packs (top 5/8" below the joists) in
-    # RM-B-FURNACE's open service ceiling, and climbs back at y=33'-0", mid-bay south of the
+    # RM-B-WORKSHOP's open service ceiling, and climbs back at y=33'-0", mid-bay south of the
     # packs. Four PEX 90s; nothing bored.
     # Its riser is at x=11'-4" since 2026-10-29 (the lateral's new lane), y=35'-0" since
     # 2026-10-31; PR-G-HYDRANT-CW tees off it at 4'-0", under the landing.
@@ -311,7 +311,7 @@ SUPPLY = [
             serves=("FX-M-BATH1-WC", "FX-M-BATH1-LAV")),
     # Basin hot rises in the shared wet wall; the insulated ceiling run stays below it.
     PipeRun(uid="CBPW34AAAA", tag="PR-B-HW-BATH1", system=PipeSystem.WATER_HOT,
-            # Header out-7, west to x=7'-9 1/2", north through W-B-CW3 at 83 1/2" and west
+            # Header out-7, west to x=7'-9 1/2", north at 83 1/2" and west
             # under PR-B-MAIN-DRAIN to the riser at x=4'-2 1/2" (2026-11-09).
             path=(pt(inch(160), inch(209.288)), pt(inch(160), inch(209.288)), pt(inch(151), inch(209.288)),
                   pt(inch(151), inch(209.288)), pt(inch(105.5), inch(209.288)),
@@ -534,7 +534,7 @@ SUPPLY = [
                     "FX-S-VANITY-LAV1", "FX-S-VANITY-LAV2")),
     # Tees off PR-B-HW-TRUNK's riser leg by the header (2026-11-09) and runs west at 95 1/2"
     # over the tank's ducts and PR-B-SAUNA-VENT, drops to 82 1/2" at x=8'-6" to pass
-    # W-B-CW3 and the header's lanes, north to y=22'-10.8", then (2026-11-21, the ERV by the
+    # the header's lanes, north to y=22'-10.8", then (2026-11-21, the ERV by the
     # sink) back up to 95 1/2", north over the ERV's plenums
     # and up into FS-M-MECH's y=26'-7 1/2" bay, west in it over the risers to its old riser.
     # The main-storey leg rises at x=5'-6 1/2" in W-M-STOS's last bay, west of D-M-MUD's
@@ -666,7 +666,7 @@ SUPPLY = [
             # The stair-foot bath it was named for is gone (2026-11-25): the utility sink only.
             serves=("FX-B-UTIL-SINK",)),
     PipeRun(uid="CBPW45AAAA", tag="PR-B-HW-BATH", system=PipeSystem.WATER_HOT,
-            # Header out-6, west to x=9'-8 1/2", north through W-B-CW3 at 83 1/2" and over to
+            # Header out-6, west to x=9'-8 1/2", north at 83 1/2" and over to
             # the bath riser. The drop is at 18'-8 1/2" (2026-10-31): at 19'-4 1/2" it stood in
             # W-B-STR2's stud-001; north of the stud DU-B-ERV-R-PLAY fills the bay, and south
             # of it PR-B-BATH-VENT and PR-B-LSINK-DRAIN's crossing leave no 5/8" gap until here.

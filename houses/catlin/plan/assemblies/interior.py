@@ -170,12 +170,6 @@ ACCENT_GWB_LINING = (
 # A VARIANT of INT_2X6_BRG (#70): only the stud differs, and it differs in exactly the two
 # ways the note above argues for — the batt, and no `layout_origin`.
 
-# --- basement south line wet-wall framing -----------------------------------------
-# W-B-CW and W-B-CW3 use the 2x4-depth painted variant `INT_2X4_PLUMBING` (interior_wet.py).
-# The 3" WC branch shifts 1 1/2" into W-B-CW's clear stud bay, and the ERV radial already
-# crosses another clear bay. Neither service needs a stud bore, so the previous 2x8 thickening
-# is no longer needed. The generic 2x8 library assembly remains available for other plans.
-
 # W-A-STU-W uses the stock INT_2X6_PLUMBING assembly. Its continuous 2x6 studs allow the
 # studio's two 2" vents' 2.38" bores (2.10" is the 2x4 limit); the wall retains its 5.5"
 # plumbing cavity. The 3.5" batt variant remains a library option, but this conditioned

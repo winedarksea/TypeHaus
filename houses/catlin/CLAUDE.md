@@ -98,7 +98,7 @@
 > **Battery closet, 2026-10-30 (`notes/backup_power.md`):** EG4 12kPV kept. `RM-B-ESS` is
 > UL U305 wood studs + 5/8" Type X both faces (library partitions, `gwb-x` swap; W-B-ESS-W
 > 2x6 for the kitchen drain bore) under a furred two-layer Type X lid, behind an unrated
-> 24" steel door with a tempered lite. `FX-B-UTIL-SINK` (SE furnace room, hose behind an
+> 24" steel door with a tempered lite. `FX-B-UTIL-SINK` (SE of the ERV, hose behind an
 > ASSE 1011 vacuum breaker) is the receptor for the ERV pan, DU-ERV-EA's drain tee
 > (`PR-B-ERV-EA-DRAIN`), the WH and HP1/HP3 condensate. `CKT-SUMP` rides ALWAYS_ON.
 > The 2018 IRC R327 has no kWh caps or detection rule: those grade as advisories (2021 R328).
@@ -1747,7 +1747,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     - **FS-M-WEST's bays are not available and never were.** Its I-joists span x, so its
       bays run east-west while every basement radial travels north-south. The band between
       the joists' underside and the top of the drain zone is 2 3/4".
-    - **The corridors that ARE clear**, measured: SAUNA-EXH on x=1'-7" (W-B-CW's bay) at
+    - **The corridors that ARE clear**, measured: SAUNA-EXH on x=1'-7" at
       82 1/4"; and the furnace room's east strip south of the plenums — GYM on x=9'-0" at
       84" and PLAY on x=9'-6" at 83 1/8", BATH straight east over both at 89" (2026-11-21).
       Both chase risers come down the west band (x 2'-3"/2'-8") and turn east south of the
@@ -1755,7 +1755,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     - **Nothing crosses `ST-B2M` (2026-09-22).** The old "east chase" (belt at y=29'-6",
       then x=17'-0") was continuous only by passing over the flight, 1"-17" into R311.7.2's
       6'-8". `code.R311_7_2_stair_headroom` counts runs now and the router refuses the
-      flight (`resolve/stair_headroom.py`). GYM goes through the workshop (W-B-CW3, y=17'-4
+      flight (`resolve/stair_headroom.py`). GYM goes through the workshop (y=17'-4
       3/4", W-B-HALL-W) to the hall's x=17'-0" lane; PLAY crosses the WH alcove (`routing=CHASE`,
       `SF-B-BATH` retired 2026-11-25), out of `W-B-BA-E`, north up the hall at x=16'-9" to y=20'-6",
       then east into `W-B-CN2`'s 240"-256" stud bay to `REG-B-SUP2`, a sidewall valve on the
@@ -1777,15 +1777,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
       elevation depends on where. That is why both sauna radials come east along y=1'-8 1/2"
       and y=3'-2", south of the vent's corner.
     - **The gym radial no longer crosses the gym** and `RM-B-GYM.exposed_services` says so.
-  - **`D-B-FURN` HAS A FLAT NAILER AND NO CRIPPLES (B1, 2026-09-22).** `W-B-CW` is
-    authored `NONBEARING` — `FS-M-WEST`'s joists run parallel to it on the 208"/224" lines
-    and nothing bears on it — so the opening takes IRC R602.7.4's flat nailer, 1 1/2" tall,
-    and no cripples above it: a `flat 2x4 nonbearing` since 2026-10-29, the 2x4 wall's own
-    width. The derived 81 1/2" RO lets `PR-M-S-BATH1-DRAIN` (x 5'-0") notch it 0.09" (owner
-    accepts; 1.41" left); `PR-B-MAIN-DRAIN` (x 6'-0") passes over it. **Do not put a
-    bearing header back here without re-reading `notes/framing_bore_limits.md` §8-§9**, and
-    do not land anything on `W-B-CW` — it stops being nonbearing, and the flat header with it.
-    `DU-B-ERV-R-SAUNA-EXH` is at **x=1'-7"** in `W-B-CW`'s second bay since
+  - **Sauna and gym radials.** `DU-B-ERV-R-SAUNA-EXH` is at **x=1'-7"** since
     2026-10-31 (`-SAUNA-SUP` left it 2026-11-11, a tee off GYM; `-BENCH` tees off `-EXH`) (out of the panels' NEC 110.26(E) dedicated space) and
     `DU-B-ERV-R-GYM` passes through `W-B-BT-W`'s stud bay into the bath's ceiling cavity;
     neither cuts anything. `stud_bore` reads a member shorter than two depths as UNKNOWN (§6a), so a hole
@@ -1805,13 +1797,13 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     R-3.1** (Owens Corning 722579; IECC R403.5.3 asks R-3), because a 1" jacket's 2.88" did not
     fit where they cross drains; do not "upgrade" them back to 1" without re-running the check.
   - **Three manifolds map to CAVITIES, not storeys.** Level 1 = basement ceiling, machine in
-    RM-B-FURNACE. Level 2 = RM-M-MECH, feeding both main-storey CEILING grilles and
+    RM-B-WORKSHOP. Level 2 = RM-M-MECH, feeding both main-storey CEILING grilles and
     second-storey FLOOR boots because both open into the one FS-S-WEST/EAST cavity. Level 3 =
     FS-ATTIC deck at the chase head. Moving a terminal between storeys is free; moving it
     between cavities is a new radial off a different manifold.
   - **Machine at (6'-8 7/16", 29'-10"), east of the dry-fire lane (2026-10-17; 3/16" west
     2026-10-29).** The case (x 68.04–92.84", y 347.5–368.5") sits east of the lane (x <= 68")
-    and the furnace room's open floor, 1 1/8" short of `W-B-ESS-S`; north of that is
+    and the workshop's open floor, 1 1/8" short of `W-B-ESS-S`; north of that is
     `EQ-B-ESS-BATT`'s 36" zone (y >= 378"), graded as a rectangle by `advisory.ess_clearance`.
     Moving it any further west puts it back in the lane. `DU-ERV-OA`/`-EA` cross the lane at
     78 1/2" AFF, wrapped bottoms over 72".
@@ -2039,7 +2031,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
       (`mep.door_transfer_air` ADVISORY; grilles or jump ducts are open in `plans/TODO.md`).
       `D-S-PLANT` stays 1/2" (interlocked damper). Arithmetic: `notes/system1_return_path.md`.
       Sealed doors (2026-11-03): `D-S-BATH1` (makes up through `REG-S-XFER-BATH1`/`-VANITY`),
-      `D-B-SHOP` (through `D-B-FURN`, which must keep its undercut), `D-M-BED2` (RM-M-BED
+      `D-B-SHOP` (6 cfm through `D-B-CLOSET`, which must keep its 1/2" undercut), `D-M-BED2` (RM-M-BED
       exhausts through `D-M-BATH2`, which must keep its undercut) and `D-B-SAUNA` (balanced
       38/38). `D-B-PLAY` and `D-M-BATH1` keep 3/4".
     - Where the box passes under `ST-S2A`'s flight, `ledger-W-S-SS2-stringer-2` (the 2x10 on
@@ -2236,14 +2228,17 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   node line aligned 1" west, so their hall face (x=14'-2 1/4") is flush with `W-B-WELL`'s
   4 1/2" (2026-11-16); the 1" step is on the bath side, inside `W-B-BA-N`'s tee; part of `RM-B-STAIR`'s loop (114.8 -> 147.7 sf, one seed, no
   separate `Room`). Circulation is stair -> hall -> gym (`D-B-GYM`) -> `D-B-PLAY`, and
-  stair -> hall -> `D-B-SHOP` -> workshop -> `D-B-FURN`. There are now **no doors through a
+  stair -> hall -> `D-B-SHOP` -> workshop. There are now **no doors through a
   concrete pour** — `prices.toml`'s `concrete-window-bucks-and-blockouts` row drives to zero
   and is kept there under the `glazed-green-brick` convention.
   - `D-B-GYM` is on the hall (not the workshop), same uid. Since 2026-11-25 it is a 36"
     doorless RO (no leaf) with a mat reducer on `W-B-CS2`, 7" north of `N-B-C1`; `FT-B-CS2` stops short of it
     with a 20" slab bridge (`params/foundations._START_EXTENSION`).
   - The workshop is a room (not a corridor) with `D-B-SHOP` (3'-0", in `W-B-HALL-W`, RO
-    y 13'-7".."16'-9", leaf swings west). `D-B-FURN` (3'-0", widened) is the dry-fire lane's door. `W-B-CW2B`
+    y 13'-7".."16'-9", leaf swings west). **Furnace room and workshop are one room since 2026-12-21**
+    (`RM-B-WORKSHOP`, UTILITY, painted, 500 lx): `W-B-CW`, `W-B-CW3`, `D-B-FURN` and
+    `RM-B-FURNACE` are gone, their crossings run in free air, and its nine Q1 strips are one
+    3-way group (`ED-B-WORKSHOP-SW` / `ED-B-FURNACE-SW2`). `W-B-CW2B`
     and its cased opening `O-B-HALL` no longer exist.
   - `W-M-CLN2` (upper storey) stacks on nothing: `W-B-CW2` below it overlaps by only
     6 11/16", short of the 2'-0" stacking minimum, so `integrity.stack_ambiguous` does not
@@ -2288,7 +2283,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 - **Under-stair space.** No `RM-B-UNDERSTAIR` room exists; the storage under the arriving
   stair flight (and on under the landing deck) is part of `RM-B-STAIR`'s single polygon.
   `D-B-CLOSET` (32" leaf, 6'-0" head, opens 90 since the ERV moved, standard 1/2" undercut) is its only way in,
-  from the furnace room, and the full-height way to `PA-B-MAIN-SHUTOFF`. Two Q3 lampholders
+  from the workshop, and the full-height way to `PA-B-MAIN-SHUTOFF`. Two Q3 lampholders
   (Leviton 9726-C, with a receptacle) light it, one per bay (2026-11-15): `ED-B-CLOSET-LT` on
   `W-B-STR3` (west), `ED-B-CLOSET-LT2` on `W-B-CN` under the lower landing (east). Both are on
   `ED-B-CLOSET-SW` outside the door and the blank-face `ED-B-CLOSET-GFCI` beside it, whose load
@@ -2321,11 +2316,9 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     R305.1.1 honestly. An authored ~53" ceiling would be taken verbatim and FAIL.
   - `DT-INT-CLOSET24` is **2'-0" x 6'-0"**: at y=28'-4" there is 76.5" of head, a 6'-8" leaf
     plus header wants 82", a 6'-0" leaf wants 74".
-  - `D-B-FURN` remains at `ft(3, 3)`. Check nearby `CD-B-SPA` and `CD-B-DATA-SHOP`
-    before moving the opening.
   - **Dry-fire lane (required):** `CZ-B-DRYFIRE` reserves x=40.5–68", y=8 1/16–411 5/8",
     slab to **72" AFF**: 10.25 m usable, over the owner's 10 m x 6' minimum. The target
-    hangs on the south concrete face; hold `D-B-FURN` open during use; keep fixed
+    hangs on the south concrete face; the lane crosses one open room, no door in it; keep fixed
     furniture out of the inverter working space. Anything crossing the lane keeps its
     envelope (with wrap) above 72". `PR-B-ERV-COND` falls by gravity to `FX-B-UTIL-SINK`.
 
@@ -3254,7 +3247,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   `DU-B-ERV-R-GYM` passes south of the tank and `PR-M-S-SUITE-DRAIN` crosses it at 98" (the elbow
   tops at 91"). SIDE taps on the riser: hot E 42 3/8" and cold K 5 1/16", x/y scaled.
   `PR-B-CW-WH` drops on the inlet's axis with `PA-B-WH-STOP-CW` at 48"; `PR-B-WH-COND` runs to
-  its own air gap at `FX-B-UTIL-SINK` through `W-B-CW3`; `PR-B-WH-TPR` falls beside the tank to an
+  its own air gap at `FX-B-UTIL-SINK`; `PR-B-WH-TPR` falls beside the tank to an
   air gap 6" over the slab. The cord plugs into `ED-B-WH-RC` (`CKT-WH`) on `W-B-CW2` over the
   tank's shoulder. On the slab, no plinth or pan (`notes/water_service.md` §1, §5).
 - **`PR-G-SERVICE-CW` is the service lateral** (1 1/4" PEX, 6' bury, x=11'-4"), drawn street

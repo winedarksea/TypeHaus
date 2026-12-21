@@ -174,30 +174,30 @@ def test_two_decks_at_one_elevation_stay_one_ceiling(catlin_model) -> None:
     """A deck SEAM is not a step, and must not split a room into two PLANES.
 
     `RM-M-LIVING` spans both halves of the second floor's truss/I-joist split and
-    `RM-B-FURNACE` both of the west basement's joisted bays. Both pairs are the same depth
+    `RM-B-WORKSHOP` both of the west basement's joisted bays. Both pairs are the same depth
     carrying the same board, deliberately (`houses/catlin/CLAUDE.md`), so neither room
     steps: every piece hangs at one elevation with one stack.
 
 Neither room keeps a single unsuffixed piece any more, and for the same reason in both
     cases: a hole in the deck is a hole in the ceiling under it. `RM-M-LIVING` has the second
-    floor's `FO-S-STAIR` well open above it; `RM-B-FURNACE` gained `FO-M-ERV-OA` and
+    floor's `FO-S-STAIR` well open above it; `RM-B-WORKSHOP` gained `FO-M-ERV-OA` and
     `FO-M-ERV-EA` through `FS-M-MECH` on 2026-09-15, the ERV risers' own holes. A `Ring`
     carries no interior loop, so the piece around each hole is delivered as several simple
     outlines rather than one donut — same plane, same board, same elevation, which is what
     this test is about. The FIRST piece keeps the plain tag and the rest are suffixed.
 
-    ** `RM-B-FURNACE` USED TO ASSERT THE UNSUFFIXED TAG OUTRIGHT, AND THAT WAS ONLY TRUE
+    ** `RM-B-WORKSHOP` USED TO ASSERT THE UNSUFFIXED TAG OUTRIGHT, AND THAT WAS ONLY TRUE
     WHILE `FS-M-MECH` DECLARED NO OPENINGS. ** It had carried four risers through its joist
     field undrawn for months; drawing two of them is what split this ceiling.
     """
-    for room_tag in ("RM-M-LIVING", "RM-B-FURNACE"):
+    for room_tag in ("RM-M-LIVING", "RM-B-WORKSHOP"):
         ceilings = _ceilings(catlin_model, room_tag)
         assert ceilings
         assert ceilings[0].tag == f"CEIL-{room_tag}"
         assert len({c.z1_m for c in ceilings}) == 1
         assert len({tuple(layer.material_ref for layer in c.layers) for c in ceilings}) == 1
 
-    for room_tag in ("RM-M-LIVING", "RM-B-FURNACE"):
+    for room_tag in ("RM-M-LIVING", "RM-B-WORKSHOP"):
         tags = [c.tag for c in _ceilings(catlin_model, room_tag)]
         assert tags[0] == f"CEIL-{room_tag}"
         assert tags[1:] == [f"CEIL-{room_tag}-{n}" for n in range(2, len(tags) + 1)]
@@ -213,13 +213,13 @@ def test_a_deck_opening_is_not_ceilinged_over(catlin_model) -> None:
     show the well as open, or every section cut through a stair well shows a board across it.
 
     `FO-M-ERV-OA` joins the list on 2026-09-15 (`FO-M-ERV-EA` retired 2026-09-23) — the ERV
-    risers' hole through `FS-M-MECH`, over `RM-B-FURNACE`. It is 1 SF rather than a stair
+    risers' hole through `FS-M-MECH`, over `RM-B-WORKSHOP`. It is 1 SF rather than a stair
     well, which is the point: the rule is about a hole, not about a big one, and a 12" duct
     ceilinged over reads as a board across the duct in every basement RCP.
     """
     for room_tag, opening_tag in (("RM-S-STUDY2", "FO-A-STAIR"),
                                   ("RM-M-LIVING", "FO-S-STAIR"),
-                                  ("RM-B-FURNACE", "FO-M-ERV-OA")):
+                                  ("RM-B-WORKSHOP", "FO-M-ERV-OA")):
         opening = catlin_model.plan.by_tag(opening_tag)
         well = Polygon([point.xy_m for point in opening.outline])
         for ceiling in _ceilings(catlin_model, room_tag):

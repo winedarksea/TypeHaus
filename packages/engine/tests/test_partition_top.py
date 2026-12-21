@@ -114,13 +114,13 @@ def test_the_body_never_sinks_below_the_plate_on_any_partition(catlin_model_ro) 
 
 
 def test_a_partition_whose_plate_rises_takes_its_body_with_it(catlin_model_ro) -> None:
-    """``W-B-CW`` authors 8'-0" in a 8'-0 1/16" storey and reaches nothing. It does now.
+    """``W-B-BA-N`` authors 8'-0" in a 8'-0 1/16" storey and reaches nothing. It does now.
 
     The plate rises 13/16" to meet the joist soffit less the gap, and the body follows,
     because drywall runs to the top plate. Rising is the safe direction: it closes a gap,
     and cannot open one in a stair enclosure or a wet wall.
     """
-    wall = catlin_model_ro.wall("W-B-CW")
+    wall = catlin_model_ro.wall("W-B-BA-N")
     assert wall.plate_top_z_m / _IN == pytest.approx(-12.625, abs=1e-6)
     assert wall.z1_m == pytest.approx(wall.plate_top_z_m, abs=1e-9)
 
@@ -155,7 +155,7 @@ def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_model_ro) ->
     W-B-WELL left, standing in their wells to the floor above; W-M-HS3/-HS4 left as BEARING (#116);
     W-S-BD-N1B joined as NONBEARING (owner, 2026-11-06); W-S-STE, the suite tub's west end
     (2026-11-28, in for W-S-SBF); W-S-CLN-S, full height once SF-S-HP1 retired (2026-11-11);
-    the basement replan's W-B-BT-N/-N2/-W and W-B-CL-E (2026-11-25): 66.
+    the basement replan's W-B-BT-N/-N2/-W and W-B-CL-E (2026-11-25): 66. W-B-CW/-CW3 gone (2026-12-21): 64.
 
     Not a tautology: the pass MOVES the plate it selects on, so a full-height tolerance
     measured only upward would drop ``W-B-CE`` — whose plate lands 1-11/16" below its
@@ -165,7 +165,7 @@ def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_model_ro) ->
     refs = bearing_ref_tags(catlin_model_ro.plan)
     tags = [w.tag for w in catlin_model_ro.walls
             if takes_a_deflection_gap(catlin_model_ro, w, refs)]
-    assert len(tags) == 66
+    assert len(tags) == 64
     assert "W-B-CE" in tags
 
 
@@ -254,10 +254,11 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
     # 91/180 -> 93/178 (2026-11-28, suite tub option R): W-S-SBF and its two blocked bays are
     # gone; W-S-STE, the tub's west end, runs north-south and crosses FS-ATTIC's y=240"/256".
     # 93 -> 94 (2026-12-19): W-B-CL-E crosses FS-M-STAIR's new joist line at y=268".
+    # 94/178 -> 93/175 (2026-12-21): W-B-CW and W-B-CW3 are gone.
     assert counts == {
-        "partition top plate, perpendicular framing above": 94,
+        "partition top plate, perpendicular framing above": 93,
         "partition top plate, under a parallel member": 20,
-        "partition top plate, blocking between parallel members": 178,
+        "partition top plate, blocking between parallel members": 175,
     }
 
 

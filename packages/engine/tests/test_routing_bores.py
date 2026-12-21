@@ -65,8 +65,8 @@ def test_R602_6_1_reaches_exterior_and_bearing_walls_only(catlin_ctx) -> None:
 def test_catlin_bores_no_stud_past_its_limit_any_more(catlin_ctx) -> None:
     """The wet-wall retype closed every one of them on 2026-09-20.
 
-    Three 2" vent walls and the staggered attic wall were retyped; `PR-B-WC2-DRAIN` now
-    crosses W-B-CW through a clear bay instead. This is the assertion that keeps over-bores
+    Three 2" vent walls and the staggered attic wall were retyped; `PR-B-WC2-DRAIN`
+    crosses no wall since W-B-CW went (2026-12-21). This is the assertion that keeps over-bores
     closed — one reappearing here is a regression, not a new finding.
     """
     # Per-member over-bores only: a run standing BESIDE a wall (``wall_cavity``) is a
@@ -79,24 +79,18 @@ def test_an_over_size_bore_names_the_member_the_limit_and_the_actual(catlin_ctx)
     """A builder with a finding needs to know WHICH stud. "The run is tight somewhere" is
     not an instruction.
 
-    Catlin bores nothing past its limit since the route moved to a clear bay, so the
-    over-bore is made here by putting a 2.5" branch back through a stud in its old lane.
+    Catlin bores nothing past its limit, so the over-bore is made here by enlarging
+    PR-B-COND, which crosses two bearing 2x6 studs of W-B-CS3, to 2.5".
     """
     from dataclasses import replace
 
     model = catlin_ctx.model
-    runs = []
-    for run in model.pipe_runs:
-        if run.tag != "PR-B-WC2-DRAIN":
-            runs.append(run)
-            continue
-        old_lane = tuple((inch(30.5).meters, point[1]) if index in (2, 3) else point
-                         for index, point in enumerate(run.path))
-        runs.append(replace(run, diameter_m=inch(2.5).meters, path=old_lane))
+    runs = [replace(run, diameter_m=inch(2.5).meters) if run.tag == "PR-B-COND" else run
+            for run in model.pipe_runs]
     ctx = replace(catlin_ctx, model=replace(model, pipe_runs=tuple(runs)))
     findings = [f for f in run_through_stud(ctx) if f.result.value == "fail"
-                and f.element_tags[0] == "PR-B-WC2-DRAIN"]
-    assert findings, "a 2.5\" bore through a 2x4 is over R602.6"
+                and f.element_tags[0] == "PR-B-COND"]
+    assert findings, "a 2.5\" bore through a bearing 2x6 is over R602.6"
     for finding in findings:
         assert "the worst is" in finding.message
         assert "may not exceed" in finding.message

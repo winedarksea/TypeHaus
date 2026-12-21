@@ -62,7 +62,7 @@
 # **The manifolds map to CAVITIES, not storeys.** This is the finding that makes the layout
 # cheap. A terminal is fed from whichever floor cavity it sits in, and there are three:
 #
-#   1. the basement ceiling, at the ERV in RM-B-FURNACE — the six basement terminals;
+#   1. the basement ceiling, at the ERV in RM-B-WORKSHOP — the six basement terminals;
 #   2. RM-M-MECH, the 15 sf shaft closet — main-storey CEILING grilles *and* second-storey
 #      FLOOR boots, because both open into the one FS-S-WEST/EAST cavity;
 #   3. the FS-ATTIC deck at the chase head — second-storey ceiling grilles, the attic
@@ -131,7 +131,7 @@ from .erv_balance import (
 # editable), so the aggregator imports both modules and hands both to Library(...).
 # ==================================== EQUIPMENT ======================================
 #
-# LEVEL 1 — at the machine, RM-B-FURNACE. EQ-B-ERV itself stays in plan/electrical.py with
+# LEVEL 1 — at the machine, RM-B-WORKSHOP. EQ-B-ERV itself stays in plan/electrical.py with
 # the rest of the equipment schedule. Both plenums hang beside it (2026-11-21, the move to
 # the sink, notes/erv_static_budget.md §10.31):
 #   * EQ-B-ERV-MAN-SUP straight over the supply port: the trunk is a vertical drop, no turn.
@@ -142,11 +142,11 @@ from .erv_balance import (
 EQUIPMENT_ERV_BASEMENT = [
     Equipment(uid="QGMYDXSMKH", tag="EQ-B-ERV-MAN-SUP", kind=EquipmentKind.DUCT_MANIFOLD,
               position=pt(inch(92.25), inch(309.21875)), footprint=(inch(20), inch(8)),
-              room="RM-B-FURNACE", type_ref="EQ-T-ERV-PLENUM-B-SUP",
+              room="RM-B-WORKSHOP", type_ref="EQ-T-ERV-PLENUM-B-SUP",
               mount=Mount(kind=MountKind.CEILING, elevation=inch(86))),
     Equipment(uid="CRN5GT0ECP", tag="EQ-B-ERV-MAN-EXH", kind=EquipmentKind.DUCT_MANIFOLD,
               position=pt(inch(82.8), inch(282.84375)), footprint=(inch(36), inch(8)),
-              room="RM-B-FURNACE", type_ref="EQ-T-ERV-PLENUM-B-EXH",
+              room="RM-B-WORKSHOP", type_ref="EQ-T-ERV-PLENUM-B-EXH",
               mount=Mount(kind=MountKind.CEILING, elevation=inch(85))),
 ]
 # ============================== LEVEL 1 — BASEMENT RADIALS ============================
@@ -157,7 +157,7 @@ EQUIPMENT_ERV_BASEMENT = [
 #
 #   * x=9'-0" (GYM) and x=9'-6" (PLAY): the furnace room's east strip, south from the plenum,
 #     84"/83 1/8" under DU-B-ERV-R-BATH and over HW-SBATH; x=9'-0" sits under PR-B-SAUNA-VENT.
-#   * x=1'-7" (SAUNA-EXH): W-B-CW's bay, out of the panels' 110.26(E) space, south to y=3'-4".
+#   * x=1'-7" (SAUNA-EXH): out of the panels' 110.26(E) space, south to y=3'-4".
 #
 # PR-B-SAUNA-VENT runs the x=9'-0" line from y=10'-6" to y=28'-8", rising -20" to -15 1/2", so
 # SAUNA-EXH goes down the WEST corridor and east along y=3'-4", south of the vent's corner;
@@ -183,8 +183,7 @@ DUCTS_ERV_BASEMENT = [
             design_cfm=DU_B_ERV_RET_TRUNK, adjustable_elbows=(2,)),
     # GYM leaves MAN-SUP's east end over DU-ERV-EA's lane, turns south on x=9'-0" and drops
     # on a 45 to 84" before DU-B-ERV-R-BATH. South under PR-B-SAUNA-VENT, the bath vent, and
-    # the HW-BATH and LSINK legs it crosses, then a 45 ramp to 90 1/8" by y=18'-2 3/8",
-    # through W-B-CW3 in its 8'-1"..9'-5" stud bay, 1 1/2" under the plates.
+    # the HW-BATH and LSINK legs it crosses, then a 45 ramp to 90 1/8" by y=18'-2 3/8".
     # ** SOUTH OF EQ-B-WH SINCE 2026-11-09. ** A 45 offset takes it 4" east, off the vent's
     # x=9'-0" line, then south on x=9'-4" over PR-M-S-SUITE-DRAIN (1/2" clear).
     # ** OVER THE BATH CEILING SINCE 2026-11-25. ** At y=11'-3 1/2" it turns east through
@@ -272,7 +271,7 @@ DUCTS_ERV_BASEMENT = [
             design_cfm=DU_B_ERV_R_BATH),
     # It leaves MAN-EXH's west end at 90 1/2", passes OVER PR-M-S-BATH1-DRAIN's x=5'-0" fall
     # (1/4" clear), drops on a 45 to 82 1/4" before ED-B-FURNACE-STRIP1 and runs west on
-    # y=23'-6 27/32" to W-B-CW's x=1'-7" bay (out of the panels' 110.26(E) space), then
+    # y=23'-6 27/32" to x=1'-7" (out of the panels' 110.26(E) space), then
     # south and east at y=3'-4" into the centre of W-B-SA-W's 5 1/2" cavity and down between
     # the studs to the low pickup 4" off the floor. W-B-SA-W uses SAUNA_2X6 so the 4" section
     # fits, 1/4" off the west stud face and 1 1/4" off the east.

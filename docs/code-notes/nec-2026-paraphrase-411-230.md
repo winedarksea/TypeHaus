@@ -81,8 +81,8 @@ conditions). 210.63-210.70(B) matches `nec-2026-paraphrase-210-422-410.md`.
   utility, mechanical, storage or unconditioned rooms holding an `Equipment` (not a duct
   manifold or plenum) or a panel. Result: `RM-A-EAST-UNFIN` (air handler, mixing box, heat
   strip) and `RM-B-ESS` PASS: switched light, a switch within 6 ft of each door, a light within
-  6 ft of each machine. `RM-B-FURNACE` (four panels, inverter, ERV) and `RM-B-WORKSHOP` (water
-  heater, manifold) PASS too: 3-way pairs at `D-B-FURN` (between them at (4.8, 18.0) ft); a
+  6 ft of each machine. `RM-B-WORKSHOP` (four panels, inverter, ERV, manifold; the
+  furnace room joined it 2026-12-21) PASSes too: a 3-way pair at `D-B-SHOP` and `D-B-CLOSET`; a
   door into a room with no other door (the ESS closet's `D-B-ESS`) is not an entry. (C)(3): a room whose
   every switched light answers only to an `occupancy` or `timer` switch type is UNKNOWN (no
   manual bypass is modelled); Catlin has none. Not graded: an attic or crawl reached by a stair (no door); finished basement rooms (a gym with an
@@ -106,8 +106,7 @@ conditions). 210.63-210.70(B) matches `nec-2026-paraphrase-210-422-410.md`.
    one enclosure unless the equipment already existed.
 2. What is the FS140's UL 1449 nominal discharge current In (230.67(E): at least 10 kA)? Add it
    to the type next to `surge_ka`.
-3. (Closed 2026-11-14: `ED-B-FURNACE-SW3` and `ED-B-WORKSHOP-SW3` form 3-way pairs at `D-B-FURN`;
-   `RM-B-FURNACE` and `RM-B-WORKSHOP` PASS 210.70(C)(1).)
+3. (Closed 2026-11-14: the workshop's 3-way pair; `RM-B-WORKSHOP` PASSes 210.70(C)(1).)
 4. (Closed 2026-11-14: the laundry track is in another room, outside the tub zone.)
 5. (Closed 2026-11-14: labels are derived, not authored; `resolve/electrical_labels.py`.)
 

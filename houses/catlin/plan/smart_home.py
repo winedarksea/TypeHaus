@@ -32,13 +32,13 @@ from typehaus.model import Location, RacewayCable, WallAttachment
 BASEMENT_ELEMENTS = [
     ElectricalDevice(uid="GG0D6W1KJY", tag="ED-B-ALARM-RELAY-SMOKE", kind=DeviceKind.JUNCTION_BOX,
                      type_ref="ED-T-ALARM-RELAY-SMOKE", circuit="CKT-LT-BACKUP",
-                     room="RM-B-FURNACE", mount=Mount(kind=MountKind.WALL, elevation=ft(3, 6)),
+                     room="RM-B-WORKSHOP", mount=Mount(kind=MountKind.WALL, elevation=ft(3, 6)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-W1", face="left", distance_from_start=inch(37),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     ElectricalDevice(uid="TM59ZRME3D", tag="ED-B-ALARM-RELAY-CO", kind=DeviceKind.JUNCTION_BOX,
                      type_ref="ED-T-ALARM-RELAY-CO", circuit="CKT-LT-BACKUP",
-                     room="RM-B-FURNACE", mount=Mount(kind=MountKind.WALL, elevation=ft(3, 6)),
+                     room="RM-B-WORKSHOP", mount=Mount(kind=MountKind.WALL, elevation=ft(3, 6)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-W1", face="left", distance_from_start=inch(45),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
@@ -53,10 +53,10 @@ BASEMENT_ELEMENTS = [
           type_ref="ED-T-LEAK-SNZB05P", room="RM-B-WORKSHOP",
           position=pt(inch(161), inch(205))),
     Alarm(uid="XEPT78K46Z", tag="AL-B-UTIL-LEAK", kind=AlarmKind.LEAK,
-          type_ref="ED-T-LEAK-SNZB05P", room="RM-B-FURNACE",
+          type_ref="ED-T-LEAK-SNZB05P", room="RM-B-WORKSHOP",
           position=pt(inch(96.5), inch(248))),
     Alarm(uid="PBBVF80R33", tag="AL-B-SUMP-LEAK", kind=AlarmKind.LEAK,
-          type_ref="ED-T-LEAK-SNZB05P", room="RM-B-FURNACE",
+          type_ref="ED-T-LEAK-SNZB05P", room="RM-B-WORKSHOP",
           position=pt(inch(26.5), inch(391))),
     Alarm(uid="TQGGAKSHH4", tag="AL-B-MAIN-LEAK", kind=AlarmKind.LEAK,
           type_ref="ED-T-LEAK-SNZB05P", room="RM-B-STAIR",

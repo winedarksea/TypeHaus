@@ -281,14 +281,6 @@ def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
     W-B-S1/W-B-S3 stay bare, so the garden wall line changes construction at N-B-S1. It
     derives once, and TR-CATLIN-ASSEMBLY-JOG binds and suppresses it like the rest.
 
-    Basement-ceiling: the four 12" concrete walls on the y=18' cross line each split into a
-    real assembly change where it was one continuous pour: the furnace room's wet wall
-    meeting a steel-stud box at N-B-CW-E, that box meeting the plain playroom partition at
-    N-B-STR, and the whole line meeting the surviving x=18' concrete at N-B-C. The
-    ESS/bathroom entry at N-B-BA-W picked up W-B-STR2's steel-stud assembly for the same
-    reason. All four are changes of construction along a wall line a builder has to be told
-    about — which is the definition this test exists to hold.
-
     The 12" -> 8" thinning of the eight non-deck-bearing perimeter segments adds nothing to
     this list even though it splits one pour into three tags. Every meeting between them is
     a box corner (E to N3, E to S3, N1 to W2, W1 to S1), and the collinearity gate two
@@ -317,15 +309,8 @@ def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
     meet collinear at N-B-ESS-SE, and one rated leaf against none is not a thickness-only
     variant. Same test: a builder has to be told where the leaf stops.
 
-    Three of the keys were INT_ESS_CLOSET_STEEL leftovers from the ESS closet's move to the
-    NE corner — W-B-CW3 and W-B-STR2 kept its steel studs and Type X while serving nothing.
-    Re-specified to their neighbours (W-B-CW3 -> W-B-CW's INT_2X4_PLUMBING, W-B-STR2 ->
-    W-B-STR3's family tag, INT_2X6_BRG_EXPOSED_PLY since 2026-09-12, alignment and all),
-    N-B-CW-E and N-B-BA-W stop being changes of construction at all — one wall type down each
-    line — and
-    `integrity.junction_fallback` stops reporting three unsupported mixed junctions with it.
-    N-B-STR is still a finish/specification change between INT_2X4_PARTITION and
-    INT_2X4_PLUMBING, but both use 2x4 studs and their wall faces stay essentially flush.
+    W-B-STR2 took W-B-STR3's family tag (INT_2X6_BRG_EXPOSED_PLY since 2026-09-12), so
+    N-B-BA-W is no change of construction. W-B-CW and W-B-CW3 are gone since 2026-12-21.
 
     **The garage stem no longer contributes a key at all, and losing one is the
     point.** (The tags below are the pre-2026-09-07 east-facing garage — that wall is one
@@ -373,9 +358,6 @@ def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
         # closed the x-line too, so the node changes construction on neither and there is
         # nothing here to tell a builder.
         #
-        # (N-B-STR is not a key since 2026-10-24: W-B-CW2's partition took the same latex as
-        # W-B-CW3's wet wall, and on the same 2x4 studs with flush faces nothing is left to
-        # tell a builder. The key only ever fired on the paint difference.)
         # N-S-B1 on the second storey: the sleeping-side partitions carry INT_2X4_RC
         # (STC 34 -> 48) and the plain partitions they meet do not. W-S-BW4 joined the RC
         # family on 2026-09-04 — SF-S-HP1 spans it and W-S-BW3 both, and a 1/2" jog in the

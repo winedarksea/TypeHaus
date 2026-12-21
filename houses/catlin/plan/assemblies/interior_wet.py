@@ -21,27 +21,6 @@ from library import (
 from ..framing_standards import WALL_SHEATHING_NAILING
 
 
-# Same painted gypsum faces and bearing interface as the library wet wall, with 2x4 studs.
-# Catlin's basement south line routes its 3" WC drain through a clear bay, so the deeper
-# studs are no longer needed to make a legal bore. Kept distinct from INT_2X4_PARTITION to
-# retain the longer segments' painted finish specification.
-INT_2X4_PLUMBING = Assembly(
-    tag="INT_2X4_PLUMBING",
-    variant_of="INT_2X6_PLUMBING_HALF",
-    substitute=(
-        Substitution(
-            span=layers("stud", "stud"),
-            replacement=(
-                Layer(name="stud", material_ref="spf", thickness=inch(3.5),
-                      function=LayerFunction.STRUCTURE,
-                      framing=FramingSpec(member="2x4")),
-            ),
-        ),
-    ),
-    source="INT_2X6_PLUMBING with 2x4 studs; services cross through clear bays",
-)
-
-
 # W-A-STU-W's bath face, furred 3 1/2" (2x4 on edge) so FX-A-STUBATH-WC's front-clearance
 # centre moves east under R305.1 Exception 2's 6'-8". The studs and the studio face stay put.
 INT_2X6_PLUMBING_HALF_FURRED = Assembly(

@@ -79,7 +79,7 @@ SITE_GRADE = ft(-2, -10)
 # Add a footing with the next unused index; retire one by deleting its row and never
 # reusing the number.
 #
-# 15, 16, 18 and 19 are retired. W-B-CW, W-B-CE, W-B-STR2 and W-B-CW3 became framed
+# 15, 16, 18 and 19 are retired. W-B-CW/-CW3 (gone 2026-12-21), W-B-CE and W-B-STR2 became framed
 # partitions in the basement-ceiling overhaul — a stud wall on the slab needs no 20"x8"
 # strip, no bedding and no drain tile, and those four runs of tile had nothing to collect.
 # FT-B-STR stays: W-B-STR is still a bearing wall, framed or not.

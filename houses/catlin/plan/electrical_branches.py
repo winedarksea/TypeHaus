@@ -42,10 +42,8 @@ BRANCH_PULL_BOXES = [
 
 BRANCH_RACEWAYS = [
     # 1" EMT + THHN, panel 2 to the bench box, exposed below the joists (owner, 2026-10-29:
-    # no bores through ~15 I-joist webs). Router proposal A, adjusted: its x 9 1/4" lane cut
-    # W-B-CW's end stud lengthwise. Out of the panel top (78" AFF) at x 9 1/2", up and
-    # south on clamp-backs at 7'-7" AFF, angling 7/8" east so it crosses W-B-CW in its west
-    # clear bay clear of the stud (the sauna ducts moved a bay east, 2026-10-31); up at
+    # no bores through ~15 I-joist webs). Router proposal A, adjusted. Out of the panel top (78" AFF) at x 9 1/2", up and
+    # south on clamp-backs at 7'-7" AFF, angling 7/8" east; up at
     # y 12'-6" (clear of RC2's drop) to the box's side knockout, 2" under the gypsum.
     # 360 degrees, panel to box. Carries CKT-WORKSHOP-240; 1" leaves room for more circuits
     # or a 60-100 A subpanel feeder (#3 + #8 THHN fits at 40%).

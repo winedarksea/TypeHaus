@@ -48,7 +48,7 @@ BASEMENT_FIXTURES = (
     # bundled faucet's hose adapter is used here, behind PA-B-USINK-VB; it is the ERV/WH
     # condensate receptor too (PR-B-ERV-COND). Trap arm, vent and stubs: mep_lavatories.py.
     Fixture(uid="590H31JNNJ", tag="FX-B-UTIL-SINK", type_ref="FX-UTILITY-SINK-24",
-            room="RM-B-FURNACE", position=pt(inch(106.5), inch(233)), rotation=deg(-90),
+            room="RM-B-WORKSHOP", position=pt(inch(106.5), inch(233)), rotation=deg(-90),
             wall_ref="W-B-STR2"),
 )
 

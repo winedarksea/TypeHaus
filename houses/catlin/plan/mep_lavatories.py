@@ -44,7 +44,7 @@ BASEMENT_LAV_CONNECTIONS = [
             diameter=inch(0.5), material="pex", serves=("FX-B-UTIL-SINK",)),
     PipeAccessory(uid="8QR20SWNYZ", tag="PA-B-USINK-TERMINAL-HW", kind=PipeAccessoryKind.SHUTOFF,
                   pipe_ref="PR-B-USINK-TERMINAL-HW", position=pt(inch(116.5), inch(224.5)), elevation=inch(20),
-                  accessible=True, room="RM-B-FURNACE", model='1/2 in. quarter-turn fixture angle stop',
+                  accessible=True, room="RM-B-WORKSHOP", model='1/2 in. quarter-turn fixture angle stop',
                   serves=("FX-B-UTIL-SINK",)),
     PipeRun(uid="88RGQW1SYP", tag="PR-B-USINK-TERMINAL-CW", system=PipeSystem.WATER_COLD,
             path=(pt(inch(120), inch(238)), pt(inch(120), inch(238)), pt(inch(116.5), inch(238)),),
@@ -52,13 +52,13 @@ BASEMENT_LAV_CONNECTIONS = [
             diameter=inch(0.5), material="pex", serves=("FX-B-UTIL-SINK",)),
     PipeAccessory(uid="REJC2RJ9CR", tag="PA-B-USINK-TERMINAL-CW", kind=PipeAccessoryKind.SHUTOFF,
                   pipe_ref="PR-B-USINK-TERMINAL-CW", position=pt(inch(116.5), inch(238)), elevation=inch(20),
-                  accessible=True, room="RM-B-FURNACE", model='1/2 in. quarter-turn fixture angle stop',
+                  accessible=True, room="RM-B-WORKSHOP", model='1/2 in. quarter-turn fixture angle stop',
                   serves=("FX-B-UTIL-SINK",)),
     # The faucet's hose adapter is a hose thread on a potable line (UPC 603.5.7): a screw-on
     # ASSE 1011 hose-connection vacuum breaker, billed here on the cold that feeds it.
     PipeAccessory(uid="MWNBD5RR8S", tag="PA-B-USINK-VB", kind=PipeAccessoryKind.VACUUM_BREAKER,
                   pipe_ref="PR-B-USINK-TERMINAL-CW", position=pt(inch(116.5), inch(238)),
-                  accessible=True, room="RM-B-FURNACE",
+                  accessible=True, room="RM-B-WORKSHOP",
                   model='screw-on hose-connection vacuum breaker, 3/4" GHT, ASSE 1011 (Woodford 34HD or Watts 8A)',
                   serves=("FX-B-UTIL-SINK",)),
 ]

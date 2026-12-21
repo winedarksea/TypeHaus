@@ -73,10 +73,9 @@ DOOR_TYPES = [
     # All three exterior glazed openings (D-M-PORCH, D-S-BALCONY, D-B-SUNKEN) are French pairs
     # on DT-EXT-FRENCH60 — a swing pair weathers better at a threshold this house raises
     # above a flood step, and a slider's fixed half buys nothing a window does not.
-    # 3'-0" interior leaf, new 2026-09-07: the basement equipment route. D-B-FURN and
-    # D-B-SHOP are the two doors an appliance or a machine actually passes through, off a
-    # 3'-5 1/16" stair flight, so both take the full 36" rather than the 32" the rest of
-    # the interior doors carry.
+    # 3'-0" interior leaf, new 2026-09-07: the basement equipment route. An
+    # appliance or a machine passes through D-B-SHOP off a 3'-5 1/16" stair flight, so it
+    # takes the full 36" rather than the 32" the rest of the interior doors carry.
     # DT-INT-SWING36-GLAZED and DT-INT-SWING32-GLAZED both retired 2026-09-09: D-B-GYM (the
     # only user of either) went from a 32" glazed leaf to a 36" ROUGH OPENING, no leaf at
     # all — the hall and the gym are one circulation space now, so there is nothing to
@@ -754,9 +753,7 @@ WALLS = [
     # The closet's north line, y=18'-0" since 2026-08-03 (was 17'-4"). See the NODES note
     # over N-M-D2: the 8" came out of RM-M-LAUNDRY and RM-M-STUDY-CLOSET, and the laundry's 40"
     # stacked pair is what says it could not be more.
-    # Both name W-B-CW2 explicitly: the basement's y=18' line is actually two walls
-    # (W-B-CW3 and W-B-CW2), so `integrity.stack_ambiguous` needs a pick. Non-structural
-    # either way — these partitions sit on the 9" cast deck.
+    # Both name W-B-CW2 explicitly. Non-structural either way — these partitions sit on the 9" cast deck.
     # ** RETYPED TO MATCH W-M-CLN2, 2026-08-29 (owner), AND TWO REAL THINGS CAME WITH THE
     # CONSISTENCY. ** W-M-CLN and W-M-CLN2 are one wall on the drawing — the y=18'-0" line,
     # both stacked on W-B-CW2 — and RM-M-CLOSET is a single room whose north boundary they
@@ -1816,7 +1813,7 @@ FLOOR_HEAT = [
 
 # Drawn to the *finished* well, not the wall centrelines — the shaft the stair actually
 # climbs; the u-split resolver anchors flights to its near corner. East is the basement's
-# 12" concrete face (W-B-CW/CW2 at x=17'-6", which stayed 12" through the 2026-08-21
+# 12" concrete face (W-B-CW2 at x=17'-6", which stayed 12" through the 2026-08-21
 # thinning precisely because things are dimensioned off it; narrower than the 2x6 wall
 # above, so it sizes the flights). West came down near x=10'-3 3/8" on 2026-08-24, when
 # W-B-STR/W-B-STR3 stopped being 12" pours and became 2x6 bearing studs plumb under

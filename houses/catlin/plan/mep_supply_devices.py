@@ -45,7 +45,7 @@ SUPPLY_DEVICES_BASEMENT = [
                   kind=PipeAccessoryKind.BACKFLOW_PREVENTER, pipe_ref="PR-B-CW-BATH",
                   # x=7'-9" since 2026-11-21: at 7'-0" EQ-B-ERV's west trapeze rod and bridge
                   # (14d558949) ran through it; mid-bay between the two bridges now.
-                  position=pt(inch(93), ft(26)), room="RM-B-FURNACE", accessible=True,
+                  position=pt(inch(93), ft(26)), room="RM-B-WORKSHOP", accessible=True,
                   model='3/4" dual-check backflow preventer, testable',
                   serves=("FX-B-UTIL-SINK",)),
     # ESS closet firestop (owner standard, not a rated assembly): PR-B-KITCH-DRAIN passes

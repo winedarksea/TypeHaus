@@ -1190,231 +1190,7 @@
       "node": "polyline",
       "points": [
         [
-          8.0,
-          -109.4375
-        ],
-        [
-          39.0,
-          -109.4375
-        ],
-        [
-          39.0,
-          -12.625
-        ],
-        [
-          8.0,
-          -12.625
-        ]
-      ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CBW114AAAA",
-      "tag": "W-B-CW/stud"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          8.0,
-          -109.4375
-        ],
-        [
-          39.0,
-          -109.4375
-        ],
-        [
-          39.0,
-          -12.625
-        ],
-        [
-          8.0,
-          -12.625
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          39.0,
-          -27.925688976377945
-        ],
-        [
-          77.23622047244095,
-          -27.925688976377945
-        ],
-        [
-          77.23622047244095,
-          -12.625
-        ],
-        [
-          39.0,
-          -12.625
-        ]
-      ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CBW114AAAA",
-      "tag": "W-B-CW/stud"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          39.0,
-          -27.925688976377945
-        ],
-        [
-          77.23622047244095,
-          -27.925688976377945
-        ],
-        [
-          77.23622047244095,
-          -12.625
-        ],
-        [
-          39.0,
-          -12.625
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          77.23622047244095,
-          -109.4375
-        ],
-        [
-          81.0,
-          -109.4375
-        ],
-        [
-          81.0,
-          -12.625
-        ],
-        [
-          77.23622047244095,
-          -12.625
-        ]
-      ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CBW114AAAA",
-      "tag": "W-B-CW/stud"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          77.23622047244095,
-          -109.4375
-        ],
-        [
-          81.0,
-          -109.4375
-        ],
-        [
-          81.0,
-          -12.625
-        ],
-        [
-          77.23622047244095,
-          -12.625
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          81.0,
-          -109.4375
-        ],
-        [
-          120.0,
-          -109.4375
-        ],
-        [
-          120.0,
-          -13.437499999999996
-        ],
-        [
-          81.0,
-          -13.437499999999996
-        ]
-      ],
-      "layer": "A-WALL",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CBW123AAAA",
-      "tag": "W-B-CW3/stud"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          81.0,
-          -109.4375
-        ],
-        [
-          120.0,
-          -109.4375
-        ],
-        [
-          120.0,
-          -13.437499999999996
-        ],
-        [
-          81.0,
-          -13.437499999999996
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          120.0,
+          118.25000000000001,
           -109.4375
         ],
         [
@@ -1426,7 +1202,7 @@
           -13.437499999999996
         ],
         [
-          120.0,
+          118.25000000000001,
           -13.437499999999996
         ]
       ],
@@ -1442,7 +1218,7 @@
       "node": "hatch",
       "boundary": [
         [
-          120.0,
+          118.25000000000001,
           -109.4375
         ],
         [
@@ -1454,7 +1230,7 @@
           -13.437499999999996
         ],
         [
-          120.0,
+          118.25000000000001,
           -13.437499999999996
         ]
       ],
@@ -1772,6 +1548,62 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "fiberglass"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          117.12500000000001,
+          -109.4375
+        ],
+        [
+          120.0,
+          -109.4375
+        ],
+        [
+          120.0,
+          -12.625
+        ],
+        [
+          117.12500000000001,
+          -12.625
+        ]
+      ],
+      "layer": "A-WALL",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CBW122AAAA",
+      "tag": "W-B-STR2/stud"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          117.12500000000001,
+          -109.4375
+        ],
+        [
+          120.0,
+          -109.4375
+        ],
+        [
+          120.0,
+          -12.625
+        ],
+        [
+          117.12500000000001,
+          -12.625
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "spf"
     },
     {
       "space": "model",
@@ -17185,6 +17017,62 @@
       "node": "polyline",
       "points": [
         [
+          8.0,
+          -12.5
+        ],
+        [
+          117.12500000000001,
+          -12.5
+        ],
+        [
+          117.12500000000001,
+          -11.875
+        ],
+        [
+          8.0,
+          -11.875
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CBR402AAAA-ceiling",
+      "tag": "CEIL-RM-B-WORKSHOP"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          8.0,
+          -12.5
+        ],
+        [
+          117.12500000000001,
+          -12.5
+        ],
+        [
+          117.12500000000001,
+          -11.875
+        ],
+        [
+          8.0,
+          -11.875
+        ]
+      ],
+      "pattern": "gwb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           219.87500000000003,
           107.0
         ],
@@ -22123,62 +22011,6 @@
       "closed": false,
       "uid": "CMFS01AAAA",
       "tag": "bearing-block-1-013/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          94.25,
-          -1.4999999999999998
-        ],
-        [
-          99.75000000000001,
-          -1.4999999999999998
-        ],
-        [
-          99.75000000000001,
-          0.0
-        ],
-        [
-          94.25,
-          0.0
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CMFS01AAAA",
-      "tag": "partition-block-W-B-CW3-001-rail-top"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          94.25,
-          -1.4999999999999998
-        ],
-        [
-          99.75000000000001,
-          -1.4999999999999998
-        ],
-        [
-          99.75000000000001,
-          0.0
-        ],
-        [
-          94.25,
-          0.0
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": null
     },
     {
       "space": "model",
@@ -30746,6 +30578,38 @@
       "rotation": 0.0,
       "style": "ARCH",
       "layer": "A-AREA-IDEN",
+      "align": "center",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        62.5625,
+        -85.4375
+      ],
+      "content": "WORKSHOP",
+      "height": 8.444444444444445,
+      "height_pt": 9.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-AREA-IDEN",
+      "align": "center",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        62.5625,
+        -98.10416666666667
+      ],
+      "content": "CLG 8'-0 15/16\"",
+      "height": 8.444444444444445,
+      "height_pt": 9.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-DIMS",
       "align": "center",
       "uid": null
     },

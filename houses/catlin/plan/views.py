@@ -52,8 +52,7 @@ _SERVICE_RISERS = _risers(tuple("ST-G-SERVICE:riser:" + str(i) for i in range(6)
                           inch(578), inch(586), 3)
 
 DETAIL_SLICES = [
-    # West basement wall + footing + slab edge, cut at y=17'-0" through W-B-W2: clear of
-    # W-B-CW's axis (y=18', which drew that partition lengthwise as a solid block) and
+    # West basement wall + footing + slab edge, cut at y=17'-0" through W-B-W2,
     # between the y=16'/17'-4" joist and stud lines.
     Slice(uid="CVD901AAAA", tag="SL-D-FNDN", kind=SliceKind.DETAIL, title="Foundation detail",
          cut_origin=pt(ft(0), ft(17)), cut_direction="x",

@@ -177,6 +177,27 @@
       "node": "polyline",
       "points": [
         [
+          68.62500000000001,
+          -21.65354330708662
+        ],
+        [
+          68.62500000000001,
+          -13.437499999999996
+        ]
+      ],
+      "layer": "A-WALL-FINI",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": "CBW124AAAA",
+      "tag": "W-B-ESS-W/paint-b",
+      "material": "paint-wall"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           69.75,
           0.0
         ],
@@ -563,8 +584,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CBR401AAAA-ceiling",
-      "tag": "CEIL-RM-B-FURNACE"
+      "uid": "CBR402AAAA-ceiling-2",
+      "tag": "CEIL-RM-B-WORKSHOP-2"
     },
     {
       "space": "model",
@@ -619,8 +640,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CBR401AAAA-ceiling-8",
-      "tag": "CEIL-RM-B-FURNACE-8"
+      "uid": "CBR402AAAA-ceiling-8",
+      "tag": "CEIL-RM-B-WORKSHOP-8"
     },
     {
       "space": "model",
@@ -1495,12 +1516,13 @@
           1.1280000000000001
         ]
       ],
-      "pattern": "gypsum",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-DETL-CMPT",
       "uid": null,
-      "material": "gwb"
+      "material": "paint-wall",
+      "fill": "#f4f6f1"
     },
     {
       "space": "paper",
@@ -1537,7 +1559,7 @@
         0.7,
         1.058
       ],
-      "content": "gwb  1/2\"",
+      "content": "paint-wall  0.01\"",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -1572,8 +1594,7 @@
       "angle": 0.0,
       "layer": "A-DETL-CMPT",
       "uid": null,
-      "material": "gwb-ar",
-      "fill": "#d3dbe3"
+      "material": "gwb"
     },
     {
       "space": "paper",
@@ -1610,7 +1631,7 @@
         0.7,
         0.8880000000000001
       ],
-      "content": "gwb-ar  1/2\"",
+      "content": "gwb  1/2\"",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -1640,13 +1661,13 @@
           0.7880000000000001
         ]
       ],
-      "pattern": "metal",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-DETL-CMPT",
       "uid": null,
-      "material": "paint-wall",
-      "fill": "#f4f6f1"
+      "material": "gwb-ar",
+      "fill": "#d3dbe3"
     },
     {
       "space": "paper",
@@ -1683,7 +1704,7 @@
         0.7,
         0.7180000000000002
       ],
-      "content": "paint-wall  0.01\"",
+      "content": "gwb-ar  1/2\"",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,

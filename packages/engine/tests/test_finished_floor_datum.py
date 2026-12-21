@@ -103,10 +103,10 @@ def test_every_catlin_covering_states_its_depth(catlin_model):
 
 def test_a_coating_is_a_sourced_zero(catlin_model):
     finding = next(f for f in floor_finish_depth(check_context(model=catlin_model))
-                   if "RM-B-FURNACE" in f.message)
+                   if "RM-B-WORKSHOP" in f.message)
     assert finding.result is Result.PASS
     assert "coating" in finding.message
-    assert _build_up_in(catlin_model, "RM-B-FURNACE") == pytest.approx(0.0, abs=1e-9)
+    assert _build_up_in(catlin_model, "RM-B-WORKSHOP") == pytest.approx(0.0, abs=1e-9)
 
 
 def test_an_unstated_covering_is_unknown_and_resolves_to_the_structure(catlin_plan):

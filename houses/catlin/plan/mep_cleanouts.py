@@ -5,7 +5,7 @@ from typehaus import DrainCleanout, ft, inch, pt
 
 BASEMENT_CLEANOUTS = [
     # The building drain's cleanout at the sewer connection (UPC 719.1), INSIDE the wall:
-    # a two-way fitting 2'-0" short of FT-B-N4 at x=3'-6", capped flush in RM-B-FURNACE's floor beside
+    # a two-way fitting 2'-0" short of FT-B-N4 at x=3'-6", capped flush in the workshop's floor beside
     # SM-B-RADON. Two-way inside the wall is also 707.4 exception 4, so it stands in for an
     # upper-terminal cleanout at the collector's head. It was a 94" riser to grade in the
     # rear yard while the sewer left south.
@@ -14,10 +14,12 @@ BASEMENT_CLEANOUTS = [
                   cap_position=pt(inch(42), ft(34)), cap_elevation=inch(0),
                   direction="two_way", access="floor",
                   clear_width=inch(24), clear_depth=inch(24)),
+    # On the exposed collector and laundry-sink lines: caps in the open under the ceiling
+    # since the y=18' partition went (2026-12-21), reached from below like CO-B-WC2-HEAD.
     DrainCleanout(uid="COB0000009", tag="CO-B-COLLECTOR", pipe_ref="PR-B-MAIN-DRAIN",
                   position=pt(ft(5, 3), ft(16, 6)), fitting_elevation=inch(83.7375),
                   cap_position=pt(ft(5, 3), ft(17, 9)), cap_elevation=inch(87.7375),
-                  direction="two_way", access="wall", wall_ref="W-B-CW",
+                  direction="two_way", access="ceiling",
                   clear_width=inch(24), clear_depth=inch(24)),
     DrainCleanout(uid="COB0000003", tag="CO-B-KITCH-HEAD", pipe_ref="PR-B-KITCH-DRAIN",
                   position=pt(inch(352), inch(416.99)), fitting_elevation=inch(106.25),
@@ -31,7 +33,7 @@ BASEMENT_CLEANOUTS = [
     DrainCleanout(uid="COB0000005", tag="CO-B-LSINK", pipe_ref="PR-B-LSINK-DRAIN",
                   position=pt(ft(9, 4), ft(18, 10.625)), fitting_elevation=inch(91.25),
                   cap_position=pt(ft(9, 4), ft(18, 2)), cap_elevation=inch(95.25),
-                  access="wall", wall_ref="W-B-CW3",
+                  access="ceiling",
                   clear_width=inch(18), clear_depth=inch(18)),
     # FX-B-UTIL-SINK's line is a sink line (707.4): a cleanout tee on the trap arm at the
     # W-B-STR2 face, reached through the tub's cabinet. The cap is 2 1/2" off the fitting so

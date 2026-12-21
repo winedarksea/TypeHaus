@@ -86,9 +86,7 @@ def test_catlin_door_catalog_tags_state_operation_and_width(catlin_plan):
         "DT-EXT-FRENCH60": (60.0, DoorOperation.DOUBLE_SWING, True, True),
         "DT-EXT-FRENCH60-CATALOG": (60.0, DoorOperation.DOUBLE_SWING, True, True),
         "DT-INT-SWING32": (32.0, DoorOperation.SWING, False, False),
-        # The basement equipment route, 2026-09-07: D-B-FURN and D-B-SHOP are the two leaves
-        # an air handler or a water heater actually passes through, so both went to a full
-        # 36". Nothing else interior did.
+        # No door hangs it since D-B-FURN went (2026-12-21); D-B-SHOP is the STEEL36.
         "DT-INT-SWING36": (36.0, DoorOperation.SWING, False, False),
         "DT-INT-SWING30": (30.0, DoorOperation.SWING, False, False),
         # Library solid-core siblings (the starter's privacy doors); no catlin door hangs them.

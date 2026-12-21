@@ -98,7 +98,7 @@ SLAB_STUBS = [
 # ``mep.sewer_exit_invert`` is what would catch a mismatch.
 #
 # What is left crosses concrete that is still concrete: the perimeter and the footings.
-# Every crossing of a framed wall (W-B-CW, W-B-CW2, W-B-CW3, W-B-CE, W-B-STR2, W-B-CS, and
+# Every crossing of a framed wall (W-B-CW2, W-B-CE, W-B-STR2, W-B-CS, and
 # since 2026-11-01 W-B-CS2/-CN2/-CN on the x=18' line) takes a bored hole on the day, or
 # passes over the plate, not a sleeve set before a pour.
 WALL_SLEEVES = [

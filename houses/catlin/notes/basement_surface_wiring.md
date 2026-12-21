@@ -39,7 +39,7 @@ which `resolve/device_boxes.py` reads as a framed cavity (Carlon B122A nail-on b
     leaves room for later circuits or a 60–100 A subpanel feeder (#3 + #8 THHN fits at 40%).
   - It runs exposed below the joists, not through them (owner, 2026-10-29). It goes up out
     of the panel top and over DU-B-ERV-R-SAUNA-SUP, then south along the west wall at 7'-7"
-    AFF. It crosses W-B-CW in a stud bay, then rises at y 12'-6" into the box's side. That
+    AFF, then rises at y 12'-6" into the box's side. That
     is 360° panel to box, so no pull point. The joisted route it replaces bored about 15
     I-joist webs.
   - Drops: 3/4" EMT + THHN runs from that box to RC1 (CKT-WORKSHOP-240) and RC2, along the
@@ -170,7 +170,7 @@ runs to the ceiling.
 - **Pull boxes.**
   - CD-B-PLAY-SPARE: vertex 7 in RM-B-BATH's ceiling at x 13'-6 1/4", y 20'-3 1/2", and
     vertex 12 in RM-B-PLAY-N at x 19'-4 1/2", y 26'-0".
-  - CD-B-DATA-STUDY: vertex 6 in RM-B-FURNACE at x 1'-8", y 18'-8 1/2", where the south
+  - CD-B-DATA-STUDY: vertex 6 in RM-B-WORKSHOP at x 1'-8", y 18'-8 1/2", where the south
     leg turns east (2026-11-20; the dodge under CD-B-PLAY-SPARE took it to 540°).
   - The workshop and theater ceiling boxes: closed 2026-11-20 (decision #140). Every
     workshop strip takes a derived ceiling box (Appleton FFS561LDNBH on a bar hanger),

@@ -466,6 +466,9 @@ and the engine said so in four UNKNOWNs rather than inventing a fraction.
 
 ## 9. B1: `W-B-CW` is nonbearing, so `D-B-FURN` takes R602.7.4's flat header (2026-09-22)
 
+**Superseded 2026-12-21:** `W-B-CW`, `W-B-CW3` and `D-B-FURN` are removed; every crossing
+listed here and in §8 is a free-air run. Kept for the R602.7.4 reading.
+
 **The wall carries nothing, measured.** `FS-M-WEST`'s I-joists span x, parallel to `W-B-CW`
 (axis y = 216"), on the y = 208" and 224" lines; the wall's 8.52" footprint (y 211.74"-220.26")
 sits wholly between them. No floor names it in `bearing_refs`, no wall `stacks_on` it, no

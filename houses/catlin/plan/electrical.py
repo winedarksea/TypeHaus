@@ -197,7 +197,7 @@ BACKUP_ENCLOSURE = [
     # it said the opposite.
     ElectricalDevice(uid="CEE002AAAA", tag="ED-B-BACKUP-ENCL", kind=DeviceKind.PANEL,
                      type_ref="ED-T-BACKUP-ENCL",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(58)), room="RM-B-FURNACE",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(58)), room="RM-B-WORKSHOP",
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-W1", face="left", distance_from_start=inch(42),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
@@ -207,7 +207,7 @@ BACKUP_ENCLOSURE = [
     # from ED-B-PANEL-2 so both doors open at once with 24 1/2" clear (110.26 access).
     ElectricalDevice(uid="CEE060AAAA", tag="ED-B-BACKUP-PANEL", kind=DeviceKind.PANEL,
                      type_ref="ED-T-BACKUP-PANEL",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(60.1)), room="RM-B-FURNACE",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(60.1)), room="RM-B-WORKSHOP",
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-W1", face="left", distance_from_start=inch(107.5),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
@@ -239,7 +239,7 @@ ESS_EQUIPMENT = [
     Equipment(uid="CEQ021AAAA", tag="EQ-B-ESS-INV", kind=EquipmentKind.INVERTER,
               footprint=(inch(27), inch(12)),
               type_ref="EQ-T-EG4-12KPV",
-              room="RM-B-FURNACE", circuit="CKT-ESS-GRID",
+              room="RM-B-WORKSHOP", circuit="CKT-ESS-GRID",
               # Base 2'-9", not 4'-0": at 4'-0" the 35" case stood through DU-ERV-EA (bottom
               # 71.6" AFF) and PR-B-KITCH-DRAIN (structural.placeable_interference).
               mount=Mount(kind=MountKind.WALL, elevation=inch(33)),
@@ -287,7 +287,7 @@ BASEMENT_DEVICES = [
     # 23" off its north end (y 23'-7"), beside the case's south box side (2026-11-21, with
     # the machine). Dedicated CKT-ERV, GFCI at the breaker.
     ElectricalDevice(uid="5882M6YXNX", tag="ED-B-ERV-RC", kind=DeviceKind.RECEPTACLE,
-                     type_ref="ED-T-LEV-DUPLEX-15", circuit="CKT-ERV", room="RM-B-FURNACE",
+                     type_ref="ED-T-LEV-DUPLEX-15", circuit="CKT-ERV", room="RM-B-WORKSHOP",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-STR3B", face="right", distance_from_start=inch(23),
@@ -354,7 +354,7 @@ BASEMENT_EQUIPMENT = [
     # CZ-B-DRYFIRE). Every ERV branch is authored off the two manifolds (plan/mep_erv_l1.py).
     Equipment(uid="CEE016AAAA", tag="EQ-B-ERV", kind=EquipmentKind.ERV,
               position=pt(inch(93.375), inch(301)), footprint=(inch(24.8), inch(21)),
-              room="RM-B-FURNACE", type_ref="EQ-T-BROAN-B210E75RT", circuit="CKT-ERV",
+              room="RM-B-WORKSHOP", type_ref="EQ-T-BROAN-B210E75RT", circuit="CKT-ERV",
               rotation=deg(90),  # electrical box south, door east: the collars follow
               # ** BY THE SINK SINCE 2026-11-21 (owner; notes/erv_static_budget.md §10.31). **
               # South of D-B-CLOSET's swing (case y 24'-0 5/8"..26'-1 3/8"), door 13" off
@@ -398,7 +398,7 @@ BASEMENT_EQUIPMENT = [
               room="RM-B-GYM", type_ref="EQ-T-GREE-HEAD-9", outdoor_ref="EQ-M-HP2-OD",
               mount=Mount(kind=MountKind.WALL, elevation=inch(82)),
               zone_rooms=("RM-B-GYM", "RM-B-PLAY-N", "RM-B-STAIR", "RM-B-WORKSHOP",
-                          "RM-B-SAUNA", "RM-B-FURNACE", "RM-B-BATH", "RM-B-ESS",
+                          "RM-B-SAUNA", "RM-B-BATH", "RM-B-ESS",
                           "RM-B-WH-ALCOVE"),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-B-CS", face="left", distance_from_start=inch(68.4375),
@@ -1388,7 +1388,7 @@ CONDUIT_TRUNKS = [
                            ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25),
                            ft(-1, -4.25), ft(-1, -4.25), inch(-3.5), inch(-3.5), inch(-3.5),
                            inch(-3.5), ft(3, 6)),
-               # NEC 358.26 conduit bodies, covers down: 5 = RM-B-FURNACE (9'-6 5/8", 19'-11");
+               # NEC 358.26 conduit bodies, covers down: 5 = RM-B-WORKSHOP (9'-6 5/8", 19'-11");
                # 9 = the hall, at the foot of the ramp (16'-5 1/2", 23'-4").
                pull_points=(5, 9),
                circuits=("CKT-KITCH-SA2",),
@@ -1459,7 +1459,7 @@ DATA_HEAD_END = [
     # low-voltage device on a branch circuit: CKT-HA, with the HA server it sits beside.
     ElectricalDevice(uid="CND001AAAA", tag="ED-B-NET-PATCH", kind=DeviceKind.DATA_OUTLET,
                      type_ref="ED-T-NET-ENCLOSURE",
-                     circuit="CKT-HA", room="RM-B-FURNACE",
+                     circuit="CKT-HA", room="RM-B-WORKSHOP",
                      mount=Mount(kind=MountKind.WALL, elevation=ft(5)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-W1", face="left", distance_from_start=inch(60),
@@ -1658,7 +1658,7 @@ MAIN_DATA_DEVICES = [
 #
 # The owner's brief: "run through joists and down; all come together at a switch and router
 # in the mechanical room, powered by backup power." That IS the topology already here —
-# ED-B-NET-PATCH stands in RM-B-FURNACE on CKT-HA, which is homed to ED-B-BACKUP-PANEL at
+# ED-B-NET-PATCH stands in RM-B-WORKSHOP on CKT-HA, which is homed to ED-B-BACKUP-PANEL at
 # BackupTier.ALWAYS_ON — so nothing new is needed at the head end. These are three more home
 # runs off it.
 #
@@ -1744,7 +1744,7 @@ BASEMENT_DATA_TRUNKS = [
                elevations=(ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25),
                            ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25),
                            inch(-8.75), inch(-8.75), inch(-8.75), ft(-6, -10)),
-               # Bodies at 2 = RM-B-FURNACE (9'-7 3/4", 30'-0") and 7 = RM-B-STAIR hall
+               # Bodies at 2 = RM-B-WORKSHOP (9'-7 3/4", 30'-0") and 7 = RM-B-STAIR hall
                # (16'-4 1/4", 24'-8 1/2"), at the foot of the ramp; 206 degrees after it.
                pull_points=(2, 7),
                from_ref="ED-B-NET-PATCH", to_ref="ED-B-PLAY-N-DATA1"),
@@ -1756,11 +1756,11 @@ BASEMENT_DATA_TRUNKS = [
     # run 3/8" INTO PR-B-SAUNA-VENT where that vent crosses (9'-0", 19'-0"), and -1'-4" put
     # it 7/8" into the old furnace-room PR-B-HW-TRUNK (gone 2026-11-09). Sweeping the whole -3'-4"..-0'-11" band against every other
     # run in the model, interpolating each neighbour's elevation at the actual crossing, the
-    # only lane that is both clear AND above D-B-FURN's head is the one tight to the joists.
+    # only clear lane is the one tight to the joists.
     #
     # -1'-0 1/2" puts the raceway's top at -1'-0 1/8", a quarter inch under FS-M-WEST's joist
     # bottoms at -0'-11 7/8" — strapped to the underside, which is what the trade does — with
-    # 1 1/4" to PR-B-CW-TRUNK, the nearest service. It is 1'-4 15/16" over D-B-FURN's head.
+    # 1 1/4" to PR-B-CW-TRUNK, the nearest service.
     #
     # Nothing in the engine grades run against run: `mep.run_proximity` does not exist,
     # because it would surface a long tail across 111 runs. So this clearance was measured
@@ -1784,7 +1784,7 @@ BASEMENT_DATA_TRUNKS = [
                start_elevation=inch(-13), end_elevation=ft(2, 8),
                elevations=(inch(-13), inch(-13), inch(-13), inch(-14.5), inch(-14.5),
                            inch(-13), inch(-13), inch(-13), inch(-13), ft(2, 8)),
-               # Body at 6, RM-B-FURNACE's corner (1'-8", 18'-8 1/2"): the dodge left 540°.
+               # Body at 6, RM-B-WORKSHOP's corner (1'-8", 18'-8 1/2"): the dodge left 540°.
                pull_points=(6,),
                from_ref="ED-B-NET-PATCH", to_ref="ED-M-STUDY-DATA1"),
 ]

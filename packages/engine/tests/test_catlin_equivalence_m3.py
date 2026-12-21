@@ -89,7 +89,7 @@ DECLARED_DIVERGENCES = {
         "Running the hall south to the sauna wall retired that route — the workshop is a "
         "room at the end of a branch with a door of its own (D-B-SHOP in W-B-HALL-W) now, "
         "not a corridor — so the segment is gone and RM-B-STAIR's face grows south through "
-        "it. The E-W line is W-B-CW + W-B-CW2 and stops short of the reference's run"
+        "it. Since 2026-12-21 the line's west 10' (W-B-CW/-CW3) is gone too"
     ),
     "House Centerline Wall (Second)": (
         "8'-6\" of that line (y 22'-4\"..30'-10\") is BM-S-HALL now — a flush 3-ply 11-7/8\" "

@@ -72,7 +72,7 @@ HOUSE_GROUNDING = [
     # EQ-B-ESS-INV (case bottom 33" AFF), centred x=4'-2", 3 1/2" east of CD-B-PV-INV's entry.
     # Confirm that knockout against the EG4 manual before the electrician punches it.
     ElectricalDevice(uid="EJH2340ANK", tag="ED-B-INV-SPD", kind=DeviceKind.SPD, type_ref="ED-T-SPD-PV",
-                     room="RM-B-FURNACE", mount=Mount(kind=MountKind.WALL, elevation=inch(28.575)),
+                     room="RM-B-WORKSHOP", mount=Mount(kind=MountKind.WALL, elevation=inch(28.575)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-N4", face="left", distance_from_start=inch(22),
                          normal_gap=inch(0.375), rotation_offset=deg(-180)))),

@@ -91,7 +91,7 @@ def test_erv_condensate_falls_to_the_utility_sink(catlin_model_ro):
     run = next(r for r in catlin_model_ro.pipe_runs if r.tag == "PR-B-ERV-COND")
     sink = next(o for o in catlin_model_ro.canvas_objects if o.tag == "FX-B-UTIL-SINK")
     assert Polygon(sink.footprint).contains(Point(run.path[-1]))
-    room = next(r for r in catlin_model_ro.rooms if r.tag == "RM-B-FURNACE")
+    room = next(r for r in catlin_model_ro.rooms if r.tag == "RM-B-WORKSHOP")
     gap = (run.z_m[-1] - room_floor_elevation(catlin_model_ro, room)) / M_PER_IN - 34
     assert gap >= 2 * run.diameter_m / M_PER_IN
     for a, b, za, zb in zip(run.path, run.path[1:], run.z_m, run.z_m[1:]):

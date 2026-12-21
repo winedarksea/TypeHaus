@@ -2894,10 +2894,10 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "ED-T-LEV-SINGLE-520" = { material = { low = 4, high = 14 }, labour = { low = 38, high = 78 } }  # 1 ea
 "ED-T-LEV-SURGE" = { material = { low = 25, high = 50 }, labour = { low = 40, high = 80 } }  # 2 ea
 "ED-T-LEV-SW1" = { material = { low = 3, high = 10 }, labour = { low = 32, high = 68 } }  # 33 ea (2026-11-24: study desk paddle out, stair night-light paddle in; workshop, garage, study went HBL 2026-11-20)
-"ED-T-LEV-SW3" = { material = { low = 4, high = 12 }, labour = { low = 32, high = 68 } }  # 16 ea since 2026-11-20 (workshop, study stair went HBL)
+"ED-T-LEV-SW3" = { material = { low = 4, high = 12 }, labour = { low = 32, high = 68 } }  # 15 ea since 2026-12-21 (ED-B-FURNACE-SW3 went)
 # Heavy-duty toggles (owner, 2026-11-20): MROSupply $32.57 / $35.57 (read 2026-11-21), ESTIMATE.
 "ED-T-HBL-SW1" = { material = { low = 25, high = 45 }, labour = { low = 32, high = 68 } }  # 3 ea, HBL1221BK
-"ED-T-HBL-SW3" = { material = { low = 28, high = 50 }, labour = { low = 32, high = 68 } }  # 3 ea, HBL1223BK
+"ED-T-HBL-SW3" = { material = { low = 28, high = 50 }, labour = { low = 32, high = 68 } }  # 2 ea since 2026-12-21, HBL1223BK
 "ED-T-LEV-USBC" = { material = { low = 30, high = 55 }, labour = { low = 40, high = 80 } }  # 2 ea
 "ED-T-LUT-COUNTDOWN" = { material = { low = 30, high = 80 }, labour = { low = 60, high = 130 } }  # 1 ea
 "ED-T-LUT-DIVA" = { material = { low = 25, high = 50 }, labour = { low = 52, high = 110 } }  # 1 ea since 2026-10-31 (ED-M-BED-SW went plain)
@@ -6124,7 +6124,7 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # the 32" row above with a shade added for the wider leaf and slab — a 36" prehung is a stock
 # size, not a special, so the step is small; labour is the same hang either way plus the wider
 # jamb pack.
-"DT-INT-SWING36" = { material = { low = 175, high = 210 }, labour = { low = 120, high = 250 } }  # 1 ea, D-B-FURN (hollow; keeps its undercut)
+"DT-INT-SWING36" = { material = { low = 175, high = 210 }, labour = { low = 120, high = 250 } }  # 0 ea since 2026-12-21 (D-B-FURN went with its partition)
 # 2026-11-03, D-B-SHOP: a stock 36" insulated steel prehung (exterior line, $250-450) ordered
 # without a sill, plus jamb weatherstrip and a door-bottom sweep ($20-50). Keyed set in [hardware].
 "DT-INT-STEEL36-KEYED" = { material = { low = 270, high = 500 }, labour = { low = 140, high = 300 } }  # 1 ea

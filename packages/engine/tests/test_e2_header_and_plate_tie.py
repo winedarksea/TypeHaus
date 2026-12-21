@@ -73,14 +73,12 @@ def test_an_engineered_header_is_the_fabricator_s_chart(profile: str) -> None:
     assert "fabricator's chart" in verdict.basis
 
 
-def test_catlin_s_remaining_header_crossings_are_all_reported(catlin_model_ro) -> None:
-    """One flat-nailer notch remains, accepted by the owner (2026-10-29): D-B-FURN's derived
-    RO raised its nailer into PR-M-S-BATH1-DRAIN by 0.09", which R602.7.4 does not limit."""
+def test_no_catlin_run_meets_a_header(catlin_model_ro) -> None:
+    """The last one, PR-M-S-BATH1-DRAIN over D-B-FURN, went with that door (2026-12-21)."""
     from typehaus.checks.mep.routing_bores import run_through_header
 
     findings = run_through_header(_ctx(catlin_model_ro))
-    assert [(f.result.value, f.element_tags[0]) for f in findings] == [
-        ("pass", "PR-M-S-BATH1-DRAIN")]
+    assert [f.result.value for f in findings] == ["not_applicable"]
 
 
 # --- §6 where along the header, and how much of it ------------------------------------
@@ -156,39 +154,17 @@ def test_a_rectangular_duct_is_its_width_across_and_its_depth_up() -> None:
     assert cut.diameter_in == pytest.approx(18.0)
 
 
-def test_the_catlin_header_crossings_are_at_their_true_stations(
-        catlin_model_ro) -> None:
-    """§6's table, from the model. Every one of these printed 57.00" before 2026-09-22.
-
-    Two rows of that table are gone because their runs moved, not because the reading did:
-    `DU-B-ERV-R-SAUNA-SUP`'s 1.75" notch and `DU-B-ERV-R-GYM`'s 4.00" bore are the two the
-    station fix made legible, and both were rerouted the same day.
-    """
-    from typehaus.checks.mep.routing_bores import _crossings
-
-    stations = {tag: (cut.station[0] / M_PER_IN, cut.station[1] / M_PER_IN, cut.through_in)
-                for tag, _wall, cuts in _crossings(_ctx(catlin_model_ro))
-                for cut in cuts if cut.category == "header"}
-    # The 2026-10-13 lift took both notches above the nailer; the derived RO (2026-10-29)
-    # brought BATH1's back at 0.09".
-    assert stations.keys() == {"PR-M-S-BATH1-DRAIN"}
-    x, y, through = stations["PR-M-S-BATH1-DRAIN"]
-    assert (x, y) == pytest.approx((60.0, 216.0), abs=0.01)
-    assert through == pytest.approx(0.09, abs=0.01)
-
-
-def test_the_two_rerouted_runs_cut_nothing_at_all(catlin_model_ro) -> None:
+def test_the_rerouted_gym_radial_cuts_nothing_at_all(catlin_model_ro) -> None:
     """The reroute's own contract: not a smaller hole, NO hole.
 
-    `DU-B-ERV-R-SAUNA-SUP` crosses `W-B-CW` in its west clear bay and `DU-B-ERV-R-GYM`
-    crosses `W-B-CS3` in the 5 3/4" of open wall between `D-B-GYM`'s header and the double
-    top plate, 7.8" from the nearest cripple either way. Neither appears in any bore
+    `DU-B-ERV-R-GYM` crosses `W-B-CS3` in the 5 3/4" of open wall between `D-B-GYM`'s header and the double
+    top plate, 7.8" from the nearest cripple either way. It appears in no bore
     finding — header, stud or plate.
     """
     from typehaus.checks.mep.routing_bores import _crossings
 
     ctx = _ctx(catlin_model_ro)
-    walls = {"DU-B-ERV-R-SAUNA-SUP": "W-B-CW", "DU-B-ERV-R-GYM": "W-B-CS3"}
+    walls = {"DU-B-ERV-R-GYM": "W-B-CS3"}
     for tag, wall, cuts in _crossings(ctx):
         if walls.get(tag) == wall.tag:
             assert not cuts, (tag, wall.tag, [c.member_key for c in cuts])
@@ -311,35 +287,36 @@ def test_published_hole_is_a_registered_dialect_constructor() -> None:
     assert "PublishedHole" in constructor_names()
 
 
-def _historical_kitchen_header_cut(model):
-    """Exercise the former notch against today's real header without lowering the house."""
-    wall = model.wall("W-B-CW")
-    cuts = leg_crossings(wall, (54 * M_PER_IN, 204 * M_PER_IN),
-                         (54 * M_PER_IN, 228 * M_PER_IN),
-                         -27.21 * M_PER_IN, -27.21 * M_PER_IN,
+#: 16.50" in from the west end of D-B-PLAY's header, the old D-B-FURN notch's station.
+_CUT_FROM_END_IN = 16.50
+
+
+def _header_cut(model):
+    """A 2.38" branch put through D-B-PLAY's header; the house itself bores no header."""
+    wall = model.wall("W-B-CE")
+    header = next(m for m in wall.members if m.category == "header")
+    x = min(header.p0[0], header.p1[0]) + _CUT_FROM_END_IN * M_PER_IN
+    z = (header.z0_m + header.z1_m) / 2
+    cuts = leg_crossings(wall, (x, 204 * M_PER_IN), (x, 228 * M_PER_IN), z, z,
                          2.375 / 2 * M_PER_IN)
     return next(cut for cut in cuts if cut.category == "header")
 
 
 def test_a_header_names_the_opening_it_was_framed_around(catlin_model_ro) -> None:
     """The member's stable child key also carries its authored opening identity."""
-    cut = _historical_kitchen_header_cut(catlin_model_ro)
-    assert cut.opening_tag == "D-B-FURN"
-    assert all(member.child_key == "header-0"
-               for wall in catlin_model_ro.walls for member in wall.members
-               if member.opening_tag == "D-B-FURN" and member.category == "header")
+    assert _header_cut(catlin_model_ro).opening_tag == "D-B-PLAY"
 
 
 def test_the_bearing_is_the_jack_face_and_not_the_member_end(catlin_model_ro) -> None:
-    """The historical kitchen notch was 16.50" from the end, 15" from its bearing."""
+    """A header runs over its jack, so its bearing is 1 1/2" inside its end."""
     from typehaus.checks.mep.routing_bores import _from_bearing_in
 
-    cut = _historical_kitchen_header_cut(catlin_model_ro)
+    cut = _header_cut(catlin_model_ro)
     assert cut.from_end_m / M_PER_IN == pytest.approx(16.50, abs=0.01)
     assert _from_bearing_in(_ctx(catlin_model_ro), cut) == pytest.approx(15.00, abs=0.01)
 
 
-# --- §9 B1: D-B-FURN's flat nonbearing header ---------------------------------------------
+# --- §9 B1: the flat nonbearing header ----------------------------------------------------
 
 def test_a_notch_in_a_flat_nonbearing_header_passes_while_wood_is_left() -> None:
     """R602.7.4: the flat 2x carries nothing, so the only question is the head nailing."""
@@ -351,21 +328,13 @@ def test_a_notch_in_a_flat_nonbearing_header_passes_while_wood_is_left() -> None
     assert "severed" in severed.basis
 
 
-def test_the_flat_header_opens_d_b_furn_s_head(catlin_model_ro) -> None:
-    """B1's contract: no cripple over the flat 2x4 (the wall's own width since W-B-CW went
-    2x4), and the extract duct and the main drain cross `W-B-CW` through the open head
-    without cutting anything."""
-    from typehaus.checks.mep.routing_bores import _crossings
-
-    wall = catlin_model_ro.wall("W-B-CW")
-    header = next(m for m in wall.members if m.opening_tag == "D-B-FURN")
+def test_a_flat_nonbearing_header_takes_no_cripples(catlin_model_ro) -> None:
+    """B1's contract, read on D-B-BATH: the wall's own 2x laid flat, no cripple over it."""
+    wall, header = next((w, m) for w in catlin_model_ro.walls for m in w.members
+                        if m.opening_tag == "D-B-BATH" and m.category == "header")
     assert header.profile == "2x4"
     assert (header.z1_m - header.z0_m) / M_PER_IN == pytest.approx(1.5)
     assert not [m for m in wall.members if m.category == "cripple"]
-    open_head = {"PR-B-MAIN-DRAIN", "DU-B-ERV-R-SAUNA-EXH", "PR-B-KITCH-DRAIN"}
-    for tag, found, cuts in _crossings(_ctx(catlin_model_ro)):
-        if tag in open_head and found.tag == "W-B-CW":
-            assert not cuts, (tag, [c.member_key for c in cuts])
 
 
 # --- §7 the plate tie --------------------------------------------------------------------

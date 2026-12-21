@@ -32,7 +32,7 @@ from typehaus.model import m
 # (plan/site.py, edge 2) and the water service already comes from there. The collector stays
 # hung at the ceiling, where the upper-floor stacks arrive, and drops through the slab at
 # its own corner (3', 16'-6") — SP-B-SLAB-MAIN. From there the building drain runs north
-# under the workshop and RM-B-FURNACE and leaves *beneath* FT-B-N4 in a protection sleeve
+# under the workshop and leaves *beneath* FT-B-N4 in a protection sleeve
 # (UPC 314.1). The walls stop at the slab's top, so there is no wall below grade to exit
 # through. The basement slab branches (PR-B-SAUNA-DRAIN, PR-B-USINK-DRAIN)
 # tie into it downstream of the base.
@@ -43,8 +43,7 @@ DRAINS = [
     # combination wye at the head of the 4" line.
     # The y=16'-6" collector is 2 1/2" higher for the dry-fire lane: its lowest
     # 4.50" OD underside is 80.8875" AFF. The upstream fall absorbs the lift; the
-    # buried base and cast sewer exit remain fixed. W-B-CW's flat nonbearing nailer
-    # lies below this crossing (notes/framing_bore_limits.md §8–9).
+    # buried base and cast sewer exit remain fixed.
     PipeRun(uid="CMP905AAAA", tag="PR-B-MAIN-DRAIN", system=PipeSystem.DRAIN,
             path=(pt(ft(6), ft(22, 7)), pt(ft(6), ft(16, 6)),
                   pt(ft(3), ft(16, 6)), pt(ft(3), ft(16, 6)),
@@ -141,9 +140,8 @@ DRAINS = [
                   pt(inch(28.5), inch(251.115)), pt(inch(28.5), ft(16, 6)),
                   pt(ft(3), ft(16, 6))),
             diameter=inch(3), material="pvc",
-            # Keep the outlet under the bowl at x=30"; a 1 1/2" lateral offset puts the
-            # W-B-CW crossing at x=28 1/2", in its 14 1/2" clear stud bay. It clears the
-            # stud beginning at x=31 1/4" by 1", so the wall needs no stud bore.
+            # The outlet stays under the bowl at x=30"; the lane is x=28 1/2" (it was
+            # set by the studs of W-B-CW, gone 2026-12-21).
             # The offset is a 1/8 bend (~43°), not a square jog: with the 90° east into the
             # stack that is under 707.4's 135° aggregate, so the branch carries only its
             # upper-terminal cleanout. Square, it was 180° and wanted a second ceiling panel.
@@ -318,7 +316,7 @@ SECOND_DRAINS = [
     # for its last nine feet and crossed it in elevation — a drain-on-drain clash no fitting
     # explains. It now drops on the stack's own line and side-enters the main at x=5'-0",
     # 6" east of the kitchen tie and 12" west of the main's corner. The collector lift
-    # reduces the 10'-0" tail's fall to 0.325"/ft and clears D-B-FURN's flat nailer.
+    # reduces the 10'-0" tail's fall to 0.325"/ft.
     # ** IN A 2x6 WET WALL SINCE 2026-11-01. ** W-M-STOS was a 2x4 and this 3.50" barrel cut
     # both its plates. `haus route` found no lane into W-M-HS1 or the chase: west of
     # DU-M-ERV-EXH-TRUNK the LAV has "every lane blocked", east of it the WC has no route.

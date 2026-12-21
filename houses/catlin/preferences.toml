@@ -376,10 +376,8 @@ suppress = [
   #   * the three 2" vents through 2x4 studs (60% of 3 1/2" is 2.10", a 2" vent is 2.375"
   #     outside). `W-A-BATH-S` and `W-B-ESS-W` were widened; `W-B-SA-N2` returned to 2x4
   #     on 2026-09-30 after PR-B-SAUNA-VENT moved west 1" into its clear stud bay.
-  #   * `PR-B-WC2-DRAIN`'s 3" branch used to bore W-B-CW. It now shifts 1 1/2" into the
-  #     clear stud bay at x=28 1/2", so W-B-CW and W-B-CW3 can use 2x4 studs.
-  #   * `DU-B-ERV-R-SAUNA-SUP` crosses W-B-CW in its west clear bay; it does not bore a stud
-  #     and no longer sets the wall depth.
+  #   * the y=18' basement partition (`PR-B-WC2-DRAIN`, `DU-B-ERV-R-SAUNA-EXH`) is gone since
+  #     2026-12-21.
   #   * `W-A-STU-W` was never a 2x6 wall. `INT_2X6_STAGGERED_PLUMBING` is 2x4 studs on 2x6
   #     plates, so every bore graded at 2.10" while the prose everywhere called it a 2x6.
   #     It is now `INT_2X6_PLUMBING`: continuous 2x6 studs allow the vent bores, and the
