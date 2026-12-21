@@ -16,8 +16,6 @@ import pytest
 
 INCH = 0.0254
 
-SC1 = "ED-S-STUDY2-STAIR-SC1"
-STUDY_STAIR = "ST-S2A"
 PORCH_STAIR = "ST-SG-PORCH"
 PORCH_STEP_LIGHT = "ED-M-STAIR-LT"
 
@@ -30,50 +28,11 @@ def ctx(catlin_plan):
     return context
 
 
-def _finding_for(findings, stair_tag: str):
-    return next(f for f in findings if f"stair {stair_tag} " in f.message)
-
-
 def _set_light_z(ctx, tag: str, z_m: float) -> None:
     """Move one resolved luminaire in z, leaving the authored plan untouched."""
     index = next(i for i, obj in enumerate(ctx.model.canvas_objects) if obj.tag == tag)
     moved = dataclasses.replace(ctx.model.canvas_objects[index], z_m=z_m)
     ctx.model.canvas_objects[index] = moved
-
-
-def test_the_study_stair_sconce_is_counted_where_it_now_stands(ctx):
-    """SC1 at 7'-6" and x=29' is over its tread, so it lights ST-S2A.
-
-    The pin on the fix, not on the bug: the sconce moved east and up
-    (``plan/lighting_second.py``) precisely so it would clear the flight it lights, and a check
-    that discounted it here would be reporting a fixture that is fine.
-    """
-    from typehaus.checks.code.mn_residential.illumination import stairway_illumination
-
-    message = _finding_for(stairway_illumination(ctx), STUDY_STAIR).message
-    assert SC1 in message.split(" and switched")[0], message
-    # Another fixture may be discounted (ED-S-STUDY2-NOOK-SC is); SC1 must not be.
-    assert f"{SC1} sits" not in message, message
-
-
-def test_a_sconce_dropped_under_its_own_tread_stops_counting(ctx):
-    """The bug itself: a sconce under its own tread is discounted, and the finding says so.
-
-    Driven off the RESOLVED elevation rather than by re-authoring the house, because that
-    is the number the rule reads and the one that carries a storey datum with it. 66" down
-    puts SC1 at its historical 5'-0" mount reading against the tread at x=25'-0" — the
-    2'-11 1/2" burial the fix moved it out of, with the one-riser step-light band on top.
-    """
-    from typehaus.checks.code.mn_residential.illumination import stairway_illumination
-
-    original = next(o for o in ctx.model.canvas_objects if o.tag == SC1).z_m
-    try:
-        _set_light_z(ctx, SC1, original - 66 * INCH)
-        message = _finding_for(stairway_illumination(ctx), STUDY_STAIR).message
-    finally:
-        _set_light_z(ctx, SC1, original)
-    assert f"{SC1} sits" in message and "below the nosing line" in message, message
-    assert SC1 not in message.split(" and switched")[0], message
 
 
 def _porch_nosing_z(ctx) -> float:

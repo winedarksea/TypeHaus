@@ -371,17 +371,16 @@ def test_handrail_is_unknown_when_no_handrail_is_authored_anywhere(catlin_ctx):
 
 
 def test_a_stair_left_without_its_handrail_fails_once_any_exists(catlin_ctx):
-    """Handrails are adopted in this house but ST-S2A's is knocked out -> that stair is a
+    """Handrails are adopted in this house but ST-M2S's are knocked out -> that stair is a
     deficiency FAIL while the others keep passing."""
     ctx = _ctx_with_elements(
         catlin_ctx,
-        lambda e: None if getattr(e, "serves_stair", None) == "ST-S2A" else e)
+        lambda e: None if getattr(e, "serves_stair", None) == "ST-M2S" else e)
     by_stair: dict = {}
     for f in stair_handrail(ctx):
         by_stair.setdefault(f.message.split()[0], set()).add(f.result)
-    assert by_stair["ST-S2A"] == {Result.FAIL}
+    assert by_stair["ST-M2S"] == {Result.FAIL}
     assert by_stair["ST-B2M"] == {Result.PASS}
-    assert by_stair["ST-M2S"] == {Result.PASS}
 
 
 def test_handrail_not_required_under_four_risers():

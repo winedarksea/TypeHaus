@@ -96,19 +96,6 @@ def test_tread_boards_tile_the_flight_without_overlap_or_gap(catlin_model):
             assert steps == pytest.approx([going] * len(steps), abs=1e-9), key
 
 
-def test_top_tread_board_reaches_the_arrival_deck(catlin_model):
-    """Anchoring the board on its riser line instead of its centre would leave the flight
-    half a going short of the deck it arrives at — a visible hole at the top of the run."""
-    winder = next(stair for stair in catlin_model.stairs if stair.winder_count)
-    first = min(_treads(winder), key=lambda m: m.z1_m)
-    last = max(_treads(winder), key=lambda m: m.z1_m)
-    normal = winder.winder_turn.normals[-1]
-    origin = first.riser_line[0]
-    ring = member_footprint(last)[0]
-    reach = max((p[0] - origin[0]) * normal[0] + (p[1] - origin[1]) * normal[1] for p in ring)
-    assert reach == pytest.approx(winder.going_depth_m * len(_treads(winder)), abs=1e-9)
-
-
 # ------------------------------------------------------------------ riser lines
 def test_every_straight_tread_carries_its_riser_line(catlin_model):
     """The 2D stair icon marks riser faces, not board centrelines: each tread publishes the
@@ -137,17 +124,6 @@ def test_every_straight_tread_carries_its_riser_line(catlin_model):
 def test_riser_grid_is_flush_at_the_springing_and_the_landing_zone(catlin_model):
     """Flush ends are the point: the first drawn line sits exactly where the flight
     springs, and a landing edge is exactly one going past the last riser before it."""
-    def _collinear(point, a, b):
-        return abs((b[0] - a[0]) * (point[1] - a[1])
-                   - (b[1] - a[1]) * (point[0] - a[0])) < 1e-9
-
-    winder = next(stair for stair in catlin_model.stairs if stair.winder_count)
-    # The straight flight springs at the turn square's departing edge — the top winder's
-    # fan line — so its first riser line lies on that same line.
-    top_fan = winder.winder_turn.riser_lines[-1]
-    first = min(_treads(winder), key=lambda member: member.z0_m)
-    assert _collinear(top_fan[0], *first.riser_line)
-    assert _collinear(top_fan[1], *first.riser_line)
     for stair in (s for s in catlin_model.stairs if s.layout == "u_split_landing"):
         along = 1 if stair.run_direction == "y" else 0
         going = stair.going_depth_m
@@ -177,5 +153,3 @@ def test_riser_grid_is_flush_at_the_springing_and_the_landing_zone(catlin_model)
             board = stair.finish_thickness_m + 0.75 * 0.0254
             expected = going + board if flight == "lower" else 0.0
             assert gap == pytest.approx(expected, abs=1e-9), (stair.tag, flight)
-
-

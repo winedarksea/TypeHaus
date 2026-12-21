@@ -67,11 +67,6 @@ def main_stair(catlin_model):
     return next(stair for stair in catlin_model.stairs if stair.tag == "ST-M2S")
 
 
-@pytest.fixture(scope="module")
-def winder_stair(catlin_model):
-    return next(stair for stair in catlin_model.stairs if stair.tag == "ST-S2A")
-
-
 def _subfloor(catlin_model, stair) -> float:
     """The walking surface this flight springs from.
 
@@ -365,24 +360,19 @@ def test_basement_lower_hanger_bears_at_the_landing(catlin_model, basement_stair
         assert hanger.z1_end_m == pytest.approx(-1.503, abs=0.001)  # 1/4" carpet since 2026-11-01
 
 
-def test_a_u_split_buys_the_stock_it_states_and_moves_no_riser(catlin_model,
-                                                              basement_stair,
-                                                              winder_stair):
+def test_a_u_split_buys_the_stock_it_states_and_moves_no_riser(basement_stair):
     """``tread_thickness`` on a turned flight: the boards thin, the walking faces do not.
 
     It was straight-only for as long as only ``straight.py`` applied the drop, which left
     ST-B2M — carpet over cushion on a U-split — unable to say it buys 1" of ply and billing
     1 1/2" of substrate it never orders. Every walking surface in ONE flight shares the
     stock: the treads and both landing decks, or the two risers at a landing differ by the
-    amount the deck was not dropped. ST-S2A states 1" oak on a winder layout and ST-B2M 1"
-    of ply on a U-split, so the field reads on two different turned layouts.
+    amount the deck was not dropped. The winder layout's 1" is ``test_winder_rules.py``'s.
     """
     walking = {"tread", "winder", "landing"}
     stated = [m for m in basement_stair.members if m.category in walking]
-    thicker = [m for m in winder_stair.members if m.category in walking]
-    assert stated and thicker
+    assert stated
     assert {round(m.z1_m - m.z0_m, 6) for m in stated} == {round(inch(1).meters, 6)}
-    assert {round(m.z1_m - m.z0_m, 6) for m in thicker} == {round(inch(1).meters, 6)}
     # The faces are still one design riser apart, springing included — the thing the drop
     # exists to protect. ``arrival_elevation_m`` is the floor the flight was drawn to meet.
     faces = sorted(m.z1_m + basement_stair.finish_thickness_m for m in stated)

@@ -1,11 +1,9 @@
-"""Finish walking surfaces bill by the piece, and a winder by the blank it is cut from."""
+"""Finish walking surfaces bill by the piece (a winder: test_winder_symbol_and_takeoff.py)."""
 
 from __future__ import annotations
 
-import pytest
-
 from typehaus.takeoff.sheet_goods import sheet_goods_takeoff
-from typehaus.takeoff.stairs import stair_tread_takeoff, winder_blank_in
+from typehaus.takeoff.stairs import stair_tread_takeoff
 
 
 def test_no_stair_surface_is_a_sheet_good(catlin_model_ro) -> None:
@@ -32,14 +30,3 @@ def test_the_oak_flights_bill_owner_furnished_pieces(catlin_model_ro) -> None:
     # The landing field is the floor oak, 3/4" — its nosing is a millwork detail.
     [landing] = [r for r in rows if r["use"] == "landing"]
     assert (landing["material"], landing["thickness_in"]) == ("oak-floor-custom", 0.75)
-
-
-def test_a_winder_blank_is_its_outline_with_the_grain_on_the_nosing(catlin_model_ro) -> None:
-    """Physical oak panels include noses and rear fit, projected along the nosing grain."""
-    [stair] = [s for s in catlin_model_ro.stairs if s.tag == "ST-S2A"]
-    winders = sorted((m for m in stair.members if m.category == "winder"),
-                     key=lambda m: m.child_key)
-    blanks = [winder_blank_in(m, stair.nosing_depth_m) for m in winders]
-    assert blanks == [pytest.approx(b, abs=0.01)
-                      for b in [(29.17046918, 36.0), (29.88748351, 54.01895901),
-                                (25.53103856, 45.65357225)]]

@@ -50,8 +50,7 @@ def _cut_z(model, storey):
 
 
 # ----------------------------------------------------------------- 1. the cut plane
-@pytest.mark.parametrize("tag,storey", [("ST-B2M", "basement"), ("ST-M2S", "main"),
-                                        ("ST-S2A", "second")])
+@pytest.mark.parametrize("tag,storey", [("ST-B2M", "basement"), ("ST-M2S", "main")])
 def test_a_departing_flight_is_cut_at_the_plan_cut_plane(catlin_floorplan, catlin_model,
                                                          tag, storey):
     """A plan is a horizontal cut 4'-0" up: everything above it is not in this drawing.
@@ -88,8 +87,7 @@ def test_a_within_storey_step_is_never_cut(catlin_floorplan, catlin_model):
 
 
 # ----------------------------------------------------------------- 2. the break line
-@pytest.mark.parametrize("tag,storey", [("ST-B2M", "basement"), ("ST-M2S", "main"),
-                                        ("ST-S2A", "second")])
+@pytest.mark.parametrize("tag,storey", [("ST-B2M", "basement"), ("ST-M2S", "main")])
 def test_a_departing_flight_gets_exactly_one_break_line(catlin_floorplan, catlin_model,
                                                         tag, storey):
     """Two parallel diagonals, at the walk line's own crossing of the cut elevation.
@@ -124,7 +122,7 @@ def test_a_departing_flight_gets_exactly_one_break_line(catlin_floorplan, catlin
 
 def test_an_arriving_only_plan_has_no_break_line(catlin_floorplan, catlin_model):
     """Nothing was excluded, so nothing is broken — and no special case says so."""
-    for tag, storey in (("ST-B2M", "main"), ("ST-M2S", "second"), ("ST-S2A", "attic")):
+    for tag, storey in (("ST-B2M", "main"), ("ST-M2S", "second")):
         stair = _stair(catlin_model, tag)
         assert not [node for node in _polys(catlin_floorplan, storey, stair.uid)
                     if node.tag.startswith(f"{tag}-break")], (tag, storey)
@@ -161,19 +159,8 @@ def test_an_arriving_flight_is_hidden_under_the_departing_one(catlin_floorplan, 
     assert {"landing-lower", "landing-upper"} <= arriving
 
 
-def test_a_well_with_one_flight_draws_it_whole(catlin_floorplan, catlin_model):
-    """No neighbour, so the band union is empty and nothing is hidden. No special case."""
-    stair = _stair(catlin_model, "ST-S2A")
-    surfaces = {m.child_key for m in stair.members
-                if m.category in ("tread", "winder") and m.p0 != m.p1}
-    drawn = _member_tags(catlin_floorplan, "attic", stair)
-    # One face per riser: every tread draws except the one the opening ring itself covers.
-    assert len(drawn) >= len(surfaces) - 1
-    assert drawn <= surfaces
-
-
 # ----------------------------------------------------------------- 4. the travel line
-@pytest.mark.parametrize("tag,storey", [("ST-M2S", "second"), ("ST-S2A", "attic")])
+@pytest.mark.parametrize("tag,storey", [("ST-M2S", "second")])
 def test_the_travel_line_follows_the_walk_line(catlin_floorplan, catlin_model, tag, storey):
     """Every vertex is a walking station's midpoint — never a bounding-box centreline.
 
@@ -213,31 +200,6 @@ def test_the_travel_line_is_clipped_at_the_break(catlin_floorplan, catlin_model)
                                          _stair(catlin_model, "ST-B2M").uid)
                  if node.tag == "ST-B2M-travel")
     assert below.points[0][1] > _stair(catlin_model, "ST-B2M").outline[0][1] / M_PER_IN
-
-
-def test_the_travel_line_has_an_arrow_at_the_top_and_a_tick_at_the_start(catlin_floorplan,
-                                                                         catlin_model):
-    """Both as plain IR geometry — a three-point V and a perpendicular tick.
-
-    ``span-arrow``, the only arrow in the symbol vocabulary, renders as a bare LINE with no
-    head in ``dxf_writer`` and in a hardcoded brown in ``pdf_writer``; a new symbol name
-    costs entries in both writers plus ``SYMBOL_NAMES_WITH_DEDICATED_GLYPH`` and its two
-    tests. ``Leader`` is not an option either — it requires ``text``.
-    """
-    stair = _stair(catlin_model, "ST-S2A")
-    drawn = {node.tag: node for node in _polys(catlin_floorplan, "attic", stair.uid)}
-    travel, arrow, tick = (drawn["ST-S2A-travel"], drawn["ST-S2A-arrow"],
-                           drawn["ST-S2A-start"])
-    assert len(arrow.points) == 3 and not arrow.closed
-    assert arrow.points[1] == travel.points[-1]      # the head is ON the ascending end
-    assert len(tick.points) == 2
-    start = travel.points[0]
-    assert LineString(tick.points).centroid.distance(
-        LineString([start, start]).centroid) < 1e-6
-    # The tick is perpendicular to the travel line it starts.
-    (tx0, ty0), (tx1, ty1) = tick.points
-    (px, py), (qx, qy) = travel.points[0], travel.points[1]
-    assert abs((tx1 - tx0) * (qx - px) + (ty1 - ty0) * (qy - py)) < 1e-6
 
 
 # ----------------------------------------------------------------- 5. the ledger

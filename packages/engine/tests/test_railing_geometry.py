@@ -64,7 +64,7 @@ def _stations(model, tag: str, step_m: float = 0.25):
 
 # --- 1. the raking rail is continuous ------------------------------------------------
 
-@pytest.mark.parametrize("tag", ["RL-A-HANDRAIL", "RL-M-HANDRAIL-E", "RL-M-HANDRAIL-W",
+@pytest.mark.parametrize("tag", ["RL-M-HANDRAIL-E", "RL-M-HANDRAIL-W",
                                  "RL-S-HANDRAIL-E", "RL-S-HANDRAIL-W"])
 def test_a_raking_handrail_has_no_vertical_gaps(catlin_model, tag):
     """Union the rail solids' z ranges: a continuous rail is *one* interval."""
@@ -113,7 +113,7 @@ def test_a_guard_with_no_stated_profile_is_left_square(catlin_model):
 
 # --- 3. mount="wall" means brackets, not posts ----------------------------------------
 
-@pytest.mark.parametrize("tag", ["RL-A-HANDRAIL", "RL-M-HANDRAIL-E", "RL-S-HANDRAIL-W"])
+@pytest.mark.parametrize("tag", ["RL-M-HANDRAIL-E", "RL-S-HANDRAIL-W"])
 def test_a_wall_mounted_rail_stands_on_no_posts(catlin_model, tag):
     assert not _solids(catlin_model, tag, "POST"), f"{tag} is screwed to a wall"
     brackets = _solids(catlin_model, tag, "BRACKET")
@@ -166,24 +166,7 @@ def test_a_post_mounted_rail_hangs_on_its_guards_posts(catlin_model):
     assert finding.result is Result.PASS, finding.message
 
 
-# --- 4. the rake follows the flight the rail is beside --------------------------------
-
-def test_the_rake_takes_its_elevation_from_the_flight_it_runs_along(catlin_model):
-    """Consecutive stations of one rail climb by one station's worth, not by three of them.
-
-    Ranking on clamped distance once matched a band to the nearest flight rather than the
-    one it runs along, giving a rail beside the straight run the winder fan's elevation
-    below it — now read off the one solid the rail became (→ resolve/sweep.py) instead of
-    a pile of bands.
-    """
-    zs = [z for _point, z in _stations(catlin_model, "RL-A-HANDRAIL")]
-    # The *second* difference, not the first: a rail climbing a flight steps by a riser at
-    # every station and that is not a defect. What was wrong was one station stepping three
-    # times as far as the two either side of it — a kink, which is what this measures.
-    kinks = [abs(zs[i] - (zs[i - 1] + zs[i + 1]) / 2.0) for i in range(1, len(zs) - 1)]
-    interior = sorted(kinks)[:-1]  # the flight junction genuinely is one real kink
-    assert max(interior) < inch(3).meters, f"a station out of step with its neighbours: {kinks}"
-
+# --- 4. one bar per level (the rake beside a winder fan: test_winder_symbol_and_takeoff.py)
 
 def test_a_raking_rail_is_one_solid_per_level(catlin_model):
     """The defect this whole change is about: a straight 13-ft bar was 292 solids.
@@ -195,8 +178,8 @@ def test_a_raking_rail_is_one_solid_per_level(catlin_model):
     from typehaus.model.structure import Railing
 
     element = next(e for e in catlin_model.plan.all_elements()
-                   if isinstance(e, Railing) and e.tag == "RL-A-HANDRAIL")
-    rails = _rails(catlin_model, "RL-A-HANDRAIL")
+                   if isinstance(e, Railing) and e.tag == "RL-M-HANDRAIL-E")
+    rails = _rails(catlin_model, "RL-M-HANDRAIL-E")
     assert len(rails) == max(element.rail_count, 1)
     assert all(rail.sweep is not None for rail in rails)
 
@@ -294,11 +277,11 @@ def test_a_stated_diameter_outside_type_i_fails(catlin_plan):
 
     plan = catlin_plan
     for storey, group in list(plan.elements.items()):
-        if not any(isinstance(e, Railing) and e.tag == "RL-A-HANDRAIL" for e in group):
+        if not any(isinstance(e, Railing) and e.tag == "RL-M-HANDRAIL-E" for e in group):
             continue
         plan = plan.with_elements(storey, [
             e.model_copy(update={"graspable_profile": "3in round — Type I", "type_ref": None})
-            if isinstance(e, Railing) and e.tag == "RL-A-HANDRAIL" else e
+            if isinstance(e, Railing) and e.tag == "RL-M-HANDRAIL-E" else e
             for e in group])
     findings = _handrail_findings(plan)
     assert any(f.result is Result.FAIL and "R311.7.8.3" in (f.code_ref or "")
@@ -378,23 +361,3 @@ def test_every_attic_handrail_bracket_is_a_stock_arm_screwed_into_wood(catlin_mo
         z = bracket.z0_m + inch(0.5).meters
         assert any(poly.buffer(1e-6).covers(probe) and b <= z <= t for poly, b, t in wood), \
             bracket.tag
-
-
-def test_wall_mount_fittings_are_named_and_reach_is_graded(catlin_model_ro):
-    """WallMountSpec: stock parts land on the solids; an arm past the bracket's reach WARNs.
-    A level panel top cuts the skirt under the ceiling."""
-    from typehaus.model import WallMountSpec
-    from typehaus.resolve.railings.frame import _reach_findings
-
-    model = catlin_model_ro
-    tag = 'RL-A-HANDRAIL'
-    assert {s.product for s in _solids(model, tag, 'BRACKET')} == {'EZA200-HB'}
-    assert {s.product for s in _solids(model, tag, 'RETURN')} == {'EZA575-HB'}
-    spec = WallMountSpec(bracket_product='B', projection_min=inch(2),
-                         projection_max=inch(2.5), source='test')
-    rail = next(e for e in model.plan.all_elements() if e.tag == tag)
-    assert not _reach_findings(rail, 0, inch(2.5).meters, spec)
-    [warn] = _reach_findings(rail, 0, inch(3).meters, spec)
-    assert warn.check_id == 'geometry.railing_bracket_reach'
-    skirt = _solids(model, 'RL-A-FLIGHT-SKIRT', 'PANEL')
-    assert skirt and max(s.z1_m for s in skirt) == pytest.approx(inch(227.375).meters)

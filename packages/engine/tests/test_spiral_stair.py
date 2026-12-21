@@ -1,4 +1,4 @@
-"""``Stair.layout="spiral"`` against the hand figures in notes/spiral_stair_basis.md.
+"""``Stair.layout="spiral"`` against the hand figures in houses/catlin/notes/spiral_stair_basis.md.
 
 The fixture is the note's kit in a 9' storey (rise 108"), so its platform-edge headroom is
 worked here: 9 risers less the 2" plate is 79 with 12 risers and 72.77 with 13.
@@ -274,14 +274,25 @@ def test_a_guard_closes_a_pocket():
         if f.result is Result.FAIL}
 
 
-def test_a_rafter_line_off_the_module(catlin_model_ro):
+def test_a_rafter_line_off_the_module():
+    from typehaus.library import ALL_MATERIALS, CAPE_ROOF_2X12_VENTED
+    from typehaus.model import Roof
     from typehaus.model.enums import RoofForm
+    from typehaus.quantities import Pitch
     from typehaus.resolve.framing.roof import _roof_rafters
 
-    model = catlin_model_ro
-    roof = next(r for r in model.roofs
-                if any(m.category == "rafter" for m in r.members)
-                and model.plan.by_tag(r.tag).form is RoofForm.GABLE)
+    base = _deck_plan()
+    named = {m.tag for m in base.library.materials}
+    model, _ = resolve(base.model_copy(update={
+        "library": base.library.model_copy(update={
+            "assemblies": (*base.library.assemblies, CAPE_ROOF_2X12_VENTED),
+            "materials": (*base.library.materials,
+                          *(m for m in ALL_MATERIALS if m.tag not in named))}),
+        "elements": {**base.elements, "main": (*base.elements["main"], Roof(
+            uid="RF00000001", tag="RF-1", form=RoofForm.GABLE, pitch=Pitch(6, 12),
+            bearing_refs=("W-0", "W-24"), assembly=CAPE_ROOF_2X12_VENTED.tag,
+            ridge_direction="y"))}}))
+    [roof] = model.roofs
     before, _ = _roof_rafters(model, roof)
     axis = 0 if roof.ridge_direction == "x" else 1
     lines = sorted({round(m.p0[axis], 6) for m in before})

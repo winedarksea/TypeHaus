@@ -185,24 +185,6 @@ def test_railing_infill_counts_reconcile_against_the_models_own_solids(catlin_mo
     assert billed == drawn
 
 
-def test_panel_infill_is_billed_by_its_lite_not_as_a_picket(catlin_model_ro):
-    """A synthetic raked panel guard retains coverage after Catlin's skirt is removed."""
-    from _railing_fixtures import infill_of, railing, resolve_railings
-
-    from typehaus.quantities import inch
-    from typehaus.takeoff.railings import railing_takeoff
-
-    stair = next(s for s in catlin_model_ro.stairs if s.tag == "ST-S2A")
-    path = catlin_model_ro.plan.by_tag("RL-A-FLIGHT-GUARD").path
-    model = resolve_railings([railing("RL-PANEL", path=path, height=inch(18.75),
-                                     serves_stair=stair.tag, infill="panel")], stairs=[stair])
-    [row] = railing_takeoff(model)
-    # A rake draws each bay as stepped bands, but a bay is one sheet.
-    assert len(infill_of(model, "RL-PANEL")) > row["panel_count"] == 1
-    assert row["panel_area_sqft"] > 0
-    assert not row.get("baluster_count")
-
-
 def test_railing_post_counts_reconcile_against_the_models_own_posts(catlin_model, bom):
     billed = sum(int(row["post_count"]) for row in bom["railings"])
     drawn = len([s for s in catlin_model.solids

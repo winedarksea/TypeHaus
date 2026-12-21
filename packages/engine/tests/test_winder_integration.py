@@ -1,8 +1,10 @@
-"""Catlin's code dimensions, stack, quantities, drawings, and export share physical geometry."""
+"""The winder house's code dimensions, stack, quantities and drawings share one geometry."""
 
 from dataclasses import replace
 
 import pytest
+from _helpers import check_context
+from _winder_house import EAST_FACE, WINDER_STAIR, winder_plan
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
@@ -11,9 +13,12 @@ from typehaus.checks.structural.stair_winders import winder_box_support, winder_
 from typehaus.emit.draw import build_floorplan
 from typehaus.emit.draw.framingplan import build_framing_plan
 from typehaus.emit.draw.scene import ArchDimension, Polyline
+from typehaus.emit.draw.sheets import build_sheet_index
 from typehaus.emit.draw.winder_detail import build_winder_detail
 from typehaus.emit.gltf.members import _add_member
 from typehaus.emit.gltf.mesh import _MeshBuilder
+from typehaus.quantities import inch, pt
+from typehaus.resolve import resolve
 from typehaus.resolve.geometry_ir import GPrism
 from typehaus.resolve.geometry_members import member_solid
 from typehaus.server.model_json_shared import _member_json
@@ -22,24 +27,40 @@ from typehaus.takeoff.sheet_goods import sheet_goods_takeoff
 from typehaus.takeoff.stairs import stair_tread_takeoff, winder_blank_in
 
 
-@pytest.fixture
-def stair(catlin_model_ro):
-    return next(s for s in catlin_model_ro.stairs if s.tag == "ST-S2A")
+@pytest.fixture(scope="module")
+def ctx():
+    return check_context(plan=winder_plan())
 
 
-def test_code_and_support_paths_pass_from_resolved_geometry(stair, catlin_model_ro, catlin_ctx):
+@pytest.fixture(scope="module")
+def model(ctx):
+    return ctx.model
+
+
+@pytest.fixture(scope="module")
+def stair(model):
+    [stair] = model.stairs
+    return stair
+
+
+def test_code_and_support_paths_pass_from_resolved_geometry(stair, model, ctx):
     assert not winder_support_problems(
-        stair, catlin_model_ro.plan.by_tag(stair.tag), catlin_model_ro
+        stair, model.plan.by_tag(stair.tag), model
     )
-    [finding] = winder_treads(catlin_ctx)
+    [finding] = winder_treads(ctx)
     assert finding.result.value == "pass"
-    assert len(winder_measurements(stair).walkline_depths_m) == 3
+    # docs/winder-stair-geometry.md, worked by hand.
+    measured = winder_measurements(stair)
+    assert [d / 0.0254 for d in measured.walkline_depths_m] == pytest.approx(
+        [12.594, 12.469, 12.595], abs=1e-3)
+    assert [d / 0.0254 for d in measured.narrow_depths_m] == pytest.approx(
+        [6.266, 6.270, 6.518], abs=1e-3)
     assert stair.riser_count == 16 and stair.riser_height_m / 0.0254 == pytest.approx(7.5)
     surfaces = sorted(m.z1_m for m in stair.members if m.category in {"winder", "tread"})
     assert surfaces == pytest.approx([(0.0254 * (121.5 + i * 7.5)) for i in range(1, 16)])
     assert not [m for m in stair.members if m.child_key.startswith("landing-post-")]
     assert not [member for member in stair.members if member.category == "newel"]
-    [support] = winder_box_support(catlin_ctx)
+    [support] = winder_box_support(ctx)
     assert support.result.value == "pass" and "newel" not in support.message
 
 
@@ -47,10 +68,10 @@ def test_code_and_support_paths_pass_from_resolved_geometry(stair, catlin_model_
     "defect",
     ["missing_plywood", "floating_tier", "missing_block", "missing_floor", "wrong_rim_attachment"],
 )
-def test_support_check_fails_when_real_support_is_removed(stair, catlin_model_ro, defect):
-    authored = catlin_model_ro.plan.by_tag(stair.tag)
+def test_support_check_fails_when_real_support_is_removed(stair, model, defect):
+    authored = model.plan.by_tag(stair.tag)
     members = stair.members
-    model = catlin_model_ro
+    broken_model = model
     if defect == "missing_plywood":
         members = tuple(m for m in members if not m.child_key.startswith("stair-subdeck-001-"))
     elif defect == "floating_tier":
@@ -63,7 +84,7 @@ def test_support_check_fails_when_real_support_is_removed(stair, catlin_model_ro
     elif defect == "missing_block":
         members = tuple(m for m in members if not m.child_key.startswith("landing-joist-winder0-"))
     elif defect == "missing_floor":
-        model = replace(model, floors=[replace(f, members=[]) for f in model.floors])
+        broken_model = replace(model, floors=[replace(f, members=[]) for f in model.floors])
     else:
         members = tuple(
             replace(m, start_connection="winder-box-rim:adjacent-corner")
@@ -71,7 +92,7 @@ def test_support_check_fails_when_real_support_is_removed(stair, catlin_model_ro
             else m
             for m in members
         )
-    problems = winder_support_problems(replace(stair, members=members), authored, model)
+    problems = winder_support_problems(replace(stair, members=members), authored, broken_model)
     assert problems
     if defect == "missing_floor":
         assert "first box is not seated on the modeled structural floor" in problems
@@ -122,16 +143,16 @@ def test_complete_plywood_decks_carry_the_next_box_without_hidden_oak(stair):
     assert len([m for m in stair.members if m.child_key.startswith("hanger-winder-")]) == 3
 
 
-def test_plywood_and_oak_are_counted_once(stair, catlin_model_ro):
+def test_plywood_and_oak_are_counted_once(stair, model):
     decks = [m for m in stair.members if m.category == "stair_subdeck"]
-    [row] = [r for r in sheet_goods_takeoff(catlin_model_ro) if r["scope"] == "stair subdeck"]
+    [row] = [r for r in sheet_goods_takeoff(model) if r["scope"] == "stair subdeck"]
     assert row["net_area_sqft"] == pytest.approx(
         round(sum(Polygon(m.plan_outline).area for m in decks) * 10.7639104167, 1)
     )
-    rows = stair_tread_takeoff(catlin_model_ro)
+    rows = stair_tread_takeoff(model)
     assert sum(r["pieces"] for r in rows if r["stair"] == stair.tag and r["use"] == "winder") == 3
     assert not [r for r in rows if r["use"] == "stair_subdeck"]
-    assert not [r for r in framing_takeoff(catlin_model_ro) if r.get("category") == "stair_subdeck"]
+    assert not [r for r in framing_takeoff(model) if r.get("category") == "stair_subdeck"]
 
 
 def test_json_prisms_gltf_and_blanks_match_physical_panels(stair):
@@ -158,25 +179,25 @@ def test_json_prisms_gltf_and_blanks_match_physical_panels(stair):
 
 
 def test_winder_detail_and_framing_sheet_draw_resolved_edges(
-    stair, catlin_model_ro, catlin_sheet_index
+    stair, model
 ):
-    scene = build_winder_detail(catlin_model_ro, stair.tag)
+    scene = build_winder_detail(model, stair.tag)
     dimensions = [node for node in scene.nodes if isinstance(node, ArchDimension)]
     assert len(dimensions) == 3
     assert sorted(__import__("math").dist(n.p0, n.p1) for n in dimensions) == pytest.approx(
         sorted(v / 0.0254 for v in winder_measurements(stair).walkline_depths_m)
     )
-    framing = build_framing_plan(catlin_model_ro, stair.storey)
+    framing = build_framing_plan(model, stair.storey)
     keys = {n.tag for n in framing.nodes if isinstance(n, Polyline)}
     assert {m.child_key for m in stair.members if m.category == "stair_subdeck"} <= keys
-    sheets = catlin_sheet_index()
+    sheets = build_sheet_index(model)
     assert any(s.number == "S-501.1" and "winder" in s.title for s in sheets)
 
 
-def test_architectural_plan_shows_the_actual_clear_inner_boundary(stair, catlin_model_ro):
-    scene = build_floorplan(catlin_model_ro, stair.to_storey)
-    # The notch's south edge is FO-A-STAIR's south edge, drawn once, by the opening.
-    opening = catlin_model_ro.plan.by_tag(catlin_model_ro.plan.by_tag(stair.tag).floor_opening)
+def test_architectural_plan_shows_the_actual_clear_inner_boundary(stair, model):
+    scene = build_floorplan(model, stair.to_storey)
+    # The notch's south edge is FO-W's south edge, drawn once, by the opening.
+    opening = model.plan.by_tag(model.plan.by_tag(stair.tag).floor_opening)
     edges = unary_union(
         [
             LineString([(x * 0.0254, y * 0.0254) for x, y in node.points])
@@ -200,79 +221,54 @@ def test_wall_rail_surface_meets_every_winder_nose_across_its_width(stair):
             assert winder_surface_z_at(stair, point) == pytest.approx(member.z1_m)
 
 
-def test_malformed_authored_turn_reports_an_integrity_finding(catlin_plan):
-    from typehaus.resolve import resolve
-
-    original = catlin_plan.by_tag("ST-S2A")
-    bad_turn = original.winder_turn.model_copy(
-        update={"riser_lines": original.winder_turn.riser_lines[:-1]}
-    )
-    changed = original.model_copy(update={"winder_turn": bad_turn})
-    variant = catlin_plan.with_elements(
-        "attic",
-        tuple(
-            changed if element.tag == original.tag else element
-            for element in catlin_plan.storey_elements("attic")
-        ),
-    )
-    model, findings = resolve(variant)
-    assert not [s for s in model.stairs if s.tag == original.tag]
+def test_malformed_authored_turn_reports_an_integrity_finding():
+    turn = WINDER_STAIR.winder_turn
+    bad = turn.model_copy(update={"riser_lines": turn.riser_lines[:-1]})
+    model, findings = resolve(winder_plan(
+        stair=WINDER_STAIR.model_copy(update={"winder_turn": bad})))
+    assert not model.stairs
     assert any(f.check_id == "integrity.stair_winders" and "n + 1" in f.message for f in findings)
-    assert len(catlin_plan.by_tag("ST-S2A").winder_turn.riser_lines) == 4
 
 
-def test_stringer_attachment_is_hardware_and_is_not_ordered_as_lumber(catlin_model_ro):
+def test_stringer_attachment_is_hardware_and_is_not_ordered_as_lumber(model):
     from typehaus.hardware.catalog import ROLE_STAIR_STRINGER_CONNECTOR
     from typehaus.hardware.config import HangerDetectionRules
     from typehaus.takeoff.hangers import joist_hanger_rows
 
-    rows = framing_takeoff(catlin_model_ro)
+    rows = framing_takeoff(model)
     assert not [row for row in rows if row["category"] == "hanger" and row["material"] == "steel"]
     hardware = [
         r
-        for r in joist_hanger_rows(catlin_model_ro, HangerDetectionRules())
+        for r in joist_hanger_rows(model, HangerDetectionRules())
         if r["role"] == ROLE_STAIR_STRINGER_CONNECTOR and "landing-rim-winder" in r["basis"]
     ]
     assert sum(r["count"] for r in hardware) == 3
 
 
-def _variant(catlin_plan, tag, **update):
-    original = catlin_plan.by_tag(tag)
-    changed = original.model_copy(update=update)
-    return catlin_plan.with_elements(
-        "attic",
-        tuple(changed if e.tag == tag else e for e in catlin_plan.storey_elements("attic")),
-    )
-
-
-def test_the_turn_sits_under_intact_deck_and_headroom_is_graded_there(stair, catlin_model_ro,
-                                                                     catlin_ctx):
-    """Only the straight flight is in FO-A-STAIR; R311.7.2 measures the turn under FS-ATTIC."""
+def test_the_turn_sits_under_intact_deck_and_headroom_is_graded_there(stair, model,
+                                                                     ctx):
+    """Only the straight flight is in FO-W; R311.7.2 measures the turn under FS-UPPER."""
     from typehaus.checks.code.mn_residential.stairs import stair_headroom
 
-    opening = catlin_model_ro.plan.by_tag("FO-A-STAIR")
+    opening = model.plan.by_tag("FO-W")
     hole = Polygon([p.xy_m for p in opening.outline]).buffer(1e-7)
     winders = [m for m in stair.members if m.category == "winder"]
     assert any(not hole.covers(Polygon(m.plan_outline)) for m in winders)
-    [finding] = [f for f in stair_headroom(catlin_ctx) if f.message.startswith("ST-S2A ")]
-    assert finding.result.value == "pass" and "FS-ATTIC" in finding.message
+    [finding] = [f for f in stair_headroom(ctx) if f.message.startswith("ST-W ")]
+    assert finding.result.value == "pass" and "7.05' plumb under FS-UPPER" in finding.message
 
 
-def test_a_straight_tread_under_intact_deck_is_still_refused(catlin_plan):
-    from typehaus.quantities import Point2D, inch
-    from typehaus.resolve import resolve
-
-    start = catlin_plan.by_tag("ST-S2A").start
-    # 2" south: the straight flight's south edge runs under the deck past FO-A-STAIR.
-    moved = Point2D(start.x, start.y - inch(2))
-    model, findings = resolve(_variant(catlin_plan, "ST-S2A", start=moved))
-    assert not [s for s in model.stairs if s.tag == "ST-S2A"]
-    assert any(f.check_id == "integrity.stair_opening" and "ST-S2A" in f.message
+def test_a_straight_tread_under_intact_deck_is_still_refused():
+    # 2" south: the straight flight's south edge runs under the deck past FO-W.
+    moved = WINDER_STAIR.model_copy(update={"start": pt(inch(EAST_FACE), inch(55.5))})
+    model, findings = resolve(winder_plan(stair=moved))
+    assert not model.stairs
+    assert any(f.check_id == "integrity.stair_opening" and "ST-W" in f.message
                for f in findings)
 
 
-def test_a_turn_under_a_low_deck_fails_headroom(catlin_model_ro):
-    """Drop FS-ATTIC 12": the turn under it loses R311.7.2, and the void keeps the flight."""
+def test_a_turn_under_a_low_deck_fails_headroom(model):
+    """Drop FS-UPPER 12": the turn under it loses R311.7.2, and the void keeps the flight."""
     from types import SimpleNamespace
 
     from typehaus.checks.code.mn_residential.stairs import stair_headroom
@@ -281,12 +277,10 @@ def test_a_turn_under_a_low_deck_fails_headroom(catlin_model_ro):
     floors = [
         replace(f, deck_z0_m=f.deck_z0_m - drop,
                 members=[replace(m, z0_m=m.z0_m - drop, z1_m=m.z1_m - drop) for m in f.members])
-        if f.tag == "FS-ATTIC" else f
-        for f in catlin_model_ro.floors
+        if f.tag == "FS-UPPER" else f
+        for f in model.floors
     ]
-    ctx = SimpleNamespace(model=replace(catlin_model_ro, floors=floors), plan=catlin_model_ro.plan,
+    ctx = SimpleNamespace(model=replace(model, floors=floors), plan=model.plan,
                           preferences=None)
-    [finding] = [f for f in stair_headroom(ctx) if f.message.startswith("ST-S2A ")]
-    assert finding.result.value == "fail" and "FS-ATTIC" in finding.message
-
-pytestmark = pytest.mark.slow
+    [finding] = [f for f in stair_headroom(ctx) if f.message.startswith("ST-W ")]
+    assert finding.result.value == "fail" and "FS-UPPER" in finding.message

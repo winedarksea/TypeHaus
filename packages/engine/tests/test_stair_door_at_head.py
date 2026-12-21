@@ -46,5 +46,5 @@ def test_a_door_with_no_resolved_swing_is_unknown(catlin_model_ro):
 
 def test_flights_without_a_door_at_the_head_are_not_applicable(catlin_model_ro):
     """ST-BW-ENTRY arrives beside D-G-SERVICE, but walks parallel to its wall."""
-    for tag in ("ST-BW-ENTRY", "ST-SG-PORCH", "ST-S2A"):
+    for tag in ("ST-BW-ENTRY", "ST-SG-PORCH"):
         assert _finding(catlin_model_ro, tag).result is Result.NOT_APPLICABLE

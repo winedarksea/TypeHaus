@@ -25,13 +25,6 @@ def ctx(catlin_plan, catlin_model_ro):
     return SimpleNamespace(plan=catlin_plan, model=catlin_model_ro, preferences=None)
 
 
-def _with(ctx, edit):
-    """``ctx`` with its authored elements mapped — ``None`` drops one."""
-    kept = [e for e in (edit(e) for e in ctx.plan.all_elements()) if e is not None]
-    return SimpleNamespace(plan=SimpleNamespace(all_elements=lambda: kept),
-                           model=ctx.model, preferences=ctx.preferences)
-
-
 def _by_stair(findings):
     return {f.message.split(":")[0]: f for f in findings}
 
@@ -60,83 +53,6 @@ def test_every_catlin_flight_is_walled_guarded_or_inside_its_own_well(ctx):
     # The others pass without crediting a guard — nothing but wall stands on their sides.
     assert not [tag for tag, f in by_stair.items()
                 if tag != "ST-S2A" and "guarded by" in f.message]
-
-
-def test_the_defect_this_rule_was_written_for(ctx):
-    """RL-A-FLIGHT-GUARD knocked out is exactly the house as it stood: ST-S2A open on the
-    south for its whole straight run, and every other rule in the book still green."""
-    findings = stair_open_side_guard(
-        _with(ctx, lambda e: None if getattr(e, "tag", None) == "RL-A-FLIGHT-GUARD" else e))
-    by_stair = _by_stair(findings)
-    assert by_stair["ST-S2A"].result is Result.FAIL
-    # West of the newel (27'-1 1/2" since 2026-11-15) RL-A-STAIR and RL-A-FLIGHT-SKIRT still
-    # guard the flight; the four ends between the first straight riser and the newel need it.
-    assert "4 nosing end(s)" in by_stair["ST-S2A"].message
-    assert "60\" fall" in by_stair["ST-S2A"].message
-    assert {by_stair[tag].result
-            for tag in ("ST-B2M", "ST-M2S", "ST-G-SERVICE", "ST-SG-PORCH")} \
-        == {Result.PASS}
-
-
-def test_a_shortened_flight_guard_exposes_the_upper_nosings(ctx):
-    """A deck-edge guard above the flight cannot replace its missing upper guard run."""
-    from typehaus.quantities import m, pt
-
-    def shorten(element):
-        if element.tag != "RL-A-FLIGHT-GUARD":
-            return element
-        a, b = element.path
-        halfway = pt(m((a.x.meters + b.x.meters) / 2), m((a.y.meters + b.y.meters) / 2))
-        return element.model_copy(update={"path": (a, halfway)})
-
-    findings = stair_open_side_guard(_with(ctx, shorten))
-    finding = _by_stair(findings)["ST-S2A"]
-    assert finding.result is Result.FAIL
-    assert "open side with no guard" in finding.message
-
-
-def test_a_short_guard_fails_on_height_rather_than_reading_as_a_missing_one(ctx):
-    """R312.1.2 exception 1 lets a stair guard stand 34" off the nosing line where a floor
-    guard owes 36". A 30" rail is a height deficiency with a named element, not an absence —
-    the same two-verdict shape ``code.R312_1_guard`` has."""
-    findings = stair_open_side_guard(_with(
-        ctx, lambda e: (e.model_copy(update={"height": inch(30)})
-                        if getattr(e, "tag", None) == "RL-A-FLIGHT-GUARD" else e)))
-    finding = _by_stair(findings)["ST-S2A"]
-    assert finding.result is Result.FAIL
-    assert finding.code_ref == "R312.1.2"
-    assert "RL-A-FLIGHT-GUARD" in finding.message and "34\"" in finding.message
-
-
-def test_a_guard_at_exactly_34_inches_passes(ctx):
-    """The 34" boundary is the whole reason this rule cannot borrow ``fall_protection``'s
-    36" constant, so it is pinned rather than left to the 36" the house happens to build."""
-    findings = stair_open_side_guard(_with(
-        ctx, lambda e: (e.model_copy(update={"height": inch(34)})
-                        if getattr(e, "tag", None) == "RL-A-FLIGHT-GUARD" else e)))
-    assert _by_stair(findings)["ST-S2A"].result is Result.PASS
-
-
-def test_a_partition_standing_above_a_flight_does_not_close_its_side(ctx):
-    """An attic partition directly over the flight edge still cannot guard lower treads."""
-    from dataclasses import replace
-
-    from typehaus.model.structure import Railing
-
-    walls = [w for w in ctx.model.walls if w.tag == "W-A-GC-S"]
-    assert walls, "W-A-GC-S is the wall this test is about"
-    assert walls[0].z0_m / 0.3048 == pytest.approx(20.0, abs=0.01)
-    # Move the partition over the flight in a private model view. The real enlarged
-    # opening now sets this wall too far away to exercise the elevation comparison.
-    moved_walls = [replace(w, axis=((inch(256.125).meters, inch(69.625).meters),
-                                   (inch(376.125).meters, inch(69.625).meters)))
-                   if w.tag == "W-A-GC-S" else w for w in ctx.model.walls]
-    variant = _with(
-        ctx, lambda e: None if isinstance(e, Railing)
-        and e.tag == "RL-A-FLIGHT-GUARD" else e)
-    variant.model = replace(ctx.model, walls=moved_walls)
-    findings = stair_open_side_guard(variant)
-    assert _by_stair(findings)["ST-S2A"].result is Result.FAIL
 
 
 def test_a_house_with_no_stairs_is_unknown_never_a_silent_pass(ctx):

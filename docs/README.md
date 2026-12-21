@@ -34,7 +34,7 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 | [handoff-bundle-format.md](handoff-bundle-format.md) | `haus handoff`: the bundle a PE receives |
 | [routing.md](routing.md) | `haus route`: MEP proposals, diagnostics, acceptance |
 
-## Geometry references (connector meshes)
+## Geometry references
 
 | Doc | What it covers |
 |---|---|
@@ -42,6 +42,7 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 | [simpson-hanger-geometry.md](simpson-hanger-geometry.md) | Hanger shapes and sources |
 | [simpson-tie-geometry.md](simpson-tie-geometry.md) | Tie datums and sources |
 | [simpson-base-cap-geometry.md](simpson-base-cap-geometry.md) | Base, cap and heavy-angle meshes |
+| [winder-stair-geometry.md](winder-stair-geometry.md) | Winder turn worked by hand: walkline, narrow ends, panels, boxes |
 
 ## Process and reference
 
