@@ -100,11 +100,6 @@ TRACK_LIV_PORCH = _track("FT-CURTAIN-TRACK-LIV-PORCH", 'Wall curtain track, porc
 # y 88", stacked in the W1/W2 pier.
 TRACK_BED_W = _track("FT-CURTAIN-TRACK-BED-W", 'Ceiling curtain track, main bedroom west, 146 3/4"',
                      146.75, 105.5, _CEILING, ((66.25, 15), (81.25, 15)))
-# Study 2, D-S-BALCONY: x 219 1/2" (corner) to 291" (end-closing, 1" clear of
-# ED-S-STUDY2-SPOT1). One panel, stacking into the west corner.
-TRACK_STUDY_BALCONY = _track("FT-CURTAIN-TRACK-STUDY-BALCONY",
-                          'Ceiling curtain track, study 2 deck door, 71 1/2"',
-                          71.5, 105.5, _CEILING, ((57.5, 14),))
 
 
 def _shade(tag: str, width: float, drop: float, product: Product) -> FurnitureType:
@@ -120,9 +115,13 @@ SHADE_2748_MOTOR = _shade("FT-CELLULAR-SHADE-2748-MOTOR", 27, 48, SMARTWINGS_CEL
 SHADE_2754_MOTOR = _shade("FT-CELLULAR-SHADE-2754-MOTOR", 27, 54, SMARTWINGS_CELLULAR_MOTORIZED)
 SHADE_3048_CORDLESS = _shade("FT-CELLULAR-SHADE-3048-CORDLESS", 30, 48,
                              SMARTWINGS_CELLULAR_CORDLESS)
-# WIN-A-S3's 14" is likely under the motorized minimum width.
-SHADE_1424_CORDLESS = _shade("FT-CELLULAR-SHADE-1424-CORDLESS", 14, 24,
-                             SMARTWINGS_CELLULAR_CORDLESS)
+# D-S-BALCONY's: 66 x 96" down, over the casing; the envelope is the raised stack.
+SHADE_6696_CORDLESS = _shade("FT-CELLULAR-SHADE-6696-CORDLESS", 66, 5,
+                             SMARTWINGS_CELLULAR_CORDLESS).model_copy(update=dict(
+    name='Cellular shade, cordless, 66 x 96" over a French pair, drawn raised',
+    footprint=(inch(66), inch(3)),
+    source=f"{SMARTWINGS_CELLULAR_CORDLESS.name}, outside mount: screwed to BK-S-S2-BALCONY-SHADE. "
+           "Raise it past the 80 in. leaves to use the door."))
 
 ROLLER_3048_MOTOR = _shade("FT-ROLLER-SHADE-3048-MOTOR", 30, 48,
                            SMARTWINGS_ROLLER_MOTORIZED).model_copy(update=dict(
@@ -131,7 +130,7 @@ ROLLER_2754_MOTOR = _shade("FT-ROLLER-SHADE-2754-MOTOR", 27, 54,
                            SMARTWINGS_ROLLER_MOTORIZED).model_copy(update=dict(
     name='Roller shade, motorized, 27 x 54" opening'))
 
-WINDOW_COVERING_TYPES = (TRACK_LIV_S, TRACK_LIV_PORCH, TRACK_BED_W, TRACK_STUDY_BALCONY,
+WINDOW_COVERING_TYPES = (TRACK_LIV_S, TRACK_LIV_PORCH, TRACK_BED_W,
                          SHADE_3048_MOTOR, SHADE_2748_MOTOR, SHADE_2754_MOTOR,
-                         SHADE_3048_CORDLESS, SHADE_1424_CORDLESS,
+                         SHADE_3048_CORDLESS, SHADE_6696_CORDLESS,
                          ROLLER_3048_MOTOR, ROLLER_2754_MOTOR)

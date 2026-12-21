@@ -110,14 +110,32 @@ door (24.25 wide) with 3 in. to spare and the passageway (22 in. wide, 84.05 in.
 | flooring width | at least 24 in. | route exists 12 in. off every void |
 | service space | 30 x 30 in. clear | clear |
 
-## 7. What is NOT graded here
+## 7. Getting a replacement up there
 
-- The door leaf. D-A-STUDY is an 8.25 in. deep bookcase door that swings into the room; its
+The cabinet is 43.5 x 21.25 x 18.125 in. and 135.6 lb. **It does not go on `APPL-A-HOIST`** (200 lb
+posted, but the frame is sized for one 220 lb line and the load would have to turn past the guard).
+
+1. Two people carry the cabinet up the main stair and through `D-S-STUDY2`. A rented material lift (Genie
+   GL-10 class: 350 lb, 149 lb itself, 28.75 in. wide stowed) goes the same way.
+2. Shift the nook desk. Unscrew `RL-A-HOIST`, both bases. Keep `D-S-BALCONY` shut: it swings in here.
+3. Stand the lift in the study facing west, its base under the nook, between the south wall and
+   `P-S-NOOK`: y 6.5 to 38.5, 32 in. against 28.75.
+4. **Set the forks UP.** Forks down the lift tops out at 118.5 in., short of the 120 in. rise; forks up it
+   reaches 140.
+5. Stand the cabinet **on end**. Lying down it is 43.5 in. against the 30 in. gap, and end-first its
+   load centre is 21.75 in. against the lift's 14. On end it is about 11. Gree publishes a vertical
+   installation; it does not say how to move the unit, so ask before tipping it, and drain it first.
+6. Raise it just past the nook floor, 121 in. Its top is then at 164.5 in.; the ceiling at x = 304 in. is
+   120 + 64 = 184 in. Slide it west onto a dolly, refit the guard, roll north to D-A-STUDY.
+
+## 8. What is NOT graded here
+
+- The door leaf. D-A-STUDY is an 8.25 in. deep bookcase door that swings north into this room; its
   open leaf stands along the west side beside the register and is not subtracted.
 - Exception 1 (appliance serviced and removed through the opening alone).
 - 306.3.1: the switched light at the opening and the receptacle at the appliance
   (`electrical.equipment_space_lighting`, NEC 210.70(C)).
-- The stair up to the study, and moving the cabinet along it.
+- The lift's rental and its operator's manual; section 7 is a plan, not a rating.
 - The Gree 24 in. zone against the lineset stub (`mep.air_handler_coordination`).
 
 ## Sources

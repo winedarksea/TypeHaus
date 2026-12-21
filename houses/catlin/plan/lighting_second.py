@@ -250,11 +250,10 @@ SECOND_LIGHTING = [
                          wall_ref="W-S-S1", face="left", distance_from_start=inch(205.75),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
 
-    # RM-S-STUDY2: the notes' study sconces — down spots on the *side* walls, set back
-    # from the south window wall, so the desk is lit without a lit head in the glass after
-    # dark. Two stair sconces step up the north wall beside ST-S2A's flight to the attic.
-    # CAN3 shares FS-A-NOOK's ceiling with ED-S-STUDY2-LT; CAN2 retired with the ceiling it hung
-    # in (the void, 2026-12-21).
+    # RM-S-STUDY2: down spots on the *side* walls, set back from the south window wall, so the
+    # desk is lit without a lit head in the glass after dark. CAN3 and ED-S-STUDY2-LT are in
+    # FS-A-NOOK's ceiling. The tall part takes four wafers in the roof (ED-A-STUDY-VOID-LT*,
+    # plan/lighting_attic.py) and two mark H on the north wall, over the reading corner.
     ElectricalDevice(uid="HXYCRA72DT", tag="ED-S-STUDY2-CAN3", kind=DeviceKind.LIGHT,
                      position=pt(inch(264), inch(17.5)), type_ref="ED-T-LT-CAN4",
                      circuit="CKT-LT-UPPER", room="RM-S-STUDY2",
@@ -272,32 +271,39 @@ SECOND_LIGHTING = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-S2", face="left", distance_from_start=inch(142.625),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # x=29'-0", z=7'-6": ST-S2A climbs westward at 7 1/2" per 10" of run, so a station too
-    # far west buries the fixture in its own flight — at x=25'-0" the tread top is 95 1/2"
-    # storey-relative against a 10'-0" floor-to-floor storey, leaving no band for an 8"
-    # fixture. At x=29'-0" the tread top is 59 1/2" storey-relative, so ft(7,6) sits 30 1/2"
-    # above the tread with the fixture topping out at 98" -- clear of the deck over, the
-    # same relationship SC2 keeps at x=32' (45 1/2" over a 32 1/2" tread).
-    #
-    # ** NO CHECK CAUGHT THIS. ** `code.R303_7_stairway_illumination` counts luminaires
-    # serving the flight (nine for ST-S2A, so it never depended on SC1),
-    # `electrical.room_lighting` counts by room, and the fc advisory is planar. Nothing in
-    # the engine compares a wall-mount elevation against the stair it lights.
-    ElectricalDevice(uid="QTS000WAAA", tag="ED-S-STUDY2-STAIR-SC1", kind=DeviceKind.LIGHT,
-                     type_ref="ED-T-LT-SCONCE-STAIR",
-                     circuit="CKT-LT-UPPER", room="RM-S-STUDY2", serves_stair="ST-S2A",
-                     controlled_by=("ED-S-STUDY2-STAIR-SW", "ED-A-STUDY-STAIR-SW"),
-                     mount=Mount(kind=MountKind.WALL, elevation=ft(7, 6)),
+    ElectricalDevice(uid="GZYFKR7053", tag="ED-S-STUDY2-SCONCE1", kind=DeviceKind.LIGHT,
+                     type_ref="ED-T-LT-SCONCE-UD",
+                     circuit="CKT-LT-UPPER", room="RM-S-STUDY2", controlled_by=("ED-S-STUDY2-SW",),
+                     mount=Mount(kind=MountKind.WALL, elevation=ft(6, 6)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-S-SS2", face="right", distance_from_start=inch(85),
+                         wall_ref="W-S-SS2", face="right", distance_from_start=inch(89),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    ElectricalDevice(uid="QTS000XAAA", tag="ED-S-STUDY2-STAIR-SC2", kind=DeviceKind.LIGHT,
-                     type_ref="ED-T-LT-SCONCE-STAIR",
+    ElectricalDevice(uid="Q901H3FGDF", tag="ED-S-STUDY2-SCONCE2", kind=DeviceKind.LIGHT,
+                     type_ref="ED-T-LT-SCONCE-UD",
+                     circuit="CKT-LT-UPPER", room="RM-S-STUDY2", controlled_by=("ED-S-STUDY2-SW",),
+                     mount=Mount(kind=MountKind.WALL, elevation=ft(6, 6)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-S-SS2", face="right", distance_from_start=inch(137),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
+    # ST-S2A's step lights, both heads down (K1), 4" off the wall: SC1 over the foot and the
+    # passage, SC2 just past the kit rail over the treads on the northeast side. The two
+    # wafers straight over the treads are ED-A-STUDY-STAIR-LT1/2 (plan/lighting_attic.py);
+    # RC2's guide light holds the foot at night.
+    ElectricalDevice(uid="QTS000WAAA", tag="ED-S-STUDY2-STAIR-SC1", kind=DeviceKind.LIGHT,
+                     type_ref="ED-T-LT-SCONCE-BANTAM-DOWN",
                      circuit="CKT-LT-UPPER", room="RM-S-STUDY2", serves_stair="ST-S2A",
                      controlled_by=("ED-S-STUDY2-STAIR-SW", "ED-A-STUDY-STAIR-SW"),
                      mount=Mount(kind=MountKind.WALL, elevation=ft(6, 6)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-S-SS2", face="right", distance_from_start=inch(121),
+                         wall_ref="W-S-C1", face="right", distance_from_start=inch(60),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
+    ElectricalDevice(uid="QTS000XAAA", tag="ED-S-STUDY2-STAIR-SC2", kind=DeviceKind.LIGHT,
+                     type_ref="ED-T-LT-SCONCE-BANTAM-DOWN",
+                     circuit="CKT-LT-UPPER", room="RM-S-STUDY2", serves_stair="ST-S2A",
+                     controlled_by=("ED-S-STUDY2-STAIR-SW", "ED-A-STUDY-STAIR-SW"),
+                     mount=Mount(kind=MountKind.WALL, elevation=ft(6, 6)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-S-SS2", face="right", distance_from_start=inch(54),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # ST-S2A's foot end of the stair lights' 3-way (ED-A-STUDY-STAIR-SW is the head end): on
     # W-S-C1 by the study door, a step from the bottom tread (NEC 210.70(A)(2)(3)).

@@ -6,7 +6,7 @@ cold-upper scribe, the hung base frame's installation spec and the pantries' exp
 
 from plan.bath1_storage_types import FORBATTRA_MATTE_WHITE_90
 from plan.sektion_hardware import AXSTAD_HARDWARE
-from plan.study_nook_types import FORBATTRA_MATTE_WHITE_30, FORBATTRA_MATTE_WHITE_80
+from plan.ikea_shared_products import FORBATTRA_MATTE_WHITE_30, FORBATTRA_MATTE_WHITE_80
 from typehaus import FurnitureType, ProductPart, inch
 from typehaus.library.placeables.sektion_parts import kitchen_layout, sektion_parts
 

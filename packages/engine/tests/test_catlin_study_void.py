@@ -1,7 +1,7 @@
 """The study void: the pieces that only work together (notes/study_void.md, attic_hook.md)."""
 
 import pytest
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Polygon, box
 
 from typehaus.library import MYLEN_CONDOR_60_RISE, mylen_condor_60
 from typehaus.library.placeables.appliances import ELECTRIC_HOIST_PA200
@@ -34,8 +34,9 @@ def test_the_spirals_base_plate_stands_inside_the_three_ply_pack(catlin_model_ro
     assert min(pack) - 2.3125 / 2 <= y - half and y + half <= max(pack) + 2.3125 / 2
     # The box closes the platform's strip where the ceiling is under 78".
     curb = next(o for o in catlin_model_ro.canvas_objects if o.tag == "FURN-A-STUDY-CURB")
-    assert Polygon(curb.footprint).covers(Point((x - 1) * IN, 90 * IN))
-    assert stair.spiral is not None
+    ys = [p[1] / IN for p in stair.spiral.platform]
+    strip = box((x - 2) * IN, (y + 1.75) * IN, x * IN, max(ys) * IN)  # column face to north edge
+    assert Polygon(curb.footprint).buffer(0.01 * IN).covers(strip)
 
 
 def test_the_hoist_hangs_from_the_added_rafter(catlin_model_ro):

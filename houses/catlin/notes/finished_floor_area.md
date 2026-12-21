@@ -37,17 +37,18 @@ generous per side and matches the code check.)
 | cut | inside the strip | in2 | sf |
 |---|---|---|---|
 | FO-A-HALL (stair well) | 96 x 155 | 14,880.0 | 103.33 |
-| FO-A-STAIR (stair well) | x 256.375..316.5 = 60.125 x 36.125 | 2,172.0 | 15.08 |
+| FO-A-STAIR (open to the study) | x 246..316.5 = 70.5 x 100.5 | 7,085.3 | 49.20 |
+| less FS-A-NOOK, floor again | x 246..282 = 36 x 36.75 | -1,323.0 | -9.19 |
 | RM-A-EAST-UNFIN | 45.5 x 315.25 + 51.75 x 304.625 | 30,108.2 | 209.08 |
 | RM-A-POCKET | x 115.5..117.75 = 2.25 x 155.25 | 349.3 | 2.43 |
 
 None of the cuts overlap: EAST-UNFIN starts at y = 110.25", north of FO-A-STAIR's 105.75",
 and the pocket stops at x = 117.75", short of FO-A-HALL's 120". The chases stay as floor.
 
-    attic finished = 603.00 − 103.33 − 15.08 − 209.08 − 2.43 = 273.08 sf
+    attic finished = 603.00 − 103.33 − 49.20 + 9.19 − 209.08 − 2.43 = 248.15 sf
 
-Check: attic CFA 1,150.27 − unfinished clear faces (444.61 + 120.48 = 565.09) − 273.08
-= 312.10 sf of finished floor under 5'-0".
+Check: attic CFA 1,076.58 − unfinished clear faces (444.61 + 120.48 = 565.09) − 248.15
+= 263.34 sf of finished floor under 5'-0".
 
 ## 4. The house
 
@@ -61,7 +62,7 @@ main 0 + 23.62 > −34 is not.
 | basement | 1,296.00 | 1,296.00 | below |
 | main | 1,226.47 | 1,226.47 | above |
 | second | 1,225.59 | 1,225.59 | above |
-| attic | 1,150.27 | 273.08 | above |
-| **total** | **4,898.33** | **4,021.1** | 2,725.1 above + 1,296.0 below |
+| attic | 1,076.58 | 248.15 | above |
+| **total** | **4,824.64** | **3,996.2** | 2,700.2 above + 1,296.0 below |
 
-The engine reports 273.1 attic and 4,021.1 total.
+The engine reports 248.2 attic and 3,996.2 total.

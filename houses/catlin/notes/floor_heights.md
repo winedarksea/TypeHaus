@@ -76,7 +76,7 @@ or movement joint may be required even where the modeled height difference is ze
 | `D-M-BED` | bedroom carpet +1.7500 | closet carpet +1.7500 | 0 | Continuous carpet stack |
 | `D-M-BATH2` | bedroom carpet +1.7500 | heated porcelain +1.5000 | 0.2500 | Carpet tucked into a Z-bar flush with the tile |
 | `ST-M2S` lower and upper head | main LVP +1.0255906 | second oak +1.5000 (+121.5000 absolute) | stair rise | 16 equal risers at 7.5296 in ((121.5 - 1.0255906)/16); level turn +61.2627953 absolute |
-| `ST-S2A` lower head | second oak +1.5000 (+121.5000 absolute) | oak stair | 0 at head | Retain existing authored 121.5-in start |
+| `ST-S2A` foot | second oak +1.5000 (+121.5000 absolute) | steel spiral | 0 at head | Retain existing authored 121.5-in start |
 | `D-M-ENTRY` exterior | mudroom LVP +1.0255906 | breezeway deck 0.0000 | 1.0255906 down | Flashed weather sill, **not** an interior reducer. The RO starts on the subfloor (+0.7500); since 2026-11-17/18 the catalog ZAI5625FN sits on a 1/16" membrane pan: crest +2.2261, 1.2006 over the LVP (1.4506 with the 1/4" allowance; R311.3.1 allows 1.5000, graded by `code.R311_3_exterior_landing`) and 2.2261 over the deck (`exterior_door_sill_beam.md` §6) |
 
 Use a restrained, shallow solid-surface reducer at the 0.3800-in plant change, sloping

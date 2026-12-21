@@ -113,10 +113,10 @@ DECORATIVE_LUMINAIRE_TYPES = (
     _BANTAM_UPLIGHT,
     _BANTAM_UPLIGHT.model_copy(update={
         "tag": "ED-T-LT-SCONCE-BANTAM-DOWN", "type_mark": "K1",
-        "name": "Bantam wall sconce, downward reading light",
+        "name": "Bantam wall sconce, downward stair light",
         "plan_symbol": "sconce-bantam-down",
         "source": _BANTAM_UPLIGHT.source + " Mark K1 is inverted for downward light onto "
-                  "the Study 2 window bench under ST-S2A (owner, 2026-11-17)."}),
+                  "ST-S2A's treads (2026-12-21)."}),
 
     # Z: a plain black candle sconce (Livex 4451-04, 2026-10-28), replacing the gothic iron
     # one the owner found too ornate. Storage room only (RM-A-EAST-UNFIN): no R303.1 floor.

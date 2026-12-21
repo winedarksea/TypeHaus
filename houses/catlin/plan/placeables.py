@@ -553,6 +553,12 @@ SECOND_PLACEABLES = [
     Furniture(uid="CSBOOK0001", tag="FURN-S-STUDY-CORNER-BOOKCASE",
               type_ref="FT-STUDY-CORNER-BOOKCASE", room="RM-S-STUDY2",
               position=pt(inch(413.19), inch(18.81)), rotation=deg(-90)),
+    # The reading corner the spiral freed (2026-12-21): a rocker in the northeast corner
+    # facing west, clear of the table's 36", with a side table and lamp (LAMP-S-STUDY2-READING).
+    Furniture(uid="QXT64AA8JW", tag="FURN-S-STUDY-ROCKER", type_ref="FURN-ROCKING-CHAIR-30",
+              room="RM-S-STUDY2", position=pt(inch(403), inch(90)), rotation=deg(-90)),
+    Furniture(uid="AA8PBB2C4G", tag="FURN-S-STUDY-SIDE-TABLE", type_ref="FURN-END-22",
+              room="RM-S-STUDY2", position=pt(inch(361), inch(94)), rotation=deg(0)),
     Furniture(uid="CSB703AAAA", tag="FURN-S-SUITE-BED", type_ref="FURN-QUEEN-BED",
               room="RM-S-SUITE", position=pt(m(1.52182), m(5.57379)), rotation=deg(0)),
     # Flush with the queen's sides; backs stop at the 3/4" walnut paneling face.
@@ -712,36 +718,15 @@ SECOND_PLACEABLES = [
     # leave the bed's modeled access zones open.
     Furniture(uid="3R2F3FARR7", tag="FURN-S-PLANT-POT2-COPY", type_ref="FURN-PLANT-18", position=pt(m(3.7592), m(0.600137)), room="RM-S-PLANT"),
 ]
-# The attic study uses the same compact work-and-meeting program as the second-storey
-# study, but the stair opening occupies the north side of the room.
-#
-# ** THE WHOLE PROGRAM SITS WEST, AND THE RAKE IS THE ONLY REASON. ** At 6:12 off a rafter
-# plate the roof underside east of the ridge is `(36' - x)/2`, so a station near the
-# east end has well under 1'-6" of roof over it. Furniture does not fit under a rake by
-# being pushed against it.
-#
-# The furniture answers to the same line every attic station does. A 30" work surface with a
-# person seated at it wants ~5'-6" of ceiling, which arrives at 10'-3" from the eave, i.e.
-# x <= 25'-9" on this side. So:
-#   * the DESK PAIR takes the room's WEST LEG (x 18'-4"..21'-2", the full y 0..9'-4" strip
-#     west of FO-A-STAIR), turned to run its 4'-0" length in y. At x=19'-8" the ceiling is
-#     8'-3 1/2" — the best in the room — and it is the one part of the study that is neither
-#     under the rake nor over the well. The vestibule's freed footprint next door
-#     (x 21'-2"..22'-8", W-A-VE/W-A-VN/D-A-VEST, deleted the same pass) is what makes the
-#     leg wide enough to work in.
-#   * the TABLE SET goes to x=26'-0" (5'-1 1/2" of ceiling) with its two chairs flanking it
-#     in Y rather than in X — north and south of the table on the same x, so both sit under
-#     the same height instead of one of them being 2'-6" further down the slope. That is the
-#     arrangement change; the catalog family is still Study 2's. Its 3'-0" chair surround
-#     starts at x 22'-6", clear of the desk pair — `integrity.placeable_recommended_
-#     clearance_conflict` is what settled that number.
+# RM-A-STUDY is the gallery and the hoist nook (2026-12-21): one movable desk and its chair, no
+# table set. The desk backs onto the south wall across the gallery's dead end; both guards'
+# walkways and the doors stay clear. Shift it west before a lift: loads land on the nook.
 ATTIC_PLACEABLES = [
     Furniture(uid="P8A4CASE01", tag="FURN-A-STUDY-BUILTIN", type_ref="FT-A-STUDY-BUILTIN",
               room="RM-A-STUDY",
               location=Location(attachment=WallAttachment(
                   wall_ref="W-A-SN-REAR", face="right", distance_from_start=inch(52.0625)))),
-    # Backs onto the south wall under WIN-A-S-JUL-E; the chair sits in the gallery's south end,
-    # since the nook is 30" deep inside its guard (2026-12-21).
+    # Under WIN-A-S-JUL-E. The chair is in the gallery's south end: the nook is only 30" deep.
     Furniture(uid="DAK701AAAA", tag="FURN-A-STUDY-DESK", type_ref="FURN-DESK-48",
               room="RM-A-STUDY", position=pt(inch(248.5), inch(18.75)), rotation=deg(180)),
     Furniture(uid="CAK701AAAA", tag="FURN-A-STUDY-DESK-CHAIR", type_ref="FURN-DESK-CHAIR",

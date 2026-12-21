@@ -1,5 +1,5 @@
-"""The matte black aluminum wall handrails' types: RL-S-HANDRAIL-E/-W, RL-A-HANDRAIL,
-RL-G-SERVICE (interior) and RL-BW-ENTRY (exterior); and RL-A-FLIGHT-SKIRT's painted panel.
+"""The matte black aluminum wall handrails' types: RL-S-HANDRAIL-E/-W,
+RL-G-SERVICE (interior) and RL-BW-ENTRY (exterior).
 
 Owner 2026-10-24: aluminum, for durability and price (the dark steel rail had no stock source).
 Owner 2026-10-22: a stock US retail handrail bracket is taken as meeting R301.5 at its
@@ -68,16 +68,5 @@ RAILING_EXT_ALUM_HANDRAIL = RailingType(
            "profile. 54 in. spacing as the interior type.",
 )
 
-# A board, not a guard kit: no posts, no rail (mount="panel", rail_count=0).
-RAILING_INT_SKIRT_PANEL = RailingType(
-    tag="RAILING-INT-SKIRT-PANEL",
-    name="Painted 3/4 in. poplar stair skirt panel",
-    infill_material="poplar-skirt-paint",
-    panel_thickness=inch(0.75),
-    source="Two 1x12 poplar skirt boards edge-glued and cut to the rake, finished with the "
-           "stair skirts. Screwed to stringer-0's study face and to RL-A-FLIGHT-GUARD's newel "
-           "post; no posts or brackets of its own.",
-)
-
-RAILING_TYPES = (RAILING_INT_ALUM_HANDRAIL, RAILING_EXT_ALUM_HANDRAIL, RAILING_INT_SKIRT_PANEL)
+RAILING_TYPES = (RAILING_INT_ALUM_HANDRAIL, RAILING_EXT_ALUM_HANDRAIL)
 HANDRAIL_PRODUCTS = (EZ_HANDRAIL_8_BLACK_KIT,)

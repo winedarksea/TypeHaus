@@ -142,8 +142,8 @@ ATTIC_LIGHTING = [
     # in this room, so the lighting at it is switched at the entrance to its passageway: LT3
     # is the lampholder at the cabinet's service front (4" off the platform), and the
     # storage lights are a 3-way pair, ED-A-EAST-SW inside D-A-HALVES and this one on the
-    # north face of W-A-SN, 7 1/2" east of D-A-STUDY's casing (the door swings south, hinged
-    # west, so this is its latch side), the way in from the study ~20' from the unit.
+    # north face of W-A-SN, 7 1/2" east of D-A-STUDY's casing (hinged west, so this
+    # is its latch side), the way in from the study ~20' from the unit.
     ElectricalDevice(uid="9WYCKYE6FK", tag="ED-A-EAST-SW2", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW3", circuit="CKT-LT-UPPER",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
@@ -151,17 +151,13 @@ ATTIC_LIGHTING = [
                          wall_ref="W-A-SN", face="left", distance_from_start=inch(46.5),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 
-    # RM-A-STUDY: the second of the notes' two studies. The stair sconce lights ST-S2A's
-    # landing at the top of the flight.
+    # RM-A-STUDY: the gallery and the hoist nook.
     #
     # Three up/down sconces (mark H, 680 lm) on the centre wall's east face at y=2'-5",
     # 3'-4" (ED-A-STUDY-LT, plan/mep_electrical.py) and 4'-6", over the desk; SPOT is below
     # at 2'-3", 4'-0". SCONCE3's box shares the 16"-32" stud bay with ED-A-STUDIO-WALL1's
     # (studio face, 24"), so it sits 5" north of it. W-A-C1 ends at 5'-7"; D-A-HALVES is past it.
-    # ** RM-A-STUDY PASSES R303.1 ON GLAZING, NOT ON EXCEPTION 1, so no lumen floor binds
-    # here — but by 0.4 sf (13.6 sf against 8% of 165.1 = 13.2 sf), so it is one window
-    # change away from binding. ** Two H, the spot and the stair sconce were 2,047 lm against
-    # the 2,064 Exception 1 would ask for; SCONCE3 (2026-10-31) restores 2,727 lm, 32% clear.
+    # Two studies, one volume: advisory.room_illuminance grades them together, 349 lx.
     ElectricalDevice(uid="QTA0005AAA", tag="ED-A-STUDY-SCONCE2", kind=DeviceKind.LIGHT,
                      type_ref="ED-T-LT-SCONCE-UD",
                      circuit="CKT-LT-UPPER", room="RM-A-STUDY", controlled_by=("ED-A-STUDY-SW",),
@@ -188,18 +184,47 @@ ATTIC_LIGHTING = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-A-C1", face="right", distance_from_start=inch(22),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    # Mount 3'-7": the roof underside here came down 2 3/8" with the heel-anchored plane and
-    # the rafters' true plumb depth (decision #109), and 3'-9" stood 1 5/8" through it; 3'-7"
-    # clears it by 3/8". This fitting lights ST-S2A's landing, drawn against the flight.
-    ElectricalDevice(uid="QTA0007AAA", tag="ED-A-STUDY-STAIR-SC", kind=DeviceKind.LIGHT,
-                     type_ref="ED-T-LT-SCONCE-STAIR", serves_stair="ST-S2A",
-                     circuit="CKT-LT-UPPER", room="RM-A-STUDY",
+    # The study void's roof lights, mark C, on the finished ceiling at 216.04" - x/2 AFF. They
+    # light RM-S-STUDY2 below as much as the gallery. The slope throws them 26.6 deg west, so
+    # each stands east of what it lights. None is in the hoist's lift path (x 282-310, y 10-48);
+    # all are mid-bay (the added rafter is at y=36). Two on the stair's 3-way, four general.
+    ElectricalDevice(uid="QTA0007AAA", tag="ED-A-STUDY-STAIR-LT1", kind=DeviceKind.LIGHT,
+                     position=pt(inch(300), inch(60)), type_ref="ED-T-LT-WAFER4",
+                     circuit="CKT-LT-UPPER", room="RM-A-STUDY", serves_stair="ST-S2A",
                      controlled_by=("ED-S-STUDY2-STAIR-SW", "ED-A-STUDY-STAIR-SW"),
-                     mount=Mount(kind=MountKind.WALL, elevation=ft(3, 7)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-S3", face="left", distance_from_start=inch(111.75),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # ST-S2A's head end of the stair sconces' 3-way: own 1-gang box, 6 3/8" from ED-A-STUDY-SW's.
+                     mount=Mount(kind=MountKind.CEILING, elevation=inch(66.04),
+                                 recessed_into_host_surface=True)),
+    ElectricalDevice(uid="2WJQBGP5YD", tag="ED-A-STUDY-STAIR-LT2", kind=DeviceKind.LIGHT,
+                     position=pt(inch(300), inch(84)), type_ref="ED-T-LT-WAFER4",
+                     circuit="CKT-LT-UPPER", room="RM-A-STUDY", serves_stair="ST-S2A",
+                     controlled_by=("ED-S-STUDY2-STAIR-SW", "ED-A-STUDY-STAIR-SW"),
+                     mount=Mount(kind=MountKind.CEILING, elevation=inch(66.04),
+                                 recessed_into_host_surface=True)),
+    ElectricalDevice(uid="QCQ43S824N", tag="ED-A-STUDY-VOID-LT1", kind=DeviceKind.LIGHT,
+                     position=pt(inch(366), inch(30)), type_ref="ED-T-LT-WAFER4",
+                     circuit="CKT-LT-UPPER", room="RM-A-STUDY",
+                     controlled_by=("ED-S-STUDY2-SW",),
+                     mount=Mount(kind=MountKind.CEILING, elevation=inch(33.04),
+                                 recessed_into_host_surface=True)),
+    ElectricalDevice(uid="JFE3H06KNH", tag="ED-A-STUDY-VOID-LT2", kind=DeviceKind.LIGHT,
+                     position=pt(inch(366), inch(84)), type_ref="ED-T-LT-WAFER4",
+                     circuit="CKT-LT-UPPER", room="RM-A-STUDY",
+                     controlled_by=("ED-S-STUDY2-SW",),
+                     mount=Mount(kind=MountKind.CEILING, elevation=inch(33.04),
+                                 recessed_into_host_surface=True)),
+    ElectricalDevice(uid="E6EPC33276", tag="ED-A-STUDY-VOID-LT3", kind=DeviceKind.LIGHT,
+                     position=pt(inch(406), inch(30)), type_ref="ED-T-LT-WAFER4",
+                     circuit="CKT-LT-UPPER", room="RM-A-STUDY",
+                     controlled_by=("ED-S-STUDY2-SW",),
+                     mount=Mount(kind=MountKind.CEILING, elevation=inch(13.04),
+                                 recessed_into_host_surface=True)),
+    ElectricalDevice(uid="001F00NQSB", tag="ED-A-STUDY-VOID-LT4", kind=DeviceKind.LIGHT,
+                     position=pt(inch(406), inch(84)), type_ref="ED-T-LT-WAFER4",
+                     circuit="CKT-LT-UPPER", room="RM-A-STUDY",
+                     controlled_by=("ED-S-STUDY2-SW",),
+                     mount=Mount(kind=MountKind.CEILING, elevation=inch(13.04),
+                                 recessed_into_host_surface=True)),
+    # ST-S2A's head end of the stair lights' 3-way: own 1-gang box, 6 3/8" from ED-A-STUDY-SW's.
     ElectricalDevice(uid="13MM2P47TQ", tag="ED-A-STUDY-STAIR-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-HBL-SW3", plate="reggio-sungold", circuit="CKT-LT-UPPER",
                      room="RM-A-STUDY",

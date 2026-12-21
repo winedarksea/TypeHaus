@@ -315,23 +315,8 @@ WALLS = [
     # cavity that day. Same retype the five walls below took on 2026-08-30, same two
     # authored fields, same reasoning; read that block for why `alignment` is not optional.
     #
-    # ** WHICH FACE GETS THE CHANNEL IS NOT A COIN FLIP HERE — IT IS THE STAIR. ** Everything
-    # on this wall's SOUTH face is spoken for: ST-S2A's flight runs along it (its north face
-    # IS this wall), `ledger-W-S-SS2-stringer-2` is a 2x10 lag-fastened to it, the R311.7.8
-    # handrail is mounted on it, and `plan/storeys/attic.py` defines a void boundary as
-    # literally "W-S-SS2's south gwb face". Two things follow, and either alone settles it:
-    #   1. The channel-side face moves outboard 1/2". On the south that is INTO a stair well
-    #      cut to EXACTLY 3'-0", which would leave 35 1/2" against R311.7.1's 36" minimum —
-    #      a code FAIL bought for nothing.
-    #   2. A stringer ledger and a handrail lag-screwed THROUGH resilient channel short it
-    #      out. A channel bridged by fasteners is a channel that has stopped working, and it
-    #      is also the wrong way to hang a stair.
-    # So the channel faces RM-S-BED1. Acoustically that is a free choice — decoupling one
-    # leaf works whichever leaf it is — and the 1/2" comes out of BED1's real width, which
-    # `resolve/rooms.py` does not record (it polygonises from AXES and the axis does not
-    # move under this alignment, so no area, glazing or egress verdict changes).
-    # Nothing is hosted on either face: no device, fixture, luminaire or MEP run names this
-    # wall, so unlike the 2026-08-30 block there is nothing to follow the face.
+    # The channel faces RM-S-BED1, the quiet room; the study face carries sconces and the kit
+    # rail runs 1 3/4" off it (the stair that needed this face hard went 2026-12-21).
     Wall(uid="CSW121AAAA", tag="W-S-SS2", start_node="N-S-B1", end_node="N-S-E1",
          assembly="INT_2X4_RC_HALF", layer_materials=(LayerMaterial(layer="gwb-resilient", material="gwb-ar"),), interior_room="RM-S-BED1", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75))),
@@ -339,7 +324,7 @@ WALLS = [
     #
     # Kids' AR board (owner, 2026-11-28): BW1-BW4 band the bedroom face's lower 48"; SS2's
     # bedroom face and E2/E3/E4/N1's lining take gwb-ar full height, because a banded face
-    # breaks window returns and the ST-S2A rail read (engine gap). BD1/BD2 keep 5/8" board.
+    # breaks window returns (engine gap). BD1/BD2 keep 5/8" board.
     #
     # W-S-BD1 and W-S-BD2 retain INT_2X4_RC: 5/8" gypsum on both faces, 1/2" channel on
     # one face, 3.5" studs, and the tested STC 48 assembly. Their explicit stud-face
@@ -693,7 +678,8 @@ OPENINGS = [
     # below and WIN-S-STUDY3's — and the row is level at 7'-0" now.)
     # BED1 lost 4" of depth in the 2026-08-15 node move (it had the margin to spare); BED3
     # gained 4" (it has a second window, 14.2 sf). BED1 carries the -T twin because at
-    # y=13'-4" the glass falls inside 60" of ST-S2A, R308.4.5's stair band.
+    # y=13'-4" the glass fell inside 60" of the old winder. The spiral is ten feet away: tempering
+    # is no longer required here (R308.4.5), only not yet dropped from the order.
     #
     # ** 2026-08-27, BY DECISION: BED1/BED2 RETYPED WT-2754 -> WT-2748, 54" -> 48" TALL. **
     # This gives back exactly the height the 2026-08-25 note above bought R303.1 with, and

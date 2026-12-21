@@ -180,19 +180,18 @@ Tributary at x = 18': roof 18' at 15 + 35 psf = 900 plf; floors 18' at 12 + 40 (
 | D-A-HALVES | 34.2" | ridge + ~60 partition | 960 | p.4 Roof Only: 3 1/2" | 1,250 |
 | D-S-PLANT, -SUITE | 32.2", 34.2" | + FS-ATTIC 756, wall ~90 | 1,746 | p.5 Roof Only + 1 Floor (no mid support): 4 3/8" | 2,082 |
 | D-M-BED2, -STUDY | 34.2", 32.2" | + FS-S 936, walls ~150 | 2,742 | p.6 Roof + 2 Floors (no mid support): 5 1/4" | 2,994 |
-| AO-M-FIRE-NICHE | 34.0" | roof 445 + FS-S-EAST 463 + FS-ATTIC 374 + walls ~190 + ST-S2A | 1,472..1,872 | the same p.6 row | 2,994 |
+| AO-M-FIRE-NICHE | 34.0" | roof 445 + FS-S-EAST 463 + FS-ATTIC 374 + walls ~190; + a point, below | 1,472 | the same p.6 row | 2,994 |
 
 Row loads: 65 x 18 + 80; + 52 x 16; + 52 x 32 + 160 (two walls). The 2,994 back-checks p.3's
 3 1/2 x 5 1/4 (M 3,761 lb-ft <= 3,892; V 3,436 lb <= 3,491) at 3'-2". On BED2/STUDY the floor
 term is 1,692 against the row's 1,664; the roof term (900 vs 1,170) covers it. The check grades
 span against the row and the load basis, so these numbers are the `condition`, not an input.
 
-**The ledger** (`AO-M-FIRE-NICHE`). `ST-S2A`'s winder box is carried on `W-S-E1` by anchored
-rims (`landing-rim-winder*-5`, y 59..105") and on `W-S-SS2` by rims and a stringer ledger: a
-strip along the wall, not a point (`resolve/header_loads.py`). The box is ~16 sf x 52 psf = 830
-lb plus ~half the flight (30 sf x 52 psf / 2 = 780 lb), split between the two walls, so W-S-E1
-sees about 225 plf, at most 400 plf over 48"; 1,872 plf in all, against the row's 2,994. A
-stair whose stringers land ACROSS a wall stays a point load.
+**The spiral's point load** (`AO-M-FIRE-NICHE`, 2026-12-21). The winder's ledger on `W-S-E1` is gone, and
+so are the attic joists that ended over the niche (FS-ATTIC's 374 plf is kept: conservative). The spiral's
+three-ply joist line lands 830 lb on `W-M-E1` at y = 74", 4 1/2" from the header's south end
+(`spiral_column_load.md` §4). Nearly all of it is the south jack's: M = 830 x 4.5 x 29.5/34 = 3,240
+lb-in = 270 lb-ft, beside 1,472 x 2.83^2 / 8 = 1,474, still under half of the row's 3,761.
 
 ### 5b. D-B-SAUNA and D-B-GYM: a load table, not a header column
 
@@ -238,7 +237,8 @@ pack to 66 1/4") it lands past the king, on the plate; R602.7(1) "Roof, ceiling 
 center-bearing floor" reads the 2-2x8 at 31.5", NJ 2 (§2). `RL-A-HANDRAIL`'s bottom return moved
 to y 32 1/4" on the jack pack, clear of the corner bookcase (30 5/8"), its next bracket at
 y 65" on the north pack (both handrail backing blocks retired). `BWP-S-E1-0000` ends at the new south jamb and `-0062` starts at the north jamb: 34.25 +
-46.25 = 80.5", the same total.
+46.25 = 80.5", the same total. Since 2026-12-21 no attic floor lands on this wall south of y 105 3/4"
+and the handrail is gone, so the row carries less than it was read at.
 
 ### 5d. 2026-11-25 basement replan: what moved
 

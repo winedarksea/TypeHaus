@@ -29,8 +29,10 @@ def _opened(stair):
 
 def test_catlin_closes_every_riser(catlin_model_ro):
     findings = open_risers(check_context(model=catlin_model_ro))
-    assert findings and all(f.result in (Result.PASS, Result.NOT_APPLICABLE) for f in findings), [
-        f.message for f in findings if f.result is not Result.PASS]
+    # The spiral's treads close under R311.7.10.1's own check; nothing else may be N/A.
+    left = [f for f in findings if f.result is not Result.PASS]
+    assert len(left) < len(findings)
+    assert [(f.element_tags, f.result) for f in left] == [(("ST-S2A",), Result.NOT_APPLICABLE)]
 
 
 @pytest.mark.parametrize(("tag", "count", "opening_in", "top_in", "over_30"), [

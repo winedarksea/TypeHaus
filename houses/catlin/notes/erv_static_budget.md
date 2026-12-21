@@ -509,7 +509,7 @@ measured one.
   makes it whistle.
 - **Report per terminal**: tag, design cfm, measured cfm, damper position. 23 rows, one
   page, filed with the O&M.
-- **The number to hit is 188 cfm net supply** (MN 1322 R403.5 on 4,900 sf and five bedrooms, §10.23), not 210.
+- **The number to hit is 187 cfm net supply** (MN 1322 R403.5 on 4,824 sf and five bedrooms, §10.23), not 210.
 - **Set the mixing-box feed with the air handler running.** `DU-S-ERV-HP-FEED`'s 6" locking
   damper (§10.29) sets 92 cfm (115 until §10.30) into `EQ-S-ERV-MIX` with `EQ-S-HP1-AH` at its interlocked fan
   speed (the box is negative, so the reading moves with the AH), then lock the quadrant.
@@ -1360,7 +1360,7 @@ question (`air_distribution_products.md`) stands.
 Owner: the attic suite is a craft room now and maybe a bedroom later. `Occupancy.HOBBY` is
 habitable but not sleeping, so R403.5 counts five bedrooms:
 
-    TVR = 0.02 x 4,898 + 15 x (5 + 1) = 97.97 + 90 = 188.0 cfm
+    TVR = 0.02 x 4,898 + 15 x (5 + 1) = 97.97 + 90 = 188.0 cfm   (186.5 on 4,824 sf since 2026-12-21)
     delivered (unchanged, §10.22)                       200.0 cfm   (+12.0)
 
 No duct or flow changes; `EQ_S_ERV_MIX` stays at 115 and the margin is banked. The FAIL clears,

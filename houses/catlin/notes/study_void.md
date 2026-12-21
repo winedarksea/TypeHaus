@@ -56,6 +56,9 @@ nothing but wall, which is what keeps it nonbearing.
 beam at 2.4', and 120 plf of `W-A-SN`, its bookcase and 8" of floor. M = 714 + 120 × 17.8²/8 =
 **5,470 lb-ft against 17,800: 0.31**; deflection 0.32" = L/670, so the wall below keeps its gap.
 
+**Beam ends.** The three ends hung in the packs take **HHUS410**, (30) + (10) 0.162 × 3 1/2 nails: 5,635
+lb floor against 510, 0.09. The nook beam's north end sits on the post under a KBS1Z strap.
+
 `BM-S-VOID-E` spans nothing. It lies on `W-S-E1`'s plate and fills the height the cut joist ends
 used to fill, so the rafter plate above and the wall below stay tied.
 
@@ -63,14 +66,17 @@ used to fill, so the rafter plate above and the wall below stay tied.
 
 | term | working | value |
 |---|---|---|
-| Load | 115 + 75 + half of 500 at the edge, rounded up | 700 lb |
+| Load | 115 + 75 + 500, all 500 standing at the post | 690, take 700 lb |
 | 4 × 4 SPF, 108" | l/d = 30.9; F_cE = 0.822 × 440,000 / 30.9² = 379 psi, × 12.25, × 0.85 | 3,950 lb |
 | Post | 700 / 3,950 | 0.18 |
 | Block between joists y = 32 and 48 | 700 × 16/12/4 | 233 lb-ft, tiny |
-| Each joist | 350 lb at 5.3' of 17.8': 1,303 + floor 2,209 lb-ft | 3,512 / 4,215 = **0.83** |
+| Each joist, west reaction | 350 × 12.5/17.8 + 66.7 plf × 17.8/2 = 246 + 593 | 839 lb |
+| Its greatest moment, where shear is zero | (839 − 350)/66.7 = 7.33' from the west | |
+| | 839 × 7.33 − 350 × 2.03 − 66.7 × 7.33²/2 = 6,150 − 711 − 1,792 | 3,647 / 4,215 = **0.87** |
 
-The 0.83 has the full 40 psf on the study floor and the 700 lb at the same time. The block hangs in
-two face-mount hangers. It is a block and not a joist line because the living-room cans need the bay.
+The 0.87 has the full 40 psf on the study floor and the 700 lb at the same time. The block hangs in
+two **IUS3.56/11.88** hangers, 1,220 lb each against 350 (SPF column), 12 face nails 0.148 × 3 and none
+in the block. The joist webs under them are packed out to the flange edges, both sides. It is a block and not a joist line because the living-room cans need the bay.
 
 ## 4. Wind on the south wall
 
@@ -99,6 +105,9 @@ S 24.2 → 435 psi, 0.10. The roof braces its head at the same height.
 
 **North wall** (`y = 108`) is inside the house: 5 psf, nothing to check.
 
+**The partitions under the north pack.** `W-S-SS1` and `W-S-SS2` carry nothing since the winder went, so
+they stop 3/4" short of the pack like every other partition (`partition_top_deflection.md`).
+
 ## 5. What is NOT graded here
 
 - The house's lateral system. The attic deck loses about 125 sf out of 1,296 beside the south wall.
@@ -111,5 +120,6 @@ S 24.2 → 435 psi, 0.10. The roof braces its head at the same height.
 
 - IRC 2018 Tables R301.5, R301.7; §R312.1; §R602.7; §R602.10
 - ASCE 7-16 §30.4 (components and cladding), at the plan's 115 mph, Exposure B
+- Simpson face-mount hanger tables, 3 1/2 × 11 7/8 rows (HHUS410, IUS3.56/11.88)
 - AWC NDS 2018 §3.7.1, Table 4B; LVL 2.0E 2,600F, typical published values
 - Weyerhaeuser TJ-4000 (July 2025) pp.6–7

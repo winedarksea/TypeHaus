@@ -119,8 +119,9 @@ is not a foundation, carries no cladding, is not authored `BEARING`, and that **
 as a bearing ref**. Two gates earn their place:
 
 * **The `bearing_refs` sweep is generic over element kinds.** A `Stair` and a `FloorOpening`
-  carry the field too, and they hold the two walls a narrower sweep gets wrong: `W-S-SS2` (in
-  `ST-S2A.bearing_refs`) and `W-S-SN3`, a header at a deck hole.
+  carry the field too: `W-S-SN3` is a header at a deck hole. (`W-S-SS1`/`-SS2` held the old winder until
+  2026-12-21. The study's north trimmer pack now spans clear over them, so both take the 3/4" gap:
+  `study_void.md`.)
 * **`runs_full_storey_height`** — an authored `ToRoof` top, or a framing top within one plate
   course of the storey's ceiling line. Catlin's distribution has a clean hole in it and that is
   the honest basis: **in** at 0" (main, second) and 15/16" (the basement's authored 8'-0"),

@@ -5,7 +5,7 @@ with a hidden back ledger carrying the top across the 31" knee. Prices live in p
 from __future__ import annotations
 
 from plan.sektion_hardware import AXSTAD_HARDWARE
-from plan.study_nook_types import FORBATTRA_MATTE_WHITE_30
+from plan.ikea_shared_products import FORBATTRA_MATTE_WHITE_30
 from typehaus.library.placeables._zones import front_zone
 from typehaus.library.placeables.sektion_parts import FrontLayout, FrontRow, sektion_parts
 from typehaus.model import FurnitureType, Product, ft, inch

@@ -10,6 +10,9 @@ Model: `Stair.riser_thickness` / `riser_material` on every stringer flight, and
 ST-M2S 120.4744094" in 16 = **7.5296"** (board 6.530"). The §3-§4 arithmetic below is the
 2026-09-28 basis at 7.3590/7.5346; the test pins the new values.
 
+> **ST-S2A is a steel spiral since 2026-12-21** (`spiral_stair_basis.md`). Its figures here are the old
+> straight-and-winder flight's; they are kept for the method.
+
 ## 1. Why
 
 No flight resolved a riser, so every one was an open-riser stair. Nothing graded that, and

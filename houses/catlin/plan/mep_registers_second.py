@@ -101,26 +101,20 @@ REGISTERS_HVAC_SECOND = [
              location=Location(attachment=WallAttachment(
                  wall_ref="W-S-C2B", face="left", distance_from_start=inch(21),
                  normal_gap=inch(0), rotation_offset=deg(0)))),
-    # East face of the wall-width SF-S-DUCT (260 3/4"), throwing across the study.
-    # The 8x6 grille and its 6" boot clear the ladder rails at a 99 1/8" centreline;
-    # y=4'-10 5/8" is the centre of the ladder bay between the 50 5/8" and 66 5/8" studs,
-    # 19" clear of the south grille's collar (2026-11-15).
-    # Centre the 1" body 1/2" east of the lining so its back bears on the face.
-    # Mount height is above the finished floor: 99 1/8 - 3 - 1 1/2 = 94 5/8".
-    # See notes/system1_study_supply.md for grille selection and vane setting.
+    # East face of SF-S-STUDY-DUCT (x=244"), throwing across the study at y=4'-4". Body centred
+    # 1/2" east of the lining so its back bears on the face. Mount is off the finished floor:
+    # 99 1/8" duct centre - 3 - 1 1/2 rounds to the box. notes/system1_study_supply.md.
     Register(uid="DMVENAN0DW", tag="REG-S-HP-STUDY2", kind=DuctSystem.SUPPLY, room="RM-S-STUDY2",
              position=pt(inch(244.5), inch(52)), rotation=deg(90),
              duct_ref="DU-S-HP-STUDY2", type_ref="REG-T-HP-STUDY-SIDE", design_cfm=75,
              mount=Mount(kind=MountKind.WALL, elevation=inch(93.75))),
-    # Study 2's second 75 cfm grille (2026-11-12, replacing the plant room's supply): the
-    # SOUTH end face of SF-S-DUCT (y=2'-10"), same 8x6 double-deflection type as the east
-    # one, ~34" off the south wall. A glass wash: vanes spread east-west and aimed up, never
-    # straight at D-S-BALCONY's glass; its jet runs parallel to W-S-C1 past D-S-PLANT, which
-    # is what makes the plant room's open-door fallback work. Body centred 1/2" off the
-    # lining as at REG-S-HP-STUDY2. notes/system1_study_supply.md.
+    # Study 2's second 75 cfm grille, on the box's SOUTH end (y=2'-4"), ~21" off the south wall:
+    # DU-S-HP-SOUTH's own end necks onto it. A glass wash: vanes spread east-west and aimed up,
+    # never straight at D-S-BALCONY's glass; the jet runs past D-S-PLANT, which is what makes the
+    # plant room's open-door fallback work. notes/system1_study_supply.md.
     Register(uid="QWCKXAS4SM", tag="REG-S-HP-STUDY2-S", kind=DuctSystem.SUPPLY, room="RM-S-STUDY2",
              position=pt(ft(18, 10.5), inch(27.5)), rotation=deg(0),
-             duct_ref="DU-S-HP-STUDY2-S", type_ref="REG-T-HP-STUDY-SIDE", design_cfm=75,
+             duct_ref="DU-S-HP-SOUTH", type_ref="REG-T-HP-STUDY-SIDE", design_cfm=75,
              mount=Mount(kind=MountKind.WALL, elevation=inch(93.75))),
     # THE HALL RETURN: a 24 x 12 filter-back grille (stock 12x24x1) in SF-S-DUCT's underside at
     # the hall's north end (AO-S-DUCT-RET), its boot rising through the soffit's open top into
@@ -169,7 +163,7 @@ REGISTERS_HVAC_SECOND = [
 # The bedroom extract pickups were deleted 2026-11-20 (5 cfm tokens): the rooms return under
 # their doors, and the stair-top pickup REG-A-RET-STAIR takes the hall's stale air.
 #
-# RM-S-STUDY2 is served by two System 1 grilles on SF-S-DUCT (east and south faces), both
+# RM-S-STUDY2 is served by two System 1 grilles on SF-S-STUDY-DUCT (east and south), both
 # off DU-S-HP-SOUTH. RM-S-PLANT is sealed: no supply, no extract (notes/plant_room.md).
 REGISTERS = [
     # No REG-S-RET2 (the suite's own extract): RM-S-SUITEBATH's REG-S-EXH3 carries the suite

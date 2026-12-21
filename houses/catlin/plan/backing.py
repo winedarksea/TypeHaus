@@ -322,6 +322,11 @@ MAIN_BACKING = [
 ]
 
 SECOND_BACKING = [
+    # Over D-S-BALCONY's header, which sits 2 1/2" back from the board.
+    WallBacking(uid="0BRE1AVJDN", tag="BK-S-S2-BALCONY-SHADE", wall_ref="W-S-S2",
+                start=inch(5.5), length=inch(69),
+                elevation=inch(91), height=inch(7.25), profile="2x8",
+                material_ref="spf", purpose="FURN-S-STUDY-SHADE-BALCONY brackets"),
     # SEKTION high rail: cabinet top 94 1/2" AFF, near-top rail, plus 1 1/2" of floor
     # build-up above the storey datum. The 90"..97 1/4" course spans the mounting screws.
     # Two bands because the rail crosses the staggered/bearing wall split at x=70 1/2".

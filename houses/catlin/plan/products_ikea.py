@@ -7,7 +7,7 @@ notes/ikea_sektion_order.md). A ``sku=""`` is an article nobody has read yet, an
 list reports it as unresolved rather than guessing.
 
 Frame-and-front records that belong to one room stay beside that room's types
-(bath1_storage_types, study_nook_types, bed_desk_types, living_east_run_types, bath2_vanity_types).
+(bath1_storage_types, ikea_shared_products, bed_desk_types, living_east_run_types, bath2_vanity_types).
 """
 
 from __future__ import annotations

@@ -76,6 +76,23 @@ NEC_FILL_ATTIC = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-A-C1", face="right", distance_from_start=inch(54.375),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
+    # The hoist's outlet (APPL-A-HOIST, 480 W): 58" up the gable, within its 5.2 ft cord. The wall
+    # switch in the gallery kills it: leave it OFF (notes/attic_hook.md).
+    ElectricalDevice(uid="4CEH8K5S7Y", tag="ED-A-STUDY-HOIST-RC", kind=DeviceKind.RECEPTACLE,
+                     type_ref="ED-T-LEV-DUPLEX-15",
+                     circuit="CKT-RC-ATTIC", room="RM-A-STUDY",
+                     controlled_by=("ED-A-STUDY-HOIST-SW",),
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(58)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-A-S3", face="left", distance_from_start=inch(67),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
+    ElectricalDevice(uid="WEHFGSNQXR", tag="ED-A-STUDY-HOIST-SW", kind=DeviceKind.SWITCH,
+                     type_ref="ED-T-HBL-SW1", plate="reggio-sungold",
+                     circuit="CKT-RC-ATTIC", room="RM-A-STUDY",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-A-C1", face="right", distance_from_start=inch(36),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
     # Studio outlets use the ridge and north/south partitions. RC1 and RC7 moved from
     # floor boxes at x=3' to wall attachments at x=6': enough wall for a 16"-AFF box,
     # reachable from the room, and within 6' of each gable's west end.

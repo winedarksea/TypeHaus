@@ -19,7 +19,7 @@ reworked by hand here.
 
 ## 1. Decisions (owner)
 
-- ST-M2S only: the oak U-stair with a level landing. ST-S2A's winders are out of scope.
+- ST-M2S only: the oak U-stair with a level landing. ST-S2A is a steel spiral.
 - The skirt goes up before the oak. Its back is **scribed to the wall's finish face**, not
   the authored lane edge, and the treads and risers are cut to the board (owner, 2026-10-30:
   "move the edge to the wall"). Shimming the 1/4" lane gap at W-M-C5 was rejected: a finish

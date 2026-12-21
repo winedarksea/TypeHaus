@@ -34,7 +34,8 @@ under the plates is 2 x 36' x 1/2" / 12 = 3.0 sf, 0.06 cfm.)
 |---|---|---|---|---|---|
 | main | `FO-M-STAIR` (basement stair) | 10'-3 1/4" .. 17'-8 3/4" | 26'-0 3/8" .. 35'-4 7/8" | 89 1/2" x 112 1/2" | **69.922** |
 | second | `FO-S-STAIR` (main stair) | 10'-3 1/8" .. 17'-8 3/4" | 26'-0 3/8" .. 35'-5 1/2" | 89 5/8" x 113 1/8" | **70.409** |
-| attic | `FO-A-STAIR` (second-to-attic flight) | 21'-4 3/8" .. 35'-5 3/8" | 5'-9 5/8" .. 8'-9 3/4" | 169" x 36 1/8" | **42.397** |
+| attic | `FO-A-STAIR` (the study, open to the roof, 2026-12-21) | 20'-6" .. 35'-5 1/2" | 5 1/4" .. 8'-9 3/4" | 179 1/2" x 100 1/2" | **125.276** |
+| attic | less `FS-A-NOOK`, the deck laid back in its corner | 20'-6" .. 23'-6" | 5 1/4" .. 3'-6" | 36" x 36 3/4" | **-9.188** |
 | attic | `FO-A-HALL` (well + hall open to the roof) | 10'-0" .. 18'-0" | 22'-6 3/8" .. 35'-5 3/8" | 96" x 155" | **103.333** |
 
 The basement has no well: it is the lowest floor under every stair.
@@ -46,26 +47,26 @@ The basement has no well: it is the lowest floor under every stair.
 | basement | 1,296.000 | 0 | 1,296.000 |
 | main | 1,296.000 | 69.922 | 1,226.078 |
 | second | 1,296.000 | 70.409 | 1,225.591 |
-| attic | 1,296.000 | 145.730 | 1,150.270 |
-| **total** | | | **4,897.939** |
+| attic | 1,296.000 | 219.421 | 1,076.579 |
+| **total** | | | **4,824.248** |
 
-The engine reports 1,296 / 1,226 / 1,226 / 1,150, total 4,898.
+The engine reports 1,296 / 1,226 / 1,226 / 1,077, total 4,824.
 
 ## 5. The R403.5 rate
 
 Five bedrooms (`RM-M-BED`, `RM-S-BED1`, `-BED2`, `-BED3`, `RM-S-SUITE`); `RM-A-STUDIO` is a
 craft room (`Occupancy.HOBBY`) since 2026-11-11:
 
-    TVR = 0.02 x 4,897.939 + 15 x (5 + 1) = 97.959 + 90 = 188.0 cfm
-    CVR = max(188.0 / 2, 40)                                = 94.0 cfm
+    TVR = 0.02 x 4,824.248 + 15 x (5 + 1) = 96.485 + 90 = 186.5 cfm
+    CVR = max(186.5 / 2, 40)                                = 93.2 cfm
 
-Against the ERV's **delivered 200.0 cfm** (`notes/erv_static_budget.md` §10.22–§10.23):
-**+12.0 cfm, PASS.** The rated 210 is not what is graded. (With six bedrooms it was 203.0,
+Against the ERV's **delivered 199.7 cfm** (`notes/erv_static_budget.md` §10.22–§10.31):
+**+13.2 cfm, PASS.** The rated 210 is not what is graded. (With six bedrooms it was 203.0,
 and the 200.0 was a FAIL.)
 
 ## 6. Sensitivities (none is the graded figure)
 
-Recorded at six bedrooms against 203.9 delivered (2026-10-31); every TVR here is 15 cfm lower now.
+Recorded at six bedrooms and 4,898 sf, before the study opened, against 203.9 delivered (2026-10-31); every TVR here is 15 cfm lower now.
 
 | reading | area (sf) | TVR (cfm) | vs 203.9 delivered |
 |---|---|---|---|

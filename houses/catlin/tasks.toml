@@ -380,6 +380,14 @@ depends_on = [
   "insp/foundation_backfill",
   "site/long-lead-orders",
 ]
+# Four pieces of the study void the model has no field for (notes/spiral_column_load.md §3-4,
+# notes/attic_hook.md §3). Each is hidden once the board is on.
+constraints = [
+  { label = "spiral column pack, FS-S-EAST y=74 in.: filler blocks between all three webs, glued and nailed, 24 in. each way from x=277 in.", owner = "framer" },
+  { label = "one full-height stud at y=74 in. in W-M-C1, under the west end of that pack", owner = "framer" },
+  { label = "one cripple at y=74 in. in W-M-E1, over the fireplace niche header, under its east end", owner = "framer" },
+  { label = "two solid blocks at the hoist, x=296 in., from the y=36 in. rafter to the rafters at y=24 and y=48 in.", owner = "framer" },
+]
 checkpoints = [
   { id = "joists", label = "Mudsills, floor decks framed — joists and rims set, every joist and truss end on a concrete wall tied to the sill (A35Z) and the wall-top blocking stations set with their A35Zs, MASA at each (Minn. R. 1309.0404), decks open" },
   { id = "sheathing", label = "Subfloor down", after = ["task/masonry/building/masonry#piers"] },

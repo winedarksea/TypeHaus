@@ -12,7 +12,7 @@ where loads land), `spiral_stair_basis.md`.
 > and the 525 lb below would exceed it. This mount rests on this note's arithmetic alone.
 
 > ⚠ **200 lb posted limit. One line only, never the doubled hook.** Doubled is 2 × 440 + 24 = 904
-> lb, which puts the rafter at 1.03 in bending with no snow at all.
+> lb, which puts the rafter at 1.05 in bending with no snow at all.
 
 > ⚠ Materials only. Never a person, and nobody in the study below the load.
 
@@ -39,17 +39,21 @@ other end of the ridge strap, so the added line is two rafters. Lines at 24 and
 |---|---|---|
 | M, hook | 525 × 6.67 × 11.29 / 17.96 | 2,200 lb-ft |
 | M, rope hangs 1.25" down-slope of the tube | 440 × 1.25 / 12 | 46 lb-ft |
-| M at the hook, roof dead 15 psf | 15 × 6.67 × 11.29 / 2 | 565 lb-ft |
-| M at the hook, snow 35 psf | 35 × 6.67 × 11.29 / 2 | 1,318 lb-ft |
+| Roof dead, 15 psf of slope at 6:12 | 15 / 0.894 | 16.8 psf on the flat |
+| M at the hook, roof dead | 16.8 × 6.67 × 11.29 / 2 | 632 lb-ft |
+| M at the hook, snow 35 psf (below) | 35 × 6.67 × 11.29 / 2 | 1,318 lb-ft |
 
 | case | working | value | allowable | ratio |
 |---|---|---|---|---|
-| **Dead + hook** | 565 + 2,246, C_D 1.0 | 2,811 | 4,215 | **0.67** |
-| Dead + 0.75 (hook + snow) | 565 + 1,685 + 989, C_D 1.15 | 3,239 | 4,847 | 0.67 |
-| Dead + hook + full snow | not a code case, C_D 1.15 | 4,129 | 4,847 | 0.85 |
-| Ridge reaction, that case | 525 × 11.29/17.96 + 50 × 8.98 | 779 lb | 1,485 with stiffeners | 0.52 |
-| Ridge thrust, LSTA18 | 779 × 0.5 | 390 lb | 687 | 0.57 |
+| **Dead + hook** | 632 + 2,246, C_D 1.0 | 2,878 | 4,215 | **0.68** |
+| Dead + 0.75 (hook + snow) | 632 + 1,685 + 989, C_D 1.15 | 3,306 | 4,847 | 0.68 |
+| Dead + hook + full snow | not a code case, C_D 1.15 | 4,196 | 4,847 | 0.87 |
+| Ridge reaction, that case | 525 × 11.29/17.96 + 51.8 × 8.98 | 795 lb | 1,485 with stiffeners | 0.54 |
+| Ridge thrust, LSTA18 | 795 × 0.5 | 398 lb | 687 | 0.58 |
 | Shear at the hook | 525 at worst | 525 lb | 1,655 | 0.32 |
+
+Snow is 0.7 × 50 psf ground (MN Rules 1303.1700, `plan/site.py`) = 35, this roof being over heated
+rooms, C_t 1.0. The canopies' 42 is the same snow with C_t 1.2, for a roof open to the cold below.
 
 ## 3. The mount
 
@@ -105,7 +109,7 @@ model.
 - The hoist, its rope, clamps and limit switch: the maker's.
 - Welds (fillets all round a 1 3/4" tube at these loads are far under capacity).
 - The web's own bearing in OSB, taken as part of the 2 5/8".
-- Any lift with full design snow on the roof: 0.85 above, but there is no reason to do it.
+- Any lift with full design snow on the roof: 0.87 above, but there is no reason to do it.
 
 ## Sources
 

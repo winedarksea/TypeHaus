@@ -237,7 +237,7 @@ SUPPLY_STOPS = [
     # UPC 608.3: closed system assumed until SPRWS says whether its meter set has a check
     # (notes/water_service.md §4). On the same leg, tank side of the stop, so the stop isolates
     # it with the heater. In the niche's SE corner its 11" body stands 6" off the heater, 3" off
-    # the riser cover, 1 1/4" west of the stop's centre (lever to the south). ST-12 is Amtrol's own row for 80 gal at 40-80 psi (MC4090-09/25).
+    # the riser cover, 6 3/4" west of the stop's centre (lever to the south). ST-12 is Amtrol's own row for 80 gal at 40-80 psi (MC4090-09/25).
     # Precharge to the measured static pressure. The PRV waits on that pressure.
     PipeAccessory(uid="X7400QBP4T", tag="PA-B-WH-XTANK", kind=PipeAccessoryKind.EXPANSION_TANK,
                   pipe_ref="PR-B-CW-WH", position=pt(inch(155.5), inch(222.524)),

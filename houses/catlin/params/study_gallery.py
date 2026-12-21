@@ -11,7 +11,7 @@ y. What stands in or round it is here, because the pieces only work together:
   door to W-S-C1 and W-S-E1, and is what spans the south wall sideways between them.
 * ``BM-S-VOID-E`` closes the joist band under the rafter plate, where joist ends used to be.
 
-Hand notes: ``notes/study_void.md`` (floor, tie), ``notes/spiral_column_load.md`` (column),
+Hand notes: ``notes/study_void.md`` (floor), ``notes/spiral_column_load.md`` (column),
 ``notes/attic_hook.md`` (hoist). A module and not an editable file, as ``params/second_deck.py``:
 the lines share constants. ``haus fmt`` never visits ``params/``; uids came from ``new_uid()``.
 """
@@ -80,9 +80,21 @@ _BLOCK = Beam(uid="QJZX21G3RZ", tag="BM-M-NOOK-BLK", start_node="N-M-NOOK-BLK-S"
               end_node="N-M-NOOK-BLK-N", size=_LVL, assembly="BEAM_LVL", top_elevation=_LEVEL_2)
 
 _POST = Post(uid="E6HD1PZ01W", tag="P-S-NOOK", position=pt(_NOOK_X, inch(40.25)), size="4x4",
-             height=inch(108.125), supported_by="BM-M-NOOK-BLK", assembly="POST_CONCEALED_SPF")
+             height=inch(108.125), supported_by="BM-M-NOOK-BLK", assembly="POST_PAINTED_SPF")
 
+# The three beam ends hung in the well's packs, and the block's two ends on joist webs: pack each web
+# out to its flange edges, both sides, before the hanger goes on. BM-S-NOOK-E's other end sits on
+# P-S-NOOK. Where RL-A-HOIST's end block meets the hanger's side, relieve the block's back 1/8".
 _HANGERS = [
+    *(Connector(uid=uid, tag=tag, kind=ConnectorKind.JOIST_HANGER, position=pt(x, y),
+                elevation=top - inch(5.9375), size=size, connects=joins)
+      for uid, tag, x, y, top, size, joins in (
+          ("FTTR0R8Y11", "CN-S-HGR-GAL-S", _GALLERY_X, inch(6.75), _ATTIC, "HHUS410",
+           ("BM-S-GALLERY", "FO-A-STAIR")),
+          ("1N7S0PK8E1", "CN-S-HGR-GAL-N", _GALLERY_X, inch(104.25), _ATTIC, "HHUS410",
+           ("BM-S-GALLERY", "FO-A-STAIR")),
+          ("0Z02S1N73P", "CN-S-HGR-NOOK-S", _NOOK_X, inch(6.75), _ATTIC, "HHUS410",
+           ("BM-S-NOOK-E", "FO-A-STAIR")))),
     Connector(uid="QJVY3819HD", tag="CN-S-HGR-GALLERY", kind=ConnectorKind.JOIST_HANGER,
               position=pt(_GALLERY_X, inch(48)), size="IUS2.37/11.88",
               connects=("BM-S-GALLERY", "FS-ATTIC")),
@@ -96,11 +108,20 @@ NOOK_FLOOR = FloorSystem(
                        nailing=SUBFLOOR_FASTENING),
     ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb", thickness=inch(0.625),
                          function=LayerFunction.FINISH),),
-    # Lines at y=12", 28" and 40.84", the last flange flush with the nook's edge.
-    outline=rect(_GALLERY_X, inch(12), _NOOK_X, inch(40.84375)),
+    # Lines at y=12", 28" and 40.84", the last flange flush with the nook's edge; ends on the
+    # two beams' faces.
+    outline=rect(inch(246), inch(12), inch(278.5), inch(40.84375)),
     subfloor_outline=rect(inch(246), _SOUTH, inch(282), _NOOK_Y),
     published_span=TJI_230_FLOOR_SPAN,
     source="fills the void's southwest corner beside the hoist; notes/study_void.md")
+
+_BLOCK_HANGERS = [
+    Connector(uid=uid, tag=tag, kind=ConnectorKind.JOIST_HANGER, position=pt(_NOOK_X, y),
+              elevation=_LEVEL_2 - inch(5.9375), size="IUS3.56/11.88",
+              connects=("BM-M-NOOK-BLK", "FS-S-EAST", "P-S-NOOK"))
+    for uid, tag, y in (("FRE94C0ZCT", "CN-M-HGR-BLK-S", inch(34.15625)),
+                        ("06CCFB5MBS", "CN-M-HGR-BLK-N", inch(45.84375)))
+]
 
 _NOOK_HANGERS = [
     Connector(uid="YQCJ4Y1FY0", tag="CN-A-HGR-NOOK-W", kind=ConnectorKind.JOIST_HANGER,
@@ -115,12 +136,13 @@ _NOOK_HANGERS = [
 _GUARD_X, _GUARD_Y, _GATE_X = inch(243.5), inch(39.5), inch(279.5)
 
 
-def _mount(dx: float = 0.0, dy: float = 0.0) -> SurfacePostMount:
-    """A 36" surface base: one screw pair in the LVL, the other in a 2x12 block beside it."""
+def _mount(along: float, across: float, dy: float = 0.0) -> SurfacePostMount:
+    """A 4" base: its east screws in the LVL, its west ones in a 2x12 block on the LVL's west
+    face, clear of the joist hangers. The block's size is along/across the rail."""
     return SurfacePostMount(
         elevation=_ATTIC + _FINISH, substrate="wood",
-        backing_size=(inch(7.25), inch(1.5), inch(11.25)),
-        backing_offset=(inch(dx), inch(dy)), finish_thickness=_FINISH)
+        backing_size=(inch(along), inch(across), inch(11.25)),
+        backing_offset=(inch(-1.75), inch(dy)), finish_thickness=_FINISH)
 
 
 _GUARD = dict(
@@ -132,14 +154,16 @@ _GUARD = dict(
 GUARDS = [
     Railing(uid="ZRX43DK6G2", tag="RL-A-STAIR",
             path=(pt(_GUARD_X, inch(72.25)), pt(_GUARD_X, _GUARD_Y), pt(_GATE_X, _GUARD_Y)),
-            surface_post_mounts=(_mount(dx=-1.75), _mount(dx=-1.75), _mount(dx=-1.75)), **_GUARD),
+            # The corner's north-west screw takes the nook's edge joist; its block stops at the hanger.
+            surface_post_mounts=(_mount(7.25, 1.5), _mount(1.5, 7.25), _mount(1.5, 7.25, -4.73)),
+            **_GUARD),
     # The lift-out section at the hoist: its two bases unscrew. Never out while anyone but the
     # crew is up here (notes/attic_hook.md).
     Railing(uid="2XSFRWVG9S", tag="RL-A-HOIST", path=(pt(_GATE_X, _GUARD_Y), pt(_GATE_X, inch(9))),
-            start_post_ref="RL-A-STAIR", surface_post_mounts=(_mount(dx=-1.75), _mount(dx=-1.75)),
+            start_post_ref="RL-A-STAIR", surface_post_mounts=(_mount(7.25, 1.5), _mount(5.1, 1.5, -0.9)),
             **_GUARD),
 ]
 
-MAIN_ELEMENTS = [*_BLOCK_NODES, _BLOCK]
+MAIN_ELEMENTS = [*_BLOCK_NODES, _BLOCK, *_BLOCK_HANGERS]
 SECOND_ELEMENTS = [*_NODES, *_BEAMS, _POST, *_HANGERS]
 ATTIC_ELEMENTS = [NOOK_FLOOR, *_NOOK_HANGERS, *GUARDS, SPIRAL]

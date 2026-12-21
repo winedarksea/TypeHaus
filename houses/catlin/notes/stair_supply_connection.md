@@ -1,6 +1,6 @@
 # Stair and landing supply connection
 
-`REG-S-HP-STAIR` retains its position (x=218.76″, y=282⅝″), elevation and westward throw,
+`REG-S-HP-STAIR` is at (218.76″, 278¼″) (4⅜″ south since 2026-12-21, off a stud), same elevation and westward throw,
 with 50 cfm through a TRUaire **A220VO 12X06**, including its opposed-blade damper.
 
 The former generic 2 11/16″ neck ended near x=221.95″ while the trunk's west surface is

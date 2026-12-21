@@ -1516,7 +1516,7 @@ OPENINGS = [
                      member='2-ply 9.5" LVL',
                      span=ft(3, 2),
                      load_psf=65.0,
-                     condition="the row is 2,994 plf (65 psf x 18' + 2 x 52 psf x 16' + 160); W-M-E1 carries the roof (445 plf), FS-S-EAST (463), FS-ATTIC (374) and two walls (~190), 1,472 plf; ST-S2A's winder rim is screwed to W-S-E1 above this span (y 59..105\") and comes down as a strip through its studs, at most ~400 plf, 1,872 plf in all; deflection L/360 live, L/240 total; dry use; uniform load only; see notes/header_spans_r602_7.md section 5a")),
+                     condition="the row is 2,994 plf (65 psf x 18' + 2 x 52 psf x 16' + 160); W-M-E1 carries the roof (445 plf), FS-S-EAST (463), FS-ATTIC (374) and two walls (~190), 1,472 plf, plus 830 lb from ST-S2A's joist line 4-1/2\" from the south end; deflection L/360 live, L/240 total; dry use; uniform load only; see notes/header_spans_r602_7.md section 5a")),
 ]
 
 ROOMS = [
@@ -2042,7 +2042,7 @@ SLABS = [
 # unchanged; only the flight's elevation is.
 #
 # ** THE CARPET DOES NOT MOVE ANY OF THAT. ** This is the carpeted flight (prices.toml
-# [stair_treads]; MW-STANDARD gives the oak to ST-M2S and ST-S2A instead): Refine, a dense
+# [stair_treads]; MW-STANDARD gives the oak to ST-M2S instead): Refine, a dense
 # multi-level loop glued to tread and riser with no cushion, 1/4" (owner 2026-11-01,
 # notes/basement_carpet.md). The resolver draws the 1" substrate below a separate 1/4" carpet
 # covering, with the finished faces on the theoretical line. Every riser,

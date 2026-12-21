@@ -60,10 +60,11 @@ room it opens from, and treats the zone a stair reaches as the house:
 | `RM-A-STUDIO` (+ studio bath, ERV closet) | 50 cfm out | `D-A-HALVES` 32" x 3/4" | 24.0 in^2 | **3.8 Pa** | 27 in^2 |
 | `RM-S-PLANT` | 0 (70 cfm out until sealed, 2026-11-12) | `D-S-PLANT`, sealed steel | - | no System 1 air | - |
 | `RM-A-EAST-UNFIN` | 0 (35 cfm out until its ducted return, 2026-11-12, below) | `D-A-STUDY`, sealed | - | balanced (4.8 Pa before) | - |
-| `RM-A-STUDY` | 100 cfm | open to the stair well | - | pass | - |
+| `RM-A-STUDY` + `RM-S-STUDY2` | 250 cfm out, one volume since 2026-12-21 | `D-S-STUDY2`, a 36" cased opening, no leaf | open | pass | - |
 
-`RM-A-STUDY` is at the attic stair head, so its own air leaves down the well; the old table
-sent it through the bookcase door. `RM-A-EAST-UNFIN` is graded through `D-A-STUDY` because
+`RM-A-STUDY` opens onto the study below for the whole width of `FO-A-STAIR`, so the two studies are one
+air volume: 75 + 75 cfm low and 100 at the desk all leave through `D-S-STUDY2` to the hall. The old
+table sent the attic's 100 through the bookcase door. `RM-A-EAST-UNFIN` is graded through `D-A-STUDY` because
 the model holds no opening between it and the well. It no longer needs to be: the bookcase door
 passes no air (sealed, 2026-11-12) and the room has its own return.
 
@@ -86,7 +87,7 @@ all; the fan sees the extra external static and the balance moves elsewhere.
   the room vents to Study 2 through its own transfer pair (`notes/plant_room.md`). Study 2's
   supply is now two 75 cfm grilles (`REG-S-HP-STUDY2`, `-S`) and leaves through the cased
   `D-S-STUDY2`.
-* **`D-S-STUDY2`.** `is_door=False` — a cased opening with no leaf. `RM-S-STUDY2`'s 75 cfm
+* **`D-S-STUDY2`.** `is_door=False` — a cased opening with no leaf. Both studies' 250 cfm
   has a permanently open path.
 * **`RM-A-EAST-UNFIN` (35 cfm).** Returns through its own grille at the air handler (below);
   the Murphy door passes no air, so it has no undercut to cut.

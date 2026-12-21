@@ -289,8 +289,8 @@ OPENINGS = [
              condition="the row is trusses on an exterior wall over a 32' width with 2' overhang (65 psf x 18' + 80 plf of wall = 1,250 plf) and this header stands on the x=18' line under the RB-HOUSE ridge plate (18' of rafters x 50 psf = 900 plf, plus ~60 plf of partition); roof only, deflection L/240 live, L/180 total; dry use; uniform load only; see notes/header_spans_r602_7.md section 5a")),
     # The band wall's opening onto the stair head — the source's 2'-7 1/2" gap at
     # x 18'-6"..21'-1 3/4", the only way between the east loft and the stair vestibule.
-    # Purchased 30x80 (custom width) Murphy bookcase door, west hinged and swinging into the
-    # study. Its 32x82 RO (owner, 2026-11-01) stands as far west as the framing allows:
+    # Purchased 30x80 (custom width) Murphy bookcase door, west hinged and swinging north, away
+    # from the study. Its 32x82 RO (owner, 2026-11-01) stands as far west as the framing allows:
     # x 18'-6 1/4"..21'-2 1/4", the west king on the wall's end against W-A-C1B's finish, so
     # the header ends under W-A-SN's raked plate (the 38" RO's east jack ran into it). The
     # product record carries body, casing, passage and clearance dimensions separately.
@@ -764,9 +764,6 @@ FLOOR = [
                                  # Keep the new basin dry vent out of the 320" flange.
                                  # y=64" -> 66" clears ED-S-PLANT-LT's box.
                                  line_overrides=((inch(64), inch(66)), (inch(320), inch(324))),
-                                 # FURN-S-STUDY-TRACK-BALCONY's ceiling track screws up into
-                                 # this line (it also crosses the plant room, harmlessly).
-                                 extra_lines=(inch(9.5),),
                                  # ** LSL RIM SINCE 2026-08-29, AND THE REASON IS BEARING,
                                  # NOT BANDING — BUT READ THE GEOMETRY BEFORE BELIEVING
                                  # THAT. ** The joists run in x, so this deck's rims land at

@@ -2,7 +2,7 @@
 
 Graded by `code.R311_7_5_2_tread_depth` (`checks/code/mn_residential/stair_nosings.py`) and
 `code.R311_7_6_stair_head_landing` (`checks/code/mn_residential/stair_arrival.py`).
-`tests/test_stair_nosings.py` reproduces §3 and §4.
+`tests/test_stair_nosings.py` reproduces §3.
 
 ## 1. The rules
 
@@ -40,7 +40,6 @@ meets sits one board beyond the line (one board plus the carpet on ST-B2M):
 
 - ST-M2S / ST-B2M: both half-landings start 3/4" (1 1/4") past their flights and the upper
   flight hangs that far off the stairhead header.
-- ST-S2A: FO-A-STAIR's west edge moved 22'-5 3/8" → 22'-4 5/8".
 - ST-G-SERVICE start 50'-9 5/8" → 50'-10 3/8"; ST-SG-PORCH start 32.167' → 32.229'.
 
 A lip over every riser that climbs onto a landing or floor projects the flight's nosing past
@@ -50,15 +49,11 @@ that riser's finished face.
 |---|---|---|
 | ST-B2M | 12 × 10" | 14 × 1" (6 + 6 treads, lower landing (carpet over the nose), LVP stairhead) |
 | ST-M2S | 14 × 10" | 16 × 1" (7 + 7 treads, lower landing, oak stairhead) |
-| ST-S2A (straight run) | 12 × 10" | 13 × 1" (12 treads, oak stairhead) |
 | ST-G-SERVICE, ST-SG-PORCH | 4 × 11" | 4 × 0" |
 
 ST-B2M's split step, up onto the upper half-landing, gets a lip too. It is a sideways riser,
 so no straight run reads it.
 
-## 4. The stairhead landing
+## 4. The spiral
 
-ST-S2A's head is the tightest. It climbs west. The header is at x = 268.625" and the lip
-reaches 0.75" riser + 1" nosing east of it, so the top nosing is at x = 270.375". RM-A-STUDY's
-west clear face is at x = 219.38", which leaves 270.375 − 219.38 = 51.0" of floor past the
-nosing against 36", across the 36" stair width.
+`ST-S2A` is a steel kit since 2026-12-21 with its own nosings (`spiral_stair_basis.md`).

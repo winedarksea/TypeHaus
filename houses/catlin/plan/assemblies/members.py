@@ -20,6 +20,16 @@ POST_CONCEALED_SPF = Assembly(
     source="catlin-house stairwell posts P-M-STRWELL-S and P-M-STRWELL-SS: SPF 4x4, slab to main floor, wrapped by W-B-WELL's gypsum (2026-11-16; was POST_WHITE_PAINT, exposed and painted)",
 )
 
+# P-S-NOOK stands in the open in Study 2: a clear, straight S4S stick, eased edges, painted.
+POST_PAINTED_SPF = Assembly(
+    tag="POST_PAINTED_SPF",
+    layers=(
+        Layer(name="post-spf-paint-white", material_ref="post-spf-paint-white", thickness=inch(3.5),
+              function=LayerFunction.STRUCTURE),
+    ),
+    source="catlin-house P-S-NOOK: SPF No.2 4x4, S4S, edges eased, primed and two coats of trim enamel",
+)
+
 # The two heat-pump ground stands. Mill-finish extruded aluminium, and the alloy is a
 # corrosion choice rather than a preference: an 18" stand on a pad at grade stands in the
 # splash and the plough line all winter, and aluminium with a 316 stainless anchor through

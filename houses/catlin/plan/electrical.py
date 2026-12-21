@@ -1453,7 +1453,7 @@ CONDUIT_TRUNKS = [
 # Star topology, not daisy chain: every run is a home run from ED-B-NET-PATCH, which is
 # what `electrical.data_reachability`'s from_ref/to_ref graph walk needs to mean anything.
 DATA_HEAD_END = [
-    # Router, PoE switch and patch field in the basement mechanical room, 2' north of
+    # Router, PoE switch and patch field in the workshop, 2' north of
     # ED-B-PANEL (29') and clear of the ERV duct crossing at 31'-4". It is the only
     # low-voltage device on a branch circuit: CKT-HA, with the HA server it sits beside.
     ElectricalDevice(uid="CND001AAAA", tag="ED-B-NET-PATCH", kind=DeviceKind.DATA_OUTLET,
@@ -1466,7 +1466,7 @@ DATA_HEAD_END = [
 ]
 
 DATA_TRUNKS = [
-    # The spine riser: basement mechanical room to the attic floor, 6" east of the
+    # The spine riser: workshop to the attic floor, 6" east of the
     # radon/vent bundle. Every upstairs pull goes through this one pipe.
     ConduitRun(uid="CDT008AAAA", tag="CD-B-DATA-CHASE", cables=(RacewayCable(count=3, outside_diameter=inch(0.287), cable_type="CMR", role="indoor Cat 6A: kitchen AP, doorbell, studio AP", source="trueCABLE Cat6A Riser U/UTP 23AWG CMR spec sheet rev 3: OD 7.30 mm"),
                        RacewayCable(count=3, outside_diameter=inch(0.26), cable_type="CMP", wet_location=True, role="outdoor Cat 6A: porch AP, backyard camera, canopy camera", source="Prysmian GenSPEED 10 UTP Indoor/Outdoor Plenum Cat 6A 7141007, REV 09/25: OD 0.260 in, CMP, Wet Location rated per UL 83, SUN RES")),
@@ -2573,19 +2573,18 @@ NEC_FILL_SECOND = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-BW1", face="left", distance_from_start=inch(49.875),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
+    # A guide-light duplex: the night light at ST-S2A's foot.
     ElectricalDevice(uid="NEC027AAAA", tag="ED-S-STUDY2-RC2", kind=DeviceKind.RECEPTACLE,
-                     type_ref="ED-T-LEV-DUPLEX-20",
+                     type_ref="ED-T-LEV-GUIDE",
                      circuit="CKT-RC-SECOND",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-C1", face="right", distance_from_start=inch(93.375),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    # 26" AFF, above the study-nook seat top and cushion (plan/study_nook.py, 2026-10-02):
-    # at 16" the seat buried it. Now the nook's lamp and charging outlet.
     ElectricalDevice(uid="NEC028AAAA", tag="ED-S-STUDY2-RC3", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-DUPLEX-20",
                      circuit="CKT-RC-SECOND",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(26)),
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-SS2", face="right", distance_from_start=inch(50.5),
                          normal_gap=inch(0), rotation_offset=deg(0)))),

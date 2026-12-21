@@ -89,6 +89,7 @@ from .members import (
     ELM_TIMBER,
     EQUIP_STAND_ALUM,
     POST_CONCEALED_SPF,
+    POST_PAINTED_SPF,
     POST_WHITE_PAINT_DF,
 )
 from .mixes import (
@@ -182,6 +183,7 @@ __all__ = [
     "MATERIALS_ISHTAR",
     "MATERIALS_METAL",
     "POST_CONCEALED_SPF",
+    "POST_PAINTED_SPF",
     "EQUIP_STAND_ALUM",
     "POST_WHITE_PAINT_DF",
     "ELM_TIMBER",

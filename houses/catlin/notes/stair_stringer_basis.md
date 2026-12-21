@@ -7,6 +7,9 @@ Model: `Stair.stringer_profile` / `stringer_material` / `stringer_spacing` /
 
 Rises are the decision #112 values (7 mm Cotton Oak, main floor +1.0255906"; amended 2026-11-05).
 
+> **ST-S2A is a steel spiral since 2026-12-21** (`spiral_stair_basis.md`). Its figures here are the old
+> straight-and-winder flight's; they are kept for the method.
+
 ## 1. Why
 
 Every flight had two 2x12s, one at each lane edge, whatever its width or run, and nothing

@@ -257,29 +257,22 @@ DUCTS_HVAC_SECOND = [
             material="galvanized", design_cfm=100),
     # THE STUDY BRANCH (2026-11-15): one straight 10x6 south in SF-S-DUCT, an 18" flat-
     # bottomed offset reducer between the trunk's cap (y=9'-10") and this run's start
-    # (centre 7 1/2" west, so the top collar lands under REG-A-HP-STUDY), three collars on
-    # clean faces and a cap. 250 cfm (600 fpm in 10x6): 75 east
-    # (DU-S-HP-STUDY2), 75 south (DU-S-HP-STUDY2-S), 100 up to the attic desk
-    # (DU-S-HP-STUDY-BOOT, 1/2" west of centre). x 221 1/2"-231 1/2" is the soffit's clear
-    # cavity at its west edge (mep.duct_soffit_occupancy).
+    # (centre 7 1/2" west, so the top collar lands under REG-A-HP-STUDY), two collars, and the
+    # south grille on its own end. 250 cfm (600 fpm in 10x6): 75 east (DU-S-HP-STUDY2), 75
+    # south (REG-S-HP-STUDY2-S; a 6" spin-in cannot stand in a 6"-deep cap), 100 up to the
+    # attic desk (DU-S-HP-STUDY-BOOT, 1/2" west of centre). x 221 1/2"-231 1/2" is
+    # SF-S-STUDY-DUCT's clear cavity at its west edge (mep.duct_soffit_occupancy).
     #
     # It stays in the soffit rather than rising at the cap: FS-ATTIC's I-joists run in x, so
     # travelling south above them would bore ~5 joists 15" off the x=18' bearing, inside every
     # published no-hole zone (DESIGN-LOG, "Study duct south end").
     #
-    # 99 1/8" storey is a 6"-deep duct on SF-S-DUCT's clear underside, flush with the trunk's.
+    # 99 1/8" storey is a 6"-deep duct on the soffit's clear underside, flush with the trunk's.
     DuctRun(uid="27B8FKNDPB", tag="DU-S-HP-SOUTH", system=DuctSystem.SUPPLY,
-            path=(pt(ft(18, 10.5), ft(8, 4)), pt(ft(18, 10.5), inch(33))),
+            path=(pt(ft(18, 10.5), ft(8, 4)), pt(ft(18, 10.5), inch(27.5))),
             elevations=(inch(99.125), inch(99.125)),
             width=inch(10), depth=inch(6), routing=DuctRouting.SOFFIT,
             soffit_ref="SF-S-STUDY-DUCT", design_cfm=250, material="galvanized"),
-    # Study 2's south grille: a 6" round straight out of the 10x6's end into a 6"-to-8x6 boot
-    # on the box's south face (2026-12-21). 382 fpm at 75 cfm. EXPOSED like DU-S-HP-STUDY2.
-    DuctRun(uid="8RHR9QCJJS", tag="DU-S-HP-STUDY2-S", system=DuctSystem.SUPPLY,
-            path=(pt(ft(18, 10.5), inch(33)), pt(ft(18, 10.5), inch(27.5))),
-            elevations=(inch(99.125), inch(99.125)),
-            diameter=inch(6), routing=DuctRouting.EXPOSED,
-            material="galvanized", design_cfm=75),
     # DU-S-ERV-HP-FEED is in plan/mep_erv_l3.py: it comes off the attic sub-manifold and
     # ends in EQ-S-ERV-MIX on the attic deck; it never enters SF-S-DUCT.
 ]

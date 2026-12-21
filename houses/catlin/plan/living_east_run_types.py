@@ -4,7 +4,7 @@ The living-room bases are the library's 24"-deep SEKTION frames (`SEKT-B*`, sinc
 2026-10-20), the two carousel corners are `SEKT-CORNER-B38`, both shared catalog. What is
 here is what the house orders round them: the carousel corner as a product, the peninsula's
 floor anchoring frame and connector rails, the FÖRBÄTTRA-faced end panels and seating face,
-and the elm slat partition. NOT editable, in the `study_nook_types.py` idiom. Prices
+and the elm slat partition. NOT editable, in the `ikea_shared_products.py` idiom. Prices
 live in prices.toml.
 """
 
@@ -42,7 +42,7 @@ SEKTION_CORNER_WALL_FRAME = Product(
 LIVING_EAST_RUN_PRODUCTS = (SEKTION_FLOOR_ANCHOR, SEKTION_CONNECTOR_RAIL,
                           SEKTION_BASE24_FRAME, SEKTION_WALL12_FRAME, SEKTION_CORNER_WALL_FRAME)
 
-# FÖRBÄTTRA matte white, site-cut from the 25x80 panel (study_nook_types.py's product).
+# FÖRBÄTTRA matte white, site-cut from the 25x80 panel (ikea_shared_products.py's product).
 _PANEL = "PROD-IKEA-FORBATTRA-MATTE-25-80"
 
 LIVING_END_PANEL = FurnitureType(

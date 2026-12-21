@@ -241,8 +241,9 @@ def handrail_findings(catlin_plan):
 
 def test_the_house_passes_on_measured_geometry_not_on_authored_claims(handrail_findings):
     assert handrail_findings
-    assert all(f.result in (Result.PASS, Result.NOT_APPLICABLE) for f in handrail_findings), [
-        f.message for f in handrail_findings if f.result is not Result.PASS]
+    left = [f for f in handrail_findings if f.result is not Result.PASS]
+    # The kit's own rail is graded by the spiral checks; nothing else may be N/A.
+    assert [(f.element_tags, f.result) for f in left] == [(("ST-S2A",), Result.NOT_APPLICABLE)]
     assert any("as drawn" in f.message for f in handrail_findings)
 
 

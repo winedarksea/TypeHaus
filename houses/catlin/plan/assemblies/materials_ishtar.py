@@ -251,6 +251,10 @@ MATERIALS_ISHTAR = [
     Material(tag="post-df-paint-white", name="White-painted DF-L (SG 0.50)", r_per_inch=1.00,
              density=530.0, perm_rating=1.0, hatch="lumber", color="#f4f2ee",
              source="balcony centre 6x6 pillars PT-SG-BR2/BF2, exterior white paint over Douglas Fir-Larch specified at specific gravity 0.50 so the SG >= 0.50 clause is met at both ends — ESR-2604 §3.2.2 for the CCQ46SDS2.5 cap above, ESR-2105 §3.5.2 and ESR-3096 §3.2.2 for the MSTA12Z strap and L50Z angles at the base below; painted softwood ~1 perm-in"),
+    # P-S-NOOK, the one interior framing post left exposed: spf with paint on it.
+    Material(tag="post-spf-paint-white", name="White-painted SPF post", r_per_inch=1.25,
+             density=460.0, perm_rating=2.9, hatch="lumber", color="#f4f2ee", specific_gravity=0.42,
+             source="library `spf`, primed and two coats of trim enamel"),
     # retaining-block (raised garden outer face), polycarbonate-multiwall (breezeway
     # glazing) and aluminum-extrusion (breezeway glazing trim) were promoted to
     # library/materials/ (CONTRIBUTING §Promotion flow); they arrive here

@@ -24,12 +24,9 @@ open, in the listed stacks. `CurtainTrackSpec.show_curtains=False` draws the rai
 | `FURN-M-LIV-TRACK-S` | ceiling, 107½" datum | y 9 9/16" | x 301" (end-closing) → 425¼" (SE corner) | 337–352", 352–367" (mid-pier) | `FS-S-EAST` extra joist line y 9½" |
 | `FURN-M-LIV-TRACK-PORCH` | wall `W-M-S2`, rail top 88" AFF | 3" off wall | x 219½" (C1 corner) → 291" (end-closing) | 219½–226½", 284–291" | 3 fittings; ends on `BK-M-S2-ROD` + king packs |
 | `FURN-M-BED-TRACK-W` | ceiling, 107½" datum | x 9 9/16" | y 6¾" (SW corner) → 153½" (NW corner) | y 73–88", 88–103" (W1/W2 pier) | crosses `FS-S-WEST` trusses at 16" |
-| `FURN-S-STUDY-TRACK-BALCONY` | ceiling, 227½" | y 9 9/16" | x 219½" (corner) → 291" (end-closing) | 219½–233½" (one-way, west) | `FS-ATTIC` extra joist line y 9½" |
 
-The two extra lines are 6½" off the y=16" line and 9½" off y=0, so both keep their own tie
-(`resolve/floor_lines.extra_lines`). They add three I-joist pieces (FS-ATTIC's is in two
-pieces at the centre bearing), 60 LF ordered. The FS-ATTIC line also runs over the plant
-room's ceiling, which is harmless.
+The extra line is 6½" off the y=16" line and 9½" off y=0, so it keeps its own tie
+(`resolve/floor_lines.extra_lines`). FS-ATTIC's twin went with the deck curtain, 2026-12-21.
 
 **The BALC middle fitting is a field item.** The run spans `D-M-PORCH`'s header (x 221⅓–
 290⅔"), which sits 1¼" behind the stud face; a backing band cannot cross a header. VIDGA
@@ -45,7 +42,6 @@ this reason.
 - STRANDMON: moved 3" east, ¾" off the closed bedroom curtain.
 - `ED-M-PORCH-FLOOD-SW` / `-SW`: 1" from the S run's west end and from BALC's east end.
 - `EQ-M-HP2-LIVING`: its bottom (90" AFF) is 2" above the BALC rail top.
-- `ED-S-STUDY2-SPOT1`: 1" east of the deck run's end-closing curve.
 - Receptacles behind a closed curtain, at ~16–18" AFF: `ED-M-LIVING-RC5` (behind the
   mid-pier stack), `ED-M-BED-RC6`, `ED-M-BED-RC7`, `ED-S-STUDY2-RC1`. A cord there breaks
   the hem seal; prefer the room's other outlets for anything left plugged in.
@@ -59,7 +55,12 @@ this reason.
 | `FURN-S-STUDY2-SHADE-S1/-S2` | `WIN-S-STUDY1/-2` (south) | 30×48 | motorized |
 | `FURN-S-STUDY2-SHADE-E` | `WIN-S-STUDY3` (east) | 27×48 | motorized |
 | `FURN-A-STUDY-SHADE-JUL-E` | `WIN-A-S-JUL-E` | 27×54 | motorized |
-| `FURN-A-STUDY-SHADE-S3` | `WIN-A-S3` | 14×24 | cordless (under the motor's minimum width) |
+| `FURN-S-STUDY-SHADE-BALCONY` | `D-S-BALCONY` | 66×96, outside mount at 90" AFF on `BK-S-S2-BALCONY-SHADE` | cordless |
+
+**The balcony door (2026-12-21).** Its leaves swing in, and a curtain on a track stands in their sweep.
+One shade over the casing does not: raise it past the 80" leaves and the door is free. A shade per leaf
+would have been two parts screwed to a fiberglass door. `WIN-A-S3` lost its shade: the window
+is now over the open study, out of reach.
 
 Inside mount, in the reveal. `advisory.wall_backing_present` now reads a body that sits
 wholly within an opening's rough opening as fixed into the opening (N/A), which also
@@ -111,7 +112,6 @@ covers the living-room blinds.
 
 - Confirm the US article numbers, the panel sizes and the price at order.
 - Fullness 1.8–2×; hem each panel to kiss the floor after the track is up.
-- Confirm the motorized minimum width (WIN-A-S3 is assumed under it).
 - Confirm the stack plus headrail clears the tilt-turn sash top in turn mode, including the
   inward escape sashes (BED-S1/S2, JUL-E; Andersen cranks retired 2026-11-13).
 - The BALC header nailer (above).

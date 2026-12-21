@@ -6,7 +6,7 @@
 # curve back to the wall, or at a centre overlap. Ceiling runs seal the top. Envelopes are
 # the CLOSED curtain from a 1/2" floor kiss (Mount.elevation is off the room's finished
 # floor) to the ceiling, 6" deep with the back on the finish face (y/x 6.51"); the rail
-# runs 3" off the wall. The ceiling runs screw into a joist: FS-S-EAST's and FS-ATTIC's
+# runs 3" off the wall. The ceiling runs screw into a joist: FS-S-EAST's
 # extra line at y 9 1/2", and FS-S-WEST's trusses crossing the bedroom run at 16".
 #
 # Shades are inside mount at the opening (the FURN-M-LIV-BLIND-* idiom): sill AFF and the
@@ -48,11 +48,14 @@ MAIN_WINDOW_COVERINGS = [
 ]
 
 SECOND_WINDOW_COVERINGS = [
-    # D-S-BALCONY: x 219 1/2" (corner) to 291" (end-closing), one panel stacking west.
-    Furniture(uid="H99NTV3GRV", tag="FURN-S-STUDY-TRACK-BALCONY", type_ref="FT-CURTAIN-TRACK-STUDY-BALCONY",
+    # D-S-BALCONY: one cordless shade on the wall over the casing, drawn raised. The leaves swing
+    # in, so it is up whenever the door is used; a curtain would hang in their sweep.
+    Furniture(uid="BSS2NFR26K", tag="FURN-S-STUDY-SHADE-BALCONY", type_ref="FT-CELLULAR-SHADE-6696-CORDLESS",
               room="RM-S-STUDY2",
-              position=pt(inch(255.25), inch(9.5625)), rotation=deg(180),
-              mount=Mount(kind=MountKind.CEILING, elevation=inch(0.5))),
+              mount=Mount(kind=MountKind.WALL, elevation=inch(90)),
+              location=Location(attachment=WallAttachment(
+                  wall_ref="W-S-S2", face="left", distance_from_start=inch(40),
+                  normal_gap=inch(0), rotation_offset=deg(-180)))),
     # Motorized: WIN-S-STUDY1/-2 (south), WIN-S-STUDY3 (east, 36" sill).
     # RM-S-PLANT (2026-11-12): motorized roller shades inside the Corian reveals, the summer
     # sun control. Closed only with sun on the glass, the room over setpoint and outdoors
@@ -102,17 +105,12 @@ SECOND_WINDOW_COVERINGS = [
 ]
 
 ATTIC_WINDOW_COVERINGS = [
-    # WIN-A-S-JUL-E motorized; WIN-A-S3 cordless (14" is under the motor's minimum).
+    # WIN-A-S-JUL-E motorized. WIN-A-S3 stays bare: a 14" fixed light over the study void, out of
+    # reach, and under a motor's minimum width.
     Furniture(uid="CRS8FD8CFD", tag="FURN-A-STUDY-SHADE-JUL-E", type_ref="FT-CELLULAR-SHADE-2754-MOTOR",
               room="RM-A-STUDY",
               mount=Mount(kind=MountKind.WALL, elevation=inch(30.5)),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-A-S3", face="left", distance_from_start=inch(24),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
-    Furniture(uid="N4CVFTG3G2", tag="FURN-A-STUDY-SHADE-S3", type_ref="FT-CELLULAR-SHADE-1424-CORDLESS",
-              room="RM-A-STUDY",
-              mount=Mount(kind=MountKind.WALL, elevation=inch(30.5)),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-A-S3", face="left", distance_from_start=inch(80),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),
 ]
