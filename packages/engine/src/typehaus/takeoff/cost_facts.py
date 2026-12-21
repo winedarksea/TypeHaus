@@ -188,7 +188,8 @@ def fact_trade(section: str, row: Mapping[str, Any]) -> str | None:
         carrier = str(row.get("carrier") or "")
         if "pairing kit" in str(row.get("part") or "").lower():
             return "furniture"         # ships with the appliance (audit:2026-09-12)
-        return {"appliance": "electrical", "pipe_accessory": "plumbing"}.get(carrier)
+        return {"appliance": "electrical", "pipe_accessory": "plumbing",
+                "attic_fill": "insulation"}.get(carrier)
     if section == "construction_returns":
         return _return_trade(row)
     if section == "floor_finishes":

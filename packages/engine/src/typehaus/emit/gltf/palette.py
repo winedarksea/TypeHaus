@@ -268,6 +268,8 @@ _PALETTE: dict[str, tuple[float, float, float, float]] = {
     "tub_mortar_bed": (0.64, 0.62, 0.56, 1.0),
     "window_return": (0.93, 0.92, 0.89, 1.0),  # explicit gypsum / paint materials win
     "fireblock": (0.80, 0.66, 0.45, 1.0),  # a chase's plywood fireblock (material wins)
+    "attic_access": (0.90, 0.89, 0.86, 1.0),  # a ceiling hatch kit's frame and lid
+    "attic_access_block": (0.80, 0.66, 0.45, 1.0),  # its end blocks, framing lumber
     "gutter": (0.85, 0.86, 0.87, 1.0),     # metal gutter
     # stormwater below the gutter (→ emit/trades.py, trade "drainage")
     "downspout": (0.85, 0.86, 0.87, 1.0),  # the gutter's own aluminium, drawn down the wall

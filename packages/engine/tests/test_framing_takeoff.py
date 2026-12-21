@@ -91,9 +91,11 @@ def test_framing_takeoff_reconciles_and_groups(catlin_model) -> None:
     # Plus the framed ceiling linings, derived for the order only (→ takeoff/ceiling_framing).
     ceiling = ceiling_lining_members(catlin_model)
     assert ceiling, "catlin frames the sauna, plant-room and ESS ceilings; this should not be empty"
+    # Plus a ceiling hatch's two end blocks (→ resolve/attic_accesses.py).
+    blocks = sum(len(a.block_lengths_m) for a in catlin_model.attic_accesses)
     assert sum(int(row["pieces"]) for row in rows) == (
         len(members) - len(ripped) - len(not_lumber) - len(straps) - len(hardware) - len(kit)
-        - len(membrane) - len(skirts) + len(ceiling))
+        - len(membrane) - len(skirts) + len(ceiling) + blocks)
     assert not any(rip_stock(str(row["profile"]), row["material"]) for row in rows)
 
     for row in rows:
@@ -342,9 +344,10 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
     membrane = sum(1 for m in members if m.category == "membrane")
     skirts = sum(1 for m in members if m.category in ("stair_skirt", "stair_soffit"))
     ceiling = len(ceiling_lining_members(catlin_model))
+    blocks = sum(len(a.block_lengths_m) for a in catlin_model.attic_accesses)
     assert sum(int(row["pieces"]) for row in bom["framing"]) == (
         len(members) - ripped - not_lumber - straps - hardware - kit - membrane - skirts
-        + ceiling)
+        + ceiling + blocks)
 
 
 # Every collection on ``ResolvedModel`` is either billed by a BOM section or waived here with
@@ -436,6 +439,8 @@ _BOM_COVERAGE: dict[str, tuple[str, ...]] = {
     "wall_penetrations": ("wall_penetrations",),
     "mount_blocks": ("wall_penetrations",),
     "window_wells": ("window_wells",),
+    # A ceiling hatch: the kit in [openings], its end blocks in [framing] (#173).
+    "attic_accesses": ("openings", "framing"),
     "conduits": ("conduit", "conduit_fittings", "conductors"),
     "device_boxes": ("electrical_boxes",),
     "electrical_labels": ("electrical_labels",),

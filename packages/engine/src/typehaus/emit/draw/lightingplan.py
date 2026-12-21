@@ -30,6 +30,7 @@ import math
 from typehaus.emit.draw._shared import emit_ghost_walls
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
+from typehaus.emit.draw.plan_attic_access import emit_attic_accesses
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder, Text
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.placeable_symbols import place_local, plan_symbol_strokes
@@ -75,6 +76,7 @@ def has_lighting_content(model: ResolvedModel, storey_tag: str) -> bool:
 def build_lighting_plan(model: ResolvedModel, storey: str) -> Scene:
     b = SceneBuilder(name="lighting-" + storey, units="in")
     emit_ghost_walls(b, model, storey)
+    emit_attic_accesses(b, model, storey, overhead=False)
 
     types = luminaire_types(model.plan.library)
     device_types = {product.tag: product

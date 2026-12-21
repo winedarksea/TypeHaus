@@ -76,6 +76,8 @@ _LAYER_STYLE = {
     # A-FLOR-OPEN says it is a hole. A plan is a view down, and a hole in a deck and a deck
     # look identical from above.
     "A-FLOR-OPEN": (30, 35),
+    # A ceiling hatch overhead (dashed on A-1xx, solid on the reflected ceiling plan).
+    "A-CLNG-OPEN": (30, 25),
     "A-WALL-BELW": (9, 15),
     "P-SANR-PIPE": (33, 30),
     "P-DOMW-PIPE": (5, 30),

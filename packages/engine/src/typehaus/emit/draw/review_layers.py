@@ -100,6 +100,7 @@ _EXACT: dict[str, str] = {
     # A hole in a deck is a hole in the SHELL, beside the slab it perforates — not an
     # opening in the ``A-DOOR``/``A-GLAZ`` sense, which is a leaf in a wall.
     "A-FLOR-OPEN": SHELL,
+    "A-CLNG-OPEN": SHELL,  # a ceiling hatch, the same shell read overhead
     "L-SITE-GRAD": SITE,
 }
 

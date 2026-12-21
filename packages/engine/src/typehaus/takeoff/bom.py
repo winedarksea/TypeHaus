@@ -15,6 +15,7 @@ from typehaus.hardware.config import (
 )
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.anchors import sill_gasket_rows
+from typehaus.takeoff.attic_markers import depth_marker_rows
 from typehaus.takeoff.backup_calc import backup_runtime_summary
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
 from typehaus.takeoff.column_trim import column_trim_takeoff
@@ -240,7 +241,8 @@ def bill_of_materials(
         # `PipeAccessory` existed: valves and preventers by the piece, and the loose
         # gasket/bracket/foam kits that go in with them.
         "plumbing_specialties": plumbing_specialties_takeoff(model),
-        "install_parts": install_parts_takeoff(model),
+        # Plus the attic's blown-fill depth markers, each (R303.1.1.1, takeoff/attic_markers).
+        "install_parts": install_parts_takeoff(model) + depth_marker_rows(model),
         # Hot-water line insulation by the foot (R403.4.2). A field on the run, so it
         # cannot drift out of length with the pipe it sleeves.
         "pipe_insulation": pipe_insulation_takeoff(model),

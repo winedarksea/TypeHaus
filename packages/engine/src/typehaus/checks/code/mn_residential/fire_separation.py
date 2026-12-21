@@ -148,6 +148,31 @@ def _lines(wall, lining) -> bool:
     return a.distance(b) <= 0.3 and a.buffer(0.3).intersection(b).length >= _MIN_SHARED_M
 
 
+def _hatch_lids(ctx: CheckContext, garage, type_x: bool, cid: str) -> list[Finding]:
+    """R302.6: an attic hatch in an attached garage's ceiling keeps the membrane's grade."""
+    out: list[Finding] = []
+    need = "5/8\" Type X" if type_x else "1/2\" gypsum"
+    for record in ctx.model.attic_accesses:
+        if record.room_ref != garage.tag:
+            continue
+        ref = getattr(ctx.plan.by_tag(record.tag), "lid_material_ref", None)
+        if ref is None:
+            out.append(_unknown(cid, f"{record.tag} in {garage.tag}'s ceiling states no lid "
+                                f"material; R302.6 asks its lid carry {need}",
+                                (record.tag,), "R302.6"))
+            continue
+        material = next((m for m in ctx.plan.library.materials if m.tag == ref), None)
+        grade = getattr(material, "gypsum_type", None)
+        if grade is None or (type_x and grade != "type-x"):
+            out.append(_fail(cid, f"{record.tag}'s lid is {ref}; R302.6 asks {need} on the "
+                             f"garage side of {garage.tag}'s ceiling",
+                             (record.tag, garage.tag), "R302.6"))
+        else:
+            out.append(_pass(cid, f"{record.tag}'s lid carries {ref} ({grade}), the garage "
+                             "ceiling's membrane", "R302.6"))
+    return out
+
+
 @check(Tier.CODE, "code.R302_5_garage_separation")
 def garage_separation(ctx: CheckContext) -> list[Finding]:
     """R302.5.1 / R302.6 — the garage is separated from the dwelling.
@@ -295,6 +320,8 @@ def garage_separation(ctx: CheckContext) -> list[Finding]:
                                  f"{door_type.core or 'unrated'} leaf; R302.5.1 requires "
                                  "1-3/8\" solid wood or steel, or a 20-minute rating",
                                  (door.tag, garage.tag), "R302.5.1"))
+
+        out.extend(_hatch_lids(ctx, garage, bool(overhead), cid))
 
         # 3. no supply/return duct, and no passive transfer louver, opening into the garage.
         # TRANSFER is in the tuple for the same reason SUPPLY and RETURN are, and with less

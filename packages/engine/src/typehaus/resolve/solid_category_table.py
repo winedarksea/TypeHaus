@@ -195,6 +195,12 @@ ROWS: tuple[C, ...] = (
       finish_group="accessory", billed_elsewhere=True, collision=_HARD),
     C("ceiling", trade="drywall", ifc_class=_COVER, ifc_predefined="CEILING",
       billed_elsewhere=True),
+    # A ceiling hatch into a truss attic (resolve/attic_accesses.py, #173): the kit, billed in
+    # [openings]; its two end blocks, billed in [framing] off model.attic_accesses.
+    C("attic_access", trade="carpentry", ifc_class=_COVER, ifc_predefined="CEILING",
+      finish_group="accessory", billed_elsewhere=True),
+    C("attic_access_block", trade="framing", ifc_class="IfcMember",
+      ifc_predefined="USERDEFINED", ifc_object_type="BLOCKING", billed_elsewhere=True),
     # A horizontal attic fill rendered above a room ceiling. Its material carries the face
     # colour (fiberglass is pink), and its trade puts it under Walls → Insulation in the viewer.
     C("insulation", trade="insulation", ifc_class=_COVER, ifc_predefined="INSULATION",

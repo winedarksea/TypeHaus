@@ -30,7 +30,7 @@ from params import (breezeway, driveway, entry_band_brace, foundations, hp1_nort
                     landscape_gardens, landscape_walk, main_deck, porch_guards, raised_garden,
                     roof_trim, roof_wind_clamps, second_deck, solar, court_face,
                     sunken_garden, sunken_garden_drainage)
-from plan import (air_terminal_types, appliance_types, assemblies, bath_finish, lav_types, products_bath_lavs, backing, backing_wet, bath1_storage,
+from plan import (air_terminal_types, appliance_types, assemblies, attic_access, bath_finish, lav_types, products_bath_lavs, backing, backing_wet, bath1_storage,
                   decking_selection, flooring_selection, plant_liner_selection, handrail_types, mirrors, mirror_types,
                   bath_accessories, bath_accessory_types, backing_bath_accessories,
                   towel_accessories, towel_accessory_types, backing_towel_accessories,
@@ -84,7 +84,7 @@ _library = Library(
               *workshop_fume_types.WORKSHOP_FUME_PRODUCTS,
               *media_types.MEDIA_PRODUCTS, *plant_reservoir_types.PLANT_RESERVOIR_PRODUCTS,
               *lamp_types.LAMP_PRODUCTS, *RAILING_PRODUCTS,
-              *court_ladder_types.COURT_LADDER_PRODUCTS),
+              *court_ladder_types.COURT_LADDER_PRODUCTS, *attic_access.ATTIC_HATCH_PRODUCTS),
     # The catalog carries what the house hangs, not the whole library ladder (2026-09-12).
     # The 36" pocket is bought as an Eclisse steel cassette (notes/pocket_frame_eclisse.md).
     # Interior types (function, core, seals) since 2026-11-03: plan/interior_door_types.py,
@@ -514,7 +514,8 @@ PLAN = (
                               *wind_clamps.GARAGE_WALL_WIND_CLAMPS,
                               *wind_clamps.GARAGE_ROOF_WIND_CLAMPS,
                               *braced_walls.GARAGE_BRACED_WALLS,
-                              *braced_walls.GARAGE_BRACED_CONNECTORS, *smart_home.GARAGE_ELEMENTS])
+                              *braced_walls.GARAGE_BRACED_CONNECTORS, *smart_home.GARAGE_ELEMENTS,
+                              *attic_access.ATTIC_ACCESS])
     .with_elements("g-deck", [*mep.GARAGE_DECK_ELEMENTS])
     # --- court (sunken garden / porch / balcony) --------------------------------------------
     .with_elements("court-low", [*sunken_garden.BASEMENT_ELEMENTS,

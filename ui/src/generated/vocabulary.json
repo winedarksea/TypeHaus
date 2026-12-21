@@ -172,6 +172,8 @@
     "alarm_smoke": 12531755,
     "area_drain": 3355446,
     "area_drain_riser": 15132384,
+    "attic_access": 15131611,
+    "attic_access_block": 13412467,
     "backfill_cap": 5521454,
     "backfill_native": 7559488,
     "backflow_preventer": 12096583,
@@ -424,6 +426,8 @@
     "alarm_smoke": 12531755,
     "area_drain": 3355446,
     "area_drain_riser": 15132384,
+    "attic_access": 15131611,
+    "attic_access_block": 13412467,
     "backfill_cap": 5521454,
     "backfill_native": 7559488,
     "backflow_preventer": 12096583,
@@ -627,6 +631,12 @@
     ],
     "area_drain_riser": [
       "drainage"
+    ],
+    "attic_access": [
+      "carpentry"
+    ],
+    "attic_access_block": [
+      "framing"
     ],
     "backfill_cap": [
       "earth"
@@ -1006,6 +1016,8 @@
   "solidTrades": {
     "area_drain": "drainage",
     "area_drain_riser": "drainage",
+    "attic_access": "carpentry",
+    "attic_access_block": "framing",
     "backfill_cap": "earth",
     "backfill_native": "earth",
     "backflow_preventer": "plumbing",

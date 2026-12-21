@@ -85,6 +85,8 @@ const SOLID_CATEGORY_LABEL: Record<string, string> = {
   window_well_drain_column: "Window well drain column",
   window_well_cover: "Window well cover",
   window_well_ladder: "Window well ladder",
+  attic_access: "Attic access hatch",
+  attic_access_block: "Attic access block",
   opening_buck: "Window buck",
   opening_termination_bar: "Termination bar",
   downspout: "Downspout",

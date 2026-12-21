@@ -69,7 +69,7 @@ KIND_POLICY: dict[str, Treatment] = {
                      "opening_sill_pan", "opening_buck", "opening_termination_bar", "bug_screen",
                      "seam_clamp", "snow_guard", "movement_joint", "sealant_joint", "thermal_break",
                      "insulation", "tub_batt", "tub_insulation_return", "tub_mortar_bed",
-                     "fireblock", "opening"), _X),
+                     "fireblock", "opening", "attic_access", "attic_access_block"), _X),
     **dict.fromkeys(("solar_panel", "railing", "railing_infill"), _X),
     "furniture": Treatment.LOOSE,
 }

@@ -260,6 +260,13 @@ def framing_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         cuts[key].append((member.cut_length_m or member.length_m) * _M_TO_FT)
         splice[key] = splice.get(key, True) and (member.continuously_supported
                                                  or member.category in _JOINED_ON_SUPPORT)
+    # A ceiling hatch's two end blocks, cut between its chords (resolve/attic_accesses.py).
+    for access in model.attic_accesses:
+        if access.block_profile is None:
+            continue
+        key = (access.block_profile, "attic_access_block", "")
+        cuts[key].extend(length * _M_TO_FT for length in access.block_lengths_m)
+        splice.setdefault(key, False)
 
     rows: list[dict[str, object]] = []
     for (profile, category, material), lengths in sorted(cuts.items()):

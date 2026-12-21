@@ -29,6 +29,9 @@
 "alarm_heads/AL-S-SUITE/z": 5.7785,
 "alarm_heads/AL-S-SUITEBATH-LEAK/z": 3.0861,
 "alarm_heads/AL-S-VANITY-LEAK/z": 3.0861,
+"attic_accesses/AA-GARAGE/ceiling_z_m": 2.219325,
+"attic_accesses/AA-GARAGE/chord_bottom_z_m": 2.2352,
+"attic_accesses/AA-GARAGE/chord_top_z_m": 2.3241,
 "canvas_objects/APPL-A-STUDIO-FRIDGE/body_z0_m": 6.118098,
 "canvas_objects/APPL-A-STUDIO-FRIDGE/body_z1_m": 6.626098,
 "canvas_objects/APPL-A-STUDIO-FRIDGE/z_m": 6.118098,
@@ -27628,6 +27631,24 @@
 24,
 "da175026b268"
 ],
+"geometry/CGR401AAAA-ceiling-insulation-1-2/body": [
+2.2352,
+2.6035,
+14,
+"c91e662005f0"
+],
+"geometry/CGR401AAAA-ceiling-insulation-1-3/body": [
+2.2352,
+2.6035,
+10,
+"1ea7692449f8"
+],
+"geometry/CGR401AAAA-ceiling-insulation-1-4/body": [
+2.2352,
+2.6035,
+10,
+"8e42b0f3bcfc"
+],
 "geometry/CGR401AAAA-ceiling-insulation-1/body": [
 2.2352,
 2.6035,
@@ -49575,6 +49596,30 @@
 0.45085,
 96,
 "bef66e611177"
+],
+"geometry/CND1P588V2-block-1/body": [
+2.2352,
+2.3241,
+2,
+"0bf92acff184"
+],
+"geometry/CND1P588V2-block-2/body": [
+2.2352,
+2.3241,
+2,
+"0bf92acff184"
+],
+"geometry/CND1P588V2-frame/body": [
+2.219325,
+2.6924,
+2,
+"55716b246fe5"
+],
+"geometry/CND1P588V2-lid/body": [
+2.219325,
+2.2352,
+2,
+"f7670e6c7454"
 ],
 "geometry/CND5TE40W0-collar_damper-1/body": [
 -0.5445125,
@@ -129484,6 +129529,14 @@
 "soffits/SF-M-MUD-DRAIN/z1_m": 2.746375,
 "soffits/SF-S-DUCT/z0_m": 5.4356,
 "soffits/SF-S-DUCT/z1_m": 5.794375,
+"solids/AA-GARAGE-block-1/z0_m": 2.2352,
+"solids/AA-GARAGE-block-1/z1_m": 2.3241,
+"solids/AA-GARAGE-block-2/z0_m": 2.2352,
+"solids/AA-GARAGE-block-2/z1_m": 2.3241,
+"solids/AA-GARAGE-lid/z0_m": 2.219325,
+"solids/AA-GARAGE-lid/z1_m": 2.2352,
+"solids/AA-GARAGE/z0_m": 2.219325,
+"solids/AA-GARAGE/z1_m": 2.6924,
 "solids/AD-SG-COURT-RISER/z0_m": -4.1513125,
 "solids/AD-SG-COURT-RISER/z1_m": -3.0845125,
 "solids/AD-SG-COURT/z0_m": -3.0845125,
@@ -134298,6 +134351,12 @@
 "solids/GE-B-ROD-2-RUN/z1_m": -1.4732,
 "solids/GE-G-ROD-1-RUN/z0_m": -3.9116,
 "solids/GE-G-ROD-1-RUN/z1_m": -1.4732,
+"solids/INSUL-CEIL-RM-GARAGE-1-2/z0_m": 2.2352,
+"solids/INSUL-CEIL-RM-GARAGE-1-2/z1_m": 2.6035,
+"solids/INSUL-CEIL-RM-GARAGE-1-3/z0_m": 2.2352,
+"solids/INSUL-CEIL-RM-GARAGE-1-3/z1_m": 2.6035,
+"solids/INSUL-CEIL-RM-GARAGE-1-4/z0_m": 2.2352,
+"solids/INSUL-CEIL-RM-GARAGE-1-4/z1_m": 2.6035,
 "solids/INSUL-CEIL-RM-GARAGE-1/z0_m": 2.2352,
 "solids/INSUL-CEIL-RM-GARAGE-1/z1_m": 2.6035,
 "solids/INSUL-RF-HOUSE-1/z0_m": 6.22935,

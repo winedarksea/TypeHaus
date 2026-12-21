@@ -7361,62 +7361,6 @@
       "node": "polyline",
       "points": [
         [
-          433.43751968503943,
-          -12.375
-        ],
-        [
-          716.5000000000001,
-          -12.375
-        ],
-        [
-          716.5000000000001,
-          -11.875
-        ],
-        [
-          433.43751968503943,
-          -11.875
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "BH86492KQR-ceiling",
-      "tag": "CEIL-RM-Garage"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          433.43751968503943,
-          -12.375
-        ],
-        [
-          716.5000000000001,
-          -12.375
-        ],
-        [
-          716.5000000000001,
-          -11.875
-        ],
-        [
-          433.43751968503943,
-          -11.875
-        ]
-      ],
-      "pattern": "gwb",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "gwb"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
           -31.0,
           -123.37500000000001
         ],
@@ -32333,22 +32277,6 @@
       "rotation": 0.0,
       "style": "ARCH",
       "layer": "A-AREA-IDEN",
-      "align": "center",
-      "uid": null
-    },
-    {
-      "space": "model",
-      "node": "text",
-      "anchor": [
-        574.9687598425197,
-        -8.291666667945673
-      ],
-      "content": "CLG 0'-7 1/4\"",
-      "height": 8.444444444444445,
-      "height_pt": 9.5,
-      "rotation": 0.0,
-      "style": "ARCH",
-      "layer": "A-ANNO-DIMS",
       "align": "center",
       "uid": null
     },

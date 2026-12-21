@@ -34,6 +34,8 @@ from shapely.geometry import LineString, Point, Polygon
 from typehaus.checks._authoring import advisory
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
+from typehaus.checks.placeable_bodies import PlaceableBody as _Body
+from typehaus.checks.placeable_bodies import placeable_bodies
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.electrical import luminaire_types
@@ -52,7 +54,6 @@ _CEILING_FORMS = frozenset(LuminaireForm) - {
     LuminaireForm.SCONCE, LuminaireForm.WALL_LAMP, LuminaireForm.MIRROR_LIGHT,
     LuminaireForm.STRIP}
 _DOWNLIGHT_FORMS = frozenset({LuminaireForm.RECESSED_CAN, LuminaireForm.PENDANT})
-_BODY_KINDS = frozenset({"Furniture", "Appliance", "Equipment"})
 _LEVEL_TOL_M = _IN
 _MIN_OVERLAP_M2 = 1e-4
 #: A run counts as ceiling-mounted within this of the finished ceiling (or in a reveal).
@@ -76,17 +77,6 @@ class _Fixture:
     downlight: bool
     surface: bool  # not recessed into its host
     perimeter: bool = False  # a run along a wall: it washes what stands against it
-
-
-@dataclass(frozen=True)
-class _Body:
-    tag: str
-    shape: Polygon
-    z0: float
-    z1: float
-    storey: str
-    room: str | None
-    kind: str
 
 
 def _fixtures(ctx: CheckContext) -> list[_Fixture]:
@@ -124,19 +114,7 @@ def _fixtures(ctx: CheckContext) -> list[_Fixture]:
 
 
 def _bodies(ctx: CheckContext) -> list[_Body]:
-    furniture = {t.tag: t for t in ctx.plan.library.furniture_types}
-    out: list[_Body] = []
-    for obj in ctx.model.canvas_objects:
-        if (obj.kind not in _BODY_KINDS or obj.body_z0_m is None or obj.body_z1_m is None
-                or len(obj.footprint) < 3):
-            continue
-        if obj.kind == "Furniture":
-            product = furniture.get(obj.type_ref or "")
-            if product is None or not (product.storage or product.work_surface):
-                continue
-        out.append(_Body(obj.tag, Polygon(obj.footprint), obj.body_z0_m, obj.body_z1_m,
-                         obj.storey, obj.room, obj.kind))
-    return out
+    return placeable_bodies(ctx.model, ctx.plan.library)
 
 
 class _Floors:

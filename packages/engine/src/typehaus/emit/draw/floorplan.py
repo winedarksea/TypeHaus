@@ -34,6 +34,7 @@ from typehaus.emit.draw.door_symbols import (
 )
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.plan_alarms import _alarm_glyph_boxes, _emit_alarms
+from typehaus.emit.draw.plan_attic_access import emit_attic_accesses
 from typehaus.emit.draw.plan_dimensions import emit_interior_dimension_chains
 from typehaus.emit.draw.plan_labels import _block_box, emit_room_blocks
 from typehaus.emit.draw.plan_marks import (
@@ -91,6 +92,7 @@ def build_floorplan(model: ResolvedModel, storey: str, *,
     # line a reader counts as an extra riser. The note has to dodge ``UP 16 R``, which does
     # not exist until the stair has been placed.
     opening_segments = emit_floor_opening_rings(b, model, storey)
+    hatch_boxes = emit_attic_accesses(b, model, storey, scale=dimension_scale)
     stair_boxes = emit_stairs(b, model, storey, opening_segments)
     _emit_railings(b, model, storey)
     alarm_boxes = _alarm_glyph_boxes(model, storey, dimension_scale)
@@ -102,7 +104,8 @@ def build_floorplan(model: ResolvedModel, storey: str, *,
     # told where the other two already are. Its caption then goes back the other way: the
     # block is fixed by the time the alarm's SD/CO label picks a side.
     room_boxes = emit_room_blocks(b, model, storey,
-                                  avoid=mark_boxes + void_boxes + alarm_boxes + stair_boxes,
+                                  avoid=(mark_boxes + void_boxes + alarm_boxes + stair_boxes
+                                         + hatch_boxes),
                                   prefer=_placeable_boxes(model, storey),
                                   scale=dimension_scale)
     # Floor heat is MECHANICAL and now lives in ``_shared.emit_floor_heat`` for the HVAC

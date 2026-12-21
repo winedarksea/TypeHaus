@@ -102,7 +102,10 @@ def ceiling_decks_over(plan: PlanModel, room_storey_tag: str,
                       if _is_ceiling_deck(element)]
         if not candidates:
             continue
-        if index == 0 or storey is overhead:
+        # A ``level`` datum stands BESIDE the storeys it sorts under, so only real overlap
+        # roofs it: the starter's garage (level "main") hung a phantom ceiling off the
+        # house's unoutlined decks (#173).
+        if (index == 0 or storey is overhead) and not room_storey.level:
             covering = decks_covering(face, candidates)
         else:
             # Past the storey directly overhead, an UNTESTABLE candidate is not evidence.

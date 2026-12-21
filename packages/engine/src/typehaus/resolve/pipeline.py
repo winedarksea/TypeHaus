@@ -183,6 +183,9 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         findings.extend(resolve_rooms(plan, model))
         # After resolve_rooms: needs each room's clear face to hang a ceiling under.
         resolve_ceilings(plan, model)
+        from typehaus.resolve.attic_accesses import resolve_attic_accesses
+
+        resolve_attic_accesses(model)  # a hatch cuts the ceiling just hung (#173)
         from typehaus.resolve.passage_seat import mark_seated_passages
 
         mark_seated_passages(model)

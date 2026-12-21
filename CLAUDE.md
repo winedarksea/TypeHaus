@@ -215,11 +215,15 @@ or for exhaustive local verification.
   cuts the earth sheet). Graded by `code.R310_2_3_window_well` / `_1_well_ladder` /
   `_2_well_drainage` / `R310_4_well_cover`, billed in `[window_wells]`. A window in bare
   concrete takes a cast-in buck, wrap and pan (`resolve/concrete_window_buck.py`).
-- **A truss attic is reached by an `AtticAccess`** (decision #169, `model/attic_access.py`):
-  under a trussed roof over the top storey, `code.R807_1_attic_access` counts no stair, only a
-  ceiling hatch clear of every chord; `code.R402_2_4_attic_access` grades its lid against the
-  surrounding fill's R and its dam against the fill depth. The Glaser stack stops at a truss
-  layer's fill: the vented attic above is outdoors.
+- **A truss attic is reached by an `AtticAccess`** (decisions #169, #173, `model/attic_access.py`):
+  on any storey, each attic region (flat ceilings under its trussed roofs,
+  `resolve/attic_regions.py`) over 30 sf at 30" needs a ceiling hatch; no stair counts, and a
+  truss roof with no ceiling is N/A. `resolve/attic_accesses.py` derives `ResolvedAtticAccess`
+  (chords, cut, R807.1 headroom from the chord bottom), voids the board, draws the kit and two
+  `attic_access_block`s. `code.R807_1_attic_access` FAILs one over a stair, fixture or body;
+  `code.R402_2_4_attic_access` grades a conditioned-side lid against `profile.climate` and the
+  fill; an attached garage's lid takes the R302.6 gypsum (`lid_material_ref`). The Glaser stack
+  stops at a truss layer's fill: the vented attic above is outdoors.
 - **A stair underside is derived from `Stair.underside_material`** (`resolve/stair_undersides.py`):
   `stair_soffit` boards under each flight's rake and landing, plumb returns and free-side faces,
   clipped at a ceiling over them, coated with the room's ceiling coat; `ResolvedStair.undersides`

@@ -535,9 +535,10 @@ def test_edge_trim_bills_the_authored_runs_and_the_derived_roof_trim_by_the_foot
 def test_openings_bill_by_type_and_cover_every_opening(catlin_model, bom):
     """A-601 drew this schedule all along; it just never reached the BOM."""
     rows = bom["openings"]
-    assert sum(int(row["count"]) for row in rows) == len(catlin_model.openings)
+    hatches = {a.tag for a in catlin_model.attic_accesses}  # ceiling hatch kits (#173)
+    assert sum(int(row["count"]) for row in rows) == len(catlin_model.openings) + len(hatches)
     assert {tag for row in rows for tag in row["tags"]} == {
-        opening.tag for opening in catlin_model.openings}
+        opening.tag for opening in catlin_model.openings} | hatches
     assert {"door", "window"} <= {row["kind"] for row in rows}
     # DoorType.function rides on the row so an [allowances] driver can filter on it.
     types = {t.tag: t for t in catlin_model.plan.library.door_types}

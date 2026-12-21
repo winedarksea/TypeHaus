@@ -1,4 +1,4 @@
-"""A ceiling scuttle into a trussed attic (R807.1; MN 1322 / 2012 IECC R402.2.4).
+"""A ceiling scuttle into a trussed attic (IRC R807.1; IECC R402.2.4).
 
 A truss's bottom chord IS the top storey's ceiling, so the attic has no deck to cut a
 ``FloorOpening`` in and no stair reaches it: the access is a hole in that ceiling, between
@@ -28,6 +28,9 @@ class AtticAccess(Element):
     #: R402.2.4's retainer for loose fill: height above the ceiling plane of the frame or
     #: dam holding the fill back from the opening. ``None`` is unstated.
     dam_height: Length | None = None
+    #: R302.6: in an attached garage's ceiling, the lid's facing (a gypsum ``Material``).
+    #: ``None`` is unstated.
+    lid_material_ref: str | None = None
 
     @model_validator(mode="after")
     def _ring(self) -> Self:
