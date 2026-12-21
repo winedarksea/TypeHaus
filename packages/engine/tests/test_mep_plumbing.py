@@ -509,21 +509,6 @@ def test_washer_has_its_own_vented_standpipe_and_branch(catlin_model):
     assert 4 <= arm_length / M_PER_IN <= 60
 
 
-def test_laundry_tub_drain_clears_the_centre_cross_wall(catlin_model):
-    """FX-M-LAUNDRY-SINK's body straddles y=18', where W-B-CW2's 12" of cast concrete runs
-    from the basement up to the deck. Its waste therefore drops at the front of the basin,
-    not under its centre — drop it at the fixture's own position and it lands on the wall."""
-    fixture = next(f for f in catlin_model.plan.all_elements()
-                   if getattr(f, "tag", None) == "FX-M-LAUNDRY-SINK")
-    assert fixture.drain_position is not None, "the override is the whole point"
-    _, drain_y = fixture.drain_position.xy_m
-    wall_north_face = next(w for w in catlin_model.walls if w.tag == "W-B-CW2")
-    assert wall_north_face.axis[0][1] == pytest.approx(18 * 0.3048)
-    # 12" wall on the y=18' axis -> north face at 18'-6". The drop must clear it and still
-    # land inside the tub, whose north edge is at 19'-1 1/8".
-    assert 18.5 * 0.3048 < drain_y < (19 + 1.125 / 12) * 0.3048
-
-
 def test_catlin_door_swings_are_clear_of_fixtures(catlin_plan):
     """A RESOLVE-time finding (``resolve/placeables.py``), not a registered check: this
     once ran the registry with ``[]`` for resolve findings and so could never fail."""

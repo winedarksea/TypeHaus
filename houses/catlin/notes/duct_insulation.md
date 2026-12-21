@@ -40,9 +40,6 @@ The check measures these lengths in 2" steps, so it prints 2.9-3.0 ft.
   stale-air side upstream of the core). The EXH riser grazes the NW corner's wall line for
   about 4" between two conditioned stretches; that is passing a wall's end, not leaving the
   envelope, so no 3 ft applies. **N/A.**
-- `DU-B-WH-IN` / `-OUT`: transfer air between the workshop and the stair hall, both
-  conditioned basement rooms. **N/A** (they carry R-6 for the HPWH's cold discharge, which
-  the table does not ask for).
 - The ERV branches and the heat-pump supplies and returns on every storey, the attic runs
   in the FollowRoof rooms included: indoor air, wholly in conditioned space. **N/A.**
 

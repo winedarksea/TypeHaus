@@ -113,9 +113,10 @@ BACKUP_CIRCUITS = (
     # maximum x 120 V; 15 A is Rheem's minimum breaker. A Shelly Pro 4PM channel switches it.
     # duty 0.05: the 395 W average compressor draw for ~4.5 h a day (12 GPH recovery) =
     # 74 W. DEDICATED, not the unit's shared-circuit feature: on the backup panel there is
-    # no second load to share with. Slot 9, 1-pole; 11 is CKT-FREEZER.
+    # no second load to share with. Slot 9, 1-pole; 11 is CKT-FREEZER. AFCI since 2026-12-21:
+    # its receptacle is in the hall (IRC E3902.16).
     Circuit(uid="CKT007AAAA", tag="CKT-WH", slot=9, panel_ref=_BACKUP_PANEL,
-            breaker_amps=15, poles=1, backup_tier=BackupTier.SURPLUS, load_va=1440,
+            breaker_amps=15, poles=1, afci=True, backup_tier=BackupTier.SURPLUS, load_va=1440,
             conductor_awg="14", egc_awg="14",
             duty_cycle=0.05,
             description="Water heater, Rheem ProTerra Plug-in 80 gal HPWH, 120 V, no element "

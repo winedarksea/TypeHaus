@@ -27,8 +27,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "EBNGQ671QP",
-      "tag": "W-B-BT-N2/gwb-a"
+      "uid": "23R8XDV8KM",
+      "tag": "W-B-BT-N/gwb-a"
     },
     {
       "space": "model",
@@ -84,8 +84,8 @@
       "lineweight": 0.35,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "EBNGQ671QP",
-      "tag": "W-B-BT-N2/stud"
+      "uid": "23R8XDV8KM",
+      "tag": "W-B-BT-N/stud"
     },
     {
       "space": "model",
@@ -140,8 +140,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "EBNGQ671QP",
-      "tag": "W-B-BT-N2/gwb-b-upper"
+      "uid": "23R8XDV8KM",
+      "tag": "W-B-BT-N/gwb-b-upper"
     },
     {
       "space": "model",
@@ -188,8 +188,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": false,
-      "uid": "EBNGQ671QP",
-      "tag": "W-B-BT-N2/paint-a",
+      "uid": "23R8XDV8KM",
+      "tag": "W-B-BT-N/paint-a",
       "material": "paint-wet"
     },
     {
@@ -209,8 +209,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": false,
-      "uid": "EBNGQ671QP",
-      "tag": "W-B-BT-N2/paint-b-tee-0",
+      "uid": "23R8XDV8KM",
+      "tag": "W-B-BT-N/paint-b-tee-0",
       "material": "paint-wall"
     },
     {
@@ -294,8 +294,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CBR406AAAA-ceiling-2",
-      "tag": "CEIL-RM-B-STAIR-2"
+      "uid": "CBR406AAAA-ceiling",
+      "tag": "CEIL-RM-B-STAIR"
     },
     {
       "space": "model",
@@ -519,7 +519,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "EBNGQ671QP",
+      "uid": "23R8XDV8KM",
       "tag": "plate-top-0"
     },
     {
@@ -575,7 +575,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "EBNGQ671QP",
+      "uid": "23R8XDV8KM",
       "tag": "plate-top-1"
     },
     {
@@ -631,7 +631,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "EBNGQ671QP",
+      "uid": "23R8XDV8KM",
       "tag": "header-0"
     },
     {

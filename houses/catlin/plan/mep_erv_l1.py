@@ -184,8 +184,8 @@ DUCTS_ERV_BASEMENT = [
     # GYM leaves MAN-SUP's east end over DU-ERV-EA's lane, turns south on x=9'-0" and drops
     # on a 45 to 84" before DU-B-ERV-R-BATH. South under PR-B-SAUNA-VENT, the bath vent, and
     # the HW-BATH and LSINK legs it crosses, then a 45 ramp to 90 1/8" by y=18'-2 3/8".
-    # ** SOUTH OF EQ-B-WH SINCE 2026-11-09. ** A 45 offset takes it 4" east, off the vent's
-    # x=9'-0" line, then south on x=9'-4" over PR-M-S-SUITE-DRAIN (1/2" clear).
+    # A 45 offset takes it 4" east, off the vent's x=9'-0" line, then south on x=9'-4" beside
+    # W-B-HALL-W and under PR-M-S-SUITE-DRAIN's joist-bay leg.
     # ** OVER THE BATH CEILING SINCE 2026-11-25. ** At y=11'-3 1/2" it turns east through
     # W-B-BT-W's 127"..143" bay, across RM-B-BATH's 12 3/4" service cavity (south of BATH's
     # drop, so the two never cross), and ENDS in W-B-CS3's 128"..144" bay under the plates on
@@ -214,7 +214,7 @@ DUCTS_ERV_BASEMENT = [
     # risers wide enough for a 4" duct). Then 1'-5" north up the hall at x=16'-9" and east at
     # y=20'-6" into W-B-CN2's 240"..256" stud bay, where it ends on REG-B-SUP2, a sidewall
     # valve on the theater face. CHASE since SF-B-BATH retired (2026-11-25): the old bath it
-    # crossed is the WH alcove and the hall, both exposed-service rooms now.
+    # crossed is the hall and its lobe, an exposed-service room.
     DuctRun(uid="DMEQ946YAX", tag="DU-B-ERV-R-PLAY", system=DuctSystem.SUPPLY,
             path=(pt(inch(98.5), inch(313.21875)), pt(inch(98.5), inch(319.25)),
                   pt(ft(9, 6), inch(319.25)), pt(ft(9, 6), inch(310)),
@@ -255,9 +255,9 @@ DUCTS_ERV_BASEMENT = [
             diameter=inch(4), routing=DuctRouting.CHASE, material="galvanized",
             design_cfm=DU_B_ERV_R_BENCH, inline_dampers=(inch(28),)),
     # The basement bath's extract (2026-11-25, the bath north of the sauna; first laid by
-    # `haus route`) leaves MAN-EXH's east end at 89", runs east to x=10'-8" and south through
-    # the workshop: a 45 down to 86 1/2" under DU-B-ERV-R-PLAY's y=19'-7 1/4" leg, a 45 up to
-    # 91 1/8" (4" over the collar, two elbows' take-off), through W-B-CW2's and W-B-BT-N's
+    # `haus route`) leaves MAN-EXH's east end at 89", runs east to x=10'-8" and south over
+    # the heater's niche and the lobe: a 45 down to 86 1/2" under DU-B-ERV-R-PLAY's y=19'-7 1/4" leg, a 45 up to
+    # 91 1/8" (4" over the collar, two elbows' take-off), through W-B-BT-N's
     # stud bays, and down into REG-B-EXH1's ceiling collar north of GYM's bath leg. Still its
     # own collar-bath radial: the sauna extract it could tee onto is at 44 of 50 cfm.
     DuctRun(uid="03883CKF0H", tag="DU-B-ERV-R-BATH", system=DuctSystem.EXHAUST,

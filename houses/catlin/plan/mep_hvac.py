@@ -65,8 +65,8 @@ EQUIPMENT_TYPES = (
     EquipmentType(tag="EQ-T-WATER-HEATER", name="Water heater, Rheem ProTerra Plug-in HydroBoost 80 gal heat pump, 120 V",
                   product_ref="PROD-RHEEM-PROPH80",
                   utilization_connection="cord_and_plug",  # factory cord to ED-B-WH-RC
-                  # Height = A 74 3/16", the tank top with its filter grille. H 91" is the
-                  # ducted inlet elbow (plan/mep_hpwh_air.py); the filter wants 6" over the top.
+                  # Height = A 74 3/16", the tank top with its filter grille. Not ducted; the
+                  # filter wants 6" over the top.
                   footprint=(inch(24.25), inch(24.25)), height=inch(74.1875),
                   # Tank (B 24 1/4"): a 16-gon, flats on the axes. The lobe at front-right is
                   # the riser cover, 40-75 deg right of front at r 15" (SCALED); it stops at
@@ -88,8 +88,8 @@ EQUIPMENT_TYPES = (
                   # Product frame: -y front, +x right, z off the floor. Heights published (E, K,
                   # C); every x/y SCALED off p.2's plan and elevation (+-1"), and the T&P height
                   # too. 3/4" NPT, MIP fittings. `power` is the factory cord, a face only.
-                  # Clearances 0" rear/sides, 6" top, 2" T&P release. Both connections
-                  # ducted: "any size room", no added ventilation (AP22654 p.9).
+                  # Clearances 0" rear/sides, 6" top, 2" T&P release. Not ducted: over 700 ft3
+                  # of connected air (AP22654 p.9; notes/basement_winter_heat.md).
                   ports=(ServicePort(tag="cold", service=Service.WATER_COLD,
                                      position=(inch(10.7), inch(-11.9), inch(5.0625)),
                                      connection_size=inch(0.75), direction=(0.669, -0.743, 0.0),
@@ -110,16 +110,8 @@ EQUIPMENT_TYPES = (
                                      connection_size=inch(0.75), direction=(-0.342, -0.940, 0.0),
                                      certainty=PortCertainty.EXACT,
                                      notes="Factory T&P valve outlet, front-left, ~20 deg left of front, r ~15.4in. Position AND height scaled off RH-PIHP-SC-SO Rev. 7 p.2 (not published); confirm on the delivered unit."),
-                         ServicePort(tag="air-out", service=Service.TRANSFER_AIR,
-                                     position=(inch(11.4), inch(-4.15), inch(65.5)),
-                                     connection_size=inch(8), direction=(0.940, -0.342, 0.0),
-                                     certainty=PortCertainty.EXACT,
-                                     notes="Outlet adapter: scaled (+/-1.5in) from the side grille above the HydroBoost riser; field verify."),
-                         ServicePort(tag="air-in", service=Service.TRANSFER_AIR,
-                                     position=(inch(0), inch(0), inch(74.1875)),
-                                     connection_size=inch(8), direction=(0.0, 0.0, 1.0),
-                                     certainty=PortCertainty.EXACT,
-                                     notes="Top inlet: the filter grille under Rheem's inlet adapter and SP20890 elbow (H 91in to its top, AP22654 p.17). Plan centre assumed."),
+                         # Not ducted, so no air ports. The side exhaust grille is at (11.4, -4.15, 65.5"),
+                         # ~70 deg right of the front (scaled); the intake filter is the lid.
                          ServicePort(tag="power", service=Service.POWER_120, position=(ft(0), ft(0), ft(0))))),
     # --- the backup microgrid (notes/backup_power.md) ----------------------------------
     #
@@ -371,21 +363,17 @@ DUCTS_HVAC_ATTIC = [
             design_cfm=35, material="galvanized"),
 ]
 
-# ** IN RM-B-WH-ALCOVE SINCE 2026-11-25 ** (was open in the workshop's NE corner), back
-# 1/4" off W-B-BA-N, entered and serviced through AO-B-WH-ALCOVE. Both air connections are
-# ducted through W-B-BA-E's north bay into the stair hall (plan/mep_hpwh_air.py), so the
-# chill and the shop dust both stay out of the workshop's air and the filter. The top inlet
-# elbow stands north of DU-B-ERV-R-PLAY's y=19'-7" leg; the tank body is under it.
+# ** IN A NICHE OPEN TO THE STAIR HALL SINCE 2026-12-21, NOT DUCTED ** (it stood in the same
+# footprint, RM-B-WH-ALCOVE, ducted, from 2026-11-25). Rheem's 700 ft3 is met by the hall and
+# the spaces open to it, and the chill still lands in the hall, not the unheated workshop
+# (notes/basement_winter_heat.md).
 #
-# ** ROTATED +35 deg: EXHAUST AND RISER EAST-NORTH-EAST. ** The side exhaust points at the
-# bay with one 15 deg bend into its boot; the display, T&P and condensate face south-east
-# toward the opening. World ports (notes/water_service.md §1): hot (153.0", 250.7", 42 3/8"),
-# cold (154.1", 243.1", 5 1/16"), T&P (142.5", 231.8", ~46"), condensate (138.7", 233.4",
-# 59"), air-out (150.2", 249.9", 65 1/2"), air-in (top centre, 74 3/16"). The cord reaches
-# W-B-BA-N behind the tank or W-B-STR2 west of it; ED-B-WH-RC is re-placed in Phase 5.
+# ** ROTATED -45 deg: THE SIDE EXHAUST BLOWS SOUTH-SOUTH-EAST ** out of the niche, clear of
+# W-B-BA-E; +35 aimed it at that wall. The taps face the lobe, the display south-west, the T&P
+# and condensate W-B-STR2. World ports: notes/water_service.md §1.
 EQUIPMENT = [
     Equipment(uid="CME902AAAA", tag="EQ-B-WH", kind=EquipmentKind.WATER_HEATER,
-             position=pt(inch(138.5), inch(246.75)), rotation=deg(35),
-             footprint=(inch(24.25), inch(24.25)), room="RM-B-WH-ALCOVE", type_ref="EQ-T-WATER-HEATER", circuit="CKT-WH",
+             position=pt(inch(143.5), inch(243)), rotation=deg(-45),
+             footprint=(inch(24.25), inch(24.25)), room="RM-B-STAIR", type_ref="EQ-T-WATER-HEATER", circuit="CKT-WH",
              relief_discharge_ref="PR-B-WH-TPR"),
 ]

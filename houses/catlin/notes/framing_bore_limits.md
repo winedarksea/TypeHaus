@@ -656,7 +656,7 @@ hole at x=91 (2.625) stands 9 - 1.3125 - 0.5625 = **7.1"** off the wash cold aga
 `CW-BATH1`'s x=82 hole, which sat between them, is gone. On x00, x=183 / 195:
 12 - 0.5625 - 0.4375 = 11.0". `CW-SUITE` left x=189 because `ED-B-STAIR-CAN3`'s housing is
 on the x=190" line. With the runs gone, the resolver reframes `W-B-CW3`'s partition block at
-x=81 (a box round the TUB2 drain) and `W-B-CW2`'s at x=168.
+x=81 (a box round the TUB2 drain) and `W-B-CW2`'s at x=168 (both walls gone 2026-12-21).
 
 **Not graded, found on the way:** `PR-B-HW-SUITE`'s jacketed leg at (197", 204..216") is
 centred 1/8" under joist 013 and its jacket reaches 0.81" into the bottom flange.

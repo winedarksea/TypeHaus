@@ -5,7 +5,7 @@
 `W-M-PAN-S`), both `DT-POCKET-INT-36` with `pocket_frame="eclisse"`.
 **Written:** 2026-10-09. **2026-11-25 basement replan:** `D-B-BATH` (the only 2x6 pocket, in
 `W-B-BA-E`/`W-B-HALL-W`) is gone: the bath moved north of the sauna and its door is a 32"
-swing (`DT-INT-SWING32-PRIV`, `W-B-BT-N2`), so the 2x6 EKQ kit bills 0 ea
+swing (`DT-INT-SWING32-PRIV`, `W-B-BT-N`), so the 2x6 EKQ kit bills 0 ea
 (`POCKET-FRAME-ECLISSE-2X6` stays priced) and `DT-POCKET-INT-36-PRIV` is catalog-only. The
 2x6 facts below stay as the record of what was priced and chosen.
 

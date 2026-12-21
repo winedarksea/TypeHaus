@@ -44,18 +44,13 @@ BASEMENT_SUPPLY_BRANCHES = [
             elevations=(inch(100.6375), inch(100.6375), inch(158.1875), inch(158.1875),),
             diameter=inch(0.5), material="pex", serves=("FX-M-BATH2-SH",)),
     PipeRun(uid="7QKQM2TYZV", tag="PR-B-BATH2-SH-HW", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(160), inch(210.788)), pt(inch(160), inch(210.788)), pt(inch(151), inch(210.788)),
-                  pt(inch(151), inch(210.788)), pt(inch(104), inch(210.788)),
-                  pt(inch(104), inch(210.788)), pt(inch(104), inch(189.5)),
-                  pt(inch(96.365), inch(189.5)), pt(inch(96.365), inch(189.5)),
-                  pt(inch(96.365), inch(178.25))),
-            elevations=(inch(86.149), inch(83.5), inch(83.5), inch(95.4375), inch(95.4375), inch(103.2),
-                  inch(103.2), inch(103.2), inch(158.188), inch(158.188)),
+            path=(pt(inch(113), inch(205.811)), pt(inch(113), inch(205.811)), pt(inch(105.9), inch(205.3)), pt(inch(105.9), inch(205.3)), pt(inch(105.9), inch(189.5)), pt(inch(96.365), inch(189.5)), pt(inch(96.365), inch(189.5)), pt(inch(96.365), inch(178.25))),
+            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(103.2), inch(103.2), inch(103.2), inch(158.188), inch(158.188)),
             diameter=inch(0.5), material="pex", serves=("FX-M-BATH2-SH",)),
     # FX-M-BATH2-FILLER: the 4794 rough's inlets, inside the tub deck's foot bay (reached
     # through FURN-M-BATH2-TUBDK-AP). Both rise inside the trim's footprint, between
     # W-M-TUBDK-S and the shell: cold off the trunk's x=4'-9" leg in the same 192..208 bay
-    # (y=16'-4"), east to the riser west of the bay's sister block, no bore; hot off header out-3, stepping up over PR-M-S-SUITE-DRAIN west of
+    # (y=16'-4"), east to the riser west of the bay's sister block, no bore; hot off header out-7, stepping up over PR-M-S-SUITE-DRAIN west of
     # PR-B-TUB2-DRAIN's riser. They name the tub too, whose fixture-unit row is the demand.
     PipeRun(uid="CN849KDC10", tag="PR-B-FILLER-CW", system=PipeSystem.WATER_COLD,
             path=(pt(inch(57), inch(196)), pt(inch(71.25), inch(196)),
@@ -66,13 +61,8 @@ BASEMENT_SUPPLY_BRANCHES = [
             diameter=inch(0.5), material="pex",
             serves=("FX-M-BATH2-TUB", "FX-M-BATH2-FILLER")),
     PipeRun(uid="TAXS7CPYFM", tag="PR-B-FILLER-HW", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(160), inch(203.288)), pt(inch(160), inch(203.288)), pt(inch(151), inch(203.288)),
-                  pt(inch(151), inch(203.288)), pt(inch(105.5), inch(203.288)),
-                  pt(inch(105.5), inch(203.288)), pt(inch(83.49), inch(203.288)),
-                  pt(inch(83.49), inch(203.288)), pt(inch(83.49), inch(201.5)),
-                  pt(inch(83.49), inch(201.5)), pt(inch(83.49), inch(200.41))),
-            elevations=(inch(86.149), inch(83.5), inch(83.5), inch(95.4375), inch(95.4375), inch(83.5),
-                  inch(83.5), inch(91.4375), inch(91.4375), inch(126.938), inch(126.938)),
+            path=(pt(inch(113), inch(202.811)), pt(inch(113), inch(202.811)), pt(inch(83.49), inch(202.811)), pt(inch(83.49), inch(202.811)), pt(inch(83.49), inch(201.5)), pt(inch(83.49), inch(201.5)), pt(inch(83.49), inch(200.41))),
+            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(91.4375), inch(91.4375), inch(126.938), inch(126.938)),
             diameter=inch(0.5), material="pex",
             serves=("FX-M-BATH2-TUB", "FX-M-BATH2-FILLER")),
 ]

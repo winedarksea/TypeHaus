@@ -371,7 +371,7 @@ def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
         # W-B-CL-E (the under-stair closet's hall face, 2x6 plumbing section) meets the 2x4
         # W-B-WELL-HEAD stub on the hall line. It replaces the old W-B-HALL-W|W-B-BA-E
         # `INT_2X6_PLUMBING_HALF|INT_2X6_STAGGERED_PLUMBING_HALF` key: W-B-BA-E is the
-        # alcove's wall now and is not a stagger (2026-11-25 replan).
+        # niche's wall now and is not a stagger (2026-11-25 replan).
         "assembly_change:INT_2X4_PARTITION_HALF|INT_2X6_PLUMBING_HALF",
         # W-M-STOS/-STOS2, the main storey's staggered wet wall against the plain partition.
         "assembly_change:INT_2X4_PARTITION_HALF|INT_2X6_STAGGERED_PLUMBING_HALF",
@@ -384,6 +384,9 @@ def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
         # N-S-D4, W-S-SN2 -> W-S-SN3 (see the docstring above): a continuous bearing wet wall
         # meeting a staggered sound wall (W-S-SN3 is INT_2X6_BRG_HALF since 2026-11-22).
         "assembly_change:INT_2X4_STAGGERED_X_HALF|INT_2X6_BRG_HALF",
+        # N-B-STR. W-B-STR2 (exposed ply, 2x6) runs on south as W-B-HALL-W's plumbing wall
+        # since the hall's west side moved onto x=10'-0" (2026-12-21).
+        "assembly_change:INT_2X6_BRG_EXPOSED_PLY|INT_2X6_PLUMBING_HALF",
         # N-B-BA-NW. W-B-STR3 (the closet's Type X face) hands off to W-B-STR3B, which keeps
         # the family's stair plywood — the leaf stops here because the closet does. The base
         # tag was STAIRWALL_INT_2X6_BRG until 2026-09-12, when it merged with the mudroom's

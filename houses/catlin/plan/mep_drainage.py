@@ -345,20 +345,19 @@ SECOND_DRAINS = [
     # non-bearing, so a 3.50" barrel stands mid-bay at x=12'-6" with 1 1/2" to the studs
     # either side and bores both plates. It offsets 1'-4" south inside FS-M-WEST's joist
     # band (one web bore at the y=17'-4" I-joist) onto its old y=16'-8" lane west.
-    # ** IT CROSSES EQ-B-WH HIGH (2026-11-09). ** The tank's top elbow stands at 91" under
-    # this lane, so the drain drops only to 100" AFF, its bottom 1/8" over the ceiling board
-    # in the joist bay (parallel to the joists, nothing bored; 2026-11-20, it was through the
-    # board), runs west past the tank, and drops to 86" at x=10'-2", 3" west of the
-    # tank, so DU-B-ERV-R-GYM clears it; 1/4"/ft from there to the main.
+    # ** IT CROSSES THE HALL LOBE IN THE JOIST BAY (2026-12-21). ** 100" AFF, its bottom 1/8"
+    # over the ceiling board (parallel to the joists, nothing bored), over W-B-HALL-W's plate,
+    # DU-B-ERV-R-GYM and PR-B-SAUNA-VENT, and down to 85 5/8" at x=8'-7 1/2" in the workshop
+    # (it dropped at x=10'-2", where that wall stands now); 1/4"/ft from there to the main.
     PipeRun(uid="CMPD08AAAA", tag="PR-M-S-SUITE-DRAIN", system=PipeSystem.DRAIN,
             path=(pt(ft(12, 6), ft(18)), pt(ft(12, 6), ft(18)), pt(ft(12, 6), ft(18)),
                   pt(ft(12, 6), ft(18)), pt(ft(12, 6), ft(16, 8)),
-                  pt(ft(12, 6), ft(16, 8)), pt(ft(10, 2), ft(16, 8)),
-                  pt(ft(10, 2), ft(16, 8)), pt(ft(6, 2.4), ft(16, 8.4)),
+                  pt(ft(12, 6), ft(16, 8)), pt(inch(103.5), ft(16, 8)),
+                  pt(inch(103.5), ft(16, 8)), pt(ft(6, 2.4), ft(16, 8.4)),
                   pt(ft(6), ft(16, 6))),
             diameter=inch(3), material="pvc",
             elevations=(ft(9, 7.5), ft(8, 11.875), ft(0), inch(-5), inch(-5.5),
-                        inch(-9.375), inch(-10), inch(-23.4375), inch(-24.5036),
+                        inch(-9), inch(-10), inch(-23.852), inch(-24.5036),
                         inch(-25.2956)),
             wall_refs=(None, "W-M-CLN", None, None, None, None, None, None, None),
             serves=("FX-S-SUITEBATH-WC", "FX-S-SUITEBATH-LAV",
@@ -603,16 +602,14 @@ ERV_CONDENSATE = [
                   pt(inch(115), inch(243)), pt(inch(112.5), inch(243))),
             diameter=inch(0.75), material="pvc",
             elevations=(inch(75), inch(74.6), inch(74.45), inch(41), inch(39.6), inch(39.5))),
-    # EQ-B-WH's primary condensate (3/4" NPT, 59" AFF, Rheem sheet C), 2026-11-25: an elbow
-    # at the port, then west along y=19'-5 7/16" through W-B-STR2 (the bay north of stud-001)
-    # into the furnace room, and down to its own 13" air gap over FX-B-UTIL-SINK's rim, 9"
-    # from PR-B-ERV-COND's (2.3 ft, >= 1/4"/ft). Never into the tank's own pan; no trap to
+    # EQ-B-WH's primary condensate (3/4" NPT, 59" AFF, Rheem sheet C), 2026-12-21: the port
+    # faces W-B-STR2, so an elbow, west along y=20'-0 1/2" through the wall into the workshop,
+    # and down to its own 13" air gap over FX-B-UTIL-SINK's rim (>= 1/4"/ft). Never into the tank's own pan; no trap to
     # a non-sewer receptor (Rheem). It crosses no doorway or swing.
     PipeRun(uid="V5TVMM2BN9", tag="PR-B-WH-COND", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(138.666), inch(233.438)), pt(inch(112), inch(233.438)),
-                  pt(inch(112), inch(233.438))),
+            path=(pt(inch(130.419), inch(240.525)), pt(inch(115.6), inch(240.525)), pt(inch(115.6), inch(240.525))),
             diameter=inch(0.75), material="pvc",
-            elevations=(inch(59), inch(58.35), inch(44))),
+            elevations=(inch(59), inch(58.55), inch(44))),
 ]
 
 # ** THE COLLECTOR MOVED ONTO THE SERVICE BAND, AND THE HEAD CAME UP 2 5/8" (2026-09-09). **
@@ -656,21 +653,21 @@ CONDENSATE = [
 #
 # 3/4" full-size copper (the valve's own outlet — UPC 608.5 forbids reducing it, or any
 # valve/trap/rise along the run). Falls from the valve to an air gap 6" over the floor — inside Minn. R. 4714.0608's "within 18 inches of the floor"
-# (its rewrite of UPC 608.5(3)). Discharges onto the alcove slab by design, with no
+# (its rewrite of UPC 608.5(3)). Discharges onto the niche's slab by design, with no
 # fixture below to damage — the same reason UPC 507.5 needs no pan under the tank. It ends
-# ~17' from SM-B-RADON — too far for "the floor
+# ~16' from SM-B-RADON — too far for "the floor
 # falls to SM-B-RADON" to be an argument on its own. The air gap is what UPC 608.5 actually
 # requires; the slope is a slab-pour question the pour has to be told to fall this way
 # rather than assumed to. Flagged in plans/TODO.md.
-# ** THE RELIEF LINE FOLLOWS THE TANK'S T&P PORT (2026-11-25). ** The valve outlet is the
-# type's `relief` port: front-left of the plug-in, ~46" up (scaled), facing south-south-east
-# toward AO-B-WH-ALCOVE. A 2" stub pitched down, then straight down in front of the tank to
-# its air gap 6" over the alcove slab; never into the condensate line.
+# ** THE RELIEF LINE FOLLOWS THE TANK'S T&P PORT (2026-12-21). ** The valve outlet is the
+# type's `relief` port: front-left of the plug-in, ~46" up (scaled), 6" off W-B-STR2 and
+# facing it. A 2" stub pitched down, then straight down 4" off that wall, out of the way of the
+# hall, to its air gap 6" over the slab; never into the condensate line.
 # `test_water_heater_connections` grades its start against the `relief` port.
 TPR_DISCHARGE = [
     PipeRun(uid="CBPT01AAAA", tag="PR-B-WH-TPR", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(142.475), inch(231.832)), pt(inch(142.993), inch(229.9)),
-                  pt(inch(142.993), inch(229.9))),
+            path=(pt(inch(129.499), inch(236.495)), pt(inch(127.686), inch(235.649)),
+                  pt(inch(127.686), inch(235.649))),
             diameter=inch(0.75), material="copper",
             elevations=(inch(46), inch(45.75), inch(6))),
 ]

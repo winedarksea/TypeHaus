@@ -16,8 +16,7 @@ def test_catlin_verdicts_match_the_hand_grades(catlin_model_ro) -> None:
         by_result.setdefault(f.result, set()).update(f.element_tags)
     assert by_result.get(Result.PASS) == {"DU-ERV-OA", "DU-ERV-EA"}, [f.message for f in found]
     assert Result.FAIL not in by_result and Result.UNKNOWN not in by_result
-    assert {"DU-ERV-RISER-SUP", "DU-ERV-RISER-EXH", "DU-B-WH-IN", "DU-B-WH-OUT"} <= \
-        by_result[Result.NOT_APPLICABLE]
+    assert {"DU-ERV-RISER-SUP", "DU-ERV-RISER-EXH"} <= by_result[Result.NOT_APPLICABLE]
     for f in found:
         if f.result is Result.PASS:  # note a: the 3 ft inside the north wall, ~2" steps
             assert "R-3.3 + V" in f.message

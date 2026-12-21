@@ -97,7 +97,7 @@ from typehaus import (
 #   * **D-B-GYM lands on the hall**, not on the workshop. Circulation is
 #     stair -> hall -> gym -> D-B-PLAY, one room shorter than the replan left it.
 #   * **The workshop is a room, not a corridor**, with a door of its own — D-B-SHOP, 3'-0",
-#     in the hall's west side — and a way to shut it.
+#     in the hall's west side (x=10'-0" since 2026-12-21) — and a way to shut it.
 #   * **The equipment route is the hall**: 3'-0" at D-B-SHOP, straight off a 3'-5 1/16"
 #     stair flight. D-B-FURN and its y=18' partition went on 2026-12-21: furnace room and
 #     workshop are one room, RM-B-WORKSHOP.
@@ -168,7 +168,7 @@ NODES = [
     # y=13'-0" since 2026-11-25: the bath's north line, under main's N-M-C1, so W-B-CS2 and
     # W-M-C2 start on one station.
     Node(uid="CBN012AAAA", tag="N-B-C1", position=pt(ft(18), ft(13))),
-    # The stair shaft's west wall ends here, cornering into W-B-CW2.
+    # W-B-STR2 meets W-B-HALL-W here, collinear (2026-12-21).
     Node(uid="CBN013AAAA", tag="N-B-STR", position=pt(ft(10), ft(18))),
     # ** BASEMENT REPLAN 2026-11-25: the sauna gives its north 2'-0 5/8" to a bathroom. **
     # The partition axis is y=7'-11 3/8": SAUNA_2X6 centred there leaves the sauna 81 1/2"
@@ -182,7 +182,7 @@ NODES = [
     Node(uid="13TW58SQ3X", tag="N-B-BT-NW", position=pt(ft(9, 10), ft(13))),
     # Stair-foot bathroom's north partition (2026-07-30), spanning the shaft's full 7'-0"
     # clear width so it tees into both concrete walls' node lines (x=10', x=18"). y=21'-9 3/8"
-    # is back-calculated: 3'-0" clear off W-B-CW2's north face (18'-6") plus half of
+    # was back-calculated: 3'-0" clear off the old y=18' wall's face (18'-6") plus half of
     # INT_2X6_STAGGERED_PLUMBING's 6 3/4" thickness.
     Node(uid="CBN015AAAA", tag="N-B-BA-W", position=pt(ft(10), ft(21, 9.375))),
     Node(uid="CBN016AAAA", tag="N-B-BA-E", position=pt(ft(18), ft(21, 9.375))),
@@ -210,13 +210,12 @@ NODES = [
     Node(uid="ZHKG5KWP08", tag="N-B-BA-NE", position=pt(inch(168), ft(25, 6))),
     # FO-M-STAIR's south edge on the same line: W-B-WELL rises through the hole north of it.
     Node(uid="HATJTCSNNE", tag="N-B-WELL-HEAD", position=pt(inch(168), ft(26, 0.375))),
-    Node(uid="R1KFP0S4NQ", tag="N-B-BA-SE", position=pt(inch(168), ft(18))),
-    # The hall's south end (2026-09-07; y=13'-0" since 2026-11-25): on the x=14'-0" line, so
-    # W-B-BA-E, W-B-WELL and W-B-HALL-W share one hall face. It splits the bath's north
-    # wall (W-B-BT-N / -N2) so the hall partition tees into it.
-    Node(uid="XE20Z4ZSS6", tag="N-B-HALL-S", position=pt(inch(168), ft(13))),
+    Node(uid="R1KFP0S4NQ", tag="N-B-BA-SE", position=pt(inch(168), ft(18)), open_end=True),
+    # The hall's SW corner, on the stair line x=10'-0" since 2026-12-21 (was 14'-0"). The
+    # bath's west wall stays on W-B-SA-W's x=9'-10", so W-B-BT-NW is the 2" between them.
+    Node(uid="XE20Z4ZSS6", tag="N-B-HALL-S", position=pt(ft(10), ft(13))),
     # W-B-BA-N's east end since 2026-11-25: it splits the hall's west partition into the
-    # under-stair closet's face (W-B-CL-E) and the water-heater alcove's (W-B-BA-E).
+    # under-stair closet's face (W-B-CL-E) and the water-heater niche's (W-B-BA-E).
     Node(uid="S0NE2RPZXQ", tag="N-B-WH-NE", position=pt(inch(168), ft(21, 9.375))),
     # ESS closet, NE corner of the furnace room. Two sides come free here — W-B-N3 on the
     # north (concrete, inner face y=35'-4") and W-B-STR on the east (inner face
@@ -654,8 +653,9 @@ WALLS = [
          end_node="N-B-BA-E", assembly="INT_2X6_BRG_HALF_DFL", top=ft(8),
          alignment=face("stud-ext", offset=inch(-2.75)),
          structural_role=StructuralRole.BEARING),
-    # **The y=18' cross line is framed now**, and since 2026-12-21 its west 10' (W-B-CW,
-    # W-B-CW3, D-B-FURN) is gone: furnace room and workshop are one room. All were 12" cast
+    # **The y=18' cross line is framed now**, and since 2026-12-21 its west 14' (W-B-CW,
+    # W-B-CW3, D-B-FURN, W-B-CW2, AO-B-WH-ALCOVE) is gone: furnace room and workshop are one
+    # room, and the water heater's niche is open to the hall. All were 12" cast
     # concrete for one reason: the 9" suspended deck over the basement was designed to span
     # between them. The deck is joists and an EPS-formed band since the basement-ceiling
     # overhaul, spanning 18'-0" east-west to the x=18' line like every storey above, so
@@ -678,19 +678,6 @@ WALLS = [
     # Where a wall above stacks on one of these, `resolve/platform.py` grows the wall solid
     # up to meet it and leaves the double top plate here, which is what platform framing is.
     #
-    # Nothing runs in this one and nothing bears on it — a plain 2x4 partition. Keep the
-    # tag: W-M-CLN and W-M-CLN2 name it in `stacks_on`.
-    Wall(uid="CBW119AAAA", tag="W-B-CW2", start_node="N-B-STR",
-         end_node="N-B-BA-SE", assembly="INT_2X4_PARTITION_HALF", top=ft(8),
-         structural_role=StructuralRole.NONBEARING),
-    # ** W-B-CW2B IS GONE (2026-09-07) AND THE MERGE IT USED TO PREVENT IS THE POINT. **
-    # It was the last 4'-1 5/16" of the y=18' line, carrying O-B-HALL, the cased opening
-    # the hall crossed to reach the workshop. The note here used to say the wall had to
-    # EXIST or the workshop and the stair loops would merge into one room — true, and now
-    # deliberate: the hall runs south to the sauna wall instead, so this stretch of the
-    # y=18' line IS the hall, RM-B-STAIR's face grows south through it, and the workshop
-    # gets a door of its own (D-B-SHOP in W-B-HALL-W) rather than being walked through.
-    # W-M-CLN2 no longer stacks on anything; see storeys/main.py and params/main_deck.py.
     # The playroom's south wall, 18'-0" of it, and the one that keeps D-B-PLAY (the 5'-0"
     # solid-core pair, gasketed). Staggered studs: it is the long wall between the playroom and the gym,
     # and it also runs under the concrete band, so it wants the sound break.
@@ -780,16 +767,12 @@ WALLS = [
          layer_materials=(LayerMaterial(layer="ply-stair", material="gwb-mr"),),
          interior_room="RM-B-WORKSHOP",
          structural_role=StructuralRole.BEARING),
-    # The stub south of it: RM-B-BATH's west enclosure, nothing bearing on it, nothing
+    # The stub south of it: the water-heater niche's west side, nothing bearing on it, nothing
     # dimensioned off it. Just its neighbour continued: W-B-STR3's assembly,
     # W-B-STR3's `alignment`, W-B-STR3's `interior_room`, so the studs stand in the same
     # 9'-9 1/8"..10'-2 5/8" band the whole line does and W-M-STRW is plumb over all of it.
     # `structural_role` is deliberately NOT copied: the wall type is shared, the load is not.
     #
-    # The 5/8" plywood face now lands on the
-    # bathroom rather than the stair, and the bathroom's west face moves 1" east; its three
-    # ceiling-level crossings (vent, hot, cold) are bored, as they have been since the pour
-    # went away.
     Wall(uid="CBW122AAAA", tag="W-B-STR2", start_node="N-B-BA-W",
          end_node="N-B-STR", assembly="INT_2X6_BRG_EXPOSED_PLY", top=ft(8),
          alignment=face("stud-ext", offset=inch(-2.625)),
@@ -814,14 +797,15 @@ WALLS = [
          end_node="N-B-SA-NE", assembly="SAUNA_2X6", top=ft(7, 6),
          layer_materials=(LayerMaterial(layer="gwb-cold", material="gwb-glass-mat"),),
          interior_room="RM-B-SAUNA"),
-    # The bath's north wall on y=13'-0", split at N-B-HALL-S: BT-N faces the workshop,
-    # BT-N2 the hall and hosts D-B-BATH. Under W-M-BDN2, so `resolve/platform.py` lifts
-    # its body to meet that wall; the framing still stops at the bearing seat.
-    Wall(uid="23R8XDV8KM", tag="W-B-BT-N", start_node="N-B-BT-NW", end_node="N-B-HALL-S",
+    # The bath's north wall on y=13'-0", all of it facing the hall since 2026-12-21, hosting
+    # D-B-BATH. Under W-M-BDN2, so `resolve/platform.py` lifts its body to meet that wall; the
+    # framing still stops at the bearing seat. W-B-BT-NW is the 2" to W-B-BT-W's line, inside
+    # the corner W-B-HALL-W makes.
+    Wall(uid="DMAQK4697X", tag="W-B-BT-NW", start_node="N-B-BT-NW", end_node="N-B-HALL-S",
          assembly="INT_2X4_PARTITION_HALF",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(8),
          interior_room="RM-B-BATH", structural_role=StructuralRole.NONBEARING),
-    Wall(uid="EBNGQ671QP", tag="W-B-BT-N2", start_node="N-B-HALL-S", end_node="N-B-C1",
+    Wall(uid="23R8XDV8KM", tag="W-B-BT-N", start_node="N-B-HALL-S", end_node="N-B-C1",
          assembly="INT_2X4_PARTITION_HALF",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
          interior_room="RM-B-BATH", structural_role=StructuralRole.NONBEARING),
@@ -830,31 +814,27 @@ WALLS = [
          assembly="INT_2X4_PARTITION_HALF",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-glass-mat"),), top=ft(8),
          interior_room="RM-B-BATH", structural_role=StructuralRole.NONBEARING),
-    # ** THE HALL'S WEST SIDE, NEW 2026-09-07. ** Axis x=13'-11" (1" west of the node line,
-    # hall face flush with W-B-WELL's) from the y=18' line south
-    # to the sauna's north wall, walling the workshop off the hall and hosting D-B-SHOP.
-    #
-    # INT_2X6_PLUMBING and not INT_2X6_STAGGERED_PLUMBING — continuous full-depth studs —
-    # for one measured reason: two services cross this line at y~10'-6", DU-B-ERV-R-GYM
-    # (3" round, el 7'-6") and PR-B-SAUNA-VENT (2", el ~7'-4 1/2"). Both already bore
-    # W-B-CS3's 2x6 studs at the same station, so the crossing is an established pattern
-    # here; a staggered wall's 2x4 studs cannot take a 3 1/4" bore.
-    # top=ft(8) is the bearing seat like every other partition in this basement.
-    Wall(uid="CQRJZCM0R1", tag="W-B-HALL-W", start_node="N-B-BA-SE",
+    # ** THE HALL'S WEST SIDE, ON x=10'-0" SINCE 2026-12-21 ** (was x=13'-11"): W-B-STR2's
+    # line continued south to the bath, its hall face flush with W-B-STR2's (x=10'-3 1/4"),
+    # walling the workshop off the hall and hosting D-B-SHOP. Full-depth 2x6 studs, for the
+    # supply lines that cross and drop in it. top=ft(8) is the bearing seat.
+    Wall(uid="CQRJZCM0R1", tag="W-B-HALL-W", start_node="N-B-STR",
          end_node="N-B-HALL-S", assembly="INT_2X6_PLUMBING_HALF",
-         alignment=face("center", offset=inch(-1)),
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
-         structural_role=StructuralRole.NONBEARING),
+         layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
+         # Datum on the hall board keeps this wall out of the stair line's stud module, whose
+         # phase the W-B-STR* ducts and W-M-STRW's backing are set to.
+         vertical_datum=face("gwb-b-ext"),
+         interior_room="RM-B-WORKSHOP", structural_role=StructuralRole.NONBEARING),
     # The old stair-foot bath is gone (2026-11-25). W-B-BA-N moved south onto N-B-BA-W's
     # line (y=21'-9 3/8"): north of it the under-stair closet runs full height to the flight,
-    # south of it is the water-heater alcove, open to the workshop through AO-B-WH-ALCOVE.
+    # south of it is the water heater's niche, open to the hall on its whole south side.
     Wall(uid="CBW120AAAA", tag="W-B-BA-N", start_node="N-B-BA-W",
          end_node="N-B-WH-NE", assembly="INT_2X4_PARTITION_HALF", top=ft(8),
          structural_role=StructuralRole.NONBEARING),
     # The hall's west face north of y=18', split at N-B-WH-NE. The pocket (D-B-BATH) left
     # with the bath, so both halves are plain 2x6 like W-B-HALL-W. Axis 1" west of the node
-    # line: the hall face is flush with W-B-WELL's (2026-11-16). W-B-BA-E keeps the alcove
-    # half, where the water heater's grilles go.
+    # line: the hall face is flush with W-B-WELL's (2026-11-16). W-B-BA-E is the niche's east
+    # side and ends free at y=18'-0" (2026-12-21).
     Wall(uid="9KNNSS9A4G", tag="W-B-CL-E", start_node="N-B-BA-NE", end_node="N-B-WH-NE",
          assembly="INT_2X6_PLUMBING_HALF",
          alignment=face("center", offset=inch(1)),
@@ -862,9 +842,8 @@ WALLS = [
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="8BRZAXSW73", tag="W-B-BA-E", start_node="N-B-WH-NE",
          end_node="N-B-BA-SE", assembly="INT_2X6_PLUMBING_HALF",
-         alignment=face("center", offset=inch(1)),
-         layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
-         interior_room="RM-B-WH-ALCOVE", structural_role=StructuralRole.NONBEARING),
+         alignment=face("center", offset=inch(-1)),
+         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8), structural_role=StructuralRole.NONBEARING),
     # ESS closet's two framed walls: UL U305 wood studs, 5/8" Type X both faces (owner,
     # 2026-10-30) — the library partitions with their gwb swapped to `gwb-x`, no new tag.
     # Steel studs and fire-retardant spray were both declined: the tested build is the cheap
@@ -936,7 +915,7 @@ OPENINGS = [
     #
     # D-B-GYM is a 36" rough opening, no leaf (2026-09-09): hall and gym are one
     # circulation space. On W-B-CS2 since 2026-11-25, y 13'-7"..16'-7", north of the bath;
-    # 7" clears W-B-BT-N2's face (y=13'-2 1/4") for the 4 1/2" jamb pack. FT-B-CS2 starts
+    # 7" clears W-B-BT-N's face (y=13'-2 1/4") for the 4 1/2" jamb pack. FT-B-CS2 starts
     # under its south pack. `structural.door_framing_module` stays suppressed for it.
     RoughOpening(uid="CBD203AAAA", tag="D-B-GYM", host="W-B-CS2",
                  position=from_node("N-B-C1", inch(7)), width=ft(3), height=ft(6, 8),
@@ -950,10 +929,10 @@ OPENINGS = [
                      capacity_plf=3632.0,
                      min_bearing_in=1.9,
                      condition="read as a load table, not a header-type column: the guide's header columns stop at Roof + 2 Floors and this stack carries three floors; span is centre to centre of supports, read at the next tabulated span with no interpolation; Total Load limited by shear, moment or L/240, in addition to the beam's own weight, at 100% duration and compared with the governing ASD combination; 1.9\" of end bearing is the row's at its full 3632 plf, against 3\" on 2 jacks across the full 5-1/4\" width; lateral support assumed at each support and along the compression edge (plates and head cripples over it); dry use; uniform load only; see notes/header_spans_r602_7.md section 5b")),
-    # The bath's door (2026-11-25): a 32" privacy swing in W-B-BT-N2 off the hall's south
+    # The bath's door (2026-11-25): a 32" privacy swing in W-B-BT-N off the hall's south
     # end, swinging in and hinged east so the leaf parks clear of the WC.
-    Door(uid="CBD207AAAA", tag="D-B-BATH", host="W-B-BT-N2", type_ref="DT-INT-SWING32-PRIV",
-         position=from_node("N-B-HALL-S", inch(6.5)), flip_swing=True,
+    Door(uid="CBD207AAAA", tag="D-B-BATH", host="W-B-BT-N", type_ref="DT-INT-SWING32-PRIV",
+         position=from_node("N-B-HALL-S", inch(54.5)), flip_swing=True,
          header_spec="flat 2x4 nonbearing", doorway=D_B_BATH_VINYL_REDUCER),
     # ESS closet door: a cheap 24x80 steel leaf with a small tempered vision lite in a KD
     # frame, on spring hinges (DT-INT-STEEL24-LITE; owner 2026-10-30, not a rated door). It
@@ -985,8 +964,7 @@ OPENINGS = [
     # Swing derivation (resolve/pipeline.py): W-B-HALL-W runs north->south, whose left-hand
     # normal is EAST, so `flip_swing` sends the leaf WEST into the workshop — where it
     # belongs, since a leaf opening east would stand in a 3'-4" hall. The hinge defaults to
-    # the start-node (north) jamb, parking the open leaf against the workshop's empty north
-    # strip rather than over the benches on its west wall.
+    # the start-node (north) jamb, clear of the benches on the workshop's west wall.
     #
     # The 7" offset puts the RO's centre on D-B-GYM's (y=15'-1", 2026-11-25), so the
     # equipment route is straight through.
@@ -1041,11 +1019,6 @@ OPENINGS = [
                  position=from_node("N-B-S2", inch(8.34375)),
                  width=inch(63.3125), height=inch(2.75), sill_height=inch(4.5),
                  depth=inch(4.06), depth_from="exterior", framing_required=False),
-    # The water-heater alcove's mouth (2026-11-25): 34", what fits with its packs between
-    # W-B-STR2's studs and W-B-BA-E's (41 3/8"); flat head, the wall is nonbearing.
-    RoughOpening(uid="J266MAWD85", tag="AO-B-WH-ALCOVE", host="W-B-CW2",
-                 position=from_node("N-B-STR", inch(6.5)), width=inch(34), height=ft(6, 8),
-                 header_spec="flat 2x4 nonbearing"),
     # WT-1424: a sauna wants a small window, less glass to lose heat through. The 14"
     # family's one appearance in a concrete wall, where the usual 16" stud-module reason for
     # that width doesn't apply — size is the point here. The retired WT-3660 type and
@@ -1080,7 +1053,8 @@ ROOMS = [
     # 3'-3 15/16" slot west of W-B-CN2, from the stair foot south to the y=18' line, is inside
     # the same closed face and needs no `Room` — it is circulation on the same floor finish
     # with the same occupancy, and a second `Room` here would only split one space in two
-    # for every check that walks rooms.
+    # for every check that walks rooms. Since 2026-12-21 it also holds the lobe west to
+    # x=10' and the water heater's niche, open to it.
     # **The seed moved into the hall on 2026-09-05.** (14', 30') is inside W-B-WELL's new
     # footprint (x 13'-8 3/8"..14'-0 7/8"), which would be a guaranteed
     # `integrity.room_unclaimed`. The hall is the same room, so the seed only has to find it.
@@ -1141,10 +1115,6 @@ ROOMS = [
                    framing=FramingSpec(member="2x10", direction="horizontal",
                                        spacing=inch(16))),
          )),
-    # The water heater's alcove, behind AO-B-WH-ALCOVE: its own face of the wall graph, so
-    # its own Room, used as part of the workshop.
-    Room(uid="5XK0HAS5CA", tag="RM-B-WH-ALCOVE", seed=pt(inch(143), inch(240)),
-         occupancy=Occupancy.UTILITY, floor_finish="sealed-concrete"),
     # The furnace room is this room's north half since 2026-12-21 (one face, one Room), and
     # takes its paint. Keep-outs: the dry-fire lane and the panels' working space.
     Room(uid="CBR402AAAA", tag="RM-B-WORKSHOP", seed=pt(ft(8), ft(14)),

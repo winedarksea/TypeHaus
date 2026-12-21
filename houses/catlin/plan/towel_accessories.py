@@ -30,7 +30,7 @@ BASEMENT_TOWEL_ACCESSORIES = [
             attachment=WallAttachment(
                 wall_ref="W-B-BT-N",
                 face="right",
-                distance_from_start=inch(16),
+                distance_from_start=inch(14),
                 rotation_offset=deg(0),
             )
         ),

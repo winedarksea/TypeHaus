@@ -146,7 +146,8 @@ def test_the_joint_counts_are_the_ones_the_house_is_known_to_have(catlin_model_r
     # moved from the pour tops to the reframed walls' slab plates, count unchanged.
     # 43 -> 52 (2026-11-25, basement replan): the bath band's W-B-BT-N/-N2/-W, the alcove's
     # W-B-CL-E and the re-laid sauna/hall partitions put more non-bearing slab plate on SL-B-FLOOR.
-    assert joints["slab_plate_pin"] == 52
+    # 52 -> 40 (2026-12-21): W-B-CW and W-B-CW3 are gone (-6), then W-B-CW2 (-6).
+    assert joints["slab_plate_pin"] == 40
     # The rafters bear on the ridge plate since 2026-11-10. ST-G-SERVICE's two stringer heads were two more until
     # 2026-09-24, then hung on BM-BW-LAND-HDR on LSCZ, their own role, until 2026-10-13: they
     # seat on the stem now, on authored standoffs, and hang on nothing.

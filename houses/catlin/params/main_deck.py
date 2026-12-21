@@ -244,8 +244,8 @@ _LAUNDRY_X = inch(150)             # under FX-M-LAUNDRY (x 129.75"..156.75"): it
 # 216" line sits inside the southern of those two.
 #
 # Two stations at 2'-3" o.c., inside the 4'-0" this house treats as the spacing for blocking
-# under a parallel partition, with the x=18'-0" bearing line closing the east end and W-M-CLN
-# (which still stacks, on W-B-CW2) closing the west.
+# under a parallel partition, with the x=18'-0" bearing line closing the east end. W-M-CLN
+# west of it stacks on nothing either since W-B-CW2 went (2026-12-21).
 _CLN2_X_W = inch(174)              # 1'-2" east of W-M-CLN2's west end at 13'-4"
 _CLN2_X_E = inch(201)              # 1'-3" west of the x=18'-0" bearing line
 # ** WALL-TOP BLOCKING (Minn. R. 1309.0404, Table R404.1(1) fn. f; basis note §4). ** Where a

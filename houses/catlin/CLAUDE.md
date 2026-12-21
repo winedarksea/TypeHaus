@@ -1756,7 +1756,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
       then x=17'-0") was continuous only by passing over the flight, 1"-17" into R311.7.2's
       6'-8". `code.R311_7_2_stair_headroom` counts runs now and the router refuses the
       flight (`resolve/stair_headroom.py`). GYM goes through the workshop (y=17'-4
-      3/4", W-B-HALL-W) to the hall's x=17'-0" lane; PLAY crosses the WH alcove (`routing=CHASE`,
+      3/4", W-B-HALL-W) to the hall's x=17'-0" lane; PLAY crosses the lobe (`routing=CHASE`,
       `SF-B-BATH` retired 2026-11-25), out of `W-B-BA-E`, north up the hall at x=16'-9" to y=20'-6",
       then east into `W-B-CN2`'s 240"-256" stud bay to `REG-B-SUP2`, a sidewall valve on the
       theater face (2026-11-10); GYM runs over the bath's ceiling cavity
@@ -2204,7 +2204,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 
 - **Bathroom (`RM-B-BATH`), north of the sauna since 2026-11-25.** Clear x 120 1/4"..212 3/4",
   y 100"..153 3/4" (34.5 sf), ceiling 84 3/16" under a 12 3/4" service cavity (R305 7'-0").
-  One door, `D-B-BATH` (32" privacy swing in `W-B-BT-N2` off the hall's south end, swinging in,
+  One door, `D-B-BATH` (32" privacy swing in `W-B-BT-N` off the hall's south end, swinging in,
   hinged east so the leaf parks clear of the WC). On the south wet wall, west to east: a 36x36
   neo-angle pan (`FX-SHOWER-36-NEO-B-COMBO`, turned 180 so the 16" cut faces NE and its pivot
   door hinges at the north end and opens 90 degrees; valve mid-bay at x=142 1/4"; 408.6 by hand
@@ -2216,18 +2216,20 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   `W-B-BT-N`, can `ED-B-BATH-CAN1` and the switch by the latch on `W-B-BT-N`. Exhaust
   `REG-B-EXH1` is a ceiling valve on its own radial.
 
-- **Water heater alcove (`RM-B-WH-ALCOVE`, 2026-11-25).** `EQ-B-WH` stands in the old bath's
-  footprint at (138 1/2", 246 3/4"), back to `W-B-BA-N`, serviced through the 34" doorless RO
-  `AO-B-WH-ALCOVE` in `W-B-CW2` (explicit NONBEARING) from the workshop. Ducts and grilles on
-  `W-B-BA-E`'s hall face; `ED-B-WH-RC` behind the tank at 78"; a keyless light and switch on
-  `W-B-STR2`. `EQ-B-HW-HEADER` did not move. `electrical.equipment_space_lighting` reads the RO as the
-  alcove's entry.
+- **Water heater niche (2026-12-21).** `EQ-B-WH` stands at (143 1/2", 243") in the old bath's
+  footprint, part of `RM-B-STAIR` and open to its lobe on the whole south side: not ducted.
+  **Never put a door on the niche, the stairhead or `D-B-GYM`** without re-reading
+  `notes/basement_winter_heat.md`: Rheem's 700 ft3 is met only on connected air. `ED-B-WH-RC` behind
+  the tank at 78"; a keyless light and switch (`ED-B-WH-ALCOVE-*`) on `W-B-STR2`.
 
 - **Hall and circulation.** The hall runs from the stair foot south, west of `W-B-CN2`, the
-  full way to the bath's door (`D-B-BATH`) at y=13'-0". `W-B-BA-E`/`W-B-HALL-W` (6 1/2") stand on the x=14'-0"
-  node line aligned 1" west, so their hall face (x=14'-2 1/4") is flush with `W-B-WELL`'s
-  4 1/2" (2026-11-16); the 1" step is on the bath side, inside `W-B-BA-N`'s tee; part of `RM-B-STAIR`'s loop (114.8 -> 147.7 sf, one seed, no
-  separate `Room`). Circulation is stair -> hall -> gym (`D-B-GYM`) -> `D-B-PLAY`, and
+  full way to the bath's door (`D-B-BATH`) at y=13'-0", and widens west into a lobe since
+  2026-12-21: `W-B-HALL-W` stands on x=10'-0", collinear with `W-B-STR2` and flush with its hall
+  face (x=10'-3 1/4"). Its `vertical_datum` keeps it OUT of the stair line's stud module, whose
+  phase the `W-B-STR*` ducts and `W-M-STRW`'s backing are set to. `W-B-BT-NW` is the 2" stub to the
+  bath's west-wall line. `W-B-BA-E` (niche east side, free end at y=18'-0", holds the heater's two
+  risers) is aligned 1" west of the x=14'-0" node line, so its hall face (x=14'-2 1/4") is flush
+  with `W-B-WELL`'s 4 1/2" (2026-11-16). All part of `RM-B-STAIR`'s loop. Circulation is stair -> hall -> gym (`D-B-GYM`) -> `D-B-PLAY`, and
   stair -> hall -> `D-B-SHOP` -> workshop. There are now **no doors through a
   concrete pour** — `prices.toml`'s `concrete-window-bucks-and-blockouts` row drives to zero
   and is kept there under the `glazed-green-brick` convention.
@@ -2238,11 +2240,9 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     y 13'-7".."16'-9", leaf swings west). **Furnace room and workshop are one room since 2026-12-21**
     (`RM-B-WORKSHOP`, UTILITY, painted, 500 lx): `W-B-CW`, `W-B-CW3`, `D-B-FURN` and
     `RM-B-FURNACE` are gone, their crossings run in free air, and its nine Q1 strips are one
-    3-way group (`ED-B-WORKSHOP-SW` / `ED-B-FURNACE-SW2`). `W-B-CW2B`
-    and its cased opening `O-B-HALL` no longer exist.
-  - `W-M-CLN2` (upper storey) stacks on nothing: `W-B-CW2` below it overlaps by only
-    6 11/16", short of the 2'-0" stacking minimum, so `integrity.stack_ambiguous` does not
-    arm. The load routes into the deck instead via two `JoistReinforcement` blocking entries
+    3-way group (`ED-B-WORKSHOP-SW` / `ED-B-FURNACE-SW2`).
+  - `W-M-CLN2` (upper storey) and `W-M-CLN` stack on nothing (`W-B-CW2` went 2026-12-21; both
+    nonbearing). `W-M-CLN2`'s load routes into the deck instead via two `JoistReinforcement` blocking entries
     in `params/main_deck.py` at x=14'-6"/16'-9", `at` y=**217"** (not 216" — equidistant
     between the 208"/224" joist lines). These two entries must stay **LAST** in
     `_WEST_FLOOR_REINFORCEMENT`.
@@ -2255,12 +2255,11 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     Both runs are still held to the 6'-8" headroom line (duct bottom 87 1/8", vent 85 1/4"),
     and the declaration also takes `DU-B-ERV-R-BATH` and `PR-B-HW-SUITE` — two shallow
     crossings the 3" allowance had been tolerating silently — out of the ceiling comparison.
-    Do not re-box either run without re-reading the declaration. `PR-B-HW-SAUNA` and
-    `PR-B-CW-SAUNA` run side by side, not stacked, at x=17'-4"/17'-3" — do not restack them;
-    two 1/2" lines need 5/8" separation in a band only 3" deep.
-  - Lighting/outlets: two `ED-T-LT-CAN4` on `CKT-LT-BSMT` (off backup) at x=190",
-    y=19'-6"/15'-0" (the third, at 11'-6", is inside the bath now as `ED-B-BATH-CAN1`). Keep
-    the middle one at **15'-0"** — `PR-B-HW-SAUNA` crosses 2 9/16" below the ceiling there.
+    Do not re-box either run without re-reading the declaration. `PR-B-HW-SAUNA`
+    crosses the hall at x=14'-8", `PR-B-CW-SAUNA` at x=17'-2 1/2".
+  - Lighting/outlets: three `ED-T-LT-CAN4` on `CKT-LT-BSMT` (off backup) at x=190",
+    y=19'-6"/15'-0" and, in the lobe, `ED-B-STAIR-CAN4` (one more, at 11'-6", is inside the bath now as `ED-B-BATH-CAN1`). Keep
+    the middle one at **15'-0"**, clear of the supply lanes.
     `ED-B-WORKSHOP-SW` (workshop face) and `ED-B-HALL-RC1` (hall face, `CKT-RC-BSMT`, NEC
     210.52(H)) share `W-B-HALL-W`'s bay north of `D-B-SHOP`; note `electrical.receptacle_spacing` only walks
     {BEDROOM, LIVING, KITCHEN, DINING, OFFICE}, so nothing enforces it if it moves.
@@ -3215,17 +3214,17 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 ### Water supply
 
 - **Supply is PEX-A, except copper at `EQ-B-WH`'s taps** (owner, 2026-09-26): `PR-B-HW-TRUNK`,
-  `PR-B-CW-WH` and `PR-B-CW-BATH` (the tank in `RM-B-WH-ALCOVE` since 2026-11-25). `PR-B-HW-SBATH` went PEX-A on 2026-11-19 (design review §10),
+  `PR-B-CW-WH` and `PR-B-CW-BATH` . `PR-B-HW-SBATH` went PEX-A on 2026-11-19 (design review §10),
   teeing off the copper trunk.
   UPC 604.13 keeps PEX out of the first 18" of piping on any water heater, graded by
   `mep.pex_water_heater_clearance` along the developed piping; the header's PEX branches
-  start 7 ft of trunk out.
+  start 11 ft of trunk out.
   A PEX turn off a stock elbow is a BEND graded against Uponor's 6 x OD
   (`library/fittings.TUBE_BEND_RULES`); a short jog wants a plumb step, not a diagonal.
 - **Hot side is a header since 2026-11-04** (owner, 2026-11-03; `plan/mep_supply_header.py`,
   `notes/water_service.md` §6). `PR-B-HW-TRUNK` (1" copper) ends at `EQ-B-HW-HEADER`, an Uponor
-  LF2821050 (1" copper, eight 1/2" ProPEX outlets) hung beside the tank in RM-B-WORKSHOP's NE
-  corner since 2026-11-09 (trunk 7.2 ft, was 19.3; lanes in its file); eight
+  LF2821050 (1" copper, eight 1/2" ProPEX outlets) hung on `W-B-HALL-W`'s workshop
+  face at x=9'-5" since 2026-12-21 (trunk 11.8 ft; outlet order and lanes in its file); eight
   1/2" PEX branches leave one outlet each, uninsulated (N1103.4.2 starts at 3/4").
   `PR-B-HW-SBATH` and `PR-B-HW-SUITE` stay 3/4" (5.25 / 6.75 WSFU; SUITE carries the studio)
   and tee off the trunk ahead of the header. A branch whose first vertex is on an outlet
@@ -3239,17 +3238,13 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 - **The heater is the 120 V PROPH80 T0 RH120-MSO since 2026-11-02** (Rheem RH-PIHP-SC-SO
   Rev. 7 p.2; `notes/water_service.md` §1). Modelled 24 1/4" round x 74 3/16" (A; not 91",
   ducted), with the HydroBoost riser as a lobe on the 16-gon (40-75 deg right of front, r 15",
-  scaled). **Open in RM-B-WORKSHOP's NE corner since 2026-11-09** (owner): (137 1/2", 201 3/8"),
-  back on `W-B-CW2`, rotation -40 so the side exhaust and the top elbow's outlet share one plan
-  line. **Both air connections are ducted** (`plan/mep_hpwh_air.py`, `notes/basement_winter_heat.md`):
-  two stacked 12x10 boots in `W-B-HALL-W`'s only 12" bay north of `D-B-SHOP`, each run a straight
-  leg and one bend, so the chill is the stair hall's and shop dust stays off the filter.
-  `DU-B-ERV-R-GYM` passes south of the tank and `PR-M-S-SUITE-DRAIN` crosses it at 98" (the elbow
-  tops at 91"). SIDE taps on the riser: hot E 42 3/8" and cold K 5 1/16", x/y scaled.
-  `PR-B-CW-WH` drops on the inlet's axis with `PA-B-WH-STOP-CW` at 48"; `PR-B-WH-COND` runs to
-  its own air gap at `FX-B-UTIL-SINK`; `PR-B-WH-TPR` falls beside the tank to an
-  air gap 6" over the slab. The cord plugs into `ED-B-WH-RC` (`CKT-WH`) on `W-B-CW2` over the
-  tank's shoulder. On the slab, no plinth or pan (`notes/water_service.md` §1, §5).
+  scaled). **In the hall niche, un-ducted, rotation -45, since 2026-12-21** (owner): the side exhaust blows
+  south-south-east into the lobe, never at `W-B-BA-E`; nothing below 80 3/16" over the tank. SIDE
+  taps on the riser: hot E 42 3/8" and cold K 5 1/16", x/y scaled. Both risers stand inside
+  `W-B-BA-E`; `PA-B-WH-STOP-CW` and the expansion tank are on the cold's low leg. `PR-B-WH-COND`
+  runs to its own air gap at `FX-B-UTIL-SINK`; `PR-B-WH-TPR` falls beside `W-B-STR2` to an
+  air gap 6" over the slab. The cord plugs into `ED-B-WH-RC` (`CKT-WH`, AFCI + GFCI) behind
+  the tank. On the slab, no plinth or pan (`notes/water_service.md` §1, §5).
 - **`PR-G-SERVICE-CW` is the service lateral** (1 1/4" PEX, 6' bury, x=11'-4"), drawn street
   to house so `PR-B-CW-TRUNK` derives it as parent at the entry (11'-4", 35'-6"). **The hydrant
   is a branch of the trunk** (owner, 2026-10-29): `PR-G-HYDRANT-CW` (3/4") tees off the riser

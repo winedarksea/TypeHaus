@@ -94,7 +94,7 @@ WATER_SUPPLY = [
 # --- Domestic hot/cold distribution (2026-07-29 plumbing pass) -----------------------
 #
 # PEX home-run-lite: 1" cold trunk tees off the water service at (5', 35'-6"), 1" hot trunk
-# leaves EQ-B-WH; both run the ceiling band south of the y=18' wall, cross the framed
+# leaves EQ-B-WH; both run the ceiling band, cross the framed
 # centre walls (a bored stud bay, or over the plate) and rise to each wet-wall group.
 # `serves` on a trunk is the union of everything downstream, so `mep.pipe_sizing` sums the
 # real WSFU. Filed on ``basement`` (datum -9') so ceiling runs read as 8'-ish heights.
@@ -242,24 +242,17 @@ SUPPLY = [
                     # 1 1/4" trunk that carries 64 in Table 610.4's 46-60 psi column, so the
                     # tee costs nothing in size.
                     "FX-M-PORCH-HYD", "FX-S-BALCONY-HYD")),
-    # ** FROM THE ALCOVE (2026-11-25; was 7.2 ft from the workshop corner). ** Off the
-    # HydroBoost riser's side tap (E 42 3/8"), a 3" stub on the port axis, a 90 down and
-    # south at 40" between tank and W-B-BA-E, up to 86" (under DU-B-ERV-R-PLAY), out over
-    # AO-B-WH-ALCOVE's head on x=13'-1" past the header's west side, and up at (12'-9 3/4",
-    # 15'-10") onto the old 95 1/2" legs into EQ-B-HW-HEADER's +y-facing inlet. Every leg in
-    # D-B-SHOP's swing is above its head. UPC 604.13: copper at the tap, never PEX.
-    # PR-B-HW-SBATH (PEX-A) and PR-B-HW-SUITE stay 3/4" and tee off the 95 1/2" legs ahead of the
-    # header. The header's eight 1/2" branches: plan/mep_supply_header.py.
+    # ** FROM THE NICHE, THROUGH W-B-BA-E (2026-12-21). ** Off the HydroBoost riser's side tap
+    # (E 42 3/8") an elbow and 19" level into W-B-BA-E's y=19'-10" bay, up in it to
+    # 86" (under DU-B-ERV-R-PLAY and over every head), out over the tank's side, south to
+    # y=18'-3 1/2", west over W-B-STR2 into the workshop and south into EQ-B-HW-HEADER's
+    # inlet: 11.8 ft. UPC 604.13: copper at the tap, never PEX. PR-B-HW-SUITE and -SBATH (3/4")
+    # tee off the 86" legs ahead of the header; its eight 1/2" branches: plan/mep_supply_header.py.
     PipeRun(uid="CBPW31AAAA", tag="PR-B-HW-TRUNK", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(152.975), inch(250.66)), pt(inch(155.873), inch(251.437)),
-                  pt(inch(155.873), inch(251.437)), pt(inch(155.873), inch(229)),
-                  pt(inch(155.873), inch(229)), pt(inch(157), inch(229)), pt(inch(157), inch(190)), pt(inch(153.786), inch(190)),
-                  pt(inch(153.786), inch(190)),
-                  pt(inch(153.786), inch(196.16)), pt(inch(160), inch(196.16)),
-                  pt(inch(160), inch(196.16)), pt(inch(160), inch(198.66))),
+            path=(pt(inch(149.864), inch(229.424)), pt(inch(167), inch(238)), pt(inch(167), inch(238)), pt(inch(160.5), inch(238)), pt(inch(160.5), inch(219.5)), pt(inch(113), inch(219.5)), pt(inch(113), inch(213.438))),
             diameter=inch(1), material="copper", insulation='1" fiberglass sleeve, ASJ jacket (R-3.5)',
-            elevations=(inch(42.375), inch(42.375), inch(40), inch(40), inch(86), inch(86),
-                  inch(86), inch(86), inch(95.5), inch(95.5), inch(95.5), inch(88), inch(88)),
+            elevations=(inch(42.375), inch(42.375), inch(86), inch(86), inch(86), inch(86), inch(86)),
+            wall_refs=(None, "W-B-BA-E", None, None, None, None),
             serves=("FX-M-BATH1-LAV", "FX-M-BATH2-SH", "FX-M-BATH2-TUB",
                     "FX-M-BATH2-FILLER", "FX-M-BATH2-SINK", "FX-M-LAUNDRY",
                     "FX-M-LAUNDRY-SINK",
@@ -275,19 +268,14 @@ SUPPLY = [
                     "APPL-M-DW")),
     # Cold feed to the water heater itself (equipment, not a fixture — no fixture units).
     PipeRun(uid="CBPW32AAAA", tag="PR-B-CW-WH", system=PipeSystem.WATER_COLD,
-            # Tees off PR-B-CW-TRUNK's y=14'-8" leg at x=11'-5" (2026-11-25), north in the
-            # joist web at 102.6" (over PR-M-S-SUITE-DRAIN's y=16'-8" lane), down at y=17'-8 1/2",
-            # into the alcove over AO-B-WH-ALCOVE's head at 84", east on y=19'-5" and down
-            # beside the tank on the inlet's axis, 4 1/2" off the riser-foot tap (K 5 1/16").
-            # The full drop is Rheem's 6" heat trap many times over.
-            path=(pt(inch(137), inch(176)), pt(inch(137), inch(176)), pt(inch(137), inch(212.5)),
-                  pt(inch(137), inch(212.5)), pt(inch(137), inch(233)),
-                  pt(inch(158.473), inch(233)), pt(inch(158.473), inch(242.126)),
-                  pt(inch(158.473), inch(242.126)), pt(inch(154.09), inch(243.139))),
+            # Tees off PR-B-CW-TRUNK's y=14'-8" leg at x=13'-11" (2026-12-21) and runs north in the
+            # joist webs on the trunk's own 100 5/8", under the hot kitchen and sauna lanes (103"),
+            # then one plumb drop in W-B-BA-E and out 5" up to the riser-foot tap (K 5 1/16"),
+            # stop and expansion tank on that leg. The drop is Rheem's 6" heat trap.
+            path=(pt(inch(167), inch(176)), pt(inch(167), inch(233)), pt(inch(167), inch(233)), pt(inch(167), inch(233)), pt(inch(142.651), inch(227.02))),
             diameter=inch(1), material="copper",
-            # 102.6" is inside FS-M-WEST's I-joist web window (98.9..108.1").
-            elevations=(inch(100.638), inch(102.6), inch(102.6), inch(84), inch(84), inch(84),
-                        inch(84), inch(5.0625), inch(5.0625))),
+            elevations=(inch(100.638), inch(100.638), inch(96), inch(5.0625), inch(5.0625)),
+            wall_refs=(None, None, "W-B-BA-E", None)),
     # Main-storey groups.
     #
     # BATH1 cold stays in the shared south wet wall; the basin takes a separate
@@ -311,17 +299,12 @@ SUPPLY = [
             serves=("FX-M-BATH1-WC", "FX-M-BATH1-LAV")),
     # Basin hot rises in the shared wet wall; the insulated ceiling run stays below it.
     PipeRun(uid="CBPW34AAAA", tag="PR-B-HW-BATH1", system=PipeSystem.WATER_HOT,
-            # Header out-7, west to x=7'-9 1/2", north at 83 1/2" and west
-            # under PR-B-MAIN-DRAIN to the riser at x=4'-2 1/2" (2026-11-09).
-            path=(pt(inch(160), inch(209.288)), pt(inch(160), inch(209.288)), pt(inch(151), inch(209.288)),
-                  pt(inch(151), inch(209.288)), pt(inch(105.5), inch(209.288)),
-                  pt(inch(105.5), inch(209.288)), pt(inch(93.5), inch(209.288)),
-                  pt(inch(93.5), inch(266.25)), pt(inch(50.5), inch(266.25)),
-                  pt(inch(50.5), inch(266.25)), pt(inch(50.5), inch(271.375))),
+            # Header out-2, west to x=7'-9 1/2", north at 81 1/2" and west under PR-B-MAIN-DRAIN to the
+            # riser at x=4'-2 1/2" (2026-12-21).
+            path=(pt(inch(113), inch(210.311)), pt(inch(113), inch(210.311)), pt(inch(93.5), inch(210.311)), pt(inch(93.5), inch(266.25)), pt(inch(50.5), inch(266.25)), pt(inch(50.5), inch(266.25)), pt(inch(50.5), inch(271.375))),
             diameter=inch(0.5), material="pex",
             insulation='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
-            elevations=(inch(86.149), inch(83.5), inch(83.5), inch(95.4375), inch(95.4375), inch(83.5),
-                  inch(83.5), inch(83.5), inch(83.5), inch(134.438), inch(134.438)),
+            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(81.5), inch(81.5), inch(134.438), inch(134.438)),
             serves=("FX-M-BATH1-LAV",)),
     # ** THE COLD RISER IS IN W-M-HS1 SINCE 2026-09-09, NOT STANDING IN THE ROOM. ** It came
     # up at (2'-3", 17'-2.4") and stopped at 3'-0" — three feet of bare PEX in the middle
@@ -347,21 +330,14 @@ SUPPLY = [
             wall_refs=(None, None, None, "W-M-HS1"),
             serves=("FX-M-BATH2-WC", "FX-M-BATH2-SINK")),
     PipeRun(uid="CBPW36AAAA", tag="PR-B-HW-BATH2", system=PipeSystem.WATER_HOT,
-            # Header out-5 (plan/mep_supply_header.py), up at x=7'-6" into the web at 103.2"
-            # (it rode 97 7/16", in the ceiling board and bottom flange; 2026-11-12), bored
-            # through joist 012 into the 186..192 bay (y=189"), west, and back through 012 at
-            # x=1'-4" (ESR-1153 field row: 9.6" off the x=6" face; x=9" is 2.6") to the riser.
+            # Header out-4 (plan/mep_supply_header.py), west at 81 1/2", up at x=7'-6" into the web at
+            # 103.2", bored through joist 012 into the 186..192 bay (y=189"), west, and back through
+            # 012 at x=1'-4" (ESR-1153 field row: 9.6" off the x=6" face; x=9" is 2.6") to the riser.
             # The sister block at x=6'-2 9/16" closes the 192..208 bay, so it cannot stay there.
-            path=(pt(inch(160), inch(206.288)), pt(inch(160), inch(206.288)), pt(inch(151), inch(206.288)),
-                  pt(inch(151), inch(206.288)), pt(inch(105.5), inch(206.288)),
-                  pt(inch(105.5), inch(206.288)), pt(inch(90), inch(206.015)),
-                  pt(inch(90), inch(206.015)), pt(inch(90), inch(189)), pt(inch(16), inch(189)),
-                  pt(inch(16), inch(201.6)), pt(inch(9), inch(201.6)), pt(inch(9), inch(201.6))),
+            path=(pt(inch(113), inch(207.311)), pt(inch(113), inch(207.311)), pt(inch(90), inch(206.015)), pt(inch(90), inch(206.015)), pt(inch(90), inch(189)), pt(inch(16), inch(189)), pt(inch(16), inch(201.6)), pt(inch(9), inch(201.6)), pt(inch(9), inch(201.6))),
                         diameter=inch(0.5), material="pex",
                         insulation='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
-            elevations=(inch(86.149), inch(83.5), inch(83.5), inch(95.4375), inch(95.4375), inch(83.5),
-                  inch(83.5), inch(103.2), inch(103.2), inch(103.2), inch(103.2), inch(103.2),
-                  inch(145.438)),
+            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(103.2), inch(103.2), inch(103.2), inch(103.2), inch(103.2), inch(145.438)),
                         serves=("FX-M-BATH2-SINK",)),
     # The laundry pair riser splits at the deck top (ft(9) basement-relative = 0'-0"
     # project), like the BATH1 pair above: sleeved concrete crossing below, stud cavity
@@ -417,22 +393,13 @@ SUPPLY = [
                        "W-M-CLN", "W-M-CLN"),
             serves=("FX-M-LAUNDRY", "FX-M-LAUNDRY-SINK")),
     PipeRun(uid="CBPW38AAAA", tag="PR-B-HW-WASH", system=PipeSystem.WATER_HOT,
-            # ** ON W-M-BA2E's AXIS (2026-09-23). ** At x=8'-0" the jacket stood 0.69" proud of
-            # the stud plane. It rides 42" (12'-7 7/16" basement-rel), 2" over the cold, and the
-            # riser is at y=20'-9 1/4", the bay south of joist-0-016 — at 21'-2.4" the jacket
-            # took its flanges.
-            # ** UP INSIDE W-M-CLN AT x=9'-3 3/4" SINCE 2026-11-09, ** straight over the header's
-            # lane (out-4), 1 1/2" east of the cold riser; W-M-BA2E's riser is retired. Sink
-            # terminal at x=9'-6", well clear of PR-M-S-SUITE-DRAIN's stack at x=12'-6".
-            path=(pt(inch(160), inch(204.788)), pt(inch(160), inch(204.788)), pt(inch(151), inch(204.788)),
-                  pt(inch(151), inch(204.788)), pt(inch(111.75), inch(204.788)),
-                  pt(inch(111.75), inch(204.788)), pt(inch(111.75), inch(217)),
-                  pt(inch(111.75), inch(217)), pt(inch(111.75), inch(217)),
-                  pt(inch(114), inch(217)), pt(inch(114), inch(217))),
+            # Header out-3 (2026-12-21), up between the trunk and the wall into the 208..224 joist bay,
+            # north to W-M-CLN and up inside it at x=9'-3 3/4", 1 1/2" east of the cold riser. In the
+            # wall it rides 42" (12'-7 7/16" basement-rel), 2" over the cold. Sink terminal at x=9'-6",
+            # well clear of PR-M-S-SUITE-DRAIN's stack at x=12'-6".
+            path=(pt(inch(113), inch(208.811)), pt(inch(113), inch(208.811)), pt(inch(115.75), inch(208.811)), pt(inch(115.75), inch(209.8)), pt(inch(115.75), inch(209.8)), pt(inch(115.75), inch(217)), pt(inch(111.75), inch(217)), pt(inch(111.75), inch(217)), pt(inch(111.75), inch(217)), pt(inch(114), inch(217)), pt(inch(114), inch(217))),
             diameter=inch(0.5), material="pex",
-            # Down off header out-4, over the tank at 95 7/16", up into the joist bay at 103".
-            elevations=(inch(86.149), inch(83.5), inch(83.5), inch(95.4375), inch(95.4375), inch(103),
-                  inch(103), inch(109.438), inch(151.438), inch(151.438), inch(129.438)),
+            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(81.5), inch(103), inch(103), inch(103), inch(109.438), inch(151.438), inch(151.438), inch(129.438)),
             wall_refs=(None, None, None, None, None, None, None, "W-M-CLN", "W-M-CLN", "W-M-CLN"),
             serves=("FX-M-LAUNDRY", "FX-M-LAUNDRY-SINK")),
     # ** THE WASHER BOX IS BEHIND THE TOWER, ON W-M-CLN (owner, 2026-11-07). ** It stood on
@@ -492,20 +459,13 @@ SUPPLY = [
     PipeRun(uid="CBPW39AAAA", tag="PR-B-HW-KITCH", system=PipeSystem.WATER_HOT,
             # Both steps are plumb (2026-09-26): a 3" jog over 2" of plan was a 58-degree
             # bend a 3/4" PEX cannot make in that little tube.
-            path=(pt(inch(160), inch(201.788)), pt(inch(160), inch(201.788)), pt(inch(153), inch(201.788)),
-                  pt(inch(153), inch(201.788)), pt(inch(162), inch(201.788)),
-                  pt(inch(162), inch(197)), pt(inch(210), inch(197)),
-                  pt(inch(370.6), inch(197)), pt(inch(370.6), inch(424.2)),
-                  pt(inch(363.6), inch(424.2)), pt(inch(363.6), inch(424.2)),
-                  pt(inch(363.6), inch(421.5)), pt(inch(363.6), inch(421.5))),
+            path=(pt(inch(113), inch(204.311)), pt(inch(113), inch(204.311)), pt(inch(115.3), inch(204.311)), pt(inch(115.3), inch(204.311)), pt(inch(126), inch(204.311)), pt(inch(126), inch(197)), pt(inch(210), inch(197)), pt(inch(370.6), inch(197)), pt(inch(370.6), inch(424.2)), pt(inch(363.6), inch(424.2)), pt(inch(363.6), inch(424.2)), pt(inch(363.6), inch(421.5)), pt(inch(363.6), inch(421.5))),
             diameter=inch(0.5), material="pex",
             insulation='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
-            # Down off header out-2, up into the y=16'-5" joist bay at 103 3/16" beside the
-            # header, over W-B-HALL-W's plate and the authored route east and north (it
+            # Down off header out-6, up between it and W-B-HALL-W to 103 3/16", over that wall's
+            # plate, across the lobe and the authored route east and north (it
             # crosses the trusses in D12; one run per pocket). PR-M-DW-HW tees on its riser.
-            elevations=(inch(86.149), inch(83.5), inch(83.5), inch(103.2), inch(103.2), inch(103.2),
-                  inch(103.2), inch(103.2), inch(103.2), inch(103.2), inch(118.5), inch(118.5),
-                  inch(129.438)),
+            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(103.2), inch(103.2), inch(103.2), inch(103.2), inch(103.2), inch(103.2), inch(103.2), inch(118.5), inch(118.5), inch(129.438)),
             serves=("FX-M-KITCH-SINK", "APPL-M-DW")),
     # Second-storey groups: risers climb two storeys to the hall bath, split at both deck
     # top (ft(9) basement-rel = 0'-0" project) and second floor (ft(19) = 10'-0" project),
@@ -532,10 +492,9 @@ SUPPLY = [
             wall_refs=(None, None, None, None, None, "W-M-STOS", "W-M-STOS", "W-S-BD-N", "W-S-BD-N",),
             serves=("FX-S-BATH1-WC", "FX-S-BATH1-LAV", "FX-S-BATH1-SH",
                     "FX-S-VANITY-LAV1", "FX-S-VANITY-LAV2")),
-    # Tees off PR-B-HW-TRUNK's riser leg by the header (2026-11-09) and runs west at 95 1/2"
-    # over the tank's ducts and PR-B-SAUNA-VENT, drops to 82 1/2" at x=8'-6" to pass
-    # the header's lanes, north to y=22'-10.8", then (2026-11-21, the ERV by the
-    # sink) back up to 95 1/2", north over the ERV's plenums
+    # Tees off PR-B-HW-TRUNK's corner by the header (2026-12-21), down to 82 1/2" and west to
+    # x=8'-6" clear of the header's lanes, north to y=22'-10.8", then (2026-11-21, the ERV by
+    # the sink) up to 95 1/2", north over the ERV's plenums
     # and up into FS-M-MECH's y=26'-7 1/2" bay, west in it over the risers to its old riser.
     # The main-storey leg rises at x=5'-6 1/2" in W-M-STOS's last bay, west of D-M-MUD's
     # derived RO (owner, 2026-10-29), and jogs east over the plates in FS-S-WEST's
@@ -545,18 +504,10 @@ SUPPLY = [
     # copper's 0.785", so the branch holds ~0.75 gal, not 1.00 (notes/water_service.md). The
     # tee stays on the copper trunk.
     PipeRun(uid="CBPW41AAAA", tag="PR-B-HW-SBATH", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(153.786), inch(191.36)), pt(inch(102), inch(191.36)), pt(inch(102), inch(212.5)),
-                  pt(inch(102), inch(212.5)), pt(inch(102), inch(274.8)),
-                  pt(inch(102), inch(274.8)), pt(inch(102), inch(319.5)),
-                  pt(inch(102), inch(319.5)), pt(inch(66.5), inch(319.5)),
-                  pt(inch(66.5), inch(319.5)), pt(inch(66.5), inch(319.5)),
-                  pt(inch(76), inch(319.5)), pt(inch(76), inch(319.5)),
-                  pt(inch(76), inch(319.5)), pt(inch(76), inch(319.5))),
+            path=(pt(inch(113), inch(219.5)), pt(inch(113), inch(219.5)), pt(inch(102), inch(219.5)), pt(inch(102), inch(274.8)), pt(inch(102), inch(274.8)), pt(inch(102), inch(319.5)), pt(inch(102), inch(319.5)), pt(inch(66.5), inch(319.5)), pt(inch(66.5), inch(319.5)), pt(inch(66.5), inch(319.5)), pt(inch(76), inch(319.5)), pt(inch(76), inch(319.5)), pt(inch(76), inch(319.5)), pt(inch(76), inch(319.5))),
             diameter=inch(0.75), material="pex", insulation='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
-            elevations=(inch(95.5), inch(95.5), inch(95.5), inch(82.5), inch(82.5), inch(95.5), inch(95.5),
-                  inch(103), inch(103), inch(109.438), inch(219.438),
-                  inch(219.438), inch(229.438), inch(259.438), inch(321.438)),
-            wall_refs=(None, None, None, None, None, None, None, None, None, "W-M-STOS", None,
+            elevations=(inch(86), inch(82.5), inch(82.5), inch(82.5), inch(95.5), inch(95.5), inch(103), inch(103), inch(109.438), inch(219.438), inch(219.438), inch(229.438), inch(259.438), inch(321.438)),
+            wall_refs=(None, None, None, None, None, None, None, None, "W-M-STOS", None,
                   None, "W-S-BD-N1B", "W-S-BD-N1B"),
             serves=("FX-S-BATH1-LAV", "FX-S-BATH1-SH", "FX-S-VANITY-LAV1",
                     "FX-S-VANITY-LAV2")),
@@ -619,15 +570,10 @@ SUPPLY = [
             serves=("FX-S-SUITEBATH-WC", "FX-S-SUITEBATH-LAV",
                     "FX-S-SUITEBATH-TUBSH")),
     PipeRun(uid="CBPW43AAAA", tag="PR-B-HW-SUITE", system=PipeSystem.WATER_HOT,
-            # Tees off PR-B-HW-TRUNK's 95 1/2" leg by the header (2026-11-09), rises at once
-            # to 105.4", runs north in the joist bay to y=17'-0" and square east, into the
-            # riser's bay from the SOUTH: FS-M-WEST blocks that bay at x=14'-6" under the
-            # laundry duct's drop. It crosses the trusses in TrimJoist pocket D15.
-            # 2026-11-13: the basement lane rode 97 7/16", its jacket (r 0.94") 0.81" into joist
-            # 013's bottom flange at x=197" and in the ceiling board. 105.4" is inside the web
-            # (window 98.81..108.19; jacket 104.46..106.34, 0.95" over PR-B-HW-KITCH's 103.2"
-            # lane, 1.85" under the top flange): one bare 3/4" bore at x=197", 1.125" hole,
-            # 15.7" off the support (field row 6"), sleeve cut each side of the web.
+            # Tees off PR-B-HW-TRUNK's corner in the lobe (2026-12-21), south to y=17'-8 1/2", up to
+            # 95 1/2" (under the joists, over the hall's open services) and square east to the
+            # riser's bay, entered from the SOUTH: FS-M-WEST blocks that bay at x=14'-6" under
+            # the laundry duct's drop. It crosses the trusses in TrimJoist pocket D15.
             # ** IN THE TRUSS FLOOR IT RUNS UNDER THE TUB WASTE (2026-10-08). ** The north leg
             # shares x=16'-5" with PR-M-S-SUITE-TUB-DRAIN's leg (0.6" apart) and there is no
             # lane beside it: the web opening ends at 16'-7 1/2" and DU-M-ERV-R-BED2 (deleted
@@ -638,20 +584,10 @@ SUPPLY = [
             # x=16'-0" (2026-11-05), clear of the tub's trap and under its arm, and climbs to
             # 9'-10 1/2" on a 45 and turns west on y=21'-10 1/4" (2026-11-28), over the tub's arm, and
             # north to the riser west of its vent (x=15'-5 1/2"), which fills y=22'-4".
-            path=(pt(inch(158), inch(196.16)), pt(inch(158), inch(196.16)), pt(inch(158), inch(204)),
-                  pt(inch(163), inch(204)), pt(inch(197), inch(204)), pt(inch(197), inch(216)),
-                  pt(inch(197), inch(216)), pt(inch(197), inch(216)), pt(inch(197), inch(216)),
-                  pt(inch(201.75), inch(216)), pt(inch(201.75), inch(249)),
-                  pt(inch(201.75), inch(251.625)), pt(inch(201.75), inch(258.75)),
-                  pt(inch(201.75), inch(262.25)), pt(inch(171.6), inch(262.25)),
-                  pt(inch(171.6), inch(268)), pt(inch(171.6), inch(268)),
-                  pt(inch(171.6), inch(268))),
+            path=(pt(inch(160.5), inch(219.5)), pt(inch(160.5), inch(212.5)), pt(inch(160.5), inch(212.5)), pt(inch(197), inch(212.5)), pt(inch(197), inch(216)), pt(inch(197), inch(216)), pt(inch(197), inch(216)), pt(inch(197), inch(216)), pt(inch(201.75), inch(216)), pt(inch(201.75), inch(249)), pt(inch(201.75), inch(251.625)), pt(inch(201.75), inch(258.75)), pt(inch(201.75), inch(262.25)), pt(inch(171.6), inch(262.25)), pt(inch(171.6), inch(268)), pt(inch(171.6), inch(268)), pt(inch(171.6), inch(268))),
             diameter=inch(0.75), material="pex", insulation='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
-            elevations=(inch(95.5), inch(105.4), inch(105.4), inch(105.4), inch(105.4),
-                  inch(105.4), inch(109.438), inch(217.312), inch(224.125), inch(224.125),
-                  inch(224.125), inch(223.438), inch(224.438), inch(227.938), inch(227.938),
-                  inch(227.438), inch(229.438), inch(259.438)),
-            wall_refs=(None, None, None, None, None, None, "W-M-CLN2", None, None, None, None, None, None,
+            elevations=(inch(86), inch(86), inch(95.5), inch(95.5), inch(95.5), inch(109.438), inch(217.312), inch(224.125), inch(224.125), inch(224.125), inch(223.438), inch(224.438), inch(227.938), inch(227.938), inch(227.438), inch(229.438), inch(259.438)),
+            wall_refs=(None, None, None, None, None, "W-M-CLN2", None, None, None, None, None, None,
                   None, None, None, "W-S-SN3"),
             serves=("FX-S-SUITEBATH-LAV", "FX-S-SUITEBATH-TUBSH", "FX-A-STUBATH-LAV",
                     "FX-A-STUBATH-SH", "FX-A-STUDIO-BAR-SINK")),
@@ -666,18 +602,11 @@ SUPPLY = [
             # The stair-foot bath it was named for is gone (2026-11-25): the utility sink only.
             serves=("FX-B-UTIL-SINK",)),
     PipeRun(uid="CBPW45AAAA", tag="PR-B-HW-BATH", system=PipeSystem.WATER_HOT,
-            # Header out-6, west to x=9'-8 1/2", north at 83 1/2" and over to
-            # the bath riser. The drop is at 18'-8 1/2" (2026-10-31): at 19'-4 1/2" it stood in
-            # W-B-STR2's stud-001; north of the stud DU-B-ERV-R-PLAY fills the bay, and south
-            # of it PR-B-BATH-VENT and PR-B-LSINK-DRAIN's crossing leave no 5/8" gap until here.
-            path=(pt(inch(160), inch(207.788)), pt(inch(160), inch(207.788)), pt(inch(151), inch(207.788)),
-                  pt(inch(151), inch(207.788)), pt(inch(116.5), inch(207.788)),
-                  pt(inch(116.5), inch(207.788)), pt(inch(116.5), inch(224.5)),
-                  pt(inch(116.5), inch(224.5)), pt(inch(120), inch(224.5)),
-                  pt(inch(120), inch(224.5))),
+            # Header out-1 (2026-12-21): down, north along W-B-STR2's shop face at 81 1/2" under the
+            # trunk, and into the wall at y=18'-8 1/2", between PR-B-BATH-VENT and the wall's end stud.
+            path=(pt(inch(113), inch(211.811)), pt(inch(113), inch(211.811)), pt(inch(115.3), inch(211.811)), pt(inch(115.3), inch(224.5)), pt(inch(120), inch(224.5)), pt(inch(120), inch(224.5))),
                         diameter=inch(0.5), material="pex",
-            elevations=(inch(86.149), inch(83.5), inch(83.5), inch(95.4375), inch(95.4375), inch(83.5),
-                  inch(83.5), inch(95.4375), inch(95.4375), inch(27.4375)),
+            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(81.5), inch(81.5), inch(27.4375)),
                         serves=("FX-B-UTIL-SINK",)),
     # RM-B-BATH's supplies (2026-11-25; the sauna shower's until then). Both still tee where
     # they did and drop south through the floor cavity, then run west in the bath's hung-
@@ -697,22 +626,13 @@ SUPPLY = [
                         inch(51.4375), inch(51.4375)),
             serves=("FX-B-BATH-SH", "FX-B-BATH-LAV", "FX-B-BATH-WC")),
     PipeRun(uid="CBPW47AAAA", tag="PR-B-HW-SAUNA", system=PipeSystem.WATER_HOT,
-            # Header out-1, up to 102" and south in the joist web to its y=15'-8" lane east,
-            # crossing the hall at x=16'-3", and down x=16'-3" over PR-B-CW-TRUNK's y=14'-8"
-            # lane (0.4" clear) into the bath's cavity. 102", not 103 3/16": the dip is what
-            # `mep.run_route_efficiency` charges (2026-11-25, 2.47 vs 2.50).
-            path=(pt(inch(160), inch(200.288)), pt(inch(160), inch(200.288)),
-                  pt(inch(154.5), inch(199.9)), pt(inch(154.5), inch(199.9)),
-                  pt(inch(154.5), inch(188)), pt(inch(195), inch(188)),
-                  pt(inch(195), inch(104.5)), pt(inch(195), inch(104.5)),
-                  pt(inch(147), inch(104.5)), pt(inch(147), inch(98.7)),
-                  pt(inch(147), inch(98.7)), pt(inch(147), inch(98.25)),
-                  pt(inch(147), inch(98.25)), pt(inch(144.25), inch(98.25))),
+            # Header out-8, up between the header and the wall to 103" and south in the joist web to its
+            # y=15'-8" lane east (2026-12-21), crossing the hall at x=14'-8" and down over
+            # PR-B-CW-TRUNK's y=14'-8" lane (0.4" clear) into the bath's cavity.
+            path=(pt(inch(113), inch(201.311)), pt(inch(113), inch(201.311)), pt(inch(115.3), inch(201.311)), pt(inch(115.3), inch(202.6)), pt(inch(115.3), inch(202.6)), pt(inch(115.3), inch(188)), pt(inch(176), inch(188)), pt(inch(176), inch(104.5)), pt(inch(176), inch(104.5)), pt(inch(147), inch(104.5)), pt(inch(147), inch(98.7)), pt(inch(147), inch(98.7)), pt(inch(147), inch(98.25)), pt(inch(147), inch(98.25)), pt(inch(144.25), inch(98.25))),
             diameter=inch(0.5), material="pex",
             insulation='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
-            elevations=(inch(86.149), inch(83.5), inch(83.5), inch(103), inch(103), inch(103),
-                        inch(103), inch(94.2), inch(94.2), inch(94.2), inch(84), inch(78),
-                        inch(51.4375), inch(51.4375)),
+            elevations=(inch(84.149), inch(81.5), inch(81.5), inch(81.5), inch(103), inch(103), inch(103), inch(103), inch(94.2), inch(94.2), inch(94.2), inch(84), inch(78), inch(51.4375), inch(51.4375)),
             serves=("FX-B-BATH-SH", "FX-B-BATH-LAV")),
 ]
 

@@ -247,8 +247,8 @@ y 65" on the north pack (both handrail backing blocks retired). `BWP-S-E1-0000` 
   is the same x=18' stack on the same bearing line. The ERV duct and condensate crossing that
   fixed the 7" depth was over its old position and is not re-derived here.
 - **D-B-SAUNA** moved north on `W-B-CS` (y 51"..75"); RO, member and row unchanged (d/c 0.60).
-- **Flat nonbearing heads (no table row):** `D-B-BATH` (32" leaf, 34.24" RO, `W-B-BT-N2`) and
-  `AO-B-WH-ALCOVE` (34" RO, `W-B-CW2`, explicit NONBEARING) are single flat 2x4s under R602.7.4
+- **Flat nonbearing heads (no table row):** `D-B-BATH` (32" leaf, 34.24" RO, `W-B-BT-N`) is a
+  single flat 2x4 under R602.7.4
   (nonbearing, up to 8 ft, within 24" of the plates); `D-B-BATH` was a flat 2x6 over an Eclisse
   pocket in `W-B-BA-E` until then. Graded by `structural.header_span`; not pinned by
   `tests/test_header_spans.py`.

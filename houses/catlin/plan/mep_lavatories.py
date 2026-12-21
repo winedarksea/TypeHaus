@@ -7,7 +7,7 @@ BASEMENT_LAV_CONNECTIONS = [
     # drops straight to its stub in the 198 3/4"-211 3/4" bay; the cold's stub lands on
     # stud-005, so it drops in the bay west of it and crosses 1 1/2" in the cabinet.
     PipeRun(uid="XPPK42CSP2", tag="PR-B-LAV-TERMINAL-HW", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(195), inch(104.5)), pt(inch(203.5), inch(104.5)), pt(inch(203.5), inch(98.75)), pt(inch(203.5), inch(98.75)), pt(inch(203.5), inch(100)),),
+            path=(pt(inch(176), inch(104.5)), pt(inch(203.5), inch(104.5)), pt(inch(203.5), inch(98.75)), pt(inch(203.5), inch(98.75)), pt(inch(203.5), inch(100)),),
             elevations=(inch(93.5), inch(93.5), inch(93.5), inch(24.12), inch(24.12),),
             diameter=inch(0.5), material="pex",
             serves=("FX-B-BATH-LAV",)),

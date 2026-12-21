@@ -125,8 +125,9 @@ BASEMENT_LIGHTING = [
     # Bench row LT1/LT2 N-S at x=2'-8" over FURN-B-WORKSHOP-BENCH-N/-S, 6" behind the bench
     # front, south ends clear of the y=3'-4" SAUNA-EXH duct. Aisle: LT4/LT5 N-S at x=6'-6"
     # (joist mid-bays), LT6 E-W at y=4'-8" (N-S there crosses that duct). Surface on the
-    # gypsum, above the radials hung 8-15" lower. LT7 E-W south of the water heater, lighting
-    # its approach and the HW header (NEC 210.70(C)), chain-hung 8" under DU-B-ERV-R-SAUNA-SUP.
+    # gypsum, above the radials hung 8-15" lower. LT7 N-S at x=8'-4",
+    # just inside D-B-SHOP and south of the drains that cross north of y=14'-10" (moved
+    # 2026-12-21 with the hall wall).
     ElectricalDevice(uid="QTB0005AAA", tag="ED-B-WORKSHOP-LT1", kind=DeviceKind.LIGHT,
                      position=pt(ft(2, 8), ft(6)), type_ref="ED-T-LT-STRIP-T8",
                      circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
@@ -153,10 +154,10 @@ BASEMENT_LIGHTING = [
                      controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
                      mount=Mount(kind=MountKind.CEILING, drop=inch(2.5))),
     ElectricalDevice(uid="E6HC520FMQ", tag="ED-B-WORKSHOP-LT7", kind=DeviceKind.LIGHT,
-                     position=pt(ft(11, 8), ft(14, 10)), type_ref="ED-T-LT-STRIP-T8",
+                     position=pt(ft(8, 4), ft(12, 8)), type_ref="ED-T-LT-STRIP-T8",
                      circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
                      controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
-                     mount=Mount(kind=MountKind.CEILING, drop=inch(8))),
+                     mount=Mount(kind=MountKind.CEILING, drop=inch(2.5)), rotation=deg(90)),
     # A 1-gang on W-B-HALL-W's workshop face, inside D-B-SHOP, in the bay north of its king
     # (y=17'-4"; the door moved north 2026-11-25). Distance is off the wall's north end.
     ElectricalDevice(uid="QTB0007AAA", tag="ED-B-WORKSHOP-SW", kind=DeviceKind.SWITCH,
@@ -167,11 +168,12 @@ BASEMENT_LIGHTING = [
                          wall_ref="W-B-HALL-W", face="right", distance_from_start=inch(8),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 
-    # RM-B-WH-ALCOVE (2026-11-25): one keyless lampholder on W-B-STR2's alcove face beside
-    # the tank, its switch in the bay just inside AO-B-WH-ALCOVE's west jamb.
+    # The water heater's niche (part of the hall since 2026-12-21): one keyless lampholder on
+    # W-B-STR2 beside the tank, its switch 9" inside the niche's mouth. ED-B-STAIR-CAN4 lights
+    # the lobe in front of it.
     ElectricalDevice(uid="WY270PDGQ7", tag="ED-B-WH-ALCOVE-LT", kind=DeviceKind.LIGHT,
                      type_ref="ED-T-LT-KEYLESS",
-                     circuit="CKT-LT-BSMT", room="RM-B-WH-ALCOVE",
+                     circuit="CKT-LT-BSMT", room="RM-B-STAIR",
                      controlled_by=("ED-B-WH-ALCOVE-SW",),
                      mount=Mount(kind=MountKind.WALL, elevation=inch(80)),
                      location=Location(attachment=WallAttachment(
@@ -179,7 +181,7 @@ BASEMENT_LIGHTING = [
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     ElectricalDevice(uid="KR5CE3PC02", tag="ED-B-WH-ALCOVE-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW1",
-                     circuit="CKT-LT-BSMT", room="RM-B-WH-ALCOVE",
+                     circuit="CKT-LT-BSMT", room="RM-B-STAIR",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-STR2", face="left", distance_from_start=inch(36.375),
@@ -488,6 +490,13 @@ BASEMENT_LIGHTING = [
                      circuit="CKT-LT-BSMT", room="RM-B-STAIR",
                      controlled_by=("ED-B-STAIR-SW", "ED-M-STAIR-SW"),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
+    # The lobe west of the hall (2026-12-21), on CAN3's y=15'-0" line: between D-B-SHOP and the
+    # water heater, in the joist bay south of PR-M-S-SUITE-DRAIN's and west of PR-B-CW-WH.
+    ElectricalDevice(uid="NBQB75QAKT", tag="ED-B-STAIR-CAN4", kind=DeviceKind.LIGHT,
+                     position=pt(inch(146), ft(15)), type_ref="ED-T-LT-CAN4",
+                     circuit="CKT-LT-BSMT", room="RM-B-STAIR",
+                     controlled_by=("ED-B-STAIR-SW", "ED-M-STAIR-SW"),
+                     mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
     # The hall's old fourth can, inside RM-B-BATH since 2026-11-25: the bath's ceiling light,
     # moved south of DU-B-ERV-R-GYM's leg.
     ElectricalDevice(uid="K96T60Y9RX", tag="ED-B-BATH-CAN1", kind=DeviceKind.LIGHT,
@@ -505,6 +514,6 @@ BASEMENT_LIGHTING = [
                      circuit="CKT-LT-BSMT", room="RM-B-BATH",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-BT-N", face="right", distance_from_start=inch(42),
+                         wall_ref="W-B-BT-N", face="right", distance_from_start=inch(40),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 ]

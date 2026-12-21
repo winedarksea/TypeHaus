@@ -74,24 +74,21 @@ EQUIPMENT_TYPES_HEADER = (
                                      certainty=PortCertainty.EXACT))),
 )
 
-# ** IN THE WORKSHOP'S NE CORNER SINCE 2026-11-09 ** (was x=7'-6", further north). EQ-B-WH
-# moved into RM-B-WH-ALCOVE behind it on 2026-11-25; the 1" trunk is now 12.4 ft. Body on
-# x=13'-4", 3 3/4" off W-B-HALL-W, inlet south, closed end 3/8" off W-B-CW2; tips at 86 1/8".
+# ** ON W-B-HALL-W'S WORKSHOP FACE, NORTH END, SINCE 2026-12-21 ** (was x=13'-4"; the wall
+# moved to x=10'-0"). Body on x=9'-5", 3 3/4" off the wall, inlet NORTH toward the trunk
+# (11.8 ft from the tap), in D-B-SHOP's leaf-free strip; tips at 82.9".
 # Copper from the tap: UPC 604.13's 18" holds.
-# Each branch drops 2 5/8" to 83 1/2" and turns west (a bend support at each), then:
-#   out-1 SAUNA, out-2 KITCH: 6-7" west, up to 102" / 103 3/16" in the joist web, south, east.
-#   out-3..8 FILLER, WASH, BATH2, BATH, BATH1, BATH2-SH: up at x=12'-7" to 95 7/16" and
-#     west on their own outlet's line (BATH2 at 97 7/16"), each
-#     dropping or climbing where it turns. Lines south of out-3 would meet
-#     PR-M-S-SUITE-DRAIN's drop at x=10'-2".
-# Lanes drawn by hand and graded by `haus check` (0 FAIL); `haus route --manifold` proposed
-# exposed runs at fixture height.
+# Each branch drops 2 5/8" to 81 1/2" and turns (a bend support at each). Outlets are
+# assigned north to south so no two lanes cross: out-1 BATH, out-2 BATH1, out-3 WASH,
+# out-4 BATH2, out-5 BATH2-SH, out-6 KITCH, out-7 FILLER, out-8 SAUNA. KITCH, SAUNA and
+# WASH rise behind the header to 103" in the joist webs; the others go west under the drains.
+# Lanes drawn by hand and graded by `haus check` (0 FAIL).
 EQUIPMENT_HEADER = [
     Equipment(uid="GVKJA0755W", tag="EQ-B-HW-HEADER", kind=EquipmentKind.WATER_MANIFOLD,
-              position=pt(inch(160), inch(206)), rotation=deg(-90),
+              position=pt(inch(113), inch(206.1)), rotation=deg(90),
               footprint=(inch(14.675), inch(1.5)), room="RM-B-WORKSHOP",
               type_ref="EQ-T-HW-HEADER-8",
-              mount=Mount(kind=MountKind.CEILING, elevation=inch(86.149)),
+              mount=Mount(kind=MountKind.CEILING, elevation=inch(84.149)),
               install_parts=("Uponor A5110500 1/2in metal bend support",
                              "Uponor A5110500 1/2in metal bend support",
                              "Uponor A5110500 1/2in metal bend support",

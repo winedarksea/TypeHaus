@@ -275,10 +275,10 @@ BASEMENT_DEVICES = [
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     # EQ-B-WH's factory cord (Rheem: a grounded standard outlet, not shared past half its
     # breaker). Dedicated CKT-WH, GFCI at the device as the sump's (210.8(A)(5)). On
-    # W-B-BA-N's alcove face behind the tank (x=12'-1"), 3 13/16" above its 74 3/16" top,
-    # east of the inlet elbow: reachable through AO-B-WH-ALCOVE with the tank in place.
+    # W-B-BA-N's niche face behind the tank (x=12'-1"), 3 13/16" above its 74 3/16" top:
+    # reached over the tank's shoulder with it in place.
     ElectricalDevice(uid="4KWVWZGFP6", tag="ED-B-WH-RC", kind=DeviceKind.RECEPTACLE_GFCI,
-                     type_ref="ED-T-LEV-GFCI-15", circuit="CKT-WH", room="RM-B-WH-ALCOVE",
+                     type_ref="ED-T-LEV-GFCI-15", circuit="CKT-WH", room="RM-B-STAIR",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(78)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-BA-N", face="right", distance_from_start=inch(25),
@@ -398,8 +398,7 @@ BASEMENT_EQUIPMENT = [
               room="RM-B-GYM", type_ref="EQ-T-GREE-HEAD-9", outdoor_ref="EQ-M-HP2-OD",
               mount=Mount(kind=MountKind.WALL, elevation=inch(82)),
               zone_rooms=("RM-B-GYM", "RM-B-PLAY-N", "RM-B-STAIR", "RM-B-WORKSHOP",
-                          "RM-B-SAUNA", "RM-B-BATH", "RM-B-ESS",
-                          "RM-B-WH-ALCOVE"),
+                          "RM-B-SAUNA", "RM-B-BATH", "RM-B-ESS"),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-B-CS", face="left", distance_from_start=inch(68.4375),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),
@@ -2073,8 +2072,8 @@ NEC_FILL_BASEMENT = [
     # ever call this gap. It is authored because the code says so, not because the model
     # noticed.
     #
-    # On W-B-HALL-W's hall face (east face at 14'-2 1/4"), y=17'-3", in the bay north of
-    # D-B-SHOP's king (2026-11-25: the door moved north to y 13'-7".."16'-9"). Elevation
+    # On W-B-HALL-W's hall face (x=10'-3 1/4" since 2026-12-21), y=17'-3", in the bay north of
+    # D-B-SHOP's king. Elevation
     # 16", the house's standard. CKT-RC-BSMT is already `gfci=True, afci=True`
     # (plan/circuits.py), which is what 210.8(A)(6) wants of any basement outlet.
     ElectricalDevice(uid="KYE6QTF5VS", tag="ED-B-HALL-RC1", kind=DeviceKind.RECEPTACLE,

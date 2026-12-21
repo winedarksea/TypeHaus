@@ -155,7 +155,8 @@ def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_model_ro) ->
     W-B-WELL left, standing in their wells to the floor above; W-M-HS3/-HS4 left as BEARING (#116);
     W-S-BD-N1B joined as NONBEARING (owner, 2026-11-06); W-S-STE, the suite tub's west end
     (2026-11-28, in for W-S-SBF); W-S-CLN-S, full height once SF-S-HP1 retired (2026-11-11);
-    the basement replan's W-B-BT-N/-N2/-W and W-B-CL-E (2026-11-25): 66. W-B-CW/-CW3 gone (2026-12-21): 64.
+    the basement replan's W-B-BT-N/-N2/-W and W-B-CL-E (2026-11-25): 66. W-B-CW/-CW3 gone (2026-12-21): 64;
+    W-B-CW2 gone and W-B-BT-N/-N2 re-split as -NW/-N the same day: 63.
 
     Not a tautology: the pass MOVES the plate it selects on, so a full-height tolerance
     measured only upward would drop ``W-B-CE`` — whose plate lands 1-11/16" below its
@@ -165,7 +166,7 @@ def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_model_ro) ->
     refs = bearing_ref_tags(catlin_model_ro.plan)
     tags = [w.tag for w in catlin_model_ro.walls
             if takes_a_deflection_gap(catlin_model_ro, w, refs)]
-    assert len(tags) == 64
+    assert len(tags) == 63
     assert "W-B-CE" in tags
 
 
@@ -246,7 +247,7 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
     # extent, not the node-to-node axis, so a crossing past the plate's end is no screw (27
     # walls move; every drop is 0.1-8.9" beyond the plate, a rim/block over the abutting wall).
     # A wall whose only "crossing" was such a phantom falls to its parallel-member scope:
-    # W-B-BT-N2, W-B-CE, W-M-BDN1/-BDN2, W-M-CLN2, W-M-HS1, W-M-MUDC-N, W-M-PAN-S, W-M-STOS,
+    # W-B-BT-N2 (W-B-BT-N since 2026-12-21), W-B-CE, W-M-BDN1/-BDN2, W-M-CLN2, W-M-HS1, W-M-MUDC-N, W-M-PAN-S, W-M-STOS,
     # W-S-BD-N/-BD1/-BD2, W-S-CH-S, W-S-CLN, W-S-PS1, W-S-SN1 -> blocked bays (+107 screws);
     # W-B-ESS-S, W-M-MECH-S -> under a parallel member. Walls that lose one real-count
     # phantom and stay perpendicular: W-A-BA-E, W-B-CW, W-B-ESS-W, W-M-PAN-E, W-S-BW1/-BW4,
@@ -254,11 +255,11 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
     # 91/180 -> 93/178 (2026-11-28, suite tub option R): W-S-SBF and its two blocked bays are
     # gone; W-S-STE, the tub's west end, runs north-south and crosses FS-ATTIC's y=240"/256".
     # 93 -> 94 (2026-12-19): W-B-CL-E crosses FS-M-STAIR's new joist line at y=268".
-    # 94/178 -> 93/175 (2026-12-21): W-B-CW and W-B-CW3 are gone.
+    # 94/178 -> 93/175 -> 93/172 (2026-12-21): W-B-CW and W-B-CW3 are gone, then W-B-CW2.
     assert counts == {
         "partition top plate, perpendicular framing above": 93,
         "partition top plate, under a parallel member": 20,
-        "partition top plate, blocking between parallel members": 175,
+        "partition top plate, blocking between parallel members": 172,
     }
 
 

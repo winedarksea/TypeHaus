@@ -427,7 +427,7 @@ suppress = [
   # Owner 2026-10-29: D-M-PORCH re-centred under D-S-BALCONY; the mirror beats the module.
   "structural.door_framing_module:D-M-PORCH",
   # Owner 2026-10-29: D-B-PLAY stays visually centred on W-B-CE; one extra stud beats moving
-  # it. D-B-SHOP (moved 2026-11-25): at 38" in W-B-HALL-W's 60" no station fixes it.
+  # it. D-B-SHOP: at 38" in W-B-HALL-W's 60" no station fixes it.
   "structural.door_framing_module:D-B-PLAY",
   "structural.door_framing_module:D-B-SHOP",
 

@@ -84,8 +84,8 @@ def test_catlin_reports_every_framed_bearing_wall_on_the_slab(catlin_findings) -
 
 
 def test_a_nonbearing_partition_is_out_of_scope(catlin_findings) -> None:
-    # W-B-CW2 stands on the slab with no footing, and nothing bears on it.
-    assert "W-B-CW2" not in catlin_findings
+    # W-B-HALL-W stands on the slab with no footing, and nothing bears on it.
+    assert "W-B-HALL-W" not in catlin_findings
 
 
 def test_starter_bearing_walls_stand_on_footings(starter_dir) -> None:

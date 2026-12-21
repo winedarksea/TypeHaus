@@ -237,8 +237,7 @@ NODES = [
     Node(uid="CMN018AAAA", tag="N-M-D1", position=pt(ft(8, 2), ft(22, 4))),
     # The closet/laundry line moved north 8" (y 17'-4" -> 18'-0"), taking
     # W-M-CLN/CLN2 with it. Costs 8" each off RM-M-LAUNDRY and RM-M-STUDY-CLOSET; bounded by
-    # FX-M-LAUNDRY (40" deep, room now 48 3/4" clear). Bonus: y=18'-0" is also where the
-    # basement's 12" cast wall W-B-CW2 runs, so the partition now lands on solid concrete.
+    # FX-M-LAUNDRY (40" deep, room now 48 3/4" clear).
     #
     # N-M-D2 is a THREE-WAY node: W-M-BA2E dies here from the north, W-M-BA2E2 carries the
     # same line on south, and W-M-CLN tees east. The split is the authoring convention for a
@@ -753,10 +752,10 @@ WALLS = [
     # The closet's north line, y=18'-0" since 2026-08-03 (was 17'-4"). See the NODES note
     # over N-M-D2: the 8" came out of RM-M-LAUNDRY and RM-M-STUDY-CLOSET, and the laundry's 40"
     # stacked pair is what says it could not be more.
-    # Both name W-B-CW2 explicitly. Non-structural either way — these partitions sit on the 9" cast deck.
+    # Neither stacks on anything since W-B-CW2 went (2026-12-21); non-structural either way.
     # ** RETYPED TO MATCH W-M-CLN2, 2026-08-29 (owner), AND TWO REAL THINGS CAME WITH THE
     # CONSISTENCY. ** W-M-CLN and W-M-CLN2 are one wall on the drawing — the y=18'-0" line,
-    # both stacked on W-B-CW2 — and RM-M-CLOSET is a single room whose north boundary they
+    # — and RM-M-CLOSET is a single room whose north boundary they
     # share. Retyping only CLN2 for the study booth put a 1 5/8" STEP in that boundary at
     # x=13'-4": the closet's north face read 17'-9 5/8" west of the step and 17'-8" east of
     # it. Squaring it up costs the closet nothing usable — 17'-8" was already its narrowest
@@ -781,15 +780,9 @@ WALLS = [
     # deleted rather than shrunk. Never reuse the uid.)
     Wall(uid="CMW129AAAA", tag="W-M-CLN", start_node="N-M-D2",
          end_node="N-M-E2", assembly="INT_2X4_STAGGERED_X_HALF",
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(9),
-         stacks_on="W-B-CW2"),
-    # Staggered per the W-M-LS note. ** IT STACKS ON NOTHING SINCE 2026-09-07, AND THAT IS
-    # AUTHORED, NOT AN OMISSION. ** W-B-CW2B was the only basement wall under this run, and
-    # the hall's extension to the sauna wall deleted it. What is left beneath the y=18'
-    # line here is W-B-CW2, which reaches 6 11/16" into this wall's x 13'-4"..18'-0" run —
-    # short of the 2'-0" minimum overlap, so there is exactly ONE candidate count of zero
-    # and no `integrity.stack_ambiguous` to arm.
-    # The load goes into the deck instead: FS-M-WEST's joists run in x, this partition runs
+         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(9)),
+    # Staggered per the W-M-LS note. It stacks on nothing (2026-09-07), like W-M-CLN beside
+    # it: the basement's y=18' line west of x=18' is gone. The load goes into the deck instead: FS-M-WEST's joists run in x, this partition runs
     # ALONG them at y=216" mid-bay between the 208" and 224" lines, so
     # params/main_deck.py carries two `JoistReinforcement` blocking entries under it.
     Wall(uid="CMW130AAAA", tag="W-M-CLN2", start_node="N-M-E2",
@@ -1813,7 +1806,7 @@ FLOOR_HEAT = [
 
 # Drawn to the *finished* well, not the wall centrelines — the shaft the stair actually
 # climbs; the u-split resolver anchors flights to its near corner. East is the basement's
-# 12" concrete face (W-B-CW2 at x=17'-6", which stayed 12" through the 2026-08-21
+# 12" concrete face (x=17'-6", which stayed 12" through the 2026-08-21
 # thinning precisely because things are dimensioned off it; narrower than the 2x6 wall
 # above, so it sizes the flights). West came down near x=10'-3 3/8" on 2026-08-24, when
 # W-B-STR/W-B-STR3 stopped being 12" pours and became 2x6 bearing studs plumb under

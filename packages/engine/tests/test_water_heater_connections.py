@@ -142,10 +142,11 @@ def test_the_relief_discharge_leaves_the_t_and_p_port(catlin_model, wh_ports) ->
 
 
 def test_the_tank_stands_inside_the_room_it_claims(catlin_model, water_heater) -> None:
-    """A placeable that drifts out of its room takes its clearances and loads with it."""
+    """A placeable that drifts out of its room takes its clearances and loads with it. The
+    niche is part of the stair hall since 2026-12-21."""
     from shapely.geometry import Polygon
 
-    room = next((r for r in catlin_model.rooms if r.tag == "RM-B-WH-ALCOVE"), None)
+    room = next((r for r in catlin_model.rooms if r.tag == "RM-B-STAIR"), None)
     assert room is not None
     # Hard on a wall, so a sub-micrometre tolerance on the shared faces.
     assert Polygon(room.clear_face).buffer(1e-6).contains(Polygon(water_heater.footprint))
@@ -180,58 +181,3 @@ def test_the_condensate_run_leaves_the_published_port_and_ties_into_the_erv_line
     from typehaus.resolve.mep_tie_ins import drain_tie_ins
 
     assert "PR-B-WH-COND" not in drain_tie_ins(catlin_model.pipe_runs)
-
-
-def test_exhaust_duct_reaches_its_adapter_and_square_boot(catlin_model_ro):
-    from typehaus.resolve.duct_terminations import end_landings
-    from typehaus.resolve.terminal_connections import inlet_connection_error
-
-    landing = next(end for end in end_landings(catlin_model_ro)
-                   if end.run_tag == 'DU-B-WH-OUT' and end.index == 0)
-    assert landing.landing == 'port'
-    assert (landing.other, landing.port.port_tag) == ('EQ-B-WH', 'air-out')
-    assert landing.port.duct_system == 'transfer'
-    assert inlet_connection_error(catlin_model_ro, 'REG-B-WH-OUT') is None
-
-
-def test_air_boot_collars_bridge_the_gap_without_extending_rectangular_corners(catlin_model_ro):
-    from typehaus.resolve.terminal_necks import terminal_inlet
-
-    solids = {solid.tag: solid for solid in catlin_model_ro.solids}
-    for tag in ('REG-B-WH-OUT',):
-        box = solids[f'{tag}-NECK']
-        collar = solids[f'{tag}-NECK-COLLAR']
-        centre, _, diameter, _ = terminal_inlet(catlin_model_ro, tag)
-        assert collar.sweep.path[0] == centre
-        assert collar.sweep.path[-1][0] == pytest.approx(min(x for x, _ in box.outline))
-        assert collar.z1_m - collar.z0_m == pytest.approx(diameter)
-        assert collar.z0_m > box.z0_m and collar.z1_m < box.z1_m
-        assert collar.host_ref == tag and collar.derived
-
-
-def test_air_boots_and_insulated_routes_clear_the_actual_raked_stair_framing(catlin_model_ro):
-    """A round collar fits where a deeper rectangular boot or flex jacket cuts the stringer.
-
-    Use the exported solids: the framing check's axis-aligned bounds cannot establish
-    clearance below a raked member, and the bare duct alone misses the jacket collision.
-    """
-    pytest.importorskip('manifold3d')
-    from typehaus.resolve.geometry_build import _solid_geometry
-    from typehaus.resolve.geometry_members import member_solid
-    from typehaus.solids3d.convert import element_manifold, to_manifold
-
-    stair = next(stair for stair in catlin_model_ro.stairs if stair.tag == 'ST-B2M')
-    framing = [(member.child_key, to_manifold(geometry)) for member in stair.members
-               if (geometry := member_solid(member)) is not None]
-    clashes = []
-    for solid in catlin_model_ro.solids:
-        if not solid.tag.startswith(('DU-B-WH-', 'REG-B-WH-')):
-            continue
-        if solid.sweep is None and 'NECK' not in solid.tag:
-            continue
-        shape = element_manifold(_solid_geometry(solid, catlin_model_ro.plan))
-        assert shape.volume() > 0, solid.tag
-        for key, member in framing:
-            if (shape ^ member).volume() > 1e-7:
-                clashes.append((solid.tag, key))
-    assert not clashes, clashes

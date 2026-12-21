@@ -189,7 +189,7 @@ owner's manual, list the spare kept for each:
 
 ## 3. Consider (real tradeoffs; owner's call)
 
-**C-1. A cold manifold or valved hot header in RM-B-WH-ALCOVE.** EQ-B-HW-HEADER (Uponor, 8
+**C-1. A cold manifold or valved hot header in RM-B-WH-ALCOVE (the hall niche since 2026-12-21).** EQ-B-HW-HEADER (Uponor, 8
 outlets) has no valves, and the cold trunk tees sit above the 5/8" basement ceiling, so a burst
 branch closes the house. Uponor sells the same header with valved outlets for about $60 more.
 This conflicts with the owner's 2026-11-10 "keep fixture stops, no manifold" (W5). Valved outlets
@@ -244,7 +244,7 @@ clear of the wall, protects the part that is hardest to replace. It conflicts wi
 decision and the FORTIFIED read; it is listed so the tradeoff is explicit. The cleaning review's
 C-18 (outlet guards) is the cheaper half.
 
-**C-11. Light the HPWH alcove properly.** RM-B-WH-ALCOVE reads 360 lx against 500
+**C-11. Light the HPWH alcove properly (moot 2026-12-21: open to the hall).** RM-B-WH-ALCOVE reads 360 lx against 500
 (`advisory.room_illuminance`), and it is where the anode, the top-mounted inlet filter (a ladder
 job under the 8'-0 15/16" ceiling) and the T&P are serviced. Also confirm the anode type. If it
 is a rigid rod, buy a link-type replacement, because there is about 2 ft over the duct adapter.
