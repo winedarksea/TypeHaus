@@ -85,7 +85,8 @@ or for exhaustive local verification.
   (`resolve/remote_feed_box.py`).
 - **Drywall accessories are derived from one `DrywallStandard`** (decision #103):
   `resolve/drywall_trims.py` finds outside corners, J-bead terminations, tile-stop reveals,
-  trimless-door L-bead and window-return beads off the host faces into
+  trimless-door L-bead and window-return beads (a window with no stool returns its sill too,
+  #176) off the host faces into
   `ResolvedModel.drywall_trims`, billed by the LF in `[drywall_trims]`. Its `led_profile`
   (a `ShadowGapProfile`) puts a light run in a gypsum ceiling or soffit in a `shadow_gap`
   (`resolve/drywall_led.py`): each leg moved onto the reveal's centre off the washed gypsum
