@@ -86,11 +86,15 @@ class ClearFloorSpaceObstruction:
 def clear_floor_space_obstruction(
     body: PlaceableBodyProfile,
     thresholds: ClearFloorSpaceObstructionThresholds = CLEAR_FLOOR_SPACE_OBSTRUCTION_THRESHOLDS,
+    *, grade_headroom: bool = True,
 ) -> ClearFloorSpaceObstruction:
     """Classify one body against the clear floor space it overlaps in plan.
 
     The clauses below are mutually exclusive for real geometry, so their order only decides
     which sentence a reader gets; each names the section it rests on so the claim is checkable.
+
+    ``grade_headroom=False`` drops the 80" clause for a caller with a real ceiling on the
+    space, such as a door leaf, whose top may stand higher.
     """
     if body.body_height_m is None:
         # Never assume "short enough". An unstated height is a data gap, and reporting it keeps
@@ -100,7 +104,7 @@ def clear_floor_space_obstruction(
     base_m = body.base_above_storey_floor_m
     top_m = base_m + body.body_height_m
     headroom_m = thresholds.minimum_headroom_over_clear_floor_space.meters
-    if base_m >= headroom_m:
+    if grade_headroom and base_m >= headroom_m:
         return ClearFloorSpaceObstruction(False, (
             f"its lowest point is {_inches(base_m)} above the floor, at or above the "
             f"{_inches(headroom_m)} of headroom A117.1 §307.4 requires, so the floor beneath "

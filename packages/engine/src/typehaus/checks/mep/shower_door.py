@@ -21,6 +21,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.placeable_symbols._shower_door import degrees_for_passage, passage_at
 from typehaus.quantities import inch
+from typehaus.resolve.mep_door_swing import door_sweep
 
 CODE_ID = "code.MN_4714_0408_shower_door"
 ADVISORY_ID = "advisory.shower_door_swing"
@@ -99,16 +100,18 @@ def _swing_finding(tag: str, spec, record, minimum: float) -> Finding:
 def shower_door_swing(ctx: CheckContext) -> list[Finding]:
     """The swing against room doors and its own maximum; the recommended zone in front."""
     records = [r for r in ctx.model.shower_enclosures if r.entry is not None]
-    doors = [(o, Polygon(o.swing_clearance)) for o in ctx.model.openings
-             if len(o.swing_clearance) >= 3]
-    storeys = {w.tag: w.storey for w in ctx.model.walls}
+    walls = {w.tag: w for w in ctx.model.walls}
+    doors = [(o, walls[o.host_wall].storey,
+              door_sweep(o, walls[o.host_wall], ctx.plan.library.door_types))
+             for o in ctx.model.openings
+             if len(o.swing_clearance) >= 3 and o.host_wall in walls]
     out = []
     for r in records:
         tags, notes = (r.tag,), []
         if r.sector:
             sector = Polygon(r.sector)
-            notes += [f"its swing overlaps {o.tag}'s" for o, shape in doors
-                      if storeys.get(o.host_wall) == r.storey
+            notes += [f"its swing overlaps {o.tag}'s" for o, storey, shape in doors
+                      if storey == r.storey
                       and sector.intersection(shape).area > _OVERLAP_M2]
             if (r.free_angle_degrees is not None
                     and r.free_angle_degrees + _ANGLE_TOLERANCE_DEGREES < r.max_opening_degrees):

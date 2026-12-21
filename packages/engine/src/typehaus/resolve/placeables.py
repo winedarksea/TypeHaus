@@ -13,6 +13,7 @@ from typehaus.findings import Finding, Result, Severity, advisory
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.device_banks import PendingBox, place_banks
 from typehaus.resolve.device_boxes import plan_box
+from typehaus.resolve.mep_door_swing import door_sweep
 from typehaus.resolve.model import ResolvedCanvasObject, ResolvedModel, Ring
 from typehaus.resolve.mount_blocks import plan_standoff
 from typehaus.resolve.placeable_clear_floor_obstruction import (
@@ -234,7 +235,7 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     # rebuilds the same ~300 footprints, plus ~800 more per-pair rebuilds inside them.
     footprints = {obj.uid: Polygon(obj.footprint) for obj in model.canvas_objects}
     findings.extend(_clearance_conflicts(model, obstruction_by_uid, footprints, profiles_by_uid))
-    findings.extend(_door_swing_conflicts(model, obstruction_by_uid, footprints))
+    findings.extend(_door_swing_conflicts(model, profiles_by_uid, footprints))
     derive_shower_enclosures(model, obstruction_by_uid, footprints)
     return findings
 
@@ -674,7 +675,7 @@ def _obstructing_peers_by_key(model: ResolvedModel,
 
 
 def _door_swing_conflicts(model: ResolvedModel,
-                          obstruction_by_uid: dict[str, ClearFloorSpaceObstruction],
+                          profiles_by_uid: dict[str, PlaceableBodyProfile],
                           footprints: dict[str, Polygon]) -> list[Finding]:
     """Door leaf sweeps are advisory overlays: flag encroachments without blocking edits.
 
@@ -683,13 +684,15 @@ def _door_swing_conflicts(model: ResolvedModel,
     at the 9' ceiling plane cannot obstruct a 6'-8" door, and reporting that it does trains
     the reader to skip the whole check.
 
-    Below the head the same three-dimensional question applies as to a clearance zone, and it
-    has the same published answer, so the obstruction test is shared rather than re-derived
-    (→ resolve/placeable_clear_floor_obstruction). A leaf passes over a flush floor register
-    and clears a switch plate proud of its own wall by 2"; only a body that really stands in
-    the sweep stops the door.
+    Below the head the obstruction test is shared with the clearance zones
+    (→ resolve/placeable_clear_floor_obstruction), less its 80" headroom clause: the leaf's
+    own top governs, and a tall door or one on a step sweeps higher. A leaf passes over a
+    flush floor register and clears a switch plate proud of its own wall by 2"; only a body
+    that really stands in the sweep stops the door.
     """
     findings: list[Finding] = []
+    in_the_way = {uid for uid, profile in profiles_by_uid.items()
+                  if clear_floor_space_obstruction(profile, grade_headroom=False).obstructs}
     wall_by_tag = {wall.tag: wall for wall in model.walls}
     for opening in model.openings:
         if not opening.swing_clearance:
@@ -698,12 +701,12 @@ def _door_swing_conflicts(model: ResolvedModel,
         if wall is None:
             continue
         leaf_head_m = wall.base_ref_z_m + opening.sill_m + opening.height_m
-        swing = Polygon(opening.swing_clearance)
+        swing = door_sweep(opening, wall, model.plan.library.door_types)
         swing_min_x, swing_min_y, swing_max_x, swing_max_y = swing.bounds
         for item in model.canvas_objects:
             if item.storey != wall.storey or item.z_m >= leaf_head_m - 1e-6:
                 continue
-            if not obstruction_by_uid[item.uid].obstructs:
+            if item.uid not in in_the_way:
                 continue
             item_shape = footprints[item.uid]
             min_x, min_y, max_x, max_y = item_shape.bounds
