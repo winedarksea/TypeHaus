@@ -53,10 +53,9 @@ def bearing_ref_tags(plan: Any) -> frozenset[str]:
     """Every wall tag some element names as the thing it bears on.
 
     Generic over element kinds rather than over the three that first came to mind. A
-    ``Stair`` and a ``FloorOpening`` carry ``bearing_refs`` too, and on catlin they hold
-    the two walls a narrower sweep gets wrong: ``W-S-SS2`` (in ``ST-S2A.bearing_refs``) and
-    ``W-S-SN3``, a header at a deck hole. A wall something lands on is not a partition
-    however little the author wrote on it.
+    ``Stair`` (a winder's rims) and a ``FloorOpening`` (a header at a deck hole) carry
+    ``bearing_refs`` too, and those are the walls a narrower sweep gets wrong. A wall
+    something lands on is not a partition however little the author wrote on it.
     """
     tags: set[str] = set()
     for element in plan.all_elements():

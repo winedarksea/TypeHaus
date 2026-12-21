@@ -93,7 +93,8 @@ def stair_tread_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         thickness = finish or min(section.width_m, section.depth_m) / 0.0254
         width = max(section.width_m, section.depth_m) / 0.0254
         length = member.length_m / 0.0254
-        if member.category == "winder":
+        if member.category == "winder":  # its board is the drawn body, not the box's 2x
+            thickness = finish or (member.z1_m - member.z0_m) / 0.0254
             width, length = winder_blank_in(member, stair.nosing_depth_m)
         key = (stair.tag, member.category, str(member.material), round(thickness, 3),
                round(width, 2), round(length, 2))

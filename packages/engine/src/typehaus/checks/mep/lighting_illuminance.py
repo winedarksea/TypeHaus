@@ -12,6 +12,10 @@ luminaire here, rather than an unrated one.
 A kitchen in an open plan is not graded by default: the lumen method averages over the
 whole ROOM, and the great room's average says nothing about the counter. A ``KITCHEN`` room
 is graded; a house that wants the great room graded names it in ``[mep.illuminance_lux]``.
+
+Two rooms with a target and one volume are graded once: where a floor opening takes more than
+half of both the room under it and the room round it, the light of both falls on the floor of
+both (the upper one's is what its deck leaves).
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import DeviceKind, LuminaireForm, Occupancy
+from typehaus.resolve.overlay import intersection
 
 #: Default average-lux targets by room use (IES residential task ranges, rounded). A house
 #: overrides or adds per occupancy or per room tag in ``[mep.illuminance_lux]``.
@@ -41,6 +46,7 @@ DEFAULT_TARGET_LUX: dict[Occupancy, float] = {
     Occupancy.GARAGE: 200.0,
 }
 _M_PER_FT = 0.3048
+_OPEN_SHARE = 0.5
 _SF_PER_M2 = 10.7639
 
 
@@ -89,6 +95,26 @@ def room_lumens(ctx: CheckContext) -> tuple[dict[str, float], dict[str, float],
     return point, tape, unrated
 
 
+def open_pairs(model) -> list[tuple]:
+    """``(lower room, upper room)`` that one floor opening makes a single volume."""
+    from shapely.geometry import Polygon
+
+    def share(room, void) -> float:
+        return intersection(Polygon(room.clear_face), void).area / room.area_m2
+
+    pairs = []
+    for floor in getattr(model, "floors", ()):
+        for ring in floor.open_voids:
+            void = Polygon(ring)
+            open_rooms = [room for room in model.rooms
+                          if room.area_m2 > 1e-9 and share(room, void) > _OPEN_SHARE]
+            uppers = [room for room in open_rooms if room.storey == floor.storey]
+            lowers = [room for room in open_rooms if room.storey != floor.storey]
+            if len(uppers) == len(lowers) == 1:
+                pairs.append((lowers[0], uppers[0]))
+    return pairs
+
+
 @check(Tier.ADVISORY, "advisory.room_illuminance")
 def room_illuminance(ctx: CheckContext) -> list[Finding]:
     """Each room with a target averages at least that many lux on the lumen method."""
@@ -98,32 +124,40 @@ def room_illuminance(ctx: CheckContext) -> list[Finding]:
     overrides = ctx.preferences.mep.illuminance_lux
     point, tape, unrated = room_lumens(ctx)
     factor = COEFFICIENT_OF_UTILIZATION * LIGHT_LOSS_FACTOR
+    pooled = {lower.tag: upper for lower, upper in open_pairs(ctx.model)
+              if target_lux(lower, overrides) and target_lux(upper, overrides)}
+    absorbed = {upper.tag for upper in pooled.values()}
     out: list[Finding] = []
     for room in ctx.model.rooms:
         target = target_lux(room, overrides)
-        if target is None:
+        if target is None or room.tag in absorbed:
             continue
+        rooms, area_m2 = (room,), room.area_m2
+        if (upper := pooled.get(room.tag)) is not None:
+            rooms = (room, upper)
+            area_m2 += upper.field_area_m2
+            target = max(target, target_lux(upper, overrides))
+        tags = tuple(item.tag for item in rooms)
+        name = tags[0] if len(tags) == 1 else f"{tags[0]} with {tags[1]}, one volume,"
         if room.area_m2 <= 1e-9:
             out.append(_unknown(cid, f"{room.tag} resolved no floor area", (room.tag,)))
             continue
-        lumens = point.get(room.tag, 0.0) + tape.get(room.tag, 0.0)
-        lux = lumens * factor / room.area_m2
-        numbers = (f"{lumens:,.0f} lm" + (f" ({tape[room.tag]:,.0f} of it tape)"
-                                          if tape.get(room.tag) else "")
+        tape_lm = sum(tape.get(tag, 0.0) for tag in tags)
+        lumens = sum(point.get(tag, 0.0) for tag in tags) + tape_lm
+        lux = lumens * factor / area_m2
+        numbers = (f"{lumens:,.0f} lm" + (f" ({tape_lm:,.0f} of it tape)" if tape_lm else "")
                    + f" at CU {COEFFICIENT_OF_UTILIZATION:.2f} x LLF {LIGHT_LOSS_FACTOR:.2f}"
-                   f" over {room.area_m2 * _SF_PER_M2:.0f} sf = {lux:.0f} lx average")
-        missing = sorted(unrated.get(room.tag, ()))
+                   f" over {area_m2 * _SF_PER_M2:.0f} sf = {lux:.0f} lx average")
+        missing = sorted(tag for item in tags for tag in unrated.get(item, ()))
         if lux + 1e-6 >= target:
-            out.append(_pass(cid, f"{room.tag} meets its {target:.0f} lx target: {numbers}",
-                             (room.tag,)))
+            out.append(_pass(cid, f"{name} meets its {target:.0f} lx target: {numbers}", tags))
         elif missing:
-            out.append(_unknown(cid, f"{room.tag} reads {lux:.0f} lx of a {target:.0f} lx "
-                                     f"target, but {', '.join(missing)} state no lumens",
-                                (room.tag,)))
+            out.append(_unknown(cid, f"{name} reads {lux:.0f} lx of a {target:.0f} lx "
+                                     f"target, but {', '.join(missing)} state no lumens", tags))
         else:
-            out.append(advisory(cid, f"{room.tag} is short of its {target:.0f} lx target "
+            out.append(advisory(cid, f"{name} is short of its {target:.0f} lx target "
                                      f"(house preference, not code): {numbers}",
-                                (room.tag,), Result.ADVISORY))
+                                tags, Result.ADVISORY))
     if not out:
         return [_na(cid, "no room is of a use with an illuminance target")]
     return out

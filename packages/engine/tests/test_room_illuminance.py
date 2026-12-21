@@ -47,3 +47,21 @@ def test_short_room_is_advisory_with_tape_counted_and_the_lampless_fan_ignored()
     assert "12,000 lm" in finding.message and "288 lx" in finding.message
     passed = room_illuminance(_ctx({"RM-SHOP": 250, "living": 0}))
     assert [f.result.value for f in passed] == ["pass"]
+
+
+def test_two_rooms_open_through_one_hole_are_graded_once():
+    square = ((0, 0), (4, 0), (4, 5), (0, 5))
+    ctx = _ctx()
+    ctx.model.rooms = [
+        SimpleNamespace(tag="RM-SHOP", occupancy="utility", area_m2=20.0, storey="one",
+                        clear_face=square),
+        SimpleNamespace(tag="RM-UP", occupancy="office", area_m2=20.0, storey="two",
+                        clear_face=square, field_area_m2=4.0)]
+    hole = ((1, 0), (4, 0), (4, 5), (1, 5))
+    ctx.model.floors = [SimpleNamespace(storey="two", open_voids=(hole,))]
+    (finding,) = room_illuminance(ctx)
+    # 12,000 lm x 0.48 over 20 + 4 m2 = 240 lx, against the workshop's 500.
+    assert finding.element_tags == ("RM-SHOP", "RM-UP") and "240 lx" in finding.message
+    chase = ((3, 0), (4, 0), (4, 5), (3, 5))
+    ctx.model.floors = [SimpleNamespace(storey="two", open_voids=(chase,))]
+    assert len(room_illuminance(ctx)) == 2

@@ -214,11 +214,10 @@ def walkline_z_at(lines: list[list[tuple[float, float, float]]],
     **A segment the point projects *inside* always beats one it projects past the end of**,
     however much nearer that end happens to be. Ranking on clamped distance alone let a
     *neighbouring* flight's endpoint win over the flight the point actually runs beside:
-    on ST-S2A, the first band of RL-A-HANDRAIL sits 0.40 m from the straight flight it
-    rakes along and 0.28 m from the last nosing of the winder fan below it, so it took the
-    winder's elevation and drew a rail band 0.416 m out of step with its own neighbours —
-    twice their 0.176 m rise. Clamping is what a *lateral* reach test is for; it is not a
-    way to decide which flight a point belongs to.
+    on a winder stair, the first band of the wall rail can sit 0.40 m from the straight flight
+    it rakes along and 0.28 m from the last nosing of the fan below it, and would take the
+    fan's elevation, 0.416 m out of step with its neighbours. Clamping is what a
+    *lateral* reach test is for; it is not a way to decide which flight a point belongs to.
     """
     interior: tuple[float, float] | None = None  # (plan distance, z), projection in [0,1]
     beyond: tuple[float, float] | None = None    # (plan distance, z), projection clamped

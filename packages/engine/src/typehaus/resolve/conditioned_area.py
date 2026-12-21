@@ -10,8 +10,9 @@ the one this derives:
   floor area. A rafter plate with no skin of its own reaches the sheathing of the wall it
   bears on, so a hot-roofed attic runs to the same line as the storey below.
 * **A volume counts once, at its lowest floor.** A ``STAIR`` floor opening (a stair well, a
-  hall open to the roof) is deducted on the storey it is cut in. A ``CHASE`` is boxed and
-  decked over or carries a fixture, and a ``HATCH`` has a lid: both stay floor.
+  hall open to the roof) is deducted on the storey it is cut in, less any deck laid back in it.
+  A ``CHASE`` is boxed and decked over or carries a fixture, and a ``HATCH`` has a lid: both
+  stay floor.
 * **Only conditioned space.** The envelope is :mod:`resolve.envelope_geometry`'s, so a
   porch, deck, garage or sunken court (unconditioned Rooms, or structures with no Room)
   never enters; an unconditioned Room inside the footprint is cut back out.
@@ -119,11 +120,28 @@ def _storey_region(model: ResolvedModel, envelope, storey: str, below):
     return difference(region, union_all(cold)) if cold else region
 
 
-def _build(model: ResolvedModel) -> ConditionedFloorArea:
+def stair_wells(model: ResolvedModel, storey: str):
+    """The storey's STAIR openings as one region, less any deck laid back inside one."""
     from shapely.geometry import Polygon
 
+    from typehaus.resolve.overlay import difference, union_all
+
+    elements = model.plan.storey_elements(storey)
+    cut = [Polygon([p.xy_m for p in e.outline]) for e in elements
+           if e.element_kind == "FloorOpening" and e.purpose is FloorOpeningPurpose.STAIR]
+    if not cut:
+        return None
+    wells = {e.tag for e in elements
+             if e.element_kind == "FloorOpening" and e.purpose is FloorOpeningPurpose.STAIR}
+    decks = [Polygon([p.xy_m for p in e.subfloor_outline or e.outline]) for e in elements
+             if e.element_kind == "FloorSystem" and e.outline
+             and not wells.intersection(e.openings)]
+    return difference(union_all(cut), union_all(decks)) if decks else union_all(cut)
+
+
+def _build(model: ResolvedModel) -> ConditionedFloorArea:
     from typehaus.resolve.envelope_geometry import envelope_geometry
-    from typehaus.resolve.overlay import intersection, union_all
+    from typehaus.resolve.overlay import intersection
 
     envelope = envelope_geometry(model)
     rows: list[StoreyConditionedArea] = []
@@ -135,8 +153,8 @@ def _build(model: ResolvedModel) -> ConditionedFloorArea:
         wells = [element for element in model.plan.storey_elements(storey.tag)
                  if element.element_kind == "FloorOpening"
                  and element.purpose is FloorOpeningPurpose.STAIR]
-        cut = [Polygon([p.xy_m for p in well.outline]) for well in wells]
-        deducted = intersection(region, union_all(cut)).area if cut else 0.0
+        cut = stair_wells(model, storey.tag)
+        deducted = intersection(region, cut).area if cut is not None else 0.0
         rows.append(StoreyConditionedArea(
             storey.tag, region.area, deducted,
             tuple(sorted(well.tag for well in wells)), region))

@@ -124,15 +124,13 @@ def _low_head_region(model: ResolvedModel, region, elevation_m: float):
 def _storey_row(model: ResolvedModel, cfa_row, storey) -> StoreyFinishedArea:
     from shapely.geometry import Polygon
 
-    from typehaus.model.enums import FloorOpeningPurpose
+    from typehaus.resolve.conditioned_area import stair_wells
     from typehaus.resolve.overlay import difference, union_all
 
     region = cfa_row.polygon
-    wells = [Polygon([p.xy_m for p in e.outline])
-             for e in model.plan.storey_elements(storey.tag)
-             if e.element_kind == "FloorOpening" and e.purpose is FloorOpeningPurpose.STAIR]
-    if wells:
-        region = difference(region, union_all(wells))
+    wells = stair_wells(model, storey.tag)
+    if wells is not None:
+        region = difference(region, wells)
     rooms = [r for r in model.rooms if r.storey == storey.tag and len(r.clear_face) >= 3]
     authored = {e.tag: e for e in model.plan.storey_elements(storey.tag)
                 if e.element_kind == "Room"}

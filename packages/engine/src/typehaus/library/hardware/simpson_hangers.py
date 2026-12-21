@@ -174,8 +174,25 @@ IUS237_TJI230_HANGER = StructuralHardware(
                  "downloads are at a 750 psi joist-bearing capacity"),
 )
 
-#: A 2-ply 1 3/4" x 11 7/8" LVL opening header into its trimmer pack. Identity only, like
-#: HU28-2Z: confirm the SCL table's HHUS410 row for 3-1/2" x 11-7/8" before ordering.
+#: The same family for a solid 3-1/2" x 11-7/8" block or beam. Face nails only, so it suits a
+#: packed-out I-joist web. Authored by name; no profile selects it.
+IUS356_SCL_HANGER = StructuralHardware(
+    tag="simpson-ius3-56-11-88-hanger",
+    name="IUS3.56/11.88 face-mount hanger, 3-1/2\" x 11-7/8\"",
+    role=ROLE_IJOIST_FACE_MOUNT_HANGER,
+    manufacturer=_SIMPSON,
+    model="IUS3.56/11.88",
+    source="Simpson Strong-Tie IUS face-mount hanger (strongtie.com/ius), 18 ga, "
+           "W 3-5/8\" H 11-7/8\" B 2\"",
+    allowable=AllowableLoads(
+        uplift_lb=70.0, download_lb=1220.0, load_duration_factor=1.0,
+        species="SPF/HF header column (DF/SP 1,420)",
+        fasteners="(12) 0.148\" x 3\" into the header face; none into the joist",
+        citation="Simpson Strong-Tie face-mount hanger tables, I-joists/glulam/SCL, row "
+                 "3 1/2 x 11 7/8, IUS3.56/11.88: uplift (160) 70, SPF/HF floor (100) 1,220"),
+)
+
+#: A 2-ply 1 3/4" x 11 7/8" LVL opening header into its trimmer pack.
 HHUS410_SCL_FACE_MOUNT_HANGER = StructuralHardware(
     tag="simpson-hhus410-scl-face-mount-hanger",
     name="HHUS410 face-mount hanger, 2-ply 1-3/4\" LVL",
@@ -185,8 +202,14 @@ HHUS410_SCL_FACE_MOUNT_HANGER = StructuralHardware(
     exposure=EXPOSURE_DRY,
     fits_nominal=("2-1.75x11.875 LVL",),
     source="Simpson Strong-Tie HHUS face-mount hanger (strongtie.com/hhus) — HHUS410 for a "
-           "3-1/2\" wide structural-composite-lumber member. DIMENSIONS AND ALLOWABLES NOT "
-           "YET TRANSCRIBED: read the SCL face-mount table's row before sizing this joint",
+           "3-1/2\" wide structural-composite-lumber member, W 3-5/8\" H 9\" B 3\"",
+    allowable=AllowableLoads(
+        uplift_lb=3565.0, download_lb=5635.0, load_duration_factor=1.0,
+        species="DF/SP header column (LVL)",
+        fasteners="(30) 0.162\" x 3-1/2\" into the header face, (10) into the joist",
+        citation="Simpson Strong-Tie face-mount hanger tables, I-joists/glulam/SCL, row "
+                 "3 1/2 x 11 7/8, HHUS410: uplift (160) 3,565, DF/SP floor (100) 5,635; "
+                 "SPF/HF 4,845"),
 )
 
 #: Level open-web floor truss: THA422's 4" seat takes FS-S-WEST's flat 2x4 chord (3.5" x

@@ -8,8 +8,8 @@ straight past it.
 ``code.R312_1_guard`` grades the four edges of a stair well against the deck that hosts it,
 and ``code.R312_1_guard_height`` grades the ring of every floor deck. A flight's own side is
 neither: it is a sloped walking surface that climbs out of one floor without belonging to
-any deck ring. Catlin's ST-S2A stood 30"-120" over the study it climbs out of, open on the
-south side for 10'-0", at a clean 0-FAIL report.
+any deck ring. A straight flight can stand 30"-120" over the room it climbs out of, open on one
+side for its whole length.
 
 The flight-side rule reads actual walking footprints. A floor opening may be much wider
 than its flight, and the void strip beside it still needs a guard at the nosing line.
@@ -106,7 +106,7 @@ def stair_open_side_guard(ctx: CheckContext) -> list[Finding]:
       partition**: then the fall is into the other lane, and the partition (with any wall
       stacked on it) closes the side only where it stands 34" over the nosing.
     * **How far is the fall?** :func:`_landing_below`. 30" or under and the rule does not
-      reach, which is why ST-S2A's three winders and the five-riser garage stair are silent
+      reach, which is why a flight's low winders and a five-riser garage stair are silent
       here rather than exempted by a special case.
     * **Is the side closed?** A wall whose own band brackets the nosing — ``z0`` at or under
       it, ``z1`` above. Both halves matter: a partition standing on the deck *above* a

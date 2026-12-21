@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import math
 
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
@@ -239,6 +239,10 @@ def _emit_one(b: SceneBuilder, model: ResolvedModel, stair, storey: str, cut_z: 
     if stair.spiral is not None and (plate := emit_spiral(b, stair, cut_z)) is not None:
         bands = [*bands, plate]
         ledger.claim_ring(list(plate.exterior.coords)[:-1])  # its edge can be a nosing line
+    deck = None
+    if storey == stair.to_storey != stair.storey and (over := _deck_over(model, stair, storey)):
+        deck = union_all(over)
+        bands = [*bands, deck]
     occluder = union_all(bands) if bands else None
     cut_any = any(member.z1_m > cut_z for member in surfaces)
     visible = [member for member in surfaces
@@ -259,8 +263,8 @@ def _emit_one(b: SceneBuilder, model: ResolvedModel, stair, storey: str, cut_z: 
     # flight side edges, then the riser lines. Each tier is an owner for the one under it.
     _emit_well_ring(b, model, stair, ledger)
     _emit_landings(b, stair, flights, ledger)
-    _emit_flight_edges(b, stair, flights, break_seg, ledger)
-    _emit_risers(b, stair, flights, ledger)
+    _emit_flight_edges(b, stair, flights, break_seg, ledger, deck)
+    _emit_risers(b, stair, flights, ledger, deck)
     if break_seg is not None:
         _emit_break(b, stair, break_seg)
     cut_at = cut_z if cut_any else None
@@ -271,6 +275,21 @@ def _emit_one(b: SceneBuilder, model: ResolvedModel, stair, storey: str, cut_z: 
         travels.append(path)
     band = _band(stair, flights, break_seg) if cut_any else None
     return band, boxes
+
+
+def _deck_over(model: ResolvedModel, stair, storey: str) -> list:
+    """The arrival storey's own decks over the flight: seen from above, they hide it."""
+    reach = Polygon(stair.outline).buffer(1.0)
+    decks = []
+    for floor in model.floors:
+        if floor.storey != storey or len(floor.deck_outline) < 3:
+            continue
+        deck = Polygon(floor.deck_outline).intersection(reach)
+        for ring in floor.open_voids:
+            deck = deck.difference(Polygon(ring).buffer(_LEDGER_TOL_M))
+        if not deck.is_empty:
+            decks.append(deck)
+    return decks
 
 
 # --------------------------------------------------------------- the pieces
@@ -338,7 +357,8 @@ def _flight_stations_drawn(stair, members: list) -> list[Segment]:
 
 
 def _emit_flight_edges(b: SceneBuilder, stair, flights: dict[str, list],
-                       break_seg: Segment | None, ledger: _SegmentLedger) -> None:
+                       break_seg: Segment | None, ledger: _SegmentLedger,
+                       deck=None) -> None:
     """The two sides of a tread flight, through the ``a`` and ``b`` ends of its drawn marks.
 
     The opening ring does not close a departing flight's sides: ST-M2S's treads run
@@ -351,6 +371,8 @@ def _emit_flight_edges(b: SceneBuilder, stair, flights: dict[str, list],
         members = flights[key]
         if members[0].category == "winder":
             footprint = union_all([Polygon(member.plan_outline) for member in members])
+            if deck is not None:
+                footprint = footprint.difference(deck)
             parts = [footprint] if isinstance(footprint, Polygon) else list(footprint.geoms)
             for part_index, part in enumerate(parts):
                 ring = list(part.exterior.coords)
@@ -390,7 +412,7 @@ def _between(marks: list[Segment], segment: Segment) -> bool:
 
 
 def _emit_risers(b: SceneBuilder, stair, flights: dict[str, list],
-                 ledger: _SegmentLedger) -> None:
+                 ledger: _SegmentLedger, deck=None) -> None:
     """One line per finished nosing, suppressed where a landing or ring already drew it."""
     for key in sorted(flights):
         for member in flights[key]:
@@ -403,6 +425,11 @@ def _emit_risers(b: SceneBuilder, stair, flights: dict[str, list],
                 ledger.claim_ring(list(member.plan_outline))
                 continue
             a, c = _mark(member)
+            if deck is not None and member.category == "winder":
+                seen = LineString((a, c)).difference(deck)
+                if not isinstance(seen, LineString) or seen.is_empty:
+                    continue
+                a, c = seen.coords[0], seen.coords[-1]
             if not ledger.claim(a, c):
                 continue
             b.add(Polyline(points=(_in(a), _in(c)), layer="A-STAIR", lineweight=LIGHT,

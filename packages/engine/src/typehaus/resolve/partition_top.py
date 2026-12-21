@@ -18,7 +18,7 @@ holding the wall laterally while releasing the joint vertically. See
 different owners: ``plate_top_z_m``/``top_z0_m``/``top_z1_m`` are the framing and are this
 module's, while ``z1_m`` is the body — the layer prisms, the gypsum bill, the stair
 enclosure's extent, the wet wall a riser climbs — and stays with ``platform.py``. Cutting
-the body at the joist soffit too opens a 12-5/8" slot in ``ST-S2A``'s stair enclosure
+the body at the joist soffit too opens a 12-5/8" slot in a walled stair's enclosure
 (``code.R312_1_1_stair_open_side``) and leaves three basement risers standing outside their
 own wet wall (``mep.wet_wall_occupancy``). ``platform.py``'s own docstring already states
 that asymmetry. In the attic the two coincide, because gypsum cannot pass through a rafter
@@ -145,7 +145,7 @@ def apply_partition_tops(model: ResolvedModel) -> None:
         # through ``clamp_to_plates``, and where the plate RISES (a basement partition
         # authored at 8'-0" in a 8'-0 1/16" storey, up 13/16" to meet the joist soffit)
         # the body grows with it. What it may never do is move a storey line's body DOWN:
-        # that is the shape that opens a 12-5/8" slot in ``ST-S2A``'s stair enclosure and
+        # that is the shape that opens a 12-5/8" slot in a walled stair's enclosure and
         # leaves three basement risers outside their own wet wall.
         z1 = max(wall.z1_m, plate_top)
         gapped.add(wall.tag)

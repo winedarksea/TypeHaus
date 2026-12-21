@@ -10,8 +10,8 @@ from functools import cache
 from itertools import pairwise
 
 import pytest
-from _winder_house import RAILINGS, winder_plan
-from shapely.geometry import LineString, Point
+from _winder_house import EAST_FACE, HEAD, NORTH_FACE, RAILINGS, SOUTH_EDGE, winder_plan
+from shapely.geometry import LineString, Point, box
 
 from typehaus.emit.draw import build_floorplan
 from typehaus.emit.draw.scene import Polyline
@@ -81,22 +81,25 @@ def test_the_departure_plan_cuts_the_flight_and_breaks_it_once(drawn, stair):
     assert LineString(breaks[0].points).distance(crossing) < 10.0
 
 
-def test_the_arrival_plan_draws_the_whole_flight_unbroken(drawn, stair):
+def test_the_arrival_plan_draws_the_flight_in_its_well_and_not_the_turn_under_deck(drawn, stair):
     plan, surfaces = drawn("upper"), set(_surfaces(stair))
-    assert len(surfaces) == 15 and surfaces - set(plan) == {"winder-000"}
+    assert surfaces & set(plan) == {k for k in surfaces if k.startswith("tread-")} | {"winder-002"}
+    well = box(HEAD, SOUTH_EDGE, EAST_FACE, NORTH_FACE).buffer(0.01)
+    assert all(well.covers(LineString(n.points))
+               for tag, n in plan.items() if tag.startswith("winder"))
     assert not [tag for tag in plan if "-break" in tag]
 
 
 def test_the_travel_line_walks_the_fan_with_an_arrow_and_a_tick(drawn, stair):
     """Every vertex is a walking station's midpoint, never one straight run across the fan."""
-    plan = drawn("upper")
+    plan = drawn("main")
     travel, arrow, tick = (plan[f"ST-W-{part}"] for part in ("travel", "arrow", "start"))
     mids = {(round((a[0] + b[0]) / 2 / _IN, 6), round((a[1] + b[1]) / 2 / _IN, 6))
             for a, b, _ in stair_walk_stations(stair)}
     points = [(round(x, 6), round(y, 6)) for x, y in travel.points]
-    assert set(points) <= mids and len(points) == len(set(points)) >= 4
+    assert set(points[:-1]) <= mids and len(points) == len(set(points)) >= 4
     # North up the east wall, then west: the turn is in the line.
-    assert points[0][0] - points[-1][0] > 100 and points[-1][1] - points[0][1] > 24
+    assert points[0][0] - points[-1][0] > 40 and points[-1][1] - points[0][1] > 24
     assert len(arrow.points) == 3 and arrow.points[1] == travel.points[-1]
     (ax, ay), (bx, by) = tick.points
     (px, py), (qx, qy) = travel.points[:2]
@@ -174,6 +177,9 @@ def test_every_piece_is_milled_and_none_is_a_landing(bom):
     # Two raked risers cross the fan: 36" across by 20" along, 41.18" long.
     assert sorted({r["finished_length_in"] for r in rows if r["use"] == "stair riser"}) == [
         36.0, pytest.approx(math.hypot(36, 20), abs=0.01)]
+    # The installer's row states the same 1" board the mill cuts, not the box's 2x.
+    assert {(r["use"], r["thickness_in"]) for r in bom["stair_treads"] if r["tags"] == ["ST-W"]
+            and r["use"] == "winder"} == {("winder", 1.0)}
     [finish] = bom["stair_finish"]
     assert (finish["treads"], finish["risers"], finish["landing_decks"]) == (15, 16, 0)
 
