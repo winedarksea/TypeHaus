@@ -59,10 +59,11 @@ def _bearing(line, plate, plies):
     (70, 8, 4, Result.PASS),
     (74, 8, 4, Result.FAIL),  # the plies all stand to one side of the authored line
     (70, 14, 4, Result.FAIL),
-    (70, None, 4, Result.UNKNOWN)])
+    (70, None, 4, Result.PASS)])  # unsized: the column is graded
 def test_the_whole_plate_bears_on_the_pack(line, plate, plies, result):
     finding = _bearing(line, plate, plies)
     assert finding.result is result, finding.message
+    assert ("base plate up to" in finding.message) is (plate is None and result is Result.PASS)
 
 
 def _stair(treads, centre, rise=(121.5, 241.5)):

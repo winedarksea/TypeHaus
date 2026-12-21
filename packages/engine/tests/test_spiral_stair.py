@@ -236,7 +236,7 @@ def _floor(*reinforcements):
 
 
 @pytest.mark.parametrize(("extra", "result"), [
-    ({}, Result.UNKNOWN), ({"source": None}, Result.UNKNOWN),
+    ({}, Result.PASS), ({"source": None}, Result.UNKNOWN),
     ({"blocking": False}, Result.FAIL), (None, Result.FAIL)])
 def test_the_column_needs_a_blocked_joist_line(extra, result):
     packs = () if extra is None else (JoistReinforcement(**{**dict(

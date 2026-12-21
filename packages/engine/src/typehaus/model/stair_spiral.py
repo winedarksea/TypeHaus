@@ -98,7 +98,7 @@ class SpiralSpec(HausModel):
     platform_quadrant: Literal["ne", "nw", "sw", "se"]
     platform_size: tuple[Length, Length]  # plan x, plan y
     platform_thickness: Length
-    #: ``None`` (unpublished): the column's own footprint stands in for the plate.
+    #: ``None``: the column is graded, and the check states the most plate that bears.
     base_plate_diameter: Length | None = None
     column_above_platform: Length = inch(36)
     rail: SpiralRailSpec | None = None

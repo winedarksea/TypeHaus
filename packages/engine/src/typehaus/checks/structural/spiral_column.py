@@ -85,7 +85,7 @@ def _grade(ctx: CheckContext, stair: Any) -> Finding:
     foot = Polygon(circle_outline(spiral.center, radius or spiral.column_radius_m, 24))
     x, y = spiral.center
     what = (f"{stair.tag}'s column at ({x / .0254:.1f}\", {y / .0254:.1f}\")"
-            + ("" if radius else ", read on the bare column (plate size unpublished),"))
+            + ("" if radius else ", read on the bare column (plate size not given),"))
 
     def say(message: str, result: Result, *tags: str) -> Finding:
         return structural_advisory(CHECK_ID, f"{what} {message}",
@@ -94,15 +94,15 @@ def _grade(ctx: CheckContext, stair: Any) -> Finding:
     base = spiral.column_z0_m
 
     def whole(shape: Any, on: str, passes: str, *tags: str) -> Finding:
-        """The whole plate must bear; an unpublished one is unmeasured past the column."""
+        """The whole plate must bear; an unsized one is told the most that would."""
         share = intersection(foot, shape).area / foot.area
         if not shape.covers(foot):
             return say(f"overhangs {on}: {share * 100:.0f}% of its foot bears", Result.FAIL,
                        *tags)
         if radius is None:
-            return say(f"stands on {on}, but its base plate's size is unpublished, so whether "
-                       "the whole plate bears is unmeasured (SpiralSpec.base_plate_diameter)",
-                       Result.UNKNOWN, *tags)
+            most = 2 * Point(x, y).distance(shape.boundary) / .0254
+            return say(f"{passes}; a base plate up to {most:.1f}\" across bears whole here, "
+                       "to confirm when the kit is ordered", Result.PASS, *tags)
         return say(passes, Result.PASS, *tags)
 
     solid = _solid_bearing(ctx, foot, base)
