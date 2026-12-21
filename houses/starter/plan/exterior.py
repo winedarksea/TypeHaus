@@ -96,24 +96,24 @@ STAIRS = [
           nosing_depth=inch(0), material="concrete", carriage="cast"),
 ]
 
-# D-108's steps stand inside the garage, on its storey.
+# D-108's steps stand inside the garage, on its storey, tight to the house wall so the west
+# car passes: a 36" landing (R311.3, MN R311.3.2) and one step down north along the wall,
+# clear of FX-HB-EAST. The foot reads the falling garage slab.
 SLABS_GARAGE = [
-    # D-108 (centre y=15'-5"): the same stoop turned east, its landing and one step standing on
-    # the garage slab (-1'-7 5/8" at this station), so two risers (R311.3.2's exception).
     Slab(uid="CBNX9VY5S4", tag="SL-STOOP-E-2", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(433.75), inch(155)), pt(inch(492.75), inch(155)),
-                  pt(inch(492.75), inch(215)), pt(inch(433.75), inch(215))),
+         outline=(pt(inch(433.75), inch(164)), pt(inch(469.75), inch(164)),
+                  pt(inch(469.75), inch(217.25)), pt(inch(433.75), inch(217.25))),
          top_elevation=inch(-12)),
     Slab(uid="WM6TZ4KG32", tag="SL-STOOP-E-3", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(433.75), inch(155)), pt(inch(481.75), inch(155)),
-                  pt(inch(481.75), inch(215)), pt(inch(433.75), inch(215))),
+         outline=(pt(inch(433.75), inch(164)), pt(inch(469.75), inch(164)),
+                  pt(inch(469.75), inch(206.25)), pt(inch(433.75), inch(206.25))),
          top_elevation=inch(-4.5)),
 ]
 
 STAIRS_GARAGE = [
     Stair(uid="M1484685HB", tag="ST-STOOP-E", from_storey="garage", to_storey="garage",
-          base_elevation=inch(-19.66), top_elevation=inch(-4.5), width=inch(60),
-          start=pt(inch(492.75), inch(155)), run_direction="x", run_reversed=True,
+          foot_on="SL-G-FLOOR", top_elevation=inch(-4.5), width=inch(36),
+          start=pt(inch(433.75), inch(217.25)), run_direction="y", run_reversed=True,
           tread_depth=inch(11), nosing_depth=inch(0), material="concrete", carriage="cast"),
 ]
 

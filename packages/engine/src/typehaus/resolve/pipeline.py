@@ -307,6 +307,9 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.tee_interrupt import resolve_tee_interruptions
 
         resolve_tee_interruptions(plan, model)
+        from typehaus.resolve.lining_openings import resolve_lining_openings
+
+        resolve_lining_openings(plan, model)  # a garage's board, holed at the house door
     with _stage("tub_enclosures"):
         from typehaus.resolve.tub_enclosures import resolve_tub_enclosures
 
@@ -450,6 +453,9 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
 
         resolve_kit_opening_trim(model)
         resolve_roof_line_trim(model)
+        from typehaus.resolve.roof_flashing_solids import resolve_wall_roof_flashings
+
+        resolve_wall_roof_flashings(model)  # under the siding's hem, over the roofing
         from typehaus.resolve.cladding_trim.openings import resolve_small_opening_trim
 
         resolve_small_opening_trim(model)

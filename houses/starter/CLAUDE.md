@@ -92,8 +92,9 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
 The attached two-car garage (decision 171) is storey `garage` (`level="main"`, datum -1'-4",
 the stem top): `plan/storeys/garage.py` and `garage_foundation.py`. On main, the house's deck,
 envelope and member checks would read it as house. Its walls reuse the dormer's cold
-`DORMER_WALL_2X4_ZIP_VINYL`; W-1G-W is a `role="lining"` skin, 1/2" gypsum on W-102's garage
-face to the RF-GARAGE deck (R302.6); D-108 is solid core and self-closing. SL-G-FLOOR falls
+`DORMER_WALL_2X4_ZIP_VINYL`; W-1G-W and W-1G-WS (split under the ridge) are a
+`role="lining"` skin, 1/2" gypsum on W-102's garage face to the RF-GARAGE deck (R302.6), holed
+at D-108 by derivation; D-108's steps run along the wall so the west car clears them; D-108 is solid core and self-closing. SL-G-FLOOR falls
 1/8"/ft to the doors (R309.1). The stems step down to bear under EX-HOUSE's 1:1 cut
 (`plan/earthwork.py`), and drop under the slab at each overhead door. AL-Kitchen-CO is the
 R315.2.1 alarm. Where the garage meets the house (decision 174) is derived: the siding stops

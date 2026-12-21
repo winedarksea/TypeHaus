@@ -115,7 +115,7 @@ WALLS = [
     Wall(uid="7MMF490QFN", tag="W-203E", start_node="N-203", end_node="N-2N0", assembly=_EXT,
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103E"),
     Wall(uid="GT5A7CV7GP", tag="W-203K", start_node="N-2N0", end_node="N-2N1", assembly=_EXT,
-         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103E"),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103K"),
     Wall(uid="EPN9MEZ7BN", tag="W-203M", start_node="N-2N1", end_node="N-2N2", assembly=_EXT,
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103M"),
     Wall(uid="W203AAAAAA", tag="W-203", start_node="N-2N2", end_node="N-2N3", assembly=_EXT,
@@ -236,9 +236,9 @@ OPENINGS = [
     # West gable: WIN-202/205 over WIN-102/103, 6'-8" off each corner.
     Window(uid="WN21AAAAAA", tag="WIN-202", host="W-204S", type_ref="WT-3048",
            position=from_node("N-2W11", inch(37)), sill_height=ft(2)),
-    # Child N: north and west.
+    # Child N: north and west. The north pair (WIN-204/210) shares a 60" glass centre.
     Window(uid="WN23AAAAAA", tag="WIN-204", host="W-203W", type_ref="WT-2748",
-           position=from_node("N-2N3", inch(50.5)), sill_height=ft(2)),
+           position=from_node("N-2N3", inch(50.5)), sill_height=ft(3)),
     Window(uid="26PGEG7QK2", tag="WIN-205", host="W-204", type_ref="WT-3048",
            position=from_node("N-204", inch(65)), sill_height=ft(2)),
     # The study.
@@ -257,11 +257,10 @@ OPENINGS = [
            position=from_node("N-DM-F1", inch(5.75)), sill_height=inch(12)),
     Window(uid="11C5VQVCB4", tag="WIN-212", host="W-DM-FE", type_ref="WT-2024-FIX",
            position=from_node("N-DM-FC", inch(5.75)), sill_height=inch(12)),
-    # The baths: high in the north wall; Bath 3's over the towel niche.
-    Window(uid="H0TP25KDA9", tag="WIN-209", host="W-203M", type_ref="WT-2036-T",
-           position=from_node("N-2N1", inch(22)), sill_height=ft(4, 6)),
+    # Bath 3: over the towel niche, clear of the shower. Bath 2 has none: its outside wall is
+    # the tub-shower's.
     Window(uid="1A665Y3QP8", tag="WIN-210", host="W-203K", type_ref="WT-2036-T",
-           position=from_node("N-2N0", inch(6.05)), sill_height=ft(4, 6)),
+           position=from_node("N-2N0", inch(6.05)), sill_height=ft(3, 6)),
 ]
 
 # The flat ceiling: the trusses' bottom chords sit on the 8'-1 7/8" plates; 1/2" board under.

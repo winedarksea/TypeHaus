@@ -12,10 +12,10 @@ from typehaus.model import face, ft, inch, pt
 
 NODES = [
     Node(uid="3ZG917HHT8", tag="N-GF-SW", position=pt(ft(36), ft(4)), open_end=True),
-    Node(uid="QG5FZ10Z5T", tag="N-GF-S1", position=pt(inch(450.9375), ft(4))),
+    Node(uid="QG5FZ10Z5T", tag="N-GF-S1", position=pt(inch(467.4375), ft(4))),
     Node(uid="89G9MKQQ1B", tag="N-GF-S2B", position=pt(inch(490), ft(4))),
     Node(uid="RBCQYS905D", tag="N-GF-S2C", position=pt(inch(520), ft(4))),
-    Node(uid="6TR5ACTVWJ", tag="N-GF-S2", position=pt(inch(558.9375), ft(4))),
+    Node(uid="6TR5ACTVWJ", tag="N-GF-S2", position=pt(inch(575.4375), ft(4))),
     Node(uid="T4PNXQ223R", tag="N-GF-S3", position=pt(inch(594.9375), ft(4))),
     Node(uid="7PAY0QNQQC", tag="N-GF-S4", position=pt(inch(702.9375), ft(4))),
     Node(uid="YTD1NJ9RYH", tag="N-GF-SE", position=pt(ft(60), ft(4))),

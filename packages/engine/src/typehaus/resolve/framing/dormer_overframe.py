@@ -58,8 +58,10 @@ def overframe(model: ResolvedModel, host: ResolvedRoof, dormer_roof: ResolvedRoo
                   and _segment(m).intersects(shape))
     walls = [w for w in (model.wall(t) for t in (*dormer.cheek_walls, *dormer.front_wall))
              if w is not None]
+    cheeks = Polygon([p for w in walls if w.tag in dormer.cheek_walls
+                      for p in _structure(w)]).convex_hull
     for wall in walls:
-        _seat(model, wall, top, cheek=wall.tag in dormer.cheek_walls)
+        _seat(model, wall, top, cheeks, cheek=wall.tag in dormer.cheek_walls)
     return host, OverframedDormer(dormer.tag, host.tag, under, vent or (), shape.area,
                                   sum(math.dist(*w.axis) for w in walls), top)
 
@@ -127,14 +129,22 @@ def deck_top_at(top, x: float, y: float) -> float:
     return a * x + b * y + c
 
 
-def _seat(model: ResolvedModel, wall: ResolvedWall, top, *, cheek: bool) -> None:
+def _seat(model: ResolvedModel, wall: ResolvedWall, top, cheeks, *, cheek: bool) -> None:
     plane = DeckPlane(origin=(0.0, 0.0), lift_at_origin_m=top[2], gradient=(top[0], top[1]))
-    layers = tuple(replace(layer, bottom_plane=plane)
+    layers = tuple(_seated(wall, layer, plane)
                    if layer.function not in _SKIN and not layer.coating
                    and len(layer.polygon) >= 3 else layer for layer in wall.layers)
-    members = (_rake(wall, top) if cheek else wall.members + _bevel_sill(wall, top))
+    members = (_rake(wall, top) if cheek else wall.members + _bevel_sill(wall, top, cheeks))
     index = next(i for i, w in enumerate(model.walls) if w.tag == wall.tag)
     model.walls[index] = replace(wall, layers=layers, members=members)
+
+
+def _seated(wall: ResolvedWall, layer, plane: DeckPlane):
+    """``layer`` on the deck. A sheet laps down past the wall's base over the bevel sill."""
+    low = min(plane.lift(x, y) for x, y in layer.polygon)
+    if layer.function != "structure" and low < layer.band(wall)[0]:
+        return replace(layer, bottom_plane=plane, z0_m=low)
+    return replace(layer, bottom_plane=plane)
 
 
 def _rake(wall: ResolvedWall, top) -> tuple[FramedMember, ...]:
@@ -158,8 +168,9 @@ def _rake(wall: ResolvedWall, top) -> tuple[FramedMember, ...]:
     return tuple(out)
 
 
-def _bevel_sill(wall: ResolvedWall, top) -> tuple[FramedMember, ...]:
-    """A wedge under the front wall's plate, ripped from the deck's slope across the wall."""
+def _bevel_sill(wall: ResolvedWall, top, cheeks) -> tuple[FramedMember, ...]:
+    """A wedge under the front wall's plate, ripped from the deck's slope across the wall,
+    cut off at the ``cheeks``' framing so its end stays behind their sheathing."""
     plate = next((m for m in wall.members if m.category == "plate"
                   and m.child_key.startswith("plate-bottom")), None)
     if plate is None:
@@ -168,7 +179,12 @@ def _bevel_sill(wall: ResolvedWall, top) -> tuple[FramedMember, ...]:
     run = math.hypot(x1 - x0, y1 - y0)
     if run < 1e-9:
         return ()
-    n = (-(y1 - y0) / run, (x1 - x0) / run)  # left normal, the ring's first axis
+    d = ((x1 - x0) / run, (y1 - y0) / run)
+    reach = [(x - x0) * d[0] + (y - y0) * d[1] for x, y in cheeks.exterior.coords]
+    s0, s1 = max(0.0, min(reach)), min(run, max(reach))
+    (x0, y0), (x1, y1), run = ((x0 + d[0] * s0, y0 + d[1] * s0),
+                               (x0 + d[0] * s1, y0 + d[1] * s1), s1 - s0)
+    n = (-d[1], d[0])  # left normal, the ring's first axis
     half = cross_section(plate.profile).depth_m / 2.0
     mid = ((x0 + x1) / 2.0, (y0 + y1) / 2.0)
     tilt = top[0] * n[0] + top[1] * n[1]
@@ -180,6 +196,6 @@ def _bevel_sill(wall: ResolvedWall, top) -> tuple[FramedMember, ...]:
     ring = tuple(p for p in ((-half, lows[0] - bottom), (half, lows[1] - bottom),
                              (half, sole - bottom), (-half, sole - bottom)))
     ring = tuple(p for i, p in enumerate(ring) if math.dist(p, ring[i - 1]) > 1e-6)
-    return (FramedMember(wall.uid, "plate-bevel-sill", "plate", plate.profile, plate.p0,
-                         plate.p1, bottom, sole, run, connection="dormer:bevel-sill",
-                         section_ring=ring),)
+    return (FramedMember(wall.uid, "plate-bevel-sill", "plate", plate.profile, (x0, y0),
+                         (x1, y1), bottom, sole, run, connection="dormer:bevel-sill",
+                         section_ring=ring, plan_width_m=2.0 * half),)

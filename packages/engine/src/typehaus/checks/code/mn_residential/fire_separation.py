@@ -131,12 +131,16 @@ def _garage_side_gypsum(ctx: CheckContext, wall, garage) -> float:
     face = Polygon(garage.clear_face)
     axis = LineString(wall.axis).distance(face)
     total = 0.0
+    seen: set[str] = set()  # a board cut round an opening is still one board
     for layer in wall.layers:
+        if (layer.source_layer_name or layer.name) in seen:
+            continue
         if layer.thickness_m <= 0 or len(layer.polygon) < 3 or \
                 _gypsum_grade(ctx, layer) is None:
             continue
         if Polygon(layer.polygon).distance(face) <= axis + 1e-3:
             total += layer.thickness_m
+            seen.add(layer.source_layer_name or layer.name)
     return total
 
 

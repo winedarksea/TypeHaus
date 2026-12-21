@@ -6,14 +6,14 @@
 #   x=36'     38'      47' 49'      58' 60'
 #   y=26 +-----------------------------+  W-1G-N (bearing)
 #        |  D-108                      |
-#   W-1G-W  stoop    RM-Garage         |  W-1G-E (gable end)
+#   W-1G-W* stoop    RM-Garage         |  W-1G-E (gable end)
 #        |                             |
 #   y=4  +--+--D-G1--+---+--D-G2--+--+  W-1G-S (bearing): two 9'-0" x 7'-0" doors
 #
 # Its own building and storey (the `garage` storey, drawn with `main`): the datum is the
 # frost walls' top, -1'-4" (8" over grade), where the 2x4 walls bear. W-1G-W is no framing:
 # it is the R302.6 gypsum on W-102's sheathing, slab to roof deck, which the garage room
-# closes on. The slab falls 1/8"/ft south to the doors (R309.1). Foundation:
+# closes on; W-1G-W and W-1G-WS meet under the ridge. The slab falls 1/8"/ft south to the doors (R309.1). Foundation:
 # plan/storeys/garage_foundation.py.
 from typehaus import (
     Alarm,
@@ -59,6 +59,8 @@ NODES = [
     # The R302.6 board's garage face: W-102's sheathing (stud face + 1/2" foam + 7/16" ZIP)
     # plus 1/2" gypsum. The garage walls' end studs land on the board.
     Node(uid="Y24EDAZBWQ", tag="N-G4", position=pt(inch(433.4375), ft(26))),
+    # Under the ridge: the board rakes up to the deck from each eave.
+    Node(uid="AW8TGJRCE8", tag="N-G5", position=pt(inch(433.4375), ft(15))),
 ]
 
 # 92 5/8" precuts and three plates on the frost wall's PT sill: plate top +6'-9 1/8".
@@ -69,17 +71,20 @@ WALLS = [
          alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
     Wall(uid="RWGSY0E16Y", tag="W-1G-N", start_node="N-G3", end_node="N-G4", assembly="DORMER_WALL_2X4_ZIP_VINYL",
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
-    Wall(uid="1GAQ2Z3JJA", tag="W-1G-W", start_node="N-G4", end_node="N-G1", assembly="GARAGE_SEPARATION_GWB_HALF",
+    Wall(uid="1GAQ2Z3JJA", tag="W-1G-W", start_node="N-G4", end_node="N-G5", assembly="GARAGE_SEPARATION_GWB_HALF",
+         alignment=face("gwb-int"), structural_role=StructuralRole.NONBEARING,
+         top=ToRoof(roof_ref="RF-GARAGE")),
+    Wall(uid="NE6WFBN37S", tag="W-1G-WS", start_node="N-G5", end_node="N-G1", assembly="GARAGE_SEPARATION_GWB_HALF",
          alignment=face("gwb-int"), structural_role=StructuralRole.NONBEARING,
          top=ToRoof(roof_ref="RF-GARAGE")),
 ]
 
-# Rough openings start just past a stud line (6 cut studs, not 7): piers 1'-7", 3'-0" and
-# 1'-5" off x=36'. Thresholds on the frost wall's dropped top at the slab's low edge
+# Piers 2'-10", 1'-7 1/2" and 1'-5", each door just past a stud line: a car centred in D-G1
+# clears D-108's steps (x=39'-1 3/4") by 14". Thresholds on the frost wall's dropped top at the slab's low edge
 # (-1'-9"), 5" under the wall base.
 OPENINGS = [
     Door(uid="72A4YE1XTD", tag="D-G1", host="W-1G-S", type_ref="DT-EXT-OVERHEAD108",
-         position=from_node("N-G1", inch(17.5)), sill_height=inch(-5),
+         position=from_node("N-G1", inch(34)), sill_height=inch(-5),
          header_spec='2-ply 11-7/8" LVL',
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.7, 3-1/2\" VERSA-LAM 1.7 2650 Header Sizing Tables",
@@ -105,8 +110,8 @@ ROOMS = [
 # south (door) edge, rising 1/8"/ft north.
 SLABS = [
     Slab(uid="R2E8WZD7JT", tag="SL-G-FLOOR", kind="pour", assembly="GARAGE_SLAB_4_STONE4", thickness=inch(4),
-         outline=(pt(inch(433), inch(56)), pt(inch(450.9375), inch(56)), pt(inch(450.9375), inch(48)),
-                  pt(inch(558.9375), inch(48)), pt(inch(558.9375), inch(56)), pt(inch(594.9375), inch(56)),
+         outline=(pt(inch(433), inch(56)), pt(inch(467.4375), inch(56)), pt(inch(467.4375), inch(48)),
+                  pt(inch(575.4375), inch(48)), pt(inch(575.4375), inch(56)), pt(inch(594.9375), inch(56)),
                   pt(inch(594.9375), inch(48)), pt(inch(702.9375), inch(48)), pt(inch(702.9375), inch(56)),
                   pt(inch(712), inch(56)), pt(inch(712), inch(304)), pt(inch(433), inch(304))),
          top_elevation=inch(-21),
@@ -203,10 +208,10 @@ DEVICES = [
     ElectricalDevice(uid="M51ZA9W2HX", tag="ED-Garage-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(504), inch(276)),
                      room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
                      mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
-    ElectricalDevice(uid="1AYXAY1J1G", tag="ED-Garage-LT3", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(573), inch(96)),
+    ElectricalDevice(uid="1AYXAY1J1G", tag="ED-Garage-LT3", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(585), inch(96)),
                      room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
                      mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
-    ElectricalDevice(uid="NJTAET8WFK", tag="ED-Garage-LT4", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(573), inch(228)),
+    ElectricalDevice(uid="NJTAET8WFK", tag="ED-Garage-LT4", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(585), inch(228)),
                      room="RM-Garage", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW3",),
                      mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
     ElectricalDevice(uid="KJXVQKK76P", tag="ED-Garage-LT5", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(642), inch(180)),

@@ -101,8 +101,14 @@ class _Plate:
             (m, *_span(member_footprint(m)[0], self.origin, self.direction))
             for m in wall.members
             if m.category in _FULL and m.p0 == m.p1 and m.z1_m >= self.under_z - 0.5 * _IN]
-        self.headers = [member_footprint(m)[0] for m in wall.members
-                        if m.category == "header"]
+        self.headers = [_span(member_footprint(m)[0], self.origin, self.direction)
+                        for m in wall.members if m.category == "header"]
+
+    def over_header(self, point) -> bool:
+        """``point`` lies within a header's length. Along the wall only: a flush header is
+        thinner than the plate, and a joist bears on the plate's inner side."""
+        s, _ = _span([(point.x, point.y)], self.origin, self.direction)
+        return any(lo - 1e-6 <= s <= hi + 1e-6 for lo, hi in self.headers)
 
     def station(self, ring) -> tuple[float, float] | None:
         """The along-wall extent of ``ring``'s overlap with the plate, or None."""
@@ -190,7 +196,7 @@ def point_load_on_plate(ctx: CheckContext) -> list[Finding]:
             touched = [plates[t] for t in wall_tags if plates[t].shape.intersection(part).area
                        > _MIN_AREA_M2]
             centre = part.centroid
-            if any(Polygon(h).buffer(1e-6).contains(centre) for p in touched for h in p.headers):
+            if any(p.over_header(centre) for p in touched):
                 over_header += 1
                 continue
             walls = "/".join(p.wall.tag for p in touched)

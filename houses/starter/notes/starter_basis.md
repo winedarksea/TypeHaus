@@ -24,7 +24,7 @@ FO-UP-STAIR bears on W-140/-140M/-140E and the bearing line W-111..W-113.
 |---|---|---|---|
 | Main (living) | 131 | 18.0 (10.5) | 9.0 (5.2) |
 | Flex (bedroom) | 131 | 18.0 (10.5) | 9.0 (5.2) |
-| Kitchen + dining | 397 | 36.0 (31.8) | 18.0 (15.9) |
+| Kitchen + dining | 397 | 27.0 (31.8, Exc. 2) | 13.5 (15.9, Exc. 1) |
 | Child S / Child N | 117 | 19.0 (9.4) | 9.5 (4.7) |
 | Study | 73 | 9.0 (5.8) | 4.5 (2.9) |
 | Primary | 191 | 28.0 (15.3) | 14.0 (7.6) |
@@ -43,6 +43,11 @@ The west gable mirrors about its centre: WIN-102/202 and WIN-103/205 stack at 6'
 line's south-corner origin (`_S`) and W-104/W-204 from N-4/N-204: both pairs land on stud lines.
 WIN-110 (WT-2748-T, WIN-105's size and 32" sill) is 23" off the door's RO, so it is tempered (R308.4.2);
 its lower foot of glass stands behind the washer and dryer, whose receptacles sit at 18" under the sill.
+**The north elevation** shares one glass centre a storey and stacks two over two. Main: 64", set by
+the 36" counter and 4" splash under WIN-108 (sill 40"), so WIN-104 sits at 40" too (R310: <= 44").
+Upper: 60", WIN-204 at 36" and WIN-210 at 42". WIN-210/108 centre on x = 27'-2" and WIN-204/104 on
+6'-0". W-103K starts at N-N0 (x = 31'-2") so its studs run on W-203K's grid. Baths 1 and 2 have no
+window: their only outside wall is the shower's or tub's, and the ERV extracts from both (R303.3 Exc.).
 Every bedroom and the flex room has an
 R310 casement; the dormer's WT-2024-FIX pair lights the attic only and is no room's daylight.
 
@@ -450,7 +455,9 @@ it; the trusses and the attic are unaffected.
   2 treads x 11" (>= 10"), 5'-0" wide. Fewer than 4 risers: no handrail (R311.7.8); top
   22.5" over grade < 30": no guard (R312.1.1). Three cast tiers (F3 plain concrete) on a
   compacted base, not frost-founded (catlin's north-entry call); 5' x 3' foot pad.
-  D-101: x 15'-6"..20'-6", out to y -9'-0". D-108: y 12'-11"..17'-11", out to x 45'-0".
+  D-101: x 15'-6"..20'-6", out to y -9'-0". D-108 (garage): landing 36" deep x
+  42 1/4", y 13'-8"..17'-2 1/4", out to x 39'-1 3/4", one 11" tread north along W-102 to
+  18'-1 1/4"; two risers off the garage slab (7.2", 7.5").
 - **Gutters.** 5" K-style aluminium, both 38' eaves of RF-MAIN, 1/16"/ft one way west (2.4"
   over the run). The dormer sheds onto RF-MAIN's south slope, so it needs no gutter.
 - **Leaders.** Catchment 15' x 38' = 570 sf plan per eave. A 3x4 leader (12 in2) clears
@@ -489,9 +496,12 @@ rated label is authored.
   (fill both faces), under R404.1's 4'.
 - **Bracing.** One story, N and S 22' apart, E 24' from the house's own east line
   (W-102); both read Table R602.10.3(1)'s 30' row at V 115 Exp B. N needs 14.6' WSP (two 8' panels, 16');
-  S needs 4.3' CS-PF (17 1/2" + 36" + 17" = 5.9'). S's west end tees into W-102's 166" panel,
+  S needs 4.3' CS-PF (34" + 19 1/2" + 17" = 5.9'). S's west end tees into W-102's 166" panel,
   its R602.10.7 return. E needs 14.6' WSP, 16' provided.
-- **Separation.** W-1G-W 1/2" gypsum on W-102's garage face to the deck; no habitable room over
+- **West car.** D-G1's centre x=43'-5 1/2"; a 76" car's side at 40'-3 1/2" is 14" clear of the
+  steps (39'-1 3/4").
+- **Separation.** W-1G-W/W-1G-WS 1/2" gypsum on W-102's garage face to the deck, meeting under
+  the ridge, holed at D-108 (`resolve/lining_openings.py`); no habitable room over
   the garage, so not Type X (R302.6). D-108 solid core, self-closing (R302.5.1).
 - **Floor.** SL-G-FLOOR -1'-9" at the doors, +1/8"/ft north (21.7' x 1/8" = 2.7"); the drive
   meets the thresholds 1/2" low and falls 1/16"/ft to the street.

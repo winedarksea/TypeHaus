@@ -53,6 +53,9 @@ NODES = [
     Node(uid="54ZJCAYQEP", tag="N-S2", position=pt(ft(20, 6), ft(0))),
     Node(uid="5CFSPYT2Z8", tag="N-W1", position=pt(ft(0), ft(13))),
     Node(uid="G1MKVK3056", tag="N-N1", position=pt(ft(20, 6), ft(26))),
+    # Splits the kitchen's north wall so its studs run on the wet wall's grid, W-203K's above:
+    # WIN-108 then stacks under WIN-210.
+    Node(uid="QD7HDHZ2YD", tag="N-N0", position=pt(ft(31, 2), ft(26))),
     Node(uid="032MFWXCWF", tag="N-N2", position=pt(ft(15), ft(26))),
     Node(uid="Q4KJ0WE95B", tag="N-N3", position=pt(ft(11, 4), ft(26))),
     # The bearing line.
@@ -89,7 +92,9 @@ WALLS = [
     Wall(uid="W102AAAAAA", tag="W-102", start_node="N-2", end_node="N-3",
          assembly="HOUSE_WALL_2X6_ISS_VINYL", alignment=face("stud-ext"),
          structural_role=StructuralRole.BEARING),
-    Wall(uid="CA3Z12CH34", tag="W-103E", start_node="N-3", end_node="N-N1", assembly="HOUSE_WALL_2X6_ISS_VINYL",
+    Wall(uid="CA3Z12CH34", tag="W-103E", start_node="N-3", end_node="N-N0", assembly="HOUSE_WALL_2X6_ISS_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-B-N"),
+    Wall(uid="T255MBQ7WG", tag="W-103K", start_node="N-N0", end_node="N-N1", assembly="HOUSE_WALL_2X6_ISS_VINYL",
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-B-N"),
     Wall(uid="VAMAXG84VD", tag="W-103M", start_node="N-N1", end_node="N-N2", assembly="HOUSE_WALL_2X6_ISS_VINYL",
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING),
@@ -188,22 +193,21 @@ OPENINGS = [
     # out from the line's corner origin, W-104 from N-4, so both land on a stud line.
     Window(uid="WN11AAAAAA", tag="WIN-102", host="W-104S", type_ref="WT-2748",
            position=from_node("N-W1", inch(62.5)), sill_height=ft(2, 8)),
-    # Flex: the north egress casement and a west one.
+    # Flex: the north egress casement and a west one. The north elevation shares one glass
+    # centre a storey: 64" here, set by the kitchen counter under WIN-108; 60" upstairs.
     Window(uid="WN12AAAAAA", tag="WIN-103", host="W-104", type_ref="WT-2748",
            position=from_node("N-4", inch(66.5)), sill_height=ft(2, 8)),
     Window(uid="WN13AAAAAA", tag="WIN-104", host="W-103W", type_ref="WT-2748",
-           position=from_node("N-N3", inch(50.5)), sill_height=ft(2, 8)),
+           position=from_node("N-N3", inch(50.5)), sill_height=ft(3, 4)),
     # Dining: two south (the east wall is the garage's).
     Window(uid="NFETQYN8R1", tag="WIN-105", host="W-101E", type_ref="WT-2748",
            position=from_node("N-S2", inch(12.5)), sill_height=ft(2, 8)),
     Window(uid="R906F7CEVN", tag="WIN-109", host="W-101E", type_ref="WT-2748",
            position=from_node("N-S2", inch(108.5)), sill_height=ft(2, 8)),
-    # Kitchen: the prep counter's window facing the yard, sill over the backsplash.
-    Window(uid="KBVSKRXVFE", tag="WIN-108", host="W-103E", type_ref="WT-2748",
-           position=from_node("N-3", inch(66.5)), sill_height=ft(3, 4)),
-    # Bath 1: high in the north wall, over the shower.
-    Window(uid="0F4DTT1QRJ", tag="WIN-107", host="W-103M", type_ref="WT-2036-T",
-           position=from_node("N-N1", inch(22)), sill_height=ft(4, 6)),
+    # Kitchen: the prep counter's window facing the yard, sill over the backsplash, centred
+    # under WIN-210. Bath 1 has no window: its only outside wall is the shower's.
+    Window(uid="KBVSKRXVFE", tag="WIN-108", host="W-103K", type_ref="WT-2748",
+           position=from_node("N-N0", inch(34.5)), sill_height=ft(3, 4)),
 ]
 
 ROOMS = [

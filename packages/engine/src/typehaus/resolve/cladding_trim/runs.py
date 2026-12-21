@@ -39,8 +39,8 @@ class CladdingFace:
         return self.z0 if plane is None else max(self.z0, plane.lift(*self.xy(station)))
 
     def on_roof(self) -> bool:
-        """A strip cut to an abutting roof (``wall_abutment``): no free bottom edge."""
-        return self.layer.bottom_plane is not None and "-abut-" in self.layer.name
+        """Siding seated over a roof (``wall_abutment``, a dormer cheek): no free bottom edge."""
+        return self.layer.bottom_plane is not None
 
     def openings(self, model):
         """Openings cutting this face's layer as (opening, lo, hi) along-stations.

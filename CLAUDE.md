@@ -205,7 +205,8 @@ or for exhaustive local verification.
 - **An attached garage is a `level` storey of its own** (decision #171): beside its floor, not on
   it. R602.10 reads it as a one-story stack (`bracing_eval._stack_for`), a stem under only it is
   one story (`footing_size`), and a line ending on the partner storey's braced line takes that
-  sheathed run as its return. The R302.6 board is a `role="lining"` wall; `R302_5_garage_separation`
+  sheathed run as its return. The R302.6 board is a `role="lining"` wall, holed at the openings of the wall it
+  lines (`resolve/lining_openings.py`); `R302_5_garage_separation`
   pairs rooms by storey band and reads gypsum on the garage face only; `R309_1_garage_floor`
   grades the pour and its fall to the door.
 - **Where a lower roof dies into a taller wall is derived** (decision #174): `resolve/wall_abutment.py`

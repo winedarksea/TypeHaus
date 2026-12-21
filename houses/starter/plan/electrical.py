@@ -285,12 +285,17 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="S3AKV413H4", tag="ED-Kitchen-RC3", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-103E", face="left", distance_from_start=inch(152),
+                         wall_ref="W-103K", face="left", distance_from_start=inch(94),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
+    ElectricalDevice(uid="5CV0KTM301", tag="ED-Kitchen-RC15", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-103K", face="left", distance_from_start=inch(72),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="QJP3KBQXYP", tag="ED-Kitchen-RC4", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-103E", face="left", distance_from_start=inch(107),
+                         wall_ref="W-103K", face="left", distance_from_start=inch(24),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="WWSVKMHJSN", tag="ED-Kitchen-RC5", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
@@ -352,7 +357,7 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="4NMWB8FJWY", tag="ED-Ext-RC2", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-WR-GFCI", circuit="CKT-OUTDOOR",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-103E", face="right", distance_from_start=inch(62),
+                         wall_ref="W-103K", face="right", distance_from_start=inch(4),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="8B95M3A85K", tag="ED-Ext-HP-DISC", kind=DeviceKind.DISCONNECT, type_ref="ED-T-DISCONNECT-3R", circuit="CKT-HP",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(36)),

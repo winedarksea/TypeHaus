@@ -92,3 +92,25 @@ def test_every_leader_hangs_from_its_trough_and_lets_go_on_grade(ctx) -> None:
         foot = next(s for s in ctx.model.solids if s.tag == f"{leader.tag}-EXT")
         assert foot.sweep.path[0] == pytest.approx(leader.sweep.path[-1]), leader.tag
         assert foot.z0_m >= grade - 0.001, leader.tag
+
+
+def test_dormer_front_is_closed_from_siding_to_shingles(ctx) -> None:
+    """The apron laps up behind the siding's hem and down the slope; the ZIP covers the sill."""
+    from typehaus.resolve.cladding_trim.roof_line import roofing_top_at
+
+    model = ctx.model
+    host = next(r for r in model.roofs if r.tag == "RF-MAIN")
+    for tag in ("W-DM-F", "W-DM-FE"):
+        wall = model.wall(tag)
+        (apron,) = [s for s in model.solids if s.tag.startswith(f"{tag}-APRON")]
+        siding = next(ly for ly in wall.layers if ly.function == "cladding")
+        assert apron.derived and apron.z1_m > siding.band(wall)[0] + inch(2).meters
+        x, y = min(((p[0], p[1]) for p in apron.body_mesh.positions), key=lambda p: p[1])
+        assert 0.0 < apron.z0_m - roofing_top_at(model, host, (x, y)) < inch(0.25).meters
+        zip_ = next(ly for ly in wall.layers if ly.name == "zip")
+        sill = next(m for m in wall.members if m.child_key == "plate-bevel-sill")
+        assert zip_.band(wall)[0] <= sill.z0_m
+    for tag in ("W-DM-W", "W-DM-E"):  # up each cheek, the steps reach behind the J's hem
+        (steps,) = [s for s in model.solids if s.tag.startswith(f"{tag}-STEP")]
+        (j,) = [s for s in model.solids if s.tag.startswith(f"{tag}-ROOF-LINE")]
+        assert steps.z0_m < j.z0_m and steps.z1_m > j.z1_m

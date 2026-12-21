@@ -10,6 +10,7 @@ split where the roof's slope along it changes (a gable end abutting the wall).
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 from shapely.geometry import Point, Polygon
 
@@ -114,9 +115,21 @@ def resolve_roof_line_trim(model) -> None:
                         section, (x, y, z0 + a * rise + clearance), (*face.n, 0.0), up,
                         (face.d[0] * (b - a), face.d[1] * (b - a), (b - a) * rise),
                         SHEET_24_GA_M)
+                    mesh = _plumb_ends(mesh, face.d, s0, s1, rise)
                     _emit(model, face, profile, key, tag, roof.tag, index, mesh, end - start,
                           stock)
     _resolve_abutment_ends(model)
+
+
+def _plumb_ends(mesh, d, s0: float, s1: float, rise: float):
+    """The run's square cut trimmed plumb: what overshoots a station end slides back along
+    the slope, so a J's nose never passes the corner it dies at."""
+    def trim(p):
+        s = p[0] * d[0] + p[1] * d[1]
+        back = min(max(s, s0), s1) - s
+        return (p[0] + d[0] * back, p[1] + d[1] * back, p[2] + rise * back)
+
+    return replace(mesh, positions=tuple(trim(p) for p in mesh.positions))
 
 
 def _resolve_abutment_ends(model) -> None:
