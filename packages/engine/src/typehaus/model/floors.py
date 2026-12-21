@@ -261,11 +261,12 @@ class FloorOpeningEdgeInterval(HausModel):
 
 @register_element
 class FloorOpeningPocketClosure(Element):
-    """A walled, non-walkable pocket immediately beside a stair floor opening.
+    """An enclosed, non-walkable pocket immediately beside a stair floor opening.
 
     This is evidence for one and only one conclusion: the named interval is enclosed and
     therefore is not an open stair-well side.  Furniture is intentionally absent from the
-    relation; a bookcase may occupy the pocket, but only its actual walls can close it.
+    relation; a bookcase may occupy the pocket, but only walls and guards can close it.
+    A ``guard_refs`` Railing (a 36" guard on this deck) closes a side as a wall does.
     ``source`` records the construction decision a reviewer must be able to find.
     """
 
@@ -274,6 +275,7 @@ class FloorOpeningPocketClosure(Element):
     wall_refs: tuple[str, ...]
     pocket_outline: tuple[Point2D, ...]
     source: str
+    guard_refs: tuple[str, ...] = ()
 
 
 @register_element

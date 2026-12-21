@@ -35,8 +35,9 @@ it, a segment that merely passes overhead at one end reads as being in the room 
 whole length.
 
 **The attic is graded against the roof.** A ``FollowRoof`` room has no flat plane, so its
-ceiling is the roof structure's underside less the lining (:mod:`.routing_sloped`), cut at
-the ridge, and only where that finished ceiling clears R304.3's 5'-0" over the floor. A run
+ceiling is the roof structure's underside less the lining
+(:mod:`~typehaus.resolve.sloped_ceiling`), cut at the ridge,
+and only where that finished ceiling clears R304.3's 5'-0" over the floor. A run
 under a lower rake is not graded but NAMED in an UNKNOWN: with no knee wall the eave is
 still finished room, and only an unmodeled box would hide it — unless the room declares
 ``exposed_services``, whose PASS then names it. A room whose roof cannot be resolved is
@@ -81,7 +82,6 @@ from shapely.geometry import LineString, MultiLineString, Point, Polygon
 from typehaus.checks._authoring import advisory, passed, unknown
 from typehaus.checks.mep.routing import VOID_BUFFER_M
 from typehaus.checks.mep.routing_geometry import M_TO_FT, run_polylines, wall_cover
-from typehaus.checks.mep.routing_sloped import SlopedPlane, sloped_plane
 from typehaus.checks.mep.routing_terminals import (
     casework_bodies,
     casework_cover,
@@ -94,6 +94,7 @@ from typehaus.findings import Finding, Result
 from typehaus.model.enums import EXPOSED_SERVICE_OCCUPANCIES, Occupancy
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.riser_cover import riser_row
+from typehaus.resolve.sloped_ceiling import SlopedPlane, sloped_plane
 
 
 def _soffit_union(ctx: CheckContext, storey: str) -> Any:
@@ -149,7 +150,7 @@ def _segment_rows(a: tuple[float, float], za: float, zb: float, radius: float,
     """``(exposure_ft, intrusion_in)`` for one segment against one ``plane``.
 
     ``plane`` is a height, or the ``(start, end)`` heights of a ceiling that slopes along
-    this segment (:mod:`.routing_sloped`).
+    this segment (:mod:`~typehaus.resolve.sloped_ceiling`).
 
     Lifted out of the grading loop so the plane is an ARGUMENT: a room whose ceiling is
     closed is graded against the ceiling, and a room whose ``exposed_services`` says it is

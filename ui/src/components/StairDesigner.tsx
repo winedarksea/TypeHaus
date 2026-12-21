@@ -41,9 +41,10 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
   const solved = useMemo(() => stair ? previewStair(model, stair, width, runDirection, runReversed, layout, winderCount, landingDepth) : null,
     [model, stair, width, runDirection, runReversed, layout, winderCount, landingDepth]);
   if (!stair || !solved) return null;
+  const spiral = stair.layout === "spiral";
 
   const save = async () => {
-    if (!solved.ok) return;
+    if (!solved.ok || spiral) return;
     const ok = await applyOps([{
       op: "update", type: "Stair", tag: stair.tag,
       fields: { width, run_direction: runDirection, run_reversed: runReversed, layout,
@@ -62,6 +63,7 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
         {stairs.map((item) => <option key={item.tag} value={item.tag}>{item.tag} · {item.storey} → {item.to_storey}</option>)}
       </select>
     </>}
+    {spiral ? <SpiralSummary stair={stair} /> : <>
     <div className="kv" style={{ marginTop: 6 }}>
       <span className="k">Floor-to-floor rise</span><span>{formatFtIn(solved.rise)}</span>
       <span className="k">Opening</span><span>{formatFtIn(solved.run)} × {formatFtIn(solved.openingWidth)}</span>
@@ -109,7 +111,24 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
     <div className="muted" style={{ fontSize: 12, marginTop: 5 }}>
       Rise is derived from storey elevations. Applying re-resolves the stringers and treads in 2D and 3D.
     </div>
+    </>}
   </div>;
+}
+
+// A spiral is a bought kit: its tread count, centre and platform are one SpiralSpec in the
+// plan source, so the straight-flight fields and rules above do not apply to it.
+function SpiralSummary({ stair }: { stair: Stair }) {
+  return <>
+    <div className="kv" style={{ marginTop: 6 }}>
+      <span className="k">Spiral kit</span>
+      <span>{stair.riser_count} risers @ {formatFtIn(stair.riser_height_m)}</span>
+      <span className="k">Clear width</span><span>{formatFtIn(stair.width_m)}</span>
+      <span className="k">Tread at the walkline</span><span>{formatFtIn(stair.going_depth_m)}</span>
+    </div>
+    <div className="muted" style={{ fontSize: 12, marginTop: 5 }}>
+      Edit the kit's SpiralSpec in the plan source. R311.7.10.1 is graded by the engine.
+    </div>
+  </>;
 }
 
 function StairRule({ pass, label }: { pass: boolean; label: string }) {

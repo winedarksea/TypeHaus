@@ -88,6 +88,16 @@ def unknown_product_ref(ctx: CheckContext) -> list[Finding]:
                     element_tags=(entry.tag,), result=Result.FAIL,
                     fix_hint=f"add Product(tag={ref!r}, ...) or correct the reference",
                 ))
+    for stair in ctx.model.stairs:
+        ref = stair.spiral.product_ref if stair.spiral is not None else None
+        if ref is not None and ref not in known:
+            findings.append(Finding(
+                severity=Severity.ERROR, check_id="integrity.unknown_product_ref",
+                message=(f"{stair.tag}'s spiral kit names {ref!r}, which library.products "
+                         "does not define"),
+                element_tags=(stair.tag,), result=Result.FAIL,
+                fix_hint=f"add Product(tag={ref!r}, ...) or correct the reference",
+            ))
     # A product's accepted equals (#113) are references too.
     for product in library.products:
         for ref in product.equals:

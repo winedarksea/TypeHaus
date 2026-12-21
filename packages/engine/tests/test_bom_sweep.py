@@ -759,6 +759,8 @@ def test_the_bom_is_json_and_its_section_keys_are_the_uis_contract(bom):
         # Metal-wall sleeves, boots and mounts off the PenetrationStandard (decision #142).
         "wall_penetrations",
         "column_trim",
+        # A spiral stair bought whole.
+        "stair_kits",
         # Base and door casing by the LF, off the TrimStandard (takeoff/interior_trim.py).
         "interior_trim",
         "glazing_panels", "glazing_trim", "edge_trim", "roofing",

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown, no_rail_wanted
 from typehaus.checks.code.mn_residential.handrail_clearance import (
     serving_handrails,
     top_rail_path,
@@ -80,7 +80,8 @@ def handrail_ends(ctx: CheckContext) -> list[Finding]:
         return [_unknown(cid, "no resolved stairs", (), code)]
     rails = serving_handrails(ctx)
     if not rails:
-        return [_unknown(cid, "no Railing declares a handrail role", (), code)]
+        return [no_rail_wanted(ctx, cid, code)
+                or _unknown(cid, "no Railing declares a handrail role", (), code)]
     out: list[Finding] = []
     for rail in rails:
         start, end = _end_points(rail)
@@ -144,7 +145,8 @@ def handrail_support_spacing(ctx: CheckContext) -> list[Finding]:
         return [_unknown(cid, "no resolved stairs", (), code)]
     rails = serving_handrails(ctx)
     if not rails:
-        return [_unknown(cid, "no Railing declares a handrail role", (), code)]
+        return [no_rail_wanted(ctx, cid, code)
+                or _unknown(cid, "no Railing declares a handrail role", (), code)]
     out: list[Finding] = []
     for rail in rails:
         if rail.mount not in _BRACKET_MOUNTS:

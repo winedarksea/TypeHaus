@@ -35,6 +35,7 @@ from shapely.geometry import Point, Polygon
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.scene import Polyline, SceneBuilder
+from typehaus.emit.draw.spiral_symbol import emit_spiral
 from typehaus.emit.draw.stair_travel import emit_travel, travel_path
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section, plan_cross_section_m
@@ -235,6 +236,8 @@ def _emit_one(b: SceneBuilder, model: ResolvedModel, stair, storey: str, cut_z: 
                 if member.category in _WALKING and member.p0 != member.p1]
     if not surfaces or len(route) < 2:
         return None, []
+    if stair.spiral is not None and (plate := emit_spiral(b, stair, cut_z)) is not None:
+        bands = [*bands, plate]
     occluder = union_all(bands) if bands else None
     cut_any = any(member.z1_m > cut_z for member in surfaces)
     visible = [member for member in surfaces

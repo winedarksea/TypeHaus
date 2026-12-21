@@ -80,13 +80,15 @@ def _member_underside(member: Any, quad: Any) -> float | None:
 
 def headroom_prisms(model: ResolvedModel,
                     headroom_m: float = STAIR_HEADROOM.meters) -> list[HeadroomPrism]:
-    """Every going of every stair as the prism R311.7.2 keeps clear."""
+    """Every going of every stair as the prism R311.7.2 (a spiral: R311.7.10.1) keeps clear."""
     from shapely.geometry import Polygon
 
+    from typehaus.resolve.stairs.spiral_geometry import SPIRAL_HEADROOM_M
     from typehaus.resolve.stairs.walkline import headroom_stations
 
     out: list[HeadroomPrism] = []
     for stair in model.stairs:
+        clear = SPIRAL_HEADROOM_M if stair.spiral is not None else headroom_m
         for key, stations in headroom_stations(stair).items():
             count = len(stations) - 1
             for index, ((a0, b0, z0), (a1, b1, z1)) in enumerate(
@@ -99,7 +101,7 @@ def headroom_prisms(model: ResolvedModel,
                               if (z := _member_underside(member, quad)) is not None]
                 out.append(HeadroomPrism(stair_tag=stair.tag, footprint=quad, walk_z_m=walk,
                                          z0_m=min([walk, *undersides]),
-                                         z1_m=max(z0, z1) + headroom_m, flight=key,
+                                         z1_m=max(z0, z1) + clear, flight=key,
                                          near=(a0, b0), far=(a1, b1), first=index == 0,
                                          last=index == count - 1))
     return out

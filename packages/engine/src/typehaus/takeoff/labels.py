@@ -29,6 +29,7 @@ SECTION_LABELS: dict[str, str] = {
     "wood_surfaces": "Wood surfaces", "countertops": "Countertops",
     "interior_trim": "Base and door casing",
     "shelving": "Purchased shelving", "stair_treads": "Stair treads and landings",
+    "stair_kits": "Spiral stair kits",
     "openings": "Windows and doors", "footing_bedding": "Footing bedding",
     "excavation": "Excavation and backfill",
     "window_wells": "Escape wells and window bucks",
@@ -358,6 +359,8 @@ def _label(section: str, bare: str, row: Mapping[str, Any], labels: LabelIndex) 
         return f"Equipment trapeze {g('item')}"
     if section == "wall_penetrations":
         return f"Metal-wall {g('item')}"
+    if section == "stair_kits":
+        return f"{_fraction_in(g('diameter_in'))} spiral stair kit, {g('treads')} treads"
     if section == "column_trim":
         return f"Column reveal {g('item')}"
     if section == "duct_sealing":

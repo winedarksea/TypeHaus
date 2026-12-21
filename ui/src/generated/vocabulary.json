@@ -330,6 +330,9 @@
     "snow_guard": 12106431,
     "soffit": 14737625,
     "solar": 1713223,
+    "spiral_stair_column": 1315863,
+    "spiral_stair_platform": 1315863,
+    "spiral_stair_rail": 1315863,
     "stair_skirt": 15789542,
     "stair_soffit": 15461350,
     "stair_subdeck": 12094556,
@@ -585,6 +588,9 @@
     "snow_guard": 12106431,
     "soffit": 14737625,
     "solar": 1713223,
+    "spiral_stair_column": 1315863,
+    "spiral_stair_platform": 1315863,
+    "spiral_stair_rail": 1315863,
     "stair_skirt": 15789542,
     "stair_soffit": 15461350,
     "stair_subdeck": 12094556,
@@ -947,6 +953,15 @@
     "soffit": [
       "drywall"
     ],
+    "spiral_stair_column": [
+      "stairs"
+    ],
+    "spiral_stair_platform": [
+      "stairs"
+    ],
+    "spiral_stair_rail": [
+      "stairs"
+    ],
     "sub_slab": [
       "concrete"
     ],
@@ -1125,6 +1140,9 @@
     "slab_platform": "concrete",
     "snow_guard": "roofing",
     "soffit": "drywall",
+    "spiral_stair_column": "stairs",
+    "spiral_stair_platform": "stairs",
+    "spiral_stair_rail": "stairs",
     "sub_slab": "earth",
     "sump": "drainage",
     "terminal_neck": "mechanical",

@@ -148,6 +148,10 @@ def _closures_at(ctx: CheckContext, surface: float) -> list[list[tuple[float, fl
     return [points for points in out if points]
 
 
+#: A platform laps this far past its plate to reach the well edge it is bolted to.
+_PLATFORM_LAP_M = inch(2).meters
+
+
 def _stair_throat_quads(ctx: CheckContext, surface: float) -> list:
     """The plan quads where a flight arrives at (or leaves through) ``surface``.
 
@@ -159,6 +163,13 @@ def _stair_throat_quads(ctx: CheckContext, surface: float) -> list:
 
     quads = []
     for stair in ctx.model.stairs:
+        spiral = getattr(stair, "spiral", None)
+        if spiral is not None:
+            # A kit's platform is its way in; its other sides are the spiral rule's.
+            if abs(spiral.platform_z1_m - surface) <= _GUARD_THROAT_Z_WINDOW_M:
+                quads.append(_ShapelyPolygon(spiral.platform).buffer(
+                    _PLATFORM_LAP_M, join_style=2))
+            continue
         throat = []
         for stations in _flight_stations(stair).values():
             pairs = list(zip(stations, stations[1:], strict=False))

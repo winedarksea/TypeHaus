@@ -16,7 +16,7 @@ import math
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown, spiral_na
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable, passed
 from typehaus.resolve.railings.parts import RAILING_CATEGORY
@@ -61,6 +61,9 @@ def stair_arrival_floor(ctx: CheckContext) -> list[Finding]:
         return [_unknown(cid, "no resolved stairs", (), code)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
+        if getattr(stair, "spiral", None) is not None:
+            out.append(spiral_na(cid, stair, code))
+            continue
         route = stair_walk_stations(stair)
         if len(route) < 2:
             out.append(not_applicable(cid, f"{stair.tag} resolves fewer than two walking "
@@ -152,6 +155,9 @@ def stair_head_landing(ctx: CheckContext) -> list[Finding]:
         return [_unknown(cid, "no resolved stairs", (), code)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
+        if getattr(stair, "spiral", None) is not None:
+            out.append(spiral_na(cid, stair, code))
+            continue
         tags = (stair.tag,)
         route = stair_walk_stations(stair)
         if not getattr(ctx.plan.by_tag(stair.tag), "floor_opening", None) or len(route) < 2:
@@ -248,6 +254,9 @@ def door_at_stair_head(ctx: CheckContext) -> list[Finding]:
         return [_unknown(cid, "no resolved stairs", (), code)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
+        if getattr(stair, "spiral", None) is not None:
+            out.append(spiral_na(cid, stair, code))
+            continue
         tags = (stair.tag,)
         route = stair_walk_stations(stair)
         if getattr(ctx.plan.by_tag(stair.tag), "floor_opening", None) or len(route) < 2:

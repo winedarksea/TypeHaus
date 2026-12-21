@@ -1,4 +1,4 @@
-"""The ceiling plane of a ``FollowRoof`` room, for ``mep.run_in_finished_volume``.
+"""The ceiling plane of a ``FollowRoof`` room, for run and headroom checks.
 
 A room whose ceiling follows its roof has no flat plane; its finished ceiling is the roof
 structure's underside less the lining hung on it. A gable folds at the ridge, so a segment

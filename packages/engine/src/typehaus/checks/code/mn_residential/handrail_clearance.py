@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown, no_rail_wanted
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.structure import Railing
@@ -76,7 +76,8 @@ def _grade(ctx: CheckContext, cid: str, code: str, *, clearance: bool) -> list[F
         return [_unknown(cid, "no resolved stairs", (), code)]
     rails = serving_handrails(ctx)
     if not rails:
-        return [_unknown(cid, "no Railing declares a handrail role", (), code)]
+        return [no_rail_wanted(ctx, cid, code)
+                or _unknown(cid, "no Railing declares a handrail role", (), code)]
     out: list[Finding] = []
     for rail in rails:
         tags = (rail.tag, rail.serves_stair)

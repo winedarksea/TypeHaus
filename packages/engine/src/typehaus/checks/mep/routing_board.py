@@ -83,9 +83,9 @@ def _parts(piece: Any) -> list:
 def board_rows(ctx: Any, runs: list, vertical_radii: dict[str, float],
                min_exposure_ft: float) -> dict[tuple[str, str], tuple[float, float, str]]:
     """``{(run, room): (length ft, depth into a board in, that board's description)}``."""
-    from typehaus.checks.mep.routing_sloped import sloped_plane
     from typehaus.resolve.riser_cover import soffit_cover
     from typehaus.resolve.roof_geometry import roof_slope_factor
+    from typehaus.resolve.sloped_ceiling import sloped_plane
 
     boards = []  # (ceiling, outline, plane or None, band)
     for ceiling in ctx.model.ceilings:

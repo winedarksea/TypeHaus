@@ -226,6 +226,8 @@ SECTION_CODES: dict[str, CostCode] = {
     "interior_trim": CostCode("4100", "06 20 00", "carpentry"),
     # 06 43 00 Wood Stairs and Railings: the stair installer sets the treads.
     "stair_treads": CostCode("2700", "06 43 00", "stairs"),
+    # A spiral stair bought and set whole.
+    "stair_kits": CostCode("2700", "05 71 13", "stairs"),
     "openings": CostCode("2400", "08 00 00", "openings"),
     # Metal-wall sleeves, boots, inlets, blocks and strut (#142): the siding crew's kit.
     "wall_penetrations": CostCode("2100", "07 46 00", "siding"),

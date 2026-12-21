@@ -132,6 +132,9 @@ def flight_stations(stair) -> dict[str, list[tuple[tuple[float, float],
                          if key.startswith("tread") and stations), key=lambda s: s[2], default=None)
         if departing is not None:
             flights["winder"].append(departing)
+        spiral = getattr(stair, "spiral", None)
+        if spiral is not None:  # the platform's edge is the arrival nosing
+            flights["winder"].append((*spiral.arrival_line(), stair.arrival_elevation_m))
     return flights
 
 

@@ -305,9 +305,11 @@ def _spacing_in(roof, rafters) -> float:
     at, not the one someone may or may not have authored.
     """
     from typehaus.model.enums import StructuralRole  # noqa: F401 — parity with siblings
+    from typehaus.resolve.framing.roof_lines import EXTRA_RAFTER_KEY
 
     axis = 0 if roof.ridge_direction == "x" else 1
-    seats = sorted({round(member.p0[axis], 4) for member in rafters})
+    seats = sorted({round(member.p0[axis], 4) for member in rafters
+                    if not getattr(member, "child_key", "").startswith(EXTRA_RAFTER_KEY)})
     if len(seats) < 2:
         return 16.0
     gaps = [b - a for a, b in zip(seats[:-1], seats[1:], strict=True) if b - a > 1e-6]

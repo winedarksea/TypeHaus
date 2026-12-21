@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.checks.code.mn_residential.stairs import stair_end_risers, stair_geometry
+from typehaus.checks.code.mn_residential.stair_end_risers import stair_end_risers
+from typehaus.checks.code.mn_residential.stairs import stair_geometry
 from typehaus.checks.structural.stairs import stair_riser_uniformity
 from typehaus.findings import Result
 from typehaus.quantities import inch

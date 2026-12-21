@@ -246,6 +246,12 @@ or for exhaustive local verification.
   A ceiling mount over an open well with no room ceiling hangs from the stair board above it
   (`resolve/placeables.py`), past the lid of the stair it names in `serves_stair`; a recessed can
   there clears that stair's framing (`electrical.ceiling_can_framing`).
+- **A spiral stair is a bought kit off one `SpiralSpec`** (decision #176, `Stair.layout="spiral"`):
+  checks measure `ResolvedStair.spiral` (`resolve/stairs/spiral_geometry.py`), never its solids
+  (`spiral_solids(stair)`, `spiral_stair_*`). Graded by `code.R311_7_10_1_spiral_stair` (headroom
+  plumb from the nosing line, 6'-6", its own platform included) and
+  `structural.spiral_column_bearing`; the straight-flight rules are N/A. Billed whole in
+  `[stair_kits]`.
 - **A pour slab stops at what it is cast against; a rim band has one wall** (decision #107):
   `resolve/slab_clip.py` cuts flush footings and through-walls out of the slab; read the slab
   as a floor through `floor_plan`. A wall dropping to a foundation owns its band outright.

@@ -1,0 +1,116 @@
+# 60" spiral stair, level 2 to the attic: hand-worked basis
+
+**House:** catlin
+**Structure:** the proposed spiral in place of ST-S2A, its platform and its column
+**Written:** 2026-12-21, by hand from the maker's sheets and the framed ceiling, not from the
+engine's output.
+**Oracle for:** `checks/code/mn_residential/spiral_stair.py` and
+`checks/structural/spiral_column.py`; reproduced by `tests/test_spiral_stair.py`.
+**Companions:** `notes/stair_riser_basis.md` and `notes/stair_stringer_basis.md` cover the
+straight and U flights.
+**What is asked of the reviewer:** agree with the headroom method in section 3. The code states
+the height and not how to measure it.
+
+> ⚠ Two layouts are worked here. The owner has not chosen between them. The first does not pass.
+
+---
+
+## 1. Inputs
+
+All inches. Plan angles are counter-clockwise from east.
+
+| term | value |
+|---|---|
+| Finished floors | level 2 at 121.5, attic at 241.5; rise 120 |
+| Kit | 60 diameter, 3.5 column, 30° treads 2 thick, 1.5 round rail |
+| Published clear path | 26 |
+| Platform | 31 x 31 x 2, one corner on the column's centre, filling the northwest quarter |
+| Turn | clockwise going up; the last tread ends at the platform's south edge (180°) |
+| Study ceiling above the attic floor | H(x) = 216.04 − x/2 |
+| North wall's finish face | y = 105.75; column centre y = 74 |
+
+Layout A: 13 treads, 14 risers, centre x = 278. Layout B: 12 treads, 13 risers, centre x = 277,
+with a fixed box over the platform's strip x 275 to 277.
+
+## 2. Size (R311.7.10.1)
+
+| term | working | value | limit |
+|---|---|---|---|
+| Riser, A | 120 / 14 | 8.571 | 9.5 max |
+| Riser, B | 120 / 13 | 9.231 | 9.5 max |
+| Walkline radius | 3.5/2 + 12 | 13.75 | 24.5 max |
+| Tread depth, chord | 2 × 13.75 × sin 15° | 7.12 | 6.75 min |
+| Tread depth, square to the nosing | 13.75 × sin 30° | 6.875 | 6.75 min |
+| Clear width as drawn | 30 − 1.5 − 1.75 | 26.75 | 26 min |
+| Rail to the north wall | 105.75 − 74 − 30 | 1.75 | 1.5 min (R311.7.8.3) |
+
+The hub's outside diameter is not published. A larger hub adds tread depth and takes clear width.
+
+## 3. Headroom, 78 minimum
+
+Method: plumb from the sloped line through the nosings, as R311.7.2 measures.
+
+**Under the platform.** A clockwise climb arrives at 180°. The platform's east edge is at 90°,
+which the climber last crossed 270° earlier: 270 / 30 = 9 risers below the attic floor. That edge
+stands over the ninth nosing, so the headroom is 9 risers less the 2" plate.
+
+| layout | working | value | result |
+|---|---|---|---|
+| A | 9 × 8.571 − 2 | 75.14 | **fails by 2.86** |
+| B | 9 × 9.231 − 2 | 81.08 | passes by 3.08 |
+
+**Over the platform.** The ceiling falls to the east, so the east limit of the walking surface
+governs. The box takes the plate's strip off that surface, but the last nosing still starts at the
+column's west face, on the platform's south edge.
+
+| place | working | value | result |
+|---|---|---|---|
+| A, east edge, x = 278 | 216.04 − 139 | 77.04 | **fails by 0.96** |
+| A, column's west face, x = 276.25 | 216.04 − 138.125 | 77.92 | fails by 0.08 |
+| B, no box, x = 277 | 216.04 − 138.5 | 77.54 | **fails by 0.46** |
+| B, at the box, x = 275 | 216.04 − 137.5 | 78.54 | passes by 0.54 |
+| B, column's west face, x = 275.25 | 216.04 − 137.625 | 78.42 | passes by 0.42, governs |
+
+**Over the other treads.** The first nosing below the platform is at 210°. Its inner end is
+1.75 × cos 30° = 1.52 west of the centre. The headroom there is H plus one riser: A 77.80 + 8.57 =
+86.37; B 78.30 + 9.23 = 87.53. The treads further down gain a riser faster than the ceiling falls.
+
+## 4. The column on the floor
+
+| term | working | value |
+|---|---|---|
+| Treads, one full circle | π × 2.5² | 19.6 sf |
+| Platform | 31 × 31 / 144 | 6.7 sf |
+| Live load, 40 psf on all of it | 26.3 × 40 | 1,052 lb |
+| Kit weight | a reseller's figure for a 60" kit | 528 lb |
+| **P on the column** | the platform's own lags to the deck are ignored | **1,580 lb** |
+
+Take a new joist line at y = 74, two plies of TJI 230 11 7/8, spanning its full 213.4 length
+(longer than the real clear span). P stands 60.2 from the west end. The line also carries 50 psf
+over 8 of floor, 33.3 plf.
+
+| term | working | value | allowable, 2 plies | ratio |
+|---|---|---|---|---|
+| West reaction | 1,580 × 153.2/213.4 + 33.3 × 17.78/2 | 1,430 lb | 2 × 1,655 = 3,310 | 0.43 |
+| Moment at P | 1,134 × 5.02 + 33.3 × 5.02 × 12.77/2 | 6,760 ft-lb | 2 × 4,215 = 8,430 | **0.80** |
+| Deflection from P | Pa²b²/(3EIL), EI = 2 × 347e6 | 0.30 | L/360 = 0.59 | 0.51 |
+
+Bending of the pack governs. One ply fails (1.60). The plate must bear over both plies with solid
+squash blocks beside the webs, and the pack must be blocked to the joists at y = 64 and y = 80.
+
+## 5. What is NOT graded here
+
+- The kit's own steel, its lags, its baluster strength and its guard loads: the maker's.
+- The base plate's size and hole pattern, which are not published.
+- The walls and beams that carry the joist line's ends.
+- The header over the opening and the platform's lags to it.
+- Today's duct soffit and ducts under the study floor, which cut the stair's headroom and must move.
+- The hoist and its rafter.
+
+## Sources
+
+- IRC 2018 R311.7.2, R311.7.8.3, R311.7.10.1, as adopted by Minn. R. ch. 1309
+- Mylen Reroute 60" planning guide (tread angle, platform, clear path); Condor 42"/60"
+  installation instructions (spacers, lags, rise range 110.5 to 123.5 for 12 treads)
+- Weyerhaeuser TJ-4000 (July 2025) p.6 and ICC-ES ESR-1153 Table 3: TJI 230 11 7/8, 4,215 ft-lb,
+  1,655 lb, EI 347 × 10⁶ lb-in²

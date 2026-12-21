@@ -62,7 +62,8 @@ def stair_rows(model: ResolvedModel, materials: Mapping[str, object],
             row["location"] = "stairhead"
             landing_rows.append(row)
         for member in stair.members:
-            if member.category not in ("tread", "winder", "landing", "riser"):
+            if member.supplied_by or member.category not in (
+                    "tread", "winder", "landing", "riser"):
                 continue
             if member.category == "riser" and (riser_ref is None
                                                or member.material != riser_ref):

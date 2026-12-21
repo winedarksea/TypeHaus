@@ -97,6 +97,7 @@ ESTIMATE_PLANS = (
     # Net LF: trim is ordered and installed by the foot; the cut loss sits in the rate.
     ("interior_trim", "interior_trim", "item", "length_ft", "LF"),
     ("stair_treads", "stair_treads", "material", "pieces", "ea"),
+    ("stair_kits", "stair_kits", "product", "count", "ea"),
     ("openings", "openings", "type", "count", "ea"),
     ("footing_bedding", "footing_bedding", "aggregate", "volume_cubic_yards", "cy"),
     # One section over two units, as light_run_materials: the fabric row is SF.

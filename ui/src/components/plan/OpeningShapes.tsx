@@ -271,8 +271,8 @@ export const StairShape = memo(function StairShape({ stair, project, selected, h
       const [x0, y0] = project(a); const [x1, y1] = project(b);
       return <line key={member.key} x1={x0} y1={y0} x2={x1} y2={y1} stroke={stroke} strokeWidth={1} />;
     })}
-    <line x1={arrowStartX} y1={arrowStartY} x2={arrowEndX} y2={arrowEndY} stroke={stroke}
-      strokeWidth={1.5} markerEnd="url(#stair-arrow)" />
+    {stair.layout !== "spiral" && <line x1={arrowStartX} y1={arrowStartY} x2={arrowEndX} y2={arrowEndY} stroke={stroke}
+      strokeWidth={1.5} markerEnd="url(#stair-arrow)" />}
     {(labelMode === "all" || selected || (labelMode === "hover" && hovered)) &&
     <PlanLabel>
       <text x={labelX} y={labelY - 5} textAnchor="middle" fontSize={10} fill={stroke}

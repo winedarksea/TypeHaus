@@ -162,6 +162,7 @@ SHAPES: dict[str, Shape] = {
     "countertops": Shape("Countertops", None, "SF"),
     "interior_trim": Shape("Base and door casing, by the LF", None, "LF"),
     "stair_treads": Shape("Treads, winders and landings, by the piece", _tread, "pcs"),
+    "stair_kits": Shape("Spiral stair kit, bought whole and set"),
     "railings": Shape("Guards and handrails", _railing, "LF"),
     "allowances": Shape("Owner allowances"),
     "timber": Shape("Timber", _solid),
@@ -227,7 +228,7 @@ RECIPES: dict[str, Recipe] = {
                       ("S-100", "S-101", "S-102", "S-103", "A-301", "A-401")),
     "stairs": Recipe("Stairs and guards", "Stringers, treads, risers and newels, and every "
                      "guard and handrail. Owner-milled treads are install only.",
-                     ("stair_treads", "framing", "railings", "solids"),
+                     ("stair_treads", "stair_kits", "framing", "railings", "solids"),
                      ("A-301", "A-401")),
     "roofing": Recipe("Roofing", "Standing seam, underlayment, drip and ridge, and the snow "
                       "retention and clamps fastened into the skin.",

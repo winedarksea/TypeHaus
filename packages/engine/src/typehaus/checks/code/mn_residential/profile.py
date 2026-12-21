@@ -225,9 +225,10 @@ MN_2020 = JurisdictionProfile(
                         # short. Measured nosing to nosing, landings and floors included.
                         "code.R311_7_5_2_tread_depth",
                         "code.R311_7_5_2_1_winder_treads",
+                        "code.R311_7_10_1_spiral_stair",
                         "structural.stair_riser_uniformity"),
                        ("IRC R311.7", "IRC R311.7.5.1", "IRC R311.7.5.2",
-                        "IRC R311.7.5.3")),
+                        "IRC R311.7.5.3", "IRC R311.7.10.1")),
         PermitItemSpec("Guards at stair-well openings", ("code.R312_1_guard",),
                        ("IRC R312.1",)),
         # The well rule above grades the *opening's* four edges against the deck that hosts

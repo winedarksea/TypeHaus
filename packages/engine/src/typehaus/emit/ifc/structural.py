@@ -365,6 +365,8 @@ def _emit_stair(f: Any, body: Any, stair: Any, storeys: dict[str, Any], project_
                 lod: str) -> None:
     element = ll.create_entity(f, "IfcStair", name=stair.tag)
     element.GlobalId = derive_guid(project_uuid, stair.uid)
+    if stair.spiral is not None:
+        element.PredefinedType = "SPIRAL_STAIR"
     ll.ensure_pset(f, element, PSET_SOURCE, {"uid": stair.uid, "tag": stair.tag})
     ll.assign_container(f, element, storeys[stair.storey])
     if lod != "framed":

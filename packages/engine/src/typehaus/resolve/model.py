@@ -47,6 +47,7 @@ if TYPE_CHECKING:
     from typehaus.resolve.jamb_fill import ResolvedJambFill
     from typehaus.resolve.open_web import OpenWebShape
     from typehaus.resolve.slab_dish import DishSurface
+    from typehaus.resolve.stairs.spiral_geometry import ResolvedSpiral
     from typehaus.resolve.stairs.winder_geometry import WinderLayout
 
 # A polygon ring: list of (x, y) in meters. Layer polygons are simple rings.
@@ -926,6 +927,7 @@ class ResolvedStair:
     finish_parts: tuple[StairFinishPart, ...] = ()
     winder_turn: WinderLayout | None = None
     undersides: tuple[StairUnderside, ...] = ()
+    spiral: ResolvedSpiral | None = None  # set exactly when ``layout == "spiral"``
 
 
 @dataclass(frozen=True)
@@ -1047,7 +1049,7 @@ class ResolvedFloor:
 
 @dataclass(frozen=True)
 class ResolvedFloorOpeningPocketClosure:
-    """A validated, wall-only stair-opening pocket closure.
+    """A validated stair-opening pocket closure: walls, and guards on the deck.
 
     Kept separate from ``ResolvedFloor`` because one deck can hold several independent
     stair wells.  The only consumer is R312 stair-well edge coverage.
@@ -1063,6 +1065,7 @@ class ResolvedFloorOpeningPocketClosure:
     wall_refs: tuple[str, ...]
     pocket_outline: Ring
     source: str
+    guard_refs: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

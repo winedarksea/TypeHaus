@@ -20,6 +20,11 @@ from typehaus.checks.code.mn_residential.edge_coverage import (
     _stair_throat_quads,
     _uncovered_runs,
 )
+from typehaus.checks.code.mn_residential.inner_decks import (
+    carried_intervals,
+    decks_inside,
+    inner_edges,
+)
 from typehaus.checks.guard_lines import guard_lines
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -55,6 +60,8 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
     edge under 36" fails on height rather than counting as coverage, and a house with
     no stair wells reports UNKNOWN — never PASS by absence.
     """
+    from shapely.geometry import Polygon
+
     from typehaus.model.floors import FloorOpening, FloorOpeningPurpose, FloorSystem
     from typehaus.resolve.floor_opening_pockets import pocket_closure_intervals
     from typehaus.resolve.floor_openings import _rectangular_opening_box, _subtract_interval
@@ -95,6 +102,8 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
                     for r in all_railings
                     if abs(r.base_elevation.meters - surface) < _GUARD_BASE_TOL_M]
         stair_quads = _stair_throat_quads(ctx, surface)
+        well = Polygon([(minx, miny), (maxx, miny), (maxx, maxy), (minx, maxy)])
+        inner = decks_inside(ctx.model, fs.tag, well, surface)
 
         edges = (("west", 0, minx, miny, maxy), ("east", 0, maxx, miny, maxy),
                  ("south", 1, miny, minx, maxx), ("north", 1, maxy, minx, maxx))
@@ -116,6 +125,8 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
                     ctx.model, opening.tag, name, abs(along1 - along0)):
                 runs = _subtract_interval(runs, start, end)
                 used.add(tag)
+            for start, end in carried_intervals(inner, well, p0, p1):
+                runs = _subtract_interval(runs, start, end)
             short_guards.extend(short)
             guarding_tags |= used
             # Stations are metres from ``p0``; the edges are authored low-to-high along
@@ -129,6 +140,15 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
                     continue
                 gaps.append(f"{name} edge {lo / .3048:.2f}'..{hi / .3048:.2f}' "
                             f"({(hi - lo) / .3048:.2f}')")
+        for tag, q0, q1 in inner_edges(inner, well):
+            runs, short, used = _uncovered_runs(
+                q0, q1, closures, railings, stair_quads, gap_tol_m=_GUARD_GAP_TOL_M,
+                plane_tol_m=_GUARD_PLANE_TOL_M, wall_face_tol_m=_GUARD_WALL_FACE_TOL_M)
+            short_guards.extend(short)
+            guarding_tags |= used
+            gaps += [f"{tag}'s edge from ({q0[0] / .3048:.2f}', {q0[1] / .3048:.2f}') "
+                     f"({(hi - lo) / .3048:.2f}')" for lo, hi in runs
+                     if not _roof_closed_run(ctx, q0, q1, surface)]
         if gaps:
             out.append(_fail(cid, f"{opening.tag}: open side(s) with no guard, wall or "
                              f"stair entry — {'; '.join(gaps)}",

@@ -1,7 +1,8 @@
 """Stair validation + layout dispatch — the package's public entry point.
 
 ``_resolve_stair`` checks every authored reference and the geometry budget, then hands
-member generation to the layout module (straight / u_split / winder) and runs the
+member generation to the layout module (straight / u_split / winder; a spiral
+kit resolves whole in :mod:`.spiral`) and runs the
 structural guard passes from :mod:`typehaus.resolve.stairs.bearing`.
 """
 
@@ -28,7 +29,6 @@ from typehaus.resolve.stairs.common import (
     _MIN_TREAD_M,
     _WELL_PARTITION_THICKNESS_M,
     _landing_deck,
-    _millwork_standard,
     _tread_thickness,
 )
 from typehaus.resolve.stairs.finish import (
@@ -40,7 +40,14 @@ from typehaus.resolve.stairs.finish import (
     stairhead_nosing_part,
 )
 from typehaus.resolve.stairs.foot import foot_elevation
+from typehaus.resolve.stairs.materials import (
+    _finish_materials,
+    _head_nosing_material,
+    _in_stair_material,
+    _same_riser,
+)
 from typehaus.resolve.stairs.skirt import plan_skirts, skirt_members
+from typehaus.resolve.stairs.spiral import resolve_spiral_stair
 from typehaus.resolve.stairs.straight import _straight_stair_members
 from typehaus.resolve.stairs.stringer_cuts import cut_stringer_profiles
 from typehaus.resolve.stairs.u_split import _u_split_landing_members
@@ -148,6 +155,8 @@ def _resolve_stair(
         if len(outline) < 3:
             return None, [_error("integrity.stair_opening", f"stair {stair.tag} opening has "
                                  "no usable outline", stair.tag)]
+        if stair.layout == "spiral":
+            return resolve_spiral_stair(stair, opening, z0, z_top)
         xs, ys = [point[0] for point in outline], [point[1] for point in outline]
         along_x = stair.run_direction == "x"
         width = (max(ys) - min(ys)) if along_x else (max(xs) - min(xs))
@@ -161,6 +170,9 @@ def _resolve_stair(
                             "right_angle_winder"}:
         return None, [_error("integrity.stair_layout", f"stair {stair.tag} has unknown layout "
                              f"{stair.layout!r}", stair.tag)]
+    if stair.spiral is not None:
+        return None, [_error("integrity.stair_layout", f"stair {stair.tag} carries a "
+                             "SpiralSpec, so its layout must be spiral", stair.tag)]
     if stair.layout == "right_angle_winder":
         if stair.turn_direction not in {"left", "right"}:
             return None, [_error("integrity.stair_turn", f"stair {stair.tag} needs a left or "
@@ -326,75 +338,6 @@ def _resolve_stair(
                                       if winder_layout is not None else None)), skirt_findings
 
 
-def _same_riser(face, lip) -> bool:
-    """A riser's covering and a lip over it share their plan edge."""
-    from shapely.geometry import Polygon
-
-    return Polygon(face.outline).distance(Polygon(lip.outline)) < 1e-4
-
-
-def _head_nosing_material(model: ResolvedModel, stair: Stair) -> str | None:
-    """The authored stairhead nosing, else the house tread stock for a flight it scopes."""
-    if stair.head_nosing_material is not None:
-        return stair.head_nosing_material
-    standard = _millwork_standard(model)
-    if standard is not None and stair.tag in standard.tread_stairs:
-        return standard.tread_material_ref
-    return None
-
-
-def _finish_materials(model: ResolvedModel,
-                      stair: Stair) -> tuple[str | None, str | None, str | None]:
-    """``(tread, landing, riser)`` finish refs: the flight's own ``tread_material``, else the house
-    ``MillworkStandard`` that scopes it — so the treads the viewer textures are the ones
-    ``haus millwork`` cuts, declared once."""
-    standard = _millwork_standard(model)
-    tread = stair.tread_material
-    scoped = standard is not None and stair.tag in standard.tread_stairs
-    if tread is None and scoped:
-        tread = standard.tread_material_ref
-    riser = stair.riser_material
-    if riser is None and scoped:
-        riser = standard.riser_material_ref
-    deck = standard.landing_deck if standard is not None else None
-    # A declared landing deck is a floor-board field; its nosing is a millwork detail.
-    landing = (deck.field_material_ref if deck is not None and stair.tag in deck.stair_refs
-               else tread)
-    return tread, landing, riser
-
-
-def _in_stair_material(stair: Stair, members: tuple[FramedMember, ...],
-                       finish: tuple[str | None, str | None, str | None] = (None, None, None),
-                       ) -> tuple[FramedMember, ...]:
-    """Stamp the flight's materials onto every member it generated.
-
-    Applied here, once, rather than threaded through twenty ``FramedMember`` constructions
-    across ``straight`` / ``u_split`` / ``winder`` / ``bearing``: the material is a property
-    of the flight, not of any one stringer, and a member the *bearing* pass posts down under
-    a PT flight is PT for the same reason its stringers are. A generator that has already
-    named a material for a member keeps it — nothing here overrides a more specific answer.
-    Walking surfaces and risers take ``finish`` (tread, landing, riser) where declared.
-    """
-    tread, landing, riser = finish
-    if (stair.material is None and stair.stringer_material is None and tread is None
-            and landing is None and riser is None):
-        return members
-
-    def material(member: FramedMember) -> str | None:
-        if member.category in ("tread", "winder"):
-            return tread or stair.material
-        if member.category == "landing":
-            return landing or stair.material
-        if member.category == "stringer":
-            return stair.stringer_material or stair.material
-        if member.category == "riser":
-            return riser or stair.material
-        return stair.material
-
-    return tuple(member if member.material is not None
-                 else replace(member, material=material(member)) for member in members)
-
-
 def _flight_footprint(stair: Stair, going_m: float, risers: int) -> list[tuple[float, float]]:
     """The plan rectangle a flight with no floor opening occupies.
 
@@ -456,6 +399,8 @@ def _stair_members(stair: Stair, minx: float, miny: float, z0: float, risers: in
         return _u_split_landing_members(stair, minx, miny, z0, risers, riser, going,
                                         tread_depth, nosing,
                                         landing_depth_m, head_z, finish_m, lined_head)
+    if stair.layout != "straight":
+        raise ValueError(f"no member generator for stair layout {stair.layout!r}")
     return _straight_stair_members(stair, minx, miny, z0, risers, riser, going,
                                   tread_depth, nosing)
 

@@ -46,6 +46,7 @@ from typehaus.resolve.slab_kind import CATEGORY_FOR_KIND, slab_kind
 from typehaus.resolve.slab_layers import split_top_finish
 from typehaus.resolve.soffits import fit_soffit_outline
 from typehaus.resolve.stairs import _resolve_stair
+from typehaus.resolve.stairs.spiral_solids import spiral_solids
 from typehaus.resolve.sweep import rect_profile
 
 
@@ -206,6 +207,7 @@ def resolve_envelope_geometry(model: ResolvedModel) -> list[Finding]:
                 findings.extend(stair_findings)
                 if stair is not None:
                     model.stairs.append(stair)
+                    model.solids.extend(spiral_solids(stair, element.material))
     # Second pass: FootingBedding resolves against footing solids, so every storey's
     # footings must already be in model.solids regardless of authoring order.
     for storey in plan.storeys:

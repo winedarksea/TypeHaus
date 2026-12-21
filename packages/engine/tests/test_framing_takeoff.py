@@ -299,6 +299,8 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
                         "window_wells",
                         # A round column's reveal bead and bed (Post.top).
                         "column_trim",
+                        # A spiral stair bought whole.
+                        "stair_kits",
                         # The species-wood rollup (hardwood pass).
                         "wood_surfaces",
                         # Edge trim by the lineal foot: the fascia/soffit/flashing family,
@@ -324,7 +326,7 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
     # sections in the contract because a house that does use them still needs the order line.
     empty = {name for name, section in bom.items() if not section}
     assert empty <= {"freeze_protection", "glazing_panels", "glazing_trim", "roofing",
-                     "shelving", "window_wells"}, \
+                     "shelving", "stair_kits", "window_wells"}, \
         f"BOM section(s) came back empty: {sorted(empty)}"
     # The framing section still reconciles 1:1 with the resolved members, less the panel
     # members that bill by the sheet in `sheet_goods` instead — and less the stair treads

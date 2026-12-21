@@ -27,7 +27,8 @@ KIND_POLICY: dict[str, Treatment] = {
     # The building's body.
     **dict.fromkeys(("wall", "slab", "floor", "ceiling", "roof", "stair", "soffit", "fascia",
                      "column", "beam", "countertop", "slab_band", "slab_platform",
-                     "slab_deck", "slab_finish", "pad"), _B),
+                     "slab_deck", "slab_finish", "pad", "spiral_stair_column",
+                     "spiral_stair_platform"), _B),
     # Fixed things in the house.
     **dict.fromkeys(("fixture", "appliance", "casework", "equipment", "luminaire_surface",
                      "trellis"), _D),
@@ -71,12 +72,13 @@ KIND_POLICY: dict[str, Treatment] = {
                      "seam_clamp", "snow_guard", "movement_joint", "sealant_joint", "thermal_break",
                      "insulation", "tub_batt", "tub_insulation_return", "tub_mortar_bed",
                      "fireblock", "opening", "attic_access", "attic_access_block"), _X),
-    **dict.fromkeys(("solar_panel", "railing", "railing_infill"), _X),
+    **dict.fromkeys(("solar_panel", "railing", "railing_infill", "spiral_stair_rail"), _X),
     "furniture": Treatment.LOOSE,
 }
 
 #: What ``--include KIND`` makes of a dropped kind.
 INCLUDED_AS: dict[str, Treatment] = {"site": _B, "railing": _T, "railing_infill": _T,
+                                     "spiral_stair_rail": _T,
                                      "solar_panel": _D}
 
 

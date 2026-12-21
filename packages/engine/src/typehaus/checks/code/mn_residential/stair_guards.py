@@ -37,6 +37,7 @@ from typehaus.checks.code.mn_residential._common import (
     _na,
     _pass,
     _unknown,
+    spiral_na,
 )
 from typehaus.checks.code.mn_residential._stair_partition import (
     closure_top,
@@ -140,6 +141,9 @@ def stair_open_side_guard(ctx: CheckContext) -> list[Finding]:
               if floor.members and floor.deck_outline and len(floor.deck_outline) >= 3]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
+        if getattr(stair, "spiral", None) is not None:
+            out.append(spiral_na(cid, stair, code))
+            continue
         # A floor opening can be wider than the stair. An empty strip beside the flight
         # must not become exempt merely because both outboard probes fit inside that hole.
         shaft = union_all([Polygon(member_footprint(member)[0]) for member in stair.members
@@ -400,6 +404,9 @@ def wall_top_landing_width(ctx: CheckContext) -> list[Finding]:
                  if in_slab_family(solid.category) and len(solid.outline) >= 3]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
+        if getattr(stair, "spiral", None) is not None:
+            out.append(spiral_na(cid, stair, code))
+            continue
         arrival = _arrival_of(stair)
         if arrival is None:
             continue

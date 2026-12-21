@@ -50,6 +50,7 @@ def _wear_members(model: ResolvedModel):
             continue
         for member in stair.members:
             if (member.category in (*_TREAD_CATEGORIES, _LANDING_CATEGORY, _RISER_CATEGORY)
+                    and not member.supplied_by
                     and member.material is not None and member.material != authored.material):
                 yield stair, member
 

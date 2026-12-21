@@ -366,7 +366,7 @@ def test_no_run_lies_in_a_ceiling_board(catlin_model) -> None:
 def test_a_run_in_a_sloped_lining_is_graded(catlin_model, catlin_plan) -> None:
     """A ``FollowRoof`` lining is graded in its face's frame: a vent sunk 5/16" into
     RM-A-STUBATH's 5/8" ``gwb-mr`` under the rake fails on the board."""
-    from typehaus.checks.mep.routing_sloped import sloped_plane
+    from typehaus.resolve.sloped_ceiling import sloped_plane
     from typehaus.model import ft, inch
 
     ceiling = next(c for c in catlin_model.ceilings if c.room_ref == "RM-A-STUBATH")

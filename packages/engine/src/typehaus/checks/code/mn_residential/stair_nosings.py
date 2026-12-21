@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown, spiral_na
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable
 from typehaus.quantities import inch
@@ -97,6 +97,9 @@ def tread_depth(ctx: CheckContext) -> list[Finding]:
         return [_unknown(CHECK_ID, "no resolved stairs", (), _CODE)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
+        if getattr(stair, "spiral", None) is not None:
+            out.append(spiral_na(CHECK_ID, stair, _CODE))
+            continue
         tags = (stair.tag,)
         measured = runs(stair)
         depths = [d for run, _ in measured for d in run]

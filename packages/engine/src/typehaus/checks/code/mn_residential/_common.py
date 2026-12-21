@@ -174,3 +174,20 @@ def basement_rooms_needing_escape(ctx: CheckContext, storey) -> list | None:
         if area_sf <= _MECHANICAL_ONLY_MAX_SF:
             return []
     return rooms
+
+
+#: The one rule that grades a spiral; straight-flight rules point at it.
+SPIRAL_CHECK = "code.R311_7_10_1_spiral_stair"
+
+
+def spiral_na(cid: str, stair, code: str) -> Finding:
+    """A straight-flight rule's answer for a spiral: R311.7.10.1 replaces its numbers."""
+    return _na(cid, f"{stair.tag} is a spiral, graded by {SPIRAL_CHECK}", (stair.tag,), code)
+
+
+def no_rail_wanted(ctx: CheckContext, cid: str, code: str) -> Finding | None:
+    """N/A where every stair is a spiral: its rail is the kit's, not an authored Railing."""
+    if ctx.model.stairs and all(getattr(s, "spiral", None) for s in ctx.model.stairs):
+        return _na(cid, "every stair is a spiral with its kit's own rail, graded by "
+                   f"{SPIRAL_CHECK}", tuple(s.tag for s in ctx.model.stairs), code)
+    return None

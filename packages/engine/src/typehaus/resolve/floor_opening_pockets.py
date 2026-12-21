@@ -1,7 +1,7 @@
-"""Resolve the deliberately narrow wall-enclosed pockets beside stair openings.
+"""Resolve the deliberately narrow enclosed pockets beside stair openings.
 
 The record here is not a room, obstacle, or general walkability feature.  It is proof that
-one named stretch of a stair-well edge is enclosed by named walls.  R312 edge coverage is
+one named stretch of a stair-well edge is enclosed by named walls and guards.  R312 edge coverage is
 the sole consumer; every other spatial rule continues to see the ordinary deck and walls.
 """
 
@@ -17,6 +17,7 @@ from typehaus.model.floors import (
     FloorSystem,
 )
 from typehaus.model.spatial import Room
+from typehaus.model.structure import Railing
 from typehaus.resolve.floor_openings import _rectangular_opening_box
 from typehaus.resolve.model import ResolvedFloorOpeningPocketClosure, ResolvedModel
 from typehaus.resolve.overlay import union_all
@@ -24,6 +25,9 @@ from typehaus.resolve.overlay import union_all
 _CHECK_ID = "resolve.floor_opening_pocket_closure"
 _TOUCH_TOL_M = 0.04  # joins are construction geometry, not a permissive proximity search
 _GUARD_HEIGHT_M = 36.0 * 0.0254
+_GUARD_BASE_TOL_M = 0.15  # code.R312_1_guard's own match of a railing to a deck
+_GUARD_HALF_M = 0.0127
+_SAMPLE_M = 0.05
 
 
 def _wall_or_roof_closes_locally(model: ResolvedModel, wall, surface: float) -> bool:
@@ -102,10 +106,28 @@ def _boundary_is_walled(pocket: Polygon, edge_line: LineString, walls) -> bool:
     for part in parts:
         if getattr(part, "length", 0.0) <= _TOUCH_TOL_M:
             continue
-        midpoint = part.interpolate(0.5, normalized=True)
-        if not wall_area.covers(midpoint):
+        steps = max(2, int(part.length / _SAMPLE_M))
+        if not all(wall_area.covers(part.interpolate((k + 0.5) / steps, normalized=True))
+                   for k in range(steps)):
             return False
     return True
+
+
+def _guard_sides(plan, closure, storey: str,
+                 surface: float) -> tuple[list[LineString], str | None]:
+    """Each ``guard_refs`` Railing's line, or why one is no guard of this deck."""
+    lines = []
+    for tag in closure.guard_refs:
+        rail = plan.by_tag(tag)
+        if not isinstance(rail, Railing) or _storey_of(plan, rail) != storey:
+            return [], f"guard_refs must name Railings on {storey}: {tag}"
+        if rail.role not in ("guard", "guard_and_handrail") or rail.serves_stair:
+            return [], f"{tag} is a stair or hand rail, not a guard standing on the deck"
+        if (rail.height.meters < _GUARD_HEIGHT_M - 1e-9
+                or abs(rail.base_elevation.meters - surface) > _GUARD_BASE_TOL_M):
+            return [], f"guard {tag} must stand 36 inches above this deck"
+        lines.append(LineString([point.xy_m for point in rail.path]))
+    return lines, None
 
 
 def resolve_floor_opening_pockets(plan, model: ResolvedModel) -> list[Finding]:
@@ -161,9 +183,15 @@ def resolve_floor_opening_pockets(plan, model: ResolvedModel) -> list[Finding]:
                 )
             )
             continue
-        if len(set(closure.wall_refs)) < 3:
+        surface = floor.deck_top_range()[1]  # a tilted deck's high edge governs
+        guards, problem = _guard_sides(plan, closure, closure_storey, surface)
+        if problem is not None:
+            findings.append(_failure(closure, problem))
+            continue
+        if len(set(closure.wall_refs)) + sum(len(g.coords) - 1 for g in guards) < 3:
             findings.append(
-                _failure(closure, "requires the rear wall and both return-wall references")
+                _failure(closure, "requires the rear wall and both return-wall references "
+                         "(a guard's legs count as sides)")
             )
             continue
         if not closure.source.strip():
@@ -228,7 +256,8 @@ def resolve_floor_opening_pockets(plan, model: ResolvedModel) -> list[Finding]:
             continue
 
         wall_polygons = [polygon for _tag, _wall, polygon in walls]
-        wall_union = union_all(wall_polygons)
+        guard_polygons = [guard.buffer(_GUARD_HALF_M) for guard in guards]
+        wall_union = union_all([*wall_polygons, *guard_polygons])
         if any(
             a.intersection(b).area > _TOUCH_TOL_M**2
             for index, a in enumerate(wall_polygons)
@@ -249,7 +278,8 @@ def resolve_floor_opening_pockets(plan, model: ResolvedModel) -> list[Finding]:
         if (
             joined.distance(Point(edge_start)) > _TOUCH_TOL_M
             or joined.distance(Point(edge_end)) > _TOUCH_TOL_M
-            or not _boundary_is_walled(pocket, edge_line, wall_polygons)
+            or not _boundary_is_walled(
+                pocket, edge_line, [*wall_polygons, *guard_polygons])
         ):
             findings.append(
                 _failure(
@@ -259,6 +289,10 @@ def resolve_floor_opening_pockets(plan, model: ResolvedModel) -> list[Finding]:
             continue
         if any(polygon.intersection(opening_polygon).area > 1e-6 for polygon in wall_polygons):
             findings.append(_failure(closure, "named walls may not cross the stair opening"))
+            continue
+        if any(guard.intersection(opening_polygon.buffer(-_TOUCH_TOL_M)).length > 1e-6
+               for guard in guards):
+            findings.append(_failure(closure, "named guards may not cross the stair opening"))
             continue
         openings = [
             element.tag
@@ -271,7 +305,6 @@ def resolve_floor_opening_pockets(plan, model: ResolvedModel) -> list[Finding]:
                 _failure(closure, f"named pocket walls contain opening(s): {', '.join(openings)}")
             )
             continue
-        surface = floor.deck_top_range()[1]  # a tilted deck's high edge governs
         if any(not _wall_or_roof_closes_locally(model, wall, surface)
                for _tag, wall, _polygon in walls):
             findings.append(
@@ -316,6 +349,7 @@ def resolve_floor_opening_pockets(plan, model: ResolvedModel) -> list[Finding]:
                 wall_refs=closure.wall_refs,
                 pocket_outline=tuple(point.xy_m for point in closure.pocket_outline),
                 source=closure.source,
+                guard_refs=closure.guard_refs,
             )
         )
     return findings

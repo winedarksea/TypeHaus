@@ -263,6 +263,12 @@ ROWS: tuple[C, ...] = (
     _trim("railing", "stairs", ifc="IfcRailing", elevation="rail"),
     _trim("railing_infill", "stairs", ifc="IfcRailing", elevation="rail"),
     _trim("railing_glass", "stairs", ifc="IfcRailing", elevation=None),
+    # A spiral kit's parts (resolve/stairs/spiral_solids.py), billed whole in [stair_kits].
+    C("spiral_stair_column", trade="stairs", ifc_class="IfcColumn", finish_group="element",
+      billed_elsewhere=True, collision=_HARD),
+    C("spiral_stair_platform", trade="stairs", ifc_class="IfcSlab", ifc_predefined="LANDING",
+      finish_group="element", billed_elsewhere=True, supports_on_top=True, collision=_HARD),
+    _trim("spiral_stair_rail", "stairs", ifc="IfcRailing", elevation=None),
     # Structural hardware rides with the members it joins. The carved-off families stay
     # FRAMING deliberately: this decides the viewer's container, the cost code decides who
     # is quoted (takeoff/cost_codes.py).

@@ -92,6 +92,7 @@ from typehaus.takeoff.reinforcement import reinforcement_takeoff
 from typehaus.takeoff.roofing import roofing_rows
 from typehaus.takeoff.shelving import shelving_takeoff
 from typehaus.takeoff.sitework import footing_bedding_takeoff
+from typehaus.takeoff.stair_kits import stair_kit_takeoff
 from typehaus.takeoff.stairs import stair_finish_takeoff, stair_tread_takeoff
 from typehaus.takeoff.steel import steel_members_takeoff
 from typehaus.takeoff.track_lighting import track_lighting_materials
@@ -225,6 +226,8 @@ def bill_of_materials(
         "wall_penetrations": wall_penetration_takeoff(model),
         # The bead in a round column's reveal ring and its bed (Post.top).
         "column_trim": column_trim_takeoff(model),
+        # A spiral stair bought whole.
+        "stair_kits": stair_kit_takeoff(model),
         # Joist/beam tape by the foot of member it covers. Neither `framing` (sticks by
         # profile, house-wide) nor `structural_solids` (beams by the yard) can address
         # "the two garden decks' joists", so nothing could bill the membrane that keeps

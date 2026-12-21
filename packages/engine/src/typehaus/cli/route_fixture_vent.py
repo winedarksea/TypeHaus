@@ -201,7 +201,7 @@ def _close_finished_rooms(model: Any, space: Any) -> None:
     runs one. ``mep.run_in_finished_volume`` grades the same band; a ``FollowRoof`` room,
     which builds no soft prism, is closed up to its sloped plane's highest corner.
     """
-    from typehaus.checks.mep.routing_sloped import sloped_plane
+    from typehaus.resolve.sloped_ceiling import sloped_plane
     from typehaus.routing.obstacles import HardPrism
 
     space.hard.extend(

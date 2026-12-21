@@ -1,0 +1,251 @@
+"""``Stair.layout="spiral"`` against the hand figures in notes/spiral_stair_basis.md.
+
+The fixture is the note's kit in a 9' storey (rise 108"), so its platform-edge headroom is
+worked here: 9 risers less the 2" plate is 79 with 12 risers and 72.77 with 13.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import math
+
+import pytest
+from _floor_opening_fixtures import _deck_plan
+from _helpers import check_context
+
+from typehaus.checks.registry import run_checks
+from typehaus.findings import Result
+from typehaus.model import (
+    DeckLayer,
+    FloorOpening,
+    FloorOpeningEdgeInterval,
+    FloorOpeningPocketClosure,
+    FloorOpeningPurpose,
+    FloorSystem,
+    JoistReinforcement,
+    JoistSpec,
+    Railing,
+    SpiralRailSpec,
+    SpiralSpec,
+    Stair,
+)
+from typehaus.quantities import deg, ft, inch, pt
+from typehaus.resolve import resolve
+from typehaus.resolve.framing.roof_lines import extra_rafter_lines
+from typehaus.resolve.stairs.spiral_geometry import resolve_spiral
+from typehaus.takeoff.bom import bill_of_materials
+from typehaus.takeoff.stair_kits import UNNAMED_KIT
+
+RULE = "code.R311_7_10_1_spiral_stair"
+BEARING = "structural.spiral_column_bearing"
+CX, CY = 206, 72
+_SHEET = DeckLayer(material_ref="wood", thickness=inch(0.75))
+
+
+def _spec(treads=11, quadrant="nw", **fields) -> SpiralSpec:
+    return SpiralSpec(**{**dict(
+        center=pt(inch(CX), inch(CY)), diameter=inch(60), tread_count=treads,
+        tread_angle=deg(30), column_diameter=inch(3.5), platform_quadrant=quadrant,
+        platform_size=(inch(31), inch(31)), platform_thickness=inch(2),
+        rail=SpiralRailSpec(baluster_gap=inch(3.9), ends="newel", platform_sides=("east",))),
+        **fields})
+
+
+def _plan(spec=None, *, second=(), main=(), **stair_fields):
+    plan = _deck_plan()
+    box = [(168, 38), (252, 38), (252, 104), (168, 104)]
+    out = [e.model_copy(update={"outline": tuple(pt(inch(x), inch(y)) for x, y in box),
+                                "purpose": FloorOpeningPurpose.STAIR})
+           if isinstance(e, FloorOpening) else e.model_copy(update={"subfloor": _SHEET})
+           for e in plan.elements["second"]]
+    stair = Stair(**{**dict(
+        uid="STSPIRAL01", tag="ST-1", floor_opening="FO-1", from_storey="main",
+        to_storey="second", width=inch(26), layout="spiral", turn_direction="right",
+        tread_thickness=inch(2), spiral=spec or _spec()), **stair_fields})
+    return plan.model_copy(update={"elements": {
+        **plan.elements, "main": (*plan.elements["main"], *main, stair),
+        "second": (*out, *second)}})
+
+
+def _errors(plan) -> list[str]:
+    return [f.check_id for f in resolve(plan)[1] if f.severity.value == "error"]
+
+
+def _found(ctx, *only):
+    return run_checks(ctx, only=only).findings
+
+
+@pytest.fixture(scope="module")
+def ctx():
+    return check_context(plan=_plan())
+
+
+@pytest.mark.parametrize(("treads", "centre", "riser", "under"),
+                         [(13, 278, 8.571, 75.14), (12, 277, 9.231, 81.08)])
+def test_the_record_measures_the_notes_figures(treads, centre, riser, under):
+    spiral = resolve_spiral(_spec(treads, center=pt(inch(centre), inch(74))), "right",
+                            inch(26).meters, inch(121.5).meters, inch(241.5).meters)
+    assert 120 / (treads + 1) == pytest.approx(riser, abs=1e-3)
+    assert spiral.walkline_radius_m / .0254 == pytest.approx(13.75)
+    assert spiral.walkline_depth_m / .0254 == pytest.approx(7.12, abs=0.005)
+    assert spiral.walkline_square_depth_m / .0254 == pytest.approx(6.875)
+    assert spiral.drawn_width_m / .0254 == pytest.approx(26.75)
+    # The platform's free edge (90 degrees) stands over the nosing nine risers down.
+    tread = next(n for n in range(1, treads + 1) if math.isclose(
+        spiral.nosing_angle(n), 2.5 * math.pi, abs_tol=1e-9))
+    assert treads + 1 - tread == 9
+    assert 9 * riser - 2 == pytest.approx(under, abs=0.01)
+
+
+@pytest.mark.parametrize(("turn", "quadrant", "side"), [
+    ("right", "nw", "south"), ("left", "nw", "east"), ("right", "se", "north")])
+def test_either_hand_climbs_into_its_platform(turn, quadrant, side):
+    spiral = resolve_spiral(_spec(quadrant=quadrant), turn, inch(26).meters, 0.0, 3.0)
+    assert spiral.arrival_side() == side
+    assert spiral.nosing_angle(12) == pytest.approx(spiral.arrival_angle)
+    # The last tread lies outside the platform, against its arrival edge.
+    from shapely.geometry import Polygon
+
+    assert Polygon(spiral.wedge(11)).intersection(Polygon(spiral.platform)).area < 1e-9
+
+
+def test_headroom_reads_the_stairs_own_platform():
+    def lows(treads):
+        ctx = check_context(plan=_plan(_spec(treads)))
+        return next(f for f in _found(ctx, RULE) if "headroom" in f.message)
+
+    fail = lows(12)
+    assert fail.result is Result.FAIL
+    assert '72.77" over the treads under its own platform' in fail.message
+    assert "R311.7.2's method" in fail.message
+    # 79" passes, and with no roof over the platform the rest is unmeasured, not passed.
+    assert lows(11).result is Result.UNKNOWN
+
+
+def test_size_rail_and_straight_rules(ctx):
+    found = _found(ctx, RULE)
+    assert [f.result for f in found if "clear width" in f.message] == [Result.PASS]
+    assert [f.result for f in found if "kit guard" in f.message] == [Result.PASS]
+    for rule in ("code.R311_7_stair_geometry", "code.R311_7_2_stair_headroom",
+                 "code.R311_7_1_stair_width"):
+        rows = _found(ctx, rule)
+        assert {f.result for f in rows} == {Result.NOT_APPLICABLE}
+        assert all(RULE in f.message for f in rows)
+
+
+def test_a_narrow_kit_and_a_wide_gap_fail():
+    rail = SpiralRailSpec(baluster_gap=inch(5), platform_sides=("east",))
+    ctx = check_context(plan=_plan(_spec(rail=rail), width=inch(24)))
+    failed = " ".join(f.message for f in _found(ctx, RULE) if f.result is Result.FAIL)
+    assert 'clear width 24.00" < 26"' in failed and "4 3/8\" sphere" in failed
+
+
+def test_refusals():
+    assert _errors(_plan(_spec(center=pt(inch(190), inch(72))))) == ["integrity.stair_opening"]
+    assert _errors(_plan(stringer_spacing=inch(12))) == ["integrity.stair_spiral"]
+    assert _errors(_plan(layout="straight")) == ["integrity.stair_layout"]
+
+
+def test_the_kit_bills_once_and_whole(ctx):
+    bom = bill_of_materials(ctx.model)
+    (row,) = bom["stair_kits"]
+    assert (row["product"], row["count"], row["treads"]) == (UNNAMED_KIT, 1, 11)
+    assert bom["stair_treads"] == [] and bom["railings"] == []
+    assert not any("tapered" in str(r.get("profile")) for r in bom["framing"])
+
+
+def _floor(*reinforcements):
+    return FloorSystem(uid="FSMAIN0001", tag="FS-M", reinforcements=reinforcements,
+                       subfloor=_SHEET,
+                       joists=JoistSpec(member="11.875 I-joist", spacing=inch(16),
+                                        direction="x", bearing_refs=("W-0", "W-12", "W-24"),
+                                        extra_lines=(inch(CY),)))
+
+
+@pytest.mark.parametrize(("extra", "result"), [
+    ({}, Result.PASS), ({"source": None}, Result.UNKNOWN),
+    ({"blocking": False}, Result.FAIL), (None, Result.FAIL)])
+def test_the_column_needs_a_blocked_joist_line(extra, result):
+    packs = () if extra is None else (JoistReinforcement(**{**dict(
+        at=pt(inch(CX), inch(CY)), plies=2, source="notes/x.md"), **extra}),)
+    (finding,) = _found(check_context(plan=_plan(
+        main=(_floor(*packs),), base_elevation=inch(0.75),
+        top_elevation=ft(9))), BEARING)
+    assert finding.result is result, finding.message
+
+
+def _guard(uid, tag, *points):
+    return Railing(uid=uid, tag=tag, path=tuple(pt(inch(x), inch(y)) for x, y in points),
+                   height=inch(36), post_spacing=ft(6), role="guard", base_elevation=ft(9))
+
+
+def _well(ctx) -> str:
+    return " ".join(f.message for f in _found(ctx, "code.R312_1_guard") if "FO-1" in f.message)
+
+
+def test_a_guard_closes_a_pocket():
+    """A guard set back from the well closes that edge only through the pocket record."""
+    guard = _guard("RLPOCKET01", "RL-P", (168, 38), (168, 24), (252, 24), (252, 38))
+    pocket = FloorOpeningPocketClosure(
+        uid="PC00000001", tag="PC-1", opening_ref="FO-1", wall_refs=(), guard_refs=("RL-P",),
+        edge_interval=FloorOpeningEdgeInterval(edge="south", start=inch(0), end=inch(84)),
+        pocket_outline=tuple(pt(inch(x), inch(y)) for x, y in (
+            (168, 24), (252, 24), (252, 38), (168, 38))), source="test")
+    assert "south edge" in _well(check_context(plan=_plan(second=(guard,))))
+    closed = _well(check_context(plan=_plan(second=(guard, pocket))))
+    assert "south edge" not in closed and "east edge" in closed
+    # Leave a side of the pocket open and the claim is refused.
+    short = _guard("RLPOCKET01", "RL-P", (168, 38), (168, 24), (252, 24), (252, 30))
+    assert "resolve.floor_opening_pocket_closure" in {
+        f.check_id for f in resolve(_plan(second=(short, pocket)))[1]
+        if f.result is Result.FAIL}
+
+
+def test_a_rafter_line_off_the_module(catlin_model_ro):
+    from typehaus.model.enums import RoofForm
+    from typehaus.resolve.framing.roof import _roof_rafters
+
+    model = catlin_model_ro
+    roof = next(r for r in model.roofs
+                if any(m.category == "rafter" for m in r.members)
+                and model.plan.by_tag(r.tag).form is RoofForm.GABLE)
+    before, _ = _roof_rafters(model, roof)
+    axis = 0 if roof.ridge_direction == "x" else 1
+    lines = sorted({round(m.p0[axis], 6) for m in before})
+    at = inch((lines[2] + 0.6 * (lines[3] - lines[2])) / .0254)
+    element = model.plan.by_tag(roof.tag).model_copy(update={"extra_lines": (at,)})
+    plan = model.plan.model_copy(update={"elements": {
+        storey: tuple(element if e.tag == roof.tag else e for e in elements)
+        for storey, elements in model.plan.elements.items()}})
+    after, findings = _roof_rafters(dataclasses.replace(model, plan=plan), roof)
+    assert not findings and after[:len(before)] == before
+    assert [m.child_key for m in after[len(before):]] == ["rafter-x00", "rafter-x01"]
+    assert all(m.p0[axis] == pytest.approx(at.meters) for m in after[len(before):])
+    for refused, trussed in ((inch(lines[2] / .0254 + 3), False), (inch(-900), False),
+                             (at, True)):
+        bad = element.model_copy(update={"extra_lines": (refused,)})
+        kept, why = extra_rafter_lines(bad, lines, trussed=trussed)
+        assert not kept and [f.check_id for f in why] == ["integrity.roof_extra_line"]
+
+
+def test_a_deck_inside_the_well_moves_the_open_edge():
+    """A 10x8 well whose southwest 4x3 is floored: the rim there is carried, its inner L open."""
+    from types import SimpleNamespace
+
+    from shapely.geometry import box
+
+    from typehaus.checks.code.mn_residential.inner_decks import (
+        carried_intervals,
+        decks_inside,
+        inner_edges,
+    )
+
+    well = box(0, 0, 10, 8)
+    ledge = SimpleNamespace(tag="FS-L", deck_outline=[(0, 0), (4, 0), (4, 3), (0, 3)],
+                            open_voids=(), deck_top_at=lambda x, y: 3.0)
+    decks = decks_inside(SimpleNamespace(floors=[ledge]), "FS-1", well, 3.0)
+    assert decks_inside(SimpleNamespace(floors=[ledge]), "FS-1", well, 2.0) == []
+    assert carried_intervals(decks, well, (0, 0), (10, 0)) == [pytest.approx((0, 4))]
+    assert carried_intervals(decks, well, (10, 0), (10, 8)) == []
+    lengths = sorted(round(math.dist(a, b), 1) for _tag, a, b in inner_edges(decks, well))
+    assert lengths == [3.0, 4.0]

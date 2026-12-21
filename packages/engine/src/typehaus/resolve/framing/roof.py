@@ -43,6 +43,7 @@ from typehaus.resolve.framing.roof_gable import (
     is_gable_end_position,
     truss_member,
 )
+from typehaus.resolve.framing.roof_lines import EXTRA_RAFTER_KEY, extra_rafter_lines
 from typehaus.resolve.framing.roof_opening import frame_roof_openings
 from typehaus.resolve.framing.roof_rakes import rafter_rakes
 from typehaus.resolve.framing.roof_ridge_closure import (
@@ -85,9 +86,11 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
     for roof in model.roofs:
         spec = roof_structure_framing(model, roof)
         if spec is not None and spec.roof_frame == "truss":
+            findings += extra_rafter_lines(_roof_element(model, roof), [], trussed=True)[1]
             framed.append(replace(roof, members=_frame_trusses(model, roof, spec)))
             continue
-        rafters = _roof_rafters(model, roof)
+        rafters, line_findings = _roof_rafters(model, roof)
+        findings.extend(line_findings)
         beams, beam_findings = _resolve_ridge_beams(model, roof)
         findings.extend(beam_findings)
         beam_member = beams[0] if beams else None
@@ -138,23 +141,23 @@ def _roof_element(model: ResolvedModel, roof: ResolvedRoof) -> Roof | None:
 
 # --- rafter mode -------------------------------------------------------------------------
 
-def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof) -> tuple[FramedMember, ...]:
+def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof
+                  ) -> tuple[tuple[FramedMember, ...], list[Finding]]:
     assembly = model.plan.library.resolve_assembly(roof.assembly)
     if assembly is None:
-        return ()
+        return (), []
     structure = next((layer for layer in assembly.layers
                       if layer.function is LayerFunction.STRUCTURE
                       and layer.framing is not None), None)
     if structure is None or structure.framing is None:
-        return ()
+        return (), []
     spacing = (structure.framing.spacing or DEFAULT_SPACING).meters
     depth = structure.thickness.meters
     profile = structure.framing.member
     xs, ys = [point[0] for point in roof.footprint], [point[1] for point in roof.footprint]
     minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
-    # Stations repeat along the ridge over the *bearing walls'* extent — not the roof
-    # footprint, whose rake edges lap the wall cladding — so no rafter is centred out on
-    # the rake with half the member outside the building.
+    # Stations repeat along the ridge over the *bearing walls'* extent, not the footprint,
+    # whose rake edges lap the cladding: no rafter is centred out on the rake.
     along_low, along_high = _bearing_along_extent(model, roof)
     # Rafters repeat along the ridge and span perpendicular to it.
     count = int(round((along_high - along_low) / spacing))
@@ -167,6 +170,9 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof) -> tuple[FramedMembe
     if len(positions) >= 2 and along_high - along_low > 2.0 * half_width:
         positions[0] = along_low + half_width
         positions[-1] = along_high - half_width
+    regular = 2 * len(positions)
+    extra, findings = extra_rafter_lines(_roof_element(model, roof), positions)
+    positions = positions + extra  # last, so every regular line keeps its child key
     if roof.ridge_direction == "x":
         ridge = (miny + maxy) / 2
         halves = [half for value in positions for half in (
@@ -204,11 +210,12 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof) -> tuple[FramedMembe
         length = math.hypot(ridge_point[0] - eave[0], ridge_point[1] - eave[1],
                             roof.ridge_z_m - z_eave_top)
         members.append(FramedMember(
-            roof.uid, f"rafter-{index:03d}", "rafter", profile, eave, ridge_point,
+            roof.uid, f"rafter-{index:03d}" if index < regular
+            else f"{EXTRA_RAFTER_KEY}{index - regular:02d}", "rafter", profile, eave, ridge_point,
             z_eave_top - plumb, z_eave_top, length,
             z0_end_m=roof.ridge_z_m - plumb, z1_end_m=roof.ridge_z_m,
         ))
-    return tuple(members)
+    return tuple(members), findings
 
 
 def _eave_plumb_cuts(model: ResolvedModel, roof: ResolvedRoof) -> tuple[float | None, float | None]:

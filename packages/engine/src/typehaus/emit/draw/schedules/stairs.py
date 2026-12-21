@@ -50,10 +50,15 @@ def _landings(stair) -> list:
 def _headroom(model: ResolvedModel, stair, overhead) -> tuple[float, str] | None:
     """The worst plumb clearance over the walking line and what sets it: the samples, index
     and run clearances ``code.R311_7_2_stair_headroom`` grades."""
+    from typehaus.checks.code.mn_residential.spiral_headroom import measure_headroom
     from typehaus.checks.code.mn_residential.stairs import _walk_samples
     from typehaus.resolve.stair_headroom import run_clearances
     from typehaus.resolve.stairs.walkline import headroom_stations
 
+    if stair.spiral is not None:
+        low = min(measure_headroom(model, stair).clearances,
+                  key=lambda c: c.height_m, default=None)
+        return None if low is None else (low.height_m, low.under)
     worst: tuple[float, str] | None = None
     for stations in headroom_stations(stair).values():
         for x, y, z in _walk_samples(stations):
@@ -79,9 +84,13 @@ def stair_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
                else model.plan.storey(stair.to_storey).elevation.meters)
         flights = _flights(stair)
         treads = " + ".join(str(n) for n in flights) + f" @ {_in(stair.going_depth_m)}"
+        if stair.spiral is not None:
+            treads = f"{stair.spiral.tread_count} @ {_in(stair.going_depth_m)} walkline"
         if stair.winder_count:
             treads += f" + {stair.winder_count} winders"
         width = max((m.length_m for m in stair.members if m.category == "tread"), default=0)
+        if stair.spiral is not None:
+            width = stair.spiral.published_width_m
         levels = len({round(m.z1_m, 4) for m in _landings(stair)})
         headroom = _headroom(model, stair, overhead)
         rails = [r.tag for r in railings if r.serves_stair == stair.tag
@@ -95,12 +104,13 @@ def stair_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
             f"{_ft(top - base)} ({_ft(base)} to {_ft(top)})",
             treads,
             f"{_in(stair.tread_depth_m)} / {_in(stair.nosing_depth_m)}",
+            "spiral" if stair.spiral is not None else
             " + ".join(_ft(n * stair.going_depth_m) for n in flights)
             + (" + winders" if stair.winder_count else ""),
             _ft(width),
             str(levels) if levels else "—",
             f"{_ft(headroom[0])} under {headroom[1]}" if headroom else "open above",
-            ", ".join(rails) or "—",
+            ", ".join(rails) or ("kit" if stair.spiral is not None and stair.spiral.rail else "—"),
         ))
     return tuple(rows)
 
