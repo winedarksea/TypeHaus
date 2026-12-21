@@ -28,7 +28,7 @@ from typehaus.resolve.excavation_slices import Hole, slice_hole
 from typehaus.resolve.excavation_slices import levels as _levels
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 from typehaus.resolve.model_earthwork import ResolvedBackfillZone, ResolvedExcavation
-from typehaus.resolve.overlay import intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.site_earth import (
     grade_strip,
     open_excavation_floors,
@@ -103,6 +103,16 @@ def zone_plans(exc: Excavation) -> list[tuple[Any, Polygon]]:
     return [(zone, Polygon([p.xy_m for p in zone.outline])) for zone in exc.backfill_zones]
 
 
+def _open_at(hole: Hole, dig: tuple, z: float) -> Any:
+    """One bed's cut at ``z``, as ``slice_hole`` measures it: laid back outside the building
+    outline only. Under the outline the bank stands but for the bed's own trench."""
+    core, floor, top, sloped = dig
+    if not sloped:
+        return core
+    back = core.buffer(hole.reach(floor, top, z), join_style=_MITRE)
+    return union_all([core, difference(back, hole.outline)])
+
+
 def hole_floor_at(model: ResolvedModel, exc: Excavation, footprint: Any) -> float | None:
     """The highest z this dig still leaves open under ``footprint`` (a plan point or shape)
     that no lower soil bears: the cut face's elevation at its deepest-dug point.
@@ -118,11 +128,11 @@ def hole_floor_at(model: ResolvedModel, exc: Excavation, footprint: Any) -> floa
     digs = _digs(model, hosted, outline, site_grade_elevation_m(model))
     hole = _hole(exc, outline, digs, [], [], 0.0, 0.0)
     lowest: float | None = None
-    for core, floor, top, sloped in digs:
-        def dug(z: float, core=core, floor=floor, top=top, sloped=sloped) -> bool:
-            plan = (core.buffer(hole.reach(floor, top, z), join_style=_MITRE) if sloped
-                    else core)
-            return bool(plan.intersects(footprint))
+    for dig in digs:
+        _core, floor, top, _sloped = dig
+
+        def dug(z: float, dig=dig) -> bool:
+            return bool(_open_at(hole, dig, z).intersects(footprint))
         if not dug(top):
             continue
         lo, hi = floor, top
@@ -144,8 +154,7 @@ def dug_plan_at(model: ResolvedModel, exc: Excavation, z: float) -> Any:
         return Polygon()
     digs = _digs(model, hosted, outline, site_grade_elevation_m(model))
     hole = _hole(exc, outline, digs, [], [], 0.0, 0.0)
-    return union_all([core.buffer(hole.reach(floor, top, z), join_style=_MITRE) if sloped
-                      else core for core, floor, top, sloped in digs if floor <= z <= top])
+    return union_all([_open_at(hole, dig, z) for dig in digs if dig[1] <= z <= dig[2]])
 
 
 def top_of_cut(model: ResolvedModel, exc: Excavation) -> Any | None:

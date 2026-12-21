@@ -59,7 +59,8 @@ def test_slab_fill_reads_the_zone_and_fails_on_native(ctx, monkeypatch):
     def result(tag):
         return next(f.result for f in slab_fill(ctx) if tag in f.message)
 
-    assert result("SL-B-FLOOR") is Result.PASS
+    # Under the house the bank stands: the lay-back is cut outside the outline only.
+    assert not any("SL-B-FLOOR" in f.message for f in slab_fill(ctx))
     assert result("SL-G-FLOOR") is Result.UNKNOWN  # 94" of stone, no approval yet
     module = "typehaus.checks.code.mn_residential.slab_fill"
     monkeypatch.setattr(f"{module}.zone_plans", lambda dig: [
