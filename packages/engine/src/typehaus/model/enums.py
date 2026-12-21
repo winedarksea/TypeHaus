@@ -200,6 +200,9 @@ class Service(Enum):
     # which is precisely why the Catlin ERV's intake and discharge did not exist.
     OUTDOOR_AIR = "outdoor_air"  # in from the intake hood
     EXHAUST_AIR = "exhaust_air"  # out to the discharge hood
+    # A burner's own pipes (decision #179): never ``VENT``, which is DWV only.
+    FLUE = "flue"
+    COMBUSTION_AIR = "combustion_air"
 
 
 class DoorOperation(str, Enum):  # noqa: UP042 — StrEnum needs 3.11; the toolchain is 3.9
@@ -333,6 +336,10 @@ class PipeSystem(Enum):
     SUMP_DISCHARGE = "sump_discharge"
     # A mini-split lineset: liquid + vapour copper, insulated, bundled (decision #139).
     REFRIGERANT = "refrigerant"
+    # A burner's vent and its combustion-air intake (decision #179). Not ``VENT``: every DWV
+    # rule filters on "vent", so a flue never reaches them.
+    FLUE = "flue"
+    COMBUSTION_AIR = "combustion_air"
 
 
 class PipeAccessoryKind(Enum):

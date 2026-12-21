@@ -107,12 +107,15 @@ _PIPE_SYSTEM_TYPES = {
     "radon": ("RadonVent", "USERDEFINED"),
     "gas": ("Gas", "GAS"),
     "refrigerant": ("Refrigerant", "REFRIGERATION"),
+    # A burner's vent and intake (#179): the enum names neither, so USERDEFINED + ObjectType.
+    "flue": ("Flue", "USERDEFINED"),
+    "combustion_air": ("CombustionAir", "USERDEFINED"),
 }
 
 
 #: Where the enum has no member for what the system is, ``ObjectType`` carries the name —
 #: the same convention ``_SOLID_OBJECT_TYPE`` uses for the drywell.
-_PIPE_SYSTEM_OBJECT_TYPES = {"radon": "RADON"}
+_PIPE_SYSTEM_OBJECT_TYPES = {"radon": "RADON", "flue": "FLUE", "combustion_air": "COMBUSTIONAIR"}
 
 
 # What a ``PipeAccessoryKind`` becomes in IFC. The valves are ``IfcValve`` with the

@@ -182,10 +182,21 @@ https://cdn.shopify.com/s/files/1/0794/3104/1346/files/GM9S96_GC9S96_Spec_Sheet.
 - 40k is **GM9S960403AN** (40,000 in / 38,440 out); 60k is GM9S960603BN (60,000 / 57,660).
   Both 96% AFUE.
 - Venting: 2 or 3 in. PVC by input, elbows and length; 1 or 2 pipes.
-- Cabinet: **14 in. wide (0403AN)**, 17½ in. (0603BN), 34⅝ in. high; depth **UNVERIFIED** (28¾ vs 23 in.).
-  Upflow clearances: 0 sides/rear, 3 in. front, 1 in. top; 24 in. front for service.
-- Vent length / elbow table and termination clearances: **UNVERIFIED** (install manual not
-  retrieved). IFGC 503.8 governs meanwhile.
+- Cabinet: **14 in. wide (0403AN)**, 17½ in. (0603BN), 34⅝ in. high; **28¾ in. deep** (spec
+  sheet p.5 dimension drawing). Upflow clearances: 0 sides/rear, 3 in. front, 1 in. top; 24 in.
+  front for service.
+- Vent stubs (spec p.5): 2 in. intake and flue on top, 2⅝ in. back from the front; flue 1⅞ in.
+  in from the right side, intake C to its left: C = 10½ (A 14), 13⅞ (17½), 17⅜ (21), 20⅞ (24½).
+- Install manual **IOG-2029A** (read 2026-12-21, `library/hvac_gas.py` `_goodman_vent`):
+  - p.12: PVC, CPVC or ABS (Sch 40 D1785/F891, SDR D2241, fittings D2466); 90s medium or long
+    radius. p.13: never common vent; supports every 3-5 ft; 1/4 in./ft down to the furnace; 1/2 in.
+    closed-cell foam where exposed to freezing.
+  - p.14 Table 4, max ft per pipe at 1-8 elbows: 040 2 in. 75-40 (5 ft steps), 3 in. 114-65
+    (7 ft); 060 2 in. 45-10, 3 in. 168-119. Min 5 ft and one elbow; the termination tee counts;
+    two 45 long sweeps are one 90.
+  - p.16-18: 12 in. over grade or snow; Fig. 17 level pair 10-24 in. on centre, vent 8-12 in.
+    out, intake 6 in. max; Figs. 18-19 flue turned up, 3-24 in. between pipes, 12 in. min
+    intake to vent.
 
 **Goodman GLZS5BA2410A** (R-32 heat pump). Sources:
 

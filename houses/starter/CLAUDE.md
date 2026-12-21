@@ -71,6 +71,7 @@ is outside the envelope.
 pump water heater (`EQ-B-WH`), the ERV, the heat pump on four legs on its pad, and the vent
 terminals. `plan/placeables.py` holds fixtures and appliances, and `plan/mep_types.py` their types.
 Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan/gas.py` (the furnace only),
+`plan/furnace_vent.py` (the furnace's 2" PVC flue and intake, port to terminal, decision 179),
 `plan/ducts.py` (furnace supply and return, the one `DuctStandard`), `plan/ducts_erv.py` and
 `plan/lineset.py`.
 - **DWV:** 3" collectors run in FS-MAIN's 240-256" joist bay to one stack at (246,218), then a 4"
@@ -82,6 +83,10 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
   `SF-M-PRI-CHASE`. The other upper rooms take wall stacks.
 - **ERV:** fresh air runs through a 6-port manifold to home-run radials for the bedrooms, study and
   flex. It extracts from the three baths, the laundry and a kitchen pickup; no bath has its own fan.
+- **Furnace vent:** both 2" PVC pipes rise off the cabinet top, run west under the ceiling and
+  out the rim at x=8'-3"/9'-1", then turn up outside (IOG-2029A Fig. 19): 20 ft and 6/7 elbows
+  against Table 4's 50/45 ft, 1/4"/ft back to the furnace, the flue's outdoor leg in 1/2" foam
+  (`notes/starter_basis.md` §19). The coil sits flush with the furnace rear to clear the stubs.
 - **Hoods:** the range hood vents out a main-floor wall through a `plan/exhaust.py` hood. The dryer
   is a ventless heat pump (`APPL-DRYER-HP`): no duct, cap or makeup path.
 - **Open UNKNOWNs a template keeps:** no Manual J/D per-register `design_cfm`, schematic lineset

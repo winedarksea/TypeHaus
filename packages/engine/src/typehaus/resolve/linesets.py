@@ -75,7 +75,7 @@ def _pair_point(ports: list, equipment: str, suffix: str) -> tuple[Any, bool] | 
     return mid, all(p.exact for p in pair)
 
 
-def _interior_sets(model: Any) -> list[tuple[float, float, Any]]:
+def interior_sets(model: Any) -> list[tuple[float, float, Any]]:
     """``(z0, z1, plan polygon)`` per storey: its rooms and wall bodies, over the z its walls
     span (a wall's band reaches down through the floor framing), what is inside."""
     from shapely.geometry import Polygon
@@ -96,10 +96,15 @@ def _interior_sets(model: Any) -> list[tuple[float, float, Any]]:
     return out
 
 
-def exterior_length_m(run: Any, interior: list) -> float:
-    """Developed length of the run whose centreline is outside every storey's envelope."""
+def inside_interior(point: tuple[float, float, float], interior: list) -> bool:
     from shapely.geometry import Point
 
+    x, y, z = point
+    return any(z0 <= z <= z1 and shape.covers(Point(x, y)) for z0, z1, shape in interior)
+
+
+def exterior_length_m(run: Any, interior: list) -> float:
+    """Developed length of the run whose centreline is outside every storey's envelope."""
     if not run.z_m:
         return 0.0
     pts = [(*p, z) for p, z in zip(run.path, run.z_m, strict=True)]
@@ -110,9 +115,7 @@ def exterior_length_m(run: Any, interior: list) -> float:
         for i in range(steps):
             t = (i + 0.5) / steps
             x, y, z = (a[k] + (b[k] - a[k]) * t for k in range(3))
-            inside = any(z0 <= z <= z1 and shape.covers(Point(x, y))
-                         for z0, z1, shape in interior)
-            if not inside:
+            if not inside_interior((x, y, z), interior):
                 total += seg / steps
     return total
 
@@ -128,7 +131,7 @@ def derive_linesets(model: Any) -> None:
     equipment = {el.tag: el for el in plan.all_elements() if el.element_kind == "Equipment"}
     types = {t.tag: t for t in plan.library.equipment_types}
     ports = placed_ports(model)
-    interior = _interior_sets(model)
+    interior = interior_sets(model)
     loop = standard.service_loop.meters if standard else 0.0
     kits = sorted(k.meters for k in standard.stock_kit_lengths) if standard else []
 

@@ -27,7 +27,7 @@ GRAVITY_SYSTEMS = frozenset({"drain"})
 #: back to the drain it serves (MN 905.1, ``mep.vent_grade``) and a radon pipe back to its
 #: pit, so a lane that dips under one duct and climbs over the next traps water in both.
 #: ``notes/vent_grade_basis.md`` §"The router" is the oracle.
-RISING_SYSTEMS = frozenset({"vent", "radon"})
+RISING_SYSTEMS = frozenset({"vent", "radon", "flue"})  # a flue drains back to its burner
 
 
 def radius_m(diameter_m: float, material: str | None = None,

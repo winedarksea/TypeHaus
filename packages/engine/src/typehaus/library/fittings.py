@@ -41,8 +41,10 @@ from typehaus.hardware.fittings import (
     KIND_STREET_WYE,
     KIND_TEE,
     KIND_WYE,
+    SERVICE_COMBUSTION_AIR,
     SERVICE_DRAIN,
     SERVICE_DUCT,
+    SERVICE_FLUE,
     SERVICE_GAS,
     SERVICE_SUMP_DISCHARGE,
     SERVICE_SUPPLY,
@@ -235,6 +237,25 @@ def _pressure_elbows() -> list[FittingSpec]:
         for angle in (90.0, 45.0) for size in sizes]
 
 
+#: A burner's PVC vent and intake (#179): ASTM D2466 socket elbows. Goodman IOG-2029A p.12
+#: wants a medium or long radius 90, ~3-1/16" (2") / ~4-9/16" (3") minimum centre to face.
+_VENT_90_FACE_IN = {2.0: 3.0625, 3.0: 4.5625}
+_VENT_SOURCE = ("ASTM D2466 Schedule 40 PVC socket fittings; 90 centre-to-face is the minimum "
+                "Goodman IOG-2029A p.12 states for a medium radius elbow")
+
+
+def _vent_elbows() -> list[FittingSpec]:
+    return [FittingSpec(
+        tag=f"FIT-{service.upper().replace('_', '-')}-{int(angle)}-{size:g}",
+        name=f"{angle:g} degree {'medium radius ' if angle == 90.0 else ''}elbow, "
+             f"{size:g}\" Sch 40 PVC",
+        service=service, kind=KIND_ELBOW, nominal_in=size, angle_deg=angle, snap_deg=5.0,
+        center_to_face_in=_VENT_90_FACE_IN[size] if angle == 90.0 else None,
+        source=_VENT_SOURCE, data_note=None if angle == 90.0 else _NO_SUBMITTAL)
+        for service in (SERVICE_FLUE, SERVICE_COMBUSTION_AIR)
+        for angle in (90.0, 45.0) for size in _VENT_90_FACE_IN]
+
+
 #: Round duct sizes this repo's ventilation runs in, inches.
 _DUCT_SIZES: tuple[float, ...] = (3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0, 12.0)
 
@@ -290,5 +311,6 @@ TUBE_BEND_RULES: dict[str, tuple[float, str, float]] = {
 #: order the helpers above happen to run in.
 MEP_FITTINGS: tuple[FittingSpec, ...] = tuple(sorted(
     [*_dwv_elbows(), *_dwv_branches(), *_dwv_stack_patterns(), *_supply_elbows(),
-     *_supply_tees(), *_duct_elbows(), *_pressure_elbows()],
+     *_supply_tees(), *_duct_elbows(), *_pressure_elbows(),
+     *_vent_elbows()],
     key=lambda item: item.tag))

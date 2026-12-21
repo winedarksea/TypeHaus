@@ -357,7 +357,8 @@ def _port_note(ctx: CheckContext, duct: ResolvedDuct, point: tuple[float, float]
     system = duct.system.value if hasattr(duct.system, "value") else str(duct.system)
     exact = [p for p in placed_ports(ctx.model)
              if p.exact and p.equipment_tag == landed
-             and p.duct_system in (None, system)]
+             and p.duct_system in (None, system)
+             and p.service in ("supply_air", "return_air")]
     if not exact:
         return ""
     near = min(exact, key=lambda p: max(abs(p.x_m - point[0]), abs(p.y_m - point[1]))

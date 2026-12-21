@@ -606,3 +606,51 @@ rated label is authored.
   board is cut (`resolve/concrete_window_buck.py`); the flashing advisory closes.
 - **Earth.** The well stands inside EX-HOUSE's cut: its footprint and the air in it come off the
   backfill (no separate over-dig billed).
+
+## 19. Furnace vent and combustion air (decision 179, 2026-12-21)
+Goodman IOG-2029A, read off the pages: p.12 (PVC/CPVC/ABS, medium- or long-radius 90s), p.13 (never
+common vent, supports every 3-5 ft, 1/4"/ft down to the furnace, 1/2" closed-cell foam outdoors),
+p.14 Table 4, p.16-18 (12" over grade or snow; Figs. 18-19, flue turned up: 3-24" between pipes,
+12" min intake to vent). Stubs: SS-GM9S96 p.5, 2" on top, flue 2" and intake 2 5/8" back from the
+front (side views), flue 1 7/8" in from the right side, intake C = 10 1/2" to its left on the 14" cabinet.
+- **Coil.** EQ-B-COIL (CAPTA2422B3, 17 1/2 x 21) slides back flush with the furnace rear,
+  y = 36 1/8", so both stubs clear it. The condensate line, the lineset end, the gas drop
+  (y = 34") and the supply trunk's head follow.
+- **Flue** (`PR-B-FURN-FLUE` + lagged `PR-B-FURN-FLUE-OUT`), basement-relative, inches:
+  | Leg | From -> to | Length |
+  |---|---|---|
+  | stub up | (184.875, 52.375, 34.5) -> z 60 | 25.50 |
+  | 45 offset | -> (179.875, 52.375, 65) | 7.07 |
+  | up | -> z 89.5 | 24.50 |
+  | west, +1.69 | -> (99, 52.375, 91.19) | 80.89 |
+  | up into the 96-112 bay | -> z 98.5 | 7.31 |
+  | south, +1.13 | -> (99, -1.69, 99.63) | 54.08 |
+  | through the skin, +0.06 | -> (99, -5, 99.69) | 3.31 |
+  | up outside | -> z 134 | 34.31 |
+  | out, +0.1 | -> (99, -9, 134.1) | 4.00 |
+  Developed 240.96" = **20.08 ft**. Turns: 2 x 45 (one 90) + 90s at z 89.5, x 99, z 98.5, the
+  outdoor foot and head = **6 elbows**; Table 4, 040 at 2": 6 elbows -> **50 ft**. PASS.
+  Slopes: 1.69/80.875 x 12 = **0.251"/ft**, 1.13/54.07 x 12 = 0.251 (>= 1/4). Supports (level
+  legs over 5 ft): ceil(80.9/60) + ceil(54.1/60) = **3**. Outdoors (past the skin at y = -1.69):
+  3.31 + 34.31 + 4.00 = 41.6" = **3.47 ft**, all in 1/2" foam. End 134.1 - 81.375 = 52.7" over grade.
+- **Intake** (`PR-B-FURN-INTAKE`):
+  | Leg | From -> to | Length |
+  |---|---|---|
+  | stub up | (195.375, 51.75, 34.5) -> z 58 | 23.50 |
+  | 45 offset | -> (200.25, 48, 64.15) | 8.70 |
+  | up | -> z 89.75 | 25.60 |
+  | west, +1.9 | -> (109, 48, 91.65) | 91.27 |
+  | up | -> z 98.5 | 6.85 |
+  | south, +1.12 | -> (109, -4.75, 99.62) | 52.76 |
+  | up outside | -> z 119.5 | 19.88 |
+  | east | -> (115.25, -4.75, 119.5) | 6.25 |
+  | down into the terminal | -> z 113.9 | 5.60 |
+  Developed 240.41" = **20.03 ft**. Turns: 2 x 45 + 6 x 90 = **7 elbows** -> **45 ft**. PASS.
+  Supports: ceil(91.3/60) + ceil(52.8/60) + ceil(6.25/60) = **4**. Outdoors 2.97 ft.
+- **Pair** (Fig. 19, flue raised): open ends (99, -9) and (115.25, -4.75) are 16.8" apart; the
+  outdoor risers at x 99 and 109 are 10 - 2.375 = 7.6" clear (3-24"); the flue's end is
+  134.1 - 119.5 = **14.6"** over the intake's crown (>= 12"). The intake's U opens 32.5" over
+  grade (its terminal body, 30"), the flue 52.7" (>= 12" and the 24" snow line).
+- **Clearances.** West under the ceiling board (93") the pipes run 4 3/8" apart in y, over the
+  return ducts (top 88"); they rise into FS-MAIN's 96-112 bay and
+  bore the rim band at z 99.6, inside its middle third.

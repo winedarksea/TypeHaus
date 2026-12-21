@@ -46,6 +46,7 @@ _SUBJECT_CATEGORIES = frozenset({
     "pipe_drain", "pipe_vent",            # DWV
     "pipe_sump_discharge",                # a pump's pressure line
     "pipe_refrigerant",                   # a lineset
+    "pipe_flue", "pipe_combustion_air",   # a burner's pipes
     "pipe_water_cold", "pipe_water_hot",  # supply
     "vent",                               # vent risers and terminations
     "backflow_preventer", "shutoff", "main_shutoff", "vacuum_breaker",

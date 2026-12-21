@@ -18,7 +18,10 @@ from typehaus import (
     RegisterType,
     Service,
     ServicePort,
+    VentLengthRow,
+    VentPiping,
     VentTerminalLimits,
+    VentTerminationRule,
     ft,
     inch,
 )
@@ -50,11 +53,56 @@ def _port(tag: str, service: Service, z_in: float = 0.0, size_in: float | None =
                        notes="Schematic station; the sheet names the face, not the point.")
 
 
+_G = "Goodman IOG-2029A (02/2022)"
+
+
+def _goodman_vent(row_2in: tuple[int, ...], row_3in: tuple[int, ...]) -> VentPiping:
+    """IOG-2029A pp.12-18, one Table 4 row (read off the page image)."""
+    return VentPiping(
+        materials=("pvc", "cpvc", "abs"), min_slope_in_per_ft=0.25, support_spacing=ft(5),
+        min_elbows=1, pair_of_45s_is_one_90=True, outdoor_insulation=inch(0.5),
+        lengths=(VentLengthRow(diameter=inch(2), max_by_elbows=tuple(ft(v) for v in row_2in),
+                               min_equivalent=ft(5)),
+                 VentLengthRow(diameter=inch(3), max_by_elbows=tuple(ft(v) for v in row_3in),
+                               min_equivalent=ft(5))),
+        terminations=(
+            VentTerminationRule(arrangement="level", center_spacing_min=inch(10),
+                                center_spacing_max=inch(24), height_difference_min=inch(0),
+                                height_difference_max=inch(24), vent_projection_min=inch(8),
+                                vent_projection_max=inch(12), intake_projection_max=inch(6)),
+            VentTerminationRule(arrangement="raised", clear_spacing_min=inch(3),
+                                clear_spacing_max=inch(24), height_difference_min=inch(12))),
+        source=(_G + ' pp.12-13: PVC, CPVC or ABS (Sch 40 D1785/F891, SDR 21/26 D2241, fittings '
+                'D2466); "All 90° elbows must be medium or long radius"; "Never common vent '
+                'this appliance"; horizontal runs "supported every three to five feet"; '
+                '"minimum 1/4 inch per foot downward slope toward the furnace"; "All vent '
+                'piping exposed to freezing temperatures must be insulated with 1/2” thick '
+                'closed cell foam". p.14 Table 4 (per pipe; "Minimum requirement for each '
+                'vent pipe is five (5) feet in length and one elbow/tee"; the termination tee '
+                'counts; two 45s are one 90). p.18 Fig. 17 (level: 10-24 in. on centre, '
+                '0-24 in. vertical, vent 8-12 in. and intake 6 in. max off the wall) and '
+                'Figs. 18-19 (vent turned up: 3-24 in. between pipes, 12 in. min vent over '
+                'intake; no projection printed).'))
+
+
 def _furnace(tag: str, model: str, input_btuh: int, output_btuh: int,
-             width_in: float, height_in: float) -> EquipmentType:
+             width_in: float, height_in: float, pipe_centres_in: float,
+             vent: VentPiping) -> EquipmentType:
+    # SS-GM9S96 p.5: both 2 in. stubs on top, the flue 2 in. and the intake 2 5/8 in. back
+    # from the 28 3/4 in. front (side views); the pair C apart, centred (front view: the flue
+    # ~1 7/8 in. in from the right side, seen from the front, +x), the intake left of it.
+    flue_x = width_in / 2 - 1.875
+    stub_note = ("SS-GM9S96 p.5 dimension drawing: flue 2 in. and intake 2 5/8 in. from the "
+                 "front, C apart; z is the 34 1/2 in. cabinet top.")
+
+    def stub(name: str, service: Service, x_in: float, back_in: float) -> ServicePort:
+        return ServicePort(tag=name, service=service, position=(inch(x_in), inch(-14.375 + back_in),
+                           inch(34.5)), connection_size=inch(2), direction=(0, 0, 1),
+                           certainty=PortCertainty.EXACT, notes=stub_note)
+
     return EquipmentType(
         tag=tag, name=f"Goodman {model} gas furnace, {input_btuh // 1000}k, 96% AFUE, 2-pipe",
-        # Depth is UNREAD (28 3/4 vs 23 in. in two copies); the larger is taken.
+        # SS-GM9S96 p.5: 28 3/4 in. deep over the doors (23 in. is the side panel).
         footprint=(inch(width_in), inch(28.75)), height=inch(height_in),
         plan_symbol="goodman-gm9s96-upflow", fuel="natural_gas", afue=0.96, venting="direct_vent",
         input_btuh=input_btuh, heating_output_btuh=output_btuh,
@@ -68,26 +116,31 @@ def _furnace(tag: str, model: str, input_btuh: int, output_btuh: int,
                    'anticipated snow level"; direct vent "at least 12” from any opening '
                    '... (door, window, or gravity air inlet)"; "at least 3 feet above any '
                    'forced air inlet located within 10 feet"; not over public walkways.'),
-        needs=frozenset({Service.GAS, Service.POWER_120, Service.DRAIN, Service.VENT}),
+        vent_piping=vent,
+        needs=frozenset({Service.GAS, Service.POWER_120, Service.DRAIN, Service.FLUE,
+                         Service.COMBUSTION_AIR}),
         # Gas and power ship on the left panel (local -x); the drain exits either side.
         ports=(_port("gas", Service.GAS, 20, 0.5, (-1, 0, 0)),
                _port("power", Service.POWER_120, 20, None, (-1, 0, 0)),
                _port("condensate", Service.DRAIN, 10, 0.75, (1, 0, 0)),
-               _port("vent", Service.VENT, height_in, 2, (0, 0, 1)),
+               stub("flue", Service.FLUE, flue_x, 2.0),
+               stub("combustion_air", Service.COMBUSTION_AIR, flue_x - pipe_centres_in, 2.625),
                _port("supply", Service.SUPPLY_AIR, height_in, None, (0, 0, 1)),
                _port("return", Service.RETURN_AIR, 0, None, (0, 0, -1))),
         source=(f"Goodman {model}: {input_btuh:,} Btu/h input, {output_btuh:,} output, 96% "
                 f"AFUE; {width_in:g} in. wide, 34 5/8 in. high; upflow clearances 0 sides/rear, "
                 "3 in. front, 1 in. top, 24 in. front for service. " + _GM9S96_SPEC + ". Vent 2 "
-                "or 3 in. PVC, 1 or 2 pipes; IOG-2029A Table 4 (*M9S960403AN, per pipe): 2 in. "
-                "75 ft at 1 elbow to 40 ft at 8, 3 in. 114 to 65 ft; min 5 ft and one elbow. "
-                + _GM9S96_IOM + "."),
+                "or 3 in. PVC, 1 or 2 pipes, tabled in vent_piping. " + _GM9S96_IOM + "."),
     )
 
 
-GOODMAN_GM9S96_40 = _furnace("EQ-T-GOODMAN-GM9S960403AN", "GM9S960403AN", 40000, 38440, 14, 34.625)
-GOODMAN_GM9S96_60 = _furnace("EQ-T-GOODMAN-GM9S960603BN", "GM9S960603BN", 60000, 57660, 17.5,
-                             34.625)
+# Table 4 rows and SS-GM9S96 p.5's C (centre to centre of the two stubs).
+GOODMAN_GM9S96_40 = _furnace(
+    "EQ-T-GOODMAN-GM9S960403AN", "GM9S960403AN", 40000, 38440, 14, 34.625, 10.5,
+    _goodman_vent((75, 70, 65, 60, 55, 50, 45, 40), (114, 107, 100, 93, 86, 79, 72, 65)))
+GOODMAN_GM9S96_60 = _furnace(
+    "EQ-T-GOODMAN-GM9S960603BN", "GM9S960603BN", 60000, 57660, 17.5, 34.625, 13.875,
+    _goodman_vent((45, 40, 35, 30, 25, 20, 15, 10), (168, 161, 154, 147, 140, 133, 126, 119)))
 
 # Single-stage: each row's one published output is its minimum and its maximum.
 _GLZS5_CITE = (_GLZS5_SPEC + ", heating with AMST24BU1300A (an air handler, not this house's "
@@ -147,7 +200,15 @@ RHEEM_XG40T06PV40UO = EquipmentType(
                '"K= ... mechanical air supply inlet 3 ft (91 cm) above if within 10 ft"; '
                'outside corner 24 in., inside corner 18 in., regulator vent 3 ft (not graded).'),
     needs=frozenset({Service.GAS, Service.POWER_120, Service.WATER_COLD, Service.WATER_HOT,
-                     Service.VENT}),
+                     Service.FLUE}),
+    # The spec sheet's equivalent lengths; material, slope and supports are UNREAD.
+    vent_piping=VentPiping(
+        lengths=(VentLengthRow(diameter=inch(2), max_equivalent=ft(55), min_equivalent=ft(7),
+                               elbow_equivalent=ft(5)),
+                 VentLengthRow(diameter=inch(3), max_equivalent=ft(150), min_equivalent=ft(7),
+                               elbow_equivalent=ft(5))),
+        source=_RHEEM_SPEC + ': vent 2 in. 7-55 ft, 3 in. 7-150 ft equivalent, "90 deg = 5 '
+               'ft"; materials, slope, supports and 45s UNREAD.'),
     # Water: spec table E "Water Conn. Center" 8 in., A 66 1/4 in. to the top, 3/4 in. NPT;
     # the elevation draws hot on the left, cold on the right, seen from the front (+y local).
     ports=(_port("gas", Service.GAS, 14, 0.5, (1, 0, 0)),
@@ -160,7 +221,7 @@ RHEEM_XG40T06PV40UO = EquipmentType(
                        position=(inch(-4), ft(0), inch(66.25)), connection_size=inch(0.75),
                        direction=(0, 0, 1), certainty=PortCertainty.EXACT,
                        notes="Spec table E (8 in. centres) and A; hot left of centre."),
-           _port("vent", Service.VENT, 66.25, 3, (0, 0, 1))),
+           _port("flue", Service.FLUE, 66.25, 3, (0, 0, 1))),
     source=("Rheem XG40T06PV40UO: 40 gal nominal (38 rated), 40,000 Btu/h, UEF 0.69, FHR 86; "
             "66 1/4 in. to the top, 19 3/4 in. diameter, gas at 14 in., water 8 in. centres, "
             "T&P at 53 1/2 in.; vent 2 in. (7-55 ft) or 3 in. (7-150 ft) equivalent, "

@@ -36,6 +36,8 @@ const SOLID_CATEGORY_LABEL: Record<string, string> = {
   pipe_radon: "Radon pipe",
   pipe_sump_discharge: "Sump discharge",
   pipe_refrigerant: "Refrigerant lineset",
+  pipe_flue: "Burner vent (flue)",
+  pipe_combustion_air: "Combustion-air pipe",
   pipe_sleeve: "Cast-in sleeve",
   conduit_power: "Power conduit",
   conduit_data: "Data conduit",

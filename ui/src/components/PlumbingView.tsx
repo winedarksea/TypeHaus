@@ -26,6 +26,8 @@ const SYSTEM_COLOR: Record<string, string> = {
   radon: "#8c9499",
   sump_discharge: "#e6e6e0",
   refrigerant: "#1f1f21",
+  flue: "#ebebe6",
+  combustion_air: "#dbe0e6",
 };
 const SYSTEM_LABEL: Record<string, string> = {
   drain: "drain",
@@ -36,6 +38,8 @@ const SYSTEM_LABEL: Record<string, string> = {
   radon: "radon",
   sump_discharge: "sump discharge",
   refrigerant: "lineset",
+  flue: "flue",
+  combustion_air: "combustion air",
 };
 
 // PipeAccessoryKind → what a plumbing sheet calls it. Mirrors the engine enum

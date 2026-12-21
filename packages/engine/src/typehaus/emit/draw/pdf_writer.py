@@ -106,6 +106,8 @@ _LAYER_STYLE = {
     "M-HVAC-RDFF": ("#4a8a6a", 0.6),
     "M-HVAC-EXHS": ("#6a8a2a", 0.6),
     "M-HVAC-RFRG": ("#6a2a6a", 0.6),
+    "M-EXHS-FLUE": ("#b04a1a", 0.6),
+    "M-HVAC-CMBA": ("#1a8a8a", 0.6),
     "M-HVAC-EQPM": ("#2a6a4a", 0.8),
     "E-POWR-DEVC": ("#8a2a2a", 0.5),
     "E-POWR-CNDT": ("#b05050", 0.4),

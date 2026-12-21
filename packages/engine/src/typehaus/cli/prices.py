@@ -425,6 +425,8 @@ UNPRICED_VIEWS: dict[str, str] = {
     # One row per refrigerant set; a house prices the kits by an allowance driven off
     # ``kit_length_ft`` (decision #139), never per row.
     "linesets": "kit schedule; priced by an allowance driven off kit_length_ft",
+    # Pipe bills in [pipe_runs], elbows in [pipe_fittings]; the hangers by an allowance (#179).
+    "appliance_vents": "burner vent schedule; hangers priced by an allowance driven off supports",
     # ``solar`` is a dict of summaries (panel/watt totals, the per-string voltage check);
     # the priced view of it is the ``solar_modules`` list beside it — see ``takeoff/bom.py``.
     # ``conductors`` and ``data_raceways`` are priced in their own sections: the model

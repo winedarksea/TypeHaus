@@ -235,7 +235,8 @@ def _ifc_ports(product: object) -> tuple[dict[str, object], ...]:
                 service = pset.get("service")
                 if not pset or service not in {"water_cold", "water_hot", "drain", "vent",
                                                "gas", "power_120", "power_240",
-                                               "supply_air", "return_air"}:
+                                               "supply_air", "return_air", "flue",
+                                               "combustion_air"}:
                     continue
                 ports.append({"tag": str(pset.get("tag", port.Name or "port")),
                               "service": str(service),

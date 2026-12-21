@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Literal
 
 from typehaus.model.base import HausModel
+from typehaus.model.vent_piping import VentPiping
 from typehaus.quantities import Length
 
 #: IFGC 503.8 / MN 1346 Table 501.4.1 categories: direct vent (sealed, both pipes outdoors),
@@ -44,3 +45,5 @@ class CombustionFacts(HausModel):
     #: heat pump carries the design hour on it (the dual-fuel path in ``takeoff/hvac``).
     heating_output_btuh: float | None = None
     vent_terminal_limits: VentTerminalLimits | None = None
+    #: Pipe material, length table, slope and terminal pair (decision #179).
+    vent_piping: VentPiping | None = None

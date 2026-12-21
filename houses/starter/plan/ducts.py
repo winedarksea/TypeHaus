@@ -181,7 +181,7 @@ DUCTS_BASEMENT = [
     # ---- furnace supply -------------------------------------------------------------------
     DuctRun(uid="M1TT7D3RBW", system=_SUP, tag="DU-B-SUP-TRUNK", width=inch(16), depth=inch(8),
             material="galvanized",
-            path=(pt(inch(190), inch(40)), pt(inch(190), inch(40)), pt(inch(190), inch(100)),
+            path=(pt(inch(190), inch(36.125)), pt(inch(190), inch(36.125)), pt(inch(190), inch(100)),
                   pt(inch(384), inch(100))),
             elevations=(inch(34), inch(82), inch(82), inch(82))),
     DuctRun(uid="VK046RYXH3", system=_SUP, tag="DU-B-SUP-TRUNK-W", width=inch(16), depth=inch(8),

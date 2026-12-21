@@ -368,6 +368,7 @@ from typehaus.model.types import (
     TerminalNeckInlet,
     WindowType,
 )
+from typehaus.model.vent_piping import VentLengthRow, VentPiping, VentTerminationRule
 from typehaus.model.vent_run import VentIncreaser
 from typehaus.model.views import (
     Continuity,
@@ -544,6 +545,7 @@ __all__ = [
     "GroundingStandard", "GroundingElectrode", "BondingConductor", "ServiceEntrance",
     "LabelStandard", "LedCable", "LedChannel", "LedController", "LedStandard", "LedStrip",
     "LinesetStandard", "RefrigerantLimits", "VentTerminalLimits",
+    "VentLengthRow", "VentPiping", "VentTerminationRule",
     "PipeInsulationRow", "PipeInsulationStandard",
     "PenetrationStandard", "PenetrationSleeveRow", "BondSleeveRow", "BootRow", "StrapBlockRow",
     "LinesetInletRow", "MountBlockRow", "FlatMountRow", "StrutRow",

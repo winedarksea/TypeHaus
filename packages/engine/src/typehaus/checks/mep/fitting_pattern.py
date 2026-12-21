@@ -123,7 +123,10 @@ def _takeoff_in(record, elbows: dict) -> float:
         radius_m = hit[0].radius_m() if hit is not None else None
         radius = radius_m / M_PER_IN if radius_m else None
     radius = radius or getattr(record.spec, "bend_radius_in", None)
-    return radius * math.tan(math.radians(record.angle_deg) / 2.0) if radius else 0.0
+    if radius:
+        return radius * math.tan(math.radians(record.angle_deg) / 2.0)
+    # A socket elbow with a read centre-to-face (the burner vent's, #179) takes that much.
+    return getattr(record.spec, "center_to_face_in", None) or 0.0
 
 
 def _floor_in(record) -> float:

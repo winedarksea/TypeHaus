@@ -172,11 +172,13 @@ CONDENSATE_BASEMENT = [
                   pt(inch(143), inch(53.5)), pt(inch(143), inch(57))),
             diameter=inch(0.75), material="pvc",
             elevations=(inch(9.5), inch(9.45), inch(9.4), inch(8.6), inch(8.5))),
-    # Coil: over the furnace top and down onto the furnace's line (IOG-2029A p.19 allows a
-    # common drain). Its trap and open tee, no higher than the collector box, are field parts.
+    # Coil: over the furnace top, between the coil's face and the flue and intake stubs, and
+    # down onto the furnace's line (IOG-2029A p.19 allows a common drain). Its trap and open
+    # tee, no higher than the collector box, are field parts.
     PipeRun(uid="F9WB6Q3VP8", tag="PR-B-COIL-COND", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(195), inch(50.5)), pt(inch(195), inch(52)), pt(inch(180.75), inch(52)),
+            path=(pt(inch(195), inch(46.625)), pt(inch(195), inch(48.25)),
+                  pt(inch(180.75), inch(48.25)), pt(inch(180.75), inch(52)),
                   pt(inch(180.75), inch(52))),
             diameter=inch(0.75), material="pvc",
-            elevations=(inch(36.625), inch(36.55), inch(36.2), inch(9.45))),
+            elevations=(inch(36.625), inch(36.55), inch(36.2), inch(36.1), inch(9.45))),
 ]

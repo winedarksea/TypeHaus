@@ -148,9 +148,10 @@ def run_storeys(model: ResolvedModel) -> dict[str, str]:
 
 #: Pressure lines by their drawing abbreviation (M2-105: the enum text printed).
 _SYSTEM_TEXT = {"water_cold": "CW", "water_hot": "HW", "sump_discharge": "SUMP DISCHARGE",
-                "refrigerant": "RS/RL"}
+                "refrigerant": "RS/RL", "flue": "FLUE", "combustion_air": "CA"}
 #: Pipe systems drawn off the plumbing layers: a pump's line is stormwater, a lineset HVAC.
-_SYSTEM_LAYER = {"sump_discharge": "P-STRM-LEDR", "refrigerant": "M-HVAC-RFRG"}
+_SYSTEM_LAYER = {"sump_discharge": "P-STRM-LEDR", "refrigerant": "M-HVAC-RFRG",
+                 "flue": "M-EXHS-FLUE", "combustion_air": "M-HVAC-CMBA"}
 
 
 def run_label(run) -> str:

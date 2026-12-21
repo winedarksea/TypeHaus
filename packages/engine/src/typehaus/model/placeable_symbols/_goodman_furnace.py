@@ -2,9 +2,9 @@
 
 Read from SS-GM9S96/GC9S96 (2/22) and IOG-2029A: two front doors (burner above, blower
 below); gas, high-voltage and the condensate hose through either side panel, shipped left
-(``left`` = local -x, viewed from the front); 2 in. flue and intake in the alternate side
-holes when a coil caps the top. The sheets carry no dimensions for these, so every station
-is schematic. Fittings project at most ``SIDE_PROJECTION_IN`` past the cabinet.
+(``left`` = local -x, viewed from the front); those stations are schematic. The 2 in. flue
+and intake stubs stand on top at the front (SS-GM9S96 p.5, ``TOP_STUB_*``), in front of the
+coil set back flush (#179). Side fittings project at most ``SIDE_PROJECTION_IN``.
 """
 
 from __future__ import annotations
@@ -17,6 +17,11 @@ FURNACE_IN = (17.5, 28.75, 34.625)  # the B cabinet; the 14 in. A scales from it
 COIL_IN = (17.5, 21.0, 22.0)
 SIDE_PROJECTION_IN = 1.25  # test allowance, shared by both symbols
 FRONT_PROJECTION_IN = 1.0  # coil condensate stub
+#: SS-GM9S96 p.5: stub centres off the front (flue 2 in., intake 2 5/8 in.), the flue 1 7/8 in.
+#: in from the right side, the intake C (by cabinet width A) to its left; ~3/4 in. proud.
+TOP_STUB_FRONT_IN = {"furnace:flue": 2.0, "furnace:intake": 2.625}
+TOP_STUB_SIDE_IN, TOP_STUB_RISE_IN = 1.875, 0.75
+TOP_STUB_C_IN = {14.0: 10.5, 17.5: 13.875, 21.0: 17.375, 24.5: 20.875}
 DOOR_SPLIT_IN = 18.6  # lower (blower) door top; the burner door starts a seam above
 
 
@@ -81,13 +86,23 @@ def goodman_gm9s96(width: float, depth: float, height: float) -> Geometry:
     parts += [
         pipe(left, 0.0, 20.0, 0.55, 1.0, "metal-black", "furnace:gas-inlet"),
         pipe(left, 0.0, 20.0, 0.75, 0.3, "metal", "furnace:gas-grommet"),
-        pipe(left, 5.0, 29.0, 1.19, SIDE_PROJECTION_IN, "plastic-white", "furnace:flue"),
-        pipe(left, -5.0, 29.0, 1.19, SIDE_PROJECTION_IN, "plastic-white", "furnace:intake"),
         # Drain, right panel: either side is allowed, and the pump stands on this one.
         pipe(half_w, -12.0, 9.5, 0.45, 0.9, "plastic-white", "furnace:condensate"),
         # 7/8 in. high-voltage hole, junction box behind it inside the burner compartment.
         pipe(left, -7.0, 24.0, 0.45, 0.3, "metal", "furnace:hv-bushing"),
     ]
+    # Top stubs at their dimensioned stations (real inches, not scaled with the box).
+    inch = 0.0254
+    flue_x = width / 2 - TOP_STUB_SIDE_IN * inch
+    wide_in = width / inch
+    centres = TOP_STUB_C_IN.get(round(wide_in, 3), TOP_STUB_C_IN[17.5] * wide_in / 17.5) * inch
+    stub_z = height - TOP_STUB_RISE_IN / 2 * inch  # the coupling tops out at the catalog H
+    for x, role in ((flue_x, "furnace:flue"), (flue_x - centres, "furnace:intake")):
+        stub_y = -depth / 2 + TOP_STUB_FRONT_IN[role] * inch
+        stub = round_cylinder((x, stub_y, stub_z), 1.19 * inch, TOP_STUB_RISE_IN * inch,
+                              axis=2, color="plastic-white")
+        stub["role"] = role
+        parts.append(stub)
     strokes = (rect(0, 0, width, depth, fill="appliance-steel"),
                line((-width / 2, -depth / 2 + 0.9 * sy), (width / 2, -depth / 2 + 0.9 * sy)),
                rect(0, -depth / 2 + 0.45 * sy, width * 0.9, 0.3 * sy, weight=DETAIL_WEIGHT))

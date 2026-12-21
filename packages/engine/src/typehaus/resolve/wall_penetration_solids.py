@@ -106,13 +106,13 @@ def _cover_solids(model: Any, standard: Any, add) -> None:
     """The lineset cover channel, swept along each set's outdoor leg."""
     from shapely.geometry import Point
 
-    from typehaus.resolve.linesets import _interior_sets
+    from typehaus.resolve.linesets import interior_sets
 
     row = standard.lineset_inlet
     runs = [r for r in model.pipe_runs if r.system == "refrigerant" and r.z_m]
     if row is None or not runs:
         return
-    interior = _interior_sets(model)
+    interior = interior_sets(model)
 
     def outside(p) -> bool:
         return not any(z0 <= p[2] <= z1 and shape.covers(Point(p[0], p[1]))

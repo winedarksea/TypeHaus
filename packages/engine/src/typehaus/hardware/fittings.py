@@ -38,6 +38,8 @@ SERVICE_RACEWAY = "raceway"
 SERVICE_REFRIGERANT = "refrigerant"  # soft ACR coil: bent, flared only at its ends
 SERVICE_GAS = "gas"  # threaded black steel
 SERVICE_SUMP_DISCHARGE = "sump_discharge"  # Schedule 40 PVC pressure
+SERVICE_FLUE = "flue"  # a burner's plastic vent (#179)
+SERVICE_COMBUSTION_AIR = "combustion_air"
 
 # Pattern families. A ``kind`` is what the fitting DOES, so one kind may hold several
 # patterns at different angles (an elbow at 90, 45 and 22.5) and the angle selects.

@@ -53,6 +53,7 @@ KIND_POLICY: dict[str, Treatment] = {
     # MEP runs, boxes and devices.
     **dict.fromkeys(("pipe_drain", "pipe_vent", "pipe_water_cold", "pipe_water_hot",
                      "pipe_radon", "pipe_sump_discharge", "pipe_refrigerant", "pipe_gas",
+                     "pipe_flue", "pipe_combustion_air",
                      "pipe_sleeve", "duct_supply", "duct_dryer", "expansion_tank",
                      "duct_return", "duct_exhaust", "duct_outdoor_air", "duct_transfer",
                      "conduit_power", "conduit_data", "grounding_electrode",

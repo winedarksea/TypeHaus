@@ -15,12 +15,9 @@ there is a part, derived here once rather than three ways (take-off, IFC, router
   turn, or ``None`` with :attr:`FittingRecord.gap` saying why not.
 
 They disagree on catlin (``elbow-22.5-1in``); merging the two would have buried that.
-
 **A bendable service is not a fitting service.** Copper and PEX turn by being bent, to a
 radius the *product* bounds; DWV and rigid duct turn by being fitted, so
-:attr:`FittingRecord.bendable` carries which one it is and the grading reads it.
-
-Stdlib only, like the rest of ``resolve/``.
+:attr:`FittingRecord.bendable` carries which one it is and the grading reads it. Stdlib only.
 """
 
 from __future__ import annotations
@@ -34,8 +31,10 @@ from typehaus.hardware.fittings import (
     KIND_ELBOW,
     KIND_TEE,
     KIND_WYE,
+    SERVICE_COMBUSTION_AIR,
     SERVICE_DRAIN,
     SERVICE_DUCT,
+    SERVICE_FLUE,
     SERVICE_RACEWAY,
     SERVICE_REFRIGERANT,
     SERVICE_SUPPLY,
@@ -67,6 +66,8 @@ SERVICE_BY_SYSTEM: dict[str, str] = {
     "water_hot": SERVICE_SUPPLY,
     "water_cold": SERVICE_SUPPLY,
     "refrigerant": SERVICE_REFRIGERANT,
+    "flue": SERVICE_FLUE,
+    "combustion_air": SERVICE_COMBUSTION_AIR,
 }
 
 #: Services whose turns are made by bending the product rather than by a fitting. A turn off

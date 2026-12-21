@@ -407,6 +407,11 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.linesets import derive_linesets
 
         derive_linesets(model)
+    with _stage("appliance_vents"):
+        # Beside linesets: a burner's flue and intake, port to terminal (#179).
+        from typehaus.resolve.appliance_vents import derive_appliance_vents
+
+        derive_appliance_vents(model)
     with _stage("wall_penetrations"):
         # After placeables, grounding and every run: metal-wall crossings and mounts (#142).
         from typehaus.resolve.wall_penetrations import derive_wall_penetrations

@@ -15,6 +15,7 @@ from typehaus.hardware.config import (
 )
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.anchors import sill_gasket_rows
+from typehaus.takeoff.appliance_vents import appliance_vent_takeoff
 from typehaus.takeoff.attic_markers import depth_marker_rows
 from typehaus.takeoff.backup_calc import backup_runtime_summary
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
@@ -255,6 +256,8 @@ def bill_of_materials(
         "freeze_protection": freeze_protection_takeoff(model),
         # Refrigerant sets, one row each: the kit ordered (→ resolve/linesets.py, #139).
         "linesets": lineset_takeoff(model),
+        # A burner's flue and intake, one row each: the supports the maker spaces (#179).
+        "appliance_vents": appliance_vent_takeoff(model),
         "ducts": duct_takeoff(model),
         # Elbows by the piece off the ducts' own 3D polylines, the same derivation
         # [pipe_fittings] uses. Only possible since DuctRun gained elevations: a plan

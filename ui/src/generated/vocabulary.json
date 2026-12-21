@@ -281,7 +281,9 @@
     "passage_return": 15592419,
     "penetration_boot": 2369065,
     "penetration_seal": 15906905,
+    "pipe_combustion_air": 14409958,
     "pipe_drain": 3355448,
+    "pipe_flue": 15461350,
     "pipe_gas": 14270259,
     "pipe_radon": 9213081,
     "pipe_refrigerant": 2039585,
@@ -539,7 +541,9 @@
     "passage_return": 15592419,
     "penetration_boot": 2369065,
     "penetration_seal": 15906905,
+    "pipe_combustion_air": 14409958,
     "pipe_drain": 3355448,
+    "pipe_flue": 15461350,
     "pipe_gas": 14270259,
     "pipe_radon": 9213081,
     "pipe_refrigerant": 2039585,
@@ -854,8 +858,14 @@
     "penetration_seal": [
       "plumbing"
     ],
+    "pipe_combustion_air": [
+      "mechanical"
+    ],
     "pipe_drain": [
       "plumbing"
+    ],
+    "pipe_flue": [
+      "mechanical"
     ],
     "pipe_gas": [
       "plumbing"
@@ -1107,7 +1117,9 @@
     "passage_return": "drywall",
     "penetration_boot": "siding",
     "penetration_seal": "plumbing",
+    "pipe_combustion_air": "mechanical",
     "pipe_drain": "plumbing",
+    "pipe_flue": "mechanical",
     "pipe_gas": "plumbing",
     "pipe_radon": "plumbing",
     "pipe_refrigerant": "mechanical",

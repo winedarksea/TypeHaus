@@ -165,7 +165,7 @@ def test_parts_stay_inside_the_declared_box_and_name_a_real_colour(
         side_projection = width * 3.5 / 24.25
         projection = depth * 3.5 / 24.25
     if symbol in {"goodman-gm9s96-upflow", "goodman-capta-coil"}:
-        # Side fittings (gas, flue, intake, drain, lines) stand 1 1/4 in. off the cabinet;
+        # Side fittings (gas, drain, lines) stand 1 1/4 in. off the cabinet;
         # the coil's condensate stub reaches 1 in. past its front.
         side_projection = width * 1.25 / 17.5
         projection = depth * 1.0 / (21 if "coil" in symbol else 28.75)

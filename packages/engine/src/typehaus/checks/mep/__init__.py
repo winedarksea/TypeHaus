@@ -6,6 +6,7 @@ from typehaus.checks.mep import (  # noqa: F401 - register
     air_handler_coordination,
     air_handler_installation,
     appliance_access,
+    appliance_vents,
     bay_packing,
     condensate_overflow,
     conduit_bends,

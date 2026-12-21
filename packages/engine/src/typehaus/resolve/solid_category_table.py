@@ -58,6 +58,8 @@ ROWS: tuple[C, ...] = (
     *(_pipe(s) for s in ("drain", "vent", "water_hot", "water_cold", "gas", "radon",
                          "sump_discharge")),
     _pipe("refrigerant", trade="mechanical"),  # a lineset, billed in [linesets]
+    _pipe("flue", trade="mechanical"),  # a burner's vent and intake (#179)
+    _pipe("combustion_air", trade="mechanical"),
     *(C(name, trade="plumbing", ifc_class="IfcPipeFitting", ifc_predefined="USERDEFINED",
         ifc_object_type=name.upper(), billed_elsewhere=True, collision=_HARD)
       for name in ("cleanout_fitting", "cleanout_extension", "cleanout_cap")),

@@ -26,7 +26,7 @@ from typehaus.library.transitions import GENERIC_TRANSITIONS
 
 from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts_erv, electrical,
                   electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
-                  lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
+                  furnace_vent, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
 from plan import earthwork, window_wells
 from plan.storeys import basement, garage, garage_foundation, main, upper
@@ -126,7 +126,7 @@ PLAN = (
               mep.SLEEVES_LAUNDRY, mep.CONDENSATE_BASEMENT),
          *_on(AIR_ON, mep_equipment.BASEMENT_EQUIPMENT, mep_equipment.PIPES, ducts.DUCT_STANDARD,
               ducts.DUCTS_BASEMENT, ducts_erv.ERV_DUCTS, lineset.LINESET_STANDARD,
-              lineset.LINESETS_BASEMENT),
+              lineset.LINESETS_BASEMENT, furnace_vent.FURNACE_VENT_BASEMENT),
          *_on(ELECTRICAL_ON, electrical.BASEMENT_DEVICES, electrical_service.GROUNDING)],
     )
     .with_elements(

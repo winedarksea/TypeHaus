@@ -150,6 +150,9 @@ def _ref_values(element) -> Iterator[str]:
             yield from (v for v in value if isinstance(v, str))
 
 
+_VENT_END_M = 0.0508  # mep.appliance_vent_reach's 2"
+
+
 def relations(ctx: CheckContext, tags: set[str]) -> dict[str, set[str]]:
     """tag -> references and exact service-port connections, in either direction."""
     out: dict[str, set[str]] = {tag: set() for tag in tags}
@@ -194,6 +197,10 @@ def relations(ctx: CheckContext, tags: set[str]) -> dict[str, set[str]]:
                         <= _EXACT_PORT_TOLERANCE_M:
                     out[port.equipment_tag].add(run.tag)
                     break
+    # A burner vent ending in its terminal (``vent_of_ref`` + ``serves``): reach grades it.
+    for vent in getattr(ctx.model, "appliance_vents", ()):
+        if vent.terminal_tag in out and (vent.terminal_offset_m or 0.0) <= _VENT_END_M:
+            out[vent.terminal_tag] |= set(vent.runs)
     return out
 
 

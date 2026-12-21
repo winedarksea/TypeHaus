@@ -13,6 +13,9 @@ Each rule takes the stricter of the code and the maker's ``VentTerminalLimits``:
 * any mechanical-draft exhaust stands >= 3 ft above a forced-air inlet within 10 ft (item 1);
   the appliance's own intake is exempt.
 
+* a direct-vent pair keeps the maker's spacing, height difference and projection
+  (``appliance_vent_pairs.py``, decision #179).
+
 The ERV intake's own height is ``mep.erv_outdoor_terminals``'s. ``MepPreferences.
 vent_terminal_above_grade_in`` is a house snow line: below it is an advisory, never a FAIL.
 A terminal whose maker table is unread, or that cannot be measured, is UNKNOWN, never PASS.
@@ -22,6 +25,7 @@ Not graded: corners, regulators, walkways (the model carries none of them).
 from __future__ import annotations
 
 from typehaus.checks._authoring import advisory, failed, not_applicable, passed, unknown
+from typehaus.checks.mep.appliance_vent_pairs import pair_findings
 from typehaus.checks.mep.erv_exhaust_openings import box_gap_m, operable_openings
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -207,4 +211,5 @@ def vent_termination_clearance(ctx: CheckContext) -> list[Finding]:
         if term.vent_role in ("exhaust", "concentric"):
             out.extend(_grade_exhaust(ctx, term, at, appliance, kind, limits, terminals,
                                       placed))
+    out.extend(pair_findings(ctx, types))
     return out

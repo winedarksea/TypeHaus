@@ -633,6 +633,11 @@ MN_2020 = JurisdictionProfile(
         # Decisions #165-#166 (starter Cape P6).
         PermitItemSpec("Vent terminal clearances", ("mep.vent_termination_clearance",),
                        ("IFGC 503.8", "Minn. R. 1322.0403 R403.5.11")),
+        # Decision #179: a burner's own pipes, read against its installation manual.
+        PermitItemSpec("Appliance vent and combustion-air piping",
+                       ("mep.appliance_vent_reach", "mep.appliance_vent_length",
+                        "mep.appliance_vent_slope", "mep.appliance_vent_material"),
+                       ("IFGC 2018 503.2.3", "IFGC 2018 503.4.1", "IFGC 2018 503.9")),
         PermitItemSpec("Kitchen makeup air", ("code.MN_1346_0501_makeup_air",),
                        ("Minn. R. 1346.0501 Table 501.4.1",)),
 
