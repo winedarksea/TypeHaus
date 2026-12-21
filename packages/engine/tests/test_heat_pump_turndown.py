@@ -70,7 +70,8 @@ _CATLIN = {
     # 14,621 before the 1-1/2" roof rise (2026-11-10): more wall and volume, cap 11,696 -> 11,709.
     # 14,637 / 0.96 / -9.4 °F before RM-S-PLANT left the zone (2026-11-12, its own heater).
     # 13,431 / -15.7 °F before the east facade rebalance (91a920d6e, 2026-11-16).
-    "EQ-M-HP1-OD": (13_518, 14_000, 5.0, 1.04, -15.2, _ADVISED),
+    # 13,518 before the study joined the stair void (2026-12-21): ventilation share only.
+    "EQ-M-HP1-OD": (13_513, 14_000, 5.0, 1.04, -15.2, _ADVISED),
     # The living-east rework replaces two 27x48 windows with one 63x48 unit, adding 3 sf
     # of glass to System 2's main-storey zone (2026-10-16). 13,855 / 0.64 / 23.6 °F, and
     # HP3 910 / 3.08, before the 2026-10-21 bath 1 rework moved the powder room's walls.
@@ -98,7 +99,8 @@ _CATLIN = {
     # where GARDEN_FRAMED_2X6 carried 4" XPS, -21 Btu/h (14,424 still under court-face-brick).
     # 14,403 before D-M-ENTRY's on-edge 2-2x6 header (2026-11-28).
     # 14,402 before AO-M-RFG-HP3 closed (2026-12-14): wall where the 4" bore was.
-    "EQ-M-HP2-OD": (14_403, 8_800, 5.0, 0.61, 26.1, not _ADVISED),
+    # 14,403 / 26.1 °F before the study joined the stair void (2026-12-21), as HP1.
+    "EQ-M-HP2-OD": (14_416, 8_800, 5.0, 0.61, 26.2, not _ADVISED),
     # D-M-ENTRY's Therma-Tru unit replaces its 36x80 void (2026-10-29): 905 -> 921.
     # 921 / 3.04 before RM-M-MUD-CLOSET went 13.84 -> 12.96 sf (2x6 STOS wall, 2026-11-01).
     # 919 before #112 (2026-11-01): the same ventilation-share dilution, 918.59 -> 918.46.
@@ -194,14 +196,14 @@ def test_the_binding_row_is_NOT_the_design_row(catlin_ctx) -> None:
 
 
 def test_the_cap_is_manual_s_and_is_stated_in_btu_per_hour_too(catlin_ctx) -> None:
-    """0.80 as a ratio is a number nobody can act on; ``10,815 Btu/h against this zone's
-    13,518`` is one an equipment selector can shop against."""
+    """0.80 as a ratio is a number nobody can act on; ``10,810 Btu/h against this zone's
+    13,513`` is one an equipment selector can shop against."""
     assert _MAX_MINIMUM_SIZING_FACTOR == 0.80
     finding = _findings(catlin_ctx)["EQ-M-HP1-OD"]
     assert "Manual S caps it at 0.80" in finding.message
     # 10,814 before the 2026-11-25 basement replan nudged the basement volumes (HP1's
     # ventilation share, under 1 Btu/h).
-    assert "10,815 Btu/h" in finding.message  # 0.80 x the unrounded design load
+    assert "10,810 Btu/h" in finding.message  # 0.80 x the unrounded design load
 
 
 # --- §3. the crossover ------------------------------------------------------------------------

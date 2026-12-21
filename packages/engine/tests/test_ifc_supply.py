@@ -247,7 +247,7 @@ def test_every_routed_run_category_is_declared(catlin_model_ro):
     minted = {(s.category or "").lower() for s in catlin_model_ro.solids if s.sweep is not None}
     fittings = {"cleanout_fitting", "cleanout_extension", "cleanout_cap"}
     geometric = {"railing", "beam", "pipe_sleeve", "insulation", "insulation_wrap",
-                 "terminal_neck"}
+                 "terminal_neck", "spiral_stair_rail"}
     assert (minted - geometric - fittings - DRAINAGE_CATEGORIES
             <= ROUTED_RUN_CATEGORIES)
 

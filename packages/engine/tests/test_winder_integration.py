@@ -195,8 +195,8 @@ def test_winder_detail_and_framing_sheet_draw_resolved_edges(
 
 
 def test_architectural_plan_shows_the_actual_clear_inner_boundary(stair, model):
-    scene = build_floorplan(model, stair.to_storey)
-    # The notch's south edge is FO-W's south edge, drawn once, by the opening.
+    # The departure plan: on the arrival plan the upper deck hides the turn outside the well.
+    scene = build_floorplan(model, stair.storey)
     opening = model.plan.by_tag(model.plan.by_tag(stair.tag).floor_opening)
     edges = unary_union(
         [

@@ -266,7 +266,7 @@ def test_garage_foundation_draws_slab_thermal_break(catlin_model):
     "storey_stack:rim:EXT_2X6",
     # Cut down a joist bay at the wall midpoint (F3-112): the station moves onto a joist line.
     "storey_stack:rim:INT_2X6_BRG_MUDROOM_UPPER_GWB|INT_2X6_BRG_PLUMBING_HALF",
-    "storey_stack:rim:INT_2X6_BRG_HALF|PLANT_INT_2X6_BRG_HUMID",
+    "storey_stack:rim:INT_2X6_BRG_RC_HALF|PLANT_INT_2X6_BRG_HUMID",
 ])
 def test_rim_band_names_a_floor_in_the_cut(catlin_model, key):
     derived = next(d for d in derive_detail_slices(catlin_model) if d.key == key)
@@ -284,6 +284,8 @@ def test_rim_band_names_a_floor_in_the_cut(catlin_model, key):
     "storey_stack:rim:STAIRWELL_PARTITION_4H",
     "storey_stack:rim:INT_2X4_PARTITION_HALF|INT_2X6_BRG_EXPOSED_PLY",
     "storey_stack:rim:EXT_2X6_BOARD_BATTEN|GARDEN_CURB_6",
+    # W-A-C1 stops at the study void (y 67"): no joist line falls clear of its openings.
+    "storey_stack:rim:INT_2X6_BRG_HALF|PLANT_INT_2X6_BRG_HUMID",
 ])
 def test_rim_band_without_a_floor_derives_no_detail(catlin_model, key):
     assert key not in {d.key for d in derive_detail_slices(catlin_model)}

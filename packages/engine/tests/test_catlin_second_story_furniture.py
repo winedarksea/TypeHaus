@@ -218,8 +218,8 @@ def test_deleted_study_rocker_and_duplicate_pot_reach_the_takeoff(catlin_model_r
     }
     assert rows["FURN-PLANT-18"]["count"] == 3
     assert set(rows["FURN-PLANT-18"]["tags"]) == expected_pot_tags
-    assert rows["FURN-ROCKING-CHAIR-30"]["count"] == 1
-    assert rows["FURN-ROCKING-CHAIR-30"]["tags"] == ["FURN-S-PLANT-ROCKER"]
+    assert set(rows["FURN-ROCKING-CHAIR-30"]["tags"]) == {
+        "FURN-S-PLANT-ROCKER", "FURN-S-STUDY-ROCKER"}  # Study 2's again since 2026-12-21
     assert rows["FURN-BED-TWIN-36"]["tags"] == ["FURN-S-BED1"]
     assert "FURN-S-BED1" not in rows["FURN-QUEEN-BED"]["tags"]
 

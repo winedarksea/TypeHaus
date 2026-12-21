@@ -240,7 +240,9 @@ def _emit_one(b: SceneBuilder, model: ResolvedModel, stair, storey: str, cut_z: 
         bands = [*bands, plate]
         ledger.claim_ring(list(plate.exterior.coords)[:-1])  # its edge can be a nosing line
     deck = None
-    if storey == stair.to_storey != stair.storey and (over := _deck_over(model, stair, storey)):
+    if (storey == stair.to_storey != stair.storey
+            and any(member.category == "winder" for member in stair.members)
+            and (over := _deck_over(model, stair, storey))):
         deck = union_all(over)
         bands = [*bands, deck]
     occluder = union_all(bands) if bands else None

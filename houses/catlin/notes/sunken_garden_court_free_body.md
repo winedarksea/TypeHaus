@@ -2412,6 +2412,11 @@ less; a PE reading this row should read it beside the E band. The next board up 
 > zone. D -966.0 lb, friction 0.25 x 966.0 = -241.5: (102,315.5 - 241.5) / 13,896.75 = 7.3452
 > (ratio 0.2042). Brick variant: (102,566.5 - 241.5) / 27,315.75 = 3.7460 (was 3.7549); basis 8,
 > / 46,348.0 = 2.2078 (was 2.2130). T, the line and every other row are unchanged.
+>
+> **Amendment 2026-12-21 (the study under the spiral).** Global FS 7.3452 -> **7.3417**. Only D
+> moved: the attic guard wall W-A-GC-S (78.375 x 44) is gone, 78.375 x 44 / 18 = **-191.6 lb**,
+> friction -47.9: (102,074.0 - 47.9) / 13,896.75 = 7.3417 (ratio 0.2043). Brick variant
+> (102,325.0 - 47.9) / 27,315.75 = 3.7442; basis 8, / 46,348.0 = 2.2067.
 
 Hand-worked before the engine; `tests/test_thermal_break.py` reproduces it. **Supersedes §11k
 as the graded basis.** The owner's brief: a detail that does not hinge on an estimated foam

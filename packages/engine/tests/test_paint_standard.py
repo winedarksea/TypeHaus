@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from shapely.geometry import Polygon
 
 from typehaus.model.assembly import Layer
@@ -62,6 +64,7 @@ def test_equals_refs_are_linted(catlin_plan) -> None:
 
     class _Ctx:
         plan = catlin_plan.model_copy(update={"library": library})
+        model = SimpleNamespace(stairs=())
 
     assert any("PROD-NOPE" in f.message for f in unknown_product_ref(_Ctx()))
 

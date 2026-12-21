@@ -76,6 +76,8 @@ _LP_TAGS = (*_FOOT, *_STEM)        # the LP default's four
 # 2026-12-21 (basement opened up, note §11l amendment): W-B-CW, -CW3 and -CW2 gone, -964.6 lb,
 # and the bath's north wall 2" shorter in height-weighted line, -1.4: D 279,800.0. Friction
 # 69,950.0: 102,325.0 / 27,315.75 = 3.7460; basis 8 102,325.0 / 46,348.0 = 2.2078.
+# 2026-12-21 (the study under the spiral): W-A-GC-S gone, 78.375 x 44 / 18 = -191.6 lb, -47.9 of
+# friction: 102,277.1 / 27,315.75 = 3.7442; basis 8 / 46,348.0 = 2.2067.
 # 2026-11-04 (veneer note §6k, free body §11o): W-SG-BRKBM's board and TB-SG-W1/E1 moved onto
 # one plane flush on the house strips, -4..-6", and the footing boards went 2.5" -> 2".
 #   * court run off that plane: 328.0 − 5.0 = 323.0" (the stems stay at 322.565");
@@ -89,7 +91,7 @@ _PATH = {
     "house slab-edge bearing": (22_155.0, 151_200.0, 0.1465),
     "house slab-edge sustained load": (22_155.0, 50_394.96, 0.4396),
     "house slab strut compression": (14.6528, 2_040.0, 0.00718),
-    "house global sliding": (1.5, 3.74600, 0.40043),
+    "house global sliding": (1.5, 3.744110, 0.40063),
     "house far-wall soil bearing": (61_342.1, 153_355.2, 0.4000),
     "court sliding under break thrust": (0.0, 112_969.1, 0.0),
 }
@@ -142,7 +144,7 @@ _PATH_8 = {
     "house slab-edge bearing": (44_695.2, 151_200.0, 0.29560),
     "house slab-edge sustained load": (44_695.2, 50_394.96, 0.88690),
     "house slab strut compression": (29.5603, 2_040.0, 0.01449),
-    "house global sliding": (1.5, 2.207754, 0.67942),
+    "house global sliding": (1.5, 2.206639, 0.67977),
     "house far-wall soil bearing": (61_342.1, 153_355.2, 0.4000),
     # Net thrust less the retained soil is NEGATIVE, so the row is a force, not an FS.
     "court sliding under break thrust": (0.0, 112_969.1, 0.0),
@@ -199,7 +201,8 @@ _NOTE_RUN_IN = 323.0
 #     D) / 13,896.75 = 7.3516; the 2026-11-25 basement replan re-laid the framed partitions
 #     (+606 lb of 8 psf wall in the zone, +151.5 lb of friction at mu 0.25) = 102,315.5 /
 #     13,896.75 = 7.3625 (note §11l); 2026-12-21's opened basement takes 966.0 lb off D,
-#     241.5 lb of friction: 102,074.0 / 13,896.75 = 7.3452;
+#     241.5 lb of friction: 102,074.0 / 13,896.75 = 7.3452; the study's W-A-GC-S gone, -47.9:
+#     102,026.1 / 13,896.75 = 7.3417;
 #   * winter: W-SG-BRKBM's 3,994 leaves the body, (129,306 − 3,994) / 2 = 62,656 lb;
 #   * the near-line rows are the line solver's: with only the side lines' point loads the
 #     ends push onto both struts (313 / 321 lb), where brick's mid-span board lifted them.
@@ -207,7 +210,7 @@ _PATH_LP = {
     "house slab-edge bearing": (8_736.0, 151_200.0, 0.057778),
     "house slab-edge sustained load": (8_736.0, 50_394.96, 0.17335),
     "house slab strut compression": (5.77778, 2_040.0, 0.002832),
-    "house global sliding": (1.5, 7.345171, 0.20422),
+    "house global sliding": (1.5, 7.341426, 0.20432),
     "house far-wall soil bearing": (61_342.1, 153_355.2, 0.4000),
     "court sliding under break thrust": (0.0, 112_969.1, 0.0),
 }

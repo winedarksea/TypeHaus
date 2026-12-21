@@ -166,6 +166,9 @@ both — on a PASS as well as on a FAIL — precisely so nobody reads 0.60 as "t
 > **2026-11-24.** The LP court face (`court_face_lp_panel.md`) moves HP2's design load to
 > **14,403 Btu/h** and its crossover to **26.1 °F** (14,424 under variant `court-face-brick`);
 > the tables above predate it, and the reading does not change.
+>
+> **2026-12-21.** The study joining the stair void moves only the house's ventilation split:
+> HP1 13,518 -> **13,513**, HP2 14,403 -> **14,416 Btu/h** (crossover **26.2 °F**), HP3 918.
 
 **HP3's difference is positive at every published temperature**: its minimum never reaches
 its load, and the check says so rather than extrapolating a crossover out of the table.

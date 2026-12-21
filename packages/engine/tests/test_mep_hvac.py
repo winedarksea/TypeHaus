@@ -281,12 +281,13 @@ def test_study_sidewall_boot_connects_and_clears_soffit_framing(catlin_plan, cat
     grille = next(o for o in model.canvas_objects if o.tag == register.tag)
     branch = next(d for d in model.ducts if d.tag == register.duct_ref)
     main = next(d for d in model.ducts if d.tag == "DU-S-HP-SOUTH")
-    soffit = next(s for s in model.soffits if s.tag == "SF-S-DUCT")
+    soffit = next(s for s in model.soffits if s.tag == "SF-S-STUDY-DUCT")
     room = next(r for r in model.rooms if r.tag == register.room)
     assert register.mount.kind.value == "wall"
     assert register.design_cfm == 75
     assert branch.design_cfm == 75
-    south = next(d for d in model.ducts if d.tag == "DU-S-HP-STUDY2-S")
+    south = next(e for e in catlin_plan.all_elements() if e.tag == "REG-S-HP-STUDY2-S")
+    assert south.duct_ref == main.tag  # on the main's own end
     rise = next(d for d in model.ducts if d.tag == "DU-S-HP-STUDY-BOOT")
     assert main.design_cfm == branch.design_cfm + south.design_cfm + rise.design_cfm
     assert len(main.path) == 2 and main.z_m[0] == pytest.approx(main.z_m[1])  # one level run

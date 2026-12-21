@@ -125,7 +125,7 @@ def test_selected_sconces_reach_viewer_and_both_exporters(catlin_model_ro):
     from typehaus.model.canvas import _symbol_geometry, model_symbol_for
 
     types = {item.tag: item for item in catlin_model_ro.plan.library.electrical_device_types}
-    for tag in ("ED-T-LT-SCONCE-UD", "ED-T-LT-SCONCE-STAIR", "ED-T-LT-SCONCE-BANTAM-DOWN",
+    for tag in ("ED-T-LT-SCONCE-UD", "ED-T-LT-SCONCE-BANTAM-DOWN",
                 "ED-T-LT-SCONCE-VANITY",
                 "ED-T-LT-SCONCE-EXT", "ED-T-LT-SCONCE-CANDLE"):
         fixture = next(item for item in catlin_model_ro.canvas_objects if item.type_ref == tag)

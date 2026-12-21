@@ -53,10 +53,10 @@ def test_fastening_seat_introduction_and_jambs_are_graded_apart(catlin_ctx) -> N
     intro = by_title["seat load introduction"].message
     assert "390.9 of 560 plf" in intro and "0.9647" in intro          # §4
     jamb = by_title["jamb bearing, band to foundation"].message
-    # §5: the rim under the 1,708 lb pack governs, 0.633; the header's seat reactions add
-    # 428.8 lb below the band; the pack's 4 studs on the plate under them, 64.8 psi.
-    assert "governs rim, vertical load under the pack at d/c 0.633" in jamb
-    assert "142.5 of 360 psi" in jamb and "64.76 of 425 psi" in jamb
+    # §5: the rim under the 1,751 lb pack governs, 0.648; the header's seat reactions add
+    # 428.8 lb below the band; the pack's 4 studs on the plate under them, 66.0 psi.
+    assert "governs rim, vertical load under the pack at d/c 0.648" in jamb
+    assert "145.3 of 360 psi" in jamb and "66.05 of 425 psi" in jamb
     assert "full-height studs, west end 1 of 2" in jamb               # R602.7.5, V 115 Exp B
 
 

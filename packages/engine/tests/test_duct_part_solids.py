@@ -93,7 +93,7 @@ def test_a_separate_boot_neck_draws_its_boot_to_the_neck_back(catlin_model_ro):
     model = catlin_model_ro
     necks = {s.host_ref: s for s in model.solids if s.category == "terminal_neck"}
     for run, register in (("DU-S-HP-STUDY2", "REG-S-HP-STUDY2"),
-                          ("DU-S-HP-STUDY2-S", "REG-S-HP-STUDY2-S"),
+                          ("DU-S-HP-SOUTH", "REG-S-HP-STUDY2-S"),
                           ("DU-S-HP-STUDY-BOOT", "REG-A-HP-STUDY")):
         boot = next(s for s in model.solids if s.tag == f"{run}-BOOT-1")
         neck = necks[register]
