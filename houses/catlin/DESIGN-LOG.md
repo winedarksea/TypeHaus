@@ -9718,3 +9718,26 @@ The owner kept the review and changed seven rooms. Rules updated in
 - **HP2.** The same three holes (one per batten bay, and TJ-8000 hole spacing, so they cannot
   close up). BED and GYM now run stacked and level on the wall instead of out in the yard.
 - **Engine.** `mep.run_over_void` measures its strap reach from the lagging, not the bare pipe.
+
+## Study 2 opened to the roof: a spiral, a gallery and a hoist (2026-12-21, owner)
+
+- **Chosen.** The closed winder flight, its walls, soffit and window-seat nook are gone. `FO-A-STAIR`
+  now runs x 246"-425.5" and wall to wall in y, and `ST-S2A` is a bought Mylen Condor 60 kit: 12 treads,
+  13 risers at 9.23", 26" clear (R311.7.10.1). `notes/spiral_stair_basis.md`.
+- **Thirteen risers, not fourteen (owner).** At fourteen the tread under the platform's edge has 75.1"
+  of headroom against 78"; at thirteen, 81.1".
+- **Centre (277, 74).** The sloped ceiling holds it west, the 27 3/4" way in holds it east. The platform's
+  last 2" is under 78", so a fixed curb box closes it.
+- **The southwest corner of floor is laid back in** (`FS-A-NOOK`, on a beam and a post in Study 2) so
+  hoisted loads land on something. A cantilever was rejected.
+- **The hoist** hangs from one added rafter's web, 200 lb posted, one line only. The study's mini-split
+  air handler (136 lb, 43.5" long) does not go on it: `notes/attic_appliance_access.md` §7.
+- **One room for air and light.** The duct serving both studies dropped into a low box over the way in;
+  no airflow changed. `lighting` pools the two studies: 349 lx, where they read 86 and 94 apart.
+- **Winder and spiral both stay in the engine library** (owner). The winder's oracle is its own test
+  house, `docs/winder-stair-geometry.md`.
+- **Retired.** `RL-A-STAIR`, `RL-A-FLIGHT-*`, `FURN-S-STUDY-NOOK-*`, the K sconces, the balcony curtain
+  track (now a cordless shade), `WIN-A-S3`'s shade. A 30" rocker replaces the STRANDMON.
+- **Cost:** about $1,000-2,400 less than the winder and nook, with the kit still an allowance.
+- **Open:** read the 12-tread kit's price and measure the finished ceiling at x=275" before ordering.
+  `WIN-S-BED1` is no longer near a stair and could drop its tempered glass.

@@ -221,10 +221,9 @@ not instruction: when it disagrees with this file or the model, it is the one th
   drawers. Upper VOXTORP doors match the
   kitchen. Installed height 94 1/2", depth 24 7/8" including fronts. Rail backing spans
   W-S-BD-N / -N1B. FH-S-BATH1 avoids the run, preserving its 338 W cable and about 611 Btu/h output.
-- `plan/study_nook.py` — `# haus: editable`, Study 2's window seat under ST-S2A: an 18" open
-  SEKTION shelf frame by the door plus three 24x24x15 SEKTION seat units with lift-up fronts on
-  a 2x4 base, 19 1/2" top, under one 3" cushion held 1/2" behind the fronts. Types/products are in `plan/study_nook_types.py`. ED-S-STUDY2-RC3 is
-  at 26" AFF above the seat; the mark-K reading sconce and its seat-side plain switch live in this file.
+- `params/study_gallery.py` — Study 2 open to the roof (2026-12-21): the spiral `ST-S2A`, the gallery
+  and nook beams, their hangers, the guards. `plan/study_bridge.py` holds the landing curb,
+  `plan/lighting_attic.py` / `electrical_attic.py` the lights and the hoist's outlet.
 - `plan/bed_reading_corner.py` — `# haus: editable`, RM-M-BED's STRANDMON reading chair by the
   west wall (the SEKTION window seat was retired 2026-10-21). Types in `_types.py`.
 - `plan/bed_desk.py` — `# haus: editable`, RM-M-BED's SE-corner desk: two 15" SEKTION/AXSTAD
@@ -516,7 +515,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 - **RM-B-SAUNA's floor dishes 1/8"/ft to `FX-B-SAUNA-FD`** (decision #148, `SL-B-FLOOR.drain_dishes`): a level rim flush with the gym, the dish only over the east aisle (x 179 1/4"..203 1/2", y 21"..90 3/4"), 0.657" low at the drain (196", 84"). The rim is the pour's edge, so `FT-B-S2`'s south 11 3/4" and `FT-B-CS`'s east 6 1/2" stay level; the decks stand on the rim. `PR-B-SAUNA-FD-DROP` starts at the dish face. See `notes/sauna_shower_basement_detail.md`.
 - Sitting on the garage floor must be explicit: `D-G-OVERHEAD` carries the plan's only negative `sill_height`; the ICF stem gaps there (open-ended `N-GF-N-DRE`/`-DRW`) and `SL-G-FLOOR` runs out to the door line. **No grade beam since 2026-09-23** — nothing bears on the opening, the header carries the roof to the piers. The open U is why every `W-GF-*` names `interior_room="RM-GARAGE"`: without a closed loop the winding falls to +1 and the stem builds inside out.
 - `D-G-SERVICE` threshold stays 0'-0" with the bridge deck (`+1'-0"` sill); the drop is five equal 6.564" risers inside (the foot derived off the falling `SL-G-FLOOR`, `foot_on`, 2.46" over the door line; decision #138), topping at the +1.2835" threshold crest (unit seated on the pan, 1/2" head gap after the 3/4" seat, 2026-11-06; MMI crest still a supplier hold) (`ST-G-SERVICE` KDAT, flush to the stem's finished face at x=6'-11 5/8"; `RL-G-SERVICE` wall-mounted on `W-G-W` on `BK-G-W-RAIL-TOP`/`-MID`/`-FOOT`). The flight rises straight to the threshold with no top landing (the door swings OUT; R311.7.6 exception, `code.R311_7_6_door_at_stair_head`), its stringer heads seated on the `W-G-S` stem (`STAIR_SEATS`); `SL-G-STEP-0` and `FS-BW-GARAGE` are both retired. **The stem does NOT gap under this door** (since 2026-09-11): `W-GF-S-DR` is full stem with its nodes pinned at x 8'-3"/11'-9" as a fossil, so `SP-GF-S-HYD` keeps its host.
-- **No guard on ST-BW-ENTRY; no posts on RL-A-FLIGHT-SKIRT (2026-11-15).** The tiers are walled and under 30", so `RL-BW-ENTRY` is only R311.7.8's rail: a postless EZ Handrail wall rail on `W-G-S` (`RAILING-EXT-ALUM-HANDRAIL`, returns on `BK-G-S-RAIL-FOOT`/`-HEAD`, the head clear of D-G-SERVICE's casing and leaf). `RL-A-FLIGHT-SKIRT` is a painted 3/4" poplar board, `mount="panel"`, `rail_count=0` (`RAILING-INT-SKIRT-PANEL`), cut level 1/8" under CEIL-RM-S-STUDY2 (`panel_top_elevation`) and running east to `RL-A-FLIGHT-GUARD`'s newel at x=27'-1 1/2". That newel stands under the study ceiling and shares no station with `RL-A-STAIR`. DESIGN-LOG, same date.
+- **No guard on ST-BW-ENTRY (2026-11-15).** The tiers are walled and under 30", so `RL-BW-ENTRY` is only R311.7.8's rail: a postless EZ Handrail wall rail on `W-G-S` (`RAILING-EXT-ALUM-HANDRAIL`, returns on `BK-G-S-RAIL-FOOT`/`-HEAD`, the head clear of D-G-SERVICE's casing and leaf). DESIGN-LOG, same date.
 - `Stair.floor_opening` is optional (a rise states directly via `base_elevation`/`top_elevation`) — but `structural.stair_riser_uniformity` and `code.R311_7_8_handrail` iterate `model.stairs`, so slabs instead of a `Stair` draw NO riser/handrail finding.
 - Garage plates are 8'-4", not 8'-0" — the door climbed 4" when the storey dropped, and the plate height is set by `D-G-SERVICE`'s rough head and the truss heels alone: its head is an R602.7.4 flat 2x6 nonbearing nailer since 2026-10-31 (the old 3-ply LVL ran 2" into the plates; `integrity.header_under_plate`). `D-G-OVERHEAD` is the garage's one beam, a 2-ply 14" LVL (K7).
 - Emitters/placeable resolver read `resolve/room_floor.py::room_floor_elevation` for garage heights, not storey elevation — enforced by `test_catlin_contract_m3.py::test_garage_overhead_door_opens_from_the_slab_at_grade`.
@@ -579,7 +578,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 - **TWO TOPS, AND ONLY THE FRAMING ONE MOVED.** `plate_top_z_m`/`top_z*_m` are the framing
   and belong to `resolve/partition_top.py`; `z1_m` is the BODY — the gypsum bill, the stair
   enclosure, the wet wall a riser climbs — and stays with `resolve/platform.py`. Cutting the
-  body at the joist soffit too costs four FAILs (`code.R312_1_1_stair_open_side` on `ST-S2A`,
+  body at the joist soffit too costs FAILs (`code.R312_1_1_stair_open_side`,
   `mep.wet_wall_occupancy` x3). Do not re-collapse them; `tests/test_partition_top.py` says
   so out loud.
 - THE SCREW IS CHOSEN ON THREAD, NOT LENGTH (2026-09-12). The CLAMPED STACK is 6.0" — girt
@@ -719,9 +718,8 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   accepted gaps (2026-10-23): their faces carry `gwb-mr`/`gwb-ar` swaps, not a channel, because a
   channel would step a face in the open where neither has tees at both ends (see DESIGN-LOG,
   "Wall board policy (2026-10-23)").
-  - On `W-S-SS2` the channel must stay on the NORTH face: the south face carries ST-S2A's
-    stringer ledger/handrail and a void boundary `attic.py` defines off it; moving it south
-    leaves 35-1/2" against R311.7.1's 36".
+  - On `W-S-SS2` the channel is on the NORTH face, BATH1's; the south face is the study void's
+    north edge and the spiral rail's 1 3/4" clearance is measured to it.
 - Cladding split by orientation: `board-batten-24` (1,678.3 SF, Metal Sales **BBD75-1212**,
   24 ga concealed DIRECT-fastened PVDF, **12" net coverage**) on the 20 east-west-facing
   walls; **`pbr-panel-24`** (1,416.6 SF) on the rest. The north and south walls select
@@ -1106,29 +1104,24 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   - `AL-A-COMBO` is in `RM-A-STUDY`, `AL-A-STUDIO` in the studio. `AL-A-STUDIO` is beyond
     code while the studio is a craft room. If it becomes a bedroom again, swapping the two is a hard FAIL:
     `code.R315_co_every_sleeping_area` fails if every CO alarm on a storey is inside a bedroom.
-  - `code.N1103_6_whole_house_ventilation` grades the DELIVERED 199.4 cfm against **188.0**
-    required (five bedrooms since 2026-11-11): MN 1322 R403.5 on 4,900 sf of conditioned floor area,
+  - `code.N1103_6_whole_house_ventilation` grades the DELIVERED 199.7 cfm against **186.5**
+    required (five bedrooms since 2026-11-11): MN 1322 R403.5 on 4,824 sf of conditioned floor area,
     measured to the outer face of the structure (sheathing / foundation concrete, not the
     ccSPF, girts or cladding), each stair well deducted once on the storey above
-    (`resolve/conditioned_area.py`, `notes/conditioned_floor_area.md`). +11.4 cfm (§10.30). With the
+    (`resolve/conditioned_area.py`, `notes/conditioned_floor_area.md`). +13.2 cfm (§10.30). With the
     studio as a bedroom it was −3.0 (a FAIL, with R303.1 Exception 1 in four rooms); 2 cfm or
     less short would be UNKNOWN. RM-A-POCKET and RM-A-EAST-UNFIN stay conditioned (inside the
     hot roof, holding ducts) and leave only the FINISHED area (`resolve/finished_area.py`).
 
-- **`FO-A-STAIR`'s WEST edge is the stair head, `x=21'-4 3/8"`, not the source's 21'-2"**
-  (moved 2026-09-15; one 3/4" head riser board past the top riser since 2026-09-28,
-  `notes/stair_nosing_basis.md`). ST-S2A spends 4'-0 1/4" on its winder turn and 12 goings
-  at 10" on the straight run, so it tops out there; 21'-2" left a hole at the head of the
-  stair that `code.R311_7_5_1_stair_end_risers` passed, because it reads the arrival deck
-  through the well and never asks where in it the flight ends. `code.R311_7_6_stair_arrival_floor`
-  asks in plan, and it found that hole.
-  **The hole is the straight flight only (2026-10-09)**: its south edge is the flight's south
-  face (5'-9 5/8"), which `RL-A-FLIGHT-GUARD` hangs off and `RL-A-STAIR` stands behind (surface
-  kit on the deck, base edge on the well face, since 2026-10-31: a fascia post there stood in
-  ST-S2A's width; ST-M2S's well guards state their fascia faces), and the winder
-  turn sits under intact `FS-ATTIC` deck, where `code.R311_7_2_stair_headroom` grades it
-  (7.05'). The y=5'-4" joist line is moved into the trimmer pack (`line_overrides`). Moving
-  the turn or the deck re-opens that check, not `integrity.stair_opening`.
+- **`FO-A-STAIR` is the study's opening to the roof (2026-12-21)**, x 246"-425.5", y 5.25"-105.75", less
+  the nook (x to 282", y to 42", `FS-A-NOOK`). `ST-S2A` is a Mylen Condor 60 spiral centred on
+  (277", 74"), 12 treads, 13 risers at 9.23", platform in the nw quadrant. **Do not move the centre**:
+  the sloped ceiling holds it west (78" at x=276.08"), the 27 3/4" way in holds it east, the kit rail's
+  1 3/4" to `W-S-SS2` holds it south. `FURN-A-STUDY-CURB` keeps feet off the platform's last strip.
+  The two trimmer packs are one length, wall to wall: the south one spans the wall for wind, the
+  north one spans clear over `W-S-SS1`/`-SS2` (deflection gap, nothing bears). `notes/study_void.md`,
+  `spiral_stair_basis.md`, `spiral_column_load.md`; the hoist is `attic_hook.md`.
+  The study and attic study light, heat and ventilate as one volume.
 - **`P-M-STRWELL-SS` is the third well post** (`y=31'-2 1/8"`), under ST-B2M's
   half-landings, whose corner is a rim end no host wall reaches. **Every well post stands
   under its landing with its face on the flight's last riser line**, against the partition's
@@ -1994,7 +1987,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
       closer, heat a 1500 W fan heater on `CKT-PLANT-HEAT`, four motorized rollers. Every box
       through its membrane is air-sealed (derived). `mep.ventilation_distribution` is
       suppressed for it with that reason. Study 2 takes the 75 cfm: `REG-S-HP-STUDY2-S` on
-      SF-S-DUCT's south face, a glass wash past D-S-PLANT. `DU-S-HP-SOUTH`'s 250 = STUDY2 75 +
+      SF-S-STUDY-DUCT's south end, a glass wash past D-S-PLANT. `DU-S-HP-SOUTH`'s 250 = STUDY2 75 +
       75 + the attic desk 100.
     - **BED1-3 use straight 6" side collars.** BED3 is at y=27'-6", centreline 100 1/8"
       above the second-storey datum, through W-S-BW3 above D-S-BED3's header; its collar
@@ -2014,15 +2007,14 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
       check says whether its boot or collar still fits.
       `REG-A-HP-STUDY` floor boot sits at (18'-10", 3'-4"), rotated 90° beneath the
       desk near the centreline wall, clear of its chair. **The study branch is one straight
-      10x6, `DU-S-HP-SOUTH`, in SF-S-DUCT (2026-11-15)**: an 18" flat-bottomed offset
-      transition off the trunk's cap, then three collars on straight faces (east y=4'-10 5/8"
-      to `REG-S-HP-STUDY2`, east y=3'-3 1/2" to `REG-S-HP-STUDY2-S`, top straight up to
-      `REG-A-HP-STUDY`) and a cap. `mep.takeoff_collar_fit` holds the spacing. See
+      10x6, `DU-S-HP-SOUTH`, in SF-S-STUDY-DUCT, a low box over the way in (2026-12-21)**: an 18"
+      flat-bottomed offset transition off the trunk's cap, two collars (east to `REG-S-HP-STUDY2`,
+      top straight up to `REG-A-HP-STUDY`), then its own south end necked onto `REG-S-HP-STUDY2-S`. `mep.takeoff_collar_fit` holds the spacing. See
       `notes/system1_study_supply.md` for selection and aiming.
       **Nothing grades a placeable against a register** — check by hand when moving one.
     - **The study branch cannot travel in `FS-ATTIC`** (its joists run in x); near x=19'-6"
       every hole lands inside `W-S-C1`'s no-hole zone, and no duct small enough to dodge it
-      still moves 250 cfm. It stays in SF-S-DUCT.
+      still moves 250 cfm. It stays in the soffit.
     - **The return path is door undercuts, held to 1/2"-3/4" (owner, 2026-11-06, #21):**
       interior doors are stock prehungs cut on site; `DoorType.undercut` /
       `TRIM-STANDARD.door_undercut` (1/2" default, 3/4" on the relief doors) feed the leaf,
@@ -2034,9 +2026,6 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
       `D-B-SHOP` (6 cfm through `D-B-CLOSET`, which must keep its 1/2" undercut), `D-M-BED2` (RM-M-BED
       exhausts through `D-M-BATH2`, which must keep its undercut) and `D-B-SAUNA` (balanced
       38/38). `D-B-PLAY` and `D-M-BATH1` keep 3/4".
-    - Where the box passes under `ST-S2A`'s flight, `ledger-W-S-SS2-stringer-2` (the 2x10 on
-      `W-S-SS2` at y 104 1/8"..105 5/8") may NOT be lapped — `structural.member_interference`
-      excuses treads/stringers over a soffit but not that ledger.
 - **`REG-M-EXH2` stays OUTSIDE BATH2's shower, by design** (2026-10-12): at (4'-4", 15'-4") since 2026-10-31 (its valve collar
   cleared the 8" exhaust trunk at 4'-2" by nothing), 6 5/8" west of the front glass, on `DU-M-ERV-R-BATH2`'s 15'-4" bay leg. The front glass stops
   at 90" under the 106" ceiling, and that open top is the steam path. The ERV has no headroom

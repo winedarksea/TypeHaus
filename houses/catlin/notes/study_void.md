@@ -28,6 +28,10 @@
   platform's last strip instead.
 - **`FURN-A-STUDY-CURB`** closes that strip, x 275–277, 8" high, screwed down, so nobody stands
   where the ceiling is under 78". Measure the finished ceiling at x = 275 before ordering the kit.
+- **Finish of the opening's edges** (not in the model; `finish-study-void-edges` carries it). South and
+  east, 5/8" board over the LVL closes the band between the wall finishes above and below. North, the
+  LVL is already flush with those finishes, and a board would cost the kit rail its clearance: sand and
+  paint it. The gallery and nook beams are painted too.
 - **Guards**, 36": the gallery line at x = 243.5 stops at y = 72.25, where two bars tie it to the
   kit's own post; the nook line turns at y = 39.5; the hoist section lifts out.
 

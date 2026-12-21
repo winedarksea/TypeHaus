@@ -8687,6 +8687,9 @@ finish-canopy-east-pvc-column-wrap = { material = { low = 200, high = 450 }, lab
 # ST-B2M's Refine carpet, glued (2026-11-01; notes/basement_carpet.md). ESTIMATES, not a quote:
 # ~5.5 SF a step (tread, riser, nosing wrap) at $1.5-2.5/SF material plus $25-45 a step to cut,
 # glue and tuck; the landings at $1.5-2.5/SF + $2-3.5/SF glue-down labour.
+# FO-A-STAIR's edges, by hand (`FloorOpening.lining` boards all four or none): 23 LF of 12" board and
+# bead, 26 LF of LVL sanded and painted. ESTIMATE; notes/study_void.md §1.
+finish-study-void-edges = { material = { low = 60, high = 120 }, labour = { low = 200, high = 400 } }
 finish-carpet-stair-steps = { low = 33, high = 60, unit = "ea", driver = "stair_finish.risers[stair=ST-B2M]" }
 finish-carpet-stair-landings = { low = 3.5, high = 6, unit = "SF", driver = "stair_finish.landing_area_sqft[stair=ST-B2M]" }
 finish-transitions-and-stair-nosings = { low = 4.5, high = 12, unit = "LF", driver = "stair_finish.tread_lf[conditioned=True,has_nosing=True]" }

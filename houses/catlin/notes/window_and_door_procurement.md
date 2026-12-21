@@ -410,8 +410,7 @@ trim kit is ordered**.
   appliances and canisters, and fit an exterior screen (inward sash). **Order the pair hinged
   on the far jambs** (`WIN-M-KITCH-N` west, `WIN-M-KIT-E` south): hinged toward the corner,
   the two turned sashes meet at about (34'-7", 34'-7").
-- **Window seats.** In `plan/study_nook.py`, the seat top is 19½" and the
-  `WIN-S-STUDY1`/`2` sills are 32", so it is clear. The suite desk moved ½" east so
+- **Suite desk.** It moved ½" east so
   `WIN-S-SUITE1`'s stool (now ~29" AFF, under the 30" desk top) clears it by ⅛".
 - **Shades** (the cellular blinds on `WIN-M-LIV-E1`/`E2`/dining, and any others). The tilt
   sash tips its head ~4–6" into the room. Mount the shades on the sash, or outside-mount
