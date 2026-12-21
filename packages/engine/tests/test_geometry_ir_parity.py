@@ -336,8 +336,10 @@ def test_a_raked_wall_carries_per_vertex_tops(model, geometry) -> None:
         for solid in prisms:
             if solid.top is None:
                 continue
-            for (x, y), top in zip(solid.ring, solid.top):
-                assert top == pytest.approx(body_top_at(wall, x, y), abs=TOL)
+            for (x, y), top in zip(solid.ring, solid.top, strict=True):
+                # A banded layer (a lining below the floor) clamps the rake to its band.
+                want = min(max(body_top_at(wall, x, y), solid.z0_m), solid.z1_m)
+                assert top == pytest.approx(want, abs=TOL)
 
 
 def test_openings_split_their_wall_layer(model, geometry) -> None:

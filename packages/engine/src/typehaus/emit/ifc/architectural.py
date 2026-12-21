@@ -188,7 +188,12 @@ def _emit_wall(f: Any, body: Any, rw: ResolvedWall, storeys: dict[str, Any],
         band_z1 - band_z0, band_z0,
     )
     axis_representation = ll.add_axis_representation(f, body, rw.axis)
-    ll.assign_representations(f, wall, [axis_representation, body_representation])
+    # A lining wall of all banded layers has no body prism: its parts carry the solids.
+    representations = [axis_representation, body_representation]
+    if not body_representation.Items:
+        f.remove(body_representation)
+        representations = [axis_representation]
+    ll.assign_representations(f, wall, representations)
     ll.ensure_pset(f, wall, PSET_SOURCE, {
         "uid": rw.uid, "tag": rw.tag, "assembly": rw.assembly,
         "plan_content_hash": _content_hash(rw),

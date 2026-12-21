@@ -51,6 +51,11 @@ def test_the_site_sheet_hangs_below_grade_rather_than_standing_on_it(catlin_mode
     site = ifcopenshell.open(str(catlin_ifc_path)).by_type("IfcSite")[0]
     solid = site.Representation.Representations[0].Items[0]
     grade = site_grade_elevation_m(catlin_model_ro)
+    if solid.is_a("IfcTriangulatedFaceSet"):  # a sloping site: an open surface draped on grade
+        zs = [point[2] for point in solid.Coordinates.CoordList]
+        assert max(zs) <= grade + 1e-9, "the draped ground rises above the grade plane"
+        assert min(zs) < grade, "a draped sheet falls away from the buildings"
+        return
     assert solid.Depth == pytest.approx(EARTH_SHEET_THICKNESS_M, abs=1e-9)
     assert solid.Position.Location.Coordinates[2] == pytest.approx(
         grade - EARTH_SHEET_THICKNESS_M, abs=1e-9)

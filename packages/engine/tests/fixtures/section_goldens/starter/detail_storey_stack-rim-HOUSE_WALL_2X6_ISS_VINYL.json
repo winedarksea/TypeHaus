@@ -444,7 +444,7 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "CA3Z12CH34",
-      "tag": "W-103E/paint-tee-0",
+      "tag": "W-103E/paint",
       "material": "latex-paint"
     },
     {
@@ -897,6 +897,34 @@
       "node": "polyline",
       "points": [
         [
+          304.75,
+          88.09645669291336
+        ],
+        [
+          305.375,
+          88.09645669291336
+        ],
+        [
+          305.375,
+          97.87499999999999
+        ],
+        [
+          304.75,
+          97.87499999999999
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "0AESNDVE1R",
+      "tag": "SF-M-HOOD-DUCT"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           296.14748031496066,
           97.37499999999999
         ],
@@ -1030,7 +1058,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-2-025"
+      "tag": "bearing-block-2-027"
     },
     {
       "space": "model",
@@ -1078,7 +1106,7 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-2-025/flange"
+      "tag": "bearing-block-2-027/flange"
     },
     {
       "space": "model",
@@ -1098,7 +1126,7 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "P8C4X1NX2V",
-      "tag": "bearing-block-2-025/flange"
+      "tag": "bearing-block-2-027/flange"
     },
     {
       "space": "model",
