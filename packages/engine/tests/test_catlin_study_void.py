@@ -54,3 +54,11 @@ def test_a_kit_with_no_recorded_rise_range_is_refused():
     with pytest.raises(ValueError, match="14 treads"):
         mylen_condor_60(center=pt(inch(0), inch(0)), tread_count=14, platform_quadrant="nw",
                         platform_sides=("east",))
+
+
+def test_the_nook_post_is_on_the_floor_plan(catlin_model_ro):
+    from typehaus.emit.draw.floorplan import build_floorplan
+
+    scene = build_floorplan(catlin_model_ro, "second")
+    assert [node.tag for node in scene.nodes if getattr(node, "layer", "") == "S-COLS"] == [
+        "P-S-NOOK"]

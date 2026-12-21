@@ -42,6 +42,7 @@ from typehaus.emit.draw.plan_marks import (
     opening_type_marks,
     preferred_normal,
 )
+from typehaus.emit.draw.plan_posts import emit_posts
 from typehaus.emit.draw.plan_voids import (
     emit_floor_opening_notes,
     emit_floor_opening_rings,
@@ -95,6 +96,7 @@ def build_floorplan(model: ResolvedModel, storey: str, *,
     hatch_boxes = emit_attic_accesses(b, model, storey, scale=dimension_scale)
     stair_boxes = emit_stairs(b, model, storey, opening_segments)
     _emit_railings(b, model, storey)
+    emit_posts(b, model, storey)
     alarm_boxes = _alarm_glyph_boxes(model, storey, dimension_scale)
     void_boxes = emit_floor_opening_notes(b, model, storey, stair_boxes + slab_boxes,
                                           dimension_scale, mark_boxes + alarm_boxes)
