@@ -21,7 +21,7 @@ source:
 
 ### General
 - Roof: TJI 230 at 24" o.c., milled LSL ridge plate. LSTA18, H8 primary.
-- Bay: 5" ccSPF on deck, R-30C batt. Foam is the air and vapour barrier.
+- Bay: 5" ccSPF on deck, R-30C batt. Foam is the air and vapor barrier.
 - Deck: 19/32" CDX, 40/20, oversailing the rafter ends to the girt face.
 - Butyl membrane 240 F, full field + eave strip-in. 24 ga Image II, nail flange.
 - {wall_roof:EXT_2X6|*} Wall: 2x6, 1/2" ply, 4" ccSPF, 1/2" gap, KDAT girts, 1-1/4" PBR. No WRB.

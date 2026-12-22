@@ -20,15 +20,15 @@ source:
 - Slab: 3-1/2", 5,000 psi exposed mix, sloped to the door.
 - Wood wall: 2x6 at 24" o.c., 7/16" taped ZIP (WRB), 2" ccSPF per bay.
 - Cladding: 7/8" corrugated 24 ga PVDF steel, house white, screwed at the crowns.
-- Stem band: PVDF aluminium sheet, 0.040" min, 2" below grade to the stem top.
+- Stem band: PVDF aluminum sheet, 0.040" min, 2" below grade to the stem top.
 - Interior: 5/8" drywall on the wall, 5/8" exterior gypsum on the stem.
 - Roof: trusses at 24" o.c., 19/32" Str. I ply, membrane, standing seam.
 
 ### Keyed
 - [K1 @ host#layer:coil-gap:out:top] Stem band on a 1/4" vented standoff into the ICF webs. Hem each edge.
 - [K2 @ host#layer:cladding:out:head] Closures: vented inside at base, solid outside at head and rake.
-- [K3 @ host#layer:sheathing:out:bottom] Base Z: aluminium, drip edge; ZIP tape lapped 2" over its upstand.
-- [K4] Isolate steel panel from aluminium band: EPDM between, no metal contact.
+- [K3 @ host#layer:sheathing:out:bottom] Base Z: aluminum, drip edge; ZIP tape lapped 2" over its upstand.
+- [K4] Isolate steel panel from aluminum band: EPDM between, no metal contact.
 - [K5 @ host#layer:gwb-int:in:bottom] Curb cap: up-turned PVC flashing behind drywall, sloped in, drip inboard.
 - [K6] Sill: 2x8 PT, flush outside, on gasket and capillary break. Bolts: see S-100.
 - [K7] Overhead door header: 2-ply 14" LVL on packs sized from the 16'-0" opening.

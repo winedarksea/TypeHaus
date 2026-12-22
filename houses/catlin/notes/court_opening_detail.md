@@ -17,7 +17,7 @@ source:
 - Court door: seat, support and membrane bonds per K4-K6.
 - Water plane: the 60 mil waterproofing. Opening membranes lap onto it, shingle-fashion.
 - The veneer reveals are flat-headed on steel lintels with flashed heads and base.
-- The sauna window is 3'-8" above the court, clear of the flood line. Liner vapour return seals inside.
+- The sauna window is 3'-8" above the court, clear of the flood line. Liner vapor return seals inside.
 
 ### Keyed
 - [K1] Buck through the 6" foam to the waterproofing, sealed to it.

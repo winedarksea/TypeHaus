@@ -40,7 +40,7 @@ _CAPTION_GAP_IN = 0.02
 SERIES_TITLES = {
     ConditionKind.WALL_FOUNDATION: "Wall to foundation",
     ConditionKind.WALL_SLAB: "Wall at slab",
-    ConditionKind.STOREY_STACK: "Storey stack",
+    ConditionKind.STOREY_STACK: "Floor line",
     ConditionKind.STACK_WIDTH_CHANGE: "Stack width change",
     ConditionKind.ASSEMBLY_CHANGE: "Assembly jog",
     ConditionKind.OPENING_PERIMETER: "Opening perimeter",

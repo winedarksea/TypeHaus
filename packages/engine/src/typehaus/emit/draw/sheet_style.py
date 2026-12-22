@@ -149,7 +149,9 @@ def wrap_text(text: str, width_in: float, role: TextRole, pt: float | None = Non
     lines: list[str] = []
     for paragraph in text.split("\n"):
         line = ""
-        for word in paragraph.split():
+        for word in paragraph.replace("\t", " ").split(" "):
+            if not word:   # a no-break space stays inside its word
+                continue
             trial = f"{line} {word}" if line.strip() else line + word
             if line.strip() and text_width(trial, role, pt) > width_in:
                 lines.append(line)

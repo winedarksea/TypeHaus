@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typehaus.emit.draw.annotation_layout_detail import CAPTION_UID, CLAIM_ANCHOR
 from typehaus.emit.draw.detail_anchors import (
+    _find_layer,
     _wall_anchor,
     dimension_box,
     into_crop,
@@ -225,10 +226,13 @@ def keyed_callouts(model: ResolvedModel, derived: DerivedDetail) -> list:
     frame = _frame(derived)
     out = []
     for note in _sheet_note_set(model, derived).keyed:
+        # A vertical cut runs through the opening: the jambs are not in it.
         point = (_keyed_anchor(model, derived, frame, note, exact=True)
-                 if note.anchored else None)
+                 if note.anchored and not note.anchor_face.endswith(":jamb") else None)
         if point is not None:
             point = into_crop(point, derived.view.crop, clamp=derived.part is None)
+        if point is not None:
+            point = _in_band(model, derived, note, point)
         if point is not None:
             out.append(Callout(key=note.key, at=point))
     return out
@@ -239,6 +243,35 @@ def keyed_callouts(model: ResolvedModel, derived: DerivedDetail) -> list:
 #: in them; ``host`` is what lets a keyed note follow the binding instead of naming one of
 #: them and rendering nowhere on the other five.
 HOST_ANCHOR = "host"
+
+
+def _anchor_walls(model: ResolvedModel, derived: DerivedDetail) -> list:
+    from typehaus.emit.draw.detail_components.geometry import condition_walls
+
+    walls = condition_walls(model, derived.condition) or []
+    host = _host_wall(model, derived.condition)
+    return [*walls, host] if host is not None and host not in walls else walls
+
+
+def _in_band(model: ResolvedModel, derived: DerivedDetail, note, point):
+    """``point`` kept on its layer: one that stops short in this crop is not pointed at past
+    its end. ``None`` where the crop misses the layer."""
+    if note.anchor_uid != HOST_ANCHOR or not note.anchor_face.startswith("layer:"):
+        return point
+    name = note.anchor_face.split(":")[1]
+    wall, layer = next(((w, found) for w in _anchor_walls(model, derived)
+                        if (found := _find_layer(w, name)) is not None), (None, None))
+    if layer is None:
+        return point
+    source = layer.source_layer_name or layer.name
+    bands = [ly.band(wall) for ly in wall.layers if (ly.source_layer_name or ly.name) == source]
+    zs = [corner.xy_m[1] for corner in derived.view.crop]
+    low = max(min(b[0] for b in bands), min(zs)) / M_PER_IN
+    high = min(max(b[1] for b in bands), max(zs)) / M_PER_IN
+    if high <= low:
+        return None
+    inset = min(1.0, (high - low) / 4.0)
+    return point[0], min(max(point[1], low + inset), high - inset)
 
 
 def _keyed_anchor(model: ResolvedModel, derived: DerivedDetail, frame, note,
@@ -258,16 +291,10 @@ def _keyed_anchor(model: ResolvedModel, derived: DerivedDetail, frame, note,
     person writes. ``host`` (:data:`HOST_ANCHOR`) is stabler still: it takes whichever wall
     the condition names on the detail being drawn.
     """
-    from typehaus.emit.draw.detail_components.geometry import condition_walls
-
     target = note.anchor_uid
     if target == HOST_ANCHOR:
-        walls = condition_walls(model, derived.condition) or []
-        host = _host_wall(model, derived.condition)
-        if host is not None and host not in walls:
-            walls = [*walls, host]
         opening = _condition_opening(model, derived.condition)
-        for wall in walls:
+        for wall in _anchor_walls(model, derived):
             point, err = _wall_anchor(wall, note.anchor_face, frame, opening, exact)
             if err is None:
                 return point

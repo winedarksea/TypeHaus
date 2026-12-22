@@ -13,7 +13,6 @@ from dataclasses import replace
 from shapely.geometry import Polygon, box
 from shapely.geometry.base import BaseGeometry
 
-from typehaus.emit.draw.annotation_layout_detail import layout_detail
 from typehaus.emit.draw.detail_columns import (
     Callout,
     centre,
@@ -22,8 +21,10 @@ from typehaus.emit.draw.detail_columns import (
     column_width_in,
     lies,
 )
+from typehaus.emit.draw.detail_dims import settle
 from typehaus.emit.draw.detail_hardware import hardware_callouts
 from typehaus.emit.draw.detail_layers import layer_callouts, seen_along
+from typehaus.emit.draw.detail_site import beds, over_earth, part_callouts, rim_seal, round_drains
 from typehaus.emit.draw.detail_words import plain, plain_dimension, plain_text, sentence
 from typehaus.emit.draw.keyed_notes import PRINT_RADIUS_IN
 from typehaus.emit.draw.paper import ARCH_SCALES, scale_for_label
@@ -81,8 +82,15 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     ground = list(ground_nodes(cut)) if cut is not None else []
     behind = [n for n in _without_soil(context)] if ground else list(context)
     callouts = layer_callouts(model, cut_nodes, cut, along)
+    nodes, drains = round_drains(model, nodes)
+    stone, bedded = beds(model, section_plane(view), crop, cut)
+    nodes = over_earth(nodes, stone)
+    callouts += [*drains, *bedded]
+    if not cell:
+        callouts += part_callouts(model, cut_nodes, section_plane(view))
     if frame.scale >= _HARDWARE_SCALE:
         callouts += hardware_callouts(model, [*cut_nodes, *overlay])
+    callouts += rim_seal([*parts, *overlay])
     library = model.plan.library
     behind = [d for n in behind for d in _quiet(n, library)]
     over: list[IRNode] = []
@@ -97,14 +105,15 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     callouts += [c for c in keyed if c.key not in said]
     callouts, notes = _keyed(_unrepeated(callouts), list(notes))
     notes = _unkeyed(notes, {c.key for c in callouts if c.key})
-    dimensions = [n.model_copy(update={"text": plain_dimension(n.text)})
-                  if isinstance(n, ArchDimension) and n.text else n for n in dimensions]
+    dimensions = [n.model_copy(update={"text": plain_dimension(n.text)}) if n.text else n
+                  for n in dimensions]
+    solid = cut.solid if cut is not None else Polygon()
+    dimensions = settle(dimensions, frame.scale, over, solid)
     scene = bare.model_copy(update={
         "nodes": (*behind, *nodes, *ground, *over, *dimensions), "frame": frame,
         "notes": tuple(plain(notes, [c.text for c in callouts])), "annotation_requests": ()})
-    scene = layout_detail(scene, frame)
-    return _with_columns(scene, callouts, crop, frame, cell,
-                         cut.solid if cut is not None else Polygon())
+    return _with_columns(scene, callouts, crop, frame, cell, solid,
+                         cut.earth if cut is not None else Polygon())
 
 
 def drawn_key_set(overlay) -> set[str]:
@@ -250,7 +259,7 @@ def _glass(nodes: list[IRNode], has_unit: bool) -> list[IRNode]:
 
 
 def _with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
-                  cell: bool, solid: BaseGeometry) -> Scene:
+                  cell: bool, solid: BaseGeometry, earth: BaseGeometry) -> Scene:
     """The columns past the dimensions, and the frame centred on the lot."""
     per = 12.0 / frame.scale
     u0, z0, u1, z1 = (v / M_PER_IN for v in (*crop[0], *crop[1]))
@@ -270,16 +279,20 @@ def _with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
     middle = (z0 + z1) / 2.0
     pad = 0.12 * per
     window = (max(z0, middle - tall / 2.0) + pad, min(z1, middle + tall / 2.0) - pad)
-    near, nodes = _beside(callouts, (u0, z0, u1, z1), (left, right), window, solid, frame.scale)
+    near, nodes = _beside(callouts, (u0, z0, u1, z1), (left, right), window,
+                          solid.union(earth), frame.scale)
     if not solid.is_empty:   # sides are taken from what is cut, not from the air beside it
         low, _a, high, _b = solid.bounds
         u0, u1 = max(u0, low), min(u1, high)
     nodes += column_nodes(near, (u0, z0, u1, z1), (left, right), window, width, frame.scale)
+    dims = [n for n in scene.nodes if isinstance(n, ArchDimension)]
+    drawn = [n for n in scene.nodes if not isinstance(n, ArchDimension)]
+    nodes = [*settle(dims, frame.scale, [*drawn, *nodes], solid), *nodes]
     middle_of = ((left + right) / 2.0, frame.center[1])
     if not cell:
         w = (right - left) / per + 2.0 * width + 0.1
     return scene.model_copy(update={
-        "nodes": (*scene.nodes, *nodes),
+        "nodes": (*drawn, *nodes),
         "frame": frame.model_copy(update={"center": middle_of, "viewport": (_x, _y, w, h)})})
 
 

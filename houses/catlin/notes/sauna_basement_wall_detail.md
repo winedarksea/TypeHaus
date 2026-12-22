@@ -50,7 +50,7 @@ heater checks.
 - Sauna: keep the benches clear of the grilles and plastic pipe behind the insulation.
 
 ### Spec 09 28 16
-- Bath 2 shower walls: 1/2" glass-mat backer, ASTM C1178 (DensShield), floor to ceiling, grey face out, over the base flange.
+- Bath 2 shower walls: 1/2" glass-mat backer, ASTM C1178 (DensShield), floor to ceiling, gray face out, over the base flange.
 - Set the backer corners in flexible sealant and mesh-tape the joints. Prime under the Swanstone adhesive. No liquid membrane.
 
 # Notes

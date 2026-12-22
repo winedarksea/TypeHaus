@@ -145,6 +145,7 @@ def _condition_title(model, derived, words) -> str:
     title = getattr(transition, "title", None) or derived.view.title or ""
     if not title or _TAG.search(title):
         title = _KIND_TITLES.get(kind, kind.replace("_", " ").capitalize())
+    title = _by_role(model, derived, title)
     pattern = getattr(transition, "condition_pattern", "") or ""
     if transition is not None and not pattern.startswith(kind):
         title = f"{title} {_KIND_WORDS.get(kind, '')}".rstrip()
@@ -158,6 +159,14 @@ def _condition_title(model, derived, words) -> str:
     if not named:
         return title
     return f"{title}: " + " over ".join(named)
+
+
+def _by_role(model, derived, title: str) -> str:
+    """"Partition" only where the wall cut carries nothing."""
+    wall = _cut_wall(model, derived) if title.startswith("Partition") else None
+    role = getattr(model.plan.by_tag(wall.tag), "structural_role", None) if wall else None
+    return title.replace("Partition", "Bearing wall", 1) \
+        if getattr(role, "value", None) == "bearing" else title
 
 
 def _assemblies(model, derived) -> list[str]:
@@ -198,6 +207,7 @@ def _material_words(model, ref: str) -> str:
     if not name or len(name) > _MAX_MATERIAL_CHARS:
         name = " ".join(p.upper() if len(p) < 4 and not set(p) & set("aeiou") else p
                         for p in ref.split("-") if not p.isdigit())
+        name = name.replace("board batten", "board and batten")
     return name if name[:2].isupper() else name[:1].lower() + name[1:]
 
 
