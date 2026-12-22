@@ -23,6 +23,7 @@ _WORDS = ((re.compile(r"(?<=\d)in\b"), '"'), (re.compile(r">="), "at least "),
 def recipe_words(model: ResolvedModel, marks: dict, text: str) -> str:
     """An authored fastening recipe with the model's tags put in marks or words."""
     parts = {item.part: item.mark for item in hardware_items(model)}
+    text = re.sub(r"(?<=[A-Z0-9])/-[A-Z0-9]+\b", "", text)  # a second tag's short form
 
     def word(match: re.Match) -> str:
         tag = match.group(0)

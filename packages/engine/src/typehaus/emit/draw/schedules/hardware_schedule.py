@@ -147,11 +147,14 @@ def inch_marks(text: str) -> str:
 
 
 def _used_for(model: ResolvedModel, item: HardwareItem) -> str:
-    words = [_SCOPES.get(row["scope"], row["scope"][:1].upper() + row["scope"][1:])
-             for row in item.rows if row["scope"] != "modeled connector"]
+    words = [scope_words(row["scope"]) for row in item.rows if row["scope"] != "modeled connector"]
     if any(row["scope"] == "modeled connector" for row in item.rows):
         words += _joined_kinds(model, item.part)
     return "; ".join(dict.fromkeys(words))
+
+
+def scope_words(scope: str) -> str:
+    return _SCOPES.get(scope, scope[:1].upper() + scope[1:])
 
 
 def _joined_kinds(model: ResolvedModel, part: str) -> list[str]:
