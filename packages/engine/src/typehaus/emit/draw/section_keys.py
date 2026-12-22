@@ -140,7 +140,8 @@ def _wall_name(model: ResolvedModel, ref: str) -> str:
     core = next((la for la in _layers(model, ref) if la.function is LayerFunction.STRUCTURE), None)
     name = (_assembly_words(model, ref) or "wall").partition(" with ")[0]
     if core is not None and core.framing is None and "concrete" not in name and "ICF" not in name:
-        name = f"{_words(model, core.material_ref)} wall"
+        studs = _studs(model, core)
+        name = f"{studs.removesuffix(' studs') if studs else _words(model, core.material_ref)} wall"
     return sentence(name)
 
 
@@ -254,7 +255,18 @@ def _layer_words(model: ResolvedModel, layer, framing: str,
         fills = [f"{inches_fraction(f.thickness.inches) + ' ' if f.thickness else ''}"
                  f"{_words(model, f.material_ref)}" for f in layer.cavity_fills]
         return f"{words} with {' and '.join(fills)}" if fills else words
+    if framing == "studs" and (studs := _studs(model, layer)):
+        return studs
     return _sheet(model, layer.material_ref, inches)
+
+
+def _studs(model: ResolvedModel, layer) -> str | None:
+    """A stud core drawn without its framing spec: ``2x4 studs``, no spacing claimed."""
+    found = model.plan.library.material(layer.material_ref)
+    size = _NOMINAL.get(round(layer.thickness.inches, 2))
+    if layer.function is not LayerFunction.STRUCTURE or size is None or found is None:
+        return None
+    return f"{size} studs" if found.hatch == "lumber" else None
 
 
 def _sheet(model: ResolvedModel, ref: str, inches: float) -> str:

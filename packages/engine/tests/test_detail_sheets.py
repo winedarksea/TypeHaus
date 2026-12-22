@@ -15,7 +15,7 @@ from _helpers import CATLIN as CATLIN_DIR
 from typehaus.checks import load_preferences
 from typehaus.emit.draw import build_sheet_index
 from typehaus.emit.draw.callouts import DERIVED_SERIES
-from typehaus.emit.draw.scene import Hatch
+from typehaus.emit.draw.scene import Hatch, Polyline
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 
@@ -32,27 +32,28 @@ def test_catlin_emits_authored_then_derived_detail_sheets(catlin_sheet_index):
     assert titles["A-501"] == "Basement wall on its footing"
     assert titles["A-502"] == "Floor truss bearing detail"
     # Derived details follow, six to a shared sheet, each kind on its own base.
-    assert titles["A-540"] == "Storey stack details"
-    assert titles["A-541"] == "Storey stack details (cont.)"
+    assert titles["A-540"] == "Floor line details"
+    assert titles["A-541"] == "Floor line details (cont.)"
     assert titles["A-580"] == "Wall to roof details"
 
 
-def test_deckbrg_scene_seats_the_truss_on_the_pour(catlin_model_ro):
-    """FS-M-NE's trusses on W-B-E1 (decision #112): pour to the -13 7/16" seat, the 1/16"
-    gasket and 1 1/2" PT mudsill on it, and the 11 7/8" truss from there to the datum."""
-    from typehaus.emit.draw.details import build_authored_detail_scene
-
-    view = next(s for s in catlin_model_ro.plan.elements_of_kind("Slice")
-                if s.tag == "SL-D-DECKBRG")
-    scene = build_authored_detail_scene(catlin_model_ro, view)
+def test_deckbrg_sheet_seats_the_truss_on_the_pour(catlin_model_ro, catlin_sheet_index):
+    """FS-M-NE's trusses on W-B-E1 (decision #112), as the full set prints them: pour to the
+    -13 7/16" seat, the 1/16" gasket and 1 1/2" PT mudsill, then the 11 7/8" truss to the datum."""
+    sheet = {s.number: s for s in catlin_sheet_index()}["A-502"]
+    assert sheet.title == "Floor truss bearing detail"
     bands = {}
-    for hatch in (n for n in scene.nodes if isinstance(n, Hatch)):
-        zs = [p[1] for p in hatch.boundary]
-        bands.setdefault(hatch.pattern, []).append((min(zs), max(zs)))
+    for node in sheet.scene(catlin_model_ro).nodes:
+        if isinstance(node, Hatch):
+            bands.setdefault(node.material, []).append(node.boundary)
+        elif isinstance(node, Polyline) and node.closed and node.tag:
+            bands.setdefault(node.tag, []).append(node.points)
+    bands = {name: [(min(z for _u, z in ring), max(z for _u, z in ring)) for ring in rings]
+             for name, rings in bands.items()}
     assert any(top == pytest.approx(-13.4375, abs=1e-3) for _lo, top in bands["concrete"])
     assert (-13.4375, -13.375) in [pytest.approx(b, abs=1e-3) for b in bands["sill-seal"]]
     assert (-13.375, -11.875) in [pytest.approx(b, abs=1e-3) for b in bands["pt-syp"]]
-    assert (-11.875, 0.0) in [pytest.approx(b, abs=1e-3) for b in bands["lumber"]]
+    assert (-11.875, 0.0) in [pytest.approx(b, abs=1e-3) for b in bands["rim-1"]]
 
 
 def test_detail_sheets_snapshot_deterministic(catlin_model_ro, catlin_sheet_index):

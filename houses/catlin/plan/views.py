@@ -111,7 +111,7 @@ DETAIL_SLICES = [
     # slope to drain, hung drop ceiling below the main-floor deck) all render. The crop runs
     # floor-to-ceiling: z from ~9" below the floor up past the deck underside.
     Slice(uid="CVD905AAAA", tag="SL-D-SAUNA", kind=SliceKind.DETAIL,
-         title="Sauna room section",
+         title="Sauna room section through the benches, looking north",
          notes_key="storey_stack:rim:INT_2X6_BRG_RC_HALF|SAUNA_LINER_INT_2X6_BRG",
          cut_origin=pt(ft(14), inch(72)), cut_direction="x",
          dimensions=_chain("z", ("storey:basement", "FURN-B-SAUNA-STEP:top",
@@ -170,7 +170,8 @@ DETAIL_SLICES = [
          title="North entry: gable, bridge landing and east tiers",
          condition_key="opening_perimeter:ENTRY_SCREEN_WALL",
          cut_origin=pt(ft(0), ft(DETAIL_CUT_Y_FT)), cut_direction="x",
-         dimensions=_TIER_RISERS + _TIER_GOINGS,
+         dimensions=_TIER_RISERS + _TIER_GOINGS + (
+             _z("SL-WK-C:top", "BM-BW-RE:bottom", inch(330), "{} clear under the canopy beam"),),
          crop=(pt(ft(4), ft(-4)), pt(ft(32), ft(16))),
          exaggeration=ExaggerationSpec(min_draw_thickness=inch(1))),
     # Cut on D-G-SERVICE's centreline: x=8'-3" with the 32in leaf and 11in offset
@@ -179,7 +180,8 @@ DETAIL_SLICES = [
          title="North entry longitudinal foundation and threshold section",
          cut_origin=pt(ft(8, 3), ft(0)), cut_direction="y",
          dimensions=_SERVICE_RISERS,
-         crop=(pt(ft(34), ft(-11)), pt(ft(52), ft(16)))),
+         # Stops over the canopy roof: the bath above is not this section's subject.
+         crop=(pt(ft(34), ft(-11)), pt(ft(52), ft(8, 11)))),
     # ** THE DRAWING THAT PROVES THE ATTIC CHANGE, AND THE ONE THAT WOULD CATCH IT COMING
     # UNDONE. ** FO-A-HALL takes the attic deck away over x 10'-0"..18'-0", so the stair
     # hall runs open from the second floor to the roof underside. Nothing about that is

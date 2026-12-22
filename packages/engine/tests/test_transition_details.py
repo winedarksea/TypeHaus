@@ -341,7 +341,7 @@ def test_authored_sauna_detail_draws_room_scale_vocabulary(catlin_model):
     # Room-scale vocabulary.
     assert "detail-component:sauna-bench" in tags, "independent bench platforms expected"
     assert "detail-component:sauna-heater" in tags, "heater beyond the cut, dashed"
-    assert "detail-component:sauna-floor-slope" in tags, "floor slope to drain expected"
+    assert "detail-component:sauna-floor-slope" not in tags, "the modelled drain dish is cut"
     assert "detail-component:sauna-drop-ceiling" in tags, "hung drop ceiling expected"
     # Everything stays polyline/hatch geometry, never a bare Symbol.
     assert not any(getattr(n, "node", None) == "symbol" for n in scene.nodes)

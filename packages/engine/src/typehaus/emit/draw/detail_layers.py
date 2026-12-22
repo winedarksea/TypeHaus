@@ -138,11 +138,16 @@ def _floors(model, cut: Cut):
 
 
 def _pours(model, cut: Cut):
+    from typehaus.emit.draw.detail_site import tiers
+
+    steps = tiers(model, cut)
     for solid in model.solids:
         shape = cut.by_uid.get(solid.uid)
         if shape is None or shape.area < _MIN_IN2 or solid.derived:
             continue
-        if is_pour_slab(solid.category):
+        if solid.uid in steps:
+            yield _tidy(steps[solid.uid]), shape
+        elif is_pour_slab(solid.category):
             words = _words(model, solid.material or "concrete")
             yield _tidy(f"{dim_text((solid.z1_m - solid.z0_m) / M_PER_IN)} {words} slab"), shape
         elif solid.category == "footing":

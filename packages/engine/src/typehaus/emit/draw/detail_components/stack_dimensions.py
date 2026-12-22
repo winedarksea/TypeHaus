@@ -19,6 +19,7 @@ from typehaus.emit.draw.scene import ArchDimension, IRNode, NamedPoint, Text
 from typehaus.emit.draw.typography import DIM_STRING_PT, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
+from typehaus.resolve.solid_categories import is_pour_category
 
 _ROW_IN = 0.24      #: pitch of two dimension rows, paper inches
 _DIM_CHAR = 0.58    #: printed character width per point of size
@@ -79,8 +80,12 @@ def footing_strings(model, wall, crop, direction: str, station: float,
         size = f" x {dim_text(top - bottom)} footing" if whole else " ftg"
         nodes = [dim((f_lo, overall_z), (f_hi, overall_z), 0.0, dim_text(f_hi - f_lo) + size)]
         if not whole:
-            nodes.append(dim((f_lo - 6.0, bottom), (f_lo - 6.0, top), 0.0,
-                             f'{dim_text(top - bottom)} ftg'))
+            u = f_lo - 6.0
+            if _poured(model, footing, u, direction, station):
+                u = f_hi + 6.0   # then, slabs both sides, inside the wider toe
+                if _poured(model, footing, u, direction, station):
+                    u = (w_hi + f_hi if toes[1] > toes[0] else f_lo + w_lo) / 2.0
+            nodes.append(dim((u, bottom), (u, top), 0.0, f'{dim_text(top - bottom)} ftg'))
         stations = [f_lo, *(u for u, toe in ((w_lo, toes[0]),) if toe > 0.5),
                     *(u for u, toe in ((w_hi, toes[1]),) if toe > 0.5), f_hi]
         if len(stations) > 2:
@@ -95,6 +100,15 @@ def footing_strings(model, wall, crop, direction: str, station: float,
     # Under the drawing, beside its caption: the wall stops above the footing in this view.
     return [Text(anchor=(min(cu0, cu1) / M_PER_IN, lo_z / M_PER_IN - 10.0), content=text,
                  height_pt=6.5, layer="A-ANNO-DIMS")]
+
+
+def _poured(model, footing, u: float, direction: str, station: float) -> bool:
+    """Another pour stands at ``u`` at the footing's level: a string there reads as its."""
+    plane = CutPlane(axis=direction, station_m=station)
+    return any(lo <= u * M_PER_IN <= hi for solid in model.solids
+               if solid.uid != footing.uid and is_pour_category(solid.category)
+               and solid.z0_m < footing.z1_m and solid.z1_m > footing.z0_m
+               for lo, hi in (sorted(iv) for iv in ring_intervals(solid.outline, plane)))
 
 
 def _toe_chain(stations: list[float], z: float, scale: float | None) -> list[IRNode]:

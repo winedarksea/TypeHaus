@@ -38,7 +38,7 @@ source:
 ### General
 - Room at 75 F / 70% RH; dew point 64.4 F.
 - Liner, inside out: 1/2" PVC panel, 3/4" furring, membrane. Walls and ceiling.
-- The membrane is the air and vapour barrier. Continuous on all six sides.
+- The membrane is the air and vapor barrier. Continuous on all six sides.
 - Floor: SurePly + seamless sheet; 4" rubber base, silicone toe. No drain.
 - Glazing: fixed units only, U-0.14, warm-edge spacer, thermally broken frame.
 - No suspended ceiling. No roofing membrane under the vinyl.

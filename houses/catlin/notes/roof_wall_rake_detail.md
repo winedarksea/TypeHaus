@@ -18,7 +18,7 @@ source:
 
 ### General
 - Roof: 11-7/8" TJI 230 at 24" o.c., parallel to the gable. 6:12, zero overhang.
-- Bay: 5" ccSPF on deck, R-30C batt. Foam is the air and vapour barrier.
+- Bay: 5" ccSPF on deck, R-30C batt. Foam is the air and vapor barrier.
 - Deck: 19/32" CDX, 40/20, oversailing the gable to the girt face.
 - Butyl membrane 240 F, full field to the deck edge. 24 ga Image II, nail flange.
 - Wall: 2x6, 1/2" ply, 4" ccSPF, 1/2" gap, KDAT girts, 3/4" BBD75. No WRB.

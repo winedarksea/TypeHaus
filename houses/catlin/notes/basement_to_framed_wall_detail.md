@@ -27,7 +27,7 @@ source:
 ### Keyed
 - {*BASEMENT_*,*GARDEN_CURB*} [K1 @ host#layer:waterproofing:out] Bituthene 3000 or equal, concrete to sheathing; 2" laps, 2-ply corners; backfill in 30 days.
 - {*EXT_2X6*} [K2 @ host#layer:xps-b:out:top] Z-flashing with drip at the girt band base, set to the 2" cavity.
-- {*EXT_2X6*} [K3] 2"x2" perforated aluminium U on the Z; base trim 1" up, lapping it on EPDM.
+- {*EXT_2X6*} [K3] 2"x2" perforated aluminum U on the Z; base trim 1" up, lapping it on EPDM.
 - {*EXT_2X6*} [K4] L-flashing from sheathing base onto the foam; seal its outer end.
 - [K5 @ host#layer:concrete:out:top] Mudsill anchors per IRC R403.1.6. Plate joint peel-and-stick on the envelope.
 - {*BASEMENT_*} [K6] Slab perimeter: 1" XPS thermal break with 1/2" polyurethane sealant.

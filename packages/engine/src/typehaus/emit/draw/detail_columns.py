@@ -6,6 +6,7 @@ nearer side, takes the row nearest what it names, and swaps places until no lead
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
@@ -82,6 +83,12 @@ def column_nodes(callouts: Sequence[Callout], drawing: tuple[float, float, float
     return out
 
 
+def _wrapped(item: Callout, width_in: float) -> list[str]:
+    """The label's lines, a fraction never parted from its whole inches."""
+    return wrap_text(re.sub(r"(\d) (\d+/\d)", "\\1\u00a0\\2", item.text), width_in, LABEL,
+                     LABEL_PT)
+
+
 def _leader(row: _Row, at: Pt, text: str) -> Leader:
     return Leader(anchor=NamedPoint(xy=row.tip), at=at, to=row.tip, text=text,
                   height_pt=LABEL_PT, layer="A-ANNO-TEXT")
@@ -125,7 +132,7 @@ def _side(item: Callout, every: Sequence[Callout], drawing) -> int:
 
 def _row(item: Callout, side: int, drawing, width_in: float, scale: float) -> _Row:
     per_pt = model_in_per_pt(scale)
-    lines = [] if item.key else wrap_text(item.text, width_in, LABEL, LABEL_PT)
+    lines = [] if item.key else _wrapped(item, width_in)
     height = 2.0 * PRINT_RADIUS_IN * 12.0 / scale if item.key else len(lines) * _LINE_PT * per_pt
     row = _Row(item, side, lines, height, centre(item)[1], 1.0)
     if item.at is not None:
@@ -249,11 +256,11 @@ def _aim(row: _Row, x: float) -> None:
 def column_width_in(callouts: Sequence[Callout], limit_in: float) -> float:
     """The paper the widest wrapped line takes, no more than ``limit_in``."""
     return max((text_width(line, LABEL, LABEL_PT) for item in callouts if item.text
-                for line in wrap_text(item.text, limit_in, LABEL, LABEL_PT)), default=0.0)
+                for line in _wrapped(item, limit_in)), default=0.0)
 
 
 def column_height_in(callouts: Sequence[Callout], width_in: float) -> float:
     """The paper one column of these takes, lines wrapped to ``width_in``."""
     return sum((2.0 * PRINT_RADIUS_IN if item.key else
-                len(wrap_text(item.text, width_in, LABEL, LABEL_PT)) * _LINE_PT / 72.0)
+                len(_wrapped(item, width_in)) * _LINE_PT / 72.0)
                + _GAP_PT / 72.0 for item in callouts)
