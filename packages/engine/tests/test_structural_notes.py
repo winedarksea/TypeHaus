@@ -87,7 +87,8 @@ def test_flat_roof_snow_reads_ct_per_roof(catlin_model_ro, profile):
 
     prefs = load_preferences(CATLIN)
     garage = " ".join(roof_framing_notes(catlin_model_ro, roofs["RF-GARAGE"], prefs))
-    assert "RF-GARAGE TRUSS-000, TRUSS-001 (2 OF 13) ARE DRIFT TRUSSES" in garage
+    assert "TRUSS-000 58.0 PSF (42.0 + 16.0 DRIFT); TRUSS-001 48.0 PSF" in garage
+    assert "73.7" not in garage, "the canopy beams' average is not a truss load"
     assert roof_snow_drift(catlin_model_ro, roofs["RF-HOUSE"], prefs) is None
     # ...and S-102 marks each drift truss on the plan, with a legend line.
     from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
@@ -96,7 +97,7 @@ def test_flat_roof_snow_reads_ct_per_roof(catlin_model_ro, profile):
     scene = build_roof_framing_plan(catlin_model_ro, "RF-GARAGE", preferences=prefs)
     marks = sorted(node.text for node in scene.nodes if isinstance(node, Leader)
                    and node.text.startswith("DRIFT"))
-    assert marks == ["DRIFT TRUSS-000", "DRIFT TRUSS-001"]
+    assert marks == ["DRIFT TRUSS-000: 58.0 PSF SNOW", "DRIFT TRUSS-001: 48.0 PSF SNOW"]
     assert "ON PLAN MARK THE DRIFT TRUSSES" in garage
 
 

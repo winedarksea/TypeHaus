@@ -32,6 +32,7 @@ from typehaus.emit.draw.structural_common import (
     snow_drift_text,
     step_drift_text,
     truss_heel_note,
+    truss_snow,
     wall_center,
 )
 from typehaus.emit.draw.structural_dimensions import (
@@ -114,7 +115,7 @@ def build_roof_framing_plan(model: ResolvedModel, roof_tag: str,
     metrics = metrics or metrics_for(plan_points)
     _emit_ridge_callout(b, roof)
     drift = roof_snow_drift(model, roof, preferences)
-    _emit_drift_marks(b, roof, drift)
+    _emit_drift_marks(b, model, roof, drift, preferences)
     emit_structural_tiers(b, _roof_tiers(model, roof), dimension_scale)
     _emit_schedule_column(b, model, roof, plan_points, metrics, preferences, drift)
     return b.build()
@@ -158,22 +159,33 @@ def _emit_bearing_walls(b: SceneBuilder, model: ResolvedModel, roof: ResolvedRoo
                        layer="A-ANNO-TEXT", align="center"))
 
 
+def _is_ridge_plate(member) -> bool:
+    """A ridge member borne on walls its whole run spans nothing: a plate, not a beam."""
+    return member.category == _RIDGE_CATEGORY and member.continuously_supported
+
+
 def _emit_ridge_callout(b: SceneBuilder, roof: ResolvedRoof) -> None:
     ridge = [member for member in roof.members if member.category == _RIDGE_CATEGORY]
     if not ridge:
         return
     member = ridge[0]
     midpoint = ((member.p0[0] + member.p1[0]) / 2.0, (member.p0[1] + member.p1[1]) / 2.0)
+    text = f"RIDGE {member.profile} — {feet_inches(member.length_m)}"
+    if _is_ridge_plate(member):
+        text = (f"RIDGE PLATE {member.profile} — {feet_inches(member.length_m)}, "
+                "CONTINUOUS ON WALLS BELOW")
     b.add(Leader(anchor=NamedPoint(xy=_in(midpoint), name=member.child_key),
                  at=_in(midpoint), to=_in((midpoint[0], midpoint[1] - _LEADER_DROP_M)),
-                 text=f"RIDGE {member.profile} — {feet_inches(member.length_m)}",
+                 text=text,
                  layer="S-BEAM"))
 
 
-def _emit_drift_marks(b: SceneBuilder, roof: ResolvedRoof, drift: DriftReach | None) -> None:
+def _emit_drift_marks(b: SceneBuilder, model: ResolvedModel, roof: ResolvedRoof,
+                      drift: DriftReach | None, preferences: object) -> None:
     """A leader per drift truss: the note sits in the bay beside it, the arrow lands on it."""
-    if drift is None or drift.whole:
+    if drift is None:
         return
+    snow = {load.key: load.total_psf for load in truss_snow(model, roof, preferences)}
     for member in roof.members:
         if member.category != "roof_truss" or member.child_key not in drift.trusses:
             continue
@@ -189,7 +201,9 @@ def _emit_drift_marks(b: SceneBuilder, roof: ResolvedRoof, drift: DriftReach | N
         note = (mid[0] + _DRIFT_ALONG_IN * ux + _DRIFT_ASIDE_IN * px,
                 mid[1] + _DRIFT_ALONG_IN * uy + _DRIFT_ASIDE_IN * py)
         b.add(Leader(anchor=NamedPoint(xy=mid, name=member.child_key), at=note, to=mid,
-                     text=f"{DRIFT_MARK} {member.child_key.upper()}", layer="S-FRAM"))
+                     text=f"{DRIFT_MARK} {member.child_key.upper()}"
+                          + (f": {snow[member.child_key]:.1f} PSF SNOW"
+                             if member.child_key in snow else ""), layer="S-FRAM"))
 
 
 def roof_framing_spec(model: ResolvedModel, roof: ResolvedRoof):
@@ -244,7 +258,8 @@ def build_roof_framing_schedule(model: ResolvedModel, roof: ResolvedRoof) -> Sch
         groups = defaultdict(list)
         for member in members:
             label = (_BLOCKING_TITLES.get(member.connection, title)
-                     if category == "blocking" else title)
+                     if category == "blocking" else
+                     "RIDGE PLATE" if _is_ridge_plate(member) else title)
             groups[(label, member.profile)].append(member)
         for number, ((label, profile), group) in enumerate(sorted(groups.items()), 1):
             member_spacing = "—" if category == _RIDGE_CATEGORY else spacing
@@ -316,23 +331,27 @@ def roof_framing_notes(model: ResolvedModel, roof: ResolvedRoof, preferences: ob
     if drift is _UNSET:
         drift = roof_snow_drift(model, roof, preferences)
     step_note = step_drift_text(model, roof) if drift is None else None
+    if step_note and any(m.category == "roof_truss" for m in roof.members):
+        step_note += " THE SNOW EACH TRUSS CARRIES IS IN THE TRUSS CRITERIA ON S-001."
     snow = _snow_load_note(model, roof, drifted=drift is not None, stepped=bool(step_note))
     if snow:
         notes.append(snow)
-    drift_note = snow_drift_text(roof, drift, preferences)
+    drift_note = snow_drift_text(model, roof, drift, preferences)
     if drift_note:
         notes.append(drift_note)
     elif step_note:
         notes.append(step_note)
-    if drift is not None and not drift.whole and drift.trusses:
+    if drift is not None and drift.trusses:
         notes.append(f'LEADERS "{DRIFT_MARK} TRUSS-NNN" ON PLAN MARK THE DRIFT TRUSSES '
-                     "NAMED ABOVE.")
+                     "NAMED ABOVE, EACH WITH ITS OWN DESIGN SNOW.")
     wind = _wind_load_note(model)
     if wind:
         notes.append(wind)
     notes.extend(diaphragm_framing_notes(model, roof))
+    trussed = any(member.category == "roof_truss" for member in roof.members)
     notes.append("MEMBER SIZES ARE THE AUTHORED / SOLVER-GENERATED FRAMING AND ARE NOT AN "
-                 "ENGINEERED DESIGN; TRUSSES ARE BY THE SUPPLIER'S SEALED DRAWINGS.")
+                 "ENGINEERED DESIGN" + ("; TRUSSES ARE BY THE SUPPLIER'S SEALED DRAWINGS."
+                                        if trussed else "."))
     return notes
 
 
@@ -353,8 +372,7 @@ def _snow_load_note(model: ResolvedModel, roof: ResolvedRoof,
         return None
     c_t = roof_snow_thermal_factor(model, roof)
     heat = "HEATED" if c_t == SNOW_CT_HEATED else "UNHEATED"
-    cases = ("DRIFT IS AUTHORED, NOT COMPUTED (NEXT NOTE); SLIDING AND UNBALANCED" if drifted
-             else "DRIFT IS THE NEXT NOTE; SLIDING AND UNBALANCED" if stepped
+    cases = ("DRIFT IS THE NEXT NOTE; SLIDING AND UNBALANCED" if drifted or stepped
              else "DRIFT, SLIDING AND UNBALANCED")
     return (f"GROUND SNOW LOAD Pg = {ground:.0f} PSF; FLAT-ROOF Pf = "
             f"{flat_roof_snow_psf(ground, c_t):.0f} PSF AT Ce = Is = 1.0, Ct = {c_t:.1f} "

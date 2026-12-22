@@ -94,7 +94,7 @@ def _snow_case_rows(model: ResolvedModel, site: object,
                          f"{flat_roof_snow_psf(float(ground), c_t):.0f} psf {basis} "
                          f"C_t = {c_t:.1f}: {_tags(sorted(tags))}"))
     drift = [text for roof in sorted(model.roofs, key=lambda r: r.tag)
-             if (text := snow_drift_text(roof, roof_snow_drift(model, roof, preferences),
+             if (text := snow_drift_text(model, roof, roof_snow_drift(model, roof, preferences),
                                          preferences) or step_drift_text(model, roof))]
     for i, text in enumerate(drift or [NOT_STATED]):
         rows.append(_row("" if i else "DRIFT / STEP SNOW", text))

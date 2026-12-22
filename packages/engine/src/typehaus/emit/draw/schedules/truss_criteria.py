@@ -18,7 +18,10 @@ from typing import Any
 
 from typehaus.emit.draw.structural_common import (
     feet_inches,
+    roof_snow_drift,
     truss_heel_note,
+    truss_snow,
+    truss_snow_text,
 )
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
@@ -51,13 +54,6 @@ def _context(model: ResolvedModel, preferences: object) -> Any:
     return EngineeringContext(plan=model.plan, model=model, preferences=preferences)
 
 
-def _drifted_sources(ctx: Any) -> list[Any]:
-    from typehaus.engineering.roof_beam import compute
-
-    tags = {t for record in compute(ctx) for t in record.element_tags}
-    return [r for r in sorted(ctx.model.roofs, key=lambda r: r.tag) if r.tag in tags]
-
-
 def _chord_force(ctx: Any, tag: str) -> float | None:
     """``chord_force_y`` off the roof's lateral record, computed once per model."""
     from typehaus.engineering import lateral_system
@@ -84,7 +80,7 @@ def _runs(items: list[tuple[str, float]]) -> str:
 
 
 def _roof(ctx: Any, model: ResolvedModel, roof: Any, preferences: object) -> list[str]:
-    from typehaus.engineering.truss_on_beam import drift_triangle, half_span_ft, truss_widths
+    from typehaus.engineering.truss_on_beam import half_span_ft, truss_widths
     from typehaus.hardware.catalog import allowable_for_model
     from typehaus.resolve.roof_geometry import roof_structure_framing
 
@@ -118,22 +114,21 @@ def _roof(ctx: Any, model: ResolvedModel, roof: Any, preferences: object) -> lis
                                   else f"{NOT_STATED}; ")
                + "UNBALANCED NOT COMPUTED HERE: SUPPLIER APPLIES ASCE 7-16 7.6.1 AT THESE "
                  "C_T / C_E / I_S")
-    drifts = [t for src in _drifted_sources(ctx) if (t := drift_triangle(ctx, src)) is not None
-              and (src.tag == roof.tag or _abuts(src, roof))]
-    surcharge = {m.child_key: max((t.surcharge_psf(m.p0[along]) for t in drifts), default=0.0)
-                 for m in trusses}
-    if drifts and any(v > 0.0 for v in surcharge.values()):
-        out.append("  DRIFT      ASCE 7-16 7.7 STEP DRIFT ADDED TO FLAT-ROOF SNOW, "
-                   f"{drifts[0].peak_psf:.1f} PSF PEAK AT THE HOUSE WALL; AT THE TRUSSES: "
-                   + ", ".join(f"{k} {v:.1f}" for k, v in surcharge.items() if v > 0.0) + " PSF")
-    elif (step := drift_on(model, roof.tag)) is not None:
-        surcharge = {m.child_key: step.surcharge_psf(m.p0) for m in trusses}
-        out.append(f"  DRIFT      ASCE 7-16 7.7.1 {step.case.upper()} STEP DRIFT OFF {step.upper} "
-                   f"(L_U {step.fetch_ft:.1f} FT, H_D {step.height_ft:.2f} FT, "
-                   f"{step.density_pcf:.1f} PCF): {step.peak_psf:.1f} PSF PEAK AT "
-                   f"{', '.join(step.walls)}, TO ZERO AT {step.width_ft:.1f} FT, ADDED TO "
-                   "BALANCED SNOW; AT THE TRUSSES: "
-                   + ", ".join(f"{k} {v:.1f}" for k, v in surcharge.items() if v > 0.0) + " PSF")
+    loads = truss_snow(model, roof, preferences)
+    surcharge = {m.child_key: 0.0 for m in trusses} | {t.key: t.drift_psf for t in loads}
+    if any(v > 0.0 for v in surcharge.values()):
+        step = (drift_on(model, roof.tag)
+                if roof_snow_drift(model, roof, preferences) is None else None)
+        if step is not None:
+            out.append(f"  DRIFT      ASCE 7-16 7.7.1 {step.case.upper()} STEP DRIFT OFF "
+                       f"{step.upper} (L_U {step.fetch_ft:.1f} FT, H_D {step.height_ft:.2f} FT, "
+                       f"{step.density_pcf:.1f} PCF): {step.peak_psf:.1f} PSF PEAK AT "
+                       f"{', '.join(step.walls)}, TO ZERO AT {step.width_ft:.1f} FT")
+        else:
+            peak = getattr(structural, "roof_beam_drift_surcharge_psf", None)
+            out.append("  DRIFT      ASCE 7-16 7.7 STEP DRIFT"
+                       + (f", {peak:.1f} PSF PEAK AT THE TALLER WALL" if peak else ""))
+        out.append("  DESIGN SNOW PER TRUSS (FLAT-ROOF + DRIFT): " + truss_snow_text(loads))
     out += _dormers(model, roof, tcdl, flat)
     basis = wind_basis(site) if site is not None else None
     enclosure = ("OPEN FREE ROOF, NO WALL UNDER IT" if all(
@@ -241,12 +236,6 @@ def _dormers(model: ResolvedModel, roof: Any, tcdl: float, flat: float | None) -
                    "CHORDS; ONE DECK VENT CUT BETWEEN TWO TOP CHORDS. THE SUPPLIER DESIGNS "
                    "THESE TRUSSES FOR IT")
     return out
-
-
-def _abuts(first: Any, second: Any) -> bool:
-    from typehaus.engineering.snow_drift import abutting
-
-    return abutting(first.footprint, second.footprint) is not None
 
 
 def _floor(model: ResolvedModel, floor: Any) -> list[str]:
