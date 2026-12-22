@@ -6,6 +6,7 @@ snow guards and vent ends off their solids, the solar panels off their corners.
 
 from __future__ import annotations
 
+import logging
 import math
 from typing import Any
 
@@ -31,6 +32,7 @@ from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.overlay import union_all
 from typehaus.resolve.roof_finished import finished_roof_elevations
 
+_LOG = logging.getLogger(__name__)
 ROOF, BELOW, DRAIN = "A-ROOF", "A-WALL-BELW", "A-ROOF-DRAN"
 SOLAR, SNOW, VENT = "A-ROOF-SOLR", "A-ROOF-SNOW", "A-ROOF-VENT"
 PV_FILL, GUTTER_FILL = "#e4e4e4", "#bdbdbd"
@@ -86,14 +88,20 @@ def _tables(model: ResolvedModel, paper, rect, key) -> tuple:
     x0, y0, x1, y1 = rect
     arrow = (x1 - 0.9, y1 - 0.9, x1 + 0.2, y1 + PAD_IN)
     avoid = tuple(r for r in (keep_out(paper), arrow) if r is not None)
-    pages = paginate(roof_blocks(model), paper,
-                     (Area(x0, y0, x1, y1 - max(key[1], 0.9) - 0.3, avoid=avoid),))
-    return tuple(pages[0]) if pages else ()
+    area = Area(x0, y0, x1, y1 - max(key[1], 0.9) - 0.3, avoid=avoid)
+    blocks = roof_blocks(model)
+    while blocks:
+        pages = paginate(blocks, paper, (area,))
+        if len(pages) == 1:
+            return tuple(pages[0])
+        _LOG.warning("roof plan: no room for %s", blocks.pop(-2 if len(blocks) > 1 else -1).title)
+    return ()
 
 
 # ------------------------------------------------------------------------------- the plan
 def _drawn(model: ResolvedModel, scale: float) -> tuple[Canvas, set[str]]:
     c, marks = Canvas(scale), set()
+    c.name = "roof plan"
     roofs = [r for r in model.roofs if len(r.footprint) >= 3]
     solids = _drainage(model, roofs)
     for roof in roofs:
@@ -266,6 +274,9 @@ def _solar(c: Canvas, model: ResolvedModel) -> None:
         found = c.best(size, _grid(c, group, *size))
         if found is not None and found[1] < 1000.0:
             _stack(c, found[0], lines)
+        else:
+            at = group.representative_point()
+            leader(c, (at.x, at.y), lines)
 
 
 def _vent_ends(model: ResolvedModel) -> list[tuple[Point, str, float]]:
