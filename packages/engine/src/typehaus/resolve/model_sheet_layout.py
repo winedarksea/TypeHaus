@@ -100,6 +100,7 @@ class ResolvedSheetLayout:
     function: str = "sheathing"  # or "cladding": a panel siding laid on its furring
     # The joint nailers derived behind a cladding run's vertical joints (also on the walls).
     nailers: tuple = ()
+    skin: str = ""  # ``gable`` | ``eave``: sheathing above the plate, over a truss (#183)
 
     @property
     def wall_tags(self) -> tuple[str, ...]:

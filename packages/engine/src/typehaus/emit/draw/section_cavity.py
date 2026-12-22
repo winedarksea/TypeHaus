@@ -161,9 +161,9 @@ def _truss_attic(roof, plane: CutPlane):
     top), which the ceiling hangs from; ``chord_drop`` is the top chord's plumb depth under
     the roof plane. ``()`` for a station outside that box: a truss roof, nothing to fill.
     """
-    from typehaus.emit.draw.section_truss import top_chord_frame
     from typehaus.resolve.framing.profiles import cross_section
     from typehaus.resolve.framing.roof_gable import ROOF_TRUSS_CATEGORY
+    from typehaus.resolve.framing.truss_sticks import top_chord_frame
 
     trusses = [m for m in roof.members
                if m.category == ROOF_TRUSS_CATEGORY and m.truss is not None]

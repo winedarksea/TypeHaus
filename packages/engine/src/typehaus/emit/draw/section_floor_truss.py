@@ -8,7 +8,8 @@ absolute.
 
 from __future__ import annotations
 
-from typehaus.emit.draw.section_truss import _bar, emit_truss_cut
+from typehaus.emit.draw.section_truss import emit_truss_cut
+from typehaus.resolve.framing.truss_sticks import bar
 
 
 def floor_truss_sticks(member, section) -> list[list[tuple[float, float]]]:
@@ -23,7 +24,7 @@ def floor_truss_sticks(member, section) -> list[list[tuple[float, float]]]:
                (length, z0 + depth), (0.0, z0 + depth)]]
     for stick in shape.sticks:
         if stick.kind == "diagonal":
-            sticks.append(_bar((stick.run0_m, z0 + stick.z0_m), (stick.run1_m, z0 + stick.z1_m),
+            sticks.append(bar((stick.run0_m, z0 + stick.z0_m), (stick.run1_m, z0 + stick.z1_m),
                                shape.web_thickness_m, shape.web_thickness_m / 2.0))
         else:
             a, b = stick.run0_m, stick.run1_m

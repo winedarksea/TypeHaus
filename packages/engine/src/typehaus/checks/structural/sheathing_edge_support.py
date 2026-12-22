@@ -11,6 +11,10 @@ where members cover the house's ``min_edge_bearing`` on both sides of it
 * Horizontal joints are not graded here: R602.10.4.4 exception 1 lets a WSP panel omit
   their blocking at Table R602.10.3(2) item 8's factor, which ``bracing_eval`` applies.
 
+A gable's sheathing over its truss (``skin_sheet_layouts``) is graded under R602.3 alone: it
+braces nothing. Its joints want the gable truss's verticals, which the truss order states. The
+strip over a raised heel is one short course, not graded.
+
 A sheet-laid panel CLADDING (``Layer.sheet_length`` on a cladding layer) is graded the same
 way on the furring it hangs on, under R703.1/R703.3 (the siding maker's instructions put
 every panel edge on framing); its joint nailers count as framing. A joint bare only below the
@@ -55,6 +59,22 @@ def _in_panel(model, layout, brk) -> bool:
     lo, hi = (_panel_zone(wall) if layout.function != "cladding"
               else (band_floor(wall), wall.z1_m))
     return _inside(brk.unbacked_spans, lo, hi) > _TOL_M
+
+
+def _grade_gable(layout, source: str) -> Finding:
+    what = f"{', '.join(layout.wall_tags)} {layout.layer_name} above the plate"
+    code = "IRC R602.3"
+    if not layout.framed:
+        return unknown(_ID, f"{what}: no gable truss stands behind it, so its joints are not "
+                            f"graded", layout.wall_tags, code=code)
+    bare = [b for b in layout.vertical_breaks if not b.backed]
+    if bare:
+        return failed(_ID, f"{what}: {len(bare)} vertical joint(s) off the gable truss's sticks "
+                           f"at {'; '.join(_where(layout, b) for b in bare)}{source}",
+                      layout.wall_tags, code=code,
+                      fix="move the joint onto a gable vertical, or order one there")
+    return passed(_ID, f"{what}: {len(layout.vertical_breaks)} vertical joint(s), each on a "
+                       f"gable truss vertical{source}", layout.wall_tags, code=code)
 
 
 def _grade(model, layout, source: str) -> Finding:
@@ -108,6 +128,8 @@ def sheathing_edge_support(ctx: CheckContext) -> list[Finding]:
            for wall in model.walls for name, length in wall_sheathing(plan, wall)
            if length is None]
     out.extend(_grade(model, lay, source) for lay in model.sheet_layouts)
+    out.extend(_grade_gable(lay, source) for lay in model.skin_sheet_layouts
+               if lay.skin == "gable")
     if not out:
         return [not_applicable(_ID, "no wall carries a sheathing layer", code=_CODE)]
     return out

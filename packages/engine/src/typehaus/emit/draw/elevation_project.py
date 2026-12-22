@@ -374,7 +374,7 @@ _DEPTH_BUCKET_M = 0.3048
 
 
 def _base_uid(uid: str) -> str:
-    """The owning element's uid. Accessory geometry suffixes its parent (``…-00-back``, ``…::skin``)."""
+    """The owning element's uid: accessory geometry suffixes it (``…-00-back``, ``…::skin``)."""
     return uid.split("::skin", 1)[0].split("-", 1)[0]
 
 

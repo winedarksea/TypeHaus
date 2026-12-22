@@ -38,6 +38,10 @@ class Face:
     hi: float = 0.0
     nailer: object | None = None
     through: float = 0.0  # rigid foam (m) nailed through to the framing behind it
+    # Wall skin above the plate (``skin_sheet_layout``): its own ``(x, y) -> (bottom, top)``,
+    # and the gable truss behind it in place of the wall's framing.
+    band_at: object | None = None
+    truss: object | None = None
 
     def run_station(self, local: float) -> float:
         return self.base + self.sign * local
@@ -99,7 +103,8 @@ def _joinable(a: Face, b: Face) -> bool:
     if (a.layer.material_ref, round(a.layer.thickness_m, 5), round(a.sheet_l, 5)) != (
             b.layer.material_ref, round(b.layer.thickness_m, 5), round(b.sheet_l, 5)):
         return False
-    raked = any(f.wall.top_z0_m is not None or f.wall.top_z1_m is not None for f in (a, b))
+    raked = any(f.truss is not None or f.wall.top_z0_m is not None
+                or f.wall.top_z1_m is not None for f in (a, b))
     if abs(a.z0 - b.z0) > _LINE_TOL_M or (not raked and abs(a.top - b.top) > _LINE_TOL_M):
         return False
     da, db = direction(a.wall), direction(b.wall)

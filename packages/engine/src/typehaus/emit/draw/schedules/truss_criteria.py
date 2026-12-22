@@ -23,6 +23,7 @@ from typehaus.emit.draw.structural_common import (
     truss_snow,
     truss_snow_text,
 )
+from typehaus.resolve.framing.truss_sticks import GABLE_STUD_SPACING_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
 from typehaus.resolve.step_drift import drift_on
@@ -105,6 +106,9 @@ def _roof(ctx: Any, model: ResolvedModel, roof: Any, preferences: object) -> lis
     out = [f"{roof.tag}: {len(trusses)} TRUSSES AT {spacing}, "
            f"{element.pitch.rise:g}:{element.pitch.run:g}, SPAN {feet_inches(span)} OUT TO "
            f"OUT, {heel}; BEARS ON {', '.join(element.bearing_refs)}"]
+    if any(m.truss is not None and m.truss.gable for m in trusses):
+        out.append(f"  GABLE END  VERTICALS AT {GABLE_STUD_SPACING_M / 0.0254:.0f} IN O.C. FROM "
+                   f"ONE BEARING; THE WALL SHEATHING'S EDGES NAIL TO THEM")
     out.append(f"  DEAD LOAD  TCDL {tcdl:.1f} PSF"
                + (f", BCDL {bcdl:.1f} PSF (CEILING; THE ORDER STATES IT)" if bcdl
                   else ", BCDL 0 (NO CEILING)"))

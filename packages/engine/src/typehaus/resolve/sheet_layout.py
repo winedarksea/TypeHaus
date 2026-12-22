@@ -48,6 +48,7 @@ from typehaus.resolve.sheet_layout_nailers import (
 from typehaus.resolve.sheet_layout_runs import Face, Run, build_runs, direction
 from typehaus.resolve.sheet_layout_walk import pieces, walk, walk_centred
 from typehaus.resolve.sheet_stock import SHEET_WIDTH_IN, layer_sheet_length_in, wall_layer
+from typehaus.resolve.skin_sheet_layout import resolve_skin_sheet_layouts, truss_rects
 
 _GAP_TOL_M = 0.125 * M_PER_IN  # unbacked joint length under a panel gap's width is none
 _PIECE_TOL_M = 0.125 * M_PER_IN
@@ -106,6 +107,7 @@ def resolve_sheet_layouts(plan: Any, model: Any) -> list[Finding]:
     nailers: dict[str, list] = {}
     model.sheet_layouts[:] = [lay_run(model, run, params, nailers) for run in build_runs(faces)]
     with_nailers(model, nailers)
+    resolve_skin_sheet_layouts(plan, model, params)
     return findings
 
 
@@ -127,7 +129,12 @@ def _clip_above(wall, layer, sheathing, shapes) -> float:
 
 
 def _start_end(model, run: Run, params) -> str:
-    """The run end where a wall's sheathing runs through an L, else its start."""
+    """The run end where a wall's sheathing runs through an L, else its start. A gable over a
+    truss starts where the truss's verticals are spaced from."""
+    truss = next((f.truss for f in run.faces if f.truss is not None), None)
+    if truss is not None:
+        s = ((truss.p0[0] - run.origin[0]) * run.d[0] + (truss.p0[1] - run.origin[1]) * run.d[1])
+        return "start" if abs(s - run.lo) <= abs(s - run.hi) else "end"
     if not params.start_at_through:
         return "start"
     ends = set()
@@ -155,8 +162,10 @@ def lay_run(model, run: Run, params, nailers: dict[str, list] | None = None
     rects, holes, frames = [], [], {}
     for face in run.faces:
         frame = (face_frame(face.layer, face.structure, run.origin, run.d, face.through)
-                 if face.structure is not None else None)
+                 if face.structure is not None and face.band_at is None else None)
         frames[id(face)] = frame
+        if face.truss is not None:
+            rects.extend(truss_rects(face.truss, run.origin, run.d))
         if frame is not None:
             rects.extend(backing_rects(model, face.wall, frame, z0, face.top, face.lo, face.hi))
         holes.extend(opening_rects(model, face))
@@ -164,11 +173,16 @@ def lay_run(model, run: Run, params, nailers: dict[str, list] | None = None
     def top(s: float) -> float:
         face = run.face_at(s)
         x, y = run.origin[0] + run.d[0] * s, run.origin[1] + run.d[1] * s
+        if face.band_at is not None:
+            return face.band_at(x, y)[1]
         return min(face.top, body_top_at(face.wall, x, y))
 
     def bottom(s: float) -> float:  # a layer seated on a sloped plane (a dormer cheek)
-        plane = getattr(run.face_at(s).layer, "bottom_plane", None)
+        face = run.face_at(s)
+        plane = getattr(face.layer, "bottom_plane", None)
         x, y = run.origin[0] + run.d[0] * s, run.origin[1] + run.d[1] * s
+        if face.band_at is not None:
+            return face.band_at(x, y)[0]
         return z0 if plane is None else min(max(z0, plane.lift(x, y)), top(s))
 
     ctx = SimpleNamespace(rects=rects, holes=holes, top=top, bottom=bottom, z0=z0, params=params,
