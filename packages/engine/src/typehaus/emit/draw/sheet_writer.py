@@ -203,6 +203,10 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         _draw_north_arrow(fig, model, view, size)
     if notes:
         _draw_notes_panel(fig, notes, view, size)
+    if scene.paper_schedules:
+        from typehaus.emit.draw.schedules.paged_tables import draw_pieces
+
+        draw_pieces(fig, scene.paper_schedules)
     _draw_chrome(fig, model, getattr(spec, "number", ""), getattr(spec, "title", ""),
                  scale_label, size)
     _apply_text_scale(fig, ax, scaled_text)

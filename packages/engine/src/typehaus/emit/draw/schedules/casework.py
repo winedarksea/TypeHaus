@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from collections import Counter
 
-from typehaus.emit.draw.schedules.paged_tables import PagedTable, wrap_cells
-from typehaus.emit.draw.schedules.structural import _write_paged
+from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.resolve.model import ResolvedModel
 
 _M_TO_IN = 1.0 / 0.0254
@@ -103,18 +103,18 @@ def casework_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
                  for room, tag, name, size, z0, z1, top in rows)
 
 
-def casework_tables(model: ResolvedModel) -> list[PagedTable]:
+def casework_tables(model: ResolvedModel) -> list[ScheduleTable]:
     return [
-        PagedTable("COUNTERTOP SCHEDULE (HEIGHTS ABOVE FINISHED FLOOR)",
-                   ("Tag", "Room", "Material", "Thick.", "L x D", "Top", "Underside",
-                    "Front ovh.", "Cantilever", "Support", "Cutouts / holes"),
-                   wrap_cells(countertop_rows(model), {2: 20, 9: 26, 10: 26})),
-        PagedTable("CASEWORK SCHEDULE (HEIGHTS ABOVE FINISHED FLOOR)",
-                   ("Tag", "Room", "Type", "W x D x H", "Bottom", "Top", "Under top"),
-                   wrap_cells(casework_rows(model), {2: 28})),
+        ScheduleTable("COUNTERTOP SCHEDULE (HEIGHTS ABOVE FINISHED FLOOR)",
+                      ("Tag", "Room", "Material", "Thick.", "L x D", "Top", "Underside",
+                       "Front ovh.", "Cantilever", "Support", "Cutouts / holes"),
+                      countertop_rows(model)),
+        ScheduleTable("CASEWORK SCHEDULE (HEIGHTS ABOVE FINISHED FLOOR)",
+                      ("Tag", "Room", "Type", "W x D x H", "Bottom", "Top", "Under top"),
+                      casework_rows(model)),
     ]
 
 
 def write_casework_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
                             page: int = 0) -> None:
-    _write_paged(pdf, model, number, name, casework_tables(model), page)
+    write_tables(pdf, model, number, name, casework_tables(model), page)

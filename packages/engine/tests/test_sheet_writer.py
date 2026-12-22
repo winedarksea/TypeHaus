@@ -209,16 +209,7 @@ def test_every_sheet_has_the_same_paper_size(catlin_sheet_index):
     # A ledger set is laid out on ARCH D and reduced at write time (``pdf_reduce``).
     sheets = catlin_sheet_index()
     assert all(s.paper == ARCH_D for s in sheets)
-    # E-602 is the one deliberate orientation exception, and it is a *rotation* of the
-    # set's paper rather than a second preset — so it follows the set onto any paper.
-    assert {s.size for s in sheets} <= {ARCH_D, ARCH_D[::-1]}
-    portrait = [s.number for s in sheets if s.portrait]
-    assert portrait[:2] == ["E-602", "E-602.1"]  # the control schedule pages on (.1, .2 …)
-    assert all(n.startswith("E-602") for n in portrait)
-    # E-602 serves the E-2xx lighting plans, which the permit set does not carry, so the
-    # permit set has no portrait sheet at all.
-    permit = catlin_sheet_index(sets="permit")
-    assert [s.number for s in permit if s.portrait] == []
+    assert {s.size for s in sheets} == {ARCH_D}
 
 
 # --- paper, threaded through the whole set ------------------------------------
@@ -227,9 +218,7 @@ def test_every_sheet_has_the_same_paper_size(catlin_sheet_index):
 def test_paper_is_stamped_on_every_sheet_in_the_set(catlin_sheet_index):
     sheets = catlin_sheet_index(paper=ARCH_D)
     assert all(s.paper == ARCH_D for s in sheets)
-    assert {s.size for s in sheets} == {ARCH_D, paper_for(ARCH_D, portrait=True)}
-    e602 = next(s for s in sheets if s.number == "E-602")
-    assert e602.size == (24.0, 36.0)
+    assert {s.size for s in sheets} == {ARCH_D}
 
 
 def test_paper_for_turns_any_paper_either_way():

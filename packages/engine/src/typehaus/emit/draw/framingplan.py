@@ -66,7 +66,8 @@ _BEARING_LABEL_HEIGHT_IN = 2.0
 
 def build_framing_plan(model: ResolvedModel, storey: str,
                        metrics: BlockMetrics | None = None,
-                       dimension_scale: float = PLAN_RESERVATION_SCALE) -> Scene:
+                       dimension_scale: float = PLAN_RESERVATION_SCALE,
+                       collect: list[ScheduleBlock] | None = None) -> Scene:
     """Build the S-101 IR scene for every framed deck on ``storey``."""
     b = SceneBuilder(name=f"framing-{storey}", units="in")
     levels = framed_levels(model, storey)
@@ -97,7 +98,7 @@ def build_framing_plan(model: ResolvedModel, storey: str,
         _emit_headers(b, level, metrics, seen)
         _emit_bearing_labels(b, level, seen)
     emit_structural_tiers(b, _framing_tiers(model, levels), dimension_scale)
-    _emit_schedule_column(b, model, levels, plan_points, metrics)
+    _emit_schedule_column(b, model, levels, plan_points, metrics, collect)
     return b.build()
 
 
@@ -283,7 +284,8 @@ def _emit_bearing_labels(b: SceneBuilder, level: FramedLevel, seen: set[str]) ->
 def _emit_schedule_column(b: SceneBuilder, model: ResolvedModel,
                           levels: tuple[FramedLevel, ...],
                           plan_points: list[tuple[float, float]],
-                          metrics: BlockMetrics) -> None:
+                          metrics: BlockMetrics,
+                          collect: list[ScheduleBlock] | None) -> None:
     """ONE schedule stack for the storey, reflowed into balanced columns.
 
     Not one column per deck stacked six deep, and not one tall column either: the sheet is
@@ -300,7 +302,7 @@ def _emit_schedule_column(b: SceneBuilder, model: ResolvedModel,
         title="NOT SHOWN — MISSING MODEL INPUTS",
         notes=tuple(f"{finding.check_id}: {finding.message}"
                     for finding in storey_framing_findings(model, levels))))
-    emit_block_columns(b, blocks, plan_points, metrics)
+    emit_block_columns(b, blocks, plan_points, metrics, collect=collect)
 
 
 def _claim(seen: set[str], tag: str) -> bool:

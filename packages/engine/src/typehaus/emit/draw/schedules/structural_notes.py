@@ -13,10 +13,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from typehaus.checks.soil import site_soil_bearing_psf
-from typehaus.emit.draw.schedules.blocks import draw_note_page, paginate_note_blocks
+from typehaus.emit.draw.schedule_block import note_blocks
+from typehaus.emit.draw.schedules.paged_tables import page_count, write_tables
 from typehaus.emit.draw.schedules.special_fastening import special_fastening_block
 from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_block
-from typehaus.emit.draw.sheet_writer import schedule_sheet
 from typehaus.emit.draw.structural_common import (
     roof_snow_drift,
     snow_drift_text,
@@ -37,15 +37,6 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 #: for it finds every gap on the sheet.
 NOT_STATED = "not stated"
 
-#: How many assembly tags a block names before it stops listing them. A note that prints
-#: nineteen tags on one line is a note nobody reads to the end of.
-_MAX_TAGS_LISTED = 6
-
-#: A line budget for the tag lists and the certification paragraph. Sheet lines are wrapped
-#: to the column's measured width by ``blocks.paginate_note_blocks``, never clipped.
-_MAX_LINE_CHARS = 86
-
-
 def _value(text: object, unit: str = "") -> str:
     if text is None or text == "":
         return NOT_STATED
@@ -53,18 +44,11 @@ def _value(text: object, unit: str = "") -> str:
 
 
 def _row(label: str, value: str) -> str:
-    return f"{label:<26}{value}"
+    return f"{label:<26}  {value}"
 
 
 def _tags(tags: list[str]) -> str:
-    kept, budget = [], _MAX_LINE_CHARS - 20
-    for tag in tags[:_MAX_TAGS_LISTED]:
-        if budget - len(tag) - 2 < 0:
-            break
-        kept.append(tag)
-        budget -= len(tag) + 2
-    rest = len(tags) - len(kept)
-    return ", ".join(kept) + (f", +{rest} more" if rest else "")
+    return ", ".join(tags)
 
 
 def _assemblies_in_use(model: ResolvedModel) -> list[str]:
@@ -150,8 +134,8 @@ def design_criteria_block(model: ResolvedModel,
     # NOT STATED when it declares none, never the mildest row.
     lines.append(_row("SEISMIC DESIGN CATEGORY",
                       _value(getattr(profile, "seismic_design_category", None))))
-    lines += ["WEATHERING, TERMITE, ICE BARRIER, FLOOD, AIR-FREEZING INDEX AND",
-              "MEAN ANNUAL TEMPERATURE ARE " + NOT_STATED.upper() + " IN THIS MODEL."]
+    lines.append("WEATHERING, TERMITE, ICE BARRIER, FLOOD, AIR-FREEZING INDEX AND MEAN ANNUAL "
+                 f"TEMPERATURE ARE {NOT_STATED.upper()} IN THIS MODEL.")
     return lines
 
 
@@ -196,7 +180,7 @@ def concrete_block(model: ResolvedModel) -> list[str]:
                      f"W:{_value(exp_w)}  C:{_value(exp_c)}")
         lines.append(f"  BAR COATING {_value(coating)}")
         lines.append(f"  COVER {_pour_cover_text(model, tags)}")
-        lines.append(f"  SCM {_value(scm)}   MAX AGGREGATE {_value(aggregate, chr(34))}")
+        lines.append(f"  SCM {_value(scm)}; MAX AGGREGATE {_value(aggregate, chr(34))}")
         lines.append(f"  POURS: {_tags(tags)}")
     return lines
 
@@ -308,10 +292,10 @@ def wood_framing_block(model: ResolvedModel) -> list[str]:
     # Said out loud because every capacity number downstream depends on it. See memory of
     # ``engineering/post_bearing.py``: it assumes SPF, and no element in this model states
     # a species or a grade.
-    lines.append("SPECIES AND GRADE ARE NOT MODELLED. The framing calculations in")
-    lines.append("out/calcs/ assume SPF No.2 unless a calc sheet says otherwise; the")
-    lines.append("supplier's submittal governs. TRUSSES ARE A DEFERRED SUBMITTAL —")
-    lines.append("manufacturer's sealed drawings to the inspector on site.")
+    lines.append("SPECIES AND GRADE ARE NOT MODELLED. The framing calculations in out/calcs/ "
+                 "assume SPF No.2 unless a calc sheet says otherwise; the supplier's submittal "
+                 "governs. TRUSSES ARE A DEFERRED SUBMITTAL — manufacturer's sealed drawings "
+                 "to the inspector on site.")
     return lines
 
 
@@ -351,11 +335,6 @@ def anchorage_block(model: ResolvedModel,
         lines.append("  " + basis)
     lines.append(f"PARTS, PART NUMBERS AND COUNTS: SEE {sheet_ref(sheets, 'S-602') or 'S-602'}.")
     return lines
-
-
-def _clip(text: str, limit: int = _MAX_LINE_CHARS) -> str:
-    """A one-line summary of ``text`` for callers that want one; the sheet wraps instead."""
-    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 def structural_specification_block(model: ResolvedModel) -> list[str]:
@@ -427,9 +406,9 @@ def certification_block(profile: JurisdictionProfile | None,
     return [
         text,  # one line: the sheet wraps it to the column
         "",
-        "The signature, typed or printed name, date and licence number are ruled in the",
-        "title block of each sheet the licensee is responsible for. This engine never",
-        "draws a stamp and never writes engineering.toml: a seal is a human act, and the",
+        "The signature, typed or printed name, date and licence number are ruled in the "
+        "title block of each sheet the licensee is responsible for. This engine never "
+        "draws a stamp and never writes engineering.toml: a seal is a human act, and the "
         "set records it rather than performing it.",
         *(["", f"An engineered requirement that carries no seal is listed on {register} "
                 "and rests on this engine's own calculation. See out/calcs/ for the "
@@ -477,7 +456,7 @@ def structural_notes_pages(model: ResolvedModel, paper: tuple[float, float], *,
                            sheets: Sequence[str] | None = None) -> int:
     """How many sheets S-001 takes on ``paper`` — ``S-001``, ``S-001.1`` …"""
     blocks = structural_note_blocks(model, profile, preferences, house_dir, sheets)
-    return len(paginate_note_blocks(blocks, paper))
+    return page_count(note_blocks(blocks), paper)
 
 
 def _write_structural_notes(pdf, model: ResolvedModel, number: str, name: str, *,
@@ -492,8 +471,4 @@ def _write_structural_notes(pdf, model: ResolvedModel, number: str, name: str, *
     house that most needed a sheet saying what is and is not known — got no sheet at all.
     """
     blocks = structural_note_blocks(model, profile, preferences, house_dir, sheets)
-    with schedule_sheet(pdf, model, number, name) as fig:
-        size = tuple(fig.get_size_inches())
-        pages = paginate_note_blocks(blocks, size)
-        if page < len(pages):
-            draw_note_page(fig, pages[page], size)
+    write_tables(pdf, model, number, name, note_blocks(blocks), page)

@@ -1,10 +1,9 @@
-"""Keyed schedule + note blocks drawn straight into the drawing IR (→ 20 §Drawing IR).
+"""Schedule and note blocks, and their scene-text form for the viewer and DXF.
 
-A permit structural sheet is a plan *plus* its schedules: the plan carries marks (F1, J1,
-B2 …) and the schedule resolves each mark to a size, span, and bearing. Composing the table
-as IR ``Text``/``Polyline`` — instead of a matplotlib table on the page — keeps S-100/S-101
-pure ``Scene`` builders, so the PDF and DXF writers both get the schedule for free and the
-marks stay in the same model-space coordinate system as the members they key.
+:class:`ScheduleTable` and :class:`NoteBlock` are what every sheet tabulates. The permit set
+prints them as real tables in paper space (``schedules/tables``, ``schedule_plan_sheet``); a
+``Scene`` drawn on its own (review render, DXF) carries them as IR ``Text``/``Polyline``
+beside the plan, which is what the emitters here draw.
 
 One ``Text`` node per *row*, space-padded in a monospace face, rather than one per cell: the
 writers size lettering from a model-space height, and the effective height they land on
@@ -60,29 +59,43 @@ SCHEDULE_GRID_LAYER = "A-ANNO-TABL"
 SCHEDULE_TEXT_LAYER = "A-ANNO-TEXT"
 MARK_TEXT_HEIGHT_IN = 2.5
 
-# Rhythm of ``metrics_at_scale``, in multiples of the body text height. A rule sits half
-# a pitch under a row, so 1.6 keeps it clear of both the caps above and the row below.
-_TITLE_RATIO = SCHEDULE_TITLE_HEIGHT_IN / SCHEDULE_TEXT_HEIGHT_IN
-_ROW_PITCH_EM = 1.6
-_TITLE_PITCH_EM = _TITLE_RATIO * 1.6
-_BLOCK_GAP_EM = 4.0
-
 
 @dataclass(frozen=True)
 class ScheduleTable:
-    """One keyed schedule: a title, column headers, and already-formatted string rows."""
+    """One schedule: a title, column heads, and already-formatted rows.
+
+    A row given as a bare string is a section row across the table. ``notes`` print under it.
+    """
 
     title: str
     columns: tuple[str, ...]
-    rows: tuple[tuple[str, ...], ...]
+    rows: tuple[tuple[str, ...] | str, ...]
+    notes: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "rows", tuple(
+            row if isinstance(row, str) else tuple(map(str, row)) for row in self.rows))
 
 
 @dataclass(frozen=True)
 class NoteBlock:
-    """A titled, numbered list of sheet notes — the other thing a schedule column stacks."""
+    """A titled list of sheet notes, the other thing a schedule column stacks.
+
+    Unnumbered notes print as written: two leading spaces a level, ``LABEL    value`` lines
+    aligned on their values, ``""`` a half-line of air.
+    """
 
     title: str
     notes: tuple[str, ...]
+    numbered: bool = True
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "notes", tuple(self.notes))
+
+
+def note_blocks(pairs: Sequence[tuple[str, Sequence[str]]]) -> list[NoteBlock]:
+    """``(title, lines)`` pairs as unnumbered blocks."""
+    return [NoteBlock(title, tuple(lines), numbered=False) for title, lines in pairs]
 
 
 #: What a schedule column may contain. Both kinds measure and draw through the same pair
@@ -121,18 +134,9 @@ def metrics_for(points: list[tuple[float, float]]) -> BlockMetrics:
 
 
 def metrics_at_scale(scale: float, text_pt: float) -> BlockMetrics:
-    """Block metrics that print at exactly ``text_pt`` on a sheet framed at ``scale``.
-
-    ``metrics_for`` sizes lettering in model inches before the scale is known, and on a
-    sheet that lands small the writer rounds it up to ``MIN_PT`` — so every row prints
-    wider than the column it reserved and the next block starts on top of it. Sized from
-    the frame's scale there is no rounding, so the rhythm can be a real line pitch rather
-    than the 3x hedge the nominal metrics carry. ``text_pt`` should not be below ``MIN_PT``.
-    """
+    """Metrics whose marks print at ``text_pt`` on a sheet framed at ``scale``."""
     unit = model_in_per_pt(scale) * text_pt
-    return BlockMetrics(text_height=unit, title_height=unit * _TITLE_RATIO,
-                        row_pitch=unit * _ROW_PITCH_EM, title_pitch=unit * _TITLE_PITCH_EM,
-                        block_gap=unit * _BLOCK_GAP_EM, mark_height=unit)
+    return BlockMetrics(text_height=unit, mark_height=unit)
 
 
 def emit_schedule_table(b: SceneBuilder, table: ScheduleTable, origin: tuple[float, float],
@@ -239,8 +243,12 @@ def block_extent(block: ScheduleBlock, metrics: BlockMetrics) -> tuple[float, fl
 
 def emit_block_columns(b: SceneBuilder, blocks: Sequence[ScheduleBlock],
                        plan_points: list[tuple[float, float]], metrics: BlockMetrics,
-                       aspect: float = SHEET_VIEWPORT_ASPECT) -> None:
+                       aspect: float = SHEET_VIEWPORT_ASPECT,
+                       collect: list[ScheduleBlock] | None = None) -> None:
     """Reflow a stack of schedule/note blocks into balanced columns beside the plan.
+
+    With ``collect`` nothing is drawn: the blocks are handed over for the sheet to lay out
+    in paper space (``schedule_plan_sheet``).
 
     A single column is the obvious layout and the wrong one: the sheet is fitted to the
     *scene* bounding box, so a stack twice the plan's height is what ``select_scale`` ends
@@ -253,6 +261,9 @@ def emit_block_columns(b: SceneBuilder, blocks: Sequence[ScheduleBlock],
     overall bounding box is closest to ``aspect`` wins. Reading order stays top-to-bottom
     within a column, then left to right — which contiguity is exactly what guarantees.
     """
+    if collect is not None:
+        collect.extend(blocks)
+        return
     measured = [(block, block_extent(block, metrics)) for block in blocks]
     drawable = [block for block, extent in measured if extent[1] > 0.0]
     extents = [extent for _block, extent in measured if extent[1] > 0.0]
@@ -327,19 +338,30 @@ def _lettering_width(title: str, lines: Sequence[str], metrics: BlockMetrics) ->
     return max(len(title) * metrics.title_height, body) * CHARACTER_WIDTH_RATIO
 
 
+#: A scene's row is one string, so a long cell is cut here; the printed table wraps it.
+_SCENE_CELL_CHARS = 56
+
+
+def _scene_cell(text: str) -> str:
+    return text if len(text) <= _SCENE_CELL_CHARS else text[:_SCENE_CELL_CHARS - 1] + "…"
+
+
 def _column_widths(table: ScheduleTable) -> list[int]:
     widths: list[int] = []
     for index, column in enumerate(table.columns):
-        widths.append(max([len(column)] + [len(row[index]) for row in table.rows
-                                           if index < len(row)]))
+        widths.append(max([len(column)] + [len(_scene_cell(row[index])) for row in table.rows
+                                           if not isinstance(row, str)
+                                           and index < len(row)]))
     return widths
 
 
-def _pad_row(cells: tuple[str, ...], widths: list[int]) -> str:
+def _pad_row(cells: tuple[str, ...] | str, widths: list[int]) -> str:
+    if isinstance(cells, str):
+        return cells
     gap = " " * SCHEDULE_COLUMN_GAP_SPACES
     # strict=False: a short row is tolerated everywhere else in this module (see
     # _column_widths' `index < len(row)` guard), so a ragged row pads to what it has.
-    padded = [cell.ljust(width) for cell, width in zip(cells, widths, strict=False)]
+    padded = [_scene_cell(cell).ljust(width) for cell, width in zip(cells, widths, strict=False)]
     return gap.join(padded).rstrip()
 
 

@@ -10,15 +10,8 @@ one legible size across continuation sheets (``paged_tables``) rather than shrin
 
 from __future__ import annotations
 
-from typehaus.emit.draw.schedules.paged_tables import (
-    PagedTable,
-    continuation_number,
-    draw_page,
-    wrap_cells,
-)
-from typehaus.emit.draw.schedules.tables import _add_table
-from typehaus.emit.draw.sheet_writer import schedule_sheet, section
-from typehaus.emit.draw.table_page import fraction_page
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.model.enums import DoorOperation
 from typehaus.quantities import M_PER_IN
@@ -27,7 +20,6 @@ from typehaus.resolve.model import ResolvedModel
 _DOOR_COLUMNS = ("Mark", "Tag", "Type", "Operation", "Hand", "Nominal", "Unit", "RO", "Jamb",
                  "RO sill", "Undercut", "Net clear", "U-factor", "SHGC", "VT", "Tempered",
                  "Function", "HW set", "Doorway")
-_DOORWAY_WRAP = 46
 #: Secure-side rank (A115.1G "outside"): outdoors, then a garage or unconditioned space,
 #: then circulation. Lower is outside; a tie goes to the larger room.
 _OUTSIDE_RANK = {"garage": 1, "unconditioned": 1, "hallway": 2, "foyer": 2, "stair": 2}
@@ -54,7 +46,7 @@ HAND_LEGEND = (
 )
 
 
-def opening_tables(model: ResolvedModel, kinds: str = "all") -> list[PagedTable]:
+def opening_tables(model: ResolvedModel, kinds: str = "all") -> list[ScheduleBlock]:
     """A-601 (``door``: the door schedule, then the hardware sets) / A-602 (``window``).
 
     The Mark column is what makes the plan's bubbled ``D13a``/``W3`` mean something, and it
@@ -70,18 +62,18 @@ def opening_tables(model: ResolvedModel, kinds: str = "all") -> list[PagedTable]
     windows = {item.tag: item for item in model.plan.library.window_types}
     hardware = hardware_set_marks(model)
     ordered = sorted(model.openings, key=lambda o: (mark_key(marks.get(o.tag)), o.tag))
-    tables: list[PagedTable] = []
+    tables: list[ScheduleBlock] = []
     if kinds in ("all", "door"):
         door_rows = [(o, doors.get(o.type_ref or "")) for o in ordered if o.is_door]
         estimates = _clear_estimates(o for o, _spec in door_rows)
         rows = [_door_row(model, o, spec, marks, hardware, estimates)
                 for o, spec in door_rows]
-        tables.append(PagedTable(
+        tables.append(ScheduleTable(
             "DOOR SCHEDULE — HAND PER ANSI/DHI A115.1G FROM THE SECURE SIDE (G-003)",
-            _DOOR_COLUMNS, wrap_cells(rows, {len(_DOOR_COLUMNS) - 1: _DOORWAY_WRAP})))
-        tables.append(PagedTable("DOOR SCHEDULE NOTES", ("Note",),
-                                 wrap_cells(_door_notes(model, [o for o, _s in door_rows],
-                                                        estimates), {0: 110})))
+            _DOOR_COLUMNS, rows))
+        tables.append(NoteBlock("DOOR SCHEDULE NOTES",
+                                _door_notes(model, [o for o, _s in door_rows], estimates),
+                                numbered=False))
         tables.extend(hardware_tables(model))
     if kinds in ("all", "window"):
         tables.extend(window_tables(model, ordered, windows, marks))
@@ -111,32 +103,28 @@ def _clear_estimates(openings) -> dict[str, str]:
     return {basis: "*" * index for index, (basis, _n) in enumerate(counts.most_common(), 1)}
 
 
-def _door_notes(model, openings, estimates: dict[str, str]) -> list[tuple[str]]:
+def _door_notes(model, openings, estimates: dict[str, str]) -> list[str]:
     walls = (model.wall(o.host_wall) for o in openings)
     storeys = sorted({s for s in (model.plan.storey(getattr(w, "storey", "") or "")
                                   for w in walls) if s is not None},
                      key=lambda s: s.elevation.meters)
     datums = ", ".join(f"{s.tag} {_fi(s.elevation.meters, 16)}" for s in storeys)
-    notes = [(f"RO sill: the rough-opening bottom above its storey datum ({datums}). A door "
-              "RO on a framed floor stands on the subfloor, so it reads the sheet's "
-              "thickness.",),
-             ("Function: what the leaf's lockset is bought as (DoorType.function); HW set: a "
-              "type with its own hardware set below.",),
-             ("Undercut: the leaf's bottom over the higher finished floor at the doorway. A "
-              "stock prehung is set in the RO as framed and cut down on site: jamb legs "
-              "trimmed and the slab cut by the listed amount.",)]
-    notes += [(f"{marker} Net clear width {basis}.",) for basis, marker in estimates.items()]
+    notes = [f"RO sill: the rough-opening bottom above its storey datum ({datums}). A door "
+             "RO on a framed floor stands on the subfloor, so it reads the sheet's "
+             "thickness.",
+             "Function: what the leaf's lockset is bought as (DoorType.function); HW set: a "
+             "type with its own hardware set below.",
+             "Undercut: the leaf's bottom over the higher finished floor at the doorway. A "
+             "stock prehung is set in the RO as framed and cut down on site: jamb legs "
+             "trimmed and the slab cut by the listed amount."]
+    notes += [f"{marker} Net clear width {basis}." for basis, marker in estimates.items()]
     return notes
 
 
 def _write_opening_schedule(pdf, model: ResolvedModel, number: str, name: str,
                             kinds: str = "all", *, page: int = 0) -> None:
     """One page of A-601 / A-602; ``number`` is this page's own (``A-601.1``)."""
-    base = number if page == 0 else number.rsplit(".", 1)[0]
-    with schedule_sheet(pdf, model, number, name) as fig:
-        size = tuple(fig.get_size_inches())
-        draw_page(fig, opening_tables(model, kinds), size, page,
-                  continuation_number(base, page + 1))
+    write_tables(pdf, model, number, name, opening_tables(model, kinds), page)
 
 
 def mark_key(mark: str | None) -> tuple:
@@ -288,45 +276,41 @@ def energy_columns(spec, is_door: bool) -> tuple[str, ...]:
             "YES" if getattr(spec, "tempered", False) else "—")
 
 
-def _write_room_finish_schedule(pdf, model: ResolvedModel, number: str, name: str) -> None:
+def room_finish_tables(model: ResolvedModel) -> list[ScheduleTable]:
     """A-603 — the room finish schedule, and the fixtures that stand in each room.
 
-    A finish schedule is one of the two or three things a residential plan check looks for
-    and this set had none: floor, base, walls and ceiling per room, which is where a builder
-    reads what to order and an inspector reads what was promised. Every column is DERIVED —
-    ``Room.floor_finish``, the ceiling the resolver worked out per deck region, and the
-    bounding walls' own assemblies — so it cannot disagree with the model that priced it.
-
-    ``—`` is printed where a room states nothing, never a guess. An unstated floor finish on
-    catlin's two unfinished attic lofts is a real decision (bulk storage walks on the deck)
-    and a schedule that filled it in with a plausible default would be inventing scope.
+    Every column is DERIVED: ``Room.floor_finish``, the ceiling the resolver worked out per
+    deck region, and the bounding walls' own assemblies. ``—`` is printed where a room states
+    nothing, never a guess.
     """
     rooms = sorted(model.rooms, key=lambda r: (r.storey or "", r.tag))
     types = {item.tag: item for item in (*model.plan.library.fixture_types,
                                          *model.plan.library.appliance_types)}
-    with schedule_sheet(pdf, model, number, name) as fig:
-        fig = fraction_page(fig)
-        section(fig, 0.04, 0.93, "ROOM FINISH SCHEDULE")
-        rows = [(room.tag, (room.storey or "—"), _finish(room, "floor_finish"),
-                 _base_finish(model, room), _wall_finish(model, room),
-                 _ceiling_finish(model, room), f"{room.area_m2 * 10.7639:,.0f}")
-                for room in rooms]
-        _add_table(fig, rows,
-                   ("Room", "Storey", "Floor", "Base", "Walls", "Ceiling", "Area (ft2)"),
-                   bbox=(0.04, 0.50, 0.92, 0.41))
+    rows = [(room.tag, (room.storey or "—"), _finish(room, "floor_finish"),
+             _base_finish(model, room), _wall_finish(model, room),
+             _ceiling_finish(model, room), f"{room.area_m2 * 10.7639:,.0f}")
+            for room in rooms]
+    fixture_rows = [
+        (fixture.tag, getattr(fixture, "room", None) or "—", fixture.element_kind,
+         fixture.type_ref,
+         f"{_eighths(types[fixture.type_ref].footprint[0].inches * M_PER_IN)}\" × "
+         f"{_eighths(types[fixture.type_ref].footprint[1].inches * M_PER_IN)}\"")
+        for storey in model.plan.storeys
+        for fixture in model.plan.storey_elements(storey.tag)
+        if fixture.element_kind in {"Fixture", "Appliance"} and fixture.type_ref in types
+    ]
+    return [
+        ScheduleTable("ROOM FINISH SCHEDULE",
+                      ("Room", "Storey", "Floor", "Base", "Walls", "Ceiling", "Area (ft2)"),
+                      rows),
+        ScheduleTable("FIXTURES AND APPLIANCES",
+                      ("Tag", "Room", "Kind", "Type", "Footprint (envelope)"), fixture_rows),
+    ]
 
-        section(fig, 0.04, 0.46, "FIXTURES AND APPLIANCES")
-        fixture_rows = [
-            (fixture.tag, getattr(fixture, "room", None) or "—", fixture.element_kind,
-             fixture.type_ref,
-             f"{_eighths(types[fixture.type_ref].footprint[0].inches * M_PER_IN)}\" × "
-             f"{_eighths(types[fixture.type_ref].footprint[1].inches * M_PER_IN)}\"")
-            for storey in model.plan.storeys
-            for fixture in model.plan.storey_elements(storey.tag)
-            if fixture.element_kind in {"Fixture", "Appliance"} and fixture.type_ref in types
-        ]
-        _add_table(fig, fixture_rows, ("Tag", "Room", "Kind", "Type", "Footprint (envelope)"),
-                   bbox=(0.04, 0.11, 0.92, 0.32))
+
+def _write_room_finish_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
+                                page: int = 0) -> None:
+    write_tables(pdf, model, number, name, room_finish_tables(model), page)
 
 
 def _finish(room, field: str) -> str:

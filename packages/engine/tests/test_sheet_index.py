@@ -55,7 +55,8 @@ def test_starter_has_s100_and_one_s101_per_framed_storey(starter_model):
     framed = sorted({floor.storey for floor in starter_model.floors})
     expected = (["S-101"] if len(framed) == 1
                 else [f"S-101.{i}" for i in range(1, len(framed) + 1)])
-    assert [n for n in numbers if n.startswith("S-101")] == expected
+    # A plan with no room for its schedules sends them to a companion table sheet.
+    assert [s.number for s in sheets if s.number.startswith("S-101") and s.scene] == expected
 
 
 def test_s100_and_s101_no_longer_alias_floorplan_builder(catlin_sheet_index):

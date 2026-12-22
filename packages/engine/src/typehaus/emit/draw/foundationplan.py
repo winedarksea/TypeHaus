@@ -103,8 +103,10 @@ def _foundation_storey(model: ResolvedModel) -> str | None:
 def build_foundation_plan(model: ResolvedModel,
                           profile: JurisdictionProfile | None = None,
                           metrics: BlockMetrics | None = None,
-                          dimension_scale: float = PLAN_RESERVATION_SCALE) -> Scene:
-    """Build the S-100 IR scene: foundation plan plus its keyed schedules and notes."""
+                          dimension_scale: float = PLAN_RESERVATION_SCALE,
+                          collect: list[ScheduleBlock] | None = None) -> Scene:
+    """Build the S-100 IR scene: foundation plan plus its keyed schedules and notes, or
+    with ``collect`` the plan alone, the blocks handed over."""
     b = SceneBuilder(name="foundation-plan", units="in")
     if not has_foundation_content(model):
         return b.build()
@@ -138,7 +140,7 @@ def build_foundation_plan(model: ResolvedModel,
     b, callouts = foundation_annotations(b.build())
     if walls:
         emit_structural_tiers(b, _foundation_tiers(model, walls, storey), dimension_scale)
-    _emit_schedule_column(b, model, plan_points, metrics, profile, callouts)
+    _emit_schedule_column(b, model, plan_points, metrics, profile, callouts, collect)
     return b.build()
 
 
@@ -370,7 +372,8 @@ def _emit_schedule_column(b: SceneBuilder, model: ResolvedModel,
                           plan_points: list[tuple[float, float]],
                           metrics: BlockMetrics,
                           profile: JurisdictionProfile | None = None,
-                          callouts: tuple[str, ...] = ()) -> None:
+                          callouts: tuple[str, ...] = (),
+                          collect: list[ScheduleBlock] | None = None) -> None:
     """Reflow the keyed schedules, the general notes and the missing-input list into
     balanced columns beside the plan.
 
@@ -378,7 +381,8 @@ def _emit_schedule_column(b: SceneBuilder, model: ResolvedModel,
     stack ran to twice the plan's height, and it is the *scene* box the sheet is fitted
     to, so the building paid for its own tables. ``emit_block_columns`` picks the split.
     """
-    emit_block_columns(b, _schedule_blocks(model, profile, callouts), plan_points, metrics)
+    emit_block_columns(b, _schedule_blocks(model, profile, callouts), plan_points, metrics,
+                       collect=collect)
 
 
 __all__ = ["build_foundation_plan", "has_foundation_content"]
