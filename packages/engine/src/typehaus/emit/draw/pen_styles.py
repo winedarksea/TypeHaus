@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from typehaus.emit.draw.door_symbols import DOOR_SYMBOL_NAMES
+from typehaus.emit.draw.lineweights import PT_PER_MM
 from typehaus.emit.draw.scene import Polyline, Pt
 from typehaus.emit.draw.typography import paper_in_per_model_in
 
@@ -168,22 +169,8 @@ SYMBOL_NAMES_WITH_DEDICATED_GLYPH = (
 #: drawn as a bar.
 _HAIRLINE_PT = 0.15
 
-#: Points per millimetre — the **one** conversion between the IR's lineweights and this
-#: writer's pens, and the reason a builder's 0.18 / 0.25 / 0.35 / 0.5 / 0.7 finally means
-#: something on screen and on paper.
-#:
-#: ``Polyline.lineweight`` is millimetres: that is the DXF convention, and ``dxf_writer``
-#: writes it straight out as 1/100 mm. ``_LAYER_STYLE`` above is printed **points** at final
-#: scale. A point is 1/72", a millimetre is 1/25.4", so the conversion is arithmetic and
-#: there is nothing here to tune — an 0.35 mm line in the IR is the 0.35 mm line a plotter
-#: draws from the DXF of the same scene. That is the point: the two writers now agree about
-#: weight the way they already agree about geometry and linetype.
-#:
-#: It belongs beside ``typography.model_in_per_pt`` — it is the third of that family of
-#: model-space/paper-space conversions, and that module's own doctrine ("a constant that
-#: three modules have to agree on is not three constants") says where it goes. It is here
-#: only because ``typography.py`` is owned by nobody this round; move it when that changes.
-_PT_PER_MM = 72.0 / 25.4
+#: ``Polyline.lineweight`` is mm; ``_LAYER_STYLE`` above is printed points.
+_PT_PER_MM = PT_PER_MM
 
 
 def _is_convex(points: Sequence[Pt]) -> bool:

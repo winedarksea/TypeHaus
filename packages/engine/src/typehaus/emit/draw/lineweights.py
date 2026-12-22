@@ -17,6 +17,9 @@ The **ladder** is ISO 128-2's preferred series, so every weight is a real pen a 
 knows: 0.13 · 0.18 · 0.25 · 0.35 · 0.50 · 0.70 · 1.00 mm. The **names** are what a module
 should reach for; the numbers are which rung the name lands on. Add a name before adding a
 number — a fourteenth literal is how the last thirteen happened.
+
+These are the weights a scene AUTHORS, shared with the DXF and the viewer. What a printed
+sheet's own rules and tables draw with is ``sheet_style``'s pens, off this same ladder.
 """
 
 from __future__ import annotations
@@ -56,6 +59,15 @@ FLASHING = 0.50
 #: Named for the ratio it guarantees rather than asserted in a comment: ISO 128-2 wants at
 #: least 2:1 between the heaviest and lightest weights that share a drawing.
 MIN_THICK_THIN_RATIO = 2.0
+
+
+#: Points per millimetre: an IR weight is mm (the DXF convention), a matplotlib pen points.
+PT_PER_MM = 72.0 / 25.4
+
+
+def pt(width_mm: float) -> float:
+    """A ladder weight as a printed pen."""
+    return width_mm * PT_PER_MM
 
 
 def snap(width: float) -> float:
