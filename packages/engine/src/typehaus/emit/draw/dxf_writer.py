@@ -66,6 +66,9 @@ _LAYER_STYLE = {
     "S-WALL-BRCE": (1, 70),   # braced wall lines
     "S-FNDN": (9, 60),
     "S-FNDN-FTNG": (9, 25),
+    "S-FNDN-ANCH": (7, 25),
+    "S-FNDN-BEYD": (8, 18),
+    "S-FNDN-MTCH": (7, 70),
     "A-SLAB": (9, 25),
     "S-COLS": (3, 40),
     "S-BEAM": (3, 40),

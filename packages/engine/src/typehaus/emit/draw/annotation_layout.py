@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry import box as shapely_box
 from shapely.strtree import STRtree
 
@@ -50,6 +50,8 @@ class AnnotationRequest:
     layer: str = "A-ANNO-TEXT"
     uid: str | None = None
     avoid_obstacles: bool = True
+    clear_leaders: bool = False  #: no leader may run through its words, nor its leader others
+    side_column: bool = True  #: whether it may be led to a column at the drawing's side
     #: ``(width, height)`` points for a block that is not lettering (a key bubble).
     extent_pt: tuple[float, float] | None = None
 
@@ -183,6 +185,7 @@ def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[Annotatio
         for item in obstacles)
     obstacle_index = STRtree([shape for shape, _ in obstacle_shapes])
     placed: list[Placement] = []
+    inked: list[tuple[Polygon, LineString | None]] = []
     diagnostics: list[LayoutDiagnostic] = []
     targets = [item.target for item in requests if item.target is not None]
     target_x0 = min((item[0] for item in targets), default=viewport.bounds[0])
@@ -193,7 +196,8 @@ def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[Annotatio
         candidates = list(request.candidates)
         # Point annotations may fall back to a leadered side column.  The column positions
         # are derived from the final viewport, so ledger and ARCH D resolve independently.
-        if request.target is not None and any(item.leader for item in candidates):
+        if (request.side_column and request.target is not None
+                and any(item.leader for item in candidates)):
             x0, y0, x1, y1 = viewport.bounds
             margin = COLUMN_MARGIN_PT * per_pt
             pitch = COLUMN_PITCH_PT * per_pt
@@ -238,7 +242,16 @@ def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[Annotatio
             soft = len(intersecting) - hard
             outside = polygon.difference(viewport_shape).area
             distance = math.dist(candidate.at, request.target) if request.target else 0.0
-            score = (bool(outside), len(label_conflicts), hard, leader_crossings,
+            struck = sum(  # a leader through words, this one's or a placed one's
+                (leader is not None and leader.intersects(words))
+                or (theirs is not None and theirs.intersects(polygon))
+                for words, theirs in inked) if request.clear_leaders else 0
+            if request.clear_leaders and leader is not None:
+                near = Point(request.target).buffer(1e-3)  # its own marker does not count
+                struck += sum(isinstance(obstacle_shapes[i][1], BoxObstacle)
+                              and not obstacle_shapes[i][0].intersects(near) for i in
+                              obstacle_index.query(leader, predicate="intersects"))
+            score = (bool(outside), len(label_conflicts) + struck, hard, leader_crossings,
                      soft, distance, index)
             ranked.append((score, candidate, polygon, label_conflicts))
         score, candidate, polygon, conflicts = min(ranked, key=lambda item: item[0])
@@ -246,6 +259,9 @@ def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[Annotatio
                               tuple((float(x), float(y)) for x, y in polygon.exterior.coords[:-1]),
                               tuple(float(value) for value in polygon.bounds))
         placed.append(placement)
+        at, to = candidate.at, request.target
+        inked.append((polygon.buffer(LABEL_CLEARANCE_PT * per_pt), LineString((to, at))
+                      if candidate.leader and to is not None and to != at else None))
         reasons = []
         if score[0]:
             reasons.append("outside viewport")

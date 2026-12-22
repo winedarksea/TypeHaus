@@ -1,88 +1,94 @@
 """S-100 foundation sheet → drawing IR (→ 20 §Drawing IR, → 30 §Sheets).
 
-A complete foundation sheet, not a re-render of a storey: footing/pad plan with sizes and
-bearing elevations, foundation-wall runs and thicknesses, slab-on-grade extents, bedding /
-drainage callouts, step-footing callouts, and the keyed foundation schedules. Every
-geometric input already exists in the ``ResolvedModel``; this builder only projects it into
-2D IR (→ 20 "the UI never re-measures"). What the model cannot supply is *named* by
-``foundation_sheet_findings`` and listed on the sheet, never invented.
+What a foundation crew forms and pours: walls, footings, pads, slabs, drain tile, cast-in
+anchors, straps and sleeves, each keyed by a mark to a schedule beside the plan. Every value is
+read off the ``ResolvedModel``; what it does not carry is an open item on the sheet.
 """
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE, emit_wall
-from typehaus.emit.draw._shared import to_in as _in
-from typehaus.emit.draw.foundation_annotations import foundation_annotations
-from typehaus.emit.draw.foundation_schedule import (
+from shapely.geometry import LineString, Point, Polygon
+
+from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
+from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
+from typehaus.emit.draw.foundation_dimensions import foundation_tiers
+from typehaus.emit.draw.foundation_frost_notes import frost_notes
+from typehaus.emit.draw.foundation_geometry import (
+    foundation_runs,
+    polygons,
+)
+from typehaus.emit.draw.foundation_labels import (
+    LANE_PT,
+    Label,
+    add_label,
+    area_label,
+    emit_detail_refs,
+    point_label,
+    run_label,
+)
+from typehaus.emit.draw.foundation_legend import (
+    clear_corner,
+    emit_legend,
+    key_rows,
+    legend_size,
+)
+from typehaus.emit.draw.foundation_linework import (
+    plan_geometry,
+    standing_posts,
+    sumps,
+    tile_lines,
+)
+from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     bearing_solids,
-    build_foundation_schedules,
+    cast_sleeves,
     footing_steps,
-    foundation_general_notes,
     foundation_marks,
-    foundation_sheet_findings,
-    foundation_walls,
     slabs_on_grade,
 )
-from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
-from typehaus.emit.draw.plumbingplan import storey_above
-from typehaus.emit.draw.scene import (
-    Leader,
-    NamedPoint,
-    Polyline,
-    Scene,
-    SceneBuilder,
-    Symbol,
-    Text,
+from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
+from typehaus.emit.draw.foundation_open_items import open_items_schedule
+from typehaus.emit.draw.foundation_reinforcement import column_size_text, electrode_footings
+from typehaus.emit.draw.foundation_schedule import build_foundation_schedules, slab_use
+from typehaus.emit.draw.foundation_views import (
+    WHOLE,
+    Part,
+    clipped,
+    emit_match_line,
+    emit_view_title,
+    match_line,
+    merged_scenes,
 )
+from typehaus.emit.draw.scene import Frame, Polyline, Scene, SceneBuilder
 from typehaus.emit.draw.schedule_block import (
     BlockMetrics,
     NoteBlock,
     ScheduleBlock,
     emit_block_columns,
-    emit_mark,
     metrics_for,
-    wrap_leader_text,
 )
-from typehaus.emit.draw.structural_common import (
-    elevation_feet,
-    feet_inches,
-    inches,
-    inches_text,
-    outline_center,
-    wall_center,
-)
-from typehaus.emit.draw.structural_dimensions import (
-    BEARING,
-    LOCATING,
-    Tier,
-    bearing_stations,
-    emit_structural_tiers,
-    overall_tier,
-    wall_opening_stations,
-)
+from typehaus.emit.draw.structural_common import elevation_feet, inches
+from typehaus.emit.draw.structural_dimensions import drawn_box, emit_structural_tiers
+from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, model_in_per_pt
+from typehaus.model.mep import Sump
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import in_slab_family
 
 if TYPE_CHECKING:
     from typehaus.checks.jurisdiction import JurisdictionProfile
 
-from typehaus.quantities import M_PER_IN
-from typehaus.resolve.assembly_material import is_cast_beam
-from typehaus.resolve.framing.profiles import cross_section
-from typehaus.resolve.model import ResolvedModel, ResolvedWall
-
-# Leader drops in metres, so a callout clears the geometry it points at.
-_LEADER_DROP_M = 1.0
-_BEDDING_LEADER_DROP_M = 2.0
-# Nominal post half-width used for the plan square when the Post carries only a size string.
-_POST_HALF_WIDTH_M = M_PER_IN
-_SLAB_LABEL_HEIGHT_IN = 3.0
+_ABREAST_M = 6.0 * M_PER_IN
+_BLOCK_ORDER = ("FOOTING AND PAD", "WALL SCHEDULE", "REINFORCEMENT", "COLUMN", "NOTES",
+                "OPEN ITEMS", "SLAB", "BED", "ANCHOR", "RADON", "SLEEVE")
+_VIEW_GAP_IN = 0.55  #: paper, between the parts of a broken plan
 
 
 def has_foundation_content(model: ResolvedModel) -> bool:
-    """Whether S-100 has anything real to show (starter has none — sheet omitted)."""
+    """Whether S-100 has anything real to show."""
     return (
         any(wall.is_foundation for wall in model.walls)
         or any(solid.category in {"footing", "pad"} or in_slab_family(solid.category)
@@ -90,299 +96,247 @@ def has_foundation_content(model: ResolvedModel) -> bool:
     )
 
 
-def _foundation_storey(model: ResolvedModel) -> str | None:
-    storeys = {wall.storey for wall in model.walls if wall.is_foundation}
-    if not storeys:
-        return None
-    # Lowest storey; equal elevations (basement, court-low, ...) go by declared order, never
-    # set order, so the sheet does not vary with the hash seed.
-    rank = {s.tag: (s.elevation.meters, i) for i, s in enumerate(model.plan.storeys)}
-    return min(storeys, key=lambda tag: rank.get(tag, (0.0, len(rank))))
-
-
 def build_foundation_plan(model: ResolvedModel,
                           profile: JurisdictionProfile | None = None,
                           metrics: BlockMetrics | None = None,
                           dimension_scale: float = PLAN_RESERVATION_SCALE,
-                          collect: list[ScheduleBlock] | None = None) -> Scene:
-    """Build the S-100 IR scene: foundation plan plus its keyed schedules and notes, or
-    with ``collect`` the plan alone, the blocks handed over."""
-    b = SceneBuilder(name="foundation-plan", units="in")
+                          collect: list[ScheduleBlock] | None = None,
+                          split: bool = False) -> Scene:
+    """The foundation plan with its schedules and notes; with ``collect`` the plan alone, the
+    blocks handed over. ``split`` breaks a long plan at a match line into two parts side by
+    side (nothing changes where no clean break exists)."""
     if not has_foundation_content(model):
-        return b.build()
-
+        return SceneBuilder(name="foundation-plan", units="in").build()
     marks = foundation_marks(model)
-    walls = foundation_walls(model)
-    storey = _foundation_storey(model)
-    plan_points = _drawn_plan_points(model, walls)
-    # ** DO NOT REINSTATE A LETTERING MULTIPLIER HERE (removed 2026-09-17). ** A x2.5 on
-    # text_height and title_height stood here to reserve column width against the
-    # ``typography.MIN_PT`` floor, and it was self-defeating: a schedule cell's width is
-    # ``len(text) * text_height * CHAR_ASPECT``, so tripling the lettering tripled every
-    # table's width, the scene went 446" of plan plus 3,800" of tables, and S-100 dropped
-    # from 1/8" to 1/16" on ARCH D. At 1/8" the nominal lettering prints at 7.4 pt — well
-    # clear of the 4 pt floor — so the multiplier manufactured the small scale it was
-    # defending against. The floor only bites on the ledger check print, and the precedent
-    # for that (``elevation_annotate._COLUMN_GAP_IN``) is additive slack between columns,
-    # never a multiplier on the glyph. The printed sheet passes ``metrics`` sized at its
-    # frame's scale instead (``schedule_plan_sheet``); ``metrics_for`` is the unframed guess.
-    metrics = metrics or metrics_for(plan_points)
-
-    for wall in walls:
-        emit_wall(b, wall, layer_override="S-FNDN")
-    _emit_wall_marks(b, walls, marks, metrics)
-    _emit_footings_and_pads(b, model, marks, metrics)
-    _emit_slabs(b, model, marks)
-    _emit_posts_and_beams(b, model, storey)
-    _emit_grade_beams(b, model, metrics)
-    _emit_step_callouts(b, model)
-    _emit_footing_bedding_note(b, model)
-    b, callouts = foundation_annotations(b.build())
-    if walls:
-        emit_structural_tiers(b, _foundation_tiers(model, walls, storey), dimension_scale)
-    _emit_schedule_column(b, model, plan_points, metrics, profile, callouts, collect)
+    scale = dimension_scale
+    geometry = plan_geometry(model, marks, scale)
+    parts = (match_line(model) if split else None) or (WHOLE,)
+    placed, at_x, top = [], 0.0, 0.0
+    for part in parts:
+        scene = _part_scene(model, marks, geometry, part, scale)
+        box = drawn_box(scene.nodes, scale)
+        assert box is not None
+        by = (0.0, 0.0) if not placed else (at_x - box[0], top - box[3])
+        if not placed:
+            top = box[3]
+        placed.append((scene, by))
+        at_x = box[2] + by[0] + _VIEW_GAP_IN * 12.0 / scale
+    b = merged_scenes("foundation-plan", placed)
+    _emit_key(b, model, marks, scale, split=len(parts) > 1)
+    points = [p for n in geometry.nodes if isinstance(n, Polyline) for p in n.points]
+    emit_block_columns(b, _schedule_blocks(model, marks, profile), points,
+                       metrics or metrics_for(points), collect=collect)
     return b.build()
 
 
-def _foundation_tiers(model: ResolvedModel, walls: list[ResolvedWall],
-                      storey: str | None) -> list[Tier | None]:
-    """Locating (bearing lines; pad, post and sleeve centres; wall openings), c/c, overall.
-
-    The sleeves above are the pour layout: they used to be strings struck inside the plan,
-    unlabelled and under the K leaders (D1-004).
-    """
-    bearing_xs, bearing_ys = bearing_stations(model, (wall.tag for wall in walls))
-    xs, ys = list(bearing_xs), list(bearing_ys)
-    for solid in bearing_solids(model):
-        if solid.category == "pad":
-            cx, cy = outline_center(solid.outline)
-            xs.append(cx)
-            ys.append(cy)
-    supports = {solid.tag for solid in bearing_solids(model)}
-    for element in model.plan.all_elements():
-        if element.element_kind == "Post" and element.supported_by in supports:
-            x, y = element.position.xy_m
-            xs.append(x)
-            ys.append(y)
-    above = storey_above(model, storey) if storey is not None else None
-    for sleeve in model.sleeves:
-        if above is not None and sleeve.storey == above:
-            xs.append(sleeve.center[0])
-            ys.append(sleeve.center[1])
-    for wall in walls:
-        opening_xs, opening_ys = wall_opening_stations(model, wall)
-        xs.extend(opening_xs)
-        ys.extend(opening_ys)
-    return [Tier(LOCATING, tuple(xs), tuple(ys)),
-            Tier(BEARING, tuple(bearing_xs), tuple(bearing_ys)),
-            overall_tier("O/A FACE FDN", walls)]
+def splits(model: ResolvedModel) -> bool:
+    """Whether this foundation is longer than a sheet likes and breaks cleanly in two."""
+    return has_foundation_content(model) and match_line(model) is not None
 
 
-def _drawn_plan_points(model: ResolvedModel,
-                       walls: list[ResolvedWall]) -> list[tuple[float, float]]:
-    """Every point the plan half of the sheet occupies, in inches — the schedule sits clear
-    of it rather than overlapping the drawing at some assumed sheet size."""
-    points = [_in(point) for wall in walls for point in wall.axis]
-    for solid in (*bearing_solids(model), *slabs_on_grade(model)):
-        points.extend(_in(point) for point in solid.outline)
-    return points
+build_foundation_plan.splits = splits  # type: ignore[attr-defined]
 
 
-def _emit_wall_marks(b: SceneBuilder, walls: list[ResolvedWall], marks: FoundationMarks,
-                     metrics: BlockMetrics) -> None:
-    """Key each foundation-wall run to its schedule row.
-
-    The mark alone: thickness and top/bottom-of-wall elevations belong in the schedule, and
-    repeating them on every run buries the plan under its own annotation.
-    """
-    for wall in walls:
-        cx, cy = wall_center(wall)
-        emit_mark(b, _in((cx, cy)), marks.wall[wall.tag], metrics)
-
-
-def _emit_footings_and_pads(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks,
-                            metrics: BlockMetrics) -> None:
-    """Footing/pad outlines with their schedule mark, plus one sized leader per mark."""
-    leadered: set[str] = set()
-    for solid in bearing_solids(model):
-        b.add(Polyline(
-            points=tuple(_in(p) for p in solid.outline), layer="S-FNDN-FTNG",
-            closed=True, lineweight=LIGHT, linetype="HIDDEN2",
-            uid=solid.uid, tag=solid.tag,
-        ))
-        mark = marks.footing.get(solid.tag) or marks.pad.get(solid.tag, "")
-        cx, cy = outline_center(solid.outline)
-        emit_mark(b, _in((cx, cy)), mark, metrics, layer="S-FNDN-FTNG")
-        authored = model.plan.by_tag(solid.tag)
-        if authored is None or mark in leadered:
-            continue  # one callout per scheduled type; the rest read from the mark
-        leadered.add(mark)
-        b.add(Leader(
-            anchor=NamedPoint(xy=_in((cx, cy)), name=solid.tag),
-            at=_in((cx, cy)), to=_in((cx, cy - _LEADER_DROP_M)),
-            text=f"{mark} — {_bearing_size(solid, authored)} @ BEARING EL. "
-                 f"{elevation_feet(solid.z0_m)}",
-            layer="S-FNDN-FTNG",
-        ))
+def _part_scene(model: ResolvedModel, marks: FoundationMarks, geometry: Scene, part: Part,
+                scale: float) -> Scene:
+    """One part: its linework, callouts, dimensions, match line and title."""
+    per_pt = model_in_per_pt(scale)
+    b = SceneBuilder(name="part", units="in")
+    for node in clipped(geometry.nodes, part):
+        b.add(node)
+    # Extents of the work itself, not of anything lettered.
+    xs = [p[0] for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
+    ys = [p[1] for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
+    within = (min(xs), min(ys), max(xs), max(ys))
+    emit_detail_refs(b, model, scale, (part.lo, part.hi),
+                     [at for _lower, _upper, at in footing_steps(model)])
+    reach = emit_structural_tiers(b, foundation_tiers(model, part), scale)
+    if part is not WHOLE:
+        south = part.lo < -1e3
+        other = "NORTH" if south else "SOUTH"
+        emit_match_line(b, part, within[0] - 20.0 * per_pt, within[2] + 30.0 * per_pt,
+                        f"MATCH LINE: SEE {other} PART", DIM_STRING_PT, 8.0 * per_pt)
+    # No callout past a match line; the lane outside the work is only on the free sides.
+    lane = LANE_PT * per_pt
+    room = (within[0], part.lo / M_PER_IN + lane if part.beyond is not None else within[1],
+            within[2], part.hi / M_PER_IN - lane if part.beyond is None and part is not WHOLE
+            else within[3])
+    for label in _labels(model, marks, part, scale, room, within):
+        add_label(b, label)
+    title = "FOUNDATION PLAN" + (f", {part.name}" if part.name else "")
+    foot = (reach[1] if reach else within[1]) - 30.0 * per_pt
+    emit_view_title(b, (within[0], foot), title, 190.0 * per_pt, ROOM_NAME_PT, per_pt)
+    return b.build() if part is WHOLE else _settled(b.build(), scale)
 
 
-def _bearing_size(solid, authored) -> str:
-    if solid.category == "footing":
-        return (f"{inches_text(authored.width.inches)} × "
-                f"{inches_text(authored.depth.inches)} CONT. FTG.")
-    return f"{inches_text(authored.thickness.inches)} THK PAD"
+def _settled(scene: Scene, scale: float) -> Scene:
+    """``scene`` with its callouts placed, each part's kept to its own side of the sheet."""
+    from typehaus.emit.draw.sheet_writer import ARCH_D
+
+    box = drawn_box(scene.nodes, scale)
+    assert box is not None
+    return resolve_scene_annotations(scene, Frame(
+        paper=ARCH_D, scale=scale, scale_label="",
+        center=((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0),
+        viewport=(0.0, 0.0, (box[2] - box[0]) * scale / 12.0,
+                  (box[3] - box[1]) * scale / 12.0)))
 
 
-def _emit_slabs(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks) -> None:
-    for solid in slabs_on_grade(model):
-        b.add(Polyline(
-            points=tuple(_in(p) for p in solid.outline), layer="A-SLAB",
-            closed=True, lineweight=PROFILE, uid=solid.uid, tag=solid.tag,
-        ))
-        cx, cy = outline_center(solid.outline)
-        b.add(Text(anchor=_in((cx, cy)),
-                   content=f"{marks.slab[solid.tag]} · {solid.tag}\n"
-                           f"{inches(solid.z1_m - solid.z0_m)} CONC. SLAB ON GRADE\n"
-                           f"T.O.S. EL. {elevation_feet(solid.z1_m)}",
-                   height=_SLAB_LABEL_HEIGHT_IN, layer="A-SLAB", align="center"))
+# --- callouts ---------------------------------------------------------------------------
 
 
-def _emit_posts_and_beams(b: SceneBuilder, model: ResolvedModel, storey: str | None) -> None:
-    """Posts standing on a scheduled footing/pad, and the beams of the foundation storey."""
-    supports = {solid.tag for solid in bearing_solids(model)}
-    for element in model.plan.all_elements():
-        if element.element_kind == "Post" and element.supported_by in supports:
-            x, y = element.position.xy_m
-            outline = ((x - _POST_HALF_WIDTH_M, y - _POST_HALF_WIDTH_M),
-                       (x + _POST_HALF_WIDTH_M, y - _POST_HALF_WIDTH_M),
-                       (x + _POST_HALF_WIDTH_M, y + _POST_HALF_WIDTH_M),
-                       (x - _POST_HALF_WIDTH_M, y + _POST_HALF_WIDTH_M))
-            b.add(Polyline(points=tuple(_in(p) for p in outline), layer="S-COLS",
-                           closed=True, lineweight=PROFILE, uid=element.uid, tag=element.tag))
-            b.add(Symbol(name="post", insert=_in((x, y)), layer="S-COLS"))
-            b.add(Leader(
-                anchor=NamedPoint(xy=_in((x, y)), name=element.tag),
-                at=_in((x, y)), to=_in((x, y - _LEADER_DROP_M)),
-                text=f"{element.tag} {element.size} POST ON {element.supported_by}",
-                layer="S-COLS",
-            ))
-    nodes = {n.tag: n for n in model.plan.storey_elements(storey)} if storey else {}
-    for element in model.plan.storey_elements(storey) if storey else ():
-        if element.element_kind != "Beam" or is_cast_beam(model.plan, element):
-            continue
-        start, end = nodes.get(element.start_node), nodes.get(element.end_node)
-        if start is None or end is None:
-            continue
-        b.add(Polyline(points=(_in(start.position.xy_m), _in(end.position.xy_m)),
-                       layer="S-BEAM", lineweight=CUT, uid=element.uid, tag=element.tag))
-
-
-def _emit_grade_beams(b: SceneBuilder, model: ResolvedModel, metrics: BlockMetrics) -> None:
-    """Cast beams on any storey: a buried grade beam is foundation work, drawn hidden like
-    the footings and called out as GB rather than scheduled as a wall."""
+def _labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: float,
+            within, outer) -> list[Label]:
+    out = [run_label(run, index, scale, within)
+           for index, run in enumerate(foundation_runs(model, marks)) if part.holds(run.at(0.5)[1])]
+    posts = standing_posts(model)
+    on_pad: dict[str, list] = {}
+    for post in posts:
+        on_pad.setdefault(post.supported_by or "", []).append(post)
+    pads = [s for s in bearing_solids(model) if s.category == "pad"]
+    for solid in pads:
+        shape = Polygon(solid.outline)
+        carried = sorted({marks.column.get(p.tag) or f"{column_size_text(p)} POST"
+                          for p in on_pad.get(solid.tag, ())})
+        at = (shape.centroid.x, shape.centroid.y)
+        half = max(shape.bounds[2] - at[0], shape.bounds[3] - at[1])
+        if part.holds(at[1]):
+            out.append(point_label(f"foundation:pad-{solid.tag}",
+                                   " / ".join([marks.pad[solid.tag], *carried]), at, half, scale,
+                                   within, 70))
+    pad_tags = {s.tag for s in pads}
+    for post in posts:
+        x, y = post.position.xy_m
+        if post.tag in marks.column and post.supported_by not in pad_tags and part.holds(y):
+            out.append(point_label(f"foundation:post-{post.tag}", marks.column[post.tag], (x, y),
+                                   0.15, scale, within, 65))
+    out += _slab_labels(model, marks, part, scale, within)
+    for index, (lower, upper, at) in enumerate(footing_steps(model)):
+        if part.holds(at[1]):
+            out.append(point_label(
+                f"foundation:step-{index}",
+                f"STEP {inches(upper.z0_m - lower.z0_m)}\n{elevation_feet(lower.z0_m)} TO "
+                f"{elevation_feet(upper.z0_m)}", at, 0.2, scale, within, 55))
+    groups = _sleeve_groups(model)
+    spots = [Point([s.center for s in group][0]) if len(group) == 1
+             else LineString([s.center for s in group]).centroid for group in groups]
+    for group, spot in zip(groups, spots, strict=True):
+        x, y = spot.x, spot.y
+        near = min((p for p in spots if p is not spot), key=spot.distance, default=None)
+        # A number stands on the side away from the next sleeve, so the two are never confused.
+        away = (round(math.degrees(math.atan2(y - near.y, x - near.x)) / 30.0) * 30 % 360
+                if near is not None and spot.distance(near) < 1.0 else 90)
+        if part.holds(y):
+            out.append(point_label(f"foundation:sleeve-{group[0].tag}",
+                                   ", ".join(marks.sleeve[s.tag] for s in group), (x, y), 0.03,
+                                   scale, outer, 85, bare=True, first=away))
     for solid in model.solids:
-        element = model.plan.by_tag(solid.tag)
-        if solid.category != "beam" or not is_cast_beam(model.plan, element):
+        words = ("DISHED TO FLOOR DRAIN" if solid.dish is not None and solid.category == "slab"
+                 else "AREA DRAIN" if solid.category == "area_drain" else "")
+        at = Polygon(solid.outline).centroid if words else None
+        if at is not None and part.holds(at.y):
+            out.append(point_label(f"foundation:drain-{solid.tag}", words, (at.x, at.y), 0.1,
+                                   scale, within, 45))
+    elements = {e.tag: e for e in model.plan.all_elements() if isinstance(e, Sump)}
+    for sump in sumps(model):
+        shape = Polygon(sump.outline)
+        radon = getattr(elements.get(sump.tag), "radon_vent", False)
+        if part.holds(shape.centroid.y):
+            out.append(point_label(f"foundation:sump-{sump.tag}",
+                                   "SUMP, RADON VENT" if radon else "SUMP",
+                                   (shape.centroid.x, shape.centroid.y), 0.24, scale, within, 90))
+    return out
+
+
+def _sleeve_groups(model: ResolvedModel) -> list[list]:
+    """Sleeves set side by side share one label; their numbers run on."""
+    groups: list[list] = []
+    for sleeve in cast_sleeves(model):
+        if groups and Point(sleeve.center).distance(Point(groups[-1][-1].center)) < _ABREAST_M:
+            groups[-1].append(sleeve)
+        else:
+            groups.append([sleeve])
+    return groups
+
+
+def _slab_labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: float,
+                 within) -> list[Label]:
+    slabs = slabs_on_grade(model)
+    out = []
+    for slab in slabs:
+        shape = Polygon(slab.outline)
+        for hole in slab.voids:
+            shape = shape.difference(Polygon(hole))
+        for other in slabs:
+            if other.z1_m > slab.z1_m + 0.02 and other.tag != slab.tag:
+                shape = shape.difference(Polygon(other.outline))
+        visible = max(polygons(shape), key=lambda p: p.area, default=None)
+        if visible is None or not part.holds(visible.representative_point().y):
             continue
-        b.add(Polyline(points=tuple(_in(p) for p in solid.outline), layer="S-BEAM",
-                       closed=True, lineweight=PROFILE, linetype="HIDDEN2",
-                       uid=solid.uid, tag=solid.tag))
-        cx, cy = outline_center(solid.outline)
-        emit_mark(b, _in((cx, cy)), "GB", metrics, layer="S-BEAM")
-        section = cross_section(element.size)
-        b.add(Leader(
-            anchor=NamedPoint(xy=_in((cx, cy)), name=solid.tag),
-            at=_in((cx, cy)), to=_in((cx, cy - _LEADER_DROP_M)),
-            text=f"GB — {solid.tag} {inches_text(section.width_m / M_PER_IN)} × "
-                 f"{inches_text(section.depth_m / M_PER_IN)} CONC. GRADE BEAM, T.O.B. EL. "
-                 f"{elevation_feet(solid.z1_m)}",
-            layer="S-BEAM",
-        ))
+        mark = marks.slab[slab.tag]
+        long = (f"{mark} {slab_use(model, slab).upper()}\n{inches(slab.z1_m - slab.z0_m)} "
+                f"CONCRETE\nTOP EL. {elevation_feet(slab.z1_m)}")
+        taken = [Polygon(f.outline) for f in bearing_solids(model)
+                 if Polygon(f.outline).intersects(visible)]
+        taken += [LineString(pair).buffer(0.02) for line in tile_lines(model)
+                  for pair in zip(line, line[1:], strict=False)]
+        taken += [Point(s.center).buffer(0.25) for s in cast_sleeves(model)]
+        out.append(area_label(f"foundation-slab:{slab.tag}", long, mark, visible, scale, within,
+                              taken))
+    return out
 
 
-def _emit_step_callouts(b: SceneBuilder, model: ResolvedModel) -> None:
-    """Call each measured step between two touching footing runs at its own location."""
-    for lower, upper, at in footing_steps(model):
-        b.add(Leader(
-            anchor=NamedPoint(xy=_in(at), name=upper.tag),
-            at=_in(at), to=_in((at[0], at[1] - _LEADER_DROP_M)),
-            text=f"STEP FTG. {feet_inches(upper.z0_m - lower.z0_m)}: "
-                 f"{elevation_feet(lower.z0_m)} → {elevation_feet(upper.z0_m)}",
-            layer="S-FNDN-FTNG",
-        ))
+# --- key, schedules ---------------------------------------------------------------------
 
 
-def _emit_footing_bedding_note(b: SceneBuilder, model: ResolvedModel) -> None:
-    """One leader per unique bedding spec — never a blanket note the plan didn't author."""
-    seen: set[tuple] = set()
-    for bedding in sorted(model.footing_beddings, key=lambda item: item.tag):
-        key = (bedding.aggregate, bedding.geotextile, bedding.drain_tile,
-               bedding.discharge_ref is not None,
-               bedding.perimeter_insulation_m, bedding.cast_foam_in_aggregate,
-               round(bedding.z1_m - bedding.z0_m, 3), round(bedding.z0_m - bedding.stone_z0_m, 3))
-        if key in seen:
-            continue
-        seen.add(key)
-        # A bed hosted on a wall has no footing over it — the wall stands on the bed
-        # itself (the SRW apron, params/raised_garden.py). Saying "BELOW FTG" there names
-        # concrete that is not in the excavation.
-        under = "WALL" if any(w.tag == bedding.host for w in model.walls) else "FTG"
-        parts = [f"UNDERCUT {inches(bedding.z1_m - bedding.z0_m)} BELOW {under}, "
-                 f"COMPACTED {bedding.aggregate.upper()}"]
-        if bedding.geotextile:
-            parts.append("NON-WOVEN GEOTEXTILE LINER")
-        if bedding.drain_tile:
-            parts.append("DRAIN TILE IN BED")
-        elif bedding.in_drainage:
-            parts.append("NO PIPE — DRAINS THROUGH THE STONE")
-        if bedding.stone_z0_m < bedding.z0_m:
-            parts.append(f"+{inches(bedding.z0_m - bedding.stone_z0_m)} SOAKAWAY COURSE "
-                         "BELOW — NOT FROST SECTION")
-        if bedding.perimeter_insulation_m is not None:
-            parts.append(f"{inches(bedding.perimeter_insulation_m)} RIGID FOAM PERIMETER "
-                         "INSULATION")
-        if bedding.cast_foam_in_aggregate:
-            parts.append("CAST-IN-PLACE FOAM IN AGGREGATE")
-        cx, cy = outline_center(bedding.outline)
-        b.add(Leader(
-            anchor=NamedPoint(xy=_in((cx, cy)), name=bedding.tag),
-            at=_in((cx, cy)), to=_in((cx, cy - _BEDDING_LEADER_DROP_M)),
-            text=wrap_leader_text(" — ".join(parts)), layer="S-FNDN-FTNG",
-        ))
+def _emit_key(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, scale: float,
+              *, split: bool) -> None:
+    scene = b.build()
+    tile = next((bed.drain_tile_spec for bed in model.footing_beddings
+                 if bed.drain_tile and bed.drain_tile_spec is not None), None)
+    any_tile = any(bed.drain_tile for bed in model.footing_beddings)
+    size = f"{inches(tile.diameter_m)} drain tile" if tile is not None else "Drain tile"
+    anchors = sum(1 for s in model.solids if s.category == "connector_embedded")
+    rows = key_rows(_prefixes(marks), sleeves=bool(cast_sleeves(model)),
+                    tile=f"{size} at the footing edge, drawn off it" if any_tile else "",
+                    straps=bool(model.embedded_straps),
+                    anchors=anchors > len(model.embedded_straps),
+                    electrode=bool(electrode_footings(model)))
+    box = drawn_box(scene.nodes, scale)
+    assert box is not None
+    width, height = legend_size(rows, scale)
+    per_pt = model_in_per_pt(scale)
+    if split:  # under the second part's title
+        titles = [n for n in scene.nodes
+                  if getattr(n, "content", "").startswith("FOUNDATION PLAN,")]
+        last = max(titles, key=lambda n: n.anchor[0])
+        at = (last.anchor[0], last.anchor[1] - 26.0 * per_pt)
+    else:
+        at = clear_corner(scene, (width, height), box, scale) or (
+            box[2] + 30.0 * per_pt, box[1] + height)
+    emit_legend(b, rows, at, scale)
 
 
-def _schedule_blocks(model: ResolvedModel,
-                     profile: JurisdictionProfile | None = None,
-                     callouts: tuple[str, ...] = ()) -> list[ScheduleBlock]:
-    """The non-geometry half of the sheet, in reading order: keyed schedules, then the
-    general notes, then what the model could not supply."""
-    blocks: list[ScheduleBlock] = list(build_foundation_schedules(model))
-    if callouts:
-        blocks.append(NoteBlock(title="FOUNDATION CALLOUTS — K KEYS ON PLAN", notes=callouts))
-    blocks.append(NoteBlock(title="FOUNDATION NOTES",
-                            notes=tuple(foundation_general_notes(model, profile))))
-    blocks.append(NoteBlock(
-        title="NOT SHOWN — MISSING MODEL INPUTS",
-        notes=tuple(f"{finding.check_id}: {finding.message}"
-                    for finding in foundation_sheet_findings(model))))
-    return blocks
+def _prefixes(marks: FoundationMarks) -> set[str]:
+    every = (marks.wall, marks.footing, marks.bed, marks.pad, marks.column, marks.slab, marks.beam)
+    return {mark.rstrip("0123456789") for table in every for mark in table.values()}
 
 
-def _emit_schedule_column(b: SceneBuilder, model: ResolvedModel,
-                          plan_points: list[tuple[float, float]],
-                          metrics: BlockMetrics,
-                          profile: JurisdictionProfile | None = None,
-                          callouts: tuple[str, ...] = (),
-                          collect: list[ScheduleBlock] | None = None) -> None:
-    """Reflow the keyed schedules, the general notes and the missing-input list into
-    balanced columns beside the plan.
+def _schedule_blocks(model: ResolvedModel, marks: FoundationMarks,
+                     profile: JurisdictionProfile | None = None) -> list[ScheduleBlock]:
+    """What the plan is read with first; what overflows is what can be read apart from it."""
+    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
 
-    One tall column was the whole reason S-100 printed at 3/32" on a 24x36 sheet: the
-    stack ran to twice the plan's height, and it is the *scene* box the sheet is fitted
-    to, so the building paid for its own tables. ``emit_block_columns`` picks the split.
-    """
-    emit_block_columns(b, _schedule_blocks(model, profile, callouts), plan_points, metrics,
-                       collect=collect)
+    depth = (profile or get_profile(DEFAULT_PROFILE_NAME)).frost_depth_in
+    replaced = frost_notes(model, depth, marks)[1] if depth is not None else []
+    blocks: list[ScheduleBlock] = [
+        *build_foundation_schedules(model),
+        NoteBlock(title="FOUNDATION NOTES", notes=tuple(foundation_general_notes(model, profile))),
+        open_items_schedule(model, replaced),
+        NoteBlock(title="RADON CONTROL (MINN. R. 1303.2400 TO .2402)",
+                  notes=tuple(radon_control_notes(model)))]
+    return sorted(blocks, key=lambda block: next(
+        (i for i, name in enumerate(_BLOCK_ORDER) if name in block.title), 0))
 
 
 __all__ = ["build_foundation_plan", "has_foundation_content"]
