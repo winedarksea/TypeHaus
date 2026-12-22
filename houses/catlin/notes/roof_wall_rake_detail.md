@@ -32,8 +32,8 @@ source:
 - [K6] Wall foam tight to the deck underside: closed-cell fill. No high-expansion foam.
 
 ### Spec 07 61 00
-- No gutter and no strip-in at a rake: the field membrane runs to the deck edge.
-- Build order: deck, membrane, eave, rake, pan. The rake laps the eave, never under it.
+- House rake: no gutter and no strip-in. The field membrane runs to the deck edge.
+- House rake, build order: deck, membrane, eave trim, rake trim, roof pan. The rake trim laps over the eave trim, never under it.
 
 # Notes
 

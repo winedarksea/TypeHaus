@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedule_block import ScheduleBlock
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.model.enums import DoorOperation
@@ -27,23 +27,15 @@ _OUTSIDE_RANK = {"garage": 1, "unconditioned": 1, "hallway": 2, "foyer": 2, "sta
 #: The symbol sheet's key to the opening schedules' columns, kept beside ``door_hand``
 #: so the two cannot drift.
 HAND_LEGEND = (
-    ("Hand: seen from",
-     "the FROM side of the door schedule, the secure (outside) side of ANSI/DHI A115.1G: "
-     "outdoors, else a garage or unconditioned space, else the hall or stair, else the larger "
-     "room"),
-    ("LH / RH", "hinges on the viewer's left / right; the door swings away from the viewer"),
-    ("LHR / RHR", "hinges on the viewer's left / right; the door swings toward the viewer"),
-    ("PAIR / PAIR R", "a pair swinging away from / toward the viewer; active leaf per HW set"),
-    ("—", "does not swing: pocket, sliding, bifold, overhead"),
-    ("RO sill", "rough-opening bottom above its level (listed in the schedule's notes); a door "
-     "on a framed floor stands on the subfloor"),
-    ("Jamb", "stock set as-is, ripped from a stock depth, extended, a milled flat jamb, or a "
-     "KD (knock-down steel) frame to the wall; — comes with the unit or kit"),
-    ("Undercut", "leaf bottom over the higher finished floor; cut: what comes off the stock "
-     "slab on site; sealed: a sweep or automatic bottom closes it"),
-    ("Net clear", "door: clear passage, * an estimate (see its notes); window: the maker's "
-     "published net clear opening"),
-    ("Hinge", "window: the side a sash hinges on, seen from outside, and its compass side"),
+    ("Hand: seen from", "the FROM side of the door schedule: outdoors, else a garage or unheated "
+     "space, else the hall or stair, else the larger room"),
+    ("LH / RH", "hinges on your left / right; the door swings away from you"),
+    ("LHR / RHR", "hinges on your left / right; the door swings toward you"),
+    ("PAIR / PAIR R", "a pair swinging away from / toward you"),
+    ("RO sill", "bottom of the rough opening, measured from its level"),
+    ("KD frame", "a knock-down steel frame set after the wall is finished"),
+    ("Net clear", "the open width and height with the door or window open"),
+    ("Hinge", "the side a window hinges on, seen from outside, and its compass side"),
 )
 
 
@@ -187,11 +179,6 @@ def jamb_text(sizing, spec=None) -> str:
     return f"{stock} stock"
 
 
-def _eighths(length_m: float) -> str:
-    """Inches to the nearest 1/8": a 27 1/2" RO must not print as 28"."""
-    return f"{round(length_m / M_PER_IN * 8) / 8:g}"
-
-
 def energy_columns(spec, is_door: bool) -> tuple[str, ...]:
     """The columns a plan reviewer opens A-601/A-602 for, and never a default.
 
@@ -224,156 +211,3 @@ def energy_columns(spec, is_door: bool) -> tuple[str, ...]:
             f"{vt:.2f}" if vt is not None else "—",
             str(getattr(operation, "value", operation or "—")).upper(),
             "YES" if getattr(spec, "tempered", False) else "—")
-
-
-def room_finish_tables(model: ResolvedModel) -> list[ScheduleTable]:
-    """A-603 — the room finish schedule, and the fixtures that stand in each room.
-
-    Every column is DERIVED: ``Room.floor_finish``, the ceiling the resolver worked out per
-    deck region, and the bounding walls' own assemblies. ``—`` is printed where a room states
-    nothing, never a guess.
-    """
-    rooms = sorted(model.rooms, key=lambda r: (r.storey or "", r.tag))
-    types = {item.tag: item for item in (*model.plan.library.fixture_types,
-                                         *model.plan.library.appliance_types)}
-    rows = [(room.tag, (room.storey or "—"), _finish(room, "floor_finish"),
-             _base_finish(model, room), _wall_finish(model, room),
-             _ceiling_finish(model, room), f"{room.area_m2 * 10.7639:,.0f}")
-            for room in rooms]
-    outdoors = _on_exterior_face(model)
-    fixture_rows = [
-        (fixture.tag, "Exterior" if fixture.tag in outdoors
-         else getattr(fixture, "room", None) or "—", fixture.element_kind,
-         fixture.type_ref,
-         f"{_eighths(types[fixture.type_ref].footprint[0].inches * M_PER_IN)}\" × "
-         f"{_eighths(types[fixture.type_ref].footprint[1].inches * M_PER_IN)}\"")
-        for storey in model.plan.storeys
-        for fixture in model.plan.storey_elements(storey.tag)
-        if fixture.element_kind in {"Fixture", "Appliance"} and fixture.type_ref in types
-    ]
-    return [
-        ScheduleTable("ROOM FINISH SCHEDULE",
-                      ("Room", "Storey", "Floor", "Base", "Walls", "Ceiling", "Area (ft2)"),
-                      rows),
-        ScheduleTable("FIXTURES AND APPLIANCES",
-                      ("Tag", "Room", "Kind", "Type", "Footprint (envelope)"), fixture_rows),
-    ]
-
-
-def _write_room_finish_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                                page: int = 0) -> None:
-    write_tables(pdf, model, number, name, room_finish_tables(model), page)
-
-
-def _on_exterior_face(model) -> set[str]:
-    """Placeables hosted on an envelope wall's weather face (a wall hydrant): the room such a
-    fixture names is only the one behind it."""
-    from typehaus.resolve.room_openings import exterior_side, rooms_by_storey
-
-    index = rooms_by_storey(model)
-    out = set()
-    for obj in model.canvas_objects:
-        wall = model.wall(obj.attachment_wall) if obj.attachment_wall else None
-        if wall is not None and exterior_side(model, wall, index) == obj.attachment_face:
-            out.add(obj.tag)
-    return out
-
-
-def _finish(room, field: str) -> str:
-    """A room's stated finish, or ``—``. Never a default — see the schedule's docstring."""
-    value = getattr(room, field, None)
-    return str(value) if value else "—"
-
-
-def _base_finish(model, room) -> str:
-    """Base stock and height from the room's derived ``base_runs``, or ``—``. A base the
-    floor trade sets (resilient, tile, flash cove) is named by its kind, not the floor."""
-    from typehaus.takeoff.interior_trim import _KIND
-
-    names = sorted({f'{run.material_ref if run.kind == "trim" else _KIND.get(run.kind, run.kind)}'
-                    f' {_eighths(run.height_m)}"'
-                    for run in model.base_runs if run.room in (room.tag, room.uid)})
-    return " / ".join(names) if names else "—"
-
-
-def _wall_finish(model, room) -> str:
-    """The room-side board of each bounding wall: the thick layer standing furthest
-    toward the room (a coating has no depth, so it never wins)."""
-    from typehaus.resolve.geometry import normal, sub, unit
-    from typehaus.resolve.paneling import _room_side_sign
-    from typehaus.resolve.room_walls import bounding_walls
-
-    cx = sum(p[0] for p in room.clear_face) / max(len(room.clear_face), 1)
-    cy = sum(p[1] for p in room.clear_face) / max(len(room.clear_face), 1)
-    from typehaus.emit.draw.schedules.paint import paint_mark
-
-    names: set[str] = set()
-    marks: set[str] = set()
-    for wall, _span in bounding_walls(model, room):
-        n = normal(unit(sub(wall.axis[1], wall.axis[0])))
-        sign = _room_side_sign(wall, (cx, cy))
-        best, ref = float("-inf"), ""
-        coat_reach, coat = float("-inf"), None
-        for layer in wall.layers:
-            if not layer.material_ref or not layer.polygon:
-                continue
-            reach = max(((x - wall.axis[0][0]) * n[0] + (y - wall.axis[0][1]) * n[1]) * sign
-                        for x, y in layer.polygon)
-            if layer.thickness_m <= 0:
-                # A coating has no depth: the room-side one is the paint mark (A-604).
-                mark = paint_mark(model.plan.library, layer.material_ref)
-                if mark and reach > coat_reach + 1e-6:
-                    coat_reach, coat = reach, mark
-                continue
-            if reach > best + 1e-6:
-                best, ref = reach, layer.material_ref
-        if ref:
-            names.add(ref)
-            if coat is not None and coat_reach >= best - 1e-6:
-                marks.add(coat)
-    text = " / ".join(sorted(names)) if names else "—"
-    text = f"{text} + {'/'.join(sorted(marks))}" if marks else text
-    # A WallPaneling band is a wall finish the layers never carry (I2-104: BATH2 surround).
-    panels = sorted({p.material_ref for p in model.panelings if p.room in (room.tag, room.uid)})
-    return f"{text}; {', '.join(panels)}" if panels else text
-
-
-def _ceiling_finish(model, room) -> str:
-    """The ceiling a room actually resolved, named by its ROOM-SIDE layer's material.
-
-    ``ResolvedCeiling`` carries a layer stack, not a finish string — it is derived (a room
-    override, else the covering deck's ``ceiling_below``, else the roof's default lining),
-    which is exactly why this schedule can be trusted: the board named here is the board the
-    take-off ordered.
-
-    A room may resolve MORE THAN ONE, because ``resolve/ceilings.py`` derives a ceiling per
-    DECK REGION rather than per room — catlin's gym has two, 234 sf under the I-joists and
-    90 sf under the cast deck, 1 9/16" apart. Both are named. A vaulted room resolves a
-    stack with no flat plane and still names its board.
-    """
-    names = sorted({_room_side_material(c, model.plan.library) for c in model.ceilings
-                    if c.room_ref == room.tag or c.room_ref == room.uid} - {""})
-    return " / ".join(names) if names else "—"
-
-
-def _room_side_material(ceiling, library) -> str:
-    """The material of the layer a person standing in the room can touch.
-
-    Layers run interior-first, so it is ``layers[0]`` — and it is a *material* ref rather
-    than the layer's function name, because "FINISH" tells a builder nothing and
-    ``gwb-x`` tells them which board to buy.
-    """
-    from typehaus.resolve.coatings import is_coating
-
-    coat = ""
-    for layer in ceiling.layers:
-        ref = getattr(layer, "material_ref", "") or ""
-        if not ref:
-            continue
-        if is_coating(library, ref):  # a coating takes no depth; name the board, then the coat
-            from typehaus.emit.draw.schedules.paint import paint_mark
-
-            coat = coat or paint_mark(library, ref) or ref
-            continue
-        return f"{ref} + {coat}" if coat else ref
-    return coat

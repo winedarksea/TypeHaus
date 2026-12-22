@@ -3,8 +3,8 @@
 The elevation fills the left half under the project name, over the sheets to open first. The
 right half is the sheet index, then project data, code and design criteria, then the open
 items in three lists by who closes them, then the issue status beside the review-stamp
-space. ``cover_sheets`` plans the page while the
-sheet list is built; this module says what the blocks contain and letters them.
+space. ``cover_sheets`` plans the page while the sheet list is built; this module says what
+the blocks contain and letters them.
 
 Decision #32 governs the data: a field the model does not carry prints :data:`NOT_STATED`,
 never a plausible placeholder, and lot lines nobody surveyed say so.
@@ -65,6 +65,7 @@ class Row:
     label: str
     value: str
     warn: bool = False
+    heading: bool = False   #: a second heading inside a column
 
 
 @dataclass(frozen=True)
@@ -90,7 +91,6 @@ class CoverLayout:
 
 def project_rows(model: ResolvedModel) -> list[Row]:
     from typehaus.emit.draw.site_metrics import lot_area_ft2
-    from typehaus.resolve.conditioned_area import conditioned_floor_area
 
     project = model.plan.project
     site = project.site
@@ -99,17 +99,42 @@ def project_rows(model: ResolvedModel) -> list[Row]:
         return " ".join(str(getattr(holder, field, None) or NOT_STATED).split())
 
     lot = lot_area_ft2(site)
-    floor = conditioned_floor_area(model).area_ft2
     address = getattr(site, "address", None) or getattr(project, "address", None)
-    rows = [Row("Address", " ".join(str(address or NOT_STATED).split())),
+    return [Row("Address", " ".join(str(address or NOT_STATED).split())),
             Row("Parcel ID", stated(site, "pin")),
             Row("Legal description", stated(site, "legal_description")),
             Row("Zoning district", stated(site, "zoning_district")),
-            Row("Lot area", f"{lot:,.0f} sq ft" if lot else NOT_STATED)]
-    if floor:
-        rows.append(Row("Heated floor area", f"{floor:,.0f} sq ft, to outside of framing"))
-    return [*rows, Row("Owner", stated(project, "owner")),
+            Row("Lot area", f"{lot:,.0f} sq ft" if lot else NOT_STATED),
+            Row("Owner", stated(project, "owner")),
             Row("Prepared by", stated(project, "preparer")), _survey_row(site)]
+
+
+def building_rows(model: ResolvedModel) -> list[Row]:
+    """Use and construction, in the residential code's terms: it assigns no groups or types."""
+    concrete = any(w.is_foundation for w in model.walls)
+    return [Row("Occupancy", "One-family dwelling. The residential code assigns no occupancy "
+                             "group"),
+            Row("Construction", "Wood frame" + (" on a concrete foundation" if concrete else "")
+                + ". The residential code assigns no construction type")]
+
+
+def area_rows(model: ResolvedModel) -> list[Row]:
+    """Heated floor by storey, to the outside of the framing; garage floors on their own."""
+    from typehaus.emit.draw.plan_labels import room_name
+    from typehaus.emit.draw.view_titles import sentence, storey_name
+    from typehaus.resolve.conditioned_area import conditioned_floor_area
+
+    found = conditioned_floor_area(model)
+    if not found.area_ft2:
+        return []
+    levels = {s.tag: s.elevation.meters for s in model.plan.storeys}
+    rows = [Row("FLOOR AREA", "", heading=True)]
+    rows += [Row(storey_name(s.storey), f"{s.area_ft2:,.0f} sq ft")
+             for s in sorted(found.storeys, key=lambda s: levels.get(s.storey, 0.0)) if s.area_ft2]
+    rows.append(Row("Heated, total", f"{found.area_ft2:,.0f} sq ft, to outside of framing"))
+    return rows + [Row(f"{sentence(room_name(model, r.tag).lower())}",
+                       f"{r.area_m2 * 10.7639:,.0f} sq ft inside, not in the total")
+                   for r in model.rooms if r.occupancy == "garage"]
 
 
 def _survey_row(site: Any) -> Row:
@@ -178,13 +203,18 @@ def design_rows(model: ResolvedModel, profile: JurisdictionProfile) -> list[Row]
 
 def data_blocks(model: ResolvedModel,
                 profile: JurisdictionProfile) -> tuple[tuple[str, list[Row]], ...]:
-    return (("PROJECT DATA", project_rows(model)), ("CODE", code_rows(profile)),
+    return (("PROJECT DATA", [*project_rows(model), *building_rows(model)]),
+            ("CODE", [*code_rows(profile), *area_rows(model)]),
             ("DESIGN CRITERIA", design_rows(model, profile)))
 
 
 def _letter_rows(ax, box: Rect, rows: list[Row]) -> float:
     column = Stack(ax, box[0], box[3], box[2] - box[0])
     for row in rows:
+        if row.heading:
+            column.y -= 0.12
+            column.put(HEADING, row.label, gap=0.5)
+            continue
         if ax is not None:
             ax.text(box[0], column.y, row.label, va="top", **text_kw(BODY, color=MUTED))
         column.put(BODY_HEAD if row.warn else BODY, row.value,
@@ -214,12 +244,24 @@ def truss_buildings(model: ResolvedModel) -> str:
                      for name, n in sorted(found.items()))
 
 
+def _seal_lines(plan: CoverPlan) -> list[str]:
+    """The title block's engineering line, said in full where there is room for it."""
+    waiting = len(plan.items.to_seal) + len(plan.items.maker)
+    others = len(plan.items.unresolved) + len(plan.items.other)
+    if not plan.engineering.startswith("ENGINEERING NOT SEALED"):
+        return [plan.engineering.removesuffix("SEE G-001").rstrip(" ,-")]
+    count = f"{waiting} ENGINEERING ITEM{'' if waiting == 1 else 'S'} OPEN"
+    if others:
+        count += f", {others} OTHER ITEM{'' if others == 1 else 'S'} OPEN"
+    return ["NOT SEALED - ENGINEERING REVIEW PENDING", count]
+
+
 def _status_block(ax, box: Rect, _items: OpenItems, plan: CoverPlan) -> float:
     column = Stack(ax, box[0], box[3], box[2] - box[0])
     purpose, notes = issue_lines()
     column.put(VIEW_TITLE, purpose, gap=0.2)
-    for line in (plan.engineering, *(n for n in notes if n != plan.engineering)):
-        column.put(HEADING, line.removesuffix("SEE G-001").rstrip(" ,-"), gap=0.2)
+    for line in (*_seal_lines(plan), *(n for n in notes if n != plan.engineering)):
+        column.put(HEADING, line, gap=0.2)
     column.y -= 0.06
     column.put(BODY, print_date(), gap=0.6)
     if plan.items.to_seal:
@@ -247,9 +289,9 @@ def _maker_list(ax, box: Rect, items: OpenItems, plan: CoverPlan) -> float:
     _letter_items(ax, column, items.maker, len(items.to_seal) + 1)
     rule = f" ({plan.deferral_rule})" if plan.deferral_rule else ""
     column.y -= 0.04
-    column.put(BODY, "The truss maker's engineer is to design and seal these, with "
-                     "permanent bracing. Deferral is proposed, not granted: it needs the building "
-                     f"official's prior approval{rule}.")
+    column.put(BODY, "The truss maker's engineer is to design and seal these, with permanent "
+                     "bracing. They are not in this set. Submitting them after the permit needs "
+                     f"the building official's prior approval{rule}, which has not been given.")
     return column.y
 
 
@@ -266,7 +308,7 @@ def _other_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:
 
 #: (heading, lettering)
 OPEN_LISTS = (("ENGINEERING NOT YET SEALED", _seal_list),
-              ("DEFERRED SUBMITTALS, PROPOSED", _maker_list),
+              ("TRUSS MAKER'S DESIGN, NOT YET SUBMITTED", _maker_list),
               ("OTHER OPEN ITEMS", _other_list))
 
 

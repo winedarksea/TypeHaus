@@ -35,13 +35,13 @@ source:
 - [K8] Joint to SL-DW-DRIVE: 1" 40 psi XPS, 1/2" traffic-rated polyurethane sealant.
 
 ### Spec 07 25 00
-- WRB: 7/16" ZIP System 4x9 (ESR-1474), every seam ZIP tape or liquid flash, up both gables to the truss top chords.
-- Carry the WRB over the eave heel; lap tape over every flashing leg (WRB over flashing).
-- Alt.: GP ForceField 7/16" (APA PR-N136), ForceField Seam Tape, Seam Tape Plus at ROs, taped at 20°F or above.
-- Never mix one system's tape on the other's panel.
+- Garage walls: 7/16" ZIP System 4x9 panels (ESR-1474) are the weather barrier. Tape or liquid-flash every seam, up both gables to the truss top chords.
+- Carry the weather barrier over the eave heel, and lap it over every flashing leg with tape.
+- Equal: GP ForceField 7/16" (APA PR-N136) with ForceField Seam Tape, and Seam Tape Plus at rough openings. Tape at 20°F or above.
+- Never use one system's tape on the other's panel.
 
 ### Spec 07 27 00
-- Seal the top plate to the sheathing and the drywall, continuous.
+- Garage: seal the top plate to the sheathing and the drywall, continuous.
 
 ### Spec 03 11 00
 - Install ICF forms conforming to ASTM E2634, per the manufacturer's instructions.
@@ -54,10 +54,7 @@ source:
 
 ### Spec 07 42 13
 - Keep aluminium off concrete and fresh mortar: alkali strips the oxide film.
-- Rip stem-band metal from 48" x 120" architectural sheet, two 24" bands per sheet.
-
-### Spec 07 84 00
-- Seal for a 1-hour rating per IBC Table 722.6.2(1) and 722.6.2(2), or use a listed 1-hour wall. Seal penetrations with ASTM E814 sealant.
+- Garage stem band: rip the metal from 48" x 120" architectural sheet, two 24" bands per sheet.
 
 # Notes
 

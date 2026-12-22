@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 #: The cover: where the open items this module names are listed.
 COVER = "G-001"
 
-#: Engineering kinds a component maker designs and seals: the deferred submittals.
+#: Engineering kinds a component maker designs and seals.
 _MAKER_KINDS = frozenset({"rafter"})
 
 SURVEY_LABEL = "Certified parcel survey"

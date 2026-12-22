@@ -262,23 +262,37 @@ def _slab_labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale
 # --- key, schedules ---------------------------------------------------------------------
 
 
+def _key(model: ResolvedModel, prefixes: set[str], *, sleeves: bool, tile: bool = True,
+         straps: bool = True, anchors: bool = True, electrode: bool = True) -> list[KeyRow]:
+    """The key's rows; a flag is False where the plan it stands on draws none."""
+    spec = next((bed.drain_tile_spec for bed in model.footing_beddings
+                 if bed.drain_tile and bed.drain_tile_spec is not None), None)
+    size = f"{inches(spec.diameter_m)} drain tile" if spec is not None else "Drain tile"
+    cast = sum(1 for s in model.solids if s.category == "connector_embedded")
+    return key_rows(
+        prefixes, sleeves=sleeves,
+        tile=(f"{size} at the footing edge, drawn off it"
+              if tile and any(bed.drain_tile for bed in model.footing_beddings) else ""),
+        straps=straps and bool(model.embedded_straps),
+        anchors=anchors and cast > len(model.embedded_straps),
+        electrode=electrode and bool(electrode_footings(model)))
+
+
+def symbol_key(model: ResolvedModel) -> list[KeyRow]:
+    """Every row the foundation sheets may key, for the symbol sheet."""
+    return _key(model, _prefixes(foundation_marks(model)), sleeves=bool(cast_sleeves(model)))
+
+
 def _emit_key(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, part: Part,
               scale: float) -> None:
     scene = b.build()
-    tile = next((bed.drain_tile_spec for bed in model.footing_beddings
-                 if bed.drain_tile and bed.drain_tile_spec is not None), None)
     drawn = {getattr(n, "layer", "") for n in scene.nodes}
     set_in = [len(n.boundary) for n in scene.nodes
               if isinstance(n, Hatch) and n.layer == "S-FNDN-ANCH"]  # a strap is a triangle
-    any_tile = any(bed.drain_tile for bed in model.footing_beddings) and "P-STRM-TILE" in drawn
-    size = f"{inches(tile.diameter_m)} drain tile" if tile is not None else "Drain tile"
-    anchors = sum(1 for s in model.solids if s.category == "connector_embedded")
-    sleeves = any(part.holds(s.center[1]) for s in cast_sleeves(model))
-    rows = key_rows(_prefixes(marks), sleeves=sleeves,
-                    tile=f"{size} at the footing edge, drawn off it" if any_tile else "",
-                    straps=bool(model.embedded_straps) and 3 in set_in,
-                    anchors=anchors > len(model.embedded_straps) and 4 in set_in,
-                    electrode=bool(electrode_footings(model)) and "E-GRND" in drawn)
+    rows = _key(model, _prefixes(marks),
+                sleeves=any(part.holds(s.center[1]) for s in cast_sleeves(model)),
+                tile="P-STRM-TILE" in drawn, straps=3 in set_in, anchors=4 in set_in,
+                electrode="E-GRND" in drawn)
     if part.view != VIEW and (where := view_index(model).cite(VIEW)):
         rows.append(KeyRow(f"Schedules and notes are on {where} and this sheet",
                            lambda _at, _pt: []))

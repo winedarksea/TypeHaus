@@ -52,11 +52,9 @@ source:
 - Spray the foam in one application; the blocks are the only thing crossing it.
 
 ### Spec 06 17 53
-- RF-BW-CANOPY end truss top chords are the deck's N-S diaphragm chords.
-- Peak chord splice: 595 lb tension, on top of the gravity and drift case.
-- Design assumes splice slip of 0.03" max: 30% of the deck's N-S deflection.
-- That slip sets the rigid/flexible call, at 0.68x of the 2.0 threshold.
-- Fabricator to confirm 0.03" max or state its value before fabrication.
+- North entry canopy: the top chords of the end trusses also carry the wind pull along the roof deck, north to south.
+- Splice at the peak of those chords: 595 lb tension, added to the gravity and drift loads.
+- The design assumes that this splice slips no more than 0.03". The truss maker must confirm that, or state its value, before fabrication.
 
 ## What the wall is
 

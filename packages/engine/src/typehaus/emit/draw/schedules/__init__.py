@@ -27,8 +27,8 @@ from typehaus.emit.draw.schedules.energy import (
 )
 from typehaus.emit.draw.schedules.openings import (
     _write_opening_schedule,
-    _write_room_finish_schedule,
 )
+from typehaus.emit.draw.schedules.room_schedule import _write_room_finish_schedule
 from typehaus.emit.draw.schedules.structural import (
     _write_engineering_register,
     _write_framing_bom,
