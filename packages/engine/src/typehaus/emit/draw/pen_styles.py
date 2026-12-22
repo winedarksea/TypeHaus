@@ -134,6 +134,11 @@ _LAYER_STYLE = {
     # Not A-DETL-TRMT: that is the detail-card treatment layer, drawn at 3/4"=1'-0"
     # where a 1/2" leg is visible. Here the whole chain is one line on the eave.
     "A-ROOF-TRIM": ("#2d3b46", 0.7),
+    "A-ROOF-DRAN": ("#333333", 0.6),
+    "A-ROOF-SNOW": ("#333333", 0.6),
+    "A-ROOF-SOLR": ("#333333", 0.6),
+    "A-ROOF-VENT": ("#333333", 0.6),
+    "A-ANNO-CLEAR": ("#333333", 0.6),
     # Sash frame, muntins and the dashed operation triangle, lighter than the
     # A-GLAZ opening outline they sit inside.
     "A-GLAZ-SASH": ("#5a8098", 0.4),

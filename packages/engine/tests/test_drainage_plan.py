@@ -78,7 +78,7 @@ def test_drainage_sheets_join_the_index_in_the_p200_series(catlin_model_ro,
     from typehaus.emit.draw.datum import model_at_level
 
     sheets = {s.number: s for s in catlin_sheet_index()}
-    numbers = [n for n in sheets if n.startswith("P-2")]
+    numbers = [n for n in sheets if n.startswith("P-2") and "." not in n]
     assert numbers, "the drainage plans must reach the permit set"
     # One sheet per LEVEL, not per storey. A storey is a datum within one building, so the
     # sunken garden's drainage and the basement's are the same sheet, and the garage's is

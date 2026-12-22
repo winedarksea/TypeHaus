@@ -13,7 +13,7 @@ from _helpers import STARTER, copy_house
 from typehaus.checks import load_preferences
 from typehaus.checks.print_layout import PrintLayoutError, parse_sheet_layouts
 from typehaus.checks.registry import Preferences
-from typehaus.emit.draw.paper import ARCH_D
+from typehaus.emit.draw.paper import ARCH_D, LEDGER
 
 NORTH_SOUTH = {"number": "A-201", "title": "North and south elevations",
                "views": ["elevation.north", "elevation.south"]}
@@ -37,10 +37,10 @@ def test_a_malformed_layout_names_the_fault(rows, said):
         parse_sheet_layouts(rows)
 
 
-def _index(model, report, preferences=None, sets="full"):
+def _index(model, report, preferences=None, sets="full", paper=ARCH_D):
     from typehaus.emit.draw.sheets import build_sheet_index
 
-    return build_sheet_index(model, preferences, paper=ARCH_D, report=report, sets=sets)
+    return build_sheet_index(model, preferences, paper=paper, report=report, sets=sets)
 
 
 @pytest.mark.parametrize(("prefs", "said"), [
@@ -75,13 +75,13 @@ def test_a_number_a_schedule_continues_on_to_is_taken(catlin_model_ro, catlin_mo
     """The bid packages and the check read every page of a view; its reference is the first."""
     from typehaus.emit.draw.house_layout import index_of
 
-    full = _index(catlin_model_ro, catlin_model_report)
+    full = _index(catlin_model_ro, catlin_model_report, paper=LEDGER)
     refs = index_of(full, full)
     assert refs.cite("schedule.hardware") == "S-602"
     assert refs.sheets("schedule.hardware")[:2] == ("S-602", "S-602.1")
     with pytest.raises(PrintLayoutError, match=r"S-602\.1.*another number"):
         _index(catlin_model_ro, catlin_model_report,
-               _prefs({**NORTH_SOUTH, "number": "S-602.1"}))
+               _prefs({**NORTH_SOUTH, "number": "S-602.1"}), paper=LEDGER)
 
 
 def test_a_listed_detail_takes_nothing_else_out_of_the_permit_set(catlin_model_ro,

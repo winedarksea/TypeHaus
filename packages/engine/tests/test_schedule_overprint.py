@@ -15,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pytest  # noqa: E402
 
-from typehaus.emit.draw.paper import LEDGER  # noqa: E402
+from typehaus.emit.draw.paper import ARCH_D, LEDGER  # noqa: E402
 
 pytestmark = pytest.mark.slow
 
@@ -82,6 +82,7 @@ def test_schedules_print_without_overprint(catlin_model_ro):
         for page in range(structural_notes_pages(catlin_model_ro, LEDGER, profile=profile)):
             _write_structural_notes(capture, catlin_model_ro, continuation_number("S-001", page),
                                     "General structural notes", profile=profile, page=page)
+    with set_paper(ARCH_D):
         # S-101.1, the sheet whose MARK column printed over MARK: its schedule rows only —
         # plan labels crossing linework are a different drawing's business.
         scene = schedule_plan_sheet(build_framing_plan, "main")(catlin_model_ro)
@@ -89,7 +90,7 @@ def test_schedules_print_without_overprint(catlin_model_ro):
             for row in piece.laid.rows for glyph in row.glyphs if len(glyph.text) > 12}
     assert rows
     fig = compose_sheet(scene, SheetSpec("S-101.1", "Framing plan — main"), catlin_model_ro,
-                        size=LEDGER)
+                        size=ARCH_D)
     capture.hits.extend(_collisions(fig, keep=lambda text: text in rows))
     plt.close("all")
     assert capture.pages >= 3

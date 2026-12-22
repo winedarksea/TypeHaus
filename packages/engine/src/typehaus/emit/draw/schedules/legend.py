@@ -176,7 +176,7 @@ def _keyed(c: Canvas, scene: list, x: float, y: float) -> None:
 
 
 def _assembly(c: Canvas, scene: list, x: float, y: float) -> None:
-    from typehaus.emit.draw.section_annotate import KEY_LAYER
+    from typehaus.emit.draw.key_marks import KEY_LAYER
 
     half = 0.115
     scene += [Polyline(points=((x - half, y - half), (x + half, y - half), (x + half, y + half),
