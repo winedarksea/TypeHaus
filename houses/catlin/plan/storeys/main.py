@@ -1098,9 +1098,10 @@ OPENINGS = [
     # Stands directly under D-S-BALCONY, so the south face reads as one column of French
     # pairs. Its published 63 5/16" RO is re-centred at 8 11/32" off N-M-S1, like the pair
     # above (owner, 2026-10-29: the mirrored facade beats the stud module, suppressed).
-    # Its sill, pan and joint cover: plan/french_door_installations.py.
+    # Its sill, pan and joint cover: plan/french_door_installations.py. Swings IN, as the
+    # ZAI product does (2026-12-21; it was drawn outswing).
     Door(uid="CMD202AAAA", tag="D-M-PORCH", host="W-M-S2", type_ref="DT-EXT-FRENCH60",
-         position=from_node("N-M-S1", inch(8.34375)), flip_swing=True,
+         position=from_node("N-M-S1", inch(8.34375)),
          # 63" glazed pair: a 2-2x8 on edge, not the derived flat nailer (owner, #116).
          header_spec="2-2x8"),
     # Interior

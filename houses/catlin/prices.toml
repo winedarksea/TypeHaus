@@ -3447,7 +3447,6 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # locating the joist line, the rail, and hanging and hemming. The rows the rods held
 # (FT-CURTAIN-ROD-48/-84) are deleted with them.
 "FT-CURTAIN-TRACK-LIV-S" = { material = { low = 130, high = 300 }, labour = { low = 80, high = 200 } }  # 1 ea — 124" ceiling run, 1 end-closing set, ~5 panels
-"FT-CURTAIN-TRACK-LIV-PORCH" = { material = { low = 110, high = 220 }, labour = { low = 60, high = 150 } }  # 1 ea — 72" wall run, 2 end-closing sets, ~3 panels
 "FT-CURTAIN-TRACK-BED-W" = { material = { low = 150, high = 320 }, labour = { low = 80, high = 200 } }  # 1 ea — 147" corner-to-corner ceiling run, ~6 panels
 # SmartWings made-to-measure cellular, light filtering, inside mount. Motorized carries the
 # Matter-over-Thread motor, battery and solar panel; labour includes pairing to HA.
@@ -3457,8 +3456,8 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 "FT-ROLLER-SHADE-3048-MOTOR" = { material = { low = 200, high = 380 }, labour = { low = 40, high = 100 } }  # 3 ea — WIN-S-PLANT1/2/4 (estimate)
 "FT-ROLLER-SHADE-2754-MOTOR" = { material = { low = 200, high = 380 }, labour = { low = 40, high = 100 } }  # 1 ea — WIN-S-PLANT3 (estimate)
 "FT-CELLULAR-SHADE-3048-CORDLESS" = { material = { low = 70, high = 160 }, labour = { low = 30, high = 80 } }  # 2 ea — WIN-M-BED-S1/-S2
-# D-S-BALCONY. Listings read 2026-12-21: a stock 66 1/2" x 84" is $102 (Home Depot); 96" is a cut size.
-"FT-CELLULAR-SHADE-6696-CORDLESS" = { material = { low = 110, high = 260 }, labour = { low = 40, high = 90 } }  # 1 ea
+# D-S-BALCONY, D-M-PORCH. Listings read 2026-12-21: a stock 66 1/2" x 84" is $102 (Home Depot); 96" is a cut size.
+"FT-CELLULAR-SHADE-6696-CORDLESS" = { material = { low = 110, high = 260 }, labour = { low = 40, high = 90 } }  # 2 ea
 # FURN-A-STUDY-CURB: a painted poplar box, 30" x 2" x 8", scribed to the column. ESTIMATE.
 "FT-A-STUDY-CURB" = { material = { low = 15, high = 35 }, labour = { low = 50, high = 110 } }  # 1 ea
 # APPL-A-HOIST: VEVOR PA200 $99 (vevor.com, read 2026-12-21), plus the mount of notes/attic_hook.md §3:
@@ -6035,8 +6034,8 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # That sheds ~7% of glass and frame and nothing else; 27" is still a one-man set, so labour
 # barely moves. The result brackets correctly against `WT-3048` (30x48, 78 UI, $700-1,320):
 # three inches narrower, four percent under. Tempered is this table's flat $150/$250 adder.
-"WT-2748" = { material = { low = 670, high = 1265 }, labour = { low = 168, high = 358 } }  # 3 ea — WIN-S-BED2, WIN-S-BED3, WIN-S-HALL-N, Max Light TT egress (scaled, no quote); 75 UI
-"WT-2748-T" = { material = { low = 820, high = 1515 }, labour = { low = 173, high = 365 } }  # 1 ea — WIN-S-BED1, Max Light TT egress (scaled, no quote)
+"WT-2748" = { material = { low = 670, high = 1265 }, labour = { low = 168, high = 358 } }  # 4 ea — WIN-S-BED1, WIN-S-BED2, WIN-S-BED3, WIN-S-HALL-N, Max Light TT egress (scaled, no quote); 75 UI
+"WT-2748-T" = { material = { low = 820, high = 1515 }, labour = { low = 173, high = 365 } }  # 0 ea (WIN-S-BED1 to WT-2748, 2026-12-21) — Max Light TT egress (scaled, no quote)
 "WT-2748-FIX-T" = { material = { low = 660, high = 1240 }, labour = { low = 163, high = 345 } }  # 1 ea — WIN-S-STAIR-N
 "WT-3048" = { material = { low = 700, high = 1320 }, labour = { low = 185, high = 390 } }  # 2 ea — WIN-M-BED-S1/S2, Max Light TT egress (scaled, no quote); 78 UI, over the band; two-man set
 "WT-3048-T" = { material = { low = 850, high = 1570 }, labour = { low = 190, high = 405 } }  # 0 ea — catalog-only since 2026-10-21 (tilt-turn retype) — WIN-M-LIV-S2 and WIN-S-STUDY1

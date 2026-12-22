@@ -22,7 +22,6 @@ open, in the listed stacks. `CurtainTrackSpec.show_curtains=False` draws the rai
 | Run | Mount | Line | Extent | Stacks (open) | Fixing |
 |---|---|---|---|---|---|
 | `FURN-M-LIV-TRACK-S` | ceiling, 107½" datum | y 9 9/16" | x 301" (end-closing) → 425¼" (SE corner) | 337–352", 352–367" (mid-pier) | `FS-S-EAST` extra joist line y 9½" |
-| `FURN-M-LIV-TRACK-PORCH` | wall `W-M-S2`, rail top 88" AFF | 3" off wall | x 219½" (C1 corner) → 291" (end-closing) | 219½–226½", 284–291" | 3 fittings; ends on `BK-M-S2-ROD` + king packs |
 | `FURN-M-BED-TRACK-W` | ceiling, 107½" datum | x 9 9/16" | y 6¾" (SW corner) → 153½" (NW corner) | y 73–88", 88–103" (W1/W2 pier) | crosses `FS-S-WEST` trusses at 16" |
 
 The extra line is 6½" off the y=16" line and 9½" off y=0, so it keeps its own tie
@@ -56,8 +55,9 @@ this reason.
 | `FURN-S-STUDY2-SHADE-E` | `WIN-S-STUDY3` (east) | 27×48 | motorized |
 | `FURN-A-STUDY-SHADE-JUL-E` | `WIN-A-S-JUL-E` | 27×54 | motorized |
 | `FURN-S-STUDY-SHADE-BALCONY` | `D-S-BALCONY` | 66×96, outside mount at 90" AFF on `BK-S-S2-BALCONY-SHADE` | cordless |
+| `FURN-M-LIV-SHADE-PORCH` | `D-M-PORCH` | 66×96, outside mount at 84¾" AFF, under `EQ-M-HP2-LIVING`; brackets on a field nailer over the header | cordless |
 
-**The balcony door (2026-12-21).** Its leaves swing in, and a curtain on a track stands in their sweep.
+**The balcony and porch doors (2026-12-21).** Their leaves swing in, and a curtain on a track stands in their sweep.
 One shade over the casing does not: raise it past the 80" leaves and the door is free. A shade per leaf
 would have been two parts screwed to a fiberglass door. `WIN-A-S3` lost its shade: the window
 is now over the open study, out of reach.

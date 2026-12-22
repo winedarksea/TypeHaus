@@ -20,14 +20,16 @@ MAIN_WINDOW_COVERINGS = [
     Furniture(uid="BZJF36KH8Q", tag="FURN-M-LIV-TRACK-S", type_ref="FT-CURTAIN-TRACK-LIV-S", room="RM-M-LIVING",
               position=pt(inch(363.125), inch(9.5625)), rotation=deg(180),
               mount=Mount(kind=MountKind.CEILING, elevation=inch(0.5))),
-    # D-M-PORCH: wall run, rail top 88" AFF under EQ-M-HP2-LIVING, x 219 1/2"..291".
-    # The door swings out, so the split stacks sit either side of it.
-    Furniture(uid="WJTG6V6T09", tag="FURN-M-LIV-TRACK-PORCH", type_ref="FT-CURTAIN-TRACK-LIV-PORCH",
+    # D-M-PORCH (2026-12-21): the leaves swing in, so D-S-BALCONY's raised shade replaces the
+    # curtain track. Stack 84 3/4"-89 3/4" AFF: over the ~80 1/2" leaves, under
+    # EQ-M-HP2-LIVING's 90". Outside mount on the 11/16" casing face; its brackets land over
+    # the header (preferences.toml).
+    Furniture(uid="TXC7JQJME5", tag="FURN-M-LIV-SHADE-PORCH", type_ref="FT-CELLULAR-SHADE-6696-CORDLESS",
               room="RM-M-LIVING",
-              mount=Mount(kind=MountKind.WALL, elevation=inch(0.5)),
+              mount=Mount(kind=MountKind.WALL, elevation=inch(84.75)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-S2", face="left", distance_from_start=inch(39.25),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
+                  wall_ref="W-M-S2", face="left", distance_from_start=inch(40),
+                  normal_gap=inch(0.6875), rotation_offset=deg(-180)))),
     # Bedroom west, WIN-M-BED-W1/-W2: SW corner to NW corner.
     Furniture(uid="SR87WAPT5T", tag="FURN-M-BED-TRACK-W", type_ref="FT-CURTAIN-TRACK-BED-W", room="RM-M-BED",
               position=pt(inch(9.5625), inch(80.125)), rotation=deg(90),

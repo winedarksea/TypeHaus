@@ -88,14 +88,6 @@ def _track(tag: str, name: str, run: float, height: float, mount: Mount,
 # anchored mid-pier at x 352"; open, they stack 337-352" and 352-367".
 TRACK_LIV_S = _track("FT-CURTAIN-TRACK-LIV-S", 'Ceiling curtain track, living south, 124 1/4"',
                      124.25, 106.0625, _CEILING, ((58.25, 15), (73.25, 15)))
-# D-M-PORCH: wall run under EQ-M-HP2-LIVING (its bottom 90" AFF), rail top 88" AFF.
-# x 219 1/2" (C1 corner) to 291" (end-closing, 1" short of ED-M-PORCH-SW). A split pair.
-# Three wall fittings (<= 140 cm apart): the ends on BK-M-S2-ROD and the king packs at x 220"
-# and 290 3/4"; the middle over D-M-PORCH's header, which stands 1 1/4" behind the stud face,
-# so it takes a ripped 2x nailer on the header face (preferences.toml suppress).
-TRACK_LIV_PORCH = _track("FT-CURTAIN-TRACK-LIV-PORCH", 'Wall curtain track, porch door, 71 1/2"',
-                        71.5, 87.5, _WALL, ((0, 7), (64.5, 7)),
-                        fixings=(-35.5, 0, 35.25))
 # Bedroom west: SW corner to NW corner (y 6 3/4"-153 1/2"); panels anchored mid-pier at
 # y 88", stacked in the W1/W2 pier.
 TRACK_BED_W = _track("FT-CURTAIN-TRACK-BED-W", 'Ceiling curtain track, main bedroom west, 146 3/4"',
@@ -115,12 +107,12 @@ SHADE_2748_MOTOR = _shade("FT-CELLULAR-SHADE-2748-MOTOR", 27, 48, SMARTWINGS_CEL
 SHADE_2754_MOTOR = _shade("FT-CELLULAR-SHADE-2754-MOTOR", 27, 54, SMARTWINGS_CELLULAR_MOTORIZED)
 SHADE_3048_CORDLESS = _shade("FT-CELLULAR-SHADE-3048-CORDLESS", 30, 48,
                              SMARTWINGS_CELLULAR_CORDLESS)
-# D-S-BALCONY's: 66 x 96" down, over the casing; the envelope is the raised stack.
+# D-S-BALCONY's and D-M-PORCH's: 66 x 96" down, over the casing; the envelope is the raised stack.
 SHADE_6696_CORDLESS = _shade("FT-CELLULAR-SHADE-6696-CORDLESS", 66, 5,
                              SMARTWINGS_CELLULAR_CORDLESS).model_copy(update=dict(
     name='Cellular shade, cordless, 66 x 96" over a French pair, drawn raised',
     footprint=(inch(66), inch(3)),
-    source=f"{SMARTWINGS_CELLULAR_CORDLESS.name}, outside mount: screwed to BK-S-S2-BALCONY-SHADE. "
+    source=f"{SMARTWINGS_CELLULAR_CORDLESS.name}, outside mount over the casing. "
            "Raise it past the 80 in. leaves to use the door."))
 
 ROLLER_3048_MOTOR = _shade("FT-ROLLER-SHADE-3048-MOTOR", 30, 48,
@@ -130,7 +122,7 @@ ROLLER_2754_MOTOR = _shade("FT-ROLLER-SHADE-2754-MOTOR", 27, 54,
                            SMARTWINGS_ROLLER_MOTORIZED).model_copy(update=dict(
     name='Roller shade, motorized, 27 x 54" opening'))
 
-WINDOW_COVERING_TYPES = (TRACK_LIV_S, TRACK_LIV_PORCH, TRACK_BED_W,
+WINDOW_COVERING_TYPES = (TRACK_LIV_S, TRACK_BED_W,
                          SHADE_3048_MOTOR, SHADE_2748_MOTOR, SHADE_2754_MOTOR,
                          SHADE_3048_CORDLESS, SHADE_6696_CORDLESS,
                          ROLLER_3048_MOTOR, ROLLER_2754_MOTOR)

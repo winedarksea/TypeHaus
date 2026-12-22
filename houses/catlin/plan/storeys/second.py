@@ -677,9 +677,8 @@ OPENINGS = [
     # (Both halves of that sentence were undone later the same day — see the retype note
     # below and WIN-S-STUDY3's — and the row is level at 7'-0" now.)
     # BED1 lost 4" of depth in the 2026-08-15 node move (it had the margin to spare); BED3
-    # gained 4" (it has a second window, 14.2 sf). BED1 carries the -T twin because at
-    # y=13'-4" the glass fell inside 60" of the old winder. The spiral is ten feet away: tempering
-    # is no longer required here (R308.4.5), only not yet dropped from the order.
+    # gained 4" (it has a second window, 14.2 sf). BED1 carried the -T twin while the old
+    # winder stood within 60"; the spiral is ten feet away, so it is WT-2748 since 2026-12-21.
     #
     # ** 2026-08-27, BY DECISION: BED1/BED2 RETYPED WT-2754 -> WT-2748, 54" -> 48" TALL. **
     # This gives back exactly the height the 2026-08-25 note above bought R303.1 with, and
@@ -692,8 +691,8 @@ OPENINGS = [
     # here, not compliance itself. R310 egress is unaffected (9.00 sf > 5.7 net).
     # Head drops 7'-6" -> 7'-0"; width, sill, centres and the mirror about the house
     # centreline are unchanged (same 27" bearing RO), so nothing on the facade or in the
-    # framing moved. BED1 keeps the -T twin for R308.4.5's stair band.
-    Window(uid="CSX301AAAA", tag="WIN-S-BED1", host="W-S-E2", type_ref="WT-2748-T",
+    # framing moved.
+    Window(uid="CSX301AAAA", tag="WIN-S-BED1", host="W-S-E2", type_ref="WT-2748",
            position=from_node("N-S-E1", ft(3, 2.25)), sill_height=ft(3)),   # y 13'-4"
     Window(uid="CSX302AAAA", tag="WIN-S-BED2", host="W-S-E3", type_ref="WT-2748",
            position=from_node("N-S-E2", ft(3, 10.25)), sill_height=ft(3)),  # y 22'-8"

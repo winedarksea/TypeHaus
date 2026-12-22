@@ -1255,8 +1255,9 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
       storey's east row, `WIN-S-BED3` since 2026-11-16): bearing cap forced 30"→27"; 48" is
       a pure retype — the cheapest of the six. **WT-8448-FIX** (`WIN-M-DINING-E`) is three
       of these lites mulled into one RO (`WindowType.lites`), not a new width family.
-    - **WT-2754** (`WIN-S-BED1`/`BED2`): 27" cap, single-window bedrooms — 27x48 (9.00 sf)
-      fails BED2's 9.945 sf R303.1 requirement; 27x54 (10.125 sf) passes. Code necessity.
+    - **WT-2754** (`WIN-S-SUITE1`/`2`; `WIN-S-PLANT3` as `-HP`): 27" cap, 54" for the suite's
+      R310 escape. `WIN-S-BED1`/`BED2` went back to WT-2748 on 2026-08-27, by decision:
+      27x48 is short of R303.1's glazing and both rooms lean on Exception 1 (second.py).
     - **WT-2764→WT-2754** (`WIN-A-S-JUL-W`/`-E`, catalog-only, NONBEARING walls W-A-S2/S3):
       the only composition-choice exception and the only nonbearing one. Growing the pair
       closes the gap between the units to a 21" clear bearing pier (14" required) without

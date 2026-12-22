@@ -174,12 +174,10 @@ MAIN_BACKING = [
     # ** HOSTING SURFACED THESE, 2026-09-25. ** Until the wall-mounted bodies were hosted on
     # their faces, `advisory.wall_backing_present` could not square them onto a wall and
     # said UNKNOWN; hosted, it names the wall and there was nothing behind them.
-    WallBacking(uid="PE3FV6DGRM", tag="BK-M-S2-ROD", wall_ref="W-M-S2",
-                elevation=inch(82), height=inch(7.25), profile="2x8",
-                material_ref="spf", purpose="BALC curtain-track wall fittings (87 1/2 in. AFF)"),
     # Curtain-rod bands retired 2026-10-29 with the rods (spent uids: VXX1ME3YWS
     # BK-M-E1-ROD, DQYV0CA18A BK-M-C1-ROD, 016TC9913X BK-M-W4-ROD, 7T3GDF98A5 BK-M-S1-ROD,
-    # ETQ6V0Y07Z BK-M-S1-ROD-S2). The ceiling tracks fasten to joists.
+    # ETQ6V0Y07Z BK-M-S1-ROD-S2), and PE3FV6DGRM BK-M-S2-ROD with the porch track (2026-12-21).
+    # The ceiling tracks fasten to joists.
     WallBacking(uid="VBFFYKBZJW", tag="BK-M-CLN-RACK", wall_ref="W-M-CLN",
                 start=inch(4.75), length=inch(10.5),
                 elevation=inch(46), height=inch(7.25), profile="2x8",

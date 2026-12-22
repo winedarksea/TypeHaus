@@ -9741,3 +9741,13 @@ The owner kept the review and changed seven rooms. Rules updated in
 - **Cost:** about $1,000-2,400 less than the winder and nook, with the kit still an allowance.
 - **Open:** read the 12-tread kit's price and measure the finished ceiling at x=275" before ordering.
   `WIN-S-BED1` is no longer near a stair and could drop its tempered glass.
+
+## Porch door swings in; BED1 drops its tempered glass (2026-12-21, owner)
+
+- **`D-M-PORCH` swings IN**, as its ZAI inswing unit does; it was drawn outswing. An outswing pair
+  would need another unit and sill, leaving the three-door package and the 2026-11-17 sill detail.
+  R311.3 passes either way (1.5" below the threshold).
+- **Its curtain track is retired** (`FURN-M-LIV-TRACK-PORCH`, `BK-M-S2-ROD`): the stacks stood in the
+  leaves' sweep. It takes `D-S-BALCONY`'s raised cordless shade, 84 3/4"-89 3/4" AFF, between the
+  leaf tops and `EQ-M-HP2-LIVING`. The header nailer field item moves to the shade.
+- **`WIN-S-BED1` is WT-2748**, as BED2: no R308.4 location reaches it since the spiral.
