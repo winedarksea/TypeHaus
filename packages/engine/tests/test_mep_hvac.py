@@ -99,7 +99,7 @@ def test_perpendicular_run_through_open_web_is_legal_within_the_chord_opening(we
         routing=DuctRouting.JOIST_BAY, floor=west_floor, bearing_walls=[], spacing_m=0.4064,
     )
     assert conflicts == []
-    assert crossings
+    assert not crossings  # a web passage needs no fire block
 
     conflicts_deep, _, _ = duct_bay_occupancy(
         [(1.0, 0.0), (1.0, 3.0)], width_m=0.3048, depth_m=0.254,  # 10" deep, too deep

@@ -33,16 +33,17 @@ def test_hvac_plan_symbol_census(catlin_model):
     assert duct_polys
 
 
-def test_hvac_plan_marks_every_crossing_and_explains_fire_blocking_once(catlin_model):
+def test_hvac_plan_marks_bearing_wall_crossings_and_not_truss_webs(catlin_model):
     # The main ceiling's ducts lie in the second floor's trusses: they print on main (M1-108).
     scene = build_hvac_plan(catlin_model, "main")
     drawn_on = duct_storeys(catlin_model)
     crossed_ducts = [duct for duct in catlin_model.ducts
                      if drawn_on.get(duct.uid, duct.storey) == "main" and duct.crossings]
-    assert crossed_ducts
+    assert {duct.tag for duct in crossed_ducts} == {"DU-M-ERV-R-LIVING", "DU-M-ERV-R-KITCH"}
     assert sum("fire blocking" in note for note in scene.notes) == 1
     assert "every marked crossing" in scene.notes[0]
     for duct in crossed_ducts:
+        assert len(duct.crossings) == 1  # the centre bearing line, once
         for x, y in duct.crossings:
             center = (x / M_PER_IN, y / M_PER_IN)
             marks = [node for node in scene.nodes if isinstance(node, Polyline)

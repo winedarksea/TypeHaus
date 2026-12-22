@@ -395,7 +395,7 @@ def duct_bay_occupancy(path: list[tuple[float, float]], width_m: float, depth_m:
                  if window is not None and window.kind == "open_web" else None)
 
     conflicts: list[str] = []
-    crossings: list[tuple[float, float]] = []
+    crossings: list[tuple[float, float]] = []  # of a bearing wall; a web passage is not one
     # ** THE BREADTH IS THE MEMBER'S, NOT A CONSTANT. ** A hardcoded 1 1/2" (solid-sawn 2x)
     # applied to every floor whatever it is framed in undercounts a truss or I-joist: an
     # 11 7/8" floor truss has a 3 1/2" chord and an 11 7/8" I-joist a 2 1/2" flange, so on 16"
@@ -427,12 +427,7 @@ def duct_bay_occupancy(path: list[tuple[float, float]], width_m: float, depth_m:
             crossed = _crossed_lines(field_spans, pa, pb, aa, ab)
             if crossed and routing not in (DuctRouting.SOFFIT, DuctRouting.CHASE):
                 if opening_m is not None and depth_m <= opening_m + 1e-9:
-                    # Legal: the run passes through the truss webs, same as a
-                    # bearing-line crossing — a note, not a conflict.
-                    for jl in crossed:
-                        t = 0.0 if abs(pb - pa) < 1e-12 else (jl - pa) / (pb - pa)
-                        along_at = aa + t * (ab - aa)
-                        crossings.append((along_at, jl) if along_x else (jl, along_at))
+                    pass  # legal, and no fire block: the web is an opening already there
                 elif opening_m is not None:
                     conflicts.append(
                         f"segment {i} runs perpendicular/oblique across joist line(s) "
@@ -452,7 +447,12 @@ def duct_bay_occupancy(path: list[tuple[float, float]], width_m: float, depth_m:
             if min(aa, ab) - 1e-6 <= wc <= max(aa, ab) + 1e-6:
                 t = 0.0 if abs(ab - aa) < 1e-12 else (wc - aa) / (ab - aa)
                 perp_at = pa + t * (pb - pa)
-                crossings.append((wc, perp_at) if along_x else (perp_at, wc))
+                ends = (wy0, wy1) if along_x else (wx0, wx1)
+                if not min(ends) - 1e-6 <= perp_at <= max(ends) + 1e-6:
+                    continue  # past the end of the wall
+                point = (wc, perp_at) if along_x else (perp_at, wc)
+                if point not in crossings:  # two walls meeting end to end
+                    crossings.append(point)
     return conflicts, crossings, depth_ok
 
 

@@ -130,7 +130,7 @@ def _bay_occupancy(model: ResolvedModel, duct: DuctRun, storey_tag: str,
         system = model.plan.by_tag(seg_floor.tag)
         bearing_walls = [model.wall(tag)
                          for tag in getattr(system.joists, "bearing_refs", ())]
-        bearing_walls = [w for w in bearing_walls if w is not None]
+        bearing_walls = _bearing_lines(model, [w for w in bearing_walls if w is not None])
         spacing_m = (system.joists.spacing.meters if system.joists.spacing is not None
                      else _DEFAULT_SPACING_M)
         seg_conflicts, seg_crossings, seg_depth_ok = duct_bay_occupancy(
@@ -141,6 +141,20 @@ def _bay_occupancy(model: ResolvedModel, duct: DuctRun, storey_tag: str,
         crossings.extend(seg_crossings)
         depth_ok = depth_ok and seg_depth_ok
     return tuple(conflicts), tuple(crossings), depth_ok
+
+
+def _bearing_lines(model: ResolvedModel, named: list) -> list:
+    """The named walls and every wall continuing them: ``bearing_refs`` names one per line."""
+    out = {wall.tag: wall for wall in named}
+    for wall in named:
+        (x0, y0), (x1, y1) = wall.axis
+        length = math.hypot(x1 - x0, y1 - y0) or 1.0
+        for other in model.walls:
+            if other.storey == wall.storey and all(
+                    abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / length < 0.05
+                    for x, y in other.axis):
+                out[other.tag] = other
+    return list(out.values())
 
 
 def _emit_wrap(model: ResolvedModel, duct: DuctRun, storey_tag: str,
