@@ -343,6 +343,9 @@ export interface Wall {
   kind?: string;
   layers: Layer[];
   members: Member[];
+  // The wall's own layers carried past its plate over a roof truss (a gable triangle, a heel
+  // strip) → resolve/model_wall_skin.py. Optional only for hand-built test fixtures.
+  skin?: Member[];
 }
 
 export interface CasedDoorSpec {

@@ -20,8 +20,7 @@ for (const wall of model.walls.filter(wall => wall.storey === "attic" || wall.st
   buildWall(trades, wall, model.openings.filter(opening => opening.host === wall.tag), center,
     "nordic", palette, picks, selected, model.catalog?.materials);
 }
-buildRoof(group, roof, center, "nordic", palette, model.catalog, picks, selected,
-  undefined, undefined, trades);
+buildRoof(group, roof, center, "nordic", palette, model.catalog, picks, selected);
 scene.add(new THREE.HemisphereLight(0xffffff, 0xa9a39b, 2));
 const light = new THREE.DirectionalLight(0xffffff, 3);
 light.position.set(-12, 22, -9); scene.add(light);

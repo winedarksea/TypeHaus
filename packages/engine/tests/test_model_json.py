@@ -32,6 +32,7 @@ def catlin_provenance_payload():
 def _all_members(payload):
     for wall in payload["walls"]:
         yield from wall["members"]
+        yield from wall["skin"]
     for roof in payload["roofs"]:
         yield from roof["members"]
     for floor in payload["floors"]:
@@ -149,15 +150,15 @@ def test_skin_members_carry_a_material_and_lumber_does_not(catlin_payload):
     house_cap = [m for m in house["members"] if m["category"] == "ridge_cap"]
     assert house_cap and all(m["material"] == "metal-dark-exterior" for m in house_cap)
     garage = next(r for r in catlin_payload["roofs"] if r["tag"] == "RF-GARAGE")
-    # The garage's gable closure carries the GARAGE WALL's own metal, not the house's. The
+    # The garage wall's gable skin carries the GARAGE WALL's own metal, not the house's. The
     # catlin skin is four material tags in one `skin_family` (mechanically seamed house
     # roof, snap-lock house walls, 24 ga nail-strip garage roof, 7/8" corrugated garage
-    # walls), so what this asserts is the closure naming a real skin material rather than a
+    # walls), so what this asserts is the skin naming a real skin material rather than a
     # specific one — name the tag and this test breaks every time a gauge or profile
     # changes.
     # (A gable, W-G-N: a standard heel leaves the eave walls no heel band to close, #108.)
-    gable = [m for m in garage["members"]
-             if "W-G-N-closure-" in m["key"] and m["category"] == "cladding"]
+    wall = next(w for w in catlin_payload["walls"] if w["tag"] == "W-G-N")
+    gable = [m for m in wall["skin"] if m["category"] == "cladding"]
     assert gable and all(m["material"].startswith(("standing-seam", "corrugated"))
                           for m in gable)
     # The garage's cap is trim coil, not the roofing's own stock, and it is the SAME coil as

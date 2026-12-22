@@ -15,8 +15,7 @@ import type {
   Brace, Catalog, FinishPart, FootingBedding, Floor, Member, Paneling, Roof, Room, Solid,
   SoffitFraming, SolarPanel, Stair, Vec2,
 } from "../../model/types";
-import { layerTrades, memberTrades, primaryTrade, type VisibilityKey } from "../../model/tradeVisibility";
-import type { Trade } from "../../state/vocabulary";
+import { layerTrades, memberTrades, type VisibilityKey } from "../../model/tradeVisibility";
 import {
   authoredAppearance, finishBaseColor, floorSurface, materialColor, type MaterialAppearance,
   type ResolvedNordicPalette,
@@ -452,10 +451,8 @@ function bandAxis(outline: readonly Vec2[]): [Vec2, Vec2] {
   return best;
 }
 
-// One owner's skin bands, merged per trade set so the trade chips reach them. `skinLines`
-// reaches only here: a closure band is a wall's own panel carried up past the top plate, and
-// it takes its module phase from the facade the wall was laid out on so the ribs cross the
-// joint unbroken.
+// A roof's skin bands, merged per trade set so the trade chips reach them. `skinLines` phases
+// a band standing on a facade to that facade's module.
 function buildSkinByTrade(group: THREE.Group, members: Member[], ownerUid: string,
   center: PlanCenter, mode: "nordic" | "schematic", palette: ResolvedNordicPalette,
   catalog: Catalog | undefined, skinLines?: readonly SkinLine[]) {
@@ -480,7 +477,7 @@ function buildSkinByTrade(group: THREE.Group, members: Member[], ownerUid: strin
 export function buildRoof(parent: THREE.Group, roof: Roof, center: PlanCenter,
   mode: "nordic" | "schematic", palette: ResolvedNordicPalette, catalog: Catalog | undefined,
   picks: THREE.Mesh[], byUid: Map<string, THREE.Material[]>, framingGroup?: THREE.Group,
-  skinLines?: readonly SkinLine[], tradeGroups?: Record<Trade, THREE.Group>) {
+  skinLines?: readonly SkinLine[]) {
   const firstChildIndex = parent.children.length;
   const triangles = roofPlaneTriangles(roof);
   const offsetAt = roofOffsetter(triangles);
@@ -584,35 +581,10 @@ export function buildRoof(parent: THREE.Group, roof: Roof, center: PlanCenter,
   // sticks go to the framing group so rafters, trusses and gable studs sit under the framing
   // toggle with the rest of the building's framing. Both still select as the roof. The skin is
   // merged per layer group so the assembly-layer toggles reach it too.
-  //
-  // The closure bands are the exception, and they are why `owner` is asked at all: the roof
-  // resolves them (only the roof planes say how high each layer climbs) but they are the
-  // *wall's* own layer stack carried past the top plate, and they carry the wall's uid. They
-  // build into `wallsGroup` under that uid, so the walls toggle takes them and a click lands on
-  // the wall. Filing them by container instead put a gable end's whole raking face — five
-  // layers, ten feet of wall, not a 12" eave strip — behind the roof toggle. Each band files
-  // under the container of its own trade (a cladding closure with the siding).
   const skin = roof.members.filter((m) => !isRoofFramingMember(m));
   const framing = roof.members.filter(isRoofFramingMember);
-  const owned = skin.filter((m) => !m.parent_uid || m.parent_uid === roof.uid);
-  const foreign = skin.filter((m) => m.parent_uid && m.parent_uid !== roof.uid);
-  buildSkinByTrade(parent, owned, roof.uid, center, mode, palette, catalog, skinLines);
+  buildSkinByTrade(parent, skin, roof.uid, center, mode, palette, catalog, skinLines);
   registerSelectable(parent, firstChildIndex, roof.uid, "roof", picks, byUid);
-  if (tradeGroups && foreign.length) {
-    for (const owner of [...new Set(foreign.map((m) => m.parent_uid as string))].sort()) {
-      const bands = foreign.filter((m) => m.parent_uid === owner);
-      const byContainer = new Map<THREE.Group, Member[]>();
-      for (const band of bands) {
-        const container = tradeGroups[primaryTrade(memberTrades(band))];
-        byContainer.set(container, [...(byContainer.get(container) ?? []), band]);
-      }
-      for (const [container, members] of byContainer) {
-        const ownerFirstIndex = container.children.length;
-        buildSkinByTrade(container, members, owner, center, mode, palette, catalog, skinLines);
-        registerSelectable(container, ownerFirstIndex, owner, "wall", picks, byUid);
-      }
-    }
-  }
   if (framingGroup && framing.length) {
     const framingFirstIndex = framingGroup.children.length;
     buildMembers(framingGroup, framing, center, mode, palette, roof.uid, catalog?.materials);

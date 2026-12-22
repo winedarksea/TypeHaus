@@ -31,6 +31,7 @@ from typehaus.resolve.geometry_millwork import (
 )
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.resolve.roof_intersection import deck_walls
 from typehaus.resolve.slab_fall import solid_mesh
 from typehaus.server.model_json_mesh import mesh_json
@@ -123,9 +124,8 @@ def wall_graph_json(
                 # (resolve/platform.extend_walls_to_foundation). The viewer measures
                 # every sill from this, not from z0_m — mirrors ResolvedWall.base_ref_z_m.
                 "plate_base_z_m": w.plate_base_z_m,
-                # The mirror at the top: where the double top plate stops when the wall
-                # body grew up through the joist band (extend_walls_to_platform). The band
-                # between this and z1_m is rim board and joists, not wall.
+                # The mirror at the top (extend_walls_to_platform): the band between the
+                # double top plate and z1_m is rim board and joists, not wall.
                 "plate_top_z_m": w.plate_top_z_m,
                 # The facade datum this wall subdivides against, as an axis the viewer can
                 # project onto: [origin, origin + direction] of its layout line. The standing
@@ -143,6 +143,7 @@ def wall_graph_json(
                               for c in w.head_caps],
                 "layers": [_layer_json(ly, _wall_scope(w), w) for ly in w.layers],
                 "members": [_member_json(m) for m in w.members],
+                "skin": [_member_json(skin.member) for skin in skin_of(model, w)],
                 # Every trade the body layers belong to (→ resolve/geometry_build).
                 "trades": list(wall_trades(w)),
             }

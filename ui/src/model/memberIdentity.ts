@@ -70,23 +70,6 @@ function ownerPools(model: Model): [MemberOwnerKind, (Wall | Roof | Floor | Stai
   ];
 }
 
-/** A member another element resolved but this one owns (`Member.parent_uid`).
- *
- *  A wall->roof closure band is serialized in the roof's member list — the roof is what knows
- *  how high each layer climbs — but it is the wall's own skin carried past the top plate, and
- *  it is drawn, toggled and picked as that wall's. So its uid names the wall, whose own member
- *  list has never heard of the key, and the direct lookup below cannot find it. */
-function adoptedMember(model: Model, ownerUid: string, memberKey: string): Member | undefined {
-  for (const [, pool] of ownerPools(model)) {
-    for (const candidate of pool) {
-      const member = candidate.members.find(
-        (one) => one.key === memberKey && one.parent_uid === ownerUid);
-      if (member) return member;
-    }
-  }
-  return undefined;
-}
-
 /** A bar read as a framed member, so centroid, locate and search code need no special case. */
 export function rebarAsMember(bar: RebarBar): Member {
   return {
@@ -129,8 +112,8 @@ export function locateMember(
       return { member: grouped[0], group: grouped, ownerKind: ownerKind as MemberOwnerKind,
                ownerUid: owner.uid, ownerTag: owner.tag, storey: owner.storey };
     }
-    const member = owner.members.find((candidate) => candidate.key === parsed.memberKey)
-      ?? adoptedMember(model, parsed.ownerUid, parsed.memberKey);
+    const named = (candidate: Member) => candidate.key === parsed.memberKey;
+    const member = owner.members.find(named) ?? (owner as Wall).skin?.find(named);
     if (!member) return null;
     // The braces pool holds both kinds; the record itself says which.
     const kind: MemberOwnerKind = ownerKind === "brace"

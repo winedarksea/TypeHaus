@@ -57,14 +57,11 @@ export function categoryColor(category: string): number {
 }
 
 // A roof carries two kinds of member: sticks (rafters, truss chords/webs, gable studs,
-// outlookers, barge rafters, the fascia nailed to the rafter tails) and skin (the wall->roof
-// closure bands, the derived soffit, the roof-edge cladding). The sticks belong under the
+// outlookers, barge rafters, the fascia nailed to the rafter tails) and skin (the
+// derived soffit, the roof-edge cladding). The sticks belong under the
 // framing toggle with every other stick in the building; the skin belongs with the roof shell
 // it finishes. Fascia counts as framing (a nailer on the rafter tails). Mirrors ROOF_SKIN_CATEGORIES in emit/gltf/members.py — keep
 // the two in step.
-//
-// This says *what* a member is, never *whose*: a closure band is skin here but its owner is
-// `Member.parent_uid` (builders/structure.ts routes on it).
 const ROOF_SKIN_CATEGORIES = new Set([
   "sheathing", "membrane", "insulation", "furring", "cladding", "airgap", "air_gap",
   "lining", "finish", "soffit", "gutter", "ridge_cap", "corner_trim", "drip_edge",

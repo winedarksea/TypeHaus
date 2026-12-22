@@ -138,7 +138,7 @@ export function sceneStages(options: PopulateSceneOptions): SceneStage[] {
     { name: "roofs", shell: true, items: each(model.roofs, (roof) => {
       const trades = roofTrades(roof);
       build(trades, roof.storey, () => buildRoof(container(trades), roof, center, mode, palette,
-        model.catalog, registry.picks, registry.byUid, tradeGroups.framing, skinLines, tradeGroups));
+        model.catalog, registry.picks, registry.byUid, tradeGroups.framing, skinLines));
     }) },
     { name: "openings", shell: false, items: each(model.openings, (opening) => {
       const wall = walls.get(opening.host);
