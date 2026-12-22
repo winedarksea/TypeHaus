@@ -17,6 +17,7 @@ from typehaus.emit.draw.annotation_layout_detail import layout_detail
 from typehaus.emit.draw.detail_columns import (
     Callout,
     centre,
+    column_height_in,
     column_nodes,
     column_width_in,
     lies,
@@ -202,7 +203,7 @@ def _walls(items: list[Callout]) -> list[list[Callout]]:
 def _clear_spot(group: list[Callout], side: int, window, solid, per: float):
     """``(x, low, high, line width)`` of a clear block of paper beside the group's wall."""
     width = column_width_in(group, _COLUMN_IN)
-    tall = sum(12.5 / 72.0 * max(1, round(len(i.text) / 30.0 + 0.5)) + 0.09 for i in group) * per
+    tall = column_height_in(group, width) * per
     shapes = [i.shape.bounds for i in group if i.shape is not None]
     edge = max(b[2] for b in shapes) if side > 0 else min(b[0] for b in shapes)
     x = edge + side * 0.45 * per

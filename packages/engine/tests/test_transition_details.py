@@ -340,7 +340,7 @@ def test_authored_sauna_detail_draws_room_scale_vocabulary(catlin_model):
     assert "detail-component:thermal-break" in tags
     # Room-scale vocabulary.
     assert "detail-component:sauna-bench" in tags, "independent bench platforms expected"
-    assert "detail-component:sauna-heater" not in tags, "heater does not cross this cut"
+    assert "detail-component:sauna-heater" in tags, "heater beyond the cut, dashed"
     assert "detail-component:sauna-floor-slope" in tags, "floor slope to drain expected"
     assert "detail-component:sauna-drop-ceiling" in tags, "hung drop ceiling expected"
     # Everything stays polyline/hatch geometry, never a bare Symbol.

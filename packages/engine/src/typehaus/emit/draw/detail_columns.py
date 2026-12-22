@@ -174,7 +174,10 @@ def _balance(rows: list[_Row], drawing, outer, window, width_in, scale, per_pt) 
             crowded = len(here) - len(there) > _LOPSIDED and free
             if not here or (need <= room and not crowded):
                 break
-            nearest = min(free if crowded else here, key=lambda r: abs(centre(r.item)[0] - middle))
+            loose = free if crowded else [r for r in here if not r.item.side]
+            if not loose:
+                break
+            nearest = min(loose, key=lambda r: abs(centre(r.item)[0] - middle))
             if sum(r.height + gap for r in there) + nearest.height > min(room, need):
                 break
             moved = _row(nearest.item, -side, drawing, width_in, scale)
@@ -247,3 +250,10 @@ def column_width_in(callouts: Sequence[Callout], limit_in: float) -> float:
     """The paper the widest wrapped line takes, no more than ``limit_in``."""
     return max((text_width(line, LABEL, LABEL_PT) for item in callouts if item.text
                 for line in wrap_text(item.text, limit_in, LABEL, LABEL_PT)), default=0.0)
+
+
+def column_height_in(callouts: Sequence[Callout], width_in: float) -> float:
+    """The paper one column of these takes, lines wrapped to ``width_in``."""
+    return sum((2.0 * PRINT_RADIUS_IN if item.key else
+                len(wrap_text(item.text, width_in, LABEL, LABEL_PT)) * _LINE_PT / 72.0)
+               + _GAP_PT / 72.0 for item in callouts)
