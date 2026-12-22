@@ -7,11 +7,13 @@ import pytest
 from typehaus.emit.draw.site_metrics import (
     ZONING_LIMITS,
     building_coverage_ft2,
+    buildings,
     coverage_table,
     impervious_ft2,
     lot_area_ft2,
     lot_line_dimensions,
     paving_ft2,
+    total_impervious_ft2,
 )
 from typehaus.model.site import ImperviousSurface
 from typehaus.quantities import ft, pt
@@ -35,15 +37,23 @@ def test_a_ring_with_no_vertices_has_no_area_rather_than_zero(catlin_plan) -> No
     assert lot_area_ft2(_site(catlin_plan, parcel=())) is None
 
 
-def test_building_coverage_is_the_footprint_the_site_plan_draws(catlin_model_ro) -> None:
-    """Same polygon as ``siteplan._primary_footprint`` — the sheet cannot show one area and
-    the table another."""
-    from typehaus.emit.draw.siteplan import _primary_footprint
+def test_coverage_counts_every_building_on_the_lot(catlin_model_ro) -> None:
+    """36 x 36 house, 24 x 24 garage, and the canopy that stands on its own posts."""
+    found = {item.label: round(item.area_ft2) for item in buildings(catlin_model_ro)}
+    assert found == {"HOUSE": 1296, "DETACHED GARAGE": 576, "OPEN-SIDED ROOF": 160}
+    assert building_coverage_ft2(catlin_model_ro) == pytest.approx(2032, abs=1)
 
-    footprint = _primary_footprint(catlin_model_ro)
-    assert footprint is not None
-    assert building_coverage_ft2(catlin_model_ro) == pytest.approx(
-        footprint.area * 10.763910416709722)
+
+def test_total_impervious_counts_overlaps_once(catlin_model_ro) -> None:
+    """The canopy stands over paving the table also lists by kind."""
+    site = catlin_model_ro.plan.project.site
+    total = total_impervious_ft2(catlin_model_ro, site)
+    listed = [float(row[1].split(" SF")[0].replace(",", ""))
+              for row in coverage_table(catlin_model_ro, site)
+              if row[0] in ("BUILDING COVERAGE", "WALKS", "EXTERIOR STAIRS", "DRIVEWAY",
+                            "EQUIPMENT PADS", "OTHER EXTERIOR CONCRETE")]
+    assert len(listed) == 6
+    assert max(listed) < total < sum(listed)
 
 
 def test_impervious_groups_on_kind_not_on_label(catlin_plan) -> None:

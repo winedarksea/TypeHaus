@@ -485,7 +485,7 @@ SITE = Site(
                      pt(ft(31, 7), ft(0, -10)), pt(ft(28), ft(0, -10))),
             near_elevation=ft(-2, -8),
             far_elevation=ft(-2, -8.75),
-            kind="pad",
+            kind="equipment_pad",
         ),
         # SL-M-HP3PAD, the north-side equipment pad under EQ-M-HP3-OD (params/hp3_pad.py),
         # x -0'-3"..3'-1" by y 37'-2 1/4"..39'-3" — 6.9 sf.
@@ -511,7 +511,7 @@ SITE = Site(
                      pt(ft(3, 1), ft(39, 2.5)), pt(ft(0, -3), ft(39, 2.5))),
             near_elevation=ft(-2, -8),
             far_elevation=ft(-2, -9),
-            kind="pad",
+            kind="equipment_pad",
         ),
         # ** THE PASSAGE FLOOR, NEW 2026-09-10 — AND IT IS A PAVED SURFACE ON PURPOSE. **
         # The house's north foundation and the garage's south foundation face each other
@@ -573,7 +573,7 @@ SITE = Site(
                      pt(ft(28, 4.375), ft(39, 3.5)), pt(ft(24, 7.875), ft(39, 3.5))),
             near_elevation=ft(-2, -8),
             far_elevation=ft(-2, -8.75),
-            kind="pad",
+            kind="equipment_pad",
         ),
         # SL-SG-STAIRPAD, x 27'-6"..36'-7 7/8" by y -9'-0"..-5'-3" — 34.4 sf, the flight, its
         # bottom landing, and the walk's south end into leg D. It is 4'-6 3/4" clear of the house (W-B-BRICK),

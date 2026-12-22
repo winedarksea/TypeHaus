@@ -1,6 +1,6 @@
 """Site-plan drawing IR derived from the shared project coordinate frame (→ 20).
 
-Real C-101: a GeoJSON survey contour basemap under the parcel ring, setback lines +
+Real C-101: a contour basemap under the parcel ring, setback lines +
 dimensions, utility runs, spot elevations, downhill drainage arrows, and foundation
 grade-away callouts (R401.3), layered on top of the footprint/footing content
 (→ Permit-ready plan set Phase 4).
@@ -17,7 +17,7 @@ import math
 
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.grounding_plan import emit_site as emit_site_grounding
-from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.plan_window_wells import emit_site_window_wells
 from typehaus.emit.draw.scene import (
     Polyline,
@@ -29,12 +29,11 @@ from typehaus.emit.draw.schedule_block import BlockMetrics
 from typehaus.emit.draw.siteplan_annotate import emit_site_annotations
 from typehaus.emit.draw.siteplan_labels import add_point_label
 from typehaus.emit.draw.siteplan_planting import emit_site_planting
-from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT
+from typehaus.emit.draw.siteplan_topo import emit_contours, emit_spot_elevations
+from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.resolve.assembly_material import is_flatwork
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import in_slab_family
-
-_DRAINAGE_RADIUS_FT = 40.0
 
 
 def build_site_plan(model: ResolvedModel, metrics: BlockMetrics | None = None) -> Scene:
@@ -46,7 +45,7 @@ def build_site_plan(model: ResolvedModel, metrics: BlockMetrics | None = None) -
     """
     builder = SceneBuilder(name="site-plan", units="in")
     site = model.plan.project.site
-    _emit_contours(builder, site)  # survey topo basemap, drawn under everything else
+    emit_contours(builder, site)  # drawn under everything else
     _emit_roofs_or_wall_footprints(builder, model)
     _emit_foundation_and_post_supports(builder, model)
     emit_site_window_wells(builder, model)
@@ -55,26 +54,10 @@ def build_site_plan(model: ResolvedModel, metrics: BlockMetrics | None = None) -
     emit_site_planting(builder, model)
     emit_site_annotations(builder, model, site, metrics)
     _emit_utilities(builder, site, model)
-    _emit_spot_elevations_and_drainage(builder, site)
+    emit_spot_elevations(builder, site)
     _emit_foundation_grading(builder, model, site)
     _emit_impervious_grading(builder, model, site)
     return builder.build()
-
-
-def _emit_contours(builder: SceneBuilder, site) -> None:
-    """Draw the GeoJSON survey contours as the site basemap, each labeled with its grade."""
-    for contour_index, contour in enumerate(getattr(site, "contours", ())):
-        pts = [p.xy_m for p in contour.points]
-        if len(pts) < 2:
-            continue
-        builder.add(Polyline(points=tuple(_in(p) for p in pts), layer="C-TOPO-MINR",
-                             lineweight=REFERENCE, linetype="CONTINUOUS"))
-        elevation_ft = contour.elevation.meters * 3.280839895
-        add_point_label(builder, key=f"contour-{contour_index}",
-                        text=f"{elevation_ft:+.1f}'", target=_in(pts[0]),
-                        layer="C-TOPO-MINR", height_pt=DIM_TEXT_PT, priority=20,
-                        preferred_direction=(-1.0, 0.0), leader=False,
-                        avoid_obstacles=False)
 
 
 def _emit_foundation_grading(builder: SceneBuilder, model: ResolvedModel, site) -> None:
@@ -95,6 +78,8 @@ def _emit_foundation_grading(builder: SceneBuilder, model: ResolvedModel, site) 
     grade_m = site.grade.meters
     band_m = 10.0 * 0.3048
     for spot_index, spot in enumerate(site.spot_elevations):
+        if spot.kind != "grade":
+            continue
         point = Point(spot.position.xy_m)
         if footprint.covers(point):
             continue
@@ -271,31 +256,6 @@ def _emit_utilities(builder: SceneBuilder, site, model: ResolvedModel) -> None:
         add_point_label(builder, key=f"utility-{utility_index}-{line.kind.value}",
                         text=line.kind.value.upper(), target=_in(entry), layer=layer,
                         height_pt=TEXT_PT, priority=75)
-
-
-def _emit_spot_elevations_and_drainage(builder: SceneBuilder, site) -> None:
-    spots = [(spot.position.xy_m, spot.elevation.meters) for spot in site.spot_elevations]
-    for spot_index, ((x, y), elevation_m) in enumerate(spots):
-        builder.add(Symbol(name="spot-elev", insert=_in((x, y)), layer="A-SITE-ANNO"))
-        elevation_ft = elevation_m * 3.280839895
-        sign = "+" if elevation_ft >= 0 else "-"
-        add_point_label(builder, key=f"spot-elevation-{spot_index}",
-                        text=f"EL. {sign}{abs(elevation_ft):.1f}'", target=_in((x, y)),
-                        layer="A-SITE-ANNO", height_pt=DIM_TEXT_PT, priority=65)
-    radius_m = _DRAINAGE_RADIUS_FT * 0.3048
-    for (x, y), elevation_m in spots:
-        candidates = [
-            ((ox, oy), oe) for (ox, oy), oe in spots
-            if oe < elevation_m - 1e-6 and math.hypot(ox - x, oy - y) <= radius_m
-        ]
-        if not candidates:
-            continue
-        (dx, dy), _ = min(candidates, key=lambda item: math.hypot(item[0][0] - x, item[0][1] - y))
-        builder.add(Polyline(points=(_in((x, y)), _in((dx, dy))), layer="C-TOPO-ARRW",
-                             lineweight=LIGHT))
-        builder.add(Symbol(name="span-arrow", insert=_in(((x + dx) / 2, (y + dy) / 2)),
-                           rotation=math.degrees(math.atan2(dy - y, dx - x)), scale=12.0,
-                           layer="C-TOPO-ARRW"))
 
 
 def _label(builder: SceneBuilder, key: str, tag: str,

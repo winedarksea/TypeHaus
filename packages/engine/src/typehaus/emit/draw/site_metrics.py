@@ -49,6 +49,13 @@ MAX_FRONT_DRIVEWAY_WIDTH_FT = 12.0
 # Paving that counts against the driveway/parking cap, as opposed to total impervious area.
 _PAVING_KINDS = ("driveway", "pad")
 
+_KIND_LABELS = {"walk": "WALKS", "patio": "PATIOS", "driveway": "DRIVEWAY",
+                "pad": "PARKING PADS", "equipment_pad": "EQUIPMENT PADS",
+                "stair": "EXTERIOR STAIRS", "other": "OTHER PAVED SURFACES"}
+
+# Walls of adjoining structures standing this close read as one building.
+_ABUT_M = 0.3
+
 
 def _ring_area_ft2(points: tuple[Point2D, ...]) -> float:
     """Shoelace area of a plan ring, in square feet. Sign-free — a ring is a ring."""
@@ -69,21 +76,61 @@ def lot_area_ft2(site: Site) -> float | None:
     return _ring_area_ft2(site.parcel)
 
 
+OPEN_ROOF = "OPEN-SIDED ROOF"
+
+
+@dataclass(frozen=True)
+class Building:
+    """One roofed structure on the lot, as the zoning table lists it."""
+
+    label: str
+    footprint: object  # shapely polygon, metres
+
+    @property
+    def area_ft2(self) -> float:
+        return float(self.footprint.area) * SF_PER_M2  # type: ignore[attr-defined]
+
+
+def buildings(model: ResolvedModel) -> list[Building]:
+    """Every roofed structure, largest first: walled ones by their walls' outline over all
+    storeys, then an open roof on posts by its roof."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import polygonize
+
+    from typehaus.resolve.overlay import union_all
+
+    roofs = [Polygon(roof.footprint) for roof in model.roofs if len(roof.footprint) >= 3]
+    loops = []
+    for storey in {wall.storey for wall in model.walls}:
+        lines = [LineString(wall.axis) for wall in model.walls if wall.storey == storey]
+        loops += list(polygonize(union_all(lines)))
+    # The gap where an attached garage's wall stands off the house's is inside the building.
+    merged = union_all([loop.buffer(_ABUT_M, join_style=2) for loop in loops]).buffer(
+        -_ABUT_M, join_style=2) if loops else Polygon()
+    parts = [p for p in getattr(merged, "geoms", (merged,)) if not p.is_empty]
+    walled = sorted((p for p in parts if sum(r.intersection(p).area for r in roofs)
+                     >= p.area / 2.0), key=lambda p: -p.area)
+    garages = [Polygon(room.axis_face).representative_point() for room in model.rooms
+               if room.occupancy == "garage" and len(room.axis_face) >= 3]
+    out = []
+    for index, part in enumerate(walled):
+        garage = any(part.covers(point) for point in garages)
+        out.append(Building(
+            ("HOUSE AND ATTACHED GARAGE" if garage else "HOUSE") if index == 0
+            else "DETACHED GARAGE" if garage else "ACCESSORY BUILDING", part))
+    out += [Building(OPEN_ROOF, roof) for roof in roofs
+            if not any(roof.intersection(p).area > roof.area / 2.0 for p in walled)]
+    return out
+
+
 def building_coverage_ft2(model: ResolvedModel) -> float | None:
-    """Footprint area of the primary building, in square feet.
+    """Footprint area of every building on the lot, square feet.
 
-    Reuses the site plan's own ``_primary_footprint`` (largest foundation-wall enclosure)
-    so the number in the coverage table is the area of the polygon the sheet draws. A house
-    with no foundation walls resolved reports ``None`` rather than zero: "no coverage" and
-    "coverage not derivable" are different answers and only one of them is a compliance
-    statement.
+    ``None`` rather than zero where no footprint closes: "no coverage" and "not derivable"
+    are different answers and only one of them is a compliance statement.
     """
-    from typehaus.emit.draw.siteplan import _primary_footprint
-
-    footprint = _primary_footprint(model)
-    if footprint is None:
-        return None
-    return float(footprint.area) * SF_PER_M2
+    found = buildings(model)
+    return sum(building.area_ft2 for building in found) if found else None
 
 
 def impervious_ft2(site: Site) -> dict[str, float]:
@@ -95,6 +142,34 @@ def impervious_ft2(site: Site) -> dict[str, float]:
             continue
         out[surface.kind] = out.get(surface.kind, 0.0) + area
     return out
+
+
+def _exterior_pours(model: ResolvedModel, site: Site) -> object:
+    """Slabs on the ground outside every building that no ``ImperviousSurface`` covers."""
+    from shapely.geometry import Polygon
+
+    from typehaus.resolve.overlay import difference, union_all
+    from typehaus.resolve.solid_categories import is_pour_slab
+
+    pours = [difference(Polygon(solid.outline),
+                        union_all([Polygon(ring) for ring in solid.voids]))
+             for solid in model.solids
+             if is_pour_slab(solid.category) and len(solid.outline) >= 3]
+    counted = [b.footprint for b in buildings(model) if b.label != OPEN_ROOF]
+    counted += [Polygon([p.xy_m for p in s.outline]) for s in site.impervious_surfaces]
+    return difference(union_all(pours), union_all(counted))
+
+
+def total_impervious_ft2(model: ResolvedModel, site: Site) -> float:
+    """Ground covered by roofs, paving and exterior concrete, each square foot once."""
+    from shapely.geometry import Polygon
+
+    from typehaus.resolve.overlay import union_all
+
+    shapes = [building.footprint for building in buildings(model)]
+    shapes += [Polygon([p.xy_m for p in s.outline]) for s in site.impervious_surfaces]
+    shapes.append(_exterior_pours(model, site))
+    return float(union_all(shapes).area) * SF_PER_M2
 
 
 def paving_ft2(site: Site) -> float:
@@ -121,7 +196,9 @@ def coverage_table(model: ResolvedModel, site: Site, *,
         return rows
     rows.append(("LOT AREA", f"{lot:,.0f} SF", ""))
 
-    building = building_coverage_ft2(model)
+    found = buildings(model)
+    rows.extend((item.label, f"{item.area_ft2:,.0f} SF", "") for item in found)
+    building = sum(item.area_ft2 for item in found) if found else None
     if building is not None:
         pct = building / lot * 100.0
         allowed = f"{limits.max_lot_coverage_pct:.0f}% MAX" if limits else ""
@@ -129,7 +206,11 @@ def coverage_table(model: ResolvedModel, site: Site, *,
 
     by_kind = impervious_ft2(site)
     for kind in sorted(by_kind):
-        rows.append((f"{kind.upper()} AREA", f"{by_kind[kind]:,.0f} SF", ""))
+        rows.append((_KIND_LABELS.get(kind, kind.upper().replace("_", " ")),
+                     f"{by_kind[kind]:,.0f} SF", ""))
+    other = float(_exterior_pours(model, site).area) * SF_PER_M2  # type: ignore[attr-defined]
+    if other >= 1.0:
+        rows.append(("OTHER EXTERIOR CONCRETE", f"{other:,.0f} SF", ""))
 
     paving = paving_ft2(site)
     if paving > 0.0:
@@ -138,10 +219,10 @@ def coverage_table(model: ResolvedModel, site: Site, *,
                      f"({paving / lot * 100.0:.1f}%)",
                      f"{cap:,.0f} SF MAX (LESSER OF 15% / 1,000 SF)"))
 
-    total_impervious = (building or 0.0) + sum(by_kind.values())
-    if by_kind or building is not None:
+    total_impervious = total_impervious_ft2(model, site)
+    if total_impervious > 0.0:
         rows.append(("TOTAL IMPERVIOUS", f"{total_impervious:,.0f} SF "
-                     f"({total_impervious / lot * 100.0:.1f}%)", ""))
+                     f"({total_impervious / lot * 100.0:.1f}%)", "OVERLAPS COUNTED ONCE"))
     if limits:
         rows.append(("BUILDING HEIGHT", "SEE ELEVATIONS", f"{limits.max_height_ft:.0f}' MAX"))
     return rows
