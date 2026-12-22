@@ -50,6 +50,7 @@ _KEY_IN = (1.75, STRIP_IN - 0.16)
 _NORTH_IN = 0.79                      #: the arrow with its air
 _ISSUE_IN, _DATE_IN, _SCALE_IN = 2.65, 1.75, 2.55
 _BAR_IN = 2.3
+_FIGURE_IN = 0.15                      #: half the bar's end figure
 _LEAD = 1.28 / 72.0
 _OUTLINE = 3.0                        #: of a drawing's width and height, its shape in lines
 
@@ -101,7 +102,8 @@ def draw_strip(fig, model, strip: Strip, size: Size, home: str = "") -> None:
     _lines(ax, x, top - 0.09, wide, ((HEADING, strip.at), (BODY, strip.also)))
     _dates(ax, *cell(_DATE_IN), top)
     _issue(ax, *cell(_ISSUE_IN), top)
-    _scale(ax, *cell(_SCALE_IN), top, strip)
+    bar = bar_length(strip.bar_scale, _BAR_IN / strip.bar_scale) if strip.bar_scale else 0.0
+    _scale(ax, *cell(max(_SCALE_IN, bar + 2 * (_PAD_IN + _FIGURE_IN))), top, strip)
     if strip.key is not None or strip.north:
         wide = (_KEY_IN[0] if strip.key else 0.0) + (_NORTH_IN if strip.north else 0.0)
         x, _m = cell(wide + 0.1)
@@ -159,9 +161,7 @@ def _scale(ax, x: float, measure: float, top: float, strip: Strip) -> None:
     ax.text(x, top - 0.09, said, va="top", **text_kw(HEADING))
     y = top - 0.31
     if strip.bar_scale is not None:
-        budget = min(_BAR_IN, measure) / strip.bar_scale
-        inset = (measure - bar_length(strip.bar_scale, budget)) / 2.0
-        scale_bar(ax, x + min(inset, 0.06), y - 0.10, strip.bar_scale, budget)
+        scale_bar(ax, x + 0.06, y - 0.10, strip.bar_scale, _BAR_IN / strip.bar_scale)
         y -= 0.34
     _lines(ax, x, y, measure, ((BODY_FLOOR, strip.scale_note),))
 

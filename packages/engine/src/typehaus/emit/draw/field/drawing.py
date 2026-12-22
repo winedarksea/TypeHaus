@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 
@@ -36,6 +36,7 @@ from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, feet_inch
 from typehaus.emit.draw.view_caption import Caption
 
 _AIR_IN = 0.05     #: round the ink, for the pen
+_RUN_IN = 0.12     #: of a letter's height, that two lines may share
 _WEIGHTS = {ROOM_NAME: 6.0, MARK: 3.0, LABEL: 1.0}
 
 
@@ -99,17 +100,27 @@ class Drawing:
     def size(self) -> tuple[float, float]:
         return self.ink[2] - self.ink[0], self.ink[3] - self.ink[1]
 
-    def empty(self, rect: Rect) -> bool:
-        """Whether nothing is drawn in ``rect``, true to the lines, not their boxes."""
+    def empty(self, rect: Rect, but: Sequence[Rect] = ()) -> bool:
+        """Whether nothing is drawn in ``rect`` outside ``but``, true to the lines, not their
+        boxes."""
         from shapely import box
 
         from typehaus.emit.draw.stamp_clear import _shapes
 
         inner = (rect[0] + _AIR_IN, rect[1] + _AIR_IN, rect[2] - _AIR_IN, rect[3] - _AIR_IN)
         area = box(*inner)
+        for other in but:
+            area = area.difference(box(*other))
         near = {i for i, bounds in self.inked if overlaps(bounds, inner)}
         return not any(shape.intersects(area) for i in near
                        for shape in _shapes(self.scene.nodes[i], self._plane, False))
+
+    def crowded(self) -> int:
+        """Pairs of letterings that run into each other."""
+        found = sorted(box for box, _w in self.letters.values())
+        return sum(1 for i, a in enumerate(found) for b in _reached(found, i)
+                   if min(a[3], b[3]) - max(a[1], b[1]) > _RUN_IN * min(a[3] - a[1], b[3] - b[1])
+                   and a[2] - b[0] > _AIR_IN)
 
     def smallest_pt(self) -> float:
         """The least lettering it prints, points."""
@@ -152,6 +163,14 @@ class Drawing:
 
     def with_scene(self, scene: Scene) -> Drawing:
         return replace(self, scene=scene)
+
+
+def _reached(found: Sequence[Rect], i: int) -> Iterator[Rect]:
+    """The boxes after ``i`` that start before it ends; ``found`` sorted from the left."""
+    for box in found[i + 1:]:
+        if box[0] >= found[i][2]:
+            return
+        yield box
 
 
 def _unlettered(node: IRNode) -> IRNode | None:

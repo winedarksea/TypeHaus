@@ -18,7 +18,8 @@ from typehaus.emit.draw.detail_sheet import write_detail_sheet
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.keyed_notes import one_numbering
 from typehaus.emit.draw.paper import ARCH_SCALES, NTS_LABEL
-from typehaus.emit.draw.schedule_block import ScheduleBlock
+from typehaus.emit.draw.plan_enlarged_sheet import tables_apart
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.schedule_plan_sheet import SchedulePlan, shared_blocks
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
@@ -47,6 +48,17 @@ class Content:
 
 
 def sheet_content(spec: SheetSpec, model: ResolvedModel) -> Content:
+    with tables_apart() as apart:
+        found = _content(spec, model)
+    blocks = [block for each in apart.values() for block in each]
+    notes = dict.fromkeys(line for b in blocks if isinstance(b, NoteBlock) for line in b.notes)
+    tables = [block for block in blocks if not isinstance(block, NoteBlock)]
+    if notes:
+        tables.append(NoteBlock("Enlarged plan notes", tuple(notes)))
+    return replace(found, blocks=(*found.blocks, *tables))
+
+
+def _content(spec: SheetSpec, model: ResolvedModel) -> Content:
     views = tuple(view for view in spec.views if view.scene is not None)
     if getattr(spec.page, "func", None) is write_detail_sheet:
         return _details(spec, model)
@@ -75,6 +87,7 @@ def _alone(spec: SheetSpec, view: SheetView, model: ResolvedModel) -> Content:
     frame = own.frame or frame_for_scene(own, paper)
     if frame is None:
         return Content()
+    own = own.model_copy(update={"frame": frame})
     after, keys = "", ()
     if frame.scale_label == NTS_LABEL:
         drawing = _drawing(PlacedView(view, own, frame, Caption(
@@ -140,10 +153,13 @@ def _smaller(views: Sequence[SheetView], model: ResolvedModel, number: str,
     if step is None:
         return None
     try:
-        new = _drawing(_measured(replace(view, scale=step[1]), model, current_paper(), number))
+        with tables_apart():
+            new = _drawing(_measured(replace(view, scale=step[1]), model, current_paper(),
+                                     number))
     except PrintLayoutError:
         return None
-    return new if new.words() == old.words() and new.smallest_pt() >= _LEAST_PT else None
+    whole = new.words() == old.words() and new.crowded() <= old.crowded()
+    return new if whole and new.smallest_pt() >= _LEAST_PT else None
 
 
 def _keys(own, drawing: Drawing) -> tuple[Drawing, ...]:

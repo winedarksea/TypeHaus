@@ -8,6 +8,9 @@ rough-in and the blocking behind it, all read off the resolved model.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 
 from shapely.geometry import LineString, Point, Polygon
@@ -30,6 +33,7 @@ from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_enlarged_items import Item, group_items
 from typehaus.emit.draw.plan_setout import setout_nodes
 from typehaus.emit.draw.scene import Frame, Scene
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.sheet_frame import view_scale
 from typehaus.emit.draw.sheet_geometry import keep_out, viewport_box
 from typehaus.emit.draw.sheet_style import wrap_text
@@ -46,6 +50,22 @@ _LANE_IN = 0.40
 DIMS, SYMBOL, CLEAR = "A-ANNO-DIMS", "A-ANNO-SYMB", "A-ANNO-CLEAR"
 _HEADS = (("NO.", 0.45), ("ITEM", 3.3), ("SIZE", 2.0), ("ABOVE FLOOR", 1.6),
           ("ROUGH-IN", 2.5), ("BLOCKING", 2.3))
+
+
+#: Room group -> its table and notes, where a sheet lays them out itself.
+_APART: ContextVar[dict[tuple[str, ...], list[ScheduleBlock]] | None] = ContextVar(
+    "_APART", default=None)
+
+
+@contextmanager
+def tables_apart() -> Iterator[dict[tuple[str, ...], list[ScheduleBlock]]]:
+    """Plans built at a held scale leave their table off the drawing and in this dict."""
+    apart: dict[tuple[str, ...], list[ScheduleBlock]] = {}
+    token = _APART.set(apart)
+    try:
+        yield apart
+    finally:
+        _APART.reset(token)
 
 
 @dataclass
@@ -108,7 +128,11 @@ def _drawn(house: ResolvedModel, group, scale: float) -> Canvas:
     for face in faces.values():
         _room_size(c, face)
     _numbers(c, items)
-    _table(c, model, items, rooms)
+    apart = _APART.get()
+    if apart is not None and view_scale() is not None:
+        apart[tuple(group.rooms)] = _blocks(model, items, group.rooms)
+    else:
+        _table(c, model, items, rooms)
     return c
 
 
@@ -232,6 +256,20 @@ def _numbers(c: Canvas, items: list[Item]) -> None:
             c.mask(ring.bounds)
             c.line(list(ring.exterior.coords), SYMBOL, LIGHT, fixed=True)
             c.text(found[0], str(item.number), NOTE, layer=SYMBOL, hard=False)
+
+
+def _blocks(model, items: list[Item], rooms) -> list[ScheduleBlock]:
+    """What :func:`_table` letters, as blocks."""
+    from typehaus.emit.draw.view_titles import rooms_named
+
+    of = rooms_named(rooms, {r.tag: r.name for r in model.plan.elements_of_kind("Room")
+                             if r.name})
+    keep = [i for i in range(len(_HEADS)) if i == 0 or any(item.row[i - 1] for item in items)]
+    rows = tuple(tuple((str(item.number), *item.row)[i] for i in keep) for item in items)
+    table = ScheduleTable(f"Fixtures and accessories: {of}",
+                          tuple(_HEADS[i][0].capitalize() for i in keep), rows)
+    return [*([table] if items else []),
+            NoteBlock("Enlarged plan notes", tuple(_notes(model, frozenset(rooms))))]
 
 
 def _table(c: Canvas, model, items: list[Item], rooms) -> None:

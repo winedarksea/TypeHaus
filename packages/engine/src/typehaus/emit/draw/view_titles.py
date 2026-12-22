@@ -97,13 +97,17 @@ def building_words(model: ResolvedModel, tag: str | None) -> str:
 def rooms_view(kind: str, level: str, rooms: Iterable[str],
                named: Mapping[str, str] | None = None) -> str:
     """``Enlarged bath plan: main floor, bath 1 and bath 2``; ``named`` is ``Room.name`` by tag."""
+    return f"Enlarged {kind} plan: {storey_name(level).lower()}, {rooms_named(rooms, named)}"
+
+
+def rooms_named(rooms: Iterable[str], named: Mapping[str, str] | None = None) -> str:
+    """``bath 1 and bath 2``, inside a sentence."""
     named = named or {}
     names = [named[tag].lower() if tag in named else
              " ".join(word if word in _INITIALS else word.lower() for word in
                       room_display_name(tag).split())
              for tag in rooms]
-    listed = " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
-    return f"Enlarged {kind} plan: {storey_name(level).lower()}, {listed}"
+    return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
 
 
 def slice_title(view) -> str:

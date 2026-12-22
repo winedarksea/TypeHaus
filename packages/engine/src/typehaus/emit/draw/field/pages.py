@@ -20,9 +20,9 @@ from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, Schedule
 from typehaus.emit.draw.schedules.paged_tables import Area, Piece, draw_pieces, paginate
 from typehaus.emit.draw.schedules.tables import head_height
 from typehaus.emit.draw.sheet_furniture import NOTE_STEP_IN, note_paragraph, paper_axes
-from typehaus.emit.draw.sheet_geometry import NOTES_W_IN, PAD_IN, Rect, content_box
+from typehaus.emit.draw.sheet_geometry import NOTES_W_IN, PAD_IN, Rect, content_box, overlaps
 from typehaus.emit.draw.sheet_style import BODY, HEADING, text_kw
-from typehaus.emit.draw.view_caption import draw_caption
+from typehaus.emit.draw.view_caption import Caption, draw_caption
 from typehaus.emit.draw.view_notes import _flow, dedupe_notes, note_blocks
 from typehaus.emit.draw.view_pack import pack
 from typehaus.emit.draw.view_sheet import draw_cell, sheet_scale
@@ -42,6 +42,7 @@ class FieldPage:
     pieces: tuple[Piece, ...] = ()
     notes: tuple[str, ...] = ()                            #: the column's lines
     legend: tuple = ()                                     #: ``front.legend_columns``' columns
+    named: Caption | None = None                           #: a whole drawing's, in the strip
     goes_on: bool = False                                  #: tables run on to the next page
     scaled: str = ""                                       #: the sheet's scale, where not kept
 
@@ -58,7 +59,7 @@ class FieldSheet:
     def tables_from(self) -> int | None:
         """The first page of tables, from 1."""
         return next((i for i, page in enumerate(self.pages, start=1)
-                     if page.pieces or page.keys), None)
+                     if page.pieces or page.keys and not (page.drawings or page.part)), None)
 
     def label(self, page: int) -> str:
         return f"{self.number} - {page + 1} of {len(self.pages)}"
@@ -79,9 +80,13 @@ class _Plan:
         return x1 - x0 - (NOTES_W_IN + 2 * PAD_IN if notes else 0.0), y1 - y0
 
     # ------------------------------------------------------------------- whole drawings
-    def whole(self, drawings: Sequence[Drawing]) -> bool:
-        """One page of ``drawings``, if it holds them."""
+    def whole(self, drawings: Sequence[Drawing], titled: bool = True) -> bool:
+        """One page of ``drawings``, if it holds them; not ``titled``, one alone and named in
+        the strip."""
         notes = self._paragraphs(drawings)
+        named = None if titled else drawings[0].caption
+        if not titled:
+            drawings = [replace(drawings[0], caption=None)]
         room = self.room(bool(notes))
         cells = []
         for item in drawings:
@@ -93,7 +98,7 @@ class _Plan:
         if rects is None:
             return False
         self.pages.append(FieldPage(drawings=tuple(zip(drawings, rects, strict=True)),
-                                    notes=self._column(notes)))
+                                    notes=self._column(notes), named=named))
         return True
 
     def _paragraphs(self, drawings: Sequence[Drawing]) -> list[list[str]]:
@@ -137,7 +142,7 @@ class _Plan:
             if smaller is not None and len(tried := self._tiles(smaller)) < len(kept):
                 kept, scaled = tried, drawing.frame.scale_label
                 drawing = smaller
-        if len(kept) == 1 and self.whole([drawing]):
+        if len(kept) == 1 and (self.whole([drawing]) or self.whole([drawing], titled=False)):
             if scaled:
                 self.pages[-1] = replace(self.pages[-1], scaled=scaled)
             return
@@ -146,13 +151,23 @@ class _Plan:
             self.pages.append(FieldPage(part=(drawing, tuple(kept), i), scaled=scaled,
                                         notes=self._column(self._keyed(keys))))
         self._check(drawing, kept)
-        if general := self._general(drawing):
-            self.spilled.append(NoteBlock("Notes", tuple(general), numbered=False))
+        general = [line for _cells, lines in dedupe_notes([("", tuple(self._general(drawing)))])
+                   for line in lines]
+        if general:
+            many = len(self.content.drawings) > 1 and drawing.caption is not None
+            self.spilled.append(NoteBlock(
+                f"Notes, drawing {drawing.caption.bubble}" if many else "Notes",
+                tuple(general), numbered=False))
 
     def _tiles(self, drawing: Drawing) -> list[Tile]:
         room = self.room(bool(self.content.keyed and drawing.marks()))
         found = tile(drawing.ink, room, list(drawing.letters.values()))
-        return [one for one in found if not drawing.empty(one.core)]
+        kept = [one for one in found if not drawing.empty(one.core)]
+        for one in list(kept):   # a stub past a match line is already on the page before it
+            others = [other.window for other in kept if other is not one]
+            if others and drawing.empty(one.core, others):
+                kept.remove(one)
+        return kept
 
     def _check(self, drawing: Drawing, kept: Sequence[Tile]) -> None:
         torn = [i for i, (letters, _w) in drawing.letters.items()
@@ -164,8 +179,28 @@ class _Plan:
                          getattr(node, "content", None) or getattr(node, "text", ""))
 
     # -------------------------------------------------------------------- keys and tables
+    def _keys_beside(self) -> bool:
+        """The keys at the top right of a drawing's page, where they are all that is left."""
+        keys = self.content.keys
+        _x0, y0, x1, y1 = self.area
+        left = x1 - max(key.size[0] for key in keys)
+        foot = y1 - sum(key.size[1] + _KEY_GAP_IN for key in keys) + _KEY_GAP_IN
+        room = (left - _KEY_GAP_IN, foot - _KEY_GAP_IN, x1, y1)
+        at = next((i for i, page in enumerate(self.pages) if foot >= y0 and _free(page, room)),
+                  None)
+        if at is None:
+            return False
+        placed, top = [], y1
+        for key in keys:
+            placed.append((key, (left, top - key.size[1], left + key.size[0], top)))
+            top -= key.size[1] + _KEY_GAP_IN
+        self.pages[at] = replace(self.pages[at], keys=tuple(placed))
+        return True
+
     def tables(self) -> None:
         blocks = [*self.content.blocks, *self.spilled]
+        if self.content.keys and not blocks and self._keys_beside():
+            return
         x0, y0, x1, y1 = self.area
         placed, top, right = [], y1, x1
         keys = self.content.keys
@@ -188,6 +223,34 @@ class _Plan:
                 self.pages.append(FieldPage(pieces=tuple(pieces), keys=tuple(placed if i == 0
                                                                              else ()),
                                             goes_on=i < len(pages) - 1))
+
+
+def _free(page: FieldPage, room: Rect) -> bool:
+    """Whether the page draws nothing in ``room``, at its top right corner."""
+    if page.notes or page.pieces:
+        return False
+    if page.part is None:
+        return bool(page.drawings) and all(
+            _clear(drawing, drawing.ink, _under(drawing, rect), room)
+            and not (drawing.caption is not None and room[1] < _under(drawing, rect)[1]
+                     and overlaps(rect, room))
+            for drawing, rect in page.drawings)
+    drawing, tiles, here = page.part
+    one = tiles[here]
+    if one.row or any(t.row == 0 and t.column > one.column for t in tiles):
+        return False
+    return _clear(drawing, one.window, _corner(one, False), room)
+
+
+def _under(drawing: Drawing, cell: Rect) -> tuple[float, float]:
+    """The lower left of a whole drawing at the top middle of its cell."""
+    w, h = drawing.size
+    return (cell[0] + cell[2] - w) / 2.0, cell[3] - h
+
+
+def _clear(drawing: Drawing, window: Rect, at: tuple[float, float], room: Rect) -> bool:
+    x, y = window[0] - at[0], window[1] - at[1]
+    return drawing.empty((room[0] + x, room[1] + y, room[2] + x, room[3] + y))
 
 
 def plan_sheet(number: str, title: str, content: Content,
@@ -228,8 +291,7 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, cover: str = "") -> Non
     strip = {"key": None, "scale_label": "", "bar_scale": None, "north": False}
     under: list[str] = []
     for drawing, rect in page.drawings:
-        w, h = drawing.size
-        at = ((rect[0] + rect[2] - w) / 2.0, rect[3] - h)
+        at = _under(drawing, rect)
         _place(fig, drawing, drawing.ink, at, label)
         if drawing.caption is not None:
             draw_caption(fig, drawing.caption, rect[0], at[1] - PAD_IN, rect[2] - rect[0],
@@ -237,6 +299,9 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, cover: str = "") -> Non
         strip["north"] = strip["north"] or drawing.north
     if page.drawings:
         captions = [d.caption for d, _r in page.drawings if d.caption is not None]
+        if page.named is not None:
+            captions = [page.named]
+            under += _names(page.named, sheet.title)
         scales = {d.frame.scale for d, _r in page.drawings}
         strip["scale_label"] = sheet_scale(captions) if captions else NTS_LABEL
         strip["bar_scale"] = scales.pop() if len(scales) == 1 else None
@@ -246,14 +311,12 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, cover: str = "") -> Non
         _part(fig, page, drawing, tiles, here, label, lambda i: (
             f"{sheet.number}, PAGE {first + i + 1} OF {len(sheet.pages)}",
             sheet.label(first + i)))
-        strip.update(key=(drawing, tiles, tuple(first + i + 1 for i in range(len(tiles))), here),
+        numbers = tuple(first + i + 1 for i in range(len(tiles)))
+        strip.update(key=(drawing, tiles, numbers, here) if len(tiles) > 1 else None,
                      scale_label=drawing.frame.scale_label, bar_scale=drawing.frame.scale,
                      north=drawing.north)
-        caption = drawing.caption
-        if caption is not None and caption.title.lower() != sheet.title.lower():
-            under.append(f"Drawing {caption.bubble}: {caption.title}")
-        elif caption is not None and caption.called_from:
-            under.append(f"Called from {caption.called_from}")
+        if drawing.caption is not None:
+            under += _names(drawing.caption, sheet.title)
     for drawing, rect in page.keys:
         _place(fig, drawing, drawing.ink, (rect[0], rect[1]), label)
     if page.legend:
@@ -266,6 +329,9 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, cover: str = "") -> Non
     if page.goes_on:
         under.append(f"Continues on page {index + 2}")
     where = sheet.tables_from
+    keyed = next((i for i, p in enumerate(sheet.pages) if p.keys), index)
+    if where is None and keyed != index:
+        under.append(f"Keys: page {keyed + 1}")
     if where is not None and not (page.pieces or page.keys):
         last = len(sheet.pages)
         under.append("Keys, notes and tables: page" + (
@@ -282,17 +348,30 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, cover: str = "") -> Non
     plt.close(fig)
 
 
-def _part(fig, page: FieldPage, drawing: Drawing, tiles, here: int, label: str, name) -> None:
-    """One tile, middled in the room its match lines' lanes and its notes leave."""
-    one = tiles[here]
+def _names(caption: Caption, title: str) -> list[str]:
+    """What the strip says of a drawing with no caption under it."""
+    named = [f"Drawing {caption.bubble}: {caption.title}"] if (
+        caption.title.lower() != title.lower()) else []
+    return named + ([f"Called from {caption.called_from}"] if caption.called_from else [])
+
+
+def _corner(one: Tile, notes: bool) -> tuple[float, float]:
+    """The lower left of a tile's window on the page, middled in the room its match lines'
+    lanes and a column of ``notes`` leave."""
     x0, y0, x1, y1 = content_box(LEDGER)
-    if drawing.marks() and page.notes:
+    if notes:
         x1 -= NOTES_W_IN + 2 * PAD_IN
     lanes = [LANE_IN if edge > OVERLAP_IN / 2.0 else 0.0 for edge in (
         one.core[0] - one.window[0], one.core[1] - one.window[1],
         one.window[2] - one.core[2], one.window[3] - one.core[3])]
     w, h = one.window[2] - one.window[0], one.window[3] - one.window[1]
-    at = ((x0 + lanes[0] + x1 - lanes[2] - w) / 2.0, (y0 + lanes[1] + y1 - lanes[3] - h) / 2.0)
+    return (x0 + lanes[0] + x1 - lanes[2] - w) / 2.0, (y0 + lanes[1] + y1 - lanes[3] - h) / 2.0
+
+
+def _part(fig, page: FieldPage, drawing: Drawing, tiles, here: int, label: str, name) -> None:
+    """One tile and its match lines."""
+    one = tiles[here]
+    at = _corner(one, bool(drawing.marks() and page.notes))
     _place(fig, drawing, one.window, at, label,
            [t.window for i, t in enumerate(tiles) if i != here])
     ax = paper_axes(fig, LEDGER)

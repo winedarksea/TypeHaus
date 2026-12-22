@@ -48,7 +48,7 @@ _STRIP: ContextVar[float | None] = ContextVar("_STRIP", default=None)
 
 
 @contextmanager
-def set_title_strip(height_in: float) -> Iterator[None]:
+def set_title_strip(height_in: float | None) -> Iterator[None]:
     """Title every page of this block in a strip along its foot (the 11x17 field pages)."""
     token = _STRIP.set(height_in)
     try:

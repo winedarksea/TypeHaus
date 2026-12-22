@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -47,6 +48,17 @@ def _as_parent(index: ViewIndex | None, stamp: ReviewStamp | None) -> Iterator[N
                 yield
 
 
+def _redrawn(content: Content, index: ViewIndex | None, stamp: ReviewStamp | None) -> Content:
+    """``content`` whose redraws, asked for while its pages are laid out, are the parent's."""
+    def under(redraw):
+        def call(*args):
+            with set_title_strip(None), _as_parent(index, stamp):
+                return redraw(*args)
+        return call
+
+    return replace(content, smaller=under(content.smaller), refit=under(content.refit))
+
+
 def folded(sheets: Sequence[SheetSpec]) -> list[tuple[SheetSpec, tuple[str, ...]]]:
     """Each sheet with the continuation sheets (``S-601.1``) its own pages take in."""
     out: list[tuple[SheetSpec, tuple[str, ...]]] = []
@@ -71,7 +83,7 @@ def plan_set(sheets: Sequence[SheetSpec], model: ResolvedModel,
             planned.append(None)
             continue
         with _as_parent(_index_of(spec), stamp):
-            content = sheet_content(spec, model)
+            content = _redrawn(sheet_content(spec, model), _index_of(spec), stamp)
             if first == _LEGEND:
                 from typehaus.emit.draw.schedules.legend import symbols_legend_tables
 
@@ -89,8 +101,6 @@ def plan_set(sheets: Sequence[SheetSpec], model: ResolvedModel,
 
 
 def _with_legend(sheet: FieldSheet, model: ResolvedModel) -> FieldSheet:
-    from dataclasses import replace
-
     columns = legend_columns(model)
     drawn = tuple(FieldPage(legend=tuple(columns[i:i + 2])) for i in range(0, len(columns), 2))
     return replace(sheet, pages=(*drawn, *sheet.pages))
