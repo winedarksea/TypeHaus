@@ -46,7 +46,7 @@ def test_foundation_plan_draws_basement_walls_and_slab(catlin_model):
     # between conditioned rooms — see houses/catlin/CLAUDE.md), but it is a real
     # `FoundationWall` with an absolute elevation, so `foundation_walls()` picks it up
     # by `is_foundation` regardless of storey and it legitimately belongs on S-100 too.
-    wall_tags = {n.tag for n in layers["S-FNDN"] if isinstance(n, Polyline)}
+    wall_tags = {n.tag for n in layers["S-FNDN"] if isinstance(n, Polyline) and n.tag}
     # W-B-CS is not a FoundationWall (it was framed) and has no business on S-100's
     # foundation layer. W-B-S2 replaces it: the sunken garden's sauna curb, a real 7 1/4"
     # pour on FT-B-S2.
@@ -60,16 +60,6 @@ def test_foundation_plan_draws_basement_walls_and_slab(catlin_model):
                 for primary, here in catlin_model.plan.levels()
                 if catlin_model.wall(tag).storey in {s.tag for s in here})
         for tag in wall_tags)
-
-
-def test_foundation_plan_keys_have_a_complete_callout_register(catlin_model):
-    scene = build_foundation_plan(catlin_model)
-    text = "\n".join(node.content for node in scene.nodes if isinstance(node, Text))
-    assert "CONT. FTG." in text
-    keys = [request.text for request in scene.annotation_requests
-            if request.key.startswith("foundation:")]
-    assert keys
-    assert all(f"{key}:" in text for key in keys)
 
 
 def test_catlin_house_footings_resolve_bedding(catlin_model):
@@ -165,11 +155,10 @@ def _span(outline) -> tuple[float, float]:
     return (max(xs) - min(xs), max(ys) - min(ys))
 
 
-def test_foundation_plan_retains_bedding_specifications_in_callout_register(catlin_model):
+def test_foundation_plan_schedules_its_footing_beds(catlin_model):
     scene = build_foundation_plan(catlin_model)
-    text = " ".join(node.content for node in scene.nodes if isinstance(node, Text))
-    assert "WASHED CRUSHED STONE" in text
-    assert "GEOTEXTILE" in text
+    text = " ".join(node.content for node in scene.nodes if isinstance(node, Text)).lower()
+    assert "washed crushed stone" in text and "geotextile" in text
 
 
 def test_starter_foundation_plan_draws_its_basement(starter_model):

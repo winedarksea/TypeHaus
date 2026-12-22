@@ -1,26 +1,33 @@
-"""S-100 content derivation: what the foundation sheet knows, and what it does not.
+"""S-100's keyed schedules, in a crew's words.
 
-Splits the *reading* of the resolved model (which solids are foundation scope, what mark
-each carries, what the schedule rows say, which required datum the model simply does not
-have) away from the *drawing* in ``foundationplan``. Everything here is derived from
-``ResolvedModel`` and the authored plan; nothing is invented. Where a permit-set datum is
-missing — slab reinforcement, under-slab vapour retarder, sill anchorage — this module
-returns a :class:`Finding` naming the missing input instead of printing a plausible value.
+Every row is read off the resolved model and named by its mark; a value the model does not
+carry says "not stated" here and is an open item on the sheet (``foundation_open_items``).
 """
 
 from __future__ import annotations
 
-import math
-from collections import Counter
-from dataclasses import dataclass, field
+from collections import defaultdict
 from typing import Any
 
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 
-from typehaus.emit.draw.foundation_notes import (
-    _under_slab_note,
-    foundation_general_notes,
-    foundation_sheet_findings,
+from typehaus.emit.draw.foundation_anchorage import (
+    _anchor_bolt_rows,
+    anchorage_schedule,
+)
+from typehaus.emit.draw.foundation_geometry import structure_box, structures
+from typehaus.emit.draw.foundation_marks import (
+    FoundationMarks,
+    bearing_solids,
+    cast_sleeves,
+    drain_kind,
+    footing_steps,
+    foundation_marks,
+    foundation_walls,
+    grade_beams,
+    mark_list,
+    mark_order,
+    slabs_on_grade,
 )
 from typehaus.emit.draw.foundation_reinforcement import (
     _cover_text,
@@ -30,7 +37,6 @@ from typehaus.emit.draw.foundation_reinforcement import (
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import (
     M_TO_FT,
-    bboxes_overlap,
     elevation_feet,
     feet_inches,
     inches,
@@ -38,229 +44,226 @@ from typehaus.emit.draw.structural_common import (
     outline_area_m2,
     outline_bbox,
     outline_center,
-    point_in_bbox,
     wall_length_m,
 )
-from typehaus.hardware.config import FT_TO_M
-from typehaus.resolve.assembly_material import is_flatwork
+from typehaus.model.assembly import Layer
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 from typehaus.resolve.overlay import difference, union_all
-from typehaus.resolve.room_lookup import axis_ring
-from typehaus.resolve.solid_categories import is_pour_slab
 
-# The notes half moved to ``foundation_notes`` and the steel to ``foundation_reinforcement``;
-# both are re-exported here, because S-100's builder and the tests import them from here.
 __all__ = [
-    "FoundationMarks",
-    "_cover_text",
-    "bearing_solids",
-    "build_foundation_schedules",
-    "column_reinforcement_schedule",
-    "footing_steps",
-    "foundation_general_notes",
-    "foundation_marks",
-    "foundation_sheet_findings",
-    "anchorage_schedule",
-    "foundation_walls",
-    "reinforcement_schedule",
-    "slabs_on_grade",
+    "FoundationMarks", "_anchor_bolt_rows", "_cover_text", "anchorage_schedule",
+    "bearing_solids", "build_foundation_schedules", "column_reinforcement_schedule",
+    "footing_steps", "foundation_marks", "foundation_walls", "reinforcement_schedule",
+    "slab_use", "slabs_on_grade",
 ]
 
-# A deck's top and the slab riding on it are the same plane to within a subfloor sheet;
-# anything further apart is a different level, not decking.
-DECK_COINCIDENCE_TOLERANCE_M = 0.3
 SQ_M_TO_SQ_FT = 10.763910416709722
-# Two footing runs whose plan outlines come this close are one continuous foundation, so a
-# difference in bearing elevation between them is a step rather than two separate structures.
-STEP_ADJACENCY_GAP_M = 0.6
-# Bearing elevations within a stone-bed tolerance are the same plane, not a step.
-STEP_ELEVATION_TOLERANCE_M = 0.02
-
-
-@dataclass(frozen=True)
-class FoundationMarks:
-    """Schedule keys, by element tag — the plan and the schedule share one mark source."""
-
-    footing: dict[str, str] = field(default_factory=dict)
-    pad: dict[str, str] = field(default_factory=dict)
-    wall: dict[str, str] = field(default_factory=dict)
-    slab: dict[str, str] = field(default_factory=dict)
-
-
-def foundation_walls(model: ResolvedModel) -> list[ResolvedWall]:
-    """Every wall the resolver marked as foundation, in tag order."""
-    return sorted((wall for wall in model.walls if wall.is_foundation), key=lambda w: w.tag)
-
-
-def bearing_solids(model: ResolvedModel) -> list[ResolvedSolid]:
-    """Footings and pads — foundation scope by definition, whatever storey they were
-    authored on (catlin's breezeway pads live on ``main``, its house footings on
-    ``basement``; both belong on S-100)."""
-    return sorted((solid for solid in model.solids if solid.category in ("footing", "pad")),
-                  key=lambda s: s.tag)
-
-
-def slabs_on_grade(model: ResolvedModel) -> list[ResolvedSolid]:
-    """Pours that bear on grade, so they belong on the foundation sheet.
-
-    Only a ``pour`` kind qualifies (``resolve/slab_kind.py``): a deck, framed platform
-    (RM-M-BATH2's tub-deck cap) or band is drawn elsewhere. A pour is still excluded when a
-    joisted deck carries it at the same plane or a lower-storey room sits inside its
-    footprint (the main deck over the basement). Elevation alone will not separate them.
-    """
-    storey_elevation = {storey.tag: storey.elevation.meters for storey in model.plan.storeys}
-    out: list[ResolvedSolid] = []
-    for solid in model.solids:
-        if (not is_pour_slab(solid.category) or is_flatwork(model.plan, solid)
-                or solid.dish is not None):  # a drain dish is inside its slab's row (#148)
-            continue
-        if (_carried_by_deck(model, solid)
-                or _room_below(model, solid, storey_elevation)):
-            continue
-        out.append(solid)
-    return sorted(out, key=lambda s: s.tag)
-
-
-def _carried_by_deck(model: ResolvedModel, slab: ResolvedSolid) -> bool:
-    slab_box = outline_bbox(slab.outline)
-    for floor in model.floors:
-        if not floor.members:
-            continue
-        points = [point for member in floor.members for point in (member.p0, member.p1)]
-        deck_top = max(member.z1_m for member in floor.members)
-        if abs(deck_top - slab.z0_m) > DECK_COINCIDENCE_TOLERANCE_M:
-            continue
-        if bboxes_overlap(slab_box, outline_bbox(points)):
-            return True
-    return False
-
-
-def _room_below(model: ResolvedModel, slab: ResolvedSolid,
-                storey_elevation: dict[str, float]) -> bool:
-    slab_box = outline_bbox(slab.outline)
-    for room in model.rooms:
-        if storey_elevation.get(room.storey, 0.0) >= slab.z0_m:
-            continue
-        if len(axis_ring(room)) >= 3 and point_in_bbox(outline_center(axis_ring(room)), slab_box):
-            return True
-    return False
-
-
-def foundation_marks(model: ResolvedModel) -> FoundationMarks:
-    """Assign F#/P#/FW#/S# marks — one mark per distinct scheduled type, tag-ordered."""
-    marks = FoundationMarks()
-    footing_keys: dict[tuple, str] = {}
-    pad_keys: dict[tuple, str] = {}
-    for solid in bearing_solids(model):
-        if solid.category == "footing":
-            key = _footing_key(model, solid)
-            marks.footing[solid.tag] = footing_keys.setdefault(key, f"F{len(footing_keys) + 1}")
-        else:
-            key = _pad_key(solid)
-            marks.pad[solid.tag] = pad_keys.setdefault(key, f"P{len(pad_keys) + 1}")
-    wall_keys: dict[tuple, str] = {}
-    for wall in foundation_walls(model):
-        key = _wall_key(wall)
-        marks.wall[wall.tag] = wall_keys.setdefault(key, f"FW{len(wall_keys) + 1}")
-    for index, slab in enumerate(slabs_on_grade(model), start=1):
-        marks.slab[slab.tag] = f"S{index}"
-    return marks
-
-
-def _footing_key(model: ResolvedModel, solid: ResolvedSolid) -> tuple:
-    authored = model.plan.by_tag(solid.tag)
-    width = round(authored.width.inches, 1) if authored is not None else None
-    depth = round(authored.depth.inches, 1) if authored is not None else None
-    return ("footing", width, depth, round(solid.z0_m, 3))
-
-
-def _pad_key(solid: ResolvedSolid) -> tuple:
-    x0, y0, x1, y1 = outline_bbox(solid.outline)
-    return ("pad", round(x1 - x0, 3), round(y1 - y0, 3),
-            round(solid.z1_m - solid.z0_m, 3), round(solid.z0_m, 3))
-
-
-def _wall_key(wall: ResolvedWall) -> tuple:
-    return (wall.assembly, round(wall.thickness_m, 3), round(wall.z0_m, 3), round(wall.z1_m, 3))
+NOT_STATED = "Not stated"
 
 
 def build_foundation_schedules(model: ResolvedModel) -> list[ScheduleTable]:
-    """The keyed S-100 schedules: footings/pads, foundation walls, slabs on grade,
-    sill anchorage, reinforcement, the cast columns' cages. An empty table is dropped rather
-    than printed as a heading over nothing."""
+    """Footings, walls, beds, slabs, steel, columns, anchors, sleeves; empty ones dropped."""
     marks = foundation_marks(model)
     tables = [_bearing_schedule(model, marks), _wall_schedule(model, marks),
-              _slab_schedule(model, marks), anchorage_schedule(model),
-              reinforcement_schedule(model), column_reinforcement_schedule(model)]
+              _bed_schedule(model, marks), _slab_schedule(model, marks),
+              reinforcement_schedule(model), column_reinforcement_schedule(model),
+              anchorage_schedule(model), _sleeve_schedule(model, marks)]
     return [table for table in tables if table.rows]
 
 
+def mix_text(model: ResolvedModel, assembly: str | None) -> str:
+    spec = concrete_spec_of(model.plan, assembly) if assembly else None
+    if spec is None:
+        return NOT_STATED
+    fiber = f", fiber {spec.fiber.dose_pcy:g} lb/cy" if spec.fiber is not None else ""
+    return f"{spec.fc_psi:,.0f} psi{fiber}"
+
+
+# --- footings, pads, grade beams --------------------------------------------------------
+
+
 def _bearing_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
-    grouped: dict[str, list[ResolvedSolid]] = {}
+    grouped: dict[str, list[ResolvedSolid]] = defaultdict(list)
     for solid in bearing_solids(model):
-        mark = marks.footing.get(solid.tag) or marks.pad[solid.tag]
-        grouped.setdefault(mark, []).append(solid)
+        grouped[marks.footing.get(solid.tag) or marks.pad[solid.tag]].append(solid)
     rows: list[tuple[str, ...]] = []
-    for mark, solids in sorted(grouped.items(), key=lambda item: _mark_order(item[0])):
+    for mark, solids in sorted(grouped.items(), key=lambda item: mark_order(item[0])):
         sample = solids[0]
         authored = model.plan.by_tag(sample.tag)
+        x0, y0, x1, y1 = outline_bbox(sample.outline)
         if sample.category == "footing" and authored is not None:
-            kind = "CONT. STRIP FTG." if _is_under_wall(model, authored) else "SPREAD FTG."
-            size = (f"{inches_text(authored.width.inches)} W × "
-                    f"{inches_text(authored.depth.inches)} D")
+            kind = "Continuous footing" if _is_under_wall(model, authored) else "Spread footing"
+            size = (f"{inches_text(authored.width.inches)} wide × "
+                    f"{inches_text(authored.depth.inches)} deep")
         else:
-            x0, y0, x1, y1 = outline_bbox(sample.outline)
-            kind = "PAD"
-            # The pad *solid* is extended down to its authored bottom elevation, so its z
-            # extent is a pier depth, not the pad thickness the schedule owes the reader.
-            thickness = (inches_text(authored.thickness.inches) if authored is not None
-                         else inches(sample.z1_m - sample.z0_m))
-            size = f"{feet_inches(x1 - x0)} × {feet_inches(y1 - y0)} × {thickness} THK"
-        supports = ", ".join(sorted({_supported_element(model, s) for s in solids
-                                     if _supported_element(model, s)}))
-        rows.append((mark, kind, size, elevation_feet(sample.z0_m), str(len(solids)),
-                     supports))
+            kind = "Pad"
+            # The solid runs down to the authored bottom; the pad's own depth is authored.
+            depth = (inches_text(authored.thickness.inches) if authored is not None
+                     else inches(sample.z1_m - sample.z0_m))
+            size = f"{feet_inches(x1 - x0)} × {feet_inches(y1 - y0)} × {depth} deep"
+        rows.append((mark, kind, size, elevation_feet(sample.z0_m),
+                     mix_text(model, getattr(authored, "assembly", None) or sample.assembly),
+                     str(len(solids)), _carries(model, marks, solids)))
+    for beam in grade_beams(model):
+        element = model.plan.by_tag(beam.tag)
+        section = cross_section(element.size)
+        rows.append((marks.beam[beam.tag], "Grade beam",
+                     f"{inches_text(section.width_m / M_PER_IN)} wide × "
+                     f"{inches_text(section.depth_m / M_PER_IN)} deep",
+                     elevation_feet(beam.z0_m), mix_text(model, element.assembly), "1",
+                     f"Top EL. {elevation_feet(beam.z1_m)}"))
     return ScheduleTable(
-        title="FOOTING / PAD SCHEDULE",
-        columns=("MARK", "TYPE", "SIZE", "BEARING EL.", "QTY", "SUPPORTS"),
+        title="FOOTING AND PAD SCHEDULE",
+        columns=("MARK", "TYPE", "SIZE", "BOTTOM EL.", "CONCRETE", "QTY", "CARRIES"),
         rows=tuple(rows),
     )
+
+
+def _carries(model: ResolvedModel, marks: FoundationMarks, solids: list[ResolvedSolid]) -> str:
+    tags = {solid.tag for solid in solids}
+    under = {getattr(model.plan.by_tag(tag), "under", None) for tag in tags} - {None}
+    posts = [e for e in model.plan.all_elements()
+             if e.element_kind == "Post" and getattr(e, "supported_by", None) in tags]
+    out = [mark_list({marks.wall[tag] for tag in under if tag in marks.wall}),
+           "Framed walls" if any(tag not in marks.wall for tag in under) else "",
+           mark_list({marks.column[p.tag] for p in posts if p.tag in marks.column}),
+           ", ".join(sorted({f"{p.size} post" for p in posts if p.tag not in marks.column}))]
+    return ", ".join(part for part in out if part) or "—"
+
+
+def _is_under_wall(model: ResolvedModel, authored) -> bool:
+    hosted = model.plan.by_tag(getattr(authored, "under", "") or "")
+    return hosted is not None and hosted.element_kind in ("Wall", "FoundationWall")
+
+
+# --- walls ------------------------------------------------------------------------------
 
 
 def _structural_thickness_m(wall: ResolvedWall) -> float:
-    """The THK an S-100 wall schedule owes the reader: the POUR, not the finished stack.
-
-    ``ResolvedWall.thickness_m`` is every layer, which is the right number for a clash or a
-    room's clear face and the wrong one on a structural sheet. catlin's sunken-garden court put a
-    1/8" mineral silicate wash on the court face of its 12" retaining walls, and this column
-    duly printed **12 1/8"** — a permit drawing telling a contractor to form a wall an eighth of
-    an inch thicker than the one that is designed, reinforced and priced. Nothing would have
-    caught it but a test that happened to pin the string.
-
-    Summing the STRUCTURE layers says what a foundation wall schedule means. Falls back to the
-    full thickness when an assembly declares no structure layer, so a wall shaped unlike this one
-    reads exactly as it did before (``integrity.assembly_layers`` owns that case separately).
-    """
-    structural = [ly.thickness_m for ly in wall.layers if ly.function == "structure"]
+    """The pour or the block, not the finished stack: what the crew forms or lays."""
+    structural = [ly.thickness_m for ly in wall.layers
+                  if ly.function == "structure" and not ly.is_cavity]
     return sum(structural) if structural else wall.thickness_m
 
 
+#: What a foundation crew sets or a reviewer checks on a wall; finishes are other trades'.
+_WALL_FUNCTIONS = ("insulation", "membrane", "drainage")
+
+
+def _layer_thickness(layer: Layer) -> str:
+    """A sheet membrane is specified in mils; anything thicker in inches."""
+    value: float = layer.thickness.inches
+    return f"{value * 1000.0:.0f} mil" if value < 0.25 else inches_text(value)
+
+
+def _material_words(model: ResolvedModel, ref: str) -> str:
+    """A material's plain name: its catalog name up to the first bracket, its spec left out."""
+    material = model.plan.library.material(ref)
+    return (material.name if material is not None else ref.replace("-", " ")).split(" (")[0]
+
+
+def _layer_words(model: ResolvedModel, layers: list[Layer], faces: str = "") -> str:
+    """``2 layers of 2" XPS rigid insulation, …``: each run of one product said once."""
+    grouped: dict[tuple[str, str], int] = {}
+    for layer in layers:
+        key = (_layer_thickness(layer), _material_words(model, layer.material_ref))
+        grouped[key] = grouped.get(key, 0) + 1
+    return ", ".join((f"{count} layers of " if count > 1 and not faces else "")
+                     + f"{thickness} {name}" + (faces if count > 1 else "")
+                     for (thickness, name), count in grouped.items())
+
+
+def wall_construction(model: ResolvedModel, tag: str) -> str:
+    assembly = model.plan.library.resolve_assembly(tag)
+    if assembly is None:
+        return NOT_STATED
+    index = assembly.structure_index() or 0
+    layers = [ly for ly in assembly.layers if ly.function.value in _WALL_FUNCTIONS]
+    inside = {ly.material_ref for ly in assembly.layers[:index]}
+    both = [ly for ly in layers if ly.function.value == "insulation"
+            and ly.material_ref in inside
+            and any(o.material_ref == ly.material_ref for o in assembly.layers[index + 1:])]
+    rest = [ly for ly in layers if ly not in both]
+    base = _material_words(model, assembly.layers[index].material_ref)
+    parts = [base, _layer_words(model, both, ", each face"), _layer_words(model, rest)]
+    return ", ".join(part for part in parts if part)
+
+
 def _wall_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
-    grouped: dict[str, list[ResolvedWall]] = {}
+    grouped: dict[str, list[ResolvedWall]] = defaultdict(list)
     for wall in foundation_walls(model):
-        grouped.setdefault(marks.wall[wall.tag], []).append(wall)
+        grouped[marks.wall[wall.tag]].append(wall)
     rows: list[tuple[str, ...]] = []
-    for mark, walls in sorted(grouped.items(), key=lambda item: _mark_order(item[0])):
+    for mark, walls in sorted(grouped.items(), key=lambda item: mark_order(item[0])):
         sample = walls[0]
         run_ft = sum(wall_length_m(wall) for wall in walls) * M_TO_FT
-        rows.append((mark, sample.assembly, inches(_structural_thickness_m(sample)),
-                     f"{run_ft:,.0f} LF",
-                     elevation_feet(sample.z1_m), elevation_feet(sample.z0_m), str(len(walls))))
+        cast = "oncrete" in _material_words(model, next(
+            (ly.material_ref for ly in sample.layers if ly.function == "structure"), ""))
+        rows.append((mark, inches(_structural_thickness_m(sample)),
+                     wall_construction(model, sample.assembly),
+                     mix_text(model, sample.assembly) if cast else "—",
+                     f"{run_ft:,.0f} LF", elevation_feet(sample.z1_m),
+                     elevation_feet(sample.z0_m)))
     return ScheduleTable(
         title="FOUNDATION WALL SCHEDULE",
-        columns=("MARK", "ASSEMBLY", "THK", "RUN", "T.O.W. EL.", "B.O.W. EL.", "QTY"),
+        columns=("MARK", "THICK", "CONSTRUCTION, INSIDE FACE FIRST", "CONCRETE", "LENGTH",
+                 "TOP EL.", "BOTTOM EL."),
         rows=tuple(rows),
     )
+
+
+# --- footing beds -----------------------------------------------------------------------
+
+
+def _bed_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
+    grouped: dict[str, list[Any]] = defaultdict(list)
+    for bed in model.footing_beddings:
+        grouped[marks.bed[bed.tag]].append(bed)
+    rows: list[tuple[str, ...]] = []
+    for mark, beds in sorted(grouped.items(), key=lambda item: mark_order(item[0])):
+        bed = beds[0]
+        under = {marks.concrete[b.host] for b in beds if b.host in marks.concrete}
+        extra = []
+        if bed.geotextile:
+            extra.append("nonwoven geotextile liner")
+        if bed.stone_z0_m < bed.z0_m:
+            extra.append(f"{inches(bed.z0_m - bed.stone_z0_m)} soakaway course below, "
+                         "not counted for frost")
+        if bed.perimeter_insulation_m is not None:
+            extra.append(f"{inches(bed.perimeter_insulation_m)} rigid foam at the perimeter")
+        if bed.cast_foam_in_aggregate:
+            extra.append("foam cast in the stone")
+        text = ", ".join(extra)
+        rows.append((mark, inches(bed.z1_m - bed.z0_m), bed.aggregate, mark_list(under),
+                     _bed_drain(model, marks, beds), (text[:1].upper() + text[1:]) or "—"))
+    return ScheduleTable(
+        title="FOOTING BED SCHEDULE",
+        columns=("MARK", "DEPTH", "COMPACTED FILL", "UNDER", "DRAIN", "ALSO"),
+        rows=tuple(rows),
+    )
+
+
+def _bed_drain(model: ResolvedModel, marks: FoundationMarks, beds: list[Any]) -> str:
+    bed = beds[0]
+    kind = drain_kind(model, bed)
+    if kind == "bed":
+        to = [b.discharge_ref or (b.drain_tile_spec.discharge if b.drain_tile_spec else "")
+              for b in beds]
+        where = f"to bed {mark_list({marks.bed[t] for t in to if t in marks.bed})}"
+    else:
+        where = {"sump": "to the sump", "soakaway": "to its soakaway course",
+                 "daylight": "to daylight"}.get(kind, "")
+    if not bed.drain_tile:
+        return f"No pipe; stone drains {where}" if bed.in_drainage else "None"
+    size = (f"{inches(bed.drain_tile_spec.diameter_m)} drain tile"
+            if bed.drain_tile_spec is not None else "Drain tile")
+    return f"{size} {where}".strip() if where else f"{size}, outlet not stated"
+
+
+# --- slabs ------------------------------------------------------------------------------
 
 
 def _poured_area_m2(slab: ResolvedSolid) -> float:
@@ -271,179 +274,90 @@ def _poured_area_m2(slab: ResolvedSolid) -> float:
                             union_all([Polygon(ring) for ring in slab.voids])).area)
 
 
+def under_slab_text(model: ResolvedModel, slab: ResolvedSolid) -> str:
+    """Everything the slab assembly stacks below its structural layer, top first."""
+    assembly = model.plan.library.resolve_assembly(slab.assembly) if slab.assembly else None
+    index = assembly.structure_index() if assembly is not None else None
+    if assembly is None or index is None:
+        return ""
+    return _layer_words(model, list(assembly.layers[index + 1:]))
+
+
+def slab_use(model: ResolvedModel, slab: ResolvedSolid) -> str:
+    """What the slab is, from what stands on it: a floor, a pad, a step."""
+    shape = Polygon(slab.outline)
+    for room in model.rooms:
+        if len(room.clear_face) > 2 and shape.contains(Point(outline_center(room.clear_face))) \
+                and _bears(model, room, slab):
+            garage = str(room.occupancy).endswith("garage")
+            return f"{'Garage' if garage else room.storey.replace('-', ' ').capitalize()} floor"
+    machines = {e.tag for e in model.plan.all_elements() if e.element_kind == "Equipment"}
+    if any(item.tag in machines and shape.contains(Point(item.position))
+           for item in model.canvas_objects):
+        return "Equipment pad"
+    if any(other.tag != slab.tag and abs(other.z1_m - slab.z1_m) > 0.05
+           and Polygon(other.outline).intersection(shape).area > 0.3 * min(
+               shape.area, Polygon(other.outline).area)
+           for other in slabs_on_grade(model)):
+        return "Step"
+    return "Exterior slab"
+
+
+def _bears(model: ResolvedModel, room, slab: ResolvedSolid) -> bool:
+    storey = next((s for s in model.plan.storeys if s.tag == room.storey), None)
+    return storey is not None and abs(storey.elevation.meters - slab.z1_m) < 1.0
+
+
 def _slab_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
     rows: list[tuple[str, ...]] = []
     for slab in slabs_on_grade(model):
+        spec = getattr(model.plan.by_tag(slab.tag), "reinforcement", None)
         rows.append((
-            marks.slab[slab.tag], slab.tag, inches(slab.z1_m - slab.z0_m),
-            f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF",
-            slab.assembly or "—",
-            _under_slab_note(model, slab) or "NOT MODELLED",
-            elevation_feet(slab.z1_m),
+            marks.slab[slab.tag], slab_use(model, slab), inches(slab.z1_m - slab.z0_m),
+            f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF", elevation_feet(slab.z1_m),
+            mix_text(model, slab.assembly), "None specified" if spec is None else "See schedule",
+            under_slab_text(model, slab) or "None specified",
         ))
     return ScheduleTable(
         title="SLAB-ON-GRADE SCHEDULE",
-        columns=("MARK", "TAG", "THK", "AREA", "ASSEMBLY", "UNDER-SLAB", "T.O.S. EL."),
+        columns=("MARK", "USE", "THICK", "AREA", "TOP EL.", "CONCRETE", "STEEL",
+                 "UNDER THE SLAB, TOP FIRST"),
         rows=tuple(rows),
     )
 
 
+# --- sleeves ----------------------------------------------------------------------------
+
+_SERVES = {"water_cold": "Cold water", "water_hot": "Hot water", "power_240": "Power",
+           "power_120": "Power", "data": "Data"}
 
 
-def _is_under_wall(model: ResolvedModel, authored) -> bool:
-    hosted = model.plan.by_tag(getattr(authored, "under", "") or "")
-    return hosted is not None and hosted.element_kind in ("Wall", "FoundationWall")
+def _sleeve_in(model: ResolvedModel, sleeve, marks: FoundationMarks) -> str:
+    """The pour a sleeve is cast in, or the footing it passes beneath."""
+    mark = marks.concrete.get(sleeve.host_slab, "—")
+    host = next((s for s in bearing_solids(model) if s.tag == sleeve.host_slab), None)
+    below = (host is not None and sleeve.axis == "horizontal" and sleeve.center_z_m is not None
+             and sleeve.center_z_m + sleeve.sleeve_d_m / 2.0 <= host.z0_m + 0.01)
+    return f"Under {mark}" if below else mark
 
 
-def _supported_element(model: ResolvedModel, solid: ResolvedSolid) -> str:
-    authored = model.plan.by_tag(solid.tag)
-    under = getattr(authored, "under", None) if authored is not None else None
-    if under:
-        return str(under)
-    # A pad names no host; the post standing on it does, so read the load path backwards.
-    for element in model.plan.all_elements():
-        if element.element_kind == "Post" and getattr(element, "supported_by", None) == solid.tag:
-            return element.tag
-    return ""
-
-
-def _mark_order(mark: str) -> tuple[str, int]:
-    prefix = mark.rstrip("0123456789")
-    return prefix, int(mark[len(prefix):] or 0)
-
-
-
-
-def footing_steps(model: ResolvedModel
-                  ) -> list[tuple[ResolvedSolid, ResolvedSolid, tuple[float, float]]]:
-    """Where two *touching* footing runs bear at different elevations — a real step.
-
-    Two footings at different elevations on opposite sides of the site are two structures,
-    not a step, so adjacency in plan is the test. One callout per distinct elevation pair,
-    placed at the first adjacency in tag order, keeps the plan readable and deterministic.
-    """
-    footings = [solid for solid in bearing_solids(model) if solid.category == "footing"]
-    boxes = {solid.tag: outline_bbox(solid.outline) for solid in footings}
-    seen: set[tuple[float, float]] = set()
-    steps: list[tuple[ResolvedSolid, ResolvedSolid, tuple[float, float]]] = []
-    for index, first in enumerate(footings):
-        for second in footings[index + 1:]:
-            if abs(first.z0_m - second.z0_m) <= STEP_ELEVATION_TOLERANCE_M:
-                continue
-            if not bboxes_overlap(boxes[first.tag], boxes[second.tag], STEP_ADJACENCY_GAP_M):
-                continue
-            lower, upper = sorted((first, second), key=lambda solid: solid.z0_m)
-            key = (round(lower.z0_m, 3), round(upper.z0_m, 3))
-            if key in seen:
-                continue
-            seen.add(key)
-            low_at = outline_center(lower.outline)
-            high_at = outline_center(upper.outline)
-            steps.append((lower, upper, ((low_at[0] + high_at[0]) / 2.0,
-                                         (low_at[1] + high_at[1]) / 2.0)))
-    return steps
-
-
-def anchorage_schedule(model: ResolvedModel) -> ScheduleTable:
-    """How the wood above is fastened to the concrete below — MARK, part, pitch, count.
-
-    Two shapes, and the sheet prints whichever the model carries. An authored
-    ``ConnectorKind.ANCHOR_BOLT`` is placed one at a time, so it schedules by location and
-    carries no pitch. The ordinary case is derived: a framed wall stacked on concrete makes
-    a sill-plate construction return and ``takeoff/anchors`` counts a strap anchor along it
-    at a pitch — a derivation S-100 was already running and throwing away as a WARN.
-    Grouped by what the plate lands on and on which storey: a mudsill over a foundation
-    wall and a partition plate on a slab are two conditions sharing one part number.
-    """
-    rows = _anchor_bolt_rows(model) or _mudsill_anchor_schedule_rows(model)
+def _sleeve_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
+    boxes = structures(model)
+    rows: list[tuple[str, ...]] = []
+    for sleeve in cast_sleeves(model):
+        box = structure_box(boxes, sleeve.center)
+        east, north = ((sleeve.center[0] - box[0], sleeve.center[1] - box[1])
+                       if box is not None else sleeve.center)
+        level = (elevation_feet(sleeve.center_z_m)
+                 if sleeve.axis == "horizontal" and sleeve.center_z_m is not None else "Vertical")
+        rows.append((marks.sleeve[sleeve.tag],
+                     _SERVES.get(sleeve.purpose, sleeve.purpose.replace("_", " ").capitalize()),
+                     inches(sleeve.sleeve_d_m), _sleeve_in(model, sleeve, marks),
+                     level, feet_inches(east), feet_inches(north)))
     return ScheduleTable(
-        title="SILL ANCHORAGE SCHEDULE",
-        columns=("MARK", "TYPE", "PART", "SPACING", "QTY", "WALLS"),
+        title="CAST-IN SLEEVE SCHEDULE",
+        columns=("NO.", "FOR", "SLEEVE", "IN", "CENTER EL.", "EAST", "NORTH"),
         rows=tuple(rows),
+        notes=("East and north are to the sleeve's center from the outside southwest corner of "
+               "the foundation it is in.",),
     )
-
-
-def _anchor_bolt_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
-    """Authored cast-in bolts by product. ``Connector`` holds no diameter or embedment.
-
-    A bolt that fastens a deck LEDGER (``Beam.ledger_on``) is not sill anchorage and is left
-    out: it is the deck's attachment, graded by ``structural.deck_ledger``. Letting one in
-    would also displace every derived mudsill anchor below. A hold-down's anchor (an SSTB
-    under an HTT) is the hold-down's, not the plate's, and is left out for the same reason.
-    """
-    from typehaus.hardware.catalog import ROLE_HOLDOWN_ANCHOR_BOLT, hardware_by_model
-    from typehaus.model.enums import ConnectorKind
-    from typehaus.model.structure import is_ledger
-
-    bolts = [e for e in model.plan.all_elements()
-             if e.element_kind == "Connector"
-             and getattr(e, "kind", None) is ConnectorKind.ANCHOR_BOLT
-             and getattr(hardware_by_model(str(getattr(e, "size", "") or "")), "role",
-                         None) != ROLE_HOLDOWN_ANCHOR_BOLT
-             and not any(is_ledger(model.plan.by_tag(tag))
-                         for tag in getattr(e, "connects", ()))]
-    grouped: dict[str, list[Any]] = {}
-    for bolt in sorted(bolts, key=lambda e: e.tag):
-        grouped.setdefault(str(getattr(bolt, "size", "") or ""), []).append(bolt)
-    rows: list[tuple[str, ...]] = []
-    for index, (size, items) in enumerate(sorted(grouped.items()), start=1):
-        walls = sorted({tag for bolt in items for tag in getattr(bolt, "connects", ())})
-        rows.append((f"A{index}", "CAST-IN BOLT", size or "NOT STATED",
-                     "PER PLAN", str(len(items)), ", ".join(walls)))
-    return rows
-
-
-def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
-    """Strap anchors along the sill-plate construction returns.
-
-    The per-run count repeats ``takeoff/anchors.mudsill_anchor_rows``'s rule rather than
-    calling it: that function answers for the whole house, this table per condition.
-    ``takeoff`` is the authority and the two must agree — asserted in
-    ``test_structural_sheets``.
-    """
-    from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    from typehaus.joints.sills import anchored_sill_returns, mudsill_anchor_stations
-    from typehaus.takeoff.anchors import mudsill_anchor_rows
-
-    config = DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    rules = config.sill_plate_anchors
-    returns = anchored_sill_returns(model, config.sill_plate_takeoff_category)
-    if not returns:
-        return []
-    takeoff = mudsill_anchor_rows(model, rules, config.sill_plate_takeoff_category)
-    from typehaus.hardware.catalog import hardware_for_role
-    from typehaus.joints.sills import sill_anchor_role
-
-    def part_of(ret) -> str:
-        return hardware_for_role(sill_anchor_role(ret)).model if takeoff else "NOT STATED"
-    wall_tags = {wall.tag for wall in model.walls}
-    foundation_tags = {wall.tag for wall in foundation_walls(model)}
-    grouped: dict[tuple[str, str], list[Any]] = {}
-    for ret in returns:
-        host = ret.element_tags[0] if ret.element_tags else ""
-        kind = ("FDN WALL" if host in foundation_tags
-                else "SLAB" if host in {solid.tag for solid in model.solids}
-                else "CONCRETE")
-        grouped.setdefault((ret.storey, kind, part_of(ret)), []).append(ret)
-    pitch_m = rules.mudsill_anchor_pitch_ft * FT_TO_M
-    counts = {key: sum(max(rules.minimum_anchors_per_run,
-                           int(math.floor(ret.length_m / pitch_m + 1e-9)) + 1) for ret in runs)
-              for key, runs in grouped.items()}
-    # The anchors ``joints/sills`` adds at wall-top block stations are on foundation walls.
-    located = Counter((st.storey, hardware_for_role(st.role).model) for st in
-                      mudsill_anchor_stations(model, rules, config.sill_plate_takeoff_category))
-    for (storey, part), n in located.items():
-        if (storey, "FDN WALL", part) in counts:
-            counts[(storey, "FDN WALL", part)] += n - sum(
-                c for (s, _k, q), c in counts.items() if (s, q) == (storey, part))
-    rows: list[tuple[str, ...]] = []
-    for index, ((storey, kind, part), runs) in enumerate(sorted(grouped.items()), start=1):
-        count = counts[(storey, kind, part)]
-        carried = sorted({tag for ret in runs for tag in ret.element_tags[1:]
-                          if tag in wall_tags})
-        walls = ", ".join(carried) or f"{len(runs)} RUNS"
-        rows.append((
-            f"A{index}", f"{kind} — {storey.upper()}", part,
-            f"{feet_inches(rules.mudsill_anchor_pitch_ft / M_TO_FT)} O.C.",
-            str(count), walls))
-    return rows
