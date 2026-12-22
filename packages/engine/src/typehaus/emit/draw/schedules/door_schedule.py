@@ -3,13 +3,12 @@ and what is still open."""
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.door_open_items import door_open_items
 from typehaus.emit.draw.schedules.opening_facts import (
     NONE,
-    OUTSIDE,
     CodeFacts,
     DetailRefs,
     code_facts,
@@ -17,7 +16,6 @@ from typehaus.emit.draw.schedules.opening_facts import (
     detail_refs,
     join_marks,
     level_name,
-    plain,
     product_name,
     short_name,
     side_names,
@@ -30,25 +28,12 @@ DOOR_COLUMNS = ("MARK", "QTY", "FROM", "TO", "LEVEL", "OPERATION", "HAND", "DOOR
 TYPE_COLUMNS = ("MARK", "QTY", "PRODUCT", "UNIT SIZE", "CORE", "THICK", "GLASS", "U-FACTOR",
                 "SHGC", "VT", "FIRE RATING", "SELF-CLOSING", "LOCK", "HW SET")
 
-_WORDS = {DoorOperation.SWING: "Swing", DoorOperation.DOUBLE_SWING: "Pair, both swing",
+_WORDS = {DoorOperation.SWING: "Swing", DoorOperation.DOUBLE_SWING: "Pair, swinging",
           DoorOperation.SLIDE: "Sliding", DoorOperation.POCKET: "Pocket",
           DoorOperation.BIFOLD: "Bifold", DoorOperation.OVERHEAD: "Overhead"}
 _LOCKS = {"entry": "Keyed entry", "passage": "Passage, no lock", "privacy": "Privacy",
           "pocket_privacy": "Pocket privacy", "closet": "Closet pull",
           "garage_man_door": "Garage service door", "overhead": "Operator"}
-#: The resolver's standing findings, as a site reader needs them. Any other prints as written.
-_SAID = {
-    "adjacent walking surface or finish thickness is missing":
-        "the finished floor on one side is not stated.",
-    "exact exterior sill/track or leaf-mounted bottom-seal section is unspecified":
-        "no sill or bottom seal is selected.",
-    "documented guide/track installation is unspecified; no bottom track inferred":
-        "the floor guide or track is not selected.",
-    "compatible flooring trim or documented transition is unspecified":
-        "the trim between the two floors is not selected.",
-}
-_SUPPLIER = re.compile("supplier|section|catalog|confirm|compatib|U-factor")
-_UNREAD_SECTION = "section/installation variant is unverified"
 _UNHEATED = frozenset({"garage", "unconditioned"})
 
 
@@ -71,7 +56,9 @@ def door_tables(model, openings, doors, marks) -> list[ScheduleBlock]:
             _type_row(model, group, spec_of[group[0].tag], marks, sets)
             for group in kinds.values())),
         NoteBlock("DOOR NOTES", _notes(model, openings, spec_of, marks, facts, refs, estimates))]
-    items = _open_items(model, openings, spec_of, marks, facts)
+    items = door_open_items(
+        model, openings, spec_of, marks, facts, _fire_text,
+        lambda o: _lacks_u(spec_of[o.tag]) and not _unheated(model, o))
     if items:
         from typehaus.emit.draw.schedules.window_schedule import open_items
 
@@ -233,64 +220,32 @@ def _unheated(model, opening) -> bool:
     return bool(rooms) and all(room.occupancy in _UNHEATED for room in rooms)
 
 
-def _open_items(model, openings, spec_of, marks, facts) -> list[tuple[str, str]]:
-    found: dict[tuple[str, str], list] = {}
-
-    def add(opening, text: str) -> None:
-        who = ("Door supplier, before the order" if _SUPPLIER.search(text)
-               else "Owner, before the door order")
-        found.setdefault((text, who), []).append(marks.get(opening.tag))
-
-    for opening in openings:
-        spec, assembly = spec_of[opening.tag], opening.doorway
-        if spec is None:
-            add(opening, "no door type is chosen.")
-        if assembly is None:
-            add(opening, "the sill and floor edge are not resolved.")
-        for message in (*assembly.conflicts, *assembly.unknown) if assembly else ():
-            conflict = "CONFLICT: " if message in assembly.conflicts else ""
-            add(opening, conflict + _said(model, message))
-        if _lacks_u(spec) and not _unheated(model, opening) and OUTSIDE in side_names(
-                model, opening, facts.garage):
-            add(opening, "the U-factor is not stated.")
-        if opening.tag in facts.garage and not _fire_text(spec):
-            add(opening, "neither a solid core nor a fire rating is stated (R302.5.1).")
-    return [(f"{join_marks(who_marks)}: {text}", who)
-            for (text, who), who_marks in found.items()]
-
-
-def _said(model, message: str) -> str:
-    if message in _SAID:
-        return _SAID[message]
-    if message.endswith(_UNREAD_SECTION):
-        name = product_name(model, message.partition(":")[0])
-        whose = f" of {name}" if name != NONE else ""
-        return f"the installed sill or seal section{whose} is not confirmed."
-    return plain(model, message).rstrip(".") + "."
-
-
 def _elevations(model, kinds, spec_of, marks):
     from typehaus.emit.draw.schedules.openings import door_hand, size_pair
     from typehaus.emit.draw.schedules.type_elevations import (
+        DOOR_ELEVATIONS_IN,
         DOOR_SCALE,
-        ELEVATIONS_IN,
         door_cell,
         elevation_block,
     )
 
-    cells = []
+    alike: dict[tuple, list] = {}  # types that look the same share one drawing
     for group in kinds.values():
         spec, sizing = spec_of[group[0].tag], group[0].sizing
         size = ((sizing.nominal_w_m, sizing.nominal_h_m) if sizing
                 else (group[0].width_m, group[0].height_m))
-        hands = {door_hand(model, o, spec) for o in group}
-        hand = next(iter(hands)) if len(hands) == 1 and NONE not in hands else None
-        caption = [join_marks(marks.get(o.tag) for o in group) or NONE, _operation(spec),
-                   size_pair(*size)]
+        hands = tuple(sorted({door_hand(model, o, spec) for o in group}))
+        key = (size_pair(*size), _operation(spec), hands, getattr(spec, "glazed", False),
+               getattr(spec, "tempered", False))
+        alike.setdefault(key, [spec, size, []])[2].extend(marks.get(o.tag) for o in group)
+    cells = []
+    for (said_size, operation, hands, *_glass), (spec, size, found) in alike.items():
+        hand = hands[0] if len(hands) == 1 and hands[0] != NONE else None
+        caption = [join_marks(found) or NONE, operation, said_size]
         cells.append(door_cell(spec, size, caption + (["Hand varies"] if len(hands) > 1 else []),
                                hand))
     return elevation_block(
         "DOOR TYPES, SEEN FROM THE SECURE SIDE", cells, DOOR_SCALE,
         ("Sizes are the door as ordered, width × height. Lines meet at the hinges: dashed "
-         "swings away from you, solid swings toward you. GLASS: a glazed door, its pane size as "
-         "the maker makes it. T: tempered.",), ELEVATIONS_IN)
+         "swings away from you, solid swings toward you. G: a glazed door, its pane size as the "
+         "maker makes it. T: tempered glass.",), DOOR_ELEVATIONS_IN)

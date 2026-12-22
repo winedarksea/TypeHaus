@@ -1,5 +1,6 @@
 """Framing, the modeled frame and escape clearance are separate dimensions."""
 
+import re
 from dataclasses import replace
 
 import pytest
@@ -119,7 +120,32 @@ def test_an_escape_window_with_no_published_opening_says_it_is_estimated(starter
     assert "Yes, estimated" in said and "Yes" not in said
     assert any("Yes, estimated" in note for note in tables["WINDOW NOTES"].notes)
     assert any("escape openings with no published" in row[1]
-               for row in tables["OPEN ITEMS"].rows)
+               for row in tables["OPEN ITEMS ON THIS SHEET"].rows)
+
+
+def test_every_door_gap_prints_as_a_plain_request(catlin_model_ro):
+    """No resolver gap is lost from A-601, and none prints in the resolver's own words."""
+    from typehaus.emit.draw.schedules.door_open_items import _ASKS, said
+    from typehaus.emit.draw.schedules.openings import opening_tables
+
+    gaps = {message for o in catlin_model_ro.openings if o.is_door and o.doorway
+            for message in o.doorway.unknown}
+    asks = {said(catlin_model_ro, gap)[1] for gap in gaps}
+    assert all(any(re.search(pattern, gap) for pattern, _t, _a in _ASKS) for gap in gaps)
+    tables = {t.title: t for t in opening_tables(catlin_model_ro, "door")}
+    printed = " ".join(row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows)
+    assert all(ask in printed for ask in asks)
+    assert not re.search("XXXXW|supplier hold|await|evidence|datum", printed)
+
+
+def test_a_building_elevation_window_takes_the_type_elevation_symbol():
+    from typehaus.emit.draw.opening_symbols import window_operation
+    from typehaus.model.enums import WindowOperation
+
+    unstated = window_operation(WindowOperation.TILT_TURN, None, 0, 0, 2, 4)
+    assert [line.points[1] for line in unstated] == [(1, 0)]  # hung at the sill only
+    left = window_operation(WindowOperation.CASEMENT, "left", 0, 0, 2, 4)
+    assert [line.points[1] for line in left] == [(0, 2)]
 
 
 def test_orderable_size_rounds_down_and_never_past_the_envelope():

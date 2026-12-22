@@ -116,6 +116,20 @@ def _stair_beside(model, wall, opening, side: str) -> str:
     return NONE
 
 
+def wall_place(model: ResolvedModel, opening: ResolvedOpening) -> str:
+    """``North wall, by BATH1``: an opening with no room modelled on either side of it."""
+    from shapely.geometry import Point, Polygon
+
+    wall = model.wall(opening.host_wall)
+    if wall is None:
+        return NONE
+    at = Point(opening_center(wall, opening))
+    rooms = [(Polygon(room.clear_face).distance(at), room.tag) for room in model.rooms
+             if room.storey == wall.storey and len(room.clear_face) >= 3]
+    near = f", by {room_display_name(min(rooms)[1])}" if rooms else ""
+    return f"{facade(model, opening)} wall{near}"
+
+
 def room_of(model: ResolvedModel, opening: ResolvedOpening) -> str:
     """The room a window lights."""
     names = [n for n in dict.fromkeys(side_names(model, opening)) if n not in (NONE, OUTSIDE)]

@@ -204,7 +204,8 @@ class _Flow:
             stop = min(stop, max(at.row + 1, len(rows) - 2))
             while stop > at.row + 1 and rows[stop - 1].keep:
                 stop -= 1
-            if stop - at.row < min(_MIN_ROWS, len(rows) - at.row) and not force:
+            least = 1 if rows[at.row].strokes else _MIN_ROWS  # a row of drawings stands alone
+            if stop - at.row < min(least, len(rows) - at.row) and not force:
                 return None, at
             stop = max(stop, at.row + 1)
         bottom = top - head - sum(row.height for row in rows[at.row:stop])

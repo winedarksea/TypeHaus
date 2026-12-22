@@ -5,18 +5,20 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from typehaus.emit.draw.opening_symbols import swing_line, window_operation
 from typehaus.emit.draw.schedule_block import DrawnBlock, DrawnCell, Stroke
 from typehaus.emit.draw.sheet_style import DIMENSION_PEN, OBJECT_PEN, PROFILE_PEN
 from typehaus.model.enums import DoorOperation, WindowOperation
 from typehaus.quantities import M_PER_FT
 
 WINDOW_SCALE = (0.75, "3/4\" = 1'-0\"")
-DOOR_SCALE = WINDOW_SCALE
+DOOR_SCALE = (0.25, "1/4\" = 1'-0\"")
 ELEVATIONS_IN = 14.0        #: half a 24x36 sheet, to stand beside the schedule
+DOOR_ELEVATIONS_IN = 9.5    #: a third of one, under the hardware
 _SCHEMATIC_FACE_M = 0.075   #: ``WindowType.frame_face_width`` unset
 _ARROW_IN = 0.07
-_LETTER_IN = 0.16           #: from an edge to lettering set inside it
-_FLOOR_PAST_IN = 0.12
+_LETTER_IN = 0.14           #: between stacked letters inside a leaf
+_FLOOR_PAST_IN = 0.05
 
 
 @dataclass
@@ -46,11 +48,7 @@ class _Pen:
 
     def swing(self, x0: float, y0: float, x1: float, y1: float, hinge: str,
               dashed: bool = True) -> None:
-        """Two lines from the far corners that meet at the hinge."""
-        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-        far = {"left": ((x1, y0), (x0, my), (x1, y1)), "right": ((x0, y0), (x1, my), (x0, y1)),
-               "bottom": ((x0, y1), (mx, y0), (x1, y1)), "top": ((x0, y0), (mx, y1), (x1, y0))}
-        self.line(*far[hinge], dashed=dashed)
+        self.line(*swing_line(x0, y0, x1, y1, hinge), dashed=dashed)
 
 
 def _face(spec, name: str) -> float:
@@ -80,20 +78,14 @@ def window_cell(spec, frame: tuple[float, float], caption: Sequence[str],
     if sash is not None and sash.meters > 0 and operation != WindowOperation.FIXED:
         s = sash.meters
         pen.rect(x0 + s, y0 + s, x1 - s, y1 - s, DIMENSION_PEN)
-    inward = operation == WindowOperation.TILT_TURN
-    if operation in (WindowOperation.CASEMENT, WindowOperation.TILT_TURN) and hinge:
-        pen.swing(x0, y0, x1, y1, hinge, dashed=inward)
-    if operation == WindowOperation.TILT_TURN:
-        pen.swing(x0, y0, x1, y1, "bottom")
-    if operation == WindowOperation.AWNING:
-        pen.swing(x0, y0, x1, y1, "top", dashed=False)
+    for line in window_operation(operation, hinge, x0, y0, x1, y1):
+        pen.line(*line.points, pen=OBJECT_PEN if line.rail else DIMENSION_PEN,
+                 dashed=line.dashed)
     mx, my = (x0 + x1) / 2, (y0 + y1) / 2
     if operation == WindowOperation.DOUBLE_HUNG:
-        pen.line((x0, my), (x1, my), pen=OBJECT_PEN)
         pen.arrow(mx, y0 + (my - y0) * 0.3, mx, y0 + (my - y0) * 0.7)
         pen.arrow(mx, y1 - (y1 - my) * 0.3, mx, y1 - (y1 - my) * 0.7)
     if operation == WindowOperation.SLIDER:
-        pen.line((mx, y0), (mx, y1), pen=OBJECT_PEN)
         pen.arrow(x0 + (mx - x0) * 0.3, my, x0 + (mx - x0) * 0.7, my)
     inside = ()
     if getattr(spec, "tempered", False):
@@ -134,9 +126,9 @@ def door_cell(spec, size: tuple[float, float], caption: Sequence[str],
         pen.arrow(mid, height * 0.3, mid, height * 0.6)
     words = []
     if getattr(spec, "glazed", False):
-        words = ["GLASS", "T"] if getattr(spec, "tempered", False) else ["GLASS"]
+        words = ["G", "T"] if getattr(spec, "tempered", False) else ["G"]
     centres = [width * (k + 0.5) / count for k in range(count)] if count == 2 else [mid]
-    inside = tuple((x * pen.per_m, height * pen.per_m - _LETTER_IN * (1.3 + k), word)
+    inside = tuple((x * pen.per_m, height / 2 * pen.per_m - _LETTER_IN * k + 0.02, word)
                    for x in centres for k, word in enumerate(words))
     return DrawnCell(width * pen.per_m, height * pen.per_m, tuple(pen.strokes), tuple(caption),
                      inside)

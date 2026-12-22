@@ -18,6 +18,7 @@ from typehaus.emit.draw.schedules.opening_facts import (
     product_name,
     room_of,
     side_names,
+    wall_place,
 )
 from typehaus.model.enums import WindowOperation
 from typehaus.quantities import M_PER_IN
@@ -100,7 +101,7 @@ def _unit_tables(model, units, windows, marks) -> list[ScheduleBlock]:
 
 
 def open_items(items) -> ScheduleTable:
-    return ScheduleTable("OPEN ITEMS", ("NO.", "ITEM", "CLOSED BY"),
+    return ScheduleTable("OPEN ITEMS ON THIS SHEET", ("NO.", "ITEM", "TO BE CLOSED BY (PROPOSED)"),
                          tuple((str(n), *item) for n, item in enumerate(items, 1)))
 
 
@@ -254,7 +255,8 @@ def _rough_row(model, opening) -> tuple[str, ...]:
     from typehaus.emit.draw.schedules.openings import _fi, ro_sill_m, size_pair
 
     sides = [name for name in dict.fromkeys(side_names(model, opening)) if name != NONE]
-    return (" to ".join(sides) or NONE, level_name(model, opening), _purpose(model, opening),
+    return (" to ".join(sides) or wall_place(model, opening),
+            level_name(model, opening), _purpose(model, opening),
             size_pair(opening.width_m, opening.height_m, 16), _fi(ro_sill_m(model, opening), 16),
             "Through" if opening.depth_m is None else _inches(opening.depth_m))
 
