@@ -37,6 +37,7 @@ from typehaus.resolve.geometry import length, polygon_area, sub, wall_frame
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.layer_seat import mean_bottom
 from typehaus.resolve.model import ResolvedLayer, ResolvedModel, ResolvedWall
+from typehaus.resolve.model_wall_skin import host_layer, skin_of
 from typehaus.resolve.rainscreen_closures import BUG_SCREEN_MATERIAL
 from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
 from typehaus.resolve.roof_planes import layer_area_m2
@@ -266,6 +267,12 @@ def wall_layer_areas(model: ResolvedModel):
                 # noise must not split one board into a BOM line per piece.
                 yield (wall, layer, (scope, function.value, layer.material_ref,
                                      round(layer.thickness_m, 9)), covered)
+        # The same layers carried up over a truss (#183): once each, on the wall's own row.
+        for ext in skin_of(model, wall):
+            layer = host_layer(wall, ext)
+            if layer is not None and LayerFunction(ext.function) in _BILLABLE:
+                yield (wall, layer, (scope, ext.function, ext.material_ref,
+                                     round(ext.thickness_m, 9)), ext.area_m2)
 
 
 def envelope_layer_takeoff(model: ResolvedModel) -> list[dict[str, object]]:

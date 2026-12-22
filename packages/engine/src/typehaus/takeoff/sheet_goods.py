@@ -15,6 +15,7 @@ from typehaus.model.sheet_layout import SheetLayoutStandard
 from typehaus.resolve.geometry import length, polygon_area, sub
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_wall_skin import host_layer, skin_of
 from typehaus.resolve.roof_planes import layer_area_m2
 from typehaus.resolve.sheathing_corner import layer_run_m
 from typehaus.resolve.sheet_stock import (
@@ -78,6 +79,8 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     # falls back to area / sheet.
     layouts = {(tag, name): lay for lay in model.sheet_layouts
                for tag, name, _lo, _hi in lay.faces}
+    skin_layouts = {(tag, name, lay.skin): lay for lay in model.skin_sheet_layouts
+                    for tag, name, _lo, _hi in lay.faces}
     laid: dict[tuple[str, str, float, float | None], list] = defaultdict(list)
     unlaid: dict[tuple[str, str, float, float | None], float] = defaultdict(float)
     openings_by_wall: dict[str, list] = defaultdict(list)
@@ -91,6 +94,20 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         axis_run = length(sub(wall.axis[1], wall.axis[0]))
         height = ((wall.top_z0_m or wall.z1_m) + (wall.top_z1_m or wall.z1_m)) / 2 - wall.z0_m
         stated = dict(wall_sheathing(model.plan, wall))
+
+        def lay(key, layout, area) -> None:
+            areas[key] += max(0.0, area)
+            if layout is None:
+                unlaid[key] += max(0.0, area)
+            elif all(layout is not seen for seen in laid[key]):  # a run crosses walls
+                laid[key].append(layout)
+
+        for ext in skin_of(model, wall):  # above the plate, over a truss (#183)
+            layer = host_layer(wall, ext)
+            if ext.function == "sheathing" and layer is not None:
+                lay(("exterior wall", layer.material_ref, layer.thickness_m,
+                     stated.get(layer.source_layer_name or layer.name)),
+                    skin_layouts.get((wall.tag, layer.name, ext.kind)), ext.area_m2)
         for layer in wall.layers:
             if layer.function != "sheathing":
                 continue
@@ -104,20 +121,15 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
                 if cuts_layer(wall, layer.name, op))
             key = ("exterior wall", layer.material_ref, layer.thickness_m,
                    stated.get(layer.source_layer_name or layer.name))
-            areas[key] += max(0.0, wall_area)
-            if (layout := layouts.get((wall.tag, layer.name))) is not None:
-                if all(layout is not seen for seen in laid[key]):  # a run crosses walls
-                    laid[key].append(layout)
-            else:
-                unlaid[key] += max(0.0, wall_area)
+            lay(key, layouts.get((wall.tag, layer.name)), wall_area)
 
     # A sheet-laid panel siding (decision #146): its sheets off its pieces, never unlaid.
-    for lay in model.sheet_layouts:
-        if lay.function == "cladding":
-            key = ("cladding panel", lay.material_ref, lay.thickness_m,
-                   round(lay.sheet_l_m / 0.0254, 6))
-            laid[key].append(lay)
-            areas[key] += sum(p.area_m2 for p in lay.pieces) - _cut_area_m2(model, lay)
+    for panels in model.sheet_layouts:
+        if panels.function == "cladding":
+            key = ("cladding panel", panels.material_ref, panels.thickness_m,
+                   round(panels.sheet_l_m / 0.0254, 6))
+            laid[key].append(panels)
+            areas[key] += sum(p.area_m2 for p in panels.pieces) - _cut_area_m2(model, panels)
 
     for roof in model.roofs:
         assembly = model.plan.library.resolve_assembly(roof.assembly)

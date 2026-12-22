@@ -53,7 +53,7 @@ def resolve_mixed_corners(model) -> None:
         directions = tuple(incident.direction for incident in junction.incidents)
         x, y = _intersection(faces[0][1], faces[1][1], faces[0][2], faces[1][2])
         # Walk all cladding at the same corner, including a gable wall without a
-        # matching wall on the adjacent eave and the eave's roof closure band.
+        # matching wall on the adjacent eave and that eave's skin above the plate.
         lows, highs = [], []
         for face_index, direction in enumerate(directions):
             side_walls = corner_side_walls(model, junction.point, faces[face_index][0].material_ref)

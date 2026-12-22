@@ -743,6 +743,7 @@ class _FakePlan:
 class _FakeLayer:
     def __init__(self, function: str, material_ref: str) -> None:
         self.function, self.material_ref = function, material_ref
+        self.name = function
 
 
 class _FakeWall:
@@ -751,6 +752,7 @@ class _FakeWall:
     def __init__(self, run_ft: float, rise_ft: float, cladding_ref: str,
                  storey: str = "main") -> None:
         self.storey = storey
+        self.uid = f"FAKE-{id(self)}"
         self.axis = ((0.0, 0.0), (run_ft * FT_TO_M, 0.0))
         self.z0_m, self.z1_m = 0.0, rise_ft * FT_TO_M
         self.top_z0_m = self.top_z1_m = None
@@ -896,23 +898,16 @@ def test_catlin_bills_panel_screws_on_the_house_and_garage_walls(catlin_model) -
     assert "openings not deducted" in field["basis"]
     assert "36 in panel coverage" in sidelap["basis"]
     assert field["count"] > sidelap["count"] > 0
-    # 1,451 field / 380 sidelap: 930/234 house PBR (EAST AND WEST ONLY — the north and
-    # south elevations are concealed-fastener board & batten) + 500/140 garage corrugated.
-    # The garage count is a known approximation — ``ExposedFastenerCladdingRules``
-    # hard-codes PBR's 12" rib pitch and 36" coverage rather than corrugated's 2-2/3"/32"
-    # (prices.toml, `S-5-N` row) — recorded there rather than fixed for one building.
-    # The garage storey went 500/140 -> 521/146 on 2026-09-10, and the difference was never
-    # the garage: `W-BW-SCREEN`, the north entry's west screen panel, was filed on this storey
-    # for want of one of its own and is corrugated on BOTH faces, so it bills two skins. On
-    # 2026-09-13 the entry got `entry-low` and the garage went back to 500/140 with the
-    # screen's 21/6 billed against the entry. The TOTALS did not move — the same panels, the
-    # same screws, attributed to the structure that owns them.
-    assert field["count"] == 1451
-    assert field["by_storey"]["garage"] == 500 and field["by_storey"]["entry-low"] == 21
-    # 374 since 2026-10-21: bath 1's rework moved the W-M-W1C/W-M-W2 split 1 1/2" and left W-M-W1C
-    # exactly one 36" coverage long, so it has no sidelap joint (6 stitches).
-    assert sidelap["count"] == 374
-    assert sidelap["by_storey"]["garage"] == 140 and sidelap["by_storey"]["entry-low"] == 6
+    # The house's PBR (east and west only: north and south are concealed-fastener board &
+    # batten), the garage's corrugated and the entry screen's two faces. The garage count is a
+    # known approximation: ``ExposedFastenerCladdingRules`` hard-codes PBR's 12" rib pitch and
+    # 36" coverage, not corrugated's 2-2/3"/32" (prices.toml, `S-5-N` row).
+    # Above the plates (#183): each garage gable half is 12' long at a 2' mean rise, 13 strips x
+    # 2 rows x 4 = 104; the house's eave strips add one row at the girt return, 79.
+    assert field["by_storey"]["garage"] == 500 + 104 and field["by_storey"]["entry-low"] == 21
+    assert field["count"] == 1451 + 104 + 79
+    assert sidelap["by_storey"]["garage"] == 140 + 32 and sidelap["by_storey"]["entry-low"] == 6
+    assert sidelap["count"] == 374 + 32 + 21
 
 
 # --- counted upgrade fasteners (decision #105) ----------------------------------------

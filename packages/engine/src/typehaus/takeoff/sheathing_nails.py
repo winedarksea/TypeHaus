@@ -16,7 +16,9 @@ from typehaus.model.enums import LayerFunction
 from typehaus.model.floors import FloorSystem
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
+from typehaus.resolve.framing.truss_sticks import GABLE_STUD_SPACING_M
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.resolve.roof_planes import layer_area_m2
 from typehaus.resolve.sheet_stock import (
     SHEET_WIDTH_IN,
@@ -107,6 +109,12 @@ def sheathing_nail_rows(model: ResolvedModel) -> list:
                 continue
             area = wall_layer_net_area_m2(model, wall, resolved, net[wall.tag])
             add(layer, area, wall.storey, _support_oc_in(assembly), True, wall.tag)
+        for ext in skin_of(model, wall):  # over a truss (#183); a gable's nails to its verticals
+            layer = wall_layer(model.plan, wall, ext.layer_name)
+            if layer is not None and layer.nailing is not None:
+                add(layer, ext.area_m2, wall.storey,
+                    GABLE_STUD_SPACING_M / M_PER_IN if ext.kind == "gable"
+                    else _support_oc_in(assembly), True, wall.tag)
     for roof in model.roofs:
         assembly = model.plan.library.resolve_assembly(roof.assembly)
         for layer in assembly.layers if assembly else ():

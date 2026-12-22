@@ -86,8 +86,7 @@ def _member_parts(members: tuple[FramedMember, ...] | list[FramedMember]) -> tup
             solids=(solid,),
             material_key=member_material_key(member),
             # Framing is a trade toggle, not a band of an assembly stack — except for
-            # the skin members (closure bands, derived trim), which belong with the
-            # layer they continue.
+            # the derived trim, which belongs with the layer it finishes.
             layer_group=(layer_visibility_group(member.category)
                          if member.material else "structure"),
             member_uid=member_uid(member),

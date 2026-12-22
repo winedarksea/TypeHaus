@@ -66,6 +66,12 @@ def wall_skin_uid(wall) -> str:
     return f"{wall.uid}::skin"
 
 
+def host_layer(wall, ext: WallSkinExtension):
+    """The wall layer ``ext`` continues; a cut wall holds it as ``<layer>-abut-<i>`` pieces."""
+    return next((ly for ly in wall.layers if ly.name == ext.layer_name),
+                next((ly for ly in wall.layers if ly.source_layer_name == ext.layer_name), None))
+
+
 def skin_of(model, wall) -> tuple[WallSkinExtension, ...]:
     """``wall``'s skin above its plate: the one lookup every reader uses."""
     return tuple(ext for ext in getattr(model, "wall_skin_extensions", ())

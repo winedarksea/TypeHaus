@@ -35,6 +35,7 @@ from typehaus.resolve.framing.truss_wall import (
 )
 from typehaus.resolve.geometry import length, sub
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.takeoff.hardware_row import hardware_row
 
 # Float slack when a run divides evenly into its spacing (an 18 ft wall at 16 in o.c.).
@@ -156,6 +157,13 @@ def _wall_height_m(wall) -> float:
     return top - wall.z0_m
 
 
+def _fields(model, wall, layer_name: str) -> list[tuple[float, float]]:
+    """``(run, mean rise)`` of a layer: the wall's face, then its skin over a truss (#183)."""
+    return [(length(sub(wall.axis[1], wall.axis[0])), _wall_height_m(wall)),
+            *((ext.run_m, ext.area_m2 / ext.run_m) for ext in skin_of(model, wall)
+              if ext.layer_name == layer_name)]
+
+
 def exterior_insulation_screw_rows(model: ResolvedModel,
                                    rules: ExteriorInsulationFastenerRules) -> list:
     """Wall-furring and roof-batten screw lines, one row per (scope, screw length).
@@ -190,23 +198,18 @@ def exterior_insulation_screw_rows(model: ResolvedModel,
             group["required_in"], group["fastening"] = required_in, fastening
 
     for wall in model.walls:
-        # A TRUSS WALL has no screwed-strip condition at all, and billing it one is the
-        # error this branch exists to stop. Its stack reads sheathing -> foam -> furring
-        # exactly as a rigid-CI wall's does, so the walk above happily "finds" a strip
-        # standing 5" off the studs and orders an 8" screw for every cell of a 16x24 grid.
-        # There is no such screw. The outrigger is lap-screwed to a plywood tab, the tab to
-        # a block, and only the BLOCK is fastened back to the framing — through 1-1/2" of
-        # wood and the sheathing, with no foam in the path, because the foam is sprayed
-        # around the truss afterwards. Those screws are billed off the blocks themselves,
-        # below, where their count is the model's and not a grid's.
+        # A TRUSS WALL has no screwed-strip condition: its stack reads sheathing -> foam ->
+        # furring as a rigid-CI wall's does, but only its BLOCKS are fastened back to the
+        # framing, with no foam in the path (it is sprayed in afterwards). Those screws are
+        # billed off the blocks themselves, below.
         if truss_layer_name(model.plan, wall.assembly) is not None:
             continue
         fastening = exterior_insulation_fastening(_wall_layer_stack(wall), rules)
         if fastening is None:
             continue
-        run_m = length(sub(wall.axis[1], wall.axis[0]))
         add("exterior wall furring", wall.storey, fastening,
-            fastener_grid_count(run_m, _wall_height_m(wall), strip_spacing_m, pitch_m))
+            sum(fastener_grid_count(run_m, rise_m, strip_spacing_m, pitch_m)
+                for run_m, rise_m in _fields(model, wall, fastening.fastened_layer)))
 
     for roof in model.roofs:
         assembly = model.plan.library.resolve_assembly(roof.assembly)
@@ -459,20 +462,17 @@ def exposed_fastener_cladding_screw_rows(model: ResolvedModel,
     field_by_storey: Counter = Counter()
     sidelap_by_storey: Counter = Counter()
     for wall in model.walls:
-        if _exposed_fastener_cladding_layer(model, wall) is None:
-            continue
-        run_m = length(sub(wall.axis[1], wall.axis[0]))
-        rise_m = _wall_height_m(wall)
-        if run_m <= 0.0 or rise_m <= 0.0:
-            continue
-        field_by_storey[wall.storey] += fastener_grid_count(
-            run_m, rise_m, rib_pitch_m, support_pitch_m)
-        # Joints, not panels. N panels lap at N-1 joints, and a run exactly one coverage
-        # wide has no sidelap at all — billing a stitch line there would put screws down a
-        # seam that does not exist. A partial last panel still makes a joint, hence ceil.
-        joints = max(0, int(math.ceil(run_m / coverage_m - _GRID_EPSILON)) - 1)
-        per_joint = int(math.floor(rise_m / stitch_pitch_m + _GRID_EPSILON)) + 1
-        sidelap_by_storey[wall.storey] += joints * per_joint
+        layer = _exposed_fastener_cladding_layer(model, wall)
+        for run_m, rise_m in _fields(model, wall, layer.name) if layer is not None else ():
+            if run_m <= 0.0 or rise_m <= 0.0:
+                continue
+            field_by_storey[wall.storey] += fastener_grid_count(
+                run_m, rise_m, rib_pitch_m, support_pitch_m)
+            # Joints, not panels: N panels lap at N-1 joints, and a run one coverage wide has
+            # none. A partial last panel still makes a joint, hence ceil.
+            joints = max(0, int(math.ceil(run_m / coverage_m - _GRID_EPSILON)) - 1)
+            per_joint = int(math.floor(rise_m / stitch_pitch_m + _GRID_EPSILON)) + 1
+            sidelap_by_storey[wall.storey] += joints * per_joint
 
     embedment = (f"{rules.panel_thickness_in:g} in panel + "
                  f"{rules.support_embedment_in:g} in support embedment = "

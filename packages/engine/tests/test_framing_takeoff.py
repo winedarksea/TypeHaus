@@ -54,8 +54,13 @@ def test_board_feet_parses_dimensional_and_builtup_profiles() -> None:
     assert _board_feet_per_ft("12x5 panel") is None
 
 
+def _girt_returns(model) -> list:
+    """The one lumber layer of the wall skin over a truss (#183)."""
+    return [ext.member for ext in model.wall_skin_extensions if ext.function == "furring"]
+
+
 def test_framing_takeoff_reconciles_and_groups(catlin_model) -> None:
-    members = catlin_model.all_members()
+    members = [*catlin_model.all_members(), *_girt_returns(catlin_model)]
     assert members  # the catlin model frames thousands of members
 
     rows = framing_takeoff(catlin_model)
@@ -337,7 +342,7 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
     # was never told, so it read four pieces short and said nothing about which four. The
     # cast treads that replaced them are the same case (→ the same subtraction in
     # `test_framing_takeoff_reconciles_and_groups`).
-    members = catlin_model.all_members()
+    members = [*catlin_model.all_members(), *_girt_returns(catlin_model)]
     ripped = sum(1 for m in members if rip_stock(m.profile, m.material) is not None)
     not_lumber = sum(1 for m in members if m.category in {"tread", "winder", "landing", "riser"}
                      and m.material in _NOT_LUMBER)

@@ -414,7 +414,7 @@ def _roof_wall_conditions(model: ResolvedModel, authored_roof: Roof,
         # that runs up to the roof (a centre bearing wall, a partition) has no weather skin
         # either and needs no substitution: its junction with the roof is its own condition,
         # correctly keyed on its own assembly. And a single authored link is the right reach
-        # here — unlike the closure band, which needs the whole eave line — because a
+        # here — unlike the skin above the plate, which needs the whole eave line — because a
         # condition is a DETAIL KEY, and one key per assembly pair is the whole point.
         skinned = wall
         if wall_tag in authored_roof.bearing_refs and not skin_layers(wall):

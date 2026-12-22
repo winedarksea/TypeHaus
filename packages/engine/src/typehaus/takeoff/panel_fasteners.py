@@ -19,6 +19,7 @@ from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.takeoff.envelope import wall_layer_net_area_m2, wall_net_areas_m2
 from typehaus.takeoff.hardware_row import hardware_row
 
@@ -73,7 +74,8 @@ def concealed_panel_screw_rows(model: ResolvedModel) -> list:
         material = cladding and _counted_material(model, cladding[-1].material_ref)
         if material:
             layer = cladding[-1]
-            area = wall_layer_net_area_m2(model, wall, layer, net[wall.tag])
+            area = wall_layer_net_area_m2(model, wall, layer, net[wall.tag]) + sum(
+                ext.area_m2 for ext in skin_of(model, wall) if ext.function == _CLADDING)
             pitch = _pitch_in(model, material, wall.assembly, wall.tag)
             areas.setdefault((layer.material_ref, "wall", pitch), Counter())[wall.storey] += area
     for roof in model.roofs:
