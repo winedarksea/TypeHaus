@@ -46,7 +46,7 @@ def build_storey_framing_schedules(model: ResolvedModel, levels: Sequence[Framed
     """The keyed schedules for a whole storey: every row is a mark on the plan."""
     if not levels:
         return []
-    tables = [_member_schedule(levels), _beam_post_schedule(model, levels),
+    tables = [_member_schedule(levels), beam_post_schedule(model, *_borne(levels)),
               header_schedule(model, [(level.marks, *row) for level in levels
                                       for row in level.headers], "WALLS BELOW THIS FLOOR"),
               hardware_schedule(model, hardware)]
@@ -71,10 +71,14 @@ def _member_schedule(levels: Sequence[FramedLevel]) -> ScheduleTable:
                                   "LONGEST"), rows=tuple(rows))
 
 
-def _beam_post_schedule(model: ResolvedModel, levels: Sequence[FramedLevel]) -> ScheduleTable:
-    marks = levels[0].marks
-    beams = {beam.tag: (beam, span) for level in levels for beam, span in level.beams}
-    posts = {post.tag: post for level in levels for post in level.posts}
+def _borne(levels: Sequence[FramedLevel]) -> tuple[dict, dict, dict]:
+    return (levels[0].marks, {b.tag: (b, span) for lv in levels for b, span in lv.beams},
+            {post.tag: post for lv in levels for post in lv.posts})
+
+
+def beam_post_schedule(model: ResolvedModel, marks: dict, beams: dict,
+                       posts: dict) -> ScheduleTable:
+    """``beams`` is ``{tag: (Beam, length m)}``, ``posts`` ``{tag: Post}``."""
     rows = [(marks[tag], "Ledger" if beam.ledger_on else "Beam", _material(model, beam),
              feet_inches(span), beam_supports(model, beam, marks) or "Not stated")
             for tag, (beam, span) in beams.items()]

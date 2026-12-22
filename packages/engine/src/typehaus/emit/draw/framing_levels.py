@@ -123,13 +123,16 @@ def assign_storey_marks(levels: Sequence[FramedLevel]) -> dict:
             marks.setdefault(beam.tag, f"BM{_next(marks, 'BM')}")
         for post in level.posts:
             marks.setdefault(post.tag, f"PT{_next(marks, 'PT')}")
-    header_keys: dict[tuple, str] = {}
-    for level in levels:
-        for wall, member, _opening in level.headers:
-            key = (member.profile, round(member.length_m, 2), jamb_studs(wall, member))
-            mark = header_keys.setdefault(key, f"H{len(header_keys) + 1}")
-            marks[f"{wall.tag}/{member.child_key}"] = mark
+    marks.update(header_marks([row for level in levels for row in level.headers]))
     return marks
+
+
+def header_marks(headers: Sequence[tuple]) -> dict[str, str]:
+    """``"{wall}/{child key}" -> H#``: headers alike in size, length and jamb studs share one."""
+    known: dict[tuple, str] = {}
+    return {f"{wall.tag}/{member.child_key}": known.setdefault(
+        (member.profile, round(member.length_m, 2), jamb_studs(wall, member)),
+        f"H{len(known) + 1}") for wall, member, _opening in headers}
 
 
 def jamb_studs(wall: ResolvedWall, header) -> tuple[int, int] | None:

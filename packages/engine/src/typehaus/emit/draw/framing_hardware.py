@@ -26,7 +26,7 @@ _TYPICAL = {
 }
 _KNOT_M = 0.7         #: parts this close print as one mark
 _BAND_M = (0.25, 0.10)  #: how far under and over a deck's framing its hardware reaches
-_NOT_HERE = frozenset({"hold_down", "pipe_strap", "equipment_anchor", "standing_seam_clamp",
+NOT_ON_FRAMING = frozenset({"hold_down", "pipe_strap", "equipment_anchor", "standing_seam_clamp",
                        "snow_guard"})  #: on the braced wall plans, or not framing
 
 
@@ -76,18 +76,18 @@ def level_hardware(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[
                                           *(p.tag for p in lv.posts))}
     known |= {stair.tag for stair in model.stairs if stair.storey in storeys}
     for c in model.plan.elements_of_kind("Connector"):
-        if (c.kind.value in _NOT_HERE or not c.size or c.size not in marks
+        if (c.kind.value in NOT_ON_FRAMING or not c.size or c.size not in marks
                 or c.hanger_spec_pair(model.plan) is not None or not known & set(c.connects)):
             continue
         if any(getattr(model.plan.by_tag(t), "element_kind", "") == "FloorSystem"
                and t not in known for t in c.connects):
             continue  # another level's joists, on a post that reaches this one
-        where = _join(_tag_words(model, levels, tag) for tag in c.connects[:2])
+        where = join_words(_tag_words(model, levels, tag) for tag in c.connects[:2])
         if any(getattr(model.plan.by_tag(t), "element_kind", "") == "Stair"
                for t in c.connects):  # the stair is not on this plan
             seats[c.size, where] = seats.get((c.size, where), 0) + 1
             continue
-        found.setdefault((c.size, _anchor(model, c.connects), where), []
+        found.setdefault((c.size, connector_anchor(model, c.connects), where), []
                          ).append(c.position.xy_m)
     places = [Place(marks[part], part, where or "As drawn", anchor, tuple(points))
               for (part, anchor, where), points in found.items()]
@@ -116,7 +116,7 @@ def _on_any(model: ResolvedModel, joint) -> bool:
     return False
 
 
-def _anchor(model: ResolvedModel, tags: Sequence[str]) -> str:
+def connector_anchor(model: ResolvedModel, tags: Sequence[str]) -> str:
     kinds = {tag: getattr(model.plan.by_tag(tag), "element_kind", "") for tag in tags}
     for kind in ("Post", "Beam"):
         if found := next((tag for tag in tags if kinds[tag] == kind), None):
@@ -138,10 +138,10 @@ def _joint_words(model: ResolvedModel, levels: Sequence[FramedLevel], joint) -> 
            and _gap(joint.point, m) < _KNOT_M
            for stair in model.stairs for m in stair.members):
         return "Stair landing framing to its posts"
-    return _join((held, to))
+    return join_words((held, to))
 
 
-def _join(words: Iterable[str]) -> str:
+def join_words(words: Iterable[str]) -> str:
     text = " to ".join(w for w in words if w)
     return text[:1].upper() + text[1:]
 

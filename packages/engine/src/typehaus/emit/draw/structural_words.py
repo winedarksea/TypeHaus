@@ -65,6 +65,8 @@ def support_words(model: ResolvedModel, tag: str, marks: Mapping[str, str]) -> s
     if kind == "Beam":
         return f"{member_words(element.size)} beam"
     if kind == "Post":
+        if "concrete" in structure_words(model, element.assembly or "").lower():
+            return f"{member_words(element.size)} concrete column"
         return f"{member_words(element.size)} post"
     return {"Footing": "Footing", "Pad": "Concrete pad", "Slab": "Concrete slab",
             "FloorSystem": "Floor framing"}.get(kind, "")

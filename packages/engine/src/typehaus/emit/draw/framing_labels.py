@@ -97,8 +97,8 @@ def field_label(b: SceneBuilder, key: str, words: Sequence[str], joists: Sequenc
                     _arrow(b, (start, end), across, (centre - width / 2 - 3.0 * pt,
                                                      centre + width / 2 + 3.0 * pt), along, pt)
                     return None
-    member = min(joists, key=lambda m: math.dist(_middle(m), (middle[0], middle[1])))
-    return mark_label(key, "\n".join(words), _middle(member), 0.0,
+    member = min(joists, key=lambda m: math.dist(middle(m), (middle[0], middle[1])))
+    return mark_label(key, "\n".join(words), middle(member), 0.0,
                        scale, within, 85)
 
 
@@ -131,7 +131,7 @@ def _arrow(b: SceneBuilder, bay: tuple[float, float], across: float, words: tupl
                     pattern="SOLID", fill=SOLID_FILL, layer=_LAYER))
 
 
-def _middle(member) -> Pt:
+def middle(member) -> Pt:
     return (member.p0[0] + member.p1[0]) / 2.0, (member.p0[1] + member.p1[1]) / 2.0
 
 
@@ -176,7 +176,7 @@ def member_labels(levels: Sequence[FramedLevel], scale: float, within: Bounds) -
     for mark, members in found.items():
         member = max(members, key=lambda m: m.length_m)
         out.append(mark_label(f"framing:member-{mark}",
-                               mark if len(members) == 1 else f"{mark} TYP", _middle(member),
+                               mark if len(members) == 1 else f"{mark} TYP", middle(member),
                                0.0, scale, within, 40))
     return out
 
@@ -188,7 +188,7 @@ def header_labels(model: ResolvedModel, levels: Sequence[FramedLevel], scale: fl
         for wall, member, opening_tag in level.headers:
             key = f"{wall.tag}/{member.child_key}"
             opening = next((o for o in model.openings if o.tag == opening_tag), None)
-            at = (opening_center(wall, opening) if opening is not None else None) or _middle(member)
+            at = (opening_center(wall, opening) if opening is not None else None) or middle(member)
             out.setdefault(key, mark_label(f"framing:{key}", level.marks[key], at,
                                             wall.thickness_m / 2.0, scale, within, 60,
                                             bare=True))
