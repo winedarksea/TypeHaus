@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.emit.draw.dimension_rows import dimension_reserve
+from typehaus.emit.draw.roof_sheet import roof_sheet
 from typehaus.emit.draw.roofplan import build_roof_plan
 from typehaus.emit.draw.scene import Scene
 from typehaus.resolve.model import ResolvedModel
@@ -42,7 +43,7 @@ def roof_plan_sheet() -> Any:
     def scene(model: ResolvedModel) -> Scene:
         from typehaus.emit.draw.sheet_writer import current_paper
 
-        return framed_roof_plan(model, current_paper())
+        return roof_sheet(model, current_paper()) or framed_roof_plan(model, current_paper())
 
     scene.func = build_roof_plan  # type: ignore[attr-defined]
     scene.keywords = {}           # type: ignore[attr-defined]

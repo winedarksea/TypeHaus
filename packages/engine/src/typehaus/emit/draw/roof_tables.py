@@ -1,0 +1,134 @@
+"""The tables and notes beside the printed roof plan."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from typehaus.emit.draw.elevation_annotate import feet_inches_signed
+from typehaus.emit.draw.roof_dimensions import footprint_box
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.view_index import view_index
+from typehaus.emit.draw.view_titles import roof_name
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.roof_finished import finished_roof_elevations
+from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
+
+_SF_PER_M2 = 1.0 / 0.09290304
+_LEAST_IN = 1.0      #: a shorter overhang is a lap
+
+
+def roof_pitch(model: ResolvedModel, roof: ResolvedRoof) -> str:
+    pitch = getattr(model.plan.by_tag(roof.tag), "pitch", None)
+    if pitch is not None:
+        return f"{pitch.rise:g}:{pitch.run:g}"
+    a, b, _c = roof.planes[0].equation
+    return f"{(a * a + b * b) ** 0.5 * 12.0:.3g}:12"
+
+
+def roof_overhangs(model: ResolvedModel, roof: ResolvedRoof) -> dict[str, float]:
+    """Cladding face to roof edge by side, metres; empty where no wall stands under it."""
+    x0, x1, y0, y1 = footprint_box(roof)
+    faces = [p for w in model.walls if w.storey == roof.storey and all(
+        x0 - 0.01 <= q[0] <= x1 + 0.01 and y0 - 0.01 <= q[1] <= y1 + 0.01 for q in w.axis)
+        for layer in w.depth_layers()[-1:] if layer.function == "cladding" for p in layer.polygon]
+    if not faces or roof.host_roof is not None:
+        return {}
+    xs, ys = [p[0] for p in faces], [p[1] for p in faces]
+    return {"west": max(min(xs) - x0, 0.0), "east": max(x1 - max(xs), 0.0),
+            "south": max(min(ys) - y0, 0.0), "north": max(y1 - max(ys), 0.0)}
+
+
+def roof_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
+    return [b for b in (_roofs(model), _ventilation(model), _notes(model)) if b is not None]
+
+
+def _roofs(model: ResolvedModel) -> ScheduleTable:
+    rows = []
+    for roof in sorted(model.roofs, key=lambda r: -r.surface_area_m2):
+        eave, ridge = finished_roof_elevations(model, roof)
+        assembly = model.plan.library.resolve_assembly(roof.assembly)
+        layers = assembly.layers if assembly is not None else ()
+
+        def named(function: str, layers=layers) -> str:
+            found = [getattr(model.plan.library.material(layer.material_ref), "name", "")
+                     for layer in layers if layer.function.value == function]
+            return found[-1] if found else "-"
+
+        over = roof_overhangs(model, roof)
+        across = ("south", "north") if roof.ridge_direction == "x" else ("west", "east")
+        along = ("west", "east") if roof.ridge_direction == "x" else ("south", "north")
+        rows.append((roof_name(model, roof.tag), roof_pitch(model, roof),
+                     f"{roof.surface_area_m2 * _SF_PER_M2:,.0f} SF", feet_inches_signed(eave),
+                     feet_inches_signed(ridge), _over(over, across), _over(over, along),
+                     named("cladding"), named("membrane")))
+    return ScheduleTable(
+        "ROOFS", ("Roof", "Slope", "Area", "Eave EL.", "Ridge EL.", "Eave overhang",
+                  "Gable overhang", "Roofing", "Underlayment"), tuple(rows),
+        notes=("Area is measured on the slope, roof edge to roof edge. Elevations are to the top "
+               "of the roofing. Overhangs run from the face of the siding to the roof edge.",))
+
+
+def _over(over: dict[str, float], sides: tuple[str, str]) -> str:
+    if not over:
+        return "-"
+    found = [over[s] / M_PER_IN for s in sides]
+    texts = [feet_inches_8th(v) if v >= _LEAST_IN else "None" for v in found]
+    if texts[0] == texts[1]:
+        return texts[0]
+    said = ", ".join(f"{side} {text.lower()}" for side, text in zip(sides, texts, strict=True))
+    return said[0].upper() + said[1:]
+
+
+def _ventilation(model: ResolvedModel) -> ScheduleTable | None:
+    """R806.2's arithmetic, a row a vented roof, off the check's own areas."""
+    from typehaus.checks.code.mn_residential.attic_ventilation import _vent_areas, _vented_roofs
+
+    ctx = SimpleNamespace(model=model, plan=model.plan)
+    by_tag = {roof.tag: roof for roof in model.roofs}
+    rows = []
+    for tag, trim in _vented_roofs(ctx):  # type: ignore[arg-type]
+        roof = by_tag.get(tag)
+        area = roof_ceiling_area_m2(model, roof) if roof is not None else None
+        if roof is None or area is None:
+            continue
+        intake, exhaust, unrated = _vent_areas(model, [(roof, trim)], [])
+        floor = area * _SF_PER_M2
+        known = "Not stated" if unrated else ""
+        rows.append((roof_name(model, tag), f"{floor:,.0f} SF", f"{floor * 144 / 150:,.0f} sq in",
+                     f"{floor * 144 / 300:,.0f} sq in", known or f"{intake:,.0f} sq in",
+                     known or f"{exhaust:,.0f} sq in"))
+    if not rows:
+        return None
+    return ScheduleTable(
+        "ATTIC VENTILATION", ("Roof", "Attic floor", "1/150 of floor", "1/300 of floor",
+                              "Soffit vents", "Ridge vent"), tuple(rows),
+        notes=("Net free area, IRC R806.2. 1/300 applies where 40 to 50 percent of the vent area "
+               "is at the ridge.",))
+
+
+def _notes(model: ResolvedModel) -> NoteBlock:
+    index = view_index(model)
+
+    def see(text: str, *ids: str) -> str:
+        found = [r for r in (index.cite(i) for i in ids) if r]
+        return f"{text}: {', '.join(dict.fromkeys(found))}." if found else ""
+
+    framing = index.series("roof_framing")
+    trims = [getattr(model.plan.by_tag(r.tag), "eave_trim", None) for r in model.roofs]
+    sealed = [roof_name(model, r.tag) for r, trim in zip(model.roofs, trims, strict=True)
+              if not (trim is not None and trim.soffit_vented) and _insulated(model, r)]
+    notes = [
+        "Dimensions run between roof edges and ridges.",
+        "Arrows point down the slope.",
+        f"Unvented, insulated in the roof (IRC R806.5): {', '.join(sealed).lower()}."
+        if sealed else "",
+        f"Roof framing: {framing}." if framing else "",
+        see("Insulation values and energy data", "general.energy"),
+    ]
+    return NoteBlock("ROOF NOTES", tuple(n for n in notes if n))
+
+
+def _insulated(model: ResolvedModel, roof: ResolvedRoof) -> bool:
+    return any(member.category == "insulation" for member in roof.members)
