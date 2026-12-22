@@ -192,56 +192,30 @@ def panel_feeder_load(ctx: CheckContext) -> list[Finding]:
     which the model has no basis to do. A subpanel whose PANEL device names its feeder
     (``circuit=``) rolls its circuits up into the panel that feeder is homed in.
     """
-    from typehaus.takeoff.electrical import service_load_summary
+    from typehaus.takeoff.panel_feeders import panel_feeders
 
     cid = "electrical.panel_feeder_load"
-    types = {t.tag: t for t in ctx.plan.library.electrical_device_types}
-    panels = {e.tag: e for e in ctx.plan.all_elements()
-              if e.element_kind == "ElectricalDevice" and e.kind.value == "panel"}
-    by_panel: dict[str, list] = {}
-    for circuit in ctx.plan.library.circuits:
-        by_panel.setdefault(circuit.panel_ref, []).append(circuit)
-    home = {c.tag: c.panel_ref for c in ctx.plan.library.circuits}
-    feeders = {tag: c for c in ctx.plan.library.circuits for tag, e in panels.items()
-               if getattr(e, "circuit", None) == c.tag}
-    fed_from = {tag: home[e.circuit] for tag, e in panels.items()
-                if getattr(e, "circuit", None) in home}
-
-    def served(panel_ref: str, seen: frozenset = frozenset()) -> frozenset:
-        """The panel's own circuits plus those of every subpanel its feeders supply."""
-        tags = frozenset(c.tag for c in by_panel.get(panel_ref, ()))
-        for sub, parent in fed_from.items():
-            if parent == panel_ref and sub not in seen:
-                tags |= served(sub, seen | {panel_ref})
-        return tags
-
-    graded = [tag for tag in sorted(by_panel)
-              if getattr(types.get(getattr(panels.get(tag), "type_ref", "") or ""),
-                         "service_amps", None) is not None]
-    if not graded:
+    rows = panel_feeders(ctx.model)
+    if not rows:
         # Earned N/A: the panel schedule was read and no panel type states a main OCPD, so
         # there is no feeder rating in this model for 120.82 to be compared against.
         return [_na(cid, "no panel type in this house states a main OCPD "
                          "(``service_amps``), so no feeder has a rating to grade against")]
 
     out: list[Finding] = []
-    for panel_ref in graded:
-        main = float(types[panels[panel_ref].type_ref].service_amps)
-        feeder, rating = feeders.get(panel_ref), "main"
-        if feeder is not None and feeder.breaker_amps < main:  # the tighter rating
-            main, rating = float(feeder.breaker_amps), f"feeder breaker ({feeder.tag})"
-        tags = served(panel_ref)
-        summary = service_load_summary(ctx.model, circuit_tags=tags)
-        amps = float(summary["demand_amps"])  # type: ignore[arg-type]  # 120.5(B)
+    for row in rows:
+        panel_ref, amps, main = row.panel, row.demand_amps, row.limit_amps
+        rating = (f"feeder breaker ({row.feeder_circuit})" if main < row.main_amps else "main")
         if amps > main:
             out.append(_warn_fail(
                 cid, f"panel {panel_ref}: {amps:.0f}A of {NEC.OPTIONAL_DWELLING} feeder "
-                     f"demand over {len(tags)} circuits exceeds its {main:.0f}A {rating} — move "
+                     f"demand over {row.circuits} circuits exceeds its {main:.0f}A {rating} — move "
                      "load to another feeder or raise the main (estimate: a subpanel feeder "
                      f"is properly {cite(NEC.FEEDER_SERVICE_STANDARD)})", (panel_ref,)))
         else:
             out.append(_pass(
                 cid, f"panel {panel_ref}: {amps:.0f}A of {NEC.OPTIONAL_DWELLING} feeder "
-                     f"demand over {len(tags)} circuits fits its {main:.0f}A {rating} (estimate)",
+                     f"demand over {row.circuits} circuits fits its {main:.0f}A {rating} "
+                     "(estimate)",
                 (panel_ref,)))
     return out

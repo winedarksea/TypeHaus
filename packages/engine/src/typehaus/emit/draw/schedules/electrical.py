@@ -39,6 +39,7 @@ def _write_panel_schedule(pdf, model: ResolvedModel, number: str, name: str) -> 
     from typehaus.takeoff import (
         backup_component_rows,
         backup_runtime_summary,
+        panel_feeders,
         panel_schedule,
         service_load_summary,
     )
@@ -81,16 +82,14 @@ def _write_panel_schedule(pdf, model: ResolvedModel, number: str, name: str) -> 
              f"{load['hvac_va']:,.0f} VA"),
             ("EV charging (continuous)", f"{load['ev_va']:,.0f} VA"),
             ("DEMAND", f"{load['demand_va']:,.0f} VA = {load['demand_amps']:.0f} A"),
-            ("Service / panel rating", f"{load['service_amps']}A service, "
-                                       f"{load['panel_rating_amps']}A panel — "
-                                       + ("OK" if load["within_service"] else "OVER")),
+            ("Service rating", f"{load['service_amps']:.0f} A — demand "
+                               + ("fits" if load["within_service"] else "EXCEEDS IT")),
         ]
         # One row per panel stating a main: with the load split across two mains the
         # service total no longer says whether either feeder fits.
         load_rows.extend(
-            (f"{row['panel']} feeder (estimate)",
-             f"{row['demand_amps']:.0f} A of {row['main_amps']:.0f} A main")
-            for row in _panel_feeder_rows(model))
+            (f"{row.panel} feeder demand (estimate)", _feeder_words(row))
+            for row in panel_feeders(model))
         _add_table(fig, load_rows, ("Line", "Value"), bbox=(_LEFT_X, 0.29, _LEFT_W, 0.13))
 
         # Under the service load, down to the content floor: ``_add_table`` compresses or
@@ -357,24 +356,9 @@ def _write_data_schedule(pdf, model: ResolvedModel, number: str, name: str) -> N
                  fontsize=7, family="sans-serif")
 
 
-def _panel_feeder_rows(model) -> list[dict[str, object]]:
-    """Per-panel 120.82 feeder demand — the same estimate `electrical.panel_feeder_load`
-    grades, so the sheet and the finding cannot disagree."""
-    from typehaus.takeoff import service_load_summary
-
-    types = {t.tag: t for t in model.plan.library.electrical_device_types}
-    panels = {e.tag: e for e in model.plan.all_elements()
-              if e.element_kind == "ElectricalDevice" and e.kind.value == "panel"}
-    by_panel: dict[str, set[str]] = {}
-    for circuit in model.plan.library.circuits:
-        by_panel.setdefault(circuit.panel_ref, set()).add(circuit.tag)
-    rows = []
-    for panel_ref in sorted(by_panel):
-        product = types.get(getattr(panels.get(panel_ref), "type_ref", "") or "")
-        main = getattr(product, "service_amps", None)
-        if main is None:
-            continue
-        summary = service_load_summary(model, circuit_tags=frozenset(by_panel[panel_ref]))
-        rows.append({"panel": panel_ref, "main_amps": float(main),
-                     "demand_amps": float(summary["demand_amps"])})
-    return rows
+def _feeder_words(row) -> str:
+    """``71 A of 90 A feeder breaker (100 A main in panel)``."""
+    if row.feeder_amps is not None and row.feeder_amps < row.main_amps:
+        return (f"{row.demand_amps:.0f} A of {row.feeder_amps:.0f} A feeder breaker "
+                f"({row.main_amps:.0f} A main in panel)")
+    return f"{row.demand_amps:.0f} A of {row.main_amps:.0f} A main"

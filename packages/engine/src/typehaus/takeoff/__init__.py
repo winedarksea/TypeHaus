@@ -56,12 +56,14 @@ from typehaus.takeoff.lighting import (
     luminaire_schedule,
 )
 from typehaus.takeoff.member_protection import member_protection_takeoff
+from typehaus.takeoff.panel_feeders import PanelFeeder, panel_feeders
 from typehaus.takeoff.placeables import floor_heat_takeoff, placeables_takeoff
 from typehaus.takeoff.railings import railing_takeoff
 from typehaus.takeoff.shelving import shelving_takeoff
 from typehaus.takeoff.wall_structure import wall_structure_takeoff
 
 __all__ = [
+    "PanelFeeder", "panel_feeders",
     "glazing_panel_takeoff", "glazing_trim_takeoff", "glazing_fastener_rows",
     "exposed_fastener_cladding_screw_rows",
     "backup_component_rows", "backup_equipment", "backup_runtime_summary",
