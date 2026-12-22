@@ -88,6 +88,8 @@ def build_detail(model: ResolvedModel, derived: DerivedDetail,
     joints.stand_in_beyond = _interior_under_roof(model, derived)
     frame = _detail_frame(model, derived, joints, cell)
     scene = build_section(model, derived.view, joints=joints, frame=frame)
+    if cell is not None and derived.view.crop is not None:
+        return _printed_detail(model, derived, scene, frame), []
 
     # ``build_section`` stamps an oversized slice tag above the crop; the derived
     # detail's own title block (below) carries the identity, so drop the duplicate
@@ -131,6 +133,30 @@ def build_detail(model: ResolvedModel, derived: DerivedDetail,
     if notes:
         scene = scene.model_copy(update={"notes": tuple(notes)})
     return scene, findings
+
+
+def _printed_detail(model: ResolvedModel, derived: DerivedDetail, scene: Scene, frame) -> Scene:
+    """The detail as a shared sheet prints it (→ ``detail_print``)."""
+    from typehaus.emit.draw.detail_annotations import keyed_callouts
+    from typehaus.emit.draw.detail_components.geometry import condition_walls
+    from typehaus.emit.draw.detail_layers import continuity_note
+    from typehaus.emit.draw.detail_print import drawn_key_set, print_frame, printed
+
+    overlay = _overlay_components(model, derived, frame)
+    dims = _dimension_nodes(model, derived)
+    under = [n for n in dims if isinstance(n, Text)] + [
+        n for n in overlay if isinstance(n, Text) and not _on_part(n, derived.view)]
+    keyed = keyed_callouts(model, derived)
+    shown = {c.key for c in keyed} | drawn_key_set(overlay)
+    walls = condition_walls(model, derived.condition) or []
+    held = continuity_note(model, derived.transition, walls)
+    notes = [*_notes_lines(model, derived, shown), *(n.content for n in under),
+             *([held] if held else [])]
+    return printed(model, derived.view, scene, print_frame(derived.view, frame),
+                   context=_detail_components(model, derived),
+                   overlay=[n for n in overlay if n not in under],
+                   dimensions=[n for n in dims if not isinstance(n, Text)],
+                   keyed=keyed, notes=notes)
 
 
 def _interior_under_roof(model: ResolvedModel, derived: DerivedDetail) -> bool:
@@ -180,7 +206,8 @@ def _detail_frame(model: ResolvedModel, derived: DerivedDetail, joints, cell=Non
     return card
 
 
-def build_authored_detail_scene(model: ResolvedModel, view: Slice) -> Scene:
+def build_authored_detail_scene(model: ResolvedModel, view: Slice,
+                                on_sheet: bool = False) -> Scene:
     """Authored DETAIL Slice → scene, with the authored-slice detail vocabulary over the cut.
 
     Authored Slices go straight through ``build_section``, which bypasses the derived
@@ -199,30 +226,57 @@ def build_authored_detail_scene(model: ResolvedModel, view: Slice) -> Scene:
         shower_overlay_for_slice,
     )
 
-    frame = _authored_frame(view)
-    scene = build_section(model, view, frame=frame)
+    notes = _claimed_notes(model, view)
+    on_sheet = on_sheet and view.crop is not None
+    if on_sheet:
+        from typehaus.emit.draw.detail_print import print_frame
+
+        frame = print_frame(view, notes=bool(notes))
+    else:
+        frame = _authored_frame(view)
+    scene = bare = build_section(model, view, frame=frame)
     if frame is not None:  # the card is the drawing's identity; the cut's oversized tag is not
         scene = scene.model_copy(update={"nodes": tuple(
             n for n in scene.nodes if not (isinstance(n, Text) and n.content == view.tag))})
     eave = partial(eave_overlay_for_slice, scale=frame.scale if frame is not None else None)
+    over: list = []
     for recipe in (sauna_overlay_for_slice, glazed_roof_overlay_for_slice,
                    shower_overlay_for_slice, ridge_overlay_for_slice, eave):
         overlay = recipe(model, view)
         if overlay:
+            over += overlay
             scene = scene.model_copy(update={"nodes": scene.nodes + tuple(overlay)})
     # Strings last: authored anchors read the cut drawn above (C7-E4).
     from typehaus.emit.draw.detail_dimensions import authored_dimension_nodes
 
     dims = authored_dimension_nodes(model, view, scene)
+    if on_sheet:
+        return _printed_authored(model, view, bare, frame, over, dims, notes)
     if dims:
         scene = scene.model_copy(update={"nodes": scene.nodes + tuple(dims)})
-    notes = _claimed_notes(model, view)
     if notes:
         scene = scene.model_copy(update={"notes": notes})
     if frame is not None:
         return layout_detail(scene, frame)
     return scene.model_copy(update={"annotation_requests": (
         *scene.annotation_requests, DetailLayoutRequest())})
+
+
+def _on_part(node: Text, view: Slice) -> bool:
+    """Lettering set on the drawing names a part there; under it, it is a sheet note."""
+    (u0, z0), (u1, z1) = (corner.xy_m for corner in view.crop)
+    u, z = (v * M_PER_IN for v in node.anchor)
+    return min(u0, u1) <= u <= max(u0, u1) and min(z0, z1) <= z <= max(z0, z1)
+
+
+def _printed_authored(model, view, bare, frame, over, dims, notes) -> Scene:
+    from typehaus.emit.draw.detail_print import printed
+
+    said = [n.content for n in (*over, *dims) if isinstance(n, Text) and not _on_part(n, view)]
+    return printed(model, view, bare, frame, cell=False,
+                   overlay=[n for n in over if not isinstance(n, Text) or _on_part(n, view)],
+                   dimensions=[n for n in dims if not isinstance(n, Text)],
+                   notes=(*notes, *said))
 
 
 def _claimed_notes(model: ResolvedModel, view: Slice) -> tuple[str, ...]:
@@ -233,7 +287,7 @@ def _claimed_notes(model: ResolvedModel, view: Slice) -> tuple[str, ...]:
     from typehaus.emit.draw.sheet_notes import parse_sheet_notes
     from typehaus.model.patterns import first_match
 
-    key = getattr(view, "condition_key", None)
+    key = view.condition_key or view.notes_key
     transition = first_match(model.plan.library.transitions, key) if key else None
     rel, root = getattr(transition, "notes", None), getattr(model.plan, "source_root", None)
     path = Path(root) / rel if rel and root else None

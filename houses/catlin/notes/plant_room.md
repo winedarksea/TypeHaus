@@ -49,7 +49,7 @@ source:
 - [K1] Liner trim laps the rubber base, sealed; weep kept open (K4).
 - [K2 @ host#layer:humid-membrane:out] Membrane continuous wall to ceiling; seal each penetration.
 - {opening_perimeter:*} [K3] Sloped pan over the stool, flashed to the membrane; drains to the room.
-- [K4 @ host#layer:liner-furring:out] Keep the 3/4" furring gap open behind the panel; it is the drying path.
+- [K4 @ host#layer:liner-furring] Keep the 3/4" furring gap open behind the panel; it is the drying path.
 - {opening_perimeter:PLANT_EXT_*} [K9] 12 mm Corian frame glued to the stool; membrane returned behind it.
 - {!storey_stack:*} [K5] Wet-location listed luminaires, gasketed, corrosion-resistant housings.
 - {!storey_stack:*} [K6] Air-sealed boxes taped to the membrane; WR GFCI, in-use covers.

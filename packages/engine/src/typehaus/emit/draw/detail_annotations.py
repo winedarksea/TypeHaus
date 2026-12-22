@@ -218,6 +218,22 @@ def _keyed_note_nodes(model: ResolvedModel, derived: DerivedDetail,
     return (nodes, [])
 
 
+def keyed_callouts(model: ResolvedModel, derived: DerivedDetail) -> list:
+    """The keyed notes whose subject this cut shows, for a printed detail's columns."""
+    from typehaus.emit.draw.detail_columns import Callout
+
+    frame = _frame(derived)
+    out = []
+    for note in _sheet_note_set(model, derived).keyed:
+        point = (_keyed_anchor(model, derived, frame, note, exact=True)
+                 if note.anchored else None)
+        if point is not None:
+            point = into_crop(point, derived.view.crop, clamp=derived.part is None)
+        if point is not None:
+            out.append(Callout(key=note.key, at=point))
+    return out
+
+
 #: The anchor target that means "whichever wall *this* detail is cutting". A notes file is
 #: bound by an assembly pattern, so one file reaches several junctions with different walls
 #: in them; ``host`` is what lets a keyed note follow the binding instead of naming one of
@@ -225,7 +241,8 @@ def _keyed_note_nodes(model: ResolvedModel, derived: DerivedDetail,
 HOST_ANCHOR = "host"
 
 
-def _keyed_anchor(model: ResolvedModel, derived: DerivedDetail, frame, note):
+def _keyed_anchor(model: ResolvedModel, derived: DerivedDetail, frame, note,
+                  exact: bool = False):
     """The keyed note's anchor point, or ``None`` when it does not land on this detail.
 
     ``None`` rather than a ``Finding``, because it is not an error. One notes file is bound
@@ -251,7 +268,7 @@ def _keyed_anchor(model: ResolvedModel, derived: DerivedDetail, frame, note):
             walls = [*walls, host]
         opening = _condition_opening(model, derived.condition)
         for wall in walls:
-            point, err = _wall_anchor(wall, note.anchor_face, frame, opening)
+            point, err = _wall_anchor(wall, note.anchor_face, frame, opening, exact)
             if err is None:
                 return point
         return None

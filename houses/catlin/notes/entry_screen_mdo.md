@@ -12,7 +12,7 @@ support mass, purchasing and the local checks all read it. Run
 - MDO stops at the north chord post; the end pack and both garage ties stay exposed and oiled.
 - Lower centre timber: one KDAT 6x6 framed in like a stud, four S10ACN through each plate into its ends.
 - Nail the timber on the flat, before the wall stands and before the band goes on.
-- Five 2x4 MDO edge nailers; retain west plywood, plates and TR-BW-SCREEN-TOP; the sill is oiled, uncapped. Keep bottom drainage open.
+- Five 2x4 MDO edge nailers; retain west plywood, plates and the metal top cap; the sill is oiled, uncapped. Keep bottom drainage open.
 
 
 ## Geometry

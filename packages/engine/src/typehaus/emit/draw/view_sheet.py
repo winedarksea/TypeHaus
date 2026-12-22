@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.callouts import link_callouts
+from typehaus.emit.draw.keyed_notes import one_numbering
 from typehaus.emit.draw.paper import NTS_LABEL
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
 from typehaus.emit.draw.scene import Frame, Scene
@@ -73,11 +74,13 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
 
     size = current_paper()
     placed = [_measured(view, model, size, number) for view in views]
+    scenes, keyed = one_numbering([item.scene for item in placed])
+    placed = [replace(item, scene=scene) for item, scene in zip(placed, scenes, strict=True)]
     if len({item.caption.scale_label for item in placed}) == 1:  # one bar serves the sheet
         placed = [item if i == 0 else _without_bar(item) for i, item in enumerate(placed)]
     x0, y0, x1, y1 = content_box(size)
     y0 += BAR_LANE_IN if continues else 0.0
-    noted = any(item.scene.notes for item in placed)
+    noted = bool(keyed) or any(item.scene.notes for item in placed)
     area = (x0, y0, x1 - (NOTES_W_IN + PAD_IN if noted else 0.0), y1)
     rects = pack([item.cell for item in placed], area, keep_out(size))
     if rects is None:
@@ -92,8 +95,9 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
         if item.view.north_arrow:
             _draw_north_arrow(fig, model, window, size)
         record_scale(SimpleNamespace(number=number), item.view, item.caption.scale_label)
-    draw_notes(fig, dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
-                                  for item in placed if item.scene.notes]),
+    general = dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
+                            for item in placed if item.scene.notes])
+    draw_notes(fig, [*([([], keyed)] if keyed else []), *general],
                area[2] + PAD_IN, y1 - PAD_IN, size, noun="VIEW")
     if continues:
         draw_plan_continues(fig, size, continues)

@@ -14,7 +14,8 @@ from shapely.geometry import MultiPoint, Polygon
 from typehaus.emit.draw.detail_components.config import LAYER
 from typehaus.emit.draw.detail_components.geometry import closed_region, rect_points, rect_region
 from typehaus.emit.draw.lineweights import PROFILE
-from typehaus.emit.draw.scene import IRNode, Polyline
+from typehaus.emit.draw.scene import IRNode, Leader, NamedPoint, Polyline
+from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.model.placeable_symbols import place_local, symbol_geometry
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -106,7 +107,14 @@ def sauna_heaters_in_cut(model, direction: str, station: float) -> list[IRNode]:
         equipment_type = types.get(obj.type_ref)
         if equipment_type is None or equipment_type.plan_symbol != "sauna-heater":
             continue
-        for lo, hi in ring_intervals(obj.footprint, plane):
+        spans = ring_intervals(obj.footprint, plane)
+        if not spans:   # beyond the cut: its outline still shows what must stay clear
+            us = [p[0 if direction == "x" else 1] for p in obj.footprint]
+            spans = [(min(us), max(us))]
+            at = (sum(spans[0]) / 2.0 / M_PER_IN, obj.body_z0_m / M_PER_IN + 12.0)
+            nodes.append(Leader(anchor=NamedPoint(xy=at), at=(at[0] + 30.0, at[1]), to=at,
+                                text="Sauna heater, beyond the cut", height_pt=TEXT_PT))
+        for lo, hi in spans:
             nodes.append(
                 Polyline(
                     points=rect_points(

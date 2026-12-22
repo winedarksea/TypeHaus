@@ -81,7 +81,7 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
     sheets += _enlarged_plans(model, paper)
     for number, item in authored_detail_sheets(model):
         sheets.append(drawing_sheet(number, slice_title(item), detail_view_id(item),
-                                    partial(build_authored_detail_scene, view=item),
+                                    partial(build_authored_detail_scene, view=item, on_sheet=True),
                                     scene_titles=(item.tag,)))
     permit = permit_details(model)
     kinds_seen: set = set()

@@ -15,9 +15,9 @@ source:
 ## Sheet notes
 
 ### General
-- Cut at D-M-ENTRY: DT-EXT-SWING36, R.O. 3'-2 3/8" x 6'-10 7/8". D-M-PORCH and D-S-BALCONY: same sill package.
+- Cut at the main entry door: 36" swing door, R.O. 3'-2 3/8" x 6'-10 7/8". Porch and balcony doors: same sill package.
 - R.O. starts on the 3/4" subfloor, not the joist top. The subfloor runs under the sill; the skin below stops at the datum.
-- One sill at all three: ZAI5625FN + 6 3/8" XXXXW on a membrane pan. Crest 1.20" over the LVP (1.45" with 1/4"), 2.23" over the landing.
+- One sill at all three: ZAI5625FN and its 6 3/8" extender on a membrane pan. Crest 1.20" over the LVP (1.45" with 1/4"), 2.23" over the landing.
 - Wall frame as at the windows, but the sill is a 2x6 KDAT beam outboard of the girts, its face at the extender nose, seated at each end.
 - Factory jambs anchor to the stud opening. The buck is a flashing substrate, not anchorage or threshold bearing.
 - The sill is a digitized catalog outline until the prehanger's installed section is in hand.
@@ -27,7 +27,7 @@ source:
 - [K2] Membrane pan on subfloor and buck: back dam, end dams 6" up the jambs, over the beam top and 1/2" down its face to a drip.
 - [K3 @ host#layer:spray-foam:out:head] Head: site-brake 24 ga steel drip cap, 1" past each casing end, end dams. Upstand stripped in.
 - [K4] Panel end above the head on a perforated strip. Keep the pan outlet open: never caulk or shim across it.
-- [K5 @ host#layer:cladding:out] Sealant at the cladding-to-frame joint, at the mount plane, under the drip.
+- [K5 @ host#layer:cladding:out:head] Sealant at the cladding-to-frame joint, at the mount plane, under the drip.
 
 ### Spec 07 92 00
 - Set the frame on sealant at the back dam only, never across the front, so the pan drains.

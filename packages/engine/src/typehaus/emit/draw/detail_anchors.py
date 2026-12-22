@@ -8,6 +8,8 @@ a note silently pointing at the wrong thing.
 
 from __future__ import annotations
 
+import math
+
 from typehaus.findings import Finding, Result, Severity
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -40,9 +42,11 @@ def _unresolved(uid: str, face: str) -> Finding:
 
 #: How far past an opening's edge a mark on the layer beside it lands.
 _PAST_OPENING_M = 3.0 * M_PER_IN
+_ON_EDGE_M = 0.5 * M_PER_IN
 
 
-def _wall_anchor(wall, face: str, frame, opening=None):
+def _wall_anchor(wall, face: str, frame, opening=None, exact: bool = False):
+    """``exact`` lands on the face and height the anchor names, not beside them."""
     (x0, y0), (x1, y1) = wall.axis
     mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     top = wall.top_z1_m if wall.top_z1_m is not None else wall.z1_m
@@ -55,11 +59,12 @@ def _wall_anchor(wall, face: str, frame, opening=None):
         layer = wall.layers[0] if face == "int-face" else wall.layers[-1]
         return _layer_point(layer, wall, frame), None
     if face.startswith("layer:"):
-        name, _side, station = [*face.split(":")[1:], "", ""][:3]
+        name, side, station = [*face.split(":")[1:], "", ""][:3]
         layer = _find_layer(wall, name)
         if layer is None:
             return frame(mx, my, top), _unresolved(wall.uid, face)
-        point = _layer_point(layer, wall, frame, station, opening)
+        point = _layer_point(layer, wall, frame, station, opening,
+                             side if exact else None)
         return point or frame(mx, my, top), None if point else _unresolved(wall.uid, face)
     return frame(mx, my, top), _unresolved(wall.uid, face)
 
@@ -86,7 +91,7 @@ def _find_layer(wall, name: str):
     return matching[-1] if matching else None
 
 
-def _layer_point(layer, wall, frame, station: str = "", opening=None):
+def _layer_point(layer, wall, frame, station: str = "", opening=None, side=None):
     # A cut layer's pieces (tee, pocket) answer for the whole layer.
     source = layer.source_layer_name or layer.name
     pieces = [ly for ly in wall.layers if (ly.source_layer_name or ly.name) == source] or [layer]
@@ -95,7 +100,32 @@ def _layer_point(layer, wall, frame, station: str = "", opening=None):
     ys = [p[1] for p in ring]
     cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
     z = _layer_z(wall, pieces, station, opening)
-    return None if z is None else frame(cx, cy, z)
+    if z is None:
+        return None
+    if side is not None:
+        cx, cy, z = _on_face(wall, layer, (cx, cy, z), side, station, opening)
+    return frame(cx, cy, z)
+
+
+def _on_face(wall, layer, at, side: str, station: str, opening):
+    """``at`` moved to the layer's named face, and to the head or sill it names."""
+    (ax, ay), (bx, by) = wall.axis
+    length = math.hypot(bx - ax, by - ay) or 1.0
+    nx, ny = -(by - ay) / length, (bx - ax) / length
+    first, last = (next((sum(p[0] for p in ly.polygon) / len(ly.polygon) * nx
+                         + sum(p[1] for p in ly.polygon) / len(ly.polygon) * ny
+                         for ly in ends if ly.polygon), 0.0)
+                   for ends in (wall.layers, wall.layers[::-1]))
+    sign = {"out": 1.0, "in": -1.0}.get(side, 0.0) * (1.0 if last >= first else -1.0)
+    shift = sign * layer.thickness_m / 2.0
+    z = at[2]
+    if opening is not None and station in ("head", "sill"):
+        edge = wall.base_ref_z_m + opening.sill_m + (opening.height_m if station == "head" else 0)
+        z = edge + (_ON_EDGE_M if station == "head" else -_ON_EDGE_M)
+    low, high = layer.band(wall)
+    if high - low > 2.0 * _ON_EDGE_M:
+        z = min(max(z, low + _ON_EDGE_M), high - _ON_EDGE_M)
+    return at[0] + nx * shift, at[1] + ny * shift, z
 
 
 def _layer_z(wall, pieces, station: str, opening) -> float | None:
@@ -223,8 +253,11 @@ def _placeable_box(model: ResolvedModel, view, tag: str):
         return None
     direction, station = cut_frame(view)
     spans = ring_intervals(obj.footprint, CutPlane(axis=direction, station_m=station))
-    if not spans:
-        return None
+    if not spans:   # a machine beyond the cut is dimensioned where it shows
+        if not any(e.tag == tag for e in model.plan.elements_of_kind("Equipment")):
+            return None
+        us = [p[0 if direction == "x" else 1] for p in obj.footprint]
+        spans = [(min(us), max(us))]
     lo = min(min(span) for span in spans) / M_PER_IN
     hi = max(max(span) for span in spans) / M_PER_IN
     return (lo, obj.body_z0_m / M_PER_IN, hi, obj.body_z1_m / M_PER_IN)
