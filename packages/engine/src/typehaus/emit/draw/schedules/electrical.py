@@ -15,6 +15,7 @@ from typehaus.emit.draw.schedules.paged_tables import (
 )
 from typehaus.emit.draw.schedules.tables import _add_table, _number
 from typehaus.emit.draw.sheet_writer import PORTRAIT_LEDGER, schedule_sheet, section
+from typehaus.emit.draw.table_page import fraction_page
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.model import ResolvedModel
 
@@ -48,6 +49,7 @@ def _write_panel_schedule(pdf, model: ResolvedModel, number: str, name: str) -> 
         REMAINDER_DEMAND_FACTOR,
     )
     with schedule_sheet(pdf, model, number, name) as fig:
+        fig = fraction_page(fig)
         schedule = panel_schedule(model)
         section(fig, 0.04, 0.90, "PANEL SCHEDULE")
         # The backup column names the tier, not just the fact: a reader has to be able to tell
@@ -165,7 +167,7 @@ def _write_luminaire_schedule(pdf, model: ResolvedModel, number: str, name: str,
     from typehaus.takeoff import connected_lighting_va, light_run_takeoff, luminaire_schedule
 
     with schedule_sheet(pdf, model, number, name,
-                        size=PORTRAIT_LEDGER, heading_xy=(0.04, 0.97)) as fig:
+                        size=PORTRAIT_LEDGER) as fig:
         if page >= 1:
             # Paged at fixed lettering (``paged_tables``): split into two runs on one page
             # the Load/Room/Control cells clipped (REPORT §1 item 19).
@@ -173,6 +175,7 @@ def _write_luminaire_schedule(pdf, model: ResolvedModel, number: str, name: str,
             draw_page(fig, control_tables(model), tuple(fig.get_size_inches()), page - 1,
                       continuation_number(base, page + 1))
             return
+        fig = fraction_page(fig)
         schedule = luminaire_schedule(model)
         section(fig, 0.04, 0.945, "LUMINAIRE SCHEDULE")
         schedule_rows = [
@@ -313,6 +316,7 @@ def _write_data_schedule(pdf, model: ResolvedModel, number: str, name: str) -> N
     """
     from typehaus.takeoff import data_device_schedule, data_raceway_takeoff, poe_budget
     with schedule_sheet(pdf, model, number, name) as fig:
+        fig = fraction_page(fig)
         devices = data_device_schedule(model)
         section(fig, 0.04, 0.90, "LOW-VOLTAGE DEVICE SCHEDULE")
         device_rows = [

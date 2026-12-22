@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.schedules.tables import _add_table
 from typehaus.emit.draw.sheet_writer import schedule_sheet, section
+from typehaus.emit.draw.table_page import fraction_page
 from typehaus.emit.draw.typography import wrap_columns_for
 from typehaus.resolve.model import ResolvedModel
 
@@ -53,6 +54,7 @@ def _write_energy_sheet(pdf, model: ResolvedModel, number: str, name: str,
     unknown = sum(1 for row in rows if row.verdict == "unknown")
     failing = sum(1 for row in rows if row.verdict == "fail")
     with schedule_sheet(pdf, model, number, name) as fig:
+        fig = fraction_page(fig)
         section(fig, 0.04, 0.925, "COMPLIANCE PATH")
         fig.text(0.04, 0.905, _COMPLIANCE_PATH, fontsize=8, family="monospace", va="top")
         fig.text(0.04, 0.885,
@@ -121,6 +123,7 @@ def _write_ventilation_sheet(pdf, model: ResolvedModel, number: str, name: str,
     prefs = preferences if preferences is not None else Preferences()
     vent = whole_house_summary(model, model.plan)
     with schedule_sheet(pdf, model, number, name) as fig:
+        fig = fraction_page(fig)
         section(fig, 0.04, 0.925, "WHOLE-HOUSE VENTILATION — MN 1322 R403.5")
         _add_table(fig, _whole_house_rows(vent), ("Item", "Value", "Basis"),
                    bbox=(0.04, 0.745, 0.60, 0.16))

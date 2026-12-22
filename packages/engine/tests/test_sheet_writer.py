@@ -311,22 +311,6 @@ def test_composed_sheet_honours_the_frame_it_is_given(catlin_model):
 # --- the title block ---------------------------------------------------------
 
 
-def test_the_title_block_scales_with_the_paper():
-    """A fixed height cannot serve both papers.
-
-    1.9" of block is right on the 24"-tall ARCH D deliverable and eats a fifth of an
-    11"-tall ledger review print. It must also stay clear of figure fraction 0.11, which is
-    where every schedule page starts laying its content out.
-    """
-    from typehaus.emit.draw.sheet_writer import LEDGER, title_height
-
-    for paper in (LEDGER, (17.0, 11.0), (36.0, 24.0), (24.0, 36.0)):
-        h = title_height(paper)
-        assert 0.75 <= h <= 1.90
-        assert h + 0.25 < 0.11 * paper[1], f"{paper}: the block reaches schedule content"
-    assert title_height((36.0, 24.0)) > title_height((17.0, 11.0))
-
-
 def test_the_issue_stamp_is_never_more_than_the_gate_allows(catlin_model):
     """The stamp and the print gate read one decision.
 

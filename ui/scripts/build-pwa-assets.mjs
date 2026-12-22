@@ -50,7 +50,10 @@ const STATIC_PKG = "typehaus/server/static";
 // only when writing IFC). A future IFC extension ships emit/ifc + the wasm build separately and
 // unpacks it onto the same sys.path, with no change to the core bundle.
 const IFC_PKG = "typehaus/emit/ifc";
-const CORE_EXCLUDES = [...EXCLUDES, "--exclude", IFC_PKG, "--exclude", STATIC_PKG];
+// The printed set's typefaces: only matplotlib reads them, and it does not run in pyodide.
+const FONTS_PKG = "typehaus/emit/draw/fonts";
+const CORE_EXCLUDES = [...EXCLUDES, "--exclude", IFC_PKG, "--exclude", STATIC_PKG,
+  "--exclude", FONTS_PKG];
 
 // Create with typehaus (minus the IFC extension), then append library from the repo root.
 execFileSync("tar", ["-cf", outTar, "-C", engineSrc, ...CORE_EXCLUDES, "typehaus"], {

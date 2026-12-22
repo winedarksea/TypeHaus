@@ -327,6 +327,14 @@ issue = "ISSUED FOR PERMIT"
 permit_add = []
 permit_drop = ["A-502", "A-507"]
 
+# Saint Paul DSI stamps every sheet here, 5" x 3" from the lower-right paper corner of a
+# 24x36, and rejects a sheet that is not blank under it.
+[print.review_stamp]
+width_in = 5.0
+height_in = 3.0
+right_in = 5.0
+bottom_in = 1.0
+
 
 # --- decided advisories -------------------------------------------------------------------
 #

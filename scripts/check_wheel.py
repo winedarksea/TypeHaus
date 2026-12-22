@@ -25,6 +25,8 @@ REQUIRED = (
     "typehaus/templates/starter/plan/manifest.py",
     "typehaus/templates/starter/preferences.toml",
     "typehaus/templates/empty/plan/manifest.py",
+    "typehaus/emit/draw/fonts/IBMPlexSans-Regular.ttf",
+    "typehaus/emit/draw/fonts/LICENSE.txt",
 )
 
 

@@ -21,8 +21,8 @@ from typehaus.emit.draw.schedules.cover import (
 )
 from typehaus.emit.draw.schedules.cover_index import HEADING_GAP_IN, IndexPage, paginate
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
+from typehaus.emit.draw.sheet_geometry import content_box
 from typehaus.emit.draw.sheet_spec import SheetSpec
-from typehaus.emit.draw.title_block import content_box
 from typehaus.emit.draw.typography import wrap_columns_for
 
 if TYPE_CHECKING:

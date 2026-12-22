@@ -58,7 +58,6 @@ _NOTE_TITLE_PT = 7.0
 _LINE_IN = NOTE_PT * 1.45 / 72.0
 _MIN_COLUMN_IN = 4.0
 _COLUMN_GAP_IN = 0.25
-_HEADING_CLEAR_IN = 0.45
 _MIN_SPLIT_LINES = 4
 
 #: One placed line: (column, row, text, is_title).
@@ -67,10 +66,9 @@ PlacedLine = tuple[int, int, str, bool]
 
 def _note_geometry(size: tuple[float, float]) -> tuple[float, float, float, int, int]:
     """(x0, top, column pitch, columns, lines per column) for ``size``, paper inches."""
-    from typehaus.emit.draw.title_block import content_box
+    from typehaus.emit.draw.sheet_geometry import table_box
 
-    x0, y0, x1, y1 = content_box(size)
-    top = min(y1, 0.945 * size[1] - _HEADING_CLEAR_IN)
+    x0, y0, x1, top = table_box(size)
     columns = max(1, int((x1 - x0 + _COLUMN_GAP_IN) // (_MIN_COLUMN_IN + _COLUMN_GAP_IN)))
     pitch = (x1 - x0 + _COLUMN_GAP_IN) / columns
     return x0, top, pitch, columns, int((top - y0) // _LINE_IN)
