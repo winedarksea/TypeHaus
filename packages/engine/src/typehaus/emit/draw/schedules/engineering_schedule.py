@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 from typehaus.emit.draw.element_places import element_places, where_words
+from typehaus.emit.draw.roof_framing_level import roof_sheet
 from typehaus.emit.draw.roof_framing_notes import SUBMITTAL_RULE
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.view_index import view_index
@@ -125,8 +126,7 @@ def _where(model: ResolvedModel, places: dict, records: list) -> str:
     keys = [r.key for r in records]
     roofs = {roof.tag for roof in model.roofs}
     if set(keys) <= roofs:
-        index = view_index(model)
-        sheets = dict.fromkeys(index.cite(f"roof_framing.{k}") for k in keys)
+        sheets = dict.fromkeys(roof_sheet(model, k) for k in keys)
         names = " and ".join(roof_name(model, k) if i == 0 else roof_name(model, k).lower()
                              for i, k in enumerate(keys))
         on = ", ".join(s for s in sheets if s)

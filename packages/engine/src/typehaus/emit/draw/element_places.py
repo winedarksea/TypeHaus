@@ -38,7 +38,7 @@ def _places(model: ResolvedModel) -> dict[str, tuple[str, str]]:
                         out.setdefault(key, (str(ref), mark))
                     elif key.endswith("/category:joist"):
                         out.setdefault(key.partition("/")[0], (str(ref), f"{mark} joists"))
-        elif family == "roof_framing" and (frame := roof_frame(model, [tag])) is not None:
+        elif family == "roof_framing" and (frame := roof_frame(model, tag.split("+"))) is not None:
             for element in (*(b for b, _s in frame.beams), *frame.posts):
                 out.setdefault(element.tag, (str(ref), frame.marks[element.tag]))
     return out

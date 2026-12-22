@@ -17,6 +17,7 @@ from typehaus.emit.draw.hardware_marks import (
 )
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem, open_items_table
+from typehaus.emit.draw.roof_framing_level import roof_sheet
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.opening_facts import product_name
 from typehaus.emit.draw.structural_words import member_words
@@ -215,7 +216,7 @@ def _joint_nails(model: ResolvedModel, item: HardwareItem, marks: dict[str, str]
                for t in delivery.joint_refs):
             nail = next((name for name in marks if "strap" in name or "short" in name), "")
             each = delivery.joint_nailing.strap_nails_each_end
-            where = view_index(model).cite(f"roof_framing.{roof.tag}")
+            where = roof_sheet(model, roof.tag)
             return (f"({2 * each}) {marks.get(nail, 'nails')}, the {each} outermost holes at each "
                     f"end" + (f", per {where}" if where else ""))
     return None

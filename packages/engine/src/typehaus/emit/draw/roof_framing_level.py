@@ -18,6 +18,7 @@ from typehaus.emit.draw.framing_levels import (
 )
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.structural_common import TrussSnow, truss_snow
+from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import LayerFunction
 from typehaus.resolve.framing.roof_diaphragm import (
     DIAPHRAGM_BLOCK_CONNECTION,
@@ -93,6 +94,39 @@ def member_title(member) -> str:
 def _ordered(model: ResolvedModel) -> list[ResolvedRoof]:
     levels = {s.tag: s.elevation.meters for s in model.plan.storeys}
     return sorted(model.roofs, key=lambda r: (levels.get(r.storey, 0.0), r.tag))
+
+
+def roof_groups(model: ResolvedModel) -> list[tuple[str, ...]]:
+    """The roofs of each S-102 plan: one roof, or roofs whose decks are nailed across a joint."""
+    groups: list[tuple[str, ...]] = []
+    joined = {}
+    for roof in model.roofs:
+        delivery = getattr(getattr(model.plan.by_tag(roof.tag), "diaphragm", None),
+                           "delivers_to", None)
+        if delivery is not None:
+            joined[roof.tag] = delivery.roof
+    for roof in _ordered(model):
+        near = {roof.tag, joined.get(roof.tag), *(a for a, b in joined.items() if b == roof.tag)}
+        at = next((i for i, group in enumerate(groups) if near & set(group)), None)
+        if at is None:
+            groups.append((roof.tag,))
+        else:
+            groups[at] += (roof.tag,)
+    return groups
+
+
+def roof_view_id(tags: Sequence[str]) -> str:
+    return f"roof_framing.{'+'.join(tags)}"
+
+
+def roof_sheet(model: ResolvedModel, tag: str) -> str:
+    """Where the framing plan of roof ``tag`` prints, alone or with its neighbours."""
+    index = view_index(model)
+    for view_id in index.refs:
+        family, _, tags = view_id.partition(".")
+        if family == "roof_framing" and tag in tags.split("+"):
+            return index.cite(view_id)
+    return ""
 
 
 def roof_marks(model: ResolvedModel, preferences: object = None) -> tuple[dict, dict]:

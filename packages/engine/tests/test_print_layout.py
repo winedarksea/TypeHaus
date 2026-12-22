@@ -110,7 +110,7 @@ def test_the_permit_legend_and_notes_cite_only_what_it_prints(catlin_model_ro,
                                                               catlin_model_report):
     from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.schedules.architectural import symbol_rows
-    from typehaus.emit.draw.schedules.structural_notes import limits_block
+    from typehaus.emit.draw.schedules.structural_notes import where_to_find
     from typehaus.emit.draw.view_index import set_view_index
 
     full = _index(catlin_model_ro, catlin_model_report)
@@ -118,7 +118,7 @@ def test_the_permit_legend_and_notes_cite_only_what_it_prints(catlin_model_ro,
                     preferences=_prefs(permit_drop=("schedule.engineering", "schedule.windows")))
     with set_view_index(index_of(permit, full)):
         legend = " ".join(" ".join(row) for row in symbol_rows(catlin_model_ro))
-        limits = " ".join(limits_block(catlin_model_ro, None))
+        limits = " ".join(where_to_find(catlin_model_ro, None))
     cited = set(_CITED.findall(legend))
     assert "A-601" in cited and cited <= {s.number.partition(".")[0] for s in permit}
     assert "S-603" not in limits and "in the full set" in limits and "none" not in limits
