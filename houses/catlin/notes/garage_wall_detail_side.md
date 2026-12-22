@@ -32,7 +32,7 @@ source:
 - [K5 @ host#layer:gwb-int:in:bottom] Curb cap: up-turned PVC flashing behind drywall, sloped in, drip inboard.
 - [K6] Sill: 2x8 PT, flush outside, on gasket and capillary break. Bolts: see S-100.
 - [K7] Overhead door header: 2-ply 14" LVL on packs sized from the 16'-0" opening.
-- [K8] Joint to SL-DW-DRIVE: 1" 40 psi XPS, 1/2" traffic-rated polyurethane sealant.
+- [K8] Joint to the driveway slab: 1" 40 psi XPS, 1/2" traffic-rated polyurethane sealant.
 
 ### Spec 07 25 00
 - Garage walls: 7/16" ZIP System 4x9 panels (ESR-1474) are the weather barrier. Tape or liquid-flash every seam, up both gables to the truss top chords.

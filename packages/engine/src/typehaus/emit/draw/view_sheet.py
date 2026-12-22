@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.callouts import link_callouts
+from typehaus.emit.draw.keyed_notes import one_numbering
 from typehaus.emit.draw.paper import NTS_LABEL
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
 from typehaus.emit.draw.scene import Frame, Scene
@@ -78,6 +79,8 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
 
     size = current_paper()
     placed = _placed(views, model, size, number)
+    scenes, keyed = one_numbering([item.scene for item in placed])
+    placed = [replace(item, scene=scene) for item, scene in zip(placed, scenes, strict=True)]
     x0, y0, x1, y1 = content_box(size)
     y0 += BAR_LANE_IN if continues else 0.0
     own = () if blocks else shared_blocks(model, [
@@ -86,7 +89,7 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
     def area_with(notes: bool) -> Rect:
         return (x0, y0, x1 - (NOTES_W_IN + PAD_IN if notes else 0.0), y1)
 
-    area = area_with(any(item.scene.notes for item in placed))
+    area = area_with(bool(keyed) or any(item.scene.notes for item in placed))
     found = _with_tables(placed, blocks or own, area, size)
     pieces: list[Piece] = []
     if found:
@@ -117,8 +120,9 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
         _draw_north_arrow(fig, model, (area[0], area[1], area[2] - area[0], area[3] - area[1]),
                           size)
     draw_pieces(fig, pieces)
-    draw_notes(fig, dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
-                                  for item in placed if item.scene.notes]),
+    general = dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
+                            for item in placed if item.scene.notes])
+    draw_notes(fig, [*([([], keyed)] if keyed else []), *general],
                area[2] + PAD_IN, y1 - PAD_IN, size, noun="VIEW")
     if continues:
         draw_plan_continues(fig, size, continues)

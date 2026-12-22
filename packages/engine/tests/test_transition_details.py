@@ -340,7 +340,7 @@ def test_authored_sauna_detail_draws_room_scale_vocabulary(catlin_model):
     assert "detail-component:thermal-break" in tags
     # Room-scale vocabulary.
     assert "detail-component:sauna-bench" in tags, "independent bench platforms expected"
-    assert "detail-component:sauna-heater" not in tags, "heater does not cross this cut"
+    assert "detail-component:sauna-heater" in tags, "heater beyond the cut, dashed"
     assert "detail-component:sauna-floor-slope" in tags, "floor slope to drain expected"
     assert "detail-component:sauna-drop-ceiling" in tags, "hung drop ceiling expected"
     # Everything stays polyline/hatch geometry, never a bare Symbol.
@@ -358,7 +358,7 @@ def test_authored_non_sauna_detail_is_unchanged(catlin_model):
     scene = build_authored_detail_scene(catlin_model, fndn)
     dims = [n for n in scene.nodes if n.layer == "A-ANNO-DIMS"]
     assert {d.text for d in dims if d.node == "dimension"} >= {
-        "9'-1 7/16\" fl. to fl.", "8'-0\" fdn wall", "2'-1\" ftg"}
+        "9'-1 7/16\" floor to floor", "8'-0\" foundation wall", "2'-1\" ftg"}
     bare = scene.model_copy(update={"nodes": tuple(
         n for n in scene.nodes if n.layer != "A-ANNO-DIMS")})
     assert bare.to_json() == build_section(catlin_model, fndn).to_json()

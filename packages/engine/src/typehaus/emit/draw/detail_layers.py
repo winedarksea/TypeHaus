@@ -1,0 +1,185 @@
+"""The words beside a printed detail: each layer the cut shows, once, as a builder names it."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+
+from typehaus.emit.draw.detail_columns import Callout
+from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
+from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
+from typehaus.emit.draw.section_keys import (
+    _framing_words,
+    _layer_words,
+    _layers,
+    _sheet,
+    _words,
+)
+from typehaus.emit.draw.section_poche import Cut, _polygon
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import union_all
+from typehaus.resolve.solid_categories import is_pour_slab
+
+_MIN_IN2 = 1.0          #: a sliver at the crop's edge is not named
+
+
+def seen_along(model: ResolvedModel, nodes: Iterable[IRNode]) -> set[tuple]:
+    """Outlines of wall layers the cut runs along instead of across: a face, not a build-up."""
+    walls = {w.uid: w for w in model.walls}
+    out = set()
+    for node in nodes:
+        if isinstance(node, Polyline) and node.closed and node.uid in walls and node.points:
+            us = [u for u, _z in node.points]
+            if node.layer != "S-FRAM" and max(us) - min(us) > (
+                    2.0 * walls[node.uid].thickness_m / M_PER_IN + 6.0):
+                out.add(node.points)
+    return out
+
+
+def layer_callouts(model: ResolvedModel, nodes: Iterable[IRNode], cut: Cut | None,
+                   along: set[tuple] = frozenset()) -> list[Callout]:
+    """Wall and roof layers, floors, slabs and footings: one label per wording."""
+    nodes = list(nodes)
+    hosts = {w.uid: (w, "studs") for w in model.walls}
+    hosts |= {r.uid: (r, "rafters") for r in model.roofs}
+    drawn: dict[tuple[str, str], list] = {}
+    for node in nodes:
+        if (isinstance(node, Polyline) and node.closed and node.uid in hosts and node.tag
+                and node.points not in along and "/" in node.tag
+                and (ring := _polygon(node.points)) is not None):
+            drawn.setdefault((node.uid, node.tag.partition("/")[2]), []).append(ring)
+    found: dict[str, list] = {}
+    for uid, (host, framing) in hosts.items():
+        for text, shape in _named(model, host, framing,
+                                  {name: rings for (u, name), rings in drawn.items() if u == uid}):
+            found.setdefault(text, []).append(shape)
+    for ring in (r for points in sorted(along) if (r := _polygon(points)) is not None):
+        found.setdefault("Partition running along the cut", []).append(ring)
+    for text, shape in _rafters(model, nodes):
+        found.setdefault(text, []).append(shape)
+    if cut is not None:
+        for text, shape in (*_floors(model, cut), *_pours(model, cut)):
+            found.setdefault(text, []).append(shape)
+    out = []
+    for text, shapes in found.items():
+        shape = max(shapes, key=lambda s: s.area)
+        out.append(Callout(text=text, shape=shape))
+    return out
+
+
+def _named(model, host, framing: str, rings: dict[str, list]):
+    """``(words, shape)`` for each layer drawn; two sheets of one material read as one."""
+    merged: list[list] = []
+    for name, shapes in rings.items():
+        layer = _spec(model, host, name)
+        if layer is None:
+            continue
+        if any(m[0] is layer for m in merged):
+            next(m for m in merged if m[0] is layer)[2].extend(shapes)
+            continue
+        merged.append([layer, layer.thickness.inches, list(shapes)])
+    order = {id(layer): i for i, layer in enumerate(_layers(model, host.assembly))}
+    merged.sort(key=lambda m: order[id(m[0])])
+    joined: list[list] = []
+    for layer, inches, shapes in merged:
+        last = joined[-1] if joined else None
+        if (last is not None and layer.framing is None and last[0].framing is None
+                and last[0].material_ref == layer.material_ref
+                and order[id(layer)] - last[3] == 1):
+            last[1] += inches
+            last[2] += shapes
+            last[3] = order[id(layer)]
+            continue
+        joined.append([layer, inches, shapes, order[id(layer)]])
+    for layer, inches, shapes, _index in joined:
+        words = _layer_words(model, layer, framing, inches)
+        shape = union_all(shapes)
+        if words and shape.area > 0.0:
+            yield _tidy(words), shape
+
+
+def _rafters(model, nodes: list[IRNode]):
+    """Each roof's framing and what fills its bays, off the members and fills drawn."""
+    for roof in model.roofs:
+        layer = next((la for la in _layers(model, roof.assembly)
+                      if la.function.value == "structure"), None)
+        if layer is None:
+            continue
+        fills = {f.material_ref for f in layer.cavity_fills}
+        rings = [ring for node in nodes if getattr(node, "uid", None) == roof.uid
+                 and ((isinstance(node, Hatch) and node.material in fills)
+                      or (isinstance(node, Polyline) and node.closed
+                          and re.fullmatch(r"(rafter|truss)-\d+", node.tag or "")))
+                 and (ring := _polygon(getattr(node, "points", None) or node.boundary))]
+        words = _layer_words(model, layer, "rafters") if rings else None
+        if words:
+            yield _tidy(words), union_all(rings)
+
+
+def _spec(model, host, name: str):
+    """The assembly layer a drawn piece belongs to: a cut piece adds to its layer's name."""
+    best = [la for la in _layers(model, host.assembly)
+            if name == la.name or name.startswith(f"{la.name}-")]
+    return max(best, key=lambda la: len(la.name)) if best else None
+
+
+def _floors(model, cut: Cut):
+    for floor in model.floors:
+        shape = cut.by_uid.get(floor.uid)
+        joists = getattr(model.plan.by_tag(floor.tag), "joists", None)
+        if shape is None or joists is None or shape.area < _MIN_IN2:
+            continue
+        words = _framing_words(joists.member, joists.spacing, "joists", None)
+        deck = getattr(model.plan.by_tag(floor.tag), "subfloor", None)
+        if deck is not None:
+            words = f"{_sheet(model, deck.material_ref, deck.thickness.inches)} on {words}"
+        yield _tidy(words), shape
+
+
+def _pours(model, cut: Cut):
+    for solid in model.solids:
+        shape = cut.by_uid.get(solid.uid)
+        if shape is None or shape.area < _MIN_IN2 or solid.derived:
+            continue
+        if is_pour_slab(solid.category):
+            words = _words(model, solid.material or "concrete")
+            yield _tidy(f"{dim_text((solid.z1_m - solid.z0_m) / M_PER_IN)} {words} slab"), shape
+        elif solid.category == "footing":
+            z0, z1 = solid.z0_m, solid.z1_m
+            yield f"{dim_text((z1 - z0) / M_PER_IN)} footing, see the foundation plan", shape
+
+
+def _tidy(words: str) -> str:
+    """Sentence case, and a fraction never parted from its inch."""
+    words = re.sub(r"\bslab slab\b", "slab", words)
+    size = re.match(r'(\d[\d /]*")\s', words)
+    if size and words.count(size.group(1)) > 1:   # the product's own name repeats its size
+        words = size.group(0) + re.sub(rf"\s*{re.escape(size.group(1))}", "",
+                                       words[size.end():]).strip()
+    return re.sub(r"(\d) (\d+/\d)", "\\1\u00a0\\2", words[:1].upper() + words[1:])
+
+
+def continuity_note(model: ResolvedModel, transition, walls) -> str | None:
+    """What stays unbroken across the joint, as one general note."""
+    by_place: dict[str, list[str]] = {}
+    for claim in getattr(transition, "continuity", ()) or ():
+        start, end = (_face_words(model, walls, f) for f in (claim.from_face, claim.to_face))
+        place = start if start == end else f"{start} to {end}"
+        by_place.setdefault(place, []).append(str(getattr(claim.control, "value", claim.control)))
+    if not by_place:
+        return None
+    parts = [f"{' and '.join(controls)} at the {place}" for place, controls in by_place.items()]
+    return f"Keep unbroken across this joint: {'; '.join(parts)}."
+
+
+def _face_words(model, walls, face: str) -> str:
+    name, _, side = face.rpartition("-")
+    where = {"ext": "outer face of the ", "int": "inner face of the "}.get(side)
+    if where is None:
+        name, where = face, ""
+    for wall in walls:
+        for layer in _layers(model, wall.assembly):
+            if layer.name == name:
+                return where + _words(model, layer.material_ref)
+    return where + {"wrb": "water-resistive barrier"}.get(name, name.replace("-", " "))

@@ -29,7 +29,7 @@ def test_catlin_emits_authored_then_derived_detail_sheets(catlin_sheet_index):
     assert authored[:4] == ["A-501", "A-502", "A-503", "A-504"]
     assert authored == [f"A-{n}" for n in range(501, 501 + len(authored))]
     titles = {s.number: s.title for s in sheets}
-    assert titles["A-501"] == "Foundation detail"
+    assert titles["A-501"] == "Basement wall on its footing"
     assert titles["A-502"] == "Floor truss bearing detail"
     # Derived details follow, six to a shared sheet, each kind on its own base.
     assert titles["A-540"] == "Storey stack details"
@@ -37,11 +37,14 @@ def test_catlin_emits_authored_then_derived_detail_sheets(catlin_sheet_index):
     assert titles["A-580"] == "Wall to roof details"
 
 
-def test_deckbrg_scene_seats_the_truss_on_the_pour(catlin_model_ro, catlin_sheet_index):
+def test_deckbrg_scene_seats_the_truss_on_the_pour(catlin_model_ro):
     """FS-M-NE's trusses on W-B-E1 (decision #112): pour to the -13 7/16" seat, the 1/16"
     gasket and 1 1/2" PT mudsill on it, and the 11 7/8" truss from there to the datum."""
-    sheets = {s.number: s for s in catlin_sheet_index()}
-    scene = sheets["A-502"].scene(catlin_model_ro)
+    from typehaus.emit.draw.details import build_authored_detail_scene
+
+    view = next(s for s in catlin_model_ro.plan.elements_of_kind("Slice")
+                if s.tag == "SL-D-DECKBRG")
+    scene = build_authored_detail_scene(catlin_model_ro, view)
     bands = {}
     for hatch in (n for n in scene.nodes if isinstance(n, Hatch)):
         zs = [p[1] for p in hatch.boundary]

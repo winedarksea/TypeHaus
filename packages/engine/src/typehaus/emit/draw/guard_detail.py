@@ -9,23 +9,26 @@ fascia bracket from the type's mount spec. A raked guard is shown level.
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, Scene, SceneBuilder, Text
 from typehaus.emit.draw.schedules.stairs import _rail_faces
 from typehaus.emit.draw.view_index import view_index
+from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.railing_hardware import inch_text, railing_hardware_rows
 
 _RAIL = "A-RAIL"
 _STRUCT = "S-FRAM"
-_TEXT_PT = 6.0
-_LINE_IN = 7.0   #: note line pitch under a panel, model inches
-_COL_IN = 150.0  #: panel pitch: room for its notes at 1/4" = 1'-0"
+_TEXT_PT = 9.4
+_TITLE_PT = 9.5  #: letters as a mark
+_LINE_IN = 4.4   #: note line pitch under a panel, model inches at 1/2" = 1'-0"
+_COL_IN = 150.0  #: panel pitch: room for its notes at 1/2" = 1'-0"
 _ROW_IN = 150.0  #: row pitch
-_WRAP = 50       #: note characters per line
+_WRAP = 66       #: note characters per line
 
 
 def _in(m: float) -> str:
@@ -92,11 +95,52 @@ def _pitch(model, railing) -> float:
 
 def _hardware(model, type_ref: str, railings) -> list[str]:
     tags = {r.tag for r in railings}
-    return [f"{row['count']} {row['part']}" + (f" {row['product']}" if row["product"] != "—"
-                                               else "")
-            + (f" {row['size']}" if row["size"] != "—" else "")
-            for row in railing_hardware_rows(model)
-            if row["type"] == type_ref and tags & set(row["railings"])]
+    out = []
+    for row in railing_hardware_rows(model):
+        if row["type"] != type_ref or not tags & set(row["railings"]):
+            continue
+        product = model.plan.library.product(row["product"]) if row["product"] != "—" else None
+        words = [f"{row['count']} {row['part'].replace('kdat', 'KDAT')}"]
+        if product is not None:
+            words.append(f"{product.brand} {product.model}")
+        elif row["product"] != "—":
+            words.append(row["product"])
+        if row["size"] != "—":
+            words.append(re.sub(r",? note §\d+", "", row["size"]))
+        out.append(", ".join(words))
+    return out
+
+
+def _name(model, key) -> str:
+    """What the guard is, as its type's own name says it."""
+    found = next((t for t in model.plan.library.railing_types if t.tag == key[0]), None)
+    return found.name if found is not None else "Guard, built on site"
+
+
+def _titled(name: str, mount: str, said: str) -> str:
+    """The name, with its mount unless the name already says it."""
+    return name if re.search(rf"\b{mount}\b", name) else f"{name}, {said}"
+
+
+def _where(model, railings) -> str:
+    """The stairs and floors these railings stand at, in words."""
+    stairs = {stair.tag: stair for stair in model.stairs}
+    places: dict[str, None] = {}
+    for railing in railings:
+        stair = stairs.get(railing.serves_stair)
+        if stair is not None:
+            a, b = storey_name(stair.storey), storey_name(stair.to_storey)
+            places[f"stair at {a.lower()}" if a == b
+                   else f"stair from {a.lower()} to {b.lower()}"] = None
+            continue
+        home = next((s for s in model.plan.storeys
+                     if any(e.tag == railing.tag for e in model.plan.storey_elements(s.tag))),
+                    None)
+        if home is not None:
+            places[storey_name(home.tag).lower()] = None
+    count = f"{len(railings)} runs: " if len(railings) > 1 else ""
+    text = ", ".join(places)
+    return count + text if count else text[:1].upper() + text[1:]
 
 
 def _guard_panel(b: SceneBuilder, model, key, railings, posts, ox: float) -> None:
@@ -147,7 +191,7 @@ def _guard_panel(b: SceneBuilder, model, key, railings, posts, ox: float) -> Non
     if bottom is not None and bottom > 0.05:
         _dim(b, (ox + pitch + pw / 2, 0), (ox + pitch + pw / 2, bottom), 12,
              inch_text(round(bottom * 16) / 16))
-    _dim(b, (ox, top), (ox + pitch, top), 6, f"{_in(pitch * M_PER_IN)} C/C")
+    _dim(b, (ox, top), (ox + pitch, top), 6, f"{_in(pitch * M_PER_IN)} between posts")
     if surface is not None:
         t = surface.display_base_thickness.inches
         for x in (ox, ox + pitch):
@@ -169,16 +213,15 @@ def _guard_panel(b: SceneBuilder, model, key, railings, posts, ox: float) -> Non
                  weight=PROFILE)
         _dim(b, (ox - pw / 2, 0), (ox - pw / 2, -drop), -8, inch_text(drop))
     else:
-        _text(b, ox - 6, post_bottom - 4, "POST MOUNT NOT MODELLED")
-    lines = [f"{key[0].removeprefix('RAILING-')} / {rep.mount.upper()} MOUNT",
-             ", ".join(r.tag for r in railings),
-             f"GUARD {inch_text(rail_h)} ABOVE "
-             + ("NOSINGS" if rep.serves_stair else "WALKING SURFACE")
-             + (f"; {rep.infill.upper()} <= {inch_text(rep.baluster_spacing.inches)} CLEAR"
+        _text(b, ox - 6, post_bottom - 4, "Post mount: open item")
+    lines = [_titled(_name(model, key), rep.mount, f"{rep.mount} mounted"), _where(model, railings),
+             f"Guard {inch_text(rail_h)} above the "
+             + ("nosings" if rep.serves_stair else "walking surface")
+             + (f"; {rep.infill}, {inch_text(rep.baluster_spacing.inches)} sphere may not pass"
                 if rep.baluster_spacing else ""),
-             *_hardware(model, key[0], railings)[:4]]
+             *_hardware(model, key[0], railings)]
     if any(r.serves_stair for r in railings):
-        lines.append("RAKED RUNS SHOWN LEVEL; RAILS FOLLOW THE NOSING LINE")
+        lines.append("Raked runs are shown level; the rails follow the nosing line")
     low = min(post_bottom, -(rep.fascia_bracket_drop.inches if fascia and
                              rep.fascia_bracket_drop else 0) - 12)
     _notes(b, ox - 12, low - 8, lines)
@@ -199,16 +242,17 @@ def _handrail_panel(b: SceneBuilder, model, key, railings, ox: float) -> None:
     b.add(Polyline(points=circle, closed=True, layer=_RAIL, lineweight=PROFILE))
     _dim(b, (ox, 0), (ox, top), -6, inch_text(round(top * 16) / 16))
     pitch = max(_pitch(model, r) for r in railings)
-    lines = [f"{key[0].removeprefix('RAILING-')} / {rep.mount.upper()}",
-             ", ".join(r.tag for r in railings),
-             f"DIA {_in(parts.rail_section_m)}; {inch_text(rail_h)} ABOVE NOSINGS",
-             f"SUPPORTS {_in(pitch)} MAX C/C"
-             + (f" (TYPE MAX {_in(product.bracket_spacing_max.meters)})"
+    ends = sorted({str(getattr(t, "value", t)).replace("_", " ")
+                   for t in (rep.start_termination, rep.end_termination) if t})
+    lines = [_titled(_name(model, key), rep.mount,
+                     "on a wall" if rep.mount == "wall" else "on posts"),
+             _where(model, railings),
+             f"{_in(parts.rail_section_m)} diameter; {inch_text(rail_h)} above the nosings",
+             f"Supports {_in(pitch)} apart at most"
+             + (f" ({_in(product.bracket_spacing_max.meters)} allowed)"
                 if product and product.bracket_spacing_max else ""),
-             "ENDS: " + (" / ".join(sorted({str(getattr(t, "value", t)).replace("_", " ")
-                                            for t in (rep.start_termination,
-                                                      rep.end_termination) if t})) or "—"),
-             *_hardware(model, key[0], railings)[:3]]
+             *([f"Ends: {' and '.join(ends)}"] if ends else []),
+             *_hardware(model, key[0], railings)]
     _notes(b, ox - 10, -12, lines)
 
 
@@ -222,10 +266,10 @@ def _board_panel(b: SceneBuilder, model, key, railings, ox: float) -> None:
     b.add(Polyline(points=((ox - 10, 0), (ox + 14, 0)), layer=_STRUCT, lineweight=CUT))
     _box(b, ox, 0, ox + thick, height, weight=PROFILE)
     _dim(b, (ox, 0), (ox, height), -6, inch_text(round(height * 16) / 16))
-    _notes(b, ox - 10, -12, [f"{key[0].removeprefix('RAILING-')} / PANEL",
-                             ", ".join(r.tag for r in railings),
-                             f"{_in(thick * M_PER_IN)} BOARD, {inch_text(height)} ABOVE NOSINGS",
-                             "NO POSTS OR RAIL: FIXED AT ITS ENDS"])
+    _notes(b, ox - 10, -12, [f"{_name(model, key)}, solid panel", _where(model, railings),
+                             f"{_in(thick * M_PER_IN)} board, {inch_text(height)} above the "
+                             "nosings",
+                             "No posts or rail: fixed at its ends"])
 
 
 def _notes(b, x: float, y: float, lines: list[str]) -> None:
@@ -235,7 +279,7 @@ def _notes(b, x: float, y: float, lines: list[str]) -> None:
     row = 0
     for index, line in enumerate(lines):
         for part in wrap(line, _WRAP, subsequent_indent="  ") or [""]:
-            _text(b, x, y - row * _LINE_IN, part, pt=_TEXT_PT + (1.5 if index == 0 else 0))
+            _text(b, x, y - row * _LINE_IN, part, pt=_TITLE_PT if index == 0 else _TEXT_PT)
             row += 1
 
 
@@ -259,9 +303,9 @@ def build_guard_detail(model: ResolvedModel) -> Scene:
     return scene.model_copy(update={"notes": (
         "Heights: guards above the walking surface they stand on (R312.1.2); handrails "
         "above the nosing line (R311.7.8.1).",
-        "Each bay is drawn at the widest support pitch its type has in the model.",
-        "Baluster count and gap: the R312.1.3 algebra the guard is drawn with (4\" sphere).",
-        "Counts per type for the railings listed"
+        "Each bay is drawn at the widest post spacing its type has in this house.",
+        "Balusters are spaced so a 4\" sphere cannot pass (R312.1.3).",
+        "Hardware counts are for all the runs listed"
         + (f"; every mount and fastener: {hardware}." if hardware else "."),
         *((f"Schedule of every guard and handrail: {schedule}.",) if schedule else ()),
     )})

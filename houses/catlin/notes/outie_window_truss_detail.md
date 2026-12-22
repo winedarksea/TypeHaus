@@ -36,13 +36,13 @@ source:
 - Everything outboard of the sheathing is KDAT. No WRB; the foam is the water plane.
 
 ### Keyed
-- [K1 @ host#layer:outer-girt:out] Jamb post: KDAT 2x4 flat, inner face on the RO edge, 3-1/2" past each end.
+- [K1 @ host#layer:outer-girt:out:jamb] Jamb post: KDAT 2x4 flat, inner face on the RO edge, 3-1/2" past each end.
 - [K2] Head and sill courses: KDAT 2x4 flat, post inner face to post inner face.
 - [K3] Block each course the post crosses, at 24" max, and across the RO.
 - [K4] Field courses stop 3-1/2" clear of each RO.
 - [K5] Fluid-applied pan on the buck: dam on a strip, 1/4"/ft, over the sill course.
 - [K6 @ host#layer:spray-foam:out:head] Steel head cap from the foam face over the course, face leg over 58114XX; panel end on a perforated strip. Strip in.
-- [K7 @ host#layer:cladding:out] Sealant at the cladding-to-frame joint, at the mount plane, under the drip.
+- [K7 @ host#layer:cladding:out:head] Sealant at the cladding-to-frame joint, at the mount plane, under the drip.
 
 ### Spec 06 10 00
 - Mark the stud line across the girt face as each girt is laid; the screw is blind through 6" of wood into a 1-1/2" target.

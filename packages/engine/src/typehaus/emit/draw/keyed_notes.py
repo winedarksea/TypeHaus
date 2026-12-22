@@ -25,10 +25,12 @@ lives in ``Scene.notes`` and the bubbles in ``Scene.nodes``, both shapes that al
 from __future__ import annotations
 
 import math
+import re
+from collections.abc import Sequence
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.lineweights import LIGHT
-from typehaus.emit.draw.scene import Polyline, Text
+from typehaus.emit.draw.scene import Polyline, Scene, Text
 from typehaus.emit.draw.typography import CHAR_ASPECT, TAG_PT, model_in_per_pt
 
 #: The bubbles' own layer, so a writer or a viewer can switch them independently of the
@@ -42,6 +44,19 @@ _SEGMENTS = 16
 #: How far the bubble stands off the anchor point, in bubble radii, along +u. Far enough
 #: that the outline never sits on the thing it points at.
 _STANDOFF_RADII = 2.2
+
+
+#: The bubble a printed sheet draws, paper inches: two digits and air.
+PRINT_RADIUS_IN = 0.16
+
+
+def print_bubble(key: str, at: tuple[float, float], scale: float) -> list:
+    """One bubble at the size a sheet prints it, centred at ``at``."""
+    radius = PRINT_RADIUS_IN * 12.0 / scale
+    ring = tuple((at[0] + radius * math.cos(2 * math.pi * i / 24),
+                  at[1] + radius * math.sin(2 * math.pi * i / 24)) for i in range(24))
+    return [Polyline(points=ring, layer=KEY_LAYER, closed=True, lineweight=LIGHT),
+            Text(anchor=at, content=key, height_pt=TAG_PT, layer=KEY_LAYER, align="center")]
 
 
 def bubble_radius_in(scale: float | None = None) -> float:
@@ -83,3 +98,45 @@ def bubble_extent(at: tuple[float, float],
 def standoff(point: tuple[float, float], scale: float | None = None) -> tuple[float, float]:
     """Where a bubble anchored at ``point`` sits: outboard along +u, at the same height."""
     return (point[0] + _STANDOFF_RADII * bubble_radius_in(scale), point[1])
+
+
+_KEYED = re.compile(r"^(K\d+)\s+(.*)$")
+_CITED = re.compile(r"\bK(\d+)(?:-K(\d+))?\b")
+
+
+def one_numbering(scenes: Sequence[Scene]) -> tuple[list[Scene], list[str]]:
+    """Several views on one sheet share one keyed list: the same note takes the same number,
+    in the order the views show them. Returns the scenes, their keyed lines taken out, and
+    the list. A general note repeating a keyed one is dropped: the list says it."""
+    number: dict[str, str] = {}
+    maps: list[dict[str, str]] = []
+    for scene in scenes:
+        said = {m.group(1): m.group(2) for line in scene.notes
+                if (m := _KEYED.match(str(line).strip()))}
+        maps.append({key: number.setdefault(text, f"K{len(number) + 1}")
+                     for key, text in said.items()})
+    out, listed = [], {}
+    for scene, own in zip(scenes, maps, strict=True):
+        general = []
+        for line in scene.notes:
+            text = str(line).strip()
+            keyed = _KEYED.match(text)
+            if keyed:
+                listed.setdefault(number[keyed.group(2)], _recite(keyed.group(2), own))
+            elif text.removeprefix("\u2022 ") not in number:
+                general.append(_recite(str(line), own))
+        nodes = tuple(n.model_copy(update={"content": own.get(n.content, n.content)})
+                      if isinstance(n, Text) and n.layer == KEY_LAYER else n
+                      for n in scene.nodes)
+        out.append(scene.model_copy(update={"nodes": nodes, "notes": tuple(general)}))
+    return out, [f"{key}  {text}" for key, text in
+                 sorted(listed.items(), key=lambda kv: int(kv[0][1:]))]
+
+
+def _recite(text: str, own: dict[str, str]) -> str:
+    """"per K4-K6" under the sheet's numbers."""
+    def swap(match: re.Match) -> str:
+        first, last = int(match.group(1)), int(match.group(2) or match.group(1))
+        return ", ".join(own.get(f"K{i}", f"K{i}") for i in range(first, last + 1))
+
+    return _CITED.sub(swap, text)

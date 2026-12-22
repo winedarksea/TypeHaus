@@ -28,6 +28,7 @@ heater checks.
 - Wall liner is banded to 90 inches AFF above the finished ceiling at 84 1/16 inches; keep the ceiling/wall vapor-control junction continuous.
 - Sauna floor: 3-1/2" slab on R-10 XPS at 25 psi on 10 mil polyethylene.
 - Slab perimeter isolation joint: 1" XPS with 1/2" polyurethane sealant.
+- {storey_stack:rim:*|SAUNA_LINER_INT_*} Heater clearances, Harvia HPCS11U1H manual Figure 5: 1.2" sides and back, 4" front, 32 1/2" above; room 78" high min. Fence below the rock line, 4" off the front.
 - Base: 6" fiber cement replaces shiplap and furring, membrane lapped up it.
 - Foundation: pour and steel per the S-100 schedules, over washed stone.
 
