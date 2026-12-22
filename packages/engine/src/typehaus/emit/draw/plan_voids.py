@@ -43,9 +43,14 @@ from typehaus.emit.draw.plan_labels import (
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
 from typehaus.emit.draw.typography import ROOM_NAME_PT, TAG_PT
 from typehaus.model.enums import FloorOpeningPurpose
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import is_flatwork
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.solid_categories import in_slab_family
+from typehaus.resolve.overlay import union_all
+from typehaus.resolve.solid_categories import in_slab_family, is_pour_category
+
+#: Two pours topping out within this read as one floor.
+FLUSH_M = 0.25 * M_PER_IN
 
 Pt = tuple[float, float]
 Segment = tuple[Pt, Pt]
@@ -69,8 +74,13 @@ _CAPTIONS = {
 }
 _STAIR_BELOW_CAPTION = "OPEN TO STAIR BELOW"
 _LIDDED_CAPTION = "LIDDED CHASE"
+#: What a CHASE is by the deck it cuts: only a hole right through a floor is open to below.
+_SLAB_CAPTIONS = {"pour": "SLAB BLOCK-OUT", "platform": "DECK CUTOUT"}
+_SUBFLOOR_CAPTION = "FLOOR CUTOUT"
 #: What a hole too narrow for its full caption says instead, rather than spill next door.
-_SHORT_CAPTIONS = {FloorOpeningPurpose.CHASE: "CHASE"}
+_SHORT_CAPTIONS = {_CAPTIONS[FloorOpeningPurpose.CHASE]: "CHASE",
+                   _LIDDED_CAPTION: "CHASE", "SLAB BLOCK-OUT": "BLOCK-OUT",
+                   "DECK CUTOUT": "CUTOUT", _SUBFLOOR_CAPTION: "CUTOUT"}
 
 
 def _openings(model: ResolvedModel, storey: str):
@@ -149,9 +159,14 @@ def _storey_below(model: ResolvedModel, storey: str) -> str | None:
     return max(lower, key=lambda s: s.elevation.meters).tag
 
 
-def _caption(model: ResolvedModel, storey: str, opening, scale: float) -> tuple[str, bool]:
+def _caption(model: ResolvedModel, storey: str, opening, scale: float,
+             deck=None) -> tuple[str, bool]:
     """``(caption, fits)``: the short form when the full one is wider than the hole."""
     caption = _CAPTIONS.get(opening.purpose, "OPEN TO BELOW")
+    if opening.purpose is FloorOpeningPurpose.CHASE:
+        caption = _SLAB_CAPTIONS.get(getattr(deck, "kind", None), caption)
+        if not getattr(opening, "cuts_ceiling_below", True):
+            caption = _SUBFLOOR_CAPTION
     if getattr(opening, "lid", None) is not None:
         caption = _LIDDED_CAPTION  # decked over: there is no below to be open to
     ring = [point.xy_m for point in opening.outline]
@@ -159,8 +174,22 @@ def _caption(model: ResolvedModel, storey: str, opening, scale: float) -> tuple[
         caption = _STAIR_BELOW_CAPTION
     room = (max(p[0] for p in ring) - min(p[0] for p in ring)) * BLOCK_FIT_FRACTION
     if 2.0 * _block_half_width([(caption, TAG_PT)], scale) > room:
-        caption = _SHORT_CAPTIONS.get(opening.purpose, caption)
+        caption = _SHORT_CAPTIONS.get(caption, caption)
     return caption, 2.0 * _block_half_width([(caption, TAG_PT)], scale) <= room
+
+
+def _cast_full(model: ResolvedModel, deck, opening) -> bool:
+    """A pour slab blocked out round another pour that tops out with it: no hole to caption."""
+    if getattr(deck, "kind", None) != "pour":
+        return False
+    tops = [s.z1_m for s in model.solids if s.tag == deck.tag]
+    ring = Polygon([point.xy_m for point in opening.outline])
+    poured = [Polygon(s.outline) for s in model.solids
+              if s.tag != deck.tag and len(s.outline) >= 3
+              and (is_pour_category(s.category) or in_slab_family(s.category)
+                   or s.category == "beam")
+              and any(abs(s.z1_m - top) <= FLUSH_M for top in tops)]
+    return bool(poured) and ring.intersection(union_all(poured)).area >= 0.95 * ring.area
 
 
 def _repeats(model: ResolvedModel, storey: str, scale: float):
@@ -175,7 +204,9 @@ def _repeats(model: ResolvedModel, storey: str, scale: float):
     """
     groups: dict[tuple, tuple] = {}
     for deck, opening in _deck_openings(model, storey):
-        caption, fits = _caption(model, storey, opening, scale)
+        if _cast_full(model, deck, opening):
+            continue
+        caption, fits = _caption(model, storey, opening, scale, deck)
         area = round(Polygon([p.xy_m for p in opening.outline]).area, 2)
         key = (getattr(deck, "tag", None), caption, area, opening.tag if fits else None)
         groups.setdefault(key, (deck, caption, [], fits))[2].append(opening)

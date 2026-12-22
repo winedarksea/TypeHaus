@@ -47,17 +47,20 @@ def wall_is_exterior(model: Any, wall, index: dict[str, list] | None = None) -> 
     room on one side is the envelope. Foundation walls count as exterior outright: what is
     on the other side of them is earth.
     """
+    return wall.is_foundation or exterior_side(model, wall, index) is not None
+
+
+def exterior_side(model: Any, wall, index: dict[str, list] | None = None) -> str | None:
+    """The axis side (``"left"``/``"right"``) with no room beside it, when the other has one."""
     from shapely.geometry import Point
 
-    if wall.is_foundation:
-        return True
     rooms = (index if index is not None else rooms_by_storey(model)).get(wall.storey, ())
     if not rooms:
-        return False
+        return None
     (sx, sy), (ex, ey) = wall.axis
     run = ((ex - sx) ** 2 + (ey - sy) ** 2) ** 0.5
     if run <= 1e-9:
-        return False
+        return None
     nx, ny = -(ey - sy) / run, (ex - sx) / run  # unit normal
     reach = wall.thickness_m / 2.0 + _WALL_SIDE_PROBE_M
     sides = [False, False]
@@ -67,7 +70,9 @@ def wall_is_exterior(model: Any, wall, index: dict[str, list] | None = None) -> 
             probe = Point(mx + nx * reach * sign, my + ny * reach * sign)
             if any(poly.covers(probe) for _room, poly in rooms):
                 sides[position] = True
-    return sides[0] != sides[1]
+    if sides[0] == sides[1]:
+        return None
+    return "right" if sides[0] else "left"
 
 
 def room_windows(model: Any, room, *, exterior_only: bool = False) -> list:

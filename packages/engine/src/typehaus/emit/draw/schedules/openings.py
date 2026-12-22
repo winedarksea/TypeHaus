@@ -314,8 +314,10 @@ def _write_room_finish_schedule(pdf, model: ResolvedModel, number: str, name: st
                    bbox=(0.04, 0.50, 0.92, 0.41))
 
         section(fig, 0.04, 0.46, "FIXTURES AND APPLIANCES")
+        outdoors = _on_exterior_face(model)
         fixture_rows = [
-            (fixture.tag, getattr(fixture, "room", None) or "—", fixture.element_kind,
+            (fixture.tag, "Exterior" if fixture.tag in outdoors
+             else getattr(fixture, "room", None) or "—", fixture.element_kind,
              fixture.type_ref,
              f"{_eighths(types[fixture.type_ref].footprint[0].inches * M_PER_IN)}\" × "
              f"{_eighths(types[fixture.type_ref].footprint[1].inches * M_PER_IN)}\"")
@@ -325,6 +327,20 @@ def _write_room_finish_schedule(pdf, model: ResolvedModel, number: str, name: st
         ]
         _add_table(fig, fixture_rows, ("Tag", "Room", "Kind", "Type", "Footprint (envelope)"),
                    bbox=(0.04, 0.11, 0.92, 0.32))
+
+
+def _on_exterior_face(model) -> set[str]:
+    """Placeables hosted on an envelope wall's weather face (a wall hydrant): the room such a
+    fixture names is only the one behind it."""
+    from typehaus.resolve.room_openings import exterior_side, rooms_by_storey
+
+    index = rooms_by_storey(model)
+    out = set()
+    for obj in model.canvas_objects:
+        wall = model.wall(obj.attachment_wall) if obj.attachment_wall else None
+        if wall is not None and exterior_side(model, wall, index) == obj.attachment_face:
+            out.add(obj.tag)
+    return out
 
 
 def _finish(room, field: str) -> str:

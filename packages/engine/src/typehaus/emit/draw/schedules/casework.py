@@ -79,6 +79,8 @@ def countertop_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
 
 def casework_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     """One row per box: tag, room, type, W x D x H, bottom/top AFF, the top it carries."""
+    from typehaus.resolve.geometry_countertops import vanity_cabinet
+
     types, floors = _types(model), _floors(model)
     under = {host: top.tag for top in model.countertops for host in top.hosts}
     rooms = {top.room for top in model.countertops}
@@ -94,10 +96,14 @@ def casework_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
         if obj.tag not in under and not (obj.kind == "Furniture" and (fixed or hung)):
             continue
         width, depth = (d.meters for d in kind.footprint)
-        size = f"{_in(width)} x {_in(depth)} x {_in(kind.height.meters)}"
+        height, z0 = kind.height.meters, obj.body_z0_m - floor
         top = None if obj.body_z1_m is None else obj.body_z1_m - floor
+        if (cabinet := vanity_cabinet(kind)) is not None:  # not the envelope to the spout
+            depth, low, high = cabinet
+            z0, top, height = z0 + low, z0 + high, high - low
+        size = f"{_in(width)} x {_in(depth)} x {_in(height)}"
         rows.append((obj.room or obj.storey, obj.tag, kind.name, size,
-                     _in(obj.body_z0_m - floor), _in(top), under.get(obj.tag, _DASH)))
+                     _in(z0), _in(top), under.get(obj.tag, _DASH)))
     rows.sort(key=lambda r: (r[0], r[6] == _DASH, r[6], r[1]))
     return tuple((tag, room, name, size, z0, z1, top)
                  for room, tag, name, size, z0, z1, top in rows)

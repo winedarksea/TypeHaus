@@ -65,7 +65,8 @@ def _text(b: SceneBuilder, x, y, content, pt=_TEXT_PT):
 
 
 def _groups(model: ResolvedModel):
-    """``{(type or tag, mount): [railings]}`` — guards with posts, then handrails by type."""
+    """``{(type or tag, mount, height, raked): [railings]}`` — guards with posts, then
+    handrails. One panel states one height, so a type at two heights takes two."""
     posts: dict[str, list] = defaultdict(list)
     for solid in model.solids:
         if solid.category == "railing" and solid.host_ref and "-POST" in solid.tag:
@@ -73,7 +74,9 @@ def _groups(model: ResolvedModel):
     guards: dict[tuple, list] = defaultdict(list)
     rails: dict[tuple, list] = defaultdict(list)
     for railing in sorted(model.plan.elements_of_kind("Railing"), key=lambda r: r.tag):
-        key = (railing.type_ref or railing.tag, railing.mount)
+        key = (railing.type_ref or railing.tag, railing.mount,
+               round(_rail_faces(model, railing)[2] / M_PER_IN * 16),
+               bool(railing.serves_stair))
         (guards if posts.get(railing.tag) else rails)[key].append(railing)
     return guards, rails, posts
 
