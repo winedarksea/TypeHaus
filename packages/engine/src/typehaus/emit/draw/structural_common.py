@@ -213,8 +213,9 @@ def snow_drift_text(model: ResolvedModel, roof: ResolvedRoof, drift: DriftReach 
     psf = drifted_design_snow_psf(preferences)
     loads = truss_snow(model, roof, preferences)
     if not drift.whole:
-        return (f"{roof.tag}: THE STEP DRIFT ON {drift.source} RUNS ON INTO THIS ROOF. "
-                f"DESIGN SNOW PER TRUSS, FLAT-ROOF PLUS DRIFT: {truss_snow_text(loads)}.")
+        source = f"{roof.tag}: THE STEP DRIFT ON {drift.source} RUNS ON INTO THIS ROOF."
+        return source if not loads else (
+                f"{source} DESIGN SNOW PER TRUSS, FLAT-ROOF PLUS DRIFT: {truss_snow_text(loads)}.")
     beams = [tag for tag in getattr(model.plan.by_tag(roof.tag), "bearing_refs", ()) or ()
              if getattr(model.plan.by_tag(tag), "element_kind", "") == "Beam"]
     under = f"BEAMS {', '.join(beams)}" if beams else "SUPPORTING BEAMS"
