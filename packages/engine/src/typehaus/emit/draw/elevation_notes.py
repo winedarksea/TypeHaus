@@ -123,7 +123,7 @@ def emit_footing_labels(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel
                             for s in (0.5, 0.45, 0.4, 0.55, 0.6, 0.3, 0.7, 0.2, 0.8)):
             at = (u0 + share * (u1 - u0), z0 - down * line)
             # text_size allows for capitals; these are lower case.
-            spot = scale(paper.text_box(at, text, TAG_PT, pad_pt=1.0), 0.87, 1.0)
+            spot = scale(paper.text_box(at, text, TAG_PT, pad_pt=3.5), 0.87, 1.0)
             if paper.free(spot):
                 b.add(Text(anchor=at, content=text, height=line, height_pt=TAG_PT,
                            align="center", layer="A-ANNO-DIMS"))
