@@ -30,6 +30,10 @@ if TYPE_CHECKING:
     from typehaus.model.rebar import ReinforcementSpec
 
 NOT_STATED = "Not stated"
+FIBER_ONLY = "None; fiber only"
+#: A curb: no taller than three times its core (the proportion ACI 318-19 §14.1.3(d) permits a
+#: plain pedestal).
+_CURB_ASPECT = 3.0
 
 
 def reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
@@ -47,8 +51,10 @@ def reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
         grouped[key][mark_of.get(element.tag, "—")] += 1
     for wall, bars in stated_walls(model):
         grouped[f"Vertical: {bars}", NOT_STATED, NOT_STATED][mark_of[wall.tag]] += 1
+    curbs = set(fiber_only_curbs(model))
     for tag in unreinforced(model):
-        grouped["None specified", "—", "—"][mark_of[tag]] += 1
+        steel = FIBER_ONLY if tag in curbs else "None specified"
+        grouped[steel, "—", "—"][mark_of[tag]] += 1
     rows = []
     for (bars, cover, lap), members in grouped.items():
         part = sorted((m for m, n in members.items() if n < everywhere[m]), key=mark_order)
@@ -121,12 +127,45 @@ def stated_walls(model: ResolvedModel) -> list[tuple[Any, str]]:
             and (bars := getattr(wall, "vertical_reinforcement", None))]
 
 
+def is_stone_footing(model: ResolvedModel, tag: str) -> bool:
+    return getattr(model.plan.by_tag(tag), "material", None) == "crushed_stone"
+
+
 def unreinforced(model: ResolvedModel) -> list[str]:
     """Tags of the walls, footings, pads and grade beams nothing states steel for."""
     said = {element.tag for element in _reinforced_elements(model)}
     said.update(wall.tag for wall, _bars in stated_walls(model))
     return [item.tag for item in (*foundation_walls(model), *bearing_solids(model),
-                                  *grade_beams(model)) if item.tag not in said]
+                                  *grade_beams(model))
+            if item.tag not in said and not is_stone_footing(model, item.tag)]
+
+
+def _crack_control_fiber(model: ResolvedModel, assembly: str | None) -> bool:
+    """A stated dose of the fiber that stands in for mesh. Micro-synthetic replaces no steel."""
+    spec = concrete_spec_of(model.plan, assembly) if assembly else None
+    return (spec is not None and spec.fiber is not None and spec.fiber.dose_pcy is not None
+            and spec.fiber.kind in ("macro-synthetic", "steel"))
+
+
+def fiber_only_slabs(model: ResolvedModel) -> list[str]:
+    """Slabs on grade whose mix answers for the steel they do not carry."""
+    return [slab.tag for slab in slabs_on_grade(model)
+            if getattr(model.plan.by_tag(slab.tag), "reinforcement", None) is None
+            and _crack_control_fiber(model, slab.assembly)]
+
+
+def fiber_only_curbs(model: ResolvedModel) -> list[str]:
+    """Bare fiber-mix walls that need no steel: curb height, and stated to hold back no earth."""
+    without = set(unreinforced(model))
+    curbs = []
+    for wall in foundation_walls(model):
+        fill = getattr(model.plan.by_tag(wall.tag), "unbalanced_fill", None)
+        core = sum(ly.thickness_m for ly in wall.layers if ly.function == "structure")
+        if (wall.tag in without and fill is not None and fill.meters <= 0.0
+                and wall.z1_m - wall.z0_m <= _CURB_ASPECT * core
+                and _crack_control_fiber(model, wall.assembly)):
+            curbs.append(wall.tag)
+    return curbs
 
 
 def electrode_footings(model: ResolvedModel) -> list[tuple[str, Any]]:

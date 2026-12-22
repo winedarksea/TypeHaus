@@ -101,6 +101,14 @@ def _boards(ctx: EngineeringContext, loops: dict) -> list[geo.Board]:
     return out + geo.layer_boards(ctx, loops)
 
 
+def strut_slab(ctx: EngineeringContext) -> str | None:
+    """The slab on grade the boards' thrust crosses to the far footings (``path_rows``)."""
+    facing = sorted({tag for board in _boards(ctx, footing_shortfalls(ctx))
+                     for tag in geo.facing_footings(ctx, board)})
+    found = path.house_slab(ctx, facing) if facing else None
+    return found[0].tag if found is not None else None
+
+
 @keys(KIND)
 def enumerate_breaks(ctx: EngineeringContext) -> list[str]:
     """One key per court loop with a board on it, and one per board on no loop."""

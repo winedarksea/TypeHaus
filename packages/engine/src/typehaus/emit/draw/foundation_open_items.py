@@ -22,13 +22,14 @@ from typehaus.emit.draw.foundation_marks import (
 from typehaus.emit.draw.foundation_reinforcement import (
     _cover_text,
     _reinforced_elements,
+    fiber_only_curbs,
+    fiber_only_slabs,
     stated_walls,
     unreinforced,
 )
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.findings import GATE_OK, Finding, Result, Severity
 from typehaus.model.enums import ControlLayer, LayerFunction
-from typehaus.model.trim import MovementJoint
 from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
@@ -78,38 +79,20 @@ def _waterproofing_items(model: ResolvedModel, marks: FoundationMarks) -> list[s
                                  "stops short of finished grade")) if tags]
 
 
-def _joints_wanted(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
-    """Floors and exterior slabs with no joint modelled inside them. A joint that names what
-    it ``abuts`` seals an edge and controls no crack; steps and equipment pads are small."""
-    from typehaus.emit.draw.foundation_schedule import slab_use
-
-    jointed = {e.host_ref for e in model.plan.all_elements()
-               if isinstance(e, MovementJoint) and not e.vertical and e.abuts is None}
-    return [marks.slab[slab.tag] for slab in slabs_on_grade(model) if slab.tag not in jointed
-            and slab_use(model, slab) not in ("Step", "Equipment pad")]
-
-
 def open_items_schedule(model: ResolvedModel, replaced: list[str]) -> ScheduleTable:
     """Every gap on this sheet and who closes it. ``replaced``: footings on a frost section."""
     marks = foundation_marks(model)
     raised = {finding.check_id.rsplit(".", 1)[-1]: finding
               for finding in foundation_sheet_findings(model)}
     rows: list[tuple[str, str]] = []
-    slabs = slabs_on_grade(model)
     if "slab_reinforcement" in raised:
         plain = mark_list(marks.slab[t] for t in raised["slab_reinforcement"].element_tags)
-        fiber = mark_list(marks.slab[s.tag] for s in slabs if _has_fiber(model, s))
-        rows.append((f"Slabs {plain}: no reinforcing steel is specified."
-                     + (f" Fiber alone is in the mix of {fiber}." if fiber else "")
-                     + " Confirm, or specify steel.", "Owner and engineer, before the pour"))
-    if joints := _joints_wanted(model, marks):
-        rows.append((f"Slabs {mark_list(joints)}: no control joints are shown. Lay them out, or "
-                     "confirm that none are needed.",
-                     "Concrete contractor proposes, owner accepts, before the pour"))
+        rows.append((f"Slabs {plain}: no reinforcing steel is specified. Confirm, or specify "
+                     "steel.", "Owner and engineer, before the pour"))
     if "vapour_retarder" in raised:
         tags = mark_list(marks.slab[t] for t in raised["vapour_retarder"].element_tags)
         rows.append((f"Slabs {tags}: no vapor retarder is specified under the slab.", "Designer"))
-    without = set(unreinforced(model))
+    without = set(unreinforced(model)) - set(fiber_only_curbs(model))
     plain_walls = {marks.wall[w.tag] for w in foundation_walls(model) if w.tag in without
                    and assembly_structure_material(model.plan, w.assembly) == "concrete"}
     if plain_walls:
@@ -150,11 +133,6 @@ def _count_note(model: ResolvedModel, counted: list[int], total: int) -> str:
         return f"Item {which} is part of the open-item count on {cover}."
     return (f"Item {which} is part of the open-item count on {cover}; the other items on this "
             "sheet are not.")
-
-
-def _has_fiber(model: ResolvedModel, slab: ResolvedSolid) -> bool:
-    spec = concrete_spec_of(model.plan, slab.assembly) if slab.assembly else None
-    return spec is not None and spec.fiber is not None
 
 
 def _missing_values(model: ResolvedModel, marks: FoundationMarks) -> list[tuple[str, str]]:
@@ -220,19 +198,19 @@ def foundation_sheet_findings(model: ResolvedModel) -> list[Finding]:
     """
     findings: list[Finding] = []
     slabs = slabs_on_grade(model)
-    # ``Slab.reinforcement`` exists now, so this reports the pours that state none rather
-    # than the schema that could not hold one. A plain slab is legal; a plain slab the
-    # sheet is silent about is not, which is why it is still named here.
-    unreinforced = [slab.tag for slab in slabs
-                    if getattr(model.plan.by_tag(slab.tag), "reinforcement", None) is None]
-    if unreinforced:
+    # A plain slab is legal; one that states neither steel nor a mesh-replacing fiber dose is
+    # a gap, so it is named here.
+    fiber = set(fiber_only_slabs(model))
+    unanswered = [slab.tag for slab in slabs if slab.tag not in fiber
+                  and getattr(model.plan.by_tag(slab.tag), "reinforcement", None) is None]
+    if unanswered:
         findings.append(Finding(
             severity=Severity.WARN, check_id="sheet.foundation.slab_reinforcement",
-            message="no slab on grade carries a ReinforcementSpec, so the foundation plan "
-                    "shows no slab reinforcement callout: " + ", ".join(unreinforced),
-            element_tags=tuple(unreinforced), result=Result.UNKNOWN,
+            message="slab on grade states neither a ReinforcementSpec nor a macro-synthetic or "
+                    "steel fiber dose: " + ", ".join(unanswered),
+            element_tags=tuple(unanswered), result=Result.UNKNOWN,
             fix_hint="author reinforcement=ReinforcementSpec(bars=(BarSpec(...),)) on the "
-                     "Slab, or record the decision to pour it plain",
+                     "Slab, or a FiberSpec with a dose on its mix",
         ))
     unretarded = [slab.tag for slab in slabs
                   if _within_the_building(model, slab)

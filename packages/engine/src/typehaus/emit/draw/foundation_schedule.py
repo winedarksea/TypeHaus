@@ -30,8 +30,11 @@ from typehaus.emit.draw.foundation_marks import (
     slabs_on_grade,
 )
 from typehaus.emit.draw.foundation_reinforcement import (
+    FIBER_ONLY,
     _cover_text,
     column_reinforcement_schedule,
+    fiber_only_slabs,
+    is_stone_footing,
     reinforcement_schedule,
 )
 from typehaus.emit.draw.schedule_block import ScheduleTable
@@ -107,7 +110,7 @@ def _bearing_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleT
                      else inches(sample.z1_m - sample.z0_m))
             size = f"{feet_inches(x1 - x0)} × {feet_inches(y1 - y0)} × {depth} deep"
         rows.append((mark, kind, size, elevation_feet(sample.z0_m),
-                     mix_text(model, getattr(authored, "assembly", None) or sample.assembly),
+                     " / ".join(sorted({_bearing_material(model, s) for s in solids})),
                      str(len(solids)), _carries(model, marks, solids)))
     for beam in grade_beams(model):
         element = model.plan.by_tag(beam.tag)
@@ -122,6 +125,14 @@ def _bearing_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleT
         columns=("MARK", "TYPE", "SIZE", "BOTTOM EL.", "CONCRETE", "QTY", "CARRIES"),
         rows=tuple(rows),
     )
+
+
+def _bearing_material(model: ResolvedModel, solid: ResolvedSolid) -> str:
+    """The pour's mix; a crushed-stone footing (IRC R403.5) has none to state."""
+    if is_stone_footing(model, solid.tag):
+        return "None; crushed stone"
+    authored = model.plan.by_tag(solid.tag)
+    return mix_text(model, getattr(authored, "assembly", None) or solid.assembly)
 
 
 def _carries(model: ResolvedModel, marks: FoundationMarks, solids: list[ResolvedSolid]) -> str:
@@ -337,13 +348,15 @@ def _bears(model: ResolvedModel, room, slab: ResolvedSolid) -> bool:
 
 
 def _slab_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
+    fiber = set(fiber_only_slabs(model))
     rows: list[tuple[str, ...]] = []
     for slab in slabs_on_grade(model):
         spec = getattr(model.plan.by_tag(slab.tag), "reinforcement", None)
         rows.append((
             marks.slab[slab.tag], slab_use(model, slab), inches(slab.z1_m - slab.z0_m),
             f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF", elevation_feet(slab.z1_m),
-            mix_text(model, slab.assembly), "None specified" if spec is None else "See schedule",
+            mix_text(model, slab.assembly), "See schedule" if spec is not None else
+            FIBER_ONLY if slab.tag in fiber else "None specified",
             under_slab_text(model, slab) or NOT_STATED,
         ))
     return ScheduleTable(
