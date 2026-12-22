@@ -14,7 +14,7 @@ cost A-102 its 1/4" on 24x36.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE, wall_face_bounds
 from typehaus.emit.draw.datum import model_at_level
@@ -23,6 +23,9 @@ from typehaus.emit.draw.floorplan import build_floorplan
 from typehaus.emit.draw.scene import Scene
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+
+if TYPE_CHECKING:
+    from typehaus.emit.draw.floor_sheet.part import StoreyView
 
 
 def _band_past_drawing(scene: Scene, faces_in: tuple[float, float, float, float] | None):
@@ -63,14 +66,17 @@ def framed_floorplan(model: ResolvedModel, storey: str, paper: tuple[float, floa
     return scene.model_copy(update={"frame": frame})
 
 
-def floorplan_sheet(storey: str) -> Any:
-    """The A-1xx ``SceneFn``: the printed plan (``floor_sheet``), composed for the set's paper."""
+def floorplan_sheet(storey: str, view: StoreyView | None = None) -> Any:
+    """The A-1xx ``SceneFn``: the printed plan (``floor_sheet``), composed for the set's paper.
+    ``view`` is the side of a match line it draws; by default the storey's first sheet."""
 
     def scene(model: ResolvedModel) -> Scene:
         from typehaus.emit.draw.floor_sheet.compose import floor_sheet
+        from typehaus.emit.draw.floor_sheet.part import storey_views
         from typehaus.emit.draw.sheet_writer import current_paper
 
-        composed = floor_sheet(model, storey)
+        here = view or storey_views(model_at_level(model, storey), storey, current_paper())[0]
+        composed = floor_sheet(model, storey, here)
         return composed or framed_floorplan(model, storey, current_paper())
 
     # ``test_sheet_index`` asks which builder a sheet uses, as ``datum.at_level`` answers.

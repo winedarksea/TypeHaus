@@ -141,9 +141,19 @@ def _solid(shape) -> list:
                   fill="#111111") for p in polygons(shape)]
 
 
-def emit_match_line(c: Canvas, y: float, x0: float, x1: float, above: bool, text: str) -> None:
+def emit_match_line(c: Canvas, y: float, frame: Frame, above: bool,
+                    lines: tuple[str, str]) -> None:
+    """The heavy line across the plan and, on its far side, what stands past it: east of the
+    dimension strings, which run past the line too."""
+    near = [b for b in c.boxes() if b[1] <= y + 0.05 * c.per and b[3] >= y - 0.05 * c.per]
+    start = frame.faces[1] / M_PER_IN + 0.15 * c.per
+    x0 = min([frame.out["W"], *(b[0] for b in near)])
+    x1 = max([frame.out["E"], start + max(c.size(text, TAG)[0] for text in lines),
+              *(b[2] for b in near)])
     c.line([(x0, y), (x1, y)], MATCH, CUT_HEAVY, linetype="PHANTOM", fixed=True, anywhere=True)
-    c.text((x1, y + (0.12 if above else -0.12) * c.per), text, TAG, align="right")
+    for row, text in enumerate(lines if not above else reversed(lines)):
+        c.text((start, y + (1 if above else -1) * (0.12 + 0.17 * row) * c.per), text, TAG,
+               align="left")
 
 
 def enlarged_refs(model: ResolvedModel, storey: str) -> dict[str, str]:

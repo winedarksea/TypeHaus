@@ -12,6 +12,7 @@ from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, TAG, Canvas, pill, polygons
 from typehaus.emit.draw.floor_sheet.names import surface_name
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, wall_shape
+from typehaus.emit.draw.foundation_views import view_at
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.plan_alarms import _placed_alarms
 from typehaus.emit.draw.plan_attic_access import emit_attic_accesses
@@ -126,7 +127,7 @@ def emit_garage_below(c: Canvas, model: ResolvedModel, storey: str, hull: Polygo
         shape = Polygon([to_in(p) for p in room.clear_face]).buffer(0)
         at = shape.centroid
         if hull.contains(at) and not any(r.contains(at) for r in own):
-            where = view_index(model).cite("foundation.plan")
+            where = view_index(model).cite(view_at(model, at.y * M_PER_IN))
             _stack(c, (at.x, at.y), [("GARAGE FOUNDATION", NAME),
                                      *([(f"SEE {where}", NOTE)] if where else [])])
 

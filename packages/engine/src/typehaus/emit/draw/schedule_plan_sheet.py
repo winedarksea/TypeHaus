@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import replace
+from copy import copy
+from dataclasses import dataclass, replace
 from typing import Any
 
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.dimension_rows import dimension_reserve
+from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import ScheduleBlock, metrics_at_scale
@@ -28,19 +30,15 @@ from typehaus.emit.draw.schedules.paged_tables import (
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, view_scale
 from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, content_box, keep_out, viewport_box
 from typehaus.emit.draw.sheet_style import MARK
+from typehaus.emit.draw.view_index import printed_index
 from typehaus.resolve.model import ResolvedModel
 
 #: ``build(scale)``: the bare plan with dimension tiers and marks for that rung, and its blocks.
-#: ``build(scale, True)`` breaks the plan at a match line, where the builder can (``splits``).
-Build = Callable[..., tuple[Scene, list[ScheduleBlock]]]
+Build = Callable[[float], tuple[Scene, list[ScheduleBlock]]]
 
 _GAP_IN = 0.40           #: between the plan and its schedules
 _MIN_BESIDE_IN = 5.0     #: a narrower strip beside the plan holds no schedule
 _MIN_UNDER_IN = 3.0
-_SPLIT_FROM = 0.25       #: a plan is broken in two to reach 1/4", never to pass it, unless
-                         #: its builder's ``split_from`` says a larger rung
-_VIEW_GAP_IN = 0.45      #: clear paper this wide separates two parts of a plan
-_CAPTION_IN = 0.55       #: the view's title and graphic scale, at the viewport's foot
 _STROKE_IN = 0.02        #: half the heaviest pen, kept off the viewport's clip
 _ARROW_IN = 0.80         #: the north arrow's corner of the viewport
 
@@ -54,33 +52,72 @@ def lay_out(build: Build, paper: tuple[float, float],
     ``together`` takes the largest scale that keeps every schedule on the plan's own sheet.
     """
     spread = None
+    while scales:
+        placed = _scaled(build, paper, scales)
+        scenes, pages = _paged([placed], paper)
+        if len(pages) == 1 or placed.frame is None or not getattr(build, "together", False):
+            return (scenes[0], pages) if len(pages) == 1 or spread is None else spread
+        spread = spread or (scenes[0], pages)
+        scales = [s for s in scales if s[0] < placed.frame.scale - 1e-9]
+    assert spread is not None
+    return spread
+
+
+@dataclass(frozen=True)
+class _Placed:
+    """A plan on its sheet: ``frame`` is ``None`` where no rung holds it."""
+
+    scene: Scene
+    blocks: list[ScheduleBlock]
+    frame: Frame | None
+    area: Area | None
+    key: KeyPlan | None = None
+
+
+def _scaled(build: Build, paper: tuple[float, float], scales: Sequence[tuple[float, str]],
+            key: KeyPlan | None = None) -> _Placed:
+    """The plan at the first of ``scales`` it fits."""
     for scale, label in scales:
-        breaks = getattr(build, "splits", False) and scale <= getattr(build, "split_from",
-                                                                      _SPLIT_FROM)
-        for split in (False, True)[:1 + breaks]:
-            scene, blocks = build(scale, True) if split else build(scale)
-            reserve = dimension_reserve(scene, scale)
-            frame = frame_for_scene(scene, paper, reserve=reserve)
-            if frame is None or frame.scale >= scale - 1e-9:
-                break
+        scene, blocks = build(scale)
+        reserve = dimension_reserve(scene, scale)
+        frame = frame_for_scene(scene, paper, reserve=reserve)
         if frame is None:
-            break  # the writer fits it N.T.S.
+            break
         if frame.scale < scale - 1e-9:
             continue
         frame = frame_for_scene(scene, paper, scale_label=label, reserve=reserve)
-        frame, area = _place(scene, frame, paper, split)
-        pages = paginate(blocks, paper, first=area) if area else [[], *paginate(blocks, paper)]
-        if isinstance(area, Area) and pages[0]:
-            frame, pages = _centred(scene, frame, paper, area, blocks, pages)
-        found = scene.model_copy(update={"frame": frame, "paper_schedules": tuple(pages[0]),
-                                         "schedules_continue": len(pages) > 1}), pages
-        if len(pages) == 1 or not getattr(build, "together", False):
-            return found
-        spread = spread or found
-    if spread is not None:
-        return spread
-    pages = [[], *paginate(blocks, paper)]
-    return scene.model_copy(update={"schedules_continue": len(pages) > 1}), pages
+        frame, area = _place(scene, frame, paper, key)
+        return _Placed(scene, blocks, frame, area, key)
+    return _Placed(scene, blocks, None, None)  # the writer fits it N.T.S.
+
+
+def _paged(sheets: Sequence[_Placed], paper: tuple[float, float],
+           ) -> tuple[list[Scene], list[list[Piece]]]:
+    """Each sheet's scene with its page of the first plan's schedules, and every page."""
+    blocks = sheets[0].blocks
+    areas = [sheet.area for sheet in sheets]
+    pages = paginate(blocks, paper, areas)
+    scenes = []
+    for index, sheet in enumerate(sheets):
+        frame = sheet.frame
+        if frame is not None and areas[index] is not None and pages[index]:
+            frame, areas, pages = _centred(sheet, paper, blocks, areas, pages, index)
+        update: dict[str, Any] = {"paper_schedules": tuple(pages[index]),
+                                  "schedules_continue": any(pages[index + 1:])}
+        if frame is not None:
+            update["frame"] = frame
+            if sheet.key is not None:
+                update["nodes"] = (*sheet.scene.nodes, *_keyed(sheet.key, frame, paper))
+        scenes.append(sheet.scene.model_copy(update=update))
+    return scenes, pages
+
+
+def _keyed(key: KeyPlan, frame: Frame, paper: tuple[float, float]) -> list:
+    """The key plan at its corner of the sheet, as model coordinates."""
+    rect, per = key.rect(paper), 12.0 / frame.scale
+    vx, vy, vw, vh = frame.viewport
+    return key.nodes((frame.center[0] + (rect[0] - vx - vw / 2.0) * per,
+                      frame.center[1] + (rect[3] - vy - vh / 2.0) * per), per)
 
 
 def _drawn(scene: Scene, frame: Frame) -> Scene:
@@ -90,20 +127,12 @@ def _drawn(scene: Scene, frame: Frame) -> Scene:
     return resolve_scene_annotations(scene, frame) if scene.annotation_requests else scene
 
 
-def _inked(scene: Scene, frame: Frame) -> list[Rect]:
-    """What the plan covers on the sheet, its leaders and dimensions included: a rectangle for
-    each part of a broken plan, left to right."""
+def _inked(scene: Scene, frame: Frame) -> Rect:
+    """What the plan covers on the sheet, its leaders and dimensions included."""
     from typehaus.emit.draw.stamp_clear import _shapes
 
-    boxes = sorted(shape.bounds for node in _drawn(scene, frame).nodes
-                   for shape in _shapes(node, frame, True))
-    parts: list[Rect] = []
-    for box in boxes:
-        if parts and box[0] - parts[-1][2] < _VIEW_GAP_IN:
-            parts[-1] = _around((parts[-1], box))
-        else:
-            parts.append(box)
-    return parts
+    return _around([shape.bounds for node in _drawn(scene, frame).nodes
+                    for shape in _shapes(node, frame, True)])
 
 
 def _around(boxes: Sequence[Rect]) -> Rect:
@@ -117,20 +146,19 @@ def _shifted(frame: Frame, dx: float, dy: float = 0.0) -> Frame:
                                                frame.center[1] - dy * per)})
 
 
-def _place(scene: Scene, frame: Frame, paper: tuple[float, float], broken: bool = False,
-           ) -> tuple[Frame, Area | tuple[Area, ...] | None]:
+def _place(scene: Scene, frame: Frame, paper: tuple[float, float], key: KeyPlan | None = None,
+           ) -> tuple[Frame, Area | None]:
     """The plan moved to one side of the viewport, and the paper that leaves."""
     from typehaus.emit.draw.stamp_clear import clear_of
 
     vx, vy, vw, vh = viewport_box(paper)
-    ink = _around(_inked(scene, frame))
+    ink = _inked(scene, frame)
     ink = (ink[0] - _STROKE_IN, *ink[1:])
     stamp = keep_out(paper)
     arrow = (vx + vw - _ARROW_IN, vy + vh - _ARROW_IN, vx + vw, vy + vh + PAD_IN)
-    avoid = (arrow, *((stamp,) if stamp else ()))
+    avoid = (arrow, *((stamp,) if stamp else ()), *((key.rect(paper),) if key else ()))
     beside, under = vw - (ink[2] - ink[0]) - _GAP_IN, vh - (ink[3] - ink[1]) - _GAP_IN
-    top = content_box(paper)[3]
-    if broken or beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
+    if beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
         frame = _shifted(frame, vx - ink[0])
     elif under >= _MIN_UNDER_IN:
         frame = _shifted(frame, max(0.0, vx - ink[0]), vy + vh - ink[3])
@@ -138,57 +166,47 @@ def _place(scene: Scene, frame: Frame, paper: tuple[float, float], broken: bool 
         return frame, None
     if stamp is not None:
         frame, _clear = clear_of(_drawn(scene, frame), frame, stamp)
-    parts = _inked(scene, frame)
-    if broken and len(parts) > 1:  # tables stand right of every part, then under the later ones
-        rest = _around(parts[1:])
-        right, foot = rest[2] + _GAP_IN, rest[1] - _GAP_IN
-        if vx + vw - right < _MIN_BESIDE_IN:
-            later = Area(parts[0][2] + _GAP_IN, vy, vx + vw, foot, avoid)
-            under = Area(vx, vy + _CAPTION_IN, parts[0][2], parts[0][1] - _GAP_IN, avoid)
-            return frame, ((later, under) if under.y1 - under.y0 >= _MIN_UNDER_IN else later)
-        return frame, (Area(right, vy, vx + vw, top, avoid),
-                       Area(parts[0][2] + _GAP_IN, vy, right - _GAP_IN, foot, avoid))
-    ink = _around(parts)
+    ink = _inked(scene, frame)
     if beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
-        return frame, Area(ink[2] + _GAP_IN, vy, vx + vw, top, avoid)
+        return frame, Area(ink[2] + _GAP_IN, vy, vx + vw, content_box(paper)[3], avoid)
     return frame, Area(vx, vy, vx + vw, ink[1] - _GAP_IN, avoid)
 
 
-def _centred(scene: Scene, frame: Frame, paper: tuple[float, float], area: Area,
-             blocks: list[ScheduleBlock], pages: list[list[Piece]],
-             ) -> tuple[Frame, list[list[Piece]]]:
+def _centred(sheet: _Placed, paper: tuple[float, float], blocks: list[ScheduleBlock],
+             areas: list[Area | None], pages: list[list[Piece]], index: int,
+             ) -> tuple[Frame, list[Area | None], list[list[Piece]]]:
     """Slack the schedules left at the sheet's right is shared: they move out to the edge and
-    the plan to the middle of what is left, unless that would print fewer rows here."""
-    spare = area.x1 - max(piece.x + piece.laid.width for piece in pages[0])
+    the plan to the middle of what is left, unless that would print other rows anywhere."""
+    frame, area = sheet.frame, areas[index]
+    assert frame is not None and area is not None
+    spare = area.x1 - max(piece.x + piece.laid.width for piece in pages[index])
     if area.x0 <= viewport_box(paper)[0] + 1e-6 or spare < 0.5:
-        return frame, pages
-    moved = paginate(blocks, paper, first=replace(area, x0=area.x0 + spare))
-    same = [(p.start, p.stop, p.laid.title) for p in moved[0]] == [
-        (p.start, p.stop, p.laid.title) for p in pages[0]]
+        return frame, areas, pages
+    shifted = [replace(area, x0=area.x0 + spare) if i == index else a
+               for i, a in enumerate(areas)]
+    moved = paginate(blocks, paper, shifted)
     stamp = keep_out(paper)
-    if not same or (stamp and area.x0 + spare / 2.0 > stamp[0]):
-        return frame, pages
-    return _shifted(frame, spare / 2.0), moved
+    if _rows(moved[index]) != _rows(pages[index]) or (
+            stamp and area.x0 + spare / 2.0 > stamp[0]):
+        return frame, areas, pages
+    return _shifted(frame, spare / 2.0), shifted, moved
+
+
+def _rows(page: list[Piece]) -> list[tuple[int, int, str]]:
+    return [(piece.start, piece.stop, piece.laid.title) for piece in page]
 
 
 def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mapping) -> Build:
     here = model if level is None else model_at_level(model, level)
     takes = inspect.signature(build).parameters
 
-    def built(scale: float, split: bool = False) -> tuple[Scene, list[ScheduleBlock]]:
+    def built(scale: float) -> tuple[Scene, list[ScheduleBlock]]:
         blocks: list[ScheduleBlock] = []
         sized = {"metrics": metrics_at_scale(scale, MARK.pt), "dimension_scale": scale}
-        if split:
-            sized["split"] = True
         scene = build(here, collect=blocks, **{k: v for k, v in sized.items() if k in takes},
                       **({} if level is None else {"storey": level}), **kwargs)
         return scene, blocks
 
-    if hasattr(build, "splits"):
-        wanted = inspect.signature(build.splits).parameters
-        built.splits = build.splits(  # type: ignore[attr-defined]
-            here, **{k: v for k, v in kwargs.items() if k in wanted})
-        built.split_from = getattr(build, "split_from", _SPLIT_FROM)  # type: ignore[attr-defined]
     built.together = getattr(build, "together", False)  # type: ignore[attr-defined]
     return built
 
@@ -196,11 +214,20 @@ def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mappin
 class SchedulePlan:
     """The ``SceneFn`` of a plan with schedules: beside it on a sheet of its own, and all on
     further sheets where the plan shares one or is held to a scale. ``func``/``keywords`` say
-    which builder a sheet uses."""
+    which builder a sheet uses.
 
-    def __init__(self, build: Any, level: str | None, kwargs: Mapping) -> None:
+    A plan cut at a match line is several of these. ``joined`` ones share the first's schedules,
+    which run beside each in turn; one standing alone but for the first prints none. ``key``
+    draws the key plan of such a sheet."""
+
+    def __init__(self, build: Any, level: str | None, kwargs: Mapping, *,
+                 key: Callable[[ResolvedModel], KeyPlan | None] | None = None,
+                 after: str | None = None) -> None:
         self.func, self._level, self._kwargs = build, level, kwargs
         self.keywords = {**({} if level is None else {"storey": level}), **kwargs}
+        self.after, self._key = after, key
+        self._run = _Run((self,))
+        self._place = 0
 
     def _builder(self, model: ResolvedModel) -> Build:
         return _builder(model, self.func, self._level, self._kwargs)
@@ -208,23 +235,70 @@ class SchedulePlan:
     def __call__(self, model: ResolvedModel) -> Scene:
         held = view_scale()
         if held is None:
-            return lay_out(self._builder(model), current_paper())[0]
+            return self._run.laid(model, current_paper())[0][self._place]
         scene = self._builder(model)(held[0])[0]
         return scene.model_copy(update={"frame": frame_for_scene(
             scene, current_paper(), reserve=dimension_reserve(scene, held[0]))})
 
-    def beside(self, model: ResolvedModel, paper: tuple[float, float]) -> list[list[Piece]]:
-        """The schedules by page, the first what stands beside the plan."""
-        return lay_out(self._builder(model), paper)[1]
+    def placed(self, model: ResolvedModel, paper: tuple[float, float],
+               scales: Sequence[tuple[float, str]]) -> _Placed:
+        key = self._key(model) if self._key is not None else None
+        found = _scaled(self._builder(model), paper, scales, key)
+        return found if self.after is None or self._place else replace(found, blocks=[])
+
+    def beyond(self, model: ResolvedModel, paper: tuple[float, float]) -> list[list[Piece]]:
+        """The pages after its sheet that are no other plan's."""
+        plans = self._run.plans
+        return self._run.laid(model, paper)[1][len(plans):] if plans[-1] is self else []
 
     def blocks(self, model: ResolvedModel) -> list[ScheduleBlock]:
-        return self._builder(model)(ARCH_SCALES[0][0])[1]
+        return self._builder(model)(ARCH_SCALES[0][0])[1] if self.after is None else []
 
 
-def schedule_plan_sheet(build: Any, level: str | None = None, **kwargs: Any) -> SchedulePlan:
+def joined(first: SchedulePlan, rest: Sequence[SchedulePlan]) -> tuple[SchedulePlan, ...]:
+    """Copies whose schedules run on from sheet to sheet."""
+    plans = tuple(copy(plan) for plan in (first, *rest))
+    run = _Run(plans)
+    for place, plan in enumerate(plans):
+        plan._run, plan._place = run, place
+    return plans
+
+
+class _Run:
+    """The sheets one flow of schedules crosses, all at the first plan's scale."""
+
+    def __init__(self, plans: tuple[SchedulePlan, ...]) -> None:
+        self.plans = plans
+        self._last: tuple | None = None
+
+    def laid(self, model: ResolvedModel, paper: tuple[float, float],
+             ) -> tuple[list[Scene], list[list[Piece]]]:
+        """Kept for the next asker of the same print: paging, then each sheet."""
+        index, last = printed_index(), self._last
+        if last is None or last[0] is not model or last[1] is not index or last[2] != paper:
+            last = self._last = (model, index, paper, self._lay(model, paper))
+        return last[3]
+
+    def _lay(self, model: ResolvedModel, paper: tuple[float, float]):
+        first, scales = self.plans[0], (*ARCH_SCALES, *ENG_SCALES)
+        if len(self.plans) == 1 and first._key is None and first.after is None:
+            scene, pages = lay_out(first._builder(model), paper)
+            return [scene], pages
+        sheets = [first.placed(model, paper, scales)]
+        frame = sheets[0].frame
+        if frame is not None:
+            scales = tuple(s for s in scales if s[0] <= frame.scale + 1e-9)
+        sheets += [plan.placed(model, paper, scales) for plan in self.plans[1:]]
+        return _paged(sheets, paper)
+
+
+def schedule_plan_sheet(build: Any, level: str | None = None, *,
+                        key: Callable[[ResolvedModel], KeyPlan | None] | None = None,
+                        after: str | None = None, **kwargs: Any) -> SchedulePlan:
     """``build`` as a plan with schedules. ``level`` draws that level's whole datum
-    (``datum.at_level``); ``kwargs`` go to the builder."""
-    return SchedulePlan(build, level, kwargs)
+    (``datum.at_level``); ``key`` its key plan; ``after`` names the view whose schedules it
+    carries on; ``kwargs`` go to the builder."""
+    return SchedulePlan(build, level, kwargs, key=key, after=after)
 
 
 def companion_pages(plans: Sequence[tuple[str, SchedulePlan]], model: ResolvedModel,
@@ -232,7 +306,7 @@ def companion_pages(plans: Sequence[tuple[str, SchedulePlan]], model: ResolvedMo
     """The schedules the ``(title, plan)`` sheet has no room for, by companion sheet. Marks
     restart on each plan, so several plans' schedules say whose they are."""
     if alone:
-        return plans[0][1].beside(model, paper)[1:]
+        return plans[0][1].beyond(model, paper)
     blocks = [block if len(plans) == 1 else
               replace(block, title=f"{title.upper()}: {block.title}")
               for title, plan in plans for block in plan.blocks(model)]

@@ -16,7 +16,6 @@ from typehaus.checks.structural.braced_wall_panels import (
 )
 from typehaus.checks.structural.bracing_eval import LineEvaluation, PanelGrade, evaluate_storey
 from typehaus.checks.structural.bracing_tables import MIN_END_HOLDOWN_LB
-from typehaus.emit.draw.foundation_views import Part
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.findings import Finding
 from typehaus.hardware.catalog import AllowableLoads, allowable_for_model
@@ -194,45 +193,6 @@ def place_names(model: ResolvedModel, storey: str) -> dict[str, str]:
         alone = sum(model.plan.building_of(other) == owner for other in here) == 1
         names[tag] = building_name(model, tag) if alone else storey_name(tag)
     return names
-
-
-def level_parts(model: ResolvedModel, storey: str) -> tuple[Part, Part] | None:
-    """South and north parts where the level's graded lines stand in two groups with clear
-    ground between them and no wall crosses the break; else ``None``."""
-    marked = sheet_lines(model, storey)
-    storeys = {s.line.storey for s in marked}
-    lines = [s for s in marked if s.evaluation is not None]
-    spans = sorted((min(s.line.p0[1], s.line.p1[1]), max(s.line.p0[1], s.line.p1[1]))
-                   for s in lines)
-    if not spans:
-        return None
-    reach, gap = spans[0][1], None
-    for lo, hi in spans:
-        if lo - reach > _MIN_BREAK_M and gap is None:
-            gap = (reach, lo)
-        reach = max(reach, hi)
-    if gap is None:
-        return None
-    walls = []
-    for wall in model.walls:
-        ys = [p[1] for layer in wall.layers for p in layer.polygon]
-        if wall.storey in storeys and ys:
-            walls.append((min(ys), max(ys)))
-    edges = sorted({gap[0], gap[1], *(y for span in walls for y in span if gap[0] < y < gap[1])})
-    clear = [(a, b) for a, b in zip(edges, edges[1:], strict=False)
-             if not any(lo < (a + b) / 2.0 < hi for lo, hi in walls)]
-    if not clear:
-        return None
-    south_end = max((hi for _lo, hi in walls if hi < gap[1] and _lo < gap[0]), default=gap[0])
-    at = sum(max(clear, key=lambda ab: ab[1] - ab[0])) / 2.0
-    names = place_names(model, storey)
-    here = [{names.get(s.line.storey, "") for s in lines if (s.line.p0[1] < at) == south}
-            for south in (True, False)]
-    told = [next(iter(h)).upper() if len(h) == 1 else "" for h in here]
-    if not all(told) or told[0] == told[1]:
-        told = ["SOUTH PART", "NORTH PART"]
-    return (Part(hi=at, name=told[0]),
-            Part(lo=at, beyond=south_end - 18.0 * M_PER_IN, name=told[1]))
 
 
 #: A device this close to an opening's edge, or to a line's end, stands beside it.

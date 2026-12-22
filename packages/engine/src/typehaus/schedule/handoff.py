@@ -106,11 +106,13 @@ def sleeves(model: Any) -> list[HandoffItem]:
 
     A sleeve through a FRAMED wall is not cast: it is a bore the trade carrying the run
     sets and seals, so it is on that trade's visit (:func:`_wall_sleeves`), by host."""
+    from typehaus.emit.draw.foundation_views import view_at
+
     return [HandoffItem(
         id=f"sleeves:{host}",
         label=f"{len(found)} cast-in sleeve(s) placed and blocked in {host}",
         count=len(found), element_tags=_tags(found), scope_tags=(host,),
-        sheet_ref=_sheet(model, "foundation.plan"),
+        sheet_ref=_sheet(model, view_at(model, found[0].center[1])),
         derived=("model.sleeves, by host — each one is modelled with a position, so this "
                  "is a list of places and not only a count"))
         for host, found in _by_host([s for s in getattr(model, "sleeves", []) or []

@@ -25,7 +25,10 @@ def test_the_pour_lists_every_cast_in_sleeve(catlin_model_ro) -> None:
     cast = [s for s in catlin_model_ro.sleeves if s.host_category != "framed_wall"]
     assert len(cast) == len(catlin_model_ro.sleeves) - 3
     assert sum(item.count for item in sleeves) == len(cast)
-    assert all(item.sheet_ref == "S-100" for item in sleeves)
+    # Each cites the sheet that draws it; the plan's sleeves 1-5 are the garage's.
+    by_sheet = {ref: sum(i.count for i in sleeves if i.sheet_ref == ref)
+                for ref in {i.sheet_ref for i in sleeves}}
+    assert by_sheet == {"S-100": len(cast) - 5, "S-100.1": 5}
 
 
 def test_a_framed_wall_sleeve_rides_the_trade_that_sets_it(catlin_model_ro) -> None:

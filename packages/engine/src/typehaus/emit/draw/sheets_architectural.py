@@ -24,6 +24,7 @@ from typehaus.emit.draw.elevation import (
     keys_by_display,
     scene_titles,
 )
+from typehaus.emit.draw.floor_sheet.part import storey_views
 from typehaus.emit.draw.floorplan_sheet import floorplan_sheet
 from typehaus.emit.draw.hvacplan import build_hvac_plan
 from typehaus.emit.draw.plan_enlarged import enlarged_groups, enlarged_plan_sheet, enlarged_title
@@ -41,7 +42,7 @@ from typehaus.emit.draw.schedules.casework import (
     write_casework_schedule,
 )
 from typehaus.emit.draw.schedules.openings import opening_tables, room_finish_tables
-from typehaus.emit.draw.schedules.paged_tables import page_count
+from typehaus.emit.draw.schedules.paged_tables import continuation_number, page_count
 from typehaus.emit.draw.schedules.paint import (
     has_paint_schedule,
     paint_tables,
@@ -57,7 +58,7 @@ from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_sets import BOTH_SETS, FULL_ONLY
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView, drawing_sheet, table_sheet
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS
-from typehaus.emit.draw.view_titles import detail_titles, slice_title, storey_view
+from typehaus.emit.draw.view_titles import detail_titles, part_view, slice_title, storey_view
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -73,8 +74,7 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
                                   lambda: page_count(specification_blocks(model), paper)))
     drawn = [tag for tag in level_tags if any(wall.storey == tag for wall in at[tag].walls)]
     for number, storey in enumerate(drawn, start=101):
-        sheets.append(drawing_sheet(f"A-{number}", storey_view(storey, "plan"),
-                                    f"plan.{storey}", floorplan_sheet(storey), north_arrow=True))
+        sheets += _floor_sheets(at[storey], storey, f"A-{number}", paper)
     sheets.append(drawing_sheet(f"A-{101 + len(drawn)}", "Roof plan", "roof.plan",
                                 roof_plan_sheet(), north_arrow=True))
     sheets += _elevations_and_sections(model)
@@ -92,6 +92,18 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
                                 sets=frozenset().union(*(view.sets for view in views))))
         kinds_seen.add(page.kind)
     return sheets + _schedules(model, paper)
+
+
+def _floor_sheets(level: ResolvedModel, storey: str, number: str,
+                  paper: tuple[float, float]) -> list[SheetSpec]:
+    """A storey's plan, and ``A-102.1`` for the part past its match line."""
+    out = []
+    for index, view in enumerate(storey_views(level, storey, paper)):
+        out.append(drawing_sheet(
+            continuation_number(number, index),
+            storey_view(storey, "plan") if index == 0 else part_view(storey, view.name),
+            view.id, floorplan_sheet(storey, view), north_arrow=True))
+    return out
 
 
 def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
