@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-import textwrap
+import logging
+import re
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.scene import Scene
@@ -13,12 +14,13 @@ from typehaus.emit.draw.sheet_geometry import (
     column_floor,
     keep_out,
 )
-from typehaus.emit.draw.title_block import _INK
-from typehaus.emit.draw.typography import NOTES_PT, wrap_columns_for
+from typehaus.emit.draw.sheet_style import BODY, CAPTION, HEADING, INK, text_kw, wrap_text
 from typehaus.resolve.compass import plan_vector_for_true_bearing
 
 if TYPE_CHECKING:  # pragma: no cover
     from typehaus.resolve.model import ResolvedModel
+
+_LOG = logging.getLogger(__name__)
 
 
 # --- graphic scale bar --------------------------------------------------------
@@ -50,9 +52,9 @@ def _draw_scale_bar(fig, scale_in_per_ft: float, scale_label: str,
     segment_ft = next((s for s in _SEGMENT_FT if s * _BAR_SEGMENTS <= budget_ft),
                       _SEGMENT_FT[-1])
     seg_w = segment_ft * scale_in_per_ft              # paper inches per segment
-    bar_h = 0.10
+    bar_h = 0.08
     bx = view[0]
-    by = view[1] - BAR_LANE_IN + 0.11                   # inside the reserved lane
+    by = view[1] - BAR_LANE_IN + 0.18                   # inside the reserved lane
 
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], zorder=4)
     ax.set_xlim(0.0, size[0])
@@ -61,14 +63,14 @@ def _draw_scale_bar(fig, scale_in_per_ft: float, scale_label: str,
     ax.patch.set_visible(False)
     for i in range(_BAR_SEGMENTS):
         ax.add_patch(Rectangle((bx + i * seg_w, by), seg_w, bar_h,
-                               facecolor=_INK if i % 2 == 0 else "white",
-                               edgecolor=_INK, linewidth=0.6))
+                               facecolor=INK if i % 2 == 0 else "white",
+                               edgecolor=INK, linewidth=0.6))
     for i in range(_BAR_SEGMENTS + 1):
-        ax.text(bx + i * seg_w, by - 0.03, _ft_label(i * segment_ft), fontsize=5.5,
-                family="monospace", ha="center", va="top", color=_INK)
+        ax.text(bx + i * seg_w, by - 0.04, _ft_label(i * segment_ft),
+                ha="center", va="top", **text_kw(CAPTION, color=INK))
     ax.text(bx + _BAR_SEGMENTS * seg_w + 0.15, by + bar_h / 2.0,
-            f"SCALE {scale_label}", fontsize=6, family="monospace", ha="left",
-            va="center", color=_INK)
+            f"SCALE {scale_label}", ha="left", va="center",
+            **text_kw(CAPTION, color=INK))
 
 
 def _ft_label(feet: float) -> str:
@@ -103,56 +105,46 @@ def _draw_north_arrow(fig, model: ResolvedModel, view, size) -> None:
     dx, dy = plan_vector_for_true_bearing(0.0, model.plan.project.site)
     from matplotlib.patches import Circle
 
-    ax.add_patch(Circle((0.0, 0.0), 1.0, fill=False, edgecolor="#204070", linewidth=0.8))
+    ax.add_patch(Circle((0.0, 0.0), 1.0, fill=False, edgecolor=INK, linewidth=0.8))
     ax.annotate("", xy=(dx * 0.82, dy * 0.82), xytext=(-dx * 0.55, -dy * 0.55),
-                arrowprops=dict(arrowstyle="-|>", color="#204070", lw=1.2))
-    ax.text(dx * 1.30, dy * 1.30, "N", fontsize=8, family="monospace", ha="center",
-            va="center", color="#204070", weight="bold")
+                arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.2))
+    ax.text(dx * 1.30, dy * 1.30, "N", ha="center", va="center", **text_kw(HEADING))
 
 
 def _scene_note_lines(scene: Scene) -> list[str]:
-    """Wrapped lines for ``Scene.notes`` (str or iterable of str); [] when absent.
-
-    Scene-level notes are optional sheet text authored beside the drawing; the composer
-    reserves a right-hand panel for them at fixed lettering size rather than letting them
-    inflate the drawing's model-space bounds.
-
-    The wrap width is computed from ``NOTES_W_IN`` and ``NOTES_PT`` rather than being the
-    hand-tuned 40 it was, so the panel's width and the column it wraps to cannot drift
-    apart — the same ``wrap_columns_for`` the card path uses.
-    """
+    """Wrapped lines for ``Scene.notes`` (str or iterable of str); [] when absent."""
     notes = getattr(scene, "notes", None)
     if not notes:
         return []
-    columns = wrap_columns_for(NOTES_W_IN, NOTES_PT)
-    blocks = [notes] if isinstance(notes, str) else list(notes)
     lines: list[str] = []
-    for block in blocks:
+    for block in [notes] if isinstance(notes, str) else notes:
         for raw in str(block).splitlines():
-            stripped = raw.strip()
-            if not stripped:
-                lines.append("")
-                continue
-            indent = "  " if stripped.startswith("• ") else ""
-            lines.extend(textwrap.wrap(stripped, width=columns,
-                                       subsequent_indent=indent) or [stripped])
+            lines += note_paragraph(raw)
     return lines
 
 
+def note_paragraph(raw: str) -> list[str]:
+    """One note wrapped to the notes column, a bullet or keyed note hanging under its text."""
+    stripped = raw.strip()
+    hanging = "   " if stripped.startswith("• ") else "      " if re.match(r"K\d", stripped) else ""
+    return wrap_text(stripped, NOTES_W_IN, BODY, hanging=hanging)
+
+
+#: Line pitch of a notes column, paper inches.
+NOTE_STEP_IN = BODY.pt * 1.4 / 72.0
+
+
 def _draw_notes_panel(fig, lines: list[str], view, size) -> None:
-    x_in = view[0] + view[2] + PAD_IN
-    top_in = view[1] + view[3] - 0.10
-    step_in = NOTES_PT * 1.5 / 72.0
-    x = x_in / size[0]
-    fig.text(x, top_in / size[1], "NOTES", fontsize=NOTES_PT, family="monospace",
-             va="top", weight="bold", color=_INK)
-    y_in = top_in - 2.0 * step_in
-    floor = column_floor(size, x_in, x_in + NOTES_W_IN)
-    for line in lines:
-        if y_in <= floor:
-            fig.text(x, y_in / size[1], "…", fontsize=NOTES_PT, family="monospace",
-                     va="top", color=_INK)
+    left = view[0] + view[2] + PAD_IN
+    top = view[1] + view[3] - 0.10
+    x = left / size[0]
+    fig.text(x, top / size[1], "NOTES", va="top", **text_kw(HEADING))
+    y = top - 2.0 * NOTE_STEP_IN
+    floor = column_floor(size, left, left + NOTES_W_IN) + NOTE_STEP_IN
+    for index, line in enumerate(lines):
+        if y <= floor:
+            _LOG.warning("notes column: %d line(s) did not fit", len(lines) - index)
+            fig.text(x, y / size[1], "…", va="top", **text_kw(BODY))
             break
-        fig.text(x, y_in / size[1], line, fontsize=NOTES_PT, family="monospace",
-                 va="top", color=_INK)
-        y_in -= step_in
+        fig.text(x, y / size[1], line, va="top", **text_kw(BODY))
+        y -= NOTE_STEP_IN

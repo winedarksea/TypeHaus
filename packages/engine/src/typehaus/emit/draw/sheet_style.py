@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from typehaus.emit.draw import lineweights
-from typehaus.emit.draw.typography import DIM_STRING_PT
+from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT
 
 FONT_DIR = Path(__file__).parent / "fonts"
 
@@ -109,6 +109,14 @@ def mono_kw(role: TextRole, **overrides: Any) -> dict[str, Any]:
 def is_tabular(text: str) -> bool:
     """Whether ``text`` aligns its columns with runs of spaces and needs a fixed pitch."""
     return any("  " in line.strip() for line in text.split("\n"))
+
+
+def scene_text_kw(content: str, height_pt: float | None) -> dict[str, Any]:
+    """Face and ink of a scene's own lettering, its role read off the size it was given."""
+    role = {ROOM_NAME_PT: ROOM_NAME, DIM_STRING_PT: MARK}.get(height_pt, LABEL)
+    kw = mono_kw(role) if is_tabular(content) else text_kw(role)
+    del kw["fontsize"]  # set once the axes' scale is known
+    return kw
 
 
 def print_size_pt(height_pt: float) -> float:

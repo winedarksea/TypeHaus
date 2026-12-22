@@ -1,7 +1,12 @@
-"""``Scene.notes`` wrapped, paged and lettered into paper-space columns."""
+"""``Scene.notes`` wrapped, paged and lettered on a review card.
+
+The viewer lays the same card out, so this wraps by its character measure, not the printed
+face's. A sheet's own notes column is ``sheet_furniture``'s.
+"""
 
 from __future__ import annotations
 
+from typehaus.emit.draw.sheet_style import BODY, text_kw
 from typehaus.emit.draw.typography import CHAR_ASPECT, LINE_SPACING, NOTES_PT, wrap_columns_for
 
 # Notes panel proportions, from the reference detail scripts (roof_wall_eave_detail_ifc.py:
@@ -102,5 +107,5 @@ def _draw_notes_band(fig, frame, columns_of_lines, band) -> None:
     for index, lines in enumerate(columns_of_lines):
         cx = x + index * (col_w + NOTES_COLUMN_GAP_IN)
         fig.text(cx / paper_w, (y + h) / paper_h, "\n".join(lines),
-                 fontsize=NOTES_PT, family="monospace", va="top", ha="left",
-                 color="#222", linespacing=LINE_SPACING)
+                 va="top", ha="left", linespacing=LINE_SPACING,
+                 **text_kw(BODY, fontsize=NOTES_PT))

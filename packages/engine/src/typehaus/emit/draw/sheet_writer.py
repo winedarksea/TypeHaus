@@ -72,7 +72,6 @@ from typehaus.emit.draw.table_page import (  # noqa: F401 — re-exported, see _
     sheet_chrome,
 )
 from typehaus.emit.draw.title_block import (  # noqa: F401 — re-exported, see __all__
-    _INK,
     _ISSUE,
     _ISSUE_INK,
     _ISSUE_WARNING_INK,

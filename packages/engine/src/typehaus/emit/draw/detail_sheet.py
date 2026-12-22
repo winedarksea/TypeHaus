@@ -11,20 +11,20 @@ Print path only: ``haus render --view details`` and the UI keep the letter cards
 from __future__ import annotations
 
 import logging
-import textwrap
 
 from typehaus.emit.draw.callouts import DetailPage, bubble_radius_in, title_bubble_nodes
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
 from typehaus.emit.draw.scene import Scene
+from typehaus.emit.draw.sheet_furniture import NOTE_STEP_IN, note_paragraph
 from typehaus.emit.draw.sheet_geometry import (
     NOTES_W_IN,
     column_floor,
     keep_out,
     viewport_box,
 )
+from typehaus.emit.draw.sheet_style import BODY, HEADING, ROOM_NAME, clip_text, text_kw
 from typehaus.emit.draw.stamp_clear import clear_of
 from typehaus.emit.draw.title_block import _draw_chrome
-from typehaus.emit.draw.typography import CHAR_ASPECT, NOTES_PT, ROOM_NAME_PT, wrap_columns_for
 from typehaus.model.enums import ConditionKind
 
 COLS, ROWS = 3, 2
@@ -112,8 +112,7 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, detail_page: Deta
 
 def _fit(label: str, width_in: float) -> str:
     """The title cut to its cell (``title_bubble_nodes`` letters it at ``ROOM_NAME_PT``)."""
-    columns = max(12, int((width_in - 0.4) / (ROOM_NAME_PT * CHAR_ASPECT / 72.0)))
-    return label if len(label) <= columns else label[:columns - 1] + "…"
+    return clip_text(label, width_in - 0.4, ROOM_NAME)
 
 
 def _draw_cell(fig, scene: Scene, rect, size) -> None:
@@ -187,15 +186,13 @@ def _dedupe(notes: list[tuple[str, tuple[str, ...]]]) -> list[tuple[list[str], l
 
 def note_lines(blocks: list[tuple[list[str], list[str]]]) -> list[str]:
     """The notes column's lines: a ``DETAILS 1, 3`` head over each group."""
-    columns = wrap_columns_for(NOTES_W_IN, NOTES_PT)
     lines: list[str] = []
     for cells, block in blocks:
         if lines:
             lines.append("")
         lines.append(("DETAIL " if len(cells) == 1 else "DETAILS ") + ", ".join(cells))
         for line in block:
-            indent = "  " if line.startswith("• ") else "    " if line[:1] == "K" else ""
-            lines.extend(textwrap.wrap(line, width=columns, subsequent_indent=indent))
+            lines += note_paragraph(line)
     return lines
 
 
@@ -206,14 +203,13 @@ def _draw_notes(fig, blocks, view, size) -> None:
         return
     x = (view[0] + view[2] + 0.10) / size[0]
     top = view[1] + view[3] - 0.10
-    step = NOTES_PT * 1.5 / 72.0
+    step = NOTE_STEP_IN
     floor = column_floor(size, x * size[0], x * size[0] + NOTES_W_IN)
     if top - (len(lines) + 2) * step < floor:
         raise ValueError(f"detail sheet notes overflow: {len(lines)} lines in a column of "
                          f"{int((top - floor) / step) - 2}")
-    fig.text(x, top / size[1], "NOTES", fontsize=NOTES_PT, family="monospace", va="top",
-             weight="bold")
+    fig.text(x, top / size[1], "NOTES", va="top", **text_kw(HEADING))
     y = top - 2.0 * step
     for line in lines:
-        fig.text(x, y / size[1], line, fontsize=NOTES_PT, family="monospace", va="top")
+        fig.text(x, y / size[1], line, va="top", **text_kw(BODY))
         y -= step

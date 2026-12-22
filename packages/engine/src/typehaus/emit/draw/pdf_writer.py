@@ -43,6 +43,7 @@ from typehaus.emit.draw.scene_bounds import (  # noqa: F401 — re-exported
     _scene_bounds,
     geometry_bounds,
 )
+from typehaus.emit.draw.sheet_style import BODY, CAPTION, INK, text_kw
 from typehaus.emit.draw.svg_layers import regroup_svg
 from typehaus.emit.draw.typography import NOTES_PT
 from typehaus.emit.draw.wall_poche import (  # noqa: F401 — re-exported
@@ -161,8 +162,8 @@ def _framed_fig(scene: Scene, title: str | None, underlays=(),
             # rather than inside the column (which would cost a line of the notes to say it).
             nx, ny, _nw, _nh = notes_band
             fig.text(nx / paper_w, (ny - 0.20) / paper_h,
-                     "notes continue on sheet 2 →", fontsize=NOTES_PT - 1.5,
-                     family="monospace", va="top", ha="left", color="#555")
+                     "notes continue on sheet 2 →", va="top", ha="left",
+                     **text_kw(CAPTION, fontsize=NOTES_PT - 1.5))
     title_band = frame.bands.get("title")
     if title and title_band is not None and not any(
             getattr(n, "space", "model") == "paper"
@@ -171,7 +172,7 @@ def _framed_fig(scene: Scene, title: str | None, underlays=(),
         # one says more than "detail · <key>", and printing both overprints the two.
         tx, ty, _tw, th = title_band
         fig.text(tx / paper_w, (ty + th * 0.5) / paper_h, title,
-                 fontsize=9, family="monospace", va="center", ha="left")
+                 va="center", ha="left", **text_kw(CAPTION, color=INK))
     if vw > 0.5 and vh > 0.5:
         # Off the viewport's own right edge, so it needs no knowledge of the card's margins
         # — importing detail_card here would close a cycle (it reads sheet_writer's scale
@@ -179,7 +180,7 @@ def _framed_fig(scene: Scene, title: str | None, underlays=(),
         # degenerate viewport and no drawing, so it gets no scale label: labelling a sheet
         # with no geometry on it is a claim about nothing.
         fig.text((vx + vw) / paper_w, (vy - 0.16) / paper_h, frame.scale_label,
-                 fontsize=7, family="monospace", ha="right", va="top", color="#555")
+                 ha="right", va="top", **text_kw(CAPTION, fontsize=7))
     _apply_text_scale(fig, ax, scaled_text)
     return fig, tagger
 
@@ -228,8 +229,8 @@ def _fig(scene: Scene, title: str | None, underlays=(),
         ax_notes = fig.add_subplot(gs[0, 1])
         ax_notes.axis("off")
         ax_notes.text(0.0, 1.0, "\n".join(_rewrap_notes(scene.notes)),
-                      transform=ax_notes.transAxes, fontsize=_NOTES_PT,
-                      family="monospace", va="top", ha="left", color="#222")
+                      transform=ax_notes.transAxes, va="top", ha="left",
+                      **text_kw(BODY, fontsize=_NOTES_PT))
     else:
         fig, ax = plt.subplots(figsize=figsize)
     ax.set_aspect("equal")
@@ -242,7 +243,7 @@ def _fig(scene: Scene, title: str | None, underlays=(),
         tagger.claim(UNDERLAY)
     scaled_text = _render_nodes(ax, scene, tagger)
     if title:
-        ax.set_title(title, fontsize=9, family="monospace", loc="left")
+        ax.set_title(title, loc="left", **text_kw(CAPTION, color=INK))
         tagger.discard()
     if bounds is not None:
         u0, z0, u1, z1 = bounds

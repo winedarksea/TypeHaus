@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 from typehaus.emit.draw.paper import LEDGER, NTS_LABEL, paper_for
 from typehaus.emit.draw.sheet_frame import current_paper
 from typehaus.emit.draw.sheet_geometry import content_box, overlaps, stamp_box, table_box
+from typehaus.emit.draw.sheet_style import HEADING, SHEET_TITLE, text_kw
 from typehaus.emit.draw.title_block import _draw_chrome
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -89,7 +90,8 @@ def schedule_sheet(pdf, model: ResolvedModel, number: str, name: str, *,
         heading = f"{number} · {name}"
     if heading:
         x0, _y0, _x1, y1 = content_box(size)
-        fig.text(x0 / size[0], y1 / size[1], heading, fontsize=16, family="monospace", va="top")
+        fig.text(x0 / size[0], y1 / size[1], heading, va="top",
+                 **text_kw(SHEET_TITLE))
     try:
         yield fig
     except BaseException:
@@ -115,13 +117,12 @@ def _warn_stamp(fig, number: str, size: tuple[float, float]) -> None:
 
 
 def section(fig, x: float, y: float, title: str, *, fontsize: float = 10, **kwargs):
-    """A block header on a table page — bold monospace, one call rather than four kwargs.
+    """A block header on a table page, one call rather than four kwargs.
 
     Repeated 23 times across the schedules with the styling spelled out each time, which
     is how the lettering drifted between sheets.
     """
-    return fig.text(x, y, title, fontsize=fontsize, family="monospace", weight="bold",
-                    **kwargs)
+    return fig.text(x, y, title, **text_kw(HEADING, fontsize=fontsize, **kwargs))
 
 
 def sheet_chrome(fig, model: ResolvedModel, number: str, title: str,

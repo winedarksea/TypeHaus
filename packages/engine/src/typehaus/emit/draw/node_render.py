@@ -30,6 +30,7 @@ from typehaus.emit.draw.scene import (
     Text,
 )
 from typehaus.emit.draw.scene_bounds import _LEADER_TEXT_H, _leader_align
+from typehaus.emit.draw.sheet_style import DIMENSION, print_size_pt, scene_text_kw, text_kw
 from typehaus.emit.draw.typography import MIN_PT, feet_inches_8th
 from typehaus.emit.draw.wall_poche import _poche_for
 
@@ -56,7 +57,7 @@ def _apply_text_scale(fig, ax, scaled_text) -> None:
         return
     points_per_unit = pixels_per_unit * 72.0 / fig.dpi
     for artist, height, height_pt in scaled_text:
-        size = height_pt if height_pt is not None else height * points_per_unit
+        size = print_size_pt(height_pt) if height_pt is not None else height * points_per_unit
         artist.set_fontsize(max(MIN_PT, size))
 
 
@@ -115,8 +116,7 @@ def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) 
             scaled_text.append((
                 ax.text(node.anchor[0], node.anchor[1], node.content,
                         ha=ha, va="center", rotation=node.rotation, rotation_mode="anchor",
-                        family="monospace",
-                        color="#222"),
+                        **scene_text_kw(node.content, node.height_pt)),
                 node.height, node.height_pt,
             ))
         elif isinstance(node, ArchDimension):
@@ -132,8 +132,9 @@ def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) 
                         arrowprops=dict(arrowstyle="-|>", color="#333", lw=0.8,
                                         mutation_scale=7, shrinkA=0.0, shrinkB=0.0))
             scaled_text.append((
-                ax.text(node.at[0], node.at[1], node.text, family="monospace",
-                        ha=_leader_align(node), va="center", color="#222",
+                ax.text(node.at[0], node.at[1], node.text,
+                        ha=_leader_align(node), va="center",
+                        **scene_text_kw(node.text, node.height_pt),
                         bbox=dict(facecolor="white", edgecolor="none", alpha=0.75,
                                   pad=0.5)),
                 node.height or _LEADER_TEXT_H, node.height_pt,
@@ -161,12 +162,12 @@ def _draw_dimension(ax: object, node: ArchDimension) -> None:
     dx, dy = node.p1[0] - node.p0[0], node.p1[1] - node.p0[1]
     dist_in = math.hypot(dx, dy)
     label = node.text or _feet_inches(dist_in)
-    size = max(MIN_PT, node.height_pt)
+    size = max(MIN_PT, print_size_pt(node.height_pt))
     # Dimensions land on the geometry they measure, which in a detail is solid hatch —
     # a translucent backing keeps the figure legible without masking the linework.
     backing = dict(facecolor="white", edgecolor="none", alpha=0.75, pad=0.6)
-    style = dict(fontsize=size, family="monospace", color=_DIM_COLOR, bbox=backing,
-                 textcoords="offset points")
+    style = text_kw(DIMENSION, fontsize=size, color=_DIM_COLOR, bbox=backing,
+                    textcoords="offset points")
     vertical = abs(dx) < abs(dy)
     if vertical:
         x = node.p0[0] + node.offset
