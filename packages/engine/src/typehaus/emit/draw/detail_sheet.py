@@ -22,9 +22,10 @@ from typehaus.emit.draw.sheet_geometry import (
     keep_out,
     viewport_box,
 )
-from typehaus.emit.draw.sheet_style import BODY, HEADING, ROOM_NAME, clip_text, text_kw
+from typehaus.emit.draw.sheet_style import BODY, HEADING, text_kw
 from typehaus.emit.draw.stamp_clear import clear_of
 from typehaus.emit.draw.title_block import _draw_chrome
+from typehaus.emit.draw.typography import CHAR_ASPECT, ROOM_NAME_PT
 from typehaus.model.enums import ConditionKind
 
 COLS, ROWS = 3, 2
@@ -111,8 +112,9 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, detail_page: Deta
 
 
 def _fit(label: str, width_in: float) -> str:
-    """The title cut to its cell (``title_bubble_nodes`` letters it at ``ROOM_NAME_PT``)."""
-    return clip_text(label, width_in - 0.4, ROOM_NAME)
+    """The title cut to its cell, by the measure ``title_bubble_nodes`` rules it with."""
+    columns = max(12, int((width_in - 0.4) / (ROOM_NAME_PT * CHAR_ASPECT / 72.0)))
+    return label if len(label) <= columns else label[:columns - 1] + "…"
 
 
 def _draw_cell(fig, scene: Scene, rect, size) -> None:
