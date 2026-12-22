@@ -102,6 +102,20 @@ def switch_marks(model: ResolvedModel) -> dict[str, str]:
     return _device_marks(model, "SW", "switch")
 
 
+def luminaire_marks(model: ResolvedModel) -> dict[str, str]:
+    """Luminaire type tag -> its authored mark, else L1 up over the types the house uses."""
+    from typehaus.model.electrical import luminaire_types
+
+    types = luminaire_types(model.plan.library)
+    used = {e.type_ref for e in model.plan.elements_of_kind("ElectricalDevice")}
+    used |= {r.type_ref for r in model.light_runs}
+    out = {tag: t.type_mark for tag, t in types.items() if t.type_mark}
+    taken = set(out.values())
+    free = (f"L{n}" for n in range(1, 10_000) if f"L{n}" not in taken)
+    out.update({tag: next(free) for tag in sorted(set(types) & used - set(out))})
+    return out
+
+
 def led_gear_marks(model: ResolvedModel) -> dict[str, str]:
     """24 V drivers DR1 up, controllers CT1 up."""
     return {**_device_marks(model, "DR", "led_driver"),

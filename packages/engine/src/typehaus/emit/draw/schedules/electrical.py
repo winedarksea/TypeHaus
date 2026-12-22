@@ -16,6 +16,7 @@ from typehaus.emit.draw.trade_sheet.marks import (
     conduit_marks,
     data_marks,
     led_gear_marks,
+    luminaire_marks,
     mark_key,
     names_by_tag,
     plain,
@@ -38,8 +39,9 @@ def lighting_tables(model: ResolvedModel) -> list[ScheduleTable]:
 
     runs, load = light_run_takeoff(model), connected_lighting_va(model)
     gear, circuits = led_gear_marks(model), circuit_marks(model)
-    names = names_by_tag(model)
-    run_rows = [(row["mark"], room_words(model, row["room"]) if row["room"] else "Exterior",
+    names, lights = names_by_tag(model), luminaire_marks(model)
+    run_rows = [(lights.get(row["type"], DASH),
+                 room_words(model, row["room"]) if row["room"] else "Exterior",
                  f"{row['length_ft']:.1f}", f"{row['watts']:.0f}",
                  gear.get(row["psu"] or "", DASH)) for row in runs["runs"]]
     if run_rows:
@@ -57,7 +59,7 @@ def lighting_tables(model: ResolvedModel) -> list[ScheduleTable]:
             "LUMINAIRE SCHEDULE",
             ("Mark", "Description", "Brand / Model", "Lamp", "Base", "W", "Lumens", "K", "V",
              "Mount", "Dims", "Listing", "Qty", "Rooms"),
-            [(row["mark"], plain(str(row["description"]), names),
+            [(lights.get(row["type"], DASH), plain(str(row["description"]), names),
               " ".join(str(part) for part in (row["brand"], row["model"]) if part) or DASH,
               row["lamp"] or DASH, _lamp_base(row),
               _number(row["watts"], "{:.0f}") or _number(row["watts_per_ft"], "{:.1f}/ft")
@@ -104,6 +106,7 @@ def control_tables(model: ResolvedModel, shown: frozenset[str] | None = None,
     from typehaus.takeoff import lighting_controls
 
     switches, circuits = switch_marks(model), circuit_marks(model)
+    lights = luminaire_marks(model)
     groups: dict[tuple, dict[str, int]] = {}
     for row in lighting_controls(model):
         if shown is not None and row["tag"] not in shown:
@@ -116,7 +119,9 @@ def control_tables(model: ResolvedModel, shown: frozenset[str] | None = None,
                circuits.get(row["circuit"] or psu or "", DASH), place,
                "two circuits" if row["cross_circuit"] else "")
         loads = groups.setdefault(key, {})
-        loads[row["mark"] or DASH] = loads.get(row["mark"] or DASH, 0) + 1
+        load = model.plan.by_tag(row["tag"])
+        mark = lights.get(getattr(load, "type_ref", None) or "", DASH)
+        loads[mark] = loads.get(mark, 0) + 1
     rows = [(by, place, ", ".join(f"{n} {mark}" for mark, n in sorted(loads.items())), circuit,
              control + (f", {ways + 1}-way" if ways > 1 else ""), note)
             for (by, ways, control, circuit, place, note), loads in sorted(

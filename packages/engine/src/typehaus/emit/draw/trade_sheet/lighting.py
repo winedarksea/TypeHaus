@@ -104,21 +104,20 @@ def draw(plan: Plan) -> Drawn:
     plan.names()
     labels = Labels(c)
     switch_mark, gear_mark = marks.switch_marks(house), marks.led_gear_marks(house)
+    light_mark = marks.luminaire_marks(house)
     for light in lights:
-        product = types.get(light.type_ref or "")
         x0, y0, x1, y1 = shapes[light.uid].bounds
         mid = at[light.tag]
         edges = [mid, (x1, mid[1]), (x0, mid[1]), (mid[0], y1), (mid[0], y0)]
         half = min(x1 - x0, y1 - y0) / 2.0 / c.per
-        labels.near(edges if half > 0.12 else [mid], getattr(product, "type_mark", None) or "LT",
+        labels.near(edges if half > 0.12 else [mid], light_mark.get(light.type_ref or "", "LT"),
                     clear_in=0.02 if half > 0.12 else half + 0.02)
     for switch in switches:
         labels.near([at[switch.tag]], switch_mark[switch.tag], clear_in=0.06, style=NOTE)
     for item in gear:
         labels.near([at[item.tag]], gear_mark[item.tag], clear_in=0.055, style=NOTE)
     for run in runs:
-        product = types.get(run.type_ref)
-        mark = getattr(product, "type_mark", None) or "TAPE"
+        mark = light_mark.get(run.type_ref, "TAPE")
         labels.near(along([to_in(p) for p in run.path], c.per),
                     f"{mark}, {run.length_m / 0.3048:.1f} LF", clear_in=0.04)
     out.key = _key(lights, types, runs, switches, gear, legs, leads)
@@ -214,7 +213,8 @@ def _tables(plan: Plan, lights, runs, gear, types, switches) -> list:
         amount = 1.0 if item in lights else item.length_m / 0.3048
         count[item.type_ref or ""] = count.get(item.type_ref or "", 0.0) + amount
     tape = {r.type_ref for r in runs}
-    rows = [(types[tag].type_mark or marks.DASH, marks.plain(types[tag].name or "", names),
+    light_mark = marks.luminaire_marks(house)
+    rows = [(light_mark[tag], marks.plain(types[tag].name or "", names),
              f"{amount:.0f} LF" if tag in tape else f"{amount:.0f}")
             for tag, amount in count.items() if tag in types]
     out = []
