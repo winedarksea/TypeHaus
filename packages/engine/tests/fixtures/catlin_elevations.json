@@ -1946,12 +1946,12 @@
 "canvas_objects/FURN-M-LIV-E-END-N/body_z0_m": 0.02605,
 "canvas_objects/FURN-M-LIV-E-END-N/body_z1_m": 0.92775,
 "canvas_objects/FURN-M-LIV-E-END-N/z_m": 0.02605,
+"canvas_objects/FURN-M-LIV-SHADE-PORCH/body_z0_m": 2.1787,
+"canvas_objects/FURN-M-LIV-SHADE-PORCH/body_z1_m": 2.3057,
+"canvas_objects/FURN-M-LIV-SHADE-PORCH/z_m": 2.1787,
 "canvas_objects/FURN-M-LIV-SLAT-FULL/body_z0_m": 0.02605,
 "canvas_objects/FURN-M-LIV-SLAT-FULL/body_z1_m": 2.7105125,
 "canvas_objects/FURN-M-LIV-SLAT-FULL/z_m": 0.02605,
-"canvas_objects/FURN-M-LIV-TRACK-PORCH/body_z0_m": 0.03875,
-"canvas_objects/FURN-M-LIV-TRACK-PORCH/body_z1_m": 2.26125,
-"canvas_objects/FURN-M-LIV-TRACK-PORCH/z_m": 0.03875,
 "canvas_objects/FURN-M-LIV-TRACK-S/body_z0_m": 0.03875,
 "canvas_objects/FURN-M-LIV-TRACK-S/body_z1_m": 2.7327375,
 "canvas_objects/FURN-M-LIV-TRACK-S/z_m": 0.03875,
@@ -36839,66 +36839,12 @@
 "3c70bab31f6a"
 ],
 "geometry/CMW102AAAA::framing/member:backing-0-000": [
-2.0828,
-2.26695,
-8,
-"8458aa6a7b11"
-],
-"geometry/CMW102AAAA::framing/member:backing-0-001": [
-2.0828,
-2.26695,
-8,
-"8458aa6a7b11"
-],
-"geometry/CMW102AAAA::framing/member:backing-0-002": [
-2.0828,
-2.26695,
-8,
-"8458aa6a7b11"
-],
-"geometry/CMW102AAAA::framing/member:backing-0-003": [
-2.0828,
-2.26695,
-8,
-"8458aa6a7b11"
-],
-"geometry/CMW102AAAA::framing/member:backing-0-004": [
-2.0828,
-2.26695,
-8,
-"8458aa6a7b11"
-],
-"geometry/CMW102AAAA::framing/member:backing-0-005": [
-2.0828,
-2.26695,
-8,
-"8458aa6a7b11"
-],
-"geometry/CMW102AAAA::framing/member:backing-0-006": [
-2.0828,
-2.26695,
-8,
-"8458aa6a7b11"
-],
-"geometry/CMW102AAAA::framing/member:backing-0-007": [
-2.0828,
-2.26695,
-8,
-"8458aa6a7b11"
-],
-"geometry/CMW102AAAA::framing/member:backing-0-008": [
-2.0828,
-2.26695,
-8,
-"8458aa6a7b11"
-],
-"geometry/CMW102AAAA::framing/member:backing-1-000": [
 2.3114,
 2.49555,
 8,
 "5f846a6ec1ff"
 ],
-"geometry/CMW102AAAA::framing/member:backing-1-001": [
+"geometry/CMW102AAAA::framing/member:backing-0-001": [
 2.3114,
 2.49555,
 8,
@@ -100212,66 +100158,12 @@
 "25a72fdd3139"
 ],
 "member/CMW102AAAA/backing-0-000": [
-2.0828,
-2.26695,
-2,
-"a1a479d66f95"
-],
-"member/CMW102AAAA/backing-0-001": [
-2.0828,
-2.26695,
-2,
-"a1a479d66f95"
-],
-"member/CMW102AAAA/backing-0-002": [
-2.0828,
-2.26695,
-2,
-"a1a479d66f95"
-],
-"member/CMW102AAAA/backing-0-003": [
-2.0828,
-2.26695,
-2,
-"a1a479d66f95"
-],
-"member/CMW102AAAA/backing-0-004": [
-2.0828,
-2.26695,
-2,
-"a1a479d66f95"
-],
-"member/CMW102AAAA/backing-0-005": [
-2.0828,
-2.26695,
-2,
-"a1a479d66f95"
-],
-"member/CMW102AAAA/backing-0-006": [
-2.0828,
-2.26695,
-2,
-"a1a479d66f95"
-],
-"member/CMW102AAAA/backing-0-007": [
-2.0828,
-2.26695,
-2,
-"a1a479d66f95"
-],
-"member/CMW102AAAA/backing-0-008": [
-2.0828,
-2.26695,
-2,
-"a1a479d66f95"
-],
-"member/CMW102AAAA/backing-1-000": [
 2.3114,
 2.49555,
 2,
 "93cb9a9b3b3b"
 ],
-"member/CMW102AAAA/backing-1-001": [
+"member/CMW102AAAA/backing-0-001": [
 2.3114,
 2.49555,
 2,
