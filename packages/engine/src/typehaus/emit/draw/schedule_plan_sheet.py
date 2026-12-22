@@ -52,7 +52,7 @@ def lay_out(build: Build, paper: tuple[float, float]) -> tuple[Scene, list[list[
         reserve = dimension_reserve(scene, scale)
         frame = frame_for_scene(scene, paper, reserve=reserve)
         if frame is None:
-            return scene, paginate(blocks, paper)
+            break  # the writer fits it N.T.S.
         if frame.scale < scale - 1e-9:
             continue
         frame = frame_for_scene(scene, paper, scale_label=label, reserve=reserve)
@@ -60,8 +60,10 @@ def lay_out(build: Build, paper: tuple[float, float]) -> tuple[Scene, list[list[
         pages = paginate(blocks, paper, first=area) if area else [[], *paginate(blocks, paper)]
         if area and pages[0]:
             frame, pages = _centred(scene, frame, paper, area, blocks, pages)
-        return scene.model_copy(update={"frame": frame, "paper_schedules": tuple(pages[0])}), pages
-    return scene, [[], *paginate(blocks, paper)]  # the writer fits it N.T.S.
+        return scene.model_copy(update={"frame": frame, "paper_schedules": tuple(pages[0]),
+                                        "schedules_continue": len(pages) > 1}), pages
+    pages = [[], *paginate(blocks, paper)]
+    return scene.model_copy(update={"schedules_continue": len(pages) > 1}), pages
 
 
 def _drawn(scene: Scene, frame: Frame) -> Scene:

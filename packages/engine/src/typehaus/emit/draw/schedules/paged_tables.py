@@ -15,19 +15,30 @@ from dataclasses import dataclass, replace
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.schedules.tables import (
     Laid,
+    broken,
     draw_rows,
     head_height,
     lay,
+    least_width,
     preferred_width,
 )
-from typehaus.emit.draw.sheet_geometry import Rect, keep_out, table_box
+from typehaus.emit.draw.sheet_geometry import (
+    BAR_LANE_IN,
+    Rect,
+    content_box,
+    keep_out,
+    table_box,
+)
 from typehaus.emit.draw.sheet_style import BODY, BODY_FLOOR, text_kw
 
 COLUMN_GAP_IN = 0.35
 BLOCK_GAP_IN = 0.30
 CONTINUES_LANE_IN = 0.25   #: at a page's foot, for "Continues on S-602.1"
 _SPANS = (1 / 5, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1.0)
-_SQUEEZE = 0.92            #: a block accepts this much of the width it asks for
+_SQUEEZES = (0.92, 0.8, 0.68)  #: share of the width it asks for that a block accepts; a
+#:                               tighter one, which only wraps more, where it saves a sheet
+_WHOLE = 0.25              #: a block shorter than this much of the page is not split
+_MAX_ROW_IN = 4.0          #: a taller row may break between its lines
 _MIN_ROWS = 4              #: fewest rows a split leaves on either side
 _LEVEL_STEP_IN = 0.4
 _MIN_BAND_IN = 1.5         #: least depth worth a second band under a page's columns
@@ -83,17 +94,20 @@ def table_area(size: tuple[float, float]) -> Area:
 
 
 class _Flow:
-    def __init__(self, blocks: Sequence[ScheduleBlock], full_width: float) -> None:
+    def __init__(self, blocks: Sequence[ScheduleBlock], full_width: float,
+                 squeeze: float = _SQUEEZES[0]) -> None:
         self.blocks = blocks
         self._laid: dict[tuple[int, float], Laid] = {}
         self._pt = [BODY.pt if preferred_width(b) <= full_width else BODY_FLOOR.pt
                     for b in blocks]
-        self.wants = [preferred_width(b, pt) for b, pt in zip(blocks, self._pt, strict=True)]
+        self.needs = [max(preferred_width(b, pt) * squeeze, least_width(b, pt))
+                      for b, pt in zip(blocks, self._pt, strict=True)]
 
     def laid(self, block: int, width: float) -> Laid:
         key = (block, round(width, 4))
         if key not in self._laid:
-            self._laid[key] = lay(self.blocks[block], width, self._pt[block])
+            self._laid[key] = broken(lay(self.blocks[block], width, self._pt[block]),
+                                     _MAX_ROW_IN)
         return self._laid[key]
 
     def height(self, at: _At, width: float) -> float:
@@ -104,7 +118,7 @@ class _Flow:
         """The grid width for the block at ``at`` in an area ``total`` wide with ``left`` to go."""
         if at.row:
             return at.width if at.width <= left + 1e-6 else None
-        want = self.wants[at.block] * _SQUEEZE
+        want = self.needs[at.block]
         for part in _SPANS:
             width = total * part - COLUMN_GAP_IN * (1.0 - part)
             if width >= want:
@@ -123,7 +137,7 @@ class _Flow:
             for rect in area.avoid:
                 room = rect[0] - x
                 if (x < rect[0] < x + width and not at.row
-                        and room >= self.wants[at.block] * _SQUEEZE
+                        and room >= self.needs[at.block]
                         and self.height(at, width) > area.y1 - rect[3] > 0.0):
                     width = room
             got, at = self._strip(at, end, x, width, area, whole_in)
@@ -144,7 +158,7 @@ class _Flow:
             top, floor = area.span(x, x + width, y)
             if at.row and abs(at.width - width) > 1e-6:
                 break
-            if not at.row and self.wants[at.block] * _SQUEEZE > width:
+            if not at.row and self.needs[at.block] > width:
                 break
             stop = self._narrow_run(at, end, width)
             if stop > at.block:
@@ -169,7 +183,7 @@ class _Flow:
         """The end of the run of blocks from ``at`` that fit two or more abreast in ``width``."""
         stop = at.block
         half = (width - COLUMN_GAP_IN) / 2.0
-        while not at.row and stop < end and self.wants[stop] * _SQUEEZE <= half:
+        while not at.row and stop < end and self.needs[stop] <= half:
             stop += 1
         many = stop - at.block > 1 or (
             stop > at.block and isinstance(self.blocks[at.block], NoteBlock)
@@ -201,7 +215,7 @@ class _Flow:
     def level(self, at: _At, end: int, area: Area) -> tuple[list[Piece], _At]:
         """``fill``, and when everything fits, in the shallowest area that still holds it."""
         depth = area.y1 - area.y0
-        pieces, after = self.fill(at, end, area, 0.45 * depth)
+        pieces, after = self.fill(at, end, area, _WHOLE * depth)
         if after.block < end or not pieces:
             return pieces, after
         tried = _LEVEL_STEP_IN * 2
@@ -229,8 +243,20 @@ def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
     the sheet after it.
     """
     blocks = [block for block in blocks if _content(block)]
+    best = _pages(blocks, size, first, _SQUEEZES[0])
+    for squeeze in _SQUEEZES[1:]:
+        if len(best) == 1:
+            break
+        tighter = _pages(blocks, size, first, squeeze)
+        if len(tighter) < len(best):
+            best = tighter
+    return best
+
+
+def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float], first: Area | None,
+           squeeze: float) -> list[list[Piece]]:
     full = table_area(size)
-    flow = _Flow(blocks, full.x1 - full.x0)
+    flow = _Flow(blocks, full.x1 - full.x0, squeeze)
     at, end = _At(), len(blocks)
     pages: list[list[Piece]] = []
     while at.block < end or (first is not None and not pages):
@@ -243,7 +269,7 @@ def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
 
 
 def _content(block: ScheduleBlock) -> tuple:
-    return block.notes if isinstance(block, NoteBlock) else block.rows
+    return block.notes if isinstance(block, NoteBlock) else (*block.rows, *block.notes)
 
 
 def continuation_number(number: str, page: int) -> str:
@@ -264,6 +290,15 @@ def draw_continues(fig, size: tuple[float, float], number: str) -> None:
     x0, y0, _x1, _y1 = table_box(size)
     fig.text(x0 / size[0], (y0 + 0.04) / size[1], f"Schedule continues on {number}",
              va="baseline", **text_kw(BODY))
+
+
+def draw_plan_continues(fig, size: tuple[float, float], number: str) -> None:
+    """The same pointer on a plan, in its scale-bar lane and clear of the stamp."""
+    _x0, y0, x1, _y1 = content_box(size)
+    stamp = keep_out(size)
+    right = stamp[0] - 0.1 if stamp and stamp[1] < y0 + BAR_LANE_IN else x1
+    fig.text(right / size[0], (y0 + 0.08) / size[1], f"Schedules continue on {number}",
+             ha="right", va="baseline", **text_kw(BODY))
 
 
 def write_tables(pdf, model, number: str, name: str, blocks: Sequence[ScheduleBlock],

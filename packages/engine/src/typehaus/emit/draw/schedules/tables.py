@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.sheet_style import (
@@ -133,12 +133,19 @@ def _natural(table: ScheduleTable, pt: float) -> list[tuple[float, float]]:
 
 def preferred_width(block: ScheduleBlock, pt: float = BODY.pt) -> float:
     """The width ``block`` asks for: short columns whole, prose at a readable measure."""
-    if isinstance(block, NoteBlock):
+    if isinstance(block, NoteBlock) or not block.rows:
         return NOTE_IN
     columns = [min(natural, max(floor, PROSE_IN)) for floor, natural in _natural(table=block,
                                                                                 pt=pt)]
     return max(sum(columns) + CELL_GAP_IN * (len(columns) - 1),
                min(text_width(block.title, HEADING), 3.0))
+
+
+def least_width(block: ScheduleBlock, pt: float = BODY.pt) -> float:
+    """Under this a cell would break inside a word."""
+    if isinstance(block, NoteBlock) or not block.rows:
+        return NOTE_IN / 2.0
+    return sum(f for f, _n in _natural(block, pt)) + CELL_GAP_IN * (len(block.columns) - 1)
 
 
 def _column_widths(table: ScheduleTable, width: float, pt: float) -> tuple[list[float], float]:
@@ -170,7 +177,7 @@ def _row(cells: Sequence[str], starts: Sequence[float], widths: Sequence[float],
          right: Sequence[bool], role: TextRole, pt: float, rule_pt: float, *,
          from_foot: bool = False, keep: bool = False) -> Row:
     lead = _leading(pt)
-    folded = [fold(cell, width, role, pt) for cell, width in zip(cells, widths, strict=False)]
+    folded = [fold(cell, width, role, pt) for cell, width in zip(cells, widths, strict=True)]
     lines = max((len(cell) for cell in folded), default=1)
     glyphs = []
     for index, cell in enumerate(folded):
@@ -183,6 +190,8 @@ def _row(cells: Sequence[str], starts: Sequence[float], widths: Sequence[float],
 
 
 def _lay_table(table: ScheduleTable, width: float, pt: float) -> Laid:
+    if not table.rows:  # its notes still print
+        return _lay_notes(NoteBlock(table.title, table.notes, numbered=False), width, pt)
     widths, gap = _column_widths(table, width, pt)
     starts = [sum(widths[:i]) + gap * i for i in range(len(widths))]
     used = sum(widths) + gap * (len(widths) - 1)
@@ -292,6 +301,27 @@ def _lay_notes(block: NoteBlock, width: float, pt: float) -> Laid:
 def lay(block: ScheduleBlock, width: float, pt: float = BODY.pt) -> Laid:
     """``block`` measured at ``width``."""
     return (_lay_notes if isinstance(block, NoteBlock) else _lay_table)(block, width, pt)
+
+
+def broken(laid: Laid, tallest: float) -> Laid:
+    """``laid`` with every row over ``tallest`` cut between its lines, so it can cross pages."""
+    if all(row.height <= tallest for row in laid.rows):
+        return laid
+    lead, rows = _leading(laid.pt), []
+    step = int((tallest - 2 * _PAD_IN) / lead) * lead
+    for row in laid.rows:
+        start = 0.0
+        while row.height - start > tallest:
+            rows.append(_slice(row, start, start + step + _PAD_IN, 0.0, False))
+            start += step
+        rows.append(_slice(row, start, row.height, row.rule_pt, row.keep) if start else row)
+    return replace(laid, rows=tuple(rows))
+
+
+def _slice(row: Row, top: float, bottom: float, rule_pt: float, keep: bool) -> Row:
+    """The lines of ``row`` whose baselines fall in ``top:bottom``."""
+    lines = tuple(replace(g, drop=g.drop - top) for g in row.glyphs if top < g.drop <= bottom)
+    return Row(bottom - top, lines, rule_pt, keep)
 
 
 # --- drawing --------------------------------------------------------------------------

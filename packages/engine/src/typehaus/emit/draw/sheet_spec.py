@@ -34,9 +34,7 @@ class SheetSpec:
     # The paper the whole *set* is on, landscape (w, h) in inches — ``build_sheet_index``
     # stamps every spec with the one it was asked for, so a set cannot be half 11x17.
     paper: tuple[float, float] = LEDGER
-    # Orientation is the sheet's own business: E-602's four stacked tables need portrait on
-    # whatever paper the set is printing on, which is a rotation of ``paper`` and not a
-    # second preset. ``size`` resolves the two.
+    # A rotation of ``paper``, not a second preset (``size``). No sheet of the set uses it.
     portrait: bool = False
     north_arrow: bool = False          # stamp a north arrow in the viewport (plan sheets)
     # Which SETS this sheet belongs to. "full" is everything this engine can draw;

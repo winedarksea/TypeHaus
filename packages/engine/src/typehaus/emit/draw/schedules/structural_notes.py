@@ -362,7 +362,7 @@ def limits_block(model: ResolvedModel, house_dir: Path | None,
     engineered = (
         "ENGINEERED ITEMS — every requirement this engine could not answer from a "
         f"prescriptive table is listed on {register} with its governing limit state, and "
-        "the arithmetic behind each is in out/calcs/ (`haus calcs`). An item on "
+        "the arithmetic behind each is in out/calcs/ (haus calcs). An item on "
         f"{register} that carries no seal rests on this engine's own calculation and on "
         "nothing else." if register else
         "ENGINEERED ITEMS — none: every requirement was answered from a prescriptive "
@@ -412,7 +412,7 @@ def certification_block(profile: JurisdictionProfile | None,
         "set records it rather than performing it.",
         *(["", f"An engineered requirement that carries no seal is listed on {register} "
                 "and rests on this engine's own calculation. See out/calcs/ for the "
-                "arithmetic (`haus calcs`)."] if register else []),
+                "arithmetic (haus calcs)."] if register else []),
     ]
 
 

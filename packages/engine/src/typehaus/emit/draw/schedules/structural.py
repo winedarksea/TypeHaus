@@ -142,10 +142,10 @@ _REGISTER_NOTES = (
     "no longer describes what is drawn.",
     "This set encodes a declared subset of the code. Verify local amendments with the "
     "authority having jurisdiction.",
-    "The CALCULATIONS behind this table are `out/calcs/` — one sheet per item, term by term. "
-    "Regenerate with `haus calcs`.",
-    "\"Checked against\" names the hand-worked note in `houses/<house>/notes/` that "
-    "independently reproduces the item; `out/calcs/` prints both together.",
+    "The CALCULATIONS behind this table are out/calcs/ — one sheet per item, term by term. "
+    "Regenerate with haus calcs.",
+    "\"Checked against\" names the hand-worked note in houses/<house>/notes/ that "
+    "independently reproduces the item; out/calcs/ prints both together.",
 )
 
 

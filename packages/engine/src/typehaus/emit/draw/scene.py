@@ -235,6 +235,7 @@ class Scene(_IRBase):
     # Schedules laid out in paper space beside the drawing (``schedule_plan_sheet``). Print
     # only: a scene for the viewer carries its schedules as nodes.
     paper_schedules: tuple[object, ...] = Field(default=(), exclude=True)
+    schedules_continue: bool = Field(default=False, exclude=True)
 
     def to_json(self) -> str:
         """Deterministic JSON snapshot for golden tests (→ 20 §Drawing IR pure-data)."""

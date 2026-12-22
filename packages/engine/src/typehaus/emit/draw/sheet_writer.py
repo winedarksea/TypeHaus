@@ -207,6 +207,13 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         from typehaus.emit.draw.schedules.paged_tables import draw_pieces
 
         draw_pieces(fig, scene.paper_schedules)
+    if scene.schedules_continue:
+        from typehaus.emit.draw.schedules.paged_tables import (
+            continuation_number,
+            draw_plan_continues,
+        )
+
+        draw_plan_continues(fig, size, continuation_number(getattr(spec, "number", ""), 1))
     _draw_chrome(fig, model, getattr(spec, "number", ""), getattr(spec, "title", ""),
                  scale_label, size)
     _apply_text_scale(fig, ax, scaled_text)

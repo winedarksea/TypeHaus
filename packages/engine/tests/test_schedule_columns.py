@@ -131,3 +131,35 @@ def test_a_longer_schedule_never_costs_the_plan_a_scale_step():
     runs = [(p.start, p.stop) for page in long_pages for p in page]
     assert runs[0][0] == 0 and runs[-1][1] == 900
     assert all(a[1] == b[0] for a, b in zip(runs, runs[1:], strict=False))
+
+
+def test_the_paginator_loses_nothing_and_says_where_it_goes(catlin_model_ro):
+    from matplotlib.figure import Figure
+
+    from typehaus.emit.draw.schedules.paged_tables import draw_pieces, paginate, table_area
+    from typehaus.emit.draw.sheet_spec import SheetSpec
+    from typehaus.emit.draw.sheet_writer import compose_sheet
+
+    words = [f"w{i:04d}" for i in range(9000)]
+    pages = paginate([ScheduleTable("TALL", ("MARK", "TEXT"), (("A", " ".join(words)),)),
+                      ScheduleTable("NONE HERE", ("MARK",), (), notes=("Still printed.",)),
+                      ScheduleTable("NOTHING", ("MARK",), ())], ARCH_D)
+    area, printed = table_area(ARCH_D), []
+    for page in pages:
+        fig = Figure(figsize=ARCH_D)
+        draw_pieces(fig, page)
+        printed += [t.get_text() for t in fig.texts]
+        assert all(t.get_position()[1] * ARCH_D[1] >= area.y0 - 1e-6 for t in fig.texts)
+        assert all(piece.bottom >= area.y0 - 1e-6 for piece in page)
+    text = " ".join(printed)
+    assert len(pages) > 1
+    assert [w for w in text.split() if w.startswith("w0") or w.startswith("w8")] == [
+        w for w in words if w[1] in "08"]
+    assert "Still printed." in text and "NOTHING" not in text
+
+    # A drawing with no extent still sends its schedules to the sheets after it.
+    empty = SceneBuilder(name="t", units="in").build()
+    scene, sheets = lay_out(lambda _s: (empty, [_TABLE]), ARCH_D)
+    assert not sheets[0] and sheets[1]
+    fig = compose_sheet(scene, SheetSpec("S-100", "T"), catlin_model_ro, size=ARCH_D)
+    assert "Schedules continue on S-100.1" in {t.get_text() for t in fig.texts}

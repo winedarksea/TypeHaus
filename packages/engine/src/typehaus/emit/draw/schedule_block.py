@@ -1,9 +1,10 @@
-"""Schedule and note blocks, and their scene-text form for the viewer and DXF.
+"""Schedule and note blocks, and their scene-text form for a plan drawn off its sheet.
 
 :class:`ScheduleTable` and :class:`NoteBlock` are what every sheet tabulates. The permit set
-prints them as real tables in paper space (``schedules/tables``, ``schedule_plan_sheet``); a
-``Scene`` drawn on its own (review render, DXF) carries them as IR ``Text``/``Polyline``
-beside the plan, which is what the emitters here draw.
+prints them as real tables in paper space (``schedules/tables``, ``schedule_plan_sheet``). A
+bare plan ``Scene``, built with no ``collect`` list, carries them as IR ``Text``/``Polyline``
+beside the drawing, which is what the emitters here draw; of the outputs only the site plan's
+review render (``render.py``) is one.
 
 One ``Text`` node per *row*, space-padded in a monospace face, rather than one per cell: the
 writers size lettering from a model-space height, and the effective height they land on
@@ -75,6 +76,10 @@ class ScheduleTable:
     def __post_init__(self) -> None:
         object.__setattr__(self, "rows", tuple(
             row if isinstance(row, str) else tuple(map(str, row)) for row in self.rows))
+        for row in self.rows:
+            if not isinstance(row, str) and len(row) != len(self.columns):
+                raise ValueError(f"{self.title}: {len(row)} cells for {len(self.columns)} "
+                                 f"columns in {row}")
 
 
 @dataclass(frozen=True)
@@ -350,8 +355,7 @@ def _column_widths(table: ScheduleTable) -> list[int]:
     widths: list[int] = []
     for index, column in enumerate(table.columns):
         widths.append(max([len(column)] + [len(_scene_cell(row[index])) for row in table.rows
-                                           if not isinstance(row, str)
-                                           and index < len(row)]))
+                                           if not isinstance(row, str)]))
     return widths
 
 
@@ -359,9 +363,7 @@ def _pad_row(cells: tuple[str, ...] | str, widths: list[int]) -> str:
     if isinstance(cells, str):
         return cells
     gap = " " * SCHEDULE_COLUMN_GAP_SPACES
-    # strict=False: a short row is tolerated everywhere else in this module (see
-    # _column_widths' `index < len(row)` guard), so a ragged row pads to what it has.
-    padded = [_scene_cell(cell).ljust(width) for cell, width in zip(cells, widths, strict=False)]
+    padded = [_scene_cell(cell).ljust(width) for cell, width in zip(cells, widths, strict=True)]
     return gap.join(padded).rstrip()
 
 

@@ -7,6 +7,8 @@ energy sheets in ``energy.py``; those three names are re-exported here because
 
 from __future__ import annotations
 
+import re
+from collections.abc import Sequence
 from contextlib import suppress
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -157,13 +159,21 @@ def _sheet_note_index(model: ResolvedModel, in_set: tuple[str, ...] | None = Non
     out: list[str] = []
     for title, numbers in sorted(where.items()):
         ordered = sorted(set(numbers), key=sheet_sort_key)
-        # A note bound to a whole assembly pattern reaches a dozen sheets; printing all
-        # twelve numbers is a wall of text where a range says the same thing.
-        shown = (f"{ordered[0]}..{ordered[-1]} ({len(ordered)} sheets)"
-                 if len(ordered) > 3 else ", ".join(ordered))
         out.append(f"• {title}")
-        out.append(f"  {shown}")
+        out.append(f"  {_sheet_runs(ordered)}")
     return out
+
+
+def _sheet_runs(numbers: Sequence[str]) -> str:
+    """``A-501, A-570..A-573``: a range only over numbers that follow one another."""
+    runs: list[list[str]] = []
+    for number in numbers:
+        head, last = re.fullmatch(r"(.*?)(\d+)", number).groups()
+        if runs and runs[-1][-1] == f"{head}{int(last) - 1:0{len(last)}d}":
+            runs[-1].append(number)
+        else:
+            runs.append([number])
+    return ", ".join(f"{run[0]}..{run[-1]}" if len(run) > 2 else ", ".join(run) for run in runs)
 
 
 
