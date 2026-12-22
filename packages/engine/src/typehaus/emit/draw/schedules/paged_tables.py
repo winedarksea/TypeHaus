@@ -236,8 +236,9 @@ class _Flow:
 
 
 def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
-             first: Area | None = None) -> list[list[Piece]]:
-    """Every page's pieces; ``first`` is the area on page one when it is not a table page.
+             first: Area | tuple[Area, ...] | None = None) -> list[list[Piece]]:
+    """Every page's pieces; ``first`` is the area on page one when it is not a table page, or
+    several to fill in turn (narrowed there to the width that gets the most onto page one).
 
     With ``first`` a page one that can hold nothing comes back empty, and the flow starts on
     the sheet after it.
@@ -248,12 +249,14 @@ def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
         if len(best) == 1:
             break
         tighter = _pages(blocks, size, first, squeeze)
-        if len(tighter) < len(best):
+        if len(tighter) < len(best) or (isinstance(first, tuple) and len(tighter) == len(best)
+                                        and len(tighter[0]) > len(best[0])):
             best = tighter
     return best
 
 
-def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float], first: Area | None,
+def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
+           first: Area | tuple[Area, ...] | None,
            squeeze: float) -> list[list[Piece]]:
     full = table_area(size)
     flow = _Flow(blocks, full.x1 - full.x0, squeeze)
@@ -261,7 +264,10 @@ def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float], first: Ar
     pages: list[list[Piece]] = []
     while at.block < end or (first is not None and not pages):
         area = first if first is not None and not pages else full
-        pieces, at = flow.level(at, end, area)
+        pieces: list[Piece] = []
+        for part in area if isinstance(area, tuple) else (area,):
+            got, at = flow.level(at, end, part)
+            pieces += got
         if not pieces and area is full:
             pieces, at = flow.force(at, area)
         pages.append(pieces)

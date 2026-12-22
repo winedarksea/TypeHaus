@@ -320,14 +320,14 @@ def test_footing_assembly_reaches_the_resolved_solid(catlin_plan, catlin_model):
 
 def test_the_sheet_note_no_longer_claims_every_footing_bears_42_below_grade(catlin_model):
     """The blanket claim was false on the garden side; the number was not."""
-    from typehaus.emit.draw.foundation_schedule import foundation_general_notes
+    from typehaus.emit.draw.foundation_marks import foundation_marks
+    from typehaus.emit.draw.foundation_notes import foundation_general_notes
 
     notes = " | ".join(foundation_general_notes(catlin_model))
-    assert "LOWEST ADJACENT FINISHED GRADE" in notes
-    assert "SL-SG-FLOOR" in notes
-    # 8" until the court dropped 7 1/4" on 2026-09-03. The note reads the model, so what
-    # this pins is that a real per-footing number reaches the sheet — not which number.
-    assert 'FT-B-S2 (15" COVER)' in notes
+    marks = foundation_marks(catlin_model)
+    assert "lowest adjacent finished grade" in notes
+    assert f"Below the floor of slab {marks.slab['SL-SG-FLOOR']}" in notes
+    assert f'{marks.footing["FT-B-S2"]} on bed B2 (15")' in notes
 
 
 def _frost_by_tag(model):

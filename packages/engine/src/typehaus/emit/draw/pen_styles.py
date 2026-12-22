@@ -44,8 +44,11 @@ _LAYER_STYLE = {
     "A-SITE-WALL": ("#333333", 0.6),
     "A-SITE-FOUND": ("#777777", 0.4),
     "A-SITE-ANNO": ("#204070", 0.6),
-    "S-FNDN": ("#555555", 1.2),
-    "S-FNDN-FTNG": ("#888888", 0.5),
+    "S-FNDN": ("#1a1a1a", 1.2),
+    "S-FNDN-FTNG": ("#444444", 0.5),
+    "S-FNDN-ANCH": ("#111111", 0.5),
+    "S-FNDN-BEYD": ("#808080", 0.5),   # work past a match line
+    "S-FNDN-MTCH": ("#1a1a1a", 1.6),
     "A-SLAB": ("#777777", 0.5),
     "S-COLS": ("#8a5a20", 0.9),
     "S-BEAM": ("#8a5a20", 0.9),
