@@ -40,8 +40,14 @@ def _facade_for_wall(wall: ResolvedWall, model: ResolvedModel) -> str:
 
 
 def wwr_summary(model: ResolvedModel) -> dict[str, object]:
-    """Overall + per-facade WWR — a pure summary for the EN-1 sheet (→ Phase 7)."""
-    per_facade = analyze_wwr(model)
+    """Overall + per-facade glazing ratio of the THERMAL ENVELOPE, for the G-004 sheet.
+
+    ``analyze_wwr`` measures every weather-skinned facade, an unheated garage's included, for
+    the south-overheating advisory; an energy ratio is over conditioned space alone.
+    """
+    from typehaus.checks.building_science.envelope_glazing import envelope_glazing
+
+    per_facade = envelope_glazing(model)
     total_wall = sum(item.gross_wall_area_m2 for item in per_facade)
     total_glazing = sum(item.glazing_area_m2 for item in per_facade)
     return {

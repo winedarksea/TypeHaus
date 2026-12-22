@@ -139,7 +139,11 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
         rows.append(PrescriptiveRow(slab.tag, row.role, row.required, row.provided,
                                     row.verdict))
 
+    # The house's own fenestration: a catalog type nobody placed is not on its envelope.
+    placed = {opening.type_ref for opening in model.openings}
     for window_type in plan.library.window_types:
+        if window_type.tag not in placed:
+            continue
         if window_type.u_factor is None:
             rows.append(PrescriptiveRow(window_type.tag, "window",
                                         f"U-{envelope.window_u_max:.2f}", "UNKNOWN (no U-factor)",
@@ -156,7 +160,7 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
     # of. An exterior OPAQUE leaf with nothing stated is left silent for R402.3.4's
     # side-hinged-door exemption; a GLAZED one is fenestration and owes a number.
     for door_type in plan.library.door_types:
-        if not door_type.exterior:
+        if not door_type.exterior or door_type.tag not in placed:
             continue
         if door_type.u_factor is None:
             if door_type.glazed:
