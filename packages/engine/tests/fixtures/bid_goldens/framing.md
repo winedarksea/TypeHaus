@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** 710fd62bba8e629a  
+**Model hash:** c43407395a4ad094  
 **Lines:** 275
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, the decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -629,6 +629,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 
 ## Appendix B — drawings
 
+- S-001
 - S-100
 - S-100.1
 - S-101.1
@@ -636,23 +637,32 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 - S-101.3
 - S-102.1
 - S-102.2
-- S-102.3
 - S-103.1
 - S-103.2
 - S-103.3
-- S-103.4
+- S-601
+- S-601.1
 - S-602
-- S-602.1
 - A-301
-- A-301.1
-- A-301.2
-- A-301.3
-- A-301.4
+- A-302
+- A-303
+- A-304
+- A-501
+- A-502
+- A-505
+- A-507
+- A-508
+- A-509
+- A-520
 - A-540
 - A-541
 - A-542
 - A-543
 - A-544
+- A-580
+- A-590
+- A-601
+- A-602
 
 ## Appendix C — owner allowances in this trade
 

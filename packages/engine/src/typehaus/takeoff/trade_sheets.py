@@ -41,7 +41,7 @@ TRADE_VIEWS: dict[str, tuple[str, ...]] = {
     "stairs": ("framing.*", "winder.*", "section.*", "schedule.stairs", "detail.guards"),
     "roofing": (_SPEC, "roof.plan", "elevation.*", AUTHORED_DETAILS, "detail.wall_roof*",
                 "detail.roof_ridge*"),
-    "gutters": ("roof.plan", "elevation.*"),
+    "gutters": ("roof.plan", "elevation.*", "drainage.*"),
     "siding": (_SPEC, "elevation.*", AUTHORED_DETAILS, "detail.wall_foundation*",
                "detail.opening_perimeter*", "detail.wall_roof*", "schedule.doors",
                "schedule.windows"),

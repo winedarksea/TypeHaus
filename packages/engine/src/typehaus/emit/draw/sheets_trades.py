@@ -50,7 +50,7 @@ from typehaus.emit.draw.view_index import SERIES_SHEETS
 from typehaus.emit.draw.view_titles import storey_view
 from typehaus.resolve.model import ResolvedModel
 
-_PLANS = {"plumbing": "plumbing plan", "drainage": "drainage plan", "hvac": "HVAC plan",
+_PLANS = {"plumbing": "plumbing plan", "drainage": "storm drainage plan", "hvac": "HVAC plan",
           "electrical": "electrical plan", "lighting": "lighting plan"}
 
 
