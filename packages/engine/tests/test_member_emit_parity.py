@@ -16,10 +16,9 @@ Parity is asserted on ``(host uid, child_key)`` — the host being the object wh
 list holds the stick, which is exactly what ``memberUid()`` addresses in the UI.
 
 It is deliberately NOT keyed on ``FramedMember.parent_uid``: a member's parent and its host are
-allowed to differ, and where they do it is on purpose. The wall->roof closure bands live in the
-ROOF's members list and carry the WALL's uid, so that picking one selects the wall it closes;
-the ridge beam is a roof member carrying its Beam's uid. Keying on ``parent_uid`` would report
-126 of those as unreachable and say nothing about the thing this test is for.
+allowed to differ, and where they do it is on purpose. The ridge
+beam is a roof member carrying its Beam's uid. Keying on ``parent_uid`` would report it as
+unreachable and say nothing about the thing this test is for.
 """
 
 from __future__ import annotations

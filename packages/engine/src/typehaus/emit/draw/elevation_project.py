@@ -374,8 +374,8 @@ _DEPTH_BUCKET_M = 0.3048
 
 
 def _base_uid(uid: str) -> str:
-    """The owning element's uid. Accessory geometry suffixes its parent (``…-00-back``)."""
-    return uid.split("-", 1)[0]
+    """The owning element's uid. Accessory geometry suffixes its parent (``…-00-back``, ``…::skin``)."""
+    return uid.split("::skin", 1)[0].split("-", 1)[0]
 
 
 def _element_near_depth(element: ElementGeometry, view: ElevationView) -> float:
@@ -420,6 +420,8 @@ def collect_candidates(model: ResolvedModel, view: ElevationView) -> list[Candid
         if near == float("inf"):
             continue  # an element with parts but no solids (a preview stub)
         base = _base_uid(element.uid)
+        if element.kind == "wall_skin":  # one outline with its wall: no seam at the plate
+            near = _element_near_depth(geometry.by_uid(base), view)
         bucket = round(near / _DEPTH_BUCKET_M)
         for part in element.parts:
             family = _family_of(element.kind, part.key, base in doors)

@@ -146,16 +146,18 @@ def test_the_garage_hides_the_north_wall_behind_it(catlin_model):
 
 
 def test_a_trussed_gable_hides_what_stands_behind_it(catlin_model):
-    """The garage's gable skin is a member of its roof (``roof_edge``), not of a wall."""
+    """The garage's gable skin draws as part of its own wall, no seam at the plate."""
     view = view_for("north")
     roof = next(r for r in catlin_model.roofs if r.tag == "RF-GARAGE")
-    face = [m for m in roof.members if m.category == "cladding"]
+    face = [s.member for s in catlin_model.wall_skin_extensions
+            if s.wall_tag == "W-G-N" and s.member.category == "cladding"]
     ridge = max(m.z1_m for m in face)
     middle = sum(p[0] for p in roof.footprint) / len(roof.footprint)
     spot = Point(view.u_of(middle, 0.0) + 0.3, ridge - 0.5)
     seen = [p for p in occlude(collect_candidates(catlin_model, view), view)
             if p.geometry.contains(spot)]
     assert [p.candidate.material_ref for p in seen] == [face[0].material]
+    assert seen[0].candidate.uid == catlin_model.wall("W-G-N").uid
 
 
 def test_interior_partitions_never_reach_the_sheet(catlin_model):

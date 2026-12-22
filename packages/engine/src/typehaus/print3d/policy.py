@@ -46,6 +46,8 @@ KIND_POLICY: dict[str, Treatment] = {
                      "window_well_drain_column", "window_well_cover", "window_well_ladder"), _X),
     # A downspout stands off the wall on brackets nobody models: printed, it floats.
     "downspout": _X,
+    # A wall's skin over a truss: flush with nothing printed behind it.
+    "wall_skin": _X,
     # Structure detail.
     **dict.fromkeys(("framing", "connector", "connector_embedded", "connector_hanger",
                      "panel_strap", "beam_cap", "rebar", "sill_plate", "sill_gasket",

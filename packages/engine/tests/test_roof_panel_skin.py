@@ -218,8 +218,9 @@ def test_eave_closures_are_scribed_below_the_roof_pan(catlin_model_ro):
     assembly = catlin_model_ro.plan.library.resolve_assembly(roof.assembly)
     base = sum(layer.thickness.meters for layer in above_structure_layers(assembly)
                if layer.name != 'roofing')
-    closures = [member for member in roof.members if member.category == 'furring'
-                and member.section_ring is not None]
+    closures = [skin.member for skin in catlin_model_ro.wall_skin_extensions
+                if skin.roof_tag == roof.tag and skin.member.category == 'furring'
+                and skin.member.section_ring is not None]
     assert closures
     for member in closures:
         solid = member_solid(member)

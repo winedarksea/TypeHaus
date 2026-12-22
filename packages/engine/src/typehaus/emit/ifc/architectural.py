@@ -170,7 +170,7 @@ def _emit_wall_types(f: Any, model: ResolvedModel,
 def _emit_wall(f: Any, body: Any, rw: ResolvedWall, storeys: dict[str, Any],
                project_uuid: Any, lod: str,
                wall_types: dict[tuple, tuple[Any, Any]],
-               openings: Any = (), *, is_external: bool = True) -> Any:
+               openings: Any = (), *, is_external: bool = True, skins: Any = ()) -> Any:
     guid = derive_guid(project_uuid, rw.uid)
     ifc_class = "IfcWall"
     wall = ll.create_entity(f, ifc_class, name=rw.tag)
@@ -213,6 +213,9 @@ def _emit_wall(f: Any, body: Any, rw: ResolvedWall, storeys: dict[str, Any],
     if lod == "framed" and rw.members:
         for m in sorted(rw.members, key=lambda x: x.child_key):
             children.append(_emit_framed_member(f, body, rw.tag, rw.uid, m, project_uuid))
+    if lod == "framed":  # the wall's own skin over a truss: coverings of this wall
+        children.extend(_emit_framed_member(f, body, rw.tag, rw.uid, skin.member, project_uuid)
+                        for skin in skins)
     if children:
         # One aggregation call, not two: ``IfcRelAggregates`` is a single relationship per
         # parent, and assigning twice replaces the first set rather than extending it.

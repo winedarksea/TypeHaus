@@ -15255,902 +15255,6 @@
       "node": "polyline",
       "points": [
         [
-          518.625,
-          88.0
-        ],
-        [
-          520.125,
-          88.0
-        ],
-        [
-          520.125,
-          91.5
-        ],
-        [
-          518.625,
-          91.5
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-000"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          518.625,
-          88.0
-        ],
-        [
-          520.125,
-          88.0
-        ],
-        [
-          520.125,
-          91.5
-        ],
-        [
-          518.625,
-          91.5
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          518.625,
-          97.10416666666667
-        ],
-        [
-          520.125,
-          97.10416666666667
-        ],
-        [
-          520.125,
-          100.79349060352978
-        ],
-        [
-          518.625,
-          100.79349060352978
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-000"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          518.625,
-          97.10416666666667
-        ],
-        [
-          520.125,
-          97.10416666666667
-        ],
-        [
-          520.125,
-          100.79349060352978
-        ],
-        [
-          518.625,
-          100.79349060352978
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          541.8750000000001,
-          88.0
-        ],
-        [
-          543.3750000000001,
-          88.0
-        ],
-        [
-          543.3750000000001,
-          91.5
-        ],
-        [
-          541.8750000000001,
-          91.5
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-001"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          541.8750000000001,
-          88.0
-        ],
-        [
-          543.3750000000001,
-          88.0
-        ],
-        [
-          543.3750000000001,
-          91.5
-        ],
-        [
-          541.8750000000001,
-          91.5
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          541.8750000000001,
-          97.10416666666667
-        ],
-        [
-          543.3750000000001,
-          97.10416666666667
-        ],
-        [
-          543.3750000000001,
-          100.79349060352978
-        ],
-        [
-          541.8750000000001,
-          100.79349060352978
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-001"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          541.8750000000001,
-          97.10416666666667
-        ],
-        [
-          543.3750000000001,
-          97.10416666666667
-        ],
-        [
-          543.3750000000001,
-          100.79349060352978
-        ],
-        [
-          541.8750000000001,
-          100.79349060352978
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          565.8750000000001,
-          88.0
-        ],
-        [
-          567.3750000000001,
-          88.0
-        ],
-        [
-          567.3750000000001,
-          91.5
-        ],
-        [
-          565.8750000000001,
-          91.5
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-002"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          565.8750000000001,
-          88.0
-        ],
-        [
-          567.3750000000001,
-          88.0
-        ],
-        [
-          567.3750000000001,
-          91.5
-        ],
-        [
-          565.8750000000001,
-          91.5
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          565.8750000000001,
-          97.10416666666667
-        ],
-        [
-          567.3750000000001,
-          97.10416666666667
-        ],
-        [
-          567.3750000000001,
-          100.79349060352978
-        ],
-        [
-          565.8750000000001,
-          100.79349060352978
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-002"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          565.8750000000001,
-          97.10416666666667
-        ],
-        [
-          567.3750000000001,
-          97.10416666666667
-        ],
-        [
-          567.3750000000001,
-          100.79349060352978
-        ],
-        [
-          565.8750000000001,
-          100.79349060352978
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          589.875,
-          88.0
-        ],
-        [
-          591.375,
-          88.0
-        ],
-        [
-          591.375,
-          91.5
-        ],
-        [
-          589.875,
-          91.5
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-003"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          589.875,
-          88.0
-        ],
-        [
-          591.375,
-          88.0
-        ],
-        [
-          591.375,
-          91.5
-        ],
-        [
-          589.875,
-          91.5
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          589.875,
-          97.10416666666667
-        ],
-        [
-          591.375,
-          97.10416666666667
-        ],
-        [
-          591.375,
-          100.79349060352978
-        ],
-        [
-          589.875,
-          100.79349060352978
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-003"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          589.875,
-          97.10416666666667
-        ],
-        [
-          591.375,
-          97.10416666666667
-        ],
-        [
-          591.375,
-          100.79349060352978
-        ],
-        [
-          589.875,
-          100.79349060352978
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          613.875,
-          88.0
-        ],
-        [
-          615.375,
-          88.0
-        ],
-        [
-          615.375,
-          91.5
-        ],
-        [
-          613.875,
-          91.5
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-004"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          613.875,
-          88.0
-        ],
-        [
-          615.375,
-          88.0
-        ],
-        [
-          615.375,
-          91.5
-        ],
-        [
-          613.875,
-          91.5
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          613.875,
-          97.10416666666667
-        ],
-        [
-          615.375,
-          97.10416666666667
-        ],
-        [
-          615.375,
-          100.79349060352978
-        ],
-        [
-          613.875,
-          100.79349060352978
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGRF01AAAA",
-      "tag": "truss-004"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          613.875,
-          97.10416666666667
-        ],
-        [
-          615.375,
-          97.10416666666667
-        ],
-        [
-          615.375,
-          100.79349060352978
-        ],
-        [
-          613.875,
-          100.79349060352978
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CGRF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          447.25000000000006,
-          88.0
-        ],
-        [
-          448.75000000000006,
-          88.0
-        ],
-        [
-          448.75000000000006,
-          91.5
-        ],
-        [
-          447.25000000000006,
-          91.5
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "YX2GDZJMBV",
-      "tag": "truss-000"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          447.25000000000006,
-          88.0
-        ],
-        [
-          448.75000000000006,
-          88.0
-        ],
-        [
-          448.75000000000006,
-          91.5
-        ],
-        [
-          447.25000000000006,
-          91.5
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "YX2GDZJMBV",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          447.25000000000006,
-          97.10416666666667
-        ],
-        [
-          448.75000000000006,
-          97.10416666666667
-        ],
-        [
-          448.75000000000006,
-          100.79349060352978
-        ],
-        [
-          447.25000000000006,
-          100.79349060352978
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "YX2GDZJMBV",
-      "tag": "truss-000"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          447.25000000000006,
-          97.10416666666667
-        ],
-        [
-          448.75000000000006,
-          97.10416666666667
-        ],
-        [
-          448.75000000000006,
-          100.79349060352978
-        ],
-        [
-          447.25000000000006,
-          100.79349060352978
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "YX2GDZJMBV",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          471.25000000000006,
-          88.0
-        ],
-        [
-          472.75000000000006,
-          88.0
-        ],
-        [
-          472.75000000000006,
-          91.5
-        ],
-        [
-          471.25000000000006,
-          91.5
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "YX2GDZJMBV",
-      "tag": "truss-001"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          471.25000000000006,
-          88.0
-        ],
-        [
-          472.75000000000006,
-          88.0
-        ],
-        [
-          472.75000000000006,
-          91.5
-        ],
-        [
-          471.25000000000006,
-          91.5
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "YX2GDZJMBV",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          471.25000000000006,
-          97.10416666666667
-        ],
-        [
-          472.75000000000006,
-          97.10416666666667
-        ],
-        [
-          472.75000000000006,
-          100.79349060352978
-        ],
-        [
-          471.25000000000006,
-          100.79349060352978
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "YX2GDZJMBV",
-      "tag": "truss-001"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          471.25000000000006,
-          97.10416666666667
-        ],
-        [
-          472.75000000000006,
-          97.10416666666667
-        ],
-        [
-          472.75000000000006,
-          100.79349060352978
-        ],
-        [
-          471.25000000000006,
-          100.79349060352978
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "YX2GDZJMBV",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          495.25000000000006,
-          88.0
-        ],
-        [
-          496.75000000000006,
-          88.0
-        ],
-        [
-          496.75000000000006,
-          91.5
-        ],
-        [
-          495.25000000000006,
-          91.5
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "YX2GDZJMBV",
-      "tag": "truss-002"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          495.25000000000006,
-          88.0
-        ],
-        [
-          496.75000000000006,
-          88.0
-        ],
-        [
-          496.75000000000006,
-          91.5
-        ],
-        [
-          495.25000000000006,
-          91.5
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "YX2GDZJMBV",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          495.25000000000006,
-          97.10416666666667
-        ],
-        [
-          496.75000000000006,
-          97.10416666666667
-        ],
-        [
-          496.75000000000006,
-          100.79349060352978
-        ],
-        [
-          495.25000000000006,
-          100.79349060352978
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "YX2GDZJMBV",
-      "tag": "truss-002"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          495.25000000000006,
-          97.10416666666667
-        ],
-        [
-          496.75000000000006,
-          97.10416666666667
-        ],
-        [
-          496.75000000000006,
-          100.79349060352978
-        ],
-        [
-          495.25000000000006,
-          100.79349060352978
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "YX2GDZJMBV",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
           518.6250098425197,
           88.0
         ],
@@ -16171,7 +15275,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "YX2GDZJMBV",
+      "uid": "CGW101AAAA",
       "tag": "W-G-S-closure-0-sheathing"
     },
     {
@@ -16227,7 +15331,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "YX2GDZJMBV",
+      "uid": "CGW101AAAA",
       "tag": "W-G-S-closure-0-cladding"
     },
     {
@@ -16258,6 +15362,902 @@
       "uid": null,
       "material": "corrugated-panel-24",
       "fill": "#2f2f2f"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          518.625,
+          88.0
+        ],
+        [
+          520.125,
+          88.0
+        ],
+        [
+          520.125,
+          91.5
+        ],
+        [
+          518.625,
+          91.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-000"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          518.625,
+          88.0
+        ],
+        [
+          520.125,
+          88.0
+        ],
+        [
+          520.125,
+          91.5
+        ],
+        [
+          518.625,
+          91.5
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          518.625,
+          97.10416666666667
+        ],
+        [
+          520.125,
+          97.10416666666667
+        ],
+        [
+          520.125,
+          100.79349060352978
+        ],
+        [
+          518.625,
+          100.79349060352978
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-000"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          518.625,
+          97.10416666666667
+        ],
+        [
+          520.125,
+          97.10416666666667
+        ],
+        [
+          520.125,
+          100.79349060352978
+        ],
+        [
+          518.625,
+          100.79349060352978
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          541.8750000000001,
+          88.0
+        ],
+        [
+          543.3750000000001,
+          88.0
+        ],
+        [
+          543.3750000000001,
+          91.5
+        ],
+        [
+          541.8750000000001,
+          91.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-001"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          541.8750000000001,
+          88.0
+        ],
+        [
+          543.3750000000001,
+          88.0
+        ],
+        [
+          543.3750000000001,
+          91.5
+        ],
+        [
+          541.8750000000001,
+          91.5
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          541.8750000000001,
+          97.10416666666667
+        ],
+        [
+          543.3750000000001,
+          97.10416666666667
+        ],
+        [
+          543.3750000000001,
+          100.79349060352978
+        ],
+        [
+          541.8750000000001,
+          100.79349060352978
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-001"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          541.8750000000001,
+          97.10416666666667
+        ],
+        [
+          543.3750000000001,
+          97.10416666666667
+        ],
+        [
+          543.3750000000001,
+          100.79349060352978
+        ],
+        [
+          541.8750000000001,
+          100.79349060352978
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          565.8750000000001,
+          88.0
+        ],
+        [
+          567.3750000000001,
+          88.0
+        ],
+        [
+          567.3750000000001,
+          91.5
+        ],
+        [
+          565.8750000000001,
+          91.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-002"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          565.8750000000001,
+          88.0
+        ],
+        [
+          567.3750000000001,
+          88.0
+        ],
+        [
+          567.3750000000001,
+          91.5
+        ],
+        [
+          565.8750000000001,
+          91.5
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          565.8750000000001,
+          97.10416666666667
+        ],
+        [
+          567.3750000000001,
+          97.10416666666667
+        ],
+        [
+          567.3750000000001,
+          100.79349060352978
+        ],
+        [
+          565.8750000000001,
+          100.79349060352978
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-002"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          565.8750000000001,
+          97.10416666666667
+        ],
+        [
+          567.3750000000001,
+          97.10416666666667
+        ],
+        [
+          567.3750000000001,
+          100.79349060352978
+        ],
+        [
+          565.8750000000001,
+          100.79349060352978
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          589.875,
+          88.0
+        ],
+        [
+          591.375,
+          88.0
+        ],
+        [
+          591.375,
+          91.5
+        ],
+        [
+          589.875,
+          91.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-003"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          589.875,
+          88.0
+        ],
+        [
+          591.375,
+          88.0
+        ],
+        [
+          591.375,
+          91.5
+        ],
+        [
+          589.875,
+          91.5
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          589.875,
+          97.10416666666667
+        ],
+        [
+          591.375,
+          97.10416666666667
+        ],
+        [
+          591.375,
+          100.79349060352978
+        ],
+        [
+          589.875,
+          100.79349060352978
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-003"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          589.875,
+          97.10416666666667
+        ],
+        [
+          591.375,
+          97.10416666666667
+        ],
+        [
+          591.375,
+          100.79349060352978
+        ],
+        [
+          589.875,
+          100.79349060352978
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          613.875,
+          88.0
+        ],
+        [
+          615.375,
+          88.0
+        ],
+        [
+          615.375,
+          91.5
+        ],
+        [
+          613.875,
+          91.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-004"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          613.875,
+          88.0
+        ],
+        [
+          615.375,
+          88.0
+        ],
+        [
+          615.375,
+          91.5
+        ],
+        [
+          613.875,
+          91.5
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          613.875,
+          97.10416666666667
+        ],
+        [
+          615.375,
+          97.10416666666667
+        ],
+        [
+          615.375,
+          100.79349060352978
+        ],
+        [
+          613.875,
+          100.79349060352978
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CGRF01AAAA",
+      "tag": "truss-004"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          613.875,
+          97.10416666666667
+        ],
+        [
+          615.375,
+          97.10416666666667
+        ],
+        [
+          615.375,
+          100.79349060352978
+        ],
+        [
+          613.875,
+          100.79349060352978
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CGRF01AAAA",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          447.25000000000006,
+          88.0
+        ],
+        [
+          448.75000000000006,
+          88.0
+        ],
+        [
+          448.75000000000006,
+          91.5
+        ],
+        [
+          447.25000000000006,
+          91.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "YX2GDZJMBV",
+      "tag": "truss-000"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          447.25000000000006,
+          88.0
+        ],
+        [
+          448.75000000000006,
+          88.0
+        ],
+        [
+          448.75000000000006,
+          91.5
+        ],
+        [
+          447.25000000000006,
+          91.5
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "YX2GDZJMBV",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          447.25000000000006,
+          97.10416666666667
+        ],
+        [
+          448.75000000000006,
+          97.10416666666667
+        ],
+        [
+          448.75000000000006,
+          100.79349060352978
+        ],
+        [
+          447.25000000000006,
+          100.79349060352978
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "YX2GDZJMBV",
+      "tag": "truss-000"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          447.25000000000006,
+          97.10416666666667
+        ],
+        [
+          448.75000000000006,
+          97.10416666666667
+        ],
+        [
+          448.75000000000006,
+          100.79349060352978
+        ],
+        [
+          447.25000000000006,
+          100.79349060352978
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "YX2GDZJMBV",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          471.25000000000006,
+          88.0
+        ],
+        [
+          472.75000000000006,
+          88.0
+        ],
+        [
+          472.75000000000006,
+          91.5
+        ],
+        [
+          471.25000000000006,
+          91.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "YX2GDZJMBV",
+      "tag": "truss-001"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          471.25000000000006,
+          88.0
+        ],
+        [
+          472.75000000000006,
+          88.0
+        ],
+        [
+          472.75000000000006,
+          91.5
+        ],
+        [
+          471.25000000000006,
+          91.5
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "YX2GDZJMBV",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          471.25000000000006,
+          97.10416666666667
+        ],
+        [
+          472.75000000000006,
+          97.10416666666667
+        ],
+        [
+          472.75000000000006,
+          100.79349060352978
+        ],
+        [
+          471.25000000000006,
+          100.79349060352978
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "YX2GDZJMBV",
+      "tag": "truss-001"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          471.25000000000006,
+          97.10416666666667
+        ],
+        [
+          472.75000000000006,
+          97.10416666666667
+        ],
+        [
+          472.75000000000006,
+          100.79349060352978
+        ],
+        [
+          471.25000000000006,
+          100.79349060352978
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "YX2GDZJMBV",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          495.25000000000006,
+          88.0
+        ],
+        [
+          496.75000000000006,
+          88.0
+        ],
+        [
+          496.75000000000006,
+          91.5
+        ],
+        [
+          495.25000000000006,
+          91.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "YX2GDZJMBV",
+      "tag": "truss-002"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          495.25000000000006,
+          88.0
+        ],
+        [
+          496.75000000000006,
+          88.0
+        ],
+        [
+          496.75000000000006,
+          91.5
+        ],
+        [
+          495.25000000000006,
+          91.5
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "YX2GDZJMBV",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          495.25000000000006,
+          97.10416666666667
+        ],
+        [
+          496.75000000000006,
+          97.10416666666667
+        ],
+        [
+          496.75000000000006,
+          100.79349060352978
+        ],
+        [
+          495.25000000000006,
+          100.79349060352978
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "YX2GDZJMBV",
+      "tag": "truss-002"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          495.25000000000006,
+          97.10416666666667
+        ],
+        [
+          496.75000000000006,
+          97.10416666666667
+        ],
+        [
+          496.75000000000006,
+          100.79349060352978
+        ],
+        [
+          495.25000000000006,
+          100.79349060352978
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "YX2GDZJMBV",
+      "material": "spf"
     },
     {
       "space": "model",

@@ -13653,6 +13653,63 @@
       "node": "polyline",
       "points": [
         [
+          -6.75,
+          315.5266536164051
+        ],
+        [
+          -6.000000000000001,
+          315.5266536164051
+        ],
+        [
+          -6.000000000000001,
+          316.2240273168878
+        ],
+        [
+          -6.75,
+          316.2240273168878
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CAW102AAAA",
+      "tag": "W-A-S2-closure-0-cladding"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -6.75,
+          315.5266536164051
+        ],
+        [
+          -6.000000000000001,
+          315.5266536164051
+        ],
+        [
+          -6.000000000000001,
+          316.2240273168878
+        ],
+        [
+          -6.75,
+          316.2240273168878
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "board-batten-24",
+      "fill": "#2f2f2f"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           0.0,
           308.1644257409507
         ],
@@ -14271,63 +14328,6 @@
       "closed": false,
       "uid": "CARF01AAAA",
       "tag": "rafter-x00/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -6.75,
-          315.5266536164051
-        ],
-        [
-          -6.000000000000001,
-          315.5266536164051
-        ],
-        [
-          -6.000000000000001,
-          316.2240273168878
-        ],
-        [
-          -6.75,
-          316.2240273168878
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CARF01AAAA",
-      "tag": "W-A-S2-closure-0-cladding"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          -6.75,
-          315.5266536164051
-        ],
-        [
-          -6.000000000000001,
-          315.5266536164051
-        ],
-        [
-          -6.000000000000001,
-          316.2240273168878
-        ],
-        [
-          -6.75,
-          316.2240273168878
-        ]
-      ],
-      "pattern": "metal",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "board-batten-24",
-      "fill": "#2f2f2f"
     },
     {
       "space": "model",

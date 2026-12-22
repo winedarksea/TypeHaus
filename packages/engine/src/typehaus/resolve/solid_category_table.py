@@ -279,6 +279,8 @@ ROWS: tuple[C, ...] = (
     _trim("connector_hanger", "framing", ifc=_FOOTING, elevation=None, finish=None),
     # Geometry-IR kinds that are not ResolvedSolid categories.
     C("wall", elevation_family="body", non_solid=True, collision=_HARD),
+    # A wall's skin above its plate (resolve/model_wall_skin.py): drawn as its wall.
+    C("wall_skin", elevation_family="body", non_solid=True),
     C("floor", elevation_family="body", finish_group="element", non_solid=True,
       supports_on_top=True, collision=_HARD),
     C("roof", elevation_family="roof", finish_group="element", non_solid=True),

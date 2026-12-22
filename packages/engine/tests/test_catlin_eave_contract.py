@@ -21,11 +21,10 @@ import pytest
 
 from typehaus.emit.draw.details import build_detail, derive_detail_slices
 from typehaus.emit.draw.scene import Polyline
-from typehaus.emit.gltf.emitter import _members_by_owner
-from typehaus.emit.gltf.members import owned_elsewhere
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_ir import GBox, GSweep
 from typehaus.resolve.geometry_members import member_solid
+from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.resolve.roof_edge_geometry import (
     continuous_skin_cladding,
     mating_faces,
@@ -140,8 +139,7 @@ def test_the_wall_ci_stops_at_its_own_mating_face(eave):
     continuous = continuous_skin_cladding(eave.model, eave.roof, (eave.wall,))
     slope = math.hypot(1.0, roof_slope(eave.roof))
 
-    closures = [m for m in eave.roof.members
-                if m.child_key.startswith(f"{eave.wall.tag}-closure-")]
+    closures = [skin.member for skin in skin_of(eave.model, eave.wall)]
     assert closures, "the wall's skin has no closure band at this eave"
     ci = [m for m in closures if m.category == "insulation"]
     assert ci, "the wall's continuous insulation is not carried up"
@@ -203,34 +201,27 @@ def test_the_roof_footprint_laps_the_wall_cladding_and_does_not_collapse_to_the_
     assert max(ys) == pytest.approx(438.75, abs=1e-3)
 
 
-def test_a_closure_band_belongs_to_its_wall_not_to_the_roof(eave):
-    """Ownership, and the visibility toggle that follows it.
+def test_the_skin_above_the_plate_belongs_to_its_wall(eave):
+    """The roof says how high each layer climbs; the skin is the wall's (decision #183).
 
-    The roof *resolves* the closure bands — only the roof planes say how high each layer
-    climbs — but every one of them is a wall's own layer stack carried past the top plate, and
-    ``parent_uid`` has always said so. Both exporters used to file a roof member by its
-    container instead, which put the attic gables' raking cladding bands (W-A-N1, W-A-N2, the
-    full rake, not a 12" eave strip) behind the roof toggle and made them select as the roof.
-    So: no closure band claims the roof, and the .glb hands every one of them to the wall's
-    own node (``test_emitter_band_parity`` counts the colours that adds).
+    No stick list carries it, or the takeoff bills cladding by the foot again.
 
     W-S-N1B and W-S-N3B are gable segments the attic gable stands over (``skin_stand_ins``):
     a band of their own would duplicate that gable's skin, face for face.
     """
-    walls = {wall.uid: wall.tag for wall in eave.model.walls}
-    closures = [(roof, m) for roof in eave.model.roofs for m in roof.members
+    skins = eave.model.wall_skin_extensions
+    assert sum(len(skin_of(eave.model, wall)) for wall in eave.model.walls) == len(skins) > 0
+    assert not [m.child_key for m in eave.model.all_members()
                 if m.connection == "roof:wall-top-closure"]
-    assert closures, "the reference house's walls all close to a roof"
-    orphans = [m.child_key for _roof, m in closures if m.parent_uid not in walls]
-    assert orphans == [], "a closure band's parent is the wall whose skin it continues"
-    kept = [m.child_key for roof, m in closures if not owned_elsewhere(m, roof.uid)]
-    assert kept == [], "the roof draws only the skin it owns; the bands go out with the walls"
-
-    by_owner = _members_by_owner(eave.model, set(walls))
-    assert sum(len(members) for members in by_owner.values()) == len(closures)
-    owners = {walls[uid] for uid in by_owner}
+    owners = {skin.wall_tag for skin in skins}
     assert owners >= {"W-A-N1", "W-A-N2"}, "the raking gable bands are the case this exists for"
     assert not owners & {"W-S-N1B", "W-S-N3B"}, "the gable above already carries that skin"
+
+
+def test_a_wall_on_one_roofs_edge_goes_to_the_roof_it_stands_inside(eave):
+    """W-G-S lies on the canopy's edge and 7/8" inside the garage's; both cover all of it."""
+    assert {s.roof_tag for s in eave.model.wall_skin_extensions
+            if s.wall_tag == "W-G-S"} == {"RF-GARAGE"}
 
 
 def _solid_vertices(solid):
@@ -247,9 +238,8 @@ def test_no_closure_band_rises_above_its_own_roof_face(eave):
     mating = mating_faces(above_structure_layers(assembly))
     factor = math.hypot(1.0, roof_slope(eave.roof))
     checked = 0
-    for member in eave.roof.members:
-        if member.connection != "roof:wall-top-closure":
-            continue
+    for member in (s.member for s in eave.model.wall_skin_extensions
+                   if s.roof_tag == eave.roof.tag):
         limit = max(mating.for_layer(member.category),
                     mating.for_layer(member.category, True)) * factor
         top = max(z - roof_height_at(eave.roof, (x, y))

@@ -1494,6 +1494,289 @@
       "node": "polyline",
       "points": [
         [
+          0.0,
+          240.75
+        ],
+        [
+          0.5,
+          240.75
+        ],
+        [
+          0.5,
+          255.776653616405
+        ],
+        [
+          0.0,
+          255.52665361640504
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CSW113AAAA",
+      "tag": "W-S-W4-closure-0-sheathing"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          240.75
+        ],
+        [
+          0.5,
+          240.75
+        ],
+        [
+          0.5,
+          255.776653616405
+        ],
+        [
+          0.0,
+          255.52665361640504
+        ]
+      ],
+      "pattern": "osb",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CSW113AAAA",
+      "material": "cdx-plywood",
+      "fill": "#c9a86a"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -4.000000000000001,
+          240.75
+        ],
+        [
+          -5.463695987328526e-16,
+          240.75
+        ],
+        [
+          -5.463695987328526e-16,
+          255.52665361640504
+        ],
+        [
+          -4.000000000000001,
+          253.52665361640504
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CSW113AAAA",
+      "tag": "W-S-W4-closure-0-spray-foam"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.000000000000001,
+          240.75
+        ],
+        [
+          -5.463695987328526e-16,
+          240.75
+        ],
+        [
+          -5.463695987328526e-16,
+          255.52665361640504
+        ],
+        [
+          -4.000000000000001,
+          253.52665361640504
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CSW113AAAA",
+      "material": "closed-cell-spray-foam",
+      "fill": "#e8d9b5"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -4.500000000000001,
+          240.75
+        ],
+        [
+          -4.000000000000001,
+          240.75
+        ],
+        [
+          -4.000000000000001,
+          253.52665361640504
+        ],
+        [
+          -4.500000000000001,
+          253.27665361640504
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CSW113AAAA",
+      "tag": "W-S-W4-closure-0-vent-gap"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.500000000000001,
+          240.75
+        ],
+        [
+          -4.000000000000001,
+          240.75
+        ],
+        [
+          -4.000000000000001,
+          253.52665361640504
+        ],
+        [
+          -4.500000000000001,
+          253.27665361640504
+        ]
+      ],
+      "pattern": "membrane",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CSW113AAAA",
+      "material": "air-barrier"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -5.999999999999999,
+          249.25000000000003
+        ],
+        [
+          -4.5,
+          249.25000000000003
+        ],
+        [
+          -4.5,
+          253.27665361640504
+        ],
+        [
+          -5.999999999999999,
+          252.52665361640504
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CSW113AAAA",
+      "tag": "W-S-W4-closure-0-outer-girt"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -5.999999999999999,
+          249.25000000000003
+        ],
+        [
+          -4.5,
+          249.25000000000003
+        ],
+        [
+          -4.5,
+          253.27665361640504
+        ],
+        [
+          -5.999999999999999,
+          252.52665361640504
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CSW113AAAA",
+      "material": "kdat"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -7.249999999999999,
+          240.75
+        ],
+        [
+          -5.999999999999999,
+          240.75
+        ],
+        [
+          -5.999999999999999,
+          253.15554773507685
+        ],
+        [
+          -7.249999999999999,
+          252.53054773507682
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CSW113AAAA",
+      "tag": "W-S-W4-closure-0-cladding"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -7.249999999999999,
+          240.75
+        ],
+        [
+          -5.999999999999999,
+          240.75
+        ],
+        [
+          -5.999999999999999,
+          253.15554773507685
+        ],
+        [
+          -7.249999999999999,
+          252.53054773507682
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "CSW113AAAA",
+      "material": "pbr-panel-24",
+      "fill": "#2f2f2f"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           0.5,
           243.75000000000003
         ],
@@ -1544,289 +1827,6 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": null
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          0.0,
-          240.75
-        ],
-        [
-          0.5,
-          240.75
-        ],
-        [
-          0.5,
-          255.776653616405
-        ],
-        [
-          0.0,
-          255.52665361640504
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CARF01AAAA",
-      "tag": "W-S-W4-closure-0-sheathing"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          0.0,
-          240.75
-        ],
-        [
-          0.5,
-          240.75
-        ],
-        [
-          0.5,
-          255.776653616405
-        ],
-        [
-          0.0,
-          255.52665361640504
-        ]
-      ],
-      "pattern": "osb",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
-      "material": "cdx-plywood",
-      "fill": "#c9a86a"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -4.000000000000001,
-          240.75
-        ],
-        [
-          -5.463695987328526e-16,
-          240.75
-        ],
-        [
-          -5.463695987328526e-16,
-          255.52665361640504
-        ],
-        [
-          -4.000000000000001,
-          253.52665361640504
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CARF01AAAA",
-      "tag": "W-S-W4-closure-0-spray-foam"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          -4.000000000000001,
-          240.75
-        ],
-        [
-          -5.463695987328526e-16,
-          240.75
-        ],
-        [
-          -5.463695987328526e-16,
-          255.52665361640504
-        ],
-        [
-          -4.000000000000001,
-          253.52665361640504
-        ]
-      ],
-      "pattern": "batt",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
-      "material": "closed-cell-spray-foam",
-      "fill": "#e8d9b5"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -4.500000000000001,
-          240.75
-        ],
-        [
-          -4.000000000000001,
-          240.75
-        ],
-        [
-          -4.000000000000001,
-          253.52665361640504
-        ],
-        [
-          -4.500000000000001,
-          253.27665361640504
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CARF01AAAA",
-      "tag": "W-S-W4-closure-0-vent-gap"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          -4.500000000000001,
-          240.75
-        ],
-        [
-          -4.000000000000001,
-          240.75
-        ],
-        [
-          -4.000000000000001,
-          253.52665361640504
-        ],
-        [
-          -4.500000000000001,
-          253.27665361640504
-        ]
-      ],
-      "pattern": "membrane",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
-      "material": "air-barrier"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -5.999999999999999,
-          249.25000000000003
-        ],
-        [
-          -4.5,
-          249.25000000000003
-        ],
-        [
-          -4.5,
-          253.27665361640504
-        ],
-        [
-          -5.999999999999999,
-          252.52665361640504
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CARF01AAAA",
-      "tag": "W-S-W4-closure-0-outer-girt"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          -5.999999999999999,
-          249.25000000000003
-        ],
-        [
-          -4.5,
-          249.25000000000003
-        ],
-        [
-          -4.5,
-          253.27665361640504
-        ],
-        [
-          -5.999999999999999,
-          252.52665361640504
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
-      "material": "kdat"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -7.249999999999999,
-          240.75
-        ],
-        [
-          -5.999999999999999,
-          240.75
-        ],
-        [
-          -5.999999999999999,
-          253.15554773507685
-        ],
-        [
-          -7.249999999999999,
-          252.53054773507682
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CARF01AAAA",
-      "tag": "W-S-W4-closure-0-cladding"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          -7.249999999999999,
-          240.75
-        ],
-        [
-          -5.999999999999999,
-          240.75
-        ],
-        [
-          -5.999999999999999,
-          253.15554773507685
-        ],
-        [
-          -7.249999999999999,
-          252.53054773507682
-        ]
-      ],
-      "pattern": "metal",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
-      "material": "pbr-panel-24",
-      "fill": "#2f2f2f"
     },
     {
       "space": "model",

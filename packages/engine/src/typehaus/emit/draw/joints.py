@@ -29,6 +29,7 @@ from typehaus.model.patterns import matches
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals, slice_part
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof, ResolvedWall
+from typehaus.resolve.model_wall_skin import wall_skin_uid
 from typehaus.resolve.roof_geometry import roof_height_at
 
 
@@ -116,7 +117,7 @@ def _spray_foam_wedge(plan: JointPlan, model, wall: ResolvedWall, roof: Resolved
     between the two. That is the mismatch, and it is a consequence of the resolver's own
     geometry rather than of a convention.
     """
-    bands = _closure_band_tops(model, roof, wall,
+    bands = _closure_band_tops(model, wall,
                                CutPlane(axis=direction, station_m=station), "insulation")
     foam_plane = _roof_foam_underside(model, roof, direction, station)
     if not bands or foam_plane is None:
@@ -176,26 +177,20 @@ def _roof_foam_underside(model, roof: ResolvedRoof, direction: str, station: flo
     return at
 
 
-def _closure_band_tops(model, roof: ResolvedRoof, wall: ResolvedWall, plane: CutPlane,
-                       role: str) -> list[tuple[float, float, float]]:
+def _closure_band_tops(model, wall: ResolvedWall, plane: CutPlane, role: str
+                       ) -> list[tuple[float, float, float]]:
     """``(u0, u1, z_top)`` per closure band carrying this wall layer up to its roof face.
 
-    ``roof_edge._closure_members`` emits one per skin layer at that layer's own plan offset,
-    so the band's sliced top *is* the elevation the wall's insulation actually reaches. The
-    bands hang off the **roof** (they are emitted during the roof-edge stage) while naming
-    the wall they continue, which is why the lookup goes through the roof's framing element
-    and matches on the wall's tag.
+    One per skin layer at that layer's own plan offset, on the wall's own ``::skin`` element,
+    so the band's sliced top *is* the elevation the wall's insulation reaches.
     """
-    element = model.geometry.by_uid(f"{roof.uid}::framing")
+    element = model.geometry.by_uid(wall_skin_uid(wall))
     if element is None:
         return []
-    prefix = f"{wall.tag}-closure-"
     bands: list[tuple[float, float, float]] = []
     for part in element.parts:
         catalog = part.catalog
         if catalog is None or catalog.role != role:
-            continue
-        if not (catalog.name or "").startswith(prefix):
             continue
         for profile in slice_part(part, plane):
             us = [u for (u, _z) in profile.outline]

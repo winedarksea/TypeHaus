@@ -89,6 +89,7 @@ from typehaus.emit.trades import (
 )
 from typehaus.model.enums import Service
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_wall_skin import skin_of
 
 #: ``emit_ifc`` is the whole public surface; the private names are re-exported because the
 #: IFC tests read the system/accessory tables through this module's historical import path.
@@ -167,6 +168,7 @@ def emit_ifc(model: ResolvedModel, out_path: Path, lod: str = "framed",
         wall_entities[rw.tag] = _emit_wall(
             f, body, rw, storeys, project_uuid, lod, wall_types,
             openings_by_wall.get(rw.tag, ()), is_external=is_external_wall(model, rw),
+            skins=skin_of(model, rw),
         )
 
     opening_types = _emit_opening_types(f, model, project_uuid)

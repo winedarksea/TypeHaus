@@ -211,7 +211,8 @@ def _occupants(model: Any, wall: ResolvedWall,
             if len(layer.polygon) >= 3 and not layer.coating and near(layer.polygon):
                 yield (Polygon(layer.polygon), *layer.band(other))
     own = {id(member) for member in wall.members}
-    for member in model.all_members():
+    skins = (ext.member for ext in model.wall_skin_extensions)
+    for member in (*model.all_members(), *skins):
         if id(member) in own or not near((member.p0, member.p1), 0.15):
             continue
         ring, z0, z1 = member_footprint(member)

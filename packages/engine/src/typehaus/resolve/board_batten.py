@@ -347,47 +347,46 @@ def resolve_profiled_metal_surfaces(model) -> None:
                 layer = replace(layer, surface_mesh=mesh)
             layers.append(layer)
         model.walls[i] = replace(wall, layers=tuple(layers))
-    for i, roof in enumerate(model.roofs):
-        members = []
-        for member in roof.members:
-            wall = walls.get(member.parent_uid)
-            profile = profile_for(member.material)
-            if wall and member.category == "cladding" and profile is not None:
-                box = member_box(member)
-                if box is None:
-                    raise ValueError(f"{member.child_key}: invalid cladding closure")
-                polygon = [(x, y) for x, y, _ in box.corners_bottom]
-                dx, dy = member.p1[0] - member.p0[0], member.p1[1] - member.p0[1]
-                length2 = dx * dx + dy * dy
+    roofs = {roof.tag: roof for roof in model.roofs}
+    for i, ext in enumerate(model.wall_skin_extensions):
+        member, roof = ext.member, roofs[ext.roof_tag]
+        wall = walls.get(ext.wall_uid)
+        profile = profile_for(member.material)
+        if wall and ext.function == "cladding" and profile is not None:
+            box = member_box(member)
+            if box is None:
+                raise ValueError(f"{member.child_key}: invalid cladding closure")
+            polygon = [(x, y) for x, y, _ in box.corners_bottom]
+            dx, dy = member.p1[0] - member.p0[0], member.p1[1] - member.p0[1]
+            length2 = dx * dx + dy * dy
 
-                def height(x, y, start, end, member=member, dx=dx, dy=dy, length2=length2):
-                    t = ((x - member.p0[0]) * dx + (y - member.p0[1]) * dy) / length2
-                    return start + t * ((start if end is None else end) - start)
+            def height(x, y, start, end, member=member, dx=dx, dy=dy, length2=length2):
+                t = ((x - member.p0[0]) * dx + (y - member.p0[1]) * dy) / length2
+                return start + t * ((start if end is None else end) - start)
 
-                def upper_height(x, y, h=height, m=member, roof=roof):
-                    if m.section_ring:
-                        return (roof_plane_z(roof, roof_slope_coordinate(roof, (x, y)))
-                                + m.z1_m - roof_plane_z(roof, roof_slope_coordinate(roof, m.p0)))
-                    return h(x, y, m.z1_m, m.z1_end_m)
+            def upper_height(x, y, h=height, m=member, roof=roof):
+                if m.section_ring:
+                    return (roof_plane_z(roof, roof_slope_coordinate(roof, (x, y)))
+                            + m.z1_m - roof_plane_z(roof, roof_slope_coordinate(roof, m.p0)))
+                return h(x, y, m.z1_m, m.z1_end_m)
 
-                top_bound = max(p[2] for p in box.corners_top)
-                if member.section_ring:
-                    top_bound = max(top_bound, member.z0_m + max(z for _, z in member.section_ring))
-                closure_layer = next(layer for layer in wall.layers
-                                     if layer.material_ref == member.material
-                                     and layer.function == "cladding")
-                segments = joint_segments(wall, closure_layer, profile,
-                                          min(p[2] for p in box.corners_bottom), top_bound)
-                mesh = _join_meshes([profile_mesh(
-                    wall, polygon, bottom, top, lines.get(wall.tag, wall.axis),
-                    lower_at=lambda x, y, h=height, m=member: h(x, y, m.z0_m, m.z0_end_m),
-                    upper_at=(upper_height, *_deck_cut_at(model, roof, member)),
-                    profile=profile,
-                    support_clearance_m=support_clearances[wall.uid, member.material],
-                ) for bottom, top in segments])
-                member = replace(member, surface_mesh=mesh)
-            members.append(member)
-        model.roofs[i] = replace(roof, members=tuple(members))
+            top_bound = max(p[2] for p in box.corners_top)
+            if member.section_ring:
+                top_bound = max(top_bound, member.z0_m + max(z for _, z in member.section_ring))
+            closure_layer = next(layer for layer in wall.layers
+                                 if layer.material_ref == member.material
+                                 and layer.function == "cladding")
+            segments = joint_segments(wall, closure_layer, profile,
+                                      min(p[2] for p in box.corners_bottom), top_bound)
+            mesh = _join_meshes([profile_mesh(
+                wall, polygon, bottom, top, lines.get(wall.tag, wall.axis),
+                lower_at=lambda x, y, h=height, m=member: h(x, y, m.z0_m, m.z0_end_m),
+                upper_at=(upper_height, *_deck_cut_at(model, roof, member)),
+                profile=profile,
+                support_clearance_m=support_clearances[wall.uid, member.material],
+            ) for bottom, top in segments])
+            model.wall_skin_extensions[i] = replace(
+                ext, member=replace(member, surface_mesh=mesh))
 
 
 def _deck_cut_at(model, roof, member) -> tuple:

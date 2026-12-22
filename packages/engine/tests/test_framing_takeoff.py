@@ -489,6 +489,9 @@ _BOM_COVERAGE: dict[str, tuple[str, ...]] = {
     "fireblocks": ("sheet_goods", "fireblock_sealant"),
     # Hung wall sheathing counts its sheets off the laid pieces (#146).
     "sheet_layouts": ("sheet_goods",),
+    # The wall skin above the plate: areas on the wall's rows, its eave girt by the stick.
+    "wall_skin_extensions": ("envelope_layers", "framing"),
+    "skin_sheet_layouts": ("sheet_goods",),
 }
 
 

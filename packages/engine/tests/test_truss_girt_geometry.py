@@ -585,8 +585,7 @@ def test_courses_butt_at_an_l_corner(catlin_model_ro):
                 out[round(z0, 6)] = (Polygon(member_footprint(member)[0]), end)
         return out
 
-    closures = {m.child_key: m for roof in catlin_model_ro.roofs for m in roof.members
-                if "-closure-" in m.child_key}
+    closures = {s.member.child_key: s.member for s in catlin_model_ro.wall_skin_extensions}
     checked = lone_closures = 0
     for junction in catlin_model_ro.junctions:
         tags = [item.wall_tag for item in junction.incidents]

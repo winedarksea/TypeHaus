@@ -118,8 +118,8 @@ def test_every_roof_member_carries_a_swept_solid(catlin_model_ro, ifc_file):
     items = [item for child in children.values()
              for representation in child.Representation.Representations
              for item in representation.Items]
-    # A constant-section member is a real sweep; a closure band that grows from the heel to
-    # the ridge is not, and is faceted rather than stretched to a wrong constant depth.
+    # A constant-section member is a real sweep; a raked
+    # member is not, and is faceted rather than stretched to a wrong constant depth.
     swept = [item for item in items if item.is_a("IfcExtrudedAreaSolid")]
     faceted = [item for item in items if item.is_a("IfcFacetedBrep")]
     assert len(swept) + len(faceted) == len(items)

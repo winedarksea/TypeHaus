@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import json
 import struct
-from collections.abc import Container
 from pathlib import Path
 
 from shapely.geometry import Polygon
@@ -41,7 +40,6 @@ from typehaus.emit.gltf.geometry import (  # noqa: F401
 from typehaus.emit.gltf.members import (
     _add_member,
     is_roof_framing_member,
-    owned_elsewhere,
 )
 from typehaus.emit.gltf.mesh import _MeshBuilder
 from typehaus.emit.gltf.millwork import _add_interior_trim
@@ -91,7 +89,8 @@ from typehaus.resolve.assembly_material import solid_material_ref
 from typehaus.resolve.geometry_build import wall_trades
 from typehaus.resolve.geometry_ir import GBox
 from typehaus.resolve.geometry_millwork import window_stool_prism
-from typehaus.resolve.model import FramedMember, ResolvedModel
+from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 from typehaus.resolve.slab_fall import solid_mesh
 from typehaus.resolve.sweep import sweep_legs
@@ -135,22 +134,18 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
     # materialColor); this is the .glb's half of that parity.
     authored = authored_colors(model)
 
-    # Skin a roof resolved but does not own: the wall→roof closure bands, which are the walls'
-    # own layer stacks carried past the top plate (``roof_edge.py``, which stamps the wall's uid
-    # on them). They draw into that wall's own node, so the walls toggle takes them and a click
-    # lands on the wall — a gable end's closure is most of that wall's visible face, five layers
-    # of real wall, not roof trim.
-    closures = _members_by_owner(model, {wall.uid for wall in model.walls})
     for wall in sorted(model.walls, key=lambda w: w.uid):
         # Wall layer prisms are the selectable "walls" body; its framing members are their own
         # "framing" node so the framing visibility toggle reaches the studs.
         body = _MeshBuilder()
         _add_wall_body(body, wall, lod, openings_by_wall.get(wall.tag, ()), authored,
                        include_surface_meshes=False)
-        for member in closures.get(wall.uid, ()):
+        # Its skin above the plate is the same face, so the walls toggle and pick take it.
+        skins = [skin.member for skin in skin_of(model, wall)]
+        for member in skins:
             if member.surface_mesh is None:
                 _add_member(body, member, authored)
-        add_profiled_wall_surfaces(scene, wall, closures.get(wall.uid, ()), authored, lod)
+        add_profiled_wall_surfaces(scene, wall, skins, authored, lod)
         scene.add_object(body, wall_trades(wall), kind="wall", uid=wall.uid)
         if wall.members:
             framing = _MeshBuilder()
@@ -326,7 +321,7 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
         for category in sorted(flashing_categories):
             metal = _MeshBuilder()
             for member in roof.members:
-                if member.category == category and not owned_elsewhere(member, roof.uid):
+                if member.category == category:
                     _add_member(metal, member, authored)
             scene.add_object(metal, (MEMBER_CATEGORY_TRADE[category],), kind="roof",
                              uid=roof.uid, category=category)
@@ -429,24 +424,6 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
         mb.add_prism([(0, 0), (0.001, 0), (0.001, 0.001)], 0.0, 0.001, _FALLBACK)
         scene.add_object(mb, ("earth",))
     return scene.build()
-
-
-def _members_by_owner(model: ResolvedModel,
-                      owners: Container[str]) -> dict[str, list[FramedMember]]:
-    """The skin members the roofs resolved but do not own, grouped by the element that does.
-
-    Only owners the caller recognises are split out: an unknown ``parent_uid`` would address
-    nothing, and leaving the member with the roof that resolved it is the safer answer.
-    """
-    out: dict[str, list[FramedMember]] = {}
-    for roof in model.roofs:
-        for member in roof.members:
-            if is_roof_framing_member(member) or not owned_elsewhere(member, roof.uid):
-                continue
-            if member.parent_uid not in owners:
-                continue
-            out.setdefault(member.parent_uid, []).append(member)
-    return out
 
 
 def _is_coating(model: ResolvedModel, material_ref: str) -> bool:

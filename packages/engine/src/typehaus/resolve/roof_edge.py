@@ -17,9 +17,10 @@ The trim hung off the plane on the other side of that joint — fascia, soffit, 
 the roof-edge cladding band — is derived in :mod:`typehaus.resolve.roof_trim`, which this
 module drives so a roof picks up both halves of its edge in one pass.
 
-Both are emitted as ``FramedMember`` records on the roof: unlike ``ResolvedSolid`` (a plan
-prism), a member carries different elevations at each end, which is what a raked gable
-closure and a sloped rake fascia need.
+Both take their shape from ``FramedMember``: unlike ``ResolvedSolid`` (a plan prism), a member
+carries different elevations at each end, which is what a raked gable and a sloped rake fascia
+need. The trim is filed on the roof; the skin is a ``WallSkinExtension`` on the wall it
+continues, never a roof member (decision #183).
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from dataclasses import replace
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import panel_profile
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof, ResolvedWall
+from typehaus.resolve.model_wall_skin import WallSkinExtension
 from typehaus.resolve.roof_eave_girt import eave_girts
 from typehaus.resolve.roof_edge_geometry import (
     CLOSURE_TOLERANCE_M,
@@ -54,16 +56,23 @@ from typehaus.resolve.roof_shingle_ridge import ridge_slot_planes
 from typehaus.resolve.roof_trim import roof_trim_members
 from typehaus.resolve.sheathing_corner import mitred_courses
 
+#: A wall this close to a footprint's edge stands on it, not inside.
+_TOUCHING_M = 1e-3
+
 
 def resolve_roof_edges(model: ResolvedModel) -> None:
-    """Attach the wall→roof closure band and the derived eave/rake trim to every roof."""
+    """Carry each wall's skin up to its roof and hang the derived eave/rake trim on it."""
     claimed = _claim_walls(model)
+    model.wall_skin_extensions = []
     resolved: list[ResolvedRoof] = []
     for roof in model.roofs:
         walls = tuple(w for w in _walls_under_roof(model, roof)
                       if claimed.get(w.tag, roof.tag) == roof.tag)
-        closure, girts = eave_girts(roof, _closure_members(model, roof, walls))
-        extra = closure + girts + roof_trim_members(model, roof, walls)
+        skins = _closure_members(model, roof, walls)
+        trimmed, girts = eave_girts(roof, tuple(skin.member for skin in skins))
+        model.wall_skin_extensions.extend(
+            replace(skin, member=member) for skin, member in zip(skins, trimmed, strict=True))
+        extra = girts + roof_trim_members(model, roof, walls)
         planes = ridge_slot_planes(model, roof)  # a shingle ridge vent's slot, in every layer
         resolved.append(replace(roof, members=roof.members + extra, planes=planes)
                         if extra or planes is not roof.planes else roof)
@@ -81,11 +90,13 @@ def _claim_walls(model: ResolvedModel) -> dict[str, str]:
     Resolved by COVERAGE, not by order: the roof whose footprint contains more of the wall's
     axis wins. A wall genuinely under one roof and merely touching another's edge -- which is
     what W-G-S is, tangent to the canopy's north edge and inside the garage's -- goes to the
-    roof that actually covers it. Ties keep the lower roof tag so the answer is stable.
+    roof that actually covers it. Equal cover (W-G-S lies ON the canopy's edge, 7/8" inside the
+    garage's) goes to the roof it stands INSIDE, not one it only touches, then to the lower
+    tag. Depth itself is no tie-break: a dormer's wall is always deeper in its host's roof.
     """
     from shapely.geometry import LineString, Polygon
 
-    best: dict[str, tuple[float, str]] = {}
+    best: dict[str, tuple[float, bool, str]] = {}
     for roof in sorted(model.roofs, key=lambda r: r.tag):
         if len(roof.footprint) < 3:
             continue
@@ -93,10 +104,14 @@ def _claim_walls(model: ResolvedModel) -> dict[str, str]:
         for wall in _walls_under_roof(model, roof):
             axis = LineString(wall.axis)
             covered = axis.intersection(area).length if axis.length > 0 else 0.0
+            middle = axis.interpolate(0.5, normalized=True)
+            within = area.covers(middle) and area.exterior.distance(middle) > _TOUCHING_M
             prior = best.get(wall.tag)
-            if prior is None or covered > prior[0] + 1e-9:
-                best[wall.tag] = (covered, roof.tag)
-    return {tag: roof_tag for tag, (_covered, roof_tag) in best.items()}
+            if (prior is None or covered > prior[0] + CLOSURE_TOLERANCE_M
+                    or (covered > prior[0] - CLOSURE_TOLERANCE_M
+                        and within and not prior[1])):
+                best[wall.tag] = (covered, within, roof.tag)
+    return {tag: roof_tag for tag, (_covered, _within, roof_tag) in best.items()}
 
 
 # --- shared geometry ---------------------------------------------------------------------
@@ -284,7 +299,7 @@ def _lap_flags(
 
 def _closure_members(
     model: ResolvedModel, roof: ResolvedRoof, walls: tuple[ResolvedWall, ...]
-) -> tuple[FramedMember, ...]:
+) -> tuple[WallSkinExtension, ...]:
     """Carry each exterior wall's weather skin up to the roof faces it mates with."""
     # A girt course band is butt-cut at an L, but the gable beside an eave closure stops
     # below it: tile the corner off the band's mitre, or its square is nobody's.
@@ -310,8 +325,8 @@ def _closure_members(
     def head_cap(point: tuple[float, float]) -> float | None:
         return wrapped_eave_head_cap_w(model, roof, point)
 
-    def pass_over(capped: frozenset[tuple[str, str]]) -> list[FramedMember]:
-        out: list[FramedMember] = []
+    def pass_over(capped: frozenset[tuple[str, str]]) -> list[WallSkinExtension]:
+        out: list[WallSkinExtension] = []
         for wall in walls:
             crossing = _ridge_crossing_fraction(roof, wall)
             spans = ((0.0, 1.0),) if crossing is None else ((0.0, crossing), (crossing, 1.0))
@@ -326,8 +341,7 @@ def _closure_members(
     # everywhere — the old behaviour — and is read only for *which* (wall, layer) pairs
     # produce a band; the mitre it hands them is then corrected in the second.
     probe = pass_over(frozenset())
-    capped = frozenset((m.child_key.split("-closure-")[0], m.child_key.rsplit("-", 1)[1])
-                       for m in probe)
+    capped = frozenset((skin.wall_tag, skin.layer_name) for skin in probe)
     return tuple(pass_over(capped))
 
 
@@ -337,8 +351,8 @@ def _closure_segment(
     mating: MatingFaces | None, slope_factor: float, continuous: bool = False,
     walls: tuple[ResolvedWall, ...] = (), capped: frozenset[tuple[str, str]] = frozenset(),
     head_cap=None,
-) -> tuple[FramedMember, ...]:
-    members: list[FramedMember] = []
+) -> tuple[WallSkinExtension, ...]:
+    skins: list[WallSkinExtension] = []
     for layer in skin_layers(wall):
         laps = _lap_flags(wall, walls, capped, layer.name)
         offset = _layer_offset_m(wall, layer)
@@ -374,8 +388,8 @@ def _closure_segment(
         dx, dy = p1[0]-p0[0], p1[1]-p0[1]
         run = math.hypot(dx, dy)
         along_ridge = abs(dy if roof.ridge_direction == "y" else dx)
-        if (mating is not None
-                and run > 0 and abs(run-along_ridge) < CLOSURE_TOLERANCE_M):
+        eave = run > 0 and abs(run-along_ridge) < CLOSURE_TOLERANCE_M
+        if mating is not None and eave:
             # Scribe across the layer width so no corner crosses its face.
             nx, ny = -dy/run, dx/run
             half = layer.thickness_m/2
@@ -385,7 +399,7 @@ def _closure_segment(
                         + perpendicular*slope_factor - tops[0])
             section_ring = ((-half, 0.), (half, 0.),
                             (half, top_at(half)), (-half, top_at(-half)))
-        members.append(FramedMember(
+        member = FramedMember(
             parent_uid=wall.uid,
             child_key=f"{wall.tag}-closure-{segment}-{layer.name}",
             category=layer.function, profile=panel_profile(thickness_in, thickness_in),
@@ -395,5 +409,10 @@ def _closure_segment(
             z0_end_m=tops[1], z1_end_m=max(tops[1], targets[1]),
             connection="roof:wall-top-closure",
             material=layer.material_ref, section_ring=section_ring,
-        ))
-    return tuple(members)
+        )
+        skins.append(WallSkinExtension(
+            wall_uid=wall.uid, wall_tag=wall.tag, roof_tag=roof.tag, storey=wall.storey,
+            layer_name=layer.name, function=layer.function, material_ref=layer.material_ref,
+            thickness_m=layer.thickness_m, segment=segment,
+            kind="eave" if eave else "gable", member=member))
+    return tuple(skins)

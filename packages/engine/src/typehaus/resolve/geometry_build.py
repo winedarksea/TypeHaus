@@ -58,6 +58,7 @@ from typehaus.resolve.model import (
     ResolvedSolid,
     ResolvedWall,
 )
+from typehaus.resolve.model_wall_skin import skin_of, wall_skin_uid
 from typehaus.resolve.placeable_bodies import bodied, body_prism
 from typehaus.resolve.site_earth import earth_plane_void_rings, site_grade_elevation_m
 from typehaus.resolve.site_surface import earth_sheet_mesh
@@ -361,6 +362,10 @@ def build_geometry(model: ResolvedModel) -> GeometryModel:
     for wall in model.walls:
         elements.append(_wall_geometry(wall, openings_by_wall.get(wall.tag, ()),
                                        closures.get(wall.uid)))
+        if skins := skin_of(model, wall):
+            elements.append(ElementGeometry(
+                uid=wall_skin_uid(wall), kind="wall_skin", trades=layer_trades(skins),
+                parts=_member_parts([skin.member for skin in skins])))
 
     door_types = {dt.tag: dt for dt in model.plan.library.door_types}
     for opening in model.openings:

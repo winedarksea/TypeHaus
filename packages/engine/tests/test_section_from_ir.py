@@ -276,7 +276,7 @@ def test_a_cut_member_shows_its_real_section_face(catlin_model):
 def test_the_default_joint_plan_is_empty(catlin_model):
     """Where a wall's skin stops is the resolver's answer, not a second one invented here.
 
-    ``roof_edge`` has already built it as real per-layer closure members positioned by
+    ``roof_edge`` has already built it as real per-layer wall skin pieces positioned by
     ``mating_faces``; ``JointPlan.terminations`` survives only for an authored ``LayerJoin``,
     which is a genuine drawing-only override.
     """

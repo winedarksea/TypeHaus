@@ -61,11 +61,11 @@ def _role(element, part, product) -> str | None:
         return None if product in _FOAM else f"trim:{element.uid}"
     for needle, role in (("image-ii-eave", "eave"), ("eave-strip-in", "strip"),
                          ("pan-end", "pan"), ("image-ii-rake", "rake"),
-                         ("closure-0-cladding", "cladding"), ("layer:membrane", "field"),
+                         ("layer:membrane", "field"),
                          ("layer:roofing", "roofing")):
         if needle in key and element.kind in ("roof", "framing"):
             return role
-    if element.kind == "wall" and "cladding" in key:
+    if element.kind in ("wall", "wall_skin") and "cladding" in key:
         return "cladding"
     return None
 

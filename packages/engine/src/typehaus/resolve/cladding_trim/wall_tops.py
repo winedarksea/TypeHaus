@@ -106,47 +106,48 @@ def wall_top_tag(edge) -> str:
 def exposed_wall_top_edges(model):
     """Find roof-terminated skin edges and remove coincident stacked wall extensions."""
     walls = {wall.uid: wall for wall in model.walls}
+    roofs = {roof.tag: roof for roof in model.roofs}
     materials = {material.tag: material for material in model.plan.library.materials}
     candidates = []
-    for roof in model.roofs:
-        for member in roof.members:
-            if member.connection != "roof:wall-top-closure" or member.category != "cladding":
-                continue
-            wall = walls.get(member.parent_uid)
-            material = materials.get(member.material)
-            if (wall is None or material is None
-                    or material.finish not in {"ribbed-panel", "board-and-batten", "corrugated"}):
-                continue
-            layer = next((layer for layer in wall.layers if layer.function == "cladding"
-                          and layer.material_ref == member.material), None)
-            face = cladding_face(wall, layer) if layer and layer.polygon else None
-            if face is None:
-                continue
-            z0 = member.z1_m
-            z1 = member.z1_m if member.z1_end_m is None else member.z1_end_m
-            condition = TrimCondition.RAKE_TOP if abs(z1-z0) > 1e-6 else TrimCondition.EAVE_TOP
-            product = material.trim_kit.get(condition, "")
-            start = sum(a*b for a, b in zip(member.p0, face.d, strict=True))
-            end = sum(a*b for a, b in zip(member.p1, face.d, strict=True))
-            if end < start:
-                start, end, z0, z1 = end, start, z1, z0
-            if end - start > 1e-6:
-                receiver = _receiver(material)
-                if receiver is not None:
-                    # The panel top takes the outside closure; the soffit's wall edge, eave or
-                    # rake, the receiver. An eave with no soffit keeps an empty (gap) edge.
-                    soffit = _soffit_elevation(roof, face, start, end)
-                    closure = (product if condition is TrimCondition.RAKE_TOP
-                               else "corrugated-outside-closure")
-                    candidates.append(WallTopEdge(wall, roof, face, closure, condition,
-                                                  start, end, z0, z1))
-                    if soffit is not None or condition is TrimCondition.EAVE_TOP:
-                        candidates.append(WallTopEdge(wall, roof, face, receiver if soffit
-                                                      else "", condition, start, end,
-                                                      *(soffit or (z0, z1))))
-                else:
-                    candidates.append(WallTopEdge(wall, roof, face, product, condition,
-                                                  start, end, z0, z1))
+    for ext in model.wall_skin_extensions:
+        if ext.function != "cladding":
+            continue
+        member, roof = ext.member, roofs[ext.roof_tag]
+        wall = walls.get(ext.wall_uid)
+        material = materials.get(member.material)
+        if (wall is None or material is None
+                or material.finish not in {"ribbed-panel", "board-and-batten", "corrugated"}):
+            continue
+        layer = next((layer for layer in wall.layers if layer.function == "cladding"
+                      and layer.material_ref == member.material), None)
+        face = cladding_face(wall, layer) if layer and layer.polygon else None
+        if face is None:
+            continue
+        z0 = member.z1_m
+        z1 = member.z1_m if member.z1_end_m is None else member.z1_end_m
+        condition = TrimCondition.RAKE_TOP if abs(z1-z0) > 1e-6 else TrimCondition.EAVE_TOP
+        product = material.trim_kit.get(condition, "")
+        start = sum(a*b for a, b in zip(member.p0, face.d, strict=True))
+        end = sum(a*b for a, b in zip(member.p1, face.d, strict=True))
+        if end < start:
+            start, end, z0, z1 = end, start, z1, z0
+        if end - start > 1e-6:
+            receiver = _receiver(material)
+            if receiver is not None:
+                # The panel top takes the outside closure; the soffit's wall edge, eave or
+                # rake, the receiver. An eave with no soffit keeps an empty (gap) edge.
+                soffit = _soffit_elevation(roof, face, start, end)
+                closure = (product if condition is TrimCondition.RAKE_TOP
+                           else "corrugated-outside-closure")
+                candidates.append(WallTopEdge(wall, roof, face, closure, condition,
+                                              start, end, z0, z1))
+                if soffit is not None or condition is TrimCondition.EAVE_TOP:
+                    candidates.append(WallTopEdge(wall, roof, face, receiver if soffit
+                                                  else "", condition, start, end,
+                                                  *(soffit or (z0, z1))))
+            else:
+                candidates.append(WallTopEdge(wall, roof, face, product, condition,
+                                              start, end, z0, z1))
     # A wall that already reaches its roof has no roof-generated extension. Its own
     # cladding top is still an edge and must enter the same coverage inventory.
     for wall in model.walls:

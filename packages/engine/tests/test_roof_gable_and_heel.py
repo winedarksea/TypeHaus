@@ -299,7 +299,7 @@ def test_rake_overhang_carries_outlookers_and_a_barge_rafter(resolved):
 # --- 3. wall → roof closure (raised heel + gable end) --------------------------------------
 
 def _closures(model, wall_tag):
-    return [m for m in _roof(model).members if m.child_key.startswith(f"{wall_tag}-closure-")]
+    return [s.member for s in model.wall_skin_extensions if s.wall_tag == wall_tag]
 
 
 def test_eave_wall_skin_carries_up_through_the_raised_heel(resolved):
@@ -504,7 +504,8 @@ def test_roof_members_split_into_framing_sticks_and_envelope_skin(stacked):
     framing = {m.category for m in roof.members if is_roof_framing_member(m)}
     skin = {m.category for m in roof.members if not is_roof_framing_member(m)}
     assert {"roof_truss", "fascia"} <= framing
-    assert skin == {"sheathing", "cladding", "soffit", "ridge_cap"}
+    # The cladding is the roof's own edge band; the walls' skin is on the walls.
+    assert skin == {"cladding", "soffit", "ridge_cap"}
     assert not framing & skin
 
 
@@ -521,8 +522,8 @@ def flush():
 
 
 def _closure(model, wall_tag, layer_name):
-    return next(m for m in _roof(model).members
-                if m.child_key == f"{wall_tag}-closure-0-{layer_name}")
+    return next(s.member for s in model.wall_skin_extensions
+                if (s.wall_tag, s.layer_name, s.segment) == (wall_tag, layer_name, 0))
 
 
 def test_flush_eave_runs_each_wall_layer_to_its_own_face_in_the_roof_stack(flush):
@@ -557,7 +558,7 @@ def test_an_overhung_eave_still_stops_at_the_structure_underside(stacked):
 def test_flush_gable_rake_carries_the_skin_above_the_deck_plane(flush):
     """A ToRoof gable rakes to the deck plane, so its foam, furring and cladding are the
     layers with somewhere left to go — and the sheathing, already there, emits nothing."""
-    keys = {m.child_key for m in _roof(flush).members}
+    keys = {m.child_key for m in _closures(flush, "W-E1")}
     # W-E1/W-E2 are the ToRoof gable segments; W-W is a flat 9' wall.
     assert "W-E1-closure-0-sheathing" not in keys
     member = _closure(flush, "W-E1", "cladding")
@@ -594,9 +595,8 @@ def test_closure_bands_tile_the_buildings_outside_corners(flush):
 
     Checked as plan area, so it survives whichever wall is the one that laps.
     """
-    roof = _roof(flush)
     walls = {w.tag: w for w in flush.walls}
-    bands = [m for m in roof.members if "-closure-" in m.child_key]
+    bands = flush.wall_skin_extensions
     assert bands
 
     def box(member):
@@ -604,8 +604,8 @@ def test_closure_bands_tile_the_buildings_outside_corners(flush):
         return LineString([member.p0, member.p1]).buffer(half, cap_style=2, join_style=2)
 
     by_layer: dict[str, list] = {}
-    for member in bands:
-        by_layer.setdefault(member.child_key.rsplit("-", 1)[1], []).append(member)
+    for skin in bands:
+        by_layer.setdefault(skin.layer_name, []).append(skin.member)
 
     for layer_name, members in by_layer.items():
         boxes = [box(m) for m in members]

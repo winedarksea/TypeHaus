@@ -50,7 +50,7 @@ def overlap_pairs(geometry: GeometryModel, min_volume_m3: float = MIN_OVERLAP_M3
     found: list[Overlap] = []
     for i, j in zip(left.tolist(), right.tolist(), strict=True):
         a, b = elements[i], elements[j]
-        if i >= j or a.uid + "::framing" == b.uid or b.uid + "::framing" == a.uid:
+        if i >= j or _hosts(a.uid, b.uid) or _hosts(b.uid, a.uid):
             continue
         if (_box_overlap(hulls[i:i + 1], hulls[j:j + 1]) <= min_volume_m3
                 or _box_overlap(boxes[i], boxes[j]) <= min_volume_m3):
@@ -65,6 +65,10 @@ def overlap_pairs(geometry: GeometryModel, min_volume_m3: float = MIN_OVERLAP_M3
             a, b = b, a
         found.append(Overlap(a.uid, b.uid, a.kind, b.kind, volume))
     return sorted(found, key=lambda item: (item.kind_a, item.kind_b, item.uid_a, item.uid_b))
+
+
+def _hosts(host: str, uid: str) -> bool:
+    return uid in (f"{host}::framing", f"{host}::skin")
 
 
 def overlaps(geometry: GeometryModel, min_volume_m3: float = MIN_OVERLAP_M3,

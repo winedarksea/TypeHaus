@@ -221,6 +221,7 @@ def test_every_member_is_addressable_through_its_owner(model, geometry) -> None:
     from typehaus.resolve.geometry_members import member_uid
 
     expected = {member_uid(m) for m in _all_members(model)}
+    expected |= {member_uid(skin.member) for skin in model.wall_skin_extensions}
     got = {p.member_uid for e in geometry.elements for p in e.parts
            if p.member_uid is not None}
     assert expected == got
@@ -464,7 +465,7 @@ def test_roof_layer_bands_match_the_emitter(model, geometry) -> None:
                                                 -positions[indices[i + k]][2],
                                                 positions[indices[i + k]][1]))
                     for k in range(3))))
-        # The emitter's mesh also carries the roof's skin members (trim, closure bands); the
+        # The emitter's mesh also carries the roof's skin members (trim); the
         # IR files those under framing, so the layer bands are a subset of what it draws.
         assert got <= want, roof.tag
         assert got, roof.tag

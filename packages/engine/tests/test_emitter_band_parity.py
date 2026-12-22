@@ -362,15 +362,11 @@ def test_the_glb_draws_every_body_layer_of_every_wall(catlin_model_ro):
         if (extras.get("kind") == "wall" and extras.get("trades") != ["framing"]
                 and "facet" not in extras):
             nodes.setdefault(extras["uid"], []).append(node)
-    # The body node also carries the wall's closure bands: the roof resolves them (only the
-    # roof planes say how high each layer climbs) but they are this wall's own skin carried
-    # past the top plate, and they draw with the wall so the walls toggle keeps them. Their
-    # colours join the expected set — a standing-seam band is white metal, not a layer colour.
+    # The body node also carries the wall's skin above the plate, so the walls toggle keeps
+    # it. Its colours join the expected set.
     closures: dict[str, list] = {}
-    for roof in catlin_model_ro.roofs:
-        for member in roof.members:
-            if member.parent_uid != roof.uid:
-                closures.setdefault(member.parent_uid, []).append(member)
+    for skin in catlin_model_ro.wall_skin_extensions:
+        closures.setdefault(skin.wall_uid, []).append(skin.member)
 
     mismatches = []
     for wall in catlin_model_ro.walls:

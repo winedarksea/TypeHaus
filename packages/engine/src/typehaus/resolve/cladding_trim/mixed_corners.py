@@ -19,6 +19,7 @@ from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.geometry_walls import wall_top_at
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
 from typehaus.resolve.model import ResolvedSolid
+from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.resolve.rainscreen_closures import panel_bottom_z
 from typehaus.resolve.roof_image_ii_eave import LAP_GAP_M, capped_z, roof_head_caps
 
@@ -29,18 +30,18 @@ _NOTCH_REACH_M = 0.25 * M_PER_IN
 
 
 def _closure_top(model, wall, point, direction):
-    """Highest roof closure belonging to this wall at the corner station."""
+    """Highest skin this wall carries to its roof at the corner station."""
     tops = []
-    for roof in model.roofs:
-        for member in roof.members:
-            if member.parent_uid != wall.uid or member.category != "cladding":
-                continue
-            a = sum((member.p0[i] - point[i]) * direction[i] for i in range(2))
-            b = sum((member.p1[i] - point[i]) * direction[i] for i in range(2))
-            if min(a, b) - _TOL <= 0 <= max(a, b) + _TOL and abs(b - a) > _TOL:
-                fraction = (0 - a) / (b - a)
-                end = member.z1_m if member.z1_end_m is None else member.z1_end_m
-                tops.append(member.z1_m + fraction * (end - member.z1_m))
+    for ext in skin_of(model, wall):
+        if ext.function != "cladding":
+            continue
+        member = ext.member
+        a = sum((member.p0[i] - point[i]) * direction[i] for i in range(2))
+        b = sum((member.p1[i] - point[i]) * direction[i] for i in range(2))
+        if min(a, b) - _TOL <= 0 <= max(a, b) + _TOL and abs(b - a) > _TOL:
+            fraction = (0 - a) / (b - a)
+            end = member.z1_m if member.z1_end_m is None else member.z1_end_m
+            tops.append(member.z1_m + fraction * (end - member.z1_m))
     return max(tops, default=None)
 
 

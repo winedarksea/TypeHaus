@@ -1776,6 +1776,63 @@
       "node": "polyline",
       "points": [
         [
+          438.0,
+          309.52665361640504
+        ],
+        [
+          438.75,
+          309.52665361640504
+        ],
+        [
+          438.75,
+          310.1555477350768
+        ],
+        [
+          438.0,
+          310.1555477350768
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CAW104AAAA",
+      "tag": "W-A-N1-closure-0-cladding"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          438.0,
+          309.52665361640504
+        ],
+        [
+          438.75,
+          309.52665361640504
+        ],
+        [
+          438.75,
+          310.1555477350768
+        ],
+        [
+          438.0,
+          310.1555477350768
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "board-batten-24",
+      "fill": "#2f2f2f"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           432.00000000000006,
           302.90372895856956
         ],
@@ -1898,63 +1955,6 @@
       "closed": false,
       "uid": "CARF01AAAA",
       "tag": "rafter-037/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          438.0,
-          309.52665361640504
-        ],
-        [
-          438.75,
-          309.52665361640504
-        ],
-        [
-          438.75,
-          310.1555477350768
-        ],
-        [
-          438.0,
-          310.1555477350768
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CARF01AAAA",
-      "tag": "W-A-N1-closure-0-cladding"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          438.0,
-          309.52665361640504
-        ],
-        [
-          438.75,
-          309.52665361640504
-        ],
-        [
-          438.75,
-          310.1555477350768
-        ],
-        [
-          438.0,
-          310.1555477350768
-        ]
-      ],
-      "pattern": "metal",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "board-batten-24",
-      "fill": "#2f2f2f"
     },
     {
       "space": "model",

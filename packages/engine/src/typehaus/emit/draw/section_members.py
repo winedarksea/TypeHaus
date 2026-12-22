@@ -147,6 +147,20 @@ def emit_floor_deck_cuts(b, model, plane, crop) -> None:
                                 model.plan.library)
 
 
+def emit_wall_skin_cuts(b, model, plane, crop) -> None:
+    """Each wall's skin above its plate (``<uid>::skin``), cut in every mode as its layers are."""
+    from typehaus.resolve.geometry_slice import slice_part
+    from typehaus.resolve.model_wall_skin import wall_skin_uid
+
+    for wall in model.walls:
+        element = model.geometry.by_uid(wall_skin_uid(wall))
+        if element is None or _host_is_far(wall, plane, crop):
+            continue
+        for part in element.parts:
+            _emit_part_profiles(b, slice_part(part, plane), crop, wall.uid, part.catalog,
+                                model.plan.library)
+
+
 # How far a framing member may reach past its host's own plan outline: the wall→roof closure
 # bands and the derived trim stand outboard of the wall they continue, and a rafter tail past
 # the roof footprint. Generous on purpose — this is a *reject*, and a wrong reject silently
@@ -303,6 +317,7 @@ def _emit_member_cuts(b, model, plane, crop, walls_and_floors=True,
         # any other. A drainage wedge used to be *synthesised* by the breezeway detail
         # vocabulary because nothing modelled it — now it is modelled, so it is cut.
         emit_framing_cuts(b, model, model.braces, plane, crop)
+    emit_wall_skin_cuts(b, model, plane, crop)
     emit_framing_cuts(b, model, model.roofs, plane, crop, representative_roles=("rafter",),
                       sheet_cuts=sheet_cuts, stand_in_beyond=stand_in_beyond)
 

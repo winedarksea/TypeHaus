@@ -1,21 +1,17 @@
-"""The skin and trim a roof carries at its edges, as an elevation sees them.
+"""The trim a roof carries at its edges, as an elevation sees it.
 
-``resolve/roof_edge.py`` closes a gable triangle and hangs the fascia, soffit and gutter as
-members of the roof, so they reach the geometry IR as ``framing``. An elevation skips
-framing; without these a gable reads as open and shows the building behind it.
+``resolve/roof_edge.py`` hangs the fascia, soffit and gutter as members of the roof, so they
+reach the geometry IR as ``framing``, which an elevation skips. The gable's own skin is its
+wall's (``wall_skin``, decision #183) and draws in that wall's outline.
 """
 
 from __future__ import annotations
 
 from typehaus.resolve.geometry_ir import ElementGeometry, GPart
 
-#: Member role -> (candidate kind, drawing family). A closure's cladding is drawn as the wall
-#: it continues, so the two merge with no seam at the plate.
-_SEEN = {
-    "cladding": ("wall", "body"),
-    **{role: ("roof_edge", "trim")
-       for role in ("fascia", "soffit", "gutter", "drip_edge", "ridge_cap")},
-}
+#: Member role -> (candidate kind, drawing family).
+_SEEN = {role: ("roof_edge", "trim")
+         for role in ("fascia", "soffit", "gutter", "drip_edge", "ridge_cap")}
 
 
 def roof_edge_parts(element: ElementGeometry) -> list[tuple[GPart, str, str]]:

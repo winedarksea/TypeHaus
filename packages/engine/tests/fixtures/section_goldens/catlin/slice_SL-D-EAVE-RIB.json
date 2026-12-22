@@ -157,7 +157,7 @@
       "lineweight": 0.35,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CARF01AAAA",
+      "uid": "CSW102BAAA",
       "tag": "W-S-E2-closure-0-spray-foam"
     },
     {
@@ -185,7 +185,7 @@
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
+      "uid": "CSW102BAAA",
       "material": "closed-cell-spray-foam",
       "fill": "#e8d9b5"
     },
@@ -214,7 +214,7 @@
       "lineweight": 0.35,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CARF01AAAA",
+      "uid": "CSW102BAAA",
       "tag": "W-S-E2-closure-0-vent-gap"
     },
     {
@@ -242,7 +242,7 @@
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
+      "uid": "CSW102BAAA",
       "material": "air-barrier"
     },
     {
@@ -270,7 +270,7 @@
       "lineweight": 0.35,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CARF01AAAA",
+      "uid": "CSW102BAAA",
       "tag": "W-S-E2-closure-0-outer-girt"
     },
     {
@@ -298,7 +298,7 @@
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
+      "uid": "CSW102BAAA",
       "material": "kdat"
     },
     {
@@ -326,7 +326,7 @@
       "lineweight": 0.35,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CARF01AAAA",
+      "uid": "CSW102BAAA",
       "tag": "W-S-E2-closure-0-cladding"
     },
     {
@@ -354,7 +354,7 @@
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
+      "uid": "CSW102BAAA",
       "material": "pbr-panel-24",
       "fill": "#2f2f2f"
     },

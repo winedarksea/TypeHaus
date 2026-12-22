@@ -28,6 +28,7 @@ from typehaus.resolve.model_trim import (
     ResolvedPassageWrap,
     ResolvedWallEnd,
 )
+from typehaus.resolve.model_wall_skin import WallSkinExtension
 from typehaus.resolve.model_window_returns import ResolvedWindowReturn
 from typehaus.resolve.model_window_seat import WindowSeat
 from typehaus.resolve.opening_hand import OpeningHand
@@ -1867,6 +1868,10 @@ class ResolvedModel:
     wall_ends: list[ResolvedWallEnd] = field(default_factory=list)
     # Structural sheathing laid sheet by sheet (#146, ``resolve/sheet_layout.py``).
     sheet_layouts: list[ResolvedSheetLayout] = field(default_factory=list)
+    # Wall skin above the plate (#183, ``resolve/roof_edge.py``) and its own sheets, kept out
+    # of ``sheet_layouts`` so bracing never reads a panel over a truss. Read via ``skin_of``.
+    wall_skin_extensions: list[WallSkinExtension] = field(default_factory=list)
+    skin_sheet_layouts: list[ResolvedSheetLayout] = field(default_factory=list)
     # A leafless through opening's wrap, one record per gypsum face (#122).
     passage_wraps: list[ResolvedPassageWrap] = field(default_factory=list)
     conditions: list[BoundaryCondition] = field(default_factory=list)

@@ -4606,6 +4606,12 @@
 8,
 "5ad3ca0692b3"
 ],
+"geometry/03GPR9ZAA5::skin/member:W-A-N2B-closure-0-cladding": [
+8.014377,
+9.2512903,
+8,
+"e576e841ad50"
+],
 "geometry/0527BZ0N6K-run/body": [
 -3.0565594,
 -2.7797125,
@@ -13870,72 +13876,6 @@
 60,
 "98e270c191f4"
 ],
-"geometry/CARF01AAAA::framing/member:W-A-N1-closure-0-cladding": [
-6.414177,
-9.2495509,
-8,
-"5f59460d856f"
-],
-"geometry/CARF01AAAA::framing/member:W-A-N2-closure-0-cladding": [
-6.414177,
-8.0320903,
-8,
-"ab9f19ce8064"
-],
-"geometry/CARF01AAAA::framing/member:W-A-N2B-closure-0-cladding": [
-8.014377,
-9.2512903,
-8,
-"e576e841ad50"
-],
-"geometry/CARF01AAAA::framing/member:W-A-S1-closure-0-cladding": [
-6.414177,
-7.8271509,
-8,
-"7e3e869865a5"
-],
-"geometry/CARF01AAAA::framing/member:W-A-S2-closure-0-cladding": [
-7.811177,
-9.2512903,
-8,
-"92360d055f39"
-],
-"geometry/CARF01AAAA::framing/member:W-A-S3-closure-0-cladding": [
-6.414177,
-9.2512903,
-8,
-"1604940ffebb"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E1-closure-0-cladding": [
-6.11505,
-6.4301509,
-8,
-"18a7d10c55ab"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E1-closure-0-outer-girt": [
-6.33095,
-6.433227,
-8,
-"5875b92decda"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E1-closure-0-sheathing": [
-6.11505,
-6.496727,
-8,
-"62837633708b"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E1-closure-0-spray-foam": [
-6.11505,
-6.490377,
-8,
-"b9f1f3068094"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E1-closure-0-vent-gap": [
-6.11505,
-6.439577,
-8,
-"8d267d6e55b0"
-],
 "geometry/CARF01AAAA::framing/member:W-S-E1-eave-girt": [
 6.19125,
 6.33095,
@@ -13971,36 +13911,6 @@
 6.33095,
 8,
 "bdb65b03e787"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E2-closure-0-cladding": [
-6.11505,
-6.4301509,
-8,
-"18a7d10c55ab"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E2-closure-0-outer-girt": [
-6.33095,
-6.433227,
-8,
-"5875b92decda"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E2-closure-0-sheathing": [
-6.11505,
-6.496727,
-8,
-"62837633708b"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E2-closure-0-spray-foam": [
-6.11505,
-6.490377,
-8,
-"b9f1f3068094"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E2-closure-0-vent-gap": [
-6.11505,
-6.439577,
-8,
-"8d267d6e55b0"
 ],
 "geometry/CARF01AAAA::framing/member:W-S-E2-eave-girt": [
 6.19125,
@@ -14038,36 +13948,6 @@
 8,
 "bdb65b03e787"
 ],
-"geometry/CARF01AAAA::framing/member:W-S-E3-closure-0-cladding": [
-6.11505,
-6.4301509,
-8,
-"18a7d10c55ab"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E3-closure-0-outer-girt": [
-6.33095,
-6.433227,
-8,
-"5875b92decda"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E3-closure-0-sheathing": [
-6.11505,
-6.496727,
-8,
-"62837633708b"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E3-closure-0-spray-foam": [
-6.11505,
-6.490377,
-8,
-"b9f1f3068094"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E3-closure-0-vent-gap": [
-6.11505,
-6.439577,
-8,
-"8d267d6e55b0"
-],
 "geometry/CARF01AAAA::framing/member:W-S-E3-eave-girt": [
 6.19125,
 6.33095,
@@ -14097,36 +13977,6 @@
 6.33095,
 8,
 "bdb65b03e787"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E4-closure-0-cladding": [
-6.11505,
-6.4301509,
-8,
-"18a7d10c55ab"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E4-closure-0-outer-girt": [
-6.33095,
-6.433227,
-8,
-"5875b92decda"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E4-closure-0-sheathing": [
-6.11505,
-6.496727,
-8,
-"62837633708b"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E4-closure-0-spray-foam": [
-6.11505,
-6.490377,
-8,
-"b9f1f3068094"
-],
-"geometry/CARF01AAAA::framing/member:W-S-E4-closure-0-vent-gap": [
-6.11505,
-6.439577,
-8,
-"8d267d6e55b0"
 ],
 "geometry/CARF01AAAA::framing/member:W-S-E4-eave-girt": [
 6.19125,
@@ -14164,36 +14014,6 @@
 8,
 "bdb65b03e787"
 ],
-"geometry/CARF01AAAA::framing/member:W-S-W1-closure-0-cladding": [
-6.11505,
-6.4301509,
-8,
-"18a7d10c55ab"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W1-closure-0-outer-girt": [
-6.33095,
-6.433227,
-8,
-"5875b92decda"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W1-closure-0-sheathing": [
-6.11505,
-6.496727,
-8,
-"62837633708b"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W1-closure-0-spray-foam": [
-6.11505,
-6.490377,
-8,
-"b9f1f3068094"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W1-closure-0-vent-gap": [
-6.11505,
-6.439577,
-8,
-"8d267d6e55b0"
-],
 "geometry/CARF01AAAA::framing/member:W-S-W1-eave-girt": [
 6.19125,
 6.33095,
@@ -14224,36 +14044,6 @@
 8,
 "bdb65b03e787"
 ],
-"geometry/CARF01AAAA::framing/member:W-S-W1B-closure-0-cladding": [
-6.11505,
-6.4301509,
-8,
-"18a7d10c55ab"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W1B-closure-0-outer-girt": [
-6.33095,
-6.433227,
-8,
-"5875b92decda"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W1B-closure-0-sheathing": [
-6.11505,
-6.496727,
-8,
-"62837633708b"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W1B-closure-0-spray-foam": [
-6.11505,
-6.490377,
-8,
-"b9f1f3068094"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W1B-closure-0-vent-gap": [
-6.11505,
-6.439577,
-8,
-"8d267d6e55b0"
-],
 "geometry/CARF01AAAA::framing/member:W-S-W1B-eave-girt": [
 6.19125,
 6.33095,
@@ -14265,36 +14055,6 @@
 6.33095,
 8,
 "bdb65b03e787"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W2-closure-0-cladding": [
-6.11505,
-6.4301509,
-8,
-"18a7d10c55ab"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W2-closure-0-outer-girt": [
-6.33095,
-6.433227,
-8,
-"5875b92decda"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W2-closure-0-sheathing": [
-6.11505,
-6.496727,
-8,
-"62837633708b"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W2-closure-0-spray-foam": [
-6.11505,
-6.490377,
-8,
-"b9f1f3068094"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W2-closure-0-vent-gap": [
-6.11505,
-6.439577,
-8,
-"8d267d6e55b0"
 ],
 "geometry/CARF01AAAA::framing/member:W-S-W2-eave-girt": [
 6.19125,
@@ -14313,36 +14073,6 @@
 6.33095,
 8,
 "bdb65b03e787"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W3-closure-0-cladding": [
-6.11505,
-6.4301509,
-8,
-"18a7d10c55ab"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W3-closure-0-outer-girt": [
-6.33095,
-6.433227,
-8,
-"5875b92decda"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W3-closure-0-sheathing": [
-6.11505,
-6.496727,
-8,
-"62837633708b"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W3-closure-0-spray-foam": [
-6.11505,
-6.490377,
-8,
-"b9f1f3068094"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W3-closure-0-vent-gap": [
-6.11505,
-6.439577,
-8,
-"8d267d6e55b0"
 ],
 "geometry/CARF01AAAA::framing/member:W-S-W3-eave-girt": [
 6.19125,
@@ -14391,36 +14121,6 @@
 6.33095,
 8,
 "bdb65b03e787"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W4-closure-0-cladding": [
-6.11505,
-6.4301509,
-8,
-"18a7d10c55ab"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W4-closure-0-outer-girt": [
-6.33095,
-6.433227,
-8,
-"5875b92decda"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W4-closure-0-sheathing": [
-6.11505,
-6.496727,
-8,
-"62837633708b"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W4-closure-0-spray-foam": [
-6.11505,
-6.490377,
-8,
-"b9f1f3068094"
-],
-"geometry/CARF01AAAA::framing/member:W-S-W4-closure-0-vent-gap": [
-6.11505,
-6.439577,
-8,
-"8d267d6e55b0"
 ],
 "geometry/CARF01AAAA::framing/member:W-S-W4-eave-girt": [
 6.19125,
@@ -18502,6 +18202,12 @@
 8,
 "a6c14dc5f033"
 ],
+"geometry/CAW101AAAA::skin/member:W-A-S1-closure-0-cladding": [
+6.414177,
+7.8271509,
+8,
+"7e3e869865a5"
+],
 "geometry/CAW102AAAA-trim-w-a-s2-rake_top-8/body": [
 7.8098403,
 9.2385903,
@@ -19065,6 +18771,12 @@
 8.62965,
 8,
 "a24c23a9b670"
+],
+"geometry/CAW102AAAA::skin/member:W-A-S2-closure-0-cladding": [
+7.811177,
+9.2512903,
+8,
+"92360d055f39"
 ],
 "geometry/CAW103AAAA-trim-w-a-s3-rake_top-9/body": [
 6.4128403,
@@ -19726,6 +19438,12 @@
 8,
 "1d658b878075"
 ],
+"geometry/CAW103AAAA::skin/member:W-A-S3-closure-0-cladding": [
+6.414177,
+9.2512903,
+8,
+"1604940ffebb"
+],
 "geometry/CAW104AAAA-trim-w-a-n1-rake_top-2/body": [
 6.4111009,
 9.2368509,
@@ -20326,6 +20044,12 @@
 8,
 "a24c23a9b670"
 ],
+"geometry/CAW104AAAA::skin/member:W-A-N1-closure-0-cladding": [
+6.414177,
+9.2495509,
+8,
+"5f59460d856f"
+],
 "geometry/CAW105AAAA-pen-VR-M-STACK-4in-vent-boot/body": [
 7.096125,
 7.331075,
@@ -20583,6 +20307,12 @@
 7.41045,
 8,
 "f8583cbfaf93"
+],
+"geometry/CAW105AAAA::skin/member:W-A-N2-closure-0-cladding": [
+6.414177,
+8.0320903,
+8,
+"ab9f19ce8064"
 ],
 "geometry/CAW106AAAA/layer:plate": [
 6.11505,
@@ -27040,30 +26770,6 @@
 10512,
 "882410d8ec18"
 ],
-"geometry/CGRF01AAAA::framing/member:W-G-N-closure-0-cladding": [
-2.2352,
-3.4570458,
-8,
-"5f72e02fc8e6"
-],
-"geometry/CGRF01AAAA::framing/member:W-G-N-closure-0-sheathing": [
-2.2352,
-3.4570458,
-8,
-"c3867b9c627b"
-],
-"geometry/CGRF01AAAA::framing/member:W-G-N-closure-1-cladding": [
-2.2352,
-3.4570458,
-8,
-"0f80150cd25d"
-],
-"geometry/CGRF01AAAA::framing/member:W-G-N-closure-1-sheathing": [
-2.2352,
-3.4570458,
-8,
-"83e758353814"
-],
 "geometry/CGRF01AAAA::framing/member:eave-hi-drip-edge-face": [
 2.183388,
 2.213056,
@@ -28054,6 +27760,30 @@
 8,
 "5bcda7fa553e"
 ],
+"geometry/CGW101AAAA::skin/member:W-G-S-closure-0-cladding": [
+2.2352,
+3.4570458,
+8,
+"5f72e02fc8e6"
+],
+"geometry/CGW101AAAA::skin/member:W-G-S-closure-0-sheathing": [
+2.2352,
+3.4570458,
+8,
+"c3867b9c627b"
+],
+"geometry/CGW101AAAA::skin/member:W-G-S-closure-1-cladding": [
+2.2352,
+3.4570458,
+8,
+"0f80150cd25d"
+],
+"geometry/CGW101AAAA::skin/member:W-G-S-closure-1-sheathing": [
+2.2352,
+3.4570458,
+8,
+"83e758353814"
+],
 "geometry/CGW102AAAA-trim-w-g-e-base-s1-0/body": [
 -0.3164535,
 -0.238125,
@@ -28497,6 +28227,30 @@
 1.27,
 8,
 "bf85eb1592b0"
+],
+"geometry/CGW103AAAA::skin/member:W-G-N-closure-0-cladding": [
+2.2352,
+3.4570458,
+8,
+"5f72e02fc8e6"
+],
+"geometry/CGW103AAAA::skin/member:W-G-N-closure-0-sheathing": [
+2.2352,
+3.4570458,
+8,
+"c3867b9c627b"
+],
+"geometry/CGW103AAAA::skin/member:W-G-N-closure-1-cladding": [
+2.2352,
+3.4570458,
+8,
+"0f80150cd25d"
+],
+"geometry/CGW103AAAA::skin/member:W-G-N-closure-1-sheathing": [
+2.2352,
+3.4570458,
+8,
+"83e758353814"
 ],
 "geometry/CGW104AAAA-trim-w-g-w-base-s1-0/body": [
 -0.3164535,
@@ -56218,6 +55972,36 @@
 8,
 "900d98934258"
 ],
+"geometry/CSW102BAAA::skin/member:W-S-E2-closure-0-cladding": [
+6.11505,
+6.4301509,
+8,
+"18a7d10c55ab"
+],
+"geometry/CSW102BAAA::skin/member:W-S-E2-closure-0-outer-girt": [
+6.33095,
+6.433227,
+8,
+"5875b92decda"
+],
+"geometry/CSW102BAAA::skin/member:W-S-E2-closure-0-sheathing": [
+6.11505,
+6.496727,
+8,
+"62837633708b"
+],
+"geometry/CSW102BAAA::skin/member:W-S-E2-closure-0-spray-foam": [
+6.11505,
+6.490377,
+8,
+"b9f1f3068094"
+],
+"geometry/CSW102BAAA::skin/member:W-S-E2-closure-0-vent-gap": [
+6.11505,
+6.439577,
+8,
+"8d267d6e55b0"
+],
 "geometry/CSW103AAAA-trim-w-s-e1-eave_top-11/body": [
 6.4031634,
 6.4222134,
@@ -56704,6 +56488,36 @@
 8,
 "900d98934258"
 ],
+"geometry/CSW103AAAA::skin/member:W-S-E1-closure-0-cladding": [
+6.11505,
+6.4301509,
+8,
+"18a7d10c55ab"
+],
+"geometry/CSW103AAAA::skin/member:W-S-E1-closure-0-outer-girt": [
+6.33095,
+6.433227,
+8,
+"5875b92decda"
+],
+"geometry/CSW103AAAA::skin/member:W-S-E1-closure-0-sheathing": [
+6.11505,
+6.496727,
+8,
+"62837633708b"
+],
+"geometry/CSW103AAAA::skin/member:W-S-E1-closure-0-spray-foam": [
+6.11505,
+6.490377,
+8,
+"b9f1f3068094"
+],
+"geometry/CSW103AAAA::skin/member:W-S-E1-closure-0-vent-gap": [
+6.11505,
+6.439577,
+8,
+"8d267d6e55b0"
+],
 "geometry/CSW104AAAA-trim-w-s-e3-eave_top-13/body": [
 6.4031634,
 6.4222134,
@@ -57178,6 +56992,36 @@
 8,
 "900d98934258"
 ],
+"geometry/CSW104AAAA::skin/member:W-S-E3-closure-0-cladding": [
+6.11505,
+6.4301509,
+8,
+"18a7d10c55ab"
+],
+"geometry/CSW104AAAA::skin/member:W-S-E3-closure-0-outer-girt": [
+6.33095,
+6.433227,
+8,
+"5875b92decda"
+],
+"geometry/CSW104AAAA::skin/member:W-S-E3-closure-0-sheathing": [
+6.11505,
+6.496727,
+8,
+"62837633708b"
+],
+"geometry/CSW104AAAA::skin/member:W-S-E3-closure-0-spray-foam": [
+6.11505,
+6.490377,
+8,
+"b9f1f3068094"
+],
+"geometry/CSW104AAAA::skin/member:W-S-E3-closure-0-vent-gap": [
+6.11505,
+6.439577,
+8,
+"8d267d6e55b0"
+],
 "geometry/CSW105AAAA-trim-w-s-e4-eave_top-14/body": [
 6.4031634,
 6.4222134,
@@ -57645,6 +57489,36 @@
 5.718175,
 8,
 "2902d6e507c1"
+],
+"geometry/CSW105AAAA::skin/member:W-S-E4-closure-0-cladding": [
+6.11505,
+6.4301509,
+8,
+"18a7d10c55ab"
+],
+"geometry/CSW105AAAA::skin/member:W-S-E4-closure-0-outer-girt": [
+6.33095,
+6.433227,
+8,
+"5875b92decda"
+],
+"geometry/CSW105AAAA::skin/member:W-S-E4-closure-0-sheathing": [
+6.11505,
+6.496727,
+8,
+"62837633708b"
+],
+"geometry/CSW105AAAA::skin/member:W-S-E4-closure-0-spray-foam": [
+6.11505,
+6.490377,
+8,
+"b9f1f3068094"
+],
+"geometry/CSW105AAAA::skin/member:W-S-E4-closure-0-vent-gap": [
+6.11505,
+6.439577,
+8,
+"8d267d6e55b0"
 ],
 "geometry/CSW107AAAA-band-126-0/body": [
 3.1219851,
@@ -59440,6 +59314,36 @@
 8,
 "900d98934258"
 ],
+"geometry/CSW110AAAA::skin/member:W-S-W1-closure-0-cladding": [
+6.11505,
+6.4301509,
+8,
+"18a7d10c55ab"
+],
+"geometry/CSW110AAAA::skin/member:W-S-W1-closure-0-outer-girt": [
+6.33095,
+6.433227,
+8,
+"5875b92decda"
+],
+"geometry/CSW110AAAA::skin/member:W-S-W1-closure-0-sheathing": [
+6.11505,
+6.496727,
+8,
+"62837633708b"
+],
+"geometry/CSW110AAAA::skin/member:W-S-W1-closure-0-spray-foam": [
+6.11505,
+6.490377,
+8,
+"b9f1f3068094"
+],
+"geometry/CSW110AAAA::skin/member:W-S-W1-closure-0-vent-gap": [
+6.11505,
+6.439577,
+8,
+"8d267d6e55b0"
+],
 "geometry/CSW111AAAA-trim-w-s-w2-eave_top-17/body": [
 6.4031634,
 6.4222134,
@@ -59757,6 +59661,36 @@
 5.58165,
 8,
 "900d98934258"
+],
+"geometry/CSW111AAAA::skin/member:W-S-W2-closure-0-cladding": [
+6.11505,
+6.4301509,
+8,
+"18a7d10c55ab"
+],
+"geometry/CSW111AAAA::skin/member:W-S-W2-closure-0-outer-girt": [
+6.33095,
+6.433227,
+8,
+"5875b92decda"
+],
+"geometry/CSW111AAAA::skin/member:W-S-W2-closure-0-sheathing": [
+6.11505,
+6.496727,
+8,
+"62837633708b"
+],
+"geometry/CSW111AAAA::skin/member:W-S-W2-closure-0-spray-foam": [
+6.11505,
+6.490377,
+8,
+"b9f1f3068094"
+],
+"geometry/CSW111AAAA::skin/member:W-S-W2-closure-0-vent-gap": [
+6.11505,
+6.439577,
+8,
+"8d267d6e55b0"
 ],
 "geometry/CSW112AAAA-trim-w-s-w3-eave_top-18/body": [
 6.4031634,
@@ -60436,6 +60370,36 @@
 8,
 "900d98934258"
 ],
+"geometry/CSW112AAAA::skin/member:W-S-W3-closure-0-cladding": [
+6.11505,
+6.4301509,
+8,
+"18a7d10c55ab"
+],
+"geometry/CSW112AAAA::skin/member:W-S-W3-closure-0-outer-girt": [
+6.33095,
+6.433227,
+8,
+"5875b92decda"
+],
+"geometry/CSW112AAAA::skin/member:W-S-W3-closure-0-sheathing": [
+6.11505,
+6.496727,
+8,
+"62837633708b"
+],
+"geometry/CSW112AAAA::skin/member:W-S-W3-closure-0-spray-foam": [
+6.11505,
+6.490377,
+8,
+"b9f1f3068094"
+],
+"geometry/CSW112AAAA::skin/member:W-S-W3-closure-0-vent-gap": [
+6.11505,
+6.439577,
+8,
+"8d267d6e55b0"
+],
 "geometry/CSW113AAAA-trim-w-s-w4-eave_top-19/body": [
 6.4031634,
 6.4222134,
@@ -60981,6 +60945,36 @@
 5.718175,
 8,
 "2902d6e507c1"
+],
+"geometry/CSW113AAAA::skin/member:W-S-W4-closure-0-cladding": [
+6.11505,
+6.4301509,
+8,
+"18a7d10c55ab"
+],
+"geometry/CSW113AAAA::skin/member:W-S-W4-closure-0-outer-girt": [
+6.33095,
+6.433227,
+8,
+"5875b92decda"
+],
+"geometry/CSW113AAAA::skin/member:W-S-W4-closure-0-sheathing": [
+6.11505,
+6.496727,
+8,
+"62837633708b"
+],
+"geometry/CSW113AAAA::skin/member:W-S-W4-closure-0-spray-foam": [
+6.11505,
+6.490377,
+8,
+"b9f1f3068094"
+],
+"geometry/CSW113AAAA::skin/member:W-S-W4-closure-0-vent-gap": [
+6.11505,
+6.439577,
+8,
+"8d267d6e55b0"
 ],
 "geometry/CSW114AAAA/layer:gwb-b-tee-0": [
 3.048,
@@ -65973,6 +65967,36 @@
 5.718175,
 8,
 "2902d6e507c1"
+],
+"geometry/CSW154AAAA::skin/member:W-S-W1B-closure-0-cladding": [
+6.11505,
+6.4301509,
+8,
+"18a7d10c55ab"
+],
+"geometry/CSW154AAAA::skin/member:W-S-W1B-closure-0-outer-girt": [
+6.33095,
+6.433227,
+8,
+"5875b92decda"
+],
+"geometry/CSW154AAAA::skin/member:W-S-W1B-closure-0-sheathing": [
+6.11505,
+6.496727,
+8,
+"62837633708b"
+],
+"geometry/CSW154AAAA::skin/member:W-S-W1B-closure-0-spray-foam": [
+6.11505,
+6.490377,
+8,
+"b9f1f3068094"
+],
+"geometry/CSW154AAAA::skin/member:W-S-W1B-closure-0-vent-gap": [
+6.11505,
+6.439577,
+8,
+"8d267d6e55b0"
 ],
 "geometry/CSX301AAAA-RETURN-0-paint-head/body": [
 5.158367,
@@ -83878,30 +83902,6 @@
 2480,
 "81cf9104decf"
 ],
-"geometry/YX2GDZJMBV::framing/member:W-G-S-closure-0-cladding": [
-2.2352,
-3.4570458,
-8,
-"5f72e02fc8e6"
-],
-"geometry/YX2GDZJMBV::framing/member:W-G-S-closure-0-sheathing": [
-2.2352,
-3.4570458,
-8,
-"c3867b9c627b"
-],
-"geometry/YX2GDZJMBV::framing/member:W-G-S-closure-1-cladding": [
-2.2352,
-3.4570458,
-8,
-"0f80150cd25d"
-],
-"geometry/YX2GDZJMBV::framing/member:W-G-S-closure-1-sheathing": [
-2.2352,
-3.4570458,
-8,
-"83e758353814"
-],
 "geometry/YX2GDZJMBV::framing/member:collector-block-BM-BW-RE-000": [
 2.2352,
 2.3818255,
@@ -85781,12 +85781,6 @@
 "light_runs/LR-M-LIVING-W/z_m": 2.7178,
 "light_runs/LR-S-HALL-GAP/z_m": 5.4356,
 "light_runs/LR-S-HALL-GAP2/z_m": 5.4356,
-"member/03GPR9ZAA5/W-A-N2B-closure-0-cladding": [
-8.014377,
-9.2512903,
-4,
-"53f30ee4fded"
-],
 "member/03GPR9ZAA5/block-2-000-00": [
 6.096,
 6.1849,
@@ -93425,12 +93419,6 @@
 2,
 "9f8639930557"
 ],
-"member/CAW101AAAA/W-A-S1-closure-0-cladding": [
-6.414177,
-7.8271509,
-4,
-"d11855918e0c"
-],
 "member/CAW101AAAA/block-2-000-00": [
 6.096,
 6.1849,
@@ -93604,12 +93592,6 @@
 7.633377,
 2,
 "0355906a08be"
-],
-"member/CAW102AAAA/W-A-S2-closure-0-cladding": [
-7.811177,
-9.2512903,
-4,
-"f4989b9b6c5d"
 ],
 "member/CAW102AAAA/block-2-000-00": [
 6.096,
@@ -94120,12 +94102,6 @@
 8.62965,
 2,
 "8a624720baac"
-],
-"member/CAW103AAAA/W-A-S3-closure-0-cladding": [
-6.414177,
-9.2512903,
-4,
-"354546601fd6"
 ],
 "member/CAW103AAAA/block-2-000-00": [
 6.096,
@@ -94733,12 +94709,6 @@
 2,
 "7ff7608f3a9a"
 ],
-"member/CAW104AAAA/W-A-N1-closure-0-cladding": [
-6.414177,
-9.2495509,
-4,
-"c1ec5c1a1915"
-],
 "member/CAW104AAAA/block-2-000-00": [
 6.096,
 6.1849,
@@ -95284,12 +95254,6 @@
 8.62965,
 2,
 "8a624720baac"
-],
-"member/CAW105AAAA/W-A-N2-closure-0-cladding": [
-6.414177,
-8.0320903,
-4,
-"61f35f72fc99"
 ],
 "member/CAW105AAAA/block-2-000-00": [
 6.096,
@@ -97775,30 +97739,6 @@
 2,
 "76cb137c6100"
 ],
-"member/CGW101AAAA/W-G-S-closure-0-cladding": [
-2.2352,
-3.4570458,
-4,
-"3b165b4a8444"
-],
-"member/CGW101AAAA/W-G-S-closure-0-sheathing": [
-2.2352,
-3.4570458,
-4,
-"c351624ee0ee"
-],
-"member/CGW101AAAA/W-G-S-closure-1-cladding": [
-2.2352,
-3.4570458,
-4,
-"99db900e4f04"
-],
-"member/CGW101AAAA/W-G-S-closure-1-sheathing": [
-2.2352,
-3.4570458,
-4,
-"62c43365483f"
-],
 "member/CGW101AAAA/backing-0-000": [
 0.1016,
 0.38735,
@@ -98068,30 +98008,6 @@
 2.159,
 2,
 "4486e55a3422"
-],
-"member/CGW103AAAA/W-G-N-closure-0-cladding": [
-2.2352,
-3.4570458,
-4,
-"3b165b4a8444"
-],
-"member/CGW103AAAA/W-G-N-closure-0-sheathing": [
-2.2352,
-3.4570458,
-4,
-"c351624ee0ee"
-],
-"member/CGW103AAAA/W-G-N-closure-1-cladding": [
-2.2352,
-3.4570458,
-4,
-"99db900e4f04"
-],
-"member/CGW103AAAA/W-G-N-closure-1-sheathing": [
-2.2352,
-3.4570458,
-4,
-"62c43365483f"
 ],
 "member/CGW103AAAA/corner-start": [
 -0.2667,
@@ -112967,36 +112883,6 @@
 2,
 "51451d2d8a27"
 ],
-"member/CSW102BAAA/W-S-E2-closure-0-cladding": [
-6.11505,
-6.4222134,
-4,
-"a7a991aadf96"
-],
-"member/CSW102BAAA/W-S-E2-closure-0-outer-girt": [
-6.33095,
-6.423702,
-4,
-"0a3d5890b2b6"
-],
-"member/CSW102BAAA/W-S-E2-closure-0-sheathing": [
-6.11505,
-6.493552,
-4,
-"472ec7872078"
-],
-"member/CSW102BAAA/W-S-E2-closure-0-spray-foam": [
-6.11505,
-6.464977,
-4,
-"862d7a8d8f23"
-],
-"member/CSW102BAAA/W-S-E2-closure-0-vent-gap": [
-6.11505,
-6.436402,
-4,
-"3065cb0d11c7"
-],
 "member/CSW102BAAA/block-2-000-00": [
 3.048,
 3.1369,
@@ -113398,36 +113284,6 @@
 5.58165,
 2,
 "dea94eae887a"
-],
-"member/CSW103AAAA/W-S-E1-closure-0-cladding": [
-6.11505,
-6.4222134,
-4,
-"a7a991aadf96"
-],
-"member/CSW103AAAA/W-S-E1-closure-0-outer-girt": [
-6.33095,
-6.423702,
-4,
-"0a3d5890b2b6"
-],
-"member/CSW103AAAA/W-S-E1-closure-0-sheathing": [
-6.11505,
-6.493552,
-4,
-"472ec7872078"
-],
-"member/CSW103AAAA/W-S-E1-closure-0-spray-foam": [
-6.11505,
-6.464977,
-4,
-"862d7a8d8f23"
-],
-"member/CSW103AAAA/W-S-E1-closure-0-vent-gap": [
-6.11505,
-6.436402,
-4,
-"3065cb0d11c7"
 ],
 "member/CSW103AAAA/block-2-000-00": [
 3.048,
@@ -113861,36 +113717,6 @@
 2,
 "dea94eae887a"
 ],
-"member/CSW104AAAA/W-S-E3-closure-0-cladding": [
-6.11505,
-6.4222134,
-4,
-"a7a991aadf96"
-],
-"member/CSW104AAAA/W-S-E3-closure-0-outer-girt": [
-6.33095,
-6.423702,
-4,
-"0a3d5890b2b6"
-],
-"member/CSW104AAAA/W-S-E3-closure-0-sheathing": [
-6.11505,
-6.493552,
-4,
-"472ec7872078"
-],
-"member/CSW104AAAA/W-S-E3-closure-0-spray-foam": [
-6.11505,
-6.464977,
-4,
-"862d7a8d8f23"
-],
-"member/CSW104AAAA/W-S-E3-closure-0-vent-gap": [
-6.11505,
-6.436402,
-4,
-"3065cb0d11c7"
-],
 "member/CSW104AAAA/block-2-000-00": [
 3.048,
 3.1369,
@@ -114304,36 +114130,6 @@
 5.58165,
 2,
 "dea94eae887a"
-],
-"member/CSW105AAAA/W-S-E4-closure-0-cladding": [
-6.11505,
-6.4222134,
-4,
-"a7a991aadf96"
-],
-"member/CSW105AAAA/W-S-E4-closure-0-outer-girt": [
-6.33095,
-6.423702,
-4,
-"0a3d5890b2b6"
-],
-"member/CSW105AAAA/W-S-E4-closure-0-sheathing": [
-6.11505,
-6.493552,
-4,
-"472ec7872078"
-],
-"member/CSW105AAAA/W-S-E4-closure-0-spray-foam": [
-6.11505,
-6.464977,
-4,
-"862d7a8d8f23"
-],
-"member/CSW105AAAA/W-S-E4-closure-0-vent-gap": [
-6.11505,
-6.436402,
-4,
-"3065cb0d11c7"
 ],
 "member/CSW105AAAA/block-2-000-00": [
 3.048,
@@ -115907,36 +115703,6 @@
 2,
 "dea94eae887a"
 ],
-"member/CSW110AAAA/W-S-W1-closure-0-cladding": [
-6.11505,
-6.4222134,
-4,
-"a7a991aadf96"
-],
-"member/CSW110AAAA/W-S-W1-closure-0-outer-girt": [
-6.33095,
-6.423702,
-4,
-"0a3d5890b2b6"
-],
-"member/CSW110AAAA/W-S-W1-closure-0-sheathing": [
-6.11505,
-6.493552,
-4,
-"472ec7872078"
-],
-"member/CSW110AAAA/W-S-W1-closure-0-spray-foam": [
-6.11505,
-6.464977,
-4,
-"862d7a8d8f23"
-],
-"member/CSW110AAAA/W-S-W1-closure-0-vent-gap": [
-6.11505,
-6.436402,
-4,
-"3065cb0d11c7"
-],
 "member/CSW110AAAA/backing-0-000": [
 3.89255,
 4.0767,
@@ -116327,36 +116093,6 @@
 2,
 "dea94eae887a"
 ],
-"member/CSW111AAAA/W-S-W2-closure-0-cladding": [
-6.11505,
-6.4222134,
-4,
-"a7a991aadf96"
-],
-"member/CSW111AAAA/W-S-W2-closure-0-outer-girt": [
-6.33095,
-6.423702,
-4,
-"0a3d5890b2b6"
-],
-"member/CSW111AAAA/W-S-W2-closure-0-sheathing": [
-6.11505,
-6.493552,
-4,
-"472ec7872078"
-],
-"member/CSW111AAAA/W-S-W2-closure-0-spray-foam": [
-6.11505,
-6.464977,
-4,
-"862d7a8d8f23"
-],
-"member/CSW111AAAA/W-S-W2-closure-0-vent-gap": [
-6.11505,
-6.436402,
-4,
-"3065cb0d11c7"
-],
 "member/CSW111AAAA/block-2-000-00": [
 3.048,
 3.1369,
@@ -116614,36 +116350,6 @@
 5.58165,
 2,
 "dea94eae887a"
-],
-"member/CSW112AAAA/W-S-W3-closure-0-cladding": [
-6.11505,
-6.4222134,
-4,
-"a7a991aadf96"
-],
-"member/CSW112AAAA/W-S-W3-closure-0-outer-girt": [
-6.33095,
-6.423702,
-4,
-"0a3d5890b2b6"
-],
-"member/CSW112AAAA/W-S-W3-closure-0-sheathing": [
-6.11505,
-6.493552,
-4,
-"472ec7872078"
-],
-"member/CSW112AAAA/W-S-W3-closure-0-spray-foam": [
-6.11505,
-6.464977,
-4,
-"862d7a8d8f23"
-],
-"member/CSW112AAAA/W-S-W3-closure-0-vent-gap": [
-6.11505,
-6.436402,
-4,
-"3065cb0d11c7"
 ],
 "member/CSW112AAAA/block-2-000-00": [
 3.048,
@@ -117262,36 +116968,6 @@
 5.58165,
 2,
 "dea94eae887a"
-],
-"member/CSW113AAAA/W-S-W4-closure-0-cladding": [
-6.11505,
-6.4222134,
-4,
-"a7a991aadf96"
-],
-"member/CSW113AAAA/W-S-W4-closure-0-outer-girt": [
-6.33095,
-6.423702,
-4,
-"0a3d5890b2b6"
-],
-"member/CSW113AAAA/W-S-W4-closure-0-sheathing": [
-6.11505,
-6.493552,
-4,
-"472ec7872078"
-],
-"member/CSW113AAAA/W-S-W4-closure-0-spray-foam": [
-6.11505,
-6.464977,
-4,
-"862d7a8d8f23"
-],
-"member/CSW113AAAA/W-S-W4-closure-0-vent-gap": [
-6.11505,
-6.436402,
-4,
-"3065cb0d11c7"
 ],
 "member/CSW113AAAA/block-2-000-00": [
 3.048,
@@ -121636,36 +121312,6 @@
 5.718175,
 2,
 "51451d2d8a27"
-],
-"member/CSW154AAAA/W-S-W1B-closure-0-cladding": [
-6.11505,
-6.4222134,
-4,
-"a7a991aadf96"
-],
-"member/CSW154AAAA/W-S-W1B-closure-0-outer-girt": [
-6.33095,
-6.423702,
-4,
-"0a3d5890b2b6"
-],
-"member/CSW154AAAA/W-S-W1B-closure-0-sheathing": [
-6.11505,
-6.493552,
-4,
-"472ec7872078"
-],
-"member/CSW154AAAA/W-S-W1B-closure-0-spray-foam": [
-6.11505,
-6.464977,
-4,
-"862d7a8d8f23"
-],
-"member/CSW154AAAA/W-S-W1B-closure-0-vent-gap": [
-6.11505,
-6.436402,
-4,
-"3065cb0d11c7"
 ],
 "member/CSW154AAAA/block-2-000-00": [
 3.048,

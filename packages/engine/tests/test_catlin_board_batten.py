@@ -3,6 +3,7 @@ import pytest
 
 from typehaus.emit.gltf import emit_gltf_dict
 from typehaus.emit.gltf.validate import validate_gltf
+from typehaus.resolve.model_wall_skin import skin_of
 
 
 def test_band_is_a_panel_cut_with_backed_girt_courses(catlin_model_ro):
@@ -52,7 +53,7 @@ def test_catlin_cladding_depths_supports_and_gable_meshes(catlin_model_ro):
             if layer.material_ref == 'corrugated-panel-24':
                 assert layer.thickness_m == pytest.approx(.022225)
                 assert layer.surface_mesh and layer.surface_mesh.triangles
-    closures = [member for roof in model.roofs for member in roof.members
+    closures = [member for member in (s.member for s in model.wall_skin_extensions)
                 if member.material == 'board-batten-24' and member.category == 'cladding']
     assert closures
     assert all(member.surface_mesh and member.surface_mesh.triangles for member in closures)
@@ -119,8 +120,8 @@ def test_garage_north_valleys_clear_the_head_lap_and_continue_through_the_gable(
         return {(round(x, 9), round(y, 9)) for x, y, z in mesh.positions
                 if abs(z - wall.z1_m) < 1e-9 and 2 < x < 9}
 
-    closures = [member.surface_mesh for roof in model.roofs for member in roof.members
-                if member.parent_uid == wall.uid and member.category == 'cladding']
+    closures = [skin.member.surface_mesh for skin in skin_of(model, wall)
+                if skin.member.category == 'cladding']
     assert len(closures) == 2
     assert all(min(y for _, y, _ in mesh.positions) >= flashing_face - 1e-9 for mesh in closures)
     assert seam(skin.surface_mesh) == set().union(*(seam(mesh) for mesh in closures))
