@@ -200,9 +200,9 @@ def emit_wall_marks(c: Canvas, house: ResolvedModel, storey: str) -> SheetWalls:
         kind = kinds[wall.tag]
         lengths.setdefault(kind.letter, Counter())[kind] += LineString(wall.axis).length
     typical = {counts.most_common(1)[0][0] for letter, counts in lengths.items()
-               if letter != "C" and len(counts) > 1}
+               if letter != "C"}
     for kind, lines in _runs(walls, kinds).items():
-        if kind in typical or len(lengths[kind.letter]) == 1 and kind.letter != "C":
+        if kind in typical:
             continue
         for line, thick in lines:
             if line.length >= _SHORT_IN:
@@ -244,13 +244,14 @@ def _mark(c: Canvas, line: LineString, thick: float, text: str) -> None:
     spots = []
     for t in [i / 20.0 for i in range(1, 20)]:
         for side in (1, -1):
-            for step in range(6):
+            for step in range(20):
                 off = side * (thick / 2.0 + half + (0.10 + 0.07 * step) * c.per)
                 at = line.interpolate(t, normalized=True)
                 spots.append(((at.x - ty * off, at.y + tx * off),
                               0.5 * step + abs(t - 0.5) * 0.8))
     found = c.best((w, h), [s for s in spots if c.holds(s[0])])
     if found is None or found[1] >= HARD:
+        c.lost.append(text)
         return
     x, y = found[0]
     ring = box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)

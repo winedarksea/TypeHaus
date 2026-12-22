@@ -68,6 +68,14 @@ def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
     return blocks
 
 
+def room_block(part: Part) -> list[ScheduleBlock]:
+    """What the plan had no room to letter in its small rooms."""
+    heads, rows = ("Room", "Area", "Ceiling", "Enlarged plan"), part.rooms
+    if all(row[-1] == "-" for row in rows):
+        heads, rows = heads[:-1], tuple(row[:-1] for row in rows)
+    return [ScheduleTable("SMALL ROOMS ON THIS SHEET", heads, rows)] if rows else []
+
+
 def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
     index, alarms, walls = view_index(model), part.alarms, part.walls
 

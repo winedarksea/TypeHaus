@@ -70,6 +70,16 @@ def test_framing_plan_draws_stair_opening(catlin_model_ro):
     assert "FO-S-STAIR" in opening_tags
 
 
+def test_every_floor_opening_marked_on_the_plan_is_set_out_in_the_table(catlin_model_ro):
+    blocks: list = []
+    scene = build_framing_plan(catlin_model_ro, "main", collect=blocks)
+    rows = next(b for b in blocks if b.title == "FLOOR OPENINGS").rows
+    words = " ".join([*(n.content for n in scene.nodes if isinstance(n, Text)),
+                      *(r.text for r in scene.annotation_requests)]).split()
+    assert {row[0] for row in rows} == {word for word in words if word.startswith("FO")}
+    assert all("—" not in row[2:5] for row in rows)
+
+
 def test_stair_opening_clips_joists_and_uses_declared_west_bearing(catlin_model_ro):
     floor = next(floor for floor in catlin_model_ro.floors if floor.tag == "FS-S-WEST")
     opening = catlin_model_ro.plan.by_tag("FO-S-STAIR")

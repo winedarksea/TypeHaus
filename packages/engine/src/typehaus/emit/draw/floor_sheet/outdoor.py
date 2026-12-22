@@ -108,7 +108,10 @@ def size_inside(c: Canvas, across: bool, span: tuple[float, float],
     if c.window is not None:
         near, far = c.window[across], c.window[across + 2]
         side = max(side[0], near), min(side[1], far)
+    if side[1] <= side[0]:
+        return   # the other sheet draws it
     if side[1] - side[0] < 2.2 * inset or hi - lo < 0.3 * c.per:
+        c.lost.append(text)
         return
     best = None
     steps = 24
@@ -127,6 +130,8 @@ def size_inside(c: Canvas, across: bool, span: tuple[float, float],
             best = (cost, level)
     if best is not None and best[0] < HARD:
         string(c, across, best[1], span, anywhere=True)
+    else:
+        c.lost.append(text)
 
 
 def floor_level(model: ResolvedModel, tag: str) -> str:
@@ -171,8 +176,8 @@ def risers(model: ResolvedModel, system: str, at_z: float) -> list[tuple[float, 
 
 
 def emit_radon(c: Canvas, model: ResolvedModel, storey: str) -> None:
-    """The radon pipe where it passes up through this floor."""
-    for at in risers(model, "radon", floor_z(model, storey) + PLAN_CUT_HEIGHT_M)[:1]:
+    """Each radon pipe where it passes up through this floor."""
+    for at in risers(model, "radon", floor_z(model, storey) + PLAN_CUT_HEIGHT_M):
         if c.holds(to_in(at)):
             _riser(c, to_in(at))
 
@@ -185,9 +190,8 @@ def _riser(c: Canvas, at: tuple[float, float]) -> None:
     leader(c, at, [("RADON VENT", NOTE)])
 
 
-def leader(c: Canvas, at: tuple[float, float], lines, limit: float = HARD,
-           within: Polygon | None = None) -> bool:
-    """``lines`` in the clear paper nearest ``at``, a line back to it."""
+def leader(c: Canvas, at: tuple[float, float], lines) -> bool:
+    """``lines`` in the clear paper nearest ``at``, a line back to it; else they are lost."""
     from typehaus.emit.draw.floor_sheet.labels import _stack, _stack_size
 
     w, h = _stack_size(c, lines)
@@ -196,9 +200,9 @@ def leader(c: Canvas, at: tuple[float, float], lines, limit: float = HARD,
              for i in range(-14, 15) for j in range(-14, 15)
              for spot in ((at[0] + i * 0.12 * p, at[1] + j * 0.12 * p),)
              if abs(i) * 0.12 * p > w / 2 + 0.06 * p or abs(j) * 0.12 * p > h / 2 + 0.06 * p]
-    found = c.best((w, h), [
-        s for s in spots if c.holds(s[0]) and (within is None or within.contains(Point(s[0])))])
-    if found is None or found[1] >= limit:
+    found = c.best((w, h), [s for s in spots if c.holds(s[0])])
+    if found is None or found[1] >= HARD:
+        c.lost.append(" ".join(text for text, _style in lines))
         return False
     x, y = found[0]
     body = box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)

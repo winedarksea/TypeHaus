@@ -12,6 +12,7 @@ from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.scene import Scene
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedule_plan_sheet import lay_out
+from typehaus.emit.draw.section_keys import ASSEMBLIES
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, view_scale
 from typehaus.resolve.model import ResolvedModel
 
@@ -50,7 +51,7 @@ class SectionSheet:
     @staticmethod
     def sheet_blocks(model: ResolvedModel,
                      members: Sequence[tuple[str, SectionSheet, float]]) -> list[ScheduleBlock]:
-        """One table a kind for the sheet; the views' letters stand under their view."""
+        """One table a kind for the sheet; rows that differ stand under their view."""
         tables: dict[str, tuple[ScheduleTable, dict[str, tuple]]] = {}
         rest: dict[ScheduleBlock, None] = {}
         for bubble, member, scale in members:
@@ -61,7 +62,11 @@ class SectionSheet:
                     rest[block] = None
         out: list[ScheduleBlock] = []
         for first, rows in tables.values():
-            if len(set(rows.values())) > 1:
+            if first.title == ASSEMBLIES:   # lettered once for the sheet
+                merged = {row: None for own in rows.values() for row in own}
+                out.append(replace(first, rows=tuple(
+                    sorted(merged, key=lambda row: (len(row[0]), row[0])))))
+            elif len(set(rows.values())) > 1:
                 merged = tuple(row for bubble, own in rows.items()
                                for row in (f"View {bubble}", *own))
                 out.append(replace(first, rows=merged))

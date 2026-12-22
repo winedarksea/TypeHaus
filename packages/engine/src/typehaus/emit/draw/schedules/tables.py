@@ -30,6 +30,7 @@ from typehaus.emit.draw.sheet_style import (
     TextRole,
     text_kw,
     text_width,
+    us_spelling,
 )
 
 CELL_GAP_IN = 0.20       #: least air between two columns
@@ -107,7 +108,7 @@ def fold(text: str, width: float, role: TextRole = BODY, pt: float | None = None
     size = role.pt if pt is None else pt
     space = text_width("n n", role, size) - text_width("nn", role, size)
     lines: list[str] = []
-    for paragraph in text.split("\n"):
+    for paragraph in us_spelling(text).split("\n"):
         line, used = "", 0.0
         for word in _words(paragraph):
             wide = text_width(word, role, size)

@@ -27,7 +27,7 @@ from typehaus.emit.draw.schedules.paged_tables import (
     draw_plan_continues,
     paginate,
 )
-from typehaus.emit.draw.section_keys import block_lines
+from typehaus.emit.draw.section_keys import block_lines, one_lettering
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, set_view_scale
 from typehaus.emit.draw.sheet_furniture import _draw_north_arrow
 from typehaus.emit.draw.sheet_geometry import (
@@ -72,6 +72,7 @@ class PlacedView:
         return w, h + PAD_IN + self.caption.size(w)[1]
 
 
+@one_lettering()
 def write_view_sheet(pdf, model, number: str, title: str, *,
                      views: Sequence[SheetView], continues: str = "",
                      blocks: Sequence[ScheduleBlock] = (),

@@ -6,6 +6,7 @@ cut away when the canvas is finished, so nothing prints through lettering.
 
 from __future__ import annotations
 
+import logging
 import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -28,6 +29,7 @@ NOTE = (LABEL, 9.0, 9.0)
 Style = tuple[TextRole, float, float]
 
 HARD = 1000.0
+_LOG = logging.getLogger(__name__)
 _PITCH = 1.22 / 72.0   #: line pitch, inches a point
 _CLEAR_IN = 0.03       #: air kept round lettering
 
@@ -54,6 +56,8 @@ class Canvas:
         self._things: list = []
         self._weights: list[float] = []
         self._tree: STRtree | None = None
+        self.name = ""                  #: the drawing, for a warning
+        self.lost: list[str] = []       #: labels no paper was found for
 
     # ---------------------------------------------------------------- drawing
     def holds(self, at: Pt) -> bool:
@@ -166,6 +170,8 @@ class Canvas:
 
     def finished(self) -> list[IRNode]:
         """Fills, then linework cut round every label, then lettering."""
+        for text in dict.fromkeys(self.lost):
+            _LOG.warning("%s: no clear paper for %r", self.name or "plan", text)
         out = list(self.nodes)
         tree = STRtree(self._masks) if self._masks else None
         for ink in self.ink:

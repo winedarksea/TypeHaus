@@ -206,7 +206,7 @@ def test_a_facade_draws_as_one_run_not_one_rectangle_per_segment(catlin_model):
     assert top - low > 15 * FT, "the merged run should span more than one storey"
     bands = [node for node in drawn.nodes if isinstance(node, Polyline)
              and node.layer == "A-ROOF-TRIM"]
-    assert any(abs(max(p[1] for p in node.points) - low) < 0.1 for node in bands), \
+    assert any(abs(max(p[1] for p in node.points) - low) < 0.01 for node in bands), \
         "the merged run should start on the top of the band trim"
 
 

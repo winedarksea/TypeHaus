@@ -62,8 +62,8 @@ def general_notes_blocks(model: ResolvedModel, profile: JurisdictionProfile | No
             "Floor plans: from the outside face of wall sheathing or concrete to the faces of "
             "studs, and to the centers of openings. Openings in concrete are dimensioned to both "
             "edges.",
-            *((f"Framing plans, {framing}: to the centers of bearing walls, posts and beams, and "
-               "to the edges of floor openings.",) if framing else ()),
+            *((f"Framing plans, {framing}: to the centers of bearing walls, posts and beams. "
+               "Each lists where its floor openings stand.",) if framing else ()),
             *((f"Foundation plan, {foundation}: overall to the faces of the concrete. Footings, "
                "pads, posts and sleeves are to their centers.",) if foundation else ()),
             "Roof plan: to the roof edges and ridges. Overhangs are from the wall face.",

@@ -129,6 +129,8 @@ def test_finishes_are_keyed_and_named_in_words(catlin_model):
     assert not {row.name for row in keys.finishes} & names
     foundation = next(row for row in keys.finishes if row.where == "House foundation")
     assert "coating" in foundation.name   # not the foam under it
+    assert not [row.name for row in keys.finishes for word in ("plywood", "osb", "studs")
+                if word in row.name.lower()]
     assert set(keys.finishes.values()) <= {
         t for f in ("north", "west") for t in _texts(annotate_elevation(
             catlin_model, project_elevation(catlin_model, f), 0.1875, keys))}
@@ -196,6 +198,21 @@ def test_the_foundation_below_grade_is_dashed_with_its_depth(catlin_model):
         assert max(point[1] for point in node.points) <= grade_z + 1e-6
     assert any("footing" in t.lower() and t.endswith("below grade")
                for t in _texts(scene))
+    assert {"SL-SG-FIELD", "W-SG-S"} <= {node.tag for node in buried}   # the sunken court
+
+
+def test_a_partial_elevation_shows_what_the_four_hide(catlin_model):
+    """The wall behind the garage and the sunken court's are drawn, so no opening goes unseen."""
+    from typehaus.emit.draw.elevation_sheet import ElevationSet
+
+    whole = ElevationSet()
+    north, south = (_texts(whole.scene(catlin_model, facing, 0.25)) for facing in
+                    ("north", "south"))
+    assert "HOUSE NORTH WALL, MAIN FLOOR" in north
+    assert "HOUSE SOUTH WALL, BASEMENT" in south
+    notes = [n for block in whole.blocks(catlin_model, ["north", "south"])
+             for n in getattr(block, "notes", ())]
+    assert not any("no elevation shows" in note for note in notes)
 
 
 def test_the_four_elevations_share_one_scale(catlin_model):
@@ -207,6 +224,9 @@ def test_the_four_elevations_share_one_scale(catlin_model):
         scenes = framed_elevations(catlin_model, paper)
         labels = {scene.frame.scale_label for scene in scenes.values()}
         assert len(labels) == 1 and "N.T.S" not in labels.pop()
+        for scene in scenes.values():   # the shortest level rung still holds its figure
+            rungs = [abs(n.p1[1] - n.p0[1]) for n in scene.nodes if isinstance(n, ArchDimension)]
+            assert min(rungs) * scene.frame.scale / 12.0 >= 0.5
 
 
 def test_opening_tags_are_the_plan_marks_and_clear_each_other(catlin_model):

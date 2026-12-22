@@ -9,6 +9,7 @@ from typehaus.emit.draw.foundation_marks import foundation_marks, mark_list, mar
 from typehaus.emit.draw.foundation_schedule import _layer_thickness
 from typehaus.emit.draw.plan_labels import inches_fraction, room_name
 from typehaus.emit.draw.schedules.opening_facts import NONE, product_name, short_name
+from typehaus.emit.draw.sheet_style import us_spelling
 from typehaus.emit.draw.view_titles import _assembly_words, roof_name, sentence, storey_name
 from typehaus.resolve.model import ResolvedModel
 
@@ -19,15 +20,6 @@ _QUALIFIER = re.compile(r"[,(;:]| / | - ")
 def join_words(names: Iterable[str]) -> str:
     listed = list(dict.fromkeys(names))
     return " and ".join([", ".join(listed[:-1]), listed[-1]] if len(listed) > 1 else listed)
-
-
-def us_spelling(text: str) -> str:
-    """Catalog text in the drawings' spelling."""
-    for ours, theirs in (("luminium", "luminum"), ("vapour", "vapor"), ("Vapour", "Vapor"),
-                         ("grey", "gray"), ("Grey", "Gray"), ("centre", "center"),
-                         ("colour", "color"), ("Colour", "Color")):
-        text = text.replace(ours, theirs)
-    return text
 
 
 def material_name(model: ResolvedModel, ref: str | None) -> str:

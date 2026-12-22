@@ -7,7 +7,9 @@ plain words, inside face first, with the R-value the energy check graded.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 from shapely.geometry.base import BaseGeometry
@@ -31,10 +33,13 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import is_pour_slab
 
+ASSEMBLIES = "Assemblies"
 _COATING_IN = 0.02
 _MIN_LAYERS = 2
 _SPACING_IN = 16.0       #: what the framing solver lays an unspaced wall at
 _LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+#: Assembly row -> letter, shared by the views of one sheet.
+_SHEET: ContextVar[dict[tuple, str] | None] = ContextVar("_SHEET", default=None)
 _MIN_SHOWN_IN2 = 60.0    #: a sliver of an assembly at a crop's edge takes no key
 
 
@@ -68,8 +73,22 @@ def section_keys(model: ResolvedModel, cut: Cut, cropped: bool) -> list[Key]:
     for item in sorted(found, key=lambda f: f.rank):
         row = (item.name, item.build_up, *graded.get(item.ref, ("—", "—")))
         rows[row] = rows.get(row, ()) + item.targets
-    return [Key(letter, *row, targets)
-            for letter, (row, targets) in zip(_LETTERS, rows.items(), strict=False)]
+    given = _SHEET.get()
+    given = {} if given is None else given
+    for row in rows:
+        turn, at = divmod(len(given), len(_LETTERS))
+        given.setdefault(row, (_LETTERS[turn - 1] if turn else "") + _LETTERS[at])
+    return [Key(given[row], *row, targets) for row, targets in rows.items()]
+
+
+@contextmanager
+def one_lettering() -> Iterator[None]:
+    """Sections built in here letter equal assemblies alike and no two others the same."""
+    token = _SHEET.set({})
+    try:
+        yield
+    finally:
+        _SHEET.reset(token)
 
 
 def _graded(model: ResolvedModel) -> dict[str, tuple[str, str]]:
@@ -315,7 +334,7 @@ def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
     blocks: list[ScheduleBlock] = []
     if keys:
         blocks.append(ScheduleTable(
-            "Assemblies", ("Key", "Assembly", "R-value", "Required"),
+            ASSEMBLIES, ("Key", "Assembly", "R-value", "Required"),
             tuple((k.letter, f"{k.name}: {k.build_up}", k.provided, k.required) for k in keys),
             notes=("Walls and roof are listed from the inside out, floors from the top down.",)))
     rows = stud_stacks(model) if stacks else []

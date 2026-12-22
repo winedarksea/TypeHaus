@@ -78,8 +78,9 @@ class _Placed:
 
 def _scaled(build: Build, paper: tuple[float, float], scales: Sequence[tuple[float, str]],
             key: KeyPlan | None = None) -> _Placed:
-    """The plan at the first of ``scales`` it fits."""
-    for scale, label in scales:
+    """The plan at the first of ``scales`` it fits, no larger than the builder's ``largest``."""
+    largest = getattr(build, "largest", None) or float("inf")
+    for scale, label in [s for s in scales if s[0] <= largest] or scales:
         scene, blocks = build(scale)
         reserve = dimension_reserve(scene, scale)
         frame = frame_for_scene(scene, paper, reserve=reserve)
@@ -231,6 +232,7 @@ def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mappin
         return scene, blocks
 
     built.together = getattr(build, "together", False)  # type: ignore[attr-defined]
+    built.largest = getattr(build, "largest", None)  # type: ignore[attr-defined]
     return built
 
 

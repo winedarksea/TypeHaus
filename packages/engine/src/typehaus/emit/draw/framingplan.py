@@ -13,6 +13,7 @@ from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
+from typehaus.emit.draw.elevation import display_facing
 from typehaus.emit.draw.foundation_labels import add_label
 from typehaus.emit.draw.foundation_legend import (
     KeyRow,
@@ -32,6 +33,11 @@ from typehaus.emit.draw.framing_labels import (
     span_labels,
 )
 from typehaus.emit.draw.framing_levels import FramedLevel, framed_levels
+from typehaus.emit.draw.framing_openings import (
+    floor_openings,
+    opening_marks,
+    opening_schedule,
+)
 from typehaus.emit.draw.framing_schedule import (
     build_storey_framing_schedules,
     framing_open_items,
@@ -49,6 +55,7 @@ from typehaus.emit.draw.schedule_block import (
     emit_block_columns,
     metrics_for,
 )
+from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import (
     BEARING,
     LOCATING,
@@ -64,6 +71,8 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 _DOT_PT = 2.2
+_SAME_LINE_M = 0.003
+_BESIDE_POST_M = 0.1524
 _KEY_LAYER = "A-ANNO-SYMB"
 _HEAVY = frozenset({"trimmer", "header", "sister_joist"})
 
@@ -94,8 +103,10 @@ def build_framing_plan(model: ResolvedModel, storey: str,
         if stair.storey == storey and stair.winder_turn is not None:
             emit_winder_framing(b, stair)
     seen: set[str] = set()
+    marks = opening_marks(model, levels)
     labels = [label for level in levels for label in (
-        *_openings(b, model, level, scale, seen), *_beams_and_posts(b, model, level, scale, seen))]
+        *_openings(b, model, level, scale, seen, marks),
+        *_beams_and_posts(b, model, level, scale, seen))]
     _headers(b, levels, seen)
     places = memo(model, ("level_hardware", storey), lambda: level_hardware(model, levels))
     per_pt = model_in_per_pt(scale)
@@ -105,7 +116,7 @@ def build_framing_plan(model: ResolvedModel, storey: str,
     points = [p for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
     within = _bounds(points)
     blocked = [*bearing, *(Polygon([p.xy_m for p in opening.outline]) for opening in
-                           _floor_openings(model, levels))]
+                           floor_openings(model, levels))]
     for level in levels:
         labels += span_labels(b, level, scale, within, blocked)
     labels += header_labels(model, levels, scale, within)
@@ -123,6 +134,10 @@ def build_framing_plan(model: ResolvedModel, storey: str,
     return b.build()
 
 
+#: A joist plan gains nothing past this, and its schedules need the paper.
+build_framing_plan.largest = 0.375  # type: ignore[attr-defined]
+
+
 def _bounds(points: Sequence[tuple[float, float]]) -> tuple[float, float, float, float]:
     xs, ys = zip(*points, strict=True)
     return min(xs), min(ys), max(xs), max(ys)
@@ -130,12 +145,13 @@ def _bounds(points: Sequence[tuple[float, float]]) -> tuple[float, float, float,
 
 def _framing_tiers(model: ResolvedModel,
                    levels: tuple[FramedLevel, ...]) -> list[Tier | None]:
-    """Locating (bearing lines, posts, beams, floor-opening edges, openings in bearing walls),
-    the declared bearing lines c/c, and the overall of the walls below to their faces."""
+    """Locating (bearing lines, posts, beams but not ledgers, openings in bearing walls), the
+    declared bearing lines c/c, and the overall of the walls below to their faces."""
     bearing = {wall.tag: wall for level in levels for wall in level.declared_bearing_walls}
     held = {*bearing, *(w.tag for level in levels for w in level.role_bearing_walls)}
     bearing_xs, bearing_ys = bearing_stations(model, bearing)
     xs, ys = list(bearing_xs), list(bearing_ys)
+    beside = {beam.tag for beam, _post, _axis, _off in _beams_beside_posts(model, levels)}
     for level in levels:
         for post in level.posts:
             x, y = post.position.xy_m
@@ -143,7 +159,8 @@ def _framing_tiers(model: ResolvedModel,
             ys.append(y)
         for beam, _span in level.beams:
             start, end = model.plan.by_tag(beam.start_node), model.plan.by_tag(beam.end_node)
-            if start is not None and end is not None:
+            if start is not None and end is not None and not (beam.ledger_on
+                                                              or beam.tag in beside):
                 beam_xs, beam_ys = line_stations([(start.position.xy_m, end.position.xy_m)])
                 xs.extend(beam_xs)
                 ys.extend(beam_ys)
@@ -152,14 +169,39 @@ def _framing_tiers(model: ResolvedModel,
                 opening_xs, opening_ys = wall_opening_stations(model, wall, (opening_tag,))
                 xs.extend(opening_xs)
                 ys.extend(opening_ys)
-    for opening in _floor_openings(model, levels):
-        xs.extend(point.xy_m[0] for point in opening.outline)
-        ys.extend(point.xy_m[1] for point in opening.outline)
     storeys = _bearing_storeys(levels)
     below = [wall for wall in model.walls if wall.storey in storeys]
     return [Tier(LOCATING, tuple(xs), tuple(ys)),
             Tier(BEARING, tuple(bearing_xs), tuple(bearing_ys)),
             overall_tier("O/A FACE WALL", below)]
+
+
+def _beams_beside_posts(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[tuple]:
+    """``(beam, post, axis, offset m)``: a beam a few inches off a post's line, which a note
+    sets out from the post, the string having no room for it."""
+    posts = {post.tag: post for level in levels for post in level.posts}
+    out = {}
+    for level in levels:
+        for beam, _span in level.beams:
+            start, end = model.plan.by_tag(beam.start_node), model.plan.by_tag(beam.end_node)
+            if start is None or end is None or beam.ledger_on:
+                continue
+            for axis, found in enumerate(line_stations([(start.position.xy_m,
+                                                         end.position.xy_m)])):
+                near = [(abs(at - post.position.xy_m[axis]), post.tag, at) for at in found
+                        for post in posts.values()]
+                if near and _SAME_LINE_M < min(near)[0] < _BESIDE_POST_M:
+                    _gap, tag, at = min(near)
+                    out[beam.tag] = (beam, posts[tag], axis, at - posts[tag].position.xy_m[axis])
+    return list(out.values())
+
+
+def _beside_notes(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[str]:
+    marks = levels[0].marks
+    return [f"{marks[beam.tag]} is centered {feet_inches(abs(off))} "
+            f"{display_facing(model, (('west', 'east'), ('south', 'north'))[axis][off > 0.0])} "
+            f"of the center of {marks[post.tag]}."
+            for beam, post, axis, off in _beams_beside_posts(model, levels)]
 
 
 def _bearing_storeys(levels: tuple[FramedLevel, ...]) -> list[str]:
@@ -168,17 +210,11 @@ def _bearing_storeys(levels: tuple[FramedLevel, ...]) -> list[str]:
                    if level.bearing_storey is not None})
 
 
-def _floor_openings(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list:
-    tags = dict.fromkeys(tag for level in levels for tag in level.system.openings)
-    found = [model.plan.by_tag(tag) for tag in tags]
-    return [o for o in found if o is not None and len(o.outline) >= 3]
-
-
 def _openings(b: SceneBuilder, model: ResolvedModel, level: FramedLevel, scale: float,
-              seen: set[str]) -> list:
-    """Floor openings crossed, each labelled with its use and the framing round IT."""
+              seen: set[str], marks: dict[str, str]) -> list:
+    """Floor openings crossed, each with its mark, and its use where there is room."""
     labels = []
-    for opening in _floor_openings(model, (level,)):
+    for opening in floor_openings(model, (level,)):
         if not _claim(seen, opening.tag):
             continue
         outline = [point.xy_m for point in opening.outline]
@@ -189,7 +225,7 @@ def _openings(b: SceneBuilder, model: ResolvedModel, level: FramedLevel, scale: 
             for ends in (((x0, y0), (x1, y1)), ((x0, y1), (x1, y0))):
                 b.add(Polyline(points=tuple(_in(p) for p in ends), layer="S-FRAM-OPEN",
                                lineweight=REFERENCE))
-        labels.append(opening_label(model, opening, _opening_member_marks(level, opening.tag),
+        labels.append(opening_label(model, opening, marks[opening.tag],
                                     Polygon(outline), scale, _bounds([_in(p) for m in
                                     level.floor.members for p in (m.p0, m.p1)])))
     return labels
@@ -263,8 +299,15 @@ def _key_rows(b: SceneBuilder, model: ResolvedModel, levels: Sequence[FramedLeve
 
 def _blocks(model: ResolvedModel, levels: tuple[FramedLevel, ...], places) -> list[ScheduleBlock]:
     blocks: list[ScheduleBlock] = list(build_storey_framing_schedules(model, levels, places))
+    below = [wall for wall in model.walls if wall.storey in _bearing_storeys(levels)]
+    round_it = {opening.tag: _opening_member_marks(level, opening.tag) for level in levels
+                for opening in floor_openings(model, (level,))}
+    openings = opening_schedule(model, levels, below, round_it)
+    if openings.rows:
+        blocks.append(openings)
     blocks.append(NoteBlock(title="FRAMING NOTES", numbered=True,
-                            notes=tuple(storey_framing_notes(model, levels))))
+                            notes=(*_beside_notes(model, levels),
+                                   *storey_framing_notes(model, levels))))
     if (gaps := open_items_table(model, memo(
             model, ("open_items", levels[0].floor.storey),
             lambda: framing_open_items(model, levels)))) is not None:
