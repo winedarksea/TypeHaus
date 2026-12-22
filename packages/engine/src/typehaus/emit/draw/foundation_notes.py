@@ -25,17 +25,26 @@ from typehaus.emit.draw.foundation_open_items import (
     _within_the_building,
     waterproofing_verdict,
 )
-from typehaus.emit.draw.foundation_reinforcement import electrode_footings
+from typehaus.emit.draw.foundation_reinforcement import (
+    electrode_footings,
+    fiber_only_curbs,
+    fiber_only_slabs,
+)
 from typehaus.emit.draw.foundation_schedule import (
     _layer_thickness,
     _material_words,
+    slab_use,
     under_slab_text,
 )
-from typehaus.emit.draw.structural_common import elevation_feet
+from typehaus.emit.draw.structural_common import elevation_feet, feet_inches
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:
     from typehaus.checks.jurisdiction import JurisdictionProfile
+
+
+#: Greatest control-joint spacing, in slab thicknesses.
+_JOINT_SPACING = 30.0
 
 
 def foundation_general_notes(model: ResolvedModel,
@@ -54,6 +63,8 @@ def foundation_general_notes(model: ResolvedModel,
     if footing_steps(model):
         notes.append("Step footings where the plan shows a step; both bottom elevations are given "
                      "there.")
+    notes.extend(_fiber_notes(model, marks))
+    notes.extend(_joint_notes(model, marks))
     notes.extend(_drainage_notes(model))
     notes.extend(_waterproofing_notes(model, marks))
     if model.embedded_straps:
@@ -74,6 +85,41 @@ def _datum_note(model: ResolvedModel) -> str:
             else "the project datum")
     return (f"Elevations (EL.) are in decimal feet from {base}, 0.00'. Design finished grade is "
             f"{elevation_feet(grade_datum(model))}.")
+
+
+def _fiber_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
+    """The pours whose fiber is the whole answer: no mesh, no bar."""
+    slabs = mark_list({marks.slab[tag] for tag in fiber_only_slabs(model)})
+    curbs = {marks.wall[tag] for tag in fiber_only_curbs(model)}
+    notes = []
+    if slabs:
+        notes.append(f"Slabs {slabs}: fiber in the mix at the dose scheduled controls cracking. "
+                     "No mesh or bars.")
+    if curbs:
+        notes.append(f"W{walls_text(curbs)[1:]}: low curb, no earth held back. Plain concrete "
+                     "with fiber, no bars.")
+    return notes
+
+
+def _joint_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
+    """Control joints are the crew's layout, inside limits; steps and equipment pads are small."""
+    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.thermal_break import strut_slab
+
+    slabs = [slab for slab in slabs_on_grade(model)
+             if slab_use(model, slab) not in ("Step", "Equipment pad")]
+    if not slabs:
+        return []
+    most = min(slab.z1_m - slab.z0_m for slab in slabs) * _JOINT_SPACING
+    notes = [f"Control joints in slabs {mark_list(marks.slab[s.tag] for s in slabs)}: contractor's "
+             f"layout. Space them no more than {feet_inches(most)} apart in near-square panels, "
+             "and start one at each inside corner. Cut one quarter of the slab's depth."]
+    strut = strut_slab(EngineeringContext(plan=model.plan, model=model, preferences=None))
+    if strut in marks.slab:
+        notes.append(f"Slab {marks.slab[strut]} carries the retaining walls' thrust from edge to "
+                     "edge. Cut no joint in it deeper than one quarter, and put no full-depth or "
+                     "filled joint across it.")
+    return notes
 
 
 def _drainage_notes(model: ResolvedModel) -> list[str]:

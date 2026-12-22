@@ -685,8 +685,13 @@ gap and authors steel to close it.
   at 4 lb/cy replaces the mesh (ACI 544.4R recognises it for drying-shrinkage and thermal
   crack control), which is why `INTERIOR_SLAB_MIX` exists as a separate mix from
   `DECK_CAP_MIX`'s plastic-shrinkage-only micro-monofilament. Control joints are still
-  required on that slab and are still not modelled anywhere — that IS a gap, and it is a
-  jointing gap, not a steel one.
+  required on that slab. **Owner, 2026-12-22:** fiber only is the intent wherever it is
+  sufficient, and the crew lays the joints out; they are not modelled. S-100 prints the limits
+  (30 x the slab's thickness, one quarter deep) and one hold: `SL-B-FLOOR` is the strut for the
+  court's thrust, so no full-depth or filled joint crosses it. A quarter-depth cut leaves
+  2 5/8", which scales `sunken_garden_court_free_body.md`'s 62.1 psi to 82.8 of 2,040 psi.
+- **`W-B-S2` / `W-B-S3`, the 7 1/4" court curbs.** 6" thick, no unbalanced fill, fiber mix:
+  plain by the same decision.
 
 - **`W-SG-ARCH`, the court's buried grade-beam strut.** Plain by design for a 100-year life:
   a soil-bedded compression member (ACI 318-19 §14.1.3) sitting in wet bedding stone, where
