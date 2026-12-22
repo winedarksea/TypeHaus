@@ -1,32 +1,30 @@
 """A-605: the stair and guard schedule (S1-103, S3-107), every number off the resolved model.
 
 Risers, goings, nosings, widths and landings are the stair's own members; headroom is the
-measure ``code.R311_7_2_stair_headroom`` makes; rail heights are the resolver's own
-``rail_rises``; the largest opening is ``code.R312_1_3``'s drawn-geometry measure.
+measure ``code.R311_7_2_stair_headroom`` makes. Guards and ladders: ``guard_schedule``.
 """
 
 from __future__ import annotations
 
-import math
 from collections import defaultdict
-from types import SimpleNamespace
 
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.guard_schedule import (  # noqa: F401 — _rail_faces is A-606's
+    GUARD_COLUMNS,
+    _rail_faces,
+    ft_text,
+    guard_rows,
+    in_text,
+    ladder_rows,
+    ladder_tables,
+    stair_name,
+)
+from typehaus.emit.draw.schedules.opening_facts import NONE, counted
 from typehaus.emit.draw.schedules.paged_tables import write_tables
-from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
-from typehaus.quantities import M_PER_IN
+from typehaus.emit.draw.view_titles import tag_words
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
-from typehaus.takeoff.railing_hardware import inch_text
-
-
-def _ft(length_m: float) -> str:
-    return feet_inches_8th(length_m / M_PER_IN, 16)
-
-
-def _in(length_m: float) -> str:
-    return inch_text(round(length_m / M_PER_IN * 16) / 16)
 
 
 def _flights(stair) -> list[int]:
@@ -67,11 +65,46 @@ def _headroom(model: ResolvedModel, stair, overhead) -> tuple[float, str] | None
     return worst
 
 
+STAIR_COLUMNS = ("STAIR", "SHAPE", "RISERS", "RISER", "TOTAL RISE", "FROM EL.", "TO EL.", "TREADS",
+                 "GOING", "TREAD", "NOSING", "RUN", "WIDTH", "LANDING LEVELS", "LEAST HEADROOM",
+                 "UNDER", "HANDRAILS")
+_SHAPES = {"straight": "Straight", "u_split_landing": "U, landing in two levels",
+           "u_level_landing": "U, level landing", "spiral": "Spiral, bought kit",
+           "right_angle_winder": "L, winders"}
+
+
+def _overhead_words(model: ResolvedModel, tag: str) -> str:
+    """What stands lowest over a stair, in words."""
+    from typehaus.emit.draw.plan_labels import room_name
+    from typehaus.emit.draw.view_titles import roof_name, sentence, storey_name
+
+    if any(roof.tag == tag for roof in model.roofs):
+        return roof_name(model, tag)
+    room = tag.removeprefix("CEIL-")
+    if room != tag and any(r.tag == room for r in model.rooms):
+        return f"Ceiling, {room_name(model, room).lower()}"
+    floor = next((f for f in model.floors if f.tag == tag), None)
+    if floor is not None:
+        if any(r.storey == floor.storey for r in model.rooms):
+            return f"{storey_name(floor.storey)} above"
+        return sentence(f"{tag_words(tag)} above")
+    kind = getattr(model.plan.by_tag(tag), "element_kind", "")
+    return {"PipeRun": "Pipe", "DuctRun": "Duct", "Soffit": "Soffit", "Beam": "Beam",
+            "ConduitRun": "Conduit", "Stair": "Stair above"}.get(kind, "Structure above")
+
+
+def _handrails(model: ResolvedModel, stair) -> str:
+    rails = sum(r.serves_stair == stair.tag and r.role in ("handrail", "guard_and_handrail")
+                for r in model.plan.elements_of_kind("Railing"))
+    if rails:
+        return "Both sides" if rails > 1 else "One side"
+    return "In the kit" if stair.spiral is not None and stair.spiral.rail else NONE
+
+
 def stair_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     from typehaus.resolve.overhead import OverheadIndex
 
     overhead = OverheadIndex(model)
-    railings = list(model.plan.elements_of_kind("Railing"))
     rows = []
     for stair in model.stairs:
         base = (stair.base_elevation_m if stair.base_elevation_m is not None
@@ -79,148 +112,98 @@ def stair_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
         top = (stair.arrival_elevation_m if stair.arrival_elevation_m is not None
                else model.plan.storey(stair.to_storey).elevation.meters)
         flights = _flights(stair)
-        treads = " + ".join(str(n) for n in flights) + f" @ {_in(stair.going_depth_m)}"
+        treads = " + ".join(str(n) for n in flights)
+        width = max((m.length_m for m in stair.members if m.category == "tread"), default=0)
+        run = " + ".join(ft_text(n * stair.going_depth_m) for n in flights)
+        going = in_text(stair.going_depth_m)
         if stair.spiral is not None:
-            treads = f"{stair.spiral.tread_count} @ {_in(stair.going_depth_m)} walkline"
+            treads, run = str(stair.spiral.tread_count), NONE
+            going += " at the walk line"
+            width = stair.spiral.published_width_m
         if stair.winder_count:
             treads += f" + {stair.winder_count} winders"
-        width = max((m.length_m for m in stair.members if m.category == "tread"), default=0)
-        if stair.spiral is not None:
-            width = stair.spiral.published_width_m
+            run += " + winders"
         levels = len({round(m.z1_m, 4) for m in _landings(stair)})
         headroom = _headroom(model, stair, overhead)
-        rails = [r.tag for r in railings if r.serves_stair == stair.tag
-                 and r.role in ("handrail", "guard_and_handrail")]
+        nosing = stair.nosing_depth_m
         rows.append((
-            stair.tag,
-            f"{stair.storey} > {stair.to_storey}" if stair.storey != stair.to_storey
-            else f"{stair.storey} step",
-            stair.layout.replace("_", " "),
-            f"{stair.riser_count} @ {_in(stair.riser_height_m)}",
-            f"{_ft(top - base)} ({_ft(base)} to {_ft(top)})",
-            treads,
-            f"{_in(stair.tread_depth_m)} / {_in(stair.nosing_depth_m)}",
-            "spiral" if stair.spiral is not None else
-            " + ".join(_ft(n * stair.going_depth_m) for n in flights)
-            + (" + winders" if stair.winder_count else ""),
-            _ft(width),
-            str(levels) if levels else "—",
-            f"{_ft(headroom[0])} under {headroom[1]}" if headroom else "open above",
-            ", ".join(rails) or ("kit" if stair.spiral is not None and stair.spiral.rail else "—"),
-        ))
+            stair_name(model, stair), _SHAPES.get(stair.layout, stair.layout.replace("_", " ")),
+            str(stair.riser_count), in_text(stair.riser_height_m), ft_text(top - base),
+            ft_text(base), ft_text(top), treads, going, in_text(stair.tread_depth_m),
+            in_text(nosing) if nosing > 1e-4 else "None", run, ft_text(width),
+            str(levels) if levels else NONE,
+            ft_text(headroom[0]) if headroom else "Open above",
+            _overhead_words(model, headroom[1]) if headroom else NONE,
+            _handrails(model, stair)))
     return tuple(rows)
 
 
 def landing_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
-    return tuple(
-        (stair.tag, member.child_key, _ft(member.z1_m), _ft(member.length_m),
-         _ft(cross_section(member.profile).width_m))
-        for stair in model.stairs for member in _landings(stair))
-
-
-def _rail_faces(model: ResolvedModel, railing) -> tuple[float, float | None, float]:
-    """(top of top rail, underside of bottom rail or None, authored height) above the datum,
-    from the inputs ``resolve_railing`` hands ``rail_rises``."""
-    from typehaus.resolve.railings.frame import rail_rises
-    from typehaus.resolve.railings.parts import railing_type, resolve_parts
-
-    stair = railing.serves_stair is not None
-    rail_h = (railing.top_height if stair and railing.top_height is not None
-              else railing.height).meters
-    product = railing_type(model.plan.library, railing)
-    fascia = product.fascia_mount if product is not None and railing.mount == "fascia" else None
-    surface = product.surface_mount if product is not None and railing.surface_post_mounts \
-        else None
-    detailed = fascia or surface
-    bottom = detailed.bottom_clearance.meters if detailed else 0.0
-    if surface is not None and stair:
-        bottom = surface.stair_bottom_clearance.meters
-    parts = resolve_parts(model, railing)
-    rises = rail_rises(railing, parts, rail_h, bottom, detailed is not None)
-    half = parts.rail_section_m / 2
-    return rises[0] + half, (rises[-1] - half if len(rises) > 1 else None), rail_h
-
-
-def _largest_opening(model: ResolvedModel, railing, guards) -> float | None:
-    from typehaus.checks.code.mn_residential.fall_protection import _largest_drawn_opening_m
-
-    guard = guards.get(railing.tag)
-    if guard is None or railing.infill is None or railing.role == "handrail":
-        return None
-    return _largest_drawn_opening_m(SimpleNamespace(model=model, plan=model.plan), guard)
-
-
-def guard_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
-    from typehaus.checks.guard_lines import guard_lines
-    from typehaus.resolve.railings import guard_post_stations
-
-    guards = {g.tag: g for g in guard_lines(model.plan)}
-    posts: dict[str, int] = defaultdict(int)
-    for solid in model.solids:
-        if solid.category == "railing" and solid.host_ref and "-POST" in solid.tag:
-            posts[solid.host_ref] += 1
+    """One row to a level; a level landing framed in like halves is one row of two."""
     rows = []
-    for railing in sorted(model.plan.elements_of_kind("Railing"), key=lambda r: r.tag):
-        top, bottom, height = _rail_faces(model, railing)
-        stations = guard_post_stations(model.plan.library, railing)
-        pitch = max((math.dist(a, b) for a, b in zip(stations, stations[1:], strict=False)),
-                    default=None)
-        opening = _largest_opening(model, railing, guards)
-        ends = {str(getattr(t, "value", t)).replace("_", " ") if t else "—"
-                for t in (railing.start_termination, railing.end_termination)}
-        rows.append((
-            railing.tag,
-            railing.role.replace("_and_", " + "),
-            railing.serves_stair or "—",
-            (railing.type_ref or "—").removeprefix("RAILING-"),
-            railing.mount,
-            "nosings" if railing.serves_stair else "deck plane" if railing.fascia_ref
-            else _ft(railing.base_elevation.meters),
-            _in(height),
-            f"{_in(top)} / {_in(bottom) if bottom is not None else '—'}",
-            str(posts.get(railing.tag, 0)) if posts.get(railing.tag) else "—",
-            _ft(pitch) if pitch else "—",
-            "panel" if railing.infill == "panel"
-            else _in(opening) if opening else "—",
-            " / ".join(sorted(ends)),
-        ))
-    return tuple(rows)
+    for stair in model.stairs:
+        found = _landings(stair)
+        levels = sorted({round(m.z1_m, 3) for m in found})
+        for member in found:
+            level = levels.index(round(member.z1_m, 3))
+            name = "Landing" if len(levels) == 1 else ("Lower", "Upper")[level] \
+                if len(levels) == 2 else str(level + 1)
+            rows.append((stair_name(model, stair), name, ft_text(member.z1_m),
+                         ft_text(member.length_m), ft_text(cross_section(member.profile).width_m)))
+    return tuple((*row[:3], str(count), *row[3:]) for count, row in counted(rows))
 
 
-_NOTES = (
-    "Total rise is finished floor to finished floor; risers are equal over it (R311.7.5.1).",
-    "Going is nosing to nosing; tread is the board depth; run is goings per flight.",
-    "Width is the tread board; R311.7.1 clear widths past rails are graded in the check.",
-    "Headroom: lowest plumb clearance over the nosing line and landings (R311.7.2).",
-    "Guard height above the walking surface (R312.1.2); handrail above nosings (R311.7.8.1).",
-    "Rail top / bottom: top of top rail / underside of bottom rail as drawn, same datum.",
-    "Max c/c: supports along the plan path. Max opening: widest drawn gap (R312.1.3, 4\").",
-)
-
-
-def _see_also(model: ResolvedModel) -> tuple[str, ...]:
+def _notes(model: ResolvedModel) -> tuple[str, ...]:
     index = view_index(model)
     found = [f"{text.format(ref)}." for text, ref in (
-        ("Mounting hardware: {} guard and handrail table", index.cite("schedule.hardware")),
-        ("Typical bays: {}", index.cite("detail.guards"))) if ref]
-    return (" ".join(found),) if found else ()
+        ("Guard and handrail hardware: {}", index.cite("schedule.hardware")),
+        ("Typical guard bays: {}", index.cite("detail.guards"))) if ref]
+    spiral = "; spiral stair R311.7.10.1" if any(s.spiral for s in model.stairs) else ""
+    return (
+        "Elevations are finished surfaces, measured from the main floor level, 0'-0\".",
+        "Total rise is finished floor to finished floor. All risers of a stair are equal "
+        "(IRC R311.7.5.1).",
+        "Going: nosing to nosing. Tread: the depth of the board. Run: the goings of each flight. "
+        "Width: the length of the tread.",
+        "Headroom: the least height straight up from the line of the nosings or a landing "
+        f"(IRC R311.7.2{spiral}).",
+        "Top of rail: above the floor, or above the nosings on a stair. Guards: IRC R312.1.2. "
+        "Handrails: IRC R311.7.8.1.",
+        "Widest opening: the widest gap in the guard as drawn. A 4\" ball must not pass "
+        "(IRC R312.1.3).",
+        *found)
+
+
+def _open_items(model: ResolvedModel) -> list[tuple[str, str]]:
+    items = []
+    if ladder_rows(model):
+        items.append((
+            "Escape ladder: the maker's data sheet must confirm the rung width, the rung "
+            "spacing, the clearance to the wall, the rated load and the wall anchors.",
+            "Ladder supplier, before the order"))
+    if any(stair.spiral is not None for stair in model.stairs):
+        items.append((
+            "Spiral stair: the maker's shop drawing must confirm the rise, the tread at the "
+            "walk line, the headroom and the floor anchor.",
+            "Stair supplier, before the order"))
+    return items
 
 
 def stair_schedule_tables(model: ResolvedModel) -> list[ScheduleBlock]:
-    return [
-        ScheduleTable("STAIRS",
-                      ("Stair", "Levels", "Layout", "Risers", "Total rise", "Treads",
-                       "Tread / nosing", "Run", "Width", "Landings", "Min headroom",
-                       "Handrails"),
-                      stair_rows(model)),
-        ScheduleTable("LANDINGS", ("Stair", "Landing", "Deck top EL", "Depth (travel)", "Width"),
-                      landing_rows(model)),
-        ScheduleTable("GUARDS AND HANDRAILS",
-                      ("Railing", "Role", "Serves", "Type", "Mount", "Datum", "Height",
-                       "Rail top / bottom", "Posts", "Max c/c", "Max opening", "Ends"),
-                      guard_rows(model)),
-        NoteBlock("NOTES", _NOTES + _see_also(model)),
-    ]
+    from typehaus.emit.draw.schedules.window_schedule import open_items
+
+    tables: list[ScheduleBlock] = [ScheduleTable("STAIR SCHEDULE", STAIR_COLUMNS,
+                                                 stair_rows(model))]
+    if landings := landing_rows(model):
+        tables.append(ScheduleTable(
+            "LANDINGS", ("STAIR", "LANDING", "TOP EL.", "PIECES", "DEPTH ALONG THE STAIR",
+                         "WIDTH"), landings))
+    if guards := guard_rows(model):
+        tables.append(ScheduleTable("GUARD AND HANDRAIL SCHEDULE", GUARD_COLUMNS, guards))
+    tables += ladder_tables(model)
+    tables.append(NoteBlock("STAIR AND GUARD NOTES", _notes(model)))
+    items = _open_items(model)
+    return [*tables, open_items(items)] if items else tables
 
 
 def has_stair_schedule(model: ResolvedModel) -> bool:

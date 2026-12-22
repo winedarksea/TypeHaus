@@ -30,6 +30,7 @@ from typehaus.emit.draw.foundation_labels import (
     run_label,
 )
 from typehaus.emit.draw.foundation_legend import (
+    KeyRow,
     clear_corner,
     emit_legend,
     key_rows,
@@ -294,19 +295,24 @@ def _slab_labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale
 # --- key, schedules ---------------------------------------------------------------------
 
 
-def _emit_key(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, scale: float,
-              *, split: bool) -> None:
-    scene = b.build()
+def foundation_key(model: ResolvedModel, prefixes: set[str]) -> list[KeyRow]:
+    """The plan's key, and the symbol sheet's."""
     tile = next((bed.drain_tile_spec for bed in model.footing_beddings
                  if bed.drain_tile and bed.drain_tile_spec is not None), None)
     any_tile = any(bed.drain_tile for bed in model.footing_beddings)
     size = f"{inches(tile.diameter_m)} drain tile" if tile is not None else "Drain tile"
     anchors = sum(1 for s in model.solids if s.category == "connector_embedded")
-    rows = key_rows(_prefixes(marks), sleeves=bool(cast_sleeves(model)),
+    return key_rows(prefixes, sleeves=bool(cast_sleeves(model)),
                     tile=f"{size} at the footing edge, drawn off it" if any_tile else "",
                     straps=bool(model.embedded_straps),
                     anchors=anchors > len(model.embedded_straps),
                     electrode=bool(electrode_footings(model)))
+
+
+def _emit_key(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, scale: float,
+              *, split: bool) -> None:
+    scene = b.build()
+    rows = foundation_key(model, _prefixes(marks))
     box = drawn_box(scene.nodes, scale)
     assert box is not None
     width, height = legend_size(rows, scale)

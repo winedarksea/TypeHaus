@@ -11,14 +11,20 @@ closet fit-outs elsewhere are not on this sheet.
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 
+from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.component_words import level_order, us_spelling
+from typehaus.emit.draw.schedules.opening_facts import counted
 from typehaus.emit.draw.schedules.paged_tables import write_tables
+from typehaus.emit.draw.view_titles import storey_name
 from typehaus.resolve.model import ResolvedModel
 
 _M_TO_IN = 1.0 / 0.0254
-_DASH = "-"
+_DASH = "—"
+_HEIGHTS = "Top, underside and bottom are heights above the finished floor."
 #: A storage box whose bottom stands this far over its floor is wall-hung, not loose.
 _HUNG_IN = 12.0
 
@@ -47,42 +53,64 @@ def _floors(model: ResolvedModel) -> dict[str, float]:
 
 
 def countertop_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
-    """Tag, room, material, thickness, L x D, top/underside AFF, overhang, support, openings."""
+    """Mark, room, material, thickness, L x D, top/underside, overhang, what carries it, holes."""
     from typehaus.resolve.geometry_countertops import countertop_top_z
     from typehaus.takeoff.stone_pieces import fabricated_pieces
 
     floors = _floors(model)
     # A milled top (ash, poplar) is not a slab-yard piece; it still has a row here.
     pieces = {piece.tag: piece for piece in fabricated_pieces(model) if piece.kind == "top"}
-    materials = {item.tag: item for item in model.plan.library.materials}
-    rows = []
-    for top in sorted(model.countertops, key=lambda item: item.tag):
+    marks, types, rows = countertop_marks(model), _types(model), []
+    for top in sorted(model.countertops, key=lambda item: int(marks[item.tag][2:])):
         piece = pieces.get(top.tag)
         z1 = countertop_top_z(model, top)
         floor = floors.get(top.room or "")
         aff = None if z1 is None or floor is None else z1 - floor
-        cantilever = (f"{_in(top.unsupported_overhang_m)} on {top.support}"
+        cantilever = (_support_words(piece.support, types) if piece is not None and piece.support
+                      else f"{_in(top.unsupported_overhang_m)}, on {top.support}"
                       if top.unsupported_overhang_m > top.overhang_m + 1e-6 else _DASH)
-        labels = Counter([c.label for c in piece.cutouts]
+        labels = Counter([us_spelling(_cutout(c.label)) for c in piece.cutouts]
                          + [f"{_in(h.diameter_in / _M_TO_IN)} {h.purpose}"
                             for h in piece.holes]) if piece is not None else Counter()
-        openings = "; ".join(f"{n} x {text}" if n > 1 else text for text, n in labels.items())
-        material = getattr(materials.get(top.material_ref), "name", top.material_ref)
-        support = piece.support if piece is not None else ""
-        rows.append((top.tag, top.room or top.storey, material,
+        openings = "; ".join(f"({n}) {text}" if n > 1 else text for text, n in labels.items())
+        material = model.plan.library.material(top.material_ref)
+        rows.append((marks[top.tag], room_name(model, top.room) if top.room
+                     else storey_name(top.storey),
+                     us_spelling(material.name) if material is not None else _DASH,
                      _in(top.thickness_m), f"{_in(top.length_m)} x {_in(top.depth_m)}",
                      _in(aff), _in(None if aff is None else aff - top.thickness_m),
-                     _in(top.overhang_m), cantilever, support or _DASH,
-                     openings or _DASH))
+                     _in(top.overhang_m), cantilever, openings or _DASH))
     return tuple(rows)
 
 
+def _support_words(note: str, types: dict) -> str:
+    """The slab yard's support note, its parts by name and its inches in fractions."""
+    for tag in sorted(types, key=len, reverse=True):
+        note = note.replace(f" x {tag}", f" x {us_spelling(types[tag].name)}")
+    return re.sub(r'(\d+\.\d+)"', lambda m: _in(float(m.group(1)) / _M_TO_IN),
+                  note).replace(" cantilever along the first", " along the first").rstrip(".")
+
+
+def _cutout(label: str) -> str:
+    """``CUT TO DELIVERED SINK TEMPLATE (Kraus X)`` in sentence case, the maker's name kept."""
+    head, bracket, rest = label.partition("(")
+    return (head.capitalize() if head.isupper() else head) + bracket + rest
+
+
+def countertop_marks(model: ResolvedModel) -> dict[str, str]:
+    """Top tag -> ``CT1``..., lowest floor first, a room's tops together."""
+    ordered = sorted(model.countertops, key=lambda top: (
+        level_order(model, top.storey), top.room or "", top.tag))
+    return {top.tag: f"CT{i}" for i, top in enumerate(ordered, 1)}
+
+
 def casework_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
-    """One row per box: tag, room, type, W x D x H, bottom/top AFF, the top it carries."""
+    """Like boxes of a room in one row: room, type, how many, W x D x H, heights, the top."""
     from typehaus.resolve.geometry_countertops import vanity_cabinet
 
     types, floors = _types(model), _floors(model)
-    under = {host: top.tag for top in model.countertops for host in top.hosts}
+    marks = countertop_marks(model)
+    under = {host: marks[top.tag] for top in model.countertops for host in top.hosts}
     rooms = {top.room for top in model.countertops}
     rows = []
     for obj in model.canvas_objects:
@@ -102,22 +130,24 @@ def casework_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
             depth, low, high = cabinet
             z0, top, height = z0 + low, z0 + high, high - low
         size = f"{_in(width)} x {_in(depth)} x {_in(height)}"
-        rows.append((obj.room or obj.storey, obj.tag, kind.name, size,
-                     _in(z0), _in(top), under.get(obj.tag, _DASH)))
-    rows.sort(key=lambda r: (r[0], r[6] == _DASH, r[6], r[1]))
-    return tuple((tag, room, name, size, z0, z1, top)
-                 for room, tag, name, size, z0, z1, top in rows)
+        name = us_spelling(kind.name)
+        rows.append(((level_order(model, obj.storey), obj.room), (
+            room_name(model, obj.room), name[:1].upper() + name[1:], size, _in(z0), _in(top),
+            under.get(obj.tag, _DASH))))
+    rows.sort(key=lambda r: (r[0], r[1][5] == _DASH, len(r[1][5]), r[1][5], r[1][1]))
+    return tuple((room, name, str(n), *rest)
+                 for n, (room, name, *rest) in counted(row for _order, row in rows))
 
 
 def casework_tables(model: ResolvedModel) -> list[ScheduleTable]:
     return [
-        ScheduleTable("COUNTERTOP SCHEDULE (HEIGHTS ABOVE FINISHED FLOOR)",
-                      ("Tag", "Room", "Material", "Thick.", "L x D", "Top", "Underside",
-                       "Front ovh.", "Cantilever", "Support", "Cutouts / holes"),
-                      countertop_rows(model)),
-        ScheduleTable("CASEWORK SCHEDULE (HEIGHTS ABOVE FINISHED FLOOR)",
-                      ("Tag", "Room", "Type", "W x D x H", "Bottom", "Top", "Under top"),
-                      casework_rows(model)),
+        ScheduleTable("COUNTERTOPS",
+                      ("MARK", "ROOM", "MATERIAL", "THICK", "LENGTH x DEPTH", "TOP", "UNDERSIDE",
+                       "FRONT OVERHANG", "CANTILEVER", "CUTOUTS AND HOLES"),
+                      countertop_rows(model), (_HEIGHTS,)),
+        ScheduleTable("CABINETS AND PANELS",
+                      ("ROOM", "ITEM", "QTY", "WIDTH x DEPTH x HEIGHT", "BOTTOM", "TOP",
+                       "COUNTERTOP"), casework_rows(model), (_HEIGHTS,)),
     ]
 
 

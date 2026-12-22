@@ -44,12 +44,12 @@ source:
 - Protect staged and installed LSL from rain, standing water and wet work until dried in; inspect any wetted LSL for swelling before enclosure.
 
 ### Spec 07 21 00
-- Hold point: plywood under 16% MC, bay by bay, before foam.
+- Hold point: sheathing under 16% moisture content, bay by bay, before the foam.
 - Hold point: inspect every bay for voids before the batts go in.
 
 ### Spec 07 61 00
-- Measure eave offsets off the Extended Eave face.
-- Build order: block, girt, deck, membrane, gutter, eave, strip-in, tape, pan, rib fill. Insulate after.
+- House eave: measure offsets off the face of the Extended Eave trim.
+- House eave, build order: block, girt, deck, membrane, gutter, eave trim, strip-in, tape, roof pan, rib fill. Insulate after that.
 
 # Notes
 

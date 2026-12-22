@@ -1,7 +1,8 @@
 """Readable hardware sets and installer instructions for A-601."""
 
 
-from typehaus.emit.draw.schedules.opening_facts import join_marks, short_name
+from typehaus.emit.draw.schedules.component_words import material_name, us_spelling
+from typehaus.emit.draw.schedules.opening_facts import join_marks
 
 
 def _set_key(spec) -> tuple:
@@ -38,7 +39,7 @@ def hardware_schedule_rows(model):
             rows.append((marks[spec.tag], role.replace("_", " "),
                          f"{product.brand} {product.model}" if product else ref,
                          str(quantity), ", ".join(heights) if heights else "Full / kit",
-                         installation))
+                         us_spelling(installation)))
     return rows
 
 
@@ -72,8 +73,7 @@ def _framing_notes(model, marks) -> tuple[str, ...]:
     found: dict[str, list] = {}
 
     def name(ref: str) -> str:
-        material = library.material(ref)
-        return short_name(material.name) if material is not None else ref.replace("-", " ")
+        return material_name(model, ref)
 
     types = {spec.tag: spec for spec in library.door_types}
     for opening in model.openings:
@@ -92,7 +92,7 @@ def _framing_notes(model, marks) -> tuple[str, ...]:
             said.append(text)
         if getattr(spec, "field_finish", None):
             outside, inside = spec.field_finish
-            said.append(f"field finish {name(outside)} outside, {name(inside)} inside")
+            said.append(f"finish on site with {name(outside)} outside, {name(inside)} inside")
         for text in said:
             found.setdefault(text, []).append(marks.get(opening.tag))
     return tuple(f"{join_marks(where)}: {text}." for text, where in found.items())

@@ -5,16 +5,15 @@ from __future__ import annotations
 
 from typehaus.emit.draw.schedules.architectural import (
     MASTERFORMAT_DIVISIONS,
-    _general_note_blocks,
     _sheet_note_index,
+    general_notes_blocks,
     specification_sections,
 )
 
 
 def test_g002_is_bounded_by_construction_not_by_the_notes(catlin_model_ro):
-    blocks = _general_note_blocks(catlin_model_ro, None)
-    titles = [title for title, _ in blocks]
-    assert titles[:5] == ["CODE & JURISDICTION", "DIMENSIONS", "SCOPE", "ENVELOPE",
+    titles = [block.title for block in general_notes_blocks(catlin_model_ro, None)]
+    assert titles[:4] == ["CODE", "DIMENSIONS", "CONTRACTOR'S RESPONSIBILITIES",
                           "SUBSTITUTIONS"]
 
 
@@ -24,9 +23,8 @@ def test_the_note_index_points_at_sheets_that_exist(catlin_model_ro, catlin_shee
     assert index
     emitted = {s.number for s in catlin_sheet_index()}
     for line in index:
-        for token in line.replace(",", " ").replace("..", " ").split():
-            if token.startswith("A-"):
-                assert token in emitted, f"the index names {token}, which is not in the set"
+        sheet = line[1].rpartition("/")[2]
+        assert sheet in emitted, f"the index names {sheet}, which is not in the set"
 
 
 def test_the_permit_set_index_names_only_permit_sheets(catlin_model_ro, catlin_sheet_index):
@@ -40,16 +38,14 @@ def test_the_permit_set_index_names_only_permit_sheets(catlin_model_ro, catlin_s
     assert set(permit) < set(full)
     with set_view_index(index_of(sheets, catlin_sheet_index())):
         lines = _sheet_note_index(catlin_model_ro)
-    named = {token for line in lines
-             for token in line.replace(",", " ").replace("..", " ").split()
-             if token.startswith("A-")}
+    named = {sheet.rpartition("/")[2] for _title, sheet in lines}
     assert named <= set(permit)
 
 
 def test_the_index_does_not_reprint_the_notes(catlin_model_ro):
-    """A sheet-note index is titles and sheet numbers. Any sentence in it is a regression."""
-    for line in _sheet_note_index(catlin_model_ro):
-        assert len(line) < 60, f"the index is printing note text: {line!r}"
+    """A detail index is titles and sheet numbers. Any sentence in it is a regression."""
+    for title, _sheet in _sheet_note_index(catlin_model_ro):
+        assert len(title) < 125 and ". " not in title, f"note text in the index: {title!r}"
 
 
 def test_specifications_are_masterformat_ordered_and_deduplicated(catlin_model_ro):

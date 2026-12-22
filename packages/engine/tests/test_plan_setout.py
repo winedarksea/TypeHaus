@@ -21,11 +21,17 @@ def test_a_floor_wc_gets_its_rough_in_and_side_clearances(catlin_model_ro):
 
 
 def test_casework_schedule_has_every_top_and_its_hosts(catlin_model_ro):
-    from typehaus.emit.draw.schedules.casework import casework_rows, countertop_rows
+    from typehaus.emit.draw.schedules.casework import (
+        casework_rows,
+        countertop_marks,
+        countertop_rows,
+    )
 
     tops = {row[0]: row for row in countertop_rows(catlin_model_ro)}
-    assert set(tops) == {top.tag for top in catlin_model_ro.countertops}
+    marks = countertop_marks(catlin_model_ro)
+    assert set(tops) == set(marks.values())
+    assert len(tops) == len(catlin_model_ro.countertops)
     # K1/K6: 3 cm quartz, top 36" and underside 34 13/16" above the finished floor.
-    assert tops["CT-M-KIT-N"][5:7] == ('36"', '34 13/16"')
-    hosted = {row[0] for row in casework_rows(catlin_model_ro) if row[6] != "-"}
-    assert hosted == {host for top in catlin_model_ro.countertops for host in top.hosts}
+    assert tops[marks["CT-M-KIT-N"]][5:7] == ('36"', '34 13/16"')
+    hosted = sum(int(row[2]) for row in casework_rows(catlin_model_ro) if row[6] in tops)
+    assert hosted == len({h for top in catlin_model_ro.countertops for h in top.hosts})

@@ -40,13 +40,14 @@ from typehaus.emit.draw.schedules.casework import (
     has_casework_schedule,
     write_casework_schedule,
 )
-from typehaus.emit.draw.schedules.openings import opening_tables, room_finish_tables
+from typehaus.emit.draw.schedules.openings import opening_tables
 from typehaus.emit.draw.schedules.paged_tables import page_count
 from typehaus.emit.draw.schedules.paint import (
     has_paint_schedule,
     paint_tables,
     write_paint_schedule,
 )
+from typehaus.emit.draw.schedules.room_schedule import room_finish_tables
 from typehaus.emit.draw.section import (
     build_annotated_section,
     build_center_section,
