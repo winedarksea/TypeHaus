@@ -1,0 +1,371 @@
+"""The building section's poché: quiet materials inside one heavy cut line.
+
+``build_section`` returns every layer of the cut at detail weight. At 1/2" and smaller that
+is a texture, not a drawing: this pass keeps the geometry and gives it the pens of a building
+section. Heavy round what is cut, hairlines between layers, a few light materials, the ground.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+
+from shapely.geometry import LineString, MultiPolygon, Polygon, box
+from shapely.geometry.base import BaseGeometry
+
+from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, REFERENCE
+from typehaus.emit.draw.palette import detail_fill, library_hatch
+from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, Scene
+from typehaus.emit.draw.section_beyond import openings_beyond
+from typehaus.emit.draw.section_clip import clip_polygon
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
+from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.site_earth import site_grade_elevation_m
+from typehaus.resolve.site_surface import ground_surface, open_ground_along
+from typehaus.resolve.slab_layers import CATEGORY as SUB_SLAB
+from typehaus.resolve.solid_categories import SOLID_CATEGORIES, is_pour_category
+
+_RUNS = frozenset({"plumbing", "mechanical", "electrical"})
+#: Soil and stone the ground drawn here already stands for.
+_IN_THE_GROUND = ("backfill_", "drain_column")
+_PATT = "A-WALL-PATT"
+
+_BATT = "#f4f1e6"
+_WOOD = "#e2d2b3"
+_BOARD = "#f3f3f1"
+_CONCRETE = "#d2d2d0"
+_STONE = "#e4e0d6"
+_SHEET = "#4a4a4a"       #: metal, membranes and claddings: a dark line, not a colour
+_EARTH = "#ece6da"
+_FOAM = "#dcebe4"
+_FILLS = {"batt": _BATT, "lumber": _WOOD, "osb": _WOOD, "gypsum": _BOARD,
+          "concrete": _CONCRETE, "masonry": "#d8cabb", "gravel": _STONE, "metal": _SHEET,
+          "membrane": _SHEET, "siding": "#8a8a88", "airgap": "#ffffff", "glass": "#dfe9ee",
+          "foam": _FOAM}
+#: Families that keep a printed pattern; every other one reads by tone alone.
+_PATTERNED = {"concrete": "concrete", "masonry": "concrete"}
+
+_FOAMS = ("foam", "xps", "eps", "polyiso")
+_ELEVATION_IN = 48.0     #: a member longer than this on the cut is seen along, not cut
+_SEAM_IN = 0.3           #: gaps the cut outline closes over
+_BATT_MIN_IN = 2.0
+_REACH_IN = 20.0         #: ground and site work drawn past the building
+_EARTH_UNDER_M = 8.0 * M_PER_IN
+_SAMPLE_M = 24.0 * M_PER_IN
+
+
+@dataclass
+class Cut:
+    """What the section cut, model inches: annotation keeps clear of it and points at it."""
+
+    solid: BaseGeometry                      #: every cut outline, merged
+    by_uid: dict[str, BaseGeometry] = field(default_factory=dict)
+    ground: list[list[Pt]] = field(default_factory=list)   #: finished grade runs, left first
+    earth: BaseGeometry = field(default_factory=Polygon)
+
+    @property
+    def bounds(self) -> tuple[float, float, float, float]:
+        return self.solid.bounds
+
+
+def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
+            ) -> tuple[list[IRNode], Cut | None]:
+    """``scene``'s nodes with a building section's pens, and what they cut."""
+    solids = {s.uid: s for s in model.solids}
+    roofs = {r.uid for r in model.roofs}
+    walls = {w.uid for w in model.walls}
+    library = model.plan.library
+    span = _building_span(scene, walls | roofs)
+    kept: list[IRNode] = []
+    framed: dict[str, list[Polygon]] = {}
+    pours: list[Polygon] = []
+    batts: list[Polygon] = []
+    dropped: set[tuple[Pt, ...]] = set()
+    along: set[tuple[Pt, ...]] = set()
+    for node in (scene.nodes if crop is not None else _within(scene, span)):
+        if isinstance(node, Hatch):
+            if node.boundary not in dropped and node.boundary not in along:
+                drawn = _material(node, library)
+                if len(drawn) > 1:   # one zigzag where two fills share a bay
+                    bay = _polygon(node.boundary)
+                    shared = bay is not None and any(
+                        bay.intersection(other).area > 0.3 * bay.area for other in batts)
+                    batts += [bay] if bay is not None and not shared else []
+                    drawn = drawn[:1] if shared else drawn
+                kept += drawn
+            continue
+        if not isinstance(node, Polyline) or not node.closed:
+            kept.append(_hairline(node) if isinstance(node, Polyline)
+                        and node.layer in _LAYER_LINES else node)
+            continue
+        solid = solids.get(node.uid or "")
+        row = SOLID_CATEGORIES.get(solid.category) if solid is not None else None
+        if solid is not None and (solid.category.startswith(_IN_THE_GROUND)
+                                  or (row is not None and row.trade in _RUNS and crop is None)):
+            dropped.add(node.points)
+            continue
+        if solid is not None and (solid.category == "drain_tile"
+                                  or (row is not None and row.trade in _RUNS)):
+            along.add(node.points)   # an outline, no fill: it is there, and it is not the subject
+            kept.append(_hairline(node))
+            continue
+        ring = _polygon(node.points)
+        if ring is None:
+            continue
+        if solid is not None and is_pour_category(solid.category):
+            pours.append(ring)
+        if node.uid:
+            framed.setdefault(node.uid or "", []).append(ring)
+        if node.layer == "S-FRAM" and _seen_along(ring):
+            along.add(node.points)
+        kept.append(_hairline(node))
+    if not framed:
+        return kept, None
+    by_uid = {uid: union_all(rings) for uid, rings in framed.items()}
+    shell = [g for uid, g in by_uid.items() if uid in walls or uid in roofs]
+    pours += _cast_layers(kept, dropped | along)
+    concrete = union_all(pours)
+    under, bedded = _under_slab(model, plane, crop or _window(span))
+    cut = Cut(union_all(list(by_uid.values())), by_uid)
+    earth, ground = _ground(model, plane, cut, crop, pours, span, bedded)
+    cut.ground, cut.earth = ground, earth
+    lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT),
+             *_outlines(concrete, "A-WALL", CUT_HEAVY)]
+    beyond = openings_beyond(model, plane) if crop is None else []
+    return [*_fill(earth, _EARTH), *under, *beyond, *kept, *lines], cut
+
+
+def _building_span(scene: Scene, building: set[str]) -> tuple[float, float]:
+    us = [u for node in scene.nodes if isinstance(node, Polyline) and node.uid in building
+          for u, _z in node.points] or [0.0]
+    return min(us) - _REACH_IN, max(us) + _REACH_IN
+
+
+def _window(span: tuple[float, float], unit: float = M_PER_IN) -> tuple[Pt, Pt]:
+    return ((span[0] * unit, -1e9), (span[1] * unit, 1e9))
+
+
+def _within(scene: Scene, span: tuple[float, float]) -> Iterable[IRNode]:
+    """The scene's nodes, a walk or drive cut off ``span`` where it runs on past the building."""
+    window = _window(span, 1.0)
+    for node in scene.nodes:
+        name = "points" if isinstance(node, Polyline) else "boundary"
+        ring = getattr(node, name, None)
+        if not ring or all(span[0] <= u <= span[1] for u, _z in ring):
+            yield node
+        elif len(ring) > 2 and len(kept := clip_polygon(ring, window)) > 2:
+            yield node.model_copy(update={name: tuple(kept)})
+
+
+_LAYER_LINES = frozenset({"A-WALL", "A-WALL-FINI", "A-WALL-INSU", "A-WALL-PATT", "A-ROOF"})
+
+
+def _hairline(node: Polyline) -> Polyline:
+    weight = LIGHT if node.layer == "S-FRAM" else FAINT
+    return node.model_copy(update={"lineweight": weight, "layer":
+                                   "A-WALL" if node.layer in _LAYER_LINES else node.layer})
+
+
+def _polygon(points: Sequence[Pt]) -> Polygon | None:
+    if len(points) < 3:
+        return None
+    ring = Polygon(points)
+    ring = ring if ring.is_valid else ring.buffer(0)
+    return ring if isinstance(ring, Polygon) and ring.area > 1e-6 else None
+
+
+def _seen_along(ring: Polygon) -> bool:
+    u0, z0, u1, z1 = ring.bounds
+    return math.hypot(u1 - u0, z1 - z0) > _ELEVATION_IN and ring.area > 4.0 * _ELEVATION_IN
+
+
+def _material(node: Hatch, library) -> list[IRNode]:
+    """One cut material: a light tone, a pattern for the pours, a zigzag for a batt."""
+    family = library_hatch(library, node.material, None) if node.material else node.pattern
+    if family not in _FILLS and node.pattern in _FILLS:
+        family = node.pattern
+    if family == "membrane" and _thickness(node.boundary) > 0.4:
+        family = "airgap"   # no sheet is this thick: it is the space the sheet faces
+    ref = node.material or ""
+    if any(word in ref for word in _FOAMS):
+        family = "foam"
+    own = family == "concrete" and "concrete" not in ref   # stone or brick, not a pour
+    fill = ((None if own else _FILLS.get(family or ""))
+            or _lighter(node.fill or detail_fill(node.material, None)))
+    out: list[IRNode] = [node.model_copy(update={
+        "fill": fill, "pattern": _PATTERNED.get(family or "", "SOLID")})]
+    if family == "batt" and len(node.boundary) == 4:
+        out += _zigzag(node.boundary)
+    return out
+
+
+def _thickness(ring: Sequence[Pt]) -> float:
+    return min(math.dist(p, q) for p, q in zip(ring, (*ring[1:], ring[0]), strict=True))
+
+
+def _lighter(colour: str, share: float = 0.45) -> str:
+    if not (colour.startswith("#") and len(colour) == 7):
+        return colour
+    parts = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(c + (255 - c) * share):02x}" for c in parts)
+
+
+def _zigzag(ring: Sequence[Pt]) -> list[IRNode]:
+    """The batt symbol along a four-cornered bay, whichever way the bay runs."""
+    a, b, c, d = ring
+    if math.dist(a, b) > math.dist(b, c):   # run along the long pair of sides
+        a, b, c, d = b, c, d, a
+    width, run = math.dist(a, b), (math.dist(a, d) + math.dist(b, c)) / 2.0
+    if width < _BATT_MIN_IN or run < width:
+        return []
+    steps = max(2, round(run / (width * 0.55)))
+
+    def at(across: float, up: float) -> Pt:
+        left = (a[0] + (d[0] - a[0]) * up, a[1] + (d[1] - a[1]) * up)
+        right = (b[0] + (c[0] - b[0]) * up, b[1] + (c[1] - b[1]) * up)
+        return (left[0] + (right[0] - left[0]) * across,
+                left[1] + (right[1] - left[1]) * across)
+
+    return [Polyline(points=tuple(at(0.08 if i % 2 else 0.92, i / steps)
+                                  for i in range(steps + 1)), layer=_PATT, lineweight=FAINT)]
+
+
+def _cast_layers(nodes: list[IRNode], apart: set[tuple[Pt, ...]]) -> list[Polygon]:
+    """The cast layers of the cut walls."""
+    return [ring for node in nodes
+            if isinstance(node, Hatch) and node.pattern == "concrete" and node.material
+            and node.boundary not in apart
+            and "concrete" in node.material and (ring := _polygon(node.boundary)) is not None]
+
+
+def _outlines(shape: BaseGeometry, layer: str, weight: float) -> list[IRNode]:
+    if shape.is_empty:
+        return []
+    closed = shape.buffer(_SEAM_IN, join_style="mitre").buffer(-_SEAM_IN, join_style="mitre")
+    return [Polyline(points=tuple(ring.coords)[:-1], layer=layer, closed=True, lineweight=weight)
+            for part in _parts(closed) for ring in (part.exterior, *part.interiors)]
+
+
+def _parts(shape: BaseGeometry) -> list[Polygon]:
+    if isinstance(shape, Polygon):
+        return [] if shape.is_empty else [shape]
+    return [part for part in getattr(shape, "geoms", ())
+            if isinstance(part, (Polygon, MultiPolygon)) for part in _parts(part)]
+
+
+def _fill(shape: BaseGeometry, colour: str) -> list[IRNode]:
+    """``shape`` toned; a hole is cut open by splitting at its middle."""
+    out: list[IRNode] = []
+    for part in _parts(shape):
+        if part.interiors:
+            u0, z0, u1, z1 = part.bounds
+            mid = part.interiors[0].centroid.x
+            for half in (box(u0, z0, mid, z1), box(mid, z0, u1, z1)):
+                out += _fill(intersection(part, half), colour)
+            continue
+        out.append(Hatch(boundary=tuple(part.exterior.coords)[:-1], pattern="SOLID",
+                         layer=_PATT, fill=colour))
+    return out
+
+
+def _under_slab(model: ResolvedModel, plane: CutPlane, crop,
+                ) -> tuple[list[IRNode], list[Polygon]]:
+    """Insulation and stone below the slabs, which the bare cut leaves to the details."""
+    out: list[IRNode] = []
+    bedded: list[Polygon] = []
+    for solid in model.solids:
+        if solid.category != SUB_SLAB or solid.z1_m - solid.z0_m < 1.0 * M_PER_IN:
+            continue
+        for u0, u1 in ring_intervals(tuple(map(tuple, solid.outline)), plane):
+            shape = _cropped(box(u0, solid.z0_m, u1, solid.z1_m), crop)
+            for part in _parts(shape):
+                ring = tuple((u / M_PER_IN, z / M_PER_IN) for u, z in part.exterior.coords[:-1])
+                family = library_hatch(model.plan.library, solid.material, None) or ""
+                stone = "stone" in (solid.material or "") or family == "gravel"
+                bedded += [Polygon(ring)] if stone else []
+                out += [Hatch(boundary=ring, pattern="SOLID", layer=_PATT, fill=_STONE if stone
+                              else _lighter(detail_fill(solid.material, None))),
+                        Polyline(points=ring, layer="A-WALL", closed=True, lineweight=FAINT)]
+    return out, bedded
+
+
+def _cropped(shape: BaseGeometry, crop) -> BaseGeometry:
+    if crop is None:
+        return shape
+    (u0, z0), (u1, z1) = crop
+    return intersection(shape, box(min(u0, u1), min(z0, z1), max(u0, u1), max(z0, z1)))
+
+
+def _ground(model: ResolvedModel, plane: CutPlane, cut: Cut, crop, pours: list[Polygon],
+            span: tuple[float, float], bedded: list[Polygon],
+            ) -> tuple[BaseGeometry, list[list[Pt]]]:
+    """The soil against the building and the finished grade over it, model inches.
+
+    Heights come off ``ground_surface`` and the runs off ``open_ground_along``, so the line
+    meets each foundation at its grade and never crosses an interior or a sunken court.
+    """
+    if crop is None:
+        lo, hi = (v * M_PER_IN for v in span)
+    else:
+        lo, hi = (v * M_PER_IN for v in (cut.bounds[0] - _REACH_IN, cut.bounds[2] + _REACH_IN))
+        lo, hi = max(lo, crop[0][0]), min(hi, crop[1][0])
+    axis = 0 if plane.axis == "x" else 1
+
+    def at(u: float) -> tuple[float, float]:
+        return (u, plane.station_m) if axis == 0 else (plane.station_m, u)
+
+    surface = ground_surface(model)
+    grade = site_grade_elevation_m(model)
+    low = [g for g in pours if g.bounds[1] * M_PER_IN < grade]
+    floor = (min(g.bounds[1] for g in low) * M_PER_IN if low else grade) - _EARTH_UNDER_M
+    soil: list[BaseGeometry] = []
+    runs: list[list[Pt]] = []
+    for run in open_ground_along(model, LineString([at(lo), at(hi)])) if hi > lo else []:
+        a, b = sorted(point[axis] for point in (run.coords[0], run.coords[-1]))
+        steps = 1 if surface.flat else max(1, math.ceil((b - a) / _SAMPLE_M))
+        line = [(u, surface.z_at(*at(u)))
+                for u in (a + (b - a) * k / steps for k in range(steps + 1))]
+        if crop is not None and not all(crop[0][1] <= z <= crop[1][1] for _u, z in line):
+            continue
+        runs.append([(u / M_PER_IN, z / M_PER_IN) for u, z in line])
+        soil.append(Polygon([*line, (b, floor), (a, floor)]))
+    # Under every pour on the ground: slabs, walks and footings, not a suspended deck.
+    for part in pours:
+        a, _z, b, _top = (v * M_PER_IN for v in part.bounds)
+        if _z <= grade and floor < _z:
+            soil.append(box(a, floor, b, _z))
+    for part in bedded:   # a slab over stone is on the ground, wherever grade is
+        a, _z, b, _top = (v * M_PER_IN for v in part.bounds)
+        soil.append(box(a, min(floor, _z - _EARTH_UNDER_M), b, _z))
+    if not soil:
+        return Polygon(), []
+    inches = _scaled(union_all(_parts(_cropped(union_all(soil), crop))))
+    return difference(inches, cut.solid.buffer(0.02)), sorted(runs)
+
+
+def _scaled(shape: BaseGeometry) -> BaseGeometry:
+    from shapely.affinity import scale
+
+    return scale(shape, 1.0 / M_PER_IN, 1.0 / M_PER_IN, origin=(0.0, 0.0))
+
+
+def ground_nodes(cut: Cut) -> Iterable[IRNode]:
+    """The finished grade, heavy, with the ground ticks under it."""
+    for run in cut.ground:
+        yield Polyline(points=tuple(run), layer="L-SITE-GRAD", lineweight=CUT_HEAVY)
+        length = run[-1][0] - run[0][0]
+        for k in range(int(length // 12.0)):
+            u = run[0][0] + 8.0 + 12.0 * k
+            z = _z_on(run, u)
+            yield Polyline(points=((u, z), (u - 5.0, z - 5.0)), layer="L-SITE-GRAD",
+                           lineweight=REFERENCE)
+
+
+def _z_on(run: Sequence[Pt], u: float) -> float:
+    for (u0, z0), (u1, z1) in zip(run, run[1:], strict=False):
+        if u0 <= u <= u1:
+            return z0 + (z1 - z0) * (u - u0) / ((u1 - u0) or 1.0)
+    return run[-1][1]

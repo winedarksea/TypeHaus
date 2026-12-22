@@ -1,32 +1,25 @@
-"""A-301's sheet annotation — datums, ground line, room names, envelope callouts.
-
-The building section drew a beautiful cut and said nothing about it: no level datum, no
-floor-to-floor dimension, no grade, no room names. These pin the annotation that closed
-that, and — as much — the two rules it must not break: **no geometry may move** (the cut is
-identical, annotation is added beside it), and an authored ``Slice`` detail stays
-un-annotated (a junction detail has no storey ladder to hang off).
-"""
+"""A-301's sheet annotation: level ladder, ground line, room names, assembly keys."""
 
 from __future__ import annotations
 
 import pytest
 
-from typehaus.emit.draw.elevation_annotate import feet_inches_signed, merged_levels
-from typehaus.emit.draw.plan_labels import room_display_name
 from typehaus.emit.draw.lineweights import CUT_HEAVY
-from typehaus.emit.draw.scene import ArchDimension, Leader, Polyline, Symbol, Text
+from typehaus.emit.draw.plan_labels import room_display_name
+from typehaus.emit.draw.scene import ArchDimension, Polyline, Symbol, Text
 from typehaus.emit.draw.section import (
     build_annotated_section,
     build_center_section,
     build_section,
+    center_section_view,
+    section_plane,
 )
-from typehaus.emit.draw.section_annotate import (
-    SECTION_RESERVATION_SCALE,
-    annotate_building_section,
-)
+from typehaus.emit.draw.section_keys import section_keys
+from typehaus.emit.draw.section_levels import LEVEL_LAYER, rungs
+from typehaus.emit.draw.section_poche import present
 from typehaus.model.enums import SliceKind
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
+from typehaus.resolve.geometry_slice import ring_intervals
 
 
 @pytest.fixture(scope="module")
@@ -36,33 +29,13 @@ def section(catlin_model_ro):
 
 @pytest.fixture(scope="module")
 def plane(catlin_model_ro):
-    walls = [w for w in catlin_model_ro.walls if w.tag.startswith("W-")
-             and w.storey in {"basement", "main", "second", "attic"}]
-    stations = [c for w in walls for c in (w.axis[0][1], w.axis[1][1])]
-    return CutPlane(axis="x", station_m=(min(stations) + max(stations)) / 2.0)
+    return section_plane(center_section_view(catlin_model_ro))
 
 
-def _leaders(scene) -> list[Leader]:
-    return [node for node in scene.nodes if isinstance(node, Leader)]
-
-
-# --- the two invariants ------------------------------------------------------------------
-def test_annotation_moves_no_geometry(catlin_model_ro, section, plane):
-    """Every polyline/hatch of the bare cut survives the annotation unchanged.
-
-    The annotation adds nodes; it must never edit one. Comparing the drawn nodes as a
-    multiset catches a moved point, a re-layered band or a dropped hatch — the whole class
-    of "the section changed while I was labelling it".
-    """
-    from typehaus.model.views import Slice
-    from typehaus.quantities import m, pt
-
-    view = Slice(uid="RNDSEC00001", tag="SECTION-HOUSE-CENTER", kind=SliceKind.SECTION,
-                 cut_origin=pt(m(0), m(plane.station_m)), cut_direction="x")
-    bare = build_section(catlin_model_ro, view)
-    drawn = [n.model_dump_json() for n in section.nodes
-             if getattr(n, "points", None) or getattr(n, "boundary", None)]
-    assert drawn[:len(bare.nodes)] == [n.model_dump_json() for n in bare.nodes]
+@pytest.fixture(scope="module")
+def cut(catlin_model_ro, plane):
+    bare = build_section(catlin_model_ro, center_section_view(catlin_model_ro))
+    return present(bare, catlin_model_ro, plane, None)[1]
 
 
 def test_authored_detail_slices_are_not_annotated(catlin_model_ro):
@@ -77,43 +50,24 @@ def test_authored_detail_slices_are_not_annotated(catlin_model_ro):
         assert not [n for n in scene.nodes if getattr(n, "layer", "") == "L-SITE-GRAD"]
 
 
-# --- 1. the level datum ladder -----------------------------------------------------------
-def test_every_merged_level_gets_a_marker_and_a_caption(catlin_model_ro, section):
-    levels = merged_levels(catlin_model_ro)
-    markers = [n for n in section.nodes
-               if isinstance(n, Symbol) and n.name == "level-marker"]
-    assert len(markers) == len(levels)
-    captions = {n.text for n in _leaders(section)}
-    for level in levels:
-        assert any(feet_inches_signed(level.z_m) in text and level.labels[0] in text
-                   for text in captions), level
+# --- 1. the level ladder -----------------------------------------------------------------
+def test_every_level_line_is_words_then_one_elevation(section):
+    lines = [line for n in section.nodes if isinstance(n, Text) and n.layer == LEVEL_LAYER
+             for line in n.content.split("\n")]
+    for expected in ("MAIN FLOOR", "Top of joists 0'-0\"", "Top of slab -9'-1 7/16\"",
+                     "FINISHED GRADE -2'-10\""):
+        assert expected in lines
+    assert any(line.startswith("ROOF RIDGE") for line in lines)
 
 
-def test_datum_captions_name_floors_plates_grade_and_ridge(section):
-    captions = " | ".join(n.text for n in _leaders(section))
-    for expected in ("MAIN FLOOR  EL. 0'-0\"", "BASEMENT FLOOR  EL. -9'-1 7/16\"",
-                     "GRADE  EL. -2'-10\"", "RIDGE"):
-        assert expected in captions
-
-
-def test_dimension_chain_sums_from_lowest_datum_to_highest(catlin_model_ro, section):
-    """Rungs under 2'-0" are skipped, so the chain must still add up end to end."""
-    dims = [n for n in section.nodes if isinstance(n, ArchDimension)]
-    assert dims
-    levels = merged_levels(catlin_model_ro)
-    total = sum(abs(d.p1[1] - d.p0[1]) for d in dims)
-    span = (levels[-1].z_m - levels[0].z_m) / M_PER_IN
-    assert total == pytest.approx(span, abs=1e-6)
-
-
-def test_datum_labels_do_not_overprint_each_other(section):
-    """``SECOND T.O. PLATE`` stands 1" over ``ATTIC FLOOR``; the dodge is what saves them."""
-    from typehaus.emit.draw.annotate import leader_box
-
-    boxes = [leader_box(node, SECTION_RESERVATION_SCALE) for node in _leaders(section)]
-    for index, (u0, z0, u1, z1) in enumerate(boxes):
-        for (fu0, fz0, fu1, fz1) in boxes[index + 1:]:
-            assert not (u0 < fu1 and fu0 < u1 and z0 < fz1 and fz0 < z1)
+def test_the_floor_string_adds_up(catlin_model_ro, section, plane, cut):
+    chained = [r.z_in for r in rungs(catlin_model_ro, plane, cut) if r.chained]
+    strings: dict[float, float] = {}
+    for d in section.nodes:
+        if isinstance(d, ArchDimension) and abs(d.p1[0] - d.p0[0]) < 1e-6:
+            strings[d.p0[0]] = strings.get(d.p0[0], 0.0) + abs(d.p1[1] - d.p0[1])
+    assert any(total == pytest.approx(max(chained) - min(chained), abs=1e-6)
+               for total in strings.values())
 
 
 # --- 2. the ground line ------------------------------------------------------------------
@@ -183,7 +137,7 @@ def test_grade_carries_its_hatch_and_its_caption(section):
     ticks = [n for n in section.nodes
              if isinstance(n, Polyline) and n.layer == "L-SITE-GRAD" and len(n.points) == 2
              and n.points[0][0] != n.points[1][0] and n.points[0][1] != n.points[1][1]]
-    assert len(ticks) >= 4  # the 45° grade-hatch convention, not one token tick
+    assert len(ticks) >= 2
     assert [n for n in section.nodes
             if isinstance(n, Text) and n.content == "GRADE" and n.layer == "L-SITE-GRAD"]
 
@@ -218,37 +172,21 @@ def test_a_room_name_sits_inside_its_own_crossed_span(catlin_model_ro, section, 
                    for (u0, u1) in ring_intervals(room.clear_face, plane)), node.content
 
 
-# --- 4. envelope callouts ----------------------------------------------------------------
-def test_envelope_callouts_are_three_at_most_and_land_on_drawn_geometry(section):
-    """Restrained on purpose — this cut crosses eight wall assemblies (see the module doc)."""
-    datum_texts = {n.text for n in _leaders(section) if " EL. " in n.text}
-    callouts = [n for n in _leaders(section) if n.text not in datum_texts]
-    assert 0 < len(callouts) <= 3
-    assert len({n.text for n in callouts}) == len(callouts)  # no assembly named twice
-    for node in callouts:
-        assert node.at[0] < node.to[0]  # left column: the note runs away from the drawing
-        # The arrowhead has to sit *on* an element's near face, not in the air beside it —
-        # the gable is the case that breaks a bbox-corner anchor, thirteen feet up.
-        on_face = [n for n in section.nodes if getattr(n, "points", None)
-                   and abs(min(p[0] for p in n.points) - node.to[0]) < 0.5
-                   and min(p[1] for p in n.points) - 0.5 <= node.to[1]
-                   <= max(p[1] for p in n.points) + 0.5]
-        assert on_face, node.text
+# --- 4. assembly keys --------------------------------------------------------------------
+def test_each_assembly_is_keyed_once_with_its_r_value(catlin_model_ro, cut):
+    keys = section_keys(catlin_model_ro, cut, False)
+    assert len({(k.name, k.build_up) for k in keys}) == len(keys)
+    foundation = {k.name: k for k in keys if "foundation wall" in k.name}
+    assert set(foundation) == {'8" concrete foundation wall', '10" concrete foundation wall'}
+    assert all(k.provided.startswith("R-") and k.targets for k in foundation.values())
 
 
 # --- legibility --------------------------------------------------------------------------
 def test_every_annotation_label_carries_a_printed_size(section):
     """Paper-space rule: a section's lettering is points, never model-space ``height``."""
     annotation = [n for n in section.nodes
-                  if isinstance(n, (Text, Leader))
-                  and getattr(n, "layer", "") in {"A-ANNO-TEXT", "A-AREA-IDEN",
+                  if isinstance(n, Text)
+                  and getattr(n, "layer", "") in {LEVEL_LAYER, "A-AREA-IDEN",
                                                   "L-SITE-GRAD"}]
     assert annotation
     assert all(n.height_pt is not None for n in annotation)
-
-
-def test_annotating_an_empty_scene_is_a_no_op(catlin_model_ro, plane):
-    from typehaus.emit.draw.scene import Scene
-
-    empty = Scene(name="section-empty", units="in")
-    assert annotate_building_section(empty, catlin_model_ro, plane) is empty

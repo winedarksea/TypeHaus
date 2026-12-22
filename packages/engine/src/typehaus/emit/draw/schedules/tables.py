@@ -88,6 +88,11 @@ def _chop(word: str, width: float, role: TextRole, pt: float) -> list[str]:
     return [*pieces, line] if line else pieces or [""]
 
 
+def _words(text: str) -> list[str]:
+    """Split at spaces, not at a no-break space."""
+    return re.split(r"[ \t\n]+", text.strip())
+
+
 def fold(text: str, width: float, role: TextRole = BODY, pt: float | None = None) -> list[str]:
     """``text`` wrapped to ``width``; an over-long word breaks rather than overrunning."""
     size = role.pt if pt is None else pt
@@ -95,7 +100,7 @@ def fold(text: str, width: float, role: TextRole = BODY, pt: float | None = None
     lines: list[str] = []
     for paragraph in text.split("\n"):
         line, used = "", 0.0
-        for word in paragraph.split():
+        for word in _words(paragraph):
             wide = text_width(word, role, size)
             if line and used + space + wide <= width + 1e-6:
                 line, used = f"{line} {word}", used + space + wide
@@ -125,7 +130,7 @@ def _natural(table: ScheduleTable, pt: float) -> list[tuple[float, float]]:
         floor = widest = head
         for cell in set(_cells(table, index)):
             widest = max(widest, text_width(cell, BODY, pt))
-            for word in cell.split():
+            for word in _words(cell):
                 floor = max(floor, min(text_width(word, BODY, pt), _MAX_WORD_IN))
         out.append((floor + 0.01, max(floor, min(widest, MAX_CELL_IN)) + 0.01))
     return out

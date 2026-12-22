@@ -2,37 +2,70 @@
 
 from __future__ import annotations
 
-from typehaus.emit.draw.scene import Scene
+import logging
+import math
+
+from shapely.geometry import Point
+
+from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
+from typehaus.emit.draw.scene import Polyline
+from typehaus.emit.draw.section_place import ClearPaper, leader
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane
 from typehaus.resolve.model import ResolvedModel
 
+_LOG = logging.getLogger(__name__)
 
-def _detail_callouts(model: ResolvedModel, scene: Scene, plane: CutPlane,
-                     crop: tuple[tuple[float, float], tuple[float, float]] | None = None,
-                     ) -> list:
-    """A split-circle callout on the section for every detail this cut passes through.
+_RING_IN = 0.16           #: the dashed ring round a junction, paper inches
+_REACH_IN = 1.6           #: how far off its bubble may stand
 
-    A set with details in it and no way to reach them is a set of unrelated drawings, and
-    that is what this one was: 76 detail sheets and not one reference to any of them. The
-    callout is the half of the cross-reference a reader starts from — they are looking at
-    the building, they see a junction, and the bubble says which sheet draws it.
 
-    A bubble points at a wall this cut shows: the condition's own wall when the detail's cut
-    is perpendicular and crosses it, else a wall of the same condition (storey + assembly
-    pair) standing on one line of the cut. Anything else points at nothing (D2-003).
+def _detail_callouts(model: ResolvedModel, paper: ClearPaper, plane: CutPlane, scale: float,
+                     middle_u: float, crop=None) -> list:
+    """A split circle on clear paper for every detail this cut passes through, led to a small
+    dashed ring round the junction it draws.
+
+    The condition's own wall is ringed when the detail's cut is perpendicular and crosses it,
+    else a wall of the same condition (storey + assembly pair) standing on one line of the
+    cut. Anything else points at nothing (D2-003).
     """
-    from typehaus.emit.draw.callouts import callout_nodes, detail_view_id
+    from typehaus.emit.draw.callouts import (
+        CALLOUT_LAYER,
+        bubble_radius_in,
+        callout_nodes,
+        detail_view_id,
+    )
     from typehaus.emit.draw.view_index import view_index
 
     index = view_index(model)
+    ring_r = paper.inches(_RING_IN)
     out: list = []
     for derived, anchor in callout_anchors(model, plane, crop):
         ref = index.ref(detail_view_id(derived))
         assert ref is not None  # callout_anchors placed it
-        out.extend(callout_nodes(anchor, ref.bubble, ref.sheet, scene.frame.scale
-                                 if scene.frame is not None else None))
+        radius = bubble_radius_in(scale, ref.sheet)
+        side = -1.0 if anchor[0] < middle_u else 1.0
+        at = paper.beside(anchor, radius + paper.inches(0.05), paper.inches(_REACH_IN),
+                          prefer=(side, 0.0), near=ring_r + radius + paper.inches(0.12))
+        if at is None:
+            _LOG.warning("no clear paper for the %s callout", ref)
+            continue
+        paper.take(Point(at).buffer(radius))
+        line = leader(anchor, at, radius)
+        share = 1.0 - ring_r / line.length
+        rim = line.interpolate(share, normalized=True)
+        paper.take_line(line)
+        out.append(Polyline(points=_circle(anchor, ring_r), layer=CALLOUT_LAYER, closed=True,
+                            lineweight=LIGHT, linetype="HIDDEN"))
+        out.append(Polyline(points=(line.coords[0], (rim.x, rim.y)), layer=CALLOUT_LAYER,
+                            lineweight=REFERENCE))
+        out.extend(callout_nodes(at, ref.bubble, ref.sheet, scale))
     return out
+
+
+def _circle(at: tuple[float, float], radius: float, sides: int = 24) -> tuple:
+    return tuple((at[0] + radius * math.cos(2 * math.pi * i / sides),
+                  at[1] + radius * math.sin(2 * math.pi * i / sides)) for i in range(sides))
 
 
 def callout_anchors(model: ResolvedModel, plane: CutPlane, crop=None) -> list:

@@ -52,6 +52,7 @@ from typehaus.emit.draw.section import (
     build_center_section,
     center_section_view,
 )
+from typehaus.emit.draw.section_sheet import SectionSheet
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_sets import BOTH_SETS, FULL_ONLY
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView, drawing_sheet, table_sheet
@@ -103,7 +104,8 @@ def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
                             scene_titles=scene_titles(model, key))
               for name, key in keys_by_display(model).items()]
     base = DEFAULT_SHEETS["section.center"]
-    sheets.append(drawing_sheet(base, "Building section", "section.center", build_center_section,
+    sheets.append(drawing_sheet(base, "Building section", "section.center",
+                                SectionSheet(build_center_section),
                                 scene_titles=(center_section_view(model).tag,)))
     sections = [item for item in model.plan.elements_of_kind("Slice")
                 if item.kind.value == "section"]
@@ -111,7 +113,7 @@ def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
         # Annotated: an authored section is a SHEET and carries its datums, its ground line
         # and the names of the volumes the cut passes through.
         sheets.append(drawing_sheet(f"{base}.{index}", slice_title(view), f"section.{view.tag}",
-                                    partial(build_annotated_section, view=view),
+                                    SectionSheet(build_annotated_section, view=view),
                                     scene_titles=(view.tag,)))
     return sheets
 

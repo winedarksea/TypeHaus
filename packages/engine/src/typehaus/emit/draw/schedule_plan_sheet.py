@@ -39,12 +39,14 @@ _MIN_UNDER_IN = 3.0
 _ARROW_IN = 0.80         #: the north arrow's corner of the viewport
 
 
-def lay_out(build: Build, paper: tuple[float, float]) -> tuple[Scene, list[list[Piece]]]:
+def lay_out(build: Build, paper: tuple[float, float],
+            scales: Sequence[tuple[float, str]] = (*ARCH_SCALES, *ENG_SCALES),
+            ) -> tuple[Scene, list[list[Piece]]]:
     """The plan framed at its own best scale, and its schedules paged from that sheet on.
 
     The first page is what stands beside the plan; it may be empty.
     """
-    for scale, label in (*ARCH_SCALES, *ENG_SCALES):
+    for scale, label in scales:
         scene, blocks = build(scale)
         reserve = dimension_reserve(scene, scale)
         frame = frame_for_scene(scene, paper, reserve=reserve)

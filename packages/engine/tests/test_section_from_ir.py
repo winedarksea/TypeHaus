@@ -127,7 +127,7 @@ def test_a_cut_landing_on_an_end_face_still_shows_that_element(catlin_model, tag
 
 def _roof_bands(scene, roof_tag: str) -> list[str]:
     return [node.tag.split("/", 1)[1] for node in scene.nodes
-            if isinstance(node, Polyline) and node.layer == "A-ROOF"
+            if isinstance(node, Polyline) and node.layer in ("A-ROOF", "A-WALL")
             and node.tag and node.tag.startswith(f"{roof_tag}/")]
 
 
