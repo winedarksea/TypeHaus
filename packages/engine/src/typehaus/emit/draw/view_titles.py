@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.plan_labels import room_display_name
@@ -79,9 +79,12 @@ def roof_name(model: ResolvedModel, tag: str) -> str:
 _INITIALS = frozenset({"ESS", "ERV", "HVAC", "WC", "WIC", "AV", "IT"})
 
 
-def rooms_view(kind: str, level: str, rooms: Iterable[str]) -> str:
-    """``Enlarged bath plan: main floor, bath1 and bath2``."""
-    names = [" ".join(word if word in _INITIALS else word.lower() for word in
+def rooms_view(kind: str, level: str, rooms: Iterable[str],
+               named: Mapping[str, str] | None = None) -> str:
+    """``Enlarged bath plan: main floor, bath 1 and bath 2``; ``named`` is ``Room.name`` by tag."""
+    named = named or {}
+    names = [named[tag].lower() if tag in named else
+             " ".join(word if word in _INITIALS else word.lower() for word in
                       re.sub(r"(?<=[A-Z])(?=\d)", " ", room_display_name(tag).upper()).split())
              for tag in rooms]
     listed = " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)

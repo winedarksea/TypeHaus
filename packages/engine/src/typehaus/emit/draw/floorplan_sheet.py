@@ -64,12 +64,14 @@ def framed_floorplan(model: ResolvedModel, storey: str, paper: tuple[float, floa
 
 
 def floorplan_sheet(storey: str) -> Any:
-    """The A-1xx ``SceneFn``: the plan framed on the paper the set is printing on."""
+    """The A-1xx ``SceneFn``: the printed plan (``floor_sheet``), composed for the set's paper."""
 
     def scene(model: ResolvedModel) -> Scene:
+        from typehaus.emit.draw.floor_sheet.compose import floor_sheet
         from typehaus.emit.draw.sheet_writer import current_paper
 
-        return framed_floorplan(model, storey, current_paper())
+        composed = floor_sheet(model, storey)
+        return composed or framed_floorplan(model, storey, current_paper())
 
     # ``test_sheet_index`` asks which builder a sheet uses, as ``datum.at_level`` answers.
     scene.func = build_floorplan          # type: ignore[attr-defined]

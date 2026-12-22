@@ -890,7 +890,7 @@ ROOMS = [
     # Restated rather than imported — assemblies.py's `_HUMID_LINER` is the same three
     # layers in the same order, but the editable dialect cannot import a sibling plan
     # module (see ACCENT_GWB_LINING above). Keep the two in step by hand.
-    Room(uid="CSR401AAAA", tag="RM-S-PLANT", seed=pt(ft(9), ft(4)),
+    Room(uid="CSR401AAAA", tag="RM-S-PLANT", name="Plant room", seed=pt(ft(9), ft(4)),
          occupancy=Occupancy.LIVING, humidity_class=HumidityClass.HUMID,
          design_relative_humidity=0.70, design_temperature_f=75.0,
          floor_finish="catlin-plant-vinyl-raised",
@@ -904,7 +904,7 @@ ROOMS = [
                    thickness=inch(0.04), function=LayerFunction.MEMBRANE,
                    control={ControlLayer.VAPOR, ControlLayer.AIR}),
          )),
-    Room(uid="CSR402AAAA", tag="RM-S-STUDY2", seed=pt(ft(27), ft(4)),
+    Room(uid="CSR402AAAA", tag="RM-S-STUDY2", name="Study", seed=pt(ft(27), ft(4)),
          occupancy=Occupancy.OFFICE, floor_finish="oak-floor-custom"),
     # BED1's east wall is the house's one painted accent (spruce green-blue): swaps the
     # lining stack for assemblies.py's ACCENT_GWB_LINING (same film/gypsum/thickness, only
@@ -955,13 +955,13 @@ ROOMS = [
          occupancy=Occupancy.CLOSET, floor_finish="oak-floor-custom"),
     # The nonheated suite bath uses DITRA-XL; Jume vanity porcelain uses the thinner
     # 1/8-inch membrane. Both assemblies target the adjacent 3/4-inch oak plane.
-    Room(uid="CSR412AAAA", tag="RM-S-SUITEBATH", seed=pt(ft(14), ft(19)),
+    Room(uid="CSR412AAAA", tag="RM-S-SUITEBATH", name="Suite bath", seed=pt(ft(14), ft(19)),
          occupancy=Occupancy.BATHROOM, floor_finish="catlin-tile-kaleo-brick",
          ceiling_lining=(
              Layer(name="gwb-ceil", material_ref="gwb-mr", thickness=inch(0.625),
                    function=LayerFunction.FINISH),
          )),
-    Room(uid="CSR413AAAA", tag="RM-S-VANITY", seed=pt(ft(3), ft(24, 4)),
+    Room(uid="CSR413AAAA", tag="RM-S-VANITY", name="Vanity alcove", seed=pt(ft(3), ft(24, 4)),
          occupancy=Occupancy.BATHROOM, floor_finish="catlin-tile-jume-onyx-blue",
          wall_lining_exceptions=(
              WallLiningException(
@@ -993,7 +993,7 @@ ROOMS = [
     # Which is why the tile is comfortable here and it is worth writing down: ~9'-9" is
     # roughly the mudroom's own 9.9' span, and at half the table limit the L/360 basis
     # is no longer the binding number it would have been out in the 18' field.
-    Room(uid="CSR408AAAA", tag="RM-S-BATH1", seed=pt(ft(5), ft(31)),
+    Room(uid="CSR408AAAA", tag="RM-S-BATH1", name="Student bath", seed=pt(ft(5), ft(31)),
          occupancy=Occupancy.BATHROOM, floor_finish="catlin-tile-limestone",
          wall_lining_exceptions=(
              WallLiningException(
@@ -1037,7 +1037,7 @@ ROOMS = [
                  )),
          )),
     # The linen closet continues the hall oak through D-S-NCLOSET.
-    Room(uid="CSR415AAAA", tag="RM-S-NCLOSET", seed=pt(ft(20), ft(33)),
+    Room(uid="CSR415AAAA", tag="RM-S-NCLOSET", name="Linen closet", seed=pt(ft(20), ft(33)),
          occupancy=Occupancy.CLOSET, floor_finish="oak-floor-custom"),
 ]
 

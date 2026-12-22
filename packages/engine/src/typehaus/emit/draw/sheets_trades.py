@@ -85,7 +85,7 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
     for index, group in enumerate(groups, start=1):
         number = SERIES_SHEETS["enlarged.plumbing"]
         sheets.append(drawing_sheet(number if len(groups) == 1 else f"{number}.{index}",
-                                    enlarged_title("plumbing", group),
+                                    enlarged_title("plumbing", group, model),
                                     f"enlarged.plumbing.{group.rooms[0]}",
                                     partial(enlarged_plan_sheet, group=group,
                                             build=build_plumbing_plan),

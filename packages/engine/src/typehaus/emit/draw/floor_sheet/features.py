@@ -1,0 +1,219 @@
+"""What stands on the floor: decks, guards, posts, stairs, fixtures, casework, furniture."""
+
+from __future__ import annotations
+
+import math
+
+from shapely.geometry import LineString, Point, Polygon, box
+
+from typehaus.emit.draw._shared import to_in
+from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
+from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z, wall_shape
+from typehaus.emit.draw.floorplan import _emit_railings, _emit_slabs
+from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.scene import Polyline, SceneBuilder
+from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M, emit_stairs
+from typehaus.model.canvas import canvas_object_types
+from typehaus.model.placeable_symbols import place_local
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import union_all
+
+FIXTURE, CASEWORK = "A-FIXT-PLAN", "A-CASE-PLAN"
+FURNITURE, OVERHEAD = "A-FURN-PLAN", "A-OVHD-PLAN"
+STAIR = "A-STAIR-PLAN"
+_MIN_DEPTH_IN = 6.0        #: a shade, a towel bar or a mirror is not floor plan information
+_MIN_PANEL_IN = 2.5        #: a floor-standing screen is, from this thickness
+_MIN_OVERHEAD_IN = 10.0
+_YARD_IN = 144.0           #: paving is drawn this far off the walls
+
+
+def emit_decks(c: Canvas, model: ResolvedModel, storey: str) -> dict[str, Polygon]:
+    """Outdoor floors, pads and landings; returns each drawn outline by tag."""
+    b = SceneBuilder(name="decks")
+    _emit_slabs(b, model, storey, c.scale)
+    stairs = [Polygon([to_in(p) for p in s.outline]).buffer(1.0) for s in model.stairs
+              if storey in (s.storey, s.to_storey) and len(s.outline) >= 3]
+    rooms = union_all([Polygon([to_in(p) for p in r.clear_face]).buffer(0) for r in model.rooms
+                       if r.storey == storey and len(r.clear_face) >= 3])
+    walls = [b for w in cut_walls(model, storey) for b in (wall_shape(w).bounds,)]
+    near = box(min(b[0] for b in walls) - _YARD_IN, min(b[1] for b in walls) - _YARD_IN,
+               max(b[2] for b in walls) + _YARD_IN, max(b[3] for b in walls) + _YARD_IN) \
+        if walls else None
+    drawn: dict[str, Polygon] = {}
+    for node in b.build().nodes:
+        if not isinstance(node, Polyline):
+            continue
+        shape = Polygon(node.points).buffer(0)
+        # A tread cast as a slab is drawn by its stair; a room's own floor by its walls.
+        if any(s.covers(shape) for s in stairs) or (
+                rooms is not None and rooms.intersection(shape).area > 0.5 * shape.area):
+            continue
+        if any(other.buffer(0.5).covers(shape) for other in drawn.values()):
+            continue
+        ring = LineString([*node.points, node.points[0]])
+        if near is not None:  # a drive runs on to the site plan: left open where it leaves
+            shape, ring = shape.intersection(near), ring.intersection(near)
+        if shape.is_empty:
+            continue
+        drawn[node.tag or ""] = shape
+        for part in getattr(ring, "geoms", (ring,)):
+            if isinstance(part, LineString):
+                c.line(list(part.coords), "A-FLOR-PLAN", LIGHT, soft=1.5)
+    return drawn
+
+
+def emit_guards(c: Canvas, model: ResolvedModel, storey: str) -> None:
+    b = SceneBuilder(name="guards")
+    _emit_railings(b, model, storey)
+    for node in b.build().nodes:
+        c.line(node.points, STAIR, REFERENCE, closed=node.closed, soft=1.5)
+
+
+def emit_columns(c: Canvas, model: ResolvedModel, storey: str) -> None:
+    """Columns the cut passes through, solid; one under a wall's poché adds nothing."""
+    at = floor_z(model, storey) + PLAN_CUT_HEIGHT_M
+    for solid in model.solids:
+        if (solid.category == "column" and solid.storey == storey and len(solid.outline) >= 3
+                and solid.z0_m < at < solid.z1_m):
+            shape = Polygon([to_in(p) for p in solid.outline]).buffer(0)
+            c.fill(shape, "#555555")
+            c.line(list(shape.exterior.coords), "A-WALL", PROFILE, fixed=True)
+            if c.holds((shape.centroid.x, shape.centroid.y)):
+                c.keep_clear(shape, HARD)
+
+
+def emit_placeables(c: Canvas, model: ResolvedModel, storey: str,
+                    decks: dict[str, Polygon]) -> None:
+    """Fixtures and fixed casework in black, loose furniture screened, wall units dashed."""
+    cut = floor_z(model, storey) + PLAN_CUT_HEIGHT_M
+    symbols = {item["tag"]: item.get("plan_strokes", ())
+               for item in canvas_object_types(model.plan, parts_for=())}
+    fixed_types = {t.tag for t in model.plan.library.furniture_types if built_in(t)}
+    storage = {t.tag for t in model.plan.library.furniture_types if t.storage}
+    ground = [*decks.values()]
+    items = [o for o in model.canvas_objects
+             if o.storey == storey and len(o.footprint) >= 3
+             and o.domain in ("furniture", "plumbing", "appliance")]
+    shapes = {id(o): Polygon([to_in(p) for p in o.footprint]).buffer(0) for o in items}
+    seen: set[tuple] = set()
+    for item in items:
+        shape = shapes[id(item)]
+        low = item.body_z0_m if item.body_z0_m is not None else item.z_m
+        high = item.body_z1_m if item.body_z1_m is not None else low
+        key = (tuple(round(v, 1) for v in shape.bounds), low >= cut)
+        if key in seen or _hidden(item, shape, low, high, items, shapes, cut):
+            continue
+        if item.room is None and not any(g.intersects(shape) for g in ground):
+            continue  # loose in the yard: the site plan's
+        seen.add(key)
+        layer, weight, soft = FURNITURE, REFERENCE, 3.0
+        if low >= cut:
+            layer, soft = OVERHEAD, 0.4
+        elif item.domain != "furniture":
+            layer, weight, soft = FIXTURE, LIGHT, 2.5
+        elif item.type_ref in fixed_types or (item.attachment_wall and item.type_ref in storage):
+            layer, weight, soft = CASEWORK, LIGHT, 1.5
+        over = low >= cut
+        c.line(list(shape.exterior.coords), layer, weight, soft=soft,
+               linetype="DASHED" if over else "CONTINUOUS")
+        for stroke in () if over else symbols.get(item.type_ref or "", ()):
+            placed = [to_in(p) for p in place_local(stroke["points"], item.position,
+                                                    item.rotation_degrees)]
+            c.line(placed, layer, REFERENCE, closed=stroke["closed"], soft=soft * 0.6)
+
+
+def built_in(kind) -> bool:
+    """Fixed casework, off the type's own facts: a toe kick, a built-in's boards, a counter or a
+    fixed ladder."""
+    return bool(kind.toe_kick_depth or kind.built_in_bookcase or kind.built_in_bench
+                or kind.work_surface or kind.ladder)
+
+
+def _hidden(item, shape, low, high, items, shapes, cut) -> bool:
+    """Too thin to be plan information, or standing in or on something already drawn."""
+    ring = shape.minimum_rotated_rectangle
+    if ring.is_empty or not isinstance(ring, Polygon):
+        return True
+    corners = list(ring.exterior.coords)
+    thin = min(math.dist(corners[0], corners[1]), math.dist(corners[1], corners[2]))
+    if low >= cut:
+        return thin < _MIN_OVERHEAD_IN
+    if item.domain != "plumbing" and thin < _MIN_DEPTH_IN and not (
+            thin >= _MIN_PANEL_IN and high > cut + 24 * M_PER_IN):
+        return True
+    if item.domain == "plumbing" and thin < _MIN_DEPTH_IN - 1.0:
+        return False
+    for other in items:
+        if other is item or other.body_z1_m is None or other.body_z0_m is None:
+            continue
+        host = shapes[id(other)]
+        if host.area <= shape.area * 1.05 or other.body_z0_m >= cut:
+            continue
+        if shape.intersection(host).area > 0.9 * shape.area and (
+                (high <= other.body_z1_m and low >= other.body_z0_m)
+                or (item.domain != "plumbing" and low >= other.body_z1_m - 2 * M_PER_IN)):
+            return True
+    return False
+
+
+def emit_stair_plan(c: Canvas, model: ResolvedModel, storey: str, rings) -> None:
+    """The stair symbol, its travel line re-lettered: one arrow a flight, the way it says."""
+    b = SceneBuilder(name="stairs")
+    emit_stairs(b, model, storey, rings)
+    going = {s.uid: s for s in model.stairs}
+    runs = []
+    for node in b.build().nodes:
+        if not isinstance(node, Polyline):
+            continue
+        tag = node.tag or ""
+        if tag.endswith("-travel"):
+            runs.append((going[node.uid], list(node.points)))
+        elif not tag.endswith(("-arrow", "-start")):
+            c.line(node.points, STAIR, node.lineweight, closed=node.closed, soft=1.0)
+    for stair, path in runs:
+        up = stair.storey == storey
+        _emit_run(c, path if up else path[::-1],
+                  f"{'UP' if up else 'DN'} {stair.riser_count} R")
+
+
+def _emit_run(c: Canvas, path, label: str) -> None:
+    """The line from its lettering to its arrowhead."""
+    line = LineString(path)
+    w, h = c.size(label, TAG)
+    c.line(path, STAIR, PROFILE, soft=0.0)
+    (hx, hy), (tx, ty) = path[-1], path[-2]
+    run = math.hypot(hx - tx, hy - ty) or 1.0
+    ux, uy, size = (hx - tx) / run, (hy - ty) / run, 0.11 * c.per
+    back = (hx - ux * size, hy - uy * size)
+    px, py = -uy * size * 0.35, ux * size * 0.35
+    c.fill(Polygon([(hx, hy), (back[0] + px, back[1] + py), (back[0] - px, back[1] - py)]),
+           "#111111")
+    spots = []
+    steps = max(4, int(line.length / (0.08 * c.per)))
+    for i in range(steps + 1):
+        at = line.interpolate(line.length * i / steps)
+        spots.append(((at.x, at.y), 0.4 * i * line.length / steps / c.per))
+        for side in (-1, 1):
+            spots.append(((at.x + side * (w / 2 + 0.05 * c.per), at.y),
+                          0.6 + 0.4 * i * line.length / steps / c.per))
+    found = c.best((w, h), [s for s in spots if c.holds(s[0])])
+    if found is not None:
+        c.text(found[0], label, TAG, layer="A-STAIR")
+
+
+def emit_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
+    for well in getattr(model, "window_wells", ()):
+        if well.storey != storey:
+            continue
+        for ring in (well.inner_ring, well.outer_ring):
+            c.line([to_in(p) for p in ring], "A-FLOR-PLAN", LIGHT, closed=True, soft=1.5)
+        at = Polygon([to_in(p) for p in well.inner_ring]).centroid
+        if c.holds((at.x, at.y)):
+            c.text((at.x, at.y), "WINDOW WELL", NOTE)
+
+
+def standing_on(model: ResolvedModel, shape: Polygon, storey: str) -> list:
+    """The equipment over ``shape`` (model inches)."""
+    return [o for o in model.canvas_objects if o.domain == "mechanical" and o.storey == storey
+            and shape.buffer(1.0).contains(Point(to_in(o.position)))]
