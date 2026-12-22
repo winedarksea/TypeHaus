@@ -157,7 +157,7 @@ def _ports(plan: Plan, labels: Labels, machines) -> None:
         if port.equipment_tag not in tags or port.duct_system is None:
             continue
         w, d = port.section_m or (0.0, 0.0)
-        size = ("" if not w else f' {w / M_PER_IN:.3g}"' if abs(w - d) < 1e-6
+        size = ("" if not w else f' {w / M_PER_IN:.4g}"' if abs(w - d) < 1e-6
                 else f" {w / M_PER_IN:.4g}x{d / M_PER_IN:.4g}")
         labels.near([to_in((port.x_m, port.y_m))], f"{port.port_tag.upper()}{size}",
                     clear_in=0.03, style=NOTE)

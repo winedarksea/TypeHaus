@@ -201,7 +201,8 @@ def tiers(model: ResolvedModel, cut: Cut) -> dict[str, str]:
                  if abs(a.z1_m - b.z0_m) < 0.1 * M_PER_IN]
         if len(stack) < 2 or len(rests) != len(stack) - 1:
             continue
-        each = dim_text((stack[0].z1_m - stack[0].z0_m) / M_PER_IN)
+        deep = {dim_text((s.z1_m - s.z0_m) / M_PER_IN) for s in stack}
         words = _words(model, stack[0].material or "concrete")
-        out |= {s.uid: f"{len(stack)} {words} tiers, {each} each" for s in stack}
+        each = f", {min(deep)} each" if len(deep) == 1 else ""
+        out |= {s.uid: f"{len(stack)} {words} tiers{each}" for s in stack}
     return out

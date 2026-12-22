@@ -248,7 +248,7 @@ def _handrail_panel(b: SceneBuilder, model, key, railings, ox: float) -> None:
         wall, half = ox + 14, parts.post_section_m / M_PER_IN / 2
         _box(b, ox - half, 0, ox + half, under, dashed=True)
     _box(b, ox - 20, -1.25, wall, 0, layer=_STRUCT, weight=CUT)
-    _text(b, ox - 20, -5, "Tread nosing")
+    _text(b, ox - 20, -5, "Tread nosing" if rep.serves_stair else "Walking surface")
     circle = tuple((ox + radius * math.cos(a / 16 * math.pi),
                     top - radius + radius * math.sin(a / 16 * math.pi)) for a in range(32))
     b.add(Polyline(points=circle, closed=True, layer=_RAIL, lineweight=PROFILE))
@@ -260,7 +260,8 @@ def _handrail_panel(b: SceneBuilder, model, key, railings, ox: float) -> None:
                      "on a wall" if rep.mount == "wall" else "on posts"),
              _where(model, railings),
              f"{_in(parts.rail_section_m)} diameter; top of rail "
-             f"{inch_text(round(top * 16) / 16)} above the nosings",
+             f"{inch_text(round(top * 16) / 16)} above the "
+             + ("nosings" if rep.serves_stair else "walking surface"),
              *([f"{inch_text(round((face - radius) * 16) / 16)} clear to the wall"]
                if face else []),
              f"Supports {_in(pitch)} apart at most"
@@ -334,7 +335,8 @@ def build_guard_detail(model: ResolvedModel) -> Scene:
         "Heights: guards above the walking surface they stand on (R312.1.2); handrails "
         "above the nosing line (R311.7.8.1).",
         "Each bay is drawn at the widest post spacing its type has in this house.",
-        "Handrail brackets are shown for position only; their shape is the maker's.",
+        *(("Handrail brackets are shown for position only; their shape is the maker's.",)
+          if rails else ()),
         "Balusters are spaced so a 4\" sphere cannot pass (R312.1.3).",
         "Hardware counts are for all the runs listed"
         + (f"; every mount and fastener: {hardware}." if hardware else "."),

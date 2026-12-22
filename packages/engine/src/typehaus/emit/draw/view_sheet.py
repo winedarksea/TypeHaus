@@ -147,6 +147,7 @@ def _own_blocks(placed: Sequence[PlacedView], model) -> list[ScheduleBlock]:
                                  for item in placed])
 
 
+@one_lettering()
 def flowed_tables(views: Sequence[SheetView], model, number: str,
                   blocks: Sequence[ScheduleBlock], size: Size,
                   ) -> tuple[list[ScheduleBlock], list[list[Piece]]]:
