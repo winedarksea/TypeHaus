@@ -140,6 +140,20 @@ def text_width(text: str, role: TextRole, pt: float | None = None) -> float:
     return max(_width_em(line, role.family) for line in text.split("\n")) * size / 72.0
 
 
+_SPELLING = tuple(
+    (cased(ours), cased(theirs)) for ours, theirs in (
+        ("aluminium", "aluminum"), ("vapour", "vapor"), ("grey", "gray"), ("centred", "centered"),
+        ("centring", "centering"), ("centre", "center"), ("colour", "color"))
+    for cased in (str.lower, str.capitalize, str.upper))
+
+
+def us_spelling(text: str) -> str:
+    """Catalog and note text as every sheet spells it."""
+    for ours, theirs in _SPELLING:
+        text = text.replace(ours, theirs)
+    return text
+
+
 def wrap_text(text: str, width_in: float, role: TextRole, pt: float | None = None,
               hanging: str = "") -> list[str]:
     """``text`` broken at spaces to ``width_in``; later lines start with ``hanging``.
@@ -147,7 +161,7 @@ def wrap_text(text: str, width_in: float, role: TextRole, pt: float | None = Non
     A single word wider than the measure stands on its own line rather than being cut.
     """
     lines: list[str] = []
-    for paragraph in text.split("\n"):
+    for paragraph in us_spelling(text).split("\n"):
         line = ""
         for word in paragraph.split():
             trial = f"{line} {word}" if line.strip() else line + word

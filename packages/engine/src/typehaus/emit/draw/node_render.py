@@ -30,7 +30,13 @@ from typehaus.emit.draw.scene import (
     Text,
 )
 from typehaus.emit.draw.scene_bounds import _LEADER_TEXT_H, _leader_align
-from typehaus.emit.draw.sheet_style import DIMENSION, print_size_pt, scene_text_kw, text_kw
+from typehaus.emit.draw.sheet_style import (
+    DIMENSION,
+    print_size_pt,
+    scene_text_kw,
+    text_kw,
+    us_spelling,
+)
 from typehaus.emit.draw.typography import MIN_PT, feet_inches_8th
 from typehaus.emit.draw.wall_poche import _poche_for
 
@@ -114,7 +120,7 @@ def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) 
         elif isinstance(node, Text):
             ha = {"left": "left", "center": "center", "right": "right"}[node.align]
             scaled_text.append((
-                ax.text(node.anchor[0], node.anchor[1], node.content,
+                ax.text(node.anchor[0], node.anchor[1], us_spelling(node.content),
                         ha=ha, va="center", rotation=node.rotation, rotation_mode="anchor",
                         **scene_text_kw(node.content, node.height_pt)),
                 node.height, node.height_pt,
@@ -132,7 +138,7 @@ def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) 
                         arrowprops=dict(arrowstyle="-|>", color="#333", lw=0.8,
                                         mutation_scale=7, shrinkA=0.0, shrinkB=0.0))
             scaled_text.append((
-                ax.text(node.at[0], node.at[1], node.text,
+                ax.text(node.at[0], node.at[1], us_spelling(node.text),
                         ha=_leader_align(node), va="center",
                         **scene_text_kw(node.text, node.height_pt),
                         bbox=dict(facecolor="white", edgecolor="none", alpha=0.75,
