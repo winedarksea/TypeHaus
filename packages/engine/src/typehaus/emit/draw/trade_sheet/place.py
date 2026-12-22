@@ -19,6 +19,7 @@ _TURNS = tuple(math.radians(a) for a in range(0, 360, 20))
 _REACH_IN = (0.0, 0.05, 0.12, 0.2, 0.3, 0.42, 0.56, 0.72, 0.9, 1.15, 1.45, 1.8)
 _LEAD_FROM_IN = 0.09        #: farther than this from its thing, a label takes a leader
 _CROSS = 9.0                #: a leader across lettering or another leader
+_INSIDE = HARD + 8.0        #: its own outline's body, and the ink a label may cover there
 _PER_INCH = 6.0             #: what an inch of distance costs
 
 
@@ -32,11 +33,14 @@ class Labels:
 
     def near(self, targets: Sequence[tuple[float, float]], lines: Sequence[str] | str, *,
              clear_in: float = 0.05, style: Style = TAG, layer: str = "A-ANNO-TEXT",
-             inside: float = 0.0) -> bool:
+             inside=None) -> bool:
         """Letter ``lines`` by the cheapest of ``targets`` (model inches); ``clear_in`` is the
-        paper the thing itself takes round its target."""
+        paper the thing itself takes round its target. ``inside`` is its outline: a label, or
+        its mark alone, that fits there cannot be read as its neighbor's."""
         c = self.c
         lines = [lines] if isinstance(lines, str) else list(lines)
+        if inside is not None and self._within(inside, lines, style, layer):
+            return True
         styles = [style, *[NOTE] * (len(lines) - 1)]
         sizes = [c.size(t, s) for t, s in zip(lines, styles, strict=True)]
         w = max(s[0] for s in sizes) + 0.06 * c.per
@@ -81,6 +85,26 @@ class Labels:
             y -= size[1]
         self.boxes.append(box(at[0] - w / 2, at[1] - h / 2, at[0] + w / 2, at[1] + h / 2))
         return True
+
+    def _within(self, shape, lines: list[str], style: Style, layer: str) -> bool:
+        c = self.c
+        x0, y0, x1, y1 = shape.bounds
+        for words in dict.fromkeys((tuple(lines), tuple(lines[:1]))):
+            styles = [style, *[NOTE] * (len(words) - 1)]
+            sizes = [c.size(t, s) for t, s in zip(words, styles, strict=True)]
+            w, h = max(s[0] for s in sizes) + 0.04 * c.per, sum(s[1] for s in sizes)
+            for t in (0.5, 0.75, 0.25):
+                x, y = (x0 + (x1 - x0) * t, (y0 + y1) / 2.0)
+                own = box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+                if not c.holds((x, y)) or not shape.covers(own) or c.cost(own.bounds) > _INSIDE:
+                    continue
+                y += h / 2.0
+                for text, s, size in zip(words, styles, sizes, strict=True):
+                    c.text((x, y - size[1] / 2.0), text, s, layer=layer)
+                    y -= size[1]
+                self.boxes.append(own)
+                return True
+        return False
 
     def _lead(self, target, at, w: float, h: float, clear_in: float) -> LineString | None:
         c = self.c

@@ -84,7 +84,7 @@ def lighting_tables(model: ResolvedModel) -> list[ScheduleTable]:
                                             else "UNDERSIZED"))
              for row in runs["supplies"]]),
         ScheduleTable("CONNECTED LIGHTING LOAD", ("Circuit", "Fixtures", "Connected VA"),
-                      load_rows, notes=(str(load["basis"]),)),
+                      load_rows),
     ]
 
 

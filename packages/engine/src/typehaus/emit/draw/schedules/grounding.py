@@ -78,18 +78,18 @@ def grounding_notes(model: ResolvedModel) -> tuple[str, ...]:
     standard = model.grounding.standard
     spacing = getattr(getattr(standard, "min_rod_spacing", None), "meters", None)
     notes = [
-        "THE CONCRETE-ENCASED ELECTRODE MUST BE TIED AND ITS STUB BROUGHT UP BEFORE THE "
-        f"FOOTING POUR ({cite(NEC.CONCRETE_ENCASED)}); IT CANNOT BE ADDED AFTERWARD.",
-        "ALL GROUNDING ELECTRODES AND SYSTEMS ARE BONDED TOGETHER SOLID "
-        f"({cite(NEC.LIGHTNING_BOND)}): NO RESISTORS, DIODES, CAPACITORS OR OTHER DEVICES "
-        "BETWEEN GROUNDING SYSTEMS.",
-        "ELECTRODE SYSTEM AND RODS: " + cite(NEC.ELECTRODE_SYSTEM, NEC.ROD_INSTALLATION)
-        + (f"; RODS AT LEAST {_ft_in(spacing)} APART." if spacing else "."),
-        "GEC SIZE AND INSTALLATION, INTERSYSTEM BONDING TERMINATION, WATER PIPE BOND: "
+        "Tie the concrete-encased electrode and bring its stub up before the "
+        f"footing pour ({cite(NEC.CONCRETE_ENCASED)}); it cannot be added afterward.",
+        "Bond all grounding electrodes and systems together solidly "
+        f"({cite(NEC.LIGHTNING_BOND)}): no resistors, diodes, capacitors or other devices "
+        "between grounding systems.",
+        "Electrode system and rods: " + cite(NEC.ELECTRODE_SYSTEM, NEC.ROD_INSTALLATION)
+        + (f"; rods at least {_ft_in(spacing)} apart." if spacing else "."),
+        "Grounding electrode conductor, intersystem bonding termination and water pipe bond: "
         + cite(NEC.GEC_SIZE, NEC.GEC_INSTALLATION, NEC.INTERSYSTEM_BONDING, NEC.WATER_PIPE_BOND)
         + ".",
-        "CONDUCTOR LENGTHS ARE PLAN LENGTHS WITH NO SLACK; ~ MARKS A STRAIGHT-LINE ESTIMATE "
-        "BETWEEN ENDPOINTS.",
+        "Conductor lengths are plan lengths with no slack; ~ marks a straight-line estimate "
+        "between endpoints.",
     ]
     return tuple(notes)
 

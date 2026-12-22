@@ -25,6 +25,7 @@ from typehaus.resolve.placeables import placed_xy
 FIXTURE, TAPE, LEG = "E-LITE", "E-LITE-COVE", "E-LITE-CIRC"
 _TAPE_WEIGHT = 0.70
 _LEAST_IN = 0.09        #: a fixture never prints smaller than this across
+_KEY_WORDS = {"ceiling_fan_light": "Ceiling fan", "lampholder": "Lampholder"}
 _GEAR = ("led_driver", "led_controller")
 
 
@@ -32,6 +33,17 @@ def points(model: ResolvedModel, storey: str) -> list[tuple[float, float]]:
     return [*(placed_xy(model, d) for d in devices_on(model, storey)
               if d.kind.value in ("light", "switch")),
             *(p for r in model.light_runs if r.storey == storey for p in r.path)]
+
+
+def _strokes(product, w: float, d: float) -> list:
+    """The product's symbol; a plain lampholder, which has none, is a crossed circle."""
+    found = list(plan_symbol_strokes(product.plan_symbol, w, d))
+    if found:
+        return found
+    r = min(w, d) / 2.0
+    return [{"points": glyphs.ring((0.0, 0.0), r), "closed": True},
+            *({"points": [(-r * 0.7, -r * 0.7 * k), (r * 0.7, r * 0.7 * k)], "closed": False}
+              for k in (1, -1))]
 
 
 def _fixture(c: Canvas, product, at_m, degrees: float) -> Polygon:
@@ -43,7 +55,7 @@ def _fixture(c: Canvas, product, at_m, degrees: float) -> Polygon:
         return Polygon(ring)
     w, d = product.footprint[0].meters, product.footprint[1].meters
     grow = max(1.0, _LEAST_IN * c.per * M_PER_IN / max(w, d, 1e-9))
-    strokes = plan_symbol_strokes(product.plan_symbol, w * grow, d * grow)
+    strokes = _strokes(product, w * grow, d * grow)
     if product.track_lighting is not None:
         from typehaus.model.placeable_symbols._track_lighting import track_geometry
 
@@ -159,10 +171,12 @@ def _key(lights, types, runs, switches, gear, legs: bool, leads: bool) -> list:
     for light in lights:
         product = types.get(light.type_ref or "")
         if product is not None:
-            first.setdefault(product.form.value, product)
+            bare = not list(plan_symbol_strokes(product.plan_symbol, 1.0, 1.0))
+            first.setdefault("lampholder" if bare else product.form.value, product)
     for form, product in sorted(first.items()):
         rows.append((lambda c, at, p=product: _sample(c, at, p),
-                     _FORM_LABEL.get(form, form.replace("_", " ")).capitalize()))
+                     _KEY_WORDS.get(form)
+                     or _FORM_LABEL.get(form, form.replace("_", " ")).capitalize()))
     if runs:
         rows.append((swatch(TAPE, _TAPE_WEIGHT), "LED tape, with its length"))
     if switches:
@@ -182,7 +196,7 @@ def _sample(c: Canvas, at, product) -> None:
     w, d = product.footprint[0].meters, product.footprint[1].meters
     fit = 0.2 * c.per * M_PER_IN / max(w, d, 1e-9)
     at_m = (at[0] * M_PER_IN, at[1] * M_PER_IN)
-    for stroke in plan_symbol_strokes(product.plan_symbol, w * fit, d * fit):
+    for stroke in _strokes(product, w * fit, d * fit):
         c.line([to_in(p) for p in place_local(stroke["points"], at_m, 0.0)], FIXTURE, PROFILE,
                closed=stroke["closed"], fixed=True)
 

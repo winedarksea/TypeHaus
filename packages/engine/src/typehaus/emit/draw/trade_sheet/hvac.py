@@ -98,7 +98,7 @@ def draw(plan: Plan) -> Drawn:
         shape = rings[machine.uid]
         labels.near(machine_spots(shape),
                     [machine_mark[machine.tag], equipment_word(model, machine)],
-                    clear_in=0.03)
+                    clear_in=0.03, inside=shape)
     for duct, at in sorted(spots, key=lambda pair: LineString(
             [to_in(p) for p in pair[0].path]).length if len(set(pair[0].path)) > 1 else 0.0):
         half = min(duct.width_m / M_PER_IN / 2.0 / c.per, 0.2)

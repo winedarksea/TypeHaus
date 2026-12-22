@@ -53,10 +53,10 @@ def runs_on(model: ResolvedModel, storey: str) -> list:
     return [r for r in model.pipe_runs if at.get(r.uid, r.storey) == storey]
 
 
-def _wet(model: ResolvedModel, storey: str) -> list:
-    """Machines with a water or drain port."""
+def _wet(model: ResolvedModel, storey: str, wanted=frozenset(
+        {"water_hot", "water_cold", "drain"})) -> list:
+    """Machines with a port for one of the ``wanted`` services."""
     types = {t.tag: t for t in model.plan.library.equipment_types}
-    wanted = {"water_hot", "water_cold", "drain"}
     return [e for e in model.plan.storey_elements(storey) if e.element_kind == "Equipment"
             and e.type_ref in types
             and wanted & {p.service.value for p in types[e.type_ref].ports}]
@@ -66,7 +66,7 @@ def wet_groups(model: ResolvedModel, paper: tuple[float, float]) -> list:
     """The rooms round each level's water machines, enlarged together where they fit."""
     groups = []
     for primary, storeys in model.plan.levels():
-        rooms = [room for s in storeys for e in _wet(model, s.tag)
+        rooms = [room for s in storeys for e in _wet(model, s.tag, {"water_hot", "water_cold"})
                  if (room := room_owning(model, s.tag, placed_xy(model, e))) is not None]
         group = room_group(primary.tag, rooms, paper)
         if group is not None:
@@ -139,7 +139,8 @@ def draw(plan: Plan) -> Drawn:
     machine_mark = marks.equipment_marks(house)
     for machine in machines:
         labels.near(machine_spots(shapes[machine.uid]),
-                    [machine_mark[machine.tag], equipment_word(model, machine)], clear_in=0.03)
+                    [machine_mark[machine.tag], equipment_word(model, machine)], clear_in=0.03,
+                    inside=shapes[machine.uid])
     for cleanout in cleanouts:
         labels.near([to_in(cleanout.cap_position)], clean[cleanout.tag], clear_in=0.075)
     _letter_runs(plan, labels, runs, stood)

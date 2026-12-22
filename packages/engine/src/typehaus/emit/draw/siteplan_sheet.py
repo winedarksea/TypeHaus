@@ -315,7 +315,7 @@ def _outworks(c: Canvas, model: ResolvedModel, covered) -> list:
     if walls:
         standing = union_all(walls)
         draw_shape(c, standing, BUILDING, PROFILE, HOUSE_TINT, soft=6.0)
-        for part in polygons(union_all([covered, *(w.buffer(6.0) for w in walls)])):
+        for part in polygons(union_all([covered.buffer(9.0), *(w.buffer(6.0) for w in walls)])):
             for hole in part.interiors:
                 inner = Polygon(hole)
                 if inner.area > 60.0 * 144.0:
