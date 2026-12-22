@@ -267,10 +267,14 @@ def _status_block(ax, box: Rect, _items: OpenItems, plan: CoverPlan) -> float:
     column.y -= 0.06
     column.put(BODY, print_date(), gap=0.6)
     if plan.items.to_seal:
-        where = f" Calculation results are on {plan.register}." if plan.register else ""
-        column.put(BODY, "The engineering items listed above wait on a licensed engineer's "
-                         f"seal. {plan.items.seal_note}".rstrip() + where)
+        column.put(BODY, seal_note(plan))
     return column.y
+
+
+def seal_note(plan: CoverPlan) -> str:
+    where = f" Calculation results are on {plan.register}." if plan.register else ""
+    return ("The engineering items listed above wait on a licensed engineer's seal. "
+            f"{plan.items.seal_note}".rstrip() + where)
 
 
 def _seal_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:
@@ -289,12 +293,16 @@ def _maker_list(ax, box: Rect, items: OpenItems, plan: CoverPlan) -> float:
         return column.y
     column.put(BODY_HEAD, f"Roof trusses: {plan.trusses}" if plan.trusses else "Roof trusses")
     _letter_items(ax, column, items.maker, len(items.to_seal) + 1)
-    rule = f" ({plan.deferral_rule})" if plan.deferral_rule else ""
     column.y -= 0.04
-    column.put(BODY, "The truss maker's engineer is to design and seal these, with permanent "
-                     "bracing. They are not in this set. Submitting them after the permit needs "
-                     f"the building official's prior approval{rule}.")
+    column.put(BODY, maker_note(plan))
     return column.y
+
+
+def maker_note(plan: CoverPlan) -> str:
+    rule = f" ({plan.deferral_rule})" if plan.deferral_rule else ""
+    return ("The truss maker's engineer is to design and seal these, with permanent bracing. "
+            "They are not in this set. Submitting them after the permit needs the building "
+            f"official's prior approval{rule}.")
 
 
 def _other_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:

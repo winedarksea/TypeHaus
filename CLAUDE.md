@@ -371,6 +371,7 @@ an item id `<kind>/<element-tag>` that a professional seal can cover (decision #
 .venv/bin/haus calcs houses/catlin                        # the calc package a PE marks up
 .venv/bin/haus handoff houses/catlin --zip                # the whole bundle a PE gets
 .venv/bin/haus print houses/catlin --sealed               # the submittal gate
+.venv/bin/haus print houses/catlin --paper ledger --field   # 11x17 to-scale pages cut at match lines (emit/draw/field)
 .venv/bin/haus analysis houses/catlin                     # the engineered frame: IFC SAM, RISA DXF, CSV, PyNite script
 .venv/bin/haus analysis houses/catlin --solve             # solve it in PyNite; reactions beside the records' demands
 ```

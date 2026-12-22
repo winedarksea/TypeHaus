@@ -165,6 +165,11 @@ def print_sheets(
         help="also write one PDF per sheet, named by number and title, for a city that "
              "takes the sheets as separate files. Reports any name that moved since the "
              "last export"),
+    field: bool = typer.Option(
+        False, "--field",
+        help="with --paper ledger: 11x17 pages to read and scale from on site, instead of "
+             "the 24x36 sheets reduced. Drawings keep their scale and are cut at match "
+             "lines; writes permit_set_field.pdf"),
 ) -> None:
     """Compose the permit-set PDF, plan DXFs, and optional architect handoff (M3).
 
@@ -188,6 +193,9 @@ def print_sheets(
     if split and fmt == "dxf":
         raise typer.BadParameter("--split divides the PDF set; use --fmt pdf or both",
                                  param_hint="--split")
+    if field and (paper != "ledger" or split or handoff or fmt == "dxf"):
+        raise typer.BadParameter("field pages are one 11x17 PDF; use --paper ledger, and leave "
+                                 "out --split, --handoff and --fmt dxf", param_hint="--field")
     d = _resolve_house(house)
     try:
         size = resolve_paper(paper)
@@ -238,6 +246,14 @@ def print_sheets(
     model, _ = resolve(result.plan)
     out = d / "out"
     issue = issue_status(preferences, size, sealed=sealed)
+    if field:
+        from typehaus.cli.field_print import write_field_print
+
+        with _layout_errors():
+            write_field_print(model, d, preferences, jurisdiction, report, checklist,
+                              sets=resolve_set_name(set_, details), sealed=sealed,
+                              content_hash=result.content_hash)
+        return
     if fmt in ("dxf", "both"):
         for path in write_plan_dxfs(model, out / "sheets"):
             console.print(f"wrote {path}")

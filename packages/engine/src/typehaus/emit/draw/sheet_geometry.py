@@ -44,22 +44,39 @@ def border_box(size: Size) -> Rect:
     return m, m, size[0] - m, size[1] - m
 
 
+_STRIP: ContextVar[float | None] = ContextVar("_STRIP", default=None)
+
+
+@contextmanager
+def set_title_strip(height_in: float) -> Iterator[None]:
+    """Title every page of this block in a strip along its foot (the 11x17 field pages)."""
+    token = _STRIP.set(height_in)
+    try:
+        yield
+    finally:
+        _STRIP.reset(token)
+
+
 def title_box(size: Size) -> Rect:
-    """The right-edge title block."""
-    _x0, y0, x1, y1 = border_box(size)
+    """The right-edge title block, or the strip of :func:`set_title_strip`."""
+    x0, y0, x1, y1 = border_box(size)
+    if (strip := _STRIP.get()) is not None:
+        return x0, y0, x1, y0 + strip
     return x1 - title_width(size), y0, x1, y1
 
 
 def content_box(size: Size) -> Rect:
     """Everything a drawing or table may use, heading included."""
-    x0, y0, _x1, y1 = border_box(size)
+    x0, y0, x1, y1 = border_box(size)
+    if _STRIP.get() is not None:
+        return x0 + PAD_IN, title_box(size)[3] + PAD_IN, x1 - PAD_IN, y1 - PAD_IN
     return x0 + PAD_IN, y0 + PAD_IN, title_box(size)[0] - PAD_IN, y1 - PAD_IN
 
 
 def table_box(size: Size) -> Rect:
     """:func:`content_box` under a table page's heading."""
     x0, y0, x1, y1 = content_box(size)
-    return x0, y0, x1, y1 - HEADING_LANE_IN
+    return x0, y0, x1, y1 - (HEADING_LANE_IN if _STRIP.get() is None else 0.0)
 
 
 def viewport_box(size: Size, notes_panel: bool = False) -> Rect:
