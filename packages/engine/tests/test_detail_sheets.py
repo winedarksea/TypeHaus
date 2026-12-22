@@ -14,8 +14,8 @@ from _helpers import CATLIN as CATLIN_DIR
 
 from typehaus.checks import load_preferences
 from typehaus.emit.draw import build_sheet_index
-from typehaus.emit.draw.scene import Hatch
 from typehaus.emit.draw.callouts import DERIVED_SERIES
+from typehaus.emit.draw.scene import Hatch
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 
@@ -87,8 +87,8 @@ def test_catlin_omits_low_value_details_only_from_its_permit_set(catlin_model_ro
 
     assert full_by_number["A-502"] == "Floor truss bearing detail"
     assert full_by_number["A-507"] == "Hall bath shower section"
-    assert permit_by_number["A-506"] == "Sauna window-side reading recliner"
-    assert {"A-502", "A-507"}.isdisjoint(permit_by_number)
+    assert full_by_number["A-506"] == "Sauna window-side reading recliner"
+    assert {"A-502", "A-506", "A-507", "A-403"}.isdisjoint(permit_by_number)
 
     # Filtering never renumbers or retitles the retained sheets.
     assert all(full_by_number[number] == title

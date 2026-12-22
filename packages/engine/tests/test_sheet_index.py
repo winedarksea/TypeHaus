@@ -5,7 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from _helpers import CATLIN as CATLIN_DIR
 
+from typehaus.checks import load_preferences
+from typehaus.emit.draw.paper import ARCH_D
 from typehaus.emit.draw.sheets import build_sheet_index
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
@@ -99,7 +102,8 @@ def test_the_permit_set_is_an_ordered_subset_of_the_full_one(catlin_sheet_index)
     assert all(s.title == titles[s.number] for s in permit)
 
 
-def test_the_permit_set_fits_what_a_plan_checker_will_read(catlin_sheet_index):
+def test_the_permit_set_fits_what_a_plan_checker_will_read(catlin_model_ro,
+                                                           catlin_model_report):
     """The ask that started this: 109 sheets is not a set anybody reviews.
 
     The cap is a judgement about a reviewer's patience, not a code limit, and it moved 55 ->
@@ -156,7 +160,9 @@ def test_the_permit_set_fits_what_a_plan_checker_will_read(catlin_sheet_index):
 
     2026-12-22: catlin's own ``[[print.sheets]]`` puts related views on one sheet: 57.
     """
-    permit = catlin_sheet_index(sets="permit")
+
+    permit = build_sheet_index(catlin_model_ro, load_preferences(CATLIN_DIR), sets="permit",
+                               paper=ARCH_D, report=catlin_model_report)
     assert len(permit) <= 60, [s.number for s in permit]
     numbers = {s.number for s in permit}
     # What DSI's new-construction checklist asks for.

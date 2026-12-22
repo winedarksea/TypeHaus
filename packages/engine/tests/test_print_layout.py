@@ -7,8 +7,10 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+from _helpers import CATLIN as CATLIN_DIR
 from _helpers import STARTER, copy_house
 
+from typehaus.checks import load_preferences
 from typehaus.checks.print_layout import PrintLayoutError, parse_sheet_layouts
 from typehaus.checks.registry import Preferences
 from typehaus.emit.draw.paper import ARCH_D
@@ -157,7 +159,7 @@ def test_a_caption_stays_in_its_lane(width):
     draw = fig.canvas.get_renderer()
     for artist in (*fig.axes[0].texts, *fig.axes[0].patches, *fig.axes[0].lines):
         box = artist.get_window_extent(draw).transformed(fig.dpi_scale_trans.inverted())
-        assert 2.95 <= box.x0 and box.x1 <= 3.0 + width + 0.05, artist
+        assert box.x0 >= 2.95 and box.x1 <= 3.0 + width + 0.05, artist
         assert 10.0 - high - 0.05 <= box.y0 and box.y1 <= 10.05, artist
     plt.close(fig)
 
@@ -240,8 +242,9 @@ def test_every_sheet_a_drawing_or_note_cites_is_in_the_set(house, request):
     model = request.getfixturevalue("catlin_model_ro" if house == "catlin" else "starter_model")
     report = (request.getfixturevalue("catlin_model_report") if house == "catlin" else
               __import__("typehaus.checks", fromlist=["x"]).run_from_model(model, [], None))
+    prefs = load_preferences(CATLIN_DIR if house == "catlin" else STARTER)
     for sets in ("full", "permit"):
-        index = _index(model, report, sets=sets)
+        index = _index(model, report, prefs, sets=sets)
         numbers = {s.number for s in index} | {s.number.partition(".")[0] for s in index}
         missing = {}
         with set_paper(ARCH_D):
