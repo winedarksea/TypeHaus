@@ -191,7 +191,7 @@ MAIN_DEVICES = [
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # Kitchen + dining. Lights switched at D-108 (kitchen, side-door light) and O-104
     # (dining); the stair foot's three-way on W-113; the basement stair's head on W-121.
-    ElectricalDevice(uid="5XDG0HACMP", tag="ED-Kitchen-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.75), inch(281)),
+    ElectricalDevice(uid="5XDG0HACMP", tag="ED-Kitchen-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.75), inch(278.5)),
                      room="RM-Kitchen", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="J3RFYGQ0C3", tag="ED-Kitchen-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.75), inch(31)),
@@ -236,10 +236,10 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="682XW0CXDB", tag="ED-Kitchen-LT14", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.75), inch(231)),
                      room="RM-Kitchen", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
-    ElectricalDevice(uid="AAHZNWM9V7", tag="ED-Kitchen-LT15", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(279), inch(281)),
+    ElectricalDevice(uid="AAHZNWM9V7", tag="ED-Kitchen-LT15", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(279), inch(278.5)),
                      room="RM-Kitchen", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
-    ElectricalDevice(uid="7JHQHX3T34", tag="ED-Kitchen-LT16", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(396.5), inch(281)),
+    ElectricalDevice(uid="7JHQHX3T34", tag="ED-Kitchen-LT16", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(396.5), inch(278.5)),
                      room="RM-Kitchen", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="SQMD9GMP38", tag="ED-Kitchen-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Kitchen", circuit="CKT-LIGHTS",
@@ -251,6 +251,12 @@ MAIN_DEVICES = [
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-102", face="left", distance_from_start=inch(158),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
+    # The under-cabinet light's (plan/kitchen.py).
+    ElectricalDevice(uid="D4735RABPP", tag="ED-Kitchen-SW4", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Kitchen", circuit="CKT-LIGHTS",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-102", face="left", distance_from_start=inch(154),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="1B4J4CB91D", tag="ED-Kitchen-SW2", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Kitchen", circuit="CKT-LIGHTS",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
@@ -278,7 +284,7 @@ MAIN_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-140E", face="left", distance_from_start=inch(44),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
-    # Counter receptacles 42" up (210.52(C)): sink wall, north prep wall, the range's corner.
+    # Counter receptacles 42" up (210.52(C)): sink wall, north prep wall, each side of the range.
     ElectricalDevice(uid="C56AKNBPM3", tag="ED-Kitchen-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
@@ -287,39 +293,45 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="72F4V7WHYN", tag="ED-Kitchen-RC2", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-131", face="right", distance_from_start=inch(94),
+                         wall_ref="W-131", face="right", distance_from_start=inch(77),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="S3AKV413H4", tag="ED-Kitchen-RC3", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-103K", face="left", distance_from_start=inch(94),
+                         wall_ref="W-103K", face="left", distance_from_start=inch(108),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="5CV0KTM301", tag="ED-Kitchen-RC15", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-103K", face="left", distance_from_start=inch(72),
+                         wall_ref="W-103K", face="left", distance_from_start=inch(86),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="QJP3KBQXYP", tag="ED-Kitchen-RC4", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-103K", face="left", distance_from_start=inch(24),
+                         wall_ref="W-103K", face="left", distance_from_start=inch(45.5),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="WWSVKMHJSN", tag="ED-Kitchen-RC5", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-103E", face="left", distance_from_start=inch(47),
+                         wall_ref="W-103E", face="left", distance_from_start=inch(28.5),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="9G5905GTQF", tag="ED-Kitchen-RC6", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="left", distance_from_start=inch(298),
+                         wall_ref="W-102", face="left", distance_from_start=inch(281),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # The refrigerator's, behind it (210.52(B)(1) Ex. 2 lets it share a small-appliance circuit).
     ElectricalDevice(uid="5QKTV7ZXVE", tag="ED-Kitchen-RC7", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(44)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="left", distance_from_start=inch(226),
+                         wall_ref="W-102", face="left", distance_from_start=inch(239.375),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
+    # The dishwasher's cord, in the sink base beside it.
+    ElectricalDevice(uid="WVG06HAF2G", tag="ED-Kitchen-RC16", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-20", room="RM-Kitchen", circuit="CKT-DW",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(7)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-131", face="right", distance_from_start=inch(34),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
     # Dining walls (210.52(A)), on the small-appliance circuits (210.52(B)(1)).
     ElectricalDevice(uid="95YVEAJCYA", tag="ED-Kitchen-RC8", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
@@ -339,7 +351,7 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="AH2NHP23TM", tag="ED-Kitchen-RC11", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="left", distance_from_start=inch(130),
+                         wall_ref="W-102", face="left", distance_from_start=inch(104),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="9TKTK3ESRT", tag="ED-Kitchen-RC12", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
@@ -350,7 +362,7 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="KH6JVPJTJ2", tag="ED-Kitchen-RC240", kind=DeviceKind.RECEPTACLE_240, type_ref="ED-T-RECEPTACLE-240", room="RM-Kitchen", circuit="CKT-RANGE",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(4)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="left", distance_from_start=inch(272),
+                         wall_ref="W-103K", face="left", distance_from_start=inch(8),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # Outdoors: WR GFCI front and back (210.52(E)(1)); the back one, beside the heat pump on
     # the north wall, is also its 210.63 service receptacle, and the disconnect is in sight

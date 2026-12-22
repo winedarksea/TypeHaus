@@ -200,7 +200,7 @@ OPENINGS = [
     Window(uid="WN11AAAAAA", tag="WIN-102", host="W-104S", type_ref="WT-2748",
            position=from_node("N-W1", inch(62.5)), sill_height=ft(2, 8)),
     # Flex: the north egress casement and a west one. The north elevation shares one glass
-    # centre a storey: 64" here, set by the kitchen counter under WIN-108; 60" upstairs.
+    # centre a storey: 64" here, set by the kitchen counter and splash under WIN-108; 60" upstairs.
     Window(uid="WN12AAAAAA", tag="WIN-103", host="W-104", type_ref="WT-2748",
            position=from_node("N-4", inch(66.5)), sill_height=ft(2, 8)),
     Window(uid="WN13AAAAAA", tag="WIN-104", host="W-103W", type_ref="WT-2748",
@@ -210,10 +210,11 @@ OPENINGS = [
            position=from_node("N-S2", inch(12.5)), sill_height=ft(2, 8)),
     Window(uid="R906F7CEVN", tag="WIN-109", host="W-101E", type_ref="WT-2748",
            position=from_node("N-S2", inch(108.5)), sill_height=ft(2, 8)),
-    # Kitchen: the prep counter's window facing the yard, sill over the backsplash.
+    # Kitchen: over the prep drawers, sill 4" above the counter; 3' clear of the range hood's
+    # cap at x=30'-6" (exhaust.py), so 16" west of WIN-104's mirror.
     # Bath 1 has no window: its only outside wall is the shower's.
     Window(uid="KBVSKRXVFE", tag="WIN-108", host="W-103K", type_ref="WT-2748",
-           position=from_node("N-N0", inch(34.5)), sill_height=ft(3, 4)),
+           position=from_node("N-N0", inch(50.5)), sill_height=ft(3, 4)),
 ]
 
 ROOMS = [

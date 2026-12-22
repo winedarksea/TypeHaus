@@ -46,22 +46,7 @@ MAIN_PLACEABLES = [
               position=pt(inch(154), inch(21)), rotation=deg(180), plugs_into=("ED-Entry-RC240",)),
     Furniture(uid="A83E02W05N", tag="FU-Entry-BENCH", type_ref="FURN-M-MUD-BENCH", room="RM-Entry",
               position=pt(inch(233.5), inch(64)), rotation=deg(-90)),
-    # Kitchen: sink and dishwasher on the wet wall, fridge and range on the east wall, the
-    # hood ducted north out W-103E.
-    Fixture(uid="A80FNVVC1S", tag="FX-Kitchen-SINK", type_ref="FX-KITCHEN-SINK-33", room="RM-Kitchen",
-            position=pt(inch(258), inch(262)), rotation=deg(90), wall_ref="W-131",
-            drain_position=pt(inch(260), inch(262))),
-    Appliance(uid="3C4ZKB792B", tag="AP-Kitchen-DW", type_ref="APPL-DISHWASHER", room="RM-Kitchen",
-              position=pt(inch(259), inch(234)), rotation=deg(90)),
-    Appliance(uid="4E8TD50SGN", tag="AP-Kitchen-FRIDGE", type_ref="APPL-REFRIGERATOR", room="RM-Kitchen",
-              position=pt(inch(409), inch(226)), rotation=deg(-90)),
-    Appliance(uid="ZCPVYNP05W", tag="AP-Kitchen-RANGE", type_ref="APPL-ELECTRIC-RANGE", room="RM-Kitchen",
-              position=pt(inch(413), inch(272)), rotation=deg(-90), plugs_into=("ED-Kitchen-RC240",)),
-    Appliance(uid="RN950Q59E5", tag="AP-Kitchen-HOOD", type_ref="APPL-BROAN-BKSH130", room="RM-Kitchen",
-              mount=Mount(kind=MountKind.WALL, elevation=inch(66)),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-102", face="left", distance_from_start=inch(272),
-                  normal_gap=inch(0), rotation_offset=deg(180)))),
+    # Dining (the kitchen is plan/kitchen.py).
     Furniture(uid="J6W74K152W", tag="FU-Dining-TABLE", type_ref="FURN-DINING-6", room="RM-Kitchen",
               position=pt(inch(336), inch(72)), rotation=deg(0)),
     # Living: the sofa backs on the bearing wall, facing the south window.

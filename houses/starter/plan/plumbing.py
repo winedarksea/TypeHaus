@@ -43,8 +43,8 @@ CLEANOUTS_BASEMENT = [
 # UPC 707.4: the kitchen arm's cleanout tee in the sink base.
 CLEANOUTS_MAIN = [
     DrainCleanout(uid="X1XVYNSE38", tag="CO-M-KITCHEN", pipe_ref="PR-M-KITCHEN-DRAIN",
-                  position=pt(inch(256), inch(258)), fitting_elevation=inch(15.78),
-                  cap_position=pt(inch(256), inch(258)), cap_elevation=inch(18.5),
+                  position=pt(inch(256), inch(253)), fitting_elevation=inch(15.64),
+                  cap_position=pt(inch(256), inch(253)), cap_elevation=inch(18.5),
                   access="cabinet", clear_width=inch(24), clear_depth=inch(24)),
 ]
 
@@ -97,10 +97,10 @@ DRAINS_MAIN = [
     # cabinet floor into the 240-256 bay and west onto the collector.
     PipeRun(uid="EDS2251MDF", tag="PR-M-KITCHEN-DRAIN", system=PipeSystem.DRAIN, diameter=inch(2),
             material="pvc",
-            path=(pt(inch(260), inch(262)), pt(inch(260), inch(258)), pt(inch(252), inch(258)),
-                  pt(inch(252), inch(258)), pt(inch(247.25), inch(258)), pt(inch(246), inch(258))),
-            elevations=(inch(16), inch(15.89), inch(15.67), inch(-3.5), inch(-3.63),
-                        inch(-7.325)),
+            path=(pt(inch(258.5), inch(243.875)), pt(inch(258.5), inch(253)), pt(inch(252), inch(253)),
+                  pt(inch(252), inch(253)), pt(inch(247.25), inch(253)), pt(inch(246), inch(253))),
+            elevations=(inch(16), inch(15.72), inch(15.52), inch(-3.5), inch(-3.75),
+                        inch(-7.46)),
             serves=("FX-Kitchen-SINK",)),
 ]
 
@@ -182,9 +182,9 @@ VENTS_MAIN = [
             serves=("FX-Bath1-LAV",)),
     PipeRun(uid="RFQK4J3MMY", tag="PR-M-KITCHEN-VENT", system=PipeSystem.VENT, diameter=inch(1.5),
             material="pvc",
-            path=(pt(inch(252), inch(258)), pt(inch(247.25), inch(258)), pt(inch(247.25), inch(258)),
-                  pt(inch(244.75), inch(258))),
-            elevations=(inch(15.67), inch(20.67), inch(90.9), inch(91.105)),
+            path=(pt(inch(252), inch(253)), pt(inch(247.25), inch(253)), pt(inch(247.25), inch(253)),
+                  pt(inch(244.75), inch(253))),
+            elevations=(inch(15.52), inch(20.52), inch(90.9), inch(91.04)),
             serves=("FX-Kitchen-SINK",)),
 ]
 

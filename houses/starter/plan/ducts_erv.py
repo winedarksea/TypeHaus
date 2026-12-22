@@ -82,7 +82,7 @@ ERV_DUCTS = [
     DuctRun(uid="XG905K8SMV", system=_SUP, tag="DU-B-ERV-PRIMARY", diameter=inch(4), material="galvanized",
             design_cfm=27.0,
             path=(pt(inch(152), inch(250)), pt(inch(152), inch(240)), pt(inch(420), inch(240)),
-                  pt(inch(420), inch(250.5)), pt(inch(420), inch(250.5)), pt(inch(420), inch(161.75)),
+                  pt(inch(420), inch(215)), pt(inch(420), inch(215)), pt(inch(420), inch(161.75)),
                   pt(inch(420), inch(161.75))),
             elevations=(inch(90), inch(90), inch(90), inch(90), inch(209), inch(209), inch(215))),
     # ---- stale air ------------------------------------------------------------------------

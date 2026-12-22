@@ -26,6 +26,7 @@ from typehaus import (
                       ft,
                       inch,
 )
+from plan import kitchen_types
 from typehaus.library import STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES
 from typehaus.library.placeables import (
                       BAGGANAS_PULL_BLACK,
@@ -52,7 +53,7 @@ _CURTAIN = {
     "FX-SHOWER-60X32": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57)),
 }
 # The sink and dishwasher are the kitchen's hot outlets (2012 IECC R403.4.2 item 3).
-_KITCHEN = {"FX-KITCHEN-SINK-33", "APPL-DISHWASHER"}
+_KITCHEN = {"APPL-DISHWASHER", kitchen_types.KITCHEN_SINK.tag}
 # All three tops are drilled 8 in. widespread: a placeholder row so the BOM carries a
 # faucet. Brand and model are unselected.
 FAUCET_8WS = Product(
@@ -96,7 +97,8 @@ VANITY_MATERIALS = (FAUCET_CHROME,)
 FIXTURE_TYPES = tuple(
     t.model_copy(update={"shower_enclosure": _CURTAIN[t.tag]}) if t.tag in _CURTAIN
     else t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
-    for t in (*STARTER_FIXTURE_TYPES, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY))
+    for t in (*STARTER_FIXTURE_TYPES, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY,
+              *kitchen_types.KITCHEN_FIXTURE_TYPES))
 
 # Broan Sahale BKSH130 (notes/starter_basis.md §8): HVI 250 cfm high / 150 normal on 7 in.
 # round at 1.5 / 5.0 sones; 250 is under Table 501.4.1's 517 cfm makeup threshold.
@@ -129,7 +131,8 @@ HEAT_PUMP_DRYER = ApplianceType(
 )
 
 APPLIANCE_TYPES = (*(t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
-                     for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130, HEAT_PUMP_DRYER)
+                     for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130, HEAT_PUMP_DRYER,
+                   *kitchen_types.KITCHEN_APPLIANCE_TYPES)
 
 # R403.5.2 at 2,758 sf and 4 bedrooms: 0.02 x 2,758 + 15 x 5 = 130.2 cfm (notes §7). The
 # B130E65RT gives 119 at 0.4 in., so the next size: the B160E75RT, 133 cfm at 0.4 in.

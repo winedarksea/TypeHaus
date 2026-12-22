@@ -30,6 +30,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
+from typehaus.checks.advisory.backing_hung import STUD_CATEGORIES, cabinet_over, rail_support
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, advisory, failed, not_applicable, passed
 from typehaus.model.enums import DeviceKind, EquipmentKind
@@ -97,10 +98,6 @@ def _bodies_and_types(
                 yield element, body_type, mount
 
 
-#: Categories that prove a wall was actually framed with a stud cavity.
-_STUD_CATEGORIES = frozenset({"stud", "corner", "king", "jack", "cripple"})
-
-
 def _is_framed(wall: ResolvedWall) -> bool:
     """Whether this wall has a stud cavity a band could be let into.
 
@@ -112,7 +109,7 @@ def _is_framed(wall: ResolvedWall) -> bool:
     has to be earned from positive evidence, and a wall that emitted no stud is that
     evidence.
     """
-    return any(member.category in _STUD_CATEGORIES for member in wall.members)
+    return any(member.category in STUD_CATEGORIES for member in wall.members)
 
 
 @check(Tier.ADVISORY, "advisory.wall_backing_present")
@@ -231,6 +228,16 @@ def wall_backing_present(ctx: CheckContext) -> list[Finding]:
                 "advisory.wall_backing_present",
                 f"{body.tag} hangs at {low / M_PER_IN:.0f}\" on {wall.tag}, backed by "
                 f"{names}", tags))
+        elif (held := rail_support(ctx, body, wall, bands.get(wall.tag, ()))):
+            out.append(passed(
+                "advisory.wall_backing_present",
+                f"{body.tag} hangs on a suspension rail screwed to {held} in "
+                f"{wall.tag}", tags))
+        elif (cabinet := cabinet_over(ctx, body, body_type)) is not None:
+            out.append(not_applicable(
+                "advisory.wall_backing_present",
+                f"{body.tag} screws up into {cabinet}, which its top meets, not to {wall.tag}",
+                (*tags, cabinet)))
         else:
             out.append(advisory(
                 "advisory.wall_backing_present",
@@ -433,7 +440,7 @@ def floating_band_ends(
 
     faces: list[float] = []
     for member in wall.members:
-        if member.category not in _STUD_CATEGORIES:
+        if member.category not in STUD_CATEGORIES:
             continue
         centre = (station(member.p0) + station(member.p1)) / 2.0
         half = cross_section(member.profile).width_m / 2.0
