@@ -238,22 +238,32 @@ def fixture_name(product) -> str:
     return re.sub(r"\s*\([^)]*\)", "", (product.name or "").split(",")[0]).strip() or "Fixture"
 
 
-#: A drawn symbol's word, first match; a plan says what stands there, P-601 which one.
+#: A symbol's or name's word, first match; a plan says what stands there, P-601 which one.
 _KINDS = (("toilet", "Water closet"), ("tub-shower", "Tub and shower"), ("shower", "Shower"),
           ("tub-filler", "Tub filler"), ("tub", "Bathtub"), ("laundry-sink", "Utility sink"),
           ("kitchen-sink", "Kitchen sink"), ("vanity", "Lavatory"), ("lavatory", "Lavatory"),
-          ("washer", "Washer"), ("floor-drain", "Floor drain"),
-          ("hydrant", "Hydrant"))
+          ("washer-dryer", "Washer and dryer"), ("dishwasher", "Dishwasher"),
+          ("washer", "Washer"), ("floor-drain", "Floor drain"))
+_NAMED = (("yard hydrant", "Yard hydrant"), ("wall hydrant", "Wall hydrant"),
+          ("hydrant", "Hydrant"), ("disposer", "Disposer"), ("dishwasher", "Dishwasher"),
+          ("drop-in bath", "Bathtub"), ("bathtub", "Bathtub"), ("freezer", "Freezer"),
+          ("refrigerator", "Refrigerator"), ("microwave", "Microwave"), ("range", "Range"))
 
 
 def fixture_word(product) -> str:
     symbol, name = getattr(product, "plan_symbol", None) or "", fixture_name(product)
     if "sink" in name.lower() and "lavatory" in symbol:
         return "Bar sink" if "bar sink" in name.lower() else "Sink"
-    for word in ("dishwasher", "disposer"):
-        if word in symbol or word in name.lower():
-            return word.capitalize()
-    return next((word for key, word in _KINDS if key in symbol), name)
+    return next((word for key, word in _KINDS if key in symbol), None) or next(
+        (word for key, word in _NAMED if key in (product.name or "").lower()), name)
+
+
+def fixture_words(model: ResolvedModel) -> dict[str, str]:
+    """Every fixture's and appliance's plain word, by tag."""
+    library = model.plan.library
+    types = {t.tag: t for t in (*library.fixture_types, *library.appliance_types)}
+    return {e.tag: fixture_word(types[e.type_ref]) for kind in ("Fixture", "Appliance")
+            for e in model.plan.elements_of_kind(kind) if e.type_ref in types}
 
 
 _TAG = re.compile(r"\b[A-Z]{1,5}(?:-[A-Z0-9]+){1,6}\b")
@@ -287,23 +297,15 @@ def brief(text: str) -> str:
     return re.sub(r"\s+—\s+", ": ", head)
 
 
-_CODE = re.compile(r"\b(?:IMC|IRC|IFGC|IPC|UPC|NEC|NFPA|SMACNA|ASHRAE|AMCA|UL|ACCA|Minn\. R\.)"
-                   r"[^;:]*")
+#: How a source was checked, which is the author's record and no reader's.
+_CHECKED = re.compile(r"[;,]?\s*proofread against.*$", re.S)
 
 
 def citation(text: str) -> str:
-    """The code or standard a catalog note cites, its first clause only."""
-    cleaned = plain(text, {})
-    found = _CODE.match(cleaned)
-    if found is None:
-        return ""
-    head = found.group(0)
-    while head.count("(") > head.count(")"):   # cut inside a parenthesis
-        more = cleaned.find(")", len(head))
-        if more < 0:
-            break
-        head = cleaned[:more + 1]
-    return head.split(", read")[0].strip(" ,")
+    """A catalog note's source whole, less how it was checked; "Not stated" where the note
+    names no document, table or practice."""
+    cleaned = plain(_CHECKED.sub("", text), {}).replace(" :", ":")
+    return cleaned if re.search(r"\d", cleaned) else "Not stated"
 
 
 def room_words(model: ResolvedModel, tag: str | None) -> str:

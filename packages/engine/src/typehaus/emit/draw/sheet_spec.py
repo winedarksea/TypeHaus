@@ -5,12 +5,13 @@ it beside another view (``house_layout``), and references follow it (``view_inde
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.draw.scene import Scene
+from typehaus.emit.draw.schedule_block import ScheduleBlock
 from typehaus.emit.draw.sheet_sets import BOTH_SETS, PERMIT_SET
 from typehaus.emit.draw.sheet_writer import LEDGER, paper_for
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS
@@ -21,6 +22,7 @@ if TYPE_CHECKING:
 
 SceneFn = Callable[[ResolvedModel], Scene]
 PageFn = Callable[["object", ResolvedModel, str, str], None]  # pdf: PdfPages
+BlocksFn = Callable[[ResolvedModel], Sequence[ScheduleBlock]]
 
 
 @dataclass(frozen=True)
@@ -29,8 +31,13 @@ class SheetView:
 
     id: str
     title: str
-    #: ``None`` for a table, which fills its page and shares it with nothing.
+    #: ``None`` for tables.
     scene: SceneFn | None = None
+    #: A table view's tables, in order. With neither these nor a ``scene`` (the cover) a view
+    #: is a page of its own and shares it with nothing.
+    blocks: BlocksFn | None = None
+    #: Whether its tables spread across the page rather than stack down each column.
+    level: bool = True
     #: The number in its caption, kept when a set leaves out a neighbour.
     bubble: str = "1"
     #: A scale label the house asked for; ``None`` takes the one its own sheet would.
@@ -62,7 +69,7 @@ class SheetSpec:
     # title — ``{"storey": "main"}`` on the plan sheets.
     keywords: Mapping[str, str] = field(default_factory=dict)
     views: tuple[SheetView, ...] = ()
-    #: How many pages ``page`` runs to; asked only once its number is settled.
+    #: How many pages ``page`` runs to where no ``blocks`` say; asked once its number is settled.
     pages: Callable[[], int] | None = None
 
     @property
@@ -85,10 +92,12 @@ def drawing_sheet(number: str, title: str, view_id: str, scene: SceneFn, *,
     return SheetSpec(number, title, scene=scene, north_arrow=north_arrow, views=(view,), **spec)
 
 
-def table_sheet(view_id: str, title: str, page: PageFn,
-                pages: Callable[[], int] | None = None, **spec: Any) -> SheetSpec:
-    """A table page and, past the first of ``pages``, its continuation sheets."""
-    view = SheetView(view_id, title, sets=spec.get("sets", BOTH_SETS))
+def table_sheet(view_id: str, title: str, page: PageFn, blocks: BlocksFn | None = None, *,
+                pages: Callable[[], int] | None = None, level: bool = True,
+                **spec: Any) -> SheetSpec:
+    """A table page and its continuation sheets. ``page`` writes ``blocks``."""
+    view = SheetView(view_id, title, blocks=blocks, level=level,
+                     sets=spec.get("sets", BOTH_SETS))
     return SheetSpec(DEFAULT_SHEETS[view_id], title, page=page, pages=pages, views=(view,),
                      **spec)
 

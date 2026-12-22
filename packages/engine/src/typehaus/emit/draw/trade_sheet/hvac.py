@@ -12,10 +12,10 @@ from typehaus.emit.draw.hvacplan import _ducts_on, _system_layer, _wrap_m, build
 from typehaus.emit.draw.lineweights import FAINT, LIGHT, PROFILE
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.trade_sheet import glyphs, marks
+from typehaus.emit.draw.trade_sheet.duct_place import duct_place
 from typehaus.emit.draw.trade_sheet.place import Labels, along
 from typehaus.emit.draw.trade_sheet.sheet import Drawn, Plan, Trade, swatch
 from typehaus.emit.draw.view_index import view_index
-from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.placeables import placed_xy
@@ -45,18 +45,6 @@ def equipment_word(model: ResolvedModel, element) -> str:
     if kind in ("duct_manifold", "mixing_box", "plenum"):  # a shop-made box: its own words
         return " ".join(marks.equipment_name(model, element).split()[-2:]).upper()
     return kind.replace("_", " ").upper()
-
-
-def host_words(model: ResolvedModel, duct) -> str:
-    """Where a duct runs, off its floor, its soffit, or the routing the plan states."""
-    floors = {f.tag: f for f in model.floors}
-    if duct.floor_ref in floors:
-        return f"{storey_name(floors[duct.floor_ref].storey)} joists"
-    if duct.floor_ref:
-        return "Floor joists"
-    if duct.soffit_ref:
-        return "Soffit"
-    return str(duct.routing or marks.DASH).replace("_", " ").capitalize()
 
 
 def points(model: ResolvedModel, storey: str) -> list[tuple[float, float]]:
@@ -168,7 +156,9 @@ def _ports(plan: Plan, labels: Labels, machines) -> None:
     for port in placed_ports(plan.model) if tags else ():
         if port.equipment_tag not in tags or port.duct_system is None:
             continue
-        size = "" if port.section_m is None else f' {port.section_m[0] / M_PER_IN:g}"'
+        w, d = port.section_m or (0.0, 0.0)
+        size = ("" if not w else f' {w / M_PER_IN:.3g}"' if abs(w - d) < 1e-6
+                else f" {w / M_PER_IN:.4g}x{d / M_PER_IN:.4g}")
         labels.near([to_in((port.x_m, port.y_m))], f"{port.port_tag.upper()}{size}",
                     clear_in=0.03, style=NOTE)
 
@@ -240,7 +230,7 @@ def _tables(plan: Plan, ducts, ends, machines) -> list:
             "DUCTS ON THIS SHEET", ("Mark", "Air", "Size", "CFM", "Location"),
             tuple((duct_mark[d.tag], marks.SYSTEM_WORDS.get(d.system, d.system),
                    marks.duct_size(d), f"{d.design_cfm:g}" if d.design_cfm else marks.DASH,
-                   host_words(house, d))
+                   duct_place(house, d))
                   for d in sorted(ducts, key=lambda d: marks.mark_key(duct_mark[d.tag]))),
             notes=(*full, "Size is inside: diameter, or width x depth.")))
     if ends:

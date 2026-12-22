@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import logging
 import math
 
 from shapely.geometry import LineString, Point, Polygon
@@ -59,6 +60,8 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, union_all
 
+_LOG = logging.getLogger(__name__)
+
 _BESIDE_IN = 10.0       #: paper the tables keep
 _CAPTION_IN = 0.7
 _ALONG = tuple(t / 20.0 for t in range(3, 18))
@@ -78,6 +81,9 @@ def site_sheet(model: ResolvedModel) -> Scene:
                 return compose("site-plan", rung, paper, c, drawn, None)
     from typehaus.emit.draw.siteplan import build_site_plan
 
+    lost = ", ".join(t.title for t in site_tables(model, model.plan.project.site))
+    _LOG.warning("site plan: the lot fits no standard scale on this paper, so the sheet prints "
+                 "without its notes and these tables: %s", lost)
     return build_site_plan(model)
 
 

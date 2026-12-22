@@ -34,6 +34,22 @@ def _ft_in(metres: float) -> str:
     return f"{inches // 12}'-{inches % 12}\""
 
 
+def _footings(model: ResolvedModel, tags) -> str:
+    """``In footing F1 (S-100)``: by the marks the foundation plan letters."""
+    from typehaus.emit.draw.foundation_marks import foundation_marks, mark_list
+    from typehaus.emit.draw.view_index import view_index
+
+    if not tags:
+        return ""
+    found = foundation_marks(model).footing
+    marks = {found[tag] for tag in tags if tag in found}
+    if not marks:
+        return f"In {len(tags)} footing{'s' if len(tags) != 1 else ''}, not marked"
+    sheet = view_index(model).cite("foundation.plan")
+    return (f"In footing{'s' if len(tags) != 1 else ''} {mark_list(marks)}"
+            + (f" ({sheet})" if sheet else ""))
+
+
 def electrode_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     marks = ground_marks(model)
     rows = []
@@ -43,8 +59,7 @@ def electrode_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
             bar = f"#{el.bar} {_COATING.get(el.coating or '', el.coating or '')}".strip()
             length = f"{_ft_in(el.length_m)} of {bar} bar" if el.length_m and el.bar \
                 else "no qualifying bar"
-            basis = [f"In {len(el.footings)} footing" + ("s" if len(el.footings) != 1 else "")
-                     if el.footings else ""]
+            basis = [_footings(model, el.footings)]
             if el.earth_contact == "ahj":
                 basis.append(f"earth contact: {el.earth_reason}")
             elif el.earth_contact == "no":

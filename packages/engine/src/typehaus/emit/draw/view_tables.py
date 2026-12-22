@@ -6,7 +6,9 @@ the sheet need, once. ``members`` are ``(bubble, scene function, scale)``.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Iterator, Sequence
+from dataclasses import replace
 from typing import Any
 
 from typehaus.emit.draw.schedule_block import ScheduleBlock
@@ -20,18 +22,47 @@ _MIN_BAND_IN = 2.0
 
 
 def shared_blocks(model: Any, views: Sequence[tuple[str, Any, float]]) -> list[ScheduleBlock]:
-    """Every table the views ask for, kinds of view in first-appearance order."""
+    """Every table the views ask for, kinds of view in first-appearance order. Two of one
+    heading say which view each is for."""
     kinds: dict[Any, list[tuple[str, Any, float]]] = {}
     for view in views:
         make = getattr(view[1], "sheet_blocks", None)
         if make is not None:
             kinds.setdefault(make, []).append(view)
-    return [block for make, members in kinds.items() for block in make(model, members)]
+    found = [(members, block) for make, members in kinds.items() for block in make(model, members)]
+    headed = Counter(block.title for _members, block in found)
+    return [replace(block, title=f"{block.title}, VIEW {members[0][0]}")
+            if headed[block.title] > 1 and len(members) == 1 else block
+            for members, block in found]
 
 
 def place(boxes: Sequence[Box], blocks: Sequence[ScheduleBlock], area: Rect, size: Size,
           drops: Sequence[float] | None = None) -> tuple[list[Rect], list[Piece]] | None:
-    """The views' cells and the tables, all on this sheet; ``None`` when no split holds both.
+    """The views' cells and the tables, all on this sheet; ``None`` when no split holds both."""
+    for rects, room in _splits(boxes, area, size, drops):
+        pages = paginate(blocks, size, (room,))
+        if len(pages) == 1:
+            return rects, pages[0]
+    return None
+
+
+def flow(boxes: Sequence[Box], blocks: Sequence[ScheduleBlock], area: Rect, size: Size,
+         drops: Sequence[float] | None = None) -> tuple[list[Rect], list[list[Piece]]] | None:
+    """``place``, with what the views leave no room for on further pages: the split that takes
+    fewest. ``None`` when the views leave no room for any."""
+    best: tuple[list[Rect], list[list[Piece]]] | None = None
+    for rects, room in _splits(boxes, area, size, drops):
+        pages = paginate(blocks, size, (room,))
+        if pages[0] and (best is None or len(pages) < len(best[1])):
+            best = rects, pages
+        if len(pages) == 1:
+            break
+    return best
+
+
+def _splits(boxes: Sequence[Box], area: Rect, size: Size,
+            drops: Sequence[float] | None) -> Iterator[tuple[list[Rect], Area]]:
+    """The views' cells and the paper left for tables, best first.
 
     Views in one row stand on one line with the tables under them, each hung ``drops`` below
     the top so one level runs across them; stacked views line up on their left edge with the
@@ -51,31 +82,20 @@ def place(boxes: Sequence[Box], blocks: Sequence[ScheduleBlock], area: Rect, siz
         for (w, _h), drop in zip(boxes, drops, strict=True):
             rects.append((at, y1 - deep, at + w, y1 - drop))
             at += w + GAP_IN + spare
-        got = _one_page(blocks, Area(x0, y0, x1, y1 - deep - GAP_IN, avoid), size)
-        if got is not None and not _hits(rects, keep):
-            return rects, got
+        if not _hits(rects, keep):
+            yield rects, Area(x0, y0, x1, y1 - deep - GAP_IN, avoid)
     if stack <= y1 - y0 and x1 - x0 - wide - GAP_IN >= _COLUMNS_IN[-1]:
         spare = (y1 - y0 - stack) / len(boxes)
         rects, top = [], y1
         for w, h in boxes:
             rects.append((x0, top - h, x0 + w, top))
             top -= h + GAP_IN + spare
-        got = _one_page(blocks, Area(x0 + wide + GAP_IN, y0, x1, y1, avoid), size)
-        if got is not None and not _hits(rects, keep):
-            return rects, got
+        if not _hits(rects, keep):
+            yield rects, Area(x0 + wide + GAP_IN, y0, x1, y1, avoid)
     for column in _COLUMNS_IN:
         packed = pack(boxes, (x0, y0, x1 - column - GAP_IN, y1), keep)
-        if packed is None:
-            continue
-        got = _one_page(blocks, Area(x1 - column, y0, x1, y1, avoid), size)
-        if got is not None:
-            return packed, got
-    return None
-
-
-def _one_page(blocks: Sequence[ScheduleBlock], area: Area, size: Size) -> list[Piece] | None:
-    pages = paginate(blocks, size, (area,))
-    return pages[0] if len(pages) == 1 else None
+        if packed is not None:
+            yield packed, Area(x1 - column, y0, x1, y1, avoid)
 
 
 def _hits(rects: Sequence[Rect], keep: Rect | None) -> bool:

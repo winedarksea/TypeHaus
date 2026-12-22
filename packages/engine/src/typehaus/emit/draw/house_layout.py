@@ -61,15 +61,17 @@ def _where(sheet: SheetLayout) -> str:
 
 def _sheet(sheet: SheetLayout, views: dict[str, SheetView],
            home: dict[str, SheetSpec]) -> SheetSpec:
-    placed = []
-    for bubble, (view_id, scale) in enumerate(sheet.views, start=1):
+    placed, drawings = [], 0
+    for view_id, scale in sheet.views:
         view = views[view_id]
         if view.id == _COVER and sheet.number != home[_COVER].number:
             raise PrintLayoutError(f"{_where(sheet)}: the cover stays on {home[_COVER].number}")
-        if view.scene is None and len(sheet.views) > 1:
-            raise PrintLayoutError(f"{_where(sheet)}: {view_id} is a table page and shares its "
-                                   "sheet with nothing")
-        placed.append(replace(view, bubble=str(bubble), scale=_scale(sheet, view, scale)))
+        if view.scene is None and view.blocks is None and len(sheet.views) > 1:
+            raise PrintLayoutError(f"{_where(sheet)}: {view_id} is a page of its own and shares "
+                                   "its sheet with nothing")
+        drawings += view.scene is not None   # only a drawing has a bubble to number
+        placed.append(replace(view, bubble=str(max(1, drawings)),
+                              scale=_scale(sheet, view, scale)))
     sets = frozenset().union(*(view.sets for view in placed))
     placed = [replace(view, sets=sets) for view in placed]
     first = home.get(placed[0].id)
@@ -157,11 +159,14 @@ def distinct(sheets: list[SheetSpec]) -> list[SheetSpec]:
 def index_of(sheets: Iterable[SheetSpec], every: Iterable[SheetSpec]) -> ViewIndex:
     """The references of a set printing ``sheets`` out of the house's ``every`` sheet.
 
-    ``alone`` reads the whole sheet, so "3/A-501" says the same in both sets. A continuation
+    ``alone`` reads the whole sheet, so "3/A-501" says the same in both sets; tables have
+    headings, not bubbles, and go by their sheet's number. A continuation
     page repeats its view: the reference is to the base sheet, ``pages`` keeps them all.
     """
-    shared = {view.id: len(spec.views) > 1 or (view.detail is not None and spec.page is not None)
-              for spec in every for view in spec.views}
+    shared = {view.id: view.scene is not None and (
+        sum(v.scene is not None for v in spec.views) > 1
+        or (view.detail is not None and spec.page is not None))
+        for spec in every for view in spec.views}
     refs: dict[str, ViewRef] = {}
     pages: dict[str, list[str]] = {}
     for spec in sheets:

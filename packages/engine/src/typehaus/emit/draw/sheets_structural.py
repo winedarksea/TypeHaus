@@ -21,7 +21,7 @@ from typehaus.emit.draw.schedules import (
     _write_framing_bom,
     _write_hardware_schedule,
 )
-from typehaus.emit.draw.schedules.paged_tables import continuation_number, page_count
+from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.schedules.structural import (
     engineering_register_blocks,
     framing_bom_tables,
@@ -111,7 +111,7 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
         # does S-603 (it says which items rest on a seal).
         sheets.append(table_sheet("schedule.framing", "Framing schedule / bill of materials",
                                   _write_framing_bom,
-                                  lambda: page_count(framing_bom_tables(model), paper),
+                                  framing_bom_tables,
                                   sets=FULL_ONLY))
 
     # One PageFn emits one page, or the cover's index would drift from the set; a schedule
@@ -119,7 +119,7 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     if hardware_takeoff(model):
         sheets.append(table_sheet("schedule.hardware", "Connection hardware schedule",
                                   _write_hardware_schedule,
-                                  lambda: page_count(hardware_tables(model), paper)))
+                                  hardware_tables))
 
     # S-603 only where the house actually has engineering in it. A set answered entirely by
     # prescriptive tables gets no page saying so — an empty register reads as an omission,
@@ -128,8 +128,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
         sheets.append(table_sheet("schedule.engineering", "Engineering register",
                                   partial(_write_engineering_register, house_dir=house_dir,
                                           report=report),
-                                  lambda: page_count(engineering_register_blocks(
-                                      model, house_dir, report), paper)))
+                                  partial(engineering_register_blocks, house_dir=house_dir,
+                                          report=report)))
 
     return sheets
 
