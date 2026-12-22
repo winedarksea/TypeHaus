@@ -1,407 +1,180 @@
-"""S-100's prose half: the notes it prints, and the findings it prints instead of a value.
+"""S-100's notes, in sentences: bearing and frost, drainage, waterproofing, anchors, radon.
 
-Split out of ``foundation_schedule`` (which keeps the marks and the keyed tables) when both
-outgrew one file. Everything here answers "what does this sheet SAY", and the rule is the
-same as next door: a note states what the model carries, and where the model is silent the
-sheet reports the gap rather than printing a plausible default.
-
-Imports of the selectors (``bearing_solids``, ``foundation_walls``, ``footing_steps``) are
-function-local on purpose: ``foundation_schedule`` imports this module at the top to
-re-export these names for its existing callers, so the module-level edge runs one way only.
+A note states what the model carries, keyed by the plan's marks. What it does not carry is in
+``foundation_open_items``.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from typehaus.findings import Finding, Result, Severity
-from typehaus.model.assembly import Layer
-from typehaus.model.enums import ControlLayer, LayerFunction
-from typehaus.resolve.model import ResolvedModel, ResolvedSolid
+from typehaus.emit.draw.elevation_annotate import grade_datum
+from typehaus.emit.draw.foundation_frost_notes import frost_notes
+from typehaus.emit.draw.foundation_marks import (
+    FoundationMarks,
+    drain_kind,
+    footing_steps,
+    foundation_marks,
+    foundation_walls,
+    mark_list,
+    slabs_on_grade,
+)
+from typehaus.emit.draw.foundation_open_items import _water_control_layers, _within_the_building
+from typehaus.emit.draw.foundation_reinforcement import electrode_footings
+from typehaus.emit.draw.foundation_schedule import (
+    _layer_thickness,
+    _material_words,
+    under_slab_text,
+)
+from typehaus.emit.draw.structural_common import elevation_feet
+from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:
     from typehaus.checks.jurisdiction import JurisdictionProfile
 
-from typehaus.emit.draw.foundation_frost_notes import (
-    drainage_note,
-    lowest_adjacent_grade_notes,
-)
-from typehaus.emit.draw.structural_common import elevation_feet, feet_inches
-
-
-def _under_slab_note(model: ResolvedModel, slab: ResolvedSolid) -> str:
-    """Everything the slab assembly stacks below its structural layer, outboard-first."""
-    assembly = model.plan.library.resolve_assembly(slab.assembly) if slab.assembly else None
-    if assembly is None:
-        return ""
-    structure_index = assembly.structure_index()
-    if structure_index is None:
-        return ""
-    below = assembly.layers[structure_index + 1:]
-    return ", ".join(f"{_layer_thickness(layer)} {layer.material_ref.upper()}"
-                     for layer in below)
-
-
-def _layer_thickness(layer: Layer) -> str:
-    """A layer's thickness the way its own trade states it.
-
-    A sheet membrane is specified in mils and is 0.010" thick, which the schedule's ``.0f``
-    inches printed as ``0"`` — a callout for a layer of nothing. Anything under half an inch
-    is a sheet good; say mils.
-    """
-    inches: float = layer.thickness.inches
-    if inches < 0.5:
-        return f"{inches * 1000.0:.0f} MIL"
-    return f"{inches:.0f}\""
-
 
 def foundation_general_notes(model: ResolvedModel,
                              profile: JurisdictionProfile | None = None) -> list[str]:
-    """Sheet notes derived from the code profile and the resolved bedding/drainage records.
-
-    The profile is passed in by the sheet that prints these notes, so the frost depth on
-    S-100 is stated by the same jurisdiction the cover sheet and the checklist name.
-    """
+    """The numbered notes: the frost depth is the jurisdiction's the cover sheet names."""
     from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
 
     if profile is None:
         profile = get_profile(DEFAULT_PROFILE_NAME)
-    notes: list[str] = []
+    marks = foundation_marks(model)
+    notes = [_datum_note(model)]
     if profile.frost_depth_in is not None:
-        notes.append(f"ALL FOOTINGS TO BEAR {profile.frost_depth_in:.0f}\" MIN BELOW THE "
-                     f"LOWEST ADJACENT FINISHED GRADE (IRC R403.1.4.1) PER "
-                     f"{profile.name.upper()} ({profile.edition}).")
-        notes.extend(lowest_adjacent_grade_notes(model, profile.frost_depth_in))
-    notes.extend(_bearing_tier_notes(model))
-    drainage = drainage_note(model)
-    if drainage:
-        notes.append(drainage)
-    notes.append("SILL ANCHORS ARE SCHEDULED AT THEIR PITCH; NO PLATE RUN TAKES FEWER "
-                 "THAN 2 (IRC R403.1.6). REINFORCEMENT LAP CLASS IS ACI 318-19 §25.5.2.1; "
-                 "\"—\" MEANS NO CLASS IS AUTHORED.")
-    notes.extend(_waterproofing_notes(model))
-    notes.extend(radon_control_notes(model))
-    notes.append("FOOTING, PAD, WALL AND SLAB GEOMETRY IS RESOLVED FROM THE PLAN SOURCE; "
-                 "SIZES ARE AUTHORED, NOT ENGINEERED.")
+        notes.append(f"Bear every footing at least {profile.frost_depth_in:.0f}\" below the lowest "
+                     f"adjacent finished grade (IRC R403.1.4.1, {profile.edition}).")
+        notes.extend(frost_notes(model, profile.frost_depth_in, marks)[0])
+    if footing_steps(model):
+        notes.append("Step footings where the plan shows a step; both bottom elevations are given "
+                     "there.")
+    notes.extend(_drainage_notes(model))
+    notes.extend(_waterproofing_notes(model, marks))
+    if model.embedded_straps:
+        notes.append("Set the cast-in hold-down straps shown on the plan before the wall is "
+                     "poured. Hold-down schedule: braced wall plans.")
+    electrodes = electrode_footings(model)
+    if electrodes:
+        on = mark_list({marks.footing[tag] for tag, _bar in electrodes if tag in marks.footing})
+        sizes = ", ".join(sorted({f"#{bar.bar}" for _tag, bar in electrodes}))
+        notes.append(f"Concrete-encased grounding electrode: {sizes} bar in footing {on} where "
+                     "shown (NEC 250.52(A)(3)). Leave it visible for the footing inspection.")
     return notes
 
 
-def _water_control_layers(assembly: Any) -> list[Any]:
-    """Layers that waterproof the earth face, by the criterion
-    ``code.MN_1309_0406_waterproofing`` uses — one definition, so the sheet and the verdict
-    cannot disagree about one wall."""
-    return [layer for layer in assembly.layers
-            if ControlLayer.WATER in (layer.control or set())
-            and layer.function in (LayerFunction.MEMBRANE, LayerFunction.SHEATHING,
-                                   LayerFunction.CLADDING)]
+def _datum_note(model: ResolvedModel) -> str:
+    zero = next((s.tag for s in model.plan.storeys if abs(s.elevation.meters) < 1e-6), None)
+    base = (f"the {zero.replace('-', ' ')} floor level" if zero is not None
+            else "the project datum")
+    return (f"Elevations (EL.) are in decimal feet from {base}, 0.00'. Design finished grade is "
+            f"{elevation_feet(grade_datum(model))}.")
 
 
-def _waterproofing_notes(model: ResolvedModel) -> list[str]:
-    """Minn. R. 1309.0406 — what actually waterproofs each foundation-wall assembly, named.
+def _drainage_notes(model: ResolvedModel) -> list[str]:
+    beds = [bed for bed in model.footing_beddings if bed.drain_tile]
+    notes = []
+    if beds:
+        kinds = {drain_kind(model, bed) for bed in beds}
+        to = " and ".join(words for kind, words in (
+            ("sump", "the sump"), ("bed", "the adjoining stone bed"),
+            ("soakaway", "its own soakaway course"), ("daylight", "daylight")) if kind in kinds)
+        notes.append("Run perforated drain tile in the footing beds as shown"
+                     + (f", draining to {to}." if to else "; no outlet is stated."))
+    if any(bed.stone_z0_m < bed.z0_m for bed in model.footing_beddings):
+        notes.append("A soakaway course floods. It is not part of the frost-protected section.")
+    return notes
 
-    The Minnesota rule and not IRC R406.1, which subp. 1 deletes in its entirety: a
-    dampproofing callout on a Minnesota permit set cites a section that is not there.
 
-    Assembly by assembly rather than wall by wall: waterproofing is a layer, and a house
-    with thirteen basement walls has two or three answers, not thirteen. Walls whose
-    assembly carries no water-control layer are listed but not judged — whether the rule
-    reaches a given wall is ``code.MN_1309_0406_waterproofing``'s question (it also asks
-    whether the wall encloses space below grade, which this sheet does not re-derive, and
-    whether the layer is one of subp. 2's eight acceptable materials).
-    """
-    from typehaus.emit.draw.foundation_schedule import foundation_walls
-
-    by_assembly: dict[str, list[str]] = {}
+def _waterproofing_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
+    """Minn. R. 1309.0406 (IRC R406.1 is deleted in Minnesota): each product, and its walls."""
+    by_product: dict[str, set[str]] = {}
     for wall in foundation_walls(model):
-        by_assembly.setdefault(wall.assembly, []).append(wall.tag)
-    by_product: dict[str, list[str]] = {}
-    bare = []
-    for assembly_tag, tags in sorted(by_assembly.items()):
-        assembly = model.plan.library.resolve_assembly(assembly_tag)
-        proofed = _water_control_layers(assembly) if assembly is not None else []
-        if not proofed:
-            bare.append(assembly_tag)
-            continue
-        product = (f"{_layer_thickness(proofed[0])} "
-                   f"{proofed[0].material_ref.upper()} ('{proofed[0].name.upper()}')")
-        by_product.setdefault(product, []).append(f"{assembly_tag} ({len(tags)})")
-    notes = [f"WATERPROOFING (MINN. R. 1309.0406), EARTH FACE, TOP OF FOOTING TO "
-             f"FINISHED GRADE: "
-             f"{', '.join(assemblies)} CARRY {product}."
-             for product, assemblies in sorted(by_product.items())]
-    if bare:
-        notes.append("NO WATER-CONTROL LAYER IS MODELLED IN " + ", ".join(bare)
-                     + "; SEE code.MN_1309_0406_waterproofing FOR WHICH OF THESE "
-                       "MINN. R. 1309.0406 REACHES.")
-    return notes
+        assembly = model.plan.library.resolve_assembly(wall.assembly)
+        for layer in (_water_control_layers(assembly) if assembly is not None else [])[:1]:
+            by_product.setdefault(
+                f"{_layer_thickness(layer)} {_material_words(model, layer.material_ref).lower()}",
+                set()).add(marks.wall[wall.tag])
+    return [f"Waterproof the earth face of walls {mark_list(walls)} from the top of footing to "
+            f"finished grade: {product} (Minn. R. 1309.0406)."
+            for product, walls in sorted(by_product.items())]
+
+
+# --- radon ------------------------------------------------------------------------------
 
 
 def radon_control_notes(model: ResolvedModel) -> list[str]:
-    """MN 1303.2400-.2402 passive soil-gas control, item by item off the model.
-
-    The rule has eight field items and this model carries five of them. Each line is
-    derived or says "NOT MODELLED" against its own subpart — never a plausible default,
-    which on a radon system would be a sheet telling an installer something nobody decided.
-    """
+    """MN 1303.2400 to .2402 passive soil-gas control, item by item off the model."""
     from typehaus.model.enums import PipeSystem
     from typehaus.model.mep import Sump, VentRun
 
-    notes = ["RADON CONTROL — MN 1303.2400 (PASSIVE SOIL-GAS SYSTEM). THE ITEMS BELOW ARE "
-             "READ OFF THIS MODEL; ANYTHING MARKED NOT MODELLED IS A FIELD ITEM."]
-    notes.extend(_soil_gas_course_notes(model))
-    sumps = [e for e in model.plan.all_elements()
-             if isinstance(e, Sump) and e.radon_vent]
+    marks = foundation_marks(model)
+    notes = _soil_gas_course_notes(model, marks)
+    sumps = [e for e in model.plan.all_elements() if isinstance(e, Sump) and e.radon_vent]
     risers = [e for e in model.plan.all_elements()
               if isinstance(e, VentRun) and PipeSystem.RADON in e.systems]
-    if sumps:
-        notes.append("SUBP. 3-4: COLLECTION POINT " + ", ".join(
-            f"{sump.tag} ({sump.diameter.inches:.0f}\" PIT, "
-            f"{'SEALED' if sump.sealed_cover else 'UNSEALED'} COVER, VENT "
-            f"{sump.vent_ref or 'NOT NAMED'})" for sump in sorted(sumps, key=lambda s: s.tag))
-            + ". THE 10 FT OF PERFORATED PIPE UNDER THE MEMBRANE IS NOT MODELLED.")
-        tiled = {bed.tag for bed in model.footing_beddings if bed.drain_tile}
-        for sump in sorted(sumps, key=lambda s: s.tag):
-            fed = [tag for tag in sump.inlet_refs if tag in tiled]
-            if fed:
-                notes.append(f"SUBP. 4.E: {sump.tag} IS CONNECTED TO THE INTERIOR DRAIN TILE OF "
-                             f"{len(fed)} FOOTING BEDDINGS, AND ITS SEALED COVER TERMINATES "
-                             f"THE VENT.")
-    else:
-        notes.append("SUBP. 3: NO SEALED COLLECTION POINT IS MODELLED.")
+    tiled = {bed.tag for bed in model.footing_beddings if bed.drain_tile}
+    for sump in sorted(sumps, key=lambda s: s.tag):
+        fed = any(tag in tiled for tag in sump.inlet_refs)
+        notes.append(f"Collect soil gas at the {sump.diameter.inches:.0f}\" sump with "
+                     f"{'a sealed' if sump.sealed_cover else 'an unsealed'} cover"
+                     + (", connected to the interior footing drain tile" if fed else "")
+                     + ". The vent starts at the cover.")
+    if not sumps:
+        notes.append("No sealed soil-gas collection point is specified.")
     notes.extend(_radon_riser_notes(model, risers))
-    notes.append("SUBP. 5: \"RADON GAS VENT SYSTEM\" LABELLING AT EACH STOREY IS NOT "
-                 "MODELLED — A FIELD ITEM.")
-    notes.extend(_fan_power_notes(model, risers))
+    notes.append("Contractor provides, and shows at inspection: clean stone graded to subpart 2, "
+                 "12\" membrane laps, 10 ft of perforated pipe under the membrane, and \"Radon "
+                 "Gas Vent System\" labels on the vent at each story.")
     return notes
 
 
-def _soil_gas_course_notes(model: ResolvedModel) -> list[str]:
-    """Subpart 2's gas-permeable course and the membrane over it, per interior slab.
-
-    Read as "the stack the slab assembly puts below its structure", which is the same
-    reading ``_under_slab_note`` prints in the slab schedule. The model states a material
-    and a thickness; it states no aggregate gradation and no membrane lap, and the note
-    says so rather than printing the code minimum as though someone had authored it.
-    """
-    from typehaus.emit.draw.foundation_schedule import slabs_on_grade
-
+def _soil_gas_course_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
     lines = []
     for slab in slabs_on_grade(model):
         if not _within_the_building(model, slab):
             continue
-        stack = _under_slab_note(model, slab)
-        if not stack:
-            lines.append(f"SUBP. 2: {slab.tag} HAS NO UNDER-SLAB STACK MODELLED — NO "
-                         "GAS-PERMEABLE COURSE AND NO SOIL-GAS MEMBRANE.")
-            continue
-        lines.append(f"SUBP. 2: {slab.tag} — {stack} (OUTBOARD OF THE POUR). AGGREGATE "
-                     "GRADATION AND THE 12\" MEMBRANE LAP ARE NOT MODELLED.")
+        stack = under_slab_text(model, slab)
+        mark = marks.slab[slab.tag]
+        lines.append(f"Under slab {mark}, top first: {stack}." if stack else
+                     f"No gas-permeable course or membrane is specified under slab {mark}.")
     return lines
 
 
 def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
-    """Subpart 5's vent: which run, how big, and where its derived terminus is."""
-    from typehaus.resolve.vent_termination import derived_termination_elevation
-
-    if not risers:
-        return ["SUBP. 5: NO VENT RUN CARRIES THE RADON SYSTEM."]
-    lines = []
-    for riser in sorted(risers, key=lambda r: r.tag):
-        top = derived_termination_elevation(model, riser)
-        terminus = (f"TERMINATING {elevation_feet(top)} (DERIVED, 12\" ABOVE THE ROOF "
-                    "SURFACE)" if top is not None else
-                    "WITH NO DERIVABLE ROOF TERMINATION")
-        radon_in = riser.diameter_of("radon").inches
-        lines.append(f"SUBP. 5: VENT {riser.tag}, {radon_in:.0f}\" DIA., "
-                     f"{terminus}. THE 12\" AND THE 10 FT TO AN OPENING ARE GRADED BY "
-                     "code.MN_1303_2402_radon AND mep.vent_termination_height.")
-    return lines
-
-
-def _fan_power_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
-    """Subpart 6's box and circuit, and subpart 5.D's fan window — read off the same rules
-    ``code.MN_1303_2402_radon`` grades, so sheet and verdict cannot disagree."""
+    """The vent, its future fan's space (subpart 5.D) and its power (subpart 6), read off the
+    rules ``code.MN_1303_2402_radon`` grades."""
     from typehaus.checks.code.mn_residential.radon_fan import (
         FAN_SPACE_DIAMETER,
         FAN_SPACE_LENGTH,
         fan_space,
     )
+    from typehaus.resolve.vent_termination import derived_termination_elevation
 
-    lines = []
+    if not risers:
+        return ["No radon vent is specified."]
     circuits = {c.tag: c for c in model.plan.library.circuits}
+    lines = []
     for riser in sorted(risers, key=lambda r: r.tag):
+        top = derived_termination_elevation(model, riser)
+        lines.append(f"Run a {riser.diameter_of('radon').inches:.0f}\" radon vent to "
+                     + (f"EL. {elevation_feet(top)}, 12\" above the roof." if top is not None
+                        else "above the roof; its height is not stated."))
+        window = fan_space(model, riser)
+        if window is not None:
+            lines.append(f"Keep a {FAN_SPACE_DIAMETER.inches:.0f}\" diameter × "
+                         f"{FAN_SPACE_LENGTH.inches / 12:.0f} ft space clear on the vent for a "
+                         f"future fan, EL. {elevation_feet(window[0])} to "
+                         f"{elevation_feet(window[1])}.")
         box = model.plan.by_tag(riser.fan_power_ref) if riser.fan_power_ref else None
         circuit = circuits.get(getattr(box, "circuit", None) or "")
         if box is None or circuit is None:
-            lines.append(f"SUBP. 6: {riser.tag} NAMES NO POWERED BOX FOR A FUTURE FAN.")
+            lines.append("No powered box is specified for a future fan.")
         else:
-            slot = f" SLOT {circuit.slot}" if getattr(circuit, "slot", None) else ""
-            lines.append(f"SUBP. 6: POWER FOR A FUTURE FAN AT {box.tag}, ON {circuit.tag} "
-                         f"({circuit.panel_ref}{slot}).")
-        window = fan_space(model, riser)
-        if window is not None:
-            lines.append(f"SUBP. 5.D: {FAN_SPACE_DIAMETER.inches:.0f}\" DIA. x "
-                         f"{FAN_SPACE_LENGTH.inches / 12:.0f} FT FAN SPACE KEPT CLEAR ON "
-                         f"{riser.tag}'S EXTERIOR LEG, {elevation_feet(window[0])} TO "
-                         f"{elevation_feet(window[1])}.")
+            storey = next((s.tag for s in model.plan.storeys
+                           if any(e.tag == box.tag for e in model.plan.storey_elements(s.tag))),
+                          "")
+            slot = f", panel circuit {circuit.slot}" if getattr(circuit, "slot", None) else ""
+            where = f" in the {storey.replace('-', ' ')}" if storey else ""
+            lines.append(f"Provide a powered box{where} for the future fan{slot}.")
     return lines
-
-
-def _bearing_tier_notes(model: ResolvedModel) -> list[str]:
-    """Name each distinct footing bearing plane, then each measured step between two runs."""
-    from typehaus.emit.draw.foundation_schedule import bearing_solids, footing_steps
-
-    elevations = sorted({round(solid.z0_m, 3) for solid in bearing_solids(model)})
-    if len(elevations) < 2:
-        return []
-    notes = [f"FOOTINGS BEAR AT {len(elevations)} ELEVATIONS: "
-             + ", ".join(elevation_feet(z) for z in elevations) + "."]
-    for lower, upper, _at in footing_steps(model):
-        notes.append(f"STEP FOOTING {feet_inches(upper.z0_m - lower.z0_m)} FROM "
-                     f"{lower.tag} {elevation_feet(lower.z0_m)} UP TO "
-                     f"{upper.tag} {elevation_feet(upper.z0_m)}.")
-    return notes
-
-
-def _sill_anchorage_findings(model: ResolvedModel) -> list[Finding]:
-    """What S-100 cannot say about sill anchorage — which is now only the empty case.
-
-    ``ConnectorKind.ANCHOR_BOLT`` lets a house author cast-in bolts, and the take-off
-    separately derives strap anchors off the sill runs at a stated pitch. Either is real
-    anchorage and both now SCHEDULE (``anchorage_schedule``); what used to be a WARN over a
-    hundred and thirty-seven derived anchors was the sheet declining to print a number it
-    was already holding. The finding survives for the house that models neither.
-    """
-    from typehaus.emit.draw.foundation_schedule import foundation_walls
-    from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    from typehaus.model.enums import ConnectorKind
-    from typehaus.takeoff.anchors import mudsill_anchor_rows
-
-    walls = tuple(wall.tag for wall in foundation_walls(model))[:1]
-    if [e for e in model.plan.all_elements()
-            if e.element_kind == "Connector" and e.kind is ConnectorKind.ANCHOR_BOLT]:
-        return []  # a modelled bolt carries its own diameter/embedment; the schedule reads it
-
-    config = DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    rows = mudsill_anchor_rows(model, config.sill_plate_anchors,
-                               config.sill_plate_takeoff_category)
-    if rows:
-        return []  # derived anchors, scheduled by mark on the sheet
-    return [Finding(
-        severity=Severity.WARN, check_id="sheet.foundation.sill_anchorage",
-        message="sill-plate anchorage is not modelled — no sill-plate construction return "
-                "reaches the anchor rule and no anchor-bolt Connector is authored, so S-100 "
-                "shows no anchor spacing",
-        element_tags=walls, result=Result.UNKNOWN,
-        fix_hint="give the wall a sill-plate ConstructionRule, or author ANCHOR_BOLT "
-                 "Connector elements with a diameter and an embedment")]
-
-
-def foundation_sheet_findings(model: ResolvedModel) -> list[Finding]:
-    """Permit-set datums S-100 must show that the model does not carry.
-
-    Reported rather than drawn: a foundation sheet that prints "#4 @ 16" O.C. E.W." nobody
-    authored is worse than one that says the input is missing.
-    """
-    from typehaus.emit.draw.foundation_schedule import (
-        bearing_solids,
-        foundation_walls,
-        slabs_on_grade,
-    )
-
-    findings: list[Finding] = []
-    slabs = slabs_on_grade(model)
-    # ``Slab.reinforcement`` exists now, so this reports the pours that state none rather
-    # than the schema that could not hold one. A plain slab is legal; a plain slab the
-    # sheet is silent about is not, which is why it is still named here.
-    unreinforced = [slab.tag for slab in slabs
-                    if getattr(model.plan.by_tag(slab.tag), "reinforcement", None) is None]
-    if unreinforced:
-        findings.append(Finding(
-            severity=Severity.WARN, check_id="sheet.foundation.slab_reinforcement",
-            message="no slab on grade carries a ReinforcementSpec, so S-100 shows no slab "
-                    "reinforcement callout: " + ", ".join(unreinforced),
-            element_tags=tuple(unreinforced), result=Result.UNKNOWN,
-            fix_hint="author reinforcement=ReinforcementSpec(bars=(BarSpec(...),)) on the "
-                     "Slab, or record the decision to pour it plain",
-        ))
-    unretarded = [slab.tag for slab in slabs
-                  if _within_the_building(model, slab)
-                  and not _has_vapour_retarder(model, slab)]
-    if unretarded:
-        findings.append(Finding(
-            severity=Severity.WARN, check_id="sheet.foundation.vapour_retarder",
-            message="no under-slab vapour retarder in the slab assembly — no layer declares "
-                    "the VAPOR control layer below the slab structure",
-            element_tags=tuple(unretarded), result=Result.UNKNOWN,
-            fix_hint="add a MEMBRANE layer with control={VAPOR} below the slab's STRUCTURE "
-                     "layer in the slab assembly",
-        ))
-    walls = foundation_walls(model)
-    if walls:
-        findings.extend(_sill_anchorage_findings(model))
-    # Presence only. WHICH walls the rule reaches is
-    # code.MN_1309_0406_waterproofing's question and
-    # it asks a second one this sheet does not re-derive (does the wall enclose space below
-    # grade); a house with no water-control layer anywhere has nothing for either to print.
-    if walls and not any(
-            _water_control_layers(assembly)
-            for assembly in {model.plan.library.resolve_assembly(wall.assembly)
-                             for wall in walls} if assembly is not None):
-        findings.append(Finding(
-            severity=Severity.WARN, check_id="sheet.foundation.waterproofing",
-            message="no foundation-wall assembly carries a water-control layer, so S-100 "
-                    "shows no waterproofing callout (Minn. R. 1309.0406)",
-            element_tags=tuple(wall.tag for wall in walls)[:1], result=Result.UNKNOWN,
-            fix_hint="add a MEMBRANE layer with control={WATER} outboard of the STRUCTURE "
-                     "layer in the foundation wall assembly",
-        ))
-    unscheduled = [solid.tag for solid in bearing_solids(model)
-                   if solid.category == "footing" and model.plan.by_tag(solid.tag) is None]
-    if unscheduled:
-        findings.append(Finding(
-            severity=Severity.WARN, check_id="sheet.foundation.footing_size",
-            message="footing solid has no authored Footing element, so its width/depth "
-                    "cannot be scheduled", element_tags=tuple(unscheduled),
-            result=Result.UNKNOWN))
-    return findings
-
-
-def _within_the_building(model: ResolvedModel, slab: ResolvedSolid) -> bool:
-    """Is this a slab IRC R506.2.3 is talking about?
-
-    R506.2.3 requires the retarder under a slab "in contact with the ground" *within the
-    building*, and its exception names what is outside that: garages, utility buildings,
-    unheated accessory structures, and flatwork not likely to be enclosed and heated later.
-    Asked of every slab bearing on grade, this reported the garden's own floor and a garage
-    step-down as missing a retarder they must not have — one under an exterior slab protects
-    nothing, and traps water in a pour with weather on both sides of it.
-
-    "Within the building" is read as "under a conditioned room", and deliberately NOT as "has
-    a room over it": a garage slab has one, and R506.2.3 names garages in its exception.
-    """
-    from shapely.geometry import Polygon
-
-    if len(slab.outline) < 3:
-        return False
-    footprint = Polygon(slab.outline)
-    if not footprint.is_valid or footprint.area <= 0.0:
-        return False
-    covered = 0.0
-    for room in model.rooms:
-        if not room.conditioned or len(room.clear_face) < 3:
-            continue
-        face = Polygon(room.clear_face)
-        if face.is_valid and face.area > 0.0:
-            covered += footprint.intersection(face).area
-    return bool(covered > 0.5 * footprint.area)
-
-
-def _has_vapour_retarder(model: ResolvedModel, slab: ResolvedSolid) -> bool:
-    assembly = model.plan.library.resolve_assembly(slab.assembly) if slab.assembly else None
-    if assembly is None:
-        return False
-    structure_index = assembly.structure_index()
-    below = assembly.layers[structure_index + 1:] if structure_index is not None else ()
-    return any(ControlLayer.VAPOR in layer.control
-               or layer.function is LayerFunction.MEMBRANE for layer in below)

@@ -7,20 +7,17 @@ a copy of another sheet's builder.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
 
-from typehaus.emit.draw.foundation_schedule import (
-    anchorage_schedule,
-    build_foundation_schedules,
-    footing_steps,
-    foundation_general_notes,
-    foundation_marks,
-    foundation_sheet_findings,
-    reinforcement_schedule,
-    slabs_on_grade,
-)
+from typehaus.emit.draw.foundation_anchorage import anchorage_schedule
+from typehaus.emit.draw.foundation_marks import footing_steps, foundation_marks, slabs_on_grade
+from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
+from typehaus.emit.draw.foundation_open_items import foundation_sheet_findings
+from typehaus.emit.draw.foundation_reinforcement import reinforcement_schedule
+from typehaus.emit.draw.foundation_schedule import build_foundation_schedules
 from typehaus.emit.draw.foundationplan import build_foundation_plan
 from typehaus.emit.draw.framing_schedule import (
     build_storey_framing_schedules,
@@ -35,6 +32,14 @@ from typehaus.emit.draw.roofframingplan import (
     roof_pitch_note,
 )
 from typehaus.emit.draw.scene import Leader, Polyline, Text
+
+
+@pytest.fixture(scope="module")
+def starter_model(starter_dir: Path):
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    return resolve(load_plan(starter_dir).plan)[0]
 
 
 def _texts(scene) -> list[str]:
@@ -68,147 +73,62 @@ def test_s100_excludes_structural_decks_from_the_slab_schedule(catlin_model):
 def test_s100_has_a_keyed_foundation_schedule(catlin_model):
     marks = foundation_marks(catlin_model)
     titles = [table.title for table in build_foundation_schedules(catlin_model)]
-    assert titles == ["FOOTING / PAD SCHEDULE", "FOUNDATION WALL SCHEDULE",
-                      "SLAB-ON-GRADE SCHEDULE", "SILL ANCHORAGE SCHEDULE",
-                      "FOUNDATION REINFORCEMENT SCHEDULE",
-                      "CAST COLUMN / PIER REINFORCEMENT"]
-    text = _joined(build_foundation_plan(catlin_model))
-    # every mark the schedule defines is keyed onto the plan
+    assert titles == ["FOOTING AND PAD SCHEDULE", "FOUNDATION WALL SCHEDULE",
+                      "FOOTING BED SCHEDULE", "SLAB-ON-GRADE SCHEDULE",
+                      "FOUNDATION REINFORCEMENT SCHEDULE", "CAST COLUMN SCHEDULE",
+                      "SILL ANCHOR SCHEDULE", "CAST-IN SLEEVE SCHEDULE"]
+    # Every mark a schedule defines is called out on the plan alone, its tables taken away.
+    plan = _joined(build_foundation_plan(catlin_model, collect=[]))
     for mark in {*marks.footing.values(), *marks.pad.values(), *marks.wall.values(),
-                 *marks.slab.values()}:
-        assert mark in text
+                 *marks.slab.values(), *marks.bed.values(), *marks.column.values()}:
+        assert re.search(rf"\b{mark}\b", plan), mark
 
 
 def test_s100_schedules_size_bearing_elevation_and_thickness(catlin_model):
-    tables = {table.title: table for table in build_foundation_schedules(catlin_model)}
-    footings = tables["FOOTING / PAD SCHEDULE"]
-    assert footings.columns == ("MARK", "TYPE", "SIZE", "BEARING EL.", "QTY", "SUPPORTS")
-    # A house strip footing. The exclusion here used to be FT-B-BRICK, the 10"x5" veneer
-    # plinth cast on the house footing's toe, which also supported a "W-B-" wall; it was
-    # retired 2026-09-05 when W-B-BRICK was re-founded on the spanning beam W-SG-BRKBM, and
-    # a wall that spans has no footing. The filter is kept so the schedule cannot silently
-    # start reporting a non-strip pour against this 25"x10" claim again.
-    strip = next(row for row in footings.rows
-                 if row[5].startswith("W-B-") and row[5] != "W-B-BRICK")
-    # -9.95': the strips follow the basement slab, top held; 2" deeper since 2026-11-05.
-    assert strip[2] == '25" W × 10" D' and strip[3] == "-9.95'"
-    walls = tables["FOUNDATION WALL SCHEDULE"]
-    # A whole-inch monolithic pour, thickness and run both stated: the 12" side/retaining
-    # walls. Every THK is an inch string and every RUN a lineal foot.
-    assert any(row[1] == "SUNKEN_GARDEN_WALL" and row[2] == '12"' and row[3].endswith("LF")
-               for row in walls.rows)
-    assert all(row[2].endswith('"') and row[3].endswith("LF") for row in walls.rows)
+    marks = foundation_marks(catlin_model)
+    tables = {table.title: {row[0]: row for row in table.rows}
+              for table in build_foundation_schedules(catlin_model)}
+    strip = tables["FOOTING AND PAD SCHEDULE"][marks.footing["FT-B-S1"]]
+    assert strip[2] == '25" wide × 15" deep' and strip[3] == "-10.37'"
+    walls = tables["FOUNDATION WALL SCHEDULE"].values()
+    assert all(row[1].endswith('"') and row[4].endswith("LF") for row in walls)
     slabs = tables["SLAB-ON-GRADE SCHEDULE"]
-    # Thickness keeps its eighth-inch fraction rather than rounding a 3-1/2" slab to 4".
-    # SL-G-HYDRANT-PED, a genuinely 4" topping block that would fold in by rounding, is not
-    # in the model (houses/catlin/notes/garage_hydrant.md); every remaining pour is 3-1/2".
-    assert slabs.columns[1] == "TAG" and slabs.columns[2] == "THK"
-    poured = {row[1]: row[2] for row in slabs.rows}
-    assert poured["SL-B-FLOOR"] == '3-1/2"' and poured["SL-G-FLOOR"] == '3-1/2"'
-    assert "SL-G-HYDRANT-PED" not in poured
-    # Every *floor* pour is 3-1/2". SL-G-STEP-0 is 6" — the landing at the garage service
-    # door's 0'-0" threshold, 2'-10" over the slab at grade, and a 6" pad is the pour rather
-    # than a rounding of one. Its treads are a pressure-treated `Stair` (ST-G-SERVICE), so
-    # they are framing, not flatwork, and this schedule is right not to list them.
-    # SL-SG-FROST-* are the R403.3 wing insulation under the sunken-garden slab: 1" and 2"
-    # of XPS, `role="band"` assemblies with no structure in them at all. They are slabs
-    # only because a horizontal band of foam has no other element kind to be, and they are
-    # not pours.
-    #
-    # SL-SG-HPPAD and SL-SG-STAIRPAD are the third and fourth exceptions and, like
-    # SL-G-STEP-0, real thicknesses rather than rounded ones: two 4" unreinforced pads in the
-    # pocket east of the porch — the equipment pad for the heat pumps that came off the
-    # balcony on 2026-09-02, and the pad and R311.7.6 bottom landing for ST-SG-PORCH. They
-    # were ONE 4" pour from 2026-09-03 and split on 2026-09-04, when the condenser row and
-    # the flight swapped halves of the pocket (houses/catlin/notes/heat_pump_ground_pad.md
-    # and porch_stair.md). Both are asserted by name so the exemption cannot quietly cover a
-    # fifth slab.
-    #
-    # SL-M-HP3PAD is the fifth and, like the other two pads, a real 4" pour: the north-side
-    # equipment pad under EQ-M-HP3-OD, in the slot between the house and the garage
-    # (plan/site.py). It arrived 2026-09-04 when that unit stopped floating on the storey
-    # datum. SL-M-HP1PAD is the sixth and the same article again, poured later the same day
-    # when EQ-M-HP1-OD crossed from the pocket to the north face east of the garage
-    # (params/hp1_north_pad.py). **SL-SG-STOOP was the seventh and is RETIRED (2026-09-05):**
-    # it was a 7-1/4" block of the old flush floor left as the R311.3 landing when the court
-    # dropped, and `court_step_down_in` going back to 0 made the whole 494 sf court that
-    # plane again, so the landing is SL-SG-FLOOR and the block is redundant.
-    #
-    # SL-SG-FIELD is not a pour at all: 12" of growing medium over the sunken garden's
-    # court, a `Slab` for the same reason the frost wings are — a horizontal band has no
-    # other element kind to be. It is kind="band" (resolve/slab_kind.py), so off this sheet.
-    assert poured["SL-SG-HPPAD"] == '4"' and poured["SL-SG-STAIRPAD"] == '4"'
-    assert poured["SL-M-HP3PAD"] == '4"' and poured["SL-M-HP1PAD"] == '4"'
-    assert "SL-SG-STOOP" not in poured, "the stoop was retired 2026-09-05"
-    assert "SL-SG-FIELD" not in poured and "SL-M-TUBDK" not in poured
-    # SL-BW-TIER1..4 are the four cast terrace tiers that replaced SL-G-STEP-0 on 2026-09-10,
-    # and each is the rise itself, since each tier is wedding-caked fully onto the one below
-    # (params/breezeway.py states the case, and plan/assemblies.py::ENTRY_STEP_TIER says why
-    # it is not frost-founded). 6.6" since 2026-09-23, when the flight began springing from
-    # the entry walk 1" over grade: 33" / 5 risers, which the schedule's eighths print as
-    # 6-5/8" (it was 34" / 5 = 6.8", printed 6-3/4").
-    assert all(thickness == '6-5/8"' for tag, thickness in poured.items()
-               if tag.startswith("SL-BW-TIER")), poured
-    assert all(thickness == '3-1/2"' for tag, thickness in poured.items()
-               if not tag.startswith(("SL-G-STEP-", "SL-BW-TIER", "SL-SG-FROST-",
-                                      "SL-SG-HPPAD", "SL-SG-STAIRPAD", "SL-M-HP3PAD",
-                                      "SL-M-HP1PAD", "SL-SG-FIELD"))), poured
-    assert not {tag for tag in poured if tag.startswith("SL-G-STEP-")}, \
-        "SL-G-STEP-0 was retired 2026-09-10 with the terrace that replaced it"
-    # The XPS frost wings are kind="band": not a pour, so off the slab schedule.
-    assert not {tag for tag in poured if tag.startswith("SL-SG-FROST-")}
+    # Eighths are kept: a 3-1/2" slab is not rounded to 4", nor a 6-5/8" step to 7".
+    for tag, thick in (("SL-B-FLOOR", '3-1/2"'), ("SL-G-FLOOR", '3-1/2"'),
+                       ("SL-M-HP3PAD", '4"'), ("SL-BW-TIER1", '6-5/8"')):
+        assert slabs[marks.slab[tag]][2] == thick, tag
+    # Foam wings, growing medium and framed decks are not pours.
+    assert not {tag for tag in marks.slab
+                if tag.startswith("SL-SG-FROST-") or tag in ("SL-SG-FIELD", "SL-M-DECK")}
 
 
-def test_s100_calls_frost_depth_drainage_and_steps(catlin_model):
+def test_s100_notes_state_frost_drainage_and_steps(catlin_model):
     notes = " | ".join(foundation_general_notes(catlin_model))
-    # "ALL FOOTINGS TO BEAR 42" MIN BELOW FINISHED GRADE" was a blanket claim this sheet
-    # printed for as long as it existed, and on a site with an open sunken court beside the
-    # house it was false: the strips along that court bear 8" below the court floor. The
-    # number was never the wrong part — the word "GRADE" was.
-    assert '42" MIN BELOW THE LOWEST ADJACENT FINISHED GRADE' in notes
-    assert "SL-SG-FLOOR, NOT THE SITE GRADE PLANE" in notes
-    # The note reads the tile's authored discharge, and as of 2026-09-05 NOTHING on this
-    # project discharges to daylight: the house tile falls to the SM-B-RADON pit (its invert
-    # is 7'-6 1/2" below site grade, so daylight was never available to it), the court-face
-    # beds to the court soakaway. The sunken
-    # garden's beds run no pipe (2026-09-23): their stone drains into the soakaway courses,
-    # which the note says are not frost section.
-    assert "DRAIN TILE" in notes
-    assert "DRAINING TO FB-SG-E2, FB-SG-W2, SM-B-RADON." in notes
-    # 6: FB-SG-BRKBM joined on 2026-11-04 and left with the brick court face on 2026-11-24.
-    assert "6 BEDS RUN NO PIPE" in notes
-    assert "INTO 4 SOAKAWAY COURSES BELOW THE DRAINED SECTION" in notes
-    assert "NOT FROST SECTION" in notes
-    assert "DAYLIGHT" not in notes
-    assert "STEP FOOTING" in notes
-    # step callouts are placed at real adjacencies, not at every elevation pair
+    assert '42" below the lowest adjacent finished grade' in notes
+    assert "draining to the sump" in notes and "daylight" not in notes
+    assert "not part of the frost-protected section" in notes
+    # Steps are real junctions, not every pair of elevations.
     steps = footing_steps(catlin_model)
     assert steps and all(lower.z0_m < upper.z0_m for lower, upper, _at in steps)
-    assert "STEP FTG." in _joined(build_foundation_plan(catlin_model))
+    assert 'STEP 5"' in _joined(build_foundation_plan(catlin_model))
 
 
-def test_s100_names_its_missing_inputs_instead_of_inventing_them(catlin_model):
+@pytest.mark.parametrize("house", ["catlin_model", "starter_model"])
+def test_s100_speaks_to_the_crew_not_the_model(house, request):
+    """No element tag, check id or modelling word prints; what is missing is an open item."""
+    model = request.getfixturevalue(house)
+    text = _joined(build_foundation_plan(model))
+    assert "OPEN ITEMS" in text and "no reinforcing steel is specified" in text
+    for word in ("NOT MODELLED", "MODEL INPUTS", "PLAN SOURCE", "AUTHORED", "sheet.", "O.C. E.W."):
+        assert word not in text, word
+    assert not re.findall(r"\b(?:FT|FB|PT|PD|SL|SP|SM|W)-[A-Z]+-[A-Z0-9]+", text)
+
+
+def test_s100_finds_no_gap_where_the_house_answers(catlin_model):
     ids = {finding.check_id for finding in foundation_sheet_findings(catlin_model)}
-    # Slab steel stays on the missing list: no Slab on grade carries a ReinforcementSpec.
     assert "sheet.foundation.slab_reinforcement" in ids
-    # Sill anchorage has LEFT it. The 137 MASA anchors were derived all along and the sheet
-    # was declining to print a number it was already holding; they schedule now, so the
-    # WARN survives only for a house that models neither a strap nor an anchor bolt.
-    assert "sheet.foundation.sill_anchorage" not in ids
-    # Every foundation wall assembly that Minn. R. 1309.0406 could reach is waterproofed,
-    # so the presence finding does not fire either.
-    assert "sheet.foundation.waterproofing" not in ids
-    # `sheet.foundation.vapour_retarder` is NOT in that set: SLAB_FLOOR and
-    # GARAGE_SLAB_ON_GRADE carry a 10-mil ASTM E1745 Class A retarder over a 4" capillary
-    # break, and the exterior slabs that never needed one — the garden floor, the garage
-    # step landing — are out of R506.2.3's scope rather than failing it.
-    assert "sheet.foundation.vapour_retarder" not in ids
-    sheet_text = _joined(build_foundation_plan(catlin_model))
-    assert "NOT SHOWN — MISSING MODEL INPUTS" in sheet_text
-    for check_id in ids:
-        assert check_id in sheet_text
-    # no invented reinforcement callout anywhere on the sheet
-    assert "O.C. E.W." not in sheet_text
+    assert not ids & {"sheet.foundation.sill_anchorage", "sheet.foundation.waterproofing",
+                      "sheet.foundation.vapour_retarder"}
 
 
 def test_s100_schedules_the_sill_anchorage_it_already_derived(catlin_model):
@@ -216,80 +136,67 @@ def test_s100_schedules_the_sill_anchorage_it_already_derived(catlin_model):
     from typehaus.takeoff.anchors import mudsill_anchor_rows
 
     table = anchorage_schedule(catlin_model)
-    assert table.columns == ("MARK", "TYPE", "PART", "SPACING", "QTY", "WALLS")
-    assert table.rows, "137 MASA anchors are derived; the sheet must show them"
+    assert table.columns == ("CAST INTO", "ANCHOR", "MAX SPACING", "QTY")
     pitch = CONFIG.sill_plate_anchors.mudsill_anchor_pitch_ft
-    # The printed pitch IS the takeoff's, not a second number that looks like it.
-    assert all(row[3] == f"{pitch:.0f}'-0\" O.C." for row in table.rows), table.rows
-    # The garage's 2x8 sill is wider than ESR-2555 covers, so it takes cast-in bolts.
-    assert {row[2] for row in table.rows} == {"MASAZ", "AB-050-10-BP"}
-    # The table splits the house by condition; the split must not lose or gain an anchor.
+    # The printed pitch and count are the takeoff's own.
+    assert all(row[2] == f"{pitch:.0f}'-0\" O.C." for row in table.rows), table.rows
     takeoff = mudsill_anchor_rows(catlin_model, CONFIG.sill_plate_anchors,
                                   CONFIG.sill_plate_takeoff_category)
-    assert sum(int(row[4]) for row in table.rows) == sum(r["count"] for r in takeoff)
-    # Both conditions are on this house and they are not the same detail: a mudsill over a
-    # foundation wall, and a partition plate on the basement slab.
-    types = {row[1].split(" — ")[0] for row in table.rows}
-    assert types == {"FDN WALL", "SLAB"}
-    assert "MASAZ" in _joined(build_foundation_plan(catlin_model))
+    assert sum(int(row[3]) for row in table.rows) == sum(r["count"] for r in takeoff)
+    # A mudsill over a wall and a partition plate on the slab are two details.
+    assert {row[0].split()[0] for row in table.rows} == {"Top", "Slab"}
 
 
 def test_s100_schedules_the_authored_reinforcement(catlin_model):
-    """One row per group of identical schedules, the roles in one STEEL cell: rows are this
-    sheet's height, and so its scale (test_schedule_columns.py)."""
     table = reinforcement_schedule(catlin_model)
-    assert table.columns == ("MARK", "ELEMENT", "STEEL", "COVER", "LAP")
-    rows = {(row[2], row[3], row[4]) for row in table.rows}
-    # `_B8_STEEL` on the basement walls: R404.1.2(8) verticals and R404.1.2(1)'s three rows,
-    # 1-1/4" off the inside face (R404.1.3.3.7.2), no lap class authored — "—" rather than
-    # an assumed class.
-    assert ('V #5 @ 41" + H #4 (3)', '1-1/4"', "—") in rows
-    # The court footing mat: cover from ReinforcementSpec.cover (3"), both directions print.
-    assert ('BX #5 @ 12" + TX #5 @ 12" + BY #4 @ 18"', '3"', "B") in rows
-    # The retaining stems: retained-face #5 hooked into the mat, both-face horizontals.
-    assert ('V #5 @ 10" + H #4 @ 16" x2', '3"', "B") in rows
-    # Nothing is invented for the pours that carry no spec, and a suspended deck is not a
-    # foundation pour.
-    assert all("#" in row[2] for row in table.rows)
-    assert not any("SL-M-DECK" in row[1] for row in table.rows)
-    assert "FOUNDATION REINFORCEMENT SCHEDULE" in _joined(build_foundation_plan(catlin_model))
+    assert table.columns == ("IN", "BARS", "COVER", "LAP")
+    rows = {row[1:] for row in table.rows}
+    # No lap class is authored for the basement walls, so none is claimed.
+    assert ('Vertical: #5 @ 41", interior face\nHorizontal: 3 rows of #4, interior face',
+            '1-1/4"', "Not stated") in rows
+    assert ('Bottom, across: #5 @ 12"\nTop, across: #5 @ 12"\nBottom, lengthwise: #4 @ 18"',
+            '3"', "Class B") in rows
+    assert all("#" in row[1] for row in table.rows)
 
 
-def test_s100_reinforcement_schedule_renders_a_plain_pour_honestly(catlin_model,
-                                                                   monkeypatch):
-    """A house may pour its foundation plain (ACI 318-19 §14.1.4) and this house may yet
-    decide to — notes/rebar_backout.md is that argument. The sheet must then print no
-    reinforcement schedule at all rather than an empty heading or an invented mat."""
+def test_s100_prints_no_reinforcement_schedule_for_a_plain_pour(catlin_model, monkeypatch):
     import typehaus.emit.draw.foundation_reinforcement as schedule
 
     monkeypatch.setattr(schedule, "_reinforced_elements", lambda model: [])
-    assert reinforcement_schedule(catlin_model).rows == ()
     titles = [table.title for table in build_foundation_schedules(catlin_model)]
     assert "FOUNDATION REINFORCEMENT SCHEDULE" not in titles
-    # ...and the sill anchorage, which is derived and not authored, is unaffected.
-    assert "SILL ANCHORAGE SCHEDULE" in titles
+    assert "SILL ANCHOR SCHEDULE" in titles
 
 
-def test_s100_radon_block_is_derived_item_by_item(catlin_model):
-    notes = " | ".join(foundation_general_notes(catlin_model))
-    assert "RADON CONTROL — MN 1303.2400" in notes
-    # Subp. 2 — the course under the pour, read off the slab assembly, not a code minimum.
-    assert "SUBP. 2: SL-B-FLOOR — 2\" XPS, 10 MIL POLYETHYLENE, 4\" CAPILLARY-BREAK-STONE" \
-        in notes
-    # ...and what the model does NOT say is said as such, never as a default.
-    assert "AGGREGATE GRADATION AND THE 12\" MEMBRANE LAP ARE NOT MODELLED" in notes
-    assert "SUBP. 3-4: COLLECTION POINT SM-B-RADON" in notes and "SEALED COVER" in notes
-    assert "SUBP. 4.E: SM-B-RADON IS CONNECTED TO THE INTERIOR DRAIN TILE OF 17" in notes
-    assert "SUBP. 5: VENT VR-M-STACK" in notes
-    assert "NOT MODELLED — A FIELD ITEM" in notes
-    # Subp. 6 and 5.D read the riser's named box and the graded fan window.
-    assert "SUBP. 6: POWER FOR A FUTURE FAN AT ED-A-RADON-RC, ON CKT-RC-ATTIC" in notes
-    assert "SUBP. 5.D: 24\" DIA. x 3 FT FAN SPACE KEPT CLEAR ON VR-M-STACK'S" in notes
-    # A schedule that abbreviates carries its legend on the sheet, not in this repo.
-    assert "NO PLATE RUN TAKES FEWER THAN 2 (IRC R403.1.6)" in notes
-    assert "LAP CLASS IS ACI 318-19 §25.5.2.1" in notes
-    # 1309.0406 reads the assembly's water-control layer AND its material against subp. 2.
-    assert "BASEMENT_8 (8)" in notes and "60 MIL WATERPROOFING ('WATERPROOFING')" in notes
+def test_s100_radon_notes_are_derived_item_by_item(catlin_model):
+    notes = " | ".join(radon_control_notes(catlin_model))
+    assert '2" XPS rigid insulation, 10 mil' in notes          # the course under the pour
+    assert '18" sump with a sealed cover' in notes
+    assert '3" radon vent' in notes
+    assert '24" diameter × 3 ft space clear' in notes and "panel circuit 47" in notes
+    # What the model does not carry is the contractor's to show, never a default.
+    assert "Contractor provides, and shows at inspection" in notes
+
+
+def test_a_long_foundation_breaks_at_a_match_line_and_a_compact_one_does_not(
+        catlin_model, starter_model):
+    """Both parts carry every mark the whole does, and no footing is cut."""
+    from shapely.geometry import Polygon
+
+    from typehaus.emit.draw.foundation_marks import bearing_solids
+    from typehaus.emit.draw.foundation_views import match_line
+
+    south, north = match_line(catlin_model)
+    assert south.hi == north.lo
+    for solid in bearing_solids(catlin_model):
+        _x0, y0, _x1, y1 = Polygon(solid.outline).bounds
+        assert y1 <= south.hi or y0 >= south.hi, solid.tag
+    text = _joined(build_foundation_plan(catlin_model, dimension_scale=0.25, collect=[],
+                                         split=True))
+    for mark in foundation_marks(catlin_model).footing.values():
+        assert re.search(rf"\b{mark}\b", text), mark
+    assert "MATCH LINE: SEE SOUTH PART" in text
+    assert match_line(starter_model) is None
 
 
 def test_s100_is_not_a_floor_plan(catlin_floorplan, catlin_model):

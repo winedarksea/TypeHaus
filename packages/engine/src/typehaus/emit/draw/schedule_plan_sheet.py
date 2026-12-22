@@ -8,7 +8,7 @@ leaves, at the set's one table size, and what does not fit continues on a compan
 from __future__ import annotations
 
 import inspect
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from functools import partial
 from typing import Any
@@ -32,11 +32,14 @@ from typehaus.emit.draw.sheet_style import MARK
 from typehaus.resolve.model import ResolvedModel
 
 #: ``build(scale)``: the bare plan with dimension tiers and marks for that rung, and its blocks.
-Build = Callable[[float], tuple[Scene, list[ScheduleBlock]]]
+#: ``build(scale, True)`` breaks the plan at a match line, where the builder can (``splits``).
+Build = Callable[..., tuple[Scene, list[ScheduleBlock]]]
 
 _GAP_IN = 0.40           #: between the plan and its schedules
 _MIN_BESIDE_IN = 5.0     #: a narrower strip beside the plan holds no schedule
 _MIN_UNDER_IN = 3.0
+_SPLIT_FROM = 0.25       #: a plan is broken in two to reach 1/4", never to pass it
+_VIEW_GAP_IN = 0.45      #: clear paper this wide separates two parts of a plan
 _ARROW_IN = 0.80         #: the north arrow's corner of the viewport
 
 
@@ -48,17 +51,20 @@ def lay_out(build: Build, paper: tuple[float, float]) -> tuple[Scene, list[list[
     from typehaus.emit.draw.sheet_writer import frame_for_scene
 
     for scale, label in (*ARCH_SCALES, *ENG_SCALES):
-        scene, blocks = build(scale)
-        reserve = dimension_reserve(scene, scale)
-        frame = frame_for_scene(scene, paper, reserve=reserve)
+        for split in (False, True)[:1 + (scale <= _SPLIT_FROM and getattr(build, "splits", False))]:
+            scene, blocks = build(scale, True) if split else build(scale)
+            reserve = dimension_reserve(scene, scale)
+            frame = frame_for_scene(scene, paper, reserve=reserve)
+            if frame is None or frame.scale >= scale - 1e-9:
+                break
         if frame is None:
             break  # the writer fits it N.T.S.
         if frame.scale < scale - 1e-9:
             continue
         frame = frame_for_scene(scene, paper, scale_label=label, reserve=reserve)
-        frame, area = _place(scene, frame, paper)
+        frame, area = _place(scene, frame, paper, split)
         pages = paginate(blocks, paper, first=area) if area else [[], *paginate(blocks, paper)]
-        if area and pages[0]:
+        if isinstance(area, Area) and pages[0]:
             frame, pages = _centred(scene, frame, paper, area, blocks, pages)
         return scene.model_copy(update={"frame": frame, "paper_schedules": tuple(pages[0]),
                                         "schedules_continue": len(pages) > 1}), pages
@@ -73,12 +79,23 @@ def _drawn(scene: Scene, frame: Frame) -> Scene:
     return resolve_scene_annotations(scene, frame) if scene.annotation_requests else scene
 
 
-def _inked(scene: Scene, frame: Frame) -> Rect:
-    """What the plan covers on the sheet, its leaders and dimensions included."""
+def _inked(scene: Scene, frame: Frame) -> list[Rect]:
+    """What the plan covers on the sheet, its leaders and dimensions included: a rectangle for
+    each part of a broken plan, left to right."""
     from typehaus.emit.draw.stamp_clear import _shapes
 
-    boxes = [shape.bounds for node in _drawn(scene, frame).nodes
-             for shape in _shapes(node, frame, True)]
+    boxes = sorted(shape.bounds for node in _drawn(scene, frame).nodes
+                   for shape in _shapes(node, frame, True))
+    parts: list[Rect] = []
+    for box in boxes:
+        if parts and box[0] - parts[-1][2] < _VIEW_GAP_IN:
+            parts[-1] = _around((parts[-1], box))
+        else:
+            parts.append(box)
+    return parts
+
+
+def _around(boxes: Sequence[Rect]) -> Rect:
     return (min(b[0] for b in boxes), min(b[1] for b in boxes),
             max(b[2] for b in boxes), max(b[3] for b in boxes))
 
@@ -89,18 +106,19 @@ def _shifted(frame: Frame, dx: float, dy: float = 0.0) -> Frame:
                                                frame.center[1] - dy * per)})
 
 
-def _place(scene: Scene, frame: Frame, paper: tuple[float, float]) -> tuple[Frame, Area | None]:
+def _place(scene: Scene, frame: Frame, paper: tuple[float, float], broken: bool = False,
+           ) -> tuple[Frame, Area | tuple[Area, ...] | None]:
     """The plan moved to one side of the viewport, and the paper that leaves."""
     from typehaus.emit.draw.stamp_clear import clear_of
 
     vx, vy, vw, vh = viewport_box(paper)
-    ink = _inked(scene, frame)
+    ink = _around(_inked(scene, frame))
     stamp = keep_out(paper)
     arrow = (vx + vw - _ARROW_IN, vy + vh - _ARROW_IN, vx + vw, vy + vh + PAD_IN)
     avoid = (arrow, *((stamp,) if stamp else ()))
     beside, under = vw - (ink[2] - ink[0]) - _GAP_IN, vh - (ink[3] - ink[1]) - _GAP_IN
     top = content_box(paper)[3]
-    if beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
+    if broken or beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
         frame = _shifted(frame, vx - ink[0])
     elif under >= _MIN_UNDER_IN:
         frame = _shifted(frame, max(0.0, vx - ink[0]), vy + vh - ink[3])
@@ -108,7 +126,15 @@ def _place(scene: Scene, frame: Frame, paper: tuple[float, float]) -> tuple[Fram
         return frame, None
     if stamp is not None:
         frame, _clear = clear_of(_drawn(scene, frame), frame, stamp)
-    ink = _inked(scene, frame)
+    parts = _inked(scene, frame)
+    if broken and len(parts) > 1:  # tables stand right of every part, then under the later ones
+        rest = _around(parts[1:])
+        right, foot = rest[2] + _GAP_IN, rest[1] - _GAP_IN
+        if vx + vw - right < _MIN_BESIDE_IN:
+            return frame, Area(parts[0][2] + _GAP_IN, vy, vx + vw, foot, avoid)
+        return frame, (Area(right, vy, vx + vw, top, avoid),
+                       Area(parts[0][2] + _GAP_IN, vy, right - _GAP_IN, foot, avoid))
+    ink = _around(parts)
     if beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
         return frame, Area(ink[2] + _GAP_IN, vy, vx + vw, top, avoid)
     return frame, Area(vx, vy, vx + vw, ink[1] - _GAP_IN, avoid)
@@ -135,13 +161,16 @@ def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mappin
     here = model if level is None else model_at_level(model, level)
     takes = inspect.signature(build).parameters
 
-    def built(scale: float) -> tuple[Scene, list[ScheduleBlock]]:
+    def built(scale: float, split: bool = False) -> tuple[Scene, list[ScheduleBlock]]:
         blocks: list[ScheduleBlock] = []
         sized = {"metrics": metrics_at_scale(scale, MARK.pt), "dimension_scale": scale}
+        if split:
+            sized["split"] = True
         scene = build(here, collect=blocks, **{k: v for k, v in sized.items() if k in takes},
                       **({} if level is None else {"storey": level}), **kwargs)
         return scene, blocks
 
+    built.splits = hasattr(build, "splits") and build.splits(here)  # type: ignore[attr-defined]
     return built
 
 
