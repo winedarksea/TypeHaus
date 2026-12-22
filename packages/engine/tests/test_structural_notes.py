@@ -13,16 +13,18 @@ import pytest
 from _helpers import CATLIN
 
 from typehaus.checks.code.mn_residential.profile import get_profile
+from typehaus.emit.draw.schedule_block import NoteBlock
+from typehaus.emit.draw.schedules.structural_criteria import NOT_STATED, design_criteria_table
+from typehaus.emit.draw.schedules.structural_materials import (
+    concrete_table,
+    footing_dowel_notes,
+    spacing_table,
+    wood_table,
+)
 from typehaus.emit.draw.schedules.structural_notes import (
-    NOT_STATED,
     _write_structural_notes,
-    anchorage_block,
-    concrete_block,
-    design_criteria_block,
-    footing_dowel_lines,
-    limits_block,
-    structural_specification_block,
-    wood_framing_block,
+    structural_note_blocks,
+    structural_specifications,
 )
 from typehaus.emit.draw.sheets import build_sheet_index
 
@@ -46,59 +48,76 @@ def test_the_starter_house_gets_the_sheet_too(starter_dir):
     assert "S-001" in {s.number for s in build_sheet_index(model)}
 
 
-def test_every_block_renders_and_none_is_empty(catlin_model_ro, profile):
-    blocks = {
-        "criteria": design_criteria_block(catlin_model_ro, profile),
-        "concrete": concrete_block(catlin_model_ro),
-        "framing": wood_framing_block(catlin_model_ro),
-        "anchorage": anchorage_block(catlin_model_ro),
-        "specs": structural_specification_block(catlin_model_ro),
-        "limits": limits_block(catlin_model_ro, None),
-    }
-    for name, lines in blocks.items():
-        assert lines, f"{name} block is empty"
+def _lines(blocks) -> list[str]:
+    return [line for b in blocks for line in (
+        b.notes if isinstance(b, NoteBlock) else
+        [*(r if isinstance(r, str) else " | ".join(r) for r in b.rows), *b.notes])]
 
 
-def test_the_criteria_block_prints_the_wind_basis_the_calcs_used(catlin_model_ro, profile):
-    """Through ``wind.wind_basis``, not off the site directly.
+def test_the_sheet_reads_as_drawing_notes(catlin_model_ro, profile):
+    """No element or assembly tag, file name, check id or engine word prints."""
+    import re
 
-    A speed with no exposure produces no pressure and no calc reads it; a sheet that
-    printed the half-authored speed would print a number nothing used.
-    """
-    text = "\n".join(design_criteria_block(catlin_model_ro, profile))
-    assert "115 mph" in text and "EXPOSURE B" in text and "RISK CATEGORY II" in text
-    assert "50.0 psf" in text, "the ground snow load"
-    assert "42.0 in" in text, "the profile's frost depth"
+    from typehaus.checks.run import load_preferences
+
+    text = "\n".join(_lines(structural_note_blocks(catlin_model_ro, profile,
+                                                   load_preferences(CATLIN))))
+    for word in (".md", ".toml", "out/", "haus ", "PREFERENCES", "SOLVER", "this engine", "more)"):
+        assert word not in text, word
+    assert not re.findall(r"\b(?:RF|BM|PT|FT|SL|W|CN|FS)-[A-Z]+[-A-Z0-9]*\b", text)
+    assert not re.findall(r"\b[A-Z0-9]+_[A-Z0-9_]+\b", text)
+
+
+def test_the_criteria_print_the_wind_basis_the_calcs_used(catlin_model_ro, profile):
+    """Through ``wind.wind_basis``, not off the site directly."""
+    rows = dict(design_criteria_table(catlin_model_ro, profile).rows)
+    assert rows["Wind"].startswith("115 mph ultimate, 3-second gust; Exposure B; Risk Category II")
+    assert rows["Ground snow"] == "50 psf" and rows["Frost depth"] == '42"'
+
+
+def test_only_the_jurisdictions_own_columns_print(catlin_model_ro, profile):
+    """Weathering and ice barrier are the profile's; what nothing states is an open item."""
+    from dataclasses import replace
+
+    from typehaus.emit.draw.schedules.structural_notes import structural_open_items
+
+    rows = dict(design_criteria_table(catlin_model_ro, profile).rows)
+    assert rows["Concrete weathering"].startswith("Severe")
+    bare = dict(design_criteria_table(catlin_model_ro, replace(
+        profile, weathering="", ice_barrier="")).rows)
+    assert not {"Concrete weathering", "Ice barrier under roofing"} & set(bare)
+    items = " ".join(item.text for item in structural_open_items(catlin_model_ro, profile))
+    assert "termite risk, flood hazard" in items
+    assert "building official's approval first (Minn. R. 1300.0130, subp. 9.B)" in items
 
 
 def test_flat_roof_snow_reads_ct_per_roof(catlin_model_ro, profile):
     """The unheated garage and open canopy are 42 psf at C_t 1.2, the house 35 at 1.0."""
-    from typehaus.emit.draw.roofframingplan import roof_framing_notes
-
-    text = "\n".join(design_criteria_block(catlin_model_ro, profile))
-    assert "35 psf" in text and "C_t = 1.0: RF-HOUSE" in text
-    assert "42 psf AT C_t = 1.2: RF-BW-CANOPY, RF-GARAGE" in text
-    roofs = {roof.tag: roof for roof in catlin_model_ro.roofs}
-    garage = " ".join(roof_framing_notes(catlin_model_ro, roofs["RF-GARAGE"]))
-    assert "Pf = 42 PSF" in garage and "Ct = 1.2" in garage
-    # The drift reaches S-102 the way truss_reactions reads it (C5 #3).
     from typehaus.checks.run import load_preferences
+    from typehaus.emit.draw.roof_framing_level import roof_frame
+    from typehaus.emit.draw.roof_framing_notes import roof_framing_notes
+    from typehaus.emit.draw.roof_framing_schedule import truss_schedule
+    from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
     from typehaus.emit.draw.structural_common import roof_snow_drift
 
     prefs = load_preferences(CATLIN)
-    garage = " ".join(roof_framing_notes(catlin_model_ro, roofs["RF-GARAGE"], prefs))
-    assert "TRUSS-000 58.0 PSF (42.0 + 16.0 DRIFT); TRUSS-001 48.0 PSF" in garage
+    rows = dict(design_criteria_table(catlin_model_ro, profile, prefs).rows)
+    assert rows["Flat-roof snow, house roof"].startswith("35 psf")
+    assert rows["Flat-roof snow, canopy roof and garage roof"].startswith("42 psf")
+    frame = roof_frame(catlin_model_ro, ["RF-GARAGE"], prefs)
+    garage = " ".join(roof_framing_notes(catlin_model_ro, frame, prefs))
+    assert "Flat-roof 42 psf on the garage roof (Ct 1.2, unheated)" in garage
     assert "73.7" not in garage, "the canopy beams' average is not a truss load"
+    # The drift reaches S-102 the way truss_reactions reads it (C5 #3).
+    design = [row[-1] for row in truss_schedule(catlin_model_ro, frame).rows]
+    assert design == ["58.0", "48.0", "42.0", "42.0"]
+    roofs = {roof.tag: roof for roof in catlin_model_ro.roofs}
     assert roof_snow_drift(catlin_model_ro, roofs["RF-HOUSE"], prefs) is None
-    # ...and S-102 marks each drift truss on the plan, with a legend line.
-    from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
-    from typehaus.emit.draw.scene import Leader
-
-    scene = build_roof_framing_plan(catlin_model_ro, "RF-GARAGE", preferences=prefs)
-    marks = sorted(node.text for node in scene.nodes if isinstance(node, Leader)
-                   and node.text.startswith("DRIFT"))
-    assert marks == ["DRIFT TRUSS-000: 58.0 PSF SNOW", "DRIFT TRUSS-001: 48.0 PSF SNOW"]
-    assert "ON PLAN MARK THE DRIFT TRUSSES" in garage
+    # ...and one plan of both roofs marks where the drift ends.
+    scene = build_roof_framing_plan(catlin_model_ro, ("RF-GARAGE", "RF-BW-CANOPY"),
+                                    preferences=prefs)
+    words = " ".join(getattr(n, "text", None) or getattr(n, "content", "") for n in scene.nodes)
+    assert "SNOW DRIFT ZONE" in words
 
 
 def test_a_silent_model_prints_not_stated_and_never_a_default(catlin_model, profile):
@@ -112,42 +131,40 @@ def test_a_silent_model_prints_not_stated_and_never_a_default(catlin_model, prof
                                    "design_wind_speed_mph": None})
     project = catlin_model.plan.project.model_copy(update={"site": bare})
     plan = catlin_model.plan.model_copy(update={"project": project})
-    stripped = replace(catlin_model, plan=plan)
-    rows = design_criteria_block(stripped, profile)
-    snow = next(line for line in rows if line.startswith("GROUND SNOW LOAD"))
-    wind = next(line for line in rows if line.startswith("DESIGN WIND"))
-    assert NOT_STATED in snow and "0" not in snow.split()[-1]
-    assert NOT_STATED in wind
+    rows = dict(design_criteria_table(replace(catlin_model, plan=plan), profile).rows)
+    assert rows["Ground snow"] == rows["Wind"] == NOT_STATED
+    assert not any("roof snow" in name for name in rows)
 
 
-def test_the_concrete_block_groups_on_the_mix_not_the_assembly(catlin_model_ro):
-    """Nineteen concrete assemblies, four mixes. A note that repeats one mix nineteen
-    times is a note a reader stops reading at the third repeat."""
-    lines = concrete_block(catlin_model_ro)
-    mixes = [line for line in lines if line.startswith("MIX C")]
-    assert 1 <= len(mixes) < 10
-    assert any("5,000 psi" in line for line in mixes)
-    assert any("hdg-a767" in line for line in lines), "the house's bar coating"
+def test_the_concrete_table_groups_on_the_mix_not_the_assembly(catlin_model_ro):
+    """Nineteen concrete assemblies, three mixes, each naming its pours by plan mark."""
+    rows = concrete_table(catlin_model_ro).rows
+    assert len(rows) == 3
+    assert [row[1] for row in rows] == ["5,000 psi", "5,000 psi", "4,000 psi"]
+    assert rows[0][7] == "Galvanized, ASTM A767", "the house's bar coating"
+    assert "S2 to S11 on S-100; Driveway; Walks" in rows[0][-1]
 
 
 def test_the_unfooted_basement_verticals_say_why_there_is_no_dowel(catlin_model_ro, profile):
     """C3-E22: the verticals stop over a plain strip; the slab holds the base at SDC A."""
-    [line] = footing_dowel_lines(catlin_model_ro, profile)
-    assert "W-B-N1" in line and "SL-B-FLOOR" in line
-    assert "SDC A; IRC R403.1.3 asks them at SDC D0-D2 only" in line
+    [line] = footing_dowel_notes(catlin_model_ro, profile)
+    assert line.startswith("Foundation wall FW2: no dowels into the footing.")
+    assert line.endswith("Seismic Design Categories D0 to D2 only; this site is A.")
 
 
-def test_the_framing_block_admits_that_species_and_grade_are_not_modelled(catlin_model_ro):
-    text = "\n".join(wood_framing_block(catlin_model_ro))
-    assert "SPECIES AND GRADE ARE NOT MODELLED" in text
-    assert "out/calcs/" in text
-    assert "DEFERRED SUBMITTAL" in text, "trusses are a deferred submittal"
+def test_the_framing_table_states_lumber_and_the_spacing_it_was_framed_at(catlin_model_ro):
+    rows = wood_table(catlin_model_ro).rows
+    assert ("Exterior bearing walls", "2x6", '16" o.c.', "Double top",
+            "SPF No. 2 or better") in rows
+    assert all('" o.c.' in row[2] or row[2] == "—" for row in rows)
+    assert ("Freestanding walls", "2x4", '16" o.c.', "Double top",
+            "Treated southern yellow pine No. 2") in rows
 
 
-def test_the_anchorage_block_states_the_rule_and_leaves_the_parts_on_s602(catlin_model_ro):
-    lines = anchorage_block(catlin_model_ro)
-    assert any("MUDSILL ANCHOR" in line for line in lines)
-    assert lines[-1] == "PARTS, PART NUMBERS AND COUNTS: SEE S-602."
+def test_the_spacing_table_states_the_rule_and_leaves_the_parts_on_s602(catlin_model_ro):
+    table = spacing_table(catlin_model_ro)
+    assert any(row[1:4] == ("MASAZ", "Sill plate to concrete", "4' o.c.") for row in table.rows)
+    assert table.notes == ("S-602 gives each part's fasteners.",)
 
 
 def test_divisions_03_and_05_are_on_s001_and_not_on_a002(catlin_model_ro):
@@ -155,34 +172,30 @@ def test_divisions_03_and_05_are_on_s001_and_not_on_a002(catlin_model_ro):
     two sheets still partition the sections between them."""
     from typehaus.emit.draw.schedules.architectural import specification_sections
 
-    on_s001 = structural_specification_block(catlin_model_ro)
+    on_s001 = [title for title, _lines in structural_specifications(catlin_model_ro)]
     numbers = {number for number, _title, _lines in specification_sections(catlin_model_ro)}
     structural = {n for n in numbers if n[:2] in ("03", "05")}
     assert structural, "catlin authors at least one 03/05 section"
-    for number in structural:
-        assert any(line.startswith(number) for line in on_s001)
+    assert {title[:8] for title in on_s001} == structural
 
 
 def test_every_word_is_placed_and_no_line_overruns_its_column(catlin_model_ro, profile):
     from typehaus.emit.draw.paper import LEDGER
-    from typehaus.emit.draw.schedule_block import note_blocks
     from typehaus.emit.draw.schedules.paged_tables import paginate
-    from typehaus.emit.draw.schedules.structural_notes import structural_note_blocks
     from typehaus.emit.draw.sheet_style import text_width
 
     blocks = structural_note_blocks(catlin_model_ro, profile)
-    pieces = [p for page in paginate(note_blocks(blocks), LEDGER) for p in page]
+    pieces = [p for page in paginate(blocks, LEDGER) for p in page]
     glyphs = [(p, g) for p in pieces for row in p.laid.rows[p.start:p.stop]
               for g in row.glyphs]
     for piece, glyph in glyphs:
-        assert glyph.x + text_width(glyph.text, glyph.role, piece.laid.pt) <= (
-            piece.laid.width + 0.01), glyph.text
-
-    def letters(texts):
-        return sorted("".join(texts).replace("·", "").replace(" ", ""))
-
-    assert letters(g.text for _p, g in glyphs) == letters(
-        line for _t, lines in blocks for line in lines)
+        wide = text_width(glyph.text, glyph.role, piece.laid.pt)
+        right = glyph.x + (wide if glyph.align == "left" else 0.0)
+        assert right <= piece.laid.width + 0.01, glyph.text
+    printed = "".join(g.text for _p, g in glyphs).replace(" ", "")
+    for line in _lines(blocks):
+        for word in line.replace("|", " ").split():
+            assert word in printed, word
 
 
 def test_the_sheet_composes_with_nothing_dropped(catlin_model_ro, profile, tmp_path):

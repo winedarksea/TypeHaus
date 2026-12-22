@@ -1,341 +1,55 @@
-"""S-001 — general structural notes, derived and unconditional.
+"""S-001 — general structural notes: criteria, materials, truss orders, open items.
 
-The sheet a plan checker and a framer both open first. Everything here is read out of the
-resolved model, the jurisdiction profile or the calcs' own wind basis — no constant typed
-twice. Decision #32: a value the model does not carry prints ``not stated``, never a
-plausible default (MNSPECT's "no 'per code' in lieu of a dimension" from the other side).
+Printed for every house. Everything is read off the resolved model, the jurisdiction profile or
+the calculations' own wind basis; a value nothing states prints "Not stated" (decision #32).
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from typehaus.checks.soil import site_soil_bearing_psf
-from typehaus.emit.draw.schedule_block import note_blocks
+from typehaus.emit.draw.diaphragm_notes import recipe_words
+from typehaus.emit.draw.open_items import OpenItem, open_items_table
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import page_count, write_tables
-from typehaus.emit.draw.schedules.special_fastening import special_fastening_block
-from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_block
-from typehaus.emit.draw.structural_common import (
-    roof_snow_drift,
-    snow_drift_text,
-    step_drift_text,
-    truss_heel_note,
+from typehaus.emit.draw.schedules.special_fastening import special_fastening_table
+from typehaus.emit.draw.schedules.structural_criteria import (
+    criteria_open_items,
+    design_criteria_table,
+    live_load_table,
 )
+from typehaus.emit.draw.schedules.structural_materials import (
+    concrete_table,
+    footing_dowel_notes,
+    spacing_table,
+    wood_table,
+)
+from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_tables, trussed_roofs
 from typehaus.emit.draw.view_index import view_index
-from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
-from typehaus.takeoff import hardware_takeoff
-from typehaus.wind import wind_basis
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.checks.registry import Preferences
 
-#: What an unstated value prints as. One string, so a reader learns it once and so a grep
-#: for it finds every gap on the sheet.
-NOT_STATED = "not stated"
 
-def _value(text: object, unit: str = "") -> str:
-    if text is None or text == "":
-        return NOT_STATED
-    return f"{text}{unit}"
+def structural_specifications(model: ResolvedModel) -> list[tuple[str, list[str]]]:
+    """``(section, requirements)`` of divisions 03 and 05; A-002 keeps the rest."""
+    import re
 
-
-def _row(label: str, value: str) -> str:
-    return f"{label:<26}  {value}"
-
-
-def _tags(tags: list[str]) -> str:
-    return ", ".join(tags)
-
-
-def _assemblies_in_use(model: ResolvedModel) -> list[str]:
-    """Every assembly tag some authored element names. Not the library — the building."""
-    tags = {tag for element in model.plan.all_elements()
-            if isinstance(tag := getattr(element, "assembly", None), str) and tag}
-    return sorted(tags)
-
-
-def _snow_case_rows(model: ResolvedModel, site: object,
-                    preferences: Preferences | None) -> list[str]:
-    """Flat-roof, drift and unbalanced, as far as this model honestly knows them.
-
-    ``p_f`` is DERIVED per distinct roof C_t (heated 1.0, unheated 1.2), each row naming its
-    roofs. A drift is AUTHORED, or DERIVED where a roof dies into a taller wall; one row per
-    roof, read the way ``structural.truss_reactions`` grades the truss rows. Unbalanced
-    and sliding print as not computed — a blank would read as "zero".
-    """
-    ground = getattr(site, "ground_snow_load_psf", None)
-    rows: list[str] = []
-    by_ct: dict[float, list[str]] = {}
-    for roof in model.roofs if ground else ():
-        by_ct.setdefault(roof_snow_thermal_factor(model, roof), []).append(roof.tag)
-    for i, (c_t, tags) in enumerate(sorted(by_ct.items())):
-        basis = "AT" if i else "(0.7 C_e C_t I_s P_G, C_e = I_s = 1.0),"
-        rows.append(_row("" if i else "FLAT-ROOF SNOW (P_F)",
-                         f"{flat_roof_snow_psf(float(ground), c_t):.0f} psf {basis} "
-                         f"C_t = {c_t:.1f}: {_tags(sorted(tags))}"))
-    drift = [text for roof in sorted(model.roofs, key=lambda r: r.tag)
-             if (text := snow_drift_text(model, roof, roof_snow_drift(model, roof, preferences),
-                                         preferences) or step_drift_text(model, roof))]
-    for i, text in enumerate(drift or [NOT_STATED]):
-        rows.append(_row("" if i else "DRIFT / STEP SNOW", text))
-    rows.append(_row("UNBALANCED / SLIDING SNOW",
-                     "NOT COMPUTED BY THIS MODEL — DESIGNER OF RECORD"))
-    return rows
-
-
-def design_criteria_block(model: ResolvedModel,
-                          profile: JurisdictionProfile | None,
-                          preferences: Preferences | None = None) -> list[str]:
-    """IRC Table R301.2(1) / IBC 1603.1 climatic and geographic design criteria.
-
-    Ground snow alone is not what a truss fabricator needs: the flat-roof, drift and
-    unbalanced rows put the governing number on the sheet the bid is taken from.
-    """
-    site = getattr(getattr(model.plan, "project", None), "site", None)
-    basis = wind_basis(site) if site is not None else None
-    lines = [
-        _row("CODE EDITION", _value(getattr(profile, "edition", None))),
-        _row("MODEL CODE", _value(getattr(profile, "irc_base", None))),
-        _row("GROUND SNOW LOAD", _value(getattr(site, "ground_snow_load_psf", None), " psf")),
-    ]
-    lines.extend(_snow_case_rows(model, site, preferences))
-    # Through ``wind_basis``, the calcs' gate: a speed with no exposure is no pressure.
-    if basis is not None:
-        lines.append(_row("DESIGN WIND (V_ult)", f"{basis.speed_mph:.0f} mph, "
-                                                 f"EXPOSURE {basis.exposure}, "
-                                                 f"RISK CATEGORY {basis.risk_category}"))
-    else:
-        lines.append(_row("DESIGN WIND (V_ult)", NOT_STATED))
-    lines.extend([
-        _row("FROST DEPTH", _value(getattr(profile, "frost_depth_in", None), " in")),
-        _row("SOIL BEARING", _value(site_soil_bearing_psf(model.plan, profile)
-                                    if model.plan is not None else None, " psf")),
-        _row("SOIL CLASS", _value(getattr(site, "soil_class", None)
-                                  or getattr(profile, "soil_class", None))),
-        _row("WINTER DESIGN TEMP", _value(_temp_f(getattr(site, "design_temp_heating", None)),
-                                          " F")),
-        _row("SUMMER DESIGN TEMP", _value(_temp_f(getattr(site, "design_temp_cooling", None)),
-                                          " F")),
-    ])
-    from typehaus.checks.structural.deck_tables import (
-        DECK_DEAD_LOAD_PSF,
-        DECK_LIVE_LOAD_PSF,
-    )
-    lines.append(_row("DECK / BALCONY LOAD",
-                      f"{DECK_LIVE_LOAD_PSF:.0f} psf LIVE + {DECK_DEAD_LOAD_PSF:.0f} psf "
-                      "DEAD (IRC R507.1 / TABLE R301.5)"))
-    # R301.5 live loads are carried nowhere; a table from memory is MNSPECT's "per code" note.
-    lines.append(_row("OTHER R301.5 LOADS", NOT_STATED + " — not carried by this model"))
-    # A JURISDICTION fact (IRC Table R301.2.2.1), from the profile like the frost depth;
-    # NOT STATED when it declares none, never the mildest row.
-    lines.append(_row("SEISMIC DESIGN CATEGORY",
-                      _value(getattr(profile, "seismic_design_category", None))))
-    lines.append("WEATHERING, TERMITE, ICE BARRIER, FLOOD, AIR-FREEZING INDEX AND MEAN ANNUAL "
-                 f"TEMPERATURE ARE {NOT_STATED.upper()} IN THIS MODEL.")
-    return lines
-
-
-def _temp_f(temperature: Any) -> float | None:
-    if temperature is None:
-        return None
-    for attribute in ("fahrenheit", "f"):
-        value = getattr(temperature, attribute, None)
-        if value is not None:
-            return round(float(value), 1)
-    return None
-
-
-def concrete_block(model: ResolvedModel) -> list[str]:
-    """One paragraph per distinct ``ConcreteSpec``, with the pours that use it.
-
-    Grouped on the spec and not on the assembly: catlin has nineteen concrete assemblies
-    and four mixes, and a note that repeated the same mix nineteen times would be a note a
-    reader stops reading at the third repeat.
-    """
-    grouped: dict[tuple, list[str]] = {}
-    for tag in _assemblies_in_use(model):
-        spec = concrete_spec_of(model.plan, tag)
-        if spec is None:
-            continue
-        key = (spec.fc_psi, spec.w_cm_max, spec.air_content_pct, spec.exposure_f,
-               spec.exposure_s, spec.exposure_w, spec.exposure_c, spec.bar_coating,
-               spec.scm,
-               round(spec.max_aggregate.inches, 3) if spec.max_aggregate is not None
-               else None)
-        grouped.setdefault(key, []).append(tag)
-    if not grouped:
-        return ["No concrete pour in this model states a mix (Assembly layer ConcreteSpec).",
-                f"MIX, EXPOSURE CLASS, COVER AND BAR COATING ARE ALL {NOT_STATED.upper()}."]
-    lines: list[str] = []
-    for index, (key, tags) in enumerate(sorted(grouped.items(), key=lambda item: -item[0][0]),
-                                        start=1):
-        (fc, w_cm, air, exp_f, exp_s, exp_w, exp_c, coating, scm, aggregate) = key
-        lines.append(f"MIX C{index}  {fc:,.0f} psi  w/cm {_value(w_cm)}  "
-                     f"AIR {_value(air, '%')}")
-        lines.append(f"  ACI 318-19 EXPOSURE  F:{_value(exp_f)}  S:{_value(exp_s)}  "
-                     f"W:{_value(exp_w)}  C:{_value(exp_c)}")
-        lines.append(f"  BAR COATING {_value(coating)}")
-        lines.append(f"  COVER {_pour_cover_text(model, tags)}")
-        lines.append(f"  SCM {_value(scm)}; MAX AGGREGATE {_value(aggregate, chr(34))}")
-        lines.append(f"  POURS: {_tags(tags)}")
-    return lines
-
-
-def _pour_cover_text(model: ResolvedModel, assemblies: list[str]) -> str:
-    """Clear cover per pour, as S-100 prints it (C7-E10); a pour with no steel states none."""
-    from typehaus.emit.draw.foundation_schedule import _cover_text
-
-    by_cover: dict[str, list[str]] = {}
-    for element in model.plan.all_elements():
-        if (assembly := getattr(element, "assembly", None)) in assemblies:
-            spec = getattr(element, "reinforcement", None)
-            text = ("PLAIN" if spec is None
-                    else _cover_text(spec, concrete_spec_of(model.plan, assembly)))
-            by_cover.setdefault(text, []).append(element.tag)
-    parts = [f"{cover} at {_tags(sorted(tags))}" for cover, tags in sorted(by_cover.items())]
-    return "; ".join(parts) or NOT_STATED
-
-
-#: IRC R403.1.3 reinforces footing and stem together (the vertical hooked into the strip)
-#: in these categories only.
-_DOWEL_SDCS = ("D0", "D1", "D2", "E")
-
-
-def footing_dowel_lines(model: ResolvedModel, profile: JurisdictionProfile | None) -> list[str]:
-    """Foundation walls whose verticals stop short of a plain strip, and why (C3-E22)."""
-    from shapely.geometry import LineString, Polygon
-
-    from typehaus.emit.draw.foundation_schedule import slabs_on_grade
-    from typehaus.model.rebar import is_reinforced
-    from typehaus.model.structure import Footing, FoundationWall
-    from typehaus.resolve.overlay import union_all
-
-    plain: dict[str, list[str]] = {}
-    for el in model.plan.all_elements():
-        if isinstance(el, Footing) and not is_reinforced(el.reinforcement):
-            plain.setdefault(el.under, []).append(el.tag)
-    strips = {s.tag: s for s in model.solids if s.category == "footing"}
-    slabs = slabs_on_grade(model)
-    walls, held_by = [], set()
-    for el in model.plan.all_elements():
-        spec = getattr(el, "reinforcement", None)
-        wall = model.wall(el.tag)
-        if not isinstance(el, FoundationWall) or spec is None or el.tag not in plain \
-                or wall is None:
-            continue
-        if not any(b.role == "vertical" and "start" not in (b.hooks or ()) for b in spec.bars):
-            continue
-        # The slab is cast against the wall or against its strip's toe, flush with it.
-        band = union_all([LineString(wall.axis).buffer(wall.thickness_m)]
-                           + [Polygon(strips[t].outline).buffer(0.01)
-                              for t in plain[el.tag] if t in strips])
-        on = [s.tag for s in slabs if abs(s.z0_m - wall.z0_m) < 0.15
-              and Polygon(s.outline).intersects(band)]
-        if on:
-            walls.append(el.tag)
-            held_by.update(on)
-    if not walls:
-        return []
-    sdc = getattr(profile, "seismic_design_category", None)
-    why = (f"SDC {sdc}: IRC R403.1.3 REQUIRES THEM, NOT MODELLED" if sdc in _DOWEL_SDCS
-           else f"SDC {_value(sdc)}; IRC R403.1.3 asks them at SDC D0-D2 only")
-    return [f"FOOTING DOWELS: none at {_tags(sorted(walls))}; verticals stop at cover over "
-            f"the strip, base restrained by {', '.join(sorted(held_by))}. {why}."]
-
-
-def wood_framing_block(model: ResolvedModel) -> list[str]:
-    """Every distinct ``FramingSpec`` on a STRUCTURE layer some element actually uses."""
-    library = model.plan.library
-    grouped: dict[tuple, list[str]] = {}
-    for tag in _assemblies_in_use(model):
-        assembly = library.resolve_assembly(tag)
-        if assembly is None:
-            continue
-        index = assembly.structure_index()
-        if index is None:
-            continue
-        spec = getattr(assembly.layers[index], "framing", None)
-        if spec is None:
-            continue
-        key = (spec.member, round(spec.spacing.inches, 1) if spec.spacing is not None else None,
-               spec.double_top_plate, spec.advanced_framing, spec.roof_frame,
-               spec.wall_frame, spec.plate_member,
-               truss_heel_note(spec))
-        grouped.setdefault(key, []).append(tag)
-    lines: list[str] = []
-    if not grouped:
-        lines.append(f"No assembly in use carries a FramingSpec — SIZES ARE {NOT_STATED}.")
-    for key, tags in sorted(grouped.items(), key=lambda item: str(item[0])):
-        member, spacing, double_plate, advanced, roof_frame, wall_frame, plate, heel = key
-        pitch = f'@ {spacing:.0f}" O.C.' if spacing is not None else "@ SOLVER DEFAULT O.C."
-        lines.append(f"{member} {pitch}")
-        detail = ["DOUBLE TOP PLATE" if double_plate else "SINGLE TOP PLATE"]
-        if plate:
-            detail.append(f"PLATES {plate}")
-        if advanced:
-            detail.append("ADVANCED (IN-LINE) FRAMING")
-        if wall_frame == "plate":
-            detail.append("LAID FLAT AS A PLATE COURSE — NOT A STUD WALL")
-        if roof_frame == "truss":
-            detail.append("TRUSSED ROOF"
-                          + (f", {heel}" if heel is not None else ""))
-        lines.append("  " + ", ".join(detail))
-        lines.append(f"  ASSEMBLIES: {_tags(tags)}")
-    depths = sorted({system.joists.member for system in model.plan.elements_of_kind(
-        "FloorSystem") if getattr(system, "joists", None) is not None})
-    if depths:
-        lines.append("FLOOR DECKS: " + ", ".join(depths))
-    # Said out loud because every capacity number downstream depends on it. See memory of
-    # ``engineering/post_bearing.py``: it assumes SPF, and no element in this model states
-    # a species or a grade.
-    lines.append("SPECIES AND GRADE ARE NOT MODELLED. The framing calculations in out/calcs/ "
-                 "assume SPF No.2 unless a calc sheet says otherwise; the supplier's submittal "
-                 "governs. TRUSSES ARE A DEFERRED SUBMITTAL — manufacturer's sealed drawings "
-                 "to the inspector on site.")
-    return lines
-
-
-def anchorage_block(model: ResolvedModel) -> list[str]:
-    """The governing rule behind each hardware role, from the takeoff's own ``basis``.
-
-    The parts and counts stay on the hardware schedule. What belongs on a notes sheet is the
-    *rule* — the spacing, the embedment, the "one per bearing" — because that is what a
-    framer works to and what an inspector measures against.
-    """
-    rows = hardware_takeoff(model)
-    if not rows:
-        return [f"No connection hardware is derived from this model — ANCHORAGE {NOT_STATED}."]
-    by_role: dict[str, str] = {}
-    for row in rows:
-        role = str(row.get("role") or "other")
-        basis = str(row.get("basis") or "").strip()
-        if basis and role not in by_role:
-            by_role[role] = basis
-    lines: list[str] = []
-    for role, basis in sorted(by_role.items()):
-        lines.append(role.replace("_", " ").upper())
-        lines.append("  " + basis)
-    if schedule := view_index(model).cite("schedule.hardware"):
-        lines.append(f"PARTS, PART NUMBERS AND COUNTS: SEE {schedule}.")
-    return lines
-
-
-def structural_specification_block(model: ResolvedModel) -> list[str]:
-    """MasterFormat divisions 03 and 05 — and only those; A-002 keeps the remainder."""
+    from typehaus.emit.draw.element_places import element_places
     from typehaus.emit.draw.schedules.architectural import specification_sections
 
-    sections = [item for item in specification_sections(model) if item[0][:2] in ("03", "05")]
-    if not sections:
-        return ["No division 03 or 05 specification content is authored in this model."]
-    lines: list[str] = []
-    for number, title, bullets in sections:
-        lines.append(f"{number}  {title}")
-        lines.extend(f"  • {bullet}" for bullet in bullets)
-    return lines
+    marks = {tag: mark for tag, (_sheet, mark) in element_places(model).items()}
+    out = []
+    for number, title, bullets in specification_sections(model):
+        if number[:2] not in ("03", "05"):
+            continue
+        words = [recipe_words(model, marks, b).replace(" ONE ", " one ") for b in bullets
+                 if not re.search(r"\.md\b", b)]
+        out.append((f"{number} {title.capitalize()}", words))
+    return out
 
 
 def register_place(model: ResolvedModel) -> str:
@@ -345,96 +59,76 @@ def register_place(model: ResolvedModel) -> str:
         "the engineering register in the full set" if index.where("schedule.engineering") else "")
 
 
-def limits_block(model: ResolvedModel, house_dir: Path | None) -> list[str]:
-    """What this sheet does NOT say. The half of a notes sheet that is usually missing.
-
-    A series this set does not print is not referred to. One string per paragraph; the layout wraps.
-    """
+def where_to_find(model: ResolvedModel, house_dir: Path | None = None) -> list[str]:
+    """Navigation: the sheets that carry the rest. A series this set does not print is not
+    referred to."""
     index = view_index(model)
-    register = register_place(model)
-    engineered = (
-        "ENGINEERED ITEMS — every requirement this engine could not answer from a "
-        f"prescriptive table is listed on {register} with its governing limit state, and "
-        "the arithmetic behind each is in out/calcs/ (haus calcs). An item listed there "
-        "that carries no seal rests on this engine's own calculation and on "
-        "nothing else." if register else
-        "ENGINEERED ITEMS — none: every requirement was answered from a prescriptive "
-        "table, so the set carries no engineering register.")
-    where = []
-    for subject, ref in (
-            ("BRACED WALL LINES are drawn on", index.series("bracing")),
-            ("MEMBER SCHEDULES are on", index.series("framing", "roof_framing")),
-            ("CONNECTION HARDWARE is scheduled on", index.cite("schedule.hardware")),
-            ("FOUNDATIONS are on", index.cite("foundation.plan"))):
-        if ref:
-            where.append(f"{subject} {ref}.")
-    return [
-        "This sheet states what the model carries. It is not a design.",
-        "",
-        engineered,
-        "",
-        f"A value printed as \"{NOT_STATED}\" is a value this model does not carry. It is "
-        "not a value of zero and not a default: nothing on this sheet is inferred.",
-        *(["", " ".join(where)] if where else []),
-    ]
+    return [f"{subject}: {ref}." for subject, ref in (
+        ("Foundations, reinforcing and slab joints", index.cite("foundation.plan")),
+        ("Floor and roof framing, member schedules", index.series("framing", "roof_framing")),
+        ("Braced walls and hold-downs", index.series("bracing")),
+        ("Connectors and fasteners", index.cite("schedule.hardware")),
+        ("Parts that need an engineer", register_place(model))) if ref]
 
 
-def certification_block(profile: JurisdictionProfile | None, model: ResolvedModel) -> list[str]:
-    """The jurisdiction's own certification sentence — printed here, once, in full.
-
-    Minn. R. 1800.4200 subp. 3 puts the certification on *each* sheet a licensee is
-    responsible for, and the ruled NAME / LICENSE NO. / DATE / SIGNATURE lines in every
-    S-sheet's title block are that instrument. Subp. 4's sentence is long, so it prints
-    here and every title block cross-references it — the same "say it once" split the
-    specification sheets use.
-
-    A profile that states no certification adds no block. Lettering Minnesota's sentence
-    over another state's set would be a false statement about which board licensed it.
-    """
+def certification_notes(profile: JurisdictionProfile | None, model: ResolvedModel) -> list[str]:
+    """The jurisdiction's own certification sentence, once, in full (Minn. R. 1800.4200 subp. 4);
+    every title block refers here. A profile that states none prints none."""
     text = getattr(profile, "seal_certification", None)
     if not text:
         return []
     register = register_place(model)
-    return [
-        text,  # one line: the sheet wraps it to the column
-        "",
-        "The signature, typed or printed name, date and licence number are ruled in the "
-        "title block of each sheet the licensee is responsible for. This engine never "
-        "draws a stamp and never writes engineering.toml: a seal is a human act, and the "
-        "set records it rather than performing it.",
-        *(["", f"An engineered requirement that carries no seal is listed on {register} "
-                "and rests on this engine's own calculation. See out/calcs/ for the "
-                "arithmetic (haus calcs)."] if register else []),
-    ]
+    return [text,
+            "The signature, name, date and license number lines are in the title block of each "
+            "sheet. This statement applies only to a sheet a licensee has signed there.",
+            *([f"{register[:1].upper()}{register[1:]} lists the parts that need an engineer and "
+               "the status of each."] if register else [])]
 
 
-def structural_note_blocks(model: ResolvedModel,
-                           profile: JurisdictionProfile | None = None,
+def structural_open_items(model: ResolvedModel, profile: JurisdictionProfile | None,
+                          ) -> list[OpenItem]:
+    items = criteria_open_items(model, profile)
+    floors = [f for f in model.plan.elements_of_kind("FloorSystem")
+              if getattr(f, "truss_order", None) is not None]
+    unsupplied = [r for r in trussed_roofs(model)
+                  if not getattr(model.plan.by_tag(r.tag), "published_reactions", ())]
+    if unsupplied or floors:
+        what = " and ".join(w for w, some in (("roof", unsupplied), ("floor", floors)) if some)
+        rule = getattr(profile, "deferral_rule", "")
+        items.insert(0, OpenItem(
+            f"The supplier's sealed {what} truss drawings are not in this set. Sending them after "
+            "the permit needs the building official's approval first"
+            + (f" ({rule})." if rule else "."),
+            "Truss supplier, with the building official's approval"))
+    return items
+
+
+def structural_note_blocks(model: ResolvedModel, profile: JurisdictionProfile | None = None,
                            preferences: Preferences | None = None,
-                           house_dir: Path | None = None,
-                           ) -> list[tuple[str, list[str]]]:
-    """S-001's blocks, in reading order. Lines are wrapped by the layout, not clipped."""
-    blocks: list[tuple[str, list[str]]] = [
-        ("DESIGN CRITERIA — IRC TABLE R301.2(1)",
-         design_criteria_block(model, profile, preferences)),
-        ("FOUNDATIONS AND CONCRETE — ACI 318-19",
-         concrete_block(model) + footing_dowel_lines(model, profile)),
-        ("WOOD FRAMING", wood_framing_block(model)),
-        *((("TRUSS CRITERIA", truss),) if (truss := truss_criteria_block(model, preferences))
-          else ()),
-        *((("SPECIAL FASTENING", special),) if (special := special_fastening_block(model))
-          else ()),
-        ("ANCHORAGE AND CONNECTIONS", anchorage_block(model)),
-        ("STRUCTURAL SPECIFICATIONS — DIVISIONS 03 / 05",
-         structural_specification_block(model)),
-        ("WHAT THIS SHEET DOES NOT SAY", limits_block(model, house_dir)),
+                           house_dir: Path | None = None) -> list[ScheduleBlock]:
+    """S-001's blocks, in reading order."""
+    certification = certification_notes(profile, model)
+    dowels = footing_dowel_notes(model, profile)
+    specs = [f"{section}: {text}" for section, bullets in structural_specifications(model)
+             for text in bullets]
+    blocks: list[ScheduleBlock | None] = [
+        design_criteria_table(model, profile, preferences),
+        # Second, so it is on S-001 itself: every title block sends its reader here.
+        NoteBlock("PROFESSIONAL CERTIFICATION", tuple(certification)) if certification else None,
+        live_load_table(model),
+        open_items_table(model, structural_open_items(model, profile)),
+        concrete_table(model) or NoteBlock("CONCRETE", (
+            "No concrete mix, exposure class or bar coating is stated in this set.",)),
+        NoteBlock("CONCRETE NOTES", (*dowels, *specs)) if dowels or specs else None,
+        wood_table(model),
+        *truss_criteria_tables(model, preferences),
+        spacing_table(model),
+        special_fastening_table(model),
     ]
-    certification = certification_block(profile, model)
-    if certification:
-        # Second, so it is on S-001 itself: every title block says "SEE S-001 FOR
-        # CERTIFICATION", and the long anchorage block would push it onto S-001.1.
-        blocks.insert(1, ("PROFESSIONAL CERTIFICATION", certification))
-    return blocks
+    if where := where_to_find(model, house_dir):
+        blocks.append(NoteBlock("WHERE TO FIND THE REST", tuple(where)))
+    return [b for b in blocks if b is not None and (
+        not isinstance(b, ScheduleTable) or b.rows or b.notes)]
 
 
 def structural_notes_pages(model: ResolvedModel, paper: tuple[float, float], *,
@@ -442,19 +136,13 @@ def structural_notes_pages(model: ResolvedModel, paper: tuple[float, float], *,
                            preferences: Preferences | None = None,
                            house_dir: Path | None = None) -> int:
     """How many sheets S-001 takes on ``paper`` — ``S-001``, ``S-001.1`` …"""
-    blocks = structural_note_blocks(model, profile, preferences, house_dir)
-    return page_count(note_blocks(blocks), paper)
+    return page_count(structural_note_blocks(model, profile, preferences, house_dir), paper)
 
 
 def _write_structural_notes(pdf, model: ResolvedModel, number: str, name: str, *,
                             profile: JurisdictionProfile | None = None,
                             preferences: Preferences | None = None,
                             house_dir: Path | None = None, page: int = 0) -> None:
-    """S-001 (page ``page`` of it) — the general structural notes sheet, always emitted.
-
-    Unconditional on purpose. The sheet it replaces (S-002) appeared only when the model
-    happened to carry a specification section, so the one house with nothing authored — the
-    house that most needed a sheet saying what is and is not known — got no sheet at all.
-    """
-    blocks = structural_note_blocks(model, profile, preferences, house_dir)
-    write_tables(pdf, model, number, name, note_blocks(blocks), page)
+    """S-001 (page ``page`` of it), always emitted."""
+    write_tables(pdf, model, number, name,
+                 structural_note_blocks(model, profile, preferences, house_dir), page)

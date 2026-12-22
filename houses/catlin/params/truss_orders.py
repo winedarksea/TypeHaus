@@ -15,7 +15,7 @@ _FRIDGE = (inch(219), inch(246))
 NE_FLOOR_TRUSS_ORDER = TrussOrder(
     bearings=(inch(217), inch(425)),
     live_psf=40.0, dead_psf=15.0,
-    deflection=("L/480 LIVE (PUBLISHED ROW)", "L/720 LIVE REQUESTED"),
+    deflection=("L/480 live (published)", "L/720 live requested"),
     loads=(
         TrussAppliedLoad(line=inch(316), plies=2, x0=_PENINSULA[0], x1=_PENINSULA[1],
                          load_lb=616.0, source="peninsula back legs, §3a: 8.85/14.25 of 991 lb"),
@@ -34,9 +34,10 @@ NE_FLOOR_TRUSS_ORDER = TrussOrder(
                          source="APPL-M-FRIDGE/-FREEZER"),
     ),
     requests=(
-        "THE 40 PSF LIVE IS ON TOP OF THE PENINSULA'S DEAD MASS; THE ROW IS UNIFORM ONLY.",
-        "LINES 316 AND 332 ARE DOUBLED: CONFIRM BOTH PAIRS AND THE POINT LOADS AT THEIR STATIONS.",
-        "THE STOOL LOAD (300 LB AT THE STONE'S BACK EDGE) IS AN ASSUMPTION, NOT A CODE NUMBER.",
+        "The 40 psf live load is added to the peninsula's own weight. The maker's span table "
+        "covers uniform load only.",
+        "Confirm the doubled trusses and the loads where they fall.",
+        "The stool load, 300 lb at the back edge of the stone, is assumed. It is not a code load.",
     ),
 )
 
@@ -47,7 +48,7 @@ WEST_FLOOR_TRUSS_ORDER = TrussOrder(
     bearings=(inch(3.5), inch(215)),
     live_psf=40.0, dead_psf=15.0,
     max_reaction_lb=3500.0,
-    deflection=("L/480 LIVE (PUBLISHED ROW)",),
+    deflection=("L/480 live (published)",),
     loads=(
         TrussAppliedLoad(line=inch(272), x0=inch(131), x1=inch(216), load_lb=1700.0,
                          source="W-S-SN3 ~240 plf x 85in through the LSL strip"),
@@ -55,10 +56,10 @@ WEST_FLOOR_TRUSS_ORDER = TrussOrder(
                          source="P-S-SN3-SQUASH, the attic opening trimmer's end load"),
     ),
     requests=(
-        "J12 MAX REACTION 3,000 / 3,500 / 4,000 LB AT 1 3/4 / 3 1/2 / 5 1/2 IN BEARING; "
-        "3 1/2 IN USED.",
-        "THE LINE-272 LOADS ARE CONCENTRATED; THE ROW IS UNIFORM ONLY, SO THE SUPPLIER "
-        "CARRIES THEM.",
-        "THE 15 PSF DEAD COLUMN NEEDS CONFIRMING WHERE TILE SITS ON THIS HALF.",
+        "Published maximum reaction: 3,000 lb on 1-3/4\" of bearing, 3,500 lb on 3-1/2\", "
+        "4,000 lb on 5-1/2\". This floor uses 3-1/2\".",
+        "Design the trusses below for their concentrated loads. The maker's span table covers "
+        "uniform load only.",
+        "Confirm the 15 psf dead load where tile is laid.",
     ),
 )

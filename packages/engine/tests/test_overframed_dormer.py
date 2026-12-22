@@ -138,10 +138,11 @@ def test_checks(ctx, cid, expected) -> None:
 
 
 def test_truss_order_carries_the_dormer(ctx) -> None:
-    from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_block
+    from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_tables
 
-    block = "\n".join(truss_criteria_block(ctx.model, ctx.preferences))
-    assert "DM-W OVERFRAMED ON truss-004..truss-007" in block
+    rows = {row[0]: row[1] for table in truss_criteria_tables(ctx.model, ctx.preferences)
+            for row in table.rows if len(row) == 2}
+    assert rows["Dormer framed on the roof"].startswith("Stands on trusses 5 to 8 from the ")
 
 
 def test_a_dormer_ridge_over_the_host_ridge_fails(ctx, monkeypatch) -> None:

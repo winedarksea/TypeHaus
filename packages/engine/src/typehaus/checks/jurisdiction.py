@@ -119,6 +119,9 @@ class JurisdictionProfile:
     # ``None`` means the profile states none, and a rule scoped on it must report UNKNOWN
     # rather than assume the friendliest category. Minnesota is A across the state.
     seismic_design_category: str | None = None
+    # Table R301.2(1) columns the jurisdiction fills in itself, as S-001 prints them.
+    weathering: str = ""
+    ice_barrier: str = ""
     # The permit checklist this jurisdiction gates on, in print order.
     permit_items: tuple[PermitItemSpec, ...] = ()
     # The inspections this jurisdiction requires, in the order its rule states them.
