@@ -92,7 +92,7 @@ def _support_words(note: str, types: dict) -> str:
 
 
 def _cutout(label: str) -> str:
-    """``CUT TO DELIVERED SINK TEMPLATE (Kraus X)`` in sentence case, the maker's name kept."""
+    """``CUT TO DELIVERED SINK TEMPLATE (MAKER X)`` in sentence case, the maker's name kept."""
     head, bracket, rest = label.partition("(")
     return (head.capitalize() if head.isupper() else head) + bracket + rest
 

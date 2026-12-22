@@ -16,6 +16,7 @@ from typehaus.emit.draw.schedules.opening_facts import NONE, counted, plain
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence, storey_name
+from typehaus.model.enums import PipeSystem
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
@@ -117,7 +118,7 @@ def _block_load_table(model: ResolvedModel, prefs: Preferences) -> ScheduleTable
     if load.unknown_inputs:
         notes.append("Not exact, for want of these values: " + ", ".join(dict.fromkeys(
             _in_words(text, _INPUTS, "a design value") for text in load.unknown_inputs)) + ".")
-    notes += dict.fromkeys(_in_words(text, _CAVEATS, "A part of the cooling load is not counted.")
+    notes += dict.fromkeys(_in_words(text, _CAVEATS, text)
                            for text in load.cooling_caveats)
     return ScheduleTable("BLOCK LOAD — NOT A MANUAL J",
                          ("COMPONENT", "AREA, SF", "UA, BTU/H·°F", "LOAD"), rows, notes=notes)
@@ -336,8 +337,10 @@ def _certificate_rows(model: ResolvedModel, vent, leakage) -> list[tuple[str, st
                      f"{unit}Required: {vent.total_rate_cfm:.0f} cfm total, "
                      f"{vent.continuous_rate_cfm:.0f} cfm continuous", _DESIGN))
     where = view_index(model).cite("foundation.plan")
-    rows.append(("RADON", "MN 1303.2400 passive or active system"
-                 + (f"; vent shown on {where}" if where else ""), _DESIGN))
+    vented = any(PipeSystem.RADON in e.systems for e in model.plan.elements_of_kind("VentRun"))
+    rows.append(("RADON", "MN 1303.2400 passive system"
+                 + (f"; vent shown on {where}" if where else "") if vented else NOT_MODELLED,
+                 _DESIGN))
     return rows
 
 

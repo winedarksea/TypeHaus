@@ -13,7 +13,7 @@ from _helpers import STARTER, copy_house
 from typehaus.checks import load_preferences
 from typehaus.checks.print_layout import PrintLayoutError, parse_sheet_layouts
 from typehaus.checks.registry import Preferences
-from typehaus.emit.draw.paper import ARCH_D, LEDGER
+from typehaus.emit.draw.paper import ARCH_D
 
 NORTH_SOUTH = {"number": "A-201", "title": "North and south elevations",
                "views": ["elevation.north", "elevation.south"]}
@@ -86,17 +86,20 @@ def test_tables_share_a_sheet_and_are_cited_by_its_number(catlin_model_ro, catli
                _prefs({**row, "number": "G-001", "views": ["general.cover", "schedule.data"]}))
 
 
-def test_a_number_a_schedule_continues_on_to_is_taken(catlin_model_ro, catlin_model_report):
+def test_a_number_a_schedule_continues_on_to_is_taken(
+        catlin_model_ro, catlin_model_report, monkeypatch):
     """The bid packages and the check read every page of a view; its reference is the first."""
+    from typehaus.emit.draw import sheet_bind
     from typehaus.emit.draw.house_layout import index_of
 
-    full = _index(catlin_model_ro, catlin_model_report, paper=LEDGER)
+    monkeypatch.setattr(sheet_bind, "page_count", lambda *_a, **_k: 2)
+    full = _index(catlin_model_ro, catlin_model_report)
     refs = index_of(full, full)
     assert refs.cite("schedule.hardware") == "S-602"
     assert refs.sheets("schedule.hardware")[:2] == ("S-602", "S-602.1")
     with pytest.raises(PrintLayoutError, match=r"S-602\.1.*another number"):
         _index(catlin_model_ro, catlin_model_report,
-               _prefs({**NORTH_SOUTH, "number": "S-602.1"}), paper=LEDGER)
+               _prefs({**NORTH_SOUTH, "number": "S-602.1"}))
 
 
 def test_a_listed_detail_takes_nothing_else_out_of_the_permit_set(catlin_model_ro,

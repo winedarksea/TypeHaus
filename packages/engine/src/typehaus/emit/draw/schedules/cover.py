@@ -112,9 +112,11 @@ def project_rows(model: ResolvedModel) -> list[Row]:
 def building_rows(model: ResolvedModel) -> list[Row]:
     """Use and construction, in the residential code's terms: it assigns no groups or types."""
     concrete = any(w.is_foundation for w in model.walls)
+    framed = any(m.category == "stud" for w in model.walls for m in w.members)
     return [Row("Occupancy", "One-family dwelling. The residential code assigns no occupancy "
                              "group"),
-            Row("Construction", "Wood frame" + (" on a concrete foundation" if concrete else "")
+            Row("Construction", ("Wood frame" if framed else NOT_STATED)
+                + (" on a concrete foundation" if concrete else "")
                 + ". The residential code assigns no construction type")]
 
 
@@ -291,7 +293,7 @@ def _maker_list(ax, box: Rect, items: OpenItems, plan: CoverPlan) -> float:
     column.y -= 0.04
     column.put(BODY, "The truss maker's engineer is to design and seal these, with permanent "
                      "bracing. They are not in this set. Submitting them after the permit needs "
-                     f"the building official's prior approval{rule}, which has not been given.")
+                     f"the building official's prior approval{rule}.")
     return column.y
 
 
