@@ -145,6 +145,13 @@ export interface SheetManifest {
   content_hash: string;
 }
 
+/** One crew's sheets in `out/packets/`, left by `haus print --packet` (GET /packets). */
+export interface TradePacket extends SheetManifest {
+  crew: string;
+  title: string;
+  href: string;
+}
+
 /** One `haus render` view in `out/render/` and the formats written for it (GET /renders). */
 export interface RenderImage {
   stem: string;
@@ -466,6 +473,8 @@ export interface EngineClient {
   getSheets(): Promise<SheetManifest>;
   // Rendered images to download. Empty when none exist, and always offline (none bundled).
   getRenders(): Promise<RenderImage[]>;
+  // Trade packets already printed; null where none can be (offline).
+  getPackets(): Promise<TradePacket[] | null>;
   // The house's markdown notes, and one note's text. Read-only on both surfaces.
   getNotes(): Promise<NoteEntry[]>;
   getNote(path: string): Promise<string>;

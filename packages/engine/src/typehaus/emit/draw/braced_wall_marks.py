@@ -1,5 +1,5 @@
 """What S-103 calls things: one mark a braced wall line for the whole house, panels and
-hold-downs keyed off it, and the parts a long level is drawn in.
+hold-downs keyed off it.
 
 Lines that stand over one another share a mark, so line 1 is line 1 on every floor. Nothing
 here is graded: a line carries the evaluation and end conditions the checks made of it.
@@ -36,8 +36,6 @@ from typehaus.resolve.model import ResolvedModel
 
 #: Lines this close across their run, on different floors, are one line.
 _ONE_LINE_M = 12.0 * M_PER_IN
-#: A break between two buildings needs this much clear ground.
-_MIN_BREAK_M = 36.0 * M_PER_IN
 _LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"   #: no I or O: they read as 1 and 0
 _UNMARKED = frozenset({KIND_ENGINEERED, KIND_FOUNDATION, KIND_INTERIOR})
 _COMPASS_WORDS = {"N": "north", "E": "east", "S": "south", "W": "west"}

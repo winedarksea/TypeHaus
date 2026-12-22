@@ -36,6 +36,7 @@ import {
   type SchedulePayload,
   type SetVisitOp,
   type SheetManifest,
+  type TradePacket,
   type UnderlayCalibration,
   type AddStoreyRequest,
   type AddStoreyResult,
@@ -289,6 +290,10 @@ export class PyodideEngineClient implements EngineClient {
 
   async getRenders(): Promise<RenderImage[]> {
     return [];
+  }
+
+  getPackets(): Promise<TradePacket[] | null> {
+    return Promise.resolve(null);
   }
 
   async getNotes(): Promise<NoteEntry[]> {

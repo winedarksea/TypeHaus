@@ -1,0 +1,183 @@
+"""S-001's design criteria and loads: what the site, the code and the calculations state."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from typehaus.checks.soil import (
+    site_soil_basis,
+    site_soil_bearing_psf,
+    site_soil_class,
+    soil_bearing_basis,
+)
+from typehaus.emit.draw.open_items import OpenItem
+from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.structural_common import (
+    drifted_design_snow_psf,
+    roof_snow_drift,
+    truss_snow,
+)
+from typehaus.emit.draw.structural_words import member_words
+from typehaus.emit.draw.view_titles import roof_name
+from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
+from typehaus.wind import wind_basis
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from typehaus.checks.jurisdiction import JurisdictionProfile
+    from typehaus.checks.registry import Preferences
+
+#: What an unstated value prints as.
+NOT_STATED = "Not stated"
+#: IRC Table R301.2(1) columns nothing in the model or the profile carries.
+_UNREAD = "termite risk, flood hazard, air-freezing index and mean annual temperature"
+_GUARD_LB = 200.0
+
+
+def _site(model: ResolvedModel) -> Any:
+    return getattr(getattr(model.plan, "project", None), "site", None)
+
+
+def _value(value: float | None, words: str) -> str:
+    return NOT_STATED if value is None else words.format(value)
+
+
+def _temp_f(temperature: Any) -> float | None:
+    value = getattr(temperature, "fahrenheit", getattr(temperature, "f", None))
+    return None if value is None else round(float(value), 1)
+
+
+def _names(model: ResolvedModel, roofs: list[ResolvedRoof]) -> str:
+    words = [roof_name(model, r.tag).lower() for r in roofs]
+    return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
+
+
+def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | None,
+                          preferences: Preferences | None = None) -> ScheduleTable:
+    site = _site(model)
+    basis = wind_basis(site) if site is not None else None
+    bearing = site_soil_bearing_psf(model.plan, profile)
+    rows = [("Building code", ", ".join(
+        t for t in (getattr(profile, "edition", ""),
+                    (getattr(profile, "irc_base", "") or "").replace("+", "with")) if t)
+             or NOT_STATED),
+            *_snow_rows(model, site, preferences),
+            ("Wind", NOT_STATED if basis is None else
+             f"{basis.speed_mph:.0f} mph ultimate, 3-second gust; Exposure {basis.exposure}; Risk "
+             f"Category {basis.risk_category}; topographic factor 1.0"),
+            ("Seismic design category",
+             getattr(profile, "seismic_design_category", None) or NOT_STATED),
+            ("Frost depth", _value(getattr(profile, "frost_depth_in", None), '{:.0f}"')),
+            ("Soil bearing", NOT_STATED if bearing is None else
+             f"{bearing:,.0f} psf, {soil_bearing_basis(model.plan, profile)}"),
+            ("Soil class", _soil_class(model, profile)),
+            ("Outdoor design temperature",
+             f"Winter {_value(_temp_f(getattr(site, 'design_temp_heating', None)), '{:g} °F')}; "
+             f"summer {_value(_temp_f(getattr(site, 'design_temp_cooling', None)), '{:g} °F')}")]
+    if weathering := getattr(profile, "weathering", ""):
+        rows.append(("Concrete weathering", weathering))
+    if barrier := getattr(profile, "ice_barrier", ""):
+        rows.append(("Ice barrier under roofing", barrier))
+    return ScheduleTable("DESIGN CRITERIA, IRC TABLE R301.2(1)", ("ITEM", "DESIGN VALUE"),
+                         tuple(rows))
+
+
+def _soil_class(model: ResolvedModel, profile: JurisdictionProfile | None) -> str:
+    name = site_soil_class(model.plan, profile)
+    if not name:
+        return NOT_STATED
+    basis = site_soil_basis(model.plan, profile)
+    surveyed = basis is not None and basis.basis == "geotechnical"
+    return name if surveyed else f"{name}, assumed; no soils report"
+
+
+def _snow_rows(model: ResolvedModel, site: Any,
+               preferences: Preferences | None) -> list[tuple[str, str]]:
+    ground = getattr(site, "ground_snow_load_psf", None)
+    rows = [("Ground snow", _value(ground, "{:g} psf"))]
+    if ground is None:
+        return rows
+    by_ct: dict[float, list[ResolvedRoof]] = {}
+    for roof in sorted(model.roofs, key=lambda r: r.tag):
+        by_ct.setdefault(roof_snow_thermal_factor(model, roof), []).append(roof)
+    for c_t, roofs in sorted(by_ct.items()):
+        rows.append((f"Flat-roof snow, {_names(model, roofs)}",
+                     f"{flat_roof_snow_psf(float(ground), c_t):.0f} psf (exposure and importance "
+                     f"factors 1.0, thermal factor {c_t:.1f})"))
+    for roof in sorted(model.roofs, key=lambda r: r.tag):
+        if text := _drift_words(model, roof, preferences):
+            rows.append((f"Drifting snow, {roof_name(model, roof.tag).lower()}", text))
+    return rows
+
+
+def _drift_words(model: ResolvedModel, roof: ResolvedRoof, preferences: object) -> str | None:
+    from typehaus.resolve.step_drift import drift_on
+
+    drift = roof_snow_drift(model, roof, preferences)
+    trusses = " Snow on each truss is in the roof truss table." if truss_snow(
+        model, roof, preferences) else ""
+    if drift is not None and not drift.whole:
+        return f"The drift on the {roof_name(model, drift.source).lower()} runs on.{trusses}"
+    if drift is not None:
+        refs = getattr(model.plan.by_tag(roof.tag), "bearing_refs", ()) or ()
+        beams = [b for t in refs if (b := model.plan.by_tag(t)) is not None
+                 and b.element_kind == "Beam"]
+        size = f"{member_words(beams[0].size)} beams" if beams else "beams"
+        return (f"Against the taller wall beside it, ASCE 7-16 Section 7.7.{trusses} Its {size} "
+                f"and their posts: {drifted_design_snow_psf(preferences):.1f} psf, the average "
+                "over the roof. That average is not a truss load.")
+    if (step := drift_on(model, roof.tag)) is None:
+        return None
+    return (f"{step.peak_psf:.1f} psf at the taller wall, falling to zero {step.width_ft:.1f} ft "
+            f"out, added to flat-roof snow (ASCE 7-16 Section 7.7.1, {step.case}).{trusses}")
+
+
+def live_load_table(model: ResolvedModel) -> ScheduleTable:
+    """The uniform loads the framing tables and calculations were read at."""
+    from typehaus.checks.structural.stair_stringers import _DEAD_PSF, _LIVE_PSF
+    from typehaus.loads import (
+        DECK_DEAD_LOAD_PSF,
+        DECK_LIVE_LOAD_PSF,
+        FLOOR_DEAD_LOAD_PSF,
+        FLOOR_LIVE_LOAD_PSF,
+    )
+
+    rows = [("Floors, every room", f"{FLOOR_LIVE_LOAD_PSF:.0f} psf", _floor_dead(
+        model, FLOOR_DEAD_LOAD_PSF))]
+    if any(s.service == "deck" for s in model.plan.elements_of_kind("FloorSystem")):
+        rows.append(("Decks and balconies", f"{DECK_LIVE_LOAD_PSF:.0f} psf",
+                     f"{DECK_DEAD_LOAD_PSF:.0f} psf"))
+    if model.stairs:
+        rows.append(("Stairs", f"{_LIVE_PSF:.0f} psf", f"{_DEAD_PSF:.0f} psf"))
+    if model.plan.elements_of_kind("Railing"):
+        rows.append(("Guards and handrails", f"{_GUARD_LB:.0f} lb at any point on top", "—"))
+    return ScheduleTable("FLOOR, DECK AND STAIR LOADS, IRC TABLE R301.5",
+                         ("USE", "LIVE LOAD", "DEAD LOAD"), tuple(rows))
+
+
+def _floor_dead(model: ResolvedModel, usual: float) -> str:
+    ordered = sorted({o.dead_psf for s in model.plan.elements_of_kind("FloorSystem")
+                      if (o := getattr(s, "truss_order", None)) is not None
+                      and o.dead_psf != usual})
+    return f"{usual:.0f} psf" + (
+        f"; floor trusses {', '.join(f'{d:g}' for d in ordered)} psf" if ordered else "")
+
+
+def criteria_open_items(model: ResolvedModel, profile: JurisdictionProfile | None,
+                        ) -> list[OpenItem]:
+    site = _site(model)
+    items = []
+    lacking = [words for words, value in (
+        ("ground snow load", getattr(site, "ground_snow_load_psf", None)),
+        ("design wind", wind_basis(site) if site is not None else None),
+        ("frost depth", getattr(profile, "frost_depth_in", None)),
+        ("soil bearing value", site_soil_bearing_psf(model.plan, profile))) if value is None]
+    if lacking:
+        items.append(OpenItem(f"Not stated: {', '.join(lacking)}.", "Designer"))
+    items.append(OpenItem(f"IRC Table R301.2(1) also asks for {_UNREAD}. They are not stated in "
+                          "this set.", "Designer, with the building department"))
+    if model.roofs:
+        items.append(OpenItem(
+            "Unbalanced and sliding snow are not worked out in this set (ASCE 7-16 Sections 7.6 "
+            "and 7.9).", "Truss supplier for trusses, engineer for the rest"))
+    return items

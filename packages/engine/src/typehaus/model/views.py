@@ -52,7 +52,9 @@ class Slice(Element):
     title: str | None = None  # sheet name override (→ Permit-ready plan set Phase 6)
     condition_key: str | None = None  # authored DETAIL claims this condition, suppressing
     # its auto-scaffold (→ 11b transition details)
+    notes_key: str | None = None  # prints this condition's sheet notes without claiming it
     dimensions: tuple[SliceDimension, ...] = ()  # authored strings (detail sheets only)
+    trades: tuple[str, ...] = ()  # trades that build an authored DETAIL
 
 
 class Continuity(HausModel):

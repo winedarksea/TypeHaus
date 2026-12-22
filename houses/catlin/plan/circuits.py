@@ -104,7 +104,7 @@ CIRCUITS = (
             conductor_awg="14", egc_awg="14",
             gfci=True, breaker_lock_off=True, load_va=203,
             description="Radiant floor heat — main bath, sole heat source "
-                        "(FH-M-BATH2, 17.85 ft2, Schluter DHEHK12016)"),
+                        "(Schluter DHEHK12016, 17.85 sf)"),
     # 424.19(B)(1) disconnect: a breaker lock-off fixed in place (owner, 2026-11-14). Square D
     # QO1PAF's fit on the QO GFCI/AFCI breaker is for the electrician to confirm.
     # (The dining mat and its slot-31 circuit are retired: no slab left to embed it in, decision #112.)
@@ -115,7 +115,7 @@ CIRCUITS = (
             # electric space heating at 100%, so this comes straight off the service demand.
             gfci=True, breaker_lock_off=True, load_va=338,
             description="Radiant floor heat — NW bathroom, sole heat source "
-                        "(FH-S-BATH1, 26.815 ft2, Schluter DHEHK12027)"),
+                        "(Schluter DHEHK12027, 26.8 sf)"),
     # 1,500W at 120V=12.5A, continuous: 12.5x1.25=15.6A fits a 20A breaker's 16A but not
     # a 15A one's 12A — why these two are 20A where the mats are 15A.
     #
@@ -158,20 +158,16 @@ CIRCUITS = (
             # either kind lands in a box that already exists.
             # 2026-10-16: the surround moved 16" south (centre y=7'-4") onto the LVP; the
             # run lengthens nothing material and the circuit is unchanged.
-            description="Electric fireplace, living room east wall, in the brick "
-                        "surround between WIN-M-LIV-E1 and WIN-M-LIV-E2 (EQ-M-FIREPLACE). "
-                        "DEDICATED, #12 Cu (12/2 NM-B): NEC 422.10(A) puts the continuous "
-                        "load at 15.6 A and 210.23(B)(2) forbids sharing. Feeds BOTH the "
-                        "cavity J-box and ED-M-FIRE-RC, so a hardwire or a cord-and-plug "
-                        "appliance can be set in the pocket without a rewire"),
+            description="Electric fireplace, living room east wall, dedicated: 15.6 A continuous "
+                        "(NEC 422.10(A), 210.23(B)(2)). Feeds the cavity junction box and "
+                        "the receptacle, for a hardwired or a cord-and-plug unit"),
     # CKT-GAR-HEAT, CKT-LT-GARAGE and CKT-RC-GARAGE: plan/circuits_garage.py (2026-11-14).
     # RM-S-PLANT's fan heater (2026-11-12): 12.5 A does not belong on CKT-RC-SECOND.
     Circuit(tag="CKT-PLANT-HEAT", slot=41, panel_ref=_PANEL, breaker_amps=20, poles=1,
             conductor_awg="12", egc_awg="12",
             load_va=1500, afci=True,
-            description="Plant room 1500 W / 120 V fan heater (EQ-S-PLANT-HEATER), dedicated, "
-                        "on always-on ED-S-PLANT-HEAT-RC (WR GFCI); Home Assistant switches the "
-                        "heater through its plug-in Eve Energy (Matter)"),
+            description="Plant room 1500 W fan heater, dedicated, on a weather-resistant GFCI "
+                        "receptacle; switched by a plug-in smart outlet"),
 
     *BACKUP_CIRCUITS,
     *GARAGE_CIRCUITS,
@@ -222,10 +218,10 @@ CIRCUITS = (
     Circuit(uid="CKT024AAAA", tag="CKT-LT-MAIN", slot=38, panel_ref=_PANEL, breaker_amps=20, poles=1,
             conductor_awg="12", egc_awg="12",
             afci=True,
-            description="General lighting — main storey incl. kitchen and porch"),
+            description="General lighting — main floor, kitchen and porch"),
     Circuit(uid="CKT025AAAA", tag="CKT-LT-UPPER", slot=43, panel_ref=_PANEL, breaker_amps=15, poles=1,
             conductor_awg="14", egc_awg="14",
-            afci=True, description="General lighting — second + attic"),
+            afci=True, description="General lighting — second floor + attic"),
     # The basement's lighting off the backup tier: the T8 strips and gym fan (2026-10-31), then
     # (2026-11-02) the gym, stair, bath and Play-N cans, sconces and PSUs, the sauna PSU and the
     # under-stair closet light, and the stair-head can its 3-way shares; (2026-11-24) the
@@ -240,10 +236,10 @@ CIRCUITS = (
     # (plan/electrical.py, plan/mep.py). Bathroom receptacles are on CKT-BATH-RC below.
     Circuit(uid="CKT026AAAA", tag="CKT-RC-MAIN", slot=44, panel_ref=_PANEL, breaker_amps=20, poles=1,
             conductor_awg="12", egc_awg="12",
-            afci=True, load_va=1500, description="General receptacles — main storey"),
+            afci=True, load_va=1500, description="General receptacles — main floor"),
     Circuit(uid="CKT027AAAA", tag="CKT-RC-SECOND", slot=45, panel_ref=_PANEL, breaker_amps=20, poles=1,
             conductor_awg="12", egc_awg="12",
-            afci=True, load_va=1500, description="General receptacles — second storey"),
+            afci=True, load_va=1500, description="General receptacles — second floor"),
     Circuit(uid="CKT028AAAA", tag="CKT-RC-BSMT", slot=46, panel_ref=_PANEL, breaker_amps=20, poles=1,
             conductor_awg="12", egc_awg="12",
             gfci=True, afci=True, load_va=1500,
@@ -254,11 +250,11 @@ CIRCUITS = (
     # plugs into ED-B-ERV-RC on W-B-STR3B. Slot 2 alone: slot 4 is a spare now.
     Circuit(uid="CKT008AAAA", tag="CKT-ERV", slot=2, panel_ref=_PANEL, breaker_amps=15, poles=1,
             conductor_awg="14", egc_awg="14", gfci=True,
-            load_va=432, description="ERV, Broan B210E75RT, 120 V cord-and-plug (EQ-B-ERV)"),
+            load_va=432, description="ERV, Broan B210E75RT, cord-and-plug"),
     Circuit(uid="CKT029AAAA", tag="CKT-RC-ATTIC", slot=47, panel_ref=_PANEL, breaker_amps=15, poles=1,
             conductor_awg="14", egc_awg="14",
             afci=True, load_va=1000,
-            description="General receptacles — attic rooms + radon fan box, MN 1303.2402 subp. 6"),
+            description="General receptacles — attic rooms + radon fan box (MN 1303.2402 subp. 6)"),
     # ** EVERY BATHROOM VANITY RECEPTACLE, ONE CIRCUIT (owner, 2026-11-07). ** NEC
     # 210.11(C)(3): a 20 A circuit for bathroom receptacles feeding no other outlets
     # (210.23(B) Ex.), which may serve several bathrooms; `code.NEC_210_11_C3_bathroom_circuit`
@@ -302,7 +298,7 @@ CIRCUITS = (
     Circuit(tag="CKT-BATH2-TUB", slot=27, panel_ref=_PANEL, breaker_amps=15, poles=1,
             conductor_awg="14", egc_awg="14",
             gfci=True, load_va=65,
-            description="Bask heated surface — RM-M-BATH2 drop-in bath (FX-M-BATH2-TUB)"),
+            description="Heated bath surface — main bath tub (Kohler Bask)"),
     # ------------------------------------------------------------------------------------
     # THE TWO WASHLET CIRCUITS (2026-09-06)
     # ------------------------------------------------------------------------------------
@@ -338,10 +334,10 @@ CIRCUITS = (
     # seconds per use. Revisit if anything with a real duty cycle joins these circuits.
     Circuit(tag="CKT-WASHLET-BATH1", slot=25, panel_ref=_PANEL, breaker_amps=20, poles=1,
             conductor_awg="12", egc_awg="12", load_va=1271, continuous_va=0,
-            description="Bidet seat — RM-M-BATH1 water closet (FX-M-BATH1-WC, WASHLET S5)"),
+            description="Bidet seat — bath 1 water closet (Washlet S5)"),
     Circuit(tag="CKT-WASHLET-BATH2", slot=28, panel_ref=_PANEL, breaker_amps=20, poles=1,
             conductor_awg="12", egc_awg="12", load_va=1271, continuous_va=0,
-            description="Bidet seat — RM-M-BATH2 water closet (FX-M-BATH2-WC, WASHLET S5)"),
+            description="Bidet seat — bath 2 water closet (Washlet S5)"),
 )
 
 # --- Load management: NONE, and deliberately (2026-09-12) ------------------------------

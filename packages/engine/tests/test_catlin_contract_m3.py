@@ -699,10 +699,11 @@ def test_center_section_cuts_the_raked_attic_walls(catlin_model):
 def test_exterior_elevations_include_resolved_openings_and_roof_profiles(catlin_model):
     from typehaus.emit.draw.elevation import build_elevation
 
-    scene = build_elevation(catlin_model, "south")
-    tags = {getattr(node, "tag", None) for node in scene.nodes}
-    assert "RF-HOUSE" in tags
-    assert "WIN-M-BED-S1" in tags
+    def tags(facade):
+        return {getattr(node, "tag", None) for node in build_elevation(catlin_model, facade).nodes}
+
+    assert "WIN-M-BED-S1" in tags("south")
+    assert "RF-HOUSE" in tags("east")  # the gables show its rake trim
 
 
 def test_roof_plan_uses_resolved_plane_footprints_and_ridges(catlin_model):

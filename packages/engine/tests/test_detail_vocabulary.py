@@ -525,11 +525,10 @@ def test_french_drain_draws_its_configured_size():
 # --- sauna --------------------------------------------------------------------
 
 def test_sauna_room_vocabulary_is_polyline_geometry(catlin_model):
-    """Placed benches, floor slope and finished ceiling draw as real geometry."""
+    """Placed benches and finished ceiling draw as real geometry."""
     scene = _authored_scene(catlin_model, "SL-D-SAUNA")
     tags = _component_tags(scene)
-    assert {"sauna-bench", "sauna-floor-slope", "sauna-drop-ceiling",
-            "sauna-baseboard"} <= tags
+    assert {"sauna-bench", "sauna-drop-ceiling", "sauna-baseboard"} <= tags
     for node in scene.nodes:
         if str(getattr(node, "tag", "")).startswith("detail-component:sauna"):
             assert isinstance(node, (Polyline, Hatch))
@@ -544,14 +543,14 @@ def test_sauna_heater_body_is_an_open_dashed_outline(catlin_model):
     assert tuple(heater.points) not in boundaries
 
 
-def test_sauna_floor_falls_to_its_drain(catlin_model):
-    """The screed wedge is high away from the drain — the fall is what the drawing is for."""
+def test_sauna_floor_is_the_dish_the_model_pours(catlin_model):
+    """The floor falls to its modelled drain; no stock wedge is drawn over it."""
     scene = _authored_scene(catlin_model, "SL-D-SAUNA")
-    wedge = _component_nodes(scene, "sauna-floor-slope")[0]
-    drain = _component_nodes(scene, "sauna-floor-drain")[0]
-    thick_end_u = min(u for u, _z in wedge.points)
-    drain_u = max(u for u, _z in drain.points)
-    assert thick_end_u < drain_u, "the screed must be thickest away from the drain"
+    dish = next(s for s in catlin_model.solids if s.dish is not None
+                and s.dish.slab_tag == "SL-B-FLOOR" and s.tag.endswith("dish-0"))
+    assert any(getattr(n, "uid", None) == dish.uid for n in scene.nodes)
+    assert not _component_nodes(scene, "sauna-floor-slope")
+    assert not _component_nodes(scene, "sauna-floor-drain")
 
 
 # --- opening-perimeter details ------------------------------------------------

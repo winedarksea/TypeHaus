@@ -267,7 +267,7 @@ def wall_layer_areas(model: ResolvedModel):
                 # noise must not split one board into a BOM line per piece.
                 yield (wall, layer, (scope, function.value, layer.material_ref,
                                      round(layer.thickness_m, 9)), covered)
-        # The same layers carried up over a truss (#183): once each, on the wall's own row.
+        # The same layers carried up over a truss (#184): once each, on the wall's own row.
         for ext in skin_of(model, wall):
             layer = host_layer(wall, ext)
             if layer is not None and LayerFunction(ext.function) in _BILLABLE:

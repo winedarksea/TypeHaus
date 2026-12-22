@@ -56,23 +56,19 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
-from shapely.geometry import Polygon, box
+from shapely.geometry import MultiLineString, Polygon, box
 from shapely.geometry.base import BaseGeometry
+from shapely.ops import linemerge
 from shapely.prepared import prep
 
-from typehaus.emit.draw.elevation_roof_edge import roof_edge_parts
 from typehaus.resolve import overlay
 from typehaus.resolve.geometry_ir import (
-    ElementGeometry,
     GBox,
     GMesh,
     GPrism,
     GSolid,
     GSweep,
 )
-from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.roof_planes import is_cut
-from typehaus.resolve.solid_categories import SOLID_CATEGORIES
 
 Vec3 = tuple[float, float, float]
 UZ = tuple[float, float]
@@ -92,6 +88,9 @@ _MIN_VISIBLE_AREA_M2 = 3e-4
 #: one wherever two coplanar faces meet) and each one is a DXF vertex nobody asked for. 0.1 mm
 #: is two orders of magnitude below the thinnest thing this drawing shows.
 _SIMPLIFY_M = 1e-4
+
+#: How near its visible region an outline still counts as showing.
+_EDGE_M = 1e-3
 
 
 @dataclass(frozen=True)
@@ -248,6 +247,8 @@ class Candidate:
     z0: float = float("inf")
     u1: float = float("-inf")
     z1: float = float("-inf")
+    #: What stands on it and in front of it, though its own near edge is nearer the eye.
+    cleared: BaseGeometry | None = None
 
     def absorb(self, solid: GSolid, view: ElevationView) -> None:
         self.solids.append(solid)
@@ -263,7 +264,8 @@ class Candidate:
         return box(self.u0, self.z0, self.u1, self.z1)
 
     def silhouette(self, view: ElevationView) -> BaseGeometry:
-        return project_solids(tuple(self.solids), view)
+        whole = project_solids(tuple(self.solids), view)
+        return whole if self.cleared is None else overlay.difference(whole, self.cleared)
 
 
 @dataclass(frozen=True)
@@ -272,6 +274,16 @@ class VisiblePiece:
 
     candidate: Candidate
     geometry: BaseGeometry
+    silhouette: BaseGeometry
+
+    def edges(self) -> BaseGeometry:
+        """Its own outline where it shows. The edge of what hides it belongs to that, not to it:
+        a door behind a guard is not outlined at every picket."""
+        outline = self.silhouette.simplify(_SIMPLIFY_M, preserve_topology=True).boundary
+        seen = overlay.intersection(outline, self.geometry.buffer(_EDGE_M))
+        lines = [part for part in getattr(seen, "geoms", (seen,))
+                 if part.geom_type == "LineString" and part.length > 4.0 * _EDGE_M]
+        return linemerge(lines) if lines else MultiLineString()
 
 
 def occlude(candidates: list[Candidate], view: ElevationView) -> list[VisiblePiece]:
@@ -297,7 +309,7 @@ def occlude(candidates: list[Candidate], view: ElevationView) -> list[VisiblePie
         visible = silhouette if covered is None else overlay.difference(silhouette, covered)
         visible = _drop_slivers(visible)
         if not visible.is_empty:
-            out.append(VisiblePiece(candidate=candidate, geometry=visible))
+            out.append(VisiblePiece(candidate, visible, silhouette))
         covered = silhouette if covered is None else overlay.union_all([covered, silhouette])
         prepared = None
     return out
@@ -331,170 +343,3 @@ def split_at_grade(geometry: BaseGeometry,
         return Polygon(), geometry
     span = box(minimum_u - 1.0, grade_z, maximum_u + 1.0, maximum_z + 1.0)
     return overlay.intersection(geometry, span), overlay.difference(geometry, span)
-
-
-def rings_of(geometry: BaseGeometry) -> list[tuple[UZ, ...]]:
-    """Every closed ring of a (multi)polygon, exterior and interior alike, in metres."""
-    out: list[tuple[UZ, ...]] = []
-    for part in getattr(geometry, "geoms", (geometry,)):
-        exterior = getattr(part, "exterior", None)
-        if exterior is None:
-            continue
-        out.append(tuple(exterior.coords)[:-1])
-        out.extend(tuple(ring.coords)[:-1] for ring in part.interiors)
-    return [ring for ring in out if len(ring) >= 3]
-
-
-# --- what an exterior elevation can see --------------------------------------------------
-#: IR element kind -> drawing family (the registry's ``elevation_family``). A kind absent
-#: from this table is not drawn, and every
-#: absence is a decision: framing (7,469 solids in the reference house) is behind cladding,
-#: decking or a ceiling everywhere it exists; plumbing, HVAC, conduit, drain tile and pipe
-#: sleeves are buried or interior; ``ceiling`` and ``earth`` are the insides of surfaces this
-#: view looks at from outside. Seam clamps and panel straps are excluded for a different
-#: reason — they are real and they are visible, but at 1/4"=1'-0" a 3" clip is a dot, and
-#: eighty-two dots along an eave read as dirt on the sheet rather than as hardware.
-_KIND_FAMILY = {row.name: row.elevation_family for row in SOLID_CATEGORIES.values()
-                if row.elevation_family is not None}
-
-#: An opening's own parts split three ways: the glass reads as glass, and everything else —
-#: frame, mullion, stile, track, leaf, exterior casing — reads as the product's linework,
-#: which is a door's line for a door and a sash's for a window.
-_GLASS_PART_KEYS = frozenset({"glass"})
-
-
-#: Depth bucket a drawing group is keyed on, in addition to its owner and family. A *run* —
-#: a radon vent, a drain, a raceway — reaches the IR as dozens of small elements sharing one
-#: parent uid, and grouping the whole run by uid alone sorts every piece of it at the depth of
-#: whichever piece is nearest the eye. The radon riser's roof terminal stands proud of the
-#: north wall, so the whole run, three storeys of it inside the house, was drawn in front of
-#: the facade. Bucketing by depth splits the run back into the planes it actually occupies;
-#: 12" is coarse enough that a railing's posts and infill panels stay one railing.
-_DEPTH_BUCKET_M = 0.3048
-
-
-def _base_uid(uid: str) -> str:
-    """The owning element's uid: accessory geometry suffixes it (``…-00-back``, ``…::skin``)."""
-    return uid.split("::skin", 1)[0].split("-", 1)[0]
-
-
-def _element_near_depth(element: ElementGeometry, view: ElevationView) -> float:
-    """The depth of the point of one IR element closest to the eye."""
-    depths = [view.depth_of(x, y)
-              for part in element.parts for solid in part.solids
-              for x, y, _z in solid_vertices(solid)]
-    return min(depths) if depths else float("inf")
-
-
-def collect_candidates(model: ResolvedModel, view: ElevationView) -> list[Candidate]:
-    """Group the geometry IR into the objects one elevation draws, with their depths.
-
-    Grouping is per *element*, not per part: a wall's fourteen layers are one wall outline
-    and a railing's two hundred balusters are one railing. That is both what a drawing wants
-    and what makes the occlusion pass affordable — 600-odd candidates instead of 11,709
-    solids, each culled or projected exactly once.
-    """
-    geometry = model.geometry
-    if geometry is None or not geometry.elements:
-        raise ValueError(
-            "build_elevation needs the resolved geometry IR; this model was resolved "
-            "without it (resolve_preview skips the geometry stage)")
-    tags = _tag_index(model)
-    doors = {opening.uid for opening in model.openings if opening.is_door}
-    # A cut roof's pieces sort one by one: its eave stands in front of a dormer's wall and
-    # its slope behind it (resolve/geometry_roofs._cut_band).
-    cut_roofs = {roof.uid for roof in model.roofs if is_cut(roof)}
-    candidates: dict[tuple[str, str, int], Candidate] = {}
-    # (candidate key) -> the depth of the nearest *part* seen so far. A candidate's
-    # ``material_ref`` is the material of whichever part stands closest to the eye, which is
-    # exactly the definition of "the outermost visible layer" the cladding texture wants.
-    outermost: dict[tuple[str, str, int], float] = {}
-    roof_framing = {f"{roof.uid}::framing" for roof in model.roofs}
-    for element in geometry.elements:
-        if element.uid in roof_framing:
-            _add_roof_edge(candidates, element, view)
-            continue
-        if element.kind not in _KIND_FAMILY and element.kind != "opening":
-            continue
-        near = _element_near_depth(element, view)
-        if near == float("inf"):
-            continue  # an element with parts but no solids (a preview stub)
-        base = _base_uid(element.uid)
-        if element.kind == "wall_skin":  # one outline with its wall: no seam at the plate
-            near = _element_near_depth(geometry.by_uid(base), view)
-        bucket = round(near / _DEPTH_BUCKET_M)
-        for part in element.parts:
-            family = _family_of(element.kind, part.key, base in doors)
-            if family is None:
-                continue
-            if element.uid in cut_roofs:
-                _absorb_pieces(candidates, outermost, element, part, family, base, tags, view)
-                continue
-            key = (base, family, bucket)
-            candidate = candidates.get(key)
-            if candidate is None:
-                candidate = Candidate(key=key, uid=base, tag=tags.get(base, base),
-                                      kind=element.kind, family=family, material_ref=None)
-                candidates[key] = candidate
-            part_depth = float("inf")
-            top = float("-inf")
-            for solid in part.solids:
-                candidate.absorb(solid, view)
-                vertices = solid_vertices(solid)
-                part_depth = min(part_depth, min(view.depth_of(x, y) for x, y, _z in vertices))
-                top = max(top, max(z for _x, _y, z in vertices))
-            if element.kind == "roof":
-                # A roof's outermost layer is its top one: by nearest vertex the deck, which
-                # runs past the roofing at the eave, was called out as the skin (D2-104).
-                part_depth = -top
-            if part_depth < outermost.get(key, float("inf")):
-                outermost[key] = part_depth
-                candidate.material_ref = (part.catalog.material_ref
-                                          if part.catalog is not None else None)
-    return [candidate for candidate in candidates.values() if candidate.solids]
-
-
-def _add_roof_edge(candidates, element, view) -> None:
-    for index, (part, kind, family) in enumerate(roof_edge_parts(element)):
-        candidate = Candidate(key=(f"{element.uid}/{index}", family, 0), uid=part.member_uid,
-                              tag=part.catalog.name, kind=kind, family=family,
-                              material_ref=part.catalog.material_ref)
-        candidates[candidate.key] = candidate
-        for solid in part.solids:
-            candidate.absorb(solid, view)
-
-
-def _absorb_pieces(candidates, outermost, element, part, family, base, tags, view) -> None:
-    for solid in part.solids:
-        vertices = solid_vertices(solid)
-        bucket = round(min(view.depth_of(x, y) for x, y, _z in vertices) / _DEPTH_BUCKET_M)
-        key = (base, family, bucket)
-        candidate = candidates.get(key)
-        if candidate is None:
-            candidate = Candidate(key=key, uid=base, tag=tags.get(base, base),
-                                  kind=element.kind, family=family, material_ref=None)
-            candidates[key] = candidate
-        candidate.absorb(solid, view)
-        depth = -max(z for _x, _y, z in vertices)
-        if depth < outermost.get(key, float("inf")):
-            outermost[key] = depth
-            candidate.material_ref = (part.catalog.material_ref
-                                      if part.catalog is not None else None)
-
-
-def _family_of(kind: str, part_key: str, is_door: bool) -> str | None:
-    if kind == "opening":
-        if part_key in _GLASS_PART_KEYS:
-            return "glaz"
-        return "door" if is_door else "sash"
-    return _KIND_FAMILY.get(kind)
-
-
-def _tag_index(model: ResolvedModel) -> dict[str, str]:
-    """uid -> authored tag, over every resolved record that owns IR geometry."""
-    index: dict[str, str] = {}
-    for group in (model.walls, model.openings, model.solids, model.roofs, model.floors,
-                  model.soffits, model.canvas_objects):
-        for record in group:
-            index[record.uid] = record.tag
-    return index

@@ -62,7 +62,7 @@ _IN_PLANE_FRACTION = 0.9
 
 _GLYPH_WEIGHT = 0.18
 _SASH_LAYER = "A-GLAZ-SASH"
-_DOOR_LAYER = "A-DOOR"
+_DOOR_LAYER = "A-DOOR-ELEV"
 
 
 @dataclass(frozen=True)

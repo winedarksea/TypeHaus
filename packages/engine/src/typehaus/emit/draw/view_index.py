@@ -61,7 +61,7 @@ class UnknownViewError(LookupError):
 class ViewRef:
     bubble: str
     sheet: str
-    alone: bool = True  #: the sheet's only view, so its number is reference enough
+    alone: bool = True  #: the sheet's only drawing, or a table, so its number is reference enough
 
     def __str__(self) -> str:
         return self.sheet if self.alone else f"{self.bubble}/{self.sheet}"

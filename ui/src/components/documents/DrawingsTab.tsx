@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../../state/store";
 import { Icon } from "../../icons/Icon";
 import { nextSheet, prevSheet, resolveSheet } from "../../model/sheets";
-import type { EngineClient, RenderImage, SheetEntry, SheetManifest } from "../../engine/EngineClient";
+import type { EngineClient, RenderImage, SheetEntry, SheetManifest, TradePacket } from "../../engine/EngineClient";
 import { DownloadImagesMenu } from "./DownloadImagesMenu";
 import { PdfPage } from "./PdfPage";
 import { SheetIndex } from "./SheetIndex";
 import { SheetPickerDialog, SheetPickerPanel } from "./SheetPicker";
 import { SheetProvenanceLine, SheetResolutionNotice } from "./SheetStatus";
 import { readRecentSheets, rememberSheet } from "./recentSheets";
+import { TradePacketsMenu } from "./TradePacketsMenu";
 import { useIsPhone } from "./useIsPhone";
 import { fieldPdf, fieldSheets } from "../../state/fieldCache";
 import { houseIdentity } from "../../state/siteCache";
@@ -87,6 +88,7 @@ export function DrawingsTab() {
   // The PDF failing is not the manifest failing: the index still works, so only the page says so.
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [renders, setRenders] = useState<RenderImage[]>([]);
+  const [packets, setPackets] = useState<TradePacket[] | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -97,6 +99,8 @@ export function DrawingsTab() {
     setBlob(null);
     // Independent of the set: a missing render is no reason to hide the drawings.
     client.getRenders().then((found) => { if (live) setRenders(found); }, () => {});
+    setPackets(null);
+    client.getPackets().then((found) => { if (live) setPackets(found); }, () => {});
     void (async () => {
       let found: Awaited<ReturnType<typeof loadManifest>>;
       try {
@@ -165,6 +169,7 @@ export function DrawingsTab() {
           while the permit checklist has a failure or an unknown — which is the point: a set
           that does not pass should not exist.
         </p>
+        <TradePacketsMenu packets={packets} liveHash={liveHash} />
       </div>
     );
   }
@@ -208,6 +213,7 @@ export function DrawingsTab() {
           {active ? `page ${active.page} of ${sheets.length}` : "—"}
         </span>
         <span className="spacer" style={{ flex: 1 }} />
+        <TradePacketsMenu packets={packets} liveHash={liveHash} />
         <DownloadImagesMenu renders={renders} />
         <OpenPdfButton blob={blob} name={manifest.pdf} />
       </div>

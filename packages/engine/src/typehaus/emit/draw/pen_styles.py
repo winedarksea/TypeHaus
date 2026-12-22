@@ -127,11 +127,18 @@ _LAYER_STYLE = {
     # how far away a thing is, and the only vocabulary a writer has for that is the
     # layer: the facade plane keeps A-WALL's weight, anything on a receding plane
     # goes lighter and greyer, and below-grade keeps the existing A-WALL-BELW.
-    "A-WALL-BEYD": ("#8a8a8a", 0.5),
+    "A-WALL-BEYD": ("#707070", 0.5),
+    "A-DOOR-ELEV": ("#1a1a1a", 0.7),
+    "A-FNDN-ELEV": ("#606060", 0.7),   # foundation hidden below grade
     # Roof edge trim in ELEVATION — drip edge, box gutter, downspout, corner trim.
     # Not A-DETL-TRMT: that is the detail-card treatment layer, drawn at 3/4"=1'-0"
     # where a 1/2" leg is visible. Here the whole chain is one line on the eave.
     "A-ROOF-TRIM": ("#2d3b46", 0.7),
+    "A-ROOF-DRAN": ("#333333", 0.6),
+    "A-ROOF-SNOW": ("#333333", 0.6),
+    "A-ROOF-SOLR": ("#333333", 0.6),
+    "A-ROOF-VENT": ("#333333", 0.6),
+    "A-ANNO-CLEAR": ("#333333", 0.6),
     # Sash frame, muntins and the dashed operation triangle, lighter than the
     # A-GLAZ opening outline they sit inside.
     "A-GLAZ-SASH": ("#5a8098", 0.4),

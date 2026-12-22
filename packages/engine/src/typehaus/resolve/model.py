@@ -1868,7 +1868,7 @@ class ResolvedModel:
     wall_ends: list[ResolvedWallEnd] = field(default_factory=list)
     # Structural sheathing laid sheet by sheet (#146, ``resolve/sheet_layout.py``).
     sheet_layouts: list[ResolvedSheetLayout] = field(default_factory=list)
-    # Wall skin above the plate (#183, ``resolve/roof_edge.py``) and its own sheets, kept out
+    # Wall skin above the plate (#184, ``resolve/roof_edge.py``) and its own sheets, kept out
     # of ``sheet_layouts`` so bracing never reads a panel over a truss. Read via ``skin_of``.
     wall_skin_extensions: list[WallSkinExtension] = field(default_factory=list)
     skin_sheet_layouts: list[ResolvedSheetLayout] = field(default_factory=list)

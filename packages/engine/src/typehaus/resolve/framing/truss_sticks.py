@@ -15,7 +15,7 @@ from typehaus.quantities import M_PER_IN
 _DEFAULT_CHORD_M = 3.5 * M_PER_IN
 _FINK_PANEL_FRACTION = 1 / 3
 _TOP_CHORD_PANEL_FRACTION = 1 / 4
-#: The order states it (S-001 truss criteria): it backs the gable's sheet joints (#183).
+#: The order states it (S-001 truss criteria): it backs the gable's sheet joints (#184).
 GABLE_STUD_SPACING_M = 16 * M_PER_IN
 _MIN_GABLE_STUD_M = 1.5 * M_PER_IN
 

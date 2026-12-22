@@ -259,15 +259,15 @@ def backup_component_rows(model: ResolvedModel) -> list[dict[str, object]]:
         rows.append({
             "component": "SunSpec rapid-shutdown receiver (module level)",
             "count": rsd,
-            "basis": f"{rsd} modules carrying rsd=True ({NEC.RAPID_SHUTDOWN}; inverter is the "
+            "basis": f"{rsd} modules with a receiver ({NEC.RAPID_SHUTDOWN}; inverter is the "
                      "transmitter)",
         })
 
     rows.extend([
         {"component": "24V DIN-rail power supply", "count": 1,
-         "basis": "one 24V bus for LED backup lighting + PoE (notes lines 13-15)"},
+         "basis": "one 24V bus for LED backup lighting + PoE"},
         {"component": "DIN-rail 24V UPS module", "count": 1,
-         "basis": "backup light/network ride-through (notes line 14)"},
+         "basis": "backup light/network ride-through"},
     ])
     return rows
 

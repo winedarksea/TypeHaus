@@ -18,7 +18,7 @@ source:
 
 ### General
 - Roof: 11-7/8" TJI 230 at 24" o.c., parallel to the gable. 6:12, zero overhang.
-- Bay: 5" ccSPF on deck, R-30C batt. Foam is the air and vapour barrier.
+- Bay: 5" ccSPF on deck, R-30C batt. Foam is the air and vapor barrier.
 - Deck: 19/32" CDX, 40/20, oversailing the gable to the girt face.
 - Butyl membrane 240 F, full field to the deck edge. 24 ga Image II, nail flange.
 - Wall: 2x6, 1/2" ply, 4" ccSPF, 1/2" gap, KDAT girts, 3/4" BBD75. No WRB.
@@ -32,8 +32,8 @@ source:
 - [K6] Wall foam tight to the deck underside: closed-cell fill. No high-expansion foam.
 
 ### Spec 07 61 00
-- No gutter and no strip-in at a rake: the field membrane runs to the deck edge.
-- Build order: deck, membrane, eave, rake, pan. The rake laps the eave, never under it.
+- House rake: no gutter and no strip-in. The field membrane runs to the deck edge.
+- House rake, build order: deck, membrane, eave trim, rake trim, roof pan. The rake trim laps over the eave trim, never under it.
 
 # Notes
 

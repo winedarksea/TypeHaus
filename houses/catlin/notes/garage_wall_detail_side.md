@@ -20,28 +20,28 @@ source:
 - Slab: 3-1/2", 5,000 psi exposed mix, sloped to the door.
 - Wood wall: 2x6 at 24" o.c., 7/16" taped ZIP (WRB), 2" ccSPF per bay.
 - Cladding: 7/8" corrugated 24 ga PVDF steel, house white, screwed at the crowns.
-- Stem band: PVDF aluminium sheet, 0.040" min, 2" below grade to the stem top.
+- Stem band: PVDF aluminum sheet, 0.040" min, 2" below grade to the stem top.
 - Interior: 5/8" drywall on the wall, 5/8" exterior gypsum on the stem.
 - Roof: trusses at 24" o.c., 19/32" Str. I ply, membrane, standing seam.
 
 ### Keyed
 - [K1 @ host#layer:coil-gap:out:top] Stem band on a 1/4" vented standoff into the ICF webs. Hem each edge.
 - [K2 @ host#layer:cladding:out:head] Closures: vented inside at base, solid outside at head and rake.
-- [K3 @ host#layer:sheathing:out:bottom] Base Z: aluminium, drip edge; ZIP tape lapped 2" over its upstand.
-- [K4] Isolate steel panel from aluminium band: EPDM between, no metal contact.
+- [K3 @ host#layer:sheathing:out:bottom] Base Z: aluminum, drip edge; ZIP tape lapped 2" over its upstand.
+- [K4] Isolate steel panel from aluminum band: EPDM between, no metal contact.
 - [K5 @ host#layer:gwb-int:in:bottom] Curb cap: up-turned PVC flashing behind drywall, sloped in, drip inboard.
 - [K6] Sill: 2x8 PT, flush outside, on gasket and capillary break. Bolts: see S-100.
 - [K7] Overhead door header: 2-ply 14" LVL on packs sized from the 16'-0" opening.
-- [K8] Joint to SL-DW-DRIVE: 1" 40 psi XPS, 1/2" traffic-rated polyurethane sealant.
+- [K8] Driveway joint: 1" 40 psi XPS, 1/2" traffic-rated polyurethane sealant.
 
 ### Spec 07 25 00
-- WRB: 7/16" ZIP System 4x9 (ESR-1474), every seam ZIP tape or liquid flash, up both gables to the truss top chords.
-- Carry the WRB over the eave heel; lap tape over every flashing leg (WRB over flashing).
-- Alt.: GP ForceField 7/16" (APA PR-N136), ForceField Seam Tape, Seam Tape Plus at ROs, taped at 20°F or above.
-- Never mix one system's tape on the other's panel.
+- Garage walls: 7/16" ZIP System 4x9 panels (ESR-1474) are the weather barrier. Tape or liquid-flash every seam, up both gables to the truss top chords.
+- Carry the weather barrier over the eave heel, and lap it over every flashing leg with tape.
+- Equal: GP ForceField 7/16" (APA PR-N136) with ForceField Seam Tape, and Seam Tape Plus at rough openings. Tape at 20°F or above.
+- Never use one system's tape on the other's panel.
 
 ### Spec 07 27 00
-- Seal the top plate to the sheathing and the drywall, continuous.
+- Garage: seal the top plate to the sheathing and the drywall, continuous.
 
 ### Spec 03 11 00
 - Install ICF forms conforming to ASTM E2634, per the manufacturer's instructions.
@@ -54,10 +54,7 @@ source:
 
 ### Spec 07 42 13
 - Keep aluminium off concrete and fresh mortar: alkali strips the oxide film.
-- Rip stem-band metal from 48" x 120" architectural sheet, two 24" bands per sheet.
-
-### Spec 07 84 00
-- Seal for a 1-hour rating per IBC Table 722.6.2(1) and 722.6.2(2), or use a listed 1-hour wall. Seal penetrations with ASTM E814 sealant.
+- Garage stem band: rip the metal from 48" x 120" architectural sheet, two 24" bands per sheet.
 
 # Notes
 

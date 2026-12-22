@@ -6,6 +6,7 @@ cut away when the canvas is finished, so nothing prints through lettering.
 
 from __future__ import annotations
 
+import logging
 import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -28,6 +29,7 @@ NOTE = (LABEL, 9.0, 9.0)
 Style = tuple[TextRole, float, float]
 
 HARD = 1000.0
+_LOG = logging.getLogger(__name__)
 _PITCH = 1.22 / 72.0   #: line pitch, inches a point
 _CLEAR_IN = 0.03       #: air kept round lettering
 
@@ -42,10 +44,11 @@ class Ink:
 
 
 class Canvas:
-    def __init__(self, scale: float, window: Box | None = None) -> None:
+    def __init__(self, scale: float, window: Box | None = None, clip=None) -> None:
+        """``clip`` is an exact outline inside ``window``, for a plan cut out at its walls."""
         self.scale, self.per = scale, 12.0 / scale
         self.window = window
-        self._clip = box(*window) if window else None
+        self.clip = clip if clip is not None else box(*window) if window else None
         self.nodes: list[IRNode] = []
         self.ink: list[Ink] = []
         self._texts: list[Text] = []
@@ -53,10 +56,12 @@ class Canvas:
         self._things: list = []
         self._weights: list[float] = []
         self._tree: STRtree | None = None
+        self.name = ""                  #: the drawing, for a warning
+        self.lost: list[str] = []       #: labels no paper was found for
 
     # ---------------------------------------------------------------- drawing
     def holds(self, at: Pt) -> bool:
-        return self._clip is None or self._clip.intersects(Point(at))
+        return self.clip is None or self.clip.intersects(Point(at))
 
     def line(self, points: Sequence[Pt], layer: str, weight: float = LIGHT, *,
              closed: bool = False, linetype: str = "CONTINUOUS", soft: float = 0.0,
@@ -66,16 +71,16 @@ class Canvas:
         if len(ring) < 2:
             return
         shape = LineString(ring)
-        if self._clip is not None and not anywhere:
-            shape = shape.intersection(self._clip)
+        if self.clip is not None and not anywhere:
+            shape = shape.intersection(self.clip)
         for part in _lines(shape):
             self.ink.append(Ink(part, layer, weight, linetype, fixed))
             if soft:
                 self.keep_clear(part, soft)
 
     def fill(self, shape, color: str, pattern: str = "SOLID") -> None:
-        if self._clip is not None:
-            shape = shape.intersection(self._clip)
+        if self.clip is not None:
+            shape = shape.intersection(self.clip)
         for part in polygons(shape):
             for piece in _without_holes(part):
                 self.nodes.append(Hatch(boundary=tuple(piece.exterior.coords[:-1]),
@@ -131,6 +136,14 @@ class Canvas:
                 total += weight * self._things[index].intersection(shape).length / self.per
         return total
 
+    def crosses(self, a: Pt, b: Pt) -> int:
+        """How many small hard things, marks and lettering, a line would run through."""
+        if self._tree is None:
+            self._tree = STRtree(self._things)
+        line, small = LineString([a, b]), (0.6 * self.per) ** 2
+        return sum(self._weights[i] >= HARD and 0.0 < self._things[i].area < small
+                   for i in self._tree.query(line, predicate="intersects"))
+
     def best(self, size: tuple[float, float], spots: Iterable[tuple[Pt, float]],
              ) -> tuple[Pt, float] | None:
         """The cheapest centre for a ``size`` block of ``(centre, own cost)`` spots."""
@@ -157,6 +170,8 @@ class Canvas:
 
     def finished(self) -> list[IRNode]:
         """Fills, then linework cut round every label, then lettering."""
+        for text in dict.fromkeys(self.lost):
+            _LOG.warning("%s: no clear paper for %r", self.name or "plan", text)
         out = list(self.nodes)
         tree = STRtree(self._masks) if self._masks else None
         for ink in self.ink:

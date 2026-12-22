@@ -3,35 +3,103 @@ sheets, and the set's reference index bound round each one."""
 
 from __future__ import annotations
 
+import logging
 from dataclasses import replace
 from functools import partial
 from typing import Any
 
 from typehaus.emit.draw.detail_sheet import write_detail_sheet
+from typehaus.emit.draw.schedule_block import ScheduleBlock
 from typehaus.emit.draw.schedule_plan_sheet import (
     SchedulePlan,
     companion_pages,
     joined,
+    shared_blocks,
     write_companion,
 )
-from typehaus.emit.draw.schedules.paged_tables import continuation_number
-from typehaus.emit.draw.sheet_spec import SheetSpec
+from typehaus.emit.draw.schedules.paged_tables import (
+    Piece,
+    continuation_number,
+    draw_continues,
+    draw_pieces,
+    page_count,
+    write_tables,
+)
+from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
+from typehaus.emit.draw.table_page import schedule_sheet
 from typehaus.emit.draw.view_index import ViewIndex, set_view_index
-from typehaus.emit.draw.view_sheet import write_view_sheet
+from typehaus.emit.draw.view_sheet import (
+    flowed_tables,
+    schedules_fit,
+    write_view_sheet,
+)
 from typehaus.resolve.model import ResolvedModel
+
+_LOG = logging.getLogger(__name__)
 
 
 def paged(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> list[SheetSpec]:
     """``spec`` with the function that writes it, one ``SheetSpec`` per page."""
     if spec.page is write_detail_sheet:
         return [replace(spec, page=partial(write_detail_sheet, views=spec.views))]
-    if spec.page is None:
-        return _drawn(spec, model, paper)
-    if spec.pages is None:
-        return [spec]
-    return [replace(spec, number=continuation_number(spec.number, page), pages=None,
-                    title=spec.title if page == 0 else f"{spec.title} (cont.)",
-                    page=partial(spec.page, page=page)) for page in range(spec.pages())]
+    drawings = tuple(view for view in spec.views if view.scene is not None)
+    if spec.page is None and drawings:
+        return (_drawn(spec, model, paper) if len(drawings) == len(spec.views)
+                else _with_tables(spec, drawings, model, paper))
+    if any(view.blocks is None for view in spec.views):
+        return [spec] if spec.pages is None else _pages(spec, spec.page, spec.pages())
+    level = all(view.level for view in spec.views)
+    count = page_count(_tables(spec, model), paper, level=level)
+    if len(spec.views) > 1:
+        _runs_on(spec, count)
+    return _pages(spec, spec.page or partial(_write_tables, views=spec.views, level=level), count)
+
+
+def _pages(spec: SheetSpec, page: Any, count: int) -> list[SheetSpec]:
+    return [replace(spec, number=continuation_number(spec.number, at), pages=None,
+                    title=spec.title if at == 0 else f"{spec.title} (cont.)",
+                    page=partial(page, page=at)) for at in range(count)]
+
+
+def _tables(spec: SheetSpec, model: ResolvedModel) -> list[ScheduleBlock]:
+    return [block for view in spec.views if view.blocks is not None for block in view.blocks(model)]
+
+
+def _runs_on(spec: SheetSpec, count: int) -> None:
+    if count > 1:
+        _LOG.warning("%s %s: its views take %d sheets; it runs on to %s", spec.number, spec.title,
+                     count, continuation_number(spec.number, count - 1))
+
+
+def _write_tables(pdf, model: ResolvedModel, number: str, name: str, *,
+                  views: tuple[SheetView, ...], level: bool, page: int = 0) -> None:
+    """The tables of several views, one flow."""
+    write_tables(pdf, model, number, name,
+                 [block for view in views if view.blocks for block in view.blocks(model)],
+                 page, level=level)
+
+
+def _with_tables(spec: SheetSpec, drawings: tuple[SheetView, ...], model: ResolvedModel,
+                 paper: tuple[float, float]) -> list[SheetSpec]:
+    """Drawings and tables on one sheet; tables past its foot run on to ``S-602.1``."""
+    plans = tuple((v.title, v.scene) for v in drawings if isinstance(v.scene, SchedulePlan))
+    blocks = [*(shared_blocks(plans, model) if plans else []), *_tables(spec, model)]
+    tables, pages = flowed_tables(drawings, model, spec.number, blocks, paper)
+    _runs_on(spec, len(pages))
+    more = continuation_number(spec.number, 1) if len(pages) > 1 else ""
+    first = replace(spec, north_arrow=False, page=partial(
+        write_view_sheet, views=drawings, tables=tuple(tables), continues=more))
+    rest = _pages(spec, partial(_write_rest, pages=pages), len(pages))[1:]
+    return [first, *rest]
+
+
+def _write_rest(pdf, model: ResolvedModel, number: str, name: str, *,
+                pages: list[list[Piece]], page: int) -> None:
+    with schedule_sheet(pdf, model, number, name) as fig:
+        draw_pieces(fig, pages[page])
+        if page < len(pages) - 1:
+            draw_continues(fig, tuple(fig.get_size_inches()),
+                           continuation_number(number.rsplit(".", 1)[0], page + 1))
 
 
 def run_on(sheets: list[SheetSpec]) -> list[SheetSpec]:
@@ -51,10 +119,15 @@ def run_on(sheets: list[SheetSpec]) -> list[SheetSpec]:
 
 
 def _drawn(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> list[SheetSpec]:
-    """A sheet of drawings, then the companions its plans' schedules go on to."""
+    """A sheet of drawings, then the companions its plans' schedules go on to where the sheet
+    has no room for all of them."""
     lone = spec.views[0] if len(spec.views) == 1 else None
     alone = lone is not None and lone.scale is None and lone.detail is None
     plans = tuple((v.title, v.scene) for v in spec.views if isinstance(v.scene, SchedulePlan))
+    blocks = shared_blocks(plans, model) if plans and not alone else []
+    if blocks and schedules_fit(spec.views, model, spec.number, blocks, paper):
+        return [replace(spec, scene=None, north_arrow=False, page=partial(
+            write_view_sheet, views=spec.views, blocks=tuple(blocks)))]
     pages = len(companion_pages(plans, model, paper, alone)) if plans else 0
     if lone is not None and alone:
         first = replace(spec, scene=lone.scene, north_arrow=lone.north_arrow)
@@ -75,6 +148,11 @@ def bound(spec: SheetSpec, index: ViewIndex) -> SheetSpec:
     if spec.scene is not None:
         return replace(spec, scene=_Bound(spec.scene, index))
     return spec
+
+
+def index_bound(spec: SheetSpec) -> ViewIndex | None:
+    """The index :func:`bound` drew ``spec`` under."""
+    return getattr(spec.page or spec.scene, "_index", None)
 
 
 class _Bound:

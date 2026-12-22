@@ -109,7 +109,7 @@ def sheathing_nail_rows(model: ResolvedModel) -> list:
                 continue
             area = wall_layer_net_area_m2(model, wall, resolved, net[wall.tag])
             add(layer, area, wall.storey, _support_oc_in(assembly), True, wall.tag)
-        for ext in skin_of(model, wall):  # over a truss (#183); a gable's nails to its verticals
+        for ext in skin_of(model, wall):  # over a truss (#184); a gable's nails to its verticals
             layer = wall_layer(model.plan, wall, ext.layer_name)
             if layer is not None and layer.nailing is not None:
                 add(layer, ext.area_m2, wall.storey,

@@ -43,14 +43,13 @@ GARAGE_CIRCUITS = (
     # 90 A); the garage neutral is isolated (SE-M-SERVICE.neutral_isolated_refs).
     Circuit(tag="CKT-GAR-FEEDER", slot=9, panel_ref=_PANEL_2, breaker_amps=90, poles=2,
             conductor_awg="2", egc_awg="8", conductor_insulation=_WET, load_va=0,
-            description="Feeder to the garage subpanel ED-G-PANEL (90 A, #2 Cu + #8 EGC, "
-                        "CD-B-GARAGE / CD-B-GAP-EV)"),
+            description="Feeder to the garage panel"),
     # Square D HOM2175SB plug-on Type 2 SPD beside the main, as in the other three panels.
     # 215.18(A) reaches feeders to dwelling units and the garage is not one: this is the
     # house standard, and it guards the EVSE. Removable without a code finding.
     Circuit(tag="CKT-SPD-GAR", slot=2, panel_ref=_GARAGE, breaker_amps=20, poles=2,
             load_va=0, spd=True, spd_type_ref="ED-T-SPD-HOM2175SB",
-            description="Type 2 surge protective device, garage subpanel"),
+            description="Type 2 surge protective device, garage panel"),
     # Hardwired Grizzl-E (owner, 2026-10-30): no receptacle, so 210.8(A)(2) and 625.54 do not
     # apply and the charger's CCID protects; 40 A charge, 125% = 50 A plain. The breaker is
     # now in sight of the charger.
@@ -72,8 +71,8 @@ GARAGE_CIRCUITS = (
     Circuit(uid="CKT035AAAA", tag="CKT-GAR-HEAT", slot=8, panel_ref=_GARAGE, breaker_amps=20,
             poles=1, conductor_awg="12", egc_awg="12",
             load_va=1500, gfci=True,
-            description="Garage DR-238 carbon radiant heater, 1500 W / 120 V (EQ-G-HEATER), "
-                        "dedicated GFCI-protected ED-G-HEATER-RC; retain factory cord and plug"),
+            description="Garage DR-238 carbon radiant heater, 1500 W / 120 V "
+                        "dedicated GFCI receptacle; keep the factory cord and plug"),
     # Shop lights, door sconces, the six Class 2 eave/gable drivers (summed at their 96 VA),
     # the opener's outlet behind ED-G-GDO-GFCI and the AL-G-HEAT detector on its unswitched
     # hot. No load_va: the takeoff sums the devices. No AFCI: a garage is not on 210.12's list.

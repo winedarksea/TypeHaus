@@ -1,46 +1,61 @@
-"""S-101 floor-framing sheet → drawing IR (→ 20 §Drawing IR, → 30 §Sheets).
+"""S-101 floor framing: every framed deck on one level, what carries it and what holds it.
 
-One STOREY per sheet, not one deck: every framed deck on the storey, the resolved joists
-with their span direction and spacing, the floor openings and their headers/trimmers, the
-walls below (declared bearing heavy, the rest ghosted), the beams and posts the decks bear
-on, the headers in the walls below, and the keyed member schedules. What the model cannot
-supply — braced-wall lines above all — is listed by ``storey_framing_findings`` rather than
-drawn.
-
-Catlin's main floor is six ``ResolvedFloor`` bays, which was six sheets of one floor. A
-reviewer holding six sheets of one floor cannot see the floor, and no sheet in that pile
-could show a beam that two of the bays share. The merge is only honest because the marks
-are assigned storey-wide (``framing_schedule.assign_storey_marks``): a shared beam is one
-mark, and every drawn element is emitted once behind a ``seen`` tag set — a duplicate
-``Polyline`` uid/tag would break the DXF round-trip.
+One level per sheet, not one deck, so a beam two decks share is one mark. Everything a
+schedule lists is marked here; ``_claim`` keeps a shared element to one drawn node.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 
-from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE, emit_wall
+from shapely.geometry import LineString, Polygon
+
+from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
+from typehaus.emit.draw.elevation import display_facing
+from typehaus.emit.draw.foundation_labels import add_label
+from typehaus.emit.draw.foundation_legend import (
+    KeyRow,
+    _line,
+    clear_corner,
+    dot,
+    emit_legend,
+    legend_size,
+)
+from typehaus.emit.draw.framing_hardware import hardware_callouts, level_hardware
+from typehaus.emit.draw.framing_labels import (
+    hardware_labels,
+    header_labels,
+    mark_label,
+    member_labels,
+    opening_label,
+    span_labels,
+)
+from typehaus.emit.draw.framing_levels import FramedLevel, framed_levels
+from typehaus.emit.draw.framing_openings import (
+    floor_openings,
+    opening_marks,
+    opening_schedule,
+)
 from typehaus.emit.draw.framing_schedule import (
-    FramedLevel,
-    bearing_wall_labels,
     build_storey_framing_schedules,
-    framed_levels,
-    joist_label,
-    storey_framing_findings,
+    framing_open_items,
     storey_framing_notes,
 )
-from typehaus.emit.draw.lineweights import CUT, FAINT, PROFILE
-from typehaus.emit.draw.scene import Leader, NamedPoint, Polyline, Scene, SceneBuilder, Symbol, Text
+from typehaus.emit.draw.framing_walls import emit_walls, wall_rows
+from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.model_memo import memo
+from typehaus.emit.draw.open_items import open_items_table
+from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder
 from typehaus.emit.draw.schedule_block import (
     BlockMetrics,
     NoteBlock,
     ScheduleBlock,
     emit_block_columns,
-    emit_mark,
     metrics_for,
 )
-from typehaus.emit.draw.structural_common import feet_inches, outline_center
+from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import (
     BEARING,
     LOCATING,
@@ -51,64 +66,92 @@ from typehaus.emit.draw.structural_dimensions import (
     overall_tier,
     wall_opening_stations,
 )
+from typehaus.emit.draw.typography import model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
-# Label offsets in metres so a callout clears the member it names.
-_SPAN_LABEL_OFFSET_M = 1.0
-_LEADER_DROP_M = 0.8
-_BEARING_LABEL_OFFSET_M = 0.1
-_POST_HALF_WIDTH_M = M_PER_IN
-_SPAN_ARROW_SCALE_IN = 24.0
-_MEMBER_LABEL_HEIGHT_IN = 3.0
-_BEARING_LABEL_HEIGHT_IN = 2.0
+_DOT_PT = 2.2
+_SAME_LINE_M = 0.003
+_BESIDE_POST_M = 0.1524
+_KEY_LAYER = "A-ANNO-SYMB"
+_HEAVY = frozenset({"trimmer", "header", "sister_joist"})
 
 
 def build_framing_plan(model: ResolvedModel, storey: str,
                        metrics: BlockMetrics | None = None,
                        dimension_scale: float = PLAN_RESERVATION_SCALE,
                        collect: list[ScheduleBlock] | None = None) -> Scene:
-    """Build the S-101 IR scene for every framed deck on ``storey``."""
+    """The S-101 scene for every framed deck on ``storey``."""
     b = SceneBuilder(name=f"framing-{storey}", units="in")
-    levels = framed_levels(model, storey)
+    levels = memo(model, ("framed_levels", storey), lambda: framed_levels(model, storey))
     if not levels:
         return b.build()
-
-    # Walls below are a property of the STOREY, not of a deck: six bays over one basement
-    # would otherwise draw the same wall six times, and six coincident polylines with the
-    # same uid/tag is a broken DXF, not a heavier line.
-    _emit_walls_below(b, model, levels)
+    scale = dimension_scale
+    heavy = {wall.tag for level in levels
+             for wall in (*level.declared_bearing_walls, *level.role_bearing_walls)}
+    below = [w for w in model.walls if w.storey in _bearing_storeys(levels)]
+    bearing = emit_walls(b, model, below, heavy)
     for level in levels:
         for member in level.floor.members:
             b.add(Polyline(points=(_in(member.p0), _in(member.p1)), layer="S-FRAM",
-                           lineweight=PROFILE, uid=level.floor.uid, tag=member.child_key))
+                           lineweight=PROFILE if member.category in _HEAVY else LIGHT,
+                           uid=level.floor.uid, tag=member.child_key))
 
     from typehaus.emit.draw.winder_detail import emit_winder_framing
 
     for stair in model.stairs:
         if stair.storey == storey and stair.winder_turn is not None:
             emit_winder_framing(b, stair)
-    plan_points = _drawn_plan_points(model, levels)
-    metrics = metrics or metrics_for(plan_points)
     seen: set[str] = set()
+    marks = opening_marks(model, levels)
+    labels = [label for level in levels for label in (
+        *_openings(b, model, level, scale, seen, marks),
+        *_beams_and_posts(b, model, level, scale, seen))]
+    _headers(b, levels, seen)
+    places = memo(model, ("level_hardware", storey), lambda: level_hardware(model, levels))
+    per_pt = model_in_per_pt(scale)
+    for point in dict.fromkeys(p for place in places for p in place.points):
+        b.add(dot(_in(point), _DOT_PT * per_pt, _KEY_LAYER))
+
+    points = [p for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
+    within = _bounds(points)
+    blocked = [*bearing, *(Polygon([p.xy_m for p in opening.outline]) for opening in
+                           floor_openings(model, levels))]
     for level in levels:
-        _emit_span_callout(b, level)
-        _emit_floor_openings(b, model, level, seen)
-        _emit_beams_and_posts(b, model, level, metrics, seen)
-        _emit_headers(b, level, metrics, seen)
-        _emit_bearing_labels(b, level, seen)
-    emit_structural_tiers(b, _framing_tiers(model, levels), dimension_scale)
-    _emit_schedule_column(b, model, levels, plan_points, metrics, collect)
+        labels += span_labels(b, level, scale, within, blocked)
+    labels += header_labels(model, levels, scale, within)
+    labels += member_labels(levels, scale, within)
+    labels += hardware_labels(hardware_callouts(places), scale, within)
+    emit_structural_tiers(b, _framing_tiers(model, levels), scale, legend_pad_pt=30.0)
+    for label in labels:
+        add_label(b, label)
+    rows = _key_rows(b, model, levels, bool(places), bool(heavy), len(below) > len(heavy))
+    size = legend_size(rows, scale)
+    at = clear_corner(b.build(), size, within, scale) or (within[2] + 40.0 * per_pt, within[3])
+    emit_legend(b, rows, at, scale)
+    emit_block_columns(b, _blocks(model, levels, places), points,
+                       metrics or metrics_for(points), collect=collect)
     return b.build()
+
+
+#: A joist plan gains nothing past this, and its schedules need the paper.
+build_framing_plan.largest = 0.375  # type: ignore[attr-defined]
+
+
+def _bounds(points: Sequence[tuple[float, float]]) -> tuple[float, float, float, float]:
+    xs, ys = zip(*points, strict=True)
+    return min(xs), min(ys), max(xs), max(ys)
 
 
 def _framing_tiers(model: ResolvedModel,
                    levels: tuple[FramedLevel, ...]) -> list[Tier | None]:
-    """Locating (bearing lines, posts, beams, floor-opening edges, openings in bearing walls),
-    the declared bearing lines c/c, and the overall of the walls below to their faces."""
+    """Locating (bearing lines, posts, beams but not ledgers, openings in bearing walls), the
+    declared bearing lines c/c, and the overall of the walls below to their faces."""
     bearing = {wall.tag: wall for level in levels for wall in level.declared_bearing_walls}
+    held = {*bearing, *(w.tag for level in levels for w in level.role_bearing_walls)}
     bearing_xs, bearing_ys = bearing_stations(model, bearing)
     xs, ys = list(bearing_xs), list(bearing_ys)
+    beside = {beam.tag for beam, _post, _axis, _off in _beams_beside_posts(model, levels)}
     for level in levels:
         for post in level.posts:
             x, y = post.position.xy_m
@@ -116,19 +159,16 @@ def _framing_tiers(model: ResolvedModel,
             ys.append(y)
         for beam, _span in level.beams:
             start, end = model.plan.by_tag(beam.start_node), model.plan.by_tag(beam.end_node)
-            if start is not None and end is not None:
+            if start is not None and end is not None and not (beam.ledger_on
+                                                              or beam.tag in beside):
                 beam_xs, beam_ys = line_stations([(start.position.xy_m, end.position.xy_m)])
                 xs.extend(beam_xs)
                 ys.extend(beam_ys)
-        for tag in level.system.openings:
-            opening = model.plan.by_tag(tag)
-            if opening is not None and len(opening.outline) >= 3:
-                xs.extend(point.xy_m[0] for point in opening.outline)
-                ys.extend(point.xy_m[1] for point in opening.outline)
         for wall, _member, opening_tag in level.headers:
-            opening_xs, opening_ys = wall_opening_stations(model, wall, (opening_tag,))
-            xs.extend(opening_xs)
-            ys.extend(opening_ys)
+            if wall.tag in held:
+                opening_xs, opening_ys = wall_opening_stations(model, wall, (opening_tag,))
+                xs.extend(opening_xs)
+                ys.extend(opening_ys)
     storeys = _bearing_storeys(levels)
     below = [wall for wall in model.walls if wall.storey in storeys]
     return [Tier(LOCATING, tuple(xs), tuple(ys)),
@@ -136,18 +176,32 @@ def _framing_tiers(model: ResolvedModel,
             overall_tier("O/A FACE WALL", below)]
 
 
-def _drawn_plan_points(model: ResolvedModel,
-                       levels: tuple[FramedLevel, ...]) -> list[tuple[float, float]]:
-    points: list[tuple[float, float]] = []
+def _beams_beside_posts(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[tuple]:
+    """``(beam, post, axis, offset m)``: a beam a few inches off a post's line, which a note
+    sets out from the post, the string having no room for it."""
+    posts = {post.tag: post for level in levels for post in level.posts}
+    out = {}
     for level in levels:
-        points.extend(_in(point) for member in level.floor.members
-                      for point in (member.p0, member.p1))
-        for wall in (*level.declared_bearing_walls, *level.role_bearing_walls):
-            points.extend(_in(point) for point in wall.axis)
-    for storey in _bearing_storeys(levels):
-        points.extend(_in(point) for wall in model.walls
-                      if wall.storey == storey for point in wall.axis)
-    return points
+        for beam, _span in level.beams:
+            start, end = model.plan.by_tag(beam.start_node), model.plan.by_tag(beam.end_node)
+            if start is None or end is None or beam.ledger_on:
+                continue
+            for axis, found in enumerate(line_stations([(start.position.xy_m,
+                                                         end.position.xy_m)])):
+                near = [(abs(at - post.position.xy_m[axis]), post.tag, at) for at in found
+                        for post in posts.values()]
+                if near and _SAME_LINE_M < min(near)[0] < _BESIDE_POST_M:
+                    _gap, tag, at = min(near)
+                    out[beam.tag] = (beam, posts[tag], axis, at - posts[tag].position.xy_m[axis])
+    return list(out.values())
+
+
+def _beside_notes(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[str]:
+    marks = levels[0].marks
+    return [f"{marks[beam.tag]} is centered {feet_inches(abs(off))} "
+            f"{display_facing(model, (('west', 'east'), ('south', 'north'))[axis][off > 0.0])} "
+            f"of the center of {marks[post.tag]}."
+            for beam, post, axis, off in _beams_beside_posts(model, levels)]
 
 
 def _bearing_storeys(levels: tuple[FramedLevel, ...]) -> list[str]:
@@ -156,162 +210,113 @@ def _bearing_storeys(levels: tuple[FramedLevel, ...]) -> list[str]:
                    if level.bearing_storey is not None})
 
 
-def _emit_walls_below(b: SceneBuilder, model: ResolvedModel,
-                      levels: tuple[FramedLevel, ...]) -> None:
-    """Walls of the storey below: bearing walls heavy, everything else ghosted.
-
-    Bearing is read two ways because the model carries it two ways — the deck's declared
-    ``bearing_refs`` (what carries *this* deck) and the authored ``structural_role`` (what
-    the designer marked bearing at all). Both are drawn heavy; the schedule keeps them
-    apart. The heavy set is the UNION across the storey's decks: a wall that carries one
-    bay is a bearing wall on the sheet, whichever bay it is under.
-    """
-    storeys = _bearing_storeys(levels)
-    if not storeys:
-        return
-    heavy = {wall.tag for level in levels
-             for wall in (*level.declared_bearing_walls, *level.role_bearing_walls)}
-    for wall in model.walls:
-        if wall.storey not in storeys:
-            continue
-        if wall.tag in heavy:
-            emit_wall(b, wall, layer_override="S-WALL", weight_override=CUT, members=False)
-        else:
-            emit_wall(b, wall, layer_override="S-WALL-BELW", weight_override=FAINT,
-                      hatch=False, members=False)
-
-
-def _emit_span_callout(b: SceneBuilder, level: FramedLevel) -> None:
-    """The span arrow, the joist mark, and the size/spacing note at the deck's centre."""
-    if not level.floor.members:
-        return
-    xs = [p[0] for m in level.floor.members for p in (m.p0, m.p1)]
-    ys = [p[1] for m in level.floor.members for p in (m.p0, m.p1)]
-    cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
-    rotation = 0.0 if level.floor.direction == "x" else 90.0
-    b.add(Symbol(name="span-arrow", insert=_in((cx, cy)), rotation=rotation,
-                 scale=_SPAN_ARROW_SCALE_IN, layer="S-FRAM"))
-    mark = level.marks.get(f"{level.floor.tag}/category:joist", "")
-    b.add(Text(anchor=_in((cx, cy + _SPAN_LABEL_OFFSET_M)),
-               content=f"{mark} · {joist_label(level.system)}",
-               height=_MEMBER_LABEL_HEIGHT_IN, layer="S-FRAM", align="center"))
-    joists = [m for m in level.floor.members if m.category == "joist"]
-    if joists:
-        b.add(Text(anchor=_in((cx, cy - _SPAN_LABEL_OFFSET_M)),
-                   content=f"MAX SPAN {feet_inches(max(m.length_m for m in joists))}",
-                   height=_MEMBER_LABEL_HEIGHT_IN, layer="S-FRAM", align="center"))
-
-
-def _emit_floor_openings(b: SceneBuilder, model: ResolvedModel, level: FramedLevel,
-                         seen: set[str]) -> None:
-    """Floor openings, each keyed to the header and trimmers framed for IT."""
-    for tag in level.system.openings:
-        opening = model.plan.by_tag(tag)
-        if opening is None or len(opening.outline) < 3 or not _claim(seen, tag):
+def _openings(b: SceneBuilder, model: ResolvedModel, level: FramedLevel, scale: float,
+              seen: set[str], marks: dict[str, str]) -> list:
+    """Floor openings crossed, each with its mark, and its use where there is room."""
+    labels = []
+    for opening in floor_openings(model, (level,)):
+        if not _claim(seen, opening.tag):
             continue
         outline = [point.xy_m for point in opening.outline]
         b.add(Polyline(points=tuple(_in(point) for point in outline), layer="S-FRAM-OPEN",
                        closed=True, lineweight=PROFILE, uid=opening.uid, tag=opening.tag))
-        cx, cy = outline_center(outline)
-        keyed = _opening_member_marks(level, tag)
-        label = f"{opening.tag}\n{keyed}" if keyed else opening.tag
-        b.add(Text(anchor=_in((cx, cy)), content=label, height=_BEARING_LABEL_HEIGHT_IN,
-                   layer="S-FRAM-OPEN", align="center"))
+        x0, y0, x1, y1 = Polygon(outline).bounds
+        if len(outline) == 4:
+            for ends in (((x0, y0), (x1, y1)), ((x0, y1), (x1, y0))):
+                b.add(Polyline(points=tuple(_in(p) for p in ends), layer="S-FRAM-OPEN",
+                               lineweight=REFERENCE))
+        labels.append(opening_label(model, opening, marks[opening.tag],
+                                    Polygon(outline), scale, _bounds([_in(p) for m in
+                                    level.floor.members for p in (m.p0, m.p1)])))
+    return labels
 
 
 def _opening_member_marks(level: FramedLevel, opening_tag: str) -> str:
-    """``HEADER FH1 / TRIMMER TR1`` for the members framed round this opening, else ``""``."""
-    deck = level.floor.tag
-    found = {member.category for member in level.floor.members
-             if member.category in ("header", "trimmer")
+    """``FH1, TR1`` for the members framed round this opening, else ``""``."""
+    marks = [level.marks[f"{level.floor.tag}/{member.category}/{member.profile}"]
+             for member in level.floor.members if member.category in ("header", "trimmer")
              and re.fullmatch(rf"{member.category}-{re.escape(opening_tag)}(-\d+)+",
-                              member.child_key)}
-    return " / ".join(f"{category.upper()} {level.marks.get(f'{deck}/category:{category}', '')}"
-                      .rstrip() for category in ("header", "trimmer") if category in found)
+                              member.child_key)]
+    return ", ".join(sorted(dict.fromkeys(marks)))
 
 
-def _emit_beams_and_posts(b: SceneBuilder, model: ResolvedModel, level: FramedLevel,
-                          metrics: BlockMetrics, seen: set[str]) -> None:
-    """Draw the load path under the deck: beams with their span, posts with their support."""
-    for beam, span in level.beams:
+def _beams_and_posts(b: SceneBuilder, model: ResolvedModel, level: FramedLevel, scale: float,
+                     seen: set[str]) -> list:
+    """The load path under the deck: beams and posts at their size, marked."""
+    from typehaus.resolve.framing.profiles import cross_section
+
+    labels = []
+    within = _bounds([_in(p) for m in level.floor.members for p in (m.p0, m.p1)])
+    for beam, _span in level.beams:
         start, end = model.plan.by_tag(beam.start_node), model.plan.by_tag(beam.end_node)
         if start is None or end is None or not _claim(seen, beam.tag):
             continue
         p0, p1 = start.position.xy_m, end.position.xy_m
-        b.add(Polyline(points=(_in(p0), _in(p1)), layer="S-BEAM", lineweight=CUT,
-                       uid=beam.uid, tag=beam.tag))
-        midpoint = ((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0)
-        emit_mark(b, _in(midpoint), level.marks[beam.tag], metrics, layer="S-BEAM")
-        b.add(Leader(anchor=NamedPoint(xy=_in(midpoint), name=beam.tag),
-                     at=_in(midpoint), to=_in((midpoint[0], midpoint[1] - _LEADER_DROP_M)),
-                     text=f"{level.marks[beam.tag]} {beam.size} — SPAN {feet_inches(span)}",
-                     layer="S-BEAM"))
+        half = cross_section(beam.size).width_m / 2.0
+        ring = LineString([p0, p1]).buffer(half, cap_style=2).exterior.coords[:-1]
+        b.add(Polyline(points=tuple(_in(p) for p in ring), layer="S-BEAM", closed=True,
+                       lineweight=CUT, uid=beam.uid, tag=beam.tag))
+        at = ((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0)
+        labels.append(mark_label(f"framing:{beam.tag}", level.marks[beam.tag], at, half, scale,
+                                  within, 90))
     for post in level.posts:
         if not _claim(seen, post.tag):
             continue
-        x, y = post.position.xy_m
-        outline = ((x - _POST_HALF_WIDTH_M, y - _POST_HALF_WIDTH_M),
-                   (x + _POST_HALF_WIDTH_M, y - _POST_HALF_WIDTH_M),
-                   (x + _POST_HALF_WIDTH_M, y + _POST_HALF_WIDTH_M),
-                   (x - _POST_HALF_WIDTH_M, y + _POST_HALF_WIDTH_M))
-        b.add(Polyline(points=tuple(_in(point) for point in outline), layer="S-COLS",
-                       closed=True, lineweight=PROFILE, uid=post.uid, tag=post.tag))
-        b.add(Symbol(name="post", insert=_in((x, y)), layer="S-COLS"))
-        emit_mark(b, _in((x, y)), level.marks[post.tag], metrics, layer="S-COLS")
+        solid = next((s for s in model.solids if s.tag == post.tag), None)
+        at = post.position.xy_m
+        outline = list(solid.outline) if solid is not None else [
+            (at[0] + i * M_PER_IN, at[1] + j * M_PER_IN) for i, j in
+            ((-1.75, -1.75), (1.75, -1.75), (1.75, 1.75), (-1.75, 1.75))]
+        b.add(Polyline(points=tuple(_in(p) for p in outline), layer="S-COLS", closed=True,
+                       lineweight=PROFILE, uid=post.uid, tag=post.tag))
+        x0, _y0, x1, _y1 = Polygon(outline).bounds
+        labels.append(mark_label(f"framing:{post.tag}", level.marks[post.tag], at,
+                                  (x1 - x0) / 2.0, scale, within, 88, bare=True))
+    return labels
 
 
-def _emit_headers(b: SceneBuilder, level: FramedLevel, metrics: BlockMetrics,
-                  seen: set[str]) -> None:
-    """Key every header in the walls below to its schedule row, at the opening it spans."""
-    for wall, member, _opening in level.headers:
-        if not _claim(seen, f"{wall.tag}/{member.child_key}"):
-            continue
-        midpoint = ((member.p0[0] + member.p1[0]) / 2.0, (member.p0[1] + member.p1[1]) / 2.0)
-        b.add(Polyline(points=(_in(member.p0), _in(member.p1)), layer="S-BEAM",
-                       lineweight=CUT, uid=wall.uid, tag=member.child_key))
-        emit_mark(b, _in(midpoint), level.marks[f"{wall.tag}/{member.child_key}"], metrics,
-                  layer="S-BEAM")
+def _headers(b: SceneBuilder, levels: Sequence[FramedLevel], seen: set[str]) -> None:
+    """Every header in the walls below, drawn in the opening it spans."""
+    for level in levels:
+        for wall, member, _opening in level.headers:
+            if _claim(seen, f"{wall.tag}/{member.child_key}"):
+                b.add(Polyline(points=(_in(member.p0), _in(member.p1)), layer="S-BEAM",
+                               lineweight=CUT, uid=wall.uid, tag=member.child_key))
 
 
-def _emit_bearing_labels(b: SceneBuilder, level: FramedLevel, seen: set[str]) -> None:
-    for (cx, cy), label in bearing_wall_labels(level):
-        if not _claim(seen, f"brg:{label}"):
-            continue
-        b.add(Text(anchor=_in((cx, cy + _BEARING_LABEL_OFFSET_M)), content=label,
-                   height=_BEARING_LABEL_HEIGHT_IN, layer="A-ANNO-TEXT", align="center"))
+def _key_rows(b: SceneBuilder, model: ResolvedModel, levels: Sequence[FramedLevel],
+              hardware: bool, bearing: bool, other: bool) -> list[KeyRow]:
+    rows = [KeyRow("Joist, rim or blocking", _line("S-FRAM", LIGHT, "CONTINUOUS")),
+            *wall_rows(bearing, other, "below")]
+    if any(level.beams or level.headers for level in levels):
+        rows.append(KeyRow("Beam, or header in a wall below",
+                           _line("S-BEAM", CUT, "CONTINUOUS")))
+    if hardware:
+        rows.append(KeyRow("Hanger, seat or tie, marked HG, BC, AN or TS", lambda at, pt: [
+            dot((at[0] + 15.0 * pt, at[1]), _DOT_PT * pt, _KEY_LAYER)]))
+    return rows
 
 
-def _emit_schedule_column(b: SceneBuilder, model: ResolvedModel,
-                          levels: tuple[FramedLevel, ...],
-                          plan_points: list[tuple[float, float]],
-                          metrics: BlockMetrics,
-                          collect: list[ScheduleBlock] | None) -> None:
-    """ONE schedule stack for the storey, reflowed into balanced columns.
-
-    Not one column per deck stacked six deep, and not one tall column either: the sheet is
-    fitted to the SCENE bounding box, so a stack taller than the plan is what
-    ``select_scale`` ends up fitting and the building is drawn small to make room for its
-    own tables. Merging six decks onto one sheet made that stack three times taller and
-    dropped catlin's main storey to 1/16" = 1'-0" on ARCH D — the fix S-100 already had
-    (``emit_block_columns``), applied here.
-    """
-    blocks: list[ScheduleBlock] = list(build_storey_framing_schedules(levels))
-    blocks.append(NoteBlock(title="FRAMING NOTES",
-                            notes=tuple(storey_framing_notes(model, levels))))
-    blocks.append(NoteBlock(
-        title="NOT SHOWN — MISSING MODEL INPUTS",
-        notes=tuple(f"{finding.check_id}: {finding.message}"
-                    for finding in storey_framing_findings(model, levels))))
-    emit_block_columns(b, blocks, plan_points, metrics, collect=collect)
+def _blocks(model: ResolvedModel, levels: tuple[FramedLevel, ...], places) -> list[ScheduleBlock]:
+    blocks: list[ScheduleBlock] = list(build_storey_framing_schedules(model, levels, places))
+    below = [wall for wall in model.walls if wall.storey in _bearing_storeys(levels)]
+    round_it = {opening.tag: _opening_member_marks(level, opening.tag) for level in levels
+                for opening in floor_openings(model, (level,))}
+    openings = opening_schedule(model, levels, below, round_it)
+    if openings.rows:
+        blocks.append(openings)
+    blocks.append(NoteBlock(title="FRAMING NOTES", numbered=True,
+                            notes=(*_beside_notes(model, levels),
+                                   *storey_framing_notes(model, levels))))
+    if (gaps := open_items_table(model, memo(
+            model, ("open_items", levels[0].floor.storey),
+            lambda: framing_open_items(model, levels)))) is not None:
+        blocks.append(gaps)
+    return blocks
 
 
 def _claim(seen: set[str], tag: str) -> bool:
-    """True the first time ``tag`` is asked for; False after.
-
-    Two decks on a storey routinely share a beam, a post, a header and a bearing wall.
-    Drawing one twice is not a heavier line — the IR carries a uid/tag per element, and a
-    duplicate breaks the DXF round-trip and ``test_writer_layer_coverage``.
-    """
+    """True the first time ``tag`` is asked for: two decks share a beam, one node draws it."""
     if tag in seen:
         return False
     seen.add(tag)

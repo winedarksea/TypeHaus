@@ -74,7 +74,7 @@ DEDICATED_240V_CIRCUITS = (
     # not them, so their protection follows the luminaire listing.
     Circuit(uid="CKT006AAAA", tag="CKT-SAUNA", slot=5, panel_ref=_PANEL_2, breaker_amps=60, poles=2,
             conductor_awg="6", egc_awg="10", continuous_va=0,  # not continuous (owner)
-            gfci=False, load_va=10500, description="Sauna heater (EQ-B-SAUNA-HTR), 10.5 kW"),
+            gfci=False, load_va=10500, description="Sauna heater, 10.5 kW"),
     # CKT-WH (was CKT-WH-240) is on the backup subpanel — see the SURPLUS tier below. Slot 25
     # is a spare on the main panel now. CKT-ERV is 120 V since 2026-11-19 (plan/circuits.py).
     # The three Gree heat-pump systems (plan/electrical.py). A multi's indoor heads are fed
@@ -97,7 +97,7 @@ DEDICATED_240V_CIRCUITS = (
     Circuit(uid="CKT009AAAA", tag="CKT-HP1", slot=6, panel_ref=_PANEL, breaker_amps=25, poles=2,
             conductor_awg="10", egc_awg="10",
             gfci=True, load_va=5040,
-            description="Heat pump 1 outdoor, FLEXX Ultra 24k (EQ-M-HP1-OD)"),
+            description="Heat pump 1 outdoor, FLEXX Ultra 24k"),
     # uids CKT036/037, not CKT031/032: those were already spent on the radiant-floor
     # circuits below. Devices name the tag, not the uid, so renumbering this pair was
     # the whole fix.
@@ -121,12 +121,12 @@ DEDICATED_240V_CIRCUITS = (
     Circuit(uid="CKT036AAAA", tag="CKT-HP1-AH", slot=50, panel_ref=_PANEL, breaker_amps=35, poles=2,
             conductor_awg="8", egc_awg="10",
             load_va=5300,
-            description="Heat pump 1 indoor, ducted air handler + 4.6 kW heat kit (EQ-S-HP1-AH, EQ-S-HP1-STRIP)"),
+            description="Heat pump 1 indoor, ducted air handler + 4.6 kW heat kit"),
     # Slot 40 since 2026-11-14: it gave 49/51 to CKT-ESS-GRID, the bus's last row (705.12(B)(2)).
     Circuit(uid="CKT037AAAA", tag="CKT-HP2", slot=40, panel_ref=_PANEL, breaker_amps=30, poles=2,
             conductor_awg="10", egc_awg="10",
             gfci=True, load_va=6000,
-            description="Heat pump 2 outdoor, Multi Ultra 4-port (EQ-M-HP2-OD; feeds 3 heads, one port unused)"),
+            description="Heat pump 2 outdoor, Multi Ultra 4-port (feeds 3 heads, one port unused)"),
     # System 3 (below, backup microgrid) is a true-VFD compressor that soft-starts, which
     # is what makes it carryable by the battery inverter at all.
     # GFCI at the breaker (code.E3902_gfci_locations): ED-M-LIVING-KET1 sits 3.2' from the
@@ -157,7 +157,7 @@ DEDICATED_240V_CIRCUITS = (
             # takes up to 4 AWG), so 110.14(C)(1)(a)'s 60 °C column: 55 A >= 50 A.
             conductor_awg="6", egc_awg="10",
             poles=2, source=True, load_va=0,
-            description="EG4 12kPV grid port — PV + battery interconnection (EQ-B-ESS-INV)"),
+            description="EG4 12kPV grid port — PV + battery interconnection"),
     # CKT-HP1-STRIP IS DELETED, AND SLOT 18 IS A SPARE 2-POLE AGAIN: the aux heat is now a
     # FACTORY kit inside the air handler's cabinet, fed and staged from the unit, so it
     # rides CKT-HP1-AH above rather than a circuit of its own.

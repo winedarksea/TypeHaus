@@ -7,6 +7,7 @@ two never share a row.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from shapely.geometry import box
@@ -24,8 +25,9 @@ from typehaus.resolve.model import ResolvedModel
 
 LAYER = "A-ANNO-DIMS"
 ROW_IN = 0.36
-_THIN_ROW_IN = 0.44     #: where a row's under-line lettering faces its neighbour's
+_THIN_ROW_IN = 0.48     #: where a row's under-line lettering faces its neighbour's
 FIRST_IN = 0.36         #: off the outermost thing drawn on that side
+_WIDE_M = 96.0 * M_PER_IN  #: a door this wide is set out by its jambs
 _THIN_M = 12.0 * M_PER_IN
 _MIN_CLEAR_M = 8.0 * M_PER_IN
 _TICK_IN = 0.05
@@ -53,8 +55,10 @@ class Frame:
 
 
 def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
-                    past: float | None = None) -> Frame | None:
-    """``past``: the match line the north strings stand beyond, model inches."""
+                    past: tuple[str, float] | None = None,
+                    posts: Sequence[tuple[float, float]] = ()) -> Frame | None:
+    """``past``: the side with a match line, and where it runs, model inches: that side's
+    strings stand beyond it. ``posts``: outside posts to locate, metres."""
     walls = [w for w in cut_walls(model, storey) if c.window is None or c.holds(_middle(w))]
     house = [w for w in walls if any(_encloses(model, storey, w))]
     faces = wall_face_bounds(house or walls)
@@ -63,8 +67,8 @@ def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
     frame = Frame(faces)
     for side in SIDES:
         reach = _reach(c, frame, side)
-        if side == "N" and past is not None:
-            reach = max(reach, past)
+        if past is not None and side == past[0]:
+            reach = SIDES[side][1] * max(SIDES[side][1] * v for v in (reach, past[1]))
         frame.out[side] = reach + SIDES[side][1] * (FIRST_IN if side in sides else 0.1) * c.per
         frame.rows[side] = 0
     partitions = _partitions(house, frame)
@@ -80,9 +84,21 @@ def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
             frame.out[side] += more
         if not frame.rows[side] and side in "NE":
             frame.out[side] -= SIDES[side][1] * (FIRST_IN - 0.1) * c.per
+        stations = _posts(frame, side, posts)
+        if stations:
+            _row(c, frame, side, stations)
         if side in "SW":  # the far sides would only say it again
             _row(c, frame, side, [lo, hi])
     return frame
+
+
+def _posts(frame: Frame, side: str, posts) -> list[float]:
+    """Along a side with posts out past it, their centres off the building's faces."""
+    along, sign = SIDES[side]
+    lo, hi = frame.ends(side)
+    past = [p for p in posts if sign * (p[1 - along] - frame.face(side)) > 0]
+    inside = sorted({round(p[along], 3) for p in past if lo < p[along] < hi})
+    return snap_chain([lo, *inside, hi]) if inside else []
 
 
 def _reach(c: Canvas, frame: Frame, side: str) -> float:
@@ -117,7 +133,7 @@ def _on_side(wall, frame: Frame, side: str) -> bool:
 
 
 def _openings(model: ResolvedModel, walls, frame: Frame, side: str) -> list[float]:
-    """Centres of a framed wall's openings, both edges of a concrete one's."""
+    """Centres of a framed wall's openings, both edges of a concrete one's or a wide door's."""
     along, (lo, hi) = SIDES[side][0], frame.ends(side)
     hosts = {w.tag: w for w in walls if _on_side(w, frame, side)}
     stations = []
@@ -126,7 +142,8 @@ def _openings(model: ResolvedModel, walls, frame: Frame, side: str) -> list[floa
         at = opening_center(wall, opening) if wall is not None and cuts_through(opening) else None
         if at is None:
             continue
-        half = opening.width_m / 2 if is_masonry_host(wall) else 0.0
+        wide = opening.is_door and opening.width_m >= _WIDE_M
+        half = opening.width_m / 2 if wide or is_masonry_host(wall) else 0.0
         stations += [at[along] - half, at[along] + half] if half else [at[along]]
     return snap_chain([lo, *sorted(s for s in stations if lo < s < hi), hi]) if stations else []
 
@@ -200,7 +217,8 @@ def _letter(c: Canvas, at, along: int, middle: float, span: float, text: str, th
         for step in range(0, 13):
             for way in (1, -1):
                 shift = way * step * 0.08 * c.per
-                spot = _place(c, along, at(middle)[1 - along], lane, middle + shift)
+                spot = _place(c, along, at(middle)[1 - along], lane * (1.3 if thin else 1.0),
+                              middle + shift)
                 bounds = c.extent(spot, text, TAG, "center", 0.0 if along == 0 else 90.0)
                 hits = sum(box(*bounds).intersects(t) for t in taken)
                 cost = 100.0 * hits + step * 0.5 + rank * 1.4

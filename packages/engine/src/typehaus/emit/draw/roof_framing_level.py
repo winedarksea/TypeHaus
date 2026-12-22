@@ -1,0 +1,198 @@
+"""What S-102 frames: one roof, or roofs that meet, with what carries them and their marks.
+
+Truss marks run through the whole house, one for each truss type and design snow, so S-001's
+criteria and every roof plan name a truss alike. Nothing here draws.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+
+from typehaus.emit.draw.framing_levels import (
+    _beam_span_m,
+    _is_bearing_role,
+    _load_path_posts,
+    _wall_headers,
+    header_marks,
+)
+from typehaus.emit.draw.model_memo import memo
+from typehaus.emit.draw.structural_common import TrussSnow, truss_snow
+from typehaus.emit.draw.view_index import view_index
+from typehaus.model.enums import LayerFunction
+from typehaus.resolve.framing.roof_diaphragm import (
+    DIAPHRAGM_BLOCK_CONNECTION,
+    JOINT_NAILER_CONNECTION,
+    PANEL_EDGE_BLOCK_CONNECTION,
+)
+from typehaus.resolve.framing.tables import DEFAULT_SPACING
+from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.room_openings import exterior_side
+
+RIDGE, TRUSS = "ridge_beam", "roof_truss"
+#: The structural members a roof framing plan keys. Deck, cladding, furring, fascia and soffit
+#: belong to the roof plan.
+ROOF_MEMBER_CATEGORIES = (
+    ("rafter", "R", "Rafter"),
+    (RIDGE, "RB", "Ridge beam"),
+    (TRUSS, "T", "Roof truss"),
+    ("outlooker", "OL", "Gable outlooker"),
+    ("barge_rafter", "BR", "Barge rafter"),
+    ("stud", "GS", "Gable-end stud"),
+    ("blocking", "BK", "Eave blocking"),
+)
+_BLOCKING_TITLES = {
+    DIAPHRAGM_BLOCK_CONNECTION: "Collector block",
+    JOINT_NAILER_CONNECTION: "Joint nailer",
+    PANEL_EDGE_BLOCK_CONNECTION: "Panel edge block",
+}
+AS_DRAWN = frozenset(_BLOCKING_TITLES.values())
+
+MarkKey = tuple[str, str]  #: (roof tag, member child key)
+
+
+@dataclass(frozen=True)
+class RoofFrame:
+    """The roofs of one plan and everything under them."""
+
+    roofs: tuple[ResolvedRoof, ...]
+    marks: dict  #: roof members by ``MarkKey``; beams, posts and headers by tag
+    snow: dict[MarkKey, TrussSnow] = field(default_factory=dict)
+    walls: tuple = ()       #: every wall of the roofs' storeys
+    bearing: frozenset = frozenset()  #: tags of the ones the roofs seat on
+    beams: tuple = ()       #: (authored Beam, span_m)
+    posts: tuple = ()
+    headers: tuple = ()     #: (wall, member, opening tag)
+
+    def members(self) -> list[tuple[str, str, object]]:
+        """``(mark, roof tag, member)`` in schedule order."""
+        return [(self.marks[roof.tag, m.child_key], roof.tag, m) for roof in self.roofs
+                for m in drawn_members(roof)]
+
+
+def drawn_members(roof: ResolvedRoof) -> list:
+    categories = {category for category, _prefix, _title in ROOF_MEMBER_CATEGORIES}
+    return [m for m in roof.members if m.category in categories]
+
+
+def is_ridge_plate(member) -> bool:
+    """A ridge member borne on walls its whole run spans nothing: a plate, not a beam."""
+    return member.category == RIDGE and member.continuously_supported
+
+
+def member_title(member) -> str:
+    if is_ridge_plate(member):
+        return "Ridge plate"
+    if member.category == "blocking" and member.connection in _BLOCKING_TITLES:
+        return _BLOCKING_TITLES[member.connection]
+    if member.category == TRUSS:
+        return "Gable truss" if "gable" in member.profile else "Truss"
+    return next(title for category, _p, title in ROOF_MEMBER_CATEGORIES
+                if category == member.category)
+
+
+def _ordered(model: ResolvedModel) -> list[ResolvedRoof]:
+    levels = {s.tag: s.elevation.meters for s in model.plan.storeys}
+    return sorted(model.roofs, key=lambda r: (levels.get(r.storey, 0.0), r.tag))
+
+
+def roof_groups(model: ResolvedModel) -> list[tuple[str, ...]]:
+    """The roofs of each S-102 plan: one roof, or roofs whose decks are nailed across a joint."""
+    groups: list[tuple[str, ...]] = []
+    joined = {}
+    for roof in model.roofs:
+        delivery = getattr(getattr(model.plan.by_tag(roof.tag), "diaphragm", None),
+                           "delivers_to", None)
+        if delivery is not None:
+            joined[roof.tag] = delivery.roof
+    for roof in _ordered(model):
+        near = {roof.tag, joined.get(roof.tag), *(a for a, b in joined.items() if b == roof.tag)}
+        at = next((i for i, group in enumerate(groups) if near & set(group)), None)
+        if at is None:
+            groups.append((roof.tag,))
+        else:
+            groups[at] += (roof.tag,)
+    return groups
+
+
+def roof_view_id(tags: Sequence[str]) -> str:
+    return f"roof_framing.{'+'.join(tags)}"
+
+
+def roof_sheet(model: ResolvedModel, tag: str) -> str:
+    """Where the framing plan of roof ``tag`` prints, alone or with its neighbours."""
+    index = view_index(model)
+    for view_id in index.refs:
+        family, _, tags = view_id.partition(".")
+        if family == "roof_framing" and tag in tags.split("+"):
+            return index.cite(view_id)
+    return ""
+
+
+def roof_marks(model: ResolvedModel, preferences: object = None) -> tuple[dict, dict]:
+    """``(marks, snow)`` of every roof member in the house, by ``MarkKey``."""
+    return memo(model, ("roof_marks", id(preferences)), lambda: _marks(model, preferences))
+
+
+def _marks(model: ResolvedModel, preferences: object) -> tuple[dict, dict]:
+    marks: dict[MarkKey, str] = {}
+    snow: dict[MarkKey, TrussSnow] = {}
+    roofs = _ordered(model)
+    for roof in roofs:
+        snow.update({(roof.tag, load.key): load for load in truss_snow(model, roof, preferences)})
+    for category, prefix, _title in ROOF_MEMBER_CATEGORIES:
+        known: dict[tuple, str] = {}
+        for roof in roofs:
+            members = [m for m in roof.members if m.category == category]
+            if category == TRUSS:
+                along = 0 if roof.ridge_direction == "x" else 1
+                members.sort(key=lambda m: m.p0[along])
+            for member in members:
+                load = snow.get((roof.tag, member.child_key))
+                alike = (member_title(member), member.profile) + (
+                    (round(member.length_m, 2), round(load.total_psf, 1) if load else None)
+                    if category == TRUSS else ())
+                marks[roof.tag, member.child_key] = known.setdefault(
+                    alike, f"{prefix}{len(known) + 1}")
+    return marks, snow
+
+
+def roof_frame(model: ResolvedModel, tags: Sequence[str],
+               preferences: object = None) -> RoofFrame | None:
+    """The framing of the roofs named, or ``None`` where the house has none of them."""
+    roofs = tuple(r for r in _ordered(model) if r.tag in tags)
+    if not roofs:
+        return None
+    marks, snow = roof_marks(model, preferences)
+    refs = dict.fromkeys(ref for roof in roofs for ref in
+                         getattr(model.plan.by_tag(roof.tag), "bearing_refs", None) or ())
+    storeys = {roof.storey for roof in roofs}
+    walls = tuple(w for w in model.walls if w.storey in storeys)
+    bearing = frozenset(w.tag for w in walls if w.tag in refs or _is_bearing_role(model, w))
+    beams = tuple((beam, _beam_span_m(model, beam)) for tag in refs
+                  if (beam := model.plan.by_tag(tag)) is not None and beam.element_kind == "Beam")
+    posts = _load_path_posts(model, beams)
+    headers = _wall_headers(model, tuple(w for w in walls if w.tag in bearing
+                                         or exterior_side(model, w) is not None))
+    own = {beam.tag: f"BM{n}" for n, (beam, _s) in enumerate(beams, 1)}
+    own |= {post.tag: f"PT{n}" for n, post in enumerate(posts, 1)}
+    return RoofFrame(roofs, {**marks, **own, **header_marks(headers)}, snow, walls, bearing,
+                     beams, posts, headers)
+
+
+def roof_framing_spec(model: ResolvedModel, roof: ResolvedRoof):
+    """The authored member and spacing of the roof assembly's structure layer."""
+    assembly = model.plan.library.resolve_assembly(roof.assembly)
+    if assembly is None:
+        return None
+    return next((layer.framing for layer in assembly.layers
+                 if layer.function is LayerFunction.STRUCTURE and layer.framing is not None),
+                None)
+
+
+def spacing_words(model: ResolvedModel, roof: ResolvedRoof) -> str:
+    """The spacing the roof was framed at: the authored one, else the framing default."""
+    spec = roof_framing_spec(model, roof)
+    if spec is None:
+        return "—"
+    return f'{(spec.spacing or DEFAULT_SPACING).inches:.0f}" o.c.'

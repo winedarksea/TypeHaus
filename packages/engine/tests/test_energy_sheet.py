@@ -216,7 +216,8 @@ def test_g005_never_invents_an_efficiency(catlin_model):
     assert NOT_MODELLED in efficiencies.values()
     rated = [value for value in efficiencies.values() if value != NOT_MODELLED]
     assert rated, "catlin authors at least one rated unit"
-    assert all(any(token in value for token in ("HSPF2", "SEER2", "AFUE", "SRE"))
+    assert all(value in ("Rated with its outdoor unit", "Electric resistance")
+               or any(token in value for token in ("HSPF2", "SEER2", "AFUE", "SRE"))
                for value in rated)
 
 

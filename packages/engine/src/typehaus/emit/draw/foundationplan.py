@@ -59,7 +59,6 @@ from typehaus.emit.draw.foundation_views import (
     Part,
     clipped,
     emit_match_line,
-    emit_view_title,
     match_line,
 )
 from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder
@@ -72,7 +71,7 @@ from typehaus.emit.draw.schedule_block import (
 )
 from typehaus.emit.draw.structural_common import elevation_feet, inches
 from typehaus.emit.draw.structural_dimensions import drawn_box, emit_structural_tiers
-from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, model_in_per_pt
+from typehaus.emit.draw.typography import DIM_STRING_PT, model_in_per_pt
 from typehaus.emit.draw.view_index import view_index
 from typehaus.model.mep import Sump
 from typehaus.quantities import M_PER_IN
@@ -132,7 +131,7 @@ def _emit_part(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, ge
     within = (min(xs), min(ys), max(xs), max(ys))
     emit_detail_refs(b, model, scale, (part.lo, part.hi),
                      [at for _lower, _upper, at in footing_steps(model)])
-    reach = emit_structural_tiers(b, foundation_tiers(model, part), scale)
+    emit_structural_tiers(b, foundation_tiers(model, part), scale)
     if part is not WHOLE:
         emit_match_line(b, part, within[0] - 20.0 * per_pt, within[2] + 30.0 * per_pt,
                         _past_the_line(model, part), DIM_STRING_PT, 8.0 * per_pt)
@@ -146,10 +145,6 @@ def _emit_part(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, ge
     if part.tie is not None:
         add_label(b, point_label(f"foundation:tie-{part.name}", TIE_TEXT, part.tie, 0.0,
                                  scale, within, 95, first=150))
-    if part is WHOLE:
-        foot = (reach[1] if reach else within[1]) - 30.0 * per_pt
-        emit_view_title(b, (within[0], foot), "FOUNDATION PLAN", 190.0 * per_pt, ROOM_NAME_PT,
-                        per_pt)
 
 
 def _past_the_line(model: ResolvedModel, part: Part) -> str:
@@ -267,23 +262,37 @@ def _slab_labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale
 # --- key, schedules ---------------------------------------------------------------------
 
 
+def _key(model: ResolvedModel, prefixes: set[str], *, sleeves: bool, tile: bool = True,
+         straps: bool = True, anchors: bool = True, electrode: bool = True) -> list[KeyRow]:
+    """The key's rows; a flag is False where the plan it stands on draws none."""
+    spec = next((bed.drain_tile_spec for bed in model.footing_beddings
+                 if bed.drain_tile and bed.drain_tile_spec is not None), None)
+    size = f"{inches(spec.diameter_m)} drain tile" if spec is not None else "Drain tile"
+    cast = sum(1 for s in model.solids if s.category == "connector_embedded")
+    return key_rows(
+        prefixes, sleeves=sleeves,
+        tile=(f"{size} at the footing edge, drawn off it"
+              if tile and any(bed.drain_tile for bed in model.footing_beddings) else ""),
+        straps=straps and bool(model.embedded_straps),
+        anchors=anchors and cast > len(model.embedded_straps),
+        electrode=electrode and bool(electrode_footings(model)))
+
+
+def symbol_key(model: ResolvedModel) -> list[KeyRow]:
+    """Every row the foundation sheets may key, for the symbol sheet."""
+    return _key(model, _prefixes(foundation_marks(model)), sleeves=bool(cast_sleeves(model)))
+
+
 def _emit_key(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, part: Part,
               scale: float) -> None:
     scene = b.build()
-    tile = next((bed.drain_tile_spec for bed in model.footing_beddings
-                 if bed.drain_tile and bed.drain_tile_spec is not None), None)
     drawn = {getattr(n, "layer", "") for n in scene.nodes}
     set_in = [len(n.boundary) for n in scene.nodes
               if isinstance(n, Hatch) and n.layer == "S-FNDN-ANCH"]  # a strap is a triangle
-    any_tile = any(bed.drain_tile for bed in model.footing_beddings) and "P-STRM-TILE" in drawn
-    size = f"{inches(tile.diameter_m)} drain tile" if tile is not None else "Drain tile"
-    anchors = sum(1 for s in model.solids if s.category == "connector_embedded")
-    sleeves = any(part.holds(s.center[1]) for s in cast_sleeves(model))
-    rows = key_rows(_prefixes(marks), sleeves=sleeves,
-                    tile=f"{size} at the footing edge, drawn off it" if any_tile else "",
-                    straps=bool(model.embedded_straps) and 3 in set_in,
-                    anchors=anchors > len(model.embedded_straps) and 4 in set_in,
-                    electrode=bool(electrode_footings(model)) and "E-GRND" in drawn)
+    rows = _key(model, _prefixes(marks),
+                sleeves=any(part.holds(s.center[1]) for s in cast_sleeves(model)),
+                tile="P-STRM-TILE" in drawn, straps=3 in set_in, anchors=4 in set_in,
+                electrode="E-GRND" in drawn)
     if part.view != VIEW and (where := view_index(model).cite(VIEW)):
         rows.append(KeyRow(f"Schedules and notes are on {where} and this sheet",
                            lambda _at, _pt: []))
@@ -311,7 +320,7 @@ def _schedule_blocks(model: ResolvedModel, marks: FoundationMarks,
     blocks: list[ScheduleBlock] = [
         *build_foundation_schedules(model),
         NoteBlock(title="FOUNDATION NOTES", notes=tuple(foundation_general_notes(model, profile))),
-        open_items_schedule(model, replaced),
+        *([table] if (table := open_items_schedule(model, replaced)) else []),
         NoteBlock(title="RADON CONTROL (MINN. R. 1303.2400 TO .2402)",
                   notes=tuple(radon_control_notes(model)))]
     return sorted(blocks, key=lambda block: next(

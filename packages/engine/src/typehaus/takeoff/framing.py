@@ -237,7 +237,7 @@ def framing_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     # bought in pieces it cannot be built from.
     splice: dict[tuple[str, str, str], bool] = {}
     # A framed ceiling lining is billed here as the sticks it is (→ takeoff/ceiling_framing).
-    # Of the skin above a plate only the girt return is lumber; the rest bills by area (#183).
+    # Of the skin above a plate only the girt return is lumber; the rest bills by area (#184).
     returns = [ext.member for ext in model.wall_skin_extensions if ext.function == "furring"]
     for member in (*model.all_members(), *returns, *ceiling_lining_members(model)):
         # A stair skirt is a bought trim board, billed by the LF in ``interior_trim``.

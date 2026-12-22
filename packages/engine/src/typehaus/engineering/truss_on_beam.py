@@ -159,12 +159,33 @@ def truss_widths(ctx: Any, roof: Any) -> list[tuple[Any, float]]:
     return out
 
 
+#: Bearing segments this close across the span are one line.
+_SAME_LINE_M = 0.15
+
+
 def half_span_ft(ctx: Any, roof: Any) -> float:
     """The roof's span-axis reach shared between its bearing lines, ft."""
     span_axis = 1 if roof.ridge_direction == "x" else 0
     reach = [p[span_axis] for p in roof.footprint]
-    refs = len(getattr(ctx.plan.by_tag(roof.tag), "bearing_refs", ()) or ()) or 2
-    return (max(reach) - min(reach)) / refs / _M_PER_FT
+    refs = getattr(ctx.plan.by_tag(roof.tag), "bearing_refs", ()) or ()
+    lines = _bearing_lines(ctx.model, refs, span_axis) or len(refs) or 2
+    return (max(reach) - min(reach)) / lines / _M_PER_FT
+
+
+def _bearing_lines(model: Any, refs: Any, span_axis: int) -> int:
+    """How many lines the refs stand on: a wall drawn in segments is one line."""
+    lines: list[float] = []
+    for tag in refs:
+        wall = model.wall(tag)
+        solid = next((s for s in model.solids if s.tag == tag), None) if wall is None else None
+        points = wall.axis if wall is not None else getattr(solid, "outline", ())
+        if not points:
+            continue
+        at = [p[span_axis] for p in points]
+        middle = (min(at) + max(at)) / 2.0
+        if all(abs(middle - line) > _SAME_LINE_M for line in lines):
+            lines.append(middle)
+    return len(lines)
 
 
 def truss_seats(ctx: Any, roof: Any, beam: Any, snow_psf: float,

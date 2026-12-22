@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from typehaus.emit.draw.framingplan import build_framing_plan
-from typehaus.emit.draw.scene import Polyline, Text
+from typehaus.emit.draw.scene import Hatch, Polyline, Text
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 
@@ -37,20 +37,23 @@ def test_catlin_second_floor_joist_count_matches_resolved(catlin_model_ro):
     assert len(joist_nodes) == sum(len(floor.members) for floor in floors)
 
 
-def test_framing_plan_ghosts_bearing_storey_and_marks_bearing_walls(catlin_model_ro):
+def test_framing_plan_ghosts_bearing_storey_and_fills_bearing_walls(catlin_model_ro):
+    """Every bearing wall below is filled, whichever deck names it; the rest are outlined."""
+    from shapely.geometry import Point, Polygon
+
     scene = build_framing_plan(catlin_model_ro, "second")
     layers = scene.by_layer()
-    assert "S-WALL" in layers and "S-WALL-BELW" in layers
-    bearing_tags = {n.tag for n in layers["S-WALL"] if isinstance(n, Polyline)}
-    # The deck's declared bearing refs plus every wall below authored StructuralRole.BEARING
-    # are drawn heavy; the S-101 schedule keeps the two apart. role_bearing_walls covers
-    # every bearing wall on the storey regardless of which half's own refs name it, so all
-    # three show up even though FS-S-EAST's own bearing_refs are W-M-C2/W-M-E1/BM-M-HALL.
-    assert {"W-M-W2", "W-M-C2", "W-M-E1"} <= bearing_tags
-    assert all(catlin_model_ro.wall(tag).storey == "main" for tag in bearing_tags)
-    # every non-bearing wall of the same (main) storey is ghosted, not omitted
-    ghosted_tags = {n.tag for n in layers["S-WALL-BELW"] if isinstance(n, Polyline)}
-    assert ghosted_tags and not (ghosted_tags & bearing_tags)
+    filled = [Polygon(n.boundary) for n in layers["S-WALL"] if isinstance(n, Hatch)]
+
+    def bears(tag: str) -> bool:
+        (x0, y0), (x1, y1) = catlin_model_ro.wall(tag).axis
+        return any(shape.distance(Point((x0 + (x1 - x0) * t) / 0.0254,
+                                        (y0 + (y1 - y0) * t) / 0.0254)) < 0.5
+                   for shape in filled for t in (0.1, 0.3, 0.5, 0.7, 0.9))
+
+    assert all(bears(tag) for tag in ("W-M-W2", "W-M-C2", "W-M-E1"))
+    assert not bears("W-M-LS"), "a partition is an outline"
+    assert any(isinstance(n, Polyline) for n in layers["S-WALL-CNTX"])
 
 
 def test_framing_plan_has_span_callout(catlin_model_ro):
@@ -65,6 +68,16 @@ def test_framing_plan_draws_stair_opening(catlin_model_ro):
     assert "S-FRAM-OPEN" in layers
     opening_tags = {n.tag for n in layers["S-FRAM-OPEN"] if isinstance(n, Polyline)}
     assert "FO-S-STAIR" in opening_tags
+
+
+def test_every_floor_opening_marked_on_the_plan_is_set_out_in_the_table(catlin_model_ro):
+    blocks: list = []
+    scene = build_framing_plan(catlin_model_ro, "main", collect=blocks)
+    rows = next(b for b in blocks if b.title == "FLOOR OPENINGS").rows
+    words = " ".join([*(n.content for n in scene.nodes if isinstance(n, Text)),
+                      *(r.text for r in scene.annotation_requests)]).split()
+    assert {row[0] for row in rows} == {word for word in words if word.startswith("FO")}
+    assert all("—" not in row[2:5] for row in rows)
 
 
 def test_stair_opening_clips_joists_and_uses_declared_west_bearing(catlin_model_ro):
@@ -106,69 +119,54 @@ def test_framing_plan_dxf_round_trips(catlin_model_ro, tmp_path: Path):
     doc = ezdxf.readfile(path)
     assert doc.units == 1
     names = {layer.dxf.name for layer in doc.layers}
-    assert {"S-FRAM", "S-WALL", "S-WALL-BELW"} <= names
+    assert {"S-FRAM", "S-WALL", "S-WALL-CNTX"} <= names
 
 
 # --- one sheet per storey -----------------------------------------------------
 
 
 def test_marks_are_unique_across_a_multi_deck_storey(catlin_model_ro):
-    """The merge is only honest if the marks are. Six decks each numbering their own
-    joists ``J1`` would put six different members under one mark on one sheet."""
-    from typehaus.emit.draw.framing_schedule import framed_levels
+    """The merge is only honest if the marks are: decks share a joist mark only when the
+    joists are alike in size and spacing."""
+    from typehaus.emit.draw.framing_levels import (
+        framed_levels,
+        joist_spacing_in,
+        scheduled_members,
+    )
 
     levels = framed_levels(catlin_model_ro, "main")
     assert len(levels) > 1
     marks = levels[0].marks
     assert all(level.marks is marks for level in levels), "one shared table"
-    joist_marks = [mark for key, mark in marks.items() if key.endswith("/category:joist")]
-    assert len(joist_marks) == len(set(joist_marks)) == len(levels)
+    members = {(marks[f"{level.floor.tag}/joist/{joist.profile}"], joist.profile,
+                joist_spacing_in(level.system))
+               for level in levels for joist in scheduled_members(level, "joist")}
+    assert len(members) == len({mark for mark, *_spec in members}) > 1
 
 
 def test_a_beam_two_decks_share_gets_one_mark(catlin_model_ro):
     """Beams are keyed on globally unique element tags, so numbering them in one pass over
     the storey's decks makes a shared beam one mark for free."""
-    from typehaus.emit.draw.framing_schedule import (
-        build_storey_framing_schedules,
-        framed_levels,
-    )
+    from typehaus.emit.draw.framing_levels import framed_levels
+    from typehaus.emit.draw.framing_schedule import build_storey_framing_schedules
 
     levels = framed_levels(catlin_model_ro, "second")
     shared = [beam.tag for level in levels for beam, _span in level.beams]
     assert len(shared) > len(set(shared)), "catlin's second storey shares a beam"
-    table = next(t for t in build_storey_framing_schedules(levels)
-                 if t.title.startswith("BEAM / POST"))
-    tags = [row[1] for row in table.rows]
-    assert len(tags) == len(set(tags)), "a shared beam is scheduled once"
+    table = next(t for t in build_storey_framing_schedules(catlin_model_ro, levels)
+                 if t.title.startswith("BEAM AND POST"))
+    beams = [row for row in table.rows if row[0].startswith("BM")]
+    assert len(beams) == len(set(shared)), "a shared beam is scheduled once"
     marks = [row[0] for row in table.rows]
     assert len(marks) == len(set(marks))
 
 
 def test_walls_below_are_drawn_once_not_once_per_deck(catlin_model_ro):
-    """Six coincident copies of one wall is not a heavier line — it is a broken DXF.
-
-    ``emit_wall`` draws one polyline per layer (and two layers can be geometrically
-    identical), so the invariant is per WALL: the sheet must contain exactly as many nodes
-    for a wall as one ``emit_wall`` call produces, no matter how many decks sit over it.
-    """
-    from typehaus.emit.draw._shared import emit_wall
-    from typehaus.emit.draw.lineweights import CUT
-    from typehaus.emit.draw.scene import SceneBuilder
-
-    scene = build_framing_plan(catlin_model_ro, "main")
-    drawn = [n for layer in ("S-WALL", "S-WALL-BELW")
-             for n in scene.by_layer().get(layer, []) if isinstance(n, Polyline)]
-    counts: dict[str, int] = {}
-    for node in drawn:
-        counts[node.tag] = counts.get(node.tag, 0) + 1
-    assert counts
-
-    for tag, count in counts.items():
-        builder = SceneBuilder(name="one", units="in")
-        emit_wall(builder, catlin_model_ro.wall(tag), layer_override="S-WALL",
-                  weight_override=CUT, members=False)
-        once = len([n for n in builder.build().nodes if isinstance(n, Polyline)])
-        assert count == once, f"{tag} is drawn {count} times over, not {once}"
+    """Six coincident copies of one wall is not a heavier line — it is a broken DXF."""
+    layers = build_framing_plan(catlin_model_ro, "main").by_layer()
+    for layer in ("S-WALL", "S-WALL-CNTX"):
+        drawn = [n.points for n in layers[layer] if isinstance(n, Polyline)]
+        assert drawn and len(drawn) == len(set(drawn)), layer
 
 
 def test_locating_ties_to_an_overall_that_leaves_the_veneer_out(catlin_model_ro):

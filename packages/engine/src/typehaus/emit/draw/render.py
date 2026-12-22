@@ -325,9 +325,9 @@ def render_views(
             FACINGS,
             build_elevation,
             elevation_title,
-            framed_elevations,
             keys_by_display,
         )
+        from typehaus.emit.draw.elevation_sheet import framed_elevations
 
         # On paper, the four share the set's one scale (C7-E5) unless --scale forces one.
         shared = (framed_elevations(model, paper) if paper is not None and scale is None

@@ -19,11 +19,11 @@ from typehaus.emit.draw.details import (
     derive_detail_slices,
 )
 from typehaus.emit.draw.elevation import (
-    elevation_sheets,
     elevation_title,
     keys_by_display,
     scene_titles,
 )
+from typehaus.emit.draw.elevation_sheet import ElevationSet, ElevationSheet
 from typehaus.emit.draw.floor_sheet.part import storey_views
 from typehaus.emit.draw.floorplan_sheet import floorplan_sheet
 from typehaus.emit.draw.hvacplan import build_hvac_plan
@@ -41,13 +41,14 @@ from typehaus.emit.draw.schedules.casework import (
     has_casework_schedule,
     write_casework_schedule,
 )
-from typehaus.emit.draw.schedules.openings import opening_tables, room_finish_tables
-from typehaus.emit.draw.schedules.paged_tables import continuation_number, page_count
+from typehaus.emit.draw.schedules.openings import opening_tables
+from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.schedules.paint import (
     has_paint_schedule,
     paint_tables,
     write_paint_schedule,
 )
+from typehaus.emit.draw.schedules.room_schedule import room_finish_tables
 from typehaus.emit.draw.section import (
     build_annotated_section,
     build_center_section,
@@ -71,7 +72,7 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
     if specification_sections(model):
         sheets.append(table_sheet("notes.specifications", "Architectural specifications",
                                   _write_specifications,
-                                  lambda: page_count(specification_blocks(model), paper)))
+                                  specification_blocks))
     drawn = [tag for tag in level_tags if any(wall.storey == tag for wall in at[tag].walls)]
     for number, storey in enumerate(drawn, start=101):
         sheets += _floor_sheets(at[storey], storey, f"A-{number}", paper)
@@ -81,7 +82,7 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
     sheets += _enlarged_plans(model, paper)
     for number, item in authored_detail_sheets(model):
         sheets.append(drawing_sheet(number, slice_title(item), detail_view_id(item),
-                                    partial(build_authored_detail_scene, view=item),
+                                    partial(build_authored_detail_scene, view=item, on_sheet=True),
                                     scene_titles=(item.tag,)))
     permit = permit_details(model)
     kinds_seen: set = set()
@@ -91,7 +92,7 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
                                 page=write_detail_sheet, views=views,
                                 sets=frozenset().union(*(view.sets for view in views))))
         kinds_seen.add(page.kind)
-    return sheets + _schedules(model, paper)
+    return sheets + _schedules(model)
 
 
 def _floor_sheets(level: ResolvedModel, storey: str, number: str,
@@ -110,9 +111,9 @@ def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
     """A-20x named and ordered by TRUE compass (decision #153): A-201 is always the north face,
     whichever project axis it is. One scale for all four (C7-E5). Then the centre cut and the
     authored sections on A-301."""
-    elevations = elevation_sheets()
+    elevations = ElevationSet()
     sheets = [drawing_sheet(DEFAULT_SHEETS[f"elevation.{name}"], elevation_title(model, key),
-                            f"elevation.{name}", partial(elevations, facing=key),
+                            f"elevation.{name}", ElevationSheet(elevations, key),
                             scene_titles=scene_titles(model, key))
               for name, key in keys_by_display(model).items()]
     base = DEFAULT_SHEETS["section.center"]
@@ -175,7 +176,7 @@ def _derived_scene(model: ResolvedModel, derived) -> Scene:
     return build_detail(model, derived, cell=cell)[0]
 
 
-def _schedules(model: ResolvedModel, paper: tuple[float, float]) -> list[SheetSpec]:
+def _schedules(model: ResolvedModel) -> list[SheetSpec]:
     """A-601..A-607, one schedule to a reader, each continuing past its page (C7-E3)."""
     from typehaus.emit.draw.guard_detail import build_guard_detail, has_guard_detail
     from typehaus.emit.draw.schedules.stairs import (
@@ -187,21 +188,21 @@ def _schedules(model: ResolvedModel, paper: tuple[float, float]) -> list[SheetSp
     sheets = [
         table_sheet("schedule.doors", "Door schedule",
                     partial(_write_opening_schedule, kinds="door"),
-                    lambda: page_count(opening_tables(model, "door"), paper)),
+                    partial(opening_tables, kinds="door")),
         table_sheet("schedule.windows", "Window schedule",
                     partial(_write_opening_schedule, kinds="window"),
-                    lambda: page_count(opening_tables(model, "window"), paper)),
+                    partial(opening_tables, kinds="window")),
         table_sheet("schedule.finishes", "Room finish schedule", _write_room_finish_schedule,
-                    lambda: page_count(room_finish_tables(model), paper), sets=FULL_ONLY)]
+                    room_finish_tables, sets=FULL_ONLY)]
     if has_paint_schedule(model):
         sheets.append(table_sheet("schedule.paint", "Paint schedule", write_paint_schedule,
-                                  lambda: page_count(paint_tables(model), paper),
+                                  paint_tables,
                                   sets=FULL_ONLY))
     # Stair geometry and guards (S1-103, S3-107): R311.7 / R312 review reads both.
     if has_stair_schedule(model):
         sheets.append(table_sheet("schedule.stairs", "Stair and guard schedule",
                                   write_stair_schedule,
-                                  lambda: page_count(stair_schedule_tables(model), paper)))
+                                  stair_schedule_tables))
     if has_guard_detail(model):
         sheets.append(drawing_sheet(DEFAULT_SHEETS["detail.guards"],
                                     "Guard and handrail details", "detail.guards",
@@ -209,6 +210,6 @@ def _schedules(model: ResolvedModel, paper: tuple[float, float]) -> list[SheetSp
     if has_casework_schedule(model):
         sheets.append(table_sheet("schedule.casework", "Casework and countertop schedule",
                                   write_casework_schedule,
-                                  lambda: page_count(casework_tables(model), paper),
+                                  casework_tables,
                                   sets=FULL_ONLY))
     return sheets

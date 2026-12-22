@@ -326,5 +326,6 @@ TRANSITIONS = (
                                       to_face="humid-membrane")),
                star=True),
     Transition(uid="CATR013AAAA", tag="TR-CATLIN-RIDGE-BEAM", title="Ridge plate",
-               condition_pattern="roof_ridge:*", overlay="ridge-beveled-plate"),
+               condition_pattern="roof_ridge:*",
+               notes="notes/ridge_plate_detail.md", overlay="ridge-beveled-plate"),
 )

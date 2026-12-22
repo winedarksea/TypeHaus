@@ -328,9 +328,9 @@ STAIRS = [
 ALARMS = [
     # R314.3 / R315.3: outside the flex bedroom, in the hall's NW corner: 3 ft clear of
     # Bath 1's door (R314.3 item 3), which the hall's seed is not.
-    Alarm(uid="ALMNAAAAAA", tag="AL-Main", kind=AlarmKind.COMBO, room="RM-Hall",
+    Alarm(uid="ALMNAAAAAA", tag="AL-Main", kind=AlarmKind.COMBO, smoke_sensor="photoelectric", room="RM-Hall",
           circuit="CKT-ALARMS", position=pt(inch(143), inch(245))),
-    Alarm(uid="PWS6HNJJJX", tag="AL-Flex", kind=AlarmKind.SMOKE, room="RM-Flex", circuit="CKT-ALARMS"),
+    Alarm(uid="PWS6HNJJJX", tag="AL-Flex", kind=AlarmKind.SMOKE, smoke_sensor="photoelectric", room="RM-Flex", circuit="CKT-ALARMS"),
     # CO inside the garage door D-108 (R315.2.1, the attached garage); CO only, no smoke
     # head over the range.
     Alarm(uid="CP88ET0P2V", tag="AL-Kitchen-CO", kind=AlarmKind.CO, room="RM-Kitchen",

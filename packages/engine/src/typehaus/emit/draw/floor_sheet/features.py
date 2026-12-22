@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import substring
 
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
@@ -84,7 +85,7 @@ def emit_columns(c: Canvas, model: ResolvedModel, storey: str) -> None:
 
 
 def emit_placeables(c: Canvas, model: ResolvedModel, storey: str,
-                    decks: dict[str, Polygon]) -> None:
+                    decks: dict[str, Polygon], rooms: frozenset[str] | None = None) -> None:
     """Fixtures and fixed casework in black, loose furniture screened, wall units dashed."""
     cut = floor_z(model, storey) + PLAN_CUT_HEIGHT_M
     symbols = {item["tag"]: item.get("plan_strokes", ())
@@ -94,7 +95,8 @@ def emit_placeables(c: Canvas, model: ResolvedModel, storey: str,
     ground = [*decks.values()]
     items = [o for o in model.canvas_objects
              if o.storey == storey and len(o.footprint) >= 3
-             and o.domain in ("furniture", "plumbing", "appliance")]
+             and o.domain in ("furniture", "plumbing", "appliance")
+             and (rooms is None or o.room in rooms)]
     shapes = {id(o): Polygon([to_in(p) for p in o.footprint]).buffer(0) for o in items}
     seen: set[tuple] = set()
     for item in items:
@@ -111,7 +113,7 @@ def emit_placeables(c: Canvas, model: ResolvedModel, storey: str,
         if low >= cut:
             layer, soft = OVERHEAD, 0.4
         elif item.domain != "furniture":
-            layer, weight, soft = FIXTURE, LIGHT, 2.5
+            layer, weight, soft = FIXTURE, LIGHT, 4.0
         elif item.type_ref in fixed_types or (item.attachment_wall and item.type_ref in storage):
             layer, weight, soft = CASEWORK, LIGHT, 1.5
         over = low >= cut
@@ -171,10 +173,19 @@ def emit_stair_plan(c: Canvas, model: ResolvedModel, storey: str, rings) -> None
             runs.append((going[node.uid], list(node.points)))
         elif not tag.endswith(("-arrow", "-start")):
             c.line(node.points, STAIR, node.lineweight, closed=node.closed, soft=1.0)
-    for stair, path in runs:
+    ways = [(stair, path if stair.storey == storey else path[::-1]) for stair, path in runs]
+    for index, (stair, path) in enumerate(ways):
         up = stair.storey == storey
-        _emit_run(c, path if up else path[::-1],
+        meets = any(math.dist(path[-1], other[-1]) < 0.4 * c.per
+                    for i, (_s, other) in enumerate(ways) if i != index)
+        _emit_run(c, _shortened(path, 0.16 * c.per) if meets else path,
                   f"{'UP' if up else 'DN'} {stair.riser_count} R")
+
+
+def _shortened(path, by: float):
+    """Two flights meet at the break line: each arrowhead stops short of it."""
+    line = LineString(path)
+    return list(substring(line, 0.0, max(line.length - by, line.length / 2)).coords)
 
 
 def _emit_run(c: Canvas, path, label: str) -> None:
@@ -200,6 +211,8 @@ def _emit_run(c: Canvas, path, label: str) -> None:
     found = c.best((w, h), [s for s in spots if c.holds(s[0])])
     if found is not None:
         c.text(found[0], label, TAG, layer="A-STAIR")
+    c.keep_clear(line, 6.0)
+    c.keep_clear(Point(hx, hy).buffer(size), HARD)
 
 
 def emit_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:

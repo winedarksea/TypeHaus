@@ -23,7 +23,13 @@ from typehaus.emit.draw.floor_sheet.part import (
     storey_key,
     storey_views,
 )
-from typehaus.emit.draw.floor_sheet.tables import draw_key, note_block, opening_blocks
+from typehaus.emit.draw.floor_sheet.tables import (
+    draw_key,
+    note_block,
+    opening_blocks,
+    room_block,
+)
+from typehaus.emit.draw.floor_sheet.wall_types import wall_table
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.scene import Frame, Scene
@@ -62,7 +68,25 @@ def floor_sheet(model: ResolvedModel, storey: str, view: StoreyView) -> Scene | 
         if len(parts) == 1 + len(others):
             return _arranged(level, storey, (scale, label), paper, parts[0],
                              storey_key(model, storey, view), garage=view.name == "GARAGE")
-    return None
+    return _least(model, level, storey, view, paper) if view.half else None
+
+
+def _least(model: ResolvedModel, level: ResolvedModel, storey: str, view: StoreyView,
+           paper) -> Scene | None:
+    """This side of the match line by itself, where no rung holds both sides."""
+    _vx, _vy, vw, vh = viewport_box(paper)
+    part = None
+    for rung in (r for r in ARCH_SCALES if r[0] <= LARGEST):
+        part = draw_part(model, storey, rung[0], view)
+        if part is None or (part.size()[0] <= vw and part.size()[1] <= vh - CAPTION_IN):
+            break
+    if part is None:
+        return None
+    if part.size()[0] > vw or part.size()[1] > vh - CAPTION_IN:
+        _LOG.warning("%s runs off its sheet: at %s it needs %.1f x %.1f in, and there is "
+                     "%.1f x %.1f", view.id, rung[1], *part.size(), vw, vh - CAPTION_IN)
+    return _arranged(level, storey, rung, paper, part, storey_key(model, storey, view),
+                     garage=view.name == "GARAGE")
 
 
 def _framed(storey: str, held, paper, part: Part) -> Scene:
@@ -101,7 +125,8 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
     if rect[2] - rect[0] >= _MIN_TABLES_IN - 0.5 and rect[3] - rect[1] >= 2.5:
         key, size = _key(part, rung[0], model_at(rect[0], rect[3]))
         nodes += key.finished()
-        pieces = _tables(model, part, paper, rect, size, (arrow, stamp, corner), garage)
+        below = (vx + 0.1, vy + CAPTION_IN + 0.1, left + w, top - h - 0.3)
+        pieces = _tables(model, part, paper, rect, size, (arrow, stamp, corner), garage, below)
     cx, cy = model_at(vx + vw / 2.0, vy + vh / 2.0)
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), center=(cx, cy), scale=rung[0],
                   scale_label=rung[1])
@@ -116,34 +141,48 @@ def _key(part: Part, scale: float, at) -> tuple[Canvas, tuple[float, float]]:
     return c, size
 
 
-def _tables(model, part: Part, paper, rect: Rect, key, avoid, garage: bool) -> tuple:
+def _tables(model, part: Part, paper, rect: Rect, key, avoid, garage: bool,
+            below: Rect) -> tuple:
     """The first of (all tables, notes alone) that prints whole in ``rect`` round the key."""
     from typehaus.emit.draw.schedules.paged_tables import Area, paginate
 
     notes = note_block(model, part, garage)
     openings = opening_blocks(model, part.openings, escape_openings(model))
+    walls = wall_table(part.types) if part.types is not None else None
+    last = [*([walls] if walls else []), *room_block(part), notes]
+    arrow = avoid[0]
     keyed = (rect[0] - 0.1, rect[3] - key[1] - 0.15, rect[0] + key[0] + 0.3, rect[3] + 0.5)
     clear = tuple(r for r in (*avoid, keyed) if r is not None)
 
-    def laid(blocks, x0: float, top: float) -> list | None:
-        area = Area(x0, rect[1], rect[2], top, avoid=clear)
-        if rect[2] - x0 < 2.5 or top - rect[1] < 1.0:
+    def laid(blocks, x0: float, top: float, x1: float = rect[2]) -> list | None:
+        area = Area(x0, rect[1], x1, top, avoid=clear)
+        if x1 - x0 < 2.5 or top - rect[1] < 1.0:
             return None
         pages = paginate(blocks, paper, (area,))
         return pages[0] if len(pages) == 1 and pages[0] else None
 
     for blocks in (openings, openings[:1]):  # beside the key, the notes under both
-        beside = laid(blocks, keyed[2], rect[3]) if blocks else None
-        under = laid([notes], rect[0], min(keyed[1], *(p.bottom - 0.3 for p in beside))) \
+        # Clear of the north arrow, or all under it: the heads stand in one line.
+        beside = (laid(blocks, keyed[2], rect[3], arrow[0] - 0.1)
+                  or laid(blocks, keyed[2], arrow[1] - 0.1)) if blocks else None
+        under = laid(last, rect[0], min(keyed[1], *(p.bottom - 0.3 for p in beside))) \
             if beside else None
         if beside and under:
             return (*beside, *under)
-    for blocks in ([notes, *openings], [notes, *openings[:1]], [notes]):
+    if openings and below[3] - below[1] >= 1.0:  # the openings under the plan
+        strip = Area(*below, avoid=clear)
+        pages = paginate(openings, paper, (strip,))
+        found = laid(last, rect[0], keyed[1]) if len(pages) == 1 else None
+        if found:
+            return (*pages[0], *found)
+    for blocks in ([*last, *openings], [*last, *openings[:1]], last, [notes]):
         for x0, top in ((rect[0], rect[3]), (rect[0], keyed[1]), (keyed[2], rect[3])):
             found = laid(blocks, x0, top)
             if found:
-                _LOG.warning("floor sheet: %d of %d opening tables left off", len(openings)
-                             - len(blocks) + 1, len(openings))
+                left_off = sum(b not in blocks for b in openings)
+                if left_off:
+                    _LOG.warning("floor sheet: %d of %d opening tables left off", left_off,
+                                 len(openings))
                 return tuple(found)
     _LOG.warning("floor sheet: no room for its tables or notes")
     return ()

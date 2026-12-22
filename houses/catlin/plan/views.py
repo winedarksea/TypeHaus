@@ -54,11 +54,12 @@ _SERVICE_RISERS = _risers(tuple("ST-G-SERVICE:riser:" + str(i) for i in range(6)
 DETAIL_SLICES = [
     # West basement wall + footing + slab edge, cut at y=17'-0" through W-B-W2,
     # between the y=16'/17'-4" joist and stud lines.
-    Slice(uid="CVD901AAAA", tag="SL-D-FNDN", kind=SliceKind.DETAIL, title="Foundation detail",
+    Slice(uid="CVD901AAAA", tag="SL-D-FNDN", kind=SliceKind.DETAIL, title="Basement wall on its footing",
+         trades=("earth", "drainage", "concrete", "insulation"),
          cut_origin=pt(ft(0), ft(17)), cut_direction="x",
          dimensions=(
-             _z("storey:basement", "storey:main", inch(30), "{} fl. to fl."),
-             _z("W-B-W2:bottom", "W-B-W2:top", inch(14), "{} fdn wall")),
+             _z("storey:basement", "storey:main", inch(30), "{} floor to floor"),
+             _z("W-B-W2:bottom", "W-B-W2:top", inch(14), "{} foundation wall")),
          crop=(pt(ft(-2), ft(-12)), pt(ft(3), ft(1))),
          exaggeration=ExaggerationSpec(min_draw_thickness=inch(2))),
     # FS-M-NE's open-web trusses seated on W-B-E1 (decision #112): the 3" seat, the PT
@@ -66,11 +67,13 @@ DETAIL_SLICES = [
     # y=15'-8" truss line (lines at 156 + 16k", decision #112), cropped to the east bearing.
     # Tag and uid kept from the BuildDeck bearing detail it replaces.
     Slice(uid="CVD902AAAA", tag="SL-D-DECKBRG", kind=SliceKind.DETAIL,
+         trades=("concrete", "framing"),
          title="Floor truss bearing detail",
          cut_origin=pt(ft(0), ft(15, 8)), cut_direction="x",
          dimensions=(
              _z("FS-M-NE:bottom", "FS-M-NE:top", inch(408), "{} truss"),) + _chain(
-             "u", ("W-B-E1:left", "W-B-E1:right"), inch(-20), ("{} fdn wall + CI",)),
+             "u", ("W-B-E1:left", "W-B-E1:right"), inch(-20),
+             ("{} foundation wall and insulation",)),
          crop=(pt(ft(33), ft(-2)), pt(ft(38, 6), ft(1, 6))),
          exaggeration=ExaggerationSpec(min_draw_thickness=inch(2))),
     # Typical exterior wall section — south wall, full height (cut x=10', through
@@ -84,12 +87,13 @@ DETAIL_SLICES = [
     # is to show that stack. -2'-0" holds the brick (-13 5/8"), the beam (-8"..-22") and the
     # isolation board between the beam and FT-B-S2/S3, with room to spare.
     Slice(uid="CVD903AAAA", tag="SL-D-WALLTYP", kind=SliceKind.DETAIL,
+         trades=("framing", "siding", "insulation", "openings", "drywall"),
          title="Typical exterior wall section, south (board and batten)",
          cut_origin=pt(ft(10), ft(0)), cut_direction="y",
          dimensions=_chain(
              "z", ("storey:basement", "storey:main", "storey:second", "storey:attic",
                    "W-A-S2:top"), inch(40),
-             ("{} bsmt", "{} main", "{} second", "{} to plate")),
+             ("{} basement", "{} main floor", "{} second floor", "{} to gable wall top")),
          crop=(pt(ft(-2), ft(-10)), pt(ft(6), ft(30)))),
     # Ridge plate on the bearing wall — cut perpendicular to the N-S ridge (direction="x" at
     # y=18') so the section shows the ridge's peak; the 26'-33' crop holds the beam band
@@ -97,11 +101,13 @@ DETAIL_SLICES = [
     # beam soffit) to the roof's own cut top, the finished surface at the peak: A-301's
     # RIDGE EL., not its T.O. RAFTER.
     Slice(uid="CVD904AAAA", tag="SL-D-RIDGE", kind=SliceKind.DETAIL,
+         trades=("framing", "roofing", "insulation"),
          title="Ridge plate on the bearing wall",
+         notes_key="roof_ridge:RF-HOUSE",
          cut_origin=pt(ft(0), ft(18)), cut_direction="x",
          dimensions=(
-             _z("W-A-C2M:top", "RF-HOUSE:top", inch(232), "{} plate to fin. ridge"),),
-         crop=(pt(ft(10), ft(26)), pt(ft(26), ft(33)))),
+             _z("W-A-C2M:top", "RF-HOUSE:top", inch(250), "{} wall top to finished ridge"),),
+         crop=(pt(ft(14, 6), ft(27)), pt(ft(21, 6), ft(31)))),
     # Sauna room section — transverse cut at y=6'-0" (2026-11-25), x 8'-0"..19'-6": through
     # both decks north of the recliner, the step and D-B-SAUNA (RO y 4'-2"..6'-4").
     # This documentation-only crop reaches the floor slab, so the sauna liner base, slab
@@ -109,12 +115,19 @@ DETAIL_SLICES = [
     # slope to drain, hung drop ceiling below the main-floor deck) all render. The crop runs
     # floor-to-ceiling: z from ~9" below the floor up past the deck underside.
     Slice(uid="CVD905AAAA", tag="SL-D-SAUNA", kind=SliceKind.DETAIL,
-         title="Sauna room section",
+         trades=("framing", "insulation", "carpentry", "electrical"),
+         title="Sauna room section through the benches, looking north",
+         notes_key="storey_stack:rim:INT_2X6_BRG_RC_HALF|SAUNA_LINER_INT_2X6_BRG",
          cut_origin=pt(ft(14), inch(72)), cut_direction="x",
          dimensions=_chain("z", ("storey:basement", "FURN-B-SAUNA-STEP:top",
                                   "FURN-B-SAUNA-LOWER:top", "FURN-B-SAUNA-UPPER:top",
-                                  "CEIL-RM-B-SAUNA:bottom"), inch(196)) + (
-             _z("storey:basement", "CEIL-RM-B-SAUNA:bottom", inch(204), "{} headroom"),
+                                  "CEIL-RM-B-SAUNA:bottom"), inch(221),
+                           ("{} step", "{} lower deck", "{} upper deck", "{} to ceiling")) + (
+             _z("storey:basement", "CEIL-RM-B-SAUNA:bottom", inch(230), "{} headroom"),
+             _z("EQ-B-SAUNA-HTR:top", "CEIL-RM-B-SAUNA:bottom", inch(200),
+                "{} heater to ceiling"),
+             _u("FURN-B-SAUNA-LOWER:right", "EQ-B-SAUNA-HTR:left",
+                "EQ-B-SAUNA-HTR:top", "{} to heater", inch(-6)),
              _u("FURN-B-SAUNA-UPPER:left", "FURN-B-SAUNA-UPPER:right",
                 "FURN-B-SAUNA-UPPER:top", offset=inch(3)),
              _u("FURN-B-SAUNA-LOWER:left", "FURN-B-SAUNA-LOWER:right",
@@ -125,6 +138,7 @@ DETAIL_SLICES = [
          exaggeration=ExaggerationSpec(min_draw_thickness=inch(1))),
     # Through the recliner on the lower deck and the heater: back north, feet south.
     Slice(uid="RP18WM2C5X", tag="SL-D-SAUNA-READING", kind=SliceKind.DETAIL,
+         trades=("carpentry",),
          title="Sauna window-side reading recliner",
          cut_origin=pt(ft(14), inch(24)), cut_direction="x",
          dimensions=(
@@ -138,6 +152,7 @@ DETAIL_SLICES = [
     # Hall bath shower section — cut plane x=5' through FX-S-BATH1-SH so the recess,
     # tile-on-backer sides, glass panel, and (once authorable) the HRV takeoff render.
     Slice(uid="CVD906AAAA", tag="SL-D-SHOWER", kind=SliceKind.DETAIL,
+         trades=("framing", "plumbing", "tile"),
          title="Hall bath shower section",
          cut_origin=pt(ft(5), ft(32, 10)), cut_direction="y",
          crop=(pt(m(8.4), m(2.7)), pt(m(11.3), m(5.8)))),
@@ -159,19 +174,23 @@ DETAIL_SLICES = [
     # thing it is meant to show.
     # Claims the screen's tie-relief condition, so the MDO note's sheet notes print here.
     Slice(uid="BWD901AAAA", tag="SL-D-NORTH-ENTRY", kind=SliceKind.DETAIL,
+         trades=("concrete", "framing", "siding"),
          title="North entry: gable, bridge landing and east tiers",
          condition_key="opening_perimeter:ENTRY_SCREEN_WALL",
          cut_origin=pt(ft(0), ft(DETAIL_CUT_Y_FT)), cut_direction="x",
-         dimensions=_TIER_RISERS + _TIER_GOINGS,
+         dimensions=_TIER_RISERS + _TIER_GOINGS + (
+             _z("SL-WK-C:top", "BM-BW-RE:bottom", inch(330), "{} clear under the canopy beam"),),
          crop=(pt(ft(4), ft(-4)), pt(ft(32), ft(16))),
          exaggeration=ExaggerationSpec(min_draw_thickness=inch(1))),
     # Cut on D-G-SERVICE's centreline: x=8'-3" with the 32in leaf and 11in offset
     # (2026-10-25; east jamb remains x=9'-7"). Nothing links this to SERVICE_DOOR_OFFSET.
     Slice(uid="BWD902AAAA", tag="SL-D-NORTH-BRIDGE", kind=SliceKind.DETAIL,
+         trades=("earth", "concrete", "framing"),
          title="North entry longitudinal foundation and threshold section",
          cut_origin=pt(ft(8, 3), ft(0)), cut_direction="y",
          dimensions=_SERVICE_RISERS,
-         crop=(pt(ft(34), ft(-11)), pt(ft(52), ft(16)))),
+         # Stops over the canopy roof: the bath above is not this section's subject.
+         crop=(pt(ft(34), ft(-11)), pt(ft(52), ft(8, 11)))),
     # ** THE DRAWING THAT PROVES THE ATTIC CHANGE, AND THE ONE THAT WOULD CATCH IT COMING
     # UNDONE. ** FO-A-HALL takes the attic deck away over x 10'-0"..18'-0", so the stair
     # hall runs open from the second floor to the roof underside. Nothing about that is
@@ -193,6 +212,7 @@ DETAIL_SLICES = [
     # there means `resolve/ceilings.py` has stopped subtracting deck openings, or
     # FO-A-HALL has fallen out of `FS-ATTIC.openings`.
     Slice(uid="CVD907AAAA", tag="SL-D-STAIRVOID", kind=SliceKind.DETAIL,
+         trades=("framing", "stairs", "drywall"),
          title="Stair hall void section",
          cut_origin=pt(ft(0), ft(30)), cut_direction="x",
          dimensions=_chain(
@@ -261,7 +281,8 @@ DETAIL_SLICES = [
     # (under the trough) to 5" above. Leaders come from the
     # zero-overhang eave overlay, run for any authored detail whose crop holds an eave.
     Slice(uid="PWAJW7KF6Y", tag="SL-D-EAVE", kind=SliceKind.DETAIL,
-         title="East eave: Image II eave, pan hem and box gutter",
+         trades=("framing", "roofing", "gutters", "siding", "insulation"),
+         title="East eave between seams: roof pan hemmed over the eave trim",
          cut_origin=pt(ft(0), ft(17, 4)), cut_direction="x",
          dimensions=(
              _u("RF-HOUSE:right", "TR-RF-GUTTER-E-1:right", "TR-RF-GUTTER-E-1:top",
@@ -271,7 +292,8 @@ DETAIL_SLICES = [
          scale="3\"=1'"),
     # The same eave cut along the seam at y=16'-8": the rib end a mid-pan cut cannot show.
     Slice(uid="3M64G7WDBP", tag="SL-D-EAVE-RIB", kind=SliceKind.DETAIL,
-         title="East eave at a seam: Image II rib end sealed",
+         trades=("roofing", "gutters", "siding"),
+         title="East eave at a seam: rib end notched and sealed",
          cut_origin=pt(ft(0), ft(16, 8)), cut_direction="x",
          crop=(pt(inch(_EAVE_FACE_E_IN - 7), inch(EAVE_DECK_IN - 9)),
                pt(inch(_EAVE_FACE_E_IN + 9.5), inch(EAVE_DECK_IN + 5))),

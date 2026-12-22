@@ -108,6 +108,7 @@ _EXACT: dict[str, str] = {
     "A-FLOR-OPEN": SHELL,
     "A-CLNG-OPEN": SHELL,  # a ceiling hatch, the same shell read overhead
     "L-SITE-GRAD": SITE,
+    "A-FNDN-ELEV": SHELL,
 }
 
 #: Prefix ladder, longest prefix first so ``A-SITE-ANNO`` beats ``A-SITE``. Order within a

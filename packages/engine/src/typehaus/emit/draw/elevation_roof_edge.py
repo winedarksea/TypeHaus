@@ -2,7 +2,7 @@
 
 ``resolve/roof_edge.py`` hangs the fascia, soffit and gutter as members of the roof, so they
 reach the geometry IR as ``framing``, which an elevation skips. The gable's own skin is its
-wall's (``wall_skin``, decision #183) and draws in that wall's outline.
+wall's (``wall_skin``, decision #184) and draws in that wall's outline.
 """
 
 from __future__ import annotations

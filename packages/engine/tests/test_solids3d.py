@@ -39,7 +39,7 @@ from typehaus.solids3d.recorder import drawn_placeables  # noqa: E402
 # one is PR-B-RFG-HP2-GYM through W-M-S2's lowest outer girt (not intended, open). The 4"
 # vent grew vent|wall and grazes an attic joist (framing|vent). baseboard|insulation is
 # W-A-S3's base end 0.22" past the corner into the roof bay fill over W-A-E1's 3" plates.
-# *|wall_skin (#183): laps the roof's own framing element used to hide. framing| is the garage gable
+# *|wall_skin (#184): laps the roof's own framing element used to hide. framing| is the garage gable
 # trusses' webs in the gable sheathing's plane (OPEN) and the eave girt blocks in the heel foam.
 # connector_embedded|fireblock: the NW corner STHD's leaf, on W-M-N3B's stud face, passes the
 # 3/4" FO-M-ERV-OA lid sheet, which runs 1/4" past that face (3" x 0.1"; the lid is notched).

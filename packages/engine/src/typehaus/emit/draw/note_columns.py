@@ -6,7 +6,7 @@ face's. A sheet's own notes column is ``sheet_furniture``'s.
 
 from __future__ import annotations
 
-from typehaus.emit.draw.sheet_style import BODY, text_kw
+from typehaus.emit.draw.sheet_style import BODY, text_kw, us_spelling
 from typehaus.emit.draw.typography import CHAR_ASPECT, LINE_SPACING, NOTES_PT, wrap_columns_for
 
 # Notes panel proportions, from the reference detail scripts (roof_wall_eave_detail_ifc.py:
@@ -36,10 +36,10 @@ def _wrap_notes(lines, columns: int) -> list[str]:
     wrapped: list[str] = []
     for line in lines:
         if line.startswith("• "):
-            wrapped.extend(textwrap.wrap(line, width=columns,
+            wrapped.extend(textwrap.wrap(us_spelling(line), width=columns,
                                          subsequent_indent="  ") or [line])
         else:
-            wrapped.extend(textwrap.wrap(line, width=columns) or [line])
+            wrapped.extend(textwrap.wrap(us_spelling(line), width=columns) or [line])
     return wrapped
 
 
@@ -97,7 +97,7 @@ def note_pages(notes, band, later_band=None) -> list[list[list[str]]]:
 
 def _wrap_one(line: str, columns: int, textwrap) -> list[str]:
     indent = "  " if line.startswith("• ") else ""
-    return textwrap.wrap(line, width=columns, subsequent_indent=indent) or [line]
+    return textwrap.wrap(us_spelling(line), width=columns, subsequent_indent=indent) or [line]
 
 
 def _draw_notes_band(fig, frame, columns_of_lines, band) -> None:

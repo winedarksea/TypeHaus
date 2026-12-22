@@ -20,7 +20,7 @@ module drives so a roof picks up both halves of its edge in one pass.
 Both take their shape from ``FramedMember``: unlike ``ResolvedSolid`` (a plan prism), a member
 carries different elevations at each end, which is what a raked gable and a sloped rake fascia
 need. The trim is filed on the roof; the skin is a ``WallSkinExtension`` on the wall it
-continues, never a roof member (decision #183).
+continues, never a roof member (decision #184).
 """
 
 from __future__ import annotations

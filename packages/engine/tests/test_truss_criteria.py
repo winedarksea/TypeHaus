@@ -6,44 +6,72 @@ import pytest
 
 
 @pytest.fixture(scope="module")
-def block(catlin_ctx):
-    from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_block
+def tables(catlin_ctx):
+    from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_tables
 
-    return "\n".join(truss_criteria_block(catlin_ctx.model, catlin_ctx.preferences))
-
-
-def test_roof_reactions_follow_the_drift_triangle(block) -> None:
-    """§1: 1,464 / 2,353 / 2,052 lb on the canopy trusses; garage truss-000 1,916 lb."""
-    for text in ("truss-000 1,464 lb; truss-001 2,353 lb; truss-002 2,052 lb",
-                 "truss-000 1,916 lb; truss-001 1,681 lb"):
-        assert text in block
+    return truss_criteria_tables(catlin_ctx.model, catlin_ctx.preferences)
 
 
-def test_uplift_is_specified_and_the_nail_is_on_the_schedule(block) -> None:
-    assert "MAX NET UPLIFT 450 LB PER HEEL AT BM-BW-RW, BM-BW-RE" in block
-    assert "H2.5ASS, SPF COLUMN 615 LB WITH ALL TRUSS NAILS LANDING (0.73)" in block
-    assert "SSA8D stainless ring-shank" in block
+@pytest.fixture(scope="module")
+def by_roof(tables):
+    """The requirement table's rows under each roof's section row."""
+    out: dict[str, list] = {}
+    for row in next(t for t in tables if t.title == "ROOF TRUSS REQUIREMENTS").rows:
+        if isinstance(row, str):
+            rows = out.setdefault(row, [])
+        else:
+            rows.append(row)
+    return {roof: dict(rows) for roof, rows in out.items()}
+
+
+def test_roof_reactions_follow_the_drift_triangle(tables) -> None:
+    """§1: 1,464 / 2,353 / 2,052 lb on the canopy trusses; the first garage truss 1,916 lb."""
+    rows = next(t for t in tables if t.title == "ROOF TRUSS LOADS").rows
+    found = [(row[1], row[8], row[9]) for row in rows]
+    assert found[:3] == [("Canopy roof", "88.5", "1,464"), ("Canopy roof", "78.2", "2,353"),
+                         ("Canopy roof", "68.0", "2,052")]
+    assert found[3:5] == [("Garage roof", "58.0", "1,916"), ("Garage roof", "48.0", "1,681")]
+
+
+def test_a_wall_drawn_in_segments_is_one_bearing_line(catlin_ctx) -> None:
+    """RF-HOUSE names four walls on two lines: each carries half the 37'-2 1/2" span."""
+    from typehaus.engineering.truss_on_beam import half_span_ft
+
+    roof = next(r for r in catlin_ctx.model.roofs if r.tag == "RF-HOUSE")
+    assert half_span_ft(catlin_ctx.engineering.context, roof) == pytest.approx(18.604, abs=1e-3)
+
+
+def test_uplift_is_specified_and_the_nail_is_on_the_schedule(by_roof) -> None:
+    canopy, garage = by_roof["Canopy roof"], by_roof["Garage roof"]
+    assert canopy["Net uplift"] == "450 lb at each heel, every truss"
+    assert "H2.5ASS: 615 lb in SPF, all truss nails landing (0.73)" in canopy["Heel tie"]
+    assert "SSA8D stainless ring-shank" in canopy["Heel tie"]
     # Simpson fn. 14: design 289 against the 260 lb three-nail row is 1.11 on the canopy.
-    assert "DESIGN UPLIFT 289 LB AGAINST THE THREE-NAIL 2x4 CHORD ROW 260 LB" in block
-    assert "1.11, SO THE HEEL STANDS ONLY WITH ALL FIVE TRUSS NAILS LANDING" in block
-    assert "DESIGN UPLIFT 178 LB AGAINST THE THREE-NAIL 2x4 CHORD ROW 260 LB" in block
-    assert "CLOSED EITHER WAY" in block
-    assert "CLOSED ONLY IF THE HEEL CONDITION ABOVE IS CONFIRMED" in block
+    three = "Heel tie, three truss nails"
+    assert canopy[three].startswith("260 lb") and "289 lb design uplift (1.11)" in canopy[three]
+    assert canopy[three].endswith("passes only with all truss nails landing")
+    assert "178 lb design uplift (0.68): passes either way" in garage[three]
+    assert "only if the heel condition" in canopy["Structure under the trusses"]
     # The truss's own chord bearing is the supplier's, said aloud with the number it accepts.
-    assert "CHORD BEARING ON BM-BW-RW: THE SUPPLIER CHECKS THE TRUSS CHORD'S OWN FC-PERP" in block
-    assert "AT MAX 2,353 LB, 1.5 IN CHORD ON 5.5 IN OF BEARING = 285 PSI" in block
-    assert "N-S 764 LB AXIAL" in block
+    assert canopy["Chord bearing"].startswith("Supplier checks")
+    assert '2,353 lb on 1.5" x 5.5" of beam = 285 psi' in canopy["Chord bearing"]
+    assert canopy["Wind force in the top chord"].startswith("764 lb")
 
 
-def test_floor_orders_carry_their_applied_loads(block) -> None:
+def test_floor_orders_carry_their_applied_loads(tables) -> None:
     """§2: line 316 per-ply West 118 / East 190; J12's line 272 east max 2,327 of 3,500."""
-    assert "PER PLY ADDS 118 LB WEST, 190 LB EAST; MAX 753 / 826 LB" in block
-    assert "MAX 1,236 / 2,327 LB" in block
-    assert "CLOSED - MAX 2,327 LB AGAINST THE MAKER'S PUBLISHED 3,500 LB" in block
+    ne, west = (dict(t.rows) for t in tables if t.title.startswith("FLOOR TRUSS ORDER"))
+    line = ne["11th line from the south, doubled"]
+    assert "Adds 118 lb west and 190 lb east to each ply; most 753 lb west, 826 lb east" in line
+    assert "most 1,236 lb west, 2,327 lb east" in west["17th line from the south"]
+    assert west["Structure under the trusses"] == (
+        "Passes: at most 2,327 lb against the maker's published 3,500 lb")
 
 
-def test_the_two_statuses_never_merge(block) -> None:
-    assert block.count("SUPPORTING STRUCTURE") == 4 and block.count("COMPONENT: OPEN") == 4
+def test_the_two_statuses_never_merge(tables) -> None:
+    rows = [row for table in tables for row in table.rows if not isinstance(row, str)]
+    assert sum(row[0] == "Structure under the trusses" for row in rows) == 4
+    assert sum(row[0] == "Truss design" and row[1].startswith("Open") for row in rows) == 4
 
 
 def test_supporting_structure_closes_and_the_component_stays_open(catlin_ctx) -> None:

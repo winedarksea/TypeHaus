@@ -30,7 +30,13 @@ from typehaus.emit.draw.scene import (
     Text,
 )
 from typehaus.emit.draw.scene_bounds import _LEADER_TEXT_H, _leader_align
-from typehaus.emit.draw.sheet_style import DIMENSION, print_size_pt, scene_text_kw, text_kw
+from typehaus.emit.draw.sheet_style import (
+    DIMENSION,
+    print_size_pt,
+    scene_text_kw,
+    text_kw,
+    us_spelling,
+)
 from typehaus.emit.draw.typography import MIN_PT, feet_inches_8th
 from typehaus.emit.draw.wall_poche import _poche_for
 
@@ -114,7 +120,7 @@ def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) 
         elif isinstance(node, Text):
             ha = {"left": "left", "center": "center", "right": "right"}[node.align]
             scaled_text.append((
-                ax.text(node.anchor[0], node.anchor[1], node.content,
+                ax.text(node.anchor[0], node.anchor[1], us_spelling(node.content),
                         ha=ha, va="center", rotation=node.rotation, rotation_mode="anchor",
                         **scene_text_kw(node.content, node.height_pt)),
                 node.height, node.height_pt,
@@ -132,7 +138,7 @@ def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) 
                         arrowprops=dict(arrowstyle="-|>", color="#333", lw=0.8,
                                         mutation_scale=7, shrinkA=0.0, shrinkB=0.0))
             scaled_text.append((
-                ax.text(node.at[0], node.at[1], node.text,
+                ax.text(node.at[0], node.at[1], us_spelling(node.text),
                         ha=_leader_align(node), va="center",
                         **scene_text_kw(node.text, node.height_pt),
                         bbox=dict(facecolor="white", edgecolor="none", alpha=0.75,
@@ -150,10 +156,24 @@ def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) 
 
 
 _DIM_COLOR = "#204070"
+_TICK_PT = 3.6      #: half a tick's width and height
+
+
+def _dimension_line(ax: object, node: ArchDimension, a: tuple[float, float],
+                    b: tuple[float, float]) -> None:
+    if node.terminator == "arrow":
+        ax.annotate("", xy=b, xytext=a,
+                    arrowprops=dict(arrowstyle="<->", color=_DIM_COLOR, lw=0.6))
+        return
+    from matplotlib.path import Path
+
+    ax.plot((a[0], b[0]), (a[1], b[1]), color=_DIM_COLOR, lw=0.6,
+            marker=Path([(-1.0, -1.0), (1.0, 1.0)]), markersize=2.0 * _TICK_PT,
+            markeredgecolor=_DIM_COLOR, markeredgewidth=1.0)
 
 
 def _draw_dimension(ax: object, node: ArchDimension) -> None:
-    """Dimension line, arrows and string: text ABOVE a horizontal line, LEFT of a vertical one.
+    """Dimension line, its ends and string: text ABOVE a horizontal line, LEFT of a vertical one.
 
     That is the aligned-text convention — every string reads from the bottom or the right
     of the sheet. The gap is in points, so it is the same on paper at every scale. A string
@@ -172,8 +192,7 @@ def _draw_dimension(ax: object, node: ArchDimension) -> None:
     if vertical:
         x = node.p0[0] + node.offset
         lo, hi = sorted((node.p0[1], node.p1[1]))
-        ax.annotate("", xy=(x, node.p1[1]), xytext=(x, node.p0[1]),
-                    arrowprops=dict(arrowstyle="<->", color=_DIM_COLOR, lw=0.6))
+        _dimension_line(ax, node, (x, node.p0[1]), (x, node.p1[1]))
         at = (x, (lo + hi) / 2 + node.text_along)
         ax.annotate(label, xy=at, xytext=(-DODGE_GAP_PT, 0), rotation=90,
                     ha="right", va="center", **style)
@@ -183,8 +202,7 @@ def _draw_dimension(ax: object, node: ArchDimension) -> None:
     else:
         y = node.p0[1] + node.offset
         lo, hi = sorted((node.p0[0], node.p1[0]))
-        ax.annotate("", xy=(node.p1[0], y), xytext=(node.p0[0], y),
-                    arrowprops=dict(arrowstyle="<->", color=_DIM_COLOR, lw=0.6))
+        _dimension_line(ax, node, (node.p0[0], y), (node.p1[0], y))
         at = ((lo + hi) / 2 + node.text_along, y)
         ax.annotate(label, xy=at, xytext=(0, DODGE_GAP_PT), ha="center", va="bottom",
                     **style)

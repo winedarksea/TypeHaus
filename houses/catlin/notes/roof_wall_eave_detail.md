@@ -21,11 +21,11 @@ source:
 
 ### General
 - Roof: TJI 230 at 24" o.c., milled LSL ridge plate. LSTA18, H8 primary.
-- Bay: 5" ccSPF on deck, R-30C batt. Foam is the air and vapour barrier.
+- Bay: 5" ccSPF on deck, R-30C batt. Foam is the air and vapor barrier.
 - Deck: 19/32" CDX, 40/20, oversailing the rafter ends to the girt face.
 - Butyl membrane 240 F, full field + eave strip-in. 24 ga Image II, nail flange.
 - {wall_roof:EXT_2X6|*} Wall: 2x6, 1/2" ply, 4" ccSPF, 1/2" gap, KDAT girts, 1-1/4" PBR. No WRB.
-- {wall_roof:INT_*} Partition stops 3/4" under rafters; SDPW19600 screw per crossing.
+- {wall_roof:INT_2X4*,wall_roof:INT_2X6_PLUMBING*} Partition stops 3/4" under rafters; SDPW19600 screw per crossing.
 
 ### Keyed
 - {wall_roof:EXT_2X6|*} [K1] Birdsmouth: heel at plate outer face, 2-1/2" seat, 1-1/4" cut. 7/8" beveled stiffeners both sides. H8 each rafter.
@@ -44,12 +44,12 @@ source:
 - Protect staged and installed LSL from rain, standing water and wet work until dried in; inspect any wetted LSL for swelling before enclosure.
 
 ### Spec 07 21 00
-- Hold point: plywood under 16% MC, bay by bay, before foam.
+- Hold point: sheathing under 16% moisture content, bay by bay, before the foam.
 - Hold point: inspect every bay for voids before the batts go in.
 
 ### Spec 07 61 00
-- Measure eave offsets off the Extended Eave face.
-- Build order: block, girt, deck, membrane, gutter, eave, strip-in, tape, pan, rib fill. Insulate after.
+- House eave: measure offsets off the face of the Extended Eave trim.
+- House eave, build order: block, girt, deck, membrane, gutter, eave trim, strip-in, tape, roof pan, rib fill. Insulate after that.
 
 # Notes
 

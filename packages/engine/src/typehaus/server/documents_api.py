@@ -43,6 +43,17 @@ def find_manifest(house_dir: Path) -> tuple[Path, dict[str, Any]] | None:
     return None
 
 
+def list_packets(house_dir: Path) -> list[dict[str, Any]]:
+    """The trade packets ``haus print --packet`` left, by its manifest, still on disk."""
+    folder = house_dir / "out" / "packets"
+    try:
+        rows = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))["packets"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    return [row for row in rows if Path(row["pdf"]).name == row["pdf"]
+            and (folder / row["pdf"]).is_file()]
+
+
 #: What ``haus render`` leaves in ``out/render/``, with the type each is served as.
 RENDER_FORMATS = {".png": "image/png", ".svg": "image/svg+xml",
                   ".psd": "image/vnd.adobe.photoshop"}
@@ -99,6 +110,20 @@ def register_documents_routes(app: Any, state: Any) -> None:
             return JSONResponse({"error": f"{name} not printed — run `haus print`"},
                                 status_code=404)
         return FileResponse(path, media_type="application/pdf")
+
+    @app.get("/packets")
+    def get_packets() -> Any:
+        """The trade packets on disk. Empty, not a 404, when none has been printed."""
+        return JSONResponse({"packets": list_packets(state.house_dir)})
+
+    @app.get("/packets/{name}")
+    def get_packet_pdf(name: str) -> Any:
+        """One packet, by a file name its manifest lists."""
+        if name not in {row["pdf"] for row in list_packets(state.house_dir)}:
+            return JSONResponse({"error": f"no trade packet {name!r} — run "
+                                          "`haus print --packet`"}, status_code=404)
+        return FileResponse(state.house_dir / "out" / "packets" / name,
+                            media_type="application/pdf")
 
     @app.get("/renders")
     def get_renders() -> Any:

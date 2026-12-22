@@ -55,7 +55,7 @@ def test_board_feet_parses_dimensional_and_builtup_profiles() -> None:
 
 
 def _girt_returns(model) -> list:
-    """The one lumber layer of the wall skin over a truss (#183)."""
+    """The one lumber layer of the wall skin over a truss (#184)."""
     return [ext.member for ext in model.wall_skin_extensions if ext.function == "furring"]
 
 

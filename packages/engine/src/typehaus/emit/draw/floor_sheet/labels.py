@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import math
 from types import SimpleNamespace
 
@@ -11,28 +10,21 @@ from shapely.geometry import LineString, Point, Polygon, box
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, TAG, Canvas, pill, polygons
 from typehaus.emit.draw.floor_sheet.names import surface_name
-from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, wall_shape
+from typehaus.emit.draw.floor_sheet.outdoor import floor_level, leader
+from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, opening_box, wall_shape
 from typehaus.emit.draw.foundation_views import view_at
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.plan_alarms import _placed_alarms
 from typehaus.emit.draw.plan_attic_access import emit_attic_accesses
-from typehaus.emit.draw.plan_labels import (
-    LOW_HEAD_NOTE_SF,
-    MIN_NOTED_CEILING_SF,
-    SF_PER_M2,
-    _ceiling_planes,
-    _short_label,
-    room_name,
-)
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.plan_voids import _deck_openings, emit_floor_opening_rings
 from typehaus.emit.draw.scene import Polyline, SceneBuilder
+from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import FloorOpeningPurpose
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.room_floor import room_finished_floor_elevation
 
 SYMBOL = "A-ANNO-SYMB"
 PILL_H_IN = 0.20
@@ -43,8 +35,6 @@ ALARMS = {"smoke": ("S", "Smoke alarm"), "co": ("C", "Carbon monoxide alarm"),
           "combo": ("SC", "Smoke and carbon monoxide alarm"), "heat": ("H", "Heat alarm"),
           "leak": ("L", "Water leak sensor"), "freeze": ("F", "Low temperature sensor")}
 _ALARM_R_IN = 0.115
-
-_LOG = logging.getLogger(__name__)
 
 
 def emit_voids(c: Canvas, model: ResolvedModel, storey: str, poche: Polygon) -> tuple[list, bool]:
@@ -89,7 +79,15 @@ def emit_overhead_hatches(c: Canvas, model: ResolvedModel, storey: str) -> None:
     for record in model.attic_accesses:
         shape = Polygon([to_in(p) for p in record.ring])
         if record.storey == storey and c.holds((shape.centroid.x, shape.centroid.y)):
-            _beside(c, shape, ("ATTIC HATCH", "ABOVE"))
+            for words in (("ATTIC HATCH", "ABOVE"), ("ATTIC", "HATCH", "ABOVE")):
+                block = [(t, NOTE) for t in words]   # in the hatch, or it names another room
+                size = _stack_size(c, block)
+                found = c.best(size, _grid(c, shape, *size))
+                if found is not None and found[1] < HARD:
+                    _stack(c, found[0], block)
+                    break
+            else:
+                _beside(c, shape, ("ATTIC HATCH", "ABOVE"))
 
 
 def emit_open_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
@@ -105,6 +103,8 @@ def emit_open_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
             found = c.best(size, _grid(c, shape, *size))
             if found is not None and found[1] < HARD:
                 _stack(c, found[0], [("OPEN TO", NOTE), ("BELOW", NOTE)])
+            else:
+                c.lost.append("OPEN TO BELOW")
 
 
 def emit_ladders(c: Canvas, model: ResolvedModel, storey: str) -> None:
@@ -140,7 +140,7 @@ def _beside(c: Canvas, shape: Polygon, lines: tuple[str, ...]) -> None:
              ((mx, y0 - gap - size[1] / 2), 0.2), ((mx, y1 + gap + size[1] / 2), 0.3)]
     found = c.best(size, spots)
     if found is None or found[1] >= HARD:
-        _LOG.warning("no clear paper for %s", " ".join(lines))
+        c.lost.append(" ".join(lines))
     else:
         _stack(c, found[0], [(t, NOTE) for t in lines])
 
@@ -213,10 +213,22 @@ def emit_opening_marks(c: Canvas, model: ResolvedModel, storey: str, escapes: se
     return shown
 
 
+def emit_passage_widths(c: Canvas, model: ResolvedModel, storey: str) -> None:
+    """An opening with no door in it has no schedule mark: its clear width, beside it."""
+    marks, walls = opening_type_marks(model), {w.tag: w for w in cut_walls(model, storey)}
+    for opening in model.openings:
+        wall = walls.get(opening.host_wall)
+        if wall is None or opening.tag in marks or not cuts_through(opening):
+            continue
+        hole = opening_box(wall, wall_shape(wall), opening)
+        if hole is not None and c.holds(hole.centroid.coords[0]):
+            _beside(c, hole, (f"{feet_inches_8th(opening.width_m / M_PER_IN)} WIDE", "OPENING"))
+
+
 def _mark(c: Canvas, at, size, text: str, door: bool, target, poche: Polygon) -> None:
     ring = pill(at, *size, door)
     c.mask(Polygon(ring).bounds)
-    c.line(ring, SYMBOL, LIGHT, closed=True, fixed=True)
+    c.line(ring, SYMBOL, LIGHT, closed=True, fixed=True, anywhere=True)
     c.text(at, text, TAG, layer=SYMBOL, hard=False)
     lead = LineString([at, target]).difference(Polygon(ring))
     if not lead.is_empty and lead.difference(poche).length > _LEADER_FROM_IN * c.per * 1.6:
@@ -277,9 +289,13 @@ def emit_appliance_names(c: Canvas, model: ResolvedModel, storey: str) -> None:
             continue
         shape = Polygon([to_in(p) for p in item.footprint]).buffer(0)
         size = c.size(word, NOTE)
-        found = c.best(size, _grid(c, shape, *size)) if c.holds(shape.centroid.coords[0]) else None
+        if not c.holds(shape.centroid.coords[0]):
+            continue
+        found = c.best(size, _grid(c, shape, *size))
         if found is not None and found[1] < HARD:
             c.text(found[0], word, NOTE)
+        else:
+            leader(c, _middle(shape), [(word, NOTE)])
 
 
 def emit_surface_names(c: Canvas, model: ResolvedModel, storey: str, decks: dict) -> None:
@@ -294,64 +310,16 @@ def emit_surface_names(c: Canvas, model: ResolvedModel, storey: str, decks: dict
         if c.window is not None:
             shape = shape.intersection(box(*c.window))
         words = name.split()
-        for lines in ([name], words, words[-1:]):
+        level = floor_level(model, tag) if name == "SUNKEN COURT" else ""
+        tail = [level] if level else []
+        for lines in ([name, *tail], [*words, *tail], words[-1:]):
             size = (max(c.size(t, NOTE)[0] for t in lines), c.size("X", NOTE)[1] * len(lines))
             found = c.best(size, _grid(c, shape, *size))
             if found is not None and found[1] < HARD:
                 _stack(c, found[0], [(t, NOTE) for t in lines])
                 break
-
-
-def emit_room_names(c: Canvas, model: ResolvedModel, storey: str,
-                    enlarged: dict[str, str]) -> None:
-    """Name, area, ceiling height and enlarged plan, clear of the furniture where there is room."""
-    rooms = sorted((r for r in model.rooms if r.storey == storey and len(r.clear_face) >= 3),
-                   key=lambda r: r.area_m2)
-    for room in rooms:
-        shape = Polygon([to_in(p) for p in room.clear_face]).buffer(0)
-        shape = _largest(shape if c.window is None else shape.intersection(box(*c.window)))
-        if shape is None or shape.area < 100.0:
-            continue
-        found = None
-        for lost, lines in _room_lines(model, room, enlarged):
-            size = _stack_size(c, lines)
-            spot = c.best(size, _grid(c, shape, *size))
-            if spot is not None and (found is None or spot[1] + lost < found[0]):
-                found = (spot[1] + lost, spot[0], lines)
-        if found is None:  # wider than its room: centred, over its walls
-            at = shape.representative_point()
-            found = (0.0, (at.x, at.y), [(room_name(model, room.tag), NOTE)])
-        _stack(c, found[1], found[2])
-
-
-def _room_lines(model: ResolvedModel, room, enlarged: dict[str, str]):
-    """``(cost of what it leaves out, lines)``, fullest first; every form keeps the name."""
-    name = room_name(model, room.tag)
-    area = f"{room.area_m2 * SF_PER_M2:.0f} SF"
-    planes = _ceiling_planes(model, room, room_finished_floor_elevation(model, room))
-    noted = [p for p in planes if p[1] >= MIN_NOTED_CEILING_SF] or planes[:1]
-    heights = [p[0].replace(" FOLLOWS ROOF", " AT ROOF") for p in noted[:2]]
-    if len(noted) > 1:
-        heights = [f"{h}, {p[1]:.0f} SF" for h, p in zip(heights, noted, strict=False)]
-    low = room.head_limited_area_m2
-    if low is not None and (room.area_m2 - low) * SF_PER_M2 > LOW_HEAD_NOTE_SF:
-        heights.append(f"{low * SF_PER_M2:.0f} SF OVER 5'-0\"")
-    where = [f"SEE {enlarged[room.tag]}"] if room.tag in enlarged else []
-    words = name.split()
-    middle = len(words) // 2 or 1
-    broken = [" ".join(words[:middle]), " ".join(words[middle:])] if len(words) > 1 else None
-    short = _short_label(model, room.tag)
-    names = [[name], *([broken] if broken else []), *([[short]] if short else [])]
-    split = [part for h in heights for part in h.split(" ", 1)]
-    rest = [(0.0, [area, *heights, *where]), (0.5, [" ".join([area, *heights]), *where]),
-            (4.0, [area, *split, *where]), (5.0, [*heights, *where]), (6.0, [*split, *where]),
-            (9.0, [*heights]), (12.0, [area]), (15.0, [])]
-    for lost, tail in rest:
-        for rank, head in enumerate(names):
-            yield lost + 0.8 * rank, [*((t, NAME) for t in head), *((t, NOTE) for t in tail)]
-    for lost, tail in ((10.0, [area, *split]), (11.0, split)):
-        yield lost, [(t, NOTE) for t in ((broken or [name]) + tail)]
-    yield 18.0, [(t, NOTE) for t in (broken or [name])]
+        else:
+            leader(c, _middle(shape), [(t, NOTE) for t in [name, *tail]])
 
 
 def _stack_size(c: Canvas, lines) -> tuple[float, float]:
@@ -367,6 +335,11 @@ def _stack(c: Canvas, at, lines) -> None:
         c.text((at[0], y - h / 2.0), text, style,
                layer="A-AREA-IDEN" if style is NAME else "A-ANNO-TEXT")
         y -= h
+
+
+def _middle(shape: Polygon) -> tuple[float, float]:
+    at = shape.representative_point()
+    return at.x, at.y
 
 
 def _largest(shape) -> Polygon | None:

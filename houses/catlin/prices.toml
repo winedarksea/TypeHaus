@@ -143,7 +143,7 @@
 #   `fascia` profiles and the `soffit` profile (the ridge caps bill in [cladding_trim] since
 #   2026-10-27). Their edge_trim rows carry `also_in_framing: true`, which is the flag that says so.
 #
-#   The wall skin above the plate (eave strips, gables) left this section 2026-12-22 (#183): its
+#   The wall skin above the plate (eave strips, gables) left this section 2026-12-22 (#184): its
 #   cladding, sheathing and foam bill by the SF on the wall's own [envelope_layers] rows, its
 #   air gap is air, and only the girt return stays here ("1.5x1.5 panel").
 #
@@ -161,14 +161,14 @@
 # 2026-09-26: the three `corner_trim` profiles are gone — RF-HOUSE's formed drip edge
 # replaced the corner trim on all four edges. Every `* panel drip_edge` profile is billed in
 # [edge_trim] `drip_flashing` and is left blank here on purpose.
-# Retired 2026-12-22 (#183): it was the vent gap's strip above the plate, which is air.
+# Retired 2026-12-22 (#184): it was the vent gap's strip above the plate, which is air.
 # "0.5x0.5 panel" = { low = 0.022, high = 0.04 }  # was 88 LF
 # `0.625x0.625 panel` (96 LF, `sheathing`, cdx-plywood) has never had a row here and was
 # silently unpriced. It is a 5/8" plywood rip, so as of 2026-09-06 it bills per sheet as
 # `sheet_goods` scope "sheathing rip" on the [sheet_goods] "cdx-plywood" row — one sheet.
 # That is a $46-86 RISE in the estimate and it is a fix, not an inflation. Since 2026-11-18
 # the garage rip is 7/16" ZIP and bills on the "zip-sheathing" row instead. Both rips ended
-# 2026-12-22: they were the sheathing above the plate, now laid sheets (#183).
+# 2026-12-22: they were the sheathing above the plate, now laid sheets (#184).
 # 2026-10-29: zeroed. The gutter profiles are the K-style gutter's own members; `gutter:metal-dark-kstyle` in [drainage] is INSTALLED
 # (roll-formed on site from coil, hangers in the rate), so the coil was billed twice. Bills in [drainage] gutter:metal-dark-kstyle.
 "0.5x5 panel" = { low = 0, high = 0 }  # 136 LF — formed gutter stock (side walls)
@@ -222,7 +222,7 @@
 # two-tier wall (band A foam, inner girt, outer girt); since 2026-09-01 there is **one**, the
 # girt. Same solid-stock rate — nothing 1-1/2" thick comes off a 1/2" sheet.
 "1.5x1.5 panel" = { material = { low = 0.35, high = 0.6 }, labour = { low = 0.5, high = 1 } }  # 272 LF — sheathing blocking + the girt's eave return, priced as 2x2
-# Retired 2026-12-22 (#183): the 4" foam over the heel bills by the SF in [envelope_layers]
+# Retired 2026-12-22 (#184): the 4" foam over the heel bills by the SF in [envelope_layers]
 # `closed-cell-spray-foam:4.0`, where the wall's own foam does.
 # "4x4 panel" = { material = { low = 2.5, high = 4.25 }, labour = { low = 0.5, high = 1 } }  # was 88 LF
 # Retired 2026-09-01 with the band C foam it followed.
@@ -541,7 +541,7 @@
 # The eave and rake RETURN at the top of the wall — each layer's own depth carried out to
 # close the cladding cavity under the roof edge — is no longer one 3-1/2" piece. The catlin
 # truss authors the stand-off as layers: only the girt's return is lumber ("1.5x1.5 panel"), the
-# rest bills by the SF with the wall (#183). Retired
+# rest bills by the SF with the wall (#184). Retired
 # with the outrigger band it followed; restore with EXT_2X6_SWINBURNE.
 # "3.5x3.5 panel" = { material = { low = 3, high = 4.4 }, labour = { low = 0.8, high = 1.5 } }  # was 158 LF
 "2x6" = { material = { low = 0.85, high = 1.15 }, labour = { low = 0.9, high = 1.6 } }  # 7204 LF (2026-10-03, LSL stud line split out below; 2026-10-29 recount)
@@ -712,14 +712,14 @@
 "struct-1-plywood" = { material = { low = 27, high = 42 }, labour = { low = 16, high = 34 } }  # 4 sheets (ceiling 3 + sheathing rip 1); wall/roof sheathing bills in [envelope_layers] (2026-10-29)
 # Plain ZIP (not ZIP-R). Was the roof deck until 2026-08-31; since 2026-11-18 the 7/16" garage
 # and W-BW-SCREEN panel, which bills by the SF in [envelope_layers]; only a rip bills here.
-# Retired 2026-12-22 (#183): no ZIP rip is left; sheathing above the plate is laid sheets.
+# Retired 2026-12-22 (#184): no ZIP rip is left; sheathing above the plate is laid sheets.
 # "zip-sheathing" = { material = { low = 36, high = 58 }, labour = { low = 22, high = 44 } }  # was 1 sheet
 "zip-r" = { material = { low = 78, high = 105 }, labour = { low = 25, high = 50 } }  # 0 sheets (was 20) — retired 2026-08-31, kept for the rate
 # 5/8" CDX, GARAGE_WALL_2X6's sheathing 2026-08-31 to 2026-11-18 (now 7/16" ZIP).
 # $30-52 the 4x8 sheet is the ordinary-sheathing shelf price a grade below the sanded
 # underlayment row and a thickness above the 1/2" the struct-1-plywood row is basised on;
 # labour is that row's, unchanged, because hanging a sheet is hanging a sheet.
-# Retired 2026-12-22 (#183), the same; wall sheathing bills in [envelope_layers].
+# Retired 2026-12-22 (#184), the same; wall sheathing bills in [envelope_layers].
 # "cdx-plywood" = { material = { low = 30, high = 52 }, labour = { low = 16, high = 34 } }  # was 1 sheet
 # Named revert, 0 sheets since 2026-11-02: ENTRY_SCREEN_WALL's old east ply (5/8" Rated
 # Siding 303, MDO face). The east face is `entry-screen-white-mdo` in [envelope_layers].
@@ -1384,7 +1384,7 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # What the order must carry instead: confirm the washer is stainless bonded to EPDM, confirm
 # the point is rated through 24 ga STEEL (Simpson markets it for aluminium), and drive with a
 # depth-setting nosepiece, never an impact driver. Valley-fastened on the corrugated too.
-"T09150HWAM" = { low = 0.579, high = 0.725 }  # 1,634 ea field (skin above the plate counted since 2026-12-22, #183)
+"T09150HWAM" = { low = 0.579, high = 0.725 }  # 1,634 ea field (skin above the plate counted since 2026-12-22, #184)
 # The sidelap stitch, Metal Sales' 1/4-14 x 7/8" self-drilling lap screw at 24" o.c. (PBR wall
 # approval FL9482), as SFS's 304 bi-metal SL2 with a bonded seal washer — 304 is the owner's
 # call over 316, for availability. ** AN ESTIMATE, NOT A QUOTE: ** SFS publishes no price.
@@ -7023,7 +7023,7 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # curbs (17.0 LF). ESTIMATE at the movement-joint rate; no sealant quote.
 "sealant_joint" = { material = { low = 2, high = 5 }, labour = { low = 10, high = 20 } }  # 33.0 LF
 "drip_flashing" = { material = { low = 1, high = 3 }, labour = { low = 1, high = 2 } }  # 123.9 LF (re-read 2026-11-21) — 17.9 LF balcony drip TR-SG-DRIP-1..4 + 19.5 LF balcony gutter apron (TR-SG-APRON, 2026-10-31) + 80.0 LF garage STEM_TOP_Z_FLASHING + 5.4 LF TR-BW-SCREEN-TOP (PVDF aluminium over the west screen cladding top, 2026-11-20; over the posts since 2026-11-21) + 1.1 LF TR-BW-SCREEN-END-S/-N end caps. The 321.6 LF of derived roof-edge drip (house 149.7 + garage/canopy 171.9) bills as Image II pieces since 2026-10-27: 52124XX Extended Eave and 52126XX Rake sticks in [cladding_trim]. $1-2/LF on a NEW roof (retrofit is $3-7). Material is high for mill aluminium and right for the prefinished dark Kynar this house uses. Commonly inside the roofer's price — check for a double count against any roofing bid
-# Retired 2026-12-22 (#183): the wall panel run up to the roofing bills by the SF on the wall's
+# Retired 2026-12-22 (#184): the wall panel run up to the roofing bills by the SF on the wall's
 # cladding rows (176 SF), not a second time by the foot. The rake trim is 52126XX.
 # "edge_cladding" = { material = { low = 3, high = 8 }, labour = { low = 3.5, high = 7 } }  # was 205.2 LF
 # ** TR-SG-FASCIA IS 13" SINCE 2026-09-22 ** — the balcony rim is a 2x12, so the board is ripped

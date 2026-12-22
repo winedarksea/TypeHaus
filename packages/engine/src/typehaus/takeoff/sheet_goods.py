@@ -102,7 +102,7 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             elif all(layout is not seen for seen in laid[key]):  # a run crosses walls
                 laid[key].append(layout)
 
-        for ext in skin_of(model, wall):  # above the plate, over a truss (#183)
+        for ext in skin_of(model, wall):  # above the plate, over a truss (#184)
             layer = host_layer(wall, ext)
             if ext.function == "sheathing" and layer is not None:
                 lay(("exterior wall", layer.material_ref, layer.thickness_m,

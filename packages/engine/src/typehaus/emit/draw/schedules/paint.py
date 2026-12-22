@@ -6,8 +6,11 @@ schedule names the same products the BOM and the paint RFQ print. A-603 cites th
 
 from __future__ import annotations
 
+import re
+
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
+from typehaus.emit.draw.view_titles import sentence
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -34,31 +37,42 @@ def _product_text(library, tag: str | None) -> str:
     return product_label(product) if product is not None else "—"
 
 
-def paint_rows(library) -> tuple[tuple[str, ...], list[tuple[str, ...]]]:
-    """Header and rows: mark, use, sheen, colour, primer, then each accepted line."""
+def paint_tables(model: ResolvedModel) -> list[ScheduleTable]:
+    """One row a system, each accepted product beside it, then what is still to be picked."""
+    from typehaus.emit.draw.schedules.component_words import place_words, us_spelling
+    from typehaus.emit.draw.schedules.window_schedule import open_items
+
+    library = model.plan.library
     materials = painted_materials(library)
     lines = max((len(getattr(library.product(m.product_ref or ""), "equals", ()) or ())
                  for m in materials), default=0)
-    header = ("Mark", "Use", "Sheen", "Colour", "Primer", "Basis of design",
-              *(f"Or equal {i + 1}" for i in range(lines)))
-    rows = []
+    header = ("MARK", "USE", "SHEEN", "COATS", "COLOR", "PRIMER", "PRODUCT",
+              *(f"OR EQUAL {i + 1}" for i in range(lines)))
+    rows, items = [], []
     for material in materials:
         spec = material.paint
         product = library.product(material.product_ref or "")
         equals = tuple(getattr(product, "equals", ()) or ())
-        coats = f"{spec.coats} coat{'s' if spec.coats != 1 else ''}"
-        rows.append((spec.mark or material.tag, spec.use or material.name,
-                     f"{spec.sheen}, {coats}", spec.colour,
-                     paint_mark(library, spec.primer_ref or "") or spec.primer_ref or "—",
-                     _product_text(library, material.product_ref),
-                     *(_product_text(library, equals[i] if i < len(equals) else None)
+        mark = spec.mark or "—"
+        color, _, rest = (spec.colour or "—").partition(";")
+        if "tbd" in (spec.colour or "").lower():
+            items.append((f"{mark}: the final color code is not chosen. {_words(color)}.",
+                          "Owner, before the paint order"))
+        rows.append((mark, us_spelling(place_words(model, spec.use or material.name)),
+                     spec.sheen.capitalize(), str(spec.coats),
+                     us_spelling(_words(color + ("" if "tbd" in rest.lower() or not rest
+                                                 else f";{rest}"))),
+                     paint_mark(library, spec.primer_ref or "") or "—",
+                     _words(_product_text(library, material.product_ref)),
+                     *(_words(_product_text(library, equals[i] if i < len(equals) else None))
                        for i in range(lines))))
-    return header, rows
+    tables = [ScheduleTable("PAINT SCHEDULE", header, tuple(rows))]
+    return [*tables, open_items(items)] if items else tables
 
 
-def paint_tables(model: ResolvedModel) -> list[ScheduleTable]:
-    header, rows = paint_rows(model.plan.library)
-    return [ScheduleTable("PAINT SCHEDULE", header, rows)]
+def _words(text: str) -> str:
+    """Catalog text less a screen color code and a cataloguer's aside."""
+    return sentence(re.sub(r"\s*\((?:#[0-9a-fA-F]{3,8}|TDS[^)]*)\)", "", text).strip())
 
 
 def write_paint_schedule(pdf, model: ResolvedModel, number: str, name: str, *,

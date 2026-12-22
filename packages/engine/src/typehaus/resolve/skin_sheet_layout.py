@@ -1,4 +1,4 @@
-"""The wall sheathing above the plate, laid sheet by sheet (decision #183).
+"""The wall sheathing above the plate, laid sheet by sheet (decision #184).
 
 Faces come from ``ResolvedModel.wall_skin_extensions``. The joint falls at the plate, so the
 wall's own sheets never move. A gable is laid by the walk its wall uses, from the end the gable

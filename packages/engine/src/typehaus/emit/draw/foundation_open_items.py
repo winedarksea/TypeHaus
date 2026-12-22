@@ -27,6 +27,7 @@ from typehaus.emit.draw.foundation_reinforcement import (
     stated_walls,
     unreinforced,
 )
+from typehaus.emit.draw.open_items import OpenItem, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.findings import GATE_OK, Finding, Result, Severity
 from typehaus.model.enums import ControlLayer, LayerFunction
@@ -79,7 +80,7 @@ def _waterproofing_items(model: ResolvedModel, marks: FoundationMarks) -> list[s
                                  "stops short of finished grade")) if tags]
 
 
-def open_items_schedule(model: ResolvedModel, replaced: list[str]) -> ScheduleTable:
+def open_items_schedule(model: ResolvedModel, replaced: list[str]) -> ScheduleTable | None:
     """Every gap on this sheet and who closes it. ``replaced``: footings on a frost section."""
     marks = foundation_marks(model)
     raised = {finding.check_id.rsplit(".", 1)[-1]: finding
@@ -112,27 +113,9 @@ def open_items_schedule(model: ResolvedModel, replaced: list[str]) -> ScheduleTa
     if replaced:
         rows.append((f"Footings {mark_list(replaced)}: frost protection by soil replacement needs "
                      "acceptance.", "Building official and engineer, before excavation"))
-    return ScheduleTable(
-        title="OPEN ITEMS ON THIS SHEET",
-        columns=("NO.", "ITEM", "TO BE CLOSED BY (PROPOSED)"),
-        rows=tuple((str(i), *row) for i, row in enumerate(rows, start=1)),
-        notes=(_count_note(model, list(range(code_from, code_to + 1)), len(rows)),)
-        if rows else ())
-
-
-def _count_note(model: ResolvedModel, counted: list[int], total: int) -> str:
-    """G-001 counts engineering to seal and code items with no passing answer. Of this sheet's
-    rows only a waterproofing failure is one of those."""
-    from typehaus.emit.draw.view_index import view_index
-
-    cover = view_index(model).cite("general.cover") or "the cover sheet"
-    if not counted:
-        return f"These items are not part of the open-item count on {cover}."
-    which = " and ".join(map(str, counted))
-    if len(counted) == total:
-        return f"Item {which} is part of the open-item count on {cover}."
-    return (f"Item {which} is part of the open-item count on {cover}; the other items on this "
-            "sheet are not.")
+    return open_items_table(model, [
+        OpenItem(text, who, counted=code_from <= number <= code_to)
+        for number, (text, who) in enumerate(rows, start=1)])
 
 
 def _missing_values(model: ResolvedModel, marks: FoundationMarks) -> list[tuple[str, str]]:

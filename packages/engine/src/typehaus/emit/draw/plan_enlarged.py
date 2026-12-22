@@ -13,9 +13,9 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon, box
 
-from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
+from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE, to_in
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floorplan import build_floorplan
 from typehaus.emit.draw.plan_marks import BUBBLE_RADIUS_IN, MARK_LAYER
@@ -66,18 +66,33 @@ def enlarged_groups(model: ResolvedModel, occupancies: frozenset[str],
         for room in model.rooms:
             if room.storey not in storeys or _occupancy(room) not in occupancies:
                 continue
-            box = _room_box(room)
-            if box is None:
+            bounds = _room_box(room)
+            if bounds is None:
                 continue
             for index, group in enumerate(found):
-                merged = _union(group.box, box)
+                merged = _union(group.box, bounds)
                 if _fits(merged, span):
                     found[index] = RoomGroup(primary.tag, (*group.rooms, room.tag), merged)
                     break
             else:
-                found.append(RoomGroup(primary.tag, (room.tag,), box))
+                found.append(RoomGroup(primary.tag, (room.tag,), bounds))
         groups += found
     return groups
+
+
+def room_group(level: str, rooms, paper: tuple[float, float]) -> RoomGroup | None:
+    """``rooms`` as one group; None when there are none, or they outgrow the 1/2" viewport."""
+    from typehaus.emit.draw.sheet_writer import viewport_box
+
+    _x, _y, width, height = viewport_box(paper)
+    span = (width * 12.0 / ENLARGED_PLAN_SCALE[0], height * 12.0 / ENLARGED_PLAN_SCALE[0])
+    tags, box = [], None
+    for room in rooms:
+        own = _room_box(room)
+        if own is not None and room.tag not in tags:
+            tags.append(room.tag)
+            box = own if box is None else _union(box, own)
+    return RoomGroup(level, tuple(tags), box) if box is not None and _fits(box, span) else None
 
 
 def enlarged_plan_scene(model: ResolvedModel, group: RoomGroup,
@@ -122,7 +137,24 @@ def enlarged_plan_sheet(model: ResolvedModel, group: RoomGroup,
     """The A-4xx ``SceneFn``: :func:`enlarged_plan_scene` on the set's paper."""
     from typehaus.emit.draw.sheet_writer import current_paper
 
+    if setout or _no_ducts(model, group, build):
+        from typehaus.emit.draw.plan_enlarged_sheet import enlarged_scene
+
+        return enlarged_scene(model, group, current_paper())
     return enlarged_plan_scene(model, group, current_paper(), build, setout)
+
+
+def _no_ducts(model: ResolvedModel, group: RoomGroup, build: Build | None) -> bool:
+    """A mechanical room the HVAC plan has nothing to say of, a battery closet: equipment only."""
+    from typehaus.emit.draw.hvacplan import build_hvac_plan
+
+    if build is not build_hvac_plan:
+        return False
+    level = model_at_level(model, group.level)
+    area = box(*group.box)
+    return not any(area.intersects(Polygon([to_in(p) for p in s.outline]).buffer(0))
+                   for s in level.solids if s.storey == group.level and len(s.outline) >= 3
+                   and s.category.startswith("duct"))
 
 
 def enlarged_title(kind: str, group: RoomGroup, model: ResolvedModel) -> str:

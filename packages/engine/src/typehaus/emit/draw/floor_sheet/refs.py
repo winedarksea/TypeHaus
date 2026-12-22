@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 import math
 
+from shapely.geometry import Polygon
+
 from typehaus.emit.draw.callouts import CALLOUT_LAYER
 from typehaus.emit.draw.elevation import keys_by_display
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
@@ -102,10 +104,15 @@ def _section_end(c: Canvas, frame: Frame, side: str, station: float, edge: float
 
     if not outside:  # the cut stops inside: a short tail turned the way it looks
         if c.holds(at(edge)):
-            tail = 0.22 * c.per
+            tail = 0.26 * c.per
             c.line([at(edge - sign * tail), at(edge)], CALLOUT_LAYER, CUT)
-            c.line([at(edge), (at(edge)[0] + look[0] * tail * 0.6,
-                               at(edge)[1] + look[1] * tail * 0.6)], CALLOUT_LAYER, CUT)
+            (x, y), (lx, ly) = at(edge), look
+            c.line([(x, y), (x + lx * tail * 0.5, y + ly * tail * 0.5)], CALLOUT_LAYER, CUT)
+            wide = tail * 0.22
+            c.nodes += _solid(Polygon([
+                (x + lx * tail, y + ly * tail),
+                (x + lx * tail * 0.5 - ly * wide, y + ly * tail * 0.5 + lx * wide),
+                (x + lx * tail * 0.5 + ly * wide, y + ly * tail * 0.5 - lx * wide)]))
         return
     level = _level(c, frame, side)
     _bubble(c, at(level), ref, look)
@@ -116,7 +123,7 @@ def _section_end(c: Canvas, frame: Frame, side: str, station: float, edge: float
 
 def _bubble(c: Canvas, at, ref: ViewRef, look) -> None:
     """Drawing over sheet in a circle, a solid point on the side it looks to."""
-    from shapely.geometry import Point, Polygon
+    from shapely.geometry import Point
 
     r = RADIUS_IN * c.per
     ring = [(at[0] + r * math.cos(math.radians(a)), at[1] + r * math.sin(math.radians(a)))

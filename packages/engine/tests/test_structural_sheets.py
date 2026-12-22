@@ -22,18 +22,16 @@ from typehaus.emit.draw.foundation_open_items import (
 from typehaus.emit.draw.foundation_reinforcement import reinforcement_schedule
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules
 from typehaus.emit.draw.foundationplan import build_foundation_plan
+from typehaus.emit.draw.framing_levels import framed_levels
 from typehaus.emit.draw.framing_schedule import (
     build_storey_framing_schedules,
-    framed_levels,
     storey_framing_findings,
 )
 from typehaus.emit.draw.framingplan import build_framing_plan
-from typehaus.emit.draw.roofframingplan import (
-    build_roof_framing_plan,
-    build_roof_framing_schedule,
-    roof_framing_findings,
-    roof_pitch_note,
-)
+from typehaus.emit.draw.roof_framing_level import roof_frame
+from typehaus.emit.draw.roof_framing_notes import roof_framing_findings, roof_framing_notes
+from typehaus.emit.draw.roof_framing_schedule import build_roof_framing_schedule, truss_schedule
+from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
 from typehaus.emit.draw.scene import Leader, Polyline, Text
 
 
@@ -298,13 +296,15 @@ def test_a_long_foundation_breaks_at_a_match_line_and_a_compact_one_does_not(
     for solid in bearing_solids(catlin_model):
         _x0, y0, _x1, y1 = Polygon(solid.outline).bounds
         assert y1 <= south.hi or y0 >= south.hi, solid.tag
-    text = "\n".join(_joined(build_foundation_plan(
-        catlin_model, dimension_scale=0.25, collect=[], part=part)) for part in (south, north))
+    texts = [_joined(build_foundation_plan(
+        catlin_model, dimension_scale=0.25, collect=[], part=part)) for part in (south, north)]
+    text = "\n".join(texts)
     for mark in foundation_marks(catlin_model).footing.values():
         assert re.search(rf"\b{mark}\b", text), mark
     assert "HOUSE FOUNDATION, SOUTH: SEE S-100." in text
     assert "GARAGE FOUNDATION, NORTH: SEE S-100.1." in text
     assert south.tie == north.tie
+    assert all("TIE POINT T" in sheet.splitlines() for sheet in texts)  # its own label, on both
     assert view_at(catlin_model, north.lo + 1.0) == north.view == "foundation.plan.garage"
     assert view_at(catlin_model, south.tie[1]) == "foundation.plan"
     assert match_line(starter_model) is None
@@ -321,20 +321,21 @@ def test_s100_is_not_a_floor_plan(catlin_floorplan, catlin_model):
 
 def test_s101_carries_joist_direction_size_and_spacing(catlin_model):
     scene = build_framing_plan(catlin_model, "second")
-    arrows = [node for node in scene.nodes if getattr(node, "name", "") == "span-arrow"]
-    assert arrows and arrows[0].rotation == 0.0  # FS-S-EAST spans x
+    heads = [node.boundary for node in scene.nodes
+             if getattr(node, "pattern", "") == "SOLID" and len(node.boundary) == 3]
+    assert any(abs(tip[1] - (a[1] + b[1]) / 2) < 1e-6 for tip, a, b in heads)  # one spans x
     text = _joined(scene)
-    assert 'TJI 230 @ 16" O.C.' in text and "MAX SPAN" in text
+    assert 'TJI 230 @ 16" O.C.' in text and "LONGEST" in text
 
 
 def test_s101_schedules_headers_over_their_openings(catlin_model):
     levels = framed_levels(catlin_model, "second")
-    headers = {table.title: table for table in build_storey_framing_schedules(levels)}
-    table = headers["HEADER SCHEDULE — BEARING WALLS BELOW"]
+    headers = {table.title: table for table in build_storey_framing_schedules(catlin_model, levels)}
+    table = headers["HEADER SCHEDULE: WALLS BELOW THIS FLOOR"]
     assert table.rows
-    assert any(row[1].startswith("2-2x") for row in table.rows)      # size
+    assert any(row[1].startswith("(2) 2x") for row in table.rows)      # size
     assert any("'-" in row[2] for row in table.rows)                 # span in feet-inches
-    assert any("WIN-" in row[4] or "D-" in row[4] for row in table.rows)  # keyed to openings
+    assert any(row[5].startswith(("W", "D")) for row in table.rows)  # keyed to openings
 
 
 def test_s101_draws_the_load_path_beam_to_post_to_support(catlin_model):
@@ -346,46 +347,40 @@ def test_s101_draws_the_load_path_beam_to_post_to_support(catlin_model):
 
     scoped = model_at_level(catlin_model, "second")
     levels = framed_levels(scoped, "second")
-    tables = {table.title: table for table in build_storey_framing_schedules(levels)}
-    load_path = tables["BEAM / POST SCHEDULE (LOAD PATH)"]
-    beams = [row for row in load_path.rows if row[2] == "BEAM"]
-    posts = [row for row in load_path.rows if row[2] == "POST"]
+    tables = {table.title: table for table in build_storey_framing_schedules(catlin_model, levels)}
+    load_path = tables["BEAM AND POST SCHEDULE"]
+    beams = [row for row in load_path.rows if row[1] == "Beam"]
+    posts = [row for row in load_path.rows if row[1] == "Post"]
     assert beams and posts
-    assert any(row[5].startswith("PT-SG-") for row in beams)      # beam bears on posts
-    assert all(row[5] for row in posts)                            # post bears on something
+    assert any(row[4].startswith("PT") for row in beams)      # beam bears on posts
+    assert all(row[4] for row in posts)                            # post bears on something
     scene = build_framing_plan(scoped, "second")
     assert "S-BEAM" in scene.by_layer() and "S-COLS" in scene.by_layer()
-    assert "CONNECTOR SCHEDULE" in _joined(scene)
+    assert "HARDWARE ON THIS PLAN" in _joined(scene)
 
 
 def test_s101_marks_bearing_walls_below(catlin_model):
     scene = build_framing_plan(catlin_model, "second")
-    text = _joined(scene)
-    assert "BRG: W-M-C2" in text          # declared deck bearing
-    assert "BEARING" in text              # authored StructuralRole.BEARING walls below
-    assert "DECKS BEAR ON" in text
+    assert "S-WALL" in scene.by_layer()
+    assert "Bearing wall below" in _joined(scene)  # the key names the fill
 
 
 def test_s101_member_schedule_counts_match_the_resolved_deck(catlin_model):
     levels = framed_levels(catlin_model, "second")
-    table = next(t for t in build_storey_framing_schedules(levels)
-                 if t.title == "MEMBER SCHEDULE")
-    east = next(level for level in levels if level.floor.tag == "FS-S-EAST")
-    joists = [m for m in east.floor.members if m.category == "joist"]
-    # The leading DECK column is what makes one sheet per storey readable: the row shape
-    # is (DECK, MARK, MEMBER, SIZE, SPACING, QTY, MAX SPAN).
-    joist_row = next(row for row in table.rows
-                     if row[0] == "FS-S-EAST" and row[2] == "FLOOR JOIST")
-    assert joist_row[5] == str(len(joists))
-    assert joist_row[3] == joists[0].profile
+    table = next(t for t in build_storey_framing_schedules(catlin_model, levels)
+                 if t.title == "JOIST AND FLOOR FRAMING SCHEDULE")
+    joists = [m for level in levels for m in level.floor.members if m.category == "joist"]
+    rows = [row for row in table.rows if row[1] == "Floor joist"]
+    assert sum(int(row[4]) for row in rows) == len(joists)
+    assert '11-7/8" TJI 230' in {row[2] for row in rows}
 
 
-def test_s101_names_braced_wall_lines_as_a_missing_input(catlin_model):
+def test_s101_says_where_the_braced_wall_lines_are(catlin_model):
     levels = framed_levels(catlin_model, "second")
     ids = {finding.check_id for finding in storey_framing_findings(catlin_model, levels)}
-    assert "sheet.framing.braced_wall_lines" in ids
-    assert "sheet.framing.braced_wall_lines" in _joined(
-        build_framing_plan(catlin_model, "second"))
+    text = _joined(build_framing_plan(catlin_model, "second"))
+    assert "Braced wall lines, panels and hold-downs are on" in text
+    assert not [check for check in ids if check in text], "a check id is for the report"
 
 
 def test_s101_is_not_a_floor_plan_or_an_energy_view(catlin_floorplan, catlin_model):
@@ -399,23 +394,35 @@ def test_s101_is_not_a_floor_plan_or_an_energy_view(catlin_floorplan, catlin_mod
 
 
 def test_s102_carries_roof_members_ridge_and_pitch(catlin_model):
-    roof = next(item for item in catlin_model.roofs if item.tag == "RF-HOUSE")
-    table = build_roof_framing_schedule(catlin_model, roof)
-    marks = {row[0] for row in table.rows}
+    frame = roof_frame(catlin_model, ["RF-HOUSE"])
+    marks = {row[0] for row in build_roof_framing_schedule(catlin_model, frame).rows}
     assert {"R1", "RB1"} <= marks
-    assert "SLOPE" in roof_pitch_note(roof)
+    assert "slope " in roof_framing_notes(catlin_model, frame)[0]
     scene = build_roof_framing_plan(catlin_model, "RF-HOUSE")
     assert "S-FRAM" in scene.by_layer() and "S-BEAM" in scene.by_layer()
-    assert "RIDGE" in _joined(scene)
+    assert "RB1" in _joined(scene)
 
 
 def test_s102_schedules_the_truss_for_a_truss_roof(catlin_model):
     """One member per truss, so one schedule mark: the sheet says "T1", not a chord/web
     breakdown the fabricator's own plate layout owns."""
-    roof = next(item for item in catlin_model.roofs if item.tag == "RF-GARAGE")
-    marks = {row[0] for row in build_roof_framing_schedule(catlin_model, roof).rows}
-    assert "T1" in marks
+    frame = roof_frame(catlin_model, ["RF-GARAGE"])
+    trusses = {row[0] for row in truss_schedule(catlin_model, frame).rows}
+    assert trusses and all(re.fullmatch(r"T\d+", mark) for mark in trusses)
+    marks = {row[0] for row in build_roof_framing_schedule(catlin_model, frame).rows} | trusses
     assert not {mark for mark in marks if mark.startswith(("TC", "BC", "TW", "TH"))}
+
+
+def test_s102_draws_roofs_that_meet_in_one_plan(catlin_model):
+    """Each keeps the marks it carries alone, and every one is called out on the plan."""
+    tags = ("RF-GARAGE", "RF-BW-CANOPY")
+    frame = roof_frame(catlin_model, tags)
+    rows = truss_schedule(catlin_model, frame).rows
+    assert {row[0] for row in rows} == {
+        row[0] for tag in tags
+        for row in truss_schedule(catlin_model, roof_frame(catlin_model, [tag])).rows}
+    text = _joined(build_roof_framing_plan(catlin_model, tags))
+    assert all(re.search(rf"\b{row[0]}\b", text) for row in rows)
 
 
 def test_s102_names_its_missing_inputs(catlin_model):

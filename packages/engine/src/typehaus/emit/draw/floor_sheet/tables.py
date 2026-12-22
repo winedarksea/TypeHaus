@@ -51,10 +51,9 @@ def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
             kind = getattr(types.get(first.type_ref), "operation", None)
             word = str(getattr(kind, "value", kind or "")).lower()
             tags = {o.tag for o in rows[mark]}
-            note = "Exit door" if tags & exits else (
-                "Escape door" if door else "Escape window") if tags & escapes else ""
+            note = "Exit" if tags & exits else "Escape" if tags & escapes else ""
             if note and len(tags) > 1:
-                note += f" ({len(tags & (exits | escapes))} of {len(tags)})"
+                note += f" ({len(tags & (exits | escapes))} of {len(tags)})".replace(" ", "\u00a0")
             body.append((mark, str(len(tags)),
                          _OPERATION.get(word, word.replace("_", " ").capitalize()),
                          size_pair(*size, 16).replace(" ", "\u00a0"), note))
@@ -69,6 +68,14 @@ def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
     return blocks
 
 
+def room_block(part: Part) -> list[ScheduleBlock]:
+    """What the plan had no room to letter in its small rooms."""
+    heads, rows = ("Room", "Area", "Ceiling", "Enlarged plan"), part.rooms
+    if all(row[-1] == "-" for row in rows):
+        heads, rows = heads[:-1], tuple(row[:-1] for row in rows)
+    return [ScheduleTable("SMALL ROOMS ON THIS SHEET", heads, rows)] if rows else []
+
+
 def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
     index, alarms, walls = view_index(model), part.alarms, part.walls
 
@@ -80,12 +87,16 @@ def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
     framing = index.series("roof_framing" if garage else "framing")
     notes = [
         "Dimensions run from the outside face of wall sheathing or concrete to the faces of "
-        "studs, and to the centers of openings. Openings in concrete are dimensioned to both "
-        "edges.",
+        "studs, and to the centers of openings. Openings in concrete and overhead doors are "
+        "dimensioned to both edges.",
+        ("Outdoor floors are dimensioned inside their edges; a deck against the house, from the "
+         "sheathing." if part.decks else ""),
         "Room areas are inside finished walls. CLG is finished floor to finished ceiling.",
         f"The plan is cut {feet_inches_8th(PLAN_CUT_HEIGHT_M / M_PER_IN)} above the floor.",
         ("Smoke alarms and carbon monoxide alarms are interconnected (IRC R314.4, R315.5)."
          if alarms & {"smoke", "co", "combo"} else ""),
+        ("Smoke alarms are photoelectric." if alarms & {"smoke", "combo"}
+         and _photoelectric(model) else ""),
         see("Concrete walls, footings and slabs", part.foundation) if "masonry" in walls else "",
         see("Passive radon vent", "foundation.plan") if _radon(model) and not garage else "",
         see("Stairs and guards", "schedule.stairs"),
@@ -93,6 +104,11 @@ def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
         f"{over}: {framing}." if framing else "",
     ]
     return NoteBlock("PLAN NOTES", tuple(n for n in notes if n))
+
+
+def _photoelectric(model: ResolvedModel) -> bool:
+    return all(a.smoke_sensor == "photoelectric" for a in model.plan.elements_of_kind("Alarm")
+               if a.kind.value in ("smoke", "combo"))
 
 
 def _radon(model: ResolvedModel) -> bool:
@@ -147,10 +163,26 @@ def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str], marks: set[st
                    fixed=True)
             c.text((middle, y), "D1" if door else "W1", TAG, hard=False)
             row(text)
+    c.line(list(box(middle - 0.15 * p, y - 0.085 * p, middle + 0.15 * p,
+                    y + 0.085 * p).exterior.coords), SYMBOL, LIGHT, fixed=True)
+    c.text((middle, y), "P1", TAG, hard=False)
+    row("Wall type mark")
     for kind, (letter, text) in ALARMS.items():
         if kind in alarms:
             alarm_glyph(c, (middle, y), letter)
             row(text)
+    y -= 0.12 * p
+    c.text((x, y - 0.1 * p), "DIMENSION KEY", NAME, align="left")
+    y -= 0.40 * p
+    k = 0.045 * p
+    for ticks, text in (((-0.22, 0.0, 0.22), "Openings: string nearest the plan"),
+                        ((-0.22, -0.02, 0.05, 0.22), "Walls: next string out"),
+                        ((-0.22, 0.22), "Overall: outermost string")):
+        c.line([(middle - 0.22 * p, y), (middle + 0.22 * p, y)], "A-ANNO-DIMS", LIGHT)
+        for t in ticks:
+            c.line([(middle + t * p - k, y - k), (middle + t * p + k, y + k)], "A-ANNO-DIMS",
+                   LIGHT * 1.4, fixed=True)
+        row(text)
     return (0.68 + wide / p, (at[1] - y) / p)
 
 

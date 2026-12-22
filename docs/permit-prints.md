@@ -1,0 +1,61 @@
+# Permit prints
+
+`haus print houses/<name>` writes the drawing set. The sheets are drawn for 24x36
+(`--paper arch-d`). `--paper ledger` is the same sheets at half size.
+
+| Command | Output |
+|---|---|
+| `haus print <house> --paper arch-d` | the submittal: plans, structure, details and schedules a plan checker reviews |
+| `--set full` | every sheet, trade plans and finish schedules included |
+| `--sealed` | refuses unless every engineered item carries a current seal |
+| `--split` | also one PDF per sheet |
+| `--packet <crew>` | the sheets one crew works from, with their original numbers ([mn-permit-guide.md](mn-permit-guide.md)) |
+| `--paper ledger --field` | 11x17 pages at the sheet's own scale, to read and scale from on site |
+
+## How a set is put together
+
+1. **Views.** Everything drawn has a stable id: `plan.main`, `elevation.north`, `detail.<slice>`,
+   `schedule.doors`, `notes.structural`. `emit/draw/view_index.py` gives every id its sheet and
+   bubble before anything is drawn, so a reference on a sheet always names a sheet that prints. A
+   view the set leaves out is not cited.
+2. **Sheets.** A view gets a sheet of its own unless the house groups it. Never write a sheet
+   number into a note or a drawing: cite the view (`view_index(model).cite("schedule.doors")`).
+3. **Overflow.** Tables flow round the drawings; what does not fit goes on `<sheet>.1`, and the
+   print warns.
+
+## What a house sets (`preferences.toml`)
+
+```toml
+[print]
+issue = "ISSUED FOR PERMIT"      # the purpose line; the engine adds the engineering status under it
+permit_add = []                  # view ids (or number prefixes) forced into the permit set
+permit_drop = ["detail.SL-D-X"]  # and out of it
+
+[[print.sheets]]                 # views that share a sheet, drawings and tables alike
+number = "A-201"
+title = "North and south elevations"
+views = ["elevation.north", {id = "elevation.south", scale = "1/4"}]
+```
+
+An unknown id, a view listed twice or a number already taken stops the print and says which.
+
+## Look
+
+- IBM Plex Sans, embedded. Text roles and sizes are in `emit/draw/typography.py` and
+  `sheet_style.py`, pens in `lineweights.py` and `pen_styles.py`. Pick a role; never pass a size.
+- Color helps and never carries meaning alone: every sheet must read in gray.
+- Sheets print names a builder knows, in US units. Model tags and check ids stay off the paper.
+- A fact the model does not hold is an open item on the sheet it belongs to, with who closes it.
+  It is not guessed and not left out silently.
+- `[print.review_stamp]` keeps the plan reviewer's stamp space blank on every 24x36 sheet.
+
+## Trade packets
+
+`takeoff/trade_sheets.py` says which views each trade works from. A detail the house authored goes
+to the trades its `Slice.trades` names, or without any to every trade that takes the house's own
+details.
+
+## Checking a change
+
+Print the sheet, look at it in color and in gray, and follow one reference from it.
+`tests/test_sheet_index.py` caps Catlin's permit set, so a new sheet needs a reason.

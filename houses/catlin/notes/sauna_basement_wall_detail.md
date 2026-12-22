@@ -25,9 +25,9 @@ heater checks.
 - Sauna liner: 2" foil-faced polyiso, taped seams, over the wall and the ceiling.
 - Liner furring: 1/2" plywood strips. Fasten to framing per IRC Table R703.15.2.
 - Liner finish: 5/4 shiplap, 5-1/2" face over 5". Basswood, poplar or aspen.
-- Wall liner is banded to 90 inches AFF above the finished ceiling at 84 1/16 inches; keep the ceiling/wall vapor-control junction continuous.
-- Sauna floor: 3-1/2" slab on R-10 XPS at 25 psi on 10 mil polyethylene.
-- Slab perimeter isolation joint: 1" XPS with 1/2" polyurethane sealant.
+- Wall liner runs to 90", past the ceiling. Keep vapor control continuous.
+- Sauna floor: 3-1/2" slab on R-10 XPS, 25 psi, on 10 mil poly. Edge: 1" XPS, 1/2" sealant.
+- {storey_stack:rim:*|SAUNA_LINER_INT_*} Heater clearance (Harvia, Figure 5): 1.2" sides and back, 4" front, 32 1/2" above. Fence 4" off the front.
 - Base: 6" fiber cement replaces shiplap and furring, membrane lapped up it.
 - Foundation: pour and steel per the S-100 schedules, over washed stone.
 
@@ -40,17 +40,18 @@ heater checks.
 - [K6] Footing drain: perforated pipe in the stone beside the footing, not under.
 
 ### Spec 26 05 00
-- Sauna heater: 240V, 60A 2-pole, 10.5 kW. #6 THHN in conduit; NM-B is 60 C rated and #8 will not carry it. No GFCI - see the heater manual.
+- Sauna heater: 240 V, 10.5 kW, on a 60 A two-pole breaker. Use #6 THHN in conduit, not NM-B cable. No GFCI breaker: follow the heater manual.
 
 ### Spec 07 21 00
-- Tape each polyiso seam and each insulation-to-insulation junction at the wall and ceiling corner.
+- Sauna: tape each polyiso seam and each insulation-to-insulation junction at the wall and ceiling corner.
 - Lap the liquid floor membrane up the fiber cement base and flash the polyiso over its top edge.
-- Set heat-rated light strips on the new framing rails at 16 inches AFF; keep drivers and transformers out of the hot zone.
-- ERV supply: ceiling hatch over the heater (2026-11-25). Keep the low west exhaust, decks clear of grilles, plastic pipe behind insulation.
+- Set heat-rated light strips on the framing rails 16" above the floor. Keep drivers and transformers out of the hot zone.
+- Sauna air supply: the ceiling hatch over the heater. Keep the low west exhaust.
+- Sauna: keep the benches clear of the grilles and plastic pipe behind the insulation.
 
 ### Spec 09 28 16
-- BATH2 shower walls: 1/2" glass-mat backer, ASTM C1178 (DensShield), floor to ceiling, grey face out, over the base flange.
-- Backer corners in flexible sealant, joints mesh-taped; prime under the Swanstone adhesive. No liquid membrane.
+- Bath 2 shower walls: 1/2" glass-mat backer, ASTM C1178 (DensShield), floor to ceiling, gray face out, over the base flange.
+- Set the backer corners in flexible sealant and mesh-tape the joints. Prime under the Swanstone adhesive. No liquid membrane.
 
 # Notes
 

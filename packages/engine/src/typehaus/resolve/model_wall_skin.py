@@ -1,4 +1,4 @@
-"""A wall's weather skin carried up past its plate to the roof (decision #183).
+"""A wall's weather skin carried up past its plate to the roof (decision #184).
 
 On a trussed roof the wall stops at its plates; the gable triangle and the raised-heel strip
 are only its skin run up over the truss. ``resolve/roof_edge.py`` derives one record per layer

@@ -12,7 +12,17 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 
 ## Needs your decision
 
-(none open)
+- **What the permit sheets show as open** (print redesign, #183). Each needs an owner choice or a source:
+  - Footing drains are modelled centred on the footing edge and below bearing; the note says beside it.
+  - Attic access is 2'-2" clear. The water service stops about 12'-6" short of the front lot line.
+  - Hangers HG2 and HG6 have no size. Beams BM1 on S-101.2 and BM4 on S-101.3 have no published load
+    row; BM1 and BM2 on S-101.3 record no bearings. J1's short joists have no blocking.
+  - Two vents have no material. The entry steps' washed-rock base is not modelled.
+  - A-501's gutter hanger, strip-in width and ridge screw spacing print as PROVISIONAL.
+  - Not stated: termite, flood, air-freezing index, mean annual temperature, unbalanced and sliding
+    snow, roof wind by zone, water-heater efficiency. No Manual J/S/D.
+  - The canopy heel tie passes at three nails (1.11) only if every truss nail lands.
+  - No section through the garage is authored.
 
 ## Remaining Work
 

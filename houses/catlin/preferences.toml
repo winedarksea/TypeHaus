@@ -331,14 +331,49 @@ permit_drop = ["detail.SL-D-DECKBRG", "detail.SL-D-SHOWER", "detail.SL-D-SAUNA-R
 # not fit one sheet at 1/2", and pairing S-103.2 with S-103.3 would push both schedules off
 # their plans, so those stay apart.
 [[print.sheets]]
+number = "G-002"
+title = "General notes and specifications"
+views = ["general.notes", "notes.specifications"]
+
+[[print.sheets]]
+number = "G-004"
+title = "Energy compliance and ventilation certificate"
+views = ["general.energy", "general.ventilation"]
+
+[[print.sheets]]
+number = "S-602"
+title = "Hardware schedule and engineering register"
+views = ["schedule.hardware", "schedule.engineering"]
+
+[[print.sheets]]
+number = "A-603"
+title = "Finish and paint schedules"
+views = ["schedule.finishes", "schedule.paint"]
+
+[[print.sheets]]
+number = "E-603"
+title = "Data, grounding and label schedules"
+views = ["schedule.data", "schedule.grounding", "schedule.labels"]
+
+[[print.sheets]]
+number = "P-601"
+title = "Enlarged plumbing plan and plumbing schedules"
+views = ["enlarged.plumbing.RM-B-STAIR", "schedule.plumbing"]
+
+[[print.sheets]]
+number = "S-103.1"
+title = "Basement and attic braced wall plans"
+views = [{ id = "bracing.basement", scale = "1/4" }, { id = "bracing.attic", scale = "1/4" }]
+
+[[print.sheets]]
 number = "A-201"
 title = "North and south elevations"
-views = ["elevation.north", "elevation.south"]
+views = [{ id = "elevation.north", scale = "1/4" }, { id = "elevation.south", scale = "1/4" }]
 
 [[print.sheets]]
 number = "A-202"
 title = "East and west elevations"
-views = ["elevation.east", "elevation.west"]
+views = [{ id = "elevation.east", scale = "3/16" }, { id = "elevation.west", scale = "3/16" }]
 
 [[print.sheets]]
 number = "A-302"

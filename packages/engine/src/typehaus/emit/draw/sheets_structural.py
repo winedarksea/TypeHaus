@@ -13,6 +13,7 @@ from typehaus.emit.draw.bracedwallplan import (
 from typehaus.emit.draw.foundation_views import VIEW, WHOLE, foundation_key, sheet_parts
 from typehaus.emit.draw.foundationplan import build_foundation_plan, has_foundation_content
 from typehaus.emit.draw.framingplan import build_framing_plan
+from typehaus.emit.draw.roof_framing_level import roof_groups, roof_view_id
 from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
 from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
 from typehaus.emit.draw.schedules import (
@@ -20,7 +21,7 @@ from typehaus.emit.draw.schedules import (
     _write_framing_bom,
     _write_hardware_schedule,
 )
-from typehaus.emit.draw.schedules.paged_tables import continuation_number, page_count
+from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.schedules.structural import (
     engineering_register_blocks,
     framing_bom_tables,
@@ -29,7 +30,6 @@ from typehaus.emit.draw.schedules.structural import (
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import (
     SheetSpec,
-    _storey_elevation,
     drawing_sheet,
     table_sheet,
 )
@@ -72,13 +72,13 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     # S-102 is emitted BEFORE S-103 — the loops used to run the other way round, so the set
     # printed every braced-wall sheet and then the roof sheets behind them, out of number
     # order for anyone flipping through the pile.
-    roofs = sorted(model.roofs, key=lambda r: (_storey_elevation(model, r.storey), r.tag))
-    for index, roof in enumerate(roofs, start=1):
-        sheets.append(drawing_sheet(_numbered("roof_framing", index, len(roofs)),
-                                    f"{roof_name(model, roof.tag)} framing plan",
-                                    f"roof_framing.{roof.tag}",
-                                    schedule_plan_sheet(build_roof_framing_plan,
-                                                        roof_tag=roof.tag,
+    groups = roof_groups(model)
+    for index, tags in enumerate(groups, start=1):
+        names = [roof_name(model, tag) for tag in tags]
+        title = " and ".join([names[0], *(name.lower() for name in names[1:])])
+        sheets.append(drawing_sheet(_numbered("roof_framing", index, len(groups)),
+                                    f"{title} framing plan", roof_view_id(tags),
+                                    schedule_plan_sheet(build_roof_framing_plan, roof_tag=tags,
                                                         preferences=preferences),
                                     north_arrow=True))
 
@@ -111,7 +111,7 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
         # does S-603 (it says which items rest on a seal).
         sheets.append(table_sheet("schedule.framing", "Framing schedule / bill of materials",
                                   _write_framing_bom,
-                                  lambda: page_count(framing_bom_tables(model), paper),
+                                  framing_bom_tables,
                                   sets=FULL_ONLY))
 
     # One PageFn emits one page, or the cover's index would drift from the set; a schedule
@@ -119,7 +119,7 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     if hardware_takeoff(model):
         sheets.append(table_sheet("schedule.hardware", "Connection hardware schedule",
                                   _write_hardware_schedule,
-                                  lambda: page_count(hardware_tables(model), paper)))
+                                  hardware_tables))
 
     # S-603 only where the house actually has engineering in it. A set answered entirely by
     # prescriptive tables gets no page saying so — an empty register reads as an omission,
@@ -128,8 +128,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
         sheets.append(table_sheet("schedule.engineering", "Engineering register",
                                   partial(_write_engineering_register, house_dir=house_dir,
                                           report=report),
-                                  lambda: page_count(engineering_register_blocks(
-                                      model, house_dir, report), paper)))
+                                  partial(engineering_register_blocks, house_dir=house_dir,
+                                          report=report)))
 
     return sheets
 

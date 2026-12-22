@@ -1,4 +1,4 @@
-"""The wall's skin over a truss bills by area and is sheeted from the plate up (#183)."""
+"""The wall's skin over a truss bills by area and is sheeted from the plate up (#184)."""
 
 from __future__ import annotations
 

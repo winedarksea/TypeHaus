@@ -7,7 +7,9 @@ plain words, inside face first, with the R-value the energy check graded.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 from shapely.geometry.base import BaseGeometry
@@ -31,10 +33,13 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import is_pour_slab
 
+ASSEMBLIES = "Assemblies"
 _COATING_IN = 0.02
 _MIN_LAYERS = 2
 _SPACING_IN = 16.0       #: what the framing solver lays an unspaced wall at
 _LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+#: Assembly row -> letter, shared by the views of one sheet.
+_SHEET: ContextVar[dict[tuple, str] | None] = ContextVar("_SHEET", default=None)
 _MIN_SHOWN_IN2 = 60.0    #: a sliver of an assembly at a crop's edge takes no key
 
 
@@ -68,8 +73,22 @@ def section_keys(model: ResolvedModel, cut: Cut, cropped: bool) -> list[Key]:
     for item in sorted(found, key=lambda f: f.rank):
         row = (item.name, item.build_up, *graded.get(item.ref, ("—", "—")))
         rows[row] = rows.get(row, ()) + item.targets
-    return [Key(letter, *row, targets)
-            for letter, (row, targets) in zip(_LETTERS, rows.items(), strict=False)]
+    given = _SHEET.get()
+    given = {} if given is None else given
+    for row in rows:
+        turn, at = divmod(len(given), len(_LETTERS))
+        given.setdefault(row, (_LETTERS[turn - 1] if turn else "") + _LETTERS[at])
+    return [Key(given[row], *row, targets) for row, targets in rows.items()]
+
+
+@contextmanager
+def one_lettering() -> Iterator[None]:
+    """Sections built in here letter equal assemblies alike and no two others the same."""
+    token = _SHEET.set({})
+    try:
+        yield
+    finally:
+        _SHEET.reset(token)
 
 
 def _graded(model: ResolvedModel) -> dict[str, tuple[str, str]]:
@@ -140,7 +159,8 @@ def _wall_name(model: ResolvedModel, ref: str) -> str:
     core = next((la for la in _layers(model, ref) if la.function is LayerFunction.STRUCTURE), None)
     name = (_assembly_words(model, ref) or "wall").partition(" with ")[0]
     if core is not None and core.framing is None and "concrete" not in name and "ICF" not in name:
-        name = f"{_words(model, core.material_ref)} wall"
+        studs = _studs(model, core)
+        name = f"{studs.removesuffix(' studs') if studs else _words(model, core.material_ref)} wall"
     return sentence(name)
 
 
@@ -254,7 +274,18 @@ def _layer_words(model: ResolvedModel, layer, framing: str,
         fills = [f"{inches_fraction(f.thickness.inches) + ' ' if f.thickness else ''}"
                  f"{_words(model, f.material_ref)}" for f in layer.cavity_fills]
         return f"{words} with {' and '.join(fills)}" if fills else words
+    if framing == "studs" and (studs := _studs(model, layer)):
+        return studs
     return _sheet(model, layer.material_ref, inches)
+
+
+def _studs(model: ResolvedModel, layer) -> str | None:
+    """A stud core drawn without its framing spec: ``2x4 studs``, no spacing claimed."""
+    found = model.plan.library.material(layer.material_ref)
+    size = _NOMINAL.get(round(layer.thickness.inches, 2))
+    if layer.function is not LayerFunction.STRUCTURE or size is None or found is None:
+        return None
+    return f"{size} studs" if found.hatch == "lumber" else None
 
 
 def _sheet(model: ResolvedModel, ref: str, inches: float) -> str:
@@ -303,7 +334,7 @@ def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
     blocks: list[ScheduleBlock] = []
     if keys:
         blocks.append(ScheduleTable(
-            "Assemblies", ("Key", "Assembly", "R-value", "Required"),
+            ASSEMBLIES, ("Key", "Assembly", "R-value", "Required"),
             tuple((k.letter, f"{k.name}: {k.build_up}", k.provided, k.required) for k in keys),
             notes=("Walls and roof are listed from the inside out, floors from the top down.",)))
     rows = stud_stacks(model) if stacks else []
@@ -336,6 +367,9 @@ def block_lines(blocks: Iterable[ScheduleBlock]) -> tuple[str, ...]:
         out.append(f"{block.title.upper()}:")
         if isinstance(block, ScheduleTable):
             for row in block.rows:
+                if isinstance(row, str):   # a section row
+                    out.append(f"{row}:")
+                    continue
                 named = zip(block.columns[1:], row[1:], strict=True)
                 cells = [c.replace("\n", ", ") if head == "Assembly"
                          else f"{head.lower().replace('r-value', 'R-value')} "

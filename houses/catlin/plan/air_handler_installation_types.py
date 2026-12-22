@@ -121,7 +121,7 @@ def _installed_ports():
 _front = -10.625 - 18.125 * math.sin(INSTALLATION.pitch_radians)
 ATTIC_AIR_HANDLER_TYPE = GREE_FLEXX_ULTRA_24_AH.model_copy(update={
     "tag": "EQ-T-HP1-AH-INSTALLED",
-    "name": "Gree FXU24 horizontal-left ducted air handler with Catlin pan, rails, trap and SS3",
+    "name": "Gree FXU24 horizontal-left ducted air handler with drain pan, rails, trap and SS3",
     "air_handler_installation": INSTALLATION,
     "plan_symbol": "gree-flexx-ultra-24-horizontal",
     "ports": _installed_ports(),

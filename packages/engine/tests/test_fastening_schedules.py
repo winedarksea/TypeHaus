@@ -86,12 +86,16 @@ def test_trim_window_and_bolt_fasteners_survive_treated_wood(catlin_model_ro):
 
 
 def test_special_fastening_folds_code_rows_and_lists_the_rest(catlin_model_ro):
-    from typehaus.emit.draw.schedules.special_fastening import special_fastening_block
+    from typehaus.emit.draw.schedules.special_fastening import special_fastening_table
 
-    lines = special_fastening_block(catlin_model_ro)
-    assert lines[0] == ("SHEATHING AND SUBFLOOR NAILING PER IRC 2018 TABLE R602.3(1) ITEM 31 / "
-                        "IRC 2018 TABLE R602.3(3) UNLESS LISTED")
-    # The code-row schedules (walls, garage diaphragms) fold into that one line.
-    assert not any("8d common" in line for line in lines)
-    assert any("RSRS-01" in line for line in lines)
-    assert any("WSV212S" in line for line in lines)
+    table = special_fastening_table(catlin_model_ro)
+    # The code-row schedules (walls, garage diaphragms) fold into one line.
+    assert table.notes == ("Nail all other sheathing and subfloor to IRC 2018 Table R602.3(1) "
+                           "item 31 and IRC 2018 Table R602.3(3).",)
+    text = "\n".join(" ".join(row) for row in table.rows)
+    assert "8d common 0.131x2.5" not in text
+    assert "RSRS-01" in text and "WSV212S" in text
+    assert "Freestanding wall sheathing FS" in text, "the one wall nailed at 4 in"
+    assert ".md" not in text and "_" not in text
+
+

@@ -6,7 +6,9 @@ import pytest
 
 from typehaus.engineering.item import Status
 from typehaus.engineering.lateral_system import compute
-from typehaus.emit.draw.roofframingplan import build_roof_framing_schedule, roof_framing_notes
+from typehaus.emit.draw.roof_framing_level import roof_frame
+from typehaus.emit.draw.roof_framing_notes import roof_framing_notes
+from typehaus.emit.draw.roof_framing_schedule import build_roof_framing_schedule
 from typehaus.engineering.nail_yield import nail_single_shear_lb
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_ir import GSweep
@@ -197,20 +199,21 @@ def test_added_framing_and_fasteners_are_billed(catlin_model_ro):
 
 
 def test_roof_sheets_separate_stock_sizes_and_print_both_attachments(catlin_model_ro):
-    roof = next(r for r in catlin_model_ro.roofs if r.tag == "RF-BW-CANOPY")
-    rows = {row[1]: row for row in build_roof_framing_schedule(catlin_model_ro, roof).rows}
+    frame = roof_frame(catlin_model_ro, ["RF-BW-CANOPY"])
+    rows = {row[1]: row for row in build_roof_framing_schedule(catlin_model_ro, frame).rows}
     for label, profile, quantity in (
-        ("COLLECTOR BLOCK", "2-2x8", "6"),
-        ("JOINT NAILER", "2-2x6", "4"),
-        ("PANEL EDGE BLOCK", "2x4", "21"),
+        ("Collector block", "(2) 2x8", "6"),
+        ("Joint nailer", "(2) 2x6", "4"),
+        ("Panel edge block", "2x4", "21"),
     ):
         assert rows[label][2] == profile
         assert rows[label][4] == quantity
-    for roof in catlin_model_ro.roofs:
-        if roof.tag in ("RF-BW-CANOPY", "RF-GARAGE"):
-            notes = " ".join(roof_framing_notes(catlin_model_ro, roof))
-            assert "six outermost 0.148x2.5in HDG nails per leg" in notes
-            assert "no sheathing break" in notes
-            assert "12/18" in notes
-            assert "PANEL EDGE BLOCKS" in notes
-            assert ("IN THE FIRST BAY, FROM RF-BW-CANOPY" in notes) == (roof.tag == "RF-GARAGE")
+    for tag in ("RF-BW-CANOPY", "RF-GARAGE"):
+        notes = " ".join(roof_framing_notes(catlin_model_ro, roof_frame(catlin_model_ro, [tag])))
+        assert 'six outermost 0.148x2.5" galvanized nails per leg' in notes
+        assert "no sheathing break" in notes
+        assert "Panel edge blocks" in notes
+        assert ("in the bay beside the canopy roof" in notes) == (tag == "RF-GARAGE")
+    both = roof_framing_notes(catlin_model_ro,
+                              roof_frame(catlin_model_ro, ["RF-BW-CANOPY", "RF-GARAGE"]))
+    assert sum(note.startswith("Joint between") for note in both) == 1

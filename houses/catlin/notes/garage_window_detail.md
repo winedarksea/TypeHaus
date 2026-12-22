@@ -14,18 +14,18 @@ source:
 ## Sheet notes
 
 ### General
-- Cut at WIN-G-N1; WIN-G-S1 is the same unit. WT-1424-FIX, R.O. 1'-2" x 2'-0", sill 3'-6" above the stem top.
+- Cut at the garage north window; the south one is the same unit. Fixed, R.O. 1'-2" x 2'-0", sill 3'-6" above the stem top.
 - Wood wall: 2x6 at 24" o.c., 7/16" ZIP taped (sheathing + WRB), 2" of 2 lb closed-cell foam per bay.
 - Innie: the unit sits in the stud plane, outer face on the ZIP. No buck projection, no vent gap.
-- Bucks before foam. The taped ZIP is the air and water plane; the bay foam is vapour and thermal.
+- Bucks before foam. The taped ZIP is the air and water plane; the bay foam is vapor and thermal.
 - Jamb and sill trim are site brakes from 24 ga flat stock; the head is the stock 58114XX.
-- No membrane shows: every one lies behind metal (owner, 2026-11-16).
+- No membrane shows: every one lies behind metal.
 
 ### Keyed
 - [K1 @ host#layer:sheathing:out] Fluid-applied membrane round the R.O., lapped 2" onto the ZIP face.
 - [K2 @ host#layer:sheathing:out:sill] Sill pan: 1/4"/ft on a tapered KDAT shim, back dam at the studs' inner face, turned down 3/4" over the ZIP behind the sill trim and panel.
 - [K3] Head: stock 58114XX on the head membrane, ZIP tape lapped 2" over its 2-1/2" back leg. Sealant under its drip.
-- [K4] Steel head and trim never touch aluminium: EPDM or sealant between.
+- [K4] Steel head and trim never touch aluminum: EPDM or sealant between.
 
 # Notes
 

@@ -38,7 +38,7 @@ source:
 ### General
 - Room at 75 F / 70% RH; dew point 64.4 F.
 - Liner, inside out: 1/2" PVC panel, 3/4" furring, membrane. Walls and ceiling.
-- The membrane is the air and vapour barrier. Continuous on all six sides.
+- The membrane is the air and vapor barrier. Continuous on all six sides.
 - Floor: SurePly + seamless sheet; 4" rubber base, silicone toe. No drain.
 - Glazing: fixed units only, U-0.14, warm-edge spacer, thermally broken frame.
 - No suspended ceiling. No roofing membrane under the vinyl.
@@ -49,7 +49,7 @@ source:
 - [K1] Liner trim laps the rubber base, sealed; weep kept open (K4).
 - [K2 @ host#layer:humid-membrane:out] Membrane continuous wall to ceiling; seal each penetration.
 - {opening_perimeter:*} [K3] Sloped pan over the stool, flashed to the membrane; drains to the room.
-- [K4 @ host#layer:liner-furring:out] Keep the 3/4" furring gap open behind the panel; it is the drying path.
+- [K4 @ host#layer:liner-furring] Keep the 3/4" furring gap open behind the panel; it is the drying path.
 - {opening_perimeter:PLANT_EXT_*} [K9] 12 mm Corian frame glued to the stool; membrane returned behind it.
 - {!storey_stack:*} [K5] Wet-location listed luminaires, gasketed, corrosion-resistant housings.
 - {!storey_stack:*} [K6] Air-sealed boxes taped to the membrane; WR GFCI, in-use covers.
@@ -57,18 +57,15 @@ source:
 - {storey_stack:*} [K8] Rim bay: 3" ccSPF in both floor bands; lap the membrane onto it.
 
 ### Spec 06 64 00
-- Extrutech P1600 white, or Trusscore white equal. One brand and its own trims throughout.
-- Ends 1/4" short; stainless screws snug. Heaters and grow tubes 24" off the panel.
-
-### Spec 07 26 00
-- If this wall is ever built with board insulation, use glass-faced or unfaced polyiso. Never foil-faced.
+- Plant room panels: Extrutech P1600 white, or Trusscore white as an equal. Use one brand and its own trims throughout.
+- Cut the panel ends 1/4" short. Set stainless screws snug, not tight. Keep heaters and grow lights 24" off the panel.
 
 ### Spec 09 65 16
-- One sheet, no seam; the base toe is a maintained sealant joint. Nothing impermeable under it.
+- Plant room floor: one sheet with no seam. Seal the joint at the base and keep the sealant maintained. Put nothing impermeable under the sheet.
 
 ### Spec 23 00 00
-- No supply or extract. Two lined 10x6 sleeves to Study 2; the plant-face damper is the humidity control.
-- Open it above 75% RH, close below 60% ([budget](plant_room_moisture_budget.md)).
+- Plant room: no supply or exhaust duct. Two lined 10x6 sleeves open to Study 2. The damper on the plant room face controls the humidity.
+- Open the damper above 75% relative humidity. Close it below 60%.
 
 # Notes
 

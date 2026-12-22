@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.draw.elevation_annotate import grade_datum
 from typehaus.emit.draw.foundation_frost_notes import frost_notes
+from typehaus.emit.draw.foundation_geometry import narrow_joints
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     drain_kind,
@@ -43,6 +44,7 @@ if TYPE_CHECKING:
     from typehaus.checks.jurisdiction import JurisdictionProfile
 
 
+_NO_FEET = "0'-"
 #: Greatest control-joint spacing, in slab thicknesses.
 _JOINT_SPACING = 30.0
 
@@ -63,6 +65,7 @@ def foundation_general_notes(model: ResolvedModel,
     if footing_steps(model):
         notes.append("Step footings where the plan shows a step; both bottom elevations are given "
                      "there.")
+    notes.extend(_narrow_joint_notes(model, marks))
     notes.extend(_fiber_notes(model, marks))
     notes.extend(_joint_notes(model, marks))
     notes.extend(_drainage_notes(model))
@@ -85,6 +88,14 @@ def _datum_note(model: ResolvedModel) -> str:
             else "the project datum")
     return (f"Elevations (EL.) are in decimal feet from {base}, 0.00'. Design finished grade is "
             f"{elevation_feet(grade_datum(model))}.")
+
+
+def _narrow_joint_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
+    """A gap between two foundations too narrow for the dimension strings."""
+    return [f"Stop {walls_text({marks.wall[tag] for tag in joint.walls})} "
+            f"{feet_inches(joint.gap).removeprefix(_NO_FEET)} clear of the concrete face of "
+            f"{walls_text({marks.wall[tag] for tag in joint.against})}."
+            for joint in narrow_joints(model)]
 
 
 def _fiber_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:

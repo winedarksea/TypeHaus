@@ -202,7 +202,7 @@ def test_the_roof_footprint_laps_the_wall_cladding_and_does_not_collapse_to_the_
 
 
 def test_the_skin_above_the_plate_belongs_to_its_wall(eave):
-    """The roof says how high each layer climbs; the skin is the wall's (decision #183).
+    """The roof says how high each layer climbs; the skin is the wall's (decision #184).
 
     No stick list carries it, or the takeoff bills cladding by the foot again.
 

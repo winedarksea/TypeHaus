@@ -10,10 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from typehaus.emit.draw.elevation import build_elevation
-from typehaus.emit.draw.elevation_annotate import ANNO_HEIGHT_IN
+from typehaus.emit.draw.elevation import annotate_elevation, build_elevation
 from typehaus.emit.draw.lineweights import CUT_HEAVY
-from typehaus.emit.draw.scene import ArchDimension, Leader, Polyline, Symbol, Text
+from typehaus.emit.draw.scene import ArchDimension, Polyline, Symbol, Text
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
@@ -26,10 +25,6 @@ def starter_model(starter_dir: Path):
     errors = [f for f in findings if f.severity.value == "error"]
     assert not errors, errors
     return model
-
-
-def _leader_texts(scene) -> list[str]:
-    return [node.text for node in scene.nodes if isinstance(node, Leader)]
 
 
 def _grade_profile(scene) -> Polyline:
@@ -86,10 +81,10 @@ def test_a_structure_spot_at_the_facade_is_not_ground_but_a_grade_spot_is(catlin
     ``_dominant_plane_depth`` is area-derived and moves when the building does, and a court
     floor that lands inside the band would be drawn as soil again.
     """
+    from test_site_checks import _model_with_site
+
     from typehaus.model.site import SpotElevation
     from typehaus.quantities import ft, pt
-
-    from test_site_checks import _model_with_site
 
     base = _grade_profile(build_elevation(catlin_model, "south")).points
     at_facade = SpotElevation(position=pt(ft(20), ft(-2)), elevation=ft(-8),
@@ -117,169 +112,133 @@ def test_starter_grade_profile_falls_back_to_flat_site_grade(starter_model):
     assert len(zs) == 1  # flat fallback — starter authors no spot_elevations
 
 
-def test_one_leader_per_distinct_exterior_assembly(catlin_model):
-    scene = build_elevation(catlin_model, "west")
-    texts = _leader_texts(scene)
-    assert len(texts) == len(set(texts))  # each distinct callout appears once
-    assert texts  # west facade actually has exterior walls with layers
+def _texts(scene) -> set[str]:
+    return {node.content for node in scene.nodes if isinstance(node, Text)}
 
 
-def test_material_callouts_name_finishes_not_substrates(catlin_model):
-    """A callout names what the building is clad in, never a deck's ply or a soffit's spf.
+def test_finishes_are_keyed_and_named_in_words(catlin_model):
+    """A letter stands on each finish; the key names the product, never a material tag or
+    what is behind the cladding."""
+    from typehaus.emit.draw.elevation import project_elevation
+    from typehaus.emit.draw.elevation_finish_key import set_keys
 
-    Every family but wall/roof was reaching the callout column, and a leader reading
-    "STRUCT-1-PLYWOOD" beside a standing-seam wall describes nothing a person can see.
-    """
-    scene = build_elevation(catlin_model, "west")
-    materials = {text for text in _leader_texts(scene) if " EL. " not in text}
-    assert "PBR-PANEL-24" in materials
-    assert not {"STRUCT-1-PLYWOOD", "SPF", "OSB"} & materials
+    drawn = [project_elevation(catlin_model, facing) for facing in ("north", "west")]
+    keys = set_keys(catlin_model, drawn)
+    assert len(set(keys.finishes.values())) == len(keys.finishes)
+    names = {material.tag for material in catlin_model.plan.library.materials}
+    assert not {row.name for row in keys.finishes} & names
+    foundation = next(row for row in keys.finishes if row.where == "House foundation")
+    assert "coating" in foundation.name   # not the foam under it
+    assert not [row.name for row in keys.finishes for word in ("plywood", "osb", "studs")
+                if word in row.name.lower()]
+    assert set(keys.finishes.values()) <= {
+        t for f in ("north", "west") for t in _texts(annotate_elevation(
+            catlin_model, project_elevation(catlin_model, f), 0.1875, keys))}
 
 
-def test_vertical_dim_string_covers_floor_plate_and_ridge(catlin_model):
+def test_the_ladder_carries_every_datum_and_the_height_from_grade(catlin_model):
     scene = build_elevation(catlin_model, "south")
-    dims = [n for n in scene.nodes if isinstance(n, ArchDimension)]
-    assert dims
-    joined = " ".join(text for text in _leader_texts(scene) if "EL." in text)
-    assert "GRADE" in joined
-    assert "FLOOR" in joined
-    assert "T.O. PLATE" in joined
-    assert "RIDGE" in joined
+    texts = _texts(scene)
+    assert {"FINISHED GRADE -2'-10\"", "MAIN FLOOR", "Top of wall plate 9'-0 1/8\"",
+            "Top of eave plate 20'-3 3/4\""} <= texts
+    ridge = next(t for t in texts if t.startswith("ROOF RIDGE"))
+    spans = sorted((n.p0[1], n.p1[1]) for n in scene.nodes if isinstance(n, ArchDimension))
+    grade = catlin_model.plan.project.site.grade.meters / M_PER_IN
+    assert any(lo == pytest.approx(grade) and hi - lo > 33 * 12 for lo, hi in spans), ridge
 
 
-def test_coincident_level_datums_share_one_marker(catlin_model):
-    """T.O. PLATE is the framing plate (9'-0"), not the wall body that runs to the next
-    floor (F3-002) — and coincident datums still share one label."""
-    scene = build_elevation(catlin_model, "south")
-    labels = [text for text in _leader_texts(scene) if "EL." in text]
-    assert any(text.startswith("MAIN T.O. PLATE\nEL. 9'-0 1/8\"") for text in labels), labels
-    # ...and every printed elevation appears exactly once, however many names share it.
-    elevations = [text.split("EL.")[1].strip() for text in labels]
-    assert len(elevations) == len(set(elevations))
-
-
-def test_level_labels_do_not_overprint(catlin_model):
-    """GRADE, GARAGE FLOOR, MAIN FLOOR and BASEMENT T.O. PLATE sit within 3'-4" here.
-
-    Labels are dodged, so no two datum labels may come within one line of each other in z.
-    """
-    scene = build_elevation(catlin_model, "south")
-    zs = sorted(node.at[1] for node in scene.nodes
-                if isinstance(node, Leader) and "EL." in node.text)
-    gaps = [b - a for a, b in zip(zs, zs[1:], strict=False)]
-    assert gaps, "expected several datum labels"
-    assert min(gaps) >= ANNO_HEIGHT_IN, f"labels {min(gaps):.2f}in apart overprint"
-
-
-def test_material_callouts_do_not_overprint_the_datum_column(catlin_model):
-    """The two annotation columns are dodged against each other, not just internally."""
-    scene = build_elevation(catlin_model, "west")
-    leaders = [node for node in scene.nodes if isinstance(node, Leader)]
-    datums = [node for node in leaders if "EL." in node.text]
-    callouts = [node for node in leaders if "EL." not in node.text]
-    assert datums and callouts
-    # The callout column sits left of the datum column and never reaches into it.
-    assert max(node.at[0] for node in callouts) < min(node.at[0] for node in datums)
-
-
-def test_short_dimension_rungs_are_skipped_and_the_chain_still_sums(catlin_model):
-    """SECOND T.O. PLATE stands 1" over ATTIC FLOOR; a 1" rung is unreadable.
-
-    Skipping it must not break the chain: bottom to top still adds up to the building's
-    full height, because the next rung measures from the last one drawn.
-    """
-    scene = build_elevation(catlin_model, "south")
-    dims = sorted((n for n in scene.nodes if isinstance(n, ArchDimension)),
-                  key=lambda n: n.p0[1])
-    spans = [abs(n.p1[1] - n.p0[1]) for n in dims]
-    assert spans and min(spans) >= 24.0
-    for lower, upper in zip(dims, dims[1:], strict=False):
-        assert upper.p0[1] >= lower.p1[1] - 1e-6  # chained, never overlapping
-
-
-def test_level_markers_present(catlin_model):
-    scene = build_elevation(catlin_model, "south")
-    markers = [n for n in scene.nodes if isinstance(n, Symbol) and n.name == "level-marker"]
-    assert markers
-
-
-def test_annotation_column_clears_the_freestanding_garage(catlin_model):
-    """The garage stands 28' in front of the north wall and reaches past the facade.
-
-    Measuring the margin off the facade plane put the dimension string straight through it.
-    """
+def test_the_ladder_clears_everything_drawn(catlin_model):
     scene = build_elevation(catlin_model, "east")
-    drawn = [n for n in scene.nodes if isinstance(n, Polyline)
-             and n.layer in {"A-WALL", "A-WALL-BEYD", "A-ROOF", "A-ROOF-TRIM"}]
-    right_edge = max(point[0] for node in drawn for point in node.points)
+    right_edge = max(point[0] for n in scene.nodes if isinstance(n, Polyline)
+                     and n.layer in {"A-WALL", "A-WALL-BEYD", "A-ROOF", "A-ROOF-TRIM"}
+                     for point in n.points)
     markers = [n for n in scene.nodes if isinstance(n, Symbol) and n.name == "level-marker"]
-    assert markers
-    assert min(marker.insert[0] for marker in markers) > right_edge
+    assert markers and min(marker.insert[0] for marker in markers) > right_edge
 
 
-def test_elevation_title_and_grade_label_are_legible_at_sheet_scale(catlin_model):
-    scene = build_elevation(catlin_model, "south")
-    heights = {node.height for node in scene.nodes if isinstance(node, Text)}
-    assert min(heights) >= ANNO_HEIGHT_IN
+def test_no_lettering_overprints_and_none_is_small(catlin_model):
+    """Every label, key and mark of a facade on its own paper, at 9 pt or more."""
+    from shapely.geometry import box
+
+    from typehaus.emit.draw.typography import CHAR_ASPECT, model_in_per_pt
+
+    for facing in ("south", "east"):
+        scene = build_elevation(catlin_model, facing)
+        labels = [n for n in scene.nodes if isinstance(n, Text)]
+        assert min(n.height_pt for n in labels) >= 9.0
+        per = model_in_per_pt(0.1875)
+        boxes = []
+        for n in labels:
+            w, h = len(n.content) * CHAR_ASPECT * n.height_pt * per, 0.8 * n.height_pt * per
+            left = n.anchor[0] - (w / 2.0 if n.align == "center" else 0.0)
+            boxes.append((n.content, box(left, n.anchor[1] - h / 2, left + w, n.anchor[1] + h / 2)))
+        hits = [(a, c) for i, (a, shape) in enumerate(boxes) for c, other in boxes[i + 1:]
+                if shape.intersects(other)]
+        assert not hits, (facing, hits)
 
 
-def test_elevation_dxf_round_trips_with_leader(catlin_model, tmp_path: Path):
+def test_elevation_dxf_round_trips(catlin_model, tmp_path: Path):
     import ezdxf
 
     from typehaus.emit.draw.dxf_writer import write_dxf
 
-    scene = build_elevation(catlin_model, "west")
-    path = write_dxf(scene, tmp_path / "elevation.dxf")
+    path = write_dxf(build_elevation(catlin_model, "west"), tmp_path / "elevation.dxf")
     doc = ezdxf.readfile(path)
     assert doc.units == 1
-    names = {layer.dxf.name for layer in doc.layers}
-    assert "L-SITE-GRAD" in names
-    leader_types = {e.dxftype() for e in doc.modelspace()}
-    assert "LEADER" in leader_types
+    assert {"L-SITE-GRAD", "A-FNDN-ELEV", "A-DOOR-ELEV"} <= {la.dxf.name for la in doc.layers}
 
 
-def test_below_grade_geometry_is_dashed_on_its_own_layer(catlin_model):
+def test_the_foundation_below_grade_is_dashed_with_its_depth(catlin_model):
     scene = build_elevation(catlin_model, "south")
-    buried = [n for n in scene.nodes if isinstance(n, Polyline) and n.layer == "A-WALL-BELW"]
+    buried = [n for n in scene.nodes if isinstance(n, Polyline) and n.layer == "A-FNDN-ELEV"]
     assert buried
     grade_z = catlin_model.plan.project.site.grade.meters / M_PER_IN
     for node in buried:
         assert node.linetype == "DASHED"
         assert max(point[1] for point in node.points) <= grade_z + 1e-6
-    # The sunken court is the thing the flat ground line stopped drawing itself around, and
-    # this is where it is supposed to read instead: its floor and its south retaining wall,
-    # dashed, below the line — the elevation convention for buried work.
-    assert {"SL-SG-FIELD", "W-SG-S"} <= {node.tag for node in buried if node.tag}
+    assert any("footing" in t.lower() and t.endswith("below grade")
+               for t in _texts(scene))
+    assert {"SL-SG-FIELD", "W-SG-S"} <= {node.tag for node in buried}   # the sunken court
+
+
+def test_a_partial_elevation_shows_what_the_four_hide(catlin_model):
+    """The wall behind the garage and the sunken court's are drawn, so no opening goes unseen."""
+    from typehaus.emit.draw.elevation_sheet import ElevationSet
+
+    whole = ElevationSet()
+    north, south = (_texts(whole.scene(catlin_model, facing, 0.25)) for facing in
+                    ("north", "south"))
+    assert "HOUSE NORTH WALL, MAIN FLOOR" in north
+    assert "HOUSE SOUTH WALL, BASEMENT" in south
+    notes = [n for block in whole.blocks(catlin_model, ["north", "south"])
+             for n in getattr(block, "notes", ())]
+    assert not any("no elevation shows" in note for note in notes)
 
 
 def test_the_four_elevations_share_one_scale(catlin_model):
-    """C7-E5: one scale for A-201..A-204, and the shortest drawn rung is legible on paper."""
-    from typehaus.emit.draw.elevation import framed_elevations
-    from typehaus.emit.draw.elevation_annotate import MIN_RUNG_PAPER_IN
-    from typehaus.emit.draw.sheet_writer import LEDGER
+    """C7-E5: one scale for the set, on the permit paper and on a paper too small for tables."""
+    from typehaus.emit.draw.elevation_sheet import framed_elevations
+    from typehaus.emit.draw.paper import ARCH_D, LEDGER
 
-    scenes = framed_elevations(catlin_model, LEDGER)
-    assert {scene.frame.scale_label for scene in scenes.values()} == {"1/16\" = 1'-0\""}
-    for scene in scenes.values():
-        spans = [abs(n.p1[1] - n.p0[1]) for n in scene.nodes if isinstance(n, ArchDimension)]
-        assert min(spans) * scene.frame.scale / 12.0 >= MIN_RUNG_PAPER_IN
+    for paper in (ARCH_D, LEDGER):
+        scenes = framed_elevations(catlin_model, paper)
+        labels = {scene.frame.scale_label for scene in scenes.values()}
+        assert len(labels) == 1 and "N.T.S" not in labels.pop()
+        for scene in scenes.values():   # the shortest level rung still holds its figure
+            rungs = [abs(n.p1[1] - n.p0[1]) for n in scene.nodes if isinstance(n, ArchDimension)]
+            assert min(rungs) * scene.frame.scale / 12.0 >= 0.5
 
 
 def test_opening_tags_are_the_plan_marks_and_clear_each_other(catlin_model):
-    """O4-010: an elevation bubble reads the A-601/A-602 row its plan twin does, and the
-    heights a mark does not key are in the key under the drawing."""
+    """O4-010: an elevation mark reads the A-601/A-602 row its plan twin does, and the heights
+    a mark does not key are tabulated."""
     from typehaus.emit.draw.plan_marks import MARK_LAYER, opening_type_marks
 
     scene = build_elevation(catlin_model, "south")
     tags = [n for n in scene.nodes if isinstance(n, Text) and n.layer == MARK_LAYER]
     marks = opening_type_marks(catlin_model)
     assert {marks["WIN-M-BED-S1"], marks["D-M-PORCH"]} <= {t.content for t in tags}
-    centres = [t.anchor for t in tags]
-    gaps = [((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
-            for i, a in enumerate(centres) for b in centres[i + 1:]]
-    assert min(gaps) >= 2 * ANNO_HEIGHT_IN  # two bubbles never share a spot
-    texts = {n.content for n in scene.nodes if isinstance(n, Text)}
-    assert {"OPENING R.O. HEIGHTS ABOVE STOREY DATUM", "RO SILL", "RO HEAD"} <= texts
+    assert "ROUGH OPENING HEIGHTS:" in scene.notes
 
 
 pytestmark = pytest.mark.slow

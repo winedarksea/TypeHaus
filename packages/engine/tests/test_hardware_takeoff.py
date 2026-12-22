@@ -902,7 +902,7 @@ def test_catlin_bills_panel_screws_on_the_house_and_garage_walls(catlin_model) -
     # batten), the garage's corrugated and the entry screen's two faces. The garage count is a
     # known approximation: ``ExposedFastenerCladdingRules`` hard-codes PBR's 12" rib pitch and
     # 36" coverage, not corrugated's 2-2/3"/32" (prices.toml, `S-5-N` row).
-    # Above the plates (#183): each garage gable half is 12' long at a 2' mean rise, 13 strips x
+    # Above the plates (#184): each garage gable half is 12' long at a 2' mean rise, 13 strips x
     # 2 rows x 4 = 104; the house's eave strips add one row at the girt return, 79.
     assert field["by_storey"]["garage"] == 500 + 104 and field["by_storey"]["entry-low"] == 21
     assert field["count"] == 1451 + 104 + 79

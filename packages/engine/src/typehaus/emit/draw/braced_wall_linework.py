@@ -236,7 +236,8 @@ class LevelDrawing:
             self.taken.append(LineString(string).buffer(9.0 * self.pt))
             self.b.add(ArchDimension(
                 kind="linear", ends=(NamedPoint(xy=to_in(p0)), NamedPoint(xy=to_in(p1))),
-                p0=to_in(p0), p1=to_in(p1), offset=offset, text_along=slide))
+                p0=to_in(p0), p1=to_in(p1), offset=offset, text_along=slide,
+                terminator="tick"))
         return max(abs(offset) for offset, _slide in rows) / per
 
     def dimensions(self) -> None:

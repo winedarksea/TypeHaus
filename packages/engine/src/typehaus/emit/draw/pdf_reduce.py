@@ -31,6 +31,7 @@ def reduce_pdf(data: bytes, paper: tuple[float, float], output: Path) -> Path:
         page.mediabox = box
         page.cropbox = box
         page.trimbox = box
+        page.compress_content_streams()  # the transform left them unpacked
     with output.open("wb") as handle:
         writer.write(handle)
     return output

@@ -152,6 +152,8 @@ class ArchDimension(_Node):
     # Label shift along the line from the segment midpoint, model inches. Non-zero only when
     # no stagger row had room: the string sits outside its extension lines on a leader.
     text_along: float = 0.0
+    #: How the PDF ends the line; a plan's strings end in ticks.
+    terminator: Literal["arrow", "tick"] = Field(default="arrow", exclude=True)
     uid: str | None = None  # DetailAnnotation uid for hit-testing (→ detail editor)
 
 

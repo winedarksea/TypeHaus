@@ -17,6 +17,7 @@ from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.dimension_rows import dimension_reserve
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
+from typehaus.emit.draw.plan_schedules import together
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import ScheduleBlock, metrics_at_scale
 from typehaus.emit.draw.schedules.paged_tables import (
@@ -41,6 +42,7 @@ _MIN_BESIDE_IN = 5.0     #: a narrower strip beside the plan holds no schedule
 _MIN_UNDER_IN = 3.0
 _STROKE_IN = 0.02        #: half the heaviest pen, kept off the viewport's clip
 _ARROW_IN = 0.80         #: the north arrow's corner of the viewport
+_LABEL_ROOM_IN = 3.0     #: paper the labels of a held plan may use past the drawing
 
 
 def lay_out(build: Build, paper: tuple[float, float],
@@ -76,8 +78,9 @@ class _Placed:
 
 def _scaled(build: Build, paper: tuple[float, float], scales: Sequence[tuple[float, str]],
             key: KeyPlan | None = None) -> _Placed:
-    """The plan at the first of ``scales`` it fits."""
-    for scale, label in scales:
+    """The plan at the first of ``scales`` it fits, no larger than the builder's ``largest``."""
+    largest = getattr(build, "largest", None) or float("inf")
+    for scale, label in [s for s in scales if s[0] <= largest] or scales:
         scene, blocks = build(scale)
         reserve = dimension_reserve(scene, scale)
         frame = frame_for_scene(scene, paper, reserve=reserve)
@@ -133,6 +136,27 @@ def _inked(scene: Scene, frame: Frame) -> Rect:
 
     return _around([shape.bounds for node in _drawn(scene, frame).nodes
                     for shape in _shapes(node, frame, True)])
+
+
+def _round(scene: Scene, frame: Frame) -> Frame:
+    """``frame`` grown to hold the lettering too, which a small scale prints past the work."""
+    x, y, w, h = frame.viewport
+    ink = _inked(scene, frame)
+    x0, y0 = min(x, ink[0] - _STROKE_IN), min(y, ink[1] - _STROKE_IN)
+    x1, y1 = max(x + w, ink[2] + _STROKE_IN), max(y + h, ink[3] + _STROKE_IN)
+    per = 12.0 / frame.scale
+    return frame.model_copy(update={
+        "viewport": (x, y, x1 - x0, y1 - y0),
+        "center": (frame.center[0] + ((x0 + x1) / 2.0 - x - w / 2.0) * per,
+                   frame.center[1] + ((y0 + y1) / 2.0 - y - h / 2.0) * per)})
+
+
+def _settled(scene: Scene, frame: Frame) -> Scene:
+    """``scene`` with its labels placed for good and its frame round them."""
+    x, y, w, h = frame.viewport
+    loose = frame.model_copy(update={"viewport": (x, y, w + _LABEL_ROOM_IN, h + _LABEL_ROOM_IN)})
+    scene = _drawn(scene, loose).model_copy(update={"annotation_requests": ()})
+    return scene.model_copy(update={"frame": _round(scene, frame)})
 
 
 def _around(boxes: Sequence[Rect]) -> Rect:
@@ -208,6 +232,7 @@ def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mappin
         return scene, blocks
 
     built.together = getattr(build, "together", False)  # type: ignore[attr-defined]
+    built.largest = getattr(build, "largest", None)  # type: ignore[attr-defined]
     return built
 
 
@@ -237,8 +262,9 @@ class SchedulePlan:
         if held is None:
             return self._run.laid(model, current_paper())[0][self._place]
         scene = self._builder(model)(held[0])[0]
-        return scene.model_copy(update={"frame": frame_for_scene(
-            scene, current_paper(), reserve=dimension_reserve(scene, held[0]))})
+        frame = frame_for_scene(scene, current_paper(),
+                                reserve=dimension_reserve(scene, held[0]))
+        return scene if frame is None else _settled(scene, frame)
 
     def placed(self, model: ResolvedModel, paper: tuple[float, float],
                scales: Sequence[tuple[float, str]]) -> _Placed:
@@ -303,14 +329,17 @@ def schedule_plan_sheet(build: Any, level: str | None = None, *,
 
 def companion_pages(plans: Sequence[tuple[str, SchedulePlan]], model: ResolvedModel,
                     paper: tuple[float, float], alone: bool) -> list[list[Piece]]:
-    """The schedules the ``(title, plan)`` sheet has no room for, by companion sheet. Marks
-    restart on each plan, so several plans' schedules say whose they are."""
+    """The schedules the ``(title, plan)`` sheet has no room for, by companion sheet."""
     if alone:
         return plans[0][1].beyond(model, paper)
-    blocks = [block if len(plans) == 1 else
-              replace(block, title=f"{title.upper()}: {block.title}")
-              for title, plan in plans for block in plan.blocks(model)]
+    blocks = shared_blocks(plans, model)
     return paginate(blocks, paper) if blocks else []
+
+
+def shared_blocks(plans: Sequence[tuple[str, SchedulePlan]],
+                  model: ResolvedModel) -> list[ScheduleBlock]:
+    """The schedules of every ``(title, plan)`` on one sheet."""
+    return together([(title, plan.blocks(model)) for title, plan in plans])
 
 
 def write_companion(pdf, model: ResolvedModel, number: str, name: str, *,

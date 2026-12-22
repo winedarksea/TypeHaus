@@ -27,6 +27,26 @@ haus permit-check houses/catlin
 haus print houses/catlin --handoff
 ```
 
+## Trade packets
+
+```bash
+haus print houses/catlin --packet envelope --paper arch-d   # one crew
+haus print houses/catlin --packet all                       # one file per crew, 11x17
+```
+
+A packet is one crew's sheets out of the full set, with their own numbers, marks and title
+blocks, behind a front page that lists them, the sheets they refer to that are not in the packet,
+and the open items that concern the crew. It carries no prices. The crew is a key of
+`[crews]` in `tasks.toml`, or a trade no crew holds. The permit gate applies as it does to the
+set. `takeoff/trade_sheets.py` says which views, and which permit items, belong to which trade;
+`haus bids` reads the same table for the drawings its request lists. Every packet also has the
+cover, the general notes, the symbols and the plan of each floor the crew's bid lines stand on.
+
+Files go to `out/packets/<crew>.pdf` (`<crew>_24x36.pdf` for `--paper arch-d`), each with an
+entry in `out/packets/manifest.json`, which is what the Drawings tab lists.
+
+## Checking the IFC
+
 Verify the emitted core IFC in the M3 target importer, Bonsai for Blender:
 
 ```bash

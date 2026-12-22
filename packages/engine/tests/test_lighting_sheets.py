@@ -24,7 +24,8 @@ def test_the_sheet_index_carries_a_lighting_plan_per_level_plus_the_schedule(
     from typehaus.emit.draw.datum import model_at_level
 
     numbers = [sheet.number for sheet in catlin_sheet_index()]
-    lighting = [number for number in numbers if number.startswith("E-2")]
+    # E-202.1 is E-202's far side of a match line.
+    lighting = [number for number in numbers if number.startswith("E-2") and "." not in number]
     expected = [primary.tag for primary, _here in catlin_model_ro.plan.levels()
                 if has_lighting_content(model_at_level(catlin_model_ro, primary.tag),
                                         primary.tag)]

@@ -29,7 +29,6 @@ from typehaus.emit.draw.house_layout import (
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
 from typehaus.emit.draw.pdf_writer import _close
-from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
 from typehaus.emit.draw.schedules import (  # noqa: F401 — _write_hardware_schedule re-exported
     _write_energy_sheet,
     _write_general_notes,
@@ -46,7 +45,7 @@ from typehaus.emit.draw.schedules.energy import energy_blocks, ventilation_block
 from typehaus.emit.draw.schedules.paged_tables import page_count
 from typehaus.emit.draw.schedules.structural_notes import (
     _write_structural_notes,
-    structural_notes_pages,
+    structural_note_blocks,
 )
 from typehaus.emit.draw.sheet_bind import bound, paged, run_on
 from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
@@ -82,7 +81,7 @@ from typehaus.emit.draw.sheets_architectural import (
 )
 from typehaus.emit.draw.sheets_structural import structural_sheets
 from typehaus.emit.draw.sheets_trades import trade_sheets
-from typehaus.emit.draw.siteplan import build_site_plan
+from typehaus.emit.draw.siteplan_sheet import site_sheet
 from typehaus.emit.draw.title_block import seal_block_for
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS, set_view_index
 from typehaus.resolve.model import ResolvedModel
@@ -98,6 +97,7 @@ __all__ = [
     "SheetSpec",
     "resolve_set_name",
     "build_sheet_index",
+    "draw_sheet",
     "write_compare_sheet",
     "write_permit_set",
     "write_plan_dxfs",
@@ -157,7 +157,7 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     printed = [spec for sheet in every
                if (spec := kept(sheet, chosen, preferences)) is not None]
     index = index_of(printed, every)
-    with set_view_index(index):
+    with set_view_index(index), set_paper(paper):
         final = [replace(page, paper=paper) for sheet in run_on(printed)
                  for page in paged(sheet, model, paper)]
         final = add_cover(final, model, cover_profile, report, paper)
@@ -217,24 +217,24 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
         table_sheet("general.cover", COVER_TITLE, _write_cover),  # planned by add_cover
         table_sheet("general.notes", "General notes",
                     partial(_write_general_notes, profile=profile),
-                    lambda: page_count(general_notes_blocks(model, profile), paper)),
+                    partial(general_notes_blocks, profile=profile)),
         table_sheet("general.symbols", "Symbols, abbreviations and line weights",
                     _write_symbols_legend,
-                    lambda: page_count(symbols_legend_tables(model), paper)),
+                    pages=lambda: page_count(symbols_legend_tables(model), paper)),
         table_sheet("general.energy", "Energy compliance summary",
                     partial(_write_energy_sheet, preferences=preferences),
-                    lambda: page_count(energy_blocks(model, preferences), paper)),
+                    partial(energy_blocks, preferences=preferences)),
         # Its own sheet: the MN Energy Code certificate is posted at the panel and read there.
         table_sheet("general.ventilation", "Ventilation and energy certificate",
                     partial(_write_ventilation_sheet, preferences=preferences),
-                    lambda: page_count(ventilation_blocks(model, preferences), paper)),
+                    partial(ventilation_blocks, preferences=preferences)),
         drawing_sheet(DEFAULT_SHEETS["site.plan"], "Site plan", "site.plan",
-                      schedule_plan_sheet(build_site_plan), north_arrow=True),
+                      site_sheet, north_arrow=True),
         # Unconditional: a house with nothing authored most needs a sheet saying what is and
         # is not known.
         table_sheet("notes.structural", "General structural notes",
                     partial(_write_structural_notes, **notes),
-                    pages=partial(structural_notes_pages, model, paper, **notes)),
+                    partial(structural_note_blocks, **notes)),
     ]
 
 
@@ -308,18 +308,23 @@ def write_permit_set(model: ResolvedModel, output: Path,
     with (PdfPages(target) as pdf, set_paper(composed), set_seal_block(seal),
           set_review_stamp(review_stamp_for(preferences)), recorded_scales() as scales):
         for sheet in sheets:
-            if sheet.page is not None:
-                sheet.page(pdf, model, sheet.number, sheet.title)
-            elif sheet.scene is not None:
-                fig = compose_sheet(sheet.scene(model), sheet, model, size=sheet.size)
-                pdf.savefig(fig)
-                _close(fig)
+            draw_sheet(pdf, sheet, model)
     if composed != paper:
         reduce_pdf(target.getvalue(), paper, output)
     else:
         output.write_bytes(target.getvalue())
     return output, {"index": [index_entry(sheet, scales) for sheet in sheets],
                     "left_out": left_out(sheets, preferences)}
+
+
+def draw_sheet(pdf, sheet: SheetSpec, model: ResolvedModel) -> None:
+    """One page of ``pdf``, under whatever paper, seal and issue the caller has set."""
+    if sheet.page is not None:
+        sheet.page(pdf, model, sheet.number, sheet.title)
+    elif sheet.scene is not None:
+        fig = compose_sheet(sheet.scene(model), sheet, model, size=sheet.size)
+        pdf.savefig(fig)
+        _close(fig)
 
 
 def write_plan_dxfs(model: ResolvedModel, output_dir: Path) -> list[Path]:

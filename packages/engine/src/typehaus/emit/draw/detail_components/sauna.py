@@ -182,6 +182,16 @@ def sauna_floor_slope(u_lo: float, u_hi: float, floor_z: float) -> list[IRNode]:
     return nodes
 
 
+def _dished(model, floor) -> bool:
+    """The sauna's own floor falls to a drain the model places."""
+    from shapely.geometry import Point, Polygon
+
+    rooms = [Polygon(r.clear_face) for r in model.rooms if "sauna" in r.tag.lower()]
+    return any(s.dish is not None and s.dish.slab_tag == floor.tag
+               and any(room.contains(Point(s.dish.drain)) for room in rooms)
+               for s in model.solids)
+
+
 def sauna_drop_ceiling(u_lo: float, u_hi: float,
                        ceiling_underside_z: float) -> list[IRNode]:
     """Suspended ceiling hung below the structural slab: a 3.5" panel with a 1" gap above.
@@ -217,7 +227,8 @@ def build_sauna_room_components(model, walls, crop, direction, station) -> list[
         return []
     floor_z = floor.z1_m / M_PER_IN
     nodes: list[IRNode] = []
-    nodes += sauna_floor_slope(u_lo, u_hi, floor_z)
+    if not _dished(model, floor):   # a dish is cut as it is poured
+        nodes += sauna_floor_slope(u_lo, u_hi, floor_z)
     nodes += sauna_benches(model, direction, station)
     nodes += sauna_heaters_in_cut(model, direction, station)
     nodes += sauna_finished_ceilings_in_cut(model, direction, station)

@@ -158,7 +158,7 @@ def _wall_height_m(wall) -> float:
 
 
 def _fields(model, wall, layer_name: str) -> list[tuple[float, float]]:
-    """``(run, mean rise)`` of a layer: the wall's face, then its skin over a truss (#183)."""
+    """``(run, mean rise)`` of a layer: the wall's face, then its skin over a truss (#184)."""
     return [(length(sub(wall.axis[1], wall.axis[0])), _wall_height_m(wall)),
             *((ext.run_m, ext.area_m2 / ext.run_m) for ext in skin_of(model, wall)
               if ext.layer_name == layer_name)]

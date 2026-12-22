@@ -121,5 +121,5 @@ def test_catlin_panels_bill_once_and_by_the_sheet(catlin_model_ro) -> None:
     assert panels and all(row["board_feet"] is None for row in panels)
 
     # Every rip row prices on `material`. No sheathing rip: the sheathing above the plate is
-    # laid sheets (#183).
+    # laid sheets (#184).
     assert {str(row["material"]) for row in rips.values()} == {"struct-1-plywood"}

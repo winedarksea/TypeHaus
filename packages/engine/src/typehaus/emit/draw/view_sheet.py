@@ -15,11 +15,19 @@ from typing import TYPE_CHECKING
 
 from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.callouts import link_callouts
+from typehaus.emit.draw.keyed_notes import one_numbering
 from typehaus.emit.draw.paper import NTS_LABEL
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.scene_bounds import _scene_bounds
-from typehaus.emit.draw.schedules.paged_tables import draw_plan_continues
+from typehaus.emit.draw.schedule_block import ScheduleBlock
+from typehaus.emit.draw.schedules.paged_tables import (
+    Piece,
+    draw_pieces,
+    draw_plan_continues,
+    paginate,
+)
+from typehaus.emit.draw.section_keys import block_lines, one_lettering
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, set_view_scale
 from typehaus.emit.draw.sheet_furniture import _draw_north_arrow
 from typehaus.emit.draw.sheet_geometry import (
@@ -37,12 +45,14 @@ from typehaus.emit.draw.title_block import _draw_chrome
 from typehaus.emit.draw.view_caption import Caption, draw_caption
 from typehaus.emit.draw.view_notes import dedupe_notes, draw_notes
 from typehaus.emit.draw.view_pack import GAP_IN, pack
+from typehaus.emit.draw.view_tables import flow, place, shared_blocks
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.sheet_spec import SheetView
 
 AS_NOTED = "AS NOTED"
 _LABEL_ROOM_IN = 3.0     #: paper the labels may use past the drawing, given back if unused
+_MAX_DROP_IN = 3.0       #: views of quite different levels just hang from the top
 _MIN_CAPTION_W_IN = 5.5  #: a narrow view's cell is at least this wide, for its caption
 
 
@@ -62,44 +72,162 @@ class PlacedView:
         return w, h + PAD_IN + self.caption.size(w)[1]
 
 
+@one_lettering()
 def write_view_sheet(pdf, model, number: str, title: str, *,
-                     views: Sequence[SheetView], continues: str = "") -> None:
-    """Compose ``views`` onto one sheet (a ``SheetSpec.page``); ``continues`` is the sheet
-    their schedules are on."""
+                     views: Sequence[SheetView], continues: str = "",
+                     blocks: Sequence[ScheduleBlock] = (),
+                     tables: Sequence[ScheduleBlock] = ()) -> None:
+    """Compose ``views`` onto one sheet (a ``SheetSpec.page``) with their schedules, the
+    ``blocks`` that fit; ``continues`` is the sheet they are on instead. ``tables`` are ones the
+    house put on the sheet: as much as fits prints here, the rest on ``continues``."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     size = current_paper()
-    placed = [_measured(view, model, size, number) for view in views]
-    if len({item.caption.scale_label for item in placed}) == 1:  # one bar serves the sheet
-        placed = [item if i == 0 else _without_bar(item) for i, item in enumerate(placed)]
-    x0, y0, x1, y1 = content_box(size)
-    y0 += BAR_LANE_IN if continues else 0.0
-    noted = any(item.scene.notes for item in placed)
-    area = (x0, y0, x1 - (NOTES_W_IN + PAD_IN if noted else 0.0), y1)
-    rects = pack([item.cell for item in placed], area, keep_out(size))
+    placed = _placed(views, model, size, number)
+    scenes, keyed = one_numbering([item.scene for item in placed])
+    placed = [replace(item, scene=scene) for item, scene in zip(placed, scenes, strict=True)]
+    own = () if blocks or tables else _own_blocks(placed, model)
+    lettered = bool(keyed) or any(item.scene.notes for item in placed)
+    area = _area(size, lettered, bool(continues or tables))
+    found = _with_tables(placed, blocks or own, area, size)
+    pieces: list[Piece] = []
+    if tables:
+        rects, pages = _flowed(placed, tables, area, size)
+        pieces = pages[0]
+    elif found:
+        placed, rects, pieces = found
+    else:
+        if own:   # no room for tables: they are the sheet's notes
+            placed = [replace(item, scene=item.scene.model_copy(update={
+                "notes": item.scene.notes + block_lines(_own_blocks([item], model))}))
+                      for item in placed]
+            area = _area(size, True, bool(continues))
+        rects = pack([item.cell for item in placed], area, keep_out(size))
+    deepest = _deepest(placed)
     if rects is None:
         raise PrintLayoutError(_too_big(number, placed, area, size))
     fig = plt.figure(figsize=size)
     for item, rect in zip(placed, rects, strict=True):
         w, h = item.frame.viewport[2:]
-        window = (rect[0] + (rect[2] - rect[0] - w) / 2.0, rect[3] - h, w, h)
+        # Beside tables a drawing hangs from its caption's left edge.
+        inset = 0.0 if pieces else (rect[2] - rect[0] - w) / 2.0
+        window = (rect[0] + inset, rect[3] - h, w, h)
         draw_cell(fig, item.scene, item.frame, window, size, number)
-        draw_caption(fig, item.caption, rect[0], window[1] - PAD_IN, rect[2] - rect[0], size,
-                     number)
-        if item.view.north_arrow:
-            _draw_north_arrow(fig, model, window, size)
+        draw_caption(fig, item.caption, rect[0],
+                     rect[1] + (deepest if pieces else item.caption.size(rect[2] - rect[0])[1]),
+                     rect[2] - rect[0], size, number)
         record_scale(SimpleNamespace(number=number), item.view, item.caption.scale_label)
-    draw_notes(fig, dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
-                                  for item in placed if item.scene.notes]),
-               area[2] + PAD_IN, y1 - PAD_IN, size, noun="VIEW")
+    if any(item.view.north_arrow for item in placed):  # one serves the sheet
+        _draw_north_arrow(fig, model, (area[0], area[1], area[2] - area[0], area[3] - area[1]),
+                          size)
+    draw_pieces(fig, pieces)
+    general = dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
+                            for item in placed if item.scene.notes])
+    draw_notes(fig, [*([([], keyed)] if keyed else []), *general],
+               area[2] + PAD_IN, area[3] - PAD_IN, size, noun="VIEW")
     if continues:
         draw_plan_continues(fig, size, continues)
     _draw_chrome(fig, model, number, title, sheet_scale(item.caption for item in placed), size)
     pdf.savefig(fig)
     _close(fig)
+
+
+def _area(size: Size, notes: bool, lane: bool) -> Rect:
+    """The sheet, less the notes' column and the lane that says where tables go on."""
+    x0, y0, x1, y1 = content_box(size)
+    return (x0, y0 + (BAR_LANE_IN if lane else 0.0),
+            x1 - (NOTES_W_IN + PAD_IN if notes else 0.0), y1)
+
+
+def _own_blocks(placed: Sequence[PlacedView], model) -> list[ScheduleBlock]:
+    return shared_blocks(model, [(item.view.bubble, item.view.scene, item.frame.scale)
+                                 for item in placed])
+
+
+@one_lettering()
+def flowed_tables(views: Sequence[SheetView], model, number: str,
+                  blocks: Sequence[ScheduleBlock], size: Size,
+                  ) -> tuple[list[ScheduleBlock], list[list[Piece]]]:
+    """The tables of a sheet the house shares between drawings and tables, the drawings' own
+    first, and their pages from that sheet on."""
+    placed = _placed(views, model, size, number)
+    scenes, keyed = one_numbering([item.scene for item in placed])
+    tables = [*_own_blocks(placed, model), *blocks]
+    lettered = bool(keyed) or any(scene.notes for scene in scenes)
+    return tables, _flowed(placed, tables, _area(size, lettered, True), size)[1]
+
+
+def _flowed(placed: Sequence[PlacedView], tables: Sequence[ScheduleBlock], area: Rect,
+            size: Size) -> tuple[list[Rect] | None, list[list[Piece]]]:
+    found = flow(_cells(placed), tables, area, size, _level_drops(placed))
+    if found is not None:
+        return found
+    return pack([item.cell for item in placed], area, keep_out(size)), [
+        [], *paginate(tables, size)]
+
+
+def _placed(views: Sequence[SheetView], model, size: Size, number: str) -> list[PlacedView]:
+    placed = [_measured(view, model, size, number) for view in views]
+    if len({item.caption.scale_label for item in placed}) == 1:  # one bar serves the sheet
+        placed = [item if i == 0 else _without_bar(item) for i, item in enumerate(placed)]
+    return _levelled(placed)
+
+
+def schedules_fit(views: Sequence[SheetView], model, number: str,
+                  blocks: Sequence[ScheduleBlock], size: Size) -> bool:
+    """Whether the ``views`` leave room on their sheet for all of ``blocks``."""
+    placed = _placed(views, model, size, number)
+    return not any(item.scene.notes for item in placed) and _with_tables(
+        placed, blocks, content_box(size), size) is not None
+
+
+def _deepest(placed: Sequence[PlacedView]) -> float:
+    return max(item.caption.size(item.cell[0])[1] for item in placed)
+
+
+def _with_tables(placed: list[PlacedView], blocks: Sequence[ScheduleBlock], area: Rect,
+                 size: Size) -> tuple[list[PlacedView], list[Rect], list[Piece]] | None:
+    """The views' places and every table. Captions of a row stand on one line, so all take the
+    deepest one's room."""
+    if not blocks:
+        return None
+    found = place(_cells(placed), blocks, area, size, _level_drops(placed))
+    return (placed, *found) if found else None
+
+
+def _cells(placed: Sequence[PlacedView]) -> list[tuple[float, float]]:
+    deepest = _deepest(placed)
+    return [(item.cell[0], item.frame.viewport[3] + PAD_IN + deepest) for item in placed]
+
+
+def _levelled(placed: list[PlacedView]) -> list[PlacedView]:
+    """Plans at one scale stand at one height, so their walls and captions line up."""
+    if len({item.frame.scale for item in placed}) > 1 or not all(
+            item.view.north_arrow for item in placed):
+        return placed
+    per = 12.0 / placed[0].frame.scale
+    spans = [(f.center[1] - f.viewport[3] * per / 2.0, f.center[1] + f.viewport[3] * per / 2.0)
+             for f in (item.frame for item in placed)]
+    low, high = min(s[0] for s in spans), max(s[1] for s in spans)
+    return [replace(item, frame=item.frame.model_copy(update={
+        "viewport": (*item.frame.viewport[:3], (high - low) / per),
+        "center": (item.frame.center[0], (low + high) / 2.0)})) for item in placed]
+
+
+def _level_drops(placed: Sequence[PlacedView]) -> list[float] | None:
+    """How far each upright view hangs below the top for their levels to line up."""
+    # A derived detail is cut in its own frame; an authored one stands at the house's levels.
+    if len({item.frame.scale for item in placed}) > 1 or not all(
+            item.view.id.startswith(("elevation.", "section.", "detail."))
+            and item.view.detail is None for item in placed):
+        return None
+    per = placed[0].frame.scale / 12.0
+    tops = [item.frame.center[1] * per + item.frame.viewport[3] / 2.0 for item in placed]
+    drops = [max(tops) - top for top in tops]
+    return drops if max(drops) <= _MAX_DROP_IN else None
 
 
 def sheet_scale(captions) -> str:

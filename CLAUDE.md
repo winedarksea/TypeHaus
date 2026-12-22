@@ -105,7 +105,7 @@ or for exhaustive local verification.
   `structural.sheathing_edge_support` (vertical joints) and `bracing_eval` item 8 (horizontal);
   `takeoff/sheet_goods.py` counts sheets off the pieces (`takeoff/sheet_packing.py`). Every
   envelope layer bills off its own polygon (`resolve/face_extent.face_run_m`).
-- **A wall's skin above its plate is the wall's** (decision #183): over a truss the gable triangle
+- **A wall's skin above its plate is the wall's** (decision #184): over a truss the gable triangle
   and heel strip are `ResolvedModel.wall_skin_extensions` (`resolve/model_wall_skin.py`, read
   through `skin_of`), never roof members; drawn as `<wall uid>::skin`, billed by area on the
   wall's rows. Its sheets are `skin_sheet_layouts`, apart from `sheet_layouts` so bracing reads
@@ -337,6 +337,8 @@ or for exhaustive local verification.
 .venv/bin/haus countertops houses/catlin                      # slab-yard package: DXF per piece, PDF, piece list
 .venv/bin/haus print3d houses/catlin --timing             # A1-ready 3MF: storeys on a plate + furniture (docs/print3d.md)
 .venv/bin/haus bids houses/catlin --all --out out/bids       # unpriced per-crew RFQs + summary schedules (docs/bid-package-format.md)
+.venv/bin/haus print houses/catlin --packet all           # each crew's sheets of the full set (docs/mn-permit-guide.md)
+.venv/bin/haus print houses/catlin --paper ledger --field # 11x17 pages at the sheets' own scale
 .venv/bin/haus order houses/catlin --brand IKEA --md out/ikea.md   # one retailer's shopping list, in packs (docs/order-list-format.md)
 .venv/bin/haus costs import out/estimate.csv --house houses/catlin   # actuals back in
 scripts/verify.sh                        # standard tests, house checks, ruff, UI typecheck/tests
@@ -361,6 +363,10 @@ deliverable does not get restacked as a side effect.
 looser gate, and `scripts/verify.sh` does **not** use it on catlin: the reference house is
 held to a clean report, 0 FAIL. So is `houses/starter`; its one suppression is the placeholder
 parcel's survey line (`--no-suppress` shows it), which a new house closes with its survey.
+
+A printed sheet is composed of **views with stable ids** (decision #183, `docs/permit-prints.md`):
+cite `view_index(model).cite("schedule.doors")`, never a sheet number, and group sheets in
+`[[print.sheets]]`. Sheets print builder's words: no model tag or check id.
 
 ## Engineering, and the two gates
 

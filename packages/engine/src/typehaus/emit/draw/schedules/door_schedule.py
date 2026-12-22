@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections import Counter
 
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.component_words import material_name, us_spelling
 from typehaus.emit.draw.schedules.door_open_items import door_open_items
 from typehaus.emit.draw.schedules.opening_facts import (
     NONE,
@@ -102,8 +103,8 @@ def _unit_row(model, opening, spec, marks, facts, refs, estimates) -> tuple[str,
                                        estimates.get(sizing.basis_of("clear_w"), ""))))
     jamb = in_inches(jamb_text(sizing, spec))
     if sizing is not None and sizing.jamb_material_ref:
-        wood = model.plan.library.material(sizing.jamb_material_ref)
-        jamb = jamb.replace(sizing.jamb_material_ref, short_name(wood.name) if wood else "wood")
+        jamb = jamb.replace(sizing.jamb_material_ref,
+                            material_name(model, sizing.jamb_material_ref))
     return (marks.get(opening.tag, NONE), start, end, level_name(model, opening),
             _operation(spec), door_hand(model, opening, spec), nominal, size_pair(*rough, 16),
             _fi(ro_sill_m(model, opening), 16), jamb, undercut_text(sizing, spec), clear,
@@ -128,7 +129,8 @@ def floor_edge(model, opening) -> str:
         if item.role in ("sill", "bottom_seal") and item.purchase == "factory_included":
             names.append("Door maker's sill" if item.role == "sill" else "Door maker's seal")
         else:
-            names.append(short_name(product.name) if product else item.role.replace("_", " "))
+            names.append(us_spelling(short_name(product.name)) if product
+                         else item.role.replace("_", " "))
     text = ", ".join(names) or ("Floor runs through" if assembly.floor_treatment == "continuous"
                                 else "Not selected")
     if assembly.conflicts:

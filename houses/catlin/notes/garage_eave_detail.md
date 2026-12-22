@@ -30,10 +30,11 @@ source:
 - [K8] Gutter falls 1/16" per foot north to the east and west leaders.
 
 ### Spec 07 61 00
-- Drip edge and fascia from the same dark PVDF coil as the house trim.
-- Build order: fascia, soffit, drip edge, membrane, standing seam, gutter.
-- Lap order: roofing over drip over membrane-lapped deck; drip face over gutter back.
-- Offset cleat on 6403899 tape. Fill every exposed rib end with 64032XX. Soffit intake and ridge vent stay open.
+- Garage: drip edge and fascia from the same dark PVDF coil as the house trim.
+- Garage eave, build order: fascia, soffit, drip edge, membrane, standing seam, gutter.
+- Garage eave, lap order: roofing over drip edge over membrane-lapped deck; drip face over gutter back.
+- Set the offset cleat on double-bead butyl tape. Fill every exposed rib end with color-matched tube sealant.
+- Garage: keep the soffit intake and the ridge vent open.
 
 # Notes
 
