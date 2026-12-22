@@ -331,6 +331,11 @@ permit_drop = ["detail.SL-D-DECKBRG", "detail.SL-D-SHOWER", "detail.SL-D-SAUNA-R
 # not fit one sheet at 1/2", and pairing S-103.2 with S-103.3 would push both schedules off
 # their plans, so those stay apart.
 [[print.sheets]]
+number = "G-002"
+title = "General notes and specifications"
+views = ["general.notes", "notes.specifications"]
+
+[[print.sheets]]
 number = "G-004"
 title = "Energy compliance and ventilation certificate"
 views = ["general.energy", "general.ventilation"]

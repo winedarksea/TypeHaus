@@ -6,6 +6,7 @@ length is the resolved one. A straight-line length is an estimate and is marked 
 
 from __future__ import annotations
 
+from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.trade_sheet.marks import (
@@ -70,7 +71,7 @@ def electrode_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
                           names_by_tag(model))
         else:
             length = _ft_in(el.length_m) if el.length_m else DASH
-            where = f"Top at elevation {el.z_top_m / _FT:.1f}'"
+            where = f"Top at elevation {feet_inches_signed(el.z_top_m)}"
         rows.append((marks[el.tag], _KIND.get(el.kind, el.kind), use, length, where))
     return tuple(rows)
 

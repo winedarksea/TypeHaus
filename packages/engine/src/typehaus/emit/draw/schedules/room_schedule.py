@@ -36,7 +36,10 @@ def room_finish_tables(model: ResolvedModel) -> list[ScheduleTable]:
                      _say(model, [room.floor_finish] if room.floor_finish else []),
                      _base_finish(model, room), walls, wall_paint, ceiling, ceiling_paint,
                      f"{room.area_m2 * _SF_PER_M2:,.0f}"))
-    where = view_index(model).cite("schedule.paint") if has_paint_schedule(model) else ""
+    index = view_index(model)
+    where = index.cite("schedule.paint") if has_paint_schedule(model) else ""
+    if where and where == index.cite("schedule.finishes"):
+        where = "the paint schedule"
     return [
         ScheduleTable("ROOM FINISH SCHEDULE",
                       ("ROOM", "LEVEL", "FLOOR", "BASE", "WALLS", "WALL PAINT", "CEILING",
