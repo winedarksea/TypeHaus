@@ -58,7 +58,7 @@ def group_items(model: ResolvedModel, storey: str, faces: Mapping[str, Polygon])
         item = found.setdefault((rank[obj.kind], row), Item(row))
         item.shapes.append(shape)
         item.drawn |= min(w, d) < _THIN_IN or obj.kind == "Equipment"
-    out = sorted(found.values(), key=lambda i: 0)
+    out = [item for _key, item in sorted(found.items(), key=lambda kv: kv[0][0])]
     out += _panels(model, faces)
     for number, item in enumerate(out, start=1):
         item.number = number

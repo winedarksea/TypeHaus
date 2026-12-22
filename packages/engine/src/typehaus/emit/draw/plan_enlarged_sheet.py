@@ -15,8 +15,9 @@ from shapely.geometry import LineString, Point, Polygon
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floor_sheet import features, labels
-from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas
+from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.outdoor import size_inside
+from typehaus.emit.draw.floor_sheet.room_names import emit_room_names
 from typehaus.emit.draw.floor_sheet.walls import (
     _emit_door,
     cut_walls,
@@ -93,6 +94,7 @@ def _drawn(house: ResolvedModel, group, scale: float) -> Canvas:
               for w in walls for f in faces.values() if wall_shape(w).distance(f) < 1.0]
     region = union_all([*faces.values(), *shapes]).buffer(0.3, join_style=2)
     c = Canvas(scale, region.bounds, region)
+    c.name = f"enlarged {group.level} plan"
     poche = emit_walls(c, model, group.level)
     _doors_past(c, model, group.level, walls, region)
     items = group_items(model, group.level, faces)
@@ -101,7 +103,7 @@ def _drawn(house: ResolvedModel, group, scale: float) -> Canvas:
     features.emit_placeables(c, model, group.level, {}, rooms=rooms)
     _items(c, items)
     labels.emit_opening_marks(c, model, group.level, set(), poche)
-    labels.emit_room_names(c, model, group.level, {}, only=rooms)
+    emit_room_names(c, model, group.level, {}, only=rooms)
     _setouts(c, model, group.rooms)
     for face in faces.values():
         _room_size(c, face)
@@ -212,11 +214,16 @@ def _numbers(c: Canvas, items: list[Item]) -> None:
     for item in items:
         for shape in item.shapes:
             at = shape.representative_point()
-            spots = [((at.x + i * 0.13 * c.per, at.y + j * 0.13 * c.per),
-                      0.9 * (i * i + j * j) ** 0.5)
-                     for i in range(-6, 7) for j in range(-6, 7)]
-            found = c.best((size, size), [s for s in spots if c.holds(s[0])])
+            found = None
+            for reach in (6, 16):
+                spots = [((at.x + i * 0.13 * c.per, at.y + j * 0.13 * c.per),
+                          0.9 * (i * i + j * j) ** 0.5)
+                         for i in range(-reach, reach + 1) for j in range(-reach, reach + 1)]
+                found = c.best((size, size), [s for s in spots if c.holds(s[0])])
+                if found is not None and found[1] < HARD:
+                    break
             if found is None:
+                c.lost.append(f"item {item.number}")
                 continue
             ring = Point(found[0]).buffer(_RING_IN * c.per, quad_segs=8)
             lead = LineString([(at.x, at.y), found[0]]).difference(ring)

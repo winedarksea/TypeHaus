@@ -22,6 +22,7 @@ from typehaus.emit.draw.floor_sheet.outdoor import (
     string,
 )
 from typehaus.emit.draw.floor_sheet.refs import emit_match_line, emit_references, enlarged_refs
+from typehaus.emit.draw.floor_sheet.room_names import emit_room_names, room_rows
 from typehaus.emit.draw.floor_sheet.wall_types import SheetWalls, emit_wall_marks
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, emit_walls, wall_shape
 from typehaus.emit.draw.foundation_views import view_at
@@ -69,6 +70,7 @@ class Part:
     chases: bool = False
     types: SheetWalls | None = None
     decks: bool = False
+    rooms: tuple = ()                         #: rows of what small rooms could not letter
     foundation: str = "foundation.plan"       #: the view that draws what it stands on
 
     def size(self) -> tuple[float, float]:
@@ -153,6 +155,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     window = (None if y is None else (-_FAR, -_FAR, _FAR, y) if half == "S"
               else (-_FAR, y, _FAR, _FAR))
     c = Canvas(scale, window)
+    c.name = view.id
     poche = emit_walls(c, model, storey)
     features.emit_columns(c, model, storey)
     decks = features.emit_decks(c, model, storey)
@@ -163,10 +166,12 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     labels.emit_overhead_hatches(c, model, storey)
     features.emit_stair_plan(c, model, storey, rings)
     alarms = labels.emit_alarms(c, model, storey)
+    enlarged = enlarged_refs(house, storey)
+    cut = emit_room_names(c, model, storey, enlarged, small=True, building=poche)
     shown = labels.emit_opening_marks(c, model, storey, labels.escape_openings(model), poche)
     labels.emit_appliance_names(c, model, storey)
     labels.emit_passage_widths(c, model, storey)
-    labels.emit_room_names(c, model, storey, enlarged_refs(house, storey))
+    cut += emit_room_names(c, model, storey, enlarged, small=False, building=poche)
     emit_radon(c, model, storey)
     if not half and "masonry" in _wall_kinds(model, storey):
         labels.emit_garage_below(c, model, storey, poche.convex_hull)
@@ -195,7 +200,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     assert bounds is not None
     under = {"foundation": view_at(house, (bounds[1] + bounds[3]) / 2.0 * M_PER_IN)} if half else {}
     return Part(c, bounds, shown, alarms, _wall_kinds(model, storey), chases, types, bool(decks),
-                **under)
+                rooms=room_rows(cut), **under)
 
 
 def _beyond_sheet(house: ResolvedModel, view: StoreyView, strip) -> str:

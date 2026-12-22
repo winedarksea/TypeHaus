@@ -23,7 +23,12 @@ from typehaus.emit.draw.floor_sheet.part import (
     storey_key,
     storey_views,
 )
-from typehaus.emit.draw.floor_sheet.tables import draw_key, note_block, opening_blocks
+from typehaus.emit.draw.floor_sheet.tables import (
+    draw_key,
+    note_block,
+    opening_blocks,
+    room_block,
+)
 from typehaus.emit.draw.floor_sheet.wall_types import wall_table
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES
@@ -77,6 +82,9 @@ def _least(model: ResolvedModel, level: ResolvedModel, storey: str, view: Storey
             break
     if part is None:
         return None
+    if part.size()[0] > vw or part.size()[1] > vh - CAPTION_IN:
+        _LOG.warning("%s runs off its sheet: at %s it needs %.1f x %.1f in, and there is "
+                     "%.1f x %.1f", view.id, rung[1], *part.size(), vw, vh - CAPTION_IN)
     return _arranged(level, storey, rung, paper, part, storey_key(model, storey, view),
                      garage=view.name == "GARAGE")
 
@@ -141,7 +149,7 @@ def _tables(model, part: Part, paper, rect: Rect, key, avoid, garage: bool,
     notes = note_block(model, part, garage)
     openings = opening_blocks(model, part.openings, escape_openings(model))
     walls = wall_table(part.types) if part.types is not None else None
-    last = [*([walls] if walls else []), notes]
+    last = [*([walls] if walls else []), *room_block(part), notes]
     arrow = avoid[0]
     keyed = (rect[0] - 0.1, rect[3] - key[1] - 0.15, rect[0] + key[0] + 0.3, rect[3] + 0.5)
     clear = tuple(r for r in (*avoid, keyed) if r is not None)
