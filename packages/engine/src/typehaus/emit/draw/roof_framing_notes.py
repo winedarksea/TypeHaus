@@ -26,7 +26,14 @@ from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_snow import SNOW_CT_HEATED, flat_roof_snow_psf, roof_snow_thermal_factor
 from typehaus.wind import wind_basis
 
-SUBMITTAL_RULE = "Minn. R. 1300.0130, subp. 9"
+
+def submittal_rule() -> str:
+    """The rule a later truss submittal waits on, in brackets after a space; "" for none."""
+    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
+
+    rule = get_profile(DEFAULT_PROFILE_NAME).deferral_rule
+    return f" ({rule})" if rule else ""
+
 
 
 def roof_framing_notes(model: ResolvedModel, frame: RoofFrame,
@@ -186,8 +193,8 @@ def roof_open_items(model: ResolvedModel, frame: RoofFrame) -> list[OpenItem]:
     if marks := _unsupplied(model, frame):
         items.append(OpenItem(
             f"{marks}: the supplier's sealed truss design drawings are not in this set. Sending "
-            f"them after the permit needs the building official's approval first "
-            f"({SUBMITTAL_RULE}).", "Truss supplier, with the building official's approval"))
+            f"them after the permit needs the building official's approval first"
+            f"{submittal_rule()}.", "Truss supplier, with the building official's approval"))
     if found := raised.get("design_loads"):
         stated = "no roof wind pressure" in found[0].message
         items.append(OpenItem(

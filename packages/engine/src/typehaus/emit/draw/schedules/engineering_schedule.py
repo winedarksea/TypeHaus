@@ -11,7 +11,7 @@ from typing import Any
 
 from typehaus.emit.draw.element_places import element_places, where_words
 from typehaus.emit.draw.roof_framing_level import roof_sheet
-from typehaus.emit.draw.roof_framing_notes import SUBMITTAL_RULE
+from typehaus.emit.draw.roof_framing_notes import submittal_rule
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name
@@ -178,8 +178,8 @@ def _notes(model: ResolvedModel, trussed: bool, factors: bool) -> list[str]:
         where = view_index(model).cite("notes.structural")
         notes.append("Roof trusses are designed and sealed by the truss supplier's engineer"
                      + (f", to the loads on {where}" if where else "") + ". Sending those "
-                     "drawings after the permit needs the building official's approval first "
-                     f"({SUBMITTAL_RULE}).")
+                     "drawings after the permit needs the building official's approval first"
+                     f"{submittal_rule()}.")
     notes.append("The calculation package, a separate document, holds each part's full "
                  "calculation and every limit checked.")
     notes.append("Soil strengths are assumed from the code tables unless the foundation plan "

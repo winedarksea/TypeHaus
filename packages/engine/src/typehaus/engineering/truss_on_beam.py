@@ -180,7 +180,7 @@ def _bearing_lines(model: Any, refs: Any, span_axis: int) -> int:
         solid = next((s for s in model.solids if s.tag == tag), None) if wall is None else None
         points = wall.axis if wall is not None else getattr(solid, "outline", ())
         if not points:
-            return 0
+            continue
         at = [p[span_axis] for p in points]
         middle = (min(at) + max(at)) / 2.0
         if all(abs(middle - line) > _SAME_LINE_M for line in lines):

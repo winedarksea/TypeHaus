@@ -13,6 +13,7 @@ from typehaus.emit.draw.bracedwallplan import (
 from typehaus.emit.draw.foundation_views import VIEW, WHOLE, foundation_key, sheet_parts
 from typehaus.emit.draw.foundationplan import build_foundation_plan, has_foundation_content
 from typehaus.emit.draw.framingplan import build_framing_plan
+from typehaus.emit.draw.roof_framing_level import roof_groups, roof_view_id
 from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
 from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
 from typehaus.emit.draw.schedules import (
@@ -29,7 +30,6 @@ from typehaus.emit.draw.schedules.structural import (
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import (
     SheetSpec,
-    _storey_elevation,
     drawing_sheet,
     table_sheet,
 )
@@ -72,13 +72,13 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     # S-102 is emitted BEFORE S-103 — the loops used to run the other way round, so the set
     # printed every braced-wall sheet and then the roof sheets behind them, out of number
     # order for anyone flipping through the pile.
-    roofs = sorted(model.roofs, key=lambda r: (_storey_elevation(model, r.storey), r.tag))
-    for index, roof in enumerate(roofs, start=1):
-        sheets.append(drawing_sheet(_numbered("roof_framing", index, len(roofs)),
-                                    f"{roof_name(model, roof.tag)} framing plan",
-                                    f"roof_framing.{roof.tag}",
-                                    schedule_plan_sheet(build_roof_framing_plan,
-                                                        roof_tag=roof.tag,
+    groups = roof_groups(model)
+    for index, tags in enumerate(groups, start=1):
+        names = [roof_name(model, tag) for tag in tags]
+        title = " and ".join([names[0], *(name.lower() for name in names[1:])])
+        sheets.append(drawing_sheet(_numbered("roof_framing", index, len(groups)),
+                                    f"{title} framing plan", roof_view_id(tags),
+                                    schedule_plan_sheet(build_roof_framing_plan, roof_tag=tags,
                                                         preferences=preferences),
                                     north_arrow=True))
 

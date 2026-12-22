@@ -74,7 +74,7 @@ def place(boxes: Sequence[Box], blocks: Sequence[ScheduleBlock], area: Rect, siz
 
 
 def _one_page(blocks: Sequence[ScheduleBlock], area: Area, size: Size) -> list[Piece] | None:
-    pages = paginate(blocks, size, first=area)
+    pages = paginate(blocks, size, (area,))
     return pages[0] if len(pages) == 1 else None
 
 

@@ -331,9 +331,14 @@ permit_drop = ["detail.SL-D-DECKBRG", "detail.SL-D-SHOWER", "detail.SL-D-SAUNA-R
 # not fit one sheet at 1/2", and pairing S-103.2 with S-103.3 would push both schedules off
 # their plans, so those stay apart.
 [[print.sheets]]
+number = "S-103.1"
+title = "Basement and attic braced wall plans"
+views = [{ id = "bracing.basement", scale = "1/4" }, { id = "bracing.attic", scale = "1/4" }]
+
+[[print.sheets]]
 number = "A-201"
 title = "North and south elevations"
-views = [{ id = "elevation.north", scale = "3/16" }, { id = "elevation.south", scale = "3/16" }]
+views = [{ id = "elevation.north", scale = "1/4" }, { id = "elevation.south", scale = "1/4" }]
 
 [[print.sheets]]
 number = "A-202"

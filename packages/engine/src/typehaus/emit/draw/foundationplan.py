@@ -320,7 +320,7 @@ def _schedule_blocks(model: ResolvedModel, marks: FoundationMarks,
     blocks: list[ScheduleBlock] = [
         *build_foundation_schedules(model),
         NoteBlock(title="FOUNDATION NOTES", notes=tuple(foundation_general_notes(model, profile))),
-        open_items_schedule(model, replaced),
+        *([table] if (table := open_items_schedule(model, replaced)) else []),
         NoteBlock(title="RADON CONTROL (MINN. R. 1303.2400 TO .2402)",
                   notes=tuple(radon_control_notes(model)))]
     return sorted(blocks, key=lambda block: next(
