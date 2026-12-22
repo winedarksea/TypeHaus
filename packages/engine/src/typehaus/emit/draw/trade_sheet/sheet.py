@@ -57,6 +57,7 @@ class Drawn:
     key: list[tuple[Glyph, str]] = field(default_factory=list)
     tables: list[ScheduleBlock] = field(default_factory=list)   #: the first is the last to go
     notes: list[str] = field(default_factory=list)
+    title: str = "PLAN NOTES"
 
 
 @dataclass(frozen=True)
@@ -68,6 +69,7 @@ class Plan:
     model: ResolvedModel
     storey: str
     names: Callable[[], None]      #: letters the rooms; a trade calls it before its marks
+    enlarged: bool = False
 
     def holds(self, at_m) -> bool:
         return self.c.holds((at_m[0] / M_PER_IN, at_m[1] / M_PER_IN))
@@ -153,7 +155,7 @@ def enlarged_sheet(trade: Trade, group, rung: tuple[float, str]) -> Any:
         level = model_at_level(house, group.level)
         at = view_scale() or rung
         c, drawn = _drawn(trade, house, level, group.level, at[0], None, window)
-        return _laid_out(trade, group.level, at, current_paper(), c, drawn, None)
+        return compose(f"{trade.family}-{group.level}", at, current_paper(), c, drawn, None)
 
     return scene
 
@@ -180,7 +182,7 @@ def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, 
                 fitted[each.id] = (c, drawn)
             if len(fitted) == len(views):
                 key = storey_key(house, storey, view)
-                return _laid_out(trade, storey, rung, paper, *fitted[view.id], key)
+                return compose(f"{trade.family}-{storey}", rung, paper, *fitted[view.id], key)
     raise ValueError(f"no scale holds the {trade.family} plan of {storey!r}")
 
 
@@ -223,7 +225,7 @@ def _drawn(trade: Trade, house, level, storey: str, scale: float, view: StoreyVi
     if y is not None and view is not None:
         _match(c, house, level, storey, view, y)
     drawn = trade.draw(Plan(c, house, level, storey,
-                            lambda: emit_room_names(c, level, storey)))
+                            lambda: emit_room_names(c, level, storey), crop is not None))
     return c, drawn
 
 
@@ -249,7 +251,7 @@ def _alone(trade: Trade, storey: str, held, paper, c: Canvas) -> Scene:
     return Scene(name=f"{trade.family}-{storey}", nodes=tuple(c.finished()), frame=frame)
 
 
-def _laid_out(trade: Trade, storey: str, rung, paper, c: Canvas, drawn: Drawn, key_plan) -> Scene:
+def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan) -> Scene:
     """The plan at the top left; key, notes and tables in the paper beside it."""
     vx, vy, vw, vh = viewport_box(paper)
     top, right, per = vy + vh, vx + vw, 12.0 / rung[0]
@@ -276,13 +278,12 @@ def _laid_out(trade: Trade, storey: str, rung, paper, c: Canvas, drawn: Drawn, k
         key, size = _key(rung[0], model_at(x0, vy + vh), drawn.key)
         nodes += key.finished()
         avoid = tuple(r for r in (arrow, keep_out(paper), corner) if r is not None)
-        pieces = _tables(trade, storey, drawn, paper,
+        pieces = _tables(name, drawn, paper,
                          (x0, content_box(paper)[1] + 0.1, right, vy + vh), size, avoid)
     cx, cy = model_at(vx + vw / 2.0, vy + vh / 2.0)
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), center=(cx, cy), scale=rung[0],
                   scale_label=rung[1])
-    return Scene(name=f"{trade.family}-{storey}", nodes=tuple(nodes), frame=frame,
-                 paper_schedules=pieces)
+    return Scene(name=name, nodes=tuple(nodes), frame=frame, paper_schedules=pieces)
 
 
 def _key(scale: float, at, rows: list[tuple[Glyph, str]]) -> tuple[Canvas, tuple[float, float]]:
@@ -301,17 +302,17 @@ def _key(scale: float, at, rows: list[tuple[Glyph, str]]) -> tuple[Canvas, tuple
     return c, (0.68 + wide / p, (at[1] - y) / p)
 
 
-def _tables(trade: Trade, storey: str, drawn: Drawn, paper, rect, keyed, avoid) -> tuple:
+def _tables(name: str, drawn: Drawn, paper, rect, keyed, avoid) -> tuple:
     """The notes under the key; beside them as many of the tables, in order, as print whole."""
     from typehaus.emit.draw.schedules.paged_tables import Area, paginate
 
     x0, y0, x1, y1 = rect
     wide = max(_NOTES_IN, keyed[0]) if x1 - x0 > _NOTES_IN + _LEAST_TABLES_IN else x1 - x0
-    notes = [NoteBlock("PLAN NOTES", tuple(n for n in drawn.notes if n))]
+    notes = [NoteBlock(drawn.title, tuple(n for n in drawn.notes if n))]
     pages = paginate(notes, paper, (Area(x0, y0, x0 + wide, y1 - keyed[1] - 0.15, avoid),),
                      level=False)
     if len(pages) > 1:
-        _LOG.warning("%s plan of %s: no room for its notes", trade.family, storey)
+        _LOG.warning("%s: no room for its notes", name)
         return ()
     foot = min((p.bottom for p in pages[0]), default=y1)
     beside = Area(x0 + wide + _GAP_IN, y0, x1, y1, avoid)
@@ -321,11 +322,11 @@ def _tables(trade: Trade, storey: str, drawn: Drawn, paper, rect, keyed, avoid) 
         tables = paginate(drawn.tables[:count], paper, (beside,), level=False)
         if len(tables) == 1 and tables[0]:
             if count < len(drawn.tables):
-                _LOG.warning("%s plan of %s: %d of %d tables left to the schedules",
-                             trade.family, storey, len(drawn.tables) - count, len(drawn.tables))
+                _LOG.warning("%s: %d of %d tables left to the schedules", name,
+                             len(drawn.tables) - count, len(drawn.tables))
             return (*pages[0], *tables[0])
     if drawn.tables:
-        _LOG.warning("%s plan of %s: its tables are left to the schedules", trade.family, storey)
+        _LOG.warning("%s: its tables are left to the schedules", name)
     return tuple(pages[0])
 
 
@@ -340,5 +341,5 @@ def swatch(layer: str, weight: float, linetype: str = "CONTINUOUS", *, half_in: 
     return draw
 
 
-__all__ = ["Drawn", "Plan", "Trade", "enlarged_sheet", "swatch", "trade_sheet",
+__all__ = ["Drawn", "Plan", "Trade", "compose", "enlarged_sheet", "swatch", "trade_sheet",
            "trade_views"]

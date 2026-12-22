@@ -1,15 +1,15 @@
 """The P/M/E trade sheets of ``build_sheet_index`` (split out of ``sheets.py``)."""
 from __future__ import annotations
 
-from functools import partial
-
-from typehaus.emit.draw.datum import at_level
-from typehaus.emit.draw.drainageplan import build_drainage_plan, has_drainage_content
-from typehaus.emit.draw.electricalplan import build_electrical_plan, has_electrical_content
+from typehaus.emit.draw.drainageplan import has_drainage_content
+from typehaus.emit.draw.electricalplan import has_electrical_content
 from typehaus.emit.draw.hvacplan import has_hvac_content
-from typehaus.emit.draw.lightingplan import build_lighting_plan, has_lighting_content
-from typehaus.emit.draw.plan_enlarged import enlarged_groups, enlarged_plan_sheet, enlarged_title
-from typehaus.emit.draw.plumbingplan import build_plumbing_plan, has_plumbing_content
+from typehaus.emit.draw.lightingplan import has_lighting_content
+from typehaus.emit.draw.plan_enlarged import (
+    ENLARGED_PLAN_SCALE,
+    enlarged_title,
+)
+from typehaus.emit.draw.plumbingplan import has_plumbing_content
 from typehaus.emit.draw.schedules import (
     _has_data_content,
     _write_data_schedule,
@@ -40,9 +40,12 @@ from typehaus.emit.draw.schedules.plumbing import (
 )
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import SheetSpec, drawing_sheet, table_sheet
-from typehaus.emit.draw.trade_frame import trade_plan_sheet
+from typehaus.emit.draw.trade_sheet.drainage import DRAINAGE
+from typehaus.emit.draw.trade_sheet.electric import ELECTRICAL
 from typehaus.emit.draw.trade_sheet.hvac import HVAC
-from typehaus.emit.draw.trade_sheet.sheet import Trade, trade_sheet, trade_views
+from typehaus.emit.draw.trade_sheet.lighting import LIGHTING
+from typehaus.emit.draw.trade_sheet.plumbing import PLUMBING, wet_groups
+from typehaus.emit.draw.trade_sheet.sheet import Trade, enlarged_sheet, trade_sheet, trade_views
 from typehaus.emit.draw.view_index import SERIES_SHEETS
 from typehaus.emit.draw.view_titles import storey_view
 from typehaus.resolve.model import ResolvedModel
@@ -58,20 +61,16 @@ def _level_plans(trade: Trade, index: int, storey_tag: str, level: ResolvedModel
     letter, _, first = SERIES_SHEETS[trade.family].partition("-")
     number = f"{letter}-{int(first) + index - 1}"
     words = _PLANS[trade.family]
+    here = " ".join(level.plan.level_of(storey_tag)).lower()
     out = []
     for page, view in enumerate(trade_views(level, storey_tag, paper, trade)):
-        title = (storey_view(storey_tag, words) if not page
-                 else f"{view.name.capitalize()} {words}")
+        title = storey_view(storey_tag, words)
+        if page:      # the garage by name, on the level it stands on
+            title = (f"{view.name.capitalize()} {words}" if view.name.lower() in here
+                     else f"{title}, {view.name.lower()} side")
         out.append(drawing_sheet(continuation_number(number, page), title, view.id,
                                  trade_sheet(trade, storey_tag, view), north_arrow=True, **spec))
     return out
-
-
-def _level_plan(family: str, index: int, storey_tag: str, scene, **spec) -> SheetSpec:
-    letter, _, first = SERIES_SHEETS[family].partition("-")
-    return drawing_sheet(f"{letter}-{int(first) + index - 1}",
-                         storey_view(storey_tag, _PLANS[family]), f"{family}.{storey_tag}",
-                         scene, north_arrow=True, **spec)
 
 
 def trade_sheets(model: ResolvedModel, level_tags: list[str],
@@ -83,9 +82,8 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
         # Full only. The Saint Paul DSI new-construction checklist asks for fixtures on
         # the floor plans and lists no separate P drawings; 1-2 family plumbing is exempt
         # from MN 4714 plan review. `[print] permit_add = ["P-1"]` restores them.
-        sheets.append(_level_plan("plumbing", index, storey_tag,
-                                  trade_plan_sheet(build_plumbing_plan, storey_tag),
-                                  sets=FULL_ONLY))
+        sheets += _level_plans(PLUMBING, index, storey_tag, at[storey_tag], paper,
+                               sets=FULL_ONLY)
     # P-2xx: the drainage plans, one per storey with stormwater content — the same
     # second-series-per-trade convention the lighting sheets use against E-10x. Gutters,
     # leaders, tile, trenches and pits are a different installer (and inspection) from the
@@ -93,19 +91,16 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
     drainage_storeys = [tag for tag in level_tags if has_drainage_content(at[tag], tag)]
     for index, storey_tag in enumerate(drainage_storeys, start=1):
         # Full only: the grading and discharge story a reviewer wants belongs on C-101.
-        sheets.append(_level_plan("drainage", index, storey_tag,
-                                  at_level(build_drainage_plan, storey_tag),
-                                  sets=FULL_ONLY))
-    # P-401: the mechanical rooms' plumbing at 1/2" (M2-106): the HW header and its lanes
-    # overprint at the P-101 scale. A-402 is the same crop of the HVAC plan.
-    groups = enlarged_groups(model, frozenset({"mechanical"}), paper) if plumbing_storeys else []
+        sheets += _level_plans(DRAINAGE, index, storey_tag, at[storey_tag], paper,
+                               sets=FULL_ONLY)
+    # P-401: the water machines' rooms at 1/2" (M2-106), where P-101 is densest.
+    groups = wet_groups(model, paper) if plumbing_storeys else []
     for index, group in enumerate(groups, start=1):
         number = SERIES_SHEETS["enlarged.plumbing"]
         sheets.append(drawing_sheet(number if len(groups) == 1 else f"{number}.{index}",
                                     enlarged_title("plumbing", group, model),
                                     f"enlarged.plumbing.{group.rooms[0]}",
-                                    partial(enlarged_plan_sheet, group=group,
-                                            build=build_plumbing_plan),
+                                    enlarged_sheet(PLUMBING, group, ENLARGED_PLAN_SCALE),
                                     north_arrow=True, sets=FULL_ONLY))
     if has_plumbing_schedule(model):
         # Stub heights off the fixture ports, and the lagged runs' insulation (M2-105).
@@ -128,9 +123,8 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
     for index, storey_tag in enumerate(electrical_storeys, start=1):
         # Full only, same reason as P-1xx: electrical is permitted by the State Board of
         # Electricity, not by DSI, and the checklist names no E drawings.
-        sheets.append(_level_plan("electrical", index, storey_tag,
-                                  trade_plan_sheet(build_electrical_plan, storey_tag),
-                                  sets=FULL_ONLY))
+        sheets += _level_plans(ELECTRICAL, index, storey_tag, at[storey_tag], paper,
+                               sets=FULL_ONLY)
 
     # E-2xx: the lighting plans, one per storey that has luminaires. A separate series
     # from the E-10x power sheets on purpose — an electrician wiring devices and a reader
@@ -138,9 +132,8 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
     # them produces a sheet too dense to be either.
     lighting_storeys = [tag for tag in level_tags if has_lighting_content(at[tag], tag)]
     for index, storey_tag in enumerate(lighting_storeys, start=1):
-        sheets.append(_level_plan("lighting", index, storey_tag,
-                                  at_level(build_lighting_plan, storey_tag),
-                                  sets=FULL_ONLY))
+        sheets += _level_plans(LIGHTING, index, storey_tag, at[storey_tag], paper,
+                               sets=FULL_ONLY)
 
     if model.plan.library.circuits:
         sheets.append(table_sheet("schedule.panel", "Panel schedule / service load",
@@ -150,7 +143,7 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
     if lighting_storeys:
         sheets.append(table_sheet("schedule.luminaires", "Luminaire schedule / lighting controls",
                                   _write_luminaire_schedule,
-                                  lambda: page_count(lighting_tables(model), paper),
+                                  lambda: page_count(lighting_tables(model), paper, level=False),
                                   sets=FULL_ONLY))
 
     if _has_data_content(model):

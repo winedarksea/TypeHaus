@@ -78,7 +78,7 @@ def draw(plan: Plan) -> Drawn:
     heat = _floor_heat(plan)
     spots = [(d, _duct(c, d)) for d in ducts]
     machines = [e for e in equipment_on(model, storey) if plan.holds(placed_xy(model, e))]
-    rings = {e.uid: _machine(c, model, e) for e in machines}
+    rings = {e.uid: machine_outline(c, model, e) for e in machines}
     ends = [e for e in model.plan.storey_elements(storey) if e.element_kind == "Register"
             and plan.holds(placed_xy(model, e))]
     for end in ends:
@@ -96,7 +96,8 @@ def draw(plan: Plan) -> Drawn:
                     [end_mark[end.tag], *([f"{flow:g} CFM"] if flow else [])], clear_in=0.09)
     for machine in machines:
         shape = rings[machine.uid]
-        labels.near(_around(shape), [machine_mark[machine.tag], equipment_word(model, machine)],
+        labels.near(machine_spots(shape),
+                    [machine_mark[machine.tag], equipment_word(model, machine)],
                     clear_in=0.03)
     for duct, at in sorted(spots, key=lambda pair: LineString(
             [to_in(p) for p in pair[0].path]).length if len(set(pair[0].path)) > 1 else 0.0):
@@ -131,16 +132,17 @@ def _duct(c: Canvas, duct) -> list[tuple[float, float]]:
     stood = []
     for (a, za), (b, zb) in zip(zip(path, z, strict=True), list(zip(path, z, strict=True))[1:],
                                 strict=False) if z else ():
-        if math.dist(a, b) < 0.5 and abs(za - zb) > _RISE_M and c.holds(a):
-            if a not in stood:
-                glyphs.riser(c, a, half, layer, tint)
-                stood.append(a)
+        if math.dist(a, b) < 0.5 and abs(za - zb) > _RISE_M and c.holds(a) \
+                and a not in stood:
+            glyphs.riser(c, a, half, layer, tint)
+            stood.append(a)
     if len(plan) == 1 and not stood and c.holds(plan[0]):
         glyphs.riser(c, plan[0], half, layer, tint)
     return along(plan, c.per) if len(plan) > 1 else [plan[0]]
 
 
-def _machine(c: Canvas, model: ResolvedModel, element) -> Polygon:
+def machine_outline(c: Canvas, model: ResolvedModel, element, layer: str = EQUIPMENT,
+                    ) -> Polygon:
     placed = {obj.uid: obj for obj in model.canvas_objects}.get(element.uid)
     if placed is not None and len(placed.footprint) >= 3:
         points = [to_in(p) for p in placed.footprint]
@@ -148,11 +150,11 @@ def _machine(c: Canvas, model: ResolvedModel, element) -> Polygon:
         x, y = to_in(placed_xy(model, element))
         w, d = (dim.meters / M_PER_IN / 2.0 for dim in element.footprint)
         points = [(x - w, y - d), (x + w, y - d), (x + w, y + d), (x - w, y + d)]
-    glyphs.closed(c, points, EQUIPMENT)
+    glyphs.closed(c, points, layer)
     return Polygon(points)
 
 
-def _around(shape: Polygon) -> list[tuple[float, float]]:
+def machine_spots(shape: Polygon) -> list[tuple[float, float]]:
     x0, y0, x1, y1 = shape.bounds
     mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     return [(mx, my), (x0, my), (x1, my), (mx, y1), (mx, y0)]

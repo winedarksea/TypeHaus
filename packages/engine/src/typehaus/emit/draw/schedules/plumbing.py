@@ -12,6 +12,13 @@ from __future__ import annotations
 
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
+from typehaus.emit.draw.trade_sheet.marks import (
+    PIPE_WORDS,
+    fixture_word,
+    names_by_tag,
+    pipe_size,
+    room_words,
+)
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -84,29 +91,65 @@ def _stub_run(model: ResolvedModel, fixture: str, system: str,
     return min(ends)[1] if ends else _DASH
 
 
-def insulation_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
-    """(run, system, size, material, insulation, heat trace, LF) for each lagged run."""
-    from typehaus.emit.draw.plumbingplan import _SYSTEM_TEXT, _nominal
+def rough_in_table(model: ResolvedModel) -> ScheduleTable:
+    """One line per fixture: the height of each stub."""
+    names, library = names_by_tag(model), model.plan.library
+    kinds = {t.tag: fixture_word(t) for t in (*library.fixture_types, *library.appliance_types)}
+    kind_of: dict[str, str] = {}
+    lines: dict[tuple[str, str, str], dict[str, str]] = {}
+    order: list[tuple[str, str, str]] = []
+    for tag, room, type_ref, port, service, height, datum, _run in rough_in_rows(model):
+        name = names.get(tag, "Fixture")
+        kind_of[tag] = kinds.get(type_ref, name)
+        if port == "receptor rim":
+            name = f"{name}, standpipe rim"
+        line = (tag, room_words(model, room) if room != _DASH else "Exterior", name)
+        if service in lines.get(line, {}):      # a second drain: a dishwasher inlet
+            line = (tag, line[1], f"{name}, {port.replace('dw', 'dishwasher').replace('-', ' ')}")
+        if line not in lines:
+            lines[line] = {}
+            order.append(line)
+        lines[line][service] = height
+        if datum != "fin. floor":
+            lines[line]["from"] = "floor framing"
+    rows = [(line[1], kind_of[line[0]], line[2],
+             *(lines[line].get(s, _DASH) for s in ("DRAIN", "CW", "HW")),
+             lines[line].get("from", "finished floor")) for line in order]
+    return ScheduleTable("FIXTURE ROUGH-IN HEIGHTS",
+                         ("Room", "Fixture", "Product", "Drain", "Cold", "Hot",
+                          "Measured from"), rows,
+                         notes=("Heights are to the center of the connection; a minus sign is "
+                                "below the floor. Confirm each against the maker's rough-in "
+                                "sheet.",))
 
-    rows = []
-    for run in sorted(model.pipe_runs, key=lambda run: run.tag):
+
+_MATERIAL = {"copper_acr": "ACR copper", "copper": "Copper", "pex": "PEX", "pvc": "PVC",
+             "cpvc": "CPVC", "abs": "ABS", "hdpe": "HDPE", "cast_iron": "Cast iron"}
+
+
+def material_words(material: str | None) -> str:
+    text = (material or "").lower()
+    return _MATERIAL.get(text, text.replace("_", " ").capitalize()) or _DASH
+
+
+def insulation_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
+    """(system, size, material, insulation, heat trace, LF), alike runs together."""
+    totals: dict[tuple[str, ...], float] = {}
+    for run in model.pipe_runs:
         if not (run.insulation or run.freeze_protection):
             continue
-        rows.append((run.tag, _SYSTEM_TEXT.get(run.system, run.system.replace("_", " ").upper()),
-                     _nominal(run.diameter_m / M_PER_IN), (run.material or _DASH).upper(),
-                     run.insulation or _DASH, run.freeze_protection or _DASH,
-                     f"{run.length_m / M_PER_IN / 12:.1f}"))
-    return tuple(rows)
+        key = (PIPE_WORDS.get(run.system, run.system.replace("_", " ")).capitalize(),
+               pipe_size(run.diameter_m), material_words(run.material),
+               run.insulation or _DASH, run.freeze_protection or _DASH)
+        totals[key] = totals.get(key, 0.0) + run.length_m
+    return tuple((*key, f"{length / M_PER_IN / 12:.1f}") for key, length in sorted(totals.items()))
 
 
 def plumbing_tables(model: ResolvedModel) -> list[ScheduleTable]:
-    tables = [ScheduleTable("FIXTURE ROUGH-IN (STUB HEIGHTS)",
-                            ("Fixture", "Room", "Type", "Port", "Service", "Height",
-                             "Measured from", "Run"),
-                            rough_in_rows(model))]
+    tables = [rough_in_table(model)]
     lagged = insulation_rows(model)
     if lagged:
-        tables.append(ScheduleTable("PIPE INSULATION", ("Run", "System", "Size", "Material",
+        tables.append(ScheduleTable("PIPE INSULATION", ("Pipe", "Size", "Material",
                                                         "Insulation", "Heat trace", "LF"),
                                     lagged))
     return tables

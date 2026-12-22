@@ -19,6 +19,21 @@ SYSTEM_WORDS = {"supply": "Supply", "return": "Return", "exhaust": "Exhaust",
 _SYSTEM_ORDER = ("supply", "return", "exhaust", "outdoor_air")
 _TERMINAL = {"supply": "S", "return": "R", "exhaust": "X", "transfer": "T"}
 
+PIPE_WORDS = {"water_cold": "cold water", "water_hot": "hot water", "drain": "drain",
+              "vent": "vent", "sump_discharge": "sump discharge", "refrigerant": "refrigerant",
+              "flue": "flue", "combustion_air": "combustion air", "gas": "gas"}
+BOND_WORDS = {"gec": "Grounding electrode conductor", "bonding_jumper": "Bonding jumper",
+              "ibt": "Intersystem bond", "water_bond": "Water pipe bond",
+              "counterpoise": "Counterpoise", "down_lead": "Solar down-lead"}
+
+GEAR = ("junction_box", "disconnect", "meter", "spd")
+
+
+def pipe_size(metres: float) -> str:
+    from typehaus.emit.draw.plumbingplan import _nominal
+
+    return _nominal(metres / M_PER_IN)
+
 
 def storey_order(model: ResolvedModel) -> dict[str, int]:
     """Storey tag -> the rank of its level, lowest first."""
@@ -66,9 +81,58 @@ def equipment_marks(model: ResolvedModel) -> dict[str, str]:
 def panel_letters(model: ResolvedModel) -> dict[str, str]:
     """Panel tag -> A, B, C ... in the order the panel schedule prints them."""
     refs = [c.panel_ref for c in model.plan.library.circuits if c.panel_ref]
-    refs += [e.tag for s in model.plan.storeys for e in model.plan.storey_elements(s.tag)
-             if e.element_kind == "ElectricalDevice" and e.kind.value == "panel"]
+    boards = {t.tag for t in model.plan.library.electrical_device_types if t.spaces}
+    refs += [e.tag for e in _devices(model, "panel") if e.type_ref in boards]
     return {tag: chr(ord("A") + i) for i, tag in enumerate(dict.fromkeys(refs))}
+
+
+def _devices(model: ResolvedModel, *kinds: str) -> list:
+    return [e for s in model.plan.storeys for e in model.plan.storey_elements(s.tag)
+            if e.element_kind == "ElectricalDevice" and e.kind.value in kinds]
+
+
+def _device_marks(model: ResolvedModel, head: str, *kinds: str) -> dict[str, str]:
+    order = storey_order(model)
+    where = {e.tag: order.get(s.tag, 0) for s in model.plan.storeys
+             for e in model.plan.storey_elements(s.tag)}
+    return _numbered(_devices(model, *kinds), lambda e: (where[e.tag], e.tag), lambda _e: head)
+
+
+def switch_marks(model: ResolvedModel) -> dict[str, str]:
+    return _device_marks(model, "SW", "switch")
+
+
+def led_gear_marks(model: ResolvedModel) -> dict[str, str]:
+    """24 V drivers DR1 up, controllers CT1 up."""
+    return {**_device_marks(model, "DR", "led_driver"),
+            **_device_marks(model, "CT", "led_controller")}
+
+
+def gear_marks(model: ResolvedModel) -> dict[str, str]:
+    """Boxes, disconnects, the meter, surge devices and cabinets that are no panelboard: E1."""
+    boards = panel_letters(model)
+    order = storey_order(model)
+    where = {e.tag: order.get(s.tag, 0) for s in model.plan.storeys
+             for e in model.plan.storey_elements(s.tag)}
+    return _numbered((e for e in _devices(model, *GEAR, "panel") if e.tag not in boards),
+                     lambda e: (where[e.tag], e.tag), lambda _e: "E")
+
+
+def data_marks(model: ResolvedModel) -> dict[str, str]:
+    return _device_marks(model, "LV", "data_outlet")
+
+
+def conduit_marks(model: ResolvedModel) -> dict[str, str]:
+    """Every run someone laid out; a box's own sleeve is not one."""
+    order = storey_order(model)
+    return _numbered((r for r in model.conduits if r.derived is None),
+                     lambda r: (order.get(r.storey, 0), r.service or "~", r.tag), lambda _r: "C")
+
+
+def ground_marks(model: ResolvedModel) -> dict[str, str]:
+    """Electrodes G1 up."""
+    g = model.grounding
+    return {} if g is None else _numbered(g.electrodes, lambda e: e.tag, lambda _e: "G")
 
 
 def circuit_marks(model: ResolvedModel) -> dict[str, str]:
@@ -119,7 +183,8 @@ def names_by_tag(model: ResolvedModel) -> Mapping[str, str]:
     """What a schedule calls each thing it refers to, by tag."""
     words: dict[str, str] = {r.tag: room_name(model, r.tag).capitalize() for r in model.rooms}
     marks = {**equipment_marks(model), **duct_marks(model), **terminal_marks(model),
-             **circuit_marks(model)}
+             **circuit_marks(model), **switch_marks(model), **led_gear_marks(model),
+             **data_marks(model)}
     for element in model.plan.elements_of_kind("Equipment"):
         words[element.tag] = f"{equipment_name(model, element)} ({marks[element.tag]})"
     for tag, letter in panel_letters(model).items():
@@ -139,6 +204,19 @@ def names_by_tag(model: ResolvedModel) -> Mapping[str, str]:
         product = devices.get(element.type_ref or "")
         words.setdefault(element.tag, getattr(product, "name", "").split(",")[0]
                          or element.kind.value.replace("_", " "))
+    for tag, mark in conduit_marks(model).items():
+        words[tag] = f"Conduit {mark}"
+    for tag, mark in ground_marks(model).items():
+        words[tag] = f"Electrode {mark}"
+    for run in model.pipe_runs:
+        kind = PIPE_WORDS.get(run.system, run.system.replace("_", " "))
+        words[run.tag] = f"{pipe_size(run.diameter_m)} {kind} pipe"
+    for footing in model.plan.elements_of_kind("Footing"):
+        words[footing.tag] = "footing"
+    for module in model.solar_panels:
+        words[module.tag] = "Solar module"
+    for bond in model.grounding.bonds if model.grounding is not None else ():
+        words[bond.tag] = BOND_WORDS.get(bond.role, bond.role.replace("_", " "))
     return words
 
 
@@ -146,11 +224,30 @@ def fixture_name(product) -> str:
     return re.sub(r"\s*\([^)]*\)", "", (product.name or "").split(",")[0]).strip() or "Fixture"
 
 
+#: A drawn symbol's word, first match; a plan says what stands there, P-601 which one.
+_KINDS = (("toilet", "Water closet"), ("tub-shower", "Tub and shower"), ("shower", "Shower"),
+          ("tub-filler", "Tub filler"), ("tub", "Bathtub"), ("laundry-sink", "Utility sink"),
+          ("kitchen-sink", "Kitchen sink"), ("vanity", "Lavatory"), ("lavatory", "Lavatory"),
+          ("washer", "Washer"), ("floor-drain", "Floor drain"),
+          ("hydrant", "Hydrant"))
+
+
+def fixture_word(product) -> str:
+    symbol, name = getattr(product, "plan_symbol", None) or "", fixture_name(product)
+    if "sink" in name.lower() and "lavatory" in symbol:
+        return "Bar sink" if "bar sink" in name.lower() else "Sink"
+    for word in ("dishwasher", "disposer"):
+        if word in symbol or word in name.lower():
+            return word.capitalize()
+    return next((word for key, word in _KINDS if key in symbol), name)
+
+
 _TAG = re.compile(r"\b[A-Z]{1,5}(?:-[A-Z0-9]+){1,6}\b")
 _URL = re.compile(r"(?:https?://)?\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|gov|ca)\b(?:/[^\s,;)]*)?")
 _NOTE_FILE = re.compile(r"[,;:]?\s*\bnotes/[\w./-]+\.md\b(?:\s+(?:s\.|section|lines?)\s*[\d.–-]+)?")
 _SHOP_PART = re.compile(r"\b(?:Project fabrication )?TH-[A-Z0-9-]+\s*")
-_SPELT = (("centre", "center"), ("centred", "centered"), ("vapour", "vapor"), ("colour", "color"))
+_SPELT = (("centre", "center"), ("centred", "centered"), ("vapour", "vapor"), ("colour", "color"),
+          ("aluminium", "aluminum"))
 _ASIDE = re.compile(r"\s*\((?:[^()]*\b(?:owner|read|refused|proofread)\b[^()]*)\)")
 
 
@@ -168,6 +265,12 @@ def plain(text: str, names: Mapping[str, str]) -> str:
         text = re.sub(rf"\b{ours}\b", printed, text)
     text = re.sub(r"\(\s*[,;:]?\s*\)", "", text)
     return re.sub(r"\s+([,;.)])", r"\1", re.sub(r"\s{2,}", " ", text)).strip(" ,;:")
+
+
+def brief(text: str) -> str:
+    """A description's first clause: what a plan's short list needs."""
+    head = re.split(r"\s*\(|;|, (?=dedicated|NEC)|\. ", text)[0].strip()
+    return re.sub(r"\s+—\s+", ": ", head)
 
 
 _CODE = re.compile(r"\b(?:IMC|IRC|IFGC|IPC|UPC|NEC|NFPA|SMACNA|ASHRAE|AMCA|UL|ACCA|Minn\. R\.)"

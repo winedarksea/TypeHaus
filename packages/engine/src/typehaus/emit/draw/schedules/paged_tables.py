@@ -279,8 +279,9 @@ def continuation_number(number: str, page: int) -> str:
     return number if page == 0 else f"{number}.{page}"
 
 
-def page_count(blocks: Sequence[ScheduleBlock], size: tuple[float, float]) -> int:
-    return max(1, len(paginate(blocks, size)))
+def page_count(blocks: Sequence[ScheduleBlock], size: tuple[float, float], *,
+               level: bool = True) -> int:
+    return max(1, len(paginate(blocks, size, level=level)))
 
 
 def draw_pieces(fig, pieces: Sequence[Piece]) -> None:
@@ -308,7 +309,7 @@ def draw_plan_continues(fig, size: tuple[float, float], number: str) -> None:
 
 
 def write_tables(pdf, model, number: str, name: str, blocks: Sequence[ScheduleBlock],
-                 page: int = 0) -> None:
+                 page: int = 0, *, level: bool = True) -> None:
     """Page ``page`` of a table sheet; ``number`` is that page's own (``S-602.1``)."""
     from typehaus.emit.draw.paper import paper_for
     from typehaus.emit.draw.sheet_frame import current_paper
@@ -316,7 +317,7 @@ def write_tables(pdf, model, number: str, name: str, blocks: Sequence[ScheduleBl
 
     base = number if page == 0 else number.rsplit(".", 1)[0]
     size = paper_for(current_paper())
-    pages = paginate(blocks, size)
+    pages = paginate(blocks, size, level=level)
     here = pages[page] if page < len(pages) else []
     drawn = {block.scale_label for block in blocks if isinstance(block, DrawnBlock)}
     to_scale = len(drawn) == 1 and any(row.strokes for piece in here for row in piece.laid.rows)
