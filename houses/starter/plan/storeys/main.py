@@ -328,6 +328,8 @@ STAIRS = [
 ALARMS = [
     # R314.3 / R315.3: outside the flex bedroom, in the hall's NW corner: 3 ft clear of
     # Bath 1's door (R314.3 item 3), which the hall's seed is not.
+    # Every smoke head is photoelectric (R314.3.3: 6 ft from the range, not 20): the ordinary
+    # hardwired interconnected alarm, e.g. Kidde 20SA10 (smoke) or 30CUA10-V (smoke/CO).
     Alarm(uid="ALMNAAAAAA", tag="AL-Main", kind=AlarmKind.COMBO, smoke_sensor="photoelectric", room="RM-Hall",
           circuit="CKT-ALARMS", position=pt(inch(143), inch(245))),
     Alarm(uid="PWS6HNJJJX", tag="AL-Flex", kind=AlarmKind.SMOKE, smoke_sensor="photoelectric", room="RM-Flex", circuit="CKT-ALARMS"),

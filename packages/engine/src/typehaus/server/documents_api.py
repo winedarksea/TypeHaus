@@ -17,12 +17,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-#: The only PDFs this server will hand out, by name. All four are ``haus print`` outputs
-#: — two papers times two sets (``--set full`` writes its own file rather than overwriting
-#: the submittal). Anything else under ``out/`` is not a drawing set and has no business
-#: on this route.
+#: The only PDFs this server will hand out, by name. All are ``haus print`` outputs
+#: — two papers and the field pages, times two sets (``--set full`` writes its own file
+#: rather than overwriting the submittal). Anything else under ``out/`` is not a drawing set
+#: and has no business on this route.
 ALLOWED_PDFS = ("permit_set.pdf", "permit_set_24x36.pdf",
-                "permit_set_full.pdf", "permit_set_full_24x36.pdf")
+                "permit_set_full.pdf", "permit_set_full_24x36.pdf",
+                "permit_set_field.pdf", "permit_set_full_field.pdf")
 
 #: Manifests in preference order. The PERMIT set wins over the full one and ledger over
 #: ARCH D: the Documents tab should open on what was submitted, not on the superset.
