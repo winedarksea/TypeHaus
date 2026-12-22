@@ -23,9 +23,9 @@ source:
 - The sill is a digitized catalog outline until the prehanger's installed section is in hand.
 
 ### Keyed
-- [K1 @ host#layer:outer-girt:out] Jamb post: KDAT 2x4 flat, inner face on the R.O. edge, 3-1/2" past each end.
+- [K1 @ host#layer:outer-girt:out:jamb] Jamb post: KDAT 2x4 flat, inner face on the R.O. edge, 3-1/2" past each end.
 - [K2] Membrane pan on subfloor and buck: back dam, end dams 6" up the jambs, over the beam top and 1/2" down its face to a drip.
-- [K3 @ host#layer:spray-foam:out] Head: site-brake 24 ga steel drip cap, 1" past each casing end, end dams. Upstand stripped in.
+- [K3 @ host#layer:spray-foam:out:head] Head: site-brake 24 ga steel drip cap, 1" past each casing end, end dams. Upstand stripped in.
 - [K4] Panel end above the head on a perforated strip. Keep the pan outlet open: never caulk or shim across it.
 - [K5 @ host#layer:cladding:out] Sealant at the cladding-to-frame joint, at the mount plane, under the drip.
 
