@@ -23,29 +23,27 @@ IN_PER_FT = 12.0
 
 
 def feet_inches(meters: float) -> str:
-    """Architectural length notation to 1/8", e.g. ``12'-6 1/4"`` (``feet_inches_8th``)."""
-    return feet_inches_8th(meters / M_PER_IN)
+    """``12'-6 1/4"``: to the eighth, or to the sixteenth a length was made to."""
+    total = meters / M_PER_IN
+    made_to_16ths = abs(total * 16.0 - round(total * 16.0)) < 0.02
+    return feet_inches_8th(total, 16) if made_to_16ths else feet_inches_8th(total)
 
 
 def inches(meters: float) -> str:
-    """Thickness notation to the nearest eighth, e.g. ``8"`` / ``3-1/2"``.
-
-    A 3-1/2" slab must not print as 4" on a schedule the concrete crew reads, so this keeps
-    the eighth-inch fraction carpenters and the authored ``Length`` both work in.
-    """
+    """Thickness notation to the sixteenth, e.g. ``8"`` / ``3-1/2"`` / ``5/16"``."""
     return inches_text(meters / M_PER_IN)
 
 
-EIGHTHS_PER_INCH = 8
+SIXTEENTHS_PER_INCH = 16
 
 
 def inches_text(total_inches: float) -> str:
-    eighths = round(total_inches * EIGHTHS_PER_INCH)
-    whole, remainder = divmod(abs(eighths), EIGHTHS_PER_INCH)
-    sign = "-" if eighths < 0 else ""
+    ticks = round(total_inches * SIXTEENTHS_PER_INCH)
+    whole, remainder = divmod(abs(ticks), SIXTEENTHS_PER_INCH)
+    sign = "-" if ticks < 0 else ""
     if remainder == 0:
         return f"{sign}{whole}\""
-    numerator, denominator = remainder, EIGHTHS_PER_INCH
+    numerator, denominator = remainder, SIXTEENTHS_PER_INCH
     while numerator % 2 == 0:
         numerator //= 2
         denominator //= 2
@@ -54,11 +52,8 @@ def inches_text(total_inches: float) -> str:
 
 
 def elevation_feet(meters: float) -> str:
-    """Bearing/top-of-wall elevation in decimal feet off the project grade datum.
-
-    Decimal feet (not feet-and-inches) is the surveying convention a footing schedule and a
-    site plan share, and the project datum is grade, so the sign reads as depth directly.
-    """
+    """Elevation in decimal feet off the project datum (the zero floor level, not grade):
+    the surveying convention a footing schedule and a site plan share."""
     return f"{meters * M_TO_FT:+.2f}'"
 
 

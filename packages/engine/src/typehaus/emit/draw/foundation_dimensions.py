@@ -30,8 +30,9 @@ def foundation_tiers(model: ResolvedModel, part: Part) -> list[Tier | None]:
     faces_y = [v for box in boxes for v in (box[1], box[3])]
     ends = (min(faces_x), max(faces_x)), (min(faces_y), max(faces_y))
     if part.beyond is not None:  # tie the part to the nearest wall across the match line
-        faces_y.append(max((shape.bounds[3] for shape in structures(model)
-                            if shape.bounds[3] < part.lo), default=min(faces_y)))
+        faces_y.append(part.tie[1] if part.tie is not None else min(faces_y))
+    if part.tie is not None:
+        faces_x.append(part.tie[0])
     _add_corners(model, part, faces_x, faces_y)
     marks = foundation_marks(model)
     free_x, free_y = _free_ends(model, part)

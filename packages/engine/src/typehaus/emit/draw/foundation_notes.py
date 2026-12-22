@@ -18,8 +18,13 @@ from typehaus.emit.draw.foundation_marks import (
     foundation_walls,
     mark_list,
     slabs_on_grade,
+    walls_text,
 )
-from typehaus.emit.draw.foundation_open_items import _water_control_layers, _within_the_building
+from typehaus.emit.draw.foundation_open_items import (
+    _water_control_layers,
+    _within_the_building,
+    waterproofing_verdict,
+)
 from typehaus.emit.draw.foundation_reinforcement import electrode_footings
 from typehaus.emit.draw.foundation_schedule import (
     _layer_thickness,
@@ -59,7 +64,7 @@ def foundation_general_notes(model: ResolvedModel,
         on = mark_list({marks.footing[tag] for tag, _bar in electrodes if tag in marks.footing})
         sizes = ", ".join(sorted({f"#{bar.bar}" for _tag, bar in electrodes}))
         notes.append(f"Concrete-encased grounding electrode: {sizes} bar in footing {on} where "
-                     "shown (NEC 250.52(A)(3)). Leave it visible for the footing inspection.")
+                     "shown (NEC 250.52(A)(3)).")
     return notes
 
 
@@ -88,23 +93,33 @@ def _drainage_notes(model: ResolvedModel) -> list[str]:
 
 def _waterproofing_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
     """Minn. R. 1309.0406 (IRC R406.1 is deleted in Minnesota): each product, and its walls."""
+    needs, failing = waterproofing_verdict(model)
+    if needs is None:
+        return []
     by_product: dict[str, set[str]] = {}
+    spared: set[str] = set()
     for wall in foundation_walls(model):
         assembly = model.plan.library.resolve_assembly(wall.assembly)
-        for layer in (_water_control_layers(assembly) if assembly is not None else [])[:1]:
+        layers = _water_control_layers(assembly) if assembly is not None else []
+        if not layers and wall.tag not in needs:
+            spared.add(marks.wall[wall.tag])
+        for layer in layers[:1] if wall.tag not in failing else ():
             by_product.setdefault(
                 f"{_layer_thickness(layer)} {_material_words(model, layer.material_ref).lower()}",
                 set()).add(marks.wall[wall.tag])
-    return [f"Waterproof the earth face of walls {mark_list(walls)} from the top of footing to "
+    return [f"Waterproof the earth face of {walls_text(walls)} from the top of footing to "
             f"finished grade: {product} (Minn. R. 1309.0406)."
-            for product, walls in sorted(by_product.items())]
+            for product, walls in sorted(by_product.items())] + (
+        [f"No waterproofing is needed on {walls_text(spared)}: no earth is held back there from an "
+         "interior space below grade (Minn. R. 1309.0406)."] if spared and needs else [])
 
 
 # --- radon ------------------------------------------------------------------------------
 
 
 def radon_control_notes(model: ResolvedModel) -> list[str]:
-    """MN 1303.2400 to .2402 passive soil-gas control, item by item off the model."""
+    """MN 1303.2400 to .2402 passive soil-gas control: what the model carries, then the rules
+    it does not record, each with its part (docs/code-notes/mn-irc-2018-cape-paraphrase.md)."""
     from typehaus.model.enums import PipeSystem
     from typehaus.model.mep import Sump, VentRun
 
@@ -120,12 +135,19 @@ def radon_control_notes(model: ResolvedModel) -> list[str]:
                      f"{'a sealed' if sump.sealed_cover else 'an unsealed'} cover"
                      + (", connected to the interior footing drain tile" if fed else "")
                      + ". The vent starts at the cover.")
+    tied = any(tag in tiled for sump in sumps for tag in sump.inlet_refs)
     if not sumps:
         notes.append("No sealed soil-gas collection point is specified.")
     notes.extend(_radon_riser_notes(model, risers))
-    notes.append("Contractor provides, and shows at inspection: clean stone graded to subpart 2, "
-                 "12\" membrane laps, 10 ft of perforated pipe under the membrane, and \"Radon "
-                 "Gas Vent System\" labels on the vent at each story.")
+    notes.append("Gas-permeable layer: at least 4\" of clean aggregate that passes a 2\" sieve and "
+                 "stays on a 1/4\" sieve (part 1303.2401).")
+    notes.append("Lay the membrane over the whole floor, with laps and patches of at least 12\" "
+                 "(part 1303.2402, subpart 2).")
+    if not tied:
+        notes.append("Start the vent at a tee with at least 10 ft of perforated pipe, or tie it to "
+                     "interior drain tile (subpart 3).")
+    notes.append("Seal the floor's joints and penetrations (subpart 4). Label the vent at each "
+                 "story (subpart 5).")
     return notes
 
 
@@ -165,7 +187,7 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
             lines.append(f"Keep a {FAN_SPACE_DIAMETER.inches:.0f}\" diameter × "
                          f"{FAN_SPACE_LENGTH.inches / 12:.0f} ft space clear on the vent for a "
                          f"future fan, EL. {elevation_feet(window[0])} to "
-                         f"{elevation_feet(window[1])}.")
+                         f"{elevation_feet(window[1])} (subpart 5).")
         box = model.plan.by_tag(riser.fan_power_ref) if riser.fan_power_ref else None
         circuit = circuits.get(getattr(box, "circuit", None) or "")
         if box is None or circuit is None:
@@ -175,6 +197,6 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
                            if any(e.tag == box.tag for e in model.plan.storey_elements(s.tag))),
                           "")
             slot = f", panel circuit {circuit.slot}" if getattr(circuit, "slot", None) else ""
-            where = f" in the {storey.replace('-', ' ')}" if storey else ""
-            lines.append(f"Provide a powered box{where} for the future fan{slot}.")
+            where = f" on the {storey.replace('-', ' ')} level" if storey else ""
+            lines.append(f"Provide a powered box{where} for the future fan{slot} (subpart 6).")
     return lines

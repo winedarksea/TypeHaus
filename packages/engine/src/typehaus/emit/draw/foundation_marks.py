@@ -213,6 +213,10 @@ def mark_list(marks: Iterable[str]) -> str:
                      for run in runs)
 
 
+def walls_text(marks: Iterable[str]) -> str:
+    return f"wall{'s' if len(set(marks)) > 1 else ''} {mark_list(marks)}"
+
+
 def _footing_key(model: ResolvedModel, solid: ResolvedSolid) -> tuple:
     authored = model.plan.by_tag(solid.tag)
     width = round(authored.width.inches, 1) if authored is not None else None

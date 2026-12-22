@@ -1,7 +1,7 @@
 """S-100's steel: the foundation pours' reinforcement, and the cast columns' cages.
 
-Prints nothing where a pour carries no spec: ACI 318-19 §14.1.4 permits plain concrete, so an
-absent spec is legal, and the slabs that have none are an open item on the sheet.
+A pour with no steel says "None specified" (plain concrete is legal, ACI 318-19 §14.1.4); the
+slabs say it in their own schedule.
 """
 
 from __future__ import annotations
@@ -10,8 +10,10 @@ from collections import Counter, defaultdict
 from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.draw.foundation_marks import (
+    bearing_solids,
     cast_columns,
     foundation_marks,
+    foundation_walls,
     grade_beams,
     mark_list,
     mark_order,
@@ -43,6 +45,10 @@ def reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
                                                   getattr(element, "assembly", None))),
                f"Class {spec.lap_class}" if spec.lap_class else NOT_STATED)
         grouped[key][mark_of.get(element.tag, "—")] += 1
+    for wall, bars in stated_walls(model):
+        grouped[f"Vertical: {bars}", NOT_STATED, NOT_STATED][mark_of[wall.tag]] += 1
+    for tag in unreinforced(model):
+        grouped["None specified", "—", "—"][mark_of[tag]] += 1
     rows = []
     for (bars, cover, lap), members in grouped.items():
         part = sorted((m for m, n in members.items() if n < everywhere[m]), key=mark_order)
@@ -54,8 +60,10 @@ def reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
         title="FOUNDATION REINFORCEMENT SCHEDULE",
         columns=("IN", "BARS", "COVER", "LAP"),
         rows=tuple(rows),
-        notes=("Across is square to the wall over a footing; lengthwise runs with it. Laps are "
-               "ACI 318-19 §25.5.2.1.",),
+        notes=tuple(note for word, note in (
+            ("across", "Across is square to the wall over a footing; lengthwise runs with it."),
+            ("Class ", "Lap classes are ACI 318-19 §25.5.2.1.")) if any(
+                word in cell for row in rows for cell in row)),
     )
 
 
@@ -103,6 +111,22 @@ def _reinforced_elements(model: ResolvedModel) -> list[Any]:
                        or element.tag in drawn)
                    and is_reinforced(getattr(element, "reinforcement", None))),
                   key=lambda element: element.tag)
+
+
+def stated_walls(model: ResolvedModel) -> list[tuple[Any, str]]:
+    """``(wall, bars)`` of the walls whose steel is stated in words, not as a bar schedule."""
+    walls = [model.plan.by_tag(w.tag) for w in foundation_walls(model)]
+    return [(wall, bars) for wall in walls
+            if wall is not None and not is_reinforced(getattr(wall, "reinforcement", None))
+            and (bars := getattr(wall, "vertical_reinforcement", None))]
+
+
+def unreinforced(model: ResolvedModel) -> list[str]:
+    """Tags of the walls, footings, pads and grade beams nothing states steel for."""
+    said = {element.tag for element in _reinforced_elements(model)}
+    said.update(wall.tag for wall, _bars in stated_walls(model))
+    return [item.tag for item in (*foundation_walls(model), *bearing_solids(model),
+                                  *grade_beams(model)) if item.tag not in said]
 
 
 def electrode_footings(model: ResolvedModel) -> list[tuple[str, Any]]:

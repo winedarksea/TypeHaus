@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from shapely.geometry import LineString, Polygon, box
 
 from typehaus.emit.draw.annotation_layout import AnnotationRequest
-from typehaus.emit.draw.foundation_geometry import concrete_polygon
+from typehaus.emit.draw.foundation_geometry import concrete_polygon, structures
 from typehaus.emit.draw.foundation_marks import (
     bearing_solids,
     foundation_walls,
@@ -48,6 +48,7 @@ class Part:
     hi: float = _FAR
     beyond: float | None = None   #: work past the match line is drawn light down to here
     name: str = ""
+    tie: tuple[float, float] | None = None   #: a wall corner both parts draw and dimension
 
     def holds(self, y: float) -> bool:
         return self.lo <= y < self.hi
@@ -80,11 +81,14 @@ def match_line(model: ResolvedModel) -> tuple[Part, Part] | None:
     if best is None:
         return None
     at = best[1]
-    south = [concrete_polygon(w).bounds for w in foundation_walls(model)
-             if concrete_polygon(w).bounds[3] < at]
-    near = max(b[3] for b in south) if south else at
-    return (Part(hi=at, name="SOUTH PART"),
-            Part(lo=at, beyond=near - _TIE_M, name="NORTH PART"))
+    south = max((s for s in structures(model) if s.bounds[3] < at),
+                key=lambda s: s.bounds[3], default=None)
+    if south is None:
+        return None
+    near = south.bounds[3]
+    tie = min(p for p in south.exterior.coords if p[1] > near - 1e-4)
+    return (Part(hi=at, name="SOUTH PART", tie=tie),
+            Part(lo=at, beyond=near - _TIE_M, name="NORTH PART", tie=tie))
 
 
 def clipped(nodes: tuple[IRNode, ...], part: Part) -> list[IRNode]:
@@ -124,6 +128,8 @@ def _inside(nodes: tuple[IRNode, ...], lo_m: float, hi_m: float) -> list[IRNode]
             y = node.insert[1] if isinstance(node, Symbol) else node.anchor[1]
             if lo <= y < hi:
                 out.append(node)
+        else:
+            raise TypeError(f"no rule places a {type(node).__name__} in a part of the plan")
     return out
 
 
@@ -178,7 +184,7 @@ def _moved(node: IRNode, by: tuple[float, float]) -> IRNode:
         p0, p1 = _add(node.p0, by), _add(node.p1, by)
         return node.model_copy(update={"p0": p0, "p1": p1, "ends": (
             NamedPoint(xy=p0), NamedPoint(xy=p1))})
-    return node
+    raise TypeError(f"no rule moves a {type(node).__name__} with its part of the plan")
 
 
 def emit_view_title(b: SceneBuilder, at: tuple[float, float], title: str, width: float,

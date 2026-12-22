@@ -15,7 +15,10 @@ import pytest
 from typehaus.emit.draw.foundation_anchorage import anchorage_schedule
 from typehaus.emit.draw.foundation_marks import footing_steps, foundation_marks, slabs_on_grade
 from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
-from typehaus.emit.draw.foundation_open_items import foundation_sheet_findings
+from typehaus.emit.draw.foundation_open_items import (
+    foundation_sheet_findings,
+    open_items_schedule,
+)
 from typehaus.emit.draw.foundation_reinforcement import reinforcement_schedule
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules
 from typehaus.emit.draw.foundationplan import build_foundation_plan
@@ -68,20 +71,34 @@ def test_s100_excludes_structural_decks_from_the_slab_schedule(catlin_model):
     # slab-on-grade.
     on_grade = {slab.tag for slab in slabs_on_grade(catlin_model)}
     assert "SL-M-DECK" not in on_grade
+    marks = foundation_marks(catlin_model)
+    assert "SL-M-DECK" not in marks.concrete
+    slabs = next(table for table in build_foundation_schedules(catlin_model)
+                 if table.title == "SLAB-ON-GRADE SCHEDULE")
+    assert {row[0] for row in slabs.rows} == {marks.slab[tag] for tag in on_grade}
 
 
 def test_s100_has_a_keyed_foundation_schedule(catlin_model):
-    marks = foundation_marks(catlin_model)
     titles = [table.title for table in build_foundation_schedules(catlin_model)]
     assert titles == ["FOOTING AND PAD SCHEDULE", "FOUNDATION WALL SCHEDULE",
                       "FOOTING BED SCHEDULE", "SLAB-ON-GRADE SCHEDULE",
                       "FOUNDATION REINFORCEMENT SCHEDULE", "CAST COLUMN SCHEDULE",
                       "SILL ANCHOR SCHEDULE", "CAST-IN SLEEVE SCHEDULE"]
-    # Every mark a schedule defines is called out on the plan alone, its tables taken away.
-    plan = _joined(build_foundation_plan(catlin_model, collect=[]))
-    for mark in {*marks.footing.values(), *marks.pad.values(), *marks.wall.values(),
-                 *marks.slab.values(), *marks.bed.values(), *marks.column.values()}:
-        assert re.search(rf"\b{mark}\b", plan), mark
+
+
+@pytest.mark.parametrize("house", ["catlin_model", "starter_model"])
+def test_s100_marks_on_the_plan_and_schedule_rows_are_the_same_set(house, request):
+    """The callout register both ways, off the plan alone, its tables taken away."""
+    model = request.getfixturevalue(house)
+    scene = build_foundation_plan(model, collect=[])
+    called = {(kind, mark) for item in scene.annotation_requests
+              for kind in ["sleeve" if ":sleeve-" in item.key else "mark"]
+              for mark in re.findall(r"\b\d+\b" if kind == "sleeve" else
+                                     r"\b(?:FW|GB|F|B|P|C|S)\d+\b", item.text)}
+    keyed = {("sleeve" if table.columns[0] == "NO." else "mark", row[0])
+             for table in build_foundation_schedules(model)
+             if table.columns[0] in ("MARK", "NO.") for row in table.rows}
+    assert called == keyed
 
 
 def test_s100_schedules_size_bearing_elevation_and_thickness(catlin_model):
@@ -91,6 +108,12 @@ def test_s100_schedules_size_bearing_elevation_and_thickness(catlin_model):
     strip = tables["FOOTING AND PAD SCHEDULE"][marks.footing["FT-B-S1"]]
     assert strip[2] == '25" wide × 15" deep' and strip[3] == "-10.37'"
     walls = tables["FOUNDATION WALL SCHEDULE"].values()
+    # The 12" court walls: a drainage board is never called a membrane, and 5/16" is not 1/4".
+    for tag in ("W-SG-E1", "W-SG-E2"):
+        row = tables["FOUNDATION WALL SCHEDULE"][marks.wall[tag]]
+        assert row[1] == '12"' and row[4].endswith("LF") and row[5:] == ("+0.00'", "-9.12'")
+        assert row[2] == 'Cast-in-place concrete, 5/16" Dimpled HDPE drainage board'
+        assert row[3].startswith("5,000 psi")
     assert all(row[1].endswith('"') and row[4].endswith("LF") for row in walls)
     slabs = tables["SLAB-ON-GRADE SCHEDULE"]
     # Eighths are kept: a 3-1/2" slab is not rounded to 4", nor a 6-5/8" step to 7".
@@ -156,16 +179,78 @@ def test_s100_schedules_the_authored_reinforcement(catlin_model):
             '1-1/4"', "Not stated") in rows
     assert ('Bottom, across: #5 @ 12"\nTop, across: #5 @ 12"\nBottom, lengthwise: #4 @ 18"',
             '3"', "Class B") in rows
-    assert all("#" in row[1] for row in table.rows)
+    assert all("#" in row[1] or row[1:] == ("None specified", "—", "—") for row in table.rows)
 
 
 def test_s100_prints_no_reinforcement_schedule_for_a_plain_pour(catlin_model, monkeypatch):
     import typehaus.emit.draw.foundation_reinforcement as schedule
 
     monkeypatch.setattr(schedule, "_reinforced_elements", lambda model: [])
+    monkeypatch.setattr(schedule, "stated_walls", lambda model: [])
+    assert {row[1:] for row in reinforcement_schedule(catlin_model).rows} == {
+        ("None specified", "—", "—")}
+    monkeypatch.setattr(schedule, "unreinforced", lambda model: [])
     titles = [table.title for table in build_foundation_schedules(catlin_model)]
     assert "FOUNDATION REINFORCEMENT SCHEDULE" not in titles
     assert "SILL ANCHOR SCHEDULE" in titles
+
+
+def test_s100_says_which_walls_have_no_steel_and_prints_steel_stated_in_words(starter_model):
+    marks = foundation_marks(starter_model)
+    rows = reinforcement_schedule(starter_model).rows
+    basement, garage = marks.wall["W-B-N"], marks.wall["W-GF-N"]
+    assert (basement, 'Vertical: #6 @ 43" o.c.', "Not stated", "Not stated") in rows
+    plain = next(row for row in rows if row[1] == "None specified")
+    assert basement not in plain[0].replace(",", " ").split() and garage in plain[0]
+    items = open_items_schedule(starter_model, []).rows
+    assert any("steel is specified. Confirm plain concrete" in row[1] for row in items)
+
+
+def test_s100_waterproofing_follows_the_checks_verdict(catlin_model, monkeypatch):
+    """Walls the rule does not reach are a note; only a wall that fails it is an open item."""
+    import typehaus.emit.draw.foundation_open_items as items
+
+    marks = foundation_marks(catlin_model)
+    notes = " | ".join(foundation_general_notes(catlin_model))
+    assert "No waterproofing is needed on walls FW5 to FW9" in notes
+    table = open_items_schedule(catlin_model, [])
+    assert not any("aterproof" in row[1] for row in table.rows)
+    assert table.notes == ("These items are not part of the open-item count on G-001.",)
+    monkeypatch.setattr(items, "waterproofing_verdict",
+                        lambda model: ({"W-SG-S"}, {"W-SG-S"}))
+    table = open_items_schedule(catlin_model, [])
+    failed = next(row for row in table.rows if "aterproof" in row[1])
+    assert failed[1].startswith(f"Wall {marks.wall['W-SG-S']}:")
+    assert table.notes[0].startswith(f"Item {failed[0]} is part of the open-item count")
+
+
+def test_s100_joint_item_goes_once_every_floor_has_a_joint(starter_model, monkeypatch):
+    import typehaus.emit.draw.foundation_open_items as items
+
+    def said() -> bool:
+        return any("control joint" in row[1]
+                   for row in open_items_schedule(starter_model, []).rows)
+
+    assert said()
+    monkeypatch.setattr(items, "_joints_wanted", lambda model, marks: [])
+    assert not said()
+
+
+@pytest.mark.parametrize("value, text", [(0.3125, '5/16"'), (3.5, '3-1/2"'), (6.6, '6-5/8"'),
+                                         (12.0, '12"'), (-1.0625, '-1-1/16"')])
+def test_inches_keep_their_sixteenths(value, text):
+    from typehaus.emit.draw.structural_common import inches_text
+
+    assert inches_text(value) == text
+
+
+def test_a_part_of_the_plan_never_drops_a_node_silently():
+    from typehaus.emit.draw.foundation_views import Part, clipped
+    from typehaus.emit.draw.scene import NamedPoint
+
+    leader = Leader(anchor=NamedPoint(xy=(0.0, 0.0)), at=(1.0, 1.0), to=(0.0, 0.0), text="X")
+    with pytest.raises(TypeError, match="Leader"):
+        clipped((leader,), Part(hi=1.0))
 
 
 def test_s100_radon_notes_are_derived_item_by_item(catlin_model):
@@ -174,8 +259,10 @@ def test_s100_radon_notes_are_derived_item_by_item(catlin_model):
     assert '18" sump with a sealed cover' in notes
     assert '3" radon vent' in notes
     assert '24" diameter × 3 ft space clear' in notes and "panel circuit 47" in notes
-    # What the model does not carry is the contractor's to show, never a default.
-    assert "Contractor provides, and shows at inspection" in notes
+    # Rules the model does not record print with their subpart; the pipe under the membrane is
+    # the alternative to the interior tile this sump is tied to, so it is not asked for.
+    assert "at least 12\" (part 1303.2402, subpart 2)" in notes
+    assert "10 ft of perforated pipe" not in notes
 
 
 def test_a_long_foundation_breaks_at_a_match_line_and_a_compact_one_does_not(
@@ -196,6 +283,7 @@ def test_a_long_foundation_breaks_at_a_match_line_and_a_compact_one_does_not(
     for mark in foundation_marks(catlin_model).footing.values():
         assert re.search(rf"\b{mark}\b", text), mark
     assert "MATCH LINE: SEE SOUTH PART" in text
+    assert text.count("\nTIE POINT T") == 2 and south.tie == north.tie
     assert match_line(starter_model) is None
 
 

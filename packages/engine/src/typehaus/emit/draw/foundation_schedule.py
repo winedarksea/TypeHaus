@@ -47,7 +47,9 @@ from typehaus.emit.draw.structural_common import (
     wall_length_m,
 )
 from typehaus.model.assembly import Layer
+from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
@@ -149,27 +151,54 @@ def _structural_thickness_m(wall: ResolvedWall) -> float:
     return sum(structural) if structural else wall.thickness_m
 
 
-#: What a foundation crew sets or a reviewer checks on a wall; finishes are other trades'.
-_WALL_FUNCTIONS = ("insulation", "membrane", "drainage")
+def is_cast(model: ResolvedModel, wall: ResolvedWall) -> bool:
+    return assembly_structure_material(model.plan, wall.assembly) == "concrete"
+
+
+def _purpose(layer: Layer) -> str:
+    """What a layer on a wall is for, ``""`` where that is another trade's work. A drainage
+    layer moves water and is never called a membrane, whatever its product is."""
+    if layer.function is LayerFunction.DRAINAGE:
+        return "drainage board"
+    if layer.function is LayerFunction.INSULATION:
+        return "insulation"
+    if layer.function is not LayerFunction.MEMBRANE:
+        return ""
+    return "waterproofing" if ControlLayer.WATER in (layer.control or ()) else "membrane"
 
 
 def _layer_thickness(layer: Layer) -> str:
     """A sheet membrane is specified in mils; anything thicker in inches."""
     value: float = layer.thickness.inches
-    return f"{value * 1000.0:.0f} mil" if value < 0.25 else inches_text(value)
+    if value < 0.25:
+        return f"{value * 1000.0:.0f} mil"
+    on_a_tape = abs(value * 16.0 - round(value * 16.0)) < 0.05
+    return inches_text(value) if on_a_tape else f'{value:.3g}"'
 
 
 def _material_words(model: ResolvedModel, ref: str) -> str:
     """A material's plain name: its catalog name up to the first bracket, its spec left out."""
     material = model.plan.library.material(ref)
-    return (material.name if material is not None else ref.replace("-", " ")).split(" (")[0]
+    name: str = material.name if material is not None else ref.replace("-", " ")
+    return name.split(" (")[0].replace("vapour", "vapor")
 
 
-def _layer_words(model: ResolvedModel, layers: list[Layer], faces: str = "") -> str:
+def _named_for(model: ResolvedModel, layer: Layer, purposes: bool) -> str:
+    """The material, and what it is for where its own name does not say."""
+    words = _material_words(model, layer.material_ref)
+    purpose = _purpose(layer) if purposes else ""
+    if purpose == "drainage board":
+        words = words.removesuffix(" membrane").removesuffix(" foundation")
+        return words if "drainage" in words.lower() else f"{words} {purpose}"
+    return words if purpose in words.lower() else f"{words} {purpose}"
+
+
+def _layer_words(model: ResolvedModel, layers: list[Layer], faces: str = "",
+                 purposes: bool = False) -> str:
     """``2 layers of 2" XPS rigid insulation, …``: each run of one product said once."""
     grouped: dict[tuple[str, str], int] = {}
     for layer in layers:
-        key = (_layer_thickness(layer), _material_words(model, layer.material_ref))
+        key = (_layer_thickness(layer), _named_for(model, layer, purposes))
         grouped[key] = grouped.get(key, 0) + 1
     return ", ".join((f"{count} layers of " if count > 1 and not faces else "")
                      + f"{thickness} {name}" + (faces if count > 1 else "")
@@ -181,14 +210,15 @@ def wall_construction(model: ResolvedModel, tag: str) -> str:
     if assembly is None:
         return NOT_STATED
     index = assembly.structure_index() or 0
-    layers = [ly for ly in assembly.layers if ly.function.value in _WALL_FUNCTIONS]
+    layers = [ly for ly in assembly.layers if _purpose(ly)]
     inside = {ly.material_ref for ly in assembly.layers[:index]}
     both = [ly for ly in layers if ly.function.value == "insulation"
             and ly.material_ref in inside
             and any(o.material_ref == ly.material_ref for o in assembly.layers[index + 1:])]
     rest = [ly for ly in layers if ly not in both]
     base = _material_words(model, assembly.layers[index].material_ref)
-    parts = [base, _layer_words(model, both, ", each face"), _layer_words(model, rest)]
+    parts = [base, _layer_words(model, both, ", each face", purposes=True),
+             _layer_words(model, rest, purposes=True)]
     return ", ".join(part for part in parts if part)
 
 
@@ -200,11 +230,9 @@ def _wall_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
     for mark, walls in sorted(grouped.items(), key=lambda item: mark_order(item[0])):
         sample = walls[0]
         run_ft = sum(wall_length_m(wall) for wall in walls) * M_TO_FT
-        cast = "oncrete" in _material_words(model, next(
-            (ly.material_ref for ly in sample.layers if ly.function == "structure"), ""))
         rows.append((mark, inches(_structural_thickness_m(sample)),
                      wall_construction(model, sample.assembly),
-                     mix_text(model, sample.assembly) if cast else "—",
+                     mix_text(model, sample.assembly) if is_cast(model, sample) else "—",
                      f"{run_ft:,.0f} LF", elevation_feet(sample.z1_m),
                      elevation_feet(sample.z0_m)))
     return ScheduleTable(
@@ -316,7 +344,7 @@ def _slab_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
             marks.slab[slab.tag], slab_use(model, slab), inches(slab.z1_m - slab.z0_m),
             f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF", elevation_feet(slab.z1_m),
             mix_text(model, slab.assembly), "None specified" if spec is None else "See schedule",
-            under_slab_text(model, slab) or "None specified",
+            under_slab_text(model, slab) or NOT_STATED,
         ))
     return ScheduleTable(
         title="SLAB-ON-GRADE SCHEDULE",

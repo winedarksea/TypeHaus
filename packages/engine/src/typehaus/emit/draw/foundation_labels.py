@@ -16,17 +16,16 @@ from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.annotate import text_extent
 from typehaus.emit.draw.annotation_layout import AnnotationRequest, Candidate
 from typehaus.emit.draw.callouts import (
-    DERIVED_SERIES,
     bubble_radius_in,
-    callout_label,
     callout_nodes,
-    detail_pages,
+    detail_view_id,
     is_starred,
 )
 from typehaus.emit.draw.foundation_geometry import Pt, Run
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
 from typehaus.emit.draw.typography import TAG_PT, model_in_per_pt
+from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import ConditionKind
 from typehaus.resolve.model import ResolvedModel
 
@@ -154,16 +153,16 @@ def area_label(key: str, long: str, short: str, shape: Polygon, scale: float,
 
 
 def foundation_detail_refs(model: ResolvedModel) -> list[tuple[str, str, tuple[str, ...]]]:
-    """``(detail, sheet, element tags cut)`` for each foundation detail the permit set prints.
+    """``(detail, sheet, element tags cut)`` for each leading foundation detail this set prints."""
+    from typehaus.emit.draw.details import derive_detail_slices
 
-    The one place S-100 learns a detail number: point it at the view index when that lands.
-    """
-    if ConditionKind.WALL_FOUNDATION not in DERIVED_SERIES:
-        return []
-    return [(*callout_label(number), tuple(derived.condition.element_tags))
-            for page in detail_pages(model) if page.kind is ConditionKind.WALL_FOUNDATION
-            for number, derived in page.cells
-            if getattr(derived, "part", None) is None and is_starred(derived)]
+    index = view_index(model)
+    found = [(ref, tuple(derived.condition.element_tags))
+             for derived in derive_detail_slices(model)
+             if derived.condition.kind is ConditionKind.WALL_FOUNDATION and is_starred(derived)
+             and (ref := index.ref(detail_view_id(derived))) is not None]
+    return [(ref.bubble, ref.sheet, tags)
+            for ref, tags in sorted(found, key=lambda f: (f[0].sheet, f[0].bubble))]
 
 
 def emit_detail_refs(b: SceneBuilder, model: ResolvedModel, scale: float,

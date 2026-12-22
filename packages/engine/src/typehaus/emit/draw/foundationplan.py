@@ -84,6 +84,7 @@ if TYPE_CHECKING:
 _ABREAST_M = 6.0 * M_PER_IN
 _BLOCK_ORDER = ("FOOTING AND PAD", "WALL SCHEDULE", "REINFORCEMENT", "COLUMN", "NOTES",
                 "OPEN ITEMS", "SLAB", "BED", "ANCHOR", "RADON", "SLEEVE")
+TIE_TEXT = "TIE POINT T"  #: the corner that registers the two parts
 _VIEW_GAP_IN = 0.55  #: paper, between the parts of a broken plan
 
 
@@ -155,7 +156,8 @@ def _part_scene(model: ResolvedModel, marks: FoundationMarks, geometry: Scene, p
         south = part.lo < -1e3
         other = "NORTH" if south else "SOUTH"
         emit_match_line(b, part, within[0] - 20.0 * per_pt, within[2] + 30.0 * per_pt,
-                        f"MATCH LINE: SEE {other} PART", DIM_STRING_PT, 8.0 * per_pt)
+                        f"MATCH LINE: SEE {other} PART. BOTH PARTS SHOW TIE POINT T.",
+                        DIM_STRING_PT, 8.0 * per_pt)
     # No callout past a match line; the lane outside the work is only on the free sides.
     lane = LANE_PT * per_pt
     room = (within[0], part.lo / M_PER_IN + lane if part.beyond is not None else within[1],
@@ -163,6 +165,9 @@ def _part_scene(model: ResolvedModel, marks: FoundationMarks, geometry: Scene, p
             else within[3])
     for label in _labels(model, marks, part, scale, room, within):
         add_label(b, label)
+    if part.tie is not None:
+        add_label(b, point_label(f"foundation:tie-{part.name}", TIE_TEXT, part.tie, 0.0,
+                                 scale, within, 95, first=150))
     title = "FOUNDATION PLAN" + (f", {part.name}" if part.name else "")
     foot = (reach[1] if reach else within[1]) - 30.0 * per_pt
     emit_view_title(b, (within[0], foot), title, 190.0 * per_pt, ROOM_NAME_PT, per_pt)
