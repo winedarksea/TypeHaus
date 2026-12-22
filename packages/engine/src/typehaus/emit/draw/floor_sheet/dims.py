@@ -53,8 +53,9 @@ class Frame:
 
 
 def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
-                    past: float | None = None) -> Frame | None:
-    """``past``: the match line the north strings stand beyond, model inches."""
+                    past: tuple[str, float] | None = None) -> Frame | None:
+    """``past``: the side with a match line, and where it runs, model inches: that side's
+    strings stand beyond it."""
     walls = [w for w in cut_walls(model, storey) if c.window is None or c.holds(_middle(w))]
     house = [w for w in walls if any(_encloses(model, storey, w))]
     faces = wall_face_bounds(house or walls)
@@ -63,8 +64,8 @@ def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
     frame = Frame(faces)
     for side in SIDES:
         reach = _reach(c, frame, side)
-        if side == "N" and past is not None:
-            reach = max(reach, past)
+        if past is not None and side == past[0]:
+            reach = SIDES[side][1] * max(SIDES[side][1] * v for v in (reach, past[1]))
         frame.out[side] = reach + SIDES[side][1] * (FIRST_IN if side in sides else 0.1) * c.per
         frame.rows[side] = 0
     partitions = _partitions(house, frame)

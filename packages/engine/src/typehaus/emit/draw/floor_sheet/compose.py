@@ -62,7 +62,22 @@ def floor_sheet(model: ResolvedModel, storey: str, view: StoreyView) -> Scene | 
         if len(parts) == 1 + len(others):
             return _arranged(level, storey, (scale, label), paper, parts[0],
                              storey_key(model, storey, view), garage=view.name == "GARAGE")
-    return None
+    return _least(model, level, storey, view, paper) if view.half else None
+
+
+def _least(model: ResolvedModel, level: ResolvedModel, storey: str, view: StoreyView,
+           paper) -> Scene | None:
+    """This side of the match line by itself, where no rung holds both sides."""
+    _vx, _vy, vw, vh = viewport_box(paper)
+    part = None
+    for rung in (r for r in ARCH_SCALES if r[0] <= LARGEST):
+        part = draw_part(model, storey, rung[0], view)
+        if part is None or (part.size()[0] <= vw and part.size()[1] <= vh - CAPTION_IN):
+            break
+    if part is None:
+        return None
+    return _arranged(level, storey, rung, paper, part, storey_key(model, storey, view),
+                     garage=view.name == "GARAGE")
 
 
 def _framed(storey: str, held, paper, part: Part) -> Scene:

@@ -121,7 +121,8 @@ def storey_views(model: ResolvedModel, storey: str, paper: tuple[float, float],
     own = rooms_beside((r for r in model.rooms if r.storey == storey), at)
     names = part_names(*(rooms or beyond for rooms, beyond in
                          zip(own, rooms_beside(model.rooms, at), strict=True)))
-    first = 1 if own[1] and (names[0] == "GARAGE" or not own[0]) else 0
+    # The house keeps the storey's number, whichever side of the line it is on.
+    first = names.index("HOUSE") if "GARAGE" in names else int(bool(own[1]) and not own[0])
     other = 1 - first
     second = f"{whole.id}.{names[other].split()[0].lower()}" if own[other] else ""
     beyond = names[other] if second else f"{names[other]} FOUNDATION"
@@ -160,11 +161,12 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     labels.emit_open_wells(c, model, storey)
     labels.emit_ladders(c, model, storey)
     labels.emit_surface_names(c, model, storey, decks)
-    frame = emit_dimensions(c, model, storey, "SWEN", past=y if half == "S" else None)
+    far = {"S": "N", "N": "S"}.get(half, "")
+    frame = emit_dimensions(c, model, storey, "SWEN", past=None if y is None else (far, y))
     if frame is None:
         return None
-    if half == "S" and y is not None:
-        _emit_whole_length(c, model, storey, frame, y)
+    if y is not None and view.id == f"plan.{storey}":
+        _emit_whole_length(c, model, storey, frame, y, half)
     # No mark stands past the match line: that ground is on the other sheet.
     emit_references(c, house, storey, frame, {"S": "SWE", "N": "NWE"}.get(half, "SWEN"))
     if y is not None:
@@ -216,11 +218,12 @@ def _broad(wall) -> bool:
 
 
 def _emit_whole_length(c: Canvas, model: ResolvedModel, storey: str, frame: Frame,
-                       y: float) -> None:
+                       y: float, half: str) -> None:
     whole = wall_face_bounds(cut_walls(model, storey))
     if whole is not None:
-        length = (whole[3] - frame.faces[2]) / M_PER_IN
-        emit_overall(c, frame, frame.faces[2] / M_PER_IN, y, f"{feet_inches_8th(length)} OVERALL")
+        start = frame.faces[2 if half == "S" else 3]
+        length = abs(whole[3 if half == "S" else 2] - start) / M_PER_IN
+        emit_overall(c, frame, start / M_PER_IN, y, f"{feet_inches_8th(length)} OVERALL")
 
 
 def _wall_kinds(model: ResolvedModel, storey: str) -> set[str]:
