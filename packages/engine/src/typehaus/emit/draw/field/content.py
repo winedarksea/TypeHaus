@@ -55,7 +55,8 @@ def sheet_content(spec: SheetSpec, model: ResolvedModel) -> Content:
     tables = [block for block in blocks if not isinstance(block, NoteBlock)]
     if notes:
         tables.append(NoteBlock("Enlarged plan notes", tuple(notes)))
-    return replace(found, blocks=(*found.blocks, *tables))
+    # A plan whose table came apart drew that table as its sheet's only "key".
+    return replace(found, keys=() if apart else found.keys, blocks=(*found.blocks, *tables))
 
 
 def _content(spec: SheetSpec, model: ResolvedModel) -> Content:

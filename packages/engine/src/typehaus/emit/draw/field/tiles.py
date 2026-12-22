@@ -67,6 +67,8 @@ def cuts(low: float, high: float, room: float, spans: Sequence[Span]) -> list[fl
         best = further
     last = [found for at, found in zip(grid, best, strict=True)
             if found is not None and high - at <= room - side + 1e-6]
+    if not last:    # the pieces fit too tightly for the grid: fill each page
+        return [low + room - side + i * (room - 2.0 * side) for i in range(pieces - 1)]
     return list(min(last)[1])
 
 

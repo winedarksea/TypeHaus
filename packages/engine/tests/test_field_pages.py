@@ -6,6 +6,7 @@ import pytest
 from shapely import box
 from shapely.ops import unary_union
 
+from typehaus.emit.draw.field import tiles
 from typehaus.emit.draw.field.content import Content
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.pages import plan_sheet
@@ -37,6 +38,13 @@ def test_a_cut_moves_off_a_room_name():
     name = (9.0, 11.0, 6.0)
     (at,) = cuts(0.0, 20.0, ROOM[0], [name])
     assert not name[0] < at < name[1]
+
+
+def test_a_cut_that_only_just_fits_is_found():
+    side = tiles.OVERLAP_IN + tiles.LANE_IN
+    length = 2 * (7.97 - side) - 0.005
+    (at,) = cuts(0.0, length, 7.97, [])
+    assert max(at, length - at) <= 7.97 - side + 1e-6
 
 
 def _drawing(wide_ft: float, deep_ft: float) -> Drawing:

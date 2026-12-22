@@ -96,7 +96,7 @@ def plan_set(sheets: Sequence[SheetSpec], model: ResolvedModel,
         planned.append(sheet)
     if cover is not None:
         at, spec, also = cover
-        planned[at] = _cover(spec, also, [s for s in planned if s is not None])
+        planned[at] = _cover(spec, also, [s for s in planned if s is not None and s.pages])
     return [sheet for sheet in planned if sheet is not None and sheet.pages]
 
 
