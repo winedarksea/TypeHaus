@@ -54,7 +54,7 @@ def _draw_scale_bar(fig, scale_in_per_ft: float, scale_label: str,
     seg_w = segment_ft * scale_in_per_ft              # paper inches per segment
     bar_h = 0.08
     bx = view[0]
-    by = view[1] - BAR_LANE_IN + 0.18                   # inside the reserved lane
+    by = view[1] - BAR_LANE_IN + 0.14                   # inside the reserved lane
 
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], zorder=4)
     ax.set_xlim(0.0, size[0])

@@ -24,7 +24,7 @@ _MIN_MARGIN_IN = 0.25
 _MIN_TITLE_W_IN = 2.60
 
 PAD_IN = 0.10             #: air between the border and any content
-BAR_LANE_IN = 0.30        #: under a drawing, for its graphic scale
+BAR_LANE_IN = 0.22        #: under a drawing, for its graphic scale
 NOTES_W_IN = 3.4          #: the notes column beside a drawing
 HEADING_LANE_IN = 0.50    #: over a table page's content, for the page heading
 STAMP_CLEARANCE_IN = 0.10  #: air kept round the review-stamp space
