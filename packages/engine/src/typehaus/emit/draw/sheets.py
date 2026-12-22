@@ -29,7 +29,6 @@ from typehaus.emit.draw.house_layout import (
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
 from typehaus.emit.draw.pdf_writer import _close
-from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
 from typehaus.emit.draw.schedules import (  # noqa: F401 — _write_hardware_schedule re-exported
     _write_energy_sheet,
     _write_general_notes,
@@ -82,7 +81,7 @@ from typehaus.emit.draw.sheets_architectural import (
 )
 from typehaus.emit.draw.sheets_structural import structural_sheets
 from typehaus.emit.draw.sheets_trades import trade_sheets
-from typehaus.emit.draw.siteplan import build_site_plan
+from typehaus.emit.draw.siteplan_sheet import site_sheet
 from typehaus.emit.draw.title_block import seal_block_for
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS, set_view_index
 from typehaus.resolve.model import ResolvedModel
@@ -229,7 +228,7 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
                     partial(_write_ventilation_sheet, preferences=preferences),
                     lambda: page_count(ventilation_blocks(model, preferences), paper)),
         drawing_sheet(DEFAULT_SHEETS["site.plan"], "Site plan", "site.plan",
-                      schedule_plan_sheet(build_site_plan), north_arrow=True),
+                      site_sheet, north_arrow=True),
         # Unconditional: a house with nothing authored most needs a sheet saying what is and
         # is not known.
         table_sheet("notes.structural", "General structural notes",

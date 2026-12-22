@@ -80,6 +80,21 @@ def enlarged_groups(model: ResolvedModel, occupancies: frozenset[str],
     return groups
 
 
+def room_group(level: str, rooms, paper: tuple[float, float]) -> RoomGroup | None:
+    """``rooms`` as one group; None when there are none, or they outgrow the 1/2" viewport."""
+    from typehaus.emit.draw.sheet_writer import viewport_box
+
+    _x, _y, width, height = viewport_box(paper)
+    span = (width * 12.0 / ENLARGED_PLAN_SCALE[0], height * 12.0 / ENLARGED_PLAN_SCALE[0])
+    tags, box = [], None
+    for room in rooms:
+        own = _room_box(room)
+        if own is not None and room.tag not in tags:
+            tags.append(room.tag)
+            box = own if box is None else _union(box, own)
+    return RoomGroup(level, tuple(tags), box) if box is not None and _fits(box, span) else None
+
+
 def enlarged_plan_scene(model: ResolvedModel, group: RoomGroup,
                         paper: tuple[float, float], build: Build | None = None,
                         setout: bool = False) -> Scene:

@@ -38,14 +38,14 @@ BACKUP_CIRCUITS = (
             breaker_amps=20, poles=1, backup_tier=BackupTier.ALWAYS_ON, afci=True,
             conductor_awg="12", egc_awg="12",
             load_va=460, duty_cycle=0.13,
-            description="Refrigerator column (ED-M-LIVING-KRF1)"),
+            description="Refrigerator column"),
     # The upright freezer column beside it, ~45 W of 340 VA = 0.13. Slot 11 (leg B; the
     # fridge's slot 2 is leg A).
     Circuit(tag="CKT-FREEZER", slot=11, panel_ref=_BACKUP_PANEL,
             breaker_amps=20, poles=1, backup_tier=BackupTier.ALWAYS_ON, afci=True,
             conductor_awg="12", egc_awg="12",
             load_va=340, duty_cycle=0.13,
-            description="Freezer column (ED-M-LIVING-KFZ1)"),
+            description="Freezer column"),
     # 300 VA is an outlet allowance; the real load is a router (~12W), an always-on HA server
     # (~28W), and a PoE switch feeding 3 APs, the doorbell and 2 cameras (E-603, through an
     # 88% supply) — ~133W of 300VA = 0.44. Per-device PoE draw is scheduled on E-603
@@ -60,7 +60,7 @@ BACKUP_CIRCUITS = (
             load_va=300, duty_cycle=0.44,
             backup_shed_poe=("ED-M-DOORBELL", "ED-M-CAM-PORCH", "ED-BW-CAM-CANOPY",
                              "ED-M-PORCH-AP", "ED-A-STUDIO-AP"),
-            description="Basement outlet 1: HA server + router + PoE switch; outage charging"),
+            description="Network equipment (server, router, PoE switch) + basement outlet for outage charging"),
     # The kitchen under-cabinet tape, the basement stair night light and every alarm; every
     # other light is on CKT-LT-BSMT / CKT-LT-MAIN (the old furnace room and ESS closet left
     # 2026-11-24: a flashlight serves). The alarms stay on one unswitched branch (Kidde
@@ -90,7 +90,7 @@ BACKUP_CIRCUITS = (
             breaker_amps=20, poles=1, backup_tier=BackupTier.ALWAYS_ON,
             conductor_awg="12", egc_awg="12",
             load_va=1164, start_va=3500, duty_cycle=0.025,
-            description="Sump pump (SM-B-RADON)"),
+            description="Sump pump"),
 
     # -- SURPLUS --
     # Never counted against battery autonomy; on battery it runs only on PV surplus with the
@@ -107,7 +107,7 @@ BACKUP_CIRCUITS = (
             breaker_amps=15, poles=2, gfci=True, backup_tier=BackupTier.SURPLUS, load_va=1850,
             conductor_awg="14", egc_awg="14",
             start_va=1850, duty_cycle=0.4,
-            description="Heat pump 3 outdoor, Sapphire R32 VFD (EQ-M-HP3-OD; surplus tier)"),
+            description="Heat pump 3 outdoor, Sapphire R32 variable speed (surplus tier)"),
     # The element-free 120 V plug-in HPWH (EQ-B-WH, Rheem PROPH80 T0 RH120-M, owner
     # 2026-10-31). Retagged from CKT-WH-240 (uid kept). load_va 1,440 = ENERGY STAR's 12.0 A
     # maximum x 120 V; 15 A is Rheem's minimum breaker. A Shelly Pro 4PM channel switches it.
@@ -119,8 +119,8 @@ BACKUP_CIRCUITS = (
             breaker_amps=15, poles=1, afci=True, backup_tier=BackupTier.SURPLUS, load_va=1440,
             conductor_awg="14", egc_awg="14",
             duty_cycle=0.05,
-            description="Water heater, Rheem ProTerra Plug-in 80 gal HPWH, 120 V, no element "
-                        "(EQ-B-WH; surplus tier)"),
+            description="Water heater, Rheem ProTerra Plug-in 80 gal heat pump, 120 V, no element "
+                        "(surplus tier)"),
 
     # The backup panel's SPD (2026 NEC 215.18(B): fed from the inverter's load-output feeder,
     # it holds branch OCPDs; see CKT-SPD in plan/circuits.py). Slots 8/10; 5 and 12 stay spare.
