@@ -23,7 +23,7 @@ source:
 
 ### Keyed
 - [K1 @ host#layer:sheathing:out] Fluid-applied membrane round the R.O., lapped 2" onto the ZIP face.
-- [K2 @ host#layer:sheathing:out] Sill pan: 1/4"/ft on a tapered KDAT shim, back dam at the studs' inner face, turned down 3/4" over the ZIP behind the sill trim and panel.
+- [K2 @ host#layer:sheathing:out:sill] Sill pan: 1/4"/ft on a tapered KDAT shim, back dam at the studs' inner face, turned down 3/4" over the ZIP behind the sill trim and panel.
 - [K3] Head: stock 58114XX on the head membrane, ZIP tape lapped 2" over its 2-1/2" back leg. Sealant under its drip.
 - [K4] Steel head and trim never touch aluminium: EPDM or sealant between.
 

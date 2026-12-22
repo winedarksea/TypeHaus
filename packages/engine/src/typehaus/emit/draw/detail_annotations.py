@@ -249,8 +249,9 @@ def _keyed_anchor(model: ResolvedModel, derived: DerivedDetail, frame, note):
         host = _host_wall(model, derived.condition)
         if host is not None and host not in walls:
             walls = [*walls, host]
+        opening = _condition_opening(model, derived.condition)
         for wall in walls:
-            point, err = _wall_anchor(wall, note.anchor_face, frame)
+            point, err = _wall_anchor(wall, note.anchor_face, frame, opening)
             if err is None:
                 return point
         return None

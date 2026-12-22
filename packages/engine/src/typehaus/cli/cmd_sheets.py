@@ -158,6 +158,11 @@ def print_sheets(
              "professional, with the seal still matching this model. Without it the set "
              "prints at DRAFT, which is the point — draft approval is exactly what a "
              "permit-ready printoff is for."),
+    split: bool = typer.Option(
+        False, "--split",
+        help="also write one PDF per sheet, named by number and title, for a city that "
+             "takes the sheets as separate files. Reports any name that moved since the "
+             "last export"),
 ) -> None:
     """Compose the permit-set PDF, plan DXFs, and optional architect handoff (M3).
 
@@ -171,20 +176,16 @@ def print_sheets(
     from typehaus._meta import engine_version
     from typehaus.checks import evaluate_permit_checklist, load_preferences, run
     from typehaus.checks.run import resolve_profile
-    from typehaus.emit.draw import write_permit_set, write_plan_dxfs
+    from typehaus.emit.draw import write_plan_dxfs
     from typehaus.emit.draw.sheet_manifest import sheet_manifest, write_sheet_manifest
-    from typehaus.emit.draw.sheet_writer import (
-        FOR_PLAN_CHECK,
-        LEDGER,
-        NOT_FOR_CONSTRUCTION,
-        PAPER_SUFFIX,
-        resolve_paper,
-        set_issue_status,
-    )
+    from typehaus.emit.draw.sheet_writer import PAPER_SUFFIX, resolve_paper
     from typehaus.emit.draw.sheets import resolve_set_name
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
+    if split and fmt == "dxf":
+        raise typer.BadParameter("--split divides the PDF set; use --fmt pdf or both",
+                                 param_hint="--split")
     d = _resolve_house(house)
     try:
         size = resolve_paper(paper)
@@ -233,57 +234,97 @@ def print_sheets(
         raise typer.Exit(1)
     model, _ = resolve(result.plan)
     out = d / "out"
+    issue = issue_status(preferences, size, sealed=sealed)
     if fmt in ("dxf", "both"):
         for path in write_plan_dxfs(model, out / "sheets"):
             console.print(f"wrote {path}")
     if fmt in ("pdf", "both"):
-        # The issue stamp every sheet carries is decided by the SAME gate that decided
-        # whether to print at all, a few lines up — so the stamp cannot claim a status the
-        # gate refused. Past the draft gate a set is fit for plan check; only a fresh
-        # professional seal takes "NOT FOR CONSTRUCTION" off it, and this engine never
-        # writes engineering.toml, so that word can only come from a person.
-        # The house gets the last word on the *wording* — an owner submitting for permit
-        # says "ISSUED FOR PERMIT", and only they can say it. The engine's own defaults
-        # stay the fallback, because the engine may not assert a status nobody authorized.
-        issue = preferences.print_options.issue or (
-            FOR_PLAN_CHECK if sealed else NOT_FOR_CONSTRUCTION)
-        if sealed:
-            issue += " · SEALED"
-        # The 11x17 set is the 24x36 sheets reduced (``pdf_reduce``): the scale labels
-        # are the 24x36 ones, and the reduced set says so.
-        if size == LEDGER:
-            issue += " · REDUCED · DO NOT SCALE"
         # The full set writes its OWN file rather than overwriting the submittal. The two
         # are different documents — one is what was handed in — and a set already sent out
         # must never be silently replaced by a different one.
         chosen = resolve_set_name(set_, details)
         stem = "permit_set_full" if chosen == "full" else "permit_set"
         name = f"{stem}{PAPER_SUFFIX[paper]}.pdf"
-        with set_issue_status(issue):
-            path, composed = write_permit_set(model, out / name, preferences,
-                                              profile=jurisdiction, sets=chosen,
-                                              paper=size, house_dir=d, report=report)
+        path, index = _write_issued_set(model, out / name, preferences, jurisdiction, size,
+                                        report, checklist, house_dir=d, sets=chosen,
+                                        issue=issue, sealed=sealed)
         console.print(f"wrote {path}")
+        if split:
+            _write_split(path, index)
         # The set's own table of contents, on disk. A vector PDF says nothing about which
         # page carries S-101; the viewer's Drawings tab, and anyone scripting against the
         # set, would otherwise have to page through it to find out.
         manifest = sheet_manifest(
-            composed["index"],  # type: ignore[arg-type]
-            pdf_name=name, paper=paper, issue=issue,
+            index, pdf_name=name, paper=paper, issue=issue,
             printed_at=date.today().isoformat(), engine_version=engine_version(),
             content_hash=result.content_hash)
         console.print(f"wrote {write_sheet_manifest(path.with_suffix('.json'), manifest)}")
     if handoff:
-        _write_handoff_bundle(d, model, preferences, jurisdiction, size, report)
+        _write_handoff_bundle(d, model, preferences, jurisdiction, size, report, checklist,
+                              issue=issue, sealed=sealed)
 
 
-def _write_handoff_bundle(house: Path, model, preferences=None, profile=None,
-                          paper=None, report=None) -> None:
+def issue_status(preferences, size: tuple[float, float], *, sealed: bool) -> str:
+    """The issue stamp for a set past its gate, so the stamp cannot claim more than it.
+
+    The wording is the house's: an owner submitting for permit says ``ISSUED FOR PERMIT``,
+    and only they can. Failing that the engine's own defaults stand, since it may not assert
+    a status nobody authorized.
+    """
+    from typehaus.emit.draw.sheet_writer import FOR_PLAN_CHECK, LEDGER, NOT_FOR_CONSTRUCTION
+
+    issue = preferences.print_options.issue or (
+        FOR_PLAN_CHECK if sealed else NOT_FOR_CONSTRUCTION)
+    if sealed:
+        issue += " · SEALED"
+    # The 11x17 set is the 24x36 sheets reduced (``pdf_reduce``) under their own scale labels.
+    return issue + " · REDUCED · DO NOT SCALE" if size == LEDGER else issue
+
+
+def _write_issued_set(model, output: Path, preferences, profile, size, report, checklist, *,
+                      house_dir: Path, sets: str, issue: str, sealed: bool,
+                      ) -> tuple[Path, list[tuple[str, str]]]:
+    """Compose one set under its issue and engineering status, then bookmark and link it."""
+    from typehaus.emit.draw import write_permit_set
+    from typehaus.emit.draw.issue_status import engineering_line
+    from typehaus.emit.draw.paper import composed_paper
+    from typehaus.emit.draw.pdf_navigation import add_navigation, collect_links
+    from typehaus.emit.draw.sheet_writer import set_issue_status
+
+    with (collect_links() as links,
+          set_issue_status(issue, engineering_line(checklist, sealed_print=sealed))):
+        path, composed = write_permit_set(model, output, preferences, profile=profile,
+                                          sets=sets, paper=size, house_dir=house_dir,
+                                          report=report)
+    index: list[tuple[str, str]] = composed["index"]  # type: ignore[assignment]
+    add_navigation(path, index, links, composed_paper(size),
+                   title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}")
+    return path, index
+
+
+def _write_split(path: Path, index: list[tuple[str, str]]) -> None:
+    from typehaus.emit.draw.pdf_split import SPLIT_DIR, split_set
+
+    result = split_set(path, index, path.parent / SPLIT_DIR / path.stem)
+    console.print(f"wrote {len(result.names)} sheet files to {result.folder}")
+    for old, new in result.renamed:
+        console.print(f"[yellow]file name changed since the last export:[/yellow] "
+                      f"{old} -> {new}", soft_wrap=True)
+    for name in result.gone:
+        console.print(f"[yellow]no longer in the set, file removed:[/yellow] {name}",
+                      soft_wrap=True)
+    if result.unlisted:
+        console.print(f"[yellow]in the folder but not from this export; do not submit unless "
+                      f"meant:[/yellow] {', '.join(result.unlisted)}", soft_wrap=True)
+
+
+def _write_handoff_bundle(house: Path, model, preferences, profile, paper, report,
+                          checklist, *, issue: str, sealed: bool) -> None:
     """Copy only generated/project-owned artifacts into the architect handoff."""
     import shutil
 
-    from typehaus.emit.draw import write_permit_set, write_plan_dxfs
-    from typehaus.emit.draw.sheet_writer import LEDGER
+    from typehaus.emit.draw import write_plan_dxfs
+    from typehaus.emit.draw.sheet_sets import FULL_SET
     from typehaus.server.model_json import write_model_json
 
     # `out/handoff-architect/`, not `out/handoff/`: renamed 2026-09-11 when `haus handoff`
@@ -294,10 +335,10 @@ def _write_handoff_bundle(house: Path, model, preferences=None, profile=None,
     handoff = house / "out" / "handoff-architect"
     handoff.mkdir(parents=True, exist_ok=True)
     # The bundle carries one set, under one name: whoever opens it wants *the* drawings,
-    # not a choice between two papers. It is the paper the command was asked for.
-    write_permit_set(model, handoff / "permit_set.pdf", preferences, profile=profile,
-                     house_dir=house,
-                     paper=paper or LEDGER, report=report)
+    # not a choice between two papers. It is the paper the command was asked for, under the
+    # same issue and engineering status as the set ``haus print`` writes.
+    _write_issued_set(model, handoff / "permit_set.pdf", preferences, profile, paper, report,
+                      checklist, house_dir=house, sets=FULL_SET, issue=issue, sealed=sealed)
     write_plan_dxfs(model, handoff / "dxfs")
     write_model_json(model, handoff / "model.json")
     for source, destination in ((house / "brief.md", handoff / "brief.md"),

@@ -91,13 +91,13 @@ DETAIL_SLICES = [
                    "W-A-S2:top"), inch(40),
              ("{} bsmt", "{} main", "{} second", "{} to plate")),
          crop=(pt(ft(-2), ft(-10)), pt(ft(6), ft(30)))),
-    # Ridge beam connection — cut perpendicular to the N-S ridge (direction="x" at
+    # Ridge plate on the bearing wall — cut perpendicular to the N-S ridge (direction="x" at
     # y=18') so the section shows the ridge's peak; the 26'-33' crop holds the beam band
     # (soffit 28'-9 5/32", peak 30'-3 13/16"). The dimension runs from W-A-C2M's top (the
     # beam soffit) to the roof's own cut top, the finished surface at the peak: A-301's
     # RIDGE EL., not its T.O. RAFTER.
     Slice(uid="CVD904AAAA", tag="SL-D-RIDGE", kind=SliceKind.DETAIL,
-         title="Ridge beam connection",
+         title="Ridge plate on the bearing wall",
          cut_origin=pt(ft(0), ft(18)), cut_direction="x",
          dimensions=(
              _z("W-A-C2M:top", "RF-HOUSE:top", inch(232), "{} plate to fin. ridge"),),
@@ -197,7 +197,7 @@ DETAIL_SLICES = [
          cut_origin=pt(ft(0), ft(30)), cut_direction="x",
          dimensions=_chain(
              "z", ("storey:second", "storey:attic", "W-A-C2B:top"), inch(196),
-             ("{} 2nd fl. to attic", "{} to ridge beam")) + (
+             ("{} 2nd fl. to attic", "{} to top of attic wall")) + (
              _u("W-A-BA-E:right", "W-A-C2B:left", inch(250), "{} void"),),
          crop=(pt(ft(6), ft(8)), pt(ft(22), ft(33)))),
     # ** THE FIREPLACE BREAST, AND THE ONLY SliceKind.SECTION IN THE HOUSE. ** Every other

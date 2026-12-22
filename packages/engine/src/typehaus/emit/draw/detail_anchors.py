@@ -16,7 +16,8 @@ from typehaus.resolve.model import ResolvedModel
 def resolve_anchor(model: ResolvedModel, frame, uid: str, face: str):
     """Resolve an ``(uid, face)`` anchor to a section-frame point, or an error finding.
 
-    v1 faces — walls: "top"/"bottom"/"ext-face"/"int-face"/"layer:<name>:out|in";
+    v1 faces — walls: "top"/"bottom"/"ext-face"/"int-face"/"layer:<name>:out|in[:<station>]",
+    the station ("top"/"bottom"/"head"/"sill"/"jamb") being where on the layer the part sits;
     roofs: "eave"/"deck-top"; solids: "top".
     """
     wall = next((w for w in model.walls if w.uid == uid), None)
@@ -37,7 +38,11 @@ def _unresolved(uid: str, face: str) -> Finding:
                    element_tags=(uid,), result=Result.FAIL)
 
 
-def _wall_anchor(wall, face: str, frame):
+#: How far past an opening's edge a mark on the layer beside it lands.
+_PAST_OPENING_M = 3.0 * M_PER_IN
+
+
+def _wall_anchor(wall, face: str, frame, opening=None):
     (x0, y0), (x1, y1) = wall.axis
     mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     top = wall.top_z1_m if wall.top_z1_m is not None else wall.z1_m
@@ -48,13 +53,14 @@ def _wall_anchor(wall, face: str, frame):
     if face in ("ext-face", "int-face"):
         # first/last layer centroid at mid height
         layer = wall.layers[0] if face == "int-face" else wall.layers[-1]
-        return _layer_point(layer, wall, frame, "in" if face == "int-face" else "out"), None
+        return _layer_point(layer, wall, frame), None
     if face.startswith("layer:"):
-        _, name, side = (face.split(":") + ["out"])[:3]
+        name, _side, station = [*face.split(":")[1:], "", ""][:3]
         layer = _find_layer(wall, name)
         if layer is None:
             return frame(mx, my, top), _unresolved(wall.uid, face)
-        return _layer_point(layer, wall, frame, side), None
+        point = _layer_point(layer, wall, frame, station, opening)
+        return point or frame(mx, my, top), None if point else _unresolved(wall.uid, face)
     return frame(mx, my, top), _unresolved(wall.uid, face)
 
 
@@ -80,16 +86,40 @@ def _find_layer(wall, name: str):
     return matching[-1] if matching else None
 
 
-def _layer_point(layer, wall, frame, side: str):
+def _layer_point(layer, wall, frame, station: str = "", opening=None):
     # A cut layer's pieces (tee, pocket) answer for the whole layer.
     source = layer.source_layer_name or layer.name
-    ring = [p for ly in wall.layers if (ly.source_layer_name or ly.name) == source
-            for p in ly.polygon] or layer.polygon
+    pieces = [ly for ly in wall.layers if (ly.source_layer_name or ly.name) == source] or [layer]
+    ring = [p for ly in pieces for p in ly.polygon]
     xs = [p[0] for p in ring]
     ys = [p[1] for p in ring]
     cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
-    zmid = (wall.z0_m + (wall.top_z1_m if wall.top_z1_m is not None else wall.z1_m)) / 2.0
-    return frame(cx, cy, zmid)
+    z = _layer_z(wall, pieces, station, opening)
+    return None if z is None else frame(cx, cy, z)
+
+
+def _layer_z(wall, pieces, station: str, opening) -> float | None:
+    """The height a layer's note points at: its own end when the note says which (``None``
+    where the detail's opening has cut that end away), else mid-height, moved past the head
+    out of the opening."""
+    top = wall.top_z1_m if wall.top_z1_m is not None else wall.z1_m
+    middle = (wall.z0_m + top) / 2.0
+    ends = {"top": max(min(ly.band(wall)[1], top) for ly in pieces),
+            "bottom": min(ly.band(wall)[0] for ly in pieces)}
+    if opening is None:
+        return ends.get(station, middle)
+    sill = wall.base_ref_z_m + opening.sill_m
+    head = sill + opening.height_m
+    if station in ends:
+        z = ends[station]
+        return None if sill - _PAST_OPENING_M < z < head else z
+    if station == "jamb":
+        return (sill + head) / 2.0
+    if station == "sill":
+        return max(sill - _PAST_OPENING_M, wall.z0_m)
+    if station == "head" or sill < middle < head:
+        return min(head + _PAST_OPENING_M, top)
+    return middle
 
 
 def _roof_anchor(roof, face: str, frame):

@@ -82,9 +82,22 @@ def resolve_stacking(model: ResolvedModel) -> list[Finding]:
                     continue
                 if chosen_all is None:
                     candidates = [chosen] if chosen else candidates[:1]
+            standing = _standing_on(lw, lowers)
             for uw, ov in candidates:
-                _stack(model, plan, lw, uw, ov)
+                between = sum(_axis_match(sw, uw) for sw in standing)
+                _stack(model, plan, lw, uw, ov, conditions=ov - between >= _MIN_OVERLAP)
+            for uw in standing:
+                _emit_conditions(model, plan, lw, uw, rim=False)
     return findings
+
+
+def _standing_on(lw: ResolvedWall, same_storey: list[ResolvedWall]) -> list[ResolvedWall]:
+    """The framed walls of its own storey standing on a foundation curb. The curb meets those,
+    not the storey above; they meet that one themselves."""
+    if not lw.is_foundation:
+        return []
+    return [uw for uw in same_storey if not uw.is_foundation
+            and abs(uw.z0_m - lw.z1_m) <= _TOL and _axis_match(lw, uw) >= _MIN_OVERLAP]
 
 
 def _disjoint(lower: ResolvedWall, candidates) -> bool:
@@ -94,34 +107,30 @@ def _disjoint(lower: ResolvedWall, candidates) -> bool:
     return all(nxt[0] >= cur[1] - _TOL for cur, nxt in zip(runs, runs[1:], strict=False))
 
 
-def _stack(model: ResolvedModel, plan, lw: ResolvedWall, uw: ResolvedWall, ov: float) -> None:
-    width_change = abs(_total_thickness(lw) - _total_thickness(uw)) > _TOL
+def _stack(model: ResolvedModel, plan, lw: ResolvedWall, uw: ResolvedWall, ov: float,
+           conditions: bool = True) -> None:
     model.stack_edges.append(
         StackEdge(lower_wall=lw.tag, upper_wall=uw.tag, overlap_m=ov,
-                  width_change=width_change)
+                  width_change=_width_change(lw, uw))
     )
+    if conditions:
+        _emit_conditions(model, plan, lw, uw)
+
+
+def _width_change(lw: ResolvedWall, uw: ResolvedWall) -> bool:
+    return abs(_total_thickness(lw) - _total_thickness(uw)) > _TOL
+
+
+def _emit_conditions(model: ResolvedModel, plan, lw: ResolvedWall, uw: ResolvedWall,
+                     rim: bool = True) -> None:
     asms = tuple(sorted({lw.assembly, uw.assembly}))
     drawn = "|".join(sorted({drawn_assembly(plan, a) for a in asms}))
-    model.conditions.append(
-        BoundaryCondition(
-            kind=ConditionKind.STOREY_STACK, assemblies=asms, detail="rim",
-            element_tags=(lw.tag, uw.tag),
-            key=f"storey_stack:rim:{drawn}",
-        )
-    )
+    kinds = [(ConditionKind.STOREY_STACK, "rim", "storey_stack:rim")] if rim else []
     if lw.is_foundation and not uw.is_foundation:
-        model.conditions.append(
-            BoundaryCondition(
-                kind=ConditionKind.WALL_FOUNDATION, assemblies=asms,
-                detail="foundation-to-framed", element_tags=(lw.tag, uw.tag),
-                key=f"wall_foundation:{drawn}",
-            )
-        )
-    if width_change:
-        model.conditions.append(
-            BoundaryCondition(
-                kind=ConditionKind.STACK_WIDTH_CHANGE, assemblies=asms,
-                detail="width-change", element_tags=(lw.tag, uw.tag),
-                key=f"stack_width_change:{drawn}",
-            )
-        )
+        kinds.append((ConditionKind.WALL_FOUNDATION, "foundation-to-framed", "wall_foundation"))
+    if _width_change(lw, uw):
+        kinds.append((ConditionKind.STACK_WIDTH_CHANGE, "width-change", "stack_width_change"))
+    model.conditions.extend(
+        BoundaryCondition(kind=kind, assemblies=asms, detail=detail,
+                          element_tags=(lw.tag, uw.tag), key=f"{prefix}:{drawn}")
+        for kind, detail, prefix in kinds)

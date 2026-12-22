@@ -21,7 +21,7 @@ source:
 
 ### Keyed
 - [K1] Buck through the 6" foam to the waterproofing, sealed to it.
-- [K2 @ host#layer:waterproofing:out] Head: membrane band on the buck, lapped under the waterproofing above. Jamb bands lap over the sill pan.
+- [K2 @ host#layer:waterproofing:out:head] Head: membrane band on the buck, lapped under the waterproofing above. Jamb bands lap over the sill pan.
 - [K3] Sill pan sloped 1/4"/ft, with back dam and end dams 6" up the jambs, lapped over the waterproofing below.
 - [K4] D-B-SUNKEN: concrete curb with overflow drainage and sump pump; door is specified for standard rain exposure, not as a flood barrier.
 - [K5] D-B-SUNKEN: keep pan outlet open; confirm seat, sealant and drainage with the installed door and pan instructions.

@@ -27,7 +27,7 @@ class PanelFeeder:
     @property
     def limit_amps(self) -> float:
         """The tighter of the main and the feeder breaker."""
-        return min(self.main_amps, self.feeder_amps or self.main_amps)
+        return min(self.main_amps, self.main_amps if self.feeder_amps is None else self.feeder_amps)
 
 
 def panel_feeders(model: ResolvedModel) -> list[PanelFeeder]:
