@@ -21,7 +21,12 @@ from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nod
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.scene_bounds import _scene_bounds
 from typehaus.emit.draw.schedule_block import ScheduleBlock
-from typehaus.emit.draw.schedules.paged_tables import Piece, draw_pieces, draw_plan_continues
+from typehaus.emit.draw.schedules.paged_tables import (
+    Piece,
+    draw_pieces,
+    draw_plan_continues,
+    paginate,
+)
 from typehaus.emit.draw.section_keys import block_lines
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, set_view_scale
 from typehaus.emit.draw.sheet_furniture import _draw_north_arrow
@@ -40,7 +45,7 @@ from typehaus.emit.draw.title_block import _draw_chrome
 from typehaus.emit.draw.view_caption import Caption, draw_caption
 from typehaus.emit.draw.view_notes import dedupe_notes, draw_notes
 from typehaus.emit.draw.view_pack import GAP_IN, pack
-from typehaus.emit.draw.view_tables import place, shared_blocks
+from typehaus.emit.draw.view_tables import flow, place, shared_blocks
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.sheet_spec import SheetView
@@ -69,9 +74,11 @@ class PlacedView:
 
 def write_view_sheet(pdf, model, number: str, title: str, *,
                      views: Sequence[SheetView], continues: str = "",
-                     blocks: Sequence[ScheduleBlock] = ()) -> None:
+                     blocks: Sequence[ScheduleBlock] = (),
+                     tables: Sequence[ScheduleBlock] = ()) -> None:
     """Compose ``views`` onto one sheet (a ``SheetSpec.page``) with their schedules, the
-    ``blocks`` that fit; ``continues`` is the sheet they are on instead."""
+    ``blocks`` that fit; ``continues`` is the sheet they are on instead. ``tables`` are ones the
+    house put on the sheet: as much as fits prints here, the rest on ``continues``."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -81,26 +88,22 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
     placed = _placed(views, model, size, number)
     scenes, keyed = one_numbering([item.scene for item in placed])
     placed = [replace(item, scene=scene) for item, scene in zip(placed, scenes, strict=True)]
-    x0, y0, x1, y1 = content_box(size)
-    y0 += BAR_LANE_IN if continues else 0.0
-    own = () if blocks else shared_blocks(model, [
-        (item.view.bubble, item.view.scene, item.frame.scale) for item in placed])
-
-    def area_with(notes: bool) -> Rect:
-        return (x0, y0, x1 - (NOTES_W_IN + PAD_IN if notes else 0.0), y1)
-
-    area = area_with(bool(keyed) or any(item.scene.notes for item in placed))
+    own = () if blocks or tables else _own_blocks(placed, model)
+    lettered = bool(keyed) or any(item.scene.notes for item in placed)
+    area = _area(size, lettered, bool(continues or tables))
     found = _with_tables(placed, blocks or own, area, size)
     pieces: list[Piece] = []
-    if found:
+    if tables:
+        rects, pages = _flowed(placed, tables, area, size)
+        pieces = pages[0]
+    elif found:
         placed, rects, pieces = found
     else:
         if own:   # no room for tables: they are the sheet's notes
             placed = [replace(item, scene=item.scene.model_copy(update={
-                "notes": item.scene.notes + block_lines(shared_blocks(
-                    model, [(item.view.bubble, item.view.scene, item.frame.scale)]))}))
+                "notes": item.scene.notes + block_lines(_own_blocks([item], model))}))
                       for item in placed]
-            area = area_with(True)
+            area = _area(size, True, bool(continues))
         rects = pack([item.cell for item in placed], area, keep_out(size))
     deepest = _deepest(placed)
     if rects is None:
@@ -123,12 +126,45 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
     general = dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
                             for item in placed if item.scene.notes])
     draw_notes(fig, [*([([], keyed)] if keyed else []), *general],
-               area[2] + PAD_IN, y1 - PAD_IN, size, noun="VIEW")
+               area[2] + PAD_IN, area[3] - PAD_IN, size, noun="VIEW")
     if continues:
         draw_plan_continues(fig, size, continues)
     _draw_chrome(fig, model, number, title, sheet_scale(item.caption for item in placed), size)
     pdf.savefig(fig)
     _close(fig)
+
+
+def _area(size: Size, notes: bool, lane: bool) -> Rect:
+    """The sheet, less the notes' column and the lane that says where tables go on."""
+    x0, y0, x1, y1 = content_box(size)
+    return (x0, y0 + (BAR_LANE_IN if lane else 0.0),
+            x1 - (NOTES_W_IN + PAD_IN if notes else 0.0), y1)
+
+
+def _own_blocks(placed: Sequence[PlacedView], model) -> list[ScheduleBlock]:
+    return shared_blocks(model, [(item.view.bubble, item.view.scene, item.frame.scale)
+                                 for item in placed])
+
+
+def flowed_tables(views: Sequence[SheetView], model, number: str,
+                  blocks: Sequence[ScheduleBlock], size: Size,
+                  ) -> tuple[list[ScheduleBlock], list[list[Piece]]]:
+    """The tables of a sheet the house shares between drawings and tables, the drawings' own
+    first, and their pages from that sheet on."""
+    placed = _placed(views, model, size, number)
+    scenes, keyed = one_numbering([item.scene for item in placed])
+    tables = [*_own_blocks(placed, model), *blocks]
+    lettered = bool(keyed) or any(scene.notes for scene in scenes)
+    return tables, _flowed(placed, tables, _area(size, lettered, True), size)[1]
+
+
+def _flowed(placed: Sequence[PlacedView], tables: Sequence[ScheduleBlock], area: Rect,
+            size: Size) -> tuple[list[Rect] | None, list[list[Piece]]]:
+    found = flow(_cells(placed), tables, area, size, _level_drops(placed))
+    if found is not None:
+        return found
+    return pack([item.cell for item in placed], area, keep_out(size)), [
+        [], *paginate(tables, size)]
 
 
 def _placed(views: Sequence[SheetView], model, size: Size, number: str) -> list[PlacedView]:
@@ -156,10 +192,13 @@ def _with_tables(placed: list[PlacedView], blocks: Sequence[ScheduleBlock], area
     deepest one's room."""
     if not blocks:
         return None
-    deepest = _deepest(placed)
-    found = place([(item.cell[0], item.frame.viewport[3] + PAD_IN + deepest) for item in placed],
-                  blocks, area, size, _level_drops(placed))
+    found = place(_cells(placed), blocks, area, size, _level_drops(placed))
     return (placed, *found) if found else None
+
+
+def _cells(placed: Sequence[PlacedView]) -> list[tuple[float, float]]:
+    deepest = _deepest(placed)
+    return [(item.cell[0], item.frame.viewport[3] + PAD_IN + deepest) for item in placed]
 
 
 def _levelled(placed: list[PlacedView]) -> list[PlacedView]:

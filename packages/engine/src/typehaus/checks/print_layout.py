@@ -5,6 +5,9 @@
     title = "North and south elevations"
     views = ["elevation.north", {id = "elevation.south", scale = "1/4"}]
 
+A sheet may take drawings, tables (``schedule.*``, ``general.*``, ``notes.*``) or both. Tables
+flow in the order given, round the drawings; what does not fit runs on to ``A-201.1``.
+
 Only the shape is read here. Whether an id names a view of this house needs the resolved
 model, so ``emit/draw/house_layout.py`` answers that when the sheet list is built.
 """

@@ -137,6 +137,12 @@ def trade_sheet(trade: Trade, storey: str, view: StoreyView | None = None) -> An
         here = view or views[0]
         return _composed(trade, house, level, storey, here, views, paper)
 
+    def beside(house: ResolvedModel, members) -> list[ScheduleBlock]:
+        level = model_at_level(house, storey)
+        here = view or trade_views(level, storey, current_paper(), trade)[0]
+        return _blocks(_drawn(trade, house, level, storey, members[0][2], here)[1])
+
+    scene.sheet_blocks = beside           # type: ignore[attr-defined]
     scene.func = trade.build              # type: ignore[attr-defined]
     scene.keywords = {"storey": storey}   # type: ignore[attr-defined]
     return scene
@@ -145,23 +151,39 @@ def trade_sheet(trade: Trade, storey: str, view: StoreyView | None = None) -> An
 def enlarged_sheet(trade: Trade, group, rung: tuple[float, str]) -> Any:
     """The ``SceneFn`` of a room group cropped from ``trade``'s plan."""
 
+    u0, v0, u1, v1 = group.box
+    air = _CROP_AIR_IN
+    window = (u0 - air, v0 - air, u1 + air, v1 + air)
+
+    def cut(house: ResolvedModel, scale: float) -> tuple[Canvas, Drawn]:
+        return _drawn(trade, house, model_at_level(house, group.level), group.level, scale,
+                      None, window)
+
     def scene(house: ResolvedModel) -> Scene:
-        u0, v0, u1, v1 = group.box
-        air = _CROP_AIR_IN
-        window = (u0 - air, v0 - air, u1 + air, v1 + air)
-        level = model_at_level(house, group.level)
         at = view_scale() or rung
-        c, drawn = _drawn(trade, house, level, group.level, at[0], None, window)
+        c, drawn = cut(house, at[0])
+        if view_scale() is not None:
+            return _alone(trade, group.level, at, current_paper(), c, drawn)
         return compose(f"{trade.family}-{group.level}", at, current_paper(), c, drawn, None)
 
+    def beside(house: ResolvedModel, members) -> list[ScheduleBlock]:
+        return _blocks(cut(house, members[0][2])[1])
+
+    scene.sheet_blocks = beside           # type: ignore[attr-defined]
     return scene
+
+
+def _blocks(drawn: Drawn) -> list[ScheduleBlock]:
+    """A plan's tables and notes, for a sheet it shares."""
+    notes = tuple(n for n in drawn.notes if n)
+    return [*drawn.tables, *([NoteBlock(drawn.title, notes)] if notes else [])]
 
 
 def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, paper) -> Scene:
     held = view_scale()
     if held is not None:
         c, drawn = _drawn(trade, house, level, storey, held[0], view)
-        return _alone(trade, storey, held, paper, c)
+        return _alone(trade, storey, held, paper, c, drawn)
     _vx, _vy, vw, vh = viewport_box(paper)
     vh -= CAPTION_IN
     rungs = [rung for rung in ARCH_SCALES if rung[0] <= LARGEST]
@@ -236,13 +258,18 @@ def _match(c: Canvas, house, level, storey: str, view: StoreyView, y: float) -> 
         "MATCH LINE", f"{view.beyond}, {side}" + (f": SEE {where}" if where else "")))
 
 
-def _alone(trade: Trade, storey: str, held, paper, c: Canvas) -> Scene:
-    """A view placed among others: no more paper than it needs."""
+def _alone(trade: Trade, storey: str, held, paper, c: Canvas, drawn: Drawn) -> Scene:
+    """A view placed among others, its key beside it: no more paper than it needs. Its tables
+    and notes are the sheet's (``sheet_blocks``)."""
     b = c.bounds() or (0.0, 0.0, 1.0, 1.0)
-    w, h = _size(c)
+    key, size = _key(held[0], (b[2] + _GAP_IN * c.per, b[3]), drawn.key)
+    if drawn.key:
+        b = (b[0], min(b[1], b[3] - size[1] * c.per), b[2] + (_GAP_IN + size[0]) * c.per, b[3])
+    w, h = (b[2] - b[0]) / c.per, (b[3] - b[1]) / c.per
     frame = Frame(paper=paper, viewport=(0.0, 0.0, w, h), scale=held[0], scale_label=held[1],
                   center=((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0))
-    return Scene(name=f"{trade.family}-{storey}", nodes=tuple(c.finished()), frame=frame)
+    return Scene(name=f"{trade.family}-{storey}", nodes=(*c.finished(), *key.finished()),
+                 frame=frame)
 
 
 def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan) -> Scene:

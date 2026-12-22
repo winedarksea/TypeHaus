@@ -71,6 +71,21 @@ def test_merged_views_move_their_references(catlin_model_ro, catlin_model_report
     assert [view.id for view in sheet.views] == ["elevation.north"]
 
 
+def test_tables_share_a_sheet_and_are_cited_by_its_number(catlin_model_ro, catlin_model_report):
+    """Tables beside a drawing go by the sheet; the cover still stands alone."""
+    from typehaus.emit.draw.house_layout import index_of
+
+    row = {"number": "E-603", "title": "Elevation and low voltage",
+           "views": ["schedule.data", "elevation.north", "schedule.labels"]}
+    merged = _index(catlin_model_ro, catlin_model_report, _prefs(row))
+    refs = index_of(merged, merged)
+    assert [refs.cite(view) for view in row["views"]] == ["E-603"] * 3
+    assert not {"E-605", "A-201"} & {sheet.number for sheet in merged}
+    with pytest.raises(PrintLayoutError, match="general.cover is a page of its own"):
+        _index(catlin_model_ro, catlin_model_report,
+               _prefs({**row, "number": "G-001", "views": ["general.cover", "schedule.data"]}))
+
+
 def test_a_number_a_schedule_continues_on_to_is_taken(catlin_model_ro, catlin_model_report):
     """The bid packages and the check read every page of a view; its reference is the first."""
     from typehaus.emit.draw.house_layout import index_of

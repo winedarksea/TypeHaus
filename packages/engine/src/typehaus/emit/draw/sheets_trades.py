@@ -32,7 +32,7 @@ from typehaus.emit.draw.schedules.mechanical import (
     mechanical_tables,
     write_mechanical_schedule,
 )
-from typehaus.emit.draw.schedules.paged_tables import continuation_number, page_count
+from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.schedules.plumbing import (
     has_plumbing_schedule,
     plumbing_tables,
@@ -107,7 +107,7 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
         sheets.append(table_sheet("schedule.plumbing",
                                   "Plumbing rough-in and pipe insulation schedules",
                                   write_plumbing_schedule,
-                                  lambda: page_count(plumbing_tables(model), paper),
+                                  plumbing_tables,
                                   sets=FULL_ONLY))
 
     hvac_storeys = [tag for tag in level_tags if has_hvac_content(at[tag], tag)]
@@ -117,7 +117,7 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
         # Duct construction + duct/terminal schedules (#114), paged like S-602.
         sheets.append(table_sheet("schedule.ducts", "Duct and air terminal schedules",
                                   write_mechanical_schedule,
-                                  lambda: page_count(mechanical_tables(model), paper)))
+                                  mechanical_tables))
 
     electrical_storeys = [tag for tag in level_tags if has_electrical_content(at[tag], tag)]
     for index, storey_tag in enumerate(electrical_storeys, start=1):
@@ -138,32 +138,32 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
     if model.plan.library.circuits:
         sheets.append(table_sheet("schedule.panel", "Panel schedule / service load",
                                   _write_panel_schedule,
-                                  lambda: page_count(panel_tables(model), paper)))
+                                  panel_tables))
 
     if lighting_storeys:
         sheets.append(table_sheet("schedule.luminaires", "Luminaire schedule / lighting controls",
                                   _write_luminaire_schedule,
-                                  lambda: page_count(lighting_tables(model), paper, level=False),
+                                  lighting_tables, level=False,
                                   sets=FULL_ONLY))
 
     if _has_data_content(model):
         sheets.append(table_sheet("schedule.data", "Data / low-voltage schedule",
                                   _write_data_schedule,
-                                  lambda: page_count(data_tables(model), paper),
+                                  data_tables,
                                   sets=FULL_ONLY))
 
     if has_grounding_schedule(model):
         # Electrodes, bonds and the install notes (#123), paged like M-601.
         sheets.append(table_sheet("schedule.grounding", "Grounding and bonding schedules",
                                   write_grounding_schedule,
-                                  lambda: page_count(grounding_tables(model), paper),
+                                  grounding_tables,
                                   sets=FULL_ONLY))
 
     if has_label_schedule(model):
         # The derived NEC labels and plaques (→ resolve/electrical_labels.py).
         sheets.append(table_sheet("schedule.labels", "Electrical label schedule",
                                   write_label_schedule,
-                                  lambda: page_count(label_tables(model), paper),
+                                  label_tables,
                                   sets=FULL_ONLY))
 
     return sheets
