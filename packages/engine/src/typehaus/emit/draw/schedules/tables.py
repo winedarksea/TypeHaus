@@ -135,7 +135,8 @@ def _natural(table: ScheduleTable, pt: float) -> list[tuple[float, float]]:
     """``(floor, natural)`` width of each column."""
     out = []
     for index, label in enumerate(table.columns):
-        head = max((text_width(word, BODY_HEAD, pt) for word in label.upper().split()), default=0.0)
+        head = max((text_width(word, BODY_HEAD, pt) for word in _words(label.upper())),
+                   default=0.0)
         floor = widest = head
         for cell in set(_cells(table, index)):
             widest = max(widest, text_width(cell, BODY, pt))

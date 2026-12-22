@@ -10,7 +10,7 @@ about itself.
 from __future__ import annotations
 
 import pytest
-from shapely.geometry import box
+from shapely.geometry import Point, box
 
 from typehaus.emit.draw.elevation import build_elevation
 from typehaus.emit.draw.elevation_project import (
@@ -143,6 +143,19 @@ def test_the_garage_hides_the_north_wall_behind_it(catlin_model):
     hidden = [key for key in north_walls
               if pieces[key].geometry.area < by_key[key].silhouette(view).area - 1.0]
     assert hidden, "nothing on the north facade lost area to the garage in front of it"
+
+
+def test_a_trussed_gable_hides_what_stands_behind_it(catlin_model):
+    """The garage's gable skin is a member of its roof (``roof_edge``), not of a wall."""
+    view = view_for("north")
+    roof = next(r for r in catlin_model.roofs if r.tag == "RF-GARAGE")
+    face = [m for m in roof.members if m.category == "cladding"]
+    ridge = max(m.z1_m for m in face)
+    middle = sum(p[0] for p in roof.footprint) / len(roof.footprint)
+    spot = Point(view.u_of(middle, 0.0) + 0.3, ridge - 0.5)
+    seen = [p for p in occlude(collect_candidates(catlin_model, view), view)
+            if p.geometry.contains(spot)]
+    assert [p.candidate.material_ref for p in seen] == [face[0].material]
 
 
 def test_interior_partitions_never_reach_the_sheet(catlin_model):

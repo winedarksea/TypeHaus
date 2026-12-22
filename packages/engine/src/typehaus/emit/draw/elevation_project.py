@@ -60,6 +60,7 @@ from shapely.geometry import Polygon, box
 from shapely.geometry.base import BaseGeometry
 from shapely.prepared import prep
 
+from typehaus.emit.draw.elevation_roof_edge import roof_edge_parts
 from typehaus.resolve import overlay
 from typehaus.resolve.geometry_ir import (
     ElementGeometry,
@@ -408,7 +409,11 @@ def collect_candidates(model: ResolvedModel, view: ElevationView) -> list[Candid
     # ``material_ref`` is the material of whichever part stands closest to the eye, which is
     # exactly the definition of "the outermost visible layer" the cladding texture wants.
     outermost: dict[tuple[str, str, int], float] = {}
+    roof_framing = {f"{roof.uid}::framing" for roof in model.roofs}
     for element in geometry.elements:
+        if element.uid in roof_framing:
+            _add_roof_edge(candidates, element, view)
+            continue
         if element.kind not in _KIND_FAMILY and element.kind != "opening":
             continue
         near = _element_near_depth(element, view)
@@ -445,6 +450,16 @@ def collect_candidates(model: ResolvedModel, view: ElevationView) -> list[Candid
                 candidate.material_ref = (part.catalog.material_ref
                                           if part.catalog is not None else None)
     return [candidate for candidate in candidates.values() if candidate.solids]
+
+
+def _add_roof_edge(candidates, element, view) -> None:
+    for index, (part, kind, family) in enumerate(roof_edge_parts(element)):
+        candidate = Candidate(key=(f"{element.uid}/{index}", family, 0), uid=part.member_uid,
+                              tag=part.catalog.name, kind=kind, family=family,
+                              material_ref=part.catalog.material_ref)
+        candidates[candidate.key] = candidate
+        for solid in part.solids:
+            candidate.absorb(solid, view)
 
 
 def _absorb_pieces(candidates, outermost, element, part, family, base, tags, view) -> None:
