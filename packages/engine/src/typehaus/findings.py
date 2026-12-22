@@ -182,6 +182,10 @@ def by_result(cid: str, result: Result, msg: str, tags: tuple[str, ...] = (),
 GATE_OK = frozenset({Result.PASS, Result.NOT_APPLICABLE, Result.ADVISORY})
 
 
+#: The sentence for a line no finding answered.
+NO_FINDINGS = "no evaluable model input"
+
+
 def fold_results(matched: list[Finding]) -> tuple[Result, str]:
     """Roll a set of matched findings into one verdict, and the sentence for it.
 
@@ -205,7 +209,7 @@ def fold_results(matched: list[Finding]) -> tuple[Result, str]:
     if recommended:
         return Result.ADVISORY, recommended[0].message
     if not matched:
-        return Result.UNKNOWN, "no evaluable model input"
+        return Result.UNKNOWN, NO_FINDINGS
     na = [f for f in matched if f.result is Result.NOT_APPLICABLE]
     if len(na) == len(matched):
         return Result.NOT_APPLICABLE, na[0].message

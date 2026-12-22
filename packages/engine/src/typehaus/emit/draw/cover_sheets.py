@@ -9,21 +9,31 @@ into each spec, so PDF order, manifest and the printed index come from one final
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.schedules.cover import (
-    _footer_paragraphs,
-    _write_cover,
-    cover_header,
-    footer_height_in,
+from typehaus.emit.draw.cover_elevation import street_facing
+from typehaus.emit.draw.elevation import display_facing, elevation_title
+from typehaus.emit.draw.issue_status import (  # noqa: F401 — COVER re-exported
+    COVER,
+    OpenItems,
+    engineering_line,
+    open_items,
 )
-from typehaus.emit.draw.schedules.cover_index import HEADING_GAP_IN, IndexPage, paginate
+from typehaus.emit.draw.schedules.cover import (
+    HEADING_IN,
+    CoverLayout,
+    Row,
+    _write_cover,
+    cover_box,
+    data_blocks,
+    lay_out,
+    truss_buildings,
+)
+from typehaus.emit.draw.schedules.cover_index import IndexPage, paginate
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
-from typehaus.emit.draw.sheet_geometry import content_box
 from typehaus.emit.draw.sheet_spec import SheetSpec
-from typehaus.emit.draw.typography import wrap_columns_for
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -32,9 +42,14 @@ if TYPE_CHECKING:
     from typehaus.checks.registry import CheckReport, Preferences
     from typehaus.resolve.model import ResolvedModel
 
-COVER = "G-001"
-COVER_TITLE = "Cover / code summary"
+COVER_TITLE = "Cover sheet"
 CONT_TITLE = "Sheet index (cont.)"
+
+#: START HERE: sheet-number prefix, and what a reader finds there. A series shows its span;
+#: one this set does not print is left out.
+_START = (("C-101", "Site plan"), ("A-10", "Floor and roof plans"),
+          ("A-20", "Elevations"), ("A-301", "Sections"), ("S-100", "Foundation"),
+          ("S-101", "Floor framing"), ("S-103", "Wall bracing"))
 
 #: Safety bound on continuation pages; a real set needs one or two.
 _MAX_PAGES = 40
@@ -42,9 +57,20 @@ _MAX_PAGES = 40
 
 @dataclass(frozen=True)
 class CoverPlan:
-    """Every page's index slice, and the gate statement G-001 prints (pre-wrapped)."""
-    pages: tuple[IndexPage, ...]
-    footer: tuple[tuple[str, ...], ...]
+    """What G-001 and its continuations letter, decided with the sheet list in hand."""
+
+    items: OpenItems
+    engineering: str                  #: the engineering line, off this set's own checklist
+    register: str                     #: number of the engineering register sheet, or ""
+    trusses: str                      #: structures with trussed roofs
+    deferral_rule: str
+    blocks: tuple[tuple[str, list[Row]], ...]
+    facing: str                       #: project-axis key of the face drawn
+    caption: str
+    elevation_sheet: str              #: the elevation sheet of that face, or ""
+    cards: tuple[tuple[str, str, str], ...]   #: START HERE: (link target, shown, answers)
+    pages: tuple[IndexPage, ...] = ()
+    layout: CoverLayout | None = None
 
 
 def cover_inputs(model: ResolvedModel, profile: JurisdictionProfile | None,
@@ -69,21 +95,42 @@ def cover_inputs(model: ResolvedModel, profile: JurisdictionProfile | None,
 
 def plan_cover(model: ResolvedModel, profile: JurisdictionProfile, report: CheckReport,
                paper: tuple[float, float], rest: list[tuple[str, str]]) -> CoverPlan:
-    """Paginate the index of ``rest`` (every sheet after the cover) plus the cover's own."""
+    """Lay the cover out and paginate the index of ``rest`` (every sheet after it)."""
     from typehaus.checks import evaluate_permit_checklist
 
-    box = content_box(paper)
-    x0, y0, x1, y1 = box
-    register = next((number for number, title in rest if title == "Engineering register"),
-                    None)
-    footer = tuple(tuple(p) for p in _footer_paragraphs(
-        profile, evaluate_permit_checklist(report, profile),
-        wrap_columns_for(x1 - x0, 9.0), register=register))
-    head = cover_header(model, profile, box)
-    first = head.index_top - HEADING_GAP_IN - (y0 + footer_height_in(footer))
-    later = (y1 - 0.35 - HEADING_GAP_IN) - (y0 + 0.10)
-    return CoverPlan(tuple(converge(rest, first_height_in=first, later_height_in=later,
-                                    width_in=x1 - x0)), footer)
+    checklist = evaluate_permit_checklist(report, profile)
+    street = street_facing(model)
+    facing = (street or "south") if model.walls else ""
+    name = display_facing(model, facing).upper() if facing else ""
+    sheet = next((n for n, title in rest
+                  if facing and title == elevation_title(model, facing)), "")
+    plan = CoverPlan(
+        items=open_items(checklist, surveyed=getattr(
+            model.plan.project.site, "parcel_basis", None) == "survey"),
+        engineering=engineering_line(checklist),
+        register=next((n for n, t in rest if t == "Engineering register"), ""),
+        trusses=truss_buildings(model), deferral_rule=profile.deferral_rule,
+        blocks=data_blocks(model, profile), facing=facing,
+        caption=f"{name} ELEVATION{', FACING THE STREET' if street else ''}",
+        elevation_sheet=sheet, cards=start_cards([number for number, _ in rest]))
+    layout = lay_out(paper, plan.blocks, plan)
+    _x0, y0, _x1, y1 = cover_box(paper)
+    ix0, iy0, ix1, iy1 = layout.index
+    pages = converge(rest, first_height_in=iy1 - iy0 - HEADING_IN,
+                     later_height_in=y1 - y0 - HEADING_IN, width_in=ix1 - ix0)
+    return replace(plan, layout=layout.risen(pages[0].height_in + HEADING_IN),
+                   pages=tuple(pages))
+
+
+def start_cards(numbers: list[str]) -> tuple[tuple[str, str, str], ...]:
+    cards = []
+    for prefix, answers in _START:
+        found = [n for n in numbers if n.startswith(prefix)]
+        if found:
+            last = found[-1].partition("-")[2]
+            shown = found[0] if len(found) == 1 else f"{found[0]} to {last}"
+            cards.append((found[0], shown, answers))
+    return tuple(cards)
 
 
 def converge(rest: list[tuple[str, str]], *, first_height_in: float, later_height_in: float,
@@ -115,7 +162,7 @@ def add_cover(sheets: list[SheetSpec], model: ResolvedModel, profile: Jurisdicti
                       [(sheet.number, sheet.title) for sheet in rest])
     cover = [SheetSpec(continuation_number(COVER, page),
                        COVER_TITLE if page == 0 else CONT_TITLE,
-                       page=partial(_write_cover, plan=plan, page=page, profile=profile),
+                       page=partial(_write_cover, plan=plan, page=page),
                        paper=paper, sets=sheets[0].sets)
              for page in range(len(plan.pages))]
     return [*cover, *rest]
