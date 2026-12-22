@@ -77,8 +77,7 @@ def _sheet(model: Any, *selectors: str) -> str | None:
         found = index.sheets(selector)
         if found:
             return found[0]
-    family = selectors[-1].removesuffix(".*")
-    return index.series(family) or None
+    return None
 
 
 # --- probes ---------------------------------------------------------------------------
@@ -306,7 +305,7 @@ def braced_walls(model: Any) -> list[HandoffItem]:
             continue
         if not lines:
             continue
-        sheet = _sheet(model, f"bracing.{storey.tag}", "bracing.*")
+        sheet = _sheet(model, *(f"bracing.{tag}" for tag in model.plan.level_of(storey.tag)))
         out.append(HandoffItem(
             id=f"braced_walls:{storey.tag}",
             label=(f"{graded} braced wall line(s) on {storey.tag}, {panels} panel(s), "

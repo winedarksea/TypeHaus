@@ -96,7 +96,9 @@ def test_the_braced_wall_item_carries_the_lengths_s103_prints(catlin_model_ro) -
              if i.id.startswith("braced_walls:")]
     assert items, "catlin has braced wall lines"
     assert all("provided against" in item.label for item in items)
-    assert all(item.sheet_ref == "S-103" for item in items)
+    refs = {item.id.partition(":")[2]: item.sheet_ref for item in items}
+    assert refs["basement"] == "S-103.1"
+    assert {refs[tag] for tag in ("main", "garage") if tag in refs} == {"S-103.2"}
     assert all("hold-downs it names" in item.derived for item in items)
 
 

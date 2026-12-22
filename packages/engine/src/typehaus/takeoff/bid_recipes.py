@@ -204,7 +204,8 @@ RECIPES: dict[str, Recipe] = {
                     ("foundation.plan", "site.plan")),
     "drainage": Recipe("Drainage", "The stormwater run from the downspout to daylight: leader "
                        "extensions, tile, drywells and the sump.",
-                       ("drainage", "site", "allowances"), ("foundation.plan", "drainage.*")),
+                       ("drainage", "site", "allowances"), ("foundation.plan", "plumbing.*",
+                                                              "drainage.*")),
     "landscaping": Recipe("Landscaping", "Final grade, sod, rootzone and the segmental "
                           "retaining block, with its drain pipe and cap adhesive.",
                           ("envelope_layers", "wall_structure", "site", "drainage"),

@@ -28,7 +28,6 @@ from typehaus.emit.draw.schedules.structural import (
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import (
     SheetSpec,
-    _has_engineered_items,
     _storey_elevation,
     drawing_sheet,
     table_sheet,
@@ -46,7 +45,7 @@ if TYPE_CHECKING:
 def structural_sheets(model: ResolvedModel, level_tags: list[str],
                       at: dict[str, ResolvedModel], paper: tuple[float, float],
                       house_dir: Path | None, report: CheckReport | None, *,
-                      profile: JurisdictionProfile | None,
+                      engineered: bool, profile: JurisdictionProfile | None,
                       preferences: Preferences | None = None) -> list[SheetSpec]:
     """S-100 foundation through S-603 engineering register, in set order."""
     sheets: list[SheetSpec] = []
@@ -127,12 +126,12 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     # S-603 only where the house actually has engineering in it. A set answered entirely by
     # prescriptive tables gets no page saying so — an empty register reads as an omission,
     # and the cover already states the checklist verdict for that case.
-    if _has_engineered_items(model, house_dir, report):
-        blocks = engineering_register_blocks(model, house_dir, report)
+    if engineered:
         sheets.append(table_sheet("schedule.engineering", "Engineering register",
                                   partial(_write_engineering_register, house_dir=house_dir,
                                           report=report),
-                                  lambda: page_count(blocks, paper)))
+                                  lambda: page_count(engineering_register_blocks(
+                                      model, house_dir, report), paper)))
 
     return sheets
 

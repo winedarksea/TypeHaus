@@ -94,7 +94,7 @@ def build_braced_wall_plan(model, storey: str) -> Scene:
     evaluations = level_evaluations(model, storey)
     graded = {(e.line.storey, e.line.tag): e for e in evaluations}
     names = _line_names(model, lines)
-    register = view_index(model).cite("schedule.engineering")
+    register = view_index(model).where("schedule.engineering").upper()
     for line in lines:
         name = names[(line.storey, line.tag)]
         b.add(Polyline(points=(to_in(line.p0), to_in(line.p1)),

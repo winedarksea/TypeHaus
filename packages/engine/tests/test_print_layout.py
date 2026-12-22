@@ -69,6 +69,99 @@ def test_merged_views_move_their_references(catlin_model_ro, catlin_model_report
     assert [view.id for view in sheet.views] == ["elevation.north"]
 
 
+def test_a_number_a_schedule_continues_on_to_is_taken(catlin_model_ro, catlin_model_report):
+    """The bid packages and the check read every page of a view; its reference is the first."""
+    from typehaus.emit.draw.house_layout import index_of
+
+    full = _index(catlin_model_ro, catlin_model_report)
+    refs = index_of(full, full)
+    assert refs.cite("schedule.hardware") == "S-602"
+    assert refs.sheets("schedule.hardware")[:2] == ("S-602", "S-602.1")
+    with pytest.raises(PrintLayoutError, match=r"S-602\.1.*another number"):
+        _index(catlin_model_ro, catlin_model_report,
+               _prefs({**NORTH_SOUTH, "number": "S-602.1"}))
+
+
+def test_a_listed_detail_takes_nothing_else_out_of_the_permit_set(catlin_model_ro,
+                                                                  catlin_model_report):
+    """A page is in the permit set for its starred details: list them all elsewhere and the
+    rest still print, and a full-set view listed beside a permit one prints with it."""
+    from typehaus.emit.draw.callouts import detail_pages, detail_view_id, is_starred
+    from typehaus.emit.draw.house_layout import left_out
+
+    def permit(*rows):
+        prefs = _prefs(*rows)
+        found = _index(catlin_model_ro, catlin_model_report, prefs, sets="permit")
+        return {v.id for s in found for v in s.views}, left_out(found, prefs)
+
+    page = next(p for p in detail_pages(catlin_model_ro)
+                if 0 < sum(is_starred(d) for _n, d in p.cells) < len(p.cells))
+    starred = [detail_view_id(d) for _n, d in page.cells if is_starred(d)]
+    row = {"number": "A-650", "title": "Details", "views": [*starred, "plumbing.main"]}
+    before, _said = permit()
+    after, said = permit(row)
+    assert after == before | {"plumbing.main"} and not said
+    after, said = permit({**row, "views": ["plumbing.main"]})
+    assert after == before
+    assert len(said) == 1 and said[0].startswith("A-650 Details") and "permit_add" in said[0]
+
+
+def test_the_permit_legend_and_notes_cite_only_what_it_prints(catlin_model_ro,
+                                                              catlin_model_report):
+    from typehaus.emit.draw.house_layout import index_of
+    from typehaus.emit.draw.schedules.architectural import symbol_rows
+    from typehaus.emit.draw.schedules.structural_notes import limits_block
+    from typehaus.emit.draw.view_index import set_view_index
+
+    full = _index(catlin_model_ro, catlin_model_report)
+    permit = _index(catlin_model_ro, catlin_model_report, sets="permit",
+                    preferences=_prefs(permit_drop=("schedule.engineering", "schedule.windows")))
+    with set_view_index(index_of(permit, full)):
+        legend = " ".join(" ".join(row) for row in symbol_rows(catlin_model_ro))
+        limits = " ".join(limits_block(catlin_model_ro, None))
+    cited = set(_CITED.findall(legend))
+    assert "A-601" in cited and cited <= {s.number.partition(".")[0] for s in permit}
+    assert "S-603" not in limits and "in the full set" in limits and "none" not in limits
+
+
+def test_twenty_views_pack_at_once():
+    from itertools import combinations
+
+    from typehaus.emit.draw.sheet_geometry import overlaps
+    from typehaus.emit.draw.view_pack import pack
+
+    keep = (26.0, 0.0, 30.0, 4.0)
+    boxes = [(4.0 + i % 3, 2.0 + i % 4 * 0.5) for i in range(20)]
+    rects = pack(boxes, (0.0, 0.0, 30.0, 22.0), keep)
+    assert rects is not None and not any(overlaps(r, keep) for r in rects)
+    assert not any(overlaps(a, b) for a, b in combinations(rects, 2))
+    # Two rows of two: only the short row fits beside the kept-clear corner.
+    assert pack([(5.0, 5.0)] * 3, (0.0, 0.0, 11.0, 11.0), (6.0, 0.0, 11.0, 5.0)) is not None
+
+
+@pytest.mark.parametrize("width", [2.4, 3.2, 4.5, 6.0, 9.0])
+def test_a_caption_stays_in_its_lane(width):
+    pytest.importorskip("matplotlib")
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+
+    from typehaus.emit.draw.view_caption import Caption, draw_caption
+
+    caption = Caption("12", "Overframed dormer cheek wall at the roof deck", "1-1/2\" = 1'-0\"",
+                      1.5, "A-301.2")
+    fig = plt.figure(figsize=ARCH_D)
+    draw_caption(fig, caption, 3.0, 10.0, width, ARCH_D, "A-501")
+    high = caption.size(width)[1]
+    draw = fig.canvas.get_renderer()
+    for artist in (*fig.axes[0].texts, *fig.axes[0].patches, *fig.axes[0].lines):
+        box = artist.get_window_extent(draw).transformed(fig.dpi_scale_trans.inverted())
+        assert 2.95 <= box.x0 and box.x1 <= 3.0 + width + 0.05, artist
+        assert 10.0 - high - 0.05 <= box.y0 and box.y1 <= 10.05, artist
+    plt.close(fig)
+
+
 def test_views_that_do_not_fit_say_their_sizes():
     pytest.importorskip("matplotlib")
     from typehaus.emit.draw.scene import Polyline, Scene
@@ -140,6 +233,7 @@ _CITED = re.compile(r"\b(?:G-0\d\d|[CSAPME]-\d{3})(?:\.\d+)*\b")
 def test_every_sheet_a_drawing_or_note_cites_is_in_the_set(house, request):
     """Both sets, off the printed text. A family is cited by its head (S-101 for S-101.1)."""
     pytest.importorskip("matplotlib")
+    from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.sheet_writer import set_paper
     from typehaus.emit.draw.view_index import view_index
 
@@ -155,13 +249,8 @@ def test_every_sheet_a_drawing_or_note_cites_is_in_the_set(house, request):
                 if lost := set(_CITED.findall(text)) - numbers:
                     missing.setdefault(sheet, set()).update(lost)
         assert not missing, (sets, missing)
-        if sets == "full":  # outside a print the house index says what the full set prints
-            asked = view_index(model)
-            for sheet in index:
-                if not sheet.number.partition(".")[2] and not sheet.title.endswith("(cont.)"):
-                    for view in sheet.views:
-                        if view.id in asked.known or view.detail is not None:
-                            assert asked.ref(view.id).sheet == sheet.number
+        if sets == "full":  # outside a print, a reference reads as the full set prints it
+            assert view_index(model).refs == index_of(index, index).refs
 
 
 def _printed(index, model):

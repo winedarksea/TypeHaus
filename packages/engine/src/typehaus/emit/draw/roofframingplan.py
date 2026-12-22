@@ -336,8 +336,9 @@ def roof_framing_notes(model: ResolvedModel, roof: ResolvedRoof, preferences: ob
         drift = roof_snow_drift(model, roof, preferences)
     step_note = step_drift_text(model, roof) if drift is None else None
     if step_note and any(m.category == "roof_truss" for m in roof.members):
-        step_note += (" THE SNOW EACH TRUSS CARRIES IS IN THE TRUSS CRITERIA ON "
-                      f"{view_index(model).cite('notes.structural')}.")
+        where = view_index(model).where("notes.structural")
+        step_note += (" THE SNOW EACH TRUSS CARRIES IS IN THE TRUSS CRITERIA"
+                      + (f" ON {where.upper()}." if where else "."))
     snow = _snow_load_note(model, roof, drifted=drift is not None, stepped=bool(step_note))
     if snow:
         notes.append(snow)

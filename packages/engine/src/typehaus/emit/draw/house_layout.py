@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 from typehaus.checks.print_layout import PrintLayoutError, SheetLayout
 from typehaus.emit.draw.callouts import sheet_sort_key
 from typehaus.emit.draw.paper import scale_for_label
-from typehaus.emit.draw.sheet_sets import in_set, is_number_prefix
+from typehaus.emit.draw.sheet_sets import in_set, is_number_prefix, named
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
 from typehaus.emit.draw.view_index import ViewIndex, ViewRef
 
@@ -70,13 +70,15 @@ def _sheet(sheet: SheetLayout, views: dict[str, SheetView],
             raise PrintLayoutError(f"{_where(sheet)}: {view_id} is a table page and shares its "
                                    "sheet with nothing")
         placed.append(replace(view, bubble=str(bubble), scale=_scale(sheet, view, scale)))
+    sets = frozenset().union(*(view.sets for view in placed))
+    placed = [replace(view, sets=sets) for view in placed]
     first = home.get(placed[0].id)
     if len(placed) == 1 and first is not None and placed[0].scene is None:
         return replace(first, number=sheet.number, title=sheet.title, views=tuple(placed))
     return SheetSpec(sheet.number, sheet.title, views=tuple(placed),
                      north_arrow=placed[0].north_arrow if len(placed) == 1 else False,
                      keywords=first.keywords if first is not None else {},
-                     sets=frozenset().union(*(view.sets for view in placed)))
+                     sets=sets)
 
 
 def _scale(sheet: SheetLayout, view: SheetView, scale: str | None) -> str | None:
@@ -121,16 +123,51 @@ def kept(spec: SheetSpec, chosen: str, preferences: Preferences | None) -> Sheet
     return spec if len(views) == len(spec.views) else replace(spec, views=views)
 
 
+def left_out(sheets: Iterable[SheetSpec], preferences: Preferences | None) -> list[str]:
+    """What the house lists that this set does not print, for ``haus print`` to say.
+
+    The rule: a laid-out sheet prints whole in every set one of its views belongs to, so a
+    detail listed beside a permit drawing is in the permit set with it. A sheet of full-set
+    views alone stays out of the permit set until ``permit_add`` names it. ``permit_drop`` is
+    the house's own word and is not repeated back.
+    """
+    options = preferences.print_options if preferences is not None else None
+    if options is None:
+        return []
+    printed = {view.id for spec in sheets for view in spec.views}
+    return [f"{sheet.number} {sheet.title}: every view on it is full set only; permit_add = "
+            f'["{sheet.number}"] under [print] puts it in the permit set'
+            for sheet in options.sheets
+            if not any(view_id in printed or named(options.permit_drop, sheet.number, view_id)
+                       for view_id, _scale in sheet.views)]
+
+
+def distinct(sheets: list[SheetSpec]) -> list[SheetSpec]:
+    """``sheets``, once no laid-out number is also a page some schedule continues on to."""
+    titles: dict[str, str] = {}
+    for spec in sheets:
+        if spec.number in titles:
+            raise PrintLayoutError(
+                f"preferences.toml [[print.sheets]] {spec.number}: {titles[spec.number]!r} and "
+                f"{spec.title!r} both come to {spec.number}; give the listed sheet another number")
+        titles[spec.number] = spec.title
+    return sheets
+
+
 def index_of(sheets: Iterable[SheetSpec], every: Iterable[SheetSpec]) -> ViewIndex:
     """The references of a set printing ``sheets`` out of the house's ``every`` sheet.
 
-    ``alone`` reads the whole sheet, so "3/A-501" says the same in both sets.
+    ``alone`` reads the whole sheet, so "3/A-501" says the same in both sets. A continuation
+    page repeats its view: the reference is to the base sheet, ``pages`` keeps them all.
     """
-    shared = {view.id: len(spec.views) > 1 or view.detail is not None
+    shared = {view.id: len(spec.views) > 1 or (view.detail is not None and spec.page is not None)
               for spec in every for view in spec.views}
     refs: dict[str, ViewRef] = {}
+    pages: dict[str, list[str]] = {}
     for spec in sheets:
-        for view in spec.views:  # a continuation page repeats its view: the base sheet wins
+        for view in spec.views:
             refs.setdefault(view.id, ViewRef(view.bubble, spec.number,
                                              alone=not shared[view.id]))
-    return ViewIndex(refs=refs, known=frozenset(shared))
+            pages.setdefault(view.id, []).append(spec.number)
+    return ViewIndex(refs=refs, known=frozenset(shared),
+                     pages={view_id: tuple(found) for view_id, found in pages.items()})

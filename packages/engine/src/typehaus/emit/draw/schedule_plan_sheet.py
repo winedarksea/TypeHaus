@@ -176,17 +176,20 @@ def schedule_plan_sheet(build: Any, level: str | None = None, **kwargs: Any) -> 
     return SchedulePlan(build, level, kwargs)
 
 
-def companion_pages(plans: Sequence[SchedulePlan], model: ResolvedModel,
+def companion_pages(plans: Sequence[tuple[str, SchedulePlan]], model: ResolvedModel,
                     paper: tuple[float, float], alone: bool) -> list[list[Piece]]:
-    """The schedules the plans' own sheet has no room for, by companion sheet."""
+    """The schedules the ``(title, plan)`` sheet has no room for, by companion sheet. Marks
+    restart on each plan, so several plans' schedules say whose they are."""
     if alone:
-        return plans[0].beside(model, paper)[1:]
-    blocks = [block for plan in plans for block in plan.blocks(model)]
+        return plans[0][1].beside(model, paper)[1:]
+    blocks = [block if len(plans) == 1 else
+              replace(block, title=f"{title.upper()}: {block.title}")
+              for title, plan in plans for block in plan.blocks(model)]
     return paginate(blocks, paper) if blocks else []
 
 
 def write_companion(pdf, model: ResolvedModel, number: str, name: str, *,
-                    plans: Sequence[SchedulePlan], alone: bool, page: int) -> None:
+                    plans: Sequence[tuple[str, SchedulePlan]], alone: bool, page: int) -> None:
     """Companion sheet ``page`` (from 1), numbered ``S-100.1``."""
     from typehaus.emit.draw.table_page import schedule_sheet
 

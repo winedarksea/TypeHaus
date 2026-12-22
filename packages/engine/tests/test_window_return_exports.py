@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from typehaus.cli.prices import Prices, estimate_costs
+from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.gltf.emitter import emit_gltf_dict
 from typehaus.resolve.solid_categories import solid_category
 from typehaus.server.model_json import model_to_dict
@@ -147,7 +148,7 @@ def test_bom_estimate_csv_and_drywall_bid_bill_each_item_once(catlin_model_ro, r
     unpriced = [r for r in estimate['unpriced'] if r['section'] == 'drywall_trims']
     assert len(unpriced) == len(return_bom['drywall_trims'])
     assert not [r for r in estimate_rows(estimate) if r['section'] == 'drywall_trims']
-    packages = build_bid_packages(model, return_bom, labels=labels)
+    packages = build_bid_packages(model, return_bom, labels=labels, views=view_index(model))
     lines = [line for group in packages['drywall'].groups for line in group.lines
              if line.section == 'drywall_trims']
     assert lines and all(line.unit == 'LF' for line in lines)

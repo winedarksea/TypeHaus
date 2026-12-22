@@ -7,22 +7,20 @@ base sheet, never a continuation page: a schedule growing by a page cannot renum
 that decided its length.
 
 While a set prints, ``set_view_index`` holds its index: a view the set leaves out reads as
-``None`` and an id nothing answers to raises. Anywhere else ``view_index`` works out where the
-house's full set would put it.
+``None`` and an id nothing answers to raises. Anywhere else ``view_index`` lays the house's full
+set out (undrawn) and answers from that.
 """
 
 from __future__ import annotations
 
 import weakref
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typehaus.checks.print_layout import SheetLayout
     from typehaus.resolve.model import ResolvedModel
 
 #: The sheet each one-of-a-kind view takes unless the house lays it out.
@@ -75,6 +73,8 @@ class ViewIndex:
     refs: Mapping[str, ViewRef]
     #: Every view of the house, printed here or not.
     known: frozenset[str] = frozenset()
+    #: Every page of a view that runs past its sheet, ``S-602, S-602.1``.
+    pages: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
     def ref(self, view_id: str) -> ViewRef | None:
         """Where ``view_id`` is drawn; ``None`` when this set leaves it out."""
@@ -104,66 +104,17 @@ class ViewIndex:
         return ", ".join(heads) if len(heads) < 3 else f"{heads[0]} to {heads[-1]}"
 
     def sheets(self, *selectors: str) -> tuple[str, ...]:
-        """Base sheets holding ``selectors``: view ids, or a prefix ending ``*``."""
+        """Every sheet ``selectors`` (view ids, or a prefix ending ``*``) print on."""
         return tuple(dict.fromkeys(
-            ref.sheet for view_id, ref in self.refs.items()
-            if any(selects(selector, view_id) for selector in selectors)))
+            number for view_id, ref in self.refs.items()
+            if any(selects(selector, view_id) for selector in selectors)
+            for number in self.pages.get(view_id, (ref.sheet,))))
 
 
 def selects(selector: str, view_id: str) -> bool:
     if selector.endswith("*"):
         return view_id.startswith(selector[:-1])
     return view_id == selector
-
-
-@dataclass(frozen=True)
-class _HouseIndex(ViewIndex):
-    """The full set's numbering without building the set: the defaults, the house's layout
-    over them, and the details and sections numbered on first use."""
-
-    model: Any = None
-    layout: tuple[SheetLayout, ...] = ()
-    _derived: dict[str, ViewRef] = field(default_factory=dict)
-
-    def ref(self, view_id: str) -> ViewRef | None:
-        found = self.refs.get(view_id)
-        if found is not None:
-            return found
-        if not self._derived:
-            self._derived.update(_details_and_sections(self.model, self.refs))
-        found = self._derived.get(view_id)
-        if found is None and view_id not in _OPTIONAL:
-            raise UnknownViewError(f"no view {view_id!r} in this house")
-        return found
-
-    def series(self, *families: str) -> str:
-        placed = super().series(*families)
-        return placed or ", ".join(SERIES_SHEETS[f] for f in families if f in SERIES_SHEETS)
-
-
-def _details_and_sections(model, placed: Mapping[str, ViewRef]) -> dict[str, ViewRef]:
-    from typehaus.emit.draw.callouts import (
-        authored_detail_sheets,
-        callout_label,
-        detail_pages,
-        detail_view_id,
-    )
-
-    out = {f"detail.{item.tag}": ViewRef("1", number)
-           for number, item in authored_detail_sheets(model)}
-    for page in detail_pages(model, listed=frozenset(placed)):
-        for number, item in page.cells:
-            out[detail_view_id(item)] = ViewRef(callout_label(number)[0], page.sheet, alone=False)
-    base = DEFAULT_SHEETS["section.center"]
-    sections = [s for s in model.plan.elements_of_kind("Slice") if s.kind.value == "section"]
-    out.update({f"section.{item.tag}": ViewRef("1", f"{base}.{i}")
-                for i, item in enumerate(sections, start=1)})
-    return out
-
-
-def layout_refs(layout: Iterable[SheetLayout]) -> dict[str, ViewRef]:
-    return {view_id: ViewRef(str(i), sheet.number, alone=len(sheet.views) == 1)
-            for sheet in layout for i, (view_id, _scale) in enumerate(sheet.views, start=1)}
 
 
 _ACTIVE: ContextVar[ViewIndex | None] = ContextVar("_ACTIVE", default=None)
@@ -191,27 +142,19 @@ def view_index(model: ResolvedModel) -> ViewIndex:
     active = _ACTIVE.get()
     if active is not None:
         return active
-    root = getattr(getattr(model, "plan", None), "source_root", None)
-    layout = _house_layout(root)
-    signature = (layout, *(len(getattr(model, name, ()) or ())
-                           for name in ("walls", "solids", "junctions", "conditions")))
+    if getattr(getattr(model, "plan", None), "levels", None) is None:  # a stand-in model
+        return ViewIndex(refs={v: ViewRef("1", n) for v, n in DEFAULT_SHEETS.items()})
+    signature = tuple(len(getattr(model, name, ()) or ())
+                      for name in ("walls", "solids", "junctions", "conditions"))
     hit = _HOUSES.get(id(model))
     if hit is not None and hit[0]() is model and hit[1] == signature:
         return hit[2]
-    refs = {view_id: ViewRef("1", number) for view_id, number in DEFAULT_SHEETS.items()}
-    index = _HouseIndex(refs={**refs, **layout_refs(layout)}, model=model, layout=layout)
-    try:
-        key, ref = id(model), weakref.ref(model)
-    except TypeError:  # a stand-in model
-        return index
-    weakref.finalize(model, _HOUSES.pop, key, None)
-    _HOUSES[key] = (ref, signature, index)
+    from typehaus.emit.draw.house_layout import index_of
+    from typehaus.emit.draw.sheets import house_sheets
+
+    sheets = house_sheets(model)
+    index = index_of(sheets, sheets)
+    if hit is None or hit[0]() is not model:
+        weakref.finalize(model, _HOUSES.pop, id(model), None)
+    _HOUSES[id(model)] = (weakref.ref(model), signature, index)
     return index
-
-
-def _house_layout(root) -> tuple[SheetLayout, ...]:
-    if not root:
-        return ()
-    from typehaus.checks.run import load_preferences
-
-    return load_preferences(Path(root)).print_options.sheets

@@ -18,8 +18,15 @@ from typehaus.emit.draw.callouts import detail_pages
 from typehaus.emit.draw.cover_sheets import COVER_TITLE, add_cover, cover_inputs
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floorplan import build_floorplan
-from typehaus.emit.draw.house_layout import checked_overrides, index_of, kept, lay_out
-from typehaus.emit.draw.paper import composed_paper
+from typehaus.emit.draw.house_layout import (
+    checked_overrides,
+    distinct,
+    index_of,
+    kept,
+    lay_out,
+    left_out,
+)
+from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
 from typehaus.emit.draw.pdf_writer import _close
 from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
@@ -68,7 +75,11 @@ from typehaus.emit.draw.sheet_writer import (
     set_paper,
     set_seal_block,
 )
-from typehaus.emit.draw.sheets_architectural import architectural_sheets, detail_views
+from typehaus.emit.draw.sheets_architectural import (
+    architectural_sheets,
+    detail_views,
+    permit_details,
+)
 from typehaus.emit.draw.sheets_structural import structural_sheets
 from typehaus.emit.draw.sheets_trades import trade_sheets
 from typehaus.emit.draw.siteplan import build_site_plan
@@ -139,11 +150,8 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     """Every view on its default sheet, then the house's layout, then the set's filter. Only
     once the references are settled is anything paged or drawn."""
     cover_profile, report = cover_inputs(model, profile, preferences, house_dir, report)
-    layout = preferences.print_options.sheets if preferences is not None else ()
-    listed = frozenset(view_id for sheet in layout for view_id, _scale in sheet.views)
-    base = [*_general_sheets(model, profile, preferences, paper, house_dir),
-            *_level_sheets(model, preferences, profile, paper, house_dir, report, listed)]
-    every = lay_out(base, layout, _listed_details(model, listed))
+    every = _every(model, preferences, profile, paper, house_dir, report,
+                   _has_engineered_items(model, house_dir, report))
     checked_overrides(every, preferences)
     chosen = resolve_set_name(sets, details)
     printed = [spec for sheet in every
@@ -156,7 +164,40 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     cover = next(iter(printed[0].views)) if printed else None
     final = [sheet if sheet.views or cover is None else replace(sheet, views=(cover,))
              for sheet in final]
-    return [bound(sheet, index) for sheet in final]
+    return [bound(sheet, index) for sheet in distinct(final)]
+
+
+def _every(model: ResolvedModel, preferences: Preferences | None,
+           profile: JurisdictionProfile | None, paper: tuple[float, float],
+           house_dir: Path | None, report: CheckReport | None,
+           engineered: bool) -> list[SheetSpec]:
+    """Every sheet of the house as it lays them out, before continuations."""
+    layout = preferences.print_options.sheets if preferences is not None else ()
+    listed = frozenset(view_id for sheet in layout for view_id, _scale in sheet.views)
+    base = [*_general_sheets(model, profile, preferences, paper, house_dir),
+            *_level_sheets(model, preferences, profile, paper, house_dir, report, engineered,
+                           listed)]
+    return lay_out(base, layout, _listed_details(model, listed))
+
+
+def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
+    """``_every`` for a caller outside a print, off the house's own preferences and with no
+    check run. A layout that cannot be printed reads as none: ``haus print`` reports it."""
+    from typehaus.checks.print_layout import PrintLayoutError
+    from typehaus.checks.run import load_preferences, resolve_profile
+    from typehaus.engineering.registry import has_items
+
+    root = getattr(model.plan, "source_root", None)
+    try:
+        preferences = load_preferences(Path(root)) if root else None
+    except PrintLayoutError:
+        preferences = None
+    known = has_items(model.plan, model, preferences)
+    profile = resolve_profile(preferences) if preferences is not None else None
+    try:
+        return _every(model, preferences, profile, ARCH_D, None, None, known)
+    except PrintLayoutError:
+        return _every(model, None, profile, ARCH_D, None, None, known)
 
 
 def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
@@ -199,7 +240,7 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
 
 def _level_sheets(model: ResolvedModel, preferences: Preferences | None,
                   profile: JurisdictionProfile | None, paper: tuple[float, float],
-                  house_dir: Path | None, report: CheckReport | None,
+                  house_dir: Path | None, report: CheckReport | None, engineered: bool,
                   listed: frozenset[str]) -> list[SheetSpec]:
     """The S, A, P, M and E sheets.
 
@@ -212,7 +253,7 @@ def _level_sheets(model: ResolvedModel, preferences: Preferences | None,
     level_tags = [primary.tag for primary, _ in model.plan.levels()]
     at = {tag: model_at_level(model, tag) for tag in level_tags}
     return [*structural_sheets(model, level_tags, at, paper, house_dir, report,
-                               profile=profile, preferences=preferences),
+                               engineered=engineered, profile=profile, preferences=preferences),
             *architectural_sheets(model, level_tags, at, paper, listed),
             *trade_sheets(model, level_tags, at, paper)]
 
@@ -221,7 +262,8 @@ def _listed_details(model: ResolvedModel, listed: frozenset[str]) -> list[SheetV
     """The derived details the layout takes off their shared sheets."""
     if not any(view_id.startswith("detail.") for view_id in listed):
         return []
-    return [view for page in detail_pages(model) for view in detail_views(model, page)
+    permit = permit_details(model)
+    return [view for page in detail_pages(model) for view in detail_views(model, page, permit)
             if view.id in listed]
 
 
@@ -276,7 +318,8 @@ def write_permit_set(model: ResolvedModel, output: Path,
         reduce_pdf(target.getvalue(), paper, output)
     else:
         output.write_bytes(target.getvalue())
-    return output, {"index": [index_entry(sheet, scales) for sheet in sheets]}
+    return output, {"index": [index_entry(sheet, scales) for sheet in sheets],
+                    "left_out": left_out(sheets, preferences)}
 
 
 def write_plan_dxfs(model: ResolvedModel, output_dir: Path) -> list[Path]:

@@ -249,12 +249,15 @@ def print_sheets(
         stem = "permit_set_full" if chosen == "full" else "permit_set"
         name = f"{stem}{PAPER_SUFFIX[paper]}.pdf"
         with _layout_errors():
-            path, index = _write_issued_set(model, out / name, preferences, jurisdiction, size,
-                                            report, checklist, house_dir=d, sets=chosen,
-                                            issue=issue, sealed=sealed)
+            path, index, left_out = _write_issued_set(
+                model, out / name, preferences, jurisdiction, size, report, checklist,
+                house_dir=d, sets=chosen, issue=issue, sealed=sealed)
         console.print(f"wrote {path}")
         if split:
             _write_split(path, index)
+        for line in left_out if chosen == "permit" else ():
+            console.print("[yellow]not in the permit set:[/yellow] ", end="")
+            console.print(line, markup=False, soft_wrap=True)
         # The set's own table of contents, on disk. A vector PDF says nothing about which
         # page carries S-101; the viewer's Drawings tab, and anyone scripting against the
         # set, would otherwise have to page through it to find out.
@@ -301,7 +304,7 @@ def issue_status(preferences, size: tuple[float, float], *, sealed: bool) -> str
 
 def _write_issued_set(model, output: Path, preferences, profile, size, report, checklist, *,
                       house_dir: Path, sets: str, issue: str, sealed: bool,
-                      ) -> tuple[Path, list[tuple[str, str]]]:
+                      ) -> tuple[Path, list[tuple[str, str]], list[str]]:
     """Compose one set under its issue and engineering status, then bookmark and link it."""
     from typehaus.emit.draw import write_permit_set
     from typehaus.emit.draw.issue_status import engineering_line
@@ -317,7 +320,7 @@ def _write_issued_set(model, output: Path, preferences, profile, size, report, c
     index: list[tuple[str, str]] = composed["index"]  # type: ignore[assignment]
     add_navigation(path, index, links, composed_paper(size),
                    title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}")
-    return path, index
+    return path, index, composed["left_out"]  # type: ignore[return-value]
 
 
 def _write_split(path: Path, index: list[tuple[str, str]]) -> None:

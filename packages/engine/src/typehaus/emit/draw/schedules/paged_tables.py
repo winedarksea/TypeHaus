@@ -292,12 +292,16 @@ def draw_continues(fig, size: tuple[float, float], number: str) -> None:
              va="baseline", **text_kw(BODY))
 
 
+def continues_text(number: str) -> str:
+    return f"Schedules continue on {number}"
+
+
 def draw_plan_continues(fig, size: tuple[float, float], number: str) -> None:
     """The same pointer on a plan, in its scale-bar lane and clear of the stamp."""
     _x0, y0, x1, _y1 = content_box(size)
     stamp = keep_out(size)
     right = stamp[0] - 0.1 if stamp and stamp[1] < y0 + BAR_LANE_IN else x1
-    fig.text(right / size[0], (y0 + 0.08) / size[1], f"Schedules continue on {number}",
+    fig.text(right / size[0], (y0 + 0.08) / size[1], continues_text(number),
              ha="right", va="baseline", **text_kw(BODY))
 
 

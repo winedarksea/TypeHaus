@@ -56,14 +56,15 @@ def in_set(sheet: _Numbered, name: str, preferences: Preferences | None,
     if name == FULL_SET:
         return True
     options = preferences.print_options if preferences is not None else None
-    if options is not None and _named(options.permit_drop, sheet.number, view_id):
+    if options is not None and named(options.permit_drop, sheet.number, view_id):
         return False
-    if options is not None and _named(options.permit_add, sheet.number, view_id):
+    if options is not None and named(options.permit_add, sheet.number, view_id):
         return True
     return name in (sheet.sets if sets is None else sets)
 
 
-def _named(entries: Iterable[str], number: str, view_id: str | None) -> bool:
+def named(entries: Iterable[str], number: str, view_id: str | None) -> bool:
+    """Whether ``permit_add`` / ``permit_drop`` names this sheet or view."""
     return any(_prefix_matches(number, entry) if is_number_prefix(entry) else entry == view_id
                for entry in entries)
 

@@ -37,7 +37,7 @@ def _drawn(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) ->
     """A sheet of drawings, then the companions its plans' schedules go on to."""
     lone = spec.views[0] if len(spec.views) == 1 else None
     alone = lone is not None and lone.scale is None and lone.detail is None
-    plans = tuple(v.scene for v in spec.views if isinstance(v.scene, SchedulePlan))
+    plans = tuple((v.title, v.scene) for v in spec.views if isinstance(v.scene, SchedulePlan))
     pages = len(companion_pages(plans, model, paper, alone)) if plans else 0
     if lone is not None and alone:
         first = replace(spec, scene=lone.scene, north_arrow=lone.north_arrow)

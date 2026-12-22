@@ -338,18 +338,25 @@ def structural_specification_block(model: ResolvedModel) -> list[str]:
     return lines
 
 
+def register_place(model: ResolvedModel) -> str:
+    """Where the engineered items are listed, ``""`` only when the house has none."""
+    index = view_index(model)
+    return index.cite("schedule.engineering") or (
+        "the engineering register in the full set" if index.where("schedule.engineering") else "")
+
+
 def limits_block(model: ResolvedModel, house_dir: Path | None) -> list[str]:
     """What this sheet does NOT say. The half of a notes sheet that is usually missing.
 
     A series this set does not print is not referred to. One string per paragraph; the layout wraps.
     """
     index = view_index(model)
-    register = index.cite("schedule.engineering")
+    register = register_place(model)
     engineered = (
         "ENGINEERED ITEMS — every requirement this engine could not answer from a "
         f"prescriptive table is listed on {register} with its governing limit state, and "
-        "the arithmetic behind each is in out/calcs/ (haus calcs). An item on "
-        f"{register} that carries no seal rests on this engine's own calculation and on "
+        "the arithmetic behind each is in out/calcs/ (haus calcs). An item listed there "
+        "that carries no seal rests on this engine's own calculation and on "
         "nothing else." if register else
         "ENGINEERED ITEMS — none: every requirement was answered from a prescriptive "
         "table, so the set carries no engineering register.")
@@ -387,7 +394,7 @@ def certification_block(profile: JurisdictionProfile | None, model: ResolvedMode
     text = getattr(profile, "seal_certification", None)
     if not text:
         return []
-    register = view_index(model).cite("schedule.engineering")
+    register = register_place(model)
     return [
         text,  # one line: the sheet wraps it to the column
         "",

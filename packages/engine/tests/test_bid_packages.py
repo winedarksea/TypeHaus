@@ -15,6 +15,7 @@ from typer.testing import CliRunner
 
 from typehaus.cli.app import app
 from typehaus.cli.prices import ESTIMATE_PLANS
+from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.trades import TRADES
 from typehaus.takeoff.bid_package import build_bid_packages, is_mirrored
 from typehaus.takeoff.bid_recipes import RECIPES, SHAPES, _validate
@@ -40,7 +41,8 @@ def test_every_recipe_and_shape_names_a_real_section_and_trade() -> None:
 def packages(catlin_model):
     bom = bill_of_materials(catlin_model)
     labels = LabelIndex.from_plan(catlin_model.plan)
-    return bom, build_bid_packages(catlin_model, bom, labels=labels)
+    return bom, build_bid_packages(catlin_model, bom, labels=labels,
+                                   views=view_index(catlin_model))
 
 
 def test_every_bom_row_lands_in_exactly_one_package(packages) -> None:
@@ -86,7 +88,8 @@ def test_unpriced_by_default_and_priced_needs_an_estimate(packages, catlin_model
         assert all(line.total is None and line.unit_price is None for line in package.lines)
         assert "total" not in package.as_dict()
     with pytest.raises(ValueError):
-        build_bid_packages(catlin_model, bill_of_materials(catlin_model), priced=True)
+        build_bid_packages(catlin_model, bill_of_materials(catlin_model), priced=True,
+                           views=view_index(catlin_model))
 
 
 def test_the_framing_package_reads_as_a_cut_list(packages) -> None:
@@ -99,6 +102,8 @@ def test_the_framing_package_reads_as_a_cut_list(packages) -> None:
     assert all(line.application for line in lumber)
     assert all("(" in line.description for line in lumber)
     assert "S-100" in framing.sheets
+    # The derived details are on shared sheets of their own, and the model alone finds them.
+    assert any(number.startswith("A-54") for number in framing.sheets)
 
 
 def _strip_hash(text: str) -> str:

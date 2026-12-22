@@ -219,7 +219,7 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         if caption is None:
             _draw_scale_bar(fig, frame.scale, scale_label, view, size)
         elif place is None:
-            draw_caption_line(fig, caption, size)
+            draw_caption_line(fig, caption, size, _lane_right(scene, spec, view))
         else:
             draw_caption(fig, caption, place[0], place[3] - PAD_IN, place[2] - place[0], size,
                          getattr(spec, "number", ""))
@@ -249,6 +249,18 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
                  scale_label, size)
     _apply_text_scale(fig, ax, scaled_text)
     return fig
+
+
+def _lane_right(scene: Scene, spec: object, view) -> float:
+    """Where the lane under a drawing ends: at the pointer to its companion sheet, if any."""
+    right = view[0] + view[2]
+    if scene.schedules_continue:
+        from typehaus.emit.draw.schedules.paged_tables import continuation_number, continues_text
+        from typehaus.emit.draw.sheet_style import BODY, text_width
+
+        text = continues_text(continuation_number(getattr(spec, "number", ""), 1))
+        right -= text_width(text, BODY) + 2 * PAD_IN
+    return right
 
 
 def _lone_view(spec: object):

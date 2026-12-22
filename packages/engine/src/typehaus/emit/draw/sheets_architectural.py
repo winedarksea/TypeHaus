@@ -82,11 +82,13 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
         sheets.append(drawing_sheet(number, slice_title(item), detail_view_id(item),
                                     partial(build_authored_detail_scene, view=item),
                                     scene_titles=(item.tag,)))
+    permit = permit_details(model)
     kinds_seen: set = set()
     for page in detail_pages(model, listed):
-        views = detail_views(model, page)
+        views = detail_views(model, page, permit)
         sheets.append(SheetSpec(page.sheet, series_title(page, page.kind not in kinds_seen),
-                                page=write_detail_sheet, views=views, sets=views[0].sets))
+                                page=write_detail_sheet, views=views,
+                                sets=frozenset().union(*(view.sets for view in views))))
         kinds_seen.add(page.kind)
     return sheets + _schedules(model, paper)
 
@@ -131,18 +133,25 @@ def _enlarged_plans(model: ResolvedModel, paper: tuple[float, float]) -> list[Sh
     return sheets
 
 
-def detail_views(model: ResolvedModel, page: DetailPage) -> tuple[SheetView, ...]:
-    """A shared detail sheet's cells. In both sets when any of them is starred: a page is
-    numbered before it is filtered, and starred cells pack first, so a callout reads the same
-    in either set."""
+def permit_details(model: ResolvedModel) -> frozenset[str]:
+    """The derived details the permit set prints: every cell of a default page with a starred
+    detail on it. Read off the default pages, so what a house lists elsewhere takes nothing out."""
+    return frozenset(detail_view_id(item) for page in detail_pages(model)
+                     if any(is_starred(d) for _cell, d in page.cells if d.part is None)
+                     for _cell, item in page.cells)
+
+
+def detail_views(model: ResolvedModel, page: DetailPage,
+                 permit: frozenset[str]) -> tuple[SheetView, ...]:
+    """A shared detail sheet's cells; ``permit`` names those in both sets."""
     titles = detail_titles(model, derive_detail_slices(model))
-    starred = any(is_starred(item) for _cell, item in page.cells if item.part is None)
     return tuple(SheetView(
         detail_view_id(item),
         titles[(item.key, None)] + (f", enlarged {item.part}" if item.part else ""),
         partial(_derived_scene, derived=item), bubble=callout_label(number)[0], detail=item,
         scene_titles=transition_caption(item.transition),
-        sets=BOTH_SETS if starred else FULL_ONLY) for number, item in page.cells)
+        sets=BOTH_SETS if detail_view_id(item) in permit else FULL_ONLY)
+        for number, item in page.cells)
 
 
 def _derived_scene(model: ResolvedModel, derived) -> Scene:

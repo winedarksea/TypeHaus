@@ -67,12 +67,20 @@ def paper_axes(fig, size: tuple[float, float]):
     return ax
 
 
+def _segment_ft(budget_ft: float) -> float:
+    return next((s for s in _SEGMENT_FT if s * _BAR_SEGMENTS <= budget_ft), _SEGMENT_FT[-1])
+
+
+def bar_length(scale_in_per_ft: float, budget_ft: float) -> float:
+    """Paper inches :func:`scale_bar` takes for the same budget."""
+    return _BAR_SEGMENTS * _segment_ft(budget_ft) * scale_in_per_ft
+
+
 def scale_bar(ax, bx: float, by: float, scale_in_per_ft: float, budget_ft: float) -> float:
     """The bar and its figures at ``(bx, by)`` in :func:`paper_axes`; returns its right end."""
     from matplotlib.patches import Rectangle
 
-    segment_ft = next((s for s in _SEGMENT_FT if s * _BAR_SEGMENTS <= budget_ft),
-                      _SEGMENT_FT[-1])
+    segment_ft = _segment_ft(budget_ft)
     seg_w = segment_ft * scale_in_per_ft              # paper inches per segment
     for i in range(_BAR_SEGMENTS):
         ax.add_patch(Rectangle((bx + i * seg_w, by), seg_w, _BAR_H_IN,

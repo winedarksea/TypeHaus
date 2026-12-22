@@ -162,6 +162,12 @@ def keys_of(kind: str, ctx: EngineeringContext) -> list[str]:
     return []
 
 
+def has_items(plan: PlanModel, model: ResolvedModel, preferences: object = None) -> bool:
+    """Whether this house has anything to engineer, off the key lists alone."""
+    ctx = EngineeringContext(plan=plan, model=model, preferences=preferences)
+    return any(keys_of(kind, ctx) for kind in registered_kinds())
+
+
 @dataclass
 class EngineeringResults(Mapping[str, EngineeringRecord]):
     """Every engineering item this house has, computed on first ask and then remembered.
