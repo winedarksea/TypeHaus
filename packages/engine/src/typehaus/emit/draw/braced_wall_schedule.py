@@ -108,6 +108,9 @@ def _length(meters: float) -> str:
     return feet_inches(meters / M_PER_IN, 8).replace(" ", "\u00a0")
 
 
+_END = {"W": "west", "E": "east", "S": "south", "N": "north"}
+
+
 def _compass(s: SheetLine) -> tuple[str, str]:
     """The plan names of a line's first and last end."""
     return ("W", "E") if s.line.direction == "x" else ("S", "N")
@@ -291,8 +294,8 @@ def _hold_down_table(holds: Sequence[HoldDown]) -> ScheduleTable | None:
             s = hold.line
             u = s.line.station_m(hold.at)
             near, far = s.from_start(u, u), s.line.length_m - s.from_start(u, u)
-            end = _compass(s)[0 if near <= far else 1]
-            where = f"{s.mark}, {_length(max(0.0, min(near, far)))} from {end}"
+            end = _END[_compass(s)[0 if near <= far else 1]]
+            where = f"{s.mark}, {_length(max(0.0, min(near, far)))} from {end} end"
         cast = (f'Cast in, {hold.embedment_in:g}" deep' if hold.embedment_in is not None
                 else f"On {hold.anchor} anchor bolt" if hold.anchor else "Not stated")
         load = hold.allowable
