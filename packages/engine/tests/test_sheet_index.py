@@ -152,10 +152,12 @@ def test_the_permit_set_fits_what_a_plan_checker_will_read(catlin_sheet_index):
 
     2026-12-05: derived details pack six to a shared sheet (``callouts.detail_pages``), so
     the permit set's 28 derived sheets became 6 (88 -> 16 in the full set; 66 sheets on
-    ARCH D). The cap stays.
+    ARCH D).
+
+    2026-12-22: catlin's own ``[[print.sheets]]`` puts related views on one sheet: 57.
     """
     permit = catlin_sheet_index(sets="permit")
-    assert len(permit) <= 98, [s.number for s in permit]
+    assert len(permit) <= 60, [s.number for s in permit]
     numbers = {s.number for s in permit}
     # What DSI's new-construction checklist asks for.
     assert {"G-001", "C-101", "S-001", "S-100", "S-101.1", "A-101", "A-201",
