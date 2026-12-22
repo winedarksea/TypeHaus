@@ -11,7 +11,8 @@ from shapely.geometry import LineString, Point, Polygon, box
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, TAG, Canvas, pill, polygons
 from typehaus.emit.draw.floor_sheet.names import surface_name
-from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, wall_shape
+from typehaus.emit.draw.floor_sheet.outdoor import floor_level, leader
+from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, opening_box, wall_shape
 from typehaus.emit.draw.foundation_views import view_at
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.plan_alarms import _placed_alarms
@@ -27,17 +28,20 @@ from typehaus.emit.draw.plan_labels import (
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.plan_voids import _deck_openings, emit_floor_opening_rings
 from typehaus.emit.draw.scene import Polyline, SceneBuilder
+from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import FloorOpeningPurpose
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import union_all
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 
 SYMBOL = "A-ANNO-SYMB"
 PILL_H_IN = 0.20
 _OFF_IN = 0.06         #: a mark stands this far off its wall
 _LEADER_FROM_IN = 0.30
+_CROWDED = 4.5         #: a room name dearer than this stands outside, on a leader
 #: alarm kind -> the letter in its circle, and its words for the key
 ALARMS = {"smoke": ("S", "Smoke alarm"), "co": ("C", "Carbon monoxide alarm"),
           "combo": ("SC", "Smoke and carbon monoxide alarm"), "heat": ("H", "Heat alarm"),
@@ -213,10 +217,22 @@ def emit_opening_marks(c: Canvas, model: ResolvedModel, storey: str, escapes: se
     return shown
 
 
+def emit_passage_widths(c: Canvas, model: ResolvedModel, storey: str) -> None:
+    """An opening with no door in it has no schedule mark: its clear width, beside it."""
+    marks, walls = opening_type_marks(model), {w.tag: w for w in cut_walls(model, storey)}
+    for opening in model.openings:
+        wall = walls.get(opening.host_wall)
+        if wall is None or opening.tag in marks or not cuts_through(opening):
+            continue
+        hole = opening_box(wall, wall_shape(wall), opening)
+        if hole is not None and c.holds(hole.centroid.coords[0]):
+            _beside(c, hole, (f"{feet_inches_8th(opening.width_m / M_PER_IN)} WIDE", "OPENING"))
+
+
 def _mark(c: Canvas, at, size, text: str, door: bool, target, poche: Polygon) -> None:
     ring = pill(at, *size, door)
     c.mask(Polygon(ring).bounds)
-    c.line(ring, SYMBOL, LIGHT, closed=True, fixed=True)
+    c.line(ring, SYMBOL, LIGHT, closed=True, fixed=True, anywhere=True)
     c.text(at, text, TAG, layer=SYMBOL, hard=False)
     lead = LineString([at, target]).difference(Polygon(ring))
     if not lead.is_empty and lead.difference(poche).length > _LEADER_FROM_IN * c.per * 1.6:
@@ -294,7 +310,9 @@ def emit_surface_names(c: Canvas, model: ResolvedModel, storey: str, decks: dict
         if c.window is not None:
             shape = shape.intersection(box(*c.window))
         words = name.split()
-        for lines in ([name], words, words[-1:]):
+        level = floor_level(model, tag) if name == "SUNKEN COURT" else ""
+        tail = [level] if level else []
+        for lines in ([name, *tail], [*words, *tail], words[-1:]):
             size = (max(c.size(t, NOTE)[0] for t in lines), c.size("X", NOTE)[1] * len(lines))
             found = c.best(size, _grid(c, shape, *size))
             if found is not None and found[1] < HARD:
@@ -303,10 +321,12 @@ def emit_surface_names(c: Canvas, model: ResolvedModel, storey: str, decks: dict
 
 
 def emit_room_names(c: Canvas, model: ResolvedModel, storey: str,
-                    enlarged: dict[str, str]) -> None:
+                    enlarged: dict[str, str], only: frozenset[str] | None = None) -> None:
     """Name, area, ceiling height and enlarged plan, clear of the furniture where there is room."""
-    rooms = sorted((r for r in model.rooms if r.storey == storey and len(r.clear_face) >= 3),
+    rooms = sorted((r for r in model.rooms if r.storey == storey and len(r.clear_face) >= 3
+                    and (only is None or r.tag in only)),
                    key=lambda r: r.area_m2)
+    inside = union_all([Polygon([to_in(p) for p in r.clear_face]).buffer(0) for r in rooms])
     for room in rooms:
         shape = Polygon([to_in(p) for p in room.clear_face]).buffer(0)
         shape = _largest(shape if c.window is None else shape.intersection(box(*c.window)))
@@ -318,10 +338,23 @@ def emit_room_names(c: Canvas, model: ResolvedModel, storey: str,
             spot = c.best(size, _grid(c, shape, *size))
             if spot is not None and (found is None or spot[1] + lost < found[0]):
                 found = (spot[1] + lost, spot[0], lines)
+        full = next(iter(_room_lines(model, room, enlarged)))[1]
+        if (found is None or found[0] >= _CROWDED) and leader(
+                c, _clear_point(c, shape), full, limit=HARD / 2,
+                within=inside):
+            continue
         if found is None:  # wider than its room: centred, over its walls
             at = shape.representative_point()
             found = (0.0, (at.x, at.y), [(room_name(model, room.tag), NOTE)])
         _stack(c, found[1], found[2])
+
+
+def _clear_point(c: Canvas, shape: Polygon) -> tuple[float, float]:
+    """Where a leader lands in ``shape``: off its marks and fixtures."""
+    size = (0.06 * c.per, 0.06 * c.per)
+    found = c.best(size, _grid(c, shape, *size))
+    at = shape.representative_point()
+    return found[0] if found is not None else (at.x, at.y)
 
 
 def _room_lines(model: ResolvedModel, room, enlarged: dict[str, str]):

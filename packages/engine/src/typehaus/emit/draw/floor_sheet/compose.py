@@ -24,6 +24,7 @@ from typehaus.emit.draw.floor_sheet.part import (
     storey_views,
 )
 from typehaus.emit.draw.floor_sheet.tables import draw_key, note_block, opening_blocks
+from typehaus.emit.draw.floor_sheet.wall_types import wall_table
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.scene import Frame, Scene
@@ -137,28 +138,35 @@ def _tables(model, part: Part, paper, rect: Rect, key, avoid, garage: bool) -> t
 
     notes = note_block(model, part, garage)
     openings = opening_blocks(model, part.openings, escape_openings(model))
+    walls = wall_table(part.types) if part.types is not None else None
+    last = [*([walls] if walls else []), notes]
+    arrow = avoid[0]
     keyed = (rect[0] - 0.1, rect[3] - key[1] - 0.15, rect[0] + key[0] + 0.3, rect[3] + 0.5)
     clear = tuple(r for r in (*avoid, keyed) if r is not None)
 
-    def laid(blocks, x0: float, top: float) -> list | None:
-        area = Area(x0, rect[1], rect[2], top, avoid=clear)
-        if rect[2] - x0 < 2.5 or top - rect[1] < 1.0:
+    def laid(blocks, x0: float, top: float, x1: float = rect[2]) -> list | None:
+        area = Area(x0, rect[1], x1, top, avoid=clear)
+        if x1 - x0 < 2.5 or top - rect[1] < 1.0:
             return None
         pages = paginate(blocks, paper, (area,))
         return pages[0] if len(pages) == 1 and pages[0] else None
 
     for blocks in (openings, openings[:1]):  # beside the key, the notes under both
-        beside = laid(blocks, keyed[2], rect[3]) if blocks else None
-        under = laid([notes], rect[0], min(keyed[1], *(p.bottom - 0.3 for p in beside))) \
+        # Clear of the north arrow, or all under it: the heads stand in one line.
+        beside = (laid(blocks, keyed[2], rect[3], arrow[0] - 0.1)
+                  or laid(blocks, keyed[2], arrow[1] - 0.1)) if blocks else None
+        under = laid(last, rect[0], min(keyed[1], *(p.bottom - 0.3 for p in beside))) \
             if beside else None
         if beside and under:
             return (*beside, *under)
-    for blocks in ([notes, *openings], [notes, *openings[:1]], [notes]):
+    for blocks in ([*last, *openings], [*last, *openings[:1]], last, [notes]):
         for x0, top in ((rect[0], rect[3]), (rect[0], keyed[1]), (keyed[2], rect[3])):
             found = laid(blocks, x0, top)
             if found:
-                _LOG.warning("floor sheet: %d of %d opening tables left off", len(openings)
-                             - len(blocks) + 1, len(openings))
+                left_off = sum(b not in blocks for b in openings)
+                if left_off:
+                    _LOG.warning("floor sheet: %d of %d opening tables left off", left_off,
+                                 len(openings))
                 return tuple(found)
     _LOG.warning("floor sheet: no room for its tables or notes")
     return ()
