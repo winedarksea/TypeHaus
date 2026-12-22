@@ -243,6 +243,8 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
                         "electrical_labels",
                         # One row per refrigerant set, its kit (``takeoff/linesets.py``, #139).
                         "linesets",
+                        # One row per burner pipe, its hangers (``takeoff/appliance_vents.py``).
+                        "appliance_vents",
                         "grounding", "grounding_conductors",
                         "solar",
                         # The list view of ``solar["by_product"]`` that
@@ -322,10 +324,10 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
     # These sections may be empty for this design: no outdoor pipe run needs freeze cable;
     # no shelf uses separate-purchase procurement; and glazing panels/trims are optional
     # take-off families for other houses; catlin's roofs are metal (no shingles) and it has no
-    # escape well or concrete-wall window. Keep the
+    # escape well or concrete-wall window, and burns no fuel (no burner vent). Keep the
     # sections in the contract because a house that does use them still needs the order line.
     empty = {name for name, section in bom.items() if not section}
-    assert empty <= {"freeze_protection", "glazing_panels", "glazing_trim", "roofing",
+    assert empty <= {"appliance_vents", "freeze_protection", "glazing_panels", "glazing_trim", "roofing",
                      "shelving", "stair_kits", "window_wells"}, \
         f"BOM section(s) came back empty: {sorted(empty)}"
     # The framing section still reconciles 1:1 with the resolved members, less the panel
@@ -448,6 +450,7 @@ _BOM_COVERAGE: dict[str, tuple[str, ...]] = {
     "device_boxes": ("electrical_boxes",),
     "electrical_labels": ("electrical_labels",),
     "linesets": ("linesets",),
+    "appliance_vents": ("appliance_vents", "pipe_runs", "pipe_fittings"),
     "grounding": ("grounding", "grounding_conductors"),
     "footing_beddings": ("footing_bedding",),
     "wall_columns": ("excavation",),
