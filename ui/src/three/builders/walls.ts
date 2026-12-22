@@ -27,8 +27,8 @@ import {
   createPlanPrismGeometry, createRakedPlanPrismGeometry, type PlanCenter,
 } from "../planGeometry";
 import { makeSurfaceMesh, standardMaterial } from "../surfaces";
-import { registerMemberPicks, registerSelectable, tagTrades } from "./registry";
-import { buildWallSkinMembers } from "./wallSkin";
+import { registerMemberPicks, tagTrades } from "./registry";
+import { buildSkinAbovePlate, buildWallSkinMembers } from "./wallSkin";
 import type { Trade } from "../../state/vocabulary";
 import { createArchRingGeometry } from "./archRing";
 import { wallBandShapes, type ArchSoffitCylinder } from "./wallBandShape";
@@ -266,16 +266,7 @@ export function buildWall(
   registerMemberPicks(tradeGroups.framing, framingFirstIndex, picks);
   registerMemberPicks(body, skinFirstIndex, picks);
   byUid.set(w.uid, mats);
-  // The skin above the plate: phased to this facade, so the ribs cross the joint unbroken.
-  // Registered as the wall, so selecting the wall lights its gable too.
-  if (w.skin?.length) {
-    const firsts = [body, tradeGroups.framing].map((group) => [group, group.children.length] as const);
-    buildWallSkinMembers(tradeGroups, body, w.uid, w.skin, center, mode, palette, materials,
-      [{ axis: w.axis, datum: w.layout_axis ?? w.axis }]);
-    for (const [group, first] of firsts) {
-      registerSelectable(group, first, w.uid, "wall", picks, byUid);
-    }
-  }
+  buildSkinAbovePlate(tradeGroups, body, w, center, mode, palette, picks, byUid, materials);
 }
 
 /** The metal-panel profile a wall layer renders with, or null for an untextured one.

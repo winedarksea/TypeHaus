@@ -9,14 +9,14 @@
 // lumber. Routing on `member.material` instead sent the entire truss wall out of the framing
 // view in 3D. Split out of builders/walls.ts, which is about the layer stack.
 import type * as THREE from "three";
-import type { MaterialSpec, Member } from "../../model/types";
+import type { MaterialSpec, Member, Wall } from "../../model/types";
 import { memberTrades, type VisibilityKey } from "../../model/tradeVisibility";
 import type { ResolvedNordicPalette } from "../../nordic/palette";
 import { buildMembers, isSkinMember, type SkinLine } from "../members";
 import type { PlanCenter } from "../planGeometry";
 import type { Trade } from "../../state/vocabulary";
 import { buildBoardMembers } from "./millwork";
-import { tagTrades } from "./registry";
+import { registerSelectable, tagTrades } from "./registry";
 
 /** The trade set a wall member rides: lumber and furring closures are framing; a skin band
  *  continues its layer's trade (a sheathing closure takes the `framing:sheathing` facet with
@@ -56,4 +56,18 @@ export function buildWallSkinMembers(
     buildMembers(parent, remaining, center, mode, palette, wallUid, materials, lines);
     tagTrades(parent, firstChildIndex, trades);
   }
+}
+
+/** The wall's skin above its plate, phased to this facade so the ribs cross the joint unbroken.
+ *  Registered as the wall, so selecting the wall lights its gable too. */
+export function buildSkinAbovePlate(
+  tradeGroups: Record<Trade, THREE.Group>, body: THREE.Group, w: Wall, center: PlanCenter,
+  mode: "nordic" | "schematic", palette: ResolvedNordicPalette, picks: THREE.Mesh[],
+  byUid: Map<string, THREE.Material[]>, materials?: MaterialSpec[],
+) {
+  if (!w.skin?.length) return;
+  const firsts = [body, tradeGroups.framing].map((group) => [group, group.children.length] as const);
+  buildWallSkinMembers(tradeGroups, body, w.uid, w.skin, center, mode, palette, materials,
+    [{ axis: w.axis, datum: w.layout_axis ?? w.axis }]);
+  for (const [group, first] of firsts) registerSelectable(group, first, w.uid, "wall", picks, byUid);
 }
