@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** 127568d9f6d8e051  
+**Model hash:** b1583bd0e2e911ea  
 **Lines:** 275
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, the decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -104,7 +104,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x8:kdat) | 8 | pc | joist, rim board, sister joist | 64 LF | building |
 | 2x8 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x8:pt-syp) | 4 | pc | plate | 32 LF | building |
 | 2x8 Pressure-treated southern yellow pine No. 2 (sill plate), 16' (2x8:pt-syp) | 3 | pc | plate | 48 LF | building |
-| 2x8 SPF No. 2 & Btr framing lumber, 8' (2x8:spf) | 41 | pc | blocking | 328 LF | building |
+| 2x8 SPF No. 2 & Btr framing lumber, 8' (2x8:spf) | 40 | pc | blocking | 320 LF | building |
 | 2x12 KDAT southern yellow pine No. 2 (treated exterior framing), 20' (3-2x12:kdat) | 6 | pc | joist (3-ply) | 120 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (3-2x4:kdat) | 141 | pc | truss girt block (3-ply) | 1128 LF | building |
 | 2x6 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (3-2x6:kdat) | 9 | pc | truss girt block (3-ply) | 72 LF | building |
@@ -640,15 +640,18 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 - S-103.2
 - S-103.3
 - S-103.4
+- S-602
+- S-602.1
 - A-301
 - A-301.1
 - A-301.2
 - A-301.3
 - A-301.4
-- A-401.1
-- A-401.2
-- A-401.3
-- A-401.4
+- A-540
+- A-541
+- A-542
+- A-543
+- A-544
 
 ## Appendix C — owner allowances in this trade
 
