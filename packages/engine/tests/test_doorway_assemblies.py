@@ -422,7 +422,8 @@ def test_multipart_transition_is_one_purchase_and_kit_guide_is_not_a_threshold(d
 
 def test_unverified_source_identity_survives_schedule_and_unknown_findings(doorway_model):
     from typehaus.checks.integrity.doorway import doorway_assembly
-    from typehaus.emit.draw.schedules.openings import _doorway_text
+    from typehaus.emit.draw.schedules.door_open_items import said
+    from typehaus.emit.draw.schedules.door_schedule import floor_edge
     from typehaus.findings import Result
     model = doorway_model
     spec = reducer(role="sill", verified=False)
@@ -430,8 +431,12 @@ def test_unverified_source_identity_survives_schedule_and_unknown_findings(doorw
     clear_doorway_sole_plates(model)
     findings = doorway_assembly(NS(plan=model.plan, model=model))
     assert findings and all(f.result == Result.UNKNOWN for f in findings)
-    assert "UNKNOWN" in _doorway_text(model.openings[0])
-    assert "TEST-REDUCER" in _doorway_text(model.openings[0])
+    opening, model.plan.library.product = model.openings[0], lambda _ref: None
+    assert "open item" in floor_edge(model, opening)
+    assert "TEST-REDUCER" in " ".join(opening.doorway.unknown)
+    requests = [said(model, message)[1] for message in opening.doorway.unknown]
+    assert "which sill and bottom seal come with the door" in requests
+    assert not any("TEST-REDUCER" in request for request in requests)
 
 
 def test_missing_supported_height_range_does_not_assume_equal_floor_approval(doorway_model):

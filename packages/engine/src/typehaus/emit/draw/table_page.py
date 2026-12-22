@@ -24,7 +24,8 @@ _LOG = logging.getLogger(__name__)
 @contextmanager
 def schedule_sheet(pdf, model: ResolvedModel, number: str, name: str, *,
                    size: tuple[float, float] = LEDGER,
-                   heading: str | None = None) -> Iterator:
+                   heading: str | None = None,
+                   scale_label: str = NTS_LABEL) -> Iterator:
     """Open a table page, hand back the figure, then chrome/save/close it.
 
     Every ``_write_*`` schedule repeated the same six lines — create the figure at the
@@ -56,7 +57,7 @@ def schedule_sheet(pdf, model: ResolvedModel, number: str, name: str, *,
         plt.close(fig)
         raise
     _warn_stamp(fig, number, size)
-    sheet_chrome(fig, model, number, name, size=size)
+    sheet_chrome(fig, model, number, name, scale_label, size=size)
     pdf.savefig(fig)
     plt.close(fig)
 

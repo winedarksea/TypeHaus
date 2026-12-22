@@ -67,7 +67,7 @@ INTERIOR_DOOR_TYPES = (
     _swing("DT-INT-SWING24-PRIV", ft(2), "privacy", "hollow", _HOLLOW.format(lever="privacy"),
            relief=True),
     DoorType(
-        tag="DT-INT-STEEL36-KEYED", width=ft(3), height=ft(6, 8), function="passage",
+        tag="DT-INT-STEEL36-KEYED", width=ft(3), height=ft(6, 8), function="entry",
         leaf_thickness=inch(1.75), bottom_seal=True,
         product_ref=products.STEEL_FLUSH_PREHUNG.tag,
         hardware=(

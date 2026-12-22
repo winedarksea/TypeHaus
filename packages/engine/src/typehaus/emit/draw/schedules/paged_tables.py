@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
+from typehaus.emit.draw.schedule_block import DrawnBlock, NoteBlock, ScheduleBlock
 from typehaus.emit.draw.schedules.tables import (
     Laid,
     broken,
@@ -204,7 +204,8 @@ class _Flow:
             stop = min(stop, max(at.row + 1, len(rows) - 2))
             while stop > at.row + 1 and rows[stop - 1].keep:
                 stop -= 1
-            if stop - at.row < min(_MIN_ROWS, len(rows) - at.row) and not force:
+            least = 1 if rows[at.row].strokes else _MIN_ROWS  # a row of drawings stands alone
+            if stop - at.row < min(least, len(rows) - at.row) and not force:
                 return None, at
             stop = max(stop, at.row + 1)
         bottom = top - head - sum(row.height for row in rows[at.row:stop])
@@ -314,13 +315,18 @@ def draw_plan_continues(fig, size: tuple[float, float], number: str) -> None:
 def write_tables(pdf, model, number: str, name: str, blocks: Sequence[ScheduleBlock],
                  page: int = 0) -> None:
     """Page ``page`` of a table sheet; ``number`` is that page's own (``S-602.1``)."""
+    from typehaus.emit.draw.paper import paper_for
+    from typehaus.emit.draw.sheet_frame import current_paper
     from typehaus.emit.draw.table_page import schedule_sheet
 
     base = number if page == 0 else number.rsplit(".", 1)[0]
-    with schedule_sheet(pdf, model, number, name) as fig:
-        size = tuple(fig.get_size_inches())
-        pages = paginate(blocks, size)
-        if page < len(pages):
-            draw_pieces(fig, pages[page])
+    size = paper_for(current_paper())
+    pages = paginate(blocks, size)
+    here = pages[page] if page < len(pages) else []
+    drawn = {block.scale_label for block in blocks if isinstance(block, DrawnBlock)}
+    to_scale = len(drawn) == 1 and any(row.strokes for piece in here for row in piece.laid.rows)
+    scale = {"scale_label": drawn.pop()} if to_scale else {}
+    with schedule_sheet(pdf, model, number, name, **scale) as fig:
+        draw_pieces(fig, here)
         if page < len(pages) - 1:
             draw_continues(fig, size, continuation_number(base, page + 1))

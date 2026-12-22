@@ -10,17 +10,15 @@ one legible size across continuation sheets (``paged_tables``) rather than shrin
 
 from __future__ import annotations
 
-from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+import re
+
+from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.typography import feet_inches_8th
-from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import DoorOperation
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
-_DOOR_COLUMNS = ("Mark", "Tag", "Type", "Operation", "Hand", "Nominal", "Unit", "RO", "Jamb",
-                 "RO sill", "Undercut", "Net clear", "U-factor", "SHGC", "VT", "Tempered",
-                 "Function", "HW set", "Doorway")
 #: Secure-side rank (A115.1G "outside"): outdoors, then a garage or unconditioned space,
 #: then circulation. Lower is outside; a tie goes to the larger room.
 _OUTSIDE_RANK = {"garage": 1, "unconditioned": 1, "hallway": 2, "foyer": 2, "stair": 2}
@@ -29,57 +27,42 @@ _OUTSIDE_RANK = {"garage": 1, "unconditioned": 1, "hallway": 2, "foyer": 2, "sta
 #: The symbol sheet's key to the opening schedules' columns, kept beside ``door_hand``
 #: so the two cannot drift.
 HAND_LEGEND = (
-    ("Hand: viewed from",
-     "the secure (outside) side, ANSI/DHI A115.1G: outdoors, else a garage or unconditioned "
-     "space, else the hall or stair, else the larger room"),
+    ("Hand: seen from",
+     "the FROM side of the door schedule, the secure (outside) side of ANSI/DHI A115.1G: "
+     "outdoors, else a garage or unconditioned space, else the hall or stair, else the larger "
+     "room"),
     ("LH / RH", "hinges on the viewer's left / right; the door swings away from the viewer"),
     ("LHR / RHR", "hinges on the viewer's left / right; the door swings toward the viewer"),
     ("PAIR / PAIR R", "a pair swinging away from / toward the viewer; active leaf per HW set"),
-    ("—", "does not swing: pocket, bypass, bifold, overhead"),
-    ("RO sill", "rough-opening bottom above its storey datum (listed in the door schedule's "
-     "notes); a door RO on a framed floor stands on the subfloor"),
+    ("—", "does not swing: pocket, sliding, bifold, overhead"),
+    ("RO sill", "rough-opening bottom above its level (listed in the schedule's notes); a door "
+     "on a framed floor stands on the subfloor"),
     ("Jamb", "stock set as-is, ripped from a stock depth, extended, a milled flat jamb, or a "
-     "KD frame to the wall; — comes with the unit or kit"),
+     "KD (knock-down steel) frame to the wall; — comes with the unit or kit"),
     ("Undercut", "leaf bottom over the higher finished floor; cut: what comes off the stock "
      "slab on site; sealed: a sweep or automatic bottom closes it"),
     ("Net clear", "door: clear passage, * an estimate (see its notes); window: the maker's "
      "published net clear opening"),
-    ("Hinge", "window: the jamb an operable sash hinges on, plan north"),
+    ("Hinge", "window: the side a sash hinges on, seen from outside, and its compass side"),
 )
 
 
 def opening_tables(model: ResolvedModel, kinds: str = "all") -> list[ScheduleBlock]:
-    """``door``: the door schedule, then the hardware sets; ``window``: the windows.
-
-    The Mark column is what makes the plan's bubbled ``D13a``/``W3`` mean something, and it
-    comes from ``plan_marks.opening_type_marks`` so the plan and schedule read one mapping.
-    Rows sort by mark, so one bubble's openings stand together.
-    """
+    """``door``: A-601's blocks; ``window``: A-602's. Rows sort by the plan's mark
+    (``plan_marks.opening_type_marks``), so one mark's openings stand together."""
     from typehaus.emit.draw.plan_marks import opening_type_marks
-    from typehaus.emit.draw.schedules.door_hardware import hardware_set_marks, hardware_tables
+    from typehaus.emit.draw.schedules.door_schedule import door_tables
     from typehaus.emit.draw.schedules.window_schedule import window_tables
 
     marks = opening_type_marks(model)
-    doors = {item.tag: item for item in model.plan.library.door_types}
-    windows = {item.tag: item for item in model.plan.library.window_types}
-    hardware = hardware_set_marks(model)
     ordered = sorted(model.openings, key=lambda o: (mark_key(marks.get(o.tag)), o.tag))
     tables: list[ScheduleBlock] = []
-    legend = f" ({where})" if (where := view_index(model).cite("general.symbols")) else ""
-    if kinds in ("all", "door"):
-        door_rows = [(o, doors.get(o.type_ref or "")) for o in ordered if o.is_door]
-        estimates = _clear_estimates(o for o, _spec in door_rows)
-        rows = [_door_row(model, o, spec, marks, hardware, estimates)
-                for o, spec in door_rows]
-        tables.append(ScheduleTable(
-            f"DOOR SCHEDULE — HAND PER ANSI/DHI A115.1G FROM THE SECURE SIDE{legend}",
-            _DOOR_COLUMNS, rows))
-        tables.append(NoteBlock("DOOR SCHEDULE NOTES",
-                                _door_notes(model, [o for o, _s in door_rows], estimates),
-                                numbered=False))
-        tables.extend(hardware_tables(model))
+    if kinds in ("all", "door") and (doors := [o for o in ordered if o.is_door]):
+        types = {item.tag: item for item in model.plan.library.door_types}
+        tables.extend(door_tables(model, doors, types, marks))
     if kinds in ("all", "window"):
-        tables.extend(window_tables(model, ordered, windows, marks))
+        types = {item.tag: item for item in model.plan.library.window_types}
+        tables.extend(window_tables(model, ordered, types, marks))
     return tables
 
 
@@ -93,35 +76,15 @@ def ro_sill_m(model: ResolvedModel, opening) -> float | None:
     return wall.base_ref_z_m + opening.sill_m - storey.elevation.meters
 
 
-def _clear_estimates(openings) -> dict[str, str]:
-    """``basis -> marker`` for each estimated net-clear basis; the commonest gets ``*``."""
-    from collections import Counter
+def level_datums(model: ResolvedModel, openings) -> str:
+    """``Basement -9'-1 7/16", Main floor 0'-0"``: the levels ``openings`` stand on."""
+    from typehaus.emit.draw.view_titles import storey_name
 
-    counts: Counter[str] = Counter()
-    for opening in openings:
-        sizing = opening.sizing
-        basis = sizing.basis_of("clear_w") if sizing and sizing.clear_w_m is not None else ""
-        if basis and not basis.startswith(("published", "authored")):
-            counts[basis] += 1
-    return {basis: "*" * index for index, (basis, _n) in enumerate(counts.most_common(), 1)}
-
-
-def _door_notes(model, openings, estimates: dict[str, str]) -> list[str]:
     walls = (model.wall(o.host_wall) for o in openings)
-    storeys = sorted({s for s in (model.plan.storey(getattr(w, "storey", "") or "")
-                                  for w in walls) if s is not None},
-                     key=lambda s: s.elevation.meters)
-    datums = ", ".join(f"{s.tag} {_fi(s.elevation.meters, 16)}" for s in storeys)
-    notes = [f"RO sill: the rough-opening bottom above its storey datum ({datums}). A door "
-             "RO on a framed floor stands on the subfloor, so it reads the sheet's "
-             "thickness.",
-             "Function: what the leaf's lockset is bought as (DoorType.function); HW set: a "
-             "type with its own hardware set below.",
-             "Undercut: the leaf's bottom over the higher finished floor at the doorway. A "
-             "stock prehung is set in the RO as framed and cut down on site: jamb legs "
-             "trimmed and the slab cut by the listed amount."]
-    notes += [f"{marker} Net clear width {basis}." for basis, marker in estimates.items()]
-    return notes
+    storeys = {s for w in walls if (s := getattr(w, "storey", ""))}
+    found = sorted((s for s in model.plan.storeys if s.tag in storeys),
+                   key=lambda s: s.elevation.meters)
+    return ", ".join(f"{storey_name(s.tag)} {_fi(s.elevation.meters, 16)}" for s in found)
 
 
 def _write_opening_schedule(pdf, model: ResolvedModel, number: str, name: str,
@@ -148,28 +111,9 @@ def size_pair(width_m: float | None, height_m: float | None, denominator: int = 
     return f"{_fi(width_m, denominator)} × {_fi(height_m, denominator)}"
 
 
-def _door_row(model, opening, spec, marks, hardware, estimates) -> tuple[str, ...]:
-    sizing = opening.sizing
-    u_text, shgc, vt, operation, tempered = energy_columns(spec, True)
-    if sizing is None:
-        nominal, unit, rough = "—", "—", size_pair(opening.width_m, opening.height_m, 16)
-    else:
-        nominal = size_pair(sizing.nominal_w_m, sizing.nominal_h_m)
-        unit = size_pair(*(sizing.installed_unit or (None, None)))
-        rough = size_pair(sizing.rough_w_m, sizing.rough_h_m, 16)  # the catalog's 1/16"
-    # 1/16": a published clear (Therma-Tru 33-5/16") must not round up at 1/8".
-    clear = "—"
-    if sizing is not None and sizing.clear_w_m is not None:
-        marker = estimates.get(sizing.basis_of("clear_w"), "")
-        clear = size_pair(sizing.clear_w_m, sizing.clear_h_m, 16) + (f" {marker}" if marker
-                                                                      else "")
-    function = getattr(spec, "function", None)
-    return (marks.get(opening.tag, "—"), opening.tag, opening.type_ref or "RO", operation,
-            door_hand(model, opening, spec), nominal, unit, rough, jamb_text(sizing, spec),
-            _fi(ro_sill_m(model, opening)), undercut_text(sizing, spec), clear, u_text, shgc,
-            vt, tempered,
-            function.replace("_", " ") if function else "—",
-            hardware.get(opening.type_ref, "—"), _doorway_text(opening))
+def in_inches(text: str) -> str:
+    """``0'-4 9/16" stock`` as a door shop reads it: ``4 9/16" stock``."""
+    return re.sub(r"\b0'-(?:0 (?=\d))?", "", text)
 
 
 def undercut_text(sizing, spec) -> str:
@@ -184,22 +128,12 @@ def undercut_text(sizing, spec) -> str:
     return text + (" sealed" if getattr(spec, "bottom_seal", False) else "")
 
 
-def door_hand(model: ResolvedModel, opening, spec) -> str:
-    """ANSI/DHI A115.1G hand, seen from the secure ("outside") side; ``—`` if it does not swing.
+def viewed_from_left(model: ResolvedModel, opening) -> bool:
+    """Whether the secure ("outside") side of a door is its wall's left.
 
-    The outside is outdoors, else a garage or unconditioned space, else circulation, else the
-    larger room; with nothing either side, the side the leaf swings away from. Hinges on the
-    viewer's right read RH; a leaf swinging toward the viewer adds R (reverse). A pair is
-    named ``PAIR`` because no active leaf is modelled. Unflipped, the leaf hangs on the
-    END-node jamb and swings toward the wall's left normal (``ResolvedOpening``).
-    """
+    That side is outdoors, else a garage or unconditioned space, else circulation, else the
+    larger room; with nothing either side, the side the leaf swings away from."""
     from typehaus.resolve.room_lookup import opening_rooms
-
-    operation = getattr(spec, "operation", DoorOperation.SWING)
-    if operation not in (DoorOperation.SWING, DoorOperation.DOUBLE_SWING) \
-            or model.wall(opening.host_wall) is None:
-        return "—"
-    swing_left = not opening.flip_swing
 
     def rank(room) -> tuple:
         if room is None:
@@ -207,9 +141,22 @@ def door_hand(model: ResolvedModel, opening, spec) -> str:
         return (_OUTSIDE_RANK.get(room.occupancy, 3), -room.area_m2, 0)
 
     left, right = (rank(room) for room in opening_rooms(model, opening))
-    # A tie: stand where the leaf swings away (the hinges are not seen from there).
-    viewer_left = left < right or (left == right and not swing_left)
-    reverse = viewer_left == swing_left
+    return left < right or (left == right and opening.flip_swing)
+
+
+def door_hand(model: ResolvedModel, opening, spec) -> str:
+    """ANSI/DHI A115.1G hand, seen from the secure side; ``—`` if it does not swing.
+
+    Hinges on the viewer's right read RH; a leaf swinging toward the viewer adds R (reverse).
+    A pair is named ``PAIR`` because no active leaf is modelled. Unflipped, the leaf hangs on
+    the END-node jamb and swings toward the wall's left normal (``ResolvedOpening``).
+    """
+    operation = getattr(spec, "operation", DoorOperation.SWING)
+    if operation not in (DoorOperation.SWING, DoorOperation.DOUBLE_SWING) \
+            or model.wall(opening.host_wall) is None:
+        return "—"
+    viewer_left = viewed_from_left(model, opening)
+    reverse = viewer_left != opening.flip_swing
     if operation == DoorOperation.DOUBLE_SWING:
         return "PAIR R" if reverse else "PAIR"
     hinge_right = viewer_left == opening.flip_hinge
@@ -430,16 +377,3 @@ def _room_side_material(ceiling, library) -> str:
             continue
         return f"{ref} + {coat}" if coat else ref
     return coat
-
-
-
-
-def _doorway_text(opening):
-    assembly = opening.doorway
-    if assembly is None:
-        return "UNKNOWN"
-    identities = ", ".join(s.product_ref + " (" + s.purchase.removesuffix("_included") + ")"
-                           for s in assembly.selected_products)
-    suffix = (f"; section {assembly.section_status}; supplier {assembly.supplier_status}"
-              if assembly.exterior_placement else "")
-    return f"{assembly.status}: {identities or assembly.floor_treatment}{suffix}"

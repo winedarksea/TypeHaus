@@ -103,10 +103,45 @@ def note_blocks(pairs: Sequence[tuple[str, Sequence[str]]]) -> list[NoteBlock]:
     return [NoteBlock(title, tuple(lines), numbered=False) for title, lines in pairs]
 
 
+@dataclass(frozen=True)
+class Stroke:
+    """A line or closed figure in paper inches; in a :class:`DrawnCell`, up from its base."""
+
+    points: tuple[tuple[float, float], ...]
+    pen_pt: float
+    closed: bool = False
+    dashed: bool = False
+    solid: bool = False    #: filled with ink
+
+
+@dataclass(frozen=True)
+class DrawnCell:
+    """One small drawing standing on a base line, its caption under it."""
+
+    width: float
+    height: float
+    strokes: tuple[Stroke, ...]
+    caption: tuple[str, ...]                             #: its mark, then lines about it
+    inside: tuple[tuple[float, float, str], ...] = ()    #: lettering in it: x, y, text
+
+
+@dataclass(frozen=True)
+class DrawnBlock:
+    """Small drawings at one scale (paper inches to the foot), set in rows and paged like rows
+    of a table."""
+
+    title: str
+    rows: tuple[DrawnCell, ...]
+    scale: float
+    scale_label: str
+    notes: tuple[str, ...] = ()
+    measure: float | None = None   #: the width it asks for; one row's when ``None``
+
+
 #: What a schedule column may contain. Both kinds measure and draw through the same pair
 #: (:func:`block_extent`, :func:`emit_block`), which is what lets the reflow treat a stack
 #: of mixed tables and notes as one sequence of boxes.
-ScheduleBlock = ScheduleTable | NoteBlock
+ScheduleBlock = ScheduleTable | NoteBlock | DrawnBlock
 
 
 @dataclass(frozen=True)

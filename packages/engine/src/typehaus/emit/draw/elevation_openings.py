@@ -10,16 +10,9 @@ adds the conventional overlay on top of the projected linework.
 
 Conventions used here
 ---------------------
-* **The operation symbol is a dashed triangle whose apex is the hinge**, drawn on
-  ``A-GLAZ-SASH``. Casement: apex on the hinge jamb, base on the opposite stile. Awning:
-  hinged at the head, so the apex is at the top. Hopper is the same figure inverted, and a
-  tilt-turn — which is both — gets both.
-* **Which jamb is the hinge is not modelled**, and a house is entitled to hang its casements
-  either way. The convention taken is *the jamb further from the middle of the host wall*,
-  because that is the one that makes a mirrored pair of units draw as a mirrored pair of
-  symbols, which is what a symmetric facade wants. Say so on the schedule if it matters.
-* A **double-hung** shows its meeting rail, a **slider** its mullion; neither takes a triangle,
-  because neither swings.
+* **A window's symbol is ``opening_symbols.window_operation``**, the one the window schedule
+  draws: lines that meet at the hinged edge, dashed inward and solid outward, on
+  ``A-GLAZ-SASH``. A sash whose hinge side is not stated gets no side-hung line.
 * A **door** gets a recessed panel line and a hardware mark at :data:`_HARDWARE_HEIGHT_M`, the
   ANSI lever height. A sectional overhead door gets its panel joints instead — that *is* what
   reads as a garage door in elevation.
@@ -36,6 +29,7 @@ from shapely.geometry import LineString, MultiPolygon, Polygon, box
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.elevation_project import ElevationView, VisiblePiece
+from typehaus.emit.draw.opening_symbols import window_operation
 from typehaus.emit.draw.scene import Polyline, SceneBuilder
 from typehaus.model.enums import DoorOperation, WindowOperation
 from typehaus.model.types import DoorType, WindowType
@@ -80,7 +74,7 @@ class _Panel:
     z0: float
     u1: float
     z1: float
-    hinge_u: float  # the jamb an operation symbol hinges on
+    hinge: str | None  # "left"/"right" as drawn; None where the model states none
     visible: BaseGeometry
 
     @property
@@ -105,7 +99,7 @@ def emit_opening_glyphs(b: SceneBuilder, model: ResolvedModel, pieces: list[Visi
         wall = model.wall(opening.host_wall)
         if wall is None:
             continue
-        panel = _panel_for(opening, wall, region, view)
+        panel = _panel_for(opening, wall, region, view, model.plan.by_tag(opening.tag))
         if panel is None:
             continue
         if opening.is_door:
@@ -124,7 +118,7 @@ def _visible_by_uid(pieces: list[VisiblePiece]) -> dict[str, BaseGeometry]:
 
 
 def _panel_for(opening: ResolvedOpening, wall: ResolvedWall, region: BaseGeometry,
-               view: ElevationView) -> _Panel | None:
+               view: ElevationView, element: object = None) -> _Panel | None:
     (start_x, start_y), (end_x, end_y) = wall.axis
     length = ((end_x - start_x) ** 2 + (end_y - start_y) ** 2) ** 0.5
     if length < 1e-9:
@@ -138,11 +132,14 @@ def _panel_for(opening: ResolvedOpening, wall: ResolvedWall, region: BaseGeometr
     if abs(u_b - u_a) < opening.width_m * _IN_PLANE_FRACTION:
         return None  # seen edge-on; this opening belongs to a different elevation
     sill = wall.base_ref_z_m + opening.sill_m
-    wall_mid_u = (view.u_of(start_x, start_y) + view.u_of(end_x, end_y)) / 2.0
     u0, u1 = min(u_a, u_b), max(u_a, u_b)
-    hinge_u = u0 if abs(u0 - wall_mid_u) > abs(u1 - wall_mid_u) else u1
+    if opening.is_door:  # unflipped, a leaf hangs on the END jamb
+        node = "start" if opening.flip_hinge else "end"
+    else:
+        node = getattr(element, "hinge", None)
+    hinge = None if node is None else "left" if (node == "start") == (u_a < u_b) else "right"
     return _Panel(opening=opening, u0=u0, z0=sill, u1=u1, z1=sill + opening.height_m,
-                  hinge_u=hinge_u, visible=region)
+                  hinge=hinge, visible=region)
 
 
 # --- windows -----------------------------------------------------------------------------
@@ -151,28 +148,9 @@ def _emit_window_glyph(b: SceneBuilder, panel: _Panel,
     if panel.width < _MIN_GLYPH_M or panel.height < _MIN_GLYPH_M:
         return
     operation = getattr(window_type, "operation", WindowOperation.FIXED)
-    if operation in (WindowOperation.CASEMENT, WindowOperation.TILT_TURN):
-        _emit_swing_triangle(b, panel, hinge="jamb")
-    if operation in (WindowOperation.AWNING, WindowOperation.TILT_TURN):
-        _emit_swing_triangle(b, panel, hinge="head")
-    if operation == WindowOperation.DOUBLE_HUNG:
-        _emit_line(b, panel, ((panel.u0, _mid(panel.z0, panel.z1)),
-                              (panel.u1, _mid(panel.z0, panel.z1))), _SASH_LAYER)
-    if operation == WindowOperation.SLIDER:
-        _emit_line(b, panel, ((_mid(panel.u0, panel.u1), panel.z0),
-                              (_mid(panel.u0, panel.u1), panel.z1)), _SASH_LAYER)
-
-
-def _emit_swing_triangle(b: SceneBuilder, panel: _Panel, hinge: str) -> None:
-    """The dashed operation triangle: apex on the hinge, base on the opposite edge."""
-    if hinge == "jamb":
-        far_u = panel.u1 if panel.hinge_u == panel.u0 else panel.u0
-        points = ((far_u, panel.z0), (panel.hinge_u, _mid(panel.z0, panel.z1)),
-                  (far_u, panel.z1))
-    else:  # hinged at the head — an awning opens out at the sill
-        points = ((panel.u0, panel.z0), (_mid(panel.u0, panel.u1), panel.z1),
-                  (panel.u1, panel.z0))
-    _emit_line(b, panel, points, _SASH_LAYER, linetype="DASHED")
+    for line in window_operation(operation, panel.hinge, panel.u0, panel.z0, panel.u1, panel.z1):
+        _emit_line(b, panel, line.points, _SASH_LAYER,
+                   linetype="DASHED" if line.dashed else "CONTINUOUS")
 
 
 # --- doors -------------------------------------------------------------------------------
@@ -213,14 +191,15 @@ def _emit_hardware(b: SceneBuilder, panel: _Panel, operation: DoorOperation) -> 
     z = panel.z0 + _HARDWARE_HEIGHT_M
     if z >= panel.z1:
         return
-    latch_u = panel.u1 if panel.hinge_u == panel.u0 else panel.u0
-    inward = -1.0 if latch_u == panel.u1 else 1.0
     if operation in (DoorOperation.DOUBLE_SWING, DoorOperation.SLIDE, DoorOperation.BIFOLD):
         # Both leaves meet in the middle, so the hardware does too.
         middle = _mid(panel.u0, panel.u1)
         _emit_line(b, panel, ((middle - _HARDWARE_MARK_M, z),
                               (middle + _HARDWARE_MARK_M, z)), _DOOR_LAYER)
         return
+    if operation != DoorOperation.SWING:
+        return
+    latch_u, inward = (panel.u1, -1.0) if panel.hinge == "left" else (panel.u0, 1.0)
     start = latch_u + inward * _HARDWARE_INSET_M
     _emit_line(b, panel, ((start, z), (start + inward * _HARDWARE_MARK_M, z)), _DOOR_LAYER)
 
