@@ -26,6 +26,7 @@ that is not the ceiling.
 
 from __future__ import annotations
 
+import re
 from math import gcd, hypot
 
 from shapely.geometry import Point, Polygon
@@ -103,20 +104,23 @@ def inches_fraction(value_in: float) -> str:
 
 
 def room_display_name(tag: str) -> str:
-    """``RM-M-LIVING`` → ``LIVING``; ``RM-GARAGE`` → ``GARAGE``.
+    """The tag in words, for a room with no authored ``name``: ``RM-S-BED1`` → ``BED 1``.
 
-    Derived, not authored: ``Room`` carries no name field, and adding one would put a
-    second source of truth for the same thing beside a tag that already reads as a name in
-    every house in the repo. The storey letter is dropped because the sheet is already one
-    storey — ``M`` on the main floor plan is noise — and a segment is only taken for a
-    storey code when it is one or two letters, so ``RM-GARAGE`` keeps its word.
+    The storey code (one or two letters) drops; ``RM-GARAGE`` keeps its word.
     """
     parts = tag.split("-")
     if parts and parts[0] == "RM":
         parts = parts[1:]
     if len(parts) > 1 and len(parts[0]) <= 2 and parts[0].isalpha():
         parts = parts[1:]
-    return " ".join(parts) if parts else tag
+    return re.sub(r"(?<=[A-Z])(?=\d)", " ", " ".join(parts).upper()) if parts else tag
+
+
+def room_name(model: ResolvedModel, tag: str) -> str:
+    """What every sheet letters for a room: its authored ``Room.name``, else its tag in words."""
+    plan = getattr(model, "plan", None)
+    authored = getattr(plan.by_tag(tag) if plan is not None else None, "name", None)
+    return authored.upper() if authored else room_display_name(tag)
 
 
 def _fitted_lines(lines: list[tuple[str, float]], ring: Ring,
@@ -415,7 +419,7 @@ def emit_room_blocks(b: SceneBuilder, model: ResolvedModel, storey: str,
         # ``code.R305_ceiling_height`` grades against.
         planes = _ceiling_planes(model, room,
                                  room_finished_floor_elevation(model, room))
-        lines = [(room_display_name(room.tag), ROOM_NAME_PT),
+        lines = [(room_name(model, room.tag), ROOM_NAME_PT),
                  (f"{room.area_m2 * SF_PER_M2:.0f} SF", TAG_PT)]
         # A room a roof rakes into is two areas, and a plan that prints only the first one
         # sells the attic pocket as 134 SF of room when 6 SF of it has 5'-0" over it. The

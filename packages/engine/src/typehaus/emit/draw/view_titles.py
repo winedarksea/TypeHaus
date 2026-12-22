@@ -85,7 +85,7 @@ def rooms_view(kind: str, level: str, rooms: Iterable[str],
     named = named or {}
     names = [named[tag].lower() if tag in named else
              " ".join(word if word in _INITIALS else word.lower() for word in
-                      re.sub(r"(?<=[A-Z])(?=\d)", " ", room_display_name(tag).upper()).split())
+                      room_display_name(tag).split())
              for tag in rooms]
     listed = " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
     return f"Enlarged {kind} plan: {storey_name(level).lower()}, {listed}"

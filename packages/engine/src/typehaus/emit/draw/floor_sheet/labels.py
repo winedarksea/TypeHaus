@@ -9,7 +9,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, TAG, Canvas, pill, polygons
-from typehaus.emit.draw.floor_sheet.names import room_name, surface_name
+from typehaus.emit.draw.floor_sheet.names import surface_name
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, wall_shape
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.plan_alarms import _placed_alarms
@@ -20,6 +20,7 @@ from typehaus.emit.draw.plan_labels import (
     SF_PER_M2,
     _ceiling_planes,
     _short_label,
+    room_name,
 )
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.plan_voids import _deck_openings, emit_floor_opening_rings
@@ -294,13 +295,13 @@ def emit_room_names(c: Canvas, model: ResolvedModel, storey: str,
                 found = (spot[1] + lost, spot[0], lines)
         if found is None:  # wider than its room: centred, over its walls
             at = shape.representative_point()
-            found = (0.0, (at.x, at.y), [(room_name(model, room), NOTE)])
+            found = (0.0, (at.x, at.y), [(room_name(model, room.tag), NOTE)])
         _stack(c, found[1], found[2])
 
 
 def _room_lines(model: ResolvedModel, room, enlarged: dict[str, str]):
     """``(cost of what it leaves out, lines)``, fullest first; every form keeps the name."""
-    name = room_name(model, room)
+    name = room_name(model, room.tag)
     area = f"{room.area_m2 * SF_PER_M2:.0f} SF"
     planes = _ceiling_planes(model, room, room_finished_floor_elevation(model, room))
     noted = [p for p in planes if p[1] >= MIN_NOTED_CEILING_SF] or planes[:1]

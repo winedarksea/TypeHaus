@@ -91,7 +91,7 @@ def footing_strings(model, wall, crop, direction: str, station: float,
     toe_text = " / ".join(dim_text(t) for t in toes if t > 0.5)
     text = (f'FTG {dim_text(f_hi - f_lo)} x {dim_text(top - bottom)}'
             + (f' · TOES {toe_text}' if toe_text else '')
-            + f' · BRG EL. {feet_inches(bottom, denominator=8)}')
+            + f' · BRG EL. {feet_inches(bottom, denominator=16)}')
     # Under the drawing, beside its caption: the wall stops above the footing in this view.
     return [Text(anchor=(min(cu0, cu1) / M_PER_IN, lo_z / M_PER_IN - 10.0), content=text,
                  height_pt=6.5, layer="A-ANNO-DIMS")]

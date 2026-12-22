@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.elevation import FACE_NAMES
-from typehaus.emit.draw.plan_labels import room_display_name
+from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import storey_name, tag_words
 from typehaus.resolve import compass
@@ -89,9 +89,9 @@ def side_names(model: ResolvedModel, opening: ResolvedOpening,
     names = []
     for side, room in zip(("left", "right"), opening_rooms(model, opening), strict=True):
         if room is not None:
-            names.append(room_display_name(room.tag))
+            names.append(room_name(model, room.tag))
         elif side == outdoors:
-            names.append(room_display_name(beyond) if beyond else OUTSIDE)
+            names.append(room_name(model, beyond) if beyond else OUTSIDE)
         else:
             names.append(_stair_beside(model, wall, opening, side))
     return names[0], names[1]
@@ -126,7 +126,7 @@ def wall_place(model: ResolvedModel, opening: ResolvedOpening) -> str:
     at = Point(opening_center(wall, opening))
     rooms = [(Polygon(room.clear_face).distance(at), room.tag) for room in model.rooms
              if room.storey == wall.storey and len(room.clear_face) >= 3]
-    near = f", by {room_display_name(min(rooms)[1])}" if rooms else ""
+    near = f", by {room_name(model, min(rooms)[1])}" if rooms else ""
     return f"{facade(model, opening)} wall{near}"
 
 

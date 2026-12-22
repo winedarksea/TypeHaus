@@ -45,8 +45,9 @@ def _detail_callouts(model: ResolvedModel, paper: ClearPaper, plane: CutPlane, s
         assert ref is not None  # callout_anchors placed it
         radius = bubble_radius_in(scale, ref.sheet)
         side = -1.0 if anchor[0] < middle_u else 1.0
-        at = paper.beside(anchor, radius + paper.inches(0.05), paper.inches(_REACH_IN),
-                          prefer=(side, 0.0), near=ring_r + radius + paper.inches(0.12))
+        at = next((spot for reach in (1.0, 2.0) if (spot := paper.beside(
+            anchor, radius + paper.inches(0.05), paper.inches(reach * _REACH_IN),
+            prefer=(side, 0.0), near=ring_r + radius + paper.inches(0.12))) is not None), None)
         if at is None:
             _LOG.warning("no clear paper for the %s callout", ref)
             continue

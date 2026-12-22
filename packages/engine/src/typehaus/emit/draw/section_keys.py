@@ -170,9 +170,8 @@ def _floors(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
         by.setdefault(text, []).append(shape)
     for text, shapes in by.items():
         shape = max(shapes, key=lambda s: s.bounds[2] - s.bounds[0])
-        u0, z0, u1, z1 = shape.bounds
         yield _Found(3, f"floor/{text}", "Floor", text,
-                     (((u0 + 0.3 * (u1 - u0), (z0 + z1) / 2.0), (0.0, -1.0)),))
+                     ((_on(shape, 0.3, 0.5), (0.0, -1.0)),))
 
 
 def _slabs(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
@@ -183,9 +182,8 @@ def _slabs(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
                 or solid.derived or solid.assembly in seen or not _in_dwelling(model, solid)):
             continue
         seen.add(solid.assembly)
-        u0, z0, u1, z1 = max(_pieces(shape), key=lambda g: g.area).bounds
         yield _Found(4, solid.tag, "Concrete slab", _build_up(model, solid.assembly, ""),
-                     (((u0 + 0.35 * (u1 - u0), (z0 + z1) / 2.0), (0.0, 1.0)),))
+                     ((_on(shape, 0.35, 0.5), (0.0, 1.0)),))
 
 
 def _in_dwelling(model: ResolvedModel, solid) -> bool:
@@ -208,7 +206,8 @@ def _on(shape: BaseGeometry, across: float, up: float) -> Pt:
     if chord.is_empty:
         point = piece.representative_point()
         return (point.x, point.y)
-    lows = chord.bounds
+    # The longest solid run on the chord, so the dot never lands in an opening.
+    lows = max(_pieces(chord), key=lambda g: g.length).bounds
     return (u, lows[1] + up * (lows[3] - lows[1]))
 
 

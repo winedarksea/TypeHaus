@@ -7,6 +7,7 @@ the drawing: every name, key and bubble asks ``section_place.ClearPaper`` for it
 
 from __future__ import annotations
 
+import logging
 import math
 from collections.abc import Iterator
 
@@ -15,7 +16,7 @@ from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.lineweights import CUT, LIGHT, REFERENCE
-from typehaus.emit.draw.plan_labels import _ceiling_planes, feet_inches, room_display_name
+from typehaus.emit.draw.plan_labels import _ceiling_planes, feet_inches, room_name
 from typehaus.emit.draw.scene import ArchDimension, IRNode, Polyline, Pt, SceneBuilder, Text
 from typehaus.emit.draw.section_callouts import _detail_callouts, callout_anchors
 from typehaus.emit.draw.section_keys import Key
@@ -41,6 +42,7 @@ _BUBBLE_GUTTER_IN = 0.80  #: between the building and the ladder where no soil i
 _PITCH_RUN_IN = 0.45
 _PITCH_ROOF_IN = 60.0
 _ROOM_RISES_IN = (54.0, 60.0, 48.0, 66.0, 42.0, 72.0, 36.0, 30.0, 24.0, 78.0)
+_LOG = logging.getLogger(__name__)
 
 
 def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedModel,
@@ -114,7 +116,7 @@ def _room_names(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, plane:
         spans = [(u0 / M_PER_IN, u1 / M_PER_IN)
                  for u0, u1 in ring_intervals(tuple(room.clear_face), plane)]
         floor = room_finished_floor_elevation(model, room) / M_PER_IN
-        name = room_display_name(room.tag)
+        name = room_name(model, room.tag)
         ceiling = _ceiling_caption(model, room, plane)
         for lines in _name_blocks(name, ceiling):
             at = _name_spot(paper, spans, floor, lines, crop, roofs)
@@ -276,9 +278,11 @@ def _keys(b: SceneBuilder, paper: ClearPaper, keys: list[Key]) -> None:
     dot = paper.inches(0.022)
     for key in keys:
         for target, prefer in key.targets:
-            at = paper.beside(target, half * 1.2, paper.inches(_KEY_REACH_IN), prefer=prefer,
-                              near=half * 1.8)
+            at = next((spot for reach in (1.0, 2.5) if (spot := paper.beside(
+                target, half * 1.2, paper.inches(reach * _KEY_REACH_IN), prefer=prefer,
+                near=half * 1.8)) is not None), None)
             if at is None:
+                _LOG.warning("no clear paper for assembly key %s", key.letter)
                 continue
             u, z = at
             line = leader(target, at, half)

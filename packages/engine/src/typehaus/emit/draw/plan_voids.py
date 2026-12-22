@@ -38,7 +38,7 @@ from typehaus.emit.draw.plan_labels import (
     _place_block,
     _short_label,
     line_pitch_m,
-    room_display_name,
+    room_name,
 )
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
 from typehaus.emit.draw.typography import ROOM_NAME_PT, TAG_PT
@@ -221,7 +221,7 @@ def _repeats(model: ResolvedModel, storey: str, scale: float):
 def _name_fits(model: ResolvedModel, room, obstacles: list[Box], scale: float) -> bool:
     """Can ``room``'s name still land, full size and inside it, clear of ``obstacles``?"""
     ring = room.clear_face
-    name = [(room_display_name(room.tag), ROOM_NAME_PT)]
+    name = [(room_name(model, room.tag), ROOM_NAME_PT)]
     anchor, lines = _place_block(_inside_point(ring), name, ring, obstacles, scale=scale,
                                  spill=True, short=_short_label(model, room.tag))
     box = _block_box(anchor, lines, scale)

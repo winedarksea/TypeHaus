@@ -15,7 +15,7 @@ from typehaus.emit.draw.dimension_rows import dimension_offsets, snap_chain
 from typehaus.emit.draw.foundation_legend import SOLID_FILL, triangle
 from typehaus.emit.draw.foundation_views import Part
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
-from typehaus.emit.draw.plan_labels import room_display_name
+from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.scene import (
     ArchDimension,
     Hatch,
@@ -111,7 +111,7 @@ class PartDrawing:
                 continue
             shape = Polygon(room.clear_face)
             at = shape.centroid if shape.contains(shape.centroid) else shape.representative_point()
-            name = room_display_name(room.tag)
+            name = room_name(self.model, room.tag)
             step = 6.0 * self.pt
             spots = sorted(((at.x + i * step, at.y + j * step) for i in range(-12, 13)
                             for j in range(-12, 13)), key=lambda p: math.dist(p, (at.x, at.y)))

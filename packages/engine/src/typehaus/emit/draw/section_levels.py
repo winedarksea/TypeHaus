@@ -29,7 +29,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
-from typehaus.resolve.solid_categories import is_pour_category
+from typehaus.resolve.solid_categories import is_pour_slab
 
 LEVEL_LAYER = "A-ANNO-TEXT"
 _LINE = 1.35              #: line pitch over the lettering size
@@ -93,8 +93,7 @@ def _rung(level: Level, model: ResolvedModel, stories: dict, finishes: dict, top
 
 def _structure(model: ResolvedModel, storey) -> str:
     framed = any(f.storey == storey.tag for f in model.floors)
-    poured = any(s.storey == storey.tag and is_pour_category(s.category)
-                 and abs(s.z1_m - storey.elevation.meters) < 0.05 for s in model.solids)
+    poured = any(s.storey == storey.tag and is_pour_slab(s.category) for s in model.solids)
     return "Top of joists" if framed or not poured else "Top of slab"
 
 

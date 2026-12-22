@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import re
-
 from shapely.geometry import Polygon
 
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.features import standing_on
 from typehaus.emit.draw.floorplan import _surface_name
-from typehaus.emit.draw.plan_labels import room_display_name
 from typehaus.model.enums import EquipmentKind
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -17,14 +14,6 @@ from typehaus.resolve.model import ResolvedModel
 #: Words a tag files a surface under that tell a reader nothing.
 _BARE = frozenset({"floor", "deck", "pad", "slab", "field", "band"})
 _COURT_M = 30.0 * M_PER_IN
-
-
-def room_name(model: ResolvedModel, room) -> str:
-    """The room's authored ``name``, else its tag in words: ``RM-S-BED1`` is BED 1."""
-    authored = getattr(model.plan.by_tag(room.tag), "name", None)
-    if authored:
-        return authored.upper()
-    return re.sub(r"(?<=[A-Z])(?=\d)", " ", room_display_name(room.tag).upper())
 
 
 def surface_name(model: ResolvedModel, tag: str, shape: Polygon, storey: str) -> str:
