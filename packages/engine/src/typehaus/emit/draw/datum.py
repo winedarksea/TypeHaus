@@ -74,11 +74,22 @@ def model_at_level(model: ResolvedModel, primary: str) -> ResolvedModel:
     out = copy.copy(model)
     for name, value in changes.items():
         setattr(out, name, value)
+    out.plan = _plan_at_level(model.plan, primary)
     # The index maps tag -> element *object*, and re-labelling made new objects. Left alone
     # it would hand ``by_tag`` the original, so a drawing would read one storey off the
     # element it filtered and another off the element it looked up.
     out.index_by_tag()
     return out
+
+
+def _plan_at_level(plan: Any, primary: str) -> Any:
+    """``plan`` with the level's authored elements filed on ``primary``: a sheet reads devices,
+    registers and fixtures off ``plan.storey_elements``, not off the resolved lists."""
+    level = plan.level_of(primary)
+    elements = {tag: group for tag, group in plan.elements.items() if tag not in level}
+    elements[primary] = tuple(item for tag in (primary, *(t for t in level if t != primary))
+                              for item in plan.elements.get(tag, ()))
+    return plan.model_copy(update={"elements": elements})
 
 
 def at_level(build: Any, primary: str, **kwargs: Any) -> Any:

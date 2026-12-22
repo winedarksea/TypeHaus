@@ -159,8 +159,9 @@ class ImperviousSurface(HausModel):
     # What the hardscape IS, as opposed to what it is called. The zoning coverage table
     # groups on this: St Paul bounds driveway-and-parking paving separately from total
     # impervious area, so a driveway has to be distinguishable from a patio by something
-    # better than reading ``label``. A driveway needs no element type of its own.
-    kind: Literal["walk", "patio", "driveway", "pad", "stair", "other"] = "other"
+    # better than reading ``label``. A driveway needs no element type of its own. ``pad`` is a
+    # parking pad and counts as paving; a mechanical unit's slab is ``equipment_pad``.
+    kind: Literal["walk", "patio", "driveway", "pad", "equipment_pad", "stair", "other"] = "other"
 
 
 class UtilityLine(HausModel):

@@ -27,6 +27,8 @@ from typehaus.resolve.model import ResolvedModel
 if TYPE_CHECKING:  # pragma: no cover — annotations only
     from typehaus.checks.registry import Preferences
 
+_SF_PER_M2 = 10.763910416709722
+
 #: What a value the model does not carry prints as. One string, so a reader learns it once.
 NOT_MODELLED = "NOT MODELLED"
 
@@ -69,18 +71,32 @@ def _write_energy_sheet(pdf, model: ResolvedModel, number: str, name: str,
                    ("Component", "Use", "Required", "Provided", "Verdict"),
                    bbox=(0.04, 0.50, 0.92, 0.33))
 
-        section(fig, 0.04, 0.455, "WINDOW-TO-WALL RATIO")
-        wwr = wwr_summary(model)
-        wwr_rows = [("OVERALL", f"{wwr['overall']:.1%}")]
-        wwr_rows.extend((item.facade, f"{item.ratio:.1%}") for item in wwr["per_facade"])
-        _add_table(fig, wwr_rows, ("Facade", "Glazing / gross wall"),
+        section(fig, 0.04, 0.455, "GLAZING RATIO — ABOVE-GRADE THERMAL ENVELOPE")
+        _add_table(fig, _glazing_rows(wwr_summary(model)),
+                   ("Facade", "Glazing", "Envelope wall", "Glazing / wall"),
                    bbox=(0.04, 0.28, 0.38, 0.15))
+        fig.text(0.04, 0.26, _GLAZING_NOTE, fontsize=7.5, family="monospace", va="top")
 
         section(fig, 0.46, 0.455, "ENVELOPE AIR LEAKAGE — N1102.4.1.2")
         leakage = air_leakage_summary(prefs)
         _add_table(fig, _air_leakage_rows(leakage),
                    ("Item", "Value"), bbox=(0.46, 0.28, 0.50, 0.15))
-        fig.text(0.04, 0.24, _AIR_LEAKAGE_NOTE, fontsize=7.5, family="monospace", va="top")
+        fig.text(0.46, 0.26, _AIR_LEAKAGE_NOTE, fontsize=7.5, family="monospace", va="top")
+
+
+_GLAZING_NOTE = (
+    "Envelope wall: gross area above grade of the exterior walls around heated space, openings\n"
+    "included. Unheated garage walls and buried foundation are not counted.\n"
+    "Glazing: windows and glazed doors at full unit size.")
+
+
+def _glazing_rows(wwr) -> list[tuple[str, str, str, str]]:
+    rows = [(item.facade, item.glazing_area_m2, item.gross_wall_area_m2, item.ratio)
+            for item in wwr["per_facade"]]
+    rows.insert(0, ("OVERALL", sum(r[1] for r in rows), sum(r[2] for r in rows),
+                    wwr["overall"]))
+    return [(name, f"{glass * _SF_PER_M2:,.0f} sf", f"{wall * _SF_PER_M2:,.0f} sf",
+             f"{ratio:.1%}") for name, glass, wall, ratio in rows]
 
 
 #: The standing air-leakage note. The test is a *field* act, so the sheet says who does it

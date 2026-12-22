@@ -108,6 +108,8 @@ def build_braced_wall_plan(model, storey: str) -> Scene:
         for grade in evaluation.panels if evaluation is not None else ():
             _draw_panel(b, line, grade)
     notes = _req_prov_notes(evaluations, names)
+    if any(evaluation.panels for evaluation in evaluations):
+        notes.append(_CONDITIONS)
     notes.extend(sill_anchor_notes(model, storeys))
     for tag in storeys:
         _panels, unplaced = resolved_braced_wall_panels(model, tag)
@@ -120,7 +122,7 @@ def build_braced_wall_plan(model, storey: str) -> Scene:
     emit_structural_tiers(b, tiers, _TIER_SCALE)
     # The notes print in the sheet's wrapped notes panel (F1-007: as model text they ran
     # off the border). The tiers stand outside the bounds a frame fits, so it reserves them.
-    scene = b.build().model_copy(update={"notes": (*notes, _CONDITIONS)})
+    scene = b.build().model_copy(update={"notes": tuple(notes)})
     return _framed(scene)
 
 

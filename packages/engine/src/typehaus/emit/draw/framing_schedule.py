@@ -420,11 +420,17 @@ def storey_framing_notes(model: ResolvedModel,
         mark = level.marks.get(f"{level.floor.tag}/category:joist", "")
         notes.append(f"{mark} {level.floor.tag}: {joist_label(level.system)}, SPANNING "
                      f"{level.floor.direction.upper()} — ARROWS SHOW SPAN DIRECTION.")
-    decks = {level.system.subfloor.material_ref.upper(): level.system.subfloor
+    decks = {(level.system.service, level.system.subfloor.material_ref): level.system.subfloor
              for level in levels if level.system.subfloor is not None}
-    for material, deck in sorted(decks.items()):
-        notes.append(f"SUBFLOOR: {deck.thickness.inches:.2f}\" {material} "
-                     "GLUED AND FASTENED TO JOISTS.")
+    for (service, ref), deck in sorted(decks.items()):
+        if service == "deck":  # an exterior walking surface: boards, never a glued sheet
+            material = model.plan.library.material(ref)
+            name = (getattr(material, "name", "") or ref).upper()
+            notes.append(f"EXTERIOR DECKING: {deck.thickness.inches:.2f}\" {name}, FASTENED "
+                         "TO JOISTS PER THE MANUFACTURER'S INSTRUCTIONS.")
+        else:
+            notes.append(f"SUBFLOOR: {deck.thickness.inches:.2f}\" {ref.upper()} "
+                         "GLUED AND FASTENED TO JOISTS.")
     carried = sorted({wall.tag for level in levels
                       for wall in level.declared_bearing_walls}
                      | {beam.tag for level in levels for beam, _ in level.beams})

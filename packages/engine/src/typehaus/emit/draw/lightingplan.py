@@ -310,7 +310,7 @@ def _emit_legend(b: SceneBuilder, model: ResolvedModel, storey: str, types: dict
         return
     xs = [wall.axis[0][0] for wall in model.walls if wall.storey == storey]
     ys = [wall.axis[0][1] for wall in model.walls if wall.storey == storey]
-    origin = (max(xs, default=0.0) + 2.0, min(ys, default=0.0))
+    origin = (max(xs, default=0.0) + 2.0, max(ys, default=0.0))
     b.add(Text(anchor=_in(origin), content="LUMINAIRE LEGEND", height=3.5,
                layer="A-ANNO-TEXT"))
 

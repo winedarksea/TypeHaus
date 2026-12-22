@@ -246,7 +246,7 @@ GREE_FLEXX_ULTRA_24_OD = EquipmentType(
 
 GREE_MULTI_U30 = EquipmentType(
     tag="EQ-T-GREE-MULTI-U30",
-    name="Gree Multi R32 3-port outdoor unit, 30k (-22F)",
+    name="Gree Multi R32 4-port outdoor unit, 30k (-22F)",
     footprint=(inch(40.16), inch(16.81)),
     height=inch(32.52),
     plan_symbol="heat-pump-outdoor",

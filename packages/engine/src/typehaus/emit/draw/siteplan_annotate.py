@@ -40,6 +40,7 @@ from typehaus.emit.draw.site_metrics import (
     lot_line_dimensions,
 )
 from typehaus.emit.draw.siteplan_labels import add_line_label, add_point_label
+from typehaus.emit.draw.siteplan_topo import topography_notes
 from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT
 from typehaus.model.project import Site
@@ -277,9 +278,7 @@ def _survey_notes(site: Site) -> list[str]:
         first = ("THE PARCEL SHOWN STATES NO BASIS: NOBODY HAS CERTIFIED THE RING THESE "
                  "LOT LINES, SETBACKS AND COVERAGE FIGURES ARE MEASURED ON. A CERTIFIED "
                  "SURVEY BY A LICENSED LAND SURVEYOR IS THE DOCUMENT OF RECORD.")
-    notes = [first,
-             "EXISTING AND PROPOSED TOPOGRAPHY, TOP OF BLOCK / FIRST FLOOR ELEVATIONS AND "
-             "TREE INVENTORY ARE SURVEY DELIVERABLES AND ARE NOT SHOWN ON THIS SHEET."]
+    notes = [first, *topography_notes(site)]
     if site.erosion_controls:
         notes.append("EROSION AND SEDIMENT CONTROL MEASURES TO BE IN PLACE BEFORE ANY "
                      "SOIL DISTURBANCE AND MAINTAINED UNTIL THE SITE IS STABILIZED.")

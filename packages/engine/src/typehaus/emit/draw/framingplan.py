@@ -17,6 +17,8 @@ mark, and every drawn element is emitted once behind a ``seen`` tag set — a du
 
 from __future__ import annotations
 
+import re
+
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE, emit_wall
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.framing_schedule import (
@@ -201,11 +203,7 @@ def _emit_span_callout(b: SceneBuilder, level: FramedLevel) -> None:
 
 def _emit_floor_openings(b: SceneBuilder, model: ResolvedModel, level: FramedLevel,
                          seen: set[str]) -> None:
-    """Floor openings, keyed to the header/trimmer marks the resolver actually generated."""
-    deck = level.floor.tag
-    header_mark = level.marks.get(f"{deck}/category:header", "")
-    trimmer_mark = level.marks.get(f"{deck}/category:trimmer", "")
-    keyed = " / ".join(part for part in (header_mark, trimmer_mark) if part)
+    """Floor openings, each keyed to the header and trimmers framed for IT."""
     for tag in level.system.openings:
         opening = model.plan.by_tag(tag)
         if opening is None or len(opening.outline) < 3 or not _claim(seen, tag):
@@ -214,10 +212,21 @@ def _emit_floor_openings(b: SceneBuilder, model: ResolvedModel, level: FramedLev
         b.add(Polyline(points=tuple(_in(point) for point in outline), layer="S-FRAM-OPEN",
                        closed=True, lineweight=PROFILE, uid=opening.uid, tag=opening.tag))
         cx, cy = outline_center(outline)
-        label = f"{opening.tag}\nHEADER / TRIMMER {keyed}" if keyed else \
-            f"{opening.tag}\nHEADER / TRIMMER BY SUPPLIER"
+        keyed = _opening_member_marks(level, tag)
+        label = f"{opening.tag}\n{keyed}" if keyed else opening.tag
         b.add(Text(anchor=_in((cx, cy)), content=label, height=_BEARING_LABEL_HEIGHT_IN,
                    layer="S-FRAM-OPEN", align="center"))
+
+
+def _opening_member_marks(level: FramedLevel, opening_tag: str) -> str:
+    """``HEADER FH1 / TRIMMER TR1`` for the members framed round this opening, else ``""``."""
+    deck = level.floor.tag
+    found = {member.category for member in level.floor.members
+             if member.category in ("header", "trimmer")
+             and re.fullmatch(rf"{member.category}-{re.escape(opening_tag)}(-\d+)+",
+                              member.child_key)}
+    return " / ".join(f"{category.upper()} {level.marks.get(f'{deck}/category:{category}', '')}"
+                      .rstrip() for category in ("header", "trimmer") if category in found)
 
 
 def _emit_beams_and_posts(b: SceneBuilder, model: ResolvedModel, level: FramedLevel,

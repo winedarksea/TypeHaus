@@ -67,17 +67,19 @@ def test_site_plan_dxf_round_trips(catlin_model, tmp_path: Path):
     assert {"C-PROP", "C-PROP-SETB"} <= names
 
 
-def test_geojson_contours_render_as_topo_basemap(catlin_model):
-    from typehaus.emit.draw.scene import Polyline, Text
+def test_contours_draw_only_where_they_agree_with_the_grade_spots(catlin_model):
+    """Catlin's basemap is hand-drawn and its 0.0' line runs past a -3.0' spot."""
+    from typehaus.emit.draw.scene import Polyline
 
-    assert catlin_model.plan.project.site.contours, "manifest should load basemap contours"
-    scene = build_site_plan(catlin_model)
-    contour_lines = [n for n in scene.nodes
-                     if isinstance(n, Polyline) and n.layer == "C-TOPO-MINR"]
-    labels = [n.content for n in scene.nodes
-              if isinstance(n, Text) and n.layer == "C-TOPO-MINR"]
-    assert len(contour_lines) == len(catlin_model.plan.project.site.contours)
-    assert any("'" in label for label in labels)  # each contour labels its grade elevation
+    def contour_lines(model):
+        return [n for n in build_site_plan(model).nodes
+                if isinstance(n, Polyline) and n.layer == "C-TOPO-MINR"]
+
+    site = catlin_model.plan.project.site
+    assert site.contours, "manifest should load basemap contours"
+    assert not contour_lines(catlin_model)
+    surveyed = _with_site(catlin_model, parcel_basis="survey", survey_by="A. Surveyor")
+    assert len(contour_lines(surveyed)) == len(site.contours)
 
 
 def test_foundation_grading_arrows_point_away_and_read_slope(catlin_model):
