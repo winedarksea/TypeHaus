@@ -19,11 +19,11 @@ from typehaus.emit.draw.details import (
     derive_detail_slices,
 )
 from typehaus.emit.draw.elevation import (
-    elevation_sheets,
     elevation_title,
     keys_by_display,
     scene_titles,
 )
+from typehaus.emit.draw.elevation_sheet import ElevationSet, ElevationSheet
 from typehaus.emit.draw.floor_sheet.part import storey_views
 from typehaus.emit.draw.floorplan_sheet import floorplan_sheet
 from typehaus.emit.draw.hvacplan import build_hvac_plan
@@ -111,9 +111,9 @@ def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
     """A-20x named and ordered by TRUE compass (decision #153): A-201 is always the north face,
     whichever project axis it is. One scale for all four (C7-E5). Then the centre cut and the
     authored sections on A-301."""
-    elevations = elevation_sheets()
+    elevations = ElevationSet()
     sheets = [drawing_sheet(DEFAULT_SHEETS[f"elevation.{name}"], elevation_title(model, key),
-                            f"elevation.{name}", partial(elevations, facing=key),
+                            f"elevation.{name}", ElevationSheet(elevations, key),
                             scene_titles=scene_titles(model, key))
               for name, key in keys_by_display(model).items()]
     base = DEFAULT_SHEETS["section.center"]

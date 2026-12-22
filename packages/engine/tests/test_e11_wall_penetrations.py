@@ -18,8 +18,8 @@ import math
 
 import pytest
 
-from typehaus.emit.draw.elevation_project import collect_candidates, view_for
-from typehaus.emit.draw.elevation_project import project_solids
+from typehaus.emit.draw.elevation_candidates import collect_candidates
+from typehaus.emit.draw.elevation_project import project_solids, view_for
 from typehaus.resolve.geometry_walls import cuts_layer, layer_solids
 
 _HYDRANT_PENETRATIONS = (("AO-M-PORCH-HYD", "W-M-S1"), ("AO-S-BALCONY-HYD", "W-S-S1"))

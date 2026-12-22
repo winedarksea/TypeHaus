@@ -86,6 +86,14 @@ def roof_name(model: ResolvedModel, tag: str) -> str:
 _INITIALS = frozenset({"ESS", "ERV", "HVAC", "WC", "WIC", "AV", "IT"})
 
 
+def building_words(model: ResolvedModel, tag: str | None) -> str:
+    """A building in a word or two: ``House``, ``Garage``, ``Sunken garden``."""
+    building = next((b for b in model.plan.buildings() if b.tag == tag), None)
+    if building is None or building.kind == "dwelling":
+        return "House"
+    return sentence((building.name or building.tag).split(",")[0])
+
+
 def rooms_view(kind: str, level: str, rooms: Iterable[str],
                named: Mapping[str, str] | None = None) -> str:
     """``Enlarged bath plan: main floor, bath 1 and bath 2``; ``named`` is ``Room.name`` by tag."""
