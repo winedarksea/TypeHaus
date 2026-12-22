@@ -8,6 +8,7 @@ from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_components.ridge import ridge_beam_member
+from typehaus.emit.draw.hardware_marks import hardware_items
 from typehaus.emit.draw.scene import IRNode, Polyline, Pt
 from typehaus.emit.draw.view_index import view_index
 from typehaus.resolve.framing.roof_ridge_closure import RIDGE_PLATE_CONNECTION
@@ -29,10 +30,8 @@ def hardware_callouts(model: ResolvedModel, nodes: list[IRNode]) -> list[Callout
             drawn.setdefault(node.tag.removeprefix("detail-component:"), []).append(node.points)
     if not any(tag in drawn for tag, *_rest in _DRAWN):
         return []
-    from typehaus.takeoff import hardware_takeoff
-
-    marks = {row["role"]: (index, row["part_number"])
-             for index, row in enumerate(hardware_takeoff(model), start=1)}
+    marks = {row["role"]: (item.mark, item.part)
+             for item in hardware_items(model) for row in item.rows}
     sheet = view_index(model).cite("schedule.hardware")
     out = []
     for tag, role, where in _DRAWN:
@@ -40,7 +39,7 @@ def hardware_callouts(model: ResolvedModel, nodes: list[IRNode]) -> list[Callout
             continue
         mark, part = marks[role]
         ring = max(drawn[tag], key=lambda ring: ring[0][0])
-        cited = f" (mark {mark} on {sheet})" if sheet else ""
+        cited = f" ({mark} on {sheet})" if sheet else ""
         out.append(Callout(text=f"{part} {where}{cited}", at=_on(ring), label=True))
     return [*out, *_ridge_members(model, drawn)]
 

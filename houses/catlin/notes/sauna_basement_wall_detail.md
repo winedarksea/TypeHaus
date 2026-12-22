@@ -25,10 +25,9 @@ heater checks.
 - Sauna liner: 2" foil-faced polyiso, taped seams, over the wall and the ceiling.
 - Liner furring: 1/2" plywood strips. Fasten to framing per IRC Table R703.15.2.
 - Liner finish: 5/4 shiplap, 5-1/2" face over 5". Basswood, poplar or aspen.
-- Wall liner is banded to 90 inches AFF above the finished ceiling at 84 1/16 inches; keep the ceiling/wall vapor-control junction continuous.
-- Sauna floor: 3-1/2" slab on R-10 XPS at 25 psi on 10 mil polyethylene.
-- Slab perimeter isolation joint: 1" XPS with 1/2" polyurethane sealant.
-- {storey_stack:rim:*|SAUNA_LINER_INT_*} Heater clearances, Harvia HPCS11U1H manual Figure 5: 1.2" sides and back, 4" front, 32 1/2" above; room 78" high min. Fence below the rock line, 4" off the front.
+- Wall liner runs to 90", past the ceiling. Keep vapor control continuous.
+- Sauna floor: 3-1/2" slab on R-10 XPS, 25 psi, on 10 mil poly. Edge: 1" XPS, 1/2" sealant.
+- {storey_stack:rim:*|SAUNA_LINER_INT_*} Heater clearance (Harvia, Figure 5): 1.2" sides and back, 4" front, 32 1/2" above. Fence 4" off the front.
 - Base: 6" fiber cement replaces shiplap and furring, membrane lapped up it.
 - Foundation: pour and steel per the S-100 schedules, over washed stone.
 
