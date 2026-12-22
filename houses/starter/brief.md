@@ -12,6 +12,8 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
   - main: south entry with boots, coats and laundry; living SW, dining SE, kitchen NE on the
     x = 20'-6" wet wall; a flex room NW (egress kept) and a 3/4 bath; an east side door
     (D-108, solid core, self-closing) into the attached garage;
+    the kitchen is a U round an open floor, stock cabinets and laminate, the money in the sink,
+    drawers and hood, with a pantry and broom cupboard beside D-108 (decision 181);
   - garage: two cars, 24' x 22' on the east gable, unconditioned, two 9' x 7' overhead
     doors south, its floor 1'-9" below the main floor (decision 171);
   - upper: two child rooms in the west corners, closets back to back; a shared tub bath; a

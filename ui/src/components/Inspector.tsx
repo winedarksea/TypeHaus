@@ -7,6 +7,7 @@ import { StairDesigner } from "./StairDesigner";
 import { Provenance } from "./Provenance";
 import { ProductRows } from "./ProductRows";
 import { DoorFactsRows } from "./DoorFactsRows";
+import { OpeningHandButtons } from "./OpeningHandButtons";
 import { pieceProduct, productFor } from "../model/products";
 import { FloorInspector, FootingBeddingInspector, LightRunInspector, MemberUidInspector, PanelingInspector, RoofInspector, SolarPanelInspector, SolidInspector } from "./DerivedInspectors";
 import { locateUid } from "../state/locate";
@@ -357,13 +358,9 @@ function OpeningInspector({ model, opening }: { model: Model; opening: Opening }
         {types.map((type) => <option key={type.tag} value={type.tag}>{type.tag} · {formatFtIn(type.width_m)}×{formatFtIn(type.height_m)}</option>)}
       </select>
     </label>}
-    {opening.is_door && <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-      <button className="btn" onClick={() => void update({ flip_hinge: !opening.flip_hinge })}>
-        Flip hinge
-      </button>
-      <button className="btn" onClick={() => void update({ flip_swing: !opening.flip_swing })}>
-        Flip swing
-      </button>
+    {!rough && <div style={{ marginTop: 8 }}>
+      <OpeningHandButtons opening={opening} operation={openingType?.operation}
+        update={(fields) => void update(fields)} />
     </div>}
     {/* The delete action owns its row: <Provenance> is an inline span, so a bare button
         before it left the source path sitting alongside "Delete door". */}

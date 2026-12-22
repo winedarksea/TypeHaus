@@ -3,6 +3,7 @@ import type { PatchOp } from "../engine/EngineClient";
 import type { DoorOperation, DoorTypeSpec, Opening, Vec2 } from "../model/types";
 import type { MaterialAppearance } from "../nordic/palette";
 import { formatFtIn } from "../model/geometry";
+import { OpeningHandButtons } from "./OpeningHandButtons";
 
 // Trade names for the operation vocabulary; the raw enum values read as jargon in a picker.
 export const DOOR_OPERATION_LABELS: Record<DoorOperation, string> = {
@@ -95,16 +96,8 @@ export function DoorSettingsPopover({
           </select>
         </label>;
       })}
-      <div style={{ display: "flex", gap: 4, marginBottom: 6 }}>
-        <button className="btn" disabled={busy} style={{ flex: 1 }}
-          onClick={() => void update({ flip_hinge: !opening.flip_hinge }, "hinge side")}>
-          {opening.flip_hinge ? "Hinge: flipped" : "Hinge: default"}
-        </button>
-        <button className="btn" disabled={busy} style={{ flex: 1 }}
-          onClick={() => void update({ flip_swing: !opening.flip_swing }, "swing direction")}>
-          {opening.flip_swing ? "Swing: flipped" : "Swing: default"}
-        </button>
-      </div>
+      <OpeningHandButtons opening={opening} operation={currentType?.operation} disabled={busy}
+        update={(fields, label) => void update(fields, label)} />
       <button className="btn" style={{ display: "block", width: "100%", marginBottom: 4 }}
         onClick={onEditPosition}>
         Edit position…

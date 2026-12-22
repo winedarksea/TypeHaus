@@ -18,11 +18,12 @@ from typehaus.model import (
     inch,
 )
 
-#: A garage floor and its frost wall take road salt off the car: ACI 318-19 Table 19.3.2.1
-#: F3/C2 (5,000 psi, w/cm 0.40, 6% air).
-_SALTED_MIX = ConcreteSpec(fc_psi=5000.0, w_cm_max=0.40, air_content_pct=6.0,
-                           air_tolerance_pct=1.5, exposure_f="F3", exposure_s="S0",
-                           exposure_w="W1", exposure_c="C2")
+#: One order for a garage floor and frost wall (road salt off the car) and every other
+#: exterior pour: ACI 318-19 Table 19.3.2.1 F3/C2 (5,000 psi, w/cm 0.40, 6% air, Cl- 0.15%).
+SALTED_EXTERIOR_MIX = ConcreteSpec(
+    fc_psi=5000.0, w_cm_max=0.40, air_content_pct=6.0, air_tolerance_pct=1.5,
+    exposure_f="F3", exposure_s="S0", exposure_w="W1", exposure_c="C2",
+    chloride_ion_max_pct=0.15)
 
 # R302.6: the garage face of the dwelling wall. The board screws through the house's taped
 # sheathing into its studs, slab to roof deck; drawn as a wall so the garage room closes on it.
@@ -62,7 +63,7 @@ GARAGE_SLAB_4_STONE4 = Assembly(
     tag="GARAGE_SLAB_4_STONE4",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
-              function=LayerFunction.STRUCTURE, concrete=_SALTED_MIX),
+              function=LayerFunction.STRUCTURE, concrete=SALTED_EXTERIOR_MIX),
         Layer(name="capillary-break", material_ref="capillary-break-stone", thickness=inch(4.0),
               function=LayerFunction.SHEATHING),
     ),
@@ -74,7 +75,7 @@ GARAGE_FROST_WALL_8 = Assembly(
     tag="GARAGE_FROST_WALL_8",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(8.0),
-              function=LayerFunction.STRUCTURE, concrete=_SALTED_MIX),
+              function=LayerFunction.STRUCTURE, concrete=SALTED_EXTERIOR_MIX),
     ),
     interfaces=(CONCRETE_BEARING,),
     source="IRC R403.1 / R404.1 plain 8 in. frost wall to 42 in. (Minn. R. 1303.1600), "

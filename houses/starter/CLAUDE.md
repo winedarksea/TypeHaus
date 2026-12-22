@@ -80,7 +80,7 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
 - **Radon:** the riser climbs from the north-wall sump lid diagonally through I-joist webs, then up
   W-131/W-255. Its fan sits in the vented attic, outside the envelope.
 - **Ducts:** the furnace supply and the 4" ERV feed rise to the primary in one corner chase,
-  `SF-M-PRI-CHASE`. The other upper rooms take wall stacks.
+  `SF-M-PRI-CHASE`, between D-108 and the fridge. The other upper rooms take wall stacks.
 - **ERV:** fresh air runs through a 6-port manifold to home-run radials for the bedrooms, study and
   flex. It extracts from the three baths, the laundry and a kitchen pickup; no bath has its own fan.
 - **Furnace vent:** both 2" PVC pipes rise off the cabinet top, run west under the ceiling and
@@ -91,6 +91,14 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
   is a ventless heat pump (`APPL-DRYER-HP`): no duct, cap or makeup path.
 - **Open UNKNOWNs a template keeps:** no Manual J/D per-register `design_cfm`, schematic lineset
   ports, and the primary's transfer grilles (UNKNOWN is attention, not a red).
+
+## The kitchen
+
+`plan/kitchen.py` (placements) and `plan/kitchen_types.py` (types, products): a U of IKEA SEKTION
+complete sets with laminate tops, a 16 ga drop-in sink and no island (decision 181,
+`notes/starter_basis.md` §20). A cabinet set omits its rail, legs, toe kick and pulls, so
+`_parts` adds them. The range hood goes straight out W-103K's x=358-374 bay; WIN-108 and that
+cap must stay 3' apart. The dead corners stay empty; `KIT-FILLER-*` carry the tops there.
 
 ## The garage is a storey beside main
 

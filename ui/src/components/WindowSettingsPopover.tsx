@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { PatchOp } from "../engine/EngineClient";
 import type { Opening, Vec2, WindowOperation, WindowTypeSpec } from "../model/types";
+import { OpeningHandButtons } from "./OpeningHandButtons";
 
 // Trade names for the operation vocabulary (mirrors DOOR_OPERATION_LABELS): the raw enum
 // values read as jargon in a picker, and "fixed" in particular is the one a client must not
@@ -16,8 +17,7 @@ export const WINDOW_OPERATION_LABELS: Record<WindowOperation, string> = {
 
 // Settings popover for a clicked window — mirrors DoorSettingsPopover. Type edits apply
 // immediately as a single-field PatchOp; position/sill-height defer to the FtInKeypad flow
-// since they need numeric ft-in entry. Windows have no hinge/swing, so those toggles are
-// absent; a Delete action is offered in their place.
+// since they need numeric ft-in entry. The hinge button is the door's own; a window adds Delete.
 export function WindowSettingsPopover({
   opening, screen, windowTypes, applyOps, onEditPosition, onEditSillHeight, onDelete, toast, onClose,
 }: {
@@ -70,6 +70,8 @@ export function WindowSettingsPopover({
           ))}
         </select>
       </label>
+      <OpeningHandButtons opening={opening} operation={currentType?.operation} disabled={busy}
+        update={(fields, label) => void update(fields, label)} />
       <button className="btn" style={{ display: "block", width: "100%", marginBottom: 4 }}
         onClick={onEditPosition}>
         Edit position…

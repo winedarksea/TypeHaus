@@ -47,8 +47,8 @@ its lower foot of glass stands behind the washer and dryer, whose receptacles si
 **The north elevation** shares one glass centre per storey. Main: 64", set by
 the 36" counter and 4" splash under WIN-108 (sill 40"), so WIN-104 sits at 40" too (R310: <= 44").
 Upper: 60", WIN-204 at 36" and WIN-210 at 42". WIN-204 stacks on WIN-104 at x = 8'-8" (decision
-180: 32" in from 6'-0", same stud module), so the main pair (8'-8" and WIN-108's 27'-2") mirrors
-about the 18'-0" centre to within 2". WIN-210 alone sits off the grid, 64" west of WIN-108, to keep
+180: 32" in from 6'-0", same stud module), but WIN-108 stands at 25'-10", 18" short of its mirror about the 18'-0" centre: one stud
+module west, so the range hood's cap clears it by 3' (section 20). WIN-210 sits off the grid to keep
 its sash over the towel niche. W-103K starts at N-N0 (x = 31'-2") so its studs run on W-203K's grid. Baths 1 and 2 have no
 window: their only outside wall is the shower's or tub's, and the ERV extracts from both (R303.3 Exc.).
 Every bedroom and the flex room has an
@@ -269,8 +269,8 @@ reads the 10 ft row (x1.00), so its demand is higher, and every line still passe
 - Hood **BKSH130**: maker range 250/300 cfm (p0_reads §10, taken at 300). 240 < 414, so **no makeup
   is required**. The threshold hood is 414/0.8 = 517 cfm. The ERV is balanced, and bath extract
   rides the ERV, so it adds nothing.
-- The hood discharges straight back through W-102 (rear 3 1/4 x 10 outlet, 14" of duct to the
-  cap at 63.5"). The dryer takes no duct, cap or makeup path (M1502.1 exempts a ventless one).
+- The hood discharges straight back through W-103K (rear 3 1/4 x 10 outlet, 18" of duct to the
+  cap at 56.5"). The dryer takes no duct, cap or makeup path (M1502.1 exempts a ventless one).
 
 ## 9. Ducts, returns and exhaust terminations
 <!-- air lane -->
@@ -283,15 +283,14 @@ reads the 10 ft row (x1.00), so its demand is higher, and every line still passe
   are nailed to the deck. `advisory.plate_remnant` asks 3/4" of top plate on one side, a house
   practice; Bath 2's 3" extract in W-143 (2x4) leaves 1/4" and stays an open advisory.
 - **Primary riser (chase):** no stacked wall lines up from the basement to the primary. So it
-  takes one 2x2-framed corner chase, `SF-M-PRI-CHASE`, beside the fridge on W-102 (x 33'-6" to
-  35'-5", y 20'-4" to 21'-5"). It carries the 6" furnace supply and the 4" ERV feed, through
+  takes one 2x2-framed corner chase, `SF-M-PRI-CHASE`, between D-108 and the fridge on W-102 (x 33'-6" to
+  35'-5", y 17'-5" to 18'-5"). It carries the 6" furnace supply and the 4" ERV feed, through
   `FO-M-PRI-CHASE`, which is fireblocked at FS-MAIN. They turn south in FS-UPPER's 400-416
   (supply) and 416-432 (ERV) bays, under the WIC, to floor registers in the 12" strip between
   BM-FLUSH (y=13') and W-253 (y=14'), so there is no hole in the upper deck. Both lie long side
   along x: the 4 x 10 at (408, 161 3/4); the ERV a 4 x 4 on a 4" round boot at (420, 161 3/4),
-  since a 10" boot in the 416-432 bay would cross joist 416. The supply develops 2.78x its
-  straight line (north to the chase, back south over the beam): the house's
-  `max_run_developed_over_straight` is 2.8 for it.
+  since a 10" boot in the 416-432 bay would cross joist 416. The supply runs north to the
+  chase and back south over the beam: 361" for a 154" straight line, 2.34x, under the default 2.5.
 - **Returns:** the living room has a 12 x 14 drop (450 cfm) and a 14 x 8 connector into the head
   of a 16 x 8 trunk on x=11'-4". That trunk takes the CHS/study wall-stack collars on its top
   face, then runs east and north into `EQ-B-RET-BOX`. Child N (70) and the flex room (80) share a
@@ -338,7 +337,7 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   (`mep.drain_slope_margin`).
 - **Arms.** WC arms are 3", the tub and shower arms 2" (the tub must be 2" for
   `mep.pipe_sizing`), lavs 1 1/2". Every arm is well inside Table 1002.2's lengths.
-- **Kitchen sink.** It drops through the cabinet floor 9" from its drain point, so the
+- **Kitchen sink.** It drops through the cabinet floor at (252, 253), 11" from its drain point, so the
   drain reaches within the 12" `fixture_drain_reach` allows. Its vent leaves the tee at 45°
   into W-131.
 - **Baths 1 and 2 (decision 180).** The HAVBÄCK's RÄNNILEN trap sits under the bowl at
@@ -446,6 +445,7 @@ circuits: two 20 A small-appliance (kitchen + dining, fridge on SA-1 by 210.52(B
 | Circuit | Load | Breaker / wire | Basis |
 |---|---|---|---|
 | CKT-RANGE | 30" electric range, ~12 kW nameplate (assumed) | 40 A 2P, 14-50R | 210.19(A)(3) |
+| CKT-DW | dishwasher, 1,200 VA (assumed) | 20 A 1P AFCI/GFCI, 5-20R | 210.52(B)(2), 210.8(D) |
 | CKT-DRYER | 5,000 VA (220.54 minimum) | 30 A 2P, 14-30R | 220.54 |
 | CKT-WH | Rheem PROPH65, 4,500 W elements, max 21 A | 30 A 2P, 10 AWG Cu, 10 AWG EGC | 422.13: 21 x 1.25 = 26.3 A |
 | CKT-EV | garage 6-20R, a 16 A cord-and-plug charger, 3,840 VA | 20 A 2P GFCI, 12 AWG Cu | 625.40, 625.41: 16 x 1.25 = 20 A; 625.54 |
@@ -475,8 +475,9 @@ engine's mechanical figure, overriding UTILITY's 500 lx workshop default in `pre
 | RM-Kitchen | 16 x 6" wafer (1,500) + 36" bar pendant (1,800) | 25,800 | 36.85 m² (397 sf) | 336 |
 | RM-Study | 4 x 6" wafer (1,500) | 6,000 | 6.76 m² (73 sf) | 426 |
 
-Kitchen: three columns at x 279 / 337 3/4 / 396 1/2" by six rows at 50" (y 31..281), half a
-pitch off each wall; the pendant replaces the can over the table, and none stands over the
+Kitchen: three columns at x 279 / 337 3/4 / 396 1/2" by six rows at 50" (y 31..278 1/2), half a
+pitch off each wall, the north row 12" clear of the uppers; five under-cabinet bars (6 W/ft, 500 lm/ft)
+on their own switch at D-108 bring it to 420 lx; the pendant replaces the can over the table, and none stands over the
 fridge. Study: a 2 x 2 on its quarter points. Every other room: one 6" wafer at its centre
 (the WIC's is on its centreline, clear of both rods' storage, NEC 410.16, switched from the
 bedroom at D-208's latch); baths take the wet-listed 4" can, plus a Hinkley Karlie bar over
@@ -484,11 +485,11 @@ each mirror (2-light in Baths 1/2, 3-light in Bath 3, 9 W A19 each, on the can's
 180). Basement shop
 lights sit in the bays clear of every duct within 24" below the deck
 (`advisory.luminaire_placement`), one beside the furnace for the water heater. Connected
-lighting load 1,091 VA on CKT-LIGHTS (15 A, 1,800 VA; x 1.25 = 1,364).
+lighting load 1,091 + 77 VA under the cabinets on CKT-LIGHTS (15 A, 1,800 VA; x 1.25 = 1,460).
 
-**Panel spaces.** 15 one-pole (lights, three receptacle, two SA, laundry, basement, outdoor,
+**Panel spaces.** 16 one-pole (lights, three receptacle, two SA, dishwasher, laundry, basement, outdoor,
 garage, alarms, radon, bath, furnace, ERV) + 6 two-pole (range, dryer, EV, HP, HPWH, SPD) =
-27 of the 54-space ED-T-PANEL; `electrical.panel_spaces` agrees.
+28 of the 54-space ED-T-PANEL; `electrical.panel_spaces` agrees.
 
 ## 13. Acoustics
 <!-- structure lane -->
@@ -619,8 +620,7 @@ rated label is authored.
   under the slab waits on the official's approval (R506.2.1, UNKNOWN).
 - **Light.** Six 4' shop lights, 26,400 lm: 270 lx over 505 sf (target 200), clear of the open
   door panels.
-- **Hood duct.** Offsets 12" on two 45s to leave through W-103E's second stud bay, no stud cut,
-  boxed by SF-M-HOOD-DUCT over the counter.
+- **Hood duct.** On the north wall since decision 181 (section 20).
 
 
 ## 18. Basement escape well (decision 172, 2026-12-20)
@@ -694,3 +694,38 @@ front (side views), flue 1 7/8" in from the right side, intake C = 10 1/2" to it
 - **Clearances.** West under the ceiling board (93") the pipes run 4 3/8" apart in y, over the
   return ducts (top 88"); they rise into FS-MAIN's 96-112 bay and
   bore the rim band at z 99.6, inside its middle third.
+
+## 20. Kitchen (decision 181, 2026-12-22)
+Files: `plan/kitchen.py` (placements), `plan/kitchen_types.py` (types, products). Inches; finish
+faces west 249 3/8, north 305.99, east 425.99, stair wall 200 3/8.
+
+- **Layout.** A U round an open floor, no island: 72 x 36 table, D-108 and the stair keep the
+  centre. No corner carousels: both corners are empty under a top on cleats.
+
+  | Wall | Run | Sum |
+  |---|---|---|
+  | West, y | panel 1.5, DW 24, sink 36, waste 15, filler 3.5 | 200.375 + 80 = 280.375 |
+  | North, x | filler 4.875 from 274.125, drawers 36 + 36, range 30, trays 15, filler 4.875 | 400.875 |
+  | East, y | filler 4.875 down from 280.375, landing 18, fridge bay 36.25, chase 12.25 | 209 |
+
+  The fillers hold the crossing doors and pulls clear: the west fronts stand at 274 1/8 with their
+  doors, the first north drawer opens at 279.
+- **Tops.** 24" + 1 5/8" = 25 5/8" deep, 1 1/2" square-edge laminate: 101 5/8" (north, wall to
+  range), 80" (sink), 45" (range to east wall), 22 7/8" (landing). One 12' x 5' sheet covers them. The
+  sink's rim covers its cut edge. Seal cuts; put a foil or steel guard over the dishwasher.
+- **Uppers.** 40" frames at 54": top 94" under a 96 1/2" ceiling, 18" over the counter. Their
+  rail screws to the studs; the lone 18" one on W-102 crosses one stud, so it takes a 2x6 (`BK-Kit-E-1`).
+- **Hood and window.** Hood bottom 59" - counter 36" = 23" (sheet: 18" min electric, 24" max). Rear duct on x=366,
+  in W-103K's 358-374 bay (14 1/2" clear for 10" + 2 x 1 1/8" wrap). Cap (366) to WIN-108's RO: at
+  its old place (312.5-339.5) 21" to the cap's edge, under 3 ft; one module west (296.5-323.5) it is
+  42.5" off the duct's centre and 37.5" off its edge. Bracing: panels 50.5" and 50.5" replace 34.5" and
+  66.5", each over R602.10.5's 48", same 101" total.
+- **Counter receptacles (210.52(C)).** Every point within 24": W-131 at y 212 and 275, W-103K at x 266,
+  288 and 328.5, W-103E at 403.5, W-102 at y 281 (22.5 + 25 = 47.5" round the corner).
+- **Pantry.** Two 18 x 15 x 80" cabinets (food, brooms) on W-102 south of D-108, y 113-149. The
+  stair wall's dining side was tried first: 15 1/2" of cabinet leaves about 27" behind the
+  chairs and narrows O-104, so it is not there.
+- **AL-Main** is 17.5 ft from the range: buy a photoelectric head (R314.3.3 wants 20 ft of an
+  ionization one). The hall is too small to move it further.
+- **Open:** the sink's cutout comes from its template; the refrigerator, under-cabinet bar and tile
+  are classes, not picks; the microwave sits on the north-east counter.

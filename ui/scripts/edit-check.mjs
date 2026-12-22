@@ -147,6 +147,47 @@ try {
     await waitFor(session, `const o = ${S}.model.canvas_objects.find((c) => c.tag === ${JSON.stringify(chair)}); return Math.abs(o.position_m[1] - ${target[1]}) < 0.02;`, 30_000, "redo");
   });
 
+  // One hinge control for doors and windows, from the popover, the Inspector and F. The
+  // popover flips twice: a stale copy of the opening would write the same word again.
+  for (const tag of ["D-101", "WIN-105"]) {
+    await scenario(`${tag}: hinge flips from the popover, the inspector and F`, async () => {
+      const read = () => evaluate(session, `const s = ${S};
+        const o = s.model.openings.find((c) => c.tag === ${JSON.stringify(tag)});
+        const w = s.model.walls.find((c) => c.tag === o.host);
+        const [a, b] = w.axis, t = o.center_along_m / Math.hypot(b[0] - a[0], b[1] - a[1]);
+        return { uid: o.uid, storey: w.storey, hinge: o.hand.hinge, opposite: o.hand.hinge_opposite,
+                 flip: o.flip_hinge, at: [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])] };`);
+      const source = () => {
+        const text = readFileSync(join(house, "plan", "storeys", "main.py"), "utf8");
+        return text.slice(text.indexOf(`tag="${tag}"`)).split(/\n    (?=[A-Z]\w+\()/)[0];
+      };
+      const first = await read();
+      await evaluate(session, `const s = ${S}; s.setActiveStorey("${first.storey}"); s.setTool("select"); return 1;`);
+      const button = (scope) => evaluate(session, `const b = document.querySelector(${JSON.stringify(scope)} + ' [data-testid="flip-hinge"]');
+        if (!b) return null; b.click(); return b.textContent;`);
+      await click(session, await toScreen(first.at));
+      await waitFor(session, `return !!document.querySelector('.popover [data-testid="flip-hinge"]')`, 5000, "popover hinge button");
+      const ways = [["popover", 2, () => button(".popover")],
+        ["inspector", 1, () => button(".inspector")], ["F", 1, () => key(session, "f")]];
+      for (const [way, times, press] of ways) {
+        if (way === "inspector") {
+          await evaluate(session, `[...document.querySelectorAll(".popover button")].find((b) => b.textContent === "Done").click(); return 1;`);
+        }
+        for (let i = 0; i < times; i++) {
+          const before = await read();
+          await press();
+          await waitFor(session, `return ${S}.model.openings.find((o) => o.tag === ${JSON.stringify(tag)}).hand.hinge === ${JSON.stringify(before.opposite)}`, 30_000, `${way} flip ${i + 1}`);
+          await settled();
+          assert((await read()).flip !== before.flip, `${way}: the canvas mark did not move`);
+          assert(source().includes(`hinge="${before.opposite}"`), `${way}: source reads ${source()}`);
+          if (way === "popover" && i === 0) writeFileSync(join(SHOTS, `hinge-${tag}.png`), await captureScreenshot(session));
+        }
+      }
+      assert((await read()).hinge === first.hinge, "an even number of flips did not return to the start");
+    });
+  }
+  await evaluate(session, `const s = ${S}; s.select("canvas_object", s.model.canvas_objects.find((o) => o.tag === ${JSON.stringify(chair)}).uid); return 1;`);
+
   await scenario("external edit mid-commit shows a conflict and pauses the queue", async () => {
     await settled();
     const start = await shown(chair);

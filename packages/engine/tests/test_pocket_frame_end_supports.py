@@ -114,7 +114,7 @@ def _frame_plan(*, supports=True, bad=None, width=78):
         tag="D",
         host="W0",
         type_ref="DT",
-        flip_hinge=True,
+        hinge="west",
         position=from_node("N0", inch(41.25 if bad == "station" else 40.25)),
         frame_end_supports=(
             OpeningFrameEndSupports(start_wall_ref=reference, end_wall_ref="W1")
@@ -176,7 +176,7 @@ def test_support_references_follow_renames_but_deletions_remain_detectable():
 def test_catlin_pantry_geometry_and_corner_members(catlin_plan, catlin_model_ro):
     door = catlin_plan.by_tag("D-M-PANTRY")
     opening = next(op for op in catlin_model_ro.openings if op.tag == door.tag)
-    assert door.uid == "MSJJGJTJ42" and door.flip_hinge
+    assert door.uid == "MSJJGJTJ42" and opening.flip_hinge
     assert door.type_ref == "DT-POCKET-INT-36" and opening.pocket_sign == -1
     assert tuple(value / inch(1).meters + 216 for value in framed_extent(opening)) == pytest.approx(
         (218.75, 293.25)

@@ -375,11 +375,15 @@ def duplicate_canvas_object(plan: PlanModel, storey: str, *, tag: str,
                 op.fields["position"] = RawExpr(
                     f'from_node("{wall.start_node}", {m(station).to_source()})')
                 return MutationResult(ops=[op])
-            return place_opening(plan, storey, host=wall.tag, type_ref=opening.type_ref,
-                                 along=station, is_door=isinstance(opening, Door),
-                                 sill=(opening.sill_height.meters
-                                       if opening.sill_height is not None else None),
-                                 tag=_copy_tag(plan, tag))
+            result = place_opening(plan, storey, host=wall.tag, type_ref=opening.type_ref,
+                                   along=station, is_door=isinstance(opening, Door),
+                                   sill=(opening.sill_height.meters
+                                         if opening.sill_height is not None else None),
+                                   tag=_copy_tag(plan, tag))
+            for field in ("hinge", "swing"):
+                if (word := getattr(opening, field, None)) is not None:
+                    result.ops[0].fields[field] = word
+            return result
         except MacroError as exc:
             if "does not fit" not in str(exc) and "conflicts" not in str(exc):
                 raise

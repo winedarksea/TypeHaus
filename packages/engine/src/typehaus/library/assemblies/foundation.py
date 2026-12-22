@@ -7,11 +7,24 @@ from typehaus.library.assemblies._layers import (
 )
 from typehaus.model import (
     Assembly,
+    ConcreteSpec,
     ControlLayer,
     Layer,
     LayerFunction,
     inch,
 )
+
+# Minn. R. 1309.0402 (Table R402.2), severe weathering. The wall's top stands out of the
+# ground: 3,000 psi with 5-7% air (fn. d). The slab needs 2,500; 3,000 is one strength to
+# order, with no air under a troweled finish. No ACI exposure class is claimed: F1 asks 3,500.
+_BASEMENT_WALL_MIX = ConcreteSpec(
+    fc_psi=3000.0, air_content_pct=6.0, air_tolerance_pct=1.0,
+    source="Minn. R. 1309.0402 Table R402.2, walls exposed to the weather, severe: 3,000 psi, "
+           "5-7% total air (fn. d)")
+_BASEMENT_SLAB_MIX = ConcreteSpec(
+    fc_psi=3000.0,
+    source="Minn. R. 1309.0402 Table R402.2, basement slab: 2,500 psi minimum, 3,000 ordered; "
+           "no entrained air (troweled finish)")
 
 # --- cast concrete foundation walls ----------------------------------------------
 #
@@ -133,7 +146,7 @@ FOUNDATION_WALL_8_WP_DIMPLE_POLYISO = Assembly(
         Layer(name="polyiso", material_ref="polyiso-tsx-8500", thickness=inch(2.5),
               function=LayerFunction.INSULATION, control={ControlLayer.THERMAL}),
         Layer(name="concrete", material_ref="concrete", thickness=inch(8.0),
-              function=LayerFunction.STRUCTURE),
+              function=LayerFunction.STRUCTURE, concrete=_BASEMENT_WALL_MIX),
         Layer(name="waterproofing", material_ref="waterproofing-spray", thickness=inch(0.04),
               function=LayerFunction.MEMBRANE,
               control={ControlLayer.AIR, ControlLayer.WATER}),
@@ -169,7 +182,7 @@ SLAB_4_XPS2_POLY10_STONE4 = Assembly(
     tag="SLAB_4_XPS2_POLY10_STONE4",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
-              function=LayerFunction.STRUCTURE),
+              function=LayerFunction.STRUCTURE, concrete=_BASEMENT_SLAB_MIX),
         Layer(name="vapour-retarder", material_ref="polyethylene", thickness=inch(0.01),
               function=LayerFunction.MEMBRANE, control={ControlLayer.VAPOR}),
         Layer(name="xps", material_ref="xps", thickness=inch(2.0),
@@ -182,12 +195,30 @@ SLAB_4_XPS2_POLY10_STONE4 = Assembly(
            "(Minn. R. 1322 Table R402.1.2 note); R506.2.2 4 in. base course",
 )
 
-# A plain strip footing with a capillary-break coating on its top, under the wall pour.
+# Minn. R. 1309.0402 (Table R402.2) asks 5,000 psi of a footing at every weathering level;
+# fn. g's 2,500 psi needs an approved admixture. Below frost, so no entrained air.
+_FOOTING_MIX = ConcreteSpec(
+    fc_psi=5000.0, exposure_f="F0", exposure_s="S0", exposure_w="W1", exposure_c="C1",
+    chloride_ion_max_pct=0.30,
+    source="Minn. R. 1309.0402 Table R402.2 footings row, 5,000 psi; ACI 318-19 Table "
+           "19.3.2.1 F0/S0/W1/C1; no air, fiber or SCM asked for")
+
+# A plain strip footing; the depth is the Footing's own.
+FOOTING_STRIP = Assembly(
+    tag="FOOTING_STRIP",
+    layers=(
+        Layer(name="concrete", material_ref="concrete", thickness=inch(8.0),
+              function=LayerFunction.STRUCTURE, concrete=_FOOTING_MIX),
+    ),
+    source="plain concrete strip footing (IRC R403.1)",
+)
+
+# The same strip with a capillary-break coating on its top, under the wall pour.
 FOOTING_CAPILLARY_COAT = Assembly(
     tag="FOOTING_CAPILLARY_COAT",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(8.0),
-              function=LayerFunction.STRUCTURE),
+              function=LayerFunction.STRUCTURE, concrete=_FOOTING_MIX),
         Layer(name="capillary-break", material_ref="footing-capillary-coating",
               thickness=inch(0.0625), function=LayerFunction.MEMBRANE,
               control={ControlLayer.WATER}),

@@ -26,7 +26,7 @@ from typehaus.library.transitions import GENERIC_TRANSITIONS
 
 from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts_erv, electrical,
                   electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
-                  furnace_vent, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
+                  furnace_vent, kitchen, kitchen_types, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
 from plan import earthwork, window_wells
 from plan.storeys import basement, garage, garage_foundation, main, upper
@@ -45,7 +45,7 @@ _WINDOW_TYPES = tuple(
 
 _library = Library(
     materials=(*siding_selection.with_selected_siding(assemblies.MATERIALS),
-               *mep_types.VANITY_MATERIALS),
+               *mep_types.VANITY_MATERIALS, *kitchen_types.KITCHEN_MATERIALS),
     assemblies=(*assemblies.ASSEMBLIES, mep_types.HP_PAD, mep_types.HP_STAND,
                 *exterior.ASSEMBLIES, *GARAGE_ASSEMBLIES),
     construction_rules=tuple(assemblies.CONSTRUCTION_RULES),
@@ -59,14 +59,15 @@ _library = Library(
                 DT_EXT_OVERHEAD108),
     window_types=_WINDOW_TYPES,
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES,
-                             *lighting_types.LUMINAIRE_TYPES, *lighting_types.DEVICE_TYPES,
+                             *lighting_types.LUMINAIRE_TYPES, *lighting_types.DEVICE_TYPES, *kitchen_types.KITCHEN_DEVICE_TYPES,
                              *grounding_types.GROUNDING_DEVICE_TYPES),
-    furniture_types=(*STARTER_FURNITURE_TYPES, *lighting_types.MIRROR_TYPES),
+    furniture_types=(*STARTER_FURNITURE_TYPES, *lighting_types.MIRROR_TYPES,
+                     *kitchen_types.KITCHEN_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
               *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
               *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS,
               *siding_selection.SIDING_PRODUCTS, *mep_types.VANITY_PRODUCTS,
-              *lighting_types.LIGHTING_PRODUCTS),
+              *lighting_types.LIGHTING_PRODUCTS, *kitchen_types.KITCHEN_PRODUCTS),
     fixture_types=mep_types.FIXTURE_TYPES,
     appliance_types=mep_types.APPLIANCE_TYPES,
     equipment_types=mep_types.EQUIPMENT_TYPES,
@@ -135,7 +136,7 @@ PLAN = (
         "main",
         [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *main.FLOOR,
          *main.FLOOR_OPENINGS, *main.BEAMS, *main.STAIRS, *main.RAILINGS,
-         *main.ALARMS, *placeables.MAIN_PLACEABLES, *exterior.SLABS, *exterior.STAIRS,
+         *main.ALARMS, *placeables.MAIN_PLACEABLES, *kitchen.KITCHEN, *exterior.SLABS, *exterior.STAIRS,
          *_on(PLUMBING_ON, mep.DECK_HOLES_MAIN, plumbing.DRAINS_MAIN, plumbing.VENTS_MAIN,
               plumbing.CLEANOUTS_MAIN, mep.LAUNDRY_MAIN, mep.CLEANOUTS_LAUNDRY, mep.VENT_LAUNDRY,
               supply.HOSE_BIBS_MAIN, supply.HOSE_BIB_SEALS_MAIN, supply.HOSE_BIB_BACKING_MAIN),

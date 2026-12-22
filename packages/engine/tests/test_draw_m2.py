@@ -145,15 +145,20 @@ def test_every_hinged_door_hangs_on_the_same_jamb_in_the_model_and_the_drawing()
 def test_floorplan_door_symbol_reflects_both_handing_flips(model):
     flipped = copy.deepcopy(model)
     door = flipped.plan.by_tag("D-101")
-    replacement = door.model_copy(update={"flip_hinge": True, "flip_swing": True})
+    hand = next(o for o in model.openings if o.tag == door.tag).hand
+    replacement = door.model_copy(update={"hinge": hand.hinge_opposite, "swing": hand.swing_opposite})
     flipped.plan = flipped.plan.with_elements(
         "main", [replacement if item.tag == door.tag else item
                  for item in flipped.plan.storey_elements("main")],
     )
+    flipped, _findings = resolve(flipped.plan)
     symbols = [node for node in build_floorplan(flipped, "main").nodes if isinstance(node, Symbol)]
     (door_symbol,) = [node for node in symbols
                       if node.name == "door-swing" and node.uid == door.uid]
-    assert door_symbol.params["swing_sign"] == -1
+    (before,) = [node for node in build_floorplan(model, "main").nodes
+                 if isinstance(node, Symbol) and node.uid == door.uid]
+    assert door_symbol.params["swing_sign"] == -before.params["swing_sign"]
+    assert door_symbol.params["closed_leaf_sign"] == -before.params["closed_leaf_sign"]
 
 
 def test_dxf_round_trips_with_layers_and_units(scene: Scene, tmp_path: Path):

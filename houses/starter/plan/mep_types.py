@@ -11,7 +11,6 @@ from typehaus import (
                       Product,
                       ProductPart,
                       Assembly,
-                      ConcreteSpec,
                       EquipmentType,
                       Layer,
                       PortCertainty,
@@ -26,7 +25,8 @@ from typehaus import (
                       ft,
                       inch,
 )
-from typehaus.library import STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES
+from plan import kitchen_types
+from typehaus.library import SALTED_EXTERIOR_MIX, STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES
 from typehaus.library.placeables import (
                       BAGGANAS_PULL_BLACK,
                       FAUCET_CHROME,
@@ -52,7 +52,7 @@ _CURTAIN = {
     "FX-SHOWER-60X32": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57)),
 }
 # The sink and dishwasher are the kitchen's hot outlets (2012 IECC R403.4.2 item 3).
-_KITCHEN = {"FX-KITCHEN-SINK-33", "APPL-DISHWASHER"}
+_KITCHEN = {"APPL-DISHWASHER", kitchen_types.KITCHEN_SINK.tag}
 # All three tops are drilled 8 in. widespread: a placeholder row so the BOM carries a
 # faucet. Brand and model are unselected.
 FAUCET_8WS = Product(
@@ -96,7 +96,8 @@ VANITY_MATERIALS = (FAUCET_CHROME,)
 FIXTURE_TYPES = tuple(
     t.model_copy(update={"shower_enclosure": _CURTAIN[t.tag]}) if t.tag in _CURTAIN
     else t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
-    for t in (*STARTER_FIXTURE_TYPES, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY))
+    for t in (*STARTER_FIXTURE_TYPES, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY,
+              *kitchen_types.KITCHEN_FIXTURE_TYPES))
 
 # Broan Sahale BKSH130 (notes/starter_basis.md §8): HVI 250 cfm high / 150 normal on 7 in.
 # round at 1.5 / 5.0 sones; 250 is under Table 501.4.1's 517 cfm makeup threshold.
@@ -129,7 +130,8 @@ HEAT_PUMP_DRYER = ApplianceType(
 )
 
 APPLIANCE_TYPES = (*(t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
-                     for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130, HEAT_PUMP_DRYER)
+                     for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130, HEAT_PUMP_DRYER,
+                   *kitchen_types.KITCHEN_APPLIANCE_TYPES)
 
 # R403.5.2 at 2,758 sf and 4 bedrooms: 0.02 x 2,758 + 15 x 5 = 130.2 cfm (notes §7). The
 # B130E65RT gives 119 at 0.4 in., so the next size: the B160E75RT, 133 cfm at 0.4 in.
@@ -357,20 +359,18 @@ RETURN_AND_ERV_TYPES = (
 REGISTER_TYPES = (PANASONIC_FV_0511VQ1, *AIR_TERMINAL_TYPES, *RETURN_AND_ERV_TYPES)
 
 # The outdoor unit's pad: 4" unreinforced exterior concrete on 4" of stone, 2" proud of
-# grade. ACI 318 exposure F2 (wet, freeze-thaw, no deicer), S0, W1, C0 (no steel): 4,500 psi,
-# w/cm 0.45, 6% air; above IRC Table R402.2's 3,500 psi for severe weathering.
+# grade. Poured from the one exterior mix (SALTED_EXTERIOR_MIX: F3/S0/W1/C2, 5,000 psi) so it
+# is no separate order; F2 (wet, freeze-thaw, no deicer) would do with 4,500.
 HP_PAD = Assembly(
     tag="HP_PAD_ON_GRADE",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
               function=LayerFunction.STRUCTURE,
-              concrete=ConcreteSpec(fc_psi=4500.0, w_cm_max=0.45, air_content_pct=6.0,
-                                    air_tolerance_pct=1.5, exposure_f="F2", exposure_s="S0",
-                                    exposure_w="W1", exposure_c="C0")),
+              concrete=SALTED_EXTERIOR_MIX),
         Layer(name="capillary-break", material_ref="capillary-break-stone", thickness=inch(4.0),
               function=LayerFunction.SHEATHING),
     ),
-    source="Starter heat-pump pad: ACI 318 F2/S0/W1/C0, 4,500 psi; no reinforcement.")
+    source="Starter heat-pump pad: the stoop and walk mix, F3/S0/W1/C2, 5,000 psi; no reinforcement.")
 
 # The outdoor unit's 18 in. ground stand: four 2 in. legs on the pad, one under each corner
 # (DiversiTech QSTD3000-class adjustable stand, 500 lb; snow and defrost-drain clearance).

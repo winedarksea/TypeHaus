@@ -161,9 +161,10 @@ def _shape(run, boundaries: list, members: list) -> str | None:
     if not touching or axis is None:
         return None
     zone = union_all(touching)
-    coords = list(run.exterior.coords)
+    # Carcasses chained across a filler gap stay separate polygons.
+    rings = [list(part.exterior.coords) for part in getattr(run, "geoms", [run])]
     end_contact = False
-    for a, b in zip(coords, coords[1:], strict=False):
+    for a, b in ((a, b) for ring in rings for a, b in zip(ring, ring[1:], strict=False)):
         dx, dy = b[0] - a[0], b[1] - a[1]
         edge = math.hypot(dx, dy)
         if edge < _MIN_CONTACT_M or zone.intersection(LineString([a, b])).length < _MIN_CONTACT_M:

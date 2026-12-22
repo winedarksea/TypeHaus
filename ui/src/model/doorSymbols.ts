@@ -287,6 +287,7 @@ export function windowStrokeGlyph(input: WindowGlyphInput): DoorSymbolStroke[] {
   const projection = widthPx * WINDOW_SASH_PROJECTION_FRACTION;
   const trackOffset = widthPx * WINDOW_TRACK_OFFSET_FRACTION;
   switch (operation) {
+    case "tilt_turn": // side-hung to turn, as a casement; the caller's sign draws it inward
     case "casement":
       // Side-hinged: one tick from the hinge jamb out to where the free stile ends up.
       // Hinged at `parkJambSign`, so it mirrors with the same handing a door hinge uses.

@@ -26,6 +26,9 @@ from typehaus.model.refs import (
 from typehaus.model.registry import register_constructor, register_element
 from typehaus.quantities import Length, Point2D
 
+#: A side of a wall or an opening, in the plan (project-north) frame.
+PlanSide = Literal["north", "south", "east", "west"]
+
 
 @register_element
 class Node(Element):
@@ -134,8 +137,11 @@ class Door(Element):
     frame_end_supports: OpeningFrameEndSupports | None = None
     sill_height: Length | None = None  # authored rough-opening elevation, not product height
     arch: Arch | None = None
-    flip_hinge: bool = False
-    flip_swing: bool = False
+    # The jamb the leaf hangs on (a pocket leaf: parks toward) and the side of the wall it
+    # works toward, as plan sides (project north). None is the default side
+    # (``resolve/opening_hand``).
+    hinge: PlanSide | None = None
+    swing: PlanSide | None = None
     # A positive stop limits a real leaf; default preserves the ordinary quarter sweep.
     maximum_opening_degrees: float = Field(default=90.0, gt=0, le=180, allow_inf_nan=False)
     # This one opening's framing, kept while a derived RO waits on confirmation
@@ -190,9 +196,9 @@ class Window(Element):
     header_jacks: int | None = Field(default=None, ge=1)
     # The published header-table row that sizes ``header_spec``; see ``Door.published_span``.
     published_span: PublishedSpan | None = None
-    # The jamb an operable sash hinges on, by its host wall's node. Ordering data only
-    # (A-602 Hinge); None is not stated and prints "—", never a default handing.
-    hinge: Literal["start", "end"] | None = None
+    # The jamb a sash hinges on (a slider: parks toward); see ``Door.hinge``. The operation
+    # decides which way it opens.
+    hinge: PlanSide | None = None
 
 
 @register_element

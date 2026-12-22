@@ -98,10 +98,10 @@ FOOTINGS = [
     # (notes/starter_basis.md §5). 18" keeps the plain strip's projection under T; 32" x 14"
     # passes that average but not the soil under the beam ends (§5).
     Footing(uid="Y8175TP336", tag="FT-B-STR-S", under="W-B-STR-S", width=inch(40), depth=inch(18),
-            center_on="wall"),
+            center_on="wall", assembly="FOOTING_STRIP"),
     # The stair wall carries no girder: Table R403.1(1) at 1,500 psf asks 19" x 6".
     Footing(uid="PP4Z389Z1T", tag="FT-B-STR-N", under="W-B-STR-N", width=inch(20), depth=inch(9),
-            center_on="wall"),
+            center_on="wall", assembly="FOOTING_STRIP"),
 ]
 
 # The perimeter beds: each ring's tile runs both faces of its footing (inside it lies in the

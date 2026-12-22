@@ -199,7 +199,7 @@ def test_the_patio_door_swings_clear_of_the_landing_it_steps_down_to(catlin_mode
 
     assert side * court_side < 0.0, (
         f"{SUNKEN_DOOR} swings toward the court it steps down into; R311.3.2's one-riser "
-        "allowance needs the leaf clear of its landing (drop `flip_swing`)"
+        "allowance needs the leaf clear of its landing (set `swing` away from the court)"
     )
 
 

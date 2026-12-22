@@ -193,10 +193,9 @@ def wall_graph_json(
              "maximum_opening_degrees": getattr(
                  model.plan.by_tag(o.tag), "maximum_opening_degrees", 90.0),
              "framing_bumper": [list(point) for point in o.framing_bumper],
-             # Handing is authored data, rather than resolved geometry, but it changes the
-             # plan symbol and must therefore cross the UI boundary with the opening.
-             "flip_hinge": bool(getattr(model.plan.by_tag(o.tag), "flip_hinge", False)),
-             "flip_swing": bool(getattr(model.plan.by_tag(o.tag), "flip_swing", False))}
+             # The signs place the plan symbol; ``hand`` carries the words an edit writes.
+             "flip_hinge": o.flip_hinge, "flip_swing": o.flip_swing,
+             "hand": asdict(o.hand)}
             for o in model.openings
         ],
         "window_stools": stools,

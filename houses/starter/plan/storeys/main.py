@@ -166,19 +166,19 @@ WALLS = [
 # 16" module presets; WT-3048 is the R310 egress unit (notes/starter_basis.md, windows).
 OPENINGS = [
     Door(uid="D101AAAAAA", tag="D-101", host="W-101", type_ref="DT-EXT-SWING36", egress=True,
-         position=from_node("N-S1", inch(60.88))),
+         position=from_node("N-S1", inch(60.88)), hinge="east", swing="north"),
     # The house-to-garage door (R302.5.1), clear of BM-FLUSH's bearing at y=13'.
     Door(uid="0EC18215AE", tag="D-108", host="W-102", type_ref="DT-EXT-SWING36-GAR",
-         position=from_node("N-2", inch(166))),
+         position=from_node("N-2", inch(166)), hinge="north", swing="west"),
     Door(uid="9JYJWKDKQK", tag="D-103", host="W-130", type_ref="DT-INT-SWING32",
-         position=from_node("N-EN1", inch(38))),
+         position=from_node("N-EN1", inch(38)), hinge="east", swing="north"),
     Door(uid="BC4KNB47WV", tag="D-104", host="W-122", type_ref="DT-INT-SWING32-SC",
-         position=from_node("N-ST1", inch(8))),
+         position=from_node("N-ST1", inch(8)), hinge="north", swing="west"),
     Door(uid="73YQYJP3SX", tag="D-105", host="W-142", type_ref="DT-INT-SWING32-SC",
-         position=from_node("N-ST3", inch(8))),
+         position=from_node("N-ST3", inch(8)), hinge="north", swing="west"),
     # Clears W-123's king stud; its casing meets the hall base, scribed 1/8" at the linen side.
     Door(uid="A55TTXJ4A4", tag="D-106", host="W-141", type_ref="DT-INT-SWING30",
-         position=from_node("N-CL1", inch(5.9375))),
+         position=from_node("N-CL1", inch(5.9375)), hinge="east", swing="north"),
     # Cased openings: gallery -> landing, landing -> hall, living -> gallery -> dining.
     RoughOpening(uid="FEJPMWWV7S", tag="O-101", host="W-111", position=from_node("N-C1", inch(5)),
                  width=inch(32), height=ft(6, 8), sill_height=inch(0)),
@@ -200,7 +200,7 @@ OPENINGS = [
     Window(uid="WN11AAAAAA", tag="WIN-102", host="W-104S", type_ref="WT-2748",
            position=from_node("N-W1", inch(62.5)), sill_height=ft(2, 8)),
     # Flex: the north egress casement and a west one. The north elevation shares one glass
-    # centre a storey: 64" here, set by the kitchen counter under WIN-108; 60" upstairs.
+    # centre a storey: 64" here, set by the kitchen counter and splash under WIN-108; 60" upstairs.
     Window(uid="WN12AAAAAA", tag="WIN-103", host="W-104", type_ref="WT-2748",
            position=from_node("N-4", inch(66.5)), sill_height=ft(2, 8)),
     Window(uid="WN13AAAAAA", tag="WIN-104", host="W-103W", type_ref="WT-2748",
@@ -210,10 +210,11 @@ OPENINGS = [
            position=from_node("N-S2", inch(12.5)), sill_height=ft(2, 8)),
     Window(uid="R906F7CEVN", tag="WIN-109", host="W-101E", type_ref="WT-2748",
            position=from_node("N-S2", inch(108.5)), sill_height=ft(2, 8)),
-    # Kitchen: the prep counter's window facing the yard, sill over the backsplash.
+    # Kitchen: over the prep drawers, sill 4" above the counter; 3' clear of the range hood's
+    # cap at x=30'-6" (exhaust.py), so 16" west of WIN-104's mirror.
     # Bath 1 has no window: its only outside wall is the shower's.
     Window(uid="KBVSKRXVFE", tag="WIN-108", host="W-103K", type_ref="WT-2748",
-           position=from_node("N-N0", inch(34.5)), sill_height=ft(3, 4)),
+           position=from_node("N-N0", inch(50.5)), sill_height=ft(3, 4)),
 ]
 
 ROOMS = [

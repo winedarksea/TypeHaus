@@ -82,7 +82,7 @@ def test_the_service_flight_rises_to_the_threshold_with_no_interior_landing(catl
                  "RL-BW-GARAGE-E", "RL-BW-GARAGE-W"):
         assert model.plan.by_tag(gone) is None, gone
     door = model.plan.by_tag("D-G-SERVICE")
-    assert door.flip_swing and door.flip_hinge
+    assert (door.hinge, door.swing) == ("west", "south")
     stair = next(s for s in model.stairs if s.tag == "ST-G-SERVICE")
     # The stringers stop at the head riser's board, which stands against W-G-S's gyp face.
     gyp_face = ft(43, 9.375).meters

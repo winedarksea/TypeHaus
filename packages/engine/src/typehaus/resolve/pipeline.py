@@ -20,6 +20,7 @@ from typehaus.resolve.accessories import resolve_accessories
 from typehaus.resolve.assembly_equivalence import drawn_assembly
 from typehaus.resolve.ceilings import resolve_ceilings
 from typehaus.resolve.clear_zones import resolve_clear_zones
+from typehaus.resolve.compass import wall_outward_normal
 from typehaus.resolve.construction import apply_construction_rules
 from typehaus.resolve.drainage import resolve_drainage
 from typehaus.resolve.envelope import resolve_columns_and_beams, resolve_envelope_geometry
@@ -41,6 +42,7 @@ from typehaus.resolve.mep import resolve_mep
 from typehaus.resolve.millwork import resolve_millwork
 from typehaus.resolve.model import BoundaryCondition, ResolvedModel, ResolvedOpening
 from typehaus.resolve.opening_fireblock import resolve_fireblocks
+from typehaus.resolve.opening_hand import opening_hand, opening_operation
 from typehaus.resolve.paneling import resolve_paneling
 from typehaus.resolve.partition_top import apply_partition_tops
 from typehaus.resolve.placeables import resolve_placeables
@@ -568,10 +570,13 @@ def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Find
             if sizing is not None:
                 width, height = sizing.passage_w_m, sizing.rough_h_m
             center = _opening_center(plan, el, rw, axis_len, width)
-            operation = _door_operation(plan, el) if is_door else None
-            swing_clearance = (_door_swing_clearance(rw, center, width, el, operation, sizing)
+            operation = opening_operation(plan, el)
+            handed = opening_hand(el, operation, rw.axis, wall_outward_normal(rw))
+            findings.extend(_unusable_hand_finding(el, rw, *bad) for bad in handed.unusable)
+            swing_clearance = (_door_swing_clearance(rw, center, width, el, operation, sizing,
+                                                     handed)
                                if is_door else ())
-            pocket_run, pocket_sign = _door_pocket(el, operation, sizing)
+            pocket_run, pocket_sign = _door_pocket(el, operation, sizing, handed.flip_hinge)
             framing_bumper = _opening_framing_bumper(
                 rw, center, width, normal_offset_m=(pocket_centerline_offset(rw)
                                                     if pocket_run else 0.0))
@@ -590,8 +595,8 @@ def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Find
                     pocket_run_m=pocket_run, pocket_sign=pocket_sign,
                     depth_m=_blind_depth(el, rw, findings),
                     depth_from=str(getattr(el, "depth_from", "interior") or "interior"),
-                    flip_hinge=bool(getattr(el, "flip_hinge", False)),
-                    flip_swing=bool(getattr(el, "flip_swing", False)),
+                    flip_hinge=handed.flip_hinge, flip_swing=handed.flip_swing,
+                    hand=handed.hand,
                     sizing=sizing,
                     **_window_face_widths(plan, kind, type_ref),
                 )
@@ -659,30 +664,30 @@ def _opening_size(plan: PlanModel, el) -> tuple[float, float, bool, str | None]:
     return t.width.meters, t.height.meters, is_door, el.type_ref
 
 
-def _door_operation(plan: PlanModel, el) -> str:
-    """A door's leaf motion, off its ``DoorType``. Defaults to ``"swing"``, which is what an
-    untyped door has always been drawn and framed as."""
-    door_type = next((x for x in plan.library.door_types if x.tag == el.type_ref), None)
-    operation = getattr(door_type, "operation", None)
-    return str(getattr(operation, "value", operation) or "swing")
+def _unusable_hand_finding(el, rw, field: str, word: str) -> Finding:
+    line = "along" if field == "hinge" else "across"
+    return Finding(
+        severity=Severity.ERROR, check_id="integrity.opening_hand",
+        message=(f"{el.tag} {field}=\"{word}\" picks no side: {word} is square to the line "
+                 f"{line} wall {rw.tag}; the default is used"),
+        element_tags=(el.tag, rw.tag), result=Result.FAIL,
+    )
 
 
-def _door_pocket(el, operation, sizing) -> tuple[float, int]:
+def _door_pocket(el, operation, sizing, flip_hinge: bool) -> tuple[float, int]:
     """A pocket door's cavity run and its direction along the host wall axis.
 
     ``(0.0, 0)`` for every other operation, so nothing else in the model changes.
 
-    The side is read off ``Door.flip_hinge`` rather than a field of its own. A pocket has
-    no hinge, so the flag is inert for it today (``_LEAF_SWEEP_FRACTION["pocket"]`` is 0),
-    and it already carries exactly the meaning wanted here — which side of the opening the
-    leaf belongs to. ``False`` (the default) pockets toward the wall's end node.
+    A pocket door's ``hinge`` is the jamb its leaf parks toward; the default is the wall's
+    end node.
     """
     from typehaus.model.enums import DoorOperation
 
     if (el.element_kind != "Door" or operation != DoorOperation.POCKET.value
             or sizing is None):
         return (0.0, 0)
-    return (sizing.pocket_run_m, -1 if getattr(el, "flip_hinge", False) else +1)
+    return (sizing.pocket_run_m, -1 if flip_hinge else +1)
 
 
 def _opening_center(plan: PlanModel, el, rw, axis_len: float, width: float) -> float:
@@ -738,7 +743,7 @@ _LEAF_SWEEP_FRACTION: dict[str, float] = {
 
 
 def _door_swing_clearance(wall, center_along_m: float, width_m: float, door,
-                          operation: str = "swing", sizing=None) -> list[tuple[float, float]]:
+                          operation: str | None, sizing, handed) -> list[tuple[float, float]]:
     """Approximate the door leaf sweep as a true local-sector polygon in plan space.
 
     ``operation`` selects how much of the leaf sweeps (:data:`_LEAF_SWEEP_FRACTION`); a
@@ -758,16 +763,9 @@ def _door_swing_clearance(wall, center_along_m: float, width_m: float, door,
         leaf_m = sizing.leaf_w_m
     start = (sx + tangent[0] * (center_along_m - width_m / 2),
              sy + tangent[1] * (center_along_m - width_m / 2))
-    # ** THE HINGE JAMB AND THE SWING SIDE ARE INDEPENDENT. ** `flip_hinge` picks the jamb
-    # and NOTHING else; `flip_swing` picks the side and nothing else. Until 2026-09-09 this
-    # hinged at the START node by default and let `flip_hinge` fall through to the side as
-    # well, so it disagreed with BOTH renderers -- `emit/draw/floorplan.py` and the UI's
-    # OpeningShapes both hang an unflipped leaf on the END-node jamb, which is also the side
-    # `_door_pocket` above documents the flag to mean. Every unflipped hinged door in every
-    # house had its arc mirrored onto the wrong jamb, and `integrity.door_swing_conflict`
-    # defended a quadrant no leaf sweeps.
-    hinge_sign = -1.0 if bool(getattr(door, "flip_hinge", False)) else 1.0
-    swing_sign = -1.0 if bool(getattr(door, "flip_swing", False)) else 1.0
+    # The hinge jamb and the swing side are independent: each flag picks one and only one.
+    hinge_sign = -1.0 if handed.flip_hinge else 1.0
+    swing_sign = -1.0 if handed.flip_swing else 1.0
     hinge = (start[0] + tangent[0] * width_m * (0.5 + hinge_sign / 2),
              start[1] + tangent[1] * width_m * (0.5 + hinge_sign / 2))
     # A leaf shuts *away* from its hinge, and it sweeps toward the side `flip_swing` names

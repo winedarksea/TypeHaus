@@ -59,10 +59,6 @@ PIPES = [
 ]
 
 MAIN_EQUIPMENT = [
-    # The range hood's screws land in a flat 2x6 across the studs behind it, stud to stud.
-    WallBacking(uid="HQQJPX5SHR", tag="BK-M-HOOD", wall_ref="W-102", face="left", start=inch(256),
-                length=inch(32), elevation=inch(66), height=inch(5.5), profile="2x6",
-                material_ref="spf", purpose="AP-Kitchen-HOOD"),
     # The stand's base: 4" of concrete on stone, 2" over grade, under the stand's feet.
     Slab(uid="TPG9W1KXEH", tag="SL-M-HP-PAD", kind="pour", assembly="HP_PAD_ON_GRADE", thickness=inch(4),
          outline=(pt(inch(390), inch(320)), pt(inch(430), inch(320)), pt(inch(430), inch(356)),

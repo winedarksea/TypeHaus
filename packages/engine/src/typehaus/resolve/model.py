@@ -30,6 +30,7 @@ from typehaus.resolve.model_trim import (
 )
 from typehaus.resolve.model_window_returns import ResolvedWindowReturn
 from typehaus.resolve.model_window_seat import WindowSeat
+from typehaus.resolve.opening_hand import OpeningHand
 from typehaus.resolve.rebar.records import ResolvedRebarSet
 from typehaus.resolve.roof_planes import RoofJunction, RoofPlane
 
@@ -539,10 +540,12 @@ class ResolvedOpening:
     # ``RoughOpening.depth_from``: which face ``depth_m`` is measured from, and so which
     # side the recess opens on. Meaningless while ``depth_m`` is ``None``.
     depth_from: str = "interior"
-    # Authored handing, carried so product geometry can place the flush face and hardware.
-    # Unflipped: hinge on the END-node jamb, leaf sweeps toward the wall's left normal.
+    # Resolved handing (``resolve/opening_hand``), as signs along the host axis. Unflipped:
+    # hinge on the END-node jamb, leaf sweeps toward the wall's left normal. ``hand`` is the
+    # same thing in plan words.
     flip_hinge: bool = False
     flip_swing: bool = False
+    hand: OpeningHand = OpeningHand()
     doorway: DoorwayAssembly | None = None
     cased_product: CasedDoorSpec | None = None
     bypass_door: BypassDoorPlacement | None = None

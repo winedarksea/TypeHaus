@@ -214,7 +214,7 @@ def _emit_door_symbol(b: SceneBuilder, model: ResolvedModel, op, center: tuple[f
     authored = model.plan.by_tag(op.tag)
     name = symbol_name_for_operation(_door_operation(model, op.type_ref))
     width_in = op.width_m / M_PER_IN
-    hinge_jamb_sign = -1.0 if getattr(authored, "flip_hinge", False) else 1.0
+    hinge_jamb_sign = -1.0 if op.flip_hinge else 1.0
     dimensions = (door_plan_dimensions(op, model.wall(op.host_wall))
                   if name in (DOOR_SWING, DOOR_SWING_DOUBLE) else None)
     placement = op.doorway.exterior_placement if op.doorway else None
@@ -230,7 +230,7 @@ def _emit_door_symbol(b: SceneBuilder, model: ResolvedModel, op, center: tuple[f
         center[0] + hinge_jamb_sign * axis_delta[0] / length * hinge_half_m,
         center[1] + hinge_jamb_sign * axis_delta[1] / length * hinge_half_m)
     params = door_symbol_params(name, leaf_in, op.height_m / M_PER_IN,
-                                  -1.0 if getattr(authored, "flip_swing", False) else 1.0,
+                                  -1.0 if op.flip_swing else 1.0,
                                   hinge_jamb_sign=hinge_jamb_sign,
                                   host_wall_thickness_in=host_wall_thickness_in,
                                   maximum_opening_degrees=getattr(

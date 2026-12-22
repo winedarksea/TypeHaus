@@ -39,7 +39,7 @@ cased like every other door. Johnson's IN183834: finished opening 2W - 1" = 47" 
 lap 1"), height = leaf + 2 3/8" (82 3/8" over the LVP), 3/8" at the floor; RO 49" (was 50")
 x 83 3/8" over the finished floor. Track 3.459 x 2.187", lanes ~1 11/16" c-c (measured off
 Johnson's drawing), the 2135 guide at the floor centre, #30 cup pulls on the mudroom faces
-36" up (`flip_swing` picks that face). The start jamb stays at 16" off N-M-MUDC1, so the RO's
+36" up (`swing="north"` picks that face). The start jamb stays at 16" off N-M-MUDC1, so the RO's
 east edge moved 1" further from the corner pack; the head is in the 9' nonbearing partition.
 
 **Undercut (owner, 2026-11-06).** Every interior door is a stock 6'-8" prehung cut down on

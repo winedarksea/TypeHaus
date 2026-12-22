@@ -6,7 +6,7 @@
 # y=100; every branch is 3 1/4 x 10, flat at 6'-7 5/8", clear under the flush centre beams. The upper rooms
 # take 3 1/4 x 10 stacks: Child S and the study up W-120/W-210 (x=11'-4"), Child N up
 # W-123/W-211N; the primary a 6" round up SF-M-PRI-CHASE, the framed chase between the
-# fridge and the range on W-102 (no wall lines up under it), into FS-UPPER's 400-416 bay.
+# fridge and D-108 on W-102 (no wall lines up under it), into FS-UPPER's 400-416 bay.
 # Return: the living room's 6 x 30 floor grille and a high 10 x 6 stack grille in each of
 # Child S, the study and Child N, and a floor grille in the flex room, all into one 16 x 8
 # trunk and EQ-B-RET-BOX. The primary's path is an offset transfer pair (ducts_erv.py).
@@ -240,7 +240,7 @@ DUCTS_BASEMENT = [
     DuctRun(uid="VAZ3VCNCRB", system=_SUP, tag="DU-B-SUP-PRIMARY", diameter=inch(6),
             material="galvanized",
             path=(pt(inch(360), inch(100)), pt(inch(360), inch(134)), pt(inch(360), inch(140)),
-                  pt(inch(360), inch(250.5)), pt(inch(408), inch(250.5)), pt(inch(408), inch(250.5)),
+                  pt(inch(360), inch(215)), pt(inch(408), inch(215)), pt(inch(408), inch(215)),
                   pt(inch(408), inch(161.75)), pt(inch(408), inch(161.75))),
             elevations=(inch(82), inch(82), inch(76), inch(76), inch(76), inch(209), inch(209),
                         inch(215))),
@@ -328,20 +328,15 @@ STACK_HOLES_MAIN = [
                  fireblock_sealant="firestop-sealant"),
     # SF-M-PRI-CHASE's hole: the primary's 6" supply and its 4" ERV feed.
     FloorOpening(uid="D3ABZW3XD9", tag="FO-M-PRI-CHASE", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(404.5), inch(247)), pt(inch(423.5), inch(247)),
-                          pt(inch(423.5), inch(254)), pt(inch(404.5), inch(254))),
+                 outline=(pt(inch(404.5), inch(211.5)), pt(inch(423.5), inch(211.5)),
+                          pt(inch(423.5), inch(218.5)), pt(inch(404.5), inch(218.5))),
                  penetration_for=("DU-B-SUP-PRIMARY", "DU-B-ERV-PRIMARY"), fireblock=_FIREBLOCK,
                  fireblock_sealant="firestop-sealant"),
-    # The chase: 2x2 framing and gypsum, floor to ceiling, between the fridge and the range.
+    # The chase: 2x2 framing and gypsum, floor to ceiling, between D-108 and the fridge.
     Soffit(uid="1VT2CMJMX5", tag="SF-M-PRI-CHASE",
-           outline=(pt(inch(402), inch(244.5)), pt(inch(425.375), inch(244.5)),
-                    pt(inch(425.375), inch(256.75)), pt(inch(402), inch(256.75))),
+           outline=(pt(inch(402), inch(209)), pt(inch(425.375), inch(209)),
+                    pt(inch(425.375), inch(221.25)), pt(inch(402), inch(221.25))),
            underside_elevation=inch(0), framing=FramingSpec(member="2x2", spacing=inch(16))),
-    # The corner over the counter, hood to north wall: boxes the hood duct's jog (exhaust.py).
-    Soffit(uid="0AESNDVE1R", tag="SF-M-HOOD-DUCT",
-           outline=(pt(inch(400.5), inch(287)), pt(inch(425.375), inch(287)),
-                    pt(inch(425.375), inch(305.375)), pt(inch(400.5), inch(305.375))),
-           underside_elevation=inch(63.5), framing=FramingSpec(member="2x2", spacing=inch(16))),
 ]
 STACK_HOLES_UPPER = [
     FloorOpening(uid="YBSRHXD6TJ", tag="FO-UP-STUDY-RET", purpose=FloorOpeningPurpose.CHASE,

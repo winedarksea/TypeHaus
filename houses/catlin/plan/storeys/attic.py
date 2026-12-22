@@ -278,7 +278,8 @@ WALLS = [
 OPENINGS = [
     # Derived RO since 2026-10-29: 1 5/16" south of where it stood, so it clears the wall end.
     Door(uid="CAD201AAAA", tag="D-A-HALVES", host="W-A-C1B", type_ref="DT-INT-SWING32-PRIV",
-         position=from_node("N-A-C1", inch(3.75)), doorway=D_A_HALVES_OAK_REDUCER,
+         position=from_node("N-A-C1", inch(3.75)), hinge="north", swing="west",
+         doorway=D_A_HALVES_OAK_REDUCER,
          header_spec='2-ply 9.5" LVL',
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.4, 3-1/2\" VERSA-LAM 1.7 2650 Header Look Up Tables",
@@ -295,7 +296,7 @@ OPENINGS = [
     # the header ends under W-A-SN's raked plate (the 38" RO's east jack ran into it). The
     # product record carries body, casing, passage and clearance dimensions separately.
     Door(uid="CAD203AAAA", tag="D-A-STUDY", host="W-A-SN", type_ref="DT-INT-BOOKCASE30",
-         position=from_node("N-A-C2", inch(6.25)), flip_hinge=True,
+         position=from_node("N-A-C2", inch(6.25)), hinge="west", swing="north",
          doorway=D_A_STUDY_OAK_NOSING),
     # South gable, FOUR openings west→east: S2, JUL-W, JUL-E, S3 — mirror-symmetric about
     # the ridge (CLAUDE.md's "gables read symmetric" rule).
@@ -380,9 +381,9 @@ OPENINGS = [
            # (see the node), and this offset is measured off it, so 4'-10 1/2" would have
            # dragged the unit to 14'-8". 6'-2 1/4" holds the CENTRE on 16'-0" where it has
            # always been. The pier, the jambs and the bearing arithmetic below are unchanged.
-           position=from_node("N-A-S1", ft(6, 2.25)), sill_height=ft(2, 8)),  # ctr x 16'-0"
+           position=from_node("N-A-S1", ft(6, 2.25)), hinge="west", sill_height=ft(2, 8)),  # ctr x 16'-0"
     Window(uid="CAX312AAAA", tag="WIN-A-S-JUL-E", host="W-A-S3", type_ref="WT-2754",
-           position=from_node("N-A-S2", ft(0, 10.25)), sill_height=ft(2, 8)),  # ctr x 20'-0"
+           position=from_node("N-A-S2", ft(0, 10.25)), hinge="east", sill_height=ft(2, 8)),  # ctr x 20'-0"
     # NORTH GABLE, a mirrored pair. The source attic has no north opening at all; these two
     # are kept for daylight and cross-ventilation.
     #
@@ -453,7 +454,8 @@ OPENINGS = [
     Window(uid="CAX304AAAA", tag="WIN-A-N1", host="W-A-N2B", type_ref="WT-2736-FIX",
            position=from_node("N-A-N1", ft(4, 10.25)), sill_height=ft(2)),  # ctr x 12'-0"
     Window(uid="CAX305AAAA", tag="WIN-A-N2", host="W-A-N1", type_ref="WT-2736-TT",
-           position=from_node("N-A-NE", ft(10, 10.25)), sill_height=ft(2)), # ctr x 24'-0"
+           position=from_node("N-A-NE", ft(10, 10.25)), hinge="west",
+           sill_height=ft(2)), # ctr x 24'-0"
     # ** THE FOUR EAVE WINDOWS ARE GONE. ** WIN-A-W-S (CAX308AAAA), WIN-A-W-N
     # (CAX306AAAA), WIN-A-E-S (CAX309AAAA) and WIN-A-E-N (CAX310AAAA) were the knee-wall
     # pair on each side — WT-1424s chosen for HEIGHT rather than width, because a 5'-0" knee

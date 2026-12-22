@@ -19,6 +19,7 @@ from typehaus.model.remap import MutationResult
 from typehaus.model.spatial import Room, Stair
 from typehaus.quantities.length import ft, m
 from typehaus.quantities.point import pt
+from typehaus.resolve.opening_hand import words_unusable_on
 from typehaus.source.macros_common import (
     XY,
     MacroError,
@@ -30,7 +31,8 @@ from typehaus.source.macros_common import (
     _walls,
 )
 from typehaus.source.macros_geometry import _point_in_polygon
-from typehaus.source.ops import PatchOp, RawExpr
+from typehaus.source.macros_graph import wall_axis
+from typehaus.source.ops import DELETE_FIELD, PatchOp, RawExpr
 from typehaus.source.serialize import element_add_op
 
 
@@ -136,10 +138,14 @@ def rehost_opening(plan: PlanModel, storey: str, *, tag: str, host: str,
         raise MacroError(f"no wall {host!r} on storey {storey!r}")
     offset = _as_length(along)
     _validate_opening_station(plan, storey, opening, target, offset, ignore_tag=opening.tag)
-    return MutationResult(ops=[PatchOp("update", opening.element_kind, tag, {
+    fields: dict[str, object] = {
         "host": host,
         "position": RawExpr(f'from_node("{target.start_node}", {offset.to_source()})'),
-    })])
+    }
+    axis = wall_axis(plan, storey, target)
+    if axis is not None:  # "north" names no jamb of an east-west wall: back to the default
+        fields.update(dict.fromkeys(words_unusable_on(plan, opening, axis), DELETE_FIELD))
+    return MutationResult(ops=[PatchOp("update", opening.element_kind, tag, fields)])
 
 
 def _opening_width(plan: PlanModel, opening: object) -> float:

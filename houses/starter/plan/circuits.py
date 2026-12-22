@@ -42,6 +42,9 @@ CIRCUITS = (
     Circuit(tag="CKT-KITCHEN-2", slot=9, panel_ref=_PANEL, breaker_amps=20, poles=1,
             afci=True, gfci=True, nema="5-20R",
             description="Small-appliance circuit 2 (NEC 210.11(C)(1))"),
+    # The dishwasher off the small-appliance circuits (210.52(B)(2)); GFCI by 210.8(D).
+    Circuit(tag="CKT-DW", slot=12, panel_ref=_PANEL, breaker_amps=20, poles=1,
+            afci=True, gfci=True, nema="5-20R", description="Dishwasher"),
     Circuit(tag="CKT-LAUNDRY", slot=11, panel_ref=_PANEL, breaker_amps=20, poles=1,
             afci=True, gfci=True, nema="5-20R", description="Laundry (NEC 210.11(C)(2))"),
     Circuit(tag="CKT-BSMT", slot=13, panel_ref=_PANEL, breaker_amps=20, poles=1,

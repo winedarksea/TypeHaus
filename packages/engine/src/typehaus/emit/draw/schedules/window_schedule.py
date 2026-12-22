@@ -37,7 +37,6 @@ ESTIMATED = "Yes, estimated"
 _WORDS = {WindowOperation.FIXED: "Fixed", WindowOperation.CASEMENT: "Casement",
           WindowOperation.DOUBLE_HUNG: "Double hung", WindowOperation.SLIDER: "Sliding",
           WindowOperation.AWNING: "Awning", WindowOperation.TILT_TURN: "Tilt and turn"}
-_SIDE_HUNG = (WindowOperation.CASEMENT, WindowOperation.TILT_TURN)
 _DUCTS = {"outdoor_air": "Outdoor air duct", "supply": "Supply air duct",
           "return": "Return air duct", "exhaust": "Exhaust duct", "dryer": "Dryer vent",
           "transfer": "Air transfer grille"}
@@ -119,7 +118,7 @@ def _unit_row(model, opening, spec, marks, facts, refs) -> tuple[str, ...]:
     missing = NONE if fixed else NOT_STATED
     return (marks.get(opening.tag, NONE), room_of(model, opening), level_name(model, opening),
             facade(model, opening), _WORDS.get(_operation(spec), NONE),
-            _hinge_text(model, opening, spec),
+            hinge_text(model, opening),
             size_pair(opening.width_m, opening.height_m, 16), _fi(sill, 16),
             _fi(None if sill is None else sill + opening.height_m, 16),
             size_pair(*clear) if clear else missing, area_sf(*clear) if clear else NONE,
@@ -152,12 +151,12 @@ def _inches(length_m: float) -> str:
     return dim_text(length_m / M_PER_IN)
 
 
-def _hinge_text(model, opening, spec) -> str:
-    """``Left (south)``, seen from outside."""
-    if _operation(spec) not in _SIDE_HUNG:
-        return NONE
+def hinge_text(model, opening) -> str:
+    """``Left (south)``, seen from outside; ``, default`` where the plan states no side."""
     side = hinge_side(model, opening)
-    return f"{side[0]} ({side[1]})" if side else NOT_STATED
+    if side is None:
+        return NONE
+    return f"{side[0]} ({side[1]})" + ("" if opening.hand.hinge_stated else ", default")
 
 
 def net_clear_m(opening, spec) -> tuple[float, float] | None:
@@ -189,8 +188,8 @@ def _open_items(model, units, spec_of, marks, escape) -> list[tuple[str, str]]:
     items = []
     if found := those(lambda o, s: s is None):
         items.append((f"{found}: no window type is chosen.", "Owner, before the window order"))
-    if found := those(lambda o, s: _operation(s) in _SIDE_HUNG and hinge_side(model, o) is None):
-        items.append((f"{found}: the hinge side is not stated for every window.",
+    if found := those(lambda o, _s: o.hand.hinge is not None and not o.hand.hinge_stated):
+        items.append((f"{found}: the hinge side is not chosen; the default is printed.",
                       "Owner, before the window order"))
     def unread(opening, spec) -> bool:
         return (_operation(spec) not in (None, WindowOperation.FIXED)
@@ -236,9 +235,8 @@ def _elevations(model, kinds, spec_of):
         hands = {side and side[0].lower() for side in sides}
         hinge = hands.pop() if len(hands) == 1 else None
         caption = [mark, _WORDS.get(_operation(spec), NONE), _frame_size_text(frame)]
-        if _operation(spec) in _SIDE_HUNG and hinge is None:
-            caption.append("Hinge varies" if len(hands) > 1 and None not in hands
-                           else "Hinge not stated")
+        if len(hands) > 1:
+            caption.append("Hinge varies")
         cells.append(window_cell(spec, frame[:2], caption, hinge))
     if not cells:
         return None

@@ -147,12 +147,11 @@ def facade(model: ResolvedModel, opening: ResolvedOpening) -> str:
 
 def hinge_side(model: ResolvedModel, opening: ResolvedOpening) -> tuple[str, str] | None:
     """``("Left", "south")``: the hinged jamb seen from outdoors, and its compass side."""
-    side = getattr(model.plan.by_tag(opening.tag), "hinge", None)
     wall = model.wall(opening.host_wall)
-    if side is None or wall is None:
+    if opening.hand.hinge is None or wall is None:
         return None
     (sx, sy), (ex, ey) = wall.axis[0], wall.axis[1]
-    toward = (sx - ex, sy - ey) if side == "start" else (ex - sx, ey - sy)
+    toward = (sx - ex, sy - ey) if opening.flip_hinge else (ex - sx, ey - sy)
     nx, ny = compass.wall_outward_normal(wall, model)
     right = toward[0] * -ny + toward[1] * nx > 0
     return ("Right" if right else "Left",

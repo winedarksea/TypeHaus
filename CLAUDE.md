@@ -250,6 +250,9 @@ or for exhaustive local verification.
   `code.R402_2_4_attic_access` grades a conditioned-side lid against `profile.climate` and the
   fill; an attached garage's lid takes the R302.6 gypsum (`lid_material_ref`). The Glaser stack
   stops at a truss layer's fill: the vented attic above is outdoors.
+- **A leaf's side is authored as a plan word** (decision #182): `Door.hinge` / `Door.swing` /
+  `Window.hinge` take north/south/east/west, None is the default side; `resolve/opening_hand.py`
+  derives `ResolvedOpening.hand` and the `flip_hinge`/`flip_swing` signs. Never read the element.
 - **A stair underside is derived from `Stair.underside_material`** (`resolve/stair_undersides.py`):
   `stair_soffit` boards under each flight's rake and landing, plumb returns and free-side faces,
   clipped at a ceiling over them, coated with the room's ceiling coat; `ResolvedStair.undersides`

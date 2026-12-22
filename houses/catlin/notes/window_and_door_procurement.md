@@ -410,6 +410,27 @@ trim kit is ordered**.
   appliances and canisters, and fit an exterior screen (inward sash). **Order the pair hinged
   on the far jambs** (`WIN-M-KITCH-N` west, `WIN-M-KIT-E` south): hinged toward the corner,
   the two turned sashes meet at about (34'-7", 34'-7").
+- **Hinge jambs (2026-12-22).** All 24 tilt-turns state theirs (`Window.hinge`, printed on
+  A-602). Each sash was swept at 90° against furniture, lamps and the other sashes: clear sash
+  first, then mirrored pairs. No two sashes meet.
+
+  | Window | Hinge | Why |
+  |---|---|---|
+  | `WIN-M-BED-W1` / `W2` | north / south | W1 clears the armchair; mirrored |
+  | `WIN-M-BED-S1` / `S2` | east / west | S1 clears the armchair; mirrored |
+  | `WIN-M-LIV-E1` / `E2` | north / south | E1 clears the fiddle-leaf fig; mirrored |
+  | `WIN-M-LIV-S2` / `S1` | west / east | both clear; mirrored, outer jambs |
+  | `WIN-M-KITCH-N` / `KIT-E` | west / south | far jambs at the corner, above |
+  | `WIN-M-KITCH` | west | over the sink either way; nearer end |
+  | `WIN-M-BATH1-W` | north | clear either way; nearer end |
+  | `WIN-S-SUITE1` / `SUITE2` | north / south | less of the desk and lamp; mirrored |
+  | `WIN-S-STUDY1` / `STUDY2` | west / east | mirrored, outer jambs |
+  | `WIN-S-STUDY3` | south | nearer corner |
+  | `WIN-S-BED1` | south | less of the desk lamp |
+  | `WIN-S-BED2`, `BED3` | north | over the bed either way; nearer end |
+  | `WIN-S-HALL-N` | east | mostly clears the desk lamp |
+  | `WIN-A-S-JUL-W` / `JUL-E` | west / east | JUL-E mostly clears the desk chair; opens like a French pair |
+  | `WIN-A-N2` | west | clear either way; nearer end |
 - **Suite desk.** It moved ½" east so
   `WIN-S-SUITE1`'s stool (now ~29" AFF, under the 30" desk top) clears it by ⅛".
 - **Shades** (the cellular blinds on `WIN-M-LIV-E1`/`E2`/dining, and any others). The tilt
@@ -427,9 +448,8 @@ Andersen 400 basis (2026-10-23), the documented revert.
 
 ## Engine follow-ups (not in this pass; the owner decides)
 
-1. **The tilt-turn elevation glyph is drawn upside down.** `emit/draw/elevation_openings.py`
-   draws the tilt hinge at the head, like an awning. A tilt sash hinges at the sill, so the
-   apex belongs there. The retype makes this visible on every elevation.
+1. **Closed 2026-12-22 (decision #182).** The tilt-turn elevation glyph puts the tilt apex at
+   the sill and the turn apex on the authored hinge jamb.
 2. **R310 sizing calculation corrected 2026-10-23.** Clear-opening deductions
    read the resolved, orderable unit, and selected products without clear-opening data
    receive no nominal-RO credit. The Max Light escape units use estimated deductions

@@ -12,7 +12,7 @@ Conventions used here
 ---------------------
 * **A window's symbol is ``opening_symbols.window_operation``**, the one the window schedule
   draws: lines that meet at the hinged edge, dashed inward and solid outward, on
-  ``A-GLAZ-SASH``. A sash whose hinge side is not stated gets no side-hung line.
+  ``A-GLAZ-SASH``. The hinge jamb is the resolved one (``ResolvedOpening.flip_hinge``).
 * A **door** gets a recessed panel line and a hardware mark at :data:`_HARDWARE_HEIGHT_M`, the
   ANSI lever height. A sectional overhead door gets its panel joints instead — that *is* what
   reads as a garage door in elevation.
@@ -74,7 +74,7 @@ class _Panel:
     z0: float
     u1: float
     z1: float
-    hinge: str | None  # "left"/"right" as drawn; None where the model states none
+    hinge: str  # "left"/"right" as drawn
     visible: BaseGeometry
 
     @property
@@ -99,7 +99,7 @@ def emit_opening_glyphs(b: SceneBuilder, model: ResolvedModel, pieces: list[Visi
         wall = model.wall(opening.host_wall)
         if wall is None:
             continue
-        panel = _panel_for(opening, wall, region, view, model.plan.by_tag(opening.tag))
+        panel = _panel_for(opening, wall, region, view)
         if panel is None:
             continue
         if opening.is_door:
@@ -118,7 +118,7 @@ def _visible_by_uid(pieces: list[VisiblePiece]) -> dict[str, BaseGeometry]:
 
 
 def _panel_for(opening: ResolvedOpening, wall: ResolvedWall, region: BaseGeometry,
-               view: ElevationView, element: object = None) -> _Panel | None:
+               view: ElevationView) -> _Panel | None:
     (start_x, start_y), (end_x, end_y) = wall.axis
     length = ((end_x - start_x) ** 2 + (end_y - start_y) ** 2) ** 0.5
     if length < 1e-9:
@@ -133,11 +133,8 @@ def _panel_for(opening: ResolvedOpening, wall: ResolvedWall, region: BaseGeometr
         return None  # seen edge-on; this opening belongs to a different elevation
     sill = wall.base_ref_z_m + opening.sill_m
     u0, u1 = min(u_a, u_b), max(u_a, u_b)
-    if opening.is_door:  # unflipped, a leaf hangs on the END jamb
-        node = "start" if opening.flip_hinge else "end"
-    else:
-        node = getattr(element, "hinge", None)
-    hinge = None if node is None else "left" if (node == "start") == (u_a < u_b) else "right"
+    # Unflipped, a leaf or sash hangs on the END jamb.
+    hinge = "left" if opening.flip_hinge == (u_a < u_b) else "right"
     return _Panel(opening=opening, u0=u0, z0=sill, u1=u1, z1=sill + opening.height_m,
                   hinge=hinge, visible=region)
 
