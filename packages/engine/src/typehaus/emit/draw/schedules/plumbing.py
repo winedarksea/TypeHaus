@@ -10,8 +10,8 @@ open receptor schedules the receptor rim.
 
 from __future__ import annotations
 
-from typehaus.emit.draw.schedules.paged_tables import PagedTable, wrap_cells
-from typehaus.emit.draw.schedules.structural import _write_paged
+from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -99,19 +99,19 @@ def insulation_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     return tuple(rows)
 
 
-def plumbing_tables(model: ResolvedModel) -> list[PagedTable]:
-    tables = [PagedTable("FIXTURE ROUGH-IN (STUB HEIGHTS)",
-                         ("Fixture", "Room", "Type", "Port", "Service", "Height",
-                          "Measured from", "Run"),
-                         rough_in_rows(model))]
+def plumbing_tables(model: ResolvedModel) -> list[ScheduleTable]:
+    tables = [ScheduleTable("FIXTURE ROUGH-IN (STUB HEIGHTS)",
+                            ("Fixture", "Room", "Type", "Port", "Service", "Height",
+                             "Measured from", "Run"),
+                            rough_in_rows(model))]
     lagged = insulation_rows(model)
     if lagged:
-        tables.append(PagedTable("PIPE INSULATION", ("Run", "System", "Size", "Material",
-                                                     "Insulation", "Heat trace", "LF"),
-                                 wrap_cells(lagged, {4: 44, 5: 30})))
+        tables.append(ScheduleTable("PIPE INSULATION", ("Run", "System", "Size", "Material",
+                                                        "Insulation", "Heat trace", "LF"),
+                                    lagged))
     return tables
 
 
 def write_plumbing_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
                             page: int = 0) -> None:
-    _write_paged(pdf, model, number, name, plumbing_tables(model), page)
+    write_tables(pdf, model, number, name, plumbing_tables(model), page)

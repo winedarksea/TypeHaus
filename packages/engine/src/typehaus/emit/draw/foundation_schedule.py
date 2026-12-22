@@ -219,7 +219,7 @@ def _bearing_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleT
         supports = ", ".join(sorted({_supported_element(model, s) for s in solids
                                      if _supported_element(model, s)}))
         rows.append((mark, kind, size, elevation_feet(sample.z0_m), str(len(solids)),
-                     _abbreviate(supports)))
+                     supports))
     return ScheduleTable(
         title="FOOTING / PAD SCHEDULE",
         columns=("MARK", "TYPE", "SIZE", "BEARING EL.", "QTY", "SUPPORTS"),
@@ -307,10 +307,6 @@ def _supported_element(model: ResolvedModel, solid: ResolvedSolid) -> str:
     return ""
 
 
-def _abbreviate(text: str, limit: int = 46) -> str:
-    return text if len(text) <= limit else text[: limit - 1] + "…"
-
-
 def _mark_order(mark: str) -> tuple[str, int]:
     prefix = mark.rstrip("0123456789")
     return prefix, int(mark[len(prefix):] or 0)
@@ -393,7 +389,7 @@ def _anchor_bolt_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
     for index, (size, items) in enumerate(sorted(grouped.items()), start=1):
         walls = sorted({tag for bolt in items for tag in getattr(bolt, "connects", ())})
         rows.append((f"A{index}", "CAST-IN BOLT", size or "NOT STATED",
-                     "PER PLAN", str(len(items)), _abbreviate(", ".join(walls), 20)))
+                     "PER PLAN", str(len(items)), ", ".join(walls)))
     return rows
 
 
@@ -445,11 +441,7 @@ def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]
         count = counts[(storey, kind, part)]
         carried = sorted({tag for ret in runs for tag in ret.element_tags[1:]
                           if tag in wall_tags})
-        # Narrow on purpose: this column sits beside the plan and a wide table costs the
-        # drawing a scale step. The per-run minimum rides in a sheet note; the walls
-        # carried are named by the first tag and a count.
-        walls = (f"{carried[0]} +{len(carried) - 1}" if len(carried) > 1
-                 else carried[0] if carried else f"{len(runs)} RUNS")
+        walls = ", ".join(carried) or f"{len(runs)} RUNS"
         rows.append((
             f"A{index}", f"{kind} — {storey.upper()}", part,
             f"{feet_inches(rules.mudsill_anchor_pitch_ft / M_TO_FT)} O.C.",

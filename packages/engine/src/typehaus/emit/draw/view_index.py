@@ -88,6 +88,11 @@ class ViewIndex:
         found = [str(ref) for view_id in view_ids if (ref := self.ref(view_id)) is not None]
         return sep.join(dict.fromkeys(found))
 
+    def where(self, view_id: str) -> str:
+        """``cite``, or "the full set" for a view this set leaves out, "" for one the house
+        does not have: a note may not send a reader nowhere, nor deny a sheet that exists."""
+        return self.cite(view_id) or ("the full set" if view_id in self.known else "")
+
     def series(self, *families: str) -> str:
         """The sheets a family of views is on: ``S-101`` for S-101.1 .. S-101.4."""
         numbers = dict.fromkeys(

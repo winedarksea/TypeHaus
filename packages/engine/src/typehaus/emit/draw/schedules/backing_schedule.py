@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from typehaus.emit.draw.schedules.paged_tables import PagedTable
+from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.resolve.model import ResolvedModel
 
 _M_TO_FT = 1.0 / 0.3048
@@ -40,7 +40,7 @@ def backing_use(purpose: str) -> str:
     return "OTHER"
 
 
-def backing_table(model: ResolvedModel) -> PagedTable:
+def backing_table(model: ResolvedModel) -> ScheduleTable:
     """One row per (stock, material, use): bands, walls, resolved pieces and their LF."""
     from typehaus.resolve.framing.backing_panels import backing_bands
 
@@ -68,6 +68,6 @@ def backing_table(model: ResolvedModel) -> PagedTable:
                      str(len(set().union(*(r["walls"] for r in groups.values())))),
                      str(sum(r["pieces"] for r in groups.values())),
                      f"{sum(r['lf'] for r in groups.values()):,.0f}"))
-    return PagedTable("WALL BACKING — BY STOCK, MATERIAL AND USE",
-                      ("Stock", "Material", "Use", "Bands", "Walls", "Pieces", "LF"),
-                      tuple(rows))
+    return ScheduleTable("WALL BACKING — BY STOCK, MATERIAL AND USE",
+                         ("Stock", "Material", "Use", "Bands", "Walls", "Pieces", "LF"),
+                         tuple(rows))

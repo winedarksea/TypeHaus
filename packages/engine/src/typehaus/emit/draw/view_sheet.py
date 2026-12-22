@@ -19,9 +19,11 @@ from typehaus.emit.draw.paper import NTS_LABEL
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.scene_bounds import _scene_bounds
+from typehaus.emit.draw.schedules.paged_tables import draw_plan_continues
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, set_view_scale
 from typehaus.emit.draw.sheet_furniture import _draw_north_arrow
 from typehaus.emit.draw.sheet_geometry import (
+    BAR_LANE_IN,
     NOTES_W_IN,
     PAD_IN,
     Rect,
@@ -61,8 +63,9 @@ class PlacedView:
 
 
 def write_view_sheet(pdf, model, number: str, title: str, *,
-                     views: Sequence[SheetView]) -> None:
-    """Compose ``views`` onto one sheet (a ``SheetSpec.page``)."""
+                     views: Sequence[SheetView], continues: str = "") -> None:
+    """Compose ``views`` onto one sheet (a ``SheetSpec.page``); ``continues`` is the sheet
+    their schedules are on."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -73,6 +76,7 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
     if len({item.caption.scale_label for item in placed}) == 1:  # one bar serves the sheet
         placed = [item if i == 0 else _without_bar(item) for i, item in enumerate(placed)]
     x0, y0, x1, y1 = content_box(size)
+    y0 += BAR_LANE_IN if continues else 0.0
     noted = any(item.scene.notes for item in placed)
     area = (x0, y0, x1 - (NOTES_W_IN + PAD_IN if noted else 0.0), y1)
     rects = pack([item.cell for item in placed], area, keep_out(size))
@@ -91,6 +95,8 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
     draw_notes(fig, dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
                                   for item in placed if item.scene.notes]),
                area[2] + PAD_IN, y1 - PAD_IN, size, noun="VIEW")
+    if continues:
+        draw_plan_continues(fig, size, continues)
     _draw_chrome(fig, model, number, title, sheet_scale(item.caption for item in placed), size)
     pdf.savefig(fig)
     _close(fig)

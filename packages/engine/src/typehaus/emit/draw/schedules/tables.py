@@ -1,165 +1,377 @@
-"""Matplotlib table layout for the schedule sheets — widths, fitting, truncation.
+"""The one table look: a schedule or note block measured into rows, then lettered.
 
-Everything here answers one question the sheet writers should not have to: given a box
-on a page and a list of rows, how wide is each column and what does not fit. The sheets
-above only say *what* to tabulate.
-
-Widths are measured, not counted. A character count is not a width — see ``_text_width``
-and ``_column_weights`` below for what that difference costs.
+Cells wrap and are never shortened. Light rules between rows, a heavier one under the header,
+no verticals. A block is laid into :class:`Row` records at a width; ``paged_tables`` places
+runs of them on sheets and :func:`draw_rows` letters them. All sizes are paper inches.
 """
 
 from __future__ import annotations
 
-from functools import lru_cache
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 
-# Column-width clamps, in lowercase-"n" widths of the table face. Below the floor a short
-# header ("V", "Qty") loses its own label; above the cap one prose column ("Locations",
-# "Basis") starves every number beside it. Both were read off E-602, the widest sheet in
-# the set. The pad covers matplotlib's inset of cell text from the rule, which measuring
-# the string alone does not see.
-_MIN_COL_W = 5.0
-_MAX_COL_W = 52.0
-_COL_PAD_W = 2.5
-_WIDTH_SAMPLE = 4  # longest cells per column actually measured
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.sheet_style import (
+    BODY,
+    BODY_HEAD,
+    HATCH_PEN,
+    HEADING,
+    INK,
+    OBJECT_PEN,
+    SCREEN,
+    TextRole,
+    text_kw,
+    text_width,
+)
 
-
-@lru_cache(maxsize=65536)
-def _text_width(text: str) -> float:
-    """Rendered width of ``text`` in the table face, in lowercase-"n" widths.
-
-    Measured, not estimated. A character count is not a width — a column of uppercase
-    element tags ("RM-M-BATH1, RM-S-SUITEBATH") runs ~35% wider than the same count of
-    mixed-case prose, and an estimate that was wrong in that direction is what let
-    E-602's last column run off the sheet. Cached because a schedule repeats its tags.
-    """
-    from matplotlib.font_manager import FontProperties
-    from matplotlib.textpath import TextPath
-
-    if not text:
-        return 0.0
-    prop = FontProperties(size=10)
-    return TextPath((0, 0), text, prop=prop).get_extents().width / _n_width()
-
-
-@lru_cache(maxsize=1)
-def _n_width() -> float:
-    """Width of a lowercase "n" in the table face — the unit the clamps above are in."""
-    from matplotlib.font_manager import FontProperties
-    from matplotlib.textpath import TextPath
-
-    return TextPath((0, 0), "nnnnnnnnnn", prop=FontProperties(size=10)).get_extents().width / 10.0
+CELL_GAP_IN = 0.20       #: least air between two columns
+MAX_CELL_GAP_IN = 0.60   #: past this a row is hard to follow across
+PROSE_IN = 3.4           #: the measure a long cell asks for
+MAX_CELL_IN = 5.5        #: the longest line a cell sets
+NOTE_IN = 5.8            #: the measure a note block asks for
+_MAX_NOTE_IN = 8.0
+_MAX_WORD_IN = 1.6       #: a longer unbroken word may break at its punctuation
+_PAD_IN = 0.035          #: over and under a row's lettering
+_INDENT_IN = 0.16
+_LEADING = 1.22
+_DASHES = {"", "—", "-", "–"}
+_NUMBER = re.compile(r"^[~+\-−]?\$?[\d,]*\.?\d+\s?(\"|'|%|[A-Za-z]{1,5}\d?)?$")
+_PART_NUMBER = re.compile(r"^\d{5}")
+_LABELLED = re.compile(r"^(?![•\d]+\.?\s)(\S(?:.{0,38}?\S)?)\s{2,}(\S.*)$")
+_LEAD = re.compile(r"^(•|\d+\.|K\d+:?|\([a-z\d]\))\s+")
 
 
-def _column_weights(rows: list[tuple], col_labels: tuple[str, ...]) -> list[float]:
-    """Relative column widths, from the widest cell each column actually holds.
+@dataclass(frozen=True)
+class Glyphs:
+    """One line of lettering: ``x`` from the block's left, ``drop`` from its row's top."""
 
-    matplotlib gives every column an equal share of the table, so a 44-character room
-    list and a 3-character voltage got the same inch. The long cell then drew past its
-    own boundary and was painted over by the next column's background — or, in the last
-    column, ran straight off the sheet edge, which is what clipped E-602's "Locations".
-    Sizing by content is the fix; ``cellLoc="left"`` means the overflow is always to the
-    right, so shrinking the lettering would never have recovered it.
-    """
-    weights = []
-    for index, label in enumerate(col_labels):
-        cells = [str(label)] + [str(row[index]) for row in rows if index < len(row)]
-        # Measuring every cell costs more than the layout is worth on a 900-row schedule.
-        # Character count ranks candidates well enough *within* one column — the alphabet
-        # does not change down a column — so only the longest few are actually measured.
-        candidates = sorted(set(cells), key=len, reverse=True)[:_WIDTH_SAMPLE]
-        widest = max(_text_width(text) for text in candidates)
-        weights.append(min(max(widest, _MIN_COL_W), _MAX_COL_W) + _COL_PAD_W)
-    total = sum(weights)
-    return [w / total for w in weights]
+    x: float
+    drop: float
+    text: str
+    role: TextRole
+    align: str = "left"
 
 
-def _shorten(text: str, budget: float) -> str:
-    """``text`` cut to ``budget`` n-widths on a list-item boundary, with the count kept.
-
-    A hard character slice produced "RM-A-STUDY, RM-M-STUDY, RM-S-PLANT, RM-S-STU": a
-    truncation the reader cannot see is a truncation, and a half-written tag reads as a
-    tag that does not exist. Say how many were dropped instead. Only called for columns
-    the caller marked truncatable, and only once the layout knows the width the column
-    actually got — which is why it lives here and not at the call site.
-    """
-    if _text_width(text) <= budget:
-        return text
-    items = text.split(", ")
-    kept: list[str] = []
-    for index, item in enumerate(items):
-        dropped = len(items) - index - 1
-        tail = f" +{dropped} more" if dropped else ""
-        # 0.9: the render runs wider than measured (S-603 "+1 more" crossed its rule).
-        if kept and _text_width(", ".join([*kept, item]) + tail) > budget * 0.9:
-            break
-        kept.append(item)
-    if len(kept) == 1 and _text_width(kept[0]) > budget:  # one item wider than the column
-        text = kept[0]
-        while text and _text_width(text + "…") > budget * 0.9:  # render runs wider than measured
-            text = text[:-1]
-        kept = [text + "…"]
-    dropped = len(items) - len(kept)
-    return ", ".join(kept) + (f" +{dropped} more" if dropped else "")
+@dataclass(frozen=True)
+class Row:
+    height: float
+    glyphs: tuple[Glyphs, ...] = ()
+    rule_pt: float = 0.0   #: pen of the rule under it; 0 draws none
+    keep: bool = False     #: stays with the row after it
 
 
-def _fit_cells(rows: list[tuple], col_widths: list[float], table_pt: float,
-               font_pt: float, truncate: tuple[int, ...]) -> list[tuple]:
-    """Shorten the truncatable columns to the width they were actually allotted.
+@dataclass(frozen=True)
+class Laid:
+    """A block at one width: a head (its title, and a table's column heads) and its rows."""
 
-    Two pads, not one: matplotlib insets the cell text from both rules, so a budget that
-    subtracts only the left inset leaves the last character sitting on the right one.
-    """
-    unit_pt = _n_width() * font_pt / 10.0  # one n-width at the size this table prints at
+    title: tuple[str, ...]
+    head: Row | None
+    rows: tuple[Row, ...]
+    width: float           #: how far its rules run
+    pt: float
+
+
+def _leading(pt: float) -> float:
+    return pt * _LEADING / 72.0
+
+
+def _chop(word: str, width: float, role: TextRole, pt: float) -> list[str]:
+    """``word`` in pieces no wider than ``width``, broken after punctuation where it can be."""
+    pieces, line = [], ""
+    for part in re.findall(r"[^\-/_,;:|.]*[\-/_,;:|.]?", word):
+        for bit in ([part] if text_width(part, role, pt) <= width else list(part)):
+            if line and text_width(line + bit, role, pt) > width:
+                pieces.append(line)
+                line = ""
+            line += bit
+    return [*pieces, line] if line else pieces or [""]
+
+
+def fold(text: str, width: float, role: TextRole = BODY, pt: float | None = None) -> list[str]:
+    """``text`` wrapped to ``width``; an over-long word breaks rather than overrunning."""
+    size = role.pt if pt is None else pt
+    space = text_width("n n", role, size) - text_width("nn", role, size)
+    lines: list[str] = []
+    for paragraph in text.split("\n"):
+        line, used = "", 0.0
+        for word in paragraph.split():
+            wide = text_width(word, role, size)
+            if line and used + space + wide <= width + 1e-6:
+                line, used = f"{line} {word}", used + space + wide
+                continue
+            if line:
+                lines.append(line)
+            *full, line = _chop(word, width, role, size) if wide > width + 1e-6 else [word]
+            lines.extend(full)
+            used = text_width(line, role, size)
+        lines.append(line)
+    return lines
+
+
+# --- tables ---------------------------------------------------------------------------
+
+
+def _cells(table: ScheduleTable, index: int) -> list[str]:
+    return [row[index] for row in table.rows
+            if not isinstance(row, str) and index < len(row)]
+
+
+def _natural(table: ScheduleTable, pt: float) -> list[tuple[float, float]]:
+    """``(floor, natural)`` width of each column."""
     out = []
-    for row in rows:
-        cells = list(row)
-        for index in truncate:
-            if index < len(cells):
-                budget = col_widths[index] * table_pt / unit_pt - 2 * _COL_PAD_W
-                cells[index] = _shorten(str(cells[index]), budget)
-        out.append(tuple(cells))
+    for index, label in enumerate(table.columns):
+        head = max((text_width(word, BODY_HEAD, pt) for word in label.split()), default=0.0)
+        floor = widest = head
+        for cell in set(_cells(table, index)):
+            widest = max(widest, text_width(cell, BODY, pt))
+            for word in cell.split():
+                floor = max(floor, min(text_width(word, BODY, pt), _MAX_WORD_IN))
+        out.append((floor + 0.01, max(floor, min(widest, MAX_CELL_IN)) + 0.01))
     return out
 
 
-def _add_table(fig, rows: list[tuple], col_labels: tuple[str, ...],
-               bbox: tuple[float, float, float, float],
-               truncate: tuple[int, ...] = ()) -> None:
-    """Contained tables: matplotlib's default rows are font-height-sized and spill past a
-    short axes (the ledger page is 11" tall). An explicit table bbox compresses rows to
-    fit; a list too long for the box at legible lettering is split into two side-by-side
-    runs, and the font tracks the row height. Column widths follow the content
-    (→ ``_column_weights``); they are computed over the full row list so a split table's
-    two runs stay aligned with each other."""
-    if not rows:
-        return
-    col_widths = _column_weights(rows, col_labels)
-    height_pt = bbox[3] * fig.get_size_inches()[1] * 72.0
-    capacity = max(4, int(height_pt / 7.5) - 1)  # rows that stay legible at ~6pt
-    chunks = [rows]
-    if len(rows) > capacity and len(rows) >= 8:
-        half = (len(rows) + 1) // 2
-        chunks = [rows[:half], rows[half:]]
-    gap = 0.02
-    width = (bbox[2] - gap * (len(chunks) - 1)) / len(chunks)
-    for column, chunk in enumerate(chunks):
-        ax = fig.add_axes((bbox[0] + column * (width + gap), bbox[1], width, bbox[3]))
-        ax.axis("off")
-        n = len(chunk) + 1  # + header row
-        frac = min(1.0, n * 11.0 / height_pt)  # 11pt rows until the box is full
-        row_pt = height_pt * frac / n
-        font_pt = max(3.2, min(6.0, row_pt * 0.72))
-        if truncate:
-            chunk = _fit_cells(chunk, col_widths,
-                               width * fig.get_size_inches()[0] * 72.0, font_pt, truncate)
-        table = ax.table(cellText=chunk, colLabels=col_labels, cellLoc="left",
-                         colLoc="left", colWidths=col_widths,
-                         bbox=(0.0, 1.0 - frac, 1.0, frac))
-        # ``fontsize=`` via ax.table does not stop the per-cell auto-shrink, which
-        # crushes any run containing one wide cell; pin the size explicitly.
-        table.auto_set_font_size(False)
-        table.set_fontsize(font_pt)
+def preferred_width(block: ScheduleBlock, pt: float = BODY.pt) -> float:
+    """The width ``block`` asks for: short columns whole, prose at a readable measure."""
+    if isinstance(block, NoteBlock) or not block.rows:
+        return NOTE_IN
+    columns = [min(natural, max(floor, PROSE_IN)) for floor, natural in _natural(table=block,
+                                                                                pt=pt)]
+    return max(sum(columns) + CELL_GAP_IN * (len(columns) - 1),
+               min(text_width(block.title, HEADING), 3.0))
+
+
+def least_width(block: ScheduleBlock, pt: float = BODY.pt) -> float:
+    """Under this a cell would break inside a word."""
+    if isinstance(block, NoteBlock) or not block.rows:
+        return NOTE_IN / 2.0
+    return sum(f for f, _n in _natural(block, pt)) + CELL_GAP_IN * (len(block.columns) - 1)
+
+
+def _column_widths(table: ScheduleTable, width: float, pt: float) -> tuple[list[float], float]:
+    """Column widths and the gap between them, filling ``width`` up to the gap's ceiling."""
+    columns = _natural(table, pt)
+    gaps = max(len(columns) - 1, 1)
+    room = width - CELL_GAP_IN * gaps
+    natural = [n for _f, n in columns]
+    if sum(natural) <= room:
+        return natural, min(MAX_CELL_GAP_IN, CELL_GAP_IN + (room - sum(natural)) / gaps)
+    floors = [f for f, _n in columns]
+    if sum(floors) >= room:
+        return [f * room / sum(floors) for f in floors], CELL_GAP_IN
+    low, high = 0.0, max(natural)
+    for _ in range(40):  # the widest columns give way first
+        cap = (low + high) / 2.0
+        used = sum(min(n, max(f, cap)) for f, n in columns)
+        low, high = (cap, high) if used <= room else (low, cap)
+    return [min(n, max(f, low)) for f, n in columns], CELL_GAP_IN
+
+
+def _is_numeric(cells: Sequence[str]) -> bool:
+    told = [cell.strip() for cell in cells if cell.strip() not in _DASHES]
+    return bool(told) and all(_NUMBER.match(cell) and not _PART_NUMBER.match(cell)
+                              for cell in told)
+
+
+def _row(cells: Sequence[str], starts: Sequence[float], widths: Sequence[float],
+         right: Sequence[bool], role: TextRole, pt: float, rule_pt: float, *,
+         from_foot: bool = False, keep: bool = False) -> Row:
+    lead = _leading(pt)
+    folded = [fold(cell, width, role, pt) for cell, width in zip(cells, widths, strict=True)]
+    lines = max((len(cell) for cell in folded), default=1)
+    glyphs = []
+    for index, cell in enumerate(folded):
+        skip = lines - len(cell) if from_foot else 0
+        x = starts[index] + (widths[index] if right[index] else 0.0)
+        glyphs += [Glyphs(x, _PAD_IN + (skip + k + 0.78) * lead, text, role,
+                          "right" if right[index] else "left")
+                   for k, text in enumerate(cell) if text]
+    return Row(lines * lead + 2 * _PAD_IN, tuple(glyphs), rule_pt, keep)
+
+
+def _lay_table(table: ScheduleTable, width: float, pt: float) -> Laid:
+    if not table.rows:  # its notes still print
+        return _lay_notes(NoteBlock(table.title, table.notes, numbered=False), width, pt)
+    widths, gap = _column_widths(table, width, pt)
+    starts = [sum(widths[:i]) + gap * i for i in range(len(widths))]
+    used = sum(widths) + gap * (len(widths) - 1)
+    if used > 0.7 * width:
+        used = width  # the last column's air, so stacked tables end on one line
+    right = [_is_numeric(_cells(table, i)) for i in range(len(widths))]
+    head = None
+    if any(label.strip() for label in table.columns):
+        head = _row(table.columns, starts, widths, right, BODY_HEAD, pt, OBJECT_PEN,
+                    from_foot=True)
+    rows = []
+    for row in table.rows:
+        if isinstance(row, str):  # a section row
+            made = _row((row,), (0.0,), (used,), (False,), BODY_HEAD, pt, HATCH_PEN, keep=True)
+            drop = 0.08
+            rows.append(Row(made.height + drop, tuple(
+                Glyphs(g.x, g.drop + drop, g.text, g.role) for g in made.glyphs),
+                HATCH_PEN, True))
+        else:
+            rows.append(_row(row, starts, widths, right, BODY, pt, HATCH_PEN))
+    if table.notes:
+        rows.append(Row(0.06, keep=True))
+        for note in table.notes:
+            rows.extend(_paragraph(note, 0.0, min(used, _MAX_NOTE_IN), pt))
+    return Laid(tuple(fold(table.title, max(used, min(width, 3.0)), HEADING)), head,
+                tuple(rows), used, pt)
+
+
+# --- notes ----------------------------------------------------------------------------
+
+
+def _lines(texts: Sequence[str], x: float, pt: float, after: float) -> list[Row]:
+    """One row a line, so a long note may cross a column but never leaves a line alone."""
+    lead = _leading(pt)
+    last = len(texts) - 1
+    return [Row(lead + (after if k == last else 0.0), (Glyphs(x, 0.78 * lead, text, BODY),),
+                keep=k < last and (k == 0 or k == last - 1))
+            for k, text in enumerate(texts)]
+
+
+def _paragraph(note: str, x: float, width: float, pt: float, after: float = 0.05) -> list[Row]:
+    """A note, hanging under its bullet or number."""
+    match = _LEAD.match(note)
+    if match is None:
+        return _lines(fold(note, width - x, BODY, pt), x, pt, after)
+    mark = match.group(1)
+    hang = max(0.14 if mark == "•" else 0.24, text_width(mark, BODY, pt) + 0.07)
+    rows = _lines(fold(note[match.end():], width - x - hang, BODY, pt), x + hang, pt, after)
+    first = Glyphs(x, 0.78 * _leading(pt), mark, BODY)
+    return [Row(rows[0].height, (first, *rows[0].glyphs), 0.0, rows[0].keep), *rows[1:]]
+
+
+@dataclass(frozen=True)
+class _Note:
+    depth: int
+    label: str | None   #: a ``LABEL    value`` line's label; ``""`` continues the one above
+    text: str
+
+
+def _parse(note: str) -> _Note:
+    lead = len(note) - len(note.lstrip())
+    text = note.strip()
+    if lead >= 12:
+        return _Note(0, "", re.sub(r"\s{2,}", " · ", text))
+    match = _LABELLED.match(text)
+    if match:
+        return _Note(lead // 2, match.group(1), re.sub(r"\s{2,}", " · ", match.group(2)))
+    return _Note(lead // 2, None, text)
+
+
+def _lay_notes(block: NoteBlock, width: float, pt: float) -> Laid:
+    width = min(width, _MAX_NOTE_IN)
+    if block.numbered:
+        notes = [_Note(0, None, f"{i}. {note}") for i, note in enumerate(block.notes, start=1)]
+    else:
+        notes = [_parse(note) for note in block.notes]
+    labels: dict[int, float] = {}
+    for note in notes:
+        if note.label:
+            labels[note.depth] = min(max(labels.get(note.depth, 0.0),
+                                         text_width(note.label, BODY_HEAD, pt)), 0.42 * width)
+    rows: list[Row] = []
+    for index, note in enumerate(notes):
+        x = note.depth * _INDENT_IN
+        if not note.text:
+            rows.append(Row(_leading(pt) * 0.5))
+        elif note.label is not None:
+            at = x + labels.get(note.depth, 0.0) + 0.14
+            body = _lines(fold(note.text, width - at, BODY, pt), at, pt, 0.05)
+            names = fold(note.label, max(at - x - 0.14, 0.5), BODY_HEAD, pt) if note.label else []
+            body += [Row(_leading(pt))] * (len(names) - len(body))
+            for k, name in enumerate(names):
+                glyph = Glyphs(x, 0.78 * _leading(pt), name, BODY_HEAD)
+                body[k] = Row(body[k].height, (glyph, *body[k].glyphs), 0.0, body[k].keep)
+            rows += body
+        elif (index + 1 < len(notes) and notes[index + 1].depth > note.depth
+              and not _LEAD.match(note.text)):
+            # A line with others under it heads them.
+            rows += [Row(row.height, tuple(Glyphs(g.x, g.drop, g.text, BODY_HEAD)
+                                           for g in row.glyphs), 0.0, True)
+                     for row in _lines(fold(note.text, width - x, BODY_HEAD, pt), x, pt, 0.02)]
+        else:
+            rows += _paragraph(note.text, x, width, pt)
+    return Laid(tuple(fold(block.title, width, HEADING)), None, tuple(rows), width, pt)
+
+
+def lay(block: ScheduleBlock, width: float, pt: float = BODY.pt) -> Laid:
+    """``block`` measured at ``width``."""
+    return (_lay_notes if isinstance(block, NoteBlock) else _lay_table)(block, width, pt)
+
+
+def broken(laid: Laid, tallest: float) -> Laid:
+    """``laid`` with every row over ``tallest`` cut between its lines, so it can cross pages."""
+    if all(row.height <= tallest for row in laid.rows):
+        return laid
+    lead, rows = _leading(laid.pt), []
+    step = int((tallest - 2 * _PAD_IN) / lead) * lead
+    for row in laid.rows:
+        start = 0.0
+        while row.height - start > tallest:
+            rows.append(_slice(row, start, start + step + _PAD_IN, 0.0, False))
+            start += step
+        rows.append(_slice(row, start, row.height, row.rule_pt, row.keep) if start else row)
+    return replace(laid, rows=tuple(rows))
+
+
+def _slice(row: Row, top: float, bottom: float, rule_pt: float, keep: bool) -> Row:
+    """The lines of ``row`` whose baselines fall in ``top:bottom``."""
+    lines = tuple(replace(g, drop=g.drop - top) for g in row.glyphs if top < g.drop <= bottom)
+    return Row(bottom - top, lines, rule_pt, keep)
+
+
+# --- drawing --------------------------------------------------------------------------
+
+_TITLE_LEAD_IN = HEADING.pt * 1.25 / 72.0
+CONTINUED = " (continued)"
+
+
+def head_height(laid: Laid) -> float:
+    """The title and column heads over a run of the block's rows."""
+    return (len(laid.title) * _TITLE_LEAD_IN + 0.06 if laid.title != ("",) else 0.0) + (
+        laid.head.height if laid.head else 0.0)
+
+
+def draw_rows(fig, laid: Laid, start: int, stop: int, x: float, top: float) -> None:
+    """Letter ``laid``'s head and its rows ``start:stop`` with the top-left at ``(x, top)``."""
+    from matplotlib.lines import Line2D
+
+    width_in, height_in = fig.get_size_inches()
+
+    def letter(glyph: Glyphs, y: float, pt: float) -> None:
+        fig.text((x + glyph.x) / width_in, (y - glyph.drop) / height_in, glyph.text,
+                 ha=glyph.align, va="baseline", parse_math=False,
+                 **text_kw(glyph.role, fontsize=pt))
+
+    def rule(y: float, pen: float, ink: str) -> None:
+        fig.add_artist(Line2D([x / width_in, (x + laid.width) / width_in],
+                              [y / height_in] * 2, linewidth=pen, color=ink,
+                              solid_capstyle="butt"))
+
+    y = top
+    if laid.title != ("",):
+        for index, text in enumerate(laid.title):
+            tail = CONTINUED if start and index == len(laid.title) - 1 else ""
+            letter(Glyphs(0.0, 0.78 * _TITLE_LEAD_IN, text + tail, HEADING), y, HEADING.pt)
+            y -= _TITLE_LEAD_IN
+        y -= 0.06
+    if laid.head is not None:
+        for glyph in laid.head.glyphs:
+            letter(glyph, y, laid.pt)
+        y -= laid.head.height
+        rule(y, laid.head.rule_pt, INK)
+    for row in laid.rows[start:stop]:
+        for glyph in row.glyphs:
+            letter(glyph, y, laid.pt)
+        y -= row.height
+        if row.rule_pt:
+            rule(y, row.rule_pt, SCREEN)
 
 
 def _number(value: object, fmt: str) -> str:
-    """A stated number in ``fmt``, or an em dash — never a plausible-looking zero."""
+    """A stated number in ``fmt``, or blank — never a plausible-looking zero."""
     return fmt.format(value) if isinstance(value, (int, float)) else ""

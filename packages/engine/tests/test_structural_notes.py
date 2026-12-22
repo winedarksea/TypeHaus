@@ -163,27 +163,26 @@ def test_divisions_03_and_05_are_on_s001_and_not_on_a002(catlin_model_ro):
         assert any(line.startswith(number) for line in on_s001)
 
 
-def test_every_line_wraps_to_its_column_and_nothing_is_dropped(catlin_model_ro, profile):
-    """Lines wrap to the column's measure rather than being clipped, and whatever does not
-    fit continues on S-001.1 — every word of every block is placed somewhere."""
+def test_every_word_is_placed_and_no_line_overruns_its_column(catlin_model_ro, profile):
     from typehaus.emit.draw.paper import LEDGER
-    from typehaus.emit.draw.schedules.blocks import (
-        _COLUMN_GAP_IN,
-        NOTE_PT,
-        _note_geometry,
-        paginate_note_blocks,
-    )
+    from typehaus.emit.draw.schedule_block import note_blocks
+    from typehaus.emit.draw.schedules.paged_tables import paginate
     from typehaus.emit.draw.schedules.structural_notes import structural_note_blocks
-    from typehaus.emit.draw.typography import wrap_columns_for
+    from typehaus.emit.draw.sheet_style import text_width
 
     blocks = structural_note_blocks(catlin_model_ro, profile)
-    pages = paginate_note_blocks(blocks, LEDGER)
-    _x0, _top, pitch, _columns, _per = _note_geometry(LEDGER)
-    measure = wrap_columns_for(pitch - _COLUMN_GAP_IN, NOTE_PT)
-    placed = [text for page in pages for _c, _r, text, title in page if not title]
-    assert all(len(text) <= measure for text in placed)
-    assert " ".join(" ".join(placed).split()) == " ".join(
-        " ".join(line for _t, lines in blocks for line in lines).split())
+    pieces = [p for page in paginate(note_blocks(blocks), LEDGER) for p in page]
+    glyphs = [(p, g) for p in pieces for row in p.laid.rows[p.start:p.stop]
+              for g in row.glyphs]
+    for piece, glyph in glyphs:
+        assert glyph.x + text_width(glyph.text, glyph.role, piece.laid.pt) <= (
+            piece.laid.width + 0.01), glyph.text
+
+    def letters(texts):
+        return sorted("".join(texts).replace("·", "").replace(" ", ""))
+
+    assert letters(g.text for _p, g in glyphs) == letters(
+        line for _t, lines in blocks for line in lines)
 
 
 def test_the_sheet_composes_with_nothing_dropped(catlin_model_ro, profile, tmp_path):

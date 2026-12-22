@@ -31,6 +31,12 @@ from typehaus.emit.draw.schedules import (  # noqa: F401 — _write_hardware_sch
     _write_ventilation_sheet,
     write_compare_sheet,
 )
+from typehaus.emit.draw.schedules.architectural import (
+    general_notes_blocks,
+    symbols_legend_tables,
+)
+from typehaus.emit.draw.schedules.energy import energy_blocks, ventilation_blocks
+from typehaus.emit.draw.schedules.paged_tables import page_count
 from typehaus.emit.draw.schedules.structural_notes import (
     _write_structural_notes,
     structural_notes_pages,
@@ -144,7 +150,8 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
                if (spec := kept(sheet, chosen, preferences)) is not None]
     index = index_of(printed, every)
     with set_view_index(index):
-        final = [replace(page, paper=paper) for sheet in printed for page in paged(sheet)]
+        final = [replace(page, paper=paper) for sheet in printed
+                 for page in paged(sheet, model, paper)]
         final = add_cover(final, model, cover_profile, report, paper)
     cover = next(iter(printed[0].views)) if printed else None
     final = [sheet if sheet.views or cover is None else replace(sheet, views=(cover,))
@@ -168,14 +175,18 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
     return [
         table_sheet("general.cover", COVER_TITLE, _write_cover),  # planned by add_cover
         table_sheet("general.notes", "General notes",
-                    partial(_write_general_notes, profile=profile)),
+                    partial(_write_general_notes, profile=profile),
+                    lambda: page_count(general_notes_blocks(model, profile), paper)),
         table_sheet("general.symbols", "Symbols, abbreviations and line weights",
-                    _write_symbols_legend),
+                    _write_symbols_legend,
+                    lambda: page_count(symbols_legend_tables(model), paper)),
         table_sheet("general.energy", "Energy compliance summary",
-                    partial(_write_energy_sheet, preferences=preferences)),
+                    partial(_write_energy_sheet, preferences=preferences),
+                    lambda: page_count(energy_blocks(model, preferences), paper)),
         # Its own sheet: the MN Energy Code certificate is posted at the panel and read there.
         table_sheet("general.ventilation", "Ventilation and energy certificate",
-                    partial(_write_ventilation_sheet, preferences=preferences)),
+                    partial(_write_ventilation_sheet, preferences=preferences),
+                    lambda: page_count(ventilation_blocks(model, preferences), paper)),
         drawing_sheet(DEFAULT_SHEETS["site.plan"], "Site plan", "site.plan",
                       schedule_plan_sheet(build_site_plan), north_arrow=True),
         # Unconditional: a house with nothing authored most needs a sheet saying what is and

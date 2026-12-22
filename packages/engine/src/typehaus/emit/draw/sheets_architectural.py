@@ -34,15 +34,19 @@ from typehaus.emit.draw.schedules import (
     _write_room_finish_schedule,
     _write_specifications,
 )
-from typehaus.emit.draw.schedules.architectural import specification_sections
+from typehaus.emit.draw.schedules.architectural import specification_blocks, specification_sections
 from typehaus.emit.draw.schedules.casework import (
     casework_tables,
     has_casework_schedule,
     write_casework_schedule,
 )
-from typehaus.emit.draw.schedules.openings import opening_tables
+from typehaus.emit.draw.schedules.openings import opening_tables, room_finish_tables
 from typehaus.emit.draw.schedules.paged_tables import page_count
-from typehaus.emit.draw.schedules.paint import has_paint_schedule, write_paint_schedule
+from typehaus.emit.draw.schedules.paint import (
+    has_paint_schedule,
+    paint_tables,
+    write_paint_schedule,
+)
 from typehaus.emit.draw.section import (
     build_annotated_section,
     build_center_section,
@@ -64,7 +68,8 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
     sheets: list[SheetSpec] = []
     if specification_sections(model):
         sheets.append(table_sheet("notes.specifications", "Architectural specifications",
-                                  _write_specifications))
+                                  _write_specifications,
+                                  lambda: page_count(specification_blocks(model), paper)))
     drawn = [tag for tag in level_tags if any(wall.storey == tag for wall in at[tag].walls)]
     for number, storey in enumerate(drawn, start=101):
         sheets.append(drawing_sheet(f"A-{number}", storey_view(storey, "plan"),
@@ -163,9 +168,10 @@ def _schedules(model: ResolvedModel, paper: tuple[float, float]) -> list[SheetSp
                     partial(_write_opening_schedule, kinds="window"),
                     lambda: page_count(opening_tables(model, "window"), paper)),
         table_sheet("schedule.finishes", "Room finish schedule", _write_room_finish_schedule,
-                    sets=FULL_ONLY)]
+                    lambda: page_count(room_finish_tables(model), paper), sets=FULL_ONLY)]
     if has_paint_schedule(model):
         sheets.append(table_sheet("schedule.paint", "Paint schedule", write_paint_schedule,
+                                  lambda: page_count(paint_tables(model), paper),
                                   sets=FULL_ONLY))
     # Stair geometry and guards (S1-103, S3-107): R311.7 / R312 review reads both.
     if has_stair_schedule(model):

@@ -6,8 +6,8 @@ length is the resolved one. A straight-line length is an estimate and is marked 
 
 from __future__ import annotations
 
-from typehaus.emit.draw.schedules.paged_tables import PagedTable, wrap_cells
-from typehaus.emit.draw.schedules.structural import _write_paged
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.model.nec import NEC, cite
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -63,7 +63,7 @@ def bond_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     return tuple(rows)
 
 
-def note_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
+def grounding_notes(model: ResolvedModel) -> tuple[str, ...]:
     standard = model.grounding.standard
     spacing = getattr(getattr(standard, "min_rod_spacing", None), "meters", None)
     notes = [
@@ -80,26 +80,25 @@ def note_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
         "CONDUCTOR LENGTHS ARE PLAN LENGTHS WITH NO SLACK; ~ MARKS A STRAIGHT-LINE ESTIMATE "
         "BETWEEN ENDPOINTS.",
     ]
-    return tuple((f"{i}.", text) for i, text in enumerate(notes, start=1))
+    return tuple(notes)
 
 
-def grounding_tables(model: ResolvedModel) -> list[PagedTable]:
+def grounding_tables(model: ResolvedModel) -> list[ScheduleBlock]:
     tables = []
     if model.grounding.electrodes:
-        tables.append(PagedTable(
+        tables.append(ScheduleTable(
             "GROUNDING ELECTRODE SCHEDULE",
             ("Tag", "Kind", "Use", "Length", "Basis"),
-            wrap_cells(electrode_rows(model), {3: 28, 4: 56})))
+            electrode_rows(model)))
     if model.grounding.bonds:
-        tables.append(PagedTable(
+        tables.append(ScheduleTable(
             "BONDING CONDUCTOR SCHEDULE",
             ("Tag", "Role", "From", "To", "Size", "Metal", "Cover", "LF"),
             bond_rows(model)))
-    tables.append(PagedTable("GROUNDING NOTES", ("No.", "Note"),
-                             wrap_cells(note_rows(model), {1: 80})))
+    tables.append(NoteBlock("GROUNDING NOTES", grounding_notes(model)))
     return tables
 
 
 def write_grounding_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
                              page: int = 0) -> None:
-    _write_paged(pdf, model, number, name, grounding_tables(model), page)
+    write_tables(pdf, model, number, name, grounding_tables(model), page)

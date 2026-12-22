@@ -131,7 +131,8 @@ def starter_model(starter_dir):
     return resolve(load_plan(starter_dir).plan)[0]
 
 
-_CITED = re.compile(r"\b[GCSAPME]-\d{3}(?:\.\d+)?\b")
+#: G is G-0xx only: a shackle's model number is G-209.
+_CITED = re.compile(r"\b(?:G-0\d\d|[CSAPME]-\d{3})(?:\.\d+)*\b")
 
 
 @pytest.mark.slow

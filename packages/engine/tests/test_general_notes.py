@@ -1,46 +1,21 @@
-"""G-002 and the specification sheets (→ 30 §Notes).
-
-Two defects with one cause. G-002 collected the whole of every ``Transition.notes``
-markdown file — 637 lines on catlin — laid them into four columns, and ``break``ed out of
-both loops when it ran out of column. It dropped the rest with no marker: a permit sheet
-that silently loses construction notes. And the notes it was reprinting were already on
-the detail sheets, which is the duplication CSI's *say it once* exists to stop.
-"""
+"""G-002 and the specification sheets (→ 30 §Notes): G-002 indexes the detail notes, never
+reprints them."""
 
 from __future__ import annotations
 
 from typehaus.emit.draw.schedules.architectural import (
     MASTERFORMAT_DIVISIONS,
     _general_note_blocks,
-    _lay_out_blocks,
     _sheet_note_index,
     specification_sections,
 )
 
 
 def test_g002_is_bounded_by_construction_not_by_the_notes(catlin_model_ro):
-    """The fix that matters. A fixed list of derived blocks plus one entry per notes file
-    cannot outgrow the sheet, where a loop over unbounded prose always could."""
     blocks = _general_note_blocks(catlin_model_ro, None)
     titles = [title for title, _ in blocks]
     assert titles[:5] == ["CODE & JURISDICTION", "DIMENSIONS", "SCOPE", "ENVELOPE",
                           "SUBSTITUTIONS"]
-    total = sum(len(lines) + 2 for _, lines in blocks)
-    assert total < 260, f"G-002 is {total} lines; four columns hold about 260"
-
-
-def test_g002_never_truncates_silently(catlin_model_ro):
-    """The belt. It reports what it could not place instead of dropping it."""
-    import matplotlib.pyplot as plt
-
-    fig = plt.figure(figsize=(17.0, 11.0))
-    try:
-        assert _lay_out_blocks(fig, _general_note_blocks(catlin_model_ro, None)) == 0
-        # And it counts rather than drops when it genuinely cannot fit.
-        huge = [(f"BLOCK {i}", ["x"] * 60) for i in range(12)]
-        assert _lay_out_blocks(fig, huge) > 0
-    finally:
-        plt.close(fig)
 
 
 def test_the_note_index_points_at_sheets_that_exist(catlin_model_ro, catlin_sheet_index):

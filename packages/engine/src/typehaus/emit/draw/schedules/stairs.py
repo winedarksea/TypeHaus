@@ -11,13 +11,8 @@ import math
 from collections import defaultdict
 from types import SimpleNamespace
 
-from typehaus.emit.draw.schedules.paged_tables import (
-    PagedTable,
-    continuation_number,
-    draw_page,
-    wrap_cells,
-)
-from typehaus.emit.draw.sheet_writer import schedule_sheet
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
@@ -193,38 +188,38 @@ def guard_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
 
 
 _NOTES = (
-    ("Total rise is finished floor to finished floor; risers are equal over it (R311.7.5.1).",),
-    ("Going is nosing to nosing; tread is the board depth; run is goings per flight.",),
-    ("Width is the tread board; R311.7.1 clear widths past rails are graded in the check.",),
-    ("Headroom: lowest plumb clearance over the nosing line and landings (R311.7.2).",),
-    ("Guard height above the walking surface (R312.1.2); handrail above nosings (R311.7.8.1).",),
-    ("Rail top / bottom: top of top rail / underside of bottom rail as drawn, same datum.",),
-    ("Max c/c: supports along the plan path. Max opening: widest drawn gap (R312.1.3, 4\").",),
+    "Total rise is finished floor to finished floor; risers are equal over it (R311.7.5.1).",
+    "Going is nosing to nosing; tread is the board depth; run is goings per flight.",
+    "Width is the tread board; R311.7.1 clear widths past rails are graded in the check.",
+    "Headroom: lowest plumb clearance over the nosing line and landings (R311.7.2).",
+    "Guard height above the walking surface (R312.1.2); handrail above nosings (R311.7.8.1).",
+    "Rail top / bottom: top of top rail / underside of bottom rail as drawn, same datum.",
+    "Max c/c: supports along the plan path. Max opening: widest drawn gap (R312.1.3, 4\").",
 )
 
 
-def _see_also(model: ResolvedModel) -> tuple[tuple[str], ...]:
+def _see_also(model: ResolvedModel) -> tuple[str, ...]:
     index = view_index(model)
     found = [f"{text.format(ref)}." for text, ref in (
         ("Mounting hardware: {} guard and handrail table", index.cite("schedule.hardware")),
         ("Typical bays: {}", index.cite("detail.guards"))) if ref]
-    return ((" ".join(found),),) if found else ()
+    return (" ".join(found),) if found else ()
 
 
-def stair_schedule_tables(model: ResolvedModel) -> list[PagedTable]:
+def stair_schedule_tables(model: ResolvedModel) -> list[ScheduleBlock]:
     return [
-        PagedTable("STAIRS",
-                   ("Stair", "Levels", "Layout", "Risers", "Total rise", "Treads",
-                    "Tread / nosing", "Run", "Width", "Landings", "Min headroom",
-                    "Handrails"),
-                   wrap_cells(stair_rows(model), {11: 36})),
-        PagedTable("LANDINGS", ("Stair", "Landing", "Deck top EL", "Depth (travel)", "Width"),
-                   landing_rows(model)),
-        PagedTable("GUARDS AND HANDRAILS",
-                   ("Railing", "Role", "Serves", "Type", "Mount", "Datum", "Height",
-                    "Rail top / bottom", "Posts", "Max c/c", "Max opening", "Ends"),
-                   guard_rows(model)),
-        PagedTable("NOTES", ("Note",), _NOTES + _see_also(model)),
+        ScheduleTable("STAIRS",
+                      ("Stair", "Levels", "Layout", "Risers", "Total rise", "Treads",
+                       "Tread / nosing", "Run", "Width", "Landings", "Min headroom",
+                       "Handrails"),
+                      stair_rows(model)),
+        ScheduleTable("LANDINGS", ("Stair", "Landing", "Deck top EL", "Depth (travel)", "Width"),
+                      landing_rows(model)),
+        ScheduleTable("GUARDS AND HANDRAILS",
+                      ("Railing", "Role", "Serves", "Type", "Mount", "Datum", "Height",
+                       "Rail top / bottom", "Posts", "Max c/c", "Max opening", "Ends"),
+                      guard_rows(model)),
+        NoteBlock("NOTES", _NOTES + _see_also(model)),
     ]
 
 
@@ -235,7 +230,4 @@ def has_stair_schedule(model: ResolvedModel) -> bool:
 def write_stair_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
                          page: int = 0) -> None:
     """A-605 (and its continuations)."""
-    base = number if page == 0 else number.rsplit(".", 1)[0]
-    with schedule_sheet(pdf, model, number, name) as fig:
-        draw_page(fig, stair_schedule_tables(model), tuple(fig.get_size_inches()), page,
-                  continuation_number(base, page + 1))
+    write_tables(pdf, model, number, name, stair_schedule_tables(model), page)

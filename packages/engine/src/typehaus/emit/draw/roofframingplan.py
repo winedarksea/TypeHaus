@@ -19,6 +19,7 @@ from typehaus.emit.draw.scene import Leader, NamedPoint, Polyline, Scene, SceneB
 from typehaus.emit.draw.schedule_block import (
     BlockMetrics,
     NoteBlock,
+    ScheduleBlock,
     ScheduleTable,
     emit_block_columns,
     metrics_for,
@@ -96,7 +97,8 @@ _BLOCKING_TITLES = {
 def build_roof_framing_plan(model: ResolvedModel, roof_tag: str,
                             metrics: BlockMetrics | None = None,
                             dimension_scale: float = PLAN_RESERVATION_SCALE,
-                            preferences: object = None) -> Scene:
+                            preferences: object = None,
+                            collect: list[ScheduleBlock] | None = None) -> Scene:
     """Build the S-102 IR scene for the ``ResolvedRoof`` with tag ``roof_tag``."""
     b = SceneBuilder(name=f"roof-framing-{roof_tag}", units="in")
     roof = next((item for item in model.roofs if item.tag == roof_tag), None)
@@ -118,7 +120,8 @@ def build_roof_framing_plan(model: ResolvedModel, roof_tag: str,
     drift = roof_snow_drift(model, roof, preferences)
     _emit_drift_marks(b, model, roof, drift, preferences)
     emit_structural_tiers(b, _roof_tiers(model, roof), dimension_scale)
-    _emit_schedule_column(b, model, roof, plan_points, metrics, preferences, drift)
+    _emit_schedule_column(b, model, roof, plan_points, metrics, preferences, drift,
+                          collect)
     return b.build()
 
 
@@ -477,7 +480,8 @@ def _has_uplift_connector(model: ResolvedModel, roof: ResolvedRoof) -> bool:
 def _emit_schedule_column(b: SceneBuilder, model: ResolvedModel, roof: ResolvedRoof,
                           plan_points: list[tuple[float, float]],
                           metrics: BlockMetrics, preferences: object = None,
-                          drift: DriftReach | None = None) -> None:
+                          drift: DriftReach | None = None,
+                          collect: list[ScheduleBlock] | None = None) -> None:
     notes = tuple(roof_framing_notes(model, roof, preferences, drift))
     missing = tuple(f"{finding.check_id}: {finding.message}"
                     for finding in roof_framing_findings(model, roof))
@@ -486,4 +490,4 @@ def _emit_schedule_column(b: SceneBuilder, model: ResolvedModel, roof: ResolvedR
                            *((ridge,) if ridge is not None else ()),
                            NoteBlock("ROOF FRAMING NOTES", notes),
                            NoteBlock("NOT SHOWN — MISSING MODEL INPUTS", missing)),
-                       plan_points, metrics)
+                       plan_points, metrics, collect=collect)

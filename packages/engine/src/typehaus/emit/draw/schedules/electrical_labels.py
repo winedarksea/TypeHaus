@@ -6,8 +6,8 @@ on an open question says so in the note, and an unauthored input prints as NOT A
 
 from __future__ import annotations
 
-from typehaus.emit.draw.schedules.paged_tables import PagedTable, wrap_cells
-from typehaus.emit.draw.schedules.structural import _write_paged
+from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -31,12 +31,12 @@ def label_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     return tuple(rows)
 
 
-def label_tables(model: ResolvedModel) -> list[PagedTable]:
-    return [PagedTable("ELECTRICAL LABEL SCHEDULE (NEC)",
-                       ("NEC", "Wording", "Host", "Location", "Qty", "Note"),
-                       wrap_cells(label_rows(model), {1: 46, 3: 40, 5: 30}))]
+def label_tables(model: ResolvedModel) -> list[ScheduleTable]:
+    return [ScheduleTable("ELECTRICAL LABEL SCHEDULE (NEC)",
+                          ("NEC", "Wording", "Host", "Location", "Qty", "Note"),
+                          label_rows(model))]
 
 
 def write_label_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
                          page: int = 0) -> None:
-    _write_paged(pdf, model, number, name, label_tables(model), page)
+    write_tables(pdf, model, number, name, label_tables(model), page)

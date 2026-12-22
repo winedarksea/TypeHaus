@@ -6,9 +6,8 @@ schedule names the same products the BOM and the paint RFQ print. A-603 cites th
 
 from __future__ import annotations
 
-from typehaus.emit.draw.schedules.tables import _add_table
-from typehaus.emit.draw.sheet_writer import schedule_sheet, section
-from typehaus.emit.draw.table_page import fraction_page
+from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -57,9 +56,11 @@ def paint_rows(library) -> tuple[tuple[str, ...], list[tuple[str, ...]]]:
     return header, rows
 
 
-def write_paint_schedule(pdf, model: ResolvedModel, number: str, name: str) -> None:
+def paint_tables(model: ResolvedModel) -> list[ScheduleTable]:
     header, rows = paint_rows(model.plan.library)
-    with schedule_sheet(pdf, model, number, name) as fig:
-        fig = fraction_page(fig)
-        section(fig, 0.04, 0.93, "PAINT SCHEDULE")
-        _add_table(fig, rows, header, bbox=(0.04, 0.45, 0.92, 0.46))
+    return [ScheduleTable("PAINT SCHEDULE", header, rows)]
+
+
+def write_paint_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
+                         page: int = 0) -> None:
+    write_tables(pdf, model, number, name, paint_tables(model), page)

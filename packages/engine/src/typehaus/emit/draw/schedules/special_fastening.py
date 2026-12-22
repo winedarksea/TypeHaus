@@ -14,7 +14,7 @@ def _short(source: str) -> str:
     """The citation's first clause, as a drawing note carries it."""
     for stop in (";", ":", " ("):
         source = source.split(stop)[0]
-    return source if len(source) <= 60 else source[:57].rstrip() + "..."
+    return source
 
 
 def special_fastening_block(model: ResolvedModel) -> list[str]:

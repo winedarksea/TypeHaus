@@ -34,10 +34,8 @@ from typehaus.emit.draw.schedules.structural import (
     _write_framing_bom,
     _write_hardware_schedule,
 )
-from typehaus.emit.draw.schedules.tables import _add_table
 
 __all__ = [
-    "_add_table",
     "_has_data_content",
     "_write_cover",
     "_write_data_schedule",

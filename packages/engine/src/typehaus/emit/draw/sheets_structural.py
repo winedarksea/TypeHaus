@@ -20,7 +20,11 @@ from typehaus.emit.draw.schedules import (
     _write_hardware_schedule,
 )
 from typehaus.emit.draw.schedules.paged_tables import page_count
-from typehaus.emit.draw.schedules.structural import framing_bom_tables, hardware_tables
+from typehaus.emit.draw.schedules.structural import (
+    engineering_register_blocks,
+    framing_bom_tables,
+    hardware_tables,
+)
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import (
     SheetSpec,
@@ -49,7 +53,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     if has_foundation_content(model):
         sheets.append(drawing_sheet(DEFAULT_SHEETS["foundation.plan"], "Foundation plan",
                                     "foundation.plan",
-                                    schedule_plan_sheet(build_foundation_plan, profile=profile),
+                                    schedule_plan_sheet(build_foundation_plan,
+                                                        profile=profile),
                                     north_arrow=True))
 
     # S-101.n — ONE SHEET PER STOREY, not one per ``ResolvedFloor``. Catlin's main floor is
@@ -123,8 +128,11 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     # prescriptive tables gets no page saying so — an empty register reads as an omission,
     # and the cover already states the checklist verdict for that case.
     if _has_engineered_items(model, house_dir, report):
+        blocks = engineering_register_blocks(model, house_dir, report)
         sheets.append(table_sheet("schedule.engineering", "Engineering register",
-                                  partial(_write_engineering_register, house_dir=house_dir)))
+                                  partial(_write_engineering_register, house_dir=house_dir,
+                                          report=report),
+                                  lambda: page_count(blocks, paper)))
 
     return sheets
 

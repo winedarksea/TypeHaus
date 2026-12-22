@@ -25,7 +25,7 @@ from typehaus.emit.draw.scene import (
     SceneBuilder,
     Symbol,
 )
-from typehaus.emit.draw.schedule_block import BlockMetrics
+from typehaus.emit.draw.schedule_block import ScheduleBlock
 from typehaus.emit.draw.siteplan_annotate import emit_site_annotations
 from typehaus.emit.draw.siteplan_labels import add_point_label
 from typehaus.emit.draw.siteplan_planting import emit_site_planting
@@ -36,7 +36,8 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import in_slab_family
 
 
-def build_site_plan(model: ResolvedModel, metrics: BlockMetrics | None = None) -> Scene:
+def build_site_plan(model: ResolvedModel,
+                    collect: list[ScheduleBlock] | None = None) -> Scene:
     """Show every freestanding footprint together instead of reusing a floor plan for C-101.
 
     A house can intentionally contain disconnected structures. The site sheet projects
@@ -52,7 +53,7 @@ def build_site_plan(model: ResolvedModel, metrics: BlockMetrics | None = None) -
     _emit_flatwork(builder, model)
     _emit_drainage_overlay(builder, model)
     emit_site_planting(builder, model)
-    emit_site_annotations(builder, model, site, metrics)
+    emit_site_annotations(builder, model, site, collect)
     _emit_utilities(builder, site, model)
     emit_spot_elevations(builder, site)
     _emit_foundation_grading(builder, model, site)

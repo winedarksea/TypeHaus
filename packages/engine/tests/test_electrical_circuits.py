@@ -356,21 +356,25 @@ def test_e601_tables_stay_inside_the_frame(catlin_model_ro, paper):
     from typehaus.emit.draw.sheet_geometry import content_box
     from typehaus.emit.draw.sheet_writer import set_paper
 
-    boxes = []
+    x0, y0, x1, _y1 = content_box(paper)
+    drawn = []
 
     class _Pdf:
         def savefig(self, fig):
-            boxes.extend(ax.get_position() for ax in fig.axes if ax.tables)
+            from matplotlib.transforms import Bbox
+
+            seal = Bbox.from_extents(x0 - 0.01, y0 - 0.01, x1 + 0.01, paper[1])
+            letters = [t for t in fig.texts if t.get_text() in {"Circuit", "Kitchen range"}]
+            renderer = fig.canvas.get_renderer()
+            for text in letters:
+                box = text.get_window_extent(renderer).transformed(
+                    fig.dpi_scale_trans.inverted())
+                drawn.append(seal.contains(box.x0, box.y0) and seal.contains(box.x1, box.y1))
 
     with set_paper(paper):
         _write_panel_schedule(_Pdf(), catlin_model_ro, "E-601", "Panel schedule")
     plt.close("all")
-    x0, y0, x1, _y1 = (v + e for v, e in zip(content_box(paper), (-1e-6, -1e-6, 1e-6, 0.0),
-                                             strict=True))
-    assert len(boxes) >= 4
-    for box in boxes:
-        assert box.y0 * paper[1] >= y0 and box.x0 * paper[0] >= x0
-        assert box.x1 * paper[0] <= x1
+    assert drawn and all(drawn)
 
 
 def test_conduit_run_developed_length(project):
