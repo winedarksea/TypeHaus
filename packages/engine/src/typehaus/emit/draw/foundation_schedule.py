@@ -15,6 +15,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
+from shapely.geometry import Polygon
+
 from typehaus.emit.draw.foundation_notes import (
     _under_slab_note,
     foundation_general_notes,
@@ -42,6 +44,7 @@ from typehaus.emit.draw.structural_common import (
 from typehaus.hardware.config import FT_TO_M
 from typehaus.resolve.assembly_material import is_flatwork
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
+from typehaus.resolve.overlay import difference, union_all
 from typehaus.resolve.room_lookup import axis_ring
 from typehaus.resolve.solid_categories import is_pour_slab
 
@@ -260,12 +263,20 @@ def _wall_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
     )
 
 
+def _poured_area_m2(slab: ResolvedSolid) -> float:
+    """The concrete's own plan area: the outline less its voids."""
+    if not slab.voids:
+        return outline_area_m2(slab.outline)
+    return float(difference(Polygon(slab.outline),
+                            union_all([Polygon(ring) for ring in slab.voids])).area)
+
+
 def _slab_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
     rows: list[tuple[str, ...]] = []
     for slab in slabs_on_grade(model):
         rows.append((
             marks.slab[slab.tag], slab.tag, inches(slab.z1_m - slab.z0_m),
-            f"{outline_area_m2(slab.outline) * SQ_M_TO_SQ_FT:,.0f} SF",
+            f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF",
             slab.assembly or "—",
             _under_slab_note(model, slab) or "NOT MODELLED",
             elevation_feet(slab.z1_m),

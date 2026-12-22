@@ -190,7 +190,7 @@ def _with_kind(model, line: BracedWallLine, walls) -> BracedWallLine:
     authored = [plan.by_tag(tag) for tag in line.wall_tags]
     if all(getattr(el, "shear_panel", None) is not None for el in authored):
         kind = KIND_ENGINEERED
-    elif all((w.z1_m - w.z0_m) < _PLATE_MAX_M for w in members):
+    elif all((w.z1_m - w.z0_m) < _PLATE_MAX_M and not w.is_foundation for w in members):
         kind = KIND_PLATE
     elif not any(_frames_structure(w) for w in members):
         kind = KIND_FOUNDATION
