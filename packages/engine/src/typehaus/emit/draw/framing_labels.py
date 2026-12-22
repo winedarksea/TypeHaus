@@ -74,9 +74,9 @@ def field_label(b: SceneBuilder, key: str, words: Sequence[str], joists: Sequenc
              for n in b.build().nodes if isinstance(n, Polyline)]
     tree = STRtree([*lines, *blocked])
     bays = _bays(joists, along)
-    middle = [sum(v) / len(joists) / 2.0 for v in zip(*(
+    field = [sum(v) / len(joists) / 2.0 for v in zip(*(
         (m.p0[0] + m.p1[0], m.p0[1] + m.p1[1]) for m in joists), strict=True)]
-    bays.sort(key=lambda bay: abs((bay[0] + bay[1]) / 2.0 - middle[1 - along]))
+    bays.sort(key=lambda bay: abs((bay[0] + bay[1]) / 2.0 - field[1 - along]))
     for text in dict.fromkeys(("\n".join(words), ", ".join(words), words[0])):
         width, height = (v * pt for v in text_extent(text, TAG_PT))
         for lo, hi, start, end in bays:
@@ -97,7 +97,7 @@ def field_label(b: SceneBuilder, key: str, words: Sequence[str], joists: Sequenc
                     _arrow(b, (start, end), across, (centre - width / 2 - 3.0 * pt,
                                                      centre + width / 2 + 3.0 * pt), along, pt)
                     return None
-    member = min(joists, key=lambda m: math.dist(middle(m), (middle[0], middle[1])))
+    member = min(joists, key=lambda m: math.dist(middle(m), field))
     return mark_label(key, "\n".join(words), middle(member), 0.0,
                        scale, within, 85)
 
