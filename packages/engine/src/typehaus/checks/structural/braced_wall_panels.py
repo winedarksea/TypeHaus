@@ -133,7 +133,7 @@ def _line_findings(ctx, storey, line, lines, mine, panels) -> list[Finding]:
                 fix="split the panel at the opening"))
     out += _location_findings(storey, line, mine)
     out += _support_findings(ctx, storey, line, mine)
-    for end in _end_conditions(ctx, storey, line, lines, panels):
+    for end in end_conditions(ctx.model, storey, line, lines, panels):
         if end.condition is None:
             out.append(failed(
                 _ID, f"{storey}: the {end.end} of {line.tag} meets none of Figure "
@@ -226,7 +226,7 @@ def _covered(u0: float, u1: float, spans) -> float:
     return total
 
 
-def _end_conditions(ctx, storey, line, lines, panels) -> list[EndCondition]:
+def end_conditions(model, storey, line, lines, panels) -> list[EndCondition]:
     """Figure R602.10.7, both ends of one continuously sheathed line."""
     mine = sorted([p for p in panels if p.line_tag == line.tag], key=lambda p: p.u0_m)
     if not mine:
@@ -240,9 +240,9 @@ def _end_conditions(ctx, storey, line, lines, panels) -> list[EndCondition]:
             out.append(EndCondition(line.tag, where, 3, (
                 f"end condition 3: {END_CONDITIONS[3]} ({panel.length_in:.1f} in)")))
             continue
-        return_in, return_tag = max(_corner_return(ctx, storey, line, lines, point),
-                                    _tee_return(ctx, storey, line, point))
-        device = _hold_down(ctx, panel)
+        return_in, return_tag = max(_corner_return(model, storey, line, lines, point),
+                                    _tee_return(model, storey, line, point))
+        device = _hold_down(model, panel)
         if return_in >= MIN_RETURN_CORNER_IN - 1e-6:
             condition = 1 if at_end else 4
             out.append(EndCondition(line.tag, where, condition, (
@@ -262,7 +262,7 @@ def _end_conditions(ctx, storey, line, lines, panels) -> list[EndCondition]:
     return out
 
 
-def _corner_return(ctx, storey, line, lines, corner) -> tuple[float, str]:
+def _corner_return(model, storey, line, lines, corner) -> tuple[float, str]:
     """The sheathed return at this corner, measured on the perpendicular line's own wall.
 
     A return is a fact about the building — 24 inches of full-height sheathing around the
@@ -278,7 +278,7 @@ def _corner_return(ctx, storey, line, lines, corner) -> tuple[float, str]:
                     abs(end[1] - corner[1]) > 2.0 * MIN_RETURN_CORNER_IN * M_PER_IN:
                 continue
             station = other.station_m(end)
-            openings = line_openings(ctx.model, other)
+            openings = line_openings(model, other)
             if station <= _AT_END_IN * M_PER_IN:
                 nearest = min((o.u0_m for o in openings), default=other.length_m)
                 clear = nearest
@@ -290,23 +290,23 @@ def _corner_return(ctx, storey, line, lines, corner) -> tuple[float, str]:
     return best, tag
 
 
-def _tee_return(ctx, storey, line, corner) -> tuple[float, str]:
+def _tee_return(model, storey, line, corner) -> tuple[float, str]:
     """A ``level`` storey's line ending square against its partner storey's braced line (a
     garage door wall butting the house wall): the sheathed run beside the tee is its return."""
-    here = ctx.model.plan.storey(storey)
-    partners = {s.tag for s in ctx.model.plan.storeys
+    here = model.plan.storey(storey)
+    partners = {s.tag for s in model.plan.storeys
                 if here is not None and s.tag != storey and here.level
                 and (s.tag == here.level or s.level == here.level)}
     best, tag = 0.0, "no partner-storey braced wall line at this end"
     for other_storey in sorted(partners):
-        for other in braced_wall_lines(ctx.model, other_storey):
+        for other in braced_wall_lines(model, other_storey):
             if other.direction == line.direction or \
                     abs(_across(other, corner)) > 2.0 * MIN_RETURN_CORNER_IN * M_PER_IN / 8:
                 continue
             at = other.station_m(corner)
             if not 0.0 < at < other.length_m:
                 continue
-            openings = line_openings(ctx.model, other)
+            openings = line_openings(model, other)
             ahead = min((o.u0_m for o in openings if o.u0_m >= at), default=other.length_m)
             behind = max((o.u1_m for o in openings if o.u1_m <= at), default=0.0)
             clear = max(ahead - at, at - behind) / M_PER_IN
@@ -315,12 +315,12 @@ def _tee_return(ctx, storey, line, corner) -> tuple[float, str]:
     return best, tag
 
 
-def _hold_down(ctx, panel) -> tuple[bool, str]:
+def _hold_down(model, panel) -> tuple[bool, str]:
     """``(qualifies, the sentence)`` for the panel's authored ``hold_down_ref``."""
     if not panel.hold_down_refs:
         return False, ""
     for ref in panel.hold_down_refs:
-        element = ctx.model.plan.by_tag(ref)
+        element = model.plan.by_tag(ref)
         if element is None or getattr(element, "kind", None) is not ConnectorKind.HOLD_DOWN:
             return False, f"hold_down_ref {ref!r} is not a Connector of kind HOLD_DOWN"
         allowable = allowable_for_model(element.size)

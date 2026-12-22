@@ -64,6 +64,7 @@ _LAYER_STYLE = {
     "A-ANNO-KEYN": (1, 20),   # keynote bubbles
     "A-ANNO-REFR": (1, 18),   # detail callout bubbles
     "S-WALL-BRCE": (1, 70),   # braced wall lines
+    "S-WALL-CNTX": (8, 18),
     "S-FNDN": (9, 60),
     "S-FNDN-FTNG": (9, 25),
     "S-FNDN-ANCH": (7, 25),

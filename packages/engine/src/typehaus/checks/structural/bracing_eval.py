@@ -247,7 +247,8 @@ def _factors(model, line, panels, basis, row, eave_ft, wall_height_in, count, me
         if bare:
             factors.append(TableRead(GYPSUM_OMITTED_FACTOR, (
                 f"Table R602.10.3(2) item 6, interior gypsum board omitted from the inside "
-                f"face of {', '.join(bare)}: x{GYPSUM_OMITTED_FACTOR:.2f}")))
+                f"face of {', '.join(bare)}: x{GYPSUM_OMITTED_FACTOR:.2f}"),
+                ("No gypsum inside",), 6))
         else:
             not_taken.append("item 6 (x1.40, gypsum omitted) is NOT taken: every panel on "
                              "this line carries gypsum board on its inside face")
@@ -302,7 +303,8 @@ def _blocking(model, line, factors: list[TableRead], not_taken: list[str],
     elif jointed:
         factors.append(TableRead(NO_BLOCKING_FACTOR, (
             f"Table R602.10.3(2) item 8, horizontal blocking omitted at the sheathing joint "
-            f"on {', '.join(jointed)} (R602.10.4.4 exception 1): x{NO_BLOCKING_FACTOR:.2f}")))
+            f"on {', '.join(jointed)} (R602.10.4.4 exception 1): x{NO_BLOCKING_FACTOR:.2f}"),
+            ("Joints not blocked",), 8))
     elif whole:
         not_taken.append(f"item 8 (x{NO_BLOCKING_FACTOR:.2f}, horizontal blocking omitted) is "
                          f"NOT taken: the sheet layout puts no unblocked horizontal joint "

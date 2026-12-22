@@ -96,7 +96,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
         sheets.append(drawing_sheet(_numbered("bracing", index, len(braced_storeys)),
                                     storey_view(storey_tag, "braced wall plan"),
                                     f"bracing.{storey_tag}",
-                                    partial(build_braced_wall_plan, storey=storey_tag),
+                                    schedule_plan_sheet(build_braced_wall_plan,
+                                                        storey=storey_tag),
                                     north_arrow=True, keywords={"storey": storey_tag}))
 
     from typehaus.emit.draw.winder_detail import build_winder_detail

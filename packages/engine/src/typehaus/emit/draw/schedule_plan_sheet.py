@@ -37,18 +37,25 @@ Build = Callable[..., tuple[Scene, list[ScheduleBlock]]]
 _GAP_IN = 0.40           #: between the plan and its schedules
 _MIN_BESIDE_IN = 5.0     #: a narrower strip beside the plan holds no schedule
 _MIN_UNDER_IN = 3.0
-_SPLIT_FROM = 0.25       #: a plan is broken in two to reach 1/4", never to pass it
+_SPLIT_FROM = 0.25       #: a plan is broken in two to reach 1/4", never to pass it, unless
+                         #: its builder's ``split_from`` says a larger rung
 _VIEW_GAP_IN = 0.45      #: clear paper this wide separates two parts of a plan
+_CAPTION_IN = 0.55       #: the view's title and graphic scale, at the viewport's foot
+_STROKE_IN = 0.02        #: half the heaviest pen, kept off the viewport's clip
 _ARROW_IN = 0.80         #: the north arrow's corner of the viewport
 
 
 def lay_out(build: Build, paper: tuple[float, float]) -> tuple[Scene, list[list[Piece]]]:
     """The plan framed at its own best scale, and its schedules paged from that sheet on.
 
-    The first page is what stands beside the plan; it may be empty.
+    The first page is what stands beside the plan; it may be empty. A builder that sets
+    ``together`` takes the largest scale that keeps every schedule on the plan's own sheet.
     """
+    spread = None
     for scale, label in (*ARCH_SCALES, *ENG_SCALES):
-        for split in (False, True)[:1 + (scale <= _SPLIT_FROM and getattr(build, "splits", False))]:
+        breaks = getattr(build, "splits", False) and scale <= getattr(build, "split_from",
+                                                                      _SPLIT_FROM)
+        for split in (False, True)[:1 + breaks]:
             scene, blocks = build(scale, True) if split else build(scale)
             reserve = dimension_reserve(scene, scale)
             frame = frame_for_scene(scene, paper, reserve=reserve)
@@ -63,8 +70,13 @@ def lay_out(build: Build, paper: tuple[float, float]) -> tuple[Scene, list[list[
         pages = paginate(blocks, paper, first=area) if area else [[], *paginate(blocks, paper)]
         if isinstance(area, Area) and pages[0]:
             frame, pages = _centred(scene, frame, paper, area, blocks, pages)
-        return scene.model_copy(update={"frame": frame, "paper_schedules": tuple(pages[0]),
-                                        "schedules_continue": len(pages) > 1}), pages
+        found = scene.model_copy(update={"frame": frame, "paper_schedules": tuple(pages[0]),
+                                         "schedules_continue": len(pages) > 1}), pages
+        if len(pages) == 1 or not getattr(build, "together", False):
+            return found
+        spread = spread or found
+    if spread is not None:
+        return spread
     pages = [[], *paginate(blocks, paper)]
     return scene.model_copy(update={"schedules_continue": len(pages) > 1}), pages
 
@@ -110,6 +122,7 @@ def _place(scene: Scene, frame: Frame, paper: tuple[float, float], broken: bool 
 
     vx, vy, vw, vh = viewport_box(paper)
     ink = _around(_inked(scene, frame))
+    ink = (ink[0] - _STROKE_IN, *ink[1:])
     stamp = keep_out(paper)
     arrow = (vx + vw - _ARROW_IN, vy + vh - _ARROW_IN, vx + vw, vy + vh + PAD_IN)
     avoid = (arrow, *((stamp,) if stamp else ()))
@@ -128,7 +141,9 @@ def _place(scene: Scene, frame: Frame, paper: tuple[float, float], broken: bool 
         rest = _around(parts[1:])
         right, foot = rest[2] + _GAP_IN, rest[1] - _GAP_IN
         if vx + vw - right < _MIN_BESIDE_IN:
-            return frame, Area(parts[0][2] + _GAP_IN, vy, vx + vw, foot, avoid)
+            later = Area(parts[0][2] + _GAP_IN, vy, vx + vw, foot, avoid)
+            under = Area(vx, vy + _CAPTION_IN, parts[0][2], parts[0][1] - _GAP_IN, avoid)
+            return frame, ((later, under) if under.y1 - under.y0 >= _MIN_UNDER_IN else later)
         return frame, (Area(right, vy, vx + vw, top, avoid),
                        Area(parts[0][2] + _GAP_IN, vy, right - _GAP_IN, foot, avoid))
     ink = _around(parts)
@@ -167,7 +182,12 @@ def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mappin
                       **({} if level is None else {"storey": level}), **kwargs)
         return scene, blocks
 
-    built.splits = hasattr(build, "splits") and build.splits(here)  # type: ignore[attr-defined]
+    if hasattr(build, "splits"):
+        wanted = inspect.signature(build.splits).parameters
+        built.splits = build.splits(  # type: ignore[attr-defined]
+            here, **{k: v for k, v in kwargs.items() if k in wanted})
+        built.split_from = getattr(build, "split_from", _SPLIT_FROM)  # type: ignore[attr-defined]
+    built.together = getattr(build, "together", False)  # type: ignore[attr-defined]
     return built
 
 
