@@ -24,7 +24,7 @@ from typehaus.emit.draw.key_plan import (
     part_names,
     rooms_beside,
 )
-from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT, REFERENCE
+from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT
 from typehaus.emit.draw.scene import (
     Hatch,
     IRNode,
@@ -202,11 +202,3 @@ def emit_match_line(b: SceneBuilder, part: Part, x0: float, x1: float, text: str
               else part.beyond / M_PER_IN - gap_in)
         b.add(Text(anchor=(x1, at), content=text, height_pt=height_pt,
                    layer=MATCH_LAYER, align="right"))
-
-
-def emit_view_title(b: SceneBuilder, at: tuple[float, float], title: str, width: float,
-                    height_pt: float, per_pt: float) -> None:
-    b.add(Text(anchor=at, content=title, height_pt=height_pt, layer="A-ANNO-TEXT"))
-    y = at[1] - height_pt * 0.75 * per_pt
-    b.add(Polyline(points=((at[0], y), (at[0] + width, y)), layer="A-ANNO-TEXT",
-                   lineweight=REFERENCE * 2))

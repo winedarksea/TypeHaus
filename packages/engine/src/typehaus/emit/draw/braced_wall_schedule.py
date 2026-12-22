@@ -38,8 +38,8 @@ from typehaus.resolve.braced_walls import (
 from typehaus.resolve.model import ResolvedModel
 
 #: Table R602.10.3(2)'s items, as column heads. The first four are read for every line.
-_ITEMS = {1: "1: WIND EXPOSURE", 2: "2: RIDGE HEIGHT", 3: "3: STORY HEIGHT",
-          4: "4: LINE COUNT", 6: "6: GYPSUM", 8: "8: BLOCKING"}
+_ITEMS = {1: "1:\u00a0WIND EXPOSURE", 2: "2:\u00a0RIDGE HEIGHT", 3: "3:\u00a0STORY HEIGHT",
+          4: "4:\u00a0LINE COUNT", 6: "6:\u00a0GYPSUM", 8: "8:\u00a0BLOCKING"}
 _ALWAYS = (1, 2, 3, 4)
 _NOT_COUNTED = "counting the attic as a story is NOT taken"
 
@@ -67,7 +67,8 @@ _FAILS = {
 def bracing_blocks(model: ResolvedModel, storey: str, lines: Sequence[SheetLine],
                    holds: Sequence[HoldDown]) -> list[ScheduleBlock]:
     blocks: list[ScheduleBlock | None] = [
-        _line_table(lines), _factor_table(lines), _other_table(model, lines),
+        _line_table(lines), _end_condition_table(lines), _factor_table(lines),
+        _other_table(model, lines),
         _panel_table(lines, holds), _hold_down_table(holds), _key(lines, holds),
         _notes(model, storey, lines)]
     return [block for block in blocks if block is not None]
@@ -116,12 +117,11 @@ def _line_table(lines: Sequence[SheetLine]) -> ScheduleTable | None:
     graded = _graded(lines)
     if not graded:
         return None
-    rows, used = [], set()
+    rows = []
     for s in graded:
         e = s.evaluation
         places = _places(e)
         ends = {end.end: end.condition for end in s.ends}
-        used |= {c for c in ends.values() if c is not None}
         first, last = ("start", "end") if s.runs_up else ("end", "start")
         told = ", ".join(f"{name} {ends[at] or 'none'}" for name, at in
                          zip(_compass(s), (first, last), strict=True) if at in ends)
@@ -130,11 +130,23 @@ def _line_table(lines: Sequence[SheetLine]) -> ScheduleTable | None:
         rows.append((s.mark, s.wall, ", ".join(methods) or "No panel", _length(s.line.length_m),
                      str(len(e.panels)), "Open" if required is None else _feet(required, places),
                      _feet(e.provided_ft, places), line_result(s), told or "None"))
-    notes = ["End conditions, IRC Figure R602.10.7: " + "; ".join(
-        f"{n} = {END_CONDITIONS[n]}" for n in sorted(used)) + "."] if used else []
     return ScheduleTable("BRACED WALL LINE SCHEDULE", (
         "LINE", "WALL", "METHOD", "LENGTH", "PANELS", "REQUIRED", "PROVIDED", "RESULT",
-        "END CONDITIONS"), tuple(rows), tuple(notes))
+        "END CONDITIONS"), tuple(rows))
+
+
+def _end_condition_table(lines: Sequence[SheetLine]) -> ScheduleTable | None:
+    """What the end-condition numbers of the line schedule stand for."""
+    used = sorted({end.condition for s in _graded(lines) for end in s.ends
+                   if end.condition is not None})
+    if not used:
+        return None
+    return ScheduleTable("END CONDITIONS, IRC FIGURE R602.10.7", ("NO.", "AT THE END OF THE LINE"),
+                         tuple((str(n), _sentence(END_CONDITIONS[n])) for n in used))
+
+
+def _sentence(words: str) -> str:
+    return words[:1].upper() + words[1:]
 
 
 def _factor_table(lines: Sequence[SheetLine]) -> ScheduleTable | None:
@@ -381,7 +393,9 @@ def _notes(model: ResolvedModel, storey: str, lines: Sequence[SheetLine]) -> Not
         notes.append("Concrete foundation walls and curbs need no braced wall panels "
                      "(IRC R404).")
     if not _graded(lines):
-        notes.insert(0, "No line on this level needs braced wall panels (IRC R602.10).")
+        notes.insert(0, "No braced wall panels are drawn: no line on this level needs them (IRC "
+                        "R602.10)." + (" The schedule of lines gives the reason for each one."
+                                       if lines else ""))
     for s in _graded(lines):
         if not s.evaluation.panels:
             notes.append(f"Open item, line {s.mark}: no braced wall panel is shown on it. The "

@@ -19,6 +19,7 @@ from typehaus.emit.draw.structural_common import (
     point_in_bbox,
 )
 from typehaus.model.mep import Sump
+from typehaus.model.rebar import is_reinforced
 from typehaus.resolve.assembly_material import is_cast_beam, is_flatwork
 from typehaus.resolve.model import (
     ResolvedFootingBedding,
@@ -128,11 +129,11 @@ def foundation_marks(model: ResolvedModel) -> FoundationMarks:
             key = _footing_key(model, solid)
             marks.footing[solid.tag] = footing_keys.setdefault(key, f"F{len(footing_keys) + 1}")
         else:
-            key = _pad_key(solid)
+            key = _pad_key(model, solid)
             marks.pad[solid.tag] = pad_keys.setdefault(key, f"P{len(pad_keys) + 1}")
     wall_keys: dict[tuple, str] = {}
     for wall in foundation_walls(model):
-        key = _wall_key(wall)
+        key = _wall_key(model, wall)
         marks.wall[wall.tag] = wall_keys.setdefault(key, f"FW{len(wall_keys) + 1}")
     for index, slab in enumerate(slabs_on_grade(model), start=1):
         marks.slab[slab.tag] = f"S{index}"
@@ -221,17 +222,30 @@ def _footing_key(model: ResolvedModel, solid: ResolvedSolid) -> tuple:
     authored = model.plan.by_tag(solid.tag)
     width = round(authored.width.inches, 1) if authored is not None else None
     depth = round(authored.depth.inches, 1) if authored is not None else None
-    return ("footing", width, depth, round(solid.z0_m, 3))
+    return ("footing", width, depth, round(solid.z0_m, 3), _steel_key(authored))
 
 
-def _pad_key(solid: ResolvedSolid) -> tuple:
+def _steel_key(element) -> tuple:
+    """The bars, cover and lap one mark stands for, so a mark never needs a second row of
+    steel. A grounding electrode is not steel."""
+    spec = getattr(element, "reinforcement", None)
+    if not is_reinforced(spec):
+        return (getattr(element, "vertical_reinforcement", None),)
+    return (tuple(bar.model_dump_json(exclude={"note", "continues_into"})
+                  for bar in spec.bars if bar.role != "electrode"),
+            str(spec.cover), spec.lap_class)
+
+
+def _pad_key(model: ResolvedModel, solid: ResolvedSolid) -> tuple:
     x0, y0, x1, y1 = outline_bbox(solid.outline)
     return ("pad", round(x1 - x0, 3), round(y1 - y0, 3),
-            round(solid.z1_m - solid.z0_m, 3), round(solid.z0_m, 3))
+            round(solid.z1_m - solid.z0_m, 3), round(solid.z0_m, 3),
+            _steel_key(model.plan.by_tag(solid.tag)))
 
 
-def _wall_key(wall: ResolvedWall) -> tuple:
-    return (wall.assembly, round(wall.thickness_m, 3), round(wall.z0_m, 3), round(wall.z1_m, 3))
+def _wall_key(model: ResolvedModel, wall: ResolvedWall) -> tuple:
+    return (wall.assembly, round(wall.thickness_m, 3), round(wall.z0_m, 3), round(wall.z1_m, 3),
+            _steel_key(model.plan.by_tag(wall.tag)))
 
 
 def footing_steps(model: ResolvedModel

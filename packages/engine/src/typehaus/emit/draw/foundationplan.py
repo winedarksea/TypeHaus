@@ -59,7 +59,6 @@ from typehaus.emit.draw.foundation_views import (
     Part,
     clipped,
     emit_match_line,
-    emit_view_title,
     match_line,
 )
 from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder
@@ -72,7 +71,7 @@ from typehaus.emit.draw.schedule_block import (
 )
 from typehaus.emit.draw.structural_common import elevation_feet, inches
 from typehaus.emit.draw.structural_dimensions import drawn_box, emit_structural_tiers
-from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, model_in_per_pt
+from typehaus.emit.draw.typography import DIM_STRING_PT, model_in_per_pt
 from typehaus.emit.draw.view_index import view_index
 from typehaus.model.mep import Sump
 from typehaus.quantities import M_PER_IN
@@ -132,7 +131,7 @@ def _emit_part(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, ge
     within = (min(xs), min(ys), max(xs), max(ys))
     emit_detail_refs(b, model, scale, (part.lo, part.hi),
                      [at for _lower, _upper, at in footing_steps(model)])
-    reach = emit_structural_tiers(b, foundation_tiers(model, part), scale)
+    emit_structural_tiers(b, foundation_tiers(model, part), scale)
     if part is not WHOLE:
         emit_match_line(b, part, within[0] - 20.0 * per_pt, within[2] + 30.0 * per_pt,
                         _past_the_line(model, part), DIM_STRING_PT, 8.0 * per_pt)
@@ -146,10 +145,6 @@ def _emit_part(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, ge
     if part.tie is not None:
         add_label(b, point_label(f"foundation:tie-{part.name}", TIE_TEXT, part.tie, 0.0,
                                  scale, within, 95, first=150))
-    if part is WHOLE:
-        foot = (reach[1] if reach else within[1]) - 30.0 * per_pt
-        emit_view_title(b, (within[0], foot), "FOUNDATION PLAN", 190.0 * per_pt, ROOM_NAME_PT,
-                        per_pt)
 
 
 def _past_the_line(model: ResolvedModel, part: Part) -> str:

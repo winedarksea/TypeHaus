@@ -31,7 +31,7 @@ from typehaus.emit.draw.dimension_rows import (
     snap_chain,
 )
 from typehaus.emit.draw.scene import ArchDimension, Leader, NamedPoint, SceneBuilder, Text
-from typehaus.emit.draw.typography import CHAR_ASPECT, MIN_PT, TEXT_PT, model_in_per_pt
+from typehaus.emit.draw.typography import CHAR_ASPECT, MIN_PT, NOTES_PT, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
@@ -250,16 +250,16 @@ def _emit_chain(b: SceneBuilder, tier: Tier, axis: int, edge_in: float, offset: 
             kind="linear",
             ends=(NamedPoint(xy=to_in(p0), name=name), NamedPoint(xy=to_in(p1), name=name)),
             p0=to_in(p0), p1=to_in(p1), offset=row_offset, text_along=shift,
+            terminator="tick",
         ))
     pitch = row_pitch_in() * model_in_per_pt(scale) * 72.0
     return 1 + max(round((abs(row) - abs(offset)) / pitch) for row, _shift in offsets)
 
 
 def _emit_legend(b: SceneBuilder, label: str, at: tuple[float, float], scale: float) -> None:
-    """The tier's name, right-aligned in the free corner under the west band, at TEXT_PT so
-    it stays inside that band rather than widening the sheet."""
+    """The tier's name, right-aligned in the free corner under the west band."""
     per_pt = model_in_per_pt(scale)
-    b.add(Text(anchor=at, content=label, height=TEXT_PT * per_pt, height_pt=TEXT_PT,
+    b.add(Text(anchor=at, content=label, height=NOTES_PT * per_pt, height_pt=NOTES_PT,
                layer="A-ANNO-DIMS", align="right"))
 
 

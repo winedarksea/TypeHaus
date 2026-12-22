@@ -12,12 +12,13 @@ from typehaus.emit.draw.schedule_plan_sheet import (
     SchedulePlan,
     companion_pages,
     joined,
+    shared_blocks,
     write_companion,
 )
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.sheet_spec import SheetSpec
 from typehaus.emit.draw.view_index import ViewIndex, set_view_index
-from typehaus.emit.draw.view_sheet import write_view_sheet
+from typehaus.emit.draw.view_sheet import schedules_fit, write_view_sheet
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -51,10 +52,15 @@ def run_on(sheets: list[SheetSpec]) -> list[SheetSpec]:
 
 
 def _drawn(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> list[SheetSpec]:
-    """A sheet of drawings, then the companions its plans' schedules go on to."""
+    """A sheet of drawings, then the companions its plans' schedules go on to where the sheet
+    has no room for all of them."""
     lone = spec.views[0] if len(spec.views) == 1 else None
     alone = lone is not None and lone.scale is None and lone.detail is None
     plans = tuple((v.title, v.scene) for v in spec.views if isinstance(v.scene, SchedulePlan))
+    blocks = shared_blocks(plans, model) if plans and not alone else []
+    if blocks and schedules_fit(spec.views, model, spec.number, blocks, paper):
+        return [replace(spec, scene=None, north_arrow=False, page=partial(
+            write_view_sheet, views=spec.views, blocks=tuple(blocks)))]
     pages = len(companion_pages(plans, model, paper, alone)) if plans else 0
     if lone is not None and alone:
         first = replace(spec, scene=lone.scene, north_arrow=lone.north_arrow)

@@ -298,13 +298,15 @@ def test_a_long_foundation_breaks_at_a_match_line_and_a_compact_one_does_not(
     for solid in bearing_solids(catlin_model):
         _x0, y0, _x1, y1 = Polygon(solid.outline).bounds
         assert y1 <= south.hi or y0 >= south.hi, solid.tag
-    text = "\n".join(_joined(build_foundation_plan(
-        catlin_model, dimension_scale=0.25, collect=[], part=part)) for part in (south, north))
+    texts = [_joined(build_foundation_plan(
+        catlin_model, dimension_scale=0.25, collect=[], part=part)) for part in (south, north)]
+    text = "\n".join(texts)
     for mark in foundation_marks(catlin_model).footing.values():
         assert re.search(rf"\b{mark}\b", text), mark
     assert "HOUSE FOUNDATION, SOUTH: SEE S-100." in text
     assert "GARAGE FOUNDATION, NORTH: SEE S-100.1." in text
     assert south.tie == north.tie
+    assert all("TIE POINT T" in sheet.splitlines() for sheet in texts)  # its own label, on both
     assert view_at(catlin_model, north.lo + 1.0) == north.view == "foundation.plan.garage"
     assert view_at(catlin_model, south.tie[1]) == "foundation.plan"
     assert match_line(starter_model) is None

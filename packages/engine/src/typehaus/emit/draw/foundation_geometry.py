@@ -14,11 +14,13 @@ from typehaus.emit.draw.foundation_marks import (
     grade_beams,
 )
 from typehaus.emit.draw.structural_common import outline_bbox
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.resolve.overlay import union_all
 
 Pt = tuple[float, float]
 _JOIN_M = 0.05  #: two outlines this close are one pour
+_JOINT_M = 12.0 * M_PER_IN  #: a wider gap between two foundations is dimensioned, not noted
 
 
 def concrete_polygon(wall: ResolvedWall) -> BaseGeometry:
@@ -44,6 +46,36 @@ def merged(shapes: list[BaseGeometry]) -> list[Polygon]:
 def structures(model: ResolvedModel) -> list[Polygon]:
     """One polygon per connected set of foundation walls: a house, a garage, a court."""
     return merged([concrete_polygon(wall) for wall in foundation_walls(model)])
+
+
+@dataclass(frozen=True)
+class Joint:
+    """Where one foundation stops just south or north of a bigger one."""
+
+    walls: tuple[str, ...]    #: the tags that stop
+    against: tuple[str, ...]  #: the tags they stop at
+    near_y: float             #: where they stop
+    gap: float
+
+
+def narrow_joints(model: ResolvedModel) -> list[Joint]:
+    """Gaps under a foot between two foundations, seen from the smaller."""
+    shapes = structures(model)
+    walls = [(wall.tag, concrete_polygon(wall)) for wall in foundation_walls(model)]
+    out = []
+    for small in shapes:
+        for big in shapes:
+            gap = max(big.bounds[1] - small.bounds[3], small.bounds[1] - big.bounds[3])
+            if big.envelope.area <= small.envelope.area or not _JOIN_M < gap < _JOINT_M:
+                continue
+            edge = small.bounds[3] if big.bounds[1] >= small.bounds[3] else small.bounds[1]
+            ends = [(tag, s) for tag, s in walls
+                    if small.distance(s) < _JOIN_M and big.distance(s) < gap + _JOIN_M]
+            at = [tag for tag, s in walls if big.distance(s) < _JOIN_M
+                  and any(s.distance(e) < gap + _JOIN_M for _t, e in ends)]
+            if ends and at:
+                out.append(Joint(tuple(t for t, _s in ends), tuple(at), edge, gap))
+    return out
 
 
 def structure_box(boxes: list[Polygon], at: Pt) -> tuple[float, float, float, float] | None:

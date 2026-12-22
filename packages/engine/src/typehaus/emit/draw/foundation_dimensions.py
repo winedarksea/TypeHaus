@@ -1,10 +1,19 @@
-"""S-100's dimension strings: outside wall faces and strip centerlines, pads, the overall."""
+"""S-100's dimension strings: outside wall faces and strip centerlines, pads, the overall.
+
+A string shows no gap too short to set out: a face beside a pad's center, or across a narrow
+joint from another foundation, is left to the string that gives it on its own.
+"""
 
 from __future__ import annotations
 
 from shapely.geometry import Point
 
-from typehaus.emit.draw.foundation_geometry import concrete_polygon, foundation_runs, structures
+from typehaus.emit.draw.foundation_geometry import (
+    concrete_polygon,
+    foundation_runs,
+    narrow_joints,
+    structures,
+)
 from typehaus.emit.draw.foundation_marks import (
     bearing_solids,
     cast_columns,
@@ -14,20 +23,23 @@ from typehaus.emit.draw.foundation_marks import (
 from typehaus.emit.draw.foundation_views import Part
 from typehaus.emit.draw.structural_common import outline_center
 from typehaus.emit.draw.structural_dimensions import Tier
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 _JOG_M = 0.9
+_BESIDE_M = 6.0 * M_PER_IN   #: a wall face this near a pad's center is not on the pads' string
 
 
 def foundation_tiers(model: ResolvedModel, part: Part) -> list[Tier | None]:
-    """Inner to outer: pads, columns and strip ends; wall faces; overall. Every string starts
-    at the same southwest wall face."""
+    """Inner to outer: pads, columns and strip ends; wall faces; overall. A string starts at
+    the southwest wall face or, past a match line, at the tie point."""
     boxes = [shape.bounds for shape in structures(model)
              if part.holds((shape.bounds[1] + shape.bounds[3]) / 2.0)]
     if not boxes:
         return []
     faces_x = [v for box in boxes for v in (box[0], box[2])]
-    faces_y = [v for box in boxes for v in (box[1], box[3])]
+    joined = {round(joint.near_y, 4) for joint in narrow_joints(model)}
+    faces_y = [v for box in boxes for v in (box[1], box[3]) if round(v, 4) not in joined]
     ends = (min(faces_x), max(faces_x)), (min(faces_y), max(faces_y))
     if part.beyond is not None:  # tie the part to the nearest wall across the match line
         faces_y.append(part.tie[1] if part.tie is not None else min(faces_y))
@@ -55,11 +67,23 @@ def foundation_tiers(model: ResolvedModel, part: Part) -> list[Tier | None]:
     inside_x = [x for x in points_x if ends[0][0] < x < ends[0][1]]
     inside_y = [y for y in points_y if ends[1][0] < y < ends[1][1] or part.beyond is not None]
     base_y = min(faces_y)
-    return [Tier("PADS, COLUMNS, STRIPS", (*ends[0], *inside_x) if inside_x else (),
+    tie_x = part.tie[0] if part.tie is not None and part.beyond is not None else None
+    return [Tier("PADS, COLUMNS, STRIPS", _from_faces(ends[0], inside_x, tie_x),
                  (base_y, ends[1][1], *inside_y) if inside_y else ()),
             Tier("OUTSIDE FACE OF WALLS", (*faces_x, *strip_x, *free_x),
                  (*faces_y, *strip_y, *free_y)),
             Tier("OVERALL", ends[0], ends[1] if part.beyond is None else ())]
+
+
+def _from_faces(ends: tuple[float, float], inside: list[float],
+                tie: float | None) -> tuple[float, ...]:
+    """``inside`` set out from the first face and closed on the last, less a face too near a
+    center to dimension from; the string then starts at the tie point."""
+    if not inside:
+        return ()
+    first, last = (min(abs(end - at) for at in inside) >= _BESIDE_M for end in ends)
+    start = ends[0] if first or tie is None else tie
+    return (start, *inside, *((ends[1],) if last else ()))
 
 
 def _add_corners(model: ResolvedModel, part: Part, xs: list[float], ys: list[float]) -> None:
