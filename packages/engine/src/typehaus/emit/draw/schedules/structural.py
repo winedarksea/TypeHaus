@@ -13,6 +13,7 @@ from typehaus.emit.draw.schedules.paged_tables import (
 from typehaus.emit.draw.schedules.tables import _add_table
 from typehaus.emit.draw.sheet_writer import schedule_sheet, section
 from typehaus.emit.draw.table_page import fraction_page
+from typehaus.emit.draw.view_index import view_index
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -95,13 +96,15 @@ def hardware_tables(model: ResolvedModel) -> list[PagedTable]:
 
 def railing_hardware_table(model: ResolvedModel) -> PagedTable:
     """Guard and handrail mounts and their fasteners (S3-107), off the drawn parts; the
-    detail is A-606."""
+    detail is the guard sheet."""
     from typehaus.takeoff.railing_hardware import railing_hardware_rows
 
     rows = tuple((row["type"].removeprefix("RAILING-"), row["part"], row["product"],
                   row["size"], f"{row['count']:,}", f"{len(row['railings'])}")
                  for row in railing_hardware_rows(model))
-    return PagedTable("GUARD AND HANDRAIL HARDWARE (RAILINGS PER TYPE: A-606)",
+    where = view_index(model).cite("detail.guards")
+    return PagedTable("GUARD AND HANDRAIL HARDWARE"
+                      + (f" (RAILINGS PER TYPE: {where})" if where else ""),
                       ("Railing type", "Part", "Product", "Size", "Qty", "Railings"), rows)
 
 

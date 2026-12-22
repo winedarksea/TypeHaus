@@ -427,9 +427,14 @@ def _seed_nodes(model: ResolvedModel, derived: DerivedDetail,
                                 at=label.at,
                                 to=label.spec.target, text=label.spec.text,
                                 height_pt=label.height_pt, uid=None))
-    if getattr(tr, "overlay", None):
+    for caption in transition_caption(tr):
         nodes.append(Text(anchor=(cu0 / M_PER_IN, cz0 / M_PER_IN - 4.0),
-                          content=f"{tr.tag}  ·  {tr.overlay}",
+                          content=caption,
                           height_pt=ANNOTATION_TEXT_PT, layer="A-ANNO-TEXT",
                           uid=f"{CAPTION_UID}caption"))
     return nodes
+
+
+def transition_caption(tr) -> tuple[str, ...]:
+    """The line a lone card prints under itself; a sheet's own caption replaces it."""
+    return (f"{tr.tag}  ·  {tr.overlay}",) if getattr(tr, "overlay", None) else ()

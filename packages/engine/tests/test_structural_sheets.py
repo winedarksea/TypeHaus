@@ -413,7 +413,7 @@ def test_sheet_index_keeps_one_structural_series(catlin_sheet_index):
     sheets = {sheet.number: sheet.title for sheet in catlin_sheet_index()}
     assert sheets["S-100"] == "Foundation plan"
     assert any(number.startswith("S-101") for number in sheets)
-    assert sheets["S-102.1"].startswith("Roof framing plan")
+    assert sheets["S-102.1"].endswith("roof framing plan")
     assert sheets["S-601"] == "Framing schedule / bill of materials"
 
 

@@ -14,80 +14,60 @@ from io import BytesIO
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.callouts import authored_detail_sheets, detail_pages, is_starred
-from typehaus.emit.draw.cover_sheets import add_cover, cover_inputs
+from typehaus.emit.draw.callouts import detail_pages
+from typehaus.emit.draw.cover_sheets import COVER_TITLE, add_cover, cover_inputs
 from typehaus.emit.draw.datum import model_at_level
-from typehaus.emit.draw.detail_sheet import series_title, write_detail_sheet
-from typehaus.emit.draw.details import build_authored_detail_scene
-from typehaus.emit.draw.elevation import elevation_sheets, elevation_title, keys_by_display
 from typehaus.emit.draw.floorplan import build_floorplan
-from typehaus.emit.draw.floorplan_sheet import floorplan_sheet
-from typehaus.emit.draw.hvacplan import build_hvac_plan
+from typehaus.emit.draw.house_layout import checked_overrides, index_of, kept, lay_out
 from typehaus.emit.draw.paper import composed_paper
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
 from typehaus.emit.draw.pdf_writer import _close
-from typehaus.emit.draw.plan_enlarged import (
-    enlarged_groups,
-    enlarged_plan_sheet,
-    enlarged_title,
-)
-from typehaus.emit.draw.roofplan_sheet import roof_plan_sheet
 from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
 from typehaus.emit.draw.schedules import (  # noqa: F401 — _write_hardware_schedule re-exported
     _write_energy_sheet,
     _write_general_notes,
     _write_hardware_schedule,
-    _write_opening_schedule,
-    _write_room_finish_schedule,
-    _write_specifications,
     _write_symbols_legend,
     _write_ventilation_sheet,
     write_compare_sheet,
 )
-from typehaus.emit.draw.schedules.architectural import specification_sections
-from typehaus.emit.draw.schedules.casework import (
-    casework_tables,
-    has_casework_schedule,
-    write_casework_schedule,
-)
-from typehaus.emit.draw.schedules.openings import opening_tables
-from typehaus.emit.draw.schedules.paged_tables import page_count
-from typehaus.emit.draw.schedules.paint import has_paint_schedule, write_paint_schedule
 from typehaus.emit.draw.schedules.structural_notes import (
     _write_structural_notes,
     structural_notes_pages,
 )
-from typehaus.emit.draw.section import build_annotated_section, build_center_section
+from typehaus.emit.draw.sheet_bind import bound, paged
 from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
+from typehaus.emit.draw.sheet_manifest import index_entry
 from typehaus.emit.draw.sheet_sets import (
     BOTH_SETS,
     FULL_ONLY,
     FULL_SET,
     PERMIT_SET,
-    in_set,
     resolve_set_name,
 )
 from typehaus.emit.draw.sheet_spec import (  # noqa: F401 — re-exported
     PageFn,
     SceneFn,
     SheetSpec,
-    _derived_detail_scene,
-    _derived_detail_title,
+    SheetView,
     _has_engineered_items,
-    _paged,
-    _storey_elevation,
+    drawing_sheet,
+    table_sheet,
 )
 from typehaus.emit.draw.sheet_writer import (
     LEDGER,
     PORTRAIT_LEDGER,
     compose_sheet,
+    recorded_scales,
     set_paper,
     set_seal_block,
 )
+from typehaus.emit.draw.sheets_architectural import architectural_sheets, detail_views
 from typehaus.emit.draw.sheets_structural import structural_sheets
 from typehaus.emit.draw.sheets_trades import trade_sheets
 from typehaus.emit.draw.siteplan import build_site_plan
 from typehaus.emit.draw.title_block import seal_block_for
+from typehaus.emit.draw.view_index import DEFAULT_SHEETS, set_view_index
 from typehaus.resolve.model import ResolvedModel
 
 # The schedule writers live in ``schedules/`` but are re-exported here: this module is
@@ -138,7 +118,7 @@ def build_sheet_index(model: ResolvedModel,
     (``paper.composed_paper``), so its index is the 24x36 index.
 
     ``report`` is an optional registry run for this same model, house and jurisdiction,
-    supplied by a caller that already has one. Only S-603 reads it (→
+    supplied by a caller that already has one. Only the engineering register reads it (→
     ``_has_engineered_items``); the index is otherwise identical either way. Omitted, the
     registry runs here, which on catlin is the most expensive thing this function does."""
     with set_review_stamp(review_stamp_for(preferences)):
@@ -150,173 +130,88 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
            profile: JurisdictionProfile | None, details: str | None,
            paper: tuple[float, float], house_dir: Path | None, sets: str,
            report: CheckReport | None) -> list[SheetSpec]:
-    # NCS discipline order is G -> C -> S -> A -> P -> M -> E, and the second digit is the
-    # SHEET TYPE: 0 general, 1 plans, 2 elevations, 3 sections, 4 large-scale views,
-    # 5 details, 6 schedules, 7-8 user-defined, 9 3D. Sequence within a type is
-    # deliberately non-consecutive so a sheet can be inserted without renumbering the set.
-    # The cover is G-001, not A-000: a cover is general information, not architectural.
+    """Every view on its default sheet, then the house's layout, then the set's filter. Only
+    once the references are settled is anything paged or drawn."""
     cover_profile, report = cover_inputs(model, profile, preferences, house_dir, report)
-    sheets: list[SheetSpec] = [SheetSpec("G-001", "Cover / code summary")]
-    sheets.append(SheetSpec("G-002", "General notes",
-                            page=partial(_write_general_notes, profile=profile)))
-    sheets.append(SheetSpec("G-003", "Symbols, abbreviations and line weights",
-                            page=_write_symbols_legend))
-    # G-004, not EN-1. "EN" is not an NCS discipline designator at all — the energy summary
-    # is general project information and belongs with the code summary it restates.
-    sheets.append(SheetSpec("G-004", "Energy compliance summary",
-                            page=partial(_write_energy_sheet, preferences=preferences)))
-    # G-005 is ventilation + the MN Energy Code Compliance Certificate. It is its own sheet
-    # rather than half of G-004 because the certificate is posted at the panel and read on
-    # its own, and because G-004 was already a full page of compliance.
-    sheets.append(SheetSpec("G-005", "Ventilation and energy certificate",
-                            page=partial(_write_ventilation_sheet,
-                                         preferences=preferences)))
-    sheets.append(SheetSpec("C-101", "Site plan",
-                            scene=schedule_plan_sheet(build_site_plan),
-                            north_arrow=True))
-
-    # S-001 — general structural notes, and it is UNCONDITIONAL. It replaces S-002, whose
-    # gate was "any specification section exists": on catlin that printed one bullet, and
-    # on a house with nothing authored it printed no sheet at all — precisely the house
-    # that most needs a sheet saying what is and is not known. Divisions 03/05 are now one
-    # block on it, so A-002 still keeps the remainder and nothing prints twice.
-    # Its pages are spliced in HERE at the end: its cross-references read the set's own
-    # numbers ("S-602, S-602.1"), so it is composed once the rest of the set is known.
-    notes_at = len(sheets)
-
-    # ONE SHEET PER LEVEL, NOT PER STOREY. A storey is a datum within one building, so
-    # catlin has five at 0'-0" (the house's main floor, the garage deck, the porch, the north
-    # entry, the yard pads) and iterating storeys gave nine plumbing plans and a main floor
-    # plan with no porch drawn on it. A plan is a horizontal cut, and a cut crosses every
-    # structure standing on the plane — so each level is drawn once, from a model whose
-    # elements on that datum all wear the level's own tag (→ ``emit/draw/datum``).
-    levels = model.plan.levels()
-    level_tags = [primary.tag for primary, _ in levels]
-    at = {tag: model_at_level(model, tag) for tag in level_tags}
-
-    sheets.extend(structural_sheets(model, level_tags, at, paper, house_dir, report,
-                                    profile=profile, preferences=preferences))
-
-    if specification_sections(model):
-        sheets.append(SheetSpec("A-002", "Architectural specifications",
-                                page=_write_specifications))
-
-    floor_pages = [(f"A-{101 + i:03d}", tag) for i, tag in enumerate(level_tags)
-                   if any(wall.storey == tag for wall in at[tag].walls)]
-    for number, storey in floor_pages:
-        sheets.append(SheetSpec(number, f"{storey.title()} floor plan",
-                                scene=floorplan_sheet(storey),
-                                north_arrow=True))
-
-    sheets.append(SheetSpec(f"A-{101 + len(floor_pages):03d}", "Roof plan",
-                            scene=roof_plan_sheet(), north_arrow=True))
-    # Elevations BEFORE sections: the type digit is the order (2 then 3), and the set was
-    # emitting A-301 first. A reviewer works outside-in — what the building looks like, then
-    # what it is cut open to show — and the numbering already said so. One scale for all
-    # four (C7-E5): ``elevation_sheets`` frames them together.
-    elevations = elevation_sheets()
-    # Named and ordered by TRUE compass (decision #153): A-201 is always the north face,
-    # whichever project axis it is. ``key`` is that face's project-axis view.
-    for number, key in zip(("A-201", "A-202", "A-203", "A-204"),
-                           keys_by_display(model).values(), strict=True):
-        sheets.append(SheetSpec(number, elevation_title(model, key),
-                                scene=partial(elevations, facing=key)))
-
-    sheets.append(SheetSpec("A-301", "Building section", scene=build_center_section))
-    # Authored SECTION slices join the A-301 series right after the auto centre section —
-    # one sheet per authored cut, in authoring order (→ Permit-ready plan set Phase 6).
-    sections = [item for item in model.plan.elements_of_kind("Slice")
-                if item.kind.value == "section"]
-    for index, view in enumerate(sections, start=1):
-        # ``build_annotated_section``, not the bare cut: an authored section is a SHEET in
-        # this set and a sheet carries its datums, its ground line and the names of the
-        # volumes the cut passes through. Drawing it unannotated made A-301.1 the one
-        # drawing in the permit set a reader could not take a dimension off.
-        sheets.append(SheetSpec(f"A-301.{index}", view.title or view.tag,
-                                scene=partial(build_annotated_section, view=view)))
-
-    # NCS 4 is LARGE-SCALE VIEWS: the baths (A-401) and mechanical rooms (A-402) enlarged
-    # to 1/2" off the level plan (C7-E8), one sheet per room group that fits the viewport.
-    # A mechanical room enlarges the HVAC plan: its equipment and ducts are what overprint.
-    for number, kind, occupancies, build in (
-            ("A-401", "bath", frozenset({"bathroom"}), None),
-            ("A-402", "mechanical", frozenset({"mechanical"}), build_hvac_plan)):
-        groups = enlarged_groups(model, occupancies, paper)
-        for index, group in enumerate(groups, start=1):
-            sheets.append(SheetSpec(number if len(groups) == 1 else f"{number}.{index}",
-                                    enlarged_title(kind, group), north_arrow=True,
-                                    scene=partial(enlarged_plan_sheet, group=group,
-                                                  build=build, setout=kind == "bath")))
-
-    # A junction cut is a DETAIL and belongs in the 5 series: authored slices one to a sheet
-    # on whole numbers, each derived condition kind packed six to a shared sheet on its own
-    # base (-> callouts.detail_pages, which the callouts read too).
-    for number, item in authored_detail_sheets(model):
-        sheets.append(SheetSpec(number, item.title or item.tag,
-                                scene=partial(build_authored_detail_scene, view=item)))
-    kinds_seen: set = set()
-    for detail_page in detail_pages(model):
-        # NUMBERED BEFORE FILTERED, and starred cells pack first, so the permit set prints
-        # each family's leading sheets whole and a callout never differs between sets.
-        starred = any(is_starred(item) for _cell, item in detail_page.cells
-                      if item.part is None)
-        sheets.append(SheetSpec(detail_page.sheet,
-                                series_title(detail_page, detail_page.kind not in kinds_seen),
-                                scale_note="AS NOTED",
-                                page=partial(write_detail_sheet, detail_page=detail_page),
-                                sets=BOTH_SETS if starred else FULL_ONLY))
-        kinds_seen.add(detail_page.kind)
-
-    # A-601 used to be doors, windows AND fixtures on one sheet. They are three schedules
-    # with three readers — a door supplier, a glazing supplier, and whoever is setting
-    # plumbing — and NCS gives each its own sheet in the 6 series.
-    # Paged (C7-E3): a schedule that outgrows its sheet continues on A-601.1 …
-    sheets.extend(_paged("A-601", "Door schedule",
-                         partial(_write_opening_schedule, kinds="door"),
-                         page_count(opening_tables(model, "door"), paper)))
-    sheets.extend(_paged("A-602", "Window schedule",
-                         partial(_write_opening_schedule, kinds="window"),
-                         page_count(opening_tables(model, "window"), paper)))
-    sheets.append(SheetSpec("A-603", "Room finish schedule",
-                            page=_write_room_finish_schedule, sets=FULL_ONLY))
-    if has_paint_schedule(model):
-        sheets.append(SheetSpec("A-604", "Paint schedule", page=write_paint_schedule,
-                                sets=FULL_ONLY))
-    # Stair geometry and guards (S1-103, S3-107): R311.7 / R312 review reads both.
-    from typehaus.emit.draw.guard_detail import build_guard_detail, has_guard_detail
-    from typehaus.emit.draw.schedules.stairs import (
-        has_stair_schedule,
-        stair_schedule_tables,
-        write_stair_schedule,
-    )
-    if has_stair_schedule(model):
-        sheets.extend(_paged("A-605", "Stair and guard schedule", write_stair_schedule,
-                             page_count(stair_schedule_tables(model), paper)))
-    if has_guard_detail(model):
-        sheets.append(SheetSpec("A-606", "Guard and handrail details",
-                                scene=build_guard_detail))
-    # A-607 (I1-106): the casework and countertop build-up, off ``haus countertops``' records.
-    if has_casework_schedule(model):
-        sheets.extend(_paged("A-607", "Casework and countertop schedule",
-                             write_casework_schedule,
-                             page_count(casework_tables(model), paper), sets=FULL_ONLY))
-
-    sheets.extend(trade_sheets(model, level_tags, at, paper))
-
+    layout = preferences.print_options.sheets if preferences is not None else ()
+    listed = frozenset(view_id for sheet in layout for view_id, _scale in sheet.views)
+    base = [*_general_sheets(model, profile, preferences, paper, house_dir),
+            *_level_sheets(model, preferences, profile, paper, house_dir, report, listed)]
+    every = lay_out(base, layout, _listed_details(model, listed))
+    checked_overrides(every, preferences)
     chosen = resolve_set_name(sets, details)
-    kept = [sheet for sheet in sheets if in_set(sheet, chosen, preferences)]
-    notes = {"profile": profile, "preferences": preferences, "house_dir": house_dir,
-             "sheets": tuple(sheet.number for sheet in kept)}
-    # G-002's note index names only sheets this set prints (S-001 reads the same tuple).
-    kept = [replace(sheet, page=partial(sheet.page, sheets=notes["sheets"]))
-            if sheet.number == "G-002" else sheet for sheet in kept]
-    s001 = [sheet for sheet in _paged("S-001", "General structural notes",
-                                      partial(_write_structural_notes, **notes),
-                                      structural_notes_pages(model, paper, **notes))
-            if in_set(sheet, chosen, preferences)]
-    at = sum(1 for sheet in sheets[:notes_at] if in_set(sheet, chosen, preferences))
-    final = [replace(sheet, paper=paper) for sheet in kept[:at] + s001 + kept[at:]]
-    return add_cover(final, model, cover_profile, report, paper)
+    printed = [spec for sheet in every
+               if (spec := kept(sheet, chosen, preferences)) is not None]
+    index = index_of(printed, every)
+    with set_view_index(index):
+        final = [replace(page, paper=paper) for sheet in printed for page in paged(sheet)]
+        final = add_cover(final, model, cover_profile, report, paper)
+    cover = next(iter(printed[0].views)) if printed else None
+    final = [sheet if sheet.views or cover is None else replace(sheet, views=(cover,))
+             for sheet in final]
+    return [bound(sheet, index) for sheet in final]
+
+
+def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
+                    preferences: Preferences | None, paper: tuple[float, float],
+                    house_dir: Path | None) -> list[SheetSpec]:
+    """G-001..G-005, C-101 and S-001.
+
+    NCS discipline order is G -> C -> S -> A -> P -> M -> E, and the second digit is the
+    SHEET TYPE: 0 general, 1 plans, 2 elevations, 3 sections, 4 large-scale views, 5 details,
+    6 schedules, 7-8 user-defined, 9 3D. Sequence within a type is deliberately
+    non-consecutive so a sheet can be inserted without renumbering the set.
+    """
+    from typehaus.emit.draw.schedules.cover import _write_cover
+
+    notes = {"profile": profile, "preferences": preferences, "house_dir": house_dir}
+    return [
+        table_sheet("general.cover", COVER_TITLE, _write_cover),  # planned by add_cover
+        table_sheet("general.notes", "General notes",
+                    partial(_write_general_notes, profile=profile)),
+        table_sheet("general.symbols", "Symbols, abbreviations and line weights",
+                    _write_symbols_legend),
+        table_sheet("general.energy", "Energy compliance summary",
+                    partial(_write_energy_sheet, preferences=preferences)),
+        # Its own sheet: the MN Energy Code certificate is posted at the panel and read there.
+        table_sheet("general.ventilation", "Ventilation and energy certificate",
+                    partial(_write_ventilation_sheet, preferences=preferences)),
+        drawing_sheet(DEFAULT_SHEETS["site.plan"], "Site plan", "site.plan",
+                      schedule_plan_sheet(build_site_plan), north_arrow=True),
+        # Unconditional: a house with nothing authored most needs a sheet saying what is and
+        # is not known.
+        table_sheet("notes.structural", "General structural notes",
+                    partial(_write_structural_notes, **notes),
+                    pages=partial(structural_notes_pages, model, paper, **notes)),
+    ]
+
+
+def _level_sheets(model: ResolvedModel, preferences: Preferences | None,
+                  profile: JurisdictionProfile | None, paper: tuple[float, float],
+                  house_dir: Path | None, report: CheckReport | None,
+                  listed: frozenset[str]) -> list[SheetSpec]:
+    """The S, A, P, M and E sheets.
+
+    ONE SHEET PER LEVEL, NOT PER STOREY. A storey is a datum within one building, so catlin has
+    five at 0'-0" (the house's main floor, the garage deck, the porch, the north entry, the yard
+    pads). A plan is a horizontal cut, and a cut crosses every structure standing on the plane,
+    so each level is drawn once, from a model whose elements on that datum all wear the level's
+    own tag (→ ``emit/draw/datum``).
+    """
+    level_tags = [primary.tag for primary, _ in model.plan.levels()]
+    at = {tag: model_at_level(model, tag) for tag in level_tags}
+    return [*structural_sheets(model, level_tags, at, paper, house_dir, report,
+                               profile=profile, preferences=preferences),
+            *architectural_sheets(model, level_tags, at, paper, listed),
+            *trade_sheets(model, level_tags, at, paper)]
+
+
+def _listed_details(model: ResolvedModel, listed: frozenset[str]) -> list[SheetView]:
+    """The derived details the layout takes off their shared sheets."""
+    if not any(view_id.startswith("detail.") for view_id in listed):
+        return []
+    return [view for page in detail_pages(model) for view in detail_views(model, page)
+            if view.id in listed]
 
 
 def write_permit_set(model: ResolvedModel, output: Path,
@@ -351,15 +246,14 @@ def write_permit_set(model: ResolvedModel, output: Path,
     output.parent.mkdir(parents=True, exist_ok=True)
     sheets = build_sheet_index(model, preferences, profile, details=details,
                                paper=paper, house_dir=house_dir, sets=sets, report=report)
-    index = [(sheet.number, sheet.title) for sheet in sheets]
     # ``set_paper`` is how the table pages learn the paper: they compose their own figures
     # inside ``schedules/`` against a preset name, and this is the only place that knows
     # which paper the *set* is on (→ sheet_writer.schedule_sheet).
     seal = seal_block_for(profile, house_dir)
     composed = composed_paper(paper)
-    target = BytesIO() if composed != paper else output
+    target = BytesIO()  # written once whole: a sheet that cannot be laid out leaves no file
     with (PdfPages(target) as pdf, set_paper(composed), set_seal_block(seal),
-          set_review_stamp(review_stamp_for(preferences))):
+          set_review_stamp(review_stamp_for(preferences)), recorded_scales() as scales):
         for sheet in sheets:
             if sheet.page is not None:
                 sheet.page(pdf, model, sheet.number, sheet.title)
@@ -369,7 +263,9 @@ def write_permit_set(model: ResolvedModel, output: Path,
                 _close(fig)
     if composed != paper:
         reduce_pdf(target.getvalue(), paper, output)
-    return output, {"index": index}
+    else:
+        output.write_bytes(target.getvalue())
+    return output, {"index": [index_entry(sheet, scales) for sheet in sheets]}
 
 
 def write_plan_dxfs(model: ResolvedModel, output_dir: Path) -> list[Path]:

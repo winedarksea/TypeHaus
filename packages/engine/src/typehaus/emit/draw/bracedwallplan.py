@@ -35,6 +35,7 @@ from typehaus.emit.draw.structural_dimensions import (
     overall_tier,
 )
 from typehaus.emit.draw.typography import DIM_TEXT_PT
+from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.braced_walls import (
     KIND_ENGINEERED,
@@ -50,7 +51,7 @@ from typehaus.resolve.braced_walls import (
 
 BWL_LAYER = "S-WALL-BRCE"
 
-#: The scale S-103's dimension tiers are laid out for: the smallest it lands on (ledger).
+#: The scale the sheet's dimension tiers are laid out for: the smallest it lands on (ledger).
 #: A larger print only spaces them further apart.
 _TIER_SCALE = 0.09375
 
@@ -60,7 +61,7 @@ _PANEL_OFFSET_IN = 6.0
 
 #: What a line's label says about why it is not graded. One phrase per measured kind.
 _KIND_LABEL = {
-    KIND_ENGINEERED: "ENGINEERED SHEAR WALL — SEE S-603",
+    KIND_ENGINEERED: "ENGINEERED SHEAR WALL",
     KIND_PLATE: "RAFTER PLATE — NOT A BRACED WALL LINE",
     KIND_GABLE_END: "GABLE END — BRACED BY ROOF ASSEMBLY",
     KIND_FOUNDATION: "FOUNDATION — R404",
@@ -93,11 +94,14 @@ def build_braced_wall_plan(model, storey: str) -> Scene:
     evaluations = level_evaluations(model, storey)
     graded = {(e.line.storey, e.line.tag): e for e in evaluations}
     names = _line_names(model, lines)
+    register = view_index(model).cite("schedule.engineering")
     for line in lines:
         name = names[(line.storey, line.tag)]
         b.add(Polyline(points=(to_in(line.p0), to_in(line.p1)),
                        layer=BWL_LAYER, lineweight=CUT, tag=line.tag))
         label = _KIND_LABEL.get(line.kind, line.method)
+        if line.kind == KIND_ENGINEERED and register:
+            label = f"{label} — SEE {register}"
         # Placed at frame time against the panel labels (C7-E8, F1-008): the line's own
         # side is the one away from its panels.
         add_line_label(b, key=f"bwl-{line.storey}-{line.tag}",

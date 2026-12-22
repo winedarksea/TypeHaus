@@ -1,39 +1,34 @@
 """A derived detail series packed onto shared sheets: a 3 x 2 grid beside one notes column.
 
 Each cell is framed for its own rect (``build_detail(cell=...)``), so it takes the largest
-architectural scale that fits it, and is drawn into its own clipped axes. Under it, the
-NCS title bubble: cell number, title, its own scale, and the section that calls it. The
-sheet's scale is AS NOTED. Identical note blocks print once, under every cell they serve.
+architectural scale that fits it, and is drawn into its own clipped axes over its caption
+(``view_caption``). Identical note blocks print once, under every cell they serve. A cell's
+number is its view's bubble, so one a set leaves out leaves its place empty.
 
 Print path only: ``haus render --view details`` and the UI keep the letter cards.
 """
 
 from __future__ import annotations
 
-import logging
+from dataclasses import replace
+from types import SimpleNamespace
 
-from typehaus.emit.draw.callouts import DetailPage, bubble_radius_in, title_bubble_nodes
-from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
-from typehaus.emit.draw.scene import Scene
-from typehaus.emit.draw.sheet_furniture import NOTE_STEP_IN, note_paragraph
-from typehaus.emit.draw.sheet_geometry import (
-    NOTES_W_IN,
-    column_floor,
-    keep_out,
-    viewport_box,
-)
-from typehaus.emit.draw.sheet_style import BODY, HEADING, text_kw
-from typehaus.emit.draw.stamp_clear import clear_of
+from typehaus.emit.draw.callouts import DetailPage
+from typehaus.emit.draw.paper import NTS_LABEL
+from typehaus.emit.draw.pdf_writer import _close
+from typehaus.emit.draw.sheet_frame import current_paper
+from typehaus.emit.draw.sheet_geometry import viewport_box
+from typehaus.emit.draw.sheet_writer import record_scale, without_titles
 from typehaus.emit.draw.title_block import _draw_chrome
-from typehaus.emit.draw.typography import CHAR_ASPECT, ROOM_NAME_PT
+from typehaus.emit.draw.view_caption import Caption, draw_caption
+from typehaus.emit.draw.view_notes import dedupe_notes, draw_notes
+from typehaus.emit.draw.view_sheet import draw_cell, sheet_scale
 from typehaus.model.enums import ConditionKind
 
 COLS, ROWS = 3, 2
-AS_NOTED = "AS NOTED"
 _GAP_IN = 0.25        #: air between neighbouring cells
-_BUBBLE_IN = 0.75     #: the title-bubble lane under each cell
-#: A bubble drawn in paper-inch axes: at 12" = 1'-0" a model inch IS a paper inch.
-_PAPER_SCALE = 12.0
+_CAPTION_IN = 0.75    #: the caption lane under each cell
+_CAPTION_GAP_IN = 0.02
 
 SERIES_TITLES = {
     ConditionKind.WALL_FOUNDATION: "Wall to foundation",
@@ -55,13 +50,13 @@ def series_title(page: DetailPage, first: bool) -> str:
 
 def _grid(size: tuple[float, float]) -> tuple[tuple, list[tuple[float, float, float, float]]]:
     """The sheet viewport (notes column carved off) and each cell's DRAWING rect, row-major
-    from the top left, paper inches. The bubble lane sits under each rect."""
+    from the top left, paper inches. The caption lane sits under each rect."""
     view = viewport_box(size, notes_panel=True)
     x0, y0, w, h = view
     cw = (w - (COLS - 1) * _GAP_IN) / COLS
     ch = (h - (ROWS - 1) * _GAP_IN) / ROWS
-    rects = [(x0 + col * (cw + _GAP_IN), y0 + (ROWS - 1 - row) * (ch + _GAP_IN) + _BUBBLE_IN,
-              cw, ch - _BUBBLE_IN)
+    rects = [(x0 + col * (cw + _GAP_IN), y0 + (ROWS - 1 - row) * (ch + _GAP_IN) + _CAPTION_IN,
+              cw, ch - _CAPTION_IN)
              for row in range(ROWS) for col in range(COLS)]
     return view, rects
 
@@ -72,8 +67,7 @@ def cell_size(size: tuple[float, float]) -> tuple[float, float]:
     return rects[0][2], rects[0][3]
 
 
-def write_detail_sheet(pdf, model, number: str, title: str, *, detail_page: DetailPage,
-                       ) -> None:
+def write_detail_sheet(pdf, model, number: str, title: str, *, views) -> None:
     """Compose one shared detail sheet (a ``SheetSpec.page``)."""
     import matplotlib
 
@@ -82,136 +76,33 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, detail_page: Deta
 
     from typehaus.emit.draw.details import build_detail
     from typehaus.emit.draw.section_callouts import called_from
-    from typehaus.emit.draw.sheet_spec import _derived_detail_title
-    from typehaus.emit.draw.sheet_writer import current_paper
 
     size = current_paper()
     view, rects = _grid(size)
-    cell = (rects[0][2], rects[0][3])
     calls = called_from(model)
     fig = plt.figure(figsize=size)
-    notes: list[tuple[str, tuple[str, ...]]] = []
-    bubbles: list = []
-    for (cell_number, derived), rect in zip(detail_page.cells, rects, strict=False):
-        scene, _findings = build_detail(model, derived, cell=cell)
-        _draw_cell(fig, scene, rect, size)
-        index = cell_number.rpartition(".")[2]
-        label = _derived_detail_title(derived, model)
-        scale = scene.frame.scale_label if scene.frame is not None else "N.T.S."
-        radius = bubble_radius_in(_PAPER_SCALE)
-        bubbles += title_bubble_nodes((rect[0] + radius, rect[1] - _BUBBLE_IN / 2.0), index,
-                                      _fit(label, rect[2]), scale,
-                                      sheet=calls.get(derived.key, ""), scale=_PAPER_SCALE)
-        if scene.notes:
-            notes.append((index, tuple(scene.notes)))
-    _draw_paper_nodes(fig, bubbles, size)
-    _draw_notes(fig, _dedupe(notes), view, size)
-    _draw_chrome(fig, model, number, title, AS_NOTED, size)
+    drawn = []
+    for item in views:
+        rect = rects[int(item.bubble) - 1]
+        scene, _findings = build_detail(model, item.detail, cell=(rect[2], rect[3]))
+        frame = scene.frame
+        if frame is not None and scene.annotation_requests:
+            from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
+
+            scene = resolve_scene_annotations(scene, frame)
+        draw_cell(fig, without_titles(scene, item.scene_titles), frame, rect, size)
+        drawn.append((item, rect, scene, Caption(
+            item.bubble, item.title, frame.scale_label if frame is not None else NTS_LABEL,
+            frame.scale if frame is not None else None, calls.get(item.id, ""))))
+    same = len({caption.scale_label for *_rest, caption in drawn}) == 1
+    for i, (item, rect, _scene, caption) in enumerate(drawn):
+        if same and i:
+            caption = replace(caption, bar_scale=None)
+        draw_caption(fig, caption, rect[0], rect[1] - _CAPTION_GAP_IN, rect[2], size)
+        record_scale(SimpleNamespace(number=number), item, caption.scale_label)
+    draw_notes(fig, dedupe_notes([(item.bubble, tuple(scene.notes))
+                                  for item, _rect, scene, _caption in drawn if scene.notes]),
+               view[0] + view[2] + 0.10, view[1] + view[3] - 0.10, size)
+    _draw_chrome(fig, model, number, title, sheet_scale(c for *_rest, c in drawn), size)
     pdf.savefig(fig)
     _close(fig)
-
-
-def _fit(label: str, width_in: float) -> str:
-    """The title cut to its cell, by the measure ``title_bubble_nodes`` rules it with."""
-    columns = max(12, int((width_in - 0.4) / (ROOM_NAME_PT * CHAR_ASPECT / 72.0)))
-    return label if len(label) <= columns else label[:columns - 1] + "…"
-
-
-def _draw_cell(fig, scene: Scene, rect, size) -> None:
-    """One detail into its own clipped axes at its frame's true scale."""
-    x, y, w, h = rect
-    ax = fig.add_axes([x / size[0], y / size[1], w / size[0], h / size[1]])
-    ax.axis("off")
-    frame = scene.frame
-    if frame is not None and scene.annotation_requests:
-        from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
-
-        scene = resolve_scene_annotations(scene, frame)
-    scene = scene.model_copy(update={"nodes": tuple(
-        n for n in scene.nodes if getattr(n, "space", "model") == "model")})
-    stamp = keep_out(size)
-    if frame is not None and stamp is not None:
-        placed, clear = clear_of(scene, frame.model_copy(update={"viewport": tuple(rect)}), stamp)
-        if not clear:
-            logging.getLogger(__name__).warning("detail %s covers the review-stamp space",
-                                                scene.name)
-        frame = placed
-    scaled = _render_nodes(ax, scene)
-    if frame is None:
-        ax.set_aspect("equal")
-        ax.autoscale_view()
-    else:
-        per_paper_in = 12.0 / frame.scale
-        cu, cz = frame.center
-        ax.set_xlim(cu - w * per_paper_in / 2.0, cu + w * per_paper_in / 2.0)
-        ax.set_ylim(cz - h * per_paper_in / 2.0, cz + h * per_paper_in / 2.0)
-        ax.set_aspect("equal", adjustable="box")
-    for artist in ax.texts:
-        artist.set_clip_on(True)
-    _apply_text_scale(fig, ax, scaled)
-
-
-def _draw_paper_nodes(fig, nodes: list, size) -> None:
-    """Model-space nodes drawn in one full-sheet axes whose unit is the paper inch."""
-    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], zorder=4)
-    ax.axis("off")
-    ax.patch.set_visible(False)
-    scaled = _render_nodes(ax, Scene(name="detail-sheet-bubbles", nodes=tuple(nodes)))
-    ax.set_xlim(0.0, size[0])
-    ax.set_ylim(0.0, size[1])
-    _apply_text_scale(fig, ax, scaled)
-
-
-def _heading(line: str) -> bool:
-    """``NOTES:`` / ``KEYED NOTES:`` — a card's own heads; the column prints its own."""
-    return line.endswith(":") and line.upper() == line
-
-
-def _dedupe(notes: list[tuple[str, tuple[str, ...]]]) -> list[tuple[list[str], list[str]]]:
-    """Each note line once, under every cell that carries it.
-
-    Six details in one family repeat most of a note file (the roof build-up on every
-    partition-to-roof cut), so a block of six near-identical copies would not fit the
-    column. Lines group by the cells they serve, in first-appearance order.
-    """
-    cells_of: dict[str, list[str]] = {}
-    for index, block in notes:
-        for raw in block:
-            line = str(raw).strip()
-            if line and not _heading(line) and index not in cells_of.setdefault(line, []):
-                cells_of[line].append(index)
-    groups: dict[tuple[str, ...], list[str]] = {}
-    for line, cells in cells_of.items():
-        groups.setdefault(tuple(cells), []).append(line)
-    return [(list(cells), lines) for cells, lines in groups.items()]
-
-
-def note_lines(blocks: list[tuple[list[str], list[str]]]) -> list[str]:
-    """The notes column's lines: a ``DETAILS 1, 3`` head over each group."""
-    lines: list[str] = []
-    for cells, block in blocks:
-        if lines:
-            lines.append("")
-        lines.append(("DETAIL " if len(cells) == 1 else "DETAILS ") + ", ".join(cells))
-        for line in block:
-            lines += note_paragraph(line)
-    return lines
-
-
-def _draw_notes(fig, blocks, view, size) -> None:
-    """The sheet's notes column; raises rather than drop a line off the sheet."""
-    lines = note_lines(blocks)
-    if not lines:
-        return
-    x = (view[0] + view[2] + 0.10) / size[0]
-    top = view[1] + view[3] - 0.10
-    step = NOTE_STEP_IN
-    floor = column_floor(size, x * size[0], x * size[0] + NOTES_W_IN)
-    if top - (len(lines) + 2) * step < floor:
-        raise ValueError(f"detail sheet notes overflow: {len(lines)} lines in a column of "
-                         f"{int((top - floor) / step) - 2}")
-    fig.text(x, top / size[1], "NOTES", va="top", **text_kw(HEADING))
-    y = top - 2.0 * step
-    for line in lines:
-        fig.text(x, y / size[1], line, va="top", **text_kw(BODY))
-        y -= step

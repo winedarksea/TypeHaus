@@ -56,10 +56,16 @@ def test_the_note_index_points_at_sheets_that_exist(catlin_model_ro, catlin_shee
 
 def test_the_permit_set_index_names_only_permit_sheets(catlin_model_ro, catlin_sheet_index):
     """G-002 in the permit set must not send a reader to a full-set-only detail."""
-    permit = tuple(s.number for s in catlin_sheet_index(sets="permit"))
+    from typehaus.emit.draw.house_layout import index_of
+    from typehaus.emit.draw.view_index import set_view_index
+
+    sheets = catlin_sheet_index(sets="permit")
+    permit = tuple(s.number for s in sheets)
     full = tuple(s.number for s in catlin_sheet_index())
     assert set(permit) < set(full)
-    named = {token for line in _sheet_note_index(catlin_model_ro, permit)
+    with set_view_index(index_of(sheets, catlin_sheet_index())):
+        lines = _sheet_note_index(catlin_model_ro)
+    named = {token for line in lines
              for token in line.replace(",", " ").replace("..", " ").split()
              if token.startswith("A-")}
     assert named <= set(permit)

@@ -92,6 +92,13 @@ def drawing_box(view: tuple[float, float, float, float]) -> tuple[float, float]:
             max(0.1, view[3]))
 
 
+def cell_for(span_u_in: float, span_z_in: float, scale: float) -> tuple[float, float]:
+    """The smallest cell :func:`card_for_crop` gives a crop of this size ``scale`` in."""
+    slack = 0.01
+    return (span_u_in / 12.0 * scale + LADDER_GUTTER_IN + CALLOUT_GUTTER_IN + slack,
+            span_z_in / 12.0 * scale + slack)
+
+
 def card_for_crop(span_u_in: float, span_z_in: float, center: tuple[float, float],
                   *, notes: bool = True, cell: tuple[float, float] | None = None) -> Frame:
     """The card and scale for a drawing of this size — the larger scale wins.

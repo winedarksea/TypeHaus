@@ -95,15 +95,15 @@ def test_the_three_schedules_are_three_sheets(catlin_sheet_index):
     assert titles["A-603"] == "Room finish schedule"
 
 
-def test_the_symbols_legend_explains_what_the_set_draws(catlin_sheet_index):
+def test_the_symbols_legend_explains_what_the_set_draws(catlin_model_ro, catlin_sheet_index):
     """NCS asks for G-003 and the set had none, which made every bubble on it a convention
     a reader had to already know."""
-    from typehaus.emit.draw.schedules.architectural import ABBREVIATIONS, SYMBOLS
+    from typehaus.emit.draw.schedules.architectural import ABBREVIATIONS, symbol_rows
 
     titles = {s.number: s.title for s in catlin_sheet_index()}
     assert "Symbols" in titles["G-003"]
-    drawn = " ".join(meaning for _symbol, meaning in SYMBOLS)
-    for expected in ("keyed note", "detail callout", "braced wall line"):
+    drawn = " ".join(meaning for _symbol, meaning in symbol_rows(catlin_model_ro))
+    for expected in ("keyed note", "the sheet it is drawn on", "braced wall line"):
         assert expected in drawn, f"G-003 does not explain the {expected}"
     keys = [key for key, _ in ABBREVIATIONS]
     assert keys == sorted(keys, key=str.casefold)

@@ -2,12 +2,13 @@ import type { Ref } from "react";
 import type { SheetEntry } from "../../engine/EngineClient";
 import { groupSheets } from "../../model/sheets";
 
-/** Sheets whose number or title contains `filter` (case-insensitive); all when it is blank. */
+/** Sheets whose number, title or a view's title contains `filter` (case-insensitive); all when it is blank. */
 export function matchSheets(sheets: readonly SheetEntry[], filter: string): SheetEntry[] {
   const needle = filter.trim().toLowerCase();
   if (!needle) return [...sheets];
   return sheets.filter((sheet) =>
-    sheet.number.toLowerCase().includes(needle) || sheet.title.toLowerCase().includes(needle));
+    sheet.number.toLowerCase().includes(needle) || sheet.title.toLowerCase().includes(needle)
+    || (sheet.views ?? []).some((view) => view.title.toLowerCase().includes(needle)));
 }
 
 /** The matching sheets in the order the index shows them (NCS groups, then page). */

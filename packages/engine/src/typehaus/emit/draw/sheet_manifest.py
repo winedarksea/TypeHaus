@@ -12,9 +12,28 @@ explicit writer at the bottom.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
+
+
+class IndexEntry(tuple):
+    """``(number, title)``, carrying the ``views`` drawn on that sheet."""
+
+    views: tuple[dict[str, Any], ...]
+
+    def __new__(cls, number: str, title: str,
+                views: Iterable[dict[str, Any]] = ()) -> IndexEntry:
+        entry = super().__new__(cls, (number, title))
+        entry.views = tuple(views)
+        return entry
+
+
+def index_entry(sheet: Any, scales: Mapping[tuple[str, str], str]) -> IndexEntry:
+    """One composed ``SheetSpec``, each view with the scale it was drawn at (a table: none)."""
+    return IndexEntry(sheet.number, sheet.title, (
+        {"id": view.id, "title": view.title, "bubble": view.bubble,
+         "scale": scales.get((sheet.number, view.id))} for view in sheet.views))
 
 
 def sheet_manifest(index: Iterable[tuple[str, str]], *, pdf_name: str, paper: str,
@@ -26,9 +45,13 @@ def sheet_manifest(index: Iterable[tuple[str, str]], *, pdf_name: str, paper: st
     Page numbers are that order, 1-based: every sheet spec produces exactly one
     ``pdf.savefig`` (the cover through ``_write_cover``, table pages through
     ``sheet_writer.table_page``, scene sheets inline), so position *is* the page.
+
+    Each sheet lists its ``views`` as ``{id, title, bubble, scale}``: the id is the one that
+    survives a sheet being renumbered.
     """
-    sheets = [{"number": number, "title": title, "page": page}
-              for page, (number, title) in enumerate(index, start=1)]
+    sheets = [{"number": entry[0], "title": entry[1], "page": page,
+               "views": [dict(view) for view in getattr(entry, "views", ())]}
+              for page, entry in enumerate(index, start=1)]
     return {
         "content_hash": content_hash,
         "engine_version": engine_version,

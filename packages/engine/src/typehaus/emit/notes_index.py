@@ -52,14 +52,16 @@ def sheets_by_note(model: ResolvedModel) -> dict[str, list[str]]:
     nothing. Lives here rather than in ``cli/cmd_record.py`` because two callers now want
     it and a CLI module is not a library.
     """
-    from typehaus.emit.draw.callouts import detail_sheet_numbers, sheet_of
+    from typehaus.emit.draw.callouts import detail_view_id
     from typehaus.emit.draw.details import derive_detail_slices
+    from typehaus.emit.draw.view_index import view_index
 
-    numbers = detail_sheet_numbers(model)
+    index = view_index(model)
     out: dict[str, list[str]] = {}
     for derived in derive_detail_slices(model):
         rel = getattr(derived.transition, "notes", None) if derived.transition else None
-        sheet = sheet_of(numbers[derived.key]) if derived.key in numbers else None
+        ref = index.ref(detail_view_id(derived)) if rel else None
+        sheet = ref.sheet if ref is not None else None
         if rel and sheet and sheet not in out.get(rel, ()):
             out.setdefault(rel, []).append(sheet)
     return out

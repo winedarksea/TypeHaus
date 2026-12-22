@@ -34,6 +34,29 @@ Reserve = tuple[float, float, float, float] | Callable[[float], tuple[float, flo
 _SET_PAPER: ContextVar[tuple[float, float]] = ContextVar("_SET_PAPER", default=LEDGER)
 
 
+#: The scale one view of a several-view sheet is drawn at (``view_sheet``). Under it a frame is
+#: only as big as its drawing, so views can be placed side by side.
+_VIEW_SCALE: ContextVar[tuple[float, str] | None] = ContextVar("_VIEW_SCALE", default=None)
+
+
+@contextmanager
+def set_view_scale(label: str) -> Iterator[None]:
+    """Frame every scene built in this block at ``label``, on no more paper than it needs."""
+    entry = scale_for_label(label)
+    if entry is None:
+        raise ValueError(f"unknown scale {label!r}")
+    token = _VIEW_SCALE.set(entry)
+    try:
+        yield
+    finally:
+        _VIEW_SCALE.reset(token)
+
+
+def view_scale() -> tuple[float, str] | None:
+    """``(sheet inches per foot, label)`` the view being placed is held to, if any."""
+    return _VIEW_SCALE.get()
+
+
 @contextmanager
 def set_paper(paper: tuple[float, float]) -> Iterator[None]:
     """Make ``paper`` the paper every ``schedule_sheet`` in this block composes onto."""
@@ -84,7 +107,13 @@ def frame_for_scene(scene: Scene, size: tuple[float, float] = LEDGER, *,
         width, height = room(at_scale)
         return span_u / 12.0 * at_scale <= width and span_z / 12.0 * at_scale <= height
 
-    if scale_label is None:
+    held = view_scale()
+    if held is not None:
+        scale, label = held
+        west, east, south, north = reserve_at(scale)
+        view = (0.0, 0.0, span_u / 12.0 * scale + west + east,
+                span_z / 12.0 * scale + south + north)
+    elif scale_label is None:
         scale, label = next(((s, name) for s, name in (*ARCH_SCALES, *ENG_SCALES)
                              if fits(s)), (None, NTS_LABEL))
     elif "".join(scale_label.split()).lower() == FIT_LABEL:

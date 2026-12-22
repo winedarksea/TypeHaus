@@ -10,17 +10,15 @@ number over the sheet the detail is drawn on, with a leader to the place::
      /502\\      "detail 2, drawn on sheet A-502"
      \\A-5/
 
-**The title bubble**, under the detail itself, carrying the back-reference — the same
-number over the sheet the callout came FROM, so a reader who picked the detail sheet off
-the pile can walk back to the plan.
+**The caption** under the view itself (``view_caption``), with the same number and the sheet
+the callout came FROM, so a reader who picked the detail sheet off the pile can walk back.
 
 Both are ``Polyline`` + ``Text``, for the reason ``keyed_notes`` documents at length: the
 writers dispatch ``Symbol`` off a closed vocabulary and an unlisted name renders as a
 window glass bar.
 
-**The numbering lives here, not in ``build_sheet_index``**, which is downstream of every
-scene — a plan is built before the index that would tell it which sheet its details landed
-on. Both read :func:`detail_sheets`, and a test asserts they agree.
+The default detail numbering lives here; ``view_index`` answers where a view is drawn once a
+house's own layout is applied, and every reference asks that.
 """
 
 from __future__ import annotations
@@ -31,7 +29,7 @@ from dataclasses import dataclass
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.scene import Polyline, Text
-from typehaus.emit.draw.typography import CHAR_ASPECT, ROOM_NAME_PT, TAG_PT, model_in_per_pt
+from typehaus.emit.draw.typography import CHAR_ASPECT, TAG_PT, model_in_per_pt
 from typehaus.model.enums import ConditionKind
 
 CALLOUT_LAYER = "A-ANNO-REFR"
@@ -90,8 +88,18 @@ def is_starred(derived) -> bool:
     return bool(tr.stars(derived.key)) if tr is not None else False
 
 
-def detail_pages(model) -> list[DetailPage]:
+def detail_view_id(item) -> str:
+    """A detail's stable view id: an authored Slice's tag, a derived detail's key, with
+    ``.head`` / ``.sill`` for an enlarged child."""
+    if not hasattr(item, "condition"):
+        return f"detail.{item.tag}"
+    return f"detail.{item.key}" + (f".{item.part}" if item.part else "")
+
+
+def detail_pages(model, listed: frozenset[str] = frozenset()) -> list[DetailPage]:
     """Every derived detail, paged ``CELLS_PER_SHEET`` to a sheet, each family on its base.
+
+    ``listed`` view ids sit on a sheet the house laid out, so they take no cell here.
 
     A family packs starred first, then by key, so the permit set prints its leading pages
     whole; an enlarged head/sill follows its parent as an ordinary cell. Numbered before any
@@ -109,7 +117,8 @@ def detail_pages(model) -> list[DetailPage]:
         ceiling = ordered[index + 1][1] if index + 1 < len(ordered) else _SERIES_CEILING
         members = sorted(families.pop(kind, ()), key=lambda d: (not is_starred(d), d.key))
         cells = [item for derived in members
-                 for item in (derived, *enlarged_details(model, derived))]
+                 for item in (derived, *enlarged_details(model, derived))
+                 if detail_view_id(item) not in listed]
         for page, at in enumerate(range(0, len(cells), CELLS_PER_SHEET)):
             if base + page >= ceiling:
                 raise ValueError(f"{kind.value} details overrun A-{ceiling - 1}; "
@@ -160,12 +169,6 @@ def sheet_of(number: str) -> str:
     return number.partition(".")[0]
 
 
-def enlarged_detail_numbers(model) -> dict[tuple[str, str], str]:
-    """``(detail key, "head" | "sill") -> number`` of each enlarged child's cell."""
-    return {(item.key, item.part): number for number, item in detail_sheets(model)
-            if getattr(item, "part", None) is not None}
-
-
 def sheet_sort_key(number: str) -> tuple:
     """``A-540.10`` after ``A-540.9``: series, then each decimal part as an integer."""
     letter, _, rest = number.partition("-")
@@ -197,45 +200,3 @@ def callout_nodes(at: tuple[float, float], number: str, sheet: str,
         Text(anchor=(ux, uz - radius * 0.62), content=sheet, height_pt=TAG_PT,
              layer=CALLOUT_LAYER, align="center"),
     ]
-
-
-def title_bubble_nodes(at: tuple[float, float], number: str, title: str,
-                       scale_label: str, sheet: str = "",
-                       scale: float | None = None) -> list:
-    """The bubble under a detail: its number, its name, its scale, and where it is called.
-
-    NCS puts the scale with the DRAWING, not only in the title block — a sheet may carry
-    several drawings at several scales, and a title block can only state one of them. That
-    is why the scale is here even though the block already prints it.
-    """
-    ux, uz = at
-    radius = bubble_radius_in(scale)
-    per_pt = model_in_per_pt(scale or PLAN_RESERVATION_SCALE) * CHAR_ASPECT
-    ring = tuple(
-        (ux + radius * math.cos(2 * math.pi * i / _SEGMENTS),
-         uz + radius * math.sin(2 * math.pi * i / _SEGMENTS))
-        for i in range(_SEGMENTS)
-    )
-    text_u = ux + radius * 1.4
-    scale_text = f"SCALE: {scale_label}"
-    nodes: list = [
-        Polyline(points=ring, layer=CALLOUT_LAYER, closed=True, lineweight=REFERENCE),
-        Text(anchor=(ux, uz), content=number, height_pt=TAG_PT,
-             layer=CALLOUT_LAYER, align="center"),
-        # The rule under the title, which is what separates a drawing's own name from the
-        # drawing above it when two share a sheet. It runs the title's length.
-        Polyline(points=((ux + radius, uz - radius),
-                         (max(ux + radius * 9.0,
-                              text_u + len(title) * ROOM_NAME_PT * per_pt), uz - radius)),
-                 layer=CALLOUT_LAYER, lineweight=REFERENCE),
-        Text(anchor=(text_u, uz + radius * 0.25), content=title.upper(),
-             height_pt=ROOM_NAME_PT, layer=CALLOUT_LAYER, align="left"),
-        Text(anchor=(text_u, uz - radius * 0.9), content=scale_text,
-             height_pt=TAG_PT, layer=CALLOUT_LAYER, align="left"),
-    ]
-    if sheet:
-        nodes.append(Text(anchor=(text_u + (len(scale_text) + 3) * TAG_PT * per_pt,
-                                  uz - radius * 0.9),
-                          content=f"CALLED FROM {sheet}", height_pt=TAG_PT,
-                          layer=CALLOUT_LAYER, align="left"))
-    return nodes

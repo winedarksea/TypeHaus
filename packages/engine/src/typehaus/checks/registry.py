@@ -16,6 +16,7 @@ from typing import Any, TypeVar
 # JurisdictionProfile lived here before it grew into its own module; it is still imported
 # from this one by existing call sites, so the name stays bound here deliberately.
 from typehaus.checks.jurisdiction import JurisdictionProfile, PermitItemSpec  # noqa: F401
+from typehaus.checks.print_layout import SheetLayout
 from typehaus.engineering.item import EngineeringRecord
 from typehaus.engineering.register import EngineeringRegister
 from typehaus.engineering.registry import NO_ENGINEERING
@@ -274,14 +275,15 @@ class PrintPreferences:
 
     The engine never asserts an issue status a person did not authorize, so ``issue`` is
     ``None`` by default and ``cli/cmd_sheets`` falls back to the honest engine defaults.
-    ``permit_add`` / ``permit_drop`` are sheet-number *prefixes* that force a sheet into or
-    out of the permit set — the one-line escape hatch for a reviewer who wants the E-1xx
-    power plans back.
+    ``permit_add`` / ``permit_drop`` name view ids (``detail.SL-D-SHOWER``) or sheet-number
+    *prefixes* (``E-1``) forced into or out of the permit set.
     """
 
     issue: str | None = None
     permit_add: tuple[str, ...] = ()
     permit_drop: tuple[str, ...] = ()
+    #: ``[[print.sheets]]``: the house's own sheets (→ ``checks/print_layout.py``).
+    sheets: tuple[SheetLayout, ...] = ()
     #: ``[print.review_stamp]``: ``(width, height, right, bottom)`` inches of blank space a
     #: building department stamps, offsets from the lower-right paper corner. None keeps none.
     review_stamp: tuple[float, float, float, float] | None = None

@@ -136,7 +136,7 @@ SHAPES: dict[str, Shape] = {
     "conduit": Shape("Conduit, by material and trade size", _runs, "LF"),
     "conduit_fittings": Shape("Conduit fittings, by the piece"),
     "electrical_boxes": Shape("Device boxes, covers and wall plates, by the piece"),
-    "electrical_labels": Shape("NEC labels and plaques, by the piece (E-605)"),
+    "electrical_labels": Shape("NEC labels and plaques, by the piece"),
     "grounding": Shape("Grounding rods, clamps and transitions, by the piece"),
     "grounding_conductors": Shape("Grounding and bonding conductors", None, "LF"),
     "conductors": Shape("Conductors"),
@@ -178,8 +178,8 @@ class Recipe:
     intro: str
     #: Sections in the order the sub reads them; anything else follows in estimate order.
     section_order: tuple[str, ...] = ()
-    #: Sheets to point at, filtered against the sheets the house draws. A number is a
-    #: series: "S-101" cites S-101.1, S-101.2 … where the house has one per storey.
+    #: Views to point at, by id; ``framing.*`` is a family and a trailing ``*`` a prefix. The
+    #: package prints the sheets that carry them in this house.
     sheets: tuple[str, ...] = ()
     #: Whether the package lists element tags per line (a framer wants them; a painter does
     #: not) — Appendix A.
@@ -196,27 +196,27 @@ GENERIC_RECIPE = Recipe(
 RECIPES: dict[str, Recipe] = {
     "general": Recipe("General conditions", "Permits, insurance, testing, dumpsters and "
                       "scaffolding — the owner's own lines, listed for the record.",
-                      ("allowances",), ("G-001",), tags_appendix=False),
+                      ("allowances",), ("general.cover",), tags_appendix=False),
     "earth": Recipe("Earthwork", "Excavation, backfill, grading and the stone placed under the "
                     "footings, with the perimeter tile bedded in it.",
                     ("footing_bedding", "excavation", "window_wells", "envelope_layers",
                      "allowances"),
-                    ("S-100", "C-101")),
+                    ("foundation.plan", "site.plan")),
     "drainage": Recipe("Drainage", "The stormwater run from the downspout to daylight: leader "
                        "extensions, tile, drywells and the sump.",
-                       ("drainage", "site", "allowances"), ("S-100", "P-101")),
+                       ("drainage", "site", "allowances"), ("foundation.plan", "drainage.*")),
     "landscaping": Recipe("Landscaping", "Final grade, sod, rootzone and the segmental "
                           "retaining block, with its drain pipe and cap adhesive.",
                           ("envelope_layers", "wall_structure", "site", "drainage"),
-                          ("C-101",)),
+                          ("site.plan",)),
     "concrete": Recipe("Concrete", "Every pour, by the yard: footings, foundation walls, slabs, "
                        "the cast columns, the reinforcing steel, the cast-in anchors and "
                        "sleeves, and the foam board set with the forms and under the slabs.",
                        ("concrete", "wall_structure", "reinforcement", "hardware",
                         "envelope_layers", "column_trim", "allowances"),
-                       ("S-100", "S-101", "A-301")),
+                       ("foundation.plan", "framing.*", "section.*")),
     "masonry": Recipe("Masonry", "Brick veneer and the fireplace wythe, by the yard.",
-                      ("wall_structure", "construction_returns"), ("A-201", "A-301")),
+                      ("wall_structure", "construction_returns"), ("elevation.*", "section.*")),
     "framing": Recipe("Framing", "Sticks by size with piece counts, sheet goods by the sheet, "
                       "the structural hardware, the decks and their boards, and the tape on "
                       "every member top. Trusses and engineered wood are called out by the "
@@ -225,80 +225,83 @@ RECIPES: dict[str, Recipe] = {
                       ("framing", "sheet_goods", "hardware", "solids", "timber",
                        "member_protection", "fireblock_sealant", "construction_returns",
                        "sill_gaskets", "envelope_layers", "wall_structure"),
-                      ("S-100", "S-101", "S-102", "S-103", "A-301", "A-401")),
+                          ("foundation.plan", "framing.*", "roof_framing.*", "bracing.*",
+                           "schedule.hardware", "section.*", "detail.storey_stack*")),
     "stairs": Recipe("Stairs and guards", "Stringers, treads, risers and newels, and every "
                      "guard and handrail. Owner-milled treads are install only.",
                      ("stair_treads", "stair_kits", "framing", "railings", "solids"),
-                     ("A-301", "A-401")),
+                     ("section.*", "schedule.stairs", "detail.guards")),
     "roofing": Recipe("Roofing", "Standing seam, underlayment, drip and ridge, and the snow "
                       "retention and clamps fastened into the skin.",
                       ("envelope_layers", "roofing", "edge_trim", "cladding_trim", "hardware",
                        "allowances"),
-                      ("A-201", "A-401")),
+                      ("roof.plan", "elevation.*", "detail.wall_roof*", "detail.roof_ridge*")),
     "gutters": Recipe("Gutters", "Gutters and downspouts by size in feet, and the formed trim "
                       "bent from the same coil.", ("drainage", "framing", "solids"),
-                      ("A-201",), tags_appendix=False),
+                      ("elevation.*",), tags_appendix=False),
     "siding": Recipe("Siding and trim", "Cladding, the WRB and furring behind it, corners, "
                      "fascia, the eave soffit and the closures.",
                      ("envelope_layers", "edge_trim", "cladding_trim", "bug_screens",
                       "wall_penetrations", "framing",
                       "hardware", "sheet_goods",
                       "wall_structure", "solids", "allowances"),
-                     ("A-201", "A-401")),
+                     ("elevation.*", "detail.opening_perimeter*", "detail.wall_roof*")),
     "spray_foam": Recipe("Spray foam", "Closed-cell spray foam by thickness and area, the rim "
                          "joist by the foot, and the formed foam blocks.",
                          ("envelope_layers", "construction_returns", "framing"),
-                         ("A-301", "A-401")),
+                         ("section.*", "detail.storey_stack*")),
     "insulation": Recipe("Insulation and air sealing", "Batts, blown fill, rigid board on the "
                          "framing and the humid-room vapour membrane, plus the air-sealing "
                          "allowance. Spray foam is its own package.",
                          ("envelope_layers", "construction_returns", "sheet_goods", "solids",
-                          "allowances"), ("A-301", "A-401")),
+                          "allowances"), ("section.*", "detail.wall_roof*")),
     "drywall": Recipe("Drywall", "Board by the sheet and the area behind it, resilient "
                       "channel, the dropped soffit boxes, and the beads by the foot.",
                       ("sheet_goods", "envelope_layers", "construction_returns", "solids",
                        "drywall_trims"),
-                      ("A-101",)),
+                      ("plan.*",)),
     "paint": Recipe("Paint", "Wall, ceiling and door coats by area, painted base and casing by "
                     "the foot, the foundation coating and the residual allowance; the systems "
-                    "and accepted products are on the A-604 paint schedule.",
+                    "and accepted products are on the paint schedule.",
                     ("envelope_layers", "trim_paint", "allowances"),
-                    ("A-101", "A-603", "A-604")),
+                    ("plan.*", "schedule.finishes", "schedule.paint")),
     "openings": Recipe("Windows and doors", "Windows and exterior doors by type and size, with "
                        "their hardware. Supply: the framer sets them.",
-                       ("openings", "hardware", "solids", "allowances"), ("A-601",)),
+                       ("openings", "hardware", "solids", "allowances"),
+                          ("schedule.doors", "schedule.windows")),
     "tile": Recipe("Tile", "Floor and wall tile by area with the uncoupling membrane, and "
                    "the tile base by the foot.",
-                   ("floor_finishes", "interior_trim", "allowances"), ("A-101",)),
+                   ("floor_finishes", "interior_trim", "allowances"),
+                          ("plan.*", "enlarged.bath.*")),
     "flooring": Recipe("Wood and LVP flooring", "Plank floors by ordered area: the "
                        "site-milled oak and the LVP, with their underlayment.",
-                       ("floor_finishes", "wood_surfaces", "allowances"), ("A-101",)),
+                       ("floor_finishes", "wood_surfaces", "allowances"), ("plan.*",)),
     "resilient": Recipe("Carpet and resilient", "Carpet and pad, sheet vinyl over its "
                         "underlayment and rubber by ordered area, and the flash cove and "
                         "resilient base by the foot.",
-                        ("floor_finishes", "interior_trim", "allowances"), ("A-101",)),
+                        ("floor_finishes", "interior_trim", "allowances"), ("plan.*",)),
     "carpentry": Recipe("Finish carpentry", "Interior doors to hang with their hardware and "
                         "pocket frames, base, casing and jambs by the foot, casework and "
                         "built-ins by unit, shelving and paneling. Shop-milled stock comes "
                         "from the millwork package: install it.",
                         ("openings", "hardware", "interior_trim", "placeables", "shelving",
                          "wood_surfaces", "envelope_layers", "sheet_goods", "allowances"),
-                        ("A-101", "A-501", "A-601")),
+                        ("plan.*", "schedule.doors", "schedule.casework")),
     "millwork": Recipe("Custom millwork", "Shop-milled hardwood: trim and jambs, wood tops and "
                        "panels, and custom wood doors. Supply; the finish carpenter installs. "
                        "The rough board order is `haus millwork`.",
                        ("interior_trim", "countertops", "wood_surfaces", "openings",
-                        "allowances"), ("A-501",)),
+                        "allowances"), ("schedule.casework",)),
     "countertops": Recipe("Countertops", "Stone, quartz and solid surface by the square foot, "
                           "templated off the set cabinets, and the solid-surface wall panels.",
                           ("countertops", "wood_surfaces", "envelope_layers", "allowances"),
-                          ("A-501",)),
+                          ("schedule.casework",)),
     "plumbing": Recipe("Plumbing", "Pipe by system and size in feet, fittings by the piece, "
                        "the sleeves that go in before the pour, every fixture by model, and "
                        "the water heater.",
                        ("pipe_runs", "pipe_fittings", "sleeves", "plumbing_specialties",
                         "pipe_insulation", "install_parts", "placeables", "solids",
-                        "allowances"), ("P-101", "P-201")),
+                        "allowances"), ("plumbing.*", "drainage.*", "enlarged.plumbing.*")),
     "electrical": Recipe("Electrical", "Devices and luminaires by model, conduit and "
                          "conductors by the foot, the PV array with its inverter and battery, "
                          "and the appliance control kits.",
@@ -307,19 +310,20 @@ RECIPES: dict[str, Recipe] = {
                           "data_raceways",
                           "solar_modules", "hardware",
                           "install_parts", "freeze_protection", "solids", "allowances"),
-                         ("E-101", "E-601", "E-602", "E-605")),
+                          ("electrical.*", "lighting.*", "schedule.panel",
+                           "schedule.luminaires", "schedule.labels")),
     "low_voltage": Recipe("Low voltage", "Data outlets, PoE devices and the media enclosure, "
                           "Class 2 controls, and the LED tape and channel by the foot. The "
                           "electrician sets the boxes, raceways and drivers.",
                           ("placeables", "light_run_materials", "allowances"),
-                          ("E-101", "E-602", "E-603")),
+                          ("electrical.*", "schedule.luminaires", "schedule.data")),
     "mechanical": Recipe("Mechanical", "Ducts by system and size in feet, fittings and "
                          "insulation, every register and the equipment by model, and the "
                          "radiant floor cable.",
                          ("ducts", "duct_fittings", "duct_parts", "duct_supports", "duct_sealing",
                           "duct_insulation", "equipment_hangers", "placeables",
                           "floor_heat", "hardware", "solids", "pipe_runs", "allowances"),
-                         ("M-101", "M-201")),
+                         ("hvac.*", "enlarged.mechanical.*", "schedule.ducts")),
     "furniture": Recipe("Furniture and appliances", "Loose furniture and appliances by model; "
                         "the porch enclosure panels.", ("placeables", "furnishings",
                                                         "allowances"),

@@ -68,6 +68,19 @@ def _tags(elements: Any, limit: int | None = None) -> tuple[str, ...]:
     return found[:limit] if limit else found
 
 
+def _sheet(model: Any, *selectors: str) -> str | None:
+    """The sheet drawing the first of ``selectors`` (a view id, or ``family.*``)."""
+    from typehaus.emit.draw.view_index import view_index
+
+    index = view_index(model)
+    for selector in selectors:
+        found = index.sheets(selector)
+        if found:
+            return found[0]
+    family = selectors[-1].removesuffix(".*")
+    return index.series(family) or None
+
+
 # --- probes ---------------------------------------------------------------------------
 
 def _framed(sleeve: Any) -> bool:
@@ -98,7 +111,7 @@ def sleeves(model: Any) -> list[HandoffItem]:
         id=f"sleeves:{host}",
         label=f"{len(found)} cast-in sleeve(s) placed and blocked in {host}",
         count=len(found), element_tags=_tags(found), scope_tags=(host,),
-        sheet_ref="S-100",
+        sheet_ref=_sheet(model, "foundation.plan"),
         derived=("model.sleeves, by host — each one is modelled with a position, so this "
                  "is a list of places and not only a count"))
         for host, found in _by_host([s for s in getattr(model, "sleeves", []) or []
@@ -126,7 +139,7 @@ def dowels(model: Any) -> list[HandoffItem]:
         return []
     return [HandoffItem(
         id="dowels", label=f"{len(found)} dowel set(s) tied before the pour",
-        count=len(found), element_tags=_tags(found), sheet_ref="S-100",
+        count=len(found), element_tags=_tags(found), sheet_ref=_sheet(model, "foundation.plan"),
         derived="solids whose category names a dowel")]
 
 
@@ -146,7 +159,7 @@ def mudsill_anchors(model: Any) -> list[HandoffItem]:
     return [HandoffItem(
         id="mudsill_anchors",
         label=f"{count} sill anchors set to the plate layout",
-        count=count, sheet_ref="S-100",
+        count=count, sheet_ref=_sheet(model, "foundation.plan"),
         derived=("takeoff/anchors.mudsill_anchor_rows — a count at a pitch, NOT a set of "
                  f"positions ({'; '.join(str(row.get('basis', '')) for row in rows)}). "
                  "Set them off the sill plan on the "
@@ -170,7 +183,7 @@ def holdowns(model: Any) -> list[HandoffItem]:
         id="holdowns",
         label=f"{len(locations) * per_end} embedded strap holdown(s) at "
               f"{len(locations)} exterior foundation corner(s)",
-        count=len(locations) * per_end, sheet_ref="S-100",
+        count=len(locations) * per_end, sheet_ref=_sheet(model, "foundation.plan"),
         derived=(f"takeoff/anchors.strap_holdown_locations over {len(runs)} exterior sill "
                  "runs; braced-panel ends and jambs are authored Connectors, not these"))]
 
@@ -189,7 +202,7 @@ def post_bases(model: Any) -> list[HandoffItem]:
         return []
     return [HandoffItem(
         id="post_bases", label=f"{total} post-base anchor(s) cast in",
-        count=total, sheet_ref="S-602",
+        count=total, sheet_ref=_sheet(model, "schedule.hardware"),
         derived="takeoff/uplift_joints.post_base_anchor_rows — a count per post, set from "
                 "the post layout on the day")]
 
@@ -203,7 +216,7 @@ def radon(model: Any) -> list[HandoffItem]:
         return []
     return [HandoffItem(
         id="radon", label="Radon collection point, riser and sealed sump cover in place",
-        count=len(found), element_tags=_tags(found), sheet_ref="S-100",
+        count=len(found), element_tags=_tags(found), sheet_ref=_sheet(model, "foundation.plan"),
         derived="solids naming radon (MN Rules 1303.2400-.2402); the membrane laps and the "
                 "10 ft of perforated pipe are NOT modelled and must be verified by eye")]
 
@@ -216,7 +229,7 @@ def floor_heat(model: Any) -> list[HandoffItem]:
     return [HandoffItem(
         id="floor_heat",
         label=f"{len(zones)} in-floor heat zone(s) pressurised, gauged and marked",
-        count=len(zones), element_tags=_tags(zones), sheet_ref="M-101",
+        count=len(zones), element_tags=_tags(zones), sheet_ref=_sheet(model, "hvac.*"),
         derived="model.floor_heat — the zone outlines are modelled; the tube runs inside "
                 "them are a layout the installer sets")]
 
@@ -230,7 +243,7 @@ def slab_edge(model: Any) -> list[HandoffItem]:
     return [HandoffItem(
         id="slab_edge",
         label="Under-slab insulation and vapour retarder lapped, sealed and unpunctured",
-        count=len(slabs), element_tags=_tags(slabs), sheet_ref="S-100",
+        count=len(slabs), element_tags=_tags(slabs), sheet_ref=_sheet(model, "foundation.plan"),
         derived="the slab solids' own assembly layers; laps and seals are a field "
                 "operation this model cannot grade")]
 
@@ -243,7 +256,8 @@ def drain_tile(model: Any) -> list[HandoffItem]:
     return [HandoffItem(
         id="drain_tile",
         label=f"{len(beddings)} drain-tile bed(s) placed, fabric lapped, fall to daylight",
-        count=len(beddings), element_tags=_tags(beddings), sheet_ref="S-100",
+        count=len(beddings), element_tags=_tags(beddings),
+        sheet_ref=_sheet(model, "foundation.plan"),
         derived="model.footing_beddings — the bed is modelled; the tile's fall within it "
                 "is set in the field against the discharge invert")]
 
@@ -258,7 +272,7 @@ def rough_openings(model: Any) -> list[HandoffItem]:
     return [HandoffItem(
         id=f"rough_openings:{storey or 'building'}",
         label=f"{len(found)} rough opening(s) framed to the schedule on {storey or 'the building'}",
-        count=len(found), element_tags=_tags(found), sheet_ref="A-602",
+        count=len(found), element_tags=_tags(found), sheet_ref=_sheet(model, "schedule.windows"),
         derived="model.openings — width and height ARE the rough opening in this house's "
                 "assembly ladder, so the schedule and the framing are the same numbers")
         for storey, found in sorted(by_storey.items())]
@@ -272,9 +286,10 @@ def window_order(model: Any) -> list[HandoffItem]:
     return [HandoffItem(
         id="window_order",
         label=f"{len(openings)} unit(s) checked off the delivery against the RO schedule",
-        count=len(openings), element_tags=_tags(openings), sheet_ref="A-602",
-        derived="model.openings against A-601/A-602 — a unit that does not match its RO is "
-                "a return, and it is cheaper to find on the truck than in the wall")]
+        count=len(openings), element_tags=_tags(openings),
+        sheet_ref=_sheet(model, "schedule.windows"),
+        derived="model.openings against the door and window schedules — a unit that does not match "
+                "its RO is a return, and it is cheaper to find on the truck than in the wall")]
 
 
 def braced_walls(model: Any) -> list[HandoffItem]:
@@ -291,14 +306,15 @@ def braced_walls(model: Any) -> list[HandoffItem]:
             continue
         if not lines:
             continue
+        sheet = _sheet(model, f"bracing.{storey.tag}", "bracing.*")
         out.append(HandoffItem(
             id=f"braced_walls:{storey.tag}",
             label=(f"{graded} braced wall line(s) on {storey.tag}, {panels} panel(s), "
                    f"{provided:.1f} ft provided against {required:.1f} ft required"),
-            count=panels, sheet_ref="S-103",
+            count=panels, sheet_ref=sheet,
             derived="resolve/braced_walls + checks/structural/bracing_eval — the LINES are "
                     "derived and the PANELS are authored; mark each panel on the wall from "
-                    "S-103 before the sheathing goes up, and hang the hold-downs it names"))
+                    f"{sheet} before the sheathing goes up, and hang the hold-downs it names"))
     return out
 
 
@@ -313,13 +329,13 @@ def roof_penetrations_item(model: Any) -> list[HandoffItem]:
         return [HandoffItem(
             id="roof_penetrations",
             label="Nothing penetrates this roof — if something does on the day, stop",
-            count=0, sheet_ref="A-201", derived=evidence)]
+            count=0, sheet_ref=_sheet(model, "elevation.north"), derived=evidence)]
     return [HandoffItem(
         id="roof_penetrations",
         label=f"{len(found)} roof penetration(s) set and flashed before the membrane",
         count=len(found),
         element_tags=tuple(sorted(item["tag"] for item in found if item["tag"])),
-        sheet_ref="A-201", derived=evidence)]
+        sheet_ref=_sheet(model, "elevation.north"), derived=evidence)]
 
 
 def wall_penetrations(model: Any) -> list[HandoffItem]:

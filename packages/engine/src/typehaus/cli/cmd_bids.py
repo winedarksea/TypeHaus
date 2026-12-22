@@ -28,7 +28,9 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
                                                    Any]:
     """``(loaded, model, packages, crews, bom)`` — exits 1 on a load/resolve error, 2 when
     ``--priced`` is asked of a house with no prices."""
+    from typehaus.checks.run import load_preferences
     from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.sheets import build_sheet_index
     from typehaus.resolve import resolve
     from typehaus.server.space_summary import estimate_areas
@@ -56,9 +58,10 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
     bom = bill_of_materials(model)
     estimate = (estimate_costs(bom, prices, estimate_areas(model), product_labels(loaded.plan),
                                labels) if prices is not None else None)
-    sheets = tuple(spec.number for spec in build_sheet_index(model, house_dir=directory))
+    sheets = build_sheet_index(model, load_preferences(directory), house_dir=directory)
+    views = index_of(sheets, sheets)
     packages = build_bid_packages(model, bom, estimate=estimate, priced=priced, labels=labels,
-                                  sheet_numbers=sheets)
+                                  views=views)
     return loaded, model, packages, crews_for(packages, load_tasks(directory).crews), bom
 
 

@@ -128,6 +128,8 @@ export interface SheetEntry {
   number: string;
   title: string;
   page: number;
+  /** What is drawn on it; absent from a manifest printed before views were listed. */
+  views?: { id: string; title: string; bubble: string; scale: string | null }[];
 }
 
 /** `out/permit_set.json` — written beside the PDF by `haus print` (emit/draw/sheet_manifest.py). */

@@ -1,8 +1,9 @@
-"""Slide a drawing on its sheet, at its own scale, clear of the review-stamp space."""
+"""Slide a drawing on its sheet, at its own scale, clear of the space kept for other things."""
 
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 from typehaus.emit.draw.annotate import text_extent
 from typehaus.emit.draw.scene import (
@@ -32,35 +33,65 @@ def clear_of(scene: Scene, frame: Frame, keep: Rect) -> tuple[Frame, bool]:
     only the ink counts, which lets the space sit inside a lot line. ``False`` when even that
     fails: the frame comes back unmoved, for the caller to report.
     """
+    placed = _place(scene, frame, keep, (None,))
+    return (frame, False) if placed is None else (placed[0], True)
+
+
+def clear_with_one_of(scene: Scene, frame: Frame, keep: Rect | None,
+                      options: Sequence[Rect]) -> tuple[Frame, Rect] | None:
+    """:func:`clear_of` ``keep`` and of the first of ``options`` that can be kept clear too."""
+    placed = _place(scene, frame, keep, options)
+    return placed if placed is not None and placed[1] is not None else None
+
+
+def _place(scene: Scene, frame: Frame, keep: Rect | None, options: Sequence[Rect | None],
+           ) -> tuple[Frame, Rect | None] | None:
     from shapely import STRtree, box
 
     vx, vy, vw, vh = frame.viewport
     view = box(vx, vy, vx + vw, vy + vh)
-    target = box(*keep)
-    if not view.intersects(target):
-        return frame, True
+
+    def shapes(solid: bool) -> tuple[STRtree, list]:
+        found = [shape for node in scene.nodes
+                 for shape in _shapes(node, frame, solid) if shape.intersects(view)]
+        return STRtree(found), found
+
+    def hits(tree: STRtree, rect: Rect | None, dx: float, dy: float) -> bool:
+        if rect is None or not view.intersects(box(*rect)):
+            return False
+        moved = box(rect[0] - dx, rect[1] - dy, rect[2] - dx, rect[3] - dy)
+        return bool(len(tree.query(moved, predicate="intersects")))
+
+    if not hits_view(view, keep) and not any(hits_view(view, rect) for rect in options):
+        return frame, options[0]
+    built = {solid: shapes(solid) for solid in (True, False)}
+    # Ghost work already cut by the viewport does not limit the slide.
+    room = view.buffer(_EDGE_TOL_IN)
+    inside = [shape.bounds for shape in built[True][1] if room.covers(shape)]
+    shifts = [(0.0, 0.0)]
+    if inside:
+        shifts = _shifts(min(b[0] for b in inside) - vx, vx + vw - max(b[2] for b in inside),
+                         min(b[1] for b in inside) - vy, vy + vh - max(b[3] for b in inside))
     for solid in (True, False):
-        shapes = [shape for node in scene.nodes
-                  for shape in _shapes(node, frame, solid) if shape.intersects(view)]
-        tree = STRtree(shapes)
-        if not len(tree.query(target, predicate="intersects")):
-            return frame, True
-        # Ghost work already cut by the viewport does not limit the slide.
-        room = view.buffer(_EDGE_TOL_IN)
-        inside = [shape.bounds for shape in shapes if room.covers(shape)]
-        if not inside:
+        free = [shift for shift in shifts if not hits(built[solid][0], keep, *shift)]
+        if not free:
             continue
-        west = min(b[0] for b in inside) - vx
-        south = min(b[1] for b in inside) - vy
-        east = vx + vw - max(b[2] for b in inside)
-        north = vy + vh - max(b[3] for b in inside)
-        for dx, dy in _shifts(west, east, south, north):
-            moved = box(keep[0] - dx, keep[1] - dy, keep[2] - dx, keep[3] - dy)
-            if not len(tree.query(moved, predicate="intersects")):
-                per = 12.0 / frame.scale
-                center = (frame.center[0] - dx * per, frame.center[1] - dy * per)
-                return frame.model_copy(update={"center": center}), True
-    return frame, False
+        for option_solid in (True, False):
+            tree = built[option_solid][0]
+            for rect in options:
+                shift = next((s for s in free if not hits(tree, rect, *s)), None)
+                if shift is not None:
+                    per = 12.0 / frame.scale
+                    center = (frame.center[0] - shift[0] * per, frame.center[1] - shift[1] * per)
+                    return frame.model_copy(update={"center": center}), rect
+        return None
+    return None
+
+
+def hits_view(view, rect: Rect | None) -> bool:
+    from shapely import box
+
+    return rect is not None and view.intersects(box(*rect))
 
 
 def _shifts(west: float, east: float, south: float, north: float) -> list[tuple[float, float]]:

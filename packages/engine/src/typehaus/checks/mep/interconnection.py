@@ -87,7 +87,7 @@ def _paths(ctx, panel_ref, product, group, main_amps, source_amps) -> list[_Path
         place = (f"source at the end opposite the {feed_end} feed ({where})" if at_end
                  else f"source not at the end opposite the {feed_end} feed: a breaker sits "
                       f"past it ({where})")
-    label = "the (b) label is derived (E-605)" if labelled else "the (b) label is owed"
+    label = "the (b) label is derived" if labelled else "the (b) label is owed"
     holds = (fits and at_end) if at_end is not None else (False if not fits else None)
     arithmetic = f"{total:g}A {'within' if fits else 'over'} {_BUS_ALLOWANCE:g} x {bus:g}A"
     spare = f", {allowance - total:g}A spare" if fits else ""

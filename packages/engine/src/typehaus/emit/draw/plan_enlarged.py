@@ -29,6 +29,8 @@ from typehaus.emit.draw.scene import (
     Symbol,
     Text,
 )
+from typehaus.emit.draw.sheet_frame import view_scale
+from typehaus.emit.draw.view_titles import rooms_view
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
@@ -89,7 +91,8 @@ def enlarged_plan_scene(model: ResolvedModel, group: RoomGroup,
     """
     from typehaus.emit.draw.sheet_writer import viewport_box
 
-    scale, label = ENLARGED_PLAN_SCALE
+    held = view_scale()
+    scale, label = held or ENLARGED_PLAN_SCALE
     level = model_at_level(model, group.level)
     scene = (build(level, group.level) if build is not None
              else build_floorplan(level, group.level, dimension_scale=scale))
@@ -105,7 +108,9 @@ def enlarged_plan_scene(model: ResolvedModel, group: RoomGroup,
     requests = tuple(req for req in scene.annotation_requests
                      if getattr(req, "uid", None) in kept_uids
                      or _point_in(getattr(req, "target", None), crop))
-    frame = Frame(paper=paper, viewport=viewport_box(paper, notes_panel=bool(scene.notes)),
+    viewport = viewport_box(paper, notes_panel=bool(scene.notes)) if held is None else (
+        0.0, 0.0, (crop[2] - crop[0]) / 12.0 * scale, (crop[3] - crop[1]) / 12.0 * scale)
+    frame = Frame(paper=paper, viewport=viewport,
                   center=((crop[0] + crop[2]) / 2.0, (crop[1] + crop[3]) / 2.0),
                   scale=scale, scale_label=label)
     return scene.model_copy(update={"nodes": nodes, "annotation_requests": requests,
@@ -121,7 +126,7 @@ def enlarged_plan_sheet(model: ResolvedModel, group: RoomGroup,
 
 
 def enlarged_title(kind: str, group: RoomGroup) -> str:
-    return f"Enlarged {kind} plan — {group.level}: {', '.join(group.rooms)}"
+    return rooms_view(kind, group.level, group.rooms)
 
 
 def _rescale_bubble(node, factor: float):

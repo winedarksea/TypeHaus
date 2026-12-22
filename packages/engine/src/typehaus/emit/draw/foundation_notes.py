@@ -290,15 +290,15 @@ def _sill_anchorage_findings(model: ResolvedModel) -> list[Finding]:
     return [Finding(
         severity=Severity.WARN, check_id="sheet.foundation.sill_anchorage",
         message="sill-plate anchorage is not modelled — no sill-plate construction return "
-                "reaches the anchor rule and no anchor-bolt Connector is authored, so S-100 "
-                "shows no anchor spacing",
+                "reaches the anchor rule and no anchor-bolt Connector is authored, so the "
+                "foundation plan shows no anchor spacing",
         element_tags=walls, result=Result.UNKNOWN,
         fix_hint="give the wall a sill-plate ConstructionRule, or author ANCHOR_BOLT "
                  "Connector elements with a diameter and an embedment")]
 
 
 def foundation_sheet_findings(model: ResolvedModel) -> list[Finding]:
-    """Permit-set datums S-100 must show that the model does not carry.
+    """Permit-set datums the foundation plan must show that the model does not carry.
 
     Reported rather than drawn: a foundation sheet that prints "#4 @ 16" O.C. E.W." nobody
     authored is worse than one that says the input is missing.
@@ -319,8 +319,8 @@ def foundation_sheet_findings(model: ResolvedModel) -> list[Finding]:
     if unreinforced:
         findings.append(Finding(
             severity=Severity.WARN, check_id="sheet.foundation.slab_reinforcement",
-            message="no slab on grade carries a ReinforcementSpec, so S-100 shows no slab "
-                    "reinforcement callout: " + ", ".join(unreinforced),
+            message="no slab on grade carries a ReinforcementSpec, so the foundation plan "
+                    "shows no slab reinforcement callout: " + ", ".join(unreinforced),
             element_tags=tuple(unreinforced), result=Result.UNKNOWN,
             fix_hint="author reinforcement=ReinforcementSpec(bars=(BarSpec(...),)) on the "
                      "Slab, or record the decision to pour it plain",
@@ -350,8 +350,8 @@ def foundation_sheet_findings(model: ResolvedModel) -> list[Finding]:
                              for wall in walls} if assembly is not None):
         findings.append(Finding(
             severity=Severity.WARN, check_id="sheet.foundation.waterproofing",
-            message="no foundation-wall assembly carries a water-control layer, so S-100 "
-                    "shows no waterproofing callout (Minn. R. 1309.0406)",
+            message="no foundation-wall assembly carries a water-control layer, so the "
+                    "foundation plan shows no waterproofing callout (Minn. R. 1309.0406)",
             element_tags=tuple(wall.tag for wall in walls)[:1], result=Result.UNKNOWN,
             fix_hint="add a MEMBRANE layer with control={WATER} outboard of the STRUCTURE "
                      "layer in the foundation wall assembly",

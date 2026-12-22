@@ -34,6 +34,7 @@ from typehaus.emit.draw.schedules.openings import (  # noqa: F401 — re-exporte
 from typehaus.emit.draw.schedules.tables import _add_table
 from typehaus.emit.draw.sheet_writer import schedule_sheet, section
 from typehaus.emit.draw.table_page import fraction_page
+from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
@@ -42,8 +43,7 @@ if TYPE_CHECKING:  # pragma: no cover — annotations only
 
 
 def _write_general_notes(pdf, model: ResolvedModel, number: str, name: str,
-                         profile: JurisdictionProfile | None = None,
-                         sheets: tuple[str, ...] | None = None) -> None:
+                         profile: JurisdictionProfile | None = None) -> None:
     """G-002 — the general notes, and an index of where every sheet note is.
 
     What this replaced silently truncated. It collected the whole of every
@@ -58,35 +58,38 @@ def _write_general_notes(pdf, model: ResolvedModel, number: str, name: str,
     second is that :func:`_lay_out_blocks` reports what it could not fit instead of
     dropping it — a belt for a condition that should no longer arise.
 
-    The note text itself is on the A-5xx details, keyed. Reprinting it here was the
+    The note text itself is on the details, keyed. Reprinting it here was the
     duplication *say it once* exists to stop; what G-002 owes a reader is a way to FIND it,
     which is the index at the foot of the sheet.
     """
     with schedule_sheet(pdf, model, number, name) as fig:
         fig = fraction_page(fig)
-        blocks = _general_note_blocks(model, profile, sheets)
+        blocks = _general_note_blocks(model, profile)
         overflow = _lay_out_blocks(fig, blocks)
         if overflow:
             # Never silent. If this ever prints, the fix is to shorten a block, not to
             # widen the tolerance.
             fig.text(0.03, 0.113,
                      f"NOTE: {overflow} block(s) did not fit and are NOT printed on this "
-                     f"sheet — see the A-5xx details.", fontsize=7, family="monospace",
+                     f"sheet — see the details.", fontsize=7, family="monospace",
                      color="#8a1c1c")
 
 
 def _general_note_blocks(model: ResolvedModel, profile: JurisdictionProfile | None,
-                         sheets: tuple[str, ...] | None = None,
                          ) -> list[tuple[str, list[str]]]:
     """The five derived blocks, then the sheet-note index. All bounded by construction."""
     edition = profile.edition if profile else "see cover"
     checklist = profile.name if profile else "see cover"
+    views = view_index(model)
+    framing = views.series("framing", "roof_framing", "bracing")
+    foundation = views.cite("foundation.plan")
+    energy = views.cite("general.energy")
     blocks: list[tuple[str, list[str]]] = [
         ("CODE & JURISDICTION", [
             f"• Code: {edition};",
             f"  declared checklist {checklist}.",
             "• Verify local amendments with the authority having jurisdiction.",
-            "• Climate zone 6. See G-004 for the envelope summary.",
+            "• Climate zone 6." + (f" See {energy} for the envelope summary." if energy else ""),
         ]),
         ("DIMENSIONS", [
             "• Written dimensions govern; do not scale the drawings.",
@@ -95,11 +98,11 @@ def _general_note_blocks(model: ResolvedModel, profile: JurisdictionProfile | No
             "• Interior strings: to face of stud, both faces.",
             "• Openings: to centreline; in concrete or masonry,",
             "  to rough-opening edges.",
-            "• Framing plans S-101..S-103: bearing / braced wall",
+            f"• Framing plans{_at(framing)}: bearing / braced wall",
             "  lines c/c; posts and beams to centreline, floor",
             "  openings to edges; overall to face of sheathing",
             "  or foundation (O/A FACE WALL).",
-            "• Foundation plan S-100: overall to face of foundation;",
+            f"• Foundation plan{_at(foundation)}: overall to face of foundation;",
             "  footings, pads, posts and sleeves to centreline.",
             "• Roof plan: strings to ROOF EDGE and ridge, chained from",
             "  the roofs' SW corner; overhangs from the wall face.",
@@ -121,10 +124,14 @@ def _general_note_blocks(model: ResolvedModel, profile: JurisdictionProfile | No
         ]),
         ("FIREBLOCKING (R302.11)", _fireblocking_block(model)),
     ]
-    index = _sheet_note_index(model, sheets)
+    index = _sheet_note_index(model)
     if index:
         blocks.append(("SHEET NOTE INDEX", index))
     return blocks
+
+
+def _at(ref: str) -> str:
+    return f" {ref}" if ref else ""
 
 
 def _fireblocking_block(model: ResolvedModel) -> list[str]:
@@ -166,29 +173,26 @@ def _envelope_block(model: ResolvedModel) -> list[str]:
     out = ["• Exterior assemblies in this set:"]
     for ref, r_value in sorted(seen.items())[:8]:
         out.append(f"  {ref}" + (f"  R-{r_value:.0f}" if r_value else ""))
-    out.append("• See the A-5xx details for each junction.")
+    out.append("• See the details for each junction.")
     return out
 
 
-def _sheet_note_index(model: ResolvedModel, in_set: tuple[str, ...] | None = None) -> list[str]:
-    """``note title -> the sheet numbers it prints on``, limited to ``in_set`` when given:
-    the permit set's G-002 must not send a reader to a full-set-only detail.
+def _sheet_note_index(model: ResolvedModel) -> list[str]:
+    """``note title -> the sheet numbers it prints on``, in this set only: the permit set's
+    G-002 must not send a reader to a full-set-only detail.
 
-    This is what makes G-002 useful without reprinting a word of the notes: a reader who
-    knows there is guidance about the eave can find which sheet carries it. One line per
-    notes file, so it is bounded by the six files rather than by their 637 lines.
+    One line per notes file, so it is bounded by the files rather than by their prose.
     """
-    from typehaus.emit.draw.callouts import detail_sheet_numbers, sheet_of, sheet_sort_key
+    from typehaus.emit.draw.callouts import detail_view_id, sheet_sort_key
     from typehaus.emit.draw.details import derive_detail_slices
 
-    sheets = detail_sheet_numbers(model)
+    index = view_index(model)
     where: dict[str, list[str]] = {}
     for derived in derive_detail_slices(model):
         rel = getattr(derived.transition, "notes", None) if derived.transition else None
-        sheet = sheet_of(sheets[derived.key]) if derived.key in sheets else None
-        if not rel or not sheet or (in_set is not None and sheet not in in_set):
-            continue
-        where.setdefault(Path(rel).stem.replace("_", " ").upper(), []).append(sheet)
+        ref = index.ref(detail_view_id(derived)) if rel else None
+        if ref is not None:
+            where.setdefault(Path(rel).stem.replace("_", " ").upper(), []).append(ref.sheet)
     out: list[str] = []
     for title, numbers in sorted(where.items()):
         ordered = sorted(set(numbers), key=sheet_sort_key)
@@ -346,7 +350,7 @@ def interior_trim_spec(model: ResolvedModel) -> list[str]:
     if std.jamb_stock_depths:
         depths = " / ".join(_inch(d.inches) for d in std.jamb_stock_depths)
         lines += [f"• Stock jambs {depths}: ripped from the next stock up",
-                  "  or extended from the deepest (A-601 Jamb column);",
+                  "  or extended from the deepest (door schedule, Jamb column);",
                   "  billed as door jamb rip / extension."]
     if std.stair_skirt is not None:
         skirt = std.stair_skirt
@@ -407,17 +411,22 @@ ABBREVIATIONS = (
     ("WSP", "wood structural panel (IRC R602.10.4)"),
 )
 
-#: What each symbol on the sheets means. Every row names a real drawn thing — the modules
-#: are cited so a reader who wants the geometry can find it, and so a symbol that stops
-#: being drawn stops being explained here in the same edit.
-SYMBOLS = (
-    ("D13a, W3 in a bubble",
-     "door / window mark, one per type, RO and frame; keyed to A-601 / A-602 (plan_marks.py)"),
-    ("K1 in a circle", "keyed note, listed in the notes band on that sheet (keyed_notes.py)"),
-    ("Split circle, 1 over A-501",
-     "detail callout: detail 1, drawn on sheet A-501; a derived detail, n over A-5x0, is "
-     "sheet A-5x0.n, one series per condition (callouts.py)"),
-    ("Medium red line on S-103.1", "braced wall line (bracedwallplan.py)"),
+def symbol_rows(model: ResolvedModel) -> tuple[tuple[str, str], ...]:
+    """What each symbol on the sheets means; every row names a thing the set draws."""
+    views = view_index(model)
+    schedules = views.cite("schedule.doors", "schedule.windows")
+    bracing = views.series("bracing")
+    return (
+        ("D13a, W3 in a bubble", "door / window mark, one per type, RO and frame"
+         + (f"; keyed to {schedules}" if schedules else "")),
+        ("K1 in a circle", "keyed note, listed in the notes column of that sheet"),
+        ("Split circle, number over sheet", "a view and the sheet it is drawn on; every view's "
+         "caption carries its number, title and scale"),
+        ("Medium red line" + (f" on {bracing}" if bracing else ""), "braced wall line"),
+        *_SYMBOLS)
+
+
+_SYMBOLS = (
     ("Heavy red line offset beside it",
      "braced wall panel, tagged with its width and R602.10.4 method; drawn light where it "
      "is under Table R602.10.5's minimum and contributes nothing"),
@@ -449,7 +458,7 @@ def _write_symbols_legend(pdf, model: ResolvedModel, number: str, name: str) -> 
     with schedule_sheet(pdf, model, number, name) as fig:
         fig = fraction_page(fig)
         section(fig, 0.03, 0.90, "SYMBOLS", fontsize=8, va="top")
-        _add_table(fig, [list(row) for row in SYMBOLS], ("Symbol", "Meaning"),
+        _add_table(fig, [list(row) for row in symbol_rows(model)], ("Symbol", "Meaning"),
                    bbox=(0.03, 0.62, 0.55, 0.25))
 
         section(fig, 0.62, 0.90, "LINE WEIGHTS", fontsize=8, va="top")
@@ -458,7 +467,7 @@ def _write_symbols_legend(pdf, model: ResolvedModel, number: str, name: str) -> 
         _add_table(fig, weights, ("Name", "Width", "What it draws"),
                    bbox=(0.62, 0.62, 0.35, 0.25))
 
-        section(fig, 0.03, 0.62, "DOOR HAND AND OPENING SCHEDULES (A-601, A-602)",
+        section(fig, 0.03, 0.62, "DOOR HAND AND OPENING SCHEDULES",
                 fontsize=8, va="top")
         _add_table(fig, [list(row) for row in HAND_LEGEND], ("Column / value", "Meaning"),
                    bbox=(0.03, 0.40, 0.70, 0.19))

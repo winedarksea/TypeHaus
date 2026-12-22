@@ -133,7 +133,7 @@ def _battery(ctx, battery, eq_types, inverters, outdoor) -> list[Finding]:
     if remote and hosts:
         out.append(passed(CID, f"{battery.tag}: {', '.join(hosts)} is an outdoor remote control "
                                f"that opens the ESS through {', '.join(remote)}, labelled "
-                               "EMERGENCY DISCONNECT (derived, E-605); whether the AHJ applies "
+                               "EMERGENCY DISCONNECT (derived); whether the AHJ applies "
                                "480.7(B) below 60 V stays open", tags + tuple(hosts), code))
     else:
         out.append(unknown(CID, f"{battery.tag}: no outdoor device is shown to disconnect the "

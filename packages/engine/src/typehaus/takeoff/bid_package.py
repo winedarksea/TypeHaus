@@ -276,10 +276,11 @@ def is_mirrored(item: BomRow) -> bool:
 def build_bid_packages(model: Any, bom: Mapping[str, Any], *,
                        estimate: Mapping[str, Any] | None = None, priced: bool = False,
                        labels: LabelIndex | None = None,
-                       sheet_numbers: tuple[str, ...] | None = None,
+                       views: Any = None,
                        ) -> dict[str, BidPackage]:
     """``trade -> package`` for every trade a BOM row files under, in construction order.
 
+    ``views`` is the full set's ``ViewIndex``, for the sheets each package points at.
     ``priced`` without an ``estimate`` is refused: a price with nothing behind it is exactly
     the number this format exists not to invent.
     """
@@ -287,6 +288,10 @@ def build_bid_packages(model: Any, bom: Mapping[str, Any], *,
         raise ValueError("a priced package needs an estimate; without prices.toml there is none")
     from typehaus.takeoff.tasks import level_index
 
+    if views is None:
+        from typehaus.emit.draw.view_index import view_index
+
+        views = view_index(model)
     labels = labels or EMPTY_LABELS
     storey_of = level_index(model)
     prices = _price_index(estimate)
@@ -323,11 +328,8 @@ def build_bid_packages(model: Any, bom: Mapping[str, Any], *,
             groups.append(BidGroup(section=section, heading=shape.heading,
                                    unit=units.pop() if len(units) == 1 else "mixed",
                                    lines=tuple(lines)))
-        sheets = recipe.sheets if sheet_numbers is None else tuple(
-            n for s in recipe.sheets for n in sheet_numbers
-            if n == s or n.startswith(s + "."))
         packages[trade] = BidPackage(
             trade=trade, label=TRADE_LABELS.get(trade, trade), recipe=recipe,
             groups=tuple(groups), allowances=_allowance_lines(trade, estimate, priced),
-            sheets=sheets, priced=priced)
+            sheets=views.sheets(*recipe.sheets), priced=priced)
     return packages

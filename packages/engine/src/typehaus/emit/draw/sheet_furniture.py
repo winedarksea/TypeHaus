@@ -28,6 +28,7 @@ _LOG = logging.getLogger(__name__)
 # Candidate segment lengths in feet; a bar is 4 alternating segments.
 _SEGMENT_FT = (50.0, 20.0, 10.0, 5.0, 4.0, 2.0, 1.0, 0.5, 0.25)
 _BAR_SEGMENTS = 4
+_BAR_H_IN = 0.08
 _BAR_LABEL_IN = 2.5  #: room for the scale's name after the bar
 
 
@@ -41,36 +42,46 @@ def _draw_scale_bar(fig, scale_in_per_ft: float, scale_label: str,
     Living in the chrome lane (not the viewport) means it can never sit on top of scene
     content.
     """
-    from matplotlib.patches import Rectangle
-
     # Budget ~30% of the viewport width for the whole bar.
     width = view[2]
     stamp = keep_out(size)
     if stamp and stamp[1] < view[1]:  # the lane runs under it: stop the bar and its label short
         width = min(width, max(1.0, stamp[0] - view[0] - _BAR_LABEL_IN))
     budget_ft = min(view[2] * 0.30, width) / scale_in_per_ft
-    segment_ft = next((s for s in _SEGMENT_FT if s * _BAR_SEGMENTS <= budget_ft),
-                      _SEGMENT_FT[-1])
-    seg_w = segment_ft * scale_in_per_ft              # paper inches per segment
-    bar_h = 0.08
     bx = view[0]
     by = view[1] - BAR_LANE_IN + 0.14                   # inside the reserved lane
+    ax = paper_axes(fig, size)
+    end = scale_bar(ax, bx, by, scale_in_per_ft, budget_ft)
+    ax.text(end + 0.15, by + _BAR_H_IN / 2.0,
+            f"SCALE {scale_label}", ha="left", va="center",
+            **text_kw(CAPTION, color=INK))
 
+
+def paper_axes(fig, size: tuple[float, float]):
+    """A clear full-sheet axes whose unit is the paper inch."""
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], zorder=4)
     ax.set_xlim(0.0, size[0])
     ax.set_ylim(0.0, size[1])
     ax.axis("off")
     ax.patch.set_visible(False)
+    return ax
+
+
+def scale_bar(ax, bx: float, by: float, scale_in_per_ft: float, budget_ft: float) -> float:
+    """The bar and its figures at ``(bx, by)`` in :func:`paper_axes`; returns its right end."""
+    from matplotlib.patches import Rectangle
+
+    segment_ft = next((s for s in _SEGMENT_FT if s * _BAR_SEGMENTS <= budget_ft),
+                      _SEGMENT_FT[-1])
+    seg_w = segment_ft * scale_in_per_ft              # paper inches per segment
     for i in range(_BAR_SEGMENTS):
-        ax.add_patch(Rectangle((bx + i * seg_w, by), seg_w, bar_h,
+        ax.add_patch(Rectangle((bx + i * seg_w, by), seg_w, _BAR_H_IN,
                                facecolor=INK if i % 2 == 0 else "white",
                                edgecolor=INK, linewidth=0.6))
     for i in range(_BAR_SEGMENTS + 1):
         ax.text(bx + i * seg_w, by - 0.04, _ft_label(i * segment_ft),
                 ha="center", va="top", **text_kw(CAPTION, color=INK))
-    ax.text(bx + _BAR_SEGMENTS * seg_w + 0.15, by + bar_h / 2.0,
-            f"SCALE {scale_label}", ha="left", va="center",
-            **text_kw(CAPTION, color=INK))
+    return bx + _BAR_SEGMENTS * seg_w
 
 
 def _ft_label(feet: float) -> str:

@@ -6,8 +6,8 @@ exact architectural scale (the largest standard scale that fits the viewport), a
 scale bar, and an optional north arrow. ``sheet_chrome`` applies the same border + title
 block to table pages that compose their own matplotlib figures.
 
-The truth rule: the printed scale is the scale drawn at (``SheetSpec.scale_note`` is a
-hint); when no standard scale fits, the drawing is fit-to-page and labeled N.T.S.
+The truth rule: the printed scale is the scale drawn at; when no standard scale
+fits, the drawing is fit-to-page and labeled N.T.S.
 
 ``frame_for_scene`` is the same decision taken *ahead* of composing, so ``haus render
 --paper`` can put a drawing on the same paper at the same true scale.
@@ -20,6 +20,9 @@ sizes themselves and the scale ladder live in ``paper.py`` and are re-exported h
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.paper import (  # noqa: F401 — re-exported, see __all__
@@ -44,7 +47,7 @@ from typehaus.emit.draw.pdf_writer import (
     _render_nodes,
 )
 from typehaus.emit.draw.review_layers import UNDERLAY
-from typehaus.emit.draw.scene import Scene
+from typehaus.emit.draw.scene import Scene, Text
 from typehaus.emit.draw.sheet_frame import (  # noqa: F401 — re-exported, see __all__
     current_paper,
     frame_for_scene,
@@ -57,6 +60,7 @@ from typehaus.emit.draw.sheet_furniture import (
     _scene_note_lines,
 )
 from typehaus.emit.draw.sheet_geometry import (  # noqa: F401 — re-exported, see __all__
+    PAD_IN,
     ReviewStamp,
     content_box,
     keep_out,
@@ -65,7 +69,7 @@ from typehaus.emit.draw.sheet_geometry import (  # noqa: F401 — re-exported, s
     table_box,
     viewport_box,
 )
-from typehaus.emit.draw.stamp_clear import clear_of
+from typehaus.emit.draw.stamp_clear import clear_of, clear_with_one_of
 from typehaus.emit.draw.table_page import (  # noqa: F401 — re-exported, see __all__
     schedule_sheet,
     section,
@@ -82,6 +86,12 @@ from typehaus.emit.draw.title_block import (  # noqa: F401 — re-exported, see 
     _issue_color,
     set_issue_status,
     set_seal_block,
+)
+from typehaus.emit.draw.view_caption import (
+    Caption,
+    caption_places,
+    draw_caption,
+    draw_caption_line,
 )
 
 if TYPE_CHECKING:  # pragma: no cover — SheetSpec lives in sheets.py (which imports us)
@@ -112,8 +122,8 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
     """Compose one Scene onto a fixed-size sheet at true printed scale.
 
     ``spec`` is duck-typed (``sheets.SheetSpec``): ``number``/``title`` are required,
-    ``size`` and ``north_arrow`` are honoured when present. Returns the Figure; the
-    caller saves and closes it.
+    ``size``, ``north_arrow`` and a lone captioned ``views`` entry are honoured when present.
+    Returns the Figure; the caller saves and closes it.
 
     ``underlays`` are reference rasters drawn behind the linework, and they exist for the
     ``haus render`` snapshot loop only — ``write_permit_set`` never passes any, because a
@@ -170,13 +180,25 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
     # A detail card's title/legend are PAPER nodes (card inches); this sheet has its own.
     scene = scene.model_copy(update={"nodes": tuple(
         n for n in scene.nodes if getattr(n, "space", "model") == "model")})
-    stamp = keep_out(size)
-    if frame is not None and stamp is not None:
-        frame, clear = clear_of(scene, frame.model_copy(update={"viewport": view}), stamp)
+    view_of = _lone_view(spec)
+    if view_of is not None:
+        scene = without_titles(scene, view_of.scene_titles)
+    caption, place = None, None
+    if frame is not None:
+        frame = frame.model_copy(update={"viewport": view})
+        stamp = keep_out(size)
+        if view_of is not None:
+            caption = Caption(view_of.bubble, view_of.title, frame.scale_label, frame.scale)
+            found = clear_with_one_of(scene, frame, stamp,
+                                      caption_places(caption, size, view[0] + view[2]))
+            if found is not None:
+                frame, place = found
+        if place is None and stamp is not None:
+            frame, clear = clear_of(scene, frame, stamp)
+            if not clear:
+                _LOG.warning("%s: no position at %s keeps the drawing out of the review-stamp "
+                             "space", getattr(spec, "number", ""), frame.scale_label)
         scene = scene.model_copy(update={"frame": frame})
-        if not clear:
-            _LOG.warning("%s: no position at %s keeps the drawing out of the review-stamp "
-                         "space", getattr(spec, "number", ""), frame.scale_label)
     scaled_text = _render_nodes(ax, scene, tagger)
     scale_label = NTS_LABEL
     if frame is None:  # nothing measurable on the sheet — nothing to scale
@@ -192,7 +214,13 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         # The bar is drawn even under N.T.S., which is the one case it is indispensable:
         # a reader who cannot name the scale can still measure against a bar that was
         # plotted at the scale the drawing actually got.
-        _draw_scale_bar(fig, frame.scale, scale_label, view, size)
+        if caption is None:
+            _draw_scale_bar(fig, frame.scale, scale_label, view, size)
+        elif place is None:
+            draw_caption_line(fig, caption, size)
+        else:
+            draw_caption(fig, caption, place[0], place[3] - PAD_IN, place[2] - place[0], size)
+        record_scale(spec, view_of, scale_label)
 
     # Text artists default to clip_on=False; a label whose extent the bounds estimator
     # undershot would otherwise print across the border and title block.
@@ -207,3 +235,38 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
                  scale_label, size)
     _apply_text_scale(fig, ax, scaled_text)
     return fig
+
+
+def _lone_view(spec: object):
+    """The one drawing ``spec`` carries, or ``None`` for a bare snapshot."""
+    views = getattr(spec, "views", ())
+    return views[0] if len(views) == 1 and views[0].scene is not None else None
+
+
+def without_titles(scene: Scene, titles: tuple[str, ...]) -> Scene:
+    """``scene`` less the text its caption says."""
+    if not titles:
+        return scene
+    return scene.model_copy(update={"nodes": tuple(
+        n for n in scene.nodes if not (isinstance(n, Text) and n.content in titles))})
+
+
+#: ``(sheet number, view id) -> scale label`` drawn, while a caller asks (the manifest).
+_SCALES: ContextVar[dict[tuple[str, str], str] | None] = ContextVar("_SCALES", default=None)
+
+
+@contextmanager
+def recorded_scales() -> Iterator[dict[tuple[str, str], str]]:
+    """The scale each view is drawn at in this block, read off the frames as they are drawn."""
+    found: dict[tuple[str, str], str] = {}
+    token = _SCALES.set(found)
+    try:
+        yield found
+    finally:
+        _SCALES.reset(token)
+
+
+def record_scale(spec: object, view: object, label: str) -> None:
+    found = _SCALES.get()
+    if found is not None and view is not None:
+        found[(getattr(spec, "number", ""), view.id)] = label  # type: ignore[attr-defined]

@@ -303,7 +303,7 @@ def render_views(
 
         written.append(_write_view(
             model, build_site_plan(model), out_dir / f"site_plan{sfx}.{fmt}",
-            _SheetId("SITE", "Site plan", "site · C-101", north_arrow=True),
+            _SheetId("SITE", "Site plan", "site", north_arrow=True),
             dpi=page_dpi, paper=paper, scale=scale, long_edge=long_edge))
     elif view == "section":
         from typehaus.emit.draw.section import build_annotated_section, build_center_section

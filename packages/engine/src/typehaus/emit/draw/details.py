@@ -155,8 +155,9 @@ def _detail_frame(model: ResolvedModel, derived: DerivedDetail, joints, cell=Non
     describes: cut frameless, measure the *geometry* (never the lettering — that is the whole
     rule), choose, and the caller cuts again with the frame. Deliberate, not an oversight.
     """
-    from typehaus.emit.draw.detail_card import card_for_crop
+    from typehaus.emit.draw.detail_card import card_for_crop, cell_for
     from typehaus.emit.draw.pdf_writer import geometry_bounds
+    from typehaus.emit.draw.sheet_frame import view_scale
 
     crop = derived.view.crop
     if crop is not None:
@@ -168,6 +169,9 @@ def _detail_frame(model: ResolvedModel, derived: DerivedDetail, joints, cell=Non
         if bounds is None:
             return None
         u0, z0, u1, z1 = bounds
+    held = view_scale()
+    if held is not None:
+        cell = cell_for(u1 - u0, z1 - z0, held[0])
     card = card_for_crop(u1 - u0, z1 - z0, ((u0 + u1) / 2.0, (z0 + z1) / 2.0), cell=cell)
     if derived.part is not None:  # an enlarged head/sill: the sheet's scale, not the card's
         from typehaus.emit.draw.detail_enlarged import enlarged_frame
@@ -246,14 +250,17 @@ def _authored_frame(view: Slice):
     Only a slice that sets ``scale`` gets one, so every older authored detail keeps its
     frameless drawing; the card's ladder picks the scale the crop admits.
     """
-    from typehaus.emit.draw.detail_card import card_for_crop
+    from typehaus.emit.draw.detail_card import card_for_crop, cell_for
+    from typehaus.emit.draw.sheet_frame import view_scale
 
     if "scale" not in view.model_fields_set or view.crop is None:
         return None
     (cu0, cz0), (cu1, cz1) = (view.crop[0].xy_m, view.crop[1].xy_m)
     span_u, span_z = abs(cu1 - cu0) / M_PER_IN, abs(cz1 - cz0) / M_PER_IN
     center = ((cu0 + cu1) / 2.0 / M_PER_IN, (cz0 + cz1) / 2.0 / M_PER_IN)
-    return card_for_crop(span_u, span_z, center, notes=False)
+    held = view_scale()
+    return card_for_crop(span_u, span_z, center, notes=False,
+                         cell=cell_for(span_u, span_z, held[0]) if held is not None else None)
 
 
 def _detail_components(model: ResolvedModel, derived: DerivedDetail) -> list:
@@ -351,15 +358,16 @@ def _paper_title_block(model: ResolvedModel, derived: DerivedDetail, band) -> li
     pulled off a pile that cannot say which sheet it is has broken the cross-reference at
     the only end a reader is holding.
     """
-    from typehaus.emit.draw.callouts import detail_sheet_numbers
+    from typehaus.emit.draw.callouts import detail_view_id
+    from typehaus.emit.draw.view_index import view_index
 
     x, y, _w, h = band
     title, overlay = _detail_title(model, derived)
-    sheet = detail_sheet_numbers(model).get(derived.key, "")
+    sheet = view_index(model).cite(detail_view_id(derived))
     lines = [
         (model.plan.project.name, 13.0),
         (f"{title}  ·  {overlay}".strip().rstrip(" ·"), 8.0),
-        (f"SHEET {sheet}" if sheet else "", 7.0),
+        (f"DETAIL {sheet}" if sheet else "", 7.0),
         ("Type:Haus — derived transition detail", 6.5),
     ]
     out: list = []

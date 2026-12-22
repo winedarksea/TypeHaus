@@ -13,6 +13,7 @@ except ModuleNotFoundError:  # pragma: no cover
 
 from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
 from typehaus.checks.jurisdiction import JurisdictionProfile
+from typehaus.checks.print_layout import parse_sheet_layouts
 from typehaus.checks.registry import (
     CheckContext,
     CheckReport,
@@ -133,6 +134,7 @@ def load_preferences(house_dir: Path) -> Preferences:
             issue=printing.get("issue"),
             permit_add=tuple(printing.get("permit_add", ())),
             permit_drop=tuple(printing.get("permit_drop", ())),
+            sheets=parse_sheet_layouts(printing.get("sheets", ())),
             review_stamp=tuple(float(printing["review_stamp"][key]) for key in (
                 "width_in", "height_in", "right_in", "bottom_in"))
             if "review_stamp" in printing else None,

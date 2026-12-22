@@ -20,6 +20,7 @@ from typehaus.emit.draw.schedules.tables import _add_table
 from typehaus.emit.draw.sheet_writer import schedule_sheet, section
 from typehaus.emit.draw.table_page import fraction_page
 from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import DoorOperation
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -33,7 +34,8 @@ _DOORWAY_WRAP = 46
 _OUTSIDE_RANK = {"garage": 1, "unconditioned": 1, "hallway": 2, "foyer": 2, "stair": 2}
 
 
-#: G-003's key to the A-601/A-602 columns, kept beside ``door_hand`` so the two cannot drift.
+#: The symbol sheet's key to the opening schedules' columns, kept beside ``door_hand``
+#: so the two cannot drift.
 HAND_LEGEND = (
     ("Hand: viewed from",
      "the secure (outside) side, ANSI/DHI A115.1G: outdoors, else a garage or unconditioned "
@@ -42,24 +44,24 @@ HAND_LEGEND = (
     ("LHR / RHR", "hinges on the viewer's left / right; the door swings toward the viewer"),
     ("PAIR / PAIR R", "a pair swinging away from / toward the viewer; active leaf per HW set"),
     ("—", "does not swing: pocket, bypass, bifold, overhead"),
-    ("RO sill", "rough-opening bottom above its storey datum (listed in the A-601 notes); "
-     "a door RO on a framed floor stands on the subfloor"),
+    ("RO sill", "rough-opening bottom above its storey datum (listed in the door schedule's "
+     "notes); a door RO on a framed floor stands on the subfloor"),
     ("Jamb", "stock set as-is, ripped from a stock depth, extended, a milled flat jamb, or a "
      "KD frame to the wall; — comes with the unit or kit"),
     ("Undercut", "leaf bottom over the higher finished floor; cut: what comes off the stock "
      "slab on site; sealed: a sweep or automatic bottom closes it"),
-    ("Net clear", "door: clear passage, * an estimate (A-601 notes); window: the maker's "
+    ("Net clear", "door: clear passage, * an estimate (see its notes); window: the maker's "
      "published net clear opening"),
     ("Hinge", "window: the jamb an operable sash hinges on, plan north"),
 )
 
 
 def opening_tables(model: ResolvedModel, kinds: str = "all") -> list[PagedTable]:
-    """A-601 (``door``: the door schedule, then the hardware sets) / A-602 (``window``).
+    """``door``: the door schedule, then the hardware sets; ``window``: the windows.
 
     The Mark column is what makes the plan's bubbled ``D13a``/``W3`` mean something, and it
     comes from ``plan_marks.opening_type_marks`` so the plan and schedule read one mapping.
-    Rows sort by mark, so one bubble's openings stand together. Fixtures are on A-603.
+    Rows sort by mark, so one bubble's openings stand together.
     """
     from typehaus.emit.draw.plan_marks import opening_type_marks
     from typehaus.emit.draw.schedules.door_hardware import hardware_set_marks, hardware_tables
@@ -71,13 +73,14 @@ def opening_tables(model: ResolvedModel, kinds: str = "all") -> list[PagedTable]
     hardware = hardware_set_marks(model)
     ordered = sorted(model.openings, key=lambda o: (mark_key(marks.get(o.tag)), o.tag))
     tables: list[PagedTable] = []
+    legend = f" ({where})" if (where := view_index(model).cite("general.symbols")) else ""
     if kinds in ("all", "door"):
         door_rows = [(o, doors.get(o.type_ref or "")) for o in ordered if o.is_door]
         estimates = _clear_estimates(o for o, _spec in door_rows)
         rows = [_door_row(model, o, spec, marks, hardware, estimates)
                 for o, spec in door_rows]
         tables.append(PagedTable(
-            "DOOR SCHEDULE — HAND PER ANSI/DHI A115.1G FROM THE SECURE SIDE (G-003)",
+            f"DOOR SCHEDULE — HAND PER ANSI/DHI A115.1G FROM THE SECURE SIDE{legend}",
             _DOOR_COLUMNS, wrap_cells(rows, {len(_DOOR_COLUMNS) - 1: _DOORWAY_WRAP})))
         tables.append(PagedTable("DOOR SCHEDULE NOTES", ("Note",),
                                  wrap_cells(_door_notes(model, [o for o, _s in door_rows],

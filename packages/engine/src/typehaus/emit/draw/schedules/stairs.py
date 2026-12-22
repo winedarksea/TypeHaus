@@ -19,6 +19,7 @@ from typehaus.emit.draw.schedules.paged_tables import (
 )
 from typehaus.emit.draw.sheet_writer import schedule_sheet
 from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
@@ -199,8 +200,15 @@ _NOTES = (
     ("Guard height above the walking surface (R312.1.2); handrail above nosings (R311.7.8.1).",),
     ("Rail top / bottom: top of top rail / underside of bottom rail as drawn, same datum.",),
     ("Max c/c: supports along the plan path. Max opening: widest drawn gap (R312.1.3, 4\").",),
-    ("Mounting hardware: S-602 guard and handrail table. Typical bays: A-606.",),
 )
+
+
+def _see_also(model: ResolvedModel) -> tuple[tuple[str], ...]:
+    index = view_index(model)
+    found = [f"{text.format(ref)}." for text, ref in (
+        ("Mounting hardware: {} guard and handrail table", index.cite("schedule.hardware")),
+        ("Typical bays: {}", index.cite("detail.guards"))) if ref]
+    return ((" ".join(found),),) if found else ()
 
 
 def stair_schedule_tables(model: ResolvedModel) -> list[PagedTable]:
@@ -216,7 +224,7 @@ def stair_schedule_tables(model: ResolvedModel) -> list[PagedTable]:
                    ("Railing", "Role", "Serves", "Type", "Mount", "Datum", "Height",
                     "Rail top / bottom", "Posts", "Max c/c", "Max opening", "Ends"),
                    guard_rows(model)),
-        PagedTable("NOTES", ("Note",), _NOTES),
+        PagedTable("NOTES", ("Note",), _NOTES + _see_also(model)),
     ]
 
 

@@ -22,6 +22,7 @@ from typehaus.emit.draw.schedules.tables import _add_table
 from typehaus.emit.draw.sheet_writer import schedule_sheet, section
 from typehaus.emit.draw.table_page import fraction_page
 from typehaus.emit.draw.typography import wrap_columns_for
+from typehaus.emit.draw.view_index import view_index
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
@@ -81,7 +82,7 @@ def _write_energy_sheet(pdf, model: ResolvedModel, number: str, name: str,
         leakage = air_leakage_summary(prefs)
         _add_table(fig, _air_leakage_rows(leakage),
                    ("Item", "Value"), bbox=(0.46, 0.28, 0.50, 0.15))
-        fig.text(0.46, 0.26, _AIR_LEAKAGE_NOTE, fontsize=7.5, family="monospace", va="top")
+        fig.text(0.46, 0.26, _air_leakage_note(model), fontsize=7.5, family="monospace", va="top")
 
 
 _GLAZING_NOTE = (
@@ -101,10 +102,13 @@ def _glazing_rows(wwr) -> list[tuple[str, str, str, str]]:
 
 #: The standing air-leakage note. The test is a *field* act, so the sheet says who does it
 #: and where the result goes rather than treating the authored number as the end of it.
-_AIR_LEAKAGE_NOTE = (
-    "A blower-door test is required. The test is performed by a certified third party at\n"
-    "rough-in or at final, and the report goes to the authority having jurisdiction before\n"
-    "the final inspection. The tested result is entered on the certificate on G-005.")
+def _air_leakage_note(model: ResolvedModel) -> str:
+    where = view_index(model).cite("general.ventilation")
+    return (
+        "A blower-door test is required. The test is performed by a certified third party at\n"
+        "rough-in or at final, and the report goes to the authority having jurisdiction before\n"
+        "the final inspection. The tested result is entered on the certificate"
+        + (f" on {where}." if where else "."))
 
 
 def _air_leakage_rows(leakage) -> list[tuple[str, str]]:
@@ -346,13 +350,17 @@ def _draw_certificate(fig, model: ResolvedModel, prefs, vent, leakage) -> None:
             "ENERGY CODE COMPLIANCE CERTIFICATE — TO BE POSTED AT THE PANEL")
     _add_table(fig, _certificate_rows(model, vent, leakage), ("Field", "Value"),
                bbox=(0.50, 0.265, 0.46, 0.165))
-    fig.text(0.50, 0.245, "RADON CONTROL PER MN 1303.2400 — SEE S-100.",
+    fig.text(0.50, 0.245, f"RADON CONTROL PER MN 1303.2400 — {_radon_sheet(model)}.",
              fontsize=7, family="monospace", weight="bold", va="top")
     # The blanks stop clear of figure fraction 0.11, where the title block starts.
     y = 0.215
     for line in _CERTIFICATE_BLANKS:
         fig.text(0.50, y, line, fontsize=6.5, family="monospace", va="top")
         y -= 0.019
+
+
+def _radon_sheet(model: ResolvedModel) -> str:
+    return f"SEE {view_index(model).cite('foundation.plan') or 'THE FOUNDATION PLAN'}"
 
 
 def _certificate_rows(model: ResolvedModel, vent, leakage) -> list[tuple[str, str]]:
@@ -374,6 +382,6 @@ def _certificate_rows(model: ResolvedModel, vent, leakage) -> list[tuple[str, st
                      + (f"{vent.provided_cfm:.0f} cfm provided by "
                         f"{', '.join(vent.unit_tags)}"
                         if vent.provided_cfm is not None else NOT_MODELLED)))
-    rows.append(("RADON", "SEE S-100 — MN 1303.2400 (system, vent and fan "
+    rows.append(("RADON", f"{_radon_sheet(model)} — MN 1303.2400 (system, vent and fan "
                           "location are shown there)"))
     return rows

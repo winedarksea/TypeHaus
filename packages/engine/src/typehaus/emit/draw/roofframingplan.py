@@ -44,6 +44,7 @@ from typehaus.emit.draw.structural_dimensions import (
     line_stations,
     overall_tier,
 )
+from typehaus.emit.draw.view_index import view_index
 from typehaus.engineering.snow_drift import DriftReach
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.enums import LayerFunction, StructuralRole
@@ -332,7 +333,8 @@ def roof_framing_notes(model: ResolvedModel, roof: ResolvedRoof, preferences: ob
         drift = roof_snow_drift(model, roof, preferences)
     step_note = step_drift_text(model, roof) if drift is None else None
     if step_note and any(m.category == "roof_truss" for m in roof.members):
-        step_note += " THE SNOW EACH TRUSS CARRIES IS IN THE TRUSS CRITERIA ON S-001."
+        step_note += (" THE SNOW EACH TRUSS CARRIES IS IN THE TRUSS CRITERIA ON "
+                      f"{view_index(model).cite('notes.structural')}.")
     snow = _snow_load_note(model, roof, drifted=drift is not None, stepped=bool(step_note))
     if snow:
         notes.append(snow)

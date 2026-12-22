@@ -8,7 +8,6 @@ plausible default (MNSPECT's "no 'per code' in lieu of a dimension" from the oth
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -23,6 +22,7 @@ from typehaus.emit.draw.structural_common import (
     step_drift_text,
     truss_heel_note,
 )
+from typehaus.emit.draw.view_index import view_index
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
@@ -315,24 +315,10 @@ def wood_framing_block(model: ResolvedModel) -> list[str]:
     return lines
 
 
-def sheet_ref(sheets: Sequence[str] | None, base: str) -> str | None:
-    """``base`` as this set numbers it: "S-602, S-602.1", "S-103.1–S-103.4", or ``None``.
-
-    ``sheets`` is the set's sheet numbers; ``None`` (no index to hand) prints ``base``.
-    """
-    if sheets is None:
-        return base
-    found = [n for n in sheets if n == base or n.startswith(base + ".")]
-    if len(found) > 2:
-        return f"{found[0]}–{found[-1]}"
-    return ", ".join(found) or None
-
-
-def anchorage_block(model: ResolvedModel,
-                    sheets: Sequence[str] | None = None) -> list[str]:
+def anchorage_block(model: ResolvedModel) -> list[str]:
     """The governing rule behind each hardware role, from the takeoff's own ``basis``.
 
-    The schedule of parts and counts stays on S-602. What belongs on a notes sheet is the
+    The parts and counts stay on the hardware schedule. What belongs on a notes sheet is the
     *rule* — the spacing, the embedment, the "one per bearing" — because that is what a
     framer works to and what an inspector measures against.
     """
@@ -349,7 +335,8 @@ def anchorage_block(model: ResolvedModel,
     for role, basis in sorted(by_role.items()):
         lines.append(role.replace("_", " ").upper())
         lines.append("  " + basis)
-    lines.append(f"PARTS, PART NUMBERS AND COUNTS: SEE {sheet_ref(sheets, 'S-602') or 'S-602'}.")
+    if schedule := view_index(model).cite("schedule.hardware"):
+        lines.append(f"PARTS, PART NUMBERS AND COUNTS: SEE {schedule}.")
     return lines
 
 
@@ -372,14 +359,13 @@ def structural_specification_block(model: ResolvedModel) -> list[str]:
     return lines
 
 
-def limits_block(model: ResolvedModel, house_dir: Path | None,
-                 sheets: Sequence[str] | None = None) -> list[str]:
+def limits_block(model: ResolvedModel, house_dir: Path | None) -> list[str]:
     """What this sheet does NOT say. The half of a notes sheet that is usually missing.
 
-    Cross-references read ``sheets`` (the set's numbers), so a series that continues or
-    is absent is named as the set prints it. One string per paragraph; the layout wraps.
+    A series this set does not print is not referred to. One string per paragraph; the layout wraps.
     """
-    register = sheet_ref(sheets, "S-603")
+    index = view_index(model)
+    register = index.cite("schedule.engineering")
     engineered = (
         "ENGINEERED ITEMS — every requirement this engine could not answer from a "
         f"prescriptive table is listed on {register} with its governing limit state, and "
@@ -389,13 +375,13 @@ def limits_block(model: ResolvedModel, house_dir: Path | None,
         "ENGINEERED ITEMS — none: every requirement was answered from a prescriptive "
         "table, so the set carries no engineering register.")
     where = []
-    for subject, bases in (("BRACED WALL LINES are drawn on", ("S-103",)),
-                           ("MEMBER SCHEDULES are on", ("S-101", "S-102")),
-                           ("CONNECTION HARDWARE is scheduled on", ("S-602",)),
-                           ("FOUNDATIONS are on", ("S-100",))):
-        refs = [ref for ref in (sheet_ref(sheets, base) for base in bases) if ref]
-        if refs:
-            where.append(f"{subject} {' and '.join(refs)}.")
+    for subject, ref in (
+            ("BRACED WALL LINES are drawn on", index.series("bracing")),
+            ("MEMBER SCHEDULES are on", index.series("framing", "roof_framing")),
+            ("CONNECTION HARDWARE is scheduled on", index.cite("schedule.hardware")),
+            ("FOUNDATIONS are on", index.cite("foundation.plan"))):
+        if ref:
+            where.append(f"{subject} {ref}.")
     return [
         "This sheet states what the model carries. It is not a design.",
         "",
@@ -407,8 +393,7 @@ def limits_block(model: ResolvedModel, house_dir: Path | None,
     ]
 
 
-def certification_block(profile: JurisdictionProfile | None,
-                        sheets: Sequence[str] | None = None) -> list[str]:
+def certification_block(profile: JurisdictionProfile | None, model: ResolvedModel) -> list[str]:
     """The jurisdiction's own certification sentence — printed here, once, in full.
 
     Minn. R. 1800.4200 subp. 3 puts the certification on *each* sheet a licensee is
@@ -423,7 +408,7 @@ def certification_block(profile: JurisdictionProfile | None,
     text = getattr(profile, "seal_certification", None)
     if not text:
         return []
-    register = sheet_ref(sheets, "S-603")
+    register = view_index(model).cite("schedule.engineering")
     return [
         text,  # one line: the sheet wraps it to the column
         "",
@@ -441,12 +426,8 @@ def structural_note_blocks(model: ResolvedModel,
                            profile: JurisdictionProfile | None = None,
                            preferences: Preferences | None = None,
                            house_dir: Path | None = None,
-                           sheets: Sequence[str] | None = None,
                            ) -> list[tuple[str, list[str]]]:
-    """S-001's blocks, in reading order. Lines are wrapped by the layout, not clipped.
-
-    ``sheets`` is the rest of the set's numbers, for the cross-references (→ ``sheet_ref``).
-    """
+    """S-001's blocks, in reading order. Lines are wrapped by the layout, not clipped."""
     blocks: list[tuple[str, list[str]]] = [
         ("DESIGN CRITERIA — IRC TABLE R301.2(1)",
          design_criteria_block(model, profile, preferences)),
@@ -457,12 +438,12 @@ def structural_note_blocks(model: ResolvedModel,
           else ()),
         *((("SPECIAL FASTENING", special),) if (special := special_fastening_block(model))
           else ()),
-        ("ANCHORAGE AND CONNECTIONS", anchorage_block(model, sheets)),
+        ("ANCHORAGE AND CONNECTIONS", anchorage_block(model)),
         ("STRUCTURAL SPECIFICATIONS — DIVISIONS 03 / 05",
          structural_specification_block(model)),
-        ("WHAT THIS SHEET DOES NOT SAY", limits_block(model, house_dir, sheets)),
+        ("WHAT THIS SHEET DOES NOT SAY", limits_block(model, house_dir)),
     ]
-    certification = certification_block(profile, sheets)
+    certification = certification_block(profile, model)
     if certification:
         # Second, so it is on S-001 itself: every title block says "SEE S-001 FOR
         # CERTIFICATION", and the long anchorage block would push it onto S-001.1.
@@ -473,25 +454,23 @@ def structural_note_blocks(model: ResolvedModel,
 def structural_notes_pages(model: ResolvedModel, paper: tuple[float, float], *,
                            profile: JurisdictionProfile | None = None,
                            preferences: Preferences | None = None,
-                           house_dir: Path | None = None,
-                           sheets: Sequence[str] | None = None) -> int:
+                           house_dir: Path | None = None) -> int:
     """How many sheets S-001 takes on ``paper`` — ``S-001``, ``S-001.1`` …"""
-    blocks = structural_note_blocks(model, profile, preferences, house_dir, sheets)
+    blocks = structural_note_blocks(model, profile, preferences, house_dir)
     return len(paginate_note_blocks(blocks, paper))
 
 
 def _write_structural_notes(pdf, model: ResolvedModel, number: str, name: str, *,
                             profile: JurisdictionProfile | None = None,
                             preferences: Preferences | None = None,
-                            house_dir: Path | None = None, page: int = 0,
-                            sheets: Sequence[str] | None = None) -> None:
+                            house_dir: Path | None = None, page: int = 0) -> None:
     """S-001 (page ``page`` of it) — the general structural notes sheet, always emitted.
 
     Unconditional on purpose. The sheet it replaces (S-002) appeared only when the model
     happened to carry a specification section, so the one house with nothing authored — the
     house that most needed a sheet saying what is and is not known — got no sheet at all.
     """
-    blocks = structural_note_blocks(model, profile, preferences, house_dir, sheets)
+    blocks = structural_note_blocks(model, profile, preferences, house_dir)
     with schedule_sheet(pdf, model, number, name) as fig:
         size = tuple(fig.get_size_inches())
         pages = paginate_note_blocks(blocks, size)

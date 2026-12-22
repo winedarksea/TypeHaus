@@ -34,6 +34,6 @@ def label_inputs(ctx: CheckContext) -> list[Finding]:
     if complete:
         count = sum(lbl.quantity for lbl in complete)
         out.append(passed(_CID, f"{count} derived labels over {len(complete)} records have every "
-                                "input they print (E-605)", (),
+                                "input they print", (),
                           cite(*sorted({lbl.section for lbl in complete}))))
     return out

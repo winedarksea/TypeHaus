@@ -85,9 +85,9 @@ _declare(Deferral(
                 "prints, in addition to gravity, with the plated splice in tension. No "
                 "splice-slip value is asked for. The supplier's reaction schedule is quoted "
                 "onto the roof and checked against the specified reactions",
-    unblocks="Roof framing, the S-603 rafter/truss line and the roof-load permit item; the "
-             "supplier's reactions close the component line once entered, the supporting "
-             "structure being already checked on the specified ones",
+    unblocks="Roof framing, the engineering register's rafter/truss line and the roof-load "
+             "permit item; the supplier's reactions close the component line once entered, the "
+             "supporting structure being already checked on the specified ones",
     oracle=(Oracle(note="catlin_truss_engineering.md",
                    test="tests/test_wind_loads.py"),
             Oracle(note="canopy_truss_criteria.md",

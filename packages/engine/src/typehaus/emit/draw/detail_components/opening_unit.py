@@ -17,6 +17,7 @@ from typehaus.emit.draw.detail_components.geometry import (
 from typehaus.emit.draw.detail_components.stack_dimensions import dim, dim_text
 from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import IRNode, Text
+from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, slice_part
 
@@ -84,7 +85,7 @@ def _bounds(profiles, keys) -> tuple[float, float, float, float] | None:
 
 def _key_peers(model, derived, opening) -> list:
     """The openings this detail stands for: those keyed on it, of the drawn one's class (a
-    passage riding a door key is on A-602's rough-opening table, not A-601)."""
+    passage riding a door key is on the window schedule's rough-opening table)."""
     from typehaus.resolve.detail_keys import detail_keys
 
     tags = {tag for cond, key, _kind in detail_keys(model)
@@ -100,9 +101,10 @@ def _ro_range_note(model, derived, opening) -> list[str]:
                       for o in _key_peers(model, derived, opening)})
     if len(heights) < 2:
         return []
-    schedule = "A-601" if opening.is_door else "A-602"
+    schedule = view_index(model).cite(
+        "schedule.doors" if opening.is_door else "schedule.windows")
     return [f"R.O. HEIGHTS IN THIS ASSEMBLY {dim_text(heights[0])}"
-            f" – {dim_text(heights[-1])}: SEE {schedule}"]
+            f" – {dim_text(heights[-1])}" + (f": SEE {schedule}" if schedule else "")]
 
 
 def _casing_note(model, opening) -> list[str]:
@@ -130,10 +132,11 @@ def _outboard_leg(model, assembly: str) -> tuple:
 def _exterior_reference(model, derived, host, opening) -> list[str]:
     """O5-104: a liner recipe (the plant room's) draws only the inside; its outboard leg is
     a standard wall's, so name that wall's enlarged head and sill, numbered from the set."""
-    from typehaus.emit.draw.callouts import enlarged_detail_numbers
+    from typehaus.emit.draw.callouts import detail_view_id
     from typehaus.emit.draw.detail_components.geometry import condition_walls
     from typehaus.emit.draw.detail_enlarged import enlarged_details
     from typehaus.emit.draw.details import derive_detail_slices
+    from typehaus.emit.draw.view_index import view_index
 
     leg = _outboard_leg(model, host.assembly)
     if not leg or enlarged_details_apply(derived):
@@ -145,10 +148,8 @@ def _exterior_reference(model, derived, host, opening) -> list[str]:
                 or not enlarged_details_apply(other)
                 or _outboard_leg(model, walls[0].assembly) != leg):
             continue
-        numbers = enlarged_detail_numbers(model)
-        parts = [f"{numbers[(other.key, child.part)]} ({child.part.upper()})"
-                 for child in enlarged_details(model, other)
-                 if (other.key, child.part) in numbers]
+        parts = [f"{ref} ({child.part.upper()})" for child in enlarged_details(model, other)
+                 if (ref := view_index(model).ref(detail_view_id(child))) is not None]
         if parts:
             return [f"EXTERIOR HEAD AND SILL AS {', '.join(parts)}"]
     return []

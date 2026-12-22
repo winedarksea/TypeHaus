@@ -40,9 +40,22 @@ from typehaus.emit.draw.schedules.plumbing import (
     write_plumbing_schedule,
 )
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
-from typehaus.emit.draw.sheet_spec import SheetSpec, _paged
+from typehaus.emit.draw.sheet_spec import SheetSpec, drawing_sheet, table_sheet
 from typehaus.emit.draw.trade_frame import trade_plan_sheet
+from typehaus.emit.draw.view_index import SERIES_SHEETS
+from typehaus.emit.draw.view_titles import storey_view
 from typehaus.resolve.model import ResolvedModel
+
+_PLANS = {"plumbing": "plumbing plan", "drainage": "drainage plan", "hvac": "HVAC plan",
+          "electrical": "electrical plan", "lighting": "lighting plan"}
+
+
+def _level_plan(family: str, index: int, storey_tag: str, scene, **spec) -> SheetSpec:
+    """``P-101``, ``P-102`` … one plan of ``family`` per level."""
+    letter, _, first = SERIES_SHEETS[family].partition("-")
+    return drawing_sheet(f"{letter}-{int(first) + index - 1}",
+                         storey_view(storey_tag, _PLANS[family]), f"{family}.{storey_tag}",
+                         scene, north_arrow=True, **spec)
 
 
 def trade_sheets(model: ResolvedModel, level_tags: list[str],
@@ -54,9 +67,9 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
         # Full only. The Saint Paul DSI new-construction checklist asks for fixtures on
         # the floor plans and lists no separate P drawings; 1-2 family plumbing is exempt
         # from MN 4714 plan review. `[print] permit_add = ["P-1"]` restores them.
-        sheets.append(SheetSpec(f"P-{100 + index}", f"Plumbing plan — {storey_tag}",
-                                scene=trade_plan_sheet(build_plumbing_plan, storey_tag),
-                                north_arrow=True, sets=FULL_ONLY))
+        sheets.append(_level_plan("plumbing", index, storey_tag,
+                                  trade_plan_sheet(build_plumbing_plan, storey_tag),
+                                  sets=FULL_ONLY))
     # P-2xx: the drainage plans, one per storey with stormwater content — the same
     # second-series-per-trade convention the lighting sheets use against E-10x. Gutters,
     # leaders, tile, trenches and pits are a different installer (and inspection) from the
@@ -64,42 +77,45 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
     drainage_storeys = [tag for tag in level_tags if has_drainage_content(at[tag], tag)]
     for index, storey_tag in enumerate(drainage_storeys, start=1):
         # Full only: the grading and discharge story a reviewer wants belongs on C-101.
-        sheets.append(SheetSpec(f"P-{200 + index}", f"Drainage plan — {storey_tag}",
-                                scene=at_level(build_drainage_plan, storey_tag),
-                                north_arrow=True, sets=FULL_ONLY))
+        sheets.append(_level_plan("drainage", index, storey_tag,
+                                  at_level(build_drainage_plan, storey_tag),
+                                  sets=FULL_ONLY))
     # P-401: the mechanical rooms' plumbing at 1/2" (M2-106): the HW header and its lanes
     # overprint at the P-101 scale. A-402 is the same crop of the HVAC plan.
     groups = enlarged_groups(model, frozenset({"mechanical"}), paper) if plumbing_storeys else []
     for index, group in enumerate(groups, start=1):
-        sheets.append(SheetSpec("P-401" if len(groups) == 1 else f"P-401.{index}",
-                                enlarged_title("plumbing", group), north_arrow=True,
-                                scene=partial(enlarged_plan_sheet, group=group,
-                                              build=build_plumbing_plan),
-                                sets=FULL_ONLY))
+        number = SERIES_SHEETS["enlarged.plumbing"]
+        sheets.append(drawing_sheet(number if len(groups) == 1 else f"{number}.{index}",
+                                    enlarged_title("plumbing", group),
+                                    f"enlarged.plumbing.{group.rooms[0]}",
+                                    partial(enlarged_plan_sheet, group=group,
+                                            build=build_plumbing_plan),
+                                    north_arrow=True, sets=FULL_ONLY))
     if has_plumbing_schedule(model):
         # Stub heights off the fixture ports, and the lagged runs' insulation (M2-105).
-        sheets.extend(_paged("P-601", "Plumbing rough-in and pipe insulation schedules",
-                             write_plumbing_schedule,
-                             page_count(plumbing_tables(model), paper), sets=FULL_ONLY))
+        sheets.append(table_sheet("schedule.plumbing",
+                                  "Plumbing rough-in and pipe insulation schedules",
+                                  write_plumbing_schedule,
+                                  lambda: page_count(plumbing_tables(model), paper),
+                                  sets=FULL_ONLY))
 
     hvac_storeys = [tag for tag in level_tags if has_hvac_content(at[tag], tag)]
     for index, storey_tag in enumerate(hvac_storeys, start=1):
-        sheets.append(SheetSpec(f"M-{100 + index}", f"HVAC plan — {storey_tag}",
-                                scene=trade_plan_sheet(build_hvac_plan, storey_tag),
-                                north_arrow=True))
+        sheets.append(_level_plan("hvac", index, storey_tag,
+                                  trade_plan_sheet(build_hvac_plan, storey_tag)))
     if has_mechanical_schedule(model):
         # Duct construction + duct/terminal schedules (#114), paged like S-602.
-        sheets.extend(_paged("M-601", "Duct and air terminal schedules",
-                             write_mechanical_schedule,
-                             page_count(mechanical_tables(model), paper)))
+        sheets.append(table_sheet("schedule.ducts", "Duct and air terminal schedules",
+                                  write_mechanical_schedule,
+                                  lambda: page_count(mechanical_tables(model), paper)))
 
     electrical_storeys = [tag for tag in level_tags if has_electrical_content(at[tag], tag)]
     for index, storey_tag in enumerate(electrical_storeys, start=1):
         # Full only, same reason as P-1xx: electrical is permitted by the State Board of
         # Electricity, not by DSI, and the checklist names no E drawings.
-        sheets.append(SheetSpec(f"E-{100 + index}", f"Electrical plan — {storey_tag}",
-                                scene=trade_plan_sheet(build_electrical_plan, storey_tag),
-                                north_arrow=True, sets=FULL_ONLY))
+        sheets.append(_level_plan("electrical", index, storey_tag,
+                                  trade_plan_sheet(build_electrical_plan, storey_tag),
+                                  sets=FULL_ONLY))
 
     # E-2xx: the lighting plans, one per storey that has luminaires. A separate series
     # from the E-10x power sheets on purpose — an electrician wiring devices and a reader
@@ -107,32 +123,37 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
     # them produces a sheet too dense to be either.
     lighting_storeys = [tag for tag in level_tags if has_lighting_content(at[tag], tag)]
     for index, storey_tag in enumerate(lighting_storeys, start=1):
-        sheets.append(SheetSpec(f"E-{200 + index}", f"Lighting plan — {storey_tag}",
-                                scene=at_level(build_lighting_plan, storey_tag),
-                                north_arrow=True, sets=FULL_ONLY))
+        sheets.append(_level_plan("lighting", index, storey_tag,
+                                  at_level(build_lighting_plan, storey_tag),
+                                  sets=FULL_ONLY))
 
     if model.plan.library.circuits:
-        sheets.append(SheetSpec("E-601", "Panel schedule / service load",
-                                page=_write_panel_schedule))
+        sheets.append(table_sheet("schedule.panel", "Panel schedule / service load",
+                                  _write_panel_schedule))
 
     if lighting_storeys:
-        sheets.extend(_paged("E-602", "Luminaire schedule / lighting controls",
-                             _write_luminaire_schedule,
-                             1 + page_count(control_tables(model), paper_for(paper, True)),
-                             portrait=True, sets=FULL_ONLY))
+        sheets.append(table_sheet("schedule.luminaires", "Luminaire schedule / lighting controls",
+                                  _write_luminaire_schedule,
+                                  lambda: 1 + page_count(control_tables(model),
+                                                         paper_for(paper, True)),
+                                  portrait=True, sets=FULL_ONLY))
 
     if _has_data_content(model):
-        sheets.append(SheetSpec("E-603", "Data / low-voltage schedule",
-                                page=_write_data_schedule, sets=FULL_ONLY))
+        sheets.append(table_sheet("schedule.data", "Data / low-voltage schedule",
+                                  _write_data_schedule, sets=FULL_ONLY))
 
     if has_grounding_schedule(model):
         # Electrodes, bonds and the install notes (#123), paged like M-601.
-        sheets.extend(_paged("E-604", "Grounding and bonding schedules", write_grounding_schedule,
-                             page_count(grounding_tables(model), paper), sets=FULL_ONLY))
+        sheets.append(table_sheet("schedule.grounding", "Grounding and bonding schedules",
+                                  write_grounding_schedule,
+                                  lambda: page_count(grounding_tables(model), paper),
+                                  sets=FULL_ONLY))
 
     if has_label_schedule(model):
         # The derived NEC labels and plaques (→ resolve/electrical_labels.py).
-        sheets.extend(_paged("E-605", "Electrical label schedule", write_label_schedule,
-                             page_count(label_tables(model), paper), sets=FULL_ONLY))
+        sheets.append(table_sheet("schedule.labels", "Electrical label schedule",
+                                  write_label_schedule,
+                                  lambda: page_count(label_tables(model), paper),
+                                  sets=FULL_ONLY))
 
     return sheets

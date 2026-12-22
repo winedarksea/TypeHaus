@@ -109,4 +109,5 @@ def test_every_detail_sheet_says_which_sheet_it_is(catlin_model_ro):
                    if d.key == "wall_roof:EXT_2X6|ROOF")
     scene, _ = build_detail(catlin_model_ro, derived)
     printed = {n.content for n in scene.nodes if isinstance(n, Text)}
-    assert f"SHEET {numbers[derived.key]}" in printed
+    sheet, _, bubble = numbers[derived.key].partition(".")
+    assert f"DETAIL {bubble}/{sheet}" in printed

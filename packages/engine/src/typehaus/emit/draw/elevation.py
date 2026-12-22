@@ -119,6 +119,12 @@ def keys_by_display(model: ResolvedModel) -> dict[str, str]:
     return {name: named[name] for name in FACINGS}
 
 
+def scene_titles(model: ResolvedModel, key: str) -> tuple[str, ...]:
+    """What the elevation letters as its own name, for a sheet whose caption says it."""
+    title, bearing = f"{display_facing(model, key).upper()} ELEVATION", display_bearing(model, key)
+    return (title, bearing.upper()) if bearing else (title,)
+
+
 def elevation_title(model: ResolvedModel, key: str) -> str:
     """``"North exterior elevation"``, with the bearing appended when off-cardinal."""
     title = f"{display_facing(model, key).title()} exterior elevation"
@@ -178,14 +184,12 @@ def annotate_elevation(model: ResolvedModel, drawn: ProjectedElevation,
     # Under the drawing and the GRADE caption: the key needs no column of its own.
     emit_height_key(b, drawn.marks.targets, lo_u - _EXTEND_M,
                     drawn.bottom_z - 3.0 * anno_in(scale) * M_PER_IN, scale, ANNO_PT)
-    b.add(Text(anchor=(lo_u / M_PER_IN, drawn.label_z),
-               content=f"{display_facing(model, view.facing).upper()} ELEVATION",
+    title, *bearing = scene_titles(model, view.facing)
+    b.add(Text(anchor=(lo_u / M_PER_IN, drawn.label_z), content=title,
                height=anno_in(scale) * 1.5, height_pt=ANNO_PT * 1.5, align="left"))
-    bearing = display_bearing(model, view.facing)
-    if bearing:
+    for line in bearing:
         b.add(Text(anchor=(lo_u / M_PER_IN, drawn.label_z + anno_in(scale) * 2.0),
-                   content=bearing.upper(), height=anno_in(scale), height_pt=ANNO_PT,
-                   align="left"))
+                   content=line, height=anno_in(scale), height_pt=ANNO_PT, align="left"))
     return b.build()
 
 
@@ -229,11 +233,11 @@ def elevation_sheets() -> Callable[..., Scene]:
     cached: dict[str, object] = {}
 
     def scene(model: ResolvedModel, facing: str) -> Scene:
-        from typehaus.emit.draw.sheet_writer import current_paper
+        from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 
-        paper = current_paper()
-        if cached.get("model") is not model or cached.get("paper") != paper:
-            cached.update(model=model, paper=paper,
+        paper, held = current_paper(), view_scale()
+        if cached.get("model") is not model or cached.get("paper") != (paper, held):
+            cached.update(model=model, paper=(paper, held),
                           scenes=framed_elevations(model, paper))
         return cached["scenes"][facing]  # type: ignore[index]
 

@@ -101,10 +101,10 @@ def electrical_summary(inputs: SummaryInputs) -> list[SummaryTable]:
                      ("Luminaires are counted by form in the next table.",)),
         SummaryTable("luminaire-count", "Luminaires, by form",
                      ("Form", "Count", "Strip LF"), luminaire_rows,
-                     ("Types, lamps and models are on E-602.",)),
+                     ("Types, lamps and models are on the luminaire schedule.",)),
         SummaryTable("dedicated-circuits", "Dedicated and 240 V circuits",
                      ("Circuit", "Serves", "Volts", "Breaker A", "Poles", "NEMA", "GFCI",
                       "AFCI", "Panel"), dedicated),
         SummaryTable("panels", "Panels", ("Panel", "Circuits"), tuple(sorted(panels.items())),
-                     ("Every circuit is on the E-601 panel schedule.",)),
+                     ("Every circuit is on the panel schedule.",)),
     ]

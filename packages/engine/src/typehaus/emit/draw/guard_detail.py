@@ -14,6 +14,7 @@ from collections import defaultdict
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, Scene, SceneBuilder, Text
 from typehaus.emit.draw.schedules.stairs import _rail_faces
+from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.railing_hardware import inch_text, railing_hardware_rows
@@ -250,11 +251,14 @@ def build_guard_detail(model: ResolvedModel) -> Scene:
         draw = _board_panel if railings[0].mount == "panel" else _handrail_panel
         draw(_Row(b, y), model, key, railings, index * _COL_IN)
     scene = b.build()
+    index = view_index(model)
+    hardware, schedule = index.cite("schedule.hardware"), index.cite("schedule.stairs")
     return scene.model_copy(update={"notes": (
         "Heights: guards above the walking surface they stand on (R312.1.2); handrails "
         "above the nosing line (R311.7.8.1).",
         "Each bay is drawn at the widest support pitch its type has in the model.",
         "Baluster count and gap: the R312.1.3 algebra the guard is drawn with (4\" sphere).",
-        "Counts per type for the railings listed; every mount and fastener: S-602.",
-        "Schedule of every guard and handrail: A-605.",
+        "Counts per type for the railings listed"
+        + (f"; every mount and fastener: {hardware}." if hardware else "."),
+        *((f"Schedule of every guard and handrail: {schedule}.",) if schedule else ()),
     )})

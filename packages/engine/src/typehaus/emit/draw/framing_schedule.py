@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, replace
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import feet_inches, wall_center
 from typehaus.emit.draw.stud_stack_note import stud_stack_notes
+from typehaus.emit.draw.view_index import view_index
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.enums import StructuralRole
 from typehaus.model.floors import FloorSystem
@@ -378,16 +379,20 @@ def _abbreviate(text: str, limit: int = 44) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+def _bracing(model: ResolvedModel) -> str:
+    return view_index(model).series("bracing") or "the braced wall plan"
+
+
 def framing_sheet_findings(model: ResolvedModel, level: FramedLevel) -> list[Finding]:
-    """Permit-set datums S-101 must show that the model does not carry."""
+    """Permit-set datums a framing plan must show that the model does not carry."""
     findings = [Finding(
         severity=Severity.WARN, check_id="sheet.framing.braced_wall_lines",
-        message="braced wall lines and panels are drawn on S-103, not here — this sheet "
-                "shows the framing, and R602.10's designation, method and length live on "
-                "the braced wall plan",
+        message=f"braced wall lines and panels are drawn on {_bracing(model)}, not here — "
+                "this sheet shows the framing, and R602.10's designation, method and length "
+                "live on the braced wall plan",
         element_tags=(level.floor.tag,), result=Result.UNKNOWN,
-        fix_hint="read S-103 for the braced wall plan; structural.braced_wall_panels grades "
-                 "it",
+        fix_hint=f"read {_bracing(model)} for the braced wall plan; "
+                 "structural.braced_wall_panels grades it",
     )]
     if not level.declared_bearing_walls and not level.beams:
         findings.append(Finding(
@@ -458,12 +463,12 @@ def storey_framing_findings(model: ResolvedModel,
         return []
     findings = [Finding(
         severity=Severity.WARN, check_id="sheet.framing.braced_wall_lines",
-        message="braced wall lines and panels are drawn on S-103, not here — this sheet "
-                "shows the framing, and R602.10's designation, method and length live on "
-                "the braced wall plan",
+        message=f"braced wall lines and panels are drawn on {_bracing(model)}, not here — "
+                "this sheet shows the framing, and R602.10's designation, method and length "
+                "live on the braced wall plan",
         element_tags=tuple(level.floor.tag for level in levels), result=Result.UNKNOWN,
-        fix_hint="read S-103 for the braced wall plan; structural.braced_wall_panels grades "
-                 "it",
+        fix_hint=f"read {_bracing(model)} for the braced wall plan; "
+                 "structural.braced_wall_panels grades it",
     )]
     # Deduped on (check, message): "no blocking is generated for this deck" said six times
     # under one heading is a reader's cue to skip the block. The element tags merge, so the
