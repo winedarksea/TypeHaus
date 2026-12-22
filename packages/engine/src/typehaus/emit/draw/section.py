@@ -18,11 +18,6 @@ from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.palette import aia_layer, library_hatch
 from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Frame, Hatch, Polyline, Scene, SceneBuilder, Text
-from typehaus.emit.draw.section_annotate import annotate_building_section
-from typehaus.emit.draw.section_callouts import (  # noqa: F401  (re-exported)
-    _CALLOUT_MIN_GAP_IN,
-    _detail_callouts,
-)
 from typehaus.emit.draw.section_cavity import (
     emit_roof_cavity,
     emit_wall_cavity,
@@ -61,6 +56,10 @@ from typehaus.resolve.solid_categories import in_slab_family
 
 # ``section.py`` is the name every caller — the CLI, the server, the detail package and the
 # tests — imports a cut from, so the pieces split out of it stay reachable here.
+_WALL_CLEAR_M = 2.0 * M_PER_IN     #: air between the centre cut and a wall beside it
+_STATION_STEP_M = 3.0 * M_PER_IN
+_STATION_STEPS = 24
+
 __all__ = [
     "build_annotated_section",
     "build_center_section",
@@ -156,37 +155,15 @@ def build_section(model: ResolvedModel, view: Slice, joints=None,
     return b.build().model_copy(update={"frame": frame})
 
 
-def build_center_section(model: ResolvedModel) -> Scene:
-    """Default north/south building section for headless rendering and A-301.
-
-    This one is a *sheet*, and a sheet is annotated: level datums with the dimension
-    string between them, the ground line, and the name of every volume the cut passes
-    through (see :mod:`typehaus.emit.draw.section_annotate`). A ``Slice`` cut through
-    :func:`build_section` is not — an authored detail is a fragment of a building with no
-    storey ladder to hang off and no ground within a hundred feet of its crop.
-    """
-    # ** WHICH WALLS ARE "THE HOUSE" IS THE BUILDING AXIS, NOT A TAG SET. ** This read
-    # ``wall.storey in {"basement", "main", "second", "attic"}`` — a hard-coded list of
-    # catlin's four house storey tags, one of the three places in this engine that re-derived
-    # "which of the structures" because a storey key could not say it. It was wrong in both
-    # directions: the old ``startswith("W-")`` matched ``W-SG-`` (the sunken garden),
-    # ``W-BW-`` (the north entry) and ``W-RG-`` (the raised garden), all of which were filed
-    # on those same four storeys, so their y extents dragged the section's cut station off
-    # the house's actual centre; and it silently excluded any storey not named in the list,
-    # which on the starter house is ``upper``.
-    #
-    # A section through "the building" is a section through the DWELLING. A house that
-    # declares no buildings has one implicit dwelling holding every storey, which is the
-    # whole-model behaviour this had before the list was bolted on.
-    scene = build_annotated_section(model, center_section_view(model))
-    # The platform stud stack the section draws, as the framer cuts it (decision #110).
-    from typehaus.emit.draw.stud_stack_note import stud_stack_notes
-
-    return scene.model_copy(update={"notes": scene.notes + stud_stack_notes(model)})
+def build_center_section(model: ResolvedModel, collect: list | None = None,
+                         dimension_scale: float | None = None) -> Scene:
+    """The section through the middle of the dwelling, for A-301 and headless rendering."""
+    return build_annotated_section(model, center_section_view(model), collect=collect,
+                                   dimension_scale=dimension_scale, stacks=True)
 
 
 def center_section_view(model: ResolvedModel) -> Slice:
-    """The house-centre cut A-301 draws: an ``x`` cut at the dwelling walls' mid ``y``."""
+    """An ``x`` cut near the dwelling walls' mid ``y``, off any wall that runs along it."""
     plan = model.plan
     dwelling = {storey.tag for building in plan.buildings() if building.kind == "dwelling"
                 for storey in plan.storeys_of(building.tag)}
@@ -195,7 +172,22 @@ def center_section_view(model: ResolvedModel) -> Slice:
                 for coordinate in (wall.axis[0][1], wall.axis[1][1])]
     station = (min(stations) + max(stations)) / 2.0 if stations else 0.0
     return Slice(uid="RNDSEC00001", tag="SECTION-HOUSE-CENTER", kind=SliceKind.SECTION,
-                 cut_origin=pt(m(0), m(station)), cut_direction="x")
+                 cut_origin=pt(m(0), m(_clear_station(house_walls, station))),
+                 cut_direction="x")
+
+
+def _clear_station(walls, middle: float) -> float:
+    """The station nearest ``middle`` with the least wall lying along it: a section that
+    slices a partition lengthwise draws its studs where the room should be."""
+    along = [(wall.axis[0][1], wall.thickness_m / 2.0 + _WALL_CLEAR_M,
+              abs(wall.axis[1][0] - wall.axis[0][0])) for wall in walls
+             if abs(wall.axis[1][1] - wall.axis[0][1]) < 0.01]
+
+    def sliced(at: float) -> float:
+        return round(sum(run for y, reach, run in along if abs(y - at) < reach), 3)
+
+    steps = [middle + k * _STATION_STEP_M for k in range(-_STATION_STEPS, _STATION_STEPS + 1)]
+    return min(steps, key=lambda at: (sliced(at), round(abs(at - middle), 6), at))
 
 
 def section_plane(view: Slice) -> CutPlane:
@@ -205,36 +197,42 @@ def section_plane(view: Slice) -> CutPlane:
     return CutPlane(axis=axis, station_m=origin[1] if axis == "x" else origin[0])
 
 
-def build_annotated_section(model: ResolvedModel, view: Slice,
-                            frame: Frame | None = None) -> Scene:
-    """One authored SECTION cut, as a *sheet*: the cut plus datums, grade and room names.
+def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | None = None,
+                            collect: list | None = None, dimension_scale: float | None = None,
+                            stacks: bool = False) -> Scene:
+    """One SECTION cut as a *sheet*: the cut in a building section's pens, with its levels,
+    ground, room names, assembly keys and detail bubbles.
 
-    The annotation was the centre section's alone until 2026-09-20, which made an authored
-    section a picture with no dimensions on it — the reader could see the fireplace breast
-    and could not say how high anything on it was. Nothing in the annotation was ever
-    specific to the house centre: it takes a :class:`CutPlane`, and an authored cut has
-    one. What it did not have is a CROP, and the room names are the reason it needs one —
-    every other annotator is already bounded by the drawn geometry, but ``_emit_room_names``
-    walks the model and would letter rooms forty feet outside the frame.
-
-    A DETAIL stays out of this by construction: callers pass sections. A detail is a
-    fragment with no storey ladder to hang off and no ground within a hundred feet of its
-    crop, which is what the docstring on :func:`build_center_section` has always said.
+    ``collect`` takes the tables that go beside it (``section_sheet``); without it they are
+    the scene's notes. A DETAIL stays out of this: it has no storey ladder to hang off.
     """
-    plane = section_plane(view)
-    crop = None
-    if view.crop is not None:
-        crop = (view.crop[0].xy_m, view.crop[1].xy_m)
-    scene = build_section(model, view, frame=frame)
-    scene = annotate_building_section(scene, model, plane, crop=crop)
-    callouts = _detail_callouts(model, scene, plane, crop=crop)
-    # Authored strings last, off the cut drawn above (C7-E8: A-301.1 had no lane dimension).
     from typehaus.emit.draw.detail_dimensions import authored_dimension_nodes
+    from typehaus.emit.draw.section_annotate import (
+        SECTION_RESERVATION_SCALE,
+        annotate_building_section,
+    )
+    from typehaus.emit.draw.section_keys import block_lines, section_blocks, section_keys
+    from typehaus.emit.draw.section_poche import present
 
-    extra = tuple(callouts) + tuple(authored_dimension_nodes(model, view, scene))
-    if extra:
-        scene = scene.model_copy(update={"nodes": scene.nodes + extra})
-    return scene
+    plane = section_plane(view)
+    crop = (view.crop[0].xy_m, view.crop[1].xy_m) if view.crop is not None else None
+    scale = dimension_scale or (frame.scale if frame is not None else SECTION_RESERVATION_SCALE)
+    bare = build_section(model, view, frame=frame)
+    nodes, cut = present(bare, model, plane, crop)
+    if cut is None:
+        return bare
+    keys = section_keys(model, cut, crop is not None)
+    dimensions = authored_dimension_nodes(model, view, bare, scale)
+    nodes = annotate_building_section(nodes, cut, model, plane, scale, keys=keys,
+                                      dimensions=dimensions, crop=crop)
+    blocks = section_blocks(model, keys, stacks=stacks, footings=any(
+        s.category == "footing" and s.uid in cut.by_uid for s in model.solids))
+    notes = bare.notes
+    if collect is None:
+        notes += block_lines(blocks)
+    else:
+        collect.extend(blocks)
+    return bare.model_copy(update={"nodes": tuple(nodes), "notes": notes})
 
 
 def _emit_wall_cut(b, model, wall: ResolvedWall, plane: CutPlane, crop,

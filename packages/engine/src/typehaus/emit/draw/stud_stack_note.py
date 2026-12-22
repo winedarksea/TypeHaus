@@ -8,6 +8,7 @@ crew cuts, not the 9'-0" nominal. Read off the resolved members, never restated.
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import dataclass
 
 from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.quantities import M_PER_IN
@@ -29,6 +30,37 @@ def _stack(wall: ResolvedWall) -> tuple[float, float, float, float] | None:
     stud = studs.most_common(1)[0][0]
     top = wall.plate_top_z_m / M_PER_IN
     return sole, stud, top - wall.frame_base_z_m / M_PER_IN - sole - stud, top
+
+
+@dataclass(frozen=True)
+class StudStack:
+    """One storey's precuts as table cells."""
+
+    storey: str
+    bearing: str
+    partition: str
+    overall: str
+
+
+def stud_stacks(model: ResolvedModel) -> list[StudStack]:
+    """The stacks :func:`stud_stack_notes` spells out, a row per storey that has one."""
+    bearing_refs = bearing_ref_tags(model.plan)
+    out = []
+    for storey in sorted(model.plan.storeys, key=lambda s: s.elevation.meters):
+        found: dict[bool, Counter] = {True: Counter(), False: Counter()}
+        for wall in model.walls:
+            if wall.storey == storey.tag and (stack := _stack(wall)) is not None:
+                seat = wall.frame_base_z_m / M_PER_IN
+                found[takes_a_deflection_gap(model, wall, bearing_refs)][(*stack, seat)] += 1
+        if not any(found.values()):
+            continue
+        bearing, partition = (found[gap].most_common(1)[0][0] if found[gap] else None
+                              for gap in (False, True))
+        out.append(StudStack(
+            storey.tag, inches_fraction(bearing[1]) if bearing else "—",
+            inches_fraction(partition[1]) if partition else "—",
+            inches_fraction(bearing[3] - bearing[4]) if bearing else "—"))
+    return out
 
 
 def stud_stack_notes(model: ResolvedModel, storey_tags: tuple[str, ...] | None = None,

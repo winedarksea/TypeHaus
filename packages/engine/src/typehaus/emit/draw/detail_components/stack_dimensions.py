@@ -16,8 +16,12 @@ from typehaus.emit.draw.detail_components.geometry import (
 )
 from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.scene import ArchDimension, IRNode, NamedPoint, Text
+from typehaus.emit.draw.typography import DIM_STRING_PT, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
+
+_ROW_IN = 0.24      #: pitch of two dimension rows, paper inches
+_DIM_CHAR = 0.58    #: printed character width per point of size
 
 
 def dim_text(inches: float) -> str:
@@ -41,7 +45,8 @@ def dim(p0, p1, offset: float, text: str | None = None,
 
 
 def footing_strings(model, wall, crop, direction: str, station: float,
-                    note: bool = False) -> list[IRNode]:
+                    note: bool = False, scale: float | None = None,
+                    whole: bool = False) -> list[IRNode]:
     """Footing width, depth and toes when it is in frame; else a size/bearing note (F5-011).
 
     A junction crop often stops above the footing; the note under the wall still states
@@ -67,15 +72,19 @@ def footing_strings(model, wall, crop, direction: str, station: float,
     if lo_z <= footing.z0_m and footing.z1_m <= hi_z:
         # Below the bedding: toe | wall | toe, then the overall; depth off the outer toe.
         chain_z, overall_z = bottom - 8.5, bottom - 13.0
-        nodes = [dim((f_lo, overall_z), (f_hi, overall_z), 0.0,
-                     f'{dim_text(f_hi - f_lo)} ftg'),
-                 dim((f_lo - 6.0, bottom), (f_lo - 6.0, top), 0.0,
-                     f'{dim_text(top - bottom)} ftg')]
+        if scale is not None:   # rows stand off by the lettering they carry
+            chain_z = min(chain_z, bottom - _ROW_IN * 1.5 * 12.0 / scale)
+            overall_z = min(overall_z, chain_z - _ROW_IN * 12.0 / scale)
+        # A building section's slab runs where the depth string would stand (``whole``).
+        size = f" x {dim_text(top - bottom)} footing" if whole else " ftg"
+        nodes = [dim((f_lo, overall_z), (f_hi, overall_z), 0.0, dim_text(f_hi - f_lo) + size)]
+        if not whole:
+            nodes.append(dim((f_lo - 6.0, bottom), (f_lo - 6.0, top), 0.0,
+                             f'{dim_text(top - bottom)} ftg'))
         stations = [f_lo, *(u for u, toe in ((w_lo, toes[0]),) if toe > 0.5),
                     *(u for u, toe in ((w_hi, toes[1]),) if toe > 0.5), f_hi]
         if len(stations) > 2:
-            nodes += [dim((a, chain_z), (b, chain_z), 0.0)
-                      for a, b in zip(stations, stations[1:], strict=False)]
+            nodes += _toe_chain(stations, chain_z, scale)
         return nodes
     if not note:
         return []
@@ -86,6 +95,21 @@ def footing_strings(model, wall, crop, direction: str, station: float,
     # Under the drawing, beside its caption: the wall stops above the footing in this view.
     return [Text(anchor=(min(cu0, cu1) / M_PER_IN, lo_z / M_PER_IN - 10.0), content=text,
                  height_pt=6.5, layer="A-ANNO-DIMS")]
+
+
+def _toe_chain(stations: list[float], z: float, scale: float | None) -> list[IRNode]:
+    """Toe | wall | toe; an end segment too short for its string takes it outside, led back."""
+    pairs = list(zip(stations, stations[1:], strict=False))
+    out = []
+    for i, (a, b) in enumerate(pairs):
+        along = 0.0
+        if scale is not None and i in (0, len(pairs) - 1):
+            per_pt = model_in_per_pt(scale)
+            wide = (len(dim_text(b - a)) * _DIM_CHAR + 1.0) * DIM_STRING_PT * per_pt
+            if wide > b - a:
+                along = (-1.0 if i == 0 else 1.0) * ((b - a) + wide) / 2.0
+        out.append(dim((a, z), (b, z), 0.0, along=along))
+    return out
 
 
 def band_strings(model, lower, junction_z_m: float, crop, direction: str,
@@ -139,7 +163,8 @@ def dimension_strings(model, derived, crop, direction, station,
     return nodes
 
 
-def wall_stack_strings(model, view, crop, direction: str, station: float) -> list[IRNode]:
+def wall_stack_strings(model, view, crop, direction: str, station: float,
+                       scale: float | None = None) -> list[IRNode]:
     """The derived strings for an AUTHORED cut: each pour's footing in frame (its layers
     are the ladder's)."""
     from typehaus.emit.draw.detail_components.geometry import wall_in_frame
@@ -153,5 +178,6 @@ def wall_stack_strings(model, view, crop, direction: str, station: float) -> lis
             continue
         if not wall_in_frame(wall, direction, station, crop):
             continue
-        nodes += footing_strings(model, wall, crop, direction, station)
+        nodes += footing_strings(model, wall, crop, direction, station, scale=scale,
+                                 whole=view.kind.value == "section")
     return nodes

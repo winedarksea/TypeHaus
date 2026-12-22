@@ -15,7 +15,7 @@ source:
 ## Sheet notes
 
 ### General
-- {*EXT_2X6*} Framed wall: 2x6 at 16" o.c., R-19 bays, 4" continuous exterior.
+- {*EXT_2X6*} Framed wall: 2x6 at 16" o.c., high-density batt bays, 4" continuous exterior.
 - {*GARAGE*} Framed wall: 2x6 at 24" o.c., 2" ccSPF bays, 7/16" taped ZIP.
 - {*BASEMENT_8*} Basement wall: 8" pour, aligned on the concrete face.
 - Pour and steel per the S-100 schedule.
@@ -43,7 +43,7 @@ source:
 
 - Detail intent: schematic section showing basement exterior wall and transition to wood-framed exterior wall above.
 
-- Above-grade wall: 2x6 framing (LSL recommended) with R-19 cavity insulation and continuous exterior insulation totaling 4".
+- Above-grade wall: 2x6 framing (LSL recommended) with high-density (5-1/2") batt cavity insulation and continuous exterior insulation totaling 4".
   - **The CI is sprayed, and the stand-off is horizontal.** `EXT_2X6` is a **catlin truss**: 4" of 2 lb closed-cell spray foam crossed only by the BLOCKS, with ONE tier of flat horizontal KDAT 2x4 girts at 24" o.c. standing in free air on three-ply 4-1/2" blocks at every other stud (32") — the inner SPF tier was deleted 2026-09-01, and the block's proud 1/2" IS the vent gap. The cladding lands on that one girt. **There is no WRB** — the foam is the water plane — and the cladding face stands 6-1/2" proud of the sheathing. See `notes/outie_window_truss_detail.md`, which carries the build order: the window bucks go in BEFORE the foam is sprayed, and the foam is ONE 4" application sprayed through the clear between courses after tilt-up.
 
 - **Foundation waterproofing: 60-mil self-adhered rubberised-asphalt sheet, and in Minnesota it is WATERPROOFING and not dampproofing.** Minn. R. 1309.0406 subp. 1 deletes IRC R406.1 in its entirety; subp. 2 requires every exterior foundation wall that retains earth and encloses below-grade space to be waterproofed from the top of the footing to finished grade, with no high-water-table precondition, and lists eight acceptable materials. The selection is subp. 2's item 5 — **Bituthene 3000, or Polyguard 650 / Carlisle MiraDRI 860 as equals**: 0.05 perm, 300% elongation, 200 ft hydrostatic head, 50 lb puncture, crack-cycled 100x at -25 F unaffected. It runs on the concrete and up onto the framed wall's sheathing, one continuous plane; maintain continuity at the sill/rim transition with overlap, sealant and liquid membrane as needed. Insulation goes OVER the membrane, which is both GCP's instruction and where the assembly puts it.

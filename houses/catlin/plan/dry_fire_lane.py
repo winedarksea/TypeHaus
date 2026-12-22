@@ -14,11 +14,11 @@ DRY_FIRE_LANE = [
               # required since the ERV moved east of the lane (2026-10-17)
               policy="required"),
     Slice(uid="18XSSZCHEA", tag="SL-S-DRYFIRE", kind=SliceKind.SECTION,
-          title="Dry-fire lane — 10.25 m usable",
+          title="Dry-fire lane section",
           cut_origin=pt(inch(54), inch(0)), cut_direction="y",
           # The usable length, target face to the inverter's front (C7-E8, D2-014).
           dimensions=(SliceDimension(start=pt(inch(8.0625), inch(-40)),
                                      end=pt(inch(411.625), inch(-40)), axis="u",
-                                     at=inch(-40), text="{} usable (10.25 m)"),),
+                                     at=inch(-40), text="{} usable"),),
           crop=(pt(inch(0), inch(-112)), pt(inch(420), inch(-10)))),
 ]

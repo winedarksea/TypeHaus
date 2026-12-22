@@ -45,14 +45,16 @@ _STROKE_IN = 0.02        #: half the heaviest pen, kept off the viewport's clip
 _ARROW_IN = 0.80         #: the north arrow's corner of the viewport
 
 
-def lay_out(build: Build, paper: tuple[float, float]) -> tuple[Scene, list[list[Piece]]]:
+def lay_out(build: Build, paper: tuple[float, float],
+            scales: Sequence[tuple[float, str]] = (*ARCH_SCALES, *ENG_SCALES),
+            ) -> tuple[Scene, list[list[Piece]]]:
     """The plan framed at its own best scale, and its schedules paged from that sheet on.
 
     The first page is what stands beside the plan; it may be empty. A builder that sets
     ``together`` takes the largest scale that keeps every schedule on the plan's own sheet.
     """
     spread = None
-    for scale, label in (*ARCH_SCALES, *ENG_SCALES):
+    for scale, label in scales:
         breaks = getattr(build, "splits", False) and scale <= getattr(build, "split_from",
                                                                       _SPLIT_FROM)
         for split in (False, True)[:1 + breaks]:

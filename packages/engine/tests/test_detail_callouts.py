@@ -9,6 +9,8 @@ which one it is.
 
 from __future__ import annotations
 
+import math
+
 from typehaus.emit.draw.callouts import (
     CALLOUT_LAYER,
     DERIVED_SERIES,
@@ -83,11 +85,12 @@ def test_a_callout_is_a_polyline_and_never_a_symbol(catlin_model_ro):
 
 def test_callouts_do_not_overprint_each_other(catlin_model_ro):
     from typehaus.emit.draw.callouts import bubble_radius_in
-    from typehaus.emit.draw.section import _CALLOUT_MIN_GAP_IN
 
     scene = build_center_section(catlin_model_ro)
     scale = scene.frame.scale if scene.frame is not None else None
-    assert 2 * bubble_radius_in(scale) <= _CALLOUT_MIN_GAP_IN
+    sheets = [n.content for n in scene.nodes
+              if isinstance(n, Text) and n.layer == CALLOUT_LAYER and n.content.startswith("A-")]
+    apart = 2 * max(bubble_radius_in(scale, sheet) for sheet in sheets)
     centres = [n.anchor for n in scene.nodes
                if isinstance(n, Text) and n.layer == CALLOUT_LAYER
                and n.content.startswith("A-")]
@@ -96,8 +99,7 @@ def test_callouts_do_not_overprint_each_other(catlin_model_ro):
                if isinstance(n, Text) and n.layer == CALLOUT_LAYER)
     for i, a in enumerate(centres):
         for b in centres[i + 1:]:
-            assert abs(a[0] - b[0]) >= _CALLOUT_MIN_GAP_IN - 1e-6 \
-                or abs(a[1] - b[1]) >= _CALLOUT_MIN_GAP_IN - 1e-6
+            assert math.dist(a, b) >= apart - 1e-6
 
 
 def test_every_detail_sheet_says_which_sheet_it_is(catlin_model_ro):

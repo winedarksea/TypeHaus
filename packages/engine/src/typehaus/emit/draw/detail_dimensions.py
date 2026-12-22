@@ -29,15 +29,17 @@ _LOG = logging.getLogger(__name__)
 _AUTO_MIN_SCALE = 0.5
 
 
-def authored_dimension_nodes(model: ResolvedModel, view: Slice, scene: Scene) -> list[IRNode]:
+def authored_dimension_nodes(model: ResolvedModel, view: Slice, scene: Scene,
+                             scale: float | None = None) -> list[IRNode]:
     """Derived pour/footing strings plus every authored ``SliceDimension`` on ``view``."""
     if view.crop is None or view.cut_origin is None:
         return []
     direction, station = cut_frame(view)
     crop = (view.crop[0].xy_m, view.crop[1].xy_m)
-    scale = _scale(scene)
+    scale = scale or _scale(scene)
     # The derived pour/footing strings only where a 4" toe can hold its label (>= 1/2").
-    nodes: list[IRNode] = (list(wall_stack_strings(model, view, crop, direction, station))
+    nodes: list[IRNode] = (list(wall_stack_strings(model, view, crop, direction, station,
+                                                   scale))
                            if scale >= _AUTO_MIN_SCALE else [])
     resolved = []
     for spec in view.dimensions:

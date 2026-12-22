@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.scene import Polyline, Text
-from typehaus.emit.draw.typography import CHAR_ASPECT, TAG_PT, model_in_per_pt
+from typehaus.emit.draw.typography import TAG_PT, model_in_per_pt
 from typehaus.model.enums import ConditionKind
 
 CALLOUT_LAYER = "A-ANNO-REFR"
@@ -56,12 +56,22 @@ CELLS_PER_SHEET = 6
 #: The first number past the derived block, the last series' ceiling.
 _SERIES_CEILING = 600
 
-_SEGMENTS = 20
+_SEGMENTS = 48
+
+#: A bubble's lettering as printed: ``TAG_PT`` marks set in the sheet face, points.
+_BUBBLE_PT = 10.0
+_BUBBLE_CHAR = 0.60       #: widest average advance of a sheet number, per point of size
+_BUBBLE_AIR_PT = 2.0
+_SHEET_AT, _NUMBER_AT = -0.38, 0.42   #: the two lines' centres, radii off the split line
 
 
-def bubble_radius_in(scale: float | None = None) -> float:
-    """Radius in model inches — five characters wide, because ``A-502`` is five."""
-    return 2.6 * TAG_PT * CHAR_ASPECT * model_in_per_pt(scale or PLAN_RESERVATION_SCALE)
+def bubble_radius_in(scale: float | None = None, sheet: str = "A-502") -> float:
+    """Radius in model inches of the circle that holds ``sheet`` below its split line."""
+    half = max(5, len(sheet)) * _BUBBLE_CHAR * _BUBBLE_PT / 2.0
+    radius = half
+    while math.hypot(half, -_SHEET_AT * radius + 0.36 * _BUBBLE_PT) + _BUBBLE_AIR_PT > radius:
+        radius += 0.25
+    return radius * model_in_per_pt(scale or PLAN_RESERVATION_SCALE)
 
 
 def callout_label(sheet: str) -> tuple[str, str]:
@@ -213,7 +223,7 @@ def callout_nodes(at: tuple[float, float], number: str, sheet: str,
     every reader of a construction set already has: *what* over *where*.
     """
     ux, uz = at
-    radius = bubble_radius_in(scale)
+    radius = bubble_radius_in(scale, sheet)
     ring = tuple(
         (ux + radius * math.cos(2 * math.pi * i / _SEGMENTS),
          uz + radius * math.sin(2 * math.pi * i / _SEGMENTS))
@@ -225,8 +235,8 @@ def callout_nodes(at: tuple[float, float], number: str, sheet: str,
         # it at a glance to know which half is the sheet.
         Polyline(points=((ux - radius, uz), (ux + radius, uz)),
                  layer=CALLOUT_LAYER, lineweight=REFERENCE),
-        Text(anchor=(ux, uz + radius * 0.38), content=number, height_pt=TAG_PT,
+        Text(anchor=(ux, uz + radius * _NUMBER_AT), content=number, height_pt=TAG_PT,
              layer=CALLOUT_LAYER, align="center"),
-        Text(anchor=(ux, uz - radius * 0.62), content=sheet, height_pt=TAG_PT,
+        Text(anchor=(ux, uz + radius * _SHEET_AT), content=sheet, height_pt=TAG_PT,
              layer=CALLOUT_LAYER, align="center"),
     ]

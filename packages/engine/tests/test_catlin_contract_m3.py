@@ -693,7 +693,7 @@ def test_center_section_cuts_the_raked_attic_walls(catlin_model):
     from typehaus.emit.draw.section import build_center_section
 
     scene = build_center_section(catlin_model)
-    assert any(getattr(node, "tag", "").startswith("W-A-") for node in scene.nodes)
+    assert any((getattr(node, "tag", None) or "").startswith("W-A-") for node in scene.nodes)
 
 
 def test_exterior_elevations_include_resolved_openings_and_roof_profiles(catlin_model):
