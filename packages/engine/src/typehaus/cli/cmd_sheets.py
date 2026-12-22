@@ -169,6 +169,11 @@ def print_sheets(
         None, "--packet",
         help="instead of the set, one crew's sheets from the full set behind a front page, "
              "in out/packets/: a crew key from tasks.toml, a trade no crew holds, or 'all'"),
+    field: bool = typer.Option(
+        False, "--field",
+        help="with --paper ledger: 11x17 pages to read and scale from on site, instead of "
+             "the 24x36 sheets reduced. Drawings keep their scale and are cut at match "
+             "lines; writes permit_set_field.pdf"),
 ) -> None:
     """Compose the permit-set PDF, plan DXFs, and optional architect handoff (M3).
 
@@ -192,9 +197,12 @@ def print_sheets(
     if split and fmt == "dxf":
         raise typer.BadParameter("--split divides the PDF set; use --fmt pdf or both",
                                  param_hint="--split")
-    if packet is not None and (split or handoff or fmt == "dxf"):
-        raise typer.BadParameter("a packet is one PDF; leave out --split, --handoff and "
-                                 "--fmt dxf", param_hint="--packet")
+    if packet is not None and (split or handoff or field or fmt == "dxf"):
+        raise typer.BadParameter("a packet is one PDF; leave out --split, --handoff, --field "
+                                 "and --fmt dxf", param_hint="--packet")
+    if field and (paper != "ledger" or split or handoff or fmt == "dxf"):
+        raise typer.BadParameter("field pages are one 11x17 PDF; use --paper ledger, and leave "
+                                 "out --split, --handoff and --fmt dxf", param_hint="--field")
     d = _resolve_house(house)
     if packet is not None:
         from typehaus.cli.packets import check_packet_name
@@ -256,6 +264,14 @@ def print_sheets(
             write_packet_set(packet, d, model, preferences, jurisdiction, report, checklist,
                              size=size, paper=paper, issue=issue, sealed=sealed,
                              content_hash=result.content_hash)
+        return
+    if field:
+        from typehaus.cli.field_print import write_field_print
+
+        with _layout_errors():
+            write_field_print(model, d, preferences, jurisdiction, report, checklist,
+                              sets=resolve_set_name(set_, details), sealed=sealed,
+                              content_hash=result.content_hash)
         return
     if fmt in ("dxf", "both"):
         for path in write_plan_dxfs(model, out / "sheets"):

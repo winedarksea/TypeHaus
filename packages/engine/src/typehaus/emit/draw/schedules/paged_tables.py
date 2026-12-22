@@ -76,6 +76,7 @@ class Piece:
     top: float
     bottom: float
     laid: Laid
+    block: ScheduleBlock | None = None
 
 
 @dataclass(frozen=True)
@@ -209,7 +210,7 @@ class _Flow:
                 return None, at
             stop = max(stop, at.row + 1)
         bottom = top - head - sum(row.height for row in rows[at.row:stop])
-        piece = Piece(at.row, stop, x, top, bottom, laid)
+        piece = Piece(at.row, stop, x, top, bottom, laid, self.blocks[at.block])
         after = _At(at.block, stop, width) if stop < len(rows) else _At(at.block + 1)
         return piece, after
 

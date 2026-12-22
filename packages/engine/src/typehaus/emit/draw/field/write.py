@@ -1,0 +1,157 @@
+"""The field set: every sheet it is given, on 11x17 pages, as one linked PDF."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from dataclasses import replace
+from io import BytesIO
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from typehaus.emit.draw.field.content import Content, sheet_content
+from typehaus.emit.draw.field.front import (
+    cover_blocks,
+    index_block,
+    legend_columns,
+)
+from typehaus.emit.draw.field.pages import FieldPage, FieldSheet, draw_page, plan_sheet
+from typehaus.emit.draw.field.strip import STRIP_IN
+from typehaus.emit.draw.issue_status import COVER
+from typehaus.emit.draw.paper import ARCH_D, LEDGER
+from typehaus.emit.draw.pdf_navigation import SheetLink, add_navigation, collect_links
+from typehaus.emit.draw.sheet_frame import set_paper
+from typehaus.emit.draw.sheet_geometry import (
+    ReviewStamp,
+    review_stamp_for,
+    set_review_stamp,
+    set_title_strip,
+)
+from typehaus.emit.draw.sheet_spec import SheetSpec
+from typehaus.emit.draw.view_index import ViewIndex, set_view_index
+
+if TYPE_CHECKING:
+    from typehaus.resolve.model import ResolvedModel
+
+_LEGEND = "general.symbols"
+_COVER_VIEW = "general.cover"
+
+
+@contextmanager
+def _as_parent(index: ViewIndex | None, stamp: ReviewStamp | None) -> Iterator[None]:
+    """The paper, space and references the 24x36 sheet is composed under."""
+    with set_paper(ARCH_D), set_review_stamp(stamp):
+        if index is None:
+            yield
+        else:
+            with set_view_index(index):
+                yield
+
+
+def _redrawn(content: Content, index: ViewIndex | None, stamp: ReviewStamp | None) -> Content:
+    """``content`` whose redraws, asked for while its pages are laid out, are the parent's."""
+    def under(redraw):
+        def call(*args):
+            with set_title_strip(None), _as_parent(index, stamp):
+                return redraw(*args)
+        return call
+
+    return replace(content, smaller=under(content.smaller), refit=under(content.refit))
+
+
+def folded(sheets: Sequence[SheetSpec]) -> list[tuple[SheetSpec, tuple[str, ...]]]:
+    """Each sheet with the continuation sheets (``S-601.1``) its own pages take in."""
+    out: list[tuple[SheetSpec, tuple[str, ...]]] = []
+    for spec in sheets:
+        ids = [view.id for view in spec.views]
+        if out and ids and ids == [view.id for view in out[-1][0].views]:
+            out[-1] = (out[-1][0], (*out[-1][1], spec.number))
+        else:
+            out.append((spec, ()))
+    return out
+
+
+def plan_set(sheets: Sequence[SheetSpec], model: ResolvedModel,
+             stamp: ReviewStamp | None = None) -> list[FieldSheet]:
+    """Every sheet laid out; the cover last, for its index gives their pages."""
+    planned: list[FieldSheet | None] = []
+    cover: tuple[int, SheetSpec, tuple[str, ...]] | None = None
+    for spec, also in folded(sheets):
+        first = spec.views[0].id if spec.views else ""
+        if first == _COVER_VIEW:
+            cover = (len(planned), spec, also)
+            planned.append(None)
+            continue
+        with _as_parent(_index_of(spec), stamp):
+            content = _redrawn(sheet_content(spec, model), _index_of(spec), stamp)
+            if first == _LEGEND:
+                from typehaus.emit.draw.schedules.legend import symbols_legend_tables
+
+                content = Content(blocks=tuple(symbols_legend_tables(model)))
+        with set_title_strip(STRIP_IN), set_review_stamp(None):
+            sheet = plan_sheet(spec.number, spec.title, content, also)
+            if first == _LEGEND:
+                with _as_parent(_index_of(spec), None):
+                    sheet = _with_legend(sheet, model)
+        planned.append(sheet)
+    if cover is not None:
+        at, spec, also = cover
+        planned[at] = _cover(spec, also, [s for s in planned if s is not None])
+    return [sheet for sheet in planned if sheet is not None and sheet.pages]
+
+
+def _with_legend(sheet: FieldSheet, model: ResolvedModel) -> FieldSheet:
+    columns = legend_columns(model)
+    drawn = tuple(FieldPage(legend=tuple(columns[i:i + 2])) for i in range(0, len(columns), 2))
+    return replace(sheet, pages=(*drawn, *sheet.pages))
+
+
+def _cover(spec: SheetSpec, also: tuple[str, ...], rest: Sequence[FieldSheet]) -> FieldSheet:
+    plan = spec.page.keywords["plan"]   # type: ignore[union-attr]
+    data = cover_blocks(plan)
+
+    def laid(before: int) -> FieldSheet:
+        rows, at = [(COVER, spec.title, "1")], before + 1
+        for sheet in rest:
+            rows.append((", ".join((sheet.number, *sheet.also)), sheet.title, str(at)))
+            at += len(sheet.pages)
+        with set_title_strip(STRIP_IN), set_review_stamp(None):
+            return plan_sheet(spec.number, spec.title, Content(
+                blocks=(index_block(rows), *data)))
+
+    return laid(len(laid(9).pages))   # the index's page numbers move no line of it
+
+
+def _index_of(spec: SheetSpec) -> ViewIndex | None:
+    from typehaus.emit.draw.sheet_bind import index_bound
+
+    return index_bound(spec)
+
+
+def write_field_set(model: ResolvedModel, output: Path, sheets: Sequence[SheetSpec],
+                    preferences=None, title: str = "") -> tuple[Path, list[tuple[str, str]]]:
+    """``sheets`` (``build_sheet_index``'s, or some of them) on 11x17 pages at ``output``;
+    returns the path and a ``(page label, title)`` row a page."""
+    from matplotlib.backends.backend_pdf import PdfPages
+
+    planned = plan_set(sheets, model, review_stamp_for(preferences))
+    index_of = {spec.number: _index_of(spec) for spec in sheets}
+    rows: list[tuple[str, str]] = []
+    opens = {}
+    for sheet in planned:
+        for number in (sheet.number, *sheet.also):
+            opens[number] = sheet.label(0)
+    target = BytesIO()
+    with collect_links() as links, PdfPages(target) as pdf:
+        for sheet in planned:
+            with (_as_parent(index_of[sheet.number], None), set_paper(LEDGER),
+                  set_title_strip(STRIP_IN)):
+                for page in range(len(sheet.pages)):
+                    draw_page(pdf, model, sheet, page, COVER)
+                    rows.append((sheet.label(page), sheet.title))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(target.getvalue())
+    links = [SheetLink(link.sheet, link.rect, opens.get(link.target, link.target))
+             for link in links]
+    add_navigation(output, rows, links, LEDGER, title=title)
+    return output, rows

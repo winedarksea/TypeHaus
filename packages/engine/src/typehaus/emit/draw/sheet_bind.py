@@ -150,6 +150,11 @@ def bound(spec: SheetSpec, index: ViewIndex) -> SheetSpec:
     return spec
 
 
+def index_bound(spec: SheetSpec) -> ViewIndex | None:
+    """The index :func:`bound` drew ``spec`` under."""
+    return getattr(spec.page or spec.scene, "_index", None)
+
+
 class _Bound:
     """A page or scene function run inside its set's index. ``func`` and ``keywords`` are the
     wrapped builder's own: which builder a sheet uses stays an answerable question."""
