@@ -15,7 +15,7 @@ the parallel lines beside it; the number of lines is counted per plan direction.
 
 **A factor not taken is printed with its reason.** The 0.80 hold-down credit is an
 intermittent-method credit and a continuously sheathed line cannot have it; the 1.40 gypsum
-penalty IS taken where the panels on a line carry no gypsum inside (catlin's plant room);
+penalty IS taken where the panels on a line carry no gypsum inside;
 the 2.00 no-blocking penalty applies only where the sheathing has a horizontal joint to
 block, read off each sheathing layer's own ``sheet_length`` against its wall's plates. An
 unstated sheet length is UNKNOWN naming the wall: it is the premise, not a detail.
