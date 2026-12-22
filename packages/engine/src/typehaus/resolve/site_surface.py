@@ -21,6 +21,7 @@ from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.site_earth import earth_plane_void_rings, site_grade_elevation_m
+from typehaus.resolve.solid_categories import is_pour_slab
 
 _CELL_M = 1.0
 _SAMPLE_M = 0.3
@@ -101,6 +102,19 @@ def _buildings(model: ResolvedModel) -> Any | None:
               if wall.is_foundation and reach.covers(LineString(wall.axis[:2]))
               and (body := wall_body(wall)) is not None]
     return union_all([*enclosures, *bodies])
+
+
+def open_ground_along(model: ResolvedModel, line: LineString) -> list[LineString]:
+    """The stretches of ``line`` that cross open ground: no building, excavation or slab."""
+    grade = site_grade_elevation_m(model)
+    voids = [Polygon(ring) for ring in earth_plane_void_rings(model)]
+    voids += [Polygon(s.outline) for s in model.solids  # a walk stands a little proud of it
+              if is_pour_slab(s.category) and s.z0_m <= grade <= s.z1_m]
+    if (buildings := _buildings(model)) is not None:
+        voids.append(buildings)
+    open_line = difference(line, union_all(voids)) if voids else line
+    return [part for part in getattr(open_line, "geoms", [open_line])
+            if part.geom_type == "LineString" and part.length > _EPS]
 
 
 def earth_sheet_mesh(model: ResolvedModel) -> GMesh | None:
