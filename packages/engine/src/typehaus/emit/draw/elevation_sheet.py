@@ -6,7 +6,7 @@ tables beside them. Elevations that share a sheet share its tables (``view_table
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from functools import partial
 from itertools import groupby
 
@@ -18,6 +18,12 @@ from typehaus.emit.draw.elevation import (
     project_elevation,
 )
 from typehaus.emit.draw.elevation_finish_key import Keys, set_keys, shown
+from typehaus.emit.draw.elevation_inset import (
+    Inset,
+    hidden_openings,
+    inset_elevations,
+    place_insets,
+)
 from typehaus.emit.draw.elevation_tags import height_rows
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.scene import Scene
@@ -37,6 +43,7 @@ class ElevationSet:
     def __init__(self) -> None:
         self._model: ResolvedModel | None = None
         self._drawn: dict[str, ProjectedElevation] = {}
+        self._insets: dict[str, list[Inset]] = {}
         self._keys: Keys | None = None
         self._alone: dict[tuple[float, float], dict[str, Scene]] = {}
 
@@ -44,17 +51,29 @@ class ElevationSet:
         if self._model is not model:
             self._model, self._alone = model, {}
             self._drawn = {facing: project_elevation(model, facing) for facing in FACINGS}
-            self._keys = set_keys(model, self._drawn.values())
+            self._insets = inset_elevations(model, list(self._drawn.values()))
+            self._keys = set_keys(model, self._all(FACINGS))
         return self._drawn
 
     def scene(self, model: ResolvedModel, facing: str, scale: float) -> Scene:
-        return annotate_elevation(model, self.drawn(model)[facing], scale, self._keys)
+        drawn = self.drawn(model)[facing]
+        assert self._keys is not None
+        scene = annotate_elevation(model, drawn, scale, self._keys)
+        if not (insets := self._insets.get(facing)):
+            return scene
+        return scene.model_copy(update={"nodes": (*scene.nodes, *place_insets(
+            model, insets, scale, self._keys, scene.nodes, drawn.bounds[0] / M_PER_IN))})
+
+    def _all(self, facings: Sequence[str]) -> list[ProjectedElevation]:
+        """These elevations and the partial ones drawn under them."""
+        return [*(self._drawn[facing] for facing in facings),
+                *(inset.drawn for facing in facings for inset in self._insets.get(facing, ()))]
 
     def blocks(self, model: ResolvedModel, facings: Sequence[str]) -> list[ScheduleBlock]:
-        drawn = self.drawn(model)
+        self.drawn(model)
         assert self._keys is not None
-        return elevation_blocks(model, [drawn[facing] for facing in facings], self._keys,
-                                unseen_openings(model, drawn.values()))
+        return elevation_blocks(model, self._all(facings), self._keys,
+                                unseen_openings(model, self._all(FACINGS)))
 
     def alone(self, model: ResolvedModel, paper: tuple[float, float]) -> dict[str, Scene]:
         """Each elevation on a sheet of its own, all at the largest scale that suits them all."""
@@ -127,20 +146,17 @@ def framed_elevations(model: ResolvedModel, paper: tuple[float, float]) -> dict[
         return ElevationSet().alone(model, paper)
 
 
-def unseen_openings(model: ResolvedModel, drawn: Iterable[ProjectedElevation]) -> list[str]:
+def unseen_openings(model: ResolvedModel, drawn: Sequence[ProjectedElevation]) -> list[str]:
     """``"basement D2, W2"``: exterior openings that another building or the ground hides from
     every one of these views."""
     from typehaus.emit.draw.plan_marks import opening_type_marks
     from typehaus.emit.draw.schedules.openings import mark_key
 
-    seen = {target.tag for item in drawn for target in item.marks.targets}
     marks = opening_type_marks(model)
-    clad = {wall.tag: wall.storey for wall in model.walls
-            if any(layer.function == "cladding" for layer in wall.layers)}
+    storeys = {wall.tag: wall.storey for wall in model.walls}
     hidden: dict[str, set[str]] = {}
-    for opening in model.openings:
-        if opening.tag in marks and opening.tag not in seen and opening.host_wall in clad:
-            hidden.setdefault(clad[opening.host_wall], set()).add(marks[opening.tag])
+    for opening in hidden_openings(model, drawn):
+        hidden.setdefault(storeys[opening.host_wall], set()).add(marks[opening.tag])
     order = {storey.tag: storey.elevation.meters for storey in model.plan.storeys}
     return [f"{storey_name(tag).lower()} {', '.join(sorted(hidden[tag], key=mark_key))}"
             for tag in sorted(hidden, key=lambda tag: -order.get(tag, 0.0))]
