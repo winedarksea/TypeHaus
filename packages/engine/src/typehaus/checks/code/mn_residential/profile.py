@@ -161,6 +161,7 @@ MN_2020 = JurisdictionProfile(
         "or under my direct supervision and that I am a duly Licensed Professional "
         "Engineer under the laws of the state of Minnesota."
     ),
+    deferral_rule="Minn. R. 1300.0130, subp. 9.B",
     inspections=MN_INSPECTIONS,
     permit_items=(
         PermitItemSpec("Ceiling height / habitable attic",
