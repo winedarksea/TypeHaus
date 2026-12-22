@@ -333,6 +333,7 @@ or for exhaustive local verification.
 .venv/bin/haus print3d houses/catlin --timing             # A1-ready 3MF: storeys on a plate + furniture (docs/print3d.md)
 .venv/bin/haus bids houses/catlin --all --out out/bids       # unpriced per-crew RFQs + summary schedules (docs/bid-package-format.md)
 .venv/bin/haus print houses/catlin --packet all           # each crew's sheets of the full set (docs/mn-permit-guide.md)
+.venv/bin/haus print houses/catlin --paper ledger --field # 11x17 pages at the sheets' own scale
 .venv/bin/haus order houses/catlin --brand IKEA --md out/ikea.md   # one retailer's shopping list, in packs (docs/order-list-format.md)
 .venv/bin/haus costs import out/estimate.csv --house houses/catlin   # actuals back in
 scripts/verify.sh                        # standard tests, house checks, ruff, UI typecheck/tests
@@ -357,6 +358,10 @@ deliverable does not get restacked as a side effect.
 looser gate, and `scripts/verify.sh` does **not** use it on catlin: the reference house is
 held to a clean report, 0 FAIL. So is `houses/starter`; its one suppression is the placeholder
 parcel's survey line (`--no-suppress` shows it), which a new house closes with its survey.
+
+A printed sheet is composed of **views with stable ids** (decision #183, `docs/permit-prints.md`):
+cite `view_index(model).cite("schedule.doors")`, never a sheet number, and group sheets in
+`[[print.sheets]]`. Sheets print builder's words: no model tag or check id.
 
 ## Engineering, and the two gates
 

@@ -247,7 +247,8 @@ _KINDS = (("toilet", "Water closet"), ("tub-shower", "Tub and shower"), ("shower
 _NAMED = (("yard hydrant", "Yard hydrant"), ("wall hydrant", "Wall hydrant"),
           ("hydrant", "Hydrant"), ("disposer", "Disposer"), ("dishwasher", "Dishwasher"),
           ("drop-in bath", "Bathtub"), ("bathtub", "Bathtub"), ("freezer", "Freezer"),
-          ("refrigerator", "Refrigerator"), ("microwave", "Microwave"), ("hood", "Hood"), ("range", "Range"))
+          ("refrigerator", "Refrigerator"), ("microwave", "Microwave"), ("hood", "Hood"),
+          ("range", "Range"))
 
 
 def fixture_word(product) -> str:
