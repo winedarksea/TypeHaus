@@ -62,14 +62,14 @@ def devices_on(model: ResolvedModel, storey: str) -> list:
             if e.element_kind == "ElectricalDevice"]
 
 
-def _shown(house: ResolvedModel, model: ResolvedModel, storey: str) -> list:
-    """The devices this plan owns: lights and their gear are the lighting plan's."""
-    lit = any(has_lighting_content(house, s.tag) for s in house.plan.storeys)
+def _shown(model: ResolvedModel, storey: str) -> list:
+    """The devices this plan owns: a storey's lights and their gear are its lighting plan's."""
+    lit = has_lighting_content(model, storey)
     return [d for d in devices_on(model, storey) if not (lit and d.kind.value in _LIGHTING)]
 
 
 def points(model: ResolvedModel, storey: str) -> list[tuple[float, float]]:
-    return [*(placed_xy(model, d) for d in devices_on(model, storey)),
+    return [*(placed_xy(model, d) for d in _shown(model, storey)),
             *(p for r in model.conduits if r.storey == storey for p in r.path)]
 
 
@@ -88,7 +88,8 @@ def draw(plan: Plan) -> Drawn:
     circuits, gear = marks.circuit_marks(house), marks.gear_marks(house)
     letters, low = marks.panel_letters(house), marks.data_marks(house)
     machines_marks = marks.equipment_marks(house)
-    devices = [d for d in _shown(house, model, storey) if plan.holds(placed_xy(model, d))]
+    controls = {**marks.switch_marks(house), **marks.led_gear_marks(house)}
+    devices = [d for d in _shown(model, storey) if plan.holds(placed_xy(model, d))]
     machines = [e for e in equipment_on(model, storey, frozenset())
                 if getattr(e, "circuit", None) and plan.holds(placed_xy(model, e))]
     alarms = [(a, at) for a in model.plan.storey_elements(storey) if a.element_kind == "Alarm"
@@ -119,7 +120,7 @@ def draw(plan: Plan) -> Drawn:
             labels.near(at, [circuit or marks.DASH, *(["FLOOR BOX"] if floor else [])],
                         clear_in=0.075, style=NOTE)
         else:
-            own = gear.get(device.tag) or low.get(device.tag) or ""
+            own = next((m[device.tag] for m in (gear, low, controls) if device.tag in m), "")
             labels.near(at, [t for t in (own, circuit) if t] or marks.DASH, clear_in=0.10)
     for alarm, at in alarms:
         if circuits.get(alarm.circuit or ""):
@@ -216,6 +217,9 @@ def _key(devices, letters, alarms, runs, electrodes, bonds, machines) -> list:
         rows.append((lambda c, at: glyphs.dot(c, at, 0.07, LIGHTS, solid=False), "Light"))
     if "switch" in kinds:
         rows.append((lambda c, at: glyphs.dot(c, at, 0.04, LIGHTS), "Switch"))
+    if kinds & {"led_driver", "led_controller"}:
+        rows.append((lambda c, at: glyphs.dot(c, at, 0.07, LIGHTS, solid=False),
+                     "24 V driver (DR) or controller (CT)"))
     for kind, text in (("smoke", "Smoke alarm"), ("co", "Carbon monoxide alarm"),
                        ("combo", "Smoke and carbon monoxide alarm"), ("heat", "Heat alarm"),
                        ("leak", "Water sensor"), ("freeze", "Freeze sensor")):

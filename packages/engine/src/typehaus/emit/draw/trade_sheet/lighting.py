@@ -30,8 +30,9 @@ _GEAR = ("led_driver", "led_controller")
 
 
 def points(model: ResolvedModel, storey: str) -> list[tuple[float, float]]:
+    types = luminaire_types(model.plan.library)
     return [*(placed_xy(model, d) for d in devices_on(model, storey)
-              if d.kind.value in ("light", "switch")),
+              if d.kind.value in ("light", "switch", *_GEAR) or d.type_ref in types),
             *(p for r in model.light_runs if r.storey == storey for p in r.path)]
 
 

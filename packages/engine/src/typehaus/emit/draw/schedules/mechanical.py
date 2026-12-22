@@ -7,6 +7,7 @@ Views of the house's ``DuctStandard`` and the take-off: nothing is summed here.
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
@@ -29,12 +30,20 @@ def _label(library, ref: str | None) -> str:
 
 
 def _inches(length) -> str:
-    return f"{length.meters / M_PER_IN:g}\"" if length is not None else ""
+    return f"{length.meters / M_PER_IN:g}\"" if length is not None else "size not stated"
+
+
+#: ``4"``, ``4in``, ``4 in``, ``4 in.``; not the inches of 10'-6".
+_INCH = re.compile(r"(?<![\d'./-])((?:\d+[ -])?[\d./]*\d)\s?(?:\"|in\b\.?)")
 
 
 def _ports(text: str | None) -> str:
-    """``8x4`` / ``4in`` as the sheet writes a size."""
-    return re.sub(r"(?<=\d)in\b", '"', text or "")
+    """One way to write a size on this sheet: ``4 in.``"""
+    return _INCH.sub(r"\1 in.", text or "")
+
+
+def _sized(table: ScheduleTable) -> ScheduleTable:
+    return replace(table, rows=tuple(tuple(_ports(cell) for cell in row) for row in table.rows))
 
 
 def spec_rows(model: ResolvedModel) -> tuple[tuple[str, str, str], ...]:
@@ -93,7 +102,8 @@ def fitting_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
              + (f", {_inches(e.center_to_face)} center to face" if e.center_to_face else ""))
             for e in standard.elbows]
     for part in standard.parts:
-        size = " x ".join(_ports(s) for s in (part.size, part.branch) if s) or "Any"
+        size = " x ".join(_ports(s) for s in (part.size, part.branch)
+                          if s and s != "none") or "Any"
         what = ("Part of the terminal or plenum" if part.integral else "Shop fabricated"
                 if part.fabricated and not part.product_ref else _label(library, part.product_ref))
         rows.append((part.kind.replace("_", " ").capitalize(), size, what))
@@ -101,7 +111,7 @@ def fitting_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
 
 
 def duct_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
-    from typehaus.emit.draw.trade_sheet.hvac import host_words
+    from typehaus.emit.draw.trade_sheet.duct_place import duct_place
     from typehaus.resolve.duct_sizing import rectangular_row
     from typehaus.resolve.duct_standard import duct_standard
     from typehaus.takeoff.hvac import duct_schedule
@@ -121,7 +131,7 @@ def duct_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
                      marks.duct_size(duct), f"{cfm:g}" if cfm is not None else _DASH,
                      f"{row['length_ft']}",
                      f"{gauge.gauge} ga" if gauge is not None and gauge.gauge else _DASH,
-                     str(row["material"] or _DASH).capitalize(), host_words(model, duct),
+                     str(row["material"] or _DASH).capitalize(), duct_place(model, duct),
                      marks.plain(str(row["insulation"] or _DASH), {})))
     return tuple(sorted(rows, key=lambda r: marks.mark_key(r[0])))
 
@@ -187,7 +197,9 @@ def mechanical_tables(model: ResolvedModel) -> list[ScheduleTable]:
     tables = [
         ScheduleTable("DUCT SCHEDULE", ("Mark", "Air", "Size", "CFM", "LF", "Gauge", "Material",
                                         "Location", "Insulation"), duct_rows(model),
-                      notes=("Size is inside: diameter, or width x depth.",)),
+                      notes=("Size is inside: diameter, or width x depth.",
+                             "Location is where most of the run is. Open: in the room, "
+                             "not enclosed.")),
         ScheduleTable("AIR TERMINAL SCHEDULE", ("Mark", "Room", "Kind", "CFM", "Duct", "Product",
                                                 "Neck", "Boot"), terminal_rows(model)),
         ScheduleTable("EQUIPMENT SCHEDULE", ("Mark", "Equipment", "Location", "Outdoor unit",
@@ -199,7 +211,7 @@ def mechanical_tables(model: ResolvedModel) -> list[ScheduleTable]:
         ScheduleTable("DUCT PARTS AND SUPPORTS", ("Part", "Size", "Product", "Qty"),
                       part_rows(model)),
     ]
-    return [t for t in tables if t.rows]
+    return [_sized(t) for t in tables if t.rows]
 
 
 def write_mechanical_schedule(pdf, model: ResolvedModel, number: str, name: str, *,

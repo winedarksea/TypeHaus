@@ -25,7 +25,6 @@ from typehaus.emit.draw.floor_sheet.part import (
 )
 from typehaus.emit.draw.floor_sheet.refs import emit_match_line
 from typehaus.emit.draw.floor_sheet.walls import cut_walls
-from typehaus.emit.draw.foundation_views import view_at
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
@@ -95,9 +94,7 @@ def trade_views(model: ResolvedModel, storey: str, paper: tuple[float, float], t
     at = [p[1] / M_PER_IN for p in trade.points(model, storey)]
     cut = cut_height(model, storey, strip)
     has = {"S": any(y < cut for y in at), "N": any(y >= cut for y in at)}
-    floor = {v.half: v for v in own}
     first = own[0]
-    other = floor.get("N" if first.half == "S" else "S")
     sides = [(first.half, first.name, first.beyond.split(" F")[0])]
     sides.append(("N" if first.half == "S" else "S", sides[0][2], first.name))
     shown = [side for side in sides if has[side[0]]] or sides[:1]
@@ -106,9 +103,9 @@ def trade_views(model: ResolvedModel, storey: str, paper: tuple[float, float], t
     out = []
     for half, name, beyond in shown:
         far = "N" if half == "S" else "S"
-        there = ids.get(far) or (floor[far].id if far in floor else "")
-        out.append(StoreyView(ids[half], half, name,
-                              beyond if there or other else first.beyond, there))
+        # No sheet of this trade past the line: the cut stands, with nothing to point at.
+        out.append(StoreyView(ids[half], half, name, *(
+            (beyond, ids[far]) if far in ids else ("", ""))))
     return tuple(out)
 
 
@@ -181,7 +178,7 @@ def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, 
                     break
                 fitted[each.id] = (c, drawn)
             if len(fitted) == len(views):
-                key = storey_key(house, storey, view)
+                key = storey_key(house, storey, view) if view.beyond_view else None
                 return compose(f"{trade.family}-{storey}", rung, paper, *fitted[view.id], key)
     raise ValueError(f"no scale holds the {trade.family} plan of {storey!r}")
 
@@ -222,7 +219,7 @@ def _drawn(trade: Trade, house, level, storey: str, scale: float, view: StoreyVi
         (-_FAR, -_FAR, _FAR, y) if half == "S" else (-_FAR, y, _FAR, _FAR))
     c = Canvas(scale, window)
     emit_context(c, level, storey)
-    if y is not None and view is not None:
+    if y is not None and view is not None and view.beyond_view:
         _match(c, house, level, storey, view, y)
     drawn = trade.draw(Plan(c, house, level, storey,
                             lambda: emit_room_names(c, level, storey), crop is not None))
@@ -230,12 +227,9 @@ def _drawn(trade: Trade, house, level, storey: str, scale: float, view: StoreyVi
 
 
 def _match(c: Canvas, house, level, storey: str, view: StoreyView, y: float) -> None:
-    strip = match_height(level, storey)
-    assert strip is not None
     walls = [w for w in cut_walls(level, storey) if _on_side(level, storey, view, w)]
     faces = wall_face_bounds(walls) or (0.0, 0.0, 0.0, 0.0)
-    past = strip[1] + 12.0 if view.half == "S" else strip[0] - 12.0
-    where = view_index(house).where(view.beyond_view or view_at(house, past * M_PER_IN))
+    where = view_index(house).where(view.beyond_view)
     side = "NORTH" if view.half == "S" else "SOUTH"
     out = {"W": faces[0] / M_PER_IN - 0.2 * c.per, "E": faces[1] / M_PER_IN + 0.2 * c.per}
     emit_match_line(c, y, Faces(faces, out=out), view.half == "S", (
@@ -322,11 +316,11 @@ def _tables(name: str, drawn: Drawn, paper, rect, keyed, avoid) -> tuple:
         tables = paginate(drawn.tables[:count], paper, (beside,), level=False)
         if len(tables) == 1 and tables[0]:
             if count < len(drawn.tables):
-                _LOG.warning("%s: %d of %d tables left to the schedules", name,
-                             len(drawn.tables) - count, len(drawn.tables))
+                _LOG.warning("%s: no room for %s", name,
+                             ", ".join(t.title for t in drawn.tables[count:]))
             return (*pages[0], *tables[0])
     if drawn.tables:
-        _LOG.warning("%s: its tables are left to the schedules", name)
+        _LOG.warning("%s: no room for %s", name, ", ".join(t.title for t in drawn.tables))
     return tuple(pages[0])
 
 

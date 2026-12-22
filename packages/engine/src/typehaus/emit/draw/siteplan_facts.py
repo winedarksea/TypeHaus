@@ -14,11 +14,13 @@ from typehaus.emit.draw.siteplan_annotate import _nearest_point_to_edge, _projec
 from typehaus.emit.draw.siteplan_topo import contours_shown
 from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.model.project import Site
+from typehaus.resolve.compass import facade_name
 from typehaus.resolve.model import ResolvedModel
 
 EROSION_WORDS = {"silt_fence": "Silt fence", "construction_entrance":
                  "Rock construction entrance", "inlet_protection": "Inlet protection"}
 _DASH = "—"
+_SIDES = {"N": "north", "E": "east", "S": "south", "W": "west"}
 
 
 def unnamed(name: str | None) -> bool:
@@ -74,19 +76,14 @@ def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
     for spec in site.setbacks if len(parcel) >= 3 else ():
         a, b = parcel[spec.edge % len(parcel)], parcel[(spec.edge + 1) % len(parcel)]
         near = _nearest_point_to_edge(corners, a, b)
+        # Off the lot is the side its interior is not on, whichever way the corners run.
+        out = 1.0 if Polygon(parcel).exterior.is_ccw else -1.0
+        side = _SIDES[facade_name(((b[1] - a[1]) * out, (a[0] - b[0]) * out), site)]
         kept = math.dist(near, _project_onto_segment(near, a, b)) if near else None
-        rows.append((f"{(spec.label or 'Yard').capitalize()}, {_side(a, b)}",
+        rows.append((f"{(spec.label or 'Yard').capitalize()}, {side}",
                      feet_inches(spec.distance.meters),
                      feet_inches(kept) if kept is not None else _DASH))
     return rows
-
-
-def _side(a, b) -> str:
-    """Which side of a counter-clockwise lot an edge is, in the plan's own directions."""
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    if abs(dx) >= abs(dy):
-        return "south" if dx > 0 else "north"
-    return "east" if dy > 0 else "west"
 
 
 def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
@@ -114,7 +111,8 @@ def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
     return ScheduleTable("ELEVATIONS", ("Item", "Feet"), rows, notes=(
         "Measured from the top of the first floor framing, 0.0'." + (
             "" if site.parcel_basis == "survey" else
-            " The survey ties them to the city datum."),)) if rows else None
+            " No survey yet: it "
+            "must give this point's elevation in the city datum."),)) if rows else None
 
 
 def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:

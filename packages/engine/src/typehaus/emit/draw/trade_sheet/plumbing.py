@@ -217,7 +217,7 @@ def _key(runs, risers: bool, cleanouts, sleeves, fittings) -> list:
 
 def _tables(plan: Plan, runs, cleanouts, sleeves) -> list:
     house = plan.house
-    names = marks.names_by_tag(house)
+    words = marks.fixture_words(house)
     clean, sleeve_mark = marks.cleanout_marks(house), marks.sleeve_marks(house)
     out = []
     served = _connections(plan)
@@ -237,7 +237,7 @@ def _tables(plan: Plan, runs, cleanouts, sleeves) -> list:
             [(sleeve_mark[s.tag], marks.pipe_size(s.sleeve_d_m), marks.pipe_size(s.pipe_d_m),
               _CARRIES.get(s.purpose, s.purpose.replace("_", " ").capitalize()),
               s.host_category.replace("_", " "),
-              names.get(s.serves_fixture or "", marks.DASH)) for s in sorted(
+              words.get(s.serves_fixture or "", marks.DASH)) for s in sorted(
                 sleeves, key=lambda s: marks.mark_key(sleeve_mark[s.tag]))]))
     lines = {(_LINES.get(r.system, _OTHER)[4], _material(r)) for r in runs}
     out.append(ScheduleTable("PIPE MATERIALS", ("Pipe", "Material"), sorted(
