@@ -10,6 +10,8 @@ something to compare against.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from typehaus.checks.code.mn_residential.profile import MN_2020
@@ -317,6 +319,18 @@ def test_the_sheet_draws_the_panels_and_the_rows_it_read(catlin_model_ro):
     assert "CN-M-BWHD-NE-E" in printed
     assert "R602.10.8" in printed, "the conditions the PASS rests on"
     assert [n for n in scene.nodes if isinstance(n, Polyline) and n.layer == BWL_LAYER]
+
+
+def test_every_printed_req_and_prov_is_the_checks_own(catlin_model_ro):
+    """The garage shares the main level's sheet and not its story stack."""
+    printed, graded = [], []
+    for primary, here in catlin_model_ro.plan.levels():
+        notes = " ".join(build_braced_wall_plan(catlin_model_ro, primary.tag).notes)
+        printed += re.findall(r"(BWL-[\w-]+): REQ ([\d.]+)' / PROV ([\d.]+)'", notes)
+        graded += [(e.line.tag, f"{e.required_ft:.2f}", f"{e.provided_ft:.2f}")
+                   for storey in here for e in evaluate_storey(catlin_model_ro, storey.tag)]
+    assert len(graded) == 12
+    assert sorted(printed) == sorted(graded)
 
 
 def test_the_sheet_labels_a_line_that_owes_no_length(catlin_model_ro):

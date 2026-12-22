@@ -13,6 +13,7 @@ S-103 repeats. A strap-anchored sill carries no middle-third rule.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from math import gcd
 
 from typehaus.checks._authoring import failed, not_applicable, passed
@@ -82,23 +83,43 @@ def sill_bearing_on_core(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-def sill_anchor_notes(model, storey: str) -> list[str]:
-    """S-103's sill-anchor lines for one storey: the bolt offset the check grades."""
-    seen: dict[tuple, SillBearing] = {}
+def sill_anchor_notes(model, storeys: Iterable[str]) -> list[str]:
+    """S-103's sill-anchor lines for one level: the bolt offset the check grades.
+
+    Each distinct line once; where a level has more than one, each names the walls it covers.
+    """
+    straps = {(strap.core_tag, strap.framed_tag) for strap in model.embedded_straps}
+    storeys = set(storeys)
+    sills: dict[str, set[str]] = {}
+    bolts: dict[str, set[str]] = {}
+    notched: set[str] = set()
     for ret in model.construction_returns:
-        if (ret.kind != "bearing_plate" or ret.storey != storey
+        if (ret.kind != "bearing_plate" or ret.storey not in storeys
                 or sill_anchor_role(ret) != ROLE_SILL_ANCHOR_BOLT):
             continue
         sb = sill_bearing(model, ret)
-        if sb is not None and sb.band is not None:
-            seen[(round(sb.sill_in, 3), tuple(round(v, 3) for v in sb.band))] = sb
-    lines: list[str] = []
-    for sb in seen.values():
-        lines.append(f"SILL: {_frac(sb.sill_in)} PT PLATE FLUSH WITH THE STUD OUTSIDE FACE, "
-                     f"{_frac(sb.on_core_in)} ON THE CONCRETE CORE; NOTCH ITS INSIDE EDGE 4\" "
-                     "WIDE AT EACH STHD STRAP.")
-        lines.append(f"SILL ANCHORS: 1/2\" BOLTS, 3\"x3\" PLATE WASHERS, {_frac(sb.band[0])} TO "
-                     f"{_frac(sb.band[1])} IN FROM THE SILL'S OUTSIDE EDGE (NOMINAL "
-                     f"{_frac(sb.nominal_in)}): IN THE PLATE'S MIDDLE THIRD AND THE CORE "
-                     "(IRC R403.1.6).")
+        if sb is None or sb.band is None:
+            continue
+        wall = ret.element_tags[1]
+        sills.setdefault(
+            f"{_frac(sb.sill_in)} PT PLATE FLUSH WITH THE STUD OUTSIDE FACE, "
+            f"{_frac(sb.on_core_in)} ON THE CONCRETE CORE.", set()).add(wall)
+        bolts.setdefault(
+            f"1/2\" BOLTS, 3\"x3\" PLATE WASHERS, {_frac(sb.band[0])} TO "
+            f"{_frac(sb.band[1])} IN FROM THE SILL'S OUTSIDE EDGE (NOMINAL "
+            f"{_frac(sb.nominal_in)}): IN THE PLATE'S MIDDLE THIRD AND THE CORE "
+            "(IRC R403.1.6).", set()).add(wall)
+        # Only a sill wider than its studs stands in a strap leaf's way.
+        if sb.sill_in > sb.stud_in + _EPS and (ret.element_tags[0], wall) in straps:
+            notched.add(wall)
+    lines = [*_covering("SILL", sills), *_covering("SILL ANCHORS", bolts)]
+    if notched:
+        lines.append(f"SILL AT {', '.join(sorted(notched))}: NOTCH ITS INSIDE EDGE 4\" WIDE AT "
+                     "EACH CAST-IN STRAP HOLD-DOWN.")
     return lines
+
+
+def _covering(head: str, found: dict[str, set[str]]) -> list[str]:
+    return [f"{head}: {text}" if len(found) == 1
+            else f"{head} AT {', '.join(sorted(walls))}: {text}"
+            for text, walls in found.items()]

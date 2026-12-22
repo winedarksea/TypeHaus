@@ -23,7 +23,7 @@ layout, and the three places a reviewer should push back.
 | Garage wall height | 8'-4" (100") | ditto |
 | Braced wall line spacing | 36'-0" house / 24'-0" garage | line to line, measured |
 | Braced wall lines per direction | 2 | counted |
-| Eave-to-ridge height | 11'-3" house / 5'-1" garage | ridge less the TOP STOREY'S PLATE (§3) |
+| Eave-to-ridge height | 11'-3" house / 4'-3 3/4" garage | ridge less the TOP STOREY'S PLATE (§3) |
 
 Minnesota adopts IRC R602.10 through Minn. R. 1309 **without amendment**, which is why this
 is a prescriptive path at all and why Tables R602.10.3(3)/(4) — the seismic pair — are not
@@ -79,42 +79,47 @@ credit this house for a roof that starts at its top plate, which is not this bui
 cost is honest and small: main ×1.15 instead of ×1.00 (12.56 ft required against 10.93), and
 second ×1.30 instead of ×1.00 (7.41 against 5.70). Every line clears either way.
 
-The garage is measured the same way for consistency — 12.396' − 7.333' = 5'-1", the 10-foot
-row at ×1.00, where its own eave-to-ridge of 4'-5" would have bought the ≤5-foot row's 0.70.
+The garage is measured the same way: 11.649' − 7.333' = 4.316' (4'-3 3/4"), the ≤5-foot row at
+×0.70. By hand: 12'-0" of half-span at 4:12 is 4'-0", plus the standard truss heel's 3 3/4". This
+note read 12.396' and the 10-foot row (×1.00) until 2026-12-22; that was the raised-heel truss,
+which left on 2026-10-08.
 
 ## 4. Required against provided, line by line
 
 Base length from Table R602.10.3(1), CS-WSP column, at 115 mph. Factors from Table
 R602.10.3(2): exposure B ×1.00, eave-to-ridge per §3, story height 9'-0" ×0.95, two lines
-×1.00, and item 6's ×1.40 where the panels on a line carry no gypsum inside.
+×1.00. Item 6's ×1.40 is on no line: every panel carries gypsum inside (below).
+
+Garage, by hand: one story, 115 mph, 24'-0" spacing read at the 30-foot row, CS-WSP = 4.5 ft;
+4.5 × 1.00 (exposure B) × 0.70 (≤5 ft, roof only) × 0.95 (9-foot story) × 1.00 (two lines) =
+**2.99 ft**. The 4.28 ft this table held is the same product at the old ×1.00 roof row.
 
 | Storey | Line | Base | Factors | **Required** | **Provided** | Margin |
 |---|---|---|---|---|---|---|
 | main | BWL-W-A-E1 | 11.5 | 1.15 × 0.95 | **12.56'** | 14.75' | 1.17× |
-| main | BWL-W-A-N1 | 11.5 | 1.15 × 0.95 | **12.56'** | 28.17' | 2.24× |
-| main | BWL-W-A-S1 | 11.5 | 1.15 × 0.95 | **12.56'** | 19.42' | 1.55× |
-| main | BWL-W-A-W1 | 11.5 | 1.15 × 0.95 | **12.56'** | 26.92' | 2.14× |
+| main | BWL-W-A-N1 | 11.5 | 1.15 × 0.95 | **12.56'** | 27.93' | 2.22× |
+| main | BWL-W-A-S1 | 11.5 | 1.15 × 0.95 | **12.56'** | 19.28' | 1.53× |
+| main | BWL-W-A-W1 | 11.5 | 1.15 × 0.95 | **12.56'** | 26.79' | 2.13× |
 | second | BWL-W-A-E1 | 6.0 | 1.30 × 0.95 | **7.41'** | 26.83' | 3.62× |
 | second | BWL-W-A-N1 | 6.0 | 1.30 × 0.95 | **7.41'** | 31.42' | 4.24× |
-| second | BWL-W-A-S1 | 6.0 | 1.30 × 0.95 × **1.40** | **10.37'** | 16.92' | 1.63× |
-| second | BWL-W-A-W1 | 6.0 | 1.30 × 0.95 × **1.40** | **10.37'** | 26.92' | 2.60× |
-| garage | BWL-W-G-N | 4.5 | 1.00 × 0.95 | **4.28'** | 8.00' | 1.87× |
-| garage | BWL-W-G-S | 4.5 | 1.00 × 0.95 | **4.28'** | 20.42' | 4.77× |
-| garage | BWL-W-G-E | 4.5 | 1.00 × 0.95 | **4.28'** | 24.00' | 5.61× |
-| garage | BWL-W-G-W | 4.5 | 1.00 × 0.95 | **4.28'** | 21.67' | 5.07× |
+| second | BWL-W-A-S1 | 6.0 | 1.30 × 0.95 | **7.41'** | 16.78' | 2.26× |
+| second | BWL-W-A-W1 | 6.0 | 1.30 × 0.95 | **7.41'** | 26.79' | 3.62× |
+| garage | BWL-W-G-N | 4.5 | 0.70 × 0.95 | **2.99'** | 8.00' | 2.67× |
+| garage | BWL-W-G-S | 4.5 | 0.70 × 0.95 | **2.99'** | 20.29' | 6.78× |
+| garage | BWL-W-G-E | 4.5 | 0.70 × 0.95 | **2.99'** | 24.00' | 8.02× |
+| garage | BWL-W-G-W | 4.5 | 0.70 × 0.95 | **2.99'** | 21.67' | 7.24× |
 
 Since the dining triad (2026-11-16) main E1 has two qualifying runs: 34 1/4" from the SE
 corner to E1's RO, and 142 3/4" from the triad's north jamb to the kitchen window. The 32"
 pier between E2 and the triad is under the 32.2" interpolated minimum, so it is not a panel.
 It is the smallest margin, at 1.17×. The NE hold-down stays in place.
 
-**The ×1.40 on the second storey's south and west lines is real and is the one factor that
-bites.** Table R602.10.3(2) item 6 charges it where interior gypsum board is omitted from
-the inside face of a panel, and it names CS-WSP explicitly (R602.10.4.3 exception 3 is the
-companion text). `W-S-S1` and `W-S-W4` are the plant room, lined in PVC panel over furring.
-A PVC liner is not gypsum and is not claimed as "an approved interior finish material with
-an in-plane shear resistance equivalent to gypsum board" — nobody has tested it, so the
-penalty is taken. Line up the plant room in gypsum and both lines drop to 7.41'.
+**The ×1.40 is one liner change away.** Table R602.10.3(2) item 6 charges it where interior
+gypsum board is omitted from the inside face of a panel, and it names CS-WSP explicitly
+(R602.10.4.3 exception 3 is the companion text). `W-S-S1` and `W-S-W4` are the plant room, whose
+PVC liner is not gypsum and has no tested in-plane shear. They pass without the penalty because
+the walls now carry gypsum on the studs behind the membrane and the liner. Take that board out
+and the second storey's south and west lines go back to 10.37'.
 
 ### Factors NOT taken, and why
 
@@ -127,8 +132,8 @@ penalty is taken. Line up the plant room in gypsum and both lines drop to 7.41'.
   Whether a panel HAS a horizontal joint is read off each sheathing layer's own
   `sheet_length` against its wall's plates (107 3/8" house, 100" garage) — the same number the
   sheet order bills — and an unstated length is UNKNOWN, not a pass. **At 8-foot sheets
-  FOUR lines fail**, not one: main E1 0.78, main S1 0.77, second S1 0.82 and garage N 0.94
-  (a 96" sheet joints the 100" garage wall too). At 4x9 or 4x10 no panel has a joint and
+  TWO lines fail**: main E1 0.59 and main S1 0.77 (a 96" sheet joints the 100" garage wall too,
+  and its lines still clear). At 4x9 or 4x10 no panel has a joint and
   none of them is close. That is the single most expensive thing anybody could change about
   this wall.
 - **Item 7, ×0.70 for gypsum fastened 4" o.c.** — Method GB only.
@@ -140,9 +145,9 @@ penalty is taken. Line up the plant room in gypsum and both lines drop to 7.41'.
 
 | Line | Wall, plate to plate | Band above | 8' | 9' | 10' |
 |---|---|---|---|---|---|
-| main E1 / N1 / S1 / W1 | 107-3/8" (on the subfloor, #110) | 11-7/8" rim + 3/4" upper subfloor (to 120-3/4") | **0.78** / 1.12 / **0.77** / 1.07 | 1.56 / 2.24 / 1.55 / 2.14 | same |
-| second E1 / N1 / S1 / W1 | 107-3/8" | 11-7/8" attic rim + 3/4" attic subfloor | 1.80 / 1.95 / **0.82** / 1.30 | 3.60 / 3.90 / 1.63 / 2.60 | same |
-| garage N / E / W / S | 100.0" | none (trusses) | **0.94** / 2.81 / 2.53 / 2.39 | 1.87 / 5.61 / 5.07 / 4.78 | same |
+| main E1 / N1 / S1 / W1 | 107-3/8" (on the subfloor, #110) | 11-7/8" rim + 3/4" upper subfloor (to 120-3/4") | **0.59** / 1.11 / **0.77** / 1.07 | 1.17 / 2.22 / 1.53 / 2.13 | same |
+| second E1 / N1 / S1 / W1 | 107-3/8" | 11-7/8" attic rim + 3/4" attic subfloor | 1.81 / 2.12 / 1.13 / 1.81 | 3.62 / 4.24 / 2.26 / 3.62 | same |
+| garage N / E / W / S | 100.0" | none (trusses) | 1.34 / 4.01 / 3.62 / 3.39 | 2.67 / 8.02 / 7.24 / 6.78 | same |
 
 - **Not 4x9 on the house.** A "4x9" is sized for spacing, 107-7/8" actual (Menards 7/16
   OSB), against a 107-3/8" plate height since the walls stand on the subfloor (decision

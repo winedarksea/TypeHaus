@@ -390,7 +390,7 @@ def _site_rows(site) -> list[str]:
     elevation = getattr(site, "elevation", None)
     if elevation is not None:
         with suppress(AttributeError):
-            rows.append(f"ELEV  {elevation.meters:,.1f} m")
+            rows.append(f"ELEV  {elevation.feet:,.1f} FT")
     return rows
 
 
