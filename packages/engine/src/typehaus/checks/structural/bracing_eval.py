@@ -80,6 +80,10 @@ class LineEvaluation:
     not_taken: tuple[str, ...]
     panels: tuple[PanelGrade, ...]
     gaps: tuple[str, ...]
+    #: The storeys that count as stories in this line's stack, low to high.
+    stories: tuple[str, ...] = ()
+    #: How item 8 was read: "" not reached, "method", "no sheathing", "blocked", "unblocked".
+    blocking: str = ""
 
     @property
     def required_ft(self) -> float | None:
@@ -200,6 +204,7 @@ def evaluate_line(model, line: BracedWallLine, lines: list[BracedWallLine],
     base = None
     factors: list[TableRead] = []
     not_taken: list[str] = []
+    blocking = ""
     if not gaps:
         assert basis is not None and row is not None and spacing is not None
         base = required_bracing_length_ft(row, spacing, basis.speed_mph, method)
@@ -207,13 +212,14 @@ def evaluate_line(model, line: BracedWallLine, lines: list[BracedWallLine],
             gaps.append(f"Table R602.10.3(1) publishes no cell for {method} at "
                         f"{basis.speed_mph:.0f} mph and {spacing:.1f} ft spacing")
         else:
-            factors = _factors(model, line, mine, basis, row, eave or 0.0, wall_height_in,
-                               count, method, not_taken, gaps)
+            factors, blocking = _factors(model, line, mine, basis, row, eave or 0.0,
+                                         wall_height_in, count, method, not_taken, gaps)
     not_taken.extend(_attic_notes(model, line.storey))
     graded = tuple(_grade_panel(p, wall_height_in) for p in mine)
     return LineEvaluation(line=line, story_location=row or "", base=base,
                           factors=tuple(factors), not_taken=tuple(not_taken),
-                          panels=graded, gaps=tuple(gaps))
+                          panels=graded, gaps=tuple(gaps),
+                          stories=tuple(_stack_for(model, line.storey)), blocking=blocking)
 
 
 def _attic_notes(model, storey: str) -> list[str]:
@@ -229,7 +235,7 @@ def _attic_notes(model, storey: str) -> list[str]:
 
 
 def _factors(model, line, panels, basis, row, eave_ft, wall_height_in, count, method,
-             not_taken: list[str], gaps: list[str]) -> list[TableRead]:
+             not_taken: list[str], gaps: list[str]) -> tuple[list[TableRead], str]:
     factors: list[TableRead] = []
     stories = len(_stack_for(model, line.storey))
     for read, what in (
@@ -248,12 +254,13 @@ def _factors(model, line, panels, basis, row, eave_ft, wall_height_in, count, me
             factors.append(TableRead(GYPSUM_OMITTED_FACTOR, (
                 f"Table R602.10.3(2) item 6, interior gypsum board omitted from the inside "
                 f"face of {', '.join(bare)}: x{GYPSUM_OMITTED_FACTOR:.2f}"),
-                ("No gypsum inside",), 6))
+                ("No gypsum inside",), 6, tuple(bare)))
         else:
             not_taken.append("item 6 (x1.40, gypsum omitted) is NOT taken: every panel on "
                              "this line carries gypsum board on its inside face")
+    blocking = "method"
     if method in NO_BLOCKING_METHODS:
-        _blocking(model, line, factors, not_taken, gaps)
+        blocking = _blocking(model, line, factors, not_taken, gaps)
     if method in HOLD_DOWN_FACTOR_METHODS:
         not_taken.append(f"item 5 (x{HOLD_DOWN_FACTOR:.2f}, an additional 800-lb hold-down "
                          f"at each panel end) is NOT taken: it is a top-story credit and "
@@ -262,18 +269,18 @@ def _factors(model, line, panels, basis, row, eave_ft, wall_height_in, count, me
         not_taken.append(f"item 5 (x{HOLD_DOWN_FACTOR:.2f}, an additional 800-lb hold-down "
                          f"at each panel end) does not reach method {method}: it is "
                          f"published for the intermittent methods only")
-    return factors
+    return factors, blocking
 
 
 def _blocking(model, line, factors: list[TableRead], not_taken: list[str],
-              gaps: list[str]) -> None:
+              gaps: list[str]) -> str:
     """Item 8: is every horizontal sheathing joint inside a panel on blocking?
 
     Read off the sheet layout (decision #146): a joint is unblocked where it is bare inside
     the wall's plate-to-plate height; a joint on the plates, or in a band strip below or
     above them, is outside the panel or already blocked.
     """
-    unstated, jointed, whole = [], [], []
+    unstated, jointed, whole, joints = [], [], [], set()
     layouts = {}
     for lay in model.sheet_layouts:
         for tag in lay.wall_tags:
@@ -291,6 +298,7 @@ def _blocking(model, line, factors: list[TableRead], not_taken: list[str],
                     or lay.layer_name.startswith(f"{name}-tee-")
                     for b in lay.horizontal_breaks if not b.backed and lo < b.at < hi
                     and lay.wall_at((b.lo + b.hi) / 2.0) == wall.tag]
+            joints |= {round((b.at - lo) / M_PER_IN, 1) for b in bare}
             if bare:
                 jointed.append(f"{wall.tag} ({sheet_label(length)}, unblocked joint at "
                                f"{bare[0].at / M_PER_IN:.1f} in)")
@@ -300,18 +308,21 @@ def _blocking(model, line, factors: list[TableRead], not_taken: list[str],
         gaps.append(f"Table R602.10.3(2) item 8 cannot be read: the sheathing on "
                     f"{', '.join(unstated)} states no sheet_length, so whether a panel has "
                     f"a horizontal joint to block is unknown")
-    elif jointed:
+        return ""
+    if jointed:
         factors.append(TableRead(NO_BLOCKING_FACTOR, (
             f"Table R602.10.3(2) item 8, horizontal blocking omitted at the sheathing joint "
             f"on {', '.join(jointed)} (R602.10.4.4 exception 1): x{NO_BLOCKING_FACTOR:.2f}"),
-            ("Joints not blocked",), 8))
-    elif whole:
+            ("Joints not blocked",), 8, tuple(sorted(joints))))
+        return "unblocked"
+    if whole:
         not_taken.append(f"item 8 (x{NO_BLOCKING_FACTOR:.2f}, horizontal blocking omitted) is "
                          f"NOT taken: the sheet layout puts no unblocked horizontal joint "
                          f"inside a panel ({', '.join(sorted(set(whole)))})")
-    else:
-        not_taken.append(f"item 8 (x{NO_BLOCKING_FACTOR:.2f}) is NOT taken: no wall on this "
-                         f"line carries a sheathing layer")
+        return "blocked"
+    not_taken.append(f"item 8 (x{NO_BLOCKING_FACTOR:.2f}) is NOT taken: no wall on this "
+                     f"line carries a sheathing layer")
+    return "no sheathing"
 
 
 def _panels_without_gypsum(model, line, panels) -> list[str]:

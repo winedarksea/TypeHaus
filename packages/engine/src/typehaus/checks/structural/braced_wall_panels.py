@@ -79,6 +79,7 @@ class EndCondition:
     end: str            #: "start" or "end" of the line
     condition: int | None
     detail: str
+    device: str = ""    #: the hold-down conditions 2 and 5 rest on
 
 
 @check(Tier.STRUCTURAL, _ID)
@@ -100,7 +101,7 @@ def braced_wall_panel_rules(ctx: CheckContext) -> list[Finding]:
             if line.kind != KIND_BRACED or not mine:
                 continue
             graded += len(mine)
-            findings += _line_findings(ctx, storey, line, lines, mine, panels)
+            findings += line_findings(ctx.model, storey, line, lines, mine, panels)
     if not graded and not findings:
         return [not_applicable(
             _ID, "no braced wall panel is authored in this plan, so there is no panel to "
@@ -114,9 +115,10 @@ def braced_wall_panel_rules(ctx: CheckContext) -> list[Finding]:
     return findings
 
 
-def _line_findings(ctx, storey, line, lines, mine, panels) -> list[Finding]:
+def line_findings(model, storey, line, lines, mine, panels) -> list[Finding]:
+    """Every per-panel rule one line fails; S-103's result column reads it too."""
     out: list[Finding] = []
-    evaluation = evaluate_line(ctx.model, line, lines, panels)
+    evaluation = evaluate_line(model, line, lines, panels)
     for grade in evaluation.panels:
         if grade.minimum is not None and grade.contributes_in <= 0.0:
             out.append(failed(
@@ -132,8 +134,8 @@ def _line_findings(ctx, storey, line, lines, mine, panels) -> list[Finding]:
                 grade.panel.tags + grade.panel.contains_opening, code="IRC R602.10.2",
                 fix="split the panel at the opening"))
     out += _location_findings(storey, line, mine)
-    out += _support_findings(ctx, storey, line, mine)
-    for end in end_conditions(ctx.model, storey, line, lines, panels):
+    out += _support_findings(model, storey, line, mine)
+    for end in end_conditions(model, storey, line, lines, panels):
         if end.condition is None:
             out.append(failed(
                 _ID, f"{storey}: the {end.end} of {line.tag} meets none of Figure "
@@ -176,17 +178,17 @@ def _location_findings(storey, line, mine) -> list[Finding]:
     return out
 
 
-def _support_findings(ctx, storey, line, mine) -> list[Finding]:
+def _support_findings(model, storey, line, mine) -> list[Finding]:
     """R602.10.9 — what stands under the panel on the storey below."""
-    here = ctx.model.plan.storey(storey)
+    here = model.plan.storey(storey)
     if here is None:
         return []
-    below = [s.tag for s in ctx.model.plan.storeys
+    below = [s.tag for s in model.plan.storeys
              if s.building == here.building and s.elevation.meters < here.elevation.meters]
     if not below:
         return []   # the lowest storey of its building bears on its own foundation
     supports = []
-    for wall in ctx.model.walls:
+    for wall in model.walls:
         if wall.storey not in below:
             continue
         (ax, ay), (bx, by) = wall.axis
@@ -252,7 +254,8 @@ def end_conditions(model, storey, line, lines, panels) -> list[EndCondition]:
         if device[0]:
             condition = 2 if at_end else 5
             out.append(EndCondition(line.tag, where, condition, (
-                f"end condition {condition}: {END_CONDITIONS[condition]} ({device[1]})")))
+                f"end condition {condition}: {END_CONDITIONS[condition]} ({device[1]})"),
+                panel.hold_down_refs[0]))
             continue
         out.append(EndCondition(line.tag, where, None, (
             f"the nearest panel {'/'.join(panel.tags)} begins "
