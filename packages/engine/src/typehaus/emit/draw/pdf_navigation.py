@@ -25,7 +25,7 @@ DISCIPLINES = {"G": "General", "C": "Site", "S": "Structural", "A": "Architectur
 
 
 def discipline(number: str) -> str:
-    letter = number.partition("-")[0]
+    letter = number.partition("-")[0].partition(".")[0]
     return DISCIPLINES.get(letter, letter)
 
 

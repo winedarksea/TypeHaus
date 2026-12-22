@@ -6,10 +6,14 @@ By view id, never by sheet number: a house moves its views between sheets.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typehaus.resolve.model import ResolvedModel
 
 #: Selects the details a house authored itself: ``detail.<tag>``, against the engine's own
-#: ``detail.<kind>:<key>``.
+#: ``detail.<kind>:<key>``. Read only for a detail whose ``Slice.trades`` names nobody.
 AUTHORED_DETAILS = "detail.<authored>"
 
 #: What every packet opens with.
@@ -171,11 +175,24 @@ def selects(selector: str, view_id: str) -> bool:
     return view_id == selector
 
 
-def views_for(trades: Iterable[str], view_ids: Iterable[str]) -> tuple[str, ...]:
-    """The ``view_ids`` any of ``trades`` works from, in the order given."""
+def detail_trades(model: ResolvedModel) -> dict[str, tuple[str, ...]]:
+    """View id -> ``Slice.trades``, for the authored details that name theirs."""
+    found = {f"detail.{s.tag}": s.trades for s in model.plan.elements_of_kind("Slice")
+             if s.trades}
+    if unknown := {t for trades in found.values() for t in trades} - set(TRADE_VIEWS):
+        raise ValueError(f"Slice.trades names no trade: {', '.join(sorted(unknown))}")
+    return found
+
+
+def views_for(trades: Iterable[str], view_ids: Iterable[str],
+              named: Mapping[str, tuple[str, ...]]) -> tuple[str, ...]:
+    """The ``view_ids`` any of ``trades`` works from, in the order given; ``named`` is
+    :func:`detail_trades`."""
+    trades = tuple(trades)
     selectors = [selector for trade in trades for selector in TRADE_VIEWS.get(trade, ())]
     return tuple(view_id for view_id in view_ids
-                 if any(selects(selector, view_id) for selector in selectors))
+                 if (any(t in named[view_id] for t in trades) if view_id in named else
+                     any(selects(selector, view_id) for selector in selectors)))
 
 
 def item_trades(check_ids: Iterable[str]) -> frozenset[str] | None:

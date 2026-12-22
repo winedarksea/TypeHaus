@@ -125,10 +125,12 @@ _JOINTS = [
 # the base bond break on the beam west of it.
 _SLICES = [
     Slice(uid="H1459MWCKF", tag="SL-D-VENEER-HEAD", kind=SliceKind.DETAIL,
+          trades=("masonry", "openings"),
           title="Veneer lintel and head flashing at the door reveal",
           cut_origin=pt(ft(21, 4), ft(0)), cut_direction="y",
           crop=(pt(inch(-15), inch(-30)), pt(inch(6), inch(-10)))),
     Slice(uid="XQWZ2CJ90N", tag="SL-D-VENEER-BASE", kind=SliceKind.DETAIL,
+          trades=("concrete", "masonry"),
           title="Veneer base bond break and flashing on the court beam",
           cut_origin=pt(ft(12, 6), ft(0)), cut_direction="y",
           crop=(pt(inch(-18), inch(-112)), pt(inch(6), inch(-94)))),

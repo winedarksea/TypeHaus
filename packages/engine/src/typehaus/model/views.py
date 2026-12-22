@@ -54,6 +54,7 @@ class Slice(Element):
     # its auto-scaffold (→ 11b transition details)
     notes_key: str | None = None  # prints this condition's sheet notes without claiming it
     dimensions: tuple[SliceDimension, ...] = ()  # authored strings (detail sheets only)
+    trades: tuple[str, ...] = ()  # trades that build an authored DETAIL
 
 
 class Continuity(HausModel):

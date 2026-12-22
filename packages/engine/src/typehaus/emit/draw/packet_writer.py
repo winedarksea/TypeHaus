@@ -33,7 +33,7 @@ from typehaus.emit.draw.sheet_spec import SheetSpec
 from typehaus.emit.draw.sheet_writer import recorded_scales, set_paper, set_seal_block
 from typehaus.emit.draw.title_block import seal_block_for
 from typehaus.emit.trades import TRADE_LABELS
-from typehaus.takeoff.trade_sheets import EVERY_PACKET, item_trades
+from typehaus.takeoff.trade_sheets import EVERY_PACKET, detail_trades, item_trades
 
 if TYPE_CHECKING:
     from typehaus.checks.permit import PermitChecklist
@@ -69,7 +69,9 @@ def write_packets(model: ResolvedModel, index: Sequence[SheetSpec], crews: Seque
                   profile: Any, checklist: PermitChecklist, paper: tuple[float, float],
                   house_dir: Path) -> list[Written]:
     """One PDF per crew. The caller has set the issue status; ``index`` is the full set's."""
-    chosen = {crew.key: packet_sheets(index, crew.trades, crew_levels(model, crew, packages))
+    named = detail_trades(model)
+    chosen = {crew.key: packet_sheets(index, crew.trades, crew_levels(model, crew, packages),
+                                      named)
               for crew in crews}
     wanted = {sheet.number for sheets in chosen.values() for sheet in sheets}
     composed = composed_paper(paper)

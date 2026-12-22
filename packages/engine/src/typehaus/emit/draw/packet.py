@@ -45,10 +45,11 @@ def crew_levels(model: ResolvedModel, crew: Crew,
 
 
 def packet_sheets(index: Sequence[SheetSpec], trades: Iterable[str],
-                  levels: Collection[str]) -> list[SheetSpec]:
+                  levels: Collection[str],
+                  named: Mapping[str, tuple[str, ...]]) -> list[SheetSpec]:
     """The sheets of ``index`` a crew of ``trades`` gets, whole and in the set's order."""
     ids = list(dict.fromkeys(view.id for sheet in index for view in sheet.views))
-    chosen = {*EVERY_PACKET, *views_for(trades, ids),
+    chosen = {*EVERY_PACKET, *views_for(trades, ids, named),
               *(view_id for view_id in ids for level in levels
                 if view_id == f"plan.{level}" or view_id.startswith(f"plan.{level}."))}
     return [sheet for sheet in index if any(view.id in chosen for view in sheet.views)]

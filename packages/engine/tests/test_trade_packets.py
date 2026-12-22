@@ -17,8 +17,10 @@ from typehaus.takeoff.trade_sheets import (
     EVERY_PACKET,
     OPEN_ITEM_TRADES,
     TRADE_VIEWS,
+    detail_trades,
     item_trades,
     selects,
+    views_for,
 )
 
 
@@ -43,7 +45,7 @@ def test_every_permit_item_finds_its_trades():
 
 def test_the_plumber_gets_the_plumbing_sheets_and_no_bracing(catlin_sheet_index):
     index = catlin_sheet_index()
-    got = packet_sheets(index, ("plumbing",), ("main",))
+    got = packet_sheets(index, ("plumbing",), ("main",), {})
     views = {view.id for sheet in got for view in sheet.views}
     assert {*EVERY_PACKET, "plan.main", "foundation.plan", "schedule.plumbing"} <= views
     assert {v for sheet in index for view in sheet.views
@@ -55,6 +57,14 @@ def test_the_plumber_gets_the_plumbing_sheets_and_no_bracing(catlin_sheet_index)
 
     left = cited_elsewhere(got, index, {"A-102": {"S-100", "A-601"}, "A-601": {"S-601"}})
     assert [(c.number, c.cited_on) for c in left] == [("A-601", ("A-102",))]
+
+
+def test_a_detail_goes_to_the_trades_it_names(catlin_model_ro):
+    named = detail_trades(catlin_model_ro)
+    shower = "detail.SL-D-SHOWER"
+    assert views_for(("tile",), [shower], named) == (shower,)
+    assert views_for(("roofing",), [shower], named) == ()
+    assert views_for(("roofing",), ["detail.UNNAMED"], named) == ("detail.UNNAMED",)
 
 
 def test_a_reference_is_read_off_the_lettering():
