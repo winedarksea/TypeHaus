@@ -97,6 +97,7 @@ __all__ = [
     "SheetSpec",
     "resolve_set_name",
     "build_sheet_index",
+    "draw_sheet",
     "write_compare_sheet",
     "write_permit_set",
     "write_plan_dxfs",
@@ -307,18 +308,23 @@ def write_permit_set(model: ResolvedModel, output: Path,
     with (PdfPages(target) as pdf, set_paper(composed), set_seal_block(seal),
           set_review_stamp(review_stamp_for(preferences)), recorded_scales() as scales):
         for sheet in sheets:
-            if sheet.page is not None:
-                sheet.page(pdf, model, sheet.number, sheet.title)
-            elif sheet.scene is not None:
-                fig = compose_sheet(sheet.scene(model), sheet, model, size=sheet.size)
-                pdf.savefig(fig)
-                _close(fig)
+            draw_sheet(pdf, sheet, model)
     if composed != paper:
         reduce_pdf(target.getvalue(), paper, output)
     else:
         output.write_bytes(target.getvalue())
     return output, {"index": [index_entry(sheet, scales) for sheet in sheets],
                     "left_out": left_out(sheets, preferences)}
+
+
+def draw_sheet(pdf, sheet: SheetSpec, model: ResolvedModel) -> None:
+    """One page of ``pdf``, under whatever paper, seal and issue the caller has set."""
+    if sheet.page is not None:
+        sheet.page(pdf, model, sheet.number, sheet.title)
+    elif sheet.scene is not None:
+        fig = compose_sheet(sheet.scene(model), sheet, model, size=sheet.size)
+        pdf.savefig(fig)
+        _close(fig)
 
 
 def write_plan_dxfs(model: ResolvedModel, output_dir: Path) -> list[Path]:

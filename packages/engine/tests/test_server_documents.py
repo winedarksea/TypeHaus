@@ -128,3 +128,19 @@ def test_render_download_is_an_attachment_and_allow_listed(client, catlin_house)
     assert client.get("/renders/notes.txt").status_code == 404
     assert client.get("/renders/..%2Fpermit_set.json").status_code == 404
 pytestmark = pytest.mark.slow
+
+
+def test_packets_are_served_by_their_manifest(client, catlin_house):
+    folder = catlin_house / "out" / "packets"
+    if folder.exists():
+        shutil.rmtree(folder)
+    assert client.get("/packets").json() == {"packets": []}
+    folder.mkdir(parents=True)
+    rows = [{"pdf": name, "crew": "envelope", "title": "Roofing", "sheets": []}
+            for name in ("envelope.pdf", "gone.pdf", "../permit_set.pdf")]
+    (folder / "manifest.json").write_text(json.dumps({"packets": rows}), encoding="utf-8")
+    for name in ("envelope.pdf", "stray.pdf"):
+        (folder / name).write_bytes(b"%PDF-1.4\n")
+    assert [p["pdf"] for p in client.get("/packets").json()["packets"]] == ["envelope.pdf"]
+    assert client.get("/packets/envelope.pdf").content.startswith(b"%PDF")
+    assert client.get("/packets/stray.pdf").status_code == 404

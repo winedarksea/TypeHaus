@@ -165,6 +165,10 @@ def print_sheets(
         help="also write one PDF per sheet, named by number and title, for a city that "
              "takes the sheets as separate files. Reports any name that moved since the "
              "last export"),
+    packet: str | None = typer.Option(
+        None, "--packet",
+        help="instead of the set, one crew's sheets from the full set behind a front page, "
+             "in out/packets/: a crew key from tasks.toml, a trade no crew holds, or 'all'"),
 ) -> None:
     """Compose the permit-set PDF, plan DXFs, and optional architect handoff (M3).
 
@@ -188,7 +192,14 @@ def print_sheets(
     if split and fmt == "dxf":
         raise typer.BadParameter("--split divides the PDF set; use --fmt pdf or both",
                                  param_hint="--split")
+    if packet is not None and (split or handoff or fmt == "dxf"):
+        raise typer.BadParameter("a packet is one PDF; leave out --split, --handoff and "
+                                 "--fmt dxf", param_hint="--packet")
     d = _resolve_house(house)
+    if packet is not None:
+        from typehaus.cli.packets import check_packet_name
+
+        check_packet_name(packet, d)
     try:
         size = resolve_paper(paper)
     except ValueError as exc:
@@ -238,6 +249,14 @@ def print_sheets(
     model, _ = resolve(result.plan)
     out = d / "out"
     issue = issue_status(preferences, size, sealed=sealed)
+    if packet is not None:
+        from typehaus.cli.packets import write_packet_set
+
+        with _layout_errors():
+            write_packet_set(packet, d, model, preferences, jurisdiction, report, checklist,
+                             size=size, paper=paper, issue=issue, sealed=sealed,
+                             content_hash=result.content_hash)
+        return
     if fmt in ("dxf", "both"):
         for path in write_plan_dxfs(model, out / "sheets"):
             console.print(f"wrote {path}")

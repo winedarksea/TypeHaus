@@ -20,7 +20,8 @@ from pathlib import Path
 
 #: NCS discipline letters, as the cover's index and the PDF outline group them.
 DISCIPLINES = {"G": "General", "C": "Site", "S": "Structural", "A": "Architectural",
-               "P": "Plumbing", "M": "Mechanical", "E": "Electrical"}
+               "P": "Plumbing", "M": "Mechanical", "E": "Electrical",
+               "PKT": "Trade packet"}
 
 
 def discipline(number: str) -> str:

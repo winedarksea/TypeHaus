@@ -42,7 +42,7 @@ happens in the builder), so two runs over one model produce identical bytes and 
    Trusses stay `ea`, one line per made length.
    `--priced` appends `unit low/high` and `total low/high`.
 4. **Appendix A** — element tags per line (omitted for recipes that say `tags_appendix=False`).
-5. **Appendix B** — the drawing sheets the recipe points at, filtered against
+5. **Appendix B** — the drawing sheets `takeoff/trade_sheets.py` gives the trade, filtered against
    `emit/draw/sheets.build_sheet_index` so a sheet the house does not draw is not cited.
 6. **Appendix C** — owner allowances filed under this trade, listed without dollars unless
    `--priced`. Present only when the house has a `prices.toml` (allowances live there).

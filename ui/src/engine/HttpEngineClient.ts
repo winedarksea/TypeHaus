@@ -31,6 +31,7 @@ import {
   type VisitOp,
   RevisionConflict,
   type SheetManifest,
+  type TradePacket,
   type UnderlayCalibration,
   type AddStoreyRequest,
   type AddStoreyResult,
@@ -238,6 +239,14 @@ export class HttpEngineClient implements EngineClient {
     const body = (await res.json()) as { renders: RenderImage[] };
     return body.renders.map((r) => ({ ...r, files: r.files.map((f) => (
       { ...f, href: this.url(`/renders/${encodeURIComponent(f.name)}`) })) }));
+  }
+
+  async getPackets(): Promise<TradePacket[]> {
+    const res = await fetch(this.url("/packets"));
+    if (!res.ok) throw new EngineError(await readError(res), res.status);
+    const body = (await res.json()) as { packets: TradePacket[] };
+    return body.packets.map((p) => (
+      { ...p, href: this.url(`/packets/${encodeURIComponent(p.pdf)}`) }));
   }
 
   async getNotes(): Promise<NoteEntry[]> {
