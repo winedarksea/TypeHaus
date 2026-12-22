@@ -1,35 +1,29 @@
-"""Opening marks and an R.O. height key on an exterior elevation (O4-010, O3-011).
+"""Opening marks on an exterior elevation, and the rough-opening heights they stand at.
 
-The mark is the plan's (``plan_marks.opening_type_marks``), in the same circle (window) or
-hexagon (door), so a bubble on A-201 reads the same A-601/A-602 row as its twin on A-101.
-A mark keys (type, RO, frame), not height, so the heights go on the sheet: a key under the
-drawing, one row per storey and (sill, head), in the schedules' own "RO sill" terms.
+The mark is the plan's (``plan_marks.opening_type_marks``) in the plan's outline, so W4 here is
+the W4 on A-102 and in the window schedule. A mark keys type and size, not height, so the
+sheet carries a table of heights: one row a floor and (sill, head).
 
-A leadered datum per head and sill was tried first: eleven of them on the south facade
-cascaded off the bottom of a left-hand column, and the column pushed all four sheets down a
-scale rung (A-204 has no slack). The key fits in the white space every elevation already has.
-
-A bubble goes on a door's leaf, under a sill, beside a jamb or over a head: whichever lands
-least on the openings, guards and trim the projection drew, the earlier spot winning a near
-tie (a mark over a head reads as the window above's). :func:`annotate.dodge` then settles
-any two left touching. A cladding line may run behind a bubble; a guard's pickets may not.
+A mark goes on a door's leaf, under a sill, beside a jamb or over a head, whichever covers
+least of the openings, guards and trim; :func:`annotate.dodge` settles any two left touching.
 """
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
-from shapely.geometry import Point, box
+from shapely.geometry import box
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.annotate import LabelSpec, PlacedLabel, dodge
 from typehaus.emit.draw.elevation_openings import _panel_for, _visible_by_uid
 from typehaus.emit.draw.elevation_project import ElevationView, VisiblePiece
-from typehaus.emit.draw.lineweights import REFERENCE
+from typehaus.emit.draw.floor_sheet.canvas import pill
+from typehaus.emit.draw.lineweights import LIGHT
 from typehaus.emit.draw.plan_marks import MARK_LAYER, opening_type_marks
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
-from typehaus.emit.draw.typography import CHAR_ASPECT, feet_inches_8th, model_in_per_pt
+from typehaus.emit.draw.typography import CHAR_ASPECT, TAG_PT, feet_inches_8th, model_in_per_pt
+from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import overlay
 from typehaus.resolve.model import ResolvedModel
@@ -38,11 +32,10 @@ from typehaus.resolve.model import ResolvedModel
 #: the bubble would name a window a reader cannot find.
 _MIN_VISIBLE = 0.3
 
-#: Air between a bubble and its opening's trim, paper inches.
+#: Air between a mark and its opening's trim, paper inches.
 _TAG_GAP_PAPER_IN = 0.03
 
-_SEGMENTS = 16
-_KEY_LAYER = "A-ANNO-TEXT"
+MARK_H_IN = 0.20   #: a mark's outline, as tall as on the plans
 
 
 @dataclass(frozen=True)
@@ -118,15 +111,15 @@ def opening_marks(model: ResolvedModel, pieces: list[VisiblePiece],
 
 
 def emit_opening_tags(b: SceneBuilder, marks: OpeningMarks, scale: float,
-                      height_pt: float, grade_z: float) -> None:
-    """A bubbled mark on each opening, in the first clear spot, dodged."""
+                      grade_z: float) -> list[BaseGeometry]:
+    """A mark on each opening, in the first clear spot, dodged; returns the paper they take."""
     targets = marks.targets
     if not targets:
-        return
+        return []
     per_pt = model_in_per_pt(scale)
-    longest = max(3, *(len(t.mark) for t in targets))
-    radius = (longest * CHAR_ASPECT * height_pt / 2.0 + 0.25 * height_pt) * per_pt
-    gap = _TAG_GAP_PAPER_IN * 12.0 / scale
+    per = 12.0 / scale
+    height = MARK_H_IN * per
+    gap = _TAG_GAP_PAPER_IN * per
     rects = [tuple(v / M_PER_IN for v in t.bounds) for t in targets]
     taken = [box(*rect) for rect in rects]
     if marks.rails is not None and not marks.rails.is_empty:
@@ -136,86 +129,71 @@ def emit_opening_tags(b: SceneBuilder, marks: OpeningMarks, scale: float,
     ground = grade_z / M_PER_IN
     labels: list[PlacedLabel] = []
     for index, (target, (u0, z0, u1, z1)) in enumerate(zip(targets, rects, strict=True)):
+        width = _mark_width(target.mark, per_pt, per)
+        w, h = width / 2.0, height / 2.0
         uc, zc = (u0 + u1) / 2.0, (z0 + z1) / 2.0
         # Under the sill, then beside a jamb, and over the head last: a mark over a head
         # stacks under the sill of the window above and reads as that window's.
-        spots = [(uc, z0 - gap - radius), (u1 + gap + radius, zc),
-                 (u0 - gap - radius, zc), (uc, z1 + gap + radius)]
-        if target.is_door and u1 - u0 > 2.5 * radius:
+        spots = []
+        for side in range(4):
+            for off in (gap, gap + 0.08 * per, gap + 0.18 * per):   # past a wide casing
+                spots.append((side, [(uc, z0 - off - h), (u1 + off + w, zc), (u0 - off - w, zc),
+                                     (uc, z1 + off + h)][side]))
+        if target.is_door and u1 - u0 > 1.25 * width:
             # A door's mark goes on its leaf, above the hardware: nothing else is there.
-            spots.insert(0, (uc, z0 + 0.7 * (z1 - z0)))
-        spots = [spot for spot in spots if spot[1] - radius > ground] or spots[-1:]
+            spots.insert(0, (-1, (uc, z0 + 0.7 * (z1 - z0))))
+        spots = [spot for spot in spots if spot[1][1] - h > ground] or spots[-1:]
         others = [shape for i, shape in enumerate(taken) if i != index]
         # The least covered spot, an opening, guard or placed mark weighing ten times a
-        # trim, and each step down the preference a tenth of a bubble.
-        step = 0.1 * math.pi * radius * radius
-        at = min(spots, key=lambda spot: (10.0 * _covered(spot, radius, others)
-                                          + _covered(spot, radius, soft)
-                                          + step * spots.index(spot)))
-        taken.append(Point(at).buffer(radius))
+        # trim, and each step down the preference a tenth of a mark.
+        step = 0.1 * width * height
+
+        def cost(spot, w=w, h=h, others=others) -> float:
+            mark = box(spot[0] - w, spot[1] - h, spot[0] + w, spot[1] + h)
+            return 10.0 * _covered(mark, others) + _covered(mark, soft)
+
+        at = min(spots, key=lambda spot: cost(spot[1]) + step * spot[0])[1]
+        bounds = (at[0] - w, at[1] - h, at[0] + w, at[1] + h)
+        taken.append(box(*bounds))
         labels.append(PlacedLabel(
             spec=LabelSpec(text=target.mark, target=(uc, z0), key=target.tag), at=at,
-            align="center", height_pt=height_pt,
-            box=(at[0] - radius, at[1] - radius, at[0] + radius, at[1] + radius)))
-    for target, placed in zip(targets, dodge(labels, scale=scale),
-                              strict=True):
+            align="center", height_pt=TAG_PT, box=bounds))
+    out: list[BaseGeometry] = []
+    for target, placed in zip(targets, dodge(labels, scale=scale), strict=True):
+        width = _mark_width(target.mark, per_pt, per)
         ux, uz = placed.at
-        sides, phase = (6, math.pi / 2) if target.is_door else (_SEGMENTS, 0.0)
-        ring = tuple((ux + radius * math.cos(phase + 2 * math.pi * i / sides),
-                      uz + radius * math.sin(phase + 2 * math.pi * i / sides))
-                     for i in range(sides))
-        b.add(Polyline(points=ring, layer=MARK_LAYER, closed=True, lineweight=REFERENCE,
-                       uid=target.uid, tag=target.tag))
-        b.add(Text(anchor=(ux, uz), content=target.mark, height=height_pt * per_pt,
-                   height_pt=height_pt, layer=MARK_LAYER, align="center"))
+        b.add(Polyline(points=tuple(pill(placed.at, width, height, target.is_door)),
+                       layer=MARK_LAYER, closed=True, lineweight=LIGHT, uid=target.uid,
+                       tag=target.tag))
+        b.add(Text(anchor=placed.at, content=target.mark, height=TAG_PT * per_pt,
+                   height_pt=TAG_PT, layer=MARK_LAYER, align="center"))
+        out.append(box(ux - width / 2.0, uz - height / 2.0, ux + width / 2.0, uz + height / 2.0))
+    return out
 
 
-def height_key_rows(targets: tuple[OpeningTarget, ...]) -> list[tuple[str, ...]]:
-    """``(storey, its datum EL., marks, RO sill, RO head)``, top storey first, one row per
-    distinct pair. The datum ties a row to the level ladder (the garage's is its own); the
-    sill is printed with the schedules' formatter so it reads as it does on A-601/A-602."""
-    from typehaus.emit.draw.schedules.openings import _fi
+def _mark_width(mark: str, per_pt: float, per: float) -> float:
+    return max(len(mark) * CHAR_ASPECT * TAG_PT * per_pt + 0.12 * per, 0.28 * per)
 
-    groups: dict[tuple[str, str, str], tuple[float, float, list[str]]] = {}
+
+def height_rows(targets: tuple[OpeningTarget, ...]) -> list[tuple[str, ...]]:
+    """``(floor and its level, marks, sill, head)``, top floor first, one row per distinct
+    pair, printed with the schedules' formatter so it reads as it does on A-601/A-602."""
+    from typehaus.emit.draw.schedules.openings import _fi, mark_key
+
+    groups: dict[tuple[str, str, str], tuple[float, set[str]]] = {}
     for target in targets:
         key = (target.storey, _fi(target.sill_m), _fi(target.head_m))
-        datum, u, found = groups.get(key, (target.datum_m, target.u0, []))
-        if target.mark not in found:
-            found.append(target.mark)
-        groups[key] = (datum, min(u, target.u0), found)
-    ordered = sorted(groups.items(), key=lambda item: (-item[1][0], item[1][1]))
-    return [(storey.upper(), feet_inches_8th(datum / M_PER_IN, 16), " ".join(found), sill,
-             head) for (storey, sill, head), (datum, _u, found) in ordered]
+        groups.setdefault(key, (target.datum_m, set()))[1].add(target.mark)
+    ordered = sorted(groups.items(), key=lambda item: (
+        -item[1][0], item[0][0], min(map(mark_key, item[1][1]))))
+    return [(f"{storey_name(storey)}, {feet_inches_8th(datum / M_PER_IN, 16)}",
+             ", ".join(sorted(found, key=mark_key)), sill, head)
+            for (storey, sill, head), (datum, found) in ordered]
 
 
-def emit_height_key(b: SceneBuilder, targets: tuple[OpeningTarget, ...], left_u: float,
-                    top_z: float, scale: float, height_pt: float) -> None:
-    """The R.O. height key, a small table hung from ``top_z`` (metres) at ``left_u``."""
-    rows = height_key_rows(targets)
-    if not rows:
-        return
-    per_pt = model_in_per_pt(scale)
-    header = ("STOREY", "DATUM EL.", "MARK", "RO SILL", "RO HEAD")
-    widths = [max(len(row[i]) for row in (header, *rows)) for i in range(len(header))]
-    char = CHAR_ASPECT * height_pt * per_pt
-    step = 1.6 * height_pt * per_pt
-    columns = [left_u / M_PER_IN]
-    for width in widths[:-1]:
-        columns.append(columns[-1] + (width + 2) * char)
-    z = top_z / M_PER_IN - step
-    b.add(Text(anchor=(columns[0], z), content="OPENING R.O. HEIGHTS ABOVE STOREY DATUM",
-               height=height_pt * per_pt, height_pt=height_pt, layer=_KEY_LAYER))
-    for row in (header, *rows):
-        z -= step
-        for u, cell in zip(columns, row, strict=True):
-            b.add(Text(anchor=(u, z), content=cell, height=height_pt * per_pt,
-                       height_pt=height_pt, layer=_KEY_LAYER))
-
-
-def _covered(at: tuple[float, float], radius: float, shapes: list[BaseGeometry]) -> float:
-    """How much of a bubble at ``at`` lands on ``shapes``, model square inches."""
-    bubble = Point(at).buffer(radius)
-    return sum(shape.intersection(bubble).area for shape in shapes)
+def _covered(mark: BaseGeometry, shapes: list[BaseGeometry]) -> float:
+    """How much of ``mark`` lands on ``shapes``, model square inches."""
+    return sum(shape.intersection(mark).area for shape in shapes)
 
 
 def _inches(geometry: BaseGeometry) -> BaseGeometry:

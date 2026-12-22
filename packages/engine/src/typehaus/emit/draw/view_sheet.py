@@ -19,7 +19,8 @@ from typehaus.emit.draw.paper import NTS_LABEL
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.scene_bounds import _scene_bounds
-from typehaus.emit.draw.schedules.paged_tables import draw_plan_continues
+from typehaus.emit.draw.schedules.paged_tables import draw_pieces, draw_plan_continues
+from typehaus.emit.draw.section_keys import block_lines
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, set_view_scale
 from typehaus.emit.draw.sheet_furniture import _draw_north_arrow
 from typehaus.emit.draw.sheet_geometry import (
@@ -37,12 +38,14 @@ from typehaus.emit.draw.title_block import _draw_chrome
 from typehaus.emit.draw.view_caption import Caption, draw_caption
 from typehaus.emit.draw.view_notes import dedupe_notes, draw_notes
 from typehaus.emit.draw.view_pack import GAP_IN, pack
+from typehaus.emit.draw.view_tables import place, shared_blocks
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.sheet_spec import SheetView
 
 AS_NOTED = "AS NOTED"
 _LABEL_ROOM_IN = 3.0     #: paper the labels may use past the drawing, given back if unused
+_MAX_DROP_IN = 3.0       #: views of quite different levels just hang from the top
 _MIN_CAPTION_W_IN = 5.5  #: a narrow view's cell is at least this wide, for its caption
 
 
@@ -77,21 +80,43 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
         placed = [item if i == 0 else _without_bar(item) for i, item in enumerate(placed)]
     x0, y0, x1, y1 = content_box(size)
     y0 += BAR_LANE_IN if continues else 0.0
-    noted = any(item.scene.notes for item in placed)
-    area = (x0, y0, x1 - (NOTES_W_IN + PAD_IN if noted else 0.0), y1)
-    rects = pack([item.cell for item in placed], area, keep_out(size))
+    cells = [item.cell for item in placed]
+    blocks = shared_blocks(model, [(item.view.bubble, item.view.scene, item.frame.scale)
+                                   for item in placed])
+
+    def area_with(notes: bool) -> Rect:
+        return (x0, y0, x1 - (NOTES_W_IN + PAD_IN if notes else 0.0), y1)
+
+    area = area_with(any(item.scene.notes for item in placed))
+    # Beside tables the captions of a row stand on one line, so all take the deepest one's room.
+    deepest = max(item.caption.size(item.cell[0])[1] for item in placed)
+    found = place([(item.cell[0], item.frame.viewport[3] + PAD_IN + deepest) for item in placed],
+                  blocks, area, size, _level_drops(placed)) if blocks else None
+    rects, pieces = found or (None, [])
+    if rects is None:
+        if blocks:   # no room for tables: they are the sheet's notes
+            placed = [replace(item, scene=item.scene.model_copy(update={
+                "notes": item.scene.notes + block_lines(shared_blocks(
+                    model, [(item.view.bubble, item.view.scene, item.frame.scale)]))}))
+                      for item in placed]
+            area = area_with(True)
+        rects = pack(cells, area, keep_out(size))
     if rects is None:
         raise PrintLayoutError(_too_big(number, placed, area, size))
     fig = plt.figure(figsize=size)
     for item, rect in zip(placed, rects, strict=True):
         w, h = item.frame.viewport[2:]
-        window = (rect[0] + (rect[2] - rect[0] - w) / 2.0, rect[3] - h, w, h)
+        # Beside tables a drawing hangs from its caption's left edge.
+        inset = 0.0 if pieces else (rect[2] - rect[0] - w) / 2.0
+        window = (rect[0] + inset, rect[3] - h, w, h)
         draw_cell(fig, item.scene, item.frame, window, size, number)
-        draw_caption(fig, item.caption, rect[0], window[1] - PAD_IN, rect[2] - rect[0], size,
-                     number)
+        draw_caption(fig, item.caption, rect[0],
+                     rect[1] + (deepest if pieces else item.caption.size(rect[2] - rect[0])[1]),
+                     rect[2] - rect[0], size, number)
         if item.view.north_arrow:
             _draw_north_arrow(fig, model, window, size)
         record_scale(SimpleNamespace(number=number), item.view, item.caption.scale_label)
+    draw_pieces(fig, pieces)
     draw_notes(fig, dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
                                   for item in placed if item.scene.notes]),
                area[2] + PAD_IN, y1 - PAD_IN, size, noun="VIEW")
@@ -100,6 +125,19 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
     _draw_chrome(fig, model, number, title, sheet_scale(item.caption for item in placed), size)
     pdf.savefig(fig)
     _close(fig)
+
+
+def _level_drops(placed: Sequence[PlacedView]) -> list[float] | None:
+    """How far each upright view hangs below the top for their levels to line up."""
+    # A derived detail is cut in its own frame; an authored one stands at the house's levels.
+    if len({item.frame.scale for item in placed}) > 1 or not all(
+            item.view.id.startswith(("elevation.", "section.", "detail."))
+            and item.view.detail is None for item in placed):
+        return None
+    per = placed[0].frame.scale / 12.0
+    tops = [item.frame.center[1] * per + item.frame.viewport[3] / 2.0 for item in placed]
+    drops = [max(tops) - top for top in tops]
+    return drops if max(drops) <= _MAX_DROP_IN else None
 
 
 def sheet_scale(captions) -> str:

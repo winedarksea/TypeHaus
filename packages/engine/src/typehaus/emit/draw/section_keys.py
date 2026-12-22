@@ -336,6 +336,9 @@ def block_lines(blocks: Iterable[ScheduleBlock]) -> tuple[str, ...]:
         out.append(f"{block.title.upper()}:")
         if isinstance(block, ScheduleTable):
             for row in block.rows:
+                if isinstance(row, str):   # a section row
+                    out.append(f"{row}:")
+                    continue
                 named = zip(block.columns[1:], row[1:], strict=True)
                 cells = [c.replace("\n", ", ") if head == "Assembly"
                          else f"{head.lower().replace('r-value', 'R-value')} "

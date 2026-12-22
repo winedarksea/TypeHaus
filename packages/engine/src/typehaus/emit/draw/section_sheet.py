@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from dataclasses import replace
 from functools import partial
 from typing import Any
 
 from typehaus.emit.draw.dimension_rows import dimension_reserve
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.scene import Scene
+from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedule_plan_sheet import lay_out
-from typehaus.emit.draw.section_keys import block_lines
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, view_scale
 from typehaus.resolve.model import ResolvedModel
 
@@ -31,10 +32,9 @@ class SectionSheet:
 
     def __call__(self, model: ResolvedModel) -> Scene:
         held = view_scale()
-        if held is not None:   # one view of a shared sheet: its tables are the sheet's notes
-            scene, blocks = self._at(model, held[0])
+        if held is not None:   # one view of a shared sheet, whose tables are the sheet's
+            scene, _blocks = self._at(model, held[0])
             return scene.model_copy(update={
-                "notes": scene.notes + block_lines(blocks),
                 "frame": frame_for_scene(scene, current_paper(),
                                          reserve=dimension_reserve(scene, held[0]))})
         build = partial(self._at, model)
@@ -46,3 +46,25 @@ class SectionSheet:
                 return scene
         assert first is not None
         return first
+
+    @staticmethod
+    def sheet_blocks(model: ResolvedModel,
+                     members: Sequence[tuple[str, SectionSheet, float]]) -> list[ScheduleBlock]:
+        """One table a kind for the sheet; the views' letters stand under their view."""
+        tables: dict[str, tuple[ScheduleTable, dict[str, tuple]]] = {}
+        rest: dict[ScheduleBlock, None] = {}
+        for bubble, member, scale in members:
+            for block in member._at(model, scale)[1]:
+                if isinstance(block, ScheduleTable):
+                    tables.setdefault(block.title, (block, {}))[1][bubble] = block.rows
+                else:
+                    rest[block] = None
+        out: list[ScheduleBlock] = []
+        for first, rows in tables.values():
+            if len(set(rows.values())) > 1:
+                merged = tuple(row for bubble, own in rows.items()
+                               for row in (f"View {bubble}", *own))
+                out.append(replace(first, rows=merged))
+            else:
+                out.append(first)
+        return [*out, *rest]

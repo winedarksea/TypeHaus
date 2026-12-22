@@ -4,8 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.elevation import FACINGS, ProjectedElevation, project_elevation
-from typehaus.emit.draw.elevation_annotate import grade_datum
+from typehaus.emit.draw.elevation import (
+    FACINGS,
+    ProjectedElevation,
+    above_ground,
+    massing,
+    project_elevation,
+)
 from typehaus.emit.draw.elevation_project import OUTWARD
 from typehaus.emit.draw.scene import Polyline
 from typehaus.emit.draw.sheet_style import CUT_PEN, INK, SCREEN
@@ -18,11 +23,6 @@ _GROUND_PEN = CUT_PEN * 1.6  #: the ground, over the outline's weight
 _OUTLINE_PEN = CUT_PEN
 _LIFT = 0.4                  #: share of the unused height that goes under the ground line
 _GROUND_RUN = 0.06           #: ground line past the building each side, of its width
-#: What stands lower than this neither sets the picture's width nor takes an outline: a pad
-#: or a far garden wall is not the house.
-_LOW_IN = 60.0
-#: The outline closes over gaps twice this wide, so a downspout reads as part of the wall.
-_CLOSE_IN = 5.0
 
 
 def street_facing(model: ResolvedModel) -> str | None:
@@ -48,7 +48,7 @@ def street_facing(model: ResolvedModel) -> str | None:
 def _linework(drawn: ProjectedElevation) -> list[Polyline]:
     """Above grade, without the dashed marks that say how a sash opens."""
     return [node for node in drawn.nodes if isinstance(node, Polyline)
-            and node.layer != "A-WALL-BELW" and node.linetype == "CONTINUOUS"]
+            and node.linetype == "CONTINUOUS"]
 
 
 def draw_elevation(fig, model: ResolvedModel, facing: str,
@@ -59,18 +59,15 @@ def draw_elevation(fig, model: ResolvedModel, facing: str,
     scale, paper inches per foot, and the ground line's height on the paper; ``None``, with
     nothing drawn, where no part of the face stands tall enough to be a building.
     """
-    from shapely.geometry import Polygon
+    from shapely import affinity
 
     from typehaus.emit.draw.pen_styles import _stroke_pt
-    from typehaus.resolve import overlay
 
     drawn = project_elevation(model, facing)
     nodes = _linework(drawn)
-    grade = grade_datum(model) / M_PER_IN
-    shapes = [Polygon(node.points) for node in nodes if node.closed and len(node.points) > 2]
-    body = overlay.union_all([shape for shape in shapes if shape.is_valid and shape.area
-                              and shape.bounds[3] - grade > _LOW_IN])
-    body = body.buffer(_CLOSE_IN, join_style="mitre").buffer(-_CLOSE_IN, join_style="mitre")
+    grade = drawn.grade_z / M_PER_IN
+    body = affinity.scale(massing(drawn.pieces, above_ground(drawn.ground)),
+                          1 / M_PER_IN, 1 / M_PER_IN, origin=(0.0, 0.0))
     if body.is_empty:
         return None
     u0, _z0, u1, top = body.bounds

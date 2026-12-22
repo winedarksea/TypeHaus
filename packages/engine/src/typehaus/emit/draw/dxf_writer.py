@@ -161,6 +161,8 @@ _LAYER_STYLE = {
     "A-DETL-TRMT": (33, 18),
     # Elevation projection — see pdf_writer._LAYER_STYLE for why these three exist.
     "A-WALL-BEYD": (8, 13),
+    "A-DOOR-ELEV": (7, 25),
+    "A-FNDN-ELEV": (8, 18),
     "A-ROOF-TRIM": (9, 18),
     "A-GLAZ-SASH": (4, 9),
 }

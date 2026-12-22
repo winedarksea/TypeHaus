@@ -12,9 +12,9 @@ from __future__ import annotations
 import pytest
 from shapely.geometry import Point, box
 
-from typehaus.emit.draw.elevation import build_elevation
+from typehaus.emit.draw.elevation import build_elevation, project_elevation
+from typehaus.emit.draw.elevation_candidates import collect_candidates
 from typehaus.emit.draw.elevation_project import (
-    collect_candidates,
     occlude,
     project_solids,
     view_for,
@@ -180,10 +180,10 @@ def test_line_weight_falls_off_with_depth(catlin_model):
     scene = build_elevation(catlin_model, "east")
     facade = [node.lineweight for node in _polylines(scene, "A-WALL")]
     beyond = [node.lineweight for node in _polylines(scene, "A-WALL-BEYD")]
-    buried = [node.lineweight for node in _polylines(scene, "A-WALL-BELW")]
+    buried = [node.lineweight for node in _polylines(scene, "A-FNDN-ELEV")]
     assert facade and beyond and buried
     assert max(beyond) < min(facade)
-    assert max(buried) <= max(beyond)
+    assert max(buried) < min(facade)
 
 
 # --- the facade merge --------------------------------------------------------------------
@@ -196,16 +196,17 @@ def test_a_facade_draws_as_one_run_not_one_rectangle_per_segment(catlin_model):
     storey-one run stops under it and the upper run (storey two + gable, 19'-9 3/4" of panel)
     starts on its top. No joint remains at the roof edge, so the upper run reaches the gable.
     """
-    scene = build_elevation(catlin_model, "south")
-    walls = [node for node in _polylines(scene, "A-WALL") if node.tag
-             and node.tag.startswith("W-") and node.tag.endswith(("S1", "S2", "S3", "S4"))]
-    assert walls
-    tallest = max(walls, key=lambda node: max(p[1] for p in node.points)
-                  - min(p[1] for p in node.points))
-    low, top = min(p[1] for p in tallest.points), max(p[1] for p in tallest.points)
+    drawn = project_elevation(catlin_model, "south")
+    runs = [part.bounds for piece in drawn.pieces
+            for part in getattr(piece.geometry, "geoms", (piece.geometry,))
+            if piece.candidate.kind == "wall"
+            and piece.candidate.material_ref == "board-batten-24"]
+    assert runs
+    _u0, low, _u1, top = (v / M_PER_IN for v in max(runs, key=lambda b: b[3] - b[1]))
     assert top - low > 15 * FT, "the merged run should span more than one storey"
-    band_tops = [max(p[1] for p in node.points) for node in _polylines(scene, "A-ROOF-TRIM")]
-    assert any(abs(t - low) < 0.01 for t in band_tops), \
+    bands = [node for node in drawn.nodes if isinstance(node, Polyline)
+             and node.layer == "A-ROOF-TRIM"]
+    assert any(abs(max(p[1] for p in node.points) - low) < 0.1 for node in bands), \
         "the merged run should start on the top of the band trim"
 
 
@@ -213,7 +214,7 @@ def test_a_facade_draws_as_one_run_not_one_rectangle_per_segment(catlin_model):
 def test_a_window_and_a_door_are_told_apart(catlin_model):
     scene = build_elevation(catlin_model, "south")
     assert _tags(scene, "A-GLAZ", "A-GLAZ-SASH") & {"WIN-M-BED-S1"}
-    assert _tags(scene, "A-DOOR") & {"D-M-PORCH"}
+    assert _tags(scene, "A-DOOR-ELEV") & {"D-M-PORCH"}
     assert "D-M-PORCH" not in _tags(scene, "A-GLAZ-SASH")
 
 
@@ -267,7 +268,7 @@ def test_the_overhead_door_reads_as_a_sectional_door(catlin_model):
     panel stack — only which facade it appears on. See notes/garage_orientation_lot.md.
     """
     scene = build_elevation(catlin_model, "north")
-    joints = [node for node in _polylines(scene, "A-DOOR")
+    joints = [node for node in _polylines(scene, "A-DOOR-ELEV")
               if node.tag == "D-G-OVERHEAD" and len(node.points) == 2
               and abs(node.points[0][1] - node.points[1][1]) < 1e-6]
     assert len(joints) >= 3

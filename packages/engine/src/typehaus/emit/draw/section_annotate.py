@@ -15,13 +15,13 @@ from shapely.geometry import LineString, Point, box
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
-from typehaus.emit.draw.lineweights import CUT, LIGHT, REFERENCE
+from typehaus.emit.draw.key_marks import lead_key, pitch_marks
 from typehaus.emit.draw.plan_labels import _ceiling_planes, feet_inches, room_name
 from typehaus.emit.draw.scene import ArchDimension, IRNode, Polyline, Pt, SceneBuilder, Text
 from typehaus.emit.draw.section_callouts import _detail_callouts, callout_anchors
 from typehaus.emit.draw.section_keys import Key
 from typehaus.emit.draw.section_levels import emit_ladder, rungs
-from typehaus.emit.draw.section_place import ClearPaper, leader
+from typehaus.emit.draw.section_place import ClearPaper
 from typehaus.emit.draw.section_poche import Cut, ground_nodes
 from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, TAG_PT
 from typehaus.quantities import M_PER_IN
@@ -35,12 +35,7 @@ __all__ = ["annotate_building_section"]
 #: Paper inches per model foot a section drawn off its sheet is laid out for.
 SECTION_RESERVATION_SCALE = 0.1875
 
-KEY_LAYER = "A-ANNO-KEYN"
-_KEY_HALF_IN = 0.115      #: half a key box, paper inches
-_KEY_REACH_IN = 1.5
 _BUBBLE_GUTTER_IN = 0.80  #: between the building and the ladder where no soil is drawn
-_PITCH_RUN_IN = 0.45
-_PITCH_ROOF_IN = 60.0
 _ROOM_RISES_IN = (54.0, 60.0, 48.0, 66.0, 42.0, 72.0, 36.0, 30.0, 24.0, 78.0)
 _LOG = logging.getLogger(__name__)
 
@@ -70,7 +65,7 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
     _grade_caption(b, paper, cut)
     if crop is None:
         _footings(b, paper, model, cut)
-    _pitches(b, paper, model, plane, cut)
+    pitch_marks(b, paper, model, plane.axis, cut.by_uid)
     b.extend(_detail_callouts(model, paper, plane, scale, (u0 + u1) / 2.0, crop))
     _keys(b, paper, keys)
     b.extend(list(dimensions))
@@ -234,67 +229,9 @@ def _signed(z_in: float) -> str:
     return feet_inches_signed(z_in * M_PER_IN)
 
 
-def _pitches(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, plane: CutPlane,
-             cut: Cut) -> None:
-    """The rise-over-run triangle over each roof whose slope the cut shows."""
-    for roof in model.roofs:
-        shape = cut.by_uid.get(roof.uid)
-        pitch = getattr(model.plan.by_tag(roof.tag), "pitch", None)
-        if shape is None or pitch is None or (roof.ridge_direction == plane.axis):
-            continue
-        u0, _z0, u1, _z1 = shape.bounds
-        if u1 - u0 < _PITCH_ROOF_IN:
-            continue   # a sliver at a crop's edge shows no slope
-        run = paper.inches(_PITCH_RUN_IN)
-        rise = run * pitch.rise / pitch.run
-        for share, way in ((0.28, 1.0), (0.72, -1.0)):   # up to the right, up to the left
-            u = u0 + share * (u1 - u0)
-            chord = shape.intersection(LineString([(u, -1e6), (u, 1e6)]))
-            if chord.is_empty:
-                continue
-            low = (u - way * run / 2.0, chord.bounds[3] + paper.inches(0.22) + rise * 0.2)
-            corner = (low[0], low[1] + rise)
-            far = (low[0] + way * run, corner[1])
-            pad = paper.inches(0.24)
-            spot = box(min(low[0], far[0]) - pad, low[1], max(low[0], far[0]) + pad,
-                       corner[1] + pad)
-            if not paper.free(spot):
-                continue
-            b.add(Polyline(points=(low, corner, far), closed=True, layer="A-ANNO-DIMS",
-                           lineweight=REFERENCE))
-            up = 0.75 * TAG_PT * paper.per_pt
-            for text, at in ((f"{pitch.run:g}", ((low[0] + far[0]) / 2.0, corner[1] + up)),
-                             (f"{pitch.rise:g}", (low[0] - way * 1.1 * up,
-                                                  (low[1] + corner[1]) / 2.0))):
-                b.add(Text(anchor=at, content=text, height=TAG_PT * paper.per_pt,
-                           height_pt=TAG_PT, align="center", layer="A-ANNO-DIMS"))
-            paper.take(spot)
-            break
-
-
 def _keys(b: SceneBuilder, paper: ClearPaper, keys: list[Key]) -> None:
     """The boxed letters of the assembly table, each led to a dot in what it names."""
-    half = paper.inches(_KEY_HALF_IN)
-    dot = paper.inches(0.022)
     for key in keys:
         for target, prefer in key.targets:
-            at = next((spot for reach in (1.0, 2.5) if (spot := paper.beside(
-                target, half * 1.2, paper.inches(reach * _KEY_REACH_IN), prefer=prefer,
-                near=half * 1.8)) is not None), None)
-            if at is None:
+            if not lead_key(b, paper, key.letter, target, prefer):
                 _LOG.warning("no clear paper for assembly key %s", key.letter)
-                continue
-            u, z = at
-            line = leader(target, at, half)
-            paper.take(box(u - half, z - half, u + half, z + half))
-            paper.take_line(line)
-            b.add(Polyline(points=tuple(line.coords), layer=KEY_LAYER, lineweight=REFERENCE))
-            b.add(Polyline(points=tuple((target[0] + dot * math.cos(k * math.pi / 4.0),
-                                         target[1] + dot * math.sin(k * math.pi / 4.0))
-                                        for k in range(8)),
-                           closed=True, layer=KEY_LAYER, lineweight=CUT))
-            b.add(Polyline(points=((u - half, z - half), (u + half, z - half),
-                                   (u + half, z + half), (u - half, z + half)),
-                           closed=True, layer=KEY_LAYER, lineweight=LIGHT))
-            b.add(Text(anchor=at, content=key.letter, height=TAG_PT * paper.per_pt,
-                       height_pt=TAG_PT, align="center", layer=KEY_LAYER))

@@ -1,51 +1,13 @@
-"""The elevation sheet's ground line and right-hand annotation margin (→ 30 §Elevations).
-
-Split out of :mod:`elevation` when that module went past the 500-line ceiling
-(``AGENTS.md`` §1.1). Everything here is *sheet* work rather than *building* work: where the
-ground goes, what the facade is made of, and what the horizontal datums are called.
-
-The layout rule these three share is that nothing places itself blind: a fixed stagger from
-each wall top piles material callouts on this house, and GRADE, GARAGE FLOOR and MAIN
-FLOOR — inches apart here — would print on top of one another at their raw elevations. They
-are one column instead, lettered in points at the sheet's scale, boxed with air, and run through
-:func:`annotate.dodge` against each other. A label that has been dodged off its own datum
-keeps a leader back to the marker, which is why these are ``Leader`` nodes and not bare
-``Text``.
-
-Two halves of this are **not** elevation-specific and are public for that reason: the
-grade profile's sampled points (:func:`grade_profile_points`, :func:`emit_grade_hatch`)
-and the level datum ladder (:class:`Level`, :func:`merged_levels`, :func:`label_at`,
-:func:`emit_level_markers`, :func:`emit_level_dimensions`). A building section cuts the
-same ground and stands against the same datums, and
-:mod:`typehaus.emit.draw.section_annotate` draws them by calling these rather than by
-keeping a second copy that would drift.
-"""
+"""The ground line and the level datums that elevations and building sections share."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from shapely.geometry import Point
-from shapely.geometry.base import BaseGeometry
-from shapely.ops import nearest_points
-
-from typehaus.emit.draw.annotate import LabelSpec, PlacedLabel, dodge, label_box
-from typehaus.emit.draw.elevation_project import (
-    ElevationView,
-    VisiblePiece,
-    split_at_grade,
-)
-from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT
-from typehaus.emit.draw.scene import (
-    ArchDimension,
-    Leader,
-    NamedPoint,
-    Polyline,
-    SceneBuilder,
-    Symbol,
-    Text,
-)
-from typehaus.emit.draw.typography import TEXT_PT, feet_inches_8th, model_in_per_pt
+from typehaus.emit.draw.elevation_project import ElevationView
+from typehaus.emit.draw.lineweights import LIGHT
+from typehaus.emit.draw.scene import Polyline, SceneBuilder
+from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_finished import finished_roof_elevations
@@ -69,49 +31,6 @@ _INBOARD_SLACK_M = 0.3048  # 12"
 #: How far past the building the ground line runs on, and the air before the first
 #: annotation column.
 _EXTEND_M = 0.6096  # 24"
-
-#: The scale elevation lettering is reserved at when no sheet scale is given: the set's
-#: ledger scale (C7-E5). ``framed_elevations`` lays the four sheets out at the one scale
-#: they all fit, so a sheet reserves exactly what it prints.
-ELEVATION_SCALE = 0.09375  # 3/32" = 1'-0"
-
-#: Printed size of every annotation label, points. Same pattern as ``section_annotate``:
-#: lettering is paper, and model-inch lettering printed at ``MIN_PT`` past its reservation.
-ANNO_PT = TEXT_PT
-
-
-def anno_in(scale: float) -> float:
-    """``ANNO_PT`` as model inches at ``scale`` — what the dodge boxes and bounds measure."""
-    return ANNO_PT * model_in_per_pt(scale)
-
-
-#: The lettering as model inches at :data:`ELEVATION_SCALE` (frameless renders and tests).
-ANNO_HEIGHT_IN = anno_in(ELEVATION_SCALE)
-
-#: Air reserved above and below a label at that scale: ``dodge`` separates boxes that
-#: overlap, and two labels a hair apart print as one smear.
-LABEL_PAD_IN = ANNO_HEIGHT_IN * 0.7
-
-#: Air between the three right-hand columns (callouts, dimension string, datum labels),
-#: paper inches. Column positions derive from what lands in each; this is the slack.
-_COLUMN_GAP_PAPER_IN = 0.15
-
-#: Paper the dimension string's rotated 9.5 pt text takes left of its line.
-_DIM_TEXT_PAPER_IN = 0.18
-
-#: Shortest rung the vertical dimension string draws, paper inches (C7-E5). A rung is read
-#: through its own 9.5 pt string between two arrowheads; "2'-10"" is ~0.5" of paper, so
-#: under this the string overprints its neighbour. Merging keeps the chain summing.
-MIN_RUNG_PAPER_IN = 0.6
-
-#: The model-inch floor for a frameless caller: under 2'-0" no scale makes a rung legible.
-_MIN_DIM_IN = 24.0
-
-#: Smallest visible surface worth a material callout. A wall whose cladding is occluded can
-#: still leak a 1" strip of its stud layer past its neighbour, and a leader reading "SPF"
-#: pointing at a sliver says something false about what the building is finished in.
-_MIN_CALLOUT_AREA_M2 = 1.0
-
 
 def grade_datum(model: ResolvedModel) -> float:
     """The flat ``Site.grade`` datum — what "below grade" is measured against."""
@@ -172,24 +91,11 @@ def grade_profile_points(model: ResolvedModel, view: ElevationView, plane_depth:
     return points
 
 
-def emit_grade_profile(b: SceneBuilder, model: ResolvedModel, view: ElevationView,
-                        facade_depth: float, lo_u: float, hi_u: float,
-                        scale: float = ELEVATION_SCALE) -> None:
-    """The elevation's ground line, its hatch and its "GRADE" caption.
-
-    Sampled against the *facade* band rather than the symmetric section one: an elevation
-    draws the ground in front of one wall, and a station 9' out or 20' behind describes
-    other ground.
-    """
-    points = grade_profile_points(model, view, facade_depth, lo_u, hi_u,
-                                  band_m=_FACADE_GRADE_BAND_M,
-                                  inboard_slack_m=_INBOARD_SLACK_M)
-    poly = tuple((u / M_PER_IN, z / M_PER_IN) for u, z in points)
-    b.add(Polyline(points=poly, layer="L-SITE-GRAD", lineweight=CUT_HEAVY))
-    emit_grade_hatch(b, points)
-    height = anno_in(scale)
-    b.add(Text(anchor=(poly[0][0], poly[0][1] - height), content="GRADE",
-               height=height, height_pt=ANNO_PT, layer="L-SITE-GRAD"))
+def facade_grade_points(model: ResolvedModel, view: ElevationView, facade_depth: float,
+                        lo_u: float, hi_u: float) -> list[tuple[float, float]]:
+    """The ground line along one facade: a station 9' out or 20' behind is other ground."""
+    return grade_profile_points(model, view, facade_depth, lo_u, hi_u,
+                                band_m=_FACADE_GRADE_BAND_M, inboard_slack_m=_INBOARD_SLACK_M)
 
 
 def emit_grade_hatch(b: SceneBuilder, points: list[tuple[float, float]]) -> None:
@@ -217,7 +123,6 @@ def interpolate_profile(points: list[tuple[float, float]], u: float) -> float:
     return points[-1][1]
 
 
-# --- the right-hand annotation margin ----------------------------------------------------
 @dataclass(frozen=True)
 class Level:
     """One horizontal datum, after coincident lines have been merged into one marker."""
@@ -226,79 +131,6 @@ class Level:
     labels: tuple[str, ...]
     #: Sub-captions printed under the elevation (the ridge's "T.O. RAFTER", a FIN. FLR tier).
     notes: tuple[str, ...] = ()
-
-
-def emit_sheet_annotations(b: SceneBuilder, model: ResolvedModel,
-                           facade_pieces: list[VisiblePiece], edge_u: float,
-                           scale: float = ELEVATION_SCALE) -> None:
-    """Material callouts and the level datum string, laid out once and dodged together.
-
-    Placed blind — a fixed stagger for callouts, raw elevation for level labels — GRADE,
-    MAIN FLOOR and GARAGE FLOOR print on top of one another on this house. One column
-    instead: merged, stacked, and run through :func:`annotate.dodge` against each other.
-    Lettering is ``ANNO_PT`` reserved at ``scale``, the scale the sheet prints at.
-    """
-    height_in = anno_in(scale)
-    pad_in = height_in * 0.7
-    levels = merged_levels(model)
-    gap = _COLUMN_GAP_PAPER_IN * 12.0 / scale * M_PER_IN
-
-    callout_u = edge_u + gap
-    callouts = _material_callouts(facade_pieces, callout_u, grade_datum(model))
-    callout_labels = [label_at(callout_u, target[1], spec.text, ANNO_PT,
-                                target=target, key=spec.key, scale=scale, pad_in=pad_in)
-                      for spec, target in ((spec, spec.target or (callout_u, 0.0))
-                                           for spec in callouts)]
-
-    widest = max((item.box[2] - item.box[0] for item in callout_labels), default=0.0)
-    # The string's own rotated text prints LEFT of its line, so the line stands that far on.
-    dim_u = callout_u + widest * M_PER_IN + gap + _DIM_TEXT_PAPER_IN * 12.0 / scale * M_PER_IN
-    # Three gaps, not one: the level marker and the dimension string's own text both sit at
-    # ``dim_u``, and a datum label starting a foot away printed through both of them.
-    label_u = dim_u + gap
-    level_labels = [
-        label_at(label_u, level.z_m, level_text(level, stacked=True), ANNO_PT,
-                  target=(dim_u, level.z_m), key=("level", index), scale=scale,
-                  pad_in=pad_in)
-        for index, level in enumerate(levels)]
-
-    # Level labels settle first and the callouts dodge around them: a datum label has to stay
-    # on its own line to mean anything, and a material note does not.
-    placed_levels = dodge(level_labels)
-    placed_callouts = dodge(callout_labels, fixed=tuple(item.box for item in placed_levels))
-
-    emit_level_markers(b, levels, placed_levels, dim_u, height=height_in, height_pt=ANNO_PT)
-    emit_level_dimensions(b, levels, dim_u, min_paper_in=MIN_RUNG_PAPER_IN, scale=scale)
-
-    for placed in placed_callouts:
-        anchor_u, anchor_z = placed.spec.target or placed.at
-        b.add(Leader(
-            anchor=NamedPoint(xy=(anchor_u / M_PER_IN, anchor_z / M_PER_IN),
-                              name=str(placed.spec.key)),
-            at=placed.at, to=(anchor_u / M_PER_IN, anchor_z / M_PER_IN),
-            text=placed.spec.text, height=height_in, height_pt=ANNO_PT,
-            layer="A-ANNO-TEXT"))
-
-
-def emit_level_markers(b: SceneBuilder, levels: list[Level],
-                       placed: list[PlacedLabel], dim_u: float,
-                       height: float = ANNO_HEIGHT_IN,
-                       height_pt: float | None = None) -> None:
-    """The datum tick and its leadered caption, one per level, at column ``dim_u``.
-
-    A label dodged off its own datum has to keep a line back to the tick or it names the
-    wrong elevation, which is why these are ``Leader`` nodes. Sizing is the caller's: the
-    elevation letters in model inches (``height``), a section in points (``height_pt``),
-    and the writers prefer ``height_pt`` when it is set.
-    """
-    for level, item in zip(levels, placed, strict=True):
-        b.add(Symbol(name="level-marker", insert=(dim_u / M_PER_IN, level.z_m / M_PER_IN),
-                     layer="A-ANNO-SYMB"))
-        b.add(Leader(anchor=NamedPoint(xy=(dim_u / M_PER_IN, level.z_m / M_PER_IN),
-                                       name=level.labels[0]),
-                     at=item.at, to=(dim_u / M_PER_IN, level.z_m / M_PER_IN),
-                     text=item.spec.text, height=height, height_pt=height_pt,
-                     layer="A-ANNO-TEXT"))
 
 
 def merged_levels(model: ResolvedModel) -> list[Level]:
@@ -347,115 +179,6 @@ def merged_levels(model: ResolvedModel) -> list[Level]:
             continue
         out.append(Level(z_m=z, labels=(label,), notes=notes))
     return out
-
-
-def level_text(level: Level, *, stacked: bool = False) -> str:
-    """The datum caption; ``stacked`` puts each name and the elevation on its own line."""
-    elevation = f"EL. {feet_inches_signed(level.z_m)}"
-    if stacked:
-        return "\n".join((*level.labels, elevation, *level.notes))
-    return "\n".join((" / ".join(level.labels) + f"  {elevation}", *level.notes))
-
-
-def label_at(u: float, z: float, text: str, height_pt: float,
-             target: tuple[float, float], key: object,
-             scale: float | None = None, pad_in: float = LABEL_PAD_IN) -> PlacedLabel:
-    """One annotation label, boxed with air above and below so :func:`dodge` keeps it clear.
-
-    ``dodge`` separates boxes that *overlap*; two labels a hair apart do not overlap and
-    print as one smear at elevation scale. Padding the reservation is how the gap becomes
-    part of what is reserved.
-
-    ``scale`` is the paper inches per model foot the box is *reserved* at — ``None`` keeps
-    the frameless convention this module has always used. A section reserves at the smaller
-    of the two papers it prints on, so its column cannot collide on the tighter sheet.
-    """
-    at = (u / M_PER_IN, z / M_PER_IN)
-    u0, z0, u1, z1 = label_box(at, text, height_pt, "left", scale)
-    return PlacedLabel(spec=LabelSpec(text=text, target=target, key=key), at=at,
-                       align="left", height_pt=height_pt,
-                       box=(u0, z0 - pad_in, u1, z1 + pad_in))
-
-
-def emit_level_dimensions(b: SceneBuilder, levels: list[Level], dim_u: float, *,
-                          min_paper_in: float | None = None,
-                          scale: float | None = None) -> None:
-    """The stacked vertical string, chained past datums too close together to dimension.
-
-    ``SECOND T.O. PLATE`` stands 1" above ``ATTIC FLOOR`` here, and a 1" dimension printed
-    between two arrowheads that overlap each other is illegible and worthless. Skipping the
-    rung rather than dropping the level keeps the chain summing: the next dimension is
-    measured from the last one that was drawn, so bottom to top still adds up to the inch.
-
-    The shortest rung is ``min_paper_in`` of paper at ``scale`` when both are given (the
-    string's size is points, so legibility is a paper length), never under 2'-0".
-    """
-    if not levels:
-        return
-    minimum_in = _MIN_DIM_IN
-    if min_paper_in is not None and scale is not None:
-        minimum_in = max(minimum_in, min_paper_in * 12.0 / scale)
-    minimum = minimum_in * M_PER_IN
-    lower = levels[0]
-    for upper in levels[1:]:
-        if upper.z_m - lower.z_m < minimum:
-            continue
-        b.add(ArchDimension(
-            kind="linear",
-            ends=(NamedPoint(xy=(dim_u / M_PER_IN, lower.z_m / M_PER_IN),
-                             name=lower.labels[0]),
-                  NamedPoint(xy=(dim_u / M_PER_IN, upper.z_m / M_PER_IN),
-                             name=upper.labels[0])),
-            p0=(dim_u / M_PER_IN, lower.z_m / M_PER_IN),
-            p1=(dim_u / M_PER_IN, upper.z_m / M_PER_IN),
-            offset=6.0,
-        ))
-        lower = upper
-
-
-def _material_callouts(facade_pieces: list[VisiblePiece], column_u: float,
-                       grade_z: float) -> list[LabelSpec]:
-    """One callout per distinct visible exterior *surface* material.
-
-    Restricted to walls and roofs, and the caller has already banded the pieces to the
-    facade plane. Every other family names something
-    that is not a finish — a deck's plywood, a soffit's spf, a beam's LVL — and a callout
-    reading "STRUCT-1-PLYWOOD" beside a standing-seam wall says nothing about what the
-    building is clad in. Each leader lands on the point of its own surface nearest the
-    annotation column, so a note does not draw a rule across the whole facade to reach the
-    middle of the thing it names.
-    """
-    best: dict[str, BaseGeometry] = {}
-    for piece in facade_pieces:
-        material = piece.candidate.material_ref
-        if material is None or piece.candidate.kind not in {"wall", "roof"}:
-            continue
-        # Buried surface: an elevation calls out what a person standing there can see, and
-        # the leader has to land on the part of it that is above grade, not on the middle of
-        # a dashed foundation outline.
-        exposed = split_at_grade(piece.geometry, grade_z)[0]
-        if exposed.is_empty or exposed.area < _MIN_CALLOUT_AREA_M2:
-            continue
-        current = best.get(material)
-        if current is None or exposed.area > current.area:
-            best[material] = exposed
-    out: list[LabelSpec] = []
-    for material, exposed in sorted(best.items(), key=lambda item: -item[1].area):
-        centre = exposed.representative_point()
-        anchor = nearest_points(exposed, Point(column_u, centre.y))[0]
-        out.append(LabelSpec(text=_two_lines(material.upper()), target=(anchor.x, anchor.y),
-                             key=material))
-    return out
-
-
-def _two_lines(tag: str, longest: int = 16) -> str:
-    """A long tag broken at the hyphen nearest its middle: "STANDING-SEAM-LINEN-WHITE" on
-    one line pushed A-203/A-204 off 3/32" (the four share one scale)."""
-    cuts = [i for i, ch in enumerate(tag) if ch == "-"]
-    if len(tag) <= longest or not cuts:
-        return tag
-    cut = min(cuts, key=lambda i: abs(i - len(tag) / 2))
-    return f"{tag[:cut + 1]}\n{tag[cut + 1:]}"
 
 
 def feet_inches_signed(z_m: float) -> str:

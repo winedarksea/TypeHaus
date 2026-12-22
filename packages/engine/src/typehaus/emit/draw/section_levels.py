@@ -6,7 +6,7 @@ joists or slab the crew builds to. The dimension string runs structure to struct
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from shapely.geometry import LineString, box
@@ -60,6 +60,22 @@ def rungs(model: ResolvedModel, plane: CutPlane, cut: Cut, crop=None) -> list[Ru
         if z0 - 1.0 <= z <= z1 + 1.0 or (crop is None and "RIDGE" in level.labels):
             out.append(_rung(level, model, stories, finishes, top))
     return out
+
+
+def elevation_rungs(model: ResolvedModel, roofs: Iterable[tuple[str, float]]) -> list[Rung]:
+    """The datums beside an exterior elevation; ``roofs`` are the lower roofs it shows, by
+    name and ridge (metres)."""
+    stories = {f"{primary.tag.upper()} FLOOR": primary for primary, _here in model.plan.levels()}
+    top = max((s.elevation.meters for s in stories.values()), default=0.0)
+    out = [_rung(level, model, stories, {}, top) for level in merged_levels(model)]
+    alike: dict[str, list[tuple[str, float]]] = {}
+    for name, z in roofs:
+        alike.setdefault(feet_inches_signed(z), []).append((name, z))
+    for at, members in alike.items():
+        first, *rest = sorted(name for name, _z in members)
+        names = " and ".join((first, *(name[:1].lower() + name[1:] for name in rest)))
+        out.append(Rung(members[0][1] / M_PER_IN, (f"{names} ridge {at}",)))
+    return sorted(out, key=lambda rung: rung.z_in)
 
 
 def _rung(level: Level, model: ResolvedModel, stories: dict, finishes: dict, top: float) -> Rung:

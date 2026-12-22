@@ -11,6 +11,7 @@ from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.scene import Pt
 from typehaus.emit.draw.typography import model_in_per_pt
+from typehaus.resolve.overlay import union_all
 
 #: Width of a printed character per point of size, a little over what the sheet face sets.
 _CHAR = 0.58
@@ -37,6 +38,10 @@ class ClearPaper:
 
     def take(self, shape: BaseGeometry) -> None:
         self._labels.append(shape)
+
+    def labels(self) -> BaseGeometry:
+        """Everything lettered so far, as one shape."""
+        return union_all(self._labels)
 
     def take_line(self, shape: BaseGeometry) -> None:
         self._leaders.append(shape)
