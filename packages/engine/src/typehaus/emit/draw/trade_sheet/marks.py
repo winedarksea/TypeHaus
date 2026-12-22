@@ -1,0 +1,214 @@
+"""One name for a thing on the plan and in its schedule: D4, S12, M3, circuit A-14, CO2.
+
+Marks run in reading order over the whole house, so a plan and its schedule count alike.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable, Iterable, Mapping
+
+from typehaus.emit.draw.datum import model_at_level
+from typehaus.emit.draw.plan_labels import room_name
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.model import ResolvedModel
+
+DASH = "—"
+SYSTEM_WORDS = {"supply": "Supply", "return": "Return", "exhaust": "Exhaust",
+                "outdoor_air": "Outdoor air", "transfer": "Transfer"}
+_SYSTEM_ORDER = ("supply", "return", "exhaust", "outdoor_air")
+_TERMINAL = {"supply": "S", "return": "R", "exhaust": "X", "transfer": "T"}
+
+
+def storey_order(model: ResolvedModel) -> dict[str, int]:
+    """Storey tag -> the rank of its level, lowest first."""
+    return {storey.tag: rank for rank, (_primary, here) in enumerate(model.plan.levels())
+            for storey in here}
+
+
+def _numbered(items: Iterable, key: Callable, letter: Callable[..., str]) -> dict[str, str]:
+    count: dict[str, int] = {}
+    out: dict[str, str] = {}
+    for item in sorted(items, key=key):
+        head = letter(item)
+        count[head] = count.get(head, 0) + 1
+        out[item.tag] = f"{head}{count[head]}"
+    return out
+
+
+def duct_marks(model: ResolvedModel) -> dict[str, str]:
+    from typehaus.emit.draw.hvacplan import duct_storeys
+
+    order, on = storey_order(model), duct_storeys(model)
+    system = {name: rank for rank, name in enumerate(_SYSTEM_ORDER)}
+    return _numbered(model.ducts, lambda d: (
+        order.get(on.get(d.uid, d.storey), 0), system.get(d.system, 9), d.tag), lambda _d: "D")
+
+
+def terminal_marks(model: ResolvedModel) -> dict[str, str]:
+    order = storey_order(model)
+    where = {e.tag: order.get(s.tag, 0) for s in model.plan.storeys
+             for e in model.plan.storey_elements(s.tag)}
+    return _numbered((e for e in model.plan.elements_of_kind("Register")),
+                     lambda e: (where.get(e.tag, 0), e.tag),
+                     lambda e: _TERMINAL.get(e.kind.value, "G"))
+
+
+def equipment_marks(model: ResolvedModel) -> dict[str, str]:
+    """Every machine and plenum, M1 up."""
+    order = storey_order(model)
+    where = {e.tag: order.get(s.tag, 0) for s in model.plan.storeys
+             for e in model.plan.storey_elements(s.tag)}
+    return _numbered((e for e in model.plan.elements_of_kind("Equipment")),
+                     lambda e: (where.get(e.tag, 0), e.tag), lambda _e: "M")
+
+
+def panel_letters(model: ResolvedModel) -> dict[str, str]:
+    """Panel tag -> A, B, C ... in the order the panel schedule prints them."""
+    refs = [c.panel_ref for c in model.plan.library.circuits if c.panel_ref]
+    refs += [e.tag for s in model.plan.storeys for e in model.plan.storey_elements(s.tag)
+             if e.element_kind == "ElectricalDevice" and e.kind.value == "panel"]
+    return {tag: chr(ord("A") + i) for i, tag in enumerate(dict.fromkeys(refs))}
+
+
+def circuit_marks(model: ResolvedModel) -> dict[str, str]:
+    """``A-14``: panel and breaker space; a lower-case letter where no space is assigned."""
+    letters = panel_letters(model)
+    spare: dict[str, int] = {}
+    out = {}
+    for circuit in model.plan.library.circuits:
+        letter = letters.get(circuit.panel_ref or "", "")
+        if circuit.slot is not None:
+            place = str(circuit.slot)
+        else:
+            spare[letter] = spare.get(letter, 0) + 1
+            place = _letters(spare[letter])
+        out[circuit.tag] = f"{letter}-{place}" if letter else place
+    return out
+
+
+def _letters(n: int) -> str:
+    out = ""
+    while n:
+        n, rest = divmod(n - 1, 26)
+        out = chr(ord("a") + rest) + out
+    return out
+
+
+def cleanout_marks(model: ResolvedModel) -> dict[str, str]:
+    order = storey_order(model)
+    return _numbered(model.drain_cleanouts, lambda c: (order.get(c.storey, 0), c.tag),
+                     lambda _c: "CO")
+
+
+def sleeve_marks(model: ResolvedModel) -> dict[str, str]:
+    order = storey_order(model)
+    return _numbered(model.sleeves, lambda s: (order.get(s.storey, 0), s.tag), lambda _s: "SL")
+
+
+# ------------------------------------------------------------------------- words
+def equipment_name(model: ResolvedModel, element) -> str:
+    """The type's name up to its first comma."""
+    types = {t.tag: t for t in model.plan.library.equipment_types}
+    name = getattr(types.get(element.type_ref or ""), "name", "") or ""
+    head = name.split(",")[0].split(" with ")[0].strip()
+    return re.sub(r"\s*\([^)]*\)", "", head) or element.kind.value.replace("_", " ").capitalize()
+
+
+def names_by_tag(model: ResolvedModel) -> Mapping[str, str]:
+    """What a schedule calls each thing it refers to, by tag."""
+    words: dict[str, str] = {r.tag: room_name(model, r.tag).capitalize() for r in model.rooms}
+    marks = {**equipment_marks(model), **duct_marks(model), **terminal_marks(model),
+             **circuit_marks(model)}
+    for element in model.plan.elements_of_kind("Equipment"):
+        words[element.tag] = f"{equipment_name(model, element)} ({marks[element.tag]})"
+    for tag, letter in panel_letters(model).items():
+        words[tag] = f"Panel {letter}"
+    for tag, mark in marks.items():
+        words.setdefault(tag, mark)
+    library = model.plan.library
+    for kinds, catalog in (("Fixture", library.fixture_types),
+                           ("Appliance", library.appliance_types)):
+        types = {t.tag: t for t in catalog}
+        for element in model.plan.elements_of_kind(kinds):
+            product = types.get(element.type_ref or "")
+            if product is not None:
+                words[element.tag] = fixture_name(product)
+    devices = {t.tag: t for t in library.electrical_device_types}
+    for element in model.plan.elements_of_kind("ElectricalDevice"):
+        product = devices.get(element.type_ref or "")
+        words.setdefault(element.tag, getattr(product, "name", "").split(",")[0]
+                         or element.kind.value.replace("_", " "))
+    return words
+
+
+def fixture_name(product) -> str:
+    return re.sub(r"\s*\([^)]*\)", "", (product.name or "").split(",")[0]).strip() or "Fixture"
+
+
+_TAG = re.compile(r"\b[A-Z]{1,5}(?:-[A-Z0-9]+){1,6}\b")
+_URL = re.compile(r"(?:https?://)?\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|gov|ca)\b(?:/[^\s,;)]*)?")
+_NOTE_FILE = re.compile(r"[,;:]?\s*\bnotes/[\w./-]+\.md\b(?:\s+(?:s\.|section|lines?)\s*[\d.–-]+)?")
+_SHOP_PART = re.compile(r"\b(?:Project fabrication )?TH-[A-Z0-9-]+\s*")
+_SPELT = (("centre", "center"), ("centred", "centered"), ("vapour", "vapor"), ("colour", "color"))
+_ASIDE = re.compile(r"\s*\((?:[^()]*\b(?:owner|read|refused|proofread)\b[^()]*)\)")
+
+
+def plain(text: str, names: Mapping[str, str]) -> str:
+    """``text`` with every model tag as its printed name; web addresses, files and the
+    author's asides dropped."""
+    text = _URL.sub("", _NOTE_FILE.sub("", _ASIDE.sub("", text)))
+
+    def named(match: re.Match) -> str:
+        return names.get(match.group(0), match.group(0))
+
+    text = _SHOP_PART.sub("shop fabricated ", text)
+    text = _TAG.sub(named, text)
+    for ours, printed in reversed(_SPELT):
+        text = re.sub(rf"\b{ours}\b", printed, text)
+    text = re.sub(r"\(\s*[,;:]?\s*\)", "", text)
+    return re.sub(r"\s+([,;.)])", r"\1", re.sub(r"\s{2,}", " ", text)).strip(" ,;:")
+
+
+_CODE = re.compile(r"\b(?:IMC|IRC|IFGC|IPC|UPC|NEC|NFPA|SMACNA|ASHRAE|AMCA|UL|ACCA|Minn\. R\.)"
+                   r"[^;:]*")
+
+
+def citation(text: str) -> str:
+    """The code or standard a catalog note cites, its first clause only."""
+    cleaned = plain(text, {})
+    found = _CODE.match(cleaned)
+    if found is None:
+        return ""
+    head = found.group(0)
+    while head.count("(") > head.count(")"):   # cut inside a parenthesis
+        more = cleaned.find(")", len(head))
+        if more < 0:
+            break
+        head = cleaned[:more + 1]
+    return head.split(", read")[0].strip(" ,")
+
+
+def room_words(model: ResolvedModel, tag: str | None) -> str:
+    return room_name(model, tag).capitalize() if tag else DASH
+
+
+def duct_size(duct) -> str:
+    """``6"`` round, ``18x8`` rectangular, inches."""
+    if duct.diameter_m is not None:
+        return f'{duct.diameter_m / M_PER_IN:.0f}"'
+    return f"{_near(duct.width_m)}x{_near(duct.depth_m)}"
+
+
+def _near(metres: float) -> str:
+    return f"{round(metres / M_PER_IN * 4) / 4:g}"
+
+
+def at_level(model: ResolvedModel, storey: str) -> ResolvedModel:
+    return model_at_level(model, storey)
+
+
+def mark_key(mark: str) -> tuple[str, int, str]:
+    """``D2`` before ``D10``."""
+    found = re.match(r"(\D*)(\d+)(.*)", mark)
+    return (found.group(1), int(found.group(2)), found.group(3)) if found else (mark, 0, "")

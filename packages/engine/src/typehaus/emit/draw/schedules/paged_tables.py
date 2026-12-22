@@ -237,22 +237,23 @@ class _Flow:
 
 
 def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
-             beside: Sequence[Area | None] = ()) -> list[list[Piece]]:
+             beside: Sequence[Area | None] = (), *, level: bool = True) -> list[list[Piece]]:
     """Every page's pieces; ``beside`` is what each of the first pages has left round a drawing,
-    ``None`` for no room. Such a page comes back even when it is empty."""
+    ``None`` for no room. Such a page comes back even when it is empty. ``level=False`` stacks
+    whole tables down each column rather than spreading them across the page."""
     blocks = [block for block in blocks if _content(block)]
-    best = _pages(blocks, size, beside, _SQUEEZES[0])
+    best = _pages(blocks, size, beside, _SQUEEZES[0], level)
     for squeeze in _SQUEEZES[1:]:
         if len(best) <= max(1, len(beside)):
             break
-        tighter = _pages(blocks, size, beside, squeeze)
+        tighter = _pages(blocks, size, beside, squeeze, level)
         if len(tighter) < len(best):
             best = tighter
     return best
 
 
 def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
-           beside: Sequence[Area | None], squeeze: float) -> list[list[Piece]]:
+           beside: Sequence[Area | None], squeeze: float, level: bool = True) -> list[list[Piece]]:
     full = table_area(size)
     flow = _Flow(blocks, full.x1 - full.x0, squeeze)
     at, end = _At(), len(blocks)
@@ -261,7 +262,8 @@ def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
         area = beside[len(pages)] if len(pages) < len(beside) else full
         pieces: list[Piece] = []
         if area is not None and at.block < end:
-            pieces, at = flow.level(at, end, area)
+            pieces, at = (flow.level(at, end, area) if level else
+                          flow.fill(at, end, area, area.y1 - area.y0))
         if not pieces and area is full:
             pieces, at = flow.force(at, area)
         pages.append(pieces)

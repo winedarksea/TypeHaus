@@ -6,7 +6,7 @@ from functools import partial
 from typehaus.emit.draw.datum import at_level
 from typehaus.emit.draw.drainageplan import build_drainage_plan, has_drainage_content
 from typehaus.emit.draw.electricalplan import build_electrical_plan, has_electrical_content
-from typehaus.emit.draw.hvacplan import build_hvac_plan, has_hvac_content
+from typehaus.emit.draw.hvacplan import has_hvac_content
 from typehaus.emit.draw.lightingplan import build_lighting_plan, has_lighting_content
 from typehaus.emit.draw.plan_enlarged import enlarged_groups, enlarged_plan_sheet, enlarged_title
 from typehaus.emit.draw.plumbingplan import build_plumbing_plan, has_plumbing_content
@@ -32,7 +32,7 @@ from typehaus.emit.draw.schedules.mechanical import (
     mechanical_tables,
     write_mechanical_schedule,
 )
-from typehaus.emit.draw.schedules.paged_tables import page_count
+from typehaus.emit.draw.schedules.paged_tables import continuation_number, page_count
 from typehaus.emit.draw.schedules.plumbing import (
     has_plumbing_schedule,
     plumbing_tables,
@@ -41,6 +41,8 @@ from typehaus.emit.draw.schedules.plumbing import (
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import SheetSpec, drawing_sheet, table_sheet
 from typehaus.emit.draw.trade_frame import trade_plan_sheet
+from typehaus.emit.draw.trade_sheet.hvac import HVAC
+from typehaus.emit.draw.trade_sheet.sheet import Trade, trade_sheet, trade_views
 from typehaus.emit.draw.view_index import SERIES_SHEETS
 from typehaus.emit.draw.view_titles import storey_view
 from typehaus.resolve.model import ResolvedModel
@@ -49,8 +51,23 @@ _PLANS = {"plumbing": "plumbing plan", "drainage": "drainage plan", "hvac": "HVA
           "electrical": "electrical plan", "lighting": "lighting plan"}
 
 
+def _level_plans(trade: Trade, index: int, storey_tag: str, level: ResolvedModel,
+                 paper: tuple[float, float], **spec) -> list[SheetSpec]:
+    """``P-101``, ``P-102`` … one plan of ``trade`` per level, and ``P-102.1`` past its match
+    line."""
+    letter, _, first = SERIES_SHEETS[trade.family].partition("-")
+    number = f"{letter}-{int(first) + index - 1}"
+    words = _PLANS[trade.family]
+    out = []
+    for page, view in enumerate(trade_views(level, storey_tag, paper, trade)):
+        title = (storey_view(storey_tag, words) if not page
+                 else f"{view.name.capitalize()} {words}")
+        out.append(drawing_sheet(continuation_number(number, page), title, view.id,
+                                 trade_sheet(trade, storey_tag, view), north_arrow=True, **spec))
+    return out
+
+
 def _level_plan(family: str, index: int, storey_tag: str, scene, **spec) -> SheetSpec:
-    """``P-101``, ``P-102`` … one plan of ``family`` per level."""
     letter, _, first = SERIES_SHEETS[family].partition("-")
     return drawing_sheet(f"{letter}-{int(first) + index - 1}",
                          storey_view(storey_tag, _PLANS[family]), f"{family}.{storey_tag}",
@@ -100,8 +117,7 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
 
     hvac_storeys = [tag for tag in level_tags if has_hvac_content(at[tag], tag)]
     for index, storey_tag in enumerate(hvac_storeys, start=1):
-        sheets.append(_level_plan("hvac", index, storey_tag,
-                                  trade_plan_sheet(build_hvac_plan, storey_tag)))
+        sheets += _level_plans(HVAC, index, storey_tag, at[storey_tag], paper)
     if has_mechanical_schedule(model):
         # Duct construction + duct/terminal schedules (#114), paged like S-602.
         sheets.append(table_sheet("schedule.ducts", "Duct and air terminal schedules",
