@@ -11,6 +11,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from typehaus.emit.draw.plan_labels import inches_fraction
+from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.resolve.partition import bearing_ref_tags, takes_a_deflection_gap
@@ -78,24 +79,24 @@ def stud_stack_notes(model: ResolvedModel, storey_tags: tuple[str, ...] | None =
         datum = storey.elevation.meters / M_PER_IN
         seat = Counter(round(w.frame_base_z_m / M_PER_IN - datum, 4) for w in walls)
         seat_in = seat.most_common(1)[0][0]
-        parts = [f"{storey.tag.upper()} WALLS STAND ON THE SUBFLOOR, BOTTOM PLATE "
-                 f"+{inches_fraction(seat_in)} OVER THE TOP OF JOISTS"]
+        parts = [f"{storey_name(storey.tag)} walls stand on the subfloor, bottom plate "
+                 f"{inches_fraction(seat_in)} above the top of the joists"]
         bearing = Counter(s for w in walls
                           if not takes_a_deflection_gap(model, w, bearing_refs)
                           and (s := _stack(w)) is not None)
         if bearing:
             sole, stud, plates, top = bearing.most_common(1)[0][0]
-            parts.append(f"BEARING STUDS {inches_fraction(stud)}: {inches_fraction(seat_in)}"
-                         f" + {inches_fraction(sole)} SOLE + {inches_fraction(stud)} + "
-                         f"{inches_fraction(plates)} DOUBLE TOP = {inches_fraction(top - datum)}"
-                         f" TO THE JOIST SOFFIT")
+            parts.append(f"bearing studs {inches_fraction(stud)}: {inches_fraction(seat_in)}"
+                         f" + {inches_fraction(sole)} sole + {inches_fraction(stud)} + "
+                         f"{inches_fraction(plates)} double top = {inches_fraction(top - datum)}"
+                         f" to the joist soffit")
         gapped = [w for w in walls if takes_a_deflection_gap(model, w, bearing_refs)]
         partition = Counter(s for w in gapped if (s := _stack(w)) is not None)
         if partition:
             _sole, stud, _plates, top = partition.most_common(1)[0][0]
             soffits = [z for w in gapped if (z := deck_underside_over(model, w)) is not None]
-            gap = f", {inches_fraction(min(soffits) / M_PER_IN - top)} UNDER THE STRUCTURE " \
-                  f"(SDPW DEFLECTOR)" if soffits else ""
-            parts.append(f"PARTITION STUDS {inches_fraction(stud)}{gap}")
+            gap = f", {inches_fraction(min(soffits) / M_PER_IN - top)} under the structure " \
+                  f"(SDPW deflector screws)" if soffits else ""
+            parts.append(f"partition studs {inches_fraction(stud)}{gap}")
         lines.append("; ".join(parts) + ".")
     return tuple(lines)
