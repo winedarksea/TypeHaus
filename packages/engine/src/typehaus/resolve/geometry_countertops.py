@@ -13,7 +13,14 @@ from typing import Any
 from shapely.geometry import Point, Polygon
 
 from typehaus.model.canvas import model_symbol_for
-from typehaus.model.placeable_symbols._solid_surface_vanity import deck_height
+from typehaus.model.placeable_symbols._solid_surface_vanity import (
+    CABINET_BOTTOM_IN,
+    CABINET_DEPTH_IN,
+    CABINET_HEIGHT_IN,
+    REFERENCE_DEPTH_IN,
+    TOP_THICKNESS_IN,
+    deck_height,
+)
 from typehaus.resolve.fillet import filleted_ring
 from typehaus.resolve.geometry_ir import GPrism
 from typehaus.resolve.model import ResolvedCountertop, ResolvedModel
@@ -23,8 +30,8 @@ from typehaus.resolve.overlay import union_all
 SINK_SYMBOLS = frozenset({"sink-base", "sektion-axstad-kitchen-sink", "vanity"})
 #: Plan or model symbols whose counter a declared cutout over them hands to the slab: a sink
 #: base's centred schematic, a seam-bonded vanity's deck (its bowl mouth is the cutout).
-_CUTOUT_REPLACES = frozenset({"sink-base", "sektion-axstad-kitchen-sink",
-                              "solid-surface-vanity", "sektion-vanity", "sektion-vanity-indy"})
+_BONDED_VANITIES = frozenset({"solid-surface-vanity", "sektion-vanity", "sektion-vanity-indy"})
+_CUTOUT_REPLACES = _BONDED_VANITIES | {"sink-base", "sektion-axstad-kitchen-sink"}
 
 _PLACEABLE_TYPE_COLLECTIONS = ("furniture_types", "fixture_types", "appliance_types",
                                "equipment_types")
@@ -61,6 +68,23 @@ def _keeps_symbol_counter(obj: Any, top: ResolvedCountertop,
     return plan_symbol in SINK_SYMBOLS
 
 
+def _vanity_deck(product_type: Any, symbol: str) -> float:
+    return deck_height(product_type.height.meters,
+                       "indy" if symbol.endswith("-indy") else "genta")
+
+
+def vanity_cabinet(product_type: Any) -> tuple[float, float, float] | None:
+    """``(depth, bottom, top)`` of a bonded vanity's cabinet box as drawn, metres off its
+    base; ``None`` for a type whose envelope is its cabinet."""
+    symbol = model_symbol_for(product_type)
+    if symbol not in _BONDED_VANITIES:
+        return None
+    reach = CABINET_BOTTOM_IN + CABINET_HEIGHT_IN
+    unit = _vanity_deck(product_type, symbol) / (reach + TOP_THICKNESS_IN)
+    depth = product_type.footprint[1].meters * CABINET_DEPTH_IN / REFERENCE_DEPTH_IN
+    return depth, CABINET_BOTTOM_IN * unit, reach * unit
+
+
 def countertop_top_z(model: ResolvedModel, top: ResolvedCountertop) -> float | None:
     """The slab's top: the highest host counter (a vanity's deck, not its spout)."""
     objects = {obj.tag: obj for obj in model.canvas_objects}
@@ -73,12 +97,10 @@ def countertop_top_z(model: ResolvedModel, top: ResolvedCountertop) -> float | N
             continue
         product_type = types.get(obj.type_ref)
         symbol = model_symbol_for(product_type)
-        if symbol in {"solid-surface-vanity", "sektion-vanity", "sektion-vanity-indy"}:
+        if symbol in _BONDED_VANITIES:
             # Overall fixture height includes the spout; the overhang meets the bonded deck.
             tops.append(obj.body_z1_m - product_type.height.meters
-                        + deck_height(product_type.height.meters,
-                                      "indy" if symbol.endswith("-indy")
-                                      else "genta"))
+                        + _vanity_deck(product_type, symbol))
         else:
             tops.append(obj.body_z1_m)
     return max(tops) if tops else None

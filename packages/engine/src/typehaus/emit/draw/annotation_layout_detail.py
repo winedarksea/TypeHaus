@@ -375,7 +375,10 @@ def layout_detail(scene: Scene, frame: Frame) -> Scene:
     #    can be, never with a leader across a label or an earlier bubble.
     radius = bubble_radius_in(scale)
     side_pt = 2.0 * radius / per_pt + 2.0  # the outline and some air
-    for key, (text, leader, outline) in sorted(bubbles.items()):
+    # Targets at one height go outermost first, so an inner one is not boxed in behind it.
+    order = sorted(bubbles.items(), key=lambda kv: (round(kv[1][1].to[1], 3),
+                                                    -kv[1][1].to[0], kv[0]))
+    for key, (text, leader, outline) in order:
         target = leader.to
         cands = [Candidate(text.anchor, "center")]
         for reach in _BUBBLE_RADII:

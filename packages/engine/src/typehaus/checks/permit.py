@@ -51,6 +51,14 @@ class PermitChecklistItem:
     # covered by one and the same signoff — the common case, and the only one a single
     # credit line can honestly letter.
     signoff: Signoff | None = None
+    # Every distinct state behind ``seal``, for printed words only: the worst one hides a
+    # stale seal beside an unsealed item. The gate reads ``seal``.
+    seal_states: frozenset[Freshness] = frozenset()
+
+    @property
+    def stale(self) -> bool:
+        """Whether any seal on this line is out of date."""
+        return self.seal is Freshness.STALE or Freshness.STALE in self.seal_states
 
     @property
     def sealed(self) -> bool:
@@ -127,7 +135,7 @@ class PermitChecklist:
     @property
     def stale_seals(self) -> tuple[PermitChecklistItem, ...]:
         """Items sealed once, whose model or calculation has moved since."""
-        return tuple(item for item in self.items if item.seal is Freshness.STALE)
+        return tuple(item for item in self.items if item.stale)
 
     @property
     def engineered(self) -> tuple[PermitChecklistItem, ...]:
@@ -173,13 +181,13 @@ def _item_from_findings(label: str, check_ids: tuple[str, ...], findings: list[F
                  if any(x.authority is Authority.ENGINEERED for x in matched)
                  else Authority.PRESCRIPTIVE)
     items = tuple(sorted({x.engineering_item for x in matched if x.engineering_item}))
-    seal, signoff = _seal_state(items, report)
+    seal, signoff, states = _seal_state(items, report)
     # Precedence lives in ``findings.fold_results`` — the inspection board asks the same
     # question of the same registry, and two copies of it would be two definitions of what
     # a passing line is.
     result, detail = fold_results(matched)
     return PermitChecklistItem(label, result, detail, check_ids, blocking, authority,
-                               items, seal, signoff)
+                               items, seal, signoff, states)
 
 
 #: Worst-first. One stale item on a line of four makes the whole line stale, and an
@@ -190,11 +198,11 @@ _SEAL_ORDER = (Freshness.UNSEALED, Freshness.UNPINNABLE, Freshness.STALE,
                Freshness.UNPINNED, Freshness.ACCEPTED, Freshness.FRESH)
 
 
-def _seal_state(items: tuple[str, ...],
-                report: CheckReport | None) -> tuple[Freshness | None, Signoff | None]:
+def _seal_state(items: tuple[str, ...], report: CheckReport | None,
+                ) -> tuple[Freshness | None, Signoff | None, frozenset[Freshness]]:
     """How the seals on one permit line's engineering items stand right now."""
     if not items or report is None:
-        return None, None
+        return None, None, frozenset()
     register: EngineeringRegister = report.engineering_register
     states: list[Freshness] = []
     signoffs: set[str] = set()
@@ -209,7 +217,7 @@ def _seal_state(items: tuple[str, ...],
     worst = min(states, key=_SEAL_ORDER.index)
     # One credit line can only name one engineer. Two signoffs on a line is a real and
     # legitimate arrangement; it just is not something a single "sealed by" can letter.
-    return worst, (found if len(signoffs) == 1 else None)
+    return worst, (found if len(signoffs) == 1 else None), frozenset(states)
 
 
 def _integrity_item(findings: list[Finding],

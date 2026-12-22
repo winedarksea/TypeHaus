@@ -93,11 +93,11 @@ class Building:
 
 def buildings(model: ResolvedModel) -> list[Building]:
     """Every roofed structure, largest first: walled ones by their walls' outline over all
-    storeys, then an open roof on posts by its roof."""
+    storeys, then an open roof on posts by what of it no building above already covers."""
     from shapely.geometry import LineString, Polygon
     from shapely.ops import polygonize
 
-    from typehaus.resolve.overlay import union_all
+    from typehaus.resolve.overlay import difference, union_all
 
     roofs = [Polygon(roof.footprint) for roof in model.roofs if len(roof.footprint) >= 3]
     loops = []
@@ -110,6 +110,8 @@ def buildings(model: ResolvedModel) -> list[Building]:
     parts = [p for p in getattr(merged, "geoms", (merged,)) if not p.is_empty]
     walled = sorted((p for p in parts if sum(r.intersection(p).area for r in roofs)
                      >= p.area / 2.0), key=lambda p: -p.area)
+    if not walled and parts:  # walls no roof covers yet: the largest outline is the house
+        walled = [max(parts, key=lambda p: p.area)]
     garages = [Polygon(room.axis_face).representative_point() for room in model.rooms
                if room.occupancy == "garage" and len(room.axis_face) >= 3]
     out = []
@@ -118,8 +120,12 @@ def buildings(model: ResolvedModel) -> list[Building]:
         out.append(Building(
             ("HOUSE AND ATTACHED GARAGE" if garage else "HOUSE") if index == 0
             else "DETACHED GARAGE" if garage else "ACCESSORY BUILDING", part))
-    out += [Building(OPEN_ROOF, roof) for roof in roofs
-            if not any(roof.intersection(p).area > roof.area / 2.0 for p in walled)]
+    for roof in roofs:
+        if any(roof.intersection(p).area > roof.area / 2.0 for p in walled):
+            continue
+        rest = difference(roof, union_all([b.footprint for b in out])) if out else roof
+        if rest.area * SF_PER_M2 >= 1.0:
+            out.append(Building(OPEN_ROOF, rest))
     return out
 
 
@@ -144,6 +150,13 @@ def impervious_ft2(site: Site) -> dict[str, float]:
     return out
 
 
+def _surfaces(site: Site) -> list:
+    from shapely.geometry import Polygon
+
+    return [Polygon([p.xy_m for p in s.outline]) for s in site.impervious_surfaces
+            if len(s.outline) >= 3]
+
+
 def _exterior_pours(model: ResolvedModel, site: Site) -> object:
     """Slabs on the ground outside every building that no ``ImperviousSurface`` covers."""
     from shapely.geometry import Polygon
@@ -155,19 +168,16 @@ def _exterior_pours(model: ResolvedModel, site: Site) -> object:
                         union_all([Polygon(ring) for ring in solid.voids]))
              for solid in model.solids
              if is_pour_slab(solid.category) and len(solid.outline) >= 3]
-    counted = [b.footprint for b in buildings(model) if b.label != OPEN_ROOF]
-    counted += [Polygon([p.xy_m for p in s.outline]) for s in site.impervious_surfaces]
+    counted = [b.footprint for b in buildings(model)] + _surfaces(site)
     return difference(union_all(pours), union_all(counted))
 
 
 def total_impervious_ft2(model: ResolvedModel, site: Site) -> float:
     """Ground covered by roofs, paving and exterior concrete, each square foot once."""
-    from shapely.geometry import Polygon
-
     from typehaus.resolve.overlay import union_all
 
     shapes = [building.footprint for building in buildings(model)]
-    shapes += [Polygon([p.xy_m for p in s.outline]) for s in site.impervious_surfaces]
+    shapes += _surfaces(site)
     shapes.append(_exterior_pours(model, site))
     return float(union_all(shapes).area) * SF_PER_M2
 

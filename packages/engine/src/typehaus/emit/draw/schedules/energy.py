@@ -36,15 +36,24 @@ _COMPLIANCE_PATH = ("PRESCRIPTIVE — MN 1322 (IRC N1102.1.2), CLIMATE ZONE 6. "
                     "No total-UA trade-off and no performance path is claimed.")
 
 
+def _envelope_rows(model: ResolvedModel) -> list:
+    """The graded envelope, less the catalog windows and doors nobody placed."""
+    from typehaus.checks.code.mn_energy import evaluate_envelope
+
+    placed = {opening.type_ref for opening in model.openings}
+    return [row for row in evaluate_envelope(model, model.plan)
+            if row.role not in ("window", "door") or row.component in placed]
+
+
 def energy_blocks(model: ResolvedModel,
                   preferences: Preferences | None = None) -> list[ScheduleBlock]:
     """G-004 — compliance path, the prescriptive envelope, WWR, and air leakage."""
     from typehaus.checks.building_science.wwr import wwr_summary
-    from typehaus.checks.code.mn_energy import air_leakage_summary, evaluate_envelope
+    from typehaus.checks.code.mn_energy import air_leakage_summary
     from typehaus.checks.registry import Preferences
 
     prefs = preferences if preferences is not None else Preferences()
-    rows = list(evaluate_envelope(model, model.plan))
+    rows = _envelope_rows(model)
     unknown = sum(1 for row in rows if row.verdict == "unknown")
     failing = sum(1 for row in rows if row.verdict == "fail")
     return [
@@ -322,10 +331,8 @@ _CERTIFICATE_BLANKS = (
 
 
 def _certificate_rows(model: ResolvedModel, vent, leakage) -> list[tuple[str, str]]:
-    from typehaus.checks.code.mn_energy import evaluate_envelope
-
     by_role: dict[str, list[str]] = {}
-    for row in evaluate_envelope(model, model.plan):
+    for row in _envelope_rows(model):
         by_role.setdefault(row.role, []).append(row.provided)
     rows = [(label, " / ".join(sorted(set(by_role.get(role, [])))) or NOT_MODELLED)
             for label, role in _CERTIFICATE_ROLES]

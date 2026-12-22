@@ -12,12 +12,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleTable, note_blocks
-from typehaus.emit.draw.schedules.cover import (  # noqa: F401 — re-exported
-    _code_summary_rows,
-    _gate_statement,
-    _project_data_rows,
-    _write_cover,
-)
 from typehaus.emit.draw.schedules.energy import (  # noqa: F401 — re-exported
     _write_energy_sheet,
     _write_ventilation_sheet,

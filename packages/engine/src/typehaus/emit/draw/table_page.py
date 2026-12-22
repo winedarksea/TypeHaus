@@ -67,8 +67,11 @@ def _warn_stamp(fig, number: str, size: tuple[float, float]) -> None:
     if box is None:
         return
     renderer = fig.canvas.get_renderer()
-    items = [ax.get_window_extent(renderer) for ax in fig.axes]
-    items += [text.get_window_extent(renderer) for text in fig.texts]
+    # An axes over the whole sheet is a drawing surface: what counts is what it letters.
+    page = [ax for ax in fig.axes if ax.get_position().width >= 1.0]
+    items = [ax.get_window_extent(renderer) for ax in fig.axes if ax not in page]
+    items += [text.get_window_extent(renderer)
+              for text in (*fig.texts, *(text for ax in page for text in ax.texts))]
     hits = sum(overlaps(tuple(v / fig.dpi for v in item.extents), box) for item in items)
     if hits:
         _LOG.warning("%s: %d table or text block(s) in the review-stamp space", number, hits)

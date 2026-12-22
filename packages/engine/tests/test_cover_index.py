@@ -5,18 +5,15 @@ from __future__ import annotations
 import pytest
 
 from typehaus.emit.draw.cover_sheets import COVER, converge
-from typehaus.emit.draw.schedules.cover_index import (
-    INDEX_COLUMN_IN,
-    INDEX_PT,
-    INDEX_TIGHT_PITCH_IN,
-    INDEX_TIGHT_PT,
-    expand_numbers,
-)
+from typehaus.emit.draw.schedules.cover_index import GROUP_AIR, MAX_COLUMNS, STEPS
 from typehaus.emit.draw.sheet_writer import ARCH_D, LEDGER
 
-# Tight lettering, 3 columns of 10 rows on the first page and of 20 on each later one.
-_WIDTH = 3.2 * INDEX_COLUMN_IN * INDEX_TIGHT_PT / INDEX_PT
-_FIRST, _LATER = 10.5 * INDEX_TIGHT_PITCH_IN, 20.5 * INDEX_TIGHT_PITCH_IN
+# At the smallest step: two columns of 10 sheets on the cover, of 20 on each later page.
+# Every column opens under its discipline heading (1.25 lines); G to A costs another and air.
+_PITCH = STEPS[-1][1]
+_HEAD = 1.25
+_FIRST = (10 + 2 * _HEAD + GROUP_AIR) * _PITCH
+_LATER = (20 + _HEAD) * _PITCH
 
 
 def _rest(count: int) -> list[tuple[str, str]]:
@@ -25,31 +22,26 @@ def _rest(count: int) -> list[tuple[str, str]]:
 
 def _pages(count: int):
     return converge(_rest(count), first_height_in=_FIRST, later_height_in=_LATER,
-                    width_in=_WIDTH)
+                    width_in=12.0)
+
+
+def _printed(pages) -> list[str]:
+    return [row.number for page in pages for row in page.rows if row.number]
 
 
 def test_an_index_that_fits_stays_on_the_cover():
-    assert len(_pages(10)) == 1
+    pages = _pages(10)
+    assert len(pages) == 1 and MAX_COLUMNS == 2
+    assert _printed(pages) == [COVER, *(number for number, _ in _rest(10))]
 
 
-def test_the_continuation_page_is_itself_an_entry():
-    """G-001 holds 30; 30 sheets plus the cover is 31, so G-001.1 exists, and as an entry
-    it is the 32nd. Both fit on two pages."""
-    pages = _pages(30)
-    printed = expand_numbers([e for page in pages for e in page.entries])
-    assert len(pages) == 2
-    assert printed[:2] == [COVER, f"{COVER}.1"]
-
-
-def test_a_continuation_that_pushes_the_index_over_a_page_adds_another():
-    """Two pages hold 30 + 60 = 90 lines. 88 sheets plus the cover and G-001.1 fills them
-    exactly; one more sheet needs G-001.2, which is one more line again."""
-    assert len(_pages(88)) == 2
-    pages = _pages(89)
-    assert len(pages) == 3
-    printed = expand_numbers([e for page in pages for e in page.entries])
-    assert printed[:3] == [COVER, f"{COVER}.1", f"{COVER}.2"]
-    assert len(printed) == 89 + 3
+def test_the_continuation_pages_are_themselves_entries():
+    """Growing the set one sheet at a time: the index names every page it took, including
+    where one more sheet pushes it over and its own new entry has to fit too."""
+    for count in range(15, 70):
+        pages = _pages(count)
+        cover = [COVER, *(f"{COVER}.{i}" for i in range(1, len(pages)))]
+        assert _printed(pages) == [*cover, *(number for number, _ in _rest(count))]
 
 
 @pytest.mark.parametrize("sets", ["permit", "full"])
@@ -63,5 +55,4 @@ def test_every_emitted_sheet_is_printed_on_the_index(catlin_sheet_index, sets, p
     assert cover == [COVER, *(f"{COVER}.{i}" for i in range(1, len(cover)))]
     plan = sheets[0].page.keywords["plan"]
     assert len(plan.pages) == len(cover)
-    printed = expand_numbers([e for page in plan.pages for e in page.entries])
-    assert printed == numbers
+    assert _printed(plan.pages) == numbers

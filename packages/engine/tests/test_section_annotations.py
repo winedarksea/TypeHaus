@@ -15,7 +15,11 @@ from typehaus.emit.draw.elevation_annotate import feet_inches_signed, merged_lev
 from typehaus.emit.draw.plan_labels import room_display_name
 from typehaus.emit.draw.lineweights import CUT_HEAVY
 from typehaus.emit.draw.scene import ArchDimension, Leader, Polyline, Symbol, Text
-from typehaus.emit.draw.section import build_center_section, build_section
+from typehaus.emit.draw.section import (
+    build_annotated_section,
+    build_center_section,
+    build_section,
+)
 from typehaus.emit.draw.section_annotate import (
     SECTION_RESERVATION_SCALE,
     annotate_building_section,
@@ -131,33 +135,25 @@ def test_grade_line_is_drawn_outboard_of_the_building_only(section):
     assert min(p[0] for p in right.points) >= inner_lo
 
 
-def test_section_ground_runs_are_flat_at_the_soil_plane(section):
-    """A cut has soil on both sides of it, so the section keeps the symmetric 10' band.
+def test_section_ground_meets_the_house_at_the_site_grade(section, catlin_model_ro):
+    """Each run is the finished-grade surface on the cut: the site grade at the foundation,
+    falling away from it."""
+    grade = catlin_model_ro.plan.project.site.grade.meters / M_PER_IN
+    runs = sorted((n for n in section.nodes
+                   if isinstance(n, Polyline) and n.layer == "L-SITE-GRAD"
+                   and n.lineweight == CUT_HEAVY), key=lambda n: n.points[0][0])
+    left, right = runs
+    assert left.points[-1][1] == pytest.approx(grade, abs=0.01)
+    assert right.points[0][1] <= grade  # starts past the walk slab
+    assert left.points[0][1] < grade and right.points[-1][1] < grade
 
-    That band is exactly what a *facade* must not use, and the difference is deliberate:
-    an elevation looks at one wall, and the ground behind it is the far side of the house.
-    Both of this cut's runs sample the near ring on each side and sit at -3'-0" across
-    everything they draw beside the building.
 
-    **The east run is not flat to its very end, and that is honest rather than a defect.**
-    The profile is extended a flat 24" past the drawn extent, and when the garage pushed
-    that extent past the x=39'-0" spot on 2026-09-10, the extension started interpolating
-    toward the x=45'-0" spot at -3'-4". The line falls 0.09" over its last 1.6" — the real
-    beginning of the fall away to the east, and invisible at any sheet scale.
-    """
-    runs = [n for n in section.nodes
-            if isinstance(n, Polyline) and n.layer == "L-SITE-GRAD"
-            and n.lineweight == CUT_HEAVY]
-    assert len(runs) == 2
-    # Since 2026-09-21 the east sidewalk (to x=42') carries the drawn extent 6' further east,
-    # so the east run starts beyond the walk, where the ground is already falling toward the
-    # x=45' spot at -3'-4". Both runs stay between the soil plane and that lowest spot.
-    for run in runs:
-        assert all(-40.0 - 1e-6 <= point[1] <= -36.0 + 1e-6 for point in run.points), run.points
-    # -38.38 since 2026-11-24: the cut station is the dwelling walls' y midpoint, and with
-    # W-B-BRICK (south of y=0) gone it sits on the house's own 18'-0" centre, where the band
-    # captures the falling spots on both sides rather than the -3'-0" soil-plane spot.
-    assert max(max(p[1] for p in run.points) for run in runs) == pytest.approx(-38.38, abs=0.01)
+@pytest.mark.parametrize("tag", ["SL-S-DRYFIRE", "SL-S-STUDY"])
+def test_a_crop_with_no_open_ground_has_no_grade_line(catlin_model_ro, tag):
+    """One crop is all basement, the other starts a storey above grade."""
+    view = next(s for s in catlin_model_ro.plan.elements_of_kind("Slice") if s.tag == tag)
+    scene = build_annotated_section(catlin_model_ro, view)
+    assert not [n for n in scene.nodes if getattr(n, "layer", "") == "L-SITE-GRAD"]
 
 
 def test_a_structure_spot_beside_the_cut_is_not_section_ground(catlin_model, plane):

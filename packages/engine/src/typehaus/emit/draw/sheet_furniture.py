@@ -73,6 +73,21 @@ def _draw_scale_bar(fig, scale_in_per_ft: float, scale_label: str,
             **text_kw(CAPTION, color=INK))
 
 
+def draw_foot_bar(ax, scale_in_per_ft: float, *, right: float, y: float) -> None:
+    """A small two-segment graphic scale ending at ``right``, on paper-inch axes."""
+    from matplotlib.patches import Rectangle
+
+    feet = next((s for s in _SEGMENT_FT if 0.7 <= s * scale_in_per_ft <= 2.0), 10.0)
+    seg = feet * scale_in_per_ft
+    for i in range(2):
+        x = right - (2 - i) * seg
+        ax.add_patch(Rectangle((x, y - 0.08), seg, 0.08, facecolor=INK if i == 0 else "white",
+                               edgecolor=INK, linewidth=0.6))
+    for i in range(3):
+        ax.text(right - (2 - i) * seg, y - 0.12, _ft_label(i * feet), ha="center", va="top",
+                **text_kw(CAPTION, color=INK))
+
+
 def _ft_label(feet: float) -> str:
     if feet == 0:
         return "0"

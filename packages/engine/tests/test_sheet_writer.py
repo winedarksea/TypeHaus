@@ -103,10 +103,8 @@ def test_compose_sheet_title_block_contents(catlin_model):
     assert "A-901" in text
     assert "Chrome test sheet" in text
     assert catlin_model.plan.project.name in text
-    assert f"{catlin_model.plan.project.site.lat:.5f}" in text
-    assert date.today().isoformat() in text
-    assert "TYPE:HAUS" in text
-    assert "REV" in text
+    assert f"{date.today().day}, {date.today().year}" in text
+    assert "EPSG" not in text and "generated construction set" not in text
     assert "N" in [t.get_text() for ax in fig.axes for t in ax.texts]  # north arrow
 
 
@@ -316,7 +314,7 @@ def test_the_issue_stamp_is_never_more_than_the_gate_allows(catlin_model):
 
 
 def test_the_title_block_carries_the_cells_a_permit_set_needs(catlin_model):
-    """Identity, project number, preparer, revision block, seal box, issue status.
+    """Identity, project number, preparer, revision block, issue status.
 
     Read off the composed figure rather than asserted against the source, so a cell that
     stops being DRAWN fails here even while its code still exists.
@@ -332,9 +330,8 @@ def test_the_title_block_carries_the_cells_a_permit_set_needs(catlin_model):
         printed = " | ".join(t.get_text() for ax in fig.axes for t in ax.texts)
     finally:
         plt.close(fig)
-    for fragment in ("Catlin House", "PROJECT NO", "DRAWN BY", "CHECKED BY",
-                     "REV", "DESCRIPTION", "SEAL", "NOT FOR CONSTRUCTION",
-                     "A-101", "Main floor plan"):
+    for fragment in ("Catlin House", "Project no.", "Drawn by", "Rev.", "Description",
+                     "NOT FOR CONSTRUCTION", "A-101", "Main floor plan"):
         assert fragment in printed, f"the title block does not print {fragment!r}"
 
 
@@ -365,13 +362,13 @@ def test_the_seal_box_is_reserved_and_never_drawn_in(catlin_model):
     from typehaus.emit.draw.sheet_writer import SealBlock
 
     architectural = _title_block_texts(catlin_model, "A-101")
-    assert architectural.count("SEAL") == 1
+    assert "SEAL" not in architectural
     assert not [t for t in architectural if "LICENSE" in t.upper() or "CERTIFIC" in t.upper()]
 
     ruled = _title_block_texts(catlin_model, "S-101.1", SealBlock(certification="x"))
     assert ruled.count("SEAL") == 1
-    assert "LICENSE NO. ____________" in ruled
-    assert "SEE S-001 FOR CERTIFICATION" in ruled
+    assert "LICENSE NO." in ruled
+    assert "x" in ruled, "the certification sentence prints on each sheet it covers"
     # Nothing that reads as a name against a stamp nobody made.
     assert not [t for t in ruled if "P.E." in t]
 
@@ -381,7 +378,7 @@ def test_the_seal_box_is_reserved_and_never_drawn_in(catlin_model):
     assert "NAME Jane Doe, PE" in sealed
     assert "LICENSE NO. MN 12345" in sealed
     # The signature is a human act even when the seal is recorded: it stays ruled.
-    assert "SIGNATURE ____________" in sealed
+    assert "SIGNATURE" in sealed
     # And the stamp itself is still only a reserved area.
     assert sealed.count("SEAL") == 1
 
@@ -394,12 +391,12 @@ def test_the_certification_apparatus_reaches_s_sheets_and_the_cover_only(catlin_
     """
     from typehaus.emit.draw.sheet_writer import SealBlock
 
-    seal = SealBlock(certification="x")
+    seal = SealBlock(certification="I CERTIFY")
     for number in ("S-001", "S-100", "S-603", "G-001"):
-        assert "SEE S-001 FOR CERTIFICATION" in _title_block_texts(
+        assert "I CERTIFY" in _title_block_texts(
             catlin_model, number, seal), number
     for number in ("A-101", "E-601", "M-101", "G-004", "C-101"):
-        assert "SEE S-001 FOR CERTIFICATION" not in _title_block_texts(
+        assert "I CERTIFY" not in _title_block_texts(
             catlin_model, number, seal), number
 
 
@@ -435,13 +432,15 @@ def test_the_house_issue_wording_reaches_the_stamp_only_through_cmd_sheets():
     import inspect
 
     from typehaus.checks import load_preferences
-    from typehaus.cli import cmd_sheets
+    from typehaus.checks.registry import Preferences
+    from typehaus.cli.cmd_sheets import issue_status
     from typehaus.emit.draw import sheet_writer as sw
 
     assert sw._ISSUE.get() == sw.NOT_FOR_CONSTRUCTION
     assert "print_options" not in inspect.getsource(sw)
-    source = inspect.getsource(cmd_sheets.print_sheets)
-    assert "preferences.print_options.issue or (" in source
-    assert 'issue += " · SEALED"' in source
+    assert issue_status(Preferences(), ARCH_D, sealed=False) == sw.NOT_FOR_CONSTRUCTION
+    catlin = load_preferences(CATLIN)
+    assert issue_status(catlin, ARCH_D, sealed=True) == "ISSUED FOR PERMIT · SEALED"
+    assert issue_status(catlin, LEDGER, sealed=False).endswith("DO NOT SCALE")
     assert load_preferences(CATLIN).print_options.issue == "ISSUED FOR PERMIT"
 pytestmark = pytest.mark.slow

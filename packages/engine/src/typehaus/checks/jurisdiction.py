@@ -140,6 +140,8 @@ class JurisdictionProfile:
     # string in the sheet writer: a profile that states none prints none, rather than
     # printing Minnesota's sentence over another state's set.
     seal_certification: str | None = None
+    # The rule under which the building official may approve a deferred submittal.
+    deferral_rule: str = ""
 
     def permit_check_ids(self) -> frozenset[str]:
         return frozenset(cid for item in self.permit_items for cid in item.check_ids)

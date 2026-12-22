@@ -1,198 +1,149 @@
-"""The cover's sheet index as pages: grouping, lettering steps, column grids, pagination.
+"""The cover's sheet index as pages: discipline groups, lettering steps, columns, pagination.
 
-Pure layout, no drawing state. ``cover_plan`` decides the page count while the sheet list
-is built (the continuation sheets G-001.1, G-001.2 … are index entries themselves), and
-:func:`draw_index` letters exactly the :class:`IndexPage` it was planned with.
+Layout only. ``cover_sheets`` decides the page count while the sheet list is built (the
+continuation sheets G-001.1, G-001.2 … are index entries themselves), and :func:`draw_index`
+letters exactly the :class:`IndexPage` it was planned with.
 """
 
 from __future__ import annotations
 
-import textwrap
 from dataclasses import dataclass
 
-from typehaus.emit.draw.typography import wrap_columns_for
-
-#: Lettering pitch for the sheet index, inches per row. 8pt monospace on a 0.135" pitch is
-#: the density a real index prints at.
-INDEX_PITCH_IN = 0.135
-
-#: Narrowest index column, inches — the width the *column count* is decided against.
-INDEX_COLUMN_IN = 2.95
-
-#: Widest index column, inches. Past it the eye stops associating a number with its title.
-INDEX_COLUMN_MAX_IN = 6.2
-
-#: Clear space between one index column's text and the next column's number, inches.
-INDEX_GUTTER_IN = 0.20
-
-#: Index lettering; the number field is 9 characters plus a separating space.
-INDEX_PT = 8.0
-
-#: Longest index column worth printing, rows. Above the cap the list balances across as
-#: many columns as the sheet is wide enough to hold.
-INDEX_MAX_ROWS = 48
-
-#: The last step before an index paginates: one point smaller, on a tighter pitch. Still
-#: above the 6.5 pt of the plans' own tags.
-INDEX_TIGHT_PT = 7.0
-INDEX_TIGHT_PITCH_IN = 0.118
-
-#: Space under the "SHEET INDEX" heading before the first row, inches.
-HEADING_GAP_IN = 0.42
+from typehaus.emit.draw.pdf_navigation import add_link, discipline
+from typehaus.emit.draw.sheet_style import (
+    BODY,
+    BODY_HEAD,
+    CONTEXT_PEN,
+    INK,
+    SCREEN,
+    text_kw,
+    text_width,
+    wrap_text,
+)
 
 Entry = tuple[str, str]
+
+#: (point size, line pitch in inches), largest first; the first that fits its page wins.
+STEPS = ((12.0, 0.265), (11.0, 0.24), (10.0, 0.21), (9.0, 0.18))
+MAX_COLUMNS = 2
+COLUMN_GAP_IN = 0.45
+NUMBER_GAP_IN = 0.18
+#: Air over a discipline heading that does not open a column, in lines.
+GROUP_AIR = 0.7
+
+
+@dataclass(frozen=True)
+class IndexRow:
+    """A discipline heading (``number`` empty) or one sheet, placed on its page."""
+
+    number: str
+    lines: tuple[str, ...]
+    column: int
+    line: float     #: lines below the page's first
 
 
 @dataclass(frozen=True)
 class IndexPage:
     """One page's slice of the index and the grid it letters in."""
+
     entries: tuple[Entry, ...]
-    per_column: int
+    rows: tuple[IndexRow, ...]
     columns: int
     size_pt: float
     pitch: float
-    #: Width of the number field and of the title beside it, characters.
-    field: int = 9
-    room: int = 80
+    field: float    #: width of the number field, inches
+
+    @property
+    def height_in(self) -> float:
+        return max(row.line + len(row.lines) for row in self.rows) * self.pitch
 
 
-def fit(text: str, room: int) -> str:
-    """``text`` clipped to ``room`` characters, ellipsised so the clip is visible."""
-    if room <= 1 or len(text) <= room:
-        return text
-    return text[:room - 1].rstrip() + "…"
+def _place(entries: list[Entry], *, height_in: float, width_in: float, columns: int,
+           size_pt: float, pitch: float, resumes: bool) -> IndexPage:
+    """The leading ``entries`` that ``columns`` columns of ``height_in`` hold."""
+    field = max(text_width(n, BODY_HEAD, size_pt) for n, _ in entries) + NUMBER_GAP_IN
+    measure = (width_in - COLUMN_GAP_IN * (columns - 1)) / columns - field
+    room = height_in / pitch
+    rows: list[IndexRow] = []
+    column, line, group, held = 0, 0.0, "", 0
+    for number, title in entries:
+        name = discipline(number)
+        lines = tuple(wrap_text(title, measure, BODY, size_pt))
+        heading = name != group
+        air = GROUP_AIR if heading and line else 0.0
+        if line + air + heading * 1.25 + len(lines) > room + 1e-6:
+            column, line, air = column + 1, 0.0, 0.0
+            if column == columns:
+                break
+            heading = True
+        if heading:
+            again = name == group or (resumes and not rows and held == 0)
+            rows.append(IndexRow("", (name.upper() + (" (CONT.)" if again else ""),),
+                                 column, line + air))
+            line += air + 1.25
+            group = name
+        rows.append(IndexRow(number, lines, column, line))
+        line += len(lines)
+        held += 1
+    return IndexPage(tuple(entries[:held]), tuple(rows), columns, size_pt, pitch, field)
 
 
-def title_lines(title: str, room: int) -> list[str]:
-    """``title`` wrapped to ``room``: a series' distinguishing tag is at its end (D1-107)."""
-    if room <= 1:
-        return [title]
-    return textwrap.wrap(title, room, break_on_hyphens=False) or [""]
-
-
-def grouped(index: list[Entry]) -> list[Entry]:
-    """Continuation and enlarged sub-sheets folded onto their parent's row.
-
-    ``S-602.1`` "(cont.)" and ``A-512.1`` "… · head" carry their parent's title, so their
-    numbers join its row ("A-512/.1/.2"). ``A-301.1`` names its own section and keeps one.
-    """
-    rows: list[tuple[str, str, list[str]]] = []
-    for number, title in index:
-        if rows:
-            head, head_title, parts = rows[-1]
-            if number.startswith(head + ".") and title.startswith(head_title):
-                parts.append(number[len(head):])
-                continue
-        rows.append((number, title, []))
-    return [("/".join([head, *parts]), title) for head, title, parts in rows]
-
-
-def expand_numbers(rows: list[Entry]) -> list[str]:
-    """The sheet numbers behind printed rows: the inverse of :func:`grouped`'s numbering."""
-    out: list[str] = []
-    for number, _ in rows:
-        head, *parts = number.split("/")
-        out.extend([head, *(head + part for part in parts)])
-    return out
-
-
-def place(entries: list[Entry], room: int, per_column: int,
-          columns: int) -> list[tuple[int, int, list[str]]]:
-    """(column, row, lines) for the leading ``entries`` the grid holds, column-major.
-
-    A wrapped title keeps its lines in one column; the first entry that does not fit
-    ends the list.
-    """
-    out: list[tuple[int, int, list[str]]] = []
-    column = row = 0
-    for _, title in entries:
-        lines = title_lines(title, room)[:per_column]
-        if row + len(lines) > per_column:
-            column, row = column + 1, 0
-        if column >= columns:
-            break
-        out.append((column, row, lines))
-        row += len(lines)
-    return out
-
-
-def _field(entries: list[Entry]) -> int:
-    return max([9, *(len(number) for number, _ in entries)])
-
-
-def _room(width_in: float, columns: int, size_pt: float, field: int) -> int:
-    """Title characters in one of ``columns`` columns across ``width_in``."""
-    pitch_in = min(INDEX_COLUMN_MAX_IN, width_in / columns)
-    return wrap_columns_for(pitch_in - INDEX_GUTTER_IN, size_pt) - (field + 1)
-
-
-def _max_columns(width_in: float, size_pt: float) -> int:
-    return max(1, int(width_in / (INDEX_COLUMN_IN * size_pt / INDEX_PT)))
-
-
-def _page(entries: list[Entry], rows: int, width_in: float, size_pt: float,
-          pitch: float) -> IndexPage:
-    """The leading ``entries`` one page of ``rows`` holds.
-
-    When the page holds them all: the fewest columns that do (the least wrapping) under
-    :data:`INDEX_MAX_ROWS` if it can, each as short as still holds them, so three columns
-    print 33/33/32 rather than 48/48/2. Otherwise the column count that holds the most.
-    """
-    rows, field = max(1, rows), _field(entries)
-    widths = [(c, _room(width_in, c, size_pt, field))
-              for c in range(1, _max_columns(width_in, size_pt) + 1)]
-    for cap in dict.fromkeys((min(rows, INDEX_MAX_ROWS), rows)):
-        for columns, room in widths:
-            if len(place(entries, room, cap, columns)) < len(entries):
-                continue
-            lines = sum(len(title_lines(t, room)[:cap]) for _, t in entries)
-            per = next(r for r in range(max(1, -(-lines // columns)), cap + 1)
-                       if len(place(entries, room, r, columns)) == len(entries))
-            return IndexPage(tuple(entries), per, columns, size_pt, pitch, field, room)
-    held, columns, room = max((len(place(entries, room, rows, c)), -c, room)
-                              for c, room in widths)
-    return IndexPage(tuple(entries[:held]), rows, -columns, size_pt, pitch, field, room)
+def _balanced(entries: list[Entry], page: IndexPage, **grid) -> IndexPage:
+    """``page`` re-laid on the shortest columns that still hold everything it holds."""
+    low, high = page.pitch, grid["height_in"]
+    while high - low > page.pitch / 2.0:
+        middle = (low + high) / 2.0
+        trial = _place(entries, **{**grid, "height_in": middle})
+        low, high, page = ((low, middle, trial) if len(trial.entries) == len(entries)
+                           else (middle, high, page))
+    return page
 
 
 def paginate(index: list[Entry], *, first_height_in: float, later_height_in: float,
              width_in: float) -> list[IndexPage]:
-    """The index as pages: ``first_height_in`` on G-001, ``later_height_in`` on each after.
+    """Every entry of ``index``, on as few pages as hold it.
 
-    One page when any of three steps holds it all: a row per sheet, parts on their parent's
-    row, then a point smaller on a tighter pitch. Past that the tight, grouped index flows
-    onto continuation pages, each filled before the next. Titles wrap, never clip.
+    One page takes the largest lettering that fits it; past that the smallest step fills
+    G-001 and its continuations.
     """
-    entries, size_pt, pitch = list(index), INDEX_PT, INDEX_PITCH_IN
-    for step in ("rows", "grouped", "tight"):
-        if step == "grouped":
-            entries = grouped(index)
-        elif step == "tight":
-            size_pt, pitch = INDEX_TIGHT_PT, INDEX_TIGHT_PITCH_IN
-        page = _page(entries, int(first_height_in / pitch), width_in, size_pt, pitch)
+    entries = list(index)
+    for size_pt, pitch in STEPS:
+        grid = dict(width_in=width_in, columns=MAX_COLUMNS, size_pt=size_pt, pitch=pitch,
+                    height_in=first_height_in, resumes=False)
+        page = _place(entries, **grid)
         if len(page.entries) == len(entries):
-            return [page]
+            return [_balanced(entries, page, **grid)]
     pages: list[IndexPage] = []
-    rest = entries
-    while rest:
-        rows = int((first_height_in if not pages else later_height_in) / pitch)
-        page = _page(rest, rows, width_in, size_pt, pitch)
+    size_pt, pitch = STEPS[-1]
+    while entries:
+        resumes = bool(pages) and discipline(pages[-1].entries[-1][0]) == discipline(
+            entries[0][0])
+        page = _place(entries, height_in=later_height_in if pages else first_height_in,
+                      width_in=width_in, columns=MAX_COLUMNS, size_pt=size_pt, pitch=pitch,
+                      resumes=resumes)
         if not page.entries:
             raise RuntimeError("sheet index: an entry fits no page")
         pages.append(page)
-        rest = rest[len(page.entries):]
+        entries = entries[len(page.entries):]
     return pages
 
 
-def draw_index(fig, page: IndexPage, *, x0: float, x1: float, top: float) -> None:
-    """Letter ``page`` with its first row at paper-inch height ``top``."""
-    width, height = fig.get_size_inches()
-    # Spend the leftover width on the columns; a title wraps under itself in its column.
-    pitch_in = min(INDEX_COLUMN_MAX_IN, (x1 - x0) / page.columns)
-    entries = list(page.entries)
-    for (number, _), (column, row, lines) in zip(
-            entries, place(entries, page.room, page.per_column, page.columns), strict=True):
-        for k, line in enumerate(lines):
-            fig.text((x0 + 0.1 + column * pitch_in) / width,
-                     (top - (row + k) * page.pitch) / height,
-                     f"{number if k == 0 else '':{page.field}} {line}",
-                     fontsize=page.size_pt, family="monospace")
+def draw_index(ax, sheet: str, page: IndexPage, *, x0: float, x1: float, top: float) -> None:
+    """Letter ``page`` on ``ax`` (paper inches) under ``top``; every row opens its sheet."""
+    step = (x1 - x0 + COLUMN_GAP_IN) / page.columns
+    for row in page.rows:
+        x, y = x0 + row.column * step, top - row.line * page.pitch
+        if not row.number:
+            ax.text(x, y, row.lines[0], va="top", **text_kw(BODY_HEAD, fontsize=page.size_pt))
+            under = y - page.pitch * 1.02
+            ax.plot([x, x + step - COLUMN_GAP_IN], [under, under], color=SCREEN,
+                    linewidth=CONTEXT_PEN)
+            continue
+        ax.text(x, y, row.number, va="top", **text_kw(BODY_HEAD, fontsize=page.size_pt))
+        for k, line in enumerate(row.lines):
+            ax.text(x + page.field, y - k * page.pitch, line, va="top",
+                    **text_kw(BODY, fontsize=page.size_pt, color=INK))
+        add_link(sheet, (x, y - len(row.lines) * page.pitch, x + step - COLUMN_GAP_IN, y),
+                 row.number)
+
+
