@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from typehaus.emit.draw.floor_sheet.canvas import TAG, Canvas
-from typehaus.emit.draw.lineweights import CUT, FAINT, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, Symbol, Text
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.openings import HAND_LEGEND
@@ -215,9 +215,11 @@ def _pitch(c: Canvas, scene: list, x: float, y: float) -> None:
 
 
 def _match(c: Canvas, scene: list, x: float, y: float) -> None:
-    from typehaus.emit.draw.floor_sheet.refs import emit_match_line
+    from typehaus.emit.draw.floor_sheet.refs import MATCH
 
-    emit_match_line(c, y - 0.06, x - 1.1, x + 1.1, True, "MATCH LINE")
+    c.line([(x - 1.1, y - 0.06), (x + 1.1, y - 0.06)], MATCH, CUT_HEAVY, linetype="PHANTOM",
+           fixed=True, anywhere=True)
+    c.text((x, y + 0.04), "MATCH LINE", TAG, hard=False)
 
 
 def _braced_line(c: Canvas, scene: list, x: float, y: float) -> None:
