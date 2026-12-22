@@ -3,7 +3,7 @@
 Three tiers, inner to outer, on the south (E-W chains) and west (N-S chains):
 
 * **LOCATING** — every bearing line plus what a framer or a form crew places off it: pad
-  and post centres, beam lines, floor-opening edges and the openings in bearing walls.
+  and post centres, beam lines and the openings in bearing walls (floor openings are tabulated).
 * **BEARING LINES C/C** — the bearing members' centrelines alone (studs, ICF core, beam).
 * **OVERALL** — face of foundation (S-100) or face of sheathing / stud (S-101..S-103), the
   same extent the A-1xx sheets state. A masonry veneer is not the building's face (D1-108).

@@ -32,6 +32,11 @@ from typehaus.emit.draw.framing_labels import (
     span_labels,
 )
 from typehaus.emit.draw.framing_levels import FramedLevel, framed_levels
+from typehaus.emit.draw.framing_openings import (
+    floor_openings,
+    opening_marks,
+    opening_schedule,
+)
 from typehaus.emit.draw.framing_schedule import (
     build_storey_framing_schedules,
     framing_open_items,
@@ -94,8 +99,10 @@ def build_framing_plan(model: ResolvedModel, storey: str,
         if stair.storey == storey and stair.winder_turn is not None:
             emit_winder_framing(b, stair)
     seen: set[str] = set()
+    marks = opening_marks(model, levels)
     labels = [label for level in levels for label in (
-        *_openings(b, model, level, scale, seen), *_beams_and_posts(b, model, level, scale, seen))]
+        *_openings(b, model, level, scale, seen, marks),
+        *_beams_and_posts(b, model, level, scale, seen))]
     _headers(b, levels, seen)
     places = memo(model, ("level_hardware", storey), lambda: level_hardware(model, levels))
     per_pt = model_in_per_pt(scale)
@@ -105,7 +112,7 @@ def build_framing_plan(model: ResolvedModel, storey: str,
     points = [p for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
     within = _bounds(points)
     blocked = [*bearing, *(Polygon([p.xy_m for p in opening.outline]) for opening in
-                           _floor_openings(model, levels))]
+                           floor_openings(model, levels))]
     for level in levels:
         labels += span_labels(b, level, scale, within, blocked)
     labels += header_labels(model, levels, scale, within)
@@ -123,6 +130,10 @@ def build_framing_plan(model: ResolvedModel, storey: str,
     return b.build()
 
 
+#: A joist plan gains nothing past this, and its schedules need the paper.
+build_framing_plan.largest = 0.375  # type: ignore[attr-defined]
+
+
 def _bounds(points: Sequence[tuple[float, float]]) -> tuple[float, float, float, float]:
     xs, ys = zip(*points, strict=True)
     return min(xs), min(ys), max(xs), max(ys)
@@ -130,8 +141,8 @@ def _bounds(points: Sequence[tuple[float, float]]) -> tuple[float, float, float,
 
 def _framing_tiers(model: ResolvedModel,
                    levels: tuple[FramedLevel, ...]) -> list[Tier | None]:
-    """Locating (bearing lines, posts, beams, floor-opening edges, openings in bearing walls),
-    the declared bearing lines c/c, and the overall of the walls below to their faces."""
+    """Locating (bearing lines, posts, beams but not ledgers, openings in bearing walls), the
+    declared bearing lines c/c, and the overall of the walls below to their faces."""
     bearing = {wall.tag: wall for level in levels for wall in level.declared_bearing_walls}
     held = {*bearing, *(w.tag for level in levels for w in level.role_bearing_walls)}
     bearing_xs, bearing_ys = bearing_stations(model, bearing)
@@ -143,7 +154,7 @@ def _framing_tiers(model: ResolvedModel,
             ys.append(y)
         for beam, _span in level.beams:
             start, end = model.plan.by_tag(beam.start_node), model.plan.by_tag(beam.end_node)
-            if start is not None and end is not None:
+            if start is not None and end is not None and not beam.ledger_on:
                 beam_xs, beam_ys = line_stations([(start.position.xy_m, end.position.xy_m)])
                 xs.extend(beam_xs)
                 ys.extend(beam_ys)
@@ -152,9 +163,6 @@ def _framing_tiers(model: ResolvedModel,
                 opening_xs, opening_ys = wall_opening_stations(model, wall, (opening_tag,))
                 xs.extend(opening_xs)
                 ys.extend(opening_ys)
-    for opening in _floor_openings(model, levels):
-        xs.extend(point.xy_m[0] for point in opening.outline)
-        ys.extend(point.xy_m[1] for point in opening.outline)
     storeys = _bearing_storeys(levels)
     below = [wall for wall in model.walls if wall.storey in storeys]
     return [Tier(LOCATING, tuple(xs), tuple(ys)),
@@ -168,17 +176,11 @@ def _bearing_storeys(levels: tuple[FramedLevel, ...]) -> list[str]:
                    if level.bearing_storey is not None})
 
 
-def _floor_openings(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list:
-    tags = dict.fromkeys(tag for level in levels for tag in level.system.openings)
-    found = [model.plan.by_tag(tag) for tag in tags]
-    return [o for o in found if o is not None and len(o.outline) >= 3]
-
-
 def _openings(b: SceneBuilder, model: ResolvedModel, level: FramedLevel, scale: float,
-              seen: set[str]) -> list:
-    """Floor openings crossed, each labelled with its use and the framing round IT."""
+              seen: set[str], marks: dict[str, str]) -> list:
+    """Floor openings crossed, each with its mark, and its use where there is room."""
     labels = []
-    for opening in _floor_openings(model, (level,)):
+    for opening in floor_openings(model, (level,)):
         if not _claim(seen, opening.tag):
             continue
         outline = [point.xy_m for point in opening.outline]
@@ -189,7 +191,7 @@ def _openings(b: SceneBuilder, model: ResolvedModel, level: FramedLevel, scale: 
             for ends in (((x0, y0), (x1, y1)), ((x0, y1), (x1, y0))):
                 b.add(Polyline(points=tuple(_in(p) for p in ends), layer="S-FRAM-OPEN",
                                lineweight=REFERENCE))
-        labels.append(opening_label(model, opening, _opening_member_marks(level, opening.tag),
+        labels.append(opening_label(model, opening, marks[opening.tag],
                                     Polygon(outline), scale, _bounds([_in(p) for m in
                                     level.floor.members for p in (m.p0, m.p1)])))
     return labels
@@ -263,6 +265,12 @@ def _key_rows(b: SceneBuilder, model: ResolvedModel, levels: Sequence[FramedLeve
 
 def _blocks(model: ResolvedModel, levels: tuple[FramedLevel, ...], places) -> list[ScheduleBlock]:
     blocks: list[ScheduleBlock] = list(build_storey_framing_schedules(model, levels, places))
+    below = [wall for wall in model.walls if wall.storey in _bearing_storeys(levels)]
+    round_it = {opening.tag: _opening_member_marks(level, opening.tag) for level in levels
+                for opening in floor_openings(model, (level,))}
+    openings = opening_schedule(model, levels, below, round_it)
+    if openings.rows:
+        blocks.append(openings)
     blocks.append(NoteBlock(title="FRAMING NOTES", numbered=True,
                             notes=tuple(storey_framing_notes(model, levels))))
     if (gaps := open_items_table(model, memo(

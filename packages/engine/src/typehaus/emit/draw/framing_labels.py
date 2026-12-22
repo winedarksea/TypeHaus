@@ -135,18 +135,17 @@ def middle(member) -> Pt:
     return (member.p0[0] + member.p1[0]) / 2.0, (member.p0[1] + member.p1[1]) / 2.0
 
 
-def opening_label(model: ResolvedModel, opening, member_marks: str, shape: Polygon, scale: float,
+def opening_label(model: ResolvedModel, opening, mark: str, shape: Polygon, scale: float,
                   within: Bounds) -> Label:
-    """``STAIR OPENING`` with the marks of the framing round it."""
-    words = opening_use(model, opening)
-    long = "\n".join(w for w in (words, member_marks) if w)
+    """``FO1`` over ``STAIR OPENING``, or the mark alone beside a small one."""
+    long = f"{mark}\n{opening_use(model, opening)}"
     key, at = f"framing:opening-{opening.tag}", (shape.centroid.x, shape.centroid.y)
     x0, y0, x1, y1 = shape.bounds
     for quarter in ((x0, y1, x1, y1), (x0, y0, x1, y0)):  # between the crossing lines
-        label = area_label(key, long, words, Polygon([quarter[:2], quarter[2:], at]), scale, within)
+        label = area_label(key, long, mark, Polygon([quarter[:2], quarter[2:], at]), scale, within)
         if label.text == long:
             return label
-    return mark_label(key, long, at, 0.0, scale, within, 78)
+    return mark_label(key, mark, at, 0.0, scale, within, 78)
 
 
 def opening_use(model: ResolvedModel, opening) -> str:
