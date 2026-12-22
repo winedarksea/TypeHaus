@@ -64,6 +64,13 @@ def storey_view(tag: str, what: str) -> str:
     return f"{storey_name(tag)} {what}"
 
 
+def part_view(tag: str, part: str) -> str:
+    """The far side of a storey's match line: a garage by name, else by where it is."""
+    if part == "GARAGE":
+        return "Garage plan"
+    return f"{storey_view(tag, 'plan')}, {part.lower()}"
+
+
 def roof_name(model: ResolvedModel, tag: str) -> str:
     dormers = {d.roof for d in model.plan.elements_of_kind("Dormer")}
     if tag in dormers and len(dormers) == 1:

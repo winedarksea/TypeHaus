@@ -13,7 +13,6 @@ from typehaus.emit.draw.annotate import text_extent
 from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine
 from typehaus.emit.draw.dimension_rows import dimension_offsets, snap_chain
 from typehaus.emit.draw.foundation_legend import SOLID_FILL, triangle
-from typehaus.emit.draw.foundation_views import Part
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.scene import (
@@ -41,18 +40,16 @@ _CHAIN_PT = 44.0           #: the chain of panel edges
 _SPACING_PT = 24.0         #: line spacing, past the chain
 _BUBBLE_GAP_PT = 6.0
 BUBBLE_PT = 11.0
-_FAR = 1e4
 _CLEAR_M = 0.6             #: past a line's end before another wall counts as in its way
 
 
-class PartDrawing:
-    """One part of the level, drawn into ``b``."""
+class LevelDrawing:
+    """The level, drawn into ``b``."""
 
     def __init__(self, b: SceneBuilder, model: ResolvedModel, lines: Sequence[SheetLine],
-                 part: Part, scale: float) -> None:
-        self.b, self.model, self.part = b, model, part
-        self.all_lines = lines
-        self.lines = [s for s in lines if part.holds((s.line.p0[1] + s.line.p1[1]) / 2.0)]
+                 scale: float) -> None:
+        self.b, self.model = b, model
+        self.lines = list(lines)
         self.pt = model_in_per_pt(scale) * M_PER_IN  #: metres a printed point
         self.scale = scale
         self.solids: list[Polygon] = []
@@ -65,9 +62,8 @@ class PartDrawing:
 
     def walls(self) -> None:
         """Walls on a line filled and outlined; every other wall a light outline."""
-        storeys = {s.line.storey for s in self.all_lines}
-        on_line = {tag for s in self.all_lines for tag in s.line.wall_tags}
-        window = box(-_FAR, self.part.lo, _FAR, self.part.hi)
+        storeys = {s.line.storey for s in self.lines}
+        on_line = {tag for s in self.lines for tag in s.line.wall_tags}
         cut: dict[bool, list[Polygon]] = {True: [], False: []}
         for wall in self.model.walls:
             if wall.storey not in storeys:
@@ -76,18 +72,13 @@ class PartDrawing:
             holes = [h for op in self.model.openings if op.host_wall == wall.tag
                      and not is_service_penetration(op) and (h := _hole(wall, op)) is not None]
             pieces = difference(shape, union_all(holes)) if holes else shape
-            cut[wall.tag in on_line] += _polygons(intersection(pieces, window))
+            cut[wall.tag in on_line] += _polygons(pieces)
             if wall.tag in on_line:
                 for hole in holes:
-                    for ring in _polygons(intersection(intersection(shape, hole), window)):
+                    for ring in _polygons(intersection(shape, hole)):
                         self.openings.append(ring)
                         self.b.add(Polyline(points=_ring(ring), layer=CONTEXT_LAYER, closed=True,
                                             lineweight=REFERENCE))
-            if self.part.beyond is not None and wall.tag in on_line:
-                beyond = box(-_FAR, self.part.beyond, _FAR, self.part.lo)
-                for ring in _polygons(intersection(pieces, beyond)):
-                    self.b.add(Polyline(points=_ring(ring), layer=CONTEXT_LAYER, closed=True,
-                                        lineweight=LIGHT))
         for shape in _polygons(difference(union_all(cut[False]), union_all(cut[True]))
                                if cut[False] else None):
             self._outline(shape, CONTEXT_LAYER, LIGHT)
@@ -105,7 +96,7 @@ class PartDrawing:
 
     def rooms(self) -> None:
         """Room names, where one fits: they say which wall this is."""
-        storeys = {s.line.storey for s in self.all_lines}
+        storeys = {s.line.storey for s in self.lines}
         for room in self.model.rooms:
             if room.storey not in storeys or len(room.clear_face) < 3:
                 continue
@@ -115,8 +106,7 @@ class PartDrawing:
             step = 6.0 * self.pt
             spots = sorted(((at.x + i * step, at.y + j * step) for i in range(-12, 13)
                             for j in range(-12, 13)), key=lambda p: math.dist(p, (at.x, at.y)))
-            spot = next((p for p in spots if self.part.holds(p[1])
-                         and shape.contains(self._cell(p, name))
+            spot = next((p for p in spots if shape.contains(self._cell(p, name))
                          and self._free(self._cell(p, name))), None)
             if spot is not None:
                 self._label(spot, name, "A-AREA-IDEN")
@@ -205,12 +195,12 @@ class PartDrawing:
 
     def hold_downs(self, rows: Sequence[HoldDown]) -> None:
         for row in rows:
-            if row.at is None or not self.part.holds(row.at[1]):
+            if row.at is None:
                 continue
             self.b.add(triangle(to_in(row.at), 5.0 * self.pt / M_PER_IN, BWL_LAYER))
             self.taken.append(Point(row.at).buffer(6.0 * self.pt))
         for row in rows:
-            if row.at is None or not self.part.holds(row.at[1]):
+            if row.at is None:
                 continue
             # Nearest clear paper, the room side of the line first.
             inward = -row.line.side if row.line is not None else 0.0
@@ -270,16 +260,13 @@ class PartDrawing:
         if bounds is None:
             return
         # Bubbles stand on the same side as the spacing, so the string reads between them.
-        up = 1.0 if self.part.beyond is not None else -1.0
-        for axis, side in ((0, up), (1, -1.0)):
+        side = -1.0
+        for axis in (0, 1):
             told = [s.across for s in self._bubbled() if s.line.direction == ("y" if axis == 0
                                                                               else "x")]
-            if axis == 1 and self.part.beyond is not None:  # tie to the line across the break
-                told += sorted(s.across for s in self.all_lines if s.line.direction == "x"
-                                and s.evaluation is not None and s.across < self.part.lo)[-1:]
             if len(told) < 2:
                 continue
-            face = (bounds[2 + (1 - axis)] if side > 0 else bounds[1 - axis])
+            face = bounds[1 - axis]
             off = self.depth[axis, side] + _SPACING_PT
             self.depth[axis, side] = self._chain(axis, told, face, side, off)
 
@@ -331,8 +318,7 @@ class PartDrawing:
                                            + side * _CLEAR_M, s.across), at]).union(disc)
                 blocked = self._runs_on(s, side) or any(
                     way.intersects(shape) for shape in self.solids)
-                if (blocked or not self.part.holds(at[1] - radius)
-                        or not self.part.holds(at[1] + radius)) and (drawn or side < 0):
+                if blocked and (drawn or side < 0):
                     continue
                 drawn += 1
                 end = self._along(s)[1 if side > 0 else 0]
@@ -370,4 +356,4 @@ def _ring(shape: Polygon) -> tuple[tuple[float, float], ...]:
     return tuple(to_in(p) for p in shape.exterior.coords[:-1])
 
 
-__all__ = ["BWL_LAYER", "PartDrawing"]
+__all__ = ["BWL_LAYER", "LevelDrawing"]

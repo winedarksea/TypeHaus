@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.floor_sheet.canvas import NAME, TAG, Canvas, pill
 from typehaus.emit.draw.floor_sheet.features import CASEWORK, FURNITURE, OVERHEAD
@@ -17,6 +18,9 @@ from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import PipeSystem
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+
+if TYPE_CHECKING:
+    from typehaus.emit.draw.floor_sheet.part import Part
 
 _OPERATION = {"double_swing": "Pair, swing", "bypass": "Bypass sliding", "overhead": "Overhead",
               "tilt_turn": "Tilt-turn", "fixed": "Fixed", "pocket": "Pocket sliding",
@@ -65,14 +69,15 @@ def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
     return blocks
 
 
-def note_block(model: ResolvedModel, alarms: set[str], walls: set[str]) -> NoteBlock:
-    index = view_index(model)
+def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
+    index, alarms, walls = view_index(model), part.alarms, part.walls
 
     def see(text: str, *ids: str) -> str:
         found = [r for r in (index.cite(i) for i in ids) if r]
         return f"{text}: {', '.join(dict.fromkeys(found))}." if found else ""
 
-    framing = index.series("framing")
+    over = "Roof framing" if garage else "Floor framing and headers"
+    framing = index.series("roof_framing" if garage else "framing")
     notes = [
         "Dimensions run from the outside face of wall sheathing or concrete to the faces of "
         "studs, and to the centers of openings. Openings in concrete are dimensioned to both "
@@ -81,11 +86,11 @@ def note_block(model: ResolvedModel, alarms: set[str], walls: set[str]) -> NoteB
         f"The plan is cut {feet_inches_8th(PLAN_CUT_HEIGHT_M / M_PER_IN)} above the floor.",
         ("Smoke alarms and carbon monoxide alarms are interconnected (IRC R314.4, R315.5)."
          if alarms & {"smoke", "co", "combo"} else ""),
-        see("Concrete walls, footings and slabs", "foundation.plan") if "masonry" in walls else "",
-        see("Passive radon vent", "foundation.plan") if _radon(model) else "",
+        see("Concrete walls, footings and slabs", part.foundation) if "masonry" in walls else "",
+        see("Passive radon vent", "foundation.plan") if _radon(model) and not garage else "",
         see("Stairs and guards", "schedule.stairs"),
         see("Insulation values and energy data", "general.energy"),
-        f"Floor framing and headers: {framing}." if framing else "",
+        f"{over}: {framing}." if framing else "",
     ]
     return NoteBlock("PLAN NOTES", tuple(n for n in notes if n))
 

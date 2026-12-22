@@ -10,6 +10,7 @@ from typehaus.emit.draw.bracedwallplan import (
     build_braced_wall_plan,
     has_braced_wall_content,
 )
+from typehaus.emit.draw.foundation_views import VIEW, WHOLE, foundation_key, sheet_parts
 from typehaus.emit.draw.foundationplan import build_foundation_plan, has_foundation_content
 from typehaus.emit.draw.framingplan import build_framing_plan
 from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
@@ -19,7 +20,7 @@ from typehaus.emit.draw.schedules import (
     _write_framing_bom,
     _write_hardware_schedule,
 )
-from typehaus.emit.draw.schedules.paged_tables import page_count
+from typehaus.emit.draw.schedules.paged_tables import continuation_number, page_count
 from typehaus.emit.draw.schedules.structural import (
     engineering_register_blocks,
     framing_bom_tables,
@@ -50,11 +51,7 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     """S-100 foundation through S-603 engineering register, in set order."""
     sheets: list[SheetSpec] = []
     if has_foundation_content(model):
-        sheets.append(drawing_sheet(DEFAULT_SHEETS["foundation.plan"], "Foundation plan",
-                                    "foundation.plan",
-                                    schedule_plan_sheet(build_foundation_plan,
-                                                        profile=profile),
-                                    north_arrow=True))
+        sheets += _foundation_sheets(model, paper, profile)
 
     # S-101.n — ONE SHEET PER STOREY, not one per ``ResolvedFloor``. Catlin's main floor is
     # six framed bays, which used to be six sheets of one floor; a reviewer holding six
@@ -134,6 +131,22 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
                                   lambda: page_count(engineering_register_blocks(
                                       model, house_dir, report), paper)))
 
+    return sheets
+
+
+def _foundation_sheets(model: ResolvedModel, paper: tuple[float, float],
+                       profile: JurisdictionProfile | None) -> list[SheetSpec]:
+    """S-100, and S-100.1 for what stands past its match line, the schedules running on."""
+    number, sheets = DEFAULT_SHEETS[VIEW], []
+    for index, part in enumerate(sheet_parts(model, paper)):
+        cut = {} if part is WHOLE else {"part": part, "key": partial(foundation_key, here=part)}
+        title = ("Foundation plan" if part.view == VIEW else "Garage foundation plan"
+                 if part.name == "GARAGE" else f"Foundation plan, {part.name.lower()}")
+        sheets.append(drawing_sheet(
+            continuation_number(number, index), title, part.view,
+            schedule_plan_sheet(build_foundation_plan, profile=profile,
+                                after=VIEW if index else None, **cut),
+            north_arrow=True))
     return sheets
 
 

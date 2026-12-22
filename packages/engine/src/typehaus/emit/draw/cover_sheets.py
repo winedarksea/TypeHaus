@@ -51,7 +51,7 @@ CONT_TITLE = "Sheet index (cont.)"
 #: does not print is left out.
 _START = ((("site.plan",), "Site plan"), (("plan.*", "roof.plan"), "Floor and roof plans"),
           (("elevation.*",), "Elevations"), (("section.*",), "Sections"),
-          (("foundation.plan",), "Foundation"), (("framing.*",), "Floor framing"),
+          (("foundation.plan*",), "Foundation"), (("framing.*",), "Floor framing"),
           (("bracing.*",), "Wall bracing"))
 
 #: Safety bound on continuation pages; a real set needs one or two.

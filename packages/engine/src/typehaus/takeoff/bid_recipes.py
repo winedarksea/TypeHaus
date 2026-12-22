@@ -201,10 +201,10 @@ RECIPES: dict[str, Recipe] = {
                     "footings, with the perimeter tile bedded in it.",
                     ("footing_bedding", "excavation", "window_wells", "envelope_layers",
                      "allowances"),
-                    ("foundation.plan", "site.plan")),
+                    ("foundation.plan*", "site.plan")),
     "drainage": Recipe("Drainage", "The stormwater run from the downspout to daylight: leader "
                        "extensions, tile, drywells and the sump.",
-                       ("drainage", "site", "allowances"), ("foundation.plan", "plumbing.*",
+                       ("drainage", "site", "allowances"), ("foundation.plan*", "plumbing.*",
                                                               "drainage.*")),
     "landscaping": Recipe("Landscaping", "Final grade, sod, rootzone and the segmental "
                           "retaining block, with its drain pipe and cap adhesive.",
@@ -215,7 +215,7 @@ RECIPES: dict[str, Recipe] = {
                        "sleeves, and the foam board set with the forms and under the slabs.",
                        ("concrete", "wall_structure", "reinforcement", "hardware",
                         "envelope_layers", "column_trim", "allowances"),
-                       ("foundation.plan", "framing.*", "section.*")),
+                       ("foundation.plan*", "framing.*", "section.*")),
     "masonry": Recipe("Masonry", "Brick veneer and the fireplace wythe, by the yard.",
                       ("wall_structure", "construction_returns"), ("elevation.*", "section.*")),
     "framing": Recipe("Framing", "Sticks by size with piece counts, sheet goods by the sheet, "
@@ -226,7 +226,7 @@ RECIPES: dict[str, Recipe] = {
                       ("framing", "sheet_goods", "hardware", "solids", "timber",
                        "member_protection", "fireblock_sealant", "construction_returns",
                        "sill_gaskets", "envelope_layers", "wall_structure"),
-                          ("foundation.plan", "framing.*", "roof_framing.*", "bracing.*",
+                          ("foundation.plan*", "framing.*", "roof_framing.*", "bracing.*",
                            "schedule.hardware", "section.*", "detail.storey_stack*")),
     "stairs": Recipe("Stairs and guards", "Stringers, treads, risers and newels, and every "
                      "guard and handrail. Owner-milled treads are install only.",

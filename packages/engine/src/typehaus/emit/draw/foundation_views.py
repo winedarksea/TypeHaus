@@ -1,41 +1,50 @@
-"""S-100 in two parts: where a long foundation breaks, and how a part is cut and moved.
+"""S-100 on two sheets: where a long foundation breaks, and what each sheet draws of it.
 
 A house with a garage behind it is longer than a sheet is tall. Breaking the plan at a match
-line between the two, and standing the parts side by side, buys a scale step for both.
+line between the two, a sheet to each, buys a scale step for both.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from shapely.geometry import LineString, Polygon, box
 
-from typehaus.emit.draw.annotation_layout import AnnotationRequest
 from typehaus.emit.draw.foundation_geometry import concrete_polygon, structures
 from typehaus.emit.draw.foundation_marks import (
     bearing_solids,
     foundation_walls,
     slabs_on_grade,
 )
+from typehaus.emit.draw.key_plan import (
+    KeyPart,
+    KeyPlan,
+    inches_of,
+    outline,
+    part_names,
+    rooms_beside,
+)
 from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT, REFERENCE
 from typehaus.emit.draw.scene import (
-    ArchDimension,
     Hatch,
     IRNode,
-    Leader,
-    NamedPoint,
     Polyline,
-    Scene,
     SceneBuilder,
     Symbol,
     Text,
 )
+from typehaus.emit.draw.sheet_geometry import viewport_box
+from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 BEYOND = "S-FNDN-BEYD"
 MATCH_LAYER = "S-FNDN-MTCH"
+VIEW = "foundation.plan"
+_SPLIT_AT = 0.25   #: a plan is broken to reach 1/4", never to pass it
+_STRINGS_IN = 2.0  #: paper its dimension strings and title take at the least
 _FAR = 1e6
+_FLOOR_M2 = 14.0   #: a smaller slab is a step or a pad, left off the key plan
 _MIN_SHARE = 0.2   #: neither part is less than this much of the length
 _TIE_M = 0.45      #: how far past the nearest wall beyond the line the light work runs
 
@@ -47,7 +56,8 @@ class Part:
     lo: float = -_FAR
     hi: float = _FAR
     beyond: float | None = None   #: work past the match line is drawn light down to here
-    name: str = ""
+    name: str = ""                #: "HOUSE", "GARAGE"
+    view: str = VIEW              #: the id of the sheet view that draws it
     tie: tuple[float, float] | None = None   #: a wall corner both parts draw and dimension
 
     def holds(self, y: float) -> bool:
@@ -87,8 +97,53 @@ def match_line(model: ResolvedModel) -> tuple[Part, Part] | None:
         return None
     near = south.bounds[3]
     tie = min(p for p in south.exterior.coords if p[1] > near - 1e-4)
-    return (Part(hi=at, name="SOUTH PART", tie=tie),
-            Part(lo=at, beyond=near - _TIE_M, name="NORTH PART", tie=tie))
+    names = part_names(*rooms_beside(model.rooms, at))
+    views = [VIEW, f"{VIEW}.{names[1].split()[0].lower()}"]
+    if names[0] == "GARAGE":  # the house keeps the plan's own sheet
+        views = [f"{VIEW}.garage", VIEW]
+    return (Part(hi=at, name=names[0], tie=tie, view=views[0]),
+            Part(lo=at, beyond=near - _TIE_M, name=names[1], tie=tie, view=views[1]))
+
+
+def sheet_parts(model: ResolvedModel, paper: tuple[float, float]) -> tuple[Part, ...]:
+    """What each foundation sheet draws, the plan's own sheet first. Settled off the concrete
+    alone, before anything is drawn."""
+    parts = match_line(model)
+    if parts is None:
+        return (WHOLE,)
+    ys = [y for s in _every(model) for y in (s.bounds[1], s.bounds[3])]
+    length = (max(ys) - min(ys)) / M_PER_IN * _SPLIT_AT / 12.0
+    if length + _STRINGS_IN <= viewport_box(paper)[3]:
+        return (WHOLE,)
+    return tuple(sorted(parts, key=lambda p: p.view != VIEW))
+
+
+def view_at(model: ResolvedModel, y_m: float) -> str:
+    """The view id of the foundation sheet that draws what stands at ``y_m``."""
+    found = next((p.view for p in match_line(model) or () if p.holds(y_m)), VIEW)
+    return found if found in view_index(model).known else VIEW
+
+
+def foundation_key(model: ResolvedModel, here: Part) -> KeyPlan | None:
+    parts = match_line(model) if here is not WHOLE else None
+    if parts is None:
+        return None
+    index = view_index(model)
+    solid = [*(concrete_polygon(w) for w in foundation_walls(model)),
+             *(s for s in (Polygon(s.outline) for s in slabs_on_grade(model))
+               if s.area > _FLOOR_M2)]
+    drawn = [(p, outline(inches_of(s) for s in solid if p.holds(s.centroid.y)))
+             for p in parts]
+    walls = [s.bounds for s in structures(model)]
+    gap = (max(b[3] for b in walls if b[3] < parts[0].hi) / M_PER_IN,
+           min(b[1] for b in walls if b[1] > parts[0].hi) / M_PER_IN)
+    return KeyPlan(tuple(KeyPart(shape, p.name, index.where(p.view), p.view == here.view)
+                         for p, shape in drawn if shape is not None), gap)
+
+
+def _every(model: ResolvedModel) -> list[Polygon]:
+    return [*(Polygon(s.outline) for s in (*bearing_solids(model), *slabs_on_grade(model))),
+            *(concrete_polygon(w) for w in foundation_walls(model))]
 
 
 def clipped(nodes: tuple[IRNode, ...], part: Part) -> list[IRNode]:
@@ -147,44 +202,6 @@ def emit_match_line(b: SceneBuilder, part: Part, x0: float, x1: float, text: str
               else part.beyond / M_PER_IN - gap_in)
         b.add(Text(anchor=(x1, at), content=text, height_pt=height_pt,
                    layer=MATCH_LAYER, align="right"))
-
-
-def merged_scenes(name: str, scenes: list[tuple[Scene, tuple[float, float]]]) -> SceneBuilder:
-    """Each scene moved by its own ``(dx, dy)`` model inches, on one sheet."""
-    b = SceneBuilder(name=name, units="in")
-    for scene, by in scenes:
-        for node in scene.nodes:
-            b.add(_moved(node, by))
-        for request in scene.annotation_requests:
-            assert isinstance(request, AnnotationRequest)
-            b.add_annotation_request(replace(
-                request, target=_add(request.target, by) if request.target else None,
-                candidates=tuple(replace(c, at=_add(c.at, by)) for c in request.candidates)))
-    return b
-
-
-def _add(p: tuple[float, float], by: tuple[float, float]) -> tuple[float, float]:
-    return p[0] + by[0], p[1] + by[1]
-
-
-def _moved(node: IRNode, by: tuple[float, float]) -> IRNode:
-    if by == (0.0, 0.0):
-        return node
-    if isinstance(node, Polyline):
-        return node.model_copy(update={"points": tuple(_add(p, by) for p in node.points)})
-    if isinstance(node, Hatch):
-        return node.model_copy(update={"boundary": tuple(_add(p, by) for p in node.boundary)})
-    if isinstance(node, Text):
-        return node.model_copy(update={"anchor": _add(node.anchor, by)})
-    if isinstance(node, Symbol):
-        return node.model_copy(update={"insert": _add(node.insert, by)})
-    if isinstance(node, Leader):
-        return node.model_copy(update={"at": _add(node.at, by), "to": _add(node.to, by)})
-    if isinstance(node, ArchDimension):
-        p0, p1 = _add(node.p0, by), _add(node.p1, by)
-        return node.model_copy(update={"p0": p0, "p1": p1, "ends": (
-            NamedPoint(xy=p0), NamedPoint(xy=p1))})
-    raise TypeError(f"no rule moves a {type(node).__name__} with its part of the plan")
 
 
 def emit_view_title(b: SceneBuilder, at: tuple[float, float], title: str, width: float,

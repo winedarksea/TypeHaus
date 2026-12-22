@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING
 from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
-from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
 from typehaus.emit.draw.foundation_dimensions import foundation_tiers
 from typehaus.emit.draw.foundation_frost_notes import frost_notes
 from typehaus.emit.draw.foundation_geometry import (
@@ -30,6 +29,7 @@ from typehaus.emit.draw.foundation_labels import (
     run_label,
 )
 from typehaus.emit.draw.foundation_legend import (
+    KeyRow,
     clear_corner,
     emit_legend,
     key_rows,
@@ -54,15 +54,15 @@ from typehaus.emit.draw.foundation_open_items import open_items_schedule
 from typehaus.emit.draw.foundation_reinforcement import column_size_text, electrode_footings
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules, slab_use
 from typehaus.emit.draw.foundation_views import (
+    VIEW,
     WHOLE,
     Part,
     clipped,
     emit_match_line,
     emit_view_title,
     match_line,
-    merged_scenes,
 )
-from typehaus.emit.draw.scene import Frame, Polyline, Scene, SceneBuilder
+from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder
 from typehaus.emit.draw.schedule_block import (
     BlockMetrics,
     NoteBlock,
@@ -73,6 +73,7 @@ from typehaus.emit.draw.schedule_block import (
 from typehaus.emit.draw.structural_common import elevation_feet, inches
 from typehaus.emit.draw.structural_dimensions import drawn_box, emit_structural_tiers
 from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, model_in_per_pt
+from typehaus.emit.draw.view_index import view_index
 from typehaus.model.mep import Sump
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -84,8 +85,7 @@ if TYPE_CHECKING:
 _ABREAST_M = 6.0 * M_PER_IN
 _BLOCK_ORDER = ("FOOTING AND PAD", "WALL SCHEDULE", "REINFORCEMENT", "COLUMN", "NOTES",
                 "OPEN ITEMS", "SLAB", "BED", "ANCHOR", "RADON", "SLEEVE")
-TIE_TEXT = "TIE POINT T"  #: the corner that registers the two parts
-_VIEW_GAP_IN = 0.55  #: paper, between the parts of a broken plan
+TIE_TEXT = "TIE POINT T"  #: the corner that registers the two sheets
 
 
 def has_foundation_content(model: ResolvedModel) -> bool:
@@ -102,47 +102,28 @@ def build_foundation_plan(model: ResolvedModel,
                           metrics: BlockMetrics | None = None,
                           dimension_scale: float = PLAN_RESERVATION_SCALE,
                           collect: list[ScheduleBlock] | None = None,
-                          split: bool = False) -> Scene:
+                          part: Part = WHOLE) -> Scene:
     """The foundation plan with its schedules and notes; with ``collect`` the plan alone, the
-    blocks handed over. ``split`` breaks a long plan at a match line into two parts side by
-    side (nothing changes where no clean break exists)."""
+    blocks handed over. ``part`` draws one side of the match line, where it stands."""
     if not has_foundation_content(model):
         return SceneBuilder(name="foundation-plan", units="in").build()
     marks = foundation_marks(model)
     scale = dimension_scale
     geometry = plan_geometry(model, marks, scale)
-    parts = (match_line(model) if split else None) or (WHOLE,)
-    placed, at_x, top = [], 0.0, 0.0
-    for part in parts:
-        scene = _part_scene(model, marks, geometry, part, scale)
-        box = drawn_box(scene.nodes, scale)
-        assert box is not None
-        by = (0.0, 0.0) if not placed else (at_x - box[0], top - box[3])
-        if not placed:
-            top = box[3]
-        placed.append((scene, by))
-        at_x = box[2] + by[0] + _VIEW_GAP_IN * 12.0 / scale
-    b = merged_scenes("foundation-plan", placed)
-    _emit_key(b, model, marks, scale, split=len(parts) > 1)
-    points = [p for n in geometry.nodes if isinstance(n, Polyline) for p in n.points]
+    b = SceneBuilder(name="foundation-plan", units="in")
+    _emit_part(b, model, marks, geometry, part, scale)
+    _emit_key(b, model, marks, part, scale)
+    points = [p for n in clipped(geometry.nodes, part) if isinstance(n, Polyline)
+              for p in n.points]
     emit_block_columns(b, _schedule_blocks(model, marks, profile), points,
                        metrics or metrics_for(points), collect=collect)
     return b.build()
 
 
-def splits(model: ResolvedModel) -> bool:
-    """Whether this foundation is longer than a sheet likes and breaks cleanly in two."""
-    return has_foundation_content(model) and match_line(model) is not None
-
-
-build_foundation_plan.splits = splits  # type: ignore[attr-defined]
-
-
-def _part_scene(model: ResolvedModel, marks: FoundationMarks, geometry: Scene, part: Part,
-                scale: float) -> Scene:
-    """One part: its linework, callouts, dimensions, match line and title."""
+def _emit_part(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, geometry: Scene,
+               part: Part, scale: float) -> None:
+    """Its linework, callouts, dimensions, and match line or title."""
     per_pt = model_in_per_pt(scale)
-    b = SceneBuilder(name="part", units="in")
     for node in clipped(geometry.nodes, part):
         b.add(node)
     # Extents of the work itself, not of anything lettered.
@@ -153,11 +134,8 @@ def _part_scene(model: ResolvedModel, marks: FoundationMarks, geometry: Scene, p
                      [at for _lower, _upper, at in footing_steps(model)])
     reach = emit_structural_tiers(b, foundation_tiers(model, part), scale)
     if part is not WHOLE:
-        south = part.lo < -1e3
-        other = "NORTH" if south else "SOUTH"
         emit_match_line(b, part, within[0] - 20.0 * per_pt, within[2] + 30.0 * per_pt,
-                        f"MATCH LINE: SEE {other} PART. BOTH PARTS SHOW TIE POINT T.",
-                        DIM_STRING_PT, 8.0 * per_pt)
+                        _past_the_line(model, part), DIM_STRING_PT, 8.0 * per_pt)
     # No callout past a match line; the lane outside the work is only on the free sides.
     lane = LANE_PT * per_pt
     room = (within[0], part.lo / M_PER_IN + lane if part.beyond is not None else within[1],
@@ -168,23 +146,18 @@ def _part_scene(model: ResolvedModel, marks: FoundationMarks, geometry: Scene, p
     if part.tie is not None:
         add_label(b, point_label(f"foundation:tie-{part.name}", TIE_TEXT, part.tie, 0.0,
                                  scale, within, 95, first=150))
-    title = "FOUNDATION PLAN" + (f", {part.name}" if part.name else "")
-    foot = (reach[1] if reach else within[1]) - 30.0 * per_pt
-    emit_view_title(b, (within[0], foot), title, 190.0 * per_pt, ROOM_NAME_PT, per_pt)
-    return b.build() if part is WHOLE else _settled(b.build(), scale)
+    if part is WHOLE:
+        foot = (reach[1] if reach else within[1]) - 30.0 * per_pt
+        emit_view_title(b, (within[0], foot), "FOUNDATION PLAN", 190.0 * per_pt, ROOM_NAME_PT,
+                        per_pt)
 
 
-def _settled(scene: Scene, scale: float) -> Scene:
-    """``scene`` with its callouts placed, each part's kept to its own side of the sheet."""
-    from typehaus.emit.draw.sheet_writer import ARCH_D
-
-    box = drawn_box(scene.nodes, scale)
-    assert box is not None
-    return resolve_scene_annotations(scene, Frame(
-        paper=ARCH_D, scale=scale, scale_label="",
-        center=((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0),
-        viewport=(0.0, 0.0, (box[2] - box[0]) * scale / 12.0,
-                  (box[3] - box[1]) * scale / 12.0)))
+def _past_the_line(model: ResolvedModel, part: Part) -> str:
+    other = next(p for p in match_line(model) or () if p.view != part.view)
+    side = "SOUTH" if part.beyond is not None else "NORTH"
+    where = view_index(model).where(other.view)
+    return (f"MATCH LINE. {other.name} FOUNDATION, {side}" + (f": SEE {where}" if where else "")
+            + f". {TIE_TEXT} IS ON BOTH SHEETS.")
 
 
 # --- callouts ---------------------------------------------------------------------------
@@ -294,31 +267,32 @@ def _slab_labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale
 # --- key, schedules ---------------------------------------------------------------------
 
 
-def _emit_key(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, scale: float,
-              *, split: bool) -> None:
+def _emit_key(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, part: Part,
+              scale: float) -> None:
     scene = b.build()
     tile = next((bed.drain_tile_spec for bed in model.footing_beddings
                  if bed.drain_tile and bed.drain_tile_spec is not None), None)
-    any_tile = any(bed.drain_tile for bed in model.footing_beddings)
+    drawn = {getattr(n, "layer", "") for n in scene.nodes}
+    set_in = [len(n.boundary) for n in scene.nodes
+              if isinstance(n, Hatch) and n.layer == "S-FNDN-ANCH"]  # a strap is a triangle
+    any_tile = any(bed.drain_tile for bed in model.footing_beddings) and "P-STRM-TILE" in drawn
     size = f"{inches(tile.diameter_m)} drain tile" if tile is not None else "Drain tile"
     anchors = sum(1 for s in model.solids if s.category == "connector_embedded")
-    rows = key_rows(_prefixes(marks), sleeves=bool(cast_sleeves(model)),
+    sleeves = any(part.holds(s.center[1]) for s in cast_sleeves(model))
+    rows = key_rows(_prefixes(marks), sleeves=sleeves,
                     tile=f"{size} at the footing edge, drawn off it" if any_tile else "",
-                    straps=bool(model.embedded_straps),
-                    anchors=anchors > len(model.embedded_straps),
-                    electrode=bool(electrode_footings(model)))
+                    straps=bool(model.embedded_straps) and 3 in set_in,
+                    anchors=anchors > len(model.embedded_straps) and 4 in set_in,
+                    electrode=bool(electrode_footings(model)) and "E-GRND" in drawn)
+    if part.view != VIEW and (where := view_index(model).cite(VIEW)):
+        rows.append(KeyRow(f"Schedules and notes are on {where} and this sheet",
+                           lambda _at, _pt: []))
     box = drawn_box(scene.nodes, scale)
     assert box is not None
     width, height = legend_size(rows, scale)
     per_pt = model_in_per_pt(scale)
-    if split:  # under the second part's title
-        titles = [n for n in scene.nodes
-                  if getattr(n, "content", "").startswith("FOUNDATION PLAN,")]
-        last = max(titles, key=lambda n: n.anchor[0])
-        at = (last.anchor[0], last.anchor[1] - 26.0 * per_pt)
-    else:
-        at = clear_corner(scene, (width, height), box, scale) or (
-            box[2] + 30.0 * per_pt, box[1] + height)
+    at = clear_corner(scene, (width, height), box, scale) or (
+        box[2] + 30.0 * per_pt, box[1] + height)
     emit_legend(b, rows, at, scale)
 
 

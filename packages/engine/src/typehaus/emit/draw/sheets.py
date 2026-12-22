@@ -48,7 +48,7 @@ from typehaus.emit.draw.schedules.structural_notes import (
     _write_structural_notes,
     structural_notes_pages,
 )
-from typehaus.emit.draw.sheet_bind import bound, paged
+from typehaus.emit.draw.sheet_bind import bound, paged, run_on
 from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
 from typehaus.emit.draw.sheet_manifest import index_entry
 from typehaus.emit.draw.sheet_sets import (
@@ -158,7 +158,7 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
                if (spec := kept(sheet, chosen, preferences)) is not None]
     index = index_of(printed, every)
     with set_view_index(index):
-        final = [replace(page, paper=paper) for sheet in printed
+        final = [replace(page, paper=paper) for sheet in run_on(printed)
                  for page in paged(sheet, model, paper)]
         final = add_cover(final, model, cover_profile, report, paper)
     cover = next(iter(printed[0].views)) if printed else None

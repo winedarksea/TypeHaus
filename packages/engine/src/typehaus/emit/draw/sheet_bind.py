@@ -11,6 +11,7 @@ from typehaus.emit.draw.detail_sheet import write_detail_sheet
 from typehaus.emit.draw.schedule_plan_sheet import (
     SchedulePlan,
     companion_pages,
+    joined,
     write_companion,
 )
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
@@ -31,6 +32,22 @@ def paged(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> 
     return [replace(spec, number=continuation_number(spec.number, page), pages=None,
                     title=spec.title if page == 0 else f"{spec.title} (cont.)",
                     page=partial(spec.page, page=page)) for page in range(spec.pages())]
+
+
+def run_on(sheets: list[SheetSpec]) -> list[SheetSpec]:
+    """``sheets`` with the schedules of a plan cut at a match line run on beside its other
+    part, where each part has a sheet to itself and the second's number follows the first's."""
+    plans = {spec.views[0].id: spec for spec in sheets if len(spec.views) == 1
+             and isinstance(spec.views[0].scene, SchedulePlan) and spec.views[0].scale is None}
+    out = {spec.number: spec for spec in sheets}
+    for spec in plans.values():
+        first = plans.get(spec.views[0].scene.after or "")
+        if first is None or spec.number != continuation_number(first.number, 1):
+            continue
+        scenes = joined(first.views[0].scene, [spec.views[0].scene])
+        for part, scene in zip((first, spec), scenes, strict=True):
+            out[part.number] = replace(part, views=(replace(part.views[0], scene=scene),))
+    return list(out.values())
 
 
 def _drawn(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> list[SheetSpec]:

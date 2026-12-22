@@ -1,39 +1,65 @@
-"""One part of a storey's plan, drawn whole at one scale: the plan, or what a match line leaves."""
+"""What one sheet draws of a storey, at one scale: the plan, or its side of a match line.
+
+A storey too long for the scale it wants is cut where open ground crosses it, a sheet to each
+side that has rooms. ``storey_views`` settles that off the walls alone, before any drawing.
+"""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from shapely.geometry import Polygon, box
+from shapely.geometry import Polygon
 
-from typehaus.emit.draw._shared import to_in
+from typehaus.emit.draw._shared import to_in, wall_face_bounds
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floor_sheet import features, labels
-from typehaus.emit.draw.floor_sheet.canvas import NAME, Box, Canvas
+from typehaus.emit.draw.floor_sheet.canvas import Box, Canvas
 from typehaus.emit.draw.floor_sheet.dims import Frame, emit_dimensions, emit_overall
 from typehaus.emit.draw.floor_sheet.refs import emit_match_line, emit_references, enlarged_refs
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, emit_walls, wall_shape
-from typehaus.emit.draw.lineweights import CUT
+from typehaus.emit.draw.foundation_views import view_at
+from typehaus.emit.draw.key_plan import (
+    KeyPart,
+    KeyPlan,
+    outline,
+    part_names,
+    rooms_beside,
+)
+from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.sheet_geometry import viewport_box
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
-TITLE_IN = 0.42       #: a part's title over it
+LARGEST = 0.375       #: the largest scale a floor plan prints at
+CAPTION_IN = 0.62     #: at the sheet's lower left, for the view's title and scale bar
 _STRIP_IN = 0.40      #: paper between a wall and the match line past it, for its marks
+_LEAST_PAST_IN = 1.4  #: a side of the plan never takes less for its strings
 _TOL_IN = 1.0
 _FAR = 1e6
+
+
+@dataclass(frozen=True)
+class StoreyView:
+    """One sheet of a storey: ``half`` is its side of the match line, "" where there is none."""
+
+    id: str
+    half: str = ""              #: "S" or "N"
+    name: str = ""              #: "HOUSE", "GARAGE"
+    beyond: str = ""            #: what is past the line
+    beyond_view: str = ""       #: the view that draws it, "" for the foundation plan
 
 
 @dataclass
 class Part:
     canvas: Canvas
-    title: str
     box: Box                                  #: what it covers, model inches
     openings: list = field(default_factory=list)
     alarms: set[str] = field(default_factory=set)
     walls: set[str] = field(default_factory=set)
     chases: bool = False
+    foundation: str = "foundation.plan"       #: the view that draws what it stands on
 
     def size(self) -> tuple[float, float]:
         """Paper inches."""
@@ -61,9 +87,53 @@ def match_height(model: ResolvedModel, storey: str) -> tuple[float, float] | Non
     return None if best is None else best[1:]
 
 
-def draw_part(house: ResolvedModel, storey: str, scale: float, *, half: str = "") -> Part | None:
-    """The whole plan, or its ``"S"``/``"N"`` half of the match line."""
-    model, y = model_at_level(house, storey), None
+def fits(model: ResolvedModel, storey: str, scale: float, broken: bool,
+         paper: tuple[float, float]) -> bool:
+    """Whether the walls alone, with the least their strings take, could fit: a cheap no."""
+    _vx, _vy, vw, vh = viewport_box(paper)
+    vh -= CAPTION_IN
+    faces = wall_face_bounds(cut_walls(model, storey))
+    if faces is None:
+        return False
+    x0, x1, y0, y1 = (v / M_PER_IN * scale / 12.0 for v in faces)
+    if x1 - x0 + 2 * _LEAST_PAST_IN > vw:
+        return False
+    if not broken:
+        return y1 - y0 + 2 * _LEAST_PAST_IN <= vh
+    strip = match_height(model, storey)
+    if strip is None:
+        return False
+    at = strip[0] * scale / 12.0
+    return max(at - y0, y1 - at) + _LEAST_PAST_IN <= vh
+
+
+def storey_views(model: ResolvedModel, storey: str, paper: tuple[float, float],
+                 ) -> tuple[StoreyView, ...]:
+    """The sheets ``storey`` takes, its own number first. ``model`` is the level's."""
+    whole = StoreyView(f"plan.{storey}")
+    rungs = [scale for scale, _label in ARCH_SCALES if scale <= LARGEST]
+    broken = next((cut for scale in rungs for cut in (False, True)
+                   if fits(model, storey, scale, cut, paper)), False)
+    strip = match_height(model, storey) if broken else None
+    if strip is None:
+        return (whole,)
+    at = (strip[0] + _TOL_IN) * M_PER_IN
+    own = rooms_beside((r for r in model.rooms if r.storey == storey), at)
+    names = part_names(*(rooms or beyond for rooms, beyond in
+                         zip(own, rooms_beside(model.rooms, at), strict=True)))
+    first = 1 if own[1] and (names[0] == "GARAGE" or not own[0]) else 0
+    other = 1 - first
+    second = f"{whole.id}.{names[other].split()[0].lower()}" if own[other] else ""
+    beyond = names[other] if second else f"{names[other]} FOUNDATION"
+    views = [StoreyView(whole.id, "SN"[first], names[first], beyond, second)]
+    if second:
+        views.append(StoreyView(second, "SN"[other], names[other], names[first], whole.id))
+    return tuple(views)
+
+
+def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
+              ) -> Part | None:
+    model, y, half = model_at_level(house, storey), None, view.half
     if half:
         strip = match_height(model, storey)
         if strip is None:
@@ -95,53 +165,62 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, *, half: str = ""
         return None
     if half == "S" and y is not None:
         _emit_whole_length(c, model, storey, frame, y)
-    # Each side of the building is marked once: the north part has only its own end.
-    emit_references(c, house, storey, frame, {"S": "SWE", "N": "N"}.get(half, "SWEN"))
+    # No mark stands past the match line: that ground is on the other sheet.
+    emit_references(c, house, storey, frame, {"S": "SWE", "N": "NWE"}.get(half, "SWEN"))
     if y is not None:
-        other = "GARAGE" if half == "S" else "HOUSE"
-        emit_match_line(c, y, frame.out["W"], frame.out["E"], half == "S",
-                        f"MATCH LINE: SEE {other} PART")
-    title = _title(model, storey, half, window)
+        emit_match_line(c, y, frame, half == "S", (
+            "MATCH LINE", f"{view.beyond}, {'NORTH' if half == 'S' else 'SOUTH'}"
+            + (f": SEE {where}" if (where := _beyond_sheet(house, view, strip)) else "")))
     bounds = c.bounds()
     assert bounds is not None
-    if title:
-        c.text((bounds[0], bounds[3] + TITLE_IN * c.per * 0.55), title, NAME, align="left")
-        w, _h = c.size(title, NAME)
-        rule = bounds[3] + TITLE_IN * c.per * 0.2
-        c.line([(bounds[0], rule), (bounds[0] + w, rule)], "A-ANNO-TEXT", CUT, fixed=True,
-               anywhere=True)
-    bounds = c.bounds()
-    assert bounds is not None
-    return Part(c, title, bounds, shown, alarms, _wall_kinds(model, storey),
-                chases)
+    under = {"foundation": view_at(house, (bounds[1] + bounds[3]) / 2.0 * M_PER_IN)} if half else {}
+    return Part(c, bounds, shown, alarms, _wall_kinds(model, storey), chases, **under)
+
+
+def _beyond_sheet(house: ResolvedModel, view: StoreyView, strip) -> str:
+    """The sheet of what is past the line; a stem wall with no room is the foundation plan's."""
+    at = strip[1] + 12.0 if view.half == "S" else strip[0] - 12.0
+    return view_index(house).where(view.beyond_view or view_at(house, at * M_PER_IN))
+
+
+def storey_key(house: ResolvedModel, storey: str, view: StoreyView) -> KeyPlan | None:
+    """The storey whole, ``view``'s side of it shaded."""
+    if not view.half:
+        return None
+    model = model_at_level(house, storey)
+    strip = match_height(model, storey)
+    assert strip is not None
+    walls = cut_walls(model, storey)
+    sides: tuple[list, list] = ([], [])
+    for wall in walls:
+        sides[sum(p[1] for p in wall.axis) / 2.0 > strip[0] * M_PER_IN].append(wall)
+    rooms = rooms_beside((r for r in model.rooms if r.storey == storey), strip[0] * M_PER_IN)
+    parts = []
+    for half, own, inside in zip("SN", sides, rooms, strict=True):
+        shape = outline([*(wall_shape(w) for w in own),
+                         *(Polygon([to_in(p) for p in r.clear_face]) for r in inside)])
+        here = half == view.half
+        where = (view_index(house).where(view.id) if here
+                 else _beyond_sheet(house, view, strip))
+        if shape is not None:
+            parts.append(KeyPart(shape, view.name if here else view.beyond.split(" F")[0], where,
+                                 here))
+    faces = [wall_face_bounds([w for w in own if len(own) == 1 or _broad(w)]) for own in sides]
+    gap = (faces[0][3] / M_PER_IN, faces[1][2] / M_PER_IN) if all(faces) else None
+    return KeyPlan(tuple(parts), gap)
+
+
+def _broad(wall) -> bool:
+    x0, _y0, x1, _y1 = wall_shape(wall).bounds
+    return x1 - x0 > 48.0
 
 
 def _emit_whole_length(c: Canvas, model: ResolvedModel, storey: str, frame: Frame,
                        y: float) -> None:
-    from typehaus.emit.draw._shared import wall_face_bounds
-
     whole = wall_face_bounds(cut_walls(model, storey))
     if whole is not None:
         length = (whole[3] - frame.faces[2]) / M_PER_IN
         emit_overall(c, frame, frame.faces[2] / M_PER_IN, y, f"{feet_inches_8th(length)} OVERALL")
-
-
-def _title(model: ResolvedModel, storey: str, half: str, window: Box | None) -> str:
-    if not half or window is None:
-        return ""
-    here = box(*window)
-
-    def rooms(level: str | None) -> list:
-        return [r for r in model.rooms if len(r.clear_face) >= 3
-                and (level is None or r.storey == level)
-                and here.contains(Polygon([to_in(p) for p in r.clear_face]).centroid)]
-
-    own = rooms(storey)
-    if own:
-        return "GARAGE" if all(str(r.occupancy) == "garage" for r in own) else "HOUSE"
-    where = view_index(model).where("foundation.plan")
-    over = "GARAGE " if any(str(r.occupancy) == "garage" for r in rooms(None)) else ""
-    return f"{over}FOUNDATION" + (f": SEE {where}" if where else "")
 
 
 def _wall_kinds(model: ResolvedModel, storey: str) -> set[str]:

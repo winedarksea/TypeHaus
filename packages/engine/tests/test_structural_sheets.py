@@ -291,19 +291,22 @@ def test_a_long_foundation_breaks_at_a_match_line_and_a_compact_one_does_not(
     from shapely.geometry import Polygon
 
     from typehaus.emit.draw.foundation_marks import bearing_solids
-    from typehaus.emit.draw.foundation_views import match_line
+    from typehaus.emit.draw.foundation_views import match_line, view_at
 
     south, north = match_line(catlin_model)
     assert south.hi == north.lo
     for solid in bearing_solids(catlin_model):
         _x0, y0, _x1, y1 = Polygon(solid.outline).bounds
         assert y1 <= south.hi or y0 >= south.hi, solid.tag
-    text = _joined(build_foundation_plan(catlin_model, dimension_scale=0.25, collect=[],
-                                         split=True))
+    text = "\n".join(_joined(build_foundation_plan(
+        catlin_model, dimension_scale=0.25, collect=[], part=part)) for part in (south, north))
     for mark in foundation_marks(catlin_model).footing.values():
         assert re.search(rf"\b{mark}\b", text), mark
-    assert "MATCH LINE: SEE SOUTH PART" in text
-    assert text.count("\nTIE POINT T") == 2 and south.tie == north.tie
+    assert "HOUSE FOUNDATION, SOUTH: SEE S-100." in text
+    assert "GARAGE FOUNDATION, NORTH: SEE S-100.1." in text
+    assert south.tie == north.tie
+    assert view_at(catlin_model, north.lo + 1.0) == north.view == "foundation.plan.garage"
+    assert view_at(catlin_model, south.tie[1]) == "foundation.plan"
     assert match_line(starter_model) is None
 
 
