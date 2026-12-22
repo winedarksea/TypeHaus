@@ -125,8 +125,9 @@ def enlarged_plan_sheet(model: ResolvedModel, group: RoomGroup,
     return enlarged_plan_scene(model, group, current_paper(), build, setout)
 
 
-def enlarged_title(kind: str, group: RoomGroup) -> str:
-    return rooms_view(kind, group.level, group.rooms)
+def enlarged_title(kind: str, group: RoomGroup, model: ResolvedModel) -> str:
+    named = {room.tag: room.name for room in model.plan.elements_of_kind("Room") if room.name}
+    return rooms_view(kind, group.level, group.rooms, named)
 
 
 def _rescale_bubble(node, factor: float):

@@ -103,12 +103,14 @@ class Room(Element):
     # finds no clear spot in the room (``emit/draw/plan_labels``). Schedules, IFC and the UI
     # keep the full name. None = never abbreviate.
     short_label: str | None = None
+    # What the printed floor plan calls the room, where its tag does not read as a name.
+    name: str | None = None
 
-    @field_validator("short_label")
+    @field_validator("short_label", "name")
     @classmethod
-    def _short_label_not_blank(cls, value: str | None) -> str | None:
+    def _label_not_blank(cls, value: str | None) -> str | None:
         if value is not None and not value.strip():
-            raise ValueError("Room.short_label is blank: omit it instead")
+            raise ValueError("Room.short_label / name is blank: omit it instead")
         return None if value is None else value.strip()
 
     @field_validator("exposed_services", "closed_to_services")

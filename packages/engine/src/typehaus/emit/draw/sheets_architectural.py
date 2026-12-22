@@ -128,7 +128,8 @@ def _enlarged_plans(model: ResolvedModel, paper: tuple[float, float]) -> list[Sh
         groups = enlarged_groups(model, occupancies, paper)
         for index, group in enumerate(groups, start=1):
             sheets.append(drawing_sheet(
-                number if len(groups) == 1 else f"{number}.{index}", enlarged_title(kind, group),
+                number if len(groups) == 1 else f"{number}.{index}",
+                enlarged_title(kind, group, model),
                 f"enlarged.{kind}.{group.rooms[0]}",
                 partial(enlarged_plan_sheet, group=group, build=build, setout=kind == "bath"),
                 north_arrow=True))

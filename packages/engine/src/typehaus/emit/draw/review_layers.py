@@ -97,6 +97,12 @@ _EXACT: dict[str, str] = {
     "A-STAIR": STAIRS,
     "A-RAIL": STAIRS,
     "A-SLAB": SHELL,
+    "A-FIXT-PLAN": FIXTURES,
+    "A-CASE-PLAN": FIXTURES,
+    "A-FURN-PLAN": FURNITURE,
+    "A-OVHD-PLAN": FIXTURES,
+    "A-STAIR-PLAN": STAIRS,
+    "A-FLOR-PLAN": SHELL,
     # A hole in a deck is a hole in the SHELL, beside the slab it perforates — not an
     # opening in the ``A-DOOR``/``A-GLAZ`` sense, which is a leaf in a wall.
     "A-FLOR-OPEN": SHELL,

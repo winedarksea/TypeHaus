@@ -502,12 +502,12 @@ ROOMS = [
     # plan/storeys/attic_studio.py with the rest of the guest suite, keeping
     # uid CAR401AAAA and therefore its IFC GlobalId. A uid follows the ELEMENT, not the file
     # it is authored in, and ~30 lines of comment here about an unfinished loft went with it.
-    Room(uid="CAR402AAAA", tag="RM-A-EAST-UNFIN", seed=pt(ft(27), ft(20)),
+    Room(uid="CAR402AAAA", tag="RM-A-EAST-UNFIN", name="Unfinished east attic", seed=pt(ft(27), ft(20)),
          occupancy=Occupancy.STORAGE, floor_finish=None,
          ceiling=FollowRoof(roof_ref="RF-HOUSE"), unpainted=True),
     # A deliberately small desk room at the stair head (49 sf at 5'-0" once the well is
     # out): a study closet, not a habitable room, so R304/R305 do not reach it.
-    Room(uid="CAR404AAAA", tag="RM-A-STUDY", seed=pt(ft(27), ft(4)),
+    Room(uid="CAR404AAAA", tag="RM-A-STUDY", name="Attic study", seed=pt(ft(27), ft(4)),
          occupancy=Occupancy.STUDY_CLOSET, floor_finish="oak-floor-custom",
          ceiling=FollowRoof(roof_ref="RF-HOUSE")),
 ]

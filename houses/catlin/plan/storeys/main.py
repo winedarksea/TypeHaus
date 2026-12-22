@@ -1627,7 +1627,7 @@ ROOMS = [
     # place anything is hung or dressed in.
     #
     # The utility closet follows the mudroom LVP at D-M-MECH.
-    Room(uid="CMR411AAAA", tag="RM-M-MECH", seed=pt(ft(3), ft(34, 6)),
+    Room(uid="CMR411AAAA", tag="RM-M-MECH", name="Utility closet", seed=pt(ft(3), ft(34, 6)),
          occupancy=Occupancy.STORAGE, floor_finish="lvp", unpainted=True),
     # Framed south mudroom closet, replacing FURN-M-MUD-CLOSET-S: the last
     # furniture closet becomes a real reach-in — 31 1/4" deep clear after the 2026-10-21 wall move

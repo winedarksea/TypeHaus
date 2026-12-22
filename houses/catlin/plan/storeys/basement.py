@@ -1181,7 +1181,7 @@ ROOMS = [
                    framing=FramingSpec(member="2x10", direction="horizontal",
                                        spacing=inch(16))),
          )),
-    Room(uid="CBR404AAAA", tag="RM-B-PLAY-N", seed=pt(ft(27), ft(27)),
+    Room(uid="CBR404AAAA", tag="RM-B-PLAY-N", name="Play room", seed=pt(ft(27), ft(27)),
          occupancy=Occupancy.MEDIA, floor_finish="catlin-theater-carpet"),
     # ** THE GYM'S SERVICES RUN EXPOSED, UNDER A CLOSED CEILING (2026-09-13; restated
     # 2026-10-30). ** The ceiling is not open: CEIL-RM-B-GYM-FS-M-EAST is 5/8" gwb on the
@@ -1201,7 +1201,7 @@ ROOMS = [
     # (R327.3). The LID is two 5/8" Type X layers on 2x4 furring: furred down 3 1/2" so
     # PR-B-KITCH-DRAIN (95"-97 1/2" AFF along y=35'-0") runs above the lid, outside the box,
     # rather than as plastic pipe inside it. Face at 7'-8 13/16".
-    Room(uid="CBR408AAAA", tag="RM-B-ESS", seed=pt(ft(8), ft(33, 6)),
+    Room(uid="CBR408AAAA", tag="RM-B-ESS", name="Battery closet", seed=pt(ft(8), ft(33, 6)),
          occupancy=Occupancy.MECHANICAL, floor_finish="sealed-concrete", unpainted=True,
          ceiling_lining=(
              Layer(name="gwb-x-lid-a", material_ref="gwb-x", thickness=inch(0.625),

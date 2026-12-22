@@ -1,0 +1,148 @@
+"""The words beside the plan: its openings, its notes, and the key to its marks."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+
+from typehaus.emit.draw.floor_sheet.canvas import NAME, TAG, Canvas, pill
+from typehaus.emit.draw.floor_sheet.features import CASEWORK, FURNITURE, OVERHEAD
+from typehaus.emit.draw.floor_sheet.labels import ALARMS, PILL_H_IN, SYMBOL, alarm_glyph
+from typehaus.emit.draw.floor_sheet.walls import BEARING_FILL, CONCRETE_FILL, WALL_FILL
+from typehaus.emit.draw.lineweights import CUT, LIGHT
+from typehaus.emit.draw.plan_marks import opening_type_marks
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.view_index import view_index
+from typehaus.model.enums import PipeSystem
+from typehaus.resolve.model import ResolvedModel
+
+_OPERATION = {"double_swing": "Pair, swing", "bypass": "Bypass sliding", "overhead": "Overhead",
+              "tilt_turn": "Tilt-turn", "fixed": "Fixed", "pocket": "Pocket sliding",
+              "slide": "Sliding"}
+_ROW_IN = 0.24
+
+
+def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
+                   ) -> list[ScheduleBlock]:
+    """One row a mark drawn on this sheet, its rough opening as the schedules size it."""
+    from typehaus.emit.draw.schedules.openings import mark_key, size_pair
+
+    marks, index = opening_type_marks(model), view_index(model)
+    types = {t.tag: t for t in (*model.plan.library.door_types, *model.plan.library.window_types)}
+    exits = {e.tag for e in model.plan.elements_of_kind("Door") if getattr(e, "egress", False)}
+    rows: dict[str, list] = {}
+    for opening in shown:
+        rows.setdefault(marks[opening.tag], []).append(opening)
+    blocks: list[ScheduleBlock] = []
+    for title, door, where in (("DOORS ON THIS SHEET", True, "schedule.doors"),
+                               ("WINDOWS ON THIS SHEET", False, "schedule.windows")):
+        body = []
+        for mark in sorted((m for m, o in rows.items() if o[0].is_door is door), key=mark_key):
+            first = rows[mark][0]
+            sizing = first.sizing
+            size = (sizing.rough_w_m, sizing.rough_h_m) if sizing else (first.width_m,
+                                                                        first.height_m)
+            kind = getattr(types.get(first.type_ref), "operation", None)
+            word = str(getattr(kind, "value", kind or "")).lower()
+            tags = {o.tag for o in rows[mark]}
+            note = "Exit door" if tags & exits else (
+                "Escape door" if door else "Escape window") if tags & escapes else ""
+            if note and len(tags) > 1:
+                note += f" ({len(tags & (exits | escapes))} of {len(tags)})"
+            body.append((mark, str(len(tags)),
+                         _OPERATION.get(word, word.replace("_", " ").capitalize()),
+                         size_pair(*size, 16).replace(" ", "\u00a0"), note))
+        if body:
+            ref = index.cite(where)
+            heads = ("Mark", "Qty", "Type", "Rough\u00a0opening", "Remarks")
+            if not any(row[-1] for row in body):
+                heads, body = heads[:-1], [row[:-1] for row in body]
+            blocks.append(ScheduleTable(
+                title, heads, tuple(body),
+                notes=(f"Width × height. Full schedule: {ref}.",) if ref else ()))
+    return blocks
+
+
+def note_block(model: ResolvedModel, alarms: set[str], walls: set[str]) -> NoteBlock:
+    index = view_index(model)
+
+    def see(text: str, *ids: str) -> str:
+        found = [r for r in (index.cite(i) for i in ids) if r]
+        return f"{text}: {', '.join(dict.fromkeys(found))}." if found else ""
+
+    framing = index.series("framing")
+    notes = [
+        "Dimensions run from the outside face of wall sheathing or concrete to the faces of "
+        "studs, and to the centers of openings. Openings in concrete are dimensioned to both "
+        "edges.",
+        "Room areas are inside finished walls. CLG is finished floor to finished ceiling.",
+        "A dashed cabinet outline is over the 4'-0\" plan cut.",
+        ("Smoke alarms and carbon monoxide alarms are interconnected (IRC R314.4, R315.5)."
+         if alarms & {"smoke", "co", "combo"} else ""),
+        see("Concrete walls, footings and slabs", "foundation.plan") if "masonry" in walls else "",
+        see("Passive radon vent", "foundation.plan") if _radon(model) else "",
+        see("Stairs and guards", "schedule.stairs"),
+        see("Insulation values and energy data", "general.energy"),
+        f"Floor framing and headers: {framing}." if framing else "",
+    ]
+    return NoteBlock("PLAN NOTES", tuple(n for n in notes if n))
+
+
+def _radon(model: ResolvedModel) -> bool:
+    return any(PipeSystem.RADON in run.systems for run in model.plan.elements_of_kind("VentRun"))
+
+
+def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str], marks: set[str],
+             walls: set[str], chases: bool) -> tuple[float, float]:
+    """The key to this plan's own marks, top left at ``at``; returns its size, paper inches."""
+    from shapely.geometry import box
+
+    x, y = at
+    p = c.per
+    c.text((x, y - 0.1 * p), "PLAN KEY", NAME, align="left")
+    y -= 0.42 * p
+    middle, words = x + 0.28 * p, x + 0.68 * p
+    wide = 0.0
+
+    def row(text: str) -> None:
+        nonlocal y, wide
+        c.text((words, y), text, TAG, align="left")
+        wide = max(wide, c.size(text, TAG)[0])
+        y -= _ROW_IN * p
+
+    def swatch(fill: str, pattern: str = "SOLID") -> None:
+        shape = box(middle - 0.22 * p, y - 0.06 * p, middle + 0.22 * p, y + 0.06 * p)
+        c.fill(shape, fill, pattern)
+        c.line(list(shape.exterior.coords), "A-WALL", CUT, fixed=True)
+
+    for kind, fill, pattern, text in (
+            ("framed", WALL_FILL, "SOLID", "Framed wall"),
+            ("bearing", BEARING_FILL, "SOLID", "Framed wall, dark core where it bears"),
+            ("masonry", CONCRETE_FILL, "concrete", "Concrete or masonry")):
+        if kind in walls:
+            swatch(fill, pattern)
+            row(text)
+    for layer, line, text in ((CASEWORK, "CONTINUOUS", "Built-in cabinets and fixtures"),
+                              (OVERHEAD, "DASHED", "Cabinet or opening above"),
+                              (FURNITURE, "CONTINUOUS", "Furniture, by owner")):
+        c.line([(middle - 0.22 * p, y), (middle + 0.22 * p, y)], layer, LIGHT, linetype=line)
+        row(text)
+    if chases:
+        ring = box(middle - 0.11 * p, y - 0.08 * p, middle + 0.11 * p, y + 0.08 * p)
+        x0, y0, x1, y1 = ring.bounds
+        c.line([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], "A-FLOR-PLAN", LIGHT, closed=True)
+        c.line([(x0, y0), (x1, y1)], "A-FLOR-PLAN", LIGHT)
+        c.line([(x0, y1), (x1, y0)], "A-FLOR-PLAN", LIGHT)
+        row("Floor opening for ducts or pipes")
+    for door, text in ((True, "Door mark"), (False, "Window mark")):
+        if ("D" if door else "W") in marks:
+            c.line(pill((middle, y), 0.34 * p, PILL_H_IN * p, door), SYMBOL, LIGHT, closed=True,
+                   fixed=True)
+            c.text((middle, y), "D1" if door else "W1", TAG, hard=False)
+            row(text)
+    for kind, (letter, text) in ALARMS.items():
+        if kind in alarms:
+            alarm_glyph(c, (middle, y), letter)
+            row(text)
+    return (0.68 + wide / p, (at[1] - y) / p)
+
+
