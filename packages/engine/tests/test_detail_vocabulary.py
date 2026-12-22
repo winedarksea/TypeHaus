@@ -375,7 +375,7 @@ def test_buried_foundation_foam_gets_no_protection_board(catlin_model):
 
     (The perimeter stands 2'-6" out of the ground — see the test below.)"""
     _derived, scene = _exact_detail_scene(
-        catlin_model, "wall_foundation:EXT_2X6_BOARD_BATTEN|GARDEN_CURB_6")
+        catlin_model, "wall_foundation:EXT_2X6_LP_PANEL|GARDEN_CURB_6")
     assert "foam-protection-board" not in _component_tags(scene)
 
 

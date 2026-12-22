@@ -122,7 +122,7 @@ def test_per_condition_overrides_curate_the_permit_sheet_set(catlin_model_ro,
     # The perimeter basement wall under the framed wall is in the permit set; the garden
     # curb upstand in the sunken court is not an envelope crossing anybody inspects.
     # (TR-CATLIN-EAVE was until E1-107 split the interior partitions off it.)
-    interior = "wall_foundation:EXT_2X6_BOARD_BATTEN|GARDEN_CURB_6"
+    interior = "wall_foundation:EXT_2X6_LP_PANEL|GARDEN_CURB_6"
     exterior = "wall_foundation:BASEMENT_10|EXT_2X6"
     # Same transition, same pattern-wide star, opposite effective answers.
     assert rows[interior]["transition"] == rows[exterior]["transition"]
