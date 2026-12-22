@@ -25,6 +25,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.callouts import link_callouts
 from typehaus.emit.draw.paper import (  # noqa: F401 — re-exported, see __all__
     ARCH_D,
     ARCH_SCALES,
@@ -211,6 +212,7 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         ax.set_xlim(cu - view[2] * per_paper_in / 2.0, cu + view[2] * per_paper_in / 2.0)
         ax.set_ylim(cz - view[3] * per_paper_in / 2.0, cz + view[3] * per_paper_in / 2.0)
         ax.set_aspect("equal", adjustable="box")
+        link_callouts(getattr(spec, "number", ""), scene.nodes, frame, view)
         # The bar is drawn even under N.T.S., which is the one case it is indispensable:
         # a reader who cannot name the scale can still measure against a bar that was
         # plotted at the scale the drawing actually got.
@@ -219,7 +221,8 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         elif place is None:
             draw_caption_line(fig, caption, size)
         else:
-            draw_caption(fig, caption, place[0], place[3] - PAD_IN, place[2] - place[0], size)
+            draw_caption(fig, caption, place[0], place[3] - PAD_IN, place[2] - place[0], size,
+                         getattr(spec, "number", ""))
         record_scale(spec, view_of, scale_label)
 
     # Text artists default to clip_on=False; a label whose extent the bounds estimator

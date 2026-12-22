@@ -13,6 +13,7 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.plan_labels import room_display_name
+from typehaus.model.assembly import PartitionLayout
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.details import DerivedDetail
@@ -99,12 +100,12 @@ def stair_view(model: ResolvedModel, stair, what: str) -> str:
 
 
 def detail_titles(model: ResolvedModel, details: Iterable[DerivedDetail]) -> dict:
-    """``(key, part) -> title``, no two alike: same words get the finishes that differ, then
-    the floor, then a number."""
+    """``(key, part) -> title``, no two alike: same words get what the model says differs (a
+    finish, the studs, the floor, the lie of the wall), and a number only failing all of it."""
     details = list(details)
     whole = [d for d in details if d.part is None]
     titles = {d.key: _condition_title(model, d, _assembly_words) for d in whole}
-    for refine in (_with_other_layers, _with_floor):
+    for refine in (_with_other_layers, _with_studs, _with_floor, _with_ridge, _with_face):
         repeated = {t for t, n in Counter(titles.values()).items() if n > 1}
         for title in repeated:
             alike = [d for d in whole if titles[d.key] == title]
@@ -191,12 +192,77 @@ def _with_other_layers(model, alike, title: str) -> dict[str, str]:
         framing = {la.material_ref for la in layers if la.function.value == "structure"}
         has[key] = [la.material_ref for la in layers
                     if la.material_ref not in framing and la.thickness.inches > _COATING_IN]
-    shared = set.intersection(*(set(materials) for materials in has.values()))
-    out = {}
-    for key, materials in has.items():
-        own = [_material_words(model, m) for m in dict.fromkeys(materials) if m not in shared]
-        out[key] = f"{title}, {own[0]}" if own else title
-    return out
+    own = _unshared(has)
+    return {key: f"{title}, {_material_words(model, m)}" if m else title
+            for key, m in own.items()}
+
+
+def _unshared(has: dict[str, list[str]]) -> dict[str, str]:
+    """The first word of each list the others do not all share, ``""`` for none."""
+    shared = set.intersection(*(set(words) for words in has.values()))
+    return {key: next((w for w in words if w not in shared), "") for key, words in has.items()}
+
+
+def _with_studs(model, alike, title: str) -> dict[str, str]:
+    """Titles told apart by how the studs stand and what fills between them."""
+    has: dict[str, list[str]] = {}
+    for d in alike:
+        words = has.setdefault(d.key, [])
+        for layer in (la for ref in _assemblies(model, d) for la in _layers(model, ref)):
+            if layer.framing is not None and layer.framing.layout is PartitionLayout.STAGGERED:
+                words.append("staggered studs")
+            if layer.framing is not None and layer.cavity:
+                words.append("insulated studs")
+    return {key: f"{title}, {word}" if word else title for key, word in _unshared(has).items()}
+
+
+def _cut_wall(model, derived):
+    """The wall the detail is cut through, topmost of a stack."""
+    from typehaus.emit.draw.detail_components.geometry import condition_walls
+
+    return max(condition_walls(model, derived.condition), key=lambda w: w.z0_m, default=None)
+
+
+def _told_apart(title: str, words: dict[str, str]) -> dict[str, str]:
+    """``title`` with each detail's word, unless they all say the same or one has none."""
+    if len(set(words.values())) < 2 or not all(words.values()):
+        return {}
+    return {key: f"{title}, {word}" for key, word in words.items()}
+
+
+def _with_ridge(model, alike, title: str) -> dict[str, str]:
+    """A wall under a roof: along its ridge, or across it."""
+    if any(d.condition.kind.value != "wall_roof" for d in alike):
+        return {}
+    ridges = {roof.assembly: roof.ridge_direction for roof in model.roofs}
+    words = {}
+    for d in alike:
+        wall = _cut_wall(model, d)
+        ridge = next((ridges[ref] for ref in d.key.rpartition(":")[2].split("|")
+                      if ref in ridges), None)
+        if wall is None or ridge is None:
+            return {}
+        (ax, ay), (bx, by) = wall.axis
+        along = "x" if abs(bx - ax) > abs(by - ay) else "y"
+        words[d.key] = "parallel to ridge" if along == ridge else "across ridge"
+    return _told_apart(title, words)
+
+
+def _with_face(model, alike, title: str) -> dict[str, str]:
+    """An exterior wall by the face the detail is cut at."""
+    from typehaus.emit.draw.elevation import FACE_NAMES
+    from typehaus.resolve import compass
+
+    words = {}
+    for d in alike:
+        wall = _cut_wall(model, d)
+        if wall is None or not any(la.function.value == "cladding"
+                                   for la in _layers(model, wall.assembly)):
+            return {}
+        face = compass.facade_name(compass.wall_outward_normal(wall, model),
+                                   model.plan.project.site)
+        words[d.key] = f"cut at {FACE_NAMES[face]} wall"
+    return _told_apart(title, words)
 
 
 def _with_floor(model, alike, title: str) -> dict[str, str]:

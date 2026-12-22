@@ -380,5 +380,6 @@ def _elevation(fig, ax, model: ResolvedModel, sheet: str, box: Rect, plan: Cover
         x = box[0] + text_width(plan.caption, BODY_HEAD) + 0.15
         see = f"See {plan.elevation_sheet}"
         ax.text(x, y, see, va="top", **text_kw(BODY))
-        add_link(sheet, (x, y - 0.16, x + text_width(see, BODY), y), plan.elevation_sheet)
+        add_link(sheet, (x, y - 0.16, x + text_width(see, BODY), y),
+                 plan.elevation_sheet.rpartition("/")[2])
     draw_foot_bar(ax, scale, right=box[2], y=y - 0.05)

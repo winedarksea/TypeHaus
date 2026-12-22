@@ -90,7 +90,8 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, views) -> None:
             from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
 
             scene = resolve_scene_annotations(scene, frame)
-        draw_cell(fig, without_titles(scene, item.scene_titles), frame, rect, size)
+        draw_cell(fig, without_titles(scene, item.scene_titles), frame, rect, size,
+                  number)
         drawn.append((item, rect, scene, Caption(
             item.bubble, item.title, frame.scale_label if frame is not None else NTS_LABEL,
             frame.scale if frame is not None else None, calls.get(item.id, ""))))
@@ -98,7 +99,7 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, views) -> None:
     for i, (item, rect, _scene, caption) in enumerate(drawn):
         if same and i:
             caption = replace(caption, bar_scale=None)
-        draw_caption(fig, caption, rect[0], rect[1] - _CAPTION_GAP_IN, rect[2], size)
+        draw_caption(fig, caption, rect[0], rect[1] - _CAPTION_GAP_IN, rect[2], size, number)
         record_scale(SimpleNamespace(number=number), item, caption.scale_label)
     draw_notes(fig, dedupe_notes([(item.bubble, tuple(scene.notes))
                                   for item, _rect, scene, _caption in drawn if scene.notes]),

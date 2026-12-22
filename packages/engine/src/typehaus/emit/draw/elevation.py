@@ -96,14 +96,14 @@ _RECEDES_TO_BEYOND = frozenset({"body", "roof", "trim", "rail"})
 #: Project-axis view keys (see ``elevation_project._VIEWS``), not compass names: with a
 #: rotated ``Site.true_north`` the face a key looks at is named by :func:`display_facing`.
 FACINGS = ("north", "south", "east", "west")
-_NAMES = {"N": "north", "S": "south", "E": "east", "W": "west"}
+FACE_NAMES = {"N": "north", "S": "south", "E": "east", "W": "west"}
 
 
 def display_facing(model: ResolvedModel, key: str) -> str:
     """The true-compass name (``"north"``..) of the face the project-axis ``key`` looks at."""
     from typehaus.resolve import compass
 
-    return _NAMES[compass.facade_name(OUTWARD[key], model.plan.project.site)]
+    return FACE_NAMES[compass.facade_name(OUTWARD[key], model.plan.project.site)]
 
 
 def display_bearing(model: ResolvedModel, key: str) -> str | None:

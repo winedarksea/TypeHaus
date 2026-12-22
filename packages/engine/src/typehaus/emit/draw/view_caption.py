@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from typehaus.emit.draw.pdf_navigation import add_link
 from typehaus.emit.draw.sheet_furniture import paper_axes, scale_bar
 from typehaus.emit.draw.sheet_geometry import BAR_LANE_IN, PAD_IN, Rect, Size, content_box, keep_out
 from typehaus.emit.draw.sheet_style import (
@@ -64,8 +65,8 @@ class Caption:
 
 
 def draw_caption(fig, caption: Caption, x: float, top: float, width_in: float,
-                 size: Size) -> None:
-    """``caption`` with its upper-left corner at ``(x, top)``."""
+                 size: Size, sheet: str) -> None:
+    """``caption`` with its upper-left corner at ``(x, top)`` of ``sheet``."""
     from matplotlib.patches import Circle
 
     ax = paper_axes(fig, size)
@@ -88,6 +89,10 @@ def draw_caption(fig, caption: Caption, x: float, top: float, width_in: float,
                               _BAR_BUDGET_IN / caption.bar_scale)
     ax.text(at, middle, caption.scale_text, ha="left", va="center",
             **text_kw(CAPTION, color=INK))
+    if caption.called_from:
+        end = at + text_width(caption.scale_text, CAPTION)
+        add_link(sheet, (end - text_width(caption.called_from, CAPTION), middle - 0.07, end,
+                         middle + 0.07), caption.called_from.rpartition("/")[2])
     ax.set_xlim(0.0, size[0])
     ax.set_ylim(0.0, size[1])
 

@@ -7,6 +7,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+from _helpers import STARTER, copy_house
 
 from typehaus.checks.print_layout import PrintLayoutError, parse_sheet_layouts
 from typehaus.checks.registry import Preferences
@@ -83,6 +84,43 @@ def test_views_that_do_not_fit_say_their_sizes():
     big = tuple(replace(v, scale="1/2\" = 1'-0\"") for v in views)
     with set_paper(ARCH_D), pytest.raises(PrintLayoutError, match=r"plan\.a at 1/2.* needs 2\d"):
         write_view_sheet(None, SimpleNamespace(), "A-101", "Plans", views=big)
+
+
+def test_a_bad_layout_stops_the_print_with_its_message(tmp_path):
+    from typer.testing import CliRunner
+
+    from typehaus.cli.app import app
+
+    house = tmp_path / "starter"
+    copy_house(STARTER, house)
+    with (house / "preferences.toml").open("a", encoding="utf-8") as prefs:
+        prefs.write('\n[[print.sheets]]\nnumber = "A201"\ntitle = "x"\nviews = ["plan.main"]\n')
+    result = CliRunner().invoke(app, ["print", str(house)])
+    assert result.exit_code == 1
+    assert "print blocked: preferences.toml [[print.sheets]] A201" in result.output
+
+
+def test_a_section_bubble_and_its_detail_link_to_each_other(catlin_model_ro, catlin_model_report):
+    pytest.importorskip("matplotlib")
+    from matplotlib import pyplot as plt
+
+    from typehaus.emit.draw.pdf_navigation import collect_links
+    from typehaus.emit.draw.sheet_geometry import border_box
+    from typehaus.emit.draw.sheet_writer import compose_sheet, set_paper
+
+    sheets = {s.number: s for s in _index(catlin_model_ro, catlin_model_report)}
+    section, detail = sheets["A-301"], sheets["A-580"]
+    with collect_links() as links, set_paper(ARCH_D):
+        plt.close(compose_sheet(section.scene(catlin_model_ro), section, catlin_model_ro,
+                                size=ARCH_D))
+        detail.page(SimpleNamespace(savefig=lambda fig: None), catlin_model_ro, "A-580",
+                    detail.title)
+    assert ("A-301", "A-580") in {(link.sheet, link.target) for link in links}
+    assert ("A-580", "A-301") in {(link.sheet, link.target) for link in links}
+    x0, y0, x1, y1 = border_box(ARCH_D)
+    for link in links:
+        a, b, c, d = link.rect
+        assert x0 <= a < c <= x1 and y0 <= b < d <= y1, link
 
 
 @pytest.fixture(scope="module")

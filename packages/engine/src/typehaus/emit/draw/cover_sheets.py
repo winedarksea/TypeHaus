@@ -14,7 +14,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.cover_elevation import street_facing
-from typehaus.emit.draw.elevation import display_facing, elevation_title
+from typehaus.emit.draw.elevation import display_facing
 from typehaus.emit.draw.issue_status import (  # noqa: F401 — COVER re-exported
     COVER,
     OpenItems,
@@ -35,6 +35,7 @@ from typehaus.emit.draw.schedules.cover_index import IndexPage, paginate
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.sheet_spec import SheetSpec
 from typehaus.emit.draw.title_block import engineering_status
+from typehaus.emit.draw.view_index import ViewIndex, view_index
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -46,11 +47,12 @@ if TYPE_CHECKING:
 COVER_TITLE = "Cover sheet"
 CONT_TITLE = "Sheet index (cont.)"
 
-#: START HERE: sheet-number prefix, and what a reader finds there. A series shows its span;
-#: one this set does not print is left out.
-_START = (("C-101", "Site plan"), ("A-10", "Floor and roof plans"),
-          ("A-20", "Elevations"), ("A-301", "Sections"), ("S-100", "Foundation"),
-          ("S-101", "Floor framing"), ("S-103", "Wall bracing"))
+#: START HERE: views, and what a reader finds there. A series shows its span; one this set
+#: does not print is left out.
+_START = ((("site.plan",), "Site plan"), (("plan.*", "roof.plan"), "Floor and roof plans"),
+          (("elevation.*",), "Elevations"), (("section.*",), "Sections"),
+          (("foundation.plan",), "Foundation"), (("framing.*",), "Floor framing"),
+          (("bracing.*",), "Wall bracing"))
 
 #: Safety bound on continuation pages; a real set needs one or two.
 _MAX_PAGES = 40
@@ -68,7 +70,7 @@ class CoverPlan:
     blocks: tuple[tuple[str, list[Row]], ...]
     facing: str                       #: project-axis key of the face drawn
     caption: str
-    elevation_sheet: str              #: the elevation sheet of that face, or ""
+    elevation_sheet: str              #: where that face is drawn, "2/A-201", or ""
     cards: tuple[tuple[str, str, str], ...]   #: START HERE: (link target, shown, answers)
     pages: tuple[IndexPage, ...] = ()
     layout: CoverLayout | None = None
@@ -103,17 +105,17 @@ def plan_cover(model: ResolvedModel, profile: JurisdictionProfile, report: Check
     street = street_facing(model)
     facing = (street or "south") if model.walls else ""
     name = display_facing(model, facing).upper() if facing else ""
-    sheet = next((n for n, title in rest
-                  if facing and title == elevation_title(model, facing)), "")
+    index = view_index(model)
     plan = CoverPlan(
         items=open_items(checklist, surveyed=getattr(
             model.plan.project.site, "parcel_basis", None) == "survey"),
         engineering=engineering_status() or engineering_line(checklist),
-        register=next((n for n, t in rest if t == "Engineering register"), ""),
+        register=index.cite("schedule.engineering"),
         trusses=truss_buildings(model), deferral_rule=profile.deferral_rule,
         blocks=data_blocks(model, profile), facing=facing,
         caption=f"{name} ELEVATION{', FACING THE STREET' if street else ''}",
-        elevation_sheet=sheet, cards=start_cards([number for number, _ in rest]))
+        elevation_sheet=index.cite(f"elevation.{name.lower()}") if facing else "",
+        cards=start_cards(index))
     layout = lay_out(paper, plan.blocks, plan)
     _x0, y0, _x1, y1 = cover_box(paper)
     ix0, iy0, ix1, iy1 = layout.index
@@ -123,10 +125,10 @@ def plan_cover(model: ResolvedModel, profile: JurisdictionProfile, report: Check
                    pages=tuple(pages))
 
 
-def start_cards(numbers: list[str]) -> tuple[tuple[str, str, str], ...]:
+def start_cards(index: ViewIndex) -> tuple[tuple[str, str, str], ...]:
     cards = []
-    for prefix, answers in _START:
-        found = [n for n in numbers if n.startswith(prefix)]
+    for selectors, answers in _START:
+        found = index.sheets(*selectors)
         if found:
             last = found[-1].partition("-")[2]
             shown = found[0] if len(found) == 1 else f"{found[0]} to {last}"

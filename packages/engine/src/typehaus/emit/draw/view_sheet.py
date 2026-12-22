@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 from typehaus.checks.print_layout import PrintLayoutError
+from typehaus.emit.draw.callouts import link_callouts
 from typehaus.emit.draw.paper import NTS_LABEL
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
 from typehaus.emit.draw.scene import Frame, Scene
@@ -81,8 +82,9 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
     for item, rect in zip(placed, rects, strict=True):
         w, h = item.frame.viewport[2:]
         window = (rect[0] + (rect[2] - rect[0] - w) / 2.0, rect[3] - h, w, h)
-        draw_cell(fig, item.scene, item.frame, window, size)
-        draw_caption(fig, item.caption, rect[0], window[1] - PAD_IN, rect[2] - rect[0], size)
+        draw_cell(fig, item.scene, item.frame, window, size, number)
+        draw_caption(fig, item.caption, rect[0], window[1] - PAD_IN, rect[2] - rect[0], size,
+                     number)
         if item.view.north_arrow:
             _draw_north_arrow(fig, model, window, size)
         record_scale(SimpleNamespace(number=number), item.view, item.caption.scale_label)
@@ -176,7 +178,8 @@ def _too_big(number: str, placed: list[PlacedView], area: Rect, size: Size) -> s
             f"{GAP_IN:g} in goes between views. Move a view or give it a smaller scale")
 
 
-def draw_cell(fig, scene: Scene, frame: Frame | None, rect, size: Size) -> None:
+def draw_cell(fig, scene: Scene, frame: Frame | None, rect, size: Size,
+              number: str) -> None:
     """One drawing into its own clipped axes at its frame's true scale."""
     x, y, w, h = rect
     ax = fig.add_axes([x / size[0], y / size[1], w / size[0], h / size[1]])
@@ -200,6 +203,7 @@ def draw_cell(fig, scene: Scene, frame: Frame | None, rect, size: Size) -> None:
         ax.set_xlim(cu - w * per_paper_in / 2.0, cu + w * per_paper_in / 2.0)
         ax.set_ylim(cz - h * per_paper_in / 2.0, cz + h * per_paper_in / 2.0)
         ax.set_aspect("equal", adjustable="box")
+        link_callouts(number, scene.nodes, frame, rect)
     for artist in ax.texts:
         artist.set_clip_on(True)
     _apply_text_scale(fig, ax, scaled)

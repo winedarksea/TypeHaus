@@ -9,6 +9,8 @@ yet, while a permit set that does not pass must not exist.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import typer
@@ -196,7 +198,8 @@ def print_sheets(
     if result.plan is None:
         _print_findings(result.findings)
         raise typer.Exit(1)
-    preferences = load_preferences(d)
+    with _layout_errors():
+        preferences = load_preferences(d)
     # One jurisdiction decides both the gate and what the sheets say they were composed
     # against; `--profile` overrides the house's own `[project].jurisdiction`.
     jurisdiction = resolve_profile(preferences, profile)
@@ -245,9 +248,10 @@ def print_sheets(
         chosen = resolve_set_name(set_, details)
         stem = "permit_set_full" if chosen == "full" else "permit_set"
         name = f"{stem}{PAPER_SUFFIX[paper]}.pdf"
-        path, index = _write_issued_set(model, out / name, preferences, jurisdiction, size,
-                                        report, checklist, house_dir=d, sets=chosen,
-                                        issue=issue, sealed=sealed)
+        with _layout_errors():
+            path, index = _write_issued_set(model, out / name, preferences, jurisdiction, size,
+                                            report, checklist, house_dir=d, sets=chosen,
+                                            issue=issue, sealed=sealed)
         console.print(f"wrote {path}")
         if split:
             _write_split(path, index)
@@ -260,8 +264,22 @@ def print_sheets(
             content_hash=result.content_hash)
         console.print(f"wrote {write_sheet_manifest(path.with_suffix('.json'), manifest)}")
     if handoff:
-        _write_handoff_bundle(d, model, preferences, jurisdiction, size, report, checklist,
-                              issue=issue, sealed=sealed)
+        with _layout_errors():
+            _write_handoff_bundle(d, model, preferences, jurisdiction, size, report, checklist,
+                                  issue=issue, sealed=sealed)
+
+
+@contextmanager
+def _layout_errors() -> Iterator[None]:
+    """A ``[print]`` table that cannot be drawn is the house's to fix, not a crash."""
+    from typehaus.checks.print_layout import PrintLayoutError
+
+    try:
+        yield
+    except PrintLayoutError as exc:
+        console.print("[red]print blocked:[/red] ", end="")
+        console.print(str(exc), markup=False, soft_wrap=True)
+        raise typer.Exit(1) from None
 
 
 def issue_status(preferences, size: tuple[float, float], *, sealed: bool) -> str:
