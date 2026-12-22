@@ -84,7 +84,8 @@ def resolve_stacking(model: ResolvedModel) -> list[Finding]:
                     candidates = [chosen] if chosen else candidates[:1]
             standing = _standing_on(lw, lowers)
             for uw, ov in candidates:
-                _stack(model, plan, lw, uw, ov, conditions=not standing)
+                between = sum(_axis_match(sw, uw) for sw in standing)
+                _stack(model, plan, lw, uw, ov, conditions=ov - between >= _MIN_OVERLAP)
             for uw in standing:
                 _emit_conditions(model, plan, lw, uw, rim=False)
     return findings

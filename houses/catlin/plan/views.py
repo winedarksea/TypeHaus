@@ -197,7 +197,7 @@ DETAIL_SLICES = [
          cut_origin=pt(ft(0), ft(30)), cut_direction="x",
          dimensions=_chain(
              "z", ("storey:second", "storey:attic", "W-A-C2B:top"), inch(196),
-             ("{} 2nd fl. to attic", "{} to ridge wall")) + (
+             ("{} 2nd fl. to attic", "{} to top of attic wall")) + (
              _u("W-A-BA-E:right", "W-A-C2B:left", inch(250), "{} void"),),
          crop=(pt(ft(6), ft(8)), pt(ft(22), ft(33)))),
     # ** THE FIREPLACE BREAST, AND THE ONLY SliceKind.SECTION IN THE HOUSE. ** Every other

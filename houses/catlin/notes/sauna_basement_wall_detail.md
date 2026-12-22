@@ -33,7 +33,7 @@ heater checks.
 
 ### Keyed
 - [K1 @ host#layer:liner-furring:out] Furring to the pour: masonry anchors, embedment verified for the substrate.
-- {opening_perimeter:SAUNA_LINER_ON_EXT*} [K2] South window: the 3 1/4" liner deepens the framed rough jamb. Line the jamb through it.
+- {opening_perimeter:SAUNA_LINER_ON_*} [K2] South window: the 3 1/4" liner deepens the framed rough jamb. Line the jamb through it.
 - [K3 @ host#layer:foil-polyiso:out] Return the foil facing into the jamb and seal it. Do not stop it short.
 - [K4] Upper lying bench at 42 inches, lower deck at 24 inches and lighting rail at 16 inches AFF.
 - [K5] Drop framing: 2x4 wall on the pour, 2x4 ceiling hung from the I-joists.
