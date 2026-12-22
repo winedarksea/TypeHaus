@@ -81,6 +81,8 @@ class TableRead:
     reading: tuple[str, ...] = ()
     #: Which numbered adjustment of Table R602.10.3(2) this is.
     item: int | None = None
+    #: What the read found, for the sheet's note: walls with no gypsum, joint heights in inches.
+    found: tuple[str, ...] | tuple[float, ...] = ()
 
     def __str__(self) -> str:
         return self.row
@@ -147,7 +149,7 @@ def min_panel_length_in(method: str, wall_height_ft: float,
         value = _interpolated(values, brackets, wall_height_ft)
         return TableRead(value, (
             f"Table R602.10.5, {method}, adjacent clear opening height <= {opening} in, "
-            f"{_height_words(brackets, values, wall_height_ft)}: {value:g} in"))
+            f"{_height_words(brackets, values, wall_height_ft)}: {value:g} in"), (f'{opening}"',))
     row_any = MIN_PANEL_LENGTH_IN.get(method)
     if row_any is None:
         return None
@@ -205,6 +207,10 @@ def exposure_factor(exposure: str, stories: int) -> TableRead | None:
                      (f"Exposure {exposure}",), 1)
 
 
+_SUPPORT_WORDS = {"roof_only": "roof only", "roof_plus_1_floor": "roof + 1 floor",
+                  "roof_plus_2_floors": "roof + 2 floors"}
+
+
 def eave_to_ridge_factor(height_ft: float, supports: str) -> TableRead | None:
     """Table R602.10.3(2) item 2, by what the story carries above it.
 
@@ -220,7 +226,7 @@ def eave_to_ridge_factor(height_ft: float, supports: str) -> TableRead | None:
     return TableRead(float(value), (
         f"Table R602.10.3(2) item 2, roof eave-to-ridge {label} ft, "
         f"{supports.replace('_', ' ')}: x{value:.2f}"),
-        (f"{'5 ft or less' if row == 5 else f'{row} ft'}",), 2)
+        (f"{'5 ft or less' if row == 5 else f'{row} ft'}", _SUPPORT_WORDS[supports]), 2)
 
 
 def wall_height_factor(height_ft: float) -> TableRead | None:

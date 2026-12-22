@@ -7,12 +7,18 @@ here is graded: a line carries the evaluation and end conditions the checks made
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from typehaus.checks.structural.braced_wall_panels import EndCondition, end_conditions
+from typehaus.checks.structural.braced_wall_panels import (
+    EndCondition,
+    end_conditions,
+    line_findings,
+)
 from typehaus.checks.structural.bracing_eval import LineEvaluation, PanelGrade, evaluate_storey
+from typehaus.checks.structural.bracing_tables import MIN_END_HOLDOWN_LB
 from typehaus.emit.draw.foundation_views import Part
 from typehaus.emit.draw.view_titles import storey_name
+from typehaus.findings import Finding
 from typehaus.hardware.catalog import AllowableLoads, allowable_for_model
 from typehaus.model.enums import ConnectorKind
 from typehaus.quantities import M_PER_IN
@@ -24,6 +30,7 @@ from typehaus.resolve.braced_walls import (
     KIND_INTERIOR,
     BracedWallLine,
     braced_wall_lines,
+    line_openings,
     resolved_braced_wall_panels,
 )
 from typehaus.resolve.model import ResolvedModel
@@ -49,6 +56,7 @@ class SheetLine:
     side: float
     evaluation: LineEvaluation | None = None
     ends: tuple[EndCondition, ...] = ()
+    findings: tuple[Finding, ...] = ()         #: the per-panel rules it fails
 
     @property
     def across(self) -> float:
@@ -77,10 +85,10 @@ class HoldDown:
     mark: str
     tag: str
     part: str
-    at: tuple[float, float]
+    at: tuple[float, float] | None   #: ``None`` where nobody has placed it
     line: SheetLine | None
-    panel: str                    #: the panel end it holds, "" for one no panel names
-    derived: bool
+    panel: str                    #: the panel end the check credits it at, else ""
+    uncounted: str                #: why it is credited nowhere
     embedment_in: float | None    #: cast-in depth of a strap
     anchor: str                   #: the bolt under a seated one
     allowable: AllowableLoads | None
@@ -139,9 +147,12 @@ def sheet_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
                 continue
             ends = (tuple(end_conditions(model, tag, line, lines, panels))
                     if line.kind == KIND_BRACED else ())
+            mine = [p for p in panels if p.line_tag == line.tag]
+            failed = (tuple(line_findings(model, tag, line, lines, mine, panels))
+                      if line.kind == KIND_BRACED and mine else ())
             side = _outdoors(model, line)
             out.append(SheetLine(line, marks[tag, line.tag], _wall_name(model, storey, line, side),
-                                 side, graded.get(line.tag), ends))
+                                 side, graded.get(line.tag), ends, failed))
     return sorted(out, key=lambda s: (s.mark.startswith("SW"), s.line.direction == "x",
                                       len(s.mark), s.mark, s.line.storey))
 
@@ -224,34 +235,66 @@ def level_parts(model: ResolvedModel, storey: str) -> tuple[Part, Part] | None:
             Part(lo=at, beyond=south_end - 18.0 * M_PER_IN, name=told[1]))
 
 
+#: A device this close to an opening's edge, or to a line's end, stands beside it.
+_BESIDE_M = 12.0 * M_PER_IN
+
+
 def hold_downs(model: ResolvedModel, storey: str, lines: list[SheetLine]) -> list[HoldDown]:
-    """Every hold-down at the foot of a wall on the level, in line order."""
+    """Every hold-down at the foot of a wall on the level or named by a panel on it, in line
+    order; one with no position last."""
     storeys = set(model.plan.level_of(storey))
-    held = {ref: name for s in lines for name, grade in s.panels
-            for ref in grade.panel.hold_down_refs}
+    named = {ref: (s, name) for s in lines for name, grade in s.panels
+             for ref in grade.panel.hold_down_refs}
+    credited = {end.device for s in lines for end in s.ends if end.device}
     straps = {strap.tag: strap for strap in model.embedded_straps}
     bolts = [e for e in model.plan.all_elements() if e.element_kind == "Connector"
              and e.kind is ConnectorKind.ANCHOR_BOLT and e.position is not None]
-    rows = [(s.tag, s.part, s.leaf_xy, s.framed_tag, s.derived) for s in straps.values()]
+    rows = [(s.tag, s.part, s.leaf_xy, s.framed_tag) for s in straps.values()]
+    here = {e.tag for tag in storeys for e in model.plan.storey_elements(tag)}
     for element in model.plan.all_elements():
         if (element.element_kind == "Connector" and element.kind is ConnectorKind.HOLD_DOWN
-                and element.tag not in straps and element.position is not None):
+                and element.tag not in straps):
             framed = next((t for t in element.connects if (w := model.wall(t)) is not None
                            and not w.is_foundation), None)
-            rows.append((element.tag, element.size or "", element.position.xy_m, framed, False))
+            rows.append((element.tag, element.size or "",
+                         None if element.position is None else element.position.xy_m, framed))
     found = []
-    for tag, part, at, framed, derived in rows:
+    for tag, part, at, framed in rows:
         wall = model.wall(framed) if framed else None
-        if wall is None or wall.storey not in storeys:
+        if tag not in named and (wall.storey not in storeys if wall is not None
+                                 else tag not in here):
             continue
-        line = next((s for s in lines if framed in s.line.wall_tags), None)
-        under = next((b.size or "" for b in bolts if abs(b.position.xy_m[0] - at[0]) < 0.05
-                      and abs(b.position.xy_m[1] - at[1]) < 0.05), "")
-        order = (len(lines) if line is None else lines.index(line),
-                 0.0 if line is None else line.from_start(*[line.line.station_m(at)] * 2))
-        strap = straps.get(tag)
+        line, panel = named.get(tag, (None, ""))
+        line = next((s for s in lines if framed in s.line.wall_tags), line)
+        under = "" if at is None else next(
+            (b.size or "" for b in bolts if abs(b.position.xy_m[0] - at[0]) < 0.05
+             and abs(b.position.xy_m[1] - at[1]) < 0.05), "")
+        order = (at is None, len(lines) if line is None else lines.index(line),
+                 0.0 if line is None or at is None
+                 else line.from_start(*[line.line.station_m(at)] * 2))
+        load, strap = allowable_for_model(part), straps.get(tag)
         found.append((order, tag, HoldDown(
-            "", tag, part, at, line, held.get(tag, ""), derived,
-            None if strap is None else strap.embedment_in, under, allowable_for_model(part))))
-    return [HoldDown(**{**row.__dict__, "mark": f"HD{i}"})
+            "", tag, part, at, line, panel if tag in credited else "",
+            "" if tag in credited else _uncounted(model, line, at, panel, load),
+            None if strap is None else strap.embedment_in, under, load)))
+    return [replace(row, mark=f"HD{i}")
             for i, (_order, _tag, row) in enumerate(sorted(found, key=lambda f: f[:2]), 1)]
+
+
+def _uncounted(model: ResolvedModel, line: SheetLine | None, at: tuple[float, float] | None,
+               panel: str, load: AllowableLoads | None) -> str:
+    if load is None or load.uplift_lb is None:
+        return "tension not published"
+    if load.uplift_lb < MIN_END_HOLDOWN_LB:
+        return f"under {MIN_END_HOLDOWN_LB:.0f} lb"
+    if panel:
+        return f"no end condition at panel {panel} uses it"
+    if line is None or at is None:
+        return "no panel end uses it"
+    u = line.line.station_m(at)
+    if any(min(abs(u - o.u0_m), abs(u - o.u1_m)) <= _BESIDE_M
+           for o in line_openings(model, line.line)):
+        return "beside an opening"
+    if min(u, line.line.length_m - u) <= _BESIDE_M:
+        return "at a corner, no panel end uses it"
+    return "no panel end uses it"

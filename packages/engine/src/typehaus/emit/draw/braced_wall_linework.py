@@ -161,8 +161,13 @@ class PartDrawing:
         is an open bar."""
         for s in self.lines:
             start = self._along(s)[0]
-            face = self._face(s, s.side)
-            near, far = (face + s.side * off * self.pt for off in _BAR_PT)
+            side = s.side
+            if s.line.kind != KIND_ENGINEERED and (
+                    self._crossed(s, side, _BAR_PT[1])
+                    > self._crossed(s, -side, _BAR_PT[1]) + 1e-3):
+                side = -side  # another building's wall stands in the bar's place
+            face = self._face(s, side)
+            near, far = (face + side * off * self.pt for off in _BAR_PT)
             turned = 0.0 if s.line.direction == "x" else 90.0
             for mark, grade in s.panels:
                 a = start + s.from_start(grade.panel.u0_m, grade.panel.u1_m)
@@ -172,10 +177,12 @@ class PartDrawing:
                 if grade.contributes_in > 0.0:
                     self.b.add(Hatch(boundary=ring, pattern="SOLID", fill=SOLID_FILL,
                                      layer=BWL_LAYER))
+                self.taken.append(LineString([self._at(s, a, far), self._at(
+                    s, z, near)]).envelope.buffer(2.0 * self.pt))
                 self.b.add(Polyline(points=ring, layer=BWL_LAYER, closed=True,
                                     lineweight=REFERENCE, tag=mark))
                 self.b.add(Text(anchor=to_in(self._at(
-                    s, (a + z) / 2.0, face + s.side * _MARK_PT * self.pt)), content=mark,
+                    s, (a + z) / 2.0, face + side * _MARK_PT * self.pt)), content=mark,
                     height_pt=TAG_PT, rotation=turned, layer=BWL_LAYER, align="center"))
             if s.line.kind == KIND_ENGINEERED:
                 self._shear_wall(s, near, far, turned)
@@ -198,12 +205,12 @@ class PartDrawing:
 
     def hold_downs(self, rows: Sequence[HoldDown]) -> None:
         for row in rows:
-            if not self.part.holds(row.at[1]):
+            if row.at is None or not self.part.holds(row.at[1]):
                 continue
             self.b.add(triangle(to_in(row.at), 5.0 * self.pt / M_PER_IN, BWL_LAYER))
             self.taken.append(Point(row.at).buffer(6.0 * self.pt))
         for row in rows:
-            if not self.part.holds(row.at[1]):
+            if row.at is None or not self.part.holds(row.at[1]):
                 continue
             # Nearest clear paper, the room side of the line first.
             inward = -row.line.side if row.line is not None else 0.0
@@ -276,11 +283,11 @@ class PartDrawing:
             off = self.depth[axis, side] + _SPACING_PT
             self.depth[axis, side] = self._chain(axis, told, face, side, off)
 
-    def _crossed(self, s: SheetLine, side: float) -> float:
-        """Metres of wall the chain would overprint on ``side``, the corners left out."""
+    def _crossed(self, s: SheetLine, side: float, off_pt: float = _CHAIN_PT) -> float:
+        """Metres of wall a line ``off_pt`` out would overprint on ``side``, corners left out."""
         lo, hi = self._along(s)
         lo, hi = lo + _CLEAR_M, max(lo + _CLEAR_M, hi - _CLEAR_M)
-        across = self._face(s, side) + side * _CHAIN_PT * self.pt
+        across = self._face(s, side) + side * off_pt * self.pt
         string = LineString([self._at(s, lo, across), self._at(s, hi, across)])
         return sum(string.intersection(shape).length
                    for shape in (*self.solids, *self.partitions))

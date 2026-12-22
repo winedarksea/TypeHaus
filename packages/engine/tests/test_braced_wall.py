@@ -11,6 +11,7 @@ something to compare against.
 from __future__ import annotations
 
 import re
+from copy import copy
 
 import pytest
 
@@ -289,8 +290,6 @@ def test_a_braced_line_with_no_panel_is_still_unknown(catlin_model):
 
 
 def test_a_building_with_no_framed_envelope_earns_not_applicable(catlin_model_ro):
-    from copy import copy
-
     stripped = copy(catlin_model_ro)
     stripped.walls = []
     findings = braced_wall_panels(_ctx(stripped))
@@ -354,6 +353,7 @@ def test_every_printed_number_is_the_checks_own(catlin_model_ro):
         for mark, e in evaluations.items():
             assert printed[mark]["REQUIRED"] == f"{e.required_ft:.2f}'"
             assert printed[mark]["PROVIDED"] == f"{e.provided_ft:.2f}'"
+            assert printed[mark]["RESULT"] == "Meets"
         table = blocks["REQUIRED LENGTH, FACTOR BY FACTOR"]
         seen = []
         for row in table.rows:
@@ -375,6 +375,70 @@ def test_every_printed_number_is_the_checks_own(catlin_model_ro):
                         if row[0].split(".")[0] == mark)
             assert total == pytest.approx(e.provided_ft, abs=0.05)
     assert graded == 12
+
+
+def _storey_edit(model, storey, tag, **update):
+    model.plan = model.plan.with_elements(storey, [
+        e.model_copy(update=update) if e.tag == tag else e
+        for e in model.plan.storey_elements(storey)])
+
+
+def _rows(model, storey, title):
+    table = _sheet(model, storey)[1][title]
+    return [dict(zip(table.columns, row, strict=True)) for row in table.rows]
+
+
+def test_enough_length_without_an_end_condition_does_not_meet(catlin_model_ro):
+    """The result is the checks' whole verdict, not R602.10.3's length alone."""
+    from dataclasses import replace
+
+    from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
+    from typehaus.emit.draw.braced_wall_schedule import _feet, _places, line_result
+
+    catlin_model = copy(catlin_model_ro)
+    held = next(s for s in sheet_lines(catlin_model, "main")
+                if any(end.condition in (2, 5) for end in s.ends))
+    assert held.evaluation.ok and line_result(held) == "Meets"
+    device = next(end.device for end in held.ends if end.device)
+    _storey_edit(catlin_model, next(tag for tag, els in catlin_model.plan.elements.items()
+                                    if any(e.tag == device for e in els)), device, size="STHD")
+    lines = sheet_lines(catlin_model, "main")
+    after = next(s for s in lines if s.mark == held.mark)
+    assert after.evaluation.ok, "the length still stands"
+    assert line_result(after) == "FAILS: end condition"
+    row = next(r for r in _rows(catlin_model, "main", "BRACED WALL LINE SCHEDULE")
+               if r["LINE"] == held.mark)
+    assert row["RESULT"] == "FAILS: end condition"
+    hold = next(h for h in hold_downs(catlin_model, "main", lines) if h.tag == device)
+    assert not hold.panel and hold.uncounted == "tension not published"
+    # Nothing to compare against is not a failure, and not a pass.
+    bare = replace(after, evaluation=replace(after.evaluation, panels=()), findings=())
+    assert line_result(bare).startswith("Not evaluated")
+    # A hair short prints more decimals than the two that would read as equal.
+    e = after.evaluation
+    base = replace(e.base, value=e.base.value * (e.provided_ft + 0.001) / e.required_ft)
+    short = replace(after, evaluation=replace(e, base=base), findings=())
+    places = _places(short.evaluation)
+    assert line_result(short) == "FAILS: length" and places > 2
+    assert _feet(short.evaluation.required_ft, places) != _feet(e.provided_ft, places)
+
+
+def test_a_hold_down_with_no_position_is_still_scheduled(catlin_model_ro):
+    from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
+
+    catlin_model = copy(catlin_model_ro)
+    lines = sheet_lines(catlin_model, "main")
+    before = hold_downs(catlin_model, "main", lines)
+    credited = next(h for h in before if h.panel)
+    owner = next(tag for tag, els in catlin_model.plan.elements.items()
+                 if any(e.tag == credited.tag for e in els))
+    _storey_edit(catlin_model, owner, credited.tag, position=None)
+    catlin_model.embedded_straps = [s for s in catlin_model.embedded_straps
+                                    if s.tag != credited.tag]
+    rows = _rows(catlin_model, "main", "HOLD-DOWN SCHEDULE")
+    assert len(rows) == len(before)
+    assert rows[-1]["ON LINE"] == "Location not given"
+    assert rows[-1]["FOR"] == f"End of panel {credited.panel}"
 
 
 def test_a_line_keeps_its_mark_on_every_floor(catlin_model_ro):
