@@ -15,8 +15,8 @@ from dataclasses import dataclass
 from math import floor
 
 from typehaus.emit.draw.schedules.tables import _n_width, _shorten, _text_width
+from typehaus.emit.draw.sheet_geometry import table_box
 from typehaus.emit.draw.sheet_writer import section
-from typehaus.emit.draw.title_block import content_box
 
 TABLE_PT = 6.0          #: cell lettering — fixed; never shrunk to fit
 _ROW_IN = 8.5 / 72.0    #: row pitch
@@ -24,7 +24,6 @@ _TITLE_ROWS = 2         #: row slots a table title takes
 _TITLE_PT = 8.0
 _RUN_GAP_IN = 0.30
 _MIN_SPLIT_ROWS = 4     #: fewer rows than this left in a run start the table on the next
-_HEADING_CLEAR_IN = 0.45  #: below the sheet heading ``schedule_sheet`` letters at 0.945
 _CELL_PAD = 0.1         #: matplotlib ``Cell.PAD``: the left inset, as a fraction of width
 
 
@@ -98,8 +97,8 @@ def draw_page(fig, tables: list[PagedTable], size: tuple[float, float], page: in
 
 
 def _band(size: tuple[float, float]) -> tuple[float, float, float, float]:
-    x0, y0, x1, y1 = content_box(size)
-    return x0, y0 + _ROW_IN * 2, x1, min(y1, 0.945 * size[1] - _HEADING_CLEAR_IN)
+    x0, y0, x1, y1 = table_box(size)
+    return x0, y0 + _ROW_IN * 2, x1, y1
 
 
 def _text_in(text: str) -> float:

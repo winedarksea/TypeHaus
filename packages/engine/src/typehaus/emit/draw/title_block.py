@@ -1,9 +1,8 @@
 """The NCS title block, the issue stamp and the seal block — the chrome, not the paper.
 
 Split out of ``sheet_writer`` when the seal block landed: the composer's job is *where the
-drawing goes* (viewport, scale ladder, scale bar), and this module's is *what the block
-says*. They share only ``_MARGIN``/``_INK`` and the block's own width, which live here
-because the block is what sets them.
+drawing goes*, and this module's is *what the block says*. Where the block stands is
+``sheet_geometry``'s, the same right edge on every page.
 
 Two invariants this module exists to hold:
 
@@ -22,55 +21,13 @@ from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from datetime import date
 
+from typehaus.emit.draw.sheet_geometry import border_box, title_box
 from typehaus.emit.draw.typography import wrap_columns_for
 
-_MARGIN = 0.25       # border inset from the paper edge, inches
 _INK = "#1a1a1a"
-
-#: Minimum title-block strip height, inches — what a four-cell strip needed. The block is
-#: a full NCS one now (identity, preparer, revision block, seal box, issue status), so it
-#: takes ``title_height(size)`` instead: proportional to the sheet, clamped between this and
-#: ``_TITLE_H_MAX``. A fixed height cannot serve both papers — 1.9" of block is right on the
-#: 24"-tall ARCH D deliverable and eats a fifth of an 11"-tall ledger review print.
-_TITLE_H = 0.75
-_TITLE_H_MAX = 1.90
-#: Fraction of sheet height the block takes between those bounds.
-_TITLE_H_FRACTION = 0.085
-
-#: Width of the RIGHT-EDGE title block, paper inches, used on scene sheets.
-#:
-#: **Why there are two title-block geometries, and why that is not a smell.** A scene sheet
-#: and a table page compete for different things. A plan's viewport is computed — it takes
-#: whatever the chrome leaves — and on ARCH D catlin's foundation plan needs 21.4" of the
-#: 22.25" available HEIGHT while using 22.2" of 35.3" of WIDTH. Height there is the scarce
-#: resource and width is free: a full NCS title block as a bottom strip costs S-100 a whole
-#: step of scale (3/16" to 1/8"), and the same block on the right edge costs nothing.
-#:
-#: A table page is the mirror. It lays its content out in FIGURE FRACTIONS across the full
-#: width, with the bottom already reserved at 0.11 — so a right-edge block would run through
-#: every schedule on the sheet while the bottom strip costs it nothing.
-#:
-#: Same cells, same content, placed where each sheet has room. ``_draw_chrome(edge=...)``
-#: is the switch and ``viewport_box`` reserves to match.
-TITLE_W = 2.60
 
 #: Least baseline pitch for the seal cell's 5 pt lines: 5 pt on ``LINE_SPACING`` 1.4.
 _SEAL_LINE_STEP_IN = 5.0 * 1.4 / 72.0
-
-#: Clear space between the drawn border and any lettering, inches.
-_GUTTER = 0.35
-
-
-def title_height(size: tuple[float, float]) -> float:
-    """Title-block strip height for this paper, inches.
-
-    Bounded below by what the identity cells need and above by what a PE seal wants
-    (~2" of clear area). Schedule pages lay their content out from figure fraction 0.11,
-    so the block must also stay under ``0.11 * height - _MARGIN`` — which the fraction
-    does by construction: 0.085 + 0.25/height < 0.11 for every paper this set prints on.
-    """
-    return max(_TITLE_H, min(_TITLE_H_MAX, _TITLE_H_FRACTION * size[1]))
-
 
 #: What the set currently being written may be used for. Every sheet carries it, and the
 #: default is the honest one: this engine computes, it does not seal. ``haus print``
@@ -179,34 +136,9 @@ def _carries_seal(number: str) -> bool:
     return number.startswith("S-") or number == "G-001"
 
 
-def content_box(size: tuple[float, float]) -> tuple[float, float, float, float]:
-    """The area a table page may letter into: ``(x0, y0, x1, y1)`` in paper inches.
-
-    :func:`sheet_chrome` states this bound in its docstring as "above ~0.10 on ledger" and
-    every schedule writer then hard-codes figure *fractions* against it. A fraction is the
-    wrong unit for a bound that is really the border plus the title strip — both fixed
-    inches — so a layout tuned on 11x17 either crashes into the title block or floats a
-    long way above it when the same page is composed on 24x36. Returning inches lets a page
-    ask how much room it actually has, which is what the cover's sheet index needs in order
-    to choose a column count instead of silently drawing rows off the edge.
-
-    The extra ``_GUTTER`` inside the border is breathing room, not structure: lettering
-    hard against a drawn border reads as an error even when it is inside it.
-    """
-    width, height = size
-    return (_MARGIN + _GUTTER, _MARGIN + title_height(size) + _GUTTER,
-            width - _MARGIN - _GUTTER, height - _MARGIN - _GUTTER)
-
-
 def _draw_chrome(fig, model, number: str, title: str,
-                 scale_label: str, size: tuple[float, float], *,
-                 edge: bool = False) -> None:
-    """Border rectangle + title block, drawn in paper-inch coordinates.
-
-    ``edge`` puts the block down the right-hand side (scene sheets, where height is the
-    scarce resource) instead of along the bottom (table pages, where width is). See
-    :data:`TITLE_W` for the measurement behind that split.
-    """
+                 scale_label: str, size: tuple[float, float]) -> None:
+    """Border rectangle + right-edge title block, drawn in paper-inch coordinates."""
     from matplotlib.patches import Rectangle
 
     width, height = size
@@ -216,9 +148,9 @@ def _draw_chrome(fig, model, number: str, title: str,
     ax.axis("off")
     ax.patch.set_visible(False)
 
-    m = _MARGIN
-    ax.add_patch(Rectangle((m, m), width - 2 * m, height - 2 * m, fill=False,
-                           edgecolor=_INK, linewidth=1.2))
+    x0, y0, x1, y1 = border_box(size)
+    ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, edgecolor=_INK,
+                           linewidth=1.2))
     pad = 0.10
 
     # Six cells: identity · site · preparer + issue · revisions · seal · sheet. The order is
@@ -236,27 +168,14 @@ def _draw_chrome(fig, model, number: str, title: str,
     # afford to give it.
     seal = _SEAL.get() if _carries_seal(number) else None
     fractions = (0.18, 0.32, 0.52, 0.72 if seal is not None else 0.76, 0.87)
-    if edge:
-        ax.plot([width - m - TITLE_W, width - m - TITLE_W], [m, height - m],
-                color=_INK, linewidth=0.9)
-        # Bottom-to-top: the sheet number sits at the bottom corner, so the cell order is
-        # reversed against the fractions, which run "first cell first".
-        cuts = [height - m - (height - 2 * m) * f for f in fractions]
-        for y in cuts:
-            ax.plot([width - m - TITLE_W, width - m], [y, y], color=_INK, linewidth=0.5)
-        tops, bottoms = [height - m, *cuts], [*cuts, m]
-        cells = [(width - m - TITLE_W, width - m, top, bottom)
-                 for top, bottom in zip(tops, bottoms, strict=True)]
-    else:
-        strip_top = m + title_height(size)
-        inner_w = width - 2 * m
-        ax.plot([m, width - m], [strip_top, strip_top], color=_INK, linewidth=0.9)
-        dividers = [m + inner_w * f for f in fractions]
-        for x in dividers:
-            ax.plot([x, x], [m, strip_top], color=_INK, linewidth=0.5)
-        lefts, rights = [m, *dividers], [*dividers, width - m]
-        cells = [(left, right, strip_top, m)
-                 for left, right in zip(lefts, rights, strict=True)]
+    left, bottom, right, top = title_box(size)
+    ax.plot([left, left], [bottom, top], color=_INK, linewidth=0.9)
+    # Top to bottom, so the sheet number lands on the bottom corner.
+    cuts = [top - (top - bottom) * f for f in fractions]
+    for y in cuts:
+        ax.plot([left, right], [y, y], color=_INK, linewidth=0.5)
+    cells = [(left, right, above, below)
+             for above, below in zip([top, *cuts], [*cuts, bottom], strict=True)]
 
     edges = [cell[0] for cell in cells] + [cells[-1][1]]
 

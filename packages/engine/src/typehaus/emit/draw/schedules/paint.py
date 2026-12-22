@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typehaus.emit.draw.schedules.tables import _add_table
 from typehaus.emit.draw.sheet_writer import schedule_sheet, section
+from typehaus.emit.draw.table_page import fraction_page
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -59,5 +60,6 @@ def paint_rows(library) -> tuple[tuple[str, ...], list[tuple[str, ...]]]:
 def write_paint_schedule(pdf, model: ResolvedModel, number: str, name: str) -> None:
     header, rows = paint_rows(model.plan.library)
     with schedule_sheet(pdf, model, number, name) as fig:
+        fig = fraction_page(fig)
         section(fig, 0.04, 0.93, "PAINT SCHEDULE")
         _add_table(fig, rows, header, bbox=(0.04, 0.45, 0.92, 0.46))

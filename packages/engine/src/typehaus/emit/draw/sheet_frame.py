@@ -1,8 +1,7 @@
-"""Where a drawing sits on its sheet: the viewport, the notes column, the scale chosen."""
+"""The paper the set is on, and the scale and centre a drawing takes on it."""
 
 from __future__ import annotations
 
-import textwrap
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -18,13 +17,8 @@ from typehaus.emit.draw.paper import (
 )
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.scene_bounds import _scene_bounds
-from typehaus.emit.draw.title_block import _MARGIN, TITLE_W
-from typehaus.emit.draw.typography import NOTES_PT, wrap_columns_for
+from typehaus.emit.draw.sheet_geometry import viewport_box
 
-_VIEW_PAD = 0.10     # air between chrome and the drawing viewport, inches
-_BAR_LANE = 0.30     # reserved strip below the viewport for the graphic scale bar
-_NOTES_W = 3.4       # reserved right-hand notes panel width, inches
-_NOTES_PT = NOTES_PT  # fixed notes lettering size, points (monospace)
 # Shrink applied when nothing on the ladder fits and the drawing is fitted to the page, so
 # linework and its lettering clear the border instead of touching it.
 _FIT_PAD = 1.04
@@ -55,26 +49,6 @@ def current_paper() -> tuple[float, float]:
     return _SET_PAPER.get()
 
 
-def viewport_box(size: tuple[float, float], notes_panel: bool = False,
-                 ) -> tuple[float, float, float, float]:
-    """(x, y, w, h) of the drawing viewport in paper inches: sheet minus chrome.
-
-    A ``_BAR_LANE`` strip below the viewport is reserved for the graphic scale bar, so
-    the bar never sits on top of scene content (legends and dimension strings routinely
-    occupy a drawing's bottom-left corner).
-    """
-    width, height = size
-    x = _MARGIN + _VIEW_PAD
-    # No title strip along the bottom on a scene sheet — the block is on the right edge
-    # (``TITLE_W``), where this sheet has room to spare. Only the scale-bar lane is here.
-    y = _MARGIN + _VIEW_PAD + _BAR_LANE
-    w = width - _MARGIN - _VIEW_PAD - x - TITLE_W - _VIEW_PAD
-    h = height - _MARGIN - _VIEW_PAD - y
-    if notes_panel:
-        w -= _NOTES_W + _VIEW_PAD
-    return (x, y, w, h)
-
-
 def frame_for_scene(scene: Scene, size: tuple[float, float] = LEDGER, *,
                     scale_label: str | None = None,
                     reserve: Reserve | None = None,
@@ -97,7 +71,7 @@ def frame_for_scene(scene: Scene, size: tuple[float, float] = LEDGER, *,
     bounds = _scene_bounds(scene)
     if bounds is None:
         return None
-    view = viewport_box(size, notes_panel=bool(_scene_note_lines(scene)))
+    view = viewport_box(size, notes_panel=bool(scene.notes))
     reserve_at = reserve if callable(reserve) else lambda _s: reserve or (0.0, 0.0, 0.0, 0.0)
     u0, z0, u1, z1 = bounds
     span_u, span_z = max(u1 - u0, 1e-6), max(z1 - z0, 1e-6)
@@ -130,32 +104,3 @@ def frame_for_scene(scene: Scene, size: tuple[float, float] = LEDGER, *,
     center = ((u0 + u1 + (east - west) * model_per_paper) / 2.0,
               (z0 + z1 + (north - south) * model_per_paper) / 2.0)
     return Frame(paper=size, viewport=view, center=center, scale=scale, scale_label=label)
-
-
-def _scene_note_lines(scene: Scene) -> list[str]:
-    """Wrapped lines for ``Scene.notes`` (str or iterable of str); [] when absent.
-
-    Scene-level notes are optional sheet text authored beside the drawing; the composer
-    reserves a right-hand panel for them at fixed lettering size rather than letting them
-    inflate the drawing's model-space bounds.
-
-    The wrap width is computed from ``_NOTES_W`` and ``NOTES_PT`` rather than being the
-    hand-tuned 40 it was, so the panel's width and the column it wraps to cannot drift
-    apart — the same ``wrap_columns_for`` the card path uses.
-    """
-    notes = getattr(scene, "notes", None)
-    if not notes:
-        return []
-    columns = wrap_columns_for(_NOTES_W, NOTES_PT)
-    blocks = [notes] if isinstance(notes, str) else list(notes)
-    lines: list[str] = []
-    for block in blocks:
-        for raw in str(block).splitlines():
-            stripped = raw.strip()
-            if not stripped:
-                lines.append("")
-                continue
-            indent = "  " if stripped.startswith("• ") else ""
-            lines.extend(textwrap.wrap(stripped, width=columns,
-                                       subsequent_indent=indent) or [stripped])
-    return lines

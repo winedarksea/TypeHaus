@@ -10,18 +10,25 @@ Print path only: ``haus render --view details`` and the UI keep the letter cards
 
 from __future__ import annotations
 
+import logging
 import textwrap
 
 from typehaus.emit.draw.callouts import DetailPage, bubble_radius_in, title_bubble_nodes
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
 from typehaus.emit.draw.scene import Scene
-from typehaus.emit.draw.sheet_writer import _draw_chrome, viewport_box
+from typehaus.emit.draw.sheet_geometry import (
+    NOTES_W_IN,
+    column_floor,
+    keep_out,
+    viewport_box,
+)
+from typehaus.emit.draw.stamp_clear import clear_of
+from typehaus.emit.draw.title_block import _draw_chrome
 from typehaus.emit.draw.typography import CHAR_ASPECT, NOTES_PT, ROOM_NAME_PT, wrap_columns_for
 from typehaus.model.enums import ConditionKind
 
 COLS, ROWS = 3, 2
 AS_NOTED = "AS NOTED"
-_NOTES_W = 3.4        #: the notes column, as ``sheet_writer``'s
 _GAP_IN = 0.25        #: air between neighbouring cells
 _BUBBLE_IN = 0.75     #: the title-bubble lane under each cell
 #: A bubble drawn in paper-inch axes: at 12" = 1'-0" a model inch IS a paper inch.
@@ -98,7 +105,7 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, detail_page: Deta
             notes.append((index, tuple(scene.notes)))
     _draw_paper_nodes(fig, bubbles, size)
     _draw_notes(fig, _dedupe(notes), view, size)
-    _draw_chrome(fig, model, number, title, AS_NOTED, size, edge=True)
+    _draw_chrome(fig, model, number, title, AS_NOTED, size)
     pdf.savefig(fig)
     _close(fig)
 
@@ -121,6 +128,13 @@ def _draw_cell(fig, scene: Scene, rect, size) -> None:
         scene = resolve_scene_annotations(scene, frame)
     scene = scene.model_copy(update={"nodes": tuple(
         n for n in scene.nodes if getattr(n, "space", "model") == "model")})
+    stamp = keep_out(size)
+    if frame is not None and stamp is not None:
+        placed, clear = clear_of(scene, frame.model_copy(update={"viewport": tuple(rect)}), stamp)
+        if not clear:
+            logging.getLogger(__name__).warning("detail %s covers the review-stamp space",
+                                                scene.name)
+        frame = placed
     scaled = _render_nodes(ax, scene)
     if frame is None:
         ax.set_aspect("equal")
@@ -173,7 +187,7 @@ def _dedupe(notes: list[tuple[str, tuple[str, ...]]]) -> list[tuple[list[str], l
 
 def note_lines(blocks: list[tuple[list[str], list[str]]]) -> list[str]:
     """The notes column's lines: a ``DETAILS 1, 3`` head over each group."""
-    columns = wrap_columns_for(_NOTES_W, NOTES_PT)
+    columns = wrap_columns_for(NOTES_W_IN, NOTES_PT)
     lines: list[str] = []
     for cells, block in blocks:
         if lines:
@@ -193,7 +207,7 @@ def _draw_notes(fig, blocks, view, size) -> None:
     x = (view[0] + view[2] + 0.10) / size[0]
     top = view[1] + view[3] - 0.10
     step = NOTES_PT * 1.5 / 72.0
-    floor = view[1]
+    floor = column_floor(size, x * size[0], x * size[0] + NOTES_W_IN)
     if top - (len(lines) + 2) * step < floor:
         raise ValueError(f"detail sheet notes overflow: {len(lines)} lines in a column of "
                          f"{int((top - floor) / step) - 2}")

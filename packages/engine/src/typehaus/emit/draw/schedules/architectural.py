@@ -33,6 +33,7 @@ from typehaus.emit.draw.schedules.openings import (  # noqa: F401 — re-exporte
 )
 from typehaus.emit.draw.schedules.tables import _add_table
 from typehaus.emit.draw.sheet_writer import schedule_sheet, section
+from typehaus.emit.draw.table_page import fraction_page
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
@@ -61,13 +62,14 @@ def _write_general_notes(pdf, model: ResolvedModel, number: str, name: str,
     duplication *say it once* exists to stop; what G-002 owes a reader is a way to FIND it,
     which is the index at the foot of the sheet.
     """
-    with schedule_sheet(pdf, model, number, name, heading_xy=(0.03, 0.945)) as fig:
+    with schedule_sheet(pdf, model, number, name) as fig:
+        fig = fraction_page(fig)
         blocks = _general_note_blocks(model, profile, sheets)
         overflow = _lay_out_blocks(fig, blocks)
         if overflow:
             # Never silent. If this ever prints, the fix is to shorten a block, not to
             # widen the tolerance.
-            fig.text(0.03, 0.06,
+            fig.text(0.03, 0.113,
                      f"NOTE: {overflow} block(s) did not fit and are NOT printed on this "
                      f"sheet — see the A-5xx details.", fontsize=7, family="monospace",
                      color="#8a1c1c")
@@ -275,7 +277,7 @@ def _write_specifications(pdf, model: ResolvedModel, number: str, name: str,
     if not disciplines:
         structural = {"03", "05"}
         sections = [s for s in specification_sections(model) if s[0][:2] not in structural]
-    with schedule_sheet(pdf, model, number, name, heading_xy=(0.03, 0.945)) as fig:
+    with schedule_sheet(pdf, model, number, name) as fig:
         blocks = [(f"{num}  {title}", [f"• {line}" for line in lines])
                   for num, title, lines in sections]
         trim = interior_trim_spec(model) if not disciplines else []
@@ -283,7 +285,7 @@ def _write_specifications(pdf, model: ResolvedModel, number: str, name: str,
             at = sum(1 for num, _title, _lines in sections if num < "06 22 00")
             blocks.insert(at, ("06 22 00  INTERIOR TRIM", trim))
         if not blocks:
-            fig.text(0.03, 0.90,
+            fraction_page(fig).text(0.03, 0.90,
                      "No specification content is authored for this discipline.",
                      fontsize=7, family="monospace", va="top")
             return
@@ -293,7 +295,7 @@ def _write_specifications(pdf, model: ResolvedModel, number: str, name: str,
         draw_note_page(fig, pages[0], size)
         overflow = len({text for page in pages[1:] for _c, _r, text, title in page if title})
         if overflow:
-            fig.text(0.03, 0.06,
+            fraction_page(fig).text(0.03, 0.113,
                      f"NOTE: {overflow} section(s) did not fit and are NOT printed.",
                      fontsize=7, family="monospace", color="#8a1c1c")
 
@@ -444,7 +446,8 @@ def _write_symbols_legend(pdf, model: ResolvedModel, number: str, name: str) -> 
     """
     from typehaus.emit.draw import lineweights
 
-    with schedule_sheet(pdf, model, number, name, heading_xy=(0.03, 0.945)) as fig:
+    with schedule_sheet(pdf, model, number, name) as fig:
+        fig = fraction_page(fig)
         section(fig, 0.03, 0.90, "SYMBOLS", fontsize=8, va="top")
         _add_table(fig, [list(row) for row in SYMBOLS], ("Symbol", "Meaning"),
                    bbox=(0.03, 0.62, 0.55, 0.25))

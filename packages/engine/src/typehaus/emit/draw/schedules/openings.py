@@ -18,6 +18,7 @@ from typehaus.emit.draw.schedules.paged_tables import (
 )
 from typehaus.emit.draw.schedules.tables import _add_table
 from typehaus.emit.draw.sheet_writer import schedule_sheet, section
+from typehaus.emit.draw.table_page import fraction_page
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.model.enums import DoorOperation
 from typehaus.quantities import M_PER_IN
@@ -304,6 +305,7 @@ def _write_room_finish_schedule(pdf, model: ResolvedModel, number: str, name: st
     types = {item.tag: item for item in (*model.plan.library.fixture_types,
                                          *model.plan.library.appliance_types)}
     with schedule_sheet(pdf, model, number, name) as fig:
+        fig = fraction_page(fig)
         section(fig, 0.04, 0.93, "ROOM FINISH SCHEDULE")
         rows = [(room.tag, (room.storey or "—"), _finish(room, "floor_finish"),
                  _base_finish(model, room), _wall_finish(model, room),

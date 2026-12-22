@@ -133,6 +133,9 @@ def load_preferences(house_dir: Path) -> Preferences:
             issue=printing.get("issue"),
             permit_add=tuple(printing.get("permit_add", ())),
             permit_drop=tuple(printing.get("permit_drop", ())),
+            review_stamp=tuple(float(printing["review_stamp"][key]) for key in (
+                "width_in", "height_in", "right_in", "bottom_in"))
+            if "review_stamp" in printing else None,
         ),
         suppressed=suppressed,
         jurisdiction=project.get("jurisdiction"),

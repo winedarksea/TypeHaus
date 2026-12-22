@@ -1,24 +1,69 @@
-"""The envelope of a table page: figure, heading, chrome, save, close."""
+"""A table page's envelope: figure, heading, chrome, save, close.
+
+Lay content out in ``table_box(size)``, paper inches, and off ``keep_out(size)``. A page still
+written in figure fractions draws through :func:`fraction_page`, which maps the band those
+fractions were tuned for onto the same box.
+"""
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.paper import LEDGER, NTS_LABEL, paper_for
 from typehaus.emit.draw.sheet_frame import current_paper
+from typehaus.emit.draw.sheet_geometry import content_box, overlaps, stamp_box, table_box
 from typehaus.emit.draw.title_block import _draw_chrome
 
 if TYPE_CHECKING:  # pragma: no cover
     from typehaus.resolve.model import ResolvedModel
 
+_LOG = logging.getLogger(__name__)
+
+#: Figure-fraction band (x0, y0, x1, y1) the fraction-tuned pages lay out in.
+_FRACTION_BAND = (0.03, 0.11, 0.97, 0.945)
+
+
+class FractionPage:
+    """A figure seen through :data:`_FRACTION_BAND`: its fractions land in the table box.
+
+    ``get_size_inches`` answers the size those fractions are true at, so a table that sizes
+    its lettering from ``fraction x size`` still gets real inches.
+    """
+
+    def __init__(self, fig) -> None:
+        self._fig = fig
+        width, height = fig.get_size_inches()
+        x0, y0, x1, y1 = table_box((width, height))
+        bx0, by0, bx1, by1 = _FRACTION_BAND
+        self._virtual = ((x1 - x0) / (bx1 - bx0), (y1 - y0) / (by1 - by0))
+        self._scale = (self._virtual[0] / width, self._virtual[1] / height)
+        self._origin = (x0 / width - bx0 * self._scale[0], y0 / height - by0 * self._scale[1])
+
+    def _at(self, x: float, y: float) -> tuple[float, float]:
+        return (self._origin[0] + x * self._scale[0], self._origin[1] + y * self._scale[1])
+
+    def get_size_inches(self) -> tuple[float, float]:
+        return self._virtual
+
+    def text(self, x: float, y: float, content: str, **kwargs):
+        return self._fig.text(*self._at(x, y), content, **kwargs)
+
+    def add_axes(self, rect, **kwargs):
+        return self._fig.add_axes((*self._at(rect[0], rect[1]), rect[2] * self._scale[0],
+                                   rect[3] * self._scale[1]), **kwargs)
+
+
+def fraction_page(fig) -> FractionPage:
+    return FractionPage(fig)
+
 
 @contextmanager
 def schedule_sheet(pdf, model: ResolvedModel, number: str, name: str, *,
                    size: tuple[float, float] = LEDGER,
-                   heading: str | None = None,
-                   heading_xy: tuple[float, float] = (0.04, 0.945)) -> Iterator:
+                   heading: str | None = None) -> Iterator:
     """Open a table page, hand back the figure, then chrome/save/close it.
 
     Every ``_write_*`` schedule repeated the same six lines — create the figure at the
@@ -43,15 +88,30 @@ def schedule_sheet(pdf, model: ResolvedModel, number: str, name: str, *,
     if heading is None:
         heading = f"{number} · {name}"
     if heading:
-        fig.text(*heading_xy, heading, fontsize=16, family="monospace")
+        x0, _y0, _x1, y1 = content_box(size)
+        fig.text(x0 / size[0], y1 / size[1], heading, fontsize=16, family="monospace", va="top")
     try:
         yield fig
     except BaseException:
         plt.close(fig)
         raise
+    _warn_stamp(fig, number, size)
     sheet_chrome(fig, model, number, name, size=size)
     pdf.savefig(fig)
     plt.close(fig)
+
+
+def _warn_stamp(fig, number: str, size: tuple[float, float]) -> None:
+    """Name a page whose tables or lettering enter the review-stamp space."""
+    box = stamp_box(size)
+    if box is None:
+        return
+    renderer = fig.canvas.get_renderer()
+    items = [ax.get_window_extent(renderer) for ax in fig.axes]
+    items += [text.get_window_extent(renderer) for text in fig.texts]
+    hits = sum(overlaps(tuple(v / fig.dpi for v in item.extents), box) for item in items)
+    if hits:
+        _LOG.warning("%s: %d table or text block(s) in the review-stamp space", number, hits)
 
 
 def section(fig, x: float, y: float, title: str, *, fontsize: float = 10, **kwargs):
@@ -70,8 +130,8 @@ def sheet_chrome(fig, model: ResolvedModel, number: str, title: str,
     """Normalize an existing figure to the paper preset and draw border + title block.
 
     For table/cover pages that lay out their own matplotlib content: they keep their
-    figure, gain the same paper identity as the scene sheets. Content must stay above
-    ``y ≈ (margin + title strip) / height`` — in figure fraction, above ~0.10 on ledger.
+    figure, gain the same paper identity as the scene sheets. Content stays in
+    ``content_box(size)``.
     """
     fig.set_size_inches(*size, forward=True)
     _draw_chrome(fig, model, number, title, scale_label, size)

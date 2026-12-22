@@ -65,6 +65,7 @@ def write_structural_sheets(model, preferences, profile, house_dir: Path, report
 
     from typehaus.emit.draw.paper import ARCH_D
     from typehaus.emit.draw.pdf_writer import _close
+    from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
     from typehaus.emit.draw.sheet_writer import compose_sheet, set_paper
     from typehaus.emit.draw.sheets import build_sheet_index
     from typehaus.emit.draw.title_block import (
@@ -80,6 +81,7 @@ def write_structural_sheets(model, preferences, profile, house_dir: Path, report
     path.parent.mkdir(parents=True, exist_ok=True)
     with (set_issue_status(NOT_FOR_CONSTRUCTION), set_seal_block(
             seal_block_for(profile, None)), set_paper(ARCH_D),
+          set_review_stamp(review_stamp_for(preferences)),
           PdfPages(path, metadata=_PDF_META) as pdf):
         for sheet in sheets:
             if sheet.page is not None:

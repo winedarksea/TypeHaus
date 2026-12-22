@@ -282,6 +282,9 @@ class PrintPreferences:
     issue: str | None = None
     permit_add: tuple[str, ...] = ()
     permit_drop: tuple[str, ...] = ()
+    #: ``[print.review_stamp]``: ``(width, height, right, bottom)`` inches of blank space a
+    #: building department stamps, offsets from the lower-right paper corner. None keeps none.
+    review_stamp: tuple[float, float, float, float] | None = None
 
 
 @dataclass(frozen=True)

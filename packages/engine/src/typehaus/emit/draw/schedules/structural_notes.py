@@ -492,7 +492,7 @@ def _write_structural_notes(pdf, model: ResolvedModel, number: str, name: str, *
     house that most needed a sheet saying what is and is not known — got no sheet at all.
     """
     blocks = structural_note_blocks(model, profile, preferences, house_dir, sheets)
-    with schedule_sheet(pdf, model, number, name, heading_xy=(0.03, 0.945)) as fig:
+    with schedule_sheet(pdf, model, number, name) as fig:
         size = tuple(fig.get_size_inches())
         pages = paginate_note_blocks(blocks, size)
         if page < len(pages):

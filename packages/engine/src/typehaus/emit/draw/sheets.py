@@ -58,6 +58,7 @@ from typehaus.emit.draw.schedules.structural_notes import (
     structural_notes_pages,
 )
 from typehaus.emit.draw.section import build_annotated_section, build_center_section
+from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
 from typehaus.emit.draw.sheet_sets import (
     BOTH_SETS,
     FULL_ONLY,
@@ -140,7 +141,15 @@ def build_sheet_index(model: ResolvedModel,
     supplied by a caller that already has one. Only S-603 reads it (→
     ``_has_engineered_items``); the index is otherwise identical either way. Omitted, the
     registry runs here, which on catlin is the most expensive thing this function does."""
-    paper = composed_paper(paper)
+    with set_review_stamp(review_stamp_for(preferences)):
+        return _index(model, preferences, profile, details, composed_paper(paper), house_dir,
+                      sets, report)
+
+
+def _index(model: ResolvedModel, preferences: Preferences | None,
+           profile: JurisdictionProfile | None, details: str | None,
+           paper: tuple[float, float], house_dir: Path | None, sets: str,
+           report: CheckReport | None) -> list[SheetSpec]:
     # NCS discipline order is G -> C -> S -> A -> P -> M -> E, and the second digit is the
     # SHEET TYPE: 0 general, 1 plans, 2 elevations, 3 sections, 4 large-scale views,
     # 5 details, 6 schedules, 7-8 user-defined, 9 3D. Sequence within a type is
@@ -349,7 +358,8 @@ def write_permit_set(model: ResolvedModel, output: Path,
     seal = seal_block_for(profile, house_dir)
     composed = composed_paper(paper)
     target = BytesIO() if composed != paper else output
-    with PdfPages(target) as pdf, set_paper(composed), set_seal_block(seal):
+    with (PdfPages(target) as pdf, set_paper(composed), set_seal_block(seal),
+          set_review_stamp(review_stamp_for(preferences))):
         for sheet in sheets:
             if sheet.page is not None:
                 sheet.page(pdf, model, sheet.number, sheet.title)

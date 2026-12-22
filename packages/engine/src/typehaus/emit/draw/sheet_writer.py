@@ -19,6 +19,7 @@ sizes themselves and the scale ladder live in ``paper.py`` and are re-exported h
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.paper import (  # noqa: F401 — re-exported, see __all__
@@ -45,17 +46,26 @@ from typehaus.emit.draw.pdf_writer import (
 from typehaus.emit.draw.review_layers import UNDERLAY
 from typehaus.emit.draw.scene import Scene
 from typehaus.emit.draw.sheet_frame import (  # noqa: F401 — re-exported, see __all__
-    _scene_note_lines,
     current_paper,
     frame_for_scene,
     set_paper,
-    viewport_box,
 )
 from typehaus.emit.draw.sheet_furniture import (
     _draw_north_arrow,
     _draw_notes_panel,
     _draw_scale_bar,
+    _scene_note_lines,
 )
+from typehaus.emit.draw.sheet_geometry import (  # noqa: F401 — re-exported, see __all__
+    ReviewStamp,
+    content_box,
+    keep_out,
+    set_review_stamp,
+    stamp_box,
+    table_box,
+    viewport_box,
+)
+from typehaus.emit.draw.stamp_clear import clear_of
 from typehaus.emit.draw.table_page import (  # noqa: F401 — re-exported, see __all__
     schedule_sheet,
     section,
@@ -66,17 +76,13 @@ from typehaus.emit.draw.title_block import (  # noqa: F401 — re-exported, see 
     _ISSUE,
     _ISSUE_INK,
     _ISSUE_WARNING_INK,
-    _MARGIN,
     FOR_PLAN_CHECK,
     NOT_FOR_CONSTRUCTION,
-    TITLE_W,
     SealBlock,
     _draw_chrome,
     _issue_color,
-    content_box,
     set_issue_status,
     set_seal_block,
-    title_height,
 )
 
 if TYPE_CHECKING:  # pragma: no cover — SheetSpec lives in sheets.py (which imports us)
@@ -91,12 +97,15 @@ __all__ = [
     "current_paper",
     "fit_scale", "frame_for_scene", "paper_for", "resolve_paper", "scale_for_label",
     "schedule_sheet", "section", "select_scale", "set_issue_status", "set_paper",
-    "set_seal_block", "sheet_chrome", "title_height", "viewport_box",
+    "set_seal_block", "sheet_chrome", "viewport_box",
+    "ReviewStamp", "keep_out", "set_review_stamp", "stamp_box", "table_box",
 ]
 
 # The chrome — title block, issue stamp, seal cell — moved to ``title_block.py``; the names
 # are re-exported because every caller and every test already spells them ``sheet_writer.x``
 # (and ``_ISSUE``/``_issue_color`` are read straight off this module by the CLI's gate).
+
+_LOG = logging.getLogger(__name__)
 
 
 def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
@@ -154,16 +163,21 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
 
         scene = resolve_scene_annotations(scene, frame)
         if scene.annotation_diagnostics:
-            import logging
-
             for diagnostic in scene.annotation_diagnostics:
-                logging.getLogger(__name__).warning(
+                _LOG.warning(
                     "%s annotation %s: %s (%s)", spec.number, diagnostic.key,
                     diagnostic.reason, ", ".join(diagnostic.conflicts),
                 )
     # A detail card's title/legend are PAPER nodes (card inches); this sheet has its own.
     scene = scene.model_copy(update={"nodes": tuple(
         n for n in scene.nodes if getattr(n, "space", "model") == "model")})
+    stamp = keep_out(size)
+    if frame is not None and stamp is not None:
+        frame, clear = clear_of(scene, frame.model_copy(update={"viewport": view}), stamp)
+        scene = scene.model_copy(update={"frame": frame})
+        if not clear:
+            _LOG.warning("%s: no position at %s keeps the drawing out of the review-stamp "
+                         "space", getattr(spec, "number", ""), frame.scale_label)
     scaled_text = _render_nodes(ax, scene, tagger)
     scale_label = NTS_LABEL
     if frame is None:  # nothing measurable on the sheet — nothing to scale
@@ -191,6 +205,6 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
     if notes:
         _draw_notes_panel(fig, notes, view, size)
     _draw_chrome(fig, model, getattr(spec, "number", ""), getattr(spec, "title", ""),
-                 scale_label, size, edge=True)
+                 scale_label, size)
     _apply_text_scale(fig, ax, scaled_text)
     return fig

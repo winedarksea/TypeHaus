@@ -12,6 +12,7 @@ from typehaus.emit.draw.schedules.paged_tables import (
 )
 from typehaus.emit.draw.schedules.tables import _add_table
 from typehaus.emit.draw.sheet_writer import schedule_sheet, section
+from typehaus.emit.draw.table_page import fraction_page
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -162,6 +163,7 @@ def _write_engineering_register(pdf, model: ResolvedModel, number: str, name: st
     from typehaus.engineering import Freshness, load_register
 
     with schedule_sheet(pdf, model, number, name) as fig:
+        fig = fraction_page(fig)
         report = run_from_model(model, [], house_dir)
         register = load_register(house_dir)
         item_ids = sorted({x.engineering_item for x in report.findings
