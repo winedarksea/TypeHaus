@@ -6,9 +6,9 @@
 # the foot) to -4 1/2". The `Stair` states the flight's code geometry and frames nothing
 # (`carriage="cast"`); the concrete is the tiers. Not frost-founded (catlin's call too): a
 # monolithic stoop heaves as one piece, and the in-swing doors clear it at any heave.
+from library import SALTED_EXTERIOR_MIX
 from typehaus import (
     Assembly,
-    ConcreteSpec,
     DischargeExtension,
     DoorwayTreatment,
     Downspout,
@@ -22,17 +22,16 @@ from typehaus import (
     pt,
 )
 
-# Salted entry, sky-exposed: ACI 318-19 Table 19.3.2.1 F3 (5,000 psi, w/cm 0.40), no steel.
+# Salted entry, sky-exposed: ACI 318-19 Table 19.3.2.1 F3 (5,000 psi, w/cm 0.40), no steel;
+# the garage pours' C2 mix, so outdoors is one order.
 STOOP_TIER = Assembly(
     tag="STOOP_TIER_7_5",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(7.5),
               function=LayerFunction.STRUCTURE,
-              concrete=ConcreteSpec(fc_psi=5000.0, w_cm_max=0.40, air_content_pct=6.0,
-                                    air_tolerance_pct=1.5, exposure_f="F3", exposure_s="S0",
-                                    exposure_w="W1", exposure_c="C0")),
+              concrete=SALTED_EXTERIOR_MIX),
     ),
-    source="Starter door stoop: one 7 1/2in riser per cast tier, F3/S0/W1/C0 plain concrete on a compacted washed-rock base (not modelled)")
+    source="Starter door stoop: one 7 1/2in riser per cast tier, F3/S0/W1/C2 plain concrete on a compacted washed-rock base (not modelled)")
 
 # The walk pad each flight's foot lands on: 4" on 4" of stone, at grade.
 WALK_PAD = Assembly(
@@ -40,9 +39,7 @@ WALK_PAD = Assembly(
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
               function=LayerFunction.STRUCTURE,
-              concrete=ConcreteSpec(fc_psi=5000.0, w_cm_max=0.40, air_content_pct=6.0,
-                                    air_tolerance_pct=1.5, exposure_f="F3", exposure_s="S0",
-                                    exposure_w="W1", exposure_c="C0")),
+              concrete=SALTED_EXTERIOR_MIX),
         Layer(name="capillary-break", material_ref="capillary-break-stone", thickness=inch(4.0),
               function=LayerFunction.SHEATHING),
     ),

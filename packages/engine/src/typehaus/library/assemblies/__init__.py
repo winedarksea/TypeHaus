@@ -30,6 +30,7 @@ from typehaus.library.assemblies.floors_roofs import (
 )
 from typehaus.library.assemblies.foundation import (
     FOOTING_CAPILLARY_COAT,
+    FOOTING_STRIP,
     FOUNDATION_WALL_8_INT,
     FOUNDATION_WALL_8_WP_DIMPLE_POLYISO,
     FOUNDATION_WALL_8_XPS4,
@@ -47,6 +48,7 @@ from typehaus.library.assemblies.garage import (
     GARAGE_ROOF_TRUSS,
     GARAGE_SEPARATION_GWB_HALF,
     GARAGE_SLAB_4_STONE4,
+    SALTED_EXTERIOR_MIX,
 )
 from typehaus.library.assemblies.partitions import (
     INT_2X4_DOUBLE_STUD_MINERAL_WOOL,
@@ -141,6 +143,7 @@ ALL_ASSEMBLIES: tuple[Assembly, ...] = (
     BEAM_KDAT,
     BEAM_LVL,
     FOOTING_STONE_20,
+    FOOTING_STRIP,
     FROST_WING_XPS_1IN,
     FROST_WING_XPS_2IN,
     POST_DFL_NO2,
@@ -161,6 +164,7 @@ __all__ = [
     "INT_2X6_PLUMBING_HALF",
     "INT_2X6_STAGGERED_PLUMBING_HALF",
     "FOOTING_STONE_20",
+    "FOOTING_STRIP",
     "BEAM_LVL",
     "BEAM_KDAT",
     "POST_DFL_NO2",
@@ -201,6 +205,7 @@ __all__ = [
     "DORMER_WALL_2X4_ZIP_VINYL",
     "GARAGE_ASSEMBLIES",
     "GARAGE_FROST_WALL_8",
+    "SALTED_EXTERIOR_MIX",
     "GARAGE_ROOF_TRUSS",
     "GARAGE_SEPARATION_GWB_HALF",
     "GARAGE_SLAB_4_STONE4",

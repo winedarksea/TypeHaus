@@ -11,7 +11,6 @@ from typehaus import (
                       Product,
                       ProductPart,
                       Assembly,
-                      ConcreteSpec,
                       EquipmentType,
                       Layer,
                       PortCertainty,
@@ -27,7 +26,7 @@ from typehaus import (
                       inch,
 )
 from plan import kitchen_types
-from typehaus.library import STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES
+from typehaus.library import SALTED_EXTERIOR_MIX, STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES
 from typehaus.library.placeables import (
                       BAGGANAS_PULL_BLACK,
                       FAUCET_CHROME,
@@ -360,20 +359,18 @@ RETURN_AND_ERV_TYPES = (
 REGISTER_TYPES = (PANASONIC_FV_0511VQ1, *AIR_TERMINAL_TYPES, *RETURN_AND_ERV_TYPES)
 
 # The outdoor unit's pad: 4" unreinforced exterior concrete on 4" of stone, 2" proud of
-# grade. ACI 318 exposure F2 (wet, freeze-thaw, no deicer), S0, W1, C0 (no steel): 4,500 psi,
-# w/cm 0.45, 6% air; above IRC Table R402.2's 3,500 psi for severe weathering.
+# grade. Poured from the one exterior mix (SALTED_EXTERIOR_MIX: F3/S0/W1/C2, 5,000 psi) so it
+# is no separate order; F2 (wet, freeze-thaw, no deicer) would do with 4,500.
 HP_PAD = Assembly(
     tag="HP_PAD_ON_GRADE",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
               function=LayerFunction.STRUCTURE,
-              concrete=ConcreteSpec(fc_psi=4500.0, w_cm_max=0.45, air_content_pct=6.0,
-                                    air_tolerance_pct=1.5, exposure_f="F2", exposure_s="S0",
-                                    exposure_w="W1", exposure_c="C0")),
+              concrete=SALTED_EXTERIOR_MIX),
         Layer(name="capillary-break", material_ref="capillary-break-stone", thickness=inch(4.0),
               function=LayerFunction.SHEATHING),
     ),
-    source="Starter heat-pump pad: ACI 318 F2/S0/W1/C0, 4,500 psi; no reinforcement.")
+    source="Starter heat-pump pad: the stoop and walk mix, F3/S0/W1/C2, 5,000 psi; no reinforcement.")
 
 # The outdoor unit's 18 in. ground stand: four 2 in. legs on the pad, one under each corner
 # (DiversiTech QSTD3000-class adjustable stand, 500 lb; snow and defrost-drain clearance).

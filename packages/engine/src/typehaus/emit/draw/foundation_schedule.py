@@ -41,6 +41,7 @@ from typehaus.emit.draw.structural_common import (
 )
 from typehaus.hardware.config import FT_TO_M
 from typehaus.resolve.assembly_material import is_flatwork
+from typehaus.resolve.concrete import concrete_spec_for, fc_psi
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 from typehaus.resolve.room_lookup import axis_ring
 from typehaus.resolve.solid_categories import is_pour_slab
@@ -215,13 +216,23 @@ def _bearing_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleT
             size = f"{feet_inches(x1 - x0)} × {feet_inches(y1 - y0)} × {thickness} THK"
         supports = ", ".join(sorted({_supported_element(model, s) for s in solids
                                      if _supported_element(model, s)}))
-        rows.append((mark, kind, size, elevation_feet(sample.z0_m), str(len(solids)),
+        material = " / ".join(sorted({_bearing_material(model, s) for s in solids}))
+        rows.append((mark, kind, size, material, elevation_feet(sample.z0_m), str(len(solids)),
                      _abbreviate(supports)))
     return ScheduleTable(
         title="FOOTING / PAD SCHEDULE",
-        columns=("MARK", "TYPE", "SIZE", "BEARING EL.", "QTY", "SUPPORTS"),
+        columns=("MARK", "TYPE", "SIZE", "MATERIAL", "BEARING EL.", "QTY", "SUPPORTS"),
         rows=tuple(rows),
     )
+
+
+def _bearing_material(model: ResolvedModel, solid: ResolvedSolid) -> str:
+    """The pour's f'c, or the stone: a crushed-stone footing (IRC R403.5) has no strength."""
+    authored = model.plan.by_tag(solid.tag)
+    if getattr(authored, "material", None) == "crushed_stone":
+        return "CRUSHED STONE"
+    strength = fc_psi(concrete_spec_for(model.plan, authored))
+    return "CONC., F'C NOT STATED" if strength is None else f"CONC. {strength:,.0f} PSI"
 
 
 def _structural_thickness_m(wall: ResolvedWall) -> float:

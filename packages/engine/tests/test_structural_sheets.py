@@ -82,16 +82,21 @@ def test_s100_has_a_keyed_foundation_schedule(catlin_model):
 def test_s100_schedules_size_bearing_elevation_and_thickness(catlin_model):
     tables = {table.title: table for table in build_foundation_schedules(catlin_model)}
     footings = tables["FOOTING / PAD SCHEDULE"]
-    assert footings.columns == ("MARK", "TYPE", "SIZE", "BEARING EL.", "QTY", "SUPPORTS")
+    assert footings.columns == ("MARK", "TYPE", "SIZE", "MATERIAL", "BEARING EL.", "QTY",
+                                "SUPPORTS")
+    # The garage ICF stands on stone (R403.5), which has no f'c to state.
+    material = {row[-1].split(",")[0]: row[3] for row in footings.rows}
+    assert material["W-GF-E"] == "CRUSHED STONE"
+    assert material["W-B-CN"] == "CONC. 5,000 PSI"
     # A house strip footing. The exclusion here used to be FT-B-BRICK, the 10"x5" veneer
     # plinth cast on the house footing's toe, which also supported a "W-B-" wall; it was
     # retired 2026-09-05 when W-B-BRICK was re-founded on the spanning beam W-SG-BRKBM, and
     # a wall that spans has no footing. The filter is kept so the schedule cannot silently
     # start reporting a non-strip pour against this 25"x10" claim again.
     strip = next(row for row in footings.rows
-                 if row[5].startswith("W-B-") and row[5] != "W-B-BRICK")
+                 if row[-1].startswith("W-B-") and row[-1] != "W-B-BRICK")
     # -9.95': the strips follow the basement slab, top held; 2" deeper since 2026-11-05.
-    assert strip[2] == '25" W × 10" D' and strip[3] == "-9.95'"
+    assert strip[2] == '25" W × 10" D' and strip[4] == "-9.95'"
     walls = tables["FOUNDATION WALL SCHEDULE"]
     # A whole-inch monolithic pour, thickness and run both stated: the 12" side/retaining
     # walls. Every THK is an inch string and every RUN a lineal foot.
