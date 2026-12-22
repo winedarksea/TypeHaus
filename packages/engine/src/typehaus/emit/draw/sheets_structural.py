@@ -12,7 +12,6 @@ from typehaus.emit.draw.bracedwallplan import (
     build_braced_wall_plan,
     has_braced_wall_content,
 )
-from typehaus.emit.draw.datum import at_level
 from typehaus.emit.draw.foundationplan import build_foundation_plan, has_foundation_content
 from typehaus.emit.draw.framingplan import build_framing_plan
 from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
@@ -85,11 +84,11 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     # basement and the garage where no framed deck does, and S-101 is now the densest sheet
     # in the set.
     braced_storeys = [tag for tag in level_tags
-                      if has_braced_wall_content(at[tag], tag)]
+                      if has_braced_wall_content(model, tag)]
     for index, storey_tag in enumerate(braced_storeys, start=1):
         number = "S-103" if len(braced_storeys) == 1 else f"S-103.{index}"
         sheets.append(SheetSpec(number, f"Braced wall plan — {storey_tag}",
-                                scene=at_level(build_braced_wall_plan, storey_tag),
+                                scene=partial(build_braced_wall_plan, storey=storey_tag),
                                 north_arrow=True, keywords={"storey": storey_tag}))
 
     from typehaus.emit.draw.winder_detail import build_winder_detail

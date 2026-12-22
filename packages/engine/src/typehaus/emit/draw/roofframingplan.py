@@ -23,6 +23,7 @@ from typehaus.emit.draw.schedule_block import (
     emit_block_columns,
     metrics_for,
 )
+from typehaus.emit.draw.site_metrics import SF_PER_M2
 from typehaus.emit.draw.structural_common import (
     IN_PER_FT,
     feet_inches,
@@ -214,8 +215,8 @@ def roof_pitch_note(roof: ResolvedRoof) -> str:
     if rise_in_12 is None:
         return ""
     return (f"{roof.form.upper()} ROOF, RIDGE RUNS {roof.ridge_direction.upper()}, "
-            f"SLOPE {rise_in_12:.1f}:12 MEASURED EAVE {roof.eave_z_m:.2f} m TO RIDGE "
-            f"{roof.ridge_z_m:.2f} m.")
+            f"SLOPE {rise_in_12:.1f}:12 MEASURED EAVE {feet_inches(roof.eave_z_m)} TO "
+            f"RIDGE {feet_inches(roof.ridge_z_m)}.")
 
 
 def _spacing_note(spec) -> str:
@@ -310,8 +311,8 @@ def roof_framing_notes(model: ResolvedModel, roof: ResolvedRoof, preferences: ob
         heel = f", {heel_note}" if heel_note else ""
         notes.append(f"{frame}: {spec.member.upper()}{heel}, ASSEMBLY {roof.assembly}.")
     if roof.bearing_z_m is not None:
-        notes.append(f"ROOF SEATS ON PLATES AT {roof.bearing_z_m:.2f} m; "
-                     f"DECK AREA {roof.surface_area_m2:,.0f} m2.")
+        notes.append(f"ROOF SEATS ON PLATES AT {feet_inches(roof.bearing_z_m)}; "
+                     f"DECK AREA {roof.surface_area_m2 * SF_PER_M2:,.0f} SF.")
     if drift is _UNSET:
         drift = roof_snow_drift(model, roof, preferences)
     step_note = step_drift_text(model, roof) if drift is None else None

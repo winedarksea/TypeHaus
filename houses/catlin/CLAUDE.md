@@ -535,12 +535,12 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   the ridge (11'-3", the 15-foot row at x1.15 / x1.30), not from the roof's own 9'-4" eave.
   Since the dining triad (2026-11-16), main E1 has 14'-9" provided against 12'-7" required
   (the smallest margin); every line clears.
-  - **Two factors are the ones to watch.** Table R602.10.3(2) item 6's **x1.40** IS taken on
-    the second storey's south and west lines, because the plant room's PVC liner is not
-    gypsum — line `W-S-S1`/`W-S-W4` in gypsum and both lines drop from 10.37' to 7.41'.
+  - **Two factors are the ones to watch.** Table R602.10.3(2) item 6's **x1.40** is off
+    every line only because `W-S-S1`/`W-S-W4` carry gypsum behind the plant room's PVC liner —
+    take that board out and the second storey's south and west lines go from 7.41' to 10.37'.
     Item 8's **x2.00** (horizontal blocking omitted) turns on the sheathing layer's
-    `sheet_length` against the plates: **unstated is UNKNOWN**, and at 8-foot sheets FOUR
-    lines FAIL (main E1 0.78, main S1 0.77, second S1 0.82, garage N 0.94). **The house
+    `sheet_length` against the plates: **unstated is UNKNOWN**, and at 8-foot sheets TWO
+    lines FAIL (main E1 0.59, main S1 0.77). **The house
     is 4x10 15/32" 4- or 5-ply CDX (not OSB: it dries only inward once foamed), the garage 4x9 7/16" taped ZIP**
     (owner, 2026-09-22; `notes/wall_bracing_layout.md` §4). Item 5's x0.80 hold-down credit cannot be taken at all — it is published for the
     intermittent methods, so the NE corner's devices buy an end condition, never length.

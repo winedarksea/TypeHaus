@@ -8,7 +8,8 @@ per-line REQ / PROV block this sheet prints.
 
 The lines and the panels are read from ``resolve/braced_walls.py`` and graded by
 ``checks/structural/bracing_eval.py`` — the same reading the findings are written from, so
-the drawing and the verdict cannot disagree.
+the drawing and the verdict cannot disagree. Both are read on the REAL model, one storey at a
+time: ``datum.model_at_level`` merges storeys, and a merged storey has the wrong stack and eave.
 
 **``structural_role`` is not the input, and the plan for this work assumed it was.** Every
 one of catlin's walls carries ``structural_role=None``. Lines are identified by what is
@@ -17,12 +18,14 @@ actually known: a chain carrying a light-frame wall on the building's exterior e
 
 from __future__ import annotations
 
+from collections import Counter
 from os.path import commonprefix
 
-from typehaus.checks.structural.bracing_eval import LineEvaluation, evaluate_line
+from typehaus.checks.structural.bracing_eval import LineEvaluation, evaluate_storey
 from typehaus.checks.structural.sill_bearing import sill_anchor_notes
 from typehaus.emit.draw._shared import emit_ghost_walls, to_in
 from typehaus.emit.draw.annotation_requests import add_line_label
+from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder
 from typehaus.emit.draw.structural_dimensions import (
@@ -34,7 +37,6 @@ from typehaus.emit.draw.structural_dimensions import (
 from typehaus.emit.draw.typography import DIM_TEXT_PT
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.braced_walls import (
-    KIND_BRACED,
     KIND_ENGINEERED,
     KIND_FOUNDATION,
     KIND_GABLE_END,
@@ -58,7 +60,7 @@ _PANEL_OFFSET_IN = 6.0
 
 #: What a line's label says about why it is not graded. One phrase per measured kind.
 _KIND_LABEL = {
-    KIND_ENGINEERED: "ENGINEERED — lateral_system/RF-BW-CANOPY",
+    KIND_ENGINEERED: "ENGINEERED SHEAR WALL — SEE S-603",
     KIND_PLATE: "RAFTER PLATE — NOT A BRACED WALL LINE",
     KIND_GABLE_END: "GABLE END — BRACED BY ROOF ASSEMBLY",
     KIND_FOUNDATION: "FOUNDATION — R404",
@@ -68,37 +70,50 @@ _KIND_LABEL = {
 
 
 def has_braced_wall_content(model, storey: str) -> bool:
-    return bool(braced_wall_lines(model, storey))
+    """Does any storey on ``storey``'s level carry a line?"""
+    return any(braced_wall_lines(model, tag) for tag in model.plan.level_of(storey))
+
+
+def level_evaluations(model, storey: str) -> list[LineEvaluation]:
+    """Every graded line on ``storey``'s level, each read on its own storey: what prints."""
+    return [evaluation for tag in model.plan.level_of(storey)
+            for evaluation in evaluate_storey(model, tag)]
 
 
 def build_braced_wall_plan(model, storey: str) -> Scene:
-    """Ghosted walls, the lines heavy, the panels heavier, and a REQ/PROV block per line."""
+    """Ghosted walls, the lines heavy, the panels heavier, and a REQ/PROV block per line.
+
+    ``model`` is the real one; only the ghosted walls are drawn off the merged level.
+    """
     b = SceneBuilder(name=f"braced-wall-{storey}", units="in")
-    emit_ghost_walls(b, model, storey)
-    lines = braced_wall_lines(model, storey)
-    panels, unplaced = resolved_braced_wall_panels(model, storey, lines)
-    evaluations: list[LineEvaluation] = []
+    level = model_at_level(model, storey)
+    emit_ghost_walls(b, level, storey)
+    storeys = model.plan.level_of(storey)
+    lines = [line for tag in storeys for line in braced_wall_lines(model, tag)]
+    evaluations = level_evaluations(model, storey)
+    graded = {(e.line.storey, e.line.tag): e for e in evaluations}
+    names = _line_names(model, lines)
     for line in lines:
+        name = names[(line.storey, line.tag)]
         b.add(Polyline(points=(to_in(line.p0), to_in(line.p1)),
                        layer=BWL_LAYER, lineweight=CUT, tag=line.tag))
         label = _KIND_LABEL.get(line.kind, line.method)
         # Placed at frame time against the panel labels (C7-E8, F1-008): the line's own
         # side is the one away from its panels.
-        add_line_label(b, key=f"bwl-{line.tag}",
-                       text=f"{line.tag}  {line.length_ft:.1f}'  {label}",
+        add_line_label(b, key=f"bwl-{line.storey}-{line.tag}",
+                       text=f"{name}  {line.length_ft:.1f}'  {label}",
                        start=to_in(line.p0), end=to_in(line.p1), layer=BWL_LAYER,
                        height_pt=DIM_TEXT_PT, priority=60, preferred_side=-1)
-        if line.kind != KIND_BRACED:
-            continue
-        evaluation = evaluate_line(model, line, lines, panels)
-        evaluations.append(evaluation)
-        for grade in evaluation.panels:
+        evaluation = graded.get((line.storey, line.tag))
+        for grade in evaluation.panels if evaluation is not None else ():
             _draw_panel(b, line, grade)
-    notes = _req_prov_notes(evaluations)
-    notes.extend(sill_anchor_notes(model, storey))
-    for panel in unplaced:
-        notes.append(f"{panel.tag}: {panel.reason} (wall_ref {panel.wall_ref})")
-    walls = [wall for wall in model.walls if wall.storey == storey]
+    notes = _req_prov_notes(evaluations, names)
+    notes.extend(sill_anchor_notes(model, storeys))
+    for tag in storeys:
+        _panels, unplaced = resolved_braced_wall_panels(model, tag)
+        notes.extend(f"{panel.tag}: {panel.reason} (wall_ref {panel.wall_ref})"
+                     for panel in unplaced)
+    walls = [wall for wall in level.walls if wall.storey == storey]
     line_xs, line_ys = line_stations((line.p0, line.p1) for line in lines)
     tiers = [Tier("BWL C/C", tuple(line_xs), tuple(line_ys)),
              overall_tier("O/A FACE WALL", walls)]
@@ -107,6 +122,19 @@ def build_braced_wall_plan(model, storey: str) -> Scene:
     # off the border). The tiers stand outside the bounds a frame fits, so it reserves them.
     scene = b.build().model_copy(update={"notes": (*notes, _CONDITIONS)})
     return _framed(scene)
+
+
+def _line_names(model, lines: list[BracedWallLine]) -> dict[tuple[str, str], str]:
+    """``(storey, tag)`` -> printed name: the tag, plus its building where two storeys on the
+    level each have a line of that tag."""
+    counts = Counter(line.tag for line in lines)
+    names = {}
+    for line in lines:
+        building = model.plan.building(model.plan.building_of(line.storey))
+        where = line.storey if building is None else building.name
+        names[(line.storey, line.tag)] = (
+            line.tag if counts[line.tag] == 1 else f"{line.tag} ({where.upper()})")
+    return names
 
 
 def _framed(scene: Scene) -> Scene:
@@ -139,12 +167,13 @@ def _draw_panel(b: SceneBuilder, line: BracedWallLine, grade) -> None:
              else f"{panel.length_in:.0f}\" — CONTRIBUTES 0: {grade.reason}")
     if panel.hold_down_refs:
         words += f"  HD {'/'.join(panel.hold_down_refs)}"
-    add_line_label(b, key=f"bwp-{panel.line_tag}-{panel.u0_ft:.1f}", text=words,
+    add_line_label(b, key=f"bwp-{line.storey}-{panel.line_tag}-{panel.u0_ft:.1f}", text=words,
                    start=to_in(p0), end=to_in(p1), layer=BWL_LAYER, height_pt=DIM_TEXT_PT,
                    priority=50, preferred_side=1)
 
 
-def _req_prov_notes(evaluations: list[LineEvaluation]) -> list[str]:
+def _req_prov_notes(evaluations: list[LineEvaluation],
+                    names: dict[tuple[str, str], str]) -> list[str]:
     """The block an MNSPECT braced-wall inspection asks for, with the rows read.
 
     A row every graded line read (and the leading words of the base row they share) prints
@@ -161,13 +190,14 @@ def _req_prov_notes(evaluations: list[LineEvaluation]) -> list[str]:
              if head or shared else [])
     groups: dict[str, list[str]] = {}
     for e in evaluations:
+        name = names[(e.line.storey, e.line.tag)]
         if e.required_ft is None:
-            notes.append(f"{e.line.tag}: REQ NOT DETERMINED — {'; '.join(e.gaps)}")
+            notes.append(f"{name}: REQ NOT DETERMINED — {'; '.join(e.gaps)}")
             continue
         own = [", ".join(bases[id(e)][common:]),
                *(f.row for f in e.factors if f.row not in shared)]
         groups.setdefault(" | ".join(r for r in own if r), []).append(
-            f"{e.line.tag}: REQ {e.required_ft:.2f}' / PROV {e.provided_ft:.2f}'")
+            f"{name}: REQ {e.required_ft:.2f}' / PROV {e.provided_ft:.2f}'")
     notes.extend((f"{rows} — " if rows else "") + "; ".join(results)
                  for rows, results in groups.items())
     return notes
@@ -185,23 +215,14 @@ _CONDITIONS = (
 
 
 def braced_wall_summary(model, storey: str) -> tuple[int, int, float, float]:
-    """``(graded lines, panels, required ft, provided ft)`` for one storey.
+    """``(graded lines, panels, required ft, provided ft)`` for one storey of the REAL model.
 
     The sheet's own arithmetic, exported for ``schedule/handoff.py`` so the framer's list
     and S-103 quote one number. Lines that owe no length (a gable end, a foundation) are not
     counted; a line whose requirement cannot be determined contributes 0 to both totals.
     """
-    lines = braced_wall_lines(model, storey)
-    panels, _unplaced = resolved_braced_wall_panels(model, storey, lines)
-    graded = required = provided = 0.0
-    counted = 0
-    for line in lines:
-        if line.kind != KIND_BRACED:
-            continue
-        counted += 1
-        evaluation = evaluate_line(model, line, lines, panels)
-        if evaluation.required_ft is not None:
-            required += evaluation.required_ft
-            provided += evaluation.provided_ft
-        graded += 1
-    return counted, len(panels), required, provided
+    evaluations = evaluate_storey(model, storey)
+    panels, _unplaced = resolved_braced_wall_panels(model, storey)
+    known = [e for e in evaluations if e.required_ft is not None]
+    return (len(evaluations), len(panels), sum((e.required_ft for e in known), 0.0),
+            sum((e.provided_ft for e in known), 0.0))

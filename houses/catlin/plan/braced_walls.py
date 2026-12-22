@@ -139,8 +139,8 @@ MAIN_BRACED_CONNECTORS = [
 # ---------------------------------------------------------------------------------------
 # SECOND — the top story. 6.0 ft x1.30 (eave-to-ridge, measured from this storey's top
 # plate to the ridge: the habitable attic is not a story and its gable walls ride this
-# factor) x0.95 = 7.41 ft per line, and 10.37 ft on the two lines the plant room stands on,
-# where Table R602.10.3(2) item 6 charges x1.40 for a panel with no gypsum inside it.
+# factor) x0.95 = 7.41 ft per line. The plant room's walls carry gypsum behind their PVC liner,
+# so Table R602.10.3(2) item 6's x1.40 (10.37 ft) is not charged.
 SECOND_BRACED_WALLS = [
     # BWL-W-A-E1 — 26'-8" provided. STUDY3's 16" south move (2026-11-08) hands 16" of full
     # height from the southeast corner return back to its north pier; the total does not move.
@@ -177,8 +177,7 @@ SECOND_BRACED_WALLS = [
                     width=inch(58.25)),
     BracedWallPanel(uid="PYYCZERABX", tag="BWP-S-N1-0000", wall_ref="W-S-N1", start=inch(0.0),
                     width=inch(130.25), note="NE corner, sheathed through to the corner"),
-    # BWL-W-A-S1 — 16'-11" provided against 10.37 ft: W-S-S1 is the plant room, whose PVC
-    # liner is not gypsum, so this line pays item 6's x1.40.
+    # BWL-W-A-S1 — 16'-9" provided against 7.41 ft.
     BracedWallPanel(uid="Y9S7CV3A49", tag="BWP-S-S1-0000", wall_ref="W-S-S1", start=inch(0.0),
                     width=inch(33.0), note="SW corner return"),
     BracedWallPanel(uid="EJCZVV971W", tag="BWP-S-S1-0063", wall_ref="W-S-S1", start=inch(63.0),
@@ -193,8 +192,7 @@ SECOND_BRACED_WALLS = [
                     width=inch(34.0)),
     BracedWallPanel(uid="THTV68V314", tag="BWP-S-S2-0183", wall_ref="W-S-S2", start=inch(183.0),
                     width=inch(33.0), note="SE corner return"),
-    # BWL-W-A-W1 — 26'-11" provided, also against 10.37 ft (W-S-W4 is the plant room's
-    # west wall).
+    # BWL-W-A-W1 — 26'-10" provided against 7.41 ft.
     BracedWallPanel(uid="1MADAHH0B7", tag="BWP-S-W4-0058", wall_ref="W-S-W4", start=inch(73.75),
                     width=inch(34.25), note="SW corner; 33\" sheathed return on W-S-S1"),
     BracedWallPanel(uid="BYFCA49K6E", tag="BWP-S-W3-0154", wall_ref="W-S-W3", start=inch(153.75),
@@ -218,8 +216,8 @@ SECOND_BRACED_WALLS = [
 ]
 
 # ---------------------------------------------------------------------------------------
-# GARAGE — one story. 4.5 ft x1.00 x0.95 = 4.28 ft per line, and every line clears it twice
-# over. The E and S walls are split into two panels each because R602.10.2.3 asks a line
+# GARAGE — one story. 4.5 ft x0.70 (eave-to-ridge <= 5 ft) x0.95 = 2.99 ft per line, and every line clears
+# it twice over. The E and S walls are split into two panels each because R602.10.2.3 asks a line
 # over 16 ft for not less than two: the sheathing is continuous either way, the designation
 # is not.
 GARAGE_BRACED_WALLS = [
