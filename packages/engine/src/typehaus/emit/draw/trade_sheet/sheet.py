@@ -40,6 +40,7 @@ _LOG = logging.getLogger(__name__)
 _GAP_IN, _ARROW_IN, _ROW_IN = 0.35, 0.80, 0.24
 _TABLES_IN = 8.0       #: what the scale leaves beside the plan where it can
 _LEAST_TABLES_IN = 3.5
+_ROOMY_IN, _INSET_IN = 11.0, 0.4
 _STRIP_IN = 0.40       #: paper between a wall and the match line past it
 _PAD_M2 = 4.0          #: a slab this small is a machine's pad, not a floor
 _NOTES_IN = 4.2        #: the measure the notes are set to, under the key
@@ -283,6 +284,9 @@ def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan) -> Scene:
     left = vx if beside else vx + max(0.0, vw - w) / 2.0
     if left + w > arrow[0]:
         top -= _ARROW_IN
+    if vw - w >= _ROOMY_IN:     # off the border, where the tables can spare it
+        left += _INSET_IN
+        top -= min(_INSET_IN, max(0.0, top - vy - h))
     origin = (left, top - h)
 
     def model_at(x: float, y: float) -> tuple[float, float]:

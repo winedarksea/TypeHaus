@@ -7,8 +7,8 @@ Horizontal plan distances from each smoke or combo head (``resolve.alarms.alarm_
   R314.1 adopts for installation — its item numbers move between editions, so the clause is
   cited whole);
 * a permanently installed cooking appliance (``ApplianceType.cooking``): photoelectric 6 ft,
-  ionization 20 ft, 10 ft with a silence switch (R314.3.3). ``Alarm`` carries no sensor
-  technology, so 6-20 ft is UNKNOWN until one is stated.
+  ionization 20 ft, 10 ft with a silence switch (R314.3.3). Between
+  6 and 20 ft, ``Alarm.smoke_sensor`` decides; unstated, or ionization inside 20 ft, is UNKNOWN.
 
 Every limit yields where it "would prevent placement" R314.3 requires; that exception is the
 fix hint, not a pass. Only hazards on the alarm's own storey are measured. A door is a typed
@@ -153,15 +153,17 @@ def alarm_offsets(ctx: CheckContext) -> list[Finding]:
                                   f"appliance {near[1]}; 6 ft minimum even for a "
                                   "photoelectric head", (alarm.tag, near[1]),
                                   code="R314.3.3", fix=_EXCEPTION))
-            elif near is not None and near[0] < _ION_FT:
+            elif (near is not None and near[0] < _ION_FT
+                  and alarm.smoke_sensor != "photoelectric"):
                 out.append(unknown(_CID, f"{alarm.tag} is {near[0]:.1f} ft from cooking "
                                    f"appliance {near[1]}: a photoelectric head passes, an "
                                    "ionization head needs 20 ft (10 ft with a silence "
-                                   "switch), and the alarm states neither",
+                                   "switch), and the alarm does not state which",
                                    (alarm.tag, near[1]), code="R314.3.3",
                                    fix="State a photoelectric head, or move it 20 ft off."))
             elif not close:
                 out.append(passed(_CID, f"{alarm.tag} clears bath doors, fan blades and "
                                   "supply registers by 3 ft and any cooking appliance by "
-                                  "20 ft", (alarm.tag,), code="R314.3.3"))
+                                  + ("6 ft, photoelectric" if near and near[0] < _ION_FT
+                                     else "20 ft"), (alarm.tag,), code="R314.3.3"))
     return out

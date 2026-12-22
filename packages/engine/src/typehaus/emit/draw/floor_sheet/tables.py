@@ -95,6 +95,8 @@ def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
         f"The plan is cut {feet_inches_8th(PLAN_CUT_HEIGHT_M / M_PER_IN)} above the floor.",
         ("Smoke alarms and carbon monoxide alarms are interconnected (IRC R314.4, R315.5)."
          if alarms & {"smoke", "co", "combo"} else ""),
+        ("Smoke alarms are photoelectric." if alarms & {"smoke", "combo"}
+         and _photoelectric(model) else ""),
         see("Concrete walls, footings and slabs", part.foundation) if "masonry" in walls else "",
         see("Passive radon vent", "foundation.plan") if _radon(model) and not garage else "",
         see("Stairs and guards", "schedule.stairs"),
@@ -102,6 +104,11 @@ def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
         f"{over}: {framing}." if framing else "",
     ]
     return NoteBlock("PLAN NOTES", tuple(n for n in notes if n))
+
+
+def _photoelectric(model: ResolvedModel) -> bool:
+    return all(a.smoke_sensor == "photoelectric" for a in model.plan.elements_of_kind("Alarm")
+               if a.kind.value in ("smoke", "combo"))
 
 
 def _radon(model: ResolvedModel) -> bool:

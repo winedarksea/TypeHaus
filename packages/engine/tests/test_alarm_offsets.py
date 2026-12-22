@@ -15,11 +15,12 @@ def _results(model, tag) -> set[str]:
             if f.check_id == _CID and f.element_tags[0] == tag}
 
 
-def _moved(model, tag, xy):
+def _moved(model, tag, xy, **stated):
     plan = model.plan
     storey = next(s.tag for s in plan.storeys if any(e.tag == tag
                                                      for e in plan.storey_elements(s.tag)))
-    elements = [e.model_copy(update={"position": pt(m(xy[0]), m(xy[1]))}) if e.tag == tag
+    elements = [e.model_copy(update={"position": pt(m(xy[0]), m(xy[1])),
+                                    **stated}) if e.tag == tag
                 else e for e in plan.storey_elements(storey)]
     out = copy.copy(model)
     out.plan = plan.with_elements(storey, elements)
@@ -32,3 +33,5 @@ def test_hall_alarm_passes_until_moved_toward_the_range(catlin_model_ro):
     assert _results(_moved(catlin_model_ro, "AL-M-HALL", (x, y + 1.2)), "AL-M-HALL") == {"fail"}
     assert _results(_moved(catlin_model_ro, "AL-M-HALL", (x, y + 3.5)),
                     "AL-M-HALL") == {"unknown"}
+    assert _results(_moved(catlin_model_ro, "AL-M-HALL", (x, y + 3.5),
+                           smoke_sensor="photoelectric"), "AL-M-HALL") == {"pass"}

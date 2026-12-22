@@ -331,11 +331,11 @@ BEAMS = [
 ]
 
 ALARMS = [
-    Alarm(uid="ALUPAAAAAA", tag="AL-Child-S", kind=AlarmKind.SMOKE, room="RM-Child-S",
+    Alarm(uid="ALUPAAAAAA", tag="AL-Child-S", kind=AlarmKind.SMOKE, smoke_sensor="photoelectric", room="RM-Child-S",
           circuit="CKT-ALARMS"),
-    Alarm(uid="CSJ1YHT5KJ", tag="AL-Child-N", kind=AlarmKind.SMOKE, room="RM-Child-N", circuit="CKT-ALARMS"),
-    Alarm(uid="JV282WP5NR", tag="AL-Primary", kind=AlarmKind.SMOKE, room="RM-Primary", circuit="CKT-ALARMS"),
+    Alarm(uid="CSJ1YHT5KJ", tag="AL-Child-N", kind=AlarmKind.SMOKE, smoke_sensor="photoelectric", room="RM-Child-N", circuit="CKT-ALARMS"),
+    Alarm(uid="JV282WP5NR", tag="AL-Primary", kind=AlarmKind.SMOKE, smoke_sensor="photoelectric", room="RM-Primary", circuit="CKT-ALARMS"),
     # R314.3 / R315.3: outside the sleeping rooms.
-    Alarm(uid="ALUHAAAAAA", tag="AL-Upper-Hall", kind=AlarmKind.COMBO,
+    Alarm(uid="ALUHAAAAAA", tag="AL-Upper-Hall", kind=AlarmKind.COMBO, smoke_sensor="photoelectric",
           room="RM-Upper-Hall", circuit="CKT-ALARMS"),
 ]

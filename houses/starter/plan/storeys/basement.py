@@ -157,7 +157,7 @@ ROOMS = [
 ]
 
 ALARMS = [
-    Alarm(uid="C1XHMR162A", tag="AL-Basement", kind=AlarmKind.COMBO, room="RM-Basement",
+    Alarm(uid="C1XHMR162A", tag="AL-Basement", kind=AlarmKind.COMBO, smoke_sensor="photoelectric", room="RM-Basement",
           circuit="CKT-ALARMS"),
 ]
 
