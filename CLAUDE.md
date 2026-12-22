@@ -105,6 +105,11 @@ or for exhaustive local verification.
   `structural.sheathing_edge_support` (vertical joints) and `bracing_eval` item 8 (horizontal);
   `takeoff/sheet_goods.py` counts sheets off the pieces (`takeoff/sheet_packing.py`). Every
   envelope layer bills off its own polygon (`resolve/face_extent.face_run_m`).
+- **A wall's skin above its plate is the wall's** (decision #183): over a truss the gable triangle
+  and heel strip are `ResolvedModel.wall_skin_extensions` (`resolve/model_wall_skin.py`, read
+  through `skin_of`), never roof members; drawn as `<wall uid>::skin`, billed by area on the
+  wall's rows. Its sheets are `skin_sheet_layouts`, apart from `sheet_layouts` so bracing reads
+  the wall alone, and break on the gable truss verticals (`resolve/framing/truss_sticks.py`).
 - **Paint is derived from one `PaintStandard`** (decision #113, `model/paint.py`): rooms take its
   `walls`/`ceilings`/`wet` system through `resolve/room_paint.py`, swapping default coats only;
   trim and doors bill in `takeoff/trim_paint.py`; `Material.paint` + `Product.equals` feed A-604.

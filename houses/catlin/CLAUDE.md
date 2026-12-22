@@ -742,8 +742,8 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     (`_WALL_OUTBOARD_IN`, `HOUSE_CLADDING_Y_FT`, `house_ext_layers_in`, `plan/electrical.py`).
     `skin_family="standing-seam"` must stay on BOTH panels or the flush zero-overhang edge
     reverts to fascia-and-drip-edge on all four edges. `exposed_fastener` is deliberately
-    ABSENT (`T09150HWAM` is 1,451 field: 930 E/W PBR, 500 garage, 21 entry screen, plus 374 sidelap
-    stitches as `SL2 #14 Bi-Met 300`; `attic` storey has none).
+    ABSENT (`T09150HWAM` is 1,634 field: 1,009 E/W PBR, 604 garage, 21 entry screen, plus 427 sidelap
+    stitches as `SL2 #14 Bi-Met 300`; skin above the plate included).
   - Ten separate registrations render the appearance across `ui/src/three/materials.ts`,
     `ui/src/nordic/palette.ts`, `emit/gltf/palette.py`, `emit/draw/palette.py`,
     `ui/src/components/DetailCanvas.tsx`, and `emit/draw/elevation_finish.py`'s
