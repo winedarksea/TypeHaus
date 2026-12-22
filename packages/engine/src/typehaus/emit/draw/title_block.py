@@ -83,6 +83,11 @@ def issue_lines() -> tuple[str, tuple[str, ...]]:
     return purpose, tuple(part for part in (line, notes) if part)
 
 
+def engineering_status() -> str:
+    """The engineering line of the set being written, or ``""``."""
+    return _ENGINEERING.get()
+
+
 def print_date() -> str:
     """Today, unambiguous: ``December 22, 2026``."""
     today = date.today()

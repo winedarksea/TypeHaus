@@ -40,6 +40,49 @@ def test_the_engineering_line_claims_a_seal_only_past_both_gates():
     assert "NOT COMPLETE - 1 ITEM " in engineering_line(failing, sealed_print=True)
 
 
+def test_a_stale_seal_shows_beside_an_unsealed_item():
+    from types import SimpleNamespace
+
+    from typehaus.checks.permit import _seal_state
+
+    states = {"a/1": Freshness.UNSEALED, "a/2": Freshness.STALE}
+    report = SimpleNamespace(engineering={key: key for key in states}, engineering_register=(
+        SimpleNamespace(freshness=lambda key: (states[key], None))))
+    seal, _signoff, seen = _seal_state(tuple(states), report)
+    assert seal is Freshness.UNSEALED
+    mixed = PermitChecklist("p", (PermitChecklistItem(
+        "Walls", Result.PASS, "", ("x",), True, Authority.ENGINEERED, tuple(states), seal,
+        None, seen),))
+    assert not mixed.sealed and "OUT OF DATE" in engineering_line(mixed)
+    items = open_items(mixed)
+    assert items.to_seal == ("Walls (seal out of date)",)
+    assert "given before the design changed" in items.seal_note
+    assert "No licensed engineer" not in items.seal_note
+
+
+def test_the_cover_repeats_the_title_blocks_engineering_line(catlin_model_ro, monkeypatch):
+    import matplotlib.pyplot as plt
+
+    from typehaus.checks.registry import Preferences
+    from typehaus.checks.run import resolve_profile
+    from typehaus.emit.draw.cover_sheets import plan_cover
+    from typehaus.emit.draw.schedules.cover import _status_block
+    from typehaus.emit.draw.title_block import set_issue_status
+
+    sealed = PermitChecklist("p", (_item("w", "retaining_wall/W-1", Freshness.FRESH),))
+    monkeypatch.setattr("typehaus.checks.evaluate_permit_checklist", lambda *_: sealed)
+    with set_issue_status("ISSUED FOR PERMIT · SEALED",
+                          engineering_line(sealed, sealed_print=True)):
+        plan = plan_cover(catlin_model_ro, resolve_profile(Preferences()), None, (36.0, 24.0),
+                          [("A-101", "Main floor plan")])
+        fig, ax = plt.subplots()
+        _status_block(ax, (0.0, 0.0, 8.0, 3.0), plan.items, plan)
+        said = [text.get_text() for text in ax.texts]
+        plt.close(fig)
+    assert said[:2] == ["ISSUED FOR PERMIT", "ENGINEERING SEALED"]
+    assert not any("NOT ON THIS PRINT" in text for text in said)
+
+
 @pytest.fixture
 def blank_set() -> bytes:
     from io import BytesIO
@@ -71,6 +114,19 @@ def test_navigation_follows_the_sheets_onto_reduced_paper(blank_set, tmp_path):
     inset = (17.0 - 36.0 * k) / 2.0
     assert [float(v) / 72.0 for v in note["/Rect"]] == pytest.approx(
         [inset + k, 2 * k, inset + 3 * k, 4 * k], abs=1e-3)
+
+
+def test_split_reports_strays_and_refuses_a_repeated_number(blank_set, tmp_path):
+    path = tmp_path / "set.pdf"
+    path.write_bytes(blank_set)
+    folder = tmp_path / "set"
+    split_set(path, INDEX, folder)
+    folder.with_name("set.json").write_text("{broken")
+    again = split_set(path, [*INDEX[:2], ("A-601", "Door schedule")], folder)
+    assert again.unlisted == ("A-601 Doors - windows.pdf",)
+    assert (folder / again.unlisted[0]).exists()
+    with pytest.raises(ValueError, match="A-101"):
+        split_set(path, [*INDEX[:2], INDEX[1]], folder)
 
 
 def test_split_names_are_safe_and_a_moved_one_is_reported(blank_set, tmp_path):

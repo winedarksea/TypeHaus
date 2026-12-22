@@ -52,11 +52,12 @@ def _linework(drawn: ProjectedElevation) -> list[Polyline]:
 
 
 def draw_elevation(fig, model: ResolvedModel, facing: str,
-                   box: tuple[float, float, float, float]) -> tuple[float, float]:
+                   box: tuple[float, float, float, float]) -> tuple[float, float] | None:
     """Draw the face as large as ``box`` (paper inches) allows, black, cladding screened.
 
     A low house rises off the bottom edge to share out the height it leaves. Returns the
-    scale, paper inches per foot, and the ground line's height on the paper.
+    scale, paper inches per foot, and the ground line's height on the paper; ``None``, with
+    nothing drawn, where no part of the face stands tall enough to be a building.
     """
     from shapely.geometry import Polygon
 
@@ -70,6 +71,8 @@ def draw_elevation(fig, model: ResolvedModel, facing: str,
     body = overlay.union_all([shape for shape in shapes if shape.is_valid and shape.area
                               and shape.bounds[3] - grade > _LOW_IN])
     body = body.buffer(_CLOSE_IN, join_style="mitre").buffer(-_CLOSE_IN, join_style="mitre")
+    if body.is_empty:
+        return None
     u0, _z0, u1, top = body.bounds
     run = (u1 - u0) * _GROUND_RUN
 

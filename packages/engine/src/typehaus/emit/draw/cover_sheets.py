@@ -34,6 +34,7 @@ from typehaus.emit.draw.schedules.cover import (
 from typehaus.emit.draw.schedules.cover_index import IndexPage, paginate
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.sheet_spec import SheetSpec
+from typehaus.emit.draw.title_block import engineering_status
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -60,7 +61,7 @@ class CoverPlan:
     """What G-001 and its continuations letter, decided with the sheet list in hand."""
 
     items: OpenItems
-    engineering: str                  #: the engineering line, off this set's own checklist
+    engineering: str                  #: the title block's engineering line
     register: str                     #: number of the engineering register sheet, or ""
     trusses: str                      #: structures with trussed roofs
     deferral_rule: str
@@ -107,7 +108,7 @@ def plan_cover(model: ResolvedModel, profile: JurisdictionProfile, report: Check
     plan = CoverPlan(
         items=open_items(checklist, surveyed=getattr(
             model.plan.project.site, "parcel_basis", None) == "survey"),
-        engineering=engineering_line(checklist),
+        engineering=engineering_status() or engineering_line(checklist),
         register=next((n for n, t in rest if t == "Engineering register"), ""),
         trusses=truss_buildings(model), deferral_rule=profile.deferral_rule,
         blocks=data_blocks(model, profile), facing=facing,

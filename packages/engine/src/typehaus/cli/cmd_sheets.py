@@ -183,6 +183,9 @@ def print_sheets(
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
+    if split and fmt == "dxf":
+        raise typer.BadParameter("--split divides the PDF set; use --fmt pdf or both",
+                                 param_hint="--split")
     d = _resolve_house(house)
     try:
         size = resolve_paper(paper)
@@ -310,6 +313,9 @@ def _write_split(path: Path, index: list[tuple[str, str]]) -> None:
     for name in result.gone:
         console.print(f"[yellow]no longer in the set, file removed:[/yellow] {name}",
                       soft_wrap=True)
+    if result.unlisted:
+        console.print(f"[yellow]in the folder but not from this export; do not submit unless "
+                      f"meant:[/yellow] {', '.join(result.unlisted)}", soft_wrap=True)
 
 
 def _write_handoff_bundle(house: Path, model, preferences, profile, paper, report,

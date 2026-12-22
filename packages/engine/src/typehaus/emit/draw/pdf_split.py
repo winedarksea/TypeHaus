@@ -1,8 +1,8 @@
 """One PDF per sheet, named ``A-101 Main floor plan.pdf``, beside the set they come from.
 
-Saint Paul DSI: the set "should NOT be submitted as one file", and a sheet's file name must
-not change between submissions. So the folder holds the sheets and nothing else, a record
-beside it remembers the names the last export used, and :class:`SplitResult` says which moved.
+For a building department that takes sheets as separate files whose names must not change
+between submissions. A record beside the folder remembers the names the last export used, and
+:class:`SplitResult` says which moved and what else is in the folder.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ class SplitResult:
     names: dict[str, str]                       #: sheet number -> file name
     renamed: tuple[tuple[str, str], ...] = ()   #: (previous name, name now), same sheet
     gone: tuple[str, ...] = ()                  #: file names of sheets no longer in the set
+    unlisted: tuple[str, ...] = ()              #: in the folder, and not written by this export
 
 
 def sheet_file_name(number: str, title: str) -> str:
@@ -39,15 +40,21 @@ def split_set(path: Path, index: Sequence[tuple[str, str]], folder: Path) -> Spl
     """Write each page of the set at ``path`` to ``folder``.
 
     Files of the previous export that this one does not write again are removed: only names
-    in its own record, so nothing else in the folder is touched.
+    in its own record. Anything else in the folder stays and is ``unlisted``.
     """
     from pypdf import PdfReader, PdfWriter
     from pypdf.generic import NameObject
 
     record = folder.with_name(folder.name + ".json")
     before = _read_record(record)
+    numbers = [number for number, _ in index]
+    if twice := sorted({n for n in numbers if numbers.count(n) > 1}):
+        raise ValueError(f"sheet number used twice: {', '.join(twice)}")
     names = {number: sheet_file_name(number, title) for number, title in index}
     folder.mkdir(parents=True, exist_ok=True)
+    # Before writing: on a case-blind disk an old name can be the new file.
+    for stale in set(before.values()) - set(names.values()):
+        (folder / stale).unlink(missing_ok=True)
     reader = PdfReader(path)
     for page, (number, title) in zip(reader.pages, index, strict=True):
         # A link to another sheet cannot leave the file, and would drag its page in.
@@ -57,14 +64,14 @@ def split_set(path: Path, index: Sequence[tuple[str, str]], folder: Path) -> Spl
         writer.add_metadata({"/Title": f"{number} {title}"})
         with (folder / names[number]).open("wb") as handle:
             writer.write(handle)
-    for stale in set(before.values()) - set(names.values()):
-        (folder / stale).unlink(missing_ok=True)
     record.write_text(json.dumps(names, indent=2) + "\n", encoding="utf-8")
     return SplitResult(
         folder, names,
         renamed=tuple((before[n], names[n]) for n in names
                       if n in before and before[n] != names[n]),
-        gone=tuple(name for n, name in before.items() if n not in names))
+        gone=tuple(name for n, name in before.items() if n not in names),
+        unlisted=tuple(sorted(f.name for f in folder.iterdir()
+                              if f.name not in names.values() and f.name[0] != ".")))
 
 
 def _read_record(record: Path) -> dict[str, str]:

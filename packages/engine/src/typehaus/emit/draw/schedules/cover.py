@@ -218,14 +218,14 @@ def _status_block(ax, box: Rect, _items: OpenItems, plan: CoverPlan) -> float:
     column = Stack(ax, box[0], box[3], box[2] - box[0])
     purpose, notes = issue_lines()
     column.put(VIEW_TITLE, purpose, gap=0.2)
-    for line in (plan.engineering, *(n for n in notes if "SEE G-001" not in n)):
+    for line in (plan.engineering, *(n for n in notes if n != plan.engineering)):
         column.put(HEADING, line.removesuffix("SEE G-001").rstrip(" ,-"), gap=0.2)
     column.y -= 0.06
     column.put(BODY, print_date(), gap=0.6)
     if plan.items.to_seal:
         where = f" Calculation results are on {plan.register}." if plan.register else ""
-        column.put(BODY, "The engineering items listed above have been calculated. No licensed "
-                         "engineer has reviewed or sealed them." + where)
+        column.put(BODY, "The engineering items listed above wait on a licensed engineer's "
+                         f"seal. {plan.items.seal_note}".rstrip() + where)
     return column.y
 
 
@@ -247,8 +247,8 @@ def _maker_list(ax, box: Rect, items: OpenItems, plan: CoverPlan) -> float:
     _letter_items(ax, column, items.maker, len(items.to_seal) + 1)
     rule = f" ({plan.deferral_rule})" if plan.deferral_rule else ""
     column.y -= 0.04
-    column.put(BODY, "The truss maker's engineer designs and seals these, with permanent "
-                     "bracing. Deferral is proposed, not granted: it needs the building "
+    column.put(BODY, "The truss maker's engineer is to design and seal these, with "
+                     "permanent bracing. Deferral is proposed, not granted: it needs the building "
                      f"official's prior approval{rule}.")
     return column.y
 
@@ -361,7 +361,7 @@ def _write_cover(pdf, model: ResolvedModel, number: str, title: str, *,
 def _header(ax, model: ResolvedModel, box: Rect, at: CoverLayout) -> None:
     project = model.plan.project
     x0, top, measure = box[0], box[3], at.elevation[2] - box[0]
-    pt = min(NAME_PT, measure / text_width(project.name, PROJECT_NAME, 1.0))
+    pt = min(NAME_PT, measure / (text_width(project.name, PROJECT_NAME, 1.0) or measure))
     ax.text(x0, top, project.name, va="top", **text_kw(PROJECT_NAME, fontsize=pt))
     address = getattr(project.site, "address", None) or getattr(project, "address", None)
     if address:
@@ -370,7 +370,10 @@ def _header(ax, model: ResolvedModel, box: Rect, at: CoverLayout) -> None:
 
 
 def _elevation(fig, ax, model: ResolvedModel, sheet: str, box: Rect, plan: CoverPlan) -> None:
-    scale, ground = draw_elevation(fig, model, plan.facing, box)
+    drawn = draw_elevation(fig, model, plan.facing, box)
+    if drawn is None:
+        return
+    scale, ground = drawn
     y = ground - 0.22
     ax.text(box[0], y, plan.caption, va="top", **text_kw(BODY_HEAD))
     if plan.elevation_sheet:

@@ -62,13 +62,31 @@ class OpenItems:
     maker: tuple[str, ...] = ()         #: the component maker's own sealed design
     unresolved: tuple[str, ...] = ()    #: a gating code item with no passing answer
     other: tuple[str, ...] = ()         #: open, and not holding the set
+    seal_note: str = ""                 #: how the seals behind ``to_seal`` stand
 
 
 def _plain(item: PermitChecklistItem) -> str:
+    name = _PLAIN.get(item.label, item.label)
+    return f"{name} (seal out of date)" if item.stale else name
+
+
+def _seal_note(items: list[PermitChecklistItem]) -> str:
+    """Says no seal exists only where none does."""
     from typehaus.engineering.fingerprint import Freshness
 
-    name = _PLAIN.get(item.label, item.label)
-    return f"{name} (seal out of date)" if item.seal is Freshness.STALE else name
+    states = {state for item in items for state in (item.seal_states or {item.seal})}
+    if states <= {Freshness.UNSEALED, None}:
+        return "No licensed engineer has sealed them." if items else ""
+    said = []
+    if Freshness.STALE in states:
+        said.append("A seal marked out of date was given before the design changed and does "
+                    "not cover this set.")
+    if states & {Freshness.UNPINNED, Freshness.UNPINNABLE}:
+        said.append("A seal on file is not tied to this version of the design and is not "
+                    "counted.")
+    if Freshness.UNSEALED in states:
+        said.append("Some items have no engineer's seal.")
+    return " ".join(said)
 
 
 def _by_maker(item: PermitChecklistItem) -> bool:
@@ -87,8 +105,9 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True) -> OpenItem
     other = [_plain(i) for i in settled if not i.blocking]
     if not surveyed and _PLAIN[SURVEY_LABEL] not in other:
         other.insert(0, _PLAIN[SURVEY_LABEL])
+    to_seal = [i for i in unsealed if not _by_maker(i)]
     return OpenItems(
-        to_seal=tuple(_plain(i) for i in unsealed if not _by_maker(i)),
+        to_seal=tuple(_plain(i) for i in to_seal), seal_note=_seal_note(to_seal),
         maker=tuple(_plain(i) for i in unsealed if _by_maker(i)),
         unresolved=tuple(_plain(i) for i in checklist.items
                          if i.blocking and i.result not in GATE_OK),
