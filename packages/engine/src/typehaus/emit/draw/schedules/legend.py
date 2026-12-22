@@ -94,7 +94,7 @@ def _marks(model: ResolvedModel) -> list[tuple[str, list[Mark]]]:
         Mark("Assembly letter", "a wall, roof or floor build-up, listed on the same sheet",
              _assembly),
         Mark("Level", "the height of a floor, plate or ridge", _level),
-        Mark("Dimension", "from arrow to arrow, feet and inches", _dimension),
+        Mark("Dimension", "between the arrows or ticks, feet and inches", _dimension),
         Mark("Roof pitch", "inches of rise in 12 inches across", _pitch),
         Mark("Match line", "the plan goes on in the part or sheet named", _match, 0.60),
         Mark("North", "true north", lambda c, s, x, y: None, 0.85),
