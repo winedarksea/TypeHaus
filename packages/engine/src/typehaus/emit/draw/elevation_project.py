@@ -343,15 +343,3 @@ def split_at_grade(geometry: BaseGeometry,
         return Polygon(), geometry
     span = box(minimum_u - 1.0, grade_z, maximum_u + 1.0, maximum_z + 1.0)
     return overlay.intersection(geometry, span), overlay.difference(geometry, span)
-
-
-def rings_of(geometry: BaseGeometry) -> list[tuple[UZ, ...]]:
-    """Every closed ring of a (multi)polygon, exterior and interior alike, in metres."""
-    out: list[tuple[UZ, ...]] = []
-    for part in getattr(geometry, "geoms", (geometry,)):
-        exterior = getattr(part, "exterior", None)
-        if exterior is None:
-            continue
-        out.append(tuple(exterior.coords)[:-1])
-        out.extend(tuple(ring.coords)[:-1] for ring in part.interiors)
-    return [ring for ring in out if len(ring) >= 3]

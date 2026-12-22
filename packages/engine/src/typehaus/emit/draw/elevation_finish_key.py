@@ -33,7 +33,7 @@ _MIN_SURFACE_M2 = 0.75
 _MIN_TRIM_M2 = 0.25
 _MIN_FITTING_M2 = 0.05
 _APART = 0.3             #: of the facade's width between two showings of one note
-_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"  #: then AA, AB
 _KINDS = ("wall", "roof", "roof_edge", "downspout", "gutter")
 _BURIED = ("drainage", "membrane")
 _SYSTEM = {PipeSystem.RADON: "radon", PipeSystem.VENT: "plumbing"}
@@ -72,7 +72,8 @@ def set_keys(model: ResolvedModel, drawn: Iterable[ProjectedElevation]) -> Keys:
             area[showing.row] = area.get(showing.row, 0.0) + showing.region.area
         notes.update(dict.fromkeys(str(s.row) for s in fittings_seen(model, item)))
     rows = sorted(area, key=lambda row: (row.where.startswith("Trim"), -area[row], row.name))
-    return Keys(dict(zip(rows, _LETTERS, strict=False)),
+    return Keys(dict(zip(rows, (*_LETTERS, *(a + b for a in _LETTERS for b in _LETTERS)),
+                         strict=False)),
                 {text: str(i) for i, text in enumerate(notes, start=1)})
 
 

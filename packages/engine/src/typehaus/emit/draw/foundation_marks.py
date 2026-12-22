@@ -21,6 +21,7 @@ from typehaus.emit.draw.structural_common import (
 from typehaus.model.mep import Sump
 from typehaus.model.rebar import is_reinforced
 from typehaus.resolve.assembly_material import is_cast_beam, is_flatwork
+from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.model import (
     ResolvedFootingBedding,
     ResolvedModel,
@@ -222,30 +223,31 @@ def _footing_key(model: ResolvedModel, solid: ResolvedSolid) -> tuple:
     authored = model.plan.by_tag(solid.tag)
     width = round(authored.width.inches, 1) if authored is not None else None
     depth = round(authored.depth.inches, 1) if authored is not None else None
-    return ("footing", width, depth, round(solid.z0_m, 3), _steel_key(authored))
+    return ("footing", width, depth, round(solid.z0_m, 3), _steel_key(model, authored))
 
 
-def _steel_key(element) -> tuple:
+def _steel_key(model: ResolvedModel, element) -> tuple:
     """The bars, cover and lap one mark stands for, so a mark never needs a second row of
     steel. A grounding electrode is not steel."""
     spec = getattr(element, "reinforcement", None)
     if not is_reinforced(spec):
         return (getattr(element, "vertical_reinforcement", None),)
+    concrete = concrete_spec_of(model.plan, getattr(element, "assembly", None))
     return (tuple(bar.model_dump_json(exclude={"note", "continues_into"})
                   for bar in spec.bars if bar.role != "electrode"),
-            str(spec.cover), spec.lap_class)
+            str(spec.cover or getattr(concrete, "cover", None)), spec.lap_class)
 
 
 def _pad_key(model: ResolvedModel, solid: ResolvedSolid) -> tuple:
     x0, y0, x1, y1 = outline_bbox(solid.outline)
     return ("pad", round(x1 - x0, 3), round(y1 - y0, 3),
             round(solid.z1_m - solid.z0_m, 3), round(solid.z0_m, 3),
-            _steel_key(model.plan.by_tag(solid.tag)))
+            _steel_key(model, model.plan.by_tag(solid.tag)))
 
 
 def _wall_key(model: ResolvedModel, wall: ResolvedWall) -> tuple:
     return (wall.assembly, round(wall.thickness_m, 3), round(wall.z0_m, 3), round(wall.z1_m, 3),
-            _steel_key(model.plan.by_tag(wall.tag)))
+            _steel_key(model, model.plan.by_tag(wall.tag)))
 
 
 def footing_steps(model: ResolvedModel

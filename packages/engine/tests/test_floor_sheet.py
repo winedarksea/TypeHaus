@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from itertools import combinations
 
 import pytest
@@ -46,6 +47,22 @@ def test_a_storey_with_no_room_past_the_line_takes_one_sheet(catlin_model_ro) ->
     view, = storey_views(level, "basement", ARCH_D)
     assert (view.half, view.beyond, view.beyond_view) == ("S", "GARAGE FOUNDATION", "")
     assert not storey_views(model_at_level(catlin_model_ro, "second"), "second", ARCH_D)[0].half
+
+
+def test_a_garage_to_the_south_leaves_the_house_its_number(catlin_model_ro) -> None:
+    def over(ring):
+        return [(x, -y) for x, y in ring]
+
+    level = model_at_level(catlin_model_ro, "main")
+    turned = replace(
+        level,
+        walls=[replace(w, axis=tuple(over(w.axis)), layers=[
+            replace(layer, polygon=over(layer.polygon)) for layer in w.layers])
+            for w in level.walls],
+        rooms=[replace(r, clear_face=over(r.clear_face)) for r in level.rooms])
+    views = storey_views(turned, "main", ARCH_D)
+    assert [(v.id, v.name, v.half) for v in views] == [
+        ("plan.main", "HOUSE", "N"), ("plan.main.garage", "GARAGE", "S")]
 
 
 def test_a_no_break_space_holds_a_size_together() -> None:
