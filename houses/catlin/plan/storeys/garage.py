@@ -307,7 +307,7 @@ OPENINGS = [
     # the condition names it, because a conservative read is still a read of a row that
     # assumes something else.
     Door(uid="CGD201AAAA", tag="D-G-OVERHEAD", host="W-G-N",
-         type_ref="DT-EXT-OVERHEAD192", position=from_node("N-G-NE", OVERHEAD_DOOR_OFFSET),
+         type_ref="DT-EXT-OVERHEAD192", position=from_node("N-G-NE", OVERHEAD_DOOR_OFFSET), swing="south",
          sill_height=ft(-1, -10), header_spec='2-ply 14" LVL',
          published_span=PublishedSpan(
              source="Weyerhaeuser TJ-9000 Trus Joist Beam, Header and Column Specifier's Guide (Nov 2013) p.9, \"Headers Supporting Roof\"",
@@ -325,7 +325,7 @@ OPENINGS = [
     # ** IT SWINGS OUT, HINGED ON THE WEST JAMB (owner, 2026-10-13). ** IRC R311.7.6's exception
     # waives the top landing of an interior flight, garage stairs named, provided no door
     # swings over the stairs; MN 1309 adopts the 2018 IRC (notes/garage_service_door_outswing.md).
-    # `flip_swing` puts the sweep on the deck; `flip_hinge` hangs it on the west jamb, so the
+    # The south swing puts the sweep on the deck and the west jamb carries it, so the
     # open leaf parks along W-BW-SCREEN at x=6'-11" and leaves the tier approach and D-M-ENTRY's
     # sweep (y <= 36'-0") clear. The frame's own sill stands on the deck at 0'-0", so the leaf
     # requires a leaf bottom >=1in above the rough sill; set and check in the standard install.
@@ -344,8 +344,9 @@ OPENINGS = [
     # (integrity.header_under_plate; geometry review C3-E1), and a 1/2" RO trim is not
     # possible on an 81" unit.
     Door(uid="CGD202AAAA", tag="D-G-SERVICE", host="W-G-S", type_ref="DT-EXT-SWING32-G",
-         position=from_node("N-G-SW", SERVICE_DOOR_OFFSET), sill_height=ft(1),
-         flip_hinge=True, flip_swing=True, maximum_opening_degrees=87,
+         position=from_node("N-G-SW", SERVICE_DOOR_OFFSET), hinge="west", swing="south",
+         sill_height=ft(1),
+         maximum_opening_degrees=87,
          header_spec="flat 2x6 nonbearing",
          # The MMI listing's 6-9/16" composite frame, set flush with the sheathing.
          exterior_installation=ExteriorDoorInstallation(interior_material_ref="pine-fj-base",

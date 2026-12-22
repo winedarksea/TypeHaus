@@ -12,12 +12,10 @@ Conventions used here
 ---------------------
 * **The operation symbol is a dashed triangle whose apex is the hinge**, drawn on
   ``A-GLAZ-SASH``. Casement: apex on the hinge jamb, base on the opposite stile. Awning:
-  hinged at the head, so the apex is at the top. Hopper is the same figure inverted, and a
-  tilt-turn — which is both — gets both.
-* **Which jamb is the hinge is not modelled**, and a house is entitled to hang its casements
-  either way. The convention taken is *the jamb further from the middle of the host wall*,
-  because that is the one that makes a mirrored pair of units draw as a mirrored pair of
-  symbols, which is what a symmetric facade wants. Say so on the schedule if it matters.
+  hinged at the head, so the apex is at the top. A tilt-turn hangs on a jamb to turn and on
+  the sill to tilt, so it takes the casement figure and one with its apex at the bottom.
+* The hinge jamb is the resolved one (``ResolvedOpening.flip_hinge``), for a window's sash
+  and for a door's latch side.
 * A **double-hung** shows its meeting rail, a **slider** its mullion; neither takes a triangle,
   because neither swings.
 * A **door** gets a recessed panel line and a hardware mark at :data:`_HARDWARE_HEIGHT_M`, the
@@ -138,9 +136,8 @@ def _panel_for(opening: ResolvedOpening, wall: ResolvedWall, region: BaseGeometr
     if abs(u_b - u_a) < opening.width_m * _IN_PLANE_FRACTION:
         return None  # seen edge-on; this opening belongs to a different elevation
     sill = wall.base_ref_z_m + opening.sill_m
-    wall_mid_u = (view.u_of(start_x, start_y) + view.u_of(end_x, end_y)) / 2.0
     u0, u1 = min(u_a, u_b), max(u_a, u_b)
-    hinge_u = u0 if abs(u0 - wall_mid_u) > abs(u1 - wall_mid_u) else u1
+    hinge_u = u_a if opening.flip_hinge else u_b
     return _Panel(opening=opening, u0=u0, z0=sill, u1=u1, z1=sill + opening.height_m,
                   hinge_u=hinge_u, visible=region)
 
@@ -153,8 +150,10 @@ def _emit_window_glyph(b: SceneBuilder, panel: _Panel,
     operation = getattr(window_type, "operation", WindowOperation.FIXED)
     if operation in (WindowOperation.CASEMENT, WindowOperation.TILT_TURN):
         _emit_swing_triangle(b, panel, hinge="jamb")
-    if operation in (WindowOperation.AWNING, WindowOperation.TILT_TURN):
+    if operation == WindowOperation.AWNING:
         _emit_swing_triangle(b, panel, hinge="head")
+    if operation == WindowOperation.TILT_TURN:
+        _emit_swing_triangle(b, panel, hinge="sill")
     if operation == WindowOperation.DOUBLE_HUNG:
         _emit_line(b, panel, ((panel.u0, _mid(panel.z0, panel.z1)),
                               (panel.u1, _mid(panel.z0, panel.z1))), _SASH_LAYER)
@@ -169,9 +168,9 @@ def _emit_swing_triangle(b: SceneBuilder, panel: _Panel, hinge: str) -> None:
         far_u = panel.u1 if panel.hinge_u == panel.u0 else panel.u0
         points = ((far_u, panel.z0), (panel.hinge_u, _mid(panel.z0, panel.z1)),
                   (far_u, panel.z1))
-    else:  # hinged at the head — an awning opens out at the sill
-        points = ((panel.u0, panel.z0), (_mid(panel.u0, panel.u1), panel.z1),
-                  (panel.u1, panel.z0))
+    else:
+        apex_z, far_z = (panel.z1, panel.z0) if hinge == "head" else (panel.z0, panel.z1)
+        points = ((panel.u0, far_z), (_mid(panel.u0, panel.u1), apex_z), (panel.u1, far_z))
     _emit_line(b, panel, points, _SASH_LAYER, linetype="DASHED")
 
 

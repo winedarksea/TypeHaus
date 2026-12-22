@@ -73,16 +73,18 @@ export function CanvasOverlays(props: {
     setPending(null);
   };
 
+  // A popup outlives the edits made in it, so every read goes to the live opening.
+  const live = (popup: DoorPopup) =>
+    model.openings.find((o) => o.uid === popup.opening.uid) ?? popup.opening;
   const editPositionFor = (popup: DoorPopup, close: () => void) => () => {
-    setPending({ opening: popup.opening, field: "position",
-      initial: formatFtIn(openingStartFromCenter(
-        popup.opening.center_along_m, popup.opening.width_m,
-      )) });
+    const opening = live(popup);
+    setPending({ opening, field: "position",
+      initial: formatFtIn(openingStartFromCenter(opening.center_along_m, opening.width_m)) });
     close();
   };
   const editSillHeightFor = (popup: DoorPopup, close: () => void) => () => {
-    setPending({ opening: popup.opening, field: "sill_height",
-      initial: formatFtIn(popup.opening.sill_m) });
+    const opening = live(popup);
+    setPending({ opening, field: "sill_height", initial: formatFtIn(opening.sill_m) });
     close();
   };
 
@@ -98,7 +100,7 @@ export function CanvasOverlays(props: {
       )}
       {doorPopup && (
         <DoorSettingsPopover
-          opening={model.openings.find((o) => o.uid === doorPopup.opening.uid) ?? doorPopup.opening}
+          opening={live(doorPopup)}
           screen={doorPopup.screen}
           doorTypes={model.catalog?.door_types ?? []}
           materials={model.catalog?.materials ?? []}
@@ -111,7 +113,7 @@ export function CanvasOverlays(props: {
       )}
       {windowPopup && (
         <WindowSettingsPopover
-          opening={windowPopup.opening}
+          opening={live(windowPopup)}
           screen={windowPopup.screen}
           windowTypes={model.catalog?.window_types ?? []}
           applyOps={applyOps}

@@ -18,6 +18,7 @@ from typehaus.model.remap import (
     registered_ref_fields,
     remap_ops_for,
 )
+from typehaus.resolve.opening_hand import words_to_pin
 from typehaus.source.macros_common import (
     _PLACEABLE_KINDS,
     MacroError,
@@ -217,6 +218,8 @@ def heal_ops(view: PlanModel, storey: str, node_tag: str) -> MutationResult:
                     fields["host"] = survivor.tag
                     impacts.append(Impact(op.tag, "carried",
                                           f"opening {op.tag} re-hosted to {survivor.tag}"))
+                if rev:  # a side on the default would follow the fused axis: write it out
+                    fields.update(words_to_pin(view, op, axis))
                 ops.append(PatchOp("update", op.element_kind, op.tag, fields))
         for el in view.storey_elements(storey):
             att = getattr(getattr(el, "location", None), "attachment", None)

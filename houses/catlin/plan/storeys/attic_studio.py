@@ -345,13 +345,13 @@ OPENINGS = [
     # wants 30" x 22", a light and a receptacle (ED-A-POCKET-LT1, -RC1). `code.R807_1_attic_access`
     # is storey-level and met by ST-S2A, so the leaf size is buildability, not code.
     Door(uid="Y3R3YMXFVJ", tag="D-A-POCKET", host="W-A-STU-N", type_ref="DT-INT-ACCESS24",
-         position=from_node("N-A-PK-W", ft(6, 11.5)), header_spec="flat 2x4 nonbearing",
+         position=from_node("N-A-PK-W", ft(6, 11.5)), hinge="east", swing="north",
+         header_spec="flat 2x4 nonbearing",
          doorway=D_A_POCKET_VINYL_EDGE),
     # Into the bath off the studio. The SUNNERSTA kitchenette moved onto W-A-BATH-S at its
     # west end (plan/placeables.py) and blocks the door's old outward arc, so the door slides
     # east — the owner's own proposal — to make room. Hinge stays on the east jamb
-    # (`flip_hinge=False`, this door's original flag); the leaf still swings out into the
-    # studio (`flip_swing=True`, unchanged).
+    # and the leaf still swings out into the studio.
     #
     # ** IT WAS ALREADY A UI DRAG TO x 13'-10", 10" WEST OF THE RAKE LIMIT, AND THIS OVERWRITES
     # IT. ** That drag is the source of the standing `structural.door_framing_module` FAIL —
@@ -384,7 +384,7 @@ OPENINGS = [
     # Inside, the door now faces the pan's flat south side, 18 3/8" off the wall face; the
     # pan's own SW-facing entrance keeps its 38 1/2" (plan/fixture_types_wc.py).
     Door(uid="ENHDGC87MN", tag="D-A-STUBATH", host="W-A-BATH-S", type_ref="DT-INT-SWING24-PRIV",
-         position=from_node("N-A-WW-S", ft(5, 8)), flip_hinge=False, flip_swing=True,
+         position=from_node("N-A-WW-S", ft(5, 8)), hinge="east", swing="south",
          header_spec="flat 2x4 nonbearing"),
 ]
 

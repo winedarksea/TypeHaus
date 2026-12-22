@@ -909,7 +909,7 @@ OPENINGS = [
     # leaves instead of full glazing.
     # Derived RO since 2026-10-29, kept visually centred on W-B-CE (module suppressed).
     Door(uid="CBD202AAAA", tag="D-B-PLAY", host="W-B-CE", type_ref="DT-INT-DOUBLE60",
-         position=from_node("N-B-C", ft(6, 2)), doorway=D_B_PLAY_MAT_ZBAR),
+         position=from_node("N-B-C", ft(6, 2)), swing="north", doorway=D_B_PLAY_MAT_ZBAR),
     # **The two doors formed through 12" interior pours are gone (2026-09-05.)** This one
     # was a blockout in W-B-CS2 and D-B-NE was one in W-B-CN; between them they were the
     # house's only `openings.count[host_structure=concrete]`. The dollars were modest — a
@@ -938,19 +938,18 @@ OPENINGS = [
     # front of D-B-SHOP (owner accepts). The king stands 1/4" west of DU-B-ERV-R-BATH,
     # which crosses over the head: 6" above the flat header, 11/16" under the top plates.
     Door(uid="CBD207AAAA", tag="D-B-BATH", host="W-B-BT-N", type_ref="DT-INT-SWING32-PRIV",
-         position=from_node("N-B-HALL-S", inch(7.25)), flip_hinge=True,
+         position=from_node("N-B-HALL-S", inch(7.25)), hinge="west", swing="north",
          header_spec="flat 2x4 nonbearing", doorway=D_B_BATH_VINYL_REDUCER),
     # ESS closet door: a cheap 24x80 steel leaf with a small tempered vision lite in a KD
     # frame, on spring hinges (DT-INT-STEEL24-LITE; owner 2026-10-30, not a rated door). It
     # swings into the closet. 18 7/8" off N-B-ESS-SW lands it on the wood stud module
     # (`structural.door_framing_module`) and keeps it clear of EQ-B-ESS-BATT and the post.
     Door(uid="CBD208AAAA", tag="D-B-ESS", host="W-B-ESS-W", type_ref="DT-INT-STEEL24-LITE",
-         position=from_node("N-B-ESS-SW", inch(18.875))),
+         position=from_node("N-B-ESS-SW", inch(18.875)), hinge="south", swing="east"),
     # ** The under-stair storage's door, new 2026-09-05 — the thing that makes the floor
     # under the arriving flight reachable without walking the well. ** In W-B-STR3, opening
-    # WEST into RM-B-WORKSHOP: W-B-STR3 runs north-to-south, so its default left-hand normal
-    # is east — into the space under a rake, where no leaf can open. `flip_swing` sends it
-    # into the workshop instead. It is the only way into the storage, and the
+    # WEST into RM-B-WORKSHOP: east is the space under a rake, where no leaf can open. It is
+    # the only way into the storage, and the
     # full-height way in to PA-B-MAIN-SHUTOFF.
     #
     # 32" leaf on the 6'-0" head (a 6'-8" head would be six inches inside the stringer); no
@@ -960,31 +959,30 @@ OPENINGS = [
     # RO cuts two studs. Opens the full 90 since EQ-B-ERV moved south to the sink (2026-11-21):
     # the case clears the sweep by 4 3/8", and the ERV lines run above the head.
     Door(uid="B43P8B5Y0T", tag="D-B-CLOSET", host="W-B-STR3", type_ref="DT-INT-CLOSET32",
-         position=from_node("N-B-BA-NW", inch(6.75)), flip_swing=True, flip_hinge=True),
+         position=from_node("N-B-BA-NW", inch(6.75)), hinge="north", swing="west"),
     # ** O-B-HALL IS GONE AND D-B-SHOP REPLACES IT (2026-09-07). ** The cased opening was
     # 2'-10" through W-B-CW2B and was justified by the workshop being the through-route
     # from the stair to the gym — "a door across a circulation spine buys nothing". The
     # hall reaching the sauna wall retires that argument: the workshop is a room at the end
     # of a branch now, not a corridor, so it gets a 36" leaf it can shut.
     #
-    # Swing derivation (resolve/pipeline.py): W-B-HALL-W runs north->south, whose left-hand
-    # normal is EAST, so `flip_swing` sends the leaf WEST into the workshop — where it
-    # belongs, since a leaf opening east would stand in a 3'-4" hall. The hinge defaults to
-    # the start-node (north) jamb, clear of the benches on the workshop's west wall.
+    # It swings WEST into the workshop, since a leaf opening east would stand in a 3'-4" hall.
+    # Hinged on the south jamb, as it has always resolved.
     #
     # The 7" offset puts the RO's centre on D-B-GYM's (y=15'-1", 2026-11-25), so the
     # equipment route is straight through.
     # Derived RO since 2026-10-29: stays on D-B-GYM's centre (module suppressed) and
     # ED-B-WORKSHOP-SW moved north to clear it.
     Door(uid="GEVMH8HHZ9", tag="D-B-SHOP", host="W-B-HALL-W", type_ref="DT-INT-STEEL36-KEYED",
-         position=from_node("N-B-HALL-S", inch(7)), flip_swing=True),
+         position=from_node("N-B-HALL-S", inch(7)), hinge="south", swing="west"),
     # The sauna is entered FROM THE GYM since the rotation — the short route to D-B-SUNKEN
     # and the sunken garden, which is what the brief asks the room for. Same uid, same 24"
     # leaf, rehosted from W-B-SA-W onto W-B-CS. RO ~y 4'-2"..6'-4" since 2026-11-25 (the
     # shower left the NE corner): north of the heater, clear of D-B-SUNKEN's inswing arc.
     # Swings out into the gym on the default.
     Door(uid="CBD205AAAA", tag="D-B-SAUNA", host="W-B-CS", type_ref="DT-INT-SAUNA24",
-         position=from_node("N-B-SA-NE", inch(19.375)), flip_hinge=True, doorway=D_B_SAUNA_MAT_REDUCER,
+         position=from_node("N-B-SA-NE", inch(19.375)), hinge="north", swing="east",
+         doorway=D_B_SAUNA_MAT_REDUCER,
          header_spec='5.25x7 LVL', header_jacks=2,
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.16, VERSA-LAM 1.7 2650 Floor Load Tables (100% Load Duration)",
@@ -1000,7 +998,7 @@ OPENINGS = [
     # **It swings IN, and that is a code requirement, not a preference.** The curb makes
     # this door a 7 1/4" step down to the court, which is R311.3.2's one-riser allowance
     # for a door that is not the required egress door — and that allowance is conditioned
-    # on the door NOT swinging over its landing. `flip_swing=True` used to sweep it south
+    # on the door NOT swinging over its landing. A south swing used to sweep it
     # into the court, over the very landing being measured, which voids the relief and
     # drops the limit to 1 1/2". Swinging north into the gym is what makes the 7 1/4"
     # legal. `code.R311_3_exterior_landing` now tests `swing_clearance` and will say so.
@@ -1011,7 +1009,7 @@ OPENINGS = [
     # (params/main_deck.py) carries the band over the opening; this wall runs its jacks to
     # the plates and takes a flat nailer at the head for the liner.
     Door(uid="CBD206AAAA", tag="D-B-SUNKEN", host="W-B-S3-FR", type_ref="DT-EXT-FRENCH60-CATALOG",
-         position=from_node("N-B-S2F", inch(8.34375)), sill_height=inch(-1.75),
+         position=from_node("N-B-S2F", inch(8.34375)), swing="north", sill_height=inch(-1.75),
          header_in_band="FS-M-EAST"),
     RoughOpening(uid="CBPSEAT0001", tag="AO-B-SUNKEN-SEAT", host="W-B-S3",
                  position=from_node("N-B-S2", inch(8.34375)),

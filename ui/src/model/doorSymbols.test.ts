@@ -253,6 +253,10 @@ export function runWindowSymbolTests() {
     throw new Error("Flipping the operating side must swing the casement tick across the wall");
   }
 
+  if (JSON.stringify(glyph("tilt_turn")) !== JSON.stringify(glyph("casement"))) {
+    throw new Error("A tilt-turn hangs on a jamb and must draw the casement's tick");
+  }
+
   const [awning] = glyph("awning");
   const [left, apex, right] = awning.points;
   if (Math.abs(left[0] - (CENTER[0] - widthPx / 2)) > TOLERANCE

@@ -26,6 +26,7 @@ def openings_summary(inputs: SummaryInputs) -> list[SummaryTable]:
 
 def exterior_schedule(inputs: SummaryInputs) -> SummaryTable:
     from typehaus.emit.draw.schedules.openings import door_hand, energy_columns, jamb_text
+    from typehaus.emit.draw.schedules.window_schedule import hinge_text
     from typehaus.resolve.model_window_seat import window_frame_dimensions
 
     model = inputs.model
@@ -47,7 +48,8 @@ def exterior_schedule(inputs: SummaryInputs) -> SummaryTable:
             frame = window_frame_dimensions(opening)
             unit = frame[:2] if frame is not None else None
             depth = getattr(spec, "frame_depth", None)
-            hand, jamb = "—", (f"frame {_fraction_in(depth.inches)}" if depth else "—")
+            hand = hinge_text(model, opening)
+            jamb = f"frame {_fraction_in(depth.inches)}" if depth else "—"
         product = library.product(spec.product_ref or "")
         rows.append((
             marks.get(opening.tag, "—"), opening.tag, _storey(model, opening),
@@ -61,7 +63,8 @@ def exterior_schedule(inputs: SummaryInputs) -> SummaryTable:
     return SummaryTable(
         "windows-exterior-doors", "Windows and exterior doors", _EXTERIOR, tuple(rows),
         ("Hand per ANSI/DHI A115.1G from the secure (outside) side: LH/RH swing away, LHR/RHR "
-         "toward; casement handing is not modelled.",
+         "toward. A window's hand is its hinge jamb; (default) means the plan states none, so "
+         "confirm it before ordering.",
          "Safety glazing is where R308.4 requires tempered or laminated glass by location; "
          "Tempered ordered is what the type specifies.",
          "Wall is finish face to finish face; Jamb is the door jamb as hung, or the "

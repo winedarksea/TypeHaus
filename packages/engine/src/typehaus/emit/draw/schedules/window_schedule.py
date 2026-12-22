@@ -1,7 +1,7 @@
 """A-602 — the window schedule, then the rough openings that take no unit.
 
 A window row says which supplier and frame it is ordered as (``WindowType.product_ref``,
-``frame_depth``) and which jamb an operable sash hinges on (``Window.hinge``). A rough
+``frame_depth``) and which jamb a sash hinges on (``ResolvedOpening.hand``). A rough
 opening (a doorless passage, a service penetration, a niche) has no unit, so it gets its
 own short table rather than a row of ``—`` in the window columns.
 """
@@ -9,7 +9,6 @@ own short table rather than a row of ``—`` in the window columns.
 from __future__ import annotations
 
 from typehaus.emit.draw.schedules.paged_tables import PagedTable
-from typehaus.model.enums import WindowOperation
 from typehaus.resolve import compass
 from typehaus.resolve.model_window_seat import window_frame_dimensions
 
@@ -50,7 +49,7 @@ def _window_row(model, opening, spec, marks, sill_m) -> tuple[str, ...]:
             size_pair(opening.width_m, opening.height_m, 16),
             _frame_size_text(window_frame_dimensions(opening)),
             _depth_text(opening, depth),
-            _hinge_text(model, opening, spec), _fi(sill_m),
+            hinge_text(model, opening), _fi(sill_m),
             _window_clear_text(opening, spec), u_text, shgc, vt, tempered)
 
 
@@ -75,16 +74,16 @@ def _rough_row(model, opening, sill_m) -> tuple[str, ...]:
             ", ".join(opening.penetration_for) or "—")
 
 
-def _hinge_text(model, opening, spec) -> str:
-    """The hinge jamb as a true-compass side (``W jamb``), from ``Window.hinge``."""
-    element = model.plan.by_tag(opening.tag)
-    side = getattr(element, "hinge", None)
+def hinge_text(model, opening) -> str:
+    """The hinge jamb as a true-compass side: ``S jamb``, ``S jamb (default)`` where the plan
+    states none, ``—`` where nothing hinges."""
     wall = model.wall(opening.host_wall)
-    if side is None or wall is None or getattr(spec, "operation", None) == WindowOperation.FIXED:
+    if opening.hand.hinge is None or wall is None:
         return "—"
     (sx, sy), (ex, ey) = wall.axis[0], wall.axis[1]
-    dx, dy = (sx - ex, sy - ey) if side == "start" else (ex - sx, ey - sy)
-    return f"{compass.facade_name((dx, dy), model.plan.project.site)} jamb"
+    dx, dy = (sx - ex, sy - ey) if opening.flip_hinge else (ex - sx, ey - sy)
+    side = compass.facade_name((dx, dy), model.plan.project.site)
+    return f"{side} jamb" + ("" if opening.hand.hinge_stated else " (default)")
 
 
 def _window_clear_text(opening, spec) -> str:

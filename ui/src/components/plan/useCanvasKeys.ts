@@ -1,9 +1,10 @@
 // Canvas2D's keyboard, lifted out of the component: Esc cancels the in-flight gesture, a digit
-// or Enter mid-wall opens the exact-length keypad, Delete and ⌘D act on the selection. The
+// or Enter mid-wall opens the exact-length keypad, Delete and ⌘D act on the selection, F flips an opening's hinge. The
 // writes are Edit-mode only (state/editMode.ts); leaving Edit cancels every edit draft once.
 import { useEffect, useRef, type MutableRefObject } from "react";
 import { formatFtIn } from "../../model/geometry";
 import type { Vec2 } from "../../model/types";
+import { flipSelectedHinge } from "../../state/flipHinge";
 import { useStore } from "../../state/store";
 import { canEditNow, useCanEdit } from "../../hooks/useCanEdit";
 import type { LengthEntry, WallDraft } from "./canvasTypes";
@@ -59,6 +60,9 @@ export function useCanvasKeys({ draftRef, rubberRef, lengthEntryOpen, setLengthE
           && (selection.kind === "opening" || selection.kind === "canvas_object")) {
         e.preventDefault();
         void duplicateSelection();
+      } else if (e.key.toLowerCase() === "f" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey
+          && selection.kind === "opening") {
+        void flipSelectedHinge();
       }
     };
     window.addEventListener("keydown", onKey);

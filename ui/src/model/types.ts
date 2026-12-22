@@ -424,6 +424,20 @@ export interface DoorPlanDimensions {
   leaf_normal_m: number;
 }
 
+/** A side of a wall or an opening in the plan (project-north) frame. */
+export type PlanSide = "north" | "south" | "east" | "west";
+
+/** The sides in use (resolve/opening_hand.py). Null where the operation has no such side;
+ * `*_opposite` is the word that flips it, `*_stated` false for a default in use. */
+export interface OpeningHand {
+  hinge: PlanSide | null;
+  hinge_opposite: PlanSide | null;
+  hinge_stated: boolean;
+  swing: PlanSide | null;
+  swing_opposite: PlanSide | null;
+  swing_stated: boolean;
+}
+
 export interface Opening {
   door_plan_dimensions?: DoorPlanDimensions | null;
   opening_parts?: OpeningPart[] | null;
@@ -461,8 +475,10 @@ export interface Opening {
   swing_clearance?: Vec2[];
   maximum_opening_degrees?: number;
   framing_bumper?: Vec2[];
+  /** Resolved signs along the host axis, which place the plan symbol. */
   flip_hinge: boolean;
   flip_swing: boolean;
+  hand?: OpeningHand;
 }
 
 export interface WindowStool {

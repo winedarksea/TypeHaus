@@ -84,7 +84,7 @@ WALLS = [
 # (-1'-9"), 7 5/8" under the wall base.
 OPENINGS = [
     Door(uid="72A4YE1XTD", tag="D-G1", host="W-1G-S", type_ref="DT-EXT-OVERHEAD108",
-         position=from_node("N-G1", inch(34)), sill_height=inch(-7.625),
+         position=from_node("N-G1", inch(34)), swing="north", sill_height=inch(-7.625),
          header_spec='2-ply 11-7/8" LVL',
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.7, 3-1/2\" VERSA-LAM 1.7 2650 Header Sizing Tables",
@@ -92,7 +92,7 @@ OPENINGS = [
              member='2-ply 11-7/8" LVL', span=ft(9, 6), capacity_plf=1100.0, min_bearing_in=3.0,
              condition="the row carries (36'/2 + 2' overhang) x 55 psf = 1,100 plf, uniform; plies nailed 2 rows 16d @ 12\" (p.22); dry use; notes/garage_reads.md section 3")),
     Door(uid="GHAYEJVSHC", tag="D-G2", host="W-1G-S", type_ref="DT-EXT-OVERHEAD108",
-         position=from_node("N-G1", inch(161.5)), sill_height=inch(-7.625),
+         position=from_node("N-G1", inch(161.5)), swing="north", sill_height=inch(-7.625),
          header_spec='2-ply 11-7/8" LVL',
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.7, 3-1/2\" VERSA-LAM 1.7 2650 Header Sizing Tables",

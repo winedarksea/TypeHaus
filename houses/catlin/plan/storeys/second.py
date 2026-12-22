@@ -524,16 +524,18 @@ OPENINGS = [
     # (`structural.door_framing_module`, suppressed in preferences.toml) is accepted.
     # Derived RO since 2026-10-29, cased 2 1/4" both faces (plan/millwork.py).
     Door(uid="CSD201AAAA", tag="D-S-BED1", host="W-S-BW1", type_ref="DT-INT-SWING30-PRIV",
-         position=from_node("N-S-B1", ft(5, 7.5)), flip_swing=True, doorway=BEDROOM_ZBAR),       # y 15'-10 1/2"
+         position=from_node("N-S-B1", ft(5, 7.5)), hinge="north", swing="east",
+         doorway=BEDROOM_ZBAR),       # y 15'-10 1/2"
     # BED2's wardrobe is on the west wall, freeing the source gap. The door centre was 24'-4",
     # 3" from the surveyed 24'-1"; the PAX shift above takes it to 24'-6 1/2". Both hinges
     # stay on the north jamb; the latch jamb is now the PAX, so both switches are on the
     # north wall (plan/electrical.py).
     # Asserted in test_openings_land_on_the_source_gaps.
     Door(uid="CSD202AAAA", tag="D-S-BED2", host="W-S-BW2", type_ref="DT-INT-SWING30-PRIV",
-         position=from_node("N-S-B2", ft(5, 7.5)), flip_swing=True, flip_hinge=False, doorway=BEDROOM_ZBAR),  # y 24'-6 1/2"
+         position=from_node("N-S-B2", ft(5, 7.5)), hinge="north", swing="east",
+         doorway=BEDROOM_ZBAR),  # y 24'-6 1/2"
     Door(uid="CSD203AAAA", tag="D-S-BED3", host="W-S-BW3", type_ref="DT-INT-SWING30-PRIV-STOCK",
-         position=from_node("N-S-B3", ft(0, 8)), flip_swing=True, flip_hinge=True, doorway=BEDROOM_ZBAR),  # y 28'-11"
+         position=from_node("N-S-B3", ft(0, 8)), hinge="south", swing="east", doorway=BEDROOM_ZBAR),  # y 28'-11"
     # Just an opening, framed the same as a 30" door: no leaf needed for this passthrough.
     RoughOpening(uid="CSD204AAAA", tag="D-S-STUDY2", host="W-S-SS1",
                  position=from_node("N-S-C1", ft(1, 0.625)), width=ft(2, 6),
@@ -545,7 +547,8 @@ OPENINGS = [
     # Owner, 2026-10-02: southernmost feasible 16" module station, centre y=2'-8".
     # RO y=17"..47" leaves the south junction and king/jack pack clear; centre 16" would not.
     Door(uid="CSD212AAAA", tag="D-S-PLANT", host="W-S-C1", type_ref="DT-INT-STEEL30-SEALED",
-         position=from_node("N-S-S1", ft(1, 5)), flip_swing=True, doorway=D_S_PLANT_REDUCER,
+         position=from_node("N-S-S1", ft(1, 5)), hinge="north", swing="east",
+         doorway=D_S_PLANT_REDUCER,
          header_spec='2-ply 9.5" LVL',
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.5, 3-1/2\" VERSA-LAM 1.7 2650 Header Look Up Tables",
@@ -557,7 +560,7 @@ OPENINGS = [
     # Derived RO since 2026-10-29, centred between W-S-CLN and W-S-SBS on the suite's little
     # hall (owner), which leaves both cherry casing legs ~2 7/16".
     Door(uid="CSD206AAAA", tag="D-S-SUITE", host="W-S-C2B", type_ref="DT-INT-SWING32-PRIV-SOLID-SEALED",
-         position=from_node("N-S-C2", inch(3.875)),                    # y 14'-2"
+         position=from_node("N-S-C2", inch(3.875)), hinge="north", swing="west",                    # y 14'-2"
          header_spec='2-ply 9.5" LVL',
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.5, 3-1/2\" VERSA-LAM 1.7 2650 Header Look Up Tables",
@@ -571,7 +574,7 @@ OPENINGS = [
     # West block
     # Bifold closet door, DT-INT-BIFOLD56 (4'-8"), replacing the former bare RoughOpening.
     Door(uid="CSD213AAAA", tag="O-S-CLOSET", host="W-S-CLN", type_ref="DT-INT-BIFOLD56",
-         position=from_node("N-S-D2", ft(1, 8))),                       # x 13'-9"
+         position=from_node("N-S-D2", ft(1, 8)), swing="north"),                       # x 13'-9"
     # The source's gap starts hard against the corner at x=9'-10 11/16"; ours started 3"
     # further east so the leaf's king stud clears W-S-DC2's corner pack instead of
     # pinwheeling through it (test_wall_corner_and_opening_framing).
@@ -582,7 +585,8 @@ OPENINGS = [
     # wanted this door's centre on 3.5" + n*16", and 9"-edge/24"-centre missed it, cutting an
     # extra stud. 17" edge / 32" centre is the nearest legal station.
     Door(uid="CSD214AAAA", tag="D-S-SUITEBATH", host="W-S-SBS", type_ref="DT-INT-SWING30-PRIV",
-         position=from_node("N-S-D3", inch(17)), flip_hinge=True, doorway=TILE_EDGE_FLUSH),                     # x 12'-1"
+         position=from_node("N-S-D3", inch(17)), hinge="west", swing="north",
+         doorway=TILE_EDGE_FLUSH),                     # x 12'-1"
     # 4 5/8" off N-S-V1, not the authored 3": W-S-SN1/SN2 became the 8" staggered sound
     # wall on 2026-08-21, so the node square this wall starts past grew from 2 3/8" to 4",
     # and at 3" the void's first inch was cut inside the corner (the IFC self-diff read the
@@ -599,11 +603,12 @@ OPENINGS = [
     # the east wall instead of dividing the entry. The 36" vanity begins 8.5" beyond
     # the 90-degree leaf tip. Keep a stop to protect the adjacent switch and cabinet.
     Door(uid="CSD208AAAA", tag="D-S-BATH1", host="W-S-BD-N1B", type_ref="DT-INT-SWING30-PRIV-SOLID",
-         position=from_node("N-S-V2", inch(11.5)), flip_hinge=False, doorway=TILE_EDGE_FLUSH),  # x 8'-1"
+         position=from_node("N-S-V2", inch(11.5)), hinge="east", swing="north",
+         doorway=TILE_EDGE_FLUSH),  # x 8'-1"
     # Derived RO since 2026-10-29 (owner): a flat 2x4 head; the door slid 2 1/4" west,
     # then clear of ED-S-NCLOSET-SW (inside the closet on W-S-BW4 since 2026-11-21).
     Door(uid="CSD217AAAA", tag="D-S-NCLOSET", host="W-S-CLN-S", type_ref="DT-INT-SWING30",
-         position=from_node("N-S-C3D", inch(6.25)), flip_swing=True, flip_hinge=True,
+         position=from_node("N-S-C3D", inch(6.25)), hinge="west", swing="south",
          header_spec="flat 2x4 nonbearing"),                     # x 19'-10 3/8"
     # O-S-STAIRTOP, the 6'-0" cased stair head, went with its host wall W-S-BD-N2.
     # Balcony door. The source draws ONE opening (x 18'-8"..23'-11", 5'-3", with two
@@ -619,7 +624,7 @@ OPENINGS = [
     # cannot be a fixed, gasketed, thermally broken unit. WIN-S-PLANT4 takes its station.
     # The study still reaches the balcony through D-S-BALCONY, which is what the source drew.
     Door(uid="CSD211AAAA", tag="D-S-BALCONY", host="W-S-S2", type_ref="DT-EXT-FRENCH60-CATALOG",
-         position=from_node("N-S-S1", inch(8.34375)),  # the product swings IN
+         position=from_node("N-S-S1", inch(8.34375)), swing="north",  # the product swings IN
          header_spec="2-2x8"),  # as D-M-PORCH (decision #116)
     # Windows — east wall, on the source's four 2'-8" openings (we build 27", the bearing cap).
     # WIN-S-STUDY3 moved off its source position (y 3'-10") to y=5'-4" for an
@@ -640,7 +645,7 @@ OPENINGS = [
     # 2026-11-16: WIN-S-BED3 rejoined the row at 32'-0" as STUDY3's mirror (27x48, 3'-0"
     # sill); BED3 had left it for a 14x24 at 34'-0" on 2026-08-27.
     Window(uid="CSX314AAAA", tag="WIN-S-STUDY3", host="W-S-E1", type_ref="WT-2748-TT-T",
-           position=from_node("N-S-SE", ft(2, 10.25)), sill_height=ft(3)),    # y 4'-0", 16" south of FO-A-STAIR's trimmer pack (2026-11-08)
+           position=from_node("N-S-SE", ft(2, 10.25)), hinge="south", sill_height=ft(3)),    # y 4'-0", 16" south of FO-A-STAIR's trimmer pack (2026-11-08)
     # BED1/BED2 ARE BACK ON THE 27" BEARING CAP, AND THE 2026-08-01 NOTE THAT
     # PUT THEM ON 30" WAS WRONG ABOUT WHY IT HAD TO. That note read: "a 27x36 falls a third
     # short [of R303.1] ... 27" cannot reach it at any height that fits under the 9'-0"
@@ -693,9 +698,9 @@ OPENINGS = [
     # centreline are unchanged (same 27" bearing RO), so nothing on the facade or in the
     # framing moved.
     Window(uid="CSX301AAAA", tag="WIN-S-BED1", host="W-S-E2", type_ref="WT-2748",
-           position=from_node("N-S-E1", ft(3, 2.25)), sill_height=ft(3)),   # y 13'-4"
+           position=from_node("N-S-E1", ft(3, 2.25)), hinge="south", sill_height=ft(3)),   # y 13'-4"
     Window(uid="CSX302AAAA", tag="WIN-S-BED2", host="W-S-E3", type_ref="WT-2748",
-           position=from_node("N-S-E2", ft(3, 10.25)), sill_height=ft(3)),  # y 22'-8"
+           position=from_node("N-S-E2", ft(3, 10.25)), hinge="north", sill_height=ft(3)),  # y 22'-8"
     # ** BED3 BACK IN THE ROW (2026-11-16), STUDY3's MIRROR. ** A WT-2748 at y=32'-0" (RO
     # 370 1/4"..397 3/4", a stud line) on the row's 3'-0" sill and 7'-0" head, so the row is
     # an exact mirror on an even 9'-4" beat: 4'-0"/13'-4"/22'-8"/32'-0". It replaced the
@@ -703,7 +708,7 @@ OPENINGS = [
     # WIN-S-HALL-N, ~18 sf of glass against ~10.3 sf required. The 40" headboard sits ~5"
     # over the sill (accepted). History: DESIGN-LOG.md, "East facade rebalance 2026-11-16".
     Window(uid="CSX303AAAA", tag="WIN-S-BED3", host="W-S-E4", type_ref="WT-2748",
-           position=from_node("N-S-E3", inch(50.25)), sill_height=ft(3)),   # y 32'-0"
+           position=from_node("N-S-E3", inch(50.25)), hinge="north", sill_height=ft(3)),   # y 32'-0"
     # West suite (bearing wall). SUITE1 moved 13'-0" -> 10'-8" for the third exact
     # main/second west column. Its header crosses W-S-W3's top ladder-backing rung, so the
     # solver omits that nonstructural rung while preserving the header and every other rung.
@@ -711,9 +716,9 @@ OPENINGS = [
     # Sill 2'-3 1/2" puts its course on the 24" girt line (NEW-OPENING RULE); the centre is
     # 1/2" over the 14" units' 4'-6" line, and the stool lands at desk height.
     Window(uid="CSX304AAAA", tag="WIN-S-SUITE1", host="W-S-W3", type_ref="WT-2754",
-           position=from_node("N-S-W2", ft(10, 6.25)), sill_height=ft(2, 3.5)),  # y 10'-8"
+           position=from_node("N-S-W2", ft(10, 6.25)), hinge="north", sill_height=ft(2, 3.5)),  # y 10'-8"
     Window(uid="CSX305AAAA", tag="WIN-S-SUITE2", host="W-S-W3", type_ref="WT-2754",
-           position=from_node("N-S-W2", ft(1, 2.25)), sill_height=ft(2, 3.5)),     # y 20'-0"
+           position=from_node("N-S-W2", ft(1, 2.25)), hinge="south", sill_height=ft(2, 3.5)),     # y 20'-0"
     # Plant room — south glazing: centres 4'-0" and 9'-4" are stud lines on W-S-S1's grid,
     # stacking exactly over WIN-M-BED-S1/2. Sill 2'-8" = the shared 6'-8" head line.
     # Narrowed 42" -> 30" and moved 8" east off the old bay centres (WT-3048, 2026-08-01,
@@ -767,9 +772,9 @@ OPENINGS = [
     # facade grid and stack over WIN-M-LIV-S2/S1. Their 2'-8" sills hold the 6'-8" head line.
     # The west unit is tempered for its proximity to D-S-BALCONY.
     Window(uid="CSX309AAAA", tag="WIN-S-STUDY1", host="W-S-S2", type_ref="WT-3048-TT-T",
-           position=from_node("N-S-S1", ft(7, 5)), sill_height=ft(2, 8)),     # x 26'-8"
+           position=from_node("N-S-S1", ft(7, 5)), hinge="west", sill_height=ft(2, 8)),     # x 26'-8"
     Window(uid="CSX310AAAA", tag="WIN-S-STUDY2", host="W-S-S2", type_ref="WT-3048-TT-T",
-           position=from_node("N-S-S1", ft(12, 9)), sill_height=ft(2, 8)),    # x 32'-0"
+           position=from_node("N-S-S1", ft(12, 9)), hinge="east", sill_height=ft(2, 8)),    # x 32'-0"
     # Baths + north. WIN-S-BATH-W has no source counterpart, kept for hall-bath daylight.
     # Re-hosted off W-S-N3: W-S-N3B is now the chase's own wall, not the
     # bathroom's. Nudged to 8" off N-S-CH2: at 1' the RO straddled the module
@@ -844,7 +849,7 @@ OPENINGS = [
     # under a window, the way the study table sits under WIN-S-STUDY1, and nothing in the
     # engine grades it either way.
     Window(uid="CSX313AAAA", tag="WIN-S-HALL-N", host="W-S-N1", type_ref="WT-2748",
-           position=from_node("N-S-NE", ft(10, 10.25)), sill_height=ft(3, 4)),  # ctr x 24'-0"
+           position=from_node("N-S-NE", ft(10, 10.25)), hinge="east", sill_height=ft(3, 4)),  # ctr x 24'-0"
     # Stairwell daylight (2026-07-30 facade pass): the north facade was blank from the
     # entry column to x=21'-11". W-S-N2 runs 18'-0" -> 10'-0", so the offset is measured
     # east-to-west and 4'-10 1/2" off N-S-N1 is a near jamb at 13'-1 1/2", a CENTRE at

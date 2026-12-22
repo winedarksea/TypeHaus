@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useStore } from "../../state/store";
 import { useCanEdit } from "../../hooks/useCanEdit";
 import { canEnterEdit } from "../../state/editMode";
+import { flippableOpening, flipSelectedHinge } from "../../state/flipHinge";
 import {
   ALL_VISIBILITY_KEYS, groupState, TRADE_GROUPS, visibilityKeyLabel, visibilityKeysOf,
 } from "../../model/tradeVisibility";
@@ -27,6 +28,7 @@ export function usePaletteCommands(): PaletteCommand[] {
   const engineReady = useStore((st) => st.engineReady);
   const hasModel = useStore((st) => !!st.model);
   const visibleTrades = useStore((st) => st.visibleTrades);
+  const canFlipHinge = useStore((st) => flippableOpening(st) !== null);
 
   return useMemo<PaletteCommand[]>(() => {
     const noEdit = !canEdit;
@@ -35,6 +37,8 @@ export function usePaletteCommands(): PaletteCommand[] {
         group: "Edit", shortcut: "E", disabled: !editing && !editAvailable, run: () => s.setEditing(!editing) },
       { id: "undo", title: "Undo", group: "Edit", shortcut: "⌘Z", disabled: noEdit, run: () => void s.undo() },
       { id: "redo", title: "Redo", group: "Edit", shortcut: "⇧⌘Z", disabled: noEdit, run: () => void s.redo() },
+      { id: "flip-hinge", title: "Flip hinge of the selected door or window", group: "Edit", shortcut: "F",
+        disabled: noEdit || !canFlipHinge, run: () => void flipSelectedHinge() },
       { id: "tool-measure", title: "Measure (two-point tape)", group: "Tools", disabled: !hasModel, run: toggleMeasureTool },
       { id: "tool-select", title: "Tool: Select", group: "Tools", run: () => s.setTool("select") },
       { id: "tool-wall", title: "Tool: Draw Wall", group: "Tools", disabled: noEdit, run: () => s.setTool("wall") },
@@ -101,5 +105,5 @@ export function usePaletteCommands(): PaletteCommand[] {
     }
     return list;
     // `s` is read for its actions, which are stable; the flags below are what the list reads.
-  }, [canEdit, editing, editAvailable, engineReady, hasModel, visibleTrades]);
+  }, [canEdit, editing, editAvailable, engineReady, hasModel, visibleTrades, canFlipHinge]);
 }

@@ -1091,7 +1091,7 @@ OPENINGS = [
     Door(uid="CMD201AAAA", tag="D-M-ENTRY", host="W-M-N3", type_ref="DT-EXT-SWING36",
          egress=True,
          # Its sill, pan and landing joint: plan/french_door_installations.py.
-         position=from_node("N-M-N2", ft(0, 6)),
+         position=from_node("N-M-N2", ft(0, 6)), hinge="west", swing="south",
          # NONBEARING host: a 2-2x6 on edge (head cripples back the sheathing), not the
          # flat nailer, like D-M-PORCH.
          header_spec="2-2x6"),
@@ -1101,7 +1101,7 @@ OPENINGS = [
     # Its sill, pan and joint cover: plan/french_door_installations.py. Swings IN, as the
     # ZAI product does (2026-12-21; it was drawn outswing).
     Door(uid="CMD202AAAA", tag="D-M-PORCH", host="W-M-S2", type_ref="DT-EXT-FRENCH60",
-         position=from_node("N-M-S1", inch(8.34375)),
+         position=from_node("N-M-S1", inch(8.34375)), swing="north",
          # 63" glazed pair: a 2-2x8 on edge, not the derived flat nailer (owner, #116).
          header_spec="2-2x8"),
     # Interior
@@ -1111,28 +1111,27 @@ OPENINGS = [
     # D-M-ENTRY above it, off the bearing stair wall's jack studs. Renamed with the room.
     # Derived RO since 2026-10-29: PR-B-HW-SBATH's riser moved west into W-M-STOS for it.
     Door(uid="CMD204AAAA", tag="D-M-MUD", host="W-M-STOS2", type_ref="DT-INT-SWING32",
-         position=from_node("N-M-STRJ", inch(8)), flip_hinge=True),
+         position=from_node("N-M-STRJ", inch(8)), hinge="west", swing="north"),
     # South-wall basin: INT32 outswing moved north for sink clearance; its derived RO
     # (2026-10-29) leaves no room for full casing, so the powder-room face takes a 1 1/2"
     # casing (plan/millwork.py) and the living-room north leg scribes to 2.55".
     Door(uid="CMD205AAAA", tag="D-M-BATH1", host="W-M-BAE", type_ref="DT-INT-SWING32-PRIV-SOLID",
-         position=from_node("N-M-BA1", inch(4))),
+         position=from_node("N-M-BA1", inch(4)), hinge="south", swing="east"),
     # RM-M-MECH's hinged utility door, not the mudroom closets' bypass style.
     # Shift 8" east to 2'-9", keeping both jamb packs inside the existing walls.
-    # Both flips preserve the west hinge and south swing after reversing the host axis.
     Door(uid="CMD211AAAA", tag="D-M-MECH", host="W-M-MECH-S", type_ref="DT-INT-SWING30",
-         position=from_node("N-M-MECH1", ft(2, 9)), flip_hinge=True, flip_swing=True),
+         position=from_node("N-M-MECH1", ft(2, 9)), hinge="west", swing="south"),
     # Shift the bypass opening 8" east; its 49" RO (Johnson 138F, 2W - 1in) clears the east
-    # corner pack. flip_swing puts the front lane and the cup pulls on the mudroom face.
+    # corner pack. The north swing puts the front lane and the cup pulls on the mudroom face.
     Door(uid="QBTZNWG6AG", tag="D-M-MUDC", host="W-M-MUDC-N", type_ref="DT-INT-BYPASS48",
-         position=from_node("N-M-MUDC1", inch(16)), flip_swing=True),
+         position=from_node("N-M-MUDC1", inch(16)), swing="north"),
     # The refrigerator obstructs ~23 inches of the old western bypass opening.
     # A 36-inch Eclisse cassette parks west, with the usable doorway at the east.
     # Frame x=218 3/4..293 1/4; mouth=257 1/4. Perpendicular walls support both
     # ends without separate jamb packs. RO head 83 1/4 above FINISHED floor, the kit's
     # published height (resolve/door_sizing; notes/pocket_frame_eclisse.md).
     Door(uid="MSJJGJTJ42", tag="D-M-PANTRY", host="W-M-PAN-S", type_ref="DT-POCKET-INT-36",
-         position=from_node("N-M-PAN1", inch(41.25)), flip_hinge=True,
+         position=from_node("N-M-PAN1", inch(41.25)), hinge="west",
          frame_end_supports=OpeningFrameEndSupports(
              start_wall_ref="W-M-C5B", end_wall_ref="W-M-PAN-E")),
     # ** AT x 2'-0 5/8"..4'-6 5/8" SINCE 2026-09-09, FLUSH AGAINST THE VANITY. ** The
@@ -1167,9 +1166,7 @@ OPENINGS = [
     # ** THE HINGE IS STILL THE WEST JAMB.** The leaf opens back against W-M-BDN1 west of the
     # opening, which is what keeps the arc off the bed — hinged east the disc reaches the
     # bed's face at full radius. That argument is unchanged by the station moving west; it
-    # gets easier, not harder, since the arc is now further from the bed. `flip_hinge` picks
-    # the jamb (W-M-BDN1 runs +x, so the unflipped jamb is the EAST one) and `flip_swing`
-    # picks the side, independently, per the 2026-09-09 fix that split the two flags apart.
+    # gets easier, not harder, since the arc is now further from the bed.
     # ** 2'-8" SINCE 2026-09-15, WAS 2'-6", AND IT GREW EAST. ** The 2026-09-09 note above
     # is the constraint: this RO's WEST jamb is flush against FX-M-BATH2-SINK's east face at
     # 24 5/8", zero gap, and `from_node` anchors exactly that jamb — so widening moves the
@@ -1180,7 +1177,8 @@ OPENINGS = [
     # the bed and nightstands moved 0.6" east and ED-M-BED-RC9 went behind the nightstand
     # (deleted the same day; ED-M-BED-RC8 there is the GFCI now).
     Door(uid="CMD206AAAA", tag="D-M-BATH2", host="W-M-BDN1", type_ref="DT-INT-SWING32-PRIV",
-         position=from_node("N-M-W3", inch(24.635)), flip_swing=True, flip_hinge=True, doorway=BEDROOM_ZBAR),
+         position=from_node("N-M-W3", inch(24.635)), hinge="west", swing="south",
+         doorway=BEDROOM_ZBAR),
     # Pocket, not the 56" bifold it was. The leaf parks east inside W-M-HS4,
     # which hosts nothing and now never may: `mep.pocket_occupancy` refuses a pipe, a
     # register or a wall-mounted device anywhere in the cavity, and nothing hangs on that
@@ -1204,7 +1202,7 @@ OPENINGS = [
     # laundry face, which takes that casing leg (`advisory.casing_clipped`), and the tower
     # moved east under the opening with the tub west of it (plan/fixtures.py).
     Door(uid="CMD207AAAA", tag="D-M-LAUN", host="W-M-HS3", type_ref="DT-POCKET-INT-36",
-         position=from_node("N-M-D1", inch(23.5)), header_spec='2-ply 9.5" LVL',
+         position=from_node("N-M-D1", inch(23.5)), hinge="east", header_spec='2-ply 9.5" LVL',
          header_jacks=2,
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.9, 3-1/2\" VERSA-LAM 1.7 2650 Header Sizing Tables, Floor Beams",
@@ -1245,7 +1243,7 @@ OPENINGS = [
     # W-M-C2's living face ~29" south of the hinge: 180 - asin(3/29) = 174.1 deg, deep enough to clear
     # the lever.
     Door(uid="CMD208AAAA", tag="D-M-STUDY", host="W-M-C3", type_ref="DT-INT-SWING30-GLAZED-TRIMLESS",
-         position=from_node("N-M-E4", inch(9)), flip_swing=True, flip_hinge=True,
+         position=from_node("N-M-E4", inch(9)), hinge="south", swing="east",
          maximum_opening_degrees=174,
          header_spec='2-ply 9.5" LVL',
          published_span=PublishedSpan(
@@ -1267,7 +1265,7 @@ OPENINGS = [
     # devices moved with the opening in 2026-09-15 — see ED-M-BED-SW (mep_electrical.py),
     # ED-M-BED-RC2 (electrical.py) and ED-M-BED-SW2 (lighting_main.py).
     Door(uid="CMD210AAAA", tag="D-M-BED", host="W-M-BDN2", type_ref="DT-INT-SWING32",
-         position=from_node("N-M-D3", ft(6, 0)), flip_hinge=False, flip_swing=True),
+         position=from_node("N-M-D3", ft(6, 0)), hinge="east", swing="south"),
     # Second bedroom <-> living connection, straight through the centre bearing wall.
     # Trimless (kerfed hardwood jamb, no casing) so it reads as a slot in the wall from
     # both rooms. W-M-C1 is BEARING, so the solver's framing tables supply the header.
@@ -1278,7 +1276,8 @@ OPENINGS = [
     # 9'-5". The open leaf parks along the desk's north end (12 3/4" clear), and both switch
     # gangs moved to the north (latch) jamb.
     Door(uid="CMD212AAAA", tag="D-M-BED2", host="W-M-C1", type_ref="DT-INT-SWING32-TRIMLESS-PUSH",
-         position=from_node("N-M-S1", ft(6, 9)), flip_hinge=True, doorway=D_M_BED2_SADDLE,
+         position=from_node("N-M-S1", ft(6, 9)), hinge="south", swing="west",
+         doorway=D_M_BED2_SADDLE,
          header_spec='2-ply 9.5" LVL',
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.6, 3-1/2\" VERSA-LAM 1.7 2650 Header Look Up Tables",
@@ -1301,10 +1300,10 @@ OPENINGS = [
     # W1 moved one 16" bay south on 2026-10-04 with WIN-S-PLANT3: the bedroom pair's
     # midpoint is y=88", 7.87" north of the finished room/seat centre instead of 15.87".
     Window(uid="CMX301AAAA", tag="WIN-M-BED-W1", host="W-M-W4",
-           type_ref="WT-2736-TT", position=from_node("N-M-SW", ft(2, 10.25)),
+           type_ref="WT-2736-TT", position=from_node("N-M-SW", ft(2, 10.25)), hinge="north",
            sill_height=ft(3)),                                                # y 4'-0"
     Window(uid="CMX302AAAA", tag="WIN-M-BED-W2", host="W-M-W4",
-           type_ref="WT-2736-TT", position=from_node("N-M-SW", ft(9, 6.25)),
+           type_ref="WT-2736-TT", position=from_node("N-M-SW", ft(9, 6.25)), hinge="south",
            sill_height=ft(3)),                                               # y 10'-8"
     # South face, bedroom: centres 4'-0" and 14'-8", both STUD LINES on W-M-S1's grid.
     # S1 stacks under WIN-S-PLANT1; S2 stacks under WIN-S-PLANT4, which took over this stud
@@ -1318,10 +1317,10 @@ OPENINGS = [
     # S2 was at 9'-4" until 2026-08-24. It moved 5'-4" east (four stud bays, so the grid
     # phase is unchanged) to column with D-S-DECK-W instead of with WIN-S-PLANT2.
     Window(uid="CMX303AAAA", tag="WIN-M-BED-S1", host="W-M-S1",
-           type_ref="WT-3048", position=from_node("N-M-SW", ft(2, 9)),
+           type_ref="WT-3048", position=from_node("N-M-SW", ft(2, 9)), hinge="east",
            sill_height=ft(2, 8)),
     Window(uid="CMX304AAAA", tag="WIN-M-BED-S2", host="W-M-S1",
-           type_ref="WT-3048", position=from_node("N-M-SW", ft(13, 5)),
+           type_ref="WT-3048", position=from_node("N-M-SW", ft(13, 5)), hinge="west",
            sill_height=ft(2, 8)),
     # Offset bumped 4'-5" -> 4'-11" when N-M-W2 pushed 6" north, keeping the
     # window on the same bay. Retyped WT-1424-T -> WT-2736-T and moved to 19'-8" on
@@ -1350,7 +1349,7 @@ OPENINGS = [
     # Operable since 2026-10-31 (Max Light tilt-turn): a second ventilation path beside
     # the ERV. Still tempered per R308.4.5.
     Window(uid="FGWPV572DB", tag="WIN-M-BATH1-W", host="W-M-W2", type_ref="WT-1424-TT-T",
-           position=from_node("N-M-W1", inch(16.5)), sill_height=ft(3, 6)),       # y 24'-4"
+           position=from_node("N-M-W1", inch(16.5)), hinge="north", sill_height=ft(3, 6)),       # y 24'-4"
     # Picture unit centred y=31'-4", the bench/aisle centreline (FURN-M-MUD-BENCH,
     # plan/placeables.py). Re-authored off N-M-MECH1: a `from_node` offset is
     # measured from the host's *start* node, so when the 2026-07-28 MECH split made
@@ -1375,10 +1374,10 @@ OPENINGS = [
     # 16" stud grid. S2 restores the west column retired in 2026; its RO x=25'-5"..27'-11"
     # is 17 11/32" from D-M-PORCH's east jamb, so it takes the tempered twin WT-3048-T.
     Window(uid="CMX308AAAA", tag="WIN-M-LIV-S2", host="W-M-S2",
-           type_ref="WT-3048-TT-T", position=from_node("N-M-S1", ft(7, 5)),
+           type_ref="WT-3048-TT-T", position=from_node("N-M-S1", ft(7, 5)), hinge="west",
            sill_height=ft(2, 8)),
     Window(uid="CMX307AAAA", tag="WIN-M-LIV-S1", host="W-M-S2",
-           type_ref="WT-3048-TT", position=from_node("N-M-SE", ft(2, 9)),
+           type_ref="WT-3048-TT", position=from_node("N-M-SE", ft(2, 9)), hinge="east",
            sill_height=ft(2, 8)),
     # East row respaced (2026-07-30 facade pass): the facade favors within-storey rhythm
     # over between-storey stacking here, so this row runs as even as its own grid allows.
@@ -1402,10 +1401,10 @@ OPENINGS = [
     # 10'-8", still mirrored about the brick's y=88" with each RO 3 3/4" off it. The trio
     # (ROs 2'-10 1/2"..11'-9 1/2") now sits on the LVP. E1 columns with WIN-S-STUDY3 again (2026-11-08).
     Window(uid="CMX309AAAA", tag="WIN-M-LIV-E1", host="W-M-E1",
-           type_ref="WT-2748-TT", position=from_node("N-M-SE", ft(2, 10.25)),
+           type_ref="WT-2748-TT", position=from_node("N-M-SE", ft(2, 10.25)), hinge="north",
            sill_height=ft(2, 10.28125)),
     Window(uid="CMX310AAAA", tag="WIN-M-LIV-E2", host="W-M-E1",
-           type_ref="WT-2748-TT", position=from_node("N-M-SE", ft(9, 6.25)),
+           type_ref="WT-2748-TT", position=from_node("N-M-SE", ft(9, 6.25)), hinge="south",
            sill_height=ft(2, 10.28125)),
     # ** A MULLED TRIAD ON THE DINING TABLE (2026-11-16). ** Three equal 27 1/2" lites in one
     # 84 1/2" RO (y 173 3/4"..258 1/4"), centred on y=18'-0", the table and the BED1/BED2 axis.
@@ -1436,14 +1435,14 @@ OPENINGS = [
     # plan/placeables.py's kitchen header for the cabinet re-composition. 42" sill = counter
     # height. Host is W-M-N1.
     Window(uid="CMX313AAAA", tag="WIN-M-KITCH", host="W-M-N1",
-           type_ref="WT-2736-TT", position=from_node("N-M-NE", ft(5, 6.25)),
+           type_ref="WT-2736-TT", position=from_node("N-M-NE", ft(5, 6.25)), hinge="west",
            sill_height=ft(3, 6)),
     # Relocated to the NE corner 2026-07-30 with the range/sink wall swap. Kept as a small
     # corner window rather than dropped: centre x=34'-0" is a bay centre off N-M-NE, clear
     # of WIN-M-KITCH by 20 1/2" and of the corner face by 10 3/8". Hinged west, and
     # WIN-M-KIT-E south: two sashes hinged toward the corner meet (window procurement §6).
     Window(uid="82WVR597PA", tag="WIN-M-KITCH-N", host="W-M-N1", type_ref="WT-1424-TT",
-           position=from_node("N-M-NE", ft(1, 5)), sill_height=ft(3, 6), hinge="end"),
+           position=from_node("N-M-NE", ft(1, 5)), hinge="west", sill_height=ft(3, 6)),
     # The kitchen's second small window, around the corner from
     # WIN-M-KITCH-N on the east wall, over FURN-M-KIT-N4's counter. Centre y=34'-0": 408"
     # off N-M-SE, 408 mod 16 = 8, so it is a BAY CENTRE on W-M-E1's own grid — a 14" RO
@@ -1467,7 +1466,7 @@ OPENINGS = [
     # (2026-08-24, see its note above), and on the merged wall's own grid — which starts at
     # N-M-SE — 33'-4" is a STUD LINE. The bay centres moved 8", not the window.
     Window(uid="G0Y75W9ZS1", tag="WIN-M-KIT-E", host="W-M-E1", type_ref="WT-1424-TT",
-           position=from_node("N-M-SE", ft(33, 5)), sill_height=ft(3, 6), hinge="start"),
+           position=from_node("N-M-SE", ft(33, 5)), hinge="south", sill_height=ft(3, 6)),
     # --- the firebox pocket, behind the W-M-FIRE-* breast ---------------------------------
     # ** A BLIND RECESS, NOT A HOLE (2026-09-20). ** `depth=inch(6)` is the whole point: the
     # appliance sits in a pocket cut back into W-M-E1 behind the brick, and the sheathing,
