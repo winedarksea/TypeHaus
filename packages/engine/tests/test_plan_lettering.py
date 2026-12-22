@@ -115,15 +115,18 @@ def test_a_shrunk_name_reserves_its_own_pitch():
     assert lines == [("ESS", TAG_PT)]
     assert not _overlaps(_block_box(anchor, lines, 0.1875), bubble)
 
-def test_a_void_caption_leaves_its_room_a_slot_for_the_name(catlin_model_ro):
+def test_a_void_caption_leaves_its_room_a_slot_for_the_name(catlin_model_ro, monkeypatch):
     """A-102 at 1/4": FO-M-ERV-OA fills two thirds of MECH (63" x 23") and D16a stands in the
     rest. Centred, ``CHASE`` left the name nowhere; it now drops so ``MECH`` stacks above."""
+    from typehaus.emit.draw import plan_labels, plan_voids
     from typehaus.emit.draw.floorplan import _emit_openings
     from typehaus.emit.draw.floorplan_sheet import framed_floorplan
     from typehaus.emit.draw.paper import ARCH_D
     from typehaus.emit.draw.plan_labels import _block_box, _overlaps
     from typehaus.emit.draw.scene import SceneBuilder
 
+    for module in (plan_labels, plan_voids):  # a one-word name, whatever the house calls it
+        monkeypatch.setattr(module, "room_name", lambda _m, tag: plan_labels.room_display_name(tag))
     scene = framed_floorplan(catlin_model_ro, "main", ARCH_D)
     scale = scene.frame.scale
     level = model_at_level(catlin_model_ro, "main")

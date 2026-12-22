@@ -238,7 +238,7 @@ def _elevations(model, kinds, spec_of):
         caption = [mark, _WORDS.get(_operation(spec), NONE), _frame_size_text(frame)]
         if _operation(spec) in _SIDE_HUNG and hinge is None:
             caption.append("Hinge varies" if len(hands) > 1 and None not in hands
-                           else "Hinge side open")
+                           else "Hinge not stated")
         cells.append(window_cell(spec, frame[:2], caption, hinge))
     if not cells:
         return None

@@ -98,9 +98,9 @@ STRIKE_REINFORCEMENT = Product(tag='PROD-STRIKEMASTER-II-PRO', brand='Safe Homes
     name='StrikeMaster II Pro jamb reinforcement', url='https://www.asafehome.net', source='Door Armor alternate. Prehanger to coordinate with composite frame and factory security strike; no unapproved stacking.')
 DOORSCOPE = Product(tag='PROD-DOORSCOPE-DS2000', brand='Door Scope', model='DS2000',
     name='DoorScope DS2000 viewer', url='https://www.metropolitandoor.com/wp-content/uploads/2018/07/door-scope-installation.pdf', source='2-3/8 inch bore; seal exposed foam core and caulk flange; prehanger to confirm warranty.')
-DOOR_SCREWS = Product(tag='PROD-DOOR-3IN-SCREWS', brand='Prehanger approved', model='3 inch structural screw kit',
+DOOR_SCREWS = Product(tag='PROD-DOOR-3IN-SCREWS', brand='By prehanger:', model='3 inch structural screw kit',
     name='3 inch hinge / strike screw kit', url='https://www.thermatru.com', source='One installation kit per opening; screw gauge, head and count per approved hinge/strike instructions.')
-DOOR_HINGE = Product(tag='PROD-THERMATRU-HINGE', brand='Therma-Tru', model='Prehanger approved hinge',
+DOOR_HINGE = Product(tag='PROD-THERMATRU-HINGE', brand='Therma-Tru', model='factory hinge, by prehanger',
     name='Exterior door hinge, factory included', url='https://www.thermatru.com', source='Three per leaf; 10/40/70 inch centres are coordination locations pending shop drawings. Included in prehung price.')
 PANOLOCK = Product(tag='PROD-ENDURA-PANOLOCK-PLUS', brand='Endura', model='PanoLock+',
     name='PanoLock+ multipoint set', url='https://www.enduraproducts.com/panolock/', source='One set per French pair. Keep locations 10/40/70 inches are coordination positions pending approved shop drawings.')
@@ -119,7 +119,7 @@ HALIFAX_KEYED = Product(tag='PROD-KWIKSET-740HFLSQT-15-SMT', brand='Kwikset', mo
     url='https://www.homedepot.com/p/Kwikset-Halifax-Square-Satin-Nickel-Keyed-Entry-Door-Handle-Handle-Featuring-SmartKey-Security-740HFLSQT15SMTCPK4/316638861',
     source='D-B-SHOP. Same Halifax Square line as the passage/privacy sets; keyed alike to the house '
            'only if the owner asks. Listed $56-90 (Shell Lumber, Home Depot 4-pack, 2026-11).')
-STEEL_PREHUNG_HINGE = Product(tag='PROD-HINGE-4IN-US15', brand='Prehanger supplied', model='4 x 4 in. butt, US15',
+STEEL_PREHUNG_HINGE = Product(tag='PROD-HINGE-4IN-US15', brand='By prehanger:', model='4 x 4 in. butt, US15',
     name='4in residential butt hinge, satin nickel 15', url='https://www.kwikset.com',
     source='D-B-SHOP: three per leaf, ordered in US15 to match the lever (US15A is antique nickel).')
 HOLD_OPEN_CLOSER = Product(tag='PROD-CLOSER-HOLD-OPEN', brand='Tell Manufacturing',

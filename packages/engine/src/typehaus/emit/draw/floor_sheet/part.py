@@ -83,6 +83,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, *, half: str = ""
     features.emit_stair_plan(c, model, storey, rings)
     alarms = labels.emit_alarms(c, model, storey)
     shown = labels.emit_opening_marks(c, model, storey, labels.escape_openings(model), poche)
+    labels.emit_appliance_names(c, model, storey)
     labels.emit_room_names(c, model, storey, enlarged_refs(house, storey))
     if not half and "masonry" in _wall_kinds(model, storey):
         labels.emit_garage_below(c, model, storey, poche.convex_hull)

@@ -7,6 +7,7 @@ since the schedules carry them.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from typehaus.emit.draw._shared import wall_face_bounds
@@ -22,6 +23,8 @@ from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, content_box, keep_out, viewport_box
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+
+_LOG = logging.getLogger(__name__)
 
 _LARGEST = 0.375
 _GAP_IN = 0.35
@@ -169,7 +172,10 @@ def _tables(model, parts: list[Part], paper, rect: Rect, key, avoid) -> tuple:
         for x0, top in ((rect[0], rect[3]), (rect[0], keyed[1]), (keyed[2], rect[3])):
             found = laid(blocks, x0, top)
             if found:
+                _LOG.warning("floor sheet: %d of %d opening tables left off", len(openings)
+                             - len(blocks) + 1, len(openings))
                 return tuple(found)
+    _LOG.warning("floor sheet: no room for its tables or notes")
     return ()
 
 

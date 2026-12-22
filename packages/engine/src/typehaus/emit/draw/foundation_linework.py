@@ -26,7 +26,7 @@ from typehaus.emit.draw.foundation_marks import (
     slabs_on_grade,
 )
 from typehaus.emit.draw.foundation_reinforcement import electrode_footings
-from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
+from typehaus.emit.draw.lineweights import CUT, FAINT, LIGHT, PROFILE
 from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder, Symbol
 from typehaus.emit.draw.typography import model_in_per_pt
 from typehaus.quantities import M_PER_IN
@@ -88,7 +88,7 @@ def _emit_walls(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks):
         for layer in wall.layers:
             if layer.function == "insulation" and not layer.is_cavity and len(layer.polygon) > 2:
                 b.add(Polyline(points=tuple(_in(p) for p in layer.polygon), layer="S-FNDN",
-                               closed=True, lineweight=0.13, uid=wall.uid, tag=wall.tag))
+                               closed=True, lineweight=FAINT, uid=wall.uid, tag=wall.tag))
     shapes = []
     for walls in by_mark.values():
         for shape in merged([concrete_polygon(wall) for wall in walls]):
@@ -120,7 +120,7 @@ def _emit_footings(b: SceneBuilder, model: ResolvedModel) -> None:
             line = (((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1)) if y1 - y0 > x1 - x0 else (
                 (x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2))
             b.add(Polyline(points=tuple(_in(p) for p in line), layer="E-GRND",
-                           lineweight=PROFILE, linetype="DASHED", uid=solid.uid))
+                           lineweight=PROFILE, uid=solid.uid))
     for beam in grade_beams(model):
         _outline(b, Polygon(beam.outline), "S-FNDN-FTNG", PROFILE, style="HIDDEN", uid=beam.uid,
                  tag=beam.tag)

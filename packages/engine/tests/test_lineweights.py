@@ -20,7 +20,8 @@ _DRAW = pathlib.Path(lw.__file__).parent
 def test_every_named_weight_is_a_real_pen():
     """ISO 128-2's preferred series. A weight off the ladder is a pen no plotter has."""
     named = {name: value for name, value in vars(lw).items()
-             if name.isupper() and isinstance(value, float) and name != "MIN_THICK_THIN_RATIO"}
+             if name.isupper() and isinstance(value, float) 
+             and name not in ("MIN_THICK_THIN_RATIO", "PT_PER_MM")}
     off = {n: v for n, v in named.items() if v not in lw.LADDER}
     assert not off, f"not on the ISO ladder: {off}"
 

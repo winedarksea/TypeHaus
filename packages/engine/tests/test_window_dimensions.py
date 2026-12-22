@@ -101,9 +101,9 @@ def test_schedule_gives_rough_and_frame_sizes_and_the_openings_with_no_unit(catl
     assert "STAIR to GYM" in {row[0] for row in tables["WALL OPENINGS WITH NO WINDOW OR DOOR"].rows}
     room, rough = units.columns.index("ROOM"), units.columns.index("ROUGH OPENING")
     by_room = {row[room]: row for row in units.rows}
-    assert by_room["BED1"][rough] == "2'-3 1/2\" × 4'-0\""
+    assert by_room["BED 1"][rough] == "2'-3 1/2\" × 4'-0\""
     frame = {row[0]: row[types.columns.index("FRAME SIZE")] for row in types.rows}
-    assert frame[by_room["BED1"][0]] == "2'-2 3/16\" × 3'-10 13/16\""
+    assert frame[by_room["BED 1"][0]] == "2'-2 3/16\" × 3'-10 13/16\""
     # The house's own frame on the LP court face, not a buck through the foam.
     assert frame[by_room["SAUNA"][0]] == "1'-0 11/16\" × 1'-10 13/16\""
 

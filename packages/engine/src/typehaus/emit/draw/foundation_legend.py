@@ -91,7 +91,7 @@ def key_rows(prefixes: set[str], *, tile: str, sleeves: bool, straps: bool,
                    params={"width_in": 5.0})]))
     if electrode:
         rows.append(KeyRow("Footing with the grounding electrode bar",
-                           _line("E-GRND", PROFILE, "DASHED")))
+                           _line("E-GRND", PROFILE, "CONTINUOUS")))
     return rows
 
 

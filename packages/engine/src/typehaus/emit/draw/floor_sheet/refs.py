@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import math
 
 from typehaus.emit.draw.callouts import CALLOUT_LAYER
@@ -17,6 +18,8 @@ from typehaus.emit.draw.view_index import ViewRef, view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
+_LOG = logging.getLogger(__name__)
+
 MATCH = "A-ANNO-MTCH"
 RADIUS_IN = 0.27
 _CLEAR_IN = 0.10     #: of the paper the last string leaves, what a bubble may take
@@ -30,7 +33,7 @@ def emit_references(c: Canvas, model: ResolvedModel, storey: str, frame: Frame,
     index = view_index(model)
     names = {key: name for name, key in keys_by_display(model).items()}
     for side in sides:
-        ref = index.ref(f"elevation.{names[_FACING[side]]}")
+        ref = index.ref(f"elevation.{names.get(_FACING[side])}")
         if ref is None:
             continue
         along, sign = SIDES[side]
@@ -41,7 +44,9 @@ def emit_references(c: Canvas, model: ResolvedModel, storey: str, frame: Frame,
                  for t in (0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9)
                  for s in (lo + (hi - lo) * t,)]
         found = c.best((size, size), spots)
-        if found is not None and found[1] < HARD:
+        if found is None or found[1] >= HARD:
+            _LOG.warning("no clear paper for the %s elevation mark on %s", _FACING[side], storey)
+        else:
             look = (0.0, -sign) if along == 0 else (-sign, 0.0)
             _bubble(c, found[0], ref, look)
 

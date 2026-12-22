@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import math
 from types import SimpleNamespace
 
@@ -41,6 +42,8 @@ ALARMS = {"smoke": ("S", "Smoke alarm"), "co": ("C", "Carbon monoxide alarm"),
           "combo": ("SC", "Smoke and carbon monoxide alarm"), "heat": ("H", "Heat alarm"),
           "leak": ("L", "Water leak sensor"), "freeze": ("F", "Low temperature sensor")}
 _ALARM_R_IN = 0.115
+
+_LOG = logging.getLogger(__name__)
 
 
 def emit_voids(c: Canvas, model: ResolvedModel, storey: str, poche: Polygon) -> tuple[list, bool]:
@@ -135,7 +138,9 @@ def _beside(c: Canvas, shape: Polygon, lines: tuple[str, ...]) -> None:
     spots = [((x0 - gap - size[0] / 2, my), 0.0), ((x1 + gap + size[0] / 2, my), 0.1),
              ((mx, y0 - gap - size[1] / 2), 0.2), ((mx, y1 + gap + size[1] / 2), 0.3)]
     found = c.best(size, spots)
-    if found is not None and found[1] < HARD:
+    if found is None or found[1] >= HARD:
+        _LOG.warning("no clear paper for %s", " ".join(lines))
+    else:
         _stack(c, found[0], [(t, NOTE) for t in lines])
 
 
@@ -255,6 +260,25 @@ def escape_openings(model: ResolvedModel) -> set[str]:
     return {o.tag for o in model.openings
             if (o.tag in found and o.type_ref not in fixed)
             or (o.is_door and o.host_wall in outside)}
+
+
+#: Appliances whose symbol alone does not say what they are.
+_APPLIANCES = {"refrigerator": "REF", "washer": "W", "dryer": "D",
+               "washer-dryer-stacked": "W/D", "dishwasher": "DW"}
+
+
+def emit_appliance_names(c: Canvas, model: ResolvedModel, storey: str) -> None:
+    words = {t.tag: "FRZ" if "freezer" in t.name.lower() and "refrig" not in t.name.lower()
+             else _APPLIANCES.get(t.plan_symbol or "") for t in model.plan.library.appliance_types}
+    for item in model.canvas_objects:
+        word = words.get(item.type_ref or "")
+        if word is None or item.storey != storey or len(item.footprint) < 3:
+            continue
+        shape = Polygon([to_in(p) for p in item.footprint]).buffer(0)
+        size = c.size(word, NOTE)
+        found = c.best(size, _grid(c, shape, *size)) if c.holds(shape.centroid.coords[0]) else None
+        if found is not None and found[1] < HARD:
+            c.text(found[0], word, NOTE)
 
 
 def emit_surface_names(c: Canvas, model: ResolvedModel, storey: str, decks: dict) -> None:

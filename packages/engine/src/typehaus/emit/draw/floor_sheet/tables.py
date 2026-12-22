@@ -11,8 +11,11 @@ from typehaus.emit.draw.floor_sheet.walls import BEARING_FILL, CONCRETE_FILL, WA
 from typehaus.emit.draw.lineweights import CUT, LIGHT
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M
+from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import PipeSystem
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 _OPERATION = {"double_swing": "Pair, swing", "bypass": "Bypass sliding", "overhead": "Overhead",
@@ -75,7 +78,7 @@ def note_block(model: ResolvedModel, alarms: set[str], walls: set[str]) -> NoteB
         "studs, and to the centers of openings. Openings in concrete are dimensioned to both "
         "edges.",
         "Room areas are inside finished walls. CLG is finished floor to finished ceiling.",
-        "A dashed cabinet outline is over the 4'-0\" plan cut.",
+        f"The plan is cut {feet_inches_8th(PLAN_CUT_HEIGHT_M / M_PER_IN)} above the floor.",
         ("Smoke alarms and carbon monoxide alarms are interconnected (IRC R314.4, R315.5)."
          if alarms & {"smoke", "co", "combo"} else ""),
         see("Concrete walls, footings and slabs", "foundation.plan") if "masonry" in walls else "",

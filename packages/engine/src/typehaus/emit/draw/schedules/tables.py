@@ -46,7 +46,7 @@ _DASHES = {"", "—", "-", "–"}
 _NUMBER = re.compile(r"^[~+\-−]?\$?[\d,]*\.?\d+\s?(\"|'|%|[A-Za-z]{1,5}\d?)?$")
 _PART_NUMBER = re.compile(r"^\d{5}")
 _LABELLED = re.compile(r"^(?![•\d]+\.?\s)(\S(?:.{0,38}?\S)?)\s{2,}(\S.*)$")
-_BREAK = re.compile(r"\s+(?!\d+/\d+\")")
+_BREAK = re.compile(r"[ \t\r\n]+(?!\d+/\d+\")")
 _LEAD = re.compile(r"^(•|\d+\.|K\d+:?|\([a-z\d]\))\s+")
 
 
@@ -102,11 +102,6 @@ def _chop(word: str, width: float, role: TextRole, pt: float) -> list[str]:
     return [*pieces, line] if line else pieces or [""]
 
 
-def _words(text: str) -> list[str]:
-    """``text`` at its breakable spaces; a no-break space holds."""
-    return [word for word in re.split(r"[ \t\n]+", text) if word]
-
-
 def fold(text: str, width: float, role: TextRole = BODY, pt: float | None = None) -> list[str]:
     """``text`` wrapped to ``width``; an over-long word breaks rather than overrunning."""
     size = role.pt if pt is None else pt
@@ -140,7 +135,7 @@ def _natural(table: ScheduleTable, pt: float) -> list[tuple[float, float]]:
     """``(floor, natural)`` width of each column."""
     out = []
     for index, label in enumerate(table.columns):
-        head = max((text_width(word, BODY_HEAD, pt) for word in label.split()), default=0.0)
+        head = max((text_width(word, BODY_HEAD, pt) for word in label.upper().split()), default=0.0)
         floor = widest = head
         for cell in set(_cells(table, index)):
             widest = max(widest, text_width(cell, BODY, pt))
@@ -159,7 +154,7 @@ def preferred_width(block: ScheduleBlock, pt: float = BODY.pt) -> float:
     columns = [min(natural, max(floor, PROSE_IN)) for floor, natural in _natural(table=block,
                                                                                 pt=pt)]
     return max(sum(columns) + CELL_GAP_IN * (len(columns) - 1),
-               min(text_width(block.title, HEADING), 3.0))
+               min(text_width(block.title.upper(), HEADING), 3.0))
 
 
 def least_width(block: ScheduleBlock, pt: float = BODY.pt) -> float:
@@ -223,8 +218,8 @@ def _lay_table(table: ScheduleTable, width: float, pt: float) -> Laid:
     right = [_is_numeric(_cells(table, i)) for i in range(len(widths))]
     head = None
     if any(label.strip() for label in table.columns):
-        head = _row(table.columns, starts, widths, right, BODY_HEAD, pt, OBJECT_PEN,
-                    from_foot=True)
+        head = _row([label.upper() for label in table.columns], starts, widths, right, BODY_HEAD,
+                    pt, OBJECT_PEN, from_foot=True)
     rows = []
     for row in table.rows:
         if isinstance(row, str):  # a section row
@@ -239,7 +234,7 @@ def _lay_table(table: ScheduleTable, width: float, pt: float) -> Laid:
         rows.append(Row(0.06, keep=True))
         for note in table.notes:
             rows.extend(_paragraph(note, 0.0, min(used, _MAX_NOTE_IN), pt))
-    return Laid(tuple(fold(table.title, max(used, min(width, 3.0)), HEADING)), head,
+    return Laid(tuple(fold(table.title.upper(), max(used, min(width, 3.0)), HEADING)), head,
                 tuple(rows), used, pt)
 
 
@@ -318,7 +313,7 @@ def _lay_notes(block: NoteBlock, width: float, pt: float) -> Laid:
                      for row in _lines(fold(note.text, width - x, BODY_HEAD, pt), x, pt, 0.02)]
         else:
             rows += _paragraph(note.text, x, width, pt)
-    return Laid(tuple(fold(block.title, width, HEADING)), None, tuple(rows), width, pt)
+    return Laid(tuple(fold(block.title.upper(), width, HEADING)), None, tuple(rows), width, pt)
 
 
 def lay(block: ScheduleBlock, width: float, pt: float = BODY.pt) -> Laid:
@@ -386,7 +381,7 @@ def lay_drawn(block: DrawnBlock, width: float, pt: float) -> Laid:
     if block.notes:
         for note in block.notes:
             rows.extend(_paragraph(note, 0.0, min(width, _MAX_NOTE_IN), pt))
-    return Laid((block.title,), None, tuple(rows), width, pt)
+    return Laid((block.title.upper(),), None, tuple(rows), width, pt)
 
 
 def _drawn_row(cells: Sequence[DrawnCell], pt: float) -> Row:

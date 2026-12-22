@@ -181,8 +181,10 @@ def _notes(model, openings, spec_of, marks, facts, refs, estimates) -> tuple[str
     from typehaus.emit.draw.schedules.openings import level_datums
 
     notes = [
-        "Hand: seen from the FROM side, which is the secure side (ANSI/DHI A115.1G). LH and RH "
-        "swing away from you, LHR and RHR swing toward you.",
+        "Hand: seen from the FROM side. FROM is outdoors, else a garage or unheated space, else "
+        "a hall or stair, else the larger room. LH and RH swing away from you, LHR and RHR "
+        "swing toward you.",
+        "Unit size: the door with its frame. Door size: the leaf opening it is sold by.",
         "RO sill is measured from the level: " + level_datums(model, openings) + ". A door on "
         "a framed floor stands on the subfloor.",
         "Undercut: the gap under the leaf over the higher finished floor. \"Cut\" is what comes "
@@ -245,7 +247,7 @@ def _elevations(model, kinds, spec_of, marks):
         cells.append(door_cell(spec, size, caption + (["Hand varies"] if len(hands) > 1 else []),
                                hand))
     return elevation_block(
-        "DOOR TYPES, SEEN FROM THE SECURE SIDE", cells, DOOR_SCALE,
+        "DOOR TYPES, SEEN FROM THE \"FROM\" SIDE", cells, DOOR_SCALE,
         ("Sizes are the door as ordered, width × height. Lines meet at the hinges: dashed "
          "swings away from you, solid swings toward you. G: a glazed door, its pane size as the "
          "maker makes it. T: tempered glass.",), DOOR_ELEVATIONS_IN)

@@ -87,7 +87,7 @@ def test_drainage_sheets_join_the_index_in_the_p200_series(catlin_model_ro,
                    if has_drainage_content(model_at_level(catlin_model_ro, primary.tag),
                                            primary.tag))
     assert len(numbers) == expected
-    assert "P-201" in sheets and sheets["P-201"].title.startswith("Drainage plan")
+    assert "P-201" in sheets and sheets["P-201"].title.endswith("drainage plan")
     assert sheets["P-201"].north_arrow
     # Full set only: the grading and discharge story a reviewer wants is on C-101.
     permit = {s.number for s in catlin_sheet_index(sets="permit")}

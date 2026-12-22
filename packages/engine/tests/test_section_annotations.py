@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from typehaus.emit.draw.lineweights import CUT_HEAVY
-from typehaus.emit.draw.plan_labels import room_display_name
+from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.scene import ArchDimension, Polyline, Symbol, Text
 from typehaus.emit.draw.section import (
     build_annotated_section,
@@ -147,7 +147,7 @@ def test_only_rooms_the_cut_crosses_are_named(catlin_model_ro, section, plane):
     labels = [n for n in section.nodes
               if isinstance(n, Text) and n.layer == "A-AREA-IDEN"]
     assert labels
-    crossed = {room_display_name(room.tag) for room in catlin_model_ro.rooms
+    crossed = {room_name(catlin_model_ro, room.tag) for room in catlin_model_ro.rooms
                if ring_intervals(room.clear_face, plane)}
     assert {n.content for n in labels} <= crossed
     assert "LIVING" in {n.content for n in labels}
@@ -158,11 +158,11 @@ def test_a_room_name_sits_inside_its_own_crossed_span(catlin_model_ro, section, 
 
     Keyed by display name and not by room: catlin has a CLOSET on two storeys, and the
     section legitimately names both — the storey letter the plans drop is what made them
-    one name (``room_display_name``).
+    one name (``room_name``).
     """
     by_name: dict[str, list] = {}
     for room in catlin_model_ro.rooms:
-        by_name.setdefault(room_display_name(room.tag), []).append(room)
+        by_name.setdefault(room_name(catlin_model_ro, room.tag), []).append(room)
     for node in section.nodes:
         if not (isinstance(node, Text) and node.layer == "A-AREA-IDEN"):
             continue
