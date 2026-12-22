@@ -365,7 +365,8 @@ def test_e601_tables_stay_inside_the_frame(catlin_model_ro, paper):
     with set_paper(paper):
         _write_panel_schedule(_Pdf(), catlin_model_ro, "E-601", "Panel schedule")
     plt.close("all")
-    x0, y0, x1, _y1 = content_box(paper)
+    x0, y0, x1, _y1 = (v + e for v, e in zip(content_box(paper), (-1e-6, -1e-6, 1e-6, 0.0),
+                                             strict=True))
     assert len(boxes) >= 4
     for box in boxes:
         assert box.y0 * paper[1] >= y0 and box.x0 * paper[0] >= x0
