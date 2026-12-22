@@ -125,11 +125,14 @@ def _drawn(model: ResolvedModel, scale: float) -> tuple[Canvas, set[str]]:
     if model.solar_panels:
         _solar(c, model)
         marks.add("solar")
+    vents = _vent_ends(model)
+    for at, _system, _top in vents:
+        c.keep_clear(at.buffer(0.09 * c.per), 1000.0)
     for roof in roofs:
         _slopes(c, model, roof)
     for roof in sorted(roofs, key=lambda r: r.surface_area_m2):
         _name(c, model, roof)
-    marks |= _vents(c, model, roofs)
+    marks |= _vents(c, vents, roofs)
     _strings(c, roofs)
     return c, marks
 
@@ -185,6 +188,8 @@ def _walls_below(c: Canvas, model: ResolvedModel, roof: ResolvedRoof) -> bool:
 def _outline(c: Canvas, roof: ResolvedRoof) -> None:
     if roof.host_roof is None:
         c.line([to_in(p) for p in roof.footprint], ROOF, CUT, closed=True, soft=20.0)
+        edge = [to_in(p) for p in (*roof.footprint, roof.footprint[0])]
+        c.keep_clear(LineString(edge).buffer(0.05 * c.per), 40.0)
         if roof.form in RIDGE_FORMS:
             c.line([to_in(p) for p in ridge_line(roof)], ROOF, CUT_HEAVY, soft=20.0)
     else:
@@ -195,13 +200,20 @@ def _outline(c: Canvas, roof: ResolvedRoof) -> None:
             c.line([to_in(junction.p0[:2]), to_in(junction.p1[:2])], ROOF, CUT_HEAVY, soft=6.0)
 
 
+def _dormers_on(model: ResolvedModel, roof: ResolvedRoof):
+    return union_all([Polygon([to_in(p) for p in plane.outline]).buffer(1.0)
+                      for r in model.roofs if r.host_roof == roof.tag for plane in r.planes])
+
+
 def _slopes(c: Canvas, model: ResolvedModel, roof: ResolvedRoof) -> None:
     """One arrow a plane, down the fall, its pitch at the tail."""
     pitch = roof_pitch(model, roof)
+    above = _dormers_on(model, roof)
     for plane in roof.planes:
         a, b, _k = plane.equation
         run = math.hypot(a, b)
-        shape = Polygon([to_in(p) for p in plane.outline]).buffer(0)
+        shape = Polygon([to_in(p) for p in plane.outline]).buffer(0).difference(above)
+        shape = max(polygons(shape), key=lambda p: p.area, default=Polygon())
         if run < 1e-6 or shape.area < 2000.0:
             continue
         ux, uy = -a / run, -b / run
@@ -256,16 +268,18 @@ def _solar(c: Canvas, model: ResolvedModel) -> None:
             _stack(c, found[0], lines)
 
 
-def _vents(c: Canvas, model: ResolvedModel, roofs) -> set[str]:
-    """Each plumbing and radon vent's open end: through a roof, or up outside a wall."""
+def _vent_ends(model: ResolvedModel) -> list[tuple[Point, str, float]]:
+    """Each plumbing and radon vent's open end, its system and the height of its top."""
     systems = {f"{run.tag}-{system.value}-TERM": system.value
                for run in model.plan.elements_of_kind("VentRun") for system in run.systems}
+    return [(Polygon([to_in(p) for p in solid.outline]).centroid, systems[solid.tag], solid.z1_m)
+            for solid in model.solids if solid.tag in systems and len(solid.outline) >= 3]
+
+
+def _vents(c: Canvas, vents, roofs) -> set[str]:
+    """Through a roof, or up outside a wall."""
     drawn = set()
-    for solid in model.solids:
-        system = systems.get(solid.tag or "")
-        if system is None or len(solid.outline) < 3:
-            continue
-        at = Polygon([to_in(p) for p in solid.outline]).centroid
+    for at, system, top in vents:
         through = any(Polygon([to_in(p) for p in r.footprint]).contains(at) for r in roofs)
         ring = Point(at).buffer(0.065 * c.per, quad_segs=6)
         c.fill(ring, "#ffffff")
@@ -274,7 +288,7 @@ def _vents(c: Canvas, model: ResolvedModel, roofs) -> set[str]:
         name = "RADON VENT" if system == "radon" else "PLUMBING VENT"
         leader(c, (at.x, at.y), [(name, NOTE), (
             "THROUGH ROOF" if through else "OUTSIDE WALL", NOTE),
-            (f"TOP EL. {feet_inches_signed(solid.z1_m)}", NOTE)])
+            (f"TOP EL. {feet_inches_signed(top)}", NOTE)])
         drawn.add("vent")
     return drawn
 

@@ -117,7 +117,8 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
     if rect[2] - rect[0] >= _MIN_TABLES_IN - 0.5 and rect[3] - rect[1] >= 2.5:
         key, size = _key(part, rung[0], model_at(rect[0], rect[3]))
         nodes += key.finished()
-        pieces = _tables(model, part, paper, rect, size, (arrow, stamp, corner), garage)
+        below = (vx + 0.1, vy + CAPTION_IN + 0.1, left + w, top - h - 0.3)
+        pieces = _tables(model, part, paper, rect, size, (arrow, stamp, corner), garage, below)
     cx, cy = model_at(vx + vw / 2.0, vy + vh / 2.0)
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), center=(cx, cy), scale=rung[0],
                   scale_label=rung[1])
@@ -132,7 +133,8 @@ def _key(part: Part, scale: float, at) -> tuple[Canvas, tuple[float, float]]:
     return c, size
 
 
-def _tables(model, part: Part, paper, rect: Rect, key, avoid, garage: bool) -> tuple:
+def _tables(model, part: Part, paper, rect: Rect, key, avoid, garage: bool,
+            below: Rect) -> tuple:
     """The first of (all tables, notes alone) that prints whole in ``rect`` round the key."""
     from typehaus.emit.draw.schedules.paged_tables import Area, paginate
 
@@ -159,6 +161,12 @@ def _tables(model, part: Part, paper, rect: Rect, key, avoid, garage: bool) -> t
             if beside else None
         if beside and under:
             return (*beside, *under)
+    if openings and below[3] - below[1] >= 1.0:  # the openings under the plan
+        strip = Area(*below, avoid=clear)
+        pages = paginate(openings, paper, (strip,))
+        found = laid(last, rect[0], keyed[1]) if len(pages) == 1 else None
+        if found:
+            return (*pages[0], *found)
     for blocks in ([*last, *openings], [*last, *openings[:1]], last, [notes]):
         for x0, top in ((rect[0], rect[3]), (rect[0], keyed[1]), (keyed[2], rect[3])):
             found = laid(blocks, x0, top)

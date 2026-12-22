@@ -205,5 +205,5 @@ def leader(c: Canvas, at: tuple[float, float], lines, limit: float = HARD,
     _stack(c, (x, y), lines)
     lead = LineString([at, (x, y)]).difference(body)
     if not lead.is_empty:
-        c.line(list(lead.coords), "A-ANNO-TEXT", REFERENCE, fixed=True)
+        c.line(list(lead.coords), "A-ANNO-TEXT", REFERENCE, fixed=True, soft=20.0)
     return True

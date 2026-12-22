@@ -32,6 +32,7 @@ SYMBOL = "A-ANNO-SYMB"
 _CLASS = {"C": "Concrete or masonry", "E": "Exterior", "P": "Partition"}
 _BOX_H_IN = 0.17
 _SHORT_IN = 20.0          #: a shorter piece of wall takes no mark of its own
+_PLAIN = "regular"        #: board of no fire grade
 _CARRIES = ("drain", "vent")
 
 
@@ -83,10 +84,13 @@ def _kind(model: ResolvedModel, wall: ResolvedWall, parting: frozenset[str],
         layer.function == "cladding" for layer in wall.layers)
     remarks = []
     if wall.tag in parting:
-        remarks.append("Between garage and house")
+        remarks.append("Garage to house")
     if not masonry and not outside and _carries(wall, pipes):
-        remarks.append("Drain or vent pipe inside")
+        remarks.append("Pipe inside")
     faces = "" if masonry else _faces(library, wall, outside)
+    if wall.tag in parting and (board := _lining(model, wall)):
+        faces = "Both faces" if (faces, board) == ("Room face", _PLAIN) else \
+            f"{faces}; " * bool(faces) + f"{board} on garage face"
     return WallType("C" if masonry else "E" if outside else "P", build, _insulation(nominal),
                     faces, "; ".join(remarks))
 
@@ -99,8 +103,8 @@ def _insulation(nominal: tuple[float, float] | None) -> str:
     if nominal is None:
         return "See specifications"
     cavity, continuous = nominal
-    parts = [f"R-{cavity:.0f} cavity"] if cavity >= 1 else []
-    parts += [f"R-{continuous:.0f} continuous"] if continuous >= 1 else []
+    parts = [f"R-{cavity:.0f}"] if cavity >= 1 else []
+    parts += [f"R-{continuous:.0f} cont."] if continuous >= 1 else []
     return " + ".join(parts) or "None"
 
 
@@ -118,9 +122,9 @@ def _faces(library, wall: ResolvedWall, outside: bool) -> str:
     if not boards:
         return ""
     if len(set(boards)) == 1:
-        return boards[0] if outside else (f"{boards[0]}, both faces" if len(boards) == 2
-                                          else f"{boards[0]}, one face")
-    return "; ".join([boards[0], *(b.replace("Gypsum", "gypsum") for b in boards[1:])])
+        where = "room face" if outside else "both faces" if len(boards) == 2 else "one face"
+        return where.capitalize() if boards[0] == _PLAIN else f"{boards[0]}, {where}"
+    return "; ".join(sorted(boards))
 
 
 def _board(library, layers) -> str:
@@ -129,8 +133,19 @@ def _board(library, layers) -> str:
         grade = getattr(library.material(layer.material_ref), "gypsum_type", None)
         if grade is not None:
             word = {"type-x": "Type X", "type-c": "Type C"}.get(str(getattr(grade, "value", grade)))
-            return f"{inches_text(_eighth(layer.thickness_m / M_PER_IN))} {word} gypsum" if word \
-                else "Gypsum"
+            return f"{inches_text(_eighth(layer.thickness_m / M_PER_IN))} {word}" if word \
+                else _PLAIN
+    return ""
+
+
+def _lining(model: ResolvedModel, wall: ResolvedWall) -> str:
+    """The board of a lining wall that stands against ``wall``."""
+    line, reach = LineString(wall.axis), wall.thickness_m + 0.05
+    for other in model.walls:
+        assembly = model.plan.library.resolve_assembly(other.assembly) if other.assembly else None
+        if getattr(assembly, "role", None) == "lining" and LineString(other.axis).intersection(
+                line.buffer(reach, cap_style=2)).length > 0.5:
+            return _board(model.plan.library, other.layers)
     return ""
 
 
@@ -253,12 +268,13 @@ def wall_table(sheet: SheetWalls) -> ScheduleTable | None:
         return None
     rows = [(mark, kind.build, kind.insulation, kind.faces or "-", kind.remarks or "-")
             for mark, kind in sheet.types.items()]
-    heads = ["Mark", "Core", "Insulation", "Board", "Remarks"]
+    heads = ["Mark", "Core", "Insulation", "Gypsum", "Remarks"]
     for i in (4, 3):
         if all(row[i] == "-" for row in rows):
             del heads[i]
             rows = [(*row[:i], *row[i + 1:]) for row in rows]
     names = [f"{_CLASS[m[0]].lower()} walls are {m}" for m in sheet.typical]
     note = (f"Unless marked, {' and '.join(names)}. " if names else "") + \
-        "Insulation is the labeled R-value. Marks run through the whole house."
+        "Insulation is the labeled R-value in the studs, then continuous (cont.). " \
+        "A pipe is a drain or vent. Marks run through the whole house."
     return ScheduleTable("WALL TYPES ON THIS SHEET", tuple(heads), tuple(rows), notes=(note,))

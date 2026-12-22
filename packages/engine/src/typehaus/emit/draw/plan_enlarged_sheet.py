@@ -7,6 +7,7 @@ rough-in and the blocking behind it, all read off the resolved model.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from shapely.geometry import LineString, Point, Polygon
@@ -39,6 +40,7 @@ from typehaus.resolve.overlay import union_all
 _SCALES = ((1.0, "1\" = 1'-0\""), (0.75, "3/4\" = 1'-0\""), (0.5, "1/2\" = 1'-0\""))
 _WALL_IN = 16.0          #: a wall beside a room is drawn whole up to this thick
 _RING_IN = 0.115
+_NICK_IN = 12.0
 _LANE_IN = 0.40
 DIMS, SYMBOL, CLEAR = "A-ANNO-DIMS", "A-ANNO-SYMB", "A-ANNO-CLEAR"
 _HEADS = (("NO.", 0.45), ("ITEM", 3.3), ("SIZE", 2.0), ("ABOVE FLOOR", 1.6),
@@ -75,12 +77,6 @@ def enlarged_scene(model: ResolvedModel, group, paper: tuple[float, float]) -> S
     return Scene(name=f"enlarged-{group.level}", nodes=tuple(drawn.finished()), frame=frame)
 
 
-def _square(face: Polygon) -> Polygon:
-    """``face`` without the board-thick nicks where unlike walls meet."""
-    whole = face.buffer(0)
-    return labels._largest(whole.buffer(-1.0, join_style=2).buffer(1.0, join_style=2)) or whole
-
-
 def _bounds(c: Canvas):
     found = c.bounds()
     assert found is not None
@@ -89,7 +85,7 @@ def _bounds(c: Canvas):
 
 def _drawn(house: ResolvedModel, group, scale: float) -> Canvas:
     model, rooms = model_at_level(house, group.level), frozenset(group.rooms)
-    faces = {r.tag: _square(Polygon([to_in(p) for p in r.clear_face])) for r in model.rooms
+    faces = {r.tag: Polygon([to_in(p) for p in r.clear_face]).buffer(0) for r in model.rooms
              if r.tag in rooms and len(r.clear_face) >= 3}
     walls = [w for w in cut_walls(model, group.level)
              if any(wall_shape(w).distance(f) < 1.0 for f in faces.values())]
@@ -196,7 +192,14 @@ def _setouts(c: Canvas, model, rooms) -> None:
 
 
 def _room_size(c: Canvas, face: Polygon) -> None:
-    x0, y0, x1, y1 = face.bounds
+    # Whole walls only: where unlike walls meet, the face has a nick in its corner.
+    ring = list(face.exterior.coords)
+    edges = [(a, b) for a, b in zip(ring, ring[1:], strict=False) if math.dist(a, b) > _NICK_IN]
+    xs = [a[0] for a, b in edges if abs(a[0] - b[0]) < 0.1]
+    ys = [a[1] for a, b in edges if abs(a[1] - b[1]) < 0.1]
+    if len(xs) < 2 or len(ys) < 2:
+        return
+    x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
     if face.area < 0.85 * (x1 - x0) * (y1 - y0):
         return
     size_inside(c, True, (x0, x1), (y0, y1))
