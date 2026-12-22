@@ -13,7 +13,7 @@ S-103 repeats. A strap-anchored sill carries no middle-third rule.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from math import gcd
 
 from typehaus.checks._authoring import failed, not_applicable, passed
@@ -83,10 +83,12 @@ def sill_bearing_on_core(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-def sill_anchor_notes(model, storeys: Iterable[str]) -> list[str]:
-    """S-103's sill-anchor lines for one level: the bolt offset the check grades.
+def sill_anchor_notes(model, storeys: Iterable[str],
+                      name: Callable[[list[str]], str] = ", ".join) -> list[str]:
+    """S-103's sill-anchor sentences for one level: the bolt offset the check grades.
 
-    Each distinct line once; where a level has more than one, each names the walls it covers.
+    Each distinct one once; where a level has more than one, each says which walls it covers,
+    in ``name``'s words for them.
     """
     straps = {(strap.core_tag, strap.framed_tag) for strap in model.embedded_straps}
     storeys = set(storeys)
@@ -102,24 +104,25 @@ def sill_anchor_notes(model, storeys: Iterable[str]) -> list[str]:
             continue
         wall = ret.element_tags[1]
         sills.setdefault(
-            f"{_frac(sb.sill_in)} PT PLATE FLUSH WITH THE STUD OUTSIDE FACE, "
-            f"{_frac(sb.on_core_in)} ON THE CONCRETE CORE.", set()).add(wall)
+            f"{_frac(sb.sill_in)} pressure-treated plate, flush with the outside face of the "
+            f"studs, {_frac(sb.on_core_in)} of it on the concrete.", set()).add(wall)
         bolts.setdefault(
-            f"1/2\" BOLTS, 3\"x3\" PLATE WASHERS, {_frac(sb.band[0])} TO "
-            f"{_frac(sb.band[1])} IN FROM THE SILL'S OUTSIDE EDGE (NOMINAL "
-            f"{_frac(sb.nominal_in)}): IN THE PLATE'S MIDDLE THIRD AND THE CORE "
-            "(IRC R403.1.6).", set()).add(wall)
+            f"1/2\" bolts with 3\" x 3\" plate washers, {_frac(sb.band[0])} to "
+            f"{_frac(sb.band[1])} in from the plate's outside edge (aim for "
+            f"{_frac(sb.nominal_in)}). That keeps them in the middle third of the plate and in "
+            "the concrete (IRC R403.1.6).", set()).add(wall)
         # Only a sill wider than its studs stands in a strap leaf's way.
         if sb.sill_in > sb.stud_in + _EPS and (ret.element_tags[0], wall) in straps:
             notched.add(wall)
-    lines = [*_covering("SILL", sills), *_covering("SILL ANCHORS", bolts)]
+    lines = [*_covering("Sill plate", sills, name), *_covering("Sill anchors", bolts, name)]
     if notched:
-        lines.append(f"SILL AT {', '.join(sorted(notched))}: NOTCH ITS INSIDE EDGE 4\" WIDE AT "
-                     "EACH CAST-IN STRAP HOLD-DOWN.")
+        lines.append(f"Sill plate at {name(sorted(notched))}: notch its inside edge 4\" wide at "
+                     "each cast-in hold-down strap.")
     return lines
 
 
-def _covering(head: str, found: dict[str, set[str]]) -> list[str]:
-    return [f"{head}: {text}" if len(found) == 1
-            else f"{head} AT {', '.join(sorted(walls))}: {text}"
+def _covering(head: str, found: dict[str, set[str]],
+              name: Callable[[list[str]], str]) -> list[str]:
+    return [f"{head} on concrete: {text}" if len(found) == 1
+            else f"{head} at {name(sorted(walls))}: {text}"
             for text, walls in found.items()]

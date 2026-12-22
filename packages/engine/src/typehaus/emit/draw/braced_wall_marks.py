@@ -1,0 +1,257 @@
+"""What S-103 calls things: one mark a braced wall line for the whole house, panels and
+hold-downs keyed off it, and the parts a long level is drawn in.
+
+Lines that stand over one another share a mark, so line 1 is line 1 on every floor. Nothing
+here is graded: a line carries the evaluation and end conditions the checks made of it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from typehaus.checks.structural.braced_wall_panels import EndCondition, end_conditions
+from typehaus.checks.structural.bracing_eval import LineEvaluation, PanelGrade, evaluate_storey
+from typehaus.emit.draw.foundation_views import Part
+from typehaus.emit.draw.view_titles import storey_name
+from typehaus.hardware.catalog import AllowableLoads, allowable_for_model
+from typehaus.model.enums import ConnectorKind
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve import compass
+from typehaus.resolve.braced_walls import (
+    KIND_BRACED,
+    KIND_ENGINEERED,
+    KIND_FOUNDATION,
+    KIND_INTERIOR,
+    BracedWallLine,
+    braced_wall_lines,
+    resolved_braced_wall_panels,
+)
+from typehaus.resolve.model import ResolvedModel
+
+#: Lines this close across their run, on different floors, are one line.
+_ONE_LINE_M = 12.0 * M_PER_IN
+#: A break between two buildings needs this much clear ground.
+_MIN_BREAK_M = 36.0 * M_PER_IN
+_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"   #: no I or O: they read as 1 and 0
+_UNMARKED = frozenset({KIND_ENGINEERED, KIND_FOUNDATION, KIND_INTERIOR})
+_COMPASS_WORDS = {"N": "north", "E": "east", "S": "south", "W": "west"}
+
+Key = tuple[str, str]
+
+
+@dataclass(frozen=True)
+class SheetLine:
+    """One line as the sheet shows it. ``side`` is +1 where outdoors is up or right of it."""
+
+    line: BracedWallLine
+    mark: str
+    wall: str                                  #: "House west wall"
+    side: float
+    evaluation: LineEvaluation | None = None
+    ends: tuple[EndCondition, ...] = ()
+
+    @property
+    def across(self) -> float:
+        """Its place across its own run, metres."""
+        return self.line.p0[1] if self.line.direction == "x" else self.line.p0[0]
+
+    @property
+    def panels(self) -> list[tuple[str, PanelGrade]]:
+        grades = self.evaluation.panels if self.evaluation is not None else ()
+        return [(f"{self.mark}.{i}", grade) for i, grade in enumerate(
+            sorted(grades, key=lambda g: self.from_start(g.panel.u0_m, g.panel.u1_m)), 1)]
+
+    @property
+    def runs_up(self) -> bool:
+        """Whether the line runs north or east from ``p0``."""
+        axis = 0 if self.line.direction == "x" else 1
+        return self.line.p1[axis] >= self.line.p0[axis]
+
+    def from_start(self, u0: float, u1: float) -> float:
+        """How far a run begins from the line's south or west end, metres."""
+        return u0 if self.runs_up else self.line.length_m - u1
+
+
+@dataclass(frozen=True)
+class HoldDown:
+    mark: str
+    tag: str
+    part: str
+    at: tuple[float, float]
+    line: SheetLine | None
+    panel: str                    #: the panel end it holds, "" for one no panel names
+    derived: bool
+    embedment_in: float | None    #: cast-in depth of a strap
+    anchor: str                   #: the bolt under a seated one
+    allowable: AllowableLoads | None
+
+
+def line_marks(model: ResolvedModel) -> dict[Key, str]:
+    """``(storey, tag) -> mark``: numbers west to east, letters south to north, ``SW`` for an
+    engineered wall. House-wide."""
+    level = {s: primary.tag for primary, here in model.plan.levels() for s in
+             [storey.tag for storey in here]}
+    found: dict[str, list[tuple[float, str, Key]]] = {"x": [], "y": []}
+    marks: dict[Key, str] = {}
+    engineered = 0
+    for storey in model.plan.storeys:
+        for line in braced_wall_lines(model, storey.tag):
+            key = (storey.tag, line.tag)
+            if line.kind == KIND_ENGINEERED:
+                engineered += 1
+                marks[key] = f"SW{engineered}"
+            elif line.kind not in _UNMARKED:
+                across = line.p0[1] if line.direction == "x" else line.p0[0]
+                found[line.direction].append((across, level.get(storey.tag, storey.tag), key))
+    for direction, rows in found.items():
+        groups: list[tuple[float, set[str], list[Key]]] = []
+        for across, where, key in sorted(rows):
+            # The same derived chain first, then the nearest.
+            home = min((g for g in groups if across - g[0] < _ONE_LINE_M and where not in g[1]),
+                       key=lambda g: (key[1] not in {tag for _s, tag in g[2]}, across - g[0]),
+                       default=None)
+            if home is None:
+                groups.append((across, {where}, [key]))
+            else:
+                home[1].add(where)
+                home[2].append(key)
+        for index, (_at, _where, keys) in enumerate(groups):
+            mark = str(index + 1) if direction == "y" else _letter(index)
+            marks.update(dict.fromkeys(keys, mark))
+    return marks
+
+
+def _letter(index: int) -> str:
+    turn, at = divmod(index, len(_LETTERS))
+    return _LETTERS[at] * (turn + 1)
+
+
+def sheet_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
+    """Every marked line on ``storey``'s level, each graded on its own storey."""
+    marks = line_marks(model)
+    out = []
+    for tag in model.plan.level_of(storey):
+        lines = braced_wall_lines(model, tag)
+        graded = {e.line.tag: e for e in evaluate_storey(model, tag)}
+        panels = resolved_braced_wall_panels(model, tag, lines)[0]
+        for line in lines:
+            if (tag, line.tag) not in marks:
+                continue
+            ends = (tuple(end_conditions(model, tag, line, lines, panels))
+                    if line.kind == KIND_BRACED else ())
+            side = _outdoors(model, line)
+            out.append(SheetLine(line, marks[tag, line.tag], _wall_name(model, storey, line, side),
+                                 side, graded.get(line.tag), ends))
+    return sorted(out, key=lambda s: (s.mark.startswith("SW"), s.line.direction == "x",
+                                      len(s.mark), s.mark, s.line.storey))
+
+
+def _outdoors(model: ResolvedModel, line: BracedWallLine) -> float:
+    axis = 1 if line.direction == "x" else 0
+    # An engineered screen may stand between buildings: outdoors is off the whole level.
+    storeys = ({line.storey} if line.kind != KIND_ENGINEERED
+               else set(model.plan.level_of(line.storey)))
+    ends = [p[axis] for wall in model.walls if wall.storey in storeys for p in wall.axis]
+    return 1.0 if line.p0[axis] >= (min(ends) + max(ends)) / 2.0 else -1.0
+
+
+def _wall_name(model: ResolvedModel, storey: str, line: BracedWallLine, side: float) -> str:
+    """``House west wall``: the building only where the level carries lines of several."""
+    normal = (0.0, side) if line.direction == "x" else (side, 0.0)
+    if line.kind == KIND_ENGINEERED:
+        return building_name(model, line.storey)
+    facing = _COMPASS_WORDS[compass.facade_name(normal, model.plan.project.site)]
+    place = place_names(model, storey).get(line.storey, "")
+    return f"{place} {facing} wall" if place else f"{facing.capitalize()} wall"
+
+
+def building_name(model: ResolvedModel, storey: str) -> str:
+    building = model.plan.building(model.plan.building_of(storey))
+    return building.name if building is not None else storey_name(storey)
+
+
+def place_names(model: ResolvedModel, storey: str) -> dict[str, str]:
+    """``storey tag -> "House"``, empty where the level's lines are all in one place."""
+    here = [tag for tag in model.plan.level_of(storey)
+            if any(line.kind not in (KIND_FOUNDATION, KIND_INTERIOR)
+                   for line in braced_wall_lines(model, tag))]
+    if len(here) < 2:
+        return {}
+    names = {}
+    for tag in here:
+        owner = model.plan.building_of(tag)
+        alone = sum(model.plan.building_of(other) == owner for other in here) == 1
+        names[tag] = building_name(model, tag) if alone else storey_name(tag)
+    return names
+
+
+def level_parts(model: ResolvedModel, storey: str) -> tuple[Part, Part] | None:
+    """South and north parts where the level's graded lines stand in two groups with clear
+    ground between them and no wall crosses the break; else ``None``."""
+    marked = sheet_lines(model, storey)
+    storeys = {s.line.storey for s in marked}
+    lines = [s for s in marked if s.evaluation is not None]
+    spans = sorted((min(s.line.p0[1], s.line.p1[1]), max(s.line.p0[1], s.line.p1[1]))
+                   for s in lines)
+    if not spans:
+        return None
+    reach, gap = spans[0][1], None
+    for lo, hi in spans:
+        if lo - reach > _MIN_BREAK_M and gap is None:
+            gap = (reach, lo)
+        reach = max(reach, hi)
+    if gap is None:
+        return None
+    walls = []
+    for wall in model.walls:
+        ys = [p[1] for layer in wall.layers for p in layer.polygon]
+        if wall.storey in storeys and ys:
+            walls.append((min(ys), max(ys)))
+    edges = sorted({gap[0], gap[1], *(y for span in walls for y in span if gap[0] < y < gap[1])})
+    clear = [(a, b) for a, b in zip(edges, edges[1:], strict=False)
+             if not any(lo < (a + b) / 2.0 < hi for lo, hi in walls)]
+    if not clear:
+        return None
+    south_end = max((hi for _lo, hi in walls if hi < gap[1] and _lo < gap[0]), default=gap[0])
+    at = sum(max(clear, key=lambda ab: ab[1] - ab[0])) / 2.0
+    names = place_names(model, storey)
+    here = [{names.get(s.line.storey, "") for s in lines if (s.line.p0[1] < at) == south}
+            for south in (True, False)]
+    told = [next(iter(h)).upper() if len(h) == 1 else "" for h in here]
+    if not all(told) or told[0] == told[1]:
+        told = ["SOUTH PART", "NORTH PART"]
+    return (Part(hi=at, name=told[0]),
+            Part(lo=at, beyond=south_end - 18.0 * M_PER_IN, name=told[1]))
+
+
+def hold_downs(model: ResolvedModel, storey: str, lines: list[SheetLine]) -> list[HoldDown]:
+    """Every hold-down at the foot of a wall on the level, in line order."""
+    storeys = set(model.plan.level_of(storey))
+    held = {ref: name for s in lines for name, grade in s.panels
+            for ref in grade.panel.hold_down_refs}
+    straps = {strap.tag: strap for strap in model.embedded_straps}
+    bolts = [e for e in model.plan.all_elements() if e.element_kind == "Connector"
+             and e.kind is ConnectorKind.ANCHOR_BOLT and e.position is not None]
+    rows = [(s.tag, s.part, s.leaf_xy, s.framed_tag, s.derived) for s in straps.values()]
+    for element in model.plan.all_elements():
+        if (element.element_kind == "Connector" and element.kind is ConnectorKind.HOLD_DOWN
+                and element.tag not in straps and element.position is not None):
+            framed = next((t for t in element.connects if (w := model.wall(t)) is not None
+                           and not w.is_foundation), None)
+            rows.append((element.tag, element.size or "", element.position.xy_m, framed, False))
+    found = []
+    for tag, part, at, framed, derived in rows:
+        wall = model.wall(framed) if framed else None
+        if wall is None or wall.storey not in storeys:
+            continue
+        line = next((s for s in lines if framed in s.line.wall_tags), None)
+        under = next((b.size or "" for b in bolts if abs(b.position.xy_m[0] - at[0]) < 0.05
+                      and abs(b.position.xy_m[1] - at[1]) < 0.05), "")
+        order = (len(lines) if line is None else lines.index(line),
+                 0.0 if line is None else line.from_start(*[line.line.station_m(at)] * 2))
+        strap = straps.get(tag)
+        found.append((order, tag, HoldDown(
+            "", tag, part, at, line, held.get(tag, ""), derived,
+            None if strap is None else strap.embedment_in, under, allowable_for_model(part))))
+    return [HoldDown(**{**row.__dict__, "mark": f"HD{i}"})
+            for i, (_order, _tag, row) in enumerate(sorted(found, key=lambda f: f[:2]), 1)]

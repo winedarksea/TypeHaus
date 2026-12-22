@@ -77,6 +77,10 @@ class TableRead:
 
     value: float
     row: str
+    #: What the row was entered at, short enough for a table cell on the sheet.
+    reading: tuple[str, ...] = ()
+    #: Which numbered adjustment of Table R602.10.3(2) this is.
+    item: int | None = None
 
     def __str__(self) -> str:
         return self.row
@@ -110,7 +114,8 @@ def required_bracing_length_ft(story_location: str, spacing_ft: float, speed_mph
         return None
     return TableRead(float(cell), (
         f"Table R602.10.3(1), V_ult <= {speed} mph, {_story_words(story_location)}, "
-        f"{spacing} ft braced wall line spacing, {method} column: {cell} ft"))
+        f"{spacing} ft braced wall line spacing, {method} column: {cell} ft"),
+        (f"{speed} mph", _story_words(story_location), f"{spacing} ft"))
 
 
 def _story_words(story_location: str) -> str:
@@ -196,7 +201,8 @@ def exposure_factor(exposure: str, stories: int) -> TableRead | None:
     if value is None:
         return None
     return TableRead(value, (f"Table R602.10.3(2) item 1, Exposure {exposure}, "
-                             f"{stories}-story structure: x{value:.2f}"))
+                             f"{stories}-story structure: x{value:.2f}"),
+                     (f"Exposure {exposure}",), 1)
 
 
 def eave_to_ridge_factor(height_ft: float, supports: str) -> TableRead | None:
@@ -213,7 +219,8 @@ def eave_to_ridge_factor(height_ft: float, supports: str) -> TableRead | None:
     label = "<= 5" if row == 5 else str(row)
     return TableRead(float(value), (
         f"Table R602.10.3(2) item 2, roof eave-to-ridge {label} ft, "
-        f"{supports.replace('_', ' ')}: x{value:.2f}"))
+        f"{supports.replace('_', ' ')}: x{value:.2f}"),
+        (f"{'5 ft or less' if row == 5 else f'{row} ft'}",), 2)
 
 
 def wall_height_factor(height_ft: float) -> TableRead | None:
@@ -223,7 +230,7 @@ def wall_height_factor(height_ft: float) -> TableRead | None:
         return None
     value = WALL_HEIGHT_FACTOR[row]
     return TableRead(value, (f"Table R602.10.3(2) item 3, {row} ft story height: "
-                             f"x{value:.2f}"))
+                             f"x{value:.2f}"), (f"{row} ft",), 3)
 
 
 def line_count_factor(lines: int) -> TableRead | None:
@@ -233,4 +240,4 @@ def line_count_factor(lines: int) -> TableRead | None:
     value = LINE_COUNT_FACTOR.get(min(lines, 5), LINE_COUNT_FACTOR[5])
     label = ">= 5" if lines >= 5 else str(lines)
     return TableRead(value, (f"Table R602.10.3(2) item 4, {label} braced wall lines per "
-                             f"plan direction: x{value:.2f}"))
+                             f"plan direction: x{value:.2f}"), (f"{label} lines",), 4)

@@ -28,11 +28,9 @@ from typehaus.checks.structural.bracing_tables import (
     STORY_FIRST_OF_TWO,
     STORY_TOP,
 )
-from typehaus.emit.draw.bracedwallplan import (
-    BWL_LAYER,
-    build_braced_wall_plan,
-    has_braced_wall_content,
-)
+from typehaus.emit.draw.braced_wall_linework import BWL_LAYER
+from typehaus.emit.draw.braced_wall_marks import line_marks
+from typehaus.emit.draw.bracedwallplan import build_braced_wall_plan, has_braced_wall_content
 from typehaus.emit.draw.scene import Polyline, Text
 from typehaus.findings import Result
 from typehaus.model.braced_wall import BracedWallPanel
@@ -268,7 +266,7 @@ def test_an_unrated_device_is_named_and_refused(catlin_model):
     class _Panel:
         hold_down_refs = ("CN-TEST-UNRATED",)
 
-    ok, sentence = _hold_down(_ctx(catlin_model), _Panel())
+    ok, sentence = _hold_down(catlin_model, _Panel())
     assert not ok
     assert "no allowable tension" in sentence
 
@@ -311,33 +309,85 @@ def test_the_basement_south_line_prints_the_other_reading(catlin_model_ro):
 
 # --- the sheet ---------------------------------------------------------------------------
 
+def _sheet(model, storey):
+    """The scene and its schedule blocks by title."""
+    blocks = []
+    scene = build_braced_wall_plan(model, storey, collect=blocks)
+    return scene, {block.title: block for block in blocks}
+
+
+def _drawn(scene):
+    return [n.content for n in scene.nodes if isinstance(n, Text)]
+
+
 def test_the_sheet_draws_the_panels_and_the_rows_it_read(catlin_model_ro):
-    scene = build_braced_wall_plan(catlin_model_ro, "main")
-    printed = " ".join([*(n.content for n in scene.nodes if isinstance(n, Text)), *scene.notes])
-    assert "REQ" in printed and "PROV" in printed
-    assert "Table R602.10.3(1)" in printed
-    assert "CN-M-BWHD-NE-E" in printed
-    assert "R602.10.8" in printed, "the conditions the PASS rests on"
+    scene, blocks = _sheet(catlin_model_ro, "main")
+    drawn = _drawn(scene)
+    panels = [row[0] for row in blocks["BRACED WALL PANEL SCHEDULE"].rows]
+    holds = [row[0] for row in blocks["HOLD-DOWN SCHEDULE"].rows]
+    assert panels and holds
+    assert all(drawn.count(mark) == 1 for mark in panels + holds)
+    assert "R602.10.8" in repr(blocks["BRACED WALL NOTES"]), "the conditions the PASS rests on"
     assert [n for n in scene.nodes if isinstance(n, Polyline) and n.layer == BWL_LAYER]
+    said = repr(blocks) + " ".join(drawn)
+    assert not re.search(r"BWL-|BWP-|CN-M-|not modelled", said), "model ids stay off the sheet"
 
 
-def test_every_printed_req_and_prov_is_the_checks_own(catlin_model_ro):
+def test_every_printed_number_is_the_checks_own(catlin_model_ro):
     """The garage shares the main level's sheet and not its story stack."""
-    printed, graded = [], []
+    marks = line_marks(catlin_model_ro)
+    graded = 0
     for primary, here in catlin_model_ro.plan.levels():
-        notes = " ".join(build_braced_wall_plan(catlin_model_ro, primary.tag).notes)
-        printed += re.findall(r"(BWL-[\w-]+): REQ ([\d.]+)' / PROV ([\d.]+)'", notes)
-        graded += [(e.line.tag, f"{e.required_ft:.2f}", f"{e.provided_ft:.2f}")
-                   for storey in here for e in evaluate_storey(catlin_model_ro, storey.tag)]
-    assert len(graded) == 12
-    assert sorted(printed) == sorted(graded)
+        if not has_braced_wall_content(catlin_model_ro, primary.tag):
+            continue
+        evaluations = {marks[storey.tag, e.line.tag]: e for storey in here
+                       for e in evaluate_storey(catlin_model_ro, storey.tag)}
+        graded += len(evaluations)
+        _scene, blocks = _sheet(catlin_model_ro, primary.tag)
+        if not evaluations:
+            assert "BRACED WALL LINE SCHEDULE" not in blocks
+            assert "designated" not in repr(blocks)
+            continue
+        table = blocks["BRACED WALL LINE SCHEDULE"]
+        printed = {row[0]: dict(zip(table.columns, row, strict=True)) for row in table.rows}
+        assert set(printed) == set(evaluations)
+        for mark, e in evaluations.items():
+            assert printed[mark]["REQUIRED"] == f"{e.required_ft:.2f}'"
+            assert printed[mark]["PROVIDED"] == f"{e.provided_ft:.2f}'"
+        table = blocks["REQUIRED LENGTH, FACTOR BY FACTOR"]
+        seen = []
+        for row in table.rows:
+            factors = [float(m) for cell in row for m in re.findall(r"× ([\d.]+)", cell)]
+            base = float(row[table.columns.index("BASE")].rstrip("'"))
+            for mark in row[0].split(", "):
+                seen.append(mark)
+                e = evaluations[mark]
+                assert row[-1] == f"{e.required_ft:.2f}'"
+                product = base
+                for factor in factors:
+                    product *= factor
+                assert product == pytest.approx(e.required_ft, abs=0.01)
+        assert sorted(seen) == sorted(evaluations)
+        table = blocks["BRACED WALL PANEL SCHEDULE"]
+        counts = table.columns.index("COUNTS")
+        for mark, e in evaluations.items():
+            total = sum(float(row[counts].rstrip("'")) for row in table.rows
+                        if row[0].split(".")[0] == mark)
+            assert total == pytest.approx(e.provided_ft, abs=0.05)
+    assert graded == 12
+
+
+def test_a_line_keeps_its_mark_on_every_floor(catlin_model_ro):
+    marks = line_marks(catlin_model_ro)
+    main, second = ({m for (tag, _line), m in marks.items() if tag == storey}
+                    for storey in ("main", "second"))
+    assert second <= main
 
 
 def test_the_sheet_labels_a_line_that_owes_no_length(catlin_model_ro):
-    printed = " ".join(n.content for n in build_braced_wall_plan(catlin_model_ro, "attic").nodes
-                       if isinstance(n, Text))
-    assert "GABLE END" in printed
-    assert "RAFTER PLATE" in printed
+    said = repr(_sheet(catlin_model_ro, "attic")[1]["LINES WITH NO REQUIRED PANEL LENGTH"])
+    assert "Gable end" in said
+    assert "Rafter plate" in said
 
 
 def test_a_shear_panel_schedule_must_name_a_nailed_sheathing_layer(catlin_model_ro):
