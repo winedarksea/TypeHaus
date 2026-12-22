@@ -79,7 +79,15 @@ def emit_overhead_hatches(c: Canvas, model: ResolvedModel, storey: str) -> None:
     for record in model.attic_accesses:
         shape = Polygon([to_in(p) for p in record.ring])
         if record.storey == storey and c.holds((shape.centroid.x, shape.centroid.y)):
-            _beside(c, shape, ("ATTIC HATCH", "ABOVE"))
+            for words in (("ATTIC HATCH", "ABOVE"), ("ATTIC", "HATCH", "ABOVE")):
+                block = [(t, NOTE) for t in words]   # in the hatch, or it names another room
+                size = _stack_size(c, block)
+                found = c.best(size, _grid(c, shape, *size))
+                if found is not None and found[1] < HARD:
+                    _stack(c, found[0], block)
+                    break
+            else:
+                _beside(c, shape, ("ATTIC HATCH", "ABOVE"))
 
 
 def emit_open_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
