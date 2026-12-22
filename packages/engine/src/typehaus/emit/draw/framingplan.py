@@ -13,6 +13,7 @@ from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
+from typehaus.emit.draw.elevation import display_facing
 from typehaus.emit.draw.foundation_labels import add_label
 from typehaus.emit.draw.foundation_legend import (
     KeyRow,
@@ -54,6 +55,7 @@ from typehaus.emit.draw.schedule_block import (
     emit_block_columns,
     metrics_for,
 )
+from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import (
     BEARING,
     LOCATING,
@@ -69,6 +71,8 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 _DOT_PT = 2.2
+_SAME_LINE_M = 0.003
+_BESIDE_POST_M = 0.1524
 _KEY_LAYER = "A-ANNO-SYMB"
 _HEAVY = frozenset({"trimmer", "header", "sister_joist"})
 
@@ -147,6 +151,7 @@ def _framing_tiers(model: ResolvedModel,
     held = {*bearing, *(w.tag for level in levels for w in level.role_bearing_walls)}
     bearing_xs, bearing_ys = bearing_stations(model, bearing)
     xs, ys = list(bearing_xs), list(bearing_ys)
+    beside = {beam.tag for beam, _post, _axis, _off in _beams_beside_posts(model, levels)}
     for level in levels:
         for post in level.posts:
             x, y = post.position.xy_m
@@ -154,7 +159,8 @@ def _framing_tiers(model: ResolvedModel,
             ys.append(y)
         for beam, _span in level.beams:
             start, end = model.plan.by_tag(beam.start_node), model.plan.by_tag(beam.end_node)
-            if start is not None and end is not None and not beam.ledger_on:
+            if start is not None and end is not None and not (beam.ledger_on
+                                                              or beam.tag in beside):
                 beam_xs, beam_ys = line_stations([(start.position.xy_m, end.position.xy_m)])
                 xs.extend(beam_xs)
                 ys.extend(beam_ys)
@@ -168,6 +174,34 @@ def _framing_tiers(model: ResolvedModel,
     return [Tier(LOCATING, tuple(xs), tuple(ys)),
             Tier(BEARING, tuple(bearing_xs), tuple(bearing_ys)),
             overall_tier("O/A FACE WALL", below)]
+
+
+def _beams_beside_posts(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[tuple]:
+    """``(beam, post, axis, offset m)``: a beam a few inches off a post's line, which a note
+    sets out from the post, the string having no room for it."""
+    posts = {post.tag: post for level in levels for post in level.posts}
+    out = {}
+    for level in levels:
+        for beam, _span in level.beams:
+            start, end = model.plan.by_tag(beam.start_node), model.plan.by_tag(beam.end_node)
+            if start is None or end is None or beam.ledger_on:
+                continue
+            for axis, found in enumerate(line_stations([(start.position.xy_m,
+                                                         end.position.xy_m)])):
+                near = [(abs(at - post.position.xy_m[axis]), post.tag, at) for at in found
+                        for post in posts.values()]
+                if near and _SAME_LINE_M < min(near)[0] < _BESIDE_POST_M:
+                    _gap, tag, at = min(near)
+                    out[beam.tag] = (beam, posts[tag], axis, at - posts[tag].position.xy_m[axis])
+    return list(out.values())
+
+
+def _beside_notes(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[str]:
+    marks = levels[0].marks
+    return [f"{marks[beam.tag]} is centered {feet_inches(abs(off))} "
+            f"{display_facing(model, (('west', 'east'), ('south', 'north'))[axis][off > 0.0])} "
+            f"of the center of {marks[post.tag]}."
+            for beam, post, axis, off in _beams_beside_posts(model, levels)]
 
 
 def _bearing_storeys(levels: tuple[FramedLevel, ...]) -> list[str]:
@@ -272,7 +306,8 @@ def _blocks(model: ResolvedModel, levels: tuple[FramedLevel, ...], places) -> li
     if openings.rows:
         blocks.append(openings)
     blocks.append(NoteBlock(title="FRAMING NOTES", numbered=True,
-                            notes=tuple(storey_framing_notes(model, levels))))
+                            notes=(*_beside_notes(model, levels),
+                                   *storey_framing_notes(model, levels))))
     if (gaps := open_items_table(model, memo(
             model, ("open_items", levels[0].floor.storey),
             lambda: framing_open_items(model, levels)))) is not None:
