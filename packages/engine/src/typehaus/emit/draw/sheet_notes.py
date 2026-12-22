@@ -75,7 +75,8 @@ MAX_KEYED = 10
 _SECTION = re.compile(r"^\s*##\s+Sheet\s+notes\s*$", re.IGNORECASE)
 _SUBHEAD = re.compile(r"^\s*###\s+(.+?)\s*$")
 _ANY_H2 = re.compile(r"^\s*#{1,2}\s+")
-#: ``[K1 @ W-M-N-EXT#layer:sheathing:out]`` — key, anchor uid, anchor face. Backticks are
+#: ``[K1 @ W-M-N-EXT#layer:sheathing:out]`` — key, anchor uid, anchor face. A fourth word
+#: (``:top``/``:bottom``/``:head``/``:sill``/``:jamb``) says where up the layer. Backticks are
 #: tolerated around it because an author who writes markdown will reach for them.
 _KEY = re.compile(
     r"^`?\[\s*(?P<key>[A-Za-z0-9]+)\s*(?:@\s*(?P<uid>[^\]#\s]+)"

@@ -29,7 +29,7 @@ source:
 - Wall: 2x6 studs, 1/2" plywood, 4" of 2 lb closed-cell foam in one pass.
 - Girts: KDAT 2x4 laid flat, horizontal, 24" o.c., on three-ply 4-1/2" KDAT blocks.
 - Blocks land on every other stud, 32" o.c. from the layout line.
-- One 8" TimberLOK TLOK08 per crossing, 1-1/2" into the stud. 1,131 total.
+- One 8" TimberLOK TLOK08 per crossing, 1-1/2" into the stud. Count: S-602.
 - Cladding faces off sheathing: E/W PBR 7-1/4"; N/S BBD75 6-3/4".
 - Block stands 1/2" proud of the foam. That gap is the drainage plane.
 - Window mount plane is the girt face, 6" outboard of the sheathing.
@@ -41,7 +41,7 @@ source:
 - [K3] Block each course the post crosses, at 24" max, and across the RO.
 - [K4] Field courses stop 3-1/2" clear of each RO.
 - [K5] Fluid-applied pan on the buck: dam on a strip, 1/4"/ft, over the sill course.
-- [K6 @ host#layer:spray-foam:out] Steel head cap from the foam face over the course, face leg over 58114XX; panel end on a perforated strip. Strip in.
+- [K6 @ host#layer:spray-foam:out:head] Steel head cap from the foam face over the course, face leg over 58114XX; panel end on a perforated strip. Strip in.
 - [K7 @ host#layer:cladding:out] Sealant at the cladding-to-frame joint, at the mount plane, under the drip.
 
 ### Spec 06 10 00

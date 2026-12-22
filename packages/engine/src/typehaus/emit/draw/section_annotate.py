@@ -9,17 +9,15 @@ Nothing here is a second copy of the elevation's machinery. The level ladder
 (:func:`~typehaus.emit.draw.elevation_annotate.merged_levels`,
 :func:`~typehaus.emit.draw.elevation_annotate.emit_level_markers`,
 :func:`~typehaus.emit.draw.elevation_annotate.emit_level_dimensions`) and the ground
-profile (:func:`~typehaus.emit.draw.elevation_annotate.grade_profile_points`,
-:func:`~typehaus.emit.draw.elevation_annotate.emit_grade_hatch`) are the elevations',
+hatch (:func:`~typehaus.emit.draw.elevation_annotate.emit_grade_hatch`) are the elevations',
 called here; the room naming rule is :func:`~typehaus.emit.draw.plan_labels.
 room_display_name`, the floor plans'. A section that invented its own would be a second
 place for "MAIN FLOOR EL. 0'-0"" to be computed, and the two would drift.
 
 What this module *does* own is the difference between the two drawings:
 
-* **The frame.** A section's (u, z) is the cut plane's, not a viewing direction's — but the
-  two are the same shape, so one ``ElevationView`` maps the cut and the grade sampling
-  reads real spot elevations within 10' of the cut line rather than of a facade.
+* **The ground.** Read off the finished-grade surface on the cut line itself, and drawn only
+  where that line is open ground.
 * **Lettering.** The elevations letter in model inches; a section is drawn four times
   larger, so everything here is a printed size in points (``typography``) and only the
   *reservation* is converted to model inches — at the smaller of the two papers A-301
@@ -29,7 +27,10 @@ What this module *does* own is the difference between the two drawings:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
+
+from shapely.geometry import LineString
 
 from typehaus.emit.draw.annotate import LabelSpec, PlacedLabel, dodge, label_box
 from typehaus.emit.draw.elevation_annotate import (
@@ -37,15 +38,12 @@ from typehaus.emit.draw.elevation_annotate import (
     emit_grade_hatch,
     emit_level_dimensions,
     emit_level_markers,
-    grade_profile_points,
-    interpolate_profile,
     label_at,
     level_text,
     merged_levels,
 )
-from typehaus.emit.draw.elevation_project import ElevationView, view_for
 from typehaus.emit.draw.lineweights import CUT_HEAVY
-from typehaus.emit.draw.plan_labels import feet_inches, room_display_name
+from typehaus.emit.draw.plan_labels import _ceiling_planes, feet_inches, room_display_name
 from typehaus.emit.draw.scene import (
     IRNode,
     Leader,
@@ -66,6 +64,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
+from typehaus.resolve.site_surface import ground_surface, open_ground_along
 
 __all__ = ["annotate_building_section"]
 
@@ -106,6 +105,12 @@ _COLUMN_GAP_IN = 12.0
 #: system's own poché and well under any ceiling the cut passes.
 _ROOM_LABEL_RISE_IN = 24.0
 
+#: How far the ground line runs past the drawn cut, and its sampling pitch, metres.
+_GRADE_REACH_M = 24.0 * M_PER_IN
+_GRADE_SAMPLE_M = 24.0 * M_PER_IN
+#: A strip narrower than this (between a wall and its walk) cannot hold the line and hatch.
+_GRADE_SHORTEST_M = 12.0 * M_PER_IN
+
 #: The families the left-hand callout column names, outermost member of each. Deliberately
 #: three and not "every assembly the cut crosses": this plane crosses eight distinct wall
 #: assemblies on catlin, and eight leaders reaching into a drawing with about six feet of
@@ -137,7 +142,7 @@ def annotate_building_section(scene: Scene, model: ResolvedModel, plane: CutPlan
     b = SceneBuilder(name=scene.name, units=scene.units)
     b.extend(list(scene.nodes))
     spans = _drawn_spans(scene.nodes)
-    ground_u1, caption = _emit_grade(b, model, plane, bounds, spans)
+    ground_u1, caption = _emit_grade(b, model, plane, bounds, crop)
     # The ground line is part of the *drawing*; the datum column starts clear of it, not of
     # the building. Without this the column stood in the middle of the hatched earth.
     _emit_level_column(b, model, max(bounds[2], ground_u1), plane, crop)
@@ -237,105 +242,51 @@ def _geometry_bounds(scene: Scene) -> tuple[float, float, float, float] | None:
     return min(us), min(zs), max(us), max(zs)
 
 
-def _view_of(plane: CutPlane) -> tuple[ElevationView, float]:
-    """The ``ElevationView`` whose (u, depth) frame is this cut's, and the cut's depth.
-
-    A section along x has u = world x and depth = world y, which is exactly the south
-    view; a section along y has u = world y against the east view's depth of -x. Reusing
-    the projector's own views is what lets the grade sampler — written for a facade —
-    capture the spot elevations near a *cut line* without knowing it is doing so.
-    """
-    if plane.axis == "x":
-        return view_for("south"), plane.station_m
-    return view_for("east"), -plane.station_m
-
-
 def _emit_grade(b: SceneBuilder, model: ResolvedModel, plane: CutPlane,
-                bounds: tuple[float, float, float, float],
-                spans: dict[str, _DrawnExtent]
+                bounds: tuple[float, float, float, float], crop=None,
                 ) -> tuple[float, tuple[float, float, float, float] | None]:
-    """The ground line either side of the building, hatched, captioned at its left end.
+    """The ground line where the cut crosses open ground, hatched, captioned at its left end.
 
-    The section draws a basement and its footings; without this nothing on the sheet says
-    which of that is buried. Sampled from the same spot elevations the elevations read, in
-    a capture band around the cut line rather than around a facade — and the *symmetric*
-    default band, deliberately: a cut has soil on both sides of it, where a facade has
-    ground on one side and the rest of the house on the other. Structure spots (a sunken
-    court floor) are already excluded by ``grade_profile_points``; the court's own outline
-    reaches the sheet through ``_footprint_at_grade`` / ``_outboard_profiles``, which clip
-    the ground line at buried geometry.
-
-    Drawn **outboard of the building only**. A section's ground line stops where it meets
-    the foundation; run straight through, it draws earth across the basement it is
-    supposed to bound. Returns the u the ground reached on the right and the caption's
-    reserved box, model inches: the datum column has to stand clear of the one and the
-    callouts have to dodge the other.
+    Heights come off ``ground_surface`` and the runs off ``open_ground_along``, so the line
+    meets each foundation at the site grade, stops at a wall, a slab or the sunken court, and
+    never crosses an interior. An authored crop bounds it. Returns the u the ground reached
+    on the right and the caption's reserved box, model inches: the datum column stands clear
+    of the one and the callouts dodge the other.
     """
-    view, depth = _view_of(plane)
-    lo_u, _z0, hi_u, _z1 = bounds
-    points = grade_profile_points(model, view, depth,
-                                  lo_u * M_PER_IN, hi_u * M_PER_IN)
-    if len(points) < 2:
-        return hi_u, None
-    footprint = _footprint_at_grade(spans, points)
-    segments = [segment for segment in _outboard_profiles(points, footprint) if segment]
-    for segment in segments:
-        poly = tuple((u / M_PER_IN, z / M_PER_IN) for u, z in segment)
-        b.add(Polyline(points=poly, layer="L-SITE-GRAD", lineweight=CUT_HEAVY))
-        emit_grade_hatch(b, segment)
-    caption = None
-    if segments:
-        head = segments[0][0]
-        at = (head[0] / M_PER_IN, head[1] / M_PER_IN - ANNO_IN)
-        b.add(Text(anchor=at, content="GRADE", height=ANNO_IN, height_pt=ANNO_PT,
-                   layer="L-SITE-GRAD"))
-        caption = _padded(label_box(at, "GRADE", ANNO_PT, "left",
-                                    SECTION_RESERVATION_SCALE))
-    return points[-1][0] / M_PER_IN, caption
+    lo, hi = bounds[0] * M_PER_IN - _GRADE_REACH_M, bounds[2] * M_PER_IN + _GRADE_REACH_M
+    if crop is not None:
+        lo, hi = max(lo, crop[0][0]), min(hi, crop[1][0])
+    if hi - lo < 1e-6:
+        return bounds[2], None
+    axis = 0 if plane.axis == "x" else 1
 
+    def at(u: float) -> tuple[float, float]:
+        return (u, plane.station_m) if axis == 0 else (plane.station_m, u)
 
-def _footprint_at_grade(spans: dict[str, _DrawnExtent],
-                        points: list[tuple[float, float]]) -> tuple[float, float] | None:
-    """The (u0, u1) the building occupies where the ground meets it, **metres**.
-
-    An element counts as buried-and-drawn when the ground profile passes through its own
-    z-range somewhere across its span — foundation walls, their insulation and the
-    protection panel outboard of them. ``None`` when the ground clears everything, which
-    is a slab-on-grade cut and wants an unbroken line.
-    """
-    lo: float | None = None
-    hi: float | None = None
-    for (u0, z0, u1, z1) in (extent.box for extent in spans.values()):
-        grade_z = interpolate_profile(points, (u0 + u1) / 2.0 * M_PER_IN) / M_PER_IN
-        if not z0 <= grade_z <= z1:
+    surface = ground_surface(model)
+    segments = []
+    for run in open_ground_along(model, LineString([at(lo), at(hi)])):
+        u0, u1 = sorted(point[axis] for point in (run.coords[0], run.coords[-1]))
+        if u1 - u0 < _GRADE_SHORTEST_M:
             continue
-        lo = u0 if lo is None else min(lo, u0)
-        hi = u1 if hi is None else max(hi, u1)
-    if lo is None or hi is None:
-        return None
-    return lo * M_PER_IN, hi * M_PER_IN
-
-
-def _outboard_profiles(points: list[tuple[float, float]],
-                       footprint: tuple[float, float] | None
-                       ) -> list[list[tuple[float, float]]]:
-    """The ground profile split into the run left of the building and the run right of it."""
-    if footprint is None:
-        return [points]
-    return [_clip_profile(points, points[0][0], footprint[0]),
-            _clip_profile(points, footprint[1], points[-1][0])]
-
-
-def _clip_profile(points: list[tuple[float, float]], u_lo: float,
-                  u_hi: float) -> list[tuple[float, float]]:
-    """``points`` restricted to [u_lo, u_hi], with the cut ends interpolated onto it."""
-    u_lo = max(u_lo, points[0][0])
-    u_hi = min(u_hi, points[-1][0])
-    if u_hi - u_lo < 1e-9:
-        return []
-    inner = [(u, z) for (u, z) in points if u_lo < u < u_hi]
-    return [(u_lo, interpolate_profile(points, u_lo)), *inner,
-            (u_hi, interpolate_profile(points, u_hi))]
+        steps = 1 if surface.flat else max(1, math.ceil((u1 - u0) / _GRADE_SAMPLE_M))
+        points = [(u, surface.z_at(*at(u)))
+                  for u in (u0 + (u1 - u0) * k / steps for k in range(steps + 1))]
+        if crop is None or all(crop[0][1] <= z <= crop[1][1] for _u, z in points):
+            segments.append(points)
+    if not segments:
+        return bounds[2], None
+    segments.sort()
+    for segment in segments:
+        b.add(Polyline(points=tuple((u / M_PER_IN, z / M_PER_IN) for u, z in segment),
+                       layer="L-SITE-GRAD", lineweight=CUT_HEAVY))
+        emit_grade_hatch(b, segment)
+    head = segments[0][0]
+    where = (head[0] / M_PER_IN, head[1] / M_PER_IN - ANNO_IN)
+    b.add(Text(anchor=where, content="GRADE", height=ANNO_IN, height_pt=ANNO_PT,
+               layer="L-SITE-GRAD"))
+    caption = _padded(label_box(where, "GRADE", ANNO_PT, "left", SECTION_RESERVATION_SCALE))
+    return max(bounds[2], segments[-1][-1][0] / M_PER_IN), caption
 
 
 def _emit_level_column(b: SceneBuilder, model: ResolvedModel, edge_u: float,
@@ -404,14 +355,9 @@ def _emit_room_names(b: SceneBuilder, model: ResolvedModel, plane: CutPlane,
         b.add(Text(anchor=(centre_u, z_in), content=name,
                    height=ROOM_IN, height_pt=ROOM_PT, layer="A-AREA-IDEN",
                    align="center"))
-        # Floor-to-ceiling under the name. A building section is where a reviewer looks for
-        # headroom, and the datum ladder beside the drawing cannot answer it: that ladder
-        # gives top-of-PLATE, and a room under a soffit, a dropped ceiling or a rake
-        # finishes somewhere else entirely — catlin's north closet is 7'-3" under an
-        # 8'-11 1/2" plate. ``clear_height_m`` is the number ``code.R305_ceiling_height``
-        # grades, so the sheet and the check state one height.
-        clear = getattr(room, "clear_height_m", None)
-        clg = f"CLG {feet_inches(clear / M_PER_IN)}" if clear else ""
+        # The plan's own ceiling caption, for the plane over this cut: a soffit's low point
+        # (``clear_height_m``) is not the room's ceiling.
+        clg = _ceiling_caption(model, room, plane)
         # The CLG line is longer than most names: it must fit the room too (D2-004).
         if clg and (u1 - u0) / M_PER_IN < len(clg) * ROOM_PT * CHAR_ASPECT * per_pt:
             clg = ""
@@ -424,6 +370,19 @@ def _emit_room_names(b: SceneBuilder, model: ResolvedModel, plane: CutPlane,
                        # the name to anything walking the layer — which two annotation
                        # tests do, and which is how they caught it.
                        layer="A-ANNO-DIMS", align="center"))
+
+
+def _ceiling_caption(model: ResolvedModel, room, plane: CutPlane) -> str:
+    """The floor plan's caption for the ceiling plane the cut crosses longest."""
+    floor = room_finished_floor_elevation(model, room)
+    best = max(((sum(hi - lo for record in records
+                     for lo, hi in ring_intervals(tuple(record.outline), plane)), caption)
+                for caption, _area, records in _ceiling_planes(model, room, floor)),
+               default=(0.0, ""), key=lambda item: item[0])
+    if best[0] > 0.0:
+        return best[1]
+    clear = getattr(room, "clear_height_m", None)
+    return f"CLG {feet_inches(clear / M_PER_IN)}" if clear else ""
 
 
 def _emit_envelope_callouts(b: SceneBuilder, model: ResolvedModel,
