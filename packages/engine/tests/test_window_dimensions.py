@@ -43,7 +43,7 @@ def test_schedule_frame_dimensions_match_the_rendered_frame(catlin_model_ro):
         dimensions = window_frame_dimensions(opening)
         if dimensions is None:
             unresolved.append(opening.tag)
-            assert _frame_size_text(dimensions) == "UNRESOLVED"
+            assert _frame_size_text(dimensions) == "Not resolved"
             continue
         width, height, sill = dimensions
         wall = catlin_model_ro.wall(opening.host_wall)
@@ -87,23 +87,39 @@ def test_ifc_window_sizes_follow_frames_and_keep_voids_at_rough_openings(
             == pytest.approx(opening.height_m)
 
 
-def test_schedule_labels_both_sizes_and_identifies_the_manual_detail(catlin_model_ro):
+def test_schedule_gives_rough_and_frame_sizes_and_the_openings_with_no_unit(catlin_model_ro):
+    from typehaus.emit.draw.schedule_block import ScheduleTable
     from typehaus.emit.draw.schedules.openings import opening_tables
 
-    table, rough = opening_tables(catlin_model_ro, "window")
-    assert table.columns[5:7] == ("RO", "Modeled frame")
-    assert not {row[1] for row in table.rows} & {row[0] for row in rough.rows}
-    assert "D-B-GYM" in {row[0] for row in rough.rows}  # a doorless passage has no unit
-    assert all(len(row) == len(table.columns) for row in table.rows)
-    by_tag = {row[1]: row for row in table.rows}
-    assert by_tag["WIN-S-BED1"][5:7] == ("2'-3 1/2\" × 4'-0\"", "2'-2 3/16\" × 3'-10 13/16\"")
-    assert by_tag["WIN-S-PLANT3"][5:7] == ("2'-3 1/2\" × 4'-6\"", "2'-2 3/16\" × 4'-4 13/16\"")
-    # The house's own frame on the LP court face (2026-11-24); behind brick it was bucked
-    # through the foam at 1'-10 7/8" (resolve/veneer_window_frame.py).
-    assert by_tag["WIN-B-SAUNA"][6] == "1'-0 11/16\" × 1'-10 13/16\""
-    # Its 93 mm unit stood 3/16" proud of the brick court's 4.06" foam buck; the LP walkout's
-    # deeper EXT_2X6 seat takes it whole (2026-11-24).
-    assert by_tag["WIN-B-SAUNA"][7] == "0'-3 11/16\""
+    tables = {t.title: t for t in opening_tables(catlin_model_ro, "window")
+              if isinstance(t, ScheduleTable)}
+    units, types = tables["WINDOW SCHEDULE"], tables["WINDOW TYPES"]
+    assert all(len(row) == len(t.columns) for t in tables.values() for row in t.rows)
+    count = units.columns.index("QTY")
+    assert sum(int(row[count]) for row in units.rows) == 40
+    assert "STAIR to GYM" in {row[0] for row in tables["WALL OPENINGS WITH NO WINDOW OR DOOR"].rows}
+    room, rough = units.columns.index("ROOM"), units.columns.index("ROUGH OPENING")
+    by_room = {row[room]: row for row in units.rows}
+    assert by_room["BED1"][rough] == "2'-3 1/2\" × 4'-0\""
+    frame = {row[0]: row[types.columns.index("FRAME SIZE")] for row in types.rows}
+    assert frame[by_room["BED1"][0]] == "2'-2 3/16\" × 3'-10 13/16\""
+    # The house's own frame on the LP court face, not a buck through the foam.
+    assert frame[by_room["SAUNA"][0]] == "1'-0 11/16\" × 1'-10 13/16\""
+
+
+def test_an_escape_window_with_no_published_opening_says_it_is_estimated(starter_dir):
+    from typehaus.emit.draw.schedules.openings import opening_tables
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    model, _ = resolve(load_plan(starter_dir).plan)
+    tables = {t.title: t for t in opening_tables(model, "window")}
+    units = tables["WINDOW SCHEDULE"]
+    said = {row[units.columns.index("ESCAPE")] for row in units.rows}
+    assert "Yes, estimated" in said and "Yes" not in said
+    assert any("Yes, estimated" in note for note in tables["WINDOW NOTES"].notes)
+    assert any("escape openings with no published" in row[1]
+               for row in tables["OPEN ITEMS"].rows)
 
 
 def test_orderable_size_rounds_down_and_never_past_the_envelope():

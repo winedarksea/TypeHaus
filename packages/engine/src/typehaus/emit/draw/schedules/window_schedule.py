@@ -1,96 +1,166 @@
-"""A-602 — the window schedule, then the rough openings that take no unit.
-
-A window row says which supplier and frame it is ordered as (``WindowType.product_ref``,
-``frame_depth``) and which jamb an operable sash hinges on (``Window.hinge``). A rough
-opening (a doorless passage, a service penetration, a niche) has no unit, so it gets its
-own short table rather than a row of ``—`` in the window columns.
-"""
+"""A-602: each window and what the code reads there, each unit as it is ordered and drawn,
+what is still open, and the wall openings that take no unit."""
 
 from __future__ import annotations
 
-from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.opening_facts import (
+    NONE,
+    DetailRefs,
+    area_sf,
+    code_facts,
+    counted,
+    detail_refs,
+    facade,
+    hinge_side,
+    join_marks,
+    level_name,
+    product_name,
+    room_of,
+    side_names,
+)
 from typehaus.model.enums import WindowOperation
-from typehaus.resolve import compass
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model_window_seat import window_frame_dimensions
 
-WINDOW_COLUMNS = ("Mark", "Tag", "Type", "Product", "Operation", "RO", "Modeled frame",
-                  "Frame depth", "Hinge", "RO sill", "Net clear", "U-factor", "SHGC", "VT",
-                  "Tempered")
-ROUGH_COLUMNS = ("Tag", "Wall", "RO", "RO sill", "Depth", "Serves")
+UNIT_COLUMNS = ("MARK", "QTY", "ROOM", "LEVEL", "FACES", "OPERATION", "HINGE", "ROUGH OPENING",
+                "RO SILL", "RO HEAD", "NET CLEAR", "CLEAR SF", "ESCAPE", "TEMPERED", "SECTION",
+                "HEAD", "SILL")
+TYPE_COLUMNS = ("MARK", "QTY", "PRODUCT", "FRAME SIZE", "FRAME DEPTH", "U-FACTOR", "SHGC", "VT",
+                "GLASS")
+ROUGH_COLUMNS = ("WHERE", "LEVEL", "WHAT IT IS", "OPENING", "BOTTOM", "DEPTH")
+NOT_STATED = "Not stated"
+
+ESTIMATED = "Yes, estimated"
+
+_WORDS = {WindowOperation.FIXED: "Fixed", WindowOperation.CASEMENT: "Casement",
+          WindowOperation.DOUBLE_HUNG: "Double hung", WindowOperation.SLIDER: "Sliding",
+          WindowOperation.AWNING: "Awning", WindowOperation.TILT_TURN: "Tilt and turn"}
+_SIDE_HUNG = (WindowOperation.CASEMENT, WindowOperation.TILT_TURN)
+_DUCTS = {"outdoor_air": "Outdoor air duct", "supply": "Supply air duct",
+          "return": "Return air duct", "exhaust": "Exhaust duct", "dryer": "Dryer vent",
+          "transfer": "Air transfer grille"}
+_PIPES = {"water_cold": "Cold water pipe", "water_hot": "Hot water pipe", "gas": "Gas pipe",
+          "refrigerant": "Refrigerant lines", "drain": "Drain pipe", "vent": "Plumbing vent",
+          "radon": "Radon vent", "sump_discharge": "Sump discharge pipe",
+          "flue": "Appliance vent", "combustion_air": "Combustion air pipe"}
 
 
-def window_tables(model, ordered, windows, marks) -> list[ScheduleTable]:
-    from typehaus.emit.draw.schedules.openings import ro_sill_m
-
-    rows, rough = [], []
-    for opening in ordered:
-        if opening.is_door:
-            continue
-        if opening.kind == "rough_opening":
-            rough.append(_rough_row(model, opening, ro_sill_m(model, opening)))
-        else:
-            rows.append(_window_row(model, opening, windows.get(opening.type_ref or ""),
-                                    marks, ro_sill_m(model, opening)))
-    tables = [ScheduleTable("WINDOW SCHEDULE", WINDOW_COLUMNS, tuple(rows))]
+def window_tables(model, ordered, windows, marks) -> list[ScheduleBlock]:
+    units = [o for o in ordered if not o.is_door and o.kind != "rough_opening"]
+    rough = [o for o in ordered if not o.is_door and o.kind == "rough_opening"]
+    tables: list[ScheduleBlock] = []
+    if units:
+        tables += _unit_tables(model, units, windows, marks)
     if rough:
-        tables.append(ScheduleTable("ROUGH OPENINGS — NO UNIT (PASSAGES, PENETRATIONS, NICHES)",
-                                    ROUGH_COLUMNS, tuple(rough)))
+        tables.append(ScheduleTable(
+            "WALL OPENINGS WITH NO WINDOW OR DOOR", ROUGH_COLUMNS,
+            tuple(_rough_row(model, o) for o in rough),
+            ("They have no mark. Frame, sleeve or line each to the size given.",)))
     return tables
 
 
-def _window_row(model, opening, spec, marks, sill_m) -> tuple[str, ...]:
-    from typehaus.emit.draw.schedules.openings import _fi, energy_columns, size_pair
-    from typehaus.takeoff.product_labels import product_label
+def _unit_tables(model, units, windows, marks) -> list[ScheduleBlock]:
+    from typehaus.emit.draw.schedules.openings import level_datums
 
-    u_text, shgc, vt, operation, tempered = energy_columns(spec, False)
-    product = model.plan.library.product(getattr(spec, "product_ref", None) or "")
+    facts, refs = code_facts(model), detail_refs(model)
+    spec_of = {o.tag: windows.get(o.type_ref or "") for o in units}
+    rows = counted(_unit_row(model, o, spec_of[o.tag], marks, facts, refs) for o in units)
+    kinds: dict[str, list] = {}
+    for opening in units:
+        kinds.setdefault(marks.get(opening.tag, NONE), []).append(opening)
+    notes = [
+        "Rough opening: width × height. RO sill and RO head are measured from the level: "
+        + level_datums(model, units) + ".",
+        "Hinge: the side the sash hangs on, seen from outside.",
+        "Net clear: the open area the window maker publishes, width × height. A dash is a "
+        "fixed window.",
+        "Escape: an emergency escape and rescue opening (IRC R310): at least 20\" wide, 24\" "
+        "high and 5.7 SF clear (5.0 SF at grade), sill no more than 44\" above the floor.",
+        "Tempered: safety glass, with the IRC R308.4 paragraph that calls for it here.",
+        "Section, head, sill: detail number over sheet. The section cuts the whole opening. "
+        "No jamb section is drawn."]
+    if any(not refs.get(o.tag, DetailRefs()).section for o in units):
+        notes[-1] += " A blank is a detail this set does not include."
+    if any(ESTIMATED in row for _n, row in rows):
+        notes[3] += (f" \"{ESTIMATED}\" is read off the frame size of a window with no product "
+                     "chosen, not off a published opening.")
+    tables: list[ScheduleBlock] = [
+        ScheduleTable("WINDOW SCHEDULE", UNIT_COLUMNS,
+                      tuple((row[0], str(n), *row[1:]) for n, row in rows)),
+        ScheduleTable("WINDOW TYPES", TYPE_COLUMNS,
+                      tuple(_type_row(model, mark, group, spec_of[group[0].tag])
+                            for mark, group in kinds.items())),
+        NoteBlock("WINDOW NOTES", tuple(notes))]
+    items = _open_items(model, units, spec_of, marks, facts.escape)
+    if items:
+        tables.append(open_items(items))
+    elevations = _elevations(model, kinds, spec_of)
+    return [*tables, elevations] if elevations else tables
+
+
+def open_items(items) -> ScheduleTable:
+    return ScheduleTable("OPEN ITEMS", ("NO.", "ITEM", "CLOSED BY"),
+                         tuple((str(n), *item) for n, item in enumerate(items, 1)))
+
+
+def _operation(spec) -> WindowOperation | None:
+    return getattr(spec, "operation", None)
+
+
+def _unit_row(model, opening, spec, marks, facts, refs) -> tuple[str, ...]:
+    from typehaus.emit.draw.schedules.openings import _fi, ro_sill_m, size_pair
+
+    sill = ro_sill_m(model, opening)
+    clear = net_clear_m(opening, spec)
+    detail = refs.get(opening.tag, DetailRefs())
+    fixed = _operation(spec) in (None, WindowOperation.FIXED)
+    missing = NONE if fixed else NOT_STATED
+    return (marks.get(opening.tag, NONE), room_of(model, opening), level_name(model, opening),
+            facade(model, opening), _WORDS.get(_operation(spec), NONE),
+            _hinge_text(model, opening, spec),
+            size_pair(opening.width_m, opening.height_m, 16), _fi(sill, 16),
+            _fi(None if sill is None else sill + opening.height_m, 16),
+            size_pair(*clear) if clear else missing, area_sf(*clear) if clear else NONE,
+            NONE if opening.tag not in facts.escape else "Yes" if clear else ESTIMATED,
+            tempered_text(spec, facts.glazing.get(opening.tag)),
+            detail.section, detail.head, detail.sill)
+
+
+def tempered_text(spec, clause: str | None) -> str:
+    """The glass as ordered, and the clause that asks for it."""
+    if getattr(spec, "tempered", False):
+        return f"Yes, {clause}" if clause else "Yes"
+    return f"REQUIRED by {clause}, not ordered" if clause else NONE
+
+
+def _type_row(model, mark: str, group, spec) -> tuple[str, ...]:
+    from typehaus.emit.draw.schedules.openings import energy_columns
+
+    u_text, shgc, vt, _operation_, _tempered = energy_columns(spec, False)
     depth = getattr(spec, "frame_depth", None)
-    return (marks.get(opening.tag, "—"), opening.tag, opening.type_ref or "—",
-            product_label(product) if product is not None else "—", operation,
-            size_pair(opening.width_m, opening.height_m, 16),
-            _frame_size_text(window_frame_dimensions(opening)),
-            _depth_text(opening, depth),
-            _hinge_text(model, opening, spec), _fi(sill_m),
-            _window_clear_text(opening, spec), u_text, shgc, vt, tempered)
+    return (mark, str(len(group)), product_name(model, getattr(spec, "product_ref", None)),
+            _frame_size_text(window_frame_dimensions(group[0])),
+            _inches(depth.meters) if depth is not None else NONE, u_text, shgc, vt,
+            "Tempered" if getattr(spec, "tempered", False) else "Not tempered" if spec else NONE)
 
 
-def _depth_text(opening, depth) -> str:
-    """The frame depth, and how far the seat leaves the unit proud of its mount plane."""
+def _inches(length_m: float) -> str:
     from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
-    from typehaus.emit.draw.schedules.openings import _fi
-    from typehaus.quantities import M_PER_IN
 
-    if depth is None:
-        return "—"
-    proud = getattr(opening.window_seat, "proud_m", 0.0)
-    note = f" ({dim_text(proud / M_PER_IN)} proud, confirm)" if proud > 1e-4 else ""
-    return _fi(depth.meters, 16) + note
-
-
-def _rough_row(model, opening, sill_m) -> tuple[str, ...]:
-    from typehaus.emit.draw.schedules.openings import _fi, size_pair
-
-    return (opening.tag, opening.host_wall, size_pair(opening.width_m, opening.height_m, 16),
-            _fi(sill_m), "through" if opening.depth_m is None else _fi(opening.depth_m, 16),
-            ", ".join(opening.penetration_for) or "—")
+    return dim_text(length_m / M_PER_IN)
 
 
 def _hinge_text(model, opening, spec) -> str:
-    """The hinge jamb as a true-compass side (``W jamb``), from ``Window.hinge``."""
-    element = model.plan.by_tag(opening.tag)
-    side = getattr(element, "hinge", None)
-    wall = model.wall(opening.host_wall)
-    if side is None or wall is None or getattr(spec, "operation", None) == WindowOperation.FIXED:
-        return "—"
-    (sx, sy), (ex, ey) = wall.axis[0], wall.axis[1]
-    dx, dy = (sx - ex, sy - ey) if side == "start" else (ex - sx, ey - sy)
-    return f"{compass.facade_name((dx, dy), model.plan.project.site)} jamb"
+    """``Left (south)``, seen from outside."""
+    if _operation(spec) not in _SIDE_HUNG:
+        return NONE
+    side = hinge_side(model, opening)
+    return f"{side[0]} ({side[1]})" if side else NOT_STATED
 
 
-def _window_clear_text(opening, spec) -> str:
+def net_clear_m(opening, spec) -> tuple[float, float] | None:
     """The maker's published net clear opening (R310.2.1), never a nominal estimate."""
-    from typehaus.emit.draw.schedules.openings import size_pair
-
     frame = window_frame_dimensions(opening)
     sizes = []
     for index, axis in enumerate(("width", "height")):
@@ -101,14 +171,111 @@ def _window_clear_text(opening, spec) -> str:
         elif deduction is not None and frame is not None:
             sizes.append(frame[index] - deduction.meters)
         else:
-            return "—"
-    return size_pair(*sizes)
+            return None
+    return sizes[0], sizes[1]
 
 
 def _frame_size_text(frame: tuple[float, float, float] | None) -> str:
     from typehaus.emit.draw.schedules.openings import size_pair
 
-    if frame is None:
-        return "UNRESOLVED"
-    width, height, _sill = frame
-    return size_pair(width, height, 16)
+    return size_pair(frame[0], frame[1], 16) if frame is not None else "Not resolved"
+
+
+def _open_items(model, units, spec_of, marks, escape) -> list[tuple[str, str]]:
+    def those(test) -> str:
+        return join_marks(marks.get(o.tag) for o in units if test(o, spec_of[o.tag]))
+
+    items = []
+    if found := those(lambda o, s: s is None):
+        items.append((f"{found}: no window type is chosen.", "Owner, before the window order"))
+    if found := those(lambda o, s: _operation(s) in _SIDE_HUNG and hinge_side(model, o) is None):
+        items.append((f"{found}: the hinge side is not stated for every window.",
+                      "Owner, before the window order"))
+    def unread(opening, spec) -> bool:
+        return (_operation(spec) not in (None, WindowOperation.FIXED)
+                and net_clear_m(opening, spec) is None)
+
+    if found := those(lambda o, s: unread(o, s) and o.tag in escape):
+        items.append((f"{found}: escape openings with no published net clear opening. The window "
+                      "ordered must meet the sizes in the escape note.",
+                      "Window supplier, with the quote"))
+    if found := those(lambda o, s: unread(o, s) and o.tag not in escape):
+        items.append((f"{found}: the maker's net clear opening is not stated for windows not "
+                      "counted as escape openings.", "Window supplier, with the quote"))
+    if found := those(lambda o, _s: window_frame_dimensions(o) is None):
+        items.append((f"{found}: the frame size inside the rough opening is not resolved.",
+                      "Window supplier, with the quote"))
+    if found := those(lambda o, s: s is not None and s.u_factor is None):
+        items.append((f"{found}: the U-factor is not stated.", "Window supplier, with the quote"))
+    proud: dict[str, set] = {}
+    for opening in units:
+        depth = getattr(opening.window_seat, "proud_m", 0.0)
+        if depth > 1e-4:
+            proud.setdefault(_inches(depth), set()).add(marks.get(opening.tag))
+    items += [(f"{join_marks(found)}: the frame stands {depth} proud of its mounting plane. "
+               "Confirm that the trim takes it.", "Window supplier, before the order")
+              for depth, found in proud.items()]
+    return items
+
+
+def _elevations(model, kinds, spec_of):
+    from typehaus.emit.draw.schedules.type_elevations import (
+        ELEVATIONS_IN,
+        WINDOW_SCALE,
+        elevation_block,
+        window_cell,
+    )
+
+    cells = []
+    for mark, group in kinds.items():
+        spec, frame = spec_of[group[0].tag], window_frame_dimensions(group[0])
+        if frame is None:
+            continue
+        sides = {hinge_side(model, o) for o in group}
+        hands = {side and side[0].lower() for side in sides}
+        hinge = hands.pop() if len(hands) == 1 else None
+        caption = [mark, _WORDS.get(_operation(spec), NONE), _frame_size_text(frame)]
+        if _operation(spec) in _SIDE_HUNG and hinge is None:
+            caption.append("Hinge varies" if len(hands) > 1 and None not in hands
+                           else "Hinge side open")
+        cells.append(window_cell(spec, frame[:2], caption, hinge))
+    if not cells:
+        return None
+    return elevation_block(
+        "WINDOW TYPES, SEEN FROM OUTSIDE", cells, WINDOW_SCALE,
+        ("Sizes are the frame, width × height. T: tempered glass. Lines meet at the hinged "
+         "edge: dashed opens inward, solid opens outward.",), ELEVATIONS_IN)
+
+
+# --- openings with no unit -------------------------------------------------------------
+
+
+def _rough_row(model, opening) -> tuple[str, ...]:
+    from typehaus.emit.draw.schedules.openings import _fi, ro_sill_m, size_pair
+
+    sides = [name for name in dict.fromkeys(side_names(model, opening)) if name != NONE]
+    return (" to ".join(sides) or NONE, level_name(model, opening), _purpose(model, opening),
+            size_pair(opening.width_m, opening.height_m, 16), _fi(ro_sill_m(model, opening), 16),
+            "Through" if opening.depth_m is None else _inches(opening.depth_m))
+
+
+def _purpose(model, opening) -> str:
+    """What passes through, in words; a run names the fixture or space it serves."""
+    said = []
+    for tag in opening.penetration_for:
+        element = model.plan.by_tag(tag)
+        kind = getattr(element, "element_kind", "")
+        system = getattr(element, "system", None) or getattr(element, "kind", None)
+        value = str(getattr(system, "value", system or ""))
+        if kind == "PipeRun":
+            words = _PIPES.get(value, "Pipe")
+        elif kind == "Register":
+            words = "Air transfer grille" if value == "transfer" else "Air grille"
+        else:
+            words = _DUCTS.get(value, "Duct" if kind == "DuctRun" else "Service sleeve")
+        said.append(words)
+    if said:
+        return ", ".join(dict.fromkeys(said))
+    if opening.is_passage:
+        return "Passage, no door"
+    return "Wall opening" if opening.depth_m is None else "Recess"

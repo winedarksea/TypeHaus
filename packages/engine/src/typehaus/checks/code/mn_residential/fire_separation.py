@@ -123,6 +123,27 @@ def _separating_walls(ctx: CheckContext, garage, dwelling_rooms):
     return out
 
 
+def _dwelling_rooms(ctx: CheckContext, garage) -> list:
+    """The dwelling rooms beside ``garage``, each with its clear-face polygon."""
+    from shapely.geometry import Polygon
+
+    return [(room, Polygon(room.clear_face)) for room in ctx.model.rooms
+            if room.occupancy not in (Occupancy.GARAGE.value, Occupancy.UNCONDITIONED.value)
+            and _beside(ctx, garage, room) and len(room.clear_face) >= 3]
+
+
+def garage_dwelling_doors(ctx: CheckContext) -> dict[str, str]:
+    """Door tag -> the garage it opens into, for every door R302.5.1 grades."""
+    out: dict[str, str] = {}
+    for garage in ctx.model.rooms:
+        if garage.occupancy != Occupancy.GARAGE.value or len(garage.clear_face) < 3:
+            continue
+        walls = {w.tag for w, _ in _separating_walls(ctx, garage, _dwelling_rooms(ctx, garage))}
+        out.update({o.tag: garage.tag for o in ctx.model.openings
+                    if o.is_door and o.host_wall in walls})
+    return out
+
+
 def _garage_side_gypsum(ctx: CheckContext, wall, garage) -> float:
     """Metres of gypsum on the garage face of ``wall``: a layer no farther from the garage
     than the wall's axis. Board on the dwelling face is not the R302.6 membrane."""
@@ -195,8 +216,6 @@ def garage_separation(ctx: CheckContext) -> list[Finding]:
     rather than being assumed compliant: "we did not ask" and "it is fine" are different
     answers, and the second one is the one that gets built.
     """
-    from shapely.geometry import Polygon
-
     cid, code = "code.R302_5_garage_separation", "R302.5"
     garages = [room for room in ctx.model.rooms
                if room.occupancy == Occupancy.GARAGE.value and len(room.clear_face) >= 3]
@@ -217,11 +236,6 @@ def garage_separation(ctx: CheckContext) -> list[Finding]:
     # space ABOVE a garage is a different sub-rule and `_habitable_above` still answers it.
     # A garage on a ``level`` storey of its own (decision 171) pairs with the floor beside
     # it by storey BAND, never across a floor: the basement below stays out.
-    def dwelling_for(garage):
-        return [(room, Polygon(room.clear_face)) for room in ctx.model.rooms
-                if room.occupancy not in (Occupancy.GARAGE.value,
-                                          Occupancy.UNCONDITIONED.value)
-                and _beside(ctx, garage, room) and len(room.clear_face) >= 3]
     # RESOLVED, not authored: a variant's own ``layers`` is empty and its stack lives on
     # its base (#35), so a raw lookup reads it as no wall at all.
     assemblies = {a.tag: ctx.plan.library.resolve_assembly(a.tag)
@@ -232,7 +246,7 @@ def garage_separation(ctx: CheckContext) -> list[Finding]:
 
     out: list[Finding] = []
     for garage in garages:
-        shared = _separating_walls(ctx, garage, dwelling_for(garage))
+        shared = _separating_walls(ctx, garage, _dwelling_rooms(ctx, garage))
         if not shared:
             out.append(_pass(cid, f"{garage.tag} shares no wall with a dwelling room — a "
                              "detached garage, which R302.5/R302.6 do not reach", code))

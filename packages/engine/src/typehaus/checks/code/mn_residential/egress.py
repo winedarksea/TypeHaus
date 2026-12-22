@@ -139,6 +139,37 @@ def egress_windows(ctx: CheckContext) -> list[Finding]:
     return out
 
 
+def storey_escape(ctx: CheckContext, storey, rooms_by_storey) -> tuple[Any, list]:
+    """The basement ``storey``'s first compliant escape opening, and what its doors read."""
+    # Openings anywhere on this storey's LEVEL, not just under its own tag. R310.1 asks
+    # for an opening "into a public way, yard or court", and a court is by definition
+    # another structure: the sunken garden's archways are the basement's way out and are
+    # filed on the court's own storey. Requiring the host wall to carry this storey's tag
+    # made the answer depend on which building a wall happened to be filed under, which
+    # is the axis the storey key stopped carrying (→ PlanModel.level_of).
+    here = set(ctx.plan.level_of(storey.tag))
+    door_notes: list[tuple[str, str]] = []
+    for opening in ctx.model.openings:
+        wall = ctx.model.wall(opening.host_wall)
+        if wall is None or wall.storey not in here:
+            continue
+        if not _wall_is_exterior(ctx, wall, rooms_by_storey):
+            continue
+        if not opening.is_door:
+            if _meets_r310_2_1(opening, grade_floor=True,
+                               window_type=_window_type(ctx, opening),
+                               floor_offset_m=wall.base_ref_z_m - storey.elevation.meters):
+                return opening, []
+            continue
+        # An exterior door opens onto a floor, and R310.1 asks that floor to reach "a
+        # public way, yard or court": a door into a deep walled court needs a route out.
+        result, text = door_well_verdict(ctx, opening, wall, rooms_by_storey)
+        if result == "pass":
+            return opening, [("pass", text)]
+        door_notes.append((result, text))
+    return None, door_notes
+
+
 @check(Tier.CODE, "code.R310_1_storey_egress")
 def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
     """R310.1 — a basement needs its own escape opening (MN: every basement but a
@@ -176,36 +207,7 @@ def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
         if not below:
             continue
         room_tags = {room.tag for room in rooms}
-        # Openings anywhere on this storey's LEVEL, not just under its own tag. R310.1 asks
-        # for an opening "into a public way, yard or court", and a court is by definition
-        # another structure: the sunken garden's archways are the basement's way out and are
-        # filed on the court's own storey. Requiring the host wall to carry this storey's tag
-        # made the answer depend on which building a wall happened to be filed under, which
-        # is the axis the storey key stopped carrying (→ PlanModel.level_of).
-        here = set(ctx.plan.level_of(storey.tag))
-        found = None
-        door_notes: list[tuple[str, str]] = []
-        for opening in ctx.model.openings:
-            wall = ctx.model.wall(opening.host_wall)
-            if wall is None or wall.storey not in here:
-                continue
-            if not _wall_is_exterior(ctx, wall, rooms_by_storey):
-                continue
-            if not opening.is_door:
-                if _meets_r310_2_1(opening, grade_floor=True,
-                                   window_type=_window_type(ctx, opening),
-                                   floor_offset_m=wall.base_ref_z_m - storey.elevation.meters):
-                    found = opening
-                    break
-                continue
-            # An exterior door opens onto a floor, and R310.1 asks that floor to reach "a
-            # public way, yard or court": a door into a deep walled court needs a route out.
-            result, text = door_well_verdict(ctx, opening, wall, rooms_by_storey)
-            if result == "pass":
-                found = opening
-                door_notes = [("pass", text)]
-                break
-            door_notes.append((result, text))
+        found, door_notes = storey_escape(ctx, storey, rooms_by_storey)
         if found is not None:
             kind = "door" if found.is_door else "opening"
             extra = f"; {door_notes[0][1]}" if door_notes and found.is_door else ""

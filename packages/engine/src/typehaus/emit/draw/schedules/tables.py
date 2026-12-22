@@ -11,7 +11,14 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedule_block import (
+    DrawnBlock,
+    DrawnCell,
+    NoteBlock,
+    ScheduleBlock,
+    ScheduleTable,
+    Stroke,
+)
 from typehaus.emit.draw.sheet_style import (
     BODY,
     BODY_HEAD,
@@ -39,6 +46,7 @@ _DASHES = {"", "—", "-", "–"}
 _NUMBER = re.compile(r"^[~+\-−]?\$?[\d,]*\.?\d+\s?(\"|'|%|[A-Za-z]{1,5}\d?)?$")
 _PART_NUMBER = re.compile(r"^\d{5}")
 _LABELLED = re.compile(r"^(?![•\d]+\.?\s)(\S(?:.{0,38}?\S)?)\s{2,}(\S.*)$")
+_BREAK = re.compile(r"\s+(?!\d+/\d+\")")
 _LEAD = re.compile(r"^(•|\d+\.|K\d+:?|\([a-z\d]\))\s+")
 
 
@@ -59,6 +67,7 @@ class Row:
     glyphs: tuple[Glyphs, ...] = ()
     rule_pt: float = 0.0   #: pen of the rule under it; 0 draws none
     keep: bool = False     #: stays with the row after it
+    strokes: tuple[Stroke, ...] = ()   #: linework, down from the row's top
 
 
 @dataclass(frozen=True)
@@ -70,6 +79,11 @@ class Laid:
     rows: tuple[Row, ...]
     width: float           #: how far its rules run
     pt: float
+
+
+def _words(text: str) -> list[str]:
+    """The pieces a line may break between; ``1'-10 13/16"`` is one."""
+    return [word for word in _BREAK.split(text) if word]
 
 
 def _leading(pt: float) -> float:
@@ -95,7 +109,7 @@ def fold(text: str, width: float, role: TextRole = BODY, pt: float | None = None
     lines: list[str] = []
     for paragraph in text.split("\n"):
         line, used = "", 0.0
-        for word in paragraph.split():
+        for word in _words(paragraph):
             wide = text_width(word, role, size)
             if line and used + space + wide <= width + 1e-6:
                 line, used = f"{line} {word}", used + space + wide
@@ -125,7 +139,7 @@ def _natural(table: ScheduleTable, pt: float) -> list[tuple[float, float]]:
         floor = widest = head
         for cell in set(_cells(table, index)):
             widest = max(widest, text_width(cell, BODY, pt))
-            for word in cell.split():
+            for word in _words(cell):
                 floor = max(floor, min(text_width(word, BODY, pt), _MAX_WORD_IN))
         out.append((floor + 0.01, max(floor, min(widest, MAX_CELL_IN)) + 0.01))
     return out
@@ -133,6 +147,8 @@ def _natural(table: ScheduleTable, pt: float) -> list[tuple[float, float]]:
 
 def preferred_width(block: ScheduleBlock, pt: float = BODY.pt) -> float:
     """The width ``block`` asks for: short columns whole, prose at a readable measure."""
+    if isinstance(block, DrawnBlock):
+        return drawn_width(block)
     if isinstance(block, NoteBlock) or not block.rows:
         return NOTE_IN
     columns = [min(natural, max(floor, PROSE_IN)) for floor, natural in _natural(table=block,
@@ -143,6 +159,8 @@ def preferred_width(block: ScheduleBlock, pt: float = BODY.pt) -> float:
 
 def least_width(block: ScheduleBlock, pt: float = BODY.pt) -> float:
     """Under this a cell would break inside a word."""
+    if isinstance(block, DrawnBlock):
+        return drawn_width(block, least=True)
     if isinstance(block, NoteBlock) or not block.rows:
         return NOTE_IN / 2.0
     return sum(f for f, _n in _natural(block, pt)) + CELL_GAP_IN * (len(block.columns) - 1)
@@ -300,18 +318,20 @@ def _lay_notes(block: NoteBlock, width: float, pt: float) -> Laid:
 
 def lay(block: ScheduleBlock, width: float, pt: float = BODY.pt) -> Laid:
     """``block`` measured at ``width``."""
+    if isinstance(block, DrawnBlock):
+        return lay_drawn(block, width, pt)
     return (_lay_notes if isinstance(block, NoteBlock) else _lay_table)(block, width, pt)
 
 
 def broken(laid: Laid, tallest: float) -> Laid:
     """``laid`` with every row over ``tallest`` cut between its lines, so it can cross pages."""
-    if all(row.height <= tallest for row in laid.rows):
+    if all(row.height <= tallest or row.strokes for row in laid.rows):
         return laid
     lead, rows = _leading(laid.pt), []
     step = int((tallest - 2 * _PAD_IN) / lead) * lead
     for row in laid.rows:
         start = 0.0
-        while row.height - start > tallest:
+        while row.height - start > tallest and not row.strokes:
             rows.append(_slice(row, start, start + step + _PAD_IN, 0.0, False))
             start += step
         rows.append(_slice(row, start, row.height, row.rule_pt, row.keep) if start else row)
@@ -322,6 +342,78 @@ def _slice(row: Row, top: float, bottom: float, rule_pt: float, keep: bool) -> R
     """The lines of ``row`` whose baselines fall in ``top:bottom``."""
     lines = tuple(replace(g, drop=g.drop - top) for g in row.glyphs if top < g.drop <= bottom)
     return Row(bottom - top, lines, rule_pt, keep)
+
+
+# --- small drawings -------------------------------------------------------------------
+
+_CELL_AIR_IN = 0.30
+_BASE_AIR_IN = 0.08    #: between a drawing and its caption
+_ROW_AIR_IN = 0.22
+
+
+def _cell_width(cell: DrawnCell) -> float:
+    return max(cell.width, *(text_width(line, BODY_HEAD if k == 0 else BODY)
+                             for k, line in enumerate(cell.caption)))
+
+
+def drawn_width(block: DrawnBlock, least: bool = False) -> float:
+    widths = [_cell_width(cell) for cell in block.rows]
+    if least:
+        return max(widths)
+    whole = sum(widths) + _CELL_AIR_IN * (len(widths) - 1)
+    return whole if block.measure is None else max(min(whole, block.measure), *widths, 0.0)
+
+
+def lay_drawn(block: DrawnBlock, width: float, pt: float) -> Laid:
+    """Its drawings in rows on common base lines, then a graphic scale and its notes."""
+    lines: list[list[DrawnCell]] = [[]]
+    used = 0.0
+    for cell in block.rows:
+        wide = _cell_width(cell)
+        if lines[-1] and used + wide > width + 1e-6:
+            lines.append([])
+            used = 0.0
+        lines[-1].append(cell)
+        used += wide + _CELL_AIR_IN
+    rows = [_drawn_row(cells, pt) for cells in lines]
+    rows[-1] = replace(rows[-1], keep=True)
+    rows.append(_scale_row(block, pt))
+    if block.notes:
+        for note in block.notes:
+            rows.extend(_paragraph(note, 0.0, min(width, _MAX_NOTE_IN), pt))
+    return Laid((block.title,), None, tuple(rows), width, pt)
+
+
+def _drawn_row(cells: Sequence[DrawnCell], pt: float) -> Row:
+    lead, base = _leading(pt), _ROW_AIR_IN / 2.0 + max(cell.height for cell in cells)
+    strokes, glyphs, x = [], [], 0.0
+    for cell in cells:
+        wide = _cell_width(cell)
+        at = x + (wide - cell.width) / 2.0
+        strokes += [replace(s, points=tuple((at + u, base - v) for u, v in s.points))
+                    for s in cell.strokes]
+        glyphs += [Glyphs(at + u, base - v, text, BODY_HEAD, "center")
+                   for u, v, text in cell.inside]
+        glyphs += [Glyphs(x + wide / 2.0, base + _BASE_AIR_IN + (k + 0.78) * lead, text,
+                          BODY_HEAD if k == 0 else BODY, "center")
+                   for k, text in enumerate(cell.caption)]
+        x += wide + _CELL_AIR_IN
+    captions = max(len(cell.caption) for cell in cells)
+    return Row(base + _BASE_AIR_IN + captions * lead + _ROW_AIR_IN / 2.0, tuple(glyphs),
+               strokes=tuple(strokes))
+
+
+def _scale_row(block: DrawnBlock, pt: float) -> Row:
+    """Four one-foot segments and the scale in words."""
+    foot, top, deep = block.scale, 0.10, 0.08
+    strokes = [Stroke(((k * foot, top), ((k + 1) * foot, top), ((k + 1) * foot, top + deep),
+                       (k * foot, top + deep)), HATCH_PEN, closed=True, solid=k % 2 == 0)
+               for k in range(4)]
+    drop = top + deep + 0.04 + 0.78 * _leading(pt)
+    glyphs = [Glyphs(k * foot, drop, f"{k}'" if k else "0", BODY, "center" if k else "left")
+              for k in range(5)]
+    glyphs.append(Glyphs(4 * foot + 0.25, drop, f"SCALE {block.scale_label}", BODY))
+    return Row(drop + 0.15, tuple(glyphs), strokes=tuple(strokes))
 
 
 # --- drawing --------------------------------------------------------------------------
@@ -339,6 +431,7 @@ def head_height(laid: Laid) -> float:
 def draw_rows(fig, laid: Laid, start: int, stop: int, x: float, top: float) -> None:
     """Letter ``laid``'s head and its rows ``start:stop`` with the top-left at ``(x, top)``."""
     from matplotlib.lines import Line2D
+    from matplotlib.patches import Polygon
 
     width_in, height_in = fig.get_size_inches()
 
@@ -365,6 +458,12 @@ def draw_rows(fig, laid: Laid, start: int, stop: int, x: float, top: float) -> N
         y -= laid.head.height
         rule(y, laid.head.rule_pt, INK)
     for row in laid.rows[start:stop]:
+        for stroke in row.strokes:
+            fig.add_artist(Polygon(
+                [((x + u) / width_in, (y - drop) / height_in) for u, drop in stroke.points],
+                closed=stroke.closed, fill=stroke.solid, facecolor=INK, edgecolor=INK,
+                linewidth=stroke.pen_pt, linestyle=(0, (6, 4)) if stroke.dashed else "-",
+                joinstyle="miter", transform=fig.transFigure))
         for glyph in row.glyphs:
             letter(glyph, y, laid.pt)
         y -= row.height
