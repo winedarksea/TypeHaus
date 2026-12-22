@@ -28,8 +28,6 @@ def _collisions(fig, keep=lambda text: True) -> list[tuple[str, str]]:
     artists = [*fig.texts]
     for ax in fig.axes:
         artists.extend(ax.texts)
-        for table in ax.tables:
-            artists.extend(cell.get_text() for cell in table.get_celld().values())
     boxes = sorted(((a.get_window_extent(renderer).shrunk(0.98, 0.9), a.get_text())
                     for a in artists if a.get_visible() and a.get_text().strip()
                     and keep(a.get_text())), key=lambda item: item[0].x0)
@@ -87,8 +85,9 @@ def test_schedules_print_without_overprint(catlin_model_ro):
         # S-101.1, the sheet whose MARK column printed over MARK: its schedule rows only —
         # plan labels crossing linework are a different drawing's business.
         scene = schedule_plan_sheet(build_framing_plan, "main")(catlin_model_ro)
-    rows = {node.content for node in scene.nodes
-            if getattr(node, "layer", "") == "A-ANNO-TEXT" and len(node.content) > 12}
+    rows = {glyph.text for piece in scene.paper_schedules
+            for row in piece.laid.rows for glyph in row.glyphs if len(glyph.text) > 12}
+    assert rows
     fig = compose_sheet(scene, SheetSpec("S-101.1", "Framing plan — main"), catlin_model_ro,
                         size=LEDGER)
     capture.hits.extend(_collisions(fig, keep=lambda text: text in rows))

@@ -33,7 +33,7 @@ def hardware_schedule_rows(model):
 
 def hardware_tables(model):
     """A-601's hardware sets and their framing notes, as paged tables (wrapped, never cut)."""
-    from typehaus.emit.draw.schedules.paged_tables import PagedTable, wrap_cells
+    from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleTable
 
     rows = hardware_schedule_rows(model)
     if not rows:
@@ -43,11 +43,11 @@ def hardware_tables(model):
               types[mark] if index == 0 or rows[index - 1][0] != mark else "", *rest)
              for index, (mark, *rest) in enumerate(rows)]
     return [
-        PagedTable("HARDWARE SETS — QUANTITIES PER OPENING; HEIGHTS ABOVE LEAF BOTTOM",
-                   ("HW set", "Door type", "Role", "Product", "Qty", "Height", "Installation"),
-                   wrap_cells(keyed, {3: 34, 6: 96})),
-        PagedTable("HARDWARE NOTES", ("Note",), (
-            ("Doubled kings/jacks; full-depth backing at hardware anchors.",),
-            ("ccSPF in adjoining clear jamb bays; dry sheathing before spraying.",),
-            ("Entry field finish: black exterior / white interior.",))),
+        ScheduleTable("HARDWARE SETS — QUANTITIES PER OPENING; HEIGHTS ABOVE LEAF BOTTOM",
+                      ("HW set", "Door type", "Role", "Product", "Qty", "Height", "Installation"),
+                      keyed),
+        NoteBlock("HARDWARE NOTES", (
+            "Doubled kings/jacks; full-depth backing at hardware anchors.",
+            "ccSPF in adjoining clear jamb bays; dry sheathing before spraying.",
+            "Entry field finish: black exterior / white interior.")),
     ]

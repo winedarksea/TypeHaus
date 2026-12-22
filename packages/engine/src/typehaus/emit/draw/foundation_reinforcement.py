@@ -27,7 +27,7 @@ def reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
     spec is legal, not a hole to fill with a plausible mat. ELEMENT keys back through the
     sheet's own marks (FW1, F2, S3), which the reader can find on the drawing.
     """
-    from typehaus.emit.draw.foundation_schedule import _abbreviate, foundation_marks
+    from typehaus.emit.draw.foundation_schedule import foundation_marks
     from typehaus.resolve.concrete import concrete_spec_of
 
     marks = foundation_marks(model)
@@ -48,7 +48,7 @@ def reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
                                                   key=lambda item: item[0][0]), start=1):
         spec = specs[key]
         element_kind, _identity, cover = key
-        keys = _abbreviate(", ".join(sorted({mark for mark, _tag in members})), 20)
+        keys = ", ".join(sorted({mark for mark, _tag in members}))
         lap = spec.lap_class or "—"
         # One row per group, the roles in one cell: rows are this sheet's height and its scale
         # (tests/test_schedule_columns.py), and a group reads as one schedule line anyway.

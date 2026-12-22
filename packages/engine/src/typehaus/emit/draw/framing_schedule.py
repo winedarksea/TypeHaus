@@ -359,7 +359,7 @@ def _storey_header_schedule(levels: tuple[FramedLevel, ...]) -> ScheduleTable:
         member = items[0][0]
         over = ", ".join(sorted({label for _member, label in items}))
         rows.append((mark, member.profile, feet_inches(member.length_m), str(len(items)),
-                     _abbreviate(over)))
+                     over))
     return ScheduleTable(title="HEADER SCHEDULE — BEARING WALLS BELOW",
                          columns=("MARK", "SIZE", "SPAN", "QTY", "OVER"),
                          rows=tuple(rows))
@@ -372,10 +372,6 @@ def _storey_connector_schedule(levels: tuple[FramedLevel, ...]) -> ScheduleTable
             for connector in sorted(connectors.values(), key=lambda item: item.tag)]
     return ScheduleTable(title="CONNECTOR SCHEDULE",
                          columns=("TAG", "KIND", "PRODUCT", "JOINS"), rows=tuple(rows))
-
-
-def _abbreviate(text: str, limit: int = 44) -> str:
-    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 def framing_sheet_findings(model: ResolvedModel, level: FramedLevel) -> list[Finding]:
@@ -435,11 +431,11 @@ def storey_framing_notes(model: ResolvedModel,
                       for wall in level.declared_bearing_walls}
                      | {beam.tag for level in levels for beam, _ in level.beams})
     if carried:
-        notes.append(f"DECKS BEAR ON: {_abbreviate(', '.join(carried), 120)}.")
+        notes.append(f"DECKS BEAR ON: {', '.join(carried)}.")
     role = sorted({wall.tag for level in levels for wall in level.role_bearing_walls})
     if role:
         notes.append("ADDITIONAL WALLS BELOW DECLARED BEARING (DO NOT REMOVE): "
-                     + _abbreviate(", ".join(role), 120) + ".")
+                     + ", ".join(role) + ".")
     # The walls standing on these decks: their seat and precut (decision #110).
     notes.extend(stud_stack_notes(model, tuple({level.floor.storey for level in levels})))
     notes.append("MEMBER SIZES ARE THE AUTHORED / SOLVER-GENERATED FRAMING; SPANS ARE "

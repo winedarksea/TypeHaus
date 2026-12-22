@@ -1,8 +1,6 @@
 """A table page's envelope: figure, heading, chrome, save, close.
 
-Lay content out in ``table_box(size)``, paper inches, and off ``keep_out(size)``. A page still
-written in figure fractions draws through :func:`fraction_page`, which maps the band those
-fractions were tuned for onto the same box.
+Lay content out in ``table_box(size)``, paper inches, and off ``keep_out(size)``.
 """
 
 from __future__ import annotations
@@ -14,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.paper import LEDGER, NTS_LABEL, paper_for
 from typehaus.emit.draw.sheet_frame import current_paper
-from typehaus.emit.draw.sheet_geometry import content_box, overlaps, stamp_box, table_box
+from typehaus.emit.draw.sheet_geometry import content_box, overlaps, stamp_box
 from typehaus.emit.draw.sheet_style import HEADING, SHEET_TITLE, text_kw
 from typehaus.emit.draw.title_block import _draw_chrome
 
@@ -22,44 +20,6 @@ if TYPE_CHECKING:  # pragma: no cover
     from typehaus.resolve.model import ResolvedModel
 
 _LOG = logging.getLogger(__name__)
-
-#: Figure-fraction band (x0, y0, x1, y1) the fraction-tuned pages lay out in.
-_FRACTION_BAND = (0.03, 0.11, 0.97, 0.945)
-
-
-class FractionPage:
-    """A figure seen through :data:`_FRACTION_BAND`: its fractions land in the table box.
-
-    ``get_size_inches`` answers the size those fractions are true at, so a table that sizes
-    its lettering from ``fraction x size`` still gets real inches.
-    """
-
-    def __init__(self, fig) -> None:
-        self._fig = fig
-        width, height = fig.get_size_inches()
-        x0, y0, x1, y1 = table_box((width, height))
-        bx0, by0, bx1, by1 = _FRACTION_BAND
-        self._virtual = ((x1 - x0) / (bx1 - bx0), (y1 - y0) / (by1 - by0))
-        self._scale = (self._virtual[0] / width, self._virtual[1] / height)
-        self._origin = (x0 / width - bx0 * self._scale[0], y0 / height - by0 * self._scale[1])
-
-    def _at(self, x: float, y: float) -> tuple[float, float]:
-        return (self._origin[0] + x * self._scale[0], self._origin[1] + y * self._scale[1])
-
-    def get_size_inches(self) -> tuple[float, float]:
-        return self._virtual
-
-    def text(self, x: float, y: float, content: str, **kwargs):
-        return self._fig.text(*self._at(x, y), content, **kwargs)
-
-    def add_axes(self, rect, **kwargs):
-        return self._fig.add_axes((*self._at(rect[0], rect[1]), rect[2] * self._scale[0],
-                                   rect[3] * self._scale[1]), **kwargs)
-
-
-def fraction_page(fig) -> FractionPage:
-    return FractionPage(fig)
-
 
 @contextmanager
 def schedule_sheet(pdf, model: ResolvedModel, number: str, name: str, *,
@@ -77,10 +37,8 @@ def schedule_sheet(pdf, model: ResolvedModel, number: str, name: str, *,
     ``heading`` defaults to ``"{number} · {name}"``; pass ``""`` for a page that letters
     its own title (the cover), or an explicit string to override it.
 
-    ``size`` names a *preset*, and by the time it gets here only its orientation still
-    matters: the set writer has parked the paper the whole set is printing on in
-    ``set_paper``, and the two are resolved by ``paper_for``. That is what lets E-602 stay
-    portrait on 24x36 without every schedule writer growing a paper argument.
+    ``size`` names a *preset*; only its orientation matters, since the paper is the set's own
+    (``set_paper``).
     """
     import matplotlib.pyplot as plt
 

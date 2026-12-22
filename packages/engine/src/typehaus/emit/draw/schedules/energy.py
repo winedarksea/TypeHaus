@@ -15,13 +15,10 @@ posted at a panel is a statement somebody is answerable for.
 
 from __future__ import annotations
 
-import textwrap
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.schedules.tables import _add_table
-from typehaus.emit.draw.sheet_writer import schedule_sheet, section
-from typehaus.emit.draw.table_page import fraction_page
-from typehaus.emit.draw.typography import wrap_columns_for
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
@@ -48,14 +45,9 @@ def _envelope_rows(model: ResolvedModel) -> list:
             if row.role not in ("window", "door") or row.component in placed]
 
 
-def _write_energy_sheet(pdf, model: ResolvedModel, number: str, name: str,
-                        preferences: Preferences | None = None) -> None:
-    """G-004 — compliance path, the prescriptive envelope, WWR, and air leakage.
-
-    The block load moved to G-005, where the equipment it sizes is scheduled. What replaced
-    it here is the pair of statements a reviewer opens this sheet to find: *which* path, and
-    *what* the envelope has to test at.
-    """
+def energy_blocks(model: ResolvedModel,
+                  preferences: Preferences | None = None) -> list[ScheduleBlock]:
+    """G-004 — compliance path, the prescriptive envelope, WWR, and air leakage."""
     from typehaus.checks.building_science.wwr import wwr_summary
     from typehaus.checks.code.mn_energy import air_leakage_summary
     from typehaus.checks.registry import Preferences
@@ -64,38 +56,33 @@ def _write_energy_sheet(pdf, model: ResolvedModel, number: str, name: str,
     rows = _envelope_rows(model)
     unknown = sum(1 for row in rows if row.verdict == "unknown")
     failing = sum(1 for row in rows if row.verdict == "fail")
-    with schedule_sheet(pdf, model, number, name) as fig:
-        fig = fraction_page(fig)
-        section(fig, 0.04, 0.925, "COMPLIANCE PATH")
-        fig.text(0.04, 0.905, _COMPLIANCE_PATH, fontsize=8, family="monospace", va="top")
-        fig.text(0.04, 0.885,
-                 f"{len(rows)} envelope component(s) evaluated · {failing} FAIL · "
-                 f"{unknown} UNKNOWN. An UNKNOWN row is a component this model cannot "
-                 f"grade, not a component that complies.",
-                 fontsize=7.5, family="monospace", va="top")
-
-        section(fig, 0.04, 0.855, "PRESCRIPTIVE ENVELOPE — MN 1322, CLIMATE ZONE 6")
-        _add_table(fig, [(r.component, r.role, r.required, r.provided, r.verdict.upper())
-                         for r in rows],
-                   ("Component", "Use", "Required", "Provided", "Verdict"),
-                   bbox=(0.04, 0.50, 0.92, 0.33))
-
-        section(fig, 0.04, 0.455, "GLAZING RATIO — ABOVE-GRADE THERMAL ENVELOPE")
-        _add_table(fig, _glazing_rows(wwr_summary(model)),
-                   ("Facade", "Glazing", "Envelope wall", "Glazing / wall"),
-                   bbox=(0.04, 0.28, 0.38, 0.15))
-        fig.text(0.04, 0.26, _GLAZING_NOTE, fontsize=7.5, family="monospace", va="top")
-
-        section(fig, 0.46, 0.455, "ENVELOPE AIR LEAKAGE — N1102.4.1.2")
-        leakage = air_leakage_summary(prefs)
-        _add_table(fig, _air_leakage_rows(leakage),
-                   ("Item", "Value"), bbox=(0.46, 0.28, 0.50, 0.15))
-        fig.text(0.46, 0.26, _AIR_LEAKAGE_NOTE, fontsize=7.5, family="monospace", va="top")
+    return [
+        NoteBlock("COMPLIANCE PATH", (
+            _COMPLIANCE_PATH,
+            f"{len(rows)} envelope components evaluated: {failing} FAIL, {unknown} UNKNOWN. "
+            "An UNKNOWN row is a component this model cannot grade, not a component that "
+            "complies."), numbered=False),
+        ScheduleTable("PRESCRIPTIVE ENVELOPE — MN 1322, CLIMATE ZONE 6",
+                      ("Component", "Use", "Required", "Provided", "Verdict"),
+                      [(r.component, r.role, r.required, r.provided, r.verdict.upper())
+                       for r in rows]),
+        ScheduleTable("GLAZING RATIO — ABOVE-GRADE THERMAL ENVELOPE",
+                      ("Facade", "Glazing", "Envelope wall", "Glazing / wall"),
+                      _glazing_rows(wwr_summary(model)), notes=_GLAZING_NOTES),
+        ScheduleTable("ENVELOPE AIR LEAKAGE — N1102.4.1.2", ("Item", "Value"),
+                      _air_leakage_rows(air_leakage_summary(prefs)),
+                      notes=(_AIR_LEAKAGE_NOTE,)),
+    ]
 
 
-_GLAZING_NOTE = (
-    "Envelope wall: gross area above grade of the exterior walls around heated space, openings\n"
-    "included. Unheated garage walls and buried foundation are not counted.\n"
+def _write_energy_sheet(pdf, model: ResolvedModel, number: str, name: str,
+                        preferences: Preferences | None = None, *, page: int = 0) -> None:
+    write_tables(pdf, model, number, name, energy_blocks(model, preferences), page)
+
+
+_GLAZING_NOTES = (
+    "Envelope wall: gross area above grade of the exterior walls around heated space, openings "
+    "included. Unheated garage walls and buried foundation are not counted.",
     "Glazing: windows and glazed doors at full unit size.")
 
 
@@ -111,8 +98,8 @@ def _glazing_rows(wwr) -> list[tuple[str, str, str, str]]:
 #: The standing air-leakage note. The test is a *field* act, so the sheet says who does it
 #: and where the result goes rather than treating the authored number as the end of it.
 _AIR_LEAKAGE_NOTE = (
-    "A blower-door test is required. The test is performed by a certified third party at\n"
-    "rough-in or at final, and the report goes to the authority having jurisdiction before\n"
+    "A blower-door test is required. The test is performed by a certified third party at "
+    "rough-in or at final, and the report goes to the authority having jurisdiction before "
     "the final inspection. The tested result is entered on the certificate on G-005.")
 
 
@@ -130,81 +117,73 @@ def _air_leakage_rows(leakage) -> list[tuple[str, str]]:
 # --- G-005 ------------------------------------------------------------------------------
 
 
-def _write_ventilation_sheet(pdf, model: ResolvedModel, number: str, name: str,
-                             preferences: Preferences | None = None) -> None:
+def ventilation_blocks(model: ResolvedModel,
+                       preferences: Preferences | None = None) -> list[ScheduleBlock]:
     """G-005 — ventilation, the equipment that provides it, and the MN certificate.
 
-    The certificate is the reason this sheet exists as its own page: MN 1322 R401.3 wants a
-    permanent record posted at the electrical panel, and a reviewer wants to see the fields
-    on it before the drywall goes on. It is printed with its blanks ruled — the tested
-    ACH50 and the installer's signature are field acts, and an engine that filled them in
-    would be forging them.
+    MN 1322 R401.3 wants a permanent record posted at the electrical panel. It is printed with
+    its blanks ruled — the tested ACH50 and the installer's signature are field acts, and an
+    engine that filled them in would be forging them.
     """
     from typehaus.checks.code.mn_energy import air_leakage_summary
     from typehaus.checks.code.mn_residential.whole_house_ventilation import whole_house_summary
     from typehaus.checks.registry import Preferences
-    from typehaus.energy import estimate_block_load
 
     prefs = preferences if preferences is not None else Preferences()
     vent = whole_house_summary(model, model.plan)
-    with schedule_sheet(pdf, model, number, name) as fig:
-        fig = fraction_page(fig)
-        section(fig, 0.04, 0.925, "WHOLE-HOUSE VENTILATION — MN 1322 R403.5")
-        _add_table(fig, _whole_house_rows(vent), ("Item", "Value", "Basis"),
-                   bbox=(0.04, 0.745, 0.60, 0.16))
+    return [
+        ScheduleTable("ENERGY CODE COMPLIANCE CERTIFICATE — TO BE POSTED AT THE PANEL",
+                      ("Field", "Value"),
+                      [*_certificate_rows(model, vent, air_leakage_summary(prefs)),
+                       *_CERTIFICATE_BLANKS],
+                      notes=("RADON CONTROL PER MN 1303.2400 — SEE S-100.",)),
+        ScheduleTable("WHOLE-HOUSE VENTILATION — MN 1322 R403.5", ("Item", "Value", "Basis"),
+                      _whole_house_rows(vent)),
+        ScheduleTable("LOCAL EXHAUST — R303.3 / M1507.3", ("Room", "Verdict", "Rate"),
+                      _local_exhaust_rows(model, prefs)),
+        ScheduleTable("MECHANICAL EQUIPMENT AND RATED EFFICIENCIES",
+                      ("Tag", "Kind", "Type", "Heating Btu/h", "Cooling Btu/h", "Efficiency"),
+                      _equipment_rows(model)),
+        _block_load_table(model, prefs),
+    ]
 
-        section(fig, 0.68, 0.925, "LOCAL EXHAUST — R303.3 / M1507.3")
-        _add_table(fig, _local_exhaust_rows(model, prefs), ("Room", "Verdict", "Rate"),
-                   bbox=(0.68, 0.745, 0.28, 0.16))
 
-        section(fig, 0.04, 0.715, "MECHANICAL EQUIPMENT AND RATED EFFICIENCIES")
-        _add_table(fig, _equipment_rows(model),
-                   ("Tag", "Kind", "Type", "Heating", "Cooling", "Efficiency"),
-                   bbox=(0.04, 0.50, 0.92, 0.19))
+def _write_ventilation_sheet(pdf, model: ResolvedModel, number: str, name: str,
+                             preferences: Preferences | None = None, *, page: int = 0) -> None:
+    write_tables(pdf, model, number, name, ventilation_blocks(model, preferences), page)
 
-        section(fig, 0.04, 0.465, "BLOCK LOAD — NOT A MANUAL J")
-        load = estimate_block_load(model, prefs)
-        load_rows = [(c.kind, f"{c.area_ft2:,.0f}", f"{c.ua_btu_per_hour_f:,.1f}")
-                     for c in load.components]
-        # The air-side and cooling-side terms are not UA against an area, so they print as
-        # their own rows rather than being folded into a component's UA column — a reader
-        # who cannot see the infiltration and the solar terms cannot check the total.
-        load_rows.append(("infiltration", "", f"{load.infiltration_btu_per_hour:,.0f} BTU/h"))
-        load_rows.append(("ventilation air", "",
-                          f"{load.ventilation_btu_per_hour:,.0f} BTU/h"))
-        load_rows.append(("TOTAL HEATING", "", f"{load.heating_load_btu_per_hour:,.0f} BTU/h"))
-        hour = ("" if load.solar_peak_hour is None
-                else f" at solar {load.solar_peak_hour:.1f}h")
-        load_rows.append(("glass solar (daily avg)", "",
-                          f"{load.solar_btu_per_hour:,.0f} BTU/h (peak "
-                          f"{load.solar_peak_btu_per_hour:,.0f}{hour})"))
-        load_rows.append(("AED excursion", "",
-                          f"{load.solar_excursion_btu_per_hour:,.0f} BTU/h"))
-        load_rows.append(("internal gains", "",
-                          f"{load.internal_sensible_btu_per_hour:,.0f} BTU/h"))
-        load_rows.append(("TOTAL COOLING (sensible)", "",
-                          f"{load.cooling_load_btu_per_hour:,.0f} BTU/h"))
-        shr = load.sensible_heat_ratio
-        load_rows.append(("latent / SHR", "",
-                          f"{load.latent_btu_per_hour:,.0f} BTU/h"
-                          + (f" · SHR {shr:.2f}" if shr is not None else "")))
-        load_rows.append(("TOTAL COOLING (with latent)", "", f"{load.cooling_tons:.1f} tons"))
-        _add_table(fig, load_rows, ("Component", "Area (ft2)", "UA / total"),
-                   bbox=(0.04, 0.165, 0.42, 0.265))
-        # Caveats and unknowns are printed apart on purpose: an unknown is an INPUT this
-        # model does not have, and a caveat is a TERM the method knowingly does not carry.
-        # A reader who cannot tell them apart cannot tell a gap they could close from one
-        # they cannot. Wrapped to the table's width, clear of the certificate beside it.
-        note = ("NOT A MANUAL J — a transparent block-load estimate only."
-                + (" Unknown inputs: " + ", ".join(load.unknown_inputs)
-                   if load.unknown_inputs else "")
-                + (" Terms not carried: " + " ".join(load.cooling_caveats)
-                   if load.cooling_caveats else ""))
-        fig.text(0.04, 0.155, textwrap.fill(note, wrap_columns_for(
-                     0.42 * fig.get_size_inches()[0], 6.5)),
-                 fontsize=6.5, family="monospace", va="top")
 
-        _draw_certificate(fig, model, prefs, vent, air_leakage_summary(prefs))
+def _block_load_table(model: ResolvedModel, prefs: Preferences) -> ScheduleTable:
+    """The block load, its unknown inputs and the terms it does not carry told apart: the
+    first are gaps a reader could close, the second are not."""
+    from typehaus.energy import estimate_block_load
+
+    load = estimate_block_load(model, prefs)
+    hour = "" if load.solar_peak_hour is None else f" at solar {load.solar_peak_hour:.1f}h"
+    shr = load.sensible_heat_ratio
+    rows = [(c.kind, f"{c.area_ft2:,.0f}", f"{c.ua_btu_per_hour_f:,.1f}")
+            for c in load.components]
+    # The air and cooling terms are not UA against an area: rows of their own.
+    rows += [
+        ("infiltration", "", f"{load.infiltration_btu_per_hour:,.0f} BTU/h"),
+        ("ventilation air", "", f"{load.ventilation_btu_per_hour:,.0f} BTU/h"),
+        ("TOTAL HEATING", "", f"{load.heating_load_btu_per_hour:,.0f} BTU/h"),
+        ("glass solar (daily avg)", "", f"{load.solar_btu_per_hour:,.0f} BTU/h (peak "
+                                        f"{load.solar_peak_btu_per_hour:,.0f}{hour})"),
+        ("AED excursion", "", f"{load.solar_excursion_btu_per_hour:,.0f} BTU/h"),
+        ("internal gains", "", f"{load.internal_sensible_btu_per_hour:,.0f} BTU/h"),
+        ("TOTAL COOLING (sensible)", "", f"{load.cooling_load_btu_per_hour:,.0f} BTU/h"),
+        ("latent / SHR", "", f"{load.latent_btu_per_hour:,.0f} BTU/h"
+                             + (f" · SHR {shr:.2f}" if shr is not None else "")),
+        ("TOTAL COOLING (with latent)", "", f"{load.cooling_tons:.1f} tons"),
+    ]
+    notes = ["NOT A MANUAL J — a transparent block-load estimate only."]
+    if load.unknown_inputs:
+        notes.append("Unknown inputs: " + ", ".join(load.unknown_inputs))
+    if load.cooling_caveats:
+        notes.append("Terms not carried: " + " ".join(load.cooling_caveats))
+    return ScheduleTable("BLOCK LOAD — NOT A MANUAL J",
+                         ("Component", "Area (sf)", "UA (Btu/h·F) / total"), rows, notes=notes)
 
 
 def _whole_house_rows(vent) -> list[tuple[str, str, str]]:
@@ -259,7 +238,7 @@ def _rate_from(message: str) -> str:
 
     The check states the rate it graded in prose; lifting it keeps one number in the set.
     A message with no cfm in it (an operable-window pass, an unrated grille) is reported by
-    what it does say, clipped — never as a blank, which would read as "no requirement".
+    what it does say — never as a blank, which would read as "no requirement".
     """
     words = message.replace(",", " ").split()
     for index, word in enumerate(words):
@@ -267,7 +246,7 @@ def _rate_from(message: str) -> str:
             return f"{words[index - 1]} cfm"
     if "operable window" in message:
         return "operable window"
-    return message[:34]
+    return message
 
 
 def _equipment_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
@@ -340,28 +319,15 @@ _CERTIFICATE_ROLES = (
     ("WINDOWS", "window"),
 )
 
+#: Field acts, ruled for whoever does them.
 _CERTIFICATE_BLANKS = (
-    "TESTED ENVELOPE LEAKAGE  __________ ACH50 @ 50 Pa      DATE  ____________",
-    "TESTED DUCT LEAKAGE      __________ cfm25              DATE  ____________",
-    "MAKEUP AIR               ______________________________________________",
-    "COMBUSTION AIR           ______________________________________________",
-    "CONTRACTOR / INSTALLER   ______________________  SIGNED  ______________",
+    ("TESTED ENVELOPE LEAKAGE", "____________ ACH50 at 50 Pa,  date ____________"),
+    ("TESTED DUCT LEAKAGE", "____________ cfm25,  date ____________"),
+    ("MAKEUP AIR", "________________________________"),
+    ("COMBUSTION AIR", "________________________________"),
+    ("CONTRACTOR / INSTALLER", "________________________________"),
+    ("SIGNED", "________________________________"),
 )
-
-
-def _draw_certificate(fig, model: ResolvedModel, prefs, vent, leakage) -> None:
-    """MN 1322 R401.3 — the certificate that gets posted at the electrical panel."""
-    section(fig, 0.50, 0.465,
-            "ENERGY CODE COMPLIANCE CERTIFICATE — TO BE POSTED AT THE PANEL")
-    _add_table(fig, _certificate_rows(model, vent, leakage), ("Field", "Value"),
-               bbox=(0.50, 0.265, 0.46, 0.165))
-    fig.text(0.50, 0.245, "RADON CONTROL PER MN 1303.2400 — SEE S-100.",
-             fontsize=7, family="monospace", weight="bold", va="top")
-    # The blanks stop clear of figure fraction 0.11, where the title block starts.
-    y = 0.215
-    for line in _CERTIFICATE_BLANKS:
-        fig.text(0.50, y, line, fontsize=6.5, family="monospace", va="top")
-        y -= 0.019
 
 
 def _certificate_rows(model: ResolvedModel, vent, leakage) -> list[tuple[str, str]]:

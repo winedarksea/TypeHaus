@@ -198,8 +198,8 @@ def test_g005_certificate_rules_its_field_blanks_and_names_radon(catlin_model, t
 
     printed = _sheet_text(_write_ventilation_sheet, catlin_model, "G-005",
                           "Ventilation and energy certificate", tmp_path)
-    assert "TO BE POSTED AT THE PANEL" in printed
-    assert "TESTED ENVELOPE LEAKAGE  __________ ACH50" in printed
+    assert "TO BE POSTED AT THE PANEL" in printed.replace(" | ", " ")
+    assert "TESTED ENVELOPE LEAKAGE | ____________ ACH50" in printed
     assert "CONTRACTOR / INSTALLER" in printed and "SIGNED" in printed
     assert "RADON CONTROL PER MN 1303.2400 — SEE S-100." in printed
 
@@ -263,13 +263,6 @@ class _Capture:
 
     def savefig(self, fig) -> None:
         self.printed.extend(t.get_text() for t in fig.texts)
-        self.printed.extend(t.get_text() for ax in fig.axes for t in ax.texts)
-        # ``_add_table`` letters through matplotlib Table cells, which are not ax.texts.
-        for ax in fig.axes:
-            for child in ax.get_children():
-                cells = getattr(child, "get_celld", None)
-                if cells is not None:
-                    self.printed.extend(c.get_text().get_text() for c in cells().values())
 
 
 def _sheet_text(writer, model, number: str, name: str, tmp_path) -> str:

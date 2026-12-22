@@ -32,7 +32,7 @@ from typehaus.emit.draw.plan_enlarged import (
     enlarged_title,
 )
 from typehaus.emit.draw.roofplan_sheet import roof_plan_sheet
-from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
+from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_specs
 from typehaus.emit.draw.schedules import (  # noqa: F401 — _write_hardware_schedule re-exported
     _write_energy_sheet,
     _write_general_notes,
@@ -44,15 +44,25 @@ from typehaus.emit.draw.schedules import (  # noqa: F401 — _write_hardware_sch
     _write_ventilation_sheet,
     write_compare_sheet,
 )
-from typehaus.emit.draw.schedules.architectural import specification_sections
+from typehaus.emit.draw.schedules.architectural import (
+    general_notes_blocks,
+    specification_blocks,
+    specification_sections,
+    symbols_legend_tables,
+)
 from typehaus.emit.draw.schedules.casework import (
     casework_tables,
     has_casework_schedule,
     write_casework_schedule,
 )
-from typehaus.emit.draw.schedules.openings import opening_tables
+from typehaus.emit.draw.schedules.energy import energy_blocks, ventilation_blocks
+from typehaus.emit.draw.schedules.openings import opening_tables, room_finish_tables
 from typehaus.emit.draw.schedules.paged_tables import page_count
-from typehaus.emit.draw.schedules.paint import has_paint_schedule, write_paint_schedule
+from typehaus.emit.draw.schedules.paint import (
+    has_paint_schedule,
+    paint_tables,
+    write_paint_schedule,
+)
 from typehaus.emit.draw.schedules.structural_notes import (
     _write_structural_notes,
     structural_notes_pages,
@@ -159,21 +169,20 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     sheets: list[SheetSpec] = [SheetSpec("G-001", "Cover / code summary")]
     sheets.append(SheetSpec("G-002", "General notes",
                             page=partial(_write_general_notes, profile=profile)))
-    sheets.append(SheetSpec("G-003", "Symbols, abbreviations and line weights",
-                            page=_write_symbols_legend))
+    sheets.extend(_paged("G-003", "Symbols, abbreviations and line weights",
+                         _write_symbols_legend, page_count(symbols_legend_tables(), paper)))
     # G-004, not EN-1. "EN" is not an NCS discipline designator at all — the energy summary
     # is general project information and belongs with the code summary it restates.
-    sheets.append(SheetSpec("G-004", "Energy compliance summary",
-                            page=partial(_write_energy_sheet, preferences=preferences)))
+    sheets.extend(_paged("G-004", "Energy compliance summary",
+                         partial(_write_energy_sheet, preferences=preferences),
+                         page_count(energy_blocks(model, preferences), paper)))
     # G-005 is ventilation + the MN Energy Code Compliance Certificate. It is its own sheet
     # rather than half of G-004 because the certificate is posted at the panel and read on
     # its own, and because G-004 was already a full page of compliance.
-    sheets.append(SheetSpec("G-005", "Ventilation and energy certificate",
-                            page=partial(_write_ventilation_sheet,
-                                         preferences=preferences)))
-    sheets.append(SheetSpec("C-101", "Site plan",
-                            scene=schedule_plan_sheet(build_site_plan),
-                            north_arrow=True))
+    sheets.extend(_paged("G-005", "Ventilation and energy certificate",
+                         partial(_write_ventilation_sheet, preferences=preferences),
+                         page_count(ventilation_blocks(model, preferences), paper)))
+    sheets.extend(schedule_plan_specs(model, "C-101", "Site plan", paper, build_site_plan))
 
     # S-001 — general structural notes, and it is UNCONDITIONAL. It replaces S-002, whose
     # gate was "any specification section exists": on catlin that printed one bullet, and
@@ -198,8 +207,8 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
                                     profile=profile, preferences=preferences))
 
     if specification_sections(model):
-        sheets.append(SheetSpec("A-002", "Architectural specifications",
-                                page=_write_specifications))
+        sheets.extend(_paged("A-002", "Architectural specifications", _write_specifications,
+                             page_count(specification_blocks(model), paper)))
 
     floor_pages = [(f"A-{101 + i:03d}", tag) for i, tag in enumerate(level_tags)
                    if any(wall.storey == tag for wall in at[tag].walls)]
@@ -277,11 +286,11 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     sheets.extend(_paged("A-602", "Window schedule",
                          partial(_write_opening_schedule, kinds="window"),
                          page_count(opening_tables(model, "window"), paper)))
-    sheets.append(SheetSpec("A-603", "Room finish schedule",
-                            page=_write_room_finish_schedule, sets=FULL_ONLY))
+    sheets.extend(_paged("A-603", "Room finish schedule", _write_room_finish_schedule,
+                         page_count(room_finish_tables(model), paper), sets=FULL_ONLY))
     if has_paint_schedule(model):
-        sheets.append(SheetSpec("A-604", "Paint schedule", page=write_paint_schedule,
-                                sets=FULL_ONLY))
+        sheets.extend(_paged("A-604", "Paint schedule", write_paint_schedule,
+                             page_count(paint_tables(model), paper), sets=FULL_ONLY))
     # Stair geometry and guards (S1-103, S3-107): R311.7 / R312 review reads both.
     from typehaus.emit.draw.guard_detail import build_guard_detail, has_guard_detail
     from typehaus.emit.draw.schedules.stairs import (
@@ -308,13 +317,18 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     notes = {"profile": profile, "preferences": preferences, "house_dir": house_dir,
              "sheets": tuple(sheet.number for sheet in kept)}
     # G-002's note index names only sheets this set prints (S-001 reads the same tuple).
-    kept = [replace(sheet, page=partial(sheet.page, sheets=notes["sheets"]))
-            if sheet.number == "G-002" else sheet for sheet in kept]
+    general = _paged("G-002", "General notes",
+                     partial(_write_general_notes, profile=profile, sheets=notes["sheets"]),
+                     page_count(general_notes_blocks(model, profile, notes["sheets"]), paper))
+    at = next((i for i, sheet in enumerate(kept) if sheet.number == "G-002"), None)
+    if at is not None:
+        kept[at:at + 1] = general
     s001 = [sheet for sheet in _paged("S-001", "General structural notes",
                                       partial(_write_structural_notes, **notes),
                                       structural_notes_pages(model, paper, **notes))
             if in_set(sheet, chosen, preferences)]
-    at = sum(1 for sheet in sheets[:notes_at] if in_set(sheet, chosen, preferences))
+    before = {sheet.number for sheet in (*sheets[:notes_at], *general)}
+    at = sum(1 for sheet in kept if sheet.number in before)
     final = [replace(sheet, paper=paper) for sheet in kept[:at] + s001 + kept[at:]]
     return add_cover(final, model, cover_profile, report, paper)
 

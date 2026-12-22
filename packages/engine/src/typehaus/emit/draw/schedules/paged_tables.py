@@ -1,61 +1,275 @@
-"""Tables that flow across continuation sheets at one legible size (S-601, S-602).
+"""The one paginator: tables and note blocks flowed into columns, then onto further sheets.
 
-``_add_table`` fits a list into a fixed box by shrinking the lettering, down to 3.2 pt, and
-S-602 put 120 hardware rows, their basis paragraphs and the solids tables on one ledger
-page that way: unreadable, and overprinted where the shrink ran out (C7-E1). Here the
-lettering is fixed and the PAGE count is what gives: tables flow top-to-bottom through
-side-by-side runs, a run as wide as the table it carries, and what does not fit goes on
-the next sheet (``S-602.1``, …). ``page_count`` is the same flow without drawing, which
-is how ``build_sheet_index`` numbers the continuation sheets before any page is written.
+Lettering is fixed and rows are whole, so the PAGE count is what gives: columns fill top to
+bottom, left to right, each as wide as its table asks for on a shared grid; short blocks under
+a wide table divide its width; a flow that fits its sheet is levelled across it. Nothing enters
+``keep_out``. ``page_count`` is the same flow undrawn, which is how ``build_sheet_index``
+numbers the continuation sheets (``S-602.1``, …) before any page is written.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from math import floor
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 
-from typehaus.emit.draw.schedules.tables import _n_width, _shorten, _text_width
-from typehaus.emit.draw.sheet_geometry import table_box
-from typehaus.emit.draw.sheet_writer import section
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
+from typehaus.emit.draw.schedules.tables import (
+    Laid,
+    broken,
+    draw_rows,
+    head_height,
+    lay,
+    least_width,
+    preferred_width,
+)
+from typehaus.emit.draw.sheet_geometry import (
+    BAR_LANE_IN,
+    Rect,
+    content_box,
+    keep_out,
+    table_box,
+)
+from typehaus.emit.draw.sheet_style import BODY, BODY_FLOOR, text_kw
 
-TABLE_PT = 6.0          #: cell lettering — fixed; never shrunk to fit
-_ROW_IN = 8.5 / 72.0    #: row pitch
-_TITLE_ROWS = 2         #: row slots a table title takes
-_TITLE_PT = 8.0
-_RUN_GAP_IN = 0.30
-_MIN_SPLIT_ROWS = 4     #: fewer rows than this left in a run start the table on the next
-_CELL_PAD = 0.1         #: matplotlib ``Cell.PAD``: the left inset, as a fraction of width
+COLUMN_GAP_IN = 0.35
+BLOCK_GAP_IN = 0.30
+CONTINUES_LANE_IN = 0.25   #: at a page's foot, for "Continues on S-602.1"
+_SPANS = (1 / 5, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1.0)
+_SQUEEZES = (0.92, 0.8, 0.68)  #: share of the width it asks for that a block accepts; a
+#:                               tighter one, which only wraps more, where it saves a sheet
+_WHOLE = 0.25              #: a block shorter than this much of the page is not split
+_MAX_ROW_IN = 4.0          #: a taller row may break between its lines
+_MIN_ROWS = 4              #: fewest rows a split leaves on either side
+_LEVEL_STEP_IN = 0.4
+_MIN_BAND_IN = 1.5         #: least depth worth a second band under a page's columns
 
 
 @dataclass(frozen=True)
-class PagedTable:
-    title: str
-    columns: tuple[str, ...]
-    rows: tuple[tuple[str, ...], ...]
+class Area:
+    """Paper a flow may use, and the rectangles in it that it may not."""
+
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    avoid: tuple[Rect, ...] = ()
+
+    def span(self, x0: float, x1: float, top: float) -> tuple[float, float]:
+        """``(top, floor)`` of a column between ``x0`` and ``x1`` that starts at ``top``."""
+        floor = self.y0
+        for rect in self.avoid:
+            if x0 < rect[2] and rect[0] < x1:
+                if rect[1] < top <= rect[3]:
+                    top = rect[1]
+                elif rect[3] < top:
+                    floor = max(floor, rect[3])
+        return top, floor
 
 
 @dataclass(frozen=True)
-class _Piece:
-    table: int
+class Piece:
+    """Rows ``start:stop`` of one block, with their head, at a place on the sheet."""
+
     start: int
     stop: int
-    x: float      # paper inches
+    x: float
     top: float
-    widths: tuple[float, ...]
+    bottom: float
+    laid: Laid
 
 
-def wrap_cells(rows, widths: dict[int, int]) -> tuple[tuple[str, ...], ...]:
-    """Rows with the columns in ``widths`` wrapped to that many characters, each extra line a
-    continuation row blank elsewhere: lettering stays fixed and nothing is shortened."""
-    from textwrap import wrap
+@dataclass(frozen=True)
+class _At:
+    """Where a flow has got to: the block, its next row, and the width it was begun at."""
 
-    out: list[tuple[str, ...]] = []
-    for row in rows:
-        cells = [(wrap(str(cell), widths[i]) or [""]) if i in widths else [str(cell)]
-                 for i, cell in enumerate(row)]
-        for line in range(max(len(cell) for cell in cells)):
-            out.append(tuple(cell[line] if line < len(cell) else "" for cell in cells))
-    return tuple(out)
+    block: int = 0
+    row: int = 0
+    width: float = 0.0
+
+
+def table_area(size: tuple[float, float]) -> Area:
+    x0, y0, x1, y1 = table_box(size)
+    stamp = keep_out(size)
+    return Area(x0, y0 + CONTINUES_LANE_IN, x1, y1, (stamp,) if stamp else ())
+
+
+class _Flow:
+    def __init__(self, blocks: Sequence[ScheduleBlock], full_width: float,
+                 squeeze: float = _SQUEEZES[0]) -> None:
+        self.blocks = blocks
+        self._laid: dict[tuple[int, float], Laid] = {}
+        self._pt = [BODY.pt if preferred_width(b) <= full_width else BODY_FLOOR.pt
+                    for b in blocks]
+        self.needs = [max(preferred_width(b, pt) * squeeze, least_width(b, pt))
+                      for b, pt in zip(blocks, self._pt, strict=True)]
+
+    def laid(self, block: int, width: float) -> Laid:
+        key = (block, round(width, 4))
+        if key not in self._laid:
+            self._laid[key] = broken(lay(self.blocks[block], width, self._pt[block]),
+                                     _MAX_ROW_IN)
+        return self._laid[key]
+
+    def height(self, at: _At, width: float) -> float:
+        laid = self.laid(at.block, width)
+        return head_height(laid) + sum(row.height for row in laid.rows[at.row:])
+
+    def _column(self, at: _At, total: float, left: float) -> float | None:
+        """The grid width for the block at ``at`` in an area ``total`` wide with ``left`` to go."""
+        if at.row:
+            return at.width if at.width <= left + 1e-6 else None
+        want = self.needs[at.block]
+        for part in _SPANS:
+            width = total * part - COLUMN_GAP_IN * (1.0 - part)
+            if width >= want:
+                return width if width <= left + 1e-6 else left if left >= want else None
+        return left if left >= total - 1e-6 else None
+
+    def fill(self, at: _At, end: int, area: Area, whole_in: float) -> tuple[list[Piece], _At]:
+        """One pass over ``area``; blocks shorter than ``whole_in`` are not split."""
+        pieces: list[Piece] = []
+        x, total = area.x0, area.x1 - area.x0
+        while at.block < end and x < area.x1 - 1.0:
+            width = self._column(at, total, area.x1 - x)
+            if width is None:
+                break
+            # A column that only just reaches the kept-clear space stops short of it.
+            for rect in area.avoid:
+                room = rect[0] - x
+                if (x < rect[0] < x + width and not at.row
+                        and room >= self.needs[at.block]
+                        and self.height(at, width) > area.y1 - rect[3] > 0.0):
+                    width = room
+            got, at = self._strip(at, end, x, width, area, whole_in)
+            pieces += got
+            x += width + COLUMN_GAP_IN
+        if pieces and at.block < end and not at.row:  # the next may be wider than what is left
+            y = min(piece.bottom for piece in pieces) - BLOCK_GAP_IN
+            if y - area.y0 >= _MIN_BAND_IN:
+                got, at = self.fill(at, end, replace(area, y1=y), whole_in)
+                pieces += got
+        return pieces, at
+
+    def _strip(self, at: _At, end: int, x: float, width: float, area: Area,
+               whole_in: float) -> tuple[list[Piece], _At]:
+        pieces: list[Piece] = []
+        y = area.y1
+        while at.block < end:
+            top, floor = area.span(x, x + width, y)
+            if at.row and abs(at.width - width) > 1e-6:
+                break
+            if not at.row and self.needs[at.block] > width:
+                break
+            stop = self._narrow_run(at, end, width)
+            if stop > at.block:
+                inner = replace(area, x0=x, x1=x + width, y1=y)
+                got, at = self.level(at, stop, inner)
+                pieces += got
+                if at.block < stop or not got:
+                    break
+                y = min(piece.bottom for piece in got) - BLOCK_GAP_IN
+                continue
+            piece, after = self._take(at, x, width, top, floor, whole_in)
+            if piece is None:
+                break
+            pieces.append(piece)
+            at = after
+            if at.row:
+                break
+            y = piece.bottom - BLOCK_GAP_IN
+        return pieces, at
+
+    def _narrow_run(self, at: _At, end: int, width: float) -> int:
+        """The end of the run of blocks from ``at`` that fit two or more abreast in ``width``."""
+        stop = at.block
+        half = (width - COLUMN_GAP_IN) / 2.0
+        while not at.row and stop < end and self.needs[stop] <= half:
+            stop += 1
+        many = stop - at.block > 1 or (
+            stop > at.block and isinstance(self.blocks[at.block], NoteBlock)
+            and self.height(at, half) > 4.0)
+        return stop if many else at.block
+
+    def _take(self, at: _At, x: float, width: float, top: float, floor: float,
+              whole_in: float, force: bool = False) -> tuple[Piece | None, _At]:
+        laid = self.laid(at.block, width)
+        rows, head = laid.rows, head_height(laid)
+        y, stop = top - head, at.row
+        while stop < len(rows) and y - rows[stop].height >= floor - 1e-6:
+            y -= rows[stop].height
+            stop += 1
+        if stop < len(rows):
+            if not force and not at.row and self.height(at, width) <= whole_in:
+                return None, at
+            stop = min(stop, max(at.row + 1, len(rows) - 2))
+            while stop > at.row + 1 and rows[stop - 1].keep:
+                stop -= 1
+            if stop - at.row < min(_MIN_ROWS, len(rows) - at.row) and not force:
+                return None, at
+            stop = max(stop, at.row + 1)
+        bottom = top - head - sum(row.height for row in rows[at.row:stop])
+        piece = Piece(at.row, stop, x, top, bottom, laid)
+        after = _At(at.block, stop, width) if stop < len(rows) else _At(at.block + 1)
+        return piece, after
+
+    def level(self, at: _At, end: int, area: Area) -> tuple[list[Piece], _At]:
+        """``fill``, and when everything fits, in the shallowest area that still holds it."""
+        depth = area.y1 - area.y0
+        pieces, after = self.fill(at, end, area, _WHOLE * depth)
+        if after.block < end or not pieces:
+            return pieces, after
+        tried = _LEVEL_STEP_IN * 2
+        while tried < depth:
+            shallow = replace(area, y0=area.y1 - tried)
+            got, done = self.fill(at, end, shallow, depth)
+            if done.block >= end:
+                return got, done
+            tried += _LEVEL_STEP_IN
+        return pieces, after
+
+    def force(self, at: _At, area: Area) -> tuple[list[Piece], _At]:
+        """A page nothing would start on takes the next block's rows whatever its width."""
+        width = at.width if at.row else area.x1 - area.x0
+        top, floor = area.span(area.x0, area.x0 + width, area.y1)
+        piece, after = self._take(at, area.x0, width, top, floor, 0.0, force=True)
+        return [piece] if piece else [], after
+
+
+def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
+             first: Area | None = None) -> list[list[Piece]]:
+    """Every page's pieces; ``first`` is the area on page one when it is not a table page.
+
+    With ``first`` a page one that can hold nothing comes back empty, and the flow starts on
+    the sheet after it.
+    """
+    blocks = [block for block in blocks if _content(block)]
+    best = _pages(blocks, size, first, _SQUEEZES[0])
+    for squeeze in _SQUEEZES[1:]:
+        if len(best) == 1:
+            break
+        tighter = _pages(blocks, size, first, squeeze)
+        if len(tighter) < len(best):
+            best = tighter
+    return best
+
+
+def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float], first: Area | None,
+           squeeze: float) -> list[list[Piece]]:
+    full = table_area(size)
+    flow = _Flow(blocks, full.x1 - full.x0, squeeze)
+    at, end = _At(), len(blocks)
+    pages: list[list[Piece]] = []
+    while at.block < end or (first is not None and not pages):
+        area = first if first is not None and not pages else full
+        pieces, at = flow.level(at, end, area)
+        if not pieces and area is full:
+            pieces, at = flow.force(at, area)
+        pages.append(pieces)
+    return pages
+
+
+def _content(block: ScheduleBlock) -> tuple:
+    return block.notes if isinstance(block, NoteBlock) else (*block.rows, *block.notes)
 
 
 def continuation_number(number: str, page: int) -> str:
@@ -63,94 +277,40 @@ def continuation_number(number: str, page: int) -> str:
     return number if page == 0 else f"{number}.{page}"
 
 
-def page_count(tables: list[PagedTable], size: tuple[float, float]) -> int:
-    return max(1, len(_paginate(tables, size)))
+def page_count(blocks: Sequence[ScheduleBlock], size: tuple[float, float]) -> int:
+    return max(1, len(paginate(blocks, size)))
 
 
-def draw_page(fig, tables: list[PagedTable], size: tuple[float, float], page: int,
-              next_number: str | None = None) -> None:
-    """Draw page ``page`` of the flow; ``next_number`` letters a continuation note."""
-    pages = _paginate(tables, size)
-    if page >= len(pages):
-        return
-    width, height = size
-    for piece in pages[page]:
-        table = tables[piece.table]
-        title = table.title + (" (CONT.)" if piece.start else "")
-        section(fig, piece.x / width, piece.top / height, title, fontsize=_TITLE_PT,
-                va="top")
-        rows = [_fit_row(row, piece.widths) for row in table.rows[piece.start:piece.stop]]
-        table_h = (len(rows) + 1) * _ROW_IN
-        bottom = piece.top - _TITLE_ROWS * _ROW_IN - table_h
-        total = sum(piece.widths)
-        ax = fig.add_axes((piece.x / width, bottom / height, total / width, table_h / height))
-        ax.axis("off")
-        drawn = ax.table(cellText=rows, colLabels=table.columns, cellLoc="left",
-                         colLoc="left", colWidths=[w / total for w in piece.widths],
-                         bbox=(0.0, 0.0, 1.0, 1.0))
-        drawn.auto_set_font_size(False)
-        drawn.set_fontsize(TABLE_PT)
-    if next_number and page < len(pages) - 1:
-        x0, y0, _x1, _y1 = _band(size)
-        section(fig, x0 / width, (y0 - 0.05) / height,
-                f"SCHEDULE CONTINUES ON {next_number}", fontsize=_TITLE_PT, va="top")
+def draw_pieces(fig, pieces: Sequence[Piece]) -> None:
+    for piece in pieces:
+        draw_rows(fig, piece.laid, piece.start, piece.stop, piece.x, piece.top)
 
 
-def _band(size: tuple[float, float]) -> tuple[float, float, float, float]:
-    x0, y0, x1, y1 = table_box(size)
-    return x0, y0 + _ROW_IN * 2, x1, y1
+def draw_continues(fig, size: tuple[float, float], number: str) -> None:
+    x0, y0, _x1, _y1 = table_box(size)
+    fig.text(x0 / size[0], (y0 + 0.04) / size[1], f"Schedule continues on {number}",
+             va="baseline", **text_kw(BODY))
 
 
-def _text_in(text: str) -> float:
-    return _text_width(text) * _n_width() * TABLE_PT / 10.0 / 72.0
+def draw_plan_continues(fig, size: tuple[float, float], number: str) -> None:
+    """The same pointer on a plan, in its scale-bar lane and clear of the stamp."""
+    _x0, y0, x1, _y1 = content_box(size)
+    stamp = keep_out(size)
+    right = stamp[0] - 0.1 if stamp and stamp[1] < y0 + BAR_LANE_IN else x1
+    fig.text(right / size[0], (y0 + 0.08) / size[1], f"Schedules continue on {number}",
+             ha="right", va="baseline", **text_kw(BODY))
 
 
-def _widths(table: PagedTable, room: float) -> tuple[float, ...]:
-    """Column widths, paper inches, from the widest cell — over the WHOLE table, so a table
-    split across runs or sheets keeps one set of columns. Squeezed to ``room`` if wider."""
-    widths = []
-    for index, label in enumerate(table.columns):
-        cells = {label, *(str(row[index]) for row in table.rows if index < len(row))}
-        widest = max(_text_in(text) for text in cells)
-        widths.append((widest + 2.5 / 72.0) / (1.0 - _CELL_PAD))
-    total = sum(widths)
-    return tuple(w * min(1.0, room / total) for w in widths)
+def write_tables(pdf, model, number: str, name: str, blocks: Sequence[ScheduleBlock],
+                 page: int = 0) -> None:
+    """Page ``page`` of a table sheet; ``number`` is that page's own (``S-602.1``)."""
+    from typehaus.emit.draw.table_page import schedule_sheet
 
-
-def _fit_row(row: tuple[str, ...], widths: tuple[float, ...]) -> tuple[str, ...]:
-    """Cells shortened to their column, which only bites on a table squeezed to the page."""
-    unit = _n_width() * TABLE_PT / 10.0 / 72.0
-    return tuple(_shorten(str(cell), width * (1.0 - _CELL_PAD) / unit - 0.5)
-                 for cell, width in zip(row, widths, strict=False))
-
-
-def _paginate(tables: list[PagedTable], size: tuple[float, float]) -> list[list[_Piece]]:
-    x0, y0, x1, top = _band(size)
-    slots_per_run = floor((top - y0) / _ROW_IN)
-    pages: list[list[_Piece]] = []
-    page: list[_Piece] = []
-    x, run_w, slots = x0, 0.0, 0
-    for index, table in enumerate(tables):
-        if not table.rows:
-            continue
-        widths = _widths(table, x1 - x0)
-        width = sum(widths)
-        start = 0
-        while start < len(table.rows):
-            remaining = len(table.rows) - start
-            need = _TITLE_ROWS + 1 + min(_MIN_SPLIT_ROWS, remaining)
-            if not run_w or width > run_w + 1e-6 or slots < need:
-                x = x + run_w + _RUN_GAP_IN if run_w else x0
-                if x + width > x1 + 1e-6 and page:
-                    pages.append(page)
-                    page, x = [], x0
-                run_w, slots = width, slots_per_run
-            take = max(1, min(remaining, slots - _TITLE_ROWS - 1))
-            used = _TITLE_ROWS + 1 + take
-            page.append(_Piece(index, start, start + take, x,
-                               top - (slots_per_run - slots) * _ROW_IN, widths))
-            slots -= used + 1  # a blank row before the next table in this run
-            start += take
-    if page:
-        pages.append(page)
-    return pages
+    base = number if page == 0 else number.rsplit(".", 1)[0]
+    with schedule_sheet(pdf, model, number, name) as fig:
+        size = tuple(fig.get_size_inches())
+        pages = paginate(blocks, size)
+        if page < len(pages):
+            draw_pieces(fig, pages[page])
+        if page < len(pages) - 1:
+            draw_continues(fig, size, continuation_number(base, page + 1))

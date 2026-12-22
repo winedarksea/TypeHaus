@@ -8,7 +8,7 @@ own short table rather than a row of ``—`` in the window columns.
 
 from __future__ import annotations
 
-from typehaus.emit.draw.schedules.paged_tables import PagedTable
+from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.model.enums import WindowOperation
 from typehaus.resolve import compass
 from typehaus.resolve.model_window_seat import window_frame_dimensions
@@ -19,7 +19,7 @@ WINDOW_COLUMNS = ("Mark", "Tag", "Type", "Product", "Operation", "RO", "Modeled 
 ROUGH_COLUMNS = ("Tag", "Wall", "RO", "RO sill", "Depth", "Serves")
 
 
-def window_tables(model, ordered, windows, marks) -> list[PagedTable]:
+def window_tables(model, ordered, windows, marks) -> list[ScheduleTable]:
     from typehaus.emit.draw.schedules.openings import ro_sill_m
 
     rows, rough = [], []
@@ -31,10 +31,10 @@ def window_tables(model, ordered, windows, marks) -> list[PagedTable]:
         else:
             rows.append(_window_row(model, opening, windows.get(opening.type_ref or ""),
                                     marks, ro_sill_m(model, opening)))
-    tables = [PagedTable("WINDOW SCHEDULE", WINDOW_COLUMNS, tuple(rows))]
+    tables = [ScheduleTable("WINDOW SCHEDULE", WINDOW_COLUMNS, tuple(rows))]
     if rough:
-        tables.append(PagedTable("ROUGH OPENINGS — NO UNIT (PASSAGES, PENETRATIONS, NICHES)",
-                                 ROUGH_COLUMNS, tuple(rough)))
+        tables.append(ScheduleTable("ROUGH OPENINGS — NO UNIT (PASSAGES, PENETRATIONS, NICHES)",
+                                    ROUGH_COLUMNS, tuple(rough)))
     return tables
 
 

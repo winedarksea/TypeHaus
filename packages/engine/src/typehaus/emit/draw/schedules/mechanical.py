@@ -7,8 +7,8 @@ and the parts ``takeoff/duct_parts``. Nothing is summed here.
 
 from __future__ import annotations
 
-from typehaus.emit.draw.schedules.paged_tables import PagedTable, wrap_cells
-from typehaus.emit.draw.schedules.structural import _write_paged
+from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
@@ -145,24 +145,24 @@ def part_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     return tuple(rows)
 
 
-def mechanical_tables(model: ResolvedModel) -> list[PagedTable]:
+def mechanical_tables(model: ResolvedModel) -> list[ScheduleTable]:
     tables = [
-        PagedTable("DUCT CONSTRUCTION", ("Item", "Specification", "Basis"),
-                   wrap_cells(spec_rows(model), {1: 70, 2: 60})),
-        PagedTable("DUCT SCHEDULE", ("Tag", "System", "Size", "Gauge", "Material", "Host",
-                                     "LF", "CFM", "Insulation"),
-                   wrap_cells(duct_rows(model), {8: 30})),
-        PagedTable("AIR TERMINAL SCHEDULE", ("Tag", "Kind", "Room", "Type", "Product", "Neck",
-                                             "Boot", "Duct", "CFM"),
-                   wrap_cells(terminal_rows(model), {5: 34, 6: 28})),
+        ScheduleTable("DUCT CONSTRUCTION", ("Item", "Specification", "Basis"),
+                      spec_rows(model)),
+        ScheduleTable("DUCT SCHEDULE", ("Tag", "System", "Size", "Gauge", "Material", "Host",
+                                        "LF", "CFM", "Insulation"),
+                      duct_rows(model)),
+        ScheduleTable("AIR TERMINAL SCHEDULE", ("Tag", "Kind", "Room", "Type", "Product", "Neck",
+                                                "Boot", "Duct", "CFM"),
+                      terminal_rows(model)),
     ]
     parts = part_rows(model)
     if parts:
-        tables.append(PagedTable("DUCT PARTS AND SUPPORTS", ("Part", "Size", "Product", "Qty"),
-                                 parts))
+        tables.append(ScheduleTable("DUCT PARTS AND SUPPORTS", ("Part", "Size", "Product", "Qty"),
+                                    parts))
     return tables
 
 
 def write_mechanical_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
                               page: int = 0) -> None:
-    _write_paged(pdf, model, number, name, mechanical_tables(model), page)
+    write_tables(pdf, model, number, name, mechanical_tables(model), page)

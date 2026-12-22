@@ -232,6 +232,10 @@ class Scene(_IRBase):
     # They exist only between scene construction and the scale-aware sheet layout pass.
     annotation_requests: tuple[object, ...] = Field(default=(), exclude=True)
     annotation_diagnostics: tuple[object, ...] = Field(default=(), exclude=True)
+    # Schedules laid out in paper space beside the drawing (``schedule_plan_sheet``). Print
+    # only: a scene for the viewer carries its schedules as nodes.
+    paper_schedules: tuple[object, ...] = Field(default=(), exclude=True)
+    schedules_continue: bool = Field(default=False, exclude=True)
 
     def to_json(self) -> str:
         """Deterministic JSON snapshot for golden tests (→ 20 §Drawing IR pure-data)."""

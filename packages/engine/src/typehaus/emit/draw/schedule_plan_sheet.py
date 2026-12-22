@@ -1,89 +1,148 @@
-"""A plan with keyed schedules beside it, on a real sheet (S-100, S-101.n, S-102.n, C-101).
+"""A plan with its schedules beside it, in paper space (S-100, S-101.n, S-102.n, C-101).
 
-The schedule blocks are lettering, and lettering has a printed size, but a builder lays
-them out before the sheet's scale exists. ``metrics_for`` guesses in model inches, and where
-the sheet lands small the writer rounds the guess up to ``MIN_PT``: every row then prints
-up to 3x wider than the column it reserved and the next block starts on top of it (C7-E1).
-
-So the scale and the lettering are chosen together, the way ``floorplan_sheet`` chooses a
-scale with its dimension tiers: walk the ladder from the top, build at each rung with the
-blocks sized for that rung at ``MIN_PT``, and stop at the first rung the whole scene fits.
-At that rung the schedule takes the largest of ``SCHEDULE_PTS`` that still fits — the plan
-is what the sheet is for, so the tables never cost it a rung. Builds are cheap (well under
-0.1 s), and rungs the bare drawing cannot fit are skipped without a build.
+The plan takes the largest scale it fits on its own. Its schedules then fill the paper it
+leaves, at the set's one table size, and what does not fit continues on a companion sheet
+(``S-100.1``). So a longer schedule costs a row on the next sheet and never a scale step.
 """
 
 from __future__ import annotations
 
 import inspect
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import replace
+from functools import partial
 from typing import Any
 
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.dimension_rows import dimension_reserve
 from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
-from typehaus.emit.draw.scene import ArchDimension, Scene, Text
-from typehaus.emit.draw.schedule_block import (
-    SCHEDULE_GRID_LAYER,
-    BlockMetrics,
-    metrics_at_scale,
+from typehaus.emit.draw.scene import Frame, Scene
+from typehaus.emit.draw.schedule_block import ScheduleBlock, metrics_at_scale
+from typehaus.emit.draw.schedules.paged_tables import (
+    Area,
+    Piece,
+    continuation_number,
+    draw_continues,
+    draw_pieces,
+    paginate,
 )
-from typehaus.emit.draw.typography import MIN_PT, TEXT_PT
+from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, content_box, keep_out, viewport_box
+from typehaus.emit.draw.sheet_spec import SheetSpec
+from typehaus.emit.draw.sheet_style import MARK
 from typehaus.resolve.model import ResolvedModel
 
-#: Schedule body sizes tried at the chosen rung, largest first; the last is the floor.
-SCHEDULE_PTS = (TEXT_PT, 6.0, 5.0, MIN_PT)
+#: ``build(scale)``: the bare plan with dimension tiers and marks for that rung, and its blocks.
+Build = Callable[[float], tuple[Scene, list[ScheduleBlock]]]
 
-Build = Callable[[BlockMetrics | None, float | None], Scene]
+_GAP_IN = 0.40           #: between the plan and its schedules
+_MIN_BESIDE_IN = 5.0     #: a narrower strip beside the plan holds no schedule
+_MIN_UNDER_IN = 3.0
+_ARROW_IN = 0.80         #: the north arrow's corner of the viewport
 
 
-def framed_schedule_plan(build: Build, paper: tuple[float, float]) -> Scene:
-    """``build(metrics, scale)`` framed on ``paper``, schedules at a printed size.
+def lay_out(build: Build, paper: tuple[float, float]) -> tuple[Scene, list[list[Piece]]]:
+    """The plan framed at its own best scale, and its schedules paged from that sheet on.
 
-    ``scale`` is the rung being tried, so dimension tiers are laid out for it; ``None`` is
-    the builder's own nominal guess. The tiers stand outside the scene bounds the frame is
-    fitted to, so each fit reserves their paper (``dimension_rows.dimension_reserve``).
+    The first page is what stands beside the plan; it may be empty.
     """
     from typehaus.emit.draw.sheet_writer import frame_for_scene
 
-    nominal = build(None, None)
-    floor = _drawing_floor(nominal)
-    if frame_for_scene(nominal, paper) is None:
-        return nominal
     for scale, label in (*ARCH_SCALES, *ENG_SCALES):
-        if floor is not None and not _fits(floor, paper, scale):
+        scene, blocks = build(scale)
+        reserve = dimension_reserve(scene, scale)
+        frame = frame_for_scene(scene, paper, reserve=reserve)
+        if frame is None:
+            break  # the writer fits it N.T.S.
+        if frame.scale < scale - 1e-9:
             continue
-        scene = build(metrics_at_scale(scale, SCHEDULE_PTS[-1]), scale)
-        if not _fits(scene, paper, scale):
-            continue
-        for larger in SCHEDULE_PTS[:-1]:
-            bigger = build(metrics_at_scale(scale, larger), scale)
-            if _fits(bigger, paper, scale):
-                scene = bigger
-                break
-        frame = frame_for_scene(scene, paper, scale_label=label,
-                                reserve=dimension_reserve(scene, scale))
-        return scene.model_copy(update={"frame": frame})
-    return nominal  # nothing fits even at the floor: the writer's N.T.S. fit, as before
+        frame = frame_for_scene(scene, paper, scale_label=label, reserve=reserve)
+        frame, area = _place(scene, frame, paper)
+        pages = paginate(blocks, paper, first=area) if area else [[], *paginate(blocks, paper)]
+        if area and pages[0]:
+            frame, pages = _centred(scene, frame, paper, area, blocks, pages)
+        return scene.model_copy(update={"frame": frame, "paper_schedules": tuple(pages[0]),
+                                        "schedules_continue": len(pages) > 1}), pages
+    pages = [[], *paginate(blocks, paper)]
+    return scene.model_copy(update={"schedules_continue": len(pages) > 1}), pages
 
 
-def _fits(scene: Scene, paper: tuple[float, float], scale: float) -> bool:
-    from typehaus.emit.draw.sheet_writer import frame_for_scene
+def _drawn(scene: Scene, frame: Frame) -> Scene:
+    """``scene`` with its leader notes where the sheet will put them."""
+    from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
 
-    frame = frame_for_scene(scene, paper, reserve=dimension_reserve(scene, scale))
-    return frame is not None and frame.scale >= scale
+    return resolve_scene_annotations(scene, frame) if scene.annotation_requests else scene
 
 
-def _drawing_floor(scene: Scene) -> Scene | None:
-    """The scene without its lettering or dimensions — a lower bound used only to skip rungs.
+def _inked(scene: Scene, frame: Frame) -> Rect:
+    """What the plan covers on the sheet, its leaders and dimensions included."""
+    from typehaus.emit.draw.stamp_clear import _shapes
 
-    Dropping text can only shrink the bounds, so a rung this cannot fit, the full scene
-    cannot fit either; it never makes the search skip a rung that would have worked.
-    """
-    kept = tuple(node for node in scene.nodes
-                 if not isinstance(node, (Text, ArchDimension)) and getattr(node, "layer", "")
-                 != SCHEDULE_GRID_LAYER)
-    return scene.model_copy(update={"nodes": kept}) if kept else None
+    boxes = [shape.bounds for node in _drawn(scene, frame).nodes
+             for shape in _shapes(node, frame, True)]
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes),
+            max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+
+def _shifted(frame: Frame, dx: float, dy: float = 0.0) -> Frame:
+    per = 12.0 / frame.scale
+    return frame.model_copy(update={"center": (frame.center[0] - dx * per,
+                                               frame.center[1] - dy * per)})
+
+
+def _place(scene: Scene, frame: Frame, paper: tuple[float, float]) -> tuple[Frame, Area | None]:
+    """The plan moved to one side of the viewport, and the paper that leaves."""
+    from typehaus.emit.draw.stamp_clear import clear_of
+
+    vx, vy, vw, vh = viewport_box(paper)
+    ink = _inked(scene, frame)
+    stamp = keep_out(paper)
+    arrow = (vx + vw - _ARROW_IN, vy + vh - _ARROW_IN, vx + vw, vy + vh + PAD_IN)
+    avoid = (arrow, *((stamp,) if stamp else ()))
+    beside, under = vw - (ink[2] - ink[0]) - _GAP_IN, vh - (ink[3] - ink[1]) - _GAP_IN
+    top = content_box(paper)[3]
+    if beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
+        frame = _shifted(frame, vx - ink[0])
+    elif under >= _MIN_UNDER_IN:
+        frame = _shifted(frame, max(0.0, vx - ink[0]), vy + vh - ink[3])
+    else:
+        return frame, None
+    if stamp is not None:
+        frame, _clear = clear_of(_drawn(scene, frame), frame, stamp)
+    ink = _inked(scene, frame)
+    if beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
+        return frame, Area(ink[2] + _GAP_IN, vy, vx + vw, top, avoid)
+    return frame, Area(vx, vy, vx + vw, ink[1] - _GAP_IN, avoid)
+
+
+def _centred(scene: Scene, frame: Frame, paper: tuple[float, float], area: Area,
+             blocks: list[ScheduleBlock], pages: list[list[Piece]],
+             ) -> tuple[Frame, list[list[Piece]]]:
+    """Slack the schedules left at the sheet's right is shared: they move out to the edge and
+    the plan to the middle of what is left, unless that would print fewer rows here."""
+    spare = area.x1 - max(piece.x + piece.laid.width for piece in pages[0])
+    if area.x0 <= viewport_box(paper)[0] + 1e-6 or spare < 0.5:
+        return frame, pages
+    moved = paginate(blocks, paper, first=replace(area, x0=area.x0 + spare))
+    same = [(p.start, p.stop, p.laid.title) for p in moved[0]] == [
+        (p.start, p.stop, p.laid.title) for p in pages[0]]
+    stamp = keep_out(paper)
+    if not same or (stamp and area.x0 + spare / 2.0 > stamp[0]):
+        return frame, pages
+    return _shifted(frame, spare / 2.0), moved
+
+
+def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mapping) -> Build:
+    here = model if level is None else model_at_level(model, level)
+    takes = inspect.signature(build).parameters
+
+    def built(scale: float) -> tuple[Scene, list[ScheduleBlock]]:
+        blocks: list[ScheduleBlock] = []
+        sized = {"metrics": metrics_at_scale(scale, MARK.pt), "dimension_scale": scale}
+        scene = build(here, collect=blocks, **{k: v for k, v in sized.items() if k in takes},
+                      **({} if level is None else {"storey": level}), **kwargs)
+        return scene, blocks
+
+    return built
 
 
 def schedule_plan_sheet(build: Any, level: str | None = None, **kwargs: Any) -> Any:
@@ -97,15 +156,35 @@ def schedule_plan_sheet(build: Any, level: str | None = None, **kwargs: Any) -> 
     def scene(model: ResolvedModel) -> Scene:
         from typehaus.emit.draw.sheet_writer import current_paper
 
-        here = model if level is None else model_at_level(model, level)
-        dimensioned = "dimension_scale" in inspect.signature(build).parameters
-        extra = {} if level is None else {"storey": level}
-        def built(metrics: BlockMetrics | None, scale: float | None) -> Scene:
-            tiers = {} if scale is None or not dimensioned else {"dimension_scale": scale}
-            return build(here, metrics=metrics, **extra, **tiers, **kwargs)
-
-        return framed_schedule_plan(built, current_paper())
+        return lay_out(_builder(model, build, level, kwargs), current_paper())[0]
 
     scene.func = build  # type: ignore[attr-defined]
     scene.keywords = {**({} if level is None else {"storey": level}), **kwargs}  # type: ignore[attr-defined]
     return scene
+
+
+def _write_companion(pdf, model: ResolvedModel, number: str, name: str, *, build: Any,
+                     level: str | None, kwargs: Mapping, page: int) -> None:
+    from typehaus.emit.draw.sheet_writer import current_paper
+    from typehaus.emit.draw.table_page import schedule_sheet
+
+    pages = lay_out(_builder(model, build, level, kwargs), current_paper())[1]
+    with schedule_sheet(pdf, model, number, name) as fig:
+        size = tuple(fig.get_size_inches())
+        draw_pieces(fig, pages[page])
+        if page < len(pages) - 1:
+            draw_continues(fig, size, continuation_number(number.rsplit(".", 1)[0], page + 1))
+
+
+def schedule_plan_specs(model: ResolvedModel, number: str, title: str,
+                        paper: tuple[float, float], build: Any, level: str | None = None,
+                        **kwargs: Any) -> list[SheetSpec]:
+    """The plan's sheet, then a companion for each page of schedules it had no room for."""
+    pages = lay_out(_builder(model, build, level, kwargs), paper)[1]
+    words = {} if level is None else {"storey": level}
+    plan = SheetSpec(number, title, scene=schedule_plan_sheet(build, level, **kwargs),
+                     north_arrow=True, keywords=words)
+    return [plan, *(SheetSpec(continuation_number(number, page), f"{title} schedules",
+                              page=partial(_write_companion, build=build, level=level,
+                                           kwargs=kwargs, page=page))
+                    for page in range(1, len(pages)))]

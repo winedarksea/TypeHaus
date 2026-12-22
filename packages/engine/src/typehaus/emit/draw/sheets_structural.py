@@ -15,14 +15,18 @@ from typehaus.emit.draw.bracedwallplan import (
 from typehaus.emit.draw.foundationplan import build_foundation_plan, has_foundation_content
 from typehaus.emit.draw.framingplan import build_framing_plan
 from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
-from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
+from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_specs
 from typehaus.emit.draw.schedules import (
     _write_engineering_register,
     _write_framing_bom,
     _write_hardware_schedule,
 )
 from typehaus.emit.draw.schedules.paged_tables import page_count
-from typehaus.emit.draw.schedules.structural import framing_bom_tables, hardware_tables
+from typehaus.emit.draw.schedules.structural import (
+    engineering_register_blocks,
+    framing_bom_tables,
+    hardware_tables,
+)
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import (
     SheetSpec,
@@ -46,10 +50,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     """S-100 foundation through S-603 engineering register, in set order."""
     sheets: list[SheetSpec] = []
     if has_foundation_content(model):
-        sheets.append(SheetSpec("S-100", "Foundation plan",
-                                scene=schedule_plan_sheet(build_foundation_plan,
-                                                          profile=profile),
-                                north_arrow=True))
+        sheets.extend(schedule_plan_specs(model, "S-100", "Foundation plan", paper,
+                                          build_foundation_plan, profile=profile))
 
     # S-101.n — ONE SHEET PER STOREY, not one per ``ResolvedFloor``. Catlin's main floor is
     # six framed bays, which used to be six sheets of one floor; a reviewer holding six
@@ -60,9 +62,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
                       if any(floor.storey == tag for floor in at[tag].floors)]
     for index, storey_tag in enumerate(framed_storeys, start=1):
         number = "S-101" if len(framed_storeys) == 1 else f"S-101.{index}"
-        sheets.append(SheetSpec(number, f"Framing plan — {storey_tag}",
-                                scene=schedule_plan_sheet(build_framing_plan, storey_tag),
-                                north_arrow=True, keywords={"storey": storey_tag}))
+        sheets.extend(schedule_plan_specs(model, number, f"Framing plan — {storey_tag}", paper,
+                                          build_framing_plan, storey_tag))
 
     # Roof framing keeps its own S-102 series: a roof is a framed level too, but numbering
     # it S-101.n would make the floor-sheet count depend on how many roofs a house has.
@@ -72,11 +73,9 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     roofs = sorted(model.roofs, key=lambda r: (_storey_elevation(model, r.storey), r.tag))
     for index, roof in enumerate(roofs, start=1):
         number = "S-102" if len(roofs) == 1 else f"S-102.{index}"
-        sheets.append(SheetSpec(number, f"Roof framing plan — {roof.tag}",
-                                scene=schedule_plan_sheet(build_roof_framing_plan,
-                                                          roof_tag=roof.tag,
-                                                          preferences=preferences),
-                                north_arrow=True))
+        sheets.extend(schedule_plan_specs(model, number, f"Roof framing plan — {roof.tag}",
+                                          paper, build_roof_framing_plan, roof_tag=roof.tag,
+                                          preferences=preferences))
 
     # S-103.n — the braced wall plan, one per storey that has a braced wall line. MNSPECT
     # requires it per floor and runs a discrete braced-wall inspection against it. It stays
@@ -115,8 +114,9 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     # prescriptive tables gets no page saying so — an empty register reads as an omission,
     # and the cover already states the checklist verdict for that case.
     if _has_engineered_items(model, house_dir, report):
-        sheets.append(SheetSpec("S-603", "Engineering register",
-                                page=partial(_write_engineering_register,
-                                             house_dir=house_dir)))
+        blocks = engineering_register_blocks(model, house_dir, report)
+        sheets.extend(_paged("S-603", "Engineering register",
+                             partial(_write_engineering_register, house_dir=house_dir,
+                                     report=report), page_count(blocks, paper)))
 
     return sheets

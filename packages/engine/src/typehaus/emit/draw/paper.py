@@ -19,11 +19,7 @@ from __future__ import annotations
 # Paper presets, landscape (width, height) in inches.
 LEDGER = (17.0, 11.0)
 ARCH_D = (36.0, 24.0)
-# E-602 carries four stacked tables (22 luminaire types, ~120 control rows in two columns,
-# the 24V runs and the connected load) — more vertical content than an 11x17 landscape sheet
-# holds at a legible type size. It prints portrait rather than shrinking the control schedule
-# to unreadable. Every other table sheet is landscape; this is the one deliberate exception,
-# and it still gets the same border and title block.
+# Every sheet of the permit set is landscape; a caller composing its own page may turn it.
 PORTRAIT_LEDGER = (11.0, 17.0)
 
 #: The papers a whole set can be printed on, by CLI name, with the filename suffix that
@@ -72,12 +68,7 @@ def resolve_paper(name: str) -> tuple[float, float]:
 
 def paper_for(paper: tuple[float, float], portrait: bool = False,
               ) -> tuple[float, float]:
-    """``paper`` turned to the requested orientation, whatever orientation it arrived in.
-
-    The one sheet that prints portrait (E-602) has to stay portrait on *every* paper the
-    set can be printed on, so the exception is expressed as an orientation rather than as
-    a second hard-coded preset per paper.
-    """
+    """``paper`` turned to the requested orientation, whatever orientation it arrived in."""
     short, long = min(paper), max(paper)
     return (short, long) if portrait else (long, short)
 
