@@ -42,7 +42,7 @@ from typehaus.emit.draw.scene import (
 )
 from typehaus.emit.draw.section import section_plane
 from typehaus.emit.draw.section_beyond import BEYOND_LAYER, reach_of
-from typehaus.emit.draw.section_levels import Rung, emit_ladder
+from typehaus.emit.draw.section_levels import Rung, emit_ladder, level_lines
 from typehaus.emit.draw.section_place import ClearPaper, broken_round
 from typehaus.emit.draw.section_poche import _material, ground_nodes, present
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
@@ -61,6 +61,7 @@ _LONG = 44               #: characters past which a part's name becomes a keyed 
 _CELL_COLUMN_IN = 1.3    #: the columns a cell of a shared sheet keeps
 _SHORT_IN = 6.0         #: a drawing shorter than this lends its columns paper past it
 _OVER_IN = 0.6
+_OVER_LINE = 0.5          #: how far labels move from their wall to clear an inch of line beyond
 _HARDWARE_SCALE = 1.0    #: below 1" = 1'-0" a strap or a screw is too small to point at
 _FLOOR_IN = 1.1          #: a column is never squeezed under this
 _COLUMN_IN = 1.7         #: a column where the drawing sets its own width
@@ -129,7 +130,8 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
         "nodes": (*drawn, *dimensions), "frame": frame,
         "notes": tuple(plain(notes, [c.text for c in callouts])), "annotation_requests": ()})
     laid = _with_columns(scene, callouts, crop, frame, cell, solid, earth,
-                         standing.levels if standing is not None else ())
+                         standing.levels if standing is not None else (),
+                         standing is not None and standing.ladder)
     if standing is None:
         return laid
     return named_rooms(laid, model, section_plane(view), cut, crop, standing.at_z)
@@ -192,8 +194,9 @@ def _blank(node: Hatch) -> Hatch:
     return node.model_copy(update={"material": None, "pattern": "airgap"})
 
 
-def _beside(callouts: list[Callout], drawing, outer, window, solid, scale: float):
-    """Labels of a wall standing far inside the drawing go in the clear space next to it."""
+def _beside(callouts: list[Callout], drawing, outer, window, solid, beyond, scale: float):
+    """Labels of a wall standing far inside the drawing go in the clear space next to it,
+    over the lines ``beyond`` where there is none."""
     per = 12.0 / scale
     near, groups = [], {-1: [], 1: []}
     for item in callouts:
@@ -206,7 +209,7 @@ def _beside(callouts: list[Callout], drawing, outer, window, solid, scale: float
     for side, items in groups.items():
         for wall in _walls(items):
             group = [replace(i, side=side) for i in wall]
-            spot = _clear_spot(group, side, window, solid, per)
+            spot = _clear_spot(group, side, window, solid, beyond, per)
             if spot is None:
                 near += group
                 continue
@@ -228,7 +231,7 @@ def _walls(items: list[Callout]) -> list[list[Callout]]:
     return out
 
 
-def _clear_spot(group: list[Callout], side: int, window, solid, per: float):
+def _clear_spot(group: list[Callout], side: int, window, solid, beyond, per: float):
     """``(x, low, high, line width)`` of a clear block of paper beside the group's wall."""
     width = column_width_in(group, _COLUMN_IN)
     tall = column_height_in(group, width) * per
@@ -238,13 +241,17 @@ def _clear_spot(group: list[Callout], side: int, window, solid, per: float):
     low0 = max(window[0], min(b[1] for b in shapes))
     high0 = min(window[1], max(b[3] for b in shapes))
     steps = 24
+    best = None
     for i in range(steps + 1):
         low = low0 + (max(low0, high0 - tall) - low0) * i / steps
         block = box(min(x, x + side * width * per), low, max(x, x + side * width * per),
                     low + tall)
-        if low + tall <= window[1] and not block.intersects(solid):
-            return x, low, low + tall, width
-    return None
+        if low + tall > window[1] or block.intersects(solid):
+            continue
+        cost = _OVER_LINE * block.intersection(beyond).length + low - low0
+        if best is None or cost < best[0]:
+            best = (cost, (x, low, low + tall, width))
+    return best[1] if best is not None else None
 
 
 def _crop(view):
@@ -279,7 +286,7 @@ def _glass(nodes: list[IRNode], has_unit: bool) -> list[IRNode]:
 
 def _with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
                   cell: bool, solid: BaseGeometry, earth: BaseGeometry,
-                  levels: Sequence[Rung] = ()) -> Scene:
+                  levels: Sequence[Rung] = (), ladder: bool = False) -> Scene:
     """The columns past the dimensions, the levels past those, and the frame centred on the
     lot: ``crop`` for a cell, what is drawn for a sheet of its own."""
     per = 12.0 / frame.scale
@@ -303,25 +310,32 @@ def _with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
     middle = (z0 + z1) / 2.0
     pad = 0.12 * per
     window = (max(z0, middle - tall / 2.0) + pad, min(z1, middle + tall / 2.0) - pad)
-    beyond = [LineString(n.points) for n in scene.nodes if getattr(n, "layer", "") == BEYOND_LAYER]
+    beyond = [LineString([*n.points, n.points[0]] if n.closed else n.points)
+              for n in scene.nodes if getattr(n, "layer", "") == BEYOND_LAYER]
     near, nodes = _beside(callouts, (u0, z0, u1, z1), (left, right), window,
-                          union_all([solid, earth, *(line.buffer(0.5) for line in beyond)]),
-                          frame.scale)
+                          union_all([solid, earth]), union_all(beyond), frame.scale)
     if not solid.is_empty:   # sides are taken from what is cut, not from the air beside it
         low, _a, high, _b = solid.bounds
         u0, u1 = max(u0, low), min(u1, high)
     nodes += column_nodes(near, (u0, z0, u1, z1), (left, right), window, width, frame.scale)
     dims = [n for n in scene.nodes if isinstance(n, ArchDimension)]
     drawn = [n for n in scene.nodes if not isinstance(n, ArchDimension)]
-    nodes = [*settle(dims, frame.scale, [*drawn, *nodes], solid), *nodes]
+    dims = settle(dims, frame.scale, [*drawn, *nodes], solid)
+    nodes = [*dims, *nodes]
     middle_of = ((left + right) / 2.0, frame.center[1])
     if not cell:
         w = (right - left) / per + 2.0 * width + 0.1
         middle_of = (middle_of[0], (z0 + z1) / 2.0)
-        drawn = broken_round(drawn, BEYOND_LAYER, lettering([*nodes, *dims], per))
-    if levels:
+        # A stack of labels opens a line once, not between each two of them.
+        drawn = broken_round(drawn, BEYOND_LAYER,
+                             lettering(nodes, per).buffer(0.1 * per).buffer(-0.1 * per))
+    edge = right + (width + 0.15) * per
+    if levels:   # each mark's own line, back to what stands at that height
+        to = edge if ladder else solid.bounds[2]
+        nodes += level_lines([(r.met_u + 0.06 * per, to, r.z_in) for r in levels
+                              if r.met_u is not None], lettering(nodes, per))
+    if ladder and levels:
         marks = SceneBuilder(name="levels", units="in")
-        edge = right + (width + 0.15) * per
         emit_ladder(marks, ClearPaper(frame.scale, ()), list(levels), edge,
                     lambda _z: edge, chain=False)
         nodes += marks.build().nodes

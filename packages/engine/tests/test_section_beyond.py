@@ -51,3 +51,24 @@ def test_an_eave_detail_does_not_point_at_a_rake():
     eave = Wall((0.0, 0.0), (9.0, 0.0))
     assert _parallel(eave, Wall((9.0, 5.0), (0.0, 5.0)))
     assert not _parallel(eave, Wall((0.0, 0.0), (0.0, 5.0)))
+
+
+def test_a_level_line_opens_round_the_figure_it_would_strike() -> None:
+    """An eave plate halfway up a one-storey house stands at its height figure's middle."""
+    from typehaus.emit.draw.detail_dims import text_box
+    from typehaus.emit.draw.scene import ArchDimension, Polyline, SceneBuilder
+    from typehaus.emit.draw.section_levels import Rung, emit_ladder
+    from typehaus.emit.draw.section_place import ClearPaper
+    from typehaus.emit.draw.typography import feet_inches_8th
+
+    b = SceneBuilder(name="ladder", units="in")
+    ladder = [Rung(0.0, ("MAIN FLOOR",), chained=True), Rung(100.0, ("Top of eave plate",)),
+              Rung(200.0, ("ROOF RIDGE",), chained=True)]
+    emit_ladder(b, ClearPaper(0.5, ()), ladder, 0.0, lambda _z: -10.0)
+    nodes = b.build().nodes
+    figure = next(n for n in nodes if isinstance(n, ArchDimension))
+    u0, _z0, u1, _z1 = text_box(figure.model_copy(update={"text": feet_inches_8th(200.0)}),
+                                0.0, 0.0, 0.5)
+    eave = [n.points for n in nodes if isinstance(n, Polyline) and n.points[0][1] == 100.0]
+    assert len(eave) == 2
+    assert not any(p[0][0] < u1 - 1e-6 and p[-1][0] > u0 + 1e-6 for p in eave)

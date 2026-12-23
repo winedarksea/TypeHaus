@@ -25,7 +25,7 @@ from typehaus.emit.draw.section_breaks import crop_breaks
 from typehaus.emit.draw.section_callouts import _detail_callouts, callout_anchors
 from typehaus.emit.draw.section_keys import Key
 from typehaus.emit.draw.section_levels import emit_ladder, rungs
-from typehaus.emit.draw.section_place import ClearPaper, broken_round
+from typehaus.emit.draw.section_place import LEVEL_LINE, ClearPaper, broken_round
 from typehaus.emit.draw.section_poche import Cut, ground_nodes
 from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, TAG_PT
 from typehaus.quantities import M_PER_IN
@@ -83,10 +83,15 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
 
 
 def faint_shapes(nodes: Iterable[IRNode]) -> Iterator:
-    """What stands beyond the cut: lettering crosses it only where no paper is clear."""
+    """What stands beyond the cut, and level lines: lettering crosses them only where no
+    paper is clear."""
     for node in nodes:
-        if isinstance(node, Polyline) and node.layer == BEYOND_LAYER:
+        if isinstance(node, Polyline) and _faint(node):
             yield LineString([*node.points, node.points[0]] if node.closed else node.points)
+
+
+def _faint(node: Polyline) -> bool:
+    return node.layer == BEYOND_LAYER or node.tag == LEVEL_LINE
 
 
 def drawn_shapes(model: ResolvedModel, cut: Cut, nodes: Iterable[IRNode]) -> Iterator:
@@ -98,7 +103,7 @@ def drawn_shapes(model: ResolvedModel, cut: Cut, nodes: Iterable[IRNode]) -> Ite
             u0, z0, u1, z1 = shape.bounds
             yield box(u0, z0 - 1.0, u1, z1)
     for node in nodes:   # runs, glazing and sheet metal: lines, not cut areas
-        if isinstance(node, Polyline) and len(node.points) > 1 and node.layer != BEYOND_LAYER:
+        if isinstance(node, Polyline) and len(node.points) > 1 and not _faint(node):
             yield LineString([*node.points, node.points[0]] if node.closed else node.points)
 
 
@@ -107,14 +112,16 @@ def dimension_box(paper: ClearPaper, node: IRNode):
         return Point(node.anchor).buffer(paper.inches(0.1)) if isinstance(node, Text) \
             else Point(0.0, 1e9)
     (a, b), (c, d) = node.p0, node.p1
-    up = (0.0, paper.inches(0.2)) if abs(c - a) >= abs(d - b) else (paper.inches(0.2), 0.0)
-    lo = (min(a, c) - up[0], min(b, d) + min(0.0, node.offset))
+    if abs(c - a) < abs(d - b):   # upright: the string stands ``offset`` across, figure at left
+        half = paper.text_size(node.text or "", DIM_STRING_PT)[0] / 2.0
+        x, mid = a + node.offset, (b + d) / 2.0 + node.text_along
+        return box(x - paper.inches(0.2), min(b, d, mid - half), x, max(b, d, mid + half))
+    up = (0.0, paper.inches(0.2))
+    lo = (min(a, c), min(b, d) + min(0.0, node.offset))
     hi = (max(a, c), max(b, d) + up[1] + max(0.0, node.offset))
     half = abs(node.text_along) + paper.text_size(node.text or "", DIM_STRING_PT)[0] / 2.0
-    if up[1]:
-        mid = (a + c) / 2.0
-        lo, hi = (min(lo[0], mid - half), lo[1]), (max(hi[0], mid + half), hi[1])
-    return box(*lo, *hi)
+    mid = (a + c) / 2.0
+    return box(min(lo[0], mid - half), lo[1], max(hi[0], mid + half), hi[1])
 
 
 # --- names ------------------------------------------------------------------------------
@@ -169,13 +176,14 @@ def _name_blocks(name: str, ceiling: str) -> Iterator[list[tuple[str, float]]]:
     if ceiling:
         yield [(name, ROOM_NAME_PT), (ceiling, TAG_PT)]
         yield [(name, TAG_PT), (ceiling, TAG_PT)]
+        yield [(name, TAG_PT), *((word, TAG_PT) for word in ceiling.split(" ", 1))]
     yield [(name, ROOM_NAME_PT)]
     yield [(name, TAG_PT)]
 
 
 def _name_spot(paper: ClearPaper, spans: list[tuple[float, float]], floor: float,
                lines: list[tuple[str, float]], crop, roofs: BaseGeometry,
-               at_z: Callable[[float], float]) -> Pt | None:
+               at_z: Callable[[float], float], fine: int = 1) -> Pt | None:
     sizes = [paper.text_size(text, pt) for text, pt in lines]
     half = max(w for w, _h in sizes) / 2.0 + 3.0 * paper.per_pt
     drop = sum(1.45 * pt * paper.per_pt for _t, pt in lines[:-1])
@@ -189,8 +197,8 @@ def _name_spot(paper: ClearPaper, spans: list[tuple[float, float]], floor: float
             continue
         for rank, rise in enumerate(_ROOM_RISES_IN):
             z = at_z(floor + rise)
-            for step in range(9):
-                shift = slack * (step + 1) // 2 / 4.0 * (1 if step % 2 else -1)
+            for step in range(8 * fine + 1):
+                shift = slack * (step + 1) // 2 / (4.0 * fine) * (1 if step % 2 else -1)
                 shift = max(-slack, min(slack, shift))
                 at = ((u0 + u1) / 2.0 + shift, z)
                 block = box(at[0] - half, z - drop - pad, at[0] + half, z + pad)
@@ -202,6 +210,8 @@ def _name_spot(paper: ClearPaper, spans: list[tuple[float, float]], floor: float
                 if (best is None or cost < best[0]) and paper.free(block) \
                         and not under.intersects(roofs):
                     best = (cost, at)
+    if best is None and fine == 1:   # a gap barely wide enough falls between the steps
+        return _name_spot(paper, spans, floor, lines, crop, roofs, at_z, 4)
     return best[1] if best is not None else None
 
 

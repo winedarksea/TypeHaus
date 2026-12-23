@@ -4,6 +4,7 @@ plain wall taken out so it prints larger, levels and room names.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
@@ -11,6 +12,7 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.detail_columns import Callout
+from typehaus.emit.draw.detail_dims import text_box
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.scene import (
     ArchDimension,
@@ -30,6 +32,7 @@ from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_geometry import viewport_box
 from typehaus.emit.draw.sheet_style import LABEL, text_width
+from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_caption import CAPTION_IN
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane
@@ -55,6 +58,7 @@ class Standing:
     crop: tuple
     frame: Frame
     levels: list[Rung]
+    ladder: bool = True   #: the levels stand in a column of their own; else floors are labels
     at_z: Callable[[float], float] = float
 
 
@@ -81,11 +85,12 @@ def stand(model: ResolvedModel, plane: CutPlane, crop, frame: Frame, notes: bool
         out.levels = [replace(rung, z_in=short.z(rung.z_in)) for rung in out.levels]
         out.crop = tuple((u, short.z(z / M_PER_IN) * M_PER_IN) for u, z in crop)
     out.drawn = (*out.drawn, *breaks)
-    if not _ladder_fits(crop, out.frame, notes):   # each floor is a label instead
+    out.ladder = _ladder_fits(crop, out.frame, notes)
+    if not out.ladder:   # each floor is a label instead
+        out.levels = [r for r in out.levels if r.lines[-1].startswith(FLOOR_WORDS)]
         out.callouts += [Callout(text=f"{r.lines[0].capitalize()}: {r.lines[-1].lower()}",
                                  at=(out.solid.bounds[2], r.z_in), side=1, label=True)
-                         for r in out.levels if r.lines[-1].startswith(FLOOR_WORDS)]
-        out.levels = []
+                         for r in out.levels]
     return out
 
 
@@ -125,7 +130,7 @@ def named_rooms(scene: Scene, model: ResolvedModel, plane, cut, crop, at_z) -> S
     paper.take(lettering(scene.nodes, per))
     for node in scene.nodes:
         if isinstance(node, Leader):
-            paper.take(LineString([node.at, node.to]).buffer(0.05 * per))
+            paper.take_line(LineString([node.at, node.to]).buffer(0.05 * per))
         elif isinstance(node, ArchDimension):
             paper.take(dimension_box(paper, node))
     names = SceneBuilder(name="rooms", units="in")
@@ -171,7 +176,11 @@ def _stands(node: Polyline) -> list[tuple[float, float]]:
 
 def lettering(nodes, per: float) -> BaseGeometry:
     """The paper the labels and dimension strings take."""
-    boxes = []
+    scale = 12.0 / per
+    boxes = [box(*text_box(node if node.text else node.model_copy(
+                 update={"text": feet_inches_8th(math.dist(node.p0, node.p1))}),
+                 node.offset, node.text_along, scale))
+             for node in nodes if isinstance(node, ArchDimension)]
     for node in nodes:
         if isinstance(node, Leader) and node.text:
             lines = node.text.split("\n")

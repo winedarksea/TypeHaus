@@ -16,6 +16,9 @@ from typehaus.resolve.overlay import union_all
 
 #: Width of a printed character per point of size, a little over what the sheet face sets.
 _CHAR = 0.58
+_SCRAP_IN = 1.0      #: a piece of a line this short between two labels is a speck, model inches
+
+LEVEL_LINE = "level-line"   #: the tag of a level's own light line, broken like a line beyond
 
 
 class ClearPaper:
@@ -24,6 +27,7 @@ class ClearPaper:
 
     def __init__(self, scale: float, drawn: Iterable[BaseGeometry],
                  faint: Iterable[BaseGeometry] = ()) -> None:
+        self.scale = scale
         self.per_pt = model_in_per_pt(scale)
         self._tree = STRtree([shape for shape in drawn if not shape.is_empty])
         self._faint = STRtree([shape for shape in faint if not shape.is_empty])
@@ -143,10 +147,10 @@ def spread(targets: list[float], heights: list[float]) -> list[float]:
 
 
 def broken_round(nodes: Iterable[IRNode], layer: str, lettering: BaseGeometry) -> list[IRNode]:
-    """``nodes`` with ``layer``'s lines opened where ``lettering`` stands on them."""
+    """``nodes`` with ``layer``'s lines, and the level lines, opened where ``lettering`` stands."""
     out: list[IRNode] = []
     for node in nodes:
-        if not isinstance(node, Polyline) or node.layer != layer:
+        if not isinstance(node, Polyline) or (node.layer != layer and node.tag != LEVEL_LINE):
             out.append(node)
             continue
         line = LineString([*node.points, node.points[0]] if node.closed else node.points)
@@ -155,5 +159,5 @@ def broken_round(nodes: Iterable[IRNode], layer: str, lettering: BaseGeometry) -
             continue
         left = line.difference(lettering)
         out += [node.model_copy(update={"points": tuple(part.coords), "closed": False})
-                for part in getattr(left, "geoms", (left,)) if not part.is_empty]
+                for part in getattr(left, "geoms", (left,)) if part.length > _SCRAP_IN]
     return out

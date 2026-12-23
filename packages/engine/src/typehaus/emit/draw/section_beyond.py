@@ -34,6 +34,7 @@ _STANDING_M = 7.0 * 12.0 * M_PER_IN
 _NEAR_M, _FAR_M = 8.0 * 12.0 * M_PER_IN, 24.0 * 12.0 * M_PER_IN
 _CLOSE_M = 6.0 * 12.0 * M_PER_IN   #: nearer than this takes the heavier of the two pens
 _GAP_M = 4.0 * M_PER_IN            #: a hollow this wide in a cut wall or roof is not looked through
+_PLENUM_M = 24.0 * M_PER_IN        #: a wall top this near the floor over it is above a ceiling
 _SLIVER_M = 0.4 * M_PER_IN
 _FACE_SLIVER_M = 2.0 * M_PER_IN    #: a strip of wall, roof or floor thinner than this is noise
 _FACES = frozenset({"wall", "roof", "floor", "slab"})
@@ -150,6 +151,7 @@ def _hidden(model: ResolvedModel, plane: CutPlane, cut) -> BaseGeometry:
     solid = _metres(overlay.union_all([s for s in shapes if not s.is_empty]))
     bands = floor_bands(model, plane)
     return _areas(overlay.union_all([solid, *bands, *_over_ceilings(model, plane, bands),
+                                     *_over_walls(model, cut, bands),
                                      *_in_soffits(model, plane)]))
 
 
@@ -186,6 +188,20 @@ def _over_ceilings(model: ResolvedModel, plane: CutPlane, bands: list[Polygon]) 
                     and b.bounds[1] > solid.z0_m - 0.05]
             if over and min(over) > solid.z0_m:
                 out.append(box(u0, solid.z0_m, u1, min(over)))
+    return out
+
+
+def _over_walls(model: ResolvedModel, cut, bands: list[Polygon]) -> list[Polygon]:
+    """The gap between a cut wall's top and the floor close over it."""
+    out = []
+    for wall in model.walls:
+        shape = cut.by_uid.get(wall.uid)
+        for part in getattr(shape, "geoms", (shape,)) if shape is not None else ():
+            u0, _z, u1, top = (v * M_PER_IN for v in part.bounds)
+            over = [b.bounds[1] for b in bands if b.bounds[0] < u1 and b.bounds[2] > u0
+                    and 0.0 < b.bounds[1] - top < _PLENUM_M]
+            if over:
+                out.append(box(u0, top, u1, min(over)))
     return out
 
 
