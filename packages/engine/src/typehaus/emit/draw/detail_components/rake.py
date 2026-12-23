@@ -32,7 +32,7 @@ def rake(model, wall, crop, direction, station, scale=None) -> list[IRNode]:
         return []
     roof, clad_out, junction_z, out_sign, slope = frame
     at = (roof, direction, station, clad_out, junction_z)
-    entries = roof_labels(model, roof, clad_out, junction_z, out_sign, slope) + [
+    entries = roof_labels(model, roof, clad_out, junction_z, out_sign, slope, climbs=False) + [
         (member_anchor(*at, "drip_edge", _RAKE_LEG),
          "K1 stock rake 52126XX over the membrane at the deck edge"),
         (_rake_leg_foot(roof, direction, station, clad_out, junction_z),

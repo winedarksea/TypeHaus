@@ -76,7 +76,7 @@ def _seen_beyond(model: ResolvedModel, plane: CutPlane, cut, window, reach: floa
     parts = seen_parts(model, plane, reach, bodies)
     out = Beyond()
     drawn: list[BaseGeometry] = []
-    solid = _hidden(model, plane, cut)
+    solid = closed_off(model, plane, cut, window)
     seen: set = set()
     for part, lines in _visible(parts, solid, pane):
         seen.add(part.key)
@@ -133,6 +133,11 @@ def _edges(shape: BaseGeometry, showing: BaseGeometry) -> BaseGeometry:
     return MultiLineString(kept)
 
 
+def closed_off(model: ResolvedModel, plane: CutPlane, cut, window) -> BaseGeometry:
+    """Everything a viewer at the cut cannot see into (metres)."""
+    return memo(model, ("closed off", plane, window), lambda: _hidden(model, plane, cut))
+
+
 def _hidden(model: ResolvedModel, plane: CutPlane, cut) -> BaseGeometry:
     """What the cut stands in front of: its material, the soil, and the hollows inside its
     walls, floors and ceilings (metres)."""
@@ -144,7 +149,8 @@ def _hidden(model: ResolvedModel, plane: CutPlane, cut) -> BaseGeometry:
                       .buffer(-gap, join_style="mitre"))
     solid = _metres(overlay.union_all([s for s in shapes if not s.is_empty]))
     bands = floor_bands(model, plane)
-    return _areas(overlay.union_all([solid, *bands, *_over_ceilings(model, plane, bands)]))
+    return _areas(overlay.union_all([solid, *bands, *_over_ceilings(model, plane, bands),
+                                     *_in_soffits(model, plane)]))
 
 
 def floor_bands(model: ResolvedModel, plane: CutPlane) -> list[Polygon]:
@@ -181,6 +187,12 @@ def _over_ceilings(model: ResolvedModel, plane: CutPlane, bands: list[Polygon]) 
             if over and min(over) > solid.z0_m:
                 out.append(box(u0, solid.z0_m, u1, min(over)))
     return out
+
+
+def _in_soffits(model: ResolvedModel, plane: CutPlane) -> list[Polygon]:
+    """The inside of each dropped enclosure the plane crosses, which its board closes."""
+    return [box(u0, soffit.z0_m, u1, soffit.z1_m) for soffit in model.soffits
+            for u0, u1 in ring_intervals(tuple(map(tuple, soffit.outline)), plane)]
 
 
 def _in_the_ground(model: ResolvedModel, plane: CutPlane, reach: float, cut, pane: Polygon,

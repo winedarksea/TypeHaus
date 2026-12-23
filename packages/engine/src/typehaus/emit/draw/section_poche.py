@@ -13,11 +13,13 @@ from dataclasses import dataclass, field
 
 from shapely.geometry import LineString, MultiPolygon, Polygon, box
 from shapely.geometry.base import BaseGeometry
+from shapely.ops import linemerge
 
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, REFERENCE
 from typehaus.emit.draw.palette import detail_fill, library_hatch
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, Scene
-from typehaus.emit.draw.section_beyond import seen_beyond
+from typehaus.emit.draw.section_beyond import closed_off, reach_of, seen_beyond
+from typehaus.emit.draw.section_breaks import along as off_the_crop
 from typehaus.emit.draw.section_clip import clip_polygon
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -52,6 +54,7 @@ _FOAMS = ("foam", "xps", "eps", "polyiso")
 _ELEVATION_IN = 48.0     #: a member longer than this on the cut is seen along, not cut
 _SEAM_IN = 0.3           #: gaps the cut outline closes over
 _BATT_MIN_IN = 2.0
+_BIG_RUN_IN = 5.5        #: a duct or pipe under this is left to its own plans
 _REACH_IN = 20.0         #: ground and site work drawn past the building
 _EARTH_UNDER_M = 8.0 * M_PER_IN
 _SAMPLE_M = 24.0 * M_PER_IN
@@ -67,6 +70,8 @@ class Cut:
     earth: BaseGeometry = field(default_factory=Polygon)
     #: What is drawn behind it: lettering keeps off these lines where it can.
     beyond: BaseGeometry = field(default_factory=Polygon)
+    #: The big ducts and pipes left showing in a room; the rest are not a section's subject.
+    exposed: list[Polygon] = field(default_factory=list)
 
     @property
     def bounds(self) -> tuple[float, float, float, float]:
@@ -84,6 +89,8 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     walls = {w.uid for w in model.walls}
     library = model.plan.library
     span = _building_span(scene, walls | roofs)
+    standing = beyond and crop is not None and reach_of(crop) is not None
+    runs: list[Polyline] = []
     kept: list[IRNode] = []
     framed: dict[str, list[Polygon]] = {}
     pours: list[Polygon] = []
@@ -115,6 +122,9 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
         if solid is not None and (solid.category == "drain_tile"
                                   or (row is not None and row.trade in _RUNS)):
             along.add(node.points)   # an outline, no fill: it is there, and it is not the subject
+            if standing and solid.category != "drain_tile":
+                runs.append(node)
+                continue
             kept.append(_hairline(node))
             continue
         ring = _polygon(node.points)
@@ -137,13 +147,30 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     cut = Cut(union_all(list(by_uid.values())), by_uid)
     earth, ground = _ground(model, plane, cut, crop, pours, span, bedded)
     cut.ground, cut.earth = ground, earth
-    lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT),
-             *_outlines(concrete, "A-WALL", CUT_HEAVY)]
+    edges = crop if beyond else None
+    lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT, edges),
+             *_outlines(concrete, "A-WALL", CUT_HEAVY, edges)]
     behind: list[IRNode] = []
     if beyond:
         seen = seen_beyond(model, plane, cut, crop or _drawn_window(cut), bodies)
         behind, cut.beyond = seen.nodes, seen.lines
+    if runs:
+        kept += _exposed(cut, runs, _scaled(closed_off(model, plane, cut, crop)))
     return [*_fill(earth, _EARTH), *under, *behind, *kept, *lines], cut
+
+
+def _exposed(cut: Cut, runs: Iterable[Polyline], closed: BaseGeometry) -> list[IRNode]:
+    """The runs too big to overlook that hang in the open, noted on ``cut`` for a label."""
+    out: list[IRNode] = []
+    for node in runs:
+        ring = _polygon(node.points)
+        if ring is None or min(ring.bounds[2] - ring.bounds[0],
+                               ring.bounds[3] - ring.bounds[1]) < _BIG_RUN_IN \
+                or intersection(ring, closed).area > 0.3 * ring.area:
+            continue
+        cut.exposed.append(ring)
+        out.append(_hairline(node))
+    return out
 
 
 def _drawn_window(cut: Cut) -> tuple[Pt, Pt]:
@@ -257,12 +284,23 @@ def _cast_layers(nodes: list[IRNode], apart: set[tuple[Pt, ...]]) -> list[Polygo
             and "concrete" in node.material and (ring := _polygon(node.boundary)) is not None]
 
 
-def _outlines(shape: BaseGeometry, layer: str, weight: float) -> list[IRNode]:
+def _outlines(shape: BaseGeometry, layer: str, weight: float, crop=None) -> list[IRNode]:
+    """The heavy line round ``shape``, open where ``crop``'s edge cuts it off."""
     if shape.is_empty:
         return []
     closed = shape.buffer(_SEAM_IN, join_style="mitre").buffer(-_SEAM_IN, join_style="mitre")
-    return [Polyline(points=tuple(ring.coords)[:-1], layer=layer, closed=True, lineweight=weight)
-            for part in _parts(closed) for ring in (part.exterior, *part.interiors)]
+    rings = [ring for part in _parts(closed) for ring in (part.exterior, *part.interiors)]
+    out = []
+    for ring in rings:
+        left = ring if crop is None else off_the_crop(LineString(ring.coords), crop)
+        if crop is None or left.length > ring.length - 0.1:
+            out.append(Polyline(points=tuple(ring.coords)[:-1], layer=layer, closed=True,
+                                lineweight=weight))
+            continue
+        joined = left if left.geom_type == "LineString" else linemerge(left)
+        out += [Polyline(points=tuple(line.coords), layer=layer, lineweight=weight)
+                for line in getattr(joined, "geoms", (joined,)) if line.length > 0.1]
+    return out
 
 
 def _parts(shape: BaseGeometry) -> list[Polygon]:

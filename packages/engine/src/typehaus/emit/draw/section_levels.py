@@ -35,6 +35,8 @@ LEVEL_LAYER = "A-ANNO-TEXT"
 _LINE = 1.35              #: line pitch over the lettering size
 _BLOCK_AIR_PT = 5.0
 _CHAIN_AT_IN, _OVERALL_AT_IN, _TEXT_AT_IN = 0.30, 0.62, 0.95   #: from the ladder's edge, paper
+_MARK_AT_IN = 0.45
+_MET_IN, _GRADE_NEAR_IN = 1.0, 12.0   #: how near a datum the drawn thing stands, model inches
 
 
 @dataclass(frozen=True)
@@ -60,6 +62,19 @@ def rungs(model: ResolvedModel, plane: CutPlane, cut: Cut, crop=None) -> list[Ru
         if z0 - 1.0 <= z <= z1 + 1.0 or (crop is None and "RIDGE" in level.labels):
             out.append(_rung(level, model, stories, finishes, top))
     return out
+
+
+def rungs_met(model: ResolvedModel, plane: CutPlane, cut: Cut, crop) -> list[Rung]:
+    """The datums a part view shows: a floor, plate or grade line it draws at that height."""
+    building = {e.uid for group in (model.walls, model.floors) for e in group}
+    building |= {s.uid for s in model.solids if is_pour_slab(s.category)
+                 or s.category == "sill_plate"}
+    ends = [z for uid, shape in cut.by_uid.items() if uid in building
+            for part in getattr(shape, "geoms", (shape,)) for z in part.bounds[1::2]]
+    grades = [z for run in cut.ground for _u, z in run]
+    return [r for r in rungs(model, plane, cut, crop)
+            if (any(abs(r.z_in - z) < _GRADE_NEAR_IN for z in grades) if r.grade
+                else any(abs(r.z_in - z) < _MET_IN for z in ends))]
 
 
 def elevation_rungs(model: ResolvedModel, roofs: Iterable[tuple[str, float]]) -> list[Rung]:
@@ -107,10 +122,13 @@ def _rung(level: Level, model: ResolvedModel, stories: dict, finishes: dict, top
     return Rung(level.z_m / M_PER_IN, tuple(lines), chained=floor or ridge, grade=grade)
 
 
+FLOOR_WORDS = ("Top of joists", "Top of slab")
+
+
 def _structure(model: ResolvedModel, storey) -> str:
     framed = any(f.storey == storey.tag for f in model.floors)
     poured = any(s.storey == storey.tag and is_pour_slab(s.category) for s in model.solids)
-    return "Top of joists" if framed or not poured else "Top of slab"
+    return FLOOR_WORDS[0 if framed or not poured else 1]
 
 
 def _finished_floors(model: ResolvedModel, plane: CutPlane, crop) -> dict[str, list[float]]:
@@ -130,15 +148,18 @@ def _finished_floors(model: ResolvedModel, plane: CutPlane, crop) -> dict[str, l
 
 
 def emit_ladder(b: SceneBuilder, paper: ClearPaper, ladder: list[Rung], edge_u: float,
-                reach: Callable[[float], float]) -> None:
-    """The ladder right of ``edge_u``; ``reach(z)`` is where a datum line leaves the drawing."""
+                reach: Callable[[float], float], chain: bool = True) -> None:
+    """The ladder right of ``edge_u``; ``reach(z)`` is where a datum line leaves the drawing.
+    Without its ``chain`` it is the marks and their elevations alone."""
     if not ladder:
         return
     pt = DIM_STRING_PT
     pitch = pt * _LINE * paper.per_pt
     chain_u = edge_u + paper.inches(_CHAIN_AT_IN)
     overall_u = edge_u + paper.inches(_OVERALL_AT_IN)
-    text_u = edge_u + paper.inches(_TEXT_AT_IN)
+    text_u = edge_u + paper.inches(_TEXT_AT_IN if chain else _MARK_AT_IN)
+    if not chain:
+        chain_u = edge_u + paper.inches(0.08)
     heights = [len(r.lines) * pitch + _BLOCK_AIR_PT * paper.per_pt for r in ladder]
     # A block hangs from its first line, so it is that line the datum should meet.
     drop = [(len(r.lines) - 1) * pitch / 2.0 for r in ladder]
@@ -161,6 +182,8 @@ def emit_ladder(b: SceneBuilder, paper: ClearPaper, ladder: list[Rung], edge_u: 
             b.add(Text(anchor=at, content=text, height=pt * paper.per_pt, height_pt=pt,
                        layer=LEVEL_LAYER))
             paper.take(paper.text_box(at, text, pt, "left"))
+    if not chain:
+        return
     chained = [r for r in ladder if r.chained]
     if len(chained) < 2:   # one floor in the window: the whole of what is drawn
         chained = [ladder[0], ladder[-1]] if len(ladder) > 1 else []
