@@ -35,8 +35,8 @@ COLUMN_GAP_IN = 0.35
 BLOCK_GAP_IN = 0.30
 CONTINUES_LANE_IN = 0.25   #: at a page's foot, for "Continues on S-602.1"
 _SPANS = (1 / 5, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1.0)
-_SQUEEZES = (0.92, 0.8, 0.68)  #: share of the width it asks for that a block accepts; a
-#:                               tighter one, which only wraps more, where it saves a sheet
+_SQUEEZES = (0.92, 0.8, 0.7, 0.68)  #: share of the width it asks for that a block accepts;
+#:                               a tighter one, which only wraps more, where it saves a sheet
 _WHOLE = 0.25              #: a block shorter than this much of the page is not split
 _MAX_ROW_IN = 4.0          #: a taller row may break between its lines
 _MIN_ROWS = 4              #: fewest rows a split leaves on either side
