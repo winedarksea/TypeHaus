@@ -294,6 +294,7 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
                                 electrical_device_types=device_types,
                                 equipment_types=equipment_types),
         all_elements=lambda: elements, storey_elements=lambda tag: [],
+        instances_of=lambda cls: tuple(e for e in elements if isinstance(e, cls)),
         storeys=[SimpleNamespace(tag="main", elevation=ft(0), default_ceiling_height=ft(9))])
     # No walls: the CFA is the room itself, and no duct means the rating is graded.
     model = SimpleNamespace(rooms=[room], roofs=(), openings=[opening], walls=[], ducts=[],
