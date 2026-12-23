@@ -13,7 +13,7 @@ last (``SheetSpec.steps_down``).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
@@ -24,6 +24,7 @@ from typehaus.emit.draw.house_layout import index_of, lay_out
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.schedule_block import ScheduleBlock
+from typehaus.emit.draw.schedules.component_words import join_words
 from typehaus.emit.draw.sheet_bind import holds
 from typehaus.emit.draw.sheet_frame import set_paper
 from typehaus.emit.draw.sheet_geometry import content_box, keep_out
@@ -39,15 +40,19 @@ if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
 
 Size = tuple[float, float]
+Views = tuple[tuple[str, str | None], ...]
 
 
 @dataclass(frozen=True)
 class Shared:
-    """One sheet's views in bubble order, by id. One id ending ``.*`` is a series: each sheet
-    takes as many of its views as fit, two at the least."""
+    """One sheet's views in bubble order, by id. Ids ending ``.*`` are a series: each sheet
+    takes as many views of the first kind as fit, then the rest go where they leave room; two
+    to a sheet at the least."""
 
     title: str
     views: tuple[str, ...]
+    #: What a sheet is called that shows only the first kind of ``views``.
+    first_only: str = ""
 
 
 @dataclass(frozen=True)
@@ -70,7 +75,8 @@ GROUPS: tuple[SheetGroup, ...] = (
                scales=(0.5, 0.375, 0.25)),
     SheetGroup((Shared("Building sections", ("section.cross", "section.center")),),
                scales=(0.5, 0.375, 0.25)),
-    SheetGroup((Shared("Enlarged bath plans", ("enlarged.bath.*",)),), scales=(1.0, 0.75, 0.5)),
+    SheetGroup((Shared("Enlarged plans", ("enlarged.bath.*", "enlarged.mechanical.*"),
+                       first_only="Enlarged bath plans"),), scales=(1.0, 0.75, 0.5)),
     SheetGroup((Shared("Door and window schedules", ("schedule.doors", "schedule.windows")),)),
     SheetGroup((Shared("Stairs, guards and handrails", ("detail.guards", "schedule.stairs")),),
                scales=(1.5, 1.0, 0.75)),
@@ -138,8 +144,14 @@ def _candidates(group: SheetGroup, sheets: Sequence[SheetSpec],
         base = SERIES_SHEETS.get(shared.views[0].removesuffix(".*"))
         if base and all(spec.number != base for spec in sheets):
             number = base   # the whole series on one sheet
-        rows.append(SheetLayout(number, shared.title, tuple((i, None) for i in ids)))
+        rows.append(SheetLayout(number, _title(shared, ids), tuple((i, None) for i in ids)))
     return rows
+
+
+def _title(shared: Shared, ids: Iterable[str]) -> str:
+    first = shared.views[0].removesuffix("*")
+    return (shared.first_only if shared.first_only and all(i.startswith(first) for i in ids)
+            else shared.title)
 
 
 def _settled(measure: _Measure, group: SheetGroup, rows: list[SheetLayout]) -> list[SheetLayout]:
@@ -152,30 +164,41 @@ def _settled(measure: _Measure, group: SheetGroup, rows: list[SheetLayout]) -> l
             if all(measure.fits(row, scale, group.scales[-1]) for row in rows):
                 return [measure.at(row, scale) for row in rows]
             continue
-        runs, left = _runs(measure, rows[0], scale, group.scales[-1])
+        runs, left = _runs(measure, group.sheets[0], rows[0], scale, group.scales[-1])
         if left < 2:
             return runs
         partial = partial or runs
     return partial
 
 
-def _runs(measure: _Measure, row: SheetLayout, scale: float, least: float,
+def _runs(measure: _Measure, shared: Shared, row: SheetLayout, scale: float, least: float,
           ) -> tuple[list[SheetLayout], int]:
-    """A series cut into sheets of as many views as fit, and how many views share with none."""
-    runs, left, views = [], 0, list(row.views)
-    while views:
-        many = 1
-        while many < len(views) and measure.fits(replace(row, views=tuple(views[:many + 1])),
-                                                 scale, least):
-            many += 1
-        here, views = tuple(views[:many]), views[many:]
-        if many == 1:
-            left += 1
-        elif many == len(row.views):
-            return [measure.at(row, scale)], 0
+    """A series cut into sheets of as many views as fit, and how many views share with none
+    of their kind."""
+    def fit(views: Views) -> bool:
+        return measure.fits(replace(row, views=views), scale, least)
+
+    first = shared.views[0].removesuffix("*")
+    views = [view for view in row.views if view[0].startswith(first)]
+    others = [view for view in row.views if view not in views]
+    runs: list[Views] = []
+    for view in views:
+        if runs and fit((*runs[-1], view)):
+            runs[-1] = (*runs[-1], view)
         else:
-            runs.append(measure.at(measure.part(row, here), scale))
-    return runs, left
+            runs.append((view,))
+    lone = sum(len(run) == 1 for run in runs)
+    for view in others:
+        at = next((i for i, run in enumerate(runs) if fit((*run, view))), None)
+        if at is None:
+            runs.append((view,))
+        else:
+            runs[at] = (*runs[at], view)
+    if len(runs) == 1:
+        return [measure.at(row, scale)], 0
+    return [measure.at(measure.part(replace(row, title=_title(shared, [i for i, _s in run])),
+                                    run), scale) for run in runs if len(run) > 1], (
+        lone if len(views) > 1 else len(runs))
 
 
 def _stair_cuts(sheets: Sequence[SheetSpec], listed: frozenset[str]) -> list[SheetSpec]:
@@ -258,7 +281,7 @@ class _Measure:
         """A sheet of some of a series, numbered as its first and titled by what it shows."""
         specs = [self._home[view_id][0] for view_id, _scale in views]
         shows = dict.fromkeys(spec.title.partition(": ")[2].partition(",")[0] for spec in specs)
-        return SheetLayout(specs[0].number, f"{row.title}: {' and '.join(shows)}", views)
+        return SheetLayout(specs[0].number, f"{row.title}: {join_words(shows)}", views)
 
 
 def _box(view: SheetView, model: ResolvedModel, scale: float) -> Size | None:

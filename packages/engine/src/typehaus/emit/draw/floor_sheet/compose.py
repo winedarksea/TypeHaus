@@ -34,6 +34,7 @@ from typehaus.emit.draw.floor_sheet.tables import (
 from typehaus.emit.draw.floor_sheet.wall_types import wall_table
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.plan_series import Spot, drawn_once, landed, reach_of, spot_of
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
@@ -59,17 +60,22 @@ def floor_sheet(model: ResolvedModel, storey: str, view: StoreyView) -> Scene | 
     vh -= CAPTION_IN
     # Both sheets of a storey take the scale both sides fit at.
     others = [v for v in storey_views(level, storey, paper) if view.half and v.id != view.id]
-    for scale, label in ARCH_SCALES:
+    spot = spot_of(view.id)
+
+    def drawn(scale: float, each: StoreyView) -> Part | None:
+        return drawn_once((each, storey, scale), lambda: draw_part(model, storey, scale, each))
+
+    for scale, label in spot.rungs(ARCH_SCALES):
         if scale > LARGEST or not fits(level, storey, scale, bool(view.half), paper):
             continue
         parts = []
         for each in (view, *others):
-            part = draw_part(model, storey, scale, each)
+            part = drawn(scale, each)
             if part is None or part.size()[0] > vw or part.size()[1] > vh:
                 break
             parts.append(part)
         if len(parts) == 1 + len(others):
-            return _arranged(level, storey, (scale, label), paper, parts[0],
+            return _arranged(level, storey, (scale, label), paper, parts[0], spot,
                              storey_key(model, storey, view), garage=view.name == "GARAGE",
                              house=model)
     return _least(model, level, storey, view, paper) if view.half else None
@@ -90,8 +96,8 @@ def _least(model: ResolvedModel, level: ResolvedModel, storey: str, view: Storey
         report(_LOG, "lost", "part of the plan", "runs off the sheet",
                "%s runs off its sheet: at %s it needs %.1f x %.1f in, and there is "
                "%.1f x %.1f", view.id, rung[1], *part.size(), vw, vh - CAPTION_IN)
-    return _arranged(level, storey, rung, paper, part, storey_key(model, storey, view),
-                     garage=view.name == "GARAGE", house=model)
+    return _arranged(level, storey, rung, paper, part, spot_of(view.id),
+                     storey_key(model, storey, view), garage=view.name == "GARAGE", house=model)
 
 
 def _framed(storey: str, held, paper, part: Part) -> Scene:
@@ -102,9 +108,9 @@ def _framed(storey: str, held, paper, part: Part) -> Scene:
     return Scene(name=f"floor-{storey}", nodes=tuple(part.canvas.finished()), frame=frame)
 
 
-def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
+def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part, spot: Spot,
               key_plan: KeyPlan | None, garage: bool, house: ResolvedModel) -> Scene:
-    """The plan at the top left; key and tables in the paper beside it."""
+    """The plan at its spot, or the top left; key and tables in the paper beside it."""
     vx, vy, vw, vh = viewport_box(paper)
     top, right = vy + vh, vx + vw
     per = 12.0 / rung[0]
@@ -115,6 +121,7 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
     left = vx + (spare / 2.0 if spare < _MIN_TABLES_IN else 0.0)
     if spare >= _MIN_TABLES_IN and left + w > arrow[0]:
         top -= _ARROW_IN
+    left, top = landed(part.box, per, spot, left, top)
     origin = (left, top - h)
 
     def model_at(x: float, y: float) -> tuple[float, float]:
@@ -126,10 +133,11 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
         corner = key_plan.rect(paper)
         nodes += key_plan.nodes(model_at(corner[0], corner[3]), per)
     rect = (left + w + _GAP_IN, content_box(paper)[1] + 0.1, right, vy + vh)
-    pieces: tuple = ()
+    pieces, key_right = (), left + w
     if rect[2] - rect[0] >= _MIN_TABLES_IN - 0.5 and rect[3] - rect[1] >= 2.5:
         key, size = _key(model, part, rung[0], model_at(rect[0], rect[3]))
         nodes += key.finished()
+        key_right = rect[0] + size[0]
         below = (vx + 0.1, vy + CAPTION_IN + 0.1, left + w, top - h - 0.3)
         notes = note_block(model, part, garage, storey, house)
         pieces = _tables(model, notes, part, paper, rect, size, (arrow, stamp, corner), below)
@@ -137,7 +145,8 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), center=(cx, cy), scale=rung[0],
                   scale_label=rung[1])
     return Scene(name=f"floor-{storey}", nodes=tuple(nodes), frame=frame,
-                 paper_schedules=pieces)
+                 paper_schedules=pieces, plan_stays=spot.origin is not None,
+                 plan_reach=reach_of(part.box, frame, key_right, pieces))
 
 
 def _key(model, part: Part, scale: float, at) -> tuple[Canvas, tuple[float, float]]:

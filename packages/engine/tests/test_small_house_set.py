@@ -37,3 +37,24 @@ def test_a_house_with_no_print_options_prints_an_ordered_set_that_cites_only_its
                for number in _CITED.findall(text) if number not in numbers}
     assert not missing
     assert not [issue for issue in issues if issue.kind in ("lost", "reference")]
+
+    # The floor, roof and HVAC plans: one scale, and the model's origin at one place on the paper.
+    plans = [sheet for sheet in index if len(sheet.views) == 1 and sheet.scene is not None
+             and sheet.views[0].id.split(".")[0] in ("plan", "roof", "hvac")]
+    assert len(plans) == 3
+    with set_paper(ARCH_D):
+        assert len({_origin(sheet.scene(model).frame) for sheet in plans}) == 1
+
+
+def _origin(frame):
+    x, y, w, h = frame.viewport
+    per = frame.scale / 12.0
+    return (frame.scale_label, round(x + w / 2 - frame.center[0] * per, 2),
+            round(y + h / 2 - frame.center[1] * per, 2))
+
+
+def test_a_series_takes_the_scale_all_its_plans_can_unless_one_would_drag_it_down():
+    from typehaus.emit.draw.plan_series import common_scale
+
+    assert common_scale([0.5, 0.375]) == 0.375
+    assert common_scale([0.375, 0.375, 0.25]) == 0.375

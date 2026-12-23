@@ -186,7 +186,8 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         if view_of is not None:
             caption = Caption(view_of.bubble, view_of.title, frame.scale_label, frame.scale)
             found = clear_with_one_of(scene, frame, stamp,
-                                      caption_places(caption, size, view[0] + view[2]))
+                                      caption_places(caption, size, view[0] + view[2]),
+                                      still=scene.plan_stays)
             # Tables stand beside the plan: it may not slide in under them for its caption.
             if found is not None and not (scene.paper_schedules and (
                     frame.center[0] - found[0].center[0]) * frame.scale / 12.0 > 0.35):

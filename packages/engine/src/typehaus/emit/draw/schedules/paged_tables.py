@@ -233,14 +233,20 @@ class _Flow:
         pieces, after = self.fill(at, end, area, _WHOLE * depth)
         if after.block < end or not pieces:
             return pieces, after
+        found = self._shallowest(at, end, area, depth) or (pieces, after)
+        if _narrow(found[0], area):   # one long table: two columns of it read better than one
+            found = self._shallowest(at, end, area, _WHOLE * depth) or found
+        return found
+
+    def _shallowest(self, at: _At, end: int, area: Area,
+                    whole_in: float) -> tuple[list[Piece], _At] | None:
         tried = _LEVEL_STEP_IN * 2
-        while tried < depth:
-            shallow = replace(area, y0=area.y1 - tried)
-            got, done = self.fill(at, end, shallow, depth)
+        while tried < area.y1 - area.y0:
+            got, done = self.fill(at, end, replace(area, y0=area.y1 - tried), whole_in)
             if done.block >= end:
                 return got, done
             tried += _LEVEL_STEP_IN
-        return pieces, after
+        return None
 
     def force(self, at: _At, area: Area) -> tuple[list[Piece], _At]:
         """A page nothing would start on takes the next block's rows whatever its width."""
@@ -286,6 +292,12 @@ def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
             pieces, at = flow.force(at, area)
         pages.append(pieces)
     return pages
+
+
+def _narrow(pieces: Sequence[Piece], area: Area) -> bool:
+    """A column down less than half of ``area``, and over half its depth."""
+    return (max(p.x + p.laid.width for p in pieces) - area.x0 < (area.x1 - area.x0) / 2.0
+            and area.y1 - min(p.bottom for p in pieces) > (area.y1 - area.y0) / 2.0)
 
 
 def _tail(laid: Laid) -> int:

@@ -170,6 +170,16 @@ def report_scene(log: logging.Logger, number: str, scene: Scene, frame: Frame | 
                crop=_crop(item.box, frame) if placed else None)
 
 
+def graded_labels(scene: Scene) -> list[Kind]:
+    """How badly each label the layout could not place comes out on ``scene``'s own frame."""
+    from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
+
+    if scene.annotation_requests and scene.frame is not None:
+        scene = resolve_scene_annotations(scene, scene.frame)
+    return [_graded(item, scene.frame)[0] for item in scene.annotation_diagnostics
+            if isinstance(item, LayoutDiagnostic)]
+
+
 def _graded(item: LayoutDiagnostic, frame: Frame | None) -> tuple[Kind, str]:
     """A label the layout could not place cleanly: cut off by its drawing's edge, else printed
     across something, else only pushed out of the drawing it was meant for."""

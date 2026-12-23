@@ -24,6 +24,7 @@ from typehaus.emit.draw.callouts import sheet_sort_key
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.open_item_register import Register
+    from typehaus.emit.draw.plan_series import PlanSet
     from typehaus.resolve.model import ResolvedModel
 
 #: The sheet each one-of-a-kind view takes unless the house lays it out.
@@ -84,6 +85,9 @@ class ViewIndex:
     titles: Mapping[str, str] = field(default_factory=dict)
     #: The house's numbered open items, once ``open_item_sources`` has them.
     holds: Register | None = None
+    #: Where its plans land (``plan_series``); ``placing`` once every sheet is numbered.
+    plans: PlanSet | None = field(default=None, compare=False, repr=False)
+    placing: bool = False
 
     def ref(self, view_id: str) -> ViewRef | None:
         """Where ``view_id`` is drawn; ``None`` when this set leaves it out."""
