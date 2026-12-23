@@ -90,7 +90,7 @@ def _table_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
             units.items(), key=lambda item: (item[0][0] != "window", item[0][2])):
         rows.append((f"{role.capitalize()}s", join_marks(found) or NONE, NONE, required,
                      provided, result))
-    return rows
+    return list(dict.fromkeys(rows))   # two assemblies may read alike
 
 
 def energy_blocks(model: ResolvedModel,
