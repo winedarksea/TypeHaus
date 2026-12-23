@@ -67,7 +67,7 @@ def build_winder_detail(model, stair_tag):
                        tag=member.child_key))
         centroid = Polygon(ring).centroid
         index = winders.index(member)
-        b.add(Text(anchor=(centroid.x, centroid.y), content=f"W{index + 1}", height=2,
+        b.add(Text(anchor=(centroid.x, centroid.y), content=f"TREAD {index + 1}", height=2,
                    align="center"))
     points = measured.walkline_points
     centre = local(measured.centre)
@@ -87,10 +87,10 @@ def build_winder_detail(model, stair_tag):
         p0, p1 = local(a), local(c)
         b.add(ArchDimension(kind="aligned", ends=(NamedPoint(xy=p0), NamedPoint(xy=p1)),
                             p0=p0, p1=p1, offset=3,
-                            text=f'W{index + 1} {_tape(measured.walkline_depths_m[index])}'))
-    b.add(Text(anchor=(0, extent + 6), content=f"{stair.tag} — FINISHED OAK / 12-INCH WALKLINE",
+                            text=f'TREAD {index + 1}: {_tape(measured.walkline_depths_m[index])}'))
+    b.add(Text(anchor=(0, extent + 6), content="FINISHED OAK TREADS / 12-INCH WALKLINE",
                height=2))
-    b.add(Text(anchor=(0, -8), content="W1–W3: " + ", ".join(
+    b.add(Text(anchor=(0, -8), content=f"TREADS 1 TO {len(winders)}, AT THE WALKLINE: " + ", ".join(
         _tape(v) for v in measured.walkline_depths_m), height=1.5))
     b.add(Text(anchor=(0, -12), content="MINIMUM CLEAR DEPTH: " + ", ".join(
         _tape(v) for v in measured.narrow_depths_m), height=1.5))

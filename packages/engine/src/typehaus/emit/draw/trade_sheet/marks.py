@@ -1,4 +1,4 @@
-"""One name for a thing on the plan and in its schedule: D4, S12, M3, circuit A-14, CO2.
+"""One name for a thing on the plan and in its schedule: DT4, SA12, M3, circuit A-14, CO2.
 
 Marks run in reading order over the whole house, so a plan and its schedule count alike.
 """
@@ -17,7 +17,8 @@ DASH = "—"
 SYSTEM_WORDS = {"supply": "Supply", "return": "Return", "exhaust": "Exhaust",
                 "outdoor_air": "Outdoor air", "transfer": "Transfer"}
 _SYSTEM_ORDER = ("supply", "return", "exhaust", "outdoor_air")
-_TERMINAL = {"supply": "S", "return": "R", "exhaust": "X", "transfer": "T"}
+_TERMINAL = {"supply": "SA", "return": "RA", "exhaust": "EA", "dryer": "EA",
+             "outdoor_air": "OA", "transfer": "TA"}
 
 PIPE_WORDS = {"water_cold": "cold water", "water_hot": "hot water", "drain": "drain",
               "vent": "vent", "sump_discharge": "sump discharge", "refrigerant": "refrigerant",
@@ -57,7 +58,7 @@ def duct_marks(model: ResolvedModel) -> dict[str, str]:
     order, on = storey_order(model), duct_storeys(model)
     system = {name: rank for rank, name in enumerate(_SYSTEM_ORDER)}
     return _numbered(model.ducts, lambda d: (
-        order.get(on.get(d.uid, d.storey), 0), system.get(d.system, 9), d.tag), lambda _d: "D")
+        order.get(on.get(d.uid, d.storey), 0), system.get(d.system, 9), d.tag), lambda _d: "DT")
 
 
 def terminal_marks(model: ResolvedModel) -> dict[str, str]:
@@ -66,7 +67,7 @@ def terminal_marks(model: ResolvedModel) -> dict[str, str]:
              for e in model.plan.storey_elements(s.tag)}
     return _numbered((e for e in model.plan.elements_of_kind("Register")),
                      lambda e: (where.get(e.tag, 0), e.tag),
-                     lambda e: _TERMINAL.get(e.kind.value, "G"))
+                     lambda e: _TERMINAL[e.kind.value])
 
 
 def equipment_marks(model: ResolvedModel) -> dict[str, str]:
@@ -99,7 +100,7 @@ def _device_marks(model: ResolvedModel, head: str, *kinds: str) -> dict[str, str
 
 
 def switch_marks(model: ResolvedModel) -> dict[str, str]:
-    return _device_marks(model, "SW", "switch")
+    return _device_marks(model, "LS", "switch")
 
 
 def luminaire_marks(model: ResolvedModel) -> dict[str, str]:
@@ -117,9 +118,9 @@ def luminaire_marks(model: ResolvedModel) -> dict[str, str]:
 
 
 def led_gear_marks(model: ResolvedModel) -> dict[str, str]:
-    """24 V drivers DR1 up, controllers CT1 up."""
+    """24 V drivers DR1 up, controllers LC1 up."""
     return {**_device_marks(model, "DR", "led_driver"),
-            **_device_marks(model, "CT", "led_controller")}
+            **_device_marks(model, "LC", "led_controller")}
 
 
 def gear_marks(model: ResolvedModel) -> dict[str, str]:
@@ -140,7 +141,7 @@ def conduit_marks(model: ResolvedModel) -> dict[str, str]:
     """Every run someone laid out; a box's own sleeve is not one."""
     order = storey_order(model)
     return _numbered((r for r in model.conduits if r.derived is None),
-                     lambda r: (order.get(r.storey, 0), r.service or "~", r.tag), lambda _r: "C")
+                     lambda r: (order.get(r.storey, 0), r.service or "~", r.tag), lambda _r: "CD")
 
 
 def ground_marks(model: ResolvedModel) -> dict[str, str]:
@@ -330,6 +331,6 @@ def at_level(model: ResolvedModel, storey: str) -> ResolvedModel:
 
 
 def mark_key(mark: str) -> tuple[str, int, str]:
-    """``D2`` before ``D10``."""
+    """``DT2`` before ``DT10``."""
     found = re.match(r"(\D*)(\d+)(.*)", mark)
     return (found.group(1), int(found.group(2)), found.group(3)) if found else (mark, 0, "")

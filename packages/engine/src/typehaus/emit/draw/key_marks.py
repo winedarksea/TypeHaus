@@ -26,29 +26,36 @@ _PITCH_AT = ((0.28, 1.0), (0.72, -1.0), (0.12, 1.0), (0.88, -1.0), (0.4, 1.0), (
 
 def draw_key(b: SceneBuilder, paper: ClearPaper, text: str, at: Pt, *,
              round_: bool = False) -> None:
-    """``text`` in a box (a table's letter) or a circle (a note's number) at ``at``."""
+    """``text`` in a box (a table's mark) or a circle (a note's number) at ``at``."""
     half = paper.inches(KEY_HALF_IN)
+    wide = _half_width(paper, text)
     u, z = at
     ring = (tuple((u + half * math.cos(k * math.pi / 12.0), z + half * math.sin(k * math.pi / 12.0))
                   for k in range(24)) if round_ else
-            ((u - half, z - half), (u + half, z - half), (u + half, z + half),
-             (u - half, z + half)))
+            ((u - wide, z - half), (u + wide, z - half), (u + wide, z + half),
+             (u - wide, z + half)))
     b.add(Polyline(points=ring, closed=True, layer=KEY_LAYER, lineweight=LIGHT))
     b.add(Text(anchor=at, content=text, height=TAG_PT * paper.per_pt, height_pt=TAG_PT,
                align="center", layer=KEY_LAYER))
-    paper.take(box(u - half, z - half, u + half, z + half))
+    paper.take(box(u - wide, z - half, u + wide, z + half))
+
+
+def _half_width(paper: ClearPaper, text: str) -> float:
+    return max(paper.inches(KEY_HALF_IN),
+               paper.text_size(text, TAG_PT)[0] / 2.0 + paper.inches(0.03))
 
 
 def lead_key(b: SceneBuilder, paper: ClearPaper, text: str, target: Pt,
              prefer: Pt = (0.0, 0.0), *, round_: bool = False) -> bool:
     """The key on clear paper near ``target``, led to a dot on it; ``False`` finds no room."""
     half, dot = paper.inches(KEY_HALF_IN), paper.inches(0.022)
+    wide = half if round_ else _half_width(paper, text)
     at = next((spot for reach in (1.0, 2.5) if (spot := paper.beside(
-        target, half * 1.2, paper.inches(reach * _KEY_REACH_IN), prefer=prefer,
-        near=half * 1.8)) is not None), None)
+        target, wide * 1.2, paper.inches(reach * _KEY_REACH_IN), prefer=prefer,
+        near=wide * 1.8)) is not None), None)
     if at is None:
         return False
-    line = leader(target, at, half)
+    line = leader(target, at, wide)
     draw_key(b, paper, text, at, round_=round_)
     paper.take_line(line)
     b.add(Polyline(points=tuple(line.coords), layer=KEY_LAYER, lineweight=REFERENCE))

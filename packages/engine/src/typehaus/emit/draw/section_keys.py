@@ -1,20 +1,21 @@
-"""Lettered assemblies on a building section, and the tables that spell them out.
+"""The marked assemblies on a building section, and the tables that spell them out.
 
-A key says which build-up a wall, roof or floor is; the table beside the drawing gives it in
-plain words, inside face first, with the R-value the energy check graded.
+A mark says which build-up a wall, roof, floor or slab is, the same one on every sheet: a wall's
+type off the floor plans, a slab's off the foundation plan, RF and FL for roofs and floors. The
+table beside the drawing gives it in plain words, inside face first, with the R-value the
+energy check graded.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator
-from contextlib import contextmanager
-from contextvars import ContextVar
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
+from typehaus.emit.draw.foundation_marks import foundation_marks
 from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Pt
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
@@ -31,23 +32,22 @@ from typehaus.model.assembly import PartitionLayout
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.solid_categories import is_pour_slab
 
 ASSEMBLIES = "Assemblies"
 _COATING_IN = 0.02
 _MIN_LAYERS = 2
 _SPACING_IN = 16.0       #: what the framing solver lays an unspaced wall at
-_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
-#: Assembly row -> letter, shared by the views of one sheet.
-_SHEET: ContextVar[dict[tuple, str] | None] = ContextVar("_SHEET", default=None)
+ROOF, FLOOR = "RF", "FL"
+#: How a section's table runs: from the roof down.
+_ORDER = (ROOF, "EW", "IW", "CW", FLOOR, "S")
 _MIN_SHOWN_IN2 = 60.0    #: a sliver of an assembly at a crop's edge takes no key
 
 
 @dataclass(frozen=True)
 class Key:
-    """One assembly: its letter, its words, its R-values and where the cut shows it."""
+    """One assembly: its mark, its words, its R-values and where the cut shows it."""
 
-    letter: str
+    mark: str
     name: str
     build_up: str
     provided: str
@@ -57,7 +57,7 @@ class Key:
 
 @dataclass(frozen=True)
 class _Found:
-    rank: int
+    mark: str
     ref: str
     name: str
     build_up: str
@@ -65,30 +65,41 @@ class _Found:
 
 
 def section_keys(model: ResolvedModel, cut: Cut, cropped: bool) -> list[Key]:
-    """Roof, walls above grade, foundation walls, floors, slab: each build-up once."""
+    """Roof, walls above grade, foundation walls, floors, slab: each mark once."""
     graded = _graded(model)
-    found = [*_roofs(model, cut), *_walls(model, cut, graded, cropped), *_floors(model, cut),
-             *_slabs(model, cut)]
-    rows: dict[tuple, tuple] = {}   # two assemblies that read alike take one letter
-    for item in sorted(found, key=lambda f: f.rank):
-        row = (item.name, item.build_up, *graded.get(item.ref, ("—", "—")))
-        rows[row] = rows.get(row, ()) + item.targets
-    given = _SHEET.get()
-    given = {} if given is None else given
-    for row in rows:
-        turn, at = divmod(len(given), len(_LETTERS))
-        given.setdefault(row, (_LETTERS[turn - 1] if turn else "") + _LETTERS[at])
-    return [Key(given[row], *row, targets) for row, targets in rows.items()]
+    marked: dict[str, list[_Found]] = {}
+    for item in (*_roofs(model, cut), *_walls(model, cut, graded, cropped), *_floors(model, cut),
+                 *_slabs(model, cut)):
+        marked.setdefault(item.mark, []).append(item)
+    out = []
+    for mark in sorted(marked, key=key_order):
+        found = marked[mark]
+        values = next((graded[f.ref] for f in found if f.ref in graded), ("—", "—"))
+        builds = " or ".join(dict.fromkeys(f.build_up for f in found))
+        out.append(Key(mark, found[0].name, builds, *values,
+                       tuple(t for f in found for t in f.targets)))
+    return out
 
 
-@contextmanager
-def one_lettering() -> Iterator[None]:
-    """Sections built in here letter equal assemblies alike and no two others the same."""
-    token = _SHEET.set({})
-    try:
-        yield
-    finally:
-        _SHEET.reset(token)
+def key_order(mark: str) -> tuple[int, int]:
+    prefix = mark.rstrip("0123456789")
+    return _ORDER.index(prefix) if prefix in _ORDER else len(_ORDER), int(mark[len(prefix):])
+
+
+def roof_type_marks(model: ResolvedModel) -> dict[str, str]:
+    """Roof assembly -> ``RF1``, lowest roof first."""
+    levels = {s.tag: s.elevation.meters for s in model.plan.storeys}
+    refs = dict.fromkeys(r.assembly for r in sorted(
+        model.roofs, key=lambda r: (levels.get(r.storey, 0.0), r.tag)))
+    return {ref: f"{ROOF}{i}" for i, ref in enumerate(refs, 1)}
+
+
+def floor_type_marks(model: ResolvedModel) -> dict[str, str]:
+    """A floor's build-up in words -> ``FL1``, lowest floor first."""
+    levels = {s.tag: s.elevation.meters for s in model.plan.storeys}
+    words = dict.fromkeys(_floor_words(model, f.tag) for f in sorted(
+        model.floors, key=lambda f: (levels.get(f.storey, 0.0), f.tag)))
+    return {text: f"{FLOOR}{i}" for i, text in enumerate(filter(None, words), 1)}
 
 
 def _graded(model: ResolvedModel) -> dict[str, tuple[str, str]]:
@@ -108,51 +119,66 @@ def _graded(model: ResolvedModel) -> dict[str, tuple[str, str]]:
 
 
 def _roofs(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
+    marks = roof_type_marks(model)
     by: dict[str, list[BaseGeometry]] = {}
-    pitches: dict[int, str] = {}
     for roof in model.roofs:
         shape = cut.by_uid.get(roof.uid)
         if shape is not None and shape.area > _MIN_SHOWN_IN2:
             by.setdefault(roof.assembly, []).append(shape)
-            pitch = getattr(model.plan.by_tag(roof.tag), "pitch", None)
-            pitches[id(shape)] = f", {pitch.rise:g}:{pitch.run:g}" if pitch is not None else ""
     for ref, shapes in by.items():
-        shape = max(shapes, key=lambda s: s.area)
-        name = "Roof" if len(by) == 1 else next(
-            roof_name(model, r.tag) for r in model.roofs if cut.by_uid.get(r.uid) is shape)
-        yield _Found(0, ref, name + pitches[id(shape)], _build_up(model, ref, "rafters"),
-                     ((_on(shape, 0.72, 0.5), (0.5, 0.86)),))
+        yield _Found(marks[ref], ref, _roof_name(model, ref, alone=len(marks) == 1),
+                     _build_up(model, ref, "rafters"),
+                     ((_on(max(shapes, key=lambda s: s.area), 0.72, 0.5), (0.5, 0.86)),))
+
+
+def _roof_name(model: ResolvedModel, ref: str, alone: bool) -> str:
+    """``House roof, 6:12``: every roof built this way, and its pitch where they share one."""
+    roofs = [r for r in model.roofs if r.assembly == ref]
+    names = dict.fromkeys(roof_name(model, r.tag) for r in roofs)
+    pitches = {f"{p.rise:g}:{p.run:g}" for r in roofs
+               if (p := getattr(model.plan.by_tag(r.tag), "pitch", None)) is not None}
+    return ("Roof" if alone else ", ".join(names)) + (
+        f", {next(iter(pitches))}" if len(pitches) == 1 else "")
 
 
 def _walls(model: ResolvedModel, cut: Cut, graded: dict, cropped: bool) -> Iterable[_Found]:
+    from typehaus.emit.draw.floor_sheet.wall_types import typed_walls
+
+    types = typed_walls(model)
     u_lo, _z, u_hi, _z1 = cut.bounds
-    by: dict[str, list[tuple[BaseGeometry, object]]] = {}
+    by: dict[tuple[str, str], list[tuple[BaseGeometry, object]]] = {}
     for wall in model.walls:
         shape = cut.by_uid.get(wall.uid)
-        if shape is None or shape.area < _MIN_SHOWN_IN2:
+        if shape is None or shape.area < _MIN_SHOWN_IN2 or wall.tag not in types:
             continue
         u0, _z0, u1, _z1 = shape.bounds
         if u1 - u0 > 2.0 * wall.thickness_m / M_PER_IN + 6.0:
             continue   # seen along
-        if wall.is_foundation or wall.assembly in graded or cropped:
-            by.setdefault(wall.assembly, []).append((shape, wall))
-    for ref, members in sorted(by.items(), key=lambda kv: kv[1][0][0].bounds[0]):
+        mark = types[wall.tag][0]
+        if not mark.startswith("IW") or wall.assembly in graded or cropped:
+            by.setdefault((mark, wall.assembly), []).append((shape, wall))
+    for (mark, ref), members in sorted(by.items(), key=lambda kv: kv[1][0][0].bounds[0]):
         layers = _layers(model, ref)
         wall = members[0][1]
         if len(layers) < _MIN_LAYERS and not wall.is_foundation:
             continue
-        ends = {id(m[0]): m[0] for m in (_side(members, min), _side(members, max))}
+        ends = [_side(members, min)[0], _side(members, max)[0]]
+        if ends[1].centroid.x - ends[0].centroid.x < 12.0:
+            ends.pop()   # one wall line
         below = wall.is_foundation
         targets = []
-        for shape in ends.values():
+        for shape in ends:
             middle = shape.centroid.x
             outward = -1.0 if middle - u_lo < u_hi - middle else 1.0
             targets.append((_on(shape, 0.5, 0.42 if below else 0.6),
                             (-outward if below else outward, 0.0)))
         name = _wall_name(model, ref)
-        what = "foundation wall" if below else ("exterior wall" if ref in graded else "wall")
-        yield _Found(2 if below else 1, ref, name.replace("wall", what) if "wall" in name
-                     else f"{name} {what}", _build_up(model, ref, "studs"), tuple(targets))
+        what = ("foundation wall" if below else
+                "exterior wall" if ref in graded or mark.startswith("EW") else "wall")
+        name = name.replace("wall", what) if "wall" in name else f"{name} {what}"
+        remarks = types[wall.tag][1].remarks.lower().replace("; ", ", ")
+        yield _Found(mark, ref, name + f" ({remarks})" * bool(remarks),
+                     _build_up(model, ref, "studs"), tuple(targets))
 
 
 def _wall_name(model: ResolvedModel, ref: str) -> str:
@@ -171,38 +197,49 @@ def _side(members: list, pick) -> tuple:
                key=lambda m: m[0].area)
 
 
+def _floor_words(model: ResolvedModel, tag: str) -> str:
+    """A framed floor's build-up from the top down, ``""`` for anything else."""
+    authored = model.plan.by_tag(tag)
+    joists = getattr(authored, "joists", None)
+    if joists is None:
+        return ""
+    parts = [_framing_words(joists.member, joists.spacing, "joists", None)]
+    deck = getattr(authored, "subfloor", None)
+    if deck is not None:
+        parts.insert(0, _sheet(model, deck.material_ref, deck.thickness.inches))
+    for layer in getattr(authored, "ceiling_below", None) or ():
+        if (words := _layer_words(model, layer, "joists")) is not None:
+            parts.append(f"{words} ceiling")
+    return ", ".join(parts)
+
+
 def _floors(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
     by: dict[str, list[BaseGeometry]] = {}
     for floor in model.floors:
         shape = cut.by_uid.get(floor.uid)
-        authored = model.plan.by_tag(floor.tag)
-        joists = getattr(authored, "joists", None)
-        if shape is None or joists is None:
-            continue
-        parts = [_framing_words(joists.member, joists.spacing, "joists", None)]
-        deck = getattr(authored, "subfloor", None)
-        if deck is not None:
-            parts.insert(0, _sheet(model, deck.material_ref, deck.thickness.inches))
-        for layer in getattr(authored, "ceiling_below", None) or ():
-            if (words := _layer_words(model, layer, "joists")) is not None:
-                parts.append(f"{words} ceiling")
-        text = ", ".join(parts)
-        by.setdefault(text, []).append(shape)
+        if shape is not None and (text := _floor_words(model, floor.tag)):
+            by.setdefault(text, []).append(shape)
+    marks = floor_type_marks(model)
     for text, shapes in by.items():
         shape = max(shapes, key=lambda s: s.bounds[2] - s.bounds[0])
-        yield _Found(3, f"floor/{text}", "Floor", text,
+        yield _Found(marks[text], f"floor/{text}", "Floor", text,
                      ((_on(shape, 0.3, 0.5), (0.0, -1.0)),))
 
 
 def _slabs(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
-    seen: set[str] = set()
+    """The widest slab of each build-up, by its own mark on the foundation plan."""
+    marks = foundation_marks(model).slab
+    by: dict[str, tuple[BaseGeometry, str]] = {}
     for solid in sorted(model.solids, key=lambda s: s.tag):
         shape = cut.by_uid.get(solid.uid)
-        if (shape is None or not is_pour_slab(solid.category) or not solid.assembly
-                or solid.derived or solid.assembly in seen or not _in_dwelling(model, solid)):
+        if (shape is None or solid.tag not in marks or not solid.assembly
+                or solid.derived or not _in_dwelling(model, solid)):
             continue
-        seen.add(solid.assembly)
-        yield _Found(4, solid.tag, "Concrete slab", _build_up(model, solid.assembly, ""),
+        held = by.get(solid.assembly)
+        if held is None or shape.area > held[0].area:
+            by[solid.assembly] = (shape, solid.tag)
+    for ref, (shape, tag) in by.items():
+        yield _Found(marks[tag], tag, "Concrete slab", _build_up(model, ref, ""),
                      ((_on(shape, 0.35, 0.5), (0.0, 1.0)),))
 
 
@@ -334,8 +371,8 @@ def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
     blocks: list[ScheduleBlock] = []
     if keys:
         blocks.append(ScheduleTable(
-            ASSEMBLIES, ("Key", "Assembly", "R-value", "Required"),
-            tuple((k.letter, f"{k.name}: {k.build_up}", k.provided, k.required) for k in keys),
+            ASSEMBLIES, ("Mark", "Assembly", "R-value", "Required"),
+            tuple((k.mark, f"{k.name}: {k.build_up}", k.provided, k.required) for k in keys),
             notes=("Walls and roof are listed from the inside out, floors from the top down.",)))
     rows = stud_stacks(model) if stacks else []
     if rows:

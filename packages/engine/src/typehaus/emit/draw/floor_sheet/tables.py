@@ -163,9 +163,9 @@ def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str], marks: set[st
                    fixed=True)
             c.text((middle, y), "D1" if door else "W1", TAG, hard=False)
             row(text)
-    c.line(list(box(middle - 0.15 * p, y - 0.085 * p, middle + 0.15 * p,
+    c.line(list(box(middle - 0.17 * p, y - 0.085 * p, middle + 0.17 * p,
                     y + 0.085 * p).exterior.coords), SYMBOL, LIGHT, fixed=True)
-    c.text((middle, y), "P1", TAG, hard=False)
+    c.text((middle, y), "EW1", TAG, hard=False)
     row("Wall type mark")
     for kind, (letter, text) in ALARMS.items():
         if kind in alarms:
