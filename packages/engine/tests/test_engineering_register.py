@@ -359,11 +359,10 @@ def test_a_context_with_no_suite_reads_as_no_calc_rather_than_raising() -> None:
     assert records_of(SimpleNamespace(engineering={}))["k/X"].status is Status.NO_CALC
 
 
-def test_the_results_map_is_lazy(catlin_plan) -> None:
+def test_the_results_map_is_lazy(catlin_plan, catlin_model_ro) -> None:
     """``haus check --tier code`` must not pay to design a retaining wall."""
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     results = EngineeringResults(EngineeringContext(plan=catlin_plan, model=model,
                                                     soil_class="GM"))
     assert results._records == {}  # constructing it computed nothing

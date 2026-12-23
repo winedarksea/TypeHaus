@@ -24,7 +24,6 @@ from typehaus.checks.mep.supply_protection import (backflow_prevention, main_shu
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.run import load_preferences
 from typehaus.findings import Result
-from typehaus.model.enums import PipeAccessoryKind
 from typehaus.model.mep import PipeAccessory
 from typehaus.resolve import resolve
 from _helpers import CATLIN as CATLIN_DIR, check_context
@@ -65,6 +64,25 @@ def _resolved(plan):
     return model
 
 
+@pytest.fixture(scope="module")
+def stripped(catlin_plan):
+    """Catlin resolved once with five unrelated accessories gone, one stray and a bare barrel.
+
+    Each test below reads only its own element's finding, so the breaks do not mask each
+    other; every one is still an authored edit carried through a real resolve.
+    """
+    plan = catlin_plan
+    stray = plan.by_tag("PA-B-BFP-SAUNA").model_copy(update={"serves": ("FX-B-SAUNA-NOPE",)})
+    for tag in ("PA-B-MAIN-SHUTOFF", "PA-G-HYD-VB", "PA-M-WASH-WHA-HW",
+                "PA-M-DW-WHA-HW", "PA-M-PORCH-HYD-SEAL", "PA-B-BFP-SAUNA"):
+        plan = _without(plan, tag)
+    plan = plan.with_elements("basement", (*plan.storey_elements("basement"), stray))
+    bare = plan.by_tag("PR-S-CW-BALCONY-HYD-CU").model_copy(update={"insulation": None})
+    plan = plan.with_elements("second", (
+        *(e for e in plan.storey_elements("second") if e.tag != bare.tag), bare))
+    return _context(plan, _resolved(plan))
+
+
 # --- the house as authored -----------------------------------------------------------
 
 def test_the_house_passes_all_three_supply_protection_checks(catlin_plan, catlin_model):
@@ -87,39 +105,43 @@ def test_no_finding_claims_a_review_it_did_not_do(catlin_plan, catlin_model):
 
 # --- each check fails when its accessory is gone -------------------------------------
 
-def test_a_missing_main_shutoff_fails(catlin_plan):
-    plan = _without(catlin_plan, "PA-B-MAIN-SHUTOFF")
-    findings = main_shutoff(_context(plan, _resolved(plan)))
+def test_a_missing_main_shutoff_fails(stripped):
+    findings = main_shutoff(stripped)
     assert len(_fails(findings)) == 1
     assert "UPC 606.2" in _fails(findings)[0].message
+
+
+def _with_accessories(plan, model, accessories) -> CheckContext:
+    """Catlin's context over a different resolved accessory list, the only thing read."""
+    import dataclasses
+
+    return _context(plan, dataclasses.replace(model, pipe_accessories=accessories))
 
 
 def test_an_inaccessible_main_shutoff_fails_separately(catlin_plan, catlin_model):
     """A missing valve is caught at rough-in; a valve behind the water heater passes
     rough-in and is discovered the night something bursts."""
-    plan = _without(catlin_plan, "PA-B-MAIN-SHUTOFF")
-    original = catlin_plan.by_tag("PA-B-MAIN-SHUTOFF")
-    buried = original.model_copy(update={"accessible": False})
-    plan = plan.with_elements(
-        "basement", (*plan.storey_elements("basement"), buried))
-    findings = main_shutoff(_context(plan, _resolved(plan)))
+    import dataclasses
+
+    buried = [dataclasses.replace(a, accessible=False) if a.tag == "PA-B-MAIN-SHUTOFF" else a
+              for a in catlin_model.pipe_accessories]
+    findings = main_shutoff(_with_accessories(catlin_plan, catlin_model, buried))
     assert len(_fails(findings)) == 1
     assert "accessible" in _fails(findings)[0].message
 
 
-def test_two_main_shutoffs_fail_because_the_main_is_singular(catlin_plan):
-    extra = PipeAccessory(
-        uid="TSTMS00001", tag="PA-TEST-SECOND-MAIN",
-        kind=PipeAccessoryKind.MAIN_SHUTOFF, pipe_ref="PR-B-CW-TRUNK",
-        position=(catlin_plan.by_tag("PA-B-MAIN-SHUTOFF").position), accessible=True)
-    plan = catlin_plan.with_elements(
-        "basement", (*catlin_plan.storey_elements("basement"), extra))
-    findings = main_shutoff(_context(plan, _resolved(plan)))
+def test_two_main_shutoffs_fail_because_the_main_is_singular(catlin_plan, catlin_model):
+    import dataclasses
+
+    [main] = [a for a in catlin_model.pipe_accessories if a.tag == "PA-B-MAIN-SHUTOFF"]
+    doubled = [*catlin_model.pipe_accessories,
+               dataclasses.replace(main, tag="PA-TEST-SECOND-MAIN")]
+    findings = main_shutoff(_with_accessories(catlin_plan, catlin_model, doubled))
     assert len(_fails(findings)) == 1
     assert "singular" in _fails(findings)[0].message
 
 
-def test_a_hydrant_without_its_vacuum_breaker_fails(catlin_plan):
+def test_a_hydrant_without_its_vacuum_breaker_fails(stripped):
     """Per hydrant, not per house: one breaker protects one hydrant.
 
     The garage yard hydrant (FX-HYDRANT-Y34SS) is the one family whose thread is bare and
@@ -127,10 +149,9 @@ def test_a_hydrant_without_its_vacuum_breaker_fails(catlin_plan):
     their vacuum breaker integral to the fixture (see the next test) and have no such
     accessory to remove.
     """
-    plan = _without(catlin_plan, "PA-G-HYD-VB")
-    findings = backflow_prevention(_context(plan, _resolved(plan)))
-    failed = _fails(findings)
-    assert [f.element_tags[0] for f in failed] == ["FX-G-HYDRANT"]
+    findings = backflow_prevention(stripped)
+    failed = [f.element_tags[0] for f in _fails(findings)]
+    assert [tag for tag in failed if tag.startswith("FX-")] == ["FX-G-HYDRANT"]
     # And the other two hydrants still pass, which is what makes it per-hydrant.
     passed = {f.element_tags[0] for f in findings if f.result is Result.PASS}
     assert {"FX-M-PORCH-HYD", "FX-S-BALCONY-HYD"} <= passed
@@ -160,14 +181,16 @@ def test_a_branch_device_is_part_of_the_hydrant_it_protects(catlin_plan, catlin_
     code section names. A check that graded the hose thread alone read the fixture
     identically with and without it, which is the state this test exists to catch.
     """
-    def message_for(plan) -> str:
-        findings = backflow_prevention(_context(plan, _resolved(plan)))
+    def message_for(accessories) -> str:
+        findings = backflow_prevention(
+            _with_accessories(catlin_plan, catlin_model, accessories))
         return next(f for f in findings if f.element_tags[0] == "FX-G-HYDRANT").message
 
-    protected = message_for(catlin_plan)
+    protected = message_for(catlin_model.pipe_accessories)
     assert "PA-G-HYD-BFP" in protected
     assert "PR-G-HYDRANT-CW" in protected  # named as the branch, not as a second fixture
-    assert "PA-G-HYD-BFP" not in message_for(_without(catlin_plan, "PA-G-HYD-BFP"))
+    assert "PA-G-HYD-BFP" not in message_for(
+        [a for a in catlin_model.pipe_accessories if a.tag != "PA-G-HYD-BFP"])
     # And the wall hydrants, which carry no branch device, say so by omission rather than
     # by reading the same as the one that does.
     porch = next(f for f in backflow_prevention(_context(catlin_plan, catlin_model))
@@ -175,36 +198,29 @@ def test_a_branch_device_is_part_of_the_hydrant_it_protects(catlin_plan, catlin_
     assert "branch" not in porch.message
 
 
-def test_a_backflow_preventer_that_protects_nothing_in_the_model_fails(catlin_plan):
+def test_a_backflow_preventer_that_protects_nothing_in_the_model_fails(stripped):
     """``pipe_ref`` is the resolver's business — an accessory with no host run is an
     integrity error and never reaches a check. ``serves`` was nobody's: a tag naming no
     element schedules, prices and installs a device across a connection that is not there.
     """
-    stray = catlin_plan.by_tag("PA-B-BFP-SAUNA").model_copy(
-        update={"serves": ("FX-B-SAUNA-NOPE",)})
-    plan = _without(catlin_plan, "PA-B-BFP-SAUNA")
-    plan = plan.with_elements(
-        "basement", (*plan.storey_elements("basement"), stray))
-    failed = _fails(backflow_prevention(_context(plan, _resolved(plan))))
+    failed = [f for f in _fails(backflow_prevention(stripped))
+              if not f.element_tags[0].startswith("FX-")]
     assert [f.element_tags[0] for f in failed] == ["PA-B-BFP-SAUNA"]
     assert "FX-B-SAUNA-NOPE" in failed[0].message
 
 
-def test_an_arrestor_is_required_per_supply_not_per_appliance(catlin_plan):
+def test_an_arrestor_is_required_per_supply_not_per_appliance(stripped):
     """The washer slams both solenoids shut; arresting only the cold leaves the hot to
     hammer, and a check that counted devices against appliances would call that done."""
-    plan = _without(catlin_plan, "PA-M-WASH-WHA-HW")
-    findings = water_hammer_arrestor(_context(plan, _resolved(plan)))
-    failed = _fails(findings)
+    failed = [f for f in _fails(water_hammer_arrestor(stripped))
+              if "FX-M-LAUNDRY" in f.element_tags]
     assert len(failed) == 1
     assert "hot supply" in failed[0].message
-    assert "FX-M-LAUNDRY" in failed[0].element_tags
 
 
-def test_the_dishwasher_is_a_quick_closing_valve_too(catlin_plan):
-    plan = _without(catlin_plan, "PA-M-DW-WHA-HW")
-    failed = _fails(water_hammer_arrestor(_context(plan, _resolved(plan))))
-    assert [f.element_tags[0] for f in failed] == ["APPL-M-DW"]
+def test_the_dishwasher_is_a_quick_closing_valve_too(stripped):
+    failed = [f.element_tags[0] for f in _fails(water_hammer_arrestor(stripped))]
+    assert sorted(failed) == ["APPL-M-DW", "FX-M-LAUNDRY"]  # each once, and nothing else
 
 
 def test_the_checks_are_unknown_on_a_plan_with_no_supply_runs(catlin_plan, catlin_model):
@@ -245,26 +261,19 @@ def test_a_wall_hydrant_is_exempt_from_bury_depth_and_a_yard_hydrant_is_not(
         assert "below grade" not in message
 
 
-def test_removing_the_seal_drops_a_wall_hydrant_back_onto_the_bury_rule(catlin_plan):
+def test_removing_the_seal_drops_a_wall_hydrant_back_onto_the_bury_rule(stripped):
     """The PENETRATION_SEAL is the *declaration* that a hydrant is envelope-protected.
     Without it the check has no way to know, and correctly falls back to asking for 72"."""
-    plan = _without(catlin_plan, "PA-M-PORCH-HYD-SEAL")
-    model = _resolved(plan)
-    failed = _fails(hydrant_freeze_depth(_context(plan, model)))
+    failed = _fails(hydrant_freeze_depth(stripped))
     assert failed, "a wall hydrant with no seal must not silently keep its exemption"
     assert all("FX-M-PORCH-HYD" in f.element_tags for f in failed)
 
 
-def test_an_uninsulated_barrel_is_an_advisory_failure(catlin_plan):
+def test_an_uninsulated_barrel_is_an_advisory_failure(stripped):
     """An advisory, not an ERROR: a bare barrel is a bad detail, not an illegal one."""
     from typehaus.findings import Severity
 
-    plan = catlin_plan
-    run = plan.by_tag("PR-S-CW-BALCONY-HYD-CU")
-    bare = run.model_copy(update={"insulation": None})
-    kept = [e for e in plan.storey_elements("second") if e.tag != run.tag]
-    plan = plan.with_elements("second", (*kept, bare))
-    findings = exterior_hydrant_protection(_context(plan, _resolved(plan)))
+    findings = exterior_hydrant_protection(stripped)
     failed = _fails(findings)
     assert [f.element_tags[0] for f in failed] == ["FX-S-BALCONY-HYD"]
     assert failed[0].severity is Severity.WARN

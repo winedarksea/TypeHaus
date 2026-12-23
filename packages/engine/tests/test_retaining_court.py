@@ -206,7 +206,7 @@ def test_the_native_under_the_stone_bears_the_footing_spread_at_two_to_one(catli
 
 
 def test_the_run_tops_out_on_the_porch_datum_and_its_exposure_is_a_result(
-        catlin_plan) -> None:
+        catlin_plan, catlin_model_ro) -> None:
     """One form height across all five court walls, and the 36" is derived from it.
 
     The owner's figure was always a BAND — around 36" out of the yard, up to about 48",
@@ -225,9 +225,8 @@ def test_the_run_tops_out_on_the_porch_datum_and_its_exposure_is_a_result(
     of the ground beside it. That is also why this is an equality and not an inequality
     against the plane — see ``params/sunken_garden.RETAINING_EXPOSURE_ABOVE_LOCAL_GRADE_IN``.
     """
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     tops = {wall.tag: round(wall.z1_m, 9) for wall in model.walls
             if wall.tag in {"W-SG-W1", "W-SG-E1", "W-SG-W2", "W-SG-E2", "W-SG-S"}}
     assert len(tops) == 5, tops
@@ -562,18 +561,19 @@ def test_a_base_restrained_wall_never_reaches_the_prescriptive_table(catlin_plan
                for f in porch), [f.message for f in porch]
 
 
-def test_the_restrained_walls_stay_in_the_engineering_suite(catlin_plan) -> None:
+def test_the_restrained_walls_stay_in_the_engineering_suite(catlin_plan, catlin_model_ro) -> None:
     """A wall that stops being computed reads exactly like a wall with no problem."""
     from typehaus.engineering import EngineeringContext
     from typehaus.engineering.retaining_wall import enumerate_walls
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     tags = set(enumerate_walls(EngineeringContext(plan=catlin_plan, model=model)))
     assert tags == {"W-SG-E2", "W-SG-S", "W-SG-W2"}
 
 
-def test_the_specified_soil_is_pending_until_the_report_and_fails_below_it(catlin_plan) -> None:
+def test_the_specified_soil_is_pending_until_the_report_and_fails_below_it(
+        catlin_plan,
+        catlin_model_ro) -> None:
     """§15h, the truss pattern: UNKNOWN until Site.confirmed_soil is entered; a report short
     of the specified values FAILs the confirmation and the court's rows grade on it."""
     from types import SimpleNamespace
@@ -581,10 +581,9 @@ def test_the_specified_soil_is_pending_until_the_report_and_fails_below_it(catli
     from typehaus.checks.structural.soil_parameters import soil_parameters_confirmed
     from typehaus.findings import Result
     from typehaus.model.site import SoilParameters
-    from typehaus.resolve import resolve
 
     site = catlin_plan.project.site
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
 
     def run(plan):
         return soil_parameters_confirmed(SimpleNamespace(plan=plan))[0].result

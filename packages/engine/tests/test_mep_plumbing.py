@@ -509,12 +509,11 @@ def test_washer_has_its_own_vented_standpipe_and_branch(catlin_model):
     assert 4 <= arm_length / M_PER_IN <= 60
 
 
-def test_catlin_door_swings_are_clear_of_fixtures(catlin_plan):
+def test_catlin_door_swings_are_clear_of_fixtures(catlin_plan, catlin_resolve_findings):
     """A RESOLVE-time finding (``resolve/placeables.py``), not a registered check: this
     once ran the registry with ``[]`` for resolve findings and so could never fail."""
-    from typehaus.resolve import resolve
 
-    _model, findings = resolve(catlin_plan)
+    findings = catlin_resolve_findings
     matched = [f for f in findings if f.check_id == "integrity.door_swing_conflict"]
     assert not matched, [f.message for f in matched]
 

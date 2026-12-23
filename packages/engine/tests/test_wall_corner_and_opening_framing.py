@@ -501,8 +501,9 @@ def test_corner_style_on_an_open_end_reports_a_finding_instead_of_a_silent_no_op
 
 # ------------------------------------------------------------------- catlin integration
 @pytest.fixture(scope="module")
-def catlin_resolved(catlin_plan):
-    model, findings = resolve(catlin_plan)
+def catlin_resolved(catlin_plan, catlin_model_ro, catlin_resolve_findings):
+    model = catlin_model_ro
+    findings = catlin_resolve_findings
     assert not [f for f in findings if f.severity.value == "error"]
     return model
 
