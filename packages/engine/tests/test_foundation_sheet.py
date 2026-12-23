@@ -308,3 +308,26 @@ def test_s100_is_not_a_floor_plan(catlin_floorplan, catlin_model):
     foundation = build_foundation_plan(catlin_model)
     assert foundation.to_json() != catlin_floorplan("basement").to_json()
     assert "A-DOOR" not in foundation.by_layer()
+
+
+def test_each_pour_carries_its_own_hold_downs(catlin_model):
+    """The crew on one sheet of a plan cut in two has the figures for every HD it draws."""
+    from typehaus.emit.draw.foundation_views import match_line
+
+    marks = []
+    for part in match_line(catlin_model):
+        plan = build_foundation_plan(catlin_model, part=part, collect=[])
+        drawn = {item.text for item in plan.annotation_requests if item.text.startswith("HD")}
+        table, = [t for t in build_foundation_schedules(catlin_model, part)
+                  if t.title.startswith("HOLD-DOWNS")]
+        assert table.own_sheet and {row[0] for row in table.rows} == drawn
+        assert "SSTB16:" in " ".join(table.notes) or "SSTB16" not in str(table.rows)
+        marks.append(drawn)
+    assert all(marks) and not marks[0] & marks[1]
+
+
+def test_portal_frame_bolts_are_asked_for_before_the_pour(starter_model):
+    item, = [i for i in foundation_open_items(starter_model) if "Portal frame" in i.text]
+    assert item.due == "Before the pour" and "two 1/2\" anchor bolts" in item.text
+    marks = foundation_marks(starter_model)
+    assert {marks.wall["W-GF-S1"], marks.wall["W-GF-S3"]} == set(re.findall(r"FW\d+", item.text))

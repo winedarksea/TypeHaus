@@ -106,16 +106,16 @@ def table_area(size: tuple[float, float]) -> Area:
 
 class _Flow:
     def __init__(self, blocks: Sequence[ScheduleBlock], full_width: float,
-                 squeeze: float = _SQUEEZES[0]) -> None:
+                 squeeze: float = _SQUEEZES[0], laid: dict | None = None) -> None:
         self.blocks = blocks
-        self._laid: dict[tuple[int, float], Laid] = {}
+        self._laid: dict[tuple[int, float], Laid] = {} if laid is None else laid
         self._pt = [BODY.pt if preferred_width(b) <= full_width else BODY_FLOOR.pt
                     for b in blocks]
         self.needs = [max(preferred_width(b, pt) * squeeze, least_width(b, pt)) + 2 * _air(b)
                       for b, pt in zip(blocks, self._pt, strict=True)]
 
     def laid(self, block: int, width: float) -> Laid:
-        key = (block, round(width, 4))
+        key = (id(self.blocks[block]), round(width, 4))
         if key not in self._laid:
             inner = width - 2 * _air(self.blocks[block])
             self._laid[key] = broken(lay(self.blocks[block], inner, self._pt[block]),
@@ -251,41 +251,83 @@ class _Flow:
 
 
 def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
-             beside: Sequence[Area | None] = (), *, level: bool = True) -> list[list[Piece]]:
+             beside: Sequence[Area | None] = (), *, level: bool = True,
+             own: Sequence[Sequence[ScheduleBlock]] = ()) -> list[list[Piece]]:
     """Every page's pieces; ``beside`` is what each of the first pages has left round a drawing,
-    ``None`` for no room. Such a page comes back even when it is empty. ``level=False`` stacks
+    ``None`` for no room. Such a page comes back even when it is empty. ``own`` is what each
+    page after the first prints besides the flow; an ``own_sheet`` table of ``blocks`` is the
+    first page's. ``level=False`` stacks
     whole tables down each column rather than spreading them across the page; ``True`` does the
     same where only that saves a sheet."""
     blocks = [informative(block) for block in blocks if _content(block)]
-    best = _pages(blocks, size, beside, _SQUEEZES[0], level)
+    mine = [block for block in blocks if beside and getattr(block, "own_sheet", False)]
+    home = blocks.index(mine[0]) if mine else 0
+    flow = _Pages([block for block in blocks if block not in mine], size, beside, home,
+                  [mine, *([informative(b) for b in some if _content(b)] for some in own)])
+    best = flow.pages(_SQUEEZES[0], level)
     tries = [(squeeze, level) for squeeze in _SQUEEZES[1:]]
     if level:
         tries += [(squeeze, False) for squeeze in _SQUEEZES]
     for squeeze, spread in tries:
         if len(best) <= max(1, len(beside)):
             break
-        tighter = _pages(blocks, size, beside, squeeze, spread)
+        tighter = flow.pages(squeeze, spread)
         if len(tighter) < len(best):
             best = tighter
     return best
 
 
-def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
-           beside: Sequence[Area | None], squeeze: float, level: bool = True) -> list[list[Piece]]:
-    full = table_area(size)
-    flow = _Flow(blocks, full.x1 - full.x0, squeeze)
-    at, end = _At(), len(blocks)
-    pages: list[list[Piece]] = []
-    while at.block < end or len(pages) < len(beside):
-        area = beside[len(pages)] if len(pages) < len(beside) else full
-        pieces: list[Piece] = []
-        if area is not None and at.block < end:
-            pieces, at = (flow.level(at, end, area) if level else
-                          flow.fill(at, end, area, area.y1 - area.y0))
-        if not pieces and area is full:
-            pieces, at = flow.force(at, area)
-        pages.append(pieces)
-    return pages
+class _Pages:
+    """One flow over a sheet and its companions, with the tables that belong to one page."""
+
+    def __init__(self, blocks: list[ScheduleBlock], size: tuple[float, float],
+                 beside: Sequence[Area | None], home: int,
+                 own: list[list[ScheduleBlock]]) -> None:
+        self.blocks, self.beside, self.home, self.own = blocks, beside, home, own
+        self.full = table_area(size)
+        self._laid: dict = {}
+
+    def pages(self, squeeze: float, level: bool) -> list[list[Piece]]:
+        blocks, at, due = self.blocks, _At(), []
+        pages: list[list[Piece]] = []
+        while at.block < len(blocks) or due or len(pages) < max(
+                len(self.beside), sum(map(bool, self.own))):
+            page = len(pages)
+            area = self.beside[page] if page < len(self.beside) else self.full
+            due += self.own[page] if page < len(self.own) else []
+            if area is None:
+                pages.append([])
+                continue
+            pieces, at, blocks = self._page(blocks, at, due, area, squeeze, level,
+                                            self.home if page == 0 else 0)
+            due = []
+            pages.append(pieces)
+        return pages
+
+    def _page(self, blocks: list[ScheduleBlock], at: _At, due: list[ScheduleBlock], area: Area,
+              squeeze: float, level: bool, home: int):
+        """``due`` goes where the page holds it whole and the flow gets furthest, near ``home``;
+        never inside a table a page has cut."""
+        first, best = at.block + bool(at.row), None
+        places = range(len(blocks) - first + 1) if due else (0,)
+        for place in sorted(places, key=lambda n: abs(n - home)):
+            here = first + place
+            order = [*blocks[:here], *due, *blocks[here:]]
+            flow = _Flow(order, self.full.x1 - self.full.x0, squeeze, self._laid)
+            if at.block >= len(order):
+                return [], at, order
+            pieces, after = (flow.level(at, len(order), area) if level else
+                             flow.fill(at, len(order), area, area.y1 - area.y0))
+            if not pieces and area is self.full:
+                pieces, after = flow.force(at, area)
+            whole = after.block >= here + len(due)
+            rank = (whole, after.block, after.row)
+            if best is None or rank > best[0]:
+                best = (rank, pieces, after, order)
+            if whole and after.block >= len(order):
+                break
+        assert best is not None
+        return best[1:]
 
 
 def _tail(laid: Laid) -> int:

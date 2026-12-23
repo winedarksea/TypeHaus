@@ -7,6 +7,7 @@ sleeves are, because on the day there is no framing to measure from.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from shapely.geometry import Point
@@ -17,7 +18,9 @@ from typehaus.emit.draw.foundation_geometry import (
     structure_box,
     structures,
 )
-from typehaus.emit.draw.foundation_marks import FoundationMarks, foundation_walls
+from typehaus.emit.draw.foundation_locations import corner_words
+from typehaus.emit.draw.foundation_marks import FoundationMarks, foundation_walls, mark_list
+from typehaus.emit.draw.foundation_views import WHOLE, Part, view_at
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import feet_inches
@@ -72,26 +75,51 @@ def _host(model: ResolvedModel, at: tuple[float, float]) -> str:
     return tag if gap <= _REACH_M else ""
 
 
-def holds_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
-    boxes = structures(model)
-    rows, holds = [], cast_holds(model)
+def holds_schedules(model: ResolvedModel, marks: FoundationMarks,
+                    part: Part = WHOLE) -> list[ScheduleTable]:
+    """The devices cast in the pour ``part``'s sheet draws, on that sheet; all on a whole plan."""
+    holds = [h for h in cast_holds(model) if part is WHOLE or _view(model, h) == part.view]
+    boxes, rows = structures(model), []
     for hold in holds:
         box = structure_box(boxes, hold.at)
         east, north = ((hold.at[0] - box[0], hold.at[1] - box[1]) if box is not None else hold.at)
         what = f"{hold.anchor} bolt for {hold.carries}" if hold.carries else f"{hold.anchor} strap"
         rows.append((hold.mark, what, marks.wall.get(hold.host, "—"), _depth(hold),
                      feet_inches(max(east, 0.0)), feet_inches(max(north, 0.0))))
-    notes = ["East and north are to the center from the outside southwest corner of the "
-             "foundation it is in. Tie each in place before the pour."]
-    notes += [f"{part}: {words}." for part in dict.fromkeys(h.anchor for h in holds if h.carries)
-              if (load := allowable_for_model(part)) is not None
+    if not rows:
+        return []
+    corner = corner_words(model, [h.at for h in holds])
+    notes = [f"East and north are to the center, from {corner} it is in. Tie each in place before "
+             "the pour."]
+    notes += [f"{bolt}: {words}." for bolt in dict.fromkeys(h.anchor for h in holds if h.carries)
+              if (load := allowable_for_model(bolt)) is not None
               and (words := _bolt_words(load.fasteners))]
-    if holds and (where := view_index(model).series("bracing")):
+    if where := view_index(model).series("bracing"):
         notes.append(f"What each one holds down: {where}.")
-    return ScheduleTable(
+    return [ScheduleTable(
         title="HOLD-DOWNS CAST IN THE CONCRETE",
         columns=("MARK", "SET", "IN", "DEPTH", "EAST", "NORTH"), rows=tuple(rows),
-        notes=tuple(notes) if rows else ())
+        notes=tuple(notes), own_sheet=part is not WHOLE)]
+
+
+def _view(model: ResolvedModel, hold: CastHold) -> str:
+    return view_at(model, hold.at[1])
+
+
+def hold_sheets(model: ResolvedModel, tags: Iterable[str]) -> str:
+    """The foundation sheets that schedule these hold-downs: ``S-100 and S-100.1``."""
+    wanted = set(tags)
+    return view_index(model).span(_view(model, h) for h in cast_holds(model) if h.tag in wanted)
+
+
+def holds_on(model: ResolvedModel) -> str:
+    """`` on S-100 (HD1, HD2) and S-100.1 (HD3)`` where two sheets share them, else ``""``."""
+    found: dict[str, list[str]] = {}
+    for hold in cast_holds(model):
+        found.setdefault(_view(model, hold), []).append(hold.mark)
+    index = view_index(model)
+    said = [f"{index.where(view)} ({mark_list(marks)})" for view, marks in sorted(found.items())]
+    return f" on {' and '.join(said)}" if len(said) > 1 else ""
 
 
 def _depth(hold: CastHold) -> str:

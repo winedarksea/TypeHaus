@@ -54,18 +54,23 @@ def _key(mark: str) -> str:
 
 
 def portal_table(model: ResolvedModel, lines: Sequence[SheetLine]) -> ScheduleTable | None:
+    from typehaus.emit.draw.braced_wall_portal_bolts import ASKS, bolt_cell, footed_panels
     from typehaus.emit.draw.framing_levels import jamb_studs
     from typehaus.emit.draw.framing_schedule import header_size, jamb_words, opening_words
     from typehaus.emit.draw.structural_common import feet_inches
 
+    footed = footed_panels(model, lines)
     rows = [(opening_words(model, [p.opening]), " and ".join(p.panels), header_size(p.header),
              feet_inches(p.header.length_m),
              "Over the panels" if p.over else "At the jack studs",
-             jamb_words(jamb_studs(p.wall, p.header)), open_cell(_key(p.line.mark)))
+             jamb_words(jamb_studs(p.wall, p.header)), bolt_cell(footed, p.panels),
+             open_cell(_key(p.line.mark)))
             for p in portals(model, lines)]
     return ScheduleTable("PORTAL FRAMES, " + FIGURE.upper(), (
         "OPENING", "PANELS", "HEADER", "LENGTH", "HEADER ENDS", "EACH END",
-        "STRAPS AND NAILING"), tuple(rows)) if rows else None
+        "ANCHORS DRAWN IN THE CONCRETE", "STRAPS AND NAILING"), tuple(rows),
+        notes=(f"Each panel on concrete or masonry needs {ASKS}, set as IRC R403.1.6.",)
+        if footed else ()) if rows else None
 
 
 def portal_items(model: ResolvedModel, lines: Sequence[SheetLine]) -> list[OpenItem]:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
@@ -36,6 +37,7 @@ if TYPE_CHECKING:
 NONE = "—"
 FLAT = "laid flat"
 _FLAT_M = 0.045  #: one 2x on its side
+_MEETS_M = 0.1   #: a stud's center this near a header's end holds it
 #: Where a member kind goes, for the kinds no spacing describes.
 _PLACE = {"trimmer": "At openings", "header": "At openings", "rim": "Floor edges",
           "blocking": "As drawn", "sister_joist": "As drawn", "strongback": "As drawn"}
@@ -157,13 +159,12 @@ def header_schedule(model: ResolvedModel, headers: Sequence[tuple], over: str,
     for mark, found in sorted(grouped.items(), key=lambda item: int(item[0][1:])):
         items = list(found.values())
         wall, member, _opening = items[0]
-        jambs = jamb_studs(wall, member)
         rows.append((mark, header_size(member), feet_inches(member.length_m),
-                     jamb_words(jambs), str(len(items)),
+                     end_words(model, wall, member), str(len(items)),
                      opening_words(model, [o for _w, _m, o in items])
                      + (" (in the floor edge)" if member.category == "sister_joist" else "")))
-    light = _unmarked_headers(walls, {(wall.tag, member.child_key)
-                                      for _marks, wall, member, _opening in headers})
+    light = _unmarked_headers(model, walls, {(wall.tag, member.child_key)
+                                             for _marks, wall, member, _opening in headers})
     notes = (*(("No mark: walls that carry no load.",) if light else ()),
              *(("Laid flat: one 2x on its side, as wide as the wall framing. No cripples are "
                 "needed over it (IRC R602.7.4).",)
@@ -173,14 +174,15 @@ def header_schedule(model: ResolvedModel, headers: Sequence[tuple], over: str,
                                   "OVER"), rows=(*rows, *light), notes=notes)
 
 
-def _unmarked_headers(walls: Sequence[ResolvedWall], marked: set[tuple[str, str]]) -> list[tuple]:
+def _unmarked_headers(model: ResolvedModel, walls: Sequence[ResolvedWall],
+                      marked: set[tuple[str, str]]) -> list[tuple]:
     """One row a size, ``No mark``: what the framer builds over a door in a light partition."""
     alike: dict[tuple[str, str], list[float]] = {}
     for wall in walls:
         for member in wall.members:
             if member.category != "header" or (wall.tag, member.child_key) in marked:
                 continue
-            key = header_size(member), jamb_words(jamb_studs(wall, member))
+            key = header_size(member), end_words(model, wall, member)
             alike.setdefault(key, []).append(member.length_m)
     return [("No mark", size, " to ".join(dict.fromkeys(
                 (feet_inches(min(lengths)), feet_inches(max(lengths))))),
@@ -198,6 +200,18 @@ def jamb_words(jambs: tuple[int, int] | None) -> str:
         return NONE
     return ", ".join(f"{n} {word}{'' if n == 1 else 's'}"
                      for n, word in zip(jambs, ("jack", "king"), strict=True))
+
+
+def end_words(model: ResolvedModel, wall: ResolvedWall, header) -> str:
+    """What holds a header's ends: its jambs, or the studs of the walls it runs between."""
+    jambs = jamb_studs(wall, header)
+    if jambs is not None or header.category != "header":
+        return jamb_words(jambs)
+    held = all(any(math.dist(end[:2], stud.p0[:2]) < _MEETS_M
+                   for other in model.walls if other.storey == wall.storey and other is not wall
+                   for stud in other.members if stud.category in ("stud", "corner"))
+               for end in (header.p0, header.p1))
+    return "Studs of the walls it meets" if held else "No jacks drawn"
 
 
 def opening_words(model: ResolvedModel, tags: Sequence[str]) -> str:

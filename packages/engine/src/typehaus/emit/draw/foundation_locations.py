@@ -3,9 +3,12 @@ gives, east and north from the outside southwest corner of its foundation."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from shapely.geometry import Polygon
 
 from typehaus.emit.draw.foundation_geometry import (
+    Pt,
     Run,
     concrete_polygon,
     foundation_runs,
@@ -46,13 +49,19 @@ def locations_schedule(model: ResolvedModel, marks: FoundationMarks) -> Schedule
         if len(found) > 1:
             rows.append(f"From the corner of {marks.wall[_corner_wall(model, box).tag]}")
         rows += found[box]
-    cores = " or ".join(sorted({core_words(model, _corner_wall(model, box)).lower()
-                                for box in found})) or "concrete"
+    corner = corner_words(model, [(box[0], box[1]) for box in found])
     return ScheduleTable(
         title="FOUNDATION LOCATIONS", columns=("MARK", "WHAT", "EAST", "NORTH"),
         rows=tuple(rows),
-        notes=(f"From the outside southwest corner of the foundation's {cores}. One figure is to "
-               "the center; two are to the ends or edges.",))
+        notes=(f"From {corner}. One figure is to the center; two are to the ends or edges.",))
+
+
+def corner_words(model: ResolvedModel, spots: Iterable[Pt]) -> str:
+    """Where the east and north of ``spots`` start: concrete, never the foam or form on it."""
+    boxes = structures(model)
+    cores = {core_words(model, _corner_wall(model, found)).lower() for at in spots
+             if (found := structure_box(boxes, at)) is not None} or {"concrete"}
+    return f"the outside southwest {' or '.join(sorted(cores))} corner of the foundation"
 
 
 def _corner_wall(model: ResolvedModel, box) -> ResolvedWall:

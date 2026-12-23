@@ -67,6 +67,7 @@ class ScheduleTable:
 
     A row given as a bare string is a section row across the table. ``notes`` print under it.
     ``boxed`` rules a border round it and keeps it whole: a form to cut out and post.
+    ``own_sheet`` prints it on the sheet of the plan that gave it, whatever the others run on to.
     """
 
     title: str
@@ -74,6 +75,7 @@ class ScheduleTable:
     rows: tuple[tuple[str, ...] | str, ...]
     notes: tuple[str, ...] = ()
     boxed: bool = False
+    own_sheet: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "rows", tuple(

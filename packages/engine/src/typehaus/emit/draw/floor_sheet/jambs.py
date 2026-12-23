@@ -151,7 +151,7 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
                 jamb = tight
             elif mark and _is_tight(c, jamb, _TICKS_IN) and leader(c, jamb.point(jamb.edge), [
                     (f"{mark}: RO {_text(jamb.distance)}", TAG),
-                    ("OFF THE STUDS", TAG)], "opening", cross=8.0):
+                    ("OFF THE STUDS", TAG)], "opening", cross=8.0, also=_into(c, jamb)):
                 drawn = True
                 continue
         spot = spot or _spot(c, jamb, text, walls, flights if length else None)
@@ -177,6 +177,14 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
                        kind="overlap", detail="its line runs through a mark or another dimension",
                        dimension_kind="opening")
     return drawn
+
+
+def _into(c: Canvas, jamb: Jamb) -> list[tuple[float, float]]:
+    """Ends for a leader farther into the opening, where its jamb is under other strings."""
+    assert jamb.opening is not None
+    way = math.copysign(0.1 * c.per, jamb.edge - jamb.face)
+    half = jamb.opening.width_m / M_PER_IN / 2.0
+    return [jamb.point(jamb.edge + way * n) for n in range(1, 8) if abs(way * n) <= half]
 
 
 def _text(distance: float) -> str:

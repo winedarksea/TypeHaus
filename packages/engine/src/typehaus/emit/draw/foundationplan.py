@@ -118,7 +118,7 @@ def build_foundation_plan(model: ResolvedModel,
     _emit_key(b, model, marks, part, scale)
     points = [p for n in clipped(geometry.nodes, part) if isinstance(n, Polyline)
               for p in n.points]
-    emit_block_columns(b, _schedule_blocks(model, marks, profile), points,
+    emit_block_columns(b, _schedule_blocks(model, marks, profile, part), points,
                        metrics or metrics_for(points), collect=collect)
     return b.build()
 
@@ -325,10 +325,11 @@ def _prefixes(marks: FoundationMarks) -> set[str]:
 
 
 def _schedule_blocks(model: ResolvedModel, marks: FoundationMarks,
-                     profile: JurisdictionProfile | None = None) -> list[ScheduleBlock]:
+                     profile: JurisdictionProfile | None = None,
+                     part: Part = WHOLE) -> list[ScheduleBlock]:
     """What the plan is read with first; what overflows is what can be read apart from it."""
     blocks: list[ScheduleBlock] = [
-        *build_foundation_schedules(model),
+        *build_foundation_schedules(model, part),
         NoteBlock(title="FOUNDATION NOTES", notes=tuple(foundation_general_notes(model, profile))),
         *([table] if (table := open_items_table(
             model, foundation_open_items(model, profile))) else []),

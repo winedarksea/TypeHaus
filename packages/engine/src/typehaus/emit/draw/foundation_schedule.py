@@ -16,8 +16,8 @@ from typehaus.emit.draw.foundation_anchorage import (
     anchorage_schedule,
 )
 from typehaus.emit.draw.foundation_geometry import structure_box, structures
-from typehaus.emit.draw.foundation_holds import holds_schedule
-from typehaus.emit.draw.foundation_locations import locations_schedule
+from typehaus.emit.draw.foundation_holds import holds_schedules
+from typehaus.emit.draw.foundation_locations import corner_words, locations_schedule
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     bearing_solids,
@@ -43,6 +43,7 @@ from typehaus.emit.draw.foundation_reinforcement import (
     is_stone_footing,
     reinforcement_schedule,
 )
+from typehaus.emit.draw.foundation_views import WHOLE, Part
 from typehaus.emit.draw.open_items import item_ref, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import (
@@ -75,14 +76,15 @@ __all__ = [
 SQ_M_TO_SQ_FT = 10.763910416709722
 
 
-def build_foundation_schedules(model: ResolvedModel) -> list[ScheduleTable]:
-    """Footings, walls, beds, slabs, steel, columns, anchors, sleeves; empty ones dropped."""
+def build_foundation_schedules(model: ResolvedModel, part: Part = WHOLE) -> list[ScheduleTable]:
+    """Footings, walls, beds, slabs, steel, columns, anchors, sleeves; empty ones dropped.
+    ``part``'s sheet gets the hold-downs of its own pour."""
     marks = foundation_marks(model)
     tables = [_bearing_schedule(model, marks), locations_schedule(model, marks),
               _wall_schedule(model, marks), _bed_schedule(model, marks),
               _slab_schedule(model, marks), reinforcement_schedule(model),
               column_reinforcement_schedule(model), anchorage_schedule(model),
-              holds_schedule(model, marks), _sleeve_schedule(model, marks)]
+              *holds_schedules(model, marks, part), _sleeve_schedule(model, marks)]
     return [table for table in tables if table.rows]
 
 
@@ -402,10 +404,10 @@ def _sleeve_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTa
                      _SERVES.get(sleeve.purpose, sleeve.purpose.replace("_", " ").capitalize()),
                      inches(sleeve.sleeve_d_m), _sleeve_in(model, sleeve, marks),
                      level, feet_inches(east), feet_inches(north)))
+    where = corner_words(model, [sleeve.center for sleeve in cast_sleeves(model)])
     return ScheduleTable(
         title="CAST-IN SLEEVE SCHEDULE",
         columns=("NO.", "FOR", "SLEEVE", "IN", "CENTER EL.", "EAST", "NORTH"),
         rows=tuple(rows),
-        notes=("East and north are to the sleeve's center from the outside southwest corner of "
-               "the foundation it is in.",),
+        notes=(f"East and north are to the sleeve's center, from {where} it is in.",),
     )

@@ -5,10 +5,13 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
-from typehaus.emit.draw.braced_wall_marks import hold_down_marks
+from shapely.geometry import Polygon
+
+from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
+from typehaus.emit.draw.foundation_holds import cast_holds
 from typehaus.emit.draw.foundation_marks import mark_list
+from typehaus.emit.draw.foundation_views import view_at
 from typehaus.emit.draw.hardware_marks import (
-    ANCHOR,
     BASE,
     FAMILIES,
     FASTENER,
@@ -76,9 +79,8 @@ _SCOPES = {
 _KINDS = {"FloorSystem": "joists", "FloorOpening": "opening framing", "FoundationWall":
           "concrete", "Wall": "wall", "Beam": "beam", "Post": "post", "Roof": "roof framing",
           "Stair": "stair stringers", "Slab": "slab", "Footing": "footing"}
-_HOLD_DOWNS = frozenset({roles.ROLE_HOLDOWN_ANCHOR_BOLT, roles.ROLE_EMBEDDED_STRAP_HOLDOWN,
-                         roles.ROLE_ANCHOR_ROD_HOLDOWN})
-_EVERYWHERE = frozenset({roles.ROLE_STUD_PLATE_TIE, roles.ROLE_COIL_STRAP})
+_EVERYWHERE = frozenset({roles.ROLE_STUD_PLATE_TIE, roles.ROLE_COIL_STRAP,
+                         roles.ROLE_SLAB_PLATE_PIN})
 #: The twelve nails a double-bevel ridge plate detail names (Weyerhaeuser TJ-4000, R14/R14W);
 #: the strap's own row fills fourteen.
 _INSTALLED = {roles.ROLE_RIDGE_PLATE_STRAP: '(12) 10d, 0.148" x 1-1/2", 2-3/8" end distance'}
@@ -269,23 +271,37 @@ def _shown_on(model: ResolvedModel) -> dict[str, dict[str, None]]:
 
 
 def _sheets(model: ResolvedModel, item: HardwareItem, shown: dict[str, dict[str, None]]) -> str:
-    index = view_index(model)
-    item_roles = {row["role"] for row in item.rows}
-    found = index.span(shown.get(item.part, ()))
-    if item_roles & _HOLD_DOWNS:
-        found = index.series("bracing")
-        if found and (marks := _hold_down_marks(model, item.part)):
-            found = f"{found}: {marks}"
-    elif item.family == ANCHOR and not found:
-        found = index.series("foundation.plan")
-    return found or ("Typical" if item_roles & _EVERYWHERE else "—")
+    views = {**_cast_on(model).get(item.part, {}), **shown.get(item.part, {})}
+    marks: list[str] = []
+    for view, holds in _holds(model).items():
+        if mine := [mark for part, mark in holds if part == item.part]:
+            views[view] = None
+            marks += mine
+    found = view_index(model).span(views)
+    if found and marks:
+        return f"{found}: {mark_list(marks)}"
+    return found or ("Typical" if {row["role"] for row in item.rows} & _EVERYWHERE else "—")
 
 
-def _hold_down_marks(model: ResolvedModel, part: str) -> str:
-    """``HD1, HD2``: which hold-downs of the braced wall plans are this part."""
-    parts = {strap.tag: strap.part for strap in model.embedded_straps}
-    return mark_list(mark for tag, mark in hold_down_marks(model).items()
-                     if (parts.get(tag) or getattr(model.plan.by_tag(tag), "size", None)) == part)
+def _cast_on(model: ResolvedModel) -> dict[str, dict[str, None]]:
+    """``part -> the foundation views`` that set it before a pour, a bolt's hold-down with it."""
+    out: dict[str, dict[str, None]] = {}
+    for solid in model.solids:
+        if solid.category == "connector_embedded" and solid.product:
+            view = view_at(model, Polygon(solid.outline).centroid.y)
+            out.setdefault(solid.product, {})[view] = None
+    for hold in cast_holds(model):
+        for part in filter(None, (hold.anchor, hold.carries)):
+            out.setdefault(part, {})[view_at(model, hold.at[1])] = None
+    return out
+
+
+def _holds(model: ResolvedModel) -> dict[str, list[tuple[str, str]]]:
+    """``braced wall view -> (part, HD mark)`` of its hold-downs and the bolts under them."""
+    return {f"bracing.{primary.tag}": [
+        (part, hold.mark)
+        for hold in hold_downs(model, primary.tag, sheet_lines(model, primary.tag))
+        for part in (hold.part, hold.anchor) if part] for primary, _here in model.plan.levels()}
 
 
 def _open_items(items: Sequence[HardwareItem]) -> list[OpenItem]:

@@ -20,7 +20,7 @@ from typehaus.checks.structural.sill_bearing import sill_anchor_notes
 from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine, drawn_lines
 from typehaus.emit.draw.braced_wall_open_items import braced_wall_open_items
 from typehaus.emit.draw.braced_wall_portals import FIGURE, PORTAL, portal_table
-from typehaus.emit.draw.foundation_holds import cast_holds
+from typehaus.emit.draw.foundation_holds import hold_sheets
 from typehaus.emit.draw.hardware_marks import hardware_items, part_marks
 from typehaus.emit.draw.issue_status import LATERAL
 from typehaus.emit.draw.open_items import open_items_table
@@ -314,8 +314,7 @@ def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> Schedul
             else f"Not counted in this bracing: {hold.uncounted}"))
     notes = []
     if any(hold.at is not None and hold.line is not None for hold in holds):
-        cast_on = (view_index(model).series("foundation.plan")
-                   if {hold.tag for hold in holds} & {h.tag for h in cast_holds(model)} else "")
+        cast_on = hold_sheets(model, (hold.tag for hold in holds))
         notes.append("A line ends at the outside corner of the sheathing."
                      + (f" To set one in the forms, use {cast_on}: it measures from concrete."
                         if cast_on else ""))
