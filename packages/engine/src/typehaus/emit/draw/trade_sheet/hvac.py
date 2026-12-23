@@ -172,7 +172,8 @@ def _letter_ducts(plan: Plan, labels: Labels, shown: list[Shown], laid: duct_dra
         half = min(part.duct.width_m / M_PER_IN / 2.0 / c.per, 0.2)
         spots = [at for at in laid.spots(tag, runs, c.per) if c.holds(at)]
         if not spots:       # wholly under another
-            middle = LineString([to_in(p) for p in part.runs[runs[0]]]).interpolate(0.5, True)
+            middle = LineString([to_in(p) for p in part.runs[runs[0]]]).interpolate(
+                0.5, normalized=True)
             spots, half = [at for at in ((middle.x, middle.y),) if c.holds(at)], 0.01
         if not spots:
             continue
