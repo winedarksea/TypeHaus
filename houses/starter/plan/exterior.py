@@ -31,11 +31,24 @@ STOOP_TIER = Assembly(
               function=LayerFunction.STRUCTURE,
               concrete=SALTED_EXTERIOR_MIX),
     ),
-    source="Starter door stoop: one 7 1/2in riser per cast tier, F3/S0/W1/C2 plain concrete on a compacted washed-rock base (not modelled)")
+    source="Starter door stoop: one 7 1/2in riser per cast tier, F3/S0/W1/C2 plain concrete, cast on the tier or slab under it")
 
-# The walk pad each flight's foot lands on: 4" on 4" of stone, at grade.
+# The bottom tier, on the walk pad's own 4" of washed rock; the tiers above stand on it.
+STOOP_TIER_BASE = Assembly(
+    tag="STOOP_TIER_7_5_STONE4",
+    layers=(
+        Layer(name="concrete", material_ref="concrete", thickness=inch(7.5),
+              function=LayerFunction.STRUCTURE,
+              concrete=SALTED_EXTERIOR_MIX),
+        Layer(name="capillary-break", material_ref="capillary-break-stone", thickness=inch(4.0),
+              function=LayerFunction.SHEATHING),
+    ),
+    source="Starter door stoop, bottom tier: 7 1/2in F3 plain concrete on 4in compacted washed rock, the walk pad's own bed")
+
+# The walk and the drive: 4" on 4" of stone, at grade. Paving, not foundation.
 WALK_PAD = Assembly(
     tag="WALK_PAD_4",
+    role="flatwork",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
               function=LayerFunction.STRUCTURE,
@@ -45,7 +58,7 @@ WALK_PAD = Assembly(
     ),
     source="Starter stoop foot pad: 4in F3 plain concrete on 4in washed rock, the walk's first bay")
 
-ASSEMBLIES = [STOOP_TIER, WALK_PAD]
+ASSEMBLIES = [STOOP_TIER, STOOP_TIER_BASE, WALK_PAD]
 
 # Both exterior doors are DT-EXT-SWING36 (manifest merges this onto the library type). The
 # sill is a schematic envelope of an adjustable in-swing composite sill on a sloped pan,
@@ -67,7 +80,7 @@ EXT_SWING_DOORWAY = DoorwayTreatment(
 # D-101 (centre x=18'-0"): landing 5'-0" wide x 4'-0" deep off the siding face, two 11"
 # treads south. Tier 3 is the landing, tier 1 the bottom step.
 SLABS = [
-    Slab(uid="G50NBBTCVA", tag="SL-STOOP-S-1", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
+    Slab(uid="G50NBBTCVA", tag="SL-STOOP-S-1", kind="pour", assembly="STOOP_TIER_7_5_STONE4", thickness=inch(7.5),
          outline=(pt(inch(186), inch(-71.75)), pt(inch(246), inch(-71.75)),
                   pt(inch(246), inch(-1.75)), pt(inch(186), inch(-1.75))),
          top_elevation=inch(-19.5)),

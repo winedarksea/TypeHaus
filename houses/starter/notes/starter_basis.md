@@ -44,6 +44,16 @@ The west gable mirrors about its centre: WIN-102/202 and WIN-103/205 stack at 6'
 line's south-corner origin (`_S`) and W-104/W-204 from N-4/N-204: both pairs land on stud lines.
 WIN-110 (WT-2748-T, WIN-105's size and 32" sill) is 23" off the door's RO, so it is tempered (R308.4.2);
 its lower foot of glass stands behind the washer and dryer, whose receptacles sit at 18" under the sill.
+
+> ⚠ **Open: escape windows against the chosen maker.** The R310 passes above rest on a generic
+> casement. The house's window is Andersen 100 Series, whose guide (9045491, p.21 table and p.88
+> formulas) gives net clear openings of **21 11/16" x 41 13/16" (6.30 sf) for WT-3048, which passes**;
+> **14.4" x 41.8" (4.2 sf) for WT-2748** (18.7" wide on the widest hinge, still under 20"); and
+> **17.4" x 29.8" (3.6 sf) for WT-3036**. R310.2.1 wants 20" x 24" and 5.7 sf, 5.0 at grade.
+> So the flex room (WIN-103, WIN-104), the primary (WIN-206, WIN-207) and the basement
+> (WIN-B-EGRESS) need a larger casement or another maker; both child rooms pass on WIN-202/205.
+> Only WT-3048's figures are authored until the owner picks.
+
 **The north elevation** shares one glass centre per storey. Main: 64", set by
 the 36" counter and 4" splash under WIN-108 (sill 40"), so WIN-104 sits at 40" too (R310: <= 44").
 Upper: 60", WIN-204 at 36" and WIN-210 at 42". WIN-204 stacks on WIN-104 at x = 8'-8" (decision
@@ -171,6 +181,16 @@ outside the envelope: cold walls and roof, no insulation, no lining.
   ends also bend the strip lengthwise: 270-360 psi of tension in 14" of plain concrete, 150-170
   in 18" (2" off the depth for the soil face). **Nothing grades that bending**, and the footing
   carries no bars; it was so before this change too.
+- **Two mixes, on purpose** (Minn. R. 1309.0402, Table R402.2, severe weathering). Footings take
+  the table's 5,000 psi (footnotes g, h). The basement walls (FW1) take its row for walls exposed to the
+  weather, 3,000 psi with 5-7% air (footnote d). The garage's frost walls stand in road salt, so they
+  share the garage slab's 5,000 psi salted-exterior mix.
+- **Basement wall steel** (MN IRC R404.1.3.2). Verticals #6 @ 43" from Table R404.1.2(8), with no
+  more than 1 1/4" of cover to the inside face (R404.1.3.3.7.2), so 1 1/4" is what is drawn; it clears the
+  3/4" least for a face not exposed to weather (R404.1.3.3.7.4). Horizontals from Table R404.1.2(1) for a wall 8'
+  or less: one #4 within 12" of the top and one near mid-height. Laps follow Table R608.5.4(1)
+  (R404.1.3.3.7.5); its lengths were not read here, so the lap stays open on the foundation sheet.
+- **Slabs** carry no steel: 4" on 4" of stone, plain by choice.
 - **Frost:** every base is at least 42" under the lowest adjacent grade.
 - **Sub-slab:** SLAB_4_XPS2_POLY10_STONE4. It is 2" XPS Type IV (25 psi, R-10) under the
   10 mil retarder, on 4" of #57 stone. Code does not require it at 81" below grade: it is an
@@ -454,19 +474,19 @@ circuits: two 20 A small-appliance (kitchen + dining, fridge on SA-1 by 210.52(B
 | CKT-WH | Rheem PROPH65, 4,500 W elements, max 21 A | 30 A 2P, 10 AWG Cu, 10 AWG EGC | 422.13: 21 x 1.25 = 26.3 A |
 | CKT-EV | garage 6-20R, a 16 A cord-and-plug charger, 3,840 VA | 20 A 2P GFCI, 12 AWG Cu | 625.40, 625.41: 16 x 1.25 = 20 A; 625.54 |
 | CKT-HP | GLZS5BA2410A, MCA 13.8 A, MOCP 20 A | 20 A 2P | 440.4(B) |
-| CKT-FURNACE | furnace blower (gas heat) | 15 A | 422.12 |
-| CKT-MECH | ERV | 20 A | — |
+| CKT-FURNACE | GM9S960403AN, MCA 10.3 A, max 15 A (SS-GM9S96 p.3): 1,236 VA | 15 A | 422.12 |
+| CKT-MECH | Broan B160E75RT, 2.4 A (spec sheet, Feb 2025): 288 VA | 20 A | — |
 
 **Service, optional method (220.82; 2026 NEC 120.82).**
 - 220.82(B): general 8,424 + small appliance 3,000 + laundry 1,500 + range 12,000 + dryer
-  5,000 + HPWH 4,500 + dishwasher 1,200 (assumed) + ERV 200 + radon fan 100 = 35,924 VA.
-  First 10,000 at 100% + 25,924 x 40% = 10,370 -> **20,370 VA**.
+  5,000 + HPWH 4,500 + dishwasher 1,200 (assumed) + ERV 288 + radon fan 100 = 36,012 VA.
+  First 10,000 at 100% + 26,012 x 40% = 10,405 -> **20,405 VA**.
 - 220.82(C): heat pump with gas (not electric) supplementary heat, 100%: 13.8 A x 240 V =
-  3,312 VA + blower ~912 VA (7.6 A assumed) = **4,224 VA**; larger than the A/C alone.
+  3,312 VA + furnace 10.3 A MCA x 120 V = 1,236 VA -> **4,548 VA**; larger than the A/C alone.
 - EV at 100% of nameplate (2026 NEC 120.57): **3,840 VA**.
-- Total 28,434 VA / 240 V = **118 A <= 200 A**. The engine's `electrical.service_load` reads
-  69 A: it sees only the loads the circuits and equipment state (no range, dryer or
-  dishwasher nameplates), so the hand figure governs.
+- Total 28,793 VA / 240 V = **120 A <= 200 A**. The engine's `electrical.service_load` reads
+  85 A: it sees only the loads the circuits and equipment state (no range or
+  dishwasher nameplate, none being chosen), so the hand figure governs.
 
 **Lighting** (`plan/lighting_types.py`; `advisory.room_illuminance`, lumen method, CU 0.60 x
 LLF 0.80 = 0.48). Targets: kitchen and study 300 lx (engine default); the basement 200 lx, the
@@ -563,8 +583,8 @@ it; the trusses and the attic are unaffected.
   -4.5" = **6.8" below the crest**. 5'-0" wide x 4'-0" deep (>= 36" x door width).
 - **Steps (D-101).** -27" (foot pad on grade) to -4.5" = 22.5" = **3 risers x 7.5"** (<= 7.75"),
   2 treads x 11" (>= 10"), 5'-0" wide. Fewer than 4 risers: no handrail (R311.7.8); top
-  22.5" over grade < 30": no guard (R312.1.1). Three cast tiers (F3 plain concrete) on a
-  compacted base, not frost-founded (catlin's north-entry call); 5' x 3' foot pad.
+  22.5" over grade < 30": no guard (R312.1.1). Three cast tiers (F3 plain concrete) on
+  4" of compacted washed rock, the walk pad's own bed (this house's pick), not frost-founded (catlin's north-entry call); 5' x 3' foot pad.
   D-101: x 15'-6"..20'-6", out to y -9'-0". D-108 (garage): no landing. It
   swings in, over the entry, so IRC R311.7.6 (stairs in an enclosed garage) and MN R311.3.2
   (stair < 30" high) both except it. 3 risers x 7.27" off the slab to the sill crest (+2 1/4"),
