@@ -50,8 +50,8 @@ views = ["elevation.north", {id = "elevation.south", scale = "1/4"}]
 ```
 
 To keep a view on a sheet of its own, list it alone. The energy certificate is posted at the
-electrical panel: it prints as a boxed block to cut out, and this row prints it by itself (add
-`--split` for a file of just that sheet).
+electrical panel: it prints as a boxed block to cut out. This row takes it, with the ventilation
+tables, off the energy sheet (add `--split` for a file of just that sheet).
 
 ```toml
 [[print.sheets]]
