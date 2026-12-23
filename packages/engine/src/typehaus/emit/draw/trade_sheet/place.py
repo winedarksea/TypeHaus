@@ -11,6 +11,7 @@ from shapely.geometry import LineString, Point, box
 
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas, Style
 from typehaus.emit.draw.lineweights import REFERENCE
+from typehaus.emit.draw.print_report import Finding
 
 _LOG = logging.getLogger(__name__)
 
@@ -74,7 +75,10 @@ class Labels:
         if best is None:
             return False
         if best[0] >= HARD:
-            _LOG.warning("no clear paper for %s", " ".join(lines))
+            x, y = best[1]
+            c.issues.append(Finding(_LOG, "overlap", " ".join(lines), "no clear paper",
+                                    "no clear paper for %s", (" ".join(lines),),
+                                    (x - w / 2, y - h / 2, x + w / 2, y + h / 2)))
         _cost, at, lead = best
         if lead is not None:
             c.line(list(lead.coords), LEADER, REFERENCE, soft=2.0)

@@ -64,10 +64,9 @@ def write_structural_sheets(model, preferences, profile, house_dir: Path, report
     from matplotlib.backends.backend_pdf import PdfPages
 
     from typehaus.emit.draw.paper import ARCH_D
-    from typehaus.emit.draw.pdf_writer import _close
     from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
-    from typehaus.emit.draw.sheet_writer import compose_sheet, set_paper
-    from typehaus.emit.draw.sheets import build_sheet_index
+    from typehaus.emit.draw.sheet_writer import set_paper
+    from typehaus.emit.draw.sheets import build_sheet_index, draw_sheet
     from typehaus.emit.draw.title_block import (
         NOT_FOR_CONSTRUCTION,
         seal_block_for,
@@ -84,12 +83,7 @@ def write_structural_sheets(model, preferences, profile, house_dir: Path, report
           set_review_stamp(review_stamp_for(preferences)),
           PdfPages(path, metadata=_PDF_META) as pdf):
         for sheet in sheets:
-            if sheet.page is not None:
-                sheet.page(pdf, model, sheet.number, sheet.title)
-            elif sheet.scene is not None:
-                fig = compose_sheet(sheet.scene(model), sheet, model, size=sheet.size)
-                pdf.savefig(fig)
-                _close(fig)
+            draw_sheet(pdf, sheet, model)
     return [sheet.number for sheet in sheets]
 
 
@@ -159,6 +153,8 @@ def write_key_plan(model, records: Sequence, path: Path) -> list[str]:
     from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib.figure import Figure
 
+    from typehaus.emit.draw.save_sheet import save_sheet
+
     levels = _levels(model)
     placed = _placed(model, list(records))
     kinds = sorted({record.kind for record in records})
@@ -180,12 +176,12 @@ def write_key_plan(model, records: Sequence, path: Path) -> list[str]:
             fig = Figure(figsize=_PAGE_IN)
             _draw_level(fig, model, level, by_level[level], colour, levels,
                         f"{ids[-1]}  Key plan — level {level}")
-            pdf.savefig(fig)
+            save_sheet(pdf, fig, ids[-1])
         if unlocated or not ids:
             ids.append(f"K-{len(ids) + 1}")
             fig = Figure(figsize=_PAGE_IN)
             _draw_unlocated(fig, unlocated, f"{ids[-1]}  Items with no plan position")
-            pdf.savefig(fig)
+            save_sheet(pdf, fig, ids[-1])
     return ids
 
 

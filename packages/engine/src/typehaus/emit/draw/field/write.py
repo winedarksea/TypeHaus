@@ -20,6 +20,7 @@ from typehaus.emit.draw.field.strip import STRIP_IN
 from typehaus.emit.draw.issue_status import COVER
 from typehaus.emit.draw.paper import ARCH_D, LEDGER
 from typehaus.emit.draw.pdf_navigation import SheetLink, add_navigation, collect_links
+from typehaus.emit.draw.print_report import on_sheet
 from typehaus.emit.draw.sheet_frame import set_paper
 from typehaus.emit.draw.sheet_geometry import (
     ReviewStamp,
@@ -82,13 +83,13 @@ def plan_set(sheets: Sequence[SheetSpec], model: ResolvedModel,
             cover = (len(planned), spec, also)
             planned.append(None)
             continue
-        with _as_parent(_index_of(spec), stamp):
+        with on_sheet(spec.number), _as_parent(_index_of(spec), stamp):
             content = _redrawn(sheet_content(spec, model), _index_of(spec), stamp)
             if first == _LEGEND:
                 from typehaus.emit.draw.schedules.legend import symbols_legend_tables
 
                 content = Content(blocks=tuple(symbols_legend_tables(model)))
-        with set_title_strip(STRIP_IN), set_review_stamp(None):
+        with on_sheet(spec.number), set_title_strip(STRIP_IN), set_review_stamp(None):
             sheet = plan_sheet(spec.number, spec.title, content, also)
             if first == _LEGEND:
                 with _as_parent(_index_of(spec), None):

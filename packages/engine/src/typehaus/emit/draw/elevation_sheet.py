@@ -26,6 +26,7 @@ from typehaus.emit.draw.elevation_inset import (
 )
 from typehaus.emit.draw.elevation_tags import height_rows
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.print_report import built_scene
 from typehaus.emit.draw.scene import Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedule_plan_sheet import lay_out
@@ -58,7 +59,7 @@ class ElevationSet:
     def scene(self, model: ResolvedModel, facing: str, scale: float) -> Scene:
         drawn = self.drawn(model)[facing]
         assert self._keys is not None
-        scene = annotate_elevation(model, drawn, scale, self._keys)
+        scene = built_scene(annotate_elevation, model, drawn, scale, self._keys)
         if not (insets := self._insets.get(facing)):
             return scene
         return scene.model_copy(update={"nodes": (*scene.nodes, *place_insets(

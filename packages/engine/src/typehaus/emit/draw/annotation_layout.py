@@ -88,6 +88,8 @@ class LayoutDiagnostic:
     key: str
     reason: str
     conflicts: tuple[str, ...] = ()
+    text: str = ""
+    box: Bounds | None = None
 
 
 @dataclass(frozen=True)
@@ -213,7 +215,8 @@ def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[Annotatio
                     candidates.extend((Candidate((left_anchor, y), "right", leader=True),
                                        Candidate((right_anchor, y), "left", leader=True)))
         if not candidates:
-            diagnostics.append(LayoutDiagnostic(request.key, "no candidates"))
+            diagnostics.append(LayoutDiagnostic(request.key, "no candidates",
+                                                text=request.text))
             candidates.append(Candidate(request.target or viewport_shape.centroid.coords[0]))
         ranked = []
         for index, candidate in enumerate(candidates):
@@ -274,7 +277,8 @@ def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[Annotatio
             if score[2]:
                 conflict_names.append("hard obstacle")
             diagnostics.append(LayoutDiagnostic(request.key, ", ".join(reasons),
-                                                tuple(conflict_names)))
+                                                tuple(conflict_names), request.text,
+                                                placement.box))
 
     original_order = {request.key: index for index, request in enumerate(requests)}
     placed.sort(key=lambda item: original_order[item.request.key])

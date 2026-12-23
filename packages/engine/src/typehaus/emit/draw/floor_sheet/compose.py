@@ -32,6 +32,7 @@ from typehaus.emit.draw.floor_sheet.tables import (
 from typehaus.emit.draw.floor_sheet.wall_types import wall_table
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, content_box, keep_out, viewport_box
@@ -83,8 +84,9 @@ def _least(model: ResolvedModel, level: ResolvedModel, storey: str, view: Storey
     if part is None:
         return None
     if part.size()[0] > vw or part.size()[1] > vh - CAPTION_IN:
-        _LOG.warning("%s runs off its sheet: at %s it needs %.1f x %.1f in, and there is "
-                     "%.1f x %.1f", view.id, rung[1], *part.size(), vw, vh - CAPTION_IN)
+        report(_LOG, "lost", "part of the plan", "runs off the sheet",
+               "%s runs off its sheet: at %s it needs %.1f x %.1f in, and there is "
+               "%.1f x %.1f", view.id, rung[1], *part.size(), vw, vh - CAPTION_IN)
     return _arranged(level, storey, rung, paper, part, storey_key(model, storey, view),
                      garage=view.name == "GARAGE")
 
@@ -181,8 +183,12 @@ def _tables(model, part: Part, paper, rect: Rect, key, avoid, garage: bool,
             if found:
                 left_off = sum(b not in blocks for b in openings)
                 if left_off:
-                    _LOG.warning("floor sheet: %d of %d opening tables left off", left_off,
-                                 len(openings))
+                    # The schedules carry them whole.
+                    report(_LOG, "moved", f"{left_off} of {len(openings)} opening tables",
+                           "no room; see the schedules",
+                           "floor sheet: %d of %d opening tables left off", left_off,
+                           len(openings))
                 return tuple(found)
-    _LOG.warning("floor sheet: no room for its tables or notes")
+    report(_LOG, "lost", "its tables and notes", "no room beside the plan",
+           "floor sheet: no room for its tables or notes")
     return ()

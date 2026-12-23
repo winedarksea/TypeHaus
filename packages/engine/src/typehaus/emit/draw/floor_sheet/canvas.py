@@ -9,12 +9,13 @@ from __future__ import annotations
 import logging
 import math
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.strtree import STRtree
 
 from typehaus.emit.draw.lineweights import LIGHT
+from typehaus.emit.draw.print_report import DimensionKind, Finding, Kind, emit
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Text
 from typehaus.emit.draw.sheet_style import LABEL, MARK, ROOM_NAME, TextRole, text_width
 from typehaus.resolve.overlay import union_all
@@ -57,7 +58,7 @@ class Canvas:
         self._weights: list[float] = []
         self._tree: STRtree | None = None
         self.name = ""                  #: the drawing, for a warning
-        self.lost: list[str] = []       #: labels no paper was found for
+        self.issues: list[Finding] = []   #: reported if this canvas is the one drawn
 
     # ---------------------------------------------------------------- drawing
     def holds(self, at: Pt) -> bool:
@@ -157,6 +158,12 @@ class Canvas:
                 found = (at, total)
         return found
 
+    def lose(self, what: str, near: Box | None = None, *, kind: Kind = "lost",
+             detail: str = "no clear paper", dimension_kind: DimensionKind | None = None) -> None:
+        """No clear paper was found for ``what``, wanted at ``near``."""
+        self.issues.append(Finding(_LOG, kind, what, detail, box=near,
+                                   dimension_kind=dimension_kind))
+
     # ---------------------------------------------------------------- finishing
     def boxes(self) -> list[Box]:
         return [i.line.bounds for i in self.ink] + [m.bounds for m in self._masks]
@@ -170,8 +177,10 @@ class Canvas:
 
     def finished(self) -> list[IRNode]:
         """Fills, then linework cut round every label, then lettering."""
-        for text in dict.fromkeys(self.lost):
-            _LOG.warning("%s: no clear paper for %r", self.name or "plan", text)
+        for found in dict.fromkeys(self.issues):
+            emit(found if found.message else replace(
+                found, message="%s: no clear paper for %r",
+                args=(self.name or "plan", found.what)))
         out = list(self.nodes)
         tree = STRtree(self._masks) if self._masks else None
         for ink in self.ink:

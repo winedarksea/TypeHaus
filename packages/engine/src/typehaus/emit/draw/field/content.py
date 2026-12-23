@@ -19,6 +19,7 @@ from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.keyed_notes import one_numbering
 from typehaus.emit.draw.paper import ARCH_SCALES, NTS_LABEL
 from typehaus.emit.draw.plan_enlarged_sheet import tables_apart
+from typehaus.emit.draw.print_report import built_scene, emit, on_view
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.schedule_plan_sheet import SchedulePlan, shared_blocks
 from typehaus.emit.draw.section_keys import one_lettering
@@ -85,7 +86,7 @@ def _alone(spec: SheetSpec, view: SheetView, model: ResolvedModel) -> Content:
     its key, what that sheet drew past the plan."""
     assert view.scene is not None
     paper = current_paper()
-    own = without_titles(view.scene(model), view.scene_titles)
+    own = without_titles(built_scene(view.scene, model), view.scene_titles)
     frame = own.frame or frame_for_scene(own, paper)
     if frame is None:
         return Content()
@@ -98,6 +99,7 @@ def _alone(spec: SheetSpec, view: SheetView, model: ResolvedModel) -> Content:
         drawing = _drawing(_measured(replace(view, scale=frame.scale_label), model, paper,
                                      spec.number))
         keys = _keys(own, drawing)
+        _rest_of(own, drawing.scene, view.id)
     if isinstance(view.scene, SchedulePlan):
         blocks = view.scene.blocks(model)
         if view.scene.after is not None:
@@ -108,6 +110,15 @@ def _alone(spec: SheetSpec, view: SheetView, model: ResolvedModel) -> Content:
     keyed = [str(n).strip() for n in drawing.scene.notes if _is_keyed(n)]
     return Content((drawing,), keys, _distinct(blocks), tuple(keyed), after,
                    smaller=partial(_smaller, (view,), model, spec.number))
+
+
+def _rest_of(own, drawn, view_id: str) -> None:
+    """The issues of the sheet's own scene past the plan's: its tables', which are these too."""
+    said = {(found.kind, found.what) for found in drawn.print_issues}
+    with on_view(view_id):
+        for found in own.print_issues:
+            if (found.kind, found.what) not in said:
+                emit(found)
 
 
 def _details(spec: SheetSpec, model: ResolvedModel) -> Content:

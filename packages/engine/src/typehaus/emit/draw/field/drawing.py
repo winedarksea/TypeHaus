@@ -154,7 +154,9 @@ class Drawing:
                 node = _unlettered(node)
             if node is not None:
                 nodes.append(node)
-        return self.scene.model_copy(update={"nodes": tuple(nodes), "notes": ()})
+        # Its issues are the whole drawing's, recorded once (``pages.draw_page``).
+        return self.scene.model_copy(update={"nodes": tuple(nodes), "notes": (),
+                                             "print_issues": (), "annotation_diagnostics": ()})
 
     def marks(self, window: Rect | None = None) -> set[str]:
         """The keyed notes bubbled in ``window``."""

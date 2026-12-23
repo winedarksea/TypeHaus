@@ -17,7 +17,9 @@ from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.callouts import link_callouts
 from typehaus.emit.draw.keyed_notes import one_numbering
 from typehaus.emit.draw.paper import NTS_LABEL
-from typehaus.emit.draw.pdf_writer import _apply_text_scale, _close, _render_nodes
+from typehaus.emit.draw.pdf_writer import _apply_text_scale, _render_nodes
+from typehaus.emit.draw.print_report import built_scene, on_view, report, report_scene
+from typehaus.emit.draw.save_sheet import save_sheet
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.scene_bounds import _scene_bounds
 from typehaus.emit.draw.schedule_block import ScheduleBlock
@@ -49,6 +51,8 @@ from typehaus.emit.draw.view_tables import flow, place, shared_blocks
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.sheet_spec import SheetView
+
+_LOG = logging.getLogger(__name__)
 
 AS_NOTED = "AS NOTED"
 _LABEL_ROOM_IN = 3.0     #: paper the labels may use past the drawing, given back if unused
@@ -115,7 +119,8 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
         # Beside tables a drawing hangs from its caption's left edge.
         inset = 0.0 if pieces else (rect[2] - rect[0] - w) / 2.0
         window = (rect[0] + inset, rect[3] - h, w, h)
-        draw_cell(fig, item.scene, item.frame, window, size, number)
+        with on_view(item.view.id):
+            draw_cell(fig, item.scene, item.frame, window, size, number)
         draw_caption(fig, item.caption, rect[0],
                      rect[1] + (deepest if pieces else item.caption.size(rect[2] - rect[0])[1]),
                      rect[2] - rect[0], size, number)
@@ -131,8 +136,7 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
     if continues:
         draw_plan_continues(fig, size, continues)
     _draw_chrome(fig, model, number, title, sheet_scale(item.caption for item in placed), size)
-    pdf.savefig(fig)
-    _close(fig)
+    save_sheet(pdf, fig, number)
 
 
 def _area(size: Size, notes: bool, lane: bool) -> Rect:
@@ -248,7 +252,7 @@ def _measured(view: SheetView, model, size: Size, number: str) -> PlacedView:
                                "give it a scale")
     assert view.scene is not None
     with set_view_scale(label):
-        built = view.scene(model)
+        built = built_scene(view.scene, model)
         scene = without_titles(built, view.scene_titles)
         frame = scene.frame if len(scene.nodes) == len(built.nodes) else None
         if frame is None:
@@ -270,7 +274,7 @@ def _measured(view: SheetView, model, size: Size, number: str) -> PlacedView:
 
 def _own_scale(view: SheetView, model, size: Size) -> str:
     assert view.scene is not None
-    scene = view.scene(model)
+    scene = built_scene(view.scene, model)   # only measured: its issues go with it
     frame = scene.frame or frame_for_scene(scene, size)
     return frame.scale_label if frame is not None else NTS_LABEL
 
@@ -324,9 +328,11 @@ def draw_cell(fig, scene: Scene, frame: Frame | None, rect, size: Size,
     if frame is not None and stamp is not None:
         placed, clear = clear_of(scene, frame.model_copy(update={"viewport": tuple(rect)}), stamp)
         if not clear:
-            logging.getLogger(__name__).warning("view %s covers the review-stamp space",
-                                                scene.name)
+            report(_LOG, "note", "the drawing", "covers the review-stamp space",
+                   "view %s covers the review-stamp space", scene.name, crop=stamp)
         frame = placed
+    report_scene(_LOG, number, scene, frame and frame.model_copy(update={
+        "viewport": tuple(rect)}))
     scaled = _render_nodes(ax, scene)
     if frame is None:
         ax.set_aspect("equal")

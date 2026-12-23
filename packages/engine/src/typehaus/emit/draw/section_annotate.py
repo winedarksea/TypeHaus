@@ -17,6 +17,7 @@ from shapely.geometry.base import BaseGeometry
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.key_marks import lead_key, pitch_marks
 from typehaus.emit.draw.plan_labels import _ceiling_planes, feet_inches, room_name
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import ArchDimension, IRNode, Polyline, Pt, SceneBuilder, Text
 from typehaus.emit.draw.section_callouts import _detail_callouts, callout_anchors
 from typehaus.emit.draw.section_keys import Key
@@ -234,4 +235,6 @@ def _keys(b: SceneBuilder, paper: ClearPaper, keys: list[Key]) -> None:
     for key in keys:
         for target, prefer in key.targets:
             if not lead_key(b, paper, key.letter, target, prefer):
-                _LOG.warning("no clear paper for assembly key %s", key.letter)
+                report(_LOG, "lost", f"assembly key {key.letter}", "no clear paper",
+                       "no clear paper for assembly key %s", key.letter,
+                       box=(*target, *target))

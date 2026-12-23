@@ -8,6 +8,7 @@ import math
 from shapely.geometry import Point
 
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Polyline
 from typehaus.emit.draw.section_place import ClearPaper, leader
 from typehaus.quantities import M_PER_IN
@@ -49,7 +50,8 @@ def _detail_callouts(model: ResolvedModel, paper: ClearPaper, plane: CutPlane, s
             anchor, radius + paper.inches(0.05), paper.inches(reach * _REACH_IN),
             prefer=(side, 0.0), near=ring_r + radius + paper.inches(0.12))) is not None), None)
         if at is None:
-            _LOG.warning("no clear paper for the %s callout", ref)
+            report(_LOG, "lost", f"detail callout {ref}", "no clear paper",
+                   "no clear paper for the %s callout", ref, box=(*anchor, *anchor))
             continue
         paper.take(Point(at).buffer(radius))
         line = leader(anchor, at, radius)

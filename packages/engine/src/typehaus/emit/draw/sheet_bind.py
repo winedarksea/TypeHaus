@@ -9,6 +9,7 @@ from functools import partial
 from typing import Any
 
 from typehaus.emit.draw.detail_sheet import write_detail_sheet
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.schedule_block import ScheduleBlock
 from typehaus.emit.draw.schedule_plan_sheet import (
     SchedulePlan,
@@ -67,8 +68,10 @@ def _tables(spec: SheetSpec, model: ResolvedModel) -> list[ScheduleBlock]:
 
 def _runs_on(spec: SheetSpec, count: int) -> None:
     if count > 1:
-        _LOG.warning("%s %s: its views take %d sheets; it runs on to %s", spec.number, spec.title,
-                     count, continuation_number(spec.number, count - 1))
+        last = continuation_number(spec.number, count - 1)
+        report(_LOG, "note", spec.title, f"runs on to {last}",
+               "%s %s: its views take %d sheets; it runs on to %s", spec.number, spec.title,
+               count, last, sheet=spec.number)
 
 
 def _write_tables(pdf, model: ResolvedModel, number: str, name: str, *,

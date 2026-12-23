@@ -26,6 +26,7 @@ from typehaus.emit.draw.floor_sheet.part import (
 from typehaus.emit.draw.floor_sheet.refs import emit_match_line
 from typehaus.emit.draw.floor_sheet.walls import cut_walls
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
@@ -337,7 +338,8 @@ def _tables(name: str, drawn: Drawn, paper, rect, keyed, avoid) -> tuple:
     pages = paginate(notes, paper, (Area(x0, y0, x0 + wide, y1 - keyed[1] - 0.15, avoid),),
                      level=False)
     if len(pages) > 1:
-        _LOG.warning("%s: no room for its notes", name)
+        report(_LOG, "lost", ", ".join(("its notes", *(t.title for t in drawn.tables))),
+               "no room beside the plan", "%s: no room for its notes", name)
         return ()
     foot = min((p.bottom for p in pages[0]), default=y1)
     beside = Area(x0 + wide + _GAP_IN, y0, x1, y1, avoid)
@@ -347,12 +349,16 @@ def _tables(name: str, drawn: Drawn, paper, rect, keyed, avoid) -> tuple:
         tables = paginate(drawn.tables[:count], paper, (beside,), level=False)
         if len(tables) == 1 and tables[0]:
             if count < len(drawn.tables):
-                _LOG.warning("%s: no room for %s", name,
-                             ", ".join(t.title for t in drawn.tables[count:]))
+                _no_room(name, drawn.tables[count:])
             return (*pages[0], *tables[0])
     if drawn.tables:
-        _LOG.warning("%s: no room for %s", name, ", ".join(t.title for t in drawn.tables))
+        _no_room(name, drawn.tables)
     return tuple(pages[0])
+
+
+def _no_room(name: str, tables: list[ScheduleBlock]) -> None:
+    titles = ", ".join(table.title for table in tables)
+    report(_LOG, "lost", titles, "no room beside the plan", "%s: no room for %s", name, titles)
 
 
 def swatch(layer: str, weight: float, linetype: str = "CONTINUOUS", *, half_in: float = 0.22,

@@ -247,7 +247,7 @@ def _numbers(c: Canvas, items: list[Item]) -> None:
                 if found is not None and found[1] < HARD:
                     break
             if found is None:
-                c.lost.append(f"item {item.number}")
+                c.lose(f"item {item.number}", shape.bounds)
                 continue
             ring = Point(found[0]).buffer(_RING_IN * c.per, quad_segs=8)
             lead = LineString([(at.x, at.y), found[0]]).difference(ring)

@@ -57,7 +57,10 @@ def resolve_ladders(scene: Scene, viewport: Viewport, scale: float) -> Scene:
         for request, y, half_height in zip(column, positions, half_heights, strict=True):
             replacements[id(request.seed)] = request.seed.model_copy(update={"at": (x, y)})
             if y + half_height > y1 - margin or max_width > x1 - x0 - 2 * margin:
-                diagnostics.append(LayoutDiagnostic(request.key, "ladder exceeds viewport"))
+                diagnostics.append(LayoutDiagnostic(
+                    request.key, "ladder exceeds viewport", text=request.seed.text,
+                    box=(x - max_width if right_aligned else x, y - half_height,
+                         x if right_aligned else x + max_width, y + half_height)))
     return scene.model_copy(update={
         "nodes": tuple(replacements.get(id(node), node) for node in scene.nodes),
         "annotation_diagnostics": tuple(diagnostics),

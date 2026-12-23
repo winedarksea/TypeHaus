@@ -110,8 +110,9 @@ def size_inside(c: Canvas, across: bool, span: tuple[float, float],
         side = max(side[0], near), min(side[1], far)
     if side[1] <= side[0]:
         return   # the other sheet draws it
+    where = (lo, side[0], hi, side[1]) if across else (side[0], lo, side[1], hi)
     if side[1] - side[0] < 2.2 * inset or hi - lo < 0.3 * c.per:
-        c.lost.append(text)
+        c.lose(text, where, dimension_kind="other")
         return
     best = None
     steps = 24
@@ -131,7 +132,7 @@ def size_inside(c: Canvas, across: bool, span: tuple[float, float],
     if best is not None and best[0] < HARD:
         string(c, across, best[1], span, anywhere=True)
     else:
-        c.lost.append(text)
+        c.lose(text, where, dimension_kind="other")
 
 
 def floor_level(model: ResolvedModel, tag: str) -> str:
@@ -202,7 +203,7 @@ def leader(c: Canvas, at: tuple[float, float], lines) -> bool:
              if abs(i) * 0.12 * p > w / 2 + 0.06 * p or abs(j) * 0.12 * p > h / 2 + 0.06 * p]
     found = c.best((w, h), [s for s in spots if c.holds(s[0])])
     if found is None or found[1] >= HARD:
-        c.lost.append(" ".join(text for text, _style in lines))
+        c.lose(" ".join(text for text, _style in lines), (*at, *at))
         return False
     x, y = found[0]
     body = box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)

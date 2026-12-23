@@ -104,7 +104,7 @@ def emit_open_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
             if found is not None and found[1] < HARD:
                 _stack(c, found[0], [("OPEN TO", NOTE), ("BELOW", NOTE)])
             else:
-                c.lost.append("OPEN TO BELOW")
+                c.lose("OPEN TO BELOW", shape.bounds)
 
 
 def emit_ladders(c: Canvas, model: ResolvedModel, storey: str) -> None:
@@ -140,7 +140,7 @@ def _beside(c: Canvas, shape: Polygon, lines: tuple[str, ...]) -> None:
              ((mx, y0 - gap - size[1] / 2), 0.2), ((mx, y1 + gap + size[1] / 2), 0.3)]
     found = c.best(size, spots)
     if found is None or found[1] >= HARD:
-        c.lost.append(" ".join(lines))
+        c.lose(" ".join(lines), shape.bounds)
     else:
         _stack(c, found[0], [(t, NOTE) for t in lines])
 

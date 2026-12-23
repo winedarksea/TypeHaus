@@ -47,6 +47,7 @@ from typehaus.emit.draw.pdf_writer import (
     _draw_underlays,
     _render_nodes,
 )
+from typehaus.emit.draw.print_report import report, report_scene
 from typehaus.emit.draw.review_layers import UNDERLAY
 from typehaus.emit.draw.scene import Scene, Text
 from typehaus.emit.draw.sheet_frame import (  # noqa: F401 — re-exported, see __all__
@@ -172,12 +173,6 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
 
         scene = resolve_scene_annotations(scene, frame)
-        if scene.annotation_diagnostics:
-            for diagnostic in scene.annotation_diagnostics:
-                _LOG.warning(
-                    "%s annotation %s: %s (%s)", spec.number, diagnostic.key,
-                    diagnostic.reason, ", ".join(diagnostic.conflicts),
-                )
     # A detail card's title/legend are PAPER nodes (card inches); this sheet has its own.
     scene = scene.model_copy(update={"nodes": tuple(
         n for n in scene.nodes if getattr(n, "space", "model") == "model")})
@@ -199,9 +194,11 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         if place is None and stamp is not None:
             frame, clear = clear_of(scene, frame, stamp)
             if not clear:
-                _LOG.warning("%s: no position at %s keeps the drawing out of the review-stamp "
-                             "space", getattr(spec, "number", ""), frame.scale_label)
+                report(_LOG, "note", "the drawing", "covers the review-stamp space",
+                       "%s: no position at %s keeps the drawing out of the review-stamp space",
+                       getattr(spec, "number", ""), frame.scale_label, crop=stamp)
         scene = scene.model_copy(update={"frame": frame})
+    report_scene(_LOG, getattr(spec, "number", ""), scene, frame)
     scaled_text = _render_nodes(ax, scene, tagger)
     scale_label = NTS_LABEL
     if frame is None:  # nothing measurable on the sheet — nothing to scale

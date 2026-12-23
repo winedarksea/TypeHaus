@@ -14,6 +14,7 @@ from typehaus.emit.draw.floor_sheet.dims import SIDES, Frame
 from typehaus.emit.draw.floor_sheet.walls import floor_z
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE
 from typehaus.emit.draw.plan_enlarged import enlarged_groups
+from typehaus.emit.draw.print_report import Finding
 from typehaus.emit.draw.section import center_section_view, section_plane
 from typehaus.emit.draw.sheet_frame import current_paper
 from typehaus.emit.draw.view_index import ViewRef, view_index
@@ -47,7 +48,9 @@ def emit_references(c: Canvas, model: ResolvedModel, storey: str, frame: Frame,
                  for s in (lo + (hi - lo) * t,)]
         found = c.best((size, size), spots)
         if found is None or found[1] >= HARD:
-            _LOG.warning("no clear paper for the %s elevation mark on %s", _FACING[side], storey)
+            c.issues.append(Finding(_LOG, "lost", f"{_FACING[side]} elevation mark",
+                                    "no clear paper", "no clear paper for the %s elevation "
+                                    "mark on %s", (_FACING[side], storey)))
         else:
             look = (0.0, -sign) if along == 0 else (-sign, 0.0)
             _bubble(c, found[0], ref, look)
