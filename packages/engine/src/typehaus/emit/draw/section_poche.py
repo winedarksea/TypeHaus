@@ -15,7 +15,7 @@ from shapely.geometry import LineString, MultiPolygon, Polygon, box
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import linemerge
 
-from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, PROFILE
+from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.palette import detail_fill, library_hatch
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, Scene
@@ -34,8 +34,8 @@ from typehaus.resolve.slab_layers import CATEGORY as SUB_SLAB
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES, is_pour_category
 
 _RUNS = frozenset({"plumbing", "mechanical", "electrical"})
-#: Soil and stone the ground drawn here already stands for.
-_IN_THE_GROUND = ("backfill_", "drain_column")
+_IN_THE_GROUND = "backfill_"   #: soil the ground drawn here already stands for
+_DRAIN = "drain_column"        #: washed stone against a wall, laid over that ground
 _PATT = "A-WALL-PATT"
 
 _BATT = "#f4f1e6"
@@ -46,20 +46,19 @@ _STONE = "#e4e0d6"
 _SHEET = "#4a4a4a"       #: metal, membranes and claddings: a dark line, not a colour
 _EARTH = "#ece6da"
 _FOAM = "#dcebe4"
-_DUCT = "#e6e6e6"
 _FILLS = {"batt": _BATT, "lumber": _WOOD, "osb": _WOOD, "gypsum": _BOARD,
           "concrete": _CONCRETE, "masonry": "#d8cabb", "gravel": _STONE, "metal": _SHEET,
           "membrane": _SHEET, "siding": "#8a8a88", "airgap": "#ffffff", "glass": "#dfe9ee",
           "foam": _FOAM}
 #: Families that keep a printed pattern; every other one reads by tone alone.
-_PATTERNED = {"concrete": "concrete", "masonry": "concrete"}
+_PATTERNED = {"concrete": "concrete", "masonry": "masonry"}
+#: What a unit wall's material is called, where its catalog hatch is a pour's.
+_UNITS = ("block", "brick", "cmu", "masonry", "veneer")
 
 _FOAMS = ("foam", "xps", "eps", "polyiso")
 _ELEVATION_IN = 48.0     #: a member longer than this on the cut is seen along, not cut
 _SEAM_IN = 0.3           #: gaps the cut outline closes over
 _BATT_MIN_IN = 2.0
-_BIG_RUN_IN = 5.5        #: a duct or pipe under this is left to its own plans
-_ACROSS = 1.8            #: a run no wider than this times its depth is cut, not seen along
 _REACH_IN = 20.0         #: ground and site work drawn past the building
 _EARTH_UNDER_M = 8.0 * M_PER_IN
 _EARTH_UNDER_STONE_M = 2.0 * M_PER_IN
@@ -76,8 +75,9 @@ class Cut:
     earth: BaseGeometry = field(default_factory=Polygon)
     #: What is drawn behind it: lettering keeps off these lines where it can.
     beyond: BaseGeometry = field(default_factory=Polygon)
-    #: The big ducts and pipes left showing in a room; the rest are not a section's subject.
-    exposed: list[Polygon] = field(default_factory=list)
+    #: The big ducts and pipes left showing in a room, by name (``section_runs``).
+    exposed: list[tuple[str, Polygon]] = field(default_factory=list)
+    drains: list[Polygon] = field(default_factory=list)   #: the drain stone against its walls
 
     @property
     def bounds(self) -> tuple[float, float, float, float]:
@@ -101,6 +101,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     framed: dict[str, list[Polygon]] = {}
     pours: list[Polygon] = []
     batts: list[Polygon] = []
+    drains: list[Polygon] = []
     dropped: set[tuple[Pt, ...]] = set()
     along: set[tuple[Pt, ...]] = set()
     for node in layered(scene.nodes if crop is not None else _within(scene, span), model):
@@ -121,6 +122,10 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
             continue
         solid = solids.get(node.uid or "")
         row = SOLID_CATEGORIES.get(solid.category) if solid is not None else None
+        if solid is not None and solid.category == _DRAIN:
+            drains += [ring] if (ring := _polygon(node.points)) is not None else []
+            dropped.add(node.points)
+            continue
         if solid is not None and (solid.category.startswith(_IN_THE_GROUND)
                                   or (row is not None and row.trade in _RUNS and crop is None)):
             dropped.add(node.points)
@@ -155,6 +160,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     under, bedded = _under_slab(model, plane, crop or _window(span), cut.solid)
     earth, ground = _ground(model, plane, cut, crop, pours, span, bedded)
     cut.ground, cut.earth = ground, earth
+    cut.drains = _parts(intersection(union_all(drains), earth)) if drains else []
     edges = crop if beyond else None
     lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT, edges),
              *_outlines(concrete, "A-WALL", CUT_HEAVY, edges)]
@@ -163,35 +169,10 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
         seen = seen_beyond(model, plane, cut, crop or _drawn_window(cut), bodies)
         behind, cut.beyond = seen.nodes, seen.lines
     if runs:
-        kept += _exposed(cut, runs, _scaled(closed_off(model, plane, cut, crop)))
+        from typehaus.emit.draw.section_runs import exposed
+
+        kept += exposed(cut, model, runs, _scaled(closed_off(model, plane, cut, crop)))
     return [*_fill(earth, _EARTH), *under, *behind, *kept, *lines], cut
-
-
-def _exposed(cut: Cut, runs: Iterable[Polyline], closed: BaseGeometry) -> list[IRNode]:
-    """The runs too big to overlook that hang in the open, noted on ``cut`` for a label. One
-    cut across is toned inside a firm line; one seen along is a light outline."""
-    rings: list[Polygon] = []
-    layer = "A-WALL"
-    for node in runs:
-        ring = _polygon(node.points)
-        if ring is None or min(ring.bounds[2] - ring.bounds[0],
-                               ring.bounds[3] - ring.bounds[1]) < _BIG_RUN_IN \
-                or intersection(ring, closed).area > 0.3 * ring.area:
-            continue
-        layer = node.layer
-        rings.append(ring.buffer(_SEAM_IN, join_style="mitre"))
-    out: list[IRNode] = []
-    for ring in _parts(union_all(rings)) if rings else ():   # fittings and lengths, one duct
-        shape = ring.buffer(-_SEAM_IN, join_style="mitre")
-        u0, z0, u1, z1 = shape.bounds
-        across = u1 - u0 < _ACROSS * (z1 - z0)
-        cut.exposed.append(shape)
-        points = tuple(shape.exterior.coords)[:-1]
-        if across:
-            out.append(Hatch(boundary=points, pattern="SOLID", layer=_PATT, fill=_DUCT))
-        out.append(Polyline(points=points, layer=layer, closed=True,
-                            lineweight=PROFILE if across else LIGHT))
-    return out
 
 
 def _drawn_window(cut: Cut) -> tuple[Pt, Pt]:
@@ -251,6 +232,8 @@ def family_drawn(node: Hatch, library) -> str | None:
     family = library_hatch(library, node.material, None) if node.material else node.pattern
     if family not in _FILLS and node.pattern in _FILLS:
         family = node.pattern
+    if "crushed" in (node.material or ""):
+        family = "gravel"   # a stone footing is not a pour, whatever its catalog hatch
     if family == "membrane" and _thickness(node.boundary) > 0.4:
         family = "airgap"   # no sheet is this thick: it is the space the sheet faces
     return "foam" if any(word in (node.material or "") for word in _FOAMS) else family
@@ -259,11 +242,12 @@ def family_drawn(node: Hatch, library) -> str | None:
 def _material(node: Hatch, library) -> list[IRNode]:
     """One cut material: a light tone, a pattern for the pours, a zigzag for a batt."""
     family, ref = family_drawn(node, library), node.material or ""
-    own = family == "concrete" and "concrete" not in ref   # stone or brick, not a pour
+    own = family == "concrete" and "concrete" not in ref   # brick or block, not a pour
     fill = ((None if own else _FILLS.get(family or ""))
             or _lighter(node.fill or detail_fill(node.material, None)))
     out: list[IRNode] = [node.model_copy(update={
-        "fill": fill, "pattern": _PATTERNED.get(family or "", "SOLID")})]
+        "fill": fill, "pattern": "masonry" if own and any(word in ref for word in _UNITS)
+        else _PATTERNED.get(family or "", "SOLID")})]
     if family == "batt" and len(node.boundary) == 4:
         out += _zigzag(node.boundary)
     return out

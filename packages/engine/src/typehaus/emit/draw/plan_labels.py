@@ -41,6 +41,7 @@ from typehaus.emit.draw.typography import (
     LINE_SPACING,
     ROOM_NAME_PT,
     TAG_PT,
+    clear_height,
     feet_inches_8th,
     model_in_per_pt,
 )
@@ -212,7 +213,7 @@ def _ceiling_planes(model: ResolvedModel, room: ResolvedRoom,
     out = []
     for key, members in groups:
         area = sum(Polygon(m.outline).area for m in members) * SF_PER_M2
-        caption = "CLG FOLLOWS ROOF" if key is None else f"CLG {feet_inches(key)}"
+        caption = "CLG FOLLOWS ROOF" if key is None else f"CLG {clear_height(key)}"
         out.append((caption, area, members))
     out.sort(key=lambda item: -item[1])
     return out

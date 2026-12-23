@@ -20,6 +20,7 @@ from typehaus.emit.draw.detail_components.stack_dimensions import (
 from typehaus.emit.draw.dimension_rows import dimension_offsets
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import IRNode, Scene
+from typehaus.emit.draw.typography import clear_height, level_difference
 from typehaus.model.views import Slice, SliceDimension
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -107,7 +108,26 @@ def _authored(model, view, scene, spec: SliceDimension):
         p0, p1 = (a[0], at), (b[0], at)
     if abs(p1[0] - p0[0]) + abs(p1[1] - p0[1]) < 1e-6:
         return None
-    text = spec.text
+    text = spec.text or ("{}" if vertical else None)
     if text is not None and "{}" in text:  # "{} band": the measured 1/16" string, labelled
-        text = text.replace("{}", dim_text(abs(p1[0] - p0[0]) + abs(p1[1] - p0[1])))
+        text = text.replace("{}", _height(model, spec, p0[1], p1[1]) if vertical else
+                            dim_text(abs(p1[0] - p0[0])))
     return dim(p0, p1, 0.0, text)
+
+
+def _height(model: ResolvedModel, spec: SliceDimension, z0: float, z1: float) -> str:
+    """A height as the rest of the set prints it: between two levels their printed difference,
+    up to a ceiling or a beam a clear height, else the measured 1/16"."""
+    ends = [str(ref).rpartition(":") for ref in (spec.start, spec.end)]
+    held = {item.tag for item in (*model.walls, *model.roofs)}
+    over = {c.tag for c in model.ceilings} | {s.tag for s in model.solids if s.category == "beam"}
+
+    def level(tag: str) -> bool:
+        return tag.partition(":")[0] == "storey" or tag in held
+
+    if all(level(tag) for tag, _, _face in ends):
+        return level_difference(*sorted((z0, z1)))
+    head, _, under = ends[1]
+    if under == "bottom" and head in over:
+        return clear_height(z1 - z0)
+    return dim_text(abs(z1 - z0))

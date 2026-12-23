@@ -11,6 +11,7 @@ from typehaus.emit.draw.door_symbols import (
     door_symbol_geometry,
     window_tick_offsets,
 )
+from typehaus.emit.draw.lineweights import LIGHT, printed_pt
 from typehaus.emit.draw.palette import detail_fill
 from typehaus.emit.draw.pen_styles import (
     _HATCH_MPL,
@@ -135,7 +136,8 @@ def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) 
             # visibly points at something instead of ending in a dot lost in the linework.
             ax.annotate("", xy=(node.to[0], node.to[1]),
                         xytext=(node.at[0], node.at[1]),
-                        arrowprops=dict(arrowstyle="-|>", color="#333", lw=0.8,
+                        arrowprops=dict(arrowstyle="-|>", color="#333",
+                                        lw=printed_pt(LIGHT),
                                         mutation_scale=7, shrinkA=0.0, shrinkB=0.0))
             scaled_text.append((
                 ax.text(node.at[0], node.at[1], us_spelling(node.text),

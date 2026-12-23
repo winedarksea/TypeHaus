@@ -44,13 +44,13 @@ _CLEAR_SIZE, _PRODUCT = "Emergency escape and rescue openings", "window.product"
 _WORDS = {WindowOperation.FIXED: "Fixed", WindowOperation.CASEMENT: "Casement",
           WindowOperation.DOUBLE_HUNG: "Double hung", WindowOperation.SLIDER: "Sliding",
           WindowOperation.AWNING: "Awning", WindowOperation.TILT_TURN: "Tilt and turn"}
-_DUCTS = {"outdoor_air": "Outdoor air duct", "supply": "Supply air duct",
-          "return": "Return air duct", "exhaust": "Exhaust duct", "dryer": "Dryer vent",
-          "transfer": "Air transfer grille"}
-_PIPES = {"water_cold": "Cold water pipe", "water_hot": "Hot water pipe", "gas": "Gas pipe",
-          "refrigerant": "Refrigerant lines", "drain": "Drain pipe", "vent": "Plumbing vent",
-          "radon": "Radon vent", "sump_discharge": "Sump discharge pipe",
-          "flue": "Appliance vent", "combustion_air": "Combustion air pipe"}
+DUCT_WORDS = {"outdoor_air": "Outdoor air duct", "supply": "Supply air duct",
+              "return": "Return air duct", "exhaust": "Exhaust duct", "dryer": "Dryer vent",
+              "transfer": "Air transfer grille"}
+PIPE_WORDS = {"water_cold": "Cold water pipe", "water_hot": "Hot water pipe", "gas": "Gas pipe",
+              "refrigerant": "Refrigerant lines", "drain": "Drain pipe", "vent": "Plumbing vent",
+              "radon": "Radon vent", "sump_discharge": "Sump discharge pipe",
+              "flue": "Appliance vent", "combustion_air": "Combustion air pipe"}
 
 
 def window_tables(model, ordered, windows, marks) -> list[ScheduleBlock]:
@@ -292,11 +292,11 @@ def _purpose(model, opening) -> str:
         system = getattr(element, "system", None) or getattr(element, "kind", None)
         value = str(getattr(system, "value", system or ""))
         if kind == "PipeRun":
-            words = _PIPES.get(value, "Pipe")
+            words = PIPE_WORDS.get(value, "Pipe")
         elif kind == "Register":
             words = "Air transfer grille" if value == "transfer" else "Air grille"
         else:
-            words = _DUCTS.get(value, "Duct" if kind == "DuctRun" else "Service sleeve")
+            words = DUCT_WORDS.get(value, "Duct" if kind == "DuctRun" else "Service sleeve")
         said.append(words)
     if said:
         return ", ".join(dict.fromkeys(said))

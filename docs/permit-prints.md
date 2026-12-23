@@ -32,8 +32,12 @@
    and `section.stair.<stair>` down each main stair no full cut runs down. A stair's cut goes beside
    the stair schedule when it fits at 3/8" or larger, else on A-320. `section.walls.<wall>`
    (A-330) is a cut across the retaining and court walls no other section goes through
-   (`section_walls.py`). A stair cut's headroom, risers, landings
+   (`section_walls.py`), marked on the foundation plan too (`foundation_cuts.py`): its stone, beds
+   and fills are named by `section_stone.py`, its bars drawn by `section_bars.py`. Every section
+   gives a foundation wall and footing their foundation plan marks. A stair cut's headroom, risers, landings
    and rails, and a truss roof's heel and overhang, are lettered by `section_marks.py`.
+   Heights print one way (`typography.py`): levels through `level_difference`, to 1/8"; a ceiling,
+   beam or headroom height through `clear_height`, rounded down to 1/8"; stair rises to 1/16".
 3. **Links.** Every sheet number printed on a page is a link, found as the page is saved
    (`emit/draw/sheet_references.py`); `7/A-501` opens that drawing. A number the set does not have
    is listed when the print ends. Never add a link by hand.

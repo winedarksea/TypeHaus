@@ -138,11 +138,10 @@ def _heights(pieces, cut: Cut) -> list[tuple[float, float]]:
 
 
 def _exposed(cut) -> list[Callout]:
-    if not cut.exposed:
-        return []
-    ring = max(cut.exposed, key=lambda r: r.area)
-    return [Callout(text="Exposed ducts" if len(cut.exposed) > 1 else "Exposed duct",
-                    at=(ring.centroid.x, ring.centroid.y))]
+    from typehaus.emit.draw.section_runs import named_runs
+
+    return [Callout(text=name, at=(ring.centroid.x, ring.centroid.y))
+            for name, ring in named_runs(cut)]
 
 
 def _ladder_fits(crop, frame: Frame, notes: bool) -> bool:

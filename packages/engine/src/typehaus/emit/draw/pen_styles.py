@@ -57,6 +57,7 @@ _LAYER_STYLE = {
     "S-FNDN": ("#1a1a1a", 1.2),
     "S-FNDN-FTNG": ("#444444", 0.5),
     "S-FNDN-ANCH": ("#111111", 0.5),
+    "S-FNDN-RBAR": ("#111111", 0.7),   # bars a retaining wall section draws
     "S-FNDN-BEYD": ("#808080", 0.5),   # work past a match line
     "S-FNDN-MTCH": ("#1a1a1a", 1.6),
     "A-SLAB": ("#777777", 0.5),
@@ -150,8 +151,8 @@ _HATCH_MPL = {
     "rigid": "xx", "gypsum": None, "membrane": None, "metal": None, "none": None,
     "gravel": "oo", "soil": "..", "foam": "**", "glass": None,
     # ``Material.hatch`` families a house material can arrive with: siding is its fill
-    # alone, masonry the concrete stipple.
-    "siding": None, "masonry": "..",
+    # alone, masonry the slanted lines of a unit wall.
+    "siding": None, "masonry": "//",
     # The ventilated mat under the standing seam — an open mesh, hatched as a crosshatch
     # so it reads as the mostly-air layer it is rather than as another membrane.
     "airgap": "xxxx",

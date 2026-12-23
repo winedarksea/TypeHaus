@@ -7,6 +7,7 @@ is an open item, and the slabs say it in their own schedule.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Collection
 from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.draw.foundation_marks import (
@@ -42,8 +43,10 @@ FIBER_ONLY = "None; fiber only"
 _CURB_ASPECT = 3.0
 
 
-def reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
-    """The steel in the foundation pours, one row per set of bars, keyed by the plan's marks."""
+def reinforcement_schedule(model: ResolvedModel,
+                           shown: Collection[str] | None = None) -> ScheduleTable:
+    """The steel in the foundation pours, one row per set of bars, keyed by the plan's marks;
+    ``shown`` keeps only these marks, for a section beside its own bars."""
     mark_of = foundation_marks(model).concrete
     everywhere = Counter(mark_of.values())
     grouped: dict[tuple[str, str, str], Counter] = defaultdict(Counter)
@@ -64,7 +67,10 @@ def reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
                  else "None")
         grouped[steel, "—", "—"][mark_of[tag]] += 1
     rows = []
-    for (bars, cover, lap), members in grouped.items():
+    for (bars, cover, lap), every in grouped.items():
+        members = Counter({m: n for m, n in every.items() if shown is None or m in shown})
+        if not members:
+            continue
         part = sorted((m for m, n in members.items() if n < everywhere[m]), key=mark_order)
         text = mark_list(members) + "".join(
             f" ({members[m]} of {everywhere[m]} {m})" for m in part)

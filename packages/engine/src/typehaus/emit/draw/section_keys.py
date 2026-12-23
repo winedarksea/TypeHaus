@@ -46,6 +46,10 @@ _ORDER = (ROOF, "EW", "IW", "CW", FLOOR, "S")
 _MIN_SHOWN_IN2 = 60.0    #: a sliver of an assembly at a crop's edge takes no key
 
 
+#: ``(point on it, which way clear paper lies, its mark on the foundation plan)``.
+Target = tuple[Pt, Pt, str]
+
+
 @dataclass(frozen=True)
 class Key:
     """One assembly: its mark, its words, its R-values and where the cut shows it."""
@@ -55,7 +59,7 @@ class Key:
     build_up: str
     provided: str
     required: str
-    targets: tuple[tuple[Pt, Pt], ...]   #: ``(point on it, which way clear paper lies)``
+    targets: tuple[Target, ...]
 
 
 @dataclass(frozen=True)
@@ -64,7 +68,7 @@ class _Found:
     ref: str
     name: str
     build_up: str
-    targets: tuple[tuple[Pt, Pt], ...]
+    targets: tuple[Target, ...]
 
 
 def section_keys(model: ResolvedModel, cut: Cut, cropped: bool) -> list[Key]:
@@ -133,7 +137,7 @@ def _roofs(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
     for ref, shapes in by.items():
         yield _Found(marks[ref], ref, _roof_name(model, ref, alone=len(marks) == 1),
                      _build_up(model, ref, "rafters"),
-                     ((_on(max(shapes, key=lambda s: s.area), 0.72, 0.5), (0.5, 0.86)),))
+                     ((_on(max(shapes, key=lambda s: s.area), 0.72, 0.5), (0.5, 0.86), ""),))
 
 
 def _roof_name(model: ResolvedModel, ref: str, alone: bool) -> str:
@@ -151,6 +155,7 @@ def _walls(model: ResolvedModel, cut: Cut, graded: dict, cropped: bool) -> Itera
     from typehaus.emit.draw.section_walls import free_walls
 
     types, free = typed_walls(model), {w.tag for w in free_walls(model)}
+    pours = foundation_marks(model).wall
     u_lo, _z, u_hi, _z1 = cut.bounds
     by: dict[tuple[str, str], list[tuple[BaseGeometry, object]]] = {}
     for wall in model.walls:
@@ -168,16 +173,17 @@ def _walls(model: ResolvedModel, cut: Cut, graded: dict, cropped: bool) -> Itera
         wall = members[0][1]
         if len(layers) < _MIN_LAYERS and not wall.is_foundation:
             continue
-        ends = [_side(members, min)[0], _side(members, max)[0]]
-        if ends[1].centroid.x - ends[0].centroid.x < 12.0:
-            ends.pop()   # one wall line
         below = wall.is_foundation
+        by_pour: dict[str, list] = {}   # each foundation plan's mark for it is said once a side
+        for member in members:
+            by_pour.setdefault(pours.get(member[1].tag, "") if below else "", []).append(member)
         targets = []
-        for shape in ends:
+        for pour, shape in ((pour, shape) for pour, alike in by_pour.items()
+                            for shape in _ends(alike)):
             middle = shape.centroid.x
             outward = -1.0 if middle - u_lo < u_hi - middle else 1.0
             targets.append((_on(shape, 0.5, 0.42 if below else 0.6),
-                            (-outward if below else outward, 0.0)))
+                            (-outward if below else outward, 0.0), pour))
         name = _wall_name(model, ref)
         what = ("retaining wall" if wall.tag in free else "foundation wall" if below else
                 "exterior wall" if ref in graded or mark.startswith("EW") else "wall")
@@ -209,11 +215,18 @@ def _wall_name(model: ResolvedModel, ref: str) -> str:
     core = next((la for la in _layers(model, ref)
                  if la.function is LayerFunction.STRUCTURE), None)
     name = (_assembly_words(model, ref) or "wall").partition(" with ")[0]
-    if core is not None and core.framing is None and "concrete" not in name and "ICF" not in name:
+    if core is not None and core.framing is None and not any(
+            word in name for word in ("concrete", "ICF", "block", "masonry")):
         studs = _studs(model, core)
         name = (studs.removesuffix(" studs") if studs
                 else _words(model, core.material_ref)) + " wall"
     return sentence(name)
+
+
+def _ends(members: list) -> list[BaseGeometry]:
+    """The wall nearest each side of the drawing; one for a single wall line."""
+    left, right = _side(members, min)[0], _side(members, max)[0]
+    return [left] if right.centroid.x - left.centroid.x < 12.0 else [left, right]
 
 
 def _side(members: list, pick) -> tuple:
@@ -249,7 +262,7 @@ def _floors(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
     for text, shapes in by.items():
         shape = max(shapes, key=lambda s: s.bounds[2] - s.bounds[0])
         yield _Found(marks[text], f"floor/{text}", "Floor", text,
-                     ((_on(shape, 0.3, 0.5), (0.0, -1.0)),))
+                     ((_on(shape, 0.3, 0.5), (0.0, -1.0), ""),))
 
 
 def _slabs(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
@@ -266,7 +279,7 @@ def _slabs(model: ResolvedModel, cut: Cut) -> Iterable[_Found]:
             by[solid.assembly] = (shape, solid.tag)
     for ref, (shape, tag) in by.items():
         yield _Found(marks[tag], tag, "Concrete slab", _build_up(model, ref, ""),
-                     ((_on(shape, 0.35, 0.5), (0.0, 1.0)),))
+                     ((_on(shape, 0.35, 0.5), (0.0, 1.0), ""),))
 
 
 def _in_dwelling(model: ResolvedModel, solid) -> bool:
@@ -296,8 +309,9 @@ def _on(shape: BaseGeometry, across: float, up: float) -> Pt:
 
 # --- the tables --------------------------------------------------------------------------
 def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
-                   footings: bool) -> list[ScheduleBlock]:
-    """What stands beside the drawing: assemblies, stud lengths, how to read the levels."""
+                   footings: bool, steel: ScheduleTable | None = None) -> list[ScheduleBlock]:
+    """What stands beside the drawing: assemblies, the ``steel`` it draws, stud lengths, how to
+    read the levels."""
     from typehaus.emit.draw.view_index import view_index
 
     blocks: list[ScheduleBlock] = []
@@ -306,6 +320,8 @@ def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
             ASSEMBLIES, ("Mark", "Assembly", "R-value", "Required"),
             tuple((k.mark, f"{k.name}: {k.build_up}", k.provided, k.required) for k in keys),
             notes=("Walls and roof are listed from the inside out, floors from the top down.",)))
+    if steel is not None and steel.rows:
+        blocks.append(steel)
     rows = stud_stacks(model) if stacks else []
     if rows:
         blocks.append(ScheduleTable(
@@ -325,7 +341,8 @@ def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
     blocks.append(NoteBlock("Levels", tuple(notes), numbered=False))
     if footings and (sheet := index.series("foundation.plan")):
         blocks.append(NoteBlock("Foundation", (
-            f"Footing reinforcement, bearing and drainage: see {sheet}.",), numbered=False))
+            f"FW, F and B are the marks of the foundation plan. Reinforcement, bearing and "
+            f"drainage: see {sheet}.",), numbered=False))
     return blocks
 
 

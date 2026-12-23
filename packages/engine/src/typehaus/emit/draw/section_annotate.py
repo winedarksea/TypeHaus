@@ -16,6 +16,7 @@ from shapely.geometry import LineString, Point, box
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
+from typehaus.emit.draw.foundation_marks import foundation_marks
 from typehaus.emit.draw.key_marks import lead_key, pitch_marks, slope_words
 from typehaus.emit.draw.plan_labels import _ceiling_planes, feet_inches, room_name
 from typehaus.emit.draw.print_report import report
@@ -25,11 +26,12 @@ from typehaus.emit.draw.section_breaks import crop_breaks
 from typehaus.emit.draw.section_callouts import _detail_callouts, callout_anchors
 from typehaus.emit.draw.section_ground import ground_nodes
 from typehaus.emit.draw.section_keys import Key
-from typehaus.emit.draw.section_levels import emit_ladder, rungs, rungs_met
+from typehaus.emit.draw.section_levels import emit_ladder, foundation_rungs, rungs, rungs_met
 from typehaus.emit.draw.section_marks import cut_marks, headroom_dimensions
-from typehaus.emit.draw.section_place import LEVEL_LINE, ClearPaper, broken_round
+from typehaus.emit.draw.section_place import LEVEL_LINE, TEXTURE, ClearPaper, broken_round
 from typehaus.emit.draw.section_poche import Cut
-from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, TAG_PT
+from typehaus.emit.draw.section_runs import named_runs
+from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, TAG_PT, clear_height
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel, ResolvedRoom
@@ -45,6 +47,7 @@ SECTION_RESERVATION_SCALE = 0.1875
 _BUBBLE_GUTTER_IN = 0.80  #: between the building and the ladder where no soil is drawn
 _ROOM_LEAST_IN = 30.0     #: a room narrower than this at the cut goes unnamed
 _ROOM_RISES_IN = (54.0, 60.0, 48.0, 66.0, 42.0, 72.0, 36.0, 30.0, 24.0, 78.0)
+_TICKS_IN = 5.0           #: how far the ground's ticks reach under it
 _LOG = logging.getLogger(__name__)
 
 
@@ -72,6 +75,8 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
                soil_right + room)
     ground_top = max((z for run in cut.ground for _u, z in run), default=z0)
     ladder = (rungs_met if met_only else rungs)(model, plane, cut, crop)
+    if crop is not None:   # an uncropped cut says it under each footing
+        ladder = sorted([*ladder, *foundation_rungs(model, cut)], key=lambda rung: rung.z_in)
     emit_ladder(b, paper, ladder, edge,
                 lambda z: (soil_right if soil and z <= ground_top + 1.0 else u1) + room)
     roofs = union_all([cut.by_uid[r.uid] for r in model.roofs if r.uid in cut.by_uid])
@@ -85,9 +90,9 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
         report(_LOG, "lost", text, "no clear paper", "no clear paper for %r", text)
     b.extend(_detail_callouts(model, paper, plane, scale, (u0 + u1) / 2.0, crop))
     if met_only:
-        from typehaus.emit.draw.section_walls import ground_names
+        from typehaus.emit.draw.section_stone import ground_names
 
-        ground_names(b, paper, model, cut)
+        ground_names(b, paper, model, plane, crop, cut)
     _keys(b, paper, keys)
     cut_marks(b, paper, model, plane, cut, crop)
     b.extend(list(dimensions))
@@ -115,7 +120,8 @@ def drawn_shapes(model: ResolvedModel, cut: Cut, nodes: Iterable[IRNode]) -> Ite
             u0, z0, u1, z1 = shape.bounds
             yield box(u0, z0 - 1.0, u1, z1)
     for node in nodes:   # runs, glazing and sheet metal: lines, not cut areas
-        if isinstance(node, Polyline) and len(node.points) > 1 and not _faint(node):
+        if isinstance(node, Polyline) and len(node.points) > 1 and not _faint(node) \
+                and node.tag != TEXTURE:
             yield LineString([*node.points, node.points[0]] if node.closed else node.points)
 
 
@@ -237,7 +243,7 @@ def _ceiling_caption(model: ResolvedModel, room: ResolvedRoom, plane: CutPlane) 
     if best[0] > 0.0:
         return best[1]
     clear = getattr(room, "clear_height_m", None)
-    return f"CLG {feet_inches(clear / M_PER_IN)}" if clear else ""
+    return f"CLG {clear_height(clear / M_PER_IN)}" if clear else ""
 
 
 # --- on and under the drawing -------------------------------------------------------------
@@ -247,13 +253,16 @@ def _grade_caption(b: SceneBuilder, paper: ClearPaper, cut: Cut, said: bool) -> 
     levels = {round(z) for run in cut.ground for _u, z in run}
     text = "GRADE" if said or len(levels) != 1 else f"GRADE {_signed(cut.ground[0][0][1])}"
     wide, up = paper.text_size(text, TAG_PT)[0], 0.9 * TAG_PT * paper.per_pt
+    air = 0.5 * TAG_PT * paper.per_pt   # off the wall the ground dies into
     for over in (False, True):
         for run in cut.ground:
-            top, low = max(z for _u, z in run) + up, min(z for _u, z in run) - 2.0 * up
+            top, low = max(z for _u, z in run) + up, min(z for _u, z in run) - _TICKS_IN - up
             for share in (0.0, 1.0, 0.5):
-                at = (run[0][0] + share * (run[-1][0] - run[0][0] - wide), low if over else top)
-                spot = paper.text_box(at, text, TAG_PT, "left", pad_pt=0.0)
-                if run[-1][0] - run[0][0] > (wide if over else 0.0) and paper.free(spot, over):
+                at = (run[0][0] + air + share * (run[-1][0] - run[0][0] - wide - 2.0 * air),
+                      low if over else top)
+                spot = paper.text_box(at, text, TAG_PT, "left", pad_pt=1.5)
+                room = run[-1][0] - run[0][0]
+                if room > (wide + 2.0 * air if over else 0.0) and paper.free(spot, over):
                     b.add(Text(anchor=at, content=text, height=TAG_PT * paper.per_pt,
                                height_pt=TAG_PT, layer="L-SITE-GRAD"))
                     paper.take(spot)
@@ -265,21 +274,19 @@ def _grade_caption(b: SceneBuilder, paper: ClearPaper, cut: Cut, said: bool) -> 
 
 
 def _exposed_runs(b: SceneBuilder, paper: ClearPaper, cut: Cut) -> None:
-    """One name for the big ducts and pipes the cut leaves showing in a room."""
-    if not cut.exposed:
-        return
-    longest = max(cut.exposed, key=lambda ring: ring.bounds[2] - ring.bounds[0])
-    at = (longest.centroid.x, longest.centroid.y)
-    text = "EXPOSED DUCTS" if len(cut.exposed) > 1 else "EXPOSED DUCT"
-    if not lead_key(b, paper, text, at, (0.0, -1.0), boxed=False):
-        report(_LOG, "lost", text.lower(), "no clear paper", "no clear paper to name the ducts",
-               box=(*at, *at))
+    """What each big duct or pipe the cut leaves showing in a room carries."""
+    for text, ring in named_runs(cut):
+        at = (ring.centroid.x, ring.centroid.y)
+        if not lead_key(b, paper, text, at, (0.0, -1.0), boxed=False):
+            report(_LOG, "lost", text.lower(), "no clear paper", "no clear paper to name the %s",
+                   text.lower(), box=(*at, *at))
 
 
 def _footings(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, cut: Cut) -> None:
     """Width x depth under each footing, and the elevation it bears at."""
     pt = TAG_PT
     seen: set[tuple[float, float]] = set()
+    marks = foundation_marks(model).concrete
     for solid in sorted(model.solids, key=lambda s: s.tag):
         shape = cut.by_uid.get(solid.uid) if solid.category == "footing" else None
         if shape is None:
@@ -294,8 +301,9 @@ def _footings(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, cut: Cut
             strip = LineString(solid.outline).minimum_rotated_rectangle
             sides = sorted(LineString(strip.exterior.coords[i:i + 2]).length for i in (0, 1))
             along = u1 - u0 > 1.2 * sides[0] / M_PER_IN   # its run, not its width
-            lines = (f"{dim_text(z1 - z0)} deep footing" if along else
-                     f"{feet_inches(u1 - u0)} x {dim_text(z1 - z0)} footing",
+            mark = marks.get(solid.tag, "")
+            lines = (f"{dim_text(z1 - z0)} deep footing {mark}" if along else
+                     f"{feet_inches(u1 - u0)} x {dim_text(z1 - z0)} footing {mark}",
                      f"bottom {_signed(z0)}")
             z = soil - 1.1 * pt * paper.per_pt
             pitch = 1.35 * pt * paper.per_pt
@@ -325,8 +333,9 @@ def _signed(z_in: float) -> str:
 def _keys(b: SceneBuilder, paper: ClearPaper, keys: list[Key]) -> None:
     """The boxed marks of the assembly table, each led to a dot in what it names."""
     for key in keys:
-        for target, prefer in key.targets:
-            if not lead_key(b, paper, key.mark, target, prefer):
+        for target, prefer, pour in key.targets:
+            if not lead_key(b, paper, f"{key.mark} / {pour}" if pour else key.mark, target,
+                            prefer):
                 report(_LOG, "lost", f"assembly key {key.mark}", "no clear paper",
                        "no clear paper for assembly key %s", key.mark,
                        box=(*target, *target))

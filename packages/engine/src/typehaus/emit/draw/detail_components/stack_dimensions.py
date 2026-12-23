@@ -14,6 +14,7 @@ from typehaus.emit.draw.detail_components.geometry import (
     outermost_with_function,
     wall_cut_bounds_m,
 )
+from typehaus.emit.draw.foundation_marks import foundation_marks
 from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.scene import ArchDimension, IRNode, NamedPoint, Text
 from typehaus.emit.draw.typography import DIM_STRING_PT, level_feet_inches, model_in_per_pt
@@ -80,7 +81,8 @@ def footing_strings(model, wall, crop, direction: str, station: float,
             chain_z = min(chain_z, low - row)
             overall_z = min(overall_z, chain_z - _ROW_IN * 12.0 / scale)
         # A building section's slab runs where the depth string would stand (``whole``).
-        size = f" x {dim_text(top - bottom)} footing" if whole else " ftg"
+        mark = foundation_marks(model).footing.get(footing.tag, "") if whole else ""
+        size = f" x {dim_text(top - bottom)} footing {mark}" if whole else " ftg"
         nodes = [dim((f_lo, overall_z), (f_hi, overall_z), 0.0, dim_text(f_hi - f_lo) + size)]
         if not whole:
             u = f_lo - 6.0

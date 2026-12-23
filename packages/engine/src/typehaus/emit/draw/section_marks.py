@@ -19,6 +19,7 @@ from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import ArchDimension, IRNode, NamedPoint, Polyline, Pt, SceneBuilder
 from typehaus.emit.draw.section_cuts import Lane, stair_lanes, uncut_stairs
+from typehaus.emit.draw.typography import clear_height
 from typehaus.quantities import M_PER_IN
 
 if TYPE_CHECKING:
@@ -53,7 +54,6 @@ def headroom_dimensions(model: ResolvedModel, plane: CutPlane, crop,
                         paper: ClearPaper) -> list[IRNode]:
     """The least headroom over each flight the cut runs down, where it is least; its figure
     slid along the string to where the fewest lines beyond cross it."""
-    from typehaus.emit.draw.schedules.guard_schedule import ft_text
     from typehaus.emit.draw.schedules.stairs import least_headroom
     from typehaus.resolve.overhead import OverheadIndex
 
@@ -71,7 +71,7 @@ def headroom_dimensions(model: ResolvedModel, plane: CutPlane, crop,
         ends = (NamedPoint(xy=(u, foot), name="nosing"), NamedPoint(xy=(u, head), name="overhead"))
         out.append(_clear(paper, ArchDimension(
             ends=ends, p0=(u, foot), p1=(u, head), offset=0.0,
-            text=f"{ft_text(found[0])} headroom")))
+            text=f"{clear_height(found[0] / M_PER_IN)} headroom")))
     return out
 
 
