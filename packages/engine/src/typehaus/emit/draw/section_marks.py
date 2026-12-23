@@ -179,7 +179,8 @@ def _rail_marks(model: ResolvedModel, lanes: Sequence[Lane], plane: CutPlane,
                 targets = _guard_top(model, rail, path, plane, climb)
             else:
                 continue
-            targets = [at for at in targets if _drawn(cut, at)]
+            targets = [at for at in targets
+                       if _drawn(cut, at, guard=rail.serves_stair is None)]
             height = in_text(_rail_faces(model, rail)[0])
             kind = {"handrail": "Handrail", "guard": "Guard"}.get(rail.role, "Guard and handrail")
             key = (stair.tag if rail.serves_stair else "", f"{kind} {height}")
@@ -188,11 +189,13 @@ def _rail_marks(model: ResolvedModel, lanes: Sequence[Lane], plane: CutPlane,
                 yield (key[1],), targets
 
 
-def _drawn(cut: Cut, at: Pt) -> bool:
-    """Whether the rail shows there: a nearer flight or floor may stand in front of it."""
+def _drawn(cut: Cut, at: Pt, guard: bool) -> bool:
+    """Whether the rail shows there: a nearer flight or floor may stand in front of it. Only a
+    guard is ever cut through."""
     spot = Point(at)
-    return cut.beyond.distance(spot) < _RAIL_IN or cut.solid.distance(spot) < _RAIL_IN \
-        and not cut.solid.contains(spot)
+    if cut.solid.distance(spot) < _RAIL_IN:
+        return guard and not cut.solid.contains(spot)
+    return cut.beyond.distance(spot) < _RAIL_IN
 
 
 def _seen(path: LineString, plane: CutPlane) -> Iterator[tuple[float, float]]:
