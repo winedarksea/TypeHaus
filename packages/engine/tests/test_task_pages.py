@@ -40,7 +40,7 @@ def test_every_opening_is_on_one_page_with_its_schedule_row(tmp_path):
         schedule = next(b for b in blocks if isinstance(b, ScheduleTable)
                         and "ROUGH OPENING" in b.columns)
         common = set(schedule.columns).intersection(*(t.columns for t in tables)) - {"QTY"}
-        assert {"MARK", "ROUGH OPENING", "RO SILL"} <= common
+        assert {"MARK", "ROUGH OPENING", "SILL ABOVE\u00a0SLAB"} <= common
         assert sum((_rows(t, common) for t in tables), Counter()) == _rows(schedule, common)
 
 

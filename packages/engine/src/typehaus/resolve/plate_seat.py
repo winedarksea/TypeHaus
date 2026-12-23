@@ -104,6 +104,21 @@ def deck_top_under(model: ResolvedModel, wall: ResolvedWall) -> float | None:
     return max(tops)
 
 
+def rough_floor(model: ResolvedModel, wall: ResolvedWall, storey: Any) -> tuple[float, bool]:
+    """``(elevation, whether it is a subfloor)`` a crew measures the wall's openings from: the
+    deck under its plate, else the storey's commonest (a dormer or a curb stands on none), else
+    the datum, a slab's top."""
+    decks = [top for _outline, top in _deck_tops(model.plan, storey)
+             if 0.0 < top - storey.elevation.meters <= _DECK_ABOVE_M]
+    top = deck_top_under(model, wall)
+    if top is None or abs(top - storey.elevation.meters) > _DECK_ABOVE_M:
+        top = max(sorted(set(decks)), key=decks.count) if decks else storey.elevation.meters
+    sheets = [(f.top_elevation or storey.elevation).meters + f.subfloor.thickness.meters
+              for f in model.plan.storey_elements(storey.tag)
+              if f.element_kind == "FloorSystem" and f.subfloor is not None]
+    return top, any(abs(top - sheet) < _DECK_BELOW_M for sheet in sheets)
+
+
 def _seats_on_deck(model: ResolvedModel, wall: ResolvedWall) -> bool:
     """Framed, storey-based walls only: an authored base (the attic's ``RAFTER_PLATE`` at
     240 3/4", a stud wall on a curb) already says what it stands on; a pour, ICF or masonry

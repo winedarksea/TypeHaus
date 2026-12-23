@@ -121,19 +121,23 @@ def _build_up_rows(model: ResolvedModel) -> tuple[tuple[str, str, str], ...]:
         walls_where,
     )
     from typehaus.emit.draw.schedules.energy import envelope_rows
+    from typehaus.emit.draw.schedules.opening_facts import code_facts
     from typehaus.emit.draw.section_keys import _build_up
 
-    rows = []
+    foam, rows = code_facts(model).exposed_foam, []
     for row in envelope_rows(model):
         if row.role in ("window", "door", "slab"):
             continue
         ref, roof = row.component, row.role == "roof"
         name = f"Roof, {assembly_name(model, ref)}" if roof else assembly_name(model, ref)
         mark = "" if roof else wall_marks(model, ref)
+        report = foam.get(ref)
         built = us_spelling(_build_up(model, ref, "rafters" if roof else "studs"))
         rows.append((f"{name}, {mark}" if mark else name,
                      (roofs_where if roof else walls_where)(model, ref),
-                     built[:1].upper() + built[1:]))
+                     built[:1].upper() + built[1:]
+                     + (f". The room-side foam needs no thermal barrier: {report} (IRC R316.6)"
+                        if report else "")))
     return tuple(rows)
 
 

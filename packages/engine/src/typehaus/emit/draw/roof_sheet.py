@@ -138,8 +138,8 @@ def _drawn(model: ResolvedModel, scale: float) -> tuple[Canvas, set[str]]:
     if model.solar_panels:
         solar(c, model)
         marks.add("solar")
-    vents = _vent_ends(model)
-    for at, _system, _top in vents:
+    vents = vent_ends(model)
+    for at, *_said in vents:
         c.keep_clear(at.buffer(0.09 * c.per), 1000.0)
     for x, y in spouts:
         w, h = (0.1 * c.per + s / 2.0 for s in c.size("DS", NOTE))
@@ -269,18 +269,19 @@ def _name(c: Canvas, model: ResolvedModel, roof: ResolvedRoof) -> None:
         leader(c, (at.x, at.y), lines)
 
 
-def _vent_ends(model: ResolvedModel) -> list[tuple[Point, str, float]]:
-    """Each plumbing and radon vent's open end, its system and the height of its top."""
-    systems = {f"{run.tag}-{system.value}-TERM": system.value
+def vent_ends(model: ResolvedModel) -> list[tuple[Point, str, float, str]]:
+    """Each plumbing and radon vent's open end: its system, the height of its top, its run."""
+    systems = {f"{run.tag}-{system.value}-TERM": (system.value, run.tag)
                for run in model.plan.elements_of_kind("VentRun") for system in run.systems}
-    return [(Polygon([to_in(p) for p in solid.outline]).centroid, systems[solid.tag], solid.z1_m)
+    return [(Polygon([to_in(p) for p in solid.outline]).centroid, systems[solid.tag][0],
+             solid.z1_m, systems[solid.tag][1])
             for solid in model.solids if solid.tag in systems and len(solid.outline) >= 3]
 
 
 def _vents(c: Canvas, vents, roofs) -> set[str]:
     """Through a roof, or up outside a wall."""
     drawn = set()
-    for at, system, top in vents:
+    for at, system, top, _run in vents:
         through = any(Polygon([to_in(p) for p in r.footprint]).contains(at) for r in roofs)
         ring = Point(at).buffer(0.065 * c.per, quad_segs=6)
         c.fill(ring, "#ffffff")

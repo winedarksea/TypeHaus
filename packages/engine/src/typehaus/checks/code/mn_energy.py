@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.analysis import assembly_r_value
+from typehaus.checks.code.mn_energy_walls import insulation_r, r_text, wood_wall_verdict
 from typehaus.checks.registry import CheckContext, Preferences, Tier, check
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.plan import PlanModel
@@ -50,7 +51,7 @@ class PrescriptiveRow:
     component: str  # tag (assembly, window type, or door type)
     role: str  # "roof" | "above-grade wall" | "foundation wall" | "slab" | "window" | "door"
     required: str  # "R-49" | "U-0.32"
-    provided: str  # "R-95.2" | "UNKNOWN (missing r_per_inch: ...)"
+    provided: str  # "R-95.2", of the insulation alone | "UNKNOWN (missing r_per_inch: ...)"
     verdict: str  # "pass" | "fail" | "unknown" | "n/a"
 
 
@@ -64,33 +65,12 @@ def _row_for_assembly(plan: PlanModel, tag: str, role: str, required_r: float) -
     result = assembly_r_value(assembly, plan.library)
     if result.value is None:
         return PrescriptiveRow(tag, role, f"R-{required_r:.0f}", result.fmt(), "unknown")
-    r = result.value.r_us
-    if r + 1e-6 < required_r and role == "roof":
-        # Table R402.1.1's ceiling R is NOMINAL insulation (cavity + continuous, the lining's
-        # board included); the parallel-path assembly R under-reads a framed bay against it.
-        nominal = _nominal_ceiling_r(assembly, plan)
-        if nominal is not None and nominal + 1e-6 >= required_r:
-            return PrescriptiveRow(tag, role, f"R-{required_r:.0f}",
-                                   f"R-{nominal:.1f} nominal (assembly R-{r:.1f})", "pass")
+    # Table R402.1.1 counts insulation alone: no framing, concrete or air film. The whole
+    # assembly's R is the block load's figure, and stands in where a layer cannot be read.
+    insulation = insulation_r(assembly, plan.library)
+    r = insulation if insulation is not None else result.value.r_us
     verdict = "pass" if r + 1e-6 >= required_r else "fail"
-    return PrescriptiveRow(tag, role, f"R-{required_r:.0f}", f"R-{r:.1f}", verdict)
-
-
-def _nominal_ceiling_r(assembly, plan: PlanModel) -> float | None:
-    from typehaus.checks.code.mn_energy_walls import nominal_r
-    from typehaus.model.enums import LayerFunction
-
-    core = nominal_r(assembly, plan.library)
-    if core is None:
-        return None
-    lining = 0.0
-    for layer in assembly.default_lining:
-        if layer.function is LayerFunction.INSULATION:
-            material = plan.library.material(layer.material_ref)
-            if material is None or material.r_per_inch is None:
-                return None
-            lining += material.r_per_inch * layer.thickness.inches
-    return core[0] + core[1] + lining
+    return PrescriptiveRow(tag, role, f"R-{required_r:.0f}", r_text(r), verdict)
 
 
 def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
@@ -111,10 +91,7 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
     for tag in sorted({w.assembly for w in model.walls
                        if not w.is_foundation and geometry.is_envelope_wall(w)}):
         # MN Table R402.1.1 is nominal "R-20 or 13+5", or R402.1.4's U-factor (mn_energy_walls).
-        from typehaus.checks.code.mn_energy_walls import REQUIRED, wood_wall_verdict
-
-        rows.append(PrescriptiveRow(tag, "above-grade wall", REQUIRED,
-                                    *wood_wall_verdict(plan, tag)))
+        rows.append(PrescriptiveRow(tag, "above-grade wall", *wood_wall_verdict(plan, tag)))
     for tag in sorted({w.assembly for w in model.walls
                        if w.is_foundation and geometry.is_envelope_wall(w)}):
         rows.append(_row_for_assembly(plan, tag, "foundation wall", envelope.basement_wall_r))

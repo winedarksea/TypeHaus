@@ -386,8 +386,10 @@ BASEMENT_EQUIPMENT = [
     # opposite the shower pan in the room's north-east corner and 2'-1" west of
     # WIN-B-SAUNA's west jamb. It moved onto the garden wall with the room on 2026-09-05.
     # EQ-B-HP2-GYM (System 2's basement head). On W-B-CS's gym face, the wall shared with
-    # RM-B-SAUNA (owner, 2026-11-14: no condensate pump), high and south: 4" off the south
-    # wall (y 10 1/2".."43 3/8"), south of D-B-SAUNA since the door moved north (2026-11-25);
+    # RM-B-SAUNA (owner, 2026-11-14: no condensate pump), high and south: 14" off the south
+    # wall (y 20 1/2"..53 3/8"), its north end 3 1/2" over D-B-SAUNA's opening. Moved 10" north
+    # (owner, 2026-12-23): D-B-SUNKEN's west leaf now opens to ~84 degrees, not 75, against it
+    # (that leaf takes a stop), and the lineset still orders the 25 ft kit;
     # top 92 13/16" over the 3/4" mats, 3 3/8" under the gypsum (Gree's top and side
     # clearances are not in the repo: FIELD HOLD). Backs west, throws east across the gym.
     # Plate on BK-B-CS-HP2-GYM; drain PR-B-COND-HP2-GYM; lineset PR-B-RFG-HP2-GYM. Rotation
@@ -400,7 +402,7 @@ BASEMENT_EQUIPMENT = [
               zone_rooms=("RM-B-GYM", "RM-B-PLAY-N", "RM-B-STAIR", "RM-B-WORKSHOP",
                           "RM-B-SAUNA", "RM-B-BATH", "RM-B-ESS"),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-B-CS", face="left", distance_from_start=inch(68.4375),
+                  wall_ref="W-B-CS", face="left", distance_from_start=inch(58.4375),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),
     # Existing US PC110E remains on the east liner. Resolved body (type dimensions govern):
     # x192.25..207.25, y12.5..28.5, 45" tall. Lower deck ends at x179.25: 13" gap.

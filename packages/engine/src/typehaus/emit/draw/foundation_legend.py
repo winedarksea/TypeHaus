@@ -91,7 +91,7 @@ def key_rows(prefixes: set[str], *, tile: str, sleeves: bool, straps: bool,
         rows.append(KeyRow("Sill anchor", lambda at, pt: [
             dot(_middle(at, pt), 1.3 * pt, "S-FNDN-ANCH")]))
     if straps:
-        rows.append(KeyRow("Cast-in hold-down strap, see braced wall plans", lambda at, pt: [
+        rows.append(KeyRow("Hold-down strap or bolt, HD in its schedule", lambda at, pt: [
             triangle(_middle(at, pt), 4.5 * pt, "S-FNDN-ANCH")]))
     if sleeves:
         rows.append(KeyRow("Cast-in sleeve, numbered in the sleeve schedule", lambda at, pt: [

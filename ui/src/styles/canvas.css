@@ -70,6 +70,29 @@
   align-items: center;
 }
 
+.banner-info {
+  background: var(--panel);
+  border-color: var(--panel-line);
+  color: var(--ink);
+}
+
+/* Where the engine runs: a plain label, not a warning. */
+.badge-local {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--panel-line);
+  border-radius: 6px;
+  color: var(--line);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Clickable to explain itself, but reads as unavailable-secondary. */
+.edit-toggle[aria-disabled="true"] {
+  color: var(--line);
+  font-weight: 400;
+}
+
 /* Loading3D: neutral, centred in its pane, out of the pointer's way. */
 .loading-3d {
   position: absolute;

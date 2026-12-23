@@ -68,18 +68,18 @@ CONDENSATE_NORTH = [
     # EQ-B-HP2-GYM (basement storey, filed here at the main datum so elevations are absolute;
     # rel = abs + 109 7/16"). GRAVITY (owner, 2026-11-14). The sauna's ceiling void is out of
     # reach: its floor (the foil, 87 5/16" rel) stands above any drain a head under the gym's
-    # 96 15/16" gypsum can have. So the hose leaves the head's north end at 83 1/4" rel and
-    # runs 38" north on the gym face over D-B-SAUNA (clipped 3/4" off the board, its underside
+    # 96 15/16" gypsum can have. So the hose leaves the head's north end at 83 1/8" rel and
+    # runs 28" north on the gym face over D-B-SAUNA (clipped 3/4" off the board, its underside
     # 1/2" over the RO head and the leaf), into W-B-CS's stud core in the bay past the door's
     # north king, north to W-B-SA-N's line and west into its core to tee onto PR-B-COND's drop
     # in the 198 3/4"-211 3/4" bay (2026-11-25); that drop's air gap over FX-B-SAUNA-FD is its
-    # receptor. 66" at 1/8"/ft (IMC 307.2.2's minimum; 0.3 until the door moved north, which
+    # receptor. 56" at 1/8"/ft (IMC 307.2.2's minimum; 0.3 until the door moved north, which
     # would put it in the opening).
     PipeRun(uid="1TFJSE4NC5", tag="PR-B-COND-HP2-GYM", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(220.5), inch(44)), pt(inch(220.5), inch(82)), pt(inch(216), inch(82)),
+            path=(pt(inch(220.5), inch(54)), pt(inch(220.5), inch(82)), pt(inch(216), inch(82)),
                   pt(inch(216), inch(97.5)), pt(inch(208), inch(97.5))),
             diameter=inch(0.75), material="pvc",
-            elevations=(inch(-26.1875), inch(-26.615), inch(-26.6656), inch(-26.84),
+            elevations=(inch(-26.3), inch(-26.615), inch(-26.6656), inch(-26.84),
                         inch(-26.93)),
             slope_in_per_ft=0.135),
 ]

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Model, Stair, Vec2 } from "../model/types";
 import { formatFtIn, parseFtIn } from "../model/geometry";
 import { useStore } from "../state/store";
+import { EDIT_NEEDS_LOCAL } from "../state/editMode";
 
 const MAX_RISER_M = 7.75 * 0.0254;
 const MIN_TREAD_M = 10 * 0.0254;
@@ -103,8 +104,8 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
     {layout.startsWith("u_") && <StairRule pass={solved.landingFits}
       label={`R311.7.6 · landing ≥ 36″ (${formatFtIn(solved.landing)} effective)`} />}
     <button className="btn" disabled={offline || !solved.ok} style={{ marginTop: 7 }}
-      title={offline ? "Editing needs haus serve" : solved.ok ? "Write the valid Stair inputs" : "Fix the red stair constraints first"}
-      onClick={() => void save()}>{offline ? "Server required" : "Apply valid stair"}</button>
+      title={offline ? EDIT_NEEDS_LOCAL : solved.ok ? "Write the valid Stair inputs" : "Fix the red stair constraints first"}
+      onClick={() => void save()}>{offline ? "Local install required" : "Apply valid stair"}</button>
     {!solved.ok && <div className="finding error" style={{ marginTop: 6 }}>
       The proposed flight does not fit its opening; no change has been written.
     </div>}

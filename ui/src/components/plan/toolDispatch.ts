@@ -10,6 +10,7 @@ import type { Stair, Vec2, Wall } from "../../model/types";
 import type { Node as GeoNode } from "../../model/geometry";
 import { nearestWallHit, orthoLock, snapWorld } from "../../model/geometry";
 import type { RoomMode, Selection, Tool } from "../../state/vocabulary";
+import { EDIT_NEEDS_LOCAL } from "../../state/editMode";
 import { pointInPolygon } from "./OpeningShapes";
 import {
   HIT_PX, WARNING_MARKER_HIT_PX,
@@ -69,7 +70,7 @@ export function dispatchTap(deps: TapDeps, world: Vec2, screen: Vec2): void {
   // Measure is read-only (nothing is journaled), so it survives offline and outside Edit
   // alongside select; every other tool authors and needs both.
   if (tool !== "select" && tool !== "measure") {
-    if (offline) { toast("Editing needs the server (offline)", "error"); return; }
+    if (offline) { toast(EDIT_NEEDS_LOCAL, "info"); return; }
     if (!canEdit) { toast("Turn on Edit to use this tool", "error"); return; }
   }
   switch (tool) {

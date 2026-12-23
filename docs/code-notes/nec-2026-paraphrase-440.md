@@ -45,7 +45,7 @@ the Sapphire carry no circuit; the outdoor unit feeds them.
 - **440.8, bath zone (new).** `electrical.bath_hvac_zone` passes: none of the eight heat-pump
   units (three outdoor, four heads, the air handler) comes within 3 ft in plan of any of the six
   tubs and showers. Nearest: the air handler `EQ-S-HP1-AH`, 6.1 ft from the studio-bath shower;
-  the sauna-gym head 8.6 ft from the sauna shower; `EQ-M-HP3-STAIR` 13 ft from the main tub.
+  the gym head 3.9 ft from the basement-bath shower, behind the wall; `EQ-M-HP3-STAIR` 13 ft from the main tub.
   The ERV and its mixing box carry no compressor and are not A/C equipment under this rule
   (the box is 8.9 ft from the studio-bath shower anyway).
 - **440.11 / 440.12(A)(1) disconnects.** PASS on all four HVAC disconnects: `ED-T-SQD-DU222RB`
@@ -94,7 +94,8 @@ a branch-circuit selection current.
   (`NEC.HVAC_BATH_ZONE`, advisory) grades the 440.8 zone: plan distance of a heat-pump
   unit's footprint to a tub or shower fixture at most 3 ft with the unit's base under 8 ft above
   the fixture's top (conservatively the rim). FAIL when inside; PASS when none is; N/A when no tub, shower
-  or A/C equipment is authored. A wall does not end the zone (unlike 406.9(C)).
+  or A/C equipment is authored. A unit in another room is outside the zone, as under 410.10(D)
+  (owner, 2026-12-23); the text does not say so, so an inspector could read it otherwise.
   `EquipmentType.min_circuit_ampacity_a`/`max_overcurrent_a` hold the nameplate.
 
 **440.5 Controllers** **440.6 Ampacity and rating.** **440.7** **440.8** **440.9** *(summary kept local)*

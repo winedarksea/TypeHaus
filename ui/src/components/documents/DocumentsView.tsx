@@ -85,7 +85,7 @@ export function DocumentsView() {
       <div role="tabpanel" id={`doc-panel-${tab}`} aria-labelledby={`doc-tab-${tab}`}>
         {tab === "drawings" && <DrawingsTab />}
         {tab === "notes" && (engineReady ? <NotesTab filter={filter} /> :
-          <div className="muted" role="status">Preparing engine for notes…</div>)}
+          <div className="muted" role="status">Starting the engine for notes…</div>)}
         {tab === "reports" && <ReportsTab />}
       </div>
     </ReaderShell>

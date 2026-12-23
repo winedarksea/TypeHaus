@@ -517,11 +517,16 @@ def test_washer_has_its_own_vented_standpipe_and_branch(catlin_model):
 
 def test_catlin_door_swings_are_clear_of_fixtures(catlin_plan, catlin_resolve_findings):
     """A RESOLVE-time finding (``resolve/placeables.py``), not a registered check: this
-    once ran the registry with ``[]`` for resolve findings and so could never fail."""
+    once ran the registry with ``[]`` for resolve findings and so could never fail.
+
+    One stop is accepted (owner, 2026-12-23): D-B-SUNKEN's secondary leaf on the gym head, at
+    84 degrees or better."""
 
     findings = catlin_resolve_findings
     matched = [f for f in findings if f.check_id == "integrity.door_swing_conflict"]
-    assert not matched, [f.message for f in matched]
+    assert [f.element_tags for f in matched] == [("D-B-SUNKEN", "EQ-B-HP2-GYM")], [
+        f.message for f in matched]
+    assert int(matched[0].message.split()[-2]) >= 84, matched[0].message
 
 
 # Every fixture in the house vents, and this test exists to keep it that way. A fixture

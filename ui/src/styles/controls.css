@@ -206,15 +206,3 @@
   border-color: var(--accent);
   color: var(--accent);
 }
-
-.badge-offline {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 2px 8px;
-  margin-left: 8px;
-  border-radius: 6px;
-  color: var(--canvas-white);
-  background: var(--accent);
-}

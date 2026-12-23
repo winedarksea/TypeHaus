@@ -3,6 +3,7 @@
 from collections import defaultdict
 
 import pytest
+from _helpers import BUNGALOW
 
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules
@@ -30,14 +31,15 @@ def _tables(model):
         yield header_schedule(model, [(frame.marks, *row) for row in frame.headers], "")
 
 
-@pytest.fixture(params=["catlin", "starter"])
+@pytest.fixture(params=["catlin", "starter", "bungalow"])
 def house(request):
     if request.param == "catlin":
         return request.getfixturevalue("catlin_model_ro")
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
-    return resolve(load_plan(request.getfixturevalue("starter_dir")).plan)[0]
+    path = BUNGALOW if request.param == "bungalow" else request.getfixturevalue("starter_dir")
+    return resolve(load_plan(path).plan)[0]
 
 
 def test_a_mark_names_one_schedule_row(house):
@@ -51,13 +53,13 @@ def test_a_mark_names_one_schedule_row(house):
                     height[row[0]] = row[table.columns.index("HEIGHT")]
     for table in _tables(house):
         for row in table.rows:
-            if isinstance(row, str):
+            if isinstance(row, str) or row[0] == "No mark":   # what the plan leaves unmarked
                 continue
             if (mark := row[0]) in height:   # its length is the foundation plan's, and one
                 assert row[table.columns.index("LENGTH")] == height[mark], mark
             elif prefix_of(mark) != "GB":
                 rows[mark].add((table.title.partition(":")[0], *row[1:3]))
-    assert len(rows) > 20
+    assert len(rows) >= 10
     assert {mark: found for mark, found in rows.items() if len(found) > 1} == {}
 
 

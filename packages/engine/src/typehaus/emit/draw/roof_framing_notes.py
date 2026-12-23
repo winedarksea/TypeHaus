@@ -9,7 +9,9 @@ from typehaus.emit.draw.issue_status import truss_design_item
 from typehaus.emit.draw.open_items import OpenItem
 from typehaus.emit.draw.roof_framing_level import (
     TRUSS,
+    VALLEY_PLATE,
     RoofFrame,
+    member_kind,
     roof_framing_spec,
     roof_sheet,
 )
@@ -21,6 +23,7 @@ from typehaus.emit.draw.roof_framing_schedule import (
 from typehaus.emit.draw.site_metrics import SF_PER_M2
 from typehaus.emit.draw.structural_common import (
     drifted_design_snow_psf,
+    feet_inches,
     roof_snow_drift,
     truss_heel_note,
 )
@@ -28,7 +31,7 @@ from typehaus.emit.draw.typography import level_feet_inches
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name, storey_name
 from typehaus.findings import Finding, Result, Severity
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_intersection import dormers
 from typehaus.resolve.roof_snow import SNOW_CT_HEATED, flat_roof_snow_psf, roof_snow_thermal_factor
@@ -47,10 +50,10 @@ def submittal_rule() -> str:
 def roof_framing_notes(model: ResolvedModel, frame: RoofFrame,
                        preferences: object = None) -> list[str]:
     notes = [_roof_note(model, frame, roof) for roof in frame.roofs]
-    notes += [f"{sheet} sets out {roof_name(model, d.roof).lower()} walls on "
-              f"{roof_name(model, d.host_roof).lower()} framing." for d in dormers(model.plan)
-              if d.roof in {roof.tag for roof in frame.roofs} and d.framing == "overframed"
-              and (sheet := roof_sheet(model, d.host_roof))]
+    notes += [text for roof in frame.roofs if (text := _span_note(model, frame, roof))]
+    notes += [text for d in dormers(model.plan) if d.framing == "overframed"
+              for roof in frame.roofs if roof.tag == d.roof
+              for text in _overframe_notes(model, frame, roof, d.host_roof)]
     notes += _snow_notes(model, frame, preferences)
     if (wind := wind_note(model)) is not None:
         notes.append(wind)
@@ -68,6 +71,36 @@ def roof_framing_notes(model: ResolvedModel, frame: RoofFrame,
     register = index.cite("schedule.engineering")
     notes.append("This sheet is not an engineered design."
                  + (f" {register} lists what needs an engineer." if register else ""))
+    return notes
+
+
+def _rafter_marks(frame: RoofFrame, roof: ResolvedRoof) -> str:
+    return " and ".join(dict.fromkeys(frame.marks[roof.tag, m.child_key] for m in roof.members
+                                      if member_kind(m) == "rafter"))
+
+
+def _span_note(model: ResolvedModel, frame: RoofFrame, roof: ResolvedRoof) -> str | None:
+    """The table row the rafters stand on, beside the span it is read for."""
+    from typehaus.checks.structural.snow import rafter_table_read
+
+    if (read := rafter_table_read(model.plan, roof)) is None:
+        return None
+    span, row = read
+    return (f"{_rafter_marks(frame, roof)}: longest level span {feet_inches(span * M_PER_FT)}. "
+            f"Span table row: {row}.")
+
+
+def _overframe_notes(model: ResolvedModel, frame: RoofFrame, roof: ResolvedRoof,
+                     host: str) -> list[str]:
+    """How a dormer built on another roof's deck lands there."""
+    below = roof_name(model, host).lower()
+    plates = dict.fromkeys(frame.marks[roof.tag, m.child_key] for m in roof.members
+                           if member_kind(m) == VALLEY_PLATE)
+    notes = [f"The walls and valleys stand on the {below}'s deck. Its framing runs under them "
+             "uncut." + (f" Lay {' and '.join(plates)} flat on the deck along each valley; the "
+                         "rafters behind the walls land on it." if plates else "")]
+    if sheet := roof_sheet(model, host):
+        notes.append(f"{sheet} sets out these walls on the {below} framing.")
     return notes
 
 
@@ -217,6 +250,10 @@ def roof_open_items(model: ResolvedModel, frame: RoofFrame) -> list[OpenItem]:
         if found := raised.get(key):
             names = " and ".join(roof_name(model, f.element_tags[0]) for f in found)
             items.append(OpenItem(f"{names}: {words}", "Designer, before framing"))
+    items += [OpenItem(f"{marks}: no span table row covers these rafters.",
+                       "Joist supplier or engineer", key=f"rafter_span.{roof.tag}")
+              for roof in frame.roofs if (marks := _rafter_marks(frame, roof))
+              and _span_note(model, frame, roof) is None]
     items += _heel_items(model, frame)
     for roof in frame.roofs:
         rows = getattr(model.plan.by_tag(roof.tag), "specified_reactions", None) or ()

@@ -6,7 +6,9 @@ import math
 from collections import Counter
 from typing import Any
 
+from typehaus.emit.draw.braced_wall_portal_bolts import house_bolt_items
 from typehaus.emit.draw.foundation_marks import foundation_marks, foundation_walls, mark_list
+from typehaus.emit.draw.open_items import cited
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import M_TO_FT, feet_inches
 from typehaus.hardware.config import FT_TO_M
@@ -23,7 +25,9 @@ def anchorage_schedule(model: ResolvedModel) -> ScheduleTable:
         title="SILL ANCHOR SCHEDULE",
         columns=("CAST INTO", "ANCHOR", "MAX SPACING", "QTY"),
         rows=tuple(_anchor_bolt_rows(model) or _mudsill_anchor_schedule_rows(model)),
-        notes=("At least 2 anchors in every plate (IRC R403.1.6).",),
+        notes=("At least 2 anchors in every plate (IRC R403.1.6).",
+               *(f"Portal frame panels also need anchor bolts{cited(item.key)}."
+                 for item in house_bolt_items(model))),
     )
 
 

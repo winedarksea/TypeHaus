@@ -306,3 +306,12 @@ def _air_leakage(prefs):
     from typehaus.checks.code.mn_energy import air_leakage_summary
 
     return air_leakage_summary(prefs)
+
+
+def test_a_rim_joist_is_held_to_the_walls_own_row():
+    from typehaus.emit.draw.schedules.certificate_rim import RimEdge
+
+    assert all(RimEdge("s", inside, outside).enough
+               for inside, outside in ((20, 0), (13, 5), (0, 26)))
+    assert not any(RimEdge("s", inside, outside).enough
+                   for inside, outside in ((12.2, 3), (0, 3), (0, 0)))

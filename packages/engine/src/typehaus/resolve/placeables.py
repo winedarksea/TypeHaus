@@ -13,7 +13,7 @@ from typehaus.findings import Finding, Result, Severity, advisory
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.device_banks import PendingBox, place_banks
 from typehaus.resolve.device_boxes import plan_box
-from typehaus.resolve.mep_door_swing import door_sweep
+from typehaus.resolve.mep_door_swing import door_leaves, leaf_stop_degrees
 from typehaus.resolve.model import ResolvedCanvasObject, ResolvedModel, Ring
 from typehaus.resolve.mount_blocks import plan_standoff
 from typehaus.resolve.placeable_clear_floor_obstruction import (
@@ -705,7 +705,7 @@ def _door_swing_conflicts(model: ResolvedModel,
     (→ resolve/placeable_clear_floor_obstruction), less its 80" headroom clause: the leaf's
     own top governs, and a tall door or one on a step sweeps higher. A leaf passes over a
     flush floor register and clears a switch plate proud of its own wall by 2"; only a body
-    that really stands in the sweep stops the door.
+    that really stands in the sweep stops the door. The finding says how far the leaf opens.
     """
     findings: list[Finding] = []
     in_the_way = {uid for uid, profile in profiles_by_uid.items()
@@ -718,8 +718,9 @@ def _door_swing_conflicts(model: ResolvedModel,
         if wall is None:
             continue
         leaf_head_m = wall.base_ref_z_m + opening.sill_m + opening.height_m
-        swing = door_sweep(opening, wall, model.plan.library.door_types)
-        swing_min_x, swing_min_y, swing_max_x, swing_max_y = swing.bounds
+        leaves = door_leaves(opening, wall, model.plan.library.door_types)
+        xs, ys = zip(*(point for leaf in leaves for point in leaf), strict=True)
+        swing_min_x, swing_min_y, swing_max_x, swing_max_y = min(xs), min(ys), max(xs), max(ys)
         for item in model.canvas_objects:
             if item.storey != wall.storey or item.z_m >= leaf_head_m - 1e-6:
                 continue
@@ -731,12 +732,15 @@ def _door_swing_conflicts(model: ResolvedModel,
             if (max_x < swing_min_x or min_x > swing_max_x
                     or max_y < swing_min_y or min_y > swing_max_y):
                 continue
-            if swing.intersection(item_shape).area <= 1e-8:
+            stops = [stop for leaf in leaves
+                     if (stop := leaf_stop_degrees(leaf, item_shape)) is not None]
+            if not stops:
                 continue
             findings.append(Finding(
                 severity=Severity.WARN, check_id="integrity.door_swing_conflict",
                 message=f"door swing for {opening.tag} conflicts with physical "
-                        f"footprint of {item.tag}",
+                        f"footprint of {item.tag}: the leaf opens to about "
+                        f"{min(stops):.0f} degrees",
                 element_tags=(opening.tag, item.tag), result=Result.UNKNOWN,
             ))
     return findings

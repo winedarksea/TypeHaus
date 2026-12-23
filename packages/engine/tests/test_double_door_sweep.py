@@ -30,6 +30,8 @@ def test_a_body_in_the_second_leaf_is_seen(operation, hit):
     conflicts = _door_swing_conflicts(model, {"u": PlaceableBodyProfile(0.0, 1.0)},
                                       {"u": box(2.4, 0.2, 2.8, 0.6)})
     assert [f.element_tags for f in conflicts] == ([("D", "CHAIR")] if hit else [])
+    # The twin hinges at x=3: the corner it meets first is (2.4, 0.2), atan(0.2 / 0.6).
+    assert all("opens to about 18 degrees" in f.message for f in conflicts)
     (finding,) = shower_door_swing(SimpleNamespace(model=model, plan=plan))
     assert finding.result is (Result.ADVISORY if hit else Result.PASS), finding.message
 

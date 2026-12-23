@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 import re
 
+from typehaus.emit.draw.floor_sheet.wall_types import typed_walls
+from typehaus.emit.draw.foundation_marks import mark_list
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.component_words import level_words, wall_places
 from typehaus.emit.draw.structural_words import member_words
@@ -52,15 +54,20 @@ def wood_table(model: ResolvedModel) -> ScheduleTable | None:
                           else "By maker"), set()).add(element.tag)
     if not found:
         return None
-    rows = [(use, _where(model, found, key), *rest) for key in found for use, *rest in (key,)]
+    typed = typed_walls(model)
+    # A room's name says little of its walls: the plans' own marks do, where a wall has one.
+    rows = [(key[0], mark_list({typed[t][0] for t in tags}) if tags <= typed.keys()
+             else _where(model, found, key), *key[1:]) for key, tags in found.items()]
     index = view_index(model)
     floors = index.series("framing", "roof_framing")
     notes = [f"{floors} give{'' if ' ' in floors else 's'} floor joists, beams, posts, headers "
              "and roof members."] if floors else []
+    if any(tags <= typed.keys() for tags in found.values()):
+        notes.append("Wall types are the marks on the floor plans.")
     notes.append("Every piece of lumber carries an accredited grade stamp (IRC R502.1.1, R602.1.1, "
                  "R802.1.1).")
     return ScheduleTable("WOOD FRAMING", (
-        "USED FOR", "WHERE", "MEMBER", "SPACING", "PLATES", "LUMBER"),
+        "USED FOR", "WALL TYPE OR PLACE", "MEMBER", "SPACING", "PLATES", "LUMBER"),
                          tuple(sorted(rows, key=lambda r: (_ORDER.index(r[0]) if r[0] in _ORDER
                                                            else len(_ORDER), r[0],
                                                            r[1] == _REST, r))),

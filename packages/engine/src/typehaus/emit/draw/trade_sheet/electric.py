@@ -279,9 +279,12 @@ def _notes(plan: Plan, devices) -> list[str]:
     index = view_index(plan.house)
     lighting = index.series("lighting")
     grounding, low = index.cite("schedule.grounding"), index.cite("schedule.data")
+    circuits = marks.circuit_marks(plan.house)
+    example = marks.circuit_example((circuits[d.circuit] for d in devices
+                                     if d.circuit in circuits), "")
     return [
         "The building is shown in gray for location only.",
-        "Each device is lettered with its circuit: A-14 is panel A, space 14.",
+        f"Each device is lettered with its circuit{f': {example}' if example else '.'}",
         f"Lights and switches: {lighting}." if lighting else "",
         f"Low-voltage devices: {low}." if low else "",
         f"Grounding electrodes and conductors: {grounding}." if grounding else "",

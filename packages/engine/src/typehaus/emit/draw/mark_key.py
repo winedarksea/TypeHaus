@@ -14,7 +14,7 @@ from typehaus.emit.draw.foundation_marks import foundation_marks
 from typehaus.emit.draw.framing_levels import MEMBER_CATEGORY_TITLES
 from typehaus.emit.draw.framing_marks import framing_marks
 from typehaus.emit.draw.hardware_marks import FAMILIES, hardware_items
-from typehaus.emit.draw.roof_framing_level import ROOF_MEMBER_CATEGORIES
+from typehaus.emit.draw.roof_framing_level import ROOF_MEMBER_CATEGORIES, member_kind
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.trade_sheet import marks as trade
 from typehaus.emit.draw.view_index import ViewIndex, view_index
@@ -82,7 +82,7 @@ def _framing(model: ResolvedModel) -> Iterable[str]:
 
 def _roof(model: ResolvedModel) -> Iterable[str]:
     """One stand-in a kind: the prefix is all this table reads."""
-    kinds = {member.category for roof in model.roofs for member in roof.members}
+    kinds = {member_kind(member) for roof in model.roofs for member in roof.members}
     return (f"{prefix}1" for kind, prefix, _title in ROOF_MEMBER_CATEGORIES if kind in kinds)
 
 

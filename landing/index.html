@@ -3,446 +3,379 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Type:Haus — infrastructure as code, but the infrastructure is a house</title>
-    <meta
-      name="description"
-      content="Author a residential house as typed, declarative Python. Type:Haus resolves real framing, runs code and structural checks, and compiles the same source to IFC4, DXF and a permit-ready PDF set. Edit it in your browser — the whole engine runs client-side."
-    />
+    <title>Type:Haus: design a real house, get real drawings</title>
+    <meta name="description" content="Describe a house in typed Python and get a 3D model, real framing, code checks and a permit drawing set from the same source. Explore two complete houses in your browser. Free and open source." />
     <link rel="canonical" href="https://type-haus.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://type-haus.com/" />
+    <meta property="og:title" content="Type:Haus: design a real house, get real drawings" />
+    <meta property="og:description" content="Describe a house in typed Python and get a 3D model, real framing, code checks and a permit drawing set from the same source. Explore two complete houses in your browser. Free and open source." />
+    <meta property="og:image" content="https://type-haus.com/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Catlin house as a 3D model in Type:Haus" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Type:Haus: design a real house, get real drawings" />
+    <meta name="twitter:description" content="Describe a house in typed Python and get a 3D model, real framing, code checks and a permit drawing set from the same source. Explore two complete houses in your browser. Free and open source." />
+    <meta name="twitter:image" content="https://type-haus.com/assets/og.png" />
+    <meta name="twitter:image:alt" content="The Catlin house as a 3D model in Type:Haus" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f2ed" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/styles.css" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f8fa" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://type-haus.com/" />
-    <meta property="og:title" content="Type:Haus — infrastructure as code for houses" />
-    <meta
-      property="og:description"
-      content="Design a real, buildable house as readable source. Real studs and headers, building-science assemblies, code checks, and clean IFC/DXF/PDF exports. Runs in your browser."
-    />
-    <meta property="og:image" content="https://type-haus.com/assets/editor-split.png" />
-    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <header>
-      <nav class="nav">
-        <a class="brand" href="/">Type<span>:</span>Haus</a>
-        <div class="nav-links">
-          <a href="#what">What it is</a>
-          <a href="#features">Features</a>
-          <a href="#permit">Permit set</a>
-          <a href="#install">Install</a>
-          <a href="https://github.com/winedarksea/TypeHaus">GitHub</a>
-          <a href="https://pypi.org/project/typehaus/">PyPI</a>
-          <a class="strong" href="/app/">Open the app →</a>
-        </div>
-      </nav>
-    </header>
-
-    <main>
-      <div class="hero wrap">
-        <div class="pill">Open source · MIT</div>
-        <h1>Infrastructure as code,<br />but the infrastructure is a house.</h1>
-        <p class="lede">
-          Describe walls, rooms, openings, assemblies and foundations as typed, declarative
-          Python. Type:Haus resolves the topology, frames every wall with real studs, plates and
-          headers, runs integrity, code and structural checks, and compiles the same source to an
-          IFC4 model, DXF drawings and a permit-ready PDF set.
-        </p>
-        <div class="cta">
-          <a class="btn btn-primary" href="/app/">Open the editor in your browser</a>
-          <a class="btn btn-ghost" href="#install">Install the CLI</a>
-        </div>
-
-        <div class="install">
-          <div class="label">No install required — but if you want the full engine</div>
-          <div class="cmd">
-            <code id="install-cmd">curl -LsSf https://type-haus.com/install.sh | sh</code>
-            <button class="copy" type="button" data-copy="#install-cmd">Copy</button>
-          </div>
-          <p class="note">
-            Installs the <code>haus</code> CLI with pipx (Python 3.11+, no uv required). Windows
-            PowerShell: <code>irm https://type-haus.com/install.ps1 | iex</code>. Read the
-            scripts first if you'd rather —
-            <a href="/install.sh">install.sh</a> · <a href="/install.ps1">install.ps1</a>.
-          </p>
-        </div>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <svg class="fort" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false"><path d="M47.15 21.11 59.66 26.23 52.55 37.72 49.44 36.71 46.99 44.25 50.10 45.26 49.09 58.74 35.96 55.53 35.96 52.26 28.04 52.26 28.04 55.53 14.91 58.74 13.90 45.26 17.01 44.25 14.56 36.71 11.45 37.72 4.34 26.23 16.85 21.11 18.77 23.75 25.19 19.09 23.27 16.45 32.00 6.13 40.73 16.45 38.81 19.09 45.23 23.75ZM22.22 48.68 41.78 48.68 47.83 30.07 32.00 18.57 16.17 30.07ZM46.12 17.50 64.00 24.82 53.84 41.24 51.33 40.43 50.71 42.36 53.21 43.17 51.78 62.43 33.01 57.84 33.01 55.21 30.99 55.21 30.99 57.84 12.22 62.43 10.79 43.17 13.29 42.36 12.67 40.43 10.16 41.24 0.00 24.82 17.88 17.50 19.43 19.63 21.06 18.44 19.52 16.31 32.00 1.57 44.48 16.31 42.94 18.44 44.57 19.63ZM32.00 3.85 21.39 16.38 23.13 18.76 19.10 21.69 17.37 19.30 2.17 25.52 10.81 39.48 13.61 38.57 15.15 43.30 12.35 44.22 13.56 60.59 29.51 56.69 29.51 53.74 34.49 53.74 34.49 56.69 50.44 60.59 51.65 44.22 48.85 43.30 50.39 38.57 53.19 39.48 61.83 25.52 46.63 19.30 44.90 21.69 40.87 18.76 42.61 16.38Z"/><path class="fort-door" d="M23.99 44.65 40.01 44.65 40.01 31.59 32.00 25.77 23.99 31.59Z"/></svg>
+          <span>Type<b>:</b>Haus</span>
+        </a>
+        <nav aria-label="Main">
+          <a class="nav-sec" href="#how">How</a><a class="nav-sec" href="#houses">Houses</a><a class="nav-sec" href="#drawings">Drawings</a><a class="nav-sec" href="#install">Install</a>
+          <a class="nav-gh" href="https://github.com/winedarksea/TypeHaus">GitHub</a>
+          <a class="btn btn-solid btn-nav" href="/app/?house=catlin&amp;mode=3d">Open the app</a>
+        </nav>
       </div>
-
-      <section class="wrap" id="shot" style="border-top: none; padding-top: 8px">
-        <figure>
-          <div class="shot">
-            <img
-              src="/assets/editor-split.png"
-              width="1600"
-              height="879"
-              alt="The Type:Haus editor: a dimensioned 2D floor plan with resolved stud framing, rooms and furniture on the left, and a shaded 3D model of the same house on its site on the right."
-            />
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-h">
+        <div class="wrap hero-text">
+          <div>
+            <h1 id="hero-h">Design a real house. <span>Get real drawings.</span></h1>
+            <p class="tagline">Infrastructure as code, but the infrastructure is a house.</p>
           </div>
-          <figcaption>
-            The browser editor, running the engine client-side on the bundled Catlin reference
-            house — five storeys, real framing, live checks, no server.
-          </figcaption>
+          <div>
+            <p class="summary">You describe the walls, rooms and openings. Type:Haus works out the framing, checks it against part of the Minnesota residential code, and draws the permit set.</p>
+            <p class="actions">
+              <a class="btn btn-solid" href="/app/?house=catlin&amp;mode=3d">Explore the Catlin house in 3D</a>
+              <a class="btn btn-line" href="#drawings">See the drawings</a>
+            </p>
+            <p class="small">Free and open source. Looking around needs no account or install; editing runs on your own computer.</p>
+          </div>
+        </div>
+        <figure class="wrap wide hero-shot">
+          <a class="frame" href="/app/?house=catlin&amp;mode=split">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="/assets/hero-dark.webp 1440w, /assets/hero-dark@2x.webp 2880w" sizes="(min-width: 1400px) 1400px, 100vw" />
+              <img src="/assets/hero-light.webp" srcset="/assets/hero-light.webp 1440w, /assets/hero-light@2x.webp 2880w" sizes="(min-width: 1400px) 1400px, 100vw" width="1440" height="810" alt="Type:Haus editor showing the Catlin house: the main floor plan on one side and the same house as a 3D model on the other" fetchpriority="high" />
+            </picture>
+          </a>
+          <figcaption>The Catlin house in the editor: main floor plan beside the 3D model.</figcaption>
         </figure>
       </section>
 
-      <section class="wrap" id="what">
-        <h2>One source of truth, from sketch to permit set</h2>
-        <p class="sub">
-          Floor-plan apps stop at rectangles. CAD makes you draw every stud yourself. Type:Haus
-          keeps a single typed model: you author intent, the engine resolves the consequences —
-          gap-free mitered corners, walls stacked across storeys, every wall framed, rooms and
-          takeoffs derived, checks re-run — and every output is a view of that same model.
-        </p>
-        <div class="grid">
-          <div class="card">
-            <h3>Plan source you can read</h3>
-            <p>
-              Nodes, walls, openings, rooms and assemblies are frozen typed objects declared with
-              plain keyword arguments. Diffable, mergeable, reviewable — and safe to hand-edit or
-              hand to a coding agent.
-            </p>
+      <section class="band" id="how" aria-labelledby="how-h">
+        <div class="wrap">
+          <div class="intro">
+            <h2 id="how-h">One source, every view</h2>
+            <p>A wall is a few lines of Python. Change it once and the plan, the framing and the drawings all follow.</p>
           </div>
-          <div class="card">
-            <h3>The actual framing, everywhere</h3>
-            <p>
-              Plan cuts and 3D show real studs, plates, headers and insulation hatch — never a
-              generic gray box. That's what makes design-exact material takeoffs possible.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Assemblies are first-class</h3>
-            <p>
-              Layer stacks carry materials, control layers and R-values — for exterior envelope
-              <em>and</em> interior partitions. One wall line can change assembly on every storey
-              and the transitions still resolve.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Checks, not vibes</h3>
-            <p>
-              Integrity, code, structural and advisory checks run over the resolved model and come
-              back as findings with severities. The same registry runs under
-              <code>haus check</code>, in pytest, and live in the editor.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Stable identity</h3>
-            <p>
-              Every element keeps an immutable uid, so retagging, moving between storeys, or
-              round-tripping through IFC never breaks downstream references.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Git is the collaboration layer</h3>
-            <p>
-              No accounts, no cloud project store, no lock-in. Your house is a folder of source
-              files you own, version and branch like any other repository.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section class="wrap" id="features">
-        <h2>Two exit ramps, both first-class</h2>
-        <p class="sub">
-          A design is only useful if it leaves the tool. Type:Haus is built so you can either
-          carry it all the way yourself, or hand a professional something they can genuinely build
-          on instead of redraw.
-        </p>
-        <div class="grid">
-          <div class="card">
-            <h3>1 · Refine in place</h3>
-            <p>
-              Keep iterating against the checks until the set is permit-ready.
-              <code>haus print</code> composes the sheets; <code>haus permit-check</code> gates the
-              declared submittal subset and refuses to print on unknowns or failures.
-            </p>
-          </div>
-          <div class="card">
-            <h3>2 · Hand off, preserving the work</h3>
-            <p>
-              <code>haus print --handoff</code> emits the "give this to your architect" bundle:
-              core-LOD IFC, every DXF, the permit PDF, your brief, and the diff baseline. Their
-              revised IFC comes back through <code>haus diff</code> as a semantic, reviewable
-              change list.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Deterministic exports</h3>
-            <p>
-              IFC4 with typed layered walls, real spaces, openings with schedules, georeferencing
-              and standard psets, carrying stable GlobalIds. Builds are deterministic — CI diffs
-              two consecutive builds of an unchanged plan on every run. DXFs follow the AIA CAD
-              layer guidelines.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Building science, quantified</h3>
-            <p>
-              Assembly R-values, per-façade window-to-wall ratio, Glaser-method condensation risk
-              plotted on the section card, and a transparent design-day block heating and cooling
-              load via <code>haus energy</code>.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Runs in your browser</h3>
-            <p>
-              The engine is pure Python compiled onto Pyodide and shipped as an installable PWA.
-              Resolve, check, edit, and 3D all happen client-side. Nothing is uploaded; after the
-              first load it works offline.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Built for agentic editing</h3>
-            <p>
-              Edit the plan in your editor on one screen while the UI redraws on the other. The
-              <code># haus: editable</code> subset is a constrained declarative dialect with no
-              executable surface, and a linter proves it.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section class="wrap">
-        <h2>Look at it, don't guess</h2>
-        <p class="sub">
-          Every edit ends in a picture. Plan, section, site and 3D snapshots render headlessly, so
-          spatial judgment — yours or an agent's — joins the text findings.
-        </p>
-        <div class="shot-row">
-          <figure>
-            <div class="shot">
-              <img
-                loading="lazy"
-                src="/assets/editor-plan-basement.png"
-                width="1600"
-                height="879"
-                alt="Basement floor plan in the Type:Haus editor showing labelled rooms with square footages, a stair run, plumbing and mechanical fixtures, and the sunken garden retaining walls."
-              />
+          <ol class="steps">
+          <li class="step">
+            <h3><span class="num">1</span> Write it</h3>
+            <div class="frame pane code">
+              <pre data-source="houses/starter/plan/storeys/main.py" tabindex="0" aria-label="Python for one wall and one window"><span class="c">Wall</span>(<span class="a">uid</span>=<span class="s">"JJDNAQJHB7"</span>, <span class="a">tag</span>=<mark>"W-101W"</mark>,
+     <span class="a">start_node</span>=<span class="s">"N-1"</span>, <span class="a">end_node</span>=<span class="s">"N-S1"</span>,
+     <span class="a">assembly</span>=<span class="s">"HOUSE_WALL_2X6_ISS_VINYL_S"</span>,
+     <span class="a">alignment</span>=face(<span class="s">"stud-ext"</span>),
+     <span class="a">structural_role</span>=StructuralRole.BEARING),
+<span class="gap">…</span>
+<span class="c">Window</span>(<span class="a">uid</span>=<span class="s">"WN10AAAAAA"</span>, <span class="a">tag</span>=<mark>"WIN-101"</mark>,
+       <span class="a">host</span>=<mark>"W-101W"</mark>, <span class="a">type_ref</span>=<span class="s">"WT-2748"</span>,
+       <span class="a">position</span>=from_node(<span class="s">"N-1"</span>, inch(<span class="n">50.5</span>)),
+       <span class="a">sill_height</span>=ft(<span class="n">2</span>, <span class="n">8</span>)),</pre>
+              <p class="file">houses/starter/plan/storeys/main.py</p>
             </div>
-            <figcaption>Derived rooms, areas, fixtures and life-safety symbols per storey.</figcaption>
+            <p class="step-cap">From the starter house: one wall and the window in it.</p>
+          </li>
+          <li class="step">
+            <h3><span class="num">2</span> See it</h3>
+            <div class="frame pane"><img src="/assets/step-editor.webp" width="1200" height="800" alt="Floor plan in the Type:Haus editor with wall W-101W selected and window WIN-101 set in it" loading="lazy" decoding="async" /></div>
+            <p class="step-cap">The same wall and window on the floor plan.</p>
+          </li>
+          <li class="step">
+            <h3><span class="num">3</span> Frame it</h3>
+            <div class="frame pane"><img src="/assets/step-framing.webp" width="1200" height="800" alt="3D framing of wall W-101W showing studs, plates, the header and sill at window WIN-101 and the cripple studs around it" loading="lazy" decoding="async" /></div>
+            <p class="step-cap">Studs, header, sill and cripples are worked out, not drawn.</p>
+          </li>
+          <li class="step">
+            <h3><span class="num">4</span> Draw it</h3>
+            <div class="frame pane"><img src="/assets/sheets/step-drawing.webp" width="1200" height="800" alt="Crop of the starter permit floor plan showing the same window with its dimensions" loading="lazy" decoding="async" /></div>
+            <p class="step-cap">The same window on the permit sheet: mark W4, dimensioned.</p>
+          </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band" id="houses" aria-labelledby="houses-h">
+        <div class="wrap">
+          <div class="intro">
+            <h2 id="houses-h">Two complete houses to look through</h2>
+          </div>
+          <article class="house-catlin">
+            <div class="pair">
+              <a class="frame" href="/app/?house=catlin&amp;mode=3d"><img src="/assets/catlin-3d.webp" width="1600" height="1000" alt="Exterior of the Catlin house as a 3D model; opens it in 3D" loading="lazy" decoding="async" /></a>
+              <a class="frame" href="/app/?house=catlin&amp;preset=framer"><img src="/assets/catlin-framing.webp" width="1600" height="1000" alt="Every framing member of the Catlin house; opens the framing view" loading="lazy" decoding="async" /></a>
+            </div>
+            <div class="house-text">
+              <h3>Catlin</h3>
+              <p>The detailed one. Two storeys and an attic over a basement, with a separate garage, worked out down to the ducts, wiring and hardware.</p>
+            <ul class="views">
+              <li><a href="/app/?house=catlin&amp;mode=3d">3D<span class="sr"> view of the Catlin house</span></a></li>
+              <li><a href="/app/?house=catlin&amp;preset=framer">Framing<span class="sr"> of the Catlin house</span></a></li>
+              <li><a href="/app/?house=catlin&amp;reader=documents&amp;tab=drawings">Drawings<span class="sr"> for the Catlin house</span></a></li>
+            </ul>
+            </div>
+          </article>
+          <article class="house-starter">
+            <a class="frame" href="/app/?house=starter&amp;mode=3d"><img src="/assets/starter-3d.webp" width="1600" height="1000" alt="Exterior of the Starter house as a 3D model; opens it in 3D" loading="lazy" decoding="async" /></a>
+            <div class="house-text">
+              <h3>Starter</h3>
+              <p>The template. A two-storey house with a basement and an attached garage, kept simple on purpose. Your own house starts from one like it.</p>
+            <ul class="views">
+              <li><a href="/app/?house=starter&amp;mode=3d">3D<span class="sr"> view of the Starter house</span></a></li>
+              <li><a href="/app/?house=starter&amp;preset=framer">Framing<span class="sr"> of the Starter house</span></a></li>
+              <li><a href="/app/?house=starter&amp;reader=documents&amp;tab=drawings">Drawings<span class="sr"> for the Starter house</span></a></li>
+            </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="band" id="drawings" aria-labelledby="drawings-h">
+        <div class="wrap">
+          <div class="intro">
+            <h2 id="drawings-h">Drawings you can hand to someone</h2>
+            <p>Both sets below come straight from the models: {{catlin.sheets}} sheets for the Catlin house and {{starter.sheets}} for the starter. Click any sheet to open it.</p>
+          </div>
+          <figure class="sheet lead">
+            <a href="/app/?house=catlin&amp;reader=documents&amp;tab=drawings&amp;sheet={{catlin.number:section.center}}">
+              <span class="frame"><img src="/assets/sheets/catlin-section-center.webp" srcset="/assets/sheets/catlin-section-center.webp 1400w, /assets/sheets/catlin-section-center@2x.webp 2800w" sizes="(min-width: 1200px) 1200px, 100vw" width="1400" height="906" alt="Sheet {{catlin.number:section.center}} of the Catlin set: building section through the middle of the house" loading="lazy" decoding="async" /></span>
+              <span class="cap"><b>{{catlin.number:section.center}}</b> {{catlin.title:section.center}} · Catlin</span>
+            </a>
           </figure>
-          <figure>
-            <div class="shot">
-              <img
-                loading="lazy"
-                src="/assets/editor-3d.png"
-                width="1600"
-                height="879"
-                alt="Shaded 3D view of the same house sitting on its site, with the walkout basement, porch railing and roof planes visible."
-              />
-            </div>
-            <figcaption>
-              The same model in 3D, on its real parcel. Deliberately not photoreal — that's a job
-              for a render pass, not the source of truth.
-            </figcaption>
+          <div class="sheets sheets-2">
+          <figure class="sheet">
+            <a href="/app/?house=catlin&amp;reader=documents&amp;tab=drawings&amp;sheet={{catlin.number:plan.main}}">
+              <span class="frame"><img src="/assets/sheets/catlin-plan-main.webp" width="1400" height="906" alt="Sheet {{catlin.number:plan.main}} of the Catlin set: dimensioned main floor plan" loading="lazy" decoding="async" /></span>
+              <span class="cap"><b>{{catlin.number:plan.main}}</b> {{catlin.title:plan.main}} · Catlin</span>
+            </a>
           </figure>
+          <figure class="sheet">
+            <a href="/app/?house=catlin&amp;reader=documents&amp;tab=drawings&amp;sheet={{catlin.number:elevation.north}}">
+              <span class="frame"><img src="/assets/sheets/catlin-elevation-north.webp" width="1400" height="906" alt="Sheet {{catlin.number:elevation.north}} of the Catlin set: north exterior elevation" loading="lazy" decoding="async" /></span>
+              <span class="cap"><b>{{catlin.number:elevation.north}}</b> {{catlin.title:elevation.north}} · Catlin</span>
+            </a>
+          </figure>
+          <figure class="sheet">
+            <a href="/app/?house=catlin&amp;reader=documents&amp;tab=drawings&amp;sheet={{catlin.number:detail.SL-D-RIDGE}}">
+              <span class="frame"><img src="/assets/sheets/catlin-detail-sl-d-ridge.webp" width="1400" height="906" alt="Sheet {{catlin.number:detail.SL-D-RIDGE}} of the Catlin set: construction detail at the roof ridge" loading="lazy" decoding="async" /></span>
+              <span class="cap"><b>{{catlin.number:detail.SL-D-RIDGE}}</b> {{catlin.title:detail.SL-D-RIDGE}} · Catlin</span>
+            </a>
+          </figure>
+          <figure class="sheet">
+            <a href="/app/?house=catlin&amp;reader=documents&amp;tab=drawings&amp;sheet={{catlin.number:framing.second}}">
+              <span class="frame"><img src="/assets/sheets/catlin-framing-second.webp" width="1400" height="906" alt="Sheet {{catlin.number:framing.second}} of the Catlin set: second floor framing plan with every joist" loading="lazy" decoding="async" /></span>
+              <span class="cap"><b>{{catlin.number:framing.second}}</b> {{catlin.title:framing.second}} · Catlin</span>
+            </a>
+          </figure>
+          </div>
+          <div class="sheets sheets-3">
+          <figure class="sheet">
+            <a href="/app/?house=starter&amp;reader=documents&amp;tab=drawings&amp;sheet={{starter.number:elevation.south}}">
+              <span class="frame"><img src="/assets/sheets/starter-elevation-south.webp" width="1400" height="906" alt="Sheet {{starter.number:elevation.south}} of the Starter set: south exterior elevation" loading="lazy" decoding="async" /></span>
+              <span class="cap"><b>{{starter.number:elevation.south}}</b> {{starter.title:elevation.south}} · Starter</span>
+            </a>
+          </figure>
+          <figure class="sheet">
+            <a href="/app/?house=starter&amp;reader=documents&amp;tab=drawings&amp;sheet={{starter.number:plan.main}}">
+              <span class="frame"><img src="/assets/sheets/starter-plan-main.webp" width="1400" height="906" alt="Sheet {{starter.number:plan.main}} of the Starter set: dimensioned main floor plan" loading="lazy" decoding="async" /></span>
+              <span class="cap"><b>{{starter.number:plan.main}}</b> {{starter.title:plan.main}} · Starter</span>
+            </a>
+          </figure>
+          <figure class="sheet">
+            <a href="/app/?house=starter&amp;reader=documents&amp;tab=drawings&amp;sheet={{starter.number:roof_framing.RF-MAIN}}">
+              <span class="frame"><img src="/assets/sheets/starter-roof-framing-rf-main.webp" width="1400" height="906" alt="Sheet {{starter.number:roof_framing.RF-MAIN}} of the Starter set: roof framing plan" loading="lazy" decoding="async" /></span>
+              <span class="cap"><b>{{starter.number:roof_framing.RF-MAIN}}</b> {{starter.title:roof_framing.RF-MAIN}} · Starter</span>
+            </a>
+          </figure>
+          </div>
+          <div class="pdfs">
+            <ul>
+              <li><a href="/app/houses/catlin/sheets/permit_set.pdf">Catlin permit set (PDF, {{catlin.sheets}} sheets)</a></li>
+              <li><a href="/app/houses/starter/sheets/permit_set.pdf">Starter permit set (PDF, {{starter.sheets}} sheets)</a></li>
+            </ul>
+            <p>Checks cover a declared part of the Minnesota residential code, and rules outside it are not checked. Inside it, a rule the model can't answer shows as unknown, never as a pass. The sheets are not sealed: an architect, engineer or building official still has the last word.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="features" aria-labelledby="features-h">
+        <div class="wrap">
+          <div class="intro">
+            <h2 id="features-h">Under the hood</h2>
+          </div>
+          <figure class="finding">
+            <div class="frame"><img src="/assets/finding.webp" width="1200" height="800" alt="The app's issue list open under the floor plan. One result says a mudroom bench covers 7.1 inches of a 47 inch closet opening, and the closet door is highlighted on the plan" loading="lazy" decoding="async" /></div>
+            <figcaption>A check result beside the part of the house it is about: a bench that narrows a closet door.</figcaption>
+          </figure>
+          <div class="cols">
+            <div>
+              <h3>Developers</h3>
+              <ul>
+                <li>The plan is typed Python in ordinary files, so git diffs and code review work on a house.</li>
+                <li>Building the same plan twice gives an identical <code>model.json</code>, and CI checks it.</li>
+                <li>The editable files are a small declarative subset of Python, simple enough for the editor or a coding agent to rewrite.</li>
+                <li>The engine is Python running in your browser through WebAssembly. Nothing is uploaded.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Architects and engineers</h3>
+              <ul>
+                <li>Exports IFC4 and DXF, with ids that stay the same between builds.</li>
+                <li><code>haus diff</code> reads a revised IFC and lists what changed.</li>
+                <li>Code and structural checks cite the rule they apply.</li>
+                <li>An engineering register lists what needs a professional seal, and the numbers behind it.</li>
+                <li>Wall and roof assemblies carry R-values and a condensation check.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Builders</h3>
+              <ul>
+                <li>Every stud, plate, header and joist is modelled, so the counts come from the design.</li>
+                <li>Material takeoffs come from the model, and export to CSV once you add your own prices.</li>
+                <li>Connection hardware is scheduled by part.</li>
+                <li>Bid packages split the job by crew, without prices.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section class="wrap" id="permit">
-        <h2>What a permit set looks like</h2>
-        <p class="sub">
-          <code class="inline-code">haus print</code> builds the model, renders every sheet, and
-          writes one <code class="inline-code">permit_set.pdf</code> at 11×17 — the size many
-          Minnesota cities accept for a residential review set — plus an editable DXF of each
-          storey's floor plan. The reference house comes to 57 sheets. The whole set is
-          composed from the resolved model, so nothing is drawn twice and nothing drifts.
-        </p>
-        <div class="scroll-x">
-          <table class="sheets">
-            <thead>
-              <tr><th>Sheet</th><th>Content</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>G-001…005</td><td>Cover and code summary, general notes, symbols and line weights, energy compliance, ventilation certificate</td></tr>
-              <tr><td>C-101</td><td>Site plan — parcel basemap, setbacks, project north</td></tr>
-              <tr><td>S-001</td><td>General structural notes — design criteria, loads, materials</td></tr>
-              <tr><td>S-100</td><td>Foundation plan — foundation walls, footings, pads, posts</td></tr>
-              <tr><td>S-101…103</td><td>Framing plan per storey, then roof framing and braced wall plans</td></tr>
-              <tr><td>S-602…603</td><td>Connection hardware schedule, and the engineering register — what needs a seal and what governs</td></tr>
-              <tr><td>A-002</td><td>Architectural specifications</td></tr>
-              <tr><td>A-101…</td><td>Dimensioned floor plan per storey, then the roof plan</td></tr>
-              <tr><td>A-201…204</td><td>North, south, east and west exterior elevations</td></tr>
-              <tr><td>A-301</td><td>Building section</td></tr>
-              <tr><td>A-501…</td><td>Wall sections and details — authored slices, then every derived transition, one series per condition (A-540.1…)</td></tr>
-              <tr><td>A-601…602</td><td>Door schedule, window schedule</td></tr>
-              <tr><td>M-101…</td><td>HVAC plan per storey that has content</td></tr>
-              <tr><td>E-601</td><td>Panel schedule and service load calculation</td></tr>
-            </tbody>
-          </table>
+      <section class="band" id="install" aria-labelledby="install-h">
+        <div class="wrap">
+          <div class="intro">
+            <h2 id="install-h">Look in the browser, build on your computer</h2>
+          </div>
+          <div class="two">
+            <table>
+              <thead>
+                <tr><td></td><th scope="col">Browser</th><th scope="col">Local install</th></tr>
+              </thead>
+              <tbody>
+              <tr><th scope="row">Explore plans, 3D and drawings</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Run the checks</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Open your own house folder</th><td>Yes, in Chrome or Edge</td><td>Yes</td></tr>
+              <tr><th scope="row">Edit the design</th><td class="no">No</td><td>Yes</td></tr>
+              <tr><th scope="row">Export IFC and DXF, print a permit set</th><td class="no">No</td><td>Yes</td></tr>
+              </tbody>
+            </table>
+            <div>
+            <div class="cmd">
+              <p class="cmd-label">macOS and Linux</p>
+              <div class="cmd-row">
+                <code id="cmd-sh">curl -LsSf https://type-haus.com/install.sh | sh</code>
+                <button type="button" class="copy" data-copy="cmd-sh" aria-label="Copy the macOS and Linux install command" hidden>Copy</button>
+              </div>
+            </div>
+            <div class="cmd">
+              <p class="cmd-label">Windows PowerShell</p>
+              <div class="cmd-row">
+                <code id="cmd-ps">irm https://type-haus.com/install.ps1 | iex</code>
+                <button type="button" class="copy" data-copy="cmd-ps" aria-label="Copy the Windows PowerShell install command" hidden>Copy</button>
+              </div>
+            </div>
+              <p class="status" role="status" aria-live="polite"></p>
+              <p class="small">Needs Python 3.11 or newer. Installs into its own environment with pipx, and adds pipx if you don't have it. Read the scripts first: <a href="/install.sh">install.sh</a> · <a href="/install.ps1">install.ps1</a>. The published package can be a version behind the site.</p>
+            </div>
+          </div>
+          <dl class="cli">
+              <div><dt><code>haus new my-house</code></dt><dd>start a house</dd></div>
+              <div><dt><code>haus serve my-house</code></dt><dd>open the editor</dd></div>
+              <div><dt><code>haus check my-house</code></dt><dd>run the checks</dd></div>
+              <div><dt><code>haus takeoff my-house</code></dt><dd>list the materials</dd></div>
+              <div><dt><code>haus print my-house</code></dt><dd>print the permit set, once the permit checks pass</dd></div>
+              <div><dt><code>haus diff revised.ifc my-house</code></dt><dd>compare an architect's changes</dd></div>
+          </dl>
         </div>
-        <p class="note">
-          Code coverage is a <em>declared</em> subset (Minnesota residential first), and unknowns
-          report as unknowns rather than guesses. Type:Haus does not replace the architect or
-          engineer of record.
-        </p>
       </section>
 
-      <section class="wrap" id="start">
-        <h2>Two ways in</h2>
-        <p class="sub">
-          Start in the browser with a real house already loaded. Drop to the CLI when you want IFC
-          export, permit printing, and generative macros.
-        </p>
-        <div class="steps">
-          <div class="step">
-            <div class="n">1</div>
-            <div>
-              <strong>Open the app.</strong>
-              <a href="/app/">type-haus.com/app</a> boots the Catlin reference house in the
-              in-browser engine — five storeys, framing, rooms and live checks — with no account,
-              no upload and no folder pick. Install it from the browser menu and it works offline.
-              The menu at the top left switches houses:
-              <a href="/catlin-house">the Catlin house →</a> or
-              <a href="/starter-house">the starter house →</a>, the template a new project begins from.
-            </div>
-          </div>
-          <div class="step">
-            <div class="n">2</div>
-            <div>
-              <strong>Bring your own house.</strong> "Open house folder" points the same in-browser
-              engine at a plan directory on your disk. Nothing leaves the machine.
-            </div>
-          </div>
-          <div class="step">
-            <div class="n">3</div>
-            <div>
-              <strong>Install the engine.</strong>
-              <code>curl -LsSf https://type-haus.com/install.sh | sh</code>, then
-              <code>haus new my-house</code> and <code>haus serve my-house</code> for the same
-              editor backed by the full local engine.
-            </div>
+      <section class="band" id="faq" aria-labelledby="faq-h">
+        <div class="wrap two faq">
+          <h2 id="faq-h">Limits and questions</h2>
+          <div>
+          <details>
+            <summary>Is this a replacement for an architect or engineer?</summary>
+            <p>No. It gets a design further before you hire one, and gives them a model and drawings to work from instead of a sketch. They still own what gets stamped and built.</p>
+          </details>
+          <details>
+            <summary>What kinds of buildings does it handle?</summary>
+            <p>Single-family houses, with their garages and outbuildings. No commercial or multi-family buildings, and it is not a general CAD tool.</p>
+          </details>
+          <details>
+            <summary>Which building code does it check?</summary>
+            <p>A declared part of the Minnesota residential code; rules outside it are not checked. A rule the model can't answer shows as unknown, and a permit set will not print while a required check is failing or unknown.</p>
+          </details>
+          <details>
+            <summary>Is my design uploaded anywhere?</summary>
+            <p>No. The app is static files, and the engine runs inside your browser. There is no account and no server storing projects.</p>
+          </details>
+          <details>
+            <summary>Why does the 3D look plain?</summary>
+            <p>It shows the model as it is, including the parts that are only roughly drawn. It is for checking a design, not selling one.</p>
+          </details>
+          <details>
+            <summary>Is it safe to open someone else's house?</summary>
+            <p>Building a house runs its Python, so treat it like installing a package. <code>haus build --inspect</code> previews one without running its parameter files.</p>
+          </details>
+          <details>
+            <summary>What does the install script do?</summary>
+            <p>Finds Python 3.11 or newer, makes sure pipx is there, and installs typehaus with it. On macOS and Linux it then offers to create a starter house and open the editor; on Windows it prints the commands to do that.</p>
+          </details>
+            <p class="actions"><a class="btn btn-solid" href="/app/?house=catlin&amp;mode=3d">Explore the Catlin house in 3D</a></p>
           </div>
         </div>
-
-        <p class="sub" style="margin: 28px 0 12px">The CLI, in full:</p>
-        <pre class="block"><span class="c"># scaffold, build, inspect</span>
-haus new my-house
-haus build my-house              <span class="c"># -&gt; out/model.json (+ IFC)</span>
-haus check my-house              <span class="c"># integrity / code / structural / advisory findings</span>
-haus ls my-house --summary       <span class="c"># compact plan digest</span>
-haus serve my-house              <span class="c"># 2D/3D editor at http://127.0.0.1:8765</span>
-
-<span class="c"># analyze</span>
-haus energy my-house             <span class="c"># design-day block heating/cooling load</span>
-haus takeoff my-house            <span class="c"># framing counts, radiant-wire lengths</span>
-haus explain HOUSE_WALL_2X6_WITH_ZIPR my-house --card
-
-<span class="c"># ship</span>
-haus permit-check my-house       <span class="c"># gate the declared permit subset</span>
-haus print my-house --handoff    <span class="c"># permit PDF + DXFs + architect bundle</span>
-haus diff architect.ifc my-house <span class="c"># semantic diff of their revisions</span></pre>
-      </section>
-
-      <section class="wrap" id="honest">
-        <h2>What this is not</h2>
-        <p class="sub">
-          Type:Haus is openly scoped. Knowing the edges up front is more useful than finding them
-          later.
-        </p>
-        <ul class="plain">
-          <li>
-            <strong>Not a commercial-building tool.</strong> Residential, up to duplex scale. No
-            multi-family, no commercial code paths.
-          </li>
-          <li>
-            <strong>Not general-purpose CAD.</strong> It compiles a house model; it will not draw
-            you an arbitrary shape.
-          </li>
-          <li>
-            <strong>Not a cloud service.</strong> There is no account and no server-side project
-            store. Git is the collaboration layer.
-          </li>
-          <li>
-            <strong>Not visually stunning by design.</strong> The 3D view is an honest,
-            quality-surfaced model, not a marketing render. Pass an elevation to an image model if
-            you want the glamour shot.
-          </li>
-          <li>
-            <strong>Not a substitute for a professional.</strong> Checks are advisory. A licensed
-            architect or engineer still owns what gets stamped and built.
-          </li>
-        </ul>
-      </section>
-
-      <section class="wrap" id="faq">
-        <h2>Questions</h2>
-        <details class="faq">
-          <summary>Does the browser app really run the whole engine client-side?</summary>
-          <p>
-            Yes. The Python engine is bundled as source, unpacked into a Pyodide web worker, and
-            run there. Resolve, checks, model JSON, 3D and plan editing all happen on your machine.
-            Two things still need the local install: generative macros, and IFC export (its
-            geometry kernel has no browser build yet) — both report that plainly instead of failing
-            silently.
-          </p>
-        </details>
-        <details class="faq">
-          <summary>Is my house design uploaded anywhere?</summary>
-          <p>
-            No. The app is static files plus a client-side engine; there is no backend to upload
-            to. The bundled demo house ships with the app, and a folder you open stays on disk.
-          </p>
-        </details>
-        <details class="faq">
-          <summary>What does the install script actually do?</summary>
-          <p>
-            It finds a Python 3.11+ interpreter, makes sure pipx is available, and runs
-            <code>pipx install "typehaus[server]"</code> — an isolated install, no changes to your
-            global site-packages. It then offers to scaffold a starter house and open the editor.
-            The source is right there at <a href="/install.sh">/install.sh</a>; piping an unread
-            script into a shell is always your call.
-          </p>
-        </details>
-        <details class="faq">
-          <summary>Building a downloaded house runs its Python — is that safe?</summary>
-          <p>
-            <code>haus build</code> imports the plan package, which is the same trust decision as
-            <code>pip install</code>. The <code># haus: editable</code> files are a constrained
-            declarative subset with no executable surface, and <code>haus build --inspect</code>
-            previews a plan without importing <code>params/</code>.
-          </p>
-        </details>
-        <details class="faq">
-          <summary>Which building code does it check against?</summary>
-          <p>
-            A declared subset, Minnesota residential first. Coverage is explicit: a rule that is
-            not implemented reports as unknown rather than passing quietly, and
-            <code>haus permit-check</code> refuses to print a set with unknowns or failures in the
-            declared subset.
-          </p>
-        </details>
       </section>
     </main>
 
-    <footer>
+    <footer class="site-footer">
       <div class="wrap">
-        Type:Haus — MIT licensed, © Colin Catlin ·
-        <a href="/app/">Open the app</a> ·
-        <a href="/catlin-house">Catlin house</a> ·
-        <a href="/starter-house">Starter house</a> ·
-        <a href="https://github.com/winedarksea/TypeHaus">Source on GitHub</a> ·
-        <a href="https://pypi.org/project/typehaus/">PyPI</a> ·
-        <a href="/install.sh">install.sh</a>
+        <p>Type:Haus, MIT licensed, © Colin Catlin</p>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#houses">Houses</a></li>
+          <li><a href="#drawings">Drawings</a></li>
+          <li><a href="#features">Under the hood</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#faq">Limits and questions</a></li>
+        </ul>
+        <ul>
+          <li><a href="/app/?house=catlin&amp;mode=3d">Open the app</a></li>
+          <li><a href="/catlin-house">Catlin house</a></li>
+          <li><a href="/starter-house">Starter house</a></li>
+          <li><a href="https://github.com/winedarksea/TypeHaus">Source on GitHub</a></li>
+          <li><a href="https://pypi.org/project/typehaus/">PyPI</a></li>
+        </ul>
       </div>
     </footer>
 
     <script>
-      // Progressive enhancement only: without JS the command is still selectable text.
+      const status = document.querySelector(".status");
       for (const button of document.querySelectorAll("[data-copy]")) {
+        button.hidden = false;
         button.addEventListener("click", async () => {
-          const source = document.querySelector(button.dataset.copy);
+          const source = document.getElementById(button.dataset.copy);
           try {
             await navigator.clipboard.writeText(source.textContent.trim());
-            button.textContent = "Copied";
+            status.textContent = "Copied to the clipboard";
           } catch {
-            button.textContent = "Press ⌘C";
+            getSelection().selectAllChildren(source);
+            status.textContent = "Selected. Press Ctrl+C or ⌘C";
           }
-          setTimeout(() => (button.textContent = "Copy"), 2000);
         });
       }
     </script>

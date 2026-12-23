@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from functools import cached_property
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.field.tasks.marked import named
 from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
@@ -23,16 +24,17 @@ from typehaus.emit.draw.schedules.opening_facts import (
     detail_refs,
     with_content,
 )
-from typehaus.emit.draw.schedules.openings import level_datums, mark_key
+from typehaus.emit.draw.schedules.openings import level_datums, mark_key, measured
 
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
 
-WINDOWS = ("MARK", "ROOM", "OPERATION", "HINGE", "ROUGH OPENING", "RO SILL", "RO HEAD",
-           "FRAME SIZE", "FRAME DEPTH", "ESCAPE", "TEMPERED", "SECTION", "HEAD", "SILL")
-DOORS = ("MARK", "FROM", "TO", "OPERATION", "HAND", "DOOR SIZE", "ROUGH OPENING", "RO SILL",
-         "JAMB", "UNDERCUT", "SILL OR FLOOR EDGE", "CODE", "FIRE RATING", "LOCK", "HW SET",
-         "DETAIL")
+WINDOWS = ("MARK", "ROOM", "OPERATION", "HINGE", "ROUGH OPENING", "SILL ABOVE {floor}",
+           "HEAD ABOVE {floor}", "FRAME SIZE", "FRAME DEPTH", "ESCAPE", "TEMPERED", "SECTION",
+           "HEAD", "SILL")
+DOORS = ("MARK", "FROM", "TO", "OPERATION", "HAND", "DOOR SIZE", "ROUGH OPENING",
+         "SILL ABOVE {floor}", "JAMB", "UNDERCUT", "SILL OR FLOOR EDGE", "CODE", "FIRE RATING",
+         "LOCK", "HW SET", "DETAIL")
 _UNREAD = {"HEAD": (IN_SECTION, FULL_SET), "SILL": (IN_SECTION, FULL_SET)}
 
 
@@ -140,7 +142,7 @@ class Openings:
             body = [(row[0], str(count), *row[1:]) for count, row in rows]
         else:
             body = [row for _count, row in rows]
-        return with_content(columns, body, _UNREAD)
+        return with_content(measured(self.model, found, columns), body, _UNREAD)
 
     def ends(self, opening) -> tuple[tuple[str, str], ...]:
         """``(reference, "" or which end of it)`` for its head and its sill."""
@@ -173,7 +175,7 @@ class Openings:
         here = {self.marks[o.tag] for o in openings}
         found = [item for items, door in zip(self._built[1:], (False, True), strict=True)
                  if any(o.is_door is door for o in openings) for item in items
-                 if here & set(item.text.partition(":")[0].split(", "))]
+                 if here & named(item.text, set(self.marks.values()))]
         table = open_items_table(self.model, found)
         return [table] if table is not None else []
 
