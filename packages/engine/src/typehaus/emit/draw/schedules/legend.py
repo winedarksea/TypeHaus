@@ -11,6 +11,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from typehaus.emit.draw.braced_wall_marks import hold_down_marks
 from typehaus.emit.draw.floor_sheet.canvas import TAG, Canvas
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.mark_key import mark_tables
@@ -114,8 +115,8 @@ def _marks(model: ResolvedModel) -> list[tuple[str, list[Mark]]]:
             Mark("Braced wall line", f"a braced wall line, on {bracing}", _braced_line),
             Mark("Braced wall panel", "a length of wall that must be sheathed whole: 1.2 is "
                  "panel 2 on line 1", _braced_panel),
-            Mark("Hold-down", "a steel strap or anchor, HD in the hold-down schedule",
-                 _hold_down)]))
+            *([Mark("Hold-down", "a steel strap or anchor, HD in the hold-down schedule",
+                    _hold_down)] if hold_down_marks(model) else [])]))
     return out
 
 
