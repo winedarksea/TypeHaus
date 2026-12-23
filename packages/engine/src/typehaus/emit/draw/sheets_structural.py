@@ -15,6 +15,7 @@ from typehaus.emit.draw.foundationplan import build_foundation_plan, has_foundat
 from typehaus.emit.draw.framingplan import build_framing_plan
 from typehaus.emit.draw.roof_framing_level import roof_groups, roof_view_id
 from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
+from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
 from typehaus.emit.draw.schedules import (
     _write_engineering_register,
@@ -129,9 +130,22 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
                                   partial(_write_engineering_register, house_dir=house_dir,
                                           report=report),
                                   partial(engineering_register_blocks, house_dir=house_dir,
-                                          report=report)))
+                                          report=report),
+                                  sized=partial(_register_sized, preferences=preferences)))
 
     return sheets
+
+
+def _register_sized(model: ResolvedModel, preferences: Preferences | None) -> list[ScheduleTable]:
+    """The register at a row an item, the most it can come to, without running the checks."""
+    from typehaus.engineering.registry import EngineeringContext, keys_of, registered_kinds
+
+    ctx = EngineeringContext(plan=model.plan, model=model, preferences=preferences)
+    row = ("1", "Retaining walls acting together", "House, main floor to second floor", "10",
+           "Bending at the middle of its span", "10,000 lb", "10,000 lb", "1.00", "ASCE 7", "Open")
+    items = sum(len(keys_of(kind, ctx)) for kind in registered_kinds())
+    return [ScheduleTable("PARTS THAT NEED AN ENGINEER", tuple("X" * len(row)), (row,) * items,
+                          notes=("A line of notes under the table.",) * 12)]
 
 
 def _foundation_sheets(model: ResolvedModel, paper: tuple[float, float],

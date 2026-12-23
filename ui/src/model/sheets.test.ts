@@ -6,7 +6,7 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-// A miniature permit set, deliberately NOT in NCS order: the point of grouping is that the
+// A miniature permit set, deliberately NOT in bound order: the point of grouping is that the
 // manifest's composed order and the reading order are two different things.
 const SHEETS: SheetEntry[] = [
   { number: "G-001", title: "Cover", page: 1 },
@@ -26,8 +26,8 @@ export function runSheetGroupingTests() {
 
   const groups = groupSheets(SHEETS);
   assert(
-    groups.map((g) => g.series).join(",") === "G,S,A,P,M,E",
-    `groups read in NCS order, not composed or alphabetical order: ${groups.map((g) => g.series)}`,
+    groups.map((g) => g.series).join(",") === "G,A,S,P,M,E",
+    `groups read in bound order, not composed or alphabetical order: ${groups.map((g) => g.series)}`,
   );
   assert(groups[0].label === "General", "a group carries its discipline's name");
   const arch = groups.find((g) => g.series === "A");

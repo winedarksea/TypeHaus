@@ -9,9 +9,11 @@ numbers the continuation sheets (``S-602.1``, …) before any page is written.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.schedule_block import DrawnBlock, NoteBlock, ScheduleBlock
 from typehaus.emit.draw.schedules.tables import (
     Laid,
@@ -21,18 +23,23 @@ from typehaus.emit.draw.schedules.tables import (
     lay,
     least_width,
     preferred_width,
+    reach,
 )
 from typehaus.emit.draw.sheet_geometry import (
     BAR_LANE_IN,
+    PAD_IN,
     Rect,
     content_box,
     keep_out,
     table_box,
 )
-from typehaus.emit.draw.sheet_style import BODY, BODY_FLOOR, text_kw
+from typehaus.emit.draw.sheet_style import BODY, BODY_FLOOR, INK, OBJECT_PEN, text_kw
+
+_LOG = logging.getLogger(__name__)
 
 COLUMN_GAP_IN = 0.35
 BLOCK_GAP_IN = 0.30
+BOX_AIR_IN = 0.12          #: inside the border of a ``boxed`` table
 CONTINUES_LANE_IN = 0.25   #: at a page's foot, for "Continues on S-602.1"
 _SPANS = (1 / 5, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1.0)
 _SQUEEZES = (0.92, 0.8, 0.68)  #: share of the width it asks for that a block accepts; a
@@ -101,19 +108,21 @@ class _Flow:
         self._laid: dict[tuple[int, float], Laid] = {}
         self._pt = [BODY.pt if preferred_width(b) <= full_width else BODY_FLOOR.pt
                     for b in blocks]
-        self.needs = [max(preferred_width(b, pt) * squeeze, least_width(b, pt))
+        self.needs = [max(preferred_width(b, pt) * squeeze, least_width(b, pt)) + 2 * _air(b)
                       for b, pt in zip(blocks, self._pt, strict=True)]
 
     def laid(self, block: int, width: float) -> Laid:
         key = (block, round(width, 4))
         if key not in self._laid:
-            self._laid[key] = broken(lay(self.blocks[block], width, self._pt[block]),
+            inner = width - 2 * _air(self.blocks[block])
+            self._laid[key] = broken(lay(self.blocks[block], inner, self._pt[block]),
                                      _MAX_ROW_IN)
         return self._laid[key]
 
     def height(self, at: _At, width: float) -> float:
         laid = self.laid(at.block, width)
-        return head_height(laid) + sum(row.height for row in laid.rows[at.row:])
+        return (head_height(laid) + sum(row.height for row in laid.rows[at.row:])
+                + 2 * _air(self.blocks[at.block]))
 
     def _column(self, at: _At, total: float, left: float) -> float | None:
         """The grid width for the block at ``at`` in an area ``total`` wide with ``left`` to go."""
@@ -194,13 +203,14 @@ class _Flow:
     def _take(self, at: _At, x: float, width: float, top: float, floor: float,
               whole_in: float, force: bool = False) -> tuple[Piece | None, _At]:
         laid = self.laid(at.block, width)
-        rows, head = laid.rows, head_height(laid)
+        block = self.blocks[at.block]
+        rows, head = laid.rows, head_height(laid) + 2 * _air(block)
         y, stop = top - head, at.row
         while stop < len(rows) and y - rows[stop].height >= floor - 1e-6:
             y -= rows[stop].height
             stop += 1
         if stop < len(rows):
-            if not force and not at.row and self.height(at, width) <= whole_in:
+            if not force and not at.row and (_air(block) or self.height(at, width) <= whole_in):
                 return None, at
             stop = min(stop, max(at.row + 1, len(rows) - 2))
             while stop > at.row + 1 and rows[stop - 1].keep:
@@ -210,7 +220,7 @@ class _Flow:
                 return None, at
             stop = max(stop, at.row + 1)
         bottom = top - head - sum(row.height for row in rows[at.row:stop])
-        piece = Piece(at.row, stop, x, top, bottom, laid, self.blocks[at.block])
+        piece = Piece(at.row, stop, x, top, bottom, laid, block)
         after = _At(at.block, stop, width) if stop < len(rows) else _At(at.block + 1)
         return piece, after
 
@@ -271,6 +281,10 @@ def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
     return pages
 
 
+def _air(block: ScheduleBlock | None) -> float:
+    return BOX_AIR_IN if getattr(block, "boxed", False) else 0.0
+
+
 def _content(block: ScheduleBlock) -> tuple:
     return block.notes if isinstance(block, NoteBlock) else (*block.rows, *block.notes)
 
@@ -286,8 +300,27 @@ def page_count(blocks: Sequence[ScheduleBlock], size: tuple[float, float], *,
 
 
 def draw_pieces(fig, pieces: Sequence[Piece]) -> None:
+    from matplotlib.patches import Rectangle
+
+    w, h = fig.get_size_inches()
+    _x0, foot, edge, _y1 = content_box((w, h))
     for piece in pieces:
-        draw_rows(fig, piece.laid, piece.start, piece.stop, piece.x, piece.top)
+        air = _air(piece.block)
+        if air and piece.stop < len(piece.laid.rows):
+            report(_LOG, "note", " ".join(piece.laid.title), "too long for one page: cut in parts",
+                   "%s is too long for one page", " ".join(piece.laid.title))
+        right = piece.x + air + reach(piece.laid, piece.start, piece.stop)
+        if right > edge + PAD_IN or piece.bottom < foot - PAD_IN:
+            title = " ".join(piece.laid.title) or "a table"
+            report(_LOG, "overlap", title, "runs past its part of the sheet",
+                   "%s runs past its part of the sheet", title,
+                   crop=(piece.x, piece.bottom, right, piece.top))
+        draw_rows(fig, piece.laid, piece.start, piece.stop, piece.x + air, piece.top - air)
+        if air:
+            fig.add_artist(Rectangle(
+                (piece.x / w, piece.bottom / h), (piece.laid.width + 2 * air) / w,
+                (piece.top - piece.bottom) / h, fill=False, edgecolor=INK,
+                linewidth=OBJECT_PEN))
 
 
 def draw_continues(fig, size: tuple[float, float], number: str) -> None:

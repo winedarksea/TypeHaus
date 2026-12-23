@@ -388,6 +388,8 @@ class _Page:
         _draw_north_arrow(self.fig, self.model, (x - 0.395, y - 0.395, 0.79, 0.79), self.size)
 
     def plan_key(self, x: float, top: float) -> float:
+        from typehaus.emit.draw.floor_sheet.ceiling_lines import HEADS_IN, headroom_area
+        from typehaus.emit.draw.floor_sheet.equipment import wall_pipes
         from typehaus.emit.draw.floor_sheet.labels import ALARMS
         from typehaus.emit.draw.floor_sheet.part import _wall_kinds
         from typehaus.emit.draw.floor_sheet.tables import draw_key, sample_marks
@@ -399,7 +401,10 @@ class _Page:
                   for alarm, _at in _placed_alarms(self.model, s)} & set(ALARMS)
         walls = {kind for s in storeys for kind in _wall_kinds(self.model, s)}
         marks = sample_marks(self.model, self.model.openings, planned_marks(self.model))
-        _w, high = draw_key(self.canvas, (x, top), alarms, marks, walls, True)
+        _w, high = draw_key(self.canvas, (x, top), alarms, marks, walls, True,
+                            any(wall_pipes(self.model, s) for s in storeys),
+                            any(headroom_area(self.model, r, HEADS_IN[0]) is not None
+                                for r in self.model.rooms if len(r.clear_face) >= 3))
         name, meaning = _opening_row(self.model)
         self._say(x + 0.68, top - high, f"{name}: {meaning}.", LABEL)
         return top - high - 0.15
