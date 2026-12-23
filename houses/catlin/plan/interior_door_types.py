@@ -14,8 +14,13 @@ from __future__ import annotations
 
 from plan import interior_door_products as products
 from plan.opening_products import HALIFAX_KEYED, HOLD_OPEN_CLOSER, STEEL_PREHUNG_HINGE
-from typehaus import BypassDoorSpec, DoorHardwareItem, DoorType
-from typehaus.library.doors import DT_INT_ACCESS24, DT_POCKET_INT_36, STANDARD_DOOR_TYPES
+from typehaus import DoorHardwareItem, DoorType
+from typehaus.library.doors import (
+    DT_INT_ACCESS24,
+    DT_POCKET_INT_36,
+    JOHNSON_138F_BYPASS,
+    STANDARD_DOOR_TYPES,
+)
 from typehaus.quantities import ft, inch
 
 # Every commodity leaf is a stock 6'-8" prehung cut down on site (owner, 2026-11-06): jamb
@@ -153,16 +158,8 @@ INTERIOR_DOOR_TYPES = (
         tag="DT-INT-BYPASS48", width=ft(4), height=ft(6, 8), operation="slide",
         function="closet", core="hollow", leaf_thickness=inch(1.375),
         product_ref=products.FLUSH_HC_SLAB_24.tag,
-        bypass_door=BypassDoorSpec(
-            track_width=inch(3.459), track_height=inch(2.187), lane_pitch=inch(1.6875),
-            floor_clearance=inch(0.375), head_over_leaf=inch(2.375), overlap=inch(1),
-            door_thickness=inch(1.375), guide_width=inch(1.25), guide_depth=inch(4.5),
-            guide_height=inch(0.75), pull_diameter=inch(2.125), pull_height=inch(36),
-            product_ref=products.JOHNSON_138F482D.tag,
-            source="Johnson Hardware 138F (page, catalog CA138FSD Rev 03/16, install sheet "
-                   "IN183834 Rev 9/23): track 3.459 x 2.187in (138F600x600.jpg); lanes "
-                   "~1 11/16in c-c MEASURED off that drawing; 2135 guide size estimated off "
-                   "the catalog image; pull centred 36in up."),
+        bypass_door=JOHNSON_138F_BYPASS.model_copy(update={
+            "product_ref": products.JOHNSON_138F482D.tag}),
         source="Two 24x80 flush hollow-core primed slabs (Steves J62H1FADLC99) on a Johnson "
                "138F482D 48in two-door set: 1120 hangers, 2135 guide, #30 cup pulls. Finished "
                "opening 47 x 82 3/8in over the LVP; each leaf laps the other 1in."),

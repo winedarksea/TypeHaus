@@ -25,6 +25,7 @@ from typehaus.emit.draw._shared import (
 )
 from typehaus.emit.draw.dimension_rows import tier_offsets
 from typehaus.emit.draw.door_symbols import (
+    DOOR_SLIDING,
     DOOR_SWING,
     DOOR_SWING_DOUBLE,
     door_symbol_params,
@@ -56,6 +57,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import is_cast_beam, is_flatwork
 from typehaus.resolve.door_plan_dimensions import door_plan_dimensions
 from typehaus.resolve.geometry import opening_center, wall_frame
+from typehaus.resolve.geometry_bypass_doors import sliding_door_dimensions
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_intersection import deck_walls
 from typehaus.resolve.solid_categories import in_slab_family
@@ -208,7 +210,7 @@ def _emit_door_symbol(b: SceneBuilder, model: ResolvedModel, op, center: tuple[f
     A hinged leaf is anchored at its *hinge* so the drawn leaf and arc describe the
     authored handing; every other glyph is symmetric about the opening and anchors at the
     centre. Which of the two applies is the symbol's property, not the caller's — but the
-    handed jamb reaches the params either way, because a sliding or pocket panel parks
+    handed jamb reaches the params either way, because a pocket panel parks
     toward the same jamb a hinged leaf would hang from.
     """
     authored = model.plan.by_tag(op.tag)
@@ -218,7 +220,7 @@ def _emit_door_symbol(b: SceneBuilder, model: ResolvedModel, op, center: tuple[f
     dimensions = (door_plan_dimensions(op, model.wall(op.host_wall))
                   if name in (DOOR_SWING, DOOR_SWING_DOUBLE) else None)
     placement = op.doorway.exterior_placement if op.doorway else None
-    if placement:
+    if placement and name != DOOR_SLIDING:  # a slider's dimensions carry its own normal
         center = (center[0] - axis_delta[1] / length * placement.leaf_normal_m,
                   center[1] + axis_delta[0] / length * placement.leaf_normal_m)
     # A hinged leaf hangs at the jamb face and is the leaf's width (resolve/door_sizing).
@@ -239,6 +241,9 @@ def _emit_door_symbol(b: SceneBuilder, model: ResolvedModel, op, center: tuple[f
         params.update({key.removesuffix("_m") + "_in": value / M_PER_IN
                        for key, value in asdict(dimensions).items()
                        if key != "leaf_width_m"})
+    if name == DOOR_SLIDING:
+        params.update({key.removesuffix("_m") + "_in": value / M_PER_IN for key, value
+                       in asdict(sliding_door_dimensions(op, model.wall(op.host_wall))).items()})
     b.add(Symbol(
         name=name, insert=_in(insert), rotation=angle, scale=leaf_in, layer="A-DOOR",
         uid=op.uid, params=params,

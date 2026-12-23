@@ -137,6 +137,10 @@ a 3-1/2" lineal frames every window and door (starter strip under it, undersill 
 siding and the trim follows. A device on the siding stands on the `PenetrationStandard`'s
 `lap_mount_block`, clear of the lineals (`integrity.wall_penetration_closure`).
 
+The child closets' `D-209`/`D-210` are 60" bypass pairs on the library's Johnson 138F set
+(138F602D): RO 61" (2W - 1" plus jambs), offsets 17 1/2" so they stay centred. `swing` names the
+bedroom side, which the front leaf and the pulls face (south at `D-209`, north at `D-210`).
+
 ## Command crib
 `haus new <dir>` · `haus serve` (UI + PATCH/undo) · `haus build` · `haus check` ·
 `haus render` · `haus print` (DXF/PDF) · `haus diff <ext.ifc>` · `haus fmt` · `haus ls`.

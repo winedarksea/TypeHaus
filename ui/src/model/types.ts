@@ -427,6 +427,19 @@ export interface DoorPlanDimensions {
   leaf_normal_m: number;
 }
 
+/** A sliding pair in plan (resolve/geometry_bypass_doors.py); the 3D leaves use the same. */
+export interface SlidingDoorDimensions {
+  finished_width_m: number;
+  leaf_width_m: number;
+  leaf_thickness_m: number;
+  lane_pitch_m: number;
+  overlap_m: number;
+  jamb_thickness_m: number;
+  centre_normal_m: number;
+  frame_normal_low_m: number;
+  frame_normal_high_m: number;
+}
+
 /** A side of a wall or an opening in the plan (project-north) frame. */
 export type PlanSide = "north" | "south" | "east" | "west";
 
@@ -443,6 +456,7 @@ export interface OpeningHand {
 
 export interface Opening {
   door_plan_dimensions?: DoorPlanDimensions | null;
+  sliding_door_dimensions?: SlidingDoorDimensions | null;
   opening_parts?: OpeningPart[] | null;
   cased_product?: CasedDoorSpec | null;
   sizing?: DoorSizing | null;

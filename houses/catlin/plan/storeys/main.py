@@ -261,7 +261,7 @@ NODES = [
     Node(uid="CMN027AAAA", tag="N-M-MECH3", position=pt(ft(6), ft(36))),
     # RM-M-MUD-CLOSET: framed south mudroom closet, replacing
     # FURN-M-MUD-CLOSET-S. Axis y=29'-7 1/2" satisfies two constraints at once: interior
-    # depth (see below) and clearing FURN-M-MUD-BENCH's south end by 1/8". East end reuses
+    # depth (see below) and clearing FURN-M-MUD-BENCH's south end by 7/8". East end reuses
     # N-M-BA1's x=6' line to tee into the existing W-M-STOS/STOS2 junction.
     #
     # Closet north boundary stays fixed. The powder-room wall's 1 1/2" north
@@ -1350,8 +1350,8 @@ OPENINGS = [
     # the ERV. Still tempered per R308.4.5.
     Window(uid="FGWPV572DB", tag="WIN-M-BATH1-W", host="W-M-W2", type_ref="WT-1424-TT-T",
            position=from_node("N-M-W1", inch(16.5)), hinge="north", sill_height=ft(3, 6)),       # y 24'-4"
-    # Picture unit centred y=31'-4", the bench/aisle centreline (FURN-M-MUD-BENCH,
-    # plan/placeables.py). Re-authored off N-M-MECH1: a `from_node` offset is
+    # Picture unit centred y=31'-4", the aisle centreline (FURN-M-MUD-BENCH sits
+    # 3/4" north of it, plan/placeables.py). Re-authored off N-M-MECH1: a `from_node` offset is
     # measured from the host's *start* node, so when the 2026-07-28 MECH split made
     # N-M-MECH1 the start, the window silently slid 2'-8" south. 1'-5" off N-M-MECH1 restores
     # y=31'-4" — a bay centre, so the 14" RO stays inside a stud bay.

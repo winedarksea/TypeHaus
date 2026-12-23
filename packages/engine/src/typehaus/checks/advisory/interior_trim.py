@@ -8,8 +8,9 @@ unannounced.
   left off, naming what it ran into. A PASS that says so: the resolver already did what a
   carpenter would, and the finding is the record of it, never a silent trim.
 * ``advisory.trim_device_clash`` — a wall-hosted placeable (a receptacle or switch plate, a
-  register, a rail) whose body overlaps a casing or base board. UNKNOWN: someone has to move
-  one of them, and which is a judgement.
+  register, a rail) whose body overlaps a casing or base board, or a freestanding one that
+  overlaps a door casing. Furniture against a baseboard is normal and is not graded. UNKNOWN:
+  someone has to move one of them, and which is a judgement.
 """
 
 from __future__ import annotations
@@ -52,30 +53,29 @@ def casing_clipped(ctx: CheckContext) -> list[Finding]:
 
 @check(Tier.ADVISORY, _CLASH)
 def trim_device_clash(ctx: CheckContext) -> list[Finding]:
-    """No wall-hosted body overlaps a casing or base board."""
+    """No hosted body overlaps a casing or base board, and no freestanding one a casing."""
     from shapely.geometry import Polygon
 
-    boards = []
-    for run in ctx.model.base_runs:
-        boards.extend((run.room, run.storey, prism) for prism in base_run_prisms(run))
-    for casing in ctx.model.door_casings:
-        boards.extend((casing.opening_ref, casing.storey, prism)
-                      for prism in door_casing_prisms(casing))
-    if not boards:
+    bases = [(run.room, run.storey, prism) for run in ctx.model.base_runs
+             for prism in base_run_prisms(run)]
+    casings = [(casing.opening_ref, casing.storey, prism) for casing in ctx.model.door_casings
+               for prism in door_casing_prisms(casing)]
+    if not bases and not casings:
         return [not_applicable(_CLASH, "this plan derives no base or casing")]
     # A curtain hangs in front of the trim; its envelope is the closed cloth, not a body.
     curtains = {t.tag for t in ctx.plan.library.furniture_types if t.curtain_track is not None}
-    hosted = [item for item in ctx.model.canvas_objects
-              if item.attachment_wall and len(item.footprint) >= 3
+    bodies = [item for item in ctx.model.canvas_objects
+              if len(item.footprint) >= 3
               and item.body_z0_m is not None and item.body_z1_m is not None
               and item.type_ref not in curtains]
-    if not hosted:
-        return [not_applicable(_CLASH, "no placeable in this plan is hosted on a wall")]
+    if not bodies:
+        return [not_applicable(_CLASH, "no placeable in this plan has a body")]
     out: list[Finding] = []
-    for item in sorted(hosted, key=lambda i: i.tag):
+    for item in sorted(bodies, key=lambda i: i.tag):
         body = Polygon(item.footprint)
         if not body.is_valid:
             continue
+        boards = bases + casings if item.attachment_wall else casings
         hits = sorted({owner for owner, storey, prism in boards
                        if storey == item.storey
                        and min(item.body_z1_m, prism.z1_m) > max(item.body_z0_m, prism.z0_m)
@@ -83,11 +83,13 @@ def trim_device_clash(ctx: CheckContext) -> list[Finding]:
         if hits:
             out.append(advisory(
                 _CLASH,
-                f"{_ADVISORY}{item.tag} on {item.attachment_wall} overlaps the trim at "
+                f"{_ADVISORY}{item.tag}"
+                f"{f' on {item.attachment_wall}' if item.attachment_wall else ''} overlaps the "
+                f"{'trim' if item.attachment_wall else 'door casing'} at "
                 f"{', '.join(hits)}: move the {item.kind.lower()} or scribe the trim",
                 (item.tag, *hits), Result.UNKNOWN,
-                fix="move the device clear of the casing or base, or clip the trim by hand"))
+                fix="move the piece clear of the trim, or clip the trim by hand"))
     if not out:
-        out.append(advisory(_CLASH, f"no wall-hosted body of {len(hosted)} overlaps the trim",
-                            (), Result.PASS))
+        out.append(advisory(_CLASH, f"no body of {len(bodies)} overlaps a door casing, "
+                            "and no wall-hosted one a base board", (), Result.PASS))
     return out

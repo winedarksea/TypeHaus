@@ -228,9 +228,9 @@ OPENINGS = [
     Door(uid="TY25CSMJ5P", tag="D-208", host="W-253", type_ref="DT-INT-SWING30",
          position=from_node("N-2BA", inch(6)), hinge="west", swing="north"),
     Door(uid="7FKTS8DTWV", tag="D-209", host="W-231", type_ref="DT-INT-BYPASS60",
-         position=from_node("N-2W11", inch(17)), swing="north"),
+         position=from_node("N-2W11", inch(17.5)), swing="south"),
     Door(uid="8FVS6P960W", tag="D-210", host="W-233", type_ref="DT-INT-BYPASS60",
-         position=from_node("N-2W15", inch(17)), swing="north"),
+         position=from_node("N-2W15", inch(17.5)), swing="north"),
     # Child S: south and west.
     Window(uid="WN20AAAAAA", tag="WIN-201", host="W-201W", type_ref="WT-2748",
            position=from_node("N-201", inch(50.5)), sill_height=ft(2)),

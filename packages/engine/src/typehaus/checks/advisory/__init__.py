@@ -8,6 +8,7 @@ from typehaus.checks.advisory import (  # noqa: F401 - registers checks
     backing_fixings,
     carriers,
     checks,
+    closet_door_access,
     countertops,
     device_banks,
     door_undercut,
