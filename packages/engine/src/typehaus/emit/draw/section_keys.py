@@ -74,9 +74,11 @@ def section_keys(model: ResolvedModel, cut: Cut, cropped: bool) -> list[Key]:
     out = []
     for mark in sorted(marked, key=key_order):
         found = marked[mark]
-        values = next((graded[f.ref] for f in found if f.ref in graded), ("—", "—"))
+        values = dict.fromkeys(graded[f.ref] for f in found if f.ref in graded) or [("—", "—")]
         builds = " or ".join(dict.fromkeys(f.build_up for f in found))
-        out.append(Key(mark, found[0].name, builds, *values,
+        names = " or ".join(dict.fromkeys(f.name for f in found))
+        provided, required = ("\nor ".join(dict.fromkeys(v[i] for v in values)) for i in (0, 1))
+        out.append(Key(mark, names, builds, provided, required,
                        tuple(t for f in found for t in f.targets)))
     return out
 
@@ -176,9 +178,12 @@ def _walls(model: ResolvedModel, cut: Cut, graded: dict, cropped: bool) -> Itera
         what = ("foundation wall" if below else
                 "exterior wall" if ref in graded or mark.startswith("EW") else "wall")
         name = name.replace("wall", what) if "wall" in name else f"{name} {what}"
-        remarks = types[wall.tag][1].remarks.lower().replace("; ", ", ")
-        yield _Found(mark, ref, name + f" ({remarks})" * bool(remarks),
-                     _build_up(model, ref, "studs"), tuple(targets))
+        kind = types[wall.tag][1]
+        remarks = kind.remarks.lower().replace("; ", ", ")
+        words = _build_up(model, ref, "studs")
+        if kind.stud:
+            words = words.replace(" studs", f" {kind.stud} studs", 1)
+        yield _Found(mark, ref, name + f" ({remarks})" * bool(remarks), words, tuple(targets))
 
 
 def _wall_name(model: ResolvedModel, ref: str) -> str:

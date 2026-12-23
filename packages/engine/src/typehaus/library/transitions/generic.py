@@ -88,12 +88,12 @@ GENERIC_TRANSITIONS = (
     # A cold attic dormer (DORMER_WALL_*) sits outside the envelope: its taped ZIP is a
     # WRB only, so a window and the dormer's own eave hand off water and nothing else.
     # Unstarred: a house without a dormer must not carry an unprintable starred sheet.
-    Transition(tag="TR-GEN-DORMER-OPENING", title="Cold-wall opening",
+    Transition(tag="TR-GEN-DORMER-OPENING", title="Unheated wall opening",
                condition_pattern="opening_perimeter:*DORMER_WALL_*",
                overlay="window-head-jamb-sill",
                continuity=(Continuity(control="water", from_face="wrb-ext",
                                       to_face="wrb-ext"),)),
-    Transition(tag="TR-GEN-DORMER-EAVE", title="Cold-wall eave",
+    Transition(tag="TR-GEN-DORMER-EAVE", title="Unheated wall eave",
                condition_pattern="wall_roof:*DORMER_WALL_*", overlay="overhang-eave",
                continuity=(Continuity(control="water", from_face="wrb-ext",
                                       to_face="roof-underlayment"),)),

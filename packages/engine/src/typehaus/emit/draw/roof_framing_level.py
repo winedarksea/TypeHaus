@@ -151,9 +151,13 @@ def _marks(model: ResolvedModel, preferences: object) -> tuple[dict, dict]:
                 members.sort(key=lambda m: m.p0[along])
             for member in members:
                 load = snow.get((roof.tag, member.child_key))
-                alike = (member_title(member), member.profile) + (
-                    (round(member.length_m, 2), round(load.total_psf, 1) if load else None)
-                    if category == TRUSS else ())
+                alike = (member_title(member), member.profile,
+                         member_spacing(model, roof, member)) + (
+                    (getattr(roof_framing_spec(model, roof), "member", None),
+                     round(member.length_m, 2), getattr(member.truss, "tail_lo_m", None),
+                     getattr(member.truss, "tail_hi_m", None), *(
+                        round(psf, 1) for psf in (load.flat_psf, load.drift_psf, load.total_psf)
+                        if load)) if category == TRUSS else ())
                 marks[roof.tag, member.child_key] = known.setdefault(
                     alike, f"{prefix}{len(known) + 1}")
     return marks, snow
@@ -222,3 +226,10 @@ def spacing_words(model: ResolvedModel, roof: ResolvedRoof) -> str:
     if spec is None:
         return "—"
     return f'{(spec.spacing or DEFAULT_SPACING).inches:.0f}" o.c.'
+
+
+def member_spacing(model: ResolvedModel, roof: ResolvedRoof, member) -> str:
+    """The spacing a roof member's schedule row prints."""
+    if member.category in (RIDGE, "barge_rafter"):
+        return "—"
+    return "As drawn" if member_title(member) in AS_DRAWN else spacing_words(model, roof)

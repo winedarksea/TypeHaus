@@ -28,6 +28,7 @@ from typehaus.emit.draw.floor_sheet.tables import (
     note_block,
     opening_blocks,
     room_block,
+    sample_marks,
 )
 from typehaus.emit.draw.floor_sheet.wall_types import wall_table
 from typehaus.emit.draw.key_plan import KeyPlan
@@ -126,7 +127,7 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
     rect = (left + w + _GAP_IN, content_box(paper)[1] + 0.1, right, vy + vh)
     pieces: tuple = ()
     if rect[2] - rect[0] >= _MIN_TABLES_IN - 0.5 and rect[3] - rect[1] >= 2.5:
-        key, size = _key(part, rung[0], model_at(rect[0], rect[3]))
+        key, size = _key(model, part, rung[0], model_at(rect[0], rect[3]))
         nodes += key.finished()
         below = (vx + 0.1, vy + CAPTION_IN + 0.1, left + w, top - h - 0.3)
         notes = note_block(model, part, garage, storey, house)
@@ -138,9 +139,10 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
                  paper_schedules=pieces)
 
 
-def _key(part: Part, scale: float, at) -> tuple[Canvas, tuple[float, float]]:
+def _key(model, part: Part, scale: float, at) -> tuple[Canvas, tuple[float, float]]:
     c = Canvas(scale)
-    size = draw_key(c, at, part.alarms, {"D" if o.is_door else "W" for o in part.openings},
+    size = draw_key(c, at, part.alarms,
+                    sample_marks(model, part.openings, part.types.drawn if part.types else ()),
                     part.walls, part.chases)
     return c, size
 

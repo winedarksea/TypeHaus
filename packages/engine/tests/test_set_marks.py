@@ -42,15 +42,21 @@ def house(request):
 
 def test_a_mark_names_one_schedule_row(house):
     rows = defaultdict(set)
+    height = {}
     for table in build_foundation_schedules(house):   # a pour's size, then its bars
         for row in table.rows:
             if not isinstance(row, str):
                 rows[row[0]].add("foundation")
+                if table.title == "CAST COLUMN SCHEDULE":
+                    height[row[0]] = row[table.columns.index("HEIGHT")]
     for table in _tables(house):
         for row in table.rows:
-            if isinstance(row, str) or prefix_of(row[0]) in ("C", "GB"):
-                continue   # a cast member's mark is the foundation plan's everywhere
-            rows[row[0]].add((table.title.partition(":")[0], *row[1:3]))
+            if isinstance(row, str):
+                continue
+            if (mark := row[0]) in height:   # its length is the foundation plan's, and one
+                assert row[table.columns.index("LENGTH")] == height[mark], mark
+            elif prefix_of(mark) != "GB":
+                rows[mark].add((table.title.partition(":")[0], *row[1:3]))
     assert len(rows) > 20
     assert {mark: found for mark, found in rows.items() if len(found) > 1} == {}
 
@@ -61,3 +67,14 @@ def test_a_prefix_has_one_meaning(house):
     assert len(set(prefixes)) == len(prefixes)
     for family in families:   # a mark nobody registered would be missing from G-003
         assert {prefix_of(mark) for mark in family.marks(house)} <= set(prefixes)
+
+
+def test_a_wall_mark_is_built_one_way(house):
+    from typehaus.emit.draw.floor_sheet.wall_layers import layer_words, stud_word
+    from typehaus.emit.draw.floor_sheet.wall_types import typed_walls
+
+    built = defaultdict(set)
+    for tag, (mark, _kind) in typed_walls(house).items():
+        wall = house.wall(tag)
+        built[mark].add((stud_word(house.plan.library, wall), layer_words(house, wall)))
+    assert {mark: ways for mark, ways in built.items() if len(ways) > 1} == {}

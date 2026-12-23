@@ -61,6 +61,7 @@ from typehaus.library.placeables.fixtures import (
     TOILET_WALL_HUNG,
     TUB,
     TUB_SHOWER,
+    TUB_SHOWER_RIGHT,
     VANITY,
     VANITY_48_SINGLE,
     VANITY_60_SINGLE,
@@ -174,7 +175,7 @@ __all__ = [
     "ELECTRIC_HOIST_PA200",
     # plumbing fixtures
     "TOILET", "LAVATORY", "VANITY", "VANITY_48_SINGLE", "VANITY_60_SINGLE", "VANITY_TYPES",
-    "TUB", "TUB_SHOWER", "SHOWER",
+    "TUB", "TUB_SHOWER", "TUB_SHOWER_RIGHT", "SHOWER",
     "SHOWER_60X32", "KITCHEN_SINK",
     "TOILET_WALL_HUNG", "LAVATORY_COMPACT", "WALL_HYDRANT",
     "WALL_HYDRANT_SELF_DRAINING", "FLOOR_DRAIN",

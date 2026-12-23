@@ -24215,7 +24215,7 @@
         -22.720714285714287,
         66.625
       ],
-      "content": "EW4",
+      "content": "EW3",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -24293,6 +24293,222 @@
       "node": "polyline",
       "points": [
         [
+          448.1137558497842,
+          45.2570094360057
+        ],
+        [
+          466.6470891831175,
+          45.2570094360057
+        ],
+        [
+          466.6470891831175,
+          59.9770094360057
+        ],
+        [
+          448.1137558497842,
+          59.9770094360057
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        457.38042251645084,
+        52.6170094360057
+      ],
+      "content": "EW3",
+      "height": 8.444444444444445,
+      "height_pt": 9.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-KEYN",
+      "align": "center",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          452.23213835713585,
+          44.91205769533545
+        ],
+        [
+          432.375,
+          15.193749999999998
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          433.783,
+          15.193749999999998
+        ],
+        [
+          433.37060634791067,
+          16.189356347910657
+        ],
+        [
+          432.375,
+          16.60175
+        ],
+        [
+          431.37939365208933,
+          16.189356347910657
+        ],
+        [
+          430.967,
+          15.193749999999998
+        ],
+        [
+          431.37939365208933,
+          14.198143652089339
+        ],
+        [
+          432.375,
+          13.785749999999998
+        ],
+        [
+          433.37060634791067,
+          14.198143652089339
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.5,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -31.987380952380953,
+          193.8434924
+        ],
+        [
+          -13.454047619047621,
+          193.8434924
+        ],
+        [
+          -13.454047619047621,
+          208.56349240000003
+        ],
+        [
+          -31.987380952380953,
+          208.56349240000003
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        -22.720714285714287,
+        201.20349240000002
+      ],
+      "content": "EW6",
+      "height": 8.444444444444445,
+      "height_pt": 9.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-KEYN",
+      "align": "center",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -13.454047619047621,
+          201.20349240000002
+        ],
+        [
+          -0.375,
+          201.20349240000002
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          1.0329999999999997,
+          201.20349240000002
+        ],
+        [
+          0.6206063479106587,
+          202.19909874791068
+        ],
+        [
+          -0.3749999999999999,
+          202.6114924
+        ],
+        [
+          -1.3706063479106585,
+          202.19909874791068
+        ],
+        [
+          -1.7829999999999997,
+          201.20349240000002
+        ],
+        [
+          -1.370606347910659,
+          200.20788605208935
+        ],
+        [
+          -0.3750000000000003,
+          199.79549240000003
+        ],
+        [
+          0.6206063479106585,
+          200.20788605208935
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.5,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           445.4540476190476,
           193.8434924
         ],
@@ -24323,7 +24539,7 @@
         454.7207142857143,
         201.20349240000002
       ],
-      "content": "EW4",
+      "content": "EW6",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -24940,7 +25156,8 @@
   "notes": [
     "ASSEMBLIES:",
     "RF3: House roof, 6:12: 5/8\" standard-weight gypsum board, 11 7/8\" TJI 230 rafters at 24\" with 6 7/8\" fiberglass cathedral batt and 5\" closed-cell spray polyurethane foam, 19/32\" CDX sheathing plywood, high-temp self-adhered butyl roof membrane, Metal Sales Image II Striated 16 in standing seam roofing, R-value R-53.1, required R-49",
-    "EW4: 2x6 exterior wall: 1/2\" standard-weight gypsum board, 2x6 studs at 16\" with fiberglass batt, 1/2\" CDX sheathing plywood, 4\" closed-cell spray polyurethane foam, 1/2\" air space, 2x4 horizontal furring at 24\", 1 1/4\" PBR exposed-fastener steel panel, R-value R-20+26 nominal U-0.023, required R-20 or 13+5 (U-0.057)",
+    "EW3: 2x6 exterior wall: 1/2\" standard-weight gypsum board, 2x6 LSL studs at 16\" with fiberglass batt, 1/2\" CDX sheathing plywood, 4\" closed-cell spray polyurethane foam, 1/2\" air space, 2x4 horizontal furring at 24\", 1 1/4\" PBR exposed-fastener steel panel, R-value R-20+26 nominal U-0.023, required R-20 or 13+5 (U-0.057)",
+    "EW6: 2x6 exterior wall: 1/2\" standard-weight gypsum board, 2x6 studs at 16\" with fiberglass batt, 1/2\" CDX sheathing plywood, 4\" closed-cell spray polyurethane foam, 1/2\" air space, 2x4 horizontal furring at 24\", 1 1/4\" PBR exposed-fastener steel panel, R-value R-20+26 nominal U-0.023, required R-20 or 13+5 (U-0.057)",
     "CW1: 10\" concrete foundation wall: 10\" cast-in-place concrete, below-grade waterproofing, 4\" XPS rigid insulation, 1/8\" Styro Industries Tuff II Concrete Grey acrylic foundation coating over mesh, R-value R-21.7, required R-15",
     "CW5: 8\" concrete foundation wall: 8\" cast-in-place concrete, below-grade waterproofing, 4\" XPS rigid insulation, 1/8\" Styro Industries Tuff II Concrete Grey acrylic foundation coating over mesh, R-value R-21.5, required R-15",
     "FL2: Floor: 3/4\" plywood subfloor, 11 7/8\" TJI 230 joists at 16\", 5/8\" standard-weight gypsum board ceiling",

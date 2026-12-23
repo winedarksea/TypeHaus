@@ -1,0 +1,252 @@
+"""Where an opening no string outside the plan locates stands: its nearer rough jamb, off the
+face of the studs (or the concrete) of the wall beside it."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Collection
+from dataclasses import dataclass
+
+from shapely.geometry import LineString, Polygon, box
+
+from typehaus.emit.draw._shared import to_in
+from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Box, Canvas, polygons
+from typehaus.emit.draw.floor_sheet.outdoor import leader
+from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, wall_shape
+from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
+from typehaus.emit.draw.plan_marks import opening_type_marks
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import opening_center, wall_frame
+from typehaus.resolve.model import ResolvedModel, ResolvedOpening, ResolvedWall
+from typehaus.takeoff.stone_pieces import inches_text
+
+_MEET_IN = 2.0        #: framing this near a wall's framing stands against it, or its board does
+_SQUARE = 0.1         #: how far off square a wall beside may stand
+_LEAST_IN = 0.25      #: a rough opening this near the studs beside it starts at them
+_LANES = 12           #: how far off its wall a string may stand, and its step on paper
+_LANE_IN = 0.05
+_TICK_IN = 0.04
+_CLOSE_IN = 0.55      #: two strings nearer than this on paper say which door each is
+LAYER = "A-ANNO-DIMS"
+
+
+@dataclass(frozen=True)
+class Jamb:
+    opening: ResolvedOpening
+    wall: ResolvedWall
+    face: float                       #: stations along the wall from its start, inches
+    edge: float
+    ends_wall: bool = False           #: no wall beside: ``face`` is the end of its own framing
+
+    @property
+    def distance(self) -> float:
+        return round(abs(self.edge - self.face) * 8.0) / 8.0
+
+    def point(self, station: float, off: float = 0.0) -> tuple[float, float]:
+        (ox, oy), (tx, ty), (nx, ny), _length = wall_frame(self.wall)
+        return (ox / M_PER_IN + tx * station + nx * off, oy / M_PER_IN + ty * station + ny * off)
+
+
+def jambs(model: ResolvedModel, storey: str, located: Collection[str]) -> list[Jamb]:
+    """One a cut opening not in ``located`` (tags)."""
+    walls = cut_walls(model, storey)
+    framing = {w.tag: _framing(w) for w in walls}
+    hosts = {w.tag: w for w in walls}
+    out = []
+    for opening in model.openings:
+        wall = hosts.get(opening.host_wall)
+        if wall is None or opening.tag in located or not cuts_through(opening):
+            continue
+        found = _nearer(opening, wall, walls, framing)
+        if found is not None:
+            out.append(found)
+    return out
+
+
+def _framing(wall: ResolvedWall) -> list[Polygon]:
+    return [Polygon([to_in(p) for p in layer.polygon]).buffer(0) for layer in wall.layers
+            if layer.function == "structure" and len(layer.polygon) >= 3]
+
+
+def _nearer(opening, wall, walls, framing) -> Jamb | None:
+    (ox, oy), (tx, ty), _n, _length = wall_frame(wall)
+    at = opening_center(wall, opening)
+    own = framing[wall.tag]
+    if at is None or not own:
+        return None
+
+    def along(shape: Polygon) -> list[float]:
+        return [(x - ox / M_PER_IN) * tx + (y - oy / M_PER_IN) * ty
+                for x, y in shape.exterior.coords]
+
+    middle = ((at[0] - ox) * tx + (at[1] - oy) * ty) / M_PER_IN
+    half = opening.width_m / M_PER_IN / 2.0
+    low, high = middle - half, middle + half
+    pocket = (opening.pocket_run_m or 0.0) * (opening.pocket_sign or 0) / M_PER_IN
+    low, high = min(low, low + pocket), max(high, high + pocket)  # its frame is in the opening
+    found: list[Jamb] = []
+    for other in walls:
+        _o, (ux, uy), _m, _l = wall_frame(other)
+        if other is wall or abs(tx * ux + ty * uy) > _SQUARE:
+            continue
+        for shape in framing[other.tag]:
+            if min(shape.distance(mine) for mine in own) > _MEET_IN:
+                continue
+            stations = along(shape)
+            if max(stations) <= low + 0.1:
+                found.append(Jamb(opening, wall, max(stations), low))
+            if min(stations) >= high - 0.1:
+                found.append(Jamb(opening, wall, min(stations), high))
+    if found:
+        return min(found, key=lambda j: abs(j.edge - j.face))
+    ends = [s for mine in own for s in along(mine)]
+    return min((Jamb(opening, wall, min(ends), low, True),
+                Jamb(opening, wall, max(ends), high, True)),
+               key=lambda j: abs(j.edge - j.face))
+
+
+def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection[str],
+               walls) -> bool:
+    """A short string beside each, clear of every mark and of the others; whether there was
+    one. ``walls`` is their cut poche."""
+    marks = opening_type_marks(model)
+    found = [j for j in jambs(model, storey, located)
+             if c.holds(j.point(j.edge)) and j.distance >= _LEAST_IN]
+    runs = [LineString([j.point(j.face), j.point(j.edge)]) for j in found]
+    drawn = False
+    for jamb, run in zip(found, runs, strict=True):
+        text = _text(jamb.distance)
+        mark = marks.get(jamb.opening.tag)
+        if mark and any(run is not other and run.distance(other) < _CLOSE_IN * c.per
+                        for other in runs):
+            text = f"{mark}: {text}"
+        spot = _spot(c, jamb, text, walls)
+        if spot is not None:
+            _reserve(c, jamb, spot[0])
+            _draw(c, jamb, spot[0])
+            c.text(spot[1], text, TAG, rotation=spot[2], layer=LAYER)
+            drawn = True
+            continue
+        # No room beside its line: the line, and the figure at a leader's end.
+        off = _clearest(c, jamb, walls)
+        clash = _clash(c, jamb, off, walls)
+        _reserve(c, jamb, off)
+        middle = jamb.point((jamb.face + jamb.edge) / 2.0, off)
+        if leader(c, middle, [(text, TAG)], "opening"):
+            _draw(c, jamb, off)
+            drawn = True
+            if clash:
+                c.lose(text, _around(jamb.point(jamb.face, off), jamb.point(jamb.edge, off)),
+                       kind="overlap", detail="its line runs through a mark or another dimension",
+                       dimension_kind="opening")
+    return drawn
+
+
+def _text(distance: float) -> str:
+    from typehaus.emit.draw.typography import feet_inches_8th
+
+    return inches_text(distance) if distance < 24.0 else feet_inches_8th(distance)
+
+
+def _spot(c: Canvas, jamb: Jamb, text: str, walls):
+    """``(offset of the line from the wall's axis, lettering centre, its turn)``."""
+    _o, (tx, ty), (nx, ny), _length = wall_frame(jamb.wall)
+    if min(abs(tx), abs(ty)) > 0.02:
+        return None  # lettering stands level or upright
+    level = abs(tx) > abs(ty)
+    low, high = sorted((jamb.face, jamb.edge))
+    middle, span = (low + high) / 2.0, high - low
+    w, h = c.size(text, TAG)
+    p = c.per
+    fits = span > w + 0.06 * p
+    turns = (0.0,) if level else (90.0,) if fits else (90.0, 0.0)
+    best = None
+    for side, step, off in _lanes(c, jamb):
+        a, b = jamb.point(low + min(0.8, span / 4), off), jamb.point(high, off)
+        line = 0.35 * step + 0.5 * c.cost(_around(a, b, 0.3))
+        if (best is not None and line >= best[0]) or _clash(c, jamb, off, walls):
+            continue
+        own_ink = [LineString(stroke) for stroke in _strokes(c, jamb, off)]
+        for turn in turns:
+            size = (w, h) if turn == 0.0 else (h, w)
+            along = size[0] if level else size[1]    # of the lettering, on the wall's run
+            deep = size[1] if level else size[0]
+            spots = [(middle + slide, off + way * (deep / 2.0 + 0.045 * p),
+                      0.15 * abs(slide) / p + (0.0 if way == side else 0.2))
+                     for way in (side, -side)
+                     for slide in (0.0, *(k * 0.08 * p * s for k in range(1, 7)
+                                          for s in (1, -1)))
+                     if abs(slide) < (span + along) / 2.0]   # still beside its line
+            spots += [(end + s * (along / 2.0 + 0.11 * p), off, 0.3)
+                      for end, s in ((high, 1.0), (low, -1.0))]
+            for station, out, own in spots:
+                x, y = jamb.point(station, out)
+                if not c.holds((x, y)):
+                    continue
+                at = (x - size[0] / 2, y - size[1] / 2, x + size[0] / 2, y + size[1] / 2)
+                cost = line + own + c.cost(at) + 3.0 * sum(
+                    box(*at).intersects(stroke) for stroke in own_ink)
+                if best is None or cost < best[0]:
+                    best = (cost, off, (x, y), turn)
+    return None if best is None or best[0] >= HARD else best[1:]
+
+
+def _wall_faces(jamb: Jamb) -> dict[float, float]:
+    """Offsets of the wall's two faces from its axis, by side."""
+    _o, _t, (nx, ny), _length = wall_frame(jamb.wall)
+    x0, y0 = jamb.point(0.0)
+    across = [(x - x0) * nx + (y - y0) * ny for part in polygons(wall_shape(jamb.wall))
+              for x, y in part.exterior.coords]
+    return {1.0: max(across), -1.0: min(across)}
+
+
+def _lanes(c: Canvas, jamb: Jamb) -> list[tuple[float, int, float]]:
+    """``(side, step, offset from the wall's axis)`` of each place its line may stand."""
+    middle = (jamb.face + jamb.edge) / 2.0
+    lanes = [(side, step, face + side * (0.08 + _LANE_IN * step) * c.per)
+             for side, face in _wall_faces(jamb).items() for step in range(_LANES)]
+    return [lane for lane in lanes if c.holds(jamb.point(middle, lane[2]))] or lanes[:1]
+
+
+def _strokes(c: Canvas, jamb: Jamb, off: float) -> list[tuple]:
+    """Its line, past its ticks, and its two witness lines from the wall's face."""
+    k = _TICK_IN * c.per
+    low, high = sorted((jamb.face, jamb.edge))
+    side = math.copysign(1.0, off - sum(_wall_faces(jamb).values()) / 2.0)
+    face = _wall_faces(jamb)[side] + side * 0.2
+    return [(jamb.point(low - k, off), jamb.point(high + k, off)),
+            *((jamb.point(at, face), jamb.point(at, off + side * k)) for at in (low, high))]
+
+
+def _clash(c: Canvas, jamb: Jamb, off: float, walls) -> int:
+    """How many marks, figures and other strings its line and witness lines would run through."""
+    return sum(c.crosses(a, b, walls) for a, b in _strokes(c, jamb, off))
+
+
+def _clearest(c: Canvas, jamb: Jamb, walls) -> float:
+    return min((off for _side, _step, off in _lanes(c, jamb)),
+               key=lambda off: (_clash(c, jamb, off, walls), c.cost(
+                   _around(jamb.point(jamb.face, off), jamb.point(jamb.edge, off), 0.3))))
+
+
+def _reserve(c: Canvas, jamb: Jamb, off: float) -> None:
+    line, *witnesses = _strokes(c, jamb, off)
+    c.keep_clear(box(*_around(*line, _TICK_IN * c.per)), HARD)
+    for a, b in witnesses:
+        c.keep_clear(box(*_around(a, b, 0.3)), HARD)
+
+
+def _draw(c: Canvas, jamb: Jamb, off: float) -> None:
+    a, b = jamb.point(jamb.face, off), jamb.point(jamb.edge, off)
+    c.line([a, b], LAYER, REFERENCE, fixed=True, soft=8.0)
+    k = _TICK_IN * c.per
+    past = off + math.copysign(k, off)
+    for station, (x, y) in ((jamb.face, a), (jamb.edge, b)):
+        c.line([(x - k, y - k), (x + k, y + k)], LAYER, LIGHT * 1.4, fixed=True)
+        c.line([jamb.point(station, off / 3.0), jamb.point(station, past)], LAYER, REFERENCE,
+               fixed=True)
+
+
+def _around(a, b, air: float = 0.0) -> Box:
+    return (min(a[0], b[0]) - air, min(a[1], b[1]) - air,
+            max(a[0], b[0]) + air, max(a[1], b[1]) + air)

@@ -6,6 +6,7 @@ import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.foundation_marks import column_span
 from typehaus.emit.draw.framing_levels import (
     MEMBER_CATEGORY_TITLES,
     FramedLevel,
@@ -86,12 +87,12 @@ def beam_post_schedule(model: ResolvedModel, marks: dict, beams: dict,
     for tag, post in posts.items():
         alike.setdefault(marks[tag], []).append(post)
     for mark, found in alike.items():
-        heights = sorted({p.height.meters for p in found if p.height is not None})
+        spans = [span for p in found if (span := column_span(model, p)) is not None]
         under = dict.fromkeys(support_words(model, p.supported_by or "", marks) or "Not stated"
                               for p in found)
         rows.append((mark, "Post" if mark.startswith("PS") else "Cast column",
                      _material(model, found[0]),
-                     ", ".join(dict.fromkeys(map(feet_inches, heights))) or NONE,
+                     ", ".join(sorted({feet_inches(top - foot) for foot, top in spans})) or NONE,
                      ", ".join(under)))
     return ScheduleTable(title="BEAM AND POST SCHEDULE",
                          columns=("MARK", "MEMBER", "SIZE", "LENGTH", "BEARS ON"),

@@ -109,7 +109,7 @@ def emit_walls(c: Canvas, model: ResolvedModel, storey: str) -> Polygon:
     poche = union_all([p.buffer(_JOIN_IN, join_style=2) for p in pieces]).buffer(
         -_JOIN_IN, join_style=2)
     _outline(c, poche, CUT, _WALL)
-    for part in polygons(poche):
+    for part in polygons(poche if c.clip is None else poche.intersection(c.clip)):
         c.keep_clear(part, HARD)
     for opening in openings:
         wall = model.wall(opening.host_wall)

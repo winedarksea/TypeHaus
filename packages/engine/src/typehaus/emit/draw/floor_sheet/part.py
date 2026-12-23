@@ -15,6 +15,7 @@ from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floor_sheet import features, labels
 from typehaus.emit.draw.floor_sheet.canvas import TAG, Box, Canvas
 from typehaus.emit.draw.floor_sheet.dims import LAYER, Frame, emit_dimensions, emit_overall
+from typehaus.emit.draw.floor_sheet.jambs import emit_jambs
 from typehaus.emit.draw.floor_sheet.outdoor import (
     emit_outdoor_sizes,
     emit_radon,
@@ -70,6 +71,8 @@ class Part:
     chases: bool = False
     types: SheetWalls | None = None
     decks: bool = False
+    jambs: bool = False                       #: an opening is set out where it stands
+    stepped: bool = False                     #: a string runs to one size of a wall of two
     rooms: tuple = ()                         #: rows of what small rooms could not letter
     foundation: str = "foundation.plan"       #: the view that draws what it stands on
 
@@ -192,6 +195,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
         _emit_whole_length(c, model, storey, frame, y, half)
     # No mark stands past the match line: that ground is on the other sheet.
     emit_references(c, house, storey, frame, {"S": "SWE", "N": "NWE"}.get(half, "SWEN"))
+    jambs = emit_jambs(c, model, storey, frame.located, poche)
     if y is not None:
         emit_match_line(c, y, frame, half == "S", (
             "MATCH LINE", f"{view.beyond}, {'NORTH' if half == 'S' else 'SOUTH'}"
@@ -200,7 +204,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     assert bounds is not None
     under = {"foundation": view_at(house, (bounds[1] + bounds[3]) / 2.0 * M_PER_IN)} if half else {}
     return Part(c, bounds, shown, alarms, _wall_kinds(model, storey), chases, types, bool(decks),
-                rooms=room_rows(cut), **under)
+                jambs, frame.stepped, rooms=room_rows(cut), **under)
 
 
 def _beyond_sheet(house: ResolvedModel, view: StoreyView, strip) -> str:
