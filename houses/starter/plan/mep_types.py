@@ -165,7 +165,9 @@ ERV = EquipmentType(
                                   ("exhaust", Service.EXHAUST_AIR)))),
     source=("Broan B160E75RT: 140 cfm at 0.2 in. w.g., 133 at 0.4 (the only two published "
             "stations); SRE 75% at 32 F (65 cfm), 63% at -13 F (66 cfm); 6 in. round top ports; "
-            "21 1/2 H x 21 W x 16 1/8 D in.; HVI certified. Weight and amps UNREAD. " + _B160),
+            "21 1/2 H x 21 W x 16 1/8 D in.; HVI certified; 120 V, 2.4 A, 163 W, 37 lb (spec "
+            "sheet Feb 2025, broan-nutone.com/getmedia/514709ca-fbe8-40d1-9f2b-546bbd33b698/"
+            "Spec_Sheet_B160E75RT_B160E75RS_1.pdf). " + _B160),
 )
 
 # Rheem ProTerra PROPH65 T2 RH400-SO (notes/p0_reads.md §10). Heights other than A and the

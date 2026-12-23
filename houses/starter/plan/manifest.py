@@ -26,7 +26,7 @@ from typehaus.library.transitions import GENERIC_TRANSITIONS
 
 from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts_erv, electrical,
                   electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
-                  furnace_vent, kitchen, kitchen_types, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
+                  furnace_vent, handrail_types, kitchen, kitchen_types, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
 from plan import earthwork, window_wells
 from plan.storeys import basement, garage, garage_foundation, main, upper
@@ -39,8 +39,11 @@ PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000001")
 
 # The house's window is Andersen 100 Series Low-E, U-0.28 / SHGC 0.28 (notes/sources_makers.md),
 # not the library's generic U-0.25: the energy reads use the product's numbers (p0_reads §9b).
+# Its guide's casement table (9045491 p.21) prints the 2640's clear opening, the WT-3048's.
+_CLEAR = {"WT-3048": {"net_clear_width": inch(21.6875), "net_clear_height": inch(41.8125)}}
 _WINDOW_TYPES = tuple(
-    t if t.tag.endswith("-HP") else t.model_copy(update={"u_factor": u_us(0.28), "shgc": 0.28})
+    t if t.tag.endswith("-HP") else t.model_copy(
+        update={"u_factor": u_us(0.28), "shgc": 0.28, **_CLEAR.get(t.tag, {})})
     for t in WINDOW_TYPES_16_INCH_MODULE)
 
 _library = Library(
@@ -63,7 +66,8 @@ _library = Library(
                              *grounding_types.GROUNDING_DEVICE_TYPES),
     furniture_types=(*STARTER_FURNITURE_TYPES, *lighting_types.MIRROR_TYPES,
                      *kitchen_types.KITCHEN_FURNITURE_TYPES),
-    products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
+    railing_types=handrail_types.RAILING_TYPES,
+    products=(*STARTER_FURNITURE_PRODUCTS, *handrail_types.HANDRAIL_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
               *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
               *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS,
               *siding_selection.SIDING_PRODUCTS, *mep_types.VANITY_PRODUCTS,

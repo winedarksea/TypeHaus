@@ -151,7 +151,8 @@ def _unit_row(model, opening, spec, marks, facts, refs, size_open: int = 0) -> t
             size_pair(opening.width_m, opening.height_m, 16), _fi(sill, 16),
             _fi(None if sill is None else sill + opening.height_m, 16),
             size_pair(*clear) if clear else missing, area_sf(*clear) if clear else NONE,
-            NONE if not escape else "Yes" if clear else f"Yes, size is open item {size_open}",
+            NONE if not escape else "Yes" if clear
+            else f"Needed; size not confirmed, open item {size_open}",
             tempered_text(spec, facts.glazing.get(opening.tag)),
             detail.section, detail.head, detail.sill)
 
