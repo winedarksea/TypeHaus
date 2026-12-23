@@ -34,7 +34,7 @@ Kind = Literal["lost", "reference", "overlap", "moved", "note"]
 DimensionKind = Literal["overall", "opening", "setout", "foundation", "framing_layout", "other"]
 
 KINDS: tuple[Kind, ...] = ("lost", "reference", "overlap", "moved", "note")   #: worst first
-#: The dimensions a crew sets out from. A later gate may refuse to issue a set that lost one.
+#: The dimensions a crew sets out from. A set that lost one is not issued (``cli.issue_gate``).
 CONTROLLING: frozenset[DimensionKind] = frozenset(
     {"overall", "opening", "setout", "foundation", "framing_layout"})
 
@@ -54,6 +54,11 @@ class PrintIssue:
     @property
     def controlling(self) -> bool:
         return self.dimension_kind in CONTROLLING
+
+    @property
+    def blocks(self) -> bool:
+        """A set with this issue is not issued."""
+        return self.kind == "lost" and self.controlling
 
     def as_row(self) -> dict[str, Any]:
         """The manifest's record."""

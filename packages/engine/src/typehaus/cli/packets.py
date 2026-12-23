@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import typer
@@ -46,6 +48,7 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
     """Draw ``name``'s packet, or every crew's, and enter each in ``out/packets``' manifest.
     ``field`` draws the sheets, laid out on ``size``, as 11x17 site pages."""
     from typehaus._meta import engine_version
+    from typehaus.cli.issue_gate import held_name, passes, stop
     from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.issue_status import engineering_line
     from typehaus.emit.draw.packet_writer import write_packets
@@ -78,26 +81,41 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
                           f"so each of its {len(crews)} trades gets a packet of its own: "
                           f"{', '.join(crews)}", soft_wrap=True)
         folder = directory / "out" / FOLDER
+        folder.mkdir(parents=True, exist_ok=True)
         set_id = issue_id(content_hash, index)
-        with set_issue_id(set_id):
-            written = write_packets(model, index, chosen, packages, folder,
-                                    suffix=PAPER_SUFFIX[paper], preferences=preferences,
-                                    profile=profile, checklist=checklist, paper=size,
-                                    house_dir=directory, field=field)
-    issues, edition = worst_first(found), FIELD if field else SHEET
+        with set_issue_id(set_id), TemporaryDirectory(dir=folder, prefix=".") as scratch:
+            drawn = write_packets(model, index, chosen, packages, Path(scratch),
+                                  suffix=PAPER_SUFFIX[paper], preferences=preferences,
+                                  profile=profile, checklist=checklist, paper=size,
+                                  house_dir=directory, field=field)
+            issues, edition = worst_first(found), FIELD if field else SHEET
+            graded = []
+            for packet in drawn:
+                final = folder / packet.path.name
+                graded.append((replace(packet, path=final),
+                               passes(packet.path, final, _of(packet, issues))))
+    written = [packet for packet, issued in graded if issued]
     rows = [{**sheet_manifest(packet.index, pdf_name=packet.path.name, paper=paper, issue=issue,
                               printed_at=date.today().isoformat(),
                               engine_version=engine_version(), content_hash=content_hash,
                               issue_id=set_id,
-                              issues=[i for i in issues if i.sheet in _numbers(packet)]),
+                              issues=_of(packet, issues)),
              "crew": packet.crew.key, "title": packet.crew.title, "edition": edition}
             for packet in written]
     path = enter(folder / MANIFEST, rows, replacing=(paper, edition) if name == ALL else None)
     for packet in written:
         console.print(f"wrote {packet.path} ({len(packet.index)} pages)", soft_wrap=True)
     console.print(f"wrote {path}", soft_wrap=True)
-    drawn = set().union(*map(_numbers, written))
-    print_issues([found for found in issues if found.sheet in drawn])
+    sheets = set().union(*(_numbers(packet) for packet, _issued in graded))
+    issues = [found for found in issues if found.sheet in sheets]
+    held = [held_name(packet.path) for packet, issued in graded if not issued]
+    if held:
+        stop(held, issues)
+    print_issues(issues)
+
+
+def _of(packet: Any, issues: Iterable[Any]) -> list[Any]:
+    return [found for found in issues if found.sheet in _numbers(packet)]
 
 
 def _numbers(packet: Any) -> set[str]:
