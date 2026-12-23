@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from shapely.geometry import MultiPoint, Polygon, box
 
 from typehaus.checks._authoring import advisory_fail, failed, not_applicable, passed, unknown
-from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding
 from typehaus.model.enums import AIR_SERVICE_DUCT_SYSTEM
 from typehaus.quantities import inch
@@ -292,11 +292,10 @@ def _seats(ctx: CheckContext, carriers: list[Obstacle], z0: float) -> list[Polyg
     from typehaus.resolve.room_floor import room_finished_floor_elevation
 
     seats = [o.shape for o in carriers if abs(o.z1_m - z0) <= _SEAT_TOL_M]
-    for room in ctx.model.rooms:
-        shape = _poly(room.clear_face or room.axis_face)
-        if shape is not None and abs(room_finished_floor_elevation(ctx.model, room) - z0) \
-                <= _SEAT_TOL_M:
-            seats.append(shape)
+    floors = shared(ctx, "placeable_interference.floors", lambda: [
+        (shape, room_finished_floor_elevation(ctx.model, room)) for room in ctx.model.rooms
+        if (shape := _poly(room.clear_face or room.axis_face)) is not None])
+    seats.extend(shape for shape, floor in floors if abs(floor - z0) <= _SEAT_TOL_M)
     return seats
 
 

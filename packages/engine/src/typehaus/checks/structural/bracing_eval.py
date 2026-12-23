@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from typehaus.checks.registry import shared
 from typehaus.checks.structural.bracing_tables import (
     GYPSUM_OMITTED_FACTOR,
     GYPSUM_OMITTED_METHODS,
@@ -111,6 +112,13 @@ class LineEvaluation:
                 f"({len(self.panels)} panel(s))")
 
 
+def braced_lines(model, storey: str) -> list[BracedWallLine]:
+    """``braced_wall_lines``, derived once per storey per check run: every storey count
+    asks it again. Keyed on the model, which the cached value holds on to."""
+    return list(shared(model, f"braced_lines:{storey}",
+                       lambda: (model, braced_wall_lines(model, storey)))[1])
+
+
 # --- story location ---------------------------------------------------------------------
 
 def braced_storeys(model, building: str) -> list[str]:
@@ -136,7 +144,7 @@ def _line_storeys(model, building: str) -> list[str]:
                       if s.building == building and not s.level),
                      key=lambda s: s.elevation.meters)
     return [s.tag for s in storeys
-            if any(line.kind == KIND_BRACED for line in braced_wall_lines(model, s.tag))]
+            if any(line.kind == KIND_BRACED for line in braced_lines(model, s.tag))]
 
 
 def _stack_for(model, storey: str) -> list[str]:
@@ -171,7 +179,7 @@ _SUPPORTS = {STORY_TOP: "roof_only", STORY_FIRST_OF_TWO: "roof_plus_1_floor",
 # --- the evaluation ---------------------------------------------------------------------
 
 def evaluate_storey(model, storey: str) -> list[LineEvaluation]:
-    lines = braced_wall_lines(model, storey)
+    lines = braced_lines(model, storey)
     panels, _unplaced = resolved_braced_wall_panels(model, storey, lines)
     return [evaluate_line(model, line, lines, panels) for line in lines
             if line.kind == KIND_BRACED]
@@ -381,7 +389,7 @@ def _beside(model, line: BracedWallLine) -> list[BracedWallLine]:
     here = model.plan.storey(line.storey)
     if here is None or not here.level:
         return []
-    found = [o for o in braced_wall_lines(model, here.level)
+    found = [o for o in braced_lines(model, here.level)
              if o.direction == line.direction and o.kind == KIND_BRACED]
     return sorted(found, key=lambda o: abs(_offset(o) - _offset(line)))[:1]
 
