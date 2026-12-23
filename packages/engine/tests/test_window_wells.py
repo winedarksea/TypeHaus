@@ -101,6 +101,70 @@ def test_a_deep_well_derives_a_ladder_and_grades_its_rungs(starter, well):
     assert [f.result for f in well_ladder(_ctx(plan, narrow))] == [Result.FAIL]
 
 
+def _depths(model, well, solid):
+    """``(depth off the house wall, z)`` of every vertex of the drawn ladder, inches."""
+    from typehaus.resolve.window_wells import WellFrame
+
+    frame = WellFrame(model.wall(well.wall_tag))
+    face, out = frame.xy(0.0, frame.face), frame.outward
+    return [(((x - face[0]) * out[0] + (y - face[1]) * out[1]) / IN, z / IN)
+            for x, y, z in solid.body_mesh.positions]
+
+
+def test_the_ladder_stands_on_the_front_wall_clear_of_the_sash(starter, well):
+    """starter_basis.md section 18: 36 + 2 x 1/2 - 3 1/2 - 3/4 = 32 3/4" clear at the floor."""
+    from shapely.geometry import Polygon
+
+    _plan, model = starter
+    ladder = next(s for s in model.solids if s.category == "window_well_ladder")
+    points = _depths(model, well, ladder)
+    assert min(d for d, _z in points) == pytest.approx(32.75)
+    assert well.ladder_clear_m / IN == pytest.approx(32.75)
+    assert well.ladder_encroachment_m / IN == pytest.approx(3.25)
+    assert not Polygon(well.ladder_ring).intersects(Polygon(well.swing_ring))
+    assert Polygon(well.outer_ring).contains(Polygon(well.ladder_ring))
+    bottom = well.bottom_z_m / IN
+    for d, z in points:  # course k's face is 36 + k/2, and it is 4" tall
+        assert d <= 36 + 0.5 * min(int((z - bottom) / 4 + 1e-6), well.courses - 1) + 1e-6
+    assert ladder.z0_m == pytest.approx(well.floor_z_m)
+    assert ladder.z1_m < well.rim_z_m
+
+
+def test_a_sash_that_reaches_the_ladder_fails_and_names_it(starter, monkeypatch):
+    import copy
+
+    from typehaus.resolve import window_wells
+
+    model = copy.copy(starter[1])
+    model.solids, model.window_wells = [], []
+    monkeypatch.setattr(window_wells, "_sash", lambda *_a: (40 * IN, 34 * IN))
+    window_wells.resolve_window_wells(model)
+    record = model.window_wells[0]
+    assert record.ladder_clear_m < record.sash_m < record.projection_m
+    assert record.swing_clear is False
+    finding = _grade(record, "R310.2.3")
+    assert finding.result is Result.FAIL and "ladder" in finding.message
+
+
+def test_a_liner_takes_a_plumb_ladder(starter, well):
+    from typehaus.resolve.window_well_solids import well_solids
+    from typehaus.resolve.window_wells import WellFrame, window_well_standard
+
+    plan, model = starter
+    standard = window_well_standard(plan)
+    built = well_solids(SimpleNamespace(solids=[]), WellFrame(model.wall(well.wall_tag)),
+                        well.storey, plan.by_tag(well.tag), standard,
+                        standard.row("corrugated_steel"), centre=1.0, width=50 * IN,
+                        projection=36 * IN, courses=0, rim_z=well.rim_z_m, floor_z=well.floor_z_m,
+                        bottom_z=well.bottom_z_m, liner_z0=well.rim_z_m - 48 * IN, bed=None,
+                        head_z=well.sill_z_m + 0.9, depth=well.depth_m, grade=well.grade_m)
+    ladder = next(s for s in built.solids if s.category == "window_well_ladder")
+    points = _depths(model, well, ladder)
+    floor = well.floor_z_m / IN
+    for level in (floor, floor + 49):  # the rail's foot and top
+        assert min(d for d, z in points if abs(z - level) < 1e-6) == pytest.approx(31.75)
+
+
 @pytest.mark.parametrize("drain, tile, expected", [
     ("stone_to_footing_drain", True, Result.PASS),
     ("standpipe", True, Result.PASS),

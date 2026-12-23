@@ -85,6 +85,11 @@ def _grade(r, code: str) -> Finding:
         return _fail(_WELL, f"{r.tag} does not stand at {r.opening_tag}: it must be centred on "
                      "it, against the finish face, and as wide as its rough opening", tags, code)
     if r.swing_clear is False:
+        if r.ladder_clear_m is not None and r.ladder_clear_m < r.sash_m <= r.projection_m:
+            return _fail(_WELL, f"{r.tag}: {r.opening_tag}'s {r.sash_m / _IN:.1f}\" casement "
+                         f"sash strikes the well ladder, {r.ladder_clear_m / _IN:.1f}\" off the "
+                         "house wall; R310.2.3 requires the well to let the opening fully open",
+                         tags, code)
         return _fail(_WELL, f"{r.tag}: {r.opening_tag}'s {r.sash_m / _IN:.0f}\" casement sash "
                      f"open to 90 degrees does not fit the {r.projection_m / _IN:.0f}\" x "
                      f"{r.width_m / _IN:.0f}\" net clear; R310.2.3 requires the well to let the "
@@ -106,6 +111,9 @@ def well_ladder(ctx: CheckContext) -> list[Finding]:
     out = []
     for r in records:
         depth = r.depth_m / _IN
+        # Only the required 36" is protected: projection past it is credited.
+        encroach = max(0.0, r.ladder_encroachment_m
+                       - max(0.0, r.projection_m - _MIN_DIMENSION_M))
         if r.depth_m <= _LADDER_DEPTH_M + _TOL:
             out.append(_pass(_LADDER, f"{r.tag} is {depth:.1f}\" rim to floor: no ladder is "
                              "required at 44\" or less", code))
@@ -115,16 +123,17 @@ def well_ladder(ctx: CheckContext) -> list[Finding]:
         elif (r.ladder_rung_width_m + _TOL < _MIN_RUNG_M
               or r.ladder_spacing_m > _MAX_SPACING_M + _TOL
               or r.ladder_projection_m + _TOL < _MIN_OFF_WALL_M
-              or r.ladder_encroachment_m > _MAX_ENCROACH_M + _TOL):
+              or encroach > _MAX_ENCROACH_M + _TOL):
             out.append(_fail(_LADDER, f"{r.tag}'s ladder misses R310.2.3.1: rungs "
                              f"{r.ladder_rung_width_m / _IN:.1f}\" wide (12\" min), "
                              f"{r.ladder_spacing_m / _IN:.1f}\" o.c. (18\" max), "
                              f"{r.ladder_projection_m / _IN:.1f}\" off the wall (3\" min), "
-                             f"{r.ladder_encroachment_m / _IN:.1f}\" encroaching (6\" max)",
+                             f"{encroach / _IN:.1f}\" encroaching (6\" max)",
                              (r.tag,), code))
         else:
             out.append(_pass(_LADDER, f"{r.tag} is {depth:.1f}\" deep with a {r.ladder_rungs}-"
-                             "rung ladder inside R310.2.3.1's limits", code))
+                             f"rung ladder inside R310.2.3.1's limits, {encroach / _IN:.2f}\" into "
+                             "the required 36\" (6\" max)", code))
     return out
 
 

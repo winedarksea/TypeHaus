@@ -33,7 +33,8 @@ WINDOW_WELL_PRODUCTS = (
                    "hinged or lift-off without tools from inside (R310.4). Model CONFIRM"),
     Product(tag="PROD-WELL-LADDER", brand="(retail)", model="bolt-on egress ladder",
             name="Galvanized bolt-on well ladder",
-            source="Retail egress ladder; rungs per R310.2.3.1. Model CONFIRM"),
+            source="Retail egress ladder; rungs per R310.2.3.1. Model CONFIRM, and that its "
+                   "install guide allows fixing the brackets to dry-stacked garden block"),
     Product(tag="PROD-CONCRETE-SCREW", brand="(retail)", model="3/16 x 3-1/4 in. masonry screw",
             name="Masonry screw fixing a window buck to concrete",
             source="Tapcon-class screw, 1 in. min. embedment, 16 in. o.c. per buck piece"),

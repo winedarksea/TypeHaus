@@ -244,7 +244,8 @@ or for exhaustive local verification.
   `model/window_well.py`): a `WindowWell` names its opening, construction row, drain and cover;
   `resolve/window_wells.py` centres block courses or a catalog liner on it, rim off the highest
   grade against it, floor off the sill, into `ResolvedModel.window_wells` (it displaces EX backfill and
-  cuts the earth sheet). Graded by `code.R310_2_3_window_well` / `_1_well_ladder` /
+  cuts the earth sheet). Its ladder stands on the front well wall, raked with the courses, and is
+  graded as drawn (`resolve/window_well_ladder.py`). Graded by `code.R310_2_3_window_well` / `_1_well_ladder` /
   `_2_well_drainage` / `R310_4_well_cover`, billed in `[window_wells]`. A window in bare
   concrete takes a cast-in buck, wrap and pan (`resolve/concrete_window_buck.py`).
 - **A truss attic is reached by an `AtticAccess`** (decisions #169, #173, `model/attic_access.py`):

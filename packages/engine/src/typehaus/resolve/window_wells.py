@@ -173,7 +173,8 @@ def _resolve(model, storey, well, standard, row, opening, wall, ground: GroundSu
     if sash is not None:
         swing = frame.rect(centre - sash[0] / 2, centre + sash[0] / 2, frame.face,
                            frame.face + sash[1])
-    cover, ladder = built.cover, built.ladder
+    cover, ladder, ladder_clear = built.cover, built.ladder, built.ladder_clear_m
+    sash_room = projection if ladder_clear is None else min(projection, ladder_clear)
     record = ResolvedWindowWell(
         uid=well.uid, tag=well.tag, storey=storey, opening_tag=opening.tag, wall_tag=wall.tag,
         construction=row.kind, drain=well.drain, inner_ring=inner, outer_ring=built.outer_ring,
@@ -181,7 +182,7 @@ def _resolve(model, storey, well, standard, row, opening, wall, ground: GroundSu
         rim_z_m=rim_z, floor_z_m=floor_z, bottom_z_m=bottom_z, sill_z_m=sill_z,
         centre_offset_m=0.0, face_gap_m=0.0, covers_opening=ro_w <= width + 1e-9,
         swing_ring=swing, swing_clear=None if sash is None else (
-            sash[1] <= projection + 1e-9 and sash[0] <= width + 1e-9),
+            sash[1] <= sash_room + 1e-9 and sash[0] <= width + 1e-9),
         sash_m=sash[1] if sash else 0.0, product_ref=row.product_ref, courses=courses,
         units=built.units, cap_product_ref=row.cap_product_ref if courses else None,
         caps=built.caps, steel_size_m=steel, anchor_ref=row.flange_anchor_ref if steel else None,
@@ -199,5 +200,6 @@ def _resolve(model, storey, well, standard, row, opening, wall, ground: GroundSu
         ladder_rung_width_m=ladder.rung_width.meters if ladder else 0.0,
         ladder_spacing_m=ladder.rung_spacing.meters if ladder else 0.0,
         ladder_projection_m=ladder.projection.meters if ladder else 0.0,
-        ladder_encroachment_m=ladder.encroachment.meters if ladder else 0.0)
+        ladder_ring=built.ladder_ring, ladder_clear_m=ladder_clear,
+        ladder_encroachment_m=0.0 if ladder_clear is None else projection - ladder_clear)
     return record, None

@@ -635,6 +635,12 @@ rated label is authored.
 - **Plan.** Width RO 30" + 2 x 6" = 42", up to the half-block module (5 7/8"): 47"; projection
   36"; 11.8 sf net clear at the bottom course (each course steps 1/2" back). The 24" sash
   (30" frame less two 75 mm schematic frames) opens to 90° inside the 36".
+- **Ladder.** On the front well wall, centred on the window, leaning 1/2" per 4" with the courses.
+  Rungs 12", 24", 36", 48" over the floor (50" - 2" over 12" = 4); rails stop at 49", 1" under the rim.
+  By hand, at the floor (12" over the bed bottom, the top of course 3): that course's face is
+  36 + 2 x 1/2 = 37" off the house wall; less 3 1/2" to the rung centre = 33 1/2"; less half the
+  1 1/2" rail = 32 3/4" clear. Encroachment 36 - 32 3/4 = 3 1/4" (6" max). Sash 30 - 2 x 2.953 =
+  24.09", so 8.66" from its open edge to the ladder.
 - **Block count.** Course k centreline (47 + k + 6.75) + 2 x (36 + k/2 + 3.375) over 11.75":
   12 to 14 a course, 194 units, 14 caps.
 - **Water.** No pipe into the tile (it runs to the sealed SM-RADON). A 12" stone column down
