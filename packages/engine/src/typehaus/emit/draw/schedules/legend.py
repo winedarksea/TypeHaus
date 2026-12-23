@@ -1,16 +1,20 @@
-"""G-003: a sample of each mark as the sheets draw it, then the line types and short words.
+"""G-003: a sample of each mark as the sheets draw it, the mark prefixes, line types and short
+words.
 
 Samples come from the sheets' own drawing helpers, so a mark that changes changes here.
 """
 
 from __future__ import annotations
 
+import logging
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from typehaus.emit.draw.floor_sheet.canvas import TAG, Canvas
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.mark_key import mark_tables
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, Symbol, Text
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.openings import HAND_LEGEND
@@ -19,6 +23,7 @@ from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, TAG_PT
 from typehaus.emit.draw.view_index import ViewRef, view_index
 from typehaus.resolve.model import ResolvedModel
 
+_LOG = logging.getLogger(__name__)
 _SCALE = 12.0            #: a scene whose model inch is a paper inch
 _PT = 1.0 / 72.0
 _SAMPLE_IN = 2.5         #: the column the samples stand in
@@ -78,11 +83,14 @@ def _marks(model: ResolvedModel) -> list[tuple[str, list[Mark]]]:
     bracing = views.series("bracing")
     marks = [Mark("Drawing title", "the drawing's number on its sheet, its title and its scale",
                   _caption_spot, 0.70)]
+    finish: list[Mark] = []
     if section is not None:
         marks.append(Mark("Section mark", "the building is cut here, seen the way the point "
                           "looks. Drawing number over the sheet it is drawn on", _section(section),
                           0.95))
     if elevation is not None:
+        finish.append(Mark("Finish letter", "on an elevation: an outside finish, listed on the "
+                           "same sheet", _finish))
         marks.append(Mark("Elevation mark", "this face of the building, seen the way the point "
                           "looks. Drawing number over the sheet it is drawn on",
                           _elevation(elevation), 0.95))
@@ -91,8 +99,9 @@ def _marks(model: ResolvedModel) -> list[tuple[str, list[Mark]]]:
                           "it is drawn on", _detail(detail), 0.75))
     marks += [
         Mark("Keyed note", "a keyed note, listed on the same sheet", _keyed),
-        Mark("Assembly letter", "a wall, roof or floor build-up, listed on the same sheet",
-             _assembly),
+        Mark("Build-up mark", "on a section: the wall type, roof, floor or slab it points at, "
+             "listed on the same sheet", _assembly),
+        *finish,
         Mark("Level", "the height of a floor, plate or ridge", _level),
         Mark("Dimension", "between the arrows or ticks, feet and inches", _dimension),
         Mark("Roof pitch", "inches of rise in 12 inches across", _pitch),
@@ -176,15 +185,23 @@ def _keyed(c: Canvas, scene: list, x: float, y: float) -> None:
 
 
 def _assembly(c: Canvas, scene: list, x: float, y: float) -> None:
-    from typehaus.emit.draw.key_marks import KEY_LAYER
+    _boxed(scene, x, y, "EW1", 0.16)
 
-    half = 0.115
-    scene += [Polyline(points=((x - half, y - half), (x + half, y - half), (x + half, y + half),
-                               (x - half, y + half)), closed=True, layer=KEY_LAYER,
+
+def _finish(c: Canvas, scene: list, x: float, y: float) -> None:
+    _boxed(scene, x, y, "A", 0.115)
+
+
+def _boxed(scene: list, x: float, y: float, text: str, wide: float) -> None:
+    from typehaus.emit.draw.key_marks import KEY_HALF_IN, KEY_LAYER
+
+    half = KEY_HALF_IN
+    scene += [Polyline(points=((x - wide, y - half), (x + wide, y - half), (x + wide, y + half),
+                               (x - wide, y + half)), closed=True, layer=KEY_LAYER,
                        lineweight=LIGHT),
-              Text(anchor=(x, y), content="A", height_pt=TAG_PT, align="center",
+              Text(anchor=(x, y), content=text, height_pt=TAG_PT, align="center",
                    layer=KEY_LAYER),
-              Polyline(points=((x + half, y), (x + 0.55, y)), layer=KEY_LAYER,
+              Polyline(points=((x + wide, y), (x + 0.55, y)), layer=KEY_LAYER,
                        lineweight=REFERENCE),
               Polyline(points=tuple((x + 0.55 + 0.022 * math.cos(k * math.pi / 4.0),
                                      y + 0.022 * math.sin(k * math.pi / 4.0)) for k in range(8)),
@@ -277,7 +294,7 @@ def _write_symbols_legend(pdf, model: ResolvedModel, number: str, name: str, *,
 
     with schedule_sheet(pdf, model, number, name) as fig:
         size = tuple(current_paper())
-        x0, _y0, x1, top = table_box(size)
+        x0, foot, x1, top = table_box(size)
         page_ = _Page(fig, model, size)
         third = (x1 - x0 - 2 * _GAP_IN) / 3.0
         columns = [x0 + i * (third + _GAP_IN) for i in range(3)]
@@ -285,17 +302,34 @@ def _write_symbols_legend(pdf, model: ResolvedModel, number: str, name: str, *,
         y = top
         for title, marks in groups:
             y = page_.block(title, marks, columns[0], y, third) - _BLOCK_IN
+        ends = [y]   #: where each column stops
         y = page_.plan_key(columns[1], top) - _BLOCK_IN
         if view_index(model).cite("foundation.plan"):
             y = page_.block("FOUNDATION PLAN MARKS", _foundation(model), columns[1], y,
                             third) - _BLOCK_IN
-        page_.lines(columns[1], y, third)
+        ends.append(page_.lines(columns[1], y, third) - _BLOCK_IN)
         y = top
         for block in symbols_legend_tables(model):
             laid = tables.lay(block, third)
             tables.draw_rows(fig, laid, 0, len(laid.rows), columns[2], y)
-            y -= tables.head_height(laid) + sum(r.height for r in laid.rows) + _BLOCK_IN
+            y -= _height(laid) + _BLOCK_IN
+        ends.append(y)
+        for block in mark_tables(model):   # each under whichever column ends highest
+            laid = tables.lay(block, third)
+            i = max(range(3), key=lambda j: ends[j])
+            if ends[i] - _height(laid) < foot:
+                report(_LOG, "lost", block.title.lower(), "no room on the sheet",
+                       "%s: no room for %s", number, block.title)
+                continue
+            tables.draw_rows(fig, laid, 0, len(laid.rows), columns[i], ends[i])
+            ends[i] -= _height(laid) + _BLOCK_IN
         page_.finish()
+
+
+def _height(laid) -> float:
+    from typehaus.emit.draw.schedules import tables
+
+    return tables.head_height(laid) + sum(row.height for row in laid.rows)
 
 
 class _Page:
