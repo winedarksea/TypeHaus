@@ -23,6 +23,7 @@ from typehaus.emit.draw.scene import (
     SceneBuilder,
     Text,
 )
+from typehaus.emit.draw.structural_dimensions import outside_words
 from typehaus.emit.draw.typography import ROOM_NAME_PT, TAG_PT, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.braced_walls import KIND_ENGINEERED, is_service_penetration
@@ -47,9 +48,11 @@ class LevelDrawing:
     """The level, drawn into ``b``."""
 
     def __init__(self, b: SceneBuilder, model: ResolvedModel, lines: Sequence[SheetLine],
-                 scale: float) -> None:
+                 scale: float, grid: Sequence[SheetLine] = (),
+                 holds: Sequence[HoldDown] = ()) -> None:
         self.b, self.model = b, model
-        self.lines = list(lines)
+        self.lines, self.grid = list(lines), list(grid)
+        self.holds = [row for row in holds if row.at is not None and row.line is not None]
         self.pt = model_in_per_pt(scale) * M_PER_IN  #: metres a printed point
         self.scale = scale
         self.solids: list[Polygon] = []
@@ -244,10 +247,15 @@ class LevelDrawing:
         """Panel edges off each line, then the spacing of the parallel lines."""
         for s in self.lines:
             axis = 0 if s.line.direction == "x" else 1
-            if not s.panels:
+            held = [row.at[axis] for row in self.holds if row.line.mark == s.mark
+                    and row.line.line.storey == s.line.storey]
+            if not s.panels and not held:
                 continue
             lo, hi = self._along(s)
             edges = [lo, hi]
+            if not s.panels:  # hold-downs alone, set out from the lines at the corners
+                cross = [o.across for o in self._bubbled() if o.line.direction != s.line.direction]
+                edges += [*held, *([min(cross), max(cross)] if cross else [])]
             for _mark, grade in s.panels:
                 a = lo + s.from_start(grade.panel.u0_m, grade.panel.u1_m)
                 edges += [a, a + grade.panel.u1_m - grade.panel.u0_m]
@@ -281,7 +289,23 @@ class LevelDrawing:
                    for shape in (*self.solids, *self.partitions))
 
     def _bubbled(self) -> list[SheetLine]:
-        return [s for s in self.lines if s.line.kind != KIND_ENGINEERED]
+        return [*(s for s in self.lines if s.line.kind != KIND_ENGINEERED), *self.grid]
+
+    def words(self) -> str:
+        """What the dimension strings run to."""
+        faces = {outside_words(self.model, [w for tag in s.line.wall_tags
+                                            if (w := self._wall(tag, s.line.storey))],
+                               1 if s.line.direction == "x" else 0, (s.across, s.across))
+                 for s in self._bubbled()}
+        face = faces.pop().lower() if len(faces) == 1 else "walls"
+        if " and " in face:  # where sheathing meets the framing, the framing's own face
+            face = next(name for name in face.split(" and ") if name != "sheathing")
+        at = f", at the outside of the {face}" if face != "walls" else ""
+        bare = {row.line.mark for row in self.holds if not row.line.panels}
+        near = [*(["panel edges"] if any(s.panels for s in self.lines) else []),
+                *(["hold-downs"] if bare else [])]
+        return (f"Dimensions beside a wall run to its {' and '.join(near)}; the others run"
+                if near else "Dimensions run") + f" between braced wall lines{at}."
 
     def _bounds(self) -> tuple[float, float, float, float] | None:
         """The outside faces of the walls on bubbled lines."""
@@ -330,7 +354,8 @@ class LevelDrawing:
                 self.b.add(Polyline(points=tuple(to_in((
                     at[0] + radius * math.cos(math.tau * i / 36),
                     at[1] + radius * math.sin(math.tau * i / 36))) for i in range(36)),
-                    layer=BWL_LAYER, closed=True, lineweight=CUT, tag=s.line.tag))
+                    layer=BWL_LAYER, closed=True, tag=s.line.tag,
+                    lineweight=LIGHT if s in self.grid else CUT))
                 self.b.add(Text(anchor=to_in(at), content=s.mark, height_pt=ROOM_NAME_PT,
                                 layer=BWL_LAYER, align="center"))
 

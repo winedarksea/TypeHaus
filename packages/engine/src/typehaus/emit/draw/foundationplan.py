@@ -24,7 +24,6 @@ from typehaus.emit.draw.foundation_labels import (
     Label,
     add_label,
     area_label,
-    emit_detail_refs,
     point_label,
     run_label,
 )
@@ -61,6 +60,7 @@ from typehaus.emit.draw.foundation_views import (
     emit_match_line,
     match_line,
 )
+from typehaus.emit.draw.plan_details import emit_plan_details, foundation_details
 from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder
 from typehaus.emit.draw.schedule_block import (
     BlockMetrics,
@@ -82,8 +82,10 @@ if TYPE_CHECKING:
     from typehaus.checks.jurisdiction import JurisdictionProfile
 
 _ABREAST_M = 6.0 * M_PER_IN
-_BLOCK_ORDER = ("FOOTING AND PAD", "WALL SCHEDULE", "REINFORCEMENT", "COLUMN", "NOTES",
-                "OPEN ITEMS", "SLAB", "BED", "ANCHOR", "RADON", "SLEEVE")
+_BLOCK_ORDER = ("FOOTING AND PAD", "LOCATIONS", "WALL SCHEDULE", "REINFORCEMENT", "COLUMN", "NOTES",
+                "OPEN ITEMS", "SLEEVE", "BED", "ANCHOR", "RADON", "SLAB")
+#: A leader runs up or down off a step, not along the wall it is in.
+_STEP_ANGLES = (*range(30, 121, 15), *range(240, 331, 15))
 TIE_TEXT = "TIE POINT T"  #: the corner that registers the two sheets
 
 
@@ -129,12 +131,16 @@ def _emit_part(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, ge
     xs = [p[0] for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
     ys = [p[1] for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
     within = (min(xs), min(ys), max(xs), max(ys))
-    emit_detail_refs(b, model, scale, (part.lo, part.hi),
-                     [at for _lower, _upper, at in footing_steps(model)])
-    emit_structural_tiers(b, foundation_tiers(model, part), scale)
+    match = SceneBuilder(name="match-line", units="in")
     if part is not WHOLE:
-        emit_match_line(b, part, within[0] - 20.0 * per_pt, within[2] + 30.0 * per_pt,
+        emit_match_line(match, part, within[0] - 20.0 * per_pt, within[2] + 30.0 * per_pt,
                         _past_the_line(model, part), DIM_STRING_PT, 8.0 * per_pt)
+    emit_plan_details(b, [found for found in foundation_details(model)
+                          if part.holds(found.run.at(0.5)[1])], scale,
+                      [at for _lower, _upper, at in footing_steps(model)], match.build().nodes)
+    emit_structural_tiers(b, foundation_tiers(model, part), scale, kind="foundation")
+    for node in match.build().nodes:
+        b.add(node)
     # No callout past a match line; the lane outside the work is only on the free sides.
     lane = LANE_PT * per_pt
     room = (within[0], part.lo / M_PER_IN + lane if part.beyond is not None else within[1],
@@ -189,7 +195,8 @@ def _labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: flo
             out.append(point_label(
                 f"foundation:step-{index}",
                 f"STEP {inches(upper.z0_m - lower.z0_m)}\n{elevation_feet(lower.z0_m)} TO "
-                f"{elevation_feet(upper.z0_m)}", at, 0.2, scale, within, 55))
+                f"{elevation_feet(upper.z0_m)}", at, 0.2, scale, within, 47,
+                _STEP_ANGLES))
     groups = _sleeve_groups(model)
     spots = [Point([s.center for s in group][0]) if len(group) == 1
              else LineString([s.center for s in group]).centroid for group in groups]

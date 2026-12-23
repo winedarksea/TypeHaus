@@ -15,8 +15,8 @@ carrying a light-frame wall on the weather envelope. Its ``kind`` is MEASURED, a
 - ``foundation`` — no wall resolves a framing member in its STRUCTURE layer (a liner's
   furring is not a stud).
 - ``interior`` — rooms on both sides of every wall.
-- ``infill`` — framed, on a storey that carries R404 foundation walls: its lateral system is
-  the concrete box around it.
+- ``infill`` — framed, between R404 foundation walls on its own line that rise as high as it
+  does: its lateral system is the concrete box around it. A stem wall under it is not one.
 - ``braced`` — everything else.
 
 **A braced line may ALSO receive a delivered shear** (``delivered_by``, 2026-09-29): a
@@ -70,6 +70,9 @@ KIND_INFILL = "infill"
 
 _PLATE_MAX_M = 12.0 * M_PER_IN
 _MERGE_TOL_M = 0.25 * M_PER_IN
+#: Walls under one floor top out within its depth: one stops under the joists, one at the deck.
+_FLOOR_DEPTH_M = 18.0 * M_PER_IN
+_BESIDE_M = 12.0 * M_PER_IN   #: a foundation wall this near a framed line, or its end, meets it
 #: The service-penetration threshold (see module docstring): no code basis.
 PENETRATION_MAX_IN = 24.0
 #: How far off a wall's axis the both-sides room probe looks.
@@ -196,11 +199,29 @@ def _with_kind(model, line: BracedWallLine, walls) -> BracedWallLine:
         kind = KIND_FOUNDATION
     elif all(_rooms_both_sides(model, w) for w in members if _frames_structure(w)):
         kind = KIND_INTERIOR
-    elif any(w.is_foundation for w in model.walls if w.storey == line.storey):
+    elif _between_foundation_walls(model, line, members):
         kind = KIND_INFILL
     else:
         kind = KIND_BRACED
     return _replace(line, kind)
+
+
+def _between_foundation_walls(model, line: BracedWallLine, members) -> bool:
+    """A foundation wall on this line past each of its ends, reaching about its top, so the
+    floor over the framing bears on the concrete too. A stem wall is what framing stands on."""
+    along = 0 if line.direction == "x" else 1
+    lo, hi = sorted((line.p0[along], line.p1[along]))
+    top = max(w.z1_m for w in members)
+    past = [False, False]
+    for wall in model.walls:
+        if (wall.storey != line.storey or not wall.is_foundation
+                or wall.z1_m < top - _FLOOR_DEPTH_M
+                or any(abs(p[1 - along] - line.p0[1 - along]) > _BESIDE_M for p in wall.axis)):
+            continue
+        a, z = sorted(p[along] for p in wall.axis)
+        past[0] |= a < lo and abs(z - lo) <= _BESIDE_M
+        past[1] |= z > hi and abs(a - hi) <= _BESIDE_M
+    return all(past)
 
 
 def delivering_roofs(plan, wall_tags) -> tuple[str, ...]:

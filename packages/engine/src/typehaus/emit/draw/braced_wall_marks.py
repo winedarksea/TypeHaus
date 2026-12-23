@@ -148,6 +148,28 @@ def sheet_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
                      lambda: (index, _sheet_lines(model, storey)))[1])
 
 
+def grid_lines(model: ResolvedModel, storey: str, lines: list[SheetLine]) -> list[SheetLine]:
+    """Lines of the building's other floors, nearest first, that place this one: the marks this
+    level lacks on an axis where it has no two lines of its own to measure between."""
+    marks, here = line_marks(model), {s.mark for s in lines}
+    order = [primary.tag for primary, _here in model.plan.levels()]
+    own = {model.plan.building_of(s.line.storey) for s in lines}
+    level = {tag: i for i, primary in enumerate(order) for tag in model.plan.level_of(primary)}
+    out: dict[str, SheetLine] = {}
+    for direction in ("x", "y"):
+        if not lines or sum(s.line.direction == direction for s in lines) > 1:
+            continue
+        for tag in sorted(level, key=lambda t: abs(level[t] - level[storey])):
+            if model.plan.building_of(tag) not in own:
+                continue
+            for line in drawn_lines(model, tag):
+                mark = marks.get((tag, line.tag), "")
+                if (line.direction == direction and line.kind == KIND_BRACED
+                        and mark and mark not in here):
+                    out.setdefault(mark, SheetLine(line, mark, "", _outdoors(model, line)))
+    return list(out.values())
+
+
 def _sheet_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
     marks = line_marks(model)
     out = []
