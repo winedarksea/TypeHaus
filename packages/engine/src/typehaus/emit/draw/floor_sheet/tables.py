@@ -86,9 +86,14 @@ def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
     over = "Roof framing" if garage else "Floor framing and headers"
     framing = index.series("roof_framing" if garage else "framing")
     notes = [
-        "Dimensions run from the outside face of wall sheathing or concrete to the faces of "
-        "studs, and to the centers of openings. Openings in concrete and overhead doors are "
-        "dimensioned to both edges.",
+        "Dimensions round the plan run from the outside face of wall sheathing or concrete to "
+        "the centers of openings, and to the south or west face of the studs or concrete of "
+        "inside walls" + (", the longer run where a wall changes thickness"
+                          if part.stepped else "")
+        + ". Openings in concrete and overhead doors are dimensioned to both edges.",
+        ("Dimensions at an inside opening run from the nearest face of the studs beside it to "
+         "the edge of its rough opening. An inside opening with none starts at those studs."
+         if part.jambs else ""),
         ("Outdoor floors are dimensioned inside their edges; a deck against the house, from the "
          "sheathing." if part.decks else ""),
         "Room areas are inside finished walls. CLG is finished floor to finished ceiling.",
@@ -176,7 +181,7 @@ def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str], marks: set[st
     y -= 0.40 * p
     k = 0.045 * p
     for ticks, text in (((-0.22, 0.0, 0.22), "Openings: string nearest the plan"),
-                        ((-0.22, -0.02, 0.05, 0.22), "Walls: next string out"),
+                        ((-0.22, -0.06, 0.10, 0.22), "Inside walls: next string out"),
                         ((-0.22, 0.22), "Overall: outermost string")):
         c.line([(middle - 0.22 * p, y), (middle + 0.22 * p, y)], "A-ANNO-DIMS", LIGHT)
         for t in ticks:
