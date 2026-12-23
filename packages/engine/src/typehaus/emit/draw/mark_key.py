@@ -27,7 +27,8 @@ Marks = Callable[[ResolvedModel], Iterable[str]]
 class MarkFamily:
     prefix: str
     meaning: str
-    views: tuple[str, ...]   #: a view id, or a family of views (``framing``)
+    #: View ids, or families of views (``framing``); or what finds them in a house.
+    views: tuple[str, ...] | Callable[[ResolvedModel], tuple[str, ...]]
     marks: Marks
 
 
@@ -41,6 +42,15 @@ def _wall(model: ResolvedModel) -> Iterable[str]:
     from typehaus.emit.draw.floor_sheet.wall_types import typed_walls
 
     return (mark for mark, _type in typed_walls(model).values())
+
+
+def _concrete_on(model: ResolvedModel) -> tuple[str, ...]:
+    """A slab house's plans cut no concrete wall; its sections do."""
+    from typehaus.emit.draw.floor_sheet.wall_types import plan_types
+
+    cut = any(kind.letter == "CW" for primary, _here in model.plan.levels()
+              for kind in plan_types(model, primary.tag).values())
+    return _WALLS if cut else ("section",)
 
 
 def _build_up(model: ResolvedModel) -> Iterable[str]:
@@ -106,6 +116,8 @@ _FOUNDATION = ("foundation.plan",)
 _FRAMING, _ROOF = ("framing",), ("roof_framing",)
 _WALLS = ("plan", "section")
 _DUCTS = ("schedule.ducts",)
+#: Where one title would read for either prefix.
+_BLOCKING = {"BL": "Blocking in a floor", "BK": "Blocking in a roof"}
 
 GROUPS: tuple[tuple[str, tuple[MarkFamily, ...]], ...] = (
     ("Architectural", (
@@ -113,8 +125,8 @@ GROUPS: tuple[tuple[str, tuple[MarkFamily, ...]], ...] = (
         MarkFamily("W", "Window", ("schedule.windows",), _opening),
         MarkFamily("HW", "Door hardware set", ("schedule.doors",), _door_hardware),
         MarkFamily("EW", "Exterior wall type", _WALLS, _wall),
-        MarkFamily("IW", "Interior wall type", _WALLS, _wall),
-        MarkFamily("CW", "Concrete or masonry wall type", _WALLS, _wall),
+        MarkFamily("IW", "Interior wall type", ("plan",), _wall),
+        MarkFamily("CW", "Concrete or masonry wall type", _concrete_on, _wall),
         MarkFamily("RF", "Roof build-up", ("section",), _build_up),
         MarkFamily("FL", "Floor build-up", ("section",), _build_up),
         MarkFamily("CT", "Countertop", ("schedule.casework",), _countertop),
@@ -130,13 +142,13 @@ GROUPS: tuple[tuple[str, tuple[MarkFamily, ...]], ...] = (
         MarkFamily("S", "Slab", _FOUNDATION, _foundation),
     )),
     ("Framing", (
-        *(MarkFamily(prefix, title.capitalize(), _FRAMING, _framing)
+        *(MarkFamily(prefix, _BLOCKING.get(prefix, title.capitalize()), _FRAMING, _framing)
           for _kind, prefix, title in MEMBER_CATEGORY_TITLES),
         MarkFamily("FO", "Floor opening", _FRAMING, _framing),
         MarkFamily("H", "Header over a door or window", (*_FRAMING, *_ROOF), _framing),
         MarkFamily("BM", "Beam", (*_FRAMING, *_ROOF), _framing),
         MarkFamily("PS", "Post", (*_FRAMING, *_ROOF), _framing),
-        *(MarkFamily(prefix, title, _ROOF, _roof)
+        *(MarkFamily(prefix, _BLOCKING.get(prefix, title), _ROOF, _roof)
           for _kind, prefix, title in ROOF_MEMBER_CATEGORIES),
         MarkFamily("SW", "Engineered shear wall", ("bracing",), _shear_wall),
         MarkFamily("HD", "Hold-down", ("bracing",), _hold_down),
@@ -183,7 +195,8 @@ def mark_rows(model: ResolvedModel) -> list[tuple[str, str, str, str]]:
     have: dict[Marks, set[str]] = {}
     for group, families in GROUPS:
         for family in families:
-            if not (where := _where(views, family.views)):
+            listed = family.views(model) if callable(family.views) else family.views
+            if not (where := _where(views, listed)):
                 continue
             if family.marks not in have:
                 have[family.marks] = {prefix_of(mark) for mark in family.marks(model)}
@@ -202,5 +215,5 @@ def mark_tables(model: ResolvedModel) -> list[ScheduleTable]:
     groups: dict[str, list[tuple[str, str, str]]] = {}
     for group, *row in mark_rows(model):
         groups.setdefault(group, []).append(tuple(row))
-    return [ScheduleTable(f"{group.upper()} MARKS", ("MARK", "MEANING", "LISTED ON"),
+    return [ScheduleTable(f"{group.upper()} MARKS", ("MARK", "MEANING", "SHEETS"),
                           tuple(rows)) for group, rows in groups.items()]

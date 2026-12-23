@@ -79,6 +79,8 @@ def roof_name(model: ResolvedModel, tag: str) -> str:
     names = Counter(tag_words(roof.tag) for roof in model.roofs)
     if names[words] > 1:  # two roofs reading alike keep their codes apart
         words = " ".join(re.split(r"[-_]+", tag)[1:]).lower()
+    if not re.search(r"[a-z]", words):  # RF-1 names nothing but its number
+        return f"Roof {words}" if len(model.roofs) > 1 else "Roof"
     return sentence(words if words.endswith("roof") else f"{words} roof")
 
 

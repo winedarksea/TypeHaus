@@ -184,7 +184,7 @@ def parting_walls(model: ResolvedModel) -> frozenset[str]:
     return frozenset(found)
 
 
-def _kinds(house: ResolvedModel, storey: str) -> dict[str, WallType]:
+def plan_types(house: ResolvedModel, storey: str) -> dict[str, WallType]:
     """The type of each wall the plan of ``storey`` cuts."""
     kinds = _house_kinds(house)[0]
     return {w.tag: kinds[w.tag] for w in cut_walls(model_at_level(house, storey), storey)
@@ -235,7 +235,7 @@ def _typed(house: ResolvedModel) -> tuple[dict[str, WallType], dict[WallType, st
 
 def emit_wall_marks(c: Canvas, house: ResolvedModel, storey: str) -> SheetWalls:
     """Every wall of a type its class's typical is not, marked beside it."""
-    kinds, marks = _kinds(house, storey), _marks(house)
+    kinds, marks = plan_types(house, storey), _marks(house)
     model = model_at_level(house, storey)
     walls = [w for w in cut_walls(model, storey) if w.tag in kinds and c.holds(_middle(w))]
     lengths: dict[str, Counter] = {}
