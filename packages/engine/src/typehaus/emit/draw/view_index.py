@@ -35,7 +35,7 @@ DEFAULT_SHEETS: dict[str, str] = {
     "foundation.plan": "S-100",
     "elevation.north": "A-201", "elevation.south": "A-202",
     "elevation.east": "A-203", "elevation.west": "A-204",
-    "section.center": "A-301", "detail.guards": "A-606",
+    "section.center": "A-301", "section.cross": "A-310", "detail.guards": "A-606",
     "schedule.framing": "S-601", "schedule.hardware": "S-602", "schedule.engineering": "S-603",
     "schedule.fasteners": "S-604",
     "schedule.doors": "A-601", "schedule.windows": "A-602", "schedule.finishes": "A-603",
@@ -48,6 +48,7 @@ DEFAULT_SHEETS: dict[str, str] = {
 #: The number a series starts from: one view per storey, roof, stair, slice or room group.
 SERIES_SHEETS: dict[str, str] = {
     "framing": "S-101", "roof_framing": "S-102", "bracing": "S-103", "winder": "S-501",
+    "section.stair": "A-320",
     "plan": "A-101", "enlarged.bath": "A-401", "enlarged.mechanical": "A-402",
     "enlarged.plumbing": "P-401", "plumbing": "P-101", "drainage": "P-201",
     "hvac": "M-101", "electrical": "E-101", "lighting": "E-201",

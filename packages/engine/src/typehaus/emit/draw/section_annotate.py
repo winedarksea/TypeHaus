@@ -25,6 +25,7 @@ from typehaus.emit.draw.section_breaks import crop_breaks
 from typehaus.emit.draw.section_callouts import _detail_callouts, callout_anchors
 from typehaus.emit.draw.section_keys import Key
 from typehaus.emit.draw.section_levels import emit_ladder, rungs
+from typehaus.emit.draw.section_marks import cut_marks, headroom_dimensions
 from typehaus.emit.draw.section_place import LEVEL_LINE, ClearPaper, broken_round
 from typehaus.emit.draw.section_poche import Cut, ground_nodes
 from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, TAG_PT
@@ -54,6 +55,7 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
     b.extend(nodes)
     breaks = crop_breaks(model, plane, cut, crop, 12.0 / scale)
     paper = ClearPaper(scale, drawn_shapes(model, cut, [*nodes, *breaks]), faint_shapes(nodes))
+    dimensions = [*dimensions, *headroom_dimensions(model, plane, crop, paper)]
     for node in dimensions:
         paper.take(dimension_box(paper, node))
     b.extend(list(ground_nodes(cut)))
@@ -80,6 +82,7 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
         report(_LOG, "lost", text, "no clear paper", "no clear paper for %r", text)
     b.extend(_detail_callouts(model, paper, plane, scale, (u0 + u1) / 2.0, crop))
     _keys(b, paper, keys)
+    cut_marks(b, paper, model, plane, cut, crop)
     b.extend(list(dimensions))
     return broken_round(b.build().nodes, BEYOND_LAYER, paper.labels())
 
