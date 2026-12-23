@@ -12,10 +12,10 @@ from typehaus.emit.draw.field.pages import FieldPage, FieldSheet
 from typehaus.emit.draw.field.tasks.crop import TaskCaption
 from typehaus.emit.draw.field.tasks.marked import FixedCrop, MarkedPlan, in_order
 from typehaus.emit.draw.field.tasks.page import Captioned, compose
-from typehaus.emit.draw.field.tiles import cuts
+from typehaus.emit.draw.field.tiles import cuts, inside
 from typehaus.emit.draw.paper import LEDGER
 from typehaus.emit.draw.print_report import on_sheet, report
-from typehaus.emit.draw.scene import Text
+from typehaus.emit.draw.scene import Polyline, Text
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.sheet_geometry import Rect, content_box
 from typehaus.emit.draw.sheet_spec import SheetSpec
@@ -27,6 +27,7 @@ _LAYER = "S-WALL-BRCE"
 _BESIDE_IN = 0.75      #: shown each side of a line, its panels' lengths among it
 _PAST_IN = 0.35        #: and past its ends
 _SHOWN_IN = 0.30       #: past a cut
+_BUBBLE_IN = 2.5       #: a line's bubble this near its panels is shown with them
 _CAPTION_IN = 0.75
 
 
@@ -44,20 +45,25 @@ class _Lines:
     plan: MarkedPlan
 
     def sheets(self) -> Iterator[FieldSheet]:
-        """Neighbouring lines together while a page holds them."""
-        pages: list[tuple[list[str], FieldPage]] = []
+        """Neighbouring lines together while a page holds them; a long one on two."""
+        pages: list[tuple[list[str], tuple[FieldPage, ...]]] = []
         for line in self._strips:
-            if pages and (page := self._page([*pages[-1][0], line])) is not None:
-                pages[-1] = [*pages[-1][0], line], page
+            if pages and len(pages[-1][1]) == 1 and (
+                    page := self._page([*pages[-1][0], line])) is not None:
+                pages[-1] = [*pages[-1][0], line], (page,)
             elif (page := self._page([line])) is not None:
-                pages.append(([line], page))
+                pages.append(([line], (page,)))
+            elif len(both := [page for i in range(len(self._strips[line]))
+                              if (page := self._page([line], only=i))]) == 2 == len(
+                                  self._strips[line]):
+                pages.append(([line], tuple(both)))
             else:
                 with on_sheet(self.spec.number):
                     report(_LOG, "moved", f"braced wall line {line}", "does not fit a task page",
                            "%s: braced wall line %s does not fit a task page",
                            self.spec.number, line)
-        for lines, page in pages:
-            yield FieldSheet("", f"{self._name}, {_lines(lines)}", (page,),
+        for lines, shown in pages:
+            yield FieldSheet("", f"{self._name}, {_lines(lines)}", shown,
                              parents=(self.spec.number,), covers=", ".join(in_order(
                                  mark for line in lines for mark in self._panels(line))),
                              phase=_PHASE, trades=frozenset({"framing"}))
@@ -74,10 +80,7 @@ class _Lines:
         out = {}
         for line in in_order({mark.partition(".")[0] for _box, found in self._braced
                               for mark in found if "." in mark}):
-            boxes = [box for box, found in self._braced
-                     if any(mark.partition(".")[0] == line for mark in found)]
-            x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
-            x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+            x0, y0, x1, y1 = self._extent(line)
             across = x1 - x0 >= y1 - y0
             dx, dy = (_PAST_IN, _BESIDE_IN) if across else (_BESIDE_IN, _PAST_IN)
             ink = self.plan.drawing.ink
@@ -85,6 +88,20 @@ class _Lines:
                      min(ink[2], x1 + dx), min(ink[3], y1 + dy))
             out[line] = self._lengths(whole, 0 if across else 1)
         return out
+
+    def _extent(self, line: str) -> Rect:
+        """Round the panels of ``line`` and their lettering, and the line's bubble by them."""
+        per, panels = self.plan.drawing.per, self._panels(line)
+        boxes = [box for box, found in self._braced if found & panels]
+        for node in self.plan.drawing.scene.nodes:
+            if isinstance(node, Polyline) and node.layer == _LAYER and node.tag in panels:
+                us, vs = zip(*((x * per, y * per) for x, y in node.points), strict=True)
+                boxes.append((min(us), min(vs), max(us), max(vs)))
+        has = _round(boxes)
+        near = (has[0] - _BUBBLE_IN, has[1] - _BUBBLE_IN, has[2] + _BUBBLE_IN,
+                has[3] + _BUBBLE_IN)
+        return _round([has, *(box for box, found in self._braced
+                              if line in found and inside(box, near))])
 
     @property
     def _braced(self) -> list[tuple[Rect, set[str]]]:
@@ -108,17 +125,20 @@ class _Lines:
         return {mark for _box, found in self._braced for mark in found
                 if mark.partition(".")[0] == line and "." in mark}
 
-    def _page(self, lines: Sequence[str]) -> FieldPage | None:
+    def _page(self, lines: Sequence[str], only: int | None = None) -> FieldPage | None:
+        """``lines`` on one page, or the strip ``only`` of one with the rows of its panels."""
         crops: list[Captioned] = []
         drawing = self.plan.drawing
         rects = [(line, i, rect, len(self._strips[line])) for line in lines
-                 for i, rect in enumerate(self._strips[line])]
+                 for i, rect in enumerate(self._strips[line]) if only in (None, i)]
         for n, (line, i, rect, of) in enumerate(rects):
             crops.append((FixedCrop(rect), drawing, TaskCaption(
                 "ABCDEFGHJKLM"[n], f"Line {line}" + (f", {i + 1} of {of}" if of > 1 else ""),
                 drawing.frame.scale_label, drawing.frame.scale, source=self.spec.number)))
-        here = {mark for line in lines for mark in (line, *self._panels(line))}
-        held = {mark for mark in self.plan.marks(*(rect for _l, _i, rect, _n in rects))
+        seen = self.plan.marks(*(rect for _l, _i, rect, _n in rects))
+        here = {mark for line in lines for mark in (line, *(
+            m for m in self._panels(line) if only is None or m in seen))}
+        held = {mark for mark in seen
                 if not mark[:1].isdigit() and len(mark) > 1 and "." not in mark}
         # How a required length was worked out is the inspector's, on the numbered sheet.
         tables = [table for table in self.plan.rows(here | held)
@@ -129,6 +149,11 @@ class _Lines:
             f"How to fasten and build the panels: the notes on {self.spec.number}.",))]
         return compose([crops], [], [[*tables, NoteBlock("BRACED WALL NOTES", tuple(notes))],
                                      [*tables, *some]])
+
+
+def _round(boxes: Sequence[Rect]) -> Rect:
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes),
+            max(b[2] for b in boxes), max(b[3] for b in boxes))
 
 
 def _lines(lines: Sequence[str]) -> str:

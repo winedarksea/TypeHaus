@@ -20,7 +20,9 @@ if TYPE_CHECKING:
 
 PREFIX = "TASK"
 #: The views the pages are cut from.
-SOURCES = ("plan.", "detail.opening_perimeter")
+SOURCES = ("plan.", "foundation.plan", "framing.", "roof_framing.", "bracing.",
+           "detail.opening_perimeter", "detail.storey_stack", "detail.stack_width_change",
+           "detail.wall_foundation", "detail.wall_roof")
 
 
 def is_source(spec: SheetSpec) -> bool:
@@ -31,10 +33,13 @@ def plan_tasks(model: ResolvedModel, sheets: Sequence[SheetSpec],
                contents: Mapping[str, Content]) -> list[FieldSheet]:
     """The set's task pages, numbered through it. Call it under a field page's paper, strip
     and reference index."""
+    from typehaus.emit.draw.field.tasks.bracing_pages import bracing_tasks
     from typehaus.emit.draw.field.tasks.details import DetailBook
+    from typehaus.emit.draw.field.tasks.joint_pages import joint_tasks
     from typehaus.emit.draw.field.tasks.openings_pages import opening_tasks
 
     views = {view.id: view for spec in sheets for view in spec.views}
     book = DetailBook(model, view_index(model), contents, views)
-    found = opening_tasks(model, contents, book)
+    found = [*opening_tasks(model, contents, book), *joint_tasks(sheets, contents, book),
+             *bracing_tasks(sheets, contents)]
     return [replace(task, number=f"{PREFIX}-{n}") for n, task in enumerate(found, start=1)]

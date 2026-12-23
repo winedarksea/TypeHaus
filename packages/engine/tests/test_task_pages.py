@@ -28,7 +28,7 @@ def test_every_opening_is_on_one_page_with_its_schedule_row(tmp_path):
     model, _report = resolve(load_plan(box_house(tmp_path / "box")).plan)
     index = build_sheet_index(model, paper=ARCH_D, sets="full")
     tasks = plan_task_pages(index, model, None, {})
-    assert {trade for task in tasks for trade in task.trades} == {"openings"}
+    assert "openings" in {trade for task in tasks for trade in task.trades}
     shown = [piece.block for task in tasks for page in task.pages for piece in page.pieces]
     for view, title in (("schedule.windows", "WINDOWS"), ("schedule.doors", "DOORS")):
         tables = [b for b in shown if isinstance(b, ScheduleTable) and b.title == title]

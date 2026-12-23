@@ -20,6 +20,9 @@ BUBBLES = "A-ANNO-REFR"
 _SPLIT = re.compile(r"[\s/,:;()]+")
 _RANGE = re.compile(r"\b([A-Z]*)(\d+) to \1(\d+)\b")
 _NUMBERED = "NO."
+_TOL = 0.06
+_GUTTER_IN = 1.0       #: a key's words stand this near its symbols' left
+_ROW_IN = 0.45         #: and its lines this near one another
 
 
 @dataclass(frozen=True)
@@ -101,6 +104,24 @@ class MarkedPlan:
         """The sheet's notes that name one of the marks ``here``."""
         return [line for block in self.content.blocks if isinstance(block, NoteBlock)
                 for line in block.notes if marks_in(line) & self.known & set(here)]
+
+
+def without_key(drawing: Drawing) -> Drawing:
+    """``drawing`` less its plan key: a part would cut the words off the key's symbols."""
+    boxes = [(box, drawing.scene.nodes[i]) for i, (box, _w) in drawing.letters.items()]
+    key = next((box for box, node in boxes
+                if isinstance(node, Text) and node.content == "PLAN KEY"), None)
+    if key is None:
+        return drawing
+    x0, y0, x1, y1 = key
+    for box, _node in sorted(boxes, key=lambda b: -b[0][3]):
+        if key[0] - _TOL <= box[0] <= key[0] + _GUTTER_IN and 0 < y0 - box[3] < _ROW_IN:
+            x1, y0 = max(x1, box[2]), box[1]
+    around = (x0 - _TOL, y0 - _TOL, x1 + _TOL, y1 + _TOL)
+    out = {i for i, _box in drawing.inked}
+    out -= {i for i, box in drawing.inked if not inside(box, around)}
+    kept = tuple(node for i, node in enumerate(drawing.scene.nodes) if i not in out)
+    return drawing.with_scene(drawing.scene.model_copy(update={"nodes": kept}))
 
 
 def marks_in(words: str) -> set[str]:

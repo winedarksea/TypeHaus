@@ -4,16 +4,16 @@ the bubble, and the schedule rows of the marks lettered there."""
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 
 from typehaus.emit.draw.field.content import Content
 from typehaus.emit.draw.field.pages import FieldPage, FieldSheet
 from typehaus.emit.draw.field.tasks.crop import TaskCaption
 from typehaus.emit.draw.field.tasks.details import DetailBook
-from typehaus.emit.draw.field.tasks.marked import FixedCrop, MarkedPlan, in_order
+from typehaus.emit.draw.field.tasks.marked import FixedCrop, MarkedPlan, in_order, without_key
 from typehaus.emit.draw.field.tasks.page import compose
-from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.sheet_geometry import Rect
 from typehaus.emit.draw.sheet_spec import SheetSpec
 
@@ -28,11 +28,12 @@ class Kind:
     views: str           #: the family of plans
     phase: str
     trades: frozenset[str]
+    shared: bool = False     #: one plan's sheet schedules the marks of the others too
 
 
 KINDS = (
     Kind("foundation.plan", "Phase: foundation and sills, before the pour and the first plate",
-         frozenset({"concrete", "framing"})),
+         frozenset({"concrete", "framing"}), shared=True),
     Kind("framing.", "Phase: floor framing, before the subfloor", frozenset({"framing"})),
     Kind("roof_framing.", "Phase: roof framing, before the roof deck", frozenset({"framing"})),
 )
@@ -44,8 +45,21 @@ def joint_tasks(sheets: Sequence[SheetSpec], contents: Mapping[str, Content],
         for drawing in contents[spec.number].drawings if spec.number in contents else ():
             kind = next((k for k in KINDS if drawing.id.startswith(k.views)), None)
             if kind is not None:
-                plan = MarkedPlan(drawing, contents[spec.number])
-                yield from _Joints(spec, plan, book, kind).sheets()
+                own = contents[spec.number]
+                also = {other.number: _others(own, contents[other.number]) for other in sheets
+                        if kind.shared and other is not spec and other.number in contents
+                        and any(v.id.startswith(kind.views) for v in other.views)}
+                also = {number: blocks for number, blocks in also.items() if blocks}
+                plan = MarkedPlan(without_key(drawing), replace(
+                    own, blocks=(*own.blocks, *(b for some in also.values() for b in some))))
+                yield from _Joints(spec, plan, book, kind, tuple(also)).sheets()
+
+
+def _others(own: Content, other: Content) -> list[ScheduleBlock]:
+    """What ``other`` schedules or says and ``own`` does not."""
+    has = {block.title for block in own.blocks if isinstance(block, ScheduleTable)}
+    return [block for block in other.blocks if block not in own.blocks and (
+        isinstance(block, NoteBlock) or block.title not in has)]
 
 
 @dataclass(frozen=True)
@@ -54,6 +68,7 @@ class _Joints:
     plan: MarkedPlan
     book: DetailBook
     kind: Kind
+    also: tuple[str, ...] = ()     #: other sheets its rows are on
 
     def sheets(self) -> Iterator[FieldSheet]:
         for ref in dict.fromkeys(ref for _box, ref in self.plan.bubbles):
@@ -63,7 +78,7 @@ class _Joints:
                 caption = sizes[0].caption
                 yield FieldSheet(
                     "", f"{self._name}: {caption.title[:1].lower()}{caption.title[1:]}",
-                    (page,), parents=(self.spec.number, ref.partition("/")[2]),
+                    (page,), parents=(self.spec.number, *self.also, ref.partition("/")[2]),
                     covers=", ".join(in_order(marks)), phase=self.kind.phase,
                     trades=self.kind.trades)
 
@@ -72,7 +87,9 @@ class _Joints:
         return self.spec.title.removesuffix(" plan")
 
     def _page(self, ref: str, sizes: Sequence) -> tuple[FieldPage, set[str]] | None:
-        """The detail as large as leaves room to show the plan, then less of the plan."""
+        """The detail as large as leaves room to show the plan with a mark on it, then less of
+        the plan; without a mark only where no part has one."""
+        bare = None
         for rounds in (_ROUND, _LEAST):
             for drawn in sizes:
                 for size in rounds:
@@ -83,11 +100,14 @@ class _Joints:
                     caption = TaskCaption("A", f"{self.spec.title}, part",
                                           self.plan.drawing.frame.scale_label,
                                           self.plan.drawing.frame.scale, source=self.spec.number)
+                    if bare and not marks:
+                        continue
                     page = compose([[(FixedCrop(rect), self.plan.drawing, caption)]], [(drawn,)],
                                    self._choices(ref, marks))
-                    if page is not None:
+                    if page is not None and marks:
                         return page, marks
-        return None
+                    bare = bare or (None if page is None else (page, marks))
+        return bare
 
     def _round(self, box: Rect, size: tuple[float, float]) -> Iterator[Rect]:
         """``size`` of the plan with the bubble at ``box`` in it, the nearest to its middle
@@ -113,7 +133,7 @@ class _Joints:
         own = [str(note).strip() for note in drawn.scene.notes
                if not (str(note).strip()[:1] == "K" and str(note).strip()[1:2].isdigit())]
         rest = (f"The rows are of the marks lettered on this part. The other rows and the "
-                f"general notes are on {self.spec.number}.")
+                f"general notes are on {' and '.join((self.spec.number, *self.also))}.")
         said = self.plan.notes(marks)
         return [[*tables, *([NoteBlock(f"DETAIL {ref}", tuple(own), numbered=False)]
                             if own else []), NoteBlock("NOTES", (*said, rest)), *keyed],
