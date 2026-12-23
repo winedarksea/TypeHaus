@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeGuard
 
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.view_index import view_index
@@ -14,6 +15,10 @@ if TYPE_CHECKING:
 
 TITLE = "OPEN ITEMS ON THIS SHEET"
 COLUMNS = ("NO.", "ITEM", "TO BE CLOSED BY (PROPOSED)", "STATUS")
+
+
+#: "open item 2", "open items 2 and 3" in a table or a note.
+_CITED = re.compile(r"\bopen items? \d+(?:(?:, and |, | and )\d+)*", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -35,17 +40,44 @@ def open_items_table(model: ResolvedModel, items: Sequence[OpenItem]) -> Schedul
                                                    if item.counted], len(items)),))
 
 
-def one_list(blocks: Sequence[ScheduleBlock]) -> list[ScheduleBlock]:
-    """``blocks`` of one sheet with the open items of its several views in one numbered table,
-    where the last of them stood. A table whose note cites its numbers stays as it is."""
-    lists = [block for block in blocks if isinstance(block, ScheduleTable)
-             and block.title == TITLE and not block.notes]
+def one_list(views: Sequence[Sequence[ScheduleBlock]]) -> list[ScheduleBlock]:
+    """The blocks of the views of one sheet, their open items in one numbered table where the
+    last of them stood; "open item 2" in a view's own tables follows its item. A table whose
+    note counts its items stays as it is."""
+    blocks = [block for view in views for block in view]
+    lists = [block for block in blocks if _is_list(block)]
     if len(lists) < 2 or len({block.columns for block in lists}) > 1:
-        return list(blocks)
-    rows = [row[1:] for block in lists for row in block.rows]
-    whole = replace(lists[-1], rows=tuple((str(n), *row) for n, row in enumerate(rows, 1)))
-    dropped = {id(block) for block in lists[:-1]}
-    return [whole if block is lists[-1] else block for block in blocks if id(block) not in dropped]
+        return blocks
+    out: list[ScheduleBlock] = []
+    rows: list[tuple[str, ...]] = []
+    last = 0
+    for view in views:
+        before = len(rows)
+        for block in view:
+            if _is_list(block):
+                rows += [row[1:] for row in block.rows]
+                last = len(out)
+            else:
+                out.append(_moved(block, before) if before else block)
+    whole = tuple((str(n), *row) for n, row in enumerate(rows, 1))
+    return [*out[:last], replace(lists[-1], rows=whole), *out[last:]]
+
+
+def _is_list(block: ScheduleBlock) -> TypeGuard[ScheduleTable]:
+    return isinstance(block, ScheduleTable) and block.title == TITLE and not block.notes
+
+
+def _moved(block: ScheduleBlock, by: int) -> ScheduleBlock:
+    """``block`` with the open items it cites ``by`` numbers on."""
+    def said(text: str) -> str:
+        return _CITED.sub(lambda cite: re.sub(
+            r"\d+", lambda n: str(int(n[0]) + by), cite[0]), text)
+
+    block = replace(block, notes=tuple(map(said, block.notes)))
+    if isinstance(block, ScheduleTable):
+        block = replace(block, rows=tuple(
+            said(row) if isinstance(row, str) else tuple(map(said, row)) for row in block.rows))
+    return block
 
 
 def count_note(model: ResolvedModel, counted: Sequence[int], total: int) -> str:

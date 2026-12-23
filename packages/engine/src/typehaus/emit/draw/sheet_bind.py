@@ -97,8 +97,7 @@ def _pages(spec: SheetSpec, page: Any, count: int) -> list[SheetSpec]:
 
 
 def _tables(views: Sequence[SheetView], model: ResolvedModel) -> list[ScheduleBlock]:
-    return one_list([block for view in views if view.blocks is not None
-                     for block in view.blocks(model)])
+    return one_list([view.blocks(model) for view in views if view.blocks is not None])
 
 
 def _runs_on(spec: SheetSpec, count: int) -> None:

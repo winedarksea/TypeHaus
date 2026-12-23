@@ -348,3 +348,19 @@ def test_a_boxed_table_is_never_split():
     blocks = [ScheduleTable(f"T{n}", ("ITEM", "VALUE"), rows, boxed=n == 3) for n in range(8)]
     boxed = [piece for page in paginate(blocks, ARCH_D) for piece in page if piece.block.boxed]
     assert [(piece.start, piece.stop) for piece in boxed] == [(0, 40)]
+
+
+def test_open_items_of_a_shared_sheet_are_one_list_and_citations_follow():
+    from typehaus.emit.draw.open_items import TITLE, one_list
+    from typehaus.emit.draw.schedule_block import ScheduleTable
+
+    def items(*names):
+        return ScheduleTable(TITLE, ("NO.", "ITEM"),
+                             [(str(n), name) for n, name in enumerate(names, 1)])
+
+    windows = ScheduleTable("WINDOWS", ("MARK", "ESCAPE"), [("W1", "Yes, size is open item 2")])
+    doors = ScheduleTable("DOORS", ("MARK", "SILL"), [("D1", "See open item 1")])
+    out = one_list([[doors, items("a", "b", "c")], [windows, items("d", "e")]])
+    assert [block.title for block in out] == ["DOORS", "WINDOWS", TITLE]
+    assert out[0].rows == doors.rows and out[1].rows[0][1] == "Yes, size is open item 5"
+    assert out[2].rows == tuple((str(n), name) for n, name in enumerate("abcde", 1))

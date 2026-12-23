@@ -75,8 +75,8 @@ GROUPS: tuple[SheetGroup, ...] = (
 
 #: What a measured drawing's labels, dimensions and caption take round it, paper inches.
 _ELEVATION_AIR: Size = (4.2, 1.3)
-_BATH_AIR: Size = (0.4, 4.6)      #: its fixture table hangs under it
-_BATH_LEAST_IN = 9.8              #: that table's width
+_BATH_AIR: Size = (2.2, 4.6)      #: dimensions beside it, its fixture table under it
+_BATH_LEAST_IN = 12.3             #: that table's width
 _BATH_WALLS_FT = 1.4
 _TABLES_IN: Size = (8.0, 5.0)     #: the least paper four elevation tables sit in
 
