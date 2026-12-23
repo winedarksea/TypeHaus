@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.beam_bearing_words import end_bearings
 from typehaus.emit.draw.foundation_marks import column_span
 from typehaus.emit.draw.framing_levels import (
     MEMBER_CATEGORY_TITLES,
@@ -27,12 +29,15 @@ from typehaus.emit.draw.structural_words import (
 from typehaus.emit.draw.stud_stack_note import stud_stack_notes
 from typehaus.emit.draw.view_index import view_index
 from typehaus.findings import Finding, Result, Severity
-from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.framing_hardware import Place
 
 NONE = "—"
+FLAT = "laid flat"
+_FLAT_M = 0.045  #: one 2x on its side
+_MEETS_M = 0.1   #: a stud's center this near a header's end holds it
 #: Where a member kind goes, for the kinds no spacing describes.
 _PLACE = {"trimmer": "At openings", "header": "At openings", "rim": "Floor edges",
           "blocking": "As drawn", "sister_joist": "As drawn", "strongback": "As drawn"}
@@ -48,9 +53,11 @@ def build_storey_framing_schedules(model: ResolvedModel, levels: Sequence[Framed
     """The keyed schedules for a whole storey: every row is a mark on the plan."""
     if not levels:
         return []
+    below = {level.bearing_storey for level in levels}
     tables = [_member_schedule(levels), beam_post_schedule(model, *_borne(levels)),
               header_schedule(model, [(level.marks, *row) for level in levels
-                                      for row in level.headers], "WALLS BELOW THIS FLOOR"),
+                                      for row in level.headers], "WALLS BELOW THIS FLOOR",
+                              [wall for wall in model.walls if wall.storey in below]),
               hardware_schedule(model, hardware)]
     return [table for table in tables if table.rows]
 
@@ -119,6 +126,8 @@ def beam_supports(model: ResolvedModel, beam, marks: dict) -> str:
     """What carries ``beam`` at its ends: its bearings, then the hangers that hold it."""
     if beam.ledger_on:
         return f"{support_words(model, beam.ledger_on, marks)}, anchored"
+    if ends := end_bearings(model, beam, marks):
+        return ends
     words = [support_words(model, ref, marks) for ref in beam.bearing_refs]
     hung = len(end_hangers(model, beam)) if len(words) < 2 else 0
     if hung:
@@ -138,8 +147,10 @@ def end_hangers(model: ResolvedModel, beam) -> list:
                     for x, y in ends)]
 
 
-def header_schedule(model: ResolvedModel, headers: Sequence[tuple], over: str) -> ScheduleTable:
-    """``(marks, wall, member, opening tag)`` rows by mark: size, jamb studs and openings."""
+def header_schedule(model: ResolvedModel, headers: Sequence[tuple], over: str,
+                    walls: Sequence[ResolvedWall] = ()) -> ScheduleTable:
+    """``(marks, wall, member, opening tag)`` rows by mark: size, jamb studs and openings, then
+    the headers of ``walls`` the plan does not mark."""
     grouped: dict[str, dict[str, tuple]] = {}
     for marks, wall, member, opening in headers:
         key = f"{wall.tag}/{member.child_key}"
@@ -148,21 +159,59 @@ def header_schedule(model: ResolvedModel, headers: Sequence[tuple], over: str) -
     for mark, found in sorted(grouped.items(), key=lambda item: int(item[0][1:])):
         items = list(found.values())
         wall, member, _opening = items[0]
-        jambs = jamb_studs(wall, member)
-        rows.append((mark, member_words(member.profile), feet_inches(member.length_m),
-                     _jamb_words(jambs), str(len(items)),
+        rows.append((mark, header_size(member), feet_inches(member.length_m),
+                     end_words(model, wall, member), str(len(items)),
                      opening_words(model, [o for _w, _m, o in items])
                      + (" (in the floor edge)" if member.category == "sister_joist" else "")))
+    light = _unmarked_headers(model, walls, {(wall.tag, member.child_key)
+                                             for _marks, wall, member, _opening in headers})
+    notes = (*(("No mark: walls that carry no load.",) if light else ()),
+             *(("Laid flat: one 2x on its side, as wide as the wall framing. No cripples are "
+                "needed over it (IRC R602.7.4).",)
+               if any(FLAT in row[1] for row in (*rows, *light)) else ()))
     return ScheduleTable(title=f"HEADER SCHEDULE: {over}",
                          columns=("MARK", "SIZE", "LENGTH", "EACH END", "QTY",
-                                  "OVER"), rows=tuple(rows))
+                                  "OVER"), rows=(*rows, *light), notes=notes)
 
 
-def _jamb_words(jambs: tuple[int, int] | None) -> str:
+def _unmarked_headers(model: ResolvedModel, walls: Sequence[ResolvedWall],
+                      marked: set[tuple[str, str]]) -> list[tuple]:
+    """One row a size, ``No mark``: what the framer builds over a door in a light partition."""
+    alike: dict[tuple[str, str], list[float]] = {}
+    for wall in walls:
+        for member in wall.members:
+            if member.category != "header" or (wall.tag, member.child_key) in marked:
+                continue
+            key = header_size(member), end_words(model, wall, member)
+            alike.setdefault(key, []).append(member.length_m)
+    return [("No mark", size, " to ".join(dict.fromkeys(
+                (feet_inches(min(lengths)), feet_inches(max(lengths))))),
+             jambs, str(len(lengths)), "Walls with no load")
+            for (size, jambs), lengths in sorted(alike.items())]
+
+
+def header_size(member) -> str:
+    flat = member.z1_m - member.z0_m <= _FLAT_M
+    return member_words(member.profile) + (f", {FLAT}" if flat else "")
+
+
+def jamb_words(jambs: tuple[int, int] | None) -> str:
     if jambs is None:
         return NONE
     return ", ".join(f"{n} {word}{'' if n == 1 else 's'}"
                      for n, word in zip(jambs, ("jack", "king"), strict=True))
+
+
+def end_words(model: ResolvedModel, wall: ResolvedWall, header) -> str:
+    """What holds a header's ends: its jambs, or the studs of the walls it runs between."""
+    jambs = jamb_studs(wall, header)
+    if jambs is not None or header.category != "header":
+        return jamb_words(jambs)
+    held = all(any(math.dist(end[:2], stud.p0[:2]) < _MEETS_M
+                   for other in model.walls if other.storey == wall.storey and other is not wall
+                   for stud in other.members if stud.category in ("stud", "corner"))
+               for end in (header.p0, header.p1))
+    return "Studs of the walls it meets" if held else "No jacks drawn"
 
 
 def opening_words(model: ResolvedModel, tags: Sequence[str]) -> str:
@@ -306,7 +355,6 @@ def storey_framing_notes(model: ResolvedModel, levels: Sequence[FramedLevel]) ->
             notes.append(f"Subfloor: {depth}{name}, glued and fastened "
                          "to the joists.")
     notes.append("Do not remove or cut a filled wall below: it is bearing.")
-    notes.append("Headers in inside partitions that carry no load are not marked.")
     notes.extend(stud_stack_notes(model, tuple({level.floor.storey for level in levels})))
     index = view_index(model)
     if bracing := index.series("bracing"):

@@ -12,10 +12,10 @@ from __future__ import annotations
 
 import re
 
-from typehaus.emit.draw.opening_level import opening_level
+from typehaus.emit.draw.opening_level import basis_words, opening_level
 from typehaus.emit.draw.schedule_block import ScheduleBlock
 from typehaus.emit.draw.schedules.paged_tables import write_tables
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.typography import feet_inches_8th, level_feet_inches
 from typehaus.model.enums import DoorOperation
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -33,7 +33,7 @@ HAND_LEGEND = (
     ("LH / RH", "hinges on your left / right; the door swings away from you"),
     ("LHR / RHR", "hinges on your left / right; the door swings toward you"),
     ("PAIR / PAIR R", "a pair swinging away from / toward you"),
-    ("RO sill", "bottom of the rough opening, measured from its level"),
+    ("RO sill", "bottom of the rough opening, above the subfloor or slab"),
     ("KD frame", "a knock-down steel frame set after the wall is finished"),
     ("Net clear", "the open width and height with the door or window open"),
     ("Hinge", "the side a window hinges on, seen from outside, and its compass side"),
@@ -60,8 +60,8 @@ def opening_tables(model: ResolvedModel, kinds: str = "all") -> list[ScheduleBlo
 
 
 def ro_sill_m(model: ResolvedModel, opening) -> float | None:
-    """The RO bottom above its floor (``opening_level``). ``sill_m`` is off the host's base,
-    which a curb or stem wall lifts off the datum (D-B-SUNKEN on W-B-S3-FR)."""
+    """The RO bottom above its rough floor (``opening_level``). ``sill_m`` is off the host's
+    base, which a curb or stem wall lifts off the datum."""
     level = opening_level(model, opening)
     if level is None:
         return opening.sill_m
@@ -69,10 +69,16 @@ def ro_sill_m(model: ResolvedModel, opening) -> float | None:
 
 
 def level_datums(model: ResolvedModel, openings) -> str:
-    """``Basement -9'-1 7/16", Main floor 0'-0"``: the levels ``openings`` stand on."""
+    """``Basement slab -9'-1 7/16", Main floor subfloor 0'-0 3/4"``: the floors they stand on."""
     found = {level for o in openings if (level := opening_level(model, o)) is not None}
-    return ", ".join(f"{words} {_fi(z, 16)}"
+    return ", ".join(f"{words} {level_feet_inches(z / M_PER_IN)}"
                      for words, z in sorted(found, key=lambda level: level[1]))
+
+
+def measured(model: ResolvedModel, openings, columns: tuple[str, ...]) -> tuple[str, ...]:
+    """``columns`` with what the heights in them are measured from."""
+    floor = basis_words(model, openings).upper().replace("OR ", "OR\u00a0")
+    return tuple(name.replace(" {floor}", f"\u00a0{floor}") for name in columns)
 
 
 def _write_opening_schedule(pdf, model: ResolvedModel, number: str, name: str,

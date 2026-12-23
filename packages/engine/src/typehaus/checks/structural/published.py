@@ -202,7 +202,8 @@ def drift_reason(published: PublishedSpan, member: str | None, *,
                  demand_psf: float | None = None, service_condition: str | None = None,
                  species_grade: str | None = None, treatment: str | None = None,
                  bearing_in: float | None = None, deflection_limit: str | None = None,
-                 loads_both_sides: bool | None = None) -> str | None:
+                 loads_both_sides: bool | None = None,
+                 high_end: str | None = None) -> str | None:
     """:func:`_drift` by its public name, for a caller that is not minting the finding.
 
     ``checks/structural/deck.py`` needs the reason a supplier's row does not cover a glulam
@@ -212,7 +213,8 @@ def drift_reason(published: PublishedSpan, member: str | None, *,
     return _drift(published, member, spacing_in, carried_span_ft, demand_psf,
                   service_condition=service_condition, species_grade=species_grade,
                   treatment=treatment, bearing_in=bearing_in,
-                  deflection_limit=deflection_limit, loads_both_sides=loads_both_sides)
+                  deflection_limit=deflection_limit, loads_both_sides=loads_both_sides,
+                  high_end=high_end)
 
 
 def _drift(published: PublishedSpan, member: str | None, spacing_in: float | None,

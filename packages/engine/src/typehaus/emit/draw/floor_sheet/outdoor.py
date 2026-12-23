@@ -225,22 +225,33 @@ def name_radon(c: Canvas, found: list[tuple[float, float]]) -> None:
         leader(c, at, [("RADON VENT", NOTE)])
 
 
+def _leader_spots(c: Canvas, at: tuple[float, float], size: tuple[float, float],
+                  room: Polygon | None, cross: float) -> list[tuple]:
+    """``(centre, cost)`` of each place round ``at`` for words of ``size``."""
+    (w, h), p = size, c.per
+    return [(spot, 1.2 * (i * i + j * j) ** 0.5 * 0.12 + cross * c.crosses(at, spot)
+             + 0.8 * c.through(at, spot) + (2.0 if room is not None and not room.contains(
+                 box(spot[0] - w / 2, spot[1] - h / 2, spot[0] + w / 2, spot[1] + h / 2))
+                 else 0.0))
+            for i in range(-14, 15) for j in range(-14, 15)
+            for spot in ((at[0] + i * 0.12 * p, at[1] + j * 0.12 * p),)
+            if abs(i) * 0.12 * p > w / 2 + 0.06 * p or abs(j) * 0.12 * p > h / 2 + 0.06 * p]
+
+
 def leader(c: Canvas, at: tuple[float, float], lines,
-           kind: DimensionKind | None = None, room: Polygon | None = None) -> bool:
+           kind: DimensionKind | None = None, room: Polygon | None = None,
+           cross: float = 1.5, also: Sequence[tuple[float, float]] = ()) -> bool:
     """``lines`` in the clear paper nearest ``at``, a line back to it; else they are lost.
-    Words about a thing in ``room`` stay in it where they can."""
+    Words about a thing in ``room`` stay in it where they can; ``cross`` is what running the
+    line through a mark costs, in paper inches; ``also`` are other ends for it, best first."""
     from typehaus.emit.draw.floor_sheet.labels import _stack, _stack_size
 
     w, h = _stack_size(c, lines)
-    p = c.per
-    spots = [(spot, 1.2 * (i * i + j * j) ** 0.5 * 0.12 + 1.5 * c.crosses(at, spot)
-              + 0.8 * c.through(at, spot) + (2.0 if room is not None and not room.contains(
-                  box(spot[0] - w / 2, spot[1] - h / 2, spot[0] + w / 2, spot[1] + h / 2))
-                  else 0.0))
-             for i in range(-14, 15) for j in range(-14, 15)
-             for spot in ((at[0] + i * 0.12 * p, at[1] + j * 0.12 * p),)
-             if abs(i) * 0.12 * p > w / 2 + 0.06 * p or abs(j) * 0.12 * p > h / 2 + 0.06 * p]
-    found = c.best((w, h), [s for s in spots if c.holds(s[0])])
+    tips = {tip: c.best((w, h), [s for s in _leader_spots(c, tip, (w, h), room, cross)
+                                 if c.holds(s[0])]) for tip in (at, *also)}
+    ranked = [(found[1] + 0.3 * n, tip, found) for n, (tip, found) in enumerate(tips.items())
+              if found is not None]
+    _cost, at, found = min(ranked, key=lambda it: it[0], default=(0.0, at, None))
     if found is None or found[1] >= HARD:
         c.lose(" ".join(text for text, _style in lines), (*at, *at), dimension_kind=kind)
         return False

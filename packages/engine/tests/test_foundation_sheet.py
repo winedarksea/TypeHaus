@@ -65,7 +65,8 @@ def test_s100_has_a_keyed_foundation_schedule(catlin_model):
     assert titles == ["FOOTING AND PAD SCHEDULE", "FOUNDATION LOCATIONS",
                       "FOUNDATION WALL SCHEDULE", "FOOTING BED SCHEDULE", "SLAB-ON-GRADE SCHEDULE",
                       "FOUNDATION REINFORCEMENT SCHEDULE", "CAST COLUMN SCHEDULE",
-                      "SILL ANCHOR SCHEDULE", "CAST-IN SLEEVE SCHEDULE"]
+                      "SILL ANCHOR SCHEDULE", "HOLD-DOWNS CAST IN THE CONCRETE",
+                      "CAST-IN SLEEVE SCHEDULE"]
 
 
 @pytest.mark.parametrize("house", ["catlin_model", "starter_model"])
@@ -76,7 +77,7 @@ def test_s100_marks_on_the_plan_and_schedule_rows_are_the_same_set(house, reques
     called = {(kind, mark) for item in scene.annotation_requests
               for kind in ["sleeve" if ":sleeve-" in item.key else "mark"]
               for mark in re.findall(r"\b\d+\b" if kind == "sleeve" else
-                                     r"\b(?:FW|GB|F|B|P|C|S)\d+\b", item.text)}
+                                     r"\b(?:FW|GB|HD|F|B|P|C|S)\d+\b", item.text)}
     keyed = {("sleeve" if table.columns[0] == "NO." else "mark", row[0])
              for table in build_foundation_schedules(model)
              if table.columns[0] in ("MARK", "NO.") for row in table.rows
@@ -171,7 +172,8 @@ def test_s100_prints_no_reinforcement_schedule_for_a_plain_pour(catlin_model, mo
     monkeypatch.setattr(schedule, "_reinforced_elements", lambda model: [])
     monkeypatch.setattr(schedule, "stated_walls", lambda model: [])
     assert {row[1:] for row in reinforcement_schedule(catlin_model).rows} == {
-        ("None", "—", "—"), ("Not stated", "—", "—"), ("None; fiber only", "—", "—")}
+        ("None", "—", "—"), ("Not stated", "—", "—"), ("None; fiber only", "—", "—"),
+        ("None; #4 grounding electrode bar where shown", "—", "—")}
     monkeypatch.setattr(schedule, "unreinforced", lambda model: [])
     titles = [table.title for table in build_foundation_schedules(catlin_model)]
     assert "FOUNDATION REINFORCEMENT SCHEDULE" not in titles
@@ -232,9 +234,9 @@ def test_s100_a_stone_footing_has_no_mix_and_no_steel_to_state(catlin_model):
     mark = foundation_marks(catlin_model).footing["FT-GF-E"]
     table = next(t for t in build_foundation_schedules(catlin_model) if "FOOTING" in t.title)
     assert next(row for row in table.rows if row[0] == mark)[4] == "None; crushed stone"
-    plain = next(row[0] for row in reinforcement_schedule(catlin_model).rows
-                 if row[1] == "None")
-    assert plain.startswith("F1, F2, FW6")
+    steel = {row[1]: row[0] for row in reinforcement_schedule(catlin_model).rows}
+    assert steel["None"].startswith("F2, FW6")
+    assert steel["None; #4 grounding electrode bar where shown"] == "F1"
 
 
 def test_s100_leaves_joints_to_the_crew_but_guards_the_slab_that_is_a_strut(
@@ -306,3 +308,26 @@ def test_s100_is_not_a_floor_plan(catlin_floorplan, catlin_model):
     foundation = build_foundation_plan(catlin_model)
     assert foundation.to_json() != catlin_floorplan("basement").to_json()
     assert "A-DOOR" not in foundation.by_layer()
+
+
+def test_each_pour_carries_its_own_hold_downs(catlin_model):
+    """The crew on one sheet of a plan cut in two has the figures for every HD it draws."""
+    from typehaus.emit.draw.foundation_views import match_line
+
+    marks = []
+    for part in match_line(catlin_model):
+        plan = build_foundation_plan(catlin_model, part=part, collect=[])
+        drawn = {item.text for item in plan.annotation_requests if item.text.startswith("HD")}
+        table, = [t for t in build_foundation_schedules(catlin_model, part)
+                  if t.title.startswith("HOLD-DOWNS")]
+        assert table.own_sheet and {row[0] for row in table.rows} == drawn
+        assert "SSTB16:" in " ".join(table.notes) or "SSTB16" not in str(table.rows)
+        marks.append(drawn)
+    assert all(marks) and not marks[0] & marks[1]
+
+
+def test_portal_frame_bolts_are_asked_for_before_the_pour(starter_model):
+    item, = [i for i in foundation_open_items(starter_model) if "Portal frame" in i.text]
+    assert item.due == "Before the pour" and "two 1/2\" anchor bolts" in item.text
+    marks = foundation_marks(starter_model)
+    assert {marks.wall["W-GF-S1"], marks.wall["W-GF-S3"]} == set(re.findall(r"FW\d+", item.text))
