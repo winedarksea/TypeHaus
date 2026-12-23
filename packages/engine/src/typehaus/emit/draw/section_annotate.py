@@ -16,7 +16,7 @@ from shapely.geometry import LineString, Point, box
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
-from typehaus.emit.draw.key_marks import lead_key, pitch_marks
+from typehaus.emit.draw.key_marks import lead_key, pitch_marks, slope_words
 from typehaus.emit.draw.plan_labels import _ceiling_planes, feet_inches, room_name
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import ArchDimension, IRNode, Polyline, Pt, SceneBuilder, Text
@@ -77,7 +77,9 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
     _grade_caption(b, paper, cut, said=any(rung.grade for rung in ladder))
     if crop is None:
         _footings(b, paper, model, cut)
-    pitch_marks(b, paper, model, plane.axis, cut.by_uid)
+    for roof in pitch_marks(b, paper, model, plane.axis, cut.by_uid):
+        text = slope_words(model, roof)
+        report(_LOG, "lost", text, "no clear paper", "no clear paper for %r", text)
     b.extend(_detail_callouts(model, paper, plane, scale, (u0 + u1) / 2.0, crop))
     _keys(b, paper, keys)
     cut_marks(b, paper, model, plane, cut, crop)

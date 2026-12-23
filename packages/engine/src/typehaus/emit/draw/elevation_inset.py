@@ -6,6 +6,7 @@ faces the same way.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
@@ -13,17 +14,15 @@ from shapely.geometry import LineString, Point, Polygon, box
 
 from typehaus.emit.draw.elevation import (
     ProjectedElevation,
-    _busy,
-    _cut_texture,
-    _emit_piece,
-    _inch_points,
-    _merge_wall_runs,
+    busy_shapes,
+    cut_texture,
     display_facing,
+    drawn_nodes,
 )
 from typehaus.emit.draw.elevation_annotate import grade_datum
 from typehaus.emit.draw.elevation_candidates import collect_candidates
-from typehaus.emit.draw.elevation_finish import emit_cladding_texture
 from typehaus.emit.draw.elevation_finish_key import Keys, emit_keys
+from typehaus.emit.draw.elevation_linework import emit_piece, inch_points, merge_wall_runs
 from typehaus.emit.draw.elevation_openings import emit_opening_glyphs
 from typehaus.emit.draw.elevation_project import (
     OUTWARD,
@@ -33,8 +32,10 @@ from typehaus.emit.draw.elevation_project import (
     view_for,
 )
 from typehaus.emit.draw.elevation_tags import emit_opening_tags, opening_marks
+from typehaus.emit.draw.elevation_tone import emit_tone
 from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT
 from typehaus.emit.draw.plan_marks import opening_type_marks
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, SceneBuilder, Text
 from typehaus.emit.draw.section_place import ClearPaper
 from typehaus.emit.draw.sheet_style import ROOM_NAME
@@ -45,6 +46,8 @@ from typehaus.resolve import overlay
 from typehaus.resolve.ceiling_over import polygon_parts
 from typehaus.resolve.model import ResolvedModel, ResolvedOpening, ResolvedWall
 from typehaus.resolve.solid_categories import is_pour_slab
+
+_LOG = logging.getLogger(__name__)
 
 _SIDE_M = 0.9       #: wall shown past the outer openings
 _APART_M = 10.0     #: openings further apart than this are two partial elevations
@@ -161,7 +164,7 @@ def _inset(model: ResolvedModel, view: ElevationView, candidates: Sequence[Candi
             and c.near_depth >= depth - _IN_FRONT_M
             and c.bbox.intersects(window)]
     pieces = []
-    for piece in _merge_wall_runs(occlude(near, view)):
+    for piece in merge_wall_runs(occlude(near, view)):
         seen = overlay.union_all(list(polygon_parts(
             overlay.intersection(piece.geometry, window))))
         if not seen.is_empty:
@@ -170,12 +173,11 @@ def _inset(model: ResolvedModel, view: ElevationView, candidates: Sequence[Candi
     if not marks.targets:
         return None
     b = SceneBuilder(name="elevation-part", units="in")
+    emit_tone(b, model, view, pieces, window)
     for piece in pieces:
-        _emit_piece(b, piece, depth, window)
-    emit_cladding_texture(b, model, [p for p in pieces
-                                     if p.candidate.near_depth < depth + _IN_FRONT_M], view)
+        emit_piece(b, piece, depth, window)
     emit_opening_glyphs(b, model, pieces, view)
-    b.add(Polyline(points=_inch_points(window.exterior.coords[:-1]), layer="A-WALL",
+    b.add(Polyline(points=inch_points(window.exterior.coords[:-1]), layer="A-WALL",
                    closed=True, lineweight=LIGHT))
     u0, _z0, u1, _z1 = window.bounds
     ground = ((u0, base), (u1, base))
@@ -196,14 +198,16 @@ def place_insets(model: ResolvedModel, insets: Sequence[Inset], scale: float, ke
     for inset in insets:
         drawn = inset.drawn
         b = SceneBuilder(name="elevation-part", units="in")
-        busy = _busy(drawn)
+        busy = busy_shapes(drawn)
         paper = ClearPaper(scale, list(getattr(busy, "geoms", [busy])))
         lo, _bottom, hi, top = (v / M_PER_IN for v in drawn.bounds)
-        b.add(Polyline(points=_inch_points(drawn.ground), layer="L-SITE-GRAD",
+        b.add(Polyline(points=inch_points(drawn.ground), layer="L-SITE-GRAD",
                        lineweight=CUT_HEAVY))
         for mark in emit_opening_tags(b, drawn.marks, scale, drawn.grade_z):
             paper.take(mark)
-        emit_keys(b, paper, model, drawn, keys, busy)
+        if missed := emit_keys(b, paper, model, drawn, keys, busy):
+            report(_LOG, "lost", f"key {', '.join(missed)}", "no clear paper",
+                   "no clear paper for %s on the %s", ", ".join(missed), inset.title.lower())
         pt = ROOM_NAME.pt
         for text, size, up in ((inset.title, pt, 3.1), ("Hidden in the elevation above",
                                                         TAG_PT, 1.2)):
@@ -211,8 +215,8 @@ def place_insets(model: ResolvedModel, insets: Sequence[Inset], scale: float, ke
                        height=size * paper.per_pt, height_pt=size, align="left"))
         head = top + 4.5 * TAG_PT * paper.per_pt
         move = (at - lo, floor - paper.inches(_GAP_IN) - head)
-        out += [_moved(node, move)
-                for node in (*_cut_texture(drawn.nodes, paper), *b.build().nodes)]
+        wall = cut_texture(drawn_nodes(model, drawn, scale), paper)
+        out += [_moved(node, move) for node in (*wall, *b.build().nodes)]
         wide = max(hi - lo, paper.text_size(inset.title, pt)[0])
         at += wide + paper.inches(_GAP_IN)
     return out
