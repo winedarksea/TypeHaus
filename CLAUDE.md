@@ -374,7 +374,9 @@ parcel's survey line (`--no-suppress` shows it), which a new house closes with i
 
 A printed sheet is composed of **views with stable ids** (decision #183, `docs/permit-prints.md`):
 cite `view_index(model).cite("schedule.doors")`, never a sheet number, and group sheets in
-`[[print.sheets]]`. Sheets print builder's words: no model tag or check id.
+`[[print.sheets]]`. Sheets print builder's words: no model tag or check id. Views group onto sheets
+by default, plans of a series share a scale and place, and a set that loses a controlling dimension
+is not issued (decision #190); `--field` adds one-job task pages.
 
 ## Engineering, and the two gates
 

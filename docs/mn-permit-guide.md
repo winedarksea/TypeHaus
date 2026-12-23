@@ -56,6 +56,13 @@ its page in the packet. All the lettering of the 24x36 sheet is on its site page
 and levels included (`tests/test_field_lettering.py`). The front page and the cover's index give packet pages, and a sheet the
 crew does not have is named under "Not in this packet" instead of being linked.
 
+Site pages end with **task pages** (`TASK-1`, `TASK-2`, ...): one job each, such as one window mark,
+one floor's hangers or one braced wall line, with its piece of the plan, its schedule rows and its
+details on a page or two. The numbered sheets govern, and each task page names them.
+
+A print that drops a dimension someone builds from is not issued: it is written as
+`<name>_not_issued.pdf`, the command says what is missing, and it exits 1.
+
 Files go to `out/packets/<crew>.pdf` (`<crew>_24x36.pdf` for `--paper arch-d`, `<crew>_field.pdf`
 for `--field`), each with an entry in `out/packets/manifest.json`, which is what the Drawings tab
 lists. An entry's `edition` is `sheet` or `field`; printing one leaves the other in place.

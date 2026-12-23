@@ -48,6 +48,9 @@
    is listed when the print ends. Never add a link by hand.
 4. **Overflow.** Tables flow round the drawings; what does not fit goes on `<sheet>.1`, and the
    print warns.
+5. **Issue gate.** The print lists what was lost, overlapped or moved. A set that lost a dimension
+   someone builds from (overall, opening, set-out, foundation or framing layout) is written as
+   `<name>_not_issued.pdf` and the command exits 1 (`cli/issue_gate.py`).
 
 The cover's START HERE list, and the "First look" bookmarks, are one route of up to 12 sheets
 (`emit/draw/reading_route.py`): site, main floor, the other floors, roof, elevations, section,
