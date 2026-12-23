@@ -142,7 +142,7 @@ def cover_note(model, derived, opening) -> list[str]:
     depths = by_depth(model, openings)
     if len(depths) > 1 and not is_enlarged(derived):
         note += " Frame depth: " + "; ".join(
-            f"{said} {depth}" for depth, said in depths.items() if depth != UNSTATED) + "."
+            f"{depth} at {said}" for depth, said in depths.items() if depth != UNSTATED) + "."
     return [note]
 
 
