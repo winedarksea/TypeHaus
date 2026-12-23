@@ -208,8 +208,8 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
                     house_dir: Path | None) -> list[SheetSpec]:
     """G-001..G-005, C-101 and S-001.
 
-    NCS discipline order is G -> C -> S -> A -> P -> M -> E, and the second digit is the
-    SHEET TYPE: 0 general, 1 plans, 2 elevations, 3 sections, 4 large-scale views, 5 details,
+    The set is bound G, C, A, S, P, M, E (``pdf_navigation.DISCIPLINES``); the second digit is
+    the SHEET TYPE: 0 general, 1 plans, 2 elevations, 3 sections, 4 large-scale views, 5 details,
     6 schedules, 7-8 user-defined, 9 3D. Sequence within a type is deliberately
     non-consecutive so a sheet can be inserted without renumbering the set.
     """

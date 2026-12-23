@@ -28,8 +28,9 @@ _LOG = logging.getLogger(__name__)
 
 Rect = tuple[float, float, float, float]
 
-#: NCS discipline letters, as the cover's index and the PDF outline group them.
-DISCIPLINES = {"G": "General", "C": "Site", "S": "Structural", "A": "Architectural",
+#: Discipline letters in the order the set is bound: what the house is, then how it stands up.
+#: The cover's index and the PDF outline group by them.
+DISCIPLINES = {"G": "General", "C": "Site", "A": "Architectural", "S": "Structural",
                "P": "Plumbing", "M": "Mechanical", "E": "Electrical",
                "PKT": "Trade packet"}
 

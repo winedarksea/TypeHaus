@@ -24,9 +24,9 @@ _TYPE_MEANING = {
     "7": "user-defined", "8": "user-defined", "9": "3D",
 }
 
-#: NCS discipline order. A set that emits E before A is not wrong sheet by sheet and is
-#: unreadable as a pile.
-_DISCIPLINE_ORDER = ["G", "C", "S", "A", "P", "M", "E"]
+#: The order the set is bound in: architectural before structural (owner). A set that emits E
+#: before A is not wrong sheet by sheet and is unreadable as a pile.
+_DISCIPLINE_ORDER = ["G", "C", "A", "S", "P", "M", "E"]
 
 
 def _numbers(sheets):
@@ -77,7 +77,7 @@ def test_elevations_come_before_sections(catlin_sheet_index):
 
 
 def test_disciplines_are_emitted_in_order(catlin_sheet_index):
-    """G, C, S, A, P, M, E — each discipline contiguous and in NCS order."""
+    """G, C, A, S, P, M, E, each discipline contiguous."""
     seen: list[str] = []
     for number in _numbers(catlin_sheet_index()):
         letter = number.split("-")[0]
