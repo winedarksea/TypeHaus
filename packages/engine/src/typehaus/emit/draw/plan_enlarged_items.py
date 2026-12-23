@@ -10,6 +10,7 @@ from shapely.geometry import Point, Polygon
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.features import built_in
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, wall_shape
+from typehaus.emit.draw.plan_setout import Drain, drains
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
@@ -39,6 +40,7 @@ def group_items(model: ResolvedModel, storey: str, faces: Mapping[str, Polygon])
     floors = {r.tag: room_finished_floor_elevation(model, r) for r in model.rooms
               if r.tag in faces}
     rank = {"Fixture": 0, "Appliance": 1, "Equipment": 2, "Furniture": 3}
+    drained = {d.item.tag: d for d in drains(model, faces)}
     found: dict[tuple, Item] = {}
     objects = [o for o in model.canvas_objects if o.room in faces and o.kind in rank
                and len(o.footprint) >= 3 and o.type_ref in types]
@@ -54,7 +56,8 @@ def group_items(model: ResolvedModel, storey: str, faces: Mapping[str, Polygon])
             continue
         floor = floors[obj.room]
         row = (kind.name, _size(model, obj, kind, w, d), _height(obj, kind, floor),
-               _rough_in(obj, kind, floor), _blocking(model, storey, obj, shape, floor, pads))
+               _rough_in(model, obj, kind, floor, drained.get(obj.tag)),
+               _blocking(model, storey, obj, shape, floor, pads))
         item = found.setdefault((rank[obj.kind], row), Item(row))
         item.shapes.append(shape)
         item.drawn |= min(w, d) < _THIN_IN or obj.kind == "Equipment"
@@ -114,7 +117,7 @@ def _height(obj, kind, floor: float) -> str:
     return f"{_in(low)} to {_in(high)}"
 
 
-def _rough_in(obj, kind, floor: float) -> str:
+def _rough_in(model, obj, kind, floor: float, drained: Drain | None) -> str:
     shower = getattr(kind, "shower_assembly", None)
     base = obj.z_m - floor
     if shower is not None:
@@ -127,9 +130,15 @@ def _rough_in(obj, kind, floor: float) -> str:
     for port in getattr(kind, "ports", ()) or ():
         at = base + port.position[2].meters
         if port.service.value == "drain" and drain is None:
-            size = _in(port.connection_size.meters) if port.connection_size else ""
-            low = at < 4.0 * M_PER_IN
-            drain = f"{size} drain {'in floor' if low else f'at {_in(at)}'}".strip()
+            pipe = min((run.diameter_m for run in model.pipe_runs if run.system == "drain"
+                        and tuple(run.serves) == (obj.tag,)), default=None)
+            bore = pipe or (port.connection_size.meters if port.connection_size else None)
+            size = _in(bore) if bore else ""
+            if drained is not None and drained.in_floor:
+                drain = f"{size} drain {'through' if kind.basin else 'in'} floor"
+            else:   # at the floor, a carrier's port is where its waste passes down in the wall
+                drain = f"{size} wall outlet" + (f" at {_in(at)}" if at > 4.0 * M_PER_IN else "")
+            drain = drain.strip() + (drained.star if drained is not None else "")
         elif port.service.value in _SERVICES and shower is None:
             supplies.append(_in(at))
     parts += [drain] if drain else []

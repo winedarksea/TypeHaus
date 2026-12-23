@@ -22,7 +22,7 @@ from typehaus.emit.draw.floor_sheet.canvas import pill
 from typehaus.emit.draw.lineweights import LIGHT
 from typehaus.emit.draw.plan_marks import MARK_LAYER, opening_type_marks
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
-from typehaus.emit.draw.typography import CHAR_ASPECT, TAG_PT, feet_inches_8th, model_in_per_pt
+from typehaus.emit.draw.typography import CHAR_ASPECT, TAG_PT, level_feet_inches, model_in_per_pt
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import overlay
@@ -186,7 +186,7 @@ def height_rows(targets: tuple[OpeningTarget, ...]) -> list[tuple[str, ...]]:
         groups.setdefault(key, (target.datum_m, set()))[1].add(target.mark)
     ordered = sorted(groups.items(), key=lambda item: (
         -item[1][0], item[0][0], min(map(mark_key, item[1][1]))))
-    return [(f"{storey_name(storey)}, {feet_inches_8th(datum / M_PER_IN, 16)}",
+    return [(f"{storey_name(storey)}, {level_feet_inches(datum / M_PER_IN)}",
              ", ".join(sorted(found, key=mark_key)), sill, head)
             for (storey, sill, head), (datum, found) in ordered]
 

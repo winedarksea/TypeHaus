@@ -435,7 +435,7 @@ def test_unverified_source_identity_survives_schedule_and_unknown_findings(doorw
     assert "open item" in floor_edge(model, opening)
     assert "TEST-REDUCER" in " ".join(opening.doorway.unknown)
     requests = [said(model, message)[1] for message in opening.doorway.unknown]
-    assert "which sill and bottom seal come with the door" in requests
+    assert requests == ["the installed sill and jamb section is not received."]
     assert not any("TEST-REDUCER" in request for request in requests)
 
 

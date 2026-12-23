@@ -54,13 +54,13 @@ def test_tiers_sit_at_the_ncs_paper_distances(scale):
 
 @pytest.mark.parametrize("scale", SCALES)
 def test_a_crowded_chain_never_reuses_a_row_or_prints_text_over_text(scale):
-    spans = [6.0] * 12 + [48.0, 3.0, 5.0, 120.0]
+    spans = [3.5] * 12 + [48.0, 3.0, 5.0, 120.0]
     labels = [_feet_inches(span) for span in spans]
     results = dimension_offsets(spans, labels, -40.0, scale)
     pitch = row_pitch_in() * 12.0 / scale
     rows = {round((abs(offset) - 40.0) / pitch) for offset, _shift in results}
     assert rows <= set(range(STAGGER_ROWS)), rows
-    assert any(shift for _offset, shift in results), "twelve 6\" segments must overflow"
+    assert any(shift for _offset, shift in results), "twelve 3 1/2\" segments must overflow"
     boxes = _intervals(spans, labels, results, scale, 9.5)
     for index, (row, lo, hi) in enumerate(boxes):
         for other_row, other_lo, other_hi in boxes[index + 1:]:

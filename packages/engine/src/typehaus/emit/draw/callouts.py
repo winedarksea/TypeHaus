@@ -185,8 +185,9 @@ def sheet_sort_key(number: str) -> tuple:
     return (letter, *(int(part) for part in rest.split(".") if part.isdigit()))
 
 
-def callout_links(nodes) -> list[tuple[tuple[float, float, float, float], str]]:
-    """``(bubble bounds in model inches, sheet)`` of every split circle in ``nodes``."""
+def callout_links(nodes) -> list[tuple[tuple[float, float, float, float], str, str]]:
+    """``(bubble bounds in model inches, detail number, sheet)`` of every split circle in
+    ``nodes``."""
     out = []
     texts = [n for n in nodes if isinstance(n, Text) and n.layer == CALLOUT_LAYER]
     for ring in nodes:
@@ -197,22 +198,23 @@ def callout_links(nodes) -> list[tuple[tuple[float, float, float, float], str]]:
         inside = [t for t in texts if box[0] <= t.anchor[0] <= box[2]
                   and box[1] <= t.anchor[1] <= box[3]]
         if len(inside) == 2:
-            out.append((box, min(inside, key=lambda t: t.anchor[1]).content))
+            sheet, number = sorted(inside, key=lambda t: t.anchor[1])
+            out.append((box, number.content, sheet.content))
     return out
 
 
 def link_callouts(sheet: str, nodes, frame, rect) -> None:
-    """Make the callouts drawn at ``frame`` in ``rect`` (paper inches) open their sheets."""
+    """Make the callouts drawn at ``frame`` in ``rect`` (paper inches) open their drawings."""
     from typehaus.emit.draw.pdf_navigation import add_link
 
     per = frame.scale / 12.0  # paper inches to a model inch
     x, y, w, h = rect
     ox, oy = x + w / 2.0 - frame.center[0] * per, y + h / 2.0 - frame.center[1] * per
-    for (u0, z0, u1, z1), target in callout_links(nodes):
+    for (u0, z0, u1, z1), number, target in callout_links(nodes):
         box = (max(x, ox + u0 * per), max(y, oy + z0 * per),
                min(x + w, ox + u1 * per), min(y + h, oy + z1 * per))
         if box[0] < box[2] and box[1] < box[3]:
-            add_link(sheet, box, target)
+            add_link(sheet, box, target, number)
 
 
 def callout_nodes(at: tuple[float, float], number: str, sheet: str,

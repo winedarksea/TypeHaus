@@ -1218,7 +1218,7 @@
       "offset": 4.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "6'-9 5/8\" R.O.",
+      "text": "6'-9 5/8\" R.O. (D23a example)",
       "text_along": 0.0,
       "uid": null
     },
@@ -1229,7 +1229,7 @@
         143.90748031496065,
         -137.15403543307087
       ],
-      "content": "R.O. HEIGHTS IN THIS ASSEMBLY 3'-1 5/8\" – 6'-11 5/8\": SEE A-601",
+      "content": "Covers D6, D7, D8, D9, D17a, D17b, D19a, D19b, D21, D22a, D22b, D23a, D23c, D24, D27. D23a is drawn, as the example.",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -1245,7 +1245,7 @@
         143.90748031496065,
         -141.15403543307087
       ],
-      "content": "CASING 11/16\" x 3 1/2\" mdf-casing, 3/16\" REVEAL TO JAMB",
+      "content": "R.O. HEIGHTS IN THIS ASSEMBLY 3'-1 5/8\" – 6'-11 5/8\": SEE A-601",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -1253,6 +1253,22 @@
       "layer": "A-ANNO-DIMS",
       "align": "left",
       "uid": "layout-caption:2"
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        143.90748031496065,
+        -145.15403543307087
+      ],
+      "content": "CASING 11/16\" x 3 1/2\" mdf-casing, 3/16\" REVEAL TO JAMB",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-DIMS",
+      "align": "left",
+      "uid": "layout-caption:3"
     },
     {
       "space": "model",

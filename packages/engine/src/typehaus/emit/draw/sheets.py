@@ -8,6 +8,7 @@ page).
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import replace
 from functools import partial
 from io import BytesIO
@@ -27,6 +28,7 @@ from typehaus.emit.draw.house_layout import (
     left_out,
 )
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
+from typehaus.emit.draw.pdf_navigation import report_dead_references
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
 from typehaus.emit.draw.print_report import built_scene, collect_issues, on_sheet, worst_first
 from typehaus.emit.draw.save_sheet import save_sheet
@@ -48,9 +50,9 @@ from typehaus.emit.draw.schedules.structural_notes import (
     _write_structural_notes,
     structural_note_blocks,
 )
-from typehaus.emit.draw.sheet_bind import bound, paged, run_on
+from typehaus.emit.draw.sheet_bind import bound, index_bound, paged, run_on
 from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
-from typehaus.emit.draw.sheet_manifest import index_entry
+from typehaus.emit.draw.sheet_manifest import index_entry, issue_id
 from typehaus.emit.draw.sheet_sets import (
     BOTH_SETS,
     FULL_ONLY,
@@ -83,7 +85,7 @@ from typehaus.emit.draw.sheets_architectural import (
 from typehaus.emit.draw.sheets_structural import structural_sheets
 from typehaus.emit.draw.sheets_trades import trade_sheets
 from typehaus.emit.draw.siteplan_sheet import site_sheet
-from typehaus.emit.draw.title_block import seal_block_for
+from typehaus.emit.draw.title_block import seal_block_for, set_issue_id
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS, set_view_index
 from typehaus.resolve.model import ResolvedModel
 
@@ -276,6 +278,7 @@ def write_permit_set(model: ResolvedModel, output: Path,
                      house_dir: Path | None = None,
                      sets: str = FULL_SET,
                      report: CheckReport | None = None,
+                     content_hash: str = "",
                      ) -> tuple[Path, dict[str, object]]:
     """Compose the permit-set baseline into one multi-page PDF.
 
@@ -286,7 +289,8 @@ def write_permit_set(model: ResolvedModel, output: Path,
 
     The PDF is vector: it has no resolution and plots at whatever the plotter can do, which
     is why 24x36 is a *paper* choice here and a ``--dpi`` choice only for ``haus render``.
-    An 11x17 set is the 24x36 set reduced page by page (``pdf_reduce``).
+    An 11x17 set is the 24x36 set reduced page by page (``pdf_reduce``). ``content_hash`` is
+    the model's, for the id on every sheet.
     """
     from matplotlib.backends.backend_pdf import PdfPages
 
@@ -307,16 +311,19 @@ def write_permit_set(model: ResolvedModel, output: Path,
     with collect_issues() as issues:   # the index too: laying it out measures every drawing
         sheets = build_sheet_index(model, preferences, profile, details=details,
                                    paper=paper, house_dir=house_dir, sets=sets, report=report)
+        set_id = issue_id(content_hash, sheets)
         with (PdfPages(target) as pdf, set_paper(composed), set_seal_block(seal),
+              set_issue_id(set_id),
               set_review_stamp(review_stamp_for(preferences)), recorded_scales() as scales):
             for sheet in sheets:
                 draw_sheet(pdf, sheet, model)
+        report_dead_references({sheet.number for sheet in sheets})
     if composed != paper:
         reduce_pdf(target.getvalue(), paper, output)
     else:
         output.write_bytes(target.getvalue())
     return output, {"index": [index_entry(sheet, scales) for sheet in sheets],
-                    "left_out": left_out(sheets, preferences),
+                    "left_out": left_out(sheets, preferences), "issue_id": set_id,
                     "issues": worst_first(issues)}
 
 
@@ -326,7 +333,9 @@ def draw_sheet(pdf, sheet: SheetSpec, model: ResolvedModel) -> None:
         if sheet.page is not None:
             sheet.page(pdf, model, sheet.number, sheet.title)
         elif sheet.scene is not None:
-            fig = compose_sheet(built_scene(sheet.scene, model), sheet, model, size=sheet.size)
+            scene, index = built_scene(sheet.scene, model), index_bound(sheet)
+            with set_view_index(index) if index is not None else nullcontext():
+                fig = compose_sheet(scene, sheet, model, size=sheet.size)
             save_sheet(pdf, fig, sheet.number)
 
 

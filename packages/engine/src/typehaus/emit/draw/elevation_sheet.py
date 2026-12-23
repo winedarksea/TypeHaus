@@ -212,7 +212,7 @@ def _notes(model: ResolvedModel, drawn: Sequence[ProjectedElevation], index) -> 
         out.append("Rough opening heights are above the floor elevation given."
                    + (f" Sizes and types: {', '.join(sizes)}." if sizes else ""))
     if any(item.hidden for item in drawn):
-        sheet = index.cite("foundation.plan")
+        sheet = index.series("foundation.plan")
         out.append("Dashed lines below grade are foundation walls and footings"
                    + (f": see {sheet}." if sheet else "."))
     if sheet := index.cite("general.energy"):

@@ -17,6 +17,15 @@ is about the pens the writer says it with.
 
 from __future__ import annotations
 
+from typehaus.emit.draw.lineweights import (
+    CUT,
+    CUT_HEAVY,
+    FAINT,
+    LIGHT,
+    PROFILE,
+    REFERENCE,
+    printed_pt,
+)
 from typehaus.emit.draw.pdf_writer import (
     _LAYER_STYLE,
     _POCHE_MAX_SCALE,
@@ -41,20 +50,21 @@ def _scene(name: str, nodes, scale: float | None) -> Scene:
                  frame=None if scale is None else _frame(scale))
 
 
-# --- a millimetre is a millimetre -------------------------------------------------------
+# --- print pens -------------------------------------------------------------------------
 
-def test_the_ir_lineweight_converts_by_the_only_conversion_there_is():
-    """mm → pt is 72/25.4 and there is nothing here to tune.
-
-    ``Polyline.lineweight`` is millimetres (``dxf_writer`` writes it out as 1/100 mm) and
-    ``_LAYER_STYLE`` is printed points. A point is 1/72", a millimetre is 1/25.4". Any other
-    number in that slot would be a fudge factor, and a fudge factor is how the PDF and the
-    DXF of one scene come to disagree about a line neither of them computed.
-    """
+def test_cut_object_and_fine_lines_print_twice_apart():
+    """A scene's rungs step by 1.4, which paper does not show. Printed, cut is twice object
+    and object near twice light; the DXF keeps the scene's own millimetres."""
     assert _PT_PER_MM == 72.0 / 25.4
-    for mm, pt in ((0.18, 0.5102), (0.25, 0.7087), (0.35, 0.9921), (0.7, 1.9843)):
-        node = Polyline(points=_SQUARE, layer="A-WALL", lineweight=mm)
-        assert abs(_stroke_pt(node)[1] - pt) < 5e-4, mm
+
+    def printed(weight):
+        return _stroke_pt(Polyline(points=_SQUARE, layer="A-WALL", lineweight=weight))[1]
+
+    ladder = [printed(w) for w in (CUT_HEAVY, CUT, PROFILE, LIGHT, REFERENCE, FAINT)]
+    assert ladder == sorted(ladder, reverse=True)
+    assert printed(CUT) >= 1.99 * printed(PROFILE)
+    assert printed(PROFILE) >= 1.7 * printed(LIGHT)
+    assert printed(FAINT) >= 0.13 * _PT_PER_MM - 1e-9, "thinner than a half-size copy keeps"
 
 
 def test_a_node_that_sets_a_weight_beats_its_layer_and_one_that_does_not_takes_it():
@@ -63,8 +73,8 @@ def test_a_node_that_sets_a_weight_beats_its_layer_and_one_that_does_not_takes_i
     still get the layer's considered pen rather than an accidental 0.71 pt."""
     authored = Polyline(points=_SQUARE, layer="A-WALL", lineweight=0.18)
     silent = Polyline(points=_SQUARE, layer="A-WALL")
-    assert abs(_stroke_pt(authored)[1] - 0.18 * _PT_PER_MM) < 1e-9
-    assert _stroke_pt(silent)[1] == _LAYER_STYLE["A-WALL"][1]
+    assert abs(_stroke_pt(authored)[1] - printed_pt(0.18)) < 1e-9
+    assert _stroke_pt(silent)[1] == printed_pt(_LAYER_STYLE["A-WALL"][1] / _PT_PER_MM)
     # And the ink comes from the layer either way — weight says how near, colour says what.
     assert _stroke_pt(authored)[0] == _stroke_pt(silent)[0] == _LAYER_STYLE["A-WALL"][0]
 

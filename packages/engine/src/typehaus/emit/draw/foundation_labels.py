@@ -25,7 +25,7 @@ from typehaus.emit.draw.foundation_geometry import Pt, Run
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
 from typehaus.emit.draw.typography import TAG_PT, model_in_per_pt
-from typehaus.emit.draw.view_index import view_index
+from typehaus.emit.draw.view_index import ViewRef, view_index
 from typehaus.model.enums import ConditionKind
 from typehaus.resolve.model import ResolvedModel
 
@@ -152,17 +152,22 @@ def area_label(key: str, long: str, short: str, shape: Polygon, scale: float,
     return point_label(key, short, (middle.x * 0.0254, middle.y * 0.0254), 0.0, scale, within)
 
 
-def foundation_detail_refs(model: ResolvedModel) -> list[tuple[str, str, tuple[str, ...]]]:
-    """``(detail, sheet, element tags cut)`` for each leading foundation detail this set prints."""
+def foundation_detail_refs(model: ResolvedModel) -> list[tuple[str, ViewRef, tuple[str, ...]]]:
+    """``(view id, reference, tags cut)`` for each leading foundation detail this set prints."""
     from typehaus.emit.draw.details import derive_detail_slices
 
     index = view_index(model)
-    found = [(ref, tuple(derived.condition.element_tags))
+    found = [(view_id, ref, tuple(derived.condition.element_tags))
              for derived in derive_detail_slices(model)
              if derived.condition.kind is ConditionKind.WALL_FOUNDATION and is_starred(derived)
-             and (ref := index.ref(detail_view_id(derived))) is not None]
-    return [(ref.bubble, ref.sheet, tags)
-            for ref, tags in sorted(found, key=lambda f: (f[0].sheet, f[0].bubble))]
+             and (ref := index.ref(view_id := detail_view_id(derived))) is not None]
+    return sorted(found, key=lambda f: (f[1].sheet, f[1].bubble))
+
+
+def cut_wall(model: ResolvedModel, tags: Iterable[str]):
+    """The foundation wall a detail's bubble stands beside."""
+    return next((w for tag in tags if (w := model.wall(tag)) is not None and w.is_foundation),
+                None)
 
 
 def emit_detail_refs(b: SceneBuilder, model: ResolvedModel, scale: float,
@@ -176,9 +181,8 @@ def emit_detail_refs(b: SceneBuilder, model: ResolvedModel, scale: float,
     radius = bubble_radius_in(scale)
     per_pt = model_in_per_pt(scale)
     placed: list[Polygon] = []
-    for number, sheet, tags in foundation_detail_refs(model):
-        wall = next((w for tag in tags if (w := model.wall(tag)) is not None
-                     and w.is_foundation), None)
+    for _view_id, ref, tags in foundation_detail_refs(model):
+        wall = cut_wall(model, tags)
         if wall is None:
             continue
         run = Run((), *wall.axis, wall.thickness_m / 2.0, True)
@@ -204,5 +208,5 @@ def emit_detail_refs(b: SceneBuilder, model: ResolvedModel, scale: float,
         gap = math.dist(at, foot)
         edge = tuple(a + (f - a) * radius / gap for a, f in zip(at, foot, strict=True))
         b.add(Polyline(points=(edge, foot), layer="A-ANNO-REFR", lineweight=REFERENCE))
-        for node in callout_nodes(at, number, sheet, scale):
+        for node in callout_nodes(at, ref.bubble, ref.sheet, scale):
             b.add(node)

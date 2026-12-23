@@ -9,9 +9,11 @@ from shapely.ops import substring
 
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
+from typehaus.emit.draw.floor_sheet.drain_glyph import at_drain
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z, wall_shape
 from typehaus.emit.draw.floorplan import _emit_railings, _emit_slabs
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.plan_setout import drains
 from typehaus.emit.draw.scene import Polyline, SceneBuilder
 from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M, emit_stairs
 from typehaus.model.canvas import canvas_object_types
@@ -98,6 +100,8 @@ def emit_placeables(c: Canvas, model: ResolvedModel, storey: str,
              and o.domain in ("furniture", "plumbing", "appliance")
              and (rooms is None or o.room in rooms)]
     shapes = {id(o): Polygon([to_in(p) for p in o.footprint]).buffer(0) for o in items}
+    in_floor = {d.item.tag: d.at for d in drains(model, {o.room for o in items if o.room})
+                if d.in_floor and d.at is not None and not d.water_closet}
     seen: set[tuple] = set()
     for item in items:
         shape = shapes[id(item)]
@@ -119,10 +123,20 @@ def emit_placeables(c: Canvas, model: ResolvedModel, storey: str,
         over = low >= cut
         c.line(list(shape.exterior.coords), layer, weight, soft=soft,
                linetype="DASHED" if over else "CONTINUOUS")
-        for stroke in () if over else symbols.get(item.type_ref or "", ()):
+        strokes = () if over else symbols.get(item.type_ref or "", ())
+        if strokes and item.tag in in_floor:
+            strokes = at_drain(strokes, _local(in_floor[item.tag], item))
+        for stroke in strokes:
             placed = [to_in(p) for p in place_local(stroke["points"], item.position,
                                                     item.rotation_degrees)]
             c.line(placed, layer, REFERENCE, closed=stroke["closed"], soft=soft * 0.6)
+
+
+def _local(at: tuple[float, float], item) -> tuple[float, float]:
+    """``at`` in the item's own frame: :func:`place_local` undone."""
+    turn = math.radians(-(item.rotation_degrees or 0.0))
+    x, y = at[0] - item.position[0], at[1] - item.position[1]
+    return x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn)
 
 
 def built_in(kind) -> bool:
