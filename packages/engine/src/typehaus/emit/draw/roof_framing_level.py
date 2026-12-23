@@ -6,15 +6,17 @@ criteria and every roof plan name a truss alike. Nothing here draws.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
 from typehaus.emit.draw.framing_levels import (
+    MarkItem,
     _beam_span_m,
     _is_bearing_role,
     _load_path_posts,
     _wall_headers,
-    header_marks,
+    beam_post_items,
+    header_items,
 )
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.structural_common import TrussSnow, truss_snow
@@ -157,13 +159,26 @@ def _marks(model: ResolvedModel, preferences: object) -> tuple[dict, dict]:
     return marks, snow
 
 
-def roof_frame(model: ResolvedModel, tags: Sequence[str],
-               preferences: object = None) -> RoofFrame | None:
-    """The framing of the roofs named, or ``None`` where the house has none of them."""
-    roofs = tuple(r for r in _ordered(model) if r.tag in tags)
-    if not roofs:
-        return None
-    marks, snow = roof_marks(model, preferences)
+@dataclass(frozen=True)
+class CarriedBy:
+    """What stands under a plan's roofs."""
+
+    walls: tuple = ()       #: every wall of the roofs' storeys
+    bearing: frozenset = frozenset()  #: tags of the ones the roofs seat on
+    beams: tuple = ()       #: (authored Beam, span_m)
+    posts: tuple = ()
+    headers: tuple = ()     #: (wall, member, opening tag)
+
+    def items(self) -> Iterator[MarkItem]:
+        yield from beam_post_items(self.beams, self.posts)
+        yield from header_items(self.headers)
+
+
+def roofs_named(model: ResolvedModel, tags: Sequence[str]) -> tuple[ResolvedRoof, ...]:
+    return tuple(r for r in _ordered(model) if r.tag in tags)
+
+
+def carried_by(model: ResolvedModel, roofs: Sequence[ResolvedRoof]) -> CarriedBy:
     refs = dict.fromkeys(ref for roof in roofs for ref in
                          getattr(model.plan.by_tag(roof.tag), "bearing_refs", None) or ())
     storeys = {roof.storey for roof in roofs}
@@ -171,13 +186,24 @@ def roof_frame(model: ResolvedModel, tags: Sequence[str],
     bearing = frozenset(w.tag for w in walls if w.tag in refs or _is_bearing_role(model, w))
     beams = tuple((beam, _beam_span_m(model, beam)) for tag in refs
                   if (beam := model.plan.by_tag(tag)) is not None and beam.element_kind == "Beam")
-    posts = _load_path_posts(model, beams)
     headers = _wall_headers(model, tuple(w for w in walls if w.tag in bearing
                                          or exterior_side(model, w) is not None))
-    own = {beam.tag: f"BM{n}" for n, (beam, _s) in enumerate(beams, 1)}
-    own |= {post.tag: f"PT{n}" for n, post in enumerate(posts, 1)}
-    return RoofFrame(roofs, {**marks, **own, **header_marks(headers)}, snow, walls, bearing,
-                     beams, posts, headers)
+    return CarriedBy(walls, bearing, beams, _load_path_posts(model, beams), headers)
+
+
+def roof_frame(model: ResolvedModel, tags: Sequence[str],
+               preferences: object = None) -> RoofFrame | None:
+    """The framing of the roofs named, or ``None`` where the house has none of them."""
+    from typehaus.emit.draw.framing_marks import framing_marks
+
+    roofs = roofs_named(model, tags)
+    if not roofs:
+        return None
+    marks, snow = roof_marks(model, preferences)
+    under, house = carried_by(model, roofs), framing_marks(model)
+    own = {key: house[key] for key, _prefix, _spec in under.items()}
+    return RoofFrame(roofs, {**marks, **own}, snow, under.walls, under.bearing,
+                     under.beams, under.posts, under.headers)
 
 
 def roof_framing_spec(model: ResolvedModel, roof: ResolvedRoof):

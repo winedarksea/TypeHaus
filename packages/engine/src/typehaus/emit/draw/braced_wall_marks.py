@@ -1,5 +1,5 @@
-"""What S-103 calls things: one mark a braced wall line for the whole house, panels and
-hold-downs keyed off it.
+"""What S-103 calls things: one mark a braced wall line and one a hold-down for the whole
+house, panels keyed off the line.
 
 Lines that stand over one another share a mark, so line 1 is line 1 on every floor. Nothing
 here is graded: a line carries the evaluation and end conditions the checks made of it.
@@ -16,6 +16,7 @@ from typehaus.checks.structural.braced_wall_panels import (
 )
 from typehaus.checks.structural.bracing_eval import LineEvaluation, PanelGrade, evaluate_storey
 from typehaus.checks.structural.bracing_tables import MIN_END_HOLDOWN_LB
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.findings import Finding
 from typehaus.hardware.catalog import AllowableLoads, allowable_for_model
@@ -200,6 +201,23 @@ _BESIDE_M = 12.0 * M_PER_IN
 def hold_downs(model: ResolvedModel, storey: str, lines: list[SheetLine]) -> list[HoldDown]:
     """Every hold-down at the foot of a wall on the level or named by a panel on it, in line
     order; one with no position last."""
+    marks = hold_down_marks(model)
+    return [replace(row, mark=marks[row.tag]) for row in _hold_downs(model, storey, lines)]
+
+
+def hold_down_marks(model: ResolvedModel) -> dict[str, str]:
+    """``tag -> HD1``, numbered through the house, lowest floor first."""
+    def number() -> dict[str, str]:
+        out: dict[str, str] = {}
+        for primary, _here in model.plan.levels():
+            for row in _hold_downs(model, primary.tag, sheet_lines(model, primary.tag)):
+                out.setdefault(row.tag, f"HD{len(out) + 1}")
+        return out
+
+    return memo(model, ("hold_down_marks", len(model.embedded_straps)), number)
+
+
+def _hold_downs(model: ResolvedModel, storey: str, lines: list[SheetLine]) -> list[HoldDown]:
     storeys = set(model.plan.level_of(storey))
     named = {ref: (s, name) for s in lines for name, grade in s.panels
              for ref in grade.panel.hold_down_refs}
@@ -235,8 +253,7 @@ def hold_downs(model: ResolvedModel, storey: str, lines: list[SheetLine]) -> lis
             "", tag, part, at, line, panel if tag in credited else "",
             "" if tag in credited else _uncounted(model, line, at, panel, load),
             None if strap is None else strap.embedment_in, under, load)))
-    return [replace(row, mark=f"HD{i}")
-            for i, (_order, _tag, row) in enumerate(sorted(found, key=lambda f: f[:2]), 1)]
+    return [row for _order, _tag, row in sorted(found, key=lambda f: f[:2])]
 
 
 def _uncounted(model: ResolvedModel, line: SheetLine | None, at: tuple[float, float] | None,

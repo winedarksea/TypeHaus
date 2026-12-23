@@ -26,14 +26,21 @@ def floor_openings(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list:
     return [o for o in found if o is not None and len(o.outline) >= 3]
 
 
-def opening_marks(model: ResolvedModel, levels: Sequence[FramedLevel]) -> dict[str, str]:
-    """``FO1`` by tag, across the plan from its top left."""
+def openings_in_order(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list:
+    """The storey's openings, across the plan from its top left."""
     def place(opening) -> tuple[float, float]:
         x0, _y0, _x1, y1 = _bounds(opening)
         return (-round(y1, 1), x0)
 
-    return {opening.tag: f"FO{n}" for n, opening in
-            enumerate(sorted(floor_openings(model, levels), key=place), start=1)}
+    return sorted(floor_openings(model, levels), key=place)
+
+
+def opening_marks(model: ResolvedModel, levels: Sequence[FramedLevel]) -> dict[str, str]:
+    """``FO1`` by tag, numbered through the whole set."""
+    from typehaus.emit.draw.framing_marks import framing_marks
+
+    house = framing_marks(model)
+    return {opening.tag: house[opening.tag] for opening in openings_in_order(model, levels)}
 
 
 def opening_schedule(model: ResolvedModel, levels: Sequence[FramedLevel],
@@ -47,7 +54,7 @@ def opening_schedule(model: ResolvedModel, levels: Sequence[FramedLevel],
     across = _datums(lines[0], faces and faces[:2], west, east)
     along = _datums(lines[1], faces and faces[2:], south, north)
     rows = []
-    for opening in sorted(floor_openings(model, levels), key=lambda o: int(marks[o.tag][2:])):
+    for opening in openings_in_order(model, levels):
         x0, y0, x1, y1 = _bounds(opening)
         rows.append((marks[opening.tag], opening_use(model, opening).capitalize(),
                      f"{feet_inches(x1 - x0)} × {feet_inches(y1 - y0)}",

@@ -19,6 +19,7 @@ from typehaus.checks.structural.bracing_tables import (
 )
 from typehaus.checks.structural.sill_bearing import sill_anchor_notes
 from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine
+from typehaus.emit.draw.hardware_marks import hardware_items, part_marks
 from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.view_index import view_index
@@ -69,7 +70,7 @@ def bracing_blocks(model: ResolvedModel, storey: str, lines: Sequence[SheetLine]
     blocks: list[ScheduleBlock | None] = [
         _line_table(lines), _end_condition_table(lines), _factor_table(lines),
         _other_table(model, lines),
-        _panel_table(lines, holds), _hold_down_table(holds), _key(lines, holds),
+        _panel_table(lines, holds), _hold_down_table(model, holds), _key(lines, holds),
         _notes(model, storey, lines)]
     return [block for block in blocks if block is not None]
 
@@ -281,9 +282,10 @@ def _fasteners(text: str) -> str:
     return re.sub(r"(\d) in\b", r'\1"', said)
 
 
-def _hold_down_table(holds: Sequence[HoldDown]) -> ScheduleTable | None:
+def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> ScheduleTable | None:
     if not holds:
         return None
+    marks = part_marks(hardware_items(model))
     rows = []
     for hold in holds:
         if hold.at is None:
@@ -300,13 +302,17 @@ def _hold_down_table(holds: Sequence[HoldDown]) -> ScheduleTable | None:
                 else f"On {hold.anchor} anchor bolt" if hold.anchor else "Not stated")
         load = hold.allowable
         rows.append((
-            hold.mark, hold.part, where, cast,
+            hold.mark, f"{hold.part} ({marks[hold.part]})" if hold.part in marks else hold.part,
+            where, cast,
             "Not published" if load is None or load.uplift_lb is None
             else f"{load.uplift_lb:,.0f} lb",
             f"End of panel {hold.panel}" if hold.panel
             else f"Not counted in this bracing: {hold.uncounted}"))
     notes = [f"A panel end hold-down needs {MIN_END_HOLDOWN_LB:.0f} lb or more (IRC Figure "
              "R602.10.7)."]
+    if (parts := view_index(model).cite("schedule.hardware")) and any(
+            hold.part in marks for hold in holds):
+        notes.append(f"AN marks are the parts on {parts}.")
     for part, load in dict((hold.part, hold.allowable) for hold in holds).items():
         notes.append(f"Fasten each {part} with {_fasteners(load.fasteners)}." if load is not None
                      else f"{part}: fasteners not stated.")

@@ -82,10 +82,17 @@ def beam_post_schedule(model: ResolvedModel, marks: dict, beams: dict,
     rows = [(marks[tag], "Ledger" if beam.ledger_on else "Beam", _material(model, beam),
              feet_inches(span), beam_supports(model, beam, marks) or "Not stated")
             for tag, (beam, span) in beams.items()]
-    rows += [(marks[tag], "Post", _material(model, post),
-              feet_inches(post.height.meters) if post.height is not None else NONE,
-              support_words(model, post.supported_by or "", marks) or "Not stated")
-             for tag, post in posts.items()]
+    alike: dict[str, list] = {}   # cast columns of one kind share the foundation plan's mark
+    for tag, post in posts.items():
+        alike.setdefault(marks[tag], []).append(post)
+    for mark, found in alike.items():
+        heights = sorted({p.height.meters for p in found if p.height is not None})
+        under = dict.fromkeys(support_words(model, p.supported_by or "", marks) or "Not stated"
+                              for p in found)
+        rows.append((mark, "Post" if mark.startswith("PS") else "Cast column",
+                     _material(model, found[0]),
+                     ", ".join(dict.fromkeys(map(feet_inches, heights))) or NONE,
+                     ", ".join(under)))
     return ScheduleTable(title="BEAM AND POST SCHEDULE",
                          columns=("MARK", "MEMBER", "SIZE", "LENGTH", "BEARS ON"),
                          rows=tuple(rows))

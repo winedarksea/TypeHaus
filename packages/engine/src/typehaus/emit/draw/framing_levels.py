@@ -5,9 +5,12 @@ Reads each ``ResolvedFloor`` and the authored elements round it. Nothing here dr
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 
+from typehaus.emit.draw.datum import drawn_from
+from typehaus.emit.draw.model_memo import memo
+from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_words import member_words
 from typehaus.model.enums import StructuralRole
 from typehaus.model.floors import FloorSystem
@@ -32,6 +35,7 @@ MEMBER_CATEGORY_TITLES = (
     ("sister_joist", "SJ", "SISTER JOIST"),
     ("strongback", "SB", "STRONGBACK"),
 )
+_CATEGORIES = frozenset(category for category, _prefix, _title in MEMBER_CATEGORY_TITLES)
 
 
 @dataclass(frozen=True)
@@ -53,16 +57,39 @@ class FramedLevel:
     marks: dict = field(default_factory=dict)  # element/child tag -> mark
 
 
-def framed_level(model: ResolvedModel, floor_tag: str,
-                 hung: set[tuple[str, str]] | None = None) -> FramedLevel | None:
-    """Assemble the level's framing content, or ``None`` when the tag is not a framed deck.
+def framed_levels(model: ResolvedModel, storey: str) -> tuple[FramedLevel, ...]:
+    """Every framed deck on ``storey``, in deck-tag order, sharing ONE mark table.
 
-    ``hung``: ``(carrier, floor)`` of every hung joist end, where the caller has them.
+    ``"{deck}/category:joist"`` is a deck's first mark of a kind and ``"{deck}/joist/{size}"``
+    the mark of one size; beams, posts and headers are keyed on their own tags. The numbers are
+    the whole set's (``framing_marks``).
     """
-    floor = next((item for item in model.floors if item.tag == floor_tag), None)
-    if floor is None:
-        return None
-    system = model.plan.by_tag(floor_tag)
+    from typehaus.emit.draw.framing_marks import framing_marks
+
+    levels = bare_levels(model, storey)
+    if not levels:
+        return ()
+    house = framing_marks(model)
+    shared = {}
+    for key, _prefix, _spec in level_items(levels):
+        shared[key] = house[key]
+        deck, _, member = key.partition("/")
+        if (kind := member.partition("/")[0]) in _CATEGORIES:
+            shared.setdefault(f"{deck}/category:{kind}", house[key])
+    return tuple(replace(level, marks=shared) for level in levels)
+
+
+def bare_levels(model: ResolvedModel, storey: str) -> tuple[FramedLevel, ...]:
+    """The decks of ``storey`` before they are marked."""
+    hung = _hung(model)
+    return tuple(level for floor in sorted(model.floors, key=lambda item: item.tag)
+                 if floor.storey == storey
+                 and (level := _framed_level(model, floor, hung)) is not None)
+
+
+def _framed_level(model: ResolvedModel, floor: ResolvedFloor,
+                  hung: set[tuple[str, str]]) -> FramedLevel | None:
+    system = model.plan.by_tag(floor.tag)
     if not isinstance(system, FloorSystem):
         return None  # defensive; every ResolvedFloor is sourced from a FloorSystem
 
@@ -72,7 +99,7 @@ def framed_level(model: ResolvedModel, floor_tag: str,
     role_walls = tuple(wall for wall in model.walls
                        if wall.storey == bearing_storey and _is_bearing_role(model, wall)
                        and wall not in declared)
-    beams = _load_path_beams(model, system, _hung(model) if hung is None else hung)
+    beams = _load_path_beams(model, system, hung)
     posts = _load_path_posts(model, beams)
     band_headers, band_plies = _band_headers(model, floor)
     outside = tuple(wall for wall in model.walls if wall.storey == bearing_storey
@@ -82,57 +109,46 @@ def framed_level(model: ResolvedModel, floor_tag: str,
     connectors = tuple(element for element in model.plan.all_elements()
                        if element.element_kind == "Connector"
                        and _connects_any(element, declared, beams, posts))
-    level = FramedLevel(floor=floor, system=system, bearing_storey=bearing_storey,
-                        declared_bearing_walls=declared, role_bearing_walls=role_walls,
-                        beams=beams, posts=posts, headers=headers, connectors=connectors,
-                        band_plies=band_plies)
-    return replace(level, marks=_assign_marks(level))
+    return FramedLevel(floor=floor, system=system, bearing_storey=bearing_storey,
+                       declared_bearing_walls=declared, role_bearing_walls=role_walls,
+                       beams=beams, posts=posts, headers=headers, connectors=connectors,
+                       band_plies=band_plies)
 
 
-def framed_levels(model: ResolvedModel, storey: str) -> tuple[FramedLevel, ...]:
-    """Every framed deck on ``storey``, in deck-tag order, sharing ONE mark table.
-
-    A storey is the unit a framer and a plan checker work in, so a beam two decks share gets
-    one mark.
-    """
-    hung = _hung(model)
-    levels = [level for floor in sorted(model.floors, key=lambda item: item.tag)
-              if floor.storey == storey
-              and (level := framed_level(model, floor.tag, hung)) is not None]
-    shared = assign_storey_marks(levels)
-    return tuple(replace(level, marks=shared) for level in levels)
+#: ``(key, prefix, spec)``: what is marked, and what must be alike for two to share a mark.
+MarkItem = tuple[str, str, tuple]
 
 
-def assign_storey_marks(levels: Sequence[FramedLevel]) -> dict:
-    """One mark table for every deck on a storey: members alike share a mark wherever they are.
-
-    ``"{deck}/category:joist"`` is a deck's first mark of a kind and ``"{deck}/joist/{size}"``
-    the mark of one size; beams, posts and headers are keyed on their own tags.
-    """
-    marks: dict = {}
+def level_items(levels: Sequence[FramedLevel]) -> Iterator[MarkItem]:
+    """Everything the decks of one storey mark, in schedule order."""
     for category, prefix, _title in MEMBER_CATEGORY_TITLES:
-        specs: dict[tuple, str] = {}
         for level in levels:
             spacing = joist_spacing_in(level.system) if category == "joist" else None
             for member in scheduled_members(level, category):
-                mark = specs.setdefault((member.profile, spacing), f"{prefix}{len(specs) + 1}")
-                marks.setdefault(f"{level.floor.tag}/category:{category}", mark)
-                marks[f"{level.floor.tag}/{category}/{member.profile}"] = mark
+                # Floor trusses are made to an order: another deck's loads are another truss.
+                order = level.system.truss_order if "truss" in member.profile else None
+                yield (f"{level.floor.tag}/{category}/{member.profile}", prefix,
+                       (member_words(member.profile), spacing,
+                        order.model_dump_json() if order is not None else ""))
     for level in levels:
-        for beam, _span in level.beams:
-            marks.setdefault(beam.tag, f"BM{_next(marks, 'BM')}")
-        for post in level.posts:
-            marks.setdefault(post.tag, f"PT{_next(marks, 'PT')}")
-    marks.update(header_marks([row for level in levels for row in level.headers]))
-    return marks
+        yield from beam_post_items(level.beams, level.posts)
+    for level in levels:
+        yield from header_items(level.headers)
 
 
-def header_marks(headers: Sequence[tuple]) -> dict[str, str]:
-    """``"{wall}/{child key}" -> H#``: headers alike in size, length and jamb studs share one."""
-    known: dict[tuple, str] = {}
-    return {f"{wall.tag}/{member.child_key}": known.setdefault(
-        (member.profile, round(member.length_m, 2), jamb_studs(wall, member)),
-        f"H{len(known) + 1}") for wall, member, _opening in headers}
+def beam_post_items(beams: Sequence[tuple], posts: Sequence) -> Iterator[MarkItem]:
+    for beam, _span in beams:
+        yield beam.tag, "BM", (beam.tag,)
+    for post in posts:
+        yield post.tag, "PS", (post.tag,)
+
+
+def header_items(headers: Sequence[tuple]) -> Iterator[MarkItem]:
+    """``"{wall}/{child key}"``: headers alike in size, length and jamb studs share a mark."""
+    for wall, member, _opening in headers:
+        yield (f"{wall.tag}/{member.child_key}", "H",
+               (member_words(member.profile), feet_inches(member.length_m),
+                jamb_studs(wall, member)))
 
 
 def jamb_studs(wall: ResolvedWall, header) -> tuple[int, int] | None:
@@ -147,24 +163,20 @@ def jamb_studs(wall: ResolvedWall, header) -> tuple[int, int] | None:
     return found if found[0] else None
 
 
-def _next(marks: dict, prefix: str) -> int:
-    """The next free index for ``prefix``, counted off the marks already handed out."""
-    return 1 + sum(1 for value in marks.values()
-                   if isinstance(value, str) and value.startswith(prefix)
-                   and value[len(prefix):].isdigit())
-
-
 def _is_bearing_role(model: ResolvedModel, wall: ResolvedWall) -> bool:
     authored = model.plan.by_tag(wall.tag)
     return getattr(authored, "structural_role", None) is StructuralRole.BEARING
 
 
 def _hung(model: ResolvedModel) -> set[tuple[str, str]]:
+    """``(carrier, floor)`` of every hung joist end."""
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
     from typehaus.joints.hung import hung_connections
 
-    return {(end.carrier_tag, end.member_floor) for end in hung_connections(
-        model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.hanger_detection)}
+    house = drawn_from(model)
+    return memo(house, "hung", lambda: {
+        (end.carrier_tag, end.member_floor) for end in hung_connections(
+            house, DEFAULT_HARDWARE_TAKEOFF_CONFIG.hanger_detection)})
 
 
 def _load_path_beams(model: ResolvedModel, system: FloorSystem,
@@ -254,13 +266,6 @@ def _opening_for_header(model: ResolvedModel, wall: ResolvedWall, member) -> str
 def _connects_any(connector, walls: tuple, beams: tuple, posts: tuple) -> bool:
     known = {wall.tag for wall in walls} | {beam.tag for beam, _ in beams} | {p.tag for p in posts}
     return bool(set(connector.connects) & known)
-
-
-def _assign_marks(level: FramedLevel) -> dict:
-    """One deck's marks, with ``"category:joist"`` for a caller that holds no deck tag."""
-    marks = assign_storey_marks([level])
-    return {**marks, **{key.split("/", 1)[1]: mark for key, mark in marks.items()
-                        if key.startswith(f"{level.floor.tag}/category:")}}
 
 
 def scheduled_members(level: FramedLevel, category: str) -> list:
