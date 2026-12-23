@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 from typehaus.emit.draw.foundation_marks import (
     bearing_solids,
     cast_columns,
+    column_span,
     foundation_marks,
     foundation_walls,
     grade_beams,
@@ -20,7 +21,7 @@ from typehaus.emit.draw.foundation_marks import (
     slabs_on_grade,
 )
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import inches_text
+from typehaus.emit.draw.structural_common import elevation_feet, feet_inches, inches_text
 from typehaus.model.rebar import is_reinforced
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.model import ResolvedModel
@@ -215,7 +216,10 @@ def column_reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
             cells[bar.role] = text
         on = {marks.concrete[p.supported_by] for p in posts if p.supported_by in marks.concrete}
         concrete = concrete_spec_of(model.plan, posts[0].assembly)
-        rows.append((mark, column_size_text(posts[0]), mark_list(on) or "—",
+        span = column_span(model, posts[0])
+        rows.append((mark, column_size_text(posts[0]),
+                     feet_inches(span[1] - span[0]) if span else NOT_STATED,
+                     elevation_feet(span[1]) if span else NOT_STATED, mark_list(on) or "—",
                      f"{concrete.fc_psi:,.0f} psi" if concrete is not None else NOT_STATED,
                      cells["vertical"], cells["ties"], cells["dowels"],
                      _cover_text(spec, concrete),
@@ -223,8 +227,8 @@ def column_reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
                      str(len(posts))))
     return ScheduleTable(
         title="CAST COLUMN SCHEDULE",
-        columns=("MARK", "SIZE", "ON", "CONCRETE", "VERTICAL", "TIES", "DOWELS", "COVER",
-                 "LAP", "QTY"),
+        columns=("MARK", "SIZE", "HEIGHT", "TOP EL.", "ON", "CONCRETE", "VERTICAL", "TIES",
+                 "DOWELS", "COVER", "LAP", "QTY"),
         rows=tuple(rows),
     )
 

@@ -146,7 +146,7 @@ def foundation_marks(model: ResolvedModel) -> FoundationMarks:
     column_keys: dict[tuple, str] = {}
     for post in cast_columns(model):
         marks.column[post.tag] = column_keys.setdefault(
-            _column_key(post), f"C{len(column_keys) + 1}")
+            _column_key(model, post), f"C{len(column_keys) + 1}")
     for index, sleeve in enumerate(cast_sleeves(model), start=1):
         marks.sleeve[sleeve.tag] = str(index)
     return marks
@@ -172,8 +172,17 @@ def drain_kind(model: ResolvedModel, bed: ResolvedFootingBedding) -> str:
     return "sump" if isinstance(model.plan.by_tag(to), Sump) else "other"
 
 
-def _column_key(post) -> tuple:
-    return (str(post.size), post.assembly, post.reinforcement.model_dump_json())
+def _column_key(model: ResolvedModel, post) -> tuple:
+    span = column_span(model, post)
+    return (str(post.size), post.assembly, post.reinforcement.model_dump_json(),
+            tuple(round(z, 3) for z in span) if span else str(post.height))
+
+
+def column_span(model: ResolvedModel, post) -> tuple[float, float] | None:
+    """The bottom and top of a post or column as built, meters: its authored height runs to
+    the deck it carries, past the beam, the base and the cap."""
+    found = [s for s in model.solids if s.tag == post.tag and s.category == "column"]
+    return (min(s.z0_m for s in found), max(s.z1_m for s in found)) if found else None
 
 
 def cast_columns(model: ResolvedModel) -> list:
@@ -223,7 +232,13 @@ def _footing_key(model: ResolvedModel, solid: ResolvedSolid) -> tuple:
     authored = model.plan.by_tag(solid.tag)
     width = round(authored.width.inches, 1) if authored is not None else None
     depth = round(authored.depth.inches, 1) if authored is not None else None
-    return ("footing", width, depth, round(solid.z0_m, 3), _steel_key(model, authored))
+    return ("footing", width, depth, round(solid.z0_m, 3), _mix_key(model, solid, authored),
+            _steel_key(model, authored))
+
+
+def _mix_key(model: ResolvedModel, solid: ResolvedSolid, authored) -> tuple:
+    spec = concrete_spec_of(model.plan, getattr(authored, "assembly", None) or solid.assembly)
+    return () if spec is None else (spec.fc_psi, getattr(spec.fiber, "dose_pcy", None))
 
 
 def _steel_key(model: ResolvedModel, element) -> tuple:
@@ -240,9 +255,10 @@ def _steel_key(model: ResolvedModel, element) -> tuple:
 
 def _pad_key(model: ResolvedModel, solid: ResolvedSolid) -> tuple:
     x0, y0, x1, y1 = outline_bbox(solid.outline)
+    authored = model.plan.by_tag(solid.tag)
     return ("pad", round(x1 - x0, 3), round(y1 - y0, 3),
             round(solid.z1_m - solid.z0_m, 3), round(solid.z0_m, 3),
-            _steel_key(model, model.plan.by_tag(solid.tag)))
+            _mix_key(model, solid, authored), _steel_key(model, authored))
 
 
 def _wall_key(model: ResolvedModel, wall: ResolvedWall) -> tuple:
