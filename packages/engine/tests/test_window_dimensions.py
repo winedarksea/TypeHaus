@@ -116,10 +116,11 @@ def test_an_escape_window_with_no_published_opening_points_at_its_open_item(star
     model, _ = resolve(load_plan(starter_dir).plan)
     tables = {t.title: t for t in opening_tables(model, "window")}
     units = tables["WINDOW SCHEDULE"]
-    said = {row[units.columns.index("ESCAPE")] for row in units.rows}
+    escape, clear = units.columns.index("ESCAPE"), units.columns.index("NET CLEAR")
+    said = {(row[escape], row[clear] == "Not stated") for row in units.rows if row[escape] != "—"}
     items = {row[0]: row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows}
     open_item, = [no for no, text in items.items() if "clear size is not stated" in text]
-    assert f"Yes, size is open item {open_item}" in said and "Yes" not in said
+    assert said == {(f"Yes, size is open item {open_item}", True), ("Yes", False)}
     # A column with nothing in it, and a dormer over a ceiling named for the room under it.
     assert not {"HEAD", "SILL"} & set(units.columns)
     assert "Attic above STUDY" in {row[units.columns.index("ROOM")] for row in units.rows}
