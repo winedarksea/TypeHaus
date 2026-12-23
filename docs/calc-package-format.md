@@ -243,5 +243,6 @@ sheet for an item the house no longer has reads as a calculation somebody did.
 now" there means "not asked for". The helpers are in `takeoff/handoff.py`, shared with
 `haus handoff`.
 
-The permit set keeps S-603 as its engineering page, and S-603 names both `out/calcs/` and
-the oracle note per item, so the drawings and the calculations reference each other.
+The permit set keeps its engineering register, on S-603 or with the connection hardware on
+S-602, and the register names both `out/calcs/` and the oracle note per item, so the drawings
+and the calculations reference each other.

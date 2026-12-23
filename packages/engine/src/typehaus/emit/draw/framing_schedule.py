@@ -258,11 +258,11 @@ def framing_open_items(model: ResolvedModel, levels: Sequence[FramedLevel]) -> l
         items.append(OpenItem(f"{joists(finding)}: no blocking is specified at their "
                               "bearing lines. Add blocking, or confirm the end ties, hangers "
                               "and rims hold the joists upright.",
-                              "Designer, before floor framing"))
+                              "Designer, before framing"))
     if finding := raised.get("header_support"):
         names = ", ".join(dict.fromkeys(marks[tag] for tag in finding.element_tags))
         items.append(OpenItem(f"{names}: no jack stud or hanger is specified at the ends of "
-                              "this header.", "Designer, before wall framing"))
+                              "this header.", "Designer, before framing"))
     ungraded, unborne = _ungraded_beams(model, marks)
     bare = dict.fromkeys([marks[b.tag] for level in levels for b, _span in level.beams
                           if not beam_supports(model, b, marks)]

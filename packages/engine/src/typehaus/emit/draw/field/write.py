@@ -9,6 +9,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.cover_sheets import route_of
 from typehaus.emit.draw.field.content import Content, sheet_content
 from typehaus.emit.draw.field.front import (
     cover_blocks,
@@ -157,5 +158,5 @@ def write_field_set(model: ResolvedModel, output: Path, sheets: Sequence[SheetSp
         report_dead_references({*opens, *(label for label, _title in rows)})
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(target.getvalue())
-    add_navigation(output, rows, links, LEDGER, title=title, opens=opens)
+    add_navigation(output, rows, links, LEDGER, title=title, opens=opens, route=route_of(sheets))
     return output, rows

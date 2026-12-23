@@ -371,7 +371,8 @@ def build_guard_detail(model: ResolvedModel) -> Scene:
 def _sheet_notes(model: ResolvedModel, guards, rails) -> list[str]:
     """Only what the panels above it need."""
     index = view_index(model)
-    hardware, schedule = index.cite("schedule.hardware"), index.cite("schedule.stairs")
+    hardware = index.cite("schedule.hardware")
+    schedule = index.elsewhere("schedule.stairs", "detail.guards")
     boards = [r for runs in rails.values() for r in runs if r.mount == "panel"]
     handrails = [r for runs in rails.values() for r in runs if r.mount != "panel"]
     heights = [text for shown, text in (

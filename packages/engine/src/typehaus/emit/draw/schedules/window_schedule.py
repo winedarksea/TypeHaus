@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.energy_items import WINDOW_U
 from typehaus.emit.draw.schedules.opening_facts import (
     FULL_SET,
     IN_SECTION,
@@ -214,29 +215,29 @@ def _open_items(model, units, spec_of, marks, escape) -> list[OpenItem]:
     items = []
     if found := those(lambda o, s: s is None):
         items.append(OpenItem(f"{found}: no window type is chosen.",
-                              "Owner, before the window order"))
+                              "Owner, before ordering"))
     if found := those(lambda o, s: s is not None and not getattr(s, "product_ref", None)):
         items.append(OpenItem(f"{found}: no window product is chosen.",
-                              "Owner, before the window order", key=_PRODUCT))
+                              "Owner, before ordering", key=_PRODUCT))
     if found := those(lambda o, _s: o.hand.hinge is not None and not o.hand.hinge_stated):
         items.append(OpenItem(f"{found}: hinge side is not chosen; the default is printed.",
-                              "Owner, before the window order"))
+                              "Owner, before ordering"))
     if found := those(lambda o, s: o.tag in escape and net_clear_m(o, s) is None):
         items.append(OpenItem(f"{found}: escape windows; the maker's clear size is not stated.",
-                              "Window supplier, with the quote", key=_CLEAR_SIZE))
+                              "Window supplier, before ordering", key=_CLEAR_SIZE))
     if found := those(lambda o, _s: window_frame_dimensions(o) is None):
         items.append(OpenItem(f"{found}: frame size is not resolved.",
-                              "Window supplier, with the quote"))
+                              "Window supplier, before ordering"))
     if found := those(lambda o, s: s is not None and s.u_factor is None):
         items.append(OpenItem(f"{found}: U-factor is not stated.",
-                              "Window supplier, with the quote"))
+                              "Window supplier, before ordering", key=WINDOW_U))
     proud: dict[str, set] = {}
     for opening in units:
         depth = getattr(opening.window_seat, "proud_m", 0.0)
         if depth > 1e-4:
             proud.setdefault(_inches(depth), set()).add(marks.get(opening.tag))
     items += [OpenItem(f"{join_marks(found)}: the frame stands {depth} proud of its mounting "
-                       "plane; trim not confirmed.", "Window supplier, before the order")
+                       "plane; trim not confirmed.", "Window supplier, before ordering")
               for depth, found in proud.items()]
     return items
 

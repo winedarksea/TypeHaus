@@ -57,7 +57,7 @@ def paint_tables(model: ResolvedModel) -> list[ScheduleTable]:
         color, _, rest = (spec.colour or "—").partition(";")
         if "tbd" in (spec.colour or "").lower():
             items.append(OpenItem(f"{mark}: the final color code is not chosen. "
-                                  f"{_words(color)}.", "Owner, before the paint order"))
+                                  f"{_words(color)}.", "Owner, before ordering"))
         rows.append((mark, us_spelling(place_words(model, spec.use or material.name)),
                      spec.sheen.capitalize(), str(spec.coats),
                      us_spelling(_words(color + ("" if "tbd" in rest.lower() or not rest

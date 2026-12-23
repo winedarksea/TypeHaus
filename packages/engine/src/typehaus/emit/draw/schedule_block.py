@@ -66,12 +66,14 @@ class ScheduleTable:
     """One schedule: a title, column heads, and already-formatted rows.
 
     A row given as a bare string is a section row across the table. ``notes`` print under it.
+    ``boxed`` rules a border round it and keeps it whole: a form to cut out and post.
     """
 
     title: str
     columns: tuple[str, ...]
     rows: tuple[tuple[str, ...] | str, ...]
     notes: tuple[str, ...] = ()
+    boxed: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "rows", tuple(

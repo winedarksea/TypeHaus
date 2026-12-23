@@ -8,7 +8,13 @@ import re
 from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.issue_status import SURVEY
-from typehaus.emit.draw.open_items import PROJECT_DATA, OpenItem, open_cell, open_items_table
+from typehaus.emit.draw.open_items import (
+    PROJECT_DATA,
+    OpenItem,
+    house_address,
+    open_cell,
+    open_items_table,
+)
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.site_metrics import FT_PER_M, coverage_table
 from typehaus.emit.draw.siteplan import _primary_footprint
@@ -166,7 +172,7 @@ def site_open_items(model: ResolvedModel) -> list[OpenItem]:
         items.append(OpenItem("Certified survey of the lot: lot lines, existing grades, trees and "
                               "top of block elevation.", "Land surveyor", key=SURVEY))
     if lacking := [words for words, value in (
-            ("address", getattr(site, "address", None) or getattr(project, "address", None)),
+            ("address", house_address(model)),
             ("parcel number", site.pin), ("legal description", site.legal_description),
             ("zoning district", site.zoning_district),
             ("owner", getattr(project, "owner", None)),

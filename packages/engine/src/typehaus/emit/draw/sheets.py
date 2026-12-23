@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.callouts import detail_pages
-from typehaus.emit.draw.cover_sheets import COVER_TITLE, add_cover, cover_inputs
+from typehaus.emit.draw.cover_sheets import COVER_TITLE, add_cover, cover_inputs, route_of
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floorplan import build_floorplan
 from typehaus.emit.draw.house_layout import (
@@ -30,7 +30,7 @@ from typehaus.emit.draw.house_layout import (
 from typehaus.emit.draw.open_item_register import TITLE as REGISTER_TITLE
 from typehaus.emit.draw.open_item_register import VIEW as OPEN_ITEMS
 from typehaus.emit.draw.open_item_register import register_blocks, write_register
-from typehaus.emit.draw.open_item_sources import open_item_register
+from typehaus.emit.draw.open_item_sources import open_item_register, register_sized
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_navigation import report_dead_references
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
@@ -56,6 +56,7 @@ from typehaus.emit.draw.schedules.structural_notes import (
 )
 from typehaus.emit.draw.sheet_bind import bound, index_bound, paged, run_on
 from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
+from typehaus.emit.draw.sheet_groups import share_sheets
 from typehaus.emit.draw.sheet_manifest import index_entry, issue_id
 from typehaus.emit.draw.sheet_sets import (
     BOTH_SETS,
@@ -158,14 +159,18 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     once the references are settled is anything paged or drawn."""
     cover_profile, report = cover_inputs(model, profile, preferences, house_dir, report)
     every = _every(model, preferences, profile, paper, house_dir, report,
-                   _has_engineered_items(model, house_dir, report))
+                   _has_engineered_items(model, house_dir, report), cover_profile)
     checked_overrides(every, preferences)
     chosen = resolve_set_name(sets, details)
     printed = [spec for sheet in every
                if (spec := kept(sheet, chosen, preferences)) is not None]
     index = index_of(printed, every)
     with set_view_index(index), set_paper(paper):
-        index = replace(index, holds=open_item_register(model, every, report, cover_profile))
+        permit = {view.id for sheet in every
+                  if (spec := kept(sheet, PERMIT_SET, preferences)) is not None
+                  for view in spec.views}
+        index = replace(index, holds=open_item_register(
+            model, every, report, cover_profile, permit, full=chosen == FULL_SET))
     with set_view_index(index), set_paper(paper):
         final = [replace(page, paper=paper) for sheet in run_on(printed)
                  for page in paged(sheet, model, paper)]
@@ -179,14 +184,18 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
 def _every(model: ResolvedModel, preferences: Preferences | None,
            profile: JurisdictionProfile | None, paper: tuple[float, float],
            house_dir: Path | None, report: CheckReport | None,
-           engineered: bool) -> list[SheetSpec]:
-    """Every sheet of the house as it lays them out, before continuations."""
+           engineered: bool, checked: JurisdictionProfile | None = None) -> list[SheetSpec]:
+    """Every sheet of the house as it lays them out, then as the engine groups the rest, before
+    continuations. ``checked`` is the profile ``report`` was run with."""
     layout = preferences.print_options.sheets if preferences is not None else ()
     listed = frozenset(view_id for sheet in layout for view_id, _scale in sheet.views)
     base = [*_general_sheets(model, profile, preferences, paper, house_dir),
             *_level_sheets(model, preferences, profile, paper, house_dir, report, engineered,
                            listed)]
-    return lay_out(base, layout, _listed_details(model, listed))
+    laid = lay_out(base, layout, _listed_details(model, listed))
+    if report is not None and checked is not None:
+        laid = register_sized(laid, report, checked)
+    return share_sheets(laid, model, preferences, paper, listed)
 
 
 def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
@@ -203,10 +212,11 @@ def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
         preferences = None
     known = has_items(model.plan, model, preferences)
     profile = resolve_profile(preferences) if preferences is not None else None
-    try:
-        return _every(model, preferences, profile, ARCH_D, None, None, known)
-    except PrintLayoutError:
-        return _every(model, None, profile, ARCH_D, None, None, known)
+    with set_review_stamp(review_stamp_for(preferences)):
+        try:
+            return _every(model, preferences, profile, ARCH_D, None, None, known)
+        except PrintLayoutError:
+            return _every(model, None, profile, ARCH_D, None, None, known)
 
 
 def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
@@ -214,8 +224,8 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
                     house_dir: Path | None) -> list[SheetSpec]:
     """G-001..G-006, C-101 and S-001.
 
-    NCS discipline order is G -> C -> S -> A -> P -> M -> E, and the second digit is the
-    SHEET TYPE: 0 general, 1 plans, 2 elevations, 3 sections, 4 large-scale views, 5 details,
+    The set is bound G, C, A, S, P, M, E (``pdf_navigation.DISCIPLINES``); the second digit is
+    the SHEET TYPE: 0 general, 1 plans, 2 elevations, 3 sections, 4 large-scale views, 5 details,
     6 schedules, 7-8 user-defined, 9 3D. Sequence within a type is deliberately
     non-consecutive so a sheet can be inserted without renumbering the set.
     """
@@ -330,6 +340,7 @@ def write_permit_set(model: ResolvedModel, output: Path,
     else:
         output.write_bytes(target.getvalue())
     return output, {"index": [index_entry(sheet, scales) for sheet in sheets],
+                    "route": route_of(sheets),
                     "left_out": left_out(sheets, preferences), "issue_id": set_id,
                     "issues": worst_first(issues)}
 

@@ -7,9 +7,11 @@ letters exactly the :class:`IndexPage` it was planned with.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from typehaus.emit.draw.pdf_navigation import add_link, discipline
+from typehaus.emit.draw.reading_route import Stop
 from typehaus.emit.draw.sheet_style import (
     BODY,
     BODY_HEAD,
@@ -28,6 +30,7 @@ STEPS = ((12.0, 0.265), (11.0, 0.24), (10.0, 0.21), (9.0, 0.18))
 MAX_COLUMNS = 2
 COLUMN_GAP_IN = 0.45
 NUMBER_GAP_IN = 0.18
+ORDINAL_IN = 0.28       #: a route stop's own number
 #: Air over a discipline heading that does not open a column, in lines.
 GROUP_AIR = 0.7
 
@@ -126,6 +129,38 @@ def paginate(index: list[Entry], *, first_height_in: float, later_height_in: flo
         pages.append(page)
         entries = entries[len(page.entries):]
     return pages
+
+
+def route_rows(stops: Sequence[Stop], width_in: float,
+               size_pt: float) -> tuple[float, tuple[tuple[Stop, tuple[str, ...]], ...]]:
+    """The sheet-number field and each stop's title in lines, lettered like the index."""
+    field = max((text_width(stop.number, BODY_HEAD, size_pt) for stop in stops),
+                default=0.0) + NUMBER_GAP_IN
+    measure = width_in - ORDINAL_IN - field
+    return field, tuple((stop, tuple(wrap_text(stop.title, measure, BODY, size_pt)))
+                        for stop in stops)
+
+
+def route_height(stops: Sequence[Stop], width_in: float, page: IndexPage) -> float:
+    _field, rows = route_rows(stops, width_in, page.size_pt)
+    return sum(len(lines) for _stop, lines in rows) * page.pitch
+
+
+def draw_route(ax, sheet: str, stops: Sequence[Stop], page: IndexPage, *, x0: float, x1: float,
+               top: float) -> None:
+    """The route numbered in reading order beside ``page``; every row opens its drawing."""
+    field, rows = route_rows(stops, x1 - x0, page.size_pt)
+    y = top
+    for ordinal, (stop, lines) in enumerate(rows, start=1):
+        ax.text(x0, y, str(ordinal), va="top", **text_kw(BODY, fontsize=page.size_pt))
+        ax.text(x0 + ORDINAL_IN, y, stop.number, va="top",
+                **text_kw(BODY_HEAD, fontsize=page.size_pt))
+        for k, line in enumerate(lines):
+            ax.text(x0 + ORDINAL_IN + field, y - k * page.pitch, line, va="top",
+                    **text_kw(BODY, fontsize=page.size_pt, color=INK))
+        foot = y - len(lines) * page.pitch
+        add_link(sheet, (x0, foot, x1, y), stop.number, stop.bubble)
+        y = foot
 
 
 def draw_index(ax, sheet: str, page: IndexPage, *, x0: float, x1: float, top: float) -> None:

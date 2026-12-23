@@ -237,7 +237,7 @@ def _blocks(model, items: list[Item], rooms) -> list[ScheduleBlock]:
 
 
 def setout_open_items(model, rooms) -> list[OpenItem]:
-    return [OpenItem(text, "Designer, before the plumbing rough-in")
+    return [OpenItem(text, "Designer, before rough-in")
             for text in open_setouts(model, rooms)]
 
 

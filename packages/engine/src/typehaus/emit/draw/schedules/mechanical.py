@@ -11,8 +11,8 @@ from dataclasses import replace
 
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.energy_items import MANUAL_J
 from typehaus.emit.draw.schedules.paged_tables import write_tables
-from typehaus.emit.draw.schedules.ventilation import MANUAL_J
 from typehaus.emit.draw.trade_sheet import marks
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -217,7 +217,7 @@ def _open_items(model: ResolvedModel) -> list[OpenItem]:
     items = []
     if standard is None:
         items.append(OpenItem("Duct construction: no gauge, sealing or support standard is "
-                              "chosen.", "Mechanical contractor, before the mechanical permit",
+                              "chosen.", "Mechanical contractor, before rough-in",
                               key=STANDARD))
     elif any(size is None for size in (
             *(g.max_diameter for g in standard.round_gauges), *(s.max_size

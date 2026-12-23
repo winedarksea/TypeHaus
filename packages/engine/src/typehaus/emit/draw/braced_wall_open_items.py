@@ -29,5 +29,5 @@ def braced_wall_open_items(model: ResolvedModel, storey: str,
     for tag in model.plan.level_of(storey):
         for panel in resolved_braced_wall_panels(model, tag)[1]:
             items.append(OpenItem(f"Braced wall panel {panel.tag} {panel.reason}.",
-                                  "Designer, before wall framing", key=f"panel:{panel.tag}"))
+                                  "Designer, before framing", key=f"panel:{panel.tag}"))
     return items

@@ -12,7 +12,7 @@ import re
 from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
@@ -29,12 +29,11 @@ NOT_STATED = "Not stated"
 PROJECT_DATA = "project.data"
 
 BEFORE_PERMIT, BEFORE_ORDER, BEFORE_WORK = "Before permit", "Before ordering", "Before the work"
-#: The register's order: an item due sooner has a lower number.
+#: The register's groups: an item due sooner has a lower number.
 STAGES = (BEFORE_PERMIT, BEFORE_ORDER, BEFORE_WORK)
-_DUE = re.compile(r", (?=(?:before|at) |with the quote)")
-_ORDER = re.compile(r"\border(?:ing)?\b|\bquote\b|\bbought\b")
-#: A trade's own permit comes with its work, not with the building permit.
-_PERMIT = re.compile(r"\b(?<!mechanical )(?<!electrical )(?<!plumbing )permit\b")
+#: Every phrase DUE prints, soonest first, and its group. Work due earlier takes the one before it.
+DUE = {BEFORE_PERMIT: 0, BEFORE_ORDER: 1, "Before the pour": 2, "Before framing": 2,
+       "Before rough-in": 2}
 
 
 @dataclass(frozen=True)
@@ -50,10 +49,11 @@ class OpenItem:
 
     def __post_init__(self) -> None:
         if not self.due:
-            who, *due = _DUE.split(self.who, maxsplit=1)
+            who, _comma, due = self.who.partition(", before ")
             object.__setattr__(self, "who", who)
-            object.__setattr__(self, "due", due[0][:1].upper() + due[0][1:] if due
-                               else BEFORE_PERMIT)
+            object.__setattr__(self, "due", f"Before {due}" if due else BEFORE_PERMIT)
+        if self.due not in DUE:
+            raise ValueError(f"open item due {self.due!r}: say one of {', '.join(DUE)}")
 
     @property
     def same(self) -> str:
@@ -62,18 +62,25 @@ class OpenItem:
 
     @property
     def stage(self) -> int:
-        due = self.due.lower()
-        return 0 if _PERMIT.search(due) else 1 if _ORDER.search(due) else 2
+        return DUE[self.due]
 
 
-#: Where ``open_items_table`` lists what it is asked for while the register is being made.
-_FOUND: ContextVar[list[OpenItem] | None] = ContextVar("_FOUND", default=None)
+@dataclass
+class Found:
+    """What the tables of one view list, and the keys its cells cite."""
+
+    items: list[OpenItem] = field(default_factory=list)
+    cited: set[str] = field(default_factory=set)
+
+
+#: Where the tables say so while the register is being made.
+_FOUND: ContextVar[Found | None] = ContextVar("_FOUND", default=None)
 
 
 @contextmanager
-def found_items() -> Iterator[list[OpenItem]]:
+def found_items() -> Iterator[Found]:
     """The items of every table built in this block."""
-    found: list[OpenItem] = []
+    found = Found()
     token = _FOUND.set(found)
     try:
         yield found
@@ -89,6 +96,8 @@ def register() -> Register | None:
 
 def item_number(key: str) -> int | None:
     """The number of the item of ``key``, or with that text."""
+    if (found := _FOUND.get()) is not None:
+        found.cited.add(key)
     held = register()
     hold = held.find(key) if held is not None else None
     return hold.number if hold is not None else None
@@ -109,13 +118,21 @@ def item_ref(*keys: str) -> str:
     return f"open item{'s' if len(numbers) > 1 else ''} {said}"
 
 
+def house_address(model: ResolvedModel) -> str:
+    """The address of the house; ``""`` for none, or for one its owner still marks TBD."""
+    project = model.plan.project
+    said = getattr(project.site, "address", None) or getattr(project, "address", None)
+    text = " ".join(str(said or "").split())
+    return "" if re.search(r"\bTBD\b", text, re.I) else text
+
+
 def open_items_table(model: ResolvedModel, items: Iterable[OpenItem]) -> ScheduleTable | None:
     """A sheet's own open items under their register numbers; ``None`` for none."""
     items = list({item.same: item for item in items}.values())
     if not items:
         return None
     if (found := _FOUND.get()) is not None:
-        found += items
+        found.items += items
     held = register()
     if held is None:
         return _table([(n, item) for n, item in enumerate(items, 1)])
@@ -139,7 +156,7 @@ def one_list(views: Sequence[Sequence[ScheduleBlock]]) -> list[ScheduleBlock]:
         return blocks
     rows = [row for block in lists for row in block.rows]
     if register() is None:   # counted for themselves: count again
-        rows = [(str(n), *row[1:]) for n, row in enumerate(rows, 1)]
+        rows = [(str(n), *row) for n, row in enumerate(dict.fromkeys(r[1:] for r in rows), 1)]
     else:
         rows = sorted(dict.fromkeys(rows), key=lambda row: int(row[0]) if row[0].isdigit() else 0)
     whole = replace(lists[-1], rows=tuple(rows))

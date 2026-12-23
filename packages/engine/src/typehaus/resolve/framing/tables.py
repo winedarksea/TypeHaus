@@ -90,9 +90,9 @@ LVL_DEPTH_SPAN_RATIO = 20.0
 LVL_PLY_WIDTH_IN = 1.75
 
 # An authored engineered-header spec (Door.header_spec / DoorType.header_spec), e.g.
-# '2-ply 14" LVL'. Depth is inches; the unit mark is optional ('"', 'in', 'inch(es)').
+# '2-ply 14" LVL' or '2-ply 11-7/8" LVL'. Depth is inches; the unit mark is optional.
 _RE_HEADER_SPEC = re.compile(
-    r'^\s*(?P<plies>\d+)\s*-\s*ply\s+(?P<depth>\d+(?:\.\d+)?)\s*'
+    r'^\s*(?P<plies>\d+)\s*-\s*ply\s+(?P<depth>\d+(?:\.\d+)?)(?:-(?P<num>\d+)/(?P<den>[1-9]\d*))?\s*'
     r'(?:"|in\.?|inch(?:es)?)?\s+LVL\s*$',
     re.IGNORECASE,
 )
@@ -122,8 +122,8 @@ def header_profile_from_spec(spec: str) -> str | None:
     match = _RE_HEADER_SPEC.match(spec)
     if match is None:
         return None
-    return (f"{int(match['plies'])}-{LVL_PLY_WIDTH_IN:g}"
-            f"x{float(match['depth']):g} LVL")
+    depth = float(match["depth"]) + (int(match["num"]) / int(match["den"]) if match["num"] else 0)
+    return f"{int(match['plies'])}-{LVL_PLY_WIDTH_IN:g}x{depth:g} LVL"
 
 
 def header_depth(size: str, opening_width: Length) -> Length:

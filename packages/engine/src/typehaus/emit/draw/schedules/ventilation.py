@@ -1,8 +1,6 @@
-"""G-005: the energy certificate, whole-house and bath ventilation, equipment, block load.
+"""G-005: the energy certificate (``certificate``), whole-house and bath ventilation, block load.
 
-MN 1322 R401.3 wants a permanent record posted at the electrical panel. Rates come from
-``whole_house_ventilation.whole_house_summary``, the function the check grades. A field act or a
-fact the model does not carry is a blank line with who fills it in, never a default.
+Rates come from ``whole_house_ventilation.whole_house_summary``, the function the check grades.
 """
 
 from __future__ import annotations
@@ -12,26 +10,21 @@ from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.schedules.component_words import equipment_name, join_words, place_of
-from typehaus.emit.draw.schedules.opening_facts import NONE, counted, plain
+from typehaus.emit.draw.schedules.certificate import certificate
+from typehaus.emit.draw.schedules.component_words import equipment_name, join_words
+from typehaus.emit.draw.schedules.energy_items import (
+    AIR_LEAKAGE,
+    BATH_EXHAUST,
+    MANUAL_J,
+    VENTILATION,
+)
+from typehaus.emit.draw.schedules.opening_facts import NONE, plain
 from typehaus.emit.draw.schedules.paged_tables import write_tables
-from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence, storey_name
-from typehaus.model.enums import PipeSystem
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
     from typehaus.checks.registry import Preferences
-
-#: The items the cells cite; all but the first are the permit checklist's own lines.
-EFFICIENCY, VENTILATION = "equipment.efficiency", "Whole-house ventilation rate"
-MANUAL_J, BATH_EXHAUST = "equipment.manual_j", "ventilation.bath_exhaust"
-INSULATION, AIR_LEAKAGE = "Energy prescriptive envelope", "Envelope air-leakage target"
-RADON = "Passive radon control system"
-
-_BLANK = "____________"
-_LONG = "________________________________"
-_DESIGN = "Design"
 
 
 def ventilation_blocks(model: ResolvedModel,
@@ -42,25 +35,19 @@ def ventilation_blocks(model: ResolvedModel,
 
     prefs = preferences if preferences is not None else Preferences()
     vent = whole_house_summary(model, model.plan)
+    posted, gaps = certificate(model, vent, air_leakage_summary(prefs))
     blocks: list[ScheduleBlock] = [
-        ScheduleTable("ENERGY CODE COMPLIANCE CERTIFICATE — TO BE POSTED AT THE PANEL",
-                      ("FIELD", "VALUE", "FILLED IN BY"),
-                      [*_certificate_rows(model, vent, air_leakage_summary(prefs)),
-                       *_CERTIFICATE_BLANKS],
-                      notes=(f"RADON CONTROL PER MN 1303.2400{_radon_sheet(model)}.",)),
+        posted,
         ScheduleTable("WHOLE-HOUSE VENTILATION — MN 1322 R403.5", ("ITEM", "VALUE", "BASIS"),
                       _whole_house_rows(model, vent)),
         ScheduleTable("BATHROOM EXHAUST — IRC R303.3 / M1507.3", ("ROOM", "PROVIDED", "RESULT"),
                       _local_exhaust_rows(model, prefs),
                       notes=("Required: 20 cfm running all the time, or 50 cfm on a switch, or a "
                              "window that opens.",)),
-        ScheduleTable("HEATING, COOLING, HOT WATER AND VENTILATION EQUIPMENT",
-                      ("EQUIPMENT", "QTY", "WHERE", "HEATING, BTU/H", "COOLING, BTU/H",
-                       "RATED EFFICIENCY"), _equipment_rows(model)),
         *_block_load_tables(model, prefs),
     ]
-    gaps = open_items_table(model, _open_items(model, vent, prefs))
-    return [*blocks, gaps] if gaps is not None else blocks
+    table = open_items_table(model, _open_items(model, vent, prefs, gaps))
+    return [*blocks, table] if table is not None else blocks
 
 
 def _write_ventilation_sheet(pdf, model: ResolvedModel, number: str, name: str,
@@ -68,24 +55,18 @@ def _write_ventilation_sheet(pdf, model: ResolvedModel, number: str, name: str,
     write_tables(pdf, model, number, name, ventilation_blocks(model, preferences), page)
 
 
-def _open_items(model: ResolvedModel, vent, prefs: Preferences) -> list[OpenItem]:
+def _open_items(model: ResolvedModel, vent, prefs: Preferences,
+                gaps: list[OpenItem]) -> list[OpenItem]:
     items = [OpenItem("Room-by-room heating and cooling loads, equipment selection and duct design "
               "(ACCA Manuals J, S and D) are not in this set. The block load here does not "
-              "replace them.", "Mechanical contractor, before the mechanical permit",
-                      key=MANUAL_J)]
-    unrated = [row[0] for row in _equipment_rows(model) if row[-1] == open_cell(EFFICIENCY)]
-    if unrated:
-        items.append(OpenItem(f"{'; '.join(unrated)}: the rated efficiency is not stated.",
-                              "Equipment supplier, with the quote", key=EFFICIENCY))
+              "replace them. The mechanical permit needs them.",
+                      "Mechanical contractor, before rough-in", key=MANUAL_J), *gaps]
     if vent is None:
         items.append(OpenItem("Whole-house ventilation: no heated floor area is stated, so no "
                               "rate is given.", "Designer", key=VENTILATION))
     elif vent.provided_cfm is None:
         items.append(OpenItem("Whole-house ventilation: no rated ventilator is chosen.",
                               "Designer", key=VENTILATION))
-    if not _radon_vented(model):
-        items.append(OpenItem("Radon control: no radon vent is specified.", "Designer",
-                              key=RADON))
     if unknown := [room for room, _rate, result in _local_exhaust_rows(model, prefs)
                    if result == open_cell(BATH_EXHAUST)]:
         items.append(OpenItem(f"Bathroom exhaust, {join_words(r.lower() for r in unknown)}: the "
@@ -252,148 +233,3 @@ def _rate_from(model: ResolvedModel, message: str) -> str:
         return f"{found.group(1)} cfm"
     return "Window that opens" if "operable window" in message else sentence(
         plain(model, message))
-
-
-# --- equipment ------------------------------------------------------------------------
-
-#: The kinds a certificate lists; a manifold, a battery or an air box heats and moves nothing.
-_LISTED = frozenset({"furnace", "air_handler", "water_heater", "erv", "heat_pump", "indoor_head",
-                     "ducted_air_handler", "space_heater"})
-_INDOOR = frozenset({"indoor_head", "ducted_air_handler", "air_handler"})
-
-
-def _equipment_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
-    """One row per product, its rooms together. A rating prints only where the type has it."""
-    types = {item.tag: item for item in model.plan.library.equipment_types}
-    found: dict[tuple, list[str]] = {}
-    for storey in model.plan.storeys:
-        for element in model.plan.storey_elements(storey.tag):
-            kind = str(getattr(getattr(element, "kind", None), "value", ""))
-            if element.element_kind != "Equipment" or kind not in _LISTED:
-                continue
-            spec = types.get(element.type_ref or "")
-            name = equipment_name(model, spec) if spec is not None else \
-                f"{sentence(kind.replace('_', ' '))}, no product chosen"
-            key = (name, _heating_rating(spec),
-                   _btuh(getattr(spec, "cooling_capacity_btuh", None)),
-                   _efficiency(spec, kind))
-            found.setdefault(key, []).append(place_of(model, element))
-    rows = [(name, str(len(where)), ", ".join(
-        f"{room} ({n})" if n > 1 else room for n, (room,) in counted((r,) for r in where)),
-        heating, cooling, efficiency)
-        for (name, heating, cooling, efficiency), where in found.items()]
-    return sorted(rows) or [("None chosen", NONE, NONE, NONE, NONE, NONE)]
-
-
-def _btuh(value: float | None) -> str:
-    return f"{value:,.0f}" if value else NONE
-
-
-def _heating_rating(spec) -> str:
-    """The AHRI 47 F figure, a modulating unit's published minimum before it; a furnace's output."""
-    rows = getattr(spec, "heating_ratings", ()) or ()
-    if not rows:
-        return _btuh(getattr(spec, "resistance_heating_btuh", None)
-                     or getattr(spec, "heating_output_btuh", None))
-    at_47 = next((row for row in rows if row.outdoor_db_f == 47.0), rows[-1])
-    top = at_47.rated_btuh if at_47.rated_btuh is not None else at_47.maximum_btuh
-    if at_47.minimum_btuh is None or at_47.minimum_btuh == top:
-        return _btuh(top)
-    return f"{at_47.minimum_btuh:,.0f} to {top:,.0f}" if top else _btuh(at_47.minimum_btuh)
-
-
-def _efficiency(spec, kind: str = "") -> str:
-    parts = [f"{label} {value:g}" for label, value in
-             (("HSPF2", getattr(spec, "hspf2", None)),
-              ("SEER2", getattr(spec, "seer2", None)),
-              ("AFUE", getattr(spec, "afue", None)),
-              ("SRE", getattr(spec, "sensible_recovery_effectiveness", None)))
-             if value is not None]
-    if parts:
-        return " / ".join(parts)
-    if kind in _INDOOR:
-        return "Rated with its outdoor unit"
-    if getattr(spec, "resistance_heating_btuh", None):
-        return "Electric resistance"
-    return open_cell(EFFICIENCY)
-
-
-# --- the certificate --------------------------------------------------------------------
-
-#: The certificate's envelope lines, in the order the state form runs.
-_CERTIFICATE_ROLES = (
-    ("CEILING / ROOF", "roof"),
-    ("ABOVE-GRADE WALL", "above-grade wall"),
-    ("FOUNDATION WALL", "foundation wall"),
-    ("SLAB / BELOW SLAB", "slab"),
-    ("WINDOWS", "window"),
-    ("EXTERIOR DOORS", "door"),
-)
-
-#: Field acts, ruled for whoever does them.
-_CERTIFICATE_BLANKS = (
-    ("TESTED ENVELOPE LEAKAGE", f"{_BLANK} ACH50 at 50 Pa, date {_BLANK}", "Testing contractor"),
-    ("TESTED DUCT LEAKAGE", f"{_BLANK} cfm at 25 Pa, date {_BLANK}", "Testing contractor"),
-    ("CALCULATED HEAT LOSS", f"{_BLANK} Btu/h (Manual J)", "Mechanical contractor"),
-    ("CALCULATED COOLING LOAD", f"{_BLANK} Btu/h (Manual J)", "Mechanical contractor"),
-    ("MAKEUP AIR", _LONG, "Mechanical contractor"),
-    ("COMBUSTION AIR", _LONG, "Mechanical contractor"),
-    ("CONTRACTOR / INSTALLER", _LONG, "Contractor"),
-    ("SIGNED", _LONG, "Contractor"),
-)
-
-
-def _radon_sheet(model: ResolvedModel) -> str:
-    where = view_index(model).where("foundation.plan")
-    return f" — SEE {where.upper()}" if where else ""
-
-
-def _certificate_rows(model: ResolvedModel, vent, leakage) -> list[tuple[str, str, str]]:
-    from typehaus.emit.draw.schedules.energy import envelope_rows
-
-    by_role: dict[str, set[str]] = {}
-    for row in envelope_rows(model):
-        built = (open_cell(INSULATION) if row.verdict == "unknown" else row.provided
-                 if row.verdict != "n/a" else _slab_built(model, row.component)
-                 if row.role == "slab" else "")
-        if built:
-            by_role.setdefault(row.role, set()).add(built)
-    rows = [(label, _span(sorted(by_role[role])), _DESIGN)
-            for label, role in _CERTIFICATE_ROLES if role in by_role]
-    rows.append(("DESIGN ENVELOPE LEAKAGE",
-                 f"{leakage.ach50:g} ACH50 (limit {leakage.max_ach50:g})"
-                 if leakage.ach50 is not None
-                 else f"{open_cell(AIR_LEAKAGE)} (limit {leakage.max_ach50:g} ACH50)", _DESIGN))
-    if vent is not None:
-        unit = (f"{vent.provided_cfm:.0f} cfm by {_unit_names(model, vent.unit_tags)}. "
-                if vent.provided_cfm is not None
-                else open_cell(VENTILATION, "No rated ventilator is chosen") + ". ")
-        rows.append(("MECHANICAL VENTILATION",
-                     f"{unit}Required: {vent.total_rate_cfm:.0f} cfm total, "
-                     f"{vent.continuous_rate_cfm:.0f} cfm continuous", _DESIGN))
-    where = view_index(model).cite("foundation.plan")
-    rows.append(("RADON", open_cell(RADON, "No radon vent is specified")
-                 if not _radon_vented(model) else
-                 "MN 1303.2400 passive system" + (f"; vent shown on {where}" if where else ""),
-                 _DESIGN))
-    return rows
-
-
-def _radon_vented(model: ResolvedModel) -> bool:
-    return any(PipeSystem.RADON in e.systems for e in model.plan.elements_of_kind("VentRun"))
-
-
-def _slab_built(model: ResolvedModel, tag: str) -> str:
-    """The insulation of a slab the table asks nothing of, as built."""
-    from typehaus.emit.draw.schedules.component_words import insulation_words, slab_words
-
-    words = insulation_words(model, slab_words(model, tag)[2])
-    return "No insulation under it; none required" if words == "None" else \
-        f"{words}; none required"
-
-
-def _span(values: list[str]) -> str:
-    """``U-0.14 to U-0.20`` for a run of U-factors; other values are listed."""
-    if len(values) > 2 and all(v.startswith("U-") for v in values):
-        return f"{values[0]} to {values[-1]}"
-    return " / ".join(values)

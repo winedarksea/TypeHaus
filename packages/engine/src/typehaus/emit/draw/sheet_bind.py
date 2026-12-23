@@ -34,6 +34,8 @@ from typehaus.emit.draw.view_index import ViewIndex, set_view_index
 from typehaus.emit.draw.view_sheet import (
     flowed_tables,
     schedules_fit,
+    smaller,
+    views_fit,
     write_view_sheet,
 )
 from typehaus.resolve.model import ResolvedModel
@@ -47,6 +49,10 @@ def paged(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> 
         return [replace(spec, page=partial(write_detail_sheet, views=spec.views))]
     drawings = tuple(view for view in spec.views if view.scene is not None)
     if spec.page is None and drawings:
+        if spec.steps_down and (len(drawings) < len(spec.views) or any(
+                isinstance(view.scene, SchedulePlan) for view in drawings)):
+            spec = stepped(spec, model, paper)
+            drawings = tuple(view for view in spec.views if view.scene is not None)
         return (_drawn(spec, model, paper) if len(drawings) == len(spec.views)
                 else _with_tables(spec, drawings, model, paper))
     if any(view.blocks is None for view in spec.views):
@@ -56,6 +62,33 @@ def paged(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> 
     if len(spec.views) > 1:
         _runs_on(spec, count)
     return _pages(spec, spec.page or partial(_write_tables, views=spec.views, level=level), count)
+
+
+def holds(spec: SheetSpec, tables: Sequence[ScheduleBlock], model: ResolvedModel,
+          paper: tuple[float, float]) -> bool:
+    """Whether a sheet several views share has room for them and ``tables``, all they list."""
+    drawings = tuple(view for view in spec.views if view.scene is not None)
+    if not drawings:
+        return page_count(tables, paper, level=all(view.level for view in spec.views)) == 1
+    plans = tuple((v.title, v.scene) for v in drawings if isinstance(v.scene, SchedulePlan))
+    blocks = [*(shared_blocks(plans, model) if plans else []), *tables]
+    if tables:
+        return len(flowed_tables(drawings, model, spec.number, blocks, paper)[1]) == 1
+    if blocks:
+        return schedules_fit(drawings, model, spec.number, blocks, paper)
+    return views_fit(drawings, model, spec.number, paper)
+
+
+def stepped(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> SheetSpec:
+    """A sheet the engine grouped, at the first scale from its own down to its least that holds
+    its tables; as it is where none does."""
+    here, tables = spec, _tables(spec.views, model)
+    while not holds(here, tables, model, paper):
+        views = smaller(here.views, spec.steps_down)
+        if views is None:
+            return spec
+        here = replace(here, views=views)
+    return here
 
 
 def _pages(spec: SheetSpec, page: Any, count: int) -> list[SheetSpec]:
@@ -137,7 +170,8 @@ def _drawn(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) ->
     else:
         more = continuation_number(spec.number, 1) if pages else ""
         first = replace(spec, scene=None, north_arrow=False,
-                        page=partial(write_view_sheet, views=spec.views, continues=more))
+                        page=partial(write_view_sheet, views=spec.views, continues=more,
+                                     steps_down="" if plans else spec.steps_down))
     return [first, *(replace(spec, number=continuation_number(spec.number, page), scene=None,
                              north_arrow=False, title=f"{spec.title} schedules",
                              page=partial(write_companion, plans=plans, alone=alone, page=page))

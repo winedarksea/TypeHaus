@@ -7,16 +7,18 @@ open lines come first, on the cover and on the engineering register.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Container, Iterable, Iterator, Sequence
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.draw.issue_status import SURVEY, TRUSS_DESIGN, open_items, truss_design_item
-from typehaus.emit.draw.open_item_register import VIEW, Register, numbered
-from typehaus.emit.draw.open_items import OpenItem, found_items
+from typehaus.emit.draw.open_item_register import VIEW, Register, numbered, register_blocks
+from typehaus.emit.draw.open_items import Found, OpenItem, found_items
 
 if TYPE_CHECKING:
     from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.checks.registry import CheckReport
+    from typehaus.emit.draw.schedule_block import ScheduleBlock
     from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
     from typehaus.resolve.model import ResolvedModel
 
@@ -32,10 +34,10 @@ _CLOSED_BY = {
     "Grounding electrode: inspector to accept its contact with earth":
         "Electrician and inspector, before the pour",
     "Heat pump lines: confirm lengths and ports on the units delivered":
-        "Mechanical contractor, before the lines are run",
+        "Mechanical contractor, before rough-in",
     "Concrete mix: supplier's aggregate and chloride records":
         "Ready-mix supplier, before the pour",
-    "Wall sheathing: backing at some panel joints": "Framer, before sheathing",
+    "Wall sheathing: backing at some panel joints": "Framer, before framing",
     "Handrail: bracket spacing from the maker": "Rail supplier, before ordering",
     "Slab fill deeper than 24 in: building official's approval":
         "Building official, before the pour",
@@ -43,14 +45,38 @@ _CLOSED_BY = {
 
 
 def open_item_register(model: ResolvedModel, sheets: Iterable[SheetSpec], report: CheckReport,
-                       profile: JurisdictionProfile) -> Register:
-    """The numbered items of the whole house. ``sheets`` are all it has, printed or not; the
-    set's index and paper are already set."""
+                       profile: JurisdictionProfile, permit: Container[str] | None, *,
+                       full: bool = True) -> Register:
+    """The numbered items of the whole house. ``sheets`` are all it has, printed or not, and
+    ``permit`` the views of its permit set, ``None`` for all; the set's index and paper are
+    already set."""
     views = [view for sheet in sheets for view in sheet.views]
     known = {view.id for view in views}
     found = [(view, item) for view, item in _checklist(model, report, profile) if view in known]
-    return numbered([*found, *((view.id, item) for view in views if view.id != VIEW
-                               for item in view_items(model, view))])
+    cited: dict[str, list[str]] = {}
+    for view in views:
+        if view.id != VIEW:
+            here = view_items(model, view)
+            found += [(view.id, item) for item in here.items]
+            for key in here.cited:
+                cited.setdefault(key, []).append(view.id)
+    return numbered(found, permit, cited, full=full)
+
+
+def register_sized(sheets: Sequence[SheetSpec], report: CheckReport, profile: JurisdictionProfile,
+                   ) -> list[SheetSpec]:
+    """``sheets``, the register's view knowing its size before the items are numbered: the full
+    set's, so that every set gives it the same sheet."""
+    from typehaus.emit.draw.model_memo import memo
+
+    views = tuple(view.id for sheet in sheets for view in sheet.views)
+
+    def blocks(model: ResolvedModel) -> list[ScheduleBlock]:
+        return memo(model, ("register size", views), lambda: register_blocks(
+            model, open_item_register(model, sheets, report, profile, None)))
+
+    return [replace(sheet, views=tuple(replace(view, sized=blocks) if view.id == VIEW else view
+                                       for view in sheet.views)) for sheet in sheets]
 
 
 def _checklist(model: ResolvedModel, report: CheckReport,
@@ -76,7 +102,7 @@ def _checklist(model: ResolvedModel, report: CheckReport,
                               _CLOSED_BY.get(name, "Designer"), key=name, broad=True)
 
 
-def view_items(model: ResolvedModel, view: SheetView) -> list[OpenItem]:
+def view_items(model: ResolvedModel, view: SheetView) -> Found:
     """What one view leaves open."""
     if view.blocks is not None:
         with found_items() as found:
@@ -85,7 +111,8 @@ def view_items(model: ResolvedModel, view: SheetView) -> list[OpenItem]:
     family = view.id.partition(".")[0]
     read = _DRAWN.get(view.id) or _DRAWN.get(family) or (
         _foundation if family == "foundation" else None)
-    return list(read(model, view.scene)) if read is not None and view.scene is not None else []
+    return Found(list(read(model, view.scene)) if read is not None and view.scene is not None
+                 else [])
 
 
 def _said(scene: Any) -> dict[str, Any]:

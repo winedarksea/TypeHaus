@@ -82,7 +82,7 @@ def general_notes_blocks(model: ResolvedModel, profile: JurisdictionProfile | No
             "use.")),
         NoteBlock("FIREBLOCKING (IRC R302.11)", _fireblocking_block(model)),
     ]
-    rows = _build_up_rows(model)
+    rows = tuple(dict.fromkeys(_build_up_rows(model)))   # two assemblies may read alike
     if rows:
         blocks.append(ScheduleTable(
             "EXTERIOR WALL AND ROOF BUILD-UPS", ("WHAT IT IS", "WHERE", "FROM INSIDE TO OUTSIDE"),

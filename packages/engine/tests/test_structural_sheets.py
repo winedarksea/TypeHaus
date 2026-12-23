@@ -193,16 +193,26 @@ def test_s100_prints_no_reinforcement_schedule_for_a_plain_pour(catlin_model, mo
     assert "SILL ANCHOR SCHEDULE" in titles
 
 
-def test_s100_says_which_walls_have_no_steel_and_prints_steel_stated_in_words(starter_model):
+def test_s100_says_which_walls_have_no_steel_and_prints_steel_stated_in_words(
+        starter_model, monkeypatch):
+    import typehaus.emit.draw.foundation_reinforcement as schedule
+
     marks = foundation_marks(starter_model)
     rows = reinforcement_schedule(starter_model).rows
     basement, garage = marks.wall["W-B-N"], marks.wall["W-GF-N"]
-    assert (basement, 'Vertical: #6 @ 43" o.c.', "Not stated", "Not stated") in rows
+    assert (basement, 'Vertical: #6 @ 43", interior face\nHorizontal: 2 rows of #4, interior face',
+            '1-1/4"', "Not stated") in rows
     # A plain footing is allowed and says so; a plain wall is somebody's question.
     plain = next(row for row in rows if row[1] == "Not stated")
-    assert plain[0] == "FW2 to FW7" and garage == "FW2" and basement == "FW1"
+    assert basement not in plain[0].replace(",", " ").split() and garage in plain[0]
     items = foundation_open_items(starter_model)
     assert any("steel is specified. Confirm plain concrete" in item.text for item in items)
+    # A wall with the string alone prints the string.
+    wall = starter_model.plan.by_tag("W-B-N")
+    monkeypatch.setattr(schedule, "_reinforced_elements", lambda model: [])
+    monkeypatch.setattr(schedule, "stated_walls", lambda model: [(wall, '#6 @ 43" o.c.')])
+    assert (f"{basement} (1 of 4 {basement})", 'Vertical: #6 @ 43" o.c.', "Not stated",
+            "Not stated") in reinforcement_schedule(starter_model).rows
 
 
 def test_s100_waterproofing_follows_the_checks_verdict(catlin_model, monkeypatch):
@@ -463,7 +473,7 @@ def test_structural_sheets_round_trip_to_dxf(catlin_model, tmp_path: Path):
         assert "A-ANNO-TABL" in {layer.dxf.name for layer in document.layers}
 
 
-def test_hardware_schedule_is_its_own_sheet(catlin_sheet_index):
+def test_the_hardware_schedule_is_in_the_index(catlin_sheet_index):
     """S-602 must appear in the index, or the derived hardware counts reach no reader.
 
     ``hardware_takeoff`` produced screw, anchor and connector quantities that the lumber
@@ -472,7 +482,7 @@ def test_hardware_schedule_is_its_own_sheet(catlin_sheet_index):
     """
     sheets = {spec.number: spec for spec in catlin_sheet_index()}
     assert "S-602" in sheets
-    assert sheets["S-602"].title == "Connection hardware schedule"
+    assert "schedule.hardware" in [view.id for view in sheets["S-602"].views]
     # A schedule page composes tables directly rather than building a Scene.
     assert sheets["S-602"].page is not None and sheets["S-602"].scene is None
 

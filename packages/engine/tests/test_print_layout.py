@@ -309,3 +309,104 @@ def _printed(index, model):
             pages.savefig(fig)
             plt.close(fig)
         yield from ((sheet.number, text) for text in pages.text)
+
+
+def test_views_read_together_share_a_sheet_where_they_fit(laid_out):
+    """With no layout: the certificate joins the energy sheet, four elevations too large for
+    two sheets stay apart, and a view the house lists is left where it puts it."""
+    from typehaus.emit.draw.house_layout import index_of
+
+    def cites(*rows):
+        found, every = laid_out(_prefs(*rows))
+        refs = index_of(found, every)
+        return [refs.cite(view) for view in (
+            "general.energy", "general.ventilation", "elevation.north", "elevation.south",
+            "schedule.hardware", "schedule.engineering")]
+
+    assert cites() == ["G-004", "G-004", "A-201", "A-202", "S-602", "S-602"]
+    alone = {"number": "G-005", "title": "Certificate", "views": ["general.ventilation"]}
+    assert cites(alone) == ["G-004", "G-005", "A-201", "A-202", "S-602", "S-602"]
+
+
+def test_the_reading_route_goes_site_main_floor_then_the_rest(laid_out, catlin_model_ro):
+    from typehaus.emit.draw.house_layout import index_of
+    from typehaus.emit.draw.reading_route import MAX_STOPS, reading_route
+
+    found, every = laid_out(_prefs(NORTH_SOUTH), "permit")
+    refs = index_of(found, every)
+    stops = [stop.number for stop in reading_route(catlin_model_ro, refs)]
+    assert stops[:2] == [refs.cite("site.plan"), refs.cite("plan.main")]
+    assert len(stops) == len(set(stops)) == MAX_STOPS
+    assert stops.index(refs.cite("plan.second")) < stops.index("A-201") < stops.index("A-301")
+    # What a framer and a plan checker open first stays; the lesser plans give way.
+    assert {refs.cite(view) for view in ("roof_framing.RF-HOUSE", "bracing.main",
+                                         "schedule.doors", "schedule.windows")} <= set(stops)
+    assert not {refs.cite("plan.attic"), refs.cite("plan.main.garage")} & set(stops)
+
+
+def test_a_grouped_drawing_steps_down_to_its_floor_and_no_further():
+    from typehaus.emit.draw.sheet_spec import SheetView
+    from typehaus.emit.draw.view_sheet import smaller
+
+    views = (SheetView("elevation.north", "North", scale="3/8\" = 1'-0\""),)
+    floor = "1/4\" = 1'-0\""
+    down = smaller(views, floor)
+    assert down is not None and down[0].scale == floor
+    assert smaller(down, floor) is None
+
+
+def test_small_drawings_hold_their_scale_label_and_a_block_over_the_strip_is_reported():
+    import matplotlib.pyplot as plt
+
+    from typehaus.emit.draw.print_report import collect_issues, on_sheet
+    from typehaus.emit.draw.schedule_block import DrawnBlock, DrawnCell
+    from typehaus.emit.draw.schedules.paged_tables import Piece, draw_pieces
+    from typehaus.emit.draw.schedules.tables import lay, least_width, reach
+    from typehaus.emit.draw.sheet_geometry import content_box
+
+    block = DrawnBlock("Types", (DrawnCell(1.0, 2.0, (), ("W1",)),), 0.75, "3/4\" = 1'-0\"")
+    laid = lay(block, least_width(block))
+    assert reach(laid, 0, len(laid.rows)) <= least_width(block) + 0.01
+    edge, issues = content_box(ARCH_D)[2], []
+    for x in (edge - laid.width, edge - 1.0):
+        fig = plt.figure(figsize=ARCH_D)
+        with collect_issues() as found, on_sheet("A-601"):
+            draw_pieces(fig, [Piece(0, len(laid.rows), x, 20.0, 16.0, laid, block)])
+        plt.close(fig)
+        issues.append([(issue.kind, issue.what) for issue in found])
+    assert issues == [[], [("overlap", "TYPES")]]
+
+
+def test_a_boxed_table_is_never_split():
+    from typehaus.emit.draw.schedule_block import ScheduleTable
+    from typehaus.emit.draw.schedules.paged_tables import paginate
+
+    rows = tuple((f"Item {n}", "value") for n in range(40))
+    blocks = [ScheduleTable(f"T{n}", ("ITEM", "VALUE"), rows, boxed=n == 3) for n in range(8)]
+    boxed = [piece for page in paginate(blocks, ARCH_D) for piece in page if piece.block.boxed]
+    assert [(piece.start, piece.stop) for piece in boxed] == [(0, 40)]
+
+
+def test_open_items_of_a_shared_sheet_are_one_list():
+    """Outside a set they are counted through; in one they keep the register's numbers."""
+    from dataclasses import replace
+
+    from typehaus.emit.draw.open_item_register import numbered
+    from typehaus.emit.draw.open_items import TITLE, OpenItem, one_list, open_items_table
+    from typehaus.emit.draw.schedule_block import ScheduleTable
+    from typehaus.emit.draw.view_index import ViewIndex, set_view_index
+
+    a, b, c = (OpenItem(name, "Owner") for name in "abc")
+    windows = ScheduleTable("WINDOWS", ("MARK",), [("W1",)])
+    doors = ScheduleTable("DOORS", ("MARK",), [("D1",)])
+
+    def shared():
+        out = one_list([[doors, open_items_table(None, [a, c])],
+                        [windows, open_items_table(None, [b, a])]])
+        assert [block.title for block in out] == ["DOORS", "WINDOWS", TITLE]
+        return [row[:2] for row in out[2].rows]
+
+    assert shared() == [("1", "a"), ("2", "c"), ("3", "b")]
+    index = ViewIndex({}, frozenset({"general.open_items"}))
+    with set_view_index(replace(index, holds=numbered([("x", b), ("y", a), ("z", c)]))):
+        assert shared() == [("1", "b"), ("2", "a"), ("3", "c")]

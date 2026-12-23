@@ -17,11 +17,11 @@ from typehaus.emit.draw.schedules.opening_facts import (
     side_names,
 )
 
-SUPPLIER = "Door supplier, before the order"
-OWNER = "Owner, before the door order"
+SUPPLIER = "Door supplier, before ordering"
+OWNER = "Owner, before ordering"
 #: The item of doors named by size and kind only.
 PRODUCT = "door.product"
-DESIGNER = "Designer, before the door order"
+DESIGNER = "Designer, before ordering"
 
 
 _SECTION = "the installed sill and jamb section is not received."
@@ -63,6 +63,7 @@ _HOLDS: tuple[tuple[str, str, str], ...] = (
      "the trim between the two floors is not selected."),
 )
 _NO_FIRE = "neither a solid core nor a fire rating is stated (R302.5.1)."
+_NO_U = "the U-factor is not stated."
 _SUPPLIER = re.compile("supplier|section|catalog|confirm|compatib")
 
 
@@ -94,7 +95,7 @@ def door_open_items(model, openings, spec_of, marks, facts: CodeFacts, fire_text
         for message in assembly.unknown if assembly else ():
             add(opening, *said(model, message))
         if lacks_u(opening) and OUTSIDE in side_names(model, opening, facts.garage):
-            add(opening, SUPPLIER, "the U-factor is not stated.")
+            add(opening, SUPPLIER, _NO_U)
         if opening.tag in facts.garage and not fire_text(spec):
             add(opening, OWNER, _NO_FIRE)
 
@@ -109,6 +110,10 @@ def door_open_items(model, openings, spec_of, marks, facts: CodeFacts, fire_text
 
 def _key(who: str, text: str) -> str:
     return f"door.{who}: {text}"
+
+
+#: The item of the exterior doors with no U-factor.
+U_FACTOR = _key(SUPPLIER, _NO_U)
 
 
 def fire_item() -> str:

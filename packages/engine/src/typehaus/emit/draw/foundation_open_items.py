@@ -138,7 +138,7 @@ def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
     if replaced:
         items.append(OpenItem(f"Footings {mark_list(replaced)}: frost protection by soil "
                               "replacement needs acceptance.",
-                              "Building official and engineer, before excavation"))
+                              "Building official and engineer"))
     return items
 
 

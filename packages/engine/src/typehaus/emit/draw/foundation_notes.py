@@ -234,7 +234,7 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
     from typehaus.resolve.vent_termination import derived_termination_elevation
 
     if not risers:
-        from typehaus.emit.draw.schedules.ventilation import RADON
+        from typehaus.emit.draw.schedules.energy_items import RADON
 
         return [f"{open_cell(RADON, 'Open')}: no radon vent is specified."]
     circuits = {c.tag: c for c in model.plan.library.circuits}

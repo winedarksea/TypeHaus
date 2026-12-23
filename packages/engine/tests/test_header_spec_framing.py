@@ -51,6 +51,8 @@ def test_header_spec_parses_to_a_structural_lvl_profile():
     assert header_profile_from_spec('2-ply 14" LVL') == "2-1.75x14 LVL"
     assert header_profile_from_spec("3-ply 11.875 in LVL") == "3-1.75x11.875 LVL"
     assert header_profile_from_spec("2-PLY 16 LVL") == "2-1.75x16 LVL"
+    # The fraction every maker's table prints.
+    assert header_profile_from_spec('2-ply 11-7/8" LVL') == "2-1.75x11.875 LVL"
     section = cross_section("2-1.75x14 LVL")
     assert section.plies == 2
     assert section.width_m == pytest.approx(inch(3.5).meters)

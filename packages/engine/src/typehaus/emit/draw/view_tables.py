@@ -60,6 +60,12 @@ def flow(boxes: Sequence[Box], blocks: Sequence[ScheduleBlock], area: Rect, size
     return best
 
 
+def leaves_room(boxes: Sequence[Box], area: Rect, size: Size, least: tuple[float, float]) -> bool:
+    """Whether views of about these sizes leave a piece of paper ``least`` (w, h) for tables."""
+    return any(room.x1 - room.x0 >= least[0] and room.y1 - room.y0 >= least[1]
+               for _rects, room in _splits(boxes, area, size, None))
+
+
 def _splits(boxes: Sequence[Box], area: Rect, size: Size,
             drops: Sequence[float] | None) -> Iterator[tuple[list[Rect], Area]]:
     """The views' cells and the paper left for tables, best first.

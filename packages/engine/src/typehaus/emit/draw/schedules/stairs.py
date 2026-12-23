@@ -161,7 +161,7 @@ def _notes(model: ResolvedModel) -> tuple[str, ...]:
     found = [f"{text.format(ref)}." for text, ref in (
         ("Guard and handrail hardware: {}", index.cite("schedule.hardware")),
         ("Typical guard bays: {}" if guards else "Handrail sections: {}",
-         index.cite("detail.guards"))) if ref]
+         index.elsewhere("detail.guards", "schedule.stairs"))) if ref]
     spiral = "; spiral stair R311.7.10.1" if any(s.spiral for s in model.stairs) else ""
     return (
         "Elevations are finished surfaces, measured from the main floor level, 0'-0\".",
@@ -186,12 +186,12 @@ def _open_items(model: ResolvedModel) -> list[OpenItem]:
         items.append(OpenItem(
             "Escape ladder: the maker's data sheet must confirm the rung width, the rung "
             "spacing, the clearance to the wall, the rated load and the wall anchors.",
-            "Ladder supplier, before the order"))
+            "Ladder supplier, before ordering"))
     if any(stair.spiral is not None for stair in model.stairs):
         items.append(OpenItem(
             "Spiral stair: the maker's shop drawing must confirm the rise, the tread at the "
             "walk line, the headroom and the floor anchor.",
-            "Stair supplier, before the order"))
+            "Stair supplier, before ordering"))
     return [*items, *guard_open_items(model)]
 
 

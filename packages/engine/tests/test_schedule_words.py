@@ -7,11 +7,14 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
+from typehaus.emit.draw import open_items
 from typehaus.emit.draw.foundation_notes import foundation_general_notes
-from typehaus.emit.draw.open_item_register import count_line
+from typehaus.emit.draw.open_item_register import count_line, numbered
+from typehaus.emit.draw.open_items import DUE, OpenItem
 from typehaus.emit.draw.open_items import TITLE as OPEN_ITEMS
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.table_facts import informative
@@ -102,6 +105,26 @@ def test_what_nobody_has_given_is_a_numbered_open_item(house):
         for table in (b for b in blocks if b.title == OPEN_ITEMS and view != REGISTER):
             for number, text, *_ in table.rows:
                 assert register.holds[int(number) - 1].item.text == text
+
+
+def test_the_permit_set_lists_its_own_items_first():
+    found = [("schedule.paint", OpenItem("color", "Owner, before ordering")),
+             ("schedule.panels", OpenItem("wire", "Electrician, before rough-in", key="wire")),
+             ("plan.power", OpenItem("feeder", "Electrician", key="feeder")),
+             ("site.plan", OpenItem("survey", "Land surveyor"))]
+    permit = {"schedule.panels", "site.plan", "schedule.load"}
+    cited = {"feeder": ["plan.power", "schedule.load"]}   # a permit sheet's cell names it
+    full, ours = (numbered(found, permit, cited, full=every) for every in (True, False))
+    assert [(h.number, h.item.text) for h in full.holds] == [
+        (1, "feeder"), (2, "survey"), (3, "wire"), (4, "color")]
+    assert ours.holds == full.holds[:3] and ours.elsewhere == 1
+
+
+def test_due_says_one_of_five_things():
+    source = Path(open_items.__file__).parent
+    said = {f"Before {due}" for path in source.rglob("*.py")
+            for due in re.findall(r'[A-Za-z], before ([a-z -]+)"[,)}]', path.read_text())}
+    assert said and said <= set(DUE) and len(DUE) == 5
 
 
 def test_the_cover_counts_what_the_register_lists(house):

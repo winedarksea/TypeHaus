@@ -1,18 +1,18 @@
 """G-006: every open item of the house, numbered once, in the order it falls due.
 
-``open_item_sources`` lists the items and the views that print them. The number is the house's,
-not the set's: a permit set and a full set give an item the same one, and an item whose sheet a
-set leaves out is still in the list and in the cover's count.
+``open_item_sources`` lists the items and the views that print them. An item has one number in
+every set of the house. Those only on sheets the permit set leaves out are numbered last, so
+the permit set lists 1 to N and counts its own.
 """
 
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterable, Sequence
+from collections.abc import Container, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.open_items import STAGES, OpenItem, register
+from typehaus.emit.draw.open_items import DUE, STAGES, OpenItem, register
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 _LOG = logging.getLogger(__name__)
 VIEW = "general.open_items"
 TITLE = "Open item register"
+_DUE_ORDER = tuple(DUE)
 
 
 @dataclass(frozen=True)
@@ -33,11 +34,16 @@ class Hold:
     number: int
     item: OpenItem
     views: tuple[str, ...] = ()
+    #: Whether it is on a sheet of the permit set.
+    permit: bool = True
 
 
 @dataclass(frozen=True)
 class Register:
+    #: The items of the set being printed.
     holds: tuple[Hold, ...] = ()
+    #: How many more the full set has.
+    elsewhere: int = 0
     _by: dict[str, Hold] = field(default_factory=dict, compare=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -60,35 +66,53 @@ class Register:
         return hold.number, hold.item
 
     def counts(self) -> tuple[int, ...]:
-        """How many fall due at each of ``STAGES``."""
-        return tuple(sum(h.item.stage == at for h in self.holds) for at in range(len(STAGES)))
+        """How many of the permit set's fall due at each of ``STAGES``."""
+        return tuple(sum(h.permit and h.item.stage == at for h in self.holds)
+                     for at in range(len(STAGES)))
 
 
-def numbered(found: Iterable[tuple[str, OpenItem]]) -> Register:
-    """``(view, item)`` pairs as one register: an item on two sheets once, the first due first,
-    and otherwise in the order found."""
+def numbered(found: Iterable[tuple[str, OpenItem]], permit: Container[str] | None = None,
+             cited: Mapping[str, Sequence[str]] | None = None, *, full: bool = True) -> Register:
+    """``(view, item)`` pairs as one register: an item on two sheets once, those on a view of
+    the ``permit`` set first, then the first due first, then in the order found.
+
+    ``cited`` is the views whose cells name an item's key: one of the permit set's brings the
+    item into it. ``full`` keeps the items the permit set does not have."""
     items: dict[str, tuple[OpenItem, dict[str, None]]] = {}
     for view, item in found:
         kept, views = items.setdefault(item.same, (item, {}))
         views[view] = None
         if kept.broad and not item.broad:
             items[item.same] = (item, views)
-    order = sorted(items.values(), key=lambda pair: pair[0].stage)
-    return Register(tuple(Hold(n, item, tuple(v for v in views if v))
-                          for n, (item, views) in enumerate(order, 1)))
+
+    def on_permit(views: Iterable[str]) -> list[str]:
+        return [v for v in views if permit is None or v in permit]
+
+    rows = []
+    for item, views in items.values():
+        here = tuple(views)
+        if not on_permit(here):
+            here += tuple(on_permit((cited or {}).get(item.key, ())))
+        rows.append((bool(on_permit(here)), item, here))
+    rows.sort(key=lambda row: (not row[0], _DUE_ORDER.index(row[1].due)))
+    holds = tuple(Hold(n, item, views, ours) for n, (ours, item, views) in enumerate(rows, 1))
+    shown = holds if full else tuple(hold for hold in holds if hold.permit)
+    return Register(shown, len(holds) - len(shown))
 
 
-def register_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
-    """The whole list, a section to each stage."""
-    held, index = register(), view_index(model)
+def register_blocks(model: ResolvedModel, held: Register | None = None) -> list[ScheduleBlock]:
+    """The whole list, a section to each stage: the printed set's, or ``held``."""
+    held, index = held or register(), view_index(model)
     if held is None or not held.holds:
         return [NoteBlock("OPEN ITEM REGISTER", ("Nothing is open in this set.",),
                           numbered=False)]
     rows: list[tuple[str, ...] | str] = []
-    for at, stage in enumerate(STAGES):
-        due = [hold for hold in held.holds if hold.item.stage == at]
+    groups = [(stage.upper(), [h for h in held.holds if h.permit and h.item.stage == at])
+              for at, stage in enumerate(STAGES)]
+    groups.append(("ON SHEETS OF THE FULL SET ONLY", [h for h in held.holds if not h.permit]))
+    for title, due in groups:
         if due:
-            rows.append(f"{stage.upper()}: {len(due)}")
+            rows.append(f"{title}: {len(due)}")
             rows += [(str(hold.number), hold.item.text, hold.item.who, hold.item.due,
                       _sheets(index, hold)) for hold in due]
     total = len(held.holds)
@@ -98,14 +122,12 @@ def register_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
         notes=("An item is something a person still has to decide, supply or confirm. "
                "\"Open item 5\" anywhere in this set is number 5 here.",
                "The numbers are for this issue of the drawings: a later issue counts again.",
-               *(("Full set: drawn in the full set, not in this one.",)
-                 if any("Full set" in row[-1] for row in rows if not isinstance(row, str))
-                 else ())))]
+               *((f"The full set has {held.elsewhere} more, on sheets that are not in this "
+                  "one.",) if held.elsewhere else ())))]
 
 
 def _sheets(index: ViewIndex, hold: Hold) -> str:
-    here = index.span(v for v in hold.views if v in index.refs)
-    return here or ("Full set" if any(v in index.known for v in hold.views) else "—")
+    return index.span(v for v in hold.views if v in index.refs) or "—"
 
 
 def count_line() -> str:

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.open_items import OpenItem, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.certificate import _equipment_rows  # noqa: F401 — re-exported
 from typehaus.emit.draw.schedules.component_words import (
     assembly_name,
     insulation_words,
@@ -20,12 +21,10 @@ from typehaus.emit.draw.schedules.component_words import (
     wall_marks,
     walls_where,
 )
+from typehaus.emit.draw.schedules.energy_items import AIR_LEAKAGE, INSULATION
 from typehaus.emit.draw.schedules.opening_facts import NONE, join_marks
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.ventilation import (  # noqa: F401 — re-exported
-    AIR_LEAKAGE,
-    INSULATION,
-    _equipment_rows,
     _write_ventilation_sheet,
     ventilation_blocks,
 )

@@ -206,7 +206,7 @@ def roof_open_items(model: ResolvedModel, frame: RoofFrame) -> list[OpenItem]:
                        ("spacing_unknown", "the member size and spacing are not stated.")):
         if found := raised.get(key):
             names = " and ".join(roof_name(model, f.element_tags[0]) for f in found)
-            items.append(OpenItem(f"{names}: {words}", "Designer, before roof framing"))
+            items.append(OpenItem(f"{names}: {words}", "Designer, before framing"))
     items += _heel_items(model, frame)
     for roof in frame.roofs:
         rows = getattr(model.plan.by_tag(roof.tag), "specified_reactions", None) or ()
