@@ -12,6 +12,7 @@ from dataclasses import dataclass, field, replace
 from functools import cached_property
 
 from typehaus.emit.draw.keyed_notes import KEY_LAYER
+from typehaus.emit.draw.lineweights import LIGHT
 from typehaus.emit.draw.scene import (
     ArchDimension,
     Frame,
@@ -175,7 +176,7 @@ def _reached(found: Sequence[Rect], i: int) -> Iterator[Rect]:
 
 def _unlettered(node: IRNode) -> IRNode | None:
     if isinstance(node, Leader):
-        return Polyline(points=(node.at, node.to), layer=node.layer, lineweight=0.25)
+        return Polyline(points=(node.at, node.to), layer=node.layer, lineweight=LIGHT)
     if isinstance(node, ArchDimension):
         return node.model_copy(update={"text": " "})
     return None
