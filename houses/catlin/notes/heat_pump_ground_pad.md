@@ -593,7 +593,7 @@ cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) =
 | set | legs (in.) | developed | +2 ft loop | kit | leftover |
 |---|---|---|---|---|---|
 | `PR-A-RFG-HP1` | 4.125, 12.53, 35, 13.375, 12.4, 74.5, 5.22, 123.5, 6.80, 7.63, 24.125, 29.5, 99.5, 21, 6.5 = 475.7 | **39.64 ft** | 41.64 | 50 | 8.4 |
-| `PR-B-RFG-HP2-GYM` | 7.84, 15.36, 20.1, 23.01, 169.36, 4.24, 10.5, 14.5 = 264.9 | **22.08 ft** | 24.08 | 25 | 2.9 |
+| `PR-B-RFG-HP2-GYM` | 7.84, 15.36, 20.1, 23.01, 169.36, 4.24, 10.5, 14.5, 10 = 274.9 | **22.91 ft** | 24.91 | 25 | 2.1 |
 | `PR-M-RFG-HP2-BED` | 7.76, 15.19, 8.1, 20, 185.75, 8.13, 92.85 = 337.8 | **28.15 ft** | 30.15 | 35 | 6.9 |
 | `PR-M-RFG-HP2-LIVING` | 3.94, 28.96, 20.7, 113.5, 7.06, 98.7, 7.06, 9.5 = 289.4 | **24.12 ft** | 26.12 | 35 | 8.9 |
 | `PR-M-RFG-HP3-STAIR` | 4, 20.26, 70, 10.8, 23.91, 55.5, 5.66, 7.9, 8.5, 8.59, 20, 4.41 = 239.5 | **19.96 ft** | 21.96 | 25 | 3.0 |
@@ -607,7 +607,7 @@ cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) =
   through the second floor into `FS-ATTIC`'s north bay. It comes up through the deck 4" off
   the wall, rises on a 4" westward diagonal (room for the 3.94" bend) and crosses over the air
   handler to drop onto its front ports. Exterior leg ~5.7 ft.
-- **HP2**: 74.35 ft over three ports, of 263 (re-spaced 2026-11-20, decision #142: one W-M-S2
+- **HP2**: 75.18 ft over three ports, of 263 (re-spaced 2026-11-20, decision #142: one W-M-S2
   batten bay each, LIVING x 380.1, BED 392.1, GYM 404.1, 12" c-c, each with its own wall inlet). Every port is far inside 82 ft and inside the
   131 ft precharge, so no charge is added. The three sets leave the valves 3" apart in height
   (ports A/B/C; D is spare on the four-port unit). **Outdoor legs regrouped 2026-12-14**

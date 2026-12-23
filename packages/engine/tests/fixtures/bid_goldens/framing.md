@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** c43407395a4ad094  
+**Model hash:** c5a939cdd90e3ba5  
 **Lines:** 273
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, the decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -119,7 +119,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
 | Aluminum deck board (Wahoo AridDek, Granite), 1 1/2" subfloor (aluminum-deck:subfloor) | 189.6 | SF | 6 sheets 4x8 over 189.6 SF net; 6.0 sheets in the takeoff | building |
-| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" exterior wall (cdx-plywood:exterior wall) | 106 | sheets 4x10 | 106 sheets 4x10 over 3233.3 SF net | building |
+| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" exterior wall (cdx-plywood:exterior wall) | 101 | sheets 4x10 | 101 sheets 4x10 over 3233.3 SF net | building |
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 19/32" roof (cdx-plywood:roof) | 49 | sheets 4x8 | 49 sheets 4x8 over 1544.4 SF net | building |
 | LP SmartSide 38 Series 3/8" Brushed Smooth primed panel siding, 4x8, vertical, 3/8" cladding panel (lp-smartside-smooth-panel:cladding panel) | 5 | sheets 4x8 | 5 sheets 4x8 over 86.4 SF net | building |
 | 3/4" plywood subfloor, 3/4" fireblock (plywood-subfloor:fireblock) | 1 | sheets 4x8 | 1 sheets 4x8 over 10.6 SF net | building |
@@ -128,7 +128,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | 19 | sheets 4x8 | 19 sheets 4x8 over 463.5 SF net | building |
 | Structural 1 plywood, 19/32" roof (struct-1-plywood:roof) | 28 | sheets 4x8 | 28 sheets 4x8 over 882.8 SF net | building |
 | Trex Enhance Basics composite decking, Tide Pool (square edge), 15/16" subfloor (trex-enhance-basics:subfloor) | 6 | sheets 4x8 | 6 sheets 4x8 over 168.7 SF net | building |
-| ZIP System sheathing, 7/16" exterior wall (zip-sheathing:exterior wall) | 34 | sheets 4x9 | 34 sheets 4x9 over 785.8 SF net | building |
+| ZIP System sheathing, 7/16" exterior wall (zip-sheathing:exterior wall) | 28 | sheets 4x9 | 28 sheets 4x9 over 785.8 SF net | building |
 
 ## Connectors and fasteners, by part
 

@@ -307,7 +307,7 @@ MAIN_BACKING = [
                 elevation=inch(91), height=inch(7.25), profile="2x8",
                 material_ref="spf", purpose="EQ-M-HP2-LIVING mounting plate"),
     # The gym head's plate on W-B-CS (2026-11-14), 2x8 at the head's bottom from the corner
-    # pack to D-B-SAUNA's south king (moved north 2026-11-25). Retagged in place (was
+    # pack to D-B-SAUNA's south king (moved north 2026-11-25); past it the head screws to the LVL header. Retagged in place (was
     # BK-B-S3FR-HP2-GYM).
     WallBacking(uid="CN23B6178E", tag="BK-B-CS-HP2-GYM", wall_ref="W-B-CS", face="left",
                 start=inch(49.875), length=inch(38),

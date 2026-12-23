@@ -9751,3 +9751,14 @@ The owner kept the review and changed seven rooms. Rules updated in
   leaves' sweep. It takes `D-S-BALCONY`'s raised cordless shade, 84 3/4"-89 3/4" AFF, between the
   leaf tops and `EQ-M-HP2-LIVING`. The header nailer field item moves to the shade.
 - **`WIN-S-BED1` is WT-2748**, as BED2: no R308.4 location reaches it since the spiral.
+
+## Gym head 10" north; D-B-SUNKEN's west leaf stops at 84 degrees (2026-12-23, owner)
+
+- **`EQ-B-HP2-GYM` moved 10" north** (y 20 1/2"-53 3/8"). The secondary leaf of `D-B-SUNKEN` met it
+  at 75 degrees; it now opens to about 84 and takes a stop. The lineset is 22.91 ft, still the 25 ft
+  kit; the exposed drain hose is 10" shorter.
+- **Higher does not work:** the head is 10 7/8" tall and 8 1/2" lies between the opening's head and
+  the gypsum. **A shorter door** would have to lose about 5 3/4". **Outswing** loses R311.3.2's 7 1/4" step.
+- **Full 90 degrees** needs about 24" north: a 35 ft kit, and most of the head over `D-B-SAUNA`. Not taken.
+- **NEC 440.8's shower zone stops at the shower's own room**, as 410.10(D)'s does (owner). The text
+  does not say; an inspector could read it otherwise. The head is 3.9 ft away in any case.

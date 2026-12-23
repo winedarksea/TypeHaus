@@ -2268,7 +2268,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     `ED-B-GYM-RC1`/`RC2`/`RC8` are on the gym face of `W-B-CS`/`W-B-CS3` — verify a device's
     side by eye: `electrical.receptacle_spacing` accepts one within 0.5 m of a room's clear
     face regardless of which side it's drawn on. `EQ-B-HP2-GYM` mounts at **6'-10" AFF** on
-    `W-B-CS`'s gym face over `D-B-SAUNA` (y 10 1/2"..43 3/8", owner 2026-11-14), its plate on
+    `W-B-CS`'s gym face (y 20 1/2"..53 3/8", owner 2026-12-23), its plate on
     `BK-B-CS-HP2-GYM` and the door's LVL header, top 3 3/8" under the gypsum (Gree's top/side
     clearances are a field hold).
 
