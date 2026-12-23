@@ -333,8 +333,12 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   is a 6" long-sweep heel under the slab.
 - **Building drain.** 4" to the south sewer exit under FT-B-S, sleeved (SP-B-SEWER-EXIT);
   180 DFU allowed at 1/4"/ft.
-- **Slope.** Every drain falls 0.33"/ft: UPC 708.1's 1/4" plus the house's 1/16" margin
+- **Slope.** Every drain falls at least 0.33"/ft: UPC 708.1's 1/4" plus the house's 1/16" margin
   (`mep.drain_slope_margin`).
+- **Rough-ins.** Each WC flange is 12" off its finished wall. No tub, shower or lav is picked,
+  so their drains take the usual place the library's port gives (Bath 2's tub drains at its
+  right end, 8 1/4" off the east wall, after `assets/sterling-71370126-spec.pdf` p.2, where it is
+  off the studs; the lavs' 20" outlet has no source). The enlarged plans mark each `*`, to confirm.
 - **Arms.** WC arms are 3", the tub and shower arms 2" (the tub must be 2" for
   `mep.pipe_sizing`), lavs 1 1/2". Every arm is well inside Table 1002.2's lengths.
 - **Kitchen sink.** It drops through the cabinet floor at (252, 253), 11" from its drain point, so the
@@ -345,7 +349,7 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   y = 226, clear of the stack at y = 218 (13" arm). The vent rises to 44 1/2" (8 1/2" over
   the rim) and runs level under the mirror band: Bath 1's north onto the WC vent at y = 250,
   Bath 2's to y = 238 and on up to the header. Supply stubs rise to 24".
-- **Bath 3.** The shower's end drain is at (292.5, 290), in the 288-304 bay; its arm crosses
+- **Bath 3.** The shower's end drain is at (291, 290.75), 11 1/4" off its end wall, in the 288-304 bay; its arm crosses
   joists 288, 272 and 256 to land at y=286 with its vent. The WC drains at y=255. The 61"
   vanity copies the kitchen sink, but the wall under W-224E carries the stair-well header, so
   the drain cannot drop in the wall: the arm runs 5" from the bowl to a tee at (280, 203) at

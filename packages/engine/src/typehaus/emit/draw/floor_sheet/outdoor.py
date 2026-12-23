@@ -11,6 +11,7 @@ from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
+from typehaus.emit.draw.print_report import DimensionKind
 from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.quantities import M_PER_IN
@@ -24,7 +25,7 @@ _FIGURE_IN = 0.105
 
 
 def string(c: Canvas, across: bool, level: float, stations: Sequence[float],
-           anywhere: bool = False) -> None:
+           anywhere: bool = False, figures: bool = True) -> None:
     """A dimension string where it stands, model inches; ``across`` runs along x."""
     def at(s: float, q: float = level) -> tuple[float, float]:
         return (s, q) if across else (q, s)
@@ -36,7 +37,7 @@ def string(c: Canvas, across: bool, level: float, stations: Sequence[float],
         x, y = at(s)
         c.line([(x - k, y - k), (x + k, y + k)], LAYER, LIGHT * 1.4, fixed=True,
                anywhere=anywhere)
-    for a, b in zip(stations, stations[1:], strict=False):
+    for a, b in zip(stations, stations[1:], strict=False) if figures else ():
         text = feet_inches_8th(b - a)
         text = text.removeprefix("0'-") if b - a < 12.0 else text
         up = (1.0 if across else -1.0) * _FIGURE_IN * c.per
@@ -100,20 +101,30 @@ def _to_sheathing(bounds, faces):
 
 
 def size_inside(c: Canvas, across: bool, span: tuple[float, float],
-          side: tuple[float, float]) -> None:
-    lo, hi = span
-    middle, text = (lo + hi) / 2, feet_inches_8th(hi - lo)
-    w, h = c.size(text, TAG)
-    inset = 0.32 * c.per
+                side: tuple[float, float], kind: DimensionKind = "other") -> None:
+    """The size where it stands, or its figure led to it from clear paper."""
     if c.window is not None:
         near, far = c.window[across], c.window[across + 2]
         side = max(side[0], near), min(side[1], far)
     if side[1] <= side[0]:
         return   # the other sheet draws it
-    where = (lo, side[0], hi, side[1]) if across else (side[0], lo, side[1], hi)
+    best = inside_level(c, across, span, side)
+    if best is not None and best[0] < HARD:
+        string(c, across, best[1], span, anywhere=True)
+    else:
+        _led_size(c, across, span, side, kind)
+
+
+def inside_level(c: Canvas, across: bool, span: tuple[float, float], side: tuple[float, float],
+                 clear_of=None) -> tuple[float, float] | None:
+    """``(cost, level)`` of the clearest string inside, none of it over ``clear_of``; ``None``
+    where none could be read."""
+    lo, hi = span
+    middle, text = (lo + hi) / 2, feet_inches_8th(hi - lo)
+    w, h = c.size(text, TAG)
+    inset = 0.32 * c.per
     if side[1] - side[0] < 2.2 * inset or hi - lo < 0.3 * c.per:
-        c.lose(text, where, dimension_kind="other")
-        return
+        return None
     best = None
     steps = 24
     for i in range(steps + 1):
@@ -125,14 +136,32 @@ def size_inside(c: Canvas, across: bool, span: tuple[float, float],
         if not across:
             run = (run[1], run[0], run[3], run[2])
             word = (word[1], word[0], word[3], word[2])
+        if clear_of is not None and (box(*run).intersects(clear_of)
+                                     or box(*word).intersects(clear_of)):
+            continue
         # Near an edge a string reads as the edge's.
         cost = c.cost(run) * 0.6 + c.cost(word) + 1.5 * min(i, steps - i) / steps
         if best is None or cost < best[0] - 1e-9:
             best = (cost, level)
-    if best is not None and best[0] < HARD:
-        string(c, across, best[1], span, anywhere=True)
-    else:
-        c.lose(text, where, dimension_kind="other")
+    return best
+
+
+def _led_size(c: Canvas, across: bool, span: tuple[float, float], side: tuple[float, float],
+              kind: DimensionKind) -> None:
+    """No room for the figure on its line: the line alone, and the figure at a leader's end."""
+    lo, hi = span
+    text, inset = feet_inches_8th(hi - lo), min(0.1 * c.per, (side[1] - side[0]) / 4.0)
+    best = None
+    for i in range(25):
+        level = side[0] + inset + (side[1] - side[0] - 2 * inset) * i / 24
+        run = (lo + 1, level - 0.2, hi - 1, level + 0.2)
+        cost = c.cost(run if across else (run[1], run[0], run[3], run[2]))
+        if best is None or cost < best[0]:
+            best = (cost, level)
+    assert best is not None
+    level, middle = best[1], (lo + hi) / 2
+    if leader(c, (middle, level) if across else (level, middle), [(text, TAG)], kind):
+        string(c, across, level, span, anywhere=True, figures=False)
 
 
 def floor_level(model: ResolvedModel, tag: str) -> str:
@@ -191,7 +220,8 @@ def _riser(c: Canvas, at: tuple[float, float]) -> None:
     leader(c, at, [("RADON VENT", NOTE)])
 
 
-def leader(c: Canvas, at: tuple[float, float], lines) -> bool:
+def leader(c: Canvas, at: tuple[float, float], lines,
+           kind: DimensionKind | None = None) -> bool:
     """``lines`` in the clear paper nearest ``at``, a line back to it; else they are lost."""
     from typehaus.emit.draw.floor_sheet.labels import _stack, _stack_size
 
@@ -203,7 +233,7 @@ def leader(c: Canvas, at: tuple[float, float], lines) -> bool:
              if abs(i) * 0.12 * p > w / 2 + 0.06 * p or abs(j) * 0.12 * p > h / 2 + 0.06 * p]
     found = c.best((w, h), [s for s in spots if c.holds(s[0])])
     if found is None or found[1] >= HARD:
-        c.lose(" ".join(text for text, _style in lines), (*at, *at))
+        c.lose(" ".join(text for text, _style in lines), (*at, *at), dimension_kind=kind)
         return False
     x, y = found[0]
     body = box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)

@@ -66,5 +66,24 @@ def test_a_garage_to_the_south_leaves_the_house_its_number(catlin_model_ro) -> N
         ("plan.main", "HOUSE", "N"), ("plan.main.garage", "GARAGE", "S")]
 
 
+def test_an_inside_door_is_set_out_from_the_studs_beside_it(catlin_model_ro) -> None:
+    """D24: its rough opening starts 2 1/4" off the studs north of it, and the sheet says so."""
+    from typehaus.emit.draw.floor_sheet.jambs import jambs
+
+    model = model_at_level(catlin_model_ro, "main")
+    jamb = next(j for j in jambs(model, "main", ()) if j.opening.tag == "D-M-BATH1")
+    assert jamb.distance == 2.25 and not jamb.ends_wall
+    view = storey_views(model, "main", ARCH_D)[0]
+    with set_paper(ARCH_D):
+        scene = floorplan_sheet("main", view)(catlin_model_ro)
+    at = jamb.point((jamb.edge + jamb.face) / 2.0)
+    # D22a's string is at the same corner, so each says which door it is.
+    texts = {n.content for n in scene.nodes if isinstance(n, Text)}
+    assert 'D22a: 4"' in texts
+    near = [n for n in scene.nodes if isinstance(n, Text) and n.content == 'D24: 2 1/4"'
+            and abs(n.anchor[0] - at[0]) + abs(n.anchor[1] - at[1]) < 36.0]
+    assert near
+
+
 def test_a_no_break_space_holds_a_size_together() -> None:
     assert fold("2'-8\u00a01/4\" wide", 0.5) == ["2'-8\u00a01/4\"", "wide"]
