@@ -75,6 +75,10 @@ def pin_relationship_guids(f: Any, project_uuid: uuid.UUID) -> int:
 
     namespace = uuid.uuid5(project_uuid, "typehaus/ifc/relationships")
     seen: dict[str, int] = {}
+    # Both memoised for this call: a missing attribute costs ifcopenshell a walk up the
+    # class's supertypes, and one element's GUID is read by many relationships.
+    attributes: dict[str, tuple[str | None, tuple[str, ...]]] = {}
+    references: dict[int, str] = {}
     rewritten = 0
     for kind in _MACHINE_MINTED_DEFINITIONS + _MACHINE_MINTED:
         try:
@@ -83,44 +87,58 @@ def pin_relationship_guids(f: Any, project_uuid: uuid.UUID) -> int:
             # The schema has no such entity — IFC4 vs IFC4X3, or a build without it.
             continue
         for entity in entities:
-            key = _identity(entity, kind)
+            key = _identity(entity, kind, attributes, references)
             ordinal = seen.get(key, 0)
             seen[key] = ordinal + 1
             if ordinal:
                 key = f"{key}#{ordinal}"
             entity.GlobalId = ifcopenshell.guid.compress(uuid.uuid5(namespace, key).hex)
+            references.pop(entity.id(), None)
             rewritten += 1
     return rewritten
 
 
-def _identity(entity: Any, kind: str) -> str:
+def _identity(entity: Any, kind: str, attributes: dict, references: dict[int, str]) -> str:
     """What this relationship IS, as a string: its type, its name, and both of its ends."""
     parts = [kind, str(getattr(entity, "Name", None) or "")]
-    for attribute in _RELATING:
-        value = getattr(entity, attribute, None)
+    ifc_class = entity.is_a()
+    names = attributes.get(ifc_class)
+    if names is None:
+        data = entity.wrapped_data
+        has = {*data.get_attribute_names(), *data.get_inverse_attribute_names()}
+        names = attributes[ifc_class] = (tuple(a for a in _RELATING if a in has),
+                                         tuple(a for a in _RELATED if a in has))
+    for attribute in names[0]:
+        value = getattr(entity, attribute)
         if value is not None:
-            parts.append(f"{attribute}={_reference(value)}")
+            parts.append(f"{attribute}={_reference(value, references)}")
             break
     related: list[str] = []
-    for attribute in _RELATED:
-        value = getattr(entity, attribute, None)
+    for attribute in names[1]:
+        value = getattr(entity, attribute)
         if value is None:
             continue
         items = value if isinstance(value, (tuple, list)) else [value]
-        related.extend(_reference(item) for item in items)
+        related.extend(_reference(item, references) for item in items)
     # Sorted: the order ifcopenshell hands back a relationship's members is not part of what
     # the relationship means, and sorting keeps a reordering from minting a new GUID.
     parts.append("related=" + ",".join(sorted(related)))
     return "|".join(parts)
 
 
-def _reference(entity: Any) -> str:
+def _reference(entity: Any, references: dict[int, str]) -> str:
     """A stable name for one end of a relationship — its own GUID where it has one."""
-    guid = getattr(entity, "GlobalId", None)
-    if guid:
-        return str(guid)
-    name = getattr(entity, "Name", None)
-    return f"{entity.is_a()}:{name}" if name else f"{entity.is_a()}:{entity.id()}"
+    key = entity.id()
+    reference = references.get(key)
+    if reference is None:
+        guid = getattr(entity, "GlobalId", None)
+        if guid:
+            reference = str(guid)
+        else:
+            name = getattr(entity, "Name", None)
+            reference = f"{entity.is_a()}:{name}" if name else f"{entity.is_a()}:{key}"
+        references[key] = reference
+    return reference
 
 
 #: The STEP header timestamp. Pinned rather than omitted: ``FILE_NAME`` requires the field,

@@ -369,6 +369,7 @@ def test_a_butted_corner_draws_at_the_station_its_cap_sits_on() -> None:
     assert max(zs) - min(zs) == pytest.approx(2.0 * radius, abs=1e-6)
 
 
+@pytest.mark.slow
 def test_the_hull_cut_agrees_with_the_mesh_walk_it_replaced(catlin_model) -> None:
     """Two independent kernels over every run, at twenty stations each: the same face.
 

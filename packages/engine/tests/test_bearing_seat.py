@@ -84,6 +84,7 @@ def test_the_bearing_grid_holds_every_joist_cut_over_its_own_wall(
                                                      "FS-M-STAIR", "FS-M-EAST"}
 
 
+@pytest.mark.slow
 def test_an_alignment_offset_that_stops_matching_the_thickness_is_caught(
         catlin_plan, catlin_model):
     """W-B-CS's alignment offset is a hand-written HALF of its structure thickness. Change

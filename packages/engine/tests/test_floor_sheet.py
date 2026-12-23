@@ -18,6 +18,7 @@ from typehaus.emit.draw.sheet_writer import ARCH_D, set_paper
 _STYLE = {style[1]: style for style in (NAME, TAG, NOTE)}
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("half, says, never", [
     (0, {"MATCH LINE", "GARAGE, NORTH: SEE A-102.1", "KEY PLAN", "UTILITY CLOSET", "ESCAPE"},
      "D3"),

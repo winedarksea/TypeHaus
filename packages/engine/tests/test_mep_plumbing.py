@@ -37,6 +37,7 @@ def kitchen_sleeve_model(catlin_plan):
     return model
 
 
+@pytest.mark.slow
 def test_expected_drain_point_is_the_authored_outlet_when_there_is_one(kitchen_sleeve_model):
     """A fixture whose waste does not drop under its own footprint authors
     ``drain_position``, and that override — not the fixture's footprint center — is what the
@@ -63,6 +64,7 @@ def test_floor_wc_drains_under_its_own_bowl(catlin_model):
     assert sleeve.offset_m == pytest.approx(0.0, abs=1e-9)
 
 
+@pytest.mark.slow
 def test_catlin_sleeve_expectation_sources_agree(kitchen_sleeve_model):
     """On this house the three expectation sources are not in conflict, and that is the
     point: SP-TEST-KITCH's authored outlet, the vertex of the run serving it, and the
@@ -184,6 +186,7 @@ def test_drain_position_override_wins():
     assert point == (ft(99).meters, ft(99).meters)
 
 
+@pytest.mark.slow
 def test_sleeve_alignment_fails_at_one_inch_offset(kitchen_sleeve_model):
     catlin_model = kitchen_sleeve_model
     model = copy.copy(catlin_model)
@@ -509,12 +512,11 @@ def test_washer_has_its_own_vented_standpipe_and_branch(catlin_model):
     assert 4 <= arm_length / M_PER_IN <= 60
 
 
-def test_catlin_door_swings_are_clear_of_fixtures(catlin_plan):
+def test_catlin_door_swings_are_clear_of_fixtures(catlin_plan, catlin_resolve_findings):
     """A RESOLVE-time finding (``resolve/placeables.py``), not a registered check: this
     once ran the registry with ``[]`` for resolve findings and so could never fail."""
-    from typehaus.resolve import resolve
 
-    _model, findings = resolve(catlin_plan)
+    findings = catlin_resolve_findings
     matched = [f for f in findings if f.check_id == "integrity.door_swing_conflict"]
     assert not matched, [f.message for f in matched]
 

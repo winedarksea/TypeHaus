@@ -119,6 +119,7 @@ def test_product_stock_and_exterior_frame_depth_override_schematic_dimensions():
     assert dimensions.leaf_normal_m == 0.08
 
 
+@pytest.mark.slow
 def test_catlin_drawing_and_json_use_the_same_resolved_dimensions(catlin_model_ro):
     model = catlin_model_ro
     symbols = {node.uid: node for storey in model.plan.storeys

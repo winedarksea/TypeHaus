@@ -93,6 +93,7 @@ def _cap_verdicts(catlin_plan, host: str, tops_in: list[float]) -> list[list[Res
              if f.check_id == _CHECK_ID and cap.tag in f.element_tags] for cap in caps]
 
 
+@pytest.mark.slow
 def test_a_level_beam_still_gets_a_tight_test(catlin_plan, catlin_model_ro) -> None:
     """The range only opens by however far the host is out of level.
 
@@ -110,6 +111,7 @@ def test_a_level_beam_still_gets_a_tight_test(catlin_plan, catlin_model_ro) -> N
     assert raised == [Result.FAIL]
 
 
+@pytest.mark.slow
 def test_a_wall_host_is_graded_base_to_top(catlin_plan, catlin_model_ro) -> None:
     """A wall's runs sit anywhere up its face: TR-BW-BRICK-BASE flashes the veneer's foot.
 

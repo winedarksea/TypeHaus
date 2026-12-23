@@ -481,7 +481,9 @@ def test_catlin_roof_answers_its_condensation_criterion_and_carries_the_r(
     assert r.value.r_us >= 50.0
 
 
-def test_garage_gable_roof_frames_raised_heel_trusses(catlin_model, catlin_plan):
+def test_garage_gable_roof_frames_raised_heel_trusses(
+        catlin_model, catlin_plan,
+        catlin_resolve_findings):
     """The garage roof is framed as raised-heel trusses: ONE member per truss, spanning its
     two bearings and standing from the plate top to the ridge. A truss carries its own ridge,
     so it needs no authored ridge Beam and must not raise the ridge_support advisory."""
@@ -501,7 +503,7 @@ def test_garage_gable_roof_frames_raised_heel_trusses(catlin_model, catlin_plan)
         assert truss.z0_m == pytest.approx(garage_roof.bearing_z_m)
         # Plate top to ridge: the raised heel is inside that height, not a member of its own.
         assert truss.z1_m - truss.z0_m > 1.0
-    _, resolve_findings = resolve(catlin_plan)
+    resolve_findings = catlin_resolve_findings
     ridge = [f for f in resolve_findings if f.check_id == "structural.ridge_support"]
     assert not [f for f in ridge if f.element_tags == ("RF-GARAGE",)]
     assert not [f for f in ridge if f.severity.value == "error"]

@@ -68,7 +68,7 @@ from typehaus.checks.mep.erv_static_terms import (
     type_for,
     velocity_pressure_in_wg,
 )
-from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import DuctSystem, EquipmentKind
 from typehaus.resolve import duct_sizing
@@ -373,6 +373,11 @@ def delivered_flows(ctx: CheckContext) -> dict[str, tuple[float, float] | None]:
     would read high), or a static past the curve or its ceiling. Reads only ``ctx.model``
     and ``ctx.plan``, so a code check or a sheet may hand it any such view.
     """
+    # The view rides in the value so a short-lived one cannot lend its id to another.
+    return dict(shared(ctx, "erv_static.delivered", lambda: (ctx, _delivered_flows(ctx)))[1])
+
+
+def _delivered_flows(ctx: CheckContext) -> dict[str, tuple[float, float] | None]:
     kinds = _equipment_kinds(ctx)
     machines = [obj for obj in ctx.model.canvas_objects
                 if kinds.get(obj.tag) == EquipmentKind.ERV.value]

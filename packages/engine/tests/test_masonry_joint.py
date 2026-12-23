@@ -66,6 +66,7 @@ def test_the_fireplace_wythe_is_out_of_subject(findings) -> None:
     assert all("W-B-BRICK" in f.message for f in findings)
 
 
+@pytest.mark.slow
 def test_a_missing_joint_is_a_fail_naming_the_end(tmp_path) -> None:
     def drop_east(text: str) -> str:
         start = text.index("    MovementJoint(uid=\"8C4QVJG0H7\"")
@@ -78,6 +79,7 @@ def test_a_missing_joint_is_a_fail_naming_the_end(tmp_path) -> None:
     assert f"d/c {_ORACLE['alone_ratio']:.3f}" in _joint(got, "MJ-B-BRICK-W").message
 
 
+@pytest.mark.slow
 def test_a_joint_drawn_off_the_gap_fails(tmp_path) -> None:
     ctx = _variant(tmp_path, lambda t: t.replace("pt(inch(317.5), inch(-9.5))",
                                                  "pt(inch(317.375), inch(-9.5))"))
@@ -85,6 +87,7 @@ def test_a_joint_drawn_off_the_gap_fails(tmp_path) -> None:
     assert east.result is Result.FAIL and "no longer fits" in east.message
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(("pct", "result", "ratio"), [
     # Class 25 at 1/2": 0.09135 / 0.125 = 0.731 — why the spec names Class 50.
     ("25.0", Result.PASS, _ORACLE["alone_ratio"]),
@@ -98,6 +101,7 @@ def test_a_less_compressible_seal_is_graded_not_assumed(tmp_path, pct, result, r
     assert east.result is result and f"d/c {ratio:.3f}" in east.message
 
 
+@pytest.mark.slow
 def test_an_unstated_capability_is_unknown(tmp_path) -> None:
     ctx = _variant(tmp_path, lambda t: t.replace('abuts="W-SG-E1", compression_pct=50.0,',
                                                  'abuts="W-SG-E1",'))

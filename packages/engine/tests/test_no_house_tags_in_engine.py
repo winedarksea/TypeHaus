@@ -14,6 +14,7 @@ import ast
 import re
 from pathlib import Path
 
+import pytest
 from typehaus.library import ALL_MATERIALS
 
 REPO = Path(__file__).resolve().parents[3]
@@ -82,3 +83,6 @@ def test_no_engine_or_ui_literal_names_a_house_only_material() -> None:
             hits += [f"{path.relative_to(REPO)}: {s}" for s in _ts_strings(path) & forbidden]
     assert not hits, ("engine/UI source names a house-only material tag; read the resolved "
                       "Material instead:\n  " + "\n  ".join(hits))
+
+
+pytestmark = pytest.mark.slow

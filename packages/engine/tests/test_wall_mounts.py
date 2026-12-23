@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -54,6 +55,7 @@ def _face_distance(model, device_tag: str, wall_tag: str) -> tuple[float, float]
     return face, edge
 
 
+@pytest.mark.slow
 def test_a_wall_retype_carries_its_hosted_device(catlin_model_ro, catlin_plan) -> None:
     """The regression Phase 8 exists for: a thinner wall must not leave a switch floating."""
     tag, wall_tag = "ED-B-WORKSHOP-SW", "W-B-HALL-W"
@@ -76,8 +78,8 @@ def test_a_wall_retype_carries_its_hosted_device(catlin_model_ro, catlin_plan) -
     assert not [f for f in wall_mount_on_face(ctx) if tag in f.element_tags]
 
 
-def test_on_face_fails_a_buried_body(catlin_plan) -> None:
-    model, _ = resolve(catlin_plan)
+def test_on_face_fails_a_buried_body(catlin_plan, catlin_model_ro) -> None:
+    model = replace(catlin_model_ro, canvas_objects=list(catlin_model_ro.canvas_objects))
     index = next(i for i, o in enumerate(model.canvas_objects) if o.tag == "ED-B-WORKSHOP-SW")
     obj = model.canvas_objects[index]
     body = Polygon(obj.footprint)
@@ -90,7 +92,6 @@ def test_on_face_fails_a_buried_body(catlin_plan) -> None:
     nx, ny = -(y1 - y0) / length, (x1 - x0) / length
     step = inch(2).meters * (1 if dx * nx + dy * ny > 0 else -1)
     moved = [(x + nx * step, y + ny * step) for x, y in body.exterior.coords[:-1]]
-    from dataclasses import replace
     model.canvas_objects[index] = replace(obj, footprint=moved)
     findings = wall_mount_on_face(SimpleNamespace(model=model, plan=model.plan))
     assert any("ED-B-WORKSHOP-SW is buried" in f.message for f in findings)
@@ -205,6 +206,7 @@ def test_a_return_grille_hangs_on_its_own_duct_stub(catlin_model_ro):
     assert not [f for f in wall_mount_on_face(ctx) if "REG-A-HP-EAST-RET" in f.element_tags]
 
 
+@pytest.mark.slow
 def test_equipment_body_hosts_a_wall_mount_within_its_standoff(catlin_model_ro):
     """With no stub, EQ-S-ERV-MIX hosts the grille 1/2" off its face; 2" off it floats."""
     from typehaus.checks.integrity.wall_mounts import best_host

@@ -34,9 +34,9 @@ jobs:
       - name: pytest
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            uv run pytest packages/engine/tests -m "not slow and not starter" -q
-          else
             uv run pytest packages/engine/tests -q
+          else
+            uv run pytest packages/engine/tests --all-tests -q
           fi
       # -p no:typehaus_checks: the file is ALSO the `typehaus_checks` pytest11 entry point,
       # so naming it as an argument double-loads it and pytest 9.x rejects the second

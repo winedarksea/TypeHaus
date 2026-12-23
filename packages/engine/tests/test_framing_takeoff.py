@@ -589,6 +589,7 @@ def test_every_wall_layer_is_billed_or_waived(catlin_model) -> None:
                     "— bill it or add it to _WAIVED_LAYER_FUNCTIONS with the reason")
 
 
+@pytest.mark.slow
 def test_the_cli_payload_forwards_every_bom_section(catlin_model) -> None:
     """`haus takeoff` builds its own payload from the BOM, and a section it forgets is
     invisible to the estimate and to `haus variants compare`. lighting_controls was dropped

@@ -122,6 +122,18 @@ def case_height(ctx: CheckContext, type_ref: str | None) -> float | None:
     return None
 
 
+def _case_boxes(ctx: CheckContext) -> list:
+    """``(object, its footprint's bounds grown by the joint tolerance)``, model order."""
+    out = []
+    for obj in ctx.model.canvas_objects:
+        if not obj.footprint:
+            continue
+        xs, ys = zip(*(p[:2] for p in obj.footprint), strict=True)
+        out.append((obj, ((min(xs) - JOINT_TOLERANCE_M, max(xs) + JOINT_TOLERANCE_M),
+                          (min(ys) - JOINT_TOLERANCE_M, max(ys) + JOINT_TOLERANCE_M))))
+    return out
+
+
 def equipment_at_end(ctx: CheckContext, z: float | None,
                      point: tuple[float, float]) -> str | None:
     """Whether the end lands in a machine's footprint, at the height of its case.
@@ -137,18 +149,14 @@ def equipment_at_end(ctx: CheckContext, z: float | None,
     ``mep.erv_manifold_ports`` both need to know which plenum a run lands in, and a second
     implementation of "lands in" would be a second answer to a question this module settles.
     """
-    from shapely.geometry import Polygon
+    # The flow walks ask about the same ends over and over.
+    return shared(ctx, f"duct_connectivity.at_end:{z!r}:{tuple(point)!r}",
+                  lambda: _equipment_at(ctx, z, point))
 
-    # Filled lazily, so the first hit still returns early; kept for one check run.
-    bounds: dict = shared(ctx, "duct_connectivity.footprint_bounds", dict)
-    for obj in ctx.model.canvas_objects:
-        if not obj.footprint:
-            continue
-        if id(obj) not in bounds:
-            bounds[id(obj)] = Polygon(obj.footprint).bounds
-        x0, y0, x1, y1 = bounds[id(obj)]
-        box = ((x0 - JOINT_TOLERANCE_M, x1 + JOINT_TOLERANCE_M),
-               (y0 - JOINT_TOLERANCE_M, y1 + JOINT_TOLERANCE_M))
+
+def _equipment_at(ctx: CheckContext, z: float | None,
+                  point: tuple[float, float]) -> str | None:
+    for obj, box in shared(ctx, "duct_connectivity.case_boxes", lambda: _case_boxes(ctx)):
         if not segment_meets_box(point, point, box):
             continue
         height = case_height(ctx, obj.type_ref)

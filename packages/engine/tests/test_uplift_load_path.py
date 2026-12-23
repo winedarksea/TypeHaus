@@ -27,8 +27,9 @@ from typehaus.findings import Result
 
 
 @pytest.fixture(scope="module")
-def ctx(catlin_plan):
-    return check_context(catlin_plan, profile=None)
+def ctx(catlin_model, catlin_resolve_findings):
+    return check_context(model=catlin_model, profile=None,
+                         resolve_findings=catlin_resolve_findings)
 
 
 @pytest.fixture(scope="module")
@@ -365,6 +366,7 @@ def test_the_balcony_ties_cover_every_crossing(findings) -> None:
     assert any("at every derived bearing" in f.message for f in deck)
 
 
+@pytest.mark.slow
 def test_a_missing_authored_tie_is_named_at_its_crossing(catlin_plan) -> None:
     """One tie naming the deck no longer vouches for all 24 crossings."""
     plan = _without_connector(catlin_plan, "CN-SG-TIE-W05")

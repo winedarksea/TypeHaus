@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from typehaus.cli.scaffold import scaffold_house
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
@@ -22,3 +23,6 @@ def test_default_scaffold_builds_and_resolves(tmp_path: Path):
     assert result.ok, [f.message for f in result.findings if f.severity.value == "error"]
     model, _ = resolve(result.plan)
     assert model.walls and model.rooms
+
+
+pytestmark = pytest.mark.slow

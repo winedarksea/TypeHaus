@@ -71,6 +71,7 @@ def test_catlin_cladding_depths_supports_and_gable_meshes(catlin_model_ro):
 
 
 
+@pytest.mark.slow
 def test_catlin_profiled_export_is_valid_and_has_its_own_painted_material(catlin_model_ro):
     gltf,blob = emit_gltf_dict(catlin_model_ro)
     assert validate_gltf(gltf,buffer_lengths=[len(blob)]) == []

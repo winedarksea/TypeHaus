@@ -15,8 +15,16 @@ from _helpers import (
     STARTER,
     copy_house,
     court_face_brick_plan,
+    one_worker_at_a_time,
 )
 from _resolved_copy import ResolvedCopies
+from _suite_costs import CostRecorder
+from _suite_selection import (
+    deselect_release_tier,
+    make_scheduler,
+    order_heaviest_first,
+    selects_default_tier,
+)
 
 __all__ = ["CATLIN", "HOUSE_IGNORE", "HOUSES", "REPO_ROOT", "STARTER", "copy_house"]
 
@@ -39,6 +47,27 @@ def pytest_addoption(parser) -> None:
     parser.addoption("--autorouter", action="store_true", default=False,
                      help="run the autorouter-marked real searches "
                           "(after changing typehaus/routing/)")
+    parser.addoption("--all-tests", action="store_true", default=False,
+                     help="run the slow and starter tiers too (the release gate)")
+    parser.addoption("--record-costs", action="store_true", default=False,
+                     help="write CPU seconds per module to tests/data/module_costs.json "
+                          "and list the slow tests")
+
+
+def pytest_configure(config) -> None:
+    if config.getoption("--record-costs"):
+        config.pluginmanager.register(CostRecorder(), "typehaus-suite-costs")
+
+
+def pytest_report_header(config) -> str | None:
+    if selects_default_tier(config):
+        return ("tier: default; slow and starter tests run only in a file named here, "
+                "or with --all-tests")
+    return None
+
+
+def pytest_xdist_make_scheduler(config, log):
+    return make_scheduler(config, log)
 
 
 @pytest.hookimpl(tryfirst=True)
@@ -53,6 +82,9 @@ def pytest_collection_modifyitems(config, items) -> None:
     for item in items:
         if "starter_dir" in getattr(item, "fixturenames", ()):
             item.add_marker(starter)
+    deselect_release_tier(config, items)
+    if hasattr(config, "workerinput"):
+        order_heaviest_first(items)
     if config.getoption("--autorouter"):
         return
     skip = pytest.mark.skip(reason="run with --autorouter after changing typehaus/routing/")
@@ -79,7 +111,10 @@ def catlin_plan():
     """
     from typehaus.source import load_plan
 
-    result = load_plan(CATLIN)
+    # A cold source scan is ~80 CPU-s against 1 s warm, and an engine edit can make it cold:
+    # one worker scans and writes the cache, the others wait and read it.
+    with one_worker_at_a_time("catlin-source-scan"):
+        result = load_plan(CATLIN)
     assert result.plan is not None, [f.message for f in result.findings]
     errors = [f for f in result.findings if f.severity.value == "error"]
     assert not errors, [f.message for f in errors]
@@ -279,6 +314,12 @@ def catlin_ifc_path(catlin_model_ro, tmp_path_factory) -> Path:
 
     out = tmp_path_factory.mktemp("catlin-ifc") / "catlin.ifc"
     return emit_ifc(catlin_model_ro, out)
+
+
+@pytest.fixture(scope="session")
+def catlin_resolve_findings(_catlin_resolved) -> tuple:
+    """What resolving the unmodified catlin reported, for a test that reads the findings."""
+    return tuple(_catlin_resolved.findings)
 
 
 @pytest.fixture(scope="module")

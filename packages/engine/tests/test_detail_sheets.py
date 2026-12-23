@@ -20,6 +20,7 @@ from typehaus.resolve import resolve
 from typehaus.source import load_plan
 
 
+@pytest.mark.slow
 def test_catlin_emits_authored_then_derived_detail_sheets(catlin_sheet_index):
     sheets = catlin_sheet_index()
     first_derived = min(DERIVED_SERIES.values())
@@ -79,6 +80,7 @@ def test_ridge_detail_scene_is_nonempty(catlin_model_ro, catlin_sheet_index):
     assert scene.nodes
 
 
+@pytest.mark.slow
 def test_catlin_omits_low_value_details_only_from_its_permit_set(catlin_model_ro,
                                                                  catlin_model_report):
     preferences = load_preferences(CATLIN_DIR)

@@ -48,6 +48,7 @@ def test_original_rc10_position_is_reported(catlin_ctx):
         body.tag, "D-M-BATH1", "W-M-BAE") for f in findings)
 
 
+@pytest.mark.slow
 def test_corrected_rooms_keep_coverage_and_study_lighting(catlin_ctx):
     assert not [f for f in receptacle_spacing(catlin_ctx) if f.result == Result.FAIL]
     lighting = [f for f in room_lighting(catlin_ctx) if "RM-M-STUDY-CLOSET" in f.element_tags]

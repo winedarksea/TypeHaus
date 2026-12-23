@@ -19,7 +19,9 @@ in one process so drift hits both arms — not as two separate runs.
 
 ## Current measurements
 
-`houses/catlin`, **154 resolved walls**, 5 storeys. Median of 20 rebuilds.
+**The table is historical**: `houses/catlin` at 154 resolved walls, median of 20 rebuilds. The
+house has 184 walls now and derives far more; the last quiet serial rebuild (2026-11-04) was
+min 5012 ms, `resolve` 4630 ms. "Where the time goes now" below has the current shares.
 
 | stage | median ms |
 |---|---|
@@ -303,18 +305,25 @@ for the other moved real sleeve bores.
 
 ## Where the time goes now
 
-Of a 242 ms rebuild: `resolve` 191 ms, `load_plan` 71 ms.
+Shares of a catlin rebuild (184 walls), 2026-12-23, three runs of 3 rebuilds on a **loaded**
+32-core Linux box. Shares only: no quiet-machine milliseconds were taken, so re-measure before
+quoting a time or moving a budget in `test_resolve_perf_guard.py`.
 
-- **`resolve.junctions` (79 ms)** is the largest single stage and the obvious next target. It
-  is polygon clipping in `topology.py`. A bbox shortcut in `_butt_branches`, to skip
-  `difference` on layers that cannot overlap, was considered and **not** attempted: GEOS
-  overlay may renormalize the ring, and that could not be proven neutral beyond one house.
-  Anything done here must be gated on a full permit-set render, not just `model.json` — see
-  below.
-- **`load_plan.import` (64 ms)** is Python import cost for the house's plan modules. Largely
-  fixed overhead.
-- **`resolve.geometry` (21 ms)** is dominated by `geometry_members.member_box`, ~15,160 calls
-  per resolve.
+| stage | share of the rebuild |
+|---|---|
+| `resolve` | ~95% |
+| ↳ `framing` | 9-11% |
+| ↳ `geometry` | 8-13% |
+| ↳ `placeables` | 7-10% |
+| ↳ `drywall_trims`, `accessories`, `rooms` | 4-7% each |
+| ↳ `junctions` | 3-5% |
+| `load_plan` | 4-5% |
+
+No one stage dominates any more; `junctions` was 41% of `resolve` when the table above was taken.
+
+An alternating run against the code before the test-speed work showed no overall rebuild gain
+above the noise. The gains that work made are in drawing, IFC export, checks and the
+`load_plan` consistency check, which a rebuild either skips or barely touches.
 
 ### A gate that is necessary but not sufficient
 

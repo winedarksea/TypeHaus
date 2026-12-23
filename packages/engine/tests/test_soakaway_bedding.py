@@ -34,6 +34,7 @@ def _bed(model, tag):
     return next(b for b in model.footing_beddings if b.tag == tag)
 
 
+@pytest.mark.slow
 def test_the_course_hangs_below_the_drained_section(soak_model):
     bed = _bed(soak_model, "FB-TEST-SOAK")
     pad_bottom = PAD_BOTTOM_FT * 0.3048
@@ -46,6 +47,7 @@ def test_the_course_hangs_below_the_drained_section(soak_model):
     assert plain.soakaway_z0_m is None and plain.stone_z0_m == plain.z0_m
 
 
+@pytest.mark.slow
 def test_the_tile_stays_in_the_drained_section(soak_model):
     """The pipe is where it physically is: on the drained section's floor, not the course's."""
     bed = _bed(soak_model, "FB-TEST-SOAK")
@@ -77,11 +79,13 @@ def test_a_course_that_is_not_one_is_an_error(bed, fragment):
         inlet_refs=("FD-X",), overflow_ref="daylight"))
 
 
+@pytest.mark.slow
 def test_the_error_reaches_the_resolver(catlin_plan):
     _, findings = resolve(soak_plan(catlin_plan, soak=soak_bed(soakaway_depth=inch(-1))))
     assert any(f.check_id == _CID and f.severity.value == "error" for f in findings)
 
 
+@pytest.mark.slow
 def test_the_course_is_billed_as_stone(soak_model):
     from typehaus.takeoff.sitework import footing_bedding_takeoff
 
@@ -95,6 +99,7 @@ def test_the_course_is_billed_as_stone(soak_model):
     assert row["geotextile_sqft"] == pytest.approx(area_sf + 16.0 * 3.0, abs=0.2)
 
 
+@pytest.mark.slow
 def test_the_two_beds_are_one_body_of_stone(soak_model):
     from typehaus.resolve.drainage_network import stone_bodies
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.model.assembly import FramingSpec
 from typehaus.quantities import M_PER_IN
@@ -123,9 +124,12 @@ def roof_snow_drift(model: ResolvedModel, roof: ResolvedRoof,
 
     if not drifted_design_snow_psf(preferences):
         return None
-    ctx = EngineeringContext(plan=model.plan, model=model, preferences=preferences)
-    records = {record.item_id: record for record in compute(ctx)}
-    return drift_reach(model, preferences, records, roof)
+    def records() -> tuple:  # holds ``preferences`` so its id stays its own
+        ctx = EngineeringContext(plan=model.plan, model=model, preferences=preferences)
+        return preferences, {record.item_id: record for record in compute(ctx)}
+
+    kept = memo(model, ("roof_beam_records", id(preferences)), records)[1]
+    return drift_reach(model, preferences, kept, roof)
 
 
 def drifted_design_snow_psf(preferences: object) -> float | None:

@@ -23,10 +23,9 @@ def catlin_payload(catlin_model_ro):
 
 
 @pytest.fixture(scope="module")
-def catlin_provenance_payload():
+def catlin_provenance_payload(catlin_model):
     result = load_plan(CATLIN_DIR)
-    model, _findings = resolve(result.plan)
-    return model_to_dict(model, provenance=result.provenance)
+    return model_to_dict(catlin_model, provenance=result.provenance)
 
 
 def _all_members(payload):
@@ -268,6 +267,7 @@ def test_ridge_member_carries_its_section(catlin_payload):
     assert beams[0]["shape"] == "rect"
 
 
+@pytest.mark.slow
 def test_opening_kind_serializes_all_interchange_categories(catlin_model):
     model = deepcopy(catlin_model)
     source = model.openings[0]

@@ -88,12 +88,15 @@ def test_custom_milled_shelves_skip_purchase_stock_and_enter_the_mill_schedule()
     assert rows[0]["material"] == "factory-oak-shelf"
 
 
-def test_wall_hosted_included_shelf_is_a_validation_error(catlin_plan) -> None:
+def test_wall_hosted_included_shelf_is_a_validation_error(
+        catlin_plan, catlin_model_ro,
+        catlin_resolve_findings) -> None:
     from typehaus.findings import Severity
     from typehaus.model.millwork import ShelfBank
     from typehaus.resolve import resolve
 
-    model, findings = resolve(catlin_plan)
+    model = catlin_model_ro
+    findings = catlin_resolve_findings
     assert not [f for f in findings if f.severity is Severity.ERROR]
     wall_tag = model.walls[0].tag
     for storey in catlin_plan.storeys:
@@ -133,15 +136,18 @@ def test_custom_milled_shelf_requires_rough_stock_metadata(catlin_plan) -> None:
     pytest.fail("Catlin needs a custom ShelfBank for this validation contract")
 
 
-def test_included_shelves_leave_the_host_placeable_billed(catlin_plan) -> None:
-    from typehaus.resolve import resolve
+def test_included_shelves_leave_the_host_placeable_billed(
+        catlin_plan, catlin_model_ro,
+        catlin_resolve_findings) -> None:
     from typehaus.takeoff.placeables import placeables_takeoff
 
-    model, findings = resolve(catlin_plan)
+    model = catlin_model_ro
+    findings = catlin_resolve_findings
     assert not [f for f in findings if f.severity.value == "error"]
     bank = next(bank for bank in model.shelf_banks if bank.host_kind == "placeable")
-    model.shelf_banks = [replace(item, procurement="included_in_host")
-                         if item.tag == bank.tag else item for item in model.shelf_banks]
+    model = replace(model, shelf_banks=[
+        replace(item, procurement="included_in_host") if item.tag == bank.tag else item
+        for item in model.shelf_banks])
     host = next(item for item in model.canvas_objects if item.tag == bank.host)
     assert any(row["type"] == host.type_ref and row["count"] > 0
                for row in placeables_takeoff(model))

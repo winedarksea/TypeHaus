@@ -59,12 +59,17 @@ def _leg_depth_m(model, face) -> float:
     return SHEET_24_GA_M + (spec.isolation_thickness.meters if spec else 0.0) + hem_depth(face)
 
 
-def base_leg_depth_m(model, wall, layer) -> float:
+def base_faces(model) -> list:
+    """Every face the base kit reaches; walls every skin, so a repeat caller keeps the list."""
+    return [face for face, _ in kit_faces(model, TrimCondition.BASE)]
+
+
+def base_leg_depth_m(model, wall, layer, faces: list | None = None) -> float:
     """Outer face of the base's back leg off ``layer``'s back plane, else 0 (no free base).
 
     Matched by uid and layer name: ``board_batten`` replaces the layer object.
     """
-    faces = [face for face, _ in kit_faces(model, TrimCondition.BASE)]
+    faces = base_faces(model) if faces is None else faces
     for face in faces:
         if (face.wall.uid == wall.uid and face.layer.name == layer.name
                 and not covered_below(face, faces)):
