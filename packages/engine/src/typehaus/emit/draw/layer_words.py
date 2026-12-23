@@ -103,7 +103,8 @@ def _sheet(model: ResolvedModel, ref: str, inches: float) -> str:
     if inches < 1.0 / 16.0 or words[:1].isdigit():
         return words   # a film, or a product whose name opens with its thickness
     sixteenths = round(inches * 16)
-    exact = abs(sixteenths / 16 - inches) < 0.004
+    # A thick course a hair off a sixteenth is no product's own gauge.
+    exact = abs(sixteenths / 16 - inches) < (0.004 if inches < 2.0 else 0.04)
     return f"{dim_text(inches) if exact else inches_fraction(inches)} {words}"
 
 

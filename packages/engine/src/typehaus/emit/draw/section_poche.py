@@ -23,7 +23,7 @@ from typehaus.emit.draw.section_beyond import closed_off, reach_of, seen_beyond
 from typehaus.emit.draw.section_breaks import along as off_the_crop
 from typehaus.emit.draw.section_ceilings import layered
 from typehaus.emit.draw.section_clip import clip_polygon
-from typehaus.emit.draw.section_ground import open_runs
+from typehaus.emit.draw.section_ground import open_runs, stone_foot
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel
@@ -62,6 +62,7 @@ _BIG_RUN_IN = 5.5        #: a duct or pipe under this is left to its own plans
 _ACROSS = 1.8            #: a run no wider than this times its depth is cut, not seen along
 _REACH_IN = 20.0         #: ground and site work drawn past the building
 _EARTH_UNDER_M = 8.0 * M_PER_IN
+_EARTH_UNDER_STONE_M = 2.0 * M_PER_IN
 _SAMPLE_M = 24.0 * M_PER_IN
 
 
@@ -141,6 +142,8 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
             framed.setdefault(node.uid or "", []).append(ring)
         if node.layer == "S-FRAM" and _seen_along(ring):
             along.add(node.points)
+        if solid is not None and solid.category == "french_drain":
+            kept.append(Hatch(boundary=node.points, pattern="SOLID", layer=_PATT, fill=_STONE))
         kept.append(_hairline(node))
     if not framed:
         return kept, None
@@ -148,8 +151,8 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     shell = [g for uid, g in by_uid.items() if uid in walls or uid in roofs]
     pours += _cast_layers(kept, dropped | along)
     concrete = union_all(pours)
-    under, bedded = _under_slab(model, plane, crop or _window(span))
     cut = Cut(union_all(list(by_uid.values())), by_uid)
+    under, bedded = _under_slab(model, plane, crop or _window(span), cut.solid)
     earth, ground = _ground(model, plane, cut, crop, pours, span, bedded)
     cut.ground, cut.earth = ground, earth
     edges = crop if beyond else None
@@ -346,21 +349,22 @@ def _fill(shape: BaseGeometry, colour: str) -> list[IRNode]:
     return out
 
 
-def _under_slab(model: ResolvedModel, plane: CutPlane, crop,
+def _under_slab(model: ResolvedModel, plane: CutPlane, crop, solid_cut: BaseGeometry,
                 ) -> tuple[list[IRNode], list[Polygon]]:
-    """Insulation and stone below the slabs, which the bare cut leaves to the details."""
+    """Insulation and stone below the slabs, which the bare cut leaves to the details, stopped
+    at the footings and beds they meet."""
     out: list[IRNode] = []
     bedded: list[Polygon] = []
     for solid in model.solids:
         if solid.category != SUB_SLAB or solid.z1_m - solid.z0_m < 1.0 * M_PER_IN:
             continue
         for u0, u1 in ring_intervals(tuple(map(tuple, solid.outline)), plane):
-            shape = _cropped(box(u0, solid.z0_m, u1, solid.z1_m), crop)
-            for part in _parts(shape):
-                ring = tuple((u / M_PER_IN, z / M_PER_IN) for u, z in part.exterior.coords[:-1])
-                family = library_hatch(model.plan.library, solid.material, None) or ""
-                stone = "stone" in (solid.material or "") or family == "gravel"
-                bedded += [Polygon(ring)] if stone else []
+            shape = _scaled(_cropped(box(u0, solid.z0_m, u1, solid.z1_m), crop))
+            family = library_hatch(model.plan.library, solid.material, None) or ""
+            stone = "stone" in (solid.material or "") or family == "gravel"
+            bedded += _parts(shape) if stone else []
+            for part in _parts(difference(shape, solid_cut)):
+                ring = tuple(part.exterior.coords[:-1])
                 out += [Hatch(boundary=ring, pattern="SOLID", layer=_PATT, fill=_STONE if stone
                               else _lighter(detail_fill(solid.material, None))),
                         Polyline(points=ring, layer="A-WALL", closed=True, lineweight=FAINT)]
@@ -396,6 +400,9 @@ def _ground(model: ResolvedModel, plane: CutPlane, cut: Cut, crop, pours: list[P
     grade = site_grade_elevation_m(model)
     low = [g for g in pours if g.bounds[1] * M_PER_IN < grade]
     floor = (min(g.bounds[1] for g in low) * M_PER_IN if low else grade) - _EARTH_UNDER_M
+    stone = stone_foot(model, plane, (lo, hi))
+    if stone is not None:
+        floor = min(floor, stone - _EARTH_UNDER_STONE_M)
     soil: list[BaseGeometry] = []
     runs: list[list[Pt]] = []
     open_ground = memo(model, ("open ground", plane, lo, hi), lambda: open_ground_along(

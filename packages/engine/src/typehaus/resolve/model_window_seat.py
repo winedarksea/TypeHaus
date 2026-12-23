@@ -31,7 +31,8 @@ class WindowSeat:
     inner_m: float
     #: The signed plane the unit's outer face stands on: the mount plane, or proud of it.
     outer_m: float | None = None
-    #: The product's ``WindowType.frame_depth`` back from ``outer_m``; None draws to the dam.
+    #: The product's ``WindowType.frame_depth`` back from its outer face (``outer_m``, else the
+    #: casing's proud face); None draws a schematic depth.
     frame_depth_m: float | None = None
     #: What terminates the reveal outside the unit: ``"metal_trim"`` (a profiled metal kit's
     #: jamb, sill and head), ``"casing"`` (an outie under any other skin: a picture-frame

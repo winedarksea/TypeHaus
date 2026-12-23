@@ -7,28 +7,38 @@ wall to the reader, and one cut shows as many different ones as a straight line 
 
 from __future__ import annotations
 
+import logging
+import textwrap
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from shapely.geometry import LineString
 
-from typehaus.emit.draw.scene import ArchDimension, NamedPoint
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.layer_words import _build_up
+from typehaus.emit.draw.print_report import report
+from typehaus.emit.draw.scene import ArchDimension, NamedPoint, SceneBuilder, Text
+from typehaus.emit.draw.section_ground import stone_foot
+from typehaus.emit.draw.typography import TAG_PT, feet_inches_8th
 from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 
 if TYPE_CHECKING:
+    from typehaus.emit.draw.section_place import ClearPaper
+    from typehaus.emit.draw.section_poche import Cut
     from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
 _TALL_M = 2.5 * M_PER_FT      #: a curb needs no section
 _REACH_M = 30.0 * M_PER_FT    #: walls further apart than this are not one drawing
 _PAST_M = 26.0 * M_PER_IN     #: ground shown past the outer walls
 _UNDER_M = 1.0 * M_PER_FT
+_UNDER_STONE_M = 0.4 * M_PER_FT
 _OVER_M = 4.5 * M_PER_FT      #: enough above them for a guard
 _END_M = 1.0 * M_PER_FT       #: a cut stays this far off a wall's end
 _BESIDE_IN = 9.0              #: a wall's height stands this far off its face
 _ON_M = 1.0 * M_PER_FT        #: how much of a wall may have another on it
+_GROUND = {"planting_soil": "Planting soil", "planting_fill": "Stone fill"}
+_LOG = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -99,7 +109,8 @@ def wall_cuts(model: ResolvedModel, drawn: Iterable[tuple[CutPlane, tuple | None
         if best is None or not (shown := {_kind(w) for w in best[2]} & left):
             break
         axis, station, across, _off = best
-        out.append(WallCut(axis, station, _crop(model, across), tuple(w.tag for w in across)))
+        crop = _crop(model, across, CutPlane(axis=axis, station_m=station))
+        out.append(WallCut(axis, station, crop, tuple(w.tag for w in across)))
         left -= shown
     return out
 
@@ -132,15 +143,60 @@ def _blocked(model: ResolvedModel, axis: str, station: float) -> int:
                and len(s.outline) >= 3 and ring_intervals(tuple(s.outline), plane))
 
 
-def _crop(model: ResolvedModel, walls) -> tuple[tuple[float, float], tuple[float, float]]:
+def _crop(model: ResolvedModel, walls, plane: CutPlane,
+          ) -> tuple[tuple[float, float], tuple[float, float]]:
     at = [_run(w)[1] for w in walls]  # type: ignore[index]
     feet = [s.z0_m for s in model.solids if s.category == "footing" and any(
         abs(s.z1_m - w.z0_m) < 0.05 and LineString(w.axis).distance(
             LineString(s.outline).centroid) < w.thickness_m + LineString(w.axis).length
         for w in walls)]
-    low = min([*feet, *(w.z0_m for w in walls)])
-    return ((min(at) - _PAST_M, low - _UNDER_M),
+    low = min([*feet, *(w.z0_m for w in walls)]) - _UNDER_M
+    stone = stone_foot(model, plane, (min(at), max(at)))
+    low = low if stone is None else min(low, stone - _UNDER_STONE_M)
+    return ((min(at) - _PAST_M, low),
             (max(at) + _PAST_M, max(w.z1_m for w in walls) + _OVER_M))
+
+
+def ground_names(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, cut: Cut) -> None:
+    """What the ground between the walls is made of, each kind once, lettered inside it."""
+    named: dict[str, list] = {}
+    for solid in model.solids:
+        ring = cut.by_uid.get(solid.uid)
+        words = _GROUND.get(solid.category) or (
+            _build_up(model, solid.assembly, "")
+            if solid.category == "slab_band" and solid.assembly else "")
+        if ring is not None and words:
+            named.setdefault(words, []).append(ring)
+    for words, rings in named.items():
+        spot = next((found for ring in sorted(rings, key=lambda r: -r.area)
+                     if (found := _inside(paper, words, ring)) is not None), None)
+        if spot is None:
+            at = max(rings, key=lambda r: r.area).centroid
+            report(_LOG, "lost", words, "no clear paper", "no clear paper to name %r", words,
+                   box=(at.x, at.y, at.x, at.y))
+            continue
+        for at, line in spot:
+            b.add(Text(anchor=at, content=line, height=TAG_PT * paper.per_pt, height_pt=TAG_PT,
+                       layer="A-ANNO-TEXT", align="center"))
+            paper.take(paper.text_box(at, line, TAG_PT))
+
+
+def _inside(paper: ClearPaper, words: str, ring) -> list[tuple[tuple[float, float], str]] | None:
+    """``(place, line)`` for ``words`` set in the middle of ``ring``, wrapped to its width."""
+    u0, z0, u1, z1 = ring.bounds
+    pitch = 1.3 * TAG_PT * paper.per_pt
+    for lines in range(1, 5):
+        wrapped = textwrap.wrap(words, max(8, -(-len(words) // lines) + 3 * (lines > 1)))
+        if len(wrapped) * pitch > z1 - z0:
+            return None
+        if max(paper.text_size(line, TAG_PT)[0] for line in wrapped) > 0.94 * (u1 - u0):
+            continue
+        for share in (0.5, 0.35, 0.65, 0.25, 0.75):
+            top = z0 + share * (z1 - z0) + (len(wrapped) - 1) * pitch / 2.0
+            out = [(((u0 + u1) / 2.0, top - k * pitch), line) for k, line in enumerate(wrapped)]
+            if all(paper.free(paper.text_box(at, line, TAG_PT), True) for at, line in out):
+                return out
+    return None
 
 
 def wall_heights(model: ResolvedModel, tags: Iterable[str]) -> list[ArchDimension]:

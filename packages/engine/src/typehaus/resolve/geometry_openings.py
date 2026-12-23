@@ -183,7 +183,7 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
         outer_edge = (seat.outer_m if mounted
                       else exterior[0] + sign * _WINDOW_TRIM_PROUD_DEPTH_M)
         inner_edge = -sign * (depth / 2.0)
-        if mounted and seat.frame_depth_m:
+        if seat is not None and seat.frame_depth_m:
             # The product's own depth off its outer face (the stool and returns meet it).
             inner_edge = outer_edge - sign * seat.frame_depth_m
         if seat is not None:

@@ -144,9 +144,11 @@ def resolve_window_seats(model: ResolvedModel, cfg: FlashingConfig = FLASHING) -
                         if t.tag == opening.type_ref), None) if frame is not None else None
         seat = window_seat(opening, frame, cfg, product, metal_trim=mount == "metal_trim") \
             if frame else None
-        if seat is not None and mount is not None:
+        if seat is not None:
             depth = getattr(product, "frame_depth", None)
-            seat = mount_seat(seat, frame, depth.meters if depth is not None else None, mount)
+            depth_m = depth.meters if depth is not None else None
+            seat = (mount_seat(seat, frame, depth_m, mount) if mount is not None
+                    else replace(seat, frame_depth_m=depth_m))
         seated.append(opening if frame is None else replace(opening, window_seat=seat))
     model.openings = seated
 

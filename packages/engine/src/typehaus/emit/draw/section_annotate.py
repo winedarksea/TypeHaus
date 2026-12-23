@@ -84,6 +84,10 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
         text = slope_words(model, roof)
         report(_LOG, "lost", text, "no clear paper", "no clear paper for %r", text)
     b.extend(_detail_callouts(model, paper, plane, scale, (u0 + u1) / 2.0, crop))
+    if met_only:
+        from typehaus.emit.draw.section_walls import ground_names
+
+        ground_names(b, paper, model, cut)
     _keys(b, paper, keys)
     cut_marks(b, paper, model, plane, cut, crop)
     b.extend(list(dimensions))
