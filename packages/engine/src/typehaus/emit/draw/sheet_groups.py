@@ -6,8 +6,9 @@ The sheet keeps the first number and the others are retired, so no other sheet i
 
 It is settled once, while the set is laid out and before a drawing is made, so the permit set,
 the full set and a drawing outside any print agree on the numbers. Tables are laid out for real;
-a drawing is measured off the model (:func:`_box`), or built where nothing measures it. The
-sheet may still take a smaller scale when it is drawn (``SheetSpec.steps_down``).
+a drawing is measured off the model (:func:`_box`), or built where nothing measures it or it is
+a near thing. The sheet may still take a smaller scale when it is drawn, down to the group's
+last (``SheetSpec.steps_down``).
 """
 
 from __future__ import annotations
@@ -78,6 +79,7 @@ _ELEVATION_AIR: Size = (4.2, 1.3)
 _BATH_AIR: Size = (2.2, 4.6)      #: dimensions beside it, its fixture table under it
 _BATH_LEAST_IN = 12.3             #: that table's width
 _BATH_WALLS_FT = 1.4
+_SPARE_IN = 1.5   #: more a drawing may take than it measures, before it is built to be sure
 _TABLES_IN: Size = (8.0, 5.0)     #: the least paper four elevation tables sit in
 
 
@@ -90,20 +92,22 @@ def share_sheets(sheets: list[SheetSpec], model: ResolvedModel,
              if (rows := _candidates(group, sheets, preferences, listed))]
     if not found:
         return sheets
-    trial = _laid(sheets, [row for _group, rows in found for row in rows])
+    trial = lay_out(sheets, [row for _group, rows in found for row in rows])
     settled: list[SheetLayout] = []
+    least: dict[str, str] = {}
     measure = _Measure(sheets, model, paper)
     with set_view_index(index_of(trial, trial)), set_paper(paper):
         for group, rows in found:
-            settled += _settled(measure, group, rows)
-    return _laid(sheets, settled)
+            here = _settled(measure, group, rows)
+            settled += here
+            if group.scales:
+                least |= dict.fromkeys((row.number for row in here), _label(group.scales[-1]))
+    return [replace(spec, steps_down=least.get(spec.number, ""))
+            for spec in lay_out(sheets, settled)]
 
 
-def _laid(sheets: list[SheetSpec], rows: Sequence[SheetLayout]) -> list[SheetSpec]:
-    """``sheets`` with ``rows`` laid over them, free to take a smaller scale when drawn."""
-    ours = {row.number for row in rows}
-    return [replace(spec, steps_down=True) if spec.number in ours else spec
-            for spec in lay_out(sheets, rows)]
+def _label(scale: float) -> str:
+    return next(name for size, name in ARCH_SCALES if size == scale)
 
 
 def _candidates(group: SheetGroup, sheets: Sequence[SheetSpec],
@@ -135,23 +139,24 @@ def _settled(measure: _Measure, group: SheetGroup, rows: list[SheetLayout]) -> l
     partial: list[SheetLayout] = []
     for scale in group.scales:
         if not group.sheets[0].views[0].endswith(".*"):
-            if all(measure.fits(row, scale) for row in rows):
+            if all(measure.fits(row, scale, group.scales[-1]) for row in rows):
                 return [measure.at(row, scale) for row in rows]
             continue
-        runs, left = _runs(measure, rows[0], scale)
+        runs, left = _runs(measure, rows[0], scale, group.scales[-1])
         if left < 2:
             return runs
         partial = partial or runs
     return partial
 
 
-def _runs(measure: _Measure, row: SheetLayout, scale: float) -> tuple[list[SheetLayout], int]:
+def _runs(measure: _Measure, row: SheetLayout, scale: float, least: float,
+          ) -> tuple[list[SheetLayout], int]:
     """A series cut into sheets of as many views as fit, and how many views share with none."""
     runs, left, views = [], 0, list(row.views)
     while views:
         many = 1
         while many < len(views) and measure.fits(replace(row, views=tuple(views[:many + 1])),
-                                                 scale):
+                                                 scale, least):
             many += 1
         here, views = tuple(views[:many]), views[many:]
         if many == 1:
@@ -178,25 +183,38 @@ class _Measure:
                 self._tables[view.id] = list(make(self._model)) if make else []
         return [block for view in views for block in self._tables[view.id]]
 
-    def fits(self, row: SheetLayout, scale: float | None) -> bool:
+    def fits(self, row: SheetLayout, scale: float | None, least: float | None = None) -> bool:
+        """Whether ``row`` fits at ``scale``, and would at ``least`` if its drawings turn out
+        larger than they measure."""
         views = [self._home[view_id][1] for view_id, _scale in row.views]
-        boxes = [_box(view, self._model, scale) for view in views] if scale else []
-        if None in boxes or not boxes:
-            row = self.at(row, scale) if scale else row
-            spec = next(s for s in lay_out(self._sheets, [row]) if s.number == row.number)
-            try:
-                return holds(spec, self.tables(views), self._model, self._paper)
-            except PrintLayoutError:   # a view drawn at one scale only
-                return False
+        if scale is None or least is None or None in (
+                _box(view, self._model, scale) for view in views):
+            return self._built(row, scale)
+        return self._packs(views, scale, 0.0) and (
+            self._packs(views, least, _SPARE_IN)
+            or memo(self._model, ("shared sheet fits", row.views, least, self._paper),
+                    lambda: self._built(row, least)))
+
+    def _built(self, row: SheetLayout, scale: float | None) -> bool:
+        views = [self._home[view_id][1] for view_id, _scale in row.views]
+        row = self.at(row, scale) if scale else row
+        spec = next(s for s in lay_out(self._sheets, [row]) if s.number == row.number)
+        try:
+            return holds(spec, self.tables(views), self._model, self._paper)
+        except PrintLayoutError:   # a view drawn at one scale only
+            return False
+
+    def _packs(self, views: Sequence[SheetView], scale: float, spare: float) -> bool:
+        boxes = [(size[0] + spare, size[1] + spare) for view in views
+                 if (size := _box(view, self._model, scale)) is not None]
         area = content_box(self._paper)
         if any(hasattr(view.scene, "sheet_blocks") for view in views):
             return leaves_room(boxes, area, self._paper, _TABLES_IN)
         return pack(boxes, area, keep_out(self._paper)) is not None
 
     def at(self, row: SheetLayout, scale: float) -> SheetLayout:
-        label = next(name for size, name in ARCH_SCALES if size == scale)
         return replace(row, views=tuple(
-            (view_id, label if self._home[view_id][1].scene is not None else None)
+            (view_id, _label(scale) if self._home[view_id][1].scene is not None else None)
             for view_id, _scale in row.views))
 
     def part(self, row: SheetLayout, views: tuple[tuple[str, str | None], ...]) -> SheetLayout:

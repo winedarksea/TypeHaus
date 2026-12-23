@@ -80,10 +80,11 @@ def holds(spec: SheetSpec, tables: Sequence[ScheduleBlock], model: ResolvedModel
 
 
 def stepped(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> SheetSpec:
-    """A sheet the engine grouped, at the first scale from its own down that holds its tables."""
+    """A sheet the engine grouped, at the first scale from its own down to its least that holds
+    its tables; as it is where none does."""
     here, tables = spec, _tables(spec.views, model)
     while not holds(here, tables, model, paper):
-        views = smaller(here.views)
+        views = smaller(here.views, spec.steps_down)
         if views is None:
             return spec
         here = replace(here, views=views)
@@ -170,7 +171,7 @@ def _drawn(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) ->
         more = continuation_number(spec.number, 1) if pages else ""
         first = replace(spec, scene=None, north_arrow=False,
                         page=partial(write_view_sheet, views=spec.views, continues=more,
-                                     steps_down=spec.steps_down and not plans))
+                                     steps_down="" if plans else spec.steps_down))
     return [first, *(replace(spec, number=continuation_number(spec.number, page), scene=None,
                              north_arrow=False, title=f"{spec.title} schedules",
                              page=partial(write_companion, plans=plans, alone=alone, page=page))

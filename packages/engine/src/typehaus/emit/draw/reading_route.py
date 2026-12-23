@@ -29,35 +29,61 @@ class Stop:
 
 
 def reading_route(model: ResolvedModel, index: ViewIndex) -> tuple[Stop, ...]:
-    """The first :data:`MAX_STOPS` sheets of the route this set prints, each sheet once."""
-    stops: dict[str, Stop] = {}
-    for view_id in _views(model, index):
+    """The route in this set, each sheet once; past :data:`MAX_STOPS` the sheets that matter
+    least to a first reading give way."""
+    stops: dict[str, tuple[int, Stop]] = {}
+    for view_id, gives in _views(model, index):
         ref = index.ref(view_id)
-        if ref is not None and ref.sheet not in stops:
-            title = index.titles.get(ref.sheet, "")
-            # A sheet of several plans or details opens on the one meant; a pair of elevations
-            # opens whole.
-            bubble = "" if ref.alone or view_id in _FACES else ref.bubble
-            stops[ref.sheet] = Stop(ref.sheet, title, bubble)
-    return tuple(stops.values())[:MAX_STOPS]
+        if ref is None:
+            continue
+        # A sheet of several plans or details opens on the one meant; a pair of elevations
+        # opens whole.
+        bubble = "" if ref.alone or view_id in _FACES else ref.bubble
+        first = Stop(ref.sheet, index.titles.get(ref.sheet, ""), bubble)
+        kept, stop = stops.get(ref.sheet, (gives, first))
+        stops[ref.sheet] = (min(kept, gives), stop)
+    order = list(stops)
+    going = sorted(order, key=lambda sheet: (-stops[sheet][0], -order.index(sheet)))
+    dropped = set(going[:max(0, len(order) - MAX_STOPS)])
+    return tuple(stop for sheet, (_gives, stop) in stops.items() if sheet not in dropped)
 
 
-def _views(model: ResolvedModel, index: ViewIndex) -> Iterator[str]:
-    """Every view the route would show, first to last; the end is what a big house loses."""
+#: What gives way, last to first. A plan checker and a framer each need the ``_KEEP`` sheets.
+_KEEP, _FLOOR_FRAMING, _STOREY, _FACE, _ROOF, _ENERGY, _MINOR_PLAN = range(7)
+
+
+def _views(model: ResolvedModel, index: ViewIndex) -> Iterator[tuple[str, int]]:
+    """Every view the route would show, first to last, and how soon its sheet gives way."""
     def printed(prefix: str) -> list[str]:
         return [view_id for view_id in index.refs if view_id.startswith(prefix)]
 
     ground = _ground(model, index)
-    plans = printed("plan.")
-    yield from _known(index, ("site.plan",))
-    yield from sorted(plans, key=lambda view_id: view_id != f"plan.{ground}")
-    yield from _known(index, ("roof.plan", *_FACES))
-    yield from printed("section.")[:1]
-    yield from printed("foundation.plan")[:1]
-    yield from _nearest(printed("framing."), ground)
-    yield from _biggest_roof(model, printed("roof_framing."))
-    yield from _nearest(printed("bracing."), ground)
-    yield from _known(index, ("schedule.doors", "schedule.windows", "general.energy"))
+    yield "site.plan", _KEEP
+    yield f"plan.{ground}", _KEEP
+    yield from _other_plans(model, index, ground)
+    yield "roof.plan", _ROOF
+    faces = _known(index, _FACES)
+    yield from ((view_id, _FACE if n else _KEEP) for n, view_id in enumerate(faces))
+    yield from ((view_id, _KEEP) for view_id in (
+        *printed("section.")[:1], *printed("foundation.plan")[:1]))
+    yield from ((view_id, _FLOOR_FRAMING) for view_id in _nearest(printed("framing."), ground))
+    yield from ((view_id, _KEEP) for view_id in (
+        *_biggest_roof(model, printed("roof_framing.")), *_nearest(printed("bracing."), ground),
+        "schedule.doors", "schedule.windows"))
+    yield "general.energy", _ENERGY
+
+
+def _other_plans(model: ResolvedModel, index: ViewIndex, ground: str,
+                 ) -> Iterator[tuple[str, int]]:
+    """One plan a storey. An unheated storey, and the smallest past three, give way first; a
+    part of a storey on a sheet of its own (a garage) is not on the route."""
+    heated = {s.tag: sum(r.area_m2 for r in model.rooms if r.storey == s.tag and r.conditioned)
+              for s in model.plan.storeys if s.tag != ground and f"plan.{s.tag}" in index.refs}
+    main = sorted((tag for tag in heated if heated[tag] > 0.0), key=lambda tag: -heated[tag])[:2]
+    for view_id in index.refs:
+        head, _, tag = view_id.partition(".")
+        if head == "plan" and tag in heated:
+            yield view_id, _STOREY if tag in main else _MINOR_PLAN
 
 
 def _known(index: ViewIndex, view_ids: Iterable[str]) -> list[str]:
@@ -78,6 +104,6 @@ def _nearest(views: list[str], storey: str) -> list[str]:
 
 
 def _biggest_roof(model: ResolvedModel, views: list[str]) -> list[str]:
-    area = {roof.tag: roof.deck_area_m2 or 0.0 for roof in model.roofs}
+    area = {roof.tag: roof.deck_area_m2 or roof.surface_area_m2 for roof in model.roofs}
     return sorted(views, key=lambda view_id: -max(
         (area.get(tag, 0.0) for tag in view_id.partition(".")[2].split("+")), default=0.0))[:1]

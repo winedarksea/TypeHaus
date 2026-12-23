@@ -9,9 +9,11 @@ numbers the continuation sheets (``S-602.1``, …) before any page is written.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.schedule_block import DrawnBlock, NoteBlock, ScheduleBlock
 from typehaus.emit.draw.schedules.tables import (
     Laid,
@@ -21,15 +23,19 @@ from typehaus.emit.draw.schedules.tables import (
     lay,
     least_width,
     preferred_width,
+    reach,
 )
 from typehaus.emit.draw.sheet_geometry import (
     BAR_LANE_IN,
+    PAD_IN,
     Rect,
     content_box,
     keep_out,
     table_box,
 )
 from typehaus.emit.draw.sheet_style import BODY, BODY_FLOOR, INK, OBJECT_PEN, text_kw
+
+_LOG = logging.getLogger(__name__)
 
 COLUMN_GAP_IN = 0.35
 BLOCK_GAP_IN = 0.30
@@ -297,8 +303,18 @@ def draw_pieces(fig, pieces: Sequence[Piece]) -> None:
     from matplotlib.patches import Rectangle
 
     w, h = fig.get_size_inches()
+    _x0, foot, edge, _y1 = content_box((w, h))
     for piece in pieces:
         air = _air(piece.block)
+        if air and piece.stop < len(piece.laid.rows):
+            report(_LOG, "note", " ".join(piece.laid.title), "too long for one page: cut in parts",
+                   "%s is too long for one page", " ".join(piece.laid.title))
+        right = piece.x + air + reach(piece.laid, piece.start, piece.stop)
+        if right > edge + PAD_IN or piece.bottom < foot - PAD_IN:
+            title = " ".join(piece.laid.title) or "a table"
+            report(_LOG, "overlap", title, "runs past its part of the sheet",
+                   "%s runs past its part of the sheet", title,
+                   crop=(piece.x, piece.bottom, right, piece.top))
         draw_rows(fig, piece.laid, piece.start, piece.stop, piece.x + air, piece.top - air)
         if air:
             fig.add_artist(Rectangle(

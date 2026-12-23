@@ -476,7 +476,7 @@ def test_structural_sheets_round_trip_to_dxf(catlin_model, tmp_path: Path):
         assert "A-ANNO-TABL" in {layer.dxf.name for layer in document.layers}
 
 
-def test_hardware_schedule_is_its_own_sheet(catlin_sheet_index):
+def test_the_hardware_schedule_is_in_the_index(catlin_sheet_index):
     """S-602 must appear in the index, or the derived hardware counts reach no reader.
 
     ``hardware_takeoff`` produced screw, anchor and connector quantities that the lumber
@@ -485,7 +485,7 @@ def test_hardware_schedule_is_its_own_sheet(catlin_sheet_index):
     """
     sheets = {spec.number: spec for spec in catlin_sheet_index()}
     assert "S-602" in sheets
-    assert sheets["S-602"].title == "Connection hardware schedule"
+    assert "schedule.hardware" in [view.id for view in sheets["S-602"].views]
     # A schedule page composes tables directly rather than building a Scene.
     assert sheets["S-602"].page is not None and sheets["S-602"].scene is None
 

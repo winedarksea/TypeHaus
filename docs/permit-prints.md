@@ -21,7 +21,7 @@
 2. **Sheets.** Views read together share a sheet when they fit one at a readable scale: opposite
    elevations, the baths, doors with windows, energy with the ventilation certificate, stairs with
    guards, hardware with the engineering register (`GROUPS` in `emit/draw/sheet_groups.py`). A
-   group that does not fit stays apart. The shared sheet keeps its first number and no other
+   group that does not fit at its smallest scale stays apart. The shared sheet keeps its first number and no other
    sheet is renumbered. A view the house lists in `[[print.sheets]]` is left where the house puts
    it. Never write a sheet number into a note or a drawing: cite the view
    (`view_index(model).cite("schedule.doors")`). The set is bound G, C, A, S, P, M, E.
@@ -33,7 +33,9 @@
 
 The cover's START HERE list, and the "First look" bookmarks, are one route of up to 12 sheets
 (`emit/draw/reading_route.py`): site, main floor, the other floors, roof, elevations, section,
-foundation, framing.
+foundation, framing, door and window schedules, energy. In a bigger house the attic plan, the
+energy sheet, the roof plan and the later elevations give way first; the roof framing, a braced
+wall plan and the opening schedules always stay.
 
 ## What a house sets (`preferences.toml`)
 
@@ -50,7 +52,9 @@ views = ["elevation.north", {id = "elevation.south", scale = "1/4"}]
 ```
 
 To keep a view on a sheet of its own, list it alone. The energy certificate is posted at the
-electrical panel: it prints as a boxed block to cut out. This row takes it, with the ventilation
+electrical panel: it prints as a boxed block to cut out, with everything Minn. R. 1322.0401
+(R401.3) lists (`emit/draw/schedules/certificate.py`). A fact the model does not carry is a blank
+on it and an open item beside it. This row takes it, with the ventilation
 tables, off the energy sheet (add `--split` for a file of just that sheet).
 
 ```toml

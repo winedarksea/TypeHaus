@@ -71,9 +71,9 @@ class SheetSpec:
     # title — ``{"storey": "main"}`` on the plan sheets.
     keywords: Mapping[str, str] = field(default_factory=dict)
     views: tuple[SheetView, ...] = ()
-    #: The engine's own grouping (``sheet_groups``): its drawings may take a smaller scale than
-    #: their views say where they turn out not to fit.
-    steps_down: bool = False
+    #: The engine's own grouping (``sheet_groups``): the smallest scale its drawings may take
+    #: where they turn out not to fit at the one their views say; ``""`` for that one only.
+    steps_down: str = ""
     #: How many pages ``page`` runs to where no ``blocks`` say; asked once its number is settled.
     pages: Callable[[], int] | None = None
 

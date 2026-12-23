@@ -79,11 +79,12 @@ class PlacedView:
 def write_view_sheet(pdf, model, number: str, title: str, *,
                      views: Sequence[SheetView], continues: str = "",
                      blocks: Sequence[ScheduleBlock] = (),
-                     tables: Sequence[ScheduleBlock] = (), steps_down: bool = False) -> None:
+                     tables: Sequence[ScheduleBlock] = (), steps_down: str = "") -> None:
     """Compose ``views`` onto one sheet (a ``SheetSpec.page``) with their schedules, the
     ``blocks`` that fit; ``continues`` is the sheet they are on instead. ``tables`` are ones the
     house put on the sheet: as much as fits prints here, the rest on ``continues``.
-    ``steps_down``: the engine grouped them, so they take a smaller scale rather than not fit."""
+    ``steps_down``: the engine grouped them, so they take a smaller scale rather than not fit,
+    down to this one; smaller still only where the drawings alone do not fit, and reported."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -91,7 +92,8 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
 
     size = current_paper()
     placed = _placed(views, model, size, number)
-    while steps_down and not _all_in(placed, model, size) and (fewer := smaller(views)):
+    while steps_down and not _all_in(placed, model, size) and (
+            fewer := smaller(views, steps_down)):
         views, placed = fewer, _placed(fewer, model, size, number)
     scenes, keyed = one_numbering([item.scene for item in placed])
     placed = [replace(item, scene=scene) for item, scene in zip(placed, scenes, strict=True)]
@@ -113,6 +115,13 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
             area = _area(size, True, bool(continues))
         rects = pack([item.cell for item in placed], area, keep_out(size))
     deepest = _deepest(placed)
+    last = ARCH_SCALES[-1][1]
+    if rects is None and steps_down and steps_down != last and (fewer := smaller(views, last)):
+        report(_LOG, "note", title, f"drawn smaller than {steps_down}",
+               "%s %s: drawn smaller than %s, the least it reads well at", number, title,
+               steps_down)
+        return write_view_sheet(pdf, model, number, title, views=fewer, continues=continues,
+                                blocks=blocks, tables=tables, steps_down=last)
     if rects is None:
         raise PrintLayoutError(_too_big(number, placed, area, size))
     fig = plt.figure(figsize=size)
@@ -194,10 +203,10 @@ def views_fit(views: Sequence[SheetView], model, number: str, size: Size) -> boo
     return _all_in(_placed(views, model, size, number), model, size)
 
 
-def smaller(views: Sequence[SheetView]) -> tuple[SheetView, ...] | None:
-    """``views`` with each one held to a scale a step down; ``None`` at the end of the ladder."""
+def smaller(views: Sequence[SheetView], least: str) -> tuple[SheetView, ...] | None:
+    """``views`` with each one held to a scale a step down; ``None`` where one is at ``least``."""
     labels = [label for _scale, label in ARCH_SCALES]
-    if any(view.scale == labels[-1] for view in views):
+    if any(view.scale in labels[labels.index(least):] for view in views):
         return None
     return tuple(replace(view, scale=labels[labels.index(view.scale) + 1])
                  if view.scale in labels else view for view in views)
