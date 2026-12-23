@@ -53,7 +53,7 @@ class OpeningTarget:
     z1: float
     #: The R.O. and everything of the opening drawn around it (casing, cap, pan).
     bounds: tuple[float, float, float, float]
-    sill_m: float  # the schedules' "RO sill": above that floor
+    sill_m: float  # the schedules' sill: above that floor
     head_m: float
     datum_m: float  # that floor's elevation
     #: ``SILL 3'-0"`` where the mark stands at more than one height on its floor.

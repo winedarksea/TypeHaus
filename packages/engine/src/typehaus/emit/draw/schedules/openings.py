@@ -33,7 +33,7 @@ HAND_LEGEND = (
     ("LH / RH", "hinges on your left / right; the door swings away from you"),
     ("LHR / RHR", "hinges on your left / right; the door swings toward you"),
     ("PAIR / PAIR R", "a pair swinging away from / toward you"),
-    ("RO sill", "bottom of the rough opening, above the subfloor or slab"),
+    ("Sill, head", "bottom and top of the rough opening, above the subfloor or slab"),
     ("KD frame", "a knock-down steel frame set after the wall is finished"),
     ("Net clear", "the open width and height with the door or window open"),
     ("Hinge", "the side a window hinges on, seen from outside, and its compass side"),

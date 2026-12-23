@@ -87,17 +87,20 @@ def sill_anchor_notes(model, storeys: Iterable[str],
                       name: Callable[[list[str]], str] = ", ".join) -> list[str]:
     """S-103's sill-anchor sentences for one level: the bolt offset the check grades.
 
-    Each distinct one once; where a level has more than one, each says which walls it covers,
-    in ``name``'s words for them.
+    Each distinct one once; where a level has more than one, or sills set another way, each
+    says which walls it covers, in ``name``'s words for them.
     """
     straps = {(strap.core_tag, strap.framed_tag) for strap in model.embedded_straps}
     storeys = set(storeys)
     sills: dict[str, set[str]] = {}
     bolts: dict[str, set[str]] = {}
     notched: set[str] = set()
+    others = False   # a sill on this level that takes no bolt
     for ret in model.construction_returns:
-        if (ret.kind != "bearing_plate" or ret.storey not in storeys
-                or sill_anchor_role(ret) != ROLE_SILL_ANCHOR_BOLT):
+        if ret.kind != "bearing_plate" or ret.storey not in storeys:
+            continue
+        if sill_anchor_role(ret) != ROLE_SILL_ANCHOR_BOLT:
+            others = True
             continue
         sb = sill_bearing(model, ret)
         if sb is None or sb.band is None:
@@ -114,7 +117,8 @@ def sill_anchor_notes(model, storeys: Iterable[str],
         # Only a sill wider than its studs stands in a strap leaf's way.
         if sb.sill_in > sb.stud_in + _EPS and (ret.element_tags[0], wall) in straps:
             notched.add(wall)
-    lines = [*_covering("Sill plate", sills, name), *_covering("Sill anchors", bolts, name)]
+    lines = [*_covering("Sill plate", sills, name, others),
+             *_covering("Sill anchors", bolts, name, others)]
     if notched:
         lines.append(f"Sill plate at {name(sorted(notched))}: notch its inside edge 4\" wide at "
                      "each cast-in hold-down strap.")
@@ -122,7 +126,7 @@ def sill_anchor_notes(model, storeys: Iterable[str],
 
 
 def _covering(head: str, found: dict[str, set[str]],
-              name: Callable[[list[str]], str]) -> list[str]:
-    return [f"{head} on concrete: {text}" if len(found) == 1
+              name: Callable[[list[str]], str], others: bool) -> list[str]:
+    return [f"{head} on concrete: {text}" if len(found) == 1 and not others
             else f"{head} at {name(sorted(walls))}: {text}"
             for text, walls in found.items()]
