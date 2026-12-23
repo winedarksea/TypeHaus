@@ -1,0 +1,40 @@
+"""Where the set cuts a house, and that a section the house draws renumbers none of the rest."""
+
+from __future__ import annotations
+
+import pytest
+
+from typehaus.emit.draw.section_cuts import _building_cuts, building_cuts
+from typehaus.model.enums import SliceKind
+from typehaus.model.views import Slice
+from typehaus.quantities import ft, pt
+
+
+def test_a_ridge_the_centre_cut_crosses_needs_no_cross_cut(catlin_model_ro):
+    derived = [cut for cut in building_cuts(catlin_model_ro) if not cut.authored]
+    assert [cut.id.rsplit(".", 1)[0] for cut in derived] == ["section", "section.stair"]
+    assert len(derived[1].stairs) == 2   # one cut for the stairs that stand one over the other
+
+
+@pytest.fixture(scope="module")
+def starter_model(starter_dir):
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    return resolve(load_plan(starter_dir).plan)[0]
+
+
+def test_the_cross_cut_shows_a_truss_and_an_authored_one_replaces_it(starter_model, monkeypatch):
+    model = starter_model
+    center, cross, stair = building_cuts(model)
+    assert (center.id, cross.id) == ("section.center", "section.cross")
+    trusses = [m.p0[0] for roof in model.roofs for m in roof.members
+               if m.category == "roof_truss" and not m.truss.gable]
+    assert min(abs(x - cross.plane.station_m) for x in trusses) < 0.01
+
+    mine = Slice(uid="TESTSEC001", tag="SL-MINE", kind=SliceKind.SECTION,
+                 cut_origin=pt(ft(28), ft(0)), cut_direction="y")
+    drawn = type(model.plan).elements_of_kind
+    monkeypatch.setattr(type(model.plan), "elements_of_kind", lambda plan, kind: [
+        *drawn(plan, kind), *([mine] if kind == "Slice" else [])])
+    assert [cut.id for cut in _building_cuts(model)] == [center.id, stair.id, "section.SL-MINE"]

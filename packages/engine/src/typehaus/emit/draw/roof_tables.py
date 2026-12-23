@@ -74,7 +74,8 @@ def _over(over: dict[str, float], sides: tuple[str, str]) -> str:
     if not over:
         return "-"
     found = [over[s] / M_PER_IN for s in sides]
-    texts = [feet_inches_8th(v).removeprefix("0'-") if v >= _LEAST_IN else "None" for v in found]
+    texts = [feet_inches_8th(v, 16).removeprefix("0'-") if v >= _LEAST_IN else "None"
+             for v in found]
     if texts[0] == texts[1]:
         return texts[0]
     said = ", ".join(f"{side} {text.lower()}" for side, text in zip(sides, texts, strict=True))

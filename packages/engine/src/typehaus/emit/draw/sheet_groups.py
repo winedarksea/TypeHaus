@@ -66,6 +66,8 @@ GROUPS: tuple[SheetGroup, ...] = (
     SheetGroup((Shared("North and south elevations", ("elevation.north", "elevation.south")),
                 Shared("East and west elevations", ("elevation.east", "elevation.west"))),
                scales=(0.5, 0.375, 0.25)),
+    SheetGroup((Shared("Building sections", ("section.cross", "section.center")),),
+               scales=(0.5, 0.375, 0.25)),
     SheetGroup((Shared("Enlarged bath plans", ("enlarged.bath.*",)),), scales=(1.0, 0.75, 0.5)),
     SheetGroup((Shared("Door and window schedules", ("schedule.doors", "schedule.windows")),)),
     SheetGroup((Shared("Stairs, guards and handrails", ("detail.guards", "schedule.stairs")),),
@@ -73,6 +75,9 @@ GROUPS: tuple[SheetGroup, ...] = (
     SheetGroup((Shared("Connection hardware and engineering register",
                        ("schedule.hardware", "schedule.engineering")),)),
 )
+
+#: The scales a stair's own section may take beside the stair schedule, where its paper is free.
+_STAIR_SCALES = (0.5, 0.375)
 
 #: What a measured drawing's labels, dimensions and caption take round it, paper inches.
 _ELEVATION_AIR: Size = (4.2, 1.3)
@@ -90,7 +95,7 @@ def share_sheets(sheets: list[SheetSpec], model: ResolvedModel,
     where the house put them."""
     found = [(group, rows) for group in GROUPS
              if (rows := _candidates(group, sheets, preferences, listed))]
-    if not found:
+    if not found and not _stair_cuts(sheets, listed):
         return sheets
     trial = lay_out(sheets, [row for _group, rows in found for row in rows])
     settled: list[SheetLayout] = []
@@ -102,6 +107,9 @@ def share_sheets(sheets: list[SheetSpec], model: ResolvedModel,
             settled += here
             if group.scales:
                 least |= dict.fromkeys((row.number for row in here), _label(group.scales[-1]))
+        if (row := _stairs_together(measure, lay_out(sheets, settled), listed)) is not None:
+            settled = [*(other for other in settled if other.number != row.number), row]
+            least.pop(row.number, None)
     return [replace(spec, steps_down=least.get(spec.number, ""))
             for spec in lay_out(sheets, settled)]
 
@@ -168,6 +176,30 @@ def _runs(measure: _Measure, row: SheetLayout, scale: float, least: float,
     return runs, left
 
 
+def _stair_cuts(sheets: Sequence[SheetSpec], listed: frozenset[str]) -> list[SheetSpec]:
+    return [spec for spec in sheets if len(spec.views) == 1 and spec.views[0].id not in listed
+            and spec.views[0].id.startswith("section.stair.")]
+
+
+def _stairs_together(measure: _Measure, sheets: Sequence[SheetSpec],
+                     listed: frozenset[str]) -> SheetLayout | None:
+    """The stair schedule's sheet with the sections down the stairs on it as well, if its paper
+    holds them; that sheet keeps its number and its other drawings theirs."""
+    cuts = _stair_cuts(sheets, listed)
+    home = next((spec for spec in sheets if any(v.id == "schedule.stairs" for v in spec.views)),
+                None)
+    if not cuts or home is None or any(view.id in listed for view in home.views):
+        return None
+    drawn = [(view.id, view.scale) for view in home.views if view.scene is not None]
+    tables = [(view.id, None) for view in home.views if view.scene is None]
+    for scale in _STAIR_SCALES:
+        row = SheetLayout(home.number, "Stairs, guards and handrails", (
+            *drawn, *((spec.views[0].id, _label(scale)) for spec in cuts), *tables))
+        if measure.built(row):
+            return row
+    return None
+
+
 class _Measure:
     """What the views take on ``paper``."""
 
@@ -196,8 +228,11 @@ class _Measure:
                     lambda: self._built(row, least)))
 
     def _built(self, row: SheetLayout, scale: float | None) -> bool:
+        return self.built(self.at(row, scale) if scale else row)
+
+    def built(self, row: SheetLayout) -> bool:
+        """Whether ``row`` fits as it stands, drawn to be sure."""
         views = [self._home[view_id][1] for view_id, _scale in row.views]
-        row = self.at(row, scale) if scale else row
         spec = next(s for s in lay_out(self._sheets, [row]) if s.number == row.number)
         try:
             return holds(spec, self.tables(views), self._model, self._paper)

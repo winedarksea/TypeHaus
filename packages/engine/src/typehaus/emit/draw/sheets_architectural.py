@@ -53,13 +53,13 @@ from typehaus.emit.draw.schedules.room_schedule import room_finish_tables
 from typehaus.emit.draw.section import (
     build_annotated_section,
     build_center_section,
-    center_section_view,
 )
+from typehaus.emit.draw.section_cuts import CENTER, CROSS, building_cuts
 from typehaus.emit.draw.section_sheet import SectionSheet
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_sets import BOTH_SETS, FULL_ONLY
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView, drawing_sheet, table_sheet
-from typehaus.emit.draw.view_index import DEFAULT_SHEETS
+from typehaus.emit.draw.view_index import DEFAULT_SHEETS, SERIES_SHEETS
 from typehaus.emit.draw.view_titles import detail_titles, part_view, slice_title, storey_view
 from typehaus.resolve.model import ResolvedModel
 
@@ -111,24 +111,29 @@ def _floor_sheets(level: ResolvedModel, storey: str, number: str,
 def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
     """A-20x named and ordered by TRUE compass (decision #153): A-201 is always the north face,
     whichever project axis it is. One scale for all four (C7-E5). Then the centre cut and the
-    authored sections on A-301."""
+    authored sections on A-301, and the cuts the engine adds on numbers of their own."""
     elevations = ElevationSet()
     sheets = [drawing_sheet(DEFAULT_SHEETS[f"elevation.{name}"], elevation_title(model, key),
                             f"elevation.{name}", ElevationSheet(elevations, key),
                             scene_titles=scene_titles(model, key))
               for name, key in keys_by_display(model).items()]
-    base = DEFAULT_SHEETS["section.center"]
-    sheets.append(drawing_sheet(base, "Building section", "section.center",
-                                SectionSheet(build_center_section),
-                                scene_titles=(center_section_view(model).tag,)))
-    sections = [item for item in model.plan.elements_of_kind("Slice")
-                if item.kind.value == "section"]
-    for index, view in enumerate(sections, start=1):
-        # Annotated: an authored section is a SHEET and carries its datums, its ground line
-        # and the names of the volumes the cut passes through.
-        sheets.append(drawing_sheet(f"{base}.{index}", slice_title(view), f"section.{view.tag}",
-                                    SectionSheet(build_annotated_section, view=view),
-                                    scene_titles=(view.tag,)))
+    authored = added = 0
+    for cut in building_cuts(model):
+        if cut.id == CENTER:
+            number, scene = DEFAULT_SHEETS[CENTER], SectionSheet(build_center_section)
+        elif cut.authored:
+            authored += 1
+            number = f"{DEFAULT_SHEETS[CENTER]}.{authored}"
+            scene = SectionSheet(build_annotated_section, view=cut.view)
+        elif cut.id == CROSS:
+            number = DEFAULT_SHEETS[CROSS]
+            scene = SectionSheet(build_annotated_section, view=cut.view, stacks=True)
+        else:
+            number = continuation_number(SERIES_SHEETS["section.stair"], added)
+            scene = SectionSheet(build_annotated_section, view=cut.view, keyed=False)
+            added += 1
+        sheets.append(drawing_sheet(number, cut.title, cut.id, scene,
+                                    scene_titles=(cut.view.tag,)))
     return sheets
 
 
