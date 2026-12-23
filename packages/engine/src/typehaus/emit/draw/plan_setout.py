@@ -34,6 +34,8 @@ _FRONT_M = 48 * M_PER_IN
 _BACK_SLACK_M = 3.0 * M_PER_IN
 _CLEAR_STEP_IN = 0.5
 NOMINAL = "*"                #: marks a drain to confirm on the fixture bought
+_DRAIN_STRINGS = ("back", "side", "x", "y")
+_FINISH_IN = 6.0             #: the most finish a wall wears over its studs
 _WING_M = 2.5 * M_PER_IN      #: a wall thinner than this in a room is its finish, not a wing
 
 
@@ -178,6 +180,34 @@ def setout_nodes(model: ResolvedModel, rooms: tuple[str, ...]) -> list[ArchDimen
         out += [d for d in clear if d.text not in room_clears]
         room_clears.update(d.text for d in clear)
     return out
+
+
+def stud_setouts(model: ResolvedModel, rooms) -> dict[str, str]:
+    """``N 18 5/8", E 18 1/2"``: each drain's strings carried on to the framing or concrete
+    behind the finish, which is all there is on the day the pipe goes in."""
+    storeys = {room.storey for room in model.rooms if room.tag in rooms}
+    cores = [Polygon([to_in(p) for p in layer.polygon]).buffer(0)
+             for wall in model.walls if wall.storey in storeys for layer in wall.layers
+             if layer.function == "structure" and not layer.is_cavity and len(layer.polygon) >= 3]
+    found: dict[str, dict[str, str]] = {}
+    for node in setout_nodes(model, tuple(rooms)):
+        tag, _dash, what = node.ends[0].name.removesuffix("-0").rpartition("-")
+        if what not in _DRAIN_STRINGS:
+            continue
+        (x0, y0), (x1, y1) = node.p0, node.p1
+        length = math.dist(node.p0, node.p1)
+        dx, dy = (x1 - x0) / length, (y1 - y0) / length
+        beyond = LineString([(x1 - 0.1 * dx, y1 - 0.1 * dy),
+                             (x1 + _FINISH_IN * dx, y1 + _FINISH_IN * dy)])
+        hits = [Point(node.p0).distance(cut) for core in cores
+                if not (cut := beyond.intersection(core)).is_empty]
+        if hits:
+            way = ("E" if dx > 0 else "W") if abs(dx) > abs(dy) else ("N" if dy > 0 else "S")
+            found.setdefault(tag, {})[way] = (
+                f"{way} {inches_text(round(min(hits) * 8) / 8)}"
+                + (NOMINAL if (node.text or "").endswith(NOMINAL) else ""))
+    return {tag: ", ".join(ways[way] for way in "NESW" if way in ways)
+            for tag, ways in found.items()}
 
 
 def _finished(model: ResolvedModel, tag: str, face: Polygon):

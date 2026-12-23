@@ -122,15 +122,14 @@ def _scaled(build: Build, paper: tuple[float, float], scales: Sequence[tuple[flo
 def _paged(sheets: Sequence[_Placed], paper: tuple[float, float],
            ) -> tuple[list[Scene], list[list[Piece]]]:
     """Each sheet's scene with its page of the first plan's schedules, and every page."""
-    blocks = sheets[0].blocks
     areas = [sheet.area for sheet in sheets]
-    pages = paginate(blocks, paper, areas)
+    pages = _flowed(sheets, paper, areas)
     scenes = []
     for index, sheet in enumerate(sheets):
         frame = sheet.frame
         if (frame is not None and areas[index] is not None and pages[index]
                 and not sheet.stays):
-            frame, areas, pages = _centred(sheet, paper, blocks, areas, pages, index)
+            frame, areas, pages = _centred(sheets, paper, areas, pages, index)
         update: dict[str, Any] = {"paper_schedules": tuple(pages[index]),
                                   "schedules_continue": any(pages[index + 1:])}
         if frame is not None:
@@ -149,6 +148,16 @@ def _reach(scene: Scene, frame: Frame, pages: list[list[Piece]], index: int) -> 
     box = tuple(frame.center[i % 2] + (v - at[i % 2]) * per for i, v in enumerate(ink))
     return reach_of(box, frame, ink[2], pages[index],  # type: ignore[arg-type]
                     tuple(frozenset(piece.laid.title for piece in page) for page in pages))
+
+
+def _flowed(sheets: Sequence[_Placed], paper: tuple[float, float],
+            areas: Sequence[Area | None]) -> list[list[Piece]]:
+    """The first plan's schedules run over every sheet; an ``own_sheet`` one stays on its own."""
+    return paginate(sheets[0].blocks, paper, areas, own=[sheet.blocks for sheet in sheets[1:]])
+
+
+def _own(block: ScheduleBlock) -> bool:
+    return getattr(block, "own_sheet", False)
 
 
 def _keyed(key: KeyPlan, frame: Frame, paper: tuple[float, float]) -> list:
@@ -242,19 +251,19 @@ def _place(scene: Scene, frame: Frame, paper: tuple[float, float], key: KeyPlan 
     return frame, Area(vx, vy, vx + vw, ink[1] - _GAP_IN, (*avoid, caption))
 
 
-def _centred(sheet: _Placed, paper: tuple[float, float], blocks: list[ScheduleBlock],
+def _centred(sheets: Sequence[_Placed], paper: tuple[float, float],
              areas: list[Area | None], pages: list[list[Piece]], index: int,
              ) -> tuple[Frame, list[Area | None], list[list[Piece]]]:
     """Slack the schedules left at the sheet's right is shared: they move out to the edge and
     the plan to the middle of what is left, unless that would print other rows anywhere."""
-    frame, area = sheet.frame, areas[index]
+    frame, area = sheets[index].frame, areas[index]
     assert frame is not None and area is not None
     spare = area.x1 - max(piece.x + piece.laid.width for piece in pages[index])
     if area.x0 <= viewport_box(paper)[0] + 1e-6 or spare < 0.5:
         return frame, areas, pages
     shifted = [replace(area, x0=area.x0 + spare) if i == index else a
                for i, a in enumerate(areas)]
-    moved = paginate(blocks, paper, shifted)
+    moved = _flowed(sheets, paper, shifted)
     stamp = keep_out(paper)
     if _rows(moved[index]) != _rows(pages[index]) or (
             stamp and area.x0 + spare / 2.0 > stamp[0]):
@@ -327,7 +336,8 @@ class SchedulePlan:
         key = self._key(model) if self._key is not None else None
         spot = self.spot
         found = _scaled(self._builder(model), paper, spot.rungs(scales), key, spot.origin)
-        return found if self.after is None or self._place else replace(found, blocks=[])
+        return found if self.after is None else replace(found, blocks=[
+            block for block in found.blocks if _own(block)])
 
     def beyond(self, model: ResolvedModel, paper: tuple[float, float]) -> list[list[Piece]]:
         """The pages after its sheet that are no other plan's."""
@@ -335,7 +345,8 @@ class SchedulePlan:
         return self._run.laid(model, paper)[1][len(plans):] if plans[-1] is self else []
 
     def blocks(self, model: ResolvedModel) -> list[ScheduleBlock]:
-        return self._builder(model)(ARCH_SCALES[0][0])[1] if self.after is None else []
+        blocks = self._builder(model)(ARCH_SCALES[0][0])[1]
+        return blocks if self.after is None else [block for block in blocks if _own(block)]
 
 
 def joined(first: SchedulePlan, rest: Sequence[SchedulePlan]) -> tuple[SchedulePlan, ...]:

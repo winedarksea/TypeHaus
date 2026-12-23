@@ -448,7 +448,7 @@ def test_a_hold_down_with_no_position_is_still_scheduled(catlin_model_ro):
                                     if s.tag != credited.tag]
     rows = _rows(catlin_model, "main", "HOLD-DOWN SCHEDULE")
     assert len(rows) == len(before)
-    assert rows[-1]["ON LINE"] == "Location not given"
+    assert rows[-1]["FROM END OF LINE"] == "Location not given"
     assert rows[-1]["FOR"] == f"End of panel {credited.panel}"
 
 

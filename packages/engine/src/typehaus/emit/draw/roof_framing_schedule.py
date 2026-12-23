@@ -20,6 +20,7 @@ from typehaus.emit.draw.roof_framing_level import (
     TRUSS,
     RoofFrame,
     drawn_members,
+    member_kind,
     member_spacing,
     member_title,
     roof_framing_spec,
@@ -79,7 +80,7 @@ def _grouped(frame: RoofFrame, trusses: bool) -> list[tuple[str, list]]:
     for mark, tag, member in frame.members():
         if (member.category == TRUSS) is trusses:
             found[mark].append((tag, member))
-    return sorted(found.items(), key=lambda item: (order.index(item[1][0][1].category),
+    return sorted(found.items(), key=lambda item: (order.index(member_kind(item[1][0][1])),
                                                    int(item[0].lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ"))))
 
 

@@ -167,6 +167,7 @@ def report_scene(log: logging.Logger, number: str, scene: Scene, frame: Frame | 
         report(log, kind, " ".join((item.text or item.key).split()), detail,
                "%s annotation %s: %s (%s)", number, item.key, item.reason,
                ", ".join(item.conflicts),
+               dimension_kind="foundation" if item.key.startswith("foundation:hold-") else None,
                crop=_crop(item.box, frame) if placed else None)
 
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.braced_wall_portal_bolts import house_bolt_items
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     bearing_solids,
@@ -129,6 +130,7 @@ def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
     if "sill_anchorage" in raised:
         items.append(OpenItem("Sill anchors: none are specified.", "Designer, before the pour",
                               key="Sill-plate anchorage"))
+    items += house_bolt_items(model)
     if "footing_size" in raised:
         items.append(OpenItem(f"{len(raised['footing_size'].element_tags)} footings have no "
                               "stated size.", "Designer, before the pour"))

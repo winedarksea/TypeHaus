@@ -36,11 +36,11 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model_window_seat import window_frame_dimensions
 
 UNIT_COLUMNS = ("MARK", "QTY", "ROOM", "LEVEL", "FACES", "OPERATION", "HINGE", "ROUGH OPENING",
-                "RO SILL", "RO HEAD", "NET CLEAR", "CLEAR SF", "ESCAPE", "TEMPERED", "SECTION",
-                "HEAD", "SILL")
+                "SILL ABOVE {floor}", "HEAD ABOVE {floor}", "NET CLEAR", "CLEAR SF", "ESCAPE",
+                "TEMPERED", "SECTION", "HEAD", "SILL")
 TYPE_COLUMNS = ("MARK", "QTY", "PRODUCT", "FRAME SIZE", "FRAME DEPTH", "U-FACTOR", "SHGC", "VT",
                 "GLASS")
-ROUGH_COLUMNS = ("WHERE", "LEVEL", "WHAT IT IS", "OPENING", "BOTTOM", "DEPTH")
+ROUGH_COLUMNS = ("WHERE", "LEVEL", "WHAT IT IS", "OPENING", "BOTTOM ABOVE {floor}", "DEPTH")
 BY_CHOICE = "Yes, by choice"
 #: The permit checklist's own line for it.
 _CLEAR_SIZE, _PRODUCT = "Emergency escape and rescue openings", "window.product"
@@ -59,20 +59,22 @@ _PIPES = {"water_cold": "Cold water pipe", "water_hot": "Hot water pipe", "gas":
 
 def window_tables(model, ordered, windows, marks) -> list[ScheduleBlock]:
     units = [o for o in ordered if not o.is_door and o.kind != "rough_opening"]
+    from typehaus.emit.draw.schedules.openings import measured
+
     rough = [o for o in ordered if not o.is_door and o.kind == "rough_opening"]
     tables: list[ScheduleBlock] = []
     if units:
         tables += _unit_tables(model, units, windows, marks)
     if rough:
         tables.append(ScheduleTable(
-            "WALL OPENINGS WITH NO WINDOW OR DOOR", ROUGH_COLUMNS,
+            "WALL OPENINGS WITH NO WINDOW OR DOOR", measured(model, rough, ROUGH_COLUMNS),
             tuple(_rough_row(model, o) for o in rough),
             ("They have no mark. Frame, sleeve or line each to the size given.",)))
     return tables
 
 
 def _unit_tables(model, units, windows, marks) -> list[ScheduleBlock]:
-    from typehaus.emit.draw.schedules.openings import level_datums
+    from typehaus.emit.draw.schedules.openings import level_datums, measured
 
     facts, refs = code_facts(model), detail_refs(model)
     spec_of = {o.tag: windows.get(o.type_ref or "") for o in units}
@@ -84,7 +86,8 @@ def _unit_tables(model, units, windows, marks) -> list[ScheduleBlock]:
         kinds.setdefault(marks.get(opening.tag, NONE), []).append(opening)
     unread = (IN_SECTION, FULL_SET)
     columns, body = with_content(
-        UNIT_COLUMNS, ((row[0], str(n), *row[1:]) for n, row in counted(rows)),
+        measured(model, units, UNIT_COLUMNS),
+        ((row[0], str(n), *row[1:]) for n, row in counted(rows)),
         {"HEAD": unread, "SILL": unread})
     types, type_rows = with_content(TYPE_COLUMNS, (
         _type_row(model, mark, group, spec_of[group[0].tag]) for mark, group in kinds.items()))
@@ -107,8 +110,8 @@ def _notes(columns, rows, datums: str, lent: str = "") -> tuple[str, ...]:
     """What the printed columns mean, and a line for each code column with nothing in it.
     ``lent``: the marks that state a clear size though no window here has a product."""
     said = {cell for row in rows for cell in row}
-    notes = ["Rough opening: width × height. RO sill and RO head are measured from the level: "
-             + datums + "."]
+    notes = ["Rough opening: width × height. Sill and head are the bottom and top of the rough "
+             "opening, measured from: " + datums + "."]
     if "HINGE" in columns:
         notes.append("Hinge: the side the sash hangs on, seen from outside.")
     if "NET CLEAR" in columns:
@@ -185,7 +188,7 @@ def _type_row(model, mark: str, group, spec) -> tuple[str, ...]:
     u_text, shgc, vt, _operation_, _tempered = energy_columns(spec, False)
     depth = getattr(spec, "frame_depth", None)
     return (mark, str(len(group)), product_name(model, getattr(spec, "product_ref", None)),
-            _frame_size_text(window_frame_dimensions(group[0])),
+            _frame_size_text(window_frame_dimensions(group[0])).replace(" ", "\u00a0"),
             _inches(depth.meters) if depth is not None else NONE, u_text, shgc, vt,
             "Tempered" if getattr(spec, "tempered", False) else "Not tempered" if spec else NONE)
 
@@ -304,10 +307,15 @@ def _elevations(model, kinds, spec_of):
 def _rough_row(model, opening) -> tuple[str, ...]:
     from typehaus.emit.draw.schedules.openings import _fi, ro_sill_m, size_pair
 
+    # A cased opening runs down to the subfloor: its height and its foot are read there.
+    sill = ro_sill_m(model, opening)
+    drop = min(sill or 0.0, 0.0) if opening.is_passage else 0.0
+    to_floor = opening.is_passage and sill is not None and sill < 1e-6
     sides = [name for name in dict.fromkeys(side_names(model, opening)) if name != NONE]
     return (" to ".join(sides) or wall_place(model, opening),
             level_name(model, opening), _purpose(model, opening),
-            size_pair(opening.width_m, opening.height_m, 16), _fi(ro_sill_m(model, opening), 16),
+            size_pair(opening.width_m, opening.height_m + drop, 16),
+            "At the floor" if to_floor else _fi(sill, 16),
             "Through" if opening.depth_m is None else _inches(opening.depth_m))
 
 
