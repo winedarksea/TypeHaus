@@ -23,7 +23,7 @@ from typehaus.emit.draw.floor_sheet.canvas import HARD, Canvas
 from typehaus.emit.draw.floor_sheet.overview import overview_canvas
 from typehaus.emit.draw.floor_sheet.part import StoreyView, part_window, storey_views
 from typehaus.emit.draw.floor_sheet.refs import MATCH
-from typehaus.emit.draw.lineweights import CUT_HEAVY
+from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.paper import LEDGER
 from typehaus.emit.draw.pdf_navigation import add_link
 from typehaus.emit.draw.print_report import hold_issues, report, with_issues
@@ -78,7 +78,9 @@ def with_overviews(sheet: FieldSheet, spec: SheetSpec, model: ResolvedModel) -> 
             continue
         first, last = drawn[0], drawn[-1] + 1
         whole = _overview(sheet, sheet.pages[first:last], view, model)
-        if whole is not None:
+        if whole is None:
+            report(_LOG, "note", f"the whole plan, {view.title}", "too big for one page")
+        else:
             sheet = replace(sheet, pages=(*sheet.pages[:first], whole, *(
                 replace(page, back=back) for back, page in
                 enumerate(sheet.pages[first:last], start=1)), *sheet.pages[last:]))
@@ -158,7 +160,7 @@ def _overview(sheet: FieldSheet, pages: Sequence[FieldPage], view: SheetView,
             zones.append(Zone(ahead, _on_page(reach, shown, c.per, area),
                               _on_page(tag, shown, c.per, area)))
         for edge in _edges(reaches, held_to):
-            c.line(edge, MATCH, CUT_HEAVY, linetype="PHANTOM", anywhere=True)
+            c.line(edge, MATCH, PROFILE, linetype="PHANTOM", anywhere=True)  # under a wall's pen
         nodes = tuple(c.finished())
         report(_LOG, "note", "the whole plan", "strings, notes and tags are on its other pages"
                if all_told else "no room for marks: walls and room names only")
