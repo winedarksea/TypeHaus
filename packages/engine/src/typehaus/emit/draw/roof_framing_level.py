@@ -156,8 +156,8 @@ def _marks(model: ResolvedModel, preferences: object) -> tuple[dict, dict]:
                     (getattr(roof_framing_spec(model, roof), "member", None),
                      round(member.length_m, 2), getattr(member.truss, "tail_lo_m", None),
                      getattr(member.truss, "tail_hi_m", None), *(
-                        round(psf, 1) for psf in (load.flat_psf, load.drift_psf, load.total_psf)
-                        if load)) if category == TRUSS else ())
+                        round(psf, 1) for psf in ((load.flat_psf, load.drift_psf, load.total_psf)
+                                                  if load else ()))) if category == TRUSS else ())
                 marks[roof.tag, member.child_key] = known.setdefault(
                     alike, f"{prefix}{len(known) + 1}")
     return marks, snow

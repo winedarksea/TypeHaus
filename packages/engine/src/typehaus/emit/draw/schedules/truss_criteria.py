@@ -21,6 +21,7 @@ from typehaus.emit.draw.roof_framing_notes import mark_range, uplift_key
 from typehaus.emit.draw.roof_framing_schedule import bears_on, rise_in_12
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.hardware_schedule import inch_marks
+from typehaus.emit.draw.schedules.structural_criteria import CRITERIA
 from typehaus.emit.draw.structural_common import (
     feet_inches,
     truss_heel_note,
@@ -94,9 +95,10 @@ def _load_table(ctx: Any, model: ResolvedModel, roofs: list, preferences: object
             load = snow.get((roof.tag, members[0].child_key))
             rows.append((
                 mark, roof_name(model, roof.tag), member_title(members[0]), str(len(members)),
-                f"{top:g}", f"{bottom:g}", *((f"{load.flat_psf:.0f}", f"{load.drift_psf:.1f}",
-                                              f"{load.total_psf:.1f}") if load else ("—",) * 3),
-                f"{max(gravity.get(m.child_key, 0.0) for m in members):,.0f}"))
+                f"{top:g}", f"{bottom:g}", *((
+                    f"{load.flat_psf:.0f}", f"{load.drift_psf:.1f}", f"{load.total_psf:.1f}",
+                    f"{max(gravity.get(m.child_key, 0.0) for m in members):,.0f}")
+                    if load else (open_cell(CRITERIA),) * 4)))
     return ScheduleTable(
         "ROOF TRUSS LOADS",
         ("MARK", "ROOF", "TRUSS", "QTY", "TOP CHORD DEAD PSF", "BOTTOM CHORD DEAD PSF",
