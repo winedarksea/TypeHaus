@@ -10,13 +10,14 @@ Print path only: ``haus render --view details`` and the UI keep the letter cards
 
 from __future__ import annotations
 
+import logging
 from dataclasses import replace
 from types import SimpleNamespace
 
-from typehaus.emit.draw.callouts import DetailPage
+from typehaus.emit.draw.detail_components.opening_cover import cover_faults, with_cover_key
 from typehaus.emit.draw.keyed_notes import one_numbering
 from typehaus.emit.draw.paper import NTS_LABEL
-from typehaus.emit.draw.print_report import hold_issues, on_view, with_issues
+from typehaus.emit.draw.print_report import hold_issues, on_view, report, with_issues
 from typehaus.emit.draw.save_sheet import save_sheet
 from typehaus.emit.draw.sheet_frame import current_paper
 from typehaus.emit.draw.sheet_furniture import NOTE_STEP_IN
@@ -31,30 +32,13 @@ from typehaus.emit.draw.view_notes import (
     notes_band,
 )
 from typehaus.emit.draw.view_sheet import draw_cell, sheet_scale
-from typehaus.model.enums import ConditionKind
+
+_LOG = logging.getLogger(__name__)
 
 COLS, ROWS = 3, 2
 _GAP_IN = 0.25        #: air between neighbouring cells
 _CAPTION_IN = 0.75    #: the caption lane under each cell
 _CAPTION_GAP_IN = 0.02
-
-SERIES_TITLES = {
-    ConditionKind.WALL_FOUNDATION: "Wall to foundation",
-    ConditionKind.WALL_SLAB: "Wall at slab",
-    ConditionKind.STOREY_STACK: "Floor line",
-    ConditionKind.STACK_WIDTH_CHANGE: "Stack width change",
-    ConditionKind.ASSEMBLY_CHANGE: "Assembly jog",
-    ConditionKind.OPENING_PERIMETER: "Opening perimeter",
-    ConditionKind.WALL_ROOF: "Wall to roof",
-    ConditionKind.ROOF_RIDGE: "Roof ridge",
-}
-
-
-def series_title(page: DetailPage, first: bool) -> str:
-    """The sheet's title: its series, and ``(cont.)`` past the family's first sheet."""
-    title = SERIES_TITLES.get(page.kind, page.kind.value.replace("_", " ").capitalize())
-    return f"{title} details" + ("" if first else " (cont.)")
-
 
 def _grid(size: tuple[float, float], band: float = 0.0,
           ) -> tuple[tuple, list[tuple[float, float, float, float]]]:
@@ -106,6 +90,8 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, views) -> None:
         rect = rects[int(item.bubble) - 1]
         frame = scene.frame
         with on_view(item.id):
+            for mark, why in cover_faults(model, item.detail, scene):
+                report(_LOG, "lost", f"{mark} frame depth", why, dimension_kind="opening")
             draw_cell(fig, without_titles(scene, item.scene_titles), frame, clear, size,
                       number)
         drawn.append((item, rect, scene, Caption(
@@ -147,7 +133,7 @@ def _build(model, views, rects, size) -> list[tuple]:
             scene = with_issues(scene, held)
             if scene.frame is not None and scene.annotation_requests:
                 scene = resolve_scene_annotations(scene, scene.frame)
-            tried.append((scene, rect))
+            tried.append((with_cover_key(model, item.detail, scene), rect))
         built.append(max(tried, key=lambda pair: pair[0].frame.scale if pair[0].frame else 0.0))
     return built
 

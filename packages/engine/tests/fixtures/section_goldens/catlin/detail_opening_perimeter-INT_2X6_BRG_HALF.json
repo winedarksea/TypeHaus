@@ -1819,7 +1819,7 @@
       "offset": 4.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "6'-9 13/16\" R.O.",
+      "text": "6'-9 13/16\" R.O. (D18 example)",
       "text_along": 0.0,
       "uid": null
     },
@@ -1830,7 +1830,7 @@
         202.90748031496065,
         -34.96653543307087
       ],
-      "content": "R.O. HEIGHTS IN THIS ASSEMBLY 6'-9 13/16\" – 6'-10 1/4\": SEE A-601",
+      "content": "Covers D18, D23b. D18 is drawn, as the example.",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -1838,6 +1838,22 @@
       "layer": "A-ANNO-DIMS",
       "align": "left",
       "uid": "layout-caption:1"
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        202.90748031496065,
+        -38.96653543307087
+      ],
+      "content": "R.O. HEIGHTS IN THIS ASSEMBLY 6'-9 13/16\" – 6'-10 1/4\": SEE A-601",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-DIMS",
+      "align": "left",
+      "uid": "layout-caption:2"
     },
     {
       "space": "model",

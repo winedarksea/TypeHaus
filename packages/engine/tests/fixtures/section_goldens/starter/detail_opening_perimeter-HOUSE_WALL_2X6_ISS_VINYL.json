@@ -2496,8 +2496,8 @@
       "offset": 0.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "4'-0\" R.O.",
-      "text_along": 0.0,
+      "text": "4'-0\" R.O. (W4 example)",
+      "text_along": -27.093999999999998,
       "uid": null
     },
     {
@@ -2533,8 +2533,8 @@
       "offset": 0.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "3'-11 1/2\" frame",
-      "text_along": -18.848,
+      "text": "3'-11 1/2\" frame (W4 example)",
+      "text_along": -34.162,
       "uid": null
     },
     {
@@ -2542,7 +2542,23 @@
       "node": "text",
       "anchor": [
         -11.530019685039372,
-        4.283464566929133
+        -3.7165354330708666
+      ],
+      "content": "Covers W2, W3, W4, W7. W4 is drawn, as the example.",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-DIMS",
+      "align": "left",
+      "uid": "layout-caption:2"
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        -11.530019685039372,
+        -7.716535433070867
       ],
       "content": "R.O. HEIGHTS IN THIS ASSEMBLY 3'-0\" – 4'-0\": SEE A-602",
       "height": 3.0,
@@ -2551,7 +2567,7 @@
       "style": "ARCH",
       "layer": "A-ANNO-DIMS",
       "align": "left",
-      "uid": "layout-caption:2"
+      "uid": "layout-caption:3"
     },
     {
       "space": "model",
@@ -2583,7 +2599,7 @@
       "node": "text",
       "anchor": [
         -11.530019685039372,
-        10.283464566929133
+        2.2834645669291334
       ],
       "content": "TR-GEN-FRAMED-OPENING  ·  window-head-jamb-sill",
       "height": 3.0,
