@@ -65,7 +65,7 @@ def _views(model: ResolvedModel, index: ViewIndex) -> Iterator[tuple[str, int]]:
     faces = _known(index, _FACES)
     yield from ((view_id, _FACE if n else _KEEP) for n, view_id in enumerate(faces))
     yield from ((view_id, _KEEP) for view_id in (
-        *printed("section.")[:1], *printed("foundation.plan")[:1]))
+        *[*printed("section.cross"), *printed("section.")][:1], *printed("foundation.plan")[:1]))
     yield from ((view_id, _FLOOR_FRAMING) for view_id in _nearest(printed("framing."), ground))
     yield from ((view_id, _KEEP) for view_id in (
         *_biggest_roof(model, printed("roof_framing.")), *_nearest(printed("bracing."), ground),

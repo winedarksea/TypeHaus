@@ -25,6 +25,12 @@
    sheet is renumbered. A view the house lists in `[[print.sheets]]` is left where the house puts
    it. Never write a sheet number into a note or a drawing: cite the view
    (`view_index(model).cite("schedule.doors")`). The set is bound G, C, A, S, P, M, E.
+   Building sections are placed by rule (`emit/draw/section_cuts.py`): `section.center` always, and
+   where the house draws no such cut itself, `section.cross` on a truss across the main roof's ridge
+   (the centre cut itself where it already crosses the ridge)
+   and `section.stair.<stair>` down each main stair no full cut runs down. A stair's cut goes beside
+   the stair schedule when it fits at 3/8" or larger, else on A-320. Its headroom, risers, landings
+   and rails, and a truss roof's heel and overhang, are lettered by `section_marks.py`.
 3. **Links.** Every sheet number printed on a page is a link, found as the page is saved
    (`emit/draw/sheet_references.py`); `7/A-501` opens that drawing. A number the set does not have
    is listed when the print ends. Never add a link by hand.
