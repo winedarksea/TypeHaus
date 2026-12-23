@@ -219,6 +219,14 @@ def _keyed_note_nodes(model: ResolvedModel, derived: DerivedDetail,
     return (nodes, [])
 
 
+def _on_edge(point, crop) -> bool:
+    """On the window's bottom or top edge, where only a sliver of its subject shows."""
+    from typehaus.emit.draw.detail_layers import SLIVER_IN
+
+    zs = [corner.xy_m[1] / M_PER_IN for corner in crop or ()]
+    return bool(zs) and min(point[1] - min(zs), max(zs) - point[1]) < SLIVER_IN
+
+
 def keyed_callouts(model: ResolvedModel, derived: DerivedDetail) -> list:
     """The keyed notes whose subject this cut shows, for a printed detail's columns."""
     from typehaus.emit.draw.detail_columns import Callout
@@ -233,7 +241,7 @@ def keyed_callouts(model: ResolvedModel, derived: DerivedDetail) -> list:
             point = into_crop(point, derived.view.crop, clamp=derived.part is None)
         if point is not None:
             point = _in_band(model, derived, note, point)
-        if point is not None:
+        if point is not None and not _on_edge(point, derived.view.crop):
             out.append(Callout(key=note.key, at=point))
     return out
 

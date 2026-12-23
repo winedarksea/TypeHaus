@@ -207,11 +207,11 @@ def _outside(node: IRNode, strips: BaseGeometry) -> list[IRNode]:
 
 
 def shortened(heights: Iterable[tuple[float, float]], span: tuple[float, float], surplus: float,
-              per_in: float) -> Shortened | None:
+              per_in: float, clear: float = _CLEAR_IN) -> Shortened | None:
     """The bands to take out of ``span`` so it loses ``surplus``: plain wall between the
     ``heights`` things stand at, evenly. ``None`` where there is not enough of it."""
     strip = _STRIP_IN * per_in
-    busy = _joined([(a - _CLEAR_IN, b + _CLEAR_IN) for a, b in heights], 0.0)
+    busy = _joined([(a - clear, b + clear) for a, b in heights], 0.0)
     edges = [(span[0], span[0]), *busy, (span[1], span[1])]
     plain = [(a[1], b[0]) for a, b in zip(edges, edges[1:], strict=False)
              if b[0] - a[1] > _LEAST_IN + strip]

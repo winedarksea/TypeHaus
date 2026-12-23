@@ -6,6 +6,7 @@ nearer side, takes the row nearest what it names, and swaps places until no lead
 
 from __future__ import annotations
 
+import logging
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -15,9 +16,12 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import nearest_points
 
 from typehaus.emit.draw.keyed_notes import PRINT_RADIUS_IN, print_bubble
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import IRNode, Leader, NamedPoint, Pt
 from typehaus.emit.draw.sheet_style import LABEL, text_width, wrap_text
 from typehaus.emit.draw.typography import model_in_per_pt
+
+_LOG = logging.getLogger(__name__)
 
 #: Just under the 3/32" step, which a scene letters as a mark: labels are ``LABEL``.
 LABEL_PT = 9.4
@@ -71,6 +75,11 @@ def column_nodes(callouts: Sequence[Callout], drawing: tuple[float, float, float
             continue
         x = outer[0] if side < 0 else outer[1]
         _uncross(column, x, window, per_pt)
+        need, room = sum(r.height for r in column), window[1] - window[0]
+        if need > room:
+            report(_LOG, "overlap", f"{len(column)} labels {'left' if side < 0 else 'right'}",
+                   f"need {need * scale / 12.0:.1f} in of paper, the drawing has "
+                   f"{room * scale / 12.0:.1f}", box=(x, window[0], x, window[1]))
         radius = PRINT_RADIUS_IN * 12.0 / scale
         for row in column:
             _aim(row, x)
