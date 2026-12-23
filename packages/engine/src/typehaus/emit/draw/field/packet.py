@@ -8,11 +8,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
+from functools import partial
 from io import BytesIO
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.draw.field.front import PACKET_TITLE, head_lines, index_block
+from typehaus.emit.draw.field.overview import draw_tags
 from typehaus.emit.draw.field.pages import FieldPage, FieldSheet
 from typehaus.emit.draw.field.signs import InPacket, SignRoom, sign_page
 from typehaus.emit.draw.field.strip import STRIP_IN
@@ -208,6 +210,7 @@ class _Packet:
         held = {number for sheet in sheets for number in (sheet.number, *sheet.also)}
         rows = tuple((sheet.label(page), sheet.title) for sheet in sheets
                      for page in self._of(sheet))
+        numbered = {label: page for page, (label, _title) in enumerate(rows, start=1)}
         gone = _gone(drawn.links, {label for label, _title in rows}, held)
         over = BytesIO()
         order = [s.number for s in self.index]
@@ -216,12 +219,13 @@ class _Packet:
             at = 0
             for sheet in sheets:
                 source = head if sheet.number in head.pdf else drawn
-                for label in map(sheet.label, self._of(sheet)):
-                    at += 1
+                for i in self._of(sheet):
+                    at, label = at + 1, sheet.label(i)
                     absent = sorted(source.names[label] - held, key=order.index)
                     absent += sorted({link.words for link in gone if link.sheet == label})
                     sign_page(pdf, self.model, source.rooms[label], sheet.number, label,
-                              InPacket(at, len(rows), held, absent))
+                              InPacket(at, len(rows), held, absent),
+                              partial(draw_tags, sheet=sheet, index=i, packet=numbered))
         writer = PdfWriter()
         signs = iter(PdfReader(over).pages)
         for sheet in sheets:

@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.field.clear import clear_rooms, corner, in_room, under_cell
 from typehaus.emit.draw.field.content import Content
@@ -33,6 +34,9 @@ from typehaus.emit.draw.view_caption import Caption
 from typehaus.emit.draw.view_notes import _flow, dedupe_notes, note_blocks
 from typehaus.emit.draw.view_pack import pack
 
+if TYPE_CHECKING:
+    from typehaus.emit.draw.field.overview import Zone
+
 _LOG = logging.getLogger(__name__)
 
 PER_PAGE = 2             #: whole drawings to a page
@@ -52,6 +56,8 @@ class FieldPage:
     goes_on: bool = False                                  #: tables run on to the next page
     scaled: str = ""                                       #: the sheet's scale, where not kept
     heading: tuple[str, ...] = ()                          #: a packet front's name and its lines
+    zones: tuple[Zone, ...] = ()                           #: an overview's, each another page
+    back: int = 0                                          #: pages back to its overview
 
 
 @dataclass(frozen=True)

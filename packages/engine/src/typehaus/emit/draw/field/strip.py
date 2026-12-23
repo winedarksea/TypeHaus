@@ -75,6 +75,7 @@ class Strip:
     scale_note: str = ""
     key: tuple[Drawing, tuple[Tile, ...], tuple[int, ...], int] | None = None
     north: bool = False
+    whole: tuple[str, str] = ("", "")   #: of the whole plan: words, a page
 
 
 def draw_strip(fig, model, strip: Strip, size: Size, home: str = "", *,
@@ -112,12 +113,19 @@ def draw_strip(fig, model, strip: Strip, size: Size, home: str = "", *,
         wide = (_KEY_IN[0] if strip.key else 0.0) + (_NORTH_IN if strip.north else 0.0)
         x, _m = cell(wide + 0.1)
         if strip.key is not None:
-            _key_plan(ax, (x - 0.02, foot + 0.08, x - 0.02 + _KEY_IN[0], top - 0.08), *strip.key)
+            small = (x - 0.02, foot + 0.08, x - 0.02 + _KEY_IN[0], top - 0.08)
+            _key_plan(ax, small, *strip.key)
+            if strip.whole[1]:
+                add_link(strip.label, small, strip.whole[1])
         if strip.north:
             _draw_north_arrow(fig, model, (right + wide - _NORTH_IN + 0.12, foot + 0.12,
                                            _NORTH_IN - 0.02, _NORTH_IN + 0.02), size)
     x, measure = left + _PAD_IN, right - left - 2 * _PAD_IN
-    y = _lines(ax, x, top - 0.09, measure, [(BODY, line) for line in (*strip.under, strip.also)])
+    y = _lines(ax, x, top - 0.09, measure, [(BODY_HEAD, strip.whole[0])])
+    if strip.whole[1]:
+        add_link(strip.label, (x, y, x + text_width(strip.whole[0], BODY_HEAD), top - 0.07),
+                 strip.whole[1])
+    y = _lines(ax, x, y, measure, [(BODY, line) for line in (*strip.under, strip.also)])
     beside = SignRoom(x, y, measure, foot, (title_box(size)[2] - _PAD_IN, foot + 0.33))
     if signs:
         draw_signs(ax, model, beside, strip.number, strip.label)

@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from typehaus.emit.draw.field.clear import corner, under_cell
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.front import head_lines
+from typehaus.emit.draw.field.overview import draw_tags, link_zones, whole_plan
 from typehaus.emit.draw.field.pages import COLUMN_ROWS, FieldPage, FieldSheet
 from typehaus.emit.draw.field.signs import SignRoom
 from typehaus.emit.draw.field.strip import Strip, draw_match_lines, draw_strip
@@ -61,6 +62,10 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, home: str = "", *,
         scales = {d.frame.scale for d, _r in page.drawings}
         strip["scale_label"] = sheet_scale(captions) if captions else NTS_LABEL
         strip["bar_scale"] = scales.pop() if len(scales) == 1 else None
+    if page.zones:
+        link_zones(sheet, index)
+        if signs:
+            draw_tags(paper_axes(fig, LEDGER), sheet, index)
     if page.part is not None:
         drawing, tiles, here = page.part
         first = index - here
@@ -102,6 +107,7 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, home: str = "", *,
         project=str(getattr(model.plan.project, "name", "") or ""), label=label,
         number=sheet.number, also=f"with {', '.join(sheet.also)}" if sheet.also else "",
         at=f"PAGE {index + 1} OF {len(sheet.pages)}", title=sheet.title, under=tuple(under),
+        whole=whole_plan(sheet, index),
         scale_note=f"Sheet {sheet.number} is at {page.scaled}" if page.scaled else "",
         **strip), LEDGER, home, signs=signs)   # type: ignore[arg-type]
     save_sheet(pdf, fig, label)
