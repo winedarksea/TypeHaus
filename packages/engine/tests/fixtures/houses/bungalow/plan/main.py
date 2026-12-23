@@ -1,0 +1,152 @@
+# haus: editable
+from typehaus import (Alarm, AlarmKind, Door, Footing, FoundationWall, Node, Occupancy, Room, Slab,
+                      StructuralRole, Wall, Window, face, from_node, ft, inch, pt)
+
+NODES = [
+    Node(uid="5BRVHCZ8HF", tag="N-S0", position=pt(inch(0), inch(0))),
+    Node(uid="MPC0G2RSNR", tag="N-SX", position=pt(inch(312), inch(0))),
+    Node(uid="1QNHFFQFYY", tag="N-SE", position=pt(inch(480), inch(0))),
+    Node(uid="SYF0FY2Y17", tag="N-E1", position=pt(inch(480), inch(105))),
+    Node(uid="JEXGYV293P", tag="N-E2", position=pt(inch(480), inch(132))),
+    Node(uid="B8R960YFJ5", tag="N-E3", position=pt(inch(480), inch(204))),
+    Node(uid="VG6X1PW2HP", tag="N-E4", position=pt(inch(480), inch(231))),
+    Node(uid="RKT7QMW74B", tag="N-NE", position=pt(inch(480), inch(336))),
+    Node(uid="KHC69ZKBJE", tag="N-NX", position=pt(inch(312), inch(336))),
+    Node(uid="VHCYVT0QFV", tag="N-NM", position=pt(inch(264), inch(336))),
+    Node(uid="M66S4PWG4F", tag="N-NW", position=pt(inch(0), inch(336))),
+    Node(uid="HE0BNB3D72", tag="N-X1", position=pt(inch(312), inch(105))),
+    Node(uid="CE2BNXDG6H", tag="N-X2", position=pt(inch(312), inch(132))),
+    Node(uid="5P0ZW3V3VK", tag="N-X3", position=pt(inch(312), inch(204))),
+    Node(uid="B9RYPCADPH", tag="N-X4", position=pt(inch(312), inch(231))),
+    Node(uid="YN3WJ8PWF9", tag="N-X5", position=pt(inch(312), inch(276))),
+    Node(uid="KYN40H3NZ8", tag="N-MW", position=pt(inch(264), inch(276))),
+]
+
+WALLS = [
+    Wall(uid="85DT1DNZCN", tag="W-S1", start_node="N-S0", end_node="N-SX", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
+    Wall(uid="763G4WFY6E", tag="W-S2", start_node="N-SX", end_node="N-SE", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
+    Wall(uid="2PE9D42EYT", tag="W-E1", start_node="N-SE", end_node="N-E1", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="5K3P3KP7T7", tag="W-E2", start_node="N-E1", end_node="N-E2", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="1GVF1012PJ", tag="W-E3", start_node="N-E2", end_node="N-E3", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="7Q1QCXRG3Y", tag="W-E4", start_node="N-E3", end_node="N-E4", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="PHW0J6TAXM", tag="W-E5", start_node="N-E4", end_node="N-NE", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="2RW4CDRQA0", tag="W-N1", start_node="N-NE", end_node="N-NX", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
+    Wall(uid="76JWT4D260", tag="W-N2", start_node="N-NX", end_node="N-NM", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
+    Wall(uid="HFTPY4V37T", tag="W-N3", start_node="N-NM", end_node="N-NW", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
+    Wall(uid="QETYBWHNM7", tag="W-W1", start_node="N-NW", end_node="N-S0", assembly="HOUSE_WALL_2X6_ZIP_VINYL",
+         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="3T2YHCFND3", tag="W-X1", start_node="N-SX", end_node="N-X1", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="JWX1QF97VA", tag="W-X2", start_node="N-X1", end_node="N-X2", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="9138M29S69", tag="W-X3", start_node="N-X2", end_node="N-X3", assembly="INT_2X6_PLUMBING",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="VEECP7R8ZG", tag="W-X4", start_node="N-X3", end_node="N-X4", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="JZN6Q5WP0Y", tag="W-X5", start_node="N-X4", end_node="N-X5", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="AYNYJS4SKZ", tag="W-X6", start_node="N-X5", end_node="N-NX", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="JFYHGYMARM", tag="W-C1", start_node="N-X1", end_node="N-E1", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="KE3P8939SW", tag="W-B1", start_node="N-X2", end_node="N-E2", assembly="INT_2X6_PLUMBING",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="4V2WQ4MPT8", tag="W-B2", start_node="N-X3", end_node="N-E3", assembly="INT_2X6_PLUMBING",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="YTFNRR6D8H", tag="W-C2", start_node="N-X4", end_node="N-E4", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="7YBMNJS5VA", tag="W-M1", start_node="N-MW", end_node="N-X5", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+    Wall(uid="BZDGTKC17E", tag="W-M2", start_node="N-MW", end_node="N-NM", assembly="INT_2X4_PARTITION",
+         structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+]
+
+FOUND_NODES = [
+    Node(uid="XG45E67E80", tag="N-FSW", position=pt(inch(0), inch(0)), open_end=False),
+    Node(uid="T04JYV7F7X", tag="N-FSE", position=pt(inch(480), inch(0)), open_end=False),
+    Node(uid="5Q05DQ79RT", tag="N-FNE", position=pt(inch(480), inch(336)), open_end=False),
+    Node(uid="2H2JMSC1V0", tag="N-FNW", position=pt(inch(0), inch(336)), open_end=False),
+]
+
+FOUND_WALLS = [
+    FoundationWall(uid="656XQ1B57R", tag="FW-S", start_node="N-FSW", end_node="N-FSE", assembly="FOUNDATION_WALL_8_XPS4",
+                   alignment=face("concrete-ext"), top_elevation=inch(0), bottom_elevation=inch(-46),
+                   unbalanced_fill=inch(8)),
+    FoundationWall(uid="3PYP3GT21X", tag="FW-E", start_node="N-FSE", end_node="N-FNE", assembly="FOUNDATION_WALL_8_XPS4",
+                   alignment=face("concrete-ext"), top_elevation=inch(0), bottom_elevation=inch(-46),
+                   unbalanced_fill=inch(8)),
+    FoundationWall(uid="BC3TAE6KNK", tag="FW-N", start_node="N-FNE", end_node="N-FNW", assembly="FOUNDATION_WALL_8_XPS4",
+                   alignment=face("concrete-ext"), top_elevation=inch(0), bottom_elevation=inch(-46),
+                   unbalanced_fill=inch(8)),
+    FoundationWall(uid="8FS66VCK8B", tag="FW-W", start_node="N-FNW", end_node="N-FSW", assembly="FOUNDATION_WALL_8_XPS4",
+                   alignment=face("concrete-ext"), top_elevation=inch(0), bottom_elevation=inch(-46),
+                   unbalanced_fill=inch(8)),
+]
+
+FOOTINGS = [
+    Footing(uid="0MEHVWV969", tag="FT-S", under="FW-S", width=inch(16), depth=inch(8), center_on="wall", offset=inch(2),
+            assembly="FOOTING_STRIP"),
+    Footing(uid="K7H91KE7EK", tag="FT-E", under="FW-E", width=inch(16), depth=inch(8), center_on="wall", offset=inch(2),
+            assembly="FOOTING_STRIP"),
+    Footing(uid="6VM5GPAF8H", tag="FT-N", under="FW-N", width=inch(16), depth=inch(8), center_on="wall", offset=inch(2),
+            assembly="FOOTING_STRIP"),
+    Footing(uid="GVMGC7J92J", tag="FT-W", under="FW-W", width=inch(16), depth=inch(8), center_on="wall", offset=inch(2),
+            assembly="FOOTING_STRIP"),
+]
+
+SLABS = [
+    Slab(uid="XPMVY83JNE", tag="SL-PAD", kind="pour", assembly="SLAB_4_POLY10_STONE4", thickness=inch(4), top_elevation=inch(-4),
+         outline=(pt(inch(-50), inch(144)), pt(inch(-12), inch(144)), pt(inch(-12), inch(192)), pt(inch(-50), inch(192)))),
+    Slab(uid="C0Y6NDD7TC", tag="SL-1", kind="pour", assembly="SLAB_4_XPS2_POLY10_STONE4", thickness=inch(4),
+         top_elevation=inch(0),
+         outline=(pt(inch(8), inch(8)), pt(inch(472), inch(8)), pt(inch(472), inch(328)), pt(inch(8), inch(328)))),
+]
+
+OPENINGS = [
+    Door(uid="G6HXX25XEW", tag="D-1", host="W-S1", type_ref="DT-EXT-SWING36", position=from_node("N-S0", inch(144)), egress=True, hinge="west", swing="north"),
+    Door(uid="MHW7R7CTRV", tag="D-2", host="W-N3", type_ref="DT-EXT-SWING36", position=from_node("N-NM", inch(196)), egress=True, swing="south"),
+    Door(uid="MPSNHSAWXB", tag="D-3", host="W-X1", type_ref="DT-INT-SWING32-SC", position=from_node("N-SX", inch(54)), swing="east"),
+    Door(uid="M8A2GB7A1T", tag="D-4", host="W-X3", type_ref="DT-INT-SWING30", position=from_node("N-X2", inch(20)), swing="east"),
+    Door(uid="9K5RFE5T2G", tag="D-5", host="W-X5", type_ref="DT-INT-SWING32-SC", position=from_node("N-X4", inch(8)), swing="east"),
+    Door(uid="E8TAB83N2V", tag="D-6", host="W-M1", type_ref="DT-INT-SWING24", position=from_node("N-MW", inch(10)), swing="south"),
+    Door(uid="5F82DFZAJN", tag="D-7", host="W-C1", type_ref="DT-INT-BYPASS60", position=from_node("N-X1", inch(54)), swing="south"),
+    Door(uid="ZHNCG9R6D2", tag="D-8", host="W-C2", type_ref="DT-INT-BYPASS60", position=from_node("N-X4", inch(54)), swing="north"),
+    Window(uid="6B2BBP0JMK", tag="WIN-1", host="W-S1", type_ref="WT-2748", position=from_node("N-S0", inch(48)), sill_height=inch(32)),
+    Window(uid="PE6YQTTVWR", tag="WIN-2", host="W-S1", type_ref="WT-2748", position=from_node("N-S0", inch(230)), sill_height=inch(32)),
+    Window(uid="KJ9QNNTDRB", tag="WIN-3", host="W-S2", type_ref="WT-2748", position=from_node("N-SX", inch(70)), sill_height=inch(32)),
+    Window(uid="T0V3K8YX68", tag="WIN-4", host="W-E1", type_ref="WT-2748", position=from_node("N-SE", inch(40)), sill_height=inch(32)),
+    Window(uid="Q37V1V3WJC", tag="WIN-5", host="W-E5", type_ref="WT-2748", position=from_node("N-E4", inch(42)), sill_height=inch(32)),
+    Window(uid="E98S386EFN", tag="WIN-6", host="W-N1", type_ref="WT-2748", position=from_node("N-NE", inch(70)), sill_height=inch(32)),
+    Window(uid="41S5AKCVR1", tag="WIN-7", host="W-N3", type_ref="WT-2748", position=from_node("N-NM", inch(90.5)), sill_height=inch(40)),
+    Window(uid="KKKVTJY3CW", tag="WIN-8", host="W-W1", type_ref="WT-2748", position=from_node("N-NW", inch(80)), sill_height=inch(32)),
+    Window(uid="C3D3QB56YK", tag="WIN-9", host="W-W1", type_ref="WT-2748", position=from_node("N-NW", inch(230)), sill_height=inch(32)),
+    Window(uid="R3X78RX244", tag="WIN-10", host="W-S1", type_ref="WT-2748-T", position=from_node("N-S0", inch(100)), sill_height=inch(32)),
+    Window(uid="6V4ZD07NHZ", tag="WIN-11", host="W-E3", type_ref="WT-2748-T", position=from_node("N-E2", inch(22)), sill_height=inch(44)),
+]
+
+ROOMS = [
+    Room(uid="WT400BCGFY", tag="RM-Living", seed=pt(inch(130), inch(150)), occupancy=Occupancy.LIVING, floor_finish="oak"),
+    Room(uid="D78VSKRJAP", tag="RM-Bedroom-1", seed=pt(inch(396), inch(50)), occupancy=Occupancy.BEDROOM, floor_finish="oak"),
+    Room(uid="W3J1HKEDHB", tag="RM-Closet-1", seed=pt(inch(396), inch(118)), occupancy=Occupancy.CLOSET, floor_finish="oak"),
+    Room(uid="YM4E5DZGQN", tag="RM-Bath", seed=pt(inch(396), inch(168)), occupancy=Occupancy.BATHROOM, floor_finish="vinyl-sheet"),
+    Room(uid="DB53D5QRPT", tag="RM-Closet-2", seed=pt(inch(396), inch(218)), occupancy=Occupancy.CLOSET, floor_finish="oak"),
+    Room(uid="6APTCH2CMP", tag="RM-Bedroom-2", seed=pt(inch(396), inch(290)), occupancy=Occupancy.BEDROOM, floor_finish="oak"),
+    Room(uid="NVH363175S", tag="RM-Mech", seed=pt(inch(288), inch(306)), occupancy=Occupancy.MECHANICAL, floor_finish="sealed-concrete"),
+]
+
+ALARMS = [
+    Alarm(uid="QFZFGJTN5R", tag="AL-Hall", kind=AlarmKind.COMBO, smoke_sensor="photoelectric", room="RM-Living",
+          circuit="CKT-ALARMS", position=pt(inch(250), inch(168))),
+    Alarm(uid="6P8BK5DAEH", tag="AL-Bed1", kind=AlarmKind.SMOKE, smoke_sensor="photoelectric", room="RM-Bedroom-1", circuit="CKT-ALARMS"),
+    Alarm(uid="THHS3S37QR", tag="AL-Bed2", kind=AlarmKind.SMOKE, smoke_sensor="photoelectric", room="RM-Bedroom-2", circuit="CKT-ALARMS"),
+]

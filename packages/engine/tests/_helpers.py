@@ -17,6 +17,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 HOUSES = REPO_ROOT / "houses"
 STARTER = HOUSES / "starter"
 CATLIN = HOUSES / "catlin"
+#: One storey on a slab, no ``[print]`` table: a third house, and what a bare print does.
+BUNGALOW = Path(__file__).parent / "fixtures" / "houses" / "bungalow"
 
 # A house sandbox needs the authored plan, never the build output. ``houses/catlin`` is 65 MB of
 # which ``out/`` is 64 MB (renders, glb, ifc, model.json), so an unfiltered copy costs seconds and
