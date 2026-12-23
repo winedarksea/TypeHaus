@@ -140,7 +140,7 @@ def test_the_permit_legend_and_notes_cite_only_what_it_prints(catlin_model_ro,
         legend = " ".join(" ".join(row) for row in symbol_rows(catlin_model_ro))
         limits = " ".join(where_to_find(catlin_model_ro, None))
     cited = set(_CITED.findall(legend))
-    assert "A-601" in cited and cited <= {s.number.partition(".")[0] for s in permit}
+    assert "A-601" in cited and cited <= {s.number for s in permit}
     assert "S-603" not in limits and "in the full set" in limits and "none" not in limits
 
 
@@ -217,7 +217,7 @@ def test_a_section_bubble_and_its_detail_link_to_each_other(catlin_model_ro, cat
     pytest.importorskip("matplotlib")
     from matplotlib import pyplot as plt
 
-    from typehaus.emit.draw.pdf_navigation import collect_links
+    from typehaus.emit.draw.pdf_navigation import SheetLink, collect_links
     from typehaus.emit.draw.sheet_geometry import border_box
     from typehaus.emit.draw.sheet_writer import compose_sheet, set_paper
 
@@ -228,6 +228,7 @@ def test_a_section_bubble_and_its_detail_link_to_each_other(catlin_model_ro, cat
                                 size=ARCH_D))
         detail.page(SimpleNamespace(savefig=lambda fig: None), catlin_model_ro, "A-580",
                     detail.title)
+    links = [link for link in links if isinstance(link, SheetLink)]
     assert ("A-301", "A-580") in {(link.sheet, link.target) for link in links}
     assert ("A-580", "A-301") in {(link.sheet, link.target) for link in links}
     x0, y0, x1, y1 = border_box(ARCH_D)
