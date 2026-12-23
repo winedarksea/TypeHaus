@@ -167,7 +167,7 @@ def protection(model: ResolvedModel, row) -> str:
 
 
 def _service_load(model: ResolvedModel, names) -> ScheduleTable:
-    from typehaus.takeoff import panel_feeders, service_load_summary
+    from typehaus.takeoff import panel_feeders, panel_schedule, service_load_summary
     from typehaus.takeoff.service_load import (
         FIRST_8KVA,
         GENERAL_LIGHTING_VA_PER_FT2,
@@ -181,6 +181,9 @@ def _service_load(model: ResolvedModel, names) -> ScheduleTable:
     fixed = float(load["fixed_appliance_va"])
     credit = float(load["load_management_credit_va"])
     short = bool(heating or unstated)
+    circuits = {c.tag: c for c in model.plan.library.circuits}
+    lacking = {row["panel"] for row in panel_schedule(model) if load_words(
+        model, circuits[row["circuit"]], row["connected_va"]) == NOT_STATED}
     rows = [
         ("Conditioned floor area", f"{load['floor_area_ft2']:,.0f} sf"),
         (f"General lighting ({GENERAL_LIGHTING_VA_PER_FT2:g} VA/sf) + small "
@@ -203,7 +206,8 @@ def _service_load(model: ResolvedModel, names) -> ScheduleTable:
     ]
     # One row per panel stating a main: the service total cannot say whether a feeder fits.
     rows.extend((f"{names.get(row.panel, row.panel)} demand, its own circuits (estimate)",
-                 _feeder_words(row)) for row in panel_feeders(model))
+                 _feeder_words(row) + (", stated loads only" if row.panel in lacking else ""))
+                for row in panel_feeders(model))
     missing = [*unstated, *heating]
     return ScheduleTable(
         "SERVICE LOAD: " + str(load["method"]).upper(), ("Line", "Value"), rows,

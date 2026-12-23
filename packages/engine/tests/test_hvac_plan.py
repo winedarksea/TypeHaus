@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
+
+from shapely.geometry import LineString, Point
 
 from typehaus.emit.draw.hvacplan import build_hvac_plan, duct_storeys, has_hvac_content
 from typehaus.emit.draw.scene import Polyline, Symbol, Text
@@ -98,6 +101,62 @@ def test_air_direction_and_the_floor_a_duct_comes_from(catlin_model_ro):
         assert arrives(model, duct, register, "attic") == "below"
         part = next(p for p in shown_ducts(model, "second") if p.duct.uid == duct.uid)
         assert any(riser.up for riser in part.risers)
+
+
+def _loose_ends(model) -> list[tuple]:
+    """Every end of a drawn duct that stops on a plan with nothing there to say why."""
+    from typehaus.emit.draw.trade_sheet.duct_flow import duct_flows
+    from typehaus.emit.draw.trade_sheet.duct_runs import arrives, shown_ducts
+
+    levels = [primary.tag for primary, _here in model.plan.levels()]
+    on = {e.tag: i for i, (_primary, here) in enumerate(model.plan.levels())
+          for storey in here for e in model.plan.storey_elements(storey.tag)}
+    shown = [{p.duct.tag: p for p in shown_ducts(model, tag)} for tag in levels]
+    ducts = {d.tag: d for d in model.ducts}
+    loose = []
+
+    def there(tag: str, level: int, other: str | None) -> bool:
+        return 0 <= level < len(levels) and (tag in shown[level] or on.get(other) == level)
+
+    for level, parts in enumerate(shown):
+        for tag, part in parts.items():
+            ends = duct_flows(model)[tag].ends
+            for i, at in ((i, p) for i, run in enumerate(part.runs) for p in (run[0], run[-1])):
+                marks = [r for r in part.risers if math.dist(r.at, at) < 0.03]
+                onward = [level + step for r in marks for step, goes in ((1, r.up), (-1, r.down))
+                          if goes]
+                mine = [m for m, p in zip(ends, (ducts[tag].path[0], ducts[tag].path[-1]),
+                                          strict=True) if math.dist(p, at) < 0.03]
+                lands = any(m.kind == "cap" or on.get(m.other) == level or (
+                    m.other in parts and (parts[m.other].passes(at) or any(
+                        math.dist(r.at, at) < 0.6 for r in parts[m.other].risers)
+                        or any(LineString(run).distance(Point(at)) <= ducts[m.other].width_m
+                               for run in parts[m.other].runs))) for m in mine)
+                goes = onward and all(there(tag, k, m.other) for k in onward for m in ends
+                                      if m in mine or not mine)
+                turns = any(j != i and math.dist(p, at) < 0.03
+                            for j, run in enumerate(part.runs) for p in (run[0], run[-1]))
+                if not (goes or lands or turns):
+                    loose.append((levels[level], tag, at))
+    for tag, flow in duct_flows(model).items():     # and what a duct serves shows it or names it
+        for m in flow.ends:
+            if m.other in on and m.kind != "cap" and tag not in shown[on[m.other]] and not arrives(
+                    model, ducts[tag], m.other, levels[on[m.other]]):
+                loose.append((levels[on[m.other]], tag, m.other))
+    return loose
+
+
+def test_no_duct_stops_on_a_plan_unexplained(catlin_model_ro):
+    """Each end of a drawn duct is at a register, a machine or a duct of that plan, or is marked
+    up or down to a plan that has the rest: a jog over the floor line splits nothing."""
+    assert _loose_ends(catlin_model_ro) == []
+
+
+def test_no_starter_duct_stops_on_a_plan_unexplained(starter_dir):
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    assert _loose_ends(resolve(load_plan(starter_dir).plan)[0]) == []
 
 
 def test_one_thing_past_the_match_line_is_an_inset(catlin_model_ro):

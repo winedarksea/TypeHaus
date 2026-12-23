@@ -20,7 +20,7 @@ from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.trade_sheet import duct_draw, glyphs, marks
 from typehaus.emit.draw.trade_sheet.duct_flow import duct_cfm, duct_flows, from_to
 from typehaus.emit.draw.trade_sheet.duct_place import duct_place
-from typehaus.emit.draw.trade_sheet.duct_runs import Shown, arrives, shown_ducts
+from typehaus.emit.draw.trade_sheet.duct_runs import Shown, arrives, level_of, shown_ducts
 from typehaus.emit.draw.trade_sheet.place import Labels
 from typehaus.emit.draw.trade_sheet.sheet import Drawn, Plan, Trade, swatch
 from typehaus.emit.draw.view_index import view_index
@@ -31,6 +31,7 @@ from typehaus.resolve.placeables import placed_xy
 EQUIPMENT = "M-HVAC-EQPM"
 _SHORT_IN = 1.0         #: a run this short on paper takes UP or DOWN in its own label
 _OWN_M = 0.45           #: a riser this close to its own register is the register's
+_PASSING = "UP AND DOWN"
 _WORDS = {"erv": "ERV", "heat_pump": "OUTDOOR UNIT", "indoor_head": "WALL HEAD",
           "ducted_air_handler": "AIR HANDLER", "space_heater": "HEATER",
           "water_heater": "WATER HEATER", "water_manifold": "HOT WATER HEADER"}
@@ -43,9 +44,10 @@ def equipment_on(model: ResolvedModel, storey: str, skip: frozenset[str] = NOT_A
 
 def equipment_word(model: ResolvedModel, element) -> str:
     """What the plan letters beside a machine's mark."""
-    kind = element.kind.value
-    if "fireplace" in marks.equipment_name(model, element).lower():
-        return "FIREPLACE"
+    kind, name = element.kind.value, marks.equipment_name(model, element).lower().split()
+    for word in ("fireplace", "coil"):
+        if word in name:
+            return word.upper()
     if kind in _WORDS:
         return _WORDS[kind]
     if kind in ("duct_manifold", "mixing_box", "plenum"):  # a shop-made box: its own words
@@ -72,6 +74,7 @@ def draw(plan: Plan) -> Drawn:
     laid = duct_draw.draw_ducts(c, shown, {t: f.forward for t, f in flows.items()})
     machines = [e for e in equipment_on(model, storey) if plan.holds(placed_xy(model, e))]
     rings = {e.uid: machine_outline(c, model, e) for e in machines}
+    duct_draw.draw_risers(c, shown)
     ends = [e for e in model.plan.storey_elements(storey) if e.element_kind == "Register"
             and plan.holds(placed_xy(model, e))]
     for end in ends:
@@ -86,13 +89,12 @@ def draw(plan: Plan) -> Drawn:
     afar = _letter_ends(plan, labels, ends)
     afar |= _letter_machines(plan, labels, machines, rings, shown)
     _letter_ducts(plan, labels, shown, laid, {e.duct_ref: placed_xy(model, e) for e in ends})
-    risers = [r for part in shown for r in part.risers]
-    out.key = _key({p.duct.system for p in shown}, {e.kind.value for e in ends}, bool(machines),
-                   any(_wrap_m(p.duct) for p in shown if p.runs), bool(blocked), heat,
-                   laid.crossed, bool(risers))
+    out.key = _key({p.duct.system for p in shown if p.runs}, {e.kind.value for e in ends},
+                   bool(machines), any(_wrap_m(p.duct) for p in shown if p.runs), bool(blocked),
+                   heat, laid.crossed, {p.duct.system for p in shown if p.risers})
     out.tables = _tables(plan, shown, ends, machines)
-    out.notes = _notes(plan, bool(blocked), heat, afar | {r.words for r in risers},
-                       bool(shown))
+    afar |= {_PASSING for p in shown for r in p.risers if len(r.ways) == 2 and plan.holds(r.at)}
+    out.notes = _notes(plan, bool(blocked), heat, afar, any(p.runs for p in shown))
     return out
 
 
@@ -128,61 +130,85 @@ def _letter_machines(plan: Plan, labels: Labels, machines, rings, shown: list[Sh
     for machine in machines:
         shape = rings[machine.uid]
         lines = [mark[machine.tag], equipment_word(plan.model, machine)]
-        away = _hood_duct(plan, machine, shown)
-        labels.near(machine_spots(shape), [*lines, *([away.upper()] if away else [])],
+        away = _machine_ducts(plan, machine, shown)
+        labels.near(machine_spots(shape), [*lines, *(words.upper() for words in away)],
                     clear_in=0.03, inside=None if away else shape)
-        said |= {away.rpartition(" ")[2].upper()} if away else set()
+        said |= {words.rpartition(" ")[2].upper() for words in away}
     return said
 
 
-def _hood_duct(plan: Plan, machine, shown: list[Shown]) -> str:
-    """A hood's one duct, where this plan does not show it."""
-    on = [(tag, flow) for tag, flow in duct_flows(plan.house).items()
-          if machine.tag in {m.other for m in flow.ends}]
-    if len(on) != 1 or on[0][0] in {part.duct.tag for part in shown}:
-        return ""
-    tag, flow = on[0]
-    duct = _duct(plan, tag)
-    where = arrives(plan.house, duct, machine.tag, plan.storey)
-    if not where or flow.forward is None:
-        return ""
-    way = "from" if flow.downstream.other == machine.tag else "to"
-    return f"{marks.duct_marks(plan.house)[tag]} {way} {where}"
+def _machine_ducts(plan: Plan, machine, shown: list[Shown]) -> list[str]:
+    """``DT27, DT40 from below``: a machine's ducts that this plan does not show at it."""
+    mark, found = marks.duct_marks(plan.house), {}
+    marked = {part.duct.tag for part in shown for r in part.risers if r.ways}
+    for tag, flow in duct_flows(plan.house).items():
+        if machine.tag not in {m.other for m in flow.ends} or tag in marked:
+            continue
+        where = arrives(plan.house, _duct(plan, tag), machine.tag, plan.storey)
+        if where and flow.forward is not None:
+            way = "from" if flow.downstream.other == machine.tag else "to"
+            found.setdefault(f"{way} {where}", []).append(mark[tag])
+    return [f"{', '.join(sorted(tags, key=marks.mark_key))} {words}"
+            for words, tags in sorted(found.items())]
 
 
 def _letter_ducts(plan: Plan, labels: Labels, shown: list[Shown], laid: duct_draw.Laid,
                   registers: dict) -> None:
-    """Each run's mark and size, the shortest first; UP or DOWN where it leaves the floor."""
+    """Each separate piece's mark and size, the shortest first; and where a duct leaves for
+    another plan its mark, the way, and that plan's sheet."""
     c, mark = plan.c, marks.duct_marks(plan.house)
-    rising = {part.duct.tag: [r for r in part.risers if r.words and plan.holds(r.at)
+    leaves = {part.duct.tag: [r for r in part.risers if r.ways and plan.holds(r.at)
                               and not _at_register(r, registers.get(part.duct.tag))]
               for part in shown}
 
-    def length(part: Shown) -> float:
-        return max((leg.length for leg in laid.legs.get(part.duct.tag, ())), default=0.0)
+    def length(part: Shown, runs) -> float:
+        return max((leg.length for leg in laid.seen(part.duct.tag, runs)), default=0.0)
 
-    for part in sorted(shown, key=length):
+    lettered = set()
+    pieces = [(part, runs) for part in shown for runs in part.pieces()]
+    for part, runs in sorted(pieces, key=lambda piece: length(*piece)):
         tag = part.duct.tag
         text = f"{mark[tag]} {marks.duct_size(part.duct)}"
-        spots = [at for at in laid.spots(tag, c.per) if c.holds(at)]
-        lettered = bool(spots)
-        if spots:
-            half = min(part.duct.width_m / M_PER_IN / 2.0 / c.per, 0.2)
-            words = {r.words for r in rising[tag]}
-            if length(part) < _SHORT_IN * c.per and len(words) == 1:
-                rising[tag], text = [], [text, *words]
-            labels.near(spots, text, clear_in=half + 0.02)
-        elif not rising[tag] and tag not in registers:   # wholly over or under another
-            rising[tag] = [r for r in part.risers if plan.holds(r.at)][:1]
-            if not rising[tag] and part.runs:
-                middle = LineString([to_in(p) for p in part.runs[0]]).interpolate(0.5, True)
-                labels.near([(middle.x, middle.y)], text, clear_in=0.03)
-        for riser in rising[tag]:
+        half = min(part.duct.width_m / M_PER_IN / 2.0 / c.per, 0.2)
+        spots = [at for at in laid.spots(tag, runs, c.per) if c.holds(at)]
+        if not spots:       # wholly under another
+            middle = LineString([to_in(p) for p in part.runs[runs[0]]]).interpolate(0.5, True)
+            spots, half = [at for at in ((middle.x, middle.y),) if c.holds(at)], 0.01
+        if not spots:
+            continue
+        lettered.add(tag)
+        here = leaves[tag]
+        if len(here) == 1 and len(part.pieces()) == 1 and length(part, runs) < _SHORT_IN * c.per:
+            leaves[tag], text = [], [text, *_ways(plan, here[0])]
+        labels.near(spots, text, clear_in=half + 0.02)
+    for part in shown:
+        tag = part.duct.tag
+        for riser in leaves[tag]:
             x0, y0, x1, y1 = riser.shape.bounds
-            lines = [f"{mark[tag]} {riser.words}"] if lettered else [
-                text, *([riser.words] if riser.words else [])]
-            labels.near([((x0 + x1) / 2.0, (y0 + y1) / 2.0)], lines,
+            ways = _ways(plan, riser)
+            name = mark[tag] if tag in lettered else f"{mark[tag]} {marks.duct_size(part.duct)}"
+            labels.near([((x0 + x1) / 2.0, (y0 + y1) / 2.0)], [name, *ways],
                         clear_in=max(x1 - x0, y1 - y0) / 2.0 / c.per + 0.02)
+
+
+def _ways(plan: Plan, riser) -> list[str]:
+    """``UP, M-103``: which way a duct leaves this plan, and the sheet it goes on to. One that
+    only passes through says so on one line, and a note gives both sheets."""
+    if len(riser.ways) == 2:
+        return [_PASSING]
+    return [f"{way}, {sheet}" if (sheet := _next_sheet(plan, step)) else way
+            for way, step in (("UP", 1), ("DOWN", -1)) if way in riser.ways]
+
+
+def _next_sheet(plan: Plan, step: int) -> str:
+    """The next HVAC plan up or down from this one."""
+    tags = [primary.tag for primary, _here in plan.house.plan.levels()]
+    index, at = view_index(plan.house), level_of(plan.house, plan.storey) + step
+    while 0 <= at < len(tags):
+        if f"hvac.{tags[at]}" in index.known:
+            return index.where(f"hvac.{tags[at]}")
+        at += step
+    return ""
 
 
 def _at_register(riser, register) -> bool:
@@ -227,15 +253,17 @@ def _floor_heat(plan: Plan) -> bool:
 
 
 def _key(systems, kinds, machines: bool, wrapped: bool, blocked: bool, heat: bool,
-         crossed: bool, risers: bool) -> list:
+         crossed: bool, risers: set[str]) -> list:
     rows: list = []
     for system in ("supply", "return", "exhaust", "outdoor_air"):
         if system in systems:
             rows.append((duct_draw.duct_sample(system), f"{marks.SYSTEM_WORDS[system]} duct"))
     if crossed:
         rows.append((duct_draw.lower_sample, "Duct passing under another"))
-    if risers:
-        rows.append((duct_draw.riser_sample, "Duct rising or dropping"))
+    for system in ("supply", "return", "exhaust", "outdoor_air"):
+        if system in risers:
+            rows.append((duct_draw.riser_sample(system),
+                         f"{marks.SYSTEM_WORDS[system]} duct, rising or dropping"))
     if wrapped:
         rows.append((swatch(_system_layer("outdoor_air"), REFERENCE, "PHANTOM"),
                      "Outside of duct insulation"))
@@ -325,19 +353,14 @@ def _notes(plan: Plan, blocked: bool, heat: bool, words: set[str], ducts: bool) 
 
 
 def _elsewhere(plan: Plan, words: set[str]) -> str:
-    """Which plans UP, DOWN, ABOVE and BELOW send the reader to."""
-    said = " ".join(words).split()
-    tags = [primary.tag for primary, _here in plan.house.plan.levels()]
-    at = next(i for i, (_p, here) in enumerate(plan.house.plan.levels())
-              if plan.storey in {s.tag for s in here})
-    index, found = view_index(plan.house), []
-    for way, names, step in (("up or above", {"UP", "ABOVE"}, 1),
-                             ("down or below", {"DOWN", "BELOW"}, -1)):
-        there = tags[at + step] if 0 <= at + step < len(tags) else ""
-        ref = index.where(f"hvac.{there}") if f"hvac.{there}" in index.known else ""
-        if names & set(said) and ref:
-            found.append(f"{way}, see {ref}")
-    return f"Ducts marked {'; '.join(found)}." if found else ""
+    """Which plans the labels' ABOVE and BELOW send the reader to."""
+    found = [f"{way.lower()}, see {sheet}" for way, step in (("ABOVE", 1), ("BELOW", -1))
+             if way in words and (sheet := _next_sheet(plan, step))]
+    up, down = _next_sheet(plan, 1), _next_sheet(plan, -1)
+    passing = (f"Ducts marked up and down pass through: up to {up}, down to {down}."
+               if _PASSING in words and up and down else "")
+    ends = f"Ducts from or to {'; '.join(found)}." if found else ""
+    return " ".join(part for part in (ends, passing) if part)
 
 
 def _room_at(plan: Plan, ring) -> str:

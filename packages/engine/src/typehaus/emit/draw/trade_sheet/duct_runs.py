@@ -1,8 +1,8 @@
-"""The part of each duct one storey's plan shows: its runs at that storey's height, and where it
-goes through the floor above or below.
+"""The part of each duct one storey's plan shows, and where each end of it goes on.
 
 A storey's height is its own floor up to the next, so a duct in the joists over the basement is
-on the basement's plan and one in the joists over the main floor on the main floor's.
+on the basement's plan and one in the joists over the main floor on the main floor's. A stretch
+is whole on one plan (``duct_stretches``); wherever it goes on to another, both plans mark it.
 """
 
 from __future__ import annotations
@@ -13,17 +13,22 @@ from dataclasses import dataclass, field
 from shapely.geometry import LineString, MultiPoint, Point, Polygon
 
 from typehaus.emit.draw._shared import to_in
+from typehaus.emit.draw.duct_stretches import (
+    FLAT_M,
+    RISE_M,
+    Rise,
+    Stretch,
+    duct_stretches,
+    floors,
+    level_at,
+)
 from typehaus.emit.draw.elevation_project import solid_vertices
 from typehaus.emit.draw.hvacplan import _ducts_on
 from typehaus.emit.draw.model_memo import memo
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedDuct, ResolvedModel
 
-_RISE_M = 0.45        #: a vertical leg this tall shows as a riser
-_THROUGH_M = 0.9      #: and one from another plan's duct needs this much of the storey
-_FLAT_M = 0.5 * M_PER_IN
 _NEAR_M = 0.1
-_BY_M = 0.6           #: a run that ends this close to its register is seen to serve it
 
 Pt = tuple[float, float]
 
@@ -32,13 +37,12 @@ Pt = tuple[float, float]
 class Riser:
     at: Pt                      #: metres
     shape: Polygon              #: its section, model inches
-    up: bool = False            #: goes on through the floor over this storey
+    up: bool = False            #: goes on to a plan over this one
     down: bool = False
 
     @property
-    def words(self) -> str:
-        return "UP AND DOWN" if self.up and self.down else (
-            "UP" if self.up else "DOWN" if self.down else "")
+    def ways(self) -> tuple[str, ...]:
+        return (*(("UP",) if self.up else ()), *(("DOWN",) if self.down else ()))
 
 
 @dataclass
@@ -55,15 +59,20 @@ class Shown:
         """Whether a run comes over ``at`` on this plan."""
         return any(LineString(run).distance(Point(at)) < _NEAR_M for run in self.runs)
 
+    def pieces(self) -> list[list[int]]:
+        """The runs by number, those that meet at a riser together: each group is lettered."""
+        out: list[list[int]] = []
+        for i, run in enumerate(self.runs):
+            if out and math.dist(self.runs[out[-1][-1]][-1], run[0]) < FLAT_M:
+                out[-1].append(i)
+            else:
+                out.append([i])
+        return out
 
-def band(model: ResolvedModel, storey: str) -> tuple[float, float]:
-    """The heights ``storey``'s plan covers, metres: its level's floor to the next one's."""
-    floors = [primary.elevation.meters for primary, _here in model.plan.levels()]
-    here = next(primary.elevation.meters for primary, level in model.plan.levels()
-                if storey in {s.tag for s in level} | {primary.tag})
-    over = [z for z in floors if z > here + 1e-6]
-    return (here if any(z < here - 1e-6 for z in floors) else -math.inf,
-            min(over) if over else math.inf)
+
+def level_of(house: ResolvedModel, storey: str) -> int:
+    return next(i for i, (primary, here) in enumerate(house.plan.levels())
+                if storey in {s.tag for s in here} | {primary.tag})
 
 
 def shown_ducts(house: ResolvedModel, storey: str) -> list[Shown]:
@@ -72,7 +81,7 @@ def shown_ducts(house: ResolvedModel, storey: str) -> list[Shown]:
 
 
 def _shown(house: ResolvedModel, storey: str) -> list[Shown]:
-    low, high = band(house, storey)
+    level = level_of(house, storey)
     home = {d.uid for tag in house.plan.level_of(storey) for d in _ducts_on(house, tag)}
     out = []
     for duct in house.ducts:
@@ -80,111 +89,115 @@ def _shown(house: ResolvedModel, storey: str) -> list[Shown]:
             if duct.uid in home:
                 out.append(Shown(duct, True, [list(duct.path)], [0.0]))
             continue
-        found = _part(house, duct, low, high, duct.uid in home)
+        found = _part(house, duct, level, duct.uid in home)
         if found.runs or found.risers or found.home:
             out.append(found)
     return out
 
 
-def _part(house: ResolvedModel, duct: ResolvedDuct, low: float, high: float,
-          home: bool) -> Shown:
+def _part(house: ResolvedModel, duct: ResolvedDuct, level: int, home: bool) -> Shown:
     found = Shown(duct, home)
-    points = list(zip(duct.path, duct.z_m, strict=True))
-    run: list[Pt] = []
-    zs: list[float] = []
-
-    def close() -> None:
-        if len(run) > 1:
-            found.runs.append(list(run))
-            found.heights.append(sum(zs) / len(zs))
-        run.clear()
-        zs.clear()
-
-    drops: list[tuple[Pt, float, float]] = []
-    for (a, za), (b, zb) in zip(points, points[1:], strict=False):
-        if math.dist(a, b) < _FLAT_M:
-            if drops and math.dist(drops[-1][0], a) < _FLAT_M:
-                at, z0, z1 = drops.pop()
-                drops.append((at, min(z0, za, zb), max(z1, za, zb)))
-            else:
-                drops.append((a, min(za, zb), max(za, zb)))
+    for part, before, after in _route(house, duct):
+        if isinstance(part, Stretch):
+            if part.level != level:
+                continue
+            found.runs.append(list(part.path))
+            found.heights.append(part.z)
+            for at, there in ((part.path[0], before), (part.path[-1], after)):
+                if there not in (None, level):      # a register in the floor over its run
+                    found.risers.append(Riser(at, _section(house, duct, at), there > level,
+                                              there < level))
             continue
-        if low <= (za + zb) / 2.0 < high:
-            if not run or math.dist(run[-1], a) > _FLAT_M:
-                close()
-                run.append(a)
-            run.append(b)
-            zs.append((za + zb) / 2.0)
-        else:
-            close()
-    close()
-    for at, z0, z1 in drops:
-        held = min(z1, high) - max(z0, low)
-        beside = any(math.dist(p, at) < _FLAT_M for r in found.runs for p in r)
-        ends = _ends_on(house, duct, at, low, high)
-        up, down = z1 > high or "up" in ends, z0 < low or "down" in ends
-        if held > (_RISE_M if beside or home else _THROUGH_M) or (
-                beside and (up or down) and z1 - z0 > _RISE_M):
-            found.risers.append(Riser(at, _section(house, duct, at), up, down))
-    for at in (duct.path[0], duct.path[-1]):     # a register in the floor right over a run
-        ends = _ends_on(house, duct, at, low, high)
-        if ends and all(math.dist(r.at, at) > _FLAT_M for r in found.risers):
-            found.risers.append(Riser(at, _section(house, duct, at), "up" in ends,
-                                      "down" in ends))
+        low, high = sorted((before, after))
+        if low <= level <= high and (part.tall > RISE_M if low == high
+                                     else not _named_here(house, duct, part, level)):
+            found.risers.append(Riser(part.at, _section(house, duct, part.at), level < high,
+                                      level > low))
     return found
 
 
-def _ends_on(house: ResolvedModel, duct: ResolvedDuct, at: Pt, low: float,
-             high: float) -> set[str]:
-    """Which way the duct goes on at ``at`` to a register or hood on another storey's plan."""
+def _route(house: ResolvedModel, duct: ResolvedDuct) -> list[tuple]:
+    """``(part, before, after)`` in path order, the last two the plans that what it meets is
+    on. A stretch has them at its duct's own ends only: a riser marks itself."""
+    return memo(house, ("duct route", duct.uid), lambda: _read_route(house, duct))
+
+
+def _read_route(house: ResolvedModel, duct: ResolvedDuct) -> list[tuple]:
+    ladder = floors(house)
+    parts = duct_stretches(ladder, duct)
+    out = []
+    for i, part in enumerate(parts):
+        sides = []
+        for near, end in ((i - 1, 0), (i + 1, 1)):
+            beside = parts[near] if 0 <= near < len(parts) else None
+            if isinstance(part, Stretch):
+                sides.append(None if beside is not None
+                             else _end_level(house, duct, end, part.level))
+            elif isinstance(beside, Stretch):
+                sides.append(beside.level)
+            else:
+                here = level_at(ladder, part.last if end else part.first)
+                sides.append(here if beside is not None else _end_level(house, duct, end, here))
+        out.append((part, *sides))
+    return out
+
+
+def _end_level(house: ResolvedModel, duct: ResolvedDuct, end: int, here: int) -> int:
+    """The plan showing what the duct's end lands on; ``here`` where this one does."""
+    meets = _meets(house, duct)[end]
+    if meets.other is None or meets.kind == "cap":
+        return here
+    other = next((d for d in house.ducts if d.tag == meets.other), None)
+    if other is None:
+        things = memo(house, "element levels", lambda: {
+            e.tag: i for i, (_primary, storeys) in enumerate(house.plan.levels())
+            for storey in storeys for e in house.plan.storey_elements(storey.tag)})
+        return things.get(meets.other, here)
+    if len(other.z_m) != len(other.path):
+        return here
+    at, z = Point(duct.path[-1 if end else 0]), duct.z_m[-1 if end else 0]
+    reach = max(other.width_m, _NEAR_M)
+    on = set()
+    for part in duct_stretches(floors(house), other):
+        if isinstance(part, Stretch):
+            on |= {part.level} if LineString(part.path).distance(at) <= reach else set()
+        elif at.distance(Point(part.at)) <= reach and (
+                min(part.first, part.last) - reach <= z <= max(part.first, part.last) + reach):
+            on.add(here)                    # met on its way past, where its riser shows
+    return min(on, key=lambda level: (abs(level - here), level)) if on else here
+
+
+def _named_here(house: ResolvedModel, duct: ResolvedDuct, part: Rise, level: int) -> bool:
+    """Whether a riser only pokes through a floor to a register or machine of ``level``'s plan,
+    whose own label says where its duct comes from."""
+    route = _route(house, duct)
+    at_end = [end for end in (0, 1) if route[-1 if end else 0][0] is part
+              and route[-1 if end else 0][1 + end] == level
+              and _meets(house, duct)[end].other not in {d.tag for d in house.ducts}]
+    ladder = floors(house)
+    low = ladder[level] if level else -math.inf
+    high = ladder[level + 1] if level + 1 < len(ladder) else math.inf
+    held = min(max(part.first, part.last), high) - max(min(part.first, part.last), low)
+    return bool(at_end) and held <= RISE_M
+
+
+def _meets(house: ResolvedModel, duct: ResolvedDuct):
     from typehaus.emit.draw.trade_sheet.duct_flow import duct_flows
 
-    floors = memo(house, "register floors", lambda: {
-        e.tag: primary.elevation.meters for primary, here in house.plan.levels()
-        for storey in here for e in house.plan.storey_elements(storey.tag)
-        if e.element_kind in ("Register", "Equipment")})
-    out = set()
-    for index, meets in zip((0, -1), duct_flows(house)[duct.tag].ends, strict=True):
-        floor = floors.get(meets.other or "")
-        if (floor is None or meets.kind in (None, "cap", "joined")
-                or math.dist(duct.path[index], at) > _FLAT_M
-                or not low <= duct.z_m[index] < high):
-            continue
-        if floor >= high - 1e-6:
-            out.add("up")
-        elif floor < low - 1e-6:
-            out.add("down")
-    return out
+    return duct_flows(house)[duct.tag].ends
 
 
 def arrives(house: ResolvedModel, duct: ResolvedDuct, at: str, storey: str) -> str:
     """``above`` or ``below``: where ``duct`` comes from to the thing ``at`` on ``storey``'s
     plan; "" where the plan shows it running there."""
-    from typehaus.emit.draw.trade_sheet.duct_flow import duct_flows
-
-    index = next((i for i, meets in enumerate(duct_flows(house)[duct.tag].ends)
-                  if meets.other == at and meets.kind != "cap"), None)
-    if index is None or len(duct.z_m) != len(duct.path):
+    end = next((i for i, meets in enumerate(_meets(house, duct))
+                if meets.other == at and meets.kind != "cap"), None)
+    if end is None or len(duct.z_m) != len(duct.path):
         return ""
-    end = duct.path[-1 if index else 0]
-    if any(math.dist(end, p) < _BY_M for part in shown_ducts(house, storey)
-           if part.duct.uid == duct.uid for run in part.runs for p in (run[0], run[-1])):
-        return ""
-    low, high = band(house, storey)
-    path, z = (list(duct.path), list(duct.z_m)) if index == 0 else (
-        list(duct.path)[::-1], list(duct.z_m)[::-1])
-    if z[0] < low:
-        return "below"
-    if z[0] >= high:
-        return "above"
-    for a, b, zb in zip(path, path[1:], z[1:], strict=False):
-        if math.dist(a, b) >= _FLAT_M:
-            return ""
-        if zb < low:
-            return "below"
-        if zb >= high:
-            return "above"
-    return ""
+    part, before, after = _route(house, duct)[-1 if end else 0]
+    far = part.level if isinstance(part, Stretch) else (before if end else after)
+    here = level_of(house, storey)
+    return "" if far == here else "above" if far > here else "below"
 
 
 def _section(house: ResolvedModel, duct: ResolvedDuct, at: Pt) -> Polygon:

@@ -1,7 +1,7 @@
 """How a duct prints: each kind of air by a line pattern of its own, with color to help.
 
-Supply is open, return hatched, exhaust dark down one side, outdoor air with a center line, as
-their grilles are marked. Where two cross, the higher one is whole and the lower one dashed.
+Supply is open, return hatched, exhaust dark down one side, outdoor air barred like a ladder; a
+riser carries its duct's pattern. Where two cross, the higher one is whole, the lower dashed.
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ Pt = tuple[float, float]
 _TINT = {"supply": "#e3eefa", "return": "#f6e3d8", "exhaust": "#eeeed8", "outdoor_air": "#dcefe2"}
 _DARK = "#77803a"           #: the exhaust duct's dark side
 _HATCH_IN = 0.10            #: paper between a return duct's hatch lines
+_BAR_IN = 0.07              #: and between an outdoor air duct's bars
 _ARROW_IN = 0.10            #: an air arrow's length
 _ARROW_LEG_IN = 0.36        #: the shortest leg that takes one
 _ARROW_EVERY_IN = 3.5
@@ -37,14 +38,17 @@ class Laid:
 
     crossed: bool = False               #: one passes under another
     bodies: dict[str, list] = field(default_factory=dict)          #: duct tag -> its runs' areas
-    legs: dict[str, list[LineString]] = field(default_factory=dict)
-    #: the straight pieces of its middle that no higher duct covers, in path order
+    legs: dict[tuple[str, int], list[LineString]] = field(default_factory=dict)
+    #: (tag, run) -> the straight pieces of its middle that no higher duct covers
 
-    def spots(self, tag: str, per: float) -> list[Pt]:
+    def seen(self, tag: str, runs: Sequence[int]) -> list[LineString]:
+        return [leg for i in runs for leg in self.legs.get((tag, i), ())]
+
+    def spots(self, tag: str, runs: Sequence[int], per: float) -> list[Pt]:
         """Where to letter a duct: on its long legs, clear of its neighbors first."""
         others = union_all([b for t, bodies in self.bodies.items() if t != tag for b in bodies])
         out = []
-        for leg in self.legs.get(tag, ()):
+        for leg in self.seen(tag, runs):
             steps = (0.5, 0.3, 0.7, 0.15, 0.85) if leg.length > 0.8 * per else (0.5,)
             for t in steps:
                 at = leg.interpolate(t, normalized=True)
@@ -55,14 +59,14 @@ class Laid:
 
 
 def draw_ducts(c: Canvas, shown: Sequence[Shown], forward: dict[str, bool | None]) -> Laid:
-    """Every run, the highest first; then the risers and the arrows over them."""
+    """Every run, the highest first; then the arrows over them."""
     over, laid = None, Laid()
     runs = []
     for part in shown:      # each the way its air goes, so joined ducts darken one side
         turn = -1 if forward.get(part.duct.tag) is False else 1
-        runs += [(z, part.duct, [to_in(p) for p in run][::turn])
-                 for run, z in zip(part.runs, part.heights, strict=True)]
-    for _z, duct, plan in sorted(runs, key=lambda r: -r[0]):
+        runs += [(z, part.duct, i, [to_in(p) for p in run][::turn])
+                 for i, (run, z) in enumerate(zip(part.runs, part.heights, strict=True))]
+    for _z, duct, i, plan in sorted(runs, key=lambda r: -r[0]):
         half = duct.width_m / M_PER_IN / 2.0
         body = _band(plan, half)
         laid.crossed |= over is not None and body.intersection(over).area > half * half
@@ -77,14 +81,13 @@ def draw_ducts(c: Canvas, shown: Sequence[Shown], forward: dict[str, bool | None
         laid.bodies.setdefault(duct.tag, []).append(body)
         for a, b in zip(plan, plan[1:], strict=False):
             leg = LineString([a, b]) if over is None else LineString([a, b]).difference(over)
-            laid.legs.setdefault(duct.tag, []).extend(
+            laid.legs.setdefault((duct.tag, i), []).extend(
                 g for g in getattr(leg, "geoms", (leg,)) if g.length > 1.0)
         over = body if over is None else union_all([over, body])
     for part in shown:
-        for riser in part.risers:
-            draw_riser(c, riser, part.duct.system)
         if forward.get(part.duct.tag) is not None:
-            _arrows(c, laid.legs.get(part.duct.tag, ()), part.duct.width_m / M_PER_IN / 2.0)
+            for i in range(len(part.runs)):
+                _arrows(c, laid.seen(part.duct.tag, [i]), part.duct.width_m / M_PER_IN / 2.0)
     return laid
 
 
@@ -108,9 +111,21 @@ def _body(c: Canvas, system: str, plan: Sequence[Pt], half: float, body, over) -
     if system == "return":
         _strokes(c, _hatch(seen, _HATCH_IN * c.per), layer, REFERENCE)
     elif system == "outdoor_air":
-        line = LineString(plan)
-        _strokes(c, line if over is None else line.difference(over), layer, LIGHT,
-                 linetype="CENTER")
+        _strokes(c, _bars(plan, half, _BAR_IN * c.per).intersection(seen), layer, LIGHT)
+
+
+def _bars(plan: Sequence[Pt], half: float, step: float) -> MultiLineString:
+    """Short lines square across a run."""
+    out = []
+    for (x0, y0), (x1, y1) in zip(plan, plan[1:], strict=False):
+        length = math.dist((x0, y0), (x1, y1))
+        if length < 1e-6:
+            continue
+        u, v = (x1 - x0) / length, (y1 - y0) / length
+        for n in range(1, int(length / step) + 1):
+            x, y = x0 + u * step * (n - 0.5), y0 + v * step * (n - 0.5)
+            out.append(((x - v * half, y + u * half), (x + v * half, y - u * half)))
+    return MultiLineString(out)
 
 
 def _hatch(shape, step: float) -> MultiLineString:
@@ -131,17 +146,33 @@ def _strokes(c: Canvas, shape, layer: str, weight: float, *, soft: float = 0.0,
             c.line(list(line.coords), layer, weight, linetype=linetype, soft=soft)
 
 
+def draw_risers(c: Canvas, shown: Sequence[Shown]) -> None:
+    """After the machines: a machine's openings stand inside its outline."""
+    for part in shown:
+        for riser in part.risers:
+            draw_riser(c, riser, part.duct.system)
+
+
 def draw_riser(c: Canvas, riser: Riser, system: str) -> None:
-    """A duct seen on end: its section, crossed."""
-    at = (riser.shape.centroid.x, riser.shape.centroid.y)
+    """A duct seen on end: supply crossed, return one diagonal, exhaust half dark, outdoor air
+    barred, as the runs and the grilles are."""
+    shape = riser.shape
+    at = (shape.centroid.x, shape.centroid.y)
     if not c.holds(at):
         return
     layer = _system_layer(system)
-    ring = list(riser.shape.exterior.coords)[:-1]
+    ring = list(shape.exterior.coords)[:-1]
     glyphs.closed(c, ring, layer, fill=_TINT.get(system, "#e4e4e4"))
-    x0, y0, x1, y1 = riser.shape.bounds
-    for a, b in (((x0, y0), (x1, y1)), ((x0, y1), (x1, y0))):
-        _fixed(c, LineString([a, b]).intersection(riser.shape), layer)
+    x0, y0, x1, y1 = shape.bounds
+    if system == "exhaust":
+        c.fill(Polygon([(x0, y0), (x1, y0), (x1, y1)]).intersection(shape), _DARK)
+    if system == "outdoor_air":
+        marks = [((x0, y0 + t * (y1 - y0)), (x1, y0 + t * (y1 - y0))) for t in (0.25, 0.5, 0.75)]
+    else:
+        marks = [((x0, y0), (x1, y1)), *([((x0, y1), (x1, y0))] if system == "supply" else [])]
+    for a, b in marks:
+        _fixed(c, LineString([a, b]).intersection(shape), layer)
+    c.line(ring, layer, PROFILE, closed=True, fixed=True)
 
 
 def _fixed(c: Canvas, shape, layer: str) -> None:
@@ -197,5 +228,8 @@ def lower_sample(c: Canvas, at: Pt) -> None:
     _body(c, "supply", low, h * 0.8, _band(low, h * 0.8), upper)
 
 
-def riser_sample(c: Canvas, at: Pt) -> None:
-    draw_riser(c, Riser(at, Polygon(glyphs.ring(at, 0.075 * c.per))), "supply")
+def riser_sample(system: str):
+    def sample(c: Canvas, at: Pt) -> None:
+        draw_riser(c, Riser(at, Polygon(glyphs.ring(at, 0.075 * c.per))), system)
+
+    return sample
