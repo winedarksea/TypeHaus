@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.scene import ArchDimension, Polyline, Text
@@ -9,6 +10,7 @@ from typehaus.emit.draw.typography import feet_inches_8th
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.field.drawing import Drawing
+    from typehaus.emit.draw.sheet_geometry import Rect
 
 DIMS_LAYER = "A-ANNO-DIMS"
 _TICK_IN = 0.3        #: the longest tick of a string
@@ -46,6 +48,45 @@ def measured(drawing: Drawing) -> dict[int, tuple[Point, Point]]:
             if (found := _ends(node.content, at, node.rotation == 90.0, marks, per)) is not None:
                 out[i] = found
     return out
+
+
+def left_over(drawing: Drawing, cut: Collection[int], shown: Collection[int]) -> set[int]:
+    """What of ``shown`` the figures in ``cut`` leave with nothing to say: a figure set beside
+    its own too short span, next to a cut one, and the line and ticks of a string that has no
+    figure left."""
+    ends, nodes = drawing.measured, drawing.scene.nodes
+    corners = {end for i in cut for end in ends[i]}
+    out = {i for i in shown if i in ends and i not in cut and i in drawing.letters
+           and corners & set(ends[i]) and _length(ends[i]) < _width(drawing.letters[i][0])}
+    gone = {*cut, *out}
+    said = [(node.anchor[0] * drawing.per, node.anchor[1] * drawing.per)
+            for i in shown if i not in gone and isinstance(node := nodes[i], Text)
+            and node.layer == DIMS_LAYER]
+    for across, at in {_line(ends[i]) for i in gone}:
+        if any(abs(point[across] - at) < _BESIDE_IN for point in said):
+            continue
+        for i in shown:
+            node = nodes[i]
+            if isinstance(node, Polyline) and node.layer == DIMS_LAYER and len(node.points) == 2:
+                a, b = (point[across] * drawing.per for point in node.points)
+                if abs((a + b) / 2.0 - at) < _LINE_IN and abs(a - b) < _TICK_IN:
+                    out.add(i)
+    return out
+
+
+def _length(ends: tuple[Point, Point]) -> float:
+    (a, b), (c, d) = ends
+    return max(abs(a - c), abs(b - d))
+
+
+def _width(box: Rect) -> float:
+    return max(box[2] - box[0], box[3] - box[1])
+
+
+def _line(ends: tuple[Point, Point]) -> tuple[int, float]:
+    """``(1, v)`` for a level string at ``v``, ``(0, u)`` for an upright one at ``u``."""
+    (a, b), (c, d) = ends
+    return (1, round(b, 3)) if abs(a - c) >= abs(b - d) else (0, round(a, 3))
 
 
 def _ends(text: str, at: Point, upright: bool, marks: list[Point], per: float,

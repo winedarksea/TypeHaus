@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from typehaus.emit.draw.field.drawing import Drawing
+from typehaus.emit.draw.field.figures import left_over
 from typehaus.emit.draw.field.figures import ticks as ticks_of
 from typehaus.emit.draw.field.tiles import inside
 from typehaus.emit.draw.lineweights import LIGHT
@@ -69,9 +70,13 @@ def window(drawing: Drawing, rect: Rect) -> Window:
                  _holds(b, node, per) for b in cut.values()))]
     nodes = _whole_tags(nodes, drawing)
     # A figure whose string runs off the edge is read against the wrong tick.
-    opened = {id(drawing.scene.nodes[i]) for i, ends in drawing.measured.items()
+    opened = {i for i, ends in drawing.measured.items()
               if not all(inside((*end, *end), rect) for end in ends)}
-    nodes = [node for node in nodes if id(node) not in opened]
+    kept = {id(node) for node in nodes}
+    opened |= left_over(drawing, opened,
+                        {i for i, node in enumerate(drawing.scene.nodes) if id(node) in kept})
+    idle = {id(drawing.scene.nodes[i]) for i in opened}
+    nodes = [node for node in nodes if id(node) not in idle]
     x0, y0, x1, y1 = (v / per for v in rect)
     d = _FRAME_IN / per
     nodes.append(Polyline(points=((x0 + d, y0 + d), (x1 - d, y0 + d), (x1 - d, y1 - d),

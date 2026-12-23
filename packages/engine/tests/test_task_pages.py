@@ -7,9 +7,12 @@ from collections import Counter
 
 from _box_house import box_house
 
+from typehaus.emit.draw.field.drawing import Drawing
+from typehaus.emit.draw.field.tasks.crop import window
 from typehaus.emit.draw.field.tasks.marked import named
 from typehaus.emit.draw.field.write import index_of, plan_task_pages
 from typehaus.emit.draw.paper import ARCH_D
+from typehaus.emit.draw.scene import Frame, Polyline, Scene, Text
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.sheets import build_sheet_index
 from typehaus.emit.draw.view_index import set_view_index
@@ -50,3 +53,24 @@ def test_a_one_letter_mark_is_no_article_and_a_number_no_size():
     assert named("Lines 2, 3 and C also carry the canopy roof", known) == {"2", "3", "C"}
     assert named("1, 2", known) == {"1", "2"}
     assert named("Bear footings F1 to F3 on 2 ft of stone", known) == {"F1", "F2", "F3"}
+
+
+def test_a_string_cut_by_the_crop_prints_no_figure_and_no_ticks():
+    def line(*points):
+        return Polyline(points=points, layer="A-ANNO-DIMS")
+
+    def said(right: float) -> tuple[set[str], int]:
+        part = window(plan, (-1.0, -1.0, right, 1.0)).scene.nodes
+        return ({n.content for n in part if isinstance(n, Text)},
+                sum(isinstance(n, Polyline) and len(n.points) == 2 for n in part))
+
+    # 10'-0", then a 2" span lettered beside itself, then 5'-0"
+    ticks = [line((x - 3, -3), (x + 3, 3)) for x in (0, 120, 122, 182)]
+    figures = [Text(anchor=(x, 4), content=text, layer="A-ANNO-DIMS")
+               for x, text in ((60, "10'-0\""), (128, '2"'), (152, "5'-0\""))]
+    frame = Frame(paper=(17, 11), viewport=(0, 0, 16, 10), center=(0, 0), scale=0.25,
+                  scale_label='1/4" = 1\'-0"')
+    plan = Drawing("plan", Scene(name="plan", nodes=(*ticks, *figures)), frame)
+    assert said(5.0) == ({"10'-0\"", '2"', "5'-0\""}, 4)
+    assert said(3.0) == ({"10'-0\""}, 3)      # the 2" read only beside the 5'-0"
+    assert said(1.0) == (set(), 0)
