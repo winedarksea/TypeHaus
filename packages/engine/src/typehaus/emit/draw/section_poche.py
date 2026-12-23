@@ -16,6 +16,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import linemerge
 
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, REFERENCE
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.palette import detail_fill, library_hatch
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, Scene
 from typehaus.emit.draw.section_beyond import closed_off, reach_of, seen_beyond
@@ -371,13 +372,15 @@ def _ground(model: ResolvedModel, plane: CutPlane, cut: Cut, crop, pours: list[P
     def at(u: float) -> tuple[float, float]:
         return (u, plane.station_m) if axis == 0 else (plane.station_m, u)
 
-    surface = ground_surface(model)
+    surface = memo(model, "ground surface", lambda: ground_surface(model))
     grade = site_grade_elevation_m(model)
     low = [g for g in pours if g.bounds[1] * M_PER_IN < grade]
     floor = (min(g.bounds[1] for g in low) * M_PER_IN if low else grade) - _EARTH_UNDER_M
     soil: list[BaseGeometry] = []
     runs: list[list[Pt]] = []
-    for run in open_ground_along(model, LineString([at(lo), at(hi)])) if hi > lo else []:
+    open_ground = memo(model, ("open ground", plane, lo, hi), lambda: open_ground_along(
+        model, LineString([at(lo), at(hi)]))) if hi > lo else []
+    for run in open_ground:
         a, b = sorted(point[axis] for point in (run.coords[0], run.coords[-1]))
         steps = 1 if surface.flat else max(1, math.ceil((b - a) / _SAMPLE_M))
         line = [(u, surface.z_at(*at(u)))

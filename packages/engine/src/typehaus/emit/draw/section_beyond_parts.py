@@ -36,6 +36,7 @@ UZ = tuple[float, float]
 
 _THIN_M = 1e-5
 _PLANE_M = 0.02          #: walls whose near faces agree this well are one surface
+_BESIDE_M = 0.6          #: a solid this far outside the view cannot touch a line in it
 _PAST_M = 0.004          #: how far past the plane a solid must reach to be seen
 _WHOLE = frozenset({"column", "beam", "soffit", "railing", "eave_soffit", "fascia"})
 #: Drawn bar by bar: each shows as its own line, so none may hide its neighbours whole.
@@ -67,11 +68,12 @@ def looking(plane: CutPlane) -> ElevationView:
     return view_for("south" if plane.axis == "x" else "east")
 
 
-def seen_parts(model: ResolvedModel, plane: CutPlane, reach_m: float,
+def seen_parts(model: ResolvedModel, plane: CutPlane, reach_m: float, pane: BaseGeometry,
                bodies: frozenset[str] = frozenset()) -> list[Seen]:
-    """Every object whose near edge is within ``reach_m`` past the plane, unsorted. ``bodies``
+    """Every object in ``pane`` (metres) whose near edge is within ``reach_m`` past the plane,
+    unsorted, less such solids of it as stand clear of the pane. ``bodies``
     are the furnishings the drawing cuts, by uid: the rest of each is drawn too."""
-    looker = _Looker(plane, reach_m)
+    looker = _Looker(plane, reach_m, pane)
     geometry = model.geometry
     sticks = {f"{host.uid}::framing" for group in (model.stairs, model.braces) for host in group}
     roofs = {f"{roof.uid}::framing": roof for roof in model.roofs}
@@ -105,9 +107,10 @@ def seen_parts(model: ResolvedModel, plane: CutPlane, reach_m: float,
     return list(out.values())
 
 
-def buried_parts(model: ResolvedModel, plane: CutPlane, reach_m: float) -> list[Seen]:
+def buried_parts(model: ResolvedModel, plane: CutPlane, reach_m: float,
+                 pane: BaseGeometry) -> list[Seen]:
     """The posts past the plane and the pads they stand on, for the ground to hide."""
-    looker = _Looker(plane, reach_m)
+    looker = _Looker(plane, reach_m, pane)
     out: dict[tuple, Seen] = {}
     posts = [s for s in model.solids if s.category == "column"]
     for solid in model.solids:
@@ -130,10 +133,18 @@ def _stands_on(post, pad) -> bool:
 
 
 class _Looker:
-    def __init__(self, plane: CutPlane, reach_m: float) -> None:
+    def __init__(self, plane: CutPlane, reach_m: float, pane: BaseGeometry) -> None:
+        self.pane = pane.buffer(_BESIDE_M).bounds
         self.view = looking(plane)
         self.near = self.view.depth_of(plane.station_m, plane.station_m)
         self.far = self.near + reach_m
+
+    def _in_pane(self, solid: GSolid) -> bool:
+        u0, z0, u1, z1 = self.pane
+        corners = solid_vertices(solid)
+        us = [self.view.u_of(x, y) for x, y, _z in corners]
+        return (min(us) <= u1 and max(us) >= u0 and min(c[2] for c in corners) <= z1
+                and max(c[2] for c in corners) >= z0)
 
     def _span(self, solid: GSolid) -> tuple[float, float]:
         depths = [self.view.depth_of(x, y) for x, y, _z in solid_vertices(solid)]
@@ -142,7 +153,8 @@ class _Looker:
     def _look(self, solids: Iterable[GSolid]) -> Iterator[tuple[float, BaseGeometry]]:
         for solid in solids:
             low, high = self._span(solid)
-            if high <= self.near + _PAST_M or low > self.far:
+            if high <= self.near + _PAST_M or low > self.far \
+                    or not self._in_pane(solid):
                 continue
             shape = self._shadow(solid, low < self.near)
             if shape is not None and not shape.is_empty:

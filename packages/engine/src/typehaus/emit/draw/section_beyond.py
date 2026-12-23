@@ -73,7 +73,7 @@ def _seen_beyond(model: ResolvedModel, plane: CutPlane, cut, window, reach: floa
     (u0, z0), (u1, z1) = window
     under = min(s.bounds[1] for s in (cut.solid, cut.earth) if not s.is_empty) * M_PER_IN
     pane = box(min(u0, u1), max(min(z0, z1), under), max(u0, u1), max(z0, z1))
-    parts = seen_parts(model, plane, reach, bodies)
+    parts = seen_parts(model, plane, reach, pane, bodies)
     out = Beyond()
     drawn: list[BaseGeometry] = []
     solid = closed_off(model, plane, cut, window)
@@ -201,7 +201,7 @@ def _in_the_ground(model: ResolvedModel, plane: CutPlane, reach: float, cut, pan
     if cut.earth.is_empty:
         return []
     earth = _metres(cut.earth)
-    parts = buried_parts(model, plane, reach)
+    parts = buried_parts(model, plane, reach, pane)
     posts = [p for p in parts if p.family == "column" and p.key in seen]
     pads = [p for p in parts if p.family != "column"
             and any(p.shape.distance(post.shape) < 0.05 for post in posts)]
