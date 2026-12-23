@@ -28,7 +28,6 @@ from typehaus.checks.code.mn_residential.attic import attic_access
 from typehaus.checks.code.mn_residential.attic_ventilation import attic_ventilation
 from typehaus.checks.code.mn_residential.circulation import hallway_width
 from typehaus.checks.code.mn_residential.egress import (
-    basement_storey_egress,
     egress_windows,
     exterior_door_landing,
     landing_step_verdict,
@@ -38,6 +37,7 @@ from typehaus.checks.code.mn_residential.egress_door import (
     egress_door_height,
     egress_door_width,
 )
+from typehaus.checks.code.mn_residential.egress_storey import basement_storey_egress
 from typehaus.checks.code.mn_residential.fall_protection import (
     guard_opening_limit,
     raised_surface_guard_height,

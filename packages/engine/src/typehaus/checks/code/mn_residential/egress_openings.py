@@ -27,8 +27,8 @@ from typehaus.checks.code.mn_residential.egress import (
     _meets_r310_2_1,
     _window_type,
     egress_window_rooms,
-    storey_escape,
 )
+from typehaus.checks.code.mn_residential.egress_storey import storey_escape
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import WindowOperation
