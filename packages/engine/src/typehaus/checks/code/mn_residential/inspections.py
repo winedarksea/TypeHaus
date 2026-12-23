@@ -298,7 +298,7 @@ MN_INSPECTIONS: tuple[InspectionSpec, ...] = (
                    "code.R303_3_local_exhaust", "mep.humid_room_pressure"),
         on_site=("equipment started and balanced", "ventilation controls labelled"),
         milestone="final",
-        code_refs=("IRC M1305",),
+        code_refs=("IMC 306",),
     ),
     InspectionSpec(
         id="final_electrical", label="Final electrical",

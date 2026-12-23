@@ -7,9 +7,10 @@ got wrong, because every failure is a *relationship* rather than a property of t
 
 * an intake within ten feet of a discharge short-circuits the machine — it recovers heat
   from air it just threw away, and it re-inhales whatever it just exhausted
-  (IRC M1602.2, ASHRAE 62.2-2019 §6.8);
-* an intake within three feet of a plumbing vent or a dryer exhaust draws sewer gas and
-  lint into every room the supply side feeds;
+  (IMC 501.3.1 item 3, ASHRAE 62.2-2019 §6.8);
+* an intake within ten feet of a plumbing vent and not three feet below it (IMC 401.4), or
+  within three feet of a dryer exhaust, draws sewer gas and lint into every room the supply
+  side feeds;
 * a hood set low on a rim band spends February under a drift, and a blocked intake stops
   the whole balanced system rather than half of it.
 
@@ -44,14 +45,15 @@ from typehaus.findings import Finding, Result
 from typehaus.model.enums import DuctSystem, EquipmentKind
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
-#: IRC M1602.2 / ASHRAE 62.2-2019 §6.8: an outdoor-air intake stands at least 10 ft from
+#: IMC 501.3.1 item 3 / ASHRAE 62.2-2019 §6.8: an outdoor-air intake stands at least 10 ft from
 #: any exhaust outlet. A manufacturer's manual may allow less for its own balanced pair —
 #: Broan's does — but the manual governs only the pair it ships, and the code figure is
 #: what an inspector reads, so the code figure is the one graded here.
 _INTAKE_TO_EXHAUST_FT = 10.0
-#: The same sections' separation from a plumbing vent terminal or a dryer exhaust. Shorter
-#: than the exhaust figure because those are point sources rather than a continuous plume.
-_INTAKE_TO_CONTAMINANT_FT = 3.0
+#: IMC 401.4: intake to a plumbing vent terminal, unless it stands this far below the vent.
+_INTAKE_TO_VENT_FT, _INTAKE_BELOW_VENT_FT = 10.0, 3.0
+#: ASHRAE 62.2 §6.8: intake to a dryer exhaust (the IMC states no figure).
+_INTAKE_TO_DRYER_FT = 3.0
 #: Height above finished grade an intake hood needs to stay clear of drifted snow. Judgment
 #: with a stated basis, in the same spirit as ``structural.snow``'s slide reach: there is no
 #: authored snow depth in the model and none is published as a design value the way ground
@@ -117,7 +119,7 @@ def _ends_outdoors(ctx: CheckContext, duct) -> bool:
     This is what separates the ERV's discharge from the house's other EXHAUST runs, and it
     is a fact about the geometry rather than a naming convention: a bath extract ends at the
     machine, in a room; the stale-air leg ends in the open air. The same probe
-    ``code.M1502_dryer_exhaust`` uses for M1502.3, for the same reason.
+    ``code.M1502_dryer_exhaust`` uses for IMC 504.4, for the same reason.
     """
     from shapely.geometry import Point
 
@@ -222,7 +224,7 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
     intakes = [d for d in ctx.model.ducts if d.system == DuctSystem.OUTDOOR_AIR.value]
     if not intakes:
         # Two different sentences hide behind "no outdoor-air run". A house that places no
-        # balanced ventilator at all has nothing for M1602.2 to govern — N/A, and the
+        # balanced ventilator at all has nothing for IMC 401.4 to govern — N/A, and the
         # permit line can gate on it. A house that places an ERV and then models no intake
         # duct has a real hole in its model, and that stays UNKNOWN.
         ventilators = [element for element in ctx.plan.all_elements()
@@ -231,16 +233,16 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
         if not ventilators:
             return [not_applicable(cid, "this house places no balanced ventilator, so "
                                         "there is no ERV intake or exhaust hood for "
-                                        "M1602.2 to locate", (), code="M1602.2")]
+                                        "IMC 401.4 to locate", (), code="IMC 401.4")]
         return [unknown(cid, f"{ventilators[0].tag} is placed but no DuctSystem.OUTDOOR_AIR "
                              f"run is modeled, so there is no intake hood to locate",
-                        tuple(v.tag for v in ventilators), code="M1602.2")]
+                        tuple(v.tag for v in ventilators), code="IMC 401.4")]
     out: list[Finding] = []
     grade = ctx.plan.project.site.grade
     grade_m = grade.meters if grade is not None else None
     discharges = [d for d in ctx.model.ducts
                   if d.system == DuctSystem.EXHAUST.value and _ends_outdoors(ctx, d)]
-    contaminants = _plumbing_vent_terminals(ctx) + _dryer_terminations(ctx)
+    vents, dryers = _plumbing_vent_terminals(ctx), _dryer_terminations(ctx)
 
     for intake in intakes:
         neighbours = _enclosing_walls(ctx, intake.storey)
@@ -249,7 +251,7 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
         if hood is None:
             out.append(unknown(cid, f"outdoor-air run {intake.tag} carries no elevations, "
                                     "so its hood cannot be located", (intake.tag,),
-                               code="M1602.2"))
+                               code="IMC 401.4"))
             continue
         for discharge in discharges:
             other = _outdoor_end(discharge)
@@ -259,30 +261,38 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
             if separation < _INTAKE_TO_EXHAUST_FT - 1e-6:
                 out.append(failed(
                     cid, f"{intake.tag}'s intake hood stands {separation:.1f}' from "
-                         f"{discharge.tag}'s discharge; IRC M1602.2 / ASHRAE 62.2 §6.8 "
+                         f"{discharge.tag}'s discharge; IMC 501.3.1 / ASHRAE 62.2 §6.8 "
                          f"want {_INTAKE_TO_EXHAUST_FT:.0f}' — the machine re-inhales what "
                          "it just threw away",
-                    (intake.tag, discharge.tag), code="M1602.2",
+                    (intake.tag, discharge.tag), code="IMC 501.3.1",
                     fix="move one hood along the facade, or carry both to the gable where "
                         "the separation is trivially made"))
             else:
                 out.append(passed(
                     cid, f"{intake.tag}'s intake stands {separation:.1f}' from "
                          f"{discharge.tag}'s discharge (>= {_INTAKE_TO_EXHAUST_FT:.0f}')",
-                    (), code="M1602.2"))
-        for tag, point in contaminants:
-            separation = _feet(hood, point)
-            if separation < _INTAKE_TO_CONTAMINANT_FT - 1e-6:
+                    (), code="IMC 501.3.1"))
+        for tag, point in vents:
+            separation, below = _feet(hood, point), (point[2] - hood[2]) / 0.3048
+            if (separation < _INTAKE_TO_VENT_FT - 1e-6
+                    and below < _INTAKE_BELOW_VENT_FT - 1e-6):
                 out.append(failed(
-                    cid, f"{intake.tag}'s intake hood stands {separation:.1f}' from {tag}; "
-                         f"{_INTAKE_TO_CONTAMINANT_FT:.0f}' is the minimum from a plumbing "
-                         "vent or a dryer exhaust",
-                    (intake.tag, tag), code="M1602.2"))
+                    cid, f"{intake.tag}'s intake hood stands {separation:.1f}' from plumbing "
+                         f"vent {tag}; IMC 401.4 wants {_INTAKE_TO_VENT_FT:.0f}', or the "
+                         f"intake {_INTAKE_BELOW_VENT_FT:.0f}' below it",
+                    (intake.tag, tag), code="IMC 401.4"))
+        for tag, point in dryers:
+            separation = _feet(hood, point)
+            if separation < _INTAKE_TO_DRYER_FT - 1e-6:
+                out.append(failed(
+                    cid, f"{intake.tag}'s intake hood stands {separation:.1f}' from dryer "
+                         f"exhaust {tag}; {_INTAKE_TO_DRYER_FT:.0f}' is the minimum",
+                    (intake.tag, tag), code="ASHRAE 62.2 §6.8"))
         out.extend(_intake_site_clearances(intake, hood, neighbours))
         if grade_m is None:
             out.append(unknown(cid, f"the site states no grade, so {intake.tag}'s hood "
                                     "height above it cannot be graded", (intake.tag,),
-                               code="M1602.2"))
+                               code="MN 1322 R403.5.11"))
             continue
         above_ft = (hood[2] - grade_m) / 0.3048
         if above_ft < _HOOD_ABOVE_GRADE_FT - 1e-6:
@@ -291,12 +301,12 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
                      f"{_HOOD_ABOVE_GRADE_FT * 12:.0f}\" is the cold-climate rule of thumb "
                      "for clearing drifted snow, and a blocked intake stops the whole "
                      "balanced system",
-                (intake.tag,), Result.FAIL, code="M1602.2",
+                (intake.tag,), Result.FAIL, code="MN 1322 R403.5.11",
                 fix="raise the hood to the storey above, or carry the run to a gable"))
         else:
             out.append(passed(
                 cid, f"{intake.tag}'s intake hood sits {above_ft * 12:.0f}\" above grade "
-                     f"(>= {_HOOD_ABOVE_GRADE_FT * 12:.0f}\")", (), code="M1602.2"))
+                     f"(>= {_HOOD_ABOVE_GRADE_FT * 12:.0f}\")", (), code="MN 1322 R403.5.11"))
     out.extend(exhaust_opening_clearances(ctx, discharges, _outdoor_end))
     return out
 

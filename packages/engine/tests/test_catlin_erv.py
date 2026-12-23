@@ -275,8 +275,8 @@ def test_the_intake_is_its_own_duct_system(catlin_model) -> None:
 
 
 def test_the_hoods_clear_the_code_separations(catlin_plan, catlin_model) -> None:
-    """IRC M1602.2 / ASHRAE 62.2 §6.8 want 10 ft intake-to-exhaust, 3 ft from a plumbing vent
-    or a dryer, and enough height to clear drifted snow.
+    """IMC 501.3.1 and 401.4 want 10 ft intake-to-exhaust, 10 ft from a plumbing vent or
+    3 ft below it, and enough height to clear drifted snow.
 
     The pair makes it at the NW chase by VERTICAL separation. ``erv_outdoor_terminals``
     measures a 3-D distance."""
@@ -296,12 +296,10 @@ def test_the_hoods_are_stacked_with_the_discharge_on_top(catlin_plan, catlin_mod
 
     What replaces it is the arrangement that makes the pair legal without ten feet of facade:
     stacked at one corner, EXHAUST ABOVE INTAKE. Two independent things want that order. An
-    exhaust plume rises, so an intake under it is the safe one. And IRC M1506.3 waives the
-    10 ft separation entirely "where the exhaust opening is located not less than 3 feet above
-    the air intake opening" — the engine does not implement that exception, and this pair does
-    not need it (12'-0" of rise clears the 10 ft on 3-D distance alone, 12'-2" between the two
-    boxes), but the ORDER is what the code blesses and reversing it would be wrong on both
-    counts.
+    exhaust plume rises, so an intake under it is the safe one. IRC M1506.3 waives the
+    10 ft at 3 ft of rise, but Minnesota strikes that chapter and IMC 501.3.1 has no such
+    waiver, so the pair must make the 10 ft (12'-0" of rise clears the 10 ft on 3-D distance alone, 12'-2" between the two
+    boxes), and the order still matters for the plume.
 
     ** THEY MOVED OFF THE WEST FACADE TO THE NORTH WALL ON 2026-09-15. ** Off the west wall
     each run had to sweep the NW chase to reach its hood, and the two sweeps carried twelve
@@ -332,7 +330,7 @@ def test_the_hoods_are_stacked_with_the_discharge_on_top(catlin_plan, catlin_mod
     exhaust_z = 10.0 + hoods["EQ-S-ERV-HOOD-EA"].mount.elevation.meters / _FT + 0.5
     assert intake_z == pytest.approx(1.0, abs=0.01)
     assert exhaust_z == pytest.approx(17.0, abs=0.01)
-    assert exhaust_z - intake_z >= 3.0, "IRC M1506.3 wants the exhaust >= 3 ft over the intake"
+    assert exhaust_z - intake_z >= 3.0, "the discharge stands over the intake"
 
     # The intake stands proud of the WEST cladding (x -7 1/4" - 6" = -1'-1 1/4") on W-M-W1C at
     # y=27'-6"; the discharge on the NORTH wall (y 36'-7 1/4" + 6"), inside the house's width.

@@ -4,9 +4,9 @@ An ERV that injects into an air handler's return hands its fresh air to the AH's
 distribution. With the AH blower off the air still enters, but it leaves through the nearest
 low-resistance path (catlin: the return grille into one study) instead of reaching the rooms
 the whole-house rate was counted for. So the delivered ventilation depends on a CONTROL
-SEQUENCE: the ventilator's interlock contacts call the air handler's fan (IRC M1505.4's
-"associated ducts and controls"; N1103.6 / MN 1322 R403.5 for the rate those controls make
-real). Ventilator manuals wire it as a furnace/air-handler interlock for exactly this case.
+SEQUENCE: the ventilator's interlock contacts call the air handler's fan (MN 1322 R403.5
+sets the rate those controls make real). Ventilator manuals wire it as a furnace/air-handler
+interlock for exactly this case.
 
 The sequence is authored, never inferred: ``Equipment.blower_interlock_ref`` names the other
 unit, on either machine. The COUPLING is derived — a walk over the duct graph from the
@@ -29,7 +29,7 @@ from typehaus.findings import Finding
 from typehaus.model.enums import EquipmentKind
 
 CID = "mep.erv_blower_interlock"
-CODE = "IRC M1505.4 / N1103.6 (MN 1322 R403.5); ventilator installation manual"
+CODE = "MN 1322 R403.5; ventilator installation manual"
 
 #: Machines whose blower carries a distribution a ventilator can ride.
 AIR_HANDLERS = frozenset({EquipmentKind.AIR_HANDLER, EquipmentKind.DUCTED_AIR_HANDLER,

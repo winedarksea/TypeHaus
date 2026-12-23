@@ -688,16 +688,16 @@ def test_dryer_exhaust_passes_a_short_run_and_fails_a_long_one():
             model=SimpleNamespace(rooms=[]),
         )
 
-    passing = [f for f in dryer_exhaust(_ctx(20)) if f.code_ref == "M1502.4.5.1"]
+    passing = [f for f in dryer_exhaust(_ctx(20)) if f.code_ref == "IMC 504.8.4.1"]
     assert _results(passing) == [Result.PASS]
     # One number moved: 20' to 40', past the 35' budget.
-    failing = [f for f in dryer_exhaust(_ctx(40)) if f.code_ref == "M1502.4.5.1"]
+    failing = [f for f in dryer_exhaust(_ctx(40)) if f.code_ref == "IMC 504.8.4.1"]
     assert _results(failing) == [Result.FAIL]
     assert "35'" in failing[0].message
 
 
 def test_dryer_exhaust_exempts_a_listed_condensing_dryer():
-    """M1502.1 — the section does not reach a ventless heat-pump dryer.
+    """IMC 504.1 — the section does not reach a ventless heat-pump dryer.
 
     Without ``ApplianceType.ductless`` there is nothing to tell one from a vented dryer:
     both are boxes named "dryer" with a 240V connection, so the check demanded a duct, and
@@ -718,7 +718,7 @@ def test_dryer_exhaust_exempts_a_listed_condensing_dryer():
     assert _results(dryer_exhaust(_ctx(vented, False))) == [Result.FAIL]
     findings = dryer_exhaust(_ctx(ductless, True))
     assert _results(findings) == [Result.PASS]
-    assert findings[0].code_ref == "M1502.1"
+    assert findings[0].code_ref == "IMC 504.1"
 
 
 def test_dryer_exhaust_charges_elbows_against_the_length_budget():
@@ -736,11 +736,11 @@ def test_dryer_exhaust_charges_elbows_against_the_length_budget():
             model=SimpleNamespace(rooms=[]))
 
     straight = [f for f in dryer_exhaust(_ctx([pt(ft(0), ft(0)), pt(ft(34), ft(0))]))
-                if f.code_ref == "M1502.4.5.1"]
+                if f.code_ref == "IMC 504.8.4.1"]
     assert _results(straight) == [Result.PASS]
     bent = [f for f in dryer_exhaust(_ctx([pt(ft(0), ft(0)), pt(ft(29), ft(0)),
                                            pt(ft(29), ft(5))]))
-            if f.code_ref == "M1502.4.5.1"]
+            if f.code_ref == "IMC 504.8.4.1"]
     assert _results(bent) == [Result.FAIL]
 
 

@@ -4,9 +4,8 @@ An outdoor unit on a deck is three problems the rest of the model does not see:
 
 1. **It has to be bolted down.** Not a preference — Gree's service manual (and every other
    manufacturer's) says to fix the unit's foot holes to a support rated well past the unit's
-   own weight, and IRC M1401.4 makes a manufacturer's installation instruction mandatory.
-   Section M1401.4 says it directly as well: *"supports and foundations shall prevent
-   excessive vibration, settlement or movement of the equipment."* A cabinet standing loose
+   own weight, and IMC 304.1 makes a manufacturer's installation instruction mandatory.
+   IMC 301.15 wants the unit and its support designed for the wind on it. A cabinet standing loose
    on a deck at storey height satisfies none of that.
 
 2. **The fastener has to land in the right member.** A deck that is also a roof over occupied
@@ -239,7 +238,7 @@ def _grade_unit(unit, deck_tag: str, connectors, runs, beams, nodes, blocks,
     if not anchors:
         return [_fail(
             f"{unit.tag} stands on deck {deck_tag} with no anchor: no Connector within "
-            f"{reach / 0.0254:.0f}\" of it names {deck_tag}. IRC M1401.4 adopts the "
+            f"{reach / 0.0254:.0f}\" of it names {deck_tag}. IMC 304.1 adopts the "
             f"manufacturer's instruction, and every outdoor-unit instruction requires the "
             f"foot holes bolted to a rated support",
             (unit.tag, deck_tag),
@@ -338,7 +337,7 @@ def deck_equipment_anchorage_capacity(ctx: CheckContext) -> list[Finding]:
         # coverage rule's own population rather than re-derived — see ``_graded_units``.
         return [_na("mep.deck_equipment_anchorage_capacity",
                     "no equipment stands on an exterior deck, so no deck anchorage exists "
-                    "to be designed", (), code="IRC M1401.4")]
+                    "to be designed", (), code="IMC 301.15 / 304.1")]
 
     out: list[Finding] = []
     for unit in units:
@@ -350,7 +349,7 @@ def deck_equipment_anchorage_capacity(ctx: CheckContext) -> list[Finding]:
             f"engine derives no tributary area, force coefficient or load-path share for "
             f"it, and an anchor schedule without a load is a drawing rather than a "
             f"calculation",
-            (unit.tag,), code="IRC M1401.4 / ASCE 7-16 §29",
+            (unit.tag,), code="IMC 301.15 / 304.1 / ASCE 7-16 §29",
             fix=f"seal `{_ANCHORAGE_KIND}/{unit.tag}` in engineering.toml"))
     return out
 

@@ -27,8 +27,8 @@ from typehaus.resolve.bath_scope import LAVATORY_ONLY_NOTE, lavatory_only_rooms
 # R303.1: aggregate glazing >= 8% of the floor area, openable >= 4%.
 _MIN_GLAZING_FRACTION = 0.08
 _MIN_OPENABLE_FRACTION = 0.04
-# R303.3 / M1507.3: a bathroom without an operable window needs mechanical exhaust at 50 cfm
-# intermittent or 20 cfm continuous.
+# R303.3: a bathroom without an operable window needs mechanical exhaust, 50 cfm intermittent
+# or 20 cfm continuous (IMC Table 403.3.1.1; Minnesota strikes IRC M1507).
 _MIN_BATH_EXHAUST_INTERMITTENT_CFM = 50.0
 _MIN_BATH_EXHAUST_CONTINUOUS_CFM = 20.0
 # R303.3's window alternative: 3 sf glazed, half of it openable.
@@ -189,7 +189,7 @@ def _exception_1(ctx: CheckContext, room):
               else "no R310 opening is required")
     return "pass", (f"R303.1 Exception 1 applies: {escape} and the "
                     f"whole-house system is installed ({provided:.0f} cfm vs "
-                    f"{required:.0f} cfm, M1505)")
+                    f"{required:.0f} cfm, MN 1322 R403.5)")
 
 
 def _exception_2(ctx: CheckContext, room, area_sf: float):
@@ -319,7 +319,7 @@ def room_exhaust_cfm(plan, room: str) -> float | None:
 
 @check(Tier.CODE, "code.R303_3_local_exhaust")
 def bathroom_exhaust(ctx: CheckContext) -> list[Finding]:
-    """R303.3 / M1507.3 — a bathroom needs an operable window or mechanical exhaust.
+    """R303.3 / IMC Table 403.3.1.1 — a bathroom needs an operable window or mechanical exhaust.
 
     The rate is read off the terminal, never assumed from the presence of a fan: a grille
     that states no ``design_cfm`` is UNKNOWN, not a pass. The *grille's* number is what
@@ -360,12 +360,12 @@ def bathroom_exhaust(ctx: CheckContext) -> list[Finding]:
                              f"{openable_sf:.1f} sf openable) nor an exhaust register; "
                              "R303.3 requires one", (bath.tag,), code))
             continue
-        # R303.3 / M1501.1: the air goes outdoors. A terminal with no run has nowhere
+        # R303.3 / Minn. R. 1346.0501: the air goes outdoors. A terminal with no run has nowhere
         # stated to send it; a run's far end is graded by mep.duct_connectivity/terminations.
         unrun = sorted(t.tag for t in terminals if t.duct_ref not in ducts)
         if unrun:
             out.append(_unknown(cid, f"{bath.tag} exhausts through {', '.join(unrun)} but no "
-                                "duct run carries it, so its discharge outdoors (M1501.1) "
+                                "duct run carries it, so its discharge outdoors (IMC 501.3) "
                                 "is not shown", (bath.tag, *unrun), code))
             continue
         rates = [_terminal_rate(terminal, registers, ducts) for terminal in terminals]

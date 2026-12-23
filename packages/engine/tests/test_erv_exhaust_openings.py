@@ -6,6 +6,7 @@ import dataclasses
 
 from _helpers import check_context
 
+from typehaus.checks.mep import erv_terminals
 from typehaus.checks.mep.erv_terminals import erv_outdoor_terminals
 from typehaus.findings import Result
 from typehaus.resolve.geometry import opening_center, wall_frame
@@ -42,3 +43,18 @@ def test_an_outlet_beside_a_window_that_opens_fails(catlin_plan, catlin_model_ro
         found = _exhaust_findings(catlin_plan, dataclasses.replace(model, ducts=ducts))
         verdicts += [f for f in found if f.result is Result.FAIL and "WIN-S-SUITE2" in f.message]
     assert len(verdicts) == 1
+
+
+def test_an_intake_near_a_plumbing_vent_must_stand_three_feet_below_it(
+        catlin_plan, catlin_model_ro, monkeypatch) -> None:
+    """IMC 401.4: 5' beside a vent fails, 5' under the same vent passes."""
+    hood = erv_terminals._first_end(
+        next(d for d in catlin_model_ro.ducts if d.tag == "DU-ERV-OA"))
+    said = []
+    for dx, dz in ((5.0, 0.0), (0.0, 5.0)):
+        vent = (hood[0] + dx * 0.3048, hood[1], hood[2] + dz * 0.3048)
+        monkeypatch.setattr(erv_terminals, "_plumbing_vent_terminals",
+                            lambda _ctx, vent=vent: [("VENT", vent)])
+        found = erv_outdoor_terminals(check_context(catlin_plan, catlin_model_ro))
+        said.append([f.code_ref for f in found if f.result is Result.FAIL])
+    assert said == [["IMC 401.4"], []]

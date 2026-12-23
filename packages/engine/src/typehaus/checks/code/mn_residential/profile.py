@@ -111,7 +111,7 @@ MN_2020 = JurisdictionProfile(
         "Since 2026-11-06 an I-joist IS graded once the house authors its maker's hole "
         "ladder (JoistHoleChart, end supports only), and an open-web truss once its deck "
         "quotes the maker's published web openings; anything else stays UNKNOWN. "
-        "Also covered: R310.2.3 window wells, M1502 dryer exhaust, and ch. 4714 (UPC) "
+        "Also covered: R310.2.3 window wells, IMC 504 dryer exhaust, and ch. 4714 (UPC) "
         "608.5/507.5 water-heater relief discharge and pan. "
         "Added 2026-08-15: R302.7 under-stair protection, R303.7/R303.8 interior and "
         "exterior stairway illumination (presence and switching only — illuminance is a "
@@ -301,7 +301,7 @@ MN_2020 = JurisdictionProfile(
                        ("code.R303_1_light_and_ventilation",), ("IRC R303.1",),
                        blocking=False),
         PermitItemSpec("Bathroom and kitchen exhaust", ("code.R303_3_local_exhaust",),
-                       ("IRC R303.3", "IRC M1507"), blocking=False),
+                       ("IRC R303.3", "IMC Table 403.3.1.1"), blocking=False),
         PermitItemSpec("Whole-house ventilation rate",
                        # The interlock is how an ERV riding an AH's ducts delivers the rate.
                        ("code.N1103_6_whole_house_ventilation", "mep.erv_blower_interlock"),
@@ -414,7 +414,7 @@ MN_2020 = JurisdictionProfile(
                         cite(NEC.RAPID_SHUTDOWN_DWELLING))),
         PermitItemSpec("Service surge protection", ("code.NEC_230_67_service_spd",),
                        (cite(NEC.SERVICE_SPD),)),
-        PermitItemSpec("Dryer exhaust", ("code.M1502_dryer_exhaust",), ("IRC M1502",),
+        PermitItemSpec("Dryer exhaust", ("code.M1502_dryer_exhaust",), ("IMC 504",),
                        blocking=False),
         # Gates since catlin authored EQ-S-HP1-AH's auxiliary pan and float switch (2026-11-12).
         PermitItemSpec("Condensate overflow protection", ("mep.condensate_overflow",),
@@ -633,7 +633,7 @@ MN_2020 = JurisdictionProfile(
         # equipment.
         PermitItemSpec("ERV outdoor-air intake and exhaust terminations",
                        ("mep.erv_outdoor_terminals", "mep.erv_terminal_lot_lines"),
-                       ("IRC M1602.2", "IMC 401.4", "IMC 501.3.1")),
+                       ("IMC 401.4", "IMC 501.3.1")),
         # Decisions #165-#166 (starter Cape P6).
         PermitItemSpec("Vent terminal clearances", ("mep.vent_termination_clearance",),
                        ("IFGC 503.8", "Minn. R. 1322.0403 R403.5.11")),
@@ -841,7 +841,7 @@ MN_2020 = JurisdictionProfile(
                        ("IRC R802.11", "ASCE 7-16 §26-30"), blocking=False),
         PermitItemSpec("Deck equipment anchorage capacity",
                        ("mep.deck_equipment_anchorage_capacity",),
-                       ("IRC M1401.4", "ASCE 7-16 §29"), blocking=False),
+                       ("IMC 301.15", "IMC 304.1", "ASCE 7-16 §29"), blocking=False),
     ),
     permit_exclusions=(
         # ** AHEAD OF THIS PROFILE'S OWN EDITION, AND THAT IS THE WHOLE REASON. ** R403.5 —
