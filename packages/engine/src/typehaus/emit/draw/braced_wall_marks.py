@@ -141,9 +141,11 @@ def _letter(index: int) -> str:
 
 def sheet_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
     """Every marked line on ``storey``'s level, each graded on its own storey."""
-    # Keyed on the set too: a finding's words may cite its sheets.
-    return list(memo(model, ("sheet_lines", storey, id(view_index(model))),
-                     lambda: _sheet_lines(model, storey)))
+    # Keyed on the set too: a finding's words may cite its sheets. The index is kept beside
+    # the lines so its id stays its own.
+    index = view_index(model)
+    return list(memo(model, ("sheet_lines", storey, id(index)),
+                     lambda: (index, _sheet_lines(model, storey)))[1])
 
 
 def _sheet_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
