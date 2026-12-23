@@ -12,9 +12,16 @@ from typer.testing import CliRunner
 
 from typehaus.checks.code.mn_residential.profile import get_profile
 from typehaus.cli.app import app
-from typehaus.emit.draw.packet import cited_elsewhere, packet_sheets, sheets_named
+from typehaus.emit.draw.packet import (
+    cited_elsewhere,
+    left_out,
+    packet_sheets,
+    packet_views,
+    sheets_named,
+)
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS, SERIES_SHEETS
 from typehaus.emit.trades import TRADES
+from typehaus.takeoff.framing_views import NOT_MARKED, SAME_FRAMING, framing_left_out
 from typehaus.takeoff.trade_sheets import (
     AUTHORED_DETAILS,
     EVERY_PACKET,
@@ -48,7 +55,7 @@ def test_every_permit_item_finds_its_trades():
 
 def test_the_plumber_gets_the_plumbing_sheets_and_no_bracing(catlin_sheet_index):
     index = catlin_sheet_index()
-    got = packet_sheets(index, ("plumbing",), ("main",), {})
+    got = packet_sheets(index, packet_views(index, ("plumbing",), ("main",), {}))
     views = {view.id for sheet in got for view in sheet.views}
     assert {*EVERY_PACKET, "plan.main", "foundation.plan", "schedule.plumbing"} <= views
     assert {v for sheet in index for view in sheet.views
@@ -68,6 +75,28 @@ def test_a_detail_goes_to_the_trades_it_names(catlin_model_ro):
     assert views_for(("tile",), [shower], named) == (shower,)
     assert views_for(("roofing",), [shower], named) == ()
     assert views_for(("roofing",), ["detail.UNNAMED"], named) == ("detail.UNNAMED",)
+
+
+def test_a_framer_gets_one_floor_line_detail_a_build_and_only_marked_sections(
+        catlin_model_ro, catlin_sheet_index):
+    index = catlin_sheet_index()
+    named = detail_trades(catlin_model_ro)
+    ids = [view.id for sheet in index for view in sheet.views]
+    out = framing_left_out(catlin_model_ro, ids, named)
+    framer = packet_views(index, ("framing",), ("main",), named, out)
+    floors = {v for v in ids if v.startswith("detail.storey_stack:")}
+    assert 0 < len(floors & framer) < len(floors) / 2
+    # The commonest finish stands for the build; its siblings are out.
+    assert "detail.storey_stack:rim:EXT_2X6_BOARD_BATTEN" in framer
+    assert "detail.storey_stack:rim:EXT_2X6" in out
+    assert "section.center" in framer
+    assert not any(v.startswith("section.SL-") for v in framer)
+    assert floors <= packet_views(index, ("spray_foam",), (), named, out)   # framing's rule only
+    # An unmarked wall section stays where the set has no other.
+    alone = "section.SL-S-WALLTYP-E"
+    assert alone not in framing_left_out(catlin_model_ro, ["section.center", alone], {})
+    told = left_out(index, framer, out, whole=False)
+    assert {line.why for line in told} == {SAME_FRAMING, NOT_MARKED}
 
 
 def test_a_reference_is_read_off_the_lettering():

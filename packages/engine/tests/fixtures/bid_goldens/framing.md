@@ -628,7 +628,6 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 - A-301
 - A-302
 - A-303
-- A-304
 - A-501
 - A-502
 - A-505
@@ -636,7 +635,6 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 - A-508
 - A-509
 - A-520
-- A-540
 - A-541
 - A-542
 - A-543

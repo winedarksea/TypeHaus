@@ -92,9 +92,13 @@ def _alone(spec: SheetSpec, view: SheetView, model: ResolvedModel) -> Content:
         return Content()
     own = own.model_copy(update={"frame": frame})
     after, keys = "", ()
-    if frame.scale_label == NTS_LABEL:
+    if frame.scale_label == NTS_LABEL or view.id.startswith("detail."):
+        # As that sheet drew it: a wall section broken to fit, its levels beside it.
+        from typehaus.emit.draw.section_callouts import called_from
+
         drawing = _drawing(PlacedView(view, own, frame, Caption(
-            view.bubble, view.title, NTS_LABEL, frame.scale)))
+            view.bubble, view.title, frame.scale_label, frame.scale,
+            called_from(model).get(view.id, ""))))
     else:
         drawing = _drawing(_measured(replace(view, scale=frame.scale_label), model, paper,
                                      spec.number))

@@ -5,9 +5,10 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 
+from typehaus.emit.draw.field.clear import corner, under_cell
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.front import head_lines
-from typehaus.emit.draw.field.pages import COLUMN_ROWS, FieldPage, FieldSheet, corner, under_cell
+from typehaus.emit.draw.field.pages import COLUMN_ROWS, FieldPage, FieldSheet
 from typehaus.emit.draw.field.signs import SignRoom
 from typehaus.emit.draw.field.strip import Strip, draw_match_lines, draw_strip
 from typehaus.emit.draw.paper import LEDGER, NTS_LABEL
@@ -87,14 +88,14 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, home: str = "", *,
         _notes(fig, page.notes)
     if page.goes_on:
         under.append(f"Continues on page {index + 2} of {len(sheet.pages)}")
-    where = sheet.tables_from
+    where = sheet.table_pages
     keyed = next((i for i, p in enumerate(sheet.pages) if p.keys), index)
-    if where is None and keyed != index:
+    if not where and keyed != index:
         under.append(f"Keys: page {keyed + 1} of {len(sheet.pages)}")
-    if where is not None and not (page.pieces or page.keys):
-        last = len(sheet.pages)
+    if where and not (page.pieces or page.keys):
         under.append("Keys, notes and tables: page" + (
-            f"s {where} to {last}" if last > where else f" {where}") + f" of {last}")
+            f"s {where[0]} to {where[-1]}" if where[-1] > where[0] else f" {where[0]}")
+            + f" of {len(sheet.pages)}")
     if sheet.tables_on:
         under.append(f"Schedules: {sheet.tables_on}")
     room = draw_strip(fig, model, Strip(

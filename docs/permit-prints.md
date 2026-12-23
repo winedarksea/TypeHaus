@@ -92,7 +92,8 @@ A new kind of mark takes a free prefix and a row there. `tests/test_set_marks.py
 
 `takeoff/trade_sheets.py` says which views each trade works from. A detail the house authored goes
 to the trades its `Slice.trades` names, or without any to every trade that takes the house's own
-details.
+details. Framing is the exception: it takes a section or detail only when `Slice.trades` says so
+(`takeoff/framing_views.py`), so mark the wall section a framer needs.
 
 ## Checking a change
 

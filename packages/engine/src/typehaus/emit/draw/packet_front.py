@@ -8,8 +8,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.callouts import sheet_sort_key
 from typehaus.emit.draw.issue_status import COVER, OpenItems
-from typehaus.emit.draw.packet import FRONT, Citation
+from typehaus.emit.draw.packet import FRONT, Citation, LeftOut
+from typehaus.emit.draw.pdf_navigation import DISCIPLINES
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.cover import GUTTER_IN, HEADING_IN, cover_box
 from typehaus.emit.draw.schedules.cover_index import draw_index
@@ -54,20 +56,34 @@ class FrontPage:
     indexes: tuple[str, ...]               #: numbers of the sheets that index the set
     items: OpenItems
     open_on: tuple[str, ...] = ()          #: sheets here that list open items of their own
+    left_out: tuple[LeftOut, ...] = ()     #: drawings of the crew's own kind it goes without
 
 
 def cited_block(page: FrontPage) -> ScheduleBlock:
     title = "REFERRED TO, NOT IN THIS PACKET"
     named = [(c, tuple(n for n in c.cited_on if n not in page.indexes)) for c in page.cited]
-    rows = [(c.number, c.title, _some(on)) for c, on in named if on]
-    rest = [c.number for c, on in named if not on]
+    out: dict[str, tuple[str, list[str]]] = {c.number: (c.title, [_some(on)])
+                                             for c, on in named if on}
+    for left in page.left_out:
+        some = f"Drawing{'s' * (len(left.bubbles) > 1)} {', '.join(left.bubbles)}: "
+        why = some + left.why[0].lower() + left.why[1:] if left.bubbles else left.why
+        out.setdefault(left.number, (left.title, []))[1].append(why)
+    rows = [(number, name, ". ".join(said))
+            for number, (name, said) in sorted(out.items(), key=lambda row: _order(row[0]))]
+    rest = [c.number for c, on in named if not on and c.number not in out]
     notes = ["Ask for these sheets from the full set before you rely on a reference to them."]
     if rest:
         notes.append(f"{' and '.join(page.indexes)} also names {', '.join(rest)}.")
     if not rows:
         return NoteBlock(title, ("The drawings in this packet refer to no other sheet.",
                                  *notes[1:]), numbered=False)
-    return ScheduleTable(title, ("SHEET", "TITLE", "REFERRED TO ON"), tuple(rows), tuple(notes))
+    heads = ("SHEET", "TITLE", "REFERRED TO ON" + (", OR WHY LEFT OUT" if page.left_out else ""))
+    return ScheduleTable(title, heads, tuple(rows), tuple(notes))
+
+
+def _order(number: str) -> tuple:
+    """The set's: general, site, architectural, structure, then the trades."""
+    return list(DISCIPLINES).index(number.partition("-")[0]), sheet_sort_key(number)
 
 
 def _some(numbers: Sequence[str]) -> str:

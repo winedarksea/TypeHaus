@@ -24,11 +24,20 @@ from typehaus.emit.draw.field.write import (
     plan_cover,
     plan_sheets,
 )
-from typehaus.emit.draw.packet import FRONT, Bound, lists_open_items, not_citing, sheets_named
+from typehaus.emit.draw.packet import (
+    FRONT,
+    Bound,
+    is_cut,
+    lists_open_items,
+    not_citing,
+    sheets_named,
+)
 from typehaus.emit.draw.packet_front import FrontPage, cited_block, items_block
 from typehaus.emit.draw.paper import LEDGER
 from typehaus.emit.draw.pdf_navigation import (
     Mark,
+    SheetLink,
+    ViewPlace,
     add_navigation,
     collect_links,
     report_dead_references,
@@ -69,9 +78,11 @@ class _Drawn:
 
 
 def write_field_packets(model: ResolvedModel, index: Sequence[SheetSpec],
-                        chosen: Sequence[tuple[Crew, Sequence[SheetSpec]]], make: MakeFront,
+                        chosen: Sequence[tuple[Crew, Sequence[SheetSpec]]],
+                        views: Mapping[str, Collection[str]], make: MakeFront,
                         folder: Path, preferences: Any) -> list[Bound]:
-    """One PDF per crew. ``index`` is the full set's; ``chosen`` what each crew gets of it."""
+    """One PDF per crew. ``index`` is the full set's; ``chosen`` the sheets each crew gets of
+    it, ``views`` its drawings by crew key: a page of other sections and details stays out."""
     wanted = {sheet.number for _crew, sheets in chosen for sheet in sheets}
     specs = [spec for spec in index if spec.number in wanted]
     planned, cover = plan_sheets(specs, model, review_stamp_for(preferences))
@@ -80,15 +91,27 @@ def write_field_packets(model: ResolvedModel, index: Sequence[SheetSpec],
     drawn = _draw(model, planned, {spec.number: spec for spec in specs}, numbers)
     out = []
     for crew, sheets in chosen:
-        mine = {sheet.number for sheet in sheets}
+        numbered = {sheet.number for sheet in sheets}
+        mine = {sheet.number: _pages(sheet, views[crew.key]) for sheet in planned
+                if sheet.number in numbered}
         cites = {sheet.number: frozenset().union(*(
-            drawn.names[sheet.label(page)] for page in range(len(sheet.pages))))
+            drawn.names[sheet.label(page)] for page in mine[sheet.number]))
             for sheet in planned if sheet.number in mine}
         packet = _Packet(model, make(crew, cites, drawn.open_on),
-                         [s for s in planned if s.number in mine], index, cover)
+                         [s for s in planned if mine.get(s.number)], mine, index, cover)
         path = folder / f"{crew.key}_field.pdf"
         out.append(Bound(crew, path, packet.bind(drawn, path, numbers)))
     return out
+
+
+def _pages(sheet: FieldSheet, views: Collection[str]) -> tuple[int, ...]:
+    """The pages of ``sheet`` for a crew with ``views``."""
+    def wanted(page: FieldPage) -> bool:
+        ids = [drawing.id for drawing, _cell in page.drawings]
+        ids += [page.part[0].id] if page.part is not None else []
+        return not ids or any(not is_cut(view) or view in views for view in ids)
+
+    return tuple(i for i, page in enumerate(sheet.pages) if wanted(page))
 
 
 def _draw(model: ResolvedModel, sheets: Sequence[FieldSheet], specs: Mapping[str, SheetSpec],
@@ -126,8 +149,12 @@ class _Packet:
     model: ResolvedModel
     front: FrontPage
     sheets: Sequence[FieldSheet]
+    mine: Mapping[str, tuple[int, ...]]     #: sheet number -> its pages that are the crew's
     index: Sequence[SheetSpec]
     cover: tuple[int, SheetSpec, tuple[str, ...]] | None
+
+    def _of(self, sheet: FieldSheet) -> Sequence[int]:
+        return self.mine.get(sheet.number) or range(len(sheet.pages))
 
     def _opening(self) -> list[FieldSheet]:
         """The front page and the cover, each with the page every sheet opens on."""
@@ -142,7 +169,7 @@ class _Packet:
     def _cover(self, first: int) -> FieldSheet:
         assert self.cover is not None
         _at, spec, also = self.cover
-        here = {sheet.number: len(sheet.pages) for sheet in self.sheets}
+        here = {sheet.number: len(self._of(sheet)) for sheet in self.sheets}
         rest = [(", ".join((s.number, *more)), s.title, here.get(s.number, 0))
                 for s, more in folded(self.index) if s.number != spec.number]
         return plan_cover(spec, also, rest, first=first, column="Packet page", absent=_ABSENT)
@@ -150,7 +177,7 @@ class _Packet:
     def _front(self, sheets: Sequence[FieldSheet], ahead: int) -> FieldSheet:
         rows, at = [], ahead + 1
         for sheet in sheets:
-            last = at + len(sheet.pages) - 1
+            last = at + len(self._of(sheet)) - 1
             rows.append((", ".join((sheet.number, *sheet.also)), sheet.title,
                          f"{at} to {last}" if last > at else str(at)))
             at = last + 1
@@ -180,7 +207,8 @@ class _Packet:
         sheets = [*opening, *self.sheets]
         held = {number for sheet in sheets for number in (sheet.number, *sheet.also)}
         rows = tuple((sheet.label(page), sheet.title) for sheet in sheets
-                     for page in range(len(sheet.pages)))
+                     for page in self._of(sheet))
+        gone = _gone(drawn.links, {label for label, _title in rows}, held)
         over = BytesIO()
         order = [s.number for s in self.index]
         with (on_page(index_of(spec)), collect_links() as links,
@@ -188,26 +216,38 @@ class _Packet:
             at = 0
             for sheet in sheets:
                 source = head if sheet.number in head.pdf else drawn
-                for label in map(sheet.label, range(len(sheet.pages))):
+                for label in map(sheet.label, self._of(sheet)):
                     at += 1
                     absent = sorted(source.names[label] - held, key=order.index)
+                    absent += sorted({link.words for link in gone if link.sheet == label})
                     sign_page(pdf, self.model, source.rooms[label], sheet.number, label,
                               InPacket(at, len(rows), held, absent))
         writer = PdfWriter()
         signs = iter(PdfReader(over).pages)
         for sheet in sheets:
             data = (head if sheet.number in head.pdf else drawn).pdf[sheet.number]
-            for page in PdfReader(BytesIO(data)).pages:
-                bound = writer.add_page(page)
+            pages = PdfReader(BytesIO(data)).pages
+            for i in self._of(sheet):
+                bound = writer.add_page(pages[i])
                 # The composer's own empty list: merged below it would be one list for every page.
                 bound.pop("/Annots", None)
                 bound.merge_page(next(signs))
                 bound.compress_content_streams()
         writer.compress_identical_objects()
         writer.write(path)
-        add_navigation(path, rows, [*head.links, *links, *drawn.links], LEDGER,
+        add_navigation(path, rows, [
+            *head.links, *links, *(link for link in drawn.links if link not in gone)], LEDGER,
                        title=f"{self.model.plan.project.name}, trade packet: "
                              f"{self.front.crew.title}, site pages",
-                       opens={number: sheet.label(0) for sheet in sheets
+                       opens={number: sheet.label(self._of(sheet)[0]) for sheet in sheets
                               for number in (sheet.number, *sheet.also)})
         return rows
+
+
+def _gone(links: Sequence[Mark], labels: Collection[str], held: Collection[str],
+          ) -> list[SheetLink]:
+    """References to a drawing of a sheet the packet has, on a page of it that it has not."""
+    places = {(mark.number, mark.bubble): mark.sheet for mark in links
+              if isinstance(mark, ViewPlace) and mark.number in held}
+    return [link for link in links if isinstance(link, SheetLink) and link.sheet in labels
+            and (at := places.get((link.target, link.bubble))) is not None and at not in labels]

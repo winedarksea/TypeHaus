@@ -22,9 +22,11 @@ from typehaus.emit.draw.packet import (
     cited_elsewhere,
     crew_checklist,
     crew_levels,
+    left_out,
     lists_open_items,
     not_citing,
     packet_sheets,
+    packet_views,
     sheets_named,
 )
 from typehaus.emit.draw.packet_front import FrontPage, write_front
@@ -44,6 +46,7 @@ from typehaus.emit.draw.sheet_spec import SheetSpec
 from typehaus.emit.draw.sheet_writer import recorded_scales, set_paper, set_seal_block
 from typehaus.emit.draw.title_block import seal_block_for
 from typehaus.emit.trades import TRADE_LABELS
+from typehaus.takeoff.framing_views import framing_left_out
 from typehaus.takeoff.trade_sheets import detail_trades, item_trades
 
 if TYPE_CHECKING:
@@ -73,8 +76,10 @@ def write_packets(model: ResolvedModel, index: Sequence[SheetSpec], crews: Seque
     """One PDF per crew, or its site pages (``field``). The caller has set the issue status;
     ``index`` is the full set's."""
     named = detail_trades(model)
-    chosen = [(crew, packet_sheets(index, crew.trades, crew_levels(model, crew, packages), named))
-              for crew in crews]
+    unframed = framing_left_out(model, [view.id for sheet in index for view in sheet.views], named)
+    views = {crew.key: packet_views(index, crew.trades, crew_levels(model, crew, packages), named,
+                                    unframed) for crew in crews}
+    chosen = [(crew, packet_sheets(index, views[crew.key])) for crew in crews]
     folder.mkdir(parents=True, exist_ok=True)
 
     def front(crew: Crew, cites: Mapping[str, Collection[str]],
@@ -87,12 +92,14 @@ def write_packets(model: ResolvedModel, index: Sequence[SheetSpec], crews: Seque
             indexes=tuple(s.number for s in sheets
                           if any(view.id in INDEXES for view in s.views)),
             items=_items(model, checklist, crew),
-            open_on=tuple(s.number for s in sheets if s.number in open_on))
+            open_on=tuple(s.number for s in sheets if s.number in open_on),
+            left_out=left_out(index, views[crew.key], unframed, whole=not field)
+            if "framing" in crew.trades else ())
 
     if field:
         from typehaus.emit.draw.field.packet import write_field_packets
 
-        return write_field_packets(model, index, chosen, front, folder, preferences)
+        return write_field_packets(model, index, chosen, views, front, folder, preferences)
     wanted = {sheet.number for _crew, sheets in chosen for sheet in sheets}
     composed = composed_paper(paper)
     out = []

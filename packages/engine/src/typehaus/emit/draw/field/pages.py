@@ -10,11 +10,10 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
+from typehaus.emit.draw.field.clear import clear_rooms, corner, under_cell
 from typehaus.emit.draw.field.content import Content
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.tiles import (
-    LANE_IN,
-    OVERLAP_IN,
     RIGHT,
     TOP,
     Tile,
@@ -64,10 +63,10 @@ class FieldSheet:
     tables_on: str = ""
 
     @property
-    def tables_from(self) -> int | None:
-        """The first page of tables, from 1."""
-        return next((i for i, page in enumerate(self.pages, start=1)
-                     if page.pieces or page.keys and not (page.drawings or page.part)), None)
+    def table_pages(self) -> tuple[int, ...]:
+        """The pages with its notes and tables, from 1."""
+        return tuple(i for i, page in enumerate(self.pages, start=1)
+                     if page.pieces or page.keys and not (page.drawings or page.part))
 
     def label(self, page: int) -> str:
         return f"{self.number} - {page + 1} of {len(self.pages)}"
@@ -93,6 +92,8 @@ class _Plan:
         the strip."""
         notes = self._paragraphs(drawings)
         named = None if titled else drawings[0].caption
+        bubbles = [item.caption.bubble for item in drawings if item.caption is not None]
+        of = f"drawing {bubbles[0]}, " if len(bubbles) == 1 < len(self.content.drawings) else ""
         if not titled:
             drawings = [replace(drawings[0], caption=None)]
         room = self.room(bool(notes))
@@ -106,7 +107,7 @@ class _Plan:
         if rects is None:
             return False
         self.pages.append(FieldPage(drawings=tuple(zip(drawings, rects, strict=True)),
-                                    notes=self._column(notes), named=named))
+                                    notes=self._column(notes, of), named=named))
         return True
 
     def _paragraphs(self, drawings: Sequence[Drawing]) -> list[list[str]]:
@@ -130,16 +131,16 @@ class _Plan:
         return [text for note in drawing.scene.notes
                 if (text := str(note).strip()) and text not in self.content.keyed]
 
-    def _column(self, paragraphs: list[list[str]]) -> tuple[str, ...]:
+    def _column(self, paragraphs: list[list[str]], of: str = "") -> tuple[str, ...]:
         """The notes column; what it cannot hold goes with the tables."""
         if not paragraphs:
             return ()
         rows = int(self.room(True)[1] / NOTE_STEP_IN) - COLUMN_ROWS - 3
         lines, rest = _flow(paragraphs, rows)
         if rest:
-            self.spilled.append(NoteBlock("Notes, continued", tuple(
+            self.spilled.append(NoteBlock(f"Notes, {of}continued", tuple(
                 " ".join(line.strip() for line in p if line) for p in rest), numbered=False))
-            lines += ["", "More notes with the tables of this sheet."]
+            lines += ["", "More notes: the foot of the page says where."]
         return tuple(lines)
 
     # ------------------------------------------------------------------ drawings in parts
@@ -221,9 +222,21 @@ class _Plan:
         self.pages[at] = replace(self.pages[at], keys=tuple(placed))
         return True
 
+    def _share(self, blocks: Sequence[ScheduleBlock]) -> bool:
+        """All of ``blocks`` in the clear paper round one page's drawing, if any page has it."""
+        for i, page in enumerate(self.pages):
+            for room in clear_rooms(page, self.area):
+                laid = paginate(blocks, LEDGER, (Area(*room),))
+                if len(laid) == 1 and laid[0]:
+                    self.pages[i] = replace(page, pieces=tuple(laid[0]))
+                    return True
+        return False
+
     def tables(self) -> None:
         blocks = [*self.content.blocks, *self.spilled]
         if self.content.keys and not blocks and self._keys_beside():
+            return
+        if blocks and not self.content.keys and self._share(blocks):
             return
         x0, y0, x1, y1 = self.area
         placed, top, right = [], y1, x1
@@ -266,12 +279,6 @@ def _free(page: FieldPage, room: Rect) -> bool:
     return _clear(drawing, one.window, corner(one, False), room)
 
 
-def under_cell(drawing: Drawing, cell: Rect) -> tuple[float, float]:
-    """The lower left of a whole drawing at the top middle of its cell."""
-    w, h = drawing.size
-    return (cell[0] + cell[2] - w) / 2.0, cell[3] - h
-
-
 def _clear(drawing: Drawing, window: Rect, at: tuple[float, float], room: Rect) -> bool:
     x, y = window[0] - at[0], window[1] - at[1]
     return drawing.empty((room[0] + x, room[1] + y, room[2] + x, room[3] + y))
@@ -300,16 +307,3 @@ def plan_sheet(number: str, title: str, content: Content,
     flush()
     plan.tables()
     return FieldSheet(number, title, tuple(plan.pages), tuple(also), content.tables_on)
-
-
-def corner(one: Tile, notes: bool) -> tuple[float, float]:
-    """The lower left of a tile's window on the page, middled in the room its match lines'
-    lanes and a column of ``notes`` leave."""
-    x0, y0, x1, y1 = content_box(LEDGER)
-    if notes:
-        x1 -= NOTES_W_IN + 2 * PAD_IN
-    lanes = [LANE_IN if edge > OVERLAP_IN / 2.0 else 0.0 for edge in (
-        one.core[0] - one.window[0], one.core[1] - one.window[1],
-        one.window[2] - one.core[2], one.window[3] - one.core[3])]
-    w, h = one.window[2] - one.window[0], one.window[3] - one.window[1]
-    return (x0 + lanes[0] + x1 - lanes[2] - w) / 2.0, (y0 + lanes[1] + y1 - lanes[3] - h) / 2.0

@@ -52,6 +52,16 @@ class Citation:
     cited_on: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class LeftOut:
+    """Drawings a crew could ask for and was not handed; no ``bubbles`` is the whole sheet."""
+
+    number: str
+    title: str
+    bubbles: tuple[str, ...]
+    why: str
+
+
 def crew_levels(model: ResolvedModel, crew: Crew,
                 packages: Mapping[str, Any]) -> tuple[str, ...]:
     """The plan levels ``crew`` works on, off its bid lines; every level when no line says."""
@@ -62,15 +72,43 @@ def crew_levels(model: ResolvedModel, crew: Crew,
     return worked or tuple(tag for tag, _here in levels)
 
 
-def packet_sheets(index: Sequence[SheetSpec], trades: Iterable[str],
-                  levels: Collection[str],
-                  named: Mapping[str, tuple[str, ...]]) -> list[SheetSpec]:
-    """The sheets of ``index`` a crew of ``trades`` gets, whole and in the set's order."""
+def packet_views(index: Sequence[SheetSpec], trades: Iterable[str], levels: Collection[str],
+                 named: Mapping[str, tuple[str, ...]],
+                 unframed: Collection[str] = ()) -> frozenset[str]:
+    """The views of ``index`` a crew of ``trades`` works from; ``views_for`` has the rest."""
     ids = list(dict.fromkeys(view.id for sheet in index for view in sheet.views))
-    chosen = {*EVERY_PACKET, *views_for(trades, ids, named),
-              *(view_id for view_id in ids for level in levels
-                if view_id == f"plan.{level}" or view_id.startswith(f"plan.{level}."))}
-    return [sheet for sheet in index if any(view.id in chosen for view in sheet.views)]
+    return frozenset((*EVERY_PACKET, *views_for(trades, ids, named, unframed),
+                      *(view_id for view_id in ids for level in levels
+                        if view_id == f"plan.{level}" or view_id.startswith(f"plan.{level}."))))
+
+
+def packet_sheets(index: Sequence[SheetSpec], views: Collection[str]) -> list[SheetSpec]:
+    """The sheets with any of ``views``, whole and in the set's order."""
+    return [sheet for sheet in index if any(view.id in views for view in sheet.views)]
+
+
+def is_cut(view_id: str) -> bool:
+    """A section or a detail: what a site-page packet leaves out one by one."""
+    return view_id.startswith(("section.", "detail."))
+
+
+def left_out(index: Sequence[SheetSpec], views: Collection[str], unframed: Mapping[str, str],
+             *, whole: bool) -> tuple[LeftOut, ...]:
+    """What the framing rules (``unframed``, view -> why) took from a crew with ``views``;
+    ``whole`` where only a whole sheet is ever left out."""
+    here = {sheet.number for sheet in packet_sheets(index, views)}
+    found = []
+    for sheet in index:
+        if whole and sheet.number in here:
+            continue
+        by_why: dict[str, list[str]] = {}
+        for view in sheet.views:
+            if view.id in unframed and view.id not in views:
+                by_why.setdefault(unframed[view.id], []).append(view.bubble)
+        found += [LeftOut(sheet.number, sheet.title,
+                          tuple(bubbles) if sheet.number in here else (), why)
+                  for why, bubbles in by_why.items()]
+    return tuple(found)
 
 
 def sheets_named(text: str, numbers: Collection[str]) -> set[str]:

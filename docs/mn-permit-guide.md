@@ -44,9 +44,16 @@ set. `takeoff/trade_sheets.py` says which views, and which permit items, belong 
 cover, the general notes, the symbols and the plan of each floor the crew's bid lines stand on.
 A house with no `[crews]` gets one packet per trade, and the command says so.
 
+A crew that frames gets one floor-line detail per framing build, the commonest finish standing
+for the rest, and only the sections whose `Slice.trades` names framing (or the set's one wall
+section, when none does). "Referred to, not in this packet" on the front page lists what was left
+out and where it is. `takeoff/framing_views.py` holds both rules. Whole sheets come out of a
+24x36 packet; `--field` also drops the pages of a shared sheet that show only left-out details.
+
 `--field` prints **site pages**: 11x17 at each sheet's own scale, so a drawing bigger than the
 page is cut at match lines. Every page carries its sheet number, which part of the sheet it is and
-its page in the packet. The front page and the cover's index give packet pages, and a sheet the
+its page in the packet. All the lettering of the 24x36 sheet is on its site pages, marks tables
+and levels included (`tests/test_field_lettering.py`). The front page and the cover's index give packet pages, and a sheet the
 crew does not have is named under "Not in this packet" instead of being linked.
 
 Files go to `out/packets/<crew>.pdf` (`<crew>_24x36.pdf` for `--paper arch-d`, `<crew>_field.pdf`

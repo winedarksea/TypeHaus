@@ -104,9 +104,10 @@ def plan_sheets(sheets: Sequence[SheetSpec], model: ResolvedModel, stamp: Review
         with on_sheet(spec.number), _as_parent(index_of(spec), stamp):
             content = _redrawn(sheet_content(spec, model), index_of(spec), stamp)
             if first == _LEGEND:
+                from typehaus.emit.draw.mark_key import mark_tables
                 from typehaus.emit.draw.schedules.legend import symbols_legend_tables
 
-                content = Content(blocks=tuple(symbols_legend_tables(model)))
+                content = Content(blocks=(*symbols_legend_tables(model), *mark_tables(model)))
         with on_sheet(spec.number), set_title_strip(STRIP_IN), set_review_stamp(None):
             sheet = plan_sheet(spec.number, spec.title, content, also)
             if first == _LEGEND:
