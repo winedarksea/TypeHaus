@@ -1,27 +1,22 @@
 """G-001, the cover: whose house, what it looks like, where to look, what is still open.
 
-The elevation fills the left half under the project name. The right half is the sheets to open
-first beside the sheet index, then project data, code and design criteria, then the open items
-in three lists by who closes them, then the issue status beside the review-stamp space.
-``cover_sheets`` plans the page while the sheet list is built; this module says what the blocks
-contain and letters them.
-
-Decision #32 governs the data: a field the model does not carry prints :data:`NOT_STATED`,
-never a plausible placeholder, and lot lines nobody surveyed say so.
+The left half is the project: its name, what it is, and its street face standing on the ground
+line. The right half is the sheets to open first beside the sheet index, then code and design
+criteria, then the open items in three lists by who closes them, then how the issue and the
+survey stand, side by side, beside the review-stamp space. ``cover_sheets`` plans the page while
+the sheet list is built, ``cover_data`` says what the data blocks hold, and this module letters.
 """
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, replace
-from datetime import date
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from typehaus.checks.soil import site_soil_bearing_psf, site_soil_class
 from typehaus.emit.draw.cover_elevation import draw_elevation
 from typehaus.emit.draw.issue_status import OpenItems
 from typehaus.emit.draw.pdf_navigation import add_link
 from typehaus.emit.draw.reading_route import START_HERE
+from typehaus.emit.draw.schedules.cover_data import UNDER_NAME, Row
 from typehaus.emit.draw.schedules.cover_index import draw_index, draw_route
 from typehaus.emit.draw.sheet_furniture import draw_foot_bar
 from typehaus.emit.draw.sheet_geometry import Rect, content_box, keep_out
@@ -42,18 +37,16 @@ from typehaus.emit.draw.sheet_writer import schedule_sheet
 from typehaus.emit.draw.title_block import Stack, issue_lines, print_date
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
-    from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.emit.draw.cover_sheets import CoverPlan
     from typehaus.resolve.model import ResolvedModel
 
-NOT_STATED = "not stated"
-
 NAME_PT = 84.0
 INSET_IN = 0.20         #: the cover's own margin inside the content box
-HEADER_IN = 2.40        #: project name and address over the elevation
 CAPTION_IN = 0.55       #: under the elevation: its caption and graphic scale
 LEFT_SHARE = 0.57       #: the elevation's half
 GUTTER_IN = 0.60
+LEAD_SCALE = 1.2        #: the data under the name, over body lettering
+LEAD_SHARES = (0.36, 0.38, 0.26)   #: its columns: project, building, floor area
 BLOCK_AIR_IN = 0.40     #: least air between stacked blocks
 HEADING_IN = 0.38       #: a block's rule and heading, to its first line
 ROUTE_IN = 3.50         #: the START HERE column
@@ -63,23 +56,17 @@ MARK_IN = 0.30          #: a numbered item's hanging indent
 
 
 @dataclass(frozen=True)
-class Row:
-    label: str
-    value: str
-    warn: bool = False
-    heading: bool = False   #: a second heading inside a column
-
-
-@dataclass(frozen=True)
 class CoverLayout:
     """The cover's blocks, paper inches."""
 
+    lead: tuple[Rect, ...]    #: the data under the project's name
     elevation: Rect
     route: Rect
     index: Rect               #: all the index may use; the blocks under it rise to meet it
     data: tuple[Rect, ...]
     lists: tuple[Rect, ...]
     status: Rect
+    survey: Rect
 
     def risen(self, index_in: float) -> CoverLayout:
         """The layout once the index is known to take ``index_in``: slack shared as air."""
@@ -91,138 +78,13 @@ class CoverLayout:
         return replace(self, data=up(self.data, slack * 2.0), lists=up(self.lists, slack))
 
 
-def project_rows(model: ResolvedModel) -> list[Row]:
-    from typehaus.emit.draw.site_metrics import lot_area_ft2
-
-    project = model.plan.project
-    site = project.site
-
-    def stated(holder: Any, field: str) -> str:
-        return " ".join(str(getattr(holder, field, None) or NOT_STATED).split())
-
-    lot = lot_area_ft2(site)
-    address = getattr(site, "address", None) or getattr(project, "address", None)
-    return [Row("Address", " ".join(str(address or NOT_STATED).split())),
-            Row("Parcel ID", stated(site, "pin")),
-            Row("Legal description", stated(site, "legal_description")),
-            Row("Zoning district", stated(site, "zoning_district")),
-            Row("Lot area", f"{lot:,.0f} sq ft" if lot else NOT_STATED),
-            Row("Owner", stated(project, "owner")),
-            Row("Prepared by", stated(project, "preparer")), _survey_row(site)]
-
-
-def building_rows(model: ResolvedModel) -> list[Row]:
-    """Use and construction, in the residential code's terms: it assigns no groups or types."""
-    concrete = any(w.is_foundation for w in model.walls)
-    framed = any(m.category == "stud" for w in model.walls for m in w.members)
-    return [Row("Occupancy", "One-family dwelling. The residential code assigns no occupancy "
-                             "group"),
-            Row("Construction", ("Wood frame" if framed else NOT_STATED)
-                + (" on a concrete foundation" if concrete else "")
-                + ". The residential code assigns no construction type")]
-
-
-def area_rows(model: ResolvedModel) -> list[Row]:
-    """Heated floor by storey, to the outside of the framing; garage floors on their own."""
-    from typehaus.emit.draw.plan_labels import room_name
-    from typehaus.emit.draw.view_titles import sentence, storey_name
-    from typehaus.resolve.conditioned_area import conditioned_floor_area
-
-    found = conditioned_floor_area(model)
-    if not found.area_ft2:
-        return []
-    levels = {s.tag: s.elevation.meters for s in model.plan.storeys}
-    rows = [Row("FLOOR AREA", "", heading=True)]
-    rows += [Row(storey_name(s.storey), f"{s.area_ft2:,.0f} sq ft")
-             for s in sorted(found.storeys, key=lambda s: levels.get(s.storey, 0.0)) if s.area_ft2]
-    rows.append(Row("Heated, total", f"{found.area_ft2:,.0f} sq ft, to outside of framing"))
-    return rows + [Row(f"{sentence(room_name(model, r.tag).lower())}",
-                       f"{r.area_m2 * 10.7639:,.0f} sq ft inside, not in the total")
-                   for r in model.rooms if r.occupancy == "garage"]
-
-
-def _survey_row(site: Any) -> Row:
-    """What the lot lines on C-101, and the lot area above, rest on."""
-    basis = getattr(site, "parcel_basis", None)
-    if basis == "survey":
-        when = getattr(site, "survey_date", None)
-        return Row("Survey", f"{site.survey_by or NOT_STATED}"
-                             + (f", {us_date(when)}" if when else ""))
-    return Row("Survey", {"placeholder": "None. Lot lines are a placeholder",
-                          "plat": "None. Lot lines are from records"}.get(
-                              str(basis), "None. Source of lot lines not stated"), warn=True)
-
-
-def us_date(iso: str) -> str:
-    """``March 31, 2020`` from an ISO date; anything else as it came."""
-    try:
-        day = date.fromisoformat(iso)
-    except ValueError:
-        return iso
-    return f"{day:%B} {day.day}, {day.year}"
-
-
-def code_rows(profile: JurisdictionProfile) -> list[Row]:
-    rows = [Row("Building code", profile.edition),
-            Row("In effect", us_date(profile.effective_date)),
-            Row("Based on", profile.irc_base)]
-    if profile.nec_base:  # its own cycle, and it can be ahead of the residential one
-        rows.append(Row("Electrical", re.sub(r"\d{4}-\d\d-\d\d", lambda m: us_date(m[0]),
-                                             profile.nec_base)))
-    if profile.asce_edition:
-        rows.append(Row("Loads", profile.asce_edition))
-    return rows
-
-
-def design_rows(model: ResolvedModel, profile: JurisdictionProfile) -> list[Row]:
-    """The loads and soil the set is designed to; a value nobody states has no row."""
-    site = model.plan.project.site
-    rows: list[Row] = []
-
-    def add(label: str, *parts: str | None) -> None:
-        if said := [part for part in parts if part]:
-            rows.append(Row(label, ", ".join(said)))
-
-    snow, wind = site.ground_snow_load_psf, site.design_wind_speed_mph
-    add("Ground snow", f"{snow:g} psf" if snow is not None else None)
-    add("Wind", f"{wind:g} mph ultimate" if wind is not None else None,
-        f"Exposure {site.wind_exposure}" if site.wind_exposure else None)
-    add("Risk category", site.risk_category)
-    add("Seismic category", profile.seismic_design_category)
-    if profile.frost_depth_in is not None:
-        add("Frost depth", f"{profile.frost_depth_in:g} in below finished grade")
-    bearing = site_soil_bearing_psf(model.plan, profile)
-    source = "stated for this site" if site.soil_bearing_psf is not None else (
-        "presumed from IRC Table R401.4.1")
-    add("Soil bearing", f"{bearing:,.0f} psf, {source}" if bearing is not None else None)
-    soil = site_soil_class(model.plan, profile)
-    reported = site.soil_basis is not None and site.soil_basis.provenance == "geotechnical"
-    add("Soil class", f"{soil}, {'soils report' if reported else 'no soils report'}"
-        if soil else None)
-    cold, hot = site.design_temp_heating, site.design_temp_cooling
-    add("Outdoor design", f"{cold.fahrenheit:.0f}°F winter" if cold is not None else None,
-        f"{hot.fahrenheit:.0f}°F summer" if hot is not None else None)
-    return rows
-
-
-def data_blocks(model: ResolvedModel,
-                profile: JurisdictionProfile) -> tuple[tuple[str, list[Row]], ...]:
-    return (("PROJECT DATA", [*project_rows(model), *building_rows(model)]),
-            ("CODE", [*code_rows(profile), *area_rows(model)]),
-            ("DESIGN CRITERIA", design_rows(model, profile)))
-
-
-def _letter_rows(ax, box: Rect, rows: list[Row]) -> float:
-    column = Stack(ax, box[0], box[3], box[2] - box[0])
+def _letter_rows(ax, box: Rect, rows: list[Row], scale: float = 1.0) -> float:
+    column = Stack(ax, box[0], box[3], box[2] - box[0], scale)
     for row in rows:
-        if row.heading:
-            column.y -= 0.12
-            column.put(HEADING, row.label, gap=0.5)
-            continue
         if ax is not None:
-            ax.text(box[0], column.y, row.label, va="top", **text_kw(BODY, color=MUTED))
-        column.put(BODY_HEAD if row.warn else BODY, row.value,
-                   ink=WARNING if row.warn else INK, hanging=LABEL_IN)
+            ax.text(box[0], column.y, row.label, va="top",
+                    **text_kw(BODY, fontsize=BODY.pt * scale, color=MUTED))
+        column.put(BODY, row.value, hanging=LABEL_IN * scale)
     return column.y
 
 
@@ -232,20 +94,6 @@ def _letter_items(ax, column: Stack, names: tuple[str, ...], first: int | None) 
             mark = "–" if first is None else f"{first + offset}."
             ax.text(column.x, column.y, mark, va="top", **text_kw(BODY))
         column.put(BODY, name, hanging=MARK_IN if first is not None else 0.16, gap=0.2)
-
-
-def truss_buildings(model: ResolvedModel) -> str:
-    """``"Garage (2 roofs)"``: the structures with trussed roofs, or ``""``."""
-    from collections import Counter
-
-    from typehaus.resolve.roof_geometry import roof_is_trussed
-
-    names = {b.tag: b.name for b in model.plan.project.buildings}
-    storeys = {s.tag: s.building for s in model.plan.storeys}
-    found = Counter(names.get(storeys.get(roof.storey, ""), model.plan.project.building.name)
-                    for roof in model.roofs if roof_is_trussed(model, roof))
-    return ", ".join(name if n == 1 else f"{name} ({n} roofs)"
-                     for name, n in sorted(found.items()))
 
 
 def _seal_lines(plan: CoverPlan) -> list[str]:
@@ -270,6 +118,14 @@ def _status_block(ax, box: Rect, _items: OpenItems, plan: CoverPlan) -> float:
     column.put(BODY, print_date(), gap=0.6)
     if plan.items.to_seal:
         column.put(BODY, seal_note(plan))
+    return column.y
+
+
+def _survey_block(ax, box: Rect, plan: CoverPlan) -> float:
+    column = Stack(ax, box[0], box[3], box[2] - box[0])
+    headline, note = plan.survey
+    column.put(VIEW_TITLE, headline, gap=0.4)
+    column.put(BODY, note)
     return column.y
 
 
@@ -330,34 +186,48 @@ def cover_box(size: tuple[float, float]) -> Rect:
 
 
 def lay_out(size: tuple[float, float], blocks, plan: CoverPlan) -> CoverLayout:
-    """Every block's box: the status and lists take their content, the index the rest."""
+    """Every block's box: the status, lists and data take their content, the index the rest."""
     x0, y0, x1, y1 = cover_box(size)
     split = x0 + (x1 - x0) * LEFT_SHARE
     right = split + GUTTER_IN
-    third = (x1 - right - 2 * GUTTER_IN) / 3
-    columns = [(right + i * (third + GUTTER_IN), right + i * (third + GUTTER_IN) + third)
-               for i in range(3)]
+
+    def columns(left: float, end: float, shares: tuple[float, ...]) -> list[tuple[float, float]]:
+        out, wide = [], end - left - GUTTER_IN * (len(shares) - 1)
+        for share in shares:
+            out.append((left, left + wide * share))
+            left += wide * share + GUTTER_IN
+        return out
 
     stamp = keep_out(size)
-    status_x1 = stamp[0] - GUTTER_IN / 2 if stamp and stamp[0] - right > third else x1
-    depth = -_status_block(None, (right, 0.0, status_x1, 0.0), plan.items, plan)
-    status = (right, y0, status_x1, max(y0 + depth + HEADING_IN, stamp[3] if stamp else 0.0))
+    status_x1 = stamp[0] - GUTTER_IN / 2 if stamp and stamp[0] - right > 4.0 else x1
+    pair = columns(right, status_x1, (0.52, 0.48))
+    depth = max(-_status_block(None, (pair[0][0], 0.0, pair[0][1], 0.0), plan.items, plan),
+                -_survey_block(None, (pair[1][0], 0.0, pair[1][1], 0.0), plan))
+    top = max(y0 + depth + HEADING_IN, stamp[3] if stamp else 0.0)
+    status, survey = ((a, y0, b, top) for a, b in pair)
 
-    def row(floor: float, depths: list[float]) -> tuple[Rect, ...]:
-        return tuple((a, floor, b, floor + max(depths) + HEADING_IN) for a, b in columns)
+    def row(floor: float, where, depths: list[float]) -> tuple[Rect, ...]:
+        return tuple((a, floor, b, floor + max(depths) + HEADING_IN) for a, b in where)
 
-    lists = row(status[3] + BLOCK_AIR_IN, [
+    thirds = columns(right, x1, (1 / 3, 1 / 3, 1 / 3))
+    lists = row(top + BLOCK_AIR_IN, thirds, [
         -letter(None, (a, 0.0, b, 0.0), plan.items, plan)
-        for (a, b), (_heading, letter) in zip(columns, OPEN_LISTS, strict=True)])
-    data = row(lists[0][3] + BLOCK_AIR_IN, [
+        for (a, b), (_heading, letter) in zip(thirds, OPEN_LISTS, strict=True)])
+    halves = columns(right, x1, (0.5, 0.5))
+    data = row(lists[0][3] + BLOCK_AIR_IN, halves, [
         -_letter_rows(None, (a, 0.0, b, 0.0), rows)
-        for (a, b), (_heading, rows) in zip(columns, blocks, strict=True)])
+        for (a, b), (_heading, rows) in zip(halves, blocks[UNDER_NAME:], strict=True)])
     floor = data[0][3] + BLOCK_AIR_IN
     middle = right + (ROUTE_IN if plan.route else -ROUTE_GAP_IN)
+    under = y1 - _header(None, plan, (x0, y0, split, y1)) - BLOCK_AIR_IN
+    leads = columns(x0, split, LEAD_SHARES)
+    deep = max(-_letter_rows(None, (a, 0.0, b, 0.0), rows, LEAD_SCALE)
+               for (a, b), (_heading, rows) in zip(leads, blocks[:UNDER_NAME], strict=True))
+    lead = tuple((a, under - deep - HEADING_IN, b, under) for a, b in leads)
     return CoverLayout(
-        elevation=(x0, y0 + CAPTION_IN, split, y1 - HEADER_IN),
+        lead=lead, elevation=(x0, y0 + CAPTION_IN, split, lead[0][1] - BLOCK_AIR_IN),
         route=(right, floor, middle, y1), index=(middle + ROUTE_GAP_IN, floor, x1, y1),
-        data=data, lists=lists, status=status)
+        data=data, lists=lists, status=status, survey=survey)
 
 
 def _open_block(ax, box: Rect, heading: str) -> Rect:
@@ -389,7 +259,9 @@ def _write_cover(pdf, model: ResolvedModel, number: str, title: str, *,
                        x1=inner[0] + plan.layout.index[2] - plan.layout.index[0], top=inner[3])
             return
         at = plan.layout
-        _header(ax, model, box, at)
+        _header(ax, plan, (box[0], box[1], at.elevation[2], box[3]))
+        for rect, (heading, rows) in zip(at.lead, plan.blocks[:UNDER_NAME], strict=True):
+            _letter_rows(ax, _open_block(ax, rect, heading), rows, LEAD_SCALE)
         if plan.facing:
             _elevation(fig, ax, model, number, at.elevation, plan)
         if plan.route:
@@ -398,22 +270,23 @@ def _write_cover(pdf, model: ResolvedModel, number: str, title: str, *,
                        top=inner[3])
         inner = _open_block(ax, at.index, "SHEET INDEX")
         draw_index(ax, number, plan.pages[0], x0=inner[0], x1=inner[2], top=inner[3])
-        for rect, (heading, rows) in zip(at.data, plan.blocks, strict=True):
+        for rect, (heading, rows) in zip(at.data, plan.blocks[UNDER_NAME:], strict=True):
             _letter_rows(ax, _open_block(ax, rect, heading), rows)
         for rect, (heading, letter) in zip(at.lists, OPEN_LISTS, strict=True):
             letter(ax, _open_block(ax, rect, heading), plan.items, plan)
         _status_block(ax, _open_block(ax, at.status, "ISSUE STATUS"), plan.items, plan)
+        _survey_block(ax, _open_block(ax, at.survey, "SURVEY STATUS"), plan)
 
 
-def _header(ax, model: ResolvedModel, box: Rect, at: CoverLayout) -> None:
-    project = model.plan.project
-    x0, top, measure = box[0], box[3], at.elevation[2] - box[0]
-    pt = min(NAME_PT, measure / (text_width(project.name, PROJECT_NAME, 1.0) or measure))
-    ax.text(x0, top, project.name, va="top", **text_kw(PROJECT_NAME, fontsize=pt))
-    address = getattr(project.site, "address", None) or getattr(project, "address", None)
-    if address:
-        ax.text(x0, top - pt * 1.45 / 72.0, " ".join(str(address).split()), va="top",
-                **text_kw(VIEW_TITLE))
+def _header(ax, plan: CoverPlan, box: Rect) -> float:
+    """The project's name as large as the half allows, its address under it; how deep both go."""
+    x0, _y0, x1, top = box
+    pt = min(NAME_PT, (x1 - x0) / (text_width(plan.name, PROJECT_NAME, 1.0) or 1.0))
+    deep = pt * 1.3 / 72.0
+    if ax is not None:
+        ax.text(x0, top, plan.name, va="top", **text_kw(PROJECT_NAME, fontsize=pt))
+        ax.text(x0, top - deep, plan.address, va="top", **text_kw(VIEW_TITLE))
+    return deep + (VIEW_TITLE.pt * 1.3 / 72.0 if plan.address else 0.0)
 
 
 def _elevation(fig, ax, model: ResolvedModel, sheet: str, box: Rect, plan: CoverPlan) -> None:

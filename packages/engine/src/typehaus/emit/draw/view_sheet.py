@@ -138,7 +138,7 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
         record_scale(SimpleNamespace(number=number), item.view, item.caption.scale_label)
     if any(item.view.north_arrow for item in placed):  # one serves the sheet
         _draw_north_arrow(fig, model, (area[0], area[1], area[2] - area[0], area[3] - area[1]),
-                          size)
+                          size, max((item.scene.plan_turn for item in placed), key=abs))
     draw_pieces(fig, pieces)
     general = dedupe_notes([(item.view.bubble, tuple(item.scene.notes))
                             for item in placed if item.scene.notes])

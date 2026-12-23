@@ -5,10 +5,10 @@ from __future__ import annotations
 import math
 import re
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.site_metrics import FT_PER_M, coverage_table
+from typehaus.emit.draw.site_metrics import FT_PER_M, buildings, coverage_table
 from typehaus.emit.draw.siteplan import _primary_footprint
 from typehaus.emit.draw.siteplan_annotate import _nearest_point_to_edge, _project_onto_segment
 from typehaus.emit.draw.siteplan_topo import contours_shown
@@ -16,10 +16,12 @@ from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.model.project import Site
 from typehaus.resolve.compass import facade_name
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import union_all
 
 EROSION_WORDS = {"silt_fence": "Silt fence", "construction_entrance":
                  "Rock construction entrance", "inlet_protection": "Inlet protection"}
 _DASH = "—"
+DRIVE = "DRIVEWAY"
 _SIDES = {"N": "north", "E": "east", "S": "south", "W": "west"}
 
 
@@ -38,35 +40,21 @@ def surface_words(label: str) -> str:
                                                      flags=re.I), flags=re.I)
 
 
-def driveway_width_m(site: Site, surface) -> float | None:
-    """Its width where it crosses the lot line at a street."""
-    parcel = [p.xy_m for p in site.parcel]
-    shape = Polygon([p.xy_m for p in surface.outline])
-    for street in site.streets:
-        a, b = (parcel[(street.edge + i) % len(parcel)] for i in (0, 1))
-        along = LineString([a, b]).buffer(0.02).intersection(shape)
-        if not along.is_empty:
-            x0, y0, x1, y1 = along.bounds
-            width = math.hypot(x1 - x0, y1 - y0)
-            if width > 1.0:
-                return width
-    return None
-
-
-def floor_level(model: ResolvedModel, building) -> str | None:
-    """The finished floor a visitor walks onto, under this building's roof."""
+def floor_levels(model: ResolvedModel, building) -> list[tuple[str, str]]:
+    """The finished floors a visitor walks onto under this roof: the house's, then a garage's."""
     from typehaus.resolve.room_floor import room_finished_floor_elevation
 
     inside = [r for r in model.rooms if len(r.clear_face) >= 3 and building.footprint.covers(
         Polygon(r.clear_face).representative_point())]
-    if not inside:
-        return None
     grade = model.plan.project.site.grade
-    floor = grade.meters if grade is not None else 0.0
-    levels = [room_finished_floor_elevation(model, r) for r in inside]
-    first = [z for z in levels if z is not None and z > floor - 0.6]
-    words = "FLOOR" if building.label != "HOUSE" else "FIRST FLOOR"
-    return f"{words} {elevation(min(first))}" if first else None
+    lowest = (grade.meters if grade is not None else 0.0) - 0.6
+    out = []
+    for words, parked in (("First floor", False), ("Garage floor", True)):
+        levels = [room_finished_floor_elevation(model, r) for r in inside
+                  if (r.occupancy == "garage") is parked]
+        if first := [z for z in levels if z is not None and z > lowest]:
+            out.append((words, elevation(min(first))[4:]))
+    return out
 
 
 def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
@@ -86,16 +74,27 @@ def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
     return rows
 
 
+def _kept_note(model: ResolvedModel, site: Site) -> str:
+    """What the setbacks provided are measured to, garden walls and all."""
+    parcel = [p.xy_m for p in site.parcel]
+    corners = [p for wall in model.walls for p in wall.axis]
+    roofed = union_all([b.footprint for b in buildings(model)]).buffer(0.3)
+    outside = any(near and not roofed.covers(Point(near)) for spec in site.setbacks
+                  if (near := _nearest_point_to_edge(
+                      corners, parcel[spec.edge % len(parcel)],
+                      parcel[(spec.edge + 1) % len(parcel)])))
+    return "Provided: lot line to the nearest wall" + (
+        ", walls standing in the yard counted." if outside else ".")
+
+
 def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
-    from typehaus.emit.draw.site_metrics import buildings
     from typehaus.resolve.room_floor import room_finished_floor_elevation
 
     rows = []
     for building in buildings(model):
-        level = floor_level(model, building)
-        if level is not None:
-            words, value = level.rsplit(" EL. ", 1)
-            rows.append((f"{building.label.capitalize()}, {words.lower()}", value))
+        whose = "" if building.label.startswith("HOUSE") else f"{building.label.capitalize()}, "
+        rows += [((whose + words.lower()) if whose and not words.startswith("Garage") else
+                  words, value) for words, value in floor_levels(model, building)]
     around = _primary_footprint(model)
     house = [w for w in model.walls if w.is_foundation and around is not None
              and around.buffer(0.3).covers(LineString(w.axis))]
@@ -118,12 +117,16 @@ def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
 def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:
     rows = [(_words(row[0]), _words(row[1]), _words(row[2]))
             for row in coverage_table(model, site)]
+    limited = any(row[2] for row in rows)
     tables: list[ScheduleBlock] = [ScheduleTable(
-        "LOT AND ZONING", ("Item", "This plan", "Allowed"), rows)]
+        "LOT AND ZONING", ("Item", "This plan", *(["Allowed"] if limited else [])),
+        rows if limited else [row[:2] for row in rows],
+        notes=("Total impervious counts overlaps once.",) if any(
+            row[0].startswith("Total impervious") for row in rows) else ())]
     setbacks = setback_rows(model, site)
     if setbacks:
         tables.append(ScheduleTable("SETBACKS", ("Lot line", "Required", "Provided"), setbacks,
-                                    notes=("Provided: lot line to the nearest wall.",)))
+                                    notes=(_kept_note(model, site),)))
     levels = _elevations(model, site)
     if levels is not None:
         tables.append(levels)

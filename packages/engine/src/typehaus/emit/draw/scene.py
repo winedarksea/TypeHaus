@@ -240,6 +240,8 @@ class Scene(_IRBase):
     # only: a scene for the viewer carries its schedules as nodes.
     paper_schedules: tuple[object, ...] = Field(default=(), exclude=True)
     schedules_continue: bool = Field(default=False, exclude=True)
+    # Degrees counterclockwise the plan is turned on its paper; the north arrow turns with it.
+    plan_turn: float = Field(default=0.0, exclude=True)
 
     def to_json(self) -> str:
         """Deterministic JSON snapshot for golden tests (→ 20 §Drawing IR pure-data)."""

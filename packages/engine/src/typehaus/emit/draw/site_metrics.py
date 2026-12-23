@@ -12,8 +12,9 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.model.project import Site
-from typehaus.quantities import Point2D
+from typehaus.quantities import M_PER_IN, Point2D
 from typehaus.resolve import compass
 from typehaus.resolve.model import ResolvedModel
 
@@ -129,6 +130,19 @@ def buildings(model: ResolvedModel) -> list[Building]:
     return out
 
 
+def building_heights(model: ResolvedModel) -> tuple[float, float] | None:
+    """The tallest roof over finished grade, metres: to its ridge, and to halfway between eave
+    and ridge, which is where many zoning codes measure a sloped roof."""
+    from typehaus.resolve.roof_finished import finished_roof_elevations
+
+    if not model.roofs or model.plan.project.site.grade is None:
+        return None
+    grade = model.plan.project.site.grade.meters
+    eave, ridge = max((finished_roof_elevations(model, roof) for roof in model.roofs),
+                      key=lambda ends: ends[1])
+    return ridge - grade, (eave + ridge) / 2.0 - grade
+
+
 def building_coverage_ft2(model: ResolvedModel) -> float | None:
     """Footprint area of every building on the lot, square feet.
 
@@ -232,9 +246,13 @@ def coverage_table(model: ResolvedModel, site: Site, *,
     total_impervious = total_impervious_ft2(model, site)
     if total_impervious > 0.0:
         rows.append(("TOTAL IMPERVIOUS", f"{total_impervious:,.0f} SF "
-                     f"({total_impervious / lot * 100.0:.1f}%)", "OVERLAPS COUNTED ONCE"))
-    if limits:
-        rows.append(("BUILDING HEIGHT", "SEE ELEVATIONS", f"{limits.max_height_ft:.0f}' MAX"))
+                     f"({total_impervious / lot * 100.0:.1f}%)", ""))
+    heights = building_heights(model)
+    if heights is not None or limits:
+        said = "SEE ELEVATIONS" if heights is None else (
+            "{} to ridge, {} to mid-roof".format(*(
+                feet_inches_8th(h / M_PER_IN) for h in heights)))
+        rows.append(("BUILDING HEIGHT", said, f"{limits.max_height_ft:.0f}' MAX" if limits else ""))
     return rows
 
 
