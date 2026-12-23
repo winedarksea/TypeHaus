@@ -13,7 +13,7 @@ from typehaus.emit.draw.lineweights import CUT, LIGHT, REFERENCE
 from typehaus.emit.draw.scene import Polyline, Pt, SceneBuilder, Text
 from typehaus.emit.draw.section_place import ClearPaper, leader
 from typehaus.emit.draw.typography import TAG_PT
-from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 
 KEY_LAYER = "A-ANNO-KEYN"
 KEY_HALF_IN = 0.115      #: half a key box, paper inches
@@ -47,14 +47,15 @@ def _half_width(paper: ClearPaper, text: str) -> float:
 
 
 def lead_key(b: SceneBuilder, paper: ClearPaper, text: str, target: Pt,
-             prefer: Pt = (0.0, 0.0), *, round_: bool = False, boxed: bool = True) -> bool:
+             prefer: Pt = (0.0, 0.0), *, round_: bool = False, boxed: bool = True,
+             reaches: tuple[float, ...] = (1.0, 2.5)) -> bool:
     """The key (or a bare name) on clear paper near ``target``, led to a dot on it; ``False``
     finds no room."""
     half, dot = paper.inches(KEY_HALF_IN), paper.inches(0.022)
     wide = half if round_ else _half_width(paper, text)
     tall = None if boxed else half
     room = wide * 1.2 if boxed else wide
-    at = paper.either(lambda: next((spot for reach in (1.0, 2.5) if (spot := paper.beside(
+    at = paper.either(lambda: next((spot for reach in reaches if (spot := paper.beside(
         target, room, paper.inches(reach * _KEY_REACH_IN), prefer=prefer,
         near=wide * 1.8 if boxed else 0.0, tall=tall)) is not None), None))
     if at is None:
@@ -71,9 +72,10 @@ def lead_key(b: SceneBuilder, paper: ClearPaper, text: str, target: Pt,
 
 
 def pitch_marks(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, axis: str,
-                shapes: Mapping[str, BaseGeometry]) -> None:
+                shapes: Mapping[str, BaseGeometry]) -> list[ResolvedRoof]:
     """The rise-over-run triangle over each roof whose slope runs along ``axis``; ``shapes``
-    are the roofs as drawn, by uid."""
+    are the roofs as drawn, by uid. Returns the roofs with no clear paper for one."""
+    missed = []
     for roof in model.roofs:
         shape = shapes.get(roof.uid)
         pitch = getattr(model.plan.by_tag(roof.tag), "pitch", None)
@@ -109,3 +111,11 @@ def pitch_marks(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, axis: 
                            height_pt=TAG_PT, align="center", layer="A-ANNO-DIMS"))
             paper.take(spot)
             break
+        else:
+            missed.append(roof)
+    return missed
+
+
+def slope_words(model: ResolvedModel, roof: ResolvedRoof) -> str:
+    pitch = getattr(model.plan.by_tag(roof.tag), "pitch", None)
+    return f"SLOPE {pitch.rise:g}:{pitch.run:g}" if pitch is not None else ""

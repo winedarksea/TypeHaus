@@ -19,10 +19,11 @@ from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas, polyg
 from typehaus.emit.draw.floor_sheet.labels import _grid, _stack, _stack_size
 from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.floor_sheet.walls import wall_shape
-from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE
 from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.roof_dimensions import RIDGE_FORMS, footprint_box, ridge_line
+from typehaus.emit.draw.roof_solar import PV_FILL, SOLAR, solar, solar_clearances
 from typehaus.emit.draw.roof_tables import roof_blocks, roof_pitch
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.sheet_frame import view_scale
@@ -35,8 +36,7 @@ from typehaus.resolve.roof_finished import finished_roof_elevations
 
 _LOG = logging.getLogger(__name__)
 ROOF, BELOW, DRAIN = "A-ROOF", "A-WALL-BELW", "A-ROOF-DRAN"
-SOLAR, SNOW, VENT = "A-ROOF-SOLR", "A-ROOF-SNOW", "A-ROOF-VENT"
-PV_FILL, GUTTER_FILL = "#e4e4e4", "#bdbdbd"
+SNOW, VENT, GUTTER_FILL = "A-ROOF-SNOW", "A-ROOF-VENT", "#bdbdbd"
 CAPTION_IN, _TABLES_IN, _GAP_IN = 0.62, 9.0, 0.45
 _NEAR_IN = 24.0          #: a gutter this near a roof's edge is that roof's
 _MERGE_M = 2.0 * M_PER_IN
@@ -116,6 +116,7 @@ def _drawn(model: ResolvedModel, scale: float) -> tuple[Canvas, set[str]]:
         c.fill(gutter, GUTTER_FILL)
         c.line(list(gutter.exterior.coords), DRAIN, LIGHT, soft=2.0)
         marks.add("gutter")
+    spouts: list[tuple[float, float]] = []
     for kind, shape in solids:
         if kind == "downspout":
             at = shape.centroid
@@ -124,6 +125,7 @@ def _drawn(model: ResolvedModel, scale: float) -> tuple[Canvas, set[str]]:
             c.fill(ring, "#111111")
             c.keep_clear(ring, 1000.0)
             marks.add("downspout")
+            spouts.append((at.x, at.y))
     for solid in model.solids:
         shape = Polygon([to_in(p) for p in solid.outline]).buffer(0) \
             if solid.category == "snow_guard" and len(solid.outline) >= 3 else None
@@ -134,16 +136,22 @@ def _drawn(model: ResolvedModel, scale: float) -> tuple[Canvas, set[str]]:
             c.line(ends, SNOW, CUT_HEAVY, linetype="DASHED", soft=4.0)
             marks.add("snow")
     if model.solar_panels:
-        _solar(c, model)
+        solar(c, model)
         marks.add("solar")
     vents = _vent_ends(model)
     for at, _system, _top in vents:
         c.keep_clear(at.buffer(0.09 * c.per), 1000.0)
+    for x, y in spouts:
+        w, h = (0.1 * c.per + s / 2.0 for s in c.size("DS", NOTE))
+        c.text(min(((x + i * w, y + j * h) for i, j in (
+            (1, 0), (-1, 0), (0, -1), (0, 1), (1, -1), (-1, -1), (1, 1), (-1, 1))),
+            key=lambda at: c.cost(c.extent(at, "DS", NOTE))), "DS", NOTE)
     for roof in roofs:
         _slopes(c, model, roof)
     for roof in sorted(roofs, key=lambda r: r.surface_area_m2):
         _name(c, model, roof)
     marks |= _vents(c, vents, roofs)
+    solar_clearances(c, model)
     _strings(c, roofs)
     return c, marks
 
@@ -261,27 +269,6 @@ def _name(c: Canvas, model: ResolvedModel, roof: ResolvedRoof) -> None:
         leader(c, (at.x, at.y), lines)
 
 
-def _solar(c: Canvas, model: ResolvedModel) -> None:
-    rings = [Polygon([to_in(p[:2]) for p in panel.corners_top]) for panel in model.solar_panels]
-    for ring in rings:
-        c.fill(ring, PV_FILL)
-        c.line(list(ring.exterior.coords), SOLAR, REFERENCE, soft=0.2)
-    for group in polygons(union_all([r.buffer(3.0, join_style=2) for r in rings])):
-        inside = [p for p, r in zip(model.solar_panels, rings, strict=True)
-                  if group.contains(r.centroid)]
-        c.line(list(group.buffer(-3.0, join_style=2).exterior.coords), SOLAR, PROFILE, soft=1.0)
-        lines = [("SOLAR PANELS", NOTE),
-                 (f"{len(inside)} AT {inside[0].watts:g} W" if len({p.watts for p in inside}) == 1
-                  else f"{len(inside)} PANELS", NOTE)]
-        size = _stack_size(c, lines)
-        found = c.best(size, _grid(c, group, *size))
-        if found is not None and found[1] < 1000.0:
-            _stack(c, found[0], lines)
-        else:
-            at = group.representative_point()
-            leader(c, (at.x, at.y), lines)
-
-
 def _vent_ends(model: ResolvedModel) -> list[tuple[Point, str, float]]:
     """Each plumbing and radon vent's open end, its system and the height of its top."""
     systems = {f"{run.tag}-{system.value}-TERM": system.value
@@ -355,7 +342,7 @@ def _key(c: Canvas, at: tuple[float, float], marks: set[str]) -> tuple[float, fl
         ("below", "Wall below", lambda: c.line([(a, y), (b, y)], BELOW, LIGHT,
                                                linetype="DASHED")),
         ("gutter", "Gutter", lambda: swatch(GUTTER_FILL, DRAIN)),
-        ("downspout", "Downspout", lambda: c.fill(box(
+        ("downspout", "DS: downspout", lambda: c.fill(box(
             middle - 0.06 * p, y - 0.06 * p, middle + 0.06 * p, y + 0.06 * p), "#111111")),
         ("snow", "Snow guard", lambda: c.line([(a, y), (b, y)], SNOW, CUT_HEAVY,
                                               linetype="DASHED")),

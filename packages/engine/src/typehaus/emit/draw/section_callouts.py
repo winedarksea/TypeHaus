@@ -112,20 +112,16 @@ def called_from(model: ResolvedModel) -> dict[str, str]:
     the schedule whose rows cite it``."""
     from typehaus.emit.draw.callouts import detail_view_id
     from typehaus.emit.draw.plan_details import plan_calls
-    from typehaus.emit.draw.section import center_section_view, section_plane
+    from typehaus.emit.draw.section_cuts import building_cuts
     from typehaus.emit.draw.view_index import view_index
 
     index = view_index(model)
-    views = [("section.center", center_section_view(model))]
-    views += [(f"section.{item.tag}", item) for item in model.plan.elements_of_kind("Slice")
-              if item.kind.value == "section"]
     found: dict[str, dict[str, None]] = {}
-    for view_id, view in views:
-        sheet = index.cite(view_id)
+    for cut in building_cuts(model):
+        sheet = index.cite(cut.id)
         if not sheet:
             continue
-        crop = (view.crop[0].xy_m, view.crop[1].xy_m) if view.crop is not None else None
-        for derived, _anchor in callout_anchors(model, section_plane(view), crop):
+        for derived, _anchor in callout_anchors(model, cut.plane, cut.crop):
             found.setdefault(detail_view_id(derived), {})[sheet] = None
     for view_id, sheet in plan_calls(model):
         if sheet:

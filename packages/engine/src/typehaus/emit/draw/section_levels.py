@@ -187,8 +187,9 @@ def emit_ladder(b: SceneBuilder, paper: ClearPaper, ladder: list[Rung], edge_u: 
     heights = [len(r.lines) * pitch + _BLOCK_AIR_PT * paper.per_pt for r in ladder]
     # A block hangs from its first line, so it is that line the datum should meet.
     drop = [(len(r.lines) - 1) * pitch / 2.0 for r in ladder]
-    dims = _strings(ladder, chain_u, overall_u) if chain else []
-    figures = union_all([box(*text_box(d, 0.0, 0.0, paper.scale)) for d in dims])
+    dims = [_clear_of(d, ladder, paper.scale)
+            for d in _strings(ladder, chain_u, overall_u)] if chain else []
+    figures = union_all([box(*text_box(d, 0.0, d.text_along, paper.scale)) for d in dims])
     centres = spread([r.z_in - d for r, d in zip(ladder, drop, strict=True)], heights)
     for rung, centre, down in zip(ladder, centres, drop, strict=True):
         first = centre + down
@@ -227,6 +228,16 @@ def _strings(ladder: list[Rung], chain_u: float, overall_u: float) -> list[ArchD
     if grade is not None and len(chained) > 1 and chained[-1].lines[0].startswith("ROOF RIDGE"):
         out.append(_dimension(overall_u, grade, chained[-1]))
     return out
+
+
+def _clear_of(dim: ArchDimension, ladder: list[Rung], scale: float) -> ArchDimension:
+    """``dim`` with its figure slid along the line to where no datum line crosses it."""
+    _x0, z0, _x1, z1 = text_box(dim, 0.0, 0.0, scale)
+    room = (dim.p1[1] - dim.p0[1] - (z1 - z0)) / 2.0
+    for share in (0.0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8):
+        if not any(z0 + share * room < rung.z_in < z1 + share * room for rung in ladder):
+            return dim.model_copy(update={"text_along": share * room})
+    return dim
 
 
 def _dimension(u: float, lower: Rung, upper: Rung) -> ArchDimension:

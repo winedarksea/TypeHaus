@@ -17,6 +17,7 @@ from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
 
 _SF_PER_M2 = 1.0 / 0.09290304
 _LEAST_IN = 1.0      #: a shorter overhang is a lap
+_ALIKE_IN = 1.0 / 16.0   #: overhangs this near are one length
 
 
 def roof_pitch(model: ResolvedModel, roof: ResolvedRoof) -> str:
@@ -28,7 +29,8 @@ def roof_pitch(model: ResolvedModel, roof: ResolvedRoof) -> str:
 
 
 def roof_overhangs(model: ResolvedModel, roof: ResolvedRoof) -> dict[str, float]:
-    """Cladding face to roof edge by side, metres; empty where no wall stands under it."""
+    """Cladding face to roof edge by side, metres; empty where no wall stands under it. Those
+    within 1/16" of one another are one length, so that they round alike."""
     x0, x1, y0, y1 = footprint_box(roof)
     faces = [p for w in model.walls if w.storey == roof.storey and all(
         x0 - 0.01 <= q[0] <= x1 + 0.01 and y0 - 0.01 <= q[1] <= y1 + 0.01 for q in w.axis)
@@ -36,8 +38,18 @@ def roof_overhangs(model: ResolvedModel, roof: ResolvedRoof) -> dict[str, float]
     if not faces or roof.host_roof is not None:
         return {}
     xs, ys = [p[0] for p in faces], [p[1] for p in faces]
-    return {"west": max(min(xs) - x0, 0.0), "east": max(x1 - max(xs), 0.0),
-            "south": max(min(ys) - y0, 0.0), "north": max(y1 - max(ys), 0.0)}
+    sides = {"west": max(min(xs) - x0, 0.0), "east": max(x1 - max(xs), 0.0),
+             "south": max(min(ys) - y0, 0.0), "north": max(y1 - max(ys), 0.0)}
+    out: dict[str, float] = {}
+    for side in sorted(sides, key=lambda side: -sides[side]):
+        out[side] = next((wide for wide in out.values()
+                          if wide - sides[side] <= _ALIKE_IN * M_PER_IN), sides[side])
+    return out
+
+
+def roof_length(metres: float) -> str:
+    """An overhang or a truss heel as every sheet prints it, to the nearest 1/8"."""
+    return feet_inches_8th(round(metres / M_PER_IN, 6)).removeprefix("0'-")
 
 
 def roof_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
@@ -62,10 +74,10 @@ def _roofs(model: ResolvedModel) -> ScheduleTable:
         rows.append((roof_name(model, roof.tag), roof_pitch(model, roof),
                      f"{roof.surface_area_m2 * _SF_PER_M2:,.0f} SF", feet_inches_signed(eave),
                      feet_inches_signed(ridge), _over(over, across), _over(over, along),
-                     named("cladding"), named("membrane")))
+                     _vented(model, roof), named("cladding"), named("membrane")))
     return ScheduleTable(
         "ROOFS", ("Roof", "Slope", "Area", "Eave EL.", "Ridge EL.", "Eave overhang",
-                  "Gable overhang", "Roofing", "Underlayment"), tuple(rows),
+                  "Gable overhang", "Ventilation", "Roofing", "Underlayment"), tuple(rows),
         notes=("Area is measured on the slope, roof edge to roof edge. Elevations are to the top "
                "of the roofing. Overhangs run from the face of the siding to the roof edge.",))
 
@@ -73,8 +85,7 @@ def _roofs(model: ResolvedModel) -> ScheduleTable:
 def _over(over: dict[str, float], sides: tuple[str, str]) -> str:
     if not over:
         return "-"
-    found = [over[s] / M_PER_IN for s in sides]
-    texts = [feet_inches_8th(v).removeprefix("0'-") if v >= _LEAST_IN else "None" for v in found]
+    texts = [roof_length(over[s]) if over[s] / M_PER_IN >= _LEAST_IN else "None" for s in sides]
     if texts[0] == texts[1]:
         return texts[0]
     said = ", ".join(f"{side} {text.lower()}" for side, text in zip(sides, texts, strict=True))
@@ -116,19 +127,33 @@ def _notes(model: ResolvedModel) -> NoteBlock:
         return f"{text}: {', '.join(dict.fromkeys(found))}." if found else ""
 
     framing = index.series("roof_framing")
-    trims = [getattr(model.plan.by_tag(r.tag), "eave_trim", None) for r in model.roofs]
-    sealed = [roof_name(model, r.tag) for r, trim in zip(model.roofs, trims, strict=True)
-              if not (trim is not None and trim.soffit_vented) and _insulated(model, r)]
+    said = {_vented(model, roof) for roof in model.roofs}
     notes = [
         "Dimensions run between roof edges and ridges.",
         "Arrows point down the slope.",
-        f"Unvented, insulated in the roof (IRC R806.5): {', '.join(sealed).lower()}."
-        if sealed else "",
+        "An unvented roof carries its insulation against the deck, with no air space "
+        "over it (IRC R806.5)." if _UNVENTED in said else "",
+        "Solar panel distances to the ridge, eave and roof ends are measured in plan "
+        "(IRC R324.6)." if model.solar_panels else "",
         f"Roof framing: {framing}." if framing else "",
         see("Insulation values and energy data", "general.energy"),
     ]
     return NoteBlock("ROOF NOTES", tuple(n for n in notes if n))
 
 
-def _insulated(model: ResolvedModel, roof: ResolvedRoof) -> bool:
-    return any(member.category == "insulation" for member in roof.members)
+_UNVENTED = "Unvented, insulated"
+
+
+def _vented(model: ResolvedModel, roof: ResolvedRoof) -> str:
+    from typehaus.checks.code.mn_residential.attic_ventilation import _vent_areas
+
+    trim = getattr(model.plan.by_tag(roof.tag), "eave_trim", None)
+    if trim is not None and trim.soffit_vented:
+        _intake, ridge, unrated = _vent_areas(model, [(roof, trim)], [])
+        return "Vented" if unrated else "Vented, soffit and ridge" if ridge else "Vented, soffit"
+    assembly = model.plan.library.resolve_assembly(roof.assembly)
+    layers = assembly.layers if assembly is not None else ()
+    filled = any(layer.cavity_fills or layer.function.value == "insulation" for layer in layers)
+    if filled or any(member.category == "insulation" for member in roof.members):
+        return _UNVENTED
+    return "Not vented or insulated" if layers else "Not stated"

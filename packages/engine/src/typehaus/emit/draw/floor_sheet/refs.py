@@ -6,7 +6,7 @@ import logging
 import math
 from dataclasses import dataclass
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw.callouts import CALLOUT_LAYER
 from typehaus.emit.draw.elevation import keys_by_display
@@ -16,7 +16,7 @@ from typehaus.emit.draw.floor_sheet.walls import floor_z
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_enlarged import enlarged_groups
 from typehaus.emit.draw.print_report import Finding
-from typehaus.emit.draw.section import center_section_view, section_plane
+from typehaus.emit.draw.section_cuts import building_cuts
 from typehaus.emit.draw.sheet_frame import current_paper
 from typehaus.emit.draw.view_index import ViewRef, view_index
 from typehaus.quantities import M_PER_IN
@@ -84,19 +84,15 @@ class SectionCut:
 
 def section_cuts(model: ResolvedModel, storey: str, faces, sides: str) -> list[SectionCut]:
     index, z = view_index(model), floor_z(model, storey)
-    views = [("section.center", center_section_view(model))]
-    views += [(f"section.{item.tag}", item) for item in model.plan.elements_of_kind("Slice")
-              if item.kind.value == "section"]
     out = []
-    for view_id, view in views:
-        ref = index.ref(view_id)
+    for item in building_cuts(model):
+        ref, crop = index.ref(item.id), item.crop
         if ref is None:
             continue
-        crop = [p.xy_m for p in view.crop] if view.crop else None
         if crop and (min(crop[0][1], crop[1][1]) > z + _STOREY_M
                      or max(crop[0][1], crop[1][1]) < z + _STOREY_M):
             continue
-        plane = section_plane(view)
+        plane = item.plane
         ends = "WE" if plane.axis == "x" else "SN"
         if not set(ends) & set(sides):
             continue
@@ -131,7 +127,10 @@ def reserve_cuts(c: Canvas, cuts: list[SectionCut]) -> dict[str, list[float]]:
                 _keep_off(c, (_on(cut, edge), _on(cut, out)))
             elif c.holds(_on(cut, edge)):
                 line, arrow = _stop_strokes(c, cut, edge, SIDES[side][1])
-                c.keep_clear(LineString([*line, *arrow]).buffer(0.04 * c.per), HARD)
+                c.keep_clear(LineString([*line, *arrow]).buffer(0.04 * c.per),
+                             HARD if any(cut.outside) else _LINE_COST)
+        for at, _own in _inside_spots(c, cut)[:2]:
+            c.keep_clear(Point(at).buffer(RADIUS_IN * c.per), _LINE_COST)
     return crossed
 
 
@@ -156,8 +155,41 @@ def _strokes(c: Canvas, cut: SectionCut) -> list[tuple]:
     return [(_on(cut, low), _on(cut, low + tail)), (_on(cut, high - tail), _on(cut, high))]
 
 
+def _inside_spots(c: Canvas, cut: SectionCut) -> list[tuple[tuple[float, float], float]]:
+    """Where the bubble of a cut that reaches no face may stand: past an end of its line, or
+    behind it, on the side it does not look to."""
+    if any(cut.outside):
+        return []
+    r, (lx, ly) = RADIUS_IN * c.per, cut.look
+    ends = [(edge, SIDES[side][1]) for side, edge in zip(cut.ends, cut.edges, strict=True)]
+    past = [(_on(cut, edge + sign * by * r), 3.0 * by) for by in (1.0, 1.8, 2.8)
+            for edge, sign in ends]
+    behind = [((x - lx * by * r, y - ly * by * r), 10.0 + 3.0 * by) for by in (1.8, 2.6, 3.6, 5.0)
+              for edge, _sign in ends for x, y in (_on(cut, edge),)]
+    return [(at, cost) for at, cost in (*past, *behind) if c.holds(at)]
+
+
+def _emit_inside(c: Canvas, cut: SectionCut) -> str:
+    """That bubble, tied to the line; returns the side of the line it stands at."""
+    size = 2.3 * RADIUS_IN * c.per
+    found = c.best((size, size), _inside_spots(c, cut))
+    if found is None or found[1] >= HARD:
+        c.issues.append(Finding(_LOG, "lost", f"section mark {cut.ref}", "no clear paper",
+                                "no clear paper for the mark of section %s", (cut.ref,)))
+        return ""
+    at = found[0]
+    high = at[cut.ends == "SN"] > sum(cut.edges) / 2.0
+    tie = LineString([_on(cut, cut.edges[high]), at]).difference(
+        Point(at).buffer(RADIUS_IN * c.per))
+    if tie.length > 0.01 * c.per:
+        c.line(list(tie.coords), CALLOUT_LAYER, CUT)
+    _bubble(c, at, cut.ref, cut.look)
+    return cut.ends[high]
+
+
 def _emit_sections(c: Canvas, frame: Frame, cuts: list[SectionCut]) -> None:
     for cut in cuts:
+        named = "" if any(cut.outside) else _emit_inside(c, cut)
         if not all(cut.outside):
             (a, b), = _strokes(c, cut)
             c.line([a, b], CALLOUT_LAYER, REFERENCE, linetype="PHANTOM")
@@ -168,7 +200,7 @@ def _emit_sections(c: Canvas, frame: Frame, cuts: list[SectionCut]) -> None:
                 c.line([_on(cut, level - sign * RADIUS_IN * c.per),
                         _on(cut, edge - sign * _TAIL_IN * c.per)], CALLOUT_LAYER, CUT,
                        linetype="PHANTOM", anywhere=True)
-            elif c.holds(_on(cut, edge)):
+            elif side != named and c.holds(_on(cut, edge)):
                 _stop(c, cut, edge, SIDES[side][1])
 
 
@@ -196,8 +228,6 @@ def _stop(c: Canvas, cut: SectionCut, edge: float, sign: int) -> None:
 
 def _bubble(c: Canvas, at, ref: ViewRef, look) -> None:
     """Drawing over sheet in a circle, a solid point on the side it looks to."""
-    from shapely.geometry import Point
-
     r = RADIUS_IN * c.per
     ring = [(at[0] + r * math.cos(math.radians(a)), at[1] + r * math.sin(math.radians(a)))
             for a in range(0, 360, 15)]

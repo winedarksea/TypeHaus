@@ -15,6 +15,7 @@ from collections import defaultdict
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, Scene, SceneBuilder, Text
 from typehaus.emit.draw.schedules.stairs import _rail_faces
+from typehaus.emit.draw.sheet_frame import view_scale
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
@@ -25,7 +26,8 @@ _RAIL = "A-RAIL"
 _STRUCT = "S-FRAM"
 _TEXT_PT = 9.4
 _TITLE_PT = 9.5  #: letters as a mark
-_LINE_IN = 2.95  #: note line pitch under a panel, model inches at 3/4" = 1'-0"
+_LINE_IN = 2.21  #: note line pitch under a panel, model inches at 1" = 1'-0"
+_SCALE = 0.75    #: the scale it is laid out for where no sheet holds it to one
 _COL_IN = 104.0  #: panel pitch: room for its notes at 3/4" = 1'-0"
 _ROW_IN = 110.0  #: row pitch
 _WRAP = 66       #: note characters per line
@@ -307,10 +309,11 @@ def _notes(b, x: float, y: float, lines: list[str]) -> None:
     """The panel's title (larger) and its notes, each wrapped to ``_WRAP``."""
     from textwrap import wrap
 
-    row = 0
+    held = view_scale()
+    pitch, row = _LINE_IN / (held[0] if held else _SCALE), 0
     for index, line in enumerate(lines):
         for part in wrap(line, _WRAP, subsequent_indent="  ") or [""]:
-            _text(b, x, y - row * _LINE_IN, part, pt=_TITLE_PT if index == 0 else _TEXT_PT)
+            _text(b, x, y - row * pitch, part, pt=_TITLE_PT if index == 0 else _TEXT_PT)
             row += 1
 
 
