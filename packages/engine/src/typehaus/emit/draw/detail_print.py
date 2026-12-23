@@ -22,6 +22,7 @@ from typehaus.emit.draw.detail_layout import COLUMN_IN, OFF_IN, with_columns
 from typehaus.emit.draw.detail_lines import control_lines, line_key, part_lines
 from typehaus.emit.draw.detail_site import beds, over_earth, part_callouts, rim_seal, round_drains
 from typehaus.emit.draw.detail_standing import fit_cell, named_rooms, stand
+from typehaus.emit.draw.detail_strap import heavy
 from typehaus.emit.draw.detail_textures import textured
 from typehaus.emit.draw.detail_words import plain, plain_dimension, plain_text, sentence
 from typehaus.emit.draw.palette import detail_fill
@@ -74,6 +75,8 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     crop, plane, library = _crop(view), section_plane(view), model.plan.library
     parts = without_lids([n for n in bare.nodes if getattr(n, "layer", "") == _COMPONENT])
     overlay = without_lids(overlay)
+    dimensions = [*dimensions, *(n for n in overlay if isinstance(n, ArchDimension))]
+    overlay = [n for n in overlay if not isinstance(n, ArchDimension)]
     cut_nodes = [n for n in bare.nodes if getattr(n, "layer", "") != _COMPONENT
                  and not isinstance(n, (Leader, Text, ArchDimension))]
     if cell:
@@ -100,6 +103,7 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     callouts += level_callouts(model, derived, plane, cut, crop) if cell and derived else \
         part_callouts(model, cut_nodes, plane)
     behind = [d for n in behind for d in _quiet(n, library)]
+    nodes, straps = heavy(model, nodes)
     over: list[IRNode] = []
     drawn_parts = part_lines([n for n in (*parts, *overlay)
                               if not (isinstance(n, Leader) and n.text or isinstance(n, Text))])
@@ -110,6 +114,7 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
             callouts.append(Callout(text=plain_text(sentence(node.content)), at=node.anchor))
     for node in drawn_parts:
         over += _quiet(node, library)
+    over += straps
     short = None
     if cell:
         short, frame = fit_cell([*nodes, *over], cut, crop, frame, most,

@@ -9,11 +9,14 @@ from __future__ import annotations
 import math
 
 from typehaus.resolve.framing.footprint import member_footprint
+from typehaus.resolve.solid_categories import is_pour_slab
 
 # Clearance kept between a wall-junction cut and any opening's framed extent.
 _OPENING_CLEAR_M = 0.15
 _BAND_TOL_M = 0.05  # matches floor_band_at's straddle tolerance
 _MAX_CANDIDATES = 24
+_BESIDE_M = 0.30         #: a slab this near a wall's face is poured against it
+_AT_GRADE = frozenset({"wall_foundation", "wall_slab", "storey_stack", "stack_width_change"})
 
 
 def _axis_frame(wall):
@@ -63,7 +66,75 @@ def _clear_limits(model, cond, wall):
         if well.wall_tag in tags:
             ends = [along(*point) for point in well.outer_ring]
             blocked.append((min(ends) - _OPENING_CLEAR_M, max(ends) + _OPENING_CLEAR_M))
+    for ring in _dormers_over(model, cond):   # a wall on the roof there is not this eave's
+        ends = [along(*point) for point in ring]
+        blocked.append((min(ends) - _OPENING_CLEAR_M, max(ends) + _OPENING_CLEAR_M))
     return length, span_lo + _OPENING_CLEAR_M, span_hi - _OPENING_CLEAR_M, blocked
+
+
+def _with_flatwork(model, cond, wall, blocked) -> list[tuple[float, float]]:
+    from typehaus.emit.draw.detail_components.geometry import condition_walls
+
+    _length, along = _axis_frame(wall)
+    out = list(blocked)
+    for ring in _flatwork_beside(model, cond, [wall, *condition_walls(model, cond)]):
+        ends = [along(*point) for point in ring]
+        out.append((min(ends) - _OPENING_CLEAR_M, max(ends) + _OPENING_CLEAR_M))
+    return out
+
+
+def _limits(model, cond, wall):
+    """:func:`_clear_limits` with the flatwork poured beside the wall blocked too, wherever
+    that leaves a station: paving the whole length of a wall is typical of it."""
+    length, lo_ok, hi_ok, blocked = _clear_limits(model, cond, wall)
+    more = _with_flatwork(model, cond, wall, blocked)
+    stops = [lo_ok, hi_ok, *(edge for pair in more for edge in pair)]
+    free = any(lo_ok <= at <= hi_ok and not any(lo < at < hi for lo, hi in more) for at in stops)
+    return length, lo_ok, hi_ok, more if free else blocked
+
+
+def _dormers_over(model, cond):
+    """The footprint of each dormer roof standing on the roof of an eave condition."""
+    if cond.kind.value != "wall_roof":
+        return
+    for dormer in model.plan.elements_of_kind("Dormer"):
+        roof = next((r for r in model.roofs if r.tag == dormer.roof), None)
+        if dormer.host_roof in cond.element_tags and roof is not None:
+            yield roof.footprint
+
+
+def _flatwork_beside(model, cond, walls):
+    """The outline of each stoop, walk or drive poured outside against the wall: it is at one
+    place along it, and the joint there is the door's detail."""
+    from shapely.geometry import LineString, Polygon
+
+    from typehaus.resolve.compass import wall_outward_normal
+
+    base = next((w for w in walls if w.is_foundation), None)
+    if base is None or cond.kind.value not in _AT_GRADE:
+        return
+    (x0, y0), (x1, y1) = base.axis
+    out = wall_outward_normal(base, model)
+    reach = base.thickness_m + _BESIDE_M
+    strip = LineString(base.axis).buffer(reach, cap_style="flat")
+    for solid in model.solids:
+        if not is_pour_slab(solid.category) or solid.z1_m < base.z0_m:
+            continue
+        shape = Polygon(solid.outline)
+        near = shape.intersection(strip)
+        if near.is_empty or near.area < 1e-3:
+            continue
+        middle = near.centroid
+        if (middle.x - (x0 + x1) / 2.0) * out[0] + (middle.y - (y0 + y1) / 2.0) * out[1] > 0.0:
+            yield tuple(shape.exterior.coords)
+
+
+def stands_clear(model, cond, wall, at_xy) -> bool:
+    """Whether a cut at ``at_xy`` along ``wall`` passes no opening, stoop or window well."""
+    _length, along = _axis_frame(wall)
+    at = along(*at_xy)
+    openings = _clear_limits(model, cond, wall)[3]
+    return not any(lo < at < hi for lo, hi in _with_flatwork(model, cond, wall, openings))
 
 
 def clear_fraction(model, cond, wall) -> float:
@@ -75,7 +146,7 @@ def clear_fraction(model, cond, wall) -> float:
     the cut slides to the nearest station inside the walls' common span that misses every
     opening on any of them.
     """
-    length, lo_ok, hi_ok, blocked = _clear_limits(model, cond, wall)
+    length, lo_ok, hi_ok, blocked = _limits(model, cond, wall)
     if length <= 1e-9:
         return 0.5
     mid = length / 2
@@ -85,6 +156,15 @@ def clear_fraction(model, cond, wall) -> float:
     candidates = [a for a in (target, *(edge for pair in blocked for edge in pair))
                   if lo_ok <= a <= hi_ok and not any(lo < a < hi for lo, hi in blocked)]
     return min(candidates, key=lambda a: abs(a - mid), default=target) / length
+
+
+def is_clear(model, cond, wall) -> bool:
+    """Whether :func:`clear_fraction` finds a station that misses everything it should."""
+    length, lo_ok, hi_ok, openings = _clear_limits(model, cond, wall)
+    blocked = _with_flatwork(model, cond, wall, openings)
+    at = clear_fraction(model, cond, wall) * length
+    return length > 1e-9 and lo_ok - 1e-6 <= at <= hi_ok + 1e-6 and not any(
+        lo + 1e-6 < at < hi - 1e-6 for lo, hi in blocked)
 
 
 def stack_pair(model, cond):
@@ -116,7 +196,7 @@ def floor_fractions(model, cond, wall, upper, base_t: float) -> list[float]:
     openings, nearest the default cut first."""
     from typehaus.emit.draw.detail_components.geometry import _BAND_STRADDLE_TOLERANCE_M
 
-    length, lo_ok, hi_ok, blocked = _clear_limits(model, cond, wall)
+    length, lo_ok, hi_ok, blocked = _limits(model, cond, wall)
     if length <= 1e-9:
         return []
     _length, along = _axis_frame(wall)
@@ -139,3 +219,4 @@ def floor_fractions(model, cond, wall, upper, base_t: float) -> list[float]:
                 found[round(at, 3)] = at
     ordered = sorted(found.values(), key=lambda at: abs(at - mid))
     return [at / length for at in ordered[:_MAX_CANDIDATES]]
+

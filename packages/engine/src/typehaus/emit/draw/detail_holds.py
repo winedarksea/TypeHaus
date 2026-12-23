@@ -24,6 +24,8 @@ _HANGER = OpenItem("Eave gutter: the hanger bracket and its sealed fastener are 
 _RIB_FILL = OpenItem("Eave: the maker's guide gives no depth for the sealant in the notched roof "
                      "ribs. The depth drawn is an allowance.",
                      "Roof panel supplier, before framing", key="detail.rib_fill")
+_BAFFLE = OpenItem("Attic eaves: the vent baffle in each truss bay is not chosen.",
+                   "Designer, before ordering", key="detail.vent_baffle")
 
 #: What a detail prints -> its item, and what it prints instead round the item's number.
 _KNOWN: tuple[tuple[re.Pattern[str], OpenItem, str], ...] = (
@@ -34,6 +36,7 @@ _KNOWN: tuple[tuple[re.Pattern[str], OpenItem, str], ...] = (
     (re.compile(r"(?i)^(?:PROVISIONAL )?gutter hanger, pending bracket selection"), _HANGER,
      "Gutter hanger, {}"),
     (re.compile(r"\bbracket pending\b"), _HANGER, "bracket is {}"),
+    (re.compile(r"\bproduct not chosen\b"), _BAFFLE, "product is {}"),
     (re.compile(r"fill is an ALLOWANCE, the guide gives no depth"), _RIB_FILL,
      "fill, depth is {}"),
 )

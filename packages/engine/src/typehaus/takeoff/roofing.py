@@ -13,10 +13,10 @@ import math
 
 from typehaus.model.enums import LayerFunction
 from typehaus.model.spatial import Roof
+from typehaus.resolve.ice_barrier import ice_barrier_reach_m
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_edge_geometry import roof_edge_runs
 from typehaus.resolve.roof_flashing import roof_flashings
-from typehaus.resolve.roof_geometry import roof_slope_factor
 from typehaus.resolve.roof_shingle_ridge import shingle_ridge_layout
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
@@ -50,10 +50,7 @@ def roofing_rows(model: ResolvedModel) -> list[dict[str, object]]:
                          "quantity": quantity, "unit": unit, "basis": basis})
 
         if standard.ice_barrier_required and standard.ice_barrier_material:
-            overhang = roof.overhang.meters if roof.overhang is not None else 0.0
-            reach = max(standard.ice_barrier_up_slope.meters,
-                        (overhang + standard.ice_barrier_inside_wall.meters)
-                        * roof_slope_factor(resolved))
+            reach = ice_barrier_reach_m(standard, roof, resolved)
             row("ice_barrier", standard.ice_barrier_material,
                 round(eave_m * reach / _SF, 1), "SF",
                 f"{eave_m / _FT:.1f} LF of eave x {reach / 0.0254:.0f}\" up the slope (R905.1.2)")

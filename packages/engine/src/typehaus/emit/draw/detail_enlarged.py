@@ -2,12 +2,8 @@
 
 from __future__ import annotations
 
-from typehaus.emit.draw.detail_derive import (
-    DerivedDetail,
-    _condition_opening,
-    _host_wall,
-    _wall_u_extent,
-)
+from typehaus.emit.draw.detail_crop import wall_u_extent
+from typehaus.emit.draw.detail_derive import DerivedDetail, _condition_opening, _host_wall
 from typehaus.quantities import M_PER_IN, m, pt
 
 #: Overlay recipes whose detail also prints an enlarged head and sill (O5-004): the cap, the
@@ -55,7 +51,7 @@ def head_and_sill(model, derived: DerivedDetail) -> list[DerivedDetail]:
         return []
     sill = wall.base_ref_z_m + opening.sill_m
     edges = {"sill": sill, "head": sill + opening.height_m}
-    u_lo, u_hi = _wall_u_extent(wall, derived.direction, derived.station, 0.0)
+    u_lo, u_hi = wall_u_extent(wall, derived.direction, derived.station, 0.0)
     inboard, outboard = (v * M_PER_IN for v in _ENLARGED_U_IN)
     if outboard_is_high(wall, derived.direction, derived.station) is False:
         inboard, outboard = outboard, inboard

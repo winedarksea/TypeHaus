@@ -145,7 +145,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
             pours.append(ring)
         if node.uid:
             framed.setdefault(node.uid or "", []).append(ring)
-        if node.layer == "S-FRAM" and _seen_along(ring):
+        if beyond and node.layer == "S-FRAM" and _seen_along(ring):   # a joint tones them all
             along.add(node.points)
         if solid is not None and solid.category == "french_drain":
             kept.append(Hatch(boundary=node.points, pattern="SOLID", layer=_PATT, fill=_STONE))

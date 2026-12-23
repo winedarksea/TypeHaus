@@ -11,13 +11,9 @@ from dataclasses import replace
 
 from shapely.geometry import Polygon
 
-from typehaus.emit.draw.detail_derive import (
-    _CROP_WINDOWS,
-    _DEFAULT_WINDOW,
-    DerivedDetail,
-    _host_wall,
-    _wall_u_extent,
-)
+from typehaus.emit.draw.detail_crop import CROP_WINDOWS, DEFAULT_WINDOW, wall_u_extent
+from typehaus.emit.draw.detail_derive import DerivedDetail, _host_wall
+from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
 from typehaus.emit.draw.scene import Polyline
 from typehaus.quantities import M_PER_IN, m, pt
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -47,13 +43,13 @@ def print_view(model, derived: DerivedDetail) -> DerivedDetail:
     """``derived`` at its printed margins, the wide one outdoors."""
     wall = _host_wall(model, derived.condition)
     kind = derived.condition.kind.value
-    if derived.part is not None or wall is None:
+    if derived.part is not None or wall is None or derived.key == STRAP_KEY:
         return derived
-    below, above, inboard, outboard = _CROP_WINDOWS.get(kind, _DEFAULT_WINDOW)
+    below, above, inboard, outboard = CROP_WINDOWS.get(kind, DEFAULT_WINDOW)
     (u0, z0), (u1, z1) = (corner.xy_m for corner in derived.view.crop)
     under, over = _PRINT_HEIGHTS.get(kind, (below, above))
     z0, z1 = z0 + below - under, z1 - above + over
-    low, high = _wall_u_extent(wall, derived.direction, derived.station, (u0 + u1) / 2.0)
+    low, high = wall_u_extent(wall, derived.direction, derived.station, (u0 + u1) / 2.0)
     if kind in _PRINT_MARGINS:
         inner, outer = _PRINT_MARGINS[kind]
         west, east = (inner, outer) if faces_high(model, derived) else (outer, inner)
@@ -145,7 +141,7 @@ def _outlines(model, item: DerivedDetail) -> list[tuple[float, ...]]:
     shown = print_view(model, item)
     wall = _host_wall(model, item.condition)
     low, high = (v / M_PER_IN for v in
-                 _wall_u_extent(wall, item.direction, item.station, 0.0))
+                 wall_u_extent(wall, item.direction, item.station, 0.0))
     base = min(corner.xy_m[1] for corner in shown.view.crop) / M_PER_IN
     outward = faces_high(model, item)
     out = []

@@ -48,8 +48,10 @@ def dim(p0, p1, offset: float, text: str | None = None,
 
 def footing_strings(model, wall, crop, direction: str, station: float,
                     note: bool = False, scale: float | None = None,
-                    whole: bool = False) -> list[IRNode]:
+                    whole: bool = False, stands_for=()) -> list[IRNode]:
     """Footing width, depth and toes when it is in frame; else a size/bearing note (F5-011).
+
+    ``stands_for``: every footing the drawing speaks for; where they differ it gives no figure.
 
     A junction crop often stops above the footing; the note under the wall still states
     the footing a reader would otherwise have to find on S-100.
@@ -99,12 +101,56 @@ def footing_strings(model, wall, crop, direction: str, station: float,
     if not note:
         return []
     toe_text = " / ".join(dim_text(t) for t in toes if t > 0.5)
-    text = (f'FTG {dim_text(f_hi - f_lo)} x {dim_text(top - bottom)}'
-            + (f' · TOES {toe_text}' if toe_text else '')
-            + f' · BRG EL. {level_feet_inches(bottom)}')
+    size = (f'FTG {dim_text(f_hi - f_lo)} x {dim_text(top - bottom)}'
+            + (f' · TOES {toe_text}' if toe_text else ''))
+    text = f'{size} · BRG EL. {_bearing(model, footing, stands_for)}'
+    if len({_strip_size(s) for s in (footing, *stands_for)}) > 1:
+        text = f'FTG SIZES AND BEARING LEVELS: SEE {_plan_sheet(model)}'
     # Under the drawing, beside its caption: the wall stops above the footing in this view.
     return [Text(anchor=(min(cu0, cu1) / M_PER_IN, lo_z / M_PER_IN - 10.0), content=text,
                  height_pt=6.5, layer="A-ANNO-DIMS")]
+
+
+def _bearing(model, footing, stands_for) -> str:
+    """The one level all of them bear at, or where each is given."""
+    from typehaus.emit.draw.foundation_marks import STEP_ELEVATION_TOLERANCE_M, footing_steps
+
+    shown = {s.tag for s in (footing, *stands_for)}
+    levels = [s.z0_m for s in (footing, *stands_for)]
+    if max(levels) - min(levels) <= STEP_ELEVATION_TOLERANCE_M and not any(
+            {low.tag, up.tag} <= shown for low, up, _at in footing_steps(model)):
+        return level_feet_inches(footing.z0_m / M_PER_IN)
+    return f"SEE {_plan_sheet(model)}"
+
+
+def _plan_sheet(model) -> str:
+    from typehaus.emit.draw.view_index import view_index
+
+    return view_index(model).where("foundation.plan") or "the foundation plan"
+
+
+def _strip_size(footing) -> tuple[float, float]:
+    """Width and depth to the quarter inch: a strip's width is its box's short side."""
+    from shapely.geometry import Polygon
+
+    ring = Polygon(footing.outline).minimum_rotated_rectangle.exterior.coords
+    short = min(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+                for a, b in zip(ring, ring[1:], strict=False))
+    return round(short / M_PER_IN * 4) / 4, round((footing.z1_m - footing.z0_m) / M_PER_IN * 4) / 4
+
+
+def footings_of(model, derived) -> list:
+    """Every footing under a wall ``derived`` is drawn for, its twins' included."""
+    from typehaus.emit.draw.detail_components.geometry import condition_walls
+    from typehaus.emit.draw.detail_derive import derive_detail_slices
+    from typehaus.resolve.detail_keys import detail_keys
+
+    keys = {derived.key} | {d.key for d in derive_detail_slices(model)
+                            if d.twin_of == derived.key}
+    walls = {w.tag for cond, key, _kind in detail_keys(model) if key in keys
+             for w in condition_walls(model, cond)}
+    under = {e.tag for e in model.plan.elements_of_kind("Footing") if e.under in walls}
+    return [s for s in model.solids if s.category == "footing" and s.tag in under]
 
 
 def _bed_bottom(model, footing, span, crop_low: float, plane: CutPlane, row: float) -> float:
@@ -188,8 +234,9 @@ def dimension_strings(model, derived, crop, direction, station,
         if lower is not None:
             nodes += band_strings(model, lower, lower.z1_m, crop, direction, station)
     footing_wall = concrete if concrete is not None else framed
-    nodes += footing_strings(model, footing_wall, crop, direction, station,
-                             note=derived.condition.kind.value == "wall_foundation")
+    note = derived.condition.kind.value == "wall_foundation"
+    nodes += footing_strings(model, footing_wall, crop, direction, station, note=note,
+                             stands_for=footings_of(model, derived) if note else ())
     return nodes
 
 

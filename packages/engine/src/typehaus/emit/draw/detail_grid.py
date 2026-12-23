@@ -25,7 +25,7 @@ _TALL_IN = 60.0       #: the height past which there is plain wall or glass to b
 _LEAST_ROW_IN = 4.0
 #: The shapes tried for a page of up to so many cells, plainest first.
 _SHAPES = ((1, ((1, 1), (2, 1))), (2, ((2, 1),)), (3, ((3, 1), (2, 2), (3, 2))),
-           (4, ((2, 2), (3, 2))), (6, ((3, 2),)))
+           (4, ((2, 2), (3, 2))), (6, ((3, 2),)), (9, ((3, 3),)))
 
 
 @dataclass(frozen=True)

@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from shapely.geometry import LineString, Polygon
 
+from typehaus.emit.draw.callouts import TYPICAL_KEYS
 from typehaus.model.enums import Occupancy
 
 if TYPE_CHECKING:
@@ -33,6 +34,8 @@ def detail_titles(model: ResolvedModel, details: Iterable[DerivedDetail]) -> dic
 
     details = list(details)
     plain = assembly_titles(model, details)
+    named = {(d.key, d.part): d.view.title for d in details if d.key in TYPICAL_KEYS}
+    details = [d for d in details if d.key not in TYPICAL_KEYS]
     whole = [d for d in details if d.part is None and d.twin_of is None]
     heads = {d.key: _head(model, d, plain[(d.key, None)]) for d in whole}
     faces = _faces(model, details)
@@ -50,7 +53,7 @@ def detail_titles(model: ResolvedModel, details: Iterable[DerivedDetail]) -> dic
             titles[d.key] += f": {built}" if built and built not in titles[d.key] else ""
     _numbered(titles)
     titles |= {d.key: titles[d.twin_of] for d in details if d.twin_of in titles}
-    return {(d.key, d.part): titles[d.key] + (f", enlarged {d.part}" if d.part else "")
+    return named | {(d.key, d.part): titles[d.key] + (f", enlarged {d.part}" if d.part else "")
             for d in details if d.key in titles}
 
 

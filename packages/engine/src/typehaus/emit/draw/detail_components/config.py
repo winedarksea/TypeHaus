@@ -21,6 +21,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+#: The eave ice barrier's line, which the sheet's line key names.
+ICE = "detail-line:ice-barrier"
 LAYER = "A-DETL-CMPT"
 
 

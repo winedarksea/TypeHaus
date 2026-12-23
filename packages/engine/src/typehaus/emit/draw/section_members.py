@@ -29,9 +29,12 @@ from typehaus.emit.draw.section_sheet_metal import (
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane
 
+_TRUSS_BAY_M = 0.65     #: a cut this far past the last common truss is still under the roof
+
 
 def emit_framing_cuts(b, model, hosts, plane, crop, representative_roles=(),
-                      sheet_cuts: list | None = None, stand_in_beyond: bool = False) -> None:
+                      sheet_cuts: list | None = None, stand_in_beyond: bool = False,
+                      nearest_truss: bool = False) -> None:
     """Slice each host's ``<uid>::framing`` element — one loop for every family of stick.
 
     ``member_solid`` is the one member solid every emitter already shares, so the cut face
@@ -44,6 +47,8 @@ def emit_framing_cuts(b, model, hosts, plane, crop, representative_roles=(),
     a wall-midpoint cut rarely does, and an eave detail with no rafter in it is not an eave
     detail. ``nearest_station`` names and tests that logic. ``stand_in_beyond`` draws that
     member as a light outline beyond the cut instead (``JointPlan.stand_in_beyond``).
+    ``nearest_truss`` draws the nearest roof truss running along a cut that falls between two:
+    without it nothing stands on the plate.
     """
     from typehaus.resolve.geometry_slice import nearest_station, slice_part
 
@@ -54,6 +59,7 @@ def emit_framing_cuts(b, model, hosts, plane, crop, representative_roles=(),
         missed: dict[str, list] = {}
         cut: set[str] = set()
         trusses = _trusses_by_uid(host)
+        near = _nearest_truss(trusses, plane) if nearest_truss else None
         sheets = sheet_members_by_uid(host)
         for part in element.parts:
             catalog = part.catalog
@@ -72,7 +78,7 @@ def emit_framing_cuts(b, model, hosts, plane, crop, representative_roles=(),
                 continue
             if part.member_uid in trusses and _emit_truss(
                     b, trusses[part.member_uid], part, plane, crop, host.uid,
-                    model.plan.library, bool(profiles)):
+                    model.plan.library, bool(profiles) or part.member_uid == near):
                 continue
             if not profiles and catalog.role in representative_roles:
                 if _u_span_overlaps_crop(part, plane, crop):
@@ -107,6 +113,16 @@ def _trusses_by_uid(host) -> dict:
     return {member_uid(member): member for member in getattr(host, "members", ())
             if (member.category == ROOF_TRUSS_CATEGORY and member.truss is not None)
             or member.web is not None}
+
+
+def _nearest_truss(trusses: dict, plane) -> str | None:
+    """The uid of the roof truss along the cut nearest it, for a cut under the trusses."""
+    away = {uid: truss.p0[plane.perp_index] - plane.station_m for uid, truss in trusses.items()
+            if truss.truss is not None and not truss.truss.gable
+            and abs(truss.p0[plane.perp_index] - truss.p1[plane.perp_index]) < 1e-6}
+    if not away or not min(away.values()) - _TRUSS_BAY_M <= 0 <= max(away.values()) + _TRUSS_BAY_M:
+        return None
+    return min(away, key=lambda uid: abs(away[uid]))
 
 
 def _emit_truss(b, member, part, plane, crop, uid, library, is_cut) -> bool:
@@ -319,7 +335,8 @@ def _emit_member_cuts(b, model, plane, crop, walls_and_floors=True,
         emit_framing_cuts(b, model, model.braces, plane, crop)
     emit_wall_skin_cuts(b, model, plane, crop)
     emit_framing_cuts(b, model, model.roofs, plane, crop, representative_roles=("rafter",),
-                      sheet_cuts=sheet_cuts, stand_in_beyond=stand_in_beyond)
+                      sheet_cuts=sheet_cuts, stand_in_beyond=stand_in_beyond,
+                      nearest_truss=walls_and_floors)
 
 
 def _member_flange_nodes(u0, u1, z0, z1, profile, uid, tag) -> list:

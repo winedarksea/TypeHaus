@@ -114,6 +114,8 @@ def build_section(model: ResolvedModel, view: Slice, joints=None,
         if solid.derived and solid.category not in (SLAB_FINISH_CATEGORY,
                                                     SLOPED_CEILING_CATEGORY):
             continue
+        if "-ceiling-insulation-" in solid.uid:   # the roof cut draws a truss attic's fill
+            continue
         if sheet_cuts is not None and solid.category in sheet_metal.SHEET_SOLID_CATEGORIES:
             sheet_cuts += sheet_metal.solid_sheet_cuts(model, solid, plane)
             continue

@@ -12,6 +12,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import LayerFunction
 from typehaus.model.spatial import Roof
+from typehaus.resolve.ice_barrier import ice_barrier_reach_m
 from typehaus.resolve.roof_geometry import roof_slope_factor
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
@@ -98,9 +99,7 @@ def ice_barrier(ctx: CheckContext) -> list[Finding]:
                                       code=code))
             continue
         inside = standard.ice_barrier_inside_wall.meters
-        overhang = roof.overhang.meters if roof.overhang is not None else 0.0
-        reach = max(standard.ice_barrier_up_slope.meters,
-                    (overhang + inside) * roof_slope_factor(resolved))
+        reach = ice_barrier_reach_m(standard, roof, resolved)
         rise = _rise(resolved)
         short = []
         if inside + 1e-6 < 24 * _IN:

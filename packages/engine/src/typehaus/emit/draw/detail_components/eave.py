@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typehaus.emit.draw.detail_components.config import SHEET_METAL
 from typehaus.emit.draw.detail_components.eave_anchors import eave_cut
+from typehaus.emit.draw.detail_components.eave_attic import attic_labels
 from typehaus.emit.draw.detail_components.eave_framing import eave_gutter_support
 from typehaus.emit.draw.detail_components.eave_labels import (
     above_structure_bands,
@@ -196,5 +197,6 @@ def eave_overlay_for_slice(model, view, scale=None) -> list[IRNode]:
         if (junction_z - _WALL_UNDER_EAVE_IN <= top_in <= junction_z
                 and min(cu0, cu1) <= clad_out * M_PER_IN <= max(cu0, cu1)
                 and min(cz0, cz1) <= junction_z * M_PER_IN <= max(cz0, cz1)):
-            return zero_overhang_eave(model, wall, crop, direction, station, scale)
+            return [*zero_overhang_eave(model, wall, crop, direction, station, scale),
+                    *attic_labels(model, frame, crop, direction, station)]
     return []

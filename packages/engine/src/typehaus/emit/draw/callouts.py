@@ -24,7 +24,7 @@ house's own layout is applied, and every reference asks that.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.lineweights import REFERENCE
@@ -120,8 +120,9 @@ def detail_pages(model, listed: frozenset[str] = frozenset()) -> list[DetailPage
     from typehaus.emit.draw.details import derive_detail_slices
 
     families: dict[ConditionKind, list] = {}
+    typical = [d for d in derive_detail_slices(model) if d.key in TYPICAL_KEYS]
     for derived in derive_detail_slices(model):
-        if derived.twin_of is None:
+        if derived.twin_of is None and derived.key not in TYPICAL_KEYS:
             families.setdefault(derived.condition.kind, []).append(derived)
     pages: list[DetailPage] = []
     ordered = sorted(DERIVED_SERIES.items(), key=lambda row: row[1])
@@ -141,6 +142,27 @@ def detail_pages(model, listed: frozenset[str] = frozenset()) -> list[DetailPage
                 (f"{sheet}.{cell}", item) for cell, item in enumerate(chunk, start=1))))
     if families:
         raise ValueError(f"no DERIVED_SERIES row for {sorted(k.value for k in families)}")
+    return _with_typical(pages, [d for d in typical if detail_view_id(d) not in listed])
+
+
+#: Details of a part, not of a joint: they take a free cell of a joint's sheet.
+TYPICAL_KEYS = frozenset({"strap_at_floor"})
+
+
+def _with_typical(pages: list[DetailPage], typical: list) -> list[DetailPage]:
+    """``typical`` last on the first sheet of the foundation or floor line series with a cell
+    free, else on the last floor line sheet, whose short drawings leave a row under them."""
+    for item in typical:
+        near = [p for p in pages if p.kind in (ConditionKind.WALL_FOUNDATION,
+                                               ConditionKind.STOREY_STACK)]
+        host = next((p for p in near if len(p.cells) < CELLS_PER_SHEET),
+                    near[-1] if near else None)
+        cell = (f"{host.sheet}.{len(host.cells) + 1}", item) if host else (
+            f"A-{DERIVED_SERIES[ConditionKind.WALL_FOUNDATION]}.1", item)
+        if host is None:
+            pages = [DetailPage(sheet_of(cell[0]), ConditionKind.WALL_FOUNDATION, (cell,)), *pages]
+        else:
+            pages = [replace(p, cells=(*p.cells, cell)) if p is host else p for p in pages]
     return pages
 
 

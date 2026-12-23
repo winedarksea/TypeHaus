@@ -18,6 +18,8 @@ from typehaus.emit.draw.detail_components.geometry import (
     outermost_with_function,
 )
 from typehaus.emit.draw.detail_components.stack_dimensions import dim, dim_text
+from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
+from typehaus.emit.draw.detail_strap import strap_strings
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.roof_dimensions import footprint_box
 from typehaus.emit.draw.roof_tables import roof_length, roof_overhangs
@@ -43,8 +45,11 @@ def key_dimensions(model: ResolvedModel, derived, cut: Cut | None, crop,
     kind = derived.condition.kind.value
     if cut is None or not walls or crop is None:
         return []
+    if derived.key == STRAP_KEY:
+        return strap_strings(model, derived, crop, per)
     if kind in ("wall_foundation", "stack_width_change", "wall_slab"):
-        return _concrete(derived, walls, cut, crop, per)
+        return [*_concrete(derived, walls, cut, crop, per),
+                *strap_strings(model, derived, crop, per)]
     if kind == "storey_stack":
         return _floor_depth(model, derived, walls, cut, crop, per)
     if kind == "wall_roof":

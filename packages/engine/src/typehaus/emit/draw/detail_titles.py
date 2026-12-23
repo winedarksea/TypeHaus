@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Mapping, Sequence
 
-from typehaus.emit.draw.callouts import DetailPage
+from typehaus.emit.draw.callouts import TYPICAL_KEYS, DetailPage
 from typehaus.emit.draw.detail_names import place
 from typehaus.model.enums import ConditionKind
 
@@ -53,6 +53,8 @@ def _title(model, page: DetailPage, captions, sidings: set[str] | None) -> str:
     opening = page.kind is ConditionKind.OPENING_PERIMETER
     by_unit: dict[str, dict[str, None]] = {}
     for _cell, item in page.cells:
+        if item.key in TYPICAL_KEYS:
+            continue
         unit = _unit(model, item) if opening else ""
         where = _place(captions[(item.key, None)], opening, sidings or set())
         if where.startswith("unheated wall"):

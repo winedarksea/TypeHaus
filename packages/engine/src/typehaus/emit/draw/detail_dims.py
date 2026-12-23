@@ -19,6 +19,7 @@ _LINE_PT = 12.0
 _WIDER = 1.35        #: text this much longer than its line still reads as centred on it
 _HIT, _CROSS, _OVER = 100.0, 60.0, 30.0   #: text on lettering, a line through text, two lines
 _STEP, _SLIDE, _INK = 12.0, 1.5, 4.0
+_ON_WALL = 45.0      #: lettering slid past its line onto what is cut
 _PAST, _FORCED = 25.0, 6.5   #: past an end by choice, and where nothing else fits
 
 
@@ -43,6 +44,10 @@ def settle(dims: Sequence[ArchDimension], scale: float, labels: Sequence[IRNode]
         taken.append(box(*text_box(node, best[0], best[1], scale)))
         out.append(node.model_copy(update={"offset": best[0], "text_along": best[1]}))
     return out
+
+
+def _within(line: LineString, solid: BaseGeometry) -> float:
+    return line.intersection(solid).length / line.length if line.length else 0.0
 
 
 def _vertical(node: ArchDimension) -> bool:
@@ -90,7 +95,7 @@ def _tries(node: ArchDimension, scale: float) -> list[tuple[float, float, float]
         alongs.append((node.text_along, cost - 1.0))
     pitch = _LINE_PT * 1.5 * model_in_per_pt(scale)
     return [(node.offset + step * pitch, along, cost + abs(step) * _STEP)
-            for step in (0, 1, -1, 2, -2) for along, cost in alongs]
+            for step in (0, 1, -1, 2, -2, -3, -4, -5) for along, cost in alongs]
 
 
 def _cost(node, spot, scale: float, taken, others, crossed, solid) -> float:
@@ -103,5 +108,9 @@ def _cost(node, spot, scale: float, taken, others, crossed, solid) -> float:
     if offset != node.offset:   # a moved line keeps off the lettering too
         cost += _CROSS * sum(line.intersects(shape) for shape in taken)
     if solid is not None and not solid.is_empty:
-        cost += _INK * text.intersection(solid).area / text.area
+        past = abs(along) > math.dist(node.p0, node.p1) / 2.0
+        if offset != node.offset and _within(line, solid) > 0.5 > _within(
+                _line(node, node.offset), solid):
+            cost += _ON_WALL
+        cost += (_ON_WALL if past else _INK) * text.intersection(solid).area / text.area
     return cost

@@ -8,6 +8,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 
 from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_components.ridge import ridge_beam_member
+from typehaus.emit.draw.detail_strap import strap_words
 from typehaus.emit.draw.hardware_marks import hardware_items
 from typehaus.emit.draw.scene import IRNode, Polyline, Pt
 from typehaus.emit.draw.view_index import view_index
@@ -48,7 +49,8 @@ def hardware_callouts(model: ResolvedModel, nodes: list[IRNode]) -> list[Callout
         strap = next(s for s in straps if s.part == part)
         ring = min(drawn[strap.tag], key=lambda r: min(z for _u, z in r))
         cited = f" ({of_part[part]} on {sheet})" if sheet and part in of_part else ""
-        out.append(Callout(text=f"{part} hold-down strap, cast in the wall{cited}",
+        out.append(Callout(text=f"{part} hold-down strap, cast in the wall, "
+                                f"{strap_words(model, strap)}{cited}",
                            at=_cast(ring, strap.line_z_m / M_PER_IN), label=True))
     return [*out, *_ridge_members(model, drawn)]
 
