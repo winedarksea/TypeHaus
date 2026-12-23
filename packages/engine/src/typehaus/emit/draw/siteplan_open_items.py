@@ -38,8 +38,9 @@ def site_open_items(model: ResolvedModel) -> list[OpenItem]:
     if _drives(model, site):
         items.append(OpenItem("Curb cut: width and location.", "City public works"))
     if garage_in_front(model, site):
-        items.append(OpenItem("The garage is nearer the street than the house. Get the "
-                              "zoning office's approval.", "Owner and zoning office"))
+        items.append(OpenItem("The garage is nearer the street than the house. Confirm "
+                              "with the zoning office that this is allowed.",
+                              "Owner and zoning office"))
     if site.utilities:
         kinds = list(dict.fromkeys(line.kind.value for line in site.utilities))
         items.append(OpenItem(f"{join_words(kinds).capitalize()} from the street: "

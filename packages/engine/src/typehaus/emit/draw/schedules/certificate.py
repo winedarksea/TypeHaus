@@ -303,6 +303,7 @@ def _radon_row(model: ResolvedModel, gaps: list[OpenItem]) -> Line:
     spaces = [(riser, space) for riser in risers
               if (space := memo(model, ("fan space", riser.tag),
                                 lambda riser=riser: fan_space(model, riser))) is not None]
+    gaps += _radon_distance(model, risers)
     if not spaces:
         gaps.append(OpenItem("Radon fan: its place, now or later, is not stated.", "Designer",
                              key=RADON_FAN) if risers else
@@ -310,7 +311,6 @@ def _radon_row(model: ResolvedModel, gaps: list[OpenItem]) -> Line:
                              key=RADON))
         return "RADON FAN", f"Place, now or later: {_LONG}", _BUILDER
     riser, (low, high) = spaces[0]
-    gaps += _radon_distance(model, risers)
     where = "outside, on the wall" if riser.wall_ref else "in the attic"
     cited = view_index(model).cite("foundation.plan")
     return ("RADON FAN", f"Passive vent, no fan now. Place for a future fan: on the vent pipe "
@@ -336,7 +336,6 @@ def _radon_distance(model: ResolvedModel, risers) -> list[OpenItem]:
         items.append(OpenItem(
             f"Radon vent: it ends {feet_inches(near[1])} from {opening_type_marks(model)[near[0]]} "
             f"({room_of(model, opening).lower()}). Minn. R. 1303.2402 subp. 5 asks for 10 feet "
-            "from any window. IRC AF103 allows less where the pipe ends 2 feet or more above the "
-            "window. Get that accepted, or move the vent.",
-            "Building official", key=RADON_CLEAR))
+            "from any window or other opening into heated space. Move the vent, or its end, to "
+            "stand that far off.", "Designer", key=RADON_CLEAR))
     return items

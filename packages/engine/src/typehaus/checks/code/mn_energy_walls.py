@@ -21,6 +21,14 @@ def r_text(value: float) -> str:
     return f"R-{value:.1f}".removesuffix(".0")
 
 
+def pair_text(cavity: float, continuous: float) -> str:
+    return f"R-{cavity:.0f}" + (f"+{continuous:.0f}" if round(continuous) else "")
+
+
+def meets_wood_wall_r(cavity: float, continuous: float) -> bool:
+    return any(cavity + 1e-6 >= c and continuous + 1e-6 >= e for c, e in CZ6_WOOD_WALL_OPTIONS)
+
+
 def insulation_r(assembly, library) -> float | None:
     """The labelled R of every insulating layer, the lining's board included; None when a
     material has no R per inch."""
@@ -68,8 +76,8 @@ def wood_wall_verdict(plan, tag: str) -> tuple[str, str, str]:
                 "unknown")
     cavity, ci = nominal
     u = 1.0 / whole.value.r_us
-    provided = f"R-{cavity:.0f}" + (f"+{ci:.0f}" if round(ci) else "")
-    if any(cavity + 1e-6 >= c and ci + 1e-6 >= e for c, e in CZ6_WOOD_WALL_OPTIONS):
+    provided = pair_text(cavity, ci)
+    if meets_wood_wall_r(cavity, ci):
         return REQUIRED_R, provided, "pass"
     if u <= CZ6_WOOD_WALL_U_MAX + 1e-9:
         return REQUIRED_U, f"U-{u:.3f}", "pass"

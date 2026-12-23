@@ -49,6 +49,7 @@ def hatch_note(model: ResolvedModel, records) -> str:
     from typehaus.emit.draw.schedules.component_words import join_words, material_name
 
     said: dict[str, int] = {}
+    energy = False   # the lid, its seal and the dam are the energy code's
     for record in records:
         hatch = model.plan.by_tag(record.tag)
         lid = [f"R-{hatch.r_value:g}" if hatch.r_value else "",
@@ -59,10 +60,11 @@ def hatch_note(model: ResolvedModel, records) -> str:
                 f"{inches_fraction(record.long_m / M_PER_IN)}")
         if any(lid):
             text += f", lid {join_words([part for part in lid if part])}"
+        energy |= bool(hatch.r_value or hatch.weatherstripped or hatch.dam_height)
         if hatch.dam_height is not None:
             text += f", {inches_fraction(hatch.dam_height.inches)} dam around it to hold the fill"
         said[text] = said.get(text, 0) + 1
     if not said:
         return ""
     return (f"Attic hatch{'es' if sum(said.values()) > 1 else ''}: {'; '.join(said)} "
-            "(IRC R807.1).")
+            f"(IRC R807.1{'; MN 1322 R402.2.4' if energy else ''}).")

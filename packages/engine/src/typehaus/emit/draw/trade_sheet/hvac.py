@@ -347,7 +347,7 @@ def _notes(plan: Plan, blocked: bool, heat: bool, words: set[str], ducts: bool) 
         if blocked else "",
         f"Electric floor heat: {heated}." if heat and heated else "",
         "The dryer is a condensing (ductless) type. It has no duct and no outside vent "
-        "(IRC M1502.1)." if _ductless_dryer(plan) else "",
+        "(MN 1346, IMC 504.1)." if _ductless_dryer(plan) else "",
         f"Duct gauge, sealing and supports: {construction}." if construction else "",
         f"Mechanical rooms at larger scale: {enlarged}." if enlarged else "",
         f"Ventilation rates: {ventilation}." if ventilation else "",

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.plan_labels import inches_fraction
+from typehaus.emit.draw.schedules.certificate_rim import rim_row
 from typehaus.emit.draw.schedules.component_words import (
     insulation_words,
     join_words,
@@ -15,7 +16,6 @@ from typehaus.emit.draw.schedules.component_words import (
 from typehaus.emit.draw.schedules.door_open_items import U_FACTOR
 from typehaus.emit.draw.schedules.energy_items import DUCT_WRAP, INSULATION, RIM_JOIST, WINDOW_U
 from typehaus.emit.draw.schedules.opening_facts import NONE
-from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 #: What a value the model does not carry prints as.
@@ -35,14 +35,10 @@ def _no_r(key: str = INSULATION) -> str:
 def insulation_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
     rows = [_part(model, "CEILING / ROOF", "roof", _no_r()),
             _part(model, "WALLS ABOVE GRADE", "above-grade wall", _no_r())]
-    rim = _rim(model) if _floor_edges(model) else "None: no framed floor meets an outside wall"
-    if not rim:
-        gaps.append(OpenItem("Rim joist: the insulation is not stated.", "Designer",
-                             key=RIM_JOIST))
     if NOT_MODELLED in (ducts := _ducts(model)):
         gaps.append(OpenItem("Ducts outside heated space: the insulation is not stated.",
                              f"{_MECHANICAL}, before ordering", key=DUCT_WRAP))
-    return [*rows, ("RIM JOIST", rim or _no_r(RIM_JOIST), _DESIGN if rim else "Designer"),
+    return [*rows, rim_row(model, gaps, _no_r(RIM_JOIST)),
             _part(model, "FOUNDATION / BASEMENT WALL", "foundation wall",
                   "None around heated space"),
             _part(model, "SLAB", "slab", "None under heated space"),
@@ -97,67 +93,6 @@ def _area(model: ResolvedModel, role: str, ref: str) -> float:
     envelope = envelope_geometry(model)
     return sum(_wall_length(wall) * (wall.z1_m - wall.z0_m) for wall in model.walls
                if wall.assembly == ref and envelope.is_envelope_wall(wall))
-
-
-def _rim(model: ResolvedModel) -> str:
-    """The insulation over most of one floor's edge: foam sprayed inside it, and the outside
-    wall's own continuous layers where they run past it. ``""`` where neither covers it."""
-    from typehaus.checks.building_science.wwr import _wall_length
-    from typehaus.checks.code.mn_energy_walls import r_text
-    from typehaus.resolve.envelope_geometry import envelope_geometry
-
-    envelope = envelope_geometry(model)
-    walls = [w for w in model.walls if not w.is_foundation and envelope.is_envelope_wall(w)]
-    for storey, low, high in _floor_edges(model):
-        around = sum(_wall_length(w) for w in walls if w.storey == storey)
-        layers = _filled(model, storey)
-        past: dict[tuple[str, float], float] = {}
-        for wall in walls:
-            for layer in wall.layers:
-                z0, z1 = (layer.z0_m if layer.z0_m is not None else wall.z0_m,
-                          layer.z1_m if layer.z1_m is not None else wall.z1_m)
-                if layer.function == "insulation" and not layer.is_cavity \
-                        and z0 < low + M_PER_IN and z1 > high - M_PER_IN:
-                    key = layer.material_ref, layer.thickness_m
-                    past[key] = past.get(key, 0.0) + _wall_length(wall)
-        layers += [(ref, thick, "outside the rim", run) for (ref, thick), run in past.items()]
-        total, said = 0.0, []
-        for ref, thick, where, run in layers:
-            found = model.plan.library.material(ref)
-            if run >= around / 2.0 and found is not None and found.r_per_inch is not None:
-                inches = thick / M_PER_IN
-                total += found.r_per_inch * inches
-                said.append(f"{inches_fraction(inches)} {material_name(model, ref)} {where}")
-        if said:
-            return f"{r_text(total)}: {', '.join(said)}"
-    return ""
-
-
-def _filled(model: ResolvedModel, storey: str) -> list[tuple[str, float, str, float]]:
-    """``(material, thickness, where, run)`` of the foam in a storey's rim."""
-    runs: dict[tuple, dict] = {}
-    for ret in model.construction_returns:
-        if ret.applies_to == "wall:rim_cavity_foam" and ret.storey == storey:
-            runs.setdefault((ret.material_ref, ret.thickness_m), {})[tuple(ret.outline)] = \
-                ret.length_m   # one per band
-    return [(ref, thick, "in the rim", sum(bands.values()))
-            for (ref, thick), bands in runs.items()]
-
-
-def _floor_edges(model: ResolvedModel) -> list[tuple[str, float, float]]:
-    """``(storey, bottom, top)`` of the joists of each framed floor on an outside wall."""
-    from typehaus.resolve.envelope_geometry import envelope_geometry
-
-    envelope = envelope_geometry(model)
-    storeys = {w.storey for w in model.walls
-               if not w.is_foundation and envelope.is_envelope_wall(w)}
-    out: dict[str, tuple[float, float]] = {}
-    for floor in model.floors:
-        joists = [m for m in floor.members if m.category in ("joist", "rim")]
-        if joists and floor.storey in storeys:
-            out.setdefault(floor.storey, (min(m.z0_m for m in joists),
-                                          max(m.z1_m for m in joists)))
-    return sorted(((s, *z) for s, z in out.items()), key=lambda edge: edge[1])
 
 
 _DUCT_PLACES = {"exterior": "outside", "unconditioned": "unheated rooms",
