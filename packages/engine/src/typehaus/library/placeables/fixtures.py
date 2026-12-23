@@ -76,27 +76,63 @@ def water_closet_required_clearance(depth) -> ClearanceZone:
         code_profile=WATER_CLOSET_CODE_PROFILE,
     )
 
+
+
+def _drain(x: float, y: float, z: float, size: float, down: bool, notes: str,
+           certainty: PortCertainty = PortCertainty.APPROXIMATE) -> tuple[ServicePort, ...]:
+    """One DRAIN port, inches in the product frame (+y is the back)."""
+    return (ServicePort(tag="DRAIN", service=Service.DRAIN,
+                        position=(inch(x), inch(y), inch(z)), connection_size=inch(size),
+                        direction=(0, 0, -1) if down else (0, 1, 0), certainty=certainty,
+                        notes=notes),)
+
+
+#: No maker: the trap's wall outlet height is the house's own usual figure.
+LAV_OUTLET_AFF_IN = 20.0
+_LAV_OUTLET = ('Nominal: 1 1/2" wall outlet on the basin centerline, 20" above the floor. '
+               "Confirm on the vanity and trap bought.")
+
+
+def lav_drain(depth: float, mount: float = 0.0) -> tuple[ServicePort, ...]:
+    """The nominal wall outlet of a one-basin lav ``depth`` deep, hung ``mount`` up, inches."""
+    return _drain(0.0, depth / 2.0, LAV_OUTLET_AFF_IN - mount, 1.5, False, _LAV_OUTLET)
+
+
+#: 8 1/4" off the end and 14 5/8" off the back of a 60 x 30 alcove tub.
+def _tub_drain(right: bool = False) -> tuple[ServicePort, ...]:
+    return _drain(21.75 if right else -21.75, 0.375, 0.0, 1.5, True,
+                  "Nominal: Sterling 71370116 / 71370126 spec sheet, drain 8 1/4\" from the end "
+                  "and 14 5/8\" from the back wall. Confirm on the tub bought.")
+
+
+# The tank stands against the finished wall, so 12" rough is 12" from the back of the footprint.
 TOILET = FixtureType(
     tag="FX-TOILET-STD", name="Water closet", footprint=(ft(1, 8), ft(2, 4)), height=ft(2, 6),
     plan_symbol="toilet", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+    ports=_drain(0.0, 2.0, 0.0, 3.0, True,
+                 'The 12" rough-in this type is: flange 12" from the finished wall '
+                 "(as Kohler Highline K-3999 spec sheet, 6-8-2024).", PortCertainty.EXACT),
     clearances=(water_closet_required_clearance(ft(2, 4)),),
 )
 LAVATORY = FixtureType(
     tag="FX-LAV-24", name="Lavatory", footprint=(ft(2), ft(1, 8)), height=ft(3, 4),
     plan_symbol="lavatory", source=REFERENCE, basin=True,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+    ports=lav_drain(20.0),
 )
 VANITY = FixtureType(
     tag="FX-VANITY-36", name="Vanity with sink", footprint=(ft(3), ft(1, 9)), height=ft(3, 6),
     plan_symbol="vanity", source=REFERENCE, basin=True,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+    ports=lav_drain(21.0),
     clearances=(front_zone(ft(3), ft(1, 9), ft(1, 9), "lavatory front clearance"),),
 )
 TUB = FixtureType(
     tag="FX-TUB-60", name="Alcove bathtub", footprint=(ft(5), ft(2, 6)), height=ft(1, 8),
     plan_symbol="tub", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+    ports=_tub_drain(),
 )
 # A tub-shower is one fixture, not a tub with a shower placed on top of it: the same 60x30
 # alcove, but the type's height is the surround (7', matching SHOWER) rather than the tub
@@ -106,17 +142,28 @@ TUB_SHOWER = FixtureType(
     tag="FX-TUBSHOWER-60", name="Alcove tub-shower", footprint=(ft(5), ft(2, 6)), height=ft(7),
     plan_symbol="tub-shower", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+    ports=_tub_drain(),
 )
+# The same alcove with its plumbing wall on the right, facing it; opt-in.
+TUB_SHOWER_RIGHT = TUB_SHOWER.model_copy(update={
+    "tag": "FX-TUBSHOWER-60-RIGHT", "name": "Alcove tub-shower, right drain",
+    "ports": _tub_drain(right=True)})
 SHOWER = FixtureType(
     tag="FX-SHOWER-36", name="Shower", footprint=(ft(3), ft(3)), height=ft(7),
     plan_symbol="shower", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+    ports=_drain(0.0, 0.0, 0.0, 2.0, True,
+                 "Nominal: center drain, as Sterling Ensemble 72161100 (3-20-2020). "
+                 "Confirm on the base bought."),
 )
 # A 60 x 32 alcove pan (end drain) for a walk-in shower; opt-in, not in STARTER_FIXTURE_TYPES.
 SHOWER_60X32 = FixtureType(
     tag="FX-SHOWER-60X32", name="Alcove shower, 60 x 32", footprint=(ft(5), ft(2, 8)),
     height=ft(7), plan_symbol="shower", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+    ports=_drain(-18.75, 0.75, 0.0, 2.0, True,
+                 "Nominal: Kohler Rely K-8459 spec sheet (6-10-2024), left drain 11 1/4\" from "
+                 "the end and 15 1/4\" from the back wall. Confirm on the base bought."),
 )
 # A drop-in sink's bowls hang below its deck, so the mount elevation puts that deck at the
 # standard 36" counter height rather than leaving the fixture sitting on the floor. The
@@ -371,6 +418,7 @@ def _vanity(width: int, depth: int, name: str, kind: str) -> FixtureType:
         footprint=(inch(width), inch(depth)), height=inch(41.5),
         plan_symbol="vanity", basin=True,
         needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+        ports=lav_drain(depth),
         clearances=(front_zone(inch(width), inch(depth), inch(21), "lavatory front clearance"),),
         source=_VANITY_SOURCE,
     )
