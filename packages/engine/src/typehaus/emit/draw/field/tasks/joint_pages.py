@@ -130,8 +130,9 @@ class _Joints:
         ends = [(ref, "")]
         tables, keyed = self.plan.rows(marks), self.book.keyed(ends)
         drawn = self.book.sizes(ref)[0]
-        own = [str(note).strip() for note in drawn.scene.notes
-               if not (str(note).strip()[:1] == "K" and str(note).strip()[1:2].isdigit())]
+        own = [line for line in (str(note).strip() for note in drawn.scene.notes)
+               if not (line[:1] == "K" and line[1:2].isdigit())
+               and not (line.endswith(":") and line.isupper())]   # a head of its sheet's notes
         rest = (f"The rows are of the marks lettered on this part. The other rows and the "
                 f"general notes are on {' and '.join((self.spec.number, *self.also))}.")
         said = self.plan.notes(marks)
