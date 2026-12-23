@@ -56,6 +56,8 @@ class OpeningTarget:
     sill_m: float  # the schedules' "RO sill": above the storey datum
     head_m: float
     datum_m: float  # the storey datum, for ordering the key
+    #: ``SILL 3'-0"`` where the mark stands at more than one height on its floor.
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -73,9 +75,13 @@ def opening_marks(model: ResolvedModel, pieces: list[VisiblePiece],
                   view: ElevationView) -> OpeningMarks:
     """Every marked opening this elevation sees face-on, left to right, plus the guards
     and trim a bubble must stay off."""
-    from typehaus.emit.draw.schedules.openings import ro_sill_m
+    from typehaus.emit.draw.schedules.openings import _fi, ro_sill_m
 
     marks = opening_type_marks(model)
+    stands: dict[tuple[str, str], set[str]] = {}
+    for opening in model.openings:
+        if (mark := marks.get(opening.tag)) and (wall := model.wall(opening.host_wall)):
+            stands.setdefault((mark, wall.storey), set()).add(_fi(ro_sill_m(model, opening) or 0.0))
     visible = _visible_by_uid(pieces)
     # An opening's own casing and cap (``cladding_trim`` tagged with it) are part of it.
     own_trim: dict[str, list[BaseGeometry]] = {}
@@ -100,7 +106,8 @@ def opening_marks(model: ResolvedModel, pieces: list[VisiblePiece],
             bounds=(min(rb[0], panel.u0), min(rb[1], panel.z0),
                     max(rb[2], panel.u1), max(rb[3], panel.z1)),
             sill_m=sill, head_m=sill + opening.height_m,
-            datum_m=storey.elevation.meters if storey is not None else panel.z0))
+            datum_m=storey.elevation.meters if storey is not None else panel.z0,
+            note=f"SILL {_fi(sill)}" if len(stands[mark, wall.storey]) > 1 else ""))
     tagged = {target.tag for target in out}
     rails = [p.geometry for p in pieces if p.candidate.family == "rail"]
     trim = [p.geometry for p in pieces
@@ -129,8 +136,8 @@ def emit_opening_tags(b: SceneBuilder, marks: OpeningMarks, scale: float,
     ground = grade_z / M_PER_IN
     labels: list[PlacedLabel] = []
     for index, (target, (u0, z0, u1, z1)) in enumerate(zip(targets, rects, strict=True)):
-        width = _mark_width(target.mark, per_pt, per)
-        w, h = width / 2.0, height / 2.0
+        width, tall = _mark_size(target, height, per_pt, per)
+        w, h = width / 2.0, tall / 2.0
         uc, zc = (u0 + u1) / 2.0, (z0 + z1) / 2.0
         # Under the sill, then beside a jamb, and over the head last: a mark over a head
         # stacks under the sill of the window above and reads as that window's.
@@ -146,7 +153,7 @@ def emit_opening_tags(b: SceneBuilder, marks: OpeningMarks, scale: float,
         others = [shape for i, shape in enumerate(taken) if i != index]
         # The least covered spot, an opening, guard or placed mark weighing ten times a
         # trim, and each step down the preference a tenth of a mark.
-        step = 0.1 * width * height
+        step = 0.1 * width * tall
 
         def cost(spot, w=w, h=h, others=others) -> float:
             mark = box(spot[0] - w, spot[1] - h, spot[0] + w, spot[1] + h)
@@ -161,14 +168,30 @@ def emit_opening_tags(b: SceneBuilder, marks: OpeningMarks, scale: float,
     out: list[BaseGeometry] = []
     for target, placed in zip(targets, dodge(labels, scale=scale), strict=True):
         width = _mark_width(target.mark, per_pt, per)
-        ux, uz = placed.at
-        b.add(Polyline(points=tuple(pill(placed.at, width, height, target.is_door)),
+        wide, tall = _mark_size(target, height, per_pt, per)
+        ux, uz = placed.at[0], placed.at[1] + (tall - height) / 2.0
+        b.add(Polyline(points=tuple(pill((ux, uz), width, height, target.is_door)),
                        layer=MARK_LAYER, closed=True, lineweight=LIGHT, uid=target.uid,
                        tag=target.tag))
-        b.add(Text(anchor=placed.at, content=target.mark, height=TAG_PT * per_pt,
+        b.add(Text(anchor=(ux, uz), content=target.mark, height=TAG_PT * per_pt,
                    height_pt=TAG_PT, layer=MARK_LAYER, align="center"))
         out.append(box(ux - width / 2.0, uz - height / 2.0, ux + width / 2.0, uz + height / 2.0))
+        if target.note:
+            foot = placed.at[1] - tall / 2.0
+            b.add(Text(anchor=(ux, foot + 0.6 * TAG_PT * per_pt), content=target.note,
+                       height=TAG_PT * per_pt, height_pt=TAG_PT, layer=MARK_LAYER, align="center"))
+            out.append(box(ux - wide / 2.0, foot, ux + wide / 2.0, uz - height / 2.0))
     return out
+
+
+def _mark_size(target: OpeningTarget, height: float, per_pt: float,
+               per: float) -> tuple[float, float]:
+    """The paper a mark takes with the sill lettered under it."""
+    width = _mark_width(target.mark, per_pt, per)
+    if not target.note:
+        return width, height
+    return (max(width, len(target.note) * CHAR_ASPECT * TAG_PT * per_pt),
+            height + 1.35 * TAG_PT * per_pt)
 
 
 def _mark_width(mark: str, per_pt: float, per: float) -> float:

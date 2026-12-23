@@ -1,0 +1,94 @@
+"""The tone under an elevation's lines: glass, and the shadow an eave or rake casts on the wall
+under it. Light falls from the upper left at 45 degrees, so a shadow is as deep as the overhang.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import shapely
+from shapely import affinity
+from shapely.geometry import Polygon
+from shapely.geometry.base import BaseGeometry
+
+from typehaus.emit.draw.elevation_linework import inches
+from typehaus.emit.draw.elevation_project import VisiblePiece
+from typehaus.emit.draw.scene import Hatch, SceneBuilder
+from typehaus.resolve import overlay
+from typehaus.resolve.ceiling_over import polygon_parts
+
+GLASS, SHADOW, GLASS_IN_SHADOW = "#dfe5e9", "#dedede", "#c3cbd1"
+TONE_LAYER = "A-WALL-PATT"
+
+_NEAREST_M, _FARTHEST_M = 0.08, 1.3   #: an overhang between these throws a shadow worth drawing
+_PLANE_M = 0.05
+_MIN_TONE_M2 = 0.004
+
+
+def emit_tone(b: SceneBuilder, pieces: Sequence[VisiblePiece], sky: BaseGeometry) -> None:
+    """Shadow on walls, then glass, lit and shaded. Under every line of the drawing."""
+    shade = _shadows(pieces, sky)
+    walls = [p.geometry for p in pieces if p.candidate.family in ("body", "trim", "door", "sash")]
+    glass = [p.geometry for p in pieces if p.candidate.family == "glaz"]
+    if shade is not None and walls:
+        _fill(b, overlay.intersection(shade, overlay.union_all(walls)), SHADOW)
+    if glass:
+        panes = shapely.MultiPolygon(
+            polygon_parts(overlay.intersection(overlay.union_all(glass), sky)))
+        dark = overlay.intersection(panes, shade) if shade is not None else Polygon()
+        _fill(b, overlay.difference(panes, dark) if not dark.is_empty else panes, GLASS)
+        _fill(b, dark, GLASS_IN_SHADOW)
+
+
+def _shadows(pieces: Sequence[VisiblePiece], sky: BaseGeometry) -> BaseGeometry | None:
+    """What the roofs' overhangs shade, on every plane of wall behind them."""
+    casters = [p for p in pieces if p.candidate.kind in ("roof", "roof_edge")]
+    planes: dict[int, list[VisiblePiece]] = {}
+    for piece in pieces:
+        if piece.candidate.family in ("body", "sash", "glaz", "door"):
+            planes.setdefault(round(piece.candidate.near_depth / _PLANE_M), []).append(piece)
+    out = []
+    for members in planes.values():
+        depth = min(p.candidate.near_depth for p in members)
+        wall = overlay.intersection(overlay.union_all([p.geometry for p in members]), sky)
+        if wall.is_empty:
+            continue
+        for caster in casters:
+            reach = depth - caster.candidate.near_depth
+            if _NEAREST_M < reach < _FARTHEST_M:
+                cast = overlay.intersection(_swept(caster.silhouette, reach), wall)
+                out += polygon_parts(cast)
+    return shapely.MultiPolygon(polygon_parts(overlay.union_all(out))) if out else None
+
+
+def _swept(shape: BaseGeometry, reach: float) -> BaseGeometry:
+    """All that ``shape`` passes over on its way down and right by ``reach``."""
+    parts = []
+    for part in polygon_parts(shape):
+        ring = list(part.exterior.coords)
+        parts += [part, affinity.translate(part, reach, -reach)]
+        parts += [face for (x0, y0), (x1, y1) in zip(ring, ring[1:], strict=False)
+                  if (face := Polygon([(x0, y0), (x1, y1), (x1 + reach, y1 - reach),
+                                       (x0 + reach, y0 - reach)])).area > 1e-9
+                  and face.is_valid]
+    return overlay.union_all(parts)
+
+
+def _fill(b: SceneBuilder, shape: BaseGeometry, tint: str) -> None:
+    for part in polygon_parts(inches(shape)):
+        if part.area < _MIN_TONE_M2 * 1550.0:
+            continue
+        for piece in _solid_rings(part):
+            b.add(Hatch(boundary=tuple(piece.exterior.coords[:-1]), pattern="SOLID",
+                        layer=TONE_LAYER, fill=tint))
+
+
+def _solid_rings(part: Polygon) -> list[Polygon]:
+    """``part`` cut into pieces with no holes: a scene fill is one ring."""
+    if not part.interiors:
+        return [part]
+    cut = part.interiors[0].centroid.x
+    x0, y0, x1, y1 = part.bounds
+    halves = (shapely.box(x0, y0, cut, y1), shapely.box(cut, y0, x1, y1))
+    return [piece for half in halves for found in polygon_parts(overlay.intersection(part, half))
+            for piece in _solid_rings(found)]

@@ -114,7 +114,7 @@ _LAYER_STYLE = {
     "C-EROS": ("#a06020", 0.5),
     "C-ANNO-TABL": ("#333333", 0.25),
     "C-ANNO-BMRK": ("#204070", 0.5),
-    "L-SITE-GRAD": ("#5a8a5a", 0.7),
+    "L-SITE-GRAD": ("#3a3a3a", 0.7),
     "A-STAIR": ("#3a4a55", 0.7),
     "A-RAIL": ("#4a6a70", 0.6),
     "A-FURN": ("#8a7550", 0.45),

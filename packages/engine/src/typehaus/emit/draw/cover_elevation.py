@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
+from itertools import pairwise
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.elevation import (
     FACINGS,
     ProjectedElevation,
-    above_ground,
-    massing,
+    drawn_nodes,
     project_elevation,
 )
 from typehaus.emit.draw.elevation_project import OUTWARD
-from typehaus.emit.draw.scene import Polyline
+from typehaus.emit.draw.scene import Hatch, Polyline
 from typehaus.emit.draw.sheet_style import CUT_PEN, INK, SCREEN
 from typehaus.quantities import M_PER_IN
 
@@ -20,8 +20,10 @@ if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
 
 _GROUND_PEN = CUT_PEN * 1.6  #: the ground, over the outline's weight
-_OUTLINE_PEN = CUT_PEN
 _LIFT = 0.4                  #: share of the unused height that goes under the ground line
+_SCREENED = frozenset({"A-WALL-FINI", "A-WALL-BEYD"})
+#: Pipes and boxes that stand on a roof or a wall: the keyed elevations show them.
+_LEFT_OUT = frozenset({"vent", "equipment"})
 _GROUND_RUN = 0.06           #: ground line past the building each side, of its width
 
 
@@ -45,10 +47,19 @@ def street_facing(model: ResolvedModel) -> str | None:
     return max(FACINGS, key=lambda key: OUTWARD[key][0] * out[0] + OUTWARD[key][1] * out[1])
 
 
-def _linework(drawn: ProjectedElevation) -> list[Polyline]:
-    """Above grade, without the dashed marks that say how a sash opens."""
-    return [node for node in drawn.nodes if isinstance(node, Polyline)
-            and node.linetype == "CONTINUOUS"]
+def _drawing(model: ResolvedModel, drawn: ProjectedElevation,
+             scale: float) -> list[Hatch | Polyline]:
+    """Tone and line above grade, without the slanted marks that say how a sash opens."""
+    return [node for node in drawn_nodes(model, drawn, scale)
+            if isinstance(node, Hatch) or (isinstance(node, Polyline)
+                                           and node.linetype == "CONTINUOUS"
+                                           and not _opens(node))]
+
+
+def _opens(node: Polyline) -> bool:
+    return node.layer == "A-GLAZ-SASH" and not node.closed and any(
+        abs(a - c) > 1.0 and abs(b - d) > 1.0
+        for (a, b), (c, d) in pairwise(node.points))
 
 
 def draw_elevation(fig, model: ResolvedModel, facing: str,
@@ -59,18 +70,15 @@ def draw_elevation(fig, model: ResolvedModel, facing: str,
     scale, paper inches per foot, and the ground line's height on the paper; ``None``, with
     nothing drawn, where no part of the face stands tall enough to be a building.
     """
-    from shapely import affinity
-
     from typehaus.emit.draw.pen_styles import _stroke_pt
 
-    drawn = project_elevation(model, facing)
-    nodes = _linework(drawn)
+    drawn = project_elevation(model, facing, _LEFT_OUT)
     grade = drawn.grade_z / M_PER_IN
-    body = affinity.scale(massing(drawn.pieces, above_ground(drawn.ground)),
-                          1 / M_PER_IN, 1 / M_PER_IN, origin=(0.0, 0.0))
-    if body.is_empty:
+    if not drawn.volumes:
         return None
-    u0, _z0, u1, top = body.bounds
+    shapes = [volume.shape.bounds for volume in drawn.volumes]
+    u0, u1, top = (v / M_PER_IN for v in (min(b[0] for b in shapes), max(b[2] for b in shapes),
+                                          max(b[3] for b in shapes)))
     run = (u1 - u0) * _GROUND_RUN
 
     x0, y0, x1, y1 = box
@@ -83,15 +91,15 @@ def draw_elevation(fig, model: ResolvedModel, facing: str,
     middle = (u0 + u1) / 2.0
     ax.set_xlim(middle - half, middle + half)
     ax.set_ylim(grade, grade + (y1 - y0) * per_in)
-    for node in sorted(nodes, key=lambda n: n.layer != "A-WALL-FINI"):
+    for order, node in enumerate(_drawing(model, drawn, 12.0 / per_in)):
+        if isinstance(node, Hatch):
+            ax.fill(*zip(*node.boundary, strict=True), facecolor=node.fill, edgecolor="none",
+                    linewidth=0.0, zorder=1.0)
+            continue
         points = [*node.points, node.points[0]] if node.closed else node.points
         ax.plot([p[0] for p in points], [p[1] for p in points], linewidth=_stroke_pt(node)[1],
-                color=SCREEN if node.layer == "A-WALL-FINI" else INK,
-                solid_joinstyle="miter")
-    for part in getattr(body, "geoms", [body]):
-        ax.plot(*part.exterior.xy, color=INK, linewidth=_OUTLINE_PEN, zorder=8,
+                color=SCREEN if node.layer in _SCREENED else INK, zorder=2.0 + order * 1e-5,
                 solid_joinstyle="miter")
     ax.plot([middle - half, middle + half], [grade, grade], color=INK, linewidth=_GROUND_PEN,
             zorder=9, solid_capstyle="butt", clip_on=False)
     return 12.0 / per_in, y0
-
