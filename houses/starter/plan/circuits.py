@@ -64,11 +64,12 @@ CIRCUITS = (
     # NEC 210.11(C)(3): a 20A circuit for the bathroom receptacles; GFCI by 210.8(A)(1).
     Circuit(tag="CKT-BATH", slot=6, panel_ref=_PANEL, breaker_amps=20, poles=1,
             afci=True, gfci=True, nema="5-20R", description="Bathroom receptacles (210.11(C)(3))"),
-    # NEC 422.12: the central heating equipment on its own branch circuit.
+    # NEC 422.12: the central heating equipment on its own branch circuit. MCA 10.3 A x 120 V.
     Circuit(tag="CKT-FURNACE", slot=8, panel_ref=_PANEL, breaker_amps=15, poles=1,
-            description="Furnace and its coil (422.12)"),
+            load_va=1236, description="Furnace and its coil (422.12)"),
+    # Broan B160E75RT: 2.4 A x 120 V.
     Circuit(tag="CKT-MECH", slot=10, panel_ref=_PANEL, breaker_amps=20, poles=1,
-            afci=True, gfci=True, nema="5-20R",
+            afci=True, gfci=True, nema="5-20R", load_va=288,
             description="ERV, basement"),
     Circuit(tag="CKT-DRYER", slot=17, panel_ref=_PANEL, breaker_amps=30, poles=2,
             afci=True, gfci=True, nema="14-30R", description="Clothes dryer"),
@@ -78,14 +79,15 @@ CIRCUITS = (
     Circuit(tag="CKT-EV", slot=26, panel_ref=_PANEL, breaker_amps=20, poles=2, gfci=True,
             nema="6-20R", load_va=3840, conductor_awg="12", egc_awg="12",
             description="EV charging, garage 6-20R (16 A)"),
-    # GLZS5BA2410A: MCA 13.8 A, MOCP 20 A (library row's source).
-    # 210.8(F): an outdoor outlet, so GFCI.
     # The house's one SPD: a 2-pole plug-on Type 2 in this feeder panel (215.18), which is
     # also 230.67(B) Ex.'s SPD, the meter-main feeding nothing else. Neither load nor source.
     Circuit(tag="CKT-SPD", slot=21, panel_ref=_PANEL, breaker_amps=20, poles=2,
             load_va=0, spd=True, spd_type_ref="ED-T-SPD-T2",
             description="Type 2 surge protective device (NEC 215.18, 230.67(B) Ex.)"),
+    # GLZS5BA2410A: MCA 13.8 A x 240 V, MOCP 20 A (library row's source); 12 AWG is a 20 A
+    # breaker's least copper (240.4(D)). 210.8(F): an outdoor outlet, so GFCI.
     Circuit(tag="CKT-HP", slot=18, panel_ref=_PANEL, breaker_amps=20, poles=2, gfci=True,
+            load_va=3312, conductor_awg="12", egc_awg="12",
             description="Heat pump outdoor unit"),
     # Rheem PROPH65 (notes/p0_reads.md): max 21 A; 422.13 x 1.25 = 26.3 A, so 30 A and 10 AWG,
     # the sheet's own breaker. Hardwired; the breaker is its 422.31(B) lockable disconnect.

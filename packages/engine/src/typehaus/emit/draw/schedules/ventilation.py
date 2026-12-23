@@ -261,10 +261,11 @@ def _btuh(value: float | None) -> str:
 
 
 def _heating_rating(spec) -> str:
-    """The AHRI 47 F figure, with a modulating unit's published minimum before it."""
+    """The AHRI 47 F figure, a modulating unit's published minimum before it; a furnace's output."""
     rows = getattr(spec, "heating_ratings", ()) or ()
     if not rows:
-        return _btuh(getattr(spec, "resistance_heating_btuh", None))
+        return _btuh(getattr(spec, "resistance_heating_btuh", None)
+                     or getattr(spec, "heating_output_btuh", None))
     at_47 = next((row for row in rows if row.outdoor_db_f == 47.0), rows[-1])
     top = at_47.rated_btuh if at_47.rated_btuh is not None else at_47.maximum_btuh
     if at_47.minimum_btuh is None or at_47.minimum_btuh == top:
