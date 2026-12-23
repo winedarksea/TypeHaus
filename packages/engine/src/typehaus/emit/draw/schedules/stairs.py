@@ -184,7 +184,8 @@ def _notes(model: ResolvedModel) -> tuple[str, ...]:
     return (
         "Elevations are finished surfaces, measured from the main floor level, 0'-0\".",
         "Total rise is finished floor to finished floor. All risers of a stair are equal "
-        "(IRC R311.7.5.1).",
+        "(IRC R311.7.5.1): divide the total rise by the number of risers. The riser listed is "
+        "that figure to the nearest 1/16 inch.",
         "Going: nosing to nosing. Tread: the depth of the board. Run: the goings of each flight. "
         "Width: the length of the tread.",
         "Headroom: the least height straight up from the line of the nosings or a landing "

@@ -55,7 +55,7 @@ from typehaus.emit.draw.section import (
     build_annotated_section,
     build_center_section,
 )
-from typehaus.emit.draw.section_cuts import CENTER, CROSS, building_cuts
+from typehaus.emit.draw.section_cuts import CENTER, CROSS, WALLS, building_cuts
 from typehaus.emit.draw.section_sheet import SectionSheet
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_sets import BOTH_SETS, FULL_ONLY
@@ -118,7 +118,7 @@ def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
                             f"elevation.{name}", ElevationSheet(elevations, key),
                             scene_titles=scene_titles(model, key))
               for name, key in keys_by_display(model).items()]
-    authored = added = 0
+    authored = added = walls = 0
     for cut in building_cuts(model):
         if cut.id == CENTER:
             number, scene = DEFAULT_SHEETS[CENTER], SectionSheet(build_center_section)
@@ -129,6 +129,10 @@ def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
         elif cut.id == CROSS:
             number = DEFAULT_SHEETS[CROSS]
             scene = SectionSheet(build_annotated_section, view=cut.view, stacks=True)
+        elif cut.id.startswith(f"{WALLS}."):
+            number = continuation_number(SERIES_SHEETS[WALLS], walls)
+            scene = SectionSheet(build_annotated_section, view=cut.view, free_walls=cut.walls)
+            walls += 1
         else:
             number = continuation_number(SERIES_SHEETS["section.stair"], added)
             scene = SectionSheet(build_annotated_section, view=cut.view, keyed=False)

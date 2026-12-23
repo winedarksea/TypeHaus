@@ -41,6 +41,7 @@ _FAR_IN = 4.0            #: a wall further than this from a column is labelled w
 _SHORT_IN = 6.0          #: a drawing shorter than this lends its columns paper past it
 _OVER_IN = 0.6
 _OVER_LINE = 0.5         #: how far labels move from their wall to clear an inch of line beyond
+_OVER_MOST_IN = 0.5      #: and past this much line they go to the outside column
 _EDGE_IN = 0.08          #: paper kept at a cell's edge
 _FLOOR_IN = 1.1          #: a column is never squeezed under this
 
@@ -142,8 +143,8 @@ def _reach(node: ArchDimension, per: float) -> tuple[float, float]:
 
 
 def _beside(callouts: list[Callout], drawing, outer, window, solid, beyond, scale: float):
-    """Labels of a wall standing far inside the drawing go in the clear space next to it,
-    over the lines ``beyond`` where there is none."""
+    """Labels of a wall standing far inside the drawing go in the clear space next to it; where
+    the lines ``beyond`` fill that, to the outside column."""
     per = 12.0 / scale
     near, groups = [], {-1: [], 1: []}
     for item in callouts:
@@ -195,7 +196,10 @@ def _clear_spot(group: list[Callout], side: int, window, solid, beyond, per: flo
                     low + tall)
         if low + tall > window[1] or block.intersects(solid):
             continue
-        cost = _OVER_LINE * block.intersection(beyond).length + low - low0
+        over = block.intersection(beyond).length
+        if over > _OVER_MOST_IN * per:
+            continue
+        cost = _OVER_LINE * over + low - low0
         if best is None or cost < best[0]:
             best = (cost, (x, low, low + tall, width))
     return best[1] if best is not None else None

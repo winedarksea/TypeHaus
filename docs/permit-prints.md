@@ -30,7 +30,9 @@
    where the house draws no such cut itself, `section.cross` on a truss across the main roof's ridge
    (the centre cut itself where it already crosses the ridge)
    and `section.stair.<stair>` down each main stair no full cut runs down. A stair's cut goes beside
-   the stair schedule when it fits at 3/8" or larger, else on A-320. Its headroom, risers, landings
+   the stair schedule when it fits at 3/8" or larger, else on A-320. `section.walls.<wall>`
+   (A-330) is a cut across the retaining and court walls no other section goes through
+   (`section_walls.py`). A stair cut's headroom, risers, landings
    and rails, and a truss roof's heel and overhang, are lettered by `section_marks.py`.
 3. **Links.** Every sheet number printed on a page is a link, found as the page is saved
    (`emit/draw/sheet_references.py`); `7/A-501` opens that drawing. A number the set does not have

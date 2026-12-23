@@ -155,15 +155,20 @@ def _board(library, layers) -> str:
     return ""
 
 
-def _lining(model: ResolvedModel, wall: ResolvedWall) -> str:
-    """The board of a lining wall that stands against ``wall``."""
+def lining_wall(model: ResolvedModel, wall: ResolvedWall) -> ResolvedWall | None:
+    """The lining wall that stands against ``wall``."""
     line, reach = LineString(wall.axis), wall.thickness_m + 0.05
     for other in model.walls:
         assembly = model.plan.library.resolve_assembly(other.assembly) if other.assembly else None
         if getattr(assembly, "role", None) == "lining" and LineString(other.axis).intersection(
                 line.buffer(reach, cap_style=2)).length > 0.5:
-            return _board(model.plan.library, other.layers)
-    return ""
+            return other
+    return None
+
+
+def _lining(model: ResolvedModel, wall: ResolvedWall) -> str:
+    other = lining_wall(model, wall)
+    return _board(model.plan.library, other.layers) if other is not None else ""
 
 
 def parting_walls(model: ResolvedModel) -> frozenset[str]:

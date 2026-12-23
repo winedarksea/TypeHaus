@@ -9,14 +9,15 @@ from shapely.geometry import box
 
 from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
-from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
-from typehaus.emit.draw.section_keys import (
+from typehaus.emit.draw.layer_words import (
     _framing_words,
     _layer_words,
     _layers,
     _sheet,
     _words,
+    panel_words,
 )
+from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
 from typehaus.emit.draw.section_poche import Cut, _polygon
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -101,8 +102,15 @@ def _named(model, host, framing: str, rings: dict[str, list], floors=()):
             last[3] = order[id(layer)]
             continue
         joined.append([layer, inches, shapes, order[id(layer)]])
-    for layer, inches, shapes, _index in joined:
-        words = _layer_words(model, layer, framing, inches)
+    named: list[tuple] = []
+    for layer, inches, shapes, index in joined:
+        last = named[-1] if named else None
+        if last is not None and index - last[4] == 1 and (
+                panel := panel_words(model, (last[0], last[3]), (layer, inches))):
+            named[-1] = (layer, panel, last[2] + shapes, inches, index)
+            continue
+        named.append((layer, _layer_words(model, layer, framing, inches), shapes, inches, index))
+    for layer, words, shapes, _inches, _index in named:
         shape = union_all(shapes)
         if layer.framing is not None:
             shape = _clear_of(shape, floors)

@@ -30,7 +30,7 @@ from typehaus.emit.draw.floor_sheet.equipment import (
     emit_wall_pipes,
     name_equipment,
 )
-from typehaus.emit.draw.floor_sheet.jambs import emit_jambs
+from typehaus.emit.draw.floor_sheet.jambs import emit_jambs, reserve_lengths
 from typehaus.emit.draw.floor_sheet.outdoor import (
     emit_outdoor_sizes,
     emit_radon,
@@ -226,6 +226,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     name_equipment(c, machines, model, storey)
     name_radon(c, radon)
     labels.emit_passage_widths(c, model, storey)
+    reserve_lengths(c, model, storey)
     cut += emit_room_names(c, model, storey, enlarged, small=False, building=poche)
     letter_ceiling_lines(c, slopes)
     if not half and "masonry" in _wall_kinds(model, storey):

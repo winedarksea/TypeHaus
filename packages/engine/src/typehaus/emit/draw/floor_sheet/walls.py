@@ -1,6 +1,7 @@
 """Cut walls as one clean figure: solid black outline, screened fill, a dark core that carries.
 
-A wall wholly under the cut plane is an outline; one wholly over it is not on the plan.
+A wall wholly under the cut plane is an outline; one wholly over it is not on the plan, and a
+foundation wall under this floor is on the foundation plan.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ DOOR = "A-DOOR-PLAN"
 GLASS = "A-GLAZ-PLAN"
 _WALL = "A-WALL"
 _JOIN_IN = 0.06   #: abutting skins meet within this
+_PROUD_IN = 8.0   #: a foundation wall standing this little past the wall it carries is not drawn
 
 
 def floor_z(model: ResolvedModel, storey: str) -> float:
@@ -85,11 +87,15 @@ def emit_walls(c: Canvas, model: ResolvedModel, storey: str) -> Polygon:
         hole = opening_box(wall, solid[wall.tag], opening)
         if hole is not None:
             holes.setdefault(wall.tag, []).append(hole)
+    covered = _under_floor(solid.values())
     pieces = []
     for wall in storey_walls(model, storey):
         if wall.tag not in cut:
             if wall.z1_m <= floor_z(model, storey) + PLAN_CUT_HEIGHT_M:
-                _outline(c, shapes[wall.tag], LIGHT, "A-WALL-PLAN")
+                shape = shapes[wall.tag]
+                if wall.z1_m <= floor_z(model, storey) + 2 * M_PER_IN:
+                    shape = shape.difference(covered)
+                _outline(c, shape, LIGHT, "A-WALL-PLAN")
             continue
         gone = union_all(holes[wall.tag]) if wall.tag in holes else None
         body = solid[wall.tag] if gone is None else solid[wall.tag].difference(gone)
@@ -115,6 +121,13 @@ def emit_walls(c: Canvas, model: ResolvedModel, storey: str) -> Polygon:
         wall = model.wall(opening.host_wall)
         _emit_opening(c, model, wall, solid[wall.tag], opening)
     return poche
+
+
+def _under_floor(shapes) -> Polygon:
+    """Everything the cut walls and the floor inside them hide."""
+    plan = union_all([s.buffer(_JOIN_IN, join_style=2) for s in shapes])
+    return union_all([Polygon(p.exterior) for p in polygons(plan)]).buffer(
+        _PROUD_IN, join_style=2) if not plan.is_empty else Polygon()
 
 
 def _outline(c: Canvas, shape, weight: float, layer: str) -> None:

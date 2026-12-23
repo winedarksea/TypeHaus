@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from typehaus.emit.draw.braced_wall_marks import hold_down_marks
 from typehaus.emit.draw.floor_sheet.canvas import Canvas
-from typehaus.emit.draw.lineweights import CUT, FAINT, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.mark_key import mark_tables
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.schedule_block import ScheduleTable
@@ -73,10 +73,10 @@ ABBREVIATIONS = (
 _LINES = (
     ("Cut line", "what the drawing cuts through", CUT, "CONTINUOUS"),
     ("Object line", "an edge seen beyond the cut, or in elevation", PROFILE, "CONTINUOUS"),
-    ("Light line", "surfaces, layers and furniture", LIGHT, "CONTINUOUS"),
+    ("Light line", "surfaces, layers, furniture, dimensions, leaders and hatching", LIGHT,
+     "CONTINUOUS"),
     ("Dashed line", "hidden, overhead or below", LIGHT, "HIDDEN"),
     ("Center line", "a center line or wall line", REFERENCE, "CENTER"),
-    ("Fine line", "dimensions, leaders and hatching", FAINT, "CONTINUOUS"),
 )
 
 

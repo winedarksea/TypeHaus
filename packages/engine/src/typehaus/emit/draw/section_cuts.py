@@ -2,7 +2,8 @@
 
 The centre cut always prints. A house that drew no such section itself also gets one across the
 main roof's ridge, for the trusses, the eaves and the floors at once, and one down each main
-stair no full cut already runs down. Where the centre cut itself crosses the ridge it is that
+stair no full cut already runs down, and one across the retaining and court walls none of these
+goes through (:mod:`section_walls`). Where the centre cut itself crosses the ridge it is that
 section, and stands on a truss. Ids and numbers are the cut's own: a section the house
 draws later renumbers none of these.
 """
@@ -26,6 +27,7 @@ if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel, ResolvedRoof, ResolvedStair
 
 CENTER, CROSS, STAIR = "section.center", "section.cross", "section.stair"
+WALLS = "section.walls"
 
 _WALL_CLEAR_M = 2.0 * M_PER_IN     #: air between a cut and a wall beside it
 _STATION_STEP_M = 3.0 * M_PER_IN
@@ -52,6 +54,7 @@ class BuildingCut:
     title: str
     authored: bool = False
     stairs: tuple[str, ...] = field(default=())   #: the stairs it runs down
+    walls: tuple[str, ...] = ()                    #: the free walls it was made for
 
     @property
     def plane(self) -> CutPlane:
@@ -121,9 +124,23 @@ def _building_cuts(model: ResolvedModel) -> tuple[BuildingCut, ...]:
     if crossed is not None:
         out.append(_cut(model, CROSS, crossed, "Cross section", lanes))
     out += _stair_cuts(model, left)
-    return (*out, *(BuildingCut(f"section.{item.tag}", item, slice_title(item), authored=True)
-                    for item in model.plan.elements_of_kind("Slice")
-                    if item.kind is SliceKind.SECTION))
+    authored = [BuildingCut(f"section.{item.tag}", item, slice_title(item), authored=True)
+                for item in model.plan.elements_of_kind("Slice")
+                if item.kind is SliceKind.SECTION]
+    drawn += [cut.view for cut in out]
+    return (*out, *_wall_cuts(model, drawn), *authored)
+
+
+def _wall_cuts(model: ResolvedModel, drawn: Sequence[Slice]) -> Iterator[BuildingCut]:
+    from typehaus.emit.draw.section_walls import wall_cuts
+
+    seen = [(section_plane(view), tuple(corner.xy_m for corner in view.crop) if view.crop
+             else None) for view in drawn]
+    for number, cut in enumerate(wall_cuts(model, seen), 80):
+        view = _slice(number, f"WALLS-{cut.walls[0]}", cut.axis, cut.station, cut.crop)
+        yield BuildingCut(f"{WALLS}.{cut.walls[0]}", view,
+                          f"Retaining wall section, looking {_looking(model, view)}",
+                          walls=cut.walls)
 
 
 def _slice(number: int, name: str, axis: str, station: float, crop=None) -> Slice:

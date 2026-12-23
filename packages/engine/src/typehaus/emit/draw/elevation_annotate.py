@@ -184,5 +184,5 @@ def merged_levels(model: ResolvedModel) -> list[Level]:
 
 
 def feet_inches_signed(z_m: float) -> str:
-    """A level to 1/16" (F3-106): the 108 1/8" plate prints 9'-0 1/8", the slab -9'-1 7/16"."""
+    """A level, to the fraction every sheet rounds to: -9'-1 1/2"."""
     return level_feet_inches(z_m / M_PER_IN)

@@ -115,8 +115,14 @@ def _detail(model: ResolvedModel, scene: Any) -> list[OpenItem]:
     return detail_open_items(model, scene)
 
 
+def _elevation(model: ResolvedModel, _scene: Any) -> list[OpenItem]:
+    from typehaus.emit.draw.elevation_finish_key import bare_finish_items
+
+    return bare_finish_items(model)
+
+
 #: A view, or a family of views, that carries items and is neither tables nor a plan with them:
 #: its tables are built here, or its reader lists them.
 _DRAWN: dict[str, Callable[[Any, Any], Iterable[OpenItem]]] = {
     COVER: _cover, "site.plan": _site, "roof.plan": _roof_plan, "enlarged": _enlarged,
-    "detail.guards": _guards, "detail": _detail}
+    "elevation": _elevation, "detail.guards": _guards, "detail": _detail}

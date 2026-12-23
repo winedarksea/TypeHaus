@@ -73,8 +73,11 @@ def footing_strings(model, wall, crop, direction: str, station: float,
     if lo_z <= footing.z0_m and footing.z1_m <= hi_z:
         # Below the bedding: toe | wall | toe, then the overall; depth off the outer toe.
         chain_z, overall_z = bottom - 8.5, bottom - 13.0
-        if scale is not None:   # rows stand off by the lettering they carry
-            chain_z = min(chain_z, bottom - _ROW_IN * 1.5 * 12.0 / scale)
+        if scale is not None:   # rows stand off the bed by the lettering they carry
+            row = _ROW_IN * 1.5 * 12.0 / scale
+            low = _bed_bottom(model, footing, (f_lo, f_hi), lo_z / M_PER_IN,
+                              CutPlane(axis=direction, station_m=station), row)
+            chain_z = min(chain_z, low - row)
             overall_z = min(overall_z, chain_z - _ROW_IN * 12.0 / scale)
         # A building section's slab runs where the depth string would stand (``whole``).
         size = f" x {dim_text(top - bottom)} footing" if whole else " ftg"
@@ -100,6 +103,17 @@ def footing_strings(model, wall, crop, direction: str, station: float,
     # Under the drawing, beside its caption: the wall stops above the footing in this view.
     return [Text(anchor=(min(cu0, cu1) / M_PER_IN, lo_z / M_PER_IN - 10.0), content=text,
                  height_pt=6.5, layer="A-ANNO-DIMS")]
+
+
+def _bed_bottom(model, footing, span, crop_low: float, plane: CutPlane, row: float) -> float:
+    """The foot of the stone under ``footing``, or of the drawing where that is close by."""
+    low = footing.z0_m / M_PER_IN
+    for bed in model.footing_beddings:
+        for iv in ring_intervals(tuple(map(tuple, bed.outline)), plane):
+            lo, hi = (u / M_PER_IN for u in sorted(iv))
+            if lo < span[1] and hi > span[0] and abs(bed.z1_m - footing.z0_m) < 0.05:
+                low = min(low, bed.stone_z0_m / M_PER_IN)
+    return crop_low if low - row < crop_low else low
 
 
 def _poured(model, footing, u: float, direction: str, station: float) -> bool:

@@ -165,15 +165,19 @@ def build_center_section(model: ResolvedModel, collect: list | None = None,
 
 def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | None = None,
                             collect: list | None = None, dimension_scale: float | None = None,
-                            stacks: bool = False, keyed: bool = True) -> Scene:
+                            stacks: bool = False, keyed: bool = True,
+                            free_walls: tuple[str, ...] = ()) -> Scene:
     """One SECTION cut as a *sheet*: the cut in a building section's pens, with its levels,
     ground, room names, assembly keys and detail bubbles.
 
     ``collect`` takes the tables that go beside it (``section_sheet``); without it they are
     the scene's notes; ``keyed`` false is a cut beside tables of its own, with no keys, no
-    tables and no footing strings. A DETAIL stays out of this: it has no storey ladder to hang off.
+    tables and no footing strings. ``free_walls`` are the retaining walls a cut was made for:
+    their heights are dimensioned. A DETAIL stays out of this: it has no storey ladder to hang
+    off.
     """
     from typehaus.emit.draw.detail_dimensions import authored_dimension_nodes
+    from typehaus.emit.draw.detail_site import beds, over_earth, round_drains
     from typehaus.emit.draw.section_annotate import (
         SECTION_RESERVATION_SCALE,
         annotate_building_section,
@@ -188,10 +192,16 @@ def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | No
     nodes, cut = present(bare, model, plane, crop)
     if cut is None:
         return bare
+    nodes = over_earth(round_drains(model, nodes)[0], beds(model, plane, crop, cut)[0])
     keys = section_keys(model, cut, crop is not None) if keyed else []
     dimensions = authored_dimension_nodes(model, view, bare, scale) if keyed else []
+    if free_walls:
+        from typehaus.emit.draw.section_walls import wall_heights
+
+        dimensions = [*dimensions, *wall_heights(model, free_walls)]
     nodes = annotate_building_section(nodes, cut, model, plane, scale, keys=keys,
-                                      dimensions=dimensions, crop=crop)
+                                      dimensions=dimensions, crop=crop,
+                                      met_only=bool(free_walls))
     if not keyed:
         return bare.model_copy(update={"nodes": tuple(nodes)})
     blocks = section_blocks(model, keys, stacks=stacks, footings=any(

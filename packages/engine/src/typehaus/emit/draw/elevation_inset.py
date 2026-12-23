@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from math import inf
 
 from shapely.geometry import LineString, Point, Polygon, box
 
@@ -28,23 +29,27 @@ from typehaus.emit.draw.elevation_project import (
     OUTWARD,
     Candidate,
     ElevationView,
+    VisiblePiece,
     occlude,
     view_for,
 )
 from typehaus.emit.draw.elevation_tags import emit_opening_tags, opening_marks
 from typehaus.emit.draw.elevation_tone import emit_tone
+from typehaus.emit.draw.layer_words import _words
 from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT
+from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, SceneBuilder, Text
 from typehaus.emit.draw.section_place import ClearPaper
 from typehaus.emit.draw.sheet_style import ROOM_NAME
 from typehaus.emit.draw.typography import TAG_PT
-from typehaus.emit.draw.view_titles import building_words, storey_name
+from typehaus.emit.draw.view_titles import building_words, sentence, storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import overlay
 from typehaus.resolve.ceiling_over import polygon_parts
 from typehaus.resolve.model import ResolvedModel, ResolvedOpening, ResolvedWall
+from typehaus.resolve.room_lookup import owns
 from typehaus.resolve.solid_categories import is_pour_slab
 
 _LOG = logging.getLogger(__name__)
@@ -64,6 +69,7 @@ class Inset:
 
     drawn: ProjectedElevation
     title: str
+    why: str = "Hidden in the elevation above"
 
 
 def hidden_openings(model: ResolvedModel,
@@ -93,7 +99,7 @@ def inset_elevations(model: ResolvedModel,
     out: dict[str, list[Inset]] = {}
     for facing, found in planes.items():
         view = view_for(facing)
-        candidates = collect_candidates(model, view)
+        candidates = _by_layer(model, view, collect_candidates(model, view))
         groups: list[list] = []
         for item in sorted(found, key=lambda f: (f[1], round(f[0] / _PLANE_M), f[2])):
             last = groups[-1][-1] if groups else None
@@ -106,6 +112,42 @@ def inset_elevations(model: ResolvedModel,
         if any(shown):
             out[facing] = [inset for inset in shown if inset is not None]
     return out
+
+
+def _by_layer(model: ResolvedModel, view: ElevationView,
+              candidates: Sequence[Candidate]) -> list[Candidate]:
+    """Each framed wall as its layers: siding stops where another building stands against it."""
+    walls = {wall.uid for wall in model.walls if not wall.is_foundation}
+    out: list[Candidate] = []
+    for found in candidates:
+        if found.kind != "wall" or found.uid not in walls:
+            out.append(found)
+            continue
+        for uid in (found.uid, f"{found.uid}::skin"):
+            element = model.geometry.by_uid(uid)
+            for index, part in enumerate(element.parts if element is not None else ()):
+                layer = replace(found, key=(uid, found.family, index), solids=[],
+                                near_depth=inf, far_depth=-inf, u0=inf, z0=inf, u1=-inf, z1=-inf,
+                                material_ref=part.catalog.material_ref if part.catalog else None)
+                for solid in part.solids:
+                    layer.absorb(solid, view)
+                out += [layer] if layer.solids else []
+    return out
+
+
+def _indoors(model: ResolvedModel, pieces: list[VisiblePiece],
+             ) -> tuple[list[VisiblePiece], VisiblePiece | None]:
+    """``pieces`` with the bare layers of a wall set apart from its siding, and the board or
+    sheathing that shows most."""
+    clad = {layer.material_ref for wall in model.walls for layer in wall.layers
+            if layer.function == "cladding" or wall.is_foundation}
+    bare = [p for p in pieces if p.candidate.kind == "wall"
+            and p.candidate.material_ref not in clad]
+    most = max(bare, key=lambda p: p.geometry.area, default=None)
+    siding = sum(p.geometry.area for p in pieces if p.candidate.kind == "wall" and p not in bare)
+    kept = [replace(p, candidate=replace(p.candidate, kind="lining")) if p in bare else p
+            for p in pieces]
+    return kept, most if most is not None and most.geometry.area > siding else None
 
 
 def _centre(opening: ResolvedOpening, wall: ResolvedWall) -> Pt:
@@ -163,12 +205,13 @@ def _inset(model: ResolvedModel, view: ElevationView, candidates: Sequence[Candi
     near = [c for c in candidates if c.kind != "roof_edge"
             and c.near_depth >= depth - _IN_FRONT_M
             and c.bbox.intersects(window)]
-    pieces = []
+    pieces: list[VisiblePiece] = []
     for piece in merge_wall_runs(occlude(near, view)):
         seen = overlay.union_all(list(polygon_parts(
             overlay.intersection(piece.geometry, window))))
         if not seen.is_empty:
             pieces.append(replace(piece, geometry=seen))
+    pieces, board = _indoors(model, pieces)
     marks = opening_marks(model, pieces, view)
     if not marks.targets:
         return None
@@ -186,8 +229,23 @@ def _inset(model: ResolvedModel, view: ElevationView, candidates: Sequence[Candi
     title = f"{house} {display_facing(model, view.facing)} wall"
     if (floor := storey_name(storey)) != house:
         title += f", {floor}"
-    return Inset(ProjectedElevation(view, b.build().nodes, tuple(pieces), depth, base, ground,
-                                    window.bounds, (), marks), title.upper())
+    drawn = ProjectedElevation(view, b.build().nodes, tuple(pieces), depth, base, ground,
+                               window.bounds, (), marks)
+    if board is None:
+        return Inset(drawn, title.upper())
+    room = _room_before(model, view, *group[0][-2:])
+    face = _words(model, board.candidate.material_ref or "interior board")
+    return Inset(drawn, title.upper(), f"Inside the {room}, hidden in the elevation above. "
+                                       f"{sentence(face)}")
+
+
+def _room_before(model: ResolvedModel, view: ElevationView, opening: ResolvedOpening,
+                 wall: ResolvedWall) -> str:
+    x, y = _centre(opening, wall)
+    nx, ny = OUTWARD[view.facing]
+    at = (x + nx * _OUT_M, y + ny * _OUT_M)
+    here = [r for r in model.rooms if owns(r, at)]
+    return room_name(model, here[0].tag).lower() if here else "building"
 
 
 def place_insets(model: ResolvedModel, insets: Sequence[Inset], scale: float, keys: Keys,
@@ -209,15 +267,15 @@ def place_insets(model: ResolvedModel, insets: Sequence[Inset], scale: float, ke
             report(_LOG, "lost", f"key {', '.join(missed)}", "no clear paper",
                    "no clear paper for %s on the %s", ", ".join(missed), inset.title.lower())
         pt = ROOM_NAME.pt
-        for text, size, up in ((inset.title, pt, 3.1), ("Hidden in the elevation above",
-                                                        TAG_PT, 1.2)):
+        for text, size, up in ((inset.title, pt, 3.1), (inset.why, TAG_PT, 1.2)):
             b.add(Text(anchor=(lo, top + up * TAG_PT * paper.per_pt), content=text,
                        height=size * paper.per_pt, height_pt=size, align="left"))
         head = top + 4.5 * TAG_PT * paper.per_pt
         move = (at - lo, floor - paper.inches(_GAP_IN) - head)
         wall = cut_texture(drawn_nodes(model, drawn, scale), paper)
         out += [_moved(node, move) for node in (*wall, *b.build().nodes)]
-        wide = max(hi - lo, paper.text_size(inset.title, pt)[0])
+        wide = max(hi - lo, paper.text_size(inset.title, pt)[0],
+                   paper.text_size(inset.why, TAG_PT)[0])
         at += wide + paper.inches(_GAP_IN)
     return out
 

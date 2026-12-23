@@ -15,13 +15,15 @@ from shapely.geometry import LineString, MultiPolygon, Polygon, box
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import linemerge
 
-from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, REFERENCE
+from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, PROFILE
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.palette import detail_fill, library_hatch
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, Scene
 from typehaus.emit.draw.section_beyond import closed_off, reach_of, seen_beyond
 from typehaus.emit.draw.section_breaks import along as off_the_crop
+from typehaus.emit.draw.section_ceilings import layered
 from typehaus.emit.draw.section_clip import clip_polygon
+from typehaus.emit.draw.section_ground import open_runs
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel
@@ -44,6 +46,7 @@ _STONE = "#e4e0d6"
 _SHEET = "#4a4a4a"       #: metal, membranes and claddings: a dark line, not a colour
 _EARTH = "#ece6da"
 _FOAM = "#dcebe4"
+_DUCT = "#e6e6e6"
 _FILLS = {"batt": _BATT, "lumber": _WOOD, "osb": _WOOD, "gypsum": _BOARD,
           "concrete": _CONCRETE, "masonry": "#d8cabb", "gravel": _STONE, "metal": _SHEET,
           "membrane": _SHEET, "siding": "#8a8a88", "airgap": "#ffffff", "glass": "#dfe9ee",
@@ -56,6 +59,7 @@ _ELEVATION_IN = 48.0     #: a member longer than this on the cut is seen along, 
 _SEAM_IN = 0.3           #: gaps the cut outline closes over
 _BATT_MIN_IN = 2.0
 _BIG_RUN_IN = 5.5        #: a duct or pipe under this is left to its own plans
+_ACROSS = 1.8            #: a run no wider than this times its depth is cut, not seen along
 _REACH_IN = 20.0         #: ground and site work drawn past the building
 _EARTH_UNDER_M = 8.0 * M_PER_IN
 _SAMPLE_M = 24.0 * M_PER_IN
@@ -98,7 +102,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     batts: list[Polygon] = []
     dropped: set[tuple[Pt, ...]] = set()
     along: set[tuple[Pt, ...]] = set()
-    for node in (scene.nodes if crop is not None else _within(scene, span)):
+    for node in layered(scene.nodes if crop is not None else _within(scene, span), model):
         if isinstance(node, Hatch):
             if node.boundary not in dropped and node.boundary not in along:
                 drawn = _material(node, library)
@@ -161,16 +165,29 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
 
 
 def _exposed(cut: Cut, runs: Iterable[Polyline], closed: BaseGeometry) -> list[IRNode]:
-    """The runs too big to overlook that hang in the open, noted on ``cut`` for a label."""
-    out: list[IRNode] = []
+    """The runs too big to overlook that hang in the open, noted on ``cut`` for a label. One
+    cut across is toned inside a firm line; one seen along is a light outline."""
+    rings: list[Polygon] = []
+    layer = "A-WALL"
     for node in runs:
         ring = _polygon(node.points)
         if ring is None or min(ring.bounds[2] - ring.bounds[0],
                                ring.bounds[3] - ring.bounds[1]) < _BIG_RUN_IN \
                 or intersection(ring, closed).area > 0.3 * ring.area:
             continue
-        cut.exposed.append(ring)
-        out.append(_hairline(node))
+        layer = node.layer
+        rings.append(ring.buffer(_SEAM_IN, join_style="mitre"))
+    out: list[IRNode] = []
+    for ring in _parts(union_all(rings)) if rings else ():   # fittings and lengths, one duct
+        shape = ring.buffer(-_SEAM_IN, join_style="mitre")
+        u0, z0, u1, z1 = shape.bounds
+        across = u1 - u0 < _ACROSS * (z1 - z0)
+        cut.exposed.append(shape)
+        points = tuple(shape.exterior.coords)[:-1]
+        if across:
+            out.append(Hatch(boundary=points, pattern="SOLID", layer=_PATT, fill=_DUCT))
+        out.append(Polyline(points=points, layer=layer, closed=True,
+                            lineweight=PROFILE if across else LIGHT))
     return out
 
 
@@ -403,29 +420,10 @@ def _ground(model: ResolvedModel, plane: CutPlane, cut: Cut, crop, pours: list[P
     if not soil:
         return Polygon(), []
     inches = _scaled(union_all(_parts(_cropped(union_all(soil), crop))))
-    return difference(inches, cut.solid.buffer(0.02)), sorted(runs)
+    return difference(inches, cut.solid.buffer(0.02)), open_runs(sorted(runs), cut.solid)
 
 
 def _scaled(shape: BaseGeometry) -> BaseGeometry:
     from shapely.affinity import scale
 
     return scale(shape, 1.0 / M_PER_IN, 1.0 / M_PER_IN, origin=(0.0, 0.0))
-
-
-def ground_nodes(cut: Cut) -> Iterable[IRNode]:
-    """The finished grade, heavy, with the ground ticks under it."""
-    for run in cut.ground:
-        yield Polyline(points=tuple(run), layer="L-SITE-GRAD", lineweight=CUT_HEAVY)
-        length = run[-1][0] - run[0][0]
-        for k in range(int(length // 12.0)):
-            u = run[0][0] + 8.0 + 12.0 * k
-            z = _z_on(run, u)
-            yield Polyline(points=((u, z), (u - 5.0, z - 5.0)), layer="L-SITE-GRAD",
-                           lineweight=REFERENCE)
-
-
-def _z_on(run: Sequence[Pt], u: float) -> float:
-    for (u0, z0), (u1, z1) in zip(run, run[1:], strict=False):
-        if u0 <= u <= u1:
-            return z0 + (z1 - z0) * (u - u0) / ((u1 - u0) or 1.0)
-    return run[-1][1]

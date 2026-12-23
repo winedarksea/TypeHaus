@@ -32,7 +32,7 @@ _SIDES = ("north", "east", "south", "west")
 
 
 def ft_text(length_m: float) -> str:
-    return feet_inches_8th(length_m / M_PER_IN, 16)
+    return feet_inches_8th(length_m / M_PER_IN)
 
 
 def in_text(length_m: float) -> str:

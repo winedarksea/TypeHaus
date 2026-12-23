@@ -30,7 +30,7 @@ from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
 _LOG = logging.getLogger(__name__)
 _JOINT_M = 2.2        #: an authored detail no wider than this draws one joint
-_LONG_M = 3.0         #: a wall this long has room for its mark and a detail callout
+_LONG_M = 0.9         #: a wall this long has room for a detail callout beside it
 _SEAT_M = 0.08        #: a wall stops this near the joists or the deck it carries
 _STRIP = 2.0          #: or it is a wall section: this many times as tall as it is wide
 _SHARES = (0.72, 0.28, 0.5, 0.86, 0.14)
@@ -167,8 +167,8 @@ def emit_plan_details(b: SceneBuilder, details: Iterable[PlanDetail], scale: flo
     and away from lettering and ``keep_off``, points another callout is led to. ``beside``:
     linework and lettering still to be drawn."""
     nodes = [*b.build().nodes, *beside]
-    busy = [Point(to_in(p)) for p in keep_off]
-    busy += [Point(n.insert) for n in nodes if isinstance(n, Symbol)]
+    led = [Point(to_in(p)) for p in keep_off]
+    busy = [*led] + [Point(n.insert) for n in nodes if isinstance(n, Symbol)]
     lines = [LineString([*n.points, n.points[0]] if n.closed else n.points)
              for n in nodes if isinstance(n, Polyline) and len(n.points) > 1]
     fills = [Polygon(n.boundary) for n in nodes if isinstance(n, Hatch) and len(n.boundary) > 2]
@@ -190,6 +190,7 @@ def emit_plan_details(b: SceneBuilder, details: Iterable[PlanDetail], scale: flo
             clash += sum(1 for p in busy if disc.distance(p) < radius)
             clash += sum(1 for word in words if word.intersects(disc))
             hits = len(tree.query(disc, predicate="intersects"))
+            hits += 2 * sum(1 for p in led if disc.distance(p) < 4.0 * radius)  # room for words
             pushes = at[0] + radius < west or at[1] + radius < south  # the strings' side
             rank = (clash, hits, pushes, index)
             if best is None or rank < best[0]:

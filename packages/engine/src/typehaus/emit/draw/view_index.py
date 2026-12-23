@@ -48,7 +48,7 @@ DEFAULT_SHEETS: dict[str, str] = {
 #: The number a series starts from: one view per storey, roof, stair, slice or room group.
 SERIES_SHEETS: dict[str, str] = {
     "framing": "S-101", "roof_framing": "S-102", "bracing": "S-103", "winder": "S-501",
-    "section.stair": "A-320",
+    "section.stair": "A-320", "section.walls": "A-330",
     "plan": "A-101", "enlarged.bath": "A-401", "enlarged.mechanical": "A-402",
     "enlarged.plumbing": "P-401", "plumbing": "P-101", "drainage": "P-201",
     "hvac": "M-101", "electrical": "E-101", "lighting": "E-201",

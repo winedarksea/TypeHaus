@@ -102,6 +102,13 @@ def is_flatwork(candidate: Candidate, grade_z: float) -> bool:
             and candidate.z0 > grade_z - _BURIED_FLOOR_M)
 
 
+def stands_under(slab: Candidate, units: Sequence[Candidate]) -> bool:
+    """A pad a machine stands on: without it the machine floats."""
+    return any(abs(unit.z0 - slab.z1) < _CORNER_M and slab.u0 < unit.u1 and unit.u0 < slab.u1
+               and slab.near_depth < unit.far_depth and unit.near_depth < slab.far_depth
+               for unit in units)
+
+
 def hidden_foundation(model: ResolvedModel, pieces: Sequence[VisiblePiece],
                        sky: BaseGeometry, grade_z: float) -> tuple[Hidden, ...]:
     """Each building's foundation below grade, whole: footings, walls, posts, buried floors.

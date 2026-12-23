@@ -25,7 +25,7 @@ from typehaus.emit.draw.scene import (
 )
 from typehaus.emit.draw.section_place import LEVEL_LINE, ClearPaper, broken_round, spread
 from typehaus.emit.draw.section_poche import Cut
-from typehaus.emit.draw.typography import DIM_STRING_PT, feet_inches_8th
+from typehaus.emit.draw.typography import DIM_STRING_PT, level_difference
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -39,7 +39,8 @@ _LINE = 1.35              #: line pitch over the lettering size
 _BLOCK_AIR_PT = 5.0
 _CHAIN_AT_IN, _OVERALL_AT_IN, _TEXT_AT_IN = 0.30, 0.62, 0.95   #: from the ladder's edge, paper
 _MARK_AT_IN = 0.45
-_MET_IN, _GRADE_NEAR_IN = 1.0, 12.0   #: how near a datum the drawn thing stands, model inches
+#: How near a datum the drawn thing stands, model inches.
+_MET_IN, _GRADE_NEAR_IN, _GRADE_MET_IN = 1.0, 12.0, 3.0
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,9 @@ def rungs(model: ResolvedModel, plane: CutPlane, cut: Cut, crop=None) -> list[Ru
     out = []
     for level in merged_levels(model):
         z = level.z_m / M_PER_IN
+        if crop is not None and "GRADE" in level.labels and not any(
+                abs(at - z) < _GRADE_MET_IN for run in cut.ground for _u, at in run):
+            continue   # indoors, or where the ground stands at another height
         # A cut beside the ridge still says how high the ridge is.
         if z0 - 1.0 <= z <= z1 + 1.0 or (crop is None and "RIDGE" in level.labels):
             out.append(_rung(level, model, stories, finishes, top))
@@ -244,4 +248,4 @@ def _dimension(u: float, lower: Rung, upper: Rung) -> ArchDimension:
     p0, p1 = (u, lower.z_in), (u, upper.z_in)
     return ArchDimension(ends=(NamedPoint(xy=p0, name=lower.lines[0]),
                                NamedPoint(xy=p1, name=upper.lines[0])), p0=p0, p1=p1,
-                         offset=0.0, text=feet_inches_8th(p1[1] - p0[1]))
+                         offset=0.0, text=level_difference(p0[1], p1[1]))

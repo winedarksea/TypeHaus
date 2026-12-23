@@ -141,7 +141,7 @@ def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) 
                 ax.text(node.at[0], node.at[1], us_spelling(node.text),
                         ha=_leader_align(node), va="center",
                         **scene_text_kw(node.text, node.height_pt),
-                        bbox=dict(facecolor="white", edgecolor="none", alpha=0.75,
+                        bbox=dict(facecolor="white", edgecolor="none",
                                   pad=0.5)),
                 node.height or _LEADER_TEXT_H, node.height_pt,
             ))
@@ -184,8 +184,8 @@ def _draw_dimension(ax: object, node: ArchDimension) -> None:
     label = node.text or _feet_inches(dist_in)
     size = max(MIN_PT, print_size_pt(node.height_pt))
     # Dimensions land on the geometry they measure, which in a detail is solid hatch —
-    # a translucent backing keeps the figure legible without masking the linework.
-    backing = dict(facecolor="white", edgecolor="none", alpha=0.75, pad=0.6)
+    # a white backing keeps the figure clear of it.
+    backing = dict(facecolor="white", edgecolor="none", pad=0.6)
     style = text_kw(DIMENSION, fontsize=size, color=_DIM_COLOR, bbox=backing,
                     textcoords="offset points")
     vertical = abs(dx) < abs(dy)

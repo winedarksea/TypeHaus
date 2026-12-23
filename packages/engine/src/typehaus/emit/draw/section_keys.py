@@ -8,35 +8,38 @@ energy check graded.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 
 from shapely.geometry.base import BaseGeometry
 
-from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.foundation_marks import foundation_marks
-from typehaus.emit.draw.plan_labels import inches_fraction
+from typehaus.emit.draw.layer_words import (
+    _build_up,
+    _framing_words,
+    _layer_words,
+    _layers,
+    _sheet,
+    _studs,
+    _words,
+)
 from typehaus.emit.draw.scene import Pt
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.stud_stack_note import stud_stacks
 from typehaus.emit.draw.view_titles import (
-    _NOMINAL,
     _assembly_words,
     roof_name,
     sentence,
     storey_name,
 )
-from typehaus.model.assembly import PartitionLayout
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.wall_abutment import CUT_NAME
 
 ASSEMBLIES = "Assemblies"
-_COATING_IN = 0.02
 _MIN_LAYERS = 2
-_SPACING_IN = 16.0       #: what the framing solver lays an unspaced wall at
 ROOF, FLOOR = "RF", "FL"
 #: How a section's table runs: from the roof down.
 _ORDER = (ROOF, "EW", "IW", "CW", FLOOR, "S")
@@ -145,8 +148,9 @@ def _roof_name(model: ResolvedModel, ref: str, alone: bool) -> str:
 
 def _walls(model: ResolvedModel, cut: Cut, graded: dict, cropped: bool) -> Iterable[_Found]:
     from typehaus.emit.draw.floor_sheet.wall_types import typed_walls
+    from typehaus.emit.draw.section_walls import free_walls
 
-    types = typed_walls(model)
+    types, free = typed_walls(model), {w.tag for w in free_walls(model)}
     u_lo, _z, u_hi, _z1 = cut.bounds
     by: dict[tuple[str, str], list[tuple[BaseGeometry, object]]] = {}
     for wall in model.walls:
@@ -175,23 +179,40 @@ def _walls(model: ResolvedModel, cut: Cut, graded: dict, cropped: bool) -> Itera
             targets.append((_on(shape, 0.5, 0.42 if below else 0.6),
                             (-outward if below else outward, 0.0)))
         name = _wall_name(model, ref)
-        what = ("foundation wall" if below else
+        what = ("retaining wall" if wall.tag in free else "foundation wall" if below else
                 "exterior wall" if ref in graded or mark.startswith("EW") else "wall")
         name = name.replace("wall", what) if "wall" in name else f"{name} {what}"
         kind = types[wall.tag][1]
         remarks = kind.remarks.lower().replace("; ", ", ")
-        words = _build_up(model, ref, "studs")
+        words = _build_up(model, ref, "studs",
+                          covered=_against(model, wall) if kind.remarks else "")
         if kind.stud:
             words = words.replace(" studs", f" {kind.stud} studs", 1)
         yield _Found(mark, ref, name + f" ({remarks})" * bool(remarks), words, tuple(targets))
 
 
+def _against(model: ResolvedModel, wall) -> str:
+    """What stands on a garage-to-house wall's outer sheathing: the garage's board, and the siding
+    only where the wall runs on above the garage roof. ``""`` where the siding covers the wall."""
+    from typehaus.emit.draw.floor_sheet.wall_types import lining_wall
+
+    clad = [la for la in wall.layers if la.function == "cladding"]
+    if any(f"-{CUT_NAME}-" not in la.name for la in clad) \
+            or (lining := lining_wall(model, wall)) is None:
+        return ""
+    words = [_layer_words(model, la, "studs") for la in _layers(model, lining.assembly)]
+    board = f"{', '.join(filter(None, words))} on the garage side"
+    return board + "; siding only where the garage does not cover it" * bool(clad)
+
+
 def _wall_name(model: ResolvedModel, ref: str) -> str:
-    core = next((la for la in _layers(model, ref) if la.function is LayerFunction.STRUCTURE), None)
+    core = next((la for la in _layers(model, ref)
+                 if la.function is LayerFunction.STRUCTURE), None)
     name = (_assembly_words(model, ref) or "wall").partition(" with ")[0]
     if core is not None and core.framing is None and "concrete" not in name and "ICF" not in name:
         studs = _studs(model, core)
-        name = f"{studs.removesuffix(' studs') if studs else _words(model, core.material_ref)} wall"
+        name = (studs.removesuffix(" studs") if studs
+                else _words(model, core.material_ref)) + " wall"
     return sentence(name)
 
 
@@ -271,100 +292,6 @@ def _on(shape: BaseGeometry, across: float, up: float) -> Pt:
     # The longest solid run on the chord, so the dot never lands in an opening.
     lows = max(_pieces(chord), key=lambda g: g.length).bounds
     return (u, lows[1] + up * (lows[3] - lows[1]))
-
-
-# --- the words --------------------------------------------------------------------------
-def _layers(model: ResolvedModel, ref: str) -> list:
-    found = model.plan.library.resolve_assembly(ref)
-    return [*(found.default_lining or ()), *found.layers] if found is not None else []
-
-
-def _build_up(model: ResolvedModel, ref: str, framing: str) -> str:
-    merged: list[list] = []   # one material in two sheets reads as one thickness
-    for layer in _layers(model, ref):
-        if merged and layer.framing is None and merged[-1][0].framing is None \
-                and merged[-1][0].material_ref == layer.material_ref:
-            merged[-1][1] += layer.thickness.inches
-            continue
-        merged.append([layer, layer.thickness.inches])
-    words = [_layer_words(model, layer, framing, inches) for layer, inches in merged]
-    # "1 1/4" must not wrap to a bare "1" and "1/4".
-    return re.sub(r"(\d) (\d+/\d)", "\\1\u00a0\\2", ", ".join(w for w in words if w))
-
-
-def _layer_words(model: ResolvedModel, layer, framing: str,
-                 inches: float | None = None) -> str | None:
-    inches = layer.thickness.inches if inches is None else inches
-    material = _words(model, layer.material_ref)
-    if layer.function is LayerFunction.AIRGAP:
-        return f"{dim_text(inches)} air space"
-    if layer.function is LayerFunction.MEMBRANE:
-        return material
-    if layer.function is LayerFunction.FINISH and inches <= _COATING_IN:
-        return None
-    if layer.function is LayerFunction.CLADDING and framing == "rafters":
-        seam = " standing seam" if "standing-seam" in layer.material_ref else ""
-        return f"{material}{seam} roofing"
-    if layer.framing is not None:
-        spec = layer.framing
-        if layer.function is LayerFunction.FURRING:
-            lie = "horizontal " if getattr(spec, "direction", None) == "horizontal" else ""
-            return f"{spec.member} {lie}furring" + (
-                f" at {inches_fraction(spec.spacing.inches)}" if spec.spacing else "")
-        words = _framing_words(spec.member or _NOMINAL.get(round(inches, 2), ""), spec.spacing,
-                               framing, spec)
-        fills = [f"{inches_fraction(f.thickness.inches) + ' ' if f.thickness else ''}"
-                 f"{_words(model, f.material_ref)}" for f in layer.cavity_fills]
-        return f"{words} with {' and '.join(fills)}" if fills else words
-    if framing == "studs" and (studs := _studs(model, layer)):
-        return studs
-    return _sheet(model, layer.material_ref, inches)
-
-
-def _studs(model: ResolvedModel, layer) -> str | None:
-    """A stud core drawn without its framing spec: ``2x4 studs``, no spacing claimed."""
-    found = model.plan.library.material(layer.material_ref)
-    size = _NOMINAL.get(round(layer.thickness.inches, 2))
-    if layer.function is not LayerFunction.STRUCTURE or size is None or found is None:
-        return None
-    return f"{size} studs" if found.hatch == "lumber" else None
-
-
-def _sheet(model: ResolvedModel, ref: str, inches: float) -> str:
-    words = _words(model, ref)
-    if inches < 1.0 / 16.0 or words[:1].isdigit():
-        return words   # a film, or a product whose name opens with its thickness
-    sixteenths = round(inches * 16)
-    exact = abs(sixteenths / 16 - inches) < 0.004
-    return f"{dim_text(inches) if exact else inches_fraction(inches)} {words}"
-
-
-def _words(model: ResolvedModel, ref: str) -> str:
-    """A material's own name up to its first qualifier; a product keeps its capitals."""
-    found = model.plan.library.material(ref)
-    full = found.name if found is not None else ref.replace("-", " ")
-    name = " ".join(re.split(r"[,;:—]", re.sub(r"\([^)]*\)", "", full))[0].split())
-    first, _, rest = name.strip().partition(" ")
-    if any(c.isupper() for c in first[1:]) or any(w[:1].isupper() for w in rest.split()):
-        return name.strip()
-    return f"{first[:1].lower()}{first[1:]} {rest}".strip()
-
-
-def _framing_words(member: str, spacing, noun: str, spec) -> str:
-    at = f" at {inches_fraction(spacing.inches if spacing is not None else _SPACING_IN)}"
-    if spec is not None and getattr(spec, "roof_frame", None) == "truss":
-        return f"roof trusses{at}"
-    member = member.partition(":")[0]
-    depth, _, rest = member.partition(" ")
-    if rest and depth.replace(".", "").isdigit():
-        member = f"{inches_fraction(float(depth))} {rest}"
-        if "truss" in rest:
-            return f"{member}es{at}"
-        if rest.endswith("joist"):
-            return f"{member}s{at}"
-    if spec is not None and spec.layout is PartitionLayout.STAGGERED:
-        return f"staggered {member} {noun}{at}"
-    return f"{member} {noun}{at}"
 
 
 # --- the tables --------------------------------------------------------------------------

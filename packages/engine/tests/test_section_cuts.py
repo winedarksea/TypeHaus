@@ -12,8 +12,14 @@ from typehaus.quantities import ft, pt
 
 def test_a_ridge_the_centre_cut_crosses_needs_no_cross_cut(catlin_model_ro):
     derived = [cut for cut in building_cuts(catlin_model_ro) if not cut.authored]
-    assert [cut.id.rsplit(".", 1)[0] for cut in derived] == ["section", "section.stair"]
+    assert [cut.id.rsplit(".", 1)[0] for cut in derived] == [
+        "section", "section.stair", "section.walls"]
     assert len(derived[1].stairs) == 2   # one cut for the stairs that stand one over the other
+    # The court walls no section went through: the tall concrete ones and the block one, once.
+    (cut,) = [cut for cut in derived if cut.walls]
+    cores = {layer.material_ref for tag in cut.walls
+             for layer in catlin_model_ro.wall(tag).layers if layer.function == "structure"}
+    assert len(cores) == 2
 
 
 @pytest.fixture(scope="module")

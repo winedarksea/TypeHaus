@@ -278,7 +278,7 @@ def test_a_room_over_two_ceiling_planes_labels_both() -> None:
     printed = [node.content for node in build_floorplan(mixed_deck_model(), "basement").nodes
                if isinstance(node, Text) and node.layer == "A-AREA-IDEN"]
     assert [c for c in printed if c.startswith("CLG")] == [
-        'CLG 7\'-11 3/8" / 297 SF', 'CLG 8\'-0 15/16" / 195 SF']
+        'CLG 7\'-11 3/8" / 297 SF', 'CLG 8\'-1" / 195 SF']
 
 
 def test_a_follow_roof_ceiling_states_that_rather_than_a_number() -> None:

@@ -37,6 +37,7 @@ from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.scene import SceneBuilder, Text
 from typehaus.emit.draw.typography import (
     CHAR_ASPECT,
+    DIMENSION_DENOMINATOR,
     LINE_SPACING,
     ROOM_NAME_PT,
     TAG_PT,
@@ -78,12 +79,8 @@ LOW_HEAD_NOTE_SF = 5.0
 BLOCK_FIT_FRACTION = 0.8
 
 
-def feet_inches(total_in: float, denominator: int = 16) -> str:
-    """``106.56`` → ``8'-10 9/16"``. Drafting form, reduced fraction, no bare zero inches.
-
-    A ceiling height keeps the sixteenth (8'-0 15/16" vs 7'-11 3/8" is the basement's real
-    1 9/16" step); dimension strings use ``typography.feet_inches_8th`` at 1/8".
-    """
+def feet_inches(total_in: float, denominator: int = DIMENSION_DENOMINATOR) -> str:
+    """``106.56`` → ``8'-10 1/2"``. Drafting form, reduced fraction, no bare zero inches."""
     return feet_inches_8th(total_in, denominator)
 
 

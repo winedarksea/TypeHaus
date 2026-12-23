@@ -23,11 +23,12 @@ from typehaus.emit.draw.scene import ArchDimension, IRNode, Polyline, Pt, SceneB
 from typehaus.emit.draw.section_beyond import BEYOND_LAYER
 from typehaus.emit.draw.section_breaks import crop_breaks
 from typehaus.emit.draw.section_callouts import _detail_callouts, callout_anchors
+from typehaus.emit.draw.section_ground import ground_nodes
 from typehaus.emit.draw.section_keys import Key
-from typehaus.emit.draw.section_levels import emit_ladder, rungs
+from typehaus.emit.draw.section_levels import emit_ladder, rungs, rungs_met
 from typehaus.emit.draw.section_marks import cut_marks, headroom_dimensions
 from typehaus.emit.draw.section_place import LEVEL_LINE, ClearPaper, broken_round
-from typehaus.emit.draw.section_poche import Cut, ground_nodes
+from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, TAG_PT
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -49,8 +50,10 @@ _LOG = logging.getLogger(__name__)
 
 def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedModel,
                               plane: CutPlane, scale: float, *, keys: list[Key],
-                              dimensions: list[IRNode] = (), crop=None) -> list[IRNode]:
-    """``nodes`` with the sheet annotation after them. ``crop`` is the authored window, metres."""
+                              dimensions: list[IRNode] = (), crop=None,
+                              met_only: bool = False) -> list[IRNode]:
+    """``nodes`` with the sheet annotation after them. ``crop`` is the authored window, metres;
+    ``met_only`` leaves out the levels nothing it draws stands at."""
     b = SceneBuilder(name="section", units="in")
     b.extend(nodes)
     breaks = crop_breaks(model, plane, cut, crop, 12.0 / scale)
@@ -68,7 +71,7 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
     edge = max(u1 + (paper.inches(_BUBBLE_GUTTER_IN) if right_bubbles else room),
                soil_right + room)
     ground_top = max((z for run in cut.ground for _u, z in run), default=z0)
-    ladder = rungs(model, plane, cut, crop)
+    ladder = (rungs_met if met_only else rungs)(model, plane, cut, crop)
     emit_ladder(b, paper, ladder, edge,
                 lambda z: (soil_right if soil and z <= ground_top + 1.0 else u1) + room)
     roofs = union_all([cut.by_uid[r.uid] for r in model.roofs if r.uid in cut.by_uid])
@@ -235,16 +238,19 @@ def _ceiling_caption(model: ResolvedModel, room: ResolvedRoom, plane: CutPlane) 
 
 # --- on and under the drawing -------------------------------------------------------------
 def _grade_caption(b: SceneBuilder, paper: ClearPaper, cut: Cut, said: bool) -> None:
-    """GRADE over the ground line, else under it in the soil; ``said`` is the ladder's own."""
-    wide, up = paper.text_size("GRADE", TAG_PT)[0], 0.9 * TAG_PT * paper.per_pt
+    """GRADE over the ground line, else under it in the soil; ``said`` is the ladder's own. With
+    no grade on the ladder, level ground gives its elevation here."""
+    levels = {round(z) for run in cut.ground for _u, z in run}
+    text = "GRADE" if said or len(levels) != 1 else f"GRADE {_signed(cut.ground[0][0][1])}"
+    wide, up = paper.text_size(text, TAG_PT)[0], 0.9 * TAG_PT * paper.per_pt
     for over in (False, True):
         for run in cut.ground:
             top, low = max(z for _u, z in run) + up, min(z for _u, z in run) - 2.0 * up
             for share in (0.0, 1.0, 0.5):
                 at = (run[0][0] + share * (run[-1][0] - run[0][0] - wide), low if over else top)
-                spot = paper.text_box(at, "GRADE", TAG_PT, "left", pad_pt=0.0)
+                spot = paper.text_box(at, text, TAG_PT, "left", pad_pt=0.0)
                 if run[-1][0] - run[0][0] > (wide if over else 0.0) and paper.free(spot, over):
-                    b.add(Text(anchor=at, content="GRADE", height=TAG_PT * paper.per_pt,
+                    b.add(Text(anchor=at, content=text, height=TAG_PT * paper.per_pt,
                                height_pt=TAG_PT, layer="L-SITE-GRAD"))
                     paper.take(spot)
                     return
