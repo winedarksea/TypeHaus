@@ -117,7 +117,8 @@ def test_an_escape_window_shown_too_small_points_at_its_open_item(starter_dir):
     tables = {t.title: t for t in opening_tables(model, "window")}
     units = tables["WINDOW SCHEDULE"]
     escape, clear = units.columns.index("ESCAPE"), units.columns.index("NET CLEAR")
-    said = {(row[escape], row[clear].startswith("About ")) for row in units.rows if row[escape] != "—"}
+    said = {(row[escape], row[clear].startswith("About ")) for row in units.rows
+            if row[escape] != "—"}
     items = {row[0]: row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows}
     open_item, = [no for no, text in items.items() if "Escape windows too small" in text]
     assert open_item and said == {("Too small, open item", True), ("Yes", False)}
