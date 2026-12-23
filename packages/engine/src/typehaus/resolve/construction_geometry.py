@@ -39,7 +39,8 @@ def _strip(anchor: tuple[float, float], direction: tuple[float, float],
     ]
 
 
-def _stack_overlap(lower: ResolvedWall, upper: ResolvedWall) -> \
+def _stack_overlap(lower: ResolvedWall, upper: ResolvedWall,
+                   least_m: float = _MIN_STACK_OVERLAP_M) -> \
         tuple[tuple[float, float], tuple[float, float]] | None:
     """The collinear plan overlap of two stacked walls as a world segment, or None.
 
@@ -52,7 +53,7 @@ def _stack_overlap(lower: ResolvedWall, upper: ResolvedWall) -> \
     if run is None:
         return None
     lo, hi = run
-    if hi - lo < _MIN_STACK_OVERLAP_M:
+    if hi - lo < least_m:
         return None
     da = _axis_dir(lower)
     return add(lower.axis[0], scale(da, lo)), add(lower.axis[0], scale(da, hi))
