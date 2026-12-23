@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from shapely.geometry import LineString, Polygon, box
 
+from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Box, Canvas, polygons
 from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.floor_sheet.wall_stations import framing, free_ends
@@ -19,6 +20,7 @@ from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel, ResolvedOpening, ResolvedWall
+from typehaus.resolve.overlay import union_all
 from typehaus.takeoff.stone_pieces import inches_text
 
 _MEET_IN = 2.0        #: framing this near a wall's framing stands against it, or its board does
@@ -120,6 +122,8 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
     found += [j for j in lengths(model, storey, inside)
               if c.holds(j.point(j.edge)) and c.holds(j.point(j.face))]
     found = [j for j in found if j.distance >= _LEAST_IN]
+    flights = union_all([Polygon([to_in(p) for p in s.outline]).buffer(0) for s in model.stairs
+                         if storey in (s.storey, s.to_storey) and len(s.outline) >= 3])
     runs = [LineString([j.point(j.face), j.point(j.edge)]) for j in found]
     drawn = False
     for jamb, run in zip(found, runs, strict=True):
@@ -128,7 +132,12 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
         if mark and any(run is not other and run.distance(other) < _CLOSE_IN * c.per
                         for other in runs):
             text = f"{mark}: {text}"
-        spot = _spot(c, jamb, text, walls)
+        # In a flight a wall's length reads as the flight's: beside it, or saying what it is.
+        length = jamb.opening is None and not flights.is_empty
+        spot = _spot(c, jamb, text, walls, flights if length else None)
+        if length and spot is None and flights.distance(run) < 1.0 * c.per:
+            text = f"WALL {text}"
+            spot = _spot(c, jamb, text, walls)
         if spot is not None:
             _reserve(c, jamb, spot[0])
             _draw(c, jamb, spot[0])
@@ -156,8 +165,9 @@ def _text(distance: float) -> str:
     return inches_text(distance) if distance < 24.0 else feet_inches_8th(distance)
 
 
-def _spot(c: Canvas, jamb: Jamb, text: str, walls):
-    """``(offset of the line from the wall's axis, lettering centre, its turn)``."""
+def _spot(c: Canvas, jamb: Jamb, text: str, walls, off_limits=None):
+    """``(offset of the line from the wall's axis, lettering centre, its turn)``, neither over
+    ``off_limits``."""
     _o, (tx, ty), (nx, ny), _length = wall_frame(jamb.wall)
     if min(abs(tx), abs(ty)) > 0.02:
         return None  # lettering stands level or upright
@@ -173,6 +183,8 @@ def _spot(c: Canvas, jamb: Jamb, text: str, walls):
         a, b = jamb.point(low + min(0.8, span / 4), off), jamb.point(high, off)
         line = 0.35 * step + 0.5 * c.cost(_around(a, b, 0.3))
         if (best is not None and line >= best[0]) or _clash(c, jamb, off, walls):
+            continue
+        if off_limits is not None and LineString([a, b]).intersects(off_limits):
             continue
         own_ink = [LineString(stroke) for stroke in _strokes(c, jamb, off)]
         for turn in turns:
@@ -194,7 +206,8 @@ def _spot(c: Canvas, jamb: Jamb, text: str, walls):
                 at = (x - size[0] / 2, y - size[1] / 2, x + size[0] / 2, y + size[1] / 2)
                 cost = line + own + 3.0 * sum(
                     box(*at).intersects(stroke) for stroke in own_ink)
-                if best is not None and cost >= best[0]:
+                if (best is not None and cost >= best[0]) or (
+                        off_limits is not None and box(*at).intersects(off_limits)):
                     continue
                 under = c.cost(at)
                 cost += under + _CROWDED * (under < HARD <= c.cost(_grown(at, 0.05 * p)))

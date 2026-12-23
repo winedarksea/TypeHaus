@@ -32,6 +32,7 @@ _NAMES = {
 }
 _PIPES = ("drain", "vent")
 _DOT_IN = 0.045
+BODY = 3.0      #: what a machine's outline costs lettering over it
 
 
 def emit_equipment(c: Canvas, model: ResolvedModel, storey: str) -> list[tuple[str, Polygon]]:
@@ -53,7 +54,7 @@ def emit_equipment(c: Canvas, model: ResolvedModel, storey: str) -> list[tuple[s
             continue   # set on another machine
         c.line(list(shape.exterior.coords), FIXTURE, LIGHT, soft=4.0,
                linetype="DASHED" if low >= cut else "CONTINUOUS")
-        c.keep_clear(shape, 3.0)   # another thing's mark inside reads as this one's
+        c.keep_clear(shape, BODY)   # another thing's mark inside reads as this one's
         drawn.append((name, shape))
     return drawn
 
@@ -84,8 +85,15 @@ def name_equipment(c: Canvas, drawn: list[tuple[str, Polygon]], model: ResolvedM
                     y -= h
                 break
         else:
-            leader(c, shape.representative_point().coords[0], [(name, NOTE)],
-                   room=own[1])
+            leader(c, _clear_point(c, shape), [(name, NOTE)], room=own[1])
+
+
+def _clear_point(c: Canvas, shape: Polygon) -> tuple[float, float]:
+    """Where in ``shape`` a leader lands: no mark stands there."""
+    dot = 0.06 * c.per
+    found = c.best((dot, dot), _grid(c, shape, dot, dot))
+    return found[0] if found is not None and found[1] < HARD \
+        else shape.representative_point().coords[0]
 
 
 def wall_pipes(model: ResolvedModel, storey: str) -> list[tuple[float, float]]:

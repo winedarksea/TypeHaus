@@ -1,13 +1,15 @@
 """Which string gives each inside wall: the one it stands nearer, unless it would be a sliver there.
 
-A station is a wall's south or west stud face, metres. Two walls under a foot apart never share a
-string: the shorter goes to the far side's, or takes a string of its own to the nearer corner.
+A station is a wall's own south or west stud face, metres, to 1/8". Two walls under a foot apart
+never share a string: the shorter goes to the far side's, or takes a string of its own to the
+nearer corner. Where one straight wall changes stud size its longer run is the station, and a
+:class:`Step` says how far the other's face is off it.
 """
 
 from __future__ import annotations
 
 from collections.abc import Collection, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from shapely.geometry import LineString, Point, Polygon, box
 
@@ -21,12 +23,24 @@ from typehaus.resolve.overlay import union_all
 THIN_M = 12.0 * M_PER_IN
 _LEAST_M = 11.9 * M_PER_IN        #: nearer stations than this make a sliver
 _MIN_CLEAR_M = 8.0 * M_PER_IN     #: a lining this near the outside wall is not a room's
-_ONE_LINE_M = 2.1 * M_PER_IN      #: 2x4 and 2x6 runs of one wall, not two walls
+_STEP_M = 2.1 * M_PER_IN          #: 2x4 and 2x6 runs of one wall are this near one line
+_JOIN_M = 4.0 * M_PER_IN          #: and end this near each other
 _EIGHTH_M = M_PER_IN / 8.0
-_SHORT_WALL_M = 12.0 * M_PER_IN
 _MEET_IN = 2.0        #: framing this near a wall's framing stands against it, or its board does
 _SQUARE = 0.1
 _OPPOSITE = {"S": "N", "N": "S", "W": "E", "E": "W"}
+
+
+@dataclass(frozen=True)
+class Run:
+    axis: int              #: of its station: 0 for a wall running north and south
+    at: float
+    low: float             #: its ends, across
+    high: float
+
+    @property
+    def length(self) -> float:
+        return self.high - self.low
 
 
 @dataclass(frozen=True)
@@ -35,11 +49,24 @@ class Station:
     length: float          #: of the wall there; nothing for the end of one
 
 
+@dataclass(frozen=True)
+class Step:
+    """Where a straight wall changes size: its stud face at ``near`` (south or west) moves to
+    ``far`` past ``where`` along it, for ``length`` toward ``way``. Metres."""
+
+    axis: int
+    near: float
+    far: float
+    where: float
+    way: int
+    length: float
+
+
 @dataclass
 class SideString:
     chain: list[float] = field(default_factory=list)
     alone: list[list[float]] = field(default_factory=list)   #: a wall's own, from a corner
-    stepped: bool = False
+    steps: list[Step] = field(default_factory=list)
 
 
 def side_strings(walls: Iterable[ResolvedWall], ends: Collection[tuple[int, float, float]],
@@ -47,28 +74,25 @@ def side_strings(walls: Iterable[ResolvedWall], ends: Collection[tuple[int, floa
                  ) -> dict[str, SideString]:
     """``walls`` stand inside; ``ends`` are ``(axis, station, where it stands across)`` of ones
     that touch no other; ``out`` is where each side's strings begin, inches."""
-    found: dict[str, list[Station]] = {side: [] for side in out}
+    found: dict[str, list[Run]] = {side: [] for side in out}
     runs = [run for wall in walls if (run := _run(wall)) is not None]
-    for axis, at, length, middle in runs:
-        if max(other[2] for other in runs if other[0] == axis
-               and abs(other[1] - at) <= _ONE_LINE_M) < _SHORT_WALL_M:
-            continue   # piers and nibs of an opening
-        found[_nearer(axis, middle, out)].append(Station(at, length))
+    for run in runs:
+        found[_nearer(run.axis, (run.low + run.high) / 2, out)].append(run)
     for axis, at, middle in ends:
-        if all(abs(run[1] - at) > _EIGHTH_M for run in runs if run[0] == axis):
-            found[_nearer(axis, middle, out)].append(Station(at, 0.0))
+        if all(abs(run.at - at) > _EIGHTH_M for run in runs if run.axis == axis):
+            found[_nearer(axis, middle, out)].append(Run(axis, at, middle, middle))
     strings, loose = {}, []
-    for side, stations in found.items():
+    for side, own in found.items():
         lo, hi = faces[:2] if side in "SN" else faces[2:]
-        lines, stepped = _lines([s for s in stations
-                                 if s.at - lo >= _MIN_CLEAR_M and hi - s.at >= _MIN_CLEAR_M])
+        lines, steps = _lines([r for r in own
+                               if r.at - lo >= _MIN_CLEAR_M and hi - r.at >= _MIN_CLEAR_M])
         while (weak := _sliver(lines)) is not None:
             lines.remove(weak)
             loose.append((side, weak))
-        strings[side] = (lines, stepped)
+        strings[side] = (lines, steps)
     alone: dict[str, list] = {side: [] for side in found}
     for side, line in loose:
-        there = strings.get(_OPPOSITE[side], ([], False))[0]
+        there = strings.get(_OPPOSITE[side], ([], []))[0]
         if any(abs(line.at - other.at) <= _EIGHTH_M for other in there):
             continue
         if _OPPOSITE[side] in strings and all(abs(line.at - o.at) >= _LEAST_M for o in there):
@@ -76,24 +100,23 @@ def side_strings(walls: Iterable[ResolvedWall], ends: Collection[tuple[int, floa
         else:
             alone[side].append(line.at)
     result = {}
-    for side, (lines, stepped) in strings.items():
+    for side, (lines, steps) in strings.items():
         lo, hi = faces[:2] if side in "SN" else faces[2:]
         at = sorted(line.at for line in lines)
         result[side] = SideString(
             snap_chain([lo, *at, hi]) if at else [],
-            [[lo, s] if s - lo <= hi - s else [s, hi] for s in sorted(alone[side])], stepped)
+            [[lo, s] if s - lo <= hi - s else [s, hi] for s in sorted(alone[side])], steps)
     return result
 
 
-def _run(wall: ResolvedWall) -> tuple[int, float, float, float] | None:
-    """``(axis of its station, station, length, where its middle is across)``."""
+def _run(wall: ResolvedWall) -> Run | None:
     (ax, ay), (bx, by) = wall.axis
     axis = 0 if abs(by - ay) > abs(bx - ax) else 1
     face = min((p[axis] for layer in wall.layers if layer.function == "structure"
                 for p in layer.polygon), default=None)
     if face is None:
         return None
-    return axis, face, abs(bx - ax) + abs(by - ay), ((ay + by) if axis == 0 else (ax + bx)) / 2
+    return Run(axis, face, *sorted((ay, by) if axis == 0 else (ax, bx)))
 
 
 def _nearer(axis: int, middle: float, out: dict[str, float]) -> str:
@@ -101,26 +124,50 @@ def _nearer(axis: int, middle: float, out: dict[str, float]) -> str:
                key=lambda side: abs(out[side] * M_PER_IN - middle))
 
 
-def _lines(stations: list[Station]) -> tuple[list[Station], bool]:
-    """Runs of one wall as one station, the longer run's, and whether any changes size."""
-    groups: list[list[Station]] = []
-    for station in sorted(stations, key=lambda s: s.at):
-        last = groups[-1][0] if groups else None
-        if last is not None and last.length and station.length \
-                and station.at - last.at <= _ONE_LINE_M:
-            groups[-1].append(station)
-        else:
-            groups.append([station])
-    kept, stepped = [], False
-    for group in groups:
-        runs: dict[float, float] = {}
-        for station in group:
-            at = round(station.at, 3)
-            runs[at] = runs.get(at, 0.0) + station.length
-        best = max(runs, key=lambda at: (runs[at], -at))
-        kept.append(Station(best, sum(runs.values())))
-        stepped |= max(runs) - min(runs) > _EIGHTH_M
-    return kept, stepped
+def _lines(runs: list[Run]) -> tuple[list[Station], list[Step]]:
+    """One station a wall face, and the steps to the faces that take none: a run of a wall whose
+    longer run is another size."""
+    straight: list[list[Run]] = []
+    for run in sorted(runs, key=lambda r: (r.low, r.at)):
+        joined = [line for line in straight if any(_joined(run, other) for other in line)]
+        straight = [line for line in straight if line not in joined]
+        straight.append([run, *(other for line in joined for other in line)])
+    lengths: dict[float, float] = {}
+    steps: list[Step] = []
+    for line in straight:
+        total: dict[float, float] = {}
+        for run in line:
+            at = _same(total, run.at)
+            total[at] = total.get(at, 0.0) + run.length
+        best = max(total, key=lambda at: (total[at], -at))
+        at = _same(lengths, best)
+        lengths[at] = lengths.get(at, 0.0) + sum(total.values())
+        placed = [replace(r, at=at) for r in line if abs(r.at - best) <= _EIGHTH_M]
+        rest = [r for r in line if abs(r.at - best) > _EIGHTH_M]
+        while rest:   # each step from the run before it
+            here, run = next((p, r) for r in rest for p in placed if _joined(p, r))
+            rest.remove(run)
+            placed.append(run)
+            if abs(run.at - here.at) > _EIGHTH_M:
+                steps.append(_step(here, run))
+    return [Station(at, length) for at, length in sorted(lengths.items())], steps
+
+
+def _same(known: Iterable[float], at: float) -> float:
+    return next((other for other in known if abs(other - at) <= _EIGHTH_M), at)
+
+
+def _joined(a: Run, b: Run) -> bool:
+    """Whether two runs are one straight wall: end to end, their faces no more than a stud size
+    apart."""
+    gap = max(a.low, b.low) - min(a.high, b.high)
+    return min(a.length, b.length) > 0.0 and abs(a.at - b.at) <= _STEP_M and abs(gap) <= _JOIN_M
+
+
+def _step(a: Run, b: Run) -> Step:
+    near, far = sorted((a, b), key=lambda r: r.at)
+    way = 1 if far.low + far.high > near.low + near.high else -1
+    return Step(near.axis, near.at, far.at, far.low if way > 0 else far.high, way, far.length)
 
 
 def _sliver(lines: list[Station]) -> Station | None:

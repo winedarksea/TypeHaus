@@ -2,7 +2,7 @@
 
 Every string stands past what is drawn on its side (a porch, a pad, the marks), 3/8" of paper
 apart. An inside wall is one station (``wall_stations``), its studs' south or west face: its
-thickness is its wall type's to say, not a sliver in every string.
+thickness is its wall type's to say, not a sliver in every string (``wall_steps`` has the rest).
 """
 
 from __future__ import annotations
@@ -14,9 +14,10 @@ from shapely.geometry import box
 
 from typehaus.emit.draw._shared import is_masonry_host, wall_face_bounds
 from typehaus.emit.draw.dimension_rows import snap_chain
-from typehaus.emit.draw.floor_sheet.canvas import TAG, Canvas
+from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.wall_stations import (
     THIN_M,
+    Step,
     free_ends,
     side_strings,
 )
@@ -51,7 +52,7 @@ class Frame:
     rows: dict[str, int] = field(default_factory=dict)
     first: dict[str, float] = field(default_factory=dict)  #: a side's string nearest the plan
     located: set[str] = field(default_factory=set)    #: openings a string gives, by tag
-    stepped: bool = False       #: a string runs to the longer run of a wall that changes size
+    steps: list[Step] = field(default_factory=list)   #: where a wall changes size
     past: dict[str, float] = field(default_factory=dict)   #: a side's match line, inches
     inside: list = field(default_factory=list)             #: the walls inside those faces
 
@@ -94,7 +95,7 @@ def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
                            {side: frame.out[side] for side in sides})
     for side in sides:
         lo, hi = frame.ends(side)
-        frame.stepped |= strings[side].stepped
+        frame.steps += strings[side].steps
         rows: list[tuple[list[float], DimensionKind]] = [
             (_openings(model, house, frame, side), "opening"),
             (strings[side].chain, "setout"),
@@ -103,7 +104,8 @@ def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
             ([lo, hi] if side in "SW" else [], "overall")]   # the far sides would say it again
         rows = [row for row in rows if len(row[0]) > 1]
         for i, (stations, kind) in enumerate(rows):
-            thin = any(b - a < THIN_M for a, b in zip(stations, stations[1:], strict=False))
+            inner = stations[1:-1]     # a short span at an end letters past the end
+            thin = any(b - a < THIN_M for a, b in zip(inner, inner[1:], strict=False))
             # Lettering reads from the bottom or the right, so an under-line figure faces the
             # building on the north and west and the next string on the south and east.
             more = SIDES[side][1] * (_THIN_ROW_IN - ROW_IN) * c.per * thin
@@ -243,8 +245,24 @@ def _row(c: Canvas, frame: Frame, side: str, stations: list[float],
         thin = (b - a) * M_PER_IN < THIN_M
         text = feet_inches_8th(b - a)
         text = text.removeprefix("0'-") if thin else text
+        past = -1 if a == marks[0] else 1 if b == marks[-1] else 0
+        if thin and past and len(marks) > 2 and _letter_past(
+                c, at, along, b if past > 0 else a, past, text, avoid):
+            continue
         _letter(c, at, along, (a + b) / 2, b - a, text, thin, taken, kind, avoid)
     frame.out[side] = level + sign * ROW_IN * c.per
+    return True
+
+
+def _letter_past(c: Canvas, at, along: int, end: float, way: int, text: str,
+                 avoid: Sequence[float]) -> bool:
+    """A short end span's figure in line with the string, past its end, where that is clear."""
+    w, _h = c.size(text, TAG)
+    middle, turn = end + way * (w / 2.0 + 0.1 * c.per), 0.0 if along == 0 else 90.0
+    if any(abs(s - middle) < w / 2.0 + _AIR_IN * c.per for s in avoid) or c.cost(
+            c.extent(at(middle), text, TAG, "center", turn)) >= HARD:
+        return False
+    c.text(at(middle), text, TAG, rotation=turn, layer=LAYER)
     return True
 
 

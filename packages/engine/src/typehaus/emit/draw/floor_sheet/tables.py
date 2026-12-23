@@ -129,9 +129,9 @@ def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
     notes = [
         "Dimensions round the plan run from the outside face of wall sheathing or concrete to "
         "the centers of openings, and to the south or west face of the studs or concrete of "
-        "inside walls" + (", the longer run where a wall changes thickness"
-                          if part.stepped else "")
-        + ". Openings in concrete and overhead doors are dimensioned to both edges."
+        "inside walls. Openings in concrete and overhead doors are dimensioned to both edges."
+        + (" Where a wall changes thickness, a figure across the step is from the face of one "
+           "run's studs to the other's." if part.steps else "")
         + foundation_note(house, storey, part),
         ("Dimensions at an inside opening run from the nearest face of the studs beside it to "
          "the edge of its rough opening. An inside opening with none starts at those studs. A "

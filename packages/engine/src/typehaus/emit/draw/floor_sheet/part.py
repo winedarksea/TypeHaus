@@ -46,6 +46,7 @@ from typehaus.emit.draw.floor_sheet.refs import (
     section_cuts,
 )
 from typehaus.emit.draw.floor_sheet.room_names import emit_room_names, room_rows
+from typehaus.emit.draw.floor_sheet.wall_steps import emit_steps
 from typehaus.emit.draw.floor_sheet.wall_types import SheetWalls, emit_wall_marks
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, emit_walls, wall_shape
 from typehaus.emit.draw.foundation_views import view_at
@@ -97,7 +98,7 @@ class Part:
     types: SheetWalls | None = None
     decks: bool = False
     jambs: bool = False                       #: an opening is set out where it stands
-    stepped: bool = False                     #: a string runs to one size of a wall of two
+    steps: bool = False                       #: a wall's studs step, by a figure there
     rooms: tuple = ()                         #: rows of what small rooms could not letter
     foundation: str = "foundation.plan"       #: the view that draws what it stands on
 
@@ -232,6 +233,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     # No mark stands past the match line: that ground is on the other sheet.
     emit_references(c, house, storey, frame, sides, cuts)
     jambs = emit_jambs(c, model, storey, frame.located, poche, frame.inside)
+    steps = emit_steps(c, frame.steps, poche)
     if y is not None:
         emit_match_line(c, y, frame, half == "S", (
             "MATCH LINE", f"{view.beyond}, {'NORTH' if half == 'S' else 'SOUTH'}"
@@ -240,7 +242,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     assert bounds is not None
     under = {"foundation": view_at(house, (bounds[1] + bounds[3]) / 2.0 * M_PER_IN)} if half else {}
     return Part(c, bounds, shown, alarms, _wall_kinds(model, storey), chases, types=types,
-                decks=bool(decks), jambs=jambs, stepped=frame.stepped, rooms=room_rows(cut),
+                decks=bool(decks), jambs=jambs, steps=steps, rooms=room_rows(cut),
                 pipes=pipes, slopes=bool(slopes), faces=faces, **under)
 
 
