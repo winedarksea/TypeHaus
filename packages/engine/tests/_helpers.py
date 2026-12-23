@@ -6,7 +6,10 @@ byte-for-byte in 61 test files, each spelling out its own ``parents[3]`` walk.
 
 from __future__ import annotations
 
+import contextlib
+import hashlib
 import shutil
+import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -50,6 +53,20 @@ def frames_structure(wall) -> bool:
 #: cannot be served. Absent at the source (a fresh checkout that has never built), the
 #: sandbox just starts cold as before.
 _SCAN_CACHE_RELPATH = Path("out") / ".scan-cache.json"
+
+
+@contextlib.contextmanager
+def one_worker_at_a_time(name: str):
+    """Serialise a step across xdist workers of this checkout. No lock on Windows."""
+    try:
+        import fcntl
+    except ImportError:
+        yield
+        return
+    checkout = hashlib.sha256(str(REPO_ROOT).encode()).hexdigest()[:12]
+    with (Path(tempfile.gettempdir()) / f"typehaus-{checkout}-{name}.lock").open("w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        yield
 
 
 def copy_house(src: Path, dst: Path) -> Path:

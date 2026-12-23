@@ -237,31 +237,29 @@ def test_the_closet_meets_the_owners_type_x_standard(catlin_plan, catlin_model):
     assert len(findings) == 1 and findings[0].result is Result.PASS
 
 
-def test_a_plain_gypsum_partition_fails_the_enclosure_standard(catlin_plan):
-    """Take W-B-ESS-S's Type X swap off and change nothing else — same assembly, same
-    thickness, same studs. The advisory has to notice, because it reads the RESOLVED layers'
-    declared gypsum grade, not the assembly name or a layer's thickness."""
-    for storey in catlin_plan.storeys:
-        elements = catlin_plan.storey_elements(storey.tag)
-        if any(e.tag == "W-B-ESS-S" for e in elements):
-            plan = catlin_plan.with_elements(storey.tag, [
-                e.model_copy(update={"layer_materials": ()}) if e.tag == "W-B-ESS-S" else e
-                for e in elements])
-    fails = _fails(ess_enclosure(_context(plan)))
+@pytest.fixture(scope="module")
+def unprotected(catlin_plan):
+    """Catlin resolved once with three unrelated breaks: W-B-ESS-S's Type X swap off, the
+    closet's Type X lid off, and the battery's clearance zone gone. Each lands in resolved
+    geometry, so each needs a real resolve; no rule reads more than its own."""
+    edits = {"W-B-ESS-S": {"layer_materials": ()}, "RM-B-ESS": {"ceiling_lining": ()}}
+    plan, found = _retype_battery(catlin_plan, clearances=()), set()
+    for storey in plan.storeys:
+        elements = plan.storey_elements(storey.tag)
+        if tags := edits.keys() & {e.tag for e in elements}:
+            found |= tags
+            plan = plan.with_elements(storey.tag, [
+                e.model_copy(update=edits.get(e.tag, {})) for e in elements])
+    assert found == set(edits), "fixture regression: the ESS closet lost an element"
+    return _context(plan)
+
+
+def test_a_plain_gypsum_wall_and_lid_both_fail_the_enclosure_standard(unprotected):
+    """Same assembly, same thickness, same studs: the advisory has to notice, because it
+    reads the RESOLVED layers' declared gypsum grade. The owner's box includes the lid."""
+    fails = _fails(ess_enclosure(unprotected))
     assert len(fails) == 1 and "W-B-ESS-S (0.00\" Type X)" in fails[0].message
-
-
-def test_the_lid_is_graded_too(catlin_plan):
-    """The owner's box includes the lid: RM-B-ESS without its Type X ceiling_lining falls
-    back to the deck's plain gypsum and fails."""
-    for storey in catlin_plan.storeys:
-        elements = catlin_plan.storey_elements(storey.tag)
-        if any(e.tag == "RM-B-ESS" for e in elements):
-            plan = catlin_plan.with_elements(storey.tag, [
-                e.model_copy(update={"ceiling_lining": ()}) if e.tag == "RM-B-ESS" else e
-                for e in elements])
-    fails = _fails(ess_enclosure(_context(plan)))
-    assert len(fails) == 1 and "CEIL-RM-B-ESS" in fails[0].message
+    assert "CEIL-RM-B-ESS" in fails[0].message
 
 
 def test_nothing_stands_in_the_batterys_separation_zone(catlin_plan, catlin_model):
@@ -298,9 +296,8 @@ def test_a_battery_with_no_circuit_exempts_nothing(catlin_plan, catlin_model):
     assert len(fails) == 1 and "EQ-B-ESS-INV" in fails[0].message
 
 
-def test_a_battery_with_no_required_zone_is_reported(catlin_plan, catlin_model):
-    plan = _retype_battery(catlin_plan, clearances=())
-    fails = _fails(ess_clearance(_unmoved(plan, catlin_model)))
+def test_a_battery_with_no_required_zone_is_reported(unprotected):
+    fails = _fails(ess_clearance(unprotected))
     assert len(fails) == 1 and "declares no REQUIRED clearance zone" in fails[0].message
 
 

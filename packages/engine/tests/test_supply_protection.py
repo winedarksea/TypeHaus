@@ -266,7 +266,7 @@ def test_removing_the_seal_drops_a_wall_hydrant_back_onto_the_bury_rule(stripped
     Without it the check has no way to know, and correctly falls back to asking for 72"."""
     failed = _fails(hydrant_freeze_depth(stripped))
     assert failed, "a wall hydrant with no seal must not silently keep its exemption"
-    assert all("FX-M-PORCH-HYD" in f.element_tags for f in failed)
+    assert all("FX-M-PORCH-HYD" in f.element_tags for f in failed), [f.message for f in failed]
 
 
 def test_an_uninsulated_barrel_is_an_advisory_failure(stripped):

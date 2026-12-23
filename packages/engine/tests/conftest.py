@@ -15,6 +15,7 @@ from _helpers import (
     STARTER,
     copy_house,
     court_face_brick_plan,
+    one_worker_at_a_time,
 )
 from _resolved_copy import ResolvedCopies
 from _suite_costs import CostRecorder
@@ -110,7 +111,10 @@ def catlin_plan():
     """
     from typehaus.source import load_plan
 
-    result = load_plan(CATLIN)
+    # A cold source scan is ~80 CPU-s against 1 s warm, and an engine edit can make it cold:
+    # one worker scans and writes the cache, the others wait and read it.
+    with one_worker_at_a_time("catlin-source-scan"):
+        result = load_plan(CATLIN)
     assert result.plan is not None, [f.message for f in result.findings]
     errors = [f for f in result.findings if f.severity.value == "error"]
     assert not errors, [f.message for f in errors]

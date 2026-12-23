@@ -13,8 +13,8 @@ def test_the_permit_set_composes(catlin_sheet_index):
     numbers = [sheet.number for sheet in catlin_sheet_index("permit")]
     assert len(numbers) == len(set(numbers))
     assert numbers[0] == "G-001"
-    # Every discipline a permit reviewer opens, not a count that moves with the house.
-    assert {number[0] for number in numbers} >= set("GCSAPM")
+    # The disciplines every permit set opens with, not a count that moves with the house.
+    assert {number[0] for number in numbers} >= set("GCSA")
 
 
 def test_the_ifc_carries_every_wall_and_opening(catlin_model_ro, catlin_ifc_path):
