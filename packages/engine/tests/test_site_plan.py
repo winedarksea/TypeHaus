@@ -286,3 +286,15 @@ def test_surveyed_basemap_rotates_into_the_plan_frame(tmp_path: Path, frame: str
         assert got.xy_m == pytest.approx((x, y), abs=1e-3)
     with pytest.raises(ValueError, match="needs the Site"):
         load_basemap_geojson(path, frame=frame)
+
+
+def test_a_deep_lot_turns_whole_to_print_larger(catlin_model):
+    """Every line and label turns once: one turned twice would push the sheet off its paper."""
+    from typehaus.emit.draw.paper import ARCH_D
+    from typehaus.emit.draw.sheet_frame import set_paper
+    from typehaus.emit.draw.siteplan_layout import site_sheet
+
+    with set_paper(ARCH_D):
+        scene = site_sheet(catlin_model)
+    assert abs(scene.plan_turn) == 90.0
+    assert scene.frame is not None and scene.frame.scale == 3 / 16

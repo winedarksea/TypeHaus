@@ -161,3 +161,20 @@ def test_a_certified_survey_passes_and_credits_the_surveyor(catlin_model) -> Non
     assert findings and all(f.result.value == "pass" for f in findings)
     assert "A. Surveyor, LS 12345" in findings[0].message
     assert "2026-09-01" in findings[0].message
+
+
+def test_a_garages_openings_and_the_site_plan_read_its_floor_where_it_is_poured(
+        catlin_model_ro) -> None:
+    from typehaus.emit.draw.opening_level import opening_level
+    from typehaus.emit.draw.schedules.openings import ro_sill_m
+    from typehaus.emit.draw.siteplan_facts import floor_levels
+    from typehaus.emit.draw.structural_common import elevation_feet
+
+    model = catlin_model_ro
+    slab = next(s for s in model.solids if s.tag == "SL-G-FLOOR" and s.top_plane is not None)
+    door = next(o for o in model.openings if o.tag == "D-G-OVERHEAD")
+    words, floor = opening_level(model, door)
+    assert floor == pytest.approx(slab.z1_m) and "low north edge" in words
+    assert ro_sill_m(model, door) == pytest.approx(0.0, abs=1e-6)
+    garage = next(b for b in buildings(model) if b.label == "DETACHED GARAGE")
+    assert floor_levels(model, garage) == [(words, elevation_feet(slab.z1_m))]

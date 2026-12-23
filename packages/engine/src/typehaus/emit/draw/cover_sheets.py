@@ -26,11 +26,15 @@ from typehaus.emit.draw.reading_route import Stop, reading_route
 from typehaus.emit.draw.schedules.cover import (
     HEADING_IN,
     CoverLayout,
-    Row,
     _write_cover,
     cover_box,
-    data_blocks,
     lay_out,
+)
+from typehaus.emit.draw.schedules.cover_data import (
+    Row,
+    address,
+    data_blocks,
+    survey_status,
     truss_buildings,
 )
 from typehaus.emit.draw.schedules.cover_index import IndexPage, paginate, route_height
@@ -57,6 +61,9 @@ _MAX_PAGES = 40
 class CoverPlan:
     """What G-001 and its continuations letter, decided with the sheet list in hand."""
 
+    name: str
+    address: str
+    survey: tuple[str, str]           #: how the survey stands: headline and note
     items: OpenItems
     engineering: str                  #: the title block's engineering line
     register: str                     #: number of the engineering register sheet, or ""
@@ -102,6 +109,7 @@ def plan_cover(model: ResolvedModel, profile: JurisdictionProfile, report: Check
     name = display_facing(model, facing).upper() if facing else ""
     index = view_index(model)
     plan = CoverPlan(
+        name=model.plan.project.name, address=address(model), survey=survey_status(model),
         items=open_items(checklist, surveyed=getattr(
             model.plan.project.site, "parcel_basis", None) == "survey"),
         engineering=engineering_status() or engineering_line(checklist),

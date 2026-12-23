@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import math
 
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
-from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.siteplan import _primary_footprint
+from typehaus.emit.draw.siteplan_frame import ring_in, to_in
 from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.trade_sheet import glyphs, marks
 from typehaus.emit.draw.trade_sheet.place import Labels
@@ -20,14 +20,12 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference
 
 LOT, SETBACK, BUILDING, PAVING = "C-PROP", "C-PROP-SETB", "A-SITE-ROOF", "A-SLAB"
+ROOF_EDGE = "A-ANNO-SYMB"
 STORM, BASIN, PLANT, EROSION = "C-STRM-DRAN", "C-STRM-BIOR", "L-PLNT", "C-EROS"
 SLOPE, SYMBOL = "C-TOPO-GRAD", "A-ANNO-SYMB"
 HOUSE_TINT, PAVED_TINT, _BASIN_TINT = "#dcdcdc", "#f0f0f0", "#e2ecdf"
 _SLOPE_BAND_M = 10.0 * 0.3048
-
-
-def ring_in(points) -> Polygon:
-    return Polygon([to_in(p) for p in points]).buffer(0)
+_OVER_ARROW = 60.0     #: what a label pays for an inch of an arrow it covers
 
 
 def draw_shape(c: Canvas, polygon, layer: str, weight: float, tint: str | None = None,
@@ -57,7 +55,10 @@ def spots(c: Canvas, labels: Labels, site: Site) -> None:
                     style=NOTE)
 
 
-def _arrow(c: Canvas, at, toward, length_in: float = 0.32) -> None:
+_ARROW_IN = 0.32
+
+
+def _arrow(c: Canvas, at, toward, length_in: float = _ARROW_IN) -> None:
     run = math.dist(at, toward)
     if run < 1e-6:
         return
@@ -68,13 +69,15 @@ def _arrow(c: Canvas, at, toward, length_in: float = 0.32) -> None:
     c.fill(Polygon([tip, (tip[0] - ux * h - uy * h * 0.45, tip[1] - uy * h + ux * h * 0.45),
                     (tip[0] - ux * h + uy * h * 0.45, tip[1] - uy * h - ux * h * 0.45)]),
            glyphs.INK)
+    c.keep_clear(LineString([at, tip]).buffer(h * 0.6), _OVER_ARROW)
 
 
-def slopes(c: Canvas, labels: Labels, model: ResolvedModel, site: Site) -> bool:
-    """Fall away from the foundation in the first ten feet, soil and paving, as arrows."""
+def slopes(c: Canvas, model: ResolvedModel, site: Site) -> list:
+    """Fall away from the foundation in the first ten feet, soil and paving, as arrows; the
+    figure each takes, for :func:`slope_figures` once every arrow is down."""
     footprint = _primary_footprint(model)
     if footprint is None:
-        return False
+        return []
     edge, found = footprint.exterior, []
     if site.grade is not None:
         for spot in site.spot_elevations:
@@ -95,13 +98,20 @@ def slopes(c: Canvas, labels: Labels, model: ResolvedModel, site: Site) -> bool:
             max(far) - min(far))
         mid = Polygon(ring).representative_point()
         found.append(((mid.x, mid.y), ring[far.index(max(far))], fall))
+    out = []
     for tail, tip, fall in found:
         at, toward = to_in(tail), to_in(tip)
         _arrow(c, at, toward)
         run = math.dist(at, toward) or 1.0
-        mid = tuple(a + (b - a) / run * 0.16 * c.per for a, b in zip(at, toward, strict=True))
-        labels.near([mid], f"{fall * 100:.0f}%", clear_in=0.09, style=NOTE)
-    return bool(found)
+        out.append(([tuple(a + (b - a) / run * _ARROW_IN * t * c.per
+                           for a, b in zip(at, toward, strict=True)) for t in (0.5, 1.0, 0.0)],
+                    f"{fall * 100:.0f}%"))
+    return out
+
+
+def slope_figures(labels: Labels, falls: list) -> None:
+    for spots_along, figure in falls:
+        labels.near(spots_along, figure, clear_in=0.06, style=NOTE)
 
 
 def water(c: Canvas, model: ResolvedModel, covered) -> list:
@@ -207,12 +217,13 @@ def plant_names(labels: Labels, model: ResolvedModel) -> None:
 
 
 def key(site: Site, basins: bool, erosion: bool, utilities: bool, slopes: bool,
-         water: bool) -> list:
+        water: bool) -> list:
     rows = [(swatch(LOT, CUT, "PHANTOM", half_in=0.28), "Lot line")]
     if site.setbacks:
         rows.append((swatch(SETBACK, PROFILE, "DASHED"), "Required setback"))
     rows += [(_tinted(HOUSE_TINT), "Building, or wall standing alone"),
-             (_tinted(PAVED_TINT), "Paving, pad or deck")]
+             (_tinted(PAVED_TINT), "Paving, pad, step or deck"),
+             (swatch(ROOF_EDGE, REFERENCE, "HIDDEN"), "Edge of a roof above")]
     if basins:
         rows.append((_tinted(_BASIN_TINT), "Rain garden"))
     if utilities:

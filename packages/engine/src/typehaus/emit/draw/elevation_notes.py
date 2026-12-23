@@ -11,12 +11,12 @@ from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.elevation_project import ElevationView, VisiblePiece
-from typehaus.emit.draw.key_marks import pitch_marks
+from typehaus.emit.draw.key_marks import pitch_marks, slope_words
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import SceneBuilder, Text
 from typehaus.emit.draw.section_place import ClearPaper
 from typehaus.emit.draw.typography import TAG_PT
-from typehaus.emit.draw.view_titles import building_words
+from typehaus.emit.draw.view_titles import building_words, roof_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 
@@ -76,12 +76,14 @@ def _top_at(shape: BaseGeometry, u: float) -> float | None:
 def emit_slopes(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, axis: str,
                 roofs: dict[str, BaseGeometry], busy: BaseGeometry) -> None:
     """The slope triangle on a gable, and the slope in words on a roof seen face-on."""
-    pitch_marks(b, paper, model, axis, roofs)
+    for roof in pitch_marks(b, paper, model, axis, roofs):
+        _slope_beside(b, paper, f"{roof_name(model, roof.tag)} {slope_words(model, roof)}".upper(),
+                      roofs[roof.uid], busy)
     for roof in model.roofs:
         pitch = getattr(model.plan.by_tag(roof.tag), "pitch", None)
         if roof.uid not in roofs or pitch is None or roof.ridge_direction != axis:
             continue
-        text = f"SLOPE {pitch.rise:g}:{pitch.run:g}"
+        text = slope_words(model, roof)
         u0, z0, u1, z1 = roofs[roof.uid].bounds
         for up in (0.5, 0.3, 0.7):
             for share in (0.5, 0.35, 0.65, 0.2, 0.8):
@@ -95,6 +97,25 @@ def emit_slopes(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, axis: 
             else:
                 continue
             break
+        else:
+            report(_LOG, "lost", text, "no clear paper", "no clear paper for %r", text)
+
+
+def _slope_beside(b: SceneBuilder, paper: ClearPaper, text: str, roof: BaseGeometry,
+                  busy: BaseGeometry) -> None:
+    """The slope in words beside a small gable, where the triangle does not fit over it."""
+    u0, z0, u1, z1 = roof.bounds
+    out = paper.text_size(text, TAG_PT)[0] / 2.0 + paper.inches(0.12)
+    for up in (0.5, 0.8, 0.2, 1.0, 0.0):
+        for u in (u1 + out, u0 - out):
+            at = (u, z0 + up * (z1 - z0))
+            spot = paper.text_box(at, text, TAG_PT)
+            if paper.free(spot, over_drawing=True) and not spot.intersects(busy):
+                b.add(Text(anchor=at, content=text, height=TAG_PT * paper.per_pt,
+                           height_pt=TAG_PT, align="center", layer="A-ANNO-TEXT"))
+                paper.take(spot)
+                return
+    report(_LOG, "lost", text, "no clear paper", "no clear paper for %r", text)
 
 
 def emit_footing_labels(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel,

@@ -33,6 +33,7 @@ _MIN_SURFACE_M2 = 0.75
 _MIN_TRIM_M2 = 0.25
 _MIN_FITTING_M2 = 0.05
 _APART = 0.3             #: of the facade's width between two showings of one note
+_CLEAR_IN = 0.03          #: paper between a leader's dot and the nearest line
 _LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"  #: then AA, AB
 _KINDS = ("wall", "roof", "roof_edge", "downspout", "gutter")
 _BURIED = ("drainage", "membrane")
@@ -203,7 +204,8 @@ def emit_keys(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel,
         if at is not None:
             draw_key(b, paper, text, at)
             continue
-        target = _middle_of(showing.region)
+        clear = overlay.difference(showing.region, busy.buffer(paper.inches(_CLEAR_IN)))
+        target = _middle_of(showing.region if clear.is_empty else clear)
         side = -1.0 if target[0] < middle else 1.0
         if not lead_key(b, paper, text, target, (side, 0.0)):
             missed.append(text)

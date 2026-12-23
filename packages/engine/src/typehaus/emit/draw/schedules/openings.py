@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 
+from typehaus.emit.draw.opening_level import opening_level
 from typehaus.emit.draw.schedule_block import ScheduleBlock
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.typography import feet_inches_8th
@@ -59,24 +60,19 @@ def opening_tables(model: ResolvedModel, kinds: str = "all") -> list[ScheduleBlo
 
 
 def ro_sill_m(model: ResolvedModel, opening) -> float | None:
-    """The RO bottom above its storey's datum. ``sill_m`` is off the host's base, which a
-    curb or stem wall lifts off the datum (D-B-SUNKEN on W-B-S3-FR)."""
-    wall = model.wall(opening.host_wall)
-    storey = model.plan.storey(getattr(wall, "storey", "") or "")
-    if wall is None or storey is None:
+    """The RO bottom above its floor (``opening_level``). ``sill_m`` is off the host's base,
+    which a curb or stem wall lifts off the datum (D-B-SUNKEN on W-B-S3-FR)."""
+    level = opening_level(model, opening)
+    if level is None:
         return opening.sill_m
-    return wall.base_ref_z_m + opening.sill_m - storey.elevation.meters
+    return model.wall(opening.host_wall).base_ref_z_m + opening.sill_m - level[1]
 
 
 def level_datums(model: ResolvedModel, openings) -> str:
     """``Basement -9'-1 7/16", Main floor 0'-0"``: the levels ``openings`` stand on."""
-    from typehaus.emit.draw.view_titles import storey_name
-
-    walls = (model.wall(o.host_wall) for o in openings)
-    storeys = {s for w in walls if (s := getattr(w, "storey", ""))}
-    found = sorted((s for s in model.plan.storeys if s.tag in storeys),
-                   key=lambda s: s.elevation.meters)
-    return ", ".join(f"{storey_name(s.tag)} {_fi(s.elevation.meters, 16)}" for s in found)
+    found = {level for o in openings if (level := opening_level(model, o)) is not None}
+    return ", ".join(f"{words} {_fi(z, 16)}"
+                     for words, z in sorted(found, key=lambda level: level[1]))
 
 
 def _write_opening_schedule(pdf, model: ResolvedModel, number: str, name: str,
