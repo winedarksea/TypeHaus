@@ -76,7 +76,8 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     cut_nodes = [_blank(n) if isinstance(n, Hatch) and n.boundary in along else n
                  for n in cut_nodes]
     nodes, cut = present(bare.model_copy(update={"nodes": tuple(cut_nodes)}), model,
-                         section_plane(view), crop, beyond=not cell)
+                         section_plane(view), crop, beyond=not cell,
+                         bodies=frozenset(n.uid for n in overlay if getattr(n, "uid", None)))
     nodes = _glass(nodes, has_unit=any("frame" in (getattr(n, "tag", None) or "")
                                        for n in (*parts, *overlay)))
     ground = list(ground_nodes(cut)) if cut is not None else []

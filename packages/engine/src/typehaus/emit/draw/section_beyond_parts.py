@@ -8,20 +8,26 @@ to keep the cut leading.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 
-from shapely.geometry import Polygon, box
+from shapely.geometry import MultiPoint, Polygon, box
 from shapely.geometry.base import BaseGeometry
 
+from typehaus.emit.draw.detail_components.sauna_seating import _part_vertices
 from typehaus.emit.draw.elevation_project import (
     ElevationView,
     solid_faces,
     solid_vertices,
     view_for,
 )
+from typehaus.model.placeable_symbols import place_local, symbol_geometry
 from typehaus.resolve import overlay
+from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.truss_sticks import truss_sticks
 from typehaus.resolve.geometry_ir import ElementGeometry, GPrism, GSolid
+from typehaus.resolve.geometry_members import member_uid
 from typehaus.resolve.geometry_slice import CutPlane
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import in_slab_family
@@ -61,35 +67,41 @@ def looking(plane: CutPlane) -> ElevationView:
     return view_for("south" if plane.axis == "x" else "east")
 
 
-def seen_parts(model: ResolvedModel, plane: CutPlane, reach_m: float) -> list[Seen]:
-    """Every object whose near edge is within ``reach_m`` past the plane, unsorted."""
+def seen_parts(model: ResolvedModel, plane: CutPlane, reach_m: float,
+               bodies: frozenset[str] = frozenset()) -> list[Seen]:
+    """Every object whose near edge is within ``reach_m`` past the plane, unsorted. ``bodies``
+    are the furnishings the drawing cuts, by uid: the rest of each is drawn too."""
     looker = _Looker(plane, reach_m)
     geometry = model.geometry
-    stairs = {f"{stair.uid}::framing" for stair in model.stairs}
-    roofs = {f"{roof.uid}::framing" for roof in model.roofs}
-    studs = {f"{wall.uid}::framing" for wall in model.walls}
-    braces = {f"{brace.uid}::framing" for brace in model.braces}
+    sticks = {f"{host.uid}::framing" for group in (model.stairs, model.braces) for host in group}
+    roofs = {f"{roof.uid}::framing": roof for roof in model.roofs}
+    of_wall = {f"{wall.uid}{end}": wall.uid for wall in model.walls
+               for end in ("", "::framing", "::skin")}
+    walls: dict[tuple, Seen] = {}
     out: dict[tuple, Seen] = {}
     for element in geometry.elements:
         kind = element.kind
-        if kind in ("wall", "wall_skin"):
-            looker.add(out, element, "wall", surface=True)
+        if element.uid in of_wall:
+            looker.add(walls, element, "wall", of_wall[element.uid])
         elif kind == "opening":
             looker.add_unit(out, element)
         elif kind == "roof":
             looker.add(out, element, "roof")
-        elif kind in _WHOLE:
-            looker.add(out, element, kind)
-        elif kind in _LOOSE:
+        elif kind in _WHOLE or kind in _LOOSE:
             looker.add(out, element, kind)
         elif in_slab_family(kind):
             looker.add(out, element, "slab")
-        elif element.uid in stairs or element.uid in roofs or element.uid in braces:
+        elif element.uid in sticks:
             looker.add_members(out, element)
-        elif element.uid in studs:
-            looker.add(out, element, "wall", surface=True)
+        elif element.uid in roofs:
+            looker.add_roof_framing(out, element, roofs[element.uid])
     for floor in model.floors:
         looker.add_floor(out, geometry, floor)
+    for wall in walls.values():   # its studs and layers are one face, and so are walls in line
+        _absorb(out, ("wall", round(wall.depth / _PLANE_M)), "wall", wall.depth, wall.shapes)
+    for obj in model.canvas_objects:
+        if obj.uid in bodies:
+            looker.add_body(out, model, obj)
     return list(out.values())
 
 
@@ -136,21 +148,64 @@ class _Looker:
             if shape is not None and not shape.is_empty:
                 yield max(low, self.near) - self.near, shape
 
-    def add(self, out: dict, element: ElementGeometry, family: str,
-            surface: bool = False) -> None:
+    def add(self, out: dict, element: ElementGeometry, family: str, owner: str = "") -> None:
         found = list(self._look(s for part in element.parts for s in part.solids))
         if not found:
             return
         depth = min(d for d, _shape in found)
-        key = (family, round(depth / _PLANE_M)) if surface else (family, element.uid)
-        _absorb(out, key, family, depth, [shape for _d, shape in found])
+        _absorb(out, (family, owner or element.uid), family, depth, [shape for _d, shape in found])
 
     def add_members(self, out: dict, element: ElementGeometry) -> None:
-        """Treads and truss sticks, each on its own: a truss hides nothing behind its webs."""
+        """Treads, stringers and braces, each on its own."""
         for index, part in enumerate(element.parts):
             for depth, shape in self._look(part.solids):
                 role = part.catalog.role if part.catalog is not None else ""
                 _absorb(out, (element.uid, index), role or "member", depth, [shape])
+
+    def add_roof_framing(self, out: dict, element: ElementGeometry, roof) -> None:
+        """Trusses and rafters that run across the view, a truss as its sticks. One running
+        away from the viewer is a strip on end, which says nothing: it is left out."""
+        members = {member_uid(m): m for m in roof.members}
+        for index, part in enumerate(element.parts):
+            member = members.get(part.member_uid)
+            if member is None or self._runs_away(member.p0, member.p1):
+                continue
+            truss = getattr(member, "truss", None)
+            shapes = list(self._look(part.solids))
+            if truss is not None and shapes:
+                shapes = [(shapes[0][0], shape) for shape in self._truss(member)]
+            for depth, shape in shapes:
+                _absorb(out, (element.uid, index), "truss" if truss else "rafter", depth, [shape])
+
+    def _runs_away(self, p0, p1) -> bool:
+        view = self.view
+        across = abs(view.u_of(p1[0], p1[1]) - view.u_of(p0[0], p0[1]))
+        return abs(view.depth_of(p1[0], p1[1]) - view.depth_of(p0[0], p0[1])) > across
+
+    def _truss(self, member) -> Iterator[BaseGeometry]:
+        u0, u1 = self.view.u_of(*member.p0[:2]), self.view.u_of(*member.p1[:2])
+        run = math.dist(member.p0[:2], member.p1[:2]) or 1.0
+        for stick in truss_sticks(member, cross_section(member.profile)):
+            yield Polygon([(u0 + (u1 - u0) * s / run, z) for s, z in stick]).buffer(0)
+
+    def add_body(self, out: dict, model: ResolvedModel, obj) -> None:
+        """The parts of one furnishing past the plane."""
+        row = next((t for t in model.plan.library.furniture_types if t.tag == obj.type_ref), None)
+        if row is None:
+            return
+        width, depth = (length.meters for length in row.footprint)
+        parts = symbol_geometry(row.plan_symbol, width, depth, obj.body_z1_m - obj.body_z0_m)[1]
+        view = self.view
+        for index, part in enumerate(parts):
+            corners = _part_vertices(part)
+            at = place_local([(x, y) for x, y, _z in corners], obj.position, obj.rotation_degrees)
+            points = [(view.u_of(*xy), corner[2] + obj.body_z0_m, view.depth_of(*xy))
+                      for xy, corner in zip(at, corners, strict=True)]
+            past = [p for p in points if p[2] > self.near + _PAST_M]
+            shape = MultiPoint([p[:2] for p in past]).convex_hull
+            if isinstance(shape, Polygon) and shape.area > _THIN_M:
+                near = max(min(p[2] for p in points), self.near) - self.near
+                _absorb(out, (obj.uid, index), "body", near, [shape])
 
     def add_unit(self, out: dict, element: ElementGeometry) -> None:
         """A window or door: its outline, then its glass or leaf a hair nearer."""

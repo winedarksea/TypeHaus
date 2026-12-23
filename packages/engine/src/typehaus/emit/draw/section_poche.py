@@ -74,9 +74,11 @@ class Cut:
 
 
 def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
-            beyond: bool = True) -> tuple[list[IRNode], Cut | None]:
+            beyond: bool = True, bodies: frozenset[str] = frozenset(),
+            ) -> tuple[list[IRNode], Cut | None]:
     """``scene``'s nodes with a building section's pens, and what they cut. ``beyond`` draws
-    what stands behind a view tall enough to stand in (``section_beyond``)."""
+    what stands behind a view tall enough to stand in (``section_beyond``), with the rest of
+    the ``bodies`` (furnishing uids) the caller draws cut."""
     solids = {s.uid: s for s in model.solids}
     roofs = {r.uid for r in model.roofs}
     walls = {w.uid for w in model.walls}
@@ -139,7 +141,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
              *_outlines(concrete, "A-WALL", CUT_HEAVY)]
     behind: list[IRNode] = []
     if beyond:
-        seen = seen_beyond(model, plane, cut, crop or _drawn_window(cut))
+        seen = seen_beyond(model, plane, cut, crop or _drawn_window(cut), bodies)
         behind, cut.beyond = seen.nodes, seen.lines
     return [*_fill(earth, _EARTH), *under, *behind, *kept, *lines], cut
 

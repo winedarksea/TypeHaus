@@ -33,8 +33,10 @@ _STANDING_M = 7.0 * 12.0 * M_PER_IN
 #: How far past the plane is looked: as far as the view is wide, between these.
 _NEAR_M, _FAR_M = 8.0 * 12.0 * M_PER_IN, 24.0 * 12.0 * M_PER_IN
 _CLOSE_M = 6.0 * 12.0 * M_PER_IN   #: nearer than this takes the heavier of the two pens
-_GAP_M = 4.0 * M_PER_IN            #: hollows this wide inside a cut wall or roof are not looked through
+_GAP_M = 4.0 * M_PER_IN            #: a hollow this wide in a cut wall or roof is not looked through
 _SLIVER_M = 0.4 * M_PER_IN
+_FACE_SLIVER_M = 2.0 * M_PER_IN    #: a strip of wall, roof or floor thinner than this is noise
+_FACES = frozenset({"wall", "roof", "floor", "slab"})
 _EDGE_M = 1e-3
 _TICK_M = 1.5 * M_PER_IN
 _TOL_M = 1e-4
@@ -56,19 +58,22 @@ def reach_of(window) -> float | None:
     return min(_FAR_M, max(_NEAR_M, abs(u1 - u0)))
 
 
-def seen_beyond(model: ResolvedModel, plane: CutPlane, cut, window) -> Beyond:
+def seen_beyond(model: ResolvedModel, plane: CutPlane, cut, window,
+                bodies: frozenset[str] = frozenset()) -> Beyond:
     """The outlines past ``plane`` inside ``window`` (metres) that ``cut`` does not hide."""
     reach = reach_of(window)
     if reach is None or model.geometry is None:
         return Beyond()
-    return memo(model, ("beyond", plane, window),
-                lambda: _seen_beyond(model, plane, cut, window, reach))
+    return memo(model, ("beyond", plane, window, bodies),
+                lambda: _seen_beyond(model, plane, cut, window, reach, bodies))
 
 
-def _seen_beyond(model: ResolvedModel, plane: CutPlane, cut, window, reach: float) -> Beyond:
+def _seen_beyond(model: ResolvedModel, plane: CutPlane, cut, window, reach: float,
+                 bodies: frozenset[str]) -> Beyond:
     (u0, z0), (u1, z1) = window
-    pane = box(min(u0, u1), min(z0, z1), max(u0, u1), max(z0, z1))
-    parts = seen_parts(model, plane, reach)
+    under = min(s.bounds[1] for s in (cut.solid, cut.earth) if not s.is_empty) * M_PER_IN
+    pane = box(min(u0, u1), max(min(z0, z1), under), max(u0, u1), max(z0, z1))
+    parts = seen_parts(model, plane, reach, bodies)
     out = Beyond()
     drawn: list[BaseGeometry] = []
     solid = _hidden(model, plane, cut)
@@ -95,7 +100,8 @@ def _visible(parts: Iterable[Seen], covered: BaseGeometry, pane: Polygon):
             continue
         shape = _areas(overlay.intersection(shape, pane))
         left = _areas(overlay.difference(shape, covered))
-        open_ = left.buffer(-_SLIVER_M / 2.0).buffer(_SLIVER_M / 2.0 + _EDGE_M)
+        thin = (_FACE_SLIVER_M if part.family in _FACES else _SLIVER_M) / 2.0
+        open_ = left.buffer(-thin, join_style="mitre").buffer(thin + _EDGE_M, join_style="mitre")
         if part.family in ("railing", "railing_infill", "spiral_stair_rail"):
             open_ = left   # a baluster is thinner than the sliver test
         if open_.is_empty:
