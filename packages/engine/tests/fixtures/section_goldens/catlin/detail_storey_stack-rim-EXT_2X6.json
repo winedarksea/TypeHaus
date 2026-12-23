@@ -1742,62 +1742,6 @@
       "node": "hatch",
       "boundary": [
         [
-          429.50000000000006,
-          108.125
-        ],
-        [
-          431.50000000000006,
-          108.125
-        ],
-        [
-          431.50000000000006,
-          120.0
-        ],
-        [
-          429.50000000000006,
-          120.0
-        ]
-      ],
-      "pattern": "foam",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-DETL-CMPT",
-      "uid": null,
-      "material": "spray-foam"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          429.50000000000006,
-          108.125
-        ],
-        [
-          431.50000000000006,
-          108.125
-        ],
-        [
-          431.50000000000006,
-          120.0
-        ],
-        [
-          429.50000000000006,
-          120.0
-        ]
-      ],
-      "layer": "A-DETL-CMPT",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": null,
-      "tag": "detail-component:rim-cavity-foam"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
           426.00000000000006,
           108.125
         ],

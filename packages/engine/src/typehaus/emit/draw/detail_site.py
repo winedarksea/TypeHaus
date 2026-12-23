@@ -13,6 +13,7 @@ from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.lineweights import FAINT, LIGHT
 from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
+from typehaus.emit.draw.schedules.component_words import material_name
 from typehaus.emit.draw.section_ceilings import dropped_ceilings
 from typehaus.emit.draw.section_keys import _layer_words, _words
 from typehaus.emit.draw.section_poche import _EARTH, _PATT, _STONE, Cut, _cropped, _polygon
@@ -84,16 +85,26 @@ def beds(model: ResolvedModel, plane: CutPlane, crop, cut: Cut | None,
                            shape=max(parts, key=lambda g: g.area))]
 
 
-def rim_seal(parts: Iterable[IRNode]) -> list[Callout]:
-    """The sealant bands at a floor band's two plate lines, named once."""
+def rim_seal(model: ResolvedModel, parts: Iterable[IRNode]) -> list[Callout]:
+    """The sealant bands at a floor band's two plate lines, named once, and the rim's foam."""
+    parts = list(parts)
     beads = [n for n in parts if isinstance(n, Polyline) and n.points
              and n.tag == "detail-component:rim-sealant-bead"]
     if not beads:
         return []
     ring = max((n.points for n in beads), key=lambda ring: ring[0][1])
+    returns = {r.uid: r for r in model.construction_returns}
+    foam = {n.uid: n.points for n in parts if isinstance(n, Polyline) and n.points
+            and n.tag == "detail-component:rim-cavity-foam" and n.uid in returns}
+    return [Callout(text="Sealant at both plate lines", label=True, at=_middle(ring)),
+            *(Callout(text=f"{inches_fraction(returns[uid].thickness_m / M_PER_IN)} "
+                           f"{material_name(model, returns[uid].material_ref)} in the rim",
+                      label=True, at=_middle(points)) for uid, points in foam.items())]
+
+
+def _middle(ring) -> tuple[float, float]:
     us, zs = [u for u, _z in ring], [z for _u, z in ring]
-    return [Callout(text="Sealant at both plate lines", label=True,
-                    at=((min(us) + max(us)) / 2.0, (min(zs) + max(zs)) / 2.0))]
+    return (min(us) + max(us)) / 2.0, (min(zs) + max(zs)) / 2.0
 
 
 def over_earth(nodes: list[IRNode], stone: list[IRNode]) -> list[IRNode]:
