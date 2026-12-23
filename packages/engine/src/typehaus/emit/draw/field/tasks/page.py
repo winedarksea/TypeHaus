@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from dataclasses import replace
 from itertools import permutations
-from typing import Protocol
+from typing import NamedTuple, Protocol
 
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.pages import FieldPage
@@ -18,13 +18,16 @@ from typehaus.emit.draw.field.tasks.details import footprint
 from typehaus.emit.draw.paper import LEDGER
 from typehaus.emit.draw.schedule_block import ScheduleBlock
 from typehaus.emit.draw.schedules.paged_tables import Area, Piece, paginate
+from typehaus.emit.draw.schedules.tables import head_height, lay, preferred_width
 from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, content_box, overlaps
+from typehaus.emit.draw.sheet_style import BODY
 from typehaus.emit.draw.view_caption import Caption
 
 GAP_IN = 0.24
 _STEP_IN = 0.25           #: more floor inside the wall, tried at a time
 _LEAST_ROOM = (3.2, 0.8)
 _ROOMS = 6                #: the biggest clear rooms worth trying
+_TIGHTEST = 0.8          #: of the paper tables ask for, the least worth trying
 _TOL = 1e-6
 
 
@@ -46,16 +49,17 @@ def compose(crops: Sequence[Sequence[Captioned]], details: Sequence[Sequence[Dra
     levels = max((len(sizes) for sizes in details), default=1)
     if any(not sizes for sizes in details):
         return None
+    tables = [Asked(blocks, _area(blocks)) for blocks in choices]
     for level in range(levels if smaller else 1):
         drawn = [sizes[min(level, len(sizes) - 1)] for sizes in details]
-        for blocks in choices:
+        for asked in tables:
             for cut in crops:
                 for down in (False, True) if len(cut) > 1 else (False,):
                     found = [page for grid in _grids(drawn)
                              for corner in (_CORNERS if drawn else _CORNERS[:1])
-                             if (page := _arranged(cut, down, grid, corner, blocks)) is not None]
+                             if (page := _arranged(cut, down, grid, corner, asked)) is not None]
                     if found:
-                        return _deepest(cut, down, blocks, found)
+                        return _deepest(cut, down, asked, found)
     return None
 
 
@@ -87,7 +91,7 @@ Arranged = tuple[FieldPage, Grid, str, int]   #: the last, how far its tables wa
 
 
 def _arranged(crops: Sequence[Captioned], down: bool, grid: Grid, corner: str,
-              blocks: Sequence[ScheduleBlock]) -> Arranged | None:
+              asked: Asked) -> Arranged | None:
     x0, y0, x1, y1 = content_box(LEDGER)
     shown = _crops(crops, down, (x0, y0, x1, y1))
     if shown is None:
@@ -104,7 +108,7 @@ def _arranged(crops: Sequence[Captioned], down: bool, grid: Grid, corner: str,
             return None
         cells = [(d, (r[0] + left, r[1] + top, r[2] + left, r[3] + top)) for d, r in cells]
         taken = [*taken, block]
-    laid = _tables(blocks, taken, (x0, y0, x1, y1))
+    laid = _tables(asked, taken, (x0, y0, x1, y1))
     if laid is None:
         return None
     pieces, wander = laid
@@ -113,7 +117,7 @@ def _arranged(crops: Sequence[Captioned], down: bool, grid: Grid, corner: str,
                      key=(crops[0][1], key) if key else None), grid, corner, wander
 
 
-def _deepest(crops: Sequence[Captioned], down: bool, blocks: Sequence[ScheduleBlock],
+def _deepest(crops: Sequence[Captioned], down: bool, asked: Asked,
              found: Sequence[Arranged]) -> FieldPage:
     """The arrangement that leaves room for the most floor, showing it."""
     least = min(wander for *_rest, wander in found)
@@ -126,7 +130,7 @@ def _deepest(crops: Sequence[Captioned], down: bool, blocks: Sequence[ScheduleBl
             break
         crops, still = deeper, []
         for grid, corner in grids:
-            page = _arranged(crops, down, grid, corner, blocks)
+            page = _arranged(crops, down, grid, corner, asked)
             if page is not None and page[3] <= least:
                 still.append((grid, corner))
                 if len(still) == 1:
@@ -164,11 +168,28 @@ def _crops(crops: Sequence[Captioned], down: bool, area: Rect,
 # --- the tables ----------------------------------------------------------------------------
 
 
-def _tables(blocks: Sequence[ScheduleBlock], taken: Sequence[Rect], area: Rect,
+class Asked(NamedTuple):
+    """Tables, and about the paper they take."""
+
+    blocks: Sequence[ScheduleBlock]
+    area: float
+
+
+def _area(blocks: Sequence[ScheduleBlock]) -> float:
+    """Each at the width it asks for: square inches."""
+    out = 0.0
+    for block in blocks:
+        wide = min(preferred_width(block), content_box(LEDGER)[2] - content_box(LEDGER)[0])
+        laid = lay(block, wide, BODY.pt)
+        out += wide * (head_height(laid) + sum(row.height for row in laid.rows))
+    return out
+
+
+def _tables(asked: Asked, taken: Sequence[Rect], area: Rect,
             ) -> tuple[tuple[Piece, ...], int] | None:
     """The tables placed, and 0 where they read down one room, 1 from one to the next, 2 from
     a room to one above it."""
-    if not blocks:
+    if not asked.blocks:
         return (), 0
     rooms = _rooms(taken, area)
     pairs = [pair for pair in permutations(rooms, 2) if not overlaps(*pair)]
@@ -178,7 +199,9 @@ def _tables(blocks: Sequence[ScheduleBlock], taken: Sequence[Rect], area: Rect,
             [pair for pair, back in zip(pairs, up, strict=True) if not back],
             [pair for pair, back in zip(pairs, up, strict=True) if back])):
         for chosen in choices:
-            pages = paginate(blocks, LEDGER, [Area(*room) for room in chosen])
+            if sum((r[2] - r[0]) * (r[3] - r[1]) for r in chosen) < _TIGHTEST * asked.area:
+                continue
+            pages = paginate(asked.blocks, LEDGER, [Area(*room) for room in chosen])
             if len(pages) == len(chosen) and _whole(pages):
                 return tuple(piece for page in pages for piece in page), wander
     return None

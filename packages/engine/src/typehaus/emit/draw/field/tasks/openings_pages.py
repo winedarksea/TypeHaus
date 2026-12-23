@@ -71,8 +71,9 @@ def opening_tasks(model: ResolvedModel, contents: Mapping[str, Content],
     planner = _Planner(model, openings, book, frozenset(
         o.tag for floor in floors for o in floor.openings
         if _away(model, floor.plan, o, openings.marks[o.tag]) > _MARK_IN))
-    return [planner.sheet(zone, of) for floor in floors
-            for zones in [planner.zones(floor)] for zone, of in _parts(zones)]
+    return [planner.sheet(zone, zone.page, of) for floor in floors
+            for zones in [planner.zones(floor)] for zone, of in _parts(zones)
+            if zone.page is not None]
 
 
 def _floors(model, contents: Mapping[str, Content], openings: Openings) -> Iterator[Floor]:
@@ -134,7 +135,7 @@ class _Planner:
 
     def _split(self, zone: Zone) -> list[Zone]:
         """``zone`` on one page, else its doors apart from its windows, else a page with the
-        details a step smaller, else in halves."""
+        details a step smaller, else in halves, each set out from a corner while one can be."""
         page = self._page(zone)
         groups: dict[tuple, list] = {}
         if page is None and INSIDE not in zone.places:
@@ -142,8 +143,19 @@ class _Planner:
                 groups.setdefault(self.openings.ends(o), []).append(o)
         if len(groups) < 2:
             page = page or self._page(zone, smaller=True)
+            if page is None and len(zone.openings) > 1 and INSIDE not in zone.places:
+                halves = [replace(zone, openings=tuple(half), whole=False)
+                          for half in self._halves(zone)]
+                pages = [self._page(half) or self._page(half, smaller=True) for half in halves]
+                if None not in pages:
+                    return [replace(half, page=one)
+                            for half, one in zip(halves, pages, strict=True)]
+            page = (page or self._page(zone, from_corner=False)
+                    or self._page(zone, smaller=True, from_corner=False))
             if page is None and len(zone.openings) == 1:
                 page = self._bare(zone)
+                if page is None:   # reported lost
+                    return []
         if page is not None:
             return [replace(zone, page=page)]
         parts = list(groups.values()) if len(groups) > 1 else self._halves(zone)
@@ -180,8 +192,9 @@ class _Planner:
         return out
 
     # --- one page -----------------------------------------------------------------------
-    def _page(self, zone: Zone, smaller: bool = False) -> FieldPage | None:
-        crops = self._crops(zone)
+    def _page(self, zone: Zone, smaller: bool = False, from_corner: bool = True,
+              ) -> FieldPage | None:
+        crops = self._crops(zone, from_corner)
         details = self._details(zone)
         drawn = [found for end in details if (found := self.book.sizes(*end))]
         return compose(crops, drawn, self._choices(zone, details), smaller=smaller)
@@ -199,14 +212,18 @@ class _Planner:
 
     def _bare(self, zone: Zone) -> FieldPage | None:
         """A page that cites the details it has no room for."""
+        page = compose([*self._crops(zone), *self._crops(zone, False)], [],
+                       self._choices(zone, []))
+        marks = join_marks(self.openings.marks[o.tag] for o in zone.openings)
+        kind, detail = ("lost", "fits no task page") if page is None else (
+            "moved", "details do not fit its task page")
         with on_sheet(zone.floor.sheet):
-            report(_LOG, "moved", join_marks(self.openings.marks[o.tag] for o in zone.openings),
-                   "details do not fit its task page", "%s: details do not fit the task page of %s",
-                   zone.floor.sheet, zone.openings)
-        return compose(self._crops(zone), [], self._choices(zone, []))
+            report(_LOG, kind, marks, detail, "%s: %s: %s", zone.floor.sheet, marks, detail)
+        return page
 
-    def _crops(self, zone: Zone) -> list[list[Captioned]]:
-        """The ways to cut the plan: each wall in one piece, then apart at its long gaps."""
+    def _crops(self, zone: Zone, from_corner: bool = True) -> list[list[Captioned]]:
+        """The ways to cut the plan: each wall in one piece, then apart at its long gaps; each
+        piece ``from_corner``, or else from the opening next to it."""
         plan, model, storeys = zone.floor.plan, self.model, zone.floor.storeys
         name = zone.floor.name
 
@@ -220,18 +237,18 @@ class _Planner:
             return [titled([("inside", cropping.room_crop(model, storeys, plan, part, _ROUND_IN))
                             for part in way]) for way in ways]
         marked = [o for o in zone.openings if o.tag not in self.unmarked]
-        out: list[list[Captioned]] = []
+        ways: list[list[tuple[str, cropping.WallCrop]]] = []
         for apart in (99.0, *_APART_IN):
-            found = []
-            for side, line in cropping.wall_lines(model, plan, marked):
-                room = (self._area[0] if side in (cropping.SOUTH, cropping.NORTH)
-                        else self._area[1] - _CAPTION_IN)
-                found += [(f"{facade(model, line[0]).lower()} wall", one)
-                          for one in cropping.wall_crops(model, storeys, plan, side, line, room,
-                                                         _INNER_IN, apart)]
-            if not out or len(found) > len(out[-1]):
-                out.append(titled(found))
-        return out
+            lines = [(line, cropping.wall_crops(
+                model, storeys, plan, side, line, self._area[0] if side in (
+                    cropping.SOUTH, cropping.NORTH) else self._area[1] - _CAPTION_IN,
+                _INNER_IN, apart, from_corner))
+                for side, line in cropping.wall_lines(model, plan, marked)]
+            found = [(f"{facade(model, line[0]).lower()} wall", one)
+                     for line, crops in lines for one in crops or ()]
+            if found not in ways and all(crops is not None for _line, crops in lines):
+                ways.append(found)
+        return [titled(found) for found in ways]
 
     def _choices(self, zone: Zone, details: Sequence[tuple[str, str]],
                  ) -> list[list[ScheduleBlock]]:
@@ -255,7 +272,7 @@ class _Planner:
                 for kept in ((notes, few) if len(notes) > _FEW_NOTES + 1 else (notes,))]
 
     # --- its sheet ----------------------------------------------------------------------
-    def sheet(self, zone: Zone, part: str) -> FieldSheet:
+    def sheet(self, zone: Zone, page: FieldPage, part: str) -> FieldSheet:
         marks = join_marks(self.openings.marks[o.tag] for o in zone.openings)
         inside = INSIDE in zone.places
         where = "inside" if inside else _faces(zone.places)
@@ -268,8 +285,7 @@ class _Planner:
                        for o in zone.openings if o.is_door)
         return FieldSheet(
             "", f"{zone.floor.name} {_kinds(zone)}, {where}{part}",
-            (zone.page,) if zone.page else (),
-            parents=tuple(parents), covers=marks, phase=_PHASE[not inside],
+            (page,), parents=tuple(parents), covers=marks, phase=_PHASE[not inside],
             trades=frozenset({_TRADES[not inside], *(["openings"] if exterior else [])}))
 
 

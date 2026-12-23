@@ -7,6 +7,7 @@ from collections import Counter
 
 from _box_house import box_house
 
+from typehaus.emit.draw.field.tasks.marked import named
 from typehaus.emit.draw.field.write import index_of, plan_task_pages
 from typehaus.emit.draw.paper import ARCH_D
 from typehaus.emit.draw.schedule_block import ScheduleTable
@@ -41,3 +42,11 @@ def test_every_opening_is_on_one_page_with_its_schedule_row(tmp_path):
         common = set(schedule.columns).intersection(*(t.columns for t in tables)) - {"QTY"}
         assert {"MARK", "ROUGH OPENING", "RO SILL"} <= common
         assert sum((_rows(t, common) for t in tables), Counter()) == _rows(schedule, common)
+
+
+def test_a_one_letter_mark_is_no_article_and_a_number_no_size():
+    known = {"A", "C", "1", "2", "3", "F1", "F2", "F3"}
+    assert named("A 48-inch minimum panel, 3 ft from the end", known) == set()
+    assert named("Lines 2, 3 and C also carry the canopy roof", known) == {"2", "3", "C"}
+    assert named("1, 2", known) == {"1", "2"}
+    assert named("Bear footings F1 to F3 on 2 ft of stone", known) == {"F1", "F2", "F3"}

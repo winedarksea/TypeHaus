@@ -3,23 +3,30 @@ the bubble, and the schedule rows of the marks lettered there."""
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import product
 
 from typehaus.emit.draw.field.content import Content
+from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.pages import FieldPage, FieldSheet
 from typehaus.emit.draw.field.tasks.crop import TaskCaption
 from typehaus.emit.draw.field.tasks.details import DetailBook
 from typehaus.emit.draw.field.tasks.marked import FixedCrop, MarkedPlan, in_order, without_key
 from typehaus.emit.draw.field.tasks.page import compose
+from typehaus.emit.draw.print_report import on_sheet, report
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.sheet_geometry import Rect
 from typehaus.emit.draw.sheet_spec import SheetSpec
 
+_LOG = logging.getLogger(__name__)
+
 #: The floor shown round a bubble, inches: the most first, and the least worth showing.
 _ROUND = ((9.0, 7.6), (8.0, 7.6), (8.0, 6.4), (7.0, 6.4), (7.0, 5.2), (6.0, 5.2))
 _LEAST = ((5.2, 4.4), (4.6, 3.6), (4.0, 3.2))
+#: Beside a tall detail and over its notes, when the rows are on a page of their own.
+_WIDE = ((8.0, 4.4), (8.0, 3.8), (8.0, 3.2), (6.4, 3.2))
 _RING_IN = 0.35        #: a bubble's ring outside its lettering
 
 
@@ -73,41 +80,61 @@ class _Joints:
     def sheets(self) -> Iterator[FieldSheet]:
         for ref in dict.fromkeys(ref for _box, ref in self.plan.bubbles):
             sizes = self.book.sizes(ref)
-            if sizes and (found := self._page(ref, sizes)) is not None:
-                page, marks = found
-                caption = sizes[0].caption
-                yield FieldSheet(
-                    "", f"{self._name}: {caption.title[:1].lower()}{caption.title[1:]}",
-                    (page,), parents=(self.spec.number, *self.also, ref.partition("/")[2]),
-                    covers=", ".join(in_order(marks)), phase=self.kind.phase,
-                    trades=self.kind.trades)
+            if not sizes:   # a cut the house has authored: its sheet alone frames it
+                continue
+            found = self._page(ref, sizes) or self._page(ref, sizes, apart=True)
+            if found is None:
+                with on_sheet(self.spec.number):
+                    report(_LOG, "lost", f"detail {ref}", "fits no task page",
+                           "%s: detail %s fits no task page", self.spec.number, ref)
+                continue
+            pages, marks = found
+            caption = sizes[0].caption
+            yield FieldSheet(
+                "", f"{self._name}: {caption.title[:1].lower()}{caption.title[1:]}",
+                pages, parents=(self.spec.number, *self.also, ref.partition("/")[2]),
+                covers=", ".join(m for m in in_order(marks) if " " not in m),
+                phase=self.kind.phase, trades=self.kind.trades)
 
     @property
     def _name(self) -> str:
         return self.spec.title.removesuffix(" plan")
 
-    def _page(self, ref: str, sizes: Sequence) -> tuple[FieldPage, set[str]] | None:
+    def _page(self, ref: str, sizes: Sequence, apart: bool = False,
+              ) -> tuple[tuple[FieldPage, ...], set[str]] | None:
         """The detail as large as leaves room to show the plan with a mark on it, then less of
-        the plan; without a mark only where no part has one."""
+        the plan; without a mark only where no part has one. ``apart``, its rows are on a
+        second page."""
         bare = None
-        for rounds in (_ROUND, _LEAST):
+        for rounds in ((*_ROUND, *_WIDE), _LEAST) if apart else (_ROUND, _LEAST):
             for drawn in sizes:
+                if self._shown(ref, drawn, rounds[-1], apart) is None:
+                    continue   # with the least of the plan it does not fit
                 for size in rounds:
-                    rect = max((rect for box, other in self.plan.bubbles if other == ref
-                                for rect in self._round(box, size)),
-                               key=lambda r: len(self.plan.marks(r)))
-                    marks = self.plan.marks(rect)
-                    caption = TaskCaption("A", f"{self.spec.title}, part",
-                                          self.plan.drawing.frame.scale_label,
-                                          self.plan.drawing.frame.scale, source=self.spec.number)
-                    if bare and not marks:
-                        continue
-                    page = compose([[(FixedCrop(rect), self.plan.drawing, caption)]], [(drawn,)],
-                                   self._choices(ref, marks))
-                    if page is not None and marks:
-                        return page, marks
-                    bare = bare or (None if page is None else (page, marks))
+                    found = self._shown(ref, drawn, size, apart, marked=bare is not None)
+                    if found is not None and found[1]:
+                        return found
+                    bare = bare or found
         return bare
+
+    def _shown(self, ref: str, drawn: Drawing, size: tuple[float, float], apart: bool,
+               marked: bool = False) -> tuple[tuple[FieldPage, ...], set[str]] | None:
+        """The pages with ``size`` of the plan; ``None`` where they do not hold it, or for no
+        mark on it when it is to be ``marked``."""
+        rect = max((rect for box, other in self.plan.bubbles if other == ref
+                    for rect in self._round(box, size)), key=lambda r: len(self.plan.marks(r)))
+        marks = self.plan.marks(rect)
+        if marked and not marks:
+            return None
+        frame = self.plan.drawing.frame
+        caption = TaskCaption("A", f"{self.spec.title}, part", frame.scale_label, frame.scale,
+                              source=self.spec.number)
+        first, second = self._apart(ref, marks) if apart else (self._choices(ref, marks), None)
+        page = compose([[(FixedCrop(rect), self.plan.drawing, caption)]], [(drawn,)], first)
+        if page is None or second is None:
+            return None if page is None else ((page,), marks)
+        rows = compose([[]], [], second)
+        return None if rows is None else ((page, rows), marks)
 
     def _round(self, box: Rect, size: tuple[float, float]) -> Iterator[Rect]:
         """``size`` of the plan with the bubble at ``box`` in it, the nearest to its middle
@@ -125,6 +152,18 @@ class _Joints:
                 key=lambda at: abs(at - middle))])
         for (a, c), (b, d) in product(*spans):
             yield a, b, c, d
+
+    def _apart(self, ref: str, marks: set[str],
+               ) -> tuple[list[list[ScheduleBlock]], list[list[ScheduleBlock]]]:
+        """What stands by the drawings, and what on the page after them."""
+        def rows(block: ScheduleBlock) -> bool:
+            return isinstance(block, ScheduleTable) or block.title == "NOTES"
+
+        first = NoteBlock("NOTES", ("The rows and notes for the marks on this part are on "
+                                    "page 2.",), numbered=False)
+        choices = self._choices(ref, marks)
+        return ([[*(b for b in blocks if not rows(b)), first] for blocks in choices],
+                [[b for b in choices[0] if rows(b)]])
 
     def _choices(self, ref: str, marks: set[str]) -> list[list[ScheduleBlock]]:
         ends = [(ref, "")]

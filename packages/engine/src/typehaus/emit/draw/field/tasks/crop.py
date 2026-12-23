@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from typehaus.emit.draw.field.drawing import Drawing
+from typehaus.emit.draw.field.figures import ticks as ticks_of
 from typehaus.emit.draw.field.tiles import inside
 from typehaus.emit.draw.lineweights import LIGHT
 from typehaus.emit.draw.scene import Polyline, Text
@@ -19,15 +20,15 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve import compass
 from typehaus.resolve.geometry import opening_center
 
-DIMS_LAYER = "A-ANNO-DIMS"
 _FRAME_IN = 0.01
+AIR_IN = 0.05         #: lettering stands about this far inside a window's edge
 PAST_IN = 0.55        #: shown past a string, a corner or the last opening
 _SMALL_IN = 0.75      #: a closed figure this small is a mark, whole or not at all
 _LINE_IN = 0.24       #: two lines of one tag stand this near
-_TICK_IN = 0.3        #: the longest tick of a string of dimensions
 _JOIN_IN = 0.25       #: between a wall and strings drawn far outside it
 _DEEP_IN = 2.8        #: the most floor worth showing inside a wall
 _FAR_IN = 1.4         #: strings further out than this are brought in
+_FIGURE_IN = 0.30     #: a string's figures stand within this of its line
 _ONE_LINE_IN = 0.40   #: walls this near one line are one wall
 WEST, SOUTH, EAST, NORTH = range(4)
 
@@ -55,15 +56,20 @@ class TaskCaption(Caption):
 
 def window(drawing: Drawing, rect: Rect) -> Window:
     """``rect`` (paper inches of the drawing's plane) of ``drawing``, in a thin frame."""
-    part = drawing.part(rect, (_everywhere(drawing, rect),))
+    part = drawing.part(rect, (_everywhere(drawing, rect),), AIR_IN)
     per = drawing.per
     words = [node for node in drawing.scene.nodes if isinstance(node, Text)]
     cut = {id(node): found for node in part.nodes
            if (found := _cut_mark(node, rect, per, words)) is not None}
-    nodes = [node for node in part.nodes if id(node) not in cut
+    drawn = {id(node) for node in drawing.scene.nodes}   # not a leader that lost its words
+    nodes = [node for node in part.nodes if id(node) in drawn and id(node) not in cut
              and not (isinstance(node, Text) and any(
                  _holds(b, node, per) for b in cut.values()))]
     nodes = _whole_tags(nodes, drawing)
+    # A figure whose string runs off the edge is read against the wrong tick.
+    opened = {id(drawing.scene.nodes[i]) for i, ends in drawing.measured.items()
+              if not all(inside((*end, *end), rect) for end in ends)}
+    nodes = [node for node in nodes if id(node) not in opened]
     x0, y0, x1, y1 = (v / per for v in rect)
     d = _FRAME_IN / per
     nodes.append(Polyline(points=((x0 + d, y0 + d), (x1 - d, y0 + d), (x1 - d, y1 - d),
@@ -71,6 +77,11 @@ def window(drawing: Drawing, rect: Rect) -> Window:
                           lineweight=LIGHT))
     return Window(drawing.id, part.model_copy(update={"nodes": tuple(nodes)}), drawing.frame,
                   None, drawing.north, (x0, y0, x1, y1))
+
+
+def shows(rect: Rect, box: Rect) -> bool:
+    """Whether a window on ``rect`` keeps the lettering in ``box``."""
+    return inside(box, (rect[0] + AIR_IN, rect[1] + AIR_IN, rect[2] - AIR_IN, rect[3] - AIR_IN))
 
 
 def _whole_tags(nodes: list, drawing: Drawing) -> list:
@@ -99,11 +110,12 @@ def _everywhere(drawing: Drawing, rect: Rect) -> Rect:
 def _cut_mark(node, rect: Rect, per: float, words: Sequence[Text]) -> Rect | None:
     """The bounds of ``node`` where it is the ring round a mark that ``rect`` does not hold
     whole."""
-    if not isinstance(node, Polyline) or not node.closed:
+    if not isinstance(node, Polyline) or not (
+            node.closed or len(node.points) > 3 and node.points[0] == node.points[-1]):
         return None
     us, vs = zip(*((x * per, y * per) for x, y in node.points), strict=True)
     bounds = (min(us), min(vs), max(us), max(vs))
-    if max(bounds[2] - bounds[0], bounds[3] - bounds[1]) >= _SMALL_IN or inside(bounds, rect):
+    if max(bounds[2] - bounds[0], bounds[3] - bounds[1]) >= _SMALL_IN or shows(rect, bounds):
         return None
     ring = "-ANNO" in node.layer or any(_holds(bounds, word, per) for word in words)
     return bounds if ring else None
@@ -187,10 +199,12 @@ def center_of(model, plan: Drawing, opening) -> tuple[float, float]:
 
 
 def wall_crops(model, storeys: frozenset[str], plan: Drawing, side: int, openings: Sequence,
-               room: float, inner: float, apart: float = 99.0) -> list[WallCrop]:
-    """The stretches of one wall line that show ``openings``, each with the corner or opening
-    its string is measured from and ``inner`` inches of floor inside. Openings further than
-    ``apart`` from each other are in different ones, and none is longer than ``room``."""
+               room: float, inner: float, apart: float = 99.0, from_corner: bool = True,
+               ) -> list[WallCrop] | None:
+    """The stretches of one wall line that show ``openings``, each with the corner or inside
+    wall its string is measured from (``None`` where ``room`` does not hold it), or unless
+    ``from_corner`` the next opening, and ``inner`` inches of floor inside. Openings further
+    than ``apart`` from each other are in different ones, and none is longer than ``room``."""
     along, across = 1 - side % 2, side % 2
     out = -1.0 if side in (WEST, SOUTH) else 1.0
     walls = _on_line(model, storeys, plan, side, openings)
@@ -206,19 +220,52 @@ def wall_crops(model, storeys: frozenset[str], plan: Drawing, side: int, opening
             groups.append([span])
         else:
             groups[-1].append(span)
-    crops = []
-    for group in groups:
+
+    def reach(group: Sequence[tuple[float, float]], corner: bool = True,
+              by: tuple[float, float] | None = None) -> tuple[float, float] | None:
+        """``group`` and the nearest place its string is measured from that ``room`` holds: a
+        corner, an inside wall or the opening ``by`` it, or without ``corner`` any opening."""
         first, last = group[0][0], group[-1][1]
-        string, ticks = _strings(plan, side, face, group)
-        points = ticks or [sum(o) / 2.0 for o in others]
-        before = max([low, *(v for v in points if low < v < first - 0.1)])
-        after = min([high, *(v for v in points if last + 0.1 < v < high)])
-        a, b = first, last
-        for near in sorted((before, after), key=lambda v: max(first - v, v - last)):
-            c, d = min(a, near), max(b, near)
-            if d - c + 2 * PAST_IN <= room:
-                a, b = c, d
-                break
+        points = _strings(plan, side, face, group)[1] or [sum(o) / 2.0 for o in others]
+        fixed = [v for v in points if not corner or not any(
+            abs(v - at_) < 0.04 for p, q in others for at_ in (p, (p + q) / 2.0, q))
+            or by and by[0] - 0.04 < v < by[1] + 0.04]
+        for near in sorted((max([low, *(v for v in fixed if low < v < first - 0.1)]),
+                            min([high, *(v for v in fixed if last + 0.1 < v < high)])),
+                           key=lambda v: max(first - v, v - last)):
+            if max(last, near) - min(first, near) + 2 * PAST_IN <= room:
+                return min(first, near), max(last, near)
+        return None
+
+    def stretches(group: list) -> list[tuple[list, tuple[float, float]]] | None:
+        """``group`` whole, or one too long to reach a corner in two that do, the second by way
+        of the first."""
+        if not from_corner:
+            return [(group, reach(group, False) or (group[0][0], group[-1][1]))]
+        if whole := reach(group):
+            return [(group, whole)]
+        ways = []
+        for i in range(1, len(group)):
+            a, b = group[:i], group[i:]
+            low_, high_ = reach(a), reach(b)
+            low_, high_ = low_ or high_ and reach(a, by=b[0]), high_ or low_ and reach(b, by=a[-1])
+            if low_ and high_:
+                ways.append([(a, low_), (b, high_)])
+        return min(ways, key=lambda two: sum(q - p for _g, (p, q) in two), default=None)
+
+    found = [stretches(group) for group in groups]
+    if None in found:
+        return None
+    shown: list[tuple[list, tuple[float, float]]] = []
+    for group, (a, b) in (pair for pairs in found for pair in pairs or ()):
+        if shown and a < shown[-1][1][1] and (
+                max(b, shown[-1][1][1]) - min(a, shown[-1][1][0]) + 2 * PAST_IN <= room):
+            before, (c, d) = shown.pop()   # over one another: one stretch
+            group, a, b = [*before, *group], min(a, c), max(b, d)
+        shown.append((group, (a, b)))
+    crops = []
+    for group, (a, b) in shown:
+        string, _ticks = _strings(plan, side, face, group)
         a, b = max(a - PAST_IN, low - PAST_IN), min(b + PAST_IN, high + PAST_IN)
         crops.append(WallCrop(side, _bands(side, a, b, face, back, string, inner),
                               min(_DEEP_IN, _behind(plan, side, back)) - inner))
@@ -243,8 +290,9 @@ def _bands(side: int, a: float, b: float, face: float, back: float, string: floa
     if string is None:
         return (rect(face + out * 0.8, inside_),)
     if (string - face) * out <= _FAR_IN:
-        return (rect(string + out * 0.24, inside_),)
-    return rect(string + out * 0.24, string - out * 0.20), rect(face + out * 0.62, inside_)
+        return (rect(string + out * _FIGURE_IN, inside_),)
+    return (rect(string + out * _FIGURE_IN, string - out * _FIGURE_IN),
+            rect(face + out * 0.62, inside_))
 
 
 def _behind(plan: Drawing, side: int, back: float) -> float:
@@ -284,21 +332,18 @@ def _strings(plan: Drawing, side: int, face: float, spans: Sequence[tuple[float,
              ) -> tuple[float | None, list[float]]:
     """The nearest string outside the wall that sets out the most of ``spans`` by their
     middles or edges, and its ticks along the wall."""
-    across, along, per = side % 2, 1 - side % 2, plan.per
+    across, along = side % 2, 1 - side % 2
     out = -1.0 if side in (WEST, SOUTH) else 1.0
     ticks: dict[float, set[float]] = {}
-    for node in plan.scene.nodes:
-        if not isinstance(node, Polyline) or node.layer != DIMS_LAYER or len(node.points) != 2:
-            continue
-        p, q = ([v * per for v in point] for point in node.points)
-        wide, high = abs(p[0] - q[0]), abs(p[1] - q[1])
-        at_ = (p[across] + q[across]) / 2.0
-        if min(wide, high) > 0.02 and max(wide, high) < _TICK_IN and (at_ - face) * out > 0.05:
-            ticks.setdefault(round(at_, 2), set()).add((p[along] + q[along]) / 2.0)
+    for tick in ticks_of(plan):
+        if (tick[across] - face) * out > 0.05:
+            ticks.setdefault(round(tick[across], 2), set()).add(tick[along])
 
     def told(string: float) -> int:
-        return sum(any(abs(t - at_) < 0.04 for t in ticks[string] for at_ in (a, (a + b) / 2, b))
-                   for a, b in spans)
+        def on(at_: float) -> bool:
+            return any(abs(t - at_) < 0.04 for t in ticks[string])
+
+        return sum(on((a + b) / 2.0) or on(a) and on(b) for a, b in spans)
 
     best = max(ticks, key=lambda v: (told(v), -(v - face) * out), default=None)
     if best is None or not told(best):

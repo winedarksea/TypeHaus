@@ -143,12 +143,11 @@ class _Lines:
         # How a required length was worked out is the inspector's, on the numbered sheet.
         tables = [table for table in self.plan.rows(here | held)
                   if table.columns[0] != "LINES"]
-        notes = [line for block in self.plan.content.blocks if isinstance(block, NoteBlock)
-                 and block.title != "PLAN KEY" for line in block.notes]
+        notes = [self.plan.about(block, here | held) for block in self.plan.content.blocks
+                 if isinstance(block, NoteBlock) and block.title != "PLAN KEY"]
         some: list[ScheduleBlock] = [NoteBlock("NOTES", (
             f"How to fasten and build the panels: the notes on {self.spec.number}.",))]
-        return compose([crops], [], [[*tables, NoteBlock("BRACED WALL NOTES", tuple(notes))],
-                                     [*tables, *some]])
+        return compose([crops], [], [[*tables, *notes], [*tables, *some]])
 
 
 def _round(boxes: Sequence[Rect]) -> Rect:
