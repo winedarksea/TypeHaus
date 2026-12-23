@@ -13,11 +13,14 @@ from dataclasses import dataclass, field
 
 from shapely.geometry import LineString, MultiPolygon, Polygon, box
 from shapely.geometry.base import BaseGeometry
+from shapely.ops import linemerge
 
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, REFERENCE
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.palette import detail_fill, library_hatch
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, Scene
-from typehaus.emit.draw.section_beyond import openings_beyond
+from typehaus.emit.draw.section_beyond import closed_off, reach_of, seen_beyond
+from typehaus.emit.draw.section_breaks import along as off_the_crop
 from typehaus.emit.draw.section_clip import clip_polygon
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -52,6 +55,7 @@ _FOAMS = ("foam", "xps", "eps", "polyiso")
 _ELEVATION_IN = 48.0     #: a member longer than this on the cut is seen along, not cut
 _SEAM_IN = 0.3           #: gaps the cut outline closes over
 _BATT_MIN_IN = 2.0
+_BIG_RUN_IN = 5.5        #: a duct or pipe under this is left to its own plans
 _REACH_IN = 20.0         #: ground and site work drawn past the building
 _EARTH_UNDER_M = 8.0 * M_PER_IN
 _SAMPLE_M = 24.0 * M_PER_IN
@@ -65,6 +69,10 @@ class Cut:
     by_uid: dict[str, BaseGeometry] = field(default_factory=dict)
     ground: list[list[Pt]] = field(default_factory=list)   #: finished grade runs, left first
     earth: BaseGeometry = field(default_factory=Polygon)
+    #: What is drawn behind it: lettering keeps off these lines where it can.
+    beyond: BaseGeometry = field(default_factory=Polygon)
+    #: The big ducts and pipes left showing in a room; the rest are not a section's subject.
+    exposed: list[Polygon] = field(default_factory=list)
 
     @property
     def bounds(self) -> tuple[float, float, float, float]:
@@ -72,13 +80,18 @@ class Cut:
 
 
 def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
+            beyond: bool = True, bodies: frozenset[str] = frozenset(),
             ) -> tuple[list[IRNode], Cut | None]:
-    """``scene``'s nodes with a building section's pens, and what they cut."""
+    """``scene``'s nodes with a building section's pens, and what they cut. ``beyond`` draws
+    what stands behind a view tall enough to stand in (``section_beyond``), with the rest of
+    the ``bodies`` (furnishing uids) the caller draws cut."""
     solids = {s.uid: s for s in model.solids}
     roofs = {r.uid for r in model.roofs}
     walls = {w.uid for w in model.walls}
     library = model.plan.library
     span = _building_span(scene, walls | roofs)
+    standing = beyond and crop is not None and reach_of(crop) is not None
+    runs: list[Polyline] = []
     kept: list[IRNode] = []
     framed: dict[str, list[Polygon]] = {}
     pours: list[Polygon] = []
@@ -110,6 +123,9 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
         if solid is not None and (solid.category == "drain_tile"
                                   or (row is not None and row.trade in _RUNS)):
             along.add(node.points)   # an outline, no fill: it is there, and it is not the subject
+            if standing and solid.category != "drain_tile":
+                runs.append(node)
+                continue
             kept.append(_hairline(node))
             continue
         ring = _polygon(node.points)
@@ -132,10 +148,38 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     cut = Cut(union_all(list(by_uid.values())), by_uid)
     earth, ground = _ground(model, plane, cut, crop, pours, span, bedded)
     cut.ground, cut.earth = ground, earth
-    lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT),
-             *_outlines(concrete, "A-WALL", CUT_HEAVY)]
-    beyond = openings_beyond(model, plane) if crop is None else []
-    return [*_fill(earth, _EARTH), *under, *beyond, *kept, *lines], cut
+    edges = crop if beyond else None
+    lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT, edges),
+             *_outlines(concrete, "A-WALL", CUT_HEAVY, edges)]
+    behind: list[IRNode] = []
+    if beyond:
+        seen = seen_beyond(model, plane, cut, crop or _drawn_window(cut), bodies)
+        behind, cut.beyond = seen.nodes, seen.lines
+    if runs:
+        kept += _exposed(cut, runs, _scaled(closed_off(model, plane, cut, crop)))
+    return [*_fill(earth, _EARTH), *under, *behind, *kept, *lines], cut
+
+
+def _exposed(cut: Cut, runs: Iterable[Polyline], closed: BaseGeometry) -> list[IRNode]:
+    """The runs too big to overlook that hang in the open, noted on ``cut`` for a label."""
+    out: list[IRNode] = []
+    for node in runs:
+        ring = _polygon(node.points)
+        if ring is None or min(ring.bounds[2] - ring.bounds[0],
+                               ring.bounds[3] - ring.bounds[1]) < _BIG_RUN_IN \
+                or intersection(ring, closed).area > 0.3 * ring.area:
+            continue
+        cut.exposed.append(ring)
+        out.append(_hairline(node))
+    return out
+
+
+def _drawn_window(cut: Cut) -> tuple[Pt, Pt]:
+    """What an uncropped cut covers, metres."""
+    shapes = [cut.solid, *([] if cut.earth.is_empty else [cut.earth])]
+    bounds = [s.bounds for s in shapes]
+    return ((min(b[0] for b in bounds) * M_PER_IN, min(b[1] for b in bounds) * M_PER_IN),
+            (max(b[2] for b in bounds) * M_PER_IN, max(b[3] for b in bounds) * M_PER_IN))
 
 
 def _building_span(scene: Scene, building: set[str]) -> tuple[float, float]:
@@ -241,12 +285,23 @@ def _cast_layers(nodes: list[IRNode], apart: set[tuple[Pt, ...]]) -> list[Polygo
             and "concrete" in node.material and (ring := _polygon(node.boundary)) is not None]
 
 
-def _outlines(shape: BaseGeometry, layer: str, weight: float) -> list[IRNode]:
+def _outlines(shape: BaseGeometry, layer: str, weight: float, crop=None) -> list[IRNode]:
+    """The heavy line round ``shape``, open where ``crop``'s edge cuts it off."""
     if shape.is_empty:
         return []
     closed = shape.buffer(_SEAM_IN, join_style="mitre").buffer(-_SEAM_IN, join_style="mitre")
-    return [Polyline(points=tuple(ring.coords)[:-1], layer=layer, closed=True, lineweight=weight)
-            for part in _parts(closed) for ring in (part.exterior, *part.interiors)]
+    rings = [ring for part in _parts(closed) for ring in (part.exterior, *part.interiors)]
+    out = []
+    for ring in rings:
+        left = ring if crop is None else off_the_crop(LineString(ring.coords), crop)
+        if crop is None or left.length > ring.length - 0.1:
+            out.append(Polyline(points=tuple(ring.coords)[:-1], layer=layer, closed=True,
+                                lineweight=weight))
+            continue
+        joined = left if left.geom_type == "LineString" else linemerge(left)
+        out += [Polyline(points=tuple(line.coords), layer=layer, lineweight=weight)
+                for line in getattr(joined, "geoms", (joined,)) if line.length > 0.1]
+    return out
 
 
 def _parts(shape: BaseGeometry) -> list[Polygon]:
@@ -317,13 +372,15 @@ def _ground(model: ResolvedModel, plane: CutPlane, cut: Cut, crop, pours: list[P
     def at(u: float) -> tuple[float, float]:
         return (u, plane.station_m) if axis == 0 else (plane.station_m, u)
 
-    surface = ground_surface(model)
+    surface = memo(model, "ground surface", lambda: ground_surface(model))
     grade = site_grade_elevation_m(model)
     low = [g for g in pours if g.bounds[1] * M_PER_IN < grade]
     floor = (min(g.bounds[1] for g in low) * M_PER_IN if low else grade) - _EARTH_UNDER_M
     soil: list[BaseGeometry] = []
     runs: list[list[Pt]] = []
-    for run in open_ground_along(model, LineString([at(lo), at(hi)])) if hi > lo else []:
+    open_ground = memo(model, ("open ground", plane, lo, hi), lambda: open_ground_along(
+        model, LineString([at(lo), at(hi)]))) if hi > lo else []
+    for run in open_ground:
         a, b = sorted(point[axis] for point in (run.coords[0], run.coords[-1]))
         steps = 1 if surface.flat else max(1, math.ceil((b - a) / _SAMPLE_M))
         line = [(u, surface.z_at(*at(u)))
