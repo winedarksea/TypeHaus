@@ -6,10 +6,19 @@ from collections.abc import Iterable, Mapping
 from functools import partial
 from typing import TYPE_CHECKING
 
+from shapely.geometry import box
+
 from typehaus.emit.draw.floor_sheet.canvas import NAME, TAG, Canvas, pill
+from typehaus.emit.draw.floor_sheet.equipment import pipe_ring
 from typehaus.emit.draw.floor_sheet.features import CASEWORK, FURNITURE, OVERHEAD
 from typehaus.emit.draw.floor_sheet.labels import ALARMS, PILL_H_IN, SYMBOL, alarm_glyph
-from typehaus.emit.draw.floor_sheet.walls import BEARING_FILL, CONCRETE_FILL, WALL_FILL
+from typehaus.emit.draw.floor_sheet.walls import (
+    BEARING_FILL,
+    CONCRETE_FILL,
+    WALL_FILL,
+    cut_walls,
+    floor_z,
+)
 from typehaus.emit.draw.lineweights import CUT, LIGHT
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.plan_marks import opening_type_marks
@@ -20,6 +29,7 @@ from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import PipeSystem
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+from typehaus.takeoff.stone_pieces import inches_text
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.floor_sheet.part import Part
@@ -119,11 +129,13 @@ def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
     notes = [
         "Dimensions round the plan run from the outside face of wall sheathing or concrete to "
         "the centers of openings, and to the south or west face of the studs or concrete of "
-        "inside walls" + (", the longer run where a wall changes thickness"
-                          if part.stepped else "")
-        + ". Openings in concrete and overhead doors are dimensioned to both edges.",
+        "inside walls. Openings in concrete and overhead doors are dimensioned to both edges."
+        + (" Where a wall changes thickness, a figure across the step is from the face of one "
+           "run's studs to the other's." if part.steps else "")
+        + foundation_note(house, storey, part),
         ("Dimensions at an inside opening run from the nearest face of the studs beside it to "
-         "the edge of its rough opening. An inside opening with none starts at those studs."
+         "the edge of its rough opening. An inside opening with none starts at those studs. A "
+         "wall that stops on its own is dimensioned from the studs of the last wall it meets."
          if part.jambs else ""),
         ("Outdoor floors are dimensioned inside their edges; a deck against the house, from the "
          "sheathing." if part.decks else ""),
@@ -141,6 +153,38 @@ def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
         f"Framing overhead, and the headers in these walls: {over}." if over else "",
     ]
     return NoteBlock("PLAN NOTES", tuple(n for n in notes if n))
+
+
+def foundation_note(house: ResolvedModel, storey: str, part: Part) -> str:
+    """Why the foundation plan's overall is not this one's, where the sheathing of the walls on
+    the concrete stands past it."""
+    from typehaus.emit.draw.foundation_geometry import structures
+
+    where, faces = view_index(house).cite(part.foundation), part.faces
+    if faces is None or not where or _over_framing(house, storey):
+        return ""
+    block = box(faces[0], faces[2], faces[1], faces[3])
+    boxes = [s.bounds for s in structures(house)
+             if s.envelope.intersection(block).area > 0.5 * s.envelope.area]
+    if not boxes:
+        return ""
+    outer = (min(b[0] for b in boxes), max(b[2] for b in boxes),
+             min(b[1] for b in boxes), max(b[3] for b in boxes))
+    past = [abs(a - b) / M_PER_IN * 16.0 for a, b in zip(faces, outer, strict=True)
+            if 0.5 < abs(a - b) / M_PER_IN * 16.0 < 48.0]
+    if not past:
+        return ""
+    each = {round(v) for v in past}
+    by = f" {inches_text(each.pop() / 16.0)}" if len(each) == 1 else ""
+    return f" The sheathing stands{by} past the concrete, which {where} dimensions."
+
+
+def _over_framing(house: ResolvedModel, storey: str) -> bool:
+    """Whether the floor under ``storey`` has framed outside walls."""
+    own = floor_z(house, storey)
+    return any(layer.function == "cladding" for primary, _here in house.plan.levels()
+               if floor_z(house, primary.tag) < own - 1.0
+               for wall in cut_walls(house, primary.tag) for layer in wall.layers)
 
 
 def _photoelectric(model: ResolvedModel) -> bool:
@@ -168,11 +212,10 @@ def sample_marks(model: ResolvedModel, openings: Iterable, walls: Iterable[str])
 
 
 def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str],
-             marks: Mapping[str, str], walls: set[str], chases: bool) -> tuple[float, float]:
+             marks: Mapping[str, str], walls: set[str], chases: bool, pipes: bool = False,
+             slopes: bool = False) -> tuple[float, float]:
     """The key to this plan's own marks, top left at ``at``; returns its size, paper inches.
     ``marks`` holds one door, window and wall mark to show, each one the plan has."""
-    from shapely.geometry import box
-
     x, y = at
     p = c.per
     c.text((x, y - 0.1 * p), "PLAN KEY", NAME, align="left")
@@ -198,8 +241,13 @@ def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str],
         if kind in walls:
             swatch(fill, pattern)
             row(text)
-    for layer, line, text in ((CASEWORK, "CONTINUOUS", "Built-in cabinets and fixtures"),
-                              (OVERHEAD, "DASHED", "Cabinet or opening above"),
+    if pipes:
+        swatch(WALL_FILL)
+        pipe_ring(c, (middle, y))
+        row("Drain or vent pipe in the wall")
+    over = "Cabinet or opening above" + (", or ceiling height" if slopes else "")
+    for layer, line, text in ((CASEWORK, "CONTINUOUS", "Built-in cabinets, fixtures, equipment"),
+                              (OVERHEAD, "DASHED", over),
                               (FURNITURE, "CONTINUOUS", "Furniture, by owner")):
         c.line([(middle - 0.22 * p, y), (middle + 0.22 * p, y)], layer, LIGHT, linetype=line)
         row(text)

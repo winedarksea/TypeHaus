@@ -78,6 +78,9 @@ def emit_outdoor_sizes(c: Canvas, model: ResolvedModel, storey: str,
                               for way, other in seen):
                 continue
             seen.append((across, span[1] - span[0]))
+            if c.window is not None and not (c.window[1 - across] < span[0]
+                                             and span[1] < c.window[3 - across]):
+                continue   # it runs under the match line: the string across the gap has it
             size_inside(c, across, span, side)
 
 
@@ -205,29 +208,35 @@ def risers(model: ResolvedModel, system: str, at_z: float) -> list[tuple[float, 
     return out
 
 
-def emit_radon(c: Canvas, model: ResolvedModel, storey: str) -> None:
-    """Each radon pipe where it passes up through this floor."""
-    for at in risers(model, "radon", floor_z(model, storey) + PLAN_CUT_HEIGHT_M):
-        if c.holds(to_in(at)):
-            _riser(c, to_in(at))
+def emit_radon(c: Canvas, model: ResolvedModel, storey: str) -> list[tuple[float, float]]:
+    """Each radon pipe where it passes up through this floor; :func:`name_radon` names them."""
+    found = [to_in(at) for at in risers(model, "radon", floor_z(model, storey) + PLAN_CUT_HEIGHT_M)
+             if c.holds(to_in(at))]
+    for at in found:
+        ring = Point(at).buffer(max(2.25, 0.05 * c.per), quad_segs=6)
+        c.fill(ring, "#ffffff")
+        c.line(list(ring.exterior.coords), "A-FLOR-PLAN", LIGHT * 1.4, fixed=True)
+        c.keep_clear(ring, HARD)
+    return found
 
 
-def _riser(c: Canvas, at: tuple[float, float]) -> None:
-    ring = Point(at).buffer(max(2.25, 0.05 * c.per), quad_segs=6)
-    c.fill(ring, "#ffffff")
-    c.line(list(ring.exterior.coords), "A-FLOR-PLAN", LIGHT * 1.4, fixed=True)
-    c.keep_clear(ring, HARD)
-    leader(c, at, [("RADON VENT", NOTE)])
+def name_radon(c: Canvas, found: list[tuple[float, float]]) -> None:
+    for at in found:
+        leader(c, at, [("RADON VENT", NOTE)])
 
 
 def leader(c: Canvas, at: tuple[float, float], lines,
-           kind: DimensionKind | None = None) -> bool:
-    """``lines`` in the clear paper nearest ``at``, a line back to it; else they are lost."""
+           kind: DimensionKind | None = None, room: Polygon | None = None) -> bool:
+    """``lines`` in the clear paper nearest ``at``, a line back to it; else they are lost.
+    Words about a thing in ``room`` stay in it where they can."""
     from typehaus.emit.draw.floor_sheet.labels import _stack, _stack_size
 
     w, h = _stack_size(c, lines)
     p = c.per
-    spots = [(spot, 1.2 * (i * i + j * j) ** 0.5 * 0.12 + 1.5 * c.crosses(at, spot))
+    spots = [(spot, 1.2 * (i * i + j * j) ** 0.5 * 0.12 + 1.5 * c.crosses(at, spot)
+              + 0.8 * c.through(at, spot) + (2.0 if room is not None and not room.contains(
+                  box(spot[0] - w / 2, spot[1] - h / 2, spot[0] + w / 2, spot[1] + h / 2))
+                  else 0.0))
              for i in range(-14, 15) for j in range(-14, 15)
              for spot in ((at[0] + i * 0.12 * p, at[1] + j * 0.12 * p),)
              if abs(i) * 0.12 * p > w / 2 + 0.06 * p or abs(j) * 0.12 * p > h / 2 + 0.06 * p]

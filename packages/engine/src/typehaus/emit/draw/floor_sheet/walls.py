@@ -163,7 +163,7 @@ def _emit_door(c: Canvas, model: ResolvedModel, wall: ResolvedWall, opening) -> 
     # An overhead door's tracks are over the head: screened, and no reason to move a label far.
     over = symbol.name == DOOR_OVERHEAD
     for stroke in drawn.strokes:
-        c.line(stroke.points, "A-FURN-PLAN" if over and stroke.dashed else DOOR,
+        c.line(stroke.points, "A-OVHD-PLAN" if over and stroke.dashed else DOOR,
                LIGHT if stroke.dashed else PROFILE,
                linetype="DASHED" if stroke.dashed else "CONTINUOUS", soft=0.5 if over else 3.0)
     for arc in drawn.arcs:

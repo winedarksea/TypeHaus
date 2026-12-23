@@ -32,7 +32,7 @@ _LAYER_STYLE = {
     "A-GLAZ-PLAN": ("#1a1a1a", 0.7),
     "A-FIXT-PLAN": ("#333333", 0.5),
     "A-CASE-PLAN": ("#333333", 0.5),
-    "A-FURN-PLAN": ("#8c8c8c", 0.4),
+    "A-FURN-PLAN": ("#a6a6a6", 0.35),
     "A-OVHD-PLAN": ("#555555", 0.4),
     "A-STAIR-PLAN": ("#333333", 0.5),
     "A-FLOR-PLAN": ("#555555", 0.5),
