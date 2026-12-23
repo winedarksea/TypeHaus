@@ -136,7 +136,7 @@ def render(
 @app.command(name="print")
 def print_sheets(
     house: Path | None = typer.Argument(None),
-    fmt: str = typer.Option("both", help="dxf | pdf | both"),
+    fmt: str = typer.Option("both", help="dxf | pdf | both. --packet and --field are PDF only"),
     handoff: bool = typer.Option(False, help="also write the architect-handoff bundle"),
     profile: str | None = typer.Option(
         None, help="jurisdiction profile (default: preferences.toml, else the engine default)"),
