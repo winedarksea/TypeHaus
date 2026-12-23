@@ -41,8 +41,9 @@ class RoomFacts:
 
 def emit_room_names(c: Canvas, model: ResolvedModel, storey: str, enlarged: dict[str, str],
                     only: frozenset[str] | None = None, *, small: bool | None = None,
-                    building: Polygon | None = None) -> list[RoomFacts]:
-    """Name, area, ceiling height and enlarged plan; returns the rooms that lost any of it.
+                    building: Polygon | None = None, bare: bool = False) -> list[RoomFacts]:
+    """Name, area, ceiling height and enlarged plan, or ``bare`` the name alone; returns the
+    rooms that lost any of it.
 
     ``small`` takes only the small rooms, or only the rest. A name with no place in its room
     stands outside ``building``, never in another room.
@@ -56,7 +57,9 @@ def emit_room_names(c: Canvas, model: ResolvedModel, storey: str, enlarged: dict
         if shape is None or shape.area < _LEAST_IN2 or (
                 small is not None and small != (whole.area < _SMALL_IN2 * c.per ** 2)):
             continue
-        facts, short = _facts(model, room, enlarged), _short_label(model, room.tag)
+        facts = RoomFacts(room_name(model, room.tag), "", (), "") if bare \
+            else _facts(model, room, enlarged)
+        short = _short_label(model, room.tag)
         found = None
         for lost, lines, all_told in _forms(facts, short):
             size = _stack_size(c, lines)
@@ -144,10 +147,11 @@ def _forms(facts: RoomFacts, short: str | None):
              (8.0, [facts.area], bare), (12.0, [], False))
     for lost, tail, whole in tails:
         for rank, head in enumerate(names):
-            yield (lost + 0.8 * rank, [*((t, NAME) for t in head), *((t, NOTE) for t in tail)],
-                   whole)
+            yield (lost + 0.8 * rank, [*((t, NAME) for t in head),
+                                       *((t, NOTE) for t in tail if t)], whole)
     for lost, tail in ((14.0, [facts.area]), (18.0, [])):
-        yield lost, [(t, NOTE) for t in [*(broken or [facts.name]), *tail]], bare and bool(tail)
+        yield (lost, [(t, NOTE) for t in [*(broken or [facts.name]), *tail] if t],
+               bare and bool(tail))
 
 
 def room_rows(cut: list[RoomFacts]) -> tuple[tuple[str, ...], ...]:

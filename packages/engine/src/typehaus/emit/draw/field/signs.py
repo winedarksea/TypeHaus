@@ -3,7 +3,7 @@ in it and what it refers to that the crew does not have."""
 
 from __future__ import annotations
 
-from collections.abc import Collection, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -107,11 +107,15 @@ def _related(ax, room: SignRoom, foot: float, label: str, rows: Sequence[Related
 
 
 def sign_page(pdf, model: ResolvedModel, room: SignRoom, number: str, label: str,
-              packet: InPacket) -> None:
-    """The signs alone on a clear page, to lay over one drawn without them."""
+              packet: InPacket, more: Callable[..., None] | None = None) -> None:
+    """The signs alone on a clear page, to lay over one drawn without them, and what
+    ``more(axes)`` letters."""
     from matplotlib.figure import Figure
 
     fig = Figure(figsize=LEDGER)
     fig.patch.set_visible(False)
-    draw_signs(paper_axes(fig, LEDGER), model, room, number, label, packet)
+    ax = paper_axes(fig, LEDGER)
+    draw_signs(ax, model, room, number, label, packet)
+    if more is not None:
+        more(ax)
     pdf.savefig(fig)

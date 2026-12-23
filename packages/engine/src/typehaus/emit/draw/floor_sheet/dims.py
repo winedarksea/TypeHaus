@@ -74,10 +74,12 @@ def plan_faces(c: Canvas, model: ResolvedModel, storey: str,
 def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
                     past: tuple[str, float] | None = None,
                     posts: Sequence[tuple[float, float]] = (),
-                    cuts: Mapping[str, Sequence[float]] | None = None) -> Frame | None:
+                    cuts: Mapping[str, Sequence[float]] | None = None,
+                    only: DimensionKind | None = None) -> Frame | None:
     """``past``: the side with a match line, and where it runs, model inches: that side's
     strings stand beyond it. ``posts``: outside posts to locate, metres. ``cuts``: where section
-    lines cross each side's strings, inches: no figure stands on one."""
+    lines cross each side's strings, inches: no figure stands on one. ``only``: the one kind of
+    string wanted."""
     house, faces = plan_faces(c, model, storey)
     if faces is None:
         return None
@@ -102,7 +104,7 @@ def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
             *((alone, "setout") for alone in strings[side].alone),
             (_posts(frame, side, posts), "setout"),
             ([lo, hi] if side in "SW" else [], "overall")]   # the far sides would say it again
-        rows = [row for row in rows if len(row[0]) > 1]
+        rows = [row for row in rows if len(row[0]) > 1 and only in (None, row[1])]
         for i, (stations, kind) in enumerate(rows):
             inner = stations[1:-1]     # a short span at an end letters past the end
             thin = any(b - a < THIN_M for a, b in zip(inner, inner[1:], strict=False))
