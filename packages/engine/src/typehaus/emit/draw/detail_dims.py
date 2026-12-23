@@ -30,7 +30,7 @@ def settle(dims: Sequence[ArchDimension], scale: float, labels: Sequence[IRNode]
               if isinstance(n, Polyline) and n.closed and n.layer == KEY_LAYER]
     leaders = [LineString([n.at, n.to]) for n in labels if isinstance(n, Leader)]
     units = [Polygon(n.points) for n in labels if isinstance(n, Polyline) and n.closed
-              and "opening-unit" in (n.tag or "") and "glass" not in (n.tag or "")]
+              and "opening-unit" in (n.tag or "")]
     taken += units
     own = [_line(d, d.offset) for d in dims]
     out = []

@@ -123,8 +123,9 @@ def stair_view(model: ResolvedModel, stair, what: str) -> str:
     return f"Stair{where} {what}"
 
 
-def detail_titles(model: ResolvedModel, details: Iterable[DerivedDetail]) -> dict:
-    """``(key, part) -> title``, no two alike: same words get what the model says differs (a
+def assembly_titles(model: ResolvedModel, details: Iterable[DerivedDetail]) -> dict:
+    """``(key, part) -> title`` by build-up, which
+    ``detail_names`` shortens; no two alike: same words get what the model says differs (a
     finish, the studs, the floor, the lie of the wall), and a number only failing all of it."""
     details = list(details)
     whole = [d for d in details if d.part is None]

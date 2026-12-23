@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.callouts import link_callouts
+from typehaus.emit.draw.detail_clipped import report_clipped
 from typehaus.emit.draw.keyed_notes import one_numbering
 from typehaus.emit.draw.paper import NTS_LABEL
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _render_nodes
@@ -120,6 +121,7 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
         window = (rect[0] + inset, rect[3] - h, w, h)
         with on_view(item.view.id):
             draw_cell(fig, item.scene, item.frame, window, size, number)
+            report_clipped(fig, item.scene)
         draw_caption(fig, item.caption, rect[0],
                      rect[1] + (deepest if pieces else item.caption.size(rect[2] - rect[0])[1]),
                      rect[2] - rect[0], size, number, over=rect[3])

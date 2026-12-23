@@ -129,3 +129,18 @@ def test_every_detail_sheet_says_which_sheet_it_is(catlin_model_ro):
     printed = {n.content for n in scene.nodes if isinstance(n, Text)}
     sheet, _, bubble = numbers[derived.key].partition(".")
     assert f"DETAIL {bubble}/{sheet}" in printed
+
+
+def test_a_repeated_detail_is_drawn_once_and_still_cited(starter_dir):
+    """Two walls whose joint is one drawing share a cell; a callout at either finds it."""
+    from typehaus.emit.draw.callouts import detail_pages
+    from typehaus.emit.draw.detail_derive import derive_detail_slices
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    model, _findings = resolve(load_plan(starter_dir).plan)
+    numbers = detail_sheet_numbers(model)
+    twins = {d.key: d.twin_of for d in derive_detail_slices(model) if d.twin_of}
+    drawn = [item.key for page in detail_pages(model) for _number, item in page.cells]
+    assert twins and not set(twins) & set(drawn)
+    assert all(numbers[key] == numbers[other] and other in drawn for key, other in twins.items())

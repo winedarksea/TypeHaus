@@ -44,6 +44,8 @@ LEVELS_IN = 2.6          #: the levels past the right column, paper
 _SIDES_IN = 4.4          #: the two label columns and the dimensions
 _UNDER_IN = 0.9          #: the dimensions under a footing
 _PLAIN_IN = 36.0         #: a wall layer longer than this can be broken
+_CELL_CLEAR_IN = 6.0   #: plain wall kept each side of a cell's break
+_CELL_AIR_IN = 0.15      #: paper over and under a cell's drawing
 
 
 @dataclass
@@ -92,6 +94,35 @@ def stand(model: ResolvedModel, plane: CutPlane, crop, frame: Frame, notes: bool
                                  at=(out.solid.bounds[2], r.z_in), side=1, label=True)
                          for r in out.levels]
     return out
+
+
+def fit_cell(pieces, cut: Cut | None, crop, frame: Frame, most: float,
+             beside_in: float) -> tuple[Shortened | None, Frame]:
+    """The largest scale up to ``most`` a cell holds with ``beside_in`` of paper beside the
+    drawing, plain wall, glass or door broken out where that is what it takes."""
+    if view_scale() is not None or cut is None:
+        return None, frame
+    (u0, z0), (u1, z1) = (tuple(v / M_PER_IN for v in corner) for corner in crop)
+    _x, _y, wide, tall = frame.viewport
+    heights = _heights(pieces, cut)
+    for scale, label in ARCH_SCALES:
+        per = 12.0 / scale
+        if scale > most or (u1 - u0) / per + beside_in > wide:
+            continue
+        if scale <= frame.scale and (z1 - z0) / per <= tall:
+            break
+        surplus = (z1 - z0) - (tall - _CELL_AIR_IN) * per
+        short = shortened(heights, (z0, z1), surplus, per, _CELL_CLEAR_IN) \
+            if surplus > 0.0 else None
+        if surplus <= 0.0 or short is not None:
+            return short, frame.model_copy(update={"scale": scale, "scale_label": label})
+    return None, frame
+
+
+def _heights(pieces, cut: Cut) -> list[tuple[float, float]]:
+    return [span for n in pieces if isinstance(n, Polyline) and n.closed
+            and (n.uid or "opening-unit" in (n.tag or "")) for span in _stands(n)] + [
+        (z, z) for run in cut.ground for _u, z in run]
 
 
 def _exposed(cut) -> list[Callout]:
@@ -154,8 +185,7 @@ def _shortened(nodes, cut, crop, frame: Frame, notes: bool, most: float,
         return None
     (u0, z0), (u1, z1) = (tuple(v / M_PER_IN for v in corner) for corner in crop)
     room = viewport_box(current_paper(), notes_panel=notes)
-    heights = [span for n in nodes if isinstance(n, Polyline) and n.closed and n.uid
-               for span in _stands(n)] + [(z, z) for run in cut.ground for _u, z in run]
+    heights = _heights([n for n in nodes if getattr(n, "uid", None)], cut)
     for scale, label in ARCH_SCALES:
         per = 12.0 / scale
         if not frame.scale < scale <= most or (u1 - u0) / per + _SIDES_IN > room[2]:

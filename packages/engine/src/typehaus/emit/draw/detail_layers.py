@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from shapely.geometry import box
+
 from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
@@ -22,6 +24,8 @@ from typehaus.resolve.overlay import union_all
 from typehaus.resolve.solid_categories import is_pour_slab
 
 _MIN_IN2 = 1.0          #: a sliver at the crop's edge is not named
+_STUDS_IN2 = 20.0       #: enough stud to point at
+_STICK_IN = 18.0        #: a chord or rafter shorter than this is seen end on
 
 
 def seen_along(model: ResolvedModel, nodes: Iterable[IRNode]) -> set[tuple]:
@@ -50,9 +54,12 @@ def layer_callouts(model: ResolvedModel, nodes: Iterable[IRNode], cut: Cut | Non
                 and (ring := _polygon(node.points)) is not None):
             drawn.setdefault((node.uid, node.tag.partition("/")[2]), []).append(ring)
     found: dict[str, list] = {}
+    floors = [cut.by_uid[f.uid].bounds for f in model.floors if f.uid in cut.by_uid
+              and not cut.by_uid[f.uid].is_empty] if cut is not None else []
     for uid, (host, framing) in hosts.items():
         for text, shape in _named(model, host, framing,
-                                  {name: rings for (u, name), rings in drawn.items() if u == uid}):
+                                  {name: rings for (u, name), rings in drawn.items() if u == uid},
+                                  floors):
             found.setdefault(text, []).append(shape)
     for ring in (r for points in sorted(along) if (r := _polygon(points)) is not None):
         found.setdefault("Partition running along the cut", []).append(ring)
@@ -68,8 +75,9 @@ def layer_callouts(model: ResolvedModel, nodes: Iterable[IRNode], cut: Cut | Non
     return out
 
 
-def _named(model, host, framing: str, rings: dict[str, list]):
-    """``(words, shape)`` for each layer drawn; two sheets of one material read as one."""
+def _named(model, host, framing: str, rings: dict[str, list], floors=()):
+    """``(words, shape)`` for each layer drawn; two sheets of one material read as one.
+    Studs are named clear of the ``floors``, whose rim stands in the same band."""
     merged: list[list] = []
     for name, shapes in rings.items():
         layer = _spec(model, host, name)
@@ -95,8 +103,19 @@ def _named(model, host, framing: str, rings: dict[str, list]):
     for layer, inches, shapes, _index in joined:
         words = _layer_words(model, layer, framing, inches)
         shape = union_all(shapes)
+        if layer.framing is not None:
+            shape = _clear_of(shape, floors)
         if words and shape.area > 0.0:
             yield _tidy(words), shape
+
+
+def _clear_of(shape, floors):
+    """``shape`` above and below each floor's depth, or whole where little would be left."""
+    u0, _z0, u1, _z1 = shape.bounds
+    clear = shape
+    for _a, low, _b, high in floors:
+        clear = clear.difference(box(u0 - 1.0, low, u1 + 1.0, high))
+    return clear if clear.area > _STUDS_IN2 else shape
 
 
 def _rafters(model, nodes: list[IRNode]):
@@ -112,9 +131,21 @@ def _rafters(model, nodes: list[IRNode]):
                       or (isinstance(node, Polyline) and node.closed
                           and re.fullmatch(r"(rafter|truss)-\d+", node.tag or "")))
                  and (ring := _polygon(getattr(node, "points", None) or node.boundary))]
-        words = _layer_words(model, layer, "rafters") if rings else None
-        if words:
-            yield _tidy(words), union_all(rings)
+        filled = any(isinstance(node, Hatch) and getattr(node, "uid", None) == roof.uid
+                     and node.material in fills for node in nodes)
+        long = [ring for ring in rings if _span(ring) > _STICK_IN]
+        if long or filled:
+            words = _layer_words(model, layer, "rafters")
+            if words:
+                yield _tidy(words), union_all(rings)
+        elif rings:   # one stick cut across: it, not the roof
+            truss = any(m.truss is not None for m in roof.members)
+            yield "Roof truss" if truss else "Rafter", max(rings, key=lambda r: r.area)
+
+
+def _span(ring) -> float:
+    u0, z0, u1, z1 = ring.bounds
+    return max(u1 - u0, z1 - z0)
 
 
 def _spec(model, host, name: str):
