@@ -10,9 +10,9 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
+import shapely
 from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.base import BaseGeometry
-from shapely.ops import transform
 
 from typehaus.emit.draw.elevation_project import solid_vertices
 from typehaus.emit.draw.lineweights import LIGHT
@@ -56,7 +56,8 @@ def crop_breaks(model: ResolvedModel, plane: CutPlane, cut, crop, per_in: float,
         for low, high in spans:
             past = _PAST_IN * per_in
             ends = (low - past, high + past)
-            out.append(_broken(ends, at, upright, _ZIG_IN * per_in))
+            inward = 1.0 if side in ("left", "bottom") else -1.0
+            out.append(_broken(ends, at, upright, _ZIG_IN * per_in, inward))
     return out
 
 
@@ -96,11 +97,14 @@ def _joined(spans: list[tuple[float, float]], gap: float = _JOIN_IN) -> list[tup
     return out
 
 
-def _broken(ends: tuple[float, float], at: float, upright: bool, zig: float) -> Polyline:
+def _broken(ends: tuple[float, float], at: float, upright: bool, zig: float,
+            inward: float = 0.0) -> Polyline:
+    """A line with one zigzag; ``inward`` (+1 or -1) keeps it on the drawing's side."""
     low, high = ends
     middle = (low + high) / 2.0
-    along = [(low, 0.0), (middle - zig, 0.0), (middle - zig / 3.0, zig), (middle + zig / 3.0, -zig),
-             (middle + zig, 0.0), (high, 0.0)]
+    out, back = (2.0 * zig * inward, 0.0) if inward else (zig, -zig)
+    along = [(low, 0.0), (middle - zig, 0.0), (middle - zig / 3.0, out),
+             (middle + zig / 3.0, back), (middle + zig, 0.0), (high, 0.0)]
     points = tuple((at + off, run) if upright else (run, at + off) for run, off in along)
     return Polyline(points=points, layer=BREAK_LAYER, lineweight=LIGHT)
 
@@ -126,8 +130,7 @@ class Shortened:
     def shape(self, shape: BaseGeometry | None) -> BaseGeometry | None:
         if shape is None or shape.is_empty:
             return shape
-        # A corner at each band's edges keeps a leaning side true outside them.
-        return transform(lambda u, z: (u, [self.z(v) for v in z]), shape)
+        return shapely.transform(shape, lambda pts: [self.point(p) for p in pts.tolist()])
 
     def point(self, at: Pt) -> Pt:
         return (at[0], self.z(at[1]))
