@@ -77,6 +77,16 @@ def test_the_section_calls_out_the_details_it_passes_through(catlin_model_ro,
     assert not dangling, f"callouts point at sheets that do not exist: {dangling}"
 
 
+def test_a_detail_names_every_drawing_that_calls_it(catlin_model_ro, catlin_sheet_index):
+    """The foundation plan's bubbles count, and a second section is not dropped."""
+    from typehaus.emit.draw.section_callouts import called_from
+
+    catlin_sheet_index()
+    calls = called_from(catlin_model_ro)
+    assert any(k.startswith("detail.wall_foundation:") and "S-100" in v for k, v in calls.items())
+    assert any(v.count("A-30") > 1 for v in calls.values())
+
+
 def test_a_callout_is_a_polyline_and_never_a_symbol(catlin_model_ro):
     """``plan_marks`` documents why: both writers dispatch Symbol off a closed vocabulary
     and an unlisted name falls through and renders as a window glass bar."""

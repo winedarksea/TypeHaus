@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.element_places import element_places
 from typehaus.emit.draw.hardware_marks import hardware_items
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.hardware_schedule import scope_words
@@ -33,7 +34,9 @@ def concrete_table(model: ResolvedModel) -> ScheduleTable | None:
 
     marks = foundation_marks(model)
     known = {**marks.concrete, **marks.column}
-    grouped: dict[tuple, tuple[set[str], set[str]]] = {}
+    places = element_places(model)
+    #: ``mix -> (foundation sheet -> its marks, the pours no plan marks)``
+    grouped: dict[tuple, tuple[dict[str, set[str]], set[str]]] = {}
     for element in model.plan.all_elements():
         ref = getattr(element, "assembly", None)
         spec = concrete_spec_of(model.plan, ref) if isinstance(ref, str) and ref else None
@@ -46,20 +49,21 @@ def concrete_table(model: ResolvedModel) -> ScheduleTable | None:
                                       spec.exposure_c))),
                spec.scm or "", spec.bar_coating or "",
                inches_text(aggregate) if aggregate else "")
-        drawn, other = grouped.setdefault(key, (set(), set()))
+        drawn, other = grouped.setdefault(key, ({}, set()))
         if element.tag in known:
-            drawn.add(known[element.tag])
+            sheet = places.get(element.tag, ("", ""))[0]
+            drawn.setdefault(sheet, set()).add(known[element.tag])
         else:
             other.add(_flatwork_words(model, ref, element))
     if not grouped:
         return None
-    where = view_index(model).cite("foundation.plan")
+    where = view_index(model).series("foundation.plan")
     rows = []
     for n, (key, (drawn, other)) in enumerate(
             sorted(grouped.items(), key=lambda item: item[0], reverse=True), 1):
         fc, w_cm, air, tolerance, exposure, scm, bars, aggregate = key
-        used = ([mark_list(drawn) + (f" on {where}" if where else "")] if drawn else []
-                ) + sorted(other)
+        used = [mark_list(marked) + (f" on {sheet}" if sheet else "")
+                for sheet, marked in sorted(drawn.items())] + sorted(other)
         rows.append((str(n), f"{fc:,.0f} psi", f"{w_cm:.2f}" if w_cm else NOT_STATED,
                      (f"{air:g}%" + (f" ± {tolerance:g}%" if tolerance else "")) if air
                      else "None required" if "F0" in exposure.split() else NOT_STATED,

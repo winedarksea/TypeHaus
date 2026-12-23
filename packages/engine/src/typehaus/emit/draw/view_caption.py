@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.emit.draw.pdf_navigation import add_link
+from typehaus.emit.draw.pdf_navigation import add_place
 from typehaus.emit.draw.sheet_furniture import bar_length, paper_axes, scale_bar
 from typehaus.emit.draw.sheet_geometry import BAR_LANE_IN, PAD_IN, Rect, Size, content_box, keep_out
 from typehaus.emit.draw.sheet_style import (
@@ -86,13 +86,16 @@ class Caption:
 
 
 def draw_caption(fig, caption: Caption, x: float, top: float, width_in: float,
-                 size: Size, sheet: str) -> None:
-    """``caption`` with its upper-left corner at ``(x, top)`` of ``sheet``."""
+                 size: Size, sheet: str, over: float | None = None) -> None:
+    """``caption`` with its upper-left corner at ``(x, top)`` of ``sheet``. ``over`` is the top
+    of its drawing, where the sheet has others: a reference to this one opens on it."""
     from matplotlib.patches import Circle
 
     ax = paper_axes(fig, size)
     lines = caption.lines(width_in)
-    wide, _high = caption.size(width_in)
+    wide, high = caption.size(width_in)
+    if over is not None:
+        add_place(sheet, caption.bubble, (x, top - high, x + width_in, over))
     rule = top - max(len(lines) * _LINE_IN + 0.06, _RADIUS_IN)
     text_x = x + _TEXT_X_IN
     ax.add_patch(Circle((x + _RADIUS_IN, rule), _RADIUS_IN, facecolor="white", edgecolor=INK,
@@ -111,10 +114,6 @@ def draw_caption(fig, caption: Caption, x: float, top: float, width_in: float,
     for i, line in enumerate(below):
         y = middle - i * _SUB_IN
         ax.text(at, y, line, ha="left", va="center", **text_kw(CAPTION, color=INK))
-        if caption.called_from and line.endswith(caption.called_from):
-            end = at + text_width(line, CAPTION)
-            add_link(sheet, (end - text_width(caption.called_from, CAPTION), y - 0.07, end,
-                             y + 0.07), caption.called_from.rpartition("/")[2])
     ax.set_xlim(0.0, size[0])
     ax.set_ylim(0.0, size[1])
 

@@ -68,7 +68,8 @@ def floor_sheet(model: ResolvedModel, storey: str, view: StoreyView) -> Scene | 
             parts.append(part)
         if len(parts) == 1 + len(others):
             return _arranged(level, storey, (scale, label), paper, parts[0],
-                             storey_key(model, storey, view), garage=view.name == "GARAGE")
+                             storey_key(model, storey, view), garage=view.name == "GARAGE",
+                             house=model)
     return _least(model, level, storey, view, paper) if view.half else None
 
 
@@ -88,7 +89,7 @@ def _least(model: ResolvedModel, level: ResolvedModel, storey: str, view: Storey
                "%s runs off its sheet: at %s it needs %.1f x %.1f in, and there is "
                "%.1f x %.1f", view.id, rung[1], *part.size(), vw, vh - CAPTION_IN)
     return _arranged(level, storey, rung, paper, part, storey_key(model, storey, view),
-                     garage=view.name == "GARAGE")
+                     garage=view.name == "GARAGE", house=model)
 
 
 def _framed(storey: str, held, paper, part: Part) -> Scene:
@@ -100,7 +101,7 @@ def _framed(storey: str, held, paper, part: Part) -> Scene:
 
 
 def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
-              key_plan: KeyPlan | None, garage: bool) -> Scene:
+              key_plan: KeyPlan | None, garage: bool, house: ResolvedModel) -> Scene:
     """The plan at the top left; key and tables in the paper beside it."""
     vx, vy, vw, vh = viewport_box(paper)
     top, right = vy + vh, vx + vw
@@ -128,7 +129,8 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part,
         key, size = _key(part, rung[0], model_at(rect[0], rect[3]))
         nodes += key.finished()
         below = (vx + 0.1, vy + CAPTION_IN + 0.1, left + w, top - h - 0.3)
-        pieces = _tables(model, part, paper, rect, size, (arrow, stamp, corner), garage, below)
+        notes = note_block(model, part, garage, storey, house)
+        pieces = _tables(model, notes, part, paper, rect, size, (arrow, stamp, corner), below)
     cx, cy = model_at(vx + vw / 2.0, vy + vh / 2.0)
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), center=(cx, cy), scale=rung[0],
                   scale_label=rung[1])
@@ -143,12 +145,10 @@ def _key(part: Part, scale: float, at) -> tuple[Canvas, tuple[float, float]]:
     return c, size
 
 
-def _tables(model, part: Part, paper, rect: Rect, key, avoid, garage: bool,
-            below: Rect) -> tuple:
+def _tables(model, notes, part: Part, paper, rect: Rect, key, avoid, below: Rect) -> tuple:
     """The first of (all tables, notes alone) that prints whole in ``rect`` round the key."""
     from typehaus.emit.draw.schedules.paged_tables import Area, paginate
 
-    notes = note_block(model, part, garage)
     openings = opening_blocks(model, part.openings, escape_openings(model))
     walls = wall_table(part.types) if part.types is not None else None
     last = [*([walls] if walls else []), *room_block(part), notes]

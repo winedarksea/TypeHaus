@@ -20,7 +20,10 @@
    view the set leaves out is not cited.
 2. **Sheets.** A view gets a sheet of its own unless the house groups it. Never write a sheet
    number into a note or a drawing: cite the view (`view_index(model).cite("schedule.doors")`).
-3. **Overflow.** Tables flow round the drawings; what does not fit goes on `<sheet>.1`, and the
+3. **Links.** Every sheet number printed on a page is a link, found as the page is saved
+   (`emit/draw/sheet_references.py`); `7/A-501` opens that drawing. A number the set does not have
+   is listed when the print ends. Never add a link by hand.
+4. **Overflow.** Tables flow round the drawings; what does not fit goes on `<sheet>.1`, and the
    print warns.
 
 ## What a house sets (`preferences.toml`)
@@ -36,6 +39,9 @@ number = "A-201"
 title = "North and south elevations"
 views = ["elevation.north", {id = "elevation.south", scale = "1/4"}]
 ```
+
+The JSON beside the PDF carries an `issue_id`, the short name of one print: it changes when the
+model or the sheet layout does.
 
 An unknown id, a view listed twice or a number already taken stops the print and says which.
 

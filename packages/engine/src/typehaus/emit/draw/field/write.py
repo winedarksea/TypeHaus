@@ -19,7 +19,11 @@ from typehaus.emit.draw.field.pages import FieldPage, FieldSheet, draw_page, pla
 from typehaus.emit.draw.field.strip import STRIP_IN
 from typehaus.emit.draw.issue_status import COVER
 from typehaus.emit.draw.paper import ARCH_D, LEDGER
-from typehaus.emit.draw.pdf_navigation import SheetLink, add_navigation, collect_links
+from typehaus.emit.draw.pdf_navigation import (
+    add_navigation,
+    collect_links,
+    report_dead_references,
+)
 from typehaus.emit.draw.print_report import on_sheet
 from typehaus.emit.draw.sheet_frame import set_paper
 from typehaus.emit.draw.sheet_geometry import (
@@ -150,9 +154,8 @@ def write_field_set(model: ResolvedModel, output: Path, sheets: Sequence[SheetSp
                 for page in range(len(sheet.pages)):
                     draw_page(pdf, model, sheet, page, COVER)
                     rows.append((sheet.label(page), sheet.title))
+        report_dead_references({*opens, *(label for label, _title in rows)})
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(target.getvalue())
-    links = [SheetLink(link.sheet, link.rect, opens.get(link.target, link.target))
-             for link in links]
-    add_navigation(output, rows, links, LEDGER, title=title)
+    add_navigation(output, rows, links, LEDGER, title=title, opens=opens)
     return output, rows

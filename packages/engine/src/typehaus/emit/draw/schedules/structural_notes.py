@@ -64,7 +64,7 @@ def where_to_find(model: ResolvedModel, house_dir: Path | None = None) -> list[s
     referred to."""
     index = view_index(model)
     return [f"{subject}: {ref}." for subject, ref in (
-        ("Foundations, reinforcing and slab joints", index.cite("foundation.plan")),
+        ("Foundations, reinforcing and slab joints", index.series("foundation.plan")),
         ("Floor and roof framing, member schedules", index.series("framing", "roof_framing")),
         ("Braced walls and hold-downs", index.series("bracing")),
         ("Connectors and fasteners", index.cite("schedule.hardware")),

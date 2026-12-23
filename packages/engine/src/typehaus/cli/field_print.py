@@ -25,9 +25,13 @@ def write_field_print(model, house: Path, preferences, profile, report, checklis
     from typehaus.emit.draw.issue_status import engineering_line
     from typehaus.emit.draw.paper import ARCH_D
     from typehaus.emit.draw.print_report import collect_issues, worst_first
-    from typehaus.emit.draw.sheet_manifest import sheet_manifest, write_sheet_manifest
+    from typehaus.emit.draw.sheet_manifest import (
+        issue_id,
+        sheet_manifest,
+        write_sheet_manifest,
+    )
     from typehaus.emit.draw.sheets import build_sheet_index
-    from typehaus.emit.draw.title_block import set_issue_status
+    from typehaus.emit.draw.title_block import set_issue_id, set_issue_status
 
     # Drawn at the sheets' own scale, so the reduced set's DO NOT SCALE does not apply.
     issue = issue_status(preferences, ARCH_D, sealed=sealed)
@@ -38,7 +42,8 @@ def write_field_print(model, house: Path, preferences, profile, report, checklis
             with collect_issues():   # the 24x36 sheets': these pages find their own
                 sheets = build_sheet_index(model, preferences, profile, paper=ARCH_D,
                                            house_dir=house, sets=sets, report=report)
-        with collect_issues() as issues:
+        set_id = issue_id(content_hash, sheets)
+        with set_issue_id(set_id), collect_issues() as issues:
             path, index = write_field_set(
                 model, output, sheets, preferences,
                 title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}, field pages")
@@ -46,7 +51,7 @@ def write_field_print(model, house: Path, preferences, profile, report, checklis
     manifest = sheet_manifest(index, pdf_name=path.name, paper="ledger", issue=issue,
                               printed_at=date.today().isoformat(),
                               engine_version=engine_version(), content_hash=content_hash,
-                              issues=worst_first(issues))
+                              issues=worst_first(issues), issue_id=set_id)
     console.print(f"wrote {write_sheet_manifest(path.with_suffix('.json'), manifest)}")
     print_issues(issues)
     return path

@@ -222,34 +222,35 @@ def _joint_nails(model: ResolvedModel, item: HardwareItem, marks: dict[str, str]
     return None
 
 
-def _shown_on(model: ResolvedModel) -> dict[str, list[str]]:
-    """``part -> plan families`` whose plans mark or schedule it."""
+def _shown_on(model: ResolvedModel) -> dict[str, dict[str, None]]:
+    """``part -> the framing views`` whose plans mark or schedule it."""
     from typehaus.emit.draw.framing_hardware import level_hardware
     from typehaus.emit.draw.framing_levels import framed_levels
-    from typehaus.emit.draw.roof_framing_level import roof_frame
+    from typehaus.emit.draw.roof_framing_level import roof_frame, roof_groups, roof_view_id
     from typehaus.emit.draw.roof_framing_schedule import roof_hardware
 
-    out: dict[str, list[str]] = {}
+    level_of = {s.tag: primary.tag for primary, here in model.plan.levels() for s in here}
+    out: dict[str, dict[str, None]] = {}
     for storey in dict.fromkeys(floor.storey for floor in model.floors):
         if levels := framed_levels(model, storey):
             for place in level_hardware(model, levels):
-                out.setdefault(place.part, []).append("framing")
-    frame = roof_frame(model, [roof.tag for roof in model.roofs])
-    for place in roof_hardware(model, frame)[0] if frame is not None else ():
-        out.setdefault(place.part, []).append("roof_framing")
+                out.setdefault(place.part, {})[f"framing.{level_of.get(storey, storey)}"] = None
+    for tags in roof_groups(model):
+        frame = roof_frame(model, tags)
+        for place in roof_hardware(model, frame)[0] if frame is not None else ():
+            out.setdefault(place.part, {})[roof_view_id(tags)] = None
     return out
 
 
-def _sheets(model: ResolvedModel, item: HardwareItem, shown: dict[str, list[str]]) -> str:
+def _sheets(model: ResolvedModel, item: HardwareItem, shown: dict[str, dict[str, None]]) -> str:
     index = view_index(model)
-    found = [index.series(family) for family in dict.fromkeys(shown.get(item.part, ()))]
     item_roles = {row["role"] for row in item.rows}
+    found = index.span(shown.get(item.part, ()))
     if item_roles & _HOLD_DOWNS:
-        found = [index.series("bracing")]
+        found = index.series("bracing")
     elif item.family == ANCHOR and not found:
-        found = [index.cite("foundation.plan")]
-    return ", ".join(dict.fromkeys(s for s in found if s)) or (
-        "Typical" if item_roles & _EVERYWHERE else "—")
+        found = index.series("foundation.plan")
+    return found or ("Typical" if item_roles & _EVERYWHERE else "—")
 
 
 def _open_items(items: Sequence[HardwareItem]) -> list[OpenItem]:
