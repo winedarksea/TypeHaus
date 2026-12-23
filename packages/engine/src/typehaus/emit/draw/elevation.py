@@ -67,7 +67,7 @@ ELEVATION_SCALE = 0.1875
 _LOG = logging.getLogger(__name__)
 _STAND_M = 0.1   #: how far a unit's stand may reach past it
 #: Lines that stop short of the lettering that stands on them.
-_CUT_BY_MARKS = frozenset({"A-WALL-FINI", "A-DOOR-ELEV"})
+_CUT_BY_MARKS = frozenset({"A-WALL-FINI", "A-ROOF-PATT", "A-DOOR-ELEV"})
 
 #: Project-axis view keys (see ``elevation_project._VIEWS``), not compass names: with a
 #: rotated ``Site.true_north`` the face a key looks at is named by :func:`display_facing`.
@@ -146,7 +146,7 @@ def project_elevation(model: ResolvedModel, facing: str,
     sky = above_ground(ground)
     hidden = hidden_foundation(model, pieces, sky, grade_z)
     volumes = masses(model, seen, sky)
-    emit_tone(b, pieces, sky)
+    emit_tone(b, model, view, pieces, sky)
     for piece in pieces:
         emit_piece(b, piece, facade_depth, sky)
     emit_outlines(b, volumes, seen, facade_depth)
@@ -254,6 +254,9 @@ def busy_shapes(drawn: ProjectedElevation) -> BaseGeometry:
     if drawn.marks.rails is not None:
         shapes += [box(*inches(part).bounds)
                    for part in getattr(drawn.marks.rails, "geoms", [drawn.marks.rails])]
+    # A key inside a machine would name the machine.
+    shapes += [box(*inches(piece.geometry).bounds) for piece in drawn.pieces
+               if piece.candidate.kind == "equipment"]
     shapes += [inches(found.shape.boundary) for found in drawn.hidden]
     return overlay.union_all([shape for shape in shapes if not shape.is_empty])
 

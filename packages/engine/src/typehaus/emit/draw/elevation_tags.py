@@ -20,10 +20,10 @@ from typehaus.emit.draw.elevation_openings import _panel_for, _visible_by_uid
 from typehaus.emit.draw.elevation_project import ElevationView, VisiblePiece
 from typehaus.emit.draw.floor_sheet.canvas import pill
 from typehaus.emit.draw.lineweights import LIGHT
+from typehaus.emit.draw.opening_level import opening_level
 from typehaus.emit.draw.plan_marks import MARK_LAYER, opening_type_marks
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
 from typehaus.emit.draw.typography import CHAR_ASPECT, TAG_PT, level_feet_inches, model_in_per_pt
-from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import overlay
 from typehaus.resolve.model import ResolvedModel
@@ -46,16 +46,16 @@ class OpeningTarget:
     uid: str
     mark: str
     is_door: bool
-    storey: str
+    floor: str   #: what its heights are measured from, in words
     u0: float
     z0: float
     u1: float
     z1: float
     #: The R.O. and everything of the opening drawn around it (casing, cap, pan).
     bounds: tuple[float, float, float, float]
-    sill_m: float  # the schedules' "RO sill": above the storey datum
+    sill_m: float  # the schedules' "RO sill": above that floor
     head_m: float
-    datum_m: float  # the storey datum, for ordering the key
+    datum_m: float  # that floor's elevation
     #: ``SILL 3'-0"`` where the mark stands at more than one height on its floor.
     note: str = ""
 
@@ -80,8 +80,8 @@ def opening_marks(model: ResolvedModel, pieces: list[VisiblePiece],
     marks = opening_type_marks(model)
     stands: dict[tuple[str, str], set[str]] = {}
     for opening in model.openings:
-        if (mark := marks.get(opening.tag)) and (wall := model.wall(opening.host_wall)):
-            stands.setdefault((mark, wall.storey), set()).add(_fi(ro_sill_m(model, opening) or 0.0))
+        if (mark := marks.get(opening.tag)) and (level := opening_level(model, opening)):
+            stands.setdefault((mark, level[0]), set()).add(_fi(ro_sill_m(model, opening) or 0.0))
     visible = _visible_by_uid(pieces)
     # An opening's own casing and cap (``cladding_trim`` tagged with it) are part of it.
     own_trim: dict[str, list[BaseGeometry]] = {}
@@ -92,22 +92,22 @@ def opening_marks(model: ResolvedModel, pieces: list[VisiblePiece],
     for opening in model.openings:
         mark, region = marks.get(opening.tag), visible.get(opening.uid)
         wall = model.wall(opening.host_wall)
-        if mark is None or region is None or region.is_empty or wall is None:
+        level = opening_level(model, opening)
+        if mark is None or region is None or region.is_empty or wall is None or level is None:
             continue
         panel = _panel_for(opening, wall, region, view)
         if panel is None or region.area < _MIN_VISIBLE * panel.width * panel.height:
             continue
         sill = ro_sill_m(model, opening) or 0.0
-        storey = model.plan.storey(wall.storey)
         rb = overlay.union_all([region, *own_trim.get(opening.tag, [])]).bounds
         out.append(OpeningTarget(
             tag=opening.tag, uid=opening.uid, mark=mark, is_door=opening.is_door,
-            storey=wall.storey, u0=panel.u0, z0=panel.z0, u1=panel.u1, z1=panel.z1,
+            floor=level[0], u0=panel.u0, z0=panel.z0, u1=panel.u1, z1=panel.z1,
             bounds=(min(rb[0], panel.u0), min(rb[1], panel.z0),
                     max(rb[2], panel.u1), max(rb[3], panel.z1)),
             sill_m=sill, head_m=sill + opening.height_m,
-            datum_m=storey.elevation.meters if storey is not None else panel.z0,
-            note=f"SILL {_fi(sill)}" if len(stands[mark, wall.storey]) > 1 else ""))
+            datum_m=level[1],
+            note=f"SILL {_fi(sill)}" if len(stands[mark, level[0]]) > 1 else ""))
     tagged = {target.tag for target in out}
     rails = [p.geometry for p in pieces if p.candidate.family == "rail"]
     trim = [p.geometry for p in pieces
@@ -205,13 +205,13 @@ def height_rows(targets: tuple[OpeningTarget, ...]) -> list[tuple[str, ...]]:
 
     groups: dict[tuple[str, str, str], tuple[float, set[str]]] = {}
     for target in targets:
-        key = (target.storey, _fi(target.sill_m), _fi(target.head_m))
+        key = (target.floor, _fi(target.sill_m), _fi(target.head_m))
         groups.setdefault(key, (target.datum_m, set()))[1].add(target.mark)
     ordered = sorted(groups.items(), key=lambda item: (
         -item[1][0], item[0][0], min(map(mark_key, item[1][1]))))
-    return [(f"{storey_name(storey)}, {level_feet_inches(datum / M_PER_IN)}",
+    return [(f"{floor}, {level_feet_inches(datum / M_PER_IN)}",
              ", ".join(sorted(found, key=mark_key)), sill, head)
-            for (storey, sill, head), (datum, found) in ordered]
+            for (floor, sill, head), (datum, found) in ordered]
 
 
 def _covered(mark: BaseGeometry, shapes: list[BaseGeometry]) -> float:

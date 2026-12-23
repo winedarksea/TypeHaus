@@ -173,7 +173,7 @@ def _inset(model: ResolvedModel, view: ElevationView, candidates: Sequence[Candi
     if not marks.targets:
         return None
     b = SceneBuilder(name="elevation-part", units="in")
-    emit_tone(b, pieces, window)
+    emit_tone(b, model, view, pieces, window)
     for piece in pieces:
         emit_piece(b, piece, depth, window)
     emit_opening_glyphs(b, model, pieces, view)

@@ -4,6 +4,7 @@ under it. Light falls from the upper left at 45 degrees, so a shadow is as deep 
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 import shapely
@@ -12,22 +13,26 @@ from shapely.geometry import Polygon
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.elevation_linework import inches
-from typehaus.emit.draw.elevation_project import VisiblePiece
+from typehaus.emit.draw.elevation_project import ElevationView, VisiblePiece
 from typehaus.emit.draw.scene import Hatch, SceneBuilder
 from typehaus.resolve import overlay
 from typehaus.resolve.ceiling_over import polygon_parts
+from typehaus.resolve.model import ResolvedModel
 
 GLASS, SHADOW, GLASS_IN_SHADOW = "#dfe5e9", "#dedede", "#c3cbd1"
 TONE_LAYER = "A-WALL-PATT"
 
 _NEAREST_M, _FARTHEST_M = 0.08, 1.3   #: an overhang between these throws a shadow worth drawing
 _PLANE_M = 0.05
+_EAVE_M = 0.25   #: gutter, fascia and roof edge together
+_FLAT = 0.02
 _MIN_TONE_M2 = 0.004
 
 
-def emit_tone(b: SceneBuilder, pieces: Sequence[VisiblePiece], sky: BaseGeometry) -> None:
+def emit_tone(b: SceneBuilder, model: ResolvedModel, view: ElevationView,
+              pieces: Sequence[VisiblePiece], sky: BaseGeometry) -> None:
     """Shadow on walls, then glass, lit and shaded. Under every line of the drawing."""
-    shade = _shadows(pieces, sky)
+    shade = _shadows(_casters(model, view, pieces), pieces, sky)
     walls = [p.geometry for p in pieces if p.candidate.family in ("body", "trim", "door", "sash")]
     glass = [p.geometry for p in pieces if p.candidate.family == "glaz"]
     if shade is not None and walls:
@@ -40,9 +45,34 @@ def emit_tone(b: SceneBuilder, pieces: Sequence[VisiblePiece], sky: BaseGeometry
         _fill(b, dark, GLASS_IN_SHADOW)
 
 
-def _shadows(pieces: Sequence[VisiblePiece], sky: BaseGeometry) -> BaseGeometry | None:
+def _casters(model: ResolvedModel, view: ElevationView,
+             pieces: Sequence[VisiblePiece]) -> list[tuple[float, BaseGeometry]]:
+    """Each roof part's depth and outline there. A slope seen face-on recedes behind its eave,
+    so only the eave's own strip of it stands at the eave's depth."""
+    away = {roof.uid for roof in model.roofs
+            if any(abs(plane.equation[1 if view.u_axis == "x" else 0]) > _FLAT
+                   for plane in roof.planes)}
+    parts = [(p.candidate.uid.split("::")[0].split("-")[0], p) for p in pieces
+             if p.candidate.kind in ("roof", "roof_edge")]
+    eaves: dict[str, float] = {}
+    for uid, part in parts:
+        eaves[uid] = min(part.silhouette.bounds[1], eaves.get(uid, math.inf))
+    out = []
+    for uid, part in parts:
+        shape = part.silhouette
+        if uid in away:
+            u0, z0, u1, _z1 = shape.bounds
+            top = eaves[uid] + _EAVE_M
+            if z0 >= top:
+                continue
+            shape = overlay.intersection(shape, shapely.box(u0, z0, u1, top))
+        out.append((part.candidate.near_depth, shape))
+    return out
+
+
+def _shadows(casters: Sequence[tuple[float, BaseGeometry]], pieces: Sequence[VisiblePiece],
+             sky: BaseGeometry) -> BaseGeometry | None:
     """What the roofs' overhangs shade, on every plane of wall behind them."""
-    casters = [p for p in pieces if p.candidate.kind in ("roof", "roof_edge")]
     planes: dict[int, list[VisiblePiece]] = {}
     for piece in pieces:
         if piece.candidate.family in ("body", "sash", "glaz", "door"):
@@ -53,10 +83,10 @@ def _shadows(pieces: Sequence[VisiblePiece], sky: BaseGeometry) -> BaseGeometry 
         wall = overlay.intersection(overlay.union_all([p.geometry for p in members]), sky)
         if wall.is_empty:
             continue
-        for caster in casters:
-            reach = depth - caster.candidate.near_depth
+        for near, shape in casters:
+            reach = depth - near
             if _NEAREST_M < reach < _FARTHEST_M:
-                cast = overlay.intersection(_swept(caster.silhouette, reach), wall)
+                cast = overlay.intersection(_swept(shape, reach), wall)
                 out += polygon_parts(cast)
     return shapely.MultiPolygon(polygon_parts(overlay.union_all(out))) if out else None
 

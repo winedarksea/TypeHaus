@@ -54,7 +54,6 @@ from typehaus.emit.draw.trade_sheet import glyphs
 from typehaus.emit.draw.trade_sheet.place import Labels, along
 from typehaus.emit.draw.trade_sheet.sheet import Drawn
 from typehaus.model.project import Site
-from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import is_flatwork
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, union_all
@@ -182,7 +181,9 @@ def _building_names(c: Canvas, labels: Labels, model: ResolvedModel, built) -> N
         shape = shape_in(building.footprint)
         x0, y0, x1, y1 = shape.bounds
         lines = [(building.label, NAME), (f"{building.area_ft2:,.0f} SF", TAG)]
-        lines += [(f"{words.upper()} EL. {at}", TAG) for words, at in floor_levels(model, building)]
+        for words, at in floor_levels(model, building):
+            floor, edge, where = words.upper().partition(" AT ")
+            lines += [(f"{floor} EL. {at}", TAG), *([(f"AT {where}", TAG)] if edge else [])]
         x, y = (x0 + x1) / 2.0, (y0 + y1) / 2.0 + 0.17 * (len(lines) - 1) / 2.0 * c.per
         if building.label == OPEN_ROOF:
             labels.near(_inside(shape), [building.label, f"{building.area_ft2:,.0f} SF"],
@@ -254,8 +255,7 @@ def _outworks(c: Canvas, model: ResolvedModel, covered) -> list:
         line = LineString([to_in(p) for p in wall.axis])
         if line.length < 1.0 or covered.buffer(12.0).covers(line.centroid):
             continue
-        thick = sum(layer.thickness_m for layer in wall.layers) / M_PER_IN
-        walls.append(line.buffer(max(thick, 6.0) / 2.0, cap_style=2))
+        walls += [ring_in(layer.polygon) for layer in wall.layers if layer.thickness_m > 1e-9]
     if walls:
         standing = union_all(walls)
         draw_shape(c, standing, BUILDING, PROFILE, HOUSE_TINT, soft=6.0)

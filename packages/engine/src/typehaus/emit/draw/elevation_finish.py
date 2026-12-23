@@ -151,7 +151,7 @@ def emit_cladding_texture(b: SceneBuilder, model: ResolvedModel,
             pitch *= 2.0   # nearer than this the courses print as a grey
         light = beyond or module.broken or pitch * scale / 12.0 / M_PER_IN < _CLOSE_IN
         for line in _module_lines(piece.geometry, replace(module, pitch=pitch)):
-            b.add(Polyline(points=line, layer="A-WALL-FINI",
+            b.add(Polyline(points=line, layer="A-ROOF-PATT" if module.broken else "A-WALL-FINI",
                            lineweight=FAINT if light else _TEXTURE_WEIGHT,
                            uid=candidate.uid, tag=candidate.tag))
 

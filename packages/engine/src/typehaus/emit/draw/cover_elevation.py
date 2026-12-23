@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 _GROUND_PEN = CUT_PEN * 1.6  #: the ground, over the outline's weight
 _LIFT = 0.4                  #: share of the unused height that goes under the ground line
-_SCREENED = frozenset({"A-WALL-FINI", "A-WALL-BEYD"})
+_SCREENED = frozenset({"A-WALL-FINI", "A-ROOF-PATT", "A-WALL-BEYD"})
 #: Pipes and boxes that stand on a roof or a wall: the keyed elevations show them.
 _LEFT_OUT = frozenset({"vent", "equipment"})
 _GROUND_RUN = 0.06           #: ground line past the building each side, of its width

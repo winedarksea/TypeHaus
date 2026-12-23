@@ -9,12 +9,12 @@ from shapely.ops import nearest_points
 
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas, polygons
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
-from typehaus.emit.draw.site_metrics import OPEN_ROOF
+from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings
 from typehaus.emit.draw.siteplan_annotate import (
-    _nearest_point_to_edge,
     _offset_edge,
     _project_onto_segment,
 )
+from typehaus.emit.draw.siteplan_facts import nearest_yard_wall
 from typehaus.emit.draw.siteplan_frame import shape_in, to_in
 from typehaus.emit.draw.siteplan_ground import BUILDING, SETBACK
 from typehaus.emit.draw.structural_common import feet_inches
@@ -54,8 +54,8 @@ def setback_dims(c: Canvas, model: ResolvedModel, site: Site) -> None:
     parcel = [p.xy_m for p in site.parcel]
     if len(parcel) < 3:
         return
-    corners = [p for wall in model.walls for p in wall.axis]
-    for spec in site.setbacks:
+    built = [shape_in(b.footprint) for b in buildings(model)]
+    for spec in site.setbacks:   # every line first: a figure steers clear of them all
         a, b = parcel[spec.edge % len(parcel)], parcel[(spec.edge + 1) % len(parcel)]
         need = spec.distance.meters
         line = _offset_edge(a, b, need)
@@ -64,11 +64,16 @@ def setback_dims(c: Canvas, model: ResolvedModel, site: Site) -> None:
         inboard = 0.11 if need / M_PER_IN / c.per < 0.4 else -0.11
         beside(c, *line, f"{(spec.label or 'YARD').upper()} SETBACK {feet_inches(need)} MIN.",
                inboard, NOTE, SETBACK, spots=ALONG)
-        nearest = _nearest_point_to_edge(corners, a, b)
-        if nearest is None:
-            continue
-        foot = _project_onto_segment(nearest, a, b)
-        dimension(c, to_in(foot), to_in(nearest), feet_inches(math.dist(nearest, foot)))
+    for spec in site.setbacks:
+        a, b = parcel[spec.edge % len(parcel)], parcel[(spec.edge + 1) % len(parcel)]
+        if (wall := nearest_yard_wall(model, a, b)) is not None:
+            foot = _project_onto_segment(wall[0], a, b)
+            dimension(c, to_in(foot), to_in(wall[0]), feet_inches(wall[1]))
+        edge = LineString([to_in(a), to_in(b)])
+        if built:
+            nearest = min(built, key=edge.distance)
+            ends = _facing(c, edge, nearest)
+            dimension(c, *ends, feet_inches(math.dist(*ends) * M_PER_IN))
 
 
 def dimension(c: Canvas, p0, p1, text: str) -> None:

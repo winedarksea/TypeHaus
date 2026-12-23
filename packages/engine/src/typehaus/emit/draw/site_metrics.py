@@ -130,15 +130,21 @@ def buildings(model: ResolvedModel) -> list[Building]:
     return out
 
 
-def building_heights(model: ResolvedModel) -> tuple[float, float] | None:
-    """The tallest roof over finished grade, metres: to its ridge, and to halfway between eave
-    and ridge, which is where many zoning codes measure a sloped roof."""
+def building_heights(model: ResolvedModel,
+                     building: Building | None = None) -> tuple[float, float] | None:
+    """The tallest roof (over ``building``) above finished grade, metres: to its ridge, and to
+    halfway between eave and ridge, where many zoning codes measure a sloped roof."""
+    from shapely.geometry import Polygon
+
     from typehaus.resolve.roof_finished import finished_roof_elevations
 
-    if not model.roofs or model.plan.project.site.grade is None:
+    roofs = model.roofs if building is None else [
+        r for r in model.roofs if len(r.footprint) >= 3
+        and (shape := Polygon(r.footprint)).intersection(building.footprint).area > shape.area / 2]
+    if not roofs or model.plan.project.site.grade is None:
         return None
     grade = model.plan.project.site.grade.meters
-    eave, ridge = max((finished_roof_elevations(model, roof) for roof in model.roofs),
+    eave, ridge = max((finished_roof_elevations(model, roof) for roof in roofs),
                       key=lambda ends: ends[1])
     return ridge - grade, (eave + ridge) / 2.0 - grade
 
@@ -249,11 +255,20 @@ def coverage_table(model: ResolvedModel, site: Site, *,
                      f"({total_impervious / lot * 100.0:.1f}%)", ""))
     heights = building_heights(model)
     if heights is not None or limits:
-        said = "SEE ELEVATIONS" if heights is None else (
-            "{} to ridge, {} to mid-roof".format(*(
-                feet_inches_8th(h / M_PER_IN) for h in heights)))
+        said = "SEE ELEVATIONS" if heights is None else _height_words(heights)
         rows.append(("BUILDING HEIGHT", said, f"{limits.max_height_ft:.0f}' MAX" if limits else ""))
+    # A district's height is its principal building's: an outbuilding's own limit is not held.
+    for item in found[1:]:
+        own = building_heights(model, item) if item.label != OPEN_ROOF else None
+        if own is not None:
+            rows.append((f"{item.label} HEIGHT", _height_words(own),
+                         "Limit not stated" if limits else ""))
     return rows
+
+
+def _height_words(heights: tuple[float, float]) -> str:
+    return "{} to ridge, {} to mid-roof".format(
+        *(feet_inches_8th(h / M_PER_IN) for h in heights))
 
 
 def _bearing(dx_m: float, dy_m: float, site: Site) -> str:
