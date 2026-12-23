@@ -18,6 +18,7 @@ from shapely.geometry import Point, Polygon
 
 from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown, spiral_na
 from typehaus.checks.code.mn_residential.spiral_doors import door_over_spiral
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable, passed
 from typehaus.resolve.railings.parts import RAILING_CATEGORY
@@ -59,7 +60,7 @@ def stair_arrival_floor(ctx: CheckContext) -> list[Finding]:
 
     cid, code = "code.R311_7_6_stair_arrival_floor", "R311.7.6"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         if getattr(stair, "spiral", None) is not None:
@@ -153,7 +154,7 @@ def stair_head_landing(ctx: CheckContext) -> list[Finding]:
 
     cid, code = "code.R311_7_6_stair_head_landing", "R311.7.6"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         if getattr(stair, "spiral", None) is not None:
@@ -253,7 +254,7 @@ def door_at_stair_head(ctx: CheckContext) -> list[Finding]:
 
     cid, code = "code.R311_7_6_door_at_stair_head", "R311.7.6"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         if getattr(stair, "spiral", None) is not None:

@@ -6,6 +6,7 @@ Shares one table module with the framing solver (header sizing); adds I-joist sp
 from __future__ import annotations
 
 from typehaus.checks._authoring import engineered as _engineered
+from typehaus.checks._authoring import not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.engineering import item_id
@@ -16,6 +17,7 @@ from typehaus.resolve.solid_categories import in_slab_family
 
 from .frost_shield import shielding_wings
 from .published import graded_against_published
+from .slab_floors import slab_floors_reason
 
 # Simplified allowable joist spans (ft) at 16" o.c., residential floor (40 psf live).
 # I-joists by depth; dimensional lumber per IRC R502.3.1(1), SPF #2.
@@ -99,6 +101,8 @@ def ijoist_span(ctx: CheckContext) -> list[Finding]:
     decks = {tag for tag, el in authored.items() if el.service == "deck"}
     floors = [floor for floor in ctx.model.floors if floor.tag not in decks]
     if not floors:
+        if not set(authored) - decks and (reason := slab_floors_reason(ctx)) is not None:
+            return [not_applicable("structural.ijoist_span", reason)]
         out.append(Finding(severity=Severity.WARN, check_id="structural.ijoist_span",
                            message="UNKNOWN — no resolved FloorSystem span to check",
                            result=Result.UNKNOWN))

@@ -21,6 +21,7 @@ from typehaus.checks.code.mn_residential.handrail_geometry import (
     drawn_handrail_findings,
     flight_continuity_findings,
 )
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable
 from typehaus.quantities import inch
@@ -56,7 +57,7 @@ def stair_geometry(ctx: CheckContext) -> list[Finding]:
     even when the design rise and riser count still look mathematically consistent.
     """
     if not ctx.model.stairs:
-        return [_unknown("code.R311_7_stair_geometry", "no resolved stairs", (), "R311.7")]
+        return [no_stairs(ctx, "code.R311_7_stair_geometry", "R311.7")]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         if getattr(stair, "spiral", None) is not None:
@@ -156,7 +157,7 @@ def stair_headroom(ctx: CheckContext) -> list[Finding]:
     """
     cid, code = "code.R311_7_2_stair_headroom", "R311.7.2"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     overhead = OverheadIndex(ctx.model)
     out: list[Finding] = []
     for stair in ctx.model.stairs:
@@ -229,7 +230,7 @@ def stair_landing_depth(ctx: CheckContext) -> list[Finding]:
     """
     cid, code = "code.R311_7_6_landing_depth", "R311.7.6"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         if getattr(stair, "spiral", None) is not None:
@@ -276,7 +277,7 @@ def stair_handrail(ctx: CheckContext) -> list[Finding]:
     from typehaus.model.structure import Railing
 
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     railings: list | None = None  # looked up lazily: a house of short flights needs none
     out: list[Finding] = []
     for stair in ctx.model.stairs:

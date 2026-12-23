@@ -10,7 +10,8 @@ as above 30" when its top is. Oracle: ``houses/catlin/notes/stair_riser_basis.md
 
 from __future__ import annotations
 
-from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _na, _pass
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import inch
@@ -59,7 +60,7 @@ def steps(stair: ResolvedStair) -> list[tuple[float, float, float, bool]]:
 @check(Tier.CODE, CHECK_ID)
 def open_risers(ctx: CheckContext) -> list[Finding]:
     if not ctx.model.stairs:
-        return [_unknown(CHECK_ID, "no resolved stairs", (), _CODE)]
+        return [no_stairs(ctx, CHECK_ID, _CODE)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         tags = (stair.tag,)
