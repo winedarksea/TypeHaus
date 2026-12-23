@@ -12,7 +12,7 @@ from typehaus.emit.draw.framing_hardware import (
     connector_anchor,
     join_words,
 )
-from typehaus.emit.draw.hardware_marks import hardware_items
+from typehaus.emit.draw.hardware_marks import drawn_joints, hardware_items
 from typehaus.emit.draw.roof_framing_level import (
     AS_DRAWN,
     RIDGE,
@@ -148,12 +148,10 @@ def ridge_cover_words(model: ResolvedModel, roof: ResolvedRoof) -> str | None:
 
 def roof_joints(model: ResolvedModel, frame: RoofFrame) -> list[Joint]:
     """The derived ties of these roofs: a joint names a roof, or the ridge member over it."""
-    from typehaus.joints.derive import derived_joints
-
     tags = {roof.tag for roof in frame.roofs}
     ridges = {(m.child_key, roof.storey) for roof in frame.roofs for m in roof.members
               if m.category == RIDGE}
-    return [j for j in derived_joints(model)
+    return [j for j in drawn_joints(model)
             if tags & set(j.members)
             or any((name.partition(":")[2], j.storey) in ridges for name in j.members)]
 

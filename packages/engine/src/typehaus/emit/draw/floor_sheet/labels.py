@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from types import SimpleNamespace
 
+from shapely import prepare
 from shapely.geometry import LineString, Point, Polygon, box
 
 from typehaus.emit.draw._shared import to_in
@@ -358,6 +359,7 @@ def _grid(c: Canvas, shape: Polygon, w: float, h: float):
     nx, ny = (max(1, min(28, math.ceil((hi - lo - d) / (0.09 * c.per))))
               for lo, hi, d in ((x0, x1, w), (y0, y1, h)))
     inner = shape.buffer(0.02)
+    prepare(inner)  # hundreds of boxes are tried against it
     for i in range(nx + 1):
         for j in range(ny + 1):
             at = (x0 + w / 2 + (x1 - x0 - w) * i / nx, y0 + h / 2 + (y1 - y0 - h) * j / ny)

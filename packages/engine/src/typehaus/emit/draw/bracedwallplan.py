@@ -20,6 +20,7 @@ from typehaus.checks.structural.bracing_eval import evaluate_storey
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.braced_wall_linework import LevelDrawing
 from typehaus.emit.draw.braced_wall_marks import (
+    drawn_lines,
     hold_downs,
     sheet_lines,
 )
@@ -31,13 +32,13 @@ from typehaus.emit.draw.schedule_block import (
     emit_block_columns,
     metrics_for,
 )
-from typehaus.resolve.braced_walls import braced_wall_lines, resolved_braced_wall_panels
+from typehaus.resolve.braced_walls import resolved_braced_wall_panels
 from typehaus.resolve.model import ResolvedModel
 
 
 def has_braced_wall_content(model: ResolvedModel, storey: str) -> bool:
     """Does any storey on ``storey``'s level carry a line?"""
-    return any(braced_wall_lines(model, tag) for tag in model.plan.level_of(storey))
+    return any(drawn_lines(model, tag) for tag in model.plan.level_of(storey))
 
 
 def build_braced_wall_plan(model: ResolvedModel, storey: str,

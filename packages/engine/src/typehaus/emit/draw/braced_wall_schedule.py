@@ -18,7 +18,7 @@ from typehaus.checks.structural.bracing_tables import (
     MIN_END_HOLDOWN_LB,
 )
 from typehaus.checks.structural.sill_bearing import sill_anchor_notes
-from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine
+from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine, drawn_lines
 from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.view_index import view_index
@@ -31,7 +31,6 @@ from typehaus.resolve.braced_walls import (
     KIND_INFILL,
     KIND_INTERIOR,
     KIND_PLATE,
-    braced_wall_lines,
     diaphragm_roof_over,
     resolved_braced_wall_panels,
 )
@@ -389,7 +388,7 @@ def _notes(model: ResolvedModel, storey: str, lines: Sequence[SheetLine]) -> Not
                      f"{roof_name(model, roof).lower()} (IRC R301.1.3), on the length provided "
                      "past the length required."
                      + (f" See {register}." if register else ""))
-    kinds = {line.kind for tag in storeys for line in braced_wall_lines(model, tag)}
+    kinds = {line.kind for tag in storeys for line in drawn_lines(model, tag)}
     if KIND_INTERIOR in kinds:
         notes.append("Interior partitions are not braced wall lines on this plan.")
     if KIND_FOUNDATION in kinds:
