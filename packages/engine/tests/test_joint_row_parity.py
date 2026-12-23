@@ -139,8 +139,10 @@ def test_the_joint_counts_are_the_ones_the_house_is_known_to_have(catlin_model_r
     # splits W-B-CS3's PT sill.
     # 69 -> 77 on 2026-11-02: an anchor at each Minn. R. 1309.0404 wall-top block station
     # with none within 8" (two each on W-B-S1 and W-B-S4, four on the north wall line).
-    assert joints["mudsill_anchor"] == 77
-    assert joints["sill_anchor_bolt"] == 28
+    # 77 -> 82 and 28 -> 29 on 2026-12-23: anchors are laid along the board, not the wall axis,
+    # and no gap passes the stated 4'-0"; three pieces too short for two take one.
+    assert joints["mudsill_anchor"] == 82
+    assert joints["sill_anchor_bolt"] == 29
     # Door-cut slab plates shorten one pinned run. 49 -> 43 (decision #112): the six pins under
     # the pantry partitions on SL-M-DECK's cap went with it. The eight x=18' mudsill anchors
     # moved from the pour tops to the reframed walls' slab plates, count unchanged.
