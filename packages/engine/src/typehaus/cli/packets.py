@@ -88,7 +88,8 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
         console.print(f"wrote {packet.path} ({len(packet.index)} sheets)", soft_wrap=True)
     console.print(f"wrote {path}", soft_wrap=True)
     drawn = set().union(*map(_numbers, written))
-    print_issues([found for found in issues if found.sheet in drawn])
+    print_issues([found for found in issues if found.sheet in drawn],
+                 (entry for packet in written for entry in packet.index), set_id)
 
 
 def _numbers(packet: Any) -> set[str]:

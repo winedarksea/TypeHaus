@@ -1,9 +1,13 @@
-"""E-601: one breaker schedule per panel, the service load, the backup system and its runtime.
+"""E-601: one breaker schedule per panel, the service load and the backup system. E-606:
+how long the backup runs.
 Views of ``Library.circuits`` and ``takeoff.electrical``; nothing is summed here."""
 
 from __future__ import annotations
 
+from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.component_words import join_words
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.trade_sheet.marks import (
     DASH,
     circuit_marks,
@@ -15,6 +19,7 @@ from typehaus.emit.draw.trade_sheet.marks import (
 from typehaus.model.nec import NEC
 from typehaus.resolve.model import ResolvedModel
 
+BACKUP, WIRE = "electrical.backup_inverter", "electrical.wire_sizes"
 _RECEPTACLES = frozenset({"receptacle", "gfci", "receptacle_240"})
 _TIER = {"always_on": "ON BACKUP", "surplus": "ON BACKUP, SHEDS FIRST"}
 
@@ -28,7 +33,9 @@ def panel_tables(model: ResolvedModel) -> list[ScheduleTable]:
     tables = [table for table in tables if table.rows]
     if tables:
         last = tables[-1]
-        tables[-1] = ScheduleTable(last.title, last.columns, last.rows, (*last.notes, *_NOTES))
+        sized = any(c.conductor_awg for c in model.plan.library.circuits)
+        tables[-1] = ScheduleTable(last.title, last.columns, last.rows, (*last.notes, *(
+            note for note in _NOTES if sized or not note.startswith("Wire sizes"))))
     tables.append(_service_load(model, names))
     backup = backup_component_rows(model)
     if backup:
@@ -36,7 +43,12 @@ def panel_tables(model: ResolvedModel) -> list[ScheduleTable]:
             "BACKUP POWER COMPONENTS", ("Component", "Qty", "Basis"),
             [(plain(str(row["component"]), names), f"{row['count']}",
               plain(str(row["basis"]), names)) for row in backup]))
-    return tables + _runtime_tables(model)
+    if bare := [c for c in model.plan.library.circuits if not c.conductor_awg]:
+        gaps = open_items_table(model, [OpenItem(
+            f"Wire size not stated on {len(bare)} branch circuit{'s' if len(bare) > 1 else ''}.",
+            "Electrician, before rough-in", key=WIRE)])
+        tables += [gaps] if gaps is not None else []
+    return tables
 
 
 _NOTES = (
@@ -60,7 +72,8 @@ def _panel(model: ResolvedModel, tag: str, letter: str, names) -> ScheduleTable:
         ("Circuit", "Serves", "Breaker", "Volts", "Wire", "Outlet", "Protection", "VA"),
         [(marks[row["circuit"]], plain(str(row["description"]), names),
           f"{row['breaker_amps']} A, {row['poles']}-pole", f"{row['volts']}",
-          wire_words(circuits[row["circuit"]]), str(row["nema"] or DASH),
+          open_cell(WIRE, DASH) if not circuits[row["circuit"]].conductor_awg
+          else wire_words(circuits[row["circuit"]]), str(row["nema"] or DASH),
           protection(model, row),
           f"{row['connected_va']:,.0f}" if row["connected_va"] else DASH) for row in rows])
 
@@ -155,8 +168,8 @@ def _hours(hours: float | None) -> str:
         else f"{hours:.1f} h"
 
 
-def _runtime_tables(model: ResolvedModel) -> list[ScheduleTable]:
-    """The runtime ESTIMATE (→ takeoff/backup_calc.py), or nothing where none is modelled."""
+def runtime_tables(model: ResolvedModel) -> list[ScheduleTable]:
+    """E-606: the runtime ESTIMATE (→ takeoff/backup_calc.py), or nothing where none is modelled."""
     from typehaus.takeoff import backup_runtime_summary
 
     runtime = backup_runtime_summary(model)
@@ -172,10 +185,10 @@ def _runtime_tables(model: ResolvedModel) -> list[ScheduleTable]:
         ("Simultaneous backup load",
          f"{peak['simultaneous_va']:,.0f} VA of "
          + (f"{peak['inverter_kw_continuous']:g} kW continuous"
-            if peak["inverter_kw_continuous"] is not None else "an unstated rating")),
+            if peak["inverter_kw_continuous"] is not None else f"a rating, {item_ref(BACKUP)}")),
         ("Inverter idle draw / efficiency",
-         (f"{idle:g} W" if idle is not None else "not stated") + " / "
-         + (f"{efficiency:.0%}" if efficiency is not None else "not stated")),
+         (f"{idle:g} W" if idle is not None else open_cell(BACKUP)) + " / "
+         + (f"{efficiency:.0%}" if efficiency is not None else open_cell(BACKUP))),
         ("Always-on circuits, no sun", _hours(autonomy["hours_always_on_only"])),
         ("Shed-first circuits, strong day (summer / December)",
          f"{summer['surplus_kwh']:g} / {winter['surplus_kwh']:g} kWh = "
@@ -183,10 +196,28 @@ def _runtime_tables(model: ResolvedModel) -> list[ScheduleTable]:
         (f"48 h always-on, {summer['array_kw']:g} kW array (summer / December)",
          f"{summer['net_kwh_always_on']:+g} / {winter['net_kwh_always_on']:+g} kWh"),
         (f"Dark day + {bridge['longest_night_h']:.1f} h night",
-         f"needs {bridge['required_kwh']:g} kWh, has {bridge['usable_kwh']:g}"),
+         f"Needs {bridge['required_kwh']:g} kWh, has {bridge['usable_kwh']:g}"),
     ]
+    lacking = [words for value, words in (
+        (peak["inverter_kw_continuous"], "continuous rating"), (idle, "idle draw"),
+        (efficiency, "efficiency")) if value is None]
+    gaps = open_items_table(model, [OpenItem(
+        f"Backup inverter: its {join_words(lacking)} {'are' if len(lacking) > 1 else 'is'} not "
+        "stated.", "Electrician, before ordering", key=BACKUP)] if lacking else [])
     return [ScheduleTable("BACKUP RUNTIME: ESTIMATE, NOT A GUARANTEE", ("Line", "Value"), rows,
-                          notes=(_sentence(str(runtime["verdict"])),))]
+                          notes=(_sentence(str(runtime["verdict"])),)),
+            *([gaps] if gaps is not None else [])]
+
+
+def has_runtime(model: ResolvedModel) -> bool:
+    from typehaus.takeoff import backup_runtime_summary
+
+    return bool(backup_runtime_summary(model).get("modeled"))
+
+
+def write_runtime_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
+                           page: int = 0) -> None:
+    write_tables(pdf, model, number, name, runtime_tables(model), page)
 
 
 def _sentence(text: str) -> str:

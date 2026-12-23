@@ -13,13 +13,14 @@ from collections.abc import Mapping
 from typing import Any
 
 from typehaus.emit.draw.hardware_marks import hardware_items
+from typehaus.emit.draw.issue_status import TRUSS_DESIGN
 from typehaus.emit.draw.model_memo import memo
+from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.roof_framing_level import RoofFrame, member_title, roof_frame, roof_marks
-from typehaus.emit.draw.roof_framing_notes import mark_range
+from typehaus.emit.draw.roof_framing_notes import mark_range, uplift_key
 from typehaus.emit.draw.roof_framing_schedule import bears_on, rise_in_12
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.hardware_schedule import inch_marks
-from typehaus.emit.draw.schedules.structural_criteria import NOT_STATED
 from typehaus.emit.draw.structural_common import (
     feet_inches,
     truss_heel_note,
@@ -129,7 +130,7 @@ def _requirements(ctx: Any, model: ResolvedModel, roof: Any, frame: RoofFrame,
     stations = sorted({round(m.p0[along], 4) for m in trusses})
     gaps = [b - a for a, b in zip(stations, stations[1:], strict=False)]
     spec = roof_structure_framing(model, roof)
-    heel = (truss_heel_note(spec) if spec is not None else None) or "heel not stated"
+    heel = (truss_heel_note(spec) if spec is not None else None) or "heel by the supplier"
     if heel == "STANDARD HEEL":
         heel += " at the outside face of bearing"
     rise, on = rise_in_12(roof), bears_on(model, frame, roof)
@@ -147,7 +148,7 @@ def _requirements(ctx: Any, model: ResolvedModel, roof: Any, frame: RoofFrame,
     rows.append(("Wind exposure of the roof", "Open below: no walls under it" if all(
         getattr(model.plan.by_tag(t), "element_kind", "") == "Beam"
         for t in element.bearing_refs) else "Enclosed, on walls"))
-    rows += _uplift(model, specified)
+    rows += _uplift(model, roof.tag, specified)
     rows += _chord_bearing(ctx, model, roof, element, frame, preferences)
     chord = _chord_force(ctx, roof.tag) if getattr(
         getattr(element, "diaphragm", None), "delivers_to", None) is not None else None
@@ -156,11 +157,12 @@ def _requirements(ctx: Any, model: ResolvedModel, roof: Any, frame: RoofFrame,
                      f"{chord:,.0f} lb along the first and last truss, added to gravity. Design "
                      "every truss for it, with the peak splice in tension."))
     deflection = next((r.deflection for r in specified if r.deflection), ())
-    rows.append(("Deflection", ", ".join(deflection) or NOT_STATED))
+    rows.append(("Deflection", ", ".join(deflection) or open_cell(TRUSS_DESIGN)))
     rows.append(("Structure under the trusses", _support_status(specified, frame)))
     rows.append(("Truss design", "Supplier's reactions are in this set and are checked against "
                  "these loads" if getattr(element, "published_reactions", ()) else
-                 "Open until the supplier's sealed design is checked against these loads"))
+                 f"{open_cell(TRUSS_DESIGN)}: the supplier's sealed design is to be checked "
+                 "against these loads"))
     return rows
 
 
@@ -172,10 +174,11 @@ def _support_status(specified: tuple, frame: RoofFrame) -> str:
     if specified and all(r.design_uplift_lb is not None and r.capacity_lb is not None
                          and r.design_uplift_lb <= r.capacity_lb for r in specified):
         return "Heel ties pass only if the heel condition above is confirmed"
-    return "Open: the heel ties are not shown to carry the uplift"
+    return (f"{open_cell(uplift_key(frame.roofs[0].tag), 'Open')}: the heel ties are not shown to "
+            "carry the uplift")
 
 
-def _uplift(model: ResolvedModel, specified: tuple) -> list[tuple[str, str]]:
+def _uplift(model: ResolvedModel, roof_tag: str, specified: tuple) -> list[tuple[str, str]]:
     from typehaus.hardware.catalog import allowable_for_model
 
     marks = {item.part: item.mark for item in hardware_items(model)}
@@ -184,15 +187,17 @@ def _uplift(model: ResolvedModel, specified: tuple) -> list[tuple[str, str]]:
         who = "every truss" if row.member == "*" else row.member
         out["Net uplift", f"{row.uplift_lb:,.0f} lb at each heel, {who}"] = None
         if not row.capacity_lb:
-            out["Heel tie", f"{row.connector or 'None named'}; no published load stated"] = None
+            out["Heel tie", f"{row.connector or 'None named'}; its load: "
+                f"{open_cell(uplift_key(roof_tag), 'none published')}"] = None
             continue
         allowable = allowable_for_model(row.connector or "")
         nails = inch_marks(allowable.fasteners.split(" — ")[0].split(" (")[0]) if allowable else ""
         for part, mark in marks.items():
             nails = nails.replace(part, f"{mark} {part}") if len(part) > 4 else nails
         out["Heel tie", f"{marks.get(row.connector or '', '')} {row.connector}: "
-            f"{row.capacity_lb:,.0f} lb in {row.truss_species or 'unstated species'}, all truss "
-            f"nails landing ({row.uplift_lb / row.capacity_lb:.2f}); {nails}".strip()] = None
+            f"{row.capacity_lb:,.0f} lb in {row.truss_species or 'lumber the supplier names'}, "
+            f"all truss nails landing "
+            f"({row.uplift_lb / row.capacity_lb:.2f}); {nails}".strip()] = None
         if row.reduced_capacity_lb and row.design_uplift_lb:
             ratio = row.design_uplift_lb / row.reduced_capacity_lb
             out["Heel tie, three truss nails",
@@ -308,8 +313,9 @@ def _floor_table(model: ResolvedModel, floor: Any) -> ScheduleTable:
                  if order.max_reaction_lb else
                  "The maker publishes no maximum reaction. The bearing and its seat are checked in "
                  "the calculation package."))
-    rows.append(("Truss design", "Open until the supplier's drawing carries these loads"
-                 + (" and confirms every doubled pair" if any(
+    rows.append(("Truss design", f"{open_cell(TRUSS_DESIGN)}: the supplier's drawing is to carry "
+                 "these loads"
+                 + (" and confirm every doubled pair" if any(
                      load.plies > 1 for load in order.loads) else "")))
     where = f", {mark.upper()} ON {sheet}" if mark else ""
     return ScheduleTable(f"FLOOR TRUSS ORDER{where}", ("ITEM", "REQUIREMENT"), tuple(rows))

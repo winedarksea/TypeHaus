@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.open_items import OpenItem, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.component_words import (
     assembly_name,
@@ -22,7 +23,8 @@ from typehaus.emit.draw.schedules.component_words import (
 from typehaus.emit.draw.schedules.opening_facts import NONE, join_marks
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.ventilation import (  # noqa: F401 — re-exported
-    NOT_MODELLED,
+    AIR_LEAKAGE,
+    INSULATION,
     _equipment_rows,
     _write_ventilation_sheet,
     ventilation_blocks,
@@ -38,10 +40,9 @@ _SF_PER_M2 = 10.763910416709722
 _PATH = ("PRESCRIPTIVE. Each part of the envelope meets its own line of the Minnesota energy "
          "code table (MN 1322, IRC N1102.1.2) for climate zone 6. No trade-off between parts "
          "and no energy model is claimed.")
-_RESULTS = {"pass": "Meets", "fail": "DOES NOT MEET", "unknown": "OPEN ITEM",
+_RESULTS = {"pass": "Meets", "fail": "DOES NOT MEET", "unknown": "Open",
             "n/a": "Not required"}
-_LEAKAGE = {"pass": "Meets the limit", "fail": "DOES NOT MEET", "unknown": "Not stated"}
-_NOT_STATED = "Not stated"
+_LEAKAGE = {"pass": "Meets the limit", "fail": "DOES NOT MEET"}
 
 ENVELOPE_COLUMNS = ("COMPONENT", "WHERE", "INSULATION, INSIDE FIRST", "REQUIRED", "PROVIDED",
                     "RESULT")
@@ -57,7 +58,7 @@ def envelope_rows(model: ResolvedModel) -> list:
 
 
 def _provided(row) -> str:
-    return _NOT_STATED if row.verdict == "unknown" else \
+    return open_cell(INSULATION) if row.verdict == "unknown" else \
         row.provided[:1].upper() + row.provided[1:]
 
 
@@ -99,7 +100,6 @@ def energy_blocks(model: ResolvedModel,
     from typehaus.checks.building_science.wwr import wwr_summary
     from typehaus.checks.code.mn_energy import air_leakage_summary
     from typehaus.checks.registry import Preferences
-    from typehaus.emit.draw.schedules.window_schedule import open_items
 
     prefs = preferences if preferences is not None else Preferences()
     rows = _table_rows(model)
@@ -121,13 +121,16 @@ def energy_blocks(model: ResolvedModel,
         ScheduleTable("ENVELOPE AIR LEAKAGE — N1102.4.1.2", ("ITEM", "VALUE"),
                       _air_leakage_rows(leakage), notes=(_air_leakage_note(model),)),
     ]
-    items = [(f"{row[0]}{'' if row[1] == NONE else f', {row[1].lower()}'}: the insulation or "
-              "glass value is not stated.", "Designer, before permit")
-             for row in rows if row[-1] == _RESULTS["unknown"]]
+    items = []
+    if unknown := [f"{row[0]}{'' if row[1] == NONE else f', {row[1].lower()}'}"
+                   for row in rows if row[-1] == _RESULTS["unknown"]]:
+        items.append(OpenItem(f"{'; '.join(unknown)}: the insulation or glass value is not "
+                              "stated.", "Designer", key=INSULATION))
     if leakage.ach50 is None:
-        items.append(("Envelope air leakage: no design value is stated.",
-                      "Designer, before permit"))
-    return [*blocks, open_items(items)] if items else blocks
+        items.append(OpenItem("Envelope air leakage: no design value is stated.", "Designer",
+                              key=AIR_LEAKAGE))
+    gaps = open_items_table(model, items)
+    return [*blocks, gaps] if gaps is not None else blocks
 
 
 def _write_energy_sheet(pdf, model: ResolvedModel, number: str, name: str,
@@ -165,10 +168,10 @@ def _air_leakage_note(model: ResolvedModel) -> str:
 def _air_leakage_rows(leakage) -> list[tuple[str, str]]:
     rows = [("Most allowed", f"{leakage.max_ach50:g} ACH50 at 50 Pa"),
             ("Design value", f"{leakage.ach50:g} ACH50" if leakage.ach50 is not None
-             else _NOT_STATED)]
+             else open_cell(AIR_LEAKAGE))]
     if leakage.cfm50 is not None:
         rows.append(("Design leakage", f"{leakage.cfm50:g} CFM at 50 Pa"))
-    return [*rows, ("Design result", _LEAKAGE.get(leakage.result.value, _NOT_STATED)),
+    return [*rows, ("Design result", _LEAKAGE.get(leakage.result.value) or open_cell(AIR_LEAKAGE)),
             ("Tested result", "____________ ACH50, by the testing contractor")]
 
 

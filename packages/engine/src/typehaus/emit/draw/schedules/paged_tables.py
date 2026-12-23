@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from typehaus.emit.draw.schedule_block import DrawnBlock, NoteBlock, ScheduleBlock
+from typehaus.emit.draw.schedules.table_facts import informative
 from typehaus.emit.draw.schedules.tables import (
     Laid,
     broken,
@@ -35,7 +36,7 @@ COLUMN_GAP_IN = 0.35
 BLOCK_GAP_IN = 0.30
 CONTINUES_LANE_IN = 0.25   #: at a page's foot, for "Continues on S-602.1"
 _SPANS = (1 / 5, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1.0)
-_SQUEEZES = (0.92, 0.8, 0.68)  #: share of the width it asks for that a block accepts; a
+_SQUEEZES = (0.92, 0.86, 0.8, 0.74, 0.68)  #: share of the width it asks for that a block accepts; a
 #:                               tighter one, which only wraps more, where it saves a sheet
 _WHOLE = 0.25              #: a block shorter than this much of the page is not split
 _MAX_ROW_IN = 4.0          #: a taller row may break between its lines
@@ -241,13 +242,17 @@ def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
              beside: Sequence[Area | None] = (), *, level: bool = True) -> list[list[Piece]]:
     """Every page's pieces; ``beside`` is what each of the first pages has left round a drawing,
     ``None`` for no room. Such a page comes back even when it is empty. ``level=False`` stacks
-    whole tables down each column rather than spreading them across the page."""
-    blocks = [block for block in blocks if _content(block)]
+    whole tables down each column rather than spreading them across the page; ``True`` does the
+    same where only that saves a sheet."""
+    blocks = [informative(block) for block in blocks if _content(block)]
     best = _pages(blocks, size, beside, _SQUEEZES[0], level)
-    for squeeze in _SQUEEZES[1:]:
+    tries = [(squeeze, level) for squeeze in _SQUEEZES[1:]]
+    if level:
+        tries += [(squeeze, False) for squeeze in _SQUEEZES]
+    for squeeze, spread in tries:
         if len(best) <= max(1, len(beside)):
             break
-        tighter = _pages(blocks, size, beside, squeeze, level)
+        tighter = _pages(blocks, size, beside, squeeze, spread)
         if len(tighter) < len(best):
             best = tighter
     return best

@@ -20,6 +20,8 @@ from typing import TYPE_CHECKING, Any
 from typehaus.checks.soil import site_soil_bearing_psf, site_soil_class
 from typehaus.emit.draw.cover_elevation import draw_elevation
 from typehaus.emit.draw.issue_status import OpenItems
+from typehaus.emit.draw.open_item_register import count_line
+from typehaus.emit.draw.open_items import PROJECT_DATA, item_number, open_cell, register
 from typehaus.emit.draw.pdf_navigation import add_link
 from typehaus.emit.draw.schedules.cover_index import draw_index
 from typehaus.emit.draw.sheet_furniture import draw_foot_bar
@@ -96,11 +98,12 @@ def project_rows(model: ResolvedModel) -> list[Row]:
     site = project.site
 
     def stated(holder: Any, field: str) -> str:
-        return " ".join(str(getattr(holder, field, None) or NOT_STATED).split())
+        return " ".join(str(getattr(holder, field, None) or missing).split())
 
+    missing = open_cell(PROJECT_DATA, NOT_STATED)
     lot = lot_area_ft2(site)
     address = getattr(site, "address", None) or getattr(project, "address", None)
-    return [Row("Address", " ".join(str(address or NOT_STATED).split())),
+    return [Row("Address", " ".join(str(address or missing).split())),
             Row("Parcel ID", stated(site, "pin")),
             Row("Legal description", stated(site, "legal_description")),
             Row("Zoning district", stated(site, "zoning_district")),
@@ -225,11 +228,13 @@ def _letter_rows(ax, box: Rect, rows: list[Row]) -> float:
 
 
 def _letter_items(ax, column: Stack, names: tuple[str, ...], first: int | None) -> None:
+    names = tuple(sorted(names, key=lambda name: item_number(name) or 0))
     for offset, name in enumerate(names):
         if ax is not None:
-            mark = "–" if first is None else f"{first + offset}."
+            number = item_number(name) or (first and first + offset)
+            mark = f"{number}." if number else "–"
             ax.text(column.x, column.y, mark, va="top", **text_kw(BODY))
-        column.put(BODY, name, hanging=MARK_IN if first is not None else 0.16, gap=0.2)
+        column.put(BODY, name, hanging=MARK_IN if first or register() else 0.16, gap=0.2)
 
 
 def truss_buildings(model: ResolvedModel) -> str:
@@ -249,7 +254,9 @@ def truss_buildings(model: ResolvedModel) -> str:
 def _seal_lines(plan: CoverPlan) -> list[str]:
     """The title block's engineering line, said in full where there is room for it."""
     waiting = len(plan.items.to_seal) + len(plan.items.maker)
-    others = len(plan.items.unresolved) + len(plan.items.other)
+    held = register()
+    others = (len(held.holds) - waiting if held is not None
+              else len(plan.items.unresolved) + len(plan.items.other))
     if not plan.engineering.startswith("ENGINEERING NOT SEALED"):
         return [plan.engineering.removesuffix("SEE G-001").rstrip(" ,-")]
     count = f"{waiting} ENGINEERING ITEM{'' if waiting == 1 else 'S'} OPEN"
@@ -313,6 +320,9 @@ def _other_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:
     _letter_items(ax, column, items.other, None)
     if not (items.unresolved or items.other):
         column.put(BODY, "None.")
+    if line := count_line():
+        column.y -= 0.04
+        column.put(BODY_HEAD, line)
     return column.y
 
 

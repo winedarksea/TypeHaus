@@ -1,5 +1,5 @@
 """M-601: the ducts, air terminals and equipment by the marks the plans letter, then how the
-ducts are built (#114).
+ducts are built (#114). M-602: the parts list, for the shop.
 
 Views of the house's ``DuctStandard`` and the take-off: nothing is summed here.
 """
@@ -9,13 +9,17 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 
+from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
+from typehaus.emit.draw.schedules.ventilation import MANUAL_J
 from typehaus.emit.draw.trade_sheet import marks
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 _DASH = marks.DASH
+#: The open items of a house with no duct standard, and of a terminal no boot is chosen for.
+STANDARD, BOOT, SIZES = "duct.standard", "duct.boot", "duct.standard_sizes"
 
 
 def has_mechanical_schedule(model: ResolvedModel) -> bool:
@@ -29,8 +33,15 @@ def _label(library, ref: str | None) -> str:
     return product_label(product) if product is not None else (ref or _DASH)
 
 
+def _stuff(library, ref: str | None) -> str:
+    """What to use, without the size of the can; empty for none named."""
+    label = _label(library, ref)
+    return "" if label == _DASH else re.sub(
+        r",? \d+(?:\.\d+)? (?:gal|qt|oz|ft|yd|lb)\b.*$", "", label.removeprefix("Any "))
+
+
 def _inches(length) -> str:
-    return f"{length.meters / M_PER_IN:g}\"" if length is not None else "size not stated"
+    return f"{length.meters / M_PER_IN:g}\"" if length is not None else open_cell(SIZES)
 
 
 #: ``4"``, ``4in``, ``4 in``, ``4 in.``; not the inches of 10'-6".
@@ -58,8 +69,7 @@ def spec_rows(model: ResolvedModel) -> tuple[tuple[str, str, str], ...]:
             for r in sorted((r for r in library.duct_product_types if r.section == "rectangular"),
                             key=lambda r: r.max_side.meters)]
     if standard is None:
-        return (("Duct standard", "Not selected: round gauge, sealing, supports and parts are "
-                 "open", ""), *rect)
+        return (("Round gauge, sealing, supports and parts", open_cell(STANDARD), ""), *rect)
     rows: list[tuple[str, str, str]] = [
         ("Pressure class", f"{standard.pressure_class_in_wg:g} in. w.g. static",
          "; ".join(standard.citations))]
@@ -67,13 +77,14 @@ def spec_rows(model: ResolvedModel) -> tuple[tuple[str, str, str], ...]:
               f"{g.gauge} gauge ({g.thickness.meters / M_PER_IN:.3f}\"), {g.seam} seam",
               marks.citation(g.source or "")) for g in standard.round_gauges]
     rows += rect
-    sealant = _label(library, standard.sealant_product_ref)
-    rows.append(("Sealing, every joint and seam", f"{standard.seal_class}: {sealant}; "
-                 f"{_label(library, standard.tape_product_ref)}", ""))
+    sealing = [text for ref in (standard.sealant_product_ref, standard.tape_product_ref)
+               if (text := _stuff(library, ref))]
+    rows.append(("Sealing, every joint and seam", ": ".join(filter(None, (
+        standard.seal_class, "; ".join(sealing)))), ""))
     rows += [(f"Supports, {s.section}, to {_inches(s.max_size)}, {s.hanger.replace('_', ' ')}",
               f"{s.spacing.meters / M_PER_IN / 12:g}' on center at most, and within "
               f"{standard.support_near_fitting.meters / M_PER_IN:g}\" of each fitting; "
-              f"{_label(library, s.product_ref)}",
+              f"{_stuff(library, s.product_ref) or 'support by the installer'}",
               marks.citation(s.source or "")) for s in standard.supports]
     types = {t.tag: t for t in library.equipment_types}
     rows += [(f"Connection to {(types[k.type_ref].name if k.type_ref in types else 'equipment')}"
@@ -153,7 +164,7 @@ def terminal_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
         boot_text = (_DASH if boot is None else "Part of the terminal" if boot.integral
                      else "Shop fabricated" if boot.product_ref is None and boot.fabricated
                      else _label(library, boot.product_ref) if boot.product_ref
-                     else f"Open: {_ports(boot.size)} to {_ports(boot.branch)}")
+                     else f"{_ports(boot.size)} to {_ports(boot.branch)}, {item_ref(BOOT)}")
         flow = cfm.get(row["tag"])
         neck = marks.plain(getattr(getattr(rtype, "neck", None), "part", None) or _DASH, {})
         rows.append((named[tag], marks.room_words(model, row["room"]),
@@ -169,12 +180,17 @@ def equipment_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     from typehaus.takeoff.hvac import hvac_units
 
     named, circuits = marks.equipment_marks(model), marks.circuit_marks(model)
+    def on_wall(tag: str) -> bool:
+        location = getattr(model.plan.by_tag(tag), "location", None)
+        return getattr(location, "attachment", None) is not None
+
     rows = []
     for unit in hvac_units(model):
         name = marks.plain(unit.name or unit.kind.replace("_", " ").capitalize(), {})
         partner = named.get(unit.outdoor_ref or "", _DASH)
         rows.append((named[unit.tag], name, marks.room_words(model, unit.room)
-                     if unit.room else "Outdoors" if unit.kind == "heat_pump" else _DASH,
+                     if unit.room else "Outdoors" if unit.kind == "heat_pump"
+                     else "Outside wall" if on_wall(unit.tag) else _DASH,
                      partner, circuits.get(unit.circuit or "", _DASH)))
     return tuple(sorted(rows, key=lambda r: marks.mark_key(r[0])))
 
@@ -190,28 +206,69 @@ def part_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     rows += [(f"Hanger, {r['hanger']}", _ports(str(r["size"])),
               _label(library, r["product"]) if r["product"] else _DASH, f"{r['count']}")
              for r in duct_support_takeoff(model)]
-    return tuple((a, b, marks.plain(c, {}), d) for a, b, c, d in rows)
+    named = ((a, b, marks.plain(c, {}), d) for a, b, c, d in rows)
+    return tuple((a, b, c[:1].upper() + c[1:], d) for a, b, c, d in named)
+
+
+def _open_items(model: ResolvedModel) -> list[OpenItem]:
+    from typehaus.resolve.duct_standard import duct_standard
+
+    standard, _ = duct_standard(model.plan)
+    items = []
+    if standard is None:
+        items.append(OpenItem("Duct construction: no gauge, sealing or support standard is "
+                              "chosen.", "Mechanical contractor, before the mechanical permit",
+                              key=STANDARD))
+    elif any(size is None for size in (
+            *(g.max_diameter for g in standard.round_gauges), *(s.max_size
+              for s in standard.supports), *(e.diameter for e in standard.elbows))):
+        items.append(OpenItem("Duct construction: a size limit is not stated.",
+                              "Mechanical contractor, before ordering", key=SIZES))
+    named = marks.terminal_marks(model)
+    bare = sorted({named[p.other] for p in model.duct_parts if p.kind == "boot"
+                   and p.other in named and not (p.integral or p.product_ref or p.fabricated)},
+                  key=marks.mark_key)
+    if bare:
+        items.append(OpenItem(f"{', '.join(bare)}: no boot is chosen between the duct and the "
+                              "terminal.", "Mechanical contractor, before ordering", key=BOOT))
+    return items
+
+
+def duct_part_tables(model: ResolvedModel) -> list[ScheduleTable]:
+    """M-602, the shop's list: every elbow and part the standard takes, then what to buy."""
+    tables = [
+        ScheduleTable("ACCEPTED ELBOWS AND PARTS", ("Part", "Size", "Product"),
+                      fitting_rows(model)),
+        ScheduleTable("DUCT PARTS AND SUPPORTS", ("Part", "Size", "Product", "Qty"),
+                      part_rows(model))]
+    return [_sized(t) for t in tables if t.rows]
+
+
+def write_duct_parts(pdf, model: ResolvedModel, number: str, name: str, *,
+                     page: int = 0) -> None:
+    write_tables(pdf, model, number, name, duct_part_tables(model), page)
 
 
 def mechanical_tables(model: ResolvedModel) -> list[ScheduleTable]:
+    ducts = duct_rows(model)
     tables = [
         ScheduleTable("DUCT SCHEDULE", ("Mark", "Air", "Size", "CFM", "LF", "Gauge", "Material",
-                                        "Location", "Insulation"), duct_rows(model),
+                                        "Location", "Insulation"), ducts,
                       notes=("Size is inside: diameter, or width x depth.",
                              "Location is where most of the run is. Open: in the room, "
-                             "not enclosed.")),
+                             "not enclosed.",
+                             *((f"A dash under CFM: its airflow comes with the duct design, "
+                                f"{item_ref(MANUAL_J)}.",)
+                               if any(row[3] == _DASH for row in ducts) else ()))),
         ScheduleTable("AIR TERMINAL SCHEDULE", ("Mark", "Room", "Kind", "CFM", "Duct", "Product",
                                                 "Neck", "Boot"), terminal_rows(model)),
         ScheduleTable("EQUIPMENT SCHEDULE", ("Mark", "Equipment", "Location", "Outdoor unit",
                                              "Circuit"), equipment_rows(model)),
         ScheduleTable("DUCT CONSTRUCTION", ("Item", "Specification", "Code or standard"),
                       spec_rows(model)),
-        ScheduleTable("ACCEPTED ELBOWS AND PARTS", ("Part", "Size", "Product"),
-                      fitting_rows(model)),
-        ScheduleTable("DUCT PARTS AND SUPPORTS", ("Part", "Size", "Product", "Qty"),
-                      part_rows(model)),
     ]
-    return [_sized(t) for t in tables if t.rows]
+    gaps = open_items_table(model, _open_items(model))
+    return [*(_sized(t) for t in tables if t.rows), *([gaps] if gaps is not None else [])]
 
 
 def write_mechanical_schedule(pdf, model: ResolvedModel, number: str, name: str, *,

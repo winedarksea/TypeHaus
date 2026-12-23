@@ -51,8 +51,13 @@ An unknown id, a view listed twice or a number already taken stops the print and
   `sheet_style.py`, pens in `lineweights.py` and `pen_styles.py`. Pick a role; never pass a size.
 - Color helps and never carries meaning alone: every sheet must read in gray.
 - Sheets print names a builder knows, in US units. Model tags and check ids stay off the paper.
-- A fact the model does not hold is an open item on the sheet it belongs to, with who closes it.
-  It is not guessed and not left out silently.
+- A fact the model does not hold is an open item on the sheet it belongs to, with who closes it
+  and when. `emit/draw/open_items.py` holds the type; `open_item_register.py` numbers every item
+  of the set once. The sheet's list, the cover, the register sheet (`general.open_items`) and the
+  empty cell (`open_cell(key)`, "Open item 14") all print that number. Nothing is guessed, and
+  nothing is left out silently.
+- A column or row with nothing in it is not printed (`schedules/table_facts.py`); a dash is for
+  "does not apply here". Counts and lists for buying go on full-set sheets, not permit ones.
 - `[print.review_stamp]` keeps the plan reviewer's stamp space blank on every 24x36 sheet.
 
 ## Marks

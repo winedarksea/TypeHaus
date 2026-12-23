@@ -61,7 +61,7 @@ def _anchor_bolt_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
     for size, items in sorted(grouped.items()):
         hosts = {marks[tag] for bolt in items for tag in getattr(bolt, "connects", ())
                  if tag in marks}
-        rows.append((mark_list(hosts) or "Concrete", _part_text(size) if size else "Not stated",
+        rows.append((mark_list(hosts) or "Concrete", _part_text(size) if size else "—",
                      "As placed on plan", str(len(items))))
     return rows
 
@@ -116,6 +116,6 @@ def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]
         hosts = mark_list({marks[ret.element_tags[0]] for ret in runs
                            if ret.element_tags and ret.element_tags[0] in marks})
         where = {"FDN WALL": "Top of wall", "SLAB": "Slab"}.get(kind, "Concrete")
-        rows.append((f"{where} {hosts}".strip(), _part_text(part) if part else "Not stated",
+        rows.append((f"{where} {hosts}".strip(), _part_text(part) if part else "—",
                      pitch, str(counts[key])))
     return rows

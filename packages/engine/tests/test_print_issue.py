@@ -26,7 +26,7 @@ def test_the_engineering_line_claims_a_seal_only_past_both_gates():
     truss = _item("Uplift connection capacity", "rafter/RF-1", Freshness.UNSEALED)
     draft = PermitChecklist("p", (wall, truss))
     assert engineering_line(draft, sealed_print=True) == (
-        "ENGINEERING NOT SEALED - 2 ITEMS OPEN, SEE G-001")
+        "ENGINEERING NOT SEALED - 2 ITEMS TO SEAL, SEE G-001")
     items = open_items(draft)
     assert items.to_seal == ("Retaining walls",) and len(items.maker) == 1
 

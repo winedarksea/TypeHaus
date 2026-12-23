@@ -182,16 +182,19 @@ def _seen_along(ring: Polygon) -> bool:
     return math.hypot(u1 - u0, z1 - z0) > _ELEVATION_IN and ring.area > 4.0 * _ELEVATION_IN
 
 
-def _material(node: Hatch, library) -> list[IRNode]:
-    """One cut material: a light tone, a pattern for the pours, a zigzag for a batt."""
+def family_drawn(node: Hatch, library) -> str | None:
+    """The family a cut material is drawn as."""
     family = library_hatch(library, node.material, None) if node.material else node.pattern
     if family not in _FILLS and node.pattern in _FILLS:
         family = node.pattern
     if family == "membrane" and _thickness(node.boundary) > 0.4:
         family = "airgap"   # no sheet is this thick: it is the space the sheet faces
-    ref = node.material or ""
-    if any(word in ref for word in _FOAMS):
-        family = "foam"
+    return "foam" if any(word in (node.material or "") for word in _FOAMS) else family
+
+
+def _material(node: Hatch, library) -> list[IRNode]:
+    """One cut material: a light tone, a pattern for the pours, a zigzag for a batt."""
+    family, ref = family_drawn(node, library), node.material or ""
     own = family == "concrete" and "concrete" not in ref   # stone or brick, not a pour
     fill = ((None if own else _FILLS.get(family or ""))
             or _lighter(node.fill or detail_fill(node.material, None)))

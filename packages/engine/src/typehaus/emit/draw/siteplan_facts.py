@@ -7,6 +7,8 @@ import re
 
 from shapely.geometry import LineString, Polygon
 
+from typehaus.emit.draw.issue_status import SURVEY
+from typehaus.emit.draw.open_items import PROJECT_DATA, OpenItem, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.site_metrics import FT_PER_M, coverage_table
 from typehaus.emit.draw.siteplan import _primary_footprint
@@ -116,7 +118,8 @@ def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
 
 
 def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:
-    rows = [(_words(row[0]), _words(row[1]), _words(row[2]))
+    cited = {"Not stated": open_cell(PROJECT_DATA), "Not surveyed": open_cell(SURVEY)}
+    rows = [(_words(row[0]), cited.get(value := _words(row[1]), value), _words(row[2]))
             for row in coverage_table(model, site)]
     tables: list[ScheduleBlock] = [ScheduleTable(
         "LOT AND ZONING", ("Item", "This plan", "Allowed"), rows)]
@@ -130,9 +133,8 @@ def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:
     if site.erosion_controls:
         tables.append(ScheduleTable("EROSION CONTROL", ("Measure", "Requirement"), [
             (EROSION_WORDS.get(e.kind, e.kind), _requirement(e)) for e in site.erosion_controls]))
-    open_items = _open_items(site)
-    if open_items:
-        tables.append(ScheduleTable("OPEN ITEMS BEFORE PERMIT", ("Item", "From"), open_items))
+    if (gaps := open_items_table(model, site_open_items(model))) is not None:
+        tables.append(gaps)
     return tables
 
 
@@ -157,20 +159,25 @@ def _requirement(control) -> str:
     return text[:1].upper() + text[1:] or _DASH
 
 
-def _open_items(site: Site) -> list[tuple[str, str]]:
-    rows = []
+def site_open_items(model: ResolvedModel) -> list[OpenItem]:
+    project, items = model.plan.project, []
+    site = project.site
     if site.parcel_basis != "survey":
-        rows.append(("Certified survey: lot lines, existing grades, trees and top of block "
-                     "elevation", "Land surveyor"))
-    if not site.pin:
-        rows.append(("Property identification number (PIN)", "County"))
-    if not site.legal_description:
-        rows.append(("Legal description", "County"))
+        items.append(OpenItem("Certified survey of the lot: lot lines, existing grades, trees and "
+                              "top of block elevation.", "Land surveyor", key=SURVEY))
+    if lacking := [words for words, value in (
+            ("address", getattr(site, "address", None) or getattr(project, "address", None)),
+            ("parcel number", site.pin), ("legal description", site.legal_description),
+            ("zoning district", site.zoning_district),
+            ("owner", getattr(project, "owner", None)),
+            ("who prepared the drawings", getattr(project, "preparer", None))) if not value]:
+        items.append(OpenItem(f"Project data not stated: {', '.join(lacking)}.", "Owner",
+                              key=PROJECT_DATA))
     if not site.streets or any(unnamed(s.name) for s in site.streets):
-        rows.append(("Street name", "Owner"))
+        items.append(OpenItem("Street: its name is not stated.", "Owner"))
     if any(s.kind == "driveway" for s in site.impervious_surfaces):
-        rows.append(("Curb cut width and location", "City public works"))
-    return rows
+        items.append(OpenItem("Curb cut: width and location.", "City public works"))
+    return items
 
 
 def site_notes(model: ResolvedModel, site: Site) -> list[str]:

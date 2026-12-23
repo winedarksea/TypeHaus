@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from typehaus.emit.draw.open_items import OpenItem, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.view_titles import sentence
@@ -40,7 +41,6 @@ def _product_text(library, tag: str | None) -> str:
 def paint_tables(model: ResolvedModel) -> list[ScheduleTable]:
     """One row a system, each accepted product beside it, then what is still to be picked."""
     from typehaus.emit.draw.schedules.component_words import place_words, us_spelling
-    from typehaus.emit.draw.schedules.window_schedule import open_items
 
     library = model.plan.library
     materials = painted_materials(library)
@@ -56,8 +56,8 @@ def paint_tables(model: ResolvedModel) -> list[ScheduleTable]:
         mark = spec.mark or "—"
         color, _, rest = (spec.colour or "—").partition(";")
         if "tbd" in (spec.colour or "").lower():
-            items.append((f"{mark}: the final color code is not chosen. {_words(color)}.",
-                          "Owner, before the paint order"))
+            items.append(OpenItem(f"{mark}: the final color code is not chosen. "
+                                  f"{_words(color)}.", "Owner, before the paint order"))
         rows.append((mark, us_spelling(place_words(model, spec.use or material.name)),
                      spec.sheen.capitalize(), str(spec.coats),
                      us_spelling(_words(color + ("" if "tbd" in rest.lower() or not rest
@@ -67,7 +67,8 @@ def paint_tables(model: ResolvedModel) -> list[ScheduleTable]:
                      *(_words(_product_text(library, equals[i] if i < len(equals) else None))
                        for i in range(lines))))
     tables = [ScheduleTable("PAINT SCHEDULE", header, tuple(rows))]
-    return [*tables, open_items(items)] if items else tables
+    gaps = open_items_table(model, items)
+    return [*tables, gaps] if gaps is not None else tables
 
 
 def _words(text: str) -> str:

@@ -14,7 +14,7 @@ from typehaus.emit.draw.framing_levels import (
     joist_spacing_in,
     scheduled_members,
 )
-from typehaus.emit.draw.open_items import OpenItem
+from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_words import (
@@ -77,19 +77,23 @@ def _borne(levels: Sequence[FramedLevel]) -> tuple[dict, dict, dict]:
             {post.tag: post for lv in levels for post in lv.posts})
 
 
+def _bears(mark: str) -> str:
+    return f"framing.bears.{mark}"
+
+
 def beam_post_schedule(model: ResolvedModel, marks: dict, beams: dict,
                        posts: dict) -> ScheduleTable:
     """``beams`` is ``{tag: (Beam, length m)}``, ``posts`` ``{tag: Post}``."""
     rows = [(marks[tag], "Ledger" if beam.ledger_on else "Beam", _material(model, beam),
-             feet_inches(span), beam_supports(model, beam, marks) or "Not stated")
+             feet_inches(span), beam_supports(model, beam, marks) or open_cell(_bears(marks[tag])))
             for tag, (beam, span) in beams.items()]
     alike: dict[str, list] = {}   # cast columns of one kind share the foundation plan's mark
     for tag, post in posts.items():
         alike.setdefault(marks[tag], []).append(post)
     for mark, found in alike.items():
         spans = [span for p in found if (span := column_span(model, p)) is not None]
-        under = dict.fromkeys(support_words(model, p.supported_by or "", marks) or "Not stated"
-                              for p in found)
+        under = dict.fromkeys(support_words(model, p.supported_by or "", marks)
+                              or open_cell(_bears(mark)) for p in found)
         rows.append((mark, "Post" if mark.startswith("PS") else "Cast column",
                      _material(model, found[0]),
                      ", ".join(sorted({feet_inches(top - foot) for foot, top in spans})) or NONE,
@@ -260,6 +264,13 @@ def framing_open_items(model: ResolvedModel, levels: Sequence[FramedLevel]) -> l
         items.append(OpenItem(f"{names}: no jack stud or hanger is specified at the ends of "
                               "this header.", "Designer, before wall framing"))
     ungraded, unborne = _ungraded_beams(model, marks)
+    bare = dict.fromkeys([marks[b.tag] for level in levels for b, _span in level.beams
+                          if not beam_supports(model, b, marks)]
+                         + [marks[p.tag] for level in levels for p in level.posts
+                            if not support_words(model, p.supported_by or "", marks)])
+    items += [OpenItem(f"{mark}: what it bears on is not stated.", "Designer", key=_bears(mark))
+              for mark in bare]
+    unborne = [mark for mark in unborne if mark not in bare]
     if ungraded:
         items.append(OpenItem(f"{', '.join(ungraded)}: no published load table entry is on file "
                               "for this size and span. Confirm the size.",

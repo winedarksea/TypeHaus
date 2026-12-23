@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.open_items import OpenItem
 from typehaus.findings import GATE_OK, NO_FINDINGS, Authority
 
 if TYPE_CHECKING:
@@ -50,8 +51,26 @@ _PLAIN = {
         "Headers and beams: a published span table row to confirm",
     "Wall sheathing joints on framing": "Wall sheathing: backing at some panel joints",
     "Stair handrails": "Handrail: bracket spacing from the maker",
+    "Resolved-model and transition integrity":
+        "Drawing check: a part that does not fit, or a joint with no detail",
     "Fill under floor slabs": "Slab fill deeper than 24 in: building official's approval",
 }
+
+
+#: The two a drawing also lists, under the cover's own names.
+SURVEY = _PLAIN[SURVEY_LABEL]
+TRUSS_DESIGN = _PLAIN["Roof framing outside the rafter span table"]
+
+
+def truss_design_item() -> OpenItem:
+    """The truss drawings nobody has yet, as every sheet and the register say it."""
+    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
+
+    rule = get_profile(DEFAULT_PROFILE_NAME).deferral_rule
+    return OpenItem(
+        "Truss design and layout: the supplier's sealed drawings are not in this set. Sending "
+        "them after the permit needs the building official's approval first"
+        + (f" ({rule})." if rule else "."), "Truss supplier", key=TRUSS_DESIGN)
 
 
 @dataclass(frozen=True)
@@ -132,7 +151,7 @@ def engineering_line(checklist: PermitChecklist, *, sealed_print: bool = False) 
         n = len(checklist.unsealed)
         state = "ENGINEERING SEAL OUT OF DATE" if checklist.stale_seals else (
             "ENGINEERING NOT SEALED")
-        return f"{state} - {count(n, 'ITEM')} OPEN, SEE {COVER}"
+        return f"{state} - {count(n, 'ITEM')} TO SEAL, SEE {COVER}"
     if not sealed_print:
         return f"ENGINEER'S SEALS ON FILE, NOT ON THIS PRINT - SEE {COVER}"
     return f"ENGINEERING SEALED - SEE {COVER}"

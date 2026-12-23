@@ -119,7 +119,7 @@ def test_an_escape_window_with_no_published_opening_points_at_its_open_item(star
     said = {row[units.columns.index("ESCAPE")] for row in units.rows}
     items = {row[0]: row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows}
     open_item, = [no for no, text in items.items() if "clear size is not stated" in text]
-    assert f"Yes, size is open item {open_item}" in said and "Yes" not in said
+    assert open_item and "Needed; size not confirmed, open item" in said and "Yes" not in said
     # A column with nothing in it, and a dormer over a ceiling named for the room under it.
     assert not {"HEAD", "SILL"} & set(units.columns)
     assert "Attic above STUDY" in {row[units.columns.index("ROOM")] for row in units.rows}

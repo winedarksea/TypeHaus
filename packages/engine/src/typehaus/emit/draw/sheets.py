@@ -27,6 +27,10 @@ from typehaus.emit.draw.house_layout import (
     lay_out,
     left_out,
 )
+from typehaus.emit.draw.open_item_register import TITLE as REGISTER_TITLE
+from typehaus.emit.draw.open_item_register import VIEW as OPEN_ITEMS
+from typehaus.emit.draw.open_item_register import register_blocks, write_register
+from typehaus.emit.draw.open_item_sources import open_item_register
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_navigation import report_dead_references
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
@@ -161,6 +165,8 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
                if (spec := kept(sheet, chosen, preferences)) is not None]
     index = index_of(printed, every)
     with set_view_index(index), set_paper(paper):
+        index = replace(index, holds=open_item_register(model, every, report, cover_profile))
+    with set_view_index(index), set_paper(paper):
         final = [replace(page, paper=paper) for sheet in run_on(printed)
                  for page in paged(sheet, model, paper)]
         final = add_cover(final, model, cover_profile, report, paper)
@@ -206,7 +212,7 @@ def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
 def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
                     preferences: Preferences | None, paper: tuple[float, float],
                     house_dir: Path | None) -> list[SheetSpec]:
-    """G-001..G-005, C-101 and S-001.
+    """G-001..G-006, C-101 and S-001.
 
     NCS discipline order is G -> C -> S -> A -> P -> M -> E, and the second digit is the
     SHEET TYPE: 0 general, 1 plans, 2 elevations, 3 sections, 4 large-scale views, 5 details,
@@ -231,6 +237,7 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
         table_sheet("general.ventilation", "Ventilation and energy certificate",
                     partial(_write_ventilation_sheet, preferences=preferences),
                     partial(ventilation_blocks, preferences=preferences)),
+        table_sheet(OPEN_ITEMS, REGISTER_TITLE, write_register, register_blocks),
         drawing_sheet(DEFAULT_SHEETS["site.plan"], "Site plan", "site.plan",
                       site_sheet, north_arrow=True),
         # Unconditional: a house with nothing authored most needs a sheet saying what is and

@@ -18,18 +18,20 @@ from typehaus.emit.draw.hardware_marks import (
     hardware_items,
 )
 from typehaus.emit.draw.model_memo import memo
-from typehaus.emit.draw.open_items import OpenItem, open_items_table
+from typehaus.emit.draw.open_items import OpenItem, open_cell, open_items_table
 from typehaus.emit.draw.roof_framing_level import roof_sheet
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.schedules.opening_facts import product_name
+from typehaus.emit.draw.schedules.opening_facts import product_name, short_name
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.structural_words import member_words
 from typehaus.emit.draw.view_index import view_index
-from typehaus.emit.draw.view_titles import roof_name
+from typehaus.emit.draw.view_titles import roof_name, sentence
 from typehaus.hardware import roles
 from typehaus.resolve.model import ResolvedModel
 
 _USUAL_MAKER = "Simpson Strong-Tie"
 _COLUMNS = ("MARK", "PART", "DESCRIPTION", "USED FOR", "FASTEN WITH", "SHOWN ON", "QTY")
+_FASTENERS = ("MARK", "PART", "DESCRIPTION", "USED FOR", "QTY")
 #: Take-off scopes in the words of the framer who meets them.
 _SCOPES = {
     "hung framing": "Joists and beams hung on their carrier",
@@ -55,10 +57,10 @@ _SCOPES = {
     "diaphragm blocking end angles": "Roof collector blocks and joint nailers, each end",
     "diaphragm joint strap nails": "Straps across the roof joint",
     "diaphragm 8d nails": "Roof deck and nailers at the roof joint",
-    "connector fasteners": "In the connectors above",
-    "connector site bolts": "In the connectors above",
+    "connector fasteners": "In the connectors",
+    "connector site bolts": "In the connectors",
     "sheathing nails": "Sheathing and subfloor",
-    "treated framing nails (allowance)": "Treated or exposed framing (allowance)",
+    "treated framing nails (allowance)": "Treated or exposed framing",
     "girt door sill beam seats": "Door sill beam seats on the wall girts",
     "partition top plate, blocking between parallel members": "Partition tops",
     "partition top plate, perpendicular framing above": "Partition tops",
@@ -89,7 +91,8 @@ def hardware_tables(model: ResolvedModel) -> list[ScheduleBlock]:
 
     How each count was made stays on ``hardware_takeoff``'s own rows.
     """
-    items = hardware_items(model)
+    every = hardware_items(model)
+    items = [item for item in every if item.count]
     shown = memo(model, "hardware_shown", lambda: _shown_on(model))
     names = {item.part: item.mark for item in items if item.family == FASTENER}
     out: list[ScheduleBlock] = []
@@ -98,10 +101,10 @@ def hardware_tables(model: ResolvedModel) -> list[ScheduleBlock]:
         if not mine:
             continue
         if family == FASTENER:
-            out.append(ScheduleTable(title, ("MARK", "PART", "DESCRIPTION", "USED FOR", "QTY"),
-                                     tuple((item.mark, _part(item), _description(item, True),
-                                            _used_for(model, item), _count(item))
-                                           for item in mine)))
+            sheet = view_index(model).cite("schedule.fasteners")
+            out.append(ScheduleTable(title, _FASTENERS[:-1], tuple(
+                (item.mark, _part(item), _description(item, True), _used_for(model, item))
+                for item in mine), notes=(f"Quantities: {sheet}.",) if sheet else ()))
             continue
         out.append(ScheduleTable(title, _COLUMNS, tuple(
             (item.mark, _part(item), _description(item), _used_for(model, item),
@@ -112,9 +115,27 @@ def hardware_tables(model: ResolvedModel) -> list[ScheduleBlock]:
         out[0] = ScheduleTable(first.title, first.columns, first.rows, notes=_table_notes())
     out += [railing_hardware_table(model), stiffener_table(model)]
     out = [table for table in out if table.rows]
-    if (gaps := open_items_table(model, _open_items(items))) is not None:
+    if (gaps := open_items_table(model, _open_items(every))) is not None:
         out.append(gaps)
     return out
+
+
+def fastener_takeoff(model: ResolvedModel) -> list[ScheduleBlock]:
+    """S-604: the loose fasteners to buy, by S-602's marks."""
+    items = [item for item in hardware_items(model) if item.family == FASTENER]
+    rows = tuple((item.mark, _part(item), _description(item, True), _used_for(model, item),
+                  _count(item)) for item in items)
+    guessed = mark_list(item.mark for item in items
+                        if any("(allowance)" in row["scope"] for row in item.rows))
+    return [ScheduleTable("FASTENERS TO BUY", _FASTENERS, rows, notes=(
+        "Quantities have no waste added.",
+        *((f"{guessed}: an estimate from the length of treated and exposed framing, not a "
+           "count.",) if guessed else ())))] if rows else []
+
+
+def write_fastener_takeoff(pdf, model: ResolvedModel, number: str, name: str, *,
+                           page: int = 0) -> None:
+    write_tables(pdf, model, number, name, fastener_takeoff(model), page)
 
 
 def _table_notes() -> tuple[str, ...]:
@@ -132,7 +153,10 @@ def _part(item: HardwareItem) -> str:
 
 
 def _count(item: HardwareItem) -> str:
-    return f"{item.count:,}" + ("" if item.unit == "each" else f" {item.unit}s")
+    if item.unit == "each":
+        return f"{item.count:,}"
+    plural = "" if item.count == 1 else "es" if item.unit.endswith("x") else "s"
+    return f"{item.count:,} {item.unit}{plural}"
 
 
 def _description(item: HardwareItem, length: bool = False) -> str:
@@ -270,39 +294,40 @@ def _open_items(items: Sequence[HardwareItem]) -> list[OpenItem]:
             and item.manufacturer == _USUAL_MAKER and not re.search(r"\d", item.part)]
     return [OpenItem(f"{item.mark} ({item.part}), {item.count} places: no size is picked. Pick the "
                      "size for the member it holds.", "Designer, before ordering")
-            for item in bare]
+            for item in bare] + [
+        OpenItem(f"{scope_words(row['scope'].partition(', NOT BILLED')[0])}: no listed part fits. "
+                 "Pick one.", "Designer, before ordering")
+        for item in items if not item.count for row in item.rows]
 
 
 def railing_hardware_table(model: ResolvedModel) -> ScheduleTable:
     """Guard and handrail mounts and their fasteners (S3-107), off the drawn parts; the
     detail is the guard sheet."""
-    from typehaus.takeoff.railing_hardware import railing_hardware_rows
+    from typehaus.emit.draw.schedules.guard_schedule import HANDRAIL, POST_MOUNT
+    from typehaus.takeoff.railing_hardware import UNTYPED, railing_hardware_rows
 
+    names = {t.tag: short_name(t.name) for t in model.plan.library.railing_types}
     found: dict[tuple, int] = {}
     where: dict[tuple, dict[str, None]] = {}
     for row in railing_hardware_rows(model):
         product = model.plan.library.product(row["product"])
-        key = (_sentence(row["part"]),
-               product_name(model, row["product"]) if product is not None else row["product"],
+        bare, mount = row["type"] == UNTYPED, str(row["part"]).startswith("post mount")
+        roles = {sentence(model.plan.by_tag(tag).role.replace("_", " "))
+                 for tag in row["railings"]}
+        key = ("Post mount" if mount else _sentence(row["part"]),
+               product_name(model, row["product"]) if product is not None else
+               row["product"] if row["product"] != "—" or not (bare or mount) else
+               open_cell(POST_MOUNT if mount else HANDRAIL),
                re.sub(r",? note §?\S+", "", row["size"]))
         found[key] = found.get(key, 0) + row["count"]
-        where.setdefault(key, {})[_railing_words(row["type"])] = None
+        where.setdefault(key, {}).update(dict.fromkeys(
+            sorted(roles) if bare else [names.get(row["type"], "Guard")]))
     detail = view_index(model).cite("detail.guards")
     return ScheduleTable("GUARD AND HANDRAIL HARDWARE",
                          ("PART", "PRODUCT", "SIZE", "USED ON", "QTY"),
                          tuple((*key, "; ".join(where[key]), f"{count:,}")
                                for key, count in found.items()),
                          notes=(f"{detail} draws each guard and handrail.",) if detail else ())
-
-
-def _railing_words(ref: str) -> str:
-    """``RAILING-EXT-ALUMINUM-FASCIA`` -> ``Exterior aluminum fascia``."""
-    words = {"RAILING": "", "EXT": "exterior", "INT": "interior", "ALUM": "aluminum",
-             "TI": "titanium", "ADA": ""}
-    kept = [words.get(w, w.lower()) for w in ref.split("-") if not w.isdigit()]
-    if not {"guard", "handrail"} & set(kept):
-        kept.append("guard")
-    return _sentence(" ".join(w for w in kept if w))
 
 
 def _sentence(text: str) -> str:

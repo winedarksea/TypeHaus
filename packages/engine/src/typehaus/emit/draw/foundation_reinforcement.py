@@ -1,7 +1,7 @@
 """S-100's steel: the foundation pours' reinforcement, and the cast columns' cages.
 
-A pour with no steel says "None specified" (plain concrete is legal, ACI 318-19 §14.1.4); the
-slabs say it in their own schedule.
+A footing with no steel says "None" (plain concrete is legal, ACI 318-19 §14.1.4); a wall with none
+is an open item, and the slabs say it in their own schedule.
 """
 
 from __future__ import annotations
@@ -20,9 +20,11 @@ from typehaus.emit.draw.foundation_marks import (
     mark_order,
     slabs_on_grade,
 )
+from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import elevation_feet, feet_inches, inches_text
 from typehaus.model.rebar import is_reinforced
+from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.model import ResolvedModel
 
@@ -30,7 +32,10 @@ if TYPE_CHECKING:
     from typehaus.model.assembly import ConcreteSpec
     from typehaus.model.rebar import ReinforcementSpec
 
-NOT_STATED = "Not stated"
+#: The open items the schedules' cells cite; ``foundation_open_items`` lists them.
+CONCRETE, COVER, LAP = "foundation.concrete", "foundation.cover", "foundation.lap"
+SLAB_STEEL, WALL_STEEL = "foundation.slab_steel", "foundation.wall_steel"
+SLAB_BASE, DRAIN_OUTLET = "foundation.slab_base", "foundation.drain_outlet"
 FIBER_ONLY = "None; fiber only"
 #: A curb: no taller than three times its core (the proportion ACI 318-19 §14.1.3(d) permits a
 #: plain pedestal).
@@ -47,14 +52,16 @@ def reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
         key = ("\n".join(_bar_text(bar, element.element_kind) for bar in spec.bars
                          if bar.role != "electrode"),
                _cover_text(spec, concrete_spec_of(model.plan,
-                                                  getattr(element, "assembly", None))),
-               f"Class {spec.lap_class}" if spec.lap_class else NOT_STATED)
+                                                  getattr(element, "assembly", None)))
+               or open_cell(COVER),
+               f"Class {spec.lap_class}" if spec.lap_class else open_cell(LAP))
         grouped[key][mark_of.get(element.tag, "—")] += 1
     for wall, bars in stated_walls(model):
-        grouped[f"Vertical: {bars}", NOT_STATED, NOT_STATED][mark_of[wall.tag]] += 1
-    curbs = set(fiber_only_curbs(model))
+        grouped[f"Vertical: {bars}", open_cell(COVER), open_cell(LAP)][mark_of[wall.tag]] += 1
+    curbs, plain = set(fiber_only_curbs(model)), plain_concrete_walls(model)
     for tag in unreinforced(model):
-        steel = FIBER_ONLY if tag in curbs else "None specified"
+        steel = (FIBER_ONLY if tag in curbs else open_cell(WALL_STEEL) if tag in plain
+                 else "None")
         grouped[steel, "—", "—"][mark_of[tag]] += 1
     rows = []
     for (bars, cover, lap), members in grouped.items():
@@ -169,6 +176,13 @@ def fiber_only_curbs(model: ResolvedModel) -> list[str]:
     return curbs
 
 
+def plain_concrete_walls(model: ResolvedModel) -> set[str]:
+    """Concrete foundation walls nothing states steel for, curbs whose fiber answers left out."""
+    without = set(unreinforced(model)) - set(fiber_only_curbs(model))
+    return {w.tag for w in foundation_walls(model) if w.tag in without
+            and assembly_structure_material(model.plan, w.assembly) == "concrete"}
+
+
 def electrode_footings(model: ResolvedModel) -> list[tuple[str, Any]]:
     """``(footing tag, bar)`` of each concrete-encased grounding electrode (NEC 250.52(A)(3))."""
     return [(element.tag, bar) for element in model.plan.all_elements()
@@ -176,14 +190,14 @@ def electrode_footings(model: ResolvedModel) -> list[tuple[str, Any]]:
             for bar in element.reinforcement.bars if bar.role == "electrode"]
 
 
-def _cover_text(spec: ReinforcementSpec, concrete: ConcreteSpec | None) -> str:
+def _cover_text(spec: ReinforcementSpec, concrete: ConcreteSpec | None) -> str | None:
     """The element's own cover, else the mix's: a stem cast against earth buys cover the
     plant ticket knows nothing about."""
     if spec.cover is not None:
         return inches_text(spec.cover.inches)
     if concrete is not None and concrete.cover is not None:
         return inches_text(concrete.cover.inches)
-    return NOT_STATED
+    return None
 
 
 def column_reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
@@ -218,12 +232,12 @@ def column_reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
         concrete = concrete_spec_of(model.plan, posts[0].assembly)
         span = column_span(model, posts[0])
         rows.append((mark, column_size_text(posts[0]),
-                     feet_inches(span[1] - span[0]) if span else NOT_STATED,
-                     elevation_feet(span[1]) if span else NOT_STATED, mark_list(on) or "—",
-                     f"{concrete.fc_psi:,.0f} psi" if concrete is not None else NOT_STATED,
+                     feet_inches(span[1] - span[0]) if span else "—",
+                     elevation_feet(span[1]) if span else "—", mark_list(on) or "—",
+                     f"{concrete.fc_psi:,.0f} psi" if concrete is not None else open_cell(CONCRETE),
                      cells["vertical"], cells["ties"], cells["dowels"],
-                     _cover_text(spec, concrete),
-                     f"Class {spec.lap_class}" if spec.lap_class else NOT_STATED,
+                     _cover_text(spec, concrete) or open_cell(COVER),
+                     f"Class {spec.lap_class}" if spec.lap_class else open_cell(LAP),
                      str(len(posts))))
     return ScheduleTable(
         title="CAST COLUMN SCHEDULE",

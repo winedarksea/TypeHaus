@@ -4,11 +4,13 @@ sheets, and the set's reference index bound round each one."""
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import replace
 from functools import partial
 from typing import Any
 
 from typehaus.emit.draw.detail_sheet import write_detail_sheet
+from typehaus.emit.draw.open_items import one_list
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.schedule_block import ScheduleBlock
 from typehaus.emit.draw.schedule_plan_sheet import (
@@ -50,7 +52,7 @@ def paged(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> 
     if any(view.blocks is None for view in spec.views):
         return [spec] if spec.pages is None else _pages(spec, spec.page, spec.pages())
     level = all(view.level for view in spec.views)
-    count = page_count(_tables(spec, model), paper, level=level)
+    count = page_count(_tables(spec.views, model), paper, level=level)
     if len(spec.views) > 1:
         _runs_on(spec, count)
     return _pages(spec, spec.page or partial(_write_tables, views=spec.views, level=level), count)
@@ -62,8 +64,8 @@ def _pages(spec: SheetSpec, page: Any, count: int) -> list[SheetSpec]:
                     page=partial(page, page=at)) for at in range(count)]
 
 
-def _tables(spec: SheetSpec, model: ResolvedModel) -> list[ScheduleBlock]:
-    return [block for view in spec.views if view.blocks is not None for block in view.blocks(model)]
+def _tables(views: Sequence[SheetView], model: ResolvedModel) -> list[ScheduleBlock]:
+    return one_list([view.blocks(model) for view in views if view.blocks is not None])
 
 
 def _runs_on(spec: SheetSpec, count: int) -> None:
@@ -77,16 +79,14 @@ def _runs_on(spec: SheetSpec, count: int) -> None:
 def _write_tables(pdf, model: ResolvedModel, number: str, name: str, *,
                   views: tuple[SheetView, ...], level: bool, page: int = 0) -> None:
     """The tables of several views, one flow."""
-    write_tables(pdf, model, number, name,
-                 [block for view in views if view.blocks for block in view.blocks(model)],
-                 page, level=level)
+    write_tables(pdf, model, number, name, _tables(views, model), page, level=level)
 
 
 def _with_tables(spec: SheetSpec, drawings: tuple[SheetView, ...], model: ResolvedModel,
                  paper: tuple[float, float]) -> list[SheetSpec]:
     """Drawings and tables on one sheet; tables past its foot run on to ``S-602.1``."""
     plans = tuple((v.title, v.scene) for v in drawings if isinstance(v.scene, SchedulePlan))
-    blocks = [*(shared_blocks(plans, model) if plans else []), *_tables(spec, model)]
+    blocks = [*(shared_blocks(plans, model) if plans else []), *_tables(spec.views, model)]
     tables, pages = flowed_tables(drawings, model, spec.number, blocks, paper)
     _runs_on(spec, len(pages))
     more = continuation_number(spec.number, 1) if len(pages) > 1 else ""

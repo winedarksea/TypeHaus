@@ -13,19 +13,20 @@ import pytest
 from _helpers import CATLIN
 
 from typehaus.checks.code.mn_residential.profile import get_profile
+from typehaus.emit.draw.open_items import NOT_STATED
 from typehaus.emit.draw.schedule_block import NoteBlock
-from typehaus.emit.draw.schedules.structural_criteria import NOT_STATED, design_criteria_table
+from typehaus.emit.draw.schedules.structural_criteria import design_criteria_table
 from typehaus.emit.draw.schedules.structural_materials import (
     concrete_table,
     footing_dowel_notes,
     spacing_table,
-    wood_table,
 )
 from typehaus.emit.draw.schedules.structural_notes import (
     _write_structural_notes,
     structural_note_blocks,
     structural_specifications,
 )
+from typehaus.emit.draw.schedules.wood_framing import wood_table
 from typehaus.emit.draw.sheets import build_sheet_index
 
 
@@ -155,10 +156,10 @@ def test_the_unfooted_basement_verticals_say_why_there_is_no_dowel(catlin_model_
 
 def test_the_framing_table_states_lumber_and_the_spacing_it_was_framed_at(catlin_model_ro):
     rows = wood_table(catlin_model_ro).rows
-    assert ("Exterior bearing walls", "2x6", '16" o.c.', "Double top",
+    assert ("Exterior bearing walls", "Everywhere else", "2x6", '16" o.c.', "Double top",
             "SPF No. 2 or better") in rows
-    assert all('" o.c.' in row[2] or row[2] == "—" for row in rows)
-    assert ("Freestanding walls", "2x4", '16" o.c.', "Double top",
+    assert all('" o.c.' in row[3] or row[3] == "—" for row in rows)
+    assert ("Freestanding walls", "Entry low", "2x4", '16" o.c.', "Double top",
             "Treated southern yellow pine No. 2") in rows
 
 

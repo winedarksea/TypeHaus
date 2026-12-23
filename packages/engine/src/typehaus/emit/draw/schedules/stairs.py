@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from typehaus.emit.draw.open_items import OpenItem, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.guard_schedule import (  # noqa: F401 — _rail_faces is A-606's
     GUARD_COLUMNS,
@@ -155,9 +156,12 @@ def landing_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
 
 def _notes(model: ResolvedModel) -> tuple[str, ...]:
     index = view_index(model)
+    guards = any(e.element_kind == "Railing" and e.role != "handrail"
+                 for e in model.plan.all_elements())
     found = [f"{text.format(ref)}." for text, ref in (
         ("Guard and handrail hardware: {}", index.cite("schedule.hardware")),
-        ("Typical guard bays: {}", index.cite("detail.guards"))) if ref]
+        ("Typical guard bays: {}" if guards else "Handrail sections: {}",
+         index.cite("detail.guards"))) if ref]
     spiral = "; spiral stair R311.7.10.1" if any(s.spiral for s in model.stairs) else ""
     return (
         "Elevations are finished surfaces, measured from the main floor level, 0'-0\".",
@@ -167,31 +171,31 @@ def _notes(model: ResolvedModel) -> tuple[str, ...]:
         "Width: the length of the tread.",
         "Headroom: the least height straight up from the line of the nosings or a landing "
         f"(IRC R311.7.2{spiral}).",
-        "Top of rail: above the floor, or above the nosings on a stair. Guards: IRC R312.1.2. "
-        "Handrails: IRC R311.7.8.1.",
-        "Widest opening: the widest gap in the guard as drawn. A 4\" ball must not pass "
-        "(IRC R312.1.3).",
+        "Top of rail: above the floor, or above the nosings on a stair. "
+        + ("Guards: IRC R312.1.2. " if guards else "") + "Handrails: IRC R311.7.8.1.",
+        *(("Widest opening: the widest gap in the guard as drawn. A 4\" ball must not pass "
+           "(IRC R312.1.3).",) if guards else ()),
         *found)
 
 
-def _open_items(model: ResolvedModel) -> list[tuple[str, str]]:
+def _open_items(model: ResolvedModel) -> list[OpenItem]:
+    from typehaus.emit.draw.guard_detail import guard_open_items
+
     items = []
     if ladder_rows(model):
-        items.append((
+        items.append(OpenItem(
             "Escape ladder: the maker's data sheet must confirm the rung width, the rung "
             "spacing, the clearance to the wall, the rated load and the wall anchors.",
             "Ladder supplier, before the order"))
     if any(stair.spiral is not None for stair in model.stairs):
-        items.append((
+        items.append(OpenItem(
             "Spiral stair: the maker's shop drawing must confirm the rise, the tread at the "
             "walk line, the headroom and the floor anchor.",
             "Stair supplier, before the order"))
-    return items
+    return [*items, *guard_open_items(model)]
 
 
 def stair_schedule_tables(model: ResolvedModel) -> list[ScheduleBlock]:
-    from typehaus.emit.draw.schedules.window_schedule import open_items
-
     tables: list[ScheduleBlock] = [ScheduleTable("STAIR SCHEDULE", STAIR_COLUMNS,
                                                  stair_rows(model))]
     if landings := landing_rows(model):
@@ -202,8 +206,8 @@ def stair_schedule_tables(model: ResolvedModel) -> list[ScheduleBlock]:
         tables.append(ScheduleTable("GUARD AND HANDRAIL SCHEDULE", GUARD_COLUMNS, guards))
     tables += ladder_tables(model)
     tables.append(NoteBlock("STAIR AND GUARD NOTES", _notes(model)))
-    items = _open_items(model)
-    return [*tables, open_items(items)] if items else tables
+    gaps = open_items_table(model, _open_items(model))
+    return [*tables, gaps] if gaps is not None else tables
 
 
 def has_stair_schedule(model: ResolvedModel) -> bool:

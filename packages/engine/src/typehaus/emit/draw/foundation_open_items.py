@@ -20,15 +20,20 @@ from typehaus.emit.draw.foundation_marks import (
     walls_text,
 )
 from typehaus.emit.draw.foundation_reinforcement import (
+    CONCRETE,
+    COVER,
+    DRAIN_OUTLET,
+    LAP,
+    SLAB_BASE,
+    SLAB_STEEL,
+    WALL_STEEL,
     _cover_text,
     _reinforced_elements,
-    fiber_only_curbs,
     fiber_only_slabs,
+    plain_concrete_walls,
     stated_walls,
-    unreinforced,
 )
-from typehaus.emit.draw.open_items import OpenItem, open_items_table
-from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.open_items import OpenItem
 from typehaus.findings import GATE_OK, Finding, Result, Severity
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.resolve.assembly_material import assembly_structure_material
@@ -37,6 +42,12 @@ from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 
 if TYPE_CHECKING:
     from typing import Any
+
+    from typehaus.checks.jurisdiction import JurisdictionProfile
+
+
+#: The permit checklist's own line for it.
+WATERPROOFING = "Foundation drainage and waterproofing"
 
 
 def _water_control_layers(assembly: Any) -> list[Any]:
@@ -65,61 +76,81 @@ def waterproofing_verdict(model: ResolvedModel) -> tuple[set[str] | None, set[st
              if finding.result not in GATE_OK for tag in finding.element_tags})
 
 
-def _waterproofing_items(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
+def _waterproofing_items(model: ResolvedModel, marks: FoundationMarks) -> list[OpenItem]:
     needs, failing = waterproofing_verdict(model)
     if needs is None:
-        return ["The site's finished grade is not stated, so the walls that need waterproofing "
-                "cannot be told (Minn. R. 1309.0406)."] if marks.wall else []
+        return [OpenItem("The site's finished grade is not stated, so the walls that need "
+                         "waterproofing cannot be told (Minn. R. 1309.0406).", "Designer")
+                ] if marks.wall else []
     bare = {tag for tag in failing if (a := model.plan.library.resolve_assembly(
         getattr(model.wall(tag), "assembly", ""))) is None or not _water_control_layers(a)}
-    return [f"W{walls_text({marks.wall[t] for t in tags})[1:]}: {what} (Minn. R. 1309.0406)."
+    said = [f"w{walls_text({marks.wall[t] for t in tags})[1:]}: {what}"
             for tags, what in (
                 (bare, "they hold earth back from an interior space below grade and no "
                        "waterproofing is specified"),
                 (failing - bare, "the waterproofing specified is not on the state's list, or "
                                  "stops short of finished grade")) if tags]
+    text = ". W".join(part[1:] for part in said)
+    return [OpenItem(f"W{text} (Minn. R. 1309.0406).", "Designer", key=WATERPROOFING)
+            ] if said else []
 
 
-def open_items_schedule(model: ResolvedModel, replaced: list[str]) -> ScheduleTable | None:
-    """Every gap on this sheet and who closes it. ``replaced``: footings on a frost section."""
+def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | None = None,
+                          ) -> list[OpenItem]:
+    """Every gap on this sheet and who closes it."""
+    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
+    from typehaus.emit.draw.foundation_frost_notes import frost_notes
+
     marks = foundation_marks(model)
+    depth = (profile or get_profile(DEFAULT_PROFILE_NAME)).frost_depth_in
+    replaced = frost_notes(model, depth, marks)[1] if depth is not None else []
     raised = {finding.check_id.rsplit(".", 1)[-1]: finding
               for finding in foundation_sheet_findings(model)}
-    rows: list[tuple[str, str]] = []
+    items: list[OpenItem] = []
     if "slab_reinforcement" in raised:
         plain = mark_list(marks.slab[t] for t in raised["slab_reinforcement"].element_tags)
-        rows.append((f"Slabs {plain}: no reinforcing steel is specified. Confirm, or specify "
-                     "steel.", "Owner and engineer, before the pour"))
+        items.append(OpenItem(f"Slabs {plain}: no reinforcing steel is specified. Confirm, or "
+                              "specify steel.", "Owner and engineer, before the pour",
+                              key=SLAB_STEEL))
     if "vapour_retarder" in raised:
         tags = mark_list(marks.slab[t] for t in raised["vapour_retarder"].element_tags)
-        rows.append((f"Slabs {tags}: no vapor retarder is specified under the slab.", "Designer"))
-    without = set(unreinforced(model)) - set(fiber_only_curbs(model))
-    plain_walls = {marks.wall[w.tag] for w in foundation_walls(model) if w.tag in without
-                   and assembly_structure_material(model.plan, w.assembly) == "concrete"}
-    if plain_walls:
-        rows.append((f"W{walls_text(plain_walls)[1:]}: no reinforcing steel is specified. Confirm "
-                     "plain concrete, or specify steel.", "Engineer, before the pour"))
-    rows.extend(_missing_values(model, marks))
-    code_from = len(rows) + 1
-    rows += [(text, "Designer") for text in _waterproofing_items(model, marks)]
-    code_to = len(rows)
+        items.append(OpenItem(f"Slabs {tags}: no vapor retarder is specified under the slab.",
+                              "Designer"))
+    if bare := bare_slabs(model):
+        items.append(OpenItem(f"Slabs {mark_list(marks.slab[t] for t in bare)}: the base under "
+                              "the slab is not specified.", "Designer, before the pour",
+                              key=SLAB_BASE))
+    if plain_walls := {marks.wall[tag] for tag in plain_concrete_walls(model)}:
+        items.append(OpenItem(f"W{walls_text(plain_walls)[1:]}: no reinforcing steel is "
+                              "specified. Confirm plain concrete, or specify steel.",
+                              "Engineer, before the pour", key=WALL_STEEL))
+    items += _missing_values(model, marks)
+    items += _waterproofing_items(model, marks)
     if "sill_anchorage" in raised:
-        rows.append(("Sill anchors: none are specified.", "Designer, before the pour"))
+        items.append(OpenItem("Sill anchors: none are specified.", "Designer, before the pour",
+                              key="Sill-plate anchorage"))
     if "footing_size" in raised:
-        rows.append((f"{len(raised['footing_size'].element_tags)} footings have no stated size.",
-                     "Designer, before the pour"))
+        items.append(OpenItem(f"{len(raised['footing_size'].element_tags)} footings have no "
+                              "stated size.", "Designer, before the pour"))
     if any(bed.drain_tile and not drain_kind(model, bed) for bed in model.footing_beddings):
-        rows.append(("Footing drain tile: no outlet is stated.", "Designer"))
+        items.append(OpenItem("Footing drain tile: no outlet is stated.", "Designer",
+                              key=DRAIN_OUTLET))
     if replaced:
-        rows.append((f"Footings {mark_list(replaced)}: frost protection by soil replacement needs "
-                     "acceptance.", "Building official and engineer, before excavation"))
-    return open_items_table(model, [
-        OpenItem(text, who, counted=code_from <= number <= code_to)
-        for number, (text, who) in enumerate(rows, start=1)])
+        items.append(OpenItem(f"Footings {mark_list(replaced)}: frost protection by soil "
+                              "replacement needs acceptance.",
+                              "Building official and engineer, before excavation"))
+    return items
 
 
-def _missing_values(model: ResolvedModel, marks: FoundationMarks) -> list[tuple[str, str]]:
-    """Strengths, covers and lap classes the schedules above print as "Not stated"."""
+def bare_slabs(model: ResolvedModel) -> list[str]:
+    """Slabs on grade with nothing said about what they are poured on."""
+    from typehaus.emit.draw.foundation_schedule import under_slab_text
+
+    return [slab.tag for slab in slabs_on_grade(model) if not under_slab_text(model, slab)]
+
+
+def _missing_values(model: ResolvedModel, marks: FoundationMarks) -> list[OpenItem]:
+    """Strengths, covers and lap classes the schedules cite as open items."""
     pours = [(marks.concrete[item.tag], item.assembly or getattr(
                   model.plan.by_tag(item.tag), "assembly", None))
              for item in (*foundation_walls(model), *bearing_solids(model),
@@ -131,13 +162,12 @@ def _missing_values(model: ResolvedModel, marks: FoundationMarks) -> list[tuple[
     in_words = {marks.wall[wall.tag] for wall, _bars in stated_walls(model)}
     no_lap = in_words | {marks.concrete[e.tag] for e in steel if e.reinforcement.lap_class is None}
     no_cover = in_words | {marks.concrete[e.tag] for e in steel if _cover_text(
-        e.reinforcement, concrete_spec_of(model.plan, e.assembly)) == "Not stated"}
-    rows = []
-    for tags, what in ((no_mix, "concrete strength is"), (no_cover, "bar cover is"),
-                       (no_lap, "bar lap class is")):
-        if tags:
-            rows.append((f"{mark_list(tags)}: {what} not stated.", "Engineer, before the pour"))
-    return rows
+        e.reinforcement, concrete_spec_of(model.plan, e.assembly)) is None}
+    return [OpenItem(f"{mark_list(tags)}: the {what} is not stated.", "Engineer, before the pour",
+                     key=key)
+            for tags, what, key in ((no_mix, "concrete strength", CONCRETE),
+                                    (no_cover, "bar cover", COVER),
+                                    (no_lap, "bar lap class", LAP)) if tags]
 
 
 def _sill_anchorage_findings(model: ResolvedModel) -> list[Finding]:
