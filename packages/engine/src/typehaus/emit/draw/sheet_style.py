@@ -56,9 +56,12 @@ class TextRole:
     ink: str = INK
 
 
-SHEET_NUMBER = TextRole("sheet_number", "Plex Sans SemiBold", 32.0)
+SHEET_NUMBER = TextRole("sheet_number", "Plex Sans SemiBold", 64.0)
 PROJECT_NAME = TextRole("project_name", "Plex Sans SemiBold", 18.0)
 VIEW_TITLE = TextRole("view_title", "Plex Sans SemiBold", 14.0)
+STRIP_TITLE = TextRole("strip_title", "Plex Sans SemiBold", 20.0)   #: over the sheet number
+STRIP_TEXT = TextRole("strip_text", "Plex Condensed", 11.0)        #: reads at half size
+STRIP_CAPTION = TextRole("strip_caption", "Plex Sans", 10.0, MUTED)
 SHEET_TITLE = TextRole("sheet_title", "Plex Sans SemiBold", 14.0)
 ROOM_NAME = TextRole("room_name", "Plex Condensed SemiBold", 12.0)
 HEADING = TextRole("heading", "Plex Sans SemiBold", 11.0)           #: over a table or note block

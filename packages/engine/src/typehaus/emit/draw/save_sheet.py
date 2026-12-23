@@ -30,10 +30,13 @@ def read_sheets(reader: SheetReader) -> Iterator[None]:
 
 
 def sheet_texts(fig: Any) -> list[str]:
-    """Every string lettered on ``fig``."""
+    """Every string lettered on ``fig``, less the strip's related sheets: a signpost to a sheet
+    is not a reference the drawing rests on."""
     from matplotlib.text import Text
 
-    return [text.get_text() for text in fig.findobj(Text)]
+    from typehaus.emit.draw.title_cells import RELATED_GID
+
+    return [text.get_text() for text in fig.findobj(Text) if text.get_gid() != RELATED_GID]
 
 
 def save_sheet(pdf: Any, fig: Any, number: str) -> None:

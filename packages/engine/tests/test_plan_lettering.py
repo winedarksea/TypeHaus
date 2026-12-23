@@ -14,7 +14,13 @@ from typehaus.emit.draw.keyed_notes import bubble_nodes
 from typehaus.emit.draw.plan_labels import ROOM_LAYER
 from typehaus.emit.draw.plan_marks import MARK_LAYER
 from typehaus.emit.draw.scene import Text
-from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, TAG_PT
+from typehaus.emit.draw.typography import (
+    DIM_STRING_PT,
+    ROOM_NAME_PT,
+    TAG_PT,
+    feet_inches_8th,
+    level_feet_inches,
+)
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedLayer, ResolvedOpening, ResolvedWall
 
@@ -142,3 +148,10 @@ def test_a_void_caption_leaves_its_room_a_slot_for_the_name(catlin_model_ro, mon
     name, chase = box("MECH", ROOM_LAYER), box("CHASE", "A-ANNO-TEXT")
     assert not _overlaps(name, [chase, *marks])
     assert not _overlaps(chase, marks)
+
+
+def test_a_length_drops_its_zero_feet_and_a_level_keeps_them():
+    said = {3.25: '3 1/4"', -7.625: '-7 5/8"', 0.5: '1/2"', 0.0: "0'-0\"", 48.0: "4'-0\"",
+            106.5: "8'-10 1/2\"", 12.0: "1'-0\"", -0.01: "0'-0\"", 6.0: '6"'}
+    assert {value: feet_inches_8th(value) for value in said} == said
+    assert level_feet_inches(-7.625) == "-0'-7 5/8\"" and level_feet_inches(0.0) == "0'-0\""
