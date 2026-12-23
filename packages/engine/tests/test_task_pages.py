@@ -1,0 +1,40 @@
+"""The site edition's task pages: each door and window on exactly one, saying what its schedule
+row says."""
+
+from __future__ import annotations
+
+from collections import Counter
+
+from _box_house import box_house
+
+from typehaus.emit.draw.field.write import plan_task_pages
+from typehaus.emit.draw.paper import ARCH_D
+from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.sheets import build_sheet_index
+from typehaus.resolve import resolve
+from typehaus.source import load_plan
+
+
+def _rows(table: ScheduleTable, columns: set[str]) -> Counter:
+    """How many units each line of ``table`` is for, by its cells under ``columns``."""
+    out: Counter = Counter()
+    for row in table.rows:
+        said = dict(zip(table.columns, row, strict=True))
+        out[tuple((c, said[c]) for c in sorted(columns))] += int(said.get("QTY", 1))
+    return out
+
+
+def test_every_opening_is_on_one_page_with_its_schedule_row(tmp_path):
+    model, _report = resolve(load_plan(box_house(tmp_path / "box")).plan)
+    index = build_sheet_index(model, paper=ARCH_D, sets="full")
+    tasks = plan_task_pages(index, model, None, {})
+    assert {trade for task in tasks for trade in task.trades} == {"openings"}
+    shown = [piece.block for task in tasks for page in task.pages for piece in page.pieces]
+    for view, title in (("schedule.windows", "WINDOWS"), ("schedule.doors", "DOORS")):
+        tables = [b for b in shown if isinstance(b, ScheduleTable) and b.title == title]
+        blocks = next(v.blocks(model) for s in index for v in s.views if v.id == view)
+        schedule = next(b for b in blocks if isinstance(b, ScheduleTable)
+                        and "ROUGH OPENING" in b.columns)
+        common = set(schedule.columns).intersection(*(t.columns for t in tables)) - {"QTY"}
+        assert {"MARK", "ROUGH OPENING", "RO SILL"} <= common
+        assert sum((_rows(t, common) for t in tables), Counter()) == _rows(schedule, common)

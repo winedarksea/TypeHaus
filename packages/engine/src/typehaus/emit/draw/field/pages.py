@@ -52,6 +52,7 @@ class FieldPage:
     goes_on: bool = False                                  #: tables run on to the next page
     scaled: str = ""                                       #: the sheet's scale, where not kept
     heading: tuple[str, ...] = ()                          #: a packet front's name and its lines
+    key: tuple[Drawing, tuple[Rect, ...]] | None = None    #: a task page's parts of a drawing
 
 
 @dataclass(frozen=True)
@@ -61,6 +62,11 @@ class FieldSheet:
     pages: tuple[FieldPage, ...]
     also: tuple[str, ...] = ()      #: continuation sheets these pages take in
     tables_on: str = ""
+    # A task page's (``tasks``): the sheets it is off, the marks it covers, when, and for whom.
+    parents: tuple[str, ...] = ()
+    covers: str = ""
+    phase: str = ""
+    trades: frozenset[str] = frozenset()
 
     @property
     def table_pages(self) -> tuple[int, ...]:

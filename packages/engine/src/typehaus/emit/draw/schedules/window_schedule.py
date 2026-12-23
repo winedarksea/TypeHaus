@@ -64,21 +64,26 @@ def window_tables(model, ordered, windows, marks) -> list[ScheduleBlock]:
     return tables
 
 
+def unit_rows(model, units, spec_of, marks) -> tuple[list[tuple], list[tuple[str, str]]]:
+    """``(opening, its row)`` in the schedule's order, and the open items they number."""
+    facts, refs = code_facts(model), detail_refs(model)
+    items = _open_items(model, units, spec_of, marks, facts.escape)
+    size_open = next((n for n, item in enumerate(items, 1) if item[0].endswith(_SIZE_OPEN)), 0)
+    return located(model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs, size_open))
+                           for o in units), alike=4, column=1, noun="unit"), items
+
+
 def _unit_tables(model, units, windows, marks) -> list[ScheduleBlock]:
     from typehaus.emit.draw.schedules.openings import level_datums
 
-    facts, refs = code_facts(model), detail_refs(model)
     spec_of = {o.tag: windows.get(o.type_ref or "") for o in units}
-    items = _open_items(model, units, spec_of, marks, facts.escape)
-    size_open = next((n for n, item in enumerate(items, 1) if item[0].endswith(_SIZE_OPEN)), 0)
-    rows = located(model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs, size_open))
-                           for o in units), alike=4, column=1, noun="unit")
+    rows, items = unit_rows(model, units, spec_of, marks)
     kinds: dict[str, list] = {}
     for opening in units:
         kinds.setdefault(marks.get(opening.tag, NONE), []).append(opening)
     unread = (IN_SECTION, FULL_SET)
     columns, body = with_content(
-        UNIT_COLUMNS, ((row[0], str(n), *row[1:]) for n, row in counted(rows)),
+        UNIT_COLUMNS, ((row[0], str(n), *row[1:]) for n, row in counted(row for _o, row in rows)),
         {"HEAD": unread, "SILL": unread})
     types, type_rows = with_content(TYPE_COLUMNS, (
         _type_row(model, mark, group, spec_of[group[0].tag]) for mark, group in kinds.items()))

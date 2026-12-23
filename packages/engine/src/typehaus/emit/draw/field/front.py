@@ -15,11 +15,13 @@ from typehaus.emit.draw.title_cells import Stack
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.cover_sheets import CoverPlan
+    from typehaus.emit.draw.field.pages import FieldSheet
     from typehaus.resolve.model import ResolvedModel
 
 INDEX_TITLE = "Sheet index"
 PACKET_TITLE = "Sheets in this packet"
-INDEX_TITLES = (INDEX_TITLE, PACKET_TITLE)
+TASK_TITLE = "By task"
+INDEX_TITLES = (INDEX_TITLE, PACKET_TITLE, TASK_TITLE)
 _NAME_PT = 30.0
 _COLUMNS = 2
 _GUTTER_IN = 0.45
@@ -30,6 +32,18 @@ def index_block(rows: Sequence[tuple[str, str, str]], title: str = INDEX_TITLE,
                 pages: str = "PDF page") -> ScheduleTable:
     """``(sheet, title, page of this PDF)``."""
     return ScheduleTable(title, ("Sheet", "Title", pages), tuple(rows))
+
+
+def task_block(tasks: Sequence[FieldSheet], first: int, pages: str) -> list[ScheduleTable]:
+    """Each task, the marks it answers for and its page or pages; the first is on ``first``."""
+    rows, at = [], first
+    for task in tasks:
+        last = at + len(task.pages) - 1
+        rows.append((task.number, task.title, task.covers,
+                     f"{at} to {last}" if last > at else str(at)))
+        at = last + 1
+    return [ScheduleTable(TASK_TITLE, ("Page", "What it covers", "Marks", pages), tuple(rows),
+                          notes=("Cut from the numbered sheets, which govern.",))] if rows else []
 
 
 def head_lines(ax, lines: Sequence[str], x: float, top: float, measure: float) -> float:
@@ -129,4 +143,5 @@ def draw_legend(fig, model: ResolvedModel, columns: Sequence[list[tuple[Callable
     page.finish()
 
 
-__all__ = ["Row", "cover_blocks", "draw_legend", "head_lines", "index_block", "legend_columns"]
+__all__ = ["Row", "cover_blocks", "draw_legend", "head_lines", "index_block", "legend_columns",
+           "task_block"]

@@ -1,0 +1,137 @@
+"""Bracing by task: the braced wall lines of a floor, each as a strip of its plan, with the rows
+of its line and panels."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass
+
+from typehaus.emit.draw.field.content import Content
+from typehaus.emit.draw.field.pages import FieldPage, FieldSheet
+from typehaus.emit.draw.field.tasks.crop import TaskCaption
+from typehaus.emit.draw.field.tasks.marked import FixedCrop, MarkedPlan, in_order
+from typehaus.emit.draw.field.tasks.page import Captioned, compose
+from typehaus.emit.draw.field.tiles import cuts
+from typehaus.emit.draw.paper import LEDGER
+from typehaus.emit.draw.print_report import on_sheet, report
+from typehaus.emit.draw.scene import Text
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
+from typehaus.emit.draw.sheet_geometry import Rect, content_box
+from typehaus.emit.draw.sheet_spec import SheetSpec
+
+_LOG = logging.getLogger(__name__)
+
+_PHASE = "Phase: wall sheathing, before it is covered"
+_LAYER = "S-WALL-BRCE"
+_BESIDE_IN = 0.75      #: shown each side of a line, its panels' lengths among it
+_PAST_IN = 0.35        #: and past its ends
+_SHOWN_IN = 0.30       #: past a cut
+_CAPTION_IN = 0.75
+
+
+def bracing_tasks(sheets: Sequence[SheetSpec],
+                  contents: Mapping[str, Content]) -> Iterator[FieldSheet]:
+    for spec in sheets:
+        for drawing in contents[spec.number].drawings if spec.number in contents else ():
+            if drawing.id.startswith("bracing."):
+                yield from _Lines(spec, MarkedPlan(drawing, contents[spec.number])).sheets()
+
+
+@dataclass(frozen=True)
+class _Lines:
+    spec: SheetSpec
+    plan: MarkedPlan
+
+    def sheets(self) -> Iterator[FieldSheet]:
+        """Neighbouring lines together while a page holds them."""
+        pages: list[tuple[list[str], FieldPage]] = []
+        for line in self._strips:
+            if pages and (page := self._page([*pages[-1][0], line])) is not None:
+                pages[-1] = [*pages[-1][0], line], page
+            elif (page := self._page([line])) is not None:
+                pages.append(([line], page))
+            else:
+                with on_sheet(self.spec.number):
+                    report(_LOG, "moved", f"braced wall line {line}", "does not fit a task page",
+                           "%s: braced wall line %s does not fit a task page",
+                           self.spec.number, line)
+        for lines, page in pages:
+            yield FieldSheet("", f"{self._name}, {_lines(lines)}", (page,),
+                             parents=(self.spec.number,), covers=", ".join(in_order(
+                                 mark for line in lines for mark in self._panels(line))),
+                             phase=_PHASE, trades=frozenset({"framing"}))
+
+    @property
+    def _name(self) -> str:
+        caption = self.plan.drawing.caption
+        title = caption.title if caption is not None else self.spec.title
+        return title.removesuffix(" plan") + "s"
+
+    @property
+    def _strips(self) -> dict[str, list[Rect]]:
+        """Line -> its strip of the plan, in as many lengths as a page takes."""
+        out = {}
+        for line in in_order({mark.partition(".")[0] for _box, found in self._braced
+                              for mark in found if "." in mark}):
+            boxes = [box for box, found in self._braced
+                     if any(mark.partition(".")[0] == line for mark in found)]
+            x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+            x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+            across = x1 - x0 >= y1 - y0
+            dx, dy = (_PAST_IN, _BESIDE_IN) if across else (_BESIDE_IN, _PAST_IN)
+            ink = self.plan.drawing.ink
+            whole = (max(ink[0], x0 - dx), max(ink[1], y0 - dy),
+                     min(ink[2], x1 + dx), min(ink[3], y1 + dy))
+            out[line] = self._lengths(whole, 0 if across else 1)
+        return out
+
+    @property
+    def _braced(self) -> list[tuple[Rect, set[str]]]:
+        drawing = self.plan.drawing
+        return [(box, {node.content}) for i, (box, _w) in drawing.letters.items()
+                if isinstance(node := drawing.scene.nodes[i], Text) and node.layer == _LAYER]
+
+    def _lengths(self, whole: Rect, axis: int) -> list[Rect]:
+        x0, y0, x1, y1 = content_box(LEDGER)
+        room = x1 - x0 if axis == 0 else y1 - y0 - _CAPTION_IN
+        spans = [(b[axis], b[axis + 2], w) for b, w in self.plan.drawing.letters.values()
+                 if b[1 - axis] < whole[3 - axis] and b[3 - axis] > whole[1 - axis]]
+        ends = [whole[axis], *cuts(whole[axis], whole[axis + 2], room, spans), whole[axis + 2]]
+        out = []
+        for a, b in zip(ends, ends[1:], strict=False):
+            a, b = max(whole[axis], a - _SHOWN_IN), min(whole[axis + 2], b + _SHOWN_IN)
+            out.append((a, whole[1], b, whole[3]) if axis == 0 else (whole[0], a, whole[2], b))
+        return out if axis == 0 else out[::-1]
+
+    def _panels(self, line: str) -> set[str]:
+        return {mark for _box, found in self._braced for mark in found
+                if mark.partition(".")[0] == line and "." in mark}
+
+    def _page(self, lines: Sequence[str]) -> FieldPage | None:
+        crops: list[Captioned] = []
+        drawing = self.plan.drawing
+        rects = [(line, i, rect, len(self._strips[line])) for line in lines
+                 for i, rect in enumerate(self._strips[line])]
+        for n, (line, i, rect, of) in enumerate(rects):
+            crops.append((FixedCrop(rect), drawing, TaskCaption(
+                "ABCDEFGHJKLM"[n], f"Line {line}" + (f", {i + 1} of {of}" if of > 1 else ""),
+                drawing.frame.scale_label, drawing.frame.scale, source=self.spec.number)))
+        here = {mark for line in lines for mark in (line, *self._panels(line))}
+        held = {mark for mark in self.plan.marks(*(rect for _l, _i, rect, _n in rects))
+                if not mark[:1].isdigit() and len(mark) > 1 and "." not in mark}
+        # How a required length was worked out is the inspector's, on the numbered sheet.
+        tables = [table for table in self.plan.rows(here | held)
+                  if table.columns[0] != "LINES"]
+        notes = [line for block in self.plan.content.blocks if isinstance(block, NoteBlock)
+                 and block.title != "PLAN KEY" for line in block.notes]
+        some: list[ScheduleBlock] = [NoteBlock("NOTES", (
+            f"How to fasten and build the panels: the notes on {self.spec.number}.",))]
+        return compose([crops], [], [[*tables, NoteBlock("BRACED WALL NOTES", tuple(notes))],
+                                     [*tables, *some]])
+
+
+def _lines(lines: Sequence[str]) -> str:
+    if len(lines) == 1:
+        return f"line {lines[0]}"
+    return f"lines {', '.join(lines[:-1])} and {lines[-1]}"

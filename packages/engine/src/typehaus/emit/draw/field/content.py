@@ -47,8 +47,9 @@ class Content:
     tables_on: str = ""                     #: the sheet that prints this one's schedules
     #: A drawing one step down the ladder, or ``None`` where that would lose or shrink words.
     smaller: Callable[[Drawing], Drawing | None] = lambda _drawing: None
-    #: A derived detail framed for a cell of its own, where the sheet's is too big for a page.
-    refit: Callable[[Drawing, tuple[float, float]], Drawing | None] = lambda _d, _cell: None
+    #: A derived detail framed for a cell of its own, where the sheet's is too big for a page;
+    #: with a third argument, that part of it (``detail_enlarged.head_and_sill``).
+    refit: Callable[..., Drawing | None] = lambda _d, _cell, _part=None: None
 
 
 def sheet_content(spec: SheetSpec, model: ResolvedModel) -> Content:
@@ -147,9 +148,13 @@ def _details(spec: SheetSpec, model: ResolvedModel) -> Content:
 
     drawings = [drawing(view, scene) for view, scene in zip(spec.views, scenes, strict=True)]
 
-    def refit(old: Drawing, cell: tuple[float, float]) -> Drawing | None:
+    def refit(old: Drawing, cell: tuple[float, float], part=None) -> Drawing | None:
         at = next(i for i, view in enumerate(spec.views) if view.id == old.id)
         whole = {i: (0.0, 0.0, *cell) for i in range(len(rects))}
+        if part is not None:   # numbered after the sheet's own, so their numbers hold
+            view = replace(spec.views[at], detail=part)
+            scene = _build(model, (view,), whole, size)[0][0]
+            return drawing(view, one_numbering([*built, scene])[0][-1])
         scene = _build(model, (spec.views[at],), whole, size)[0][0]
         renumbered, _k = one_numbering([scene if i == at else s for i, s in enumerate(built)])
         return drawing(spec.views[at], renumbered[at])

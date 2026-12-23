@@ -48,5 +48,6 @@ def test_rows_alike_take_a_place_along_the_facade(monkeypatch):
     pairs = [(NS(tag=t, host_wall="w", sill_m=0.0), ("W1", "BED", hinge))
              for t, hinge in (("a", "L"), ("b", "R"), ("c", "L"))]
     rows = opening_facts.located(model, pairs, alike=2, column=1, noun="unit")
-    assert rows == [("W1", "BED, north unit", "R"), ("W1", "BED, middle unit", "L"),
-                    ("W1", "BED, south unit", "L")]
+    assert [row for _o, row in rows] == [
+        ("W1", "BED, north unit", "R"), ("W1", "BED, middle unit", "L"),
+        ("W1", "BED, south unit", "L")]

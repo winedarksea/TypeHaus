@@ -73,7 +73,8 @@ class Strip:
     scale_label: str
     bar_scale: float | None
     scale_note: str = ""
-    key: tuple[Drawing, tuple[Tile, ...], tuple[int, ...], int] | None = None
+    #: The whole drawing, its parts, their names and which is here, ``None`` for all.
+    key: tuple[Drawing, Sequence[Tile], Sequence[int | str], int | None] | None = None
     north: bool = False
 
 
@@ -191,8 +192,8 @@ def _scale(ax, x: float, measure: float, top: float, strip: Strip) -> None:
     _lines(ax, x, y, measure, ((BODY_FLOOR, strip.scale_note),))
 
 
-def _key_plan(ax, rect: Rect, drawing: Drawing, tiles: Sequence[Tile], pages: Sequence[int],
-              here: int) -> None:
+def _key_plan(ax, rect: Rect, drawing: Drawing, tiles: Sequence[Tile],
+              pages: Sequence[int | str], here: int | None) -> None:
     """The whole view small, this page's part shaded, each part's page number in it."""
     from matplotlib.collections import LineCollection
     from matplotlib.patches import Rectangle
@@ -207,8 +208,8 @@ def _key_plan(ax, rect: Rect, drawing: Drawing, tiles: Sequence[Tile], pages: Se
 
     for i, tile in enumerate(tiles):
         a, b, c, d = to(tile.core)
-        ax.add_patch(Rectangle((a, b), c - a, d - b, facecolor=SHADE if i == here else "none",
-                               edgecolor="none", zorder=1))
+        ax.add_patch(Rectangle((a, b), c - a, d - b, edgecolor="none", zorder=1,
+                               facecolor=SHADE if here in (i, None) else "none"))
     m, edge = drawing.per * k, to(ink)
     segments = [[(ox + u * m, oy + v * m) for u, v in line] for line in _outline(drawing)]
     drawn = LineCollection(segments, colors=SCREEN, linewidths=HATCH_PEN, zorder=2)
@@ -218,10 +219,10 @@ def _key_plan(ax, rect: Rect, drawing: Drawing, tiles: Sequence[Tile], pages: Se
     for i, tile in enumerate(tiles):
         a, b, c, d = to(tile.core)
         ax.add_patch(Rectangle((a, b), c - a, d - b, fill=False, edgecolor=INK, zorder=3,
-                               linewidth=PROFILE_PEN if i == here else DIMENSION_PEN))
+                               linewidth=PROFILE_PEN if here in (i, None) else DIMENSION_PEN))
         ax.text((a + c) / 2.0, (b + d) / 2.0, str(pages[i]), ha="center", va="center", zorder=4,
                 bbox=dict(facecolor="white", edgecolor="none", pad=0.6),
-                **text_kw(BODY_HEAD if i == here else BODY))
+                **text_kw(BODY_HEAD if here in (i, None) else BODY))
 
 
 def _outline(drawing: Drawing) -> list[list[tuple[float, float]]]:

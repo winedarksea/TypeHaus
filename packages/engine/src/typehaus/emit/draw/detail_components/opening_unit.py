@@ -22,6 +22,7 @@ from typehaus.emit.draw.detail_components.opening_cover import (
     key_peers,
 )
 from typehaus.emit.draw.detail_components.stack_dimensions import dim, dim_text
+from typehaus.emit.draw.detail_enlarged import stand_off
 from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import IRNode, Text
 from typehaus.emit.draw.view_index import view_index
@@ -210,15 +211,16 @@ def _window_strings(opening, host, frame, profiles, part, out_u, sign, sill, hea
     )
 
     f_lo, f_bot, f_hi, f_top = frame
+    slide, off, step = (v * stand_off() for v in (_SLIDE_IN, 2.5, 3.0))
     if part is None:
         u = out_u + sign * 7.0
         text = f"{dim_text(f_top - f_bot)} frame{whose['height']}"
         return [dim((u, f_bot), (u, f_top), 0.0, text)]
     if part == "head" and head - f_top < 1.0 / 16.0 and opening.is_door:
         # The leaf hangs below the head frame: the label slides outboard, off the leaf.
-        z = f_bot - 2.5
+        z = f_bot - off
         return [dim((f_lo, z), (f_hi, z), 0.0, f"{dim_text(f_hi - f_lo)} frame{whose['frame']}",
-                    along=sign * ((f_hi - f_lo) / 2.0 + _SLIDE_IN))]
+                    along=sign * ((f_hi - f_lo) / 2.0 + slide))]
     mid = (sill + head) / 2.0
     end = [p for _k, _m, points in profiles if _k.startswith("frame")
            and (sum(z for _u, z in points) / len(points) > mid) == (part == "head")
@@ -229,19 +231,19 @@ def _window_strings(opening, host, frame, profiles, part, out_u, sign, sill, hea
     f_bot, f_top = min(z for _u, z in end), max(z for _u, z in end)
     if part == "head":
         nodes = [dim((out_u, f_top), (out_u, head), 0.0,
-                     f"{dim_text(head - f_top)} head shim{whose['shim']}", along=-_SLIDE_IN)]
-        z = f_bot - 2.5
+                     f"{dim_text(head - f_top)} head shim{whose['shim']}", along=-slide)]
+        z = f_bot - off
     else:
         nodes = [dim((out_u, sill), (out_u, f_bot), 0.0,
-                     f"{dim_text(f_bot - sill)} sill rise{whose['rise']}", along=_SLIDE_IN)]
-        z = f_top + 2.0
+                     f"{dim_text(f_bot - sill)} sill rise{whose['rise']}", along=slide)]
+        z = f_top + off - 0.5
     nodes.append(dim((f_lo, z), (f_hi, z), 0.0, f"{dim_text(f_hi - f_lo)} frame{whose['frame']}"))
     seat = opening.window_seat
     sheath = outermost_with_function(layer_intervals(host, direction, station), "sheathing")
     if seat is not None and seat.outer_m is not None and sheath is not None:
         mount = f_hi if sign > 0 else f_lo
         face = face_of(sheath, sign > 0, outer=True)
-        zz = z - 3.0 if part == "head" else z + 2.5
+        zz = z - step if part == "head" else z + step - 0.5
         nodes.append(dim((mount, zz), (face, zz), 0.0,
                          f"{dim_text(abs(face - mount))} mount plane to sheathing"))
     return nodes

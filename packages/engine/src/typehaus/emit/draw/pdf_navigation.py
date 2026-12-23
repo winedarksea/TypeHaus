@@ -33,7 +33,7 @@ Rect = tuple[float, float, float, float]
 #: The cover's index and the PDF outline group by them.
 DISCIPLINES = {"G": "General", "C": "Site", "A": "Architectural", "S": "Structural",
                "P": "Plumbing", "M": "Mechanical", "E": "Electrical",
-               "PKT": "Trade packet"}
+               "PKT": "Trade packet", "TASK": "By task"}
 
 
 def discipline(number: str) -> str:

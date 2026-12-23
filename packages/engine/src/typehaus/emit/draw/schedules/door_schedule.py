@@ -41,16 +41,27 @@ _LOCKS = {"entry": "Keyed entry", "passage": "Passage, no lock", "privacy": "Pri
 _UNHEATED = frozenset({"garage", "unconditioned"})
 
 
+def unit_rows(model, openings, spec_of, marks, facts, estimates) -> list[tuple]:
+    """``(opening, its row)`` in the schedule's order."""
+    refs = detail_refs(model)
+    return located(model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs, estimates))
+                           for o in openings), alike=4, column=2, noun="door")
+
+
+def open_item_rows(model, openings, spec_of, marks, facts) -> list[tuple[str, str]]:
+    return door_open_items(
+        model, openings, spec_of, marks, facts, _fire_text,
+        lambda o: _lacks_u(spec_of[o.tag]) and not _unheated(model, o))
+
+
 def door_tables(model, openings, doors, marks) -> list[ScheduleBlock]:
     from typehaus.emit.draw.schedules.door_hardware import hardware_set_marks, hardware_tables
 
-    facts, refs = code_facts(model), detail_refs(model)
+    facts = code_facts(model)
     spec_of = {o.tag: doors.get(o.type_ref or "") for o in openings}
     estimates = clear_estimates(openings)
     sets = hardware_set_marks(model)
-    rows = counted(located(
-        model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs, estimates))
-                for o in openings), alike=4, column=2, noun="door"))
+    rows = counted(row for _o, row in unit_rows(model, openings, spec_of, marks, facts, estimates))
     kinds: dict[str, list] = {}
     for opening in openings:
         kinds.setdefault(opening.type_ref or NONE, []).append(opening)
@@ -62,9 +73,7 @@ def door_tables(model, openings, doors, marks) -> list[ScheduleBlock]:
         ScheduleTable("DOOR TYPES", types, type_rows),
         NoteBlock("DOOR NOTES", _notes(model, openings, spec_of, marks, facts, estimates,
                                        {*columns, *types}, {row[-1] for row in body}))]
-    items = door_open_items(
-        model, openings, spec_of, marks, facts, _fire_text,
-        lambda o: _lacks_u(spec_of[o.tag]) and not _unheated(model, o))
+    items = open_item_rows(model, openings, spec_of, marks, facts)
     if items:
         from typehaus.emit.draw.schedules.window_schedule import open_items
 
