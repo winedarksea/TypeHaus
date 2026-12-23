@@ -119,8 +119,11 @@ def _notes(columns, rows, datums: str) -> tuple[str, ...]:
               "sill. No jamb section is drawn.")
     if FULL_SET in said:
         detail += " \"Full set\": drawn in the full set, not in this one."
+    if IN_SECTION in said:
+        detail += " \"In section\": not enlarged, so read the section."
     if "HEAD" in columns:
-        detail += " Find the frame depth by mark at the head and sill."
+        detail += (" Frame depth is in WINDOW TYPES, and by mark at each numbered head and "
+                   "sill.")
     return (*notes, detail)
 
 

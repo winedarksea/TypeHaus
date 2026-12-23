@@ -23,7 +23,6 @@ from typehaus.emit.draw.detail_components.opening_cover import (
 )
 from typehaus.emit.draw.detail_components.stack_dimensions import dim, dim_text
 from typehaus.emit.draw.lineweights import PROFILE
-from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.scene import IRNode, Text
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
@@ -124,12 +123,12 @@ def _exterior_reference(model, derived, opening) -> list[str]:
     if other is None:
         return []
     index = view_index(model)
-    parts = [f"{child.part} as {ref}" for child in enlarged_details(model, other)
+    parts = [f"{child.part} {ref}" for child in enlarged_details(model, other)
              if (ref := index.ref(detail_view_id(child))) is not None]
     if not parts:
         return []
-    depth, mark = frame_depth_text(model, opening), opening_type_marks(model).get(opening.tag)
-    own = f", with the {depth} frame of {mark}" if depth and mark else ""
+    depth = frame_depth_text(model, opening)
+    own = f"; {depth} frame" if depth else ""
     return [f"Exterior {', '.join(parts)}{own}."]
 
 

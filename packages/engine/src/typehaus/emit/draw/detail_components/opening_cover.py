@@ -138,7 +138,7 @@ def cover_note(model, derived, opening) -> list[str]:
     found, drawn = join_marks(marks.get(o.tag) for o in openings), marks.get(opening.tag)
     if drawn is None or found == drawn:
         return []
-    note = f"Covers {found}. {drawn} is drawn, as the example."
+    note = f"Covers {found} ({drawn} drawn)."
     depths = by_depth(model, openings)
     if len(depths) > 1 and not is_enlarged(derived):
         note += " Frame depth: " + "; ".join(
