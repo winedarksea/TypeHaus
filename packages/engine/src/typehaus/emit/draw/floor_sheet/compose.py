@@ -13,7 +13,6 @@ from typing import Any
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floor_sheet.canvas import Canvas
 from typehaus.emit.draw.floor_sheet.differing import differing_block
-from typehaus.emit.draw.floor_sheet.labels import escape_openings
 from typehaus.emit.draw.floor_sheet.part import (
     CAPTION_IN,
     LARGEST,
@@ -37,8 +36,10 @@ from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.plan_series import Spot, drawn_once, landed, reach_of, spot_of
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Frame, Scene
+from typehaus.emit.draw.schedules.opening_facts import escape_words
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, content_box, keep_out, viewport_box
+from typehaus.emit.draw.window_well_words import well_blocks
 from typehaus.resolve.model import ResolvedModel
 
 _LOG = logging.getLogger(__name__)
@@ -161,9 +162,10 @@ def _tables(model, notes, part: Part, paper, rect: Rect, key, avoid, below: Rect
     """The first of (all tables, notes alone) that prints whole in ``rect`` round the key."""
     from typehaus.emit.draw.schedules.paged_tables import Area, paginate
 
-    openings = opening_blocks(model, part.openings, escape_openings(model))
+    openings = opening_blocks(model, part.openings, escape_words(model))
     walls = wall_table(part.types) if part.types is not None else None
-    last = [*([walls] if walls else []), *differing_block(model, part.openings),
+    last = [*([walls] if walls else []), *well_blocks(model, (o.tag for o in part.openings)),
+            *differing_block(model, part.openings),
             *room_block(part), notes]
     arrow = avoid[0]
     keyed = (rect[0] - 0.1, rect[3] - key[1] - 0.15, rect[0] + key[0] + 0.3, rect[3] + 0.5)

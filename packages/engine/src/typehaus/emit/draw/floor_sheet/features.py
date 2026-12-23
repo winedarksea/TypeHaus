@@ -8,7 +8,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring
 
 from typehaus.emit.draw._shared import to_in
-from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
+from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.drain_glyph import at_drain
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z, wall_shape
 from typehaus.emit.draw.floorplan import _emit_railings, _emit_slabs
@@ -230,17 +230,6 @@ def _emit_run(c: Canvas, path, label: str, spare: bool = False) -> None:
         c.text(found[0], label, TAG, layer="A-STAIR")
     c.keep_clear(line, 6.0)
     c.keep_clear(Point(hx, hy).buffer(size), HARD)
-
-
-def emit_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
-    for well in getattr(model, "window_wells", ()):
-        if well.storey != storey:
-            continue
-        for ring in (well.inner_ring, well.outer_ring):
-            c.line([to_in(p) for p in ring], "A-FLOR-PLAN", LIGHT, closed=True, soft=1.5)
-        at = Polygon([to_in(p) for p in well.inner_ring]).centroid
-        if c.holds((at.x, at.y)):
-            c.text((at.x, at.y), "WINDOW WELL", NOTE)
 
 
 def standing_on(model: ResolvedModel, shape: Polygon, storey: str) -> list:

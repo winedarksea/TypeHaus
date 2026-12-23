@@ -47,7 +47,7 @@ _OPERATION = {"double_swing": "Pair, swing", "bypass": "Bypass sliding", "overhe
 _ROW_IN = 0.24
 
 
-def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
+def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: Mapping[str, str],
                    ) -> list[ScheduleBlock]:
     """One row a mark drawn on this sheet, its rough opening as the schedules size it."""
     from typehaus.emit.draw.schedules.openings import mark_key, size_pair
@@ -70,9 +70,7 @@ def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
             kind = getattr(types.get(first.type_ref), "operation", None)
             word = str(getattr(kind, "value", kind or "")).lower()
             tags = {o.tag for o in rows[mark]}
-            note = "Exit" if tags & exits else "Escape" if tags & escapes else ""
-            if note and len(tags) > 1:
-                note += f" ({len(tags & (exits | escapes))} of {len(tags)})".replace(" ", "\u00a0")
+            note = _remarks(tags, exits, escapes)
             body.append((mark, str(len(tags)),
                          _OPERATION.get(word, word.replace("_", " ").capitalize()),
                          size_pair(*size, 16).replace(" ", "\u00a0"), note))
@@ -85,6 +83,20 @@ def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
                 title, heads, tuple(body),
                 notes=(f"Width × height. Full schedule: {ref}.",) if ref else ()))
     return blocks
+
+
+def _remarks(tags: set[str], exits: set[str], escapes: Mapping[str, str]) -> str:
+    """``Exit`` or ``Escape``, how many of the mark where not all are; one whose size is not
+    shown to pass is an escape window still open, never plainly ``Escape``."""
+    if tags & exits:
+        said = {"Exit": tags & (exits | set(escapes))}
+    else:
+        said = {}
+        for tag in sorted(tags & set(escapes)):
+            said.setdefault(escapes[tag], set()).add(tag)
+    count = "" if len(tags) == 1 else " ({} of {})".replace(" ", "\u00a0")
+    return "; ".join((word if word in ("Exit", "Escape") else f"Escape: {word.lower()}")
+                     + count.format(len(of), len(tags)) for word, of in said.items())
 
 
 def room_block(part: Part) -> list[ScheduleBlock]:

@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.elevation import FACE_NAMES
 from typehaus.emit.draw.model_memo import memo
-from typehaus.emit.draw.open_items import open_cell
+from typehaus.emit.draw.open_items import item_ref, open_cell
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import storey_name, tag_words
@@ -24,6 +24,8 @@ if TYPE_CHECKING:
 
 NONE = "—"
 OUTSIDE = "Outside"
+#: The open item of the escape windows not shown to pass, the permit checklist's own line.
+CLEAR_SIZE = "Emergency escape and rescue openings"
 _SF_PER_M2 = 10.7639
 _STACKED_M = 0.1   #: openings closer along the wall than this are one over another
 _TAG = re.compile(r"\b[A-Z]{1,4}(?:-[A-Z0-9]+)+\b")
@@ -70,6 +72,13 @@ def _code_facts(model: ResolvedModel) -> CodeFacts:
                      frozenset(door.tag for door in designated_egress_doors(ctx)),
                      any(r.occupancy == Occupancy.GARAGE.value for r in model.rooms),
                      _no_landing(ctx), exposed_foam_reports(ctx))
+
+
+def escape_words(model: ResolvedModel) -> dict[str, str]:
+    """What a plan calls each opening R310 relies on: ``Escape`` where it is shown to pass,
+    else the open item that settles it."""
+    return {tag: "Escape" if found.good else item_ref(CLEAR_SIZE).capitalize()
+            for tag, found in code_facts(model).escape.items()}
 
 
 def _no_landing(ctx) -> dict[str, str]:
@@ -292,7 +301,7 @@ def plain(model: ResolvedModel, text: str) -> str:
 def located(model: ResolvedModel, pairs: Iterable[tuple], alike: int, column: int,
             noun: str) -> list[tuple]:
     """``(opening, row)`` pairs. Rows with the same first ``alike`` cells that then differ take
-    a place in ``column``: ``BED, north unit``."""
+    a place in ``column``: ``BED, north wall, east unit``."""
     groups: dict[tuple, list[tuple]] = {}
     for opening, row in pairs:
         groups.setdefault(row[:alike], []).append((opening, row))
@@ -309,8 +318,23 @@ def located(model: ResolvedModel, pairs: Iterable[tuple], alike: int, column: in
 
 
 def _ranked(model, openings, noun: str) -> list[tuple[str, str]]:
-    """``(tag, "north unit")`` along the longer way the openings spread, from the north or
-    west; one over another goes from the lower."""
+    """``(tag, "north wall, east unit")``, the wall alone where it has one of them; from the
+    north or west along the wall, and one over another from the lower."""
+    walls: dict[str, list] = {}
+    for opening in openings:
+        walls.setdefault(facade(model, opening), []).append(opening)
+    out = []
+    for wall, group in walls.items():
+        on = "" if wall == NONE else f"{wall.lower()} wall"
+        if len(group) == 1 and on:
+            out.append((group[0].tag, on))
+        else:
+            out += [(tag, ", ".join(filter(None, (on, place))))
+                    for tag, place in _along(model, group, noun)]
+    return out
+
+
+def _along(model, openings, noun: str) -> list[tuple[str, str]]:
     at = {o.tag: opening_center(model.wall(o.host_wall), o) for o in openings}
     spread = [max(p[i] for p in at.values()) - min(p[i] for p in at.values()) for i in (0, 1)]
     if max(spread) < _STACKED_M:
@@ -326,7 +350,7 @@ def _ranked(model, openings, noun: str) -> list[tuple[str, str]]:
             order, first, last = order[::-1], last, first
     if len(order) > 3:
         return [(o.tag, f"{noun} {n} from {first}") for n, o in enumerate(order, 1)]
-    names = [first, last] if len(order) == 2 else [first, "middle", last]
+    names = {1: [first], 2: [first, last]}.get(len(order), [first, "middle", last])
     return [(o.tag, f"{name} {noun}") for o, name in zip(order, names, strict=True)]
 
 

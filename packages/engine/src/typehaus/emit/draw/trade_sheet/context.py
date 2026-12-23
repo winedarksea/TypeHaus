@@ -11,6 +11,7 @@ from typehaus.emit.draw.floor_sheet import features
 from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas, polygons
 from typehaus.emit.draw.floor_sheet.labels import _grid, _largest, _stack, _stack_size
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, emit_walls, wall_shape
+from typehaus.emit.draw.floor_sheet.wells import emit_well_lines
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
@@ -72,7 +73,7 @@ def emit_context(c: Canvas, model: ResolvedModel, storey: str,
     decks = features.emit_decks(under, model, storey)
     features.emit_guards(under, model, storey)
     features.emit_placeables(under, model, storey, decks)
-    features.emit_wells(under, model, storey)
+    emit_well_lines(under, model, storey)
     features.emit_stair_plan(under, model, storey, [])
     idle = _idle_yard(under, model, storey, work)
     poche = poche.difference(idle)

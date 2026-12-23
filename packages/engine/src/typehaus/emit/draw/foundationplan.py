@@ -52,6 +52,7 @@ from typehaus.emit.draw.foundation_marks import (
 )
 from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
 from typehaus.emit.draw.foundation_open_items import foundation_open_items
+from typehaus.emit.draw.foundation_openings import opening_labels
 from typehaus.emit.draw.foundation_reinforcement import column_size_text, electrode_footings
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules, slab_use
 from typehaus.emit.draw.foundation_views import (
@@ -193,6 +194,7 @@ def _labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: flo
         if post.tag in marks.column and post.supported_by not in pad_tags and part.holds(y):
             out.append(point_label(f"foundation:post-{post.tag}", marks.column[post.tag], (x, y),
                                    0.15, scale, within, 65))
+    out += opening_labels(model, part, scale, within)
     out += _slab_labels(model, marks, part, scale, within)
     for index, (lower, upper, at) in enumerate(footing_steps(model)):
         if part.holds(at[1]):

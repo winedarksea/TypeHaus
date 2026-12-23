@@ -49,6 +49,7 @@ from typehaus.emit.draw.floor_sheet.room_names import emit_room_names, room_rows
 from typehaus.emit.draw.floor_sheet.wall_steps import emit_steps
 from typehaus.emit.draw.floor_sheet.wall_types import SheetWalls, emit_wall_marks
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, emit_walls, wall_shape
+from typehaus.emit.draw.floor_sheet.wells import emit_well_lines, name_wells
 from typehaus.emit.draw.foundation_views import view_at
 from typehaus.emit.draw.key_plan import (
     KeyPart,
@@ -59,6 +60,7 @@ from typehaus.emit.draw.key_plan import (
 )
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.schedules.opening_facts import escape_words
 from typehaus.emit.draw.sheet_geometry import viewport_box
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
@@ -211,7 +213,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     decks = features.emit_decks(c, model, storey)
     features.emit_guards(c, model, storey)
     features.emit_placeables(c, model, storey, decks)
-    features.emit_wells(c, model, storey)
+    emit_well_lines(c, model, storey)
     machines = emit_equipment(c, model, storey)
     slopes = emit_ceiling_lines(c, model, storey)
     rings, chases = labels.emit_voids(c, model, storey, poche)
@@ -220,7 +222,8 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     alarms = labels.emit_alarms(c, model, storey)
     enlarged = enlarged_refs(house, storey)
     cut = emit_room_names(c, model, storey, enlarged, small=True, building=poche)
-    shown = labels.emit_opening_marks(c, model, storey, labels.escape_openings(model), poche)
+    shown = labels.emit_opening_marks(c, model, storey, escape_words(model), poche)
+    name_wells(c, model, storey)
     labels.emit_appliance_names(c, model, storey)
     radon = emit_radon(c, model, storey)
     name_equipment(c, machines, model, storey)
