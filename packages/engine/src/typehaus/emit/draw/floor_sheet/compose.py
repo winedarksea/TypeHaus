@@ -12,6 +12,7 @@ from typing import Any
 
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floor_sheet.canvas import Canvas
+from typehaus.emit.draw.floor_sheet.differing import differing_block
 from typehaus.emit.draw.floor_sheet.labels import escape_openings
 from typehaus.emit.draw.floor_sheet.part import (
     CAPTION_IN,
@@ -143,7 +144,7 @@ def _key(model, part: Part, scale: float, at) -> tuple[Canvas, tuple[float, floa
     c = Canvas(scale)
     size = draw_key(c, at, part.alarms,
                     sample_marks(model, part.openings, part.types.drawn if part.types else ()),
-                    part.walls, part.chases)
+                    part.walls, part.chases, part.pipes, part.slopes)
     return c, size
 
 
@@ -153,7 +154,8 @@ def _tables(model, notes, part: Part, paper, rect: Rect, key, avoid, below: Rect
 
     openings = opening_blocks(model, part.openings, escape_openings(model))
     walls = wall_table(part.types) if part.types is not None else None
-    last = [*([walls] if walls else []), *room_block(part), notes]
+    last = [*([walls] if walls else []), *differing_block(model, part.openings),
+            *room_block(part), notes]
     arrow = avoid[0]
     keyed = (rect[0] - 0.1, rect[3] - key[1] - 0.15, rect[0] + key[0] + 0.3, rect[3] + 0.5)
     clear = tuple(r for r in (*avoid, keyed) if r is not None)

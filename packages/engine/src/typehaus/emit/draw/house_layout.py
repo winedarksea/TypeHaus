@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 from typehaus.checks.print_layout import PrintLayoutError, SheetLayout
 from typehaus.emit.draw.callouts import sheet_sort_key
 from typehaus.emit.draw.paper import scale_for_label
+from typehaus.emit.draw.pdf_navigation import DISCIPLINES
 from typehaus.emit.draw.sheet_sets import in_set, is_number_prefix, named
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
 from typehaus.emit.draw.view_index import ViewIndex, ViewRef
@@ -23,19 +24,17 @@ if TYPE_CHECKING:
     from typehaus.checks.registry import Preferences
 
 _COVER = "general.cover"
-_DISCIPLINES = "GCSAPME"
+_ORDER = {letter: place for place, letter in enumerate(DISCIPLINES)}
 
 
 def lay_out(base: list[SheetSpec], layout: Iterable[SheetLayout],
             cells: Iterable[SheetView] = ()) -> list[SheetSpec]:
-    """``base`` with the house's sheets in place of the ones whose views they take.
+    """``base`` with the house's sheets in place of the ones whose views they take, in order.
 
     ``cells`` are derived details already left out of ``base``'s shared pages because the
     layout lists them.
     """
     layout = tuple(layout)
-    if not layout:
-        return base
     home = {view.id: spec for spec in base for view in spec.views}
     views = {**{view.id: view for spec in base for view in spec.views},
              **{view.id: view for view in cells}}
@@ -51,8 +50,13 @@ def lay_out(base: list[SheetSpec], layout: Iterable[SheetLayout],
             raise PrintLayoutError(f"{_where(sheet)}: {taken[sheet.number]!r} is already on "
                                    f"{sheet.number}; give it another number or list its view")
         out.append(_sheet(sheet, views, home))
-    return sorted(out, key=lambda spec: (_DISCIPLINES.find(spec.number[0]),
-                                         sheet_sort_key(spec.number)))
+    return in_order(out)
+
+
+def in_order(sheets: Iterable[SheetSpec]) -> list[SheetSpec]:
+    """As the set is bound: by discipline, then number."""
+    return sorted(sheets, key=lambda spec: (
+        _ORDER.get(spec.number.partition("-")[0], len(_ORDER)), sheet_sort_key(spec.number)))
 
 
 def _where(sheet: SheetLayout) -> str:

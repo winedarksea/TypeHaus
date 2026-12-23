@@ -150,7 +150,9 @@ def merged_levels(model: ResolvedModel) -> list[Level]:
         platform = [w.plate_top_z_m for w in own if w.plate_top_z_m is not None]
         # Under a pitched roof no wall is platform-framed; the eave plate is then the LOWEST
         # flat top (the ridge-bearing wall's soffit is not the level's plate).
-        flat = [w.z1_m for w in own if w.top_z0_m is None and w.top_z1_m is None]
+        # A wall that tops out at the floor is the floor's foundation: it has no plate here.
+        flat = [w.z1_m for w in own if w.top_z0_m is None and w.top_z1_m is None
+                and w.z1_m > primary.elevation.meters + M_PER_IN]
         # A basement's joists bear on the foundation sill, not on its partitions' plates.
         hosts = {wall.tag for wall in own}
         sills = [s.z1_m for s in model.solids if s.category == "sill_plate"

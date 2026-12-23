@@ -9,6 +9,7 @@ into each spec, so PDF order, manifest and the printed index come from one final
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING
@@ -21,6 +22,7 @@ from typehaus.emit.draw.issue_status import (  # noqa: F401 — COVER re-exporte
     engineering_line,
     open_items,
 )
+from typehaus.emit.draw.reading_route import Stop, reading_route
 from typehaus.emit.draw.schedules.cover import (
     HEADING_IN,
     CoverLayout,
@@ -31,11 +33,11 @@ from typehaus.emit.draw.schedules.cover import (
     lay_out,
     truss_buildings,
 )
-from typehaus.emit.draw.schedules.cover_index import IndexPage, paginate
+from typehaus.emit.draw.schedules.cover_index import IndexPage, paginate, route_height
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.sheet_spec import SheetSpec
 from typehaus.emit.draw.title_block import engineering_status
-from typehaus.emit.draw.view_index import ViewIndex, view_index
+from typehaus.emit.draw.view_index import view_index
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -46,13 +48,6 @@ if TYPE_CHECKING:
 
 COVER_TITLE = "Cover sheet"
 CONT_TITLE = "Sheet index (cont.)"
-
-#: START HERE: views, and what a reader finds there. A series shows its span; one this set
-#: does not print is left out.
-_START = ((("site.plan",), "Site plan"), (("plan.*", "roof.plan"), "Floor and roof plans"),
-          (("elevation.*",), "Elevations"), (("section.*",), "Sections"),
-          (("foundation.plan*",), "Foundation"), (("framing.*",), "Floor framing"),
-          (("bracing.*",), "Wall bracing"))
 
 #: Safety bound on continuation pages; a real set needs one or two.
 _MAX_PAGES = 40
@@ -71,7 +66,7 @@ class CoverPlan:
     facing: str                       #: project-axis key of the face drawn
     caption: str
     elevation_sheet: str              #: where that face is drawn, "2/A-201", or ""
-    cards: tuple[tuple[str, str, str], ...]   #: START HERE: (link target, shown, answers)
+    route: tuple[Stop, ...] = ()      #: START HERE, and the PDF's "First look" bookmarks
     pages: tuple[IndexPage, ...] = ()
     layout: CoverLayout | None = None
 
@@ -115,25 +110,21 @@ def plan_cover(model: ResolvedModel, profile: JurisdictionProfile, report: Check
         blocks=data_blocks(model, profile), facing=facing,
         caption=f"{name} ELEVATION{', FACING THE STREET' if street else ''}",
         elevation_sheet=index.cite(f"elevation.{name.lower()}") if facing else "",
-        cards=start_cards(index))
+        route=reading_route(model, index))
     layout = lay_out(paper, plan.blocks, plan)
     _x0, y0, _x1, y1 = cover_box(paper)
     ix0, iy0, ix1, iy1 = layout.index
     pages = converge(rest, first_height_in=iy1 - iy0 - HEADING_IN,
                      later_height_in=y1 - y0 - HEADING_IN, width_in=ix1 - ix0)
-    return replace(plan, layout=layout.risen(pages[0].height_in + HEADING_IN),
+    route = route_height(plan.route, layout.route[2] - layout.route[0], pages[0])
+    return replace(plan, layout=layout.risen(max(pages[0].height_in, route) + HEADING_IN),
                    pages=tuple(pages))
 
 
-def start_cards(index: ViewIndex) -> tuple[tuple[str, str, str], ...]:
-    cards = []
-    for selectors, answers in _START:
-        found = index.sheets(*selectors)
-        if found:
-            last = found[-1].partition("-")[2]
-            shown = found[0] if len(found) == 1 else f"{found[0]} to {last}"
-            cards.append((found[0], shown, answers))
-    return tuple(cards)
+def route_of(sheets: Sequence[SheetSpec]) -> tuple[Stop, ...]:
+    """The reading route the cover of ``sheets`` letters."""
+    plan = getattr(sheets[0].page, "keywords", {}).get("plan") if sheets else None
+    return plan.route if isinstance(plan, CoverPlan) else ()
 
 
 def converge(rest: list[tuple[str, str]], *, first_height_in: float, later_height_in: float,

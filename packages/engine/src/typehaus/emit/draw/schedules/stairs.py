@@ -157,7 +157,7 @@ def _notes(model: ResolvedModel) -> tuple[str, ...]:
     index = view_index(model)
     found = [f"{text.format(ref)}." for text, ref in (
         ("Guard and handrail hardware: {}", index.cite("schedule.hardware")),
-        ("Typical guard bays: {}", index.cite("detail.guards"))) if ref]
+        ("Typical guard bays: {}", index.elsewhere("detail.guards", "schedule.stairs"))) if ref]
     spiral = "; spiral stair R311.7.10.1" if any(s.spiral for s in model.stairs) else ""
     return (
         "Elevations are finished surfaces, measured from the main floor level, 0'-0\".",

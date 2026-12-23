@@ -25,8 +25,8 @@ _PITCH_AT = ((0.28, 1.0), (0.72, -1.0), (0.12, 1.0), (0.88, -1.0), (0.4, 1.0), (
 
 
 def draw_key(b: SceneBuilder, paper: ClearPaper, text: str, at: Pt, *,
-             round_: bool = False) -> None:
-    """``text`` in a box (a table's mark) or a circle (a note's number) at ``at``."""
+             round_: bool = False, boxed: bool = True) -> None:
+    """``text`` in a box (a table's mark), a circle (a note's number) or bare at ``at``."""
     half = paper.inches(KEY_HALF_IN)
     wide = _half_width(paper, text)
     u, z = at
@@ -34,7 +34,8 @@ def draw_key(b: SceneBuilder, paper: ClearPaper, text: str, at: Pt, *,
                   for k in range(24)) if round_ else
             ((u - wide, z - half), (u + wide, z - half), (u + wide, z + half),
              (u - wide, z + half)))
-    b.add(Polyline(points=ring, closed=True, layer=KEY_LAYER, lineweight=LIGHT))
+    if boxed:
+        b.add(Polyline(points=ring, closed=True, layer=KEY_LAYER, lineweight=LIGHT))
     b.add(Text(anchor=at, content=text, height=TAG_PT * paper.per_pt, height_pt=TAG_PT,
                align="center", layer=KEY_LAYER))
     paper.take(box(u - wide, z - half, u + wide, z + half))
@@ -46,17 +47,20 @@ def _half_width(paper: ClearPaper, text: str) -> float:
 
 
 def lead_key(b: SceneBuilder, paper: ClearPaper, text: str, target: Pt,
-             prefer: Pt = (0.0, 0.0), *, round_: bool = False) -> bool:
-    """The key on clear paper near ``target``, led to a dot on it; ``False`` finds no room."""
+             prefer: Pt = (0.0, 0.0), *, round_: bool = False, boxed: bool = True) -> bool:
+    """The key (or a bare name) on clear paper near ``target``, led to a dot on it; ``False``
+    finds no room."""
     half, dot = paper.inches(KEY_HALF_IN), paper.inches(0.022)
     wide = half if round_ else _half_width(paper, text)
-    at = next((spot for reach in (1.0, 2.5) if (spot := paper.beside(
-        target, wide * 1.2, paper.inches(reach * _KEY_REACH_IN), prefer=prefer,
-        near=wide * 1.8)) is not None), None)
+    tall = None if boxed else half
+    room = wide * 1.2 if boxed else wide
+    at = paper.either(lambda: next((spot for reach in (1.0, 2.5) if (spot := paper.beside(
+        target, room, paper.inches(reach * _KEY_REACH_IN), prefer=prefer,
+        near=wide * 1.8 if boxed else 0.0, tall=tall)) is not None), None))
     if at is None:
         return False
-    line = leader(target, at, wide)
-    draw_key(b, paper, text, at, round_=round_)
+    line = leader(target, at, wide, tall)
+    draw_key(b, paper, text, at, round_=round_, boxed=boxed)
     paper.take_line(line)
     b.add(Polyline(points=tuple(line.coords), layer=KEY_LAYER, lineweight=REFERENCE))
     b.add(Polyline(points=tuple((target[0] + dot * math.cos(k * math.pi / 4.0),

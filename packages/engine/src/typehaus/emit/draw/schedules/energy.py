@@ -11,6 +11,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.certificate import (  # noqa: F401 — re-exported
+    NOT_MODELLED,
+    _equipment_rows,
+)
 from typehaus.emit.draw.schedules.component_words import (
     assembly_name,
     insulation_words,
@@ -22,8 +26,6 @@ from typehaus.emit.draw.schedules.component_words import (
 from typehaus.emit.draw.schedules.opening_facts import NONE, join_marks
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.ventilation import (  # noqa: F401 — re-exported
-    NOT_MODELLED,
-    _equipment_rows,
     _write_ventilation_sheet,
     ventilation_blocks,
 )

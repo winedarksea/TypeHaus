@@ -92,6 +92,11 @@ class ViewIndex:
         found = [str(ref) for view_id in view_ids if (ref := self.ref(view_id)) is not None]
         return sep.join(dict.fromkeys(found))
 
+    def elsewhere(self, view_id: str, here: str) -> str:
+        """``cite`` as a note of view ``here`` gives it: ``""`` when both are on one sheet."""
+        there, own = self.ref(view_id), self.ref(here)
+        return "" if there and own and there.sheet == own.sheet else self.cite(view_id)
+
     def where(self, view_id: str) -> str:
         """``cite``, or "the full set" for a view this set leaves out, "" for one the house
         does not have: a note may not send a reader nowhere, nor deny a sheet that exists."""

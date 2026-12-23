@@ -3,27 +3,35 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 
 from shapely import STRtree
 from shapely.geometry import LineString, Point, box
 from shapely.geometry.base import BaseGeometry
 
-from typehaus.emit.draw.scene import Pt
+from typehaus.emit.draw.scene import IRNode, Polyline, Pt
 from typehaus.emit.draw.typography import model_in_per_pt
 from typehaus.resolve.overlay import union_all
 
 #: Width of a printed character per point of size, a little over what the sheet face sets.
 _CHAR = 0.58
+_SCRAP_IN = 1.0      #: a piece of a line this short between two labels is a speck, model inches
+
+LEVEL_LINE = "level-line"   #: the tag of a level's own light line, broken like a line beyond
 
 
 class ClearPaper:
-    """What is already on the sheet, model inches at one scale."""
+    """What is already on the sheet, model inches at one scale. ``faint`` is what stands
+    beyond a cut: kept clear of while there is room, and broken round the lettering if not."""
 
-    def __init__(self, scale: float, drawn: Iterable[BaseGeometry]) -> None:
+    def __init__(self, scale: float, drawn: Iterable[BaseGeometry],
+                 faint: Iterable[BaseGeometry] = ()) -> None:
+        self.scale = scale
         self.per_pt = model_in_per_pt(scale)
-        self._drawn = [shape for shape in drawn if not shape.is_empty]
-        self._tree = STRtree(self._drawn)
+        self._tree = STRtree([shape for shape in drawn if not shape.is_empty])
+        self._faint = STRtree([shape for shape in faint if not shape.is_empty])
+        self._over_faint = False
         self._labels: list[BaseGeometry] = []
         self._leaders: list[BaseGeometry] = []
 
@@ -49,7 +57,26 @@ class ClearPaper:
     def free(self, shape: BaseGeometry, over_drawing: bool = False) -> bool:
         if any(shape.intersects(other) for other in (*self._labels, *self._leaders)):
             return False
-        return over_drawing or not len(self._tree.query(shape, predicate="intersects"))
+        if over_drawing:
+            return True
+        return not (len(self._tree.query(shape, predicate="intersects")) or not self._over_faint
+                    and len(self._faint.query(shape, predicate="intersects")))
+
+    @contextmanager
+    def over_faint(self) -> Iterator[None]:
+        """Lettering may stand on faint lines inside this block."""
+        self._over_faint = True
+        try:
+            yield
+        finally:
+            self._over_faint = False
+
+    def either(self, find: Callable[[], Pt | None]) -> Pt | None:
+        """``find()`` on clear paper, else over the faint lines."""
+        if (at := find()) is not None:
+            return at
+        with self.over_faint():
+            return find()
 
     def text_box(self, at: Pt, text: str, pt: float, align: str = "center",
                  pad_pt: float = 2.0) -> BaseGeometry:
@@ -59,11 +86,13 @@ class ClearPaper:
         return box(left - pad, at[1] - h / 2.0 - pad, left + w + pad, at[1] + h / 2.0 + pad)
 
     def beside(self, target: Pt, half: float, reach: float, *, prefer: Pt = (0.0, 0.0),
-               near: float = 0.0, within: BaseGeometry | None = None) -> Pt | None:
+               near: float = 0.0, within: BaseGeometry | None = None,
+               tall: float | None = None) -> Pt | None:
         """The nearest centre for a mark ``half`` wide each way whose leader to ``target``
-        crosses no label. ``prefer`` leans the choice one way (a unit vector)."""
+        crosses no label. ``prefer`` leans the choice one way (a unit vector); ``tall`` makes
+        it a line of lettering, half that high."""
         best: tuple[float, Pt] | None = None
-        gap = max(near, half * 1.5)
+        gap = max(near, (half if tall is None else tall) * 1.5)
         steps = 14
         for ring in range(steps + 1):
             distance = gap + (reach - gap) * ring / steps
@@ -77,16 +106,23 @@ class ClearPaper:
                 cost = distance + 0.3 * reach * lean
                 if best is not None and cost >= best[0]:
                     continue
-                spot = Point(at).buffer(half)
+                spot = Point(at).buffer(half) if tall is None else \
+                    box(at[0] - half, at[1] - tall, at[0] + half, at[1] + tall)
+                if tall is not None and spot.buffer(tall).contains(Point(target)):
+                    continue
                 if within is not None and not within.contains(spot):
                     continue
-                if self.free(spot) and self.free(leader(target, at, half), over_drawing=True):
+                if self.free(spot) and self.free(leader(target, at, half, tall),
+                                                     over_drawing=True):
                     best = (cost, at)
         return best[1] if best is not None else None
 
 
-def leader(target: Pt, centre: Pt, half: float) -> BaseGeometry:
+def leader(target: Pt, centre: Pt, half: float, tall: float | None = None) -> BaseGeometry:
     """The line from a mark's rim to what it names."""
+    if tall is not None:
+        return LineString([centre, target]).difference(
+            box(centre[0] - half, centre[1] - tall, centre[0] + half, centre[1] + tall))
     length = math.dist(target, centre) or 1.0
     share = half / length
     rim = (centre[0] + (target[0] - centre[0]) * share, centre[1] + (target[1] - centre[1]) * share)
@@ -108,3 +144,20 @@ def spread(targets: list[float], heights: list[float]) -> list[float]:
             blocks[-1] = [(blocks[-1][0] * blocks[-1][1] + mean * count) / total, total]
     means = [mean for mean, count in blocks for _ in range(int(count))]
     return [mean + offset for mean, offset in zip(means, offsets, strict=True)]
+
+
+def broken_round(nodes: Iterable[IRNode], layer: str, lettering: BaseGeometry) -> list[IRNode]:
+    """``nodes`` with ``layer``'s lines, and the level lines, opened where ``lettering`` stands."""
+    out: list[IRNode] = []
+    for node in nodes:
+        if not isinstance(node, Polyline) or (node.layer != layer and node.tag != LEVEL_LINE):
+            out.append(node)
+            continue
+        line = LineString([*node.points, node.points[0]] if node.closed else node.points)
+        if not line.intersects(lettering):
+            out.append(node)
+            continue
+        left = line.difference(lettering)
+        out += [node.model_copy(update={"points": tuple(part.coords), "closed": False})
+                for part in getattr(left, "geoms", (left,)) if part.length > _SCRAP_IN]
+    return out
