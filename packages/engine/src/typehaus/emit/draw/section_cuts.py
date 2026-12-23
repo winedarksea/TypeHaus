@@ -97,7 +97,7 @@ def center_section_view(model: ResolvedModel) -> Slice:
 
 
 def building_cuts(model: ResolvedModel) -> tuple[BuildingCut, ...]:
-    """Every building section of the house: the centre cut, the derived ones, the authored."""
+    """Every building section of the house: centre cut, derived cuts, authored ones, wall cuts."""
     return memo(model, "building cuts", lambda: _building_cuts(model))
 
 
@@ -128,7 +128,7 @@ def _building_cuts(model: ResolvedModel) -> tuple[BuildingCut, ...]:
                 for item in model.plan.elements_of_kind("Slice")
                 if item.kind is SliceKind.SECTION]
     drawn += [cut.view for cut in out]
-    return (*out, *_wall_cuts(model, drawn), *authored)
+    return (*out, *authored, *_wall_cuts(model, drawn))
 
 
 def _wall_cuts(model: ResolvedModel, drawn: Sequence[Slice]) -> Iterator[BuildingCut]:
