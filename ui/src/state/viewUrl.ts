@@ -5,7 +5,7 @@
 // would need host rewrites. The hash keeps its one job (the surface, → route.ts). Every value
 // is validated and an unknown one is dropped, so a stale link degrades to the default view.
 import type { Model } from "../model/types";
-import { levelsOf } from "../model/levels";
+import { levels3dOf, levelsOf } from "../model/levels";
 import { GROUP_KEYS, SORT_KEYS, type GroupKey, type SortKey } from "../model/estimateGroups";
 import { REPORTS } from "../components/shell/navigationConfig";
 import { DEFAULT_ESTIMATE_VIEW, type EstimateViewState } from "./readerView";
@@ -173,8 +173,9 @@ export function viewParamsFor(state: ViewSnapshot): string {
     if (state.documentsTab === "drawings" && chosen?.sheet) q.set("sheet", chosen.sheet);
     if (state.documentsTab === "notes" && chosen?.note) q.set("note", chosen.note);
   }
-  // Commas, colons and a note's slashes read better unescaped, and all are legal in a query.
-  return q.toString().replace(/%2C/gi, ",").replace(/%3A/gi, ":").replace(/%2F/gi, "/");
+  // Commas, colons, `@roof` and a note's slashes read better unescaped, and all are legal here.
+  return q.toString().replace(/%2C/gi, ",").replace(/%3A/gi, ":").replace(/%2F/gi, "/")
+    .replace(/%40/gi, "@");
 }
 
 /** `search` with this module's keys replaced by `params`; foreign keys survive. */
@@ -225,7 +226,7 @@ function applyWithModel(s: ViewSetters, model: Model, p: ViewParams): void {
     s.setActiveStorey(storey);
   }
   if (p.hiddenLevels) {
-    const known = new Set(levelsOf(model).map((l) => l.key));
+    const known = new Set(levels3dOf(model).map((l) => l.key));
     s.setHiddenLevels(p.hiddenLevels.filter((k) => known.has(k)));
   }
   if (p.detailView === "documents") {

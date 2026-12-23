@@ -17,6 +17,7 @@
 // garage / main / second / attic — and a rule written twice is a rule that drifts. The
 // fallback below is for an older model.json only, where there was one structure and a storey
 // already was a level.
+import { parseMemberUid } from "./memberIdentity";
 import type { Level as WireLevel, Model } from "./types";
 
 export interface Level {
@@ -55,4 +56,36 @@ export function activeLevelKey(model: Model, activeStorey: string | null): strin
   if (!activeStorey) return null;
   const level = levelsOf(model).find((l) => l.storeys.includes(activeStorey));
   return level ? level.key : activeStorey;
+}
+
+/** The 3D-only "Roof" level: a visibility key, never a storey. Storey tags start with a letter. */
+export const ROOF_LEVEL_KEY = "@roof";
+
+/** The levels 3D can hide, lowest first, the roof last. Plan readers use `levelsOf`. */
+export function levels3dOf(model: Model): Level[] {
+  const levels = [...levelsOf(model)].sort((a, b) => a.elevation_m - b.elevation_m);
+  if (!model.roofs?.length) return levels;
+  return [...levels, { key: ROOF_LEVEL_KEY, elevation_m: Infinity, storeys: [ROOF_LEVEL_KEY] }];
+}
+
+const roofUids = new WeakMap<Model, ReadonlySet<string>>();
+
+/** What lifts with the roof: the engine's list, or an older payload's roofs and panels. */
+function roofLevelUids(model: Model): ReadonlySet<string> {
+  let uids = roofUids.get(model);
+  if (!uids) {
+    uids = new Set(model.roof_level
+      ?? [...(model.roofs ?? []), ...(model.solar_panels ?? [])].map((part) => part.uid));
+    roofUids.set(model, uids);
+  }
+  return uids;
+}
+
+/** The 3D level tag a part filed on `storey` answers to; a framing member follows its owner. */
+export function level3dKey<S extends string | null | undefined>(
+  model: Model, uid: string, storey: S,
+): S | typeof ROOF_LEVEL_KEY {
+  const uids = roofLevelUids(model);
+  const owner = parseMemberUid(uid)?.ownerUid;
+  return uids.has(uid) || (owner !== undefined && uids.has(owner)) ? ROOF_LEVEL_KEY : storey;
 }

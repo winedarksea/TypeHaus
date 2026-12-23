@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { useStore } from "../../state/store";
 import type { Model, PlanNode, Vec2, Wall } from "../../model/types";
 import { deriveNodes, type Node as GeoNode } from "../../model/geometry";
-import { activeLevelKey, levelsOf, type Level } from "../../model/levels";
+import { activeLevelKey, levelsOf, ROOF_LEVEL_KEY, type Level } from "../../model/levels";
 import { useIsCompact } from "../../hooks/useBreakpoint";
 
 // The tape has its own card (MeasureCard.tsx); this covers the authoring tools.
@@ -111,6 +111,7 @@ export function LevelSelector({ model }: { model: Model }) {
 
 /** A level's display name: its key, capitalised ("main" → "Main"). */
 export function levelName(key: string): string {
+  if (key === ROOF_LEVEL_KEY) return "Roof";
   return key ? key[0].toUpperCase() + key.slice(1) : key;
 }
 

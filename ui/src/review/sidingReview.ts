@@ -4,6 +4,7 @@ import type { Model } from "../model/types";
 import { ALL_TRADES, type Trade } from "../state/vocabulary";
 import { RESOLVED_NORDIC_PALETTE } from "../nordic/palette";
 import { buildWall } from "../three/builders/walls";
+import { buildSkinAbovePlate } from "../three/builders/wallSkin";
 import { buildOpening } from "../three/builders/openings";
 import { buildSolid } from "../three/builders/structure";
 import { disposeGroup } from "../three/members";
@@ -108,6 +109,7 @@ function buildFacades(targetGroups: Record<Trade, THREE.Group>, profiled: boolea
       profiled ? layer : { ...layer, surface_mesh: null }),
       skin: wall.skin?.map(member => profiled ? member : { ...member, surface_mesh: null }) };
     buildWall(targetGroups, displayed, openings, center, "nordic", palette, picks, selected, materials);
+    buildSkinAbovePlate(targetGroups, displayed, center, "nordic", palette, picks, selected, materials);
     for (const opening of openings) {
       const product = model.catalog?.door_types.find(type => type.tag === opening.type_ref);
       buildOpening(targetGroups.openings, opening, wall, center, "nordic", palette,
