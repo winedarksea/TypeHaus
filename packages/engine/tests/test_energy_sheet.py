@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 import pytest
 
 from typehaus.checks.code.mn_energy import MN_ZONE_6, evaluate_envelope
@@ -204,6 +203,31 @@ def test_g005_certificate_rules_its_field_blanks_and_names_radon(catlin_model, t
     assert "RADON CONTROL PER MN 1303.2400 — SEE S-100." in printed
 
 
+def test_the_posted_certificate_carries_every_item_r401_3_lists(catlin_model):
+    """Minn. R. 1322.0401, all inside the one boxed block; what the model lacks is a blank there
+    and an open item beside it."""
+    from typehaus.emit.draw.schedules.energy import _equipment_rows, ventilation_blocks
+
+    blocks = ventilation_blocks(catlin_model)
+    box = next(block for block in blocks if getattr(block, "boxed", False))
+    rows = [row for row in box.rows if not isinstance(row, str)]
+    said = {row[0]: row[1] for row in rows}
+    assert said["HOUSE"] == catlin_model.plan.project.name
+    assert said["ADDRESS"] and "License no." in said["CONTRACTOR / INSTALLER"]
+    assert {"DATE POSTED", "RIM JOIST", "SLAB", "DUCTS OUTSIDE HEATED SPACE",
+            "TESTED DUCT LEAKAGE", "TESTED ENVELOPE LEAKAGE", "CALCULATED HEAT LOSS",
+            "CALCULATED COOLING LOAD", "CALCULATED HEAT GAIN", "MECHANICAL VENTILATION",
+            "VENTILATION RATES", "MAKEUP AIR", "RADON FAN"} <= set(said)
+    assert "SHGC" in said["WINDOWS"] and " to " not in said["WINDOWS"]
+    text = " ".join(row[1] for row in rows)
+    machines = _equipment_rows(catlin_model)
+    assert machines and all(machine.name in text for machine in machines)
+    blank = next(row for row in rows if row[0] == "WATER HEATER")
+    assert "Input ____" in blank[1] and blank[2] == "Equipment supplier"
+    items = " ".join(row[1] for row in blocks[-1].rows)
+    assert "Input rating not stated" in items and "Rated efficiency not stated" in items
+
+
 def test_g005_never_invents_an_efficiency(catlin_model):
     """A type that publishes no HSPF2/SEER2/AFUE prints NOT MODELLED, and a type that
     does prints what it publishes. A certificate that states an efficiency nobody measured
@@ -269,9 +293,12 @@ class _Capture:
 def _sheet_text(writer, model, number: str, name: str, tmp_path) -> str:
     """Compose one table page and return everything it lettered."""
     from typehaus.checks.registry import Preferences
+    from typehaus.emit.draw.paper import ARCH_D
+    from typehaus.emit.draw.sheet_writer import set_paper
 
     pdf = _Capture()
-    writer(pdf, model, number, name, preferences=Preferences())
+    with set_paper(ARCH_D):
+        writer(pdf, model, number, name, preferences=Preferences())
     return " | ".join(pdf.printed)
 
 
