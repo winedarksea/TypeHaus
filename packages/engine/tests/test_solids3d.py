@@ -105,6 +105,7 @@ def test_every_ir_solid_is_a_closed_outward_manifold(house_model):
     assert not defects, "\n".join(defects[:40])
 
 
+@pytest.mark.slow
 def test_every_drawn_placeable_is_a_closed_outward_manifold(house_model):
     defects = [f"{item.tag} ({item.type_ref}) {type(primitive.solid).__name__}: {problem}"
                for item, primitives in drawn_placeables(house_model)

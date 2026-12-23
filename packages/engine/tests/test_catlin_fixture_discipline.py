@@ -77,8 +77,6 @@ _BUDGET: dict[str, tuple[int, str]] = {
         1, "a module-level helper reads only `.storeys`; a fixture cannot reach it"),
     "test_catlin_bath2_tub_deck.py": (
         1, "a @cache'd module helper — one load for the module, not one per test"),
-    "test_catlin_bath2_vanity_heat_and_joists.py": (
-        1, "a @cache'd module helper — one load for the module, not one per test"),
     "test_catlin_bath2_shower.py": (
         0, "shared read-only model, IFC and check report for the stall and centered drain bay"),
     "test_masonry_finish.py": (
