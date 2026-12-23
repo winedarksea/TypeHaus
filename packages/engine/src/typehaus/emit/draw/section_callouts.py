@@ -103,7 +103,7 @@ def callout_anchors(model: ResolvedModel, plane: CutPlane, crop=None) -> list:
 
 
 def called_from(model: ResolvedModel) -> dict[str, str]:
-    """``detail view id -> the printed section whose callout reaches it``."""
+    """``detail view id -> every printed section whose callout reaches it``."""
     from typehaus.emit.draw.callouts import detail_view_id
     from typehaus.emit.draw.section import center_section_view, section_plane
     from typehaus.emit.draw.view_index import view_index
@@ -112,15 +112,15 @@ def called_from(model: ResolvedModel) -> dict[str, str]:
     views = [("section.center", center_section_view(model))]
     views += [(f"section.{item.tag}", item) for item in model.plan.elements_of_kind("Slice")
               if item.kind.value == "section"]
-    out: dict[str, str] = {}
+    found: dict[str, dict[str, None]] = {}
     for view_id, view in views:
         sheet = index.cite(view_id)
         if not sheet:
             continue
         crop = (view.crop[0].xy_m, view.crop[1].xy_m) if view.crop is not None else None
         for derived, _anchor in callout_anchors(model, section_plane(view), crop):
-            out.setdefault(detail_view_id(derived), sheet)
-    return out
+            found.setdefault(detail_view_id(derived), {})[sheet] = None
+    return {view_id: ", ".join(sheets) for view_id, sheets in found.items()}
 
 
 def _condition_point(model: ResolvedModel, derived, plane: CutPlane):

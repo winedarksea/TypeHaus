@@ -1,4 +1,4 @@
-"""The one step every printed page ends in: read, saved, closed.
+"""The one step every printed page ends in: read, linked, saved, closed.
 
 ``fig`` is final here, its lettering at print size, so this is where a page's words can be read::
 
@@ -13,6 +13,7 @@ from contextvars import ContextVar
 from typing import Any
 
 from typehaus.emit.draw.pdf_writer import _close
+from typehaus.emit.draw.sheet_references import link_references
 
 SheetReader = Callable[[str, Any], None]   #: ``(sheet number, figure)``
 
@@ -40,5 +41,6 @@ def save_sheet(pdf: Any, fig: Any, number: str) -> None:
     """``fig`` onto ``pdf`` as sheet ``number``."""
     for reader in _READERS.get():
         reader(number, fig)
+    link_references(number, fig)
     pdf.savefig(fig)
     _close(fig)

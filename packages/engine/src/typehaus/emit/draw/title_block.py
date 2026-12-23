@@ -75,6 +75,20 @@ def set_issue_status(status: str, engineering: str = "") -> Iterator[None]:
         _ENGINEERING.reset(tokens[1])
 
 
+#: The short id of the set being written (``sheet_manifest.issue_id``), "" for none.
+_ISSUE_ID: ContextVar[str] = ContextVar("_ISSUE_ID", default="")
+
+
+@contextmanager
+def set_issue_id(issue_id: str) -> Iterator[None]:
+    """Name the set every sheet composed in this block belongs to."""
+    token = _ISSUE_ID.set(issue_id)
+    try:
+        yield
+    finally:
+        _ISSUE_ID.reset(token)
+
+
 def issue_lines() -> tuple[str, tuple[str, ...]]:
     """The purpose, and the lines under it. ``SEALED`` is the engineering line's to say."""
     purpose, *rest = _ISSUE.get().split(" · ")

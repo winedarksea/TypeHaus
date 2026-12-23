@@ -123,7 +123,7 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
             draw_cell(fig, item.scene, item.frame, window, size, number)
         draw_caption(fig, item.caption, rect[0],
                      rect[1] + (deepest if pieces else item.caption.size(rect[2] - rect[0])[1]),
-                     rect[2] - rect[0], size, number)
+                     rect[2] - rect[0], size, number, over=rect[3])
         record_scale(SimpleNamespace(number=number), item.view, item.caption.scale_label)
     if any(item.view.north_arrow for item in placed):  # one serves the sheet
         _draw_north_arrow(fig, model, (area[0], area[1], area[2] - area[0], area[3] - area[1]),

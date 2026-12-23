@@ -115,7 +115,8 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, views) -> None:
     for i, (item, rect, _scene, caption) in enumerate(drawn):
         if same and i:
             caption = replace(caption, bar_scale=None)
-        draw_caption(fig, caption, rect[0], rect[1] - _CAPTION_GAP_IN, rect[2], size, number)
+        draw_caption(fig, caption, rect[0], rect[1] - _CAPTION_GAP_IN, rect[2], size, number,
+                     over=rect[1] + rect[3])
         record_scale(SimpleNamespace(number=number), item, caption.scale_label)
     draw_notes(fig, _blocks(views, built), left, top, size, continued=bool(over))
     if over:

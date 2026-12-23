@@ -14,11 +14,13 @@ set out (undrawn) and answers from that.
 from __future__ import annotations
 
 import weakref
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
+
+from typehaus.emit.draw.callouts import sheet_sort_key
 
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
@@ -94,14 +96,24 @@ class ViewIndex:
         return self.cite(view_id) or ("the full set" if view_id in self.known else "")
 
     def series(self, *families: str) -> str:
-        """The sheets a family of views is on: ``S-101`` for S-101.1 .. S-101.4."""
-        numbers = dict.fromkeys(
-            ref.sheet for view_id, ref in self.refs.items()
-            if any(view_id.startswith(f"{family}.") for family in families))
-        heads = list(dict.fromkeys(n.partition(".")[0] for n in numbers))
-        if len(numbers) == 1:
-            return next(iter(numbers))
-        return ", ".join(heads) if len(heads) < 3 else f"{heads[0]} to {heads[-1]}"
+        """The sheets a family of views is on: ``S-101.1 to S-101.4``."""
+        return self.span(view_id for view_id in self.refs if any(
+            view_id.startswith(f"{family}.") for family in families))
+
+    def span(self, view_ids: Iterable[str]) -> str:
+        """The sheets of several views, every one that exists and no other: ``A-101``,
+        ``S-101.1 and S-101.2``, ``S-101.1 to S-101.3, S-102.2``."""
+        order = sorted({ref.sheet for ref in self.refs.values()}, key=sheet_sort_key)
+        wanted = {ref.sheet for view_id in view_ids if (ref := self.ref(view_id)) is not None}
+        runs: list[list[str]] = [[]]
+        for number in order:
+            if number in wanted:
+                runs[-1].append(number)
+            elif runs[-1]:
+                runs.append([])
+        said = [text for run in runs
+                for text in ([f"{run[0]} to {run[-1]}"] if len(run) > 2 else run)]
+        return " and ".join(said) if len(wanted) == 2 else ", ".join(said)
 
     def sheets(self, *selectors: str) -> tuple[str, ...]:
         """Every sheet ``selectors`` (view ids, or a prefix ending ``*``) print on."""

@@ -13,8 +13,10 @@ if TYPE_CHECKING:
 
 def write_issued_set(model, output: Path, preferences, profile, size, report, checklist, *,
                      house_dir: Path, sets: str, issue: str, sealed: bool,
-                     ) -> tuple[Path, list[tuple[str, str]], list[str], list[PrintIssue]]:
-    """Compose one set under its issue and engineering status, then bookmark and link it."""
+                     content_hash: str = "",
+                     ) -> tuple[Path, list[tuple[str, str]], list[str], list[PrintIssue], str]:
+    """Compose one set under its issue and engineering status, then bookmark and link it.
+    Returns its path, index, what it leaves out, its issues and its id."""
     from typehaus.emit.draw import write_permit_set
     from typehaus.emit.draw.issue_status import engineering_line
     from typehaus.emit.draw.paper import composed_paper
@@ -25,11 +27,12 @@ def write_issued_set(model, output: Path, preferences, profile, size, report, ch
           set_issue_status(issue, engineering_line(checklist, sealed_print=sealed))):
         path, composed = write_permit_set(model, output, preferences, profile=profile,
                                           sets=sets, paper=size, house_dir=house_dir,
-                                          report=report)
+                                          report=report, content_hash=content_hash)
     index: list[tuple[str, str]] = composed["index"]  # type: ignore[assignment]
     add_navigation(path, index, links, composed_paper(size),
                    title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}")
-    return path, index, composed["left_out"], composed["issues"]  # type: ignore[return-value]
+    return (path, index, composed["left_out"], composed["issues"],  # type: ignore[return-value]
+            composed["issue_id"])
 
 
 def write_split(path: Path, index: list[tuple[str, str]]) -> None:

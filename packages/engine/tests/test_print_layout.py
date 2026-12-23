@@ -251,7 +251,7 @@ _CITED = re.compile(r"\b(?:G-0\d\d|[CSAPME]-\d{3})(?:\.\d+)*\b")
 @pytest.mark.slow
 @pytest.mark.parametrize("house", ["catlin", "starter"])
 def test_every_sheet_a_drawing_or_note_cites_is_in_the_set(house, request):
-    """Both sets, off the printed text. A family is cited by its head (S-101 for S-101.1)."""
+    """Both sets, off the printed text."""
     pytest.importorskip("matplotlib")
     from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.sheet_writer import set_paper
@@ -263,7 +263,7 @@ def test_every_sheet_a_drawing_or_note_cites_is_in_the_set(house, request):
     prefs = load_preferences(CATLIN_DIR if house == "catlin" else STARTER)
     for sets in ("full", "permit"):
         index = _index(model, report, prefs, sets=sets)
-        numbers = {s.number for s in index} | {s.number.partition(".")[0] for s in index}
+        numbers = {s.number for s in index}
         missing = {}
         with set_paper(ARCH_D):
             for sheet, text in _printed(index, model):

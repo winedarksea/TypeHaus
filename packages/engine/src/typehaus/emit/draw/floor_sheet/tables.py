@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from functools import partial
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.floor_sheet.canvas import NAME, TAG, Canvas, pill
@@ -10,6 +11,7 @@ from typehaus.emit.draw.floor_sheet.features import CASEWORK, FURNITURE, OVERHEA
 from typehaus.emit.draw.floor_sheet.labels import ALARMS, PILL_H_IN, SYMBOL, alarm_glyph
 from typehaus.emit.draw.floor_sheet.walls import BEARING_FILL, CONCRETE_FILL, WALL_FILL
 from typehaus.emit.draw.lineweights import CUT, LIGHT
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M
@@ -76,15 +78,44 @@ def room_block(part: Part) -> list[ScheduleBlock]:
     return [ScheduleTable("SMALL ROOMS ON THIS SHEET", heads, rows)] if rows else []
 
 
-def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
+def _framed_over(house: ResolvedModel, shown: Iterable, storey: str) -> str:
+    """The framing sheets of what the walls of ``storey`` carry: a framing plan draws the walls
+    below it, so the ones that schedule the headers over ``shown``, else (concrete walls have
+    none) the floors that bear on the storey."""
+    index, tags = view_index(house), {opening.tag for opening in shown}
+    level = {storey, *house.plan.level_of(storey)}
+    drawn = {view_id: memo(house, ("walls_below", view_id), partial(_walls_below, house, view_id))
+             for view_id in index.refs if view_id.startswith(("framing.", "roof_framing."))}
+    return index.span(v for v, (headed, _on) in drawn.items() if headed & tags) or index.span(
+        v for v, (_headed, on) in drawn.items() if on & level)
+
+
+def _walls_below(house: ResolvedModel, view_id: str) -> tuple[frozenset[str], frozenset]:
+    """The openings whose headers a framing plan schedules, and the storeys its floors bear on."""
+    from typehaus.emit.draw.datum import model_at_level
+    from typehaus.emit.draw.framing_levels import framed_levels
+    from typehaus.emit.draw.roof_framing_level import roof_frame
+
+    family, _, name = view_id.partition(".")
+    if family == "framing":
+        levels = framed_levels(model_at_level(house, name), name)
+        headers = [row for level in levels for row in level.headers]
+        on = frozenset(level.bearing_storey for level in levels)
+    else:
+        frame = roof_frame(house, name.split("+"))
+        headers, on = frame.headers if frame is not None else (), frozenset()
+    return frozenset(tag for _wall, _member, tag in headers), on
+
+
+def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
+               house: ResolvedModel) -> NoteBlock:
     index, alarms, walls = view_index(model), part.alarms, part.walls
 
     def see(text: str, *ids: str) -> str:
         found = [r for r in (index.cite(i) for i in ids) if r]
         return f"{text}: {', '.join(dict.fromkeys(found))}." if found else ""
 
-    over = "Roof framing" if garage else "Floor framing and headers"
-    framing = index.series("roof_framing" if garage else "framing")
+    own, over = f"framing.{storey}", _framed_over(house, part.openings, storey)
     notes = [
         "Dimensions run from the outside face of wall sheathing or concrete to the faces of "
         "studs, and to the centers of openings. Openings in concrete and overhead doors are "
@@ -101,7 +132,8 @@ def note_block(model: ResolvedModel, part: Part, garage: bool) -> NoteBlock:
         see("Passive radon vent", "foundation.plan") if _radon(model) and not garage else "",
         see("Stairs and guards", "schedule.stairs"),
         see("Insulation values and energy data", "general.energy"),
-        f"{over}: {framing}." if framing else "",
+        see("Framing of this floor", own) if own in index.refs and not garage else "",
+        f"Framing overhead, and the headers in these walls: {over}." if over else "",
     ]
     return NoteBlock("PLAN NOTES", tuple(n for n in notes if n))
 

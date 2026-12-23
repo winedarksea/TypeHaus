@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from typehaus.emit.draw.print_report import PrintIssue
 
 _HEADS = {"lost": "[red]not shown on the sheets[/red]",
+          "reference": "[red]refers to a drawing this set does not have[/red]",
           "overlap": "[yellow]printed across something else[/yellow]",
           "moved": "[yellow]not where it was wanted[/yellow]", "note": "[dim]worth knowing[/dim]"}
 _SHOWN = 6   #: of one drawing's, before the manifest is left to list the rest

@@ -286,9 +286,10 @@ def print_sheets(
         stem = "permit_set_full" if chosen == "full" else "permit_set"
         name = f"{stem}{PAPER_SUFFIX[paper]}.pdf"
         with _layout_errors():
-            path, index, left_out, issues = write_issued_set(
+            path, index, left_out, issues, set_id = write_issued_set(
                 model, out / name, preferences, jurisdiction, size, report, checklist,
-                house_dir=d, sets=chosen, issue=issue, sealed=sealed)
+                house_dir=d, sets=chosen, issue=issue, sealed=sealed,
+                content_hash=result.content_hash)
         console.print(f"wrote {path}")
         if split:
             write_split(path, index)
@@ -301,13 +302,13 @@ def print_sheets(
         manifest = sheet_manifest(
             index, pdf_name=name, paper=paper, issue=issue,
             printed_at=date.today().isoformat(), engine_version=engine_version(),
-            content_hash=result.content_hash, issues=issues)
+            content_hash=result.content_hash, issues=issues, issue_id=set_id)
         console.print(f"wrote {write_sheet_manifest(path.with_suffix('.json'), manifest)}")
         print_issues(issues)
     if handoff:
         with _layout_errors():
             _write_handoff_bundle(d, model, preferences, jurisdiction, size, report, checklist,
-                                  issue=issue, sealed=sealed)
+                                  issue=issue, sealed=sealed, content_hash=result.content_hash)
 
 
 @contextmanager
@@ -341,7 +342,7 @@ def issue_status(preferences, size: tuple[float, float], *, sealed: bool) -> str
 
 
 def _write_handoff_bundle(house: Path, model, preferences, profile, paper, report,
-                          checklist, *, issue: str, sealed: bool) -> None:
+                          checklist, *, issue: str, sealed: bool, content_hash: str) -> None:
     """Copy only generated/project-owned artifacts into the architect handoff."""
     import shutil
 
@@ -360,7 +361,8 @@ def _write_handoff_bundle(house: Path, model, preferences, profile, paper, repor
     # not a choice between two papers. It is the paper the command was asked for, under the
     # same issue and engineering status as the set ``haus print`` writes.
     write_issued_set(model, handoff / "permit_set.pdf", preferences, profile, paper, report,
-                     checklist, house_dir=house, sets=FULL_SET, issue=issue, sealed=sealed)
+                     checklist, house_dir=house, sets=FULL_SET, issue=issue, sealed=sealed,
+                     content_hash=content_hash)
     write_plan_dxfs(model, handoff / "dxfs")
     write_model_json(model, handoff / "model.json")
     for source, destination in ((house / "brief.md", handoff / "brief.md"),
