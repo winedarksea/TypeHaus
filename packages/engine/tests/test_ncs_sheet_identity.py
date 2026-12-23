@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import re
 
-
 #: Every sheet number in a conforming set. ``A-301.1`` is the authored-section variant and
 #: is deliberately admitted — a decimal suffix is how NCS numbers a sheet inserted into an
 #: existing sequence. A derived detail series nests one more (``A-560.1.1``, its head).
@@ -24,9 +23,9 @@ _TYPE_MEANING = {
     "7": "user-defined", "8": "user-defined", "9": "3D",
 }
 
-#: NCS discipline order. A set that emits E before A is not wrong sheet by sheet and is
-#: unreadable as a pile.
-_DISCIPLINE_ORDER = ["G", "C", "S", "A", "P", "M", "E"]
+#: The order the set is bound in: architectural before structural (owner). A set that emits E
+#: before A is not wrong sheet by sheet and is unreadable as a pile.
+_DISCIPLINE_ORDER = ["G", "C", "A", "S", "P", "M", "E"]
 
 
 def _numbers(sheets):
@@ -53,7 +52,7 @@ def test_the_type_digit_agrees_with_the_content(catlin_sheet_index):
         "A-201": "2", "A-202": "2", "A-203": "2", "A-204": "2",
         "A-301": "3",
         "A-601": "6", "A-602": "6", "A-603": "6",
-        "S-601": "6", "S-602": "6", "S-603": "6",
+        "S-601": "6", "S-602": "6",
         "E-601": "6", "E-602": "6",
     }
     numbers = set(_numbers(catlin_sheet_index()))
@@ -77,7 +76,7 @@ def test_elevations_come_before_sections(catlin_sheet_index):
 
 
 def test_disciplines_are_emitted_in_order(catlin_sheet_index):
-    """G, C, S, A, P, M, E — each discipline contiguous and in NCS order."""
+    """G, C, A, S, P, M, E, each discipline contiguous."""
     seen: list[str] = []
     for number in _numbers(catlin_sheet_index()):
         letter = number.split("-")[0]

@@ -2,16 +2,14 @@
 // and what "next sheet" means. DOM-free so it is testable without a browser, the same split
 // model/engineBom.ts makes for the BOM.
 //
-// The engine numbers sheets to the National CAD Standard's discipline series (emit/draw/
-// sheets.py): G general, S structural, A architectural, P plumbing, M mechanical, E
-// electrical. That order is a convention a contractor already knows — it is the order the
-// sheets are bound in — so the list follows it rather than sorting alphabetically, which
-// would put the architectural plans in front of the cover.
+// The engine numbers sheets to the National CAD Standard's discipline letters and binds them
+// G general, C site, A architectural, S structural, P plumbing, M mechanical, E electrical
+// (emit/draw/pdf_navigation.py). The list follows the bound order.
 
 import type { SheetEntry } from "../engine/EngineClient";
 
-/** NCS discipline order. `C` (civil) is here for a house that grows a site set. */
-export const SERIES_ORDER = ["G", "C", "S", "A", "P", "M", "E"] as const;
+/** The order the printed set is bound in. */
+export const SERIES_ORDER = ["G", "C", "A", "S", "P", "M", "E"] as const;
 export type Series = (typeof SERIES_ORDER)[number] | "?";
 
 export const SERIES_LABEL: Record<Series, string> = {
@@ -38,7 +36,7 @@ export interface SheetGroup {
 }
 
 /**
- * Sheets grouped by series, in NCS order, each group in page order.
+ * Sheets grouped by series, in bound order, each group in page order.
  *
  * Page order rather than number order within a group: the page is where the sheet actually
  * is in the set, and the two agree except when the engine composes a series out of numeric

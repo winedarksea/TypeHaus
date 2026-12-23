@@ -360,9 +360,10 @@ def _cell_width(cell: DrawnCell) -> float:
 
 def drawn_width(block: DrawnBlock, least: bool = False) -> float:
     widths = [_cell_width(cell) for cell in block.rows]
+    widths += [_scale_width(block), text_width(block.title.upper() + CONTINUED, HEADING)]
     if least:
         return max(widths)
-    whole = sum(widths) + _CELL_AIR_IN * (len(widths) - 1)
+    whole = max(sum(widths[:-2]) + _CELL_AIR_IN * (len(block.rows) - 1), *widths[-2:])
     return whole if block.measure is None else max(min(whole, block.measure), *widths, 0.0)
 
 
@@ -405,6 +406,13 @@ def _drawn_row(cells: Sequence[DrawnCell], pt: float) -> Row:
                strokes=tuple(strokes))
 
 
+_SCALE_GAP_IN = 0.25   #: between the graphic scale and its words
+
+
+def _scale_width(block: DrawnBlock) -> float:
+    return 4 * block.scale + _SCALE_GAP_IN + text_width(f"SCALE {block.scale_label}", BODY)
+
+
 def _scale_row(block: DrawnBlock, pt: float) -> Row:
     """Four one-foot segments and the scale in words."""
     foot, top, deep = block.scale, 0.10, 0.08
@@ -414,7 +422,7 @@ def _scale_row(block: DrawnBlock, pt: float) -> Row:
     drop = top + deep + 0.04 + 0.78 * _leading(pt)
     glyphs = [Glyphs(k * foot, drop, f"{k}'" if k else "0", BODY, "center" if k else "left")
               for k in range(5)]
-    glyphs.append(Glyphs(4 * foot + 0.25, drop, f"SCALE {block.scale_label}", BODY))
+    glyphs.append(Glyphs(4 * foot + _SCALE_GAP_IN, drop, f"SCALE {block.scale_label}", BODY))
     return Row(drop + 0.15, tuple(glyphs), strokes=tuple(strokes))
 
 
@@ -428,6 +436,16 @@ def head_height(laid: Laid) -> float:
     """The title and column heads over a run of the block's rows."""
     return (len(laid.title) * _TITLE_LEAD_IN + 0.06 if laid.title != ("",) else 0.0) + (
         laid.head.height if laid.head else 0.0)
+
+
+def reach(laid: Laid, start: int, stop: int) -> float:
+    """How far right of its left edge the lettering of rows ``start:stop`` and their head runs."""
+    tail = CONTINUED if start else ""
+    ends = [text_width(text + tail, HEADING) for text in laid.title]
+    for row in (*([laid.head] if laid.head else []), *laid.rows[start:stop]):
+        ends += [g.x + text_width(g.text, g.role, laid.pt)
+                 * {"left": 1.0, "center": 0.5, "right": 0.0}[g.align] for g in row.glyphs]
+    return max(ends, default=0.0)
 
 
 def draw_rows(fig, laid: Laid, start: int, stop: int, x: float, top: float) -> None:

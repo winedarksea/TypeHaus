@@ -206,9 +206,9 @@ def _notes(model: ResolvedModel, drawn: Sequence[ProjectedElevation], index) -> 
         on = "top of joists" if any(f.storey == zero.tag for f in model.floors) else "top of slab"
         out.append(f"Elevation 0'-0\" is the {storey_name(zero.tag).lower()} {on}.")
     if any(item.marks.targets for item in drawn):
-        sizes = [f"{what} {sheet}" for what, view in (("doors", "schedule.doors"),
-                                                      ("windows", "schedule.windows"))
-                 if (sheet := index.cite(view))]
+        doors, windows = index.cite("schedule.doors"), index.cite("schedule.windows")
+        sizes = [doors] if doors and doors == windows else [
+            f"{what} {sheet}" for what, sheet in (("doors", doors), ("windows", windows)) if sheet]
         out.append("Rough opening heights are above the floor elevation given."
                    + (f" Sizes and types: {', '.join(sizes)}." if sizes else ""))
     if any(item.hidden for item in drawn):

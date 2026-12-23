@@ -330,7 +330,8 @@ def build_guard_detail(model: ResolvedModel) -> Scene:
         draw(_Row(b, y), model, key, railings, index * _COL_IN + 8.0)
     scene = b.build()
     index = view_index(model)
-    hardware, schedule = index.cite("schedule.hardware"), index.cite("schedule.stairs")
+    hardware = index.cite("schedule.hardware")
+    schedule = index.elsewhere("schedule.stairs", "detail.guards")
     return scene.model_copy(update={"notes": (
         "Heights: guards above the walking surface they stand on (R312.1.2); handrails "
         "above the nosing line (R311.7.8.1).",

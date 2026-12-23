@@ -17,6 +17,7 @@ from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.detail_sheet import write_detail_sheet
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.keyed_notes import one_numbering
+from typehaus.emit.draw.open_items import one_list
 from typehaus.emit.draw.paper import ARCH_SCALES, NTS_LABEL
 from typehaus.emit.draw.plan_enlarged_sheet import tables_apart
 from typehaus.emit.draw.print_report import built_scene, emit, on_view
@@ -64,7 +65,7 @@ def _content(spec: SheetSpec, model: ResolvedModel) -> Content:
     views = tuple(view for view in spec.views if view.scene is not None)
     if getattr(spec.page, "func", None) is write_detail_sheet:
         return _details(spec, model)
-    tables = [b for view in spec.views if view.blocks is not None for b in view.blocks(model)]
+    tables = one_list([v.blocks(model) for v in spec.views if v.blocks is not None])
     if len(views) == 1 and len(spec.views) == 1 and views[0].scale is None:
         return _alone(spec, views[0], model)
     if not views:
