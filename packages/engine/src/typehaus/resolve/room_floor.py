@@ -24,6 +24,7 @@ from __future__ import annotations
 from shapely.geometry import Point, Polygon
 
 from typehaus.resolve.model import ResolvedModel, ResolvedRoom
+from typehaus.resolve.shape_cache import ring_centroid, ring_polygon
 from typehaus.resolve.slab_clip import floor_plan
 from typehaus.resolve.solid_categories import SLAB_FAMILY
 from typehaus.resolve.walking_surface import surfaces_at
@@ -63,7 +64,7 @@ def room_floor_elevation(model: ResolvedModel, room: ResolvedRoom) -> float:
             break
     if not room.clear_face:
         return wall_z
-    centroid = Polygon(room.clear_face).centroid
+    centroid = ring_centroid(tuple(room.clear_face))
     best = _room_slab(model, centroid, wall_z)
     # A falling pour is read at the room's centroid, a dish at its rim (``floor_fall_at``
     # moves it per point), so the base, casing and backing at the walls stay put.
@@ -83,8 +84,8 @@ def _room_slab(model: ResolvedModel, centroid, wall_z: float):
         if abs(solid.z1_m - wall_z) >= SLAB_MATCH_TOLERANCE_M:
             continue
         outline, voids = floor_plan(model, solid)  # a flush footing is floor; a dish is its piece
-        if not Polygon(outline).contains(centroid) or any(
-                len(v) >= 3 and Polygon(v).contains(centroid) for v in voids):
+        if not ring_polygon(tuple(outline)).contains(centroid) or any(
+                len(v) >= 3 and ring_polygon(tuple(v)).contains(centroid) for v in voids):
             continue
         if best is None or abs(solid.z1_m - wall_z) < abs(best.z1_m - wall_z):
             best = solid
@@ -106,7 +107,7 @@ def floor_fall_at(model: ResolvedModel, room: ResolvedRoom, x: float, y: float,
     A plane fall keeps the centre reading."""
     if not room.clear_face:
         return 0.0
-    centroid = Polygon(room.clear_face).centroid
+    centroid = ring_centroid(tuple(room.clear_face))
     wall_z = next((w.base_ref_z_m for w in model.walls if w.storey == room.storey), 0.0)
     best = _room_slab(model, centroid, wall_z)
     if best is None:
@@ -156,7 +157,7 @@ def room_finished_floor_elevation(model: ResolvedModel, room: ResolvedRoom) -> f
     # picking which of the surfaces standing at this point is the one underfoot — the same
     # job ``SLAB_MATCH_TOLERANCE_M`` already did, and the reason a main-storey room does not
     # fall through to the basement slab.
-    centroid = Polygon(room.clear_face).centroid
+    centroid = ring_centroid(tuple(room.clear_face))
     if any(Polygon(outline, holes=list(holes)).covers(centroid)
            for outline, holes in room.floor_finish_exclusions):
         from typehaus.resolve.overlay import difference, union_all

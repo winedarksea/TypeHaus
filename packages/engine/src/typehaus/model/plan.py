@@ -275,6 +275,17 @@ class PlanModel(HausModel):
             if el.element_kind == kind:
                 yield el
 
+    def instances_of(self, cls: type) -> tuple:
+        """Every element of ``cls``, in plan order; cached like ``_tag_index``."""
+        cached = self.__dict__.get("_instances_cache")
+        if cached is None or cached[0] is not self.elements:
+            cached = self.__dict__["_instances_cache"] = (self.elements, {})
+        found = cached[1].get(cls)
+        if found is None:
+            found = cached[1][cls] = tuple(
+                e for e in self.all_elements() if isinstance(e, cls))
+        return found
+
     def by_tag(self, tag: str) -> Element | None:
         return self._tag_index().get(tag)
 
