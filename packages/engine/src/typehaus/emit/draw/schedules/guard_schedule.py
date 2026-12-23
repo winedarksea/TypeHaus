@@ -244,8 +244,8 @@ def _serves(model: ResolvedModel, storey: str) -> str:
 
     levels = {s.tag: s.elevation.meters for s in model.plan.storeys}
     marks = opening_type_marks(model)
-    found = {(level, tag) for tag, level in code_facts(model).escape.items()
-             if level in levels and abs(levels[level] - levels[storey]) < 0.3}
+    found = {(o.place, tag) for tag, o in code_facts(model).escape.items()
+             if o.place in levels and abs(levels[o.place] - levels[storey]) < 0.3}
     if len(found) != 1:
         return NONE
     level, tag = found.pop()

@@ -50,7 +50,7 @@ _CID = "code.MN_1303_2402_radon"
 
 # Subpart 5: the vent pipe terminates "at least 10 feet away from any window or other
 # opening into the conditioned spaces of the building".
-_MIN_OPENING_SEPARATION = ft(10)
+MIN_OPENING_SEPARATION = ft(10)
 # IRC AF103's qualifier on that sentence, which MN's own text drops: the 10 ft applies to an
 # opening "less than 2 feet below the exhaust point". See ``_separation_findings``.
 _EXHAUST_CLEARANCE_ABOVE_OPENING = ft(2)
@@ -157,6 +157,46 @@ def interior_tile_feeders(ctx: CheckContext, sump: Sump) -> list[str]:
     return out
 
 
+def _exhaust_point(model, riser: VentRun) -> tuple[tuple[float, float], float | None]:
+    """The RADON pipe's own end, plan point and elevation: on a rake the bundle's other leg
+    stands at another height."""
+    from typehaus.resolve.vent_termination import derived_termination_elevation
+
+    leg = radon_leg(model, riser)
+    if leg is not None:
+        return leg[1], leg[3]
+    top = derived_termination_elevation(model, riser)
+    authored = riser.roof_termination_elevation
+    return _exterior_riser_point(riser), (
+        top if top is not None else authored.meters if authored is not None else None)
+
+
+def nearest_opening_to_exhaust(model, riser: VentRun) -> tuple[str, float] | None:
+    """``(tag, metres)`` of the opening into heated space nearest the pipe's end, measured
+    straight to the edge of its unit: subpart 5's own words, before AF103's allowance."""
+    from typehaus.resolve.geometry import wall_frame
+    from typehaus.resolve.room_lookup import opening_rooms
+
+    (x, y), z = _exhaust_point(model, riser)
+    heated = {room.tag for room in model.rooms if room.conditioned}
+    found = []
+    for opening in model.openings:
+        wall = model.wall(opening.host_wall)
+        rooms = [room for room in opening_rooms(model, opening) if room is not None]
+        if z is None or wall is None or (rooms and not any(r.tag in heated for r in rooms)) \
+                or None not in opening_rooms(model, opening):
+            continue   # between two rooms, or into a cold one
+        cx, cy = opening_center(wall, opening)
+        _origin, (tx, ty), _normal, _run = wall_frame(wall)
+        along = (x - cx) * tx + (y - cy) * ty
+        aside = max(0.0, abs(along) - opening.width_m / 2.0)
+        off = (x - cx) * -ty + (y - cy) * tx
+        foot = wall.base_ref_z_m + opening.sill_m
+        up = max(0.0, foot - z, z - foot - opening.height_m)
+        found.append(((aside * aside + off * off + up * up) ** 0.5, opening.tag))
+    return min(found)[::-1] if found else None
+
+
 def _separation_findings(ctx: CheckContext, riser: VentRun) -> list[Finding]:
     """Subpart 5's 10 ft between the *exhaust point* and any opening into conditioned space.
 
@@ -176,21 +216,12 @@ def _separation_findings(ctx: CheckContext, riser: VentRun) -> list[Finding]:
     two feet or more below the exhaust is exempt, and the nearest one that is not has to
     keep its 10 ft.
     """
-    from typehaus.resolve.vent_termination import derived_termination_elevation
-
-    # The RADON pipe's own exhaust: on a rake the bundle's other leg stands at another height.
-    leg = radon_leg(ctx.model, riser)
-    rx, ry = leg[1] if leg is not None else _exterior_riser_point(riser)
+    (rx, ry), exhaust_m = _exhaust_point(ctx.model, riser)
     conditioned = {room.tag for room in ctx.model.rooms if room.conditioned}
     if not conditioned:
         return [_unknown(_CID, f"no room resolves as conditioned, so {riser.tag}'s 10 ft "
                                "separation has nothing to be measured against",
                          (riser.tag,), _CODE)]
-    exhaust_m = (leg[3] if leg is not None
-                 else derived_termination_elevation(ctx.model, riser))
-    if exhaust_m is None:
-        exhaust_m = (riser.roof_termination_elevation.meters
-                     if riser.roof_termination_elevation is not None else None)
     if exhaust_m is None:
         return [_unknown(_CID, f"{riser.tag} clears no derivable roof and authors no "
                                "termination elevation, so the exhaust point the 10 ft is "
@@ -222,7 +253,7 @@ def _separation_findings(ctx: CheckContext, riser: VentRun) -> list[Finding]:
                             f"{riser.tag}'s exhaust at {exhaust_m / 0.3048:.1f}' — AF103's "
                             "vertical allowance, nearest in plan being "
                             f"{exempt_tag}", _CODE)]
-    if nearest_m + 1e-6 < _MIN_OPENING_SEPARATION.meters:
+    if nearest_m + 1e-6 < MIN_OPENING_SEPARATION.meters:
         return [_fail(_CID, f"{riser.tag}'s exhaust stands {nearest_m / 0.3048:.1f}' in plan "
                             f"from {nearest_tag}, whose head is only "
                             f"{nearest_drop / 0.3048:.1f}' below it; subpart 5 requires 10' "

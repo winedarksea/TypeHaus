@@ -18,6 +18,7 @@ from typehaus.emit.draw.schedules.component_words import join_words
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.trade_sheet.marks import (
     DASH,
+    circuit_example,
     circuit_marks,
     names_by_tag,
     panel_letters,
@@ -49,7 +50,8 @@ def panel_tables(model: ResolvedModel) -> list[ScheduleTable]:
         last = tables[-1]
         cells = {row[-1] for table in tables for row in table.rows}
         sized = any(c.conductor_awg for c in model.plan.library.circuits)
-        notes = [note for note in _NOTES if sized or not note.startswith("Wire sizes")]
+        notes = [note.format(circuit_example(circuit_marks(model).values())) for note in _NOTES
+                 if sized or not note.startswith("Wire sizes")]
         tables[-1] = ScheduleTable(last.title, last.columns, last.rows, (
             *last.notes, *notes[:-1], *([_GENERAL_NOTE] if GENERAL in cells else []), notes[-1]))
     tables.append(_service_load(model, names))
@@ -97,7 +99,7 @@ def _open_items(model: ResolvedModel, names) -> list[OpenItem]:
 
 
 _NOTES = (
-    "Circuit A-14 is panel A, space 14. The plans carry the same marks.",
+    "{} The plans carry the same marks.",
     "Wire sizes are proposed; the licensed electrician confirms them before rough-in.",
     "GFCI, AFCI: at the breaker unless noted. GFCI-C is a listed Class C device for equipment.",
     f"{DASH}: under VA, not a load; under Protection, none beyond overcurrent is specified.",

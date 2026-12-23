@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from typehaus.checks.code.mn_residential.egress import basement_storey_egress
+from typehaus.checks.code.mn_residential.egress_storey import basement_storey_egress
 from typehaus.findings import Result
 
 
