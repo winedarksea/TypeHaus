@@ -50,6 +50,15 @@ NODES = [
     Node(uid="6P6FS467FD", tag="N-B-STR-N2", position=pt(ft(25, 6), ft(16, 6)), open_end=True),
 ]
 
+# Minn. R. 1309.0404 / IRC R404.1.3.2: Table R404.1.2(8)'s verticals, 1 1/4" at most off the
+# inside face, and Table R404.1.2(1)'s two #4 rows for a wall 8' or less (notes §5).
+_FW_STEEL = ReinforcementSpec(
+    bars=(BarSpec(role="vertical", bar=6, spacing=inch(43.0), face="interior"),
+          BarSpec(role="horizontal", bar=4, count=2, face="interior")),
+    cover=inch(1.25),
+    source="IRC Table R404.1.2(8) verticals, R404.1.3.3.7.2 location; Table R404.1.2(1) horizontals: one #4 within 12 in. of the top, one near mid-height",
+)
+
 # The pour's outside face is on the node line, under the framed wall's stud face; each
 # perimeter footing centres on the pour, 4" in from that line (not on the foam).
 WALLS = [
@@ -57,22 +66,26 @@ WALLS = [
                    assembly="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO", alignment=face("concrete-ext"),
                    top_elevation=inch(-13.375), bottom_elevation=inch(-109.375),
                    lateral_support="top_and_bottom",
-                   vertical_reinforcement='#6 @ 43" o.c.'),
+                   vertical_reinforcement='#6 @ 43" o.c.',
+                   reinforcement=_FW_STEEL),
     FoundationWall(uid="0VDR0XP2DM", tag="W-B-E", start_node="N-B-2", end_node="N-B-3",
                    assembly="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO", alignment=face("concrete-ext"),
                    top_elevation=inch(-13.375), bottom_elevation=inch(-109.375),
                    lateral_support="top_and_bottom",
-                   vertical_reinforcement='#6 @ 43" o.c.'),
+                   vertical_reinforcement='#6 @ 43" o.c.',
+                   reinforcement=_FW_STEEL),
     FoundationWall(uid="B0DTR3DQ39", tag="W-B-N", start_node="N-B-3", end_node="N-B-4",
                    assembly="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO", alignment=face("concrete-ext"),
                    top_elevation=inch(-13.375), bottom_elevation=inch(-109.375),
                    lateral_support="top_and_bottom",
-                   vertical_reinforcement='#6 @ 43" o.c.'),
+                   vertical_reinforcement='#6 @ 43" o.c.',
+                   reinforcement=_FW_STEEL),
     FoundationWall(uid="S39XER0TWF", tag="W-B-W", start_node="N-B-4", end_node="N-B-1",
                    assembly="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO", alignment=face("concrete-ext"),
                    top_elevation=inch(-13.375), bottom_elevation=inch(-109.375),
                    lateral_support="top_and_bottom",
-                   vertical_reinforcement='#6 @ 43" o.c.'),
+                   vertical_reinforcement='#6 @ 43" o.c.',
+                   reinforcement=_FW_STEEL),
     # Full height: FS-MAIN's joists bear on it between the two flush beams, which land on its ends.
     Wall(uid="S479C4V9CX", tag="W-B-STR-S", start_node="N-B-STR-S1", end_node="N-B-STR-S2",
          assembly="INT_2X6_BRG", structural_role=StructuralRole.BEARING),
@@ -162,11 +175,11 @@ ALARMS = [
 ]
 
 RAILINGS = [
-    # R311.7.8: one wall rail, 1 1/2" clear of the north wall's finish face.
-    Railing(uid="D3CNDSHEJ3", tag="RL-BSMT", path=(pt(inch(304.375), inch(193.375)), pt(inch(174.375), inch(193.375))),
+    # R311.7.8: one wall rail, 1.55" clear of the north wall's finish face.
+    Railing(uid="D3CNDSHEJ3", tag="RL-BSMT", path=(pt(inch(304.375), inch(193.125)), pt(inch(174.375), inch(193.125))),
             kind=RailingKind.METAL_SURFACE_MOUNT, height=inch(36), base_elevation=inch(-105.375),
             post_spacing=inch(48), post_size="2x2", rail_count=1, mount="wall",
             role="handrail", serves_stair="ST-BSMT", top_height=inch(36),
-            graspable_profile="1.5in round — Type I",
+            graspable_profile="1.9in round — Type I", type_ref="RAILING-WALL-HANDRAIL",
             start_termination="wall_return", end_termination="wall_return"),
 ]

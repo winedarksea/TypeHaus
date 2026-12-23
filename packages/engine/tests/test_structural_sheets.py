@@ -193,15 +193,25 @@ def test_s100_prints_no_reinforcement_schedule_for_a_plain_pour(catlin_model, mo
     assert "SILL ANCHOR SCHEDULE" in titles
 
 
-def test_s100_says_which_walls_have_no_steel_and_prints_steel_stated_in_words(starter_model):
+def test_s100_says_which_walls_have_no_steel_and_prints_steel_stated_in_words(
+        starter_model, monkeypatch):
+    import typehaus.emit.draw.foundation_reinforcement as schedule
+
     marks = foundation_marks(starter_model)
     rows = reinforcement_schedule(starter_model).rows
     basement, garage = marks.wall["W-B-N"], marks.wall["W-GF-N"]
-    assert (basement, 'Vertical: #6 @ 43" o.c.', "Not stated", "Not stated") in rows
+    assert (basement, 'Vertical: #6 @ 43", interior face\nHorizontal: 2 rows of #4, interior face',
+            '1-1/4"', "Not stated") in rows
     plain = next(row for row in rows if row[1] == "None specified")
     assert basement not in plain[0].replace(",", " ").split() and garage in plain[0]
     items = open_items_schedule(starter_model, []).rows
     assert any("steel is specified. Confirm plain concrete" in row[1] for row in items)
+    # A wall with the string alone prints the string.
+    wall = starter_model.plan.by_tag("W-B-N")
+    monkeypatch.setattr(schedule, "_reinforced_elements", lambda model: [])
+    monkeypatch.setattr(schedule, "stated_walls", lambda model: [(wall, '#6 @ 43" o.c.')])
+    assert (f"{basement} (1 of 4 {basement})", 'Vertical: #6 @ 43" o.c.', "Not stated",
+            "Not stated") in reinforcement_schedule(starter_model).rows
 
 
 def test_s100_waterproofing_follows_the_checks_verdict(catlin_model, monkeypatch):
