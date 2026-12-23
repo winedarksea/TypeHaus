@@ -169,6 +169,7 @@ def test_cleanout_takeoff_stays_on_the_straight_trap_arm(catlin_model_ro):
     assert cleanout.fitting_elevation.meters + main_datum == pytest.approx(drain.z_m[2])
 
 
+@pytest.mark.slow
 def test_center_drain_has_a_vented_sloped_connected_branch(catlin_check_report):
     findings = catlin_check_report().findings
     expectations = {

@@ -148,3 +148,6 @@ def test_a_pipeless_bed_drains_through_its_stone(catlin_plan):
     model, _ = resolve(plan)
     assert "FB-TEST-PLAIN" not in drainage_evidence(model)
     assert any(f.result is Result.FAIL for f in _mine(tile_lead(_ctx(plan, model))))
+
+
+pytestmark = pytest.mark.slow

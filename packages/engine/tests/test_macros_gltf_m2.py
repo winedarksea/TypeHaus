@@ -414,6 +414,7 @@ def test_thin_rect_edges_survive_collinear_ring_padding():
         [(0.0, 0.0), (0.25, -0.25), (4.0, -0.25), (4.0, 0.25), (0.0, 0.25)])) == 5
 
 
+@pytest.mark.slow
 def test_roof_sticks_export_to_framing_and_skin_stays_with_the_shell(catlin_model):
     """Every roof reaches the glb as two nodes: the shell + its skin, and its framing."""
     from typehaus.emit.gltf import emit_gltf_dict
@@ -433,6 +434,7 @@ def test_roof_sticks_export_to_framing_and_skin_stays_with_the_shell(catlin_mode
         assert shell and shell[0][0] == "roofing", (roof.tag, by_uid[roof.uid])
 
 
+@pytest.mark.slow
 def test_arched_wall_layer_exports_its_authored_thickness(catlin_brick_model_ro):
     """End-to-end: an arched wall's layer reaches the .glb at its authored thickness, not the
     half-thickness the raw-ring edge pick produced.
@@ -841,6 +843,7 @@ def test_sync_model_imports_is_idempotent_and_reversible():
     assert sync_model_imports(base) == base
 
 
+@pytest.mark.slow
 def test_a_generated_furniture_massing_is_one_node_of_several_materials() -> None:
     """A symbol's parts must not fragment the export's per-object identity: the emitter buckets
     triangles by colour inside one ``_MeshBuilder``, so a sofa is several materials on a single

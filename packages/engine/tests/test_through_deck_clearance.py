@@ -227,6 +227,7 @@ def test_the_frame_subtraction_is_what_makes_the_clearance_safe(catlin_model_ro)
 # --- the check ------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_catlin_passes_with_the_five_eighths_it_was_left_by_a_sixteen_inch_module(
         catlin_check_report) -> None:
     """Six findings — a clearance and a bearing verdict per pier — and every one a PASS.

@@ -113,12 +113,11 @@ def test_either_side_missing_is_silent() -> None:
     assert reinforcement_spec_agrees(_Ctx(_wall(None, spec))) == []
 
 
-def test_it_runs_over_the_real_house(catlin_plan) -> None:
+def test_it_runs_over_the_real_house(catlin_plan, catlin_model_ro) -> None:
     """catlin authors both spellings on its retaining walls (string) and its retaining
     footings (struct) and must be clean."""
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
 
     class _Real:
         plan = catlin_plan

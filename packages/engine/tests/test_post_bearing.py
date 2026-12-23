@@ -154,7 +154,7 @@ def records():
     return {record.key: record for record in compute(_deck_borne_pillars())}
 
 
-def test_the_house_itself_no_longer_poses_this_question(catlin_plan) -> None:
+def test_the_house_itself_no_longer_poses_this_question(catlin_plan, catlin_model_ro) -> None:
     """The retirement, pinned — and pinned HERE rather than only in the register's goldens.
 
     On 2026-09-14 both centre pillars came off ``FS-SG-PORCH`` and onto ``PT-SG-FCOL`` /
@@ -171,10 +171,8 @@ def test_the_house_itself_no_longer_poses_this_question(catlin_plan) -> None:
     """
     from typehaus.engineering.post_bearing import _posts_on_framing, compute
     from typehaus.engineering.registry import EngineeringContext
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
-    ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
+    ctx = EngineeringContext(plan=catlin_plan, model=catlin_model_ro, soil_class="GM")
     assert _posts_on_framing(ctx) == []
     assert compute(ctx) == []
 
@@ -367,7 +365,7 @@ def test_a_post_at_the_deck_edge_is_credited_only_with_what_is_under_it() -> Non
     assert all(entry["post_bearing_in"] == 5.50 for entry in _ORACLE.values())
 
 
-def test_the_check_reports_an_earned_na_and_registers_nothing(catlin_plan) -> None:
+def test_the_check_reports_an_earned_na_and_registers_nothing(catlin_ctx) -> None:
     """What ``structural.deck_post_bearing`` says now, and that it is a verdict not a silence.
 
     The check used to turn each record into an ENGINEERED PASS naming
@@ -386,13 +384,12 @@ def test_the_check_reports_an_earned_na_and_registers_nothing(catlin_plan) -> No
     with no code change, which is why ``notes/centre_pillar_bearing.md`` is kept un-archived
     and why the fixture above can still reproduce it.
     """
-    from pathlib import Path
-
-    from typehaus.checks import run
+    from typehaus.checks.registry import run_checks
     from typehaus.findings import Result
 
-    report = run(catlin_plan, Path(catlin_plan.source_root), profile="mn-2020")
-    found = [f for f in report.findings if f.check_id == "structural.deck_post_bearing"]
+    assert catlin_ctx.profile.name == "mn-2020"
+    report = run_checks(catlin_ctx, only="structural.deck_post_bearing")
+    found = report.findings
     assert len(found) == 1, found
     assert found[0].result is Result.NOT_APPLICABLE, found[0].message
     assert "no post in this plan stands on a floor system" in found[0].message

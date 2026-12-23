@@ -277,18 +277,9 @@ def test_a_post_base_is_not_uplift_hardware() -> None:
 
 # --- catlin ---------------------------------------------------------------------------
 @pytest.fixture(scope="module")
-def catlin_findings() -> list:
-    from pathlib import Path
-
-    from typehaus.source import load_plan
-
-    catlin = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    result = load_plan(catlin)
-    model, resolve_findings = resolve(result.plan)
-    errors = [f for f in resolve_findings if f.severity.value == "error"]
-    assert not errors, [f.message for f in errors]
-    ctx = CheckContext(plan=result.plan, model=model, preferences=Preferences(),
-                       profile=None, resolve_findings=list(resolve_findings))
+def catlin_findings(catlin_model, catlin_resolve_findings) -> list:
+    ctx = CheckContext(plan=catlin_model.plan, model=catlin_model, preferences=Preferences(),
+                       profile=None, resolve_findings=list(catlin_resolve_findings))
     return cantilever_point_load(ctx)
 
 

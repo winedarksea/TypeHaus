@@ -3,7 +3,7 @@
 #
 # Usage: scripts/verify.sh [--full|--fast] [--baseline-dir DIR]
 #   (default)       short tests (no `slow`, no `starter`), catlin's strict check, ruff, UI
-#                   typecheck and geometry tests. Target under five minutes.
+#                   typecheck and geometry tests. The tests target two minutes.
 #   --fast          alias for the default short gate.
 #   --full          every test, both house check suites, builds, benchmark, Pyodide smoke,
 #                   and UI build.
@@ -43,16 +43,19 @@ if [[ "$FAST" == "1" && -n "$BASELINE_DIR" ]]; then
   exit 2
 fi
 
+# First because it takes a second: a lint failure should not wait behind the tests.
+echo "== ruff =="
+.venv/bin/ruff check packages/engine/src
+
 echo "== engine tests =="
 # Flags come from [tool.pytest.ini_options] in the root pyproject (-n 6 --dist loadfile).
 #
-# The short gate deselects `slow` (whole-house IFC/permit comparisons and end-to-end
-# command/server scenarios — see the module-level marks) and `starter` (anything that builds,
-# checks or edits the full Cape template; conftest.py marks it). The full gate keeps both.
+# Plain pytest is the default tier: it leaves out `slow` and `starter`, which run only here
+# under --full and before a release (→ tests/_suite_selection.py).
 if [[ "$FAST" == "1" ]]; then
-  $PY -m pytest packages/engine/tests -m "not slow and not starter"
-else
   $PY -m pytest packages/engine/tests
+else
+  $PY -m pytest packages/engine/tests --all-tests
 fi
 
 if [[ "$FAST" == "0" ]]; then
@@ -91,9 +94,6 @@ else
     $PY -m pytest -p no:typehaus_checks \
     packages/engine/src/typehaus/checks/pytest_plugin.py
 fi
-
-echo "== ruff =="
-.venv/bin/ruff check packages/engine/src
 
 # mypy is deliberately NOT a stage here, for the same reason it is not a CI gate: it reports
 # 2781 errors under --strict and 1119 even heavily relaxed, and this script is `set -e`, so

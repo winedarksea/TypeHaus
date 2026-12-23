@@ -25,7 +25,7 @@ Per-panel rules live in ``braced_wall_panels.py``; the table reads in
 from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.structural.bracing_eval import LineEvaluation, evaluate_line
+from typehaus.checks.structural.bracing_eval import LineEvaluation, braced_lines, evaluate_line
 from typehaus.checks.structural.bracing_tables import MAX_LINE_SPACING_FT
 from typehaus.findings import (
     Authority,
@@ -45,7 +45,6 @@ from typehaus.resolve.braced_walls import (
     KIND_INFILL,
     KIND_INTERIOR,
     KIND_PLATE,
-    braced_wall_lines,
     diaphragm_roof_over,
     resolved_braced_wall_panels,
 )
@@ -68,7 +67,7 @@ def braced_wall_line_spacing(ctx: CheckContext) -> list[Finding]:
     """R602.10.1.3 — parallel braced wall lines not more than 60'-0" apart."""
     findings: list[Finding] = []
     for storey in _storeys(ctx):
-        lines = braced_wall_lines(ctx.model, storey)
+        lines = braced_lines(ctx.model, storey)
         if not lines:
             continue
         for axis in ("x", "y"):
@@ -86,7 +85,7 @@ def braced_wall_line_spacing(ctx: CheckContext) -> list[Finding]:
                         (first.tag, second.tag), code="IRC R602.10.1.3"))
     if not findings:
         graded = [line for storey in _storeys(ctx)
-                  for line in braced_wall_lines(ctx.model, storey)]
+                  for line in braced_lines(ctx.model, storey)]
         if not graded:
             return [not_applicable(
                 _SPACING_ID,
@@ -126,7 +125,7 @@ def braced_wall_panels(ctx: CheckContext) -> list[Finding]:
     findings: list[Finding] = []
     total = 0
     for storey in _storeys(ctx):
-        lines = braced_wall_lines(ctx.model, storey)
+        lines = braced_lines(ctx.model, storey)
         if not lines:
             continue
         total += len(lines)
@@ -223,7 +222,7 @@ def _infill_reason(ctx: CheckContext, storey: str, line) -> str:
     storey shear to a foundation it is not part of. A reviewer who reads it the other way
     gets the arithmetic here rather than a blank.
     """
-    other = evaluate_line(ctx.model, line, braced_wall_lines(ctx.model, storey),
+    other = evaluate_line(ctx.model, line, braced_lines(ctx.model, storey),
                           resolved_braced_wall_panels(ctx.model, storey)[0])
     alternative = ("the other reading, first story of the stack, cannot be priced here: "
                    + "; ".join(other.gaps)) if other.required_ft is None else (

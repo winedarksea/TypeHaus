@@ -192,6 +192,7 @@ def test_service_door_takeoff_uses_mmi_32in_price(catlin_model_ro):
     assert not estimate["unpriced"]
 
 
+@pytest.mark.slow
 def test_mdo_regions_reach_viewer_and_ifc(catlin_model_ro, catlin_ifc_path):
     import ifcopenshell
 
@@ -301,6 +302,7 @@ def test_local_timber_and_its_end_nails_are_graded(catlin_ctx):
     assert local["maximum_additional_moment_lb_in"] == pytest.approx(445.46517, abs=0.01)
 
 
+@pytest.mark.slow
 def test_lower_timber_reaches_ifc_and_viewer_geometry(catlin_model_ro, catlin_ifc_path):
     import ifcopenshell
 

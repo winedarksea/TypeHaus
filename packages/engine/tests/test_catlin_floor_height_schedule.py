@@ -101,6 +101,7 @@ def test_main_living_floor_is_one_plank_plane(catlin_model_ro, xy_ft):
     assert surface.surface_m / INCH_M == pytest.approx(0.75 + 7 / 25.4)
 
 
+@pytest.mark.slow
 def test_exported_cotton_oak_meshes_match_resolved_depth_and_color(catlin_model_ro):
     from typehaus.emit.gltf import emit_gltf_dict
     from typehaus.emit.gltf.palette import _room_floor_color

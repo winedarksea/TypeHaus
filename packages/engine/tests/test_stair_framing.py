@@ -582,6 +582,7 @@ def test_no_stair_member_is_degenerate(catlin_model):
             assert member.z1_m - member.z0_m > 1e-6, f"{stair.tag}:{member.child_key}"
 
 
+@pytest.mark.slow
 def test_plan_symbols_skip_zero_length_stair_members(catlin_floorplan, catlin_model):
     """A vertical post/newel is a point in plan; drawing it as a polyline emits a
     zero-length A-STAIR entity that reads as a stray tick."""

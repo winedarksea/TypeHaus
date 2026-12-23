@@ -228,6 +228,7 @@ def test_a_stud_the_cut_passes_through_is_drawn(catlin_model):
     assert studs, "the foundation detail passes through no stud at all"
 
 
+@pytest.mark.slow
 def test_a_cut_member_shows_its_real_section_face(catlin_model):
     """A floor joist was drawn a flat 1.5" wide whatever its profile.
 

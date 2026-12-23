@@ -199,6 +199,7 @@ def test_hosted_cabinets_drop_their_symbol_counter_in_model_json(catlin_model_ro
     assert rows["CT-M-LIV-E-N"]["material_ref"] == "ash-counter-6q"
 
 
+@pytest.mark.slow
 def test_countertops_reach_the_glb_in_their_own_material(catlin_model_ro):
     payload = model_to_dict(catlin_model_ro)
     rows = payload["countertops"]

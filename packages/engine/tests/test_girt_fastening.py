@@ -78,11 +78,27 @@ def _variant(tmp_path, edit):
     return build_context(loaded.plan, house)[0]
 
 
-def _replace(old: str, new: str):
-    def edit(text: str) -> str:
-        assert old in text, old
-        return text.replace(old, new, 1)
-    return edit
+def _drifted(ctx, *, material_ref=None, **framing):
+    """``catlin_ctx`` with every block-standoff girt band's authored fields changed.
+
+    The check reads the screw off the plan's assembly, so the resolved walls can stay;
+    ``_variant`` below proves the whole path from source once.
+    """
+    import dataclasses
+
+    def edited(layer):
+        if layer.framing is None or layer.framing.standoff != "block":
+            return layer
+        return layer.model_copy(update={
+            "framing": layer.framing.model_copy(update=framing),
+            **({"material_ref": material_ref} if material_ref else {})})
+
+    library = ctx.plan.library
+    plan = ctx.plan.model_copy(update={"library": library.model_copy(update={
+        "assemblies": tuple(a.model_copy(update={"layers": tuple(map(edited, a.layers))})
+                            for a in library.assemblies)})})
+    assert plan.library.assemblies != library.assemblies, "no block-standoff girt band"
+    return dataclasses.replace(ctx, plan=plan)
 
 
 # --- scope, and the retirement ------------------------------------------------------------
@@ -252,74 +268,53 @@ def _all_unknown(ctx, fragment):
     assert any("W-A-N1" in f.element_tags for f in bad)
 
 
-def test_a_screw_whose_thread_stands_in_the_stack_fails(tmp_path):
+def test_a_screw_whose_thread_stands_in_the_stack_fails(catlin_ctx):
     """The SDWS's own 3" thread: 5" of plain shank against a 6" stack, 1" of thread in it.
 
     A measured fact about the building, graded before the report rows are compared.
     """
-    ctx = _variant(tmp_path, _replace("standoff_fastener_thread_in=2.0,",
-                                      "standoff_fastener_thread_in=3.0,"))
+    ctx = _drifted(catlin_ctx, standoff_fastener_thread_in=3.0)
     bad = [f for f in _girt(ctx) if f.result is Result.FAIL]
     assert bad and "1\" of thread stands inside it" in bad[0].message
 
 
-def test_a_longer_authored_pull_through_than_the_row_drifts(tmp_path):
-    ctx = _variant(tmp_path, _replace("standoff_fastener_pull_through_lb=200.0,",
-                                      "standoff_fastener_pull_through_lb=260.0,"))
-    _all_unknown(ctx, "exceeds Table 3's 200")
+@pytest.mark.parametrize(("drift", "said"), [
+    ({"standoff_fastener_pull_through_lb": 260.0}, "exceeds Table 3's 200"),
+    ({"standoff_fastener_withdrawal_lb_per_in": 220.0}, "exceeds Table 2's 170"),
+    # Table 3 at SG 0.42 is 110 lb; the authored 200 is the SG 0.55 row.
+    ({"material_ref": "spf"}, "exceeds Table 3's 110"),
+    ({"standoff_fastener_part": "HLGM8"}, "not a TimberLOK"),
+    ({"standoff_fastener_source": "IAPMO UES ER-192"}, "does not name ICC-ES ESR-1078"),
+], ids=["pull-through", "withdrawal", "girt-in-spf", "another-part", "another-report"])
+def test_a_row_that_no_longer_describes_the_wall_is_unknown(catlin_ctx, drift, said):
+    _all_unknown(_drifted(catlin_ctx, **drift), said)
 
 
-def test_a_higher_withdrawal_than_the_row_drifts(tmp_path):
-    ctx = _variant(tmp_path, _replace("standoff_fastener_withdrawal_lb_per_in=170.0,",
-                                      "standoff_fastener_withdrawal_lb_per_in=220.0,"))
-    _all_unknown(ctx, "exceeds Table 2's 170")
-
-
-def test_a_girt_in_spf_is_refused_not_read_at_the_pine_row(tmp_path):
-    """Table 3 at SG 0.42 is 110 lb; the authored 200 is the SG 0.55 row."""
-    def edit(text: str) -> str:
-        old = 'Layer(name="outer-girt", material_ref="kdat"'
-        assert old in text
-        return text.replace(old, 'Layer(name="outer-girt", material_ref="spf"', 1)
-    _all_unknown(_variant(tmp_path, edit), "exceeds Table 3's 110")
-
-
-def test_another_part_drifts(tmp_path):
-    ctx = _variant(tmp_path, _replace('standoff_fastener_part="TLOK08"',
-                                      'standoff_fastener_part="HLGM8"'))
-    _all_unknown(ctx, "not a TimberLOK")
-
-
-def test_a_source_that_is_not_esr_1078_drifts(tmp_path):
-    ctx = _variant(tmp_path, _replace('standoff_fastener_source="ICC-ES ESR-1078',
-                                      'standoff_fastener_source="IAPMO UES ER-192'))
-    _all_unknown(ctx, "does not name ICC-ES ESR-1078")
-
-
-def test_a_shorter_timberlok_cannot_clamp_the_stack(tmp_path):
+def test_a_shorter_timberlok_cannot_clamp_the_stack(catlin_ctx):
     """TLOK06 is a real TimberLOK (Table 1A) but 6" less its 2" thread is 4" of shank against
     a 6" stack: 2" of thread stands in it. A fact, so FAIL, whatever the rows say."""
-    def edit(text: str) -> str:
-        text = text.replace('standoff_fastener_part="TLOK08"', 'standoff_fastener_part="TLOK06"')
-        return text.replace("standoff_fastener_length_in=8.0,", "standoff_fastener_length_in=6.0,")
-    bad = [f for f in _girt(_variant(tmp_path, edit)) if f.result is Result.FAIL]
+    ctx = _drifted(catlin_ctx, standoff_fastener_part="TLOK06", standoff_fastener_length_in=6.0)
+    bad = [f for f in _girt(ctx) if f.result is Result.FAIL]
     assert bad and "jacks the girt off the block" in bad[0].message
 
 
-def test_a_girt_band_with_no_screw_authored_is_unknown_and_names_every_field(tmp_path):
-    def edit(text: str) -> str:
-        assert 'standoff="block",' in text
-        text = text.replace('standoff="block",', 'standoff="block")),', 1)
-        return "".join(line for line in text.splitlines(keepends=True)
-                       if "standoff_fastener" not in line)
-    out = _girt(_variant(tmp_path, edit))
+def test_a_girt_band_with_no_screw_authored_is_unknown_and_names_every_field(catlin_ctx):
+    from typehaus.model import FramingSpec
+
+    bare = {name: field.get_default() for name, field in FramingSpec.model_fields.items()
+            if name.startswith("standoff_fastener")}
+    out = _girt(_drifted(catlin_ctx, **bare))
     assert out[0].result is Result.UNKNOWN
     assert "standoff_fastener_withdrawal_lb_per_in" in out[0].message
 
 
-def test_a_tighter_block_module_still_passes_and_a_wider_course_fails(tmp_path):
+@pytest.mark.slow
+def test_a_wider_course_fails_from_the_source(tmp_path):
     """Demand is computed each run: widen the course to 48" and pull-through is past 200 lb."""
-    ctx = _variant(tmp_path, _replace('spacing=inch(24), layout_origin="line"',
-                                      'spacing=inch(48), layout_origin="line"'))
-    bad = [f for f in _girt(ctx) if f.result is Result.FAIL]
+    def edit(text: str) -> str:
+        old = 'spacing=inch(24), layout_origin="line"'
+        assert old in text
+        return text.replace(old, 'spacing=inch(48), layout_origin="line"', 1)
+
+    bad = [f for f in _girt(_variant(tmp_path, edit)) if f.result is Result.FAIL]
     assert bad and "past its published row" in bad[0].message

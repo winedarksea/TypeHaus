@@ -28,13 +28,12 @@ _JOINT = ((2.0, 13_128.0, 38_943.0, 9_162.0), (2.5, 13_602.0, 41_363.0, 9_774.0)
 
 
 @pytest.fixture(scope="module")
-def corner(catlin_plan):
+def corner(catlin_plan, catlin_model_ro):
     from typehaus.engineering import deck_post
     from typehaus.engineering.pier_basis import cast_piers
     from typehaus.engineering.registry import EngineeringContext
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
     pier = next(p for p in cast_piers(ctx) if p.tag == "PT-SG-BF1")
     return pier, deck_post.cage_for(pier)
@@ -69,13 +68,14 @@ def test_the_envelope_at_each_cover(corner, cover, phi_mn) -> None:
 
 
 @pytest.mark.parametrize("cover,comp,phi_bn,pull", _JOINT)
-def test_the_wall_top_joint_at_each_cover(catlin_plan, cover, comp, phi_bn, pull) -> None:
+def test_the_wall_top_joint_at_each_cover(
+        catlin_plan, cover, comp, phi_bn, pull,
+        catlin_model_ro) -> None:
     from typehaus.engineering import column_support
     from typehaus.engineering.pier_basis import cast_piers
     from typehaus.engineering.registry import EngineeringContext
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
     pier = next(p for p in cast_piers(ctx) if p.tag == "PT-SG-BR1")
     states = {s.name: s for s in column_support._column_states(

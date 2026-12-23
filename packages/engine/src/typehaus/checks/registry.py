@@ -17,6 +17,7 @@ from typing import Any, TypeVar
 # from this one by existing call sites, so the name stays bound here deliberately.
 from typehaus.checks.jurisdiction import JurisdictionProfile, PermitItemSpec  # noqa: F401
 from typehaus.checks.print_layout import SheetLayout
+from typehaus.engineering import memo
 from typehaus.engineering.item import EngineeringRecord
 from typehaus.engineering.register import EngineeringRegister
 from typehaus.engineering.registry import NO_ENGINEERING
@@ -534,12 +535,13 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
     ran: list[str] = []
     token = _RUN_SCOPE.set({})
     try:
-        for check_id, fn in checks:
-            ran.append(check_id)
-            for finding in fn(ctx):
-                if _suppressed(finding, ctx.preferences.suppressed):
-                    continue
-                findings.append(finding)
+        with memo.scope():  # the calculations share across kinds for the run too
+            for check_id, fn in checks:
+                ran.append(check_id)
+                for finding in fn(ctx):
+                    if _suppressed(finding, ctx.preferences.suppressed):
+                        continue
+                    findings.append(finding)
     finally:
         _RUN_SCOPE.reset(token)
     return CheckReport(findings=findings, ran=tuple(ran),

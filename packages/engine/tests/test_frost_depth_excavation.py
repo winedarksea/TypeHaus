@@ -27,11 +27,12 @@ CHECK_ID = "structural.frost_depth"
 
 
 @pytest.fixture(scope="module")
-def frost_by_tag(catlin_plan):
+def frost_by_tag(catlin_model, catlin_resolve_findings):
     """Every ``structural.frost_depth`` finding, indexed by the tag it names."""
-    from typehaus.checks.run import run
+    from typehaus.checks.run import run_from_model
 
-    report = run(catlin_plan, CATLIN, tier=Tier.STRUCTURAL)
+    report = run_from_model(catlin_model, list(catlin_resolve_findings), CATLIN,
+                            only=CHECK_ID)
     out: dict[str, object] = {}
     for finding in report.findings:
         if finding.check_id != CHECK_ID:
@@ -262,6 +263,7 @@ def test_the_retaining_wall_footings_pass_on_the_aggregate_section(frost_by_tag)
         assert 'excavated to 54"' in finding.message, (tag, finding.message)
 
 
+@pytest.mark.slow
 def test_a_pier_augered_to_frost_depth_passes_on_cover_and_not_on_the_section(court_pads):
     """The case that stopped needing the argument.
 
@@ -278,6 +280,7 @@ def test_a_pier_augered_to_frost_depth_passes_on_cover_and_not_on_the_section(co
     assert "at least" in finding.message, finding.message
 
 
+@pytest.mark.slow
 def test_a_freestanding_column_pad_is_not_called_a_retaining_structure(court_pads):
     """R404.4 is about a structure holding up the hole it sits in. A pad under a
     freestanding column sits in the open court at 100% overlap and holds nothing back — the

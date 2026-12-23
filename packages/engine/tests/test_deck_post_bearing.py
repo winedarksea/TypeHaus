@@ -35,12 +35,13 @@ _EXPECTED = {
 
 
 @pytest.fixture(scope="module")
-def findings(catlin_plan):
+def findings(catlin_model, catlin_resolve_findings):
     from _helpers import check_context
 
     from typehaus.checks.structural.deck import deck_footing_size
 
-    return deck_footing_size(check_context(plan=catlin_plan))
+    return deck_footing_size(check_context(
+        model=catlin_model, resolve_findings=catlin_resolve_findings))
 
 
 @pytest.mark.parametrize("post", sorted(_EXPECTED))
@@ -164,6 +165,7 @@ def test_a_post_that_declares_no_bearing_is_unknown_not_na(catlin_plan) -> None:
     assert "declares no supported_by" in finding.message
 
 
+@pytest.mark.slow
 def test_a_site_with_no_snow_is_an_unknown_and_not_a_crash(catlin_plan) -> None:
     """The roof share has no currency without a snow load, and that must be said out loud.
 

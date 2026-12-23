@@ -168,6 +168,11 @@ def line_candidates(start: Pt, end: Pt, *, offset_pt: float, scale: float | None
     return tuple(out)
 
 
+def _overlap(a: Bounds, b: Bounds) -> bool:
+    """Closed bounding boxes touch: necessary for any two shapes to intersect."""
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
+
+
 def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[AnnotationRequest],
                         viewport: Viewport,
                         obstacles: tuple[SegmentObstacle | BoxObstacle, ...] = (),
@@ -187,7 +192,11 @@ def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[Annotatio
         for item in obstacles)
     obstacle_index = STRtree([shape for shape, _ in obstacle_shapes])
     placed: list[Placement] = []
-    inked: list[tuple[Polygon, LineString | None]] = []
+    # Each placed label's shapes, built once; bounds decide most pairs before GEOS does.
+    labels: list[tuple[str, Polygon, Bounds]] = []
+    leaders: list[tuple[LineString, Bounds]] = []  # side-column/leadered labels only
+    inked: list[tuple[Polygon, Bounds, LineString | None, Bounds | None]] = []
+    vx0, vy0, vx1, vy1 = viewport.bounds
     diagnostics: list[LayoutDiagnostic] = []
     targets = [item.target for item in requests if item.target is not None]
     target_x0 = min((item[0] for item in targets), default=viewport.bounds[0])
@@ -218,7 +227,9 @@ def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[Annotatio
             diagnostics.append(LayoutDiagnostic(request.key, "no candidates",
                                                 text=request.text))
             candidates.append(Candidate(request.target or viewport_shape.centroid.coords[0]))
-        ranked = []
+        best = None
+        near = (Point(request.target).buffer(1e-3)  # a leader's own marker does not count
+                if request.clear_leaders and request.target is not None else None)
         for index, candidate in enumerate(candidates):
             candidate = _at_scale(candidate, scale)
             # Leader writers align lettering away from its target. Reserve exactly that
@@ -229,42 +240,61 @@ def resolve_annotations(requests: tuple[AnnotationRequest, ...] | list[Annotatio
                                       leader=True)
             polygon = annotation_polygon(candidate, request.text, request.height_pt, scale,
                                          request.extent_pt)
-            label_conflicts = tuple(item.request.key for item in placed
-                                    if polygon.intersects(Polygon(item.polygon)))
+            bounds = polygon.bounds
+            bx0, by0, bx1, by1 = bounds
+            # Only a label not wholly inside the viewport can have area outside it.
+            outside = (not (bx0 >= vx0 and by0 >= vy0 and bx1 <= vx1 and by1 <= vy1)
+                       and bool(polygon.difference(viewport_shape).area))
+            label_conflicts = tuple(
+                key for key, other, box in labels
+                if _overlap(bounds, box) and polygon.intersects(other))
+            # ``struck`` only adds to these two, so a candidate already behind them loses.
+            if best is not None and (outside, len(label_conflicts)) > best[0][:2]:
+                continue
             leader = (LineString((request.target, candidate.at))
                       if candidate.leader and request.target != candidate.at else None)
-            leader_crossings = sum(
-                1 for item in placed
-                if leader is not None and item.candidate.leader
-                and item.request.target is not None
-                and leader.crosses(LineString((item.request.target, item.candidate.at)))
-            )
-            intersecting = (obstacle_index.query(polygon, predicate="intersects")
-                            if request.avoid_obstacles else ())
-            hard = sum(obstacle_shapes[index][1].hard for index in intersecting)
-            soft = len(intersecting) - hard
-            outside = polygon.difference(viewport_shape).area
-            distance = math.dist(candidate.at, request.target) if request.target else 0.0
+            reach = leader.bounds if leader is not None else None
             struck = sum(  # a leader through words, this one's or a placed one's
-                (leader is not None and leader.intersects(words))
-                or (theirs is not None and theirs.intersects(polygon))
-                for words, theirs in inked) if request.clear_leaders else 0
-            if request.clear_leaders and leader is not None:
-                near = Point(request.target).buffer(1e-3)  # its own marker does not count
+                (reach is not None and _overlap(reach, words_box) and leader.intersects(words))
+                or (theirs is not None and _overlap(theirs_box, bounds)
+                    and theirs.intersects(polygon))
+                for words, words_box, theirs, theirs_box in inked
+            ) if request.clear_leaders else 0
+            if near is not None and leader is not None:
                 struck += sum(isinstance(obstacle_shapes[i][1], BoxObstacle)
                               and not obstacle_shapes[i][0].intersects(near) for i in
                               obstacle_index.query(leader, predicate="intersects"))
-            score = (bool(outside), len(label_conflicts) + struck, hard, leader_crossings,
+            if best is not None and (outside, len(label_conflicts) + struck) > best[0][:2]:
+                continue
+            leader_crossings = sum(
+                1 for other, box in leaders
+                if _overlap(reach, box) and leader.crosses(other)
+            ) if leader is not None else 0
+            intersecting = (obstacle_index.query(polygon, predicate="intersects")
+                            if request.avoid_obstacles else ())
+            hard = sum(obstacle_shapes[i][1].hard for i in intersecting)
+            soft = len(intersecting) - hard
+            distance = math.dist(candidate.at, request.target) if request.target else 0.0
+            score = (outside, len(label_conflicts) + struck, hard, leader_crossings,
                      soft, distance, index)
-            ranked.append((score, candidate, polygon, label_conflicts))
-        score, candidate, polygon, conflicts = min(ranked, key=lambda item: item[0])
+            if best is None or score < best[0]:
+                best = (score, candidate, polygon, label_conflicts)
+        score, candidate, polygon, conflicts = best
         placement = Placement(request, candidate,
                               tuple((float(x), float(y)) for x, y in polygon.exterior.coords[:-1]),
                               tuple(float(value) for value in polygon.bounds))
         placed.append(placement)
+        outline = Polygon(placement.polygon)
+        labels.append((request.key, outline, outline.bounds))
         at, to = candidate.at, request.target
-        inked.append((polygon.buffer(LABEL_CLEARANCE_PT * per_pt), LineString((to, at))
-                      if candidate.leader and to is not None and to != at else None))
+        if candidate.leader and to is not None:
+            line = LineString((to, at))
+            leaders.append((line, line.bounds))
+        words = polygon.buffer(LABEL_CLEARANCE_PT * per_pt)
+        theirs = (LineString((to, at))
+                  if candidate.leader and to is not None and to != at else None)
+        inked.append((words, words.bounds, theirs,
+                      theirs.bounds if theirs is not None else None))
         reasons = []
         if score[0]:
             reasons.append("outside viewport")

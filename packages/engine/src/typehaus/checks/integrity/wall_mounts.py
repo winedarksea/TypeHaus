@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from shapely.geometry import LineString, Polygon
 
 from typehaus.checks._authoring import failed, not_applicable, passed
-from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding
 from typehaus.quantities import inch
 from typehaus.resolve.device_boxes import boxes_by_device
@@ -58,19 +58,41 @@ def wall_mounts(model: ResolvedModel) -> list[ResolvedCanvasObject]:
 _HostRow = tuple[str, object, object | None, float]
 
 
-def _hosts_at(model: ResolvedModel, z: float) -> list[_HostRow]:
-    """(tag, solid, wall, standoff) for every wall, column and soffit at ``z``."""
+def _hosts_at(model: ResolvedModel, z: float,
+              ctx: CheckContext | None = None) -> list[_HostRow]:
+    """(tag, solid, wall, standoff) for every wall, column and soffit at ``z``; with a
+    ``ctx`` (whose model ``model`` is), built once per height per run."""
+    if ctx is None:
+        return _build_hosts(model, z, None)
+    bodies: dict = shared(ctx, "wall_mounts.bodies", dict)
+    return shared(ctx, f"wall_mounts.hosts:{z!r}", lambda: _build_hosts(model, z, bodies))
+
+
+def _wall_body(wall, present: tuple[int, ...]) -> Polygon | None:
+    """The plan union of one wall's layers named by index, None when none has area."""
+    rings = [Polygon(wall.layers[i].polygon) for i in present]
+    rings = [p for p in rings if p.is_valid and p.area > 1e-9]
+    return union_all(rings) if rings else None
+
+
+def _build_hosts(model: ResolvedModel, z: float, bodies: dict | None) -> list[_HostRow]:
     out: list[_HostRow] = []
-    for wall in model.walls:
+    for index, wall in enumerate(model.walls):
         if wall.z1_m <= z + _EPS or wall.z0_m >= z + _EPS:
             continue
-        present = [Polygon(layer.polygon) for layer in wall.layers
-                   if len(layer.polygon) >= 3
-                   and (layer.z0_m is None or layer.z0_m <= z + _EPS)
-                   and (layer.z1_m is None or layer.z1_m >= z - _EPS)]
-        present = [p for p in present if p.is_valid and p.area > 1e-9]
-        if present:
-            out.append((wall.tag, union_all(present), wall, 0.0))
+        present = tuple(i for i, layer in enumerate(wall.layers)
+                        if len(layer.polygon) >= 3
+                        and (layer.z0_m is None or layer.z0_m <= z + _EPS)
+                        and (layer.z1_m is None or layer.z1_m >= z - _EPS))
+        if bodies is None:
+            body = _wall_body(wall, present)
+        else:  # most heights cut the same layers, so they share one union
+            key = (index, present)
+            if key not in bodies:
+                bodies[key] = _wall_body(wall, present)
+            body = bodies[key]
+        if body is not None:
+            out.append((wall.tag, body, wall, 0.0))
     for solid in model.solids:
         if (solid.category == "column" and len(solid.outline) >= 3
                 and solid.z0_m <= z + _EPS and solid.z1_m >= z - _EPS):
@@ -110,7 +132,8 @@ def _own_stub_hosts(model: ResolvedModel, obj: ResolvedCanvasObject,
     return [(duct.tag, ring, None, 0.0)]
 
 
-def best_host(model: ResolvedModel, obj: ResolvedCanvasObject) -> Host | None:
+def best_host(model: ResolvedModel, obj: ResolvedCanvasObject,
+              ctx: CheckContext | None = None) -> Host | None:
     """The host the body bears on: most overlap, then least gap."""
     z = obj.body_z0_m if obj.body_z0_m is not None else obj.z_m
     body = Polygon(obj.footprint)
@@ -135,7 +158,7 @@ def best_host(model: ResolvedModel, obj: ResolvedCanvasObject) -> Host | None:
         else:
             solid = Polygon(host.footprint)
         return Host(host.tag, solid.intersection(body).area, solid.distance(body), None)
-    best = _best_of(_hosts_at(model, z), body, None)
+    best = _best_of(_hosts_at(model, z, ctx), body, None)
     if best is None or (best.overlap_m2 <= 1e-9 and best.gap_m > _TOL_M):
         best = _best_of(_fallback_hosts(model, obj, z), body, best)  # only when none bears
     return best
@@ -157,10 +180,10 @@ def _rail_allowance(ctx: CheckContext, obj: ResolvedCanvasObject) -> float:
     return spec.rail_extension.meters if spec is not None and spec.exit == "top" else 0.0
 
 
-def _borne_at(model: ResolvedModel, obj: ResolvedCanvasObject, z: float) -> bool:
+def _borne_at(ctx: CheckContext, obj: ResolvedCanvasObject, z: float) -> bool:
     """Something still stands behind the body at ``z``: a wall stacked on its host."""
     body = Polygon(obj.footprint)
-    return any(solid.distance(body) <= _TOL_M for _, solid, _, _ in _hosts_at(model, z))
+    return any(solid.distance(body) <= _TOL_M for _, solid, _, _ in _hosts_at(ctx.model, z, ctx))
 
 
 @check(Tier.INTEGRITY, _ON_FACE)
@@ -170,7 +193,7 @@ def wall_mount_on_face(ctx: CheckContext) -> list[Finding]:
         return [not_applicable(_ON_FACE, "no placeable is wall-mounted")]
     out: list[Finding] = []
     for obj in mounts:
-        host = best_host(ctx.model, obj)
+        host = best_host(ctx.model, obj, ctx)
         if host is None:
             out.append(failed(_ON_FACE, f"{obj.tag} is wall-mounted but no wall or column "
                                         "stands at its mounting height", tags=(obj.tag,)))
@@ -233,10 +256,10 @@ def wall_mount_below_ceiling(ctx: CheckContext) -> list[Finding]:
                         f"above the underside of {over.tag}", tags=(obj.tag, over.tag),
                 fix="lower its Mount.elevation — it is the BASE of the body"))
             continue
-        host = best_host(ctx.model, obj)
+        host = best_host(ctx.model, obj, ctx)
         if host is not None and host.wall is not None:
             wall_top = wall_top_at(host.wall, *obj.position) + _rail_allowance(ctx, obj)
-            if top > wall_top + _TOL_M and not _borne_at(ctx.model, obj, top - _TOL_M):
+            if top > wall_top + _TOL_M and not _borne_at(ctx, obj, top - _TOL_M):
                 out.append(failed(
                     _BELOW, f"{obj.tag}'s top stands {(top - wall_top) / inch(1).meters:.2f}\""
                             f" above the top of its host wall {host.tag}",

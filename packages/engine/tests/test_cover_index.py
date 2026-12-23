@@ -44,6 +44,7 @@ def test_the_continuation_pages_are_themselves_entries():
         assert _printed(pages) == [*cover, *(number for number, _ in _rest(count))]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("sets", ["permit", "full"])
 @pytest.mark.parametrize("paper", [LEDGER, ARCH_D])
 def test_every_emitted_sheet_is_printed_on_the_index(catlin_sheet_index, sets, paper):

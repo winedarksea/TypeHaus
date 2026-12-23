@@ -10,7 +10,7 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.erv_interlock import blower_dependent_ducts
-from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding, Result
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.bath_scope import LAVATORY_ONLY_NOTE, lavatory_only_rooms
@@ -293,7 +293,8 @@ def heating_capacity(ctx: CheckContext) -> list[Finding]:
     from typehaus.takeoff.hvac import heating_zones
 
     cid = "mep.heating_capacity"
-    zones, unclaimed = heating_zones(ctx.model, ctx.preferences)
+    zones, unclaimed = shared(ctx, "mep.heating_zones",
+                              lambda: heating_zones(ctx.model, ctx.preferences))
     out: list[Finding] = []
     if not zones:
         out.append(_unknown(cid, "no Equipment carries a heating_ratings table or a "
@@ -404,7 +405,8 @@ def cooling_capacity(ctx: CheckContext) -> list[Finding]:
     cid = "mep.cooling_capacity"
     if ctx.model.plan.project.site.design_temp_cooling is None:
         return [_unknown(cid, "Site.design_temp_cooling is not authored")]
-    zones, _ = heating_zones(ctx.model, ctx.preferences)
+    zones, _ = shared(ctx, "mep.heating_zones",
+                      lambda: heating_zones(ctx.model, ctx.preferences))
     out: list[Finding] = []
     for zone in zones:
         if not zone.rooms:

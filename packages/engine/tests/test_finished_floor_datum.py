@@ -109,6 +109,7 @@ def test_a_coating_is_a_sourced_zero(catlin_model):
     assert _build_up_in(catlin_model, "RM-B-WORKSHOP") == pytest.approx(0.0, abs=1e-9)
 
 
+@pytest.mark.slow
 def test_an_unstated_covering_is_unknown_and_resolves_to_the_structure(catlin_plan):
     """Strip oak's depth and the attic study must report UNKNOWN, not a quiet 0.
 
@@ -138,6 +139,7 @@ def test_an_unstated_covering_is_unknown_and_resolves_to_the_structure(catlin_pl
         _SUBFLOOR_IN, abs=1e-4)
 
 
+@pytest.mark.slow
 def test_a_house_with_no_floor_covering_is_not_applicable(catlin_plan):
     """N/A is earned from positive absence, never from "no data" (plans/01-decisions.md)."""
     bare = {}

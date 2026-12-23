@@ -49,6 +49,7 @@ def test_every_bodied_equipment_is_one_ir_element(model) -> None:
     assert set(ir) == bodied and len(ir) == len(set(ir))
 
 
+@pytest.mark.slow
 def test_the_glb_draws_each_equipment_once(model) -> None:
     """The IR carries the body for the drawings; the glTF draws canvas_objects. Not both."""
     from typehaus.emit.gltf.emitter import emit_gltf_dict

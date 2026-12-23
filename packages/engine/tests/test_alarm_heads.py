@@ -7,6 +7,7 @@ from collections import Counter
 import pytest
 
 
+@pytest.mark.slow
 def test_every_alarm_head_reaches_the_glb_as_its_resolved_body(catlin_model_ro):
     from typehaus.emit.gltf.emitter import emit_gltf_dict
 

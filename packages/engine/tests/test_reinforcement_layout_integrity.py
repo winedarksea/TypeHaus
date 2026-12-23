@@ -42,6 +42,7 @@ def test_catlin_is_clean(catlin_model_ro) -> None:
                                                           if f.result is not Result.PASS]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(("bars", "needle"), [
     ((BarSpec(role="vertical", bar=5, count=4, spacing=inch(10)),), "exactly one of"),
     ((BarSpec(role="vertical", bar=5),), "exactly one of"),
@@ -55,12 +56,14 @@ def test_a_schedule_the_layout_cannot_honour_is_an_error(catlin_plan, bars, need
     assert errors and any(needle in f.message for f in errors), [f.message for f in found]
 
 
+@pytest.mark.slow
 def test_a_rib_role_without_ribs_is_an_error(catlin_plan) -> None:
     spec = ReinforcementSpec(bars=(BarSpec(role="rib", bar=5, count=2),))
     found = _findings(_with_spec(catlin_plan, "SL-B-FLOOR", spec), "SL-B-FLOOR")
     assert any("needs ReinforcementSpec.ribs" in f.message for f in found)
 
 
+@pytest.mark.slow
 def test_a_role_that_places_nothing_warns(catlin_plan) -> None:
     """A corner column stands on its wall top — but a pier with no ``supported_by`` has no
     base."""
@@ -76,6 +79,7 @@ def test_a_role_that_places_nothing_warns(catlin_plan) -> None:
     assert warn and "dowels" in warn[0].message
 
 
+@pytest.mark.slow
 def test_a_section_too_thin_for_its_cover_warns(catlin_plan) -> None:
     spec = ReinforcementSpec(bars=(BarSpec(role="vertical", bar=6, spacing=inch(10)),
                                    BarSpec(role="horizontal", bar=6, spacing=inch(10))),

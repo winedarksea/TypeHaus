@@ -6,7 +6,11 @@ byte-for-byte in 61 test files, each spelling out its own ``parents[3]`` walk.
 
 from __future__ import annotations
 
+import contextlib
+import functools
+import hashlib
 import shutil
+import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -52,12 +56,38 @@ def frames_structure(wall) -> bool:
 _SCAN_CACHE_RELPATH = Path("out") / ".scan-cache.json"
 
 
+@contextlib.contextmanager
+def one_worker_at_a_time(name: str):
+    """Serialise a step across xdist workers of this checkout. No lock on Windows."""
+    try:
+        import fcntl
+    except ImportError:
+        yield
+        return
+    checkout = hashlib.sha256(str(REPO_ROOT).encode()).hexdigest()[:12]
+    with (Path(tempfile.gettempdir()) / f"typehaus-{checkout}-{name}.lock").open("w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        yield
+
+
+@functools.cache
+def _warm_scan_cache(house: Path) -> None:
+    """Load ``house`` so its scan cache matches this engine: ~80 CPU-s once after an engine
+    edit, 1 s otherwise, against 80 in every sandbox copied from a stale one."""
+    from typehaus.source import load_plan
+
+    with one_worker_at_a_time(f"{house.name}-source-scan"):
+        load_plan(house)
+
+
 def copy_house(src: Path, dst: Path) -> Path:
     """Copy an authored house into a sandbox, leaving build output behind.
 
     Carries the loader's scan cache across — see :data:`_SCAN_CACHE_RELPATH` for why that is
     safe — because a cold libcst scan is the dominant cost of every sandboxed test.
     """
+    if src.parent == HOUSES:
+        _warm_scan_cache(src)
     shutil.copytree(src, dst, ignore=HOUSE_IGNORE)
     cache = src / _SCAN_CACHE_RELPATH
     if cache.is_file():

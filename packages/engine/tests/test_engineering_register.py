@@ -331,6 +331,7 @@ def test_an_item_may_not_be_both_pinned_and_externally_accepted(tmp_path) -> Non
 
 # --- the gates --------------------------------------------------------------------------
 
+@pytest.mark.slow
 def test_draft_passes_on_the_local_calc_and_sealed_does_not(catlin_plan, tmp_path) -> None:
     """The requirement the whole two-gate split exists for: draft approval is what permits a
     permit-ready printoff, and it must not wait on a professional signature."""
@@ -359,11 +360,10 @@ def test_a_context_with_no_suite_reads_as_no_calc_rather_than_raising() -> None:
     assert records_of(SimpleNamespace(engineering={}))["k/X"].status is Status.NO_CALC
 
 
-def test_the_results_map_is_lazy(catlin_plan) -> None:
+def test_the_results_map_is_lazy(catlin_plan, catlin_model_ro) -> None:
     """``haus check --tier code`` must not pay to design a retaining wall."""
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     results = EngineeringResults(EngineeringContext(plan=catlin_plan, model=model,
                                                     soil_class="GM"))
     assert results._records == {}  # constructing it computed nothing

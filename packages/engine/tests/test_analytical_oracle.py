@@ -242,3 +242,6 @@ def test_the_ties_carry_no_gravity_but_the_graph_hands_them_a_thrust(solved):
             assert abs(reaction.fz_n) * N_TO_LB < 1e-6
             worst = max(worst, math.hypot(reaction.fx_n, reaction.fy_n) * N_TO_LB)
     assert worst == pytest.approx(6.4, abs=1.0)
+
+
+pytestmark = pytest.mark.slow
