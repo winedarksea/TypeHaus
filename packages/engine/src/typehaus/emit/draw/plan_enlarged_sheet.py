@@ -7,7 +7,6 @@ rough-in and the blocking behind it, all read off the resolved model.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -18,8 +17,7 @@ from shapely.geometry import LineString, Point, Polygon
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floor_sheet import features, labels
-from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, TAG, Canvas
-from typehaus.emit.draw.floor_sheet.outdoor import size_inside
+from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, Canvas
 from typehaus.emit.draw.floor_sheet.room_names import emit_room_names
 from typehaus.emit.draw.floor_sheet.walls import (
     _emit_door,
@@ -30,8 +28,10 @@ from typehaus.emit.draw.floor_sheet.walls import (
     wall_shape,
 )
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
-from typehaus.emit.draw.plan_enlarged_items import Item, group_items
-from typehaus.emit.draw.plan_setout import setout_nodes
+from typehaus.emit.draw.open_items import OpenItem, open_items_table
+from typehaus.emit.draw.plan_enlarged_items import NOMINAL, Item, group_items
+from typehaus.emit.draw.plan_enlarged_strings import bodies, drain_marks, room_size, setouts
+from typehaus.emit.draw.plan_setout import drains, open_setouts
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.sheet_frame import view_scale
@@ -45,9 +45,7 @@ from typehaus.resolve.overlay import union_all
 _SCALES = ((1.0, "1\" = 1'-0\""), (0.75, "3/4\" = 1'-0\""), (0.5, "1/2\" = 1'-0\""))
 _WALL_IN = 16.0          #: a wall beside a room is drawn whole up to this thick
 _RING_IN = 0.115
-_NICK_IN = 12.0
-_LANE_IN = 0.40
-DIMS, SYMBOL, CLEAR = "A-ANNO-DIMS", "A-ANNO-SYMB", "A-ANNO-CLEAR"
+SYMBOL, CLEAR = "A-ANNO-SYMB", "A-ANNO-CLEAR"
 _HEADS = (("NO.", 0.45), ("ITEM", 3.3), ("SIZE", 2.0), ("ABOVE FLOOR", 1.6),
           ("ROUGH-IN", 2.5), ("BLOCKING", 2.3))
 
@@ -122,11 +120,13 @@ def _drawn(house: ResolvedModel, group, scale: float) -> Canvas:
     features.emit_columns(c, model, group.level)
     features.emit_placeables(c, model, group.level, {}, rooms=rooms)
     _items(c, items)
+    drain_marks(c, drains(model, rooms))
     labels.emit_opening_marks(c, model, group.level, set(), poche)
     emit_room_names(c, model, group.level, {}, only=rooms)
-    _setouts(c, model, group.rooms)
+    standing = bodies(model, group.level, rooms)
+    taken = union_all([*standing.values(), *setouts(c, model, group.rooms, standing)])
     for face in faces.values():
-        _room_size(c, face)
+        room_size(c, face, taken, region)
     _numbers(c, items)
     apart = _APART.get()
     if apart is not None and view_scale() is not None:
@@ -182,56 +182,6 @@ def _items(c: Canvas, items: list[Item]) -> None:
                        PROFILE if item.panel else LIGHT, soft=2.0)
 
 
-def _setouts(c: Canvas, model, rooms) -> None:
-    for node in setout_nodes(model, rooms):
-        (ax, ay), (bx, by) = node.p0, node.p1
-        across = abs(bx - ax) >= abs(by - ay)
-        turn = 0.0 if across else 90.0
-        w, h = c.size(node.text, TAG)
-        w, h = (w, h) if across else (h, w)
-        spots = [(((ax + bx) / 2 + slide, ay + off + side * 0.105 * c.per) if across
-                  else (ax + off - side * 0.105 * c.per, (ay + by) / 2 + slide),
-                  0.35 * abs(step) + (0.0 if side > 0 else 0.3) + 0.25 * abs(off), off)
-                 for side in (1.0, -1.0) for step in range(-6, 7)
-                 for slide in (step * 0.09 * c.per,)
-                 for off in (0.0, *(s * v for v in (1.5, 3.0, 4.5, 6.0, 8.0) for s in (1, -1)))]
-        best = None
-        for at, own, off in spots:
-            run = (min(ax, bx), ay + off - 0.2, max(ax, bx), ay + off + 0.2) if across else (
-                ax + off - 0.2, min(ay, by), ax + off + 0.2, max(ay, by))
-            cost = own + c.cost((at[0] - w / 2, at[1] - h / 2, at[0] + w / 2, at[1] + h / 2)) \
-                + 0.5 * c.cost(run)
-            if best is None or cost < best[0]:
-                best = (cost, at, off)
-        assert best is not None
-        moved = best[2]
-        if moved:  # witness lines back to the points it measures
-            for x, y in ((ax, ay), (bx, by)):
-                c.line([(x, y), (x, y + moved) if across else (x + moved, y)], DIMS, REFERENCE)
-            (ax, ay), (bx, by) = ((ax, ay + moved), (bx, by + moved)) if across else (
-                (ax + moved, ay), (bx + moved, by))
-        c.line([(ax, ay), (bx, by)], DIMS, LIGHT, fixed=True, soft=25.0)
-        k = 0.045 * c.per
-        for x, y in ((ax, ay), (bx, by)):
-            c.line([(x - k, y - k), (x + k, y + k)], DIMS, LIGHT * 1.4, fixed=True)
-        c.text(best[1], node.text, TAG, rotation=turn, layer=DIMS)
-
-
-def _room_size(c: Canvas, face: Polygon) -> None:
-    # Whole walls only: where unlike walls meet, the face has a nick in its corner.
-    ring = list(face.exterior.coords)
-    edges = [(a, b) for a, b in zip(ring, ring[1:], strict=False) if math.dist(a, b) > _NICK_IN]
-    xs = [a[0] for a, b in edges if abs(a[0] - b[0]) < 0.1]
-    ys = [a[1] for a, b in edges if abs(a[1] - b[1]) < 0.1]
-    if len(xs) < 2 or len(ys) < 2:
-        return
-    x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
-    if face.area < 0.85 * (x1 - x0) * (y1 - y0):
-        return
-    size_inside(c, True, (x0, x1), (y0, y1))
-    size_inside(c, False, (y0, y1), (x0, x1))
-
-
 def _numbers(c: Canvas, items: list[Item]) -> None:
     """Each item's number in a circle at it, a line back where it had to stand off."""
     size = 2.1 * _RING_IN * c.per
@@ -253,6 +203,9 @@ def _numbers(c: Canvas, items: list[Item]) -> None:
             lead = LineString([(at.x, at.y), found[0]]).difference(ring)
             if not lead.is_empty and not shape.intersects(Point(found[0])):
                 c.line(list(lead.coords), SYMBOL, REFERENCE, fixed=True)
+            if found[1] >= HARD:
+                c.lose(f"item {item.number}", shape.bounds, kind="overlap",
+                       detail="its number stands on something")
             c.mask(ring.bounds)
             c.line(list(ring.exterior.coords), SYMBOL, LIGHT, fixed=True)
             c.text(found[0], str(item.number), NOTE, layer=SYMBOL, hard=False)
@@ -268,8 +221,14 @@ def _blocks(model, items: list[Item], rooms) -> list[ScheduleBlock]:
     rows = tuple(tuple((str(item.number), *item.row)[i] for i in keep) for item in items)
     table = ScheduleTable(f"Fixtures and accessories: {of}",
                           tuple(_HEADS[i][0].capitalize() for i in keep), rows)
-    return [*([table] if items else []),
+    gaps = open_items_table(model, _open_items(model, rooms))
+    return [*([table] if items else []), *([gaps] if gaps is not None else []),
             NoteBlock("Enlarged plan notes", tuple(_notes(model, frozenset(rooms))))]
+
+
+def _open_items(model, rooms) -> list[OpenItem]:
+    return [OpenItem(text, "Designer, before the plumbing rough-in")
+            for text in open_setouts(model, rooms)]
 
 
 def _table(c: Canvas, model, items: list[Item], rooms) -> None:
@@ -310,7 +269,12 @@ def _table(c: Canvas, model, items: list[Item], rooms) -> None:
         y -= (max(len(cell) for cell in lines) - 1) * pitch + 0.10 * p
         rule(y, REFERENCE)
     y -= 0.25 * p
-    for text in _notes(model, rooms):
+    gaps = open_items_table(model, _open_items(model, rooms))
+    if gaps is not None:
+        c.text((x0, y), gaps.title.upper(), NAME, align="left")
+        y -= 0.24 * p
+    for text in (*(f"{row[0]}. {row[1]} {row[2]}." for row in (gaps.rows if gaps else ())),
+                 *(gaps.notes if gaps else ()), *_notes(model, rooms)):
         for line in wrap_text(text, max(wide, 6.0), NOTE[0], NOTE[2]):
             c.text((x0, y), line, NOTE, align="left")
             y -= pitch
@@ -324,8 +288,11 @@ def _notes(model, rooms) -> list[str]:
             if any(ch.isdigit() for ch in zone.source or "") else "")
         for _o, zone in _required_zones(model, rooms))
     out = ["Dimensions run to finished wall faces, and from the center of each drain or basin. "
-           "CLR is clear floor. Heights are above the finished floor; blocking heights "
-           "are to its lower edge."]
+           "CLR is clear floor, to the 1/2\" below. Heights are above the finished floor; "
+           "blocking heights are to its lower edge."]
+    if any(drain.nominal and drain.in_floor for drain in drains(model, rooms)):
+        out.append(f"{NOMINAL} The usual place for this fixture's drain. Confirm it on the "
+                   "fixture bought before cutting the floor.")
     return out + [f"Dashed outline: {text}." for text in zones]
 
 

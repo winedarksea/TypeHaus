@@ -15,6 +15,7 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 from typehaus.takeoff.stone_pieces import inches_text
 
+NOMINAL = "*"            #: a drain at the fixture's usual place, no product chosen
 _THIN_IN = 6.0           #: the floor plan draws nothing thinner
 _BAR_IN = 4.0            #: a body this low is given by its center
 _LEAST_IN = 1.0          #: thinner is a scribe or a cover, not an accessory
@@ -54,7 +55,8 @@ def group_items(model: ResolvedModel, storey: str, faces: Mapping[str, Polygon])
             continue
         floor = floors[obj.room]
         row = (kind.name, _size(model, obj, kind, w, d), _height(obj, kind, floor),
-               _rough_in(obj, kind, floor), _blocking(model, storey, obj, shape, floor, pads))
+               _rough_in(model, obj, kind, floor),
+               _blocking(model, storey, obj, shape, floor, pads))
         item = found.setdefault((rank[obj.kind], row), Item(row))
         item.shapes.append(shape)
         item.drawn |= min(w, d) < _THIN_IN or obj.kind == "Equipment"
@@ -114,7 +116,7 @@ def _height(obj, kind, floor: float) -> str:
     return f"{_in(low)} to {_in(high)}"
 
 
-def _rough_in(obj, kind, floor: float) -> str:
+def _rough_in(model, obj, kind, floor: float) -> str:
     shower = getattr(kind, "shower_assembly", None)
     base = obj.z_m - floor
     if shower is not None:
@@ -127,9 +129,14 @@ def _rough_in(obj, kind, floor: float) -> str:
     for port in getattr(kind, "ports", ()) or ():
         at = base + port.position[2].meters
         if port.service.value == "drain" and drain is None:
-            size = _in(port.connection_size.meters) if port.connection_size else ""
+            pipe = min((run.diameter_m for run in model.pipe_runs if run.system == "drain"
+                        and tuple(run.serves) == (obj.tag,)), default=None)
+            bore = pipe or (port.connection_size.meters if port.connection_size else None)
+            size = _in(bore) if bore else ""
             low = at < 4.0 * M_PER_IN
             drain = f"{size} drain {'in floor' if low else f'at {_in(at)}'}".strip()
+            if low and not port.is_exact() and kind.product_ref is None:
+                drain += NOMINAL
         elif port.service.value in _SERVICES and shower is None:
             supplies.append(_in(at))
     parts += [drain] if drain else []
