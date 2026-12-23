@@ -7,7 +7,7 @@ import {
   type EarthTone, type SelectionKind, type Trade,
 } from "../state/vocabulary";
 import { defaultVisibleTrades, type VisibleTrades } from "../model/tradeVisibility";
-import { levelsOf } from "../model/levels";
+import { levels3dOf } from "../model/levels";
 import type { Model } from "../model/types";
 import type { EngineClient } from "../engine/EngineClient";
 import { RESOLVED_NORDIC_PALETTE, type ResolvedNordicPalette } from "../nordic/palette";
@@ -92,7 +92,7 @@ export function Panel3D({ compact = false }: { compact?: boolean }) {
   const visibleTrades = useStore((s) => s.visibleTrades);
   const hiddenLevels = useStore((s) => s.hiddenLevels);
   // A hidden level hides every storey on its datum.
-  const hiddenStoreys = useMemo(() => new Set(model ? levelsOf(model)
+  const hiddenStoreys = useMemo(() => new Set(model ? levels3dOf(model)
     .filter((l) => hiddenLevels.includes(l.key)).flatMap((l) => l.storeys) : []),
   [model, hiddenLevels]);
   const earthOpacity = useStore((s) => s.earthOpacity);

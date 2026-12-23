@@ -22,7 +22,7 @@ export function runViewUrlTests(): void {
   assert(viewParamsFor(snapshot()) === "", "the default view prints nothing");
 
   const view = snapshot({
-    viewMode: "3d", threeMode: "schematic", hiddenLevels: ["basement", "attic"],
+    viewMode: "3d", threeMode: "schematic", hiddenLevels: ["basement", "@roof"],
     visibleTrades: onlyTrades(["framing", "concrete"]), activeStorey: "basement",
     labelMode: "off", activeLens: "thermal", activeWorkspace: "analyze", detailView: "bom",
   });
@@ -34,8 +34,8 @@ export function runViewUrlTests(): void {
     && back.activeWorkspace === "analyze" && back.detailView === "bom"
     && back.activeStorey === "basement", "round-trips every field");
   assert(back.visible?.join() === "concrete,framing", "visibility round-trips literally");
-  assert(printed.includes("hideLevels=basement,attic"), `hidden levels print: ${printed}`);
-  assert(back.hiddenLevels?.join() === "basement,attic", "hidden levels round-trip");
+  assert(printed.includes("hideLevels=basement,@roof"), `hidden levels print: ${printed}`);
+  assert(back.hiddenLevels?.join() === "basement,@roof", "hidden levels round-trip");
   assert(Object.keys(parseViewParams("?rep=conceptual")).length === 0, "a retired ?rep= is ignored");
 
   const junk = parseViewParams("?mode=4d&rep=x&reader=none&show=nope&lens=&hideLevels=");

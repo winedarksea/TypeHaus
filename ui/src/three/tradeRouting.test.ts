@@ -2,7 +2,8 @@
 // iff any of them is visible. Built with the real wall builder, so a change to how bands are
 // tagged fails here rather than in the browser.
 import * as THREE from "three";
-import type { Solid, Wall } from "../model/types";
+import { levels3dOf, levelsOf, ROOF_LEVEL_KEY } from "../model/levels";
+import type { Model, Solid, Wall } from "../model/types";
 import {
   allVisibleTrades, baseTrade, defaultVisibleTrades, DEFAULT_OFF_KEYS, onlyTrades,
   expandRolePreset, primaryTrade, ROLE_PRESETS, solidTrades, solidVisibilityKeys,
@@ -10,7 +11,8 @@ import {
 import { RESOLVED_NORDIC_PALETTE } from "../nordic/palette";
 import { ALL_TRADES, type Trade } from "../state/vocabulary";
 import { applyTradeVisibility, applyVisibility, tagTrades } from "./builders/registry";
-import { snapshot, tagNew, tagStorey } from "./builders/scene";
+import { type PopulateSceneOptions, snapshot, tagNew, tagStorey } from "./builders/scene";
+import { sceneStages } from "./builders/sceneStages";
 import { buildWall } from "./builders/walls";
 import { buildSolid } from "./builders/structure";
 
@@ -260,4 +262,43 @@ export function runLevelVisibilityTests() {
 
   applyVisibility(root, allVisibleTrades(), new Set());
   assert(bands.every((b) => b.visible) && earth.visible, "Showing every level restores the wall");
+  runRoofLevelTests();
+}
+
+// The Roof level, through the real scene stages: the skin over a wall and a solid the engine
+// lists lift with the roof; the wall they stand on answers to its storey.
+function runRoofLevelTests() {
+  const solid = (uid: string) => ({ uid, tag: uid, storey: "S-1", category: "ceiling", voids: [],
+    outline: [[0, 0], [1, 0], [1, 1], [0, 1]], z0_m: 2, z1_m: 2.1, assembly: null, material: null,
+    provenance: null, trades: ["drywall"] }) as unknown as Solid;
+  const skinned = wall();
+  skinned.skin = [{ key: "W-1-closure-0-cladding", parent_uid: "W", category: "cladding",
+    profile: "", material: "board-batten-24", trade: "siding", p0: [0, 0], p1: [4, 0], z0_m: 3,
+    z1_m: 4, z0_end_m: 3, z1_end_m: 4, length_m: 4, shape: "rect", width_m: 0.02, depth_m: 1,
+    plies: 1 }] as unknown as Wall["skin"];
+  const model = { storeys: [{ tag: "S-1", elevation_m: 0 }], walls: [skinned], openings: [], rooms: [],
+    roofs: [{ uid: "R", tag: "RF", storey: "S-1", members: [] }],
+    solids: [solid("HUNG"), solid("FLOOR")], roof_level: ["R", "HUNG"] } as unknown as Model;
+  assert(!levelsOf(model).some((l) => l.key === ROOF_LEVEL_KEY)
+    && levels3dOf(model).map((l) => l.key).join() === "S-1,@roof", "Roof is a 3D level only, listed last");
+
+  const tradeGroups = groups();
+  const root = new THREE.Group();
+  for (const trade of ALL_TRADES) root.add(tradeGroups[trade]);
+  const stages = sceneStages({ tradeGroups, model, center: [0, 0], mode: "schematic",
+    palette: RESOLVED_NORDIC_PALETTE.light, registry: { picks: [], byUid: new Map() },
+  } as unknown as PopulateSceneOptions);
+  for (const stage of stages) {
+    if (stage.name === "walls" || stage.name === "components") for (const item of stage.items) item();
+  }
+  const drawn = (hidden: string) => {
+    applyVisibility(root, allVisibleTrades(), new Set([hidden]));
+    const uids = new Set<string>();
+    root.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.visible) uids.add(o.userData.uid as string ?? "skin");
+    });
+    return [...uids].sort().join();
+  };
+  assert(drawn("@roof") === "FLOOR,W", `Roof off keeps the wall and its storey: ${drawn("@roof")}`);
+  assert(drawn("S-1") === "HUNG,skin", `Storey off keeps what the roof carries: ${drawn("S-1")}`);
 }

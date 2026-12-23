@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { useStore } from "../state/store";
 import { houseIdentity } from "../state/siteCache";
 import { loadSavedViews, persistSavedViews } from "../state/savedViews";
-import { activeLevelKey, levelsOf } from "../model/levels";
+import { activeLevelKey, levels3dOf } from "../model/levels";
 import {
   DEFAULT_EARTH_OPACITY, DEFAULT_EARTH_TONE,
   type EarthTone, type LabelMode, type ViewMode, type ThreeMode, type ViewTransform, type Workspace,
@@ -211,7 +211,7 @@ export function ViewsPanel() {
       {/* Any subset, unlike the plan's level selector, which picks the one level drawn. */}
       <h3>Levels in 3D</h3>
       <div className="trade-grid">
-        {[...levelsOf(model)].sort((a, b) => a.elevation_m - b.elevation_m).map((l) => {
+        {levels3dOf(model).map((l) => {
           const on = !hiddenLevels.includes(l.key);
           return (
             <label key={l.key} className={`trade-chip${on ? " on" : ""}`}>
@@ -221,7 +221,8 @@ export function ViewsPanel() {
           );
         })}
       </div>
-      <div className="muted views-hint">Checked levels are visible in 3D.</div>
+      <div className="muted views-hint">Checked levels are visible in 3D. Roof includes its
+        framing, insulation and ceiling.</div>
 
       <PlanOverlayControls model={model} />
 

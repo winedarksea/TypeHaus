@@ -22,6 +22,7 @@ from typehaus.model.canvas import canvas_object_types, resolved_canvas_objects
 from typehaus.resolve import site_earth
 from typehaus.resolve.geometry_countertops import slab_hosts
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_level import roof_level_uids
 from typehaus.resolve.site_surface import earth_sheet_mesh
 from typehaus.server.model_json_catalog import catalog_json, placed_type_tags
 from typehaus.server.model_json_fabric import framing_json, shell_json, wall_graph_json
@@ -121,6 +122,8 @@ def _document_header(
              "storeys": [s.tag for s in here]}
             for primary, here in model.plan.levels()
         ],
+        # The uids the 3D "Roof" level hides, whatever storey each is filed on.
+        "roof_level": list(roof_level_uids(model)),
         "storeys": [
             {"tag": s.tag, "elevation_m": s.elevation.meters,
              "ceiling_m": s.default_ceiling_height.meters,

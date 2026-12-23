@@ -7,6 +7,7 @@
 // headless callers; `buildSceneProgressively` runs them under a frame budget.
 import type * as THREE from "three";
 import type { Model } from "../../model/types";
+import { level3dKey, ROOF_LEVEL_KEY } from "../../model/levels";
 import type { SkinLine } from "../members";
 import {
   primaryTrade, RECORD_FAMILY_TRADES, roofTrades, solidTrades, solidVisibilityKeys,
@@ -21,6 +22,7 @@ import { objectVisible } from "./registry";
 import { buildEarth } from "./site";
 import { buildOpening } from "./openings";
 import { buildWall } from "./walls";
+import { buildSkinAbovePlate } from "./wallSkin";
 import {
   buildBrace, buildFloor, buildFootingBedding, buildRoof, buildRoomFloor,
   buildPaneling, buildSoffitFraming, buildSolarPanel, buildSolid, buildStair,
@@ -61,6 +63,7 @@ export function sceneStages(options: PopulateSceneOptions): SceneStage[] {
     tagNew(tradeGroups, before, trades);
     tagStorey(tradeGroups, before, storey ?? null);
   };
+  const levelOf = (part: { uid: string; storey: string }) => level3dKey(model, part.uid, part.storey);
   const family = (name: string) => RECORD_FAMILY_TRADES[name] ?? ["concrete"];
   const container = (trades: readonly Trade[]) => tradeGroups[primaryTrade(trades)];
   const each = <T>(records: readonly T[] | null | undefined, run: (record: T) => void) =>
@@ -93,7 +96,7 @@ export function sceneStages(options: PopulateSceneOptions): SceneStage[] {
     // framing, and `primaryTrade` maps its facet back to framing anyway); the keys decide
     // what it is TAGGED with, which is what its own toggle reaches.
     const trades = solidTrades(solid);
-    build(solidVisibilityKeys(solid), solid.storey, () => buildSolid(container(trades), solid, center,
+    build(solidVisibilityKeys(solid), levelOf(solid), () => buildSolid(container(trades), solid, center,
       mode, palette, model.catalog, registry.picks, registry.byUid, materials, earthOpacity,
       solid.group ? groupLeader.get(solid.group) : undefined));
   };
@@ -132,19 +135,23 @@ export function sceneStages(options: PopulateSceneOptions): SceneStage[] {
     { name: "floors", shell: true, items: each(model.floors, (floor) => build(family("floor_deck"),
       floor.storey, () => buildFloor(tradeGroups.framing, floor, center, mode, palette,
         registry.picks, registry.byUid, tradeGroups.framing, materials))) },
-    { name: "walls", shell: true, items: each(model.walls, (wall) => build(wallTrades(wall), wall.storey,
-      () => buildWall(tradeGroups, wall, openingsByHost.get(wall.tag) ?? [], center, mode, palette,
-        registry.picks, registry.byUid, materials))) },
+    { name: "walls", shell: true, items: each(model.walls, (wall) => {
+      build(wallTrades(wall), levelOf(wall), () => buildWall(tradeGroups, wall,
+        openingsByHost.get(wall.tag) ?? [], center, mode, palette, registry.picks, registry.byUid, materials));
+      // The skin over the truss is the wall's in every way but this: it lifts with the roof.
+      build(wallTrades(wall), ROOF_LEVEL_KEY, () => buildSkinAbovePlate(tradeGroups, wall, center,
+        mode, palette, registry.picks, registry.byUid, materials));
+    }) },
     { name: "roofs", shell: true, items: each(model.roofs, (roof) => {
       const trades = roofTrades(roof);
-      build(trades, roof.storey, () => buildRoof(container(trades), roof, center, mode, palette,
+      build(trades, levelOf(roof), () => buildRoof(container(trades), roof, center, mode, palette,
         model.catalog, registry.picks, registry.byUid, tradeGroups.framing, skinLines));
     }) },
     { name: "openings", shell: false, items: each(model.openings, (opening) => {
       const wall = walls.get(opening.host);
       if (!wall) return;
       const doorType = doorTypes.get(opening.type_ref ?? "");
-      build(family("opening"), wall.storey, () => buildOpening(tradeGroups.openings, opening, wall,
+      build(family("opening"), level3dKey(model, opening.uid, wall.storey), () => buildOpening(tradeGroups.openings, opening, wall,
         center, mode, palette, { bookcaseDoor: doorType?.bookcase_door, materials },
         registry.picks, registry.byUid));
     }) },
@@ -192,7 +199,7 @@ export function sceneStages(options: PopulateSceneOptions): SceneStage[] {
     { name: "furniture", shell: false, items: each(model.canvas_objects,
       (item) => buildCanvasObjectItem(options, item, canvasTypes)) },
     { name: "electrical", shell: false, items: [
-      ...each(model.solar_panels, (panel) => build(family("solar_panel"), panel.storey,
+      ...each(model.solar_panels, (panel) => build(family("solar_panel"), levelOf(panel),
         () => buildSolarPanel(tradeGroups.electrical, panel, center, mode, registry.picks, registry.byUid))),
       ...each([...alarmsByStorey], ([storey, alarms]) => build(["electrical"], storey, () => buildAlarms(
         tradeGroups.electrical, alarms, center, mode, palette, registry.picks, registry.byUid))),
