@@ -12,7 +12,7 @@ import math
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 
-from shapely.geometry import MultiPoint, Polygon, box
+from shapely.geometry import LineString, MultiPoint, Polygon, box
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.detail_components.sauna_seating import _part_vertices
@@ -26,7 +26,7 @@ from typehaus.model.placeable_symbols import place_local, symbol_geometry
 from typehaus.resolve import overlay
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.truss_sticks import truss_sticks
-from typehaus.resolve.geometry_ir import ElementGeometry, GPrism, GSolid
+from typehaus.resolve.geometry_ir import ElementGeometry, GBox, GPrism, GSolid, GSweep
 from typehaus.resolve.geometry_members import member_uid
 from typehaus.resolve.geometry_slice import CutPlane
 from typehaus.resolve.model import ResolvedModel
@@ -245,10 +245,14 @@ class _Looker:
                 return None
             return box(min(us), solid.z0_m, max(us), solid.z1_m)
         faces = []
+        convex: list[UZ] | None = [] if _is_block(solid) else None
         for face in solid_faces(solid):
             points = [(view.u_of(x, y), z, view.depth_of(x, y)) for x, y, z in face]
             if crosses:
                 points = _past(points, 2, self.near)
+            if convex is not None:
+                convex += [p[:2] for p in points]
+                continue
             if len(points) < 3:
                 continue
             us, zs = [p[0] for p in points], [p[1] for p in points]
@@ -258,7 +262,16 @@ class _Looker:
             polygon = polygon if polygon.is_valid else polygon.buffer(0)
             if not polygon.is_empty:
                 faces.append(polygon)
+        if convex:
+            shape = LineString(convex).convex_hull   # one line builds faster than its points
+            return shape if isinstance(shape, Polygon) and shape.area > _THIN_M ** 2 else None
         return overlay.union_all(faces) if faces else None
+
+
+def _is_block(solid: GSolid) -> bool:
+    """A four-sided stick: its shadow is the hull of its corners, with nothing to join."""
+    return (isinstance(solid, GBox) and len(solid.corners_bottom) == 4
+            or isinstance(solid, GSweep) and len(solid.profile) == 4)
 
 
 def _absorb(out: dict, key: tuple, family: str, depth: float, shapes: list) -> None:
