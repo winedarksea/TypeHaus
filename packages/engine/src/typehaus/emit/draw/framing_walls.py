@@ -17,7 +17,8 @@ from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.resolve.overlay import difference, intersection, union_all
 
 BEARING_LAYER, CONTEXT_LAYER = "S-WALL", "S-WALL-CNTX"
-WALL_FILL = "#dcdcdc"
+WALL_FILL = "#ececec"   #: a screen: the framing over it is the work
+_BESIDE_M = 0.25        #: a wall this near a deck or roof stands under it
 
 
 def emit_walls(b: SceneBuilder, model: ResolvedModel, walls: Iterable[ResolvedWall],
@@ -49,6 +50,16 @@ def emit_walls(b: SceneBuilder, model: ResolvedModel, walls: Iterable[ResolvedWa
     if solid:
         _outline(b, union_all(solid), BEARING_LAYER, PROFILE)
     return solid
+
+
+def walls_under(walls: Iterable[ResolvedWall], areas: Iterable[Polygon],
+                keep: Collection[str]) -> list[ResolvedWall]:
+    """The walls under ``areas`` and those named in ``keep``: not the outline of a garage
+    beside the floor being framed, which reads as part of it."""
+    under = [area.buffer(_BESIDE_M) for area in areas]
+    return [w for w in walls if w.tag in keep or any(
+        (line := LineString(w.axis)).intersection(area).length > 0.5 * line.length
+        for area in under)]
 
 
 def _outline(b: SceneBuilder, shape, layer: str, weight: float) -> None:

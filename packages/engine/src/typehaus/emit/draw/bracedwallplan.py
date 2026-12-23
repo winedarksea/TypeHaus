@@ -21,6 +21,7 @@ from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.braced_wall_linework import LevelDrawing
 from typehaus.emit.draw.braced_wall_marks import (
     drawn_lines,
+    grid_lines,
     hold_downs,
     sheet_lines,
 )
@@ -52,7 +53,8 @@ def build_braced_wall_plan(model: ResolvedModel, storey: str,
     lines = sheet_lines(model, storey)
     holds = hold_downs(model, storey, lines)
     b = SceneBuilder(name=f"braced-wall-{storey}", units="in")
-    drawing = LevelDrawing(b, model, lines, dimension_scale)
+    grid = grid_lines(model, storey, lines)
+    drawing = LevelDrawing(b, model, lines, dimension_scale, grid, holds)
     drawing.walls()
     drawing.panels()
     drawing.dimensions()
@@ -60,7 +62,8 @@ def build_braced_wall_plan(model: ResolvedModel, storey: str,
     drawing.rooms()
     drawing.bubbles()
     points = [p for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
-    emit_block_columns(b, bracing_blocks(model, storey, lines, holds), points,
+    emit_block_columns(b, bracing_blocks(model, storey, lines, holds, drawing.words(), bool(grid)),
+                       points,
                        metrics or metrics_for(points), collect=collect)
     return b.build()
 

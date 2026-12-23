@@ -16,18 +16,20 @@ from typehaus.emit.draw.foundation_labels import Bounds, Label, add_label
 from typehaus.emit.draw.foundation_legend import (
     KeyRow,
     _line,
-    clear_corner,
     dot,
+    dots,
     emit_legend,
-    legend_size,
+    key_place,
 )
 from typehaus.emit.draw.framing_hardware import Place, hardware_callouts
 from typehaus.emit.draw.framing_labels import (
+    clear_point,
     field_label,
     hardware_labels,
     mark_label,
     middle,
 )
+from typehaus.emit.draw.framing_layout import emit_layouts, layout_notes, layouts, roof_fields
 from typehaus.emit.draw.framing_schedule import (
     beam_post_schedule,
     hardware_schedule,
@@ -36,12 +38,14 @@ from typehaus.emit.draw.framing_schedule import (
 from typehaus.emit.draw.framing_walls import emit_walls, polygons, ring, wall_rows
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.open_items import open_items_table
+from typehaus.emit.draw.plan_details import emit_plan_details, roof_details
 from typehaus.emit.draw.roof_framing_level import (
     RIDGE,
     TRUSS,
     RoofFrame,
     drawn_members,
     roof_frame,
+    roof_sheet,
     spacing_words,
 )
 from typehaus.emit.draw.roof_framing_notes import (
@@ -64,21 +68,22 @@ from typehaus.emit.draw.schedule_block import (
 from typehaus.emit.draw.structural_common import feet_inches, roof_snow_drift
 from typehaus.emit.draw.structural_dimensions import (
     BEARING,
-    LOCATING,
+    BEARING_WORDS,
     Tier,
     bearing_stations,
     emit_structural_tiers,
     line_stations,
+    locating_tier,
     overall_tier,
-    wall_opening_stations,
+    work_box,
 )
 from typehaus.emit.draw.structural_words import member_words
 from typehaus.emit.draw.typography import model_in_per_pt
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.quantities import M_PER_FT
-from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.roof_intersection import dormers
 
 _DOT_PT = 2.2
 _KEY_LAYER = "A-ANNO-SYMB"
@@ -108,31 +113,68 @@ def build_roof_framing_plan(model: ResolvedModel, roof_tag: str | Sequence[str],
                            lineweight=CUT if ridge else
                            PROFILE if member.category == TRUSS else LIGHT,
                            uid=roof.uid, tag=member.child_key))
+    _dormer_outline(b, frame)
     beams = _beams(b, model, frame, scale)
     places, samples = roof_hardware(model, frame)
     per_pt = model_in_per_pt(scale)
     for point in dict.fromkeys([p for place in places for p in place.points]
                                + [p for _m, p in samples]):
-        b.add(dot(_in(point), _DOT_PT * per_pt, _KEY_LAYER))
+        for node in dots(_in(point), _DOT_PT * per_pt, _KEY_LAYER):
+            b.add(node)
     points = [p for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
     xs, ys = zip(*points, strict=True)
     within = (min(xs), min(ys), max(xs), max(ys))
     labels = _drift_zone(b, model, frame, preferences, scale, within)
-    labels += _member_labels(b, model, frame, scale, within, bearing) + beams(within)
-    labels += _header_labels(b, model, frame, scale, within)
+    taken = [p for place in places for p in place.points] + [p for _m, p in samples] + [
+        middle(m) for _wall, m, _opening in frame.headers]
+    labels += _member_labels(b, model, frame, scale, within, bearing, taken) + beams(within)
+    labels += _dormer_labels(model, frame, scale, within)
+    labels += _header_labels(b, frame, scale, within)
     labels += hardware_labels(hardware_callouts(places), scale, within)
     labels += [mark_label(f"framing:typical-{mark}", f"{mark} TYP", point, 0.03, scale, within, 45)
                for mark, point in samples]
-    emit_structural_tiers(b, _roof_tiers(model, frame), scale, legend_pad_pt=30.0)
+    emit_plan_details(b, roof_details(model, frame), scale, [label.target for label in labels])
+    found = layouts(model, roof_fields(model, frame), frame.walls)
+    inner = emit_layouts(b, found, scale, work_box(b, scale), within)
+    emit_structural_tiers(b, _roof_tiers(model, frame), scale, inner=inner)
     for label in labels:
         add_label(b, label)
     rows = _key_rows(b, frame, bool(places or samples))
-    at = clear_corner(b.build(), legend_size(rows, scale), within, scale) or (
-        within[2] + 40.0 * per_pt, within[3])
-    emit_legend(b, rows, at, scale)
-    emit_block_columns(b, _blocks(model, frame, places, preferences), points,
+    emit_legend(b, rows, key_place(b, rows, within, scale), scale)
+    emit_block_columns(b, _blocks(model, frame, places, preferences,
+                                   layout_notes(model, found)), points,
                        metrics or metrics_for(points), collect=collect)
     return b.build()
+
+
+#: A roof plan gains nothing past this, and its schedules need the paper.
+build_roof_framing_plan.largest = 0.75  # type: ignore[attr-defined]
+build_roof_framing_plan.together = True  # type: ignore[attr-defined]
+
+
+def _dormer_outline(b: SceneBuilder, frame: RoofFrame) -> None:
+    for piece in polygons(union_all([Polygon(la.polygon) for w in frame.on_deck
+                                     for la in w.layers if len(la.polygon) > 2])):
+        b.add(Polyline(points=ring(piece), layer="A-ROOF", closed=True, lineweight=LIGHT,
+                       linetype="DASHED"))
+
+
+def _dormer_labels(model: ResolvedModel, frame: RoofFrame, scale: float,
+                   within: Bounds) -> list[Label]:
+    """Where a dormer standing on this deck is framed."""
+    walls = {wall.tag: wall for wall in frame.on_deck}
+    out = []
+    for dormer in dormers(model.plan):
+        cheeks = [walls[tag] for tag in dormer.cheek_walls if tag in walls]
+        if not cheeks:
+            continue
+        sheet = roof_sheet(model, dormer.roof)
+        wall = min(cheeks, key=lambda w: w.axis[0][0])
+        out.append(mark_label(f"framing:dormer-{dormer.roof}",
+                              f"DORMER,\nSEE {sheet}" if sheet else "DORMER",
+                              ((wall.axis[0][0] + wall.axis[1][0]) / 2.0,
+                               (wall.axis[0][1] + wall.axis[1][1]) / 2.0), 0.0, scale, within, 84))
+    return out
 
 
 def _beams(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scale: float):
@@ -160,8 +202,10 @@ def _beams(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scale: float
 
 
 def _member_labels(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scale: float,
-                   within: Bounds, blocked: Sequence[Polygon]) -> list[Label]:
-    """Rafters and repeated trusses in a bay on their span arrow; the rest by mark."""
+                   within: Bounds, blocked: Sequence[Polygon],
+                   taken: Sequence[tuple[float, float]]) -> list[Label]:
+    """Rafters and repeated trusses in a bay on their span arrow; the rest by mark, and each
+    truss that is one of a pair (the gables) on its own."""
     out: list[Label | None] = []
     for roof in frame.roofs:
         across = 1 if roof.ridge_direction == "x" else 0
@@ -173,6 +217,11 @@ def _member_labels(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scal
                               ).append(m)
         for (mark, category, side), members in fields.items():
             key = f"framing:roof-{roof.tag}-{mark}-{int(side)}"
+            if category == TRUSS and len(members) < 3:
+                out += [mark_label(f"{key}-{i}", mark,
+                                   clear_point(m, taken), 0.0, scale, within, 80)
+                        for i, m in enumerate(members)]
+                continue
             if category in ("rafter", TRUSS) and len(members) > 1:
                 longest = feet_inches(max(m.length_m for m in members))
                 spaced = spacing_words(model, roof).upper()
@@ -195,17 +244,16 @@ def _member_labels(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scal
     return kept
 
 
-def _header_labels(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scale: float,
+def _header_labels(b: SceneBuilder, frame: RoofFrame, scale: float,
                    within: Bounds) -> list[Label]:
     out = []
-    for wall, member, tag in frame.headers:
+    for wall, member, _opening in frame.headers:
         b.add(Polyline(points=(_in(member.p0), _in(member.p1)), layer="S-BEAM", lineweight=CUT,
                        uid=wall.uid, tag=member.child_key))
-        opening = next((o for o in model.openings if o.tag == tag), None)
-        at = (opening_center(wall, opening) if opening is not None else None) or middle(member)
         key = f"{wall.tag}/{member.child_key}"
-        out.append(mark_label(f"framing:{key}", frame.marks[key], at, wall.thickness_m / 2.0,
-                              scale, within, 60, bare=True))
+        out.append(mark_label(f"framing:{key}", frame.marks[key], middle(member),
+                              wall.thickness_m / 2.0,
+                              scale, within, 60))
     return out
 
 
@@ -258,26 +306,19 @@ def drift_shape(model: ResolvedModel, frame: RoofFrame, preferences: object) -> 
 
 
 def _roof_tiers(model: ResolvedModel, frame: RoofFrame) -> list[Tier | None]:
-    """Bearing lines, posts, ridge and openings in bearing walls; the bearing lines c/c; the
-    walls' face overall."""
+    """Bearing lines, posts, ridge and the walls of a dormer on the deck; the bearing lines c/c;
+    the walls' face overall."""
     refs = [*frame.bearing, *(beam.tag for beam, _s in frame.beams)]
     bearing_xs, bearing_ys = bearing_stations(model, sorted(refs))
     ridge_xs, ridge_ys = line_stations((m.p0, m.p1) for roof in frame.roofs
                                        for m in roof.members if m.category == RIDGE)
-    xs, ys = [*bearing_xs, *ridge_xs], [*bearing_ys, *ridge_ys]
-    for post in frame.posts:
-        x, y = post.position.xy_m
-        xs.append(x)
-        ys.append(y)
-    for wall, _member, tag in frame.headers:
-        if wall.tag in frame.bearing:
-            opening_xs, opening_ys = wall_opening_stations(model, wall, (tag,))
-            xs.extend(opening_xs)
-            ys.extend(opening_ys)
-    located = (Tier(LOCATING, tuple(xs), tuple(ys))
-               if len(xs) > len(bearing_xs) or len(ys) > len(bearing_ys) else None)
-    return [located, Tier(BEARING, tuple(bearing_xs), tuple(bearing_ys)),
-            overall_tier("O/A FACE WALL", list(frame.walls))]
+    on_deck = bearing_stations(model, [w.tag for w in frame.on_deck])
+    posts = [post.position.xy_m for post in frame.posts]
+    others = [{"RIDGE": ridge, "POST": [at[axis] for at in posts], "DORMER WALL": on_deck[axis]}
+              for axis, ridge in enumerate((ridge_xs, ridge_ys))]
+    return [locating_tier((bearing_xs, others[0]), (bearing_ys, others[1])),
+            Tier(BEARING, tuple(bearing_xs), tuple(bearing_ys), BEARING_WORDS),
+            overall_tier(model, frame.walls)]
 
 
 def _key_rows(b: SceneBuilder, frame: RoofFrame, hardware: bool) -> list[KeyRow]:
@@ -290,6 +331,8 @@ def _key_rows(b: SceneBuilder, frame: RoofFrame, hardware: bool) -> list[KeyRow]
     rows += wall_rows(bool(frame.bearing), len(frame.walls) > len(frame.bearing), "below")
     rows.append(KeyRow("Beam, ridge, or header in a wall below" if RIDGE in kinds else
                        "Beam, or header in a wall below", _line("S-BEAM", CUT, "CONTINUOUS")))
+    if frame.on_deck:
+        rows.append(KeyRow("Dormer wall on the roof deck", _line("A-ROOF", LIGHT, "DASHED")))
     if any(getattr(n, "layer", "") == _DRIFT_LAYER for n in b.build().nodes):
         rows.append(KeyRow("Snow drift zone", _line(_DRIFT_LAYER, PROFILE, "DASHED")))
     if hardware:
@@ -299,7 +342,7 @@ def _key_rows(b: SceneBuilder, frame: RoofFrame, hardware: bool) -> list[KeyRow]
 
 
 def _blocks(model: ResolvedModel, frame: RoofFrame, places: Sequence[Place],
-            preferences: object) -> list[ScheduleBlock]:
+            preferences: object, layout: Sequence[str]) -> list[ScheduleBlock]:
     tables = [truss_schedule(model, frame), build_roof_framing_schedule(model, frame),
               beam_post_schedule(model, frame.marks, {bm.tag: (bm, s) for bm, s in frame.beams},
                                  {post.tag: post for post in frame.posts}),
@@ -309,7 +352,7 @@ def _blocks(model: ResolvedModel, frame: RoofFrame, places: Sequence[Place],
     blocks: list[ScheduleBlock] = [table for table in tables if table.rows]
     names = " AND ".join(roof_name(model, roof.tag).upper() for roof in frame.roofs)
     blocks.append(NoteBlock(f"{names} FRAMING NOTES", numbered=True,
-                            notes=tuple(roof_framing_notes(model, frame, preferences))))
+                            notes=(*layout, *roof_framing_notes(model, frame, preferences))))
     if (gaps := open_items_table(model, roof_open_items(model, frame))) is not None:
         blocks.append(gaps)
     return blocks

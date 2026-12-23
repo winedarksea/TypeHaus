@@ -20,12 +20,12 @@ from typehaus.emit.draw.scene import Hatch, Polyline, SceneBuilder, Text
 from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.typography import TAG_PT, model_in_per_pt
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.model import ResolvedModel
 
 Pt = tuple[float, float]
 _LAYER = "S-FRAM"
 _ARROW_PT = 7.0
+_WRAP = 14  #: characters in a line of hardware marks
 _TYPICAL_KINDS = ("joist", "rim", "blocking", "sister_joist", "strongback")
 
 
@@ -135,6 +135,14 @@ def middle(member) -> Pt:
     return (member.p0[0] + member.p1[0]) / 2.0, (member.p0[1] + member.p1[1]) / 2.0
 
 
+def clear_point(member, taken: Sequence[Pt]) -> Pt:
+    """The place along ``member`` farthest from ``taken``, the points other callouts name."""
+    spots = [(member.p0[0] + (member.p1[0] - member.p0[0]) * share,
+              member.p0[1] + (member.p1[1] - member.p0[1]) * share)
+             for share in (0.5, 0.4, 0.6, 0.3, 0.7)]
+    return max(spots, key=lambda s: round(min((math.dist(s, p) for p in taken), default=0.0), 2))
+
+
 def opening_label(model: ResolvedModel, opening, mark: str, shape: Polygon, scale: float,
                   within: Bounds) -> Label:
     """``FO1`` over ``STAIR OPENING``, or the mark alone beside a small one."""
@@ -180,18 +188,25 @@ def member_labels(levels: Sequence[FramedLevel], scale: float, within: Bounds) -
     return out
 
 
-def header_labels(model: ResolvedModel, levels: Sequence[FramedLevel], scale: float,
+def header_labels(levels: Sequence[FramedLevel], scale: float,
                   within: Bounds) -> list[Label]:
     out: dict[str, Label] = {}
     for level in levels:
-        for wall, member, opening_tag in level.headers:
+        for wall, member, _opening in level.headers:
             key = f"{wall.tag}/{member.child_key}"
-            opening = next((o for o in model.openings if o.tag == opening_tag), None)
-            at = (opening_center(wall, opening) if opening is not None else None) or middle(member)
-            out.setdefault(key, mark_label(f"framing:{key}", level.marks[key], at,
-                                            wall.thickness_m / 2.0, scale, within, 60,
-                                            bare=True))
+            out.setdefault(key, mark_label(f"framing:{key}", level.marks[key], middle(member),
+                                            wall.thickness_m / 2.0, scale, within, 60))
     return list(out.values())
+
+
+def _wrapped(marks: str) -> str:
+    """``HG5 (8),`` over ``BC1 (2)``: a long run of marks finds no clear space in one line."""
+    lines = [""]
+    for mark in marks.split(", "):
+        if lines[-1] and len(lines[-1]) + len(mark) + 2 > _WRAP:
+            lines.append("")
+        lines[-1] = f"{lines[-1]}, {mark}" if lines[-1] else mark
+    return ",\n".join(lines)
 
 
 def hardware_labels(callouts: Iterable[Callout], scale: float, within: Bounds) -> list[Label]:
@@ -200,6 +215,6 @@ def hardware_labels(callouts: Iterable[Callout], scale: float, within: Bounds) -
         xs, ys = zip(*callout.points, strict=True)
         centre = ((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0)
         at = min(callout.points, key=lambda p: math.dist(p, centre))
-        out.append(mark_label(f"framing:hardware-{index:03d}", callout.text, at, 0.03, scale,
-                               within, 50))
+        out.append(mark_label(f"framing:hardware-{index:03d}", _wrapped(callout.text), at,
+                              0.03, scale, within, 50))
     return out

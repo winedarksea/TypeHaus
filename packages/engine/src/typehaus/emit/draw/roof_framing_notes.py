@@ -6,7 +6,12 @@ from collections.abc import Sequence
 
 from typehaus.emit.draw.diaphragm_notes import diaphragm_framing_notes
 from typehaus.emit.draw.open_items import OpenItem
-from typehaus.emit.draw.roof_framing_level import TRUSS, RoofFrame, roof_framing_spec
+from typehaus.emit.draw.roof_framing_level import (
+    TRUSS,
+    RoofFrame,
+    roof_framing_spec,
+    roof_sheet,
+)
 from typehaus.emit.draw.roof_framing_schedule import (
     bears_on,
     ridge_cover_words,
@@ -24,6 +29,7 @@ from typehaus.emit.draw.view_titles import roof_name, storey_name
 from typehaus.findings import Finding, Result, Severity
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.roof_intersection import dormers
 from typehaus.resolve.roof_snow import SNOW_CT_HEATED, flat_roof_snow_psf, roof_snow_thermal_factor
 from typehaus.wind import wind_basis
 
@@ -40,6 +46,10 @@ def submittal_rule() -> str:
 def roof_framing_notes(model: ResolvedModel, frame: RoofFrame,
                        preferences: object = None) -> list[str]:
     notes = [_roof_note(model, frame, roof) for roof in frame.roofs]
+    notes += [f"{sheet} sets out {roof_name(model, d.roof).lower()} walls on "
+              f"{roof_name(model, d.host_roof).lower()} framing." for d in dormers(model.plan)
+              if d.roof in {roof.tag for roof in frame.roofs} and d.framing == "overframed"
+              and (sheet := roof_sheet(model, d.host_roof))]
     notes += _snow_notes(model, frame, preferences)
     if (wind := wind_note(model)) is not None:
         notes.append(wind)

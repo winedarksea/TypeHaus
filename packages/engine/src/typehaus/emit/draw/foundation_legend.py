@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from shapely.geometry import LineString, Polygon, box
 from shapely.strtree import STRtree
 
 from typehaus.emit.draw.annotate import text_extent
+from typehaus.emit.draw.annotation_layout import Candidate, annotation_polygon
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.scene import (
     ArchDimension,
@@ -20,6 +21,7 @@ from typehaus.emit.draw.scene import (
     Symbol,
     Text,
 )
+from typehaus.emit.draw.structural_dimensions import drawn_box
 from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, model_in_per_pt
 
 CONCRETE_FILL = "#c9c9c9"
@@ -37,6 +39,12 @@ def dot(at: Pt, half: float, layer: str) -> Hatch:
     x, y = at
     return Hatch(boundary=((x - half, y - half), (x + half, y - half), (x + half, y + half),
                            (x - half, y + half)), pattern="SOLID", fill=SOLID_FILL, layer=layer)
+
+
+def dots(at: Pt, half: float, layer: str) -> list[IRNode]:
+    """A ``dot`` lettering keeps off: the layout reads outlines, not fills."""
+    mark = dot(at, half, layer)
+    return [mark, Polyline(points=mark.boundary, closed=True, layer=layer, lineweight=PROFILE)]
 
 
 def triangle(at: Pt, half: float, layer: str) -> Hatch:
@@ -117,6 +125,23 @@ def emit_legend(b: SceneBuilder, rows: list[KeyRow], at: Pt, scale: float) -> No
         y -= _ROW_PT * pt
 
 
+def key_place(b: SceneBuilder, rows: Sequence[KeyRow], within: tuple[float, float, float, float],
+              scale: float) -> Pt:
+    """The key's top left: a free corner of the plan or inside its strings, where it costs no
+    paper, else the highest free place east of it."""
+    size, pt, scene = legend_size(rows, scale), model_in_per_pt(scale), b.build()
+    for bounds in (within, drawn_box(scene.nodes, scale)):
+        if bounds and (at := clear_corner(scene, size, bounds, scale)) is not None:
+            return at
+    x, top = within[2] + 40.0 * pt, within[3]
+    while top - size[1] > within[1]:
+        at = clear_corner(scene, size, (x, top - size[1], x + size[0], top + 1e-6), scale)
+        if at is not None:
+            return at
+        top -= 12.0
+    return x, within[3]
+
+
 def clear_corner(scene: Scene, size: tuple[float, float], bounds: tuple[float, float, float, float],
                  scale: float) -> Pt | None:
     """The top left of a free ``size`` rectangle inside ``bounds``, lowest first."""
@@ -127,9 +152,9 @@ def clear_corner(scene: Scene, size: tuple[float, float], bounds: tuple[float, f
             shapes.append(LineString([*node.points, node.points[0]]
                                      if node.closed else node.points))
         elif isinstance(node, Text):
-            w, h = (v * pt for v in text_extent(node.content, node.height_pt or DIM_STRING_PT))
-            shapes.append(box(node.anchor[0] - w, node.anchor[1] - h,
-                              node.anchor[0] + w, node.anchor[1] + h))
+            shapes.append(annotation_polygon(
+                Candidate(node.anchor, node.align, rotation=node.rotation), node.content,
+                node.height_pt or DIM_STRING_PT, scale).buffer(3.0 * pt))
         elif isinstance(node, ArchDimension):
             axis = 1 if abs(node.p1[1] - node.p0[1]) < 1e-6 else 0
             ends = [tuple(v + (node.offset if i == axis else 0.0) for i, v in enumerate(p))
@@ -138,7 +163,7 @@ def clear_corner(scene: Scene, size: tuple[float, float], bounds: tuple[float, f
     tree = STRtree(shapes)
     width, height = size
     x0, y0, x1, y1 = bounds
-    step = 12.0
+    step = 6.0
     # A room is not a margin: nothing may be keyed inside a slab.
     slabs = [Polygon(n.points) for n in scene.nodes
              if isinstance(n, Polyline) and n.closed and n.layer == "A-SLAB"

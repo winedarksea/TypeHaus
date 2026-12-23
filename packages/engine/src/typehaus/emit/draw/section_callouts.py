@@ -103,11 +103,10 @@ def callout_anchors(model: ResolvedModel, plane: CutPlane, crop=None) -> list:
 
 
 def called_from(model: ResolvedModel) -> dict[str, str]:
-    """``detail view id -> every printed foundation plan and section with a bubble to it, and
+    """``detail view id -> every printed structural plan and section with a bubble to it, and
     the schedule whose rows cite it``."""
     from typehaus.emit.draw.callouts import detail_view_id
-    from typehaus.emit.draw.foundation_labels import cut_wall, foundation_detail_refs
-    from typehaus.emit.draw.foundation_views import view_at
+    from typehaus.emit.draw.plan_details import plan_calls
     from typehaus.emit.draw.section import center_section_view, section_plane
     from typehaus.emit.draw.view_index import view_index
 
@@ -123,12 +122,9 @@ def called_from(model: ResolvedModel) -> dict[str, str]:
         crop = (view.crop[0].xy_m, view.crop[1].xy_m) if view.crop is not None else None
         for derived, _anchor in callout_anchors(model, section_plane(view), crop):
             found.setdefault(detail_view_id(derived), {})[sheet] = None
-    for view_id, _ref, tags in foundation_detail_refs(model):
-        wall = cut_wall(model, tags)
-        if wall is not None:
-            y = (wall.axis[0][1] + wall.axis[1][1]) / 2.0
-            if sheet := index.cite(view_at(model, y)):
-                found.setdefault(view_id, {})[sheet] = None
+    for view_id, sheet in plan_calls(model):
+        if sheet:
+            found.setdefault(view_id, {})[sheet] = None
     for view_id, sheet in _cited_by_schedules(model, index):
         found.setdefault(view_id, {})[sheet] = None
     order = [str(ref) for ref in index.refs.values()]

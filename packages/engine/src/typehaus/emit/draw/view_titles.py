@@ -23,6 +23,8 @@ if TYPE_CHECKING:
 _PLACES = ("basement", "attic", "garage", "crawl", "roof", "deck", "loft", "foundation",
            "floor", "level", "entry", "court", "yard")
 
+_SIDES = {"N": "north", "E": "east", "S": "south", "W": "west"}
+
 #: Actual dressed depth, inches, to the name a framer uses.
 _NOMINAL = {1.5: "2x2", 2.5: "2x3", 3.5: "2x4", 5.5: "2x6", 7.25: "2x8", 9.25: "2x10",
             11.25: "2x12"}
@@ -80,8 +82,30 @@ def roof_name(model: ResolvedModel, tag: str) -> str:
     if names[words] > 1:  # two roofs reading alike keep their codes apart
         words = " ".join(re.split(r"[-_]+", tag)[1:]).lower()
     if not re.search(r"[a-z]", words):  # RF-1 names nothing but its number
-        return f"Roof {words}" if len(model.roofs) > 1 else "Roof"
+        return _roof_by_place(model, tag) if len(model.roofs) > 1 else "Roof"
     return sentence(words if words.endswith("roof") else f"{words} roof")
+
+
+def _roof_by_place(model: ResolvedModel, tag: str) -> str:
+    """A roof whose tag says nothing: the floor it covers, and its side where several do."""
+    from typehaus.resolve import compass
+
+    def name(roof) -> str:
+        floor = f"{storey_name(roof.storey).lower()} roof".replace("roof roof", "roof")
+        beside = [r for r in model.roofs if r.storey == roof.storey
+                  and not re.search(r"[a-z]", tag_words(r.tag))]
+        if len(beside) < 2:
+            return sentence(floor)
+        middles = {r.tag: [sum(p[i] for p in r.footprint) / len(r.footprint) for i in (0, 1)]
+                   for r in beside}
+        off = [middles[roof.tag][i] - sum(m[i] for m in middles.values()) / len(middles)
+               for i in (0, 1)]
+        side = compass.facade_name((off[0], off[1]), model.plan.project.site)
+        return sentence(f"{floor}, {_SIDES[side]}")
+
+    every = [name(roof) for roof in model.roofs]
+    found = every[[roof.tag for roof in model.roofs].index(tag)]
+    return found if every.count(found) == 1 else f"Roof {tag_words(tag)}"
 
 
 #: Room words that are initials, not words.

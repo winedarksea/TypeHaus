@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, MultiPoint, Polygon
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
@@ -18,10 +18,10 @@ from typehaus.emit.draw.foundation_labels import add_label
 from typehaus.emit.draw.foundation_legend import (
     KeyRow,
     _line,
-    clear_corner,
     dot,
+    dots,
     emit_legend,
-    legend_size,
+    key_place,
 )
 from typehaus.emit.draw.framing_hardware import hardware_callouts, level_hardware
 from typehaus.emit.draw.framing_labels import (
@@ -31,6 +31,13 @@ from typehaus.emit.draw.framing_labels import (
     member_labels,
     opening_label,
     span_labels,
+)
+from typehaus.emit.draw.framing_layout import (
+    Layout,
+    emit_layouts,
+    floor_fields,
+    layout_notes,
+    layouts,
 )
 from typehaus.emit.draw.framing_levels import FramedLevel, framed_levels
 from typehaus.emit.draw.framing_openings import (
@@ -43,32 +50,36 @@ from typehaus.emit.draw.framing_schedule import (
     framing_open_items,
     storey_framing_notes,
 )
-from typehaus.emit.draw.framing_walls import emit_walls, wall_rows
+from typehaus.emit.draw.framing_walls import emit_walls, wall_rows, walls_under
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import open_items_table
+from typehaus.emit.draw.plan_details import emit_plan_details, floor_details
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder
 from typehaus.emit.draw.schedule_block import (
     BlockMetrics,
     NoteBlock,
     ScheduleBlock,
+    ScheduleTable,
     emit_block_columns,
     metrics_for,
 )
 from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import (
     BEARING,
-    LOCATING,
+    BEARING_WORDS,
     Tier,
     bearing_stations,
     emit_structural_tiers,
     line_stations,
+    locating_tier,
     overall_tier,
-    wall_opening_stations,
+    work_box,
 )
+from typehaus.emit.draw.truss_lines import truss_line_labels, with_truss_lines
 from typehaus.emit.draw.typography import model_in_per_pt
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
 _DOT_PT = 2.2
 _SAME_LINE_M = 0.003
@@ -89,7 +100,7 @@ def build_framing_plan(model: ResolvedModel, storey: str,
     scale = dimension_scale
     heavy = {wall.tag for level in levels
              for wall in (*level.declared_bearing_walls, *level.role_bearing_walls)}
-    below = [w for w in model.walls if w.storey in _bearing_storeys(levels)]
+    below = walls_below(model, levels)
     bearing = emit_walls(b, model, below, heavy)
     for level in levels:
         for member in level.floor.members:
@@ -111,7 +122,8 @@ def build_framing_plan(model: ResolvedModel, storey: str,
     places = memo(model, ("level_hardware", storey), lambda: level_hardware(model, levels))
     per_pt = model_in_per_pt(scale)
     for point in dict.fromkeys(p for place in places for p in place.points):
-        b.add(dot(_in(point), _DOT_PT * per_pt, _KEY_LAYER))
+        for node in dots(_in(point), _DOT_PT * per_pt, _KEY_LAYER):
+            b.add(node)
 
     points = [p for n in b.build().nodes if isinstance(n, Polyline) for p in n.points]
     within = _bounds(points)
@@ -119,17 +131,21 @@ def build_framing_plan(model: ResolvedModel, storey: str,
                            floor_openings(model, levels))]
     for level in levels:
         labels += span_labels(b, level, scale, within, blocked)
-    labels += header_labels(model, levels, scale, within)
+    labels += header_labels(levels, scale, within)
     labels += member_labels(levels, scale, within)
+    labels += truss_line_labels(model, levels, scale, within,
+                                [p for place in places for p in place.points])
     labels += hardware_labels(hardware_callouts(places), scale, within)
-    emit_structural_tiers(b, _framing_tiers(model, levels), scale, legend_pad_pt=30.0)
+    emit_plan_details(b, floor_details(model, levels, below), scale,
+                      [label.target for label in labels])
+    found = layouts(model, floor_fields(levels), below)
+    inner = emit_layouts(b, found, scale, work_box(b, scale), within)
+    emit_structural_tiers(b, _framing_tiers(model, levels, below), scale, inner=inner)
     for label in labels:
         add_label(b, label)
     rows = _key_rows(b, model, levels, bool(places), bool(heavy), len(below) > len(heavy))
-    size = legend_size(rows, scale)
-    at = clear_corner(b.build(), size, within, scale) or (within[2] + 40.0 * per_pt, within[3])
-    emit_legend(b, rows, at, scale)
-    emit_block_columns(b, _blocks(model, levels, places), points,
+    emit_legend(b, rows, key_place(b, rows, within, scale), scale)
+    emit_block_columns(b, _blocks(model, levels, places, found), points,
                        metrics or metrics_for(points), collect=collect)
     return b.build()
 
@@ -143,37 +159,29 @@ def _bounds(points: Sequence[tuple[float, float]]) -> tuple[float, float, float,
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def _framing_tiers(model: ResolvedModel,
-                   levels: tuple[FramedLevel, ...]) -> list[Tier | None]:
-    """Locating (bearing lines, posts, beams but not ledgers, openings in bearing walls), the
-    declared bearing lines c/c, and the overall of the walls below to their faces."""
+def _framing_tiers(model: ResolvedModel, levels: tuple[FramedLevel, ...],
+                   below: Sequence[ResolvedWall]) -> list[Tier | None]:
+    """Locating (bearing lines, posts, beams but not ledgers), the declared bearing lines c/c,
+    and the overall of the walls below to their faces."""
     bearing = {wall.tag: wall for level in levels for wall in level.declared_bearing_walls}
-    held = {*bearing, *(w.tag for level in levels for w in level.role_bearing_walls)}
     bearing_xs, bearing_ys = bearing_stations(model, bearing)
-    xs, ys = list(bearing_xs), list(bearing_ys)
+    others: tuple[dict[str, list[float]], ...] = ({"BEAM": [], "POST": []},
+                                                  {"BEAM": [], "POST": []})
     beside = {beam.tag for beam, _post, _axis, _off in _beams_beside_posts(model, levels)}
     for level in levels:
         for post in level.posts:
-            x, y = post.position.xy_m
-            xs.append(x)
-            ys.append(y)
+            for kinds, at in zip(others, post.position.xy_m, strict=True):
+                kinds["POST"].append(at)
         for beam, _span in level.beams:
             start, end = model.plan.by_tag(beam.start_node), model.plan.by_tag(beam.end_node)
             if start is not None and end is not None and not (beam.ledger_on
                                                               or beam.tag in beside):
-                beam_xs, beam_ys = line_stations([(start.position.xy_m, end.position.xy_m)])
-                xs.extend(beam_xs)
-                ys.extend(beam_ys)
-        for wall, _member, opening_tag in level.headers:
-            if wall.tag in held:
-                opening_xs, opening_ys = wall_opening_stations(model, wall, (opening_tag,))
-                xs.extend(opening_xs)
-                ys.extend(opening_ys)
-    storeys = _bearing_storeys(levels)
-    below = [wall for wall in model.walls if wall.storey in storeys]
-    return [Tier(LOCATING, tuple(xs), tuple(ys)),
-            Tier(BEARING, tuple(bearing_xs), tuple(bearing_ys)),
-            overall_tier("O/A FACE WALL", below)]
+                lines = line_stations([(start.position.xy_m, end.position.xy_m)])
+                for kinds, found in zip(others, lines, strict=True):
+                    kinds["BEAM"].extend(found)
+    return [locating_tier((bearing_xs, others[0]), (bearing_ys, others[1])),
+            Tier(BEARING, tuple(bearing_xs), tuple(bearing_ys), BEARING_WORDS),
+            overall_tier(model, below)]
 
 
 def _beams_beside_posts(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[tuple]:
@@ -208,6 +216,16 @@ def _bearing_storeys(levels: tuple[FramedLevel, ...]) -> list[str]:
     """The storeys below this one, in a stable order. Usually exactly one."""
     return sorted({level.bearing_storey for level in levels
                    if level.bearing_storey is not None})
+
+
+def walls_below(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[ResolvedWall]:
+    """The walls under these decks, and any other a schedule here names a header of."""
+    decks = [MultiPoint([p for m in level.floor.members for p in (m.p0, m.p1)]).convex_hull
+             for level in levels if level.floor.members]
+    named = {w.tag for level in levels for w in level.declared_bearing_walls}
+    named |= {wall.tag for level in levels for wall, _member, _opening in level.headers}
+    storeys = _bearing_storeys(tuple(levels))
+    return walls_under([w for w in model.walls if w.storey in storeys], decks, named)
 
 
 def _openings(b: SceneBuilder, model: ResolvedModel, level: FramedLevel, scale: float,
@@ -292,21 +310,24 @@ def _key_rows(b: SceneBuilder, model: ResolvedModel, levels: Sequence[FramedLeve
         rows.append(KeyRow("Beam, or header in a wall below",
                            _line("S-BEAM", CUT, "CONTINUOUS")))
     if hardware:
-        rows.append(KeyRow("Hanger, seat or tie, marked HG, BC, AN or TS", lambda at, pt: [
+        rows.append(KeyRow("Hanger, seat or tie: HG, BC, AN, TS", lambda at, pt: [
             dot((at[0] + 15.0 * pt, at[1]), _DOT_PT * pt, _KEY_LAYER)]))
     return rows
 
 
-def _blocks(model: ResolvedModel, levels: tuple[FramedLevel, ...], places) -> list[ScheduleBlock]:
+def _blocks(model: ResolvedModel, levels: tuple[FramedLevel, ...], places,
+            found: Sequence[Layout]) -> list[ScheduleBlock]:
     blocks: list[ScheduleBlock] = list(build_storey_framing_schedules(model, levels, places))
-    below = [wall for wall in model.walls if wall.storey in _bearing_storeys(levels)]
+    blocks = [with_truss_lines(block, model, levels, found) if isinstance(block, ScheduleTable)
+              and block.title.startswith("JOIST") else block for block in blocks]
+    below = walls_below(model, levels)
     round_it = {opening.tag: _opening_member_marks(level, opening.tag) for level in levels
                 for opening in floor_openings(model, (level,))}
     openings = opening_schedule(model, levels, below, round_it)
     if openings.rows:
         blocks.append(openings)
     blocks.append(NoteBlock(title="FRAMING NOTES", numbered=True,
-                            notes=(*_beside_notes(model, levels),
+                            notes=(*layout_notes(model, found), *_beside_notes(model, levels),
                                    *storey_framing_notes(model, levels))))
     if (gaps := open_items_table(model, memo(
             model, ("open_items", levels[0].floor.storey),

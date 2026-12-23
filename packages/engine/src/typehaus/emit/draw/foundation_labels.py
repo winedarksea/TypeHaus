@@ -9,30 +9,20 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from shapely.geometry import LineString, Point, Polygon, box
-from shapely.strtree import STRtree
+from shapely.geometry import Polygon, box
 
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.annotate import text_extent
 from typehaus.emit.draw.annotation_layout import AnnotationRequest, Candidate
-from typehaus.emit.draw.callouts import (
-    bubble_radius_in,
-    callout_nodes,
-    detail_view_id,
-    is_starred,
-)
 from typehaus.emit.draw.foundation_geometry import Pt, Run
-from typehaus.emit.draw.lineweights import REFERENCE
-from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
+from typehaus.emit.draw.scene import SceneBuilder, Text
 from typehaus.emit.draw.typography import TAG_PT, model_in_per_pt
-from typehaus.emit.draw.view_index import ViewRef, view_index
-from typehaus.model.enums import ConditionKind
-from typehaus.resolve.model import ResolvedModel
 
 LAYER = "A-ANNO-TEXT"
 Bounds = tuple[float, float, float, float]
 _STATIONS = (0.5, 0.3, 0.7, 0.1, 0.9)
-_STANDOFFS_PT = (13.0, 22.0, 34.0, 50.0, 70.0, 100.0)
+_STANDOFFS_PT = (13.0, 22.0, 34.0, 50.0, 70.0, 100.0, 135.0)
+_AIR_PT = 3.0
 LANE_PT = 34.0  #: how far past the drawing a callout may reach before the dimensions start
 
 
@@ -129,6 +119,7 @@ def area_label(key: str, long: str, short: str, shape: Polygon, scale: float,
                    [[to_in(p) for p in hole.coords] for hole in shape.interiors])
     blocked = [Polygon([to_in(p) for p in t.exterior.coords]) for t in taken]
     middle = ring.representative_point()
+    clear = ring.buffer(-_AIR_PT * per_pt)  # the solver's own clearance, or it moves the words
     for text in (long, short):
         width, height = (v * per_pt for v in text_extent(text, TAG_PT))
         spots = []
@@ -137,7 +128,7 @@ def area_label(key: str, long: str, short: str, shape: Polygon, scale: float,
                 at = (x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * j / 12)
                 cell = box(at[0] - width / 2, at[1] - height / 2,
                            at[0] + width / 2, at[1] + height / 2)
-                if ring.contains(cell) and not any(
+                if (clear if text == long else ring).contains(cell) and not any(
                         text == long and cell.intersects(b) for b in blocked):
                     off = math.dist(at, ((x0 + x1) / 2, (y0 + y1) / 2))
                     spots.append((off, Candidate(at, "center")))
@@ -150,63 +141,3 @@ def area_label(key: str, long: str, short: str, shape: Polygon, scale: float,
                                       scale, within).spots
             return Label(key, text, centre, inside, 80 if text == long else 78)
     return point_label(key, short, (middle.x * 0.0254, middle.y * 0.0254), 0.0, scale, within)
-
-
-def foundation_detail_refs(model: ResolvedModel) -> list[tuple[str, ViewRef, tuple[str, ...]]]:
-    """``(view id, reference, tags cut)`` for each leading foundation detail this set prints."""
-    from typehaus.emit.draw.details import derive_detail_slices
-
-    index = view_index(model)
-    found = [(view_id, ref, tuple(derived.condition.element_tags))
-             for derived in derive_detail_slices(model)
-             if derived.condition.kind is ConditionKind.WALL_FOUNDATION and is_starred(derived)
-             and (ref := index.ref(view_id := detail_view_id(derived))) is not None]
-    return sorted(found, key=lambda f: (f[1].sheet, f[1].bubble))
-
-
-def cut_wall(model: ResolvedModel, tags: Iterable[str]):
-    """The foundation wall a detail's bubble stands beside."""
-    return next((w for tag in tags if (w := model.wall(tag)) is not None and w.is_foundation),
-                None)
-
-
-def emit_detail_refs(b: SceneBuilder, model: ResolvedModel, scale: float,
-                     window: tuple[float, float], keep_off: Iterable[Pt] = ()) -> None:
-    """A detail bubble beside the wall it cuts, on the clearest paper within reach and away
-    from ``keep_off``, points another callout is led to."""
-    busy = [Point(to_in(p)) for p in keep_off]
-    lines = [LineString([*n.points, n.points[0]] if n.closed else n.points)
-             for n in b.build().nodes if isinstance(n, Polyline) and len(n.points) > 1]
-    tree = STRtree(lines)
-    radius = bubble_radius_in(scale)
-    per_pt = model_in_per_pt(scale)
-    placed: list[Polygon] = []
-    for _view_id, ref, tags in foundation_detail_refs(model):
-        wall = cut_wall(model, tags)
-        if wall is None:
-            continue
-        run = Run((), *wall.axis, wall.thickness_m / 2.0, True)
-        if not window[0] <= run.at(0.5)[1] < window[1]:
-            continue
-        best = None
-        for index, (share, side, off) in enumerate(
-                (share, side, off) for off in (10.0, 20.0, 32.0, 46.0)
-                for share in (0.72, 0.28, 0.5, 0.86, 0.14) for side in (-1.0, 1.0)):
-            x, y = to_in(run.at(share))
-            reach = (run.half_width / 0.0254 + off * per_pt + radius) * side
-            at = (x, y + reach) if run.along == 0 else (x + reach, y)
-            disc = box(at[0] - radius, at[1] - radius, at[0] + radius, at[1] + radius)
-            hits = len(tree.query(disc, predicate="intersects"))
-            clash = sum(1 for other in placed if other.intersects(disc.buffer(2 * per_pt)))
-            clash += sum(1 for p in busy if disc.distance(p) < 1.5 * radius)
-            rank = (clash, hits, index)
-            if best is None or rank < best[0]:
-                best = (rank, at, (x, y), disc)
-        assert best is not None
-        _rank, at, foot, disc = best
-        placed.append(disc)
-        gap = math.dist(at, foot)
-        edge = tuple(a + (f - a) * radius / gap for a, f in zip(at, foot, strict=True))
-        b.add(Polyline(points=(edge, foot), layer="A-ANNO-REFR", lineweight=REFERENCE))
-        for node in callout_nodes(at, ref.bubble, ref.sheet, scale):
-            b.add(node)

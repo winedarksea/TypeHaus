@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pytest
 
+from typehaus.emit.draw.truss_lines import truss_line_marks
+
 
 @pytest.fixture(scope="module")
 def tables(catlin_ctx):
@@ -58,12 +60,13 @@ def test_uplift_is_specified_and_the_nail_is_on_the_schedule(by_roof) -> None:
     assert canopy["Wind force in the top chord"].startswith("764 lb")
 
 
-def test_floor_orders_carry_their_applied_loads(tables) -> None:
+def test_floor_orders_carry_their_applied_loads(tables, catlin_ctx) -> None:
     """§2: line 316 per-ply West 118 / East 190; J12's line 272 east max 2,327 of 3,500."""
     ne, west = (dict(t.rows) for t in tables if t.title.startswith("FLOOR TRUSS ORDER"))
-    line = ne["11th line from the south, doubled"]
+    marks = truss_line_marks(catlin_ctx.model)
+    line = ne[f"{marks['FS-M-NE'][316.0]}, doubled"]
     assert "Adds 118 lb west and 190 lb east to each ply; most 753 lb west, 826 lb east" in line
-    assert "most 1,236 lb west, 2,327 lb east" in west["17th line from the south"]
+    assert "most 1,236 lb west, 2,327 lb east" in west[marks['FS-S-WEST'][272.0]]
     assert west["Structure under the trusses"] == (
         "Passes: at most 2,327 lb against the maker's published 3,500 lb")
 
