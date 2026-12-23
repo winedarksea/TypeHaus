@@ -1,67 +1,209 @@
-"""Doors and windows in the walls a section looks at, light behind the cut."""
+"""What a viewer standing at the cut sees behind it, in light line and no fill.
+
+``section_poche.present`` calls ``seen_beyond`` for a drawing tall enough to stand in; the
+cut itself is the first thing in the way, so nothing beyond ever crosses it. Objects are
+taken near to far and each hides what is behind it. What the ground hides is left out, but
+for the posts drawn above it and their pads, which are dashed.
+"""
 
 from __future__ import annotations
 
-import math
+from collections.abc import Iterable
+from dataclasses import dataclass, field
 
-from typehaus.emit.draw.lineweights import FAINT
+from shapely.affinity import scale
+from shapely.geometry import MultiLineString, MultiPolygon, Polygon, box
+from shapely.geometry.base import BaseGeometry
+from shapely.ops import linemerge
+from shapely.prepared import prep
+
+from typehaus.emit.draw.lineweights import FAINT, REFERENCE
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.scene import IRNode, Polyline
+from typehaus.emit.draw.section_beyond_parts import Seen, buried_parts, seen_parts
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve import overlay
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel
 
 BEYOND_LAYER = "A-WALL-BEYD"
-_CASING_IN = 2.0
-_ON_FACE_M = 3.0 * M_PER_IN
+
+#: A view shorter than this is a joint, not a room: it shows its cut and nothing behind it.
+_STANDING_M = 7.0 * 12.0 * M_PER_IN
+#: How far past the plane is looked: as far as the view is wide, between these.
+_NEAR_M, _FAR_M = 8.0 * 12.0 * M_PER_IN, 24.0 * 12.0 * M_PER_IN
+_CLOSE_M = 6.0 * 12.0 * M_PER_IN   #: nearer than this takes the heavier of the two pens
+_GAP_M = 4.0 * M_PER_IN            #: hollows this wide inside a cut wall or roof are not looked through
+_SLIVER_M = 0.4 * M_PER_IN
+_EDGE_M = 1e-3
+_TICK_M = 1.5 * M_PER_IN
+_TOL_M = 1e-4
 
 
-def openings_beyond(model: ResolvedModel, plane: CutPlane) -> list[IRNode]:
-    """Each opening in the far wall of a room the cut crosses, inside the crossed span.
+@dataclass
+class Beyond:
+    """The lines behind a cut, and where they run (model inches) for lettering to avoid."""
 
-    An ``x`` cut looks toward +y and a ``y`` cut toward -x, so the drawing is never mirrored.
-    """
-    walls = {wall.tag: wall for wall in model.walls}
-    along, across = (0, 1) if plane.axis == "x" else (1, 0)
-    ahead = 1.0 if plane.axis == "x" else -1.0
-    out: list[IRNode] = []
-    drawn: set[str] = set()
-    for room in model.rooms:
-        spans = ring_intervals(tuple(room.clear_face), plane)
-        for opening in model.openings if spans else ():
-            wall = walls.get(opening.host_wall)
-            if wall is None or wall.storey != room.storey or opening.uid in drawn \
-                    or opening.kind == "rough_opening":
-                continue
-            (a, b) = wall.axis
-            length = math.dist(a, b)
-            depth = (a[across] - plane.station_m) * ahead
-            if length < 1e-6 or abs(a[across] - b[across]) > 0.01 \
-                    or depth < wall.thickness_m / 2.0 \
-                    or not _faces(room.clear_face, wall, a[across], across):
-                continue
-            way = (b[along] - a[along]) / length
-            middle = a[along] + way * opening.center_along_m
-            lo, hi = middle - opening.width_m / 2.0, middle + opening.width_m / 2.0
-            if not any(u0 <= lo and hi <= u1 for u0, u1 in spans):
-                continue
-            drawn.add(opening.uid)
-            z0 = wall.base_ref_z_m + opening.sill_m
-            out += _frame(lo, hi, z0, z0 + opening.height_m, opening.is_door)
+    nodes: list[IRNode] = field(default_factory=list)
+    lines: BaseGeometry = field(default_factory=MultiLineString)
+
+
+def reach_of(window) -> float | None:
+    """How far past its plane a view ``((u0, z0), (u1, z1))`` metres looks; ``None`` for none."""
+    (u0, z0), (u1, z1) = window
+    if abs(z1 - z0) < _STANDING_M:
+        return None
+    return min(_FAR_M, max(_NEAR_M, abs(u1 - u0)))
+
+
+def seen_beyond(model: ResolvedModel, plane: CutPlane, cut, window) -> Beyond:
+    """The outlines past ``plane`` inside ``window`` (metres) that ``cut`` does not hide."""
+    reach = reach_of(window)
+    if reach is None or model.geometry is None:
+        return Beyond()
+    return memo(model, ("beyond", plane, window),
+                lambda: _seen_beyond(model, plane, cut, window, reach))
+
+
+def _seen_beyond(model: ResolvedModel, plane: CutPlane, cut, window, reach: float) -> Beyond:
+    (u0, z0), (u1, z1) = window
+    pane = box(min(u0, u1), min(z0, z1), max(u0, u1), max(z0, z1))
+    parts = seen_parts(model, plane, reach)
+    out = Beyond()
+    drawn: list[BaseGeometry] = []
+    solid = _hidden(model, plane, cut)
+    seen: set = set()
+    for part, lines in _visible(parts, solid, pane):
+        seen.add(part.key)
+        weight = REFERENCE if part.depth < _CLOSE_M else FAINT
+        out.nodes += _polylines(lines, weight, "CONTINUOUS")
+        drawn.append(lines)
+    for lines in _in_the_ground(model, plane, reach, cut, pane, seen):
+        out.nodes += _polylines(lines, FAINT, "DASHED")
+        drawn.append(lines)
+    if drawn:
+        out.lines = _inches(overlay.union_all(drawn))
     return out
 
 
-def _faces(ring, wall, at: float, across: int) -> bool:
-    """Whether the room's clear face runs along this wall."""
-    reach = wall.thickness_m / 2.0 + _ON_FACE_M
-    return any(abs(p[across] - q[across]) < 0.01 and abs(p[across] - at) < reach
-               for p, q in zip(ring, (*ring[1:], ring[0]), strict=True))
+def _visible(parts: Iterable[Seen], covered: BaseGeometry, pane: Polygon):
+    """``(part, its lines)`` near to far, each hiding what stands behind it."""
+    ready = prep(covered)
+    for part in sorted(parts, key=lambda p: (p.depth, str(p.key))):
+        shape = part.shape
+        if not shape.intersects(pane) or ready.contains(shape):
+            continue
+        shape = _areas(overlay.intersection(shape, pane))
+        left = _areas(overlay.difference(shape, covered))
+        open_ = left.buffer(-_SLIVER_M / 2.0).buffer(_SLIVER_M / 2.0 + _EDGE_M)
+        if part.family in ("railing", "railing_infill", "spiral_stair_rail"):
+            open_ = left   # a baluster is thinner than the sliver test
+        if open_.is_empty:
+            continue
+        lines = _edges(part.shape, overlay.intersection(open_.buffer(_EDGE_M), pane))
+        covered = _areas(overlay.union_all([covered, shape]))
+        ready = prep(covered)
+        if not lines.is_empty:
+            yield part, lines
 
 
-def _frame(u0: float, u1: float, z0: float, z1: float, door: bool) -> list[IRNode]:
-    u0, u1, z0, z1 = (v / M_PER_IN for v in (u0, u1, z0, z1))
-    c = _CASING_IN
-    foot = z0 if door else z0 + c
-    rings = (((u0, z0), (u1, z0), (u1, z1), (u0, z1)),
-             ((u0 + c, foot), (u1 - c, foot), (u1 - c, z1 - c), (u0 + c, z1 - c)))
-    return [Polyline(points=ring, layer=BEYOND_LAYER, closed=True, lineweight=FAINT)
-            for ring in rings]
+def _areas(shape: BaseGeometry) -> BaseGeometry:
+    """``shape`` without the points and lines a touching overlay leaves in it."""
+    if isinstance(shape, (Polygon, MultiPolygon)):
+        return shape
+    return MultiPolygon([p for g in getattr(shape, "geoms", ()) for p in getattr(g, "geoms", (g,))
+                         if isinstance(p, Polygon)])
+
+
+def _edges(shape: BaseGeometry, showing: BaseGeometry) -> BaseGeometry:
+    outline = shape.simplify(_TOL_M, preserve_topology=True).boundary
+    found = overlay.intersection(outline, showing)
+    lines = [g for g in getattr(found, "geoms", (found,))
+             if g.geom_type == "LineString" and g.length > _TOL_M]
+    if not lines:
+        return MultiLineString()
+    joined = linemerge(lines) if len(lines) > 1 else lines[0]
+    kept = [g for g in getattr(joined, "geoms", (joined,)) if g.length > _TICK_M]
+    return MultiLineString(kept)
+
+
+def _hidden(model: ResolvedModel, plane: CutPlane, cut) -> BaseGeometry:
+    """What the cut stands in front of: its material, the soil, and the hollows inside its
+    walls, floors and ceilings (metres)."""
+    shells = {e.uid for group in (model.walls, model.roofs) for e in group}
+    shapes = [cut.solid, cut.earth]
+    for uid in shells & set(cut.by_uid):
+        gap = _GAP_M / M_PER_IN
+        shapes.append(cut.by_uid[uid].buffer(gap, join_style="mitre")
+                      .buffer(-gap, join_style="mitre"))
+    solid = _metres(overlay.union_all([s for s in shapes if not s.is_empty]))
+    bands = floor_bands(model, plane)
+    return _areas(overlay.union_all([solid, *bands, *_over_ceilings(model, plane, bands)]))
+
+
+def floor_bands(model: ResolvedModel, plane: CutPlane) -> list[Polygon]:
+    """Each floor the plane crosses, deck to underside, metres."""
+    out = []
+    for floor in model.floors:
+        zs = [z for m in floor.members for z in (m.z0_m, m.z1_m)]
+        element = model.geometry.by_uid(floor.uid)
+        if not zs or element is None:
+            continue
+        top = max(z for p in element.parts for s in p.solids for z in (getattr(s, "z1_m", 0.0),)) \
+            if element.parts else max(zs)
+        for u0, u1 in _deck_spans(element, plane):
+            out.append(box(u0, min(zs), u1, max(top, max(zs))))
+    return out
+
+
+def _deck_spans(element, plane: CutPlane) -> list[tuple[float, float]]:
+    from typehaus.resolve.geometry_slice import slice_part
+
+    return [(min(u for u, _z in p.outline), max(u for u, _z in p.outline))
+            for part in element.parts for p in slice_part(part, plane)]
+
+
+def _over_ceilings(model: ResolvedModel, plane: CutPlane, bands: list[Polygon]) -> list[Polygon]:
+    """The space between a ceiling and the floor over it."""
+    out = []
+    for solid in model.solids:
+        if solid.category != "ceiling":
+            continue
+        for u0, u1 in ring_intervals(tuple(map(tuple, solid.outline)), plane):
+            over = [b.bounds[1] for b in bands if b.bounds[0] < u1 and b.bounds[2] > u0
+                    and b.bounds[1] > solid.z0_m - 0.05]
+            if over and min(over) > solid.z0_m:
+                out.append(box(u0, solid.z0_m, u1, min(over)))
+    return out
+
+
+def _in_the_ground(model: ResolvedModel, plane: CutPlane, reach: float, cut, pane: Polygon,
+                   seen: set) -> list[BaseGeometry]:
+    """Buried posts and their pads, where a post is drawn above; near ones hide far ones."""
+    if cut.earth.is_empty:
+        return []
+    earth = _metres(cut.earth)
+    parts = buried_parts(model, plane, reach)
+    posts = [p for p in parts if p.family == "column" and p.key in seen]
+    pads = [p for p in parts if p.family != "column"
+            and any(p.shape.distance(post.shape) < 0.05 for post in posts)]
+    behind = overlay.difference(pane, earth)
+    return [lines for _part, lines in _visible([*posts, *pads], behind, pane)]
+
+
+def _polylines(lines: BaseGeometry, weight: float, linetype: str) -> list[IRNode]:
+    out: list[IRNode] = []
+    for line in getattr(lines, "geoms", (lines,)):
+        ring = tuple((u / M_PER_IN, z / M_PER_IN) for u, z in line.coords)
+        closed = len(ring) > 3 and ring[0] == ring[-1]
+        out.append(Polyline(points=ring[:-1] if closed else ring, layer=BEYOND_LAYER,
+                            closed=closed, lineweight=weight, linetype=linetype))
+    return out
+
+
+def _metres(shape: BaseGeometry) -> BaseGeometry:
+    return scale(shape, M_PER_IN, M_PER_IN, origin=(0.0, 0.0))
+
+
+def _inches(shape: BaseGeometry) -> BaseGeometry:
+    return scale(shape, 1.0 / M_PER_IN, 1.0 / M_PER_IN, origin=(0.0, 0.0))

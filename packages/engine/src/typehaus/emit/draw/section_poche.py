@@ -17,7 +17,7 @@ from shapely.geometry.base import BaseGeometry
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, FAINT, LIGHT, REFERENCE
 from typehaus.emit.draw.palette import detail_fill, library_hatch
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, Scene
-from typehaus.emit.draw.section_beyond import openings_beyond
+from typehaus.emit.draw.section_beyond import seen_beyond
 from typehaus.emit.draw.section_clip import clip_polygon
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -65,6 +65,8 @@ class Cut:
     by_uid: dict[str, BaseGeometry] = field(default_factory=dict)
     ground: list[list[Pt]] = field(default_factory=list)   #: finished grade runs, left first
     earth: BaseGeometry = field(default_factory=Polygon)
+    #: What is drawn behind it: lettering keeps off these lines where it can.
+    beyond: BaseGeometry = field(default_factory=Polygon)
 
     @property
     def bounds(self) -> tuple[float, float, float, float]:
@@ -72,8 +74,9 @@ class Cut:
 
 
 def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
-            ) -> tuple[list[IRNode], Cut | None]:
-    """``scene``'s nodes with a building section's pens, and what they cut."""
+            beyond: bool = True) -> tuple[list[IRNode], Cut | None]:
+    """``scene``'s nodes with a building section's pens, and what they cut. ``beyond`` draws
+    what stands behind a view tall enough to stand in (``section_beyond``)."""
     solids = {s.uid: s for s in model.solids}
     roofs = {r.uid for r in model.roofs}
     walls = {w.uid for w in model.walls}
@@ -134,8 +137,19 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     cut.ground, cut.earth = ground, earth
     lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT),
              *_outlines(concrete, "A-WALL", CUT_HEAVY)]
-    beyond = openings_beyond(model, plane) if crop is None else []
-    return [*_fill(earth, _EARTH), *under, *beyond, *kept, *lines], cut
+    behind: list[IRNode] = []
+    if beyond:
+        seen = seen_beyond(model, plane, cut, crop or _drawn_window(cut))
+        behind, cut.beyond = seen.nodes, seen.lines
+    return [*_fill(earth, _EARTH), *under, *behind, *kept, *lines], cut
+
+
+def _drawn_window(cut: Cut) -> tuple[Pt, Pt]:
+    """What an uncropped cut covers, metres."""
+    shapes = [cut.solid, *([] if cut.earth.is_empty else [cut.earth])]
+    bounds = [s.bounds for s in shapes]
+    return ((min(b[0] for b in bounds) * M_PER_IN, min(b[1] for b in bounds) * M_PER_IN),
+            (max(b[2] for b in bounds) * M_PER_IN, max(b[3] for b in bounds) * M_PER_IN))
 
 
 def _building_span(scene: Scene, building: set[str]) -> tuple[float, float]:
