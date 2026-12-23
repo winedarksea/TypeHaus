@@ -14,7 +14,6 @@ from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.roof_intersection import dormers
 
 _BESIDE_M = 0.15
 _REST = "Everywhere else"
@@ -56,21 +55,22 @@ def wood_table(model: ResolvedModel) -> ScheduleTable | None:
     if not found:
         return None
     typed = typed_walls(model)
-    rows = [(use, mark_list({typed[t][0] for t in found[key] if t in typed}) or "—",
-             _where(model, found, key), *rest) for key in found for use, *rest in (key,)]
+    # A room's name says little of its walls: the plans' own marks do, where a wall has one.
+    rows = [(key[0], mark_list({typed[t][0] for t in tags}) if tags <= typed.keys()
+             else _where(model, found, key), *key[1:]) for key, tags in found.items()]
     index = view_index(model)
     floors = index.series("framing", "roof_framing")
     notes = [f"{floors} give{'' if ' ' in floors else 's'} floor joists, beams, posts, headers "
              "and roof members."] if floors else []
-    if any(row[1] != "—" for row in rows):
+    if any(tags <= typed.keys() for tags in found.values()):
         notes.append("Wall types are the marks on the floor plans.")
     notes.append("Every piece of lumber carries an accredited grade stamp (IRC R502.1.1, R602.1.1, "
                  "R802.1.1).")
     return ScheduleTable("WOOD FRAMING", (
-        "USED FOR", "WALL TYPE", "WHERE", "MEMBER", "SPACING", "PLATES", "LUMBER"),
+        "USED FOR", "WALL TYPE OR PLACE", "MEMBER", "SPACING", "PLATES", "LUMBER"),
                          tuple(sorted(rows, key=lambda r: (_ORDER.index(r[0]) if r[0] in _ORDER
                                                            else len(_ORDER), r[0],
-                                                           r[2] == _REST, r))),
+                                                           r[1] == _REST, r))),
                          notes=tuple(notes))
 
 
@@ -91,12 +91,7 @@ def _where(model: ResolvedModel, found: dict[tuple[str, ...], set[str]], key: tu
     run = {k: sum(math.dist(*w.axis) for w in model.walls if w.tag in found[k]) for k in alike}
     if max(alike, key=lambda k: run[k]) == key:
         return _REST
-    on_roof = {tag for d in dormers(model.plan) for tag in (*d.front_wall, *d.cheek_walls)}
-    if not tags & on_roof:
-        return wall_places(model, tags, few=6)
-    # A dormer's walls stand over rooms whose own walls are another row's.
-    rest = tags - on_roof
-    return f"{wall_places(model, rest, few=6)}; dormer" if rest else "Dormer"
+    return wall_places(model, tags, few=6)
 
 
 def _use(model: ResolvedModel, element: object, wall: object) -> str:
