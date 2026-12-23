@@ -11,6 +11,7 @@ from shapely.geometry import Polygon, box
 
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Box, Canvas, polygons
+from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, wall_shape
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.quantities import M_PER_IN
@@ -108,12 +109,17 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
             continue
         text = _text(jamb.distance)
         spot = _spot(c, jamb, text)
-        if spot is None:
-            c.lose(text, _around(jamb.point(jamb.face), jamb.point(jamb.edge)),
-                   dimension_kind="opening")
+        if spot is not None:
+            _draw(c, jamb, spot[0])
+            c.text(spot[1], text, TAG, rotation=spot[2], layer=LAYER)
+            drawn = True
             continue
-        _draw(c, jamb, text, *spot)
-        drawn = True
+        # No room beside its line: the line, and the figure at a leader's end.
+        off = _clearest(c, jamb)
+        middle = jamb.point((jamb.face + jamb.edge) / 2.0, off)
+        if leader(c, middle, [(text, TAG)], "opening"):
+            _draw(c, jamb, off)
+            drawn = True
     return drawn
 
 
@@ -129,9 +135,7 @@ def _spot(c: Canvas, jamb: Jamb, text: str):
     if min(abs(tx), abs(ty)) > 0.02:
         return None  # lettering stands level or upright
     level = abs(tx) > abs(ty)
-    x0, y0 = jamb.point(0.0)
-    across = [(x - x0) * nx + (y - y0) * ny for part in polygons(wall_shape(jamb.wall))
-              for x, y in part.exterior.coords]
+    faces = _wall_faces(jamb)
     low, high = sorted((jamb.face, jamb.edge))
     middle, span = (low + high) / 2.0, high - low
     w, h = c.size(text, TAG)
@@ -140,7 +144,7 @@ def _spot(c: Canvas, jamb: Jamb, text: str):
     turns = (0.0,) if level else (90.0,) if fits else (90.0, 0.0)
     best = None
     for side in (1.0, -1.0):
-        face = max(across) if side > 0 else min(across)
+        face = faces[side]
         for step in range(0, 12):
             off = face + side * (0.08 + 0.05 * step) * p
             a, b = jamb.point(low + min(0.8, span / 4), off), jamb.point(high, off)
@@ -157,7 +161,8 @@ def _spot(c: Canvas, jamb: Jamb, text: str):
                           0.15 * abs(slide) / p + (0.0 if way == side else 0.2))
                          for way in (side, -side)
                          for slide in (0.0, *(k * 0.08 * p * s for k in range(1, 7)
-                                              for s in (1, -1)))]
+                                              for s in (1, -1)))
+                         if abs(slide) < (span + along) / 2.0]   # still beside its line
                 spots += [(end + s * (along / 2.0 + 0.11 * p), off, 0.3)
                           for end, s in ((high, 1.0), (low, -1.0))]
                 for station, out, own in spots:
@@ -171,7 +176,23 @@ def _spot(c: Canvas, jamb: Jamb, text: str):
     return None if best is None or best[0] >= HARD else best[1:]
 
 
-def _draw(c: Canvas, jamb: Jamb, text: str, off: float, at, turn: float) -> None:
+def _wall_faces(jamb: Jamb) -> dict[float, float]:
+    """Offsets of the wall's two faces from its axis, by side."""
+    _o, _t, (nx, ny), _length = wall_frame(jamb.wall)
+    x0, y0 = jamb.point(0.0)
+    across = [(x - x0) * nx + (y - y0) * ny for part in polygons(wall_shape(jamb.wall))
+              for x, y in part.exterior.coords]
+    return {1.0: max(across), -1.0: min(across)}
+
+
+def _clearest(c: Canvas, jamb: Jamb) -> float:
+    faces = _wall_faces(jamb)
+    offs = [face + side * 0.1 * c.per for side, face in faces.items()]
+    return min(offs, key=lambda off: c.cost(_around(jamb.point(jamb.face, off),
+                                                    jamb.point(jamb.edge, off), 0.3)))
+
+
+def _draw(c: Canvas, jamb: Jamb, off: float) -> None:
     a, b = jamb.point(jamb.face, off), jamb.point(jamb.edge, off)
     c.line([a, b], LAYER, REFERENCE, fixed=True, soft=8.0)
     k = 0.04 * c.per
@@ -180,7 +201,6 @@ def _draw(c: Canvas, jamb: Jamb, text: str, off: float, at, turn: float) -> None
         c.line([(x - k, y - k), (x + k, y + k)], LAYER, LIGHT * 1.4, fixed=True)
         c.line([jamb.point(station, off / 3.0), jamb.point(station, past)], LAYER, REFERENCE,
                fixed=True)
-    c.text(at, text, TAG, rotation=turn, layer=LAYER)
     c.keep_clear(box(*_around(a, b, k)), _OWN_LINE)
 
 
