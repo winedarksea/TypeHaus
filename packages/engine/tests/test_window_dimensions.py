@@ -108,7 +108,7 @@ def test_schedule_gives_rough_and_frame_sizes_and_the_openings_with_no_unit(catl
     assert frame[by_room["SAUNA"][0]] == "1'-0 11/16\" × 1'-10 13/16\""
 
 
-def test_an_escape_window_with_no_published_opening_says_it_is_estimated(starter_dir):
+def test_an_escape_window_with_no_published_opening_points_at_its_open_item(starter_dir):
     from typehaus.emit.draw.schedules.openings import opening_tables
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
@@ -117,24 +117,26 @@ def test_an_escape_window_with_no_published_opening_says_it_is_estimated(starter
     tables = {t.title: t for t in opening_tables(model, "window")}
     units = tables["WINDOW SCHEDULE"]
     said = {row[units.columns.index("ESCAPE")] for row in units.rows}
-    assert "Yes, estimated" in said and "Yes" not in said
-    assert any("Yes, estimated" in note for note in tables["WINDOW NOTES"].notes)
-    assert any("escape openings with no published" in row[1]
-               for row in tables["OPEN ITEMS ON THIS SHEET"].rows)
+    items = {row[0]: row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows}
+    open_item, = [no for no, text in items.items() if "clear size is not stated" in text]
+    assert f"Yes, size is open item {open_item}" in said and "Yes" not in said
+    # A column with nothing in it, and a dormer over a ceiling named for the room under it.
+    assert not {"HEAD", "SILL"} & set(units.columns)
+    assert "Attic above STUDY" in {row[units.columns.index("ROOM")] for row in units.rows}
 
 
-def test_every_door_gap_prints_as_a_plain_request(catlin_model_ro):
+def test_every_door_gap_prints_as_a_plain_hold(catlin_model_ro):
     """No resolver gap is lost from A-601, and none prints in the resolver's own words."""
-    from typehaus.emit.draw.schedules.door_open_items import _ASKS, said
+    from typehaus.emit.draw.schedules.door_open_items import _HOLDS, said
     from typehaus.emit.draw.schedules.openings import opening_tables
 
     gaps = {message for o in catlin_model_ro.openings if o.is_door and o.doorway
             for message in o.doorway.unknown}
     asks = {said(catlin_model_ro, gap)[1] for gap in gaps}
-    assert all(any(re.search(pattern, gap) for pattern, _t, _a in _ASKS) for gap in gaps)
+    assert all(any(re.search(pattern, gap) for pattern, _w, _h in _HOLDS) for gap in gaps)
     tables = {t.title: t for t in opening_tables(catlin_model_ro, "door")}
     printed = " ".join(row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows)
-    assert all(ask in printed for ask in asks)
+    assert all(ask in printed for ask in asks) and len(printed) < 900
     assert not re.search("XXXXW|supplier hold|await|evidence|datum", printed)
 
 

@@ -14,8 +14,16 @@ from typehaus.emit.draw.detail_components.geometry import (
     outboard_is_high,
     wall_cut_bounds_m,
 )
+from typehaus.emit.draw.detail_components.opening_cover import (
+    cover_note,
+    example_mark,
+    frame_depth_text,
+    is_enlarged,
+    key_peers,
+)
 from typehaus.emit.draw.detail_components.stack_dimensions import dim, dim_text
 from typehaus.emit.draw.lineweights import PROFILE
+from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.scene import IRNode, Text
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
@@ -83,22 +91,10 @@ def _bounds(profiles, keys) -> tuple[float, float, float, float] | None:
             max(u for u, _z in pts), max(z for _u, z in pts))
 
 
-def _key_peers(model, derived, opening) -> list:
-    """The openings this detail stands for: those keyed on it, of the drawn one's class (a
-    passage riding a door key is on the window schedule's rough-opening table)."""
-    from typehaus.resolve.detail_keys import detail_keys
-
-    tags = {tag for cond, key, _kind in detail_keys(model)
-            if key == derived.key and cond.kind.value == "opening_perimeter"
-            for tag in cond.element_tags}
-    return [o for o in model.openings if o.tag in tags and o.is_door == opening.is_door
-            and (o.kind == "window") == (opening.kind == "window")]
-
-
 def _ro_range_note(model, derived, opening) -> list[str]:
     """O1-006: one detail stands for every opening keyed on it; say when they differ."""
     heights = sorted({round(o.height_m / M_PER_IN * 16) / 16
-                      for o in _key_peers(model, derived, opening)})
+                      for o in key_peers(model, derived, opening)})
     if len(heights) < 2:
         return []
     schedule = view_index(model).cite(
@@ -118,41 +114,23 @@ def _casing_note(model, opening) -> list[str]:
             f"{dim_text(standard.reveal.meters / M_PER_IN)} REVEAL TO JAMB"]
 
 
-def _outboard_leg(model, assembly: str) -> tuple:
-    """(material, thickness) of an assembly's layers from its outermost stud outward."""
-    found = model.plan.library.assembly(assembly)
-    layers = list(getattr(found, "layers", ()))
-    cores = [i for i, layer in enumerate(layers) if layer.function.value == "structure"]
-    if not cores:
-        return ()
-    return tuple((layer.material_ref, round(layer.thickness.meters, 5))
-                 for layer in layers[cores[-1]:])
-
-
-def _exterior_reference(model, derived, host, opening) -> list[str]:
-    """O5-104: a liner recipe (the plant room's) draws only the inside; its outboard leg is
-    a standard wall's, so name that wall's enlarged head and sill, numbered from the set."""
+def _exterior_reference(model, derived, opening) -> list[str]:
+    """Where a liner recipe's exterior head and sill are drawn, numbered from the set."""
     from typehaus.emit.draw.callouts import detail_view_id
-    from typehaus.emit.draw.detail_components.geometry import condition_walls
+    from typehaus.emit.draw.detail_components.opening_cover import borrowed_detail
     from typehaus.emit.draw.detail_enlarged import enlarged_details
-    from typehaus.emit.draw.details import derive_detail_slices
-    from typehaus.emit.draw.view_index import view_index
 
-    leg = _outboard_leg(model, host.assembly)
-    if not leg or enlarged_details_apply(derived):
+    other = borrowed_detail(model, derived)
+    if other is None:
         return []
-    for other in derive_detail_slices(model):
-        drawn = condition_opening(model, other.condition)
-        walls = condition_walls(model, other.condition)
-        if (drawn is None or not walls or drawn.kind != opening.kind
-                or not enlarged_details_apply(other)
-                or _outboard_leg(model, walls[0].assembly) != leg):
-            continue
-        parts = [f"{ref} ({child.part.upper()})" for child in enlarged_details(model, other)
-                 if (ref := view_index(model).ref(detail_view_id(child))) is not None]
-        if parts:
-            return [f"EXTERIOR HEAD AND SILL AS {', '.join(parts)}"]
-    return []
+    index = view_index(model)
+    parts = [f"{child.part} as {ref}" for child in enlarged_details(model, other)
+             if (ref := index.ref(detail_view_id(child))) is not None]
+    if not parts:
+        return []
+    depth, mark = frame_depth_text(model, opening), opening_type_marks(model).get(opening.tag)
+    own = f", with the {depth} frame of {mark}" if depth and mark else ""
+    return [f"Exterior {', '.join(parts)}{own}."]
 
 
 def _under_notes(lines: list[str], crop) -> list[IRNode]:
@@ -183,19 +161,32 @@ def opening_strings(model, derived, host, crop, direction: str, station: float,
     sign = 1.0 if high is not False else -1.0  # outboard
     nodes: list[IRNode] = []
     notes: list[str] = []
+
+    def _differs(name: str, of: str = "") -> str:
+        """The drawn unit's mark, where the openings here differ in this measure."""
+        def value(o):
+            found = getattr(getattr(o, of, None) if of else o, name, None)
+            return None if found is None else round(found / M_PER_IN * 16)
+        return example_mark(model, derived, opening, value)
+
     if part is None:
-        nodes.append(dim((out_u, sill), (out_u, head), 0.0,
-                         f"{dim_text(head - sill)} R.O."))
-        notes += [*_ro_range_note(model, derived, opening), *_casing_note(model, opening),
-                  *_exterior_reference(model, derived, host, opening)]
+        ro = f"{dim_text(head - sill)} R.O."
+        nodes.append(dim((out_u, sill), (out_u, head), 0.0, ro + _differs("height_m")))
+        notes += [*cover_note(model, derived, opening),
+                  *_ro_range_note(model, derived, opening), *_casing_note(model, opening),
+                  *_exterior_reference(model, derived, opening)]
     if frame is not None and (opening.kind == "window" or part == "head"):
+        whose = {"frame": example_mark(model, derived, opening),
+                 "height": _differs("height_m"), "shim": _differs("head_drop_m", "window_seat"),
+                 "rise": _differs("sill_rise_m", "window_seat")}
         nodes += _window_strings(opening, host, frame, profiles, part, out_u, sign, sill,
-                                 head, direction, station)
+                                 head, direction, station, whose)
     # A door with an enlarged sill takes its threshold there, where 1" is legible.
-    enlarged = part is None and enlarged_details_apply(derived)
+    enlarged = part is None and is_enlarged(derived)
     if opening.is_door and (part == "sill" or (part is None and not enlarged)):
-        strings, said = _threshold_strings(opening, profiles, in_u, out_u,
-                                           compact=part is None)
+        strings, said = _threshold_strings(
+            opening, profiles, in_u, out_u, example_mark(model, derived, opening, _rises),
+            compact=part is None)
         nodes += strings
         notes += said
     return nodes + _under_notes(notes, crop)
@@ -207,11 +198,12 @@ _SLIDE_IN = 4.5
 
 
 def _window_strings(opening, host, frame, profiles, part, out_u, sign, sill, head,
-                    direction, station) -> list[IRNode]:
+                    direction, station, whose: dict[str, str]) -> list[IRNode]:
     """Frame height on the whole opening; shim/rise, frame depth and mount plane enlarged.
 
     Enlarged strings sit in the glass zone (below a head frame, above a sill frame), the
-    one place in the crop with no wall to print over."""
+    one place in the crop with no wall to print over. ``whose`` marks a string that is the
+    drawn unit's own and not every opening's here."""
     from typehaus.emit.draw.detail_components.geometry import (
         face_of,
         layer_intervals,
@@ -221,11 +213,12 @@ def _window_strings(opening, host, frame, profiles, part, out_u, sign, sill, hea
     f_lo, f_bot, f_hi, f_top = frame
     if part is None:
         u = out_u + sign * 7.0
-        return [dim((u, f_bot), (u, f_top), 0.0, f"{dim_text(f_top - f_bot)} frame")]
+        text = f"{dim_text(f_top - f_bot)} frame{whose['height']}"
+        return [dim((u, f_bot), (u, f_top), 0.0, text)]
     if part == "head" and head - f_top < 1.0 / 16.0 and opening.is_door:
         # The leaf hangs below the head frame: the label slides outboard, off the leaf.
         z = f_bot - 2.5
-        return [dim((f_lo, z), (f_hi, z), 0.0, f"{dim_text(f_hi - f_lo)} frame",
+        return [dim((f_lo, z), (f_hi, z), 0.0, f"{dim_text(f_hi - f_lo)} frame{whose['frame']}",
                     along=sign * ((f_hi - f_lo) / 2.0 + _SLIDE_IN))]
     mid = (sill + head) / 2.0
     end = [p for _k, _m, points in profiles if _k.startswith("frame")
@@ -237,13 +230,13 @@ def _window_strings(opening, host, frame, profiles, part, out_u, sign, sill, hea
     f_bot, f_top = min(z for _u, z in end), max(z for _u, z in end)
     if part == "head":
         nodes = [dim((out_u, f_top), (out_u, head), 0.0,
-                     f"{dim_text(head - f_top)} head shim", along=-_SLIDE_IN)]
+                     f"{dim_text(head - f_top)} head shim{whose['shim']}", along=-_SLIDE_IN)]
         z = f_bot - 2.5
     else:
         nodes = [dim((out_u, sill), (out_u, f_bot), 0.0,
-                     f"{dim_text(f_bot - sill)} sill rise", along=_SLIDE_IN)]
+                     f"{dim_text(f_bot - sill)} sill rise{whose['rise']}", along=_SLIDE_IN)]
         z = f_top + 2.0
-    nodes.append(dim((f_lo, z), (f_hi, z), 0.0, f"{dim_text(f_hi - f_lo)} frame"))
+    nodes.append(dim((f_lo, z), (f_hi, z), 0.0, f"{dim_text(f_hi - f_lo)} frame{whose['frame']}"))
     seat = opening.window_seat
     sheath = outermost_with_function(layer_intervals(host, direction, station), "sheathing")
     if seat is not None and seat.outer_m is not None and sheath is not None:
@@ -255,13 +248,17 @@ def _window_strings(opening, host, frame, profiles, part, out_u, sign, sill, hea
     return nodes
 
 
-def enlarged_details_apply(derived) -> bool:
-    from typehaus.emit.draw.detail_enlarged import ENLARGED_OVERLAYS
+def _rises(opening) -> tuple | None:
+    """A catalog sill's crest above the floor each side, for telling two doorways apart."""
+    doorway = opening.doorway
+    crest = getattr(getattr(doorway, "exterior_placement", None), "threshold_crest_z_m", None)
+    if crest is None:
+        return None
+    return tuple(sorted(round((crest - f.deck_top_m) / M_PER_IN * 16 - f.finish_in * 16)
+                        for f in doorway.adjacent_floors))
 
-    return getattr(derived.transition, "overlay", None) in ENLARGED_OVERLAYS
 
-
-def _threshold_strings(opening, profiles, in_u: float, out_u: float,
+def _threshold_strings(opening, profiles, in_u: float, out_u: float, whose: str = "",
                        compact: bool = False) -> tuple[list[IRNode], list[str]]:
     """O3-010: threshold top above the landing and above the finished floor inside, and
     (``compact``) the note naming them."""
@@ -289,6 +286,6 @@ def _threshold_strings(opening, profiles, in_u: float, out_u: float,
             # At the whole-opening scale a 7" string holds only its number; the note says
             # what it measures (O3-108). An enlarged sill has room for the words.
             nodes.append(dim((u, finished), (u, top), 0.0, text, along=3.0) if compact else
-                         dim((u, finished), (u, top), 0.0, f"{text} thr. above {where}",
+                         dim((u, finished), (u, top), 0.0, f"{text} thr. above {where}{whose}",
                              along=5.0))
-    return nodes, (["THRESHOLD CREST " + ", ".join(said)] if compact and said else [])
+    return nodes, ([f"THRESHOLD CREST {', '.join(said)}{whose}"] if compact and said else [])

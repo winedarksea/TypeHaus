@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 NONE = "—"
 OUTSIDE = "Outside"
 _SF_PER_M2 = 10.7639
+_STACKED_M = 0.1   #: openings closer along the wall than this are one over another
 _TAG = re.compile(r"\b[A-Z]{1,4}(?:-[A-Z0-9]+)+\b")
 
 
@@ -89,12 +90,21 @@ def side_names(model: ResolvedModel, opening: ResolvedOpening,
     names = []
     for side, room in zip(("left", "right"), opening_rooms(model, opening), strict=True):
         if room is not None:
-            names.append(room_name(model, room.tag))
+            name = room_name(model, room.tag)
+            names.append(f"Attic above {name}" if _over_ceiling(model, wall, opening, room)
+                         else name)
         elif side == outdoors:
             names.append(room_name(model, beyond) if beyond else OUTSIDE)
         else:
             names.append(_stair_beside(model, wall, opening, side))
     return names[0], names[1]
+
+
+def _over_ceiling(model, wall, opening, room) -> bool:
+    """Whether the opening's sill is above the room's flat ceiling: a dormer in the attic."""
+    found = [c.z0_m for c in model.ceilings if c.room_ref == room.tag]
+    return bool(found) and None not in found \
+        and wall.base_ref_z_m + opening.sill_m >= max(found)
 
 
 def _stair_beside(model, wall, opening, side: str) -> str:
@@ -161,33 +171,57 @@ def hinge_side(model: ResolvedModel, opening: ResolvedOpening) -> tuple[str, str
 # --- details --------------------------------------------------------------------------
 
 
+IN_SECTION = "In section"
+FULL_SET = "Full set"
+
+
 @dataclass(frozen=True)
 class DetailRefs:
-    """Printed references, ``""`` where this set draws no such detail."""
+    """Printed references; ``FULL_SET`` for a detail this set leaves out, ``IN_SECTION`` for a
+    head or sill with no enlargement of its own, a dash where nothing draws the opening."""
 
-    section: str = ""
-    head: str = ""
-    sill: str = ""
+    section: str = NONE
+    head: str = NONE
+    sill: str = NONE
 
 
 def detail_refs(model: ResolvedModel) -> dict[str, DetailRefs]:
-    """Opening tag -> where the details of its wall and kind of opening are drawn."""
+    """Opening tag -> where the details of its wall and kind of opening are drawn. A liner
+    wall's exterior head and sill are the standard wall's it borrows (``borrowed_detail``)."""
+    from typehaus.emit.draw.detail_components.opening_cover import borrowed_detail
+    from typehaus.emit.draw.detail_derive import derive_detail_slices
     from typehaus.resolve.detail_keys import detail_keys
 
     index = view_index(model)
     claimed = {item.condition_key: item.tag for item in model.plan.elements_of_kind("Slice")
                if getattr(item, "condition_key", None)}
+    derived = {item.key: item for item in derive_detail_slices(model)}
+    printed: dict[str, DetailRefs] = {}
 
     def cite(view_id: str) -> str:
-        return index.cite(view_id) if view_id in index.known else ""
+        if view_id not in index.known:
+            return ""
+        return index.cite(view_id) or FULL_SET
+
+    def refs(key: str) -> DetailRefs:
+        view = f"detail.{claimed.get(key, key)}"
+        section = cite(view)
+        if not section:
+            return DetailRefs()
+        borrowed = borrowed_detail(model, derived[key]) if key in derived else None
+        parts = [cite(f"{view}.{part}")
+                 or (cite(f"detail.{borrowed.key}.{part}") if borrowed is not None else "")
+                 or (FULL_SET if section == FULL_SET else IN_SECTION)
+                 for part in ("head", "sill")]
+        return DetailRefs(section, *parts)
 
     out: dict[str, DetailRefs] = {}
     for condition, key, _kind in detail_keys(model):
         if condition.kind.value != "opening_perimeter":
             continue
-        view = f"detail.{claimed.get(key, key)}"
-        refs = DetailRefs(cite(view), cite(f"{view}.head"), cite(f"{view}.sill"))
-        out.update(dict.fromkeys(condition.element_tags, refs))
+        if key not in printed:
+            printed[key] = refs(key)
+        out.update(dict.fromkeys(condition.element_tags, printed[key]))
     return out
 
 
@@ -229,6 +263,57 @@ def plain(model: ResolvedModel, text: str) -> str:
         return tag_words(tag) if model.plan.by_tag(tag) is not None else tag
 
     return _TAG.sub(word, text)
+
+
+def located(model: ResolvedModel, pairs: Iterable[tuple], alike: int, column: int,
+            noun: str) -> list[tuple]:
+    """The rows of ``(opening, row)`` pairs. Rows with the same first ``alike`` cells that then
+    differ take a place in ``column``: ``BED, north unit``."""
+    groups: dict[tuple, list[tuple]] = {}
+    for opening, row in pairs:
+        groups.setdefault(row[:alike], []).append((opening, row))
+    out = []
+    for group in groups.values():
+        if len({row for _opening, row in group}) == 1:
+            out += [row for _opening, row in group]
+            continue
+        rows = {opening.tag: row for opening, row in group}
+        for tag, place in _ranked(model, [opening for opening, _row in group], noun):
+            row = rows[tag]
+            out.append((*row[:column], f"{row[column]}, {place}", *row[column + 1:]))
+    return out
+
+
+def _ranked(model, openings, noun: str) -> list[tuple[str, str]]:
+    """``(tag, "north unit")`` along the longer way the openings spread, from the north or
+    west; one over another goes from the lower."""
+    at = {o.tag: opening_center(model.wall(o.host_wall), o) for o in openings}
+    spread = [max(p[i] for p in at.values()) - min(p[i] for p in at.values()) for i in (0, 1)]
+    if max(spread) < _STACKED_M:
+        order = sorted(openings, key=lambda o: o.sill_m)
+        first, last = "lower", "upper"
+    else:
+        axis = 0 if spread[0] >= spread[1] else 1
+        order = sorted(openings, key=lambda o: at[o.tag][axis])
+        first, last = (FACE_NAMES[compass.facade_name(
+            (sign, 0.0) if axis == 0 else (0.0, sign), model.plan.project.site)]
+            for sign in (-1.0, 1.0))
+        if last in ("north", "west"):
+            order, first, last = order[::-1], last, first
+    if len(order) > 3:
+        return [(o.tag, f"{noun} {n} from {first}") for n, o in enumerate(order, 1)]
+    names = [first, last] if len(order) == 2 else [first, "middle", last]
+    return [(o.tag, f"{name} {noun}") for o, name in zip(order, names, strict=True)]
+
+
+def with_content(columns: tuple[str, ...], rows: Iterable[tuple],
+                 blank: Mapping[str, tuple] | None = None,
+                 ) -> tuple[tuple[str, ...], tuple[tuple, ...]]:
+    """The table without its columns of dashes; ``blank`` adds a column's other empty words."""
+    rows = tuple(rows)
+    kept = [i for i, name in enumerate(columns)
+            if any(row[i] not in (NONE, "", *(blank or {}).get(name, ())) for row in rows)]
+    return (tuple(columns[i] for i in kept), tuple(tuple(row[i] for i in kept) for row in rows))
 
 
 def counted(rows: Iterable[tuple]) -> list[tuple[int, tuple]]:

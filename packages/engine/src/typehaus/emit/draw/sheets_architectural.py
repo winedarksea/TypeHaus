@@ -12,7 +12,8 @@ from typehaus.emit.draw.callouts import (
     is_starred,
 )
 from typehaus.emit.draw.detail_annotations import transition_caption
-from typehaus.emit.draw.detail_sheet import cell_size, series_title, write_detail_sheet
+from typehaus.emit.draw.detail_sheet import cell_size, write_detail_sheet
+from typehaus.emit.draw.detail_titles import page_titles
 from typehaus.emit.draw.details import (
     build_authored_detail_scene,
     build_detail,
@@ -85,13 +86,13 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
                                     partial(build_authored_detail_scene, view=item, on_sheet=True),
                                     scene_titles=(item.tag,)))
     permit = permit_details(model)
-    kinds_seen: set = set()
-    for page in detail_pages(model, listed):
+    pages = detail_pages(model, listed)
+    titles = page_titles(model, pages, detail_titles(model, derive_detail_slices(model)))
+    for page in pages:
         views = detail_views(model, page, permit)
-        sheets.append(SheetSpec(page.sheet, series_title(page, page.kind not in kinds_seen),
+        sheets.append(SheetSpec(page.sheet, titles[page.sheet],
                                 page=write_detail_sheet, views=views,
                                 sets=frozenset().union(*(view.sets for view in views))))
-        kinds_seen.add(page.kind)
     return sheets + _schedules(model)
 
 
