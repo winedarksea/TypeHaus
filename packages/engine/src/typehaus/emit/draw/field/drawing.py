@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cached_property
+from typing import Any
 
 from typehaus.emit.draw.keyed_notes import KEY_LAYER
 from typehaus.emit.draw.lineweights import LIGHT
@@ -38,6 +39,7 @@ from typehaus.emit.draw.view_caption import Caption
 
 _AIR_IN = 0.05     #: round the ink, for the pen
 _RUN_IN = 0.12     #: of a letter's height, that two lines may share
+_BACKGROUND = ("-ANNO", "-CNTX", "-PATT")   #: layers of lines that say nothing by themselves
 _WEIGHTS = {ROOM_NAME: 6.0, MARK: 3.0, LABEL: 1.0}
 
 
@@ -101,20 +103,88 @@ class Drawing:
     def size(self) -> tuple[float, float]:
         return self.ink[2] - self.ink[0], self.ink[3] - self.ink[1]
 
-    def empty(self, rect: Rect, but: Sequence[Rect] = ()) -> bool:
-        """Whether nothing is drawn in ``rect`` outside ``but``, true to the lines, not their
-        boxes."""
-        from shapely import box
+    @cached_property
+    def _traced(self) -> tuple[Any, list[int], list[Any]]:
+        """Everything drawn but lettering, true to its lines: a tree of it, the node each is of,
+        and the shapes."""
+        from shapely import STRtree
 
         from typehaus.emit.draw.stamp_clear import _shapes
 
-        inner = (rect[0] + _AIR_IN, rect[1] + _AIR_IN, rect[2] - _AIR_IN, rect[3] - _AIR_IN)
-        area = box(*inner)
+        nodes, shapes = [], []
+        for i, node in enumerate(self.scene.nodes):
+            found = _shapes(node, self._plane, False)
+            for shape in found[:-1] if i in self.letters else found:
+                if not shape.is_empty:
+                    nodes.append(i)
+                    shapes.append(shape)
+        return STRtree(shapes), nodes, shapes
+
+    def drawn_in(self, rect: Rect, but: Sequence[Rect] = ()) -> list[int]:
+        """The nodes whose lines show in ``rect`` outside ``but``."""
+        from shapely import box
+
+        area = box(rect[0] + _AIR_IN, rect[1] + _AIR_IN, rect[2] - _AIR_IN, rect[3] - _AIR_IN)
         for other in but:
             area = area.difference(box(*other))
-        near = {i for i, bounds in self.inked if overlaps(bounds, inner)}
-        return not any(shape.intersects(area) for i in near
-                       for shape in _shapes(self.scene.nodes[i], self._plane, False))
+        tree, nodes, _shapes = self._traced
+        return [nodes[k] for k in tree.query(area, predicate="intersects")]
+
+    def empty(self, rect: Rect) -> bool:
+        """Whether nothing at all shows in ``rect``."""
+        inner = (rect[0] + _AIR_IN, rect[1] + _AIR_IN, rect[2] - _AIR_IN, rect[3] - _AIR_IN)
+        return not self.drawn_in(rect) and not any(
+            overlaps(letters, inner) for letters, _w in self.letters.values())
+
+    def within(self, rect: Rect) -> Rect | None:
+        """The bounds of what shows in ``rect``."""
+        from shapely import box, clip_by_rect
+
+        tree, _nodes, shapes = self._traced
+        found = [clip_by_rect(shapes[k], *rect).bounds for k in tree.query(box(*rect))]
+        found = [b for b in found if len(b) == 4 and b[0] == b[0]]
+        found += [(max(b[0], rect[0]), max(b[1], rect[1]), min(b[2], rect[2]), min(b[3], rect[3]))
+                  for b, _w in self.letters.values() if overlaps(b, rect)]
+        if not found:
+            return None
+        return (max(rect[0], min(b[0] for b in found) - _AIR_IN),
+                max(rect[1], min(b[1] for b in found) - _AIR_IN),
+                min(rect[2], max(b[2] for b in found) + _AIR_IN),
+                min(rect[3], max(b[3] for b in found) + _AIR_IN))
+
+    def says(self, window: Rect, core: Rect, others: Sequence[Rect]) -> bool:
+        """Whether a page of ``core``, showing ``window``, gives the reader anything the pages
+        that show ``others`` do not: lettering, or lines of the sheet's own subject. Walls drawn
+        as background, dimension tails and fills are none."""
+        from typehaus.emit.draw.field.tiles import inside
+
+        if any(inside(letters, window) and overlaps(letters, core)
+               and not any(inside(letters, other) for other in others)
+               for letters, _w in self.letters.values()):
+            return True
+        return any(_speaks(self.scene.nodes[i]) for i in self.drawn_in(core, others))
+
+    def missed(self, windows: Sequence[Rect]) -> int:
+        """How many letterings ``windows`` do not show whole, and lines they do not show."""
+        from typehaus.emit.draw.field.tiles import inside
+
+        torn = sum(not any(inside(letters, window) for window in windows)
+                   for letters, _w in self.letters.values() if inside(letters, self.ink))
+        return torn + len({i for i in self.drawn_in(self.ink, windows)
+                           if _speaks(self.scene.nodes[i])})
+
+    @cached_property
+    def subject(self) -> Rect:
+        """The part of ``ink`` that holds its lettering, its dimensions and its own lines."""
+        _tree, nodes, shapes = self._traced
+        found = [letters for letters, _w in self.letters.values() if overlaps(letters, self.ink)]
+        found += [shape.bounds for i, shape in zip(nodes, shapes, strict=True)
+                  if _speaks(self.scene.nodes[i], ArchDimension)]
+        if not found:
+            return self.ink
+        x0, y0, x1, y1 = self.ink
+        return (max(x0, min(b[0] for b in found)), max(y0, min(b[1] for b in found)),
+                min(x1, max(b[2] for b in found)), min(y1, max(b[3] for b in found)))
 
     def crowded(self) -> int:
         """Pairs of letterings that run into each other."""
@@ -166,6 +236,12 @@ class Drawing:
 
     def with_scene(self, scene: Scene) -> Drawing:
         return replace(self, scene=scene)
+
+
+def _speaks(node: IRNode, *also: type) -> bool:
+    """Whether the lines of ``node`` say something by themselves."""
+    return isinstance(node, also) or not (isinstance(node, (ArchDimension, Leader)) or any(
+        mark in node.layer for mark in _BACKGROUND))
 
 
 def _reached(found: Sequence[Rect], i: int) -> Iterator[Rect]:

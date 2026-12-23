@@ -175,7 +175,8 @@ def print_sheets(
         False, "--field",
         help="with --paper ledger: 11x17 pages to read and scale from on site, instead of "
              "the 24x36 sheets reduced. Drawings keep their scale and are cut at match "
-             "lines; writes permit_set_field.pdf"),
+             "lines; writes permit_set_field.pdf. With --packet, one crew's sheets that "
+             "way, in out/packets/<crew>_field.pdf"),
 ) -> None:
     """Compose the permit-set PDF, plan DXFs, and optional architect handoff (M3).
 
@@ -199,8 +200,8 @@ def print_sheets(
     if split and fmt == "dxf":
         raise typer.BadParameter("--split divides the PDF set; use --fmt pdf or both",
                                  param_hint="--split")
-    if packet is not None and (split or handoff or field or fmt == "dxf"):
-        raise typer.BadParameter("a packet is one PDF; leave out --split, --handoff, --field "
+    if packet is not None and (split or handoff or fmt == "dxf"):
+        raise typer.BadParameter("a packet is one PDF; leave out --split, --handoff "
                                  "and --fmt dxf", param_hint="--packet")
     if field and (paper != "ledger" or split or handoff or fmt == "dxf"):
         raise typer.BadParameter("field pages are one 11x17 PDF; use --paper ledger, and leave "
@@ -258,6 +259,10 @@ def print_sheets(
         raise typer.Exit(1)
     model, _ = resolve(result.plan)
     out = d / "out"
+    if field:   # the sheets as laid out on 24x36, re-framed at their own scale
+        from typehaus.emit.draw.paper import ARCH_D
+
+        size = ARCH_D
     issue = issue_status(preferences, size, sealed=sealed)
     if packet is not None:
         from typehaus.cli.packets import write_packet_set
@@ -265,7 +270,7 @@ def print_sheets(
         with _layout_errors():
             write_packet_set(packet, d, model, preferences, jurisdiction, report, checklist,
                              size=size, paper=paper, issue=issue, sealed=sealed,
-                             content_hash=result.content_hash)
+                             content_hash=result.content_hash, field=field)
         return
     if field:
         from typehaus.cli.field_print import write_field_print

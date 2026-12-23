@@ -8,8 +8,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.callouts import sheet_sort_key
 from typehaus.emit.draw.issue_status import COVER, OpenItems
-from typehaus.emit.draw.packet import FRONT, Citation
+from typehaus.emit.draw.packet import FRONT, Citation, LeftOut
+from typehaus.emit.draw.pdf_navigation import DISCIPLINES
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.cover import GUTTER_IN, HEADING_IN, cover_box
 from typehaus.emit.draw.schedules.cover_index import draw_index
@@ -44,9 +46,6 @@ _NAME_LEAST_PT = 30.0
 _LEFT_SHARE = 0.5
 _CITED_ON = 4   #: sheets named in full before "and 3 more"
 
-#: General sheets that index the whole set: what only they name is one line, not a row each.
-_INDEXES = ("general.notes",)
-
 
 @dataclass(frozen=True)
 class FrontPage:
@@ -56,20 +55,35 @@ class FrontPage:
     cited: tuple[Citation, ...]
     indexes: tuple[str, ...]               #: numbers of the sheets that index the set
     items: OpenItems
+    open_on: tuple[str, ...] = ()          #: sheets here that list open items of their own
+    left_out: tuple[LeftOut, ...] = ()     #: drawings of the crew's own kind it goes without
 
 
 def cited_block(page: FrontPage) -> ScheduleBlock:
     title = "REFERRED TO, NOT IN THIS PACKET"
     named = [(c, tuple(n for n in c.cited_on if n not in page.indexes)) for c in page.cited]
-    rows = [(c.number, c.title, _some(on)) for c, on in named if on]
-    rest = [c.number for c, on in named if not on]
+    out: dict[str, tuple[str, list[str]]] = {c.number: (c.title, [_some(on)])
+                                             for c, on in named if on}
+    for left in page.left_out:
+        some = f"Drawing{'s' * (len(left.bubbles) > 1)} {', '.join(left.bubbles)}: "
+        why = some + left.why[0].lower() + left.why[1:] if left.bubbles else left.why
+        out.setdefault(left.number, (left.title, []))[1].append(why)
+    rows = [(number, name, ". ".join(said))
+            for number, (name, said) in sorted(out.items(), key=lambda row: _order(row[0]))]
+    rest = [c.number for c, on in named if not on and c.number not in out]
     notes = ["Ask for these sheets from the full set before you rely on a reference to them."]
     if rest:
         notes.append(f"{' and '.join(page.indexes)} also names {', '.join(rest)}.")
     if not rows:
         return NoteBlock(title, ("The drawings in this packet refer to no other sheet.",
                                  *notes[1:]), numbered=False)
-    return ScheduleTable(title, ("SHEET", "TITLE", "REFERRED TO ON"), tuple(rows), tuple(notes))
+    heads = ("SHEET", "TITLE", "REFERRED TO ON" + (", OR WHY LEFT OUT" if page.left_out else ""))
+    return ScheduleTable(title, heads, tuple(rows), tuple(notes))
+
+
+def _order(number: str) -> tuple:
+    """The set's: general, site, architectural, structure, then the trades."""
+    return list(DISCIPLINES).index(number.partition("-")[0]), sheet_sort_key(number)
 
 
 def _some(numbers: Sequence[str]) -> str:
@@ -78,17 +92,25 @@ def _some(numbers: Sequence[str]) -> str:
     return f"{shown} and {more} more" if more > 0 else shown
 
 
-def items_block(items: OpenItems) -> ScheduleBlock:
-    title = "OPEN ITEMS FOR THIS CREW"
+def items_block(page: FrontPage) -> ScheduleBlock:
+    """What is on hold for the crew, and the sheets that list more."""
+    title, items = "ON HOLD: OPEN ITEMS FOR THIS CREW", page.items
+    more = (f"Read the open items printed on {_and(page.open_on)} too.",) if page.open_on else ()
     rows = [*((name, "Engineer's seal") for name in items.to_seal),
             *((name, "Truss maker's sealed design") for name in items.maker),
             *((name, "An answer that meets the code") for name in items.unresolved),
             *((name, "Confirmation") for name in items.other)]
     if not rows:
-        return NoteBlock(title, ("None.",), numbered=False)
+        return NoteBlock(title, ("None for the whole crew.", *more) if more else ("None.",),
+                         numbered=False)
     return ScheduleTable(title, ("NO.", "ITEM", "WAITS ON"),
                          tuple((str(n), *row) for n, row in enumerate(rows, 1)),
-                         (f"The cover, {COVER}, lists the open items of the whole project.",))
+                         (*more,
+                          f"The cover, {COVER}, lists the open items of the whole project."))
+
+
+def _and(numbers: Sequence[str]) -> str:
+    return " and ".join((", ".join(numbers[:-1]), numbers[-1])) if len(numbers) > 1 else numbers[0]
 
 
 def write_front(pdf, model: ResolvedModel, page: FrontPage,
@@ -98,7 +120,7 @@ def write_front(pdf, model: ResolvedModel, page: FrontPage,
     split = x0 + (x1 - x0) * _LEFT_SHARE
     stamp = keep_out(size)
     beside = Area(split + GUTTER_IN, y0 + HEADING_IN, x1, y1, (stamp,) if stamp else ())
-    pages = paginate([cited_block(page), items_block(page.items)], size, [beside], level=False)
+    pages = paginate([cited_block(page), items_block(page)], size, [beside], level=False)
     title = f"Trade packet: {page.crew.title}"
     for number, pieces in enumerate(pages):
         name = continuation_number(FRONT, number)

@@ -1,4 +1,4 @@
-"""The cover and the legend on 11x17: the two sheets that are no flow of views."""
+"""The cover, the legend and a packet's heading on 11x17: what is no flow of views."""
 
 from __future__ import annotations
 
@@ -10,20 +10,40 @@ from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, Schedule
 from typehaus.emit.draw.schedules.cover import _seal_lines, maker_note, seal_note
 from typehaus.emit.draw.schedules.cover_data import Row
 from typehaus.emit.draw.sheet_geometry import content_box
+from typehaus.emit.draw.sheet_style import BODY, PROJECT_NAME, text_width
+from typehaus.emit.draw.title_cells import Stack
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.cover_sheets import CoverPlan
     from typehaus.resolve.model import ResolvedModel
 
 INDEX_TITLE = "Sheet index"
+PACKET_TITLE = "Sheets in this packet"
+INDEX_TITLES = (INDEX_TITLE, PACKET_TITLE)
+_NAME_PT = 30.0
 _COLUMNS = 2
 _GUTTER_IN = 0.45
 _BLOCK_IN = 0.40
 
 
-def index_block(rows: Sequence[tuple[str, str, str]]) -> ScheduleTable:
+def index_block(rows: Sequence[tuple[str, str, str]], title: str = INDEX_TITLE,
+                pages: str = "PDF page") -> ScheduleTable:
     """``(sheet, title, page of this PDF)``."""
-    return ScheduleTable(INDEX_TITLE, ("Sheet", "Title", "PDF page"), tuple(rows))
+    return ScheduleTable(title, ("Sheet", "Title", pages), tuple(rows))
+
+
+def head_lines(ax, lines: Sequence[str], x: float, top: float, measure: float) -> float:
+    """A packet front's heading, its first line the crew's name; how deep it is. Without
+    ``ax`` it is only measured."""
+    name, *rest = lines
+    column = Stack(ax, x, top, measure)
+    fits = measure / (text_width(name, PROJECT_NAME, 1.0) or 1.0)
+    column.scale = min(_NAME_PT, max(PROJECT_NAME.pt, fits)) / PROJECT_NAME.pt
+    column.put(PROJECT_NAME, name, gap=0.1)
+    column.scale = 1.0
+    for line in rest:
+        column.put(BODY, line, gap=0.15)
+    return top - column.y
 
 
 def cover_blocks(plan: CoverPlan) -> list[ScheduleBlock]:
@@ -63,18 +83,30 @@ def legend_columns(model: ResolvedModel) -> list[list[tuple[Callable, float]]]:
     x0, y0, x1, y1 = content_box(LEDGER)
     width = (x1 - x0 - _GUTTER_IN * (_COLUMNS - 1)) / _COLUMNS
 
-    def of(title: str, marks: list) -> Callable:
-        return lambda page, x, top, wide: page.block(title, marks, x, top, wide)
+    def deep_of(draw: Callable) -> float:
+        return -draw(_Page(Figure(figsize=LEDGER), model, LEDGER), 0.0, 0.0, width)
 
-    groups = [of(title, marks) for title, marks in _marks(model)]
+    def of(title: str, marks: list) -> list[Callable]:
+        """The group as one block, or as many as a page's height makes it."""
+        def draw(page, x, top, wide):
+            return page.block(title, marks, x, top, wide)
+
+        if len(marks) < 2 or deep_of(draw) <= y1 - y0:
+            return [draw]
+        cut = next(n for n in range(len(marks) - 1, 0, -1) if n == 1 or deep_of(
+            lambda page, x, top, wide, n=n: page.block(title, marks[:n], x, top, wide)) <= y1 - y0)
+        more = title if title.endswith("(CONTINUED)") else f"{title} (CONTINUED)"
+        return [*of(title, marks[:cut]), *of(more, marks[cut:])]
+
+    groups = [draw for title, marks in _marks(model) for draw in of(title, marks)]
     groups.append(lambda page, x, top, _wide: page.plan_key(x, top))
     if view_index(model).cite("foundation.plan"):
-        groups.append(of("FOUNDATION PLAN MARKS", _foundation(model)))
+        groups += of("FOUNDATION PLAN MARKS", _foundation(model))
     groups.append(lambda page, x, top, wide: page.lines(x, top, wide))
     columns: list[list[tuple[Callable, float]]] = []
     left = 0.0
     for draw in groups:
-        deep = -draw(_Page(Figure(figsize=LEDGER), model, LEDGER), 0.0, 0.0, width)
+        deep = deep_of(draw)
         if deep > left or not columns:
             columns.append([])
             left = y1 - y0
@@ -97,4 +129,4 @@ def draw_legend(fig, model: ResolvedModel, columns: Sequence[list[tuple[Callable
     page.finish()
 
 
-__all__ = ["Row", "cover_blocks", "draw_legend", "index_block", "legend_columns"]
+__all__ = ["Row", "cover_blocks", "draw_legend", "head_lines", "index_block", "legend_columns"]
