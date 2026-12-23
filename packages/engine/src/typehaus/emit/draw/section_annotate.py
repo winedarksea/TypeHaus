@@ -262,7 +262,7 @@ def _grade_caption(b: SceneBuilder, paper: ClearPaper, cut: Cut, said: bool) -> 
                       low if over else top)
                 spot = paper.text_box(at, text, TAG_PT, "left", pad_pt=1.5)
                 room = run[-1][0] - run[0][0]
-                if room > (wide + 2.0 * air if over else 0.0) and paper.free(spot, over):
+                if room > (wide + 2.0 * air if over or said else 0.0) and paper.free(spot, over):
                     b.add(Text(anchor=at, content=text, height=TAG_PT * paper.per_pt,
                                height_pt=TAG_PT, layer="L-SITE-GRAD"))
                     paper.take(spot)
