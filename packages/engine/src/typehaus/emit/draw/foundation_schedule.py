@@ -1,7 +1,7 @@
 """S-100's keyed schedules, in a crew's words.
 
 Every row is read off the resolved model and named by its mark; a value the model does not
-carry says "not stated" here and is an open item on the sheet (``foundation_open_items``).
+carry cites its open item, which is listed on the sheet (``foundation_open_items``).
 """
 
 from __future__ import annotations
@@ -31,13 +31,18 @@ from typehaus.emit.draw.foundation_marks import (
     slabs_on_grade,
 )
 from typehaus.emit.draw.foundation_reinforcement import (
+    CONCRETE,
+    DRAIN_OUTLET,
     FIBER_ONLY,
+    SLAB_BASE,
+    SLAB_STEEL,
     _cover_text,
     column_reinforcement_schedule,
     fiber_only_slabs,
     is_stone_footing,
     reinforcement_schedule,
 )
+from typehaus.emit.draw.open_items import item_ref, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import (
     M_TO_FT,
@@ -67,7 +72,6 @@ __all__ = [
 ]
 
 SQ_M_TO_SQ_FT = 10.763910416709722
-NOT_STATED = "Not stated"
 
 
 def build_foundation_schedules(model: ResolvedModel) -> list[ScheduleTable]:
@@ -84,7 +88,7 @@ def build_foundation_schedules(model: ResolvedModel) -> list[ScheduleTable]:
 def mix_text(model: ResolvedModel, assembly: str | None) -> str:
     spec = concrete_spec_of(model.plan, assembly) if assembly else None
     if spec is None:
-        return NOT_STATED
+        return open_cell(CONCRETE)
     fiber = f", fiber {spec.fiber.dose_pcy:g} lb/cy" if spec.fiber is not None else ""
     return f"{spec.fc_psi:,.0f} psi{fiber}"
 
@@ -221,7 +225,7 @@ def _layer_words(model: ResolvedModel, layers: list[Layer], faces: str = "",
 def wall_construction(model: ResolvedModel, tag: str) -> str:
     assembly = model.plan.library.resolve_assembly(tag)
     if assembly is None:
-        return NOT_STATED
+        return "—"
     index = assembly.structure_index() or 0
     layers = [ly for ly in assembly.layers if _purpose(ly)]
     inside = {ly.material_ref for ly in assembly.layers[:index]}
@@ -301,7 +305,7 @@ def _bed_drain(model: ResolvedModel, marks: FoundationMarks, beds: list[Any]) ->
         return f"No pipe; stone drains {where}" if bed.in_drainage else "None"
     size = (f"{inches(bed.drain_tile_spec.diameter_m)} drain tile"
             if bed.drain_tile_spec is not None else "Drain tile")
-    return f"{size} {where}".strip() if where else f"{size}, outlet not stated"
+    return f"{size} {where}".strip() if where else f"{size}, outlet is {item_ref(DRAIN_OUTLET)}"
 
 
 # --- slabs ------------------------------------------------------------------------------
@@ -358,8 +362,8 @@ def _slab_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
             marks.slab[slab.tag], slab_use(model, slab), inches(slab.z1_m - slab.z0_m),
             f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF", elevation_feet(slab.z1_m),
             mix_text(model, slab.assembly), "See schedule" if spec is not None else
-            FIBER_ONLY if slab.tag in fiber else "None specified",
-            under_slab_text(model, slab) or NOT_STATED,
+            FIBER_ONLY if slab.tag in fiber else open_cell(SLAB_STEEL),
+            under_slab_text(model, slab) or open_cell(SLAB_BASE),
         ))
     return ScheduleTable(
         title="SLAB-ON-GRADE SCHEDULE",

@@ -173,16 +173,31 @@ def storey_views(model: ResolvedModel, storey: str, paper: tuple[float, float],
     return tuple(views)
 
 
+def part_window(model: ResolvedModel, storey: str, scale: float, view: StoreyView,
+                ) -> tuple[float | None, Box | None]:
+    """Where the match line of ``view`` runs, model inches, and its side of it."""
+    strip = match_height(model, storey) if view.half else None
+    if strip is None:
+        return None, None
+    y = min(strip[0] + _STRIP_IN * 12.0 / scale, (strip[0] + strip[1]) / 2.0)
+    return y, (-_FAR, -_FAR, _FAR, y) if view.half == "S" else (-_FAR, y, _FAR, _FAR)
+
+
+def emit_part_line(c: Canvas, house: ResolvedModel, model: ResolvedModel, storey: str,
+                   view: StoreyView, frame: Frame, y: float) -> None:
+    """The match line at ``y``, and the sheet past it."""
+    where = _beyond_sheet(house, view, match_height(model, storey))
+    emit_match_line(c, y, frame, view.half == "S", (
+        "MATCH LINE", f"{view.beyond}, {'NORTH' if view.half == 'S' else 'SOUTH'}"
+        + (f": SEE {where}" if where else "")))
+
+
 def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
               ) -> Part | None:
-    model, y, half = model_at_level(house, storey), None, view.half
-    if half:
-        strip = match_height(model, storey)
-        if strip is None:
-            return None
-        y = min(strip[0] + _STRIP_IN * 12.0 / scale, (strip[0] + strip[1]) / 2.0)
-    window = (None if y is None else (-_FAR, -_FAR, _FAR, y) if half == "S"
-              else (-_FAR, y, _FAR, _FAR))
+    model, half = model_at_level(house, storey), view.half
+    y, window = part_window(model, storey, scale, view)
+    if half and y is None:
+        return None
     c = Canvas(scale, window)
     c.name = view.id
     poche = emit_walls(c, model, storey)
@@ -235,9 +250,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     jambs = emit_jambs(c, model, storey, frame.located, poche, frame.inside)
     steps = emit_steps(c, frame.steps, poche)
     if y is not None:
-        emit_match_line(c, y, frame, half == "S", (
-            "MATCH LINE", f"{view.beyond}, {'NORTH' if half == 'S' else 'SOUTH'}"
-            + (f": SEE {where}" if (where := _beyond_sheet(house, view, strip)) else "")))
+        emit_part_line(c, house, model, storey, view, frame, y)
     bounds = c.bounds()
     assert bounds is not None
     under = {"foundation": view_at(house, (bounds[1] + bounds[3]) / 2.0 * M_PER_IN)} if half else {}

@@ -70,7 +70,7 @@ def _use(model: ResolvedModel, use: str) -> str:
 
 
 def _places(model: ResolvedModel, ref: str) -> list[str]:
-    from typehaus.emit.draw.schedules.structural_materials import wall_place
+    from typehaus.emit.draw.schedules.wood_framing import wall_place
 
     found: dict[str, None] = {}
     for element in model.plan.all_elements():

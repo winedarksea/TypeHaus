@@ -21,7 +21,7 @@
    view the set leaves out is not cited.
 2. **Sheets.** Views read together share a sheet when they fit one at a readable scale: opposite
    elevations, the baths, doors with windows, energy with the ventilation certificate, stairs with
-   guards, hardware with the engineering register (`GROUPS` in `emit/draw/sheet_groups.py`). A
+   guards, hardware with the engineering register, general notes with the open items (`GROUPS` in `emit/draw/sheet_groups.py`). A
    group that does not fit at its smallest scale stays apart. The shared sheet keeps its first number and no other
    sheet is renumbered. A view the house lists in `[[print.sheets]]` is left where the house puts
    it. Never write a sheet number into a note or a drawing: cite the view
@@ -82,8 +82,15 @@ An unknown id, a view listed twice or a number already taken stops the print and
   `sheet_style.py`, pens in `lineweights.py` and `pen_styles.py`. Pick a role; never pass a size.
 - Color helps and never carries meaning alone: every sheet must read in gray.
 - Sheets print names a builder knows, in US units. Model tags and check ids stay off the paper.
-- A fact the model does not hold is an open item on the sheet it belongs to, with who closes it.
-  It is not guessed and not left out silently.
+- A fact the model does not hold is an open item on the sheet it belongs to, with who closes it
+  and when (one of the five phrases of `DUE`). `emit/draw/open_items.py` holds the type;
+  `open_item_register.py` numbers every item of the house once, those only on full-set sheets
+  last, so the permit set lists 1 to N. The sheet's list, the cover, the register sheet (`general.open_items`) and the
+  empty cell (`open_cell(key)`, "Open item 14") all print that number. Nothing is guessed, and
+  nothing is left out silently. Items of one `row` print as one that names each subject, and the
+  register's SHEET column (`open_item_places.py`) has every sheet that prints the number.
+- A column or row with nothing in it is not printed (`schedules/table_facts.py`); a dash is for
+  "does not apply here". Counts and lists for buying go on full-set sheets, not permit ones.
 - `[print.review_stamp]` keeps the plan reviewer's stamp space blank on every 24x36 sheet.
 
 ## Marks

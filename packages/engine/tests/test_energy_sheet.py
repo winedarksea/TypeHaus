@@ -229,16 +229,16 @@ def test_the_posted_certificate_carries_every_item_r401_3_lists(catlin_model):
 
 
 def test_g005_never_invents_an_efficiency(catlin_model):
-    """A type that publishes no HSPF2/SEER2/AFUE prints NOT MODELLED, and a type that
+    """A type that publishes no HSPF2/SEER2/AFUE says so, and a type that
     does prints what it publishes. A certificate that states an efficiency nobody measured
     is worse than one that says the number is missing."""
-    from typehaus.emit.draw.schedules.energy import NOT_MODELLED, _equipment_rows
+    from typehaus.emit.draw.schedules.energy import _equipment_rows
 
     rows = _equipment_rows(catlin_model)
     assert rows
     efficiencies = {row[0]: row[-1] for row in rows}
-    assert NOT_MODELLED in efficiencies.values()
-    rated = [value for value in efficiencies.values() if value != NOT_MODELLED]
+    assert "Not stated" in efficiencies.values()
+    rated = [value for value in efficiencies.values() if value != "Not stated"]
     assert rated, "catlin authors at least one rated unit"
     assert all(value in ("Rated with its outdoor unit", "Electric resistance")
                or any(token in value for token in ("HSPF2", "SEER2", "AFUE", "SRE"))

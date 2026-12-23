@@ -196,15 +196,17 @@ def emit_keys(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel,
     linework a letter may not cover."""
     missed = []
     middle = (drawn.bounds[0] + drawn.bounds[2]) / 2.0 / M_PER_IN
+    lines = busy.buffer(paper.inches(KEY_HALF_IN) * 1.45)
+    near = busy.buffer(paper.inches(_CLEAR_IN))
     for showing in finishes_seen(model, drawn):
         text = keys.finishes.get(showing.row)  # type: ignore[arg-type]
         if text is None:
             continue
-        at = _on_surface(paper, showing.region, busy)
+        at = _on_surface(paper, showing.region, lines)
         if at is not None:
             draw_key(b, paper, text, at)
             continue
-        clear = overlay.difference(showing.region, busy.buffer(paper.inches(_CLEAR_IN)))
+        clear = overlay.difference(showing.region, near)
         target = _middle_of(showing.region if clear.is_empty else clear)
         side = -1.0 if target[0] < middle else 1.0
         if not lead_key(b, paper, text, target, (side, 0.0)):
@@ -224,14 +226,15 @@ def _middle_of(region: BaseGeometry) -> Pt:
     return (centre.x, centre.y)
 
 
-def _on_surface(paper: ClearPaper, region: BaseGeometry, busy: BaseGeometry) -> Pt | None:
-    """The clear spot for a letter nearest the middle of the largest part of ``region``."""
+def _on_surface(paper: ClearPaper, region: BaseGeometry, lines: BaseGeometry) -> Pt | None:
+    """The spot for a letter nearest the middle of the largest part of ``region``, its middle
+    off ``lines``."""
     half = paper.inches(KEY_HALF_IN)
     part = max(getattr(region, "geoms", (region,)), key=lambda g: g.area)
     inner = part.buffer(-half * 1.15, join_style="mitre")
     if inner.is_empty:
         return None
-    room = overlay.difference(inner, busy.buffer(half * 1.45))
+    room = overlay.difference(inner, lines)
     if room.is_empty:
         return None
     u0, z0, u1, z1 = room.bounds

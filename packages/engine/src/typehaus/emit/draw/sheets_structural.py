@@ -22,11 +22,15 @@ from typehaus.emit.draw.schedules import (
     _write_framing_bom,
     _write_hardware_schedule,
 )
+from typehaus.emit.draw.schedules.hardware_schedule import (
+    fastener_takeoff,
+    hardware_tables,
+    write_fastener_takeoff,
+)
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.schedules.structural import (
     engineering_register_blocks,
     framing_bom_tables,
-    hardware_tables,
 )
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import (
@@ -132,6 +136,10 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
                                   partial(engineering_register_blocks, house_dir=house_dir,
                                           report=report),
                                   sized=partial(_register_sized, preferences=preferences)))
+
+    if fastener_takeoff(model):
+        sheets.append(table_sheet("schedule.fasteners", "Fastener take-off",
+                                  write_fastener_takeoff, fastener_takeoff, sets=FULL_ONLY))
 
     return sheets
 

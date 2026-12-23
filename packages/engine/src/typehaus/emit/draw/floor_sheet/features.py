@@ -173,8 +173,10 @@ def _hidden(item, shape, low, high, items, shapes, cut) -> bool:
     return False
 
 
-def emit_stair_plan(c: Canvas, model: ResolvedModel, storey: str, rings) -> None:
-    """The stair symbol, its travel line re-lettered: one arrow a flight, the way it says."""
+def emit_stair_plan(c: Canvas, model: ResolvedModel, storey: str, rings,
+                    spare: bool = False) -> None:
+    """The stair symbol, its travel line re-lettered: one arrow a flight, the way it says.
+    ``spare``: UP or DN alone, where there is clear paper."""
     b = SceneBuilder(name="stairs")
     emit_stairs(b, model, storey, rings)
     going = {s.uid: s for s in model.stairs}
@@ -192,8 +194,9 @@ def emit_stair_plan(c: Canvas, model: ResolvedModel, storey: str, rings) -> None
         up = stair.storey == storey
         meets = any(math.dist(path[-1], other[-1]) < 0.4 * c.per
                     for i, (_s, other) in enumerate(ways) if i != index)
+        way = "UP" if up else "DN"
         _emit_run(c, _shortened(path, 0.16 * c.per) if meets else path,
-                  f"{'UP' if up else 'DN'} {stair.riser_count} R")
+                  way if spare else f"{way} {stair.riser_count} R", spare)
 
 
 def _shortened(path, by: float):
@@ -202,7 +205,7 @@ def _shortened(path, by: float):
     return list(substring(line, 0.0, max(line.length - by, line.length / 2)).coords)
 
 
-def _emit_run(c: Canvas, path, label: str) -> None:
+def _emit_run(c: Canvas, path, label: str, spare: bool = False) -> None:
     """The line from its lettering to its arrowhead."""
     line = LineString(path)
     w, h = c.size(label, TAG)
@@ -223,7 +226,7 @@ def _emit_run(c: Canvas, path, label: str) -> None:
             spots.append(((at.x + side * (w / 2 + 0.05 * c.per), at.y),
                           0.6 + 0.4 * i * line.length / steps / c.per))
     found = c.best((w, h), [s for s in spots if c.holds(s[0])])
-    if found is not None:
+    if found is not None and not (spare and found[1] >= HARD):
         c.text(found[0], label, TAG, layer="A-STAIR")
     c.keep_clear(line, 6.0)
     c.keep_clear(Point(hx, hy).buffer(size), HARD)

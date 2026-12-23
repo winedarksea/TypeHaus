@@ -4,8 +4,13 @@ fixtures and appliances that stand in it. A dash is a finish nobody has stated, 
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterator
+from typing import Any
+
+from typehaus.emit.draw.open_items import OpenItem, open_cell, open_items_table
 from typehaus.emit.draw.plan_labels import inches_fraction, room_name
-from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.component_words import (
     NONE,
     level_order,
@@ -22,10 +27,13 @@ from typehaus.resolve.model import ResolvedModel
 
 _SF_PER_M2 = 10.7639
 _OUTDOORS = "Outside"
+PRODUCTS = "finishes.products"   #: the open item of fixtures nobody has picked
 _COAT_IN = 0.03   #: a ceiling layer thinner than this is a coat, not a board
 
 
-def room_finish_tables(model: ResolvedModel) -> list[ScheduleTable]:
+def room_finish_tables(model: ResolvedModel) -> list[ScheduleBlock]:
+    from typehaus.emit.draw.schedules.specifications import interior_trim_blocks
+
     order = {room.tag: (level_order(model, room.storey), room_name(model, room.tag))
              for room in model.rooms}
     rows = []
@@ -36,6 +44,8 @@ def room_finish_tables(model: ResolvedModel) -> list[ScheduleTable]:
                      _say(model, [room.floor_finish] if room.floor_finish else []),
                      _base_finish(model, room), walls, wall_paint, ceiling, ceiling_paint,
                      f"{room.area_m2 * _SF_PER_M2:,.0f}"))
+    fixtures = _fixture_rows(model, order)
+    gaps = open_items_table(model, _unchosen(model))
     index = view_index(model)
     where = index.cite("schedule.paint") if has_paint_schedule(model) else ""
     if where and where == index.cite("schedule.finishes"):
@@ -47,26 +57,47 @@ def room_finish_tables(model: ResolvedModel) -> list[ScheduleTable]:
                       ("Walls and ceilings list every surface in the room.",
                        *((f"PT marks: see {where}.",) if where else ()))),
         ScheduleTable("FIXTURES AND APPLIANCES", ("ROOM", "ITEM", "PRODUCT", "QTY", "SIZE"),
-                      _fixture_rows(model, order)),
+                      fixtures),
+        *interior_trim_blocks(model),
+        *([gaps] if gaps is not None else []),
     ]
 
 
-def _fixture_rows(model: ResolvedModel, order: dict) -> tuple[tuple[str, ...], ...]:
+def _chosen(kind: Any) -> bool:
+    """A product, or a name that already carries the maker's model number."""
+    return bool(getattr(kind, "product_ref", None) or re.search(r"\b[A-Z]+-?\d{2,}", kind.name))
+
+
+def _unchosen(model: ResolvedModel) -> list[OpenItem]:
+    """The fixtures and appliances named by kind only."""
+    names = sorted({sentence(us_spelling(kind.name)) for _s, _i, kind in _placed(model)
+                    if not _chosen(kind)})
+    return [OpenItem(f"Fixtures and appliances with no product chosen: {'; '.join(names)}.",
+                     "Owner, before ordering", key=PRODUCTS)] if names else []
+
+
+def _placed(model: ResolvedModel) -> Iterator[tuple[str, Any, Any]]:
+    """Every fixture and appliance, by level, with its type."""
     types = {item.tag: item for item in (*model.plan.library.fixture_types,
                                          *model.plan.library.appliance_types)}
-    outdoors, found = _on_exterior_face(model), []
     for storey in model.plan.storeys:
         for item in model.plan.storey_elements(storey.tag):
-            if item.element_kind not in {"Fixture", "Appliance"} or item.type_ref not in types:
-                continue
-            kind, room = types[item.type_ref], getattr(item, "room", None)
-            inside = room if room and item.tag not in outdoors else None
-            name = sentence(us_spelling(kind.name))
-            product = product_name(model, getattr(kind, "product_ref", None))
-            found.append((order.get(inside, (1e6, "")), (
-                room_name(model, inside) if inside else _OUTDOORS, name,
-                NONE if product in name else product,
-                " x ".join(inches_fraction(round(d.inches * 8) / 8) for d in kind.footprint))))
+            if item.element_kind in {"Fixture", "Appliance"} and item.type_ref in types:
+                yield storey.tag, item, types[item.type_ref]
+
+
+def _fixture_rows(model: ResolvedModel, order: dict) -> tuple[tuple[str, ...], ...]:
+    outdoors, found = _on_exterior_face(model), []
+    for _storey, item, kind in _placed(model):
+        room = getattr(item, "room", None)
+        inside = room if room and item.tag not in outdoors else None
+        name = sentence(us_spelling(kind.name))
+        product = product_name(model, getattr(kind, "product_ref", None))
+        found.append((order.get(inside, (1e6, "")), (
+            room_name(model, inside) if inside else _OUTDOORS, name,
+            product if product != NONE and product not in name else
+            NONE if _chosen(kind) else open_cell(PRODUCTS, NONE),
+            " x ".join(inches_fraction(round(d.inches * 8) / 8) for d in kind.footprint))))
     found.sort(key=lambda entry: (entry[0], entry[1]))
     return tuple((room, name, product, str(n), size)
                  for n, (room, name, product, size) in counted(row for _key, row in found))

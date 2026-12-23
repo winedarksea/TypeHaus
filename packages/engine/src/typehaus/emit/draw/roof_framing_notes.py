@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from typehaus.emit.draw.diaphragm_notes import diaphragm_framing_notes
+from typehaus.emit.draw.issue_status import truss_design_item
 from typehaus.emit.draw.open_items import OpenItem
 from typehaus.emit.draw.roof_framing_level import (
     TRUSS,
@@ -203,10 +204,7 @@ def roof_open_items(model: ResolvedModel, frame: RoofFrame) -> list[OpenItem]:
             raised.setdefault(finding.check_id.rsplit(".", 1)[-1], []).append(finding)
     items = []
     if marks := _unsupplied(model, frame):
-        items.append(OpenItem(
-            f"{marks}: the supplier's sealed truss design drawings are not in this set. Sending "
-            f"them after the permit needs the building official's approval first"
-            f"{submittal_rule()}.", "Truss supplier, with the building official's approval"))
+        items.append(truss_design_item())
     if found := raised.get("design_loads"):
         stated = "no roof wind pressure" in found[0].message
         items.append(OpenItem(
@@ -218,14 +216,26 @@ def roof_open_items(model: ResolvedModel, frame: RoofFrame) -> list[OpenItem]:
                        ("spacing_unknown", "the member size and spacing are not stated.")):
         if found := raised.get(key):
             names = " and ".join(roof_name(model, f.element_tags[0]) for f in found)
-            items.append(OpenItem(f"{names}: {words}", "Designer, before roof framing"))
+            items.append(OpenItem(f"{names}: {words}", "Designer, before framing"))
     items += _heel_items(model, frame)
+    for roof in frame.roofs:
+        rows = getattr(model.plan.by_tag(roof.tag), "specified_reactions", None) or ()
+        if _unsupplied(model, frame, roof.tag) and not (rows and all(
+                r.design_uplift_lb is not None and r.capacity_lb is not None
+                and r.design_uplift_lb <= r.capacity_lb for r in rows)):
+            items.append(OpenItem(
+                f"{roof_name(model, roof.tag)}: the heel ties are not shown to carry the truss "
+                "uplift.", "Engineer or truss supplier", key=uplift_key(roof.tag)))
     return items
 
 
-def _unsupplied(model: ResolvedModel, frame: RoofFrame) -> str:
+def uplift_key(roof_tag: str) -> str:
+    return f"uplift.{roof_tag}"
+
+
+def _unsupplied(model: ResolvedModel, frame: RoofFrame, only: str = "") -> str:
     marks = [frame.marks[r.tag, m.child_key] for r in frame.roofs for m in r.members
-             if m.category == TRUSS
+             if m.category == TRUSS and only in ("", r.tag)
              and not getattr(model.plan.by_tag(r.tag), "published_reactions", ())]
     return mark_range(marks)
 

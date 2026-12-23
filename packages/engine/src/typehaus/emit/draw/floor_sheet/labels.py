@@ -118,7 +118,8 @@ def emit_ladders(c: Canvas, model: ResolvedModel, storey: str) -> None:
                 _beside(c, shape, ("LADDER",) if item.room else ("ESCAPE", "LADDER"))
 
 
-def emit_garage_below(c: Canvas, model: ResolvedModel, storey: str, hull: Polygon) -> None:
+def emit_garage_below(c: Canvas, model: ResolvedModel, storey: str, hull: Polygon,
+                      cite: bool = True) -> None:
     """A garage's stem walls enclose no room on the storey under it: say what they are."""
     own = [Polygon([to_in(p) for p in r.clear_face]).buffer(0) for r in model.rooms
            if r.storey == storey and len(r.clear_face) >= 3]
@@ -128,7 +129,7 @@ def emit_garage_below(c: Canvas, model: ResolvedModel, storey: str, hull: Polygo
         shape = Polygon([to_in(p) for p in room.clear_face]).buffer(0)
         at = shape.centroid
         if hull.contains(at) and not any(r.contains(at) for r in own):
-            where = view_index(model).cite(view_at(model, at.y * M_PER_IN))
+            where = view_index(model).cite(view_at(model, at.y * M_PER_IN)) if cite else ""
             _stack(c, (at.x, at.y), [("GARAGE FOUNDATION", NAME),
                                      *([(f"SEE {where}", NOTE)] if where else [])])
 
@@ -172,10 +173,14 @@ def alarm_glyph(c: Canvas, at, letter: str) -> None:
 
 
 def emit_opening_marks(c: Canvas, model: ResolvedModel, storey: str, escapes: set[str],
-                       poche: Polygon) -> list:
-    """An outside opening's mark in the strip outside the wall, a room door's beside its leaf."""
+                       poche: Polygon, spare: bool = False) -> list:
+    """An outside opening's mark in the strip outside the wall, a room door's beside its leaf.
+    ``spare``: one with no clear paper nearer to it than to another opening is left off, for
+    this plan is not the one that gives it."""
     marks, walls = opening_type_marks(model), {w.tag: w for w in cut_walls(model, storey)}
     shown, middle = [], poche.envelope.centroid
+    centres = {o.tag: to_in(at) for o in model.openings if spare and o.host_wall in walls
+               and cuts_through(o) and (at := opening_center(walls[o.host_wall], o)) is not None}
     for opening in sorted(model.openings, key=lambda o: o.width_m):
         wall = walls.get(opening.host_wall)
         at = opening_center(wall, opening) if wall is not None else None
@@ -199,14 +204,19 @@ def emit_opening_marks(c: Canvas, model: ResolvedModel, storey: str, escapes: se
         spots = []
         for side in (out,) if out else (1, -1):
             face = max(across) if side > 0 else -min(across)
-            for step in range(0, 9 if not out else 2):
+            for step in range(0, 9 if not out else 4 if spare else 2):
                 off = face + (_OFF_IN + 0.09 * step) * c.per + half
                 for slide in range(-6, 7):
                     s = slide / 6.0 * reach
                     own = 1.1 * step + 1.2 * abs(s) / c.per
                     spots.append(((x + nx * off * side + tx * s, y + ny * off * side + ty * s),
                                   own))
-        found = c.best((w, h), spots)
+        others = [p for tag, p in centres.items() if tag != opening.tag]
+        found = c.best((w, h), [spot for spot in spots if all(
+            math.dist(spot[0], p) > math.dist(spot[0], (x, y)) for p in others)])
+        if spare and (found is None or found[1] >= HARD):
+            c.lose(text, (x, y, x, y), kind="note", detail="no clear paper; its own page has it")
+            continue
         assert found is not None
         _mark(c, found[0], (w, h), text, opening.is_door, (x, y), poche)
         if opening.tag in escapes:
@@ -301,7 +311,9 @@ def emit_appliance_names(c: Canvas, model: ResolvedModel, storey: str) -> None:
             leader(c, _middle(shape), [(word, NOTE)])
 
 
-def emit_surface_names(c: Canvas, model: ResolvedModel, storey: str, decks: dict) -> None:
+def emit_surface_names(c: Canvas, model: ResolvedModel, storey: str, decks: dict,
+                       spare: bool = False) -> None:
+    """In each outdoor floor, or led to it; ``spare``, the name alone and only where it fits."""
     named: list[tuple[str, Polygon]] = []
     for tag, shape in sorted(decks.items(), key=lambda kv: -kv[1].area):
         if not c.holds((shape.centroid.x, shape.centroid.y)):
@@ -313,7 +325,7 @@ def emit_surface_names(c: Canvas, model: ResolvedModel, storey: str, decks: dict
         if c.window is not None:
             shape = shape.intersection(box(*c.window))
         words = name.split()
-        level = floor_level(model, tag) if name == "SUNKEN COURT" else ""
+        level = floor_level(model, tag) if name == "SUNKEN COURT" and not spare else ""
         tail = [level] if level else []
         for lines in ([name, *tail], [*words, *tail], words[-1:]):
             size = (max(c.size(t, NOTE)[0] for t in lines), c.size("X", NOTE)[1] * len(lines))
@@ -322,7 +334,8 @@ def emit_surface_names(c: Canvas, model: ResolvedModel, storey: str, decks: dict
                 _stack(c, found[0], [(t, NOTE) for t in lines])
                 break
         else:
-            leader(c, _middle(shape), [(t, NOTE) for t in [name, *tail]])
+            if not spare:
+                leader(c, _middle(shape), [(t, NOTE) for t in [name, *tail]])
 
 
 def _stack_size(c: Canvas, lines) -> tuple[float, float]:

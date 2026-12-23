@@ -18,6 +18,7 @@ from typehaus.emit.draw.field.front import (
     legend_columns,
     task_block,
 )
+from typehaus.emit.draw.field.overview import with_overviews
 from typehaus.emit.draw.field.pages import FieldPage, FieldSheet, plan_sheet
 from typehaus.emit.draw.field.signs import SignRoom
 from typehaus.emit.draw.field.strip import STRIP_IN
@@ -136,7 +137,8 @@ def plan_sheets(sheets: Sequence[SheetSpec], model: ResolvedModel, stamp: Review
             if first == _LEGEND:
                 with _as_parent(index_of(spec), None):
                     sheet = _with_legend(sheet, model)
-        planned.append(sheet)
+            with _as_parent(index_of(spec), None):
+                planned.append(with_overviews(sheet, spec, model))
     return planned, cover
 
 

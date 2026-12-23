@@ -3,7 +3,9 @@ what is still open, and the wall openings that take no unit."""
 
 from __future__ import annotations
 
+from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.energy_items import WINDOW_U
 from typehaus.emit.draw.schedules.opening_facts import (
     FULL_SET,
     IN_SECTION,
@@ -21,6 +23,7 @@ from typehaus.emit.draw.schedules.opening_facts import (
     product_name,
     room_of,
     side_names,
+    unchosen_cells,
     wall_place,
     with_content,
 )
@@ -34,9 +37,9 @@ UNIT_COLUMNS = ("MARK", "QTY", "ROOM", "LEVEL", "FACES", "OPERATION", "HINGE", "
 TYPE_COLUMNS = ("MARK", "QTY", "PRODUCT", "FRAME SIZE", "FRAME DEPTH", "U-FACTOR", "SHGC", "VT",
                 "GLASS")
 ROUGH_COLUMNS = ("WHERE", "LEVEL", "WHAT IT IS", "OPENING", "BOTTOM", "DEPTH")
-NOT_STATED = "Not stated"
 BY_CHOICE = "Yes, by choice"
-_SIZE_OPEN = "the maker's clear size is not stated."
+#: The permit checklist's own line for it.
+_CLEAR_SIZE, _PRODUCT = "Emergency escape and rescue openings", "window.product"
 
 _WORDS = {WindowOperation.FIXED: "Fixed", WindowOperation.CASEMENT: "Casement",
           WindowOperation.DOUBLE_HUNG: "Double hung", WindowOperation.SLIDER: "Sliding",
@@ -64,12 +67,11 @@ def window_tables(model, ordered, windows, marks) -> list[ScheduleBlock]:
     return tables
 
 
-def unit_rows(model, units, spec_of, marks) -> tuple[list[tuple], list[tuple[str, str]]]:
-    """``(opening, its row)`` in the schedule's order, and the open items they number."""
+def unit_rows(model, units, spec_of, marks) -> tuple[list[tuple], list[OpenItem]]:
+    """``(opening, its row)`` in the schedule's order, and their open items."""
     facts, refs = code_facts(model), detail_refs(model)
     items = _open_items(model, units, spec_of, marks, facts.escape)
-    size_open = next((n for n, item in enumerate(items, 1) if item[0].endswith(_SIZE_OPEN)), 0)
-    return located(model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs, size_open))
+    return located(model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs))
                            for o in units), alike=4, column=1, noun="unit"), items
 
 
@@ -89,13 +91,13 @@ def _unit_tables(model, units, windows, marks) -> list[ScheduleBlock]:
         _type_row(model, mark, group, spec_of[group[0].tag]) for mark, group in kinds.items()))
     notes = _notes(columns, body, level_datums(model, units))
     if "PRODUCT" not in types:
-        notes = (*notes, "No window here has a product chosen.")
+        notes = (*notes, f"No window here has a product chosen: {item_ref(_PRODUCT)}.")
     tables: list[ScheduleBlock] = [
         ScheduleTable("WINDOW SCHEDULE", columns, body),
-        ScheduleTable("WINDOW TYPES", types, type_rows),
+        ScheduleTable("WINDOW TYPES", types, unchosen_cells(types, type_rows, _PRODUCT)),
         NoteBlock("WINDOW NOTES", notes)]
-    if items:
-        tables.append(open_items(items))
+    if (gaps := open_items_table(model, items)) is not None:
+        tables.append(gaps)
     elevations = _elevations(model, kinds, spec_of)
     return [*tables, elevations] if elevations else tables
 
@@ -132,16 +134,11 @@ def _notes(columns, rows, datums: str) -> tuple[str, ...]:
     return (*notes, detail)
 
 
-def open_items(items) -> ScheduleTable:
-    return ScheduleTable("OPEN ITEMS ON THIS SHEET", ("NO.", "ITEM", "TO BE CLOSED BY (PROPOSED)"),
-                         tuple((str(n), *item) for n, item in enumerate(items, 1)))
-
-
 def _operation(spec) -> WindowOperation | None:
     return getattr(spec, "operation", None)
 
 
-def _unit_row(model, opening, spec, marks, facts, refs, size_open: int = 0) -> tuple[str, ...]:
+def _unit_row(model, opening, spec, marks, facts, refs) -> tuple[str, ...]:
     from typehaus.emit.draw.schedules.openings import _fi, ro_sill_m, size_pair
 
     sill = ro_sill_m(model, opening)
@@ -149,7 +146,7 @@ def _unit_row(model, opening, spec, marks, facts, refs, size_open: int = 0) -> t
     detail = refs.get(opening.tag, DetailRefs())
     fixed = _operation(spec) in (None, WindowOperation.FIXED)
     escape = opening.tag in facts.escape
-    missing = NOT_STATED if escape and not fixed else NONE
+    missing = open_cell(_CLEAR_SIZE) if escape and not fixed else NONE
     return (marks.get(opening.tag, NONE), room_of(model, opening), level_name(model, opening),
             facade(model, opening), _WORDS.get(_operation(spec), NONE),
             hinge_text(model, opening),
@@ -157,7 +154,7 @@ def _unit_row(model, opening, spec, marks, facts, refs, size_open: int = 0) -> t
             _fi(None if sill is None else sill + opening.height_m, 16),
             size_pair(*clear) if clear else missing, area_sf(*clear) if clear else NONE,
             NONE if not escape else "Yes" if clear
-            else f"Needed; size not confirmed, open item {size_open}",
+            else f"Needed; size not confirmed, {item_ref(_CLEAR_SIZE)}",
             tempered_text(spec, facts.glazing.get(opening.tag)),
             detail.section, detail.head, detail.sill)
 
@@ -216,30 +213,36 @@ def _frame_size_text(frame: tuple[float, float, float] | None) -> str:
     return size_pair(frame[0], frame[1], 16) if frame is not None else "Not resolved"
 
 
-def _open_items(model, units, spec_of, marks, escape) -> list[tuple[str, str]]:
+def _open_items(model, units, spec_of, marks, escape) -> list[OpenItem]:
     def those(test) -> str:
         return join_marks(marks.get(o.tag) for o in units if test(o, spec_of[o.tag]))
 
     items = []
     if found := those(lambda o, s: s is None):
-        items.append((f"{found}: no window type is chosen.", "Owner, before the window order"))
+        items.append(OpenItem(f"{found}: no window type is chosen.",
+                              "Owner, before ordering"))
+    if found := those(lambda o, s: s is not None and not getattr(s, "product_ref", None)):
+        items.append(OpenItem(f"{found}: no window product is chosen.",
+                              "Owner, before ordering", key=_PRODUCT))
     if found := those(lambda o, _s: o.hand.hinge is not None and not o.hand.hinge_stated):
-        items.append((f"{found}: hinge side is not chosen; the default is printed.",
-                      "Owner, before the window order"))
+        items.append(OpenItem(f"{found}: hinge side is not chosen; the default is printed.",
+                              "Owner, before ordering"))
     if found := those(lambda o, s: o.tag in escape and net_clear_m(o, s) is None):
-        items.append((f"{found}: escape windows; {_SIZE_OPEN}",
-                      "Window supplier, with the quote"))
+        items.append(OpenItem(f"{found}: escape windows; the maker's clear size is not stated.",
+                              "Window supplier, before ordering", key=_CLEAR_SIZE))
     if found := those(lambda o, _s: window_frame_dimensions(o) is None):
-        items.append((f"{found}: frame size is not resolved.", "Window supplier, with the quote"))
+        items.append(OpenItem(f"{found}: frame size is not resolved.",
+                              "Window supplier, before ordering"))
     if found := those(lambda o, s: s is not None and s.u_factor is None):
-        items.append((f"{found}: U-factor is not stated.", "Window supplier, with the quote"))
+        items.append(OpenItem(f"{found}: U-factor is not stated.",
+                              "Window supplier, before ordering", key=WINDOW_U))
     proud: dict[str, set] = {}
     for opening in units:
         depth = getattr(opening.window_seat, "proud_m", 0.0)
         if depth > 1e-4:
             proud.setdefault(_inches(depth), set()).add(marks.get(opening.tag))
-    items += [(f"{join_marks(found)}: the frame stands {depth} proud of its mounting plane; "
-               "trim not confirmed.", "Window supplier, before the order")
+    items += [OpenItem(f"{join_marks(found)}: the frame stands {depth} proud of its mounting "
+                       "plane; trim not confirmed.", "Window supplier, before ordering")
               for depth, found in proud.items()]
     return items
 

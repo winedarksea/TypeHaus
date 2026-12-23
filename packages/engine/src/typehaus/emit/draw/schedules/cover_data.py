@@ -12,6 +12,14 @@ from datetime import date
 from typing import TYPE_CHECKING, Any
 
 from typehaus.checks.soil import site_soil_bearing_psf, site_soil_class
+from typehaus.emit.draw.issue_status import SURVEY
+from typehaus.emit.draw.open_items import (
+    PROJECT_DATA,
+    house_address,
+    item_number,
+    item_ref,
+    open_cell,
+)
 from typehaus.emit.draw.site_metrics import building_heights, lot_area_ft2
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_titles import sentence, storey_name
@@ -41,22 +49,25 @@ def project_rows(model: ResolvedModel) -> list[Row]:
         return " ".join(str(getattr(holder, field, None) or NOT_STATED).split())
 
     lot = lot_area_ft2(site)
-    rows = [Row("Address", address(model) or NOT_STATED),
+    rows = [Row("Address", house_address(model) or NOT_STATED),
             Row("Owner", stated(project, "owner")),
             Row("Prepared by", stated(project, "preparer")),
             Row("Lot area", f"{lot:,.0f} sq ft" if lot else NOT_STATED),
             Row("Zoning district", stated(site, "zoning_district")),
             Row("Parcel ID", stated(site, "pin")),
             Row("Legal description", stated(site, "legal_description"))]
-    missing = [row.label for row in rows if row.value == NOT_STATED]
+    missing = [row.label if row.label == "Parcel ID" else row.label.lower()
+               for row in rows if row.value == NOT_STATED]
     said = [row for row in rows if row.value != NOT_STATED and row.label != "Address"]
     if missing:
-        said.append(Row("Not stated", ", ".join([missing[0], *(
-            name if name == "Parcel ID" else name.lower() for name in missing[1:])])))
+        listed = ", ".join(missing)
+        number = open_cell(PROJECT_DATA, "")
+        said.append(Row("Not stated", f"{number}: {listed}" if number else sentence(listed)))
     return said
 
 
 def address(model: ResolvedModel) -> str:
+    """As the title block has it, "TBD" and all."""
     project = model.plan.project
     found = getattr(project.site, "address", None) or getattr(project, "address", None)
     return " ".join(str(found or "").split())
@@ -116,7 +127,8 @@ def survey_status(model: ResolvedModel) -> tuple[str, str]:
         when = getattr(site, "survey_date", None)
         by = ", ".join(p for p in (site.survey_by, us_date(when) if when else None) if p)
         return "LOT SURVEYED", f"Survey: {by}." if by else "Surveyor and date not stated."
-    waits = "Setbacks and lot coverage are to be checked against a survey."
+    waits = "Setbacks and lot coverage are to be checked against a survey" + (
+        f", {item_ref(SURVEY)}." if item_number(SURVEY) else ".")
     return {"placeholder": ("PLACEHOLDER LOT, NO SURVEY",
                             f"The lot drawn is an example, not a real parcel. {waits}"),
             "plat": ("SURVEY PENDING", f"Lot lines are from records. {waits}")}.get(

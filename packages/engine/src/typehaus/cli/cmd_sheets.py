@@ -309,7 +309,7 @@ def print_sheets(
             printed_at=date.today().isoformat(), engine_version=engine_version(),
             content_hash=result.content_hash, issues=issues, issue_id=set_id)
         console.print(f"wrote {write_sheet_manifest(path.with_suffix('.json'), manifest)}")
-        print_issues(issues)
+        print_issues(issues, index, set_id)
     if handoff:
         with _layout_errors():
             _write_handoff_bundle(d, model, preferences, jurisdiction, size, report, checklist,

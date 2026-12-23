@@ -19,7 +19,9 @@ from typehaus.checks.structural.bracing_tables import (
 )
 from typehaus.checks.structural.sill_bearing import sill_anchor_notes
 from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine, drawn_lines
+from typehaus.emit.draw.braced_wall_open_items import braced_wall_open_items
 from typehaus.emit.draw.hardware_marks import hardware_items, part_marks
+from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.view_index import view_index
@@ -33,7 +35,6 @@ from typehaus.resolve.braced_walls import (
     KIND_INTERIOR,
     KIND_PLATE,
     diaphragm_roof_over,
-    resolved_braced_wall_panels,
 )
 from typehaus.resolve.model import ResolvedModel
 
@@ -72,7 +73,8 @@ def bracing_blocks(model: ResolvedModel, storey: str, lines: Sequence[SheetLine]
         _line_table(lines), _end_condition_table(lines), _factor_table(lines),
         _other_table(model, lines),
         _panel_table(lines, holds), _hold_down_table(model, holds),
-        _key(lines, holds, grid), _notes(model, storey, lines, strings)]
+        _key(lines, holds, grid), _notes(model, storey, lines, strings),
+        open_items_table(model, braced_wall_open_items(model, storey, lines))]
     return [block for block in blocks if block is not None]
 
 
@@ -302,7 +304,7 @@ def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> Schedul
             end = _END[_compass(s)[0 if near <= far else 1]]
             where = f"{s.mark}, {_length(max(0.0, min(near, far)))} from {end} end"
         cast = (f'Cast in, {hold.embedment_in:g}" deep' if hold.embedment_in is not None
-                else f"On {hold.anchor} anchor bolt" if hold.anchor else "Not stated")
+                else f"On {hold.anchor} anchor bolt" if hold.anchor else "—")
         load = hold.allowable
         rows.append((
             hold.mark, f"{hold.part} ({marks[hold.part]})" if hold.part in marks else hold.part,
@@ -318,7 +320,7 @@ def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> Schedul
         notes.append(f"AN marks are the parts on {parts}.")
     for part, load in dict((hold.part, hold.allowable) for hold in holds).items():
         notes.append(f"Fasten each {part} with {_fasteners(load.fasteners)}." if load is not None
-                     else f"{part}: fasteners not stated.")
+                     else f"{part}: fasten as its maker prints it.")
     return ScheduleTable("HOLD-DOWN SCHEDULE", (
         "MARK", "PART", "ON LINE", "ANCHORAGE", "TENSION", "FOR"),
         tuple(rows), tuple(notes))
@@ -361,7 +363,7 @@ def _key(lines: Sequence[SheetLine], holds: Sequence[HoldDown], grid: bool) -> N
 
 def _notes(model: ResolvedModel, storey: str, lines: Sequence[SheetLine],
            strings: str) -> NoteBlock:
-    """Sentences, numbered: what to build, what to check on site, what is still open."""
+    """Sentences, numbered: what to build, what to check on site."""
     notes = [strings] if strings else []
     methods = {g.panel.method for s in lines for _mark, g in s.panels}
     storeys = model.plan.level_of(storey)
@@ -411,18 +413,6 @@ def _notes(model: ResolvedModel, storey: str, lines: Sequence[SheetLine],
         notes.insert(0, "No braced wall panels are drawn: no line on this level needs them (IRC "
                         "R602.10)." + (" The schedule of lines gives the reason for each one."
                                        if lines else ""))
-    for s in _graded(lines):
-        if not s.evaluation.panels:
-            notes.append(f"Open item, line {s.mark}: no braced wall panel is shown on it. The "
-                         "designer adds the panels before the permit is issued.")
-        if s.evaluation.required_ft is None:
-            notes.append(f"Open item, line {s.mark}: the required length is not determined. "
-                         f"{'; '.join(s.evaluation.gaps)}. The designer closes it before the "
-                         "permit is issued.")
-    for tag in storeys:
-        for panel in resolved_braced_wall_panels(model, tag)[1]:
-            notes.append(f"Open item: braced wall panel {panel.tag} {panel.reason}. The designer "
-                         "closes it before framing.")
     return NoteBlock("BRACED WALL NOTES", tuple(notes))
 
 

@@ -177,6 +177,9 @@ before a release, so after changing what one covers, name its file.
   billed in `[wall_penetrations]`. Never author a `normal_gap` for a metal-wall device.
 - **A shower's door is `FixtureType.shower_enclosure`** (decision #152, `model/shower_enclosure.py`): `placeable_symbols/_shower_door.py` holds the one leaf-sector function (glyph, `resolve/shower_enclosures.py` record, BATH2's `door_swing_outline`); the record's `free_angle_degrees` (room face or body below the head) is graded by `code.MN_4714_0408_shower_door` against UPC 408.5's 22" opening, never IRC P2708.1 (struck in MN). A shower with no spec is UNKNOWN, a curtain N/A; the zone in front is `advisory.shower_door_swing`, since UPC 402.5 names only WCs and bidets.
 - **A bypass pair hangs inside its frame** (decision #187): `resolve/geometry_bypass_doors.sliding_door_dimensions` feeds the 3D leaves, the plan symbol and the canvas; `Door.swing` names the front-lane (pull) side. Graded by `integrity.bypass_door_fit`; `advisory.closet_door_access` reads what stands within 18" of a closet's sliding, pocket or bifold door, and `advisory.trim_device_clash` freestanding bodies against door casings.
+- **The 3D "Roof" level is `model.json`'s `roof_level`** (decision #188): `resolve/roof_level.py` names
+  every uid a roof carries (by uid or `host_ref`, never tag); the UI tags those parts `@roof` in place
+  of their storey (`level3dKey`, `levels3dOf`). Not a storey: `levelsOf` never lists it.
 - **A burner's vent pipes are authored; their rules are the maker's** (decision #179): `PipeSystem.FLUE`/
   `COMBUSTION_AIR` runs `serves` the appliance and end at its `vent_of_ref` terminal;
   `resolve/appliance_vents.py` chains them port to terminal into `ResolvedModel.appliance_vents`,

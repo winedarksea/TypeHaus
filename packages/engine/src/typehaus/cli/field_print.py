@@ -21,6 +21,7 @@ def write_field_print(model, house: Path, preferences, profile, report, checklis
     manifest. ``output`` defaults to the set's own name, ``permit_set_field.pdf``."""
     from typehaus._meta import engine_version
     from typehaus.cli.cmd_sheets import issue_status
+    from typehaus.cli.issue_gate import held_name, issue_or_stop
     from typehaus.emit.draw.field.write import write_field_set
     from typehaus.emit.draw.issue_status import engineering_line
     from typehaus.emit.draw.paper import ARCH_D
@@ -45,13 +46,14 @@ def write_field_print(model, house: Path, preferences, profile, report, checklis
         set_id = issue_id(content_hash, sheets)
         with set_issue_id(set_id), collect_issues() as issues:
             path, index = write_field_set(
-                model, output, sheets, preferences,
+                model, held_name(output), sheets, preferences,
                 title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}, field pages")
+    path = issue_or_stop(path, output, issues)
     console.print(f"wrote {path} ({len(index)} pages)")
     manifest = sheet_manifest(index, pdf_name=path.name, paper="ledger", issue=issue,
                               printed_at=date.today().isoformat(),
                               engine_version=engine_version(), content_hash=content_hash,
                               issues=worst_first(issues), issue_id=set_id)
     console.print(f"wrote {write_sheet_manifest(path.with_suffix('.json'), manifest)}")
-    print_issues(issues)
+    print_issues(issues, index, set_id)
     return path

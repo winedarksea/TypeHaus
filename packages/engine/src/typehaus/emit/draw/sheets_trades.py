@@ -28,11 +28,18 @@ from typehaus.emit.draw.schedules.grounding import (
     write_grounding_schedule,
 )
 from typehaus.emit.draw.schedules.mechanical import (
+    duct_part_tables,
     has_mechanical_schedule,
     mechanical_tables,
+    write_duct_parts,
     write_mechanical_schedule,
 )
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
+from typehaus.emit.draw.schedules.panels import (
+    has_runtime,
+    runtime_tables,
+    write_runtime_schedule,
+)
 from typehaus.emit.draw.schedules.plumbing import (
     has_plumbing_schedule,
     plumbing_tables,
@@ -118,6 +125,9 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
         sheets.append(table_sheet("schedule.ducts", "Duct and air terminal schedules",
                                   write_mechanical_schedule,
                                   mechanical_tables))
+        if duct_part_tables(model):
+            sheets.append(table_sheet("schedule.duct_parts", "Duct parts and supports",
+                                      write_duct_parts, duct_part_tables, sets=FULL_ONLY))
 
     electrical_storeys = [tag for tag in level_tags if has_electrical_content(at[tag], tag)]
     for index, storey_tag in enumerate(electrical_storeys, start=1):
@@ -165,5 +175,9 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
                                   write_label_schedule,
                                   label_tables,
                                   sets=FULL_ONLY))
+
+    if has_runtime(model):
+        sheets.append(table_sheet("schedule.backup", "Backup power runtime",
+                                  write_runtime_schedule, runtime_tables, sets=FULL_ONLY))
 
     return sheets

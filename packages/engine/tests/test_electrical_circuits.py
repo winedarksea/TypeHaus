@@ -1123,10 +1123,13 @@ def test_an_unstated_load_says_so_beside_every_total():
         circuits=(circuit("C1", 1, "Dishwasher"), circuit("C3", 3, "Bedroom receptacles"),
                   circuit("C5", 5, "Disposer", 900)),
         devices=(_PANEL, outlet("R1", 1, "C1"), outlet("R2", 2, "C3"), outlet("R3", 3, "C3"))))
-    panel, load = panel_tables(model)
+    panel, load, gaps = panel_tables(model)
     assert [row[-1] for row in panel.rows] == ["Not stated", "General", "900", "900"]
     assert "MAIN BREAKER NOT STATED" in panel.title and "Dishwasher" in panel.notes[0]
     said = dict(load.rows)
     assert said["Fixed appliances"] == "900 VA + 1 not stated"
     assert said["SERVICE DEMAND"].endswith("stated loads only")
     assert not any(value.startswith("0 VA") for value in said.values())
+    items = [row[1] for row in gaps.rows]
+    assert items[0] == "Load not stated: A-1 Dishwasher. The service demand leaves it out."
+    assert items[1] == "Panel A: the main breaker and the feeder size are not stated."

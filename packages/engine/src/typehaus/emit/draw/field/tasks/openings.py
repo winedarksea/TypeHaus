@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from functools import cached_property
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules import door_schedule, window_schedule
@@ -170,15 +171,11 @@ class Openings:
     def open_items(self, openings: Sequence) -> list[ScheduleBlock]:
         """The schedules' open items about these openings, under the numbers they have there."""
         here = {self.marks[o.tag] for o in openings}
-        rows = []
-        for items, door in zip(self._built[1:], (False, True), strict=True):
-            if any(o.is_door is door for o in openings):
-                rows += [(str(n), *item) for n, item in enumerate(items, 1)
-                         if here & set(item[0].partition(":")[0].split(", "))]
-        if not rows:
-            return []
-        return [ScheduleTable("OPEN ITEMS", ("NO.", "ITEM", "TO BE CLOSED BY (PROPOSED)"),
-                              tuple(rows))]
+        found = [item for items, door in zip(self._built[1:], (False, True), strict=True)
+                 if any(o.is_door is door for o in openings) for item in items
+                 if here & set(item.text.partition(":")[0].split(", "))]
+        table = open_items_table(self.model, found)
+        return [table] if table is not None else []
 
 
 def _about(line: str, columns: Sequence[str]) -> bool:

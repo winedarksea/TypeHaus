@@ -91,7 +91,13 @@ def legend_columns(model: ResolvedModel) -> list[list[tuple[Callable, float]]]:
     """G-003's drawn marks as columns, two to a page: ``(draw(page, x, top, width), height)``."""
     from matplotlib.figure import Figure
 
-    from typehaus.emit.draw.schedules.legend import _foundation, _marks, _Page
+    from typehaus.emit.draw.schedules.legend import (
+        MATERIALS,
+        _foundation,
+        _marks,
+        _materials,
+        _Page,
+    )
     from typehaus.emit.draw.view_index import view_index
 
     x0, y0, x1, y1 = content_box(LEDGER)
@@ -116,6 +122,7 @@ def legend_columns(model: ResolvedModel) -> list[list[tuple[Callable, float]]]:
     groups.append(lambda page, x, top, _wide: page.plan_key(x, top))
     if view_index(model).cite("foundation.plan"):
         groups += of("FOUNDATION PLAN MARKS", _foundation(model))
+    groups += of(MATERIALS, _materials(model))
     groups.append(lambda page, x, top, wide: page.lines(x, top, wide))
     columns: list[list[tuple[Callable, float]]] = []
     left = 0.0

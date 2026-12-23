@@ -305,14 +305,16 @@ _CHECKED = re.compile(r"[;,]?\s*proofread against.*$", re.S)
 
 
 def citation(text: str) -> str:
-    """A catalog note's source whole, less how it was checked; "Not stated" where the note
+    """A catalog note's source whole, less how it was checked; a dash where the note
     names no document, table or practice."""
     cleaned = plain(_CHECKED.sub("", text), {}).replace(" :", ":")
-    return cleaned if re.search(r"\d", cleaned) else "Not stated"
+    return cleaned if re.search(r"\d", cleaned) else DASH
 
 
 def room_words(model: ResolvedModel, tag: str | None) -> str:
-    return room_name(model, tag).capitalize() if tag else DASH
+    """``CHILD N`` -> ``Child N``: a letter alone keeps its capital."""
+    return re.sub(r"\b[a-z]\b", lambda m: m.group(0).upper(),
+                  room_name(model, tag).capitalize()) if tag else DASH
 
 
 def duct_size(duct) -> str:

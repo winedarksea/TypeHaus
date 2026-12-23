@@ -13,6 +13,7 @@ from typehaus.emit.draw.framing_hardware import (
     join_words,
 )
 from typehaus.emit.draw.hardware_marks import drawn_joints, hardware_items
+from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.roof_framing_level import (
     RIDGE,
     ROOF_MEMBER_CATEGORIES,
@@ -25,6 +26,7 @@ from typehaus.emit.draw.roof_framing_level import (
     spacing_words,
 )
 from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.structural_criteria import CRITERIA
 from typehaus.emit.draw.structural_common import (
     IN_PER_FT,
     feet_inches,
@@ -94,7 +96,8 @@ def truss_schedule(model: ResolvedModel, frame: RoofFrame) -> ScheduleTable:
             spacing_words(model, roofs[tag]), str(len(found)), feet_inches(member.length_m),
             feet_inches(_overall_m(member)),
             *((f"{load.flat_psf:.0f}", f"{load.drift_psf:.1f}" if load.drift_psf >= 0.05 else "0",
-               f"{load.total_psf:.1f}") if load else ("—", "—", "—"))))
+               f"{load.total_psf:.1f}") if load
+              else (open_cell(CRITERIA),) * 3)))
     return ScheduleTable(
         "ROOF TRUSS SCHEDULE",
         ("MARK", "TRUSS", "SIZE", "SPACING", "QTY", "SPAN", "WITH TAILS", "FLAT-ROOF SNOW PSF",

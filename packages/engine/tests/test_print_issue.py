@@ -26,7 +26,7 @@ def test_the_engineering_line_claims_a_seal_only_past_both_gates():
     truss = _item("Uplift connection capacity", "rafter/RF-1", Freshness.UNSEALED)
     draft = PermitChecklist("p", (wall, truss))
     assert engineering_line(draft, sealed_print=True) == (
-        "ENGINEERING NOT SEALED - 2 ITEMS OPEN, SEE G-001")
+        "ENGINEERING NOT SEALED - 2 ITEMS TO SEAL, SEE G-001")
     items = open_items(draft)
     assert items.to_seal == ("Retaining walls",) and len(items.maker) == 1
 
@@ -37,7 +37,7 @@ def test_the_engineering_line_claims_a_seal_only_past_both_gates():
     assert "OUT OF DATE" in engineering_line(stale, sealed_print=True)
     failing = PermitChecklist("p", (_item("w", "retaining_wall/W-1", Freshness.FRESH,
                                           Result.FAIL),))
-    assert "NOT COMPLETE - 1 ITEM " in engineering_line(failing, sealed_print=True)
+    assert "NOT COMPLETE - 1 CODE ITEM " in engineering_line(failing, sealed_print=True)
 
 
 def test_a_stale_seal_shows_beside_an_unsealed_item():

@@ -26,6 +26,7 @@ from typehaus.emit.draw.schedules.paged_tables import (
     draw_continues,
     draw_pieces,
     page_count,
+    paginate,
     write_tables,
 )
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
@@ -58,10 +59,11 @@ def paged(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -> 
     if any(view.blocks is None for view in spec.views):
         return [spec] if spec.pages is None else _pages(spec, spec.page, spec.pages())
     level = all(view.level for view in spec.views)
-    count = page_count(_tables(spec.views, model), paper, level=level)
+    pages = paginate(_tables(spec.views, model), paper, level=level)
     if len(spec.views) > 1:
-        _runs_on(spec, count)
-    return _pages(spec, spec.page or partial(_write_tables, views=spec.views, level=level), count)
+        _runs_on(spec, len(pages))
+    return _pages(spec, spec.page or partial(_write_tables, views=spec.views, level=level),
+                  max(1, len(pages)), pages)
 
 
 def holds(spec: SheetSpec, tables: Sequence[ScheduleBlock], model: ResolvedModel,
@@ -91,9 +93,11 @@ def stepped(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) -
     return here
 
 
-def _pages(spec: SheetSpec, page: Any, count: int) -> list[SheetSpec]:
+def _pages(spec: SheetSpec, page: Any, count: int,
+           pieces: Sequence[Sequence[Piece]] = ()) -> list[SheetSpec]:
     return [replace(spec, number=continuation_number(spec.number, at), pages=None,
                     title=spec.title if at == 0 else f"{spec.title} (cont.)",
+                    prints=tuple(pieces[at]) if at < len(pieces) else (),
                     page=partial(page, page=at)) for at in range(count)]
 
 
@@ -123,9 +127,9 @@ def _with_tables(spec: SheetSpec, drawings: tuple[SheetView, ...], model: Resolv
     tables, pages = flowed_tables(drawings, model, spec.number, blocks, paper)
     _runs_on(spec, len(pages))
     more = continuation_number(spec.number, 1) if len(pages) > 1 else ""
-    first = replace(spec, north_arrow=False, page=partial(
+    first = replace(spec, north_arrow=False, prints=tuple(pages[0]) if pages else (), page=partial(
         write_view_sheet, views=drawings, tables=tuple(tables), continues=more))
-    rest = _pages(spec, partial(_write_rest, pages=pages), len(pages))[1:]
+    rest = _pages(spec, partial(_write_rest, pages=pages), len(pages), pages)[1:]
     return [first, *rest]
 
 
@@ -162,11 +166,13 @@ def _drawn(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) ->
     plans = tuple((v.title, v.scene) for v in spec.views if isinstance(v.scene, SchedulePlan))
     blocks = shared_blocks(plans, model) if plans and not alone else []
     if blocks and schedules_fit(spec.views, model, spec.number, blocks, paper):
-        return [replace(spec, scene=None, north_arrow=False, page=partial(
+        return [replace(spec, scene=None, north_arrow=False, prints=tuple(blocks), page=partial(
             write_view_sheet, views=spec.views, blocks=tuple(blocks)))]
-    pages = len(companion_pages(plans, model, paper, alone)) if plans else 0
+    more_pages = companion_pages(plans, model, paper, alone) if plans else []
+    pages = len(more_pages)
     if lone is not None and alone:
-        first = replace(spec, scene=lone.scene, north_arrow=lone.north_arrow)
+        first = replace(spec, scene=lone.scene, north_arrow=lone.north_arrow, prints=(
+            plans[0][1](model).paper_schedules if plans else ()))
     else:
         more = continuation_number(spec.number, 1) if pages else ""
         first = replace(spec, scene=None, north_arrow=False,
@@ -174,6 +180,7 @@ def _drawn(spec: SheetSpec, model: ResolvedModel, paper: tuple[float, float]) ->
                                      steps_down="" if plans else spec.steps_down))
     return [first, *(replace(spec, number=continuation_number(spec.number, page), scene=None,
                              north_arrow=False, title=f"{spec.title} schedules",
+                             prints=tuple(more_pages[page - 1]),
                              page=partial(write_companion, plans=plans, alone=alone, page=page))
                      for page in range(1, pages + 1))]
 

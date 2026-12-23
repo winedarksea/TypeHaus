@@ -17,6 +17,7 @@ from collections.abc import Iterable
 from typing import NamedTuple
 
 from typehaus.emit.draw.model_memo import memo
+from typehaus.emit.draw.open_items import PROJECT_DATA, OpenItem, house_address, open_cell
 from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.component_words import (
@@ -27,6 +28,17 @@ from typehaus.emit.draw.schedules.component_words import (
     place_of,
     slab_words,
     walls_where,
+)
+from typehaus.emit.draw.schedules.door_open_items import U_FACTOR
+from typehaus.emit.draw.schedules.energy_items import (
+    AIR_LEAKAGE,
+    DUCT_WRAP,
+    EQUIPMENT,
+    INSULATION,
+    RADON,
+    RADON_FAN,
+    RIM_JOIST,
+    WINDOW_U,
 )
 from typehaus.emit.draw.schedules.opening_facts import NONE, counted
 from typehaus.emit.draw.structural_common import elevation_feet
@@ -44,22 +56,19 @@ WITH_OUTDOOR = "Rated with its outdoor unit"
 
 _BLANK = "____________"
 _LONG = "________________________________"
-_NO_R = f"{NOT_MODELLED}: R-{_BLANK}, type {_BLANK}"
 _DESIGN = "Design"
 _BUILDER = "Contractor"
 _TESTER = "Testing contractor"
 _MECHANICAL = "Mechanical contractor"
 _SUPPLIER = "Equipment supplier"
-_POSTED = ", before the certificate is posted"
 _W_PER_BTUH = 1.0 / 3.412142
 
 Line = tuple[str, str, str]
-Gap = tuple[str, str]
 
 
-def certificate(model: ResolvedModel, vent, leakage) -> tuple[ScheduleTable, list[Gap]]:
-    """The certificate whole, and what it still wants as ``(open item, who closes it)``."""
-    gaps: list[Gap] = []
+def certificate(model: ResolvedModel, vent, leakage) -> tuple[ScheduleTable, list[OpenItem]]:
+    """The certificate whole, and the open items its blanks wait on."""
+    gaps: list[OpenItem] = []
     rows = [*_house_rows(model, gaps),
             "INSULATION, WINDOWS AND DOORS", *_insulation_rows(model, gaps),
             *_glass_rows(model, gaps),
@@ -74,7 +83,7 @@ def certificate(model: ResolvedModel, vent, leakage) -> tuple[ScheduleTable, lis
             "AIR LEAKAGE",
             ("DESIGN ENVELOPE LEAKAGE",
              f"{leakage.ach50:g} ACH50 (limit {leakage.max_ach50:g})" if leakage.ach50 is not None
-             else f"{NOT_MODELLED} (limit {leakage.max_ach50:g} ACH50)", _DESIGN),
+             else f"{open_cell(AIR_LEAKAGE)} (limit {leakage.max_ach50:g} ACH50)", _DESIGN),
             ("TESTED ENVELOPE LEAKAGE", f"{_BLANK} ACH50 at 50 Pa, date {_BLANK}", _TESTER),
             ("TESTED DUCT LEAKAGE", f"{_BLANK} cfm at 25 Pa, date {_BLANK}", _TESTER),
             ("SIGNED", _LONG, _BUILDER)]
@@ -91,14 +100,15 @@ def certificate(model: ResolvedModel, vent, leakage) -> tuple[ScheduleTable, lis
 # --- the house --------------------------------------------------------------------------
 
 
-def _house_rows(model: ResolvedModel, gaps: list[Gap]) -> list[Line]:
+def _house_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
     project = model.plan.project
-    said = getattr(project.site, "address", None) or getattr(project, "address", None)
-    address = " ".join(str(said or "").split())
+    address = house_address(model)
     if not address:
-        gaps.append(("The address of the house is not stated.", f"Owner{_POSTED}"))
+        gaps.append(OpenItem("Project data not stated: address.", "Owner", key=PROJECT_DATA,
+                             broad=True))
     return [("HOUSE", project.name, _DESIGN),
-            ("ADDRESS", address or _LONG, _DESIGN if address else "Owner"),
+            ("ADDRESS", address or f"{open_cell(PROJECT_DATA)}: {_LONG}",
+             _DESIGN if address else "Owner"),
             ("DATE POSTED", _BLANK, _BUILDER),
             ("CONTRACTOR / INSTALLER", f"{_LONG}  License no. {_BLANK} "
              "(the homeowner's name, if acting as the general contractor)", _BUILDER)]
@@ -107,18 +117,26 @@ def _house_rows(model: ResolvedModel, gaps: list[Gap]) -> list[Line]:
 # --- the envelope -----------------------------------------------------------------------
 
 
-def _insulation_rows(model: ResolvedModel, gaps: list[Gap]) -> list[Line]:
-    rows = [_part(model, "CEILING / ROOF", "roof", _NO_R),
-            _part(model, "WALLS ABOVE GRADE", "above-grade wall", _NO_R)]
+def _no_r(key: str = INSULATION) -> str:
+    return f"{open_cell(key)}: R-{_BLANK}, type {_BLANK}"
+
+
+def _insulation_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
+    rows = [_part(model, "CEILING / ROOF", "roof", _no_r()),
+            _part(model, "WALLS ABOVE GRADE", "above-grade wall", _no_r())]
     rim = _rim(model)
     if not rim:
-        gaps.append(("Rim joist: the insulation is not stated.",
-                     f"Designer{_POSTED}"))
-    return [*rows, ("RIM JOIST", rim or _NO_R, _DESIGN if rim else "Designer"),
+        gaps.append(OpenItem("Rim joist: the insulation is not stated.", "Designer",
+                             key=RIM_JOIST))
+    if NOT_MODELLED in (ducts := _ducts(model)):
+        gaps.append(OpenItem("Ducts outside heated space: the insulation is not stated.",
+                             f"{_MECHANICAL}, before ordering", key=DUCT_WRAP))
+    return [*rows, ("RIM JOIST", rim or _no_r(RIM_JOIST), _DESIGN if rim else "Designer"),
             _part(model, "FOUNDATION / BASEMENT WALL", "foundation wall",
                   "None around heated space"),
             _part(model, "SLAB", "slab", "None under heated space"),
-            ("DUCTS OUTSIDE HEATED SPACE", _ducts(model), _DESIGN)]
+            ("DUCTS OUTSIDE HEATED SPACE", ducts.replace(NOT_MODELLED, open_cell(DUCT_WRAP)),
+             _DESIGN)]
 
 
 def _part(model: ResolvedModel, label: str, role: str, none: str) -> Line:
@@ -127,7 +145,7 @@ def _part(model: ResolvedModel, label: str, role: str, none: str) -> Line:
 
     rows = [row for row in envelope_rows(model) if row.role == role]
     if not rows:
-        return label, none, "Designer" if none == _NO_R else _DESIGN
+        return label, none, "Designer" if none == _no_r() else _DESIGN
     areas = {row.component: _area(model, role, row.component) for row in rows}
     by_value: dict[str, float] = {}
     for row in rows:
@@ -135,7 +153,7 @@ def _part(model: ResolvedModel, label: str, role: str, none: str) -> Line:
     # The widest value, then the widest part built to it.
     row = max(rows, key=lambda r: (by_value[r.provided], areas[r.component]))
     if row.verdict == "unknown":
-        return label, _NO_R, "Designer"
+        return label, _no_r(), "Designer"
     assembly = slab_words(model, row.component)[2] if role == "slab" else row.component
     made = insulation_words(model, assembly)
     if row.verdict == "n/a":
@@ -144,7 +162,7 @@ def _part(model: ResolvedModel, label: str, role: str, none: str) -> Line:
         found = model.plan.library.resolve_assembly(assembly)
         r = assembly_r_value(found, model.plan.library).value if found is not None else None
         value = ("No insulation" if made in ("None", NONE) else
-                 f"R-{r.r_us:.1f}: {made}" if r is not None else f"{_NO_R}, {made}")
+                 f"R-{r.r_us:.1f}: {made}" if r is not None else f"{_no_r()}, {made}")
         return label, f"{value}. None is required this far below grade", _DESIGN
     where = f". {walls_where(model, assembly)}" if role.endswith("wall") else ""
     return label, f"{row.provided}: {made}{where}", _DESIGN
@@ -217,13 +235,14 @@ def _ducts(model: ResolvedModel) -> str:
     return f"{max(by_value, key=lambda v: by_value[v])}. In {join_words(places)}"
 
 
-def _glass_rows(model: ResolvedModel, gaps: list[Gap]) -> list[Line]:
+def _glass_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
     from typehaus.emit.draw.schedules.energy import envelope_rows
 
     graded = {row.component for row in envelope_rows(model) if row.role in ("window", "door")}
     library, rows = model.plan.library, []
-    for label, name, types in (("WINDOWS", "Windows", library.window_types),
-                               ("EXTERIOR DOORS", "Exterior doors", library.door_types)):
+    for label, name, types, own in (
+            ("WINDOWS", "Windows", library.window_types, WINDOW_U),
+            ("EXTERIOR DOORS", "Exterior doors", library.door_types, U_FACTOR)):
         by_value: dict[tuple[str, str], float] = {}
         for spec in types:
             if spec.tag not in graded:
@@ -240,9 +259,9 @@ def _glass_rows(model: ResolvedModel, gaps: list[Gap]) -> list[Line]:
         u, heat = max(by_value, key=lambda value: by_value[value])
         missing = [what for what, value in (("U-factor", u), ("SHGC", heat)) if not value]
         if missing:
-            gaps.append((f"{name}: the {' and '.join(missing)} of the glass "
-                         f"{'are' if len(missing) > 1 else 'is'} not stated.",
-                         f"Window supplier{_POSTED}"))
+            gaps += [OpenItem(f"{name}: the {what} is not stated.", "Window supplier, before "
+                              "ordering", key=own if what == "U-factor" else "",
+                              broad=True) for what in missing]
         rows.append((label, f"{u or f'U-{_BLANK}'}, {heat or f'SHGC {_BLANK}'}",
                      "Window supplier" if missing else _DESIGN))
     return rows
@@ -359,7 +378,7 @@ def _efficiency(spec, kind: str = "") -> str:
     return WITH_OUTDOOR if kind in _INDOOR else NOT_MODELLED
 
 
-def _machine_rows(model: ResolvedModel, gaps: list[Gap]) -> list[Line]:
+def _machine_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
     machines = [m for m in _equipment_rows(model) if m.kind != "erv"]
     rows = []
     wants: dict[str, list[str]] = {}
@@ -382,11 +401,11 @@ def _machine_rows(model: ResolvedModel, gaps: list[Gap]) -> list[Line]:
                      + ". ".join(text for text in ratings if text),
                      _SUPPLIER if missing else _DESIGN))
     rows += _floor_heat(model, wants)
-    gaps += [(f"{sentence(what)} not stated: {'; '.join(dict.fromkeys(names))}.",
-              f"{_SUPPLIER}{_POSTED}") for what, names in wants.items()]
+    gaps += [OpenItem(f"{sentence(what)} not stated: {'; '.join(dict.fromkeys(names))}.",
+                      f"{_SUPPLIER}, before ordering") for what, names in wants.items()]
     if not rows:
-        gaps.append(("No heating, cooling or water heating equipment is chosen.",
-                     "Mechanical contractor, before the mechanical permit"))
+        gaps.append(OpenItem("No heating, cooling or water heating equipment is chosen.",
+                             "Mechanical contractor, before ordering", key=EQUIPMENT))
         rows = [("EQUIPMENT", f"None chosen. Type, maker, model, input, efficiency {_LONG}",
                  _MECHANICAL)]
     return rows
@@ -428,7 +447,7 @@ def _ventilation_rows(model: ResolvedModel, vent) -> list[Line]:
                     f"{vent.continuous_rate_cfm:.0f} cfm", _DESIGN)]
 
 
-def _radon_row(model: ResolvedModel, gaps: list[Gap]) -> Line:
+def _radon_row(model: ResolvedModel, gaps: list[OpenItem]) -> Line:
     """Where the radon fan is to go: the space kept on its vent pipe."""
     from typehaus.checks.code.mn_residential.radon_fan import fan_space
 
@@ -437,9 +456,10 @@ def _radon_row(model: ResolvedModel, gaps: list[Gap]) -> Line:
               if (space := memo(model, ("fan space", riser.tag),
                                 lambda riser=riser: fan_space(model, riser))) is not None]
     if not spaces:
-        gaps.append(("Radon fan: its place, now or later, is not stated." if risers else
-                     "Radon: no vent is stated, nor a place for its fan.",
-                     "Designer, before permit"))
+        gaps.append(OpenItem("Radon fan: its place, now or later, is not stated.", "Designer",
+                             key=RADON_FAN) if risers else
+                    OpenItem("Radon: no vent is stated, nor a place for its fan.", "Designer",
+                             key=RADON))
         return "RADON FAN", f"Place, now or later: {_LONG}", _BUILDER
     riser, (low, high) = spaces[0]
     where = "outside, on the wall" if riser.wall_ref else "in the attic"

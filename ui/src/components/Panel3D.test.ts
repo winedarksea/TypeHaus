@@ -21,6 +21,7 @@ import {
   archSoffitCircle, archSoffitSample, archSoffitSegmentCount, buildWall,
   createSmoothArchedWallLayerGeometry, wallLayerPieces, withoutCollinearVertices,
 } from "../three/builders/walls";
+import { buildSkinAbovePlate } from "../three/builders/wallSkin";
 import {
   buildFloor, buildFootingBedding, buildRoof, buildSolid, buildStair, FOOTING_BEDDING_COLOR,
 } from "../three/builders/structure";
@@ -637,6 +638,7 @@ export function runSelectionRegistrationTests() {
     category: "cladding", material: "standing-seam", p0: [0, 0], p1: [6, 0], z0_m: 3, z1_m: 4.5,
     z0_end_m: 3, z1_end_m: 4.5 } as Member];
   buildWall(skinGroups, skinned, [], [0, 0], "schematic", PALETTE, skins.picks, skins.byUid);
+  buildSkinAbovePlate(skinGroups, skinned, [0, 0], "schematic", PALETTE, skins.picks, skins.byUid);
   const band = ALL_TRADES.flatMap((t) => skinGroups[t].children)
     .find((c) => (c.userData.trades as string[] | undefined)?.join() === "siding") as THREE.Mesh;
   assert(band !== undefined, "The gable skin draws on the siding trade");

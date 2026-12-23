@@ -27,6 +27,7 @@ from typehaus.emit.draw.foundation_open_items import (
     waterproofing_verdict,
 )
 from typehaus.emit.draw.foundation_reinforcement import (
+    SLAB_BASE,
     electrode_footings,
     fiber_only_curbs,
     fiber_only_slabs,
@@ -37,6 +38,7 @@ from typehaus.emit.draw.foundation_schedule import (
     slab_use,
     under_slab_text,
 )
+from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.structural_common import elevation_feet, feet_inches
 from typehaus.resolve.model import ResolvedModel
 
@@ -216,7 +218,8 @@ def _soil_gas_course_notes(model: ResolvedModel, marks: FoundationMarks) -> list
         stack = under_slab_text(model, slab)
         mark = marks.slab[slab.tag]
         lines.append(f"Under slab {mark}, top first: {stack}." if stack else
-                     f"No gas-permeable course or membrane is specified under slab {mark}.")
+                     f"Under slab {mark}, gas-permeable course and membrane: "
+                     f"{open_cell(SLAB_BASE, 'none specified')}.")
     return lines
 
 
@@ -231,14 +234,16 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
     from typehaus.resolve.vent_termination import derived_termination_elevation
 
     if not risers:
-        return ["No radon vent is specified."]
+        from typehaus.emit.draw.schedules.energy_items import RADON
+
+        return [f"{open_cell(RADON, 'Open')}: no radon vent is specified."]
     circuits = {c.tag: c for c in model.plan.library.circuits}
     lines = []
     for riser in sorted(risers, key=lambda r: r.tag):
         top = derived_termination_elevation(model, riser)
         lines.append(f"Run a {riser.diameter_of('radon').inches:.0f}\" radon vent to "
                      + (f"EL. {elevation_feet(top)}, 12\" above the roof." if top is not None
-                        else "above the roof; its height is not stated."))
+                        else "12\" above the roof."))
         window = fan_space(model, riser)
         if window is not None:
             lines.append(f"Keep a {FAN_SPACE_DIAMETER.inches:.0f}\" diameter × "

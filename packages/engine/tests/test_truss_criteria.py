@@ -74,7 +74,7 @@ def test_floor_orders_carry_their_applied_loads(tables, catlin_ctx) -> None:
 def test_the_two_statuses_never_merge(tables) -> None:
     rows = [row for table in tables for row in table.rows if not isinstance(row, str)]
     assert sum(row[0] == "Structure under the trusses" for row in rows) == 4
-    assert sum(row[0] == "Truss design" and row[1].startswith("Open") for row in rows) == 4
+    assert sum(row[0] == "Truss design" and "supplier's" in row[1] for row in rows) == 4
 
 
 def test_supporting_structure_closes_and_the_component_stays_open(catlin_ctx) -> None:
