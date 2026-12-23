@@ -19,10 +19,13 @@ should reach for; the numbers are which rung the name lands on. Add a name befor
 number — a fourteenth literal is how the last thirteen happened.
 
 These are the weights a scene AUTHORS, shared with the DXF and the viewer. What a printed
-sheet's own rules and tables draw with is ``sheet_style``'s pens, off this same ladder.
+sheet's own rules and tables draw with is ``sheet_style``'s pens, off this same ladder; what
+a scene's weight prints at is :data:`PRINTED`.
 """
 
 from __future__ import annotations
+
+from itertools import pairwise
 
 #: ISO 128-2 preferred line widths, mm. Every constant below is one of these.
 LADDER = (0.13, 0.18, 0.25, 0.35, 0.50, 0.70, 1.00)
@@ -68,6 +71,21 @@ PT_PER_MM = 72.0 / 25.4
 def pt(width_mm: float) -> float:
     """A ladder weight as a printed pen."""
     return width_mm * PT_PER_MM
+
+
+#: What each scene weight prints at, mm. A scene's rungs step by 1.4, which paper, and more
+#: so its half-size copy, does not show; printed, a cut is twice an object line and an object
+#: line twice a light one. The DXF and the viewer keep the scene's own weights.
+PRINTED = ((0.0, 0.0), (0.13, 0.13), (0.18, 0.16), (0.25, 0.20), (0.35, 0.40), (0.50, 0.80),
+           (0.70, 0.95), (1.00, 1.30))
+
+
+def printed_pt(width_mm: float) -> float:
+    """The pen a scene's ``width_mm`` prints with, between the rows of :data:`PRINTED`."""
+    for (low, a), (high, b) in pairwise(PRINTED):
+        if width_mm <= high:
+            return pt(a + (b - a) * (width_mm - low) / (high - low))
+    return pt(width_mm * PRINTED[-1][1] / PRINTED[-1][0])
 
 
 def snap(width: float) -> float:

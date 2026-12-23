@@ -169,10 +169,13 @@ def index_of(sheets: Iterable[SheetSpec], every: Iterable[SheetSpec]) -> ViewInd
         for spec in every for view in spec.views}
     refs: dict[str, ViewRef] = {}
     pages: dict[str, list[str]] = {}
+    titles: dict[str, str] = {}
     for spec in sheets:
+        titles.setdefault(spec.number, spec.title)
         for view in spec.views:
             refs.setdefault(view.id, ViewRef(view.bubble, spec.number,
                                              alone=not shared[view.id]))
             pages.setdefault(view.id, []).append(spec.number)
     return ViewIndex(refs=refs, known=frozenset(shared),
-                     pages={view_id: tuple(found) for view_id, found in pages.items()})
+                     pages={view_id: tuple(found) for view_id, found in pages.items()},
+                     titles=titles)

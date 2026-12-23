@@ -13,6 +13,7 @@ from typehaus.emit.draw.key_plan import SHADE
 from typehaus.emit.draw.lineweights import CUT, PROFILE
 from typehaus.emit.draw.paper import NTS_LABEL
 from typehaus.emit.draw.pdf_navigation import add_link
+from typehaus.emit.draw.related_sheets import RelatedRow, related_rows
 from typehaus.emit.draw.scene import Hatch, Polyline
 from typehaus.emit.draw.sheet_furniture import (
     _draw_north_arrow,
@@ -34,21 +35,23 @@ from typehaus.emit.draw.sheet_style import (
     MARK,
     OBJECT_PEN,
     PROFILE_PEN,
-    PROJECT_NAME,
     SCREEN,
     SHEET_NUMBER,
+    SHEET_TITLE,
     TextRole,
+    clip_text,
     text_kw,
     text_width,
     wrap_text,
 )
+from typehaus.emit.draw.title_cells import RELATED_GID
 
 STRIP_IN = 1.20
 _PAD_IN = 0.10
-_NUMBER_PT = 26.0
+_NUMBER_PT = 36.0
 _KEY_IN = (1.75, STRIP_IN - 0.16)
 _NORTH_IN = 0.79                      #: the arrow with its air
-_ISSUE_IN, _DATE_IN, _SCALE_IN = 2.65, 1.75, 2.55
+_CORNER_IN, _ISSUE_IN, _DATE_IN, _SCALE_IN = 3.30, 2.40, 2.05, 2.55
 _BAR_IN = 2.3
 _FIGURE_IN = 0.15                      #: half the bar's end figure
 _LEAD = 1.28 / 72.0
@@ -74,8 +77,9 @@ class Strip:
 
 
 def draw_strip(fig, model, strip: Strip, size: Size, home: str = "") -> None:
-    """Border and strip. Cells from the right corner: sheet and page, date, issue, scale,
-    key plan; the title takes what is left. ``home`` is the page the sheet number opens."""
+    """Border and strip. Cells from the right corner: title, sheet and page; dates, issue,
+    scale, key plan; the related sheets take what is left. ``home`` is the page
+    the sheet number opens."""
     from matplotlib.patches import Rectangle
 
     ax = paper_axes(fig, size)
@@ -92,18 +96,15 @@ def draw_strip(fig, model, strip: Strip, size: Size, home: str = "") -> None:
         ax.plot([right, right], [foot, top], color=INK, linewidth=OBJECT_PEN)
         return right + _PAD_IN, width - 2 * _PAD_IN
 
-    wide = max(text_width(strip.number, SHEET_NUMBER, _NUMBER_PT), text_width(strip.at, HEADING),
-               text_width(strip.also, BODY)) + 2 * _PAD_IN
-    x, _m = cell(max(wide, 1.45))
-    ax.text(x, foot + 0.12, strip.number, va="bottom", **text_kw(SHEET_NUMBER,
-                                                                  fontsize=_NUMBER_PT))
-    if home:
-        add_link(strip.label, (x, foot + 0.12, x + wide, foot + 0.12 + _NUMBER_PT / 72.0), home)
-    _lines(ax, x, top - 0.09, wide, ((HEADING, strip.at), (BODY, strip.also)))
+    _corner(ax, *cell(_CORNER_IN), foot, top, strip, home)
     _dates(ax, *cell(_DATE_IN), top)
-    _issue(ax, *cell(_ISSUE_IN), top)
+    x, measure = cell(_ISSUE_IN)
+    _issue(ax, x, measure, top, strip.number)
+    ax.text(x, foot + 0.14, clip_text(strip.project, measure, BODY_HEAD), va="baseline",
+            **text_kw(BODY_HEAD))
     bar = bar_length(strip.bar_scale, _BAR_IN / strip.bar_scale) if strip.bar_scale else 0.0
-    _scale(ax, *cell(max(_SCALE_IN, bar + 2 * (_PAD_IN + _FIGURE_IN))), top, strip)
+    if strip.scale_label:
+        _scale(ax, *cell(max(_SCALE_IN, bar + 2 * (_PAD_IN + _FIGURE_IN))), top, strip)
     if strip.key is not None or strip.north:
         wide = (_KEY_IN[0] if strip.key else 0.0) + (_NORTH_IN if strip.north else 0.0)
         x, _m = cell(wide + 0.1)
@@ -112,51 +113,92 @@ def draw_strip(fig, model, strip: Strip, size: Size, home: str = "") -> None:
         if strip.north:
             _draw_north_arrow(fig, model, (right + wide - _NORTH_IN + 0.12, foot + 0.12,
                                            _NORTH_IN - 0.02, _NORTH_IN + 0.02), size)
-    _lines(ax, left + _PAD_IN, top - 0.09, right - left - 2 * _PAD_IN, (
-        (PROJECT_NAME, strip.project), (HEADING, strip.title),
-        *((BODY, line) for line in strip.under)), foot)
+    x, measure = left + _PAD_IN, right - left - 2 * _PAD_IN
+    y = _lines(ax, x, top - 0.09, measure, [(BODY, line) for line in (*strip.under, strip.also)])
+    _related(ax, x, measure, y, foot, strip.label, related_rows(model, strip.number))
     ax.set_xlim(0.0, size[0])
     ax.set_ylim(0.0, size[1])
 
 
-def _lines(ax, x: float, y: float, measure: float, rows: Sequence[tuple[TextRole, str]],
-           foot: float = 0.0) -> None:
-    """Lines down from ``y``; the project's name gives way to the title below it."""
-    rows = [(role, text) for role, text in rows if text]
-    sized = [(role, 11.0 if role is PROJECT_NAME else role.pt, line)
-             for role, text in rows
-             for line in wrap_text(text, measure, role, 11.0 if role is PROJECT_NAME else None)]
-    deep = sum(pt for _r, pt, _t in sized) * _LEAD
-    pitch = _LEAD * min(1.0, (y - foot - 0.05) / deep) if foot and deep else _LEAD
-    for role, pt, line in sized:
-        ax.text(x, y, line, va="top", **text_kw(role, fontsize=pt))
-        y -= pt * pitch
+def _corner(ax, x: float, measure: float, foot: float, top: float, strip: Strip,
+            home: str) -> None:
+    """The title over the sheet number, as on 24x36, and which page of the sheet this is."""
+    page = text_width(strip.at, HEADING)
+    pt = min(_NUMBER_PT, (measure - page - 0.15) / text_width(strip.number, SHEET_NUMBER, 1.0))
+    ax.text(x, foot + 0.14, strip.number, va="baseline", **text_kw(SHEET_NUMBER, fontsize=pt))
+    if home:
+        add_link(strip.label, (x, foot + 0.10, x + text_width(strip.number, SHEET_NUMBER, pt),
+                               foot + 0.14 + pt / 72.0), home)
+    ax.text(x + measure, foot + 0.14, strip.at, va="baseline", ha="right", **text_kw(HEADING))
+    size = SHEET_TITLE.pt
+    while size > BODY.pt and len(wrap_text(strip.title, measure, SHEET_TITLE, size)) > 2:
+        size -= 0.5
+    y = top - 0.09
+    for line in wrap_text(strip.title, measure, SHEET_TITLE, size):
+        ax.text(x, y, line, va="top", **text_kw(SHEET_TITLE, fontsize=size))
+        y -= size * 1.2 / 72.0
+
+
+def _related(ax, x: float, measure: float, y: float, foot: float, label: str,
+             rows: Sequence[RelatedRow]) -> None:
+    """RELATED SHEETS, a line each, as many as the strip has room for; every number a link."""
+    step = BODY_FLOOR.pt * _LEAD
+    room = int((y - foot - 0.06) / step)
+    if not rows or room < 2:
+        return
+    ax.text(x, y, "RELATED SHEETS", va="top", **text_kw(BODY_HEAD, fontsize=BODY_FLOOR.pt))
+    for row in rows[:room - 1]:
+        y -= step
+        at = x
+        for number in row.sheets:
+            wide = text_width(number, BODY_HEAD, BODY_FLOOR.pt)
+            if at + wide > x + measure:
+                break
+            ax.text(at, y, number, va="top", gid=RELATED_GID,
+                    **text_kw(BODY_HEAD, fontsize=BODY_FLOOR.pt))
+            add_link(label, (at, y - step, at + wide, y), number)
+            at += wide + 0.07
+        if x + measure - at > 0.5:
+            ax.text(at + 0.03, y, clip_text(row.title, x + measure - at - 0.03, BODY_FLOOR),
+                    va="top", **text_kw(BODY_FLOOR))
+
+
+def _lines(ax, x: float, y: float, measure: float,
+           rows: Sequence[tuple[TextRole, str]]) -> float:
+    """Lines down from ``y``; where they end."""
+    for role, text in rows:
+        for line in wrap_text(text, measure, role) if text else ():
+            ax.text(x, y, line, va="top", **text_kw(role))
+            y -= role.pt * _LEAD
+    return y
 
 
 def _dates(ax, x: float, measure: float, top: float) -> None:
-    from typehaus.emit.draw.title_block import print_date
+    from typehaus.emit.draw.title_block import issue_id, print_date
 
-    _lines(ax, x, top - 0.09, measure, ((CAPTION, "Date"), (BODY, print_date())))
-    y = top - 0.62
-    for name in ("Rev.", "Rev. date"):
-        ax.text(x, y, name, va="top", **text_kw(CAPTION))
-        ax.plot([x + text_width("Rev. date ", CAPTION) + 0.03, x + measure], [y - 0.15] * 2,
-                color=SCREEN, linewidth=DIMENSION_PEN)
-        y -= 0.27
+    known = [("Date", print_date()), ("Issue ID", issue_id())]
+    y, column = top - 0.21, text_width("Rev. date", CAPTION) + 0.10
+    for name, value in (*((n, v) for n, v in known if v), ("Rev.", ""), ("Rev. date", "")):
+        ax.text(x, y, name, va="baseline", **text_kw(CAPTION))
+        if value:
+            ax.text(x + column, y, clip_text(value, measure - column, BODY), va="baseline",
+                    **text_kw(BODY))
+        else:
+            ax.plot([x + column, x + measure], [y - 0.02] * 2, color=SCREEN,
+                    linewidth=DIMENSION_PEN)
+        y -= 0.265
 
 
-def _issue(ax, x: float, measure: float, top: float) -> None:
+def _issue(ax, x: float, measure: float, top: float, number: str) -> None:
     from typehaus.emit.draw.title_block import _ISSUE, _issue_color, issue_lines
 
-    purpose, notes = issue_lines()
+    purpose, notes = issue_lines(number)
     ax.text(x, top - 0.09, purpose, va="top",
             **text_kw(HEADING, color=_issue_color(_ISSUE.get())))
     _lines(ax, x, top - 0.31, measure, [(BODY, line) for line in notes])
 
 
 def _scale(ax, x: float, measure: float, top: float, strip: Strip) -> None:
-    if not strip.scale_label:
-        return
     said = "NO SCALE" if strip.scale_label == NTS_LABEL else f"SCALE {strip.scale_label}"
     ax.text(x, top - 0.09, said, va="top", **text_kw(HEADING))
     y = top - 0.31

@@ -75,6 +75,8 @@ class ViewIndex:
     known: frozenset[str] = frozenset()
     #: Every page of a view that runs past its sheet, ``S-602, S-602.1``.
     pages: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    #: The title of each sheet it prints.
+    titles: Mapping[str, str] = field(default_factory=dict)
 
     def ref(self, view_id: str) -> ViewRef | None:
         """Where ``view_id`` is drawn; ``None`` when this set leaves it out."""
