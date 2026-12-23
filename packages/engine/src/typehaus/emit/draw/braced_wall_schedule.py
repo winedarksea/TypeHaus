@@ -175,11 +175,13 @@ def _factor_table(lines: Sequence[SheetLine]) -> ScheduleTable | None:
     methods = sorted({g.panel.method for s in graded for g in s.evaluation.panels})
     notes = ["Base length: IRC Table R602.10.3(1), at the wind speed, story and line spacing "
              "shown. Items 1 to 8: Table R602.10.3(2). Required = base × every item."]
-    if not set(methods) & set(HOLD_DOWN_FACTOR_METHODS):
+    if not methods:
+        notes.append("Items 5, 6 and 8 depend on the panels, and none is shown.")
+    elif not set(methods) & set(HOLD_DOWN_FACTOR_METHODS):
         notes.append(f"Item 5 (end hold-downs) is not for method {', '.join(methods)}.")
     else:
         notes.append("Item 5 (end hold-downs) is not claimed.")
-    notes += _item_notes(graded)
+    notes += _item_notes(graded) if methods else []
     if any(text.startswith(_NOT_COUNTED) for s in graded for text in s.evaluation.not_taken):
         notes.append("The attic is not counted as a story (IRC R325.6). Its gable walls are in "
                      "item 2.")
