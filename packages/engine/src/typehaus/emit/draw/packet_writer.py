@@ -1,4 +1,5 @@
-"""``out/packets/<crew>.pdf``: chosen sheets of the full set behind a front page.
+"""``out/packets/<crew>.pdf``: chosen sheets of the full set behind a front page. The same
+sheets as site pages are ``field.packet``'s.
 
 Every sheet any packet wants is drawn once, as its own one-page PDF, by the set's composer;
 a packet is those pages in the set's order. Drawing is also when a sheet's references are
@@ -7,7 +8,7 @@ read, off the lettering itself, so the front page can list what a packet leaves 
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
@@ -16,13 +17,17 @@ from typing import TYPE_CHECKING, Any
 from typehaus.emit.draw.issue_status import open_items
 from typehaus.emit.draw.packet import (
     FRONT,
+    INDEXES,
+    Bound,
     cited_elsewhere,
     crew_checklist,
     crew_levels,
+    lists_open_items,
+    not_citing,
     packet_sheets,
     sheets_named,
 )
-from typehaus.emit.draw.packet_front import _INDEXES, FrontPage, write_front
+from typehaus.emit.draw.packet_front import FrontPage, write_front
 from typehaus.emit.draw.paper import composed_paper
 from typehaus.emit.draw.pdf_navigation import (
     Mark,
@@ -39,7 +44,7 @@ from typehaus.emit.draw.sheet_spec import SheetSpec
 from typehaus.emit.draw.sheet_writer import recorded_scales, set_paper, set_seal_block
 from typehaus.emit.draw.title_block import seal_block_for
 from typehaus.emit.trades import TRADE_LABELS
-from typehaus.takeoff.trade_sheets import EVERY_PACKET, detail_trades, item_trades
+from typehaus.takeoff.trade_sheets import detail_trades, item_trades
 
 if TYPE_CHECKING:
     from typehaus.checks.permit import PermitChecklist
@@ -48,9 +53,6 @@ if TYPE_CHECKING:
 
 #: No clock in the file: two prints of one model on one day are the same bytes.
 _META = {"CreationDate": None}
-
-#: Sheets that name others as an index or a sample, not as somewhere to look.
-_NOT_CITING = frozenset(EVERY_PACKET) - frozenset(_INDEXES)
 
 
 @dataclass(frozen=True)
@@ -61,43 +63,47 @@ class Drawn:
     cites: Mapping[str, frozenset[str]]
     links: tuple[Mark, ...]
     entries: Mapping[str, IndexEntry]
-
-
-@dataclass(frozen=True)
-class Written:
-    crew: Crew
-    path: Path
-    index: tuple[IndexEntry, ...]
+    open_on: frozenset[str] = frozenset()   #: those that list open items of their own
 
 
 def write_packets(model: ResolvedModel, index: Sequence[SheetSpec], crews: Sequence[Crew],
                   packages: Mapping[str, Any], folder: Path, *, suffix: str, preferences: Any,
                   profile: Any, checklist: PermitChecklist, paper: tuple[float, float],
-                  house_dir: Path) -> list[Written]:
-    """One PDF per crew. The caller has set the issue status; ``index`` is the full set's."""
+                  house_dir: Path, field: bool = False) -> list[Bound]:
+    """One PDF per crew, or its site pages (``field``). The caller has set the issue status;
+    ``index`` is the full set's."""
     named = detail_trades(model)
-    chosen = {crew.key: packet_sheets(index, crew.trades, crew_levels(model, crew, packages),
-                                      named)
-              for crew in crews}
-    wanted = {sheet.number for sheets in chosen.values() for sheet in sheets}
-    composed = composed_paper(paper)
+    chosen = [(crew, packet_sheets(index, crew.trades, crew_levels(model, crew, packages), named))
+              for crew in crews]
     folder.mkdir(parents=True, exist_ok=True)
+
+    def front(crew: Crew, cites: Mapping[str, Collection[str]],
+              open_on: Collection[str]) -> FrontPage:
+        sheets = dict((c.key, s) for c, s in chosen)[crew.key]
+        return FrontPage(
+            crew=crew, scope=tuple(TRADE_LABELS.get(t, t) for t in crew.trades),
+            sheets=tuple((s.number, s.title) for s in sheets),
+            cited=cited_elsewhere(sheets, index, cites),
+            indexes=tuple(s.number for s in sheets
+                          if any(view.id in INDEXES for view in s.views)),
+            items=_items(model, checklist, crew),
+            open_on=tuple(s.number for s in sheets if s.number in open_on))
+
+    if field:
+        from typehaus.emit.draw.field.packet import write_field_packets
+
+        return write_field_packets(model, index, chosen, front, folder, preferences)
+    wanted = {sheet.number for _crew, sheets in chosen for sheet in sheets}
+    composed = composed_paper(paper)
     out = []
     with (set_paper(composed), set_seal_block(seal_block_for(profile, house_dir)),
           set_review_stamp(review_stamp_for(preferences))):
         drawn = draw_pages(model, [s for s in index if s.number in wanted],
                            frozenset(sheet.number for sheet in index))
-        for crew in crews:
-            sheets = chosen[crew.key]
-            front = FrontPage(
-                crew=crew, scope=tuple(TRADE_LABELS.get(t, t) for t in crew.trades),
-                sheets=tuple((s.number, s.title) for s in sheets),
-                cited=cited_elsewhere(sheets, index, drawn.cites),
-                indexes=tuple(s.number for s in sheets
-                              if any(view.id in _INDEXES for view in s.views)),
-                items=_items(model, checklist, crew))
+        for crew, sheets in chosen:
             path = folder / f"{crew.key}{suffix}.pdf"
-            out.append(Written(crew, path, _bind(model, front, sheets, drawn, path, paper)))
+            out.append(Bound(crew, path, _bind(
+                model, front(crew, drawn.cites, drawn.open_on), sheets, drawn, path, paper)))
     return out
 
 
@@ -109,10 +115,14 @@ def draw_pages(model: ResolvedModel, sheets: Sequence[SheetSpec],
     from typehaus.emit.draw.sheets import draw_sheet
 
     named: set[str] = set()
+    open_on: set[str] = set()
 
-    def read(_number: str, fig: Any) -> None:
-        for text in sheet_texts(fig):
+    def read(number: str, fig: Any) -> None:
+        texts = sheet_texts(fig)
+        for text in texts:
             named.update(sheets_named(text, numbers))
+        if lists_open_items(texts):
+            open_on.add(number)
 
     pages: dict[str, bytes] = {}
     cites: dict[str, frozenset[str]] = {}
@@ -123,11 +133,12 @@ def draw_pages(model: ResolvedModel, sheets: Sequence[SheetSpec],
             with PdfPages(target, metadata=_META) as pdf:
                 draw_sheet(pdf, sheet, model)
             pages[sheet.number] = target.getvalue()
-            citing = not any(view.id in _NOT_CITING for view in sheet.views)
-            cites[sheet.number] = frozenset(named) - {sheet.number} if citing else frozenset()
+            cites[sheet.number] = (frozenset() if not_citing(sheet)
+                                   else frozenset(named) - {sheet.number})
         report_dead_references(numbers)   # of the whole set: the front page lists the rest
     return Drawn(pages, cites, tuple(links),
-                 {sheet.number: index_entry(sheet, scales) for sheet in sheets})
+                 {sheet.number: index_entry(sheet, scales) for sheet in sheets},
+                 frozenset(open_on))
 
 
 def _items(model: ResolvedModel, checklist: PermitChecklist, crew: Crew):

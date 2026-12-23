@@ -11,6 +11,7 @@
 | `--split` | also one PDF per sheet |
 | `--packet <crew>` | the sheets one crew works from, with their original numbers ([mn-permit-guide.md](mn-permit-guide.md)) |
 | `--paper ledger --field` | 11x17 pages at the sheet's own scale, to read and scale from on site |
+| `--packet <crew> --field` | one crew's sheets as those 11x17 pages, behind a front page of their own |
 
 ## How a set is put together
 

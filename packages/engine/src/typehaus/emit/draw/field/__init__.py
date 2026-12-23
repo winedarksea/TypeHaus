@@ -2,6 +2,6 @@
 their own scale, not shrunk.
 
 ``content`` reads a sheet's drawings, tables and notes off its views; ``tiles`` cuts a drawing
-too big for a page; ``pages`` lays a sheet out and draws it; ``write`` binds the set. Which
-sheets are printed is the caller's: ``write_field_set`` takes the list.
+too big for a page; ``pages`` lays a sheet out, ``draw`` draws it; ``write`` binds the set and
+``packet`` one crew's part of it. Which sheets are printed is the caller's.
 """

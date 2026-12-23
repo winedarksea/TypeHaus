@@ -141,6 +141,7 @@ def test_packets_are_served_by_their_manifest(client, catlin_house):
     (folder / "manifest.json").write_text(json.dumps({"packets": rows}), encoding="utf-8")
     for name in ("envelope.pdf", "stray.pdf"):
         (folder / name).write_bytes(b"%PDF-1.4\n")
-    assert [p["pdf"] for p in client.get("/packets").json()["packets"]] == ["envelope.pdf"]
+    listed = client.get("/packets").json()["packets"]   # written before editions had a key
+    assert [(p["pdf"], p["edition"]) for p in listed] == [("envelope.pdf", "sheet")]
     assert client.get("/packets/envelope.pdf").content.startswith(b"%PDF")
     assert client.get("/packets/stray.pdf").status_code == 404

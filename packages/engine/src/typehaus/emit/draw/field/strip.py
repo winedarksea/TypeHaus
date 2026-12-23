@@ -8,12 +8,12 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 from typehaus.emit.draw.field.drawing import Drawing
-from typehaus.emit.draw.field.tiles import LANE_IN, OVERLAP_IN, Tile
+from typehaus.emit.draw.field.signs import SignRoom, draw_signs
+from typehaus.emit.draw.field.tiles import FOOT, LANE_IN, LEFT, OVERLAP_IN, RIGHT, TOP, Tile, beside
 from typehaus.emit.draw.key_plan import SHADE
 from typehaus.emit.draw.lineweights import CUT, PROFILE
 from typehaus.emit.draw.paper import NTS_LABEL
 from typehaus.emit.draw.pdf_navigation import add_link
-from typehaus.emit.draw.related_sheets import RelatedRow, related_rows
 from typehaus.emit.draw.scene import Hatch, Polyline
 from typehaus.emit.draw.sheet_furniture import (
     _draw_north_arrow,
@@ -44,16 +44,17 @@ from typehaus.emit.draw.sheet_style import (
     text_width,
     wrap_text,
 )
-from typehaus.emit.draw.title_cells import RELATED_GID
 
 STRIP_IN = 1.20
 _PAD_IN = 0.10
 _NUMBER_PT = 36.0
 _KEY_IN = (1.75, STRIP_IN - 0.16)
 _NORTH_IN = 0.79                      #: the arrow with its air
+_PLACE = "Packet page 888 of 888"
 _CORNER_IN, _ISSUE_IN, _DATE_IN, _SCALE_IN = 3.30, 2.40, 2.05, 2.55
 _BAR_IN = 2.3
 _FIGURE_IN = 0.15                      #: half the bar's end figure
+_NO_MORE = "NOTHING MORE FOR THIS SHEET PAST THIS EDGE"
 _LEAD = 1.28 / 72.0
 _OUTLINE = 3.0                        #: of a drawing's width and height, its shape in lines
 
@@ -76,10 +77,11 @@ class Strip:
     north: bool = False
 
 
-def draw_strip(fig, model, strip: Strip, size: Size, home: str = "") -> None:
+def draw_strip(fig, model, strip: Strip, size: Size, home: str = "", *,
+               signs: bool = True) -> SignRoom:
     """Border and strip. Cells from the right corner: title, sheet and page; dates, issue,
-    scale, key plan; the related sheets take what is left. ``home`` is the page
-    the sheet number opens."""
+    scale, key plan; the related sheets take what is left, or not ``signs``, nothing: their
+    room is returned. ``home`` is the page the sheet number opens."""
     from matplotlib.patches import Rectangle
 
     ax = paper_axes(fig, size)
@@ -96,7 +98,8 @@ def draw_strip(fig, model, strip: Strip, size: Size, home: str = "") -> None:
         ax.plot([right, right], [foot, top], color=INK, linewidth=OBJECT_PEN)
         return right + _PAD_IN, width - 2 * _PAD_IN
 
-    _corner(ax, *cell(_CORNER_IN), foot, top, strip, home)
+    _corner(ax, *cell(_CORNER_IN), foot, top, strip, home,
+            beside="" if signs else _PLACE)
     _dates(ax, *cell(_DATE_IN), top)
     x, measure = cell(_ISSUE_IN)
     _issue(ax, x, measure, top, strip.number)
@@ -115,19 +118,19 @@ def draw_strip(fig, model, strip: Strip, size: Size, home: str = "") -> None:
                                            _NORTH_IN - 0.02, _NORTH_IN + 0.02), size)
     x, measure = left + _PAD_IN, right - left - 2 * _PAD_IN
     y = _lines(ax, x, top - 0.09, measure, [(BODY, line) for line in (*strip.under, strip.also)])
-    # Four lines fit, so this sheet's own other parts give way to the sheets that explain it.
-    base = strip.number.partition(".")[0]
-    rows = sorted(related_rows(model, strip.number), key=lambda row: all(
-        number.partition(".")[0] == base for number in row.sheets))
-    _related(ax, x, measure, y, foot, strip.label, rows)
+    beside = SignRoom(x, y, measure, foot, (title_box(size)[2] - _PAD_IN, foot + 0.33))
+    if signs:
+        draw_signs(ax, model, beside, strip.number, strip.label)
     ax.set_xlim(0.0, size[0])
     ax.set_ylim(0.0, size[1])
+    return beside
 
 
 def _corner(ax, x: float, measure: float, foot: float, top: float, strip: Strip,
-            home: str) -> None:
-    """The title over the sheet number, as on 24x36, and which page of the sheet this is."""
-    page = text_width(strip.at, HEADING)
+            home: str, beside: str = "") -> None:
+    """The title over the sheet number, as on 24x36, and which page of the sheet this is.
+    The number leaves ``beside`` room for the longest line a packet lays over ``strip.at``."""
+    page = max(text_width(strip.at, HEADING), text_width(beside, BODY))
     pt = min(_NUMBER_PT, (measure - page - 0.15) / text_width(strip.number, SHEET_NUMBER, 1.0))
     ax.text(x, foot + 0.14, strip.number, va="baseline", **text_kw(SHEET_NUMBER, fontsize=pt))
     if home:
@@ -141,30 +144,6 @@ def _corner(ax, x: float, measure: float, foot: float, top: float, strip: Strip,
     for line in wrap_text(strip.title, measure, SHEET_TITLE, size):
         ax.text(x, y, line, va="top", **text_kw(SHEET_TITLE, fontsize=size))
         y -= size * 1.2 / 72.0
-
-
-def _related(ax, x: float, measure: float, y: float, foot: float, label: str,
-             rows: Sequence[RelatedRow]) -> None:
-    """RELATED SHEETS, a line each, as many as the strip has room for; every number a link."""
-    step = BODY_FLOOR.pt * _LEAD
-    room = int((y - foot - 0.06) / step)
-    if not rows or room < 2:
-        return
-    ax.text(x, y, "RELATED SHEETS", va="top", **text_kw(BODY_HEAD, fontsize=BODY_FLOOR.pt))
-    for row in rows[:room - 1]:
-        y -= step
-        at = x
-        for number in row.sheets:
-            wide = text_width(number, BODY_HEAD, BODY_FLOOR.pt)
-            if at + wide > x + measure:
-                break
-            ax.text(at, y, number, va="top", gid=RELATED_GID,
-                    **text_kw(BODY_HEAD, fontsize=BODY_FLOOR.pt))
-            add_link(label, (at, y - step, at + wide, y), number)
-            at += wide + 0.07
-        if x + measure - at > 0.5:
-            ax.text(at + 0.03, y, clip_text(row.title, x + measure - at - 0.03, BODY_FLOOR),
-                    va="top", **text_kw(BODY_FLOOR))
 
 
 def _lines(ax, x: float, y: float, measure: float,
@@ -268,26 +247,42 @@ def _outline(drawing: Drawing) -> list[list[tuple[float, float]]]:
 def draw_match_lines(ax, tile: Tile, tiles: Sequence[Tile], at: tuple[float, float], label: str,
                      name) -> None:
     """The heavy line at each cut edge of ``tile``, whose window's corner stands at ``at``, and
-    past the drawing the page it goes on to: ``name(index) -> (its words, its link)``."""
-    beside = {(t.column, t.row): i for i, t in enumerate(tiles)}
+    past the drawing the pages it goes on to: ``name(index) -> (its words, its link)``. An edge
+    whose other side has no page says so."""
     x, y = at[0] - tile.window[0], at[1] - tile.window[1]
-    wx0, wy0, wx1, wy1 = (tile.window[0] + x, tile.window[1] + y,
-                          tile.window[2] + x, tile.window[3] + y)
-    off = OVERLAP_IN + LANE_IN / 2.0
-    for step, turn in (((-1, 0), 90.0), ((1, 0), 90.0), ((0, -1), 0.0), ((0, 1), 0.0)):
-        there = beside.get((tile.column + step[0], tile.row + step[1]))
-        if there is None:
+    shift, off = (x, y, x, y), OVERLAP_IN + LANE_IN / 2.0
+    window = [v + d for v, d in zip(tile.window, shift, strict=True)]
+    for side, out in ((LEFT, -1.0), (RIGHT, 1.0), (FOOT, -1.0), (TOP, 1.0)):
+        if abs(tile.core[side] - tile.window[side]) < OVERLAP_IN / 2.0:
             continue
-        words, target = name(there)
-        if step[0]:
-            line = (tile.core[0] if step[0] < 0 else tile.core[2]) + x
-            ends, mid = ([line, line], [wy0, wy1]), (line + step[0] * off, (wy0 + wy1) / 2.0)
-        else:
-            line = (tile.core[3] if step[1] < 0 else tile.core[1]) + y
-            ends, mid = ([wx0, wx1], [line, line]), ((wx0 + wx1) / 2.0, line - step[1] * off)
-        ax.plot(*ends, color=INK, linewidth=CUT_PEN, dashes=(12, 3, 3, 3, 3, 3), zorder=5)
+        upright, along = side in (LEFT, RIGHT), 1 - side % 2
+        line, ends = tile.core[side] + shift[side], (window[along], window[along + 2])
+        there = beside(tile, tiles, side)
+        if there:
+            ax.plot(*([line, line], ends) if upright else (ends, [line, line]), color=INK,
+                    linewidth=CUT_PEN, dashes=(12, 3, 3, 3, 3, 3), zorder=5)
+        said = _named(tile, tiles, there, along, shift[along], name) if there else [
+            (_NO_MORE, "", sum(ends) / 2.0)]
+        for text, target, middle in said:
+            mid = (line + out * off, middle) if upright else (middle, line + out * off)
+            ax.text(*mid, text, rotation=90.0 if upright else 0.0, ha="center", va="center",
+                    **text_kw(MARK))
+            if target:
+                half = (text_width(text, MARK) / 2.0, 0.08)
+                u, v = half[::-1] if upright else half
+                add_link(label, (mid[0] - u, mid[1] - v, mid[0] + u, mid[1] + v), target)
+
+
+def _named(tile: Tile, tiles: Sequence[Tile], there: Sequence[int], along: int, shift: float,
+           name) -> list[tuple[str, str, float]]:
+    """``(words, link, middle)`` for each page across one match line that shares enough of it to
+    letter; at least the one that shares most."""
+    out = []
+    for i in there:
+        words, target = name(i)
         text = f"MATCH LINE: SEE {words}"
-        ax.text(*mid, text, rotation=turn, ha="center", va="center", **text_kw(MARK))
-        half = (text_width(text, MARK) / 2.0, 0.08)
-        u, v = half if not turn else half[::-1]
-        add_link(label, (mid[0] - u, mid[1] - v, mid[0] + u, mid[1] + v), target)
+        a = max(tile.core[along], tiles[i].core[along]) + shift
+        b = min(tile.core[along + 2], tiles[i].core[along + 2]) + shift
+        if not out or b - a > text_width(text, MARK):
+            out.append((text, target, (a + b) / 2.0))
+    return out

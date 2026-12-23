@@ -44,9 +44,6 @@ _NAME_LEAST_PT = 30.0
 _LEFT_SHARE = 0.5
 _CITED_ON = 4   #: sheets named in full before "and 3 more"
 
-#: General sheets that index the whole set: what only they name is one line, not a row each.
-_INDEXES = ("general.notes",)
-
 
 @dataclass(frozen=True)
 class FrontPage:
@@ -56,6 +53,7 @@ class FrontPage:
     cited: tuple[Citation, ...]
     indexes: tuple[str, ...]               #: numbers of the sheets that index the set
     items: OpenItems
+    open_on: tuple[str, ...] = ()          #: sheets here that list open items of their own
 
 
 def cited_block(page: FrontPage) -> ScheduleBlock:
@@ -78,17 +76,25 @@ def _some(numbers: Sequence[str]) -> str:
     return f"{shown} and {more} more" if more > 0 else shown
 
 
-def items_block(items: OpenItems) -> ScheduleBlock:
-    title = "OPEN ITEMS FOR THIS CREW"
+def items_block(page: FrontPage) -> ScheduleBlock:
+    """What is on hold for the crew, and the sheets that list more."""
+    title, items = "ON HOLD: OPEN ITEMS FOR THIS CREW", page.items
+    more = (f"Read the open items printed on {_and(page.open_on)} too.",) if page.open_on else ()
     rows = [*((name, "Engineer's seal") for name in items.to_seal),
             *((name, "Truss maker's sealed design") for name in items.maker),
             *((name, "An answer that meets the code") for name in items.unresolved),
             *((name, "Confirmation") for name in items.other)]
     if not rows:
-        return NoteBlock(title, ("None.",), numbered=False)
+        return NoteBlock(title, ("None for the whole crew.", *more) if more else ("None.",),
+                         numbered=False)
     return ScheduleTable(title, ("NO.", "ITEM", "WAITS ON"),
                          tuple((str(n), *row) for n, row in enumerate(rows, 1)),
-                         (f"The cover, {COVER}, lists the open items of the whole project.",))
+                         (*more,
+                          f"The cover, {COVER}, lists the open items of the whole project."))
+
+
+def _and(numbers: Sequence[str]) -> str:
+    return " and ".join((", ".join(numbers[:-1]), numbers[-1])) if len(numbers) > 1 else numbers[0]
 
 
 def write_front(pdf, model: ResolvedModel, page: FrontPage,
@@ -98,7 +104,7 @@ def write_front(pdf, model: ResolvedModel, page: FrontPage,
     split = x0 + (x1 - x0) * _LEFT_SHARE
     stamp = keep_out(size)
     beside = Area(split + GUTTER_IN, y0 + HEADING_IN, x1, y1, (stamp,) if stamp else ())
-    pages = paginate([cited_block(page), items_block(page.items)], size, [beside], level=False)
+    pages = paginate([cited_block(page), items_block(page)], size, [beside], level=False)
     title = f"Trade packet: {page.crew.title}"
     for number, pieces in enumerate(pages):
         name = continuation_number(FRONT, number)

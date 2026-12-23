@@ -16,6 +16,8 @@ from typehaus.emit.draw.sheet_spec import SheetSpec
 from typehaus.takeoff.trade_sheets import EVERY_PACKET, item_trades, views_for
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from typehaus.checks.permit import PermitChecklist
     from typehaus.resolve.model import ResolvedModel
     from typehaus.takeoff.crews import Crew
@@ -25,6 +27,22 @@ FRONT = "PKT"
 
 _NUMBER = re.compile(r"(?<![\w-])([GCSAPME]-\d+(?:\.\d+)*)"
                      r"(?:\s+to\s+([GCSAPME]-)?(\d+(?:\.\d+)*))?")
+
+
+#: General sheets that index the whole set: what only they name is one line, not a row each.
+INDEXES = ("general.notes",)
+
+#: Sheets that name others as an index or a sample, not as somewhere to look.
+_NOT_CITING = frozenset(EVERY_PACKET) - frozenset(INDEXES)
+
+
+@dataclass(frozen=True)
+class Bound:
+    """One crew's packet on disk; ``index`` is a ``(number, title)`` row a page."""
+
+    crew: Crew
+    path: Path
+    index: tuple[tuple[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -71,6 +89,15 @@ def sheets_named(text: str, numbers: Collection[str]) -> set[str]:
             found.update(n for n in numbers if low <= sheet_sort_key(n)
                          and sheet_sort_key(n)[:len(high)] <= high)
     return found
+
+
+def not_citing(sheet: SheetSpec) -> bool:
+    return any(view.id in _NOT_CITING for view in sheet.views)
+
+
+def lists_open_items(texts: Iterable[str]) -> bool:
+    """Whether a sheet lettered with ``texts`` has a table of its own open items."""
+    return any(text.startswith("OPEN ITEMS ") for text in texts)
 
 
 def cited_elsewhere(sheets: Sequence[SheetSpec], index: Sequence[SheetSpec],

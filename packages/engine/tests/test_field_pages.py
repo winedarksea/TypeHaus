@@ -11,7 +11,7 @@ from typehaus.emit.draw.field.content import Content
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.pages import plan_sheet
 from typehaus.emit.draw.field.strip import STRIP_IN
-from typehaus.emit.draw.field.tiles import OVERLAP_IN, cuts, inside, tile
+from typehaus.emit.draw.field.tiles import OVERLAP_IN, RIGHT, beside, cuts, inside, tilings
 from typehaus.emit.draw.paper import LEDGER
 from typehaus.emit.draw.scene import Frame, Polyline, Scene, Text
 from typehaus.emit.draw.sheet_geometry import border_box, content_box, set_title_strip
@@ -21,7 +21,7 @@ ROOM = (15.0, 8.5)
 
 @pytest.mark.parametrize("ink", [(0, 0, 14, 8), (-3, 2, 25, 9), (1, 1, 34.3, 22.7)])
 def test_the_cuts_cover_the_drawing(ink):
-    tiles = tile(ink, ROOM, [])
+    tiles = tilings(ink, ROOM, [], lambda rect: rect)[0]
     cores = [box(*one.core) for one in tiles]
     assert unary_union(cores).symmetric_difference(box(*ink)).area < 1e-6
     assert sum(core.area for core in cores) == pytest.approx(box(*ink).area)
@@ -29,9 +29,8 @@ def test_the_cuts_cover_the_drawing(ink):
         assert one.window[2] - one.window[0] <= ROOM[0] + 1e-6
         assert one.window[3] - one.window[1] <= ROOM[1] + 1e-6
     for left in tiles:
-        for right in tiles:
-            if right.row == left.row and right.column == left.column + 1:
-                assert left.window[2] - right.window[0] == pytest.approx(2 * OVERLAP_IN)
+        for i in beside(left, tiles, RIGHT):
+            assert left.window[2] - tiles[i].window[0] == pytest.approx(2 * OVERLAP_IN)
 
 
 def test_a_cut_moves_off_a_room_name():
@@ -76,3 +75,32 @@ def test_a_drawing_that_fits_is_one_whole_page():
     with set_title_strip(STRIP_IN):
         sheet = plan_sheet("A-101", "Floor plan", Content(drawings=(_drawing(40.0, 28.0),)))
     assert len(sheet.pages) == 1 and sheet.pages[0].drawings
+
+
+def _plan(*nodes) -> list:
+    frame = Frame(paper=(36, 24), viewport=(0, 0, 34, 22), center=(0, 0), scale=0.25,
+                  scale_label='1/4" = 1\'-0"')
+    with set_title_strip(STRIP_IN):
+        sheet = plan_sheet("P-101", "Plan", Content(drawings=(
+            Drawing("plan", Scene(name="plan", nodes=nodes), frame),)))
+    return [page.part[1][page.part[2]] for page in sheet.pages if page.part]
+
+
+def _box(x0: float, y0: float, x1: float, y1: float, layer: str) -> Polyline:
+    return Polyline(points=((x0, y0), (x1, y0), (x1, y1), (x0, y1)), layer=layer, closed=True)
+
+
+def test_a_page_of_background_alone_is_left_out_unless_it_letters_something():
+    house, garage = _box(0, 0, 720, 336, "A-WALL"), _box(720, 0, 1400, 336, "S-WALL-CNTX")
+    figure = Text(anchor=(1200, 100), content="24'-0\"", layer="A-ANNO-DIMS", height_pt=10.0)
+    assert len(_plan(house, garage, figure)) == 2
+    assert len(_plan(house, garage)) == 1
+
+
+def test_a_narrow_part_under_a_wide_one_is_one_page():
+    wide, narrow = _box(0, 0, 1300, 400, "A-WALL"), _box(500, -400, 800, 0, "A-WALL")
+    names = [Text(anchor=(x, y), content="ROOM", layer="A-ANNO", height_pt=9.0)
+             for x, y in ((300, 200), (900, 200), (650, -200))]
+    pages = _plan(wide, narrow, *names)
+    assert len(pages) == 3
+    assert pages[2].core[2] - pages[2].core[0] < 7.0
