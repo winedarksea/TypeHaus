@@ -13,7 +13,15 @@ _OVER_IN = 0.03     #: a letter's own side bearing is not a cut
 def report_clipped(fig, scene) -> None:
     """Report each piece of lettering the axes drawn last, a view's window, cuts into.
     What lies wholly outside was never part of the view."""
-    renderer = fig.canvas.get_renderer()
+    import matplotlib
+    from matplotlib.backends.backend_agg import RendererAgg
+
+    # The PDF sets type unhinted; on screen, hinting makes a long line of small type 5% longer.
+    with matplotlib.rc_context({"text.hinting": "none"}):
+        _report(fig, scene, RendererAgg(1, 1, fig.dpi))
+
+
+def _report(fig, scene, renderer) -> None:
     ax = fig.axes[-1]
     said = {" ".join((d.text or "").split()) for d in scene.annotation_diagnostics}
     x0, y0, x1, y1 = (v / fig.dpi for v in ax.get_window_extent(renderer).extents)

@@ -11,6 +11,7 @@ import inspect
 from collections.abc import Callable, Mapping, Sequence
 from copy import copy
 from dataclasses import dataclass, replace
+from functools import partial
 from typing import Any
 
 from typehaus.emit.draw.datum import model_at_level
@@ -18,6 +19,15 @@ from typehaus.emit.draw.dimension_rows import dimension_reserve
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
 from typehaus.emit.draw.plan_schedules import together
+from typehaus.emit.draw.plan_series import (
+    NO_SPOT,
+    Reach,
+    Spot,
+    drawn_once,
+    labelled,
+    reach_of,
+    spot_of,
+)
 from typehaus.emit.draw.print_report import built_scene
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import ScheduleBlock, metrics_at_scale
@@ -30,7 +40,14 @@ from typehaus.emit.draw.schedules.paged_tables import (
     paginate,
 )
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, view_scale
-from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, content_box, keep_out, viewport_box
+from typehaus.emit.draw.sheet_geometry import (
+    PAD_IN,
+    Rect,
+    Size,
+    content_box,
+    keep_out,
+    viewport_box,
+)
 from typehaus.emit.draw.sheet_style import MARK
 from typehaus.emit.draw.view_caption import CAPTION_IN
 from typehaus.emit.draw.view_index import printed_index
@@ -80,11 +97,13 @@ class _Placed:
     frame: Frame | None
     area: Area | None
     key: KeyPlan | None = None
+    stays: bool = False
 
 
 def _scaled(build: Build, paper: tuple[float, float], scales: Sequence[tuple[float, str]],
-            key: KeyPlan | None = None) -> _Placed:
-    """The plan at the first of ``scales`` it fits, no larger than the builder's ``largest``."""
+            key: KeyPlan | None = None, origin: Size | None = None) -> _Placed:
+    """The plan at the first of ``scales`` it fits, no larger than the builder's ``largest``,
+    with the model's origin at ``origin`` on the sheet if that is settled."""
     largest = getattr(build, "largest", None) or float("inf")
     for scale, label in [s for s in scales if s[0] <= largest] or scales:
         scene, blocks = build(scale)
@@ -95,8 +114,8 @@ def _scaled(build: Build, paper: tuple[float, float], scales: Sequence[tuple[flo
         if frame.scale < scale - 1e-9:
             continue
         frame = frame_for_scene(scene, paper, scale_label=label, reserve=reserve)
-        frame, area = _place(scene, frame, paper, key)
-        return _Placed(scene, blocks, frame, area, key)
+        frame, area = _place(scene, frame, paper, key, origin)
+        return _Placed(scene, blocks, frame, area, key, origin is not None)
     return _Placed(scene, blocks, None, None)  # the writer fits it N.T.S.
 
 
@@ -108,16 +127,27 @@ def _paged(sheets: Sequence[_Placed], paper: tuple[float, float],
     scenes = []
     for index, sheet in enumerate(sheets):
         frame = sheet.frame
-        if frame is not None and areas[index] is not None and pages[index]:
+        if (frame is not None and areas[index] is not None and pages[index]
+                and not sheet.stays):
             frame, areas, pages = _centred(sheets, paper, areas, pages, index)
         update: dict[str, Any] = {"paper_schedules": tuple(pages[index]),
                                   "schedules_continue": any(pages[index + 1:])}
         if frame is not None:
-            update["frame"] = frame
+            update |= {"frame": frame, "plan_stays": sheet.stays,
+                       "plan_reach": _reach(sheet.scene, frame, pages, index)}
             if sheet.key is not None:
                 update["nodes"] = (*sheet.scene.nodes, *_keyed(sheet.key, frame, paper))
         scenes.append(sheet.scene.model_copy(update=update))
     return scenes, pages
+
+
+def _reach(scene: Scene, frame: Frame, pages: list[list[Piece]], index: int) -> Reach:
+    x, y, w, h = frame.viewport
+    ink, per = _inked(scene, frame), 12.0 / frame.scale
+    at = (x + w / 2.0, y + h / 2.0)
+    box = tuple(frame.center[i % 2] + (v - at[i % 2]) * per for i, v in enumerate(ink))
+    return reach_of(box, frame, ink[2], pages[index],  # type: ignore[arg-type]
+                    tuple(frozenset(piece.laid.title for piece in page) for page in pages))
 
 
 def _flowed(sheets: Sequence[_Placed], paper: tuple[float, float],
@@ -149,7 +179,7 @@ def _inked(scene: Scene, frame: Frame) -> Rect:
     """What the plan covers on the sheet, its leaders and dimensions included."""
     from typehaus.emit.draw.stamp_clear import _shapes
 
-    return _around([shape.bounds for node in _drawn(scene, frame).nodes
+    return _around([shape.bounds for node in labelled(scene, frame).nodes
                     for shape in _shapes(node, frame, True)])
 
 
@@ -186,8 +216,8 @@ def _shifted(frame: Frame, dx: float, dy: float = 0.0) -> Frame:
 
 
 def _place(scene: Scene, frame: Frame, paper: tuple[float, float], key: KeyPlan | None = None,
-           ) -> tuple[Frame, Area | None]:
-    """The plan moved to one side of the viewport, and the paper that leaves."""
+           origin: Size | None = None) -> tuple[Frame, Area | None]:
+    """The plan moved to one side of the viewport, or to ``origin``, and the paper that leaves."""
     from typehaus.emit.draw.stamp_clear import clear_of
 
     vx, vy, vw, vh = viewport_box(paper)
@@ -197,13 +227,21 @@ def _place(scene: Scene, frame: Frame, paper: tuple[float, float], key: KeyPlan 
     arrow = (vx + vw - _ARROW_IN, vy + vh - _ARROW_IN, vx + vw, vy + vh + PAD_IN)
     avoid = (arrow, *((stamp,) if stamp else ()), *((key.rect(paper),) if key else ()))
     beside, under = vw - (ink[2] - ink[0]) - _GAP_IN, vh - (ink[3] - ink[1]) - _GAP_IN
-    if beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
+    if origin is not None:
+        per = frame.scale / 12.0
+        frame = _shifted(frame, origin[0] - vx - vw / 2.0 + frame.center[0] * per,
+                         origin[1] - vy - vh / 2.0 + frame.center[1] * per)
+        ink = _inked(scene, frame)
+        beside, under = vx + vw - ink[2] - _GAP_IN, ink[1] - vy - _GAP_IN
+    if origin is not None and max(beside - _MIN_BESIDE_IN, under - _MIN_UNDER_IN) >= 0.0:
+        pass
+    elif beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
         frame = _shifted(frame, vx - ink[0])
     elif under >= _MIN_UNDER_IN:
         frame = _shifted(frame, max(0.0, vx - ink[0]), vy + vh - ink[3])
     else:
         return frame, None
-    if stamp is not None:
+    if stamp is not None and origin is None:
         frame, _clear = clear_of(_drawn(scene, frame), frame, stamp)
     ink = _inked(scene, frame)
     if beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
@@ -237,11 +275,15 @@ def _rows(page: list[Piece]) -> list[tuple[int, int, str]]:
     return [(piece.start, piece.stop, piece.laid.title) for piece in page]
 
 
-def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mapping) -> Build:
+def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mapping,
+             plan: str) -> Build:
     here = model if level is None else model_at_level(model, level)
     takes = inspect.signature(build).parameters
 
     def built(scale: float) -> tuple[Scene, list[ScheduleBlock]]:
+        return drawn_once((plan, scale), partial(made, scale))
+
+    def made(scale: float) -> tuple[Scene, list[ScheduleBlock]]:
         blocks: list[ScheduleBlock] = []
         sized = {"metrics": metrics_at_scale(scale, MARK.pt), "dimension_scale": scale}
         scene = built_scene(build, here, collect=blocks,
@@ -261,11 +303,12 @@ class SchedulePlan:
 
     A plan cut at a match line is several of these. ``joined`` ones share the first's schedules,
     which run beside each in turn; one standing alone but for the first prints none. ``key``
-    draws the key plan of such a sheet."""
+    draws the key plan of such a sheet. ``view`` is its id, by which ``plan_series`` knows it."""
 
     def __init__(self, build: Any, level: str | None, kwargs: Mapping, *,
                  key: Callable[[ResolvedModel], KeyPlan | None] | None = None,
-                 after: str | None = None) -> None:
+                 after: str | None = None, view: str = "") -> None:
+        self._view = view
         self.func, self._level, self._kwargs = build, level, kwargs
         self.keywords = {**({} if level is None else {"storey": level}), **kwargs}
         self.after, self._key = after, key
@@ -273,7 +316,11 @@ class SchedulePlan:
         self._place = 0
 
     def _builder(self, model: ResolvedModel) -> Build:
-        return _builder(model, self.func, self._level, self._kwargs)
+        return _builder(model, self.func, self._level, self._kwargs, self._view or str(id(self)))
+
+    @property
+    def spot(self) -> Spot:
+        return spot_of(self._view) if self._view else NO_SPOT
 
     def __call__(self, model: ResolvedModel) -> Scene:
         held = view_scale()
@@ -287,7 +334,8 @@ class SchedulePlan:
     def placed(self, model: ResolvedModel, paper: tuple[float, float],
                scales: Sequence[tuple[float, str]]) -> _Placed:
         key = self._key(model) if self._key is not None else None
-        found = _scaled(self._builder(model), paper, scales, key)
+        spot = self.spot
+        found = _scaled(self._builder(model), paper, spot.rungs(scales), key, spot.origin)
         return found if self.after is None else replace(found, blocks=[
             block for block in found.blocks if _own(block)])
 
@@ -320,14 +368,16 @@ class _Run:
     def laid(self, model: ResolvedModel, paper: tuple[float, float],
              ) -> tuple[list[Scene], list[list[Piece]]]:
         """Kept for the next asker of the same print: paging, then each sheet."""
-        index, last = printed_index(), self._last
-        if last is None or last[0] is not model or last[1] is not index or last[2] != paper:
-            last = self._last = (model, index, paper, self._lay(model, paper))
-        return last[3]
+        at = (printed_index(), paper, tuple(plan.spot for plan in self.plans))
+        last = self._last
+        if last is None or last[0] is not model or last[1][0] is not at[0] or last[1] != at:
+            last = self._last = (model, at, self._lay(model, paper))
+        return last[2]
 
     def _lay(self, model: ResolvedModel, paper: tuple[float, float]):
         first, scales = self.plans[0], (*ARCH_SCALES, *ENG_SCALES)
-        if len(self.plans) == 1 and first._key is None and first.after is None:
+        if (len(self.plans) == 1 and first._key is None and first.after is None
+                and first.spot == NO_SPOT):
             scene, pages = lay_out(first._builder(model), paper)
             return [scene], pages
         sheets = [first.placed(model, paper, scales)]
@@ -340,11 +390,12 @@ class _Run:
 
 def schedule_plan_sheet(build: Any, level: str | None = None, *,
                         key: Callable[[ResolvedModel], KeyPlan | None] | None = None,
-                        after: str | None = None, **kwargs: Any) -> SchedulePlan:
+                        after: str | None = None, view: str = "",
+                        **kwargs: Any) -> SchedulePlan:
     """``build`` as a plan with schedules. ``level`` draws that level's whole datum
     (``datum.at_level``); ``key`` its key plan; ``after`` names the view whose schedules it
-    carries on; ``kwargs`` go to the builder."""
-    return SchedulePlan(build, level, kwargs, key=key, after=after)
+    carries on; ``view`` its own id; ``kwargs`` go to the builder."""
+    return SchedulePlan(build, level, kwargs, key=key, after=after, view=view)
 
 
 def companion_pages(plans: Sequence[tuple[str, SchedulePlan]], model: ResolvedModel,

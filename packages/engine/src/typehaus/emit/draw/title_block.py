@@ -35,7 +35,6 @@ from typehaus.emit.draw.sheet_style import (
 )
 from typehaus.emit.draw.title_cells import (  # noqa: F401 — Stack re-exported
     PAD_IN,
-    RELATED_ROW_IN,
     REV_ROW_IN,
     Stack,
     draw_facts,
@@ -45,6 +44,7 @@ from typehaus.emit.draw.title_cells import (  # noqa: F401 — Stack re-exported
     draw_seal_cell,
     related_height,
     revisions_height,
+    seal_height,
 )
 
 REV_ROWS = 8
@@ -206,7 +206,7 @@ def _draw_chrome(fig, model, number: str, title: str,
     """Border and title strip, in paper inches.
 
     Whose house and the related sheets hang from the head; which sheet, its facts, the issue,
-    the seal and the revisions stand on the foot. What is spare lies between them.
+    the revisions and the seal stand on the foot. What is spare lies between them.
     """
     from matplotlib.patches import Rectangle
 
@@ -246,8 +246,6 @@ def _draw_chrome(fig, model, number: str, title: str,
     for line in notes:
         column.put(HEADING, line)
     foot = rule(y)
-    if _carries_seal(number):
-        foot = rule(draw_seal_cell(ax, (left, right, foot), _SEAL.get(), small))
 
     column.y = top - pad
     column.put(PROJECT_NAME, str(getattr(project, "name", "") or ""), gap=0.15)
@@ -258,15 +256,20 @@ def _draw_chrome(fig, model, number: str, title: str,
         column.put(STRIP_TEXT, preparer, gap=0.0)
     head = rule(column.y - pad * 0.7)
 
-    rows = related_rows(model, number)
-    least = revisions_height(REV_ROWS_LEAST, small)
-    rows = rows[:max(0, int((head - foot - least - related_height(0, small))
-                            / (RELATED_ROW_IN * small)))]
+    # The revisions stand on the issue, at one height on every sheet, a seal over them.
+    seal = (seal_height((left, right), _SEAL.get(), small) if _carries_seal(number) else 0.0)
+    rows, measure = related_rows(model, number), right - left - 2 * pad
+    room = head - foot - seal - revisions_height(REV_ROWS_LEAST, small)
+    while rows and related_height(rows, measure, small) > room:
+        rows = rows[:-1]
     if rows:
         head = rule(draw_related(ax, (left, right, head), number, rows, small))
-    spare = head - foot - revisions_height(0, small)
+    spare = head - foot - seal - revisions_height(0, small)
     ruled = max(0, min(REV_ROWS, int(spare / (REV_ROW_IN * small))))
-    draw_revisions(ax, (left, right, rule(foot + revisions_height(ruled, small))), ruled, small)
+    foot = rule(foot + revisions_height(ruled, small))
+    draw_revisions(ax, (left, right, foot), ruled, small)
+    if seal:
+        rule(draw_seal_cell(ax, (left, right, foot), _SEAL.get(), small))
 
 
 def _project_address(project, site) -> str:

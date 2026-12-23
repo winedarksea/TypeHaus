@@ -7,6 +7,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any
 
 from typehaus.emit.draw._shared import wall_face_bounds
@@ -23,6 +24,7 @@ from typehaus.emit.draw.floor_sheet.part import (
 from typehaus.emit.draw.floor_sheet.refs import emit_match_line
 from typehaus.emit.draw.floor_sheet.walls import cut_walls
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.plan_series import NO_SPOT, Spot, drawn_once, landed, reach_of, spot_of
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
@@ -51,6 +53,7 @@ _LOG = logging.getLogger(__name__)
 _GAP_IN, _ARROW_IN, _ROW_IN = 0.35, 0.80, 0.24
 _TABLES_IN = 8.0       #: what the scale leaves beside the plan where it can
 _LEAST_TABLES_IN = 3.5
+_LEAST_UNDER_IN = 2.0
 _ROOMY_IN, _INSET_IN = 11.0, 0.4
 _NOTES_IN = 4.2        #: the measure the notes are set to, under the key
 _FAR = 1e6
@@ -157,7 +160,8 @@ def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, 
                       _insets(trade, house, level, storey, held, paper))
     _vx, _vy, vw, vh = viewport_box(paper)
     vh -= CAPTION_IN
-    rungs = [rung for rung in ARCH_SCALES if rung[0] <= LARGEST]
+    spot = spot_of(view.id)
+    rungs = [rung for rung in spot.rungs(ARCH_SCALES) if rung[0] <= LARGEST]
     bare = None
     for beside in (_TABLES_IN, _LEAST_TABLES_IN, 0.0):
         for rung in rungs:
@@ -166,16 +170,18 @@ def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, 
             # Every sheet of a storey takes the scale they all fit at.
             fitted = {}
             for each in (view, *(v for v in views if v.id != view.id)):
-                c, drawn = _drawn(trade, house, level, storey, rung[0], each)
+                c, drawn = drawn_once((trade.family, storey, rung, each), partial(
+                    _drawn, trade, house, level, storey, rung[0], each))
                 w, h = _size(c)
                 if w > vw - beside or h > vh:
                     break
                 fitted[each.id] = (c, drawn)
             if len(fitted) == len(views):
                 key = storey_key(house, storey, view) if view.beyond_view else None
-                insets = _insets(trade, house, level, storey, rung, paper)
+                insets = drawn_once((trade.family, storey, rung, "insets"), partial(
+                    _insets, trade, house, level, storey, rung, paper))
                 scene = compose(f"{trade.family}-{storey}", rung, paper, *fitted[view.id], key,
-                                insets)
+                                insets, spot)
                 if scene is not None:
                     return scene
                 bare = bare or (rung, *fitted[view.id], key)
@@ -183,7 +189,7 @@ def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, 
         name = f"{trade.family}-{storey}"
         report(_LOG, "lost", "the inset past the match line", "no room beside the plan",
                "%s: no room for its inset", name)
-        return compose(name, bare[0], paper, *bare[1:])
+        return compose(name, bare[0], paper, *bare[1:], spot=spot)
     raise ValueError(f"no scale holds the {trade.family} plan of {storey!r}")
 
 
@@ -274,9 +280,9 @@ def _alone(trade: Trade, storey: str, held, paper, c: Canvas, drawn: Drawn,
 
 
 def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan,
-            insets: Sequence[tuple[Canvas, Drawn]] = ()) -> Scene | None:
-    """The plan at the top left; key, notes and tables in the paper beside it, and the first of
-    ``insets`` that fits in what is left. ``None`` where none of them does."""
+            insets: Sequence[tuple[Canvas, Drawn]] = (), spot: Spot = NO_SPOT) -> Scene | None:
+    """The plan at its spot, or the top left; key, notes and tables in the paper beside it, and
+    the first of ``insets`` that fits in what is left. ``None`` where none of them does."""
     vx, vy, vw, vh = viewport_box(paper)
     top, right, per = vy + vh, vx + vw, 12.0 / rung[0]
     arrow = (right - _ARROW_IN, top - _ARROW_IN, right, top + PAD_IN)
@@ -289,6 +295,8 @@ def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan,
     if vw - w >= _ROOMY_IN:     # off the border, where the tables can spare it
         left += _INSET_IN
         top -= min(_INSET_IN, max(0.0, top - vy - h))
+    left, top = landed(bounds, per, spot, left, top)
+    beside = right - left - w >= _LEAST_TABLES_IN
     origin = (left, top - h)
 
     def model_at(x: float, y: float) -> tuple[float, float]:
@@ -299,7 +307,7 @@ def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan,
     if key_plan is not None:
         corner = key_plan.rect(paper)
         nodes += key_plan.nodes(model_at(corner[0], corner[3]), per)
-    pieces: tuple = ()
+    pieces, key_right = (), left + w
     taken: list = []
     if insets:
         drawn = inset.joined(drawn, insets[0][1])
@@ -307,9 +315,11 @@ def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan,
         x0 = left + w + _GAP_IN
         key, size = _key(rung[0], model_at(x0, vy + vh), drawn.key)
         nodes += key.finished()
+        key_right = x0 + size[0]
         avoid = tuple(r for r in (arrow, keep_out(paper), corner) if r is not None)
         pieces = _tables(name, drawn, paper,
-                         (x0, content_box(paper)[1] + 0.1, right, vy + vh), size, avoid)
+                         (x0, content_box(paper)[1] + 0.1, right, vy + vh), size, avoid,
+                         (vx + 0.1, vy + CAPTION_IN + 0.1, left + w, top - h - 0.3))
         taken = [(x0, vy + vh - size[1], x0 + size[0], vy + vh)]
     if insets:
         taken = [(left, top - h, left + w, top), *taken, *(
@@ -324,7 +334,9 @@ def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan,
     cx, cy = model_at(vx + vw / 2.0, vy + vh / 2.0)
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), center=(cx, cy), scale=rung[0],
                   scale_label=rung[1])
-    return Scene(name=name, nodes=tuple(nodes), frame=frame, paper_schedules=pieces)
+    return Scene(name=name, nodes=tuple(nodes), frame=frame, paper_schedules=pieces,
+                 plan_reach=reach_of(bounds, frame, key_right, pieces),
+                 plan_stays=spot.origin is not None)
 
 
 def _key(scale: float, at, rows: list[tuple[Glyph, str]]) -> tuple[Canvas, tuple[float, float]]:
@@ -343,8 +355,9 @@ def _key(scale: float, at, rows: list[tuple[Glyph, str]]) -> tuple[Canvas, tuple
     return c, (0.68 + wide / p, (at[1] - y) / p)
 
 
-def _tables(name: str, drawn: Drawn, paper, rect, keyed, avoid) -> tuple:
-    """The notes under the key; beside them as many of the tables, in order, as print whole."""
+def _tables(name: str, drawn: Drawn, paper, rect, keyed, avoid, below) -> tuple:
+    """The notes under the key; beside them, or in ``below`` under the plan, the tables: as many,
+    in order, as print whole."""
     from typehaus.emit.draw.schedules.paged_tables import Area, paginate
 
     x0, y0, x1, y1 = rect
@@ -360,12 +373,16 @@ def _tables(name: str, drawn: Drawn, paper, rect, keyed, avoid) -> tuple:
     beside = Area(x0 + wide + _GAP_IN, y0, x1, y1, avoid)
     if beside.x1 - beside.x0 < _LEAST_TABLES_IN:
         beside = Area(x0, y0, x1, foot - 0.3, avoid)
+    areas = [beside]
+    if below[2] - below[0] >= _LEAST_TABLES_IN and below[3] - below[1] >= _LEAST_UNDER_IN:
+        areas.append(Area(*below, avoid))
     for count in range(len(drawn.tables), 0, -1):
-        tables = paginate(drawn.tables[:count], paper, (beside,), level=False)
-        if len(tables) == 1 and tables[0]:
-            if count < len(drawn.tables):
-                _no_room(name, drawn.tables[count:])
-            return (*pages[0], *tables[0])
+        for area in areas:
+            tables = paginate(drawn.tables[:count], paper, (area,), level=area is not beside)
+            if len(tables) == 1 and tables[0]:
+                if count < len(drawn.tables):
+                    _no_room(name, drawn.tables[count:])
+                return (*pages[0], *tables[0])
     if drawn.tables:
         _no_room(name, drawn.tables)
     return tuple(pages[0])

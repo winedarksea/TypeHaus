@@ -156,8 +156,24 @@ def draw_seal_cell(ax, cell, seal: SealBlock | None, small: float) -> float:
     return y + box + pad
 
 
-def related_height(rows: int, small: float) -> float:
-    return ((HEADING.pt * 1.7 / 72.0 + rows * RELATED_ROW_IN) + PAD_IN * 1.4) * small
+def seal_height(cell, seal: SealBlock | None, small: float) -> float:
+    """What :func:`draw_seal_cell` takes of ``(left, right)``."""
+    pad, pt = PAD_IN * small, SEAL.pt * small
+    said = len(wrap_text(seal.certification, cell[1] - cell[0] - 2 * pad, SEAL, pt)
+               ) if seal is not None and seal.certification else 0
+    lines = said + 0.5 + 4 * 1.7 if seal is not None else 0.0
+    return 2 * pad + lines * pt * 1.3 / 72.0 + SEAL_BOX_IN * small
+
+
+def _row_title(row: RelatedRow, measure: float, small: float) -> tuple[list[str], float]:
+    """A related sheet's title on as many lines as it needs, and the row's height."""
+    lines = wrap_text(row.title, measure, STRIP_TEXT, STRIP_TEXT.pt * small)
+    return lines, (RELATED_ROW_IN + (len(lines) - 1) * STRIP_TEXT.pt * 1.25 / 72.0) * small
+
+
+def related_height(rows: Sequence[RelatedRow], measure: float, small: float) -> float:
+    return ((HEADING.pt * 1.7 / 72.0 + PAD_IN * 1.4) * small
+            + sum(_row_title(row, measure, small)[1] for row in rows))
 
 
 def draw_related(ax, cell, sheet: str, rows: Sequence[RelatedRow], small: float) -> float:
@@ -180,11 +196,12 @@ def draw_related(ax, cell, sheet: str, rows: Sequence[RelatedRow], small: float)
             ax.text(at, y, number, va="top", gid=RELATED_GID, **text_kw(BODY_HEAD, fontsize=pt))
             add_link(sheet, (at - 0.03, y - pt * 1.25 / 72.0, at + wide + 0.03, y + 0.03), number)
             at += wide + 0.16 * small
-        ax.text(x, y - pt * 1.32 / 72.0, clip_text(
-            row.title, measure, STRIP_TEXT, STRIP_TEXT.pt * small), va="top",
-                **text_kw(STRIP_TEXT, fontsize=STRIP_TEXT.pt * small))
-        y -= RELATED_ROW_IN * small
-    return top - related_height(len(rows), small)
+        lines, high = _row_title(row, measure, small)
+        for index, line in enumerate(lines):
+            ax.text(x, y - (pt * 1.32 + index * STRIP_TEXT.pt * 1.25 * small) / 72.0, line,
+                    va="top", **text_kw(STRIP_TEXT, fontsize=STRIP_TEXT.pt * small))
+        y -= high
+    return top - related_height(rows, measure, small)
 
 
 def revisions_height(rows: int, small: float) -> float:

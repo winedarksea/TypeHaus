@@ -34,6 +34,9 @@
    and `section.stair.<stair>` down each main stair no full cut runs down. A stair's cut goes beside
    the stair schedule when it fits at 3/8" or larger, else on A-320. Its headroom, risers, landings
    and rails, and a truss roof's heel and overhang, are lettered by `section_marks.py`.
+   Plans of one series print at one scale, the largest they all take, and plans at one scale put
+   the same corner of the house at the same point of the paper, so sheets overlay
+   (`emit/draw/plan_series.py`, the one place that decides either; a builder asks it `spot_of`).
 3. **Links.** Every sheet number printed on a page is a link, found as the page is saved
    (`emit/draw/sheet_references.py`); `7/A-501` opens that drawing. A number the set does not have
    is listed when the print ends. Never add a link by hand.

@@ -69,7 +69,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
         sheets.append(drawing_sheet(_numbered("framing", index, len(framed_storeys)),
                                     storey_view(storey_tag, "framing plan"),
                                     f"framing.{storey_tag}",
-                                    schedule_plan_sheet(build_framing_plan, storey_tag),
+                                    schedule_plan_sheet(build_framing_plan, storey_tag,
+                                                        view=f"framing.{storey_tag}"),
                                     north_arrow=True, keywords={"storey": storey_tag}))
 
     # Roof framing keeps its own S-102 series: a roof is a framed level too, but numbering
@@ -84,7 +85,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
         sheets.append(drawing_sheet(_numbered("roof_framing", index, len(groups)),
                                     f"{title} framing plan", roof_view_id(tags),
                                     schedule_plan_sheet(build_roof_framing_plan, roof_tag=tags,
-                                                        preferences=preferences),
+                                                        preferences=preferences,
+                                                        view=roof_view_id(tags)),
                                     north_arrow=True))
 
     # S-103.n — the braced wall plan, one per storey that has a braced wall line. MNSPECT
@@ -99,7 +101,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
                                     storey_view(storey_tag, "braced wall plan"),
                                     f"bracing.{storey_tag}",
                                     schedule_plan_sheet(build_braced_wall_plan,
-                                                        storey=storey_tag),
+                                                        storey=storey_tag,
+                                                        view=f"bracing.{storey_tag}"),
                                     north_arrow=True, keywords={"storey": storey_tag}))
 
     from typehaus.emit.draw.winder_detail import build_winder_detail
@@ -167,7 +170,7 @@ def _foundation_sheets(model: ResolvedModel, paper: tuple[float, float],
         sheets.append(drawing_sheet(
             continuation_number(number, index), title, part.view,
             schedule_plan_sheet(build_foundation_plan, profile=profile,
-                                after=VIEW if index else None, **cut),
+                                after=VIEW if index else None, view=part.view, **cut),
             north_arrow=True))
     return sheets
 

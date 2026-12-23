@@ -242,6 +242,10 @@ class Scene(_IRBase):
     schedules_continue: bool = Field(default=False, exclude=True)
     # Degrees counterclockwise the plan is turned on its paper; the north arrow turns with it.
     plan_turn: float = Field(default=0.0, exclude=True)
+    # What a printed plan covers (``plan_series.Reach``), and whether it stands where the set's
+    # plans share a place, so the sheet may not slide it.
+    plan_reach: object | None = Field(default=None, exclude=True)
+    plan_stays: bool = Field(default=False, exclude=True)
 
     def to_json(self) -> str:
         """Deterministic JSON snapshot for golden tests (→ 20 §Drawing IR pure-data)."""

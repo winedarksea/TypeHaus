@@ -36,6 +36,7 @@ from typehaus.emit.draw.open_item_sources import open_item_register, register_si
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_navigation import report_dead_references
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
+from typehaus.emit.draw.plan_series import PlanSet
 from typehaus.emit.draw.print_report import built_scene, collect_issues, on_sheet, worst_first
 from typehaus.emit.draw.save_sheet import save_sheet
 from typehaus.emit.draw.schedules import (  # noqa: F401 — _write_hardware_schedule re-exported
@@ -174,12 +175,15 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
                   for view in spec.views}
         index = replace(index, holds=open_item_register(
             model, every, report, cover_profile, permit, full=chosen == FULL_SET))
+    laid = run_on(printed)
+    index = replace(index, plans=PlanSet(laid, model, paper, index))
     with set_view_index(index), set_paper(paper):
-        final = _paged(run_on(printed), model, paper, index)
+        final = _paged(laid, model, paper, index)
         final = add_cover(final, model, cover_profile, report, paper)
     cover = next(iter(printed[0].views)) if printed else None
     final = [sheet if sheet.views or cover is None else replace(sheet, views=(cover,))
              for sheet in final]
+    index = replace(index, placing=True)
     return [bound(sheet, index) for sheet in distinct(final)]
 
 

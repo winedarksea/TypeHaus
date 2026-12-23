@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import math
+from functools import partial
 from typing import Any
 
 from shapely.geometry import LineString, Point, Polygon, box
@@ -21,6 +22,7 @@ from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.floor_sheet.walls import wall_shape
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE
 from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
+from typehaus.emit.draw.plan_series import Spot, drawn_once, landed, reach_of, spot_of
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.roof_dimensions import RIDGE_FORMS, footprint_box, ridge_line
 from typehaus.emit.draw.roof_solar import PV_FILL, SOLAR, solar, solar_clearances
@@ -38,6 +40,7 @@ _LOG = logging.getLogger(__name__)
 ROOF, BELOW, DRAIN = "A-ROOF", "A-WALL-BELW", "A-ROOF-DRAN"
 SNOW, VENT, GUTTER_FILL = "A-ROOF-SNOW", "A-ROOF-VENT", "#bdbdbd"
 CAPTION_IN, _TABLES_IN, _GAP_IN = 0.62, 9.0, 0.45
+_LEAST_IN, _LEAST_UNDER_IN = 5.0, 2.0    #: the least paper tables take beside, and under
 _NEAR_IN = 24.0          #: a gutter this near a roof's edge is that roof's
 _MERGE_M = 2.0 * M_PER_IN
 
@@ -45,35 +48,54 @@ _MERGE_M = 2.0 * M_PER_IN
 def roof_sheet(model: ResolvedModel, paper: tuple[float, float]) -> Scene | None:
     if not any(len(r.footprint) >= 3 for r in model.roofs):
         return None
-    vx, vy, vw, vh = viewport_box(paper)
     held = view_scale()
-    drawn, marks = None, set()
-    rung = held or ARCH_SCALES[0]
-    for rung in (held,) if held else (*ARCH_SCALES, *ENG_SCALES):
-        drawn, marks = _drawn(model, rung[0])
-        x0, y0, x1, y1 = _bounds(drawn)
-        if (x1 - x0) / drawn.per <= vw - _TABLES_IN and (y1 - y0) / drawn.per <= vh - CAPTION_IN:
-            break
-    assert drawn is not None
-    x0, y0, x1, y1 = _bounds(drawn)
-    w, h = (x1 - x0) / drawn.per, (y1 - y0) / drawn.per
     if held is not None:
-        frame = Frame(paper=paper, viewport=(0.0, 0.0, w, h), scale=rung[0],
-                      scale_label=rung[1], center=((x0 + x1) / 2, (y0 + y1) / 2))
-        return Scene(name="roof-plan", nodes=tuple(drawn.finished()), frame=frame)
-    origin, per = (vx, vy + vh - h), drawn.per
+        c, _marks = _drawn(model, held[0])
+        x0, y0, x1, y1 = _bounds(c)
+        frame = Frame(paper=paper, viewport=(0.0, 0.0, *_size(c)), scale=held[0],
+                      scale_label=held[1], center=((x0 + x1) / 2, (y0 + y1) / 2))
+        return Scene(name="roof-plan", nodes=tuple(c.finished()), frame=frame)
+    _vx, _vy, vw, vh = viewport_box(paper)
+    spot, last = spot_of("roof.plan"), None
+    rungs = spot.rungs((*ARCH_SCALES, *ENG_SCALES))
+    for rung in rungs:
+        drawn = drawn_once(("roof.plan", rung), partial(_drawn, model, rung[0]))
+        w, h = _size(drawn[0])
+        beside = w <= vw - _TABLES_IN and h <= vh - CAPTION_IN
+        # Set for the series, the plan may take the width and its tables stand under it.
+        if beside or (spot.scale is not None and w <= vw and h <= vh - CAPTION_IN):
+            return _composed(model, paper, rung, *drawn, spot)
+        last = rung, *drawn
+    if spot.scale is not None or last is None:
+        return None
+    return _composed(model, paper, *last, spot)
+
+
+def _composed(model: ResolvedModel, paper, rung, drawn: Canvas, marks: set[str],
+              spot: Spot) -> Scene:
+    """The plan at its spot, or the upper left; its key beside it, its tables there or under."""
+    vx, vy, vw, vh = viewport_box(paper)
+    box_, per, (w, h) = _bounds(drawn), drawn.per, _size(drawn)
+    left, top = landed(box_, per, spot, vx, vy + vh)
 
     def model_at(x: float, y: float) -> tuple[float, float]:
-        return x0 + (x - origin[0]) * per, y0 + (y - origin[1]) * per
+        return box_[0] + (x - left) * per, box_[1] + (y - top + h) * per
 
-    left, right, top = vx + w + _GAP_IN, vx + vw, vy + vh
+    edge, right = left + w + _GAP_IN, vx + vw
     key = Canvas(rung[0])
-    size = _key(key, model_at(left, top), marks)
-    pieces = _tables(model, paper, (left, content_box(paper)[1] + 0.1, right, top), size)
+    size = _key(key, model_at(edge, vy + vh), marks)
+    pieces = _tables(model, paper, (edge, content_box(paper)[1] + 0.1, right, vy + vh), size,
+                     (vx, vy + CAPTION_IN + 0.1, right, top - h - 0.3))
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), scale=rung[0], scale_label=rung[1],
                   center=model_at(vx + vw / 2, vy + vh / 2))
     return Scene(name="roof-plan", nodes=(*drawn.finished(), *key.finished()), frame=frame,
-                 paper_schedules=pieces)
+                 paper_schedules=pieces, plan_stays=spot.origin is not None,
+                 plan_reach=reach_of(box_, frame, edge + size[0], pieces))
+
+
+def _size(c: Canvas) -> tuple[float, float]:
+    x0, y0, x1, y1 = _bounds(c)
+    return (x1 - x0) / c.per, (y1 - y0) / c.per
 
 
 def _bounds(c: Canvas):
@@ -82,19 +104,24 @@ def _bounds(c: Canvas):
     return found
 
 
-def _tables(model: ResolvedModel, paper, rect, key) -> tuple:
-    """The tables beside the key, under the north arrow."""
+def _tables(model: ResolvedModel, paper, rect, key, below) -> tuple:
+    """The tables beside the plan under its key, or in ``below`` under the plan."""
     from typehaus.emit.draw.schedules.paged_tables import Area, paginate
 
     x0, y0, x1, y1 = rect
     arrow = (x1 - 0.9, y1 - 0.9, x1 + 0.2, y1 + PAD_IN)
     avoid = tuple(r for r in (keep_out(paper), arrow) if r is not None)
-    area = Area(x0, y0, x1, y1 - max(key[1], 0.9) - 0.3, avoid=avoid)
+    areas = [Area(x0, y0, x1, y1 - max(key[1], 0.9) - 0.3, avoid=avoid)]
+    if x1 - x0 < _LEAST_IN:
+        areas.pop()
+    if below[3] - below[1] >= _LEAST_UNDER_IN:
+        areas.append(Area(*below, avoid=avoid))
     blocks = roof_blocks(model)
     while blocks:
-        pages = paginate(blocks, paper, (area,))
-        if len(pages) == 1:
-            return tuple(pages[0])
+        for area in areas:
+            pages = paginate(blocks, paper, (area,))
+            if len(pages) == 1:
+                return tuple(pages[0])
         dropped = blocks.pop(-2 if len(blocks) > 1 else -1).title
         report(_LOG, "lost", dropped, "no room beside the plan", "roof plan: no room for %s",
                dropped)

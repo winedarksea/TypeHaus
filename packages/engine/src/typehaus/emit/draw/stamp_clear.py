@@ -38,14 +38,16 @@ def clear_of(scene: Scene, frame: Frame, keep: Rect) -> tuple[Frame, bool]:
 
 
 def clear_with_one_of(scene: Scene, frame: Frame, keep: Rect | None,
-                      options: Sequence[Rect]) -> tuple[Frame, Rect] | None:
-    """:func:`clear_of` ``keep`` and of the first of ``options`` that can be kept clear too."""
-    placed = _place(scene, frame, keep, options)
+                      options: Sequence[Rect], *, still: bool = False,
+                      ) -> tuple[Frame, Rect] | None:
+    """:func:`clear_of` ``keep`` and of the first of ``options`` that can be kept clear too.
+    ``still``: only where the drawing already is."""
+    placed = _place(scene, frame, keep, options, still)
     return placed if placed is not None and placed[1] is not None else None
 
 
 def _place(scene: Scene, frame: Frame, keep: Rect | None, options: Sequence[Rect | None],
-           ) -> tuple[Frame, Rect | None] | None:
+           still: bool = False) -> tuple[Frame, Rect | None] | None:
     from shapely import STRtree, box
 
     vx, vy, vw, vh = frame.viewport
@@ -69,7 +71,7 @@ def _place(scene: Scene, frame: Frame, keep: Rect | None, options: Sequence[Rect
     room = view.buffer(_EDGE_TOL_IN)
     inside = [shape.bounds for shape in built[True][1] if room.covers(shape)]
     shifts = [(0.0, 0.0)]
-    if inside:
+    if inside and not still:
         shifts = _shifts(min(b[0] for b in inside) - vx, vx + vw - max(b[2] for b in inside),
                          min(b[1] for b in inside) - vy, vy + vh - max(b[3] for b in inside))
     for solid in (True, False):
