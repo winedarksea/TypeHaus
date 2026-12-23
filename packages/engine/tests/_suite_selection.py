@@ -25,7 +25,7 @@ _SHARED_FIXTURES = (
     ("brick", ("catlin_brick",), 50.0),
     ("posts", ("catlin_cast_ctx", "catlin_retired_bells"), 50.0),
     ("ridge", ("catlin_hung_model",), 50.0),
-    ("ifc", ("catlin_ifc",), 10.0),
+    ("ifc", ("catlin_ifc",), 20.0),
 )
 _UNRECORDED_CPU_S = 15.0
 
