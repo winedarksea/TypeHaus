@@ -350,9 +350,9 @@ def test_s101_draws_the_load_path_beam_to_post_to_support(catlin_model):
     tables = {table.title: table for table in build_storey_framing_schedules(catlin_model, levels)}
     load_path = tables["BEAM AND POST SCHEDULE"]
     beams = [row for row in load_path.rows if row[1] == "Beam"]
-    posts = [row for row in load_path.rows if row[1] == "Post"]
+    posts = [row for row in load_path.rows if row[1] in ("Post", "Cast column")]
     assert beams and posts
-    assert any(row[4].startswith("PT") for row in beams)      # beam bears on posts
+    assert any(posts[0][0] in row[4] for row in beams)             # beam bears on posts
     assert all(row[4] for row in posts)                            # post bears on something
     scene = build_framing_plan(scoped, "second")
     assert "S-BEAM" in scene.by_layer() and "S-COLS" in scene.by_layer()

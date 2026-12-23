@@ -231,10 +231,10 @@ def _signed(z_in: float) -> str:
 
 
 def _keys(b: SceneBuilder, paper: ClearPaper, keys: list[Key]) -> None:
-    """The boxed letters of the assembly table, each led to a dot in what it names."""
+    """The boxed marks of the assembly table, each led to a dot in what it names."""
     for key in keys:
         for target, prefer in key.targets:
-            if not lead_key(b, paper, key.letter, target, prefer):
-                report(_LOG, "lost", f"assembly key {key.letter}", "no clear paper",
-                       "no clear paper for assembly key %s", key.letter,
+            if not lead_key(b, paper, key.mark, target, prefer):
+                report(_LOG, "lost", f"assembly key {key.mark}", "no clear paper",
+                       "no clear paper for assembly key %s", key.mark,
                        box=(*target, *target))

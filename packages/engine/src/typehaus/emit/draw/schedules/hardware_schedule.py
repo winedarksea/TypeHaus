@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+from typehaus.emit.draw.braced_wall_marks import hold_down_marks
+from typehaus.emit.draw.foundation_marks import mark_list
 from typehaus.emit.draw.hardware_marks import (
     ANCHOR,
     BASE,
@@ -248,9 +250,18 @@ def _sheets(model: ResolvedModel, item: HardwareItem, shown: dict[str, dict[str,
     found = index.span(shown.get(item.part, ()))
     if item_roles & _HOLD_DOWNS:
         found = index.series("bracing")
+        if found and (marks := _hold_down_marks(model, item.part)):
+            found = f"{found}: {marks}"
     elif item.family == ANCHOR and not found:
         found = index.series("foundation.plan")
     return found or ("Typical" if item_roles & _EVERYWHERE else "—")
+
+
+def _hold_down_marks(model: ResolvedModel, part: str) -> str:
+    """``HD1, HD2``: which hold-downs of the braced wall plans are this part."""
+    parts = {strap.tag: strap.part for strap in model.embedded_straps}
+    return mark_list(mark for tag, mark in hold_down_marks(model).items()
+                     if (parts.get(tag) or getattr(model.plan.by_tag(tag), "size", None)) == part)
 
 
 def _open_items(items: Sequence[HardwareItem]) -> list[OpenItem]:

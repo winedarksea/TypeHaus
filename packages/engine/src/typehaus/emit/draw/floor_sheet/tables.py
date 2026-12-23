@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -152,9 +152,25 @@ def _radon(model: ResolvedModel) -> bool:
     return any(PipeSystem.RADON in run.systems for run in model.plan.elements_of_kind("VentRun"))
 
 
-def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str], marks: set[str],
-             walls: set[str], chases: bool) -> tuple[float, float]:
-    """The key to this plan's own marks, top left at ``at``; returns its size, paper inches."""
+def sample_marks(model: ResolvedModel, openings: Iterable, walls: Iterable[str]) -> dict[str, str]:
+    """The first door, window and wall mark on a plan, for its key."""
+    from typehaus.emit.draw.schedules.openings import mark_key
+
+    marks = opening_type_marks(model)
+    found: dict[str, list[str]] = {"door": [], "window": []}
+    for opening in openings:
+        if opening.tag in marks:   # a bare cased opening has none
+            found["door" if opening.is_door else "window"].append(marks[opening.tag])
+    out = {kind: min(named, key=mark_key) for kind, named in found.items() if named}
+    if wall := next(iter(walls), ""):
+        out["wall"] = wall
+    return out
+
+
+def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str],
+             marks: Mapping[str, str], walls: set[str], chases: bool) -> tuple[float, float]:
+    """The key to this plan's own marks, top left at ``at``; returns its size, paper inches.
+    ``marks`` holds one door, window and wall mark to show, each one the plan has."""
     from shapely.geometry import box
 
     x, y = at
@@ -195,15 +211,17 @@ def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str], marks: set[st
         c.line([(x0, y1), (x1, y0)], "A-FLOR-PLAN", LIGHT)
         row("Floor opening for ducts or pipes")
     for door, text in ((True, "Door mark"), (False, "Window mark")):
-        if ("D" if door else "W") in marks:
+        if sample := marks.get("door" if door else "window"):
             c.line(pill((middle, y), 0.34 * p, PILL_H_IN * p, door), SYMBOL, LIGHT, closed=True,
                    fixed=True)
-            c.text((middle, y), "D1" if door else "W1", TAG, hard=False)
+            c.text((middle, y), sample, TAG, hard=False)
             row(text)
-    c.line(list(box(middle - 0.15 * p, y - 0.085 * p, middle + 0.15 * p,
-                    y + 0.085 * p).exterior.coords), SYMBOL, LIGHT, fixed=True)
-    c.text((middle, y), "P1", TAG, hard=False)
-    row("Wall type mark")
+    if sample := marks.get("wall"):
+        half = max(0.17 * p, c.size(sample, TAG)[0] / 2.0 + 0.04 * p)
+        c.line(list(box(middle - half, y - 0.085 * p, middle + half,
+                        y + 0.085 * p).exterior.coords), SYMBOL, LIGHT, fixed=True)
+        c.text((middle, y), sample, TAG, hard=False)
+        row("Wall type mark")
     for kind, (letter, text) in ALARMS.items():
         if kind in alarms:
             alarm_glyph(c, (middle, y), letter)
