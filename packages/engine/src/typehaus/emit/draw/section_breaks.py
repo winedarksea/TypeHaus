@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
+import numpy as np
 import shapely
 from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.base import BaseGeometry
@@ -67,12 +68,18 @@ def _window(crop) -> tuple[float, float, float, float]:
 
 
 def _goes_on(model: ResolvedModel, uid: str, plane: CutPlane, side: str, at: float) -> bool:
-    """Whether the element runs on past the edge, so that the edge is not its own end."""
+    """Whether what is cut runs on past the edge, so that the edge is not its own end; a part
+    standing clear of the plane (a longer eave elsewhere) says nothing."""
     parts = [e for name in (uid, f"{uid}::framing", f"{uid}::skin")
              if model.geometry is not None and (e := model.geometry.by_uid(name)) is not None]
-    reach = [v[plane.u_index if side in ("left", "right") else 2] / M_PER_IN
-             for element in parts for part in element.parts for solid in part.solids
-             for v in solid_vertices(solid)]
+    along = plane.u_index if side in ("left", "right") else 2
+    reach: list[float] = []
+    for element in parts:
+        for solid in (s for part in element.parts for s in part.solids):
+            corners = list(solid_vertices(solid))
+            depths = [v[plane.perp_index] for v in corners]
+            if depths and min(depths) <= plane.station_m <= max(depths):
+                reach += [v[along] / M_PER_IN for v in corners]
     if not reach:
         return True
     return min(reach) < at - 1.0 if side in ("left", "bottom") else max(reach) > at + 1.0
@@ -130,7 +137,9 @@ class Shortened:
     def shape(self, shape: BaseGeometry | None) -> BaseGeometry | None:
         if shape is None or shape.is_empty:
             return shape
-        return shapely.transform(shape, lambda pts: [self.point(p) for p in pts.tolist()])
+        # Shapely 2.0 takes only a float array back.
+        return shapely.transform(
+            shape, lambda pts: np.asarray([self.point(p) for p in pts.tolist()], dtype=float))
 
     def point(self, at: Pt) -> Pt:
         return (at[0], self.z(at[1]))
