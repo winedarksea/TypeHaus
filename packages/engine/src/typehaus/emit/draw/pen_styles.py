@@ -115,7 +115,7 @@ _LAYER_STYLE = {
     "C-EROS": ("#a06020", 0.5),
     "C-ANNO-TABL": ("#333333", 0.25),
     "C-ANNO-BMRK": ("#204070", 0.5),
-    "L-SITE-GRAD": ("#5a8a5a", 0.7),
+    "L-SITE-GRAD": ("#3a3a3a", 0.7),
     "A-STAIR": ("#3a4a55", 0.7),
     "A-RAIL": ("#4a6a70", 0.6),
     "A-FURN": ("#8a7550", 0.45),
@@ -134,6 +134,7 @@ _LAYER_STYLE = {
     # Roof edge trim in ELEVATION — drip edge, box gutter, downspout, corner trim.
     # Not A-DETL-TRMT: that is the detail-card treatment layer, drawn at 3/4"=1'-0"
     # where a 1/2" leg is visible. Here the whole chain is one line on the eave.
+    "A-ROOF-PATT": ("#9a9a9a", 0.35),   # shingle courses
     "A-ROOF-TRIM": ("#2d3b46", 0.7),
     "A-ROOF-DRAN": ("#333333", 0.6),
     "A-ROOF-SNOW": ("#333333", 0.6),

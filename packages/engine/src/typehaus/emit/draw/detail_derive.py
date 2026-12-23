@@ -41,6 +41,7 @@ class DerivedDetail:
     station: float
     part: str | None = None  # "head" | "sill" on an enlarged child (``enlarged_details``)
     opening_kind: str | None = None  # "window" | "door" where one key holds both
+    twin_of: str | None = None  # the key whose drawing this one repeats (``detail_window``)
 
 
 def _matched_transition(model: ResolvedModel, cond: BoundaryCondition, key: str | None = None):
@@ -86,7 +87,9 @@ def derive_detail_slices(model: ResolvedModel) -> list[DerivedDetail]:
     signature = _signature(model)
     if hit is not None and hit[0]() is model and hit[1] == signature:
         return list(hit[2])
-    details = _derive_detail_slices(model)
+    from typehaus.emit.draw.detail_window import with_twins
+
+    details = with_twins(model, _derive_detail_slices(model))
     key = id(model)
     _DERIVED_CACHE[key] = (weakref.ref(model, lambda _ref: _DERIVED_CACHE.pop(key, None)),
                            signature, tuple(details))

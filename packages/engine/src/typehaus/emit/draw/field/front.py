@@ -7,7 +7,8 @@ from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.paper import LEDGER
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.schedules.cover import Row, _seal_lines, maker_note, seal_note
+from typehaus.emit.draw.schedules.cover import _seal_lines, maker_note, seal_note
+from typehaus.emit.draw.schedules.cover_data import Row
 from typehaus.emit.draw.sheet_geometry import content_box
 
 if TYPE_CHECKING:
@@ -29,8 +30,8 @@ def cover_blocks(plan: CoverPlan) -> list[ScheduleBlock]:
     """The cover's data and open items. Its elevation is on the elevation sheets."""
     out: list[ScheduleBlock] = [
         ScheduleTable(title, ("", ""), tuple(
-            row.label if row.heading else (row.label, row.value) for row in rows))
-        for title, rows in plan.blocks]
+            (row.label, row.value) for row in rows))
+        for title, rows in plan.blocks if rows]
     items = plan.items
     seal = [f"{i}. {name}" for i, name in enumerate(items.to_seal, start=1)]
     if seal:
@@ -48,6 +49,7 @@ def cover_blocks(plan: CoverPlan) -> list[ScheduleBlock]:
              *(f"• {name}" for name in items.other)]
     out.append(NoteBlock("Other open items", tuple(other or ["None."]), numbered=False))
     out.append(NoteBlock("Issue status", tuple(_seal_lines(plan)), numbered=False))
+    out.append(NoteBlock("Survey status", plan.survey, numbered=False))
     return out
 
 

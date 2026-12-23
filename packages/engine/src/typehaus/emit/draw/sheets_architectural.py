@@ -12,6 +12,7 @@ from typehaus.emit.draw.callouts import (
     is_starred,
 )
 from typehaus.emit.draw.detail_annotations import transition_caption
+from typehaus.emit.draw.detail_names import detail_titles
 from typehaus.emit.draw.detail_sheet import cell_size, write_detail_sheet
 from typehaus.emit.draw.detail_titles import page_titles
 from typehaus.emit.draw.details import (
@@ -60,7 +61,7 @@ from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_sets import BOTH_SETS, FULL_ONLY
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView, drawing_sheet, table_sheet
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS
-from typehaus.emit.draw.view_titles import detail_titles, part_view, slice_title, storey_view
+from typehaus.emit.draw.view_titles import assembly_titles, part_view, slice_title, storey_view
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -87,7 +88,7 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
                                     scene_titles=(item.tag,)))
     permit = permit_details(model)
     pages = detail_pages(model, listed)
-    titles = page_titles(model, pages, detail_titles(model, derive_detail_slices(model)))
+    titles = page_titles(model, pages, assembly_titles(model, derive_detail_slices(model)))
     for page in pages:
         views = detail_views(model, page, permit)
         sheets.append(SheetSpec(page.sheet, titles[page.sheet],

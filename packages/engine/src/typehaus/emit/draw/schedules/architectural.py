@@ -140,8 +140,8 @@ def _build_up_rows(model: ResolvedModel) -> tuple[tuple[str, str, str], ...]:
 def _sheet_note_index(model: ResolvedModel) -> tuple[tuple[str, str], ...]:
     """``(detail, number/sheet)`` for each detail this set prints, in sheet order."""
     from typehaus.emit.draw.callouts import detail_view_id, sheet_sort_key
+    from typehaus.emit.draw.detail_names import detail_titles
     from typehaus.emit.draw.details import derive_detail_slices
-    from typehaus.emit.draw.view_titles import detail_titles
 
     details = list(derive_detail_slices(model))
     index, titles = view_index(model), detail_titles(model, details)

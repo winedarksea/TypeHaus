@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import re
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw.issue_status import SURVEY
 from typehaus.emit.draw.open_items import (
@@ -15,20 +15,23 @@ from typehaus.emit.draw.open_items import (
     open_cell,
     open_items_table,
 )
+from typehaus.emit.draw.opening_level import COMPASS_WORDS, garage_floor
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.site_metrics import FT_PER_M, coverage_table
+from typehaus.emit.draw.site_metrics import FT_PER_M, buildings, coverage_table, lot_area_ft2
 from typehaus.emit.draw.siteplan import _primary_footprint
 from typehaus.emit.draw.siteplan_annotate import _nearest_point_to_edge, _project_onto_segment
 from typehaus.emit.draw.siteplan_topo import contours_shown
-from typehaus.emit.draw.structural_common import feet_inches
+from typehaus.emit.draw.structural_common import elevation_feet, feet_inches
 from typehaus.model.project import Site
 from typehaus.resolve.compass import facade_name
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import union_all
+from typehaus.resolve.room_floor import room_finished_floor_elevation
 
 EROSION_WORDS = {"silt_fence": "Silt fence", "construction_entrance":
                  "Rock construction entrance", "inlet_protection": "Inlet protection"}
 _DASH = "—"
-_SIDES = {"N": "north", "E": "east", "S": "south", "W": "west"}
+DRIVE = "DRIVEWAY"
 
 
 def unnamed(name: str | None) -> bool:
@@ -46,74 +49,98 @@ def surface_words(label: str) -> str:
                                                      flags=re.I), flags=re.I)
 
 
-def driveway_width_m(site: Site, surface) -> float | None:
-    """Its width where it crosses the lot line at a street."""
-    parcel = [p.xy_m for p in site.parcel]
-    shape = Polygon([p.xy_m for p in surface.outline])
-    for street in site.streets:
-        a, b = (parcel[(street.edge + i) % len(parcel)] for i in (0, 1))
-        along = LineString([a, b]).buffer(0.02).intersection(shape)
-        if not along.is_empty:
-            x0, y0, x1, y1 = along.bounds
-            width = math.hypot(x1 - x0, y1 - y0)
-            if width > 1.0:
-                return width
-    return None
-
-
-def floor_level(model: ResolvedModel, building) -> str | None:
-    """The finished floor a visitor walks onto, under this building's roof."""
-    from typehaus.resolve.room_floor import room_finished_floor_elevation
-
+def floor_levels(model: ResolvedModel, building) -> list[tuple[str, str]]:
+    """The floors a visitor walks onto under this roof: the house's finished one, then a
+    garage's as the foundation plan pours it."""
     inside = [r for r in model.rooms if len(r.clear_face) >= 3 and building.footprint.covers(
         Polygon(r.clear_face).representative_point())]
-    if not inside:
-        return None
     grade = model.plan.project.site.grade
-    floor = grade.meters if grade is not None else 0.0
-    levels = [room_finished_floor_elevation(model, r) for r in inside]
-    first = [z for z in levels if z is not None and z > floor - 0.6]
-    words = "FLOOR" if building.label != "HOUSE" else "FIRST FLOOR"
-    return f"{words} {elevation(min(first))}" if first else None
+    lowest = (grade.meters if grade is not None else 0.0) - 0.6
+    out = []
+    levels = [room_finished_floor_elevation(model, r) for r in inside if r.occupancy != "garage"]
+    if first := [z for z in levels if z is not None and z > lowest]:
+        out.append(("First floor", _hundredths(min(first))))
+    if parked := [garage_floor(model, r) for r in inside if r.occupancy == "garage"]:
+        words, z = min(parked, key=lambda level: level[1])
+        out.append((words, _hundredths(z)))
+    return out
+
+
+def _hundredths(metres: float) -> str:
+    """A built level as the foundation plan prints it; ground is given to a tenth."""
+    return "0.00'" if abs(metres) < 0.0015 else elevation_feet(metres)
+
+
+def _lot_edge(site: Site, edge: int) -> tuple[tuple[float, float], tuple[float, float], str]:
+    """A lot line's ends, and the side of the lot it bounds."""
+    parcel = [p.xy_m for p in site.parcel]
+    a, b = parcel[edge % len(parcel)], parcel[(edge + 1) % len(parcel)]
+    # Off the lot is the side its interior is not on, whichever way the corners run.
+    out = 1.0 if Polygon(parcel).exterior.is_ccw else -1.0
+    return a, b, COMPASS_WORDS[facade_name(((b[1] - a[1]) * out, (a[0] - b[0]) * out), site)]
+
+
+def yard_corners(model: ResolvedModel) -> list[tuple[float, float]]:
+    """The corners of every wall that stands clear of the buildings, at its face."""
+    built = union_all([b.footprint for b in buildings(model)]).buffer(0.3)
+    return [p for wall in model.walls for layer in wall.layers for p in layer.polygon
+            if not built.covers(LineString(wall.axis).centroid) and not built.covers(Point(p))]
+
+
+def nearest_yard_wall(model: ResolvedModel, a, b) -> tuple[tuple[float, float], float] | None:
+    """The yard wall's corner nearer the lot line ``a`` to ``b`` than any building is, and how far
+    off it stands."""
+    near = _nearest_point_to_edge(yard_corners(model), a, b)
+    if near is None:
+        return None
+    away, kept = math.dist(near, _project_onto_segment(near, a, b)), kept_m(model, a, b)
+    return (near, away) if kept is None or away < kept - 0.01 else None
+
+
+def kept_m(model: ResolvedModel, a, b) -> float | None:
+    """The lot line ``a`` to ``b`` to the nearest building."""
+    line = LineString([a, b])
+    return min((b.footprint.distance(line) for b in buildings(model)), default=None)
 
 
 def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
-    parcel = [p.xy_m for p in site.parcel]
-    corners = [p for wall in model.walls for p in wall.axis]
     rows = []
-    for spec in site.setbacks if len(parcel) >= 3 else ():
-        a, b = parcel[spec.edge % len(parcel)], parcel[(spec.edge + 1) % len(parcel)]
-        near = _nearest_point_to_edge(corners, a, b)
-        # Off the lot is the side its interior is not on, whichever way the corners run.
-        out = 1.0 if Polygon(parcel).exterior.is_ccw else -1.0
-        side = _SIDES[facade_name(((b[1] - a[1]) * out, (a[0] - b[0]) * out), site)]
-        kept = math.dist(near, _project_onto_segment(near, a, b)) if near else None
+    for spec in site.setbacks if len(site.parcel) >= 3 else ():
+        a, b, side = _lot_edge(site, spec.edge)
+        kept = kept_m(model, a, b)
         rows.append((f"{(spec.label or 'Yard').capitalize()}, {side}",
                      feet_inches(spec.distance.meters),
                      feet_inches(kept) if kept is not None else _DASH))
     return rows
 
 
-def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
-    from typehaus.emit.draw.site_metrics import buildings
-    from typehaus.resolve.room_floor import room_finished_floor_elevation
+def _kept_note(model: ResolvedModel, site: Site) -> str:
+    """What the setbacks provided are measured to, and any yard wall that stands nearer."""
+    out = "Provided: lot line to the nearest building."
+    for spec in site.setbacks:
+        a, b, side = _lot_edge(site, spec.edge)
+        if (found := nearest_yard_wall(model, a, b)) is not None:
+            line = f"{spec.label.lower()} line" if spec.label else f"{side} lot line"
+            out += f" Yard walls stand {feet_inches(found[1])} from the {line}."
+    return out
 
+
+def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
     rows = []
     for building in buildings(model):
-        level = floor_level(model, building)
-        if level is not None:
-            words, value = level.rsplit(" EL. ", 1)
-            rows.append((f"{building.label.capitalize()}, {words.lower()}", value))
+        whose = "" if building.label.startswith("HOUSE") else f"{building.label.capitalize()}, "
+        rows += [((whose + words.lower()) if whose and not words.startswith("Garage") else
+                  words, value) for words, value in floor_levels(model, building)]
     around = _primary_footprint(model)
     house = [w for w in model.walls if w.is_foundation and around is not None
              and around.buffer(0.3).covers(LineString(w.axis))]
     if house:
         top = max(w.z1_m for w in house)
-        rows.append(("Top of foundation wall", elevation(top)[4:]))
+        rows.append(("Top of foundation wall", _hundredths(top)))
     low = [z for r in model.rooms if len(r.clear_face) >= 3
            and (z := room_finished_floor_elevation(model, r)) is not None]
     if low and site.grade is not None and min(low) < site.grade.meters - 0.6:
-        rows.append(("Lowest floor", elevation(min(low))[4:]))
+        rows.append(("Lowest floor", _hundredths(min(low))))
     if site.grade is not None:
         rows.append(("Finished grade at the house", elevation(site.grade.meters)[4:]))
     return ScheduleTable("ELEVATIONS", ("Item", "Feet"), rows, notes=(
@@ -131,12 +158,16 @@ def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:
 
     rows = [(_words(row[0]), cell(_words(row[1])), _words(row[2]))
             for row in coverage_table(model, site)]
+    limited = any(row[2] for row in rows)
     tables: list[ScheduleBlock] = [ScheduleTable(
-        "LOT AND ZONING", ("Item", "This plan", "Allowed"), rows)]
+        "LOT AND ZONING", ("Item", "This plan", *(["Allowed"] if limited else [])),
+        rows if limited else [row[:2] for row in rows],
+        notes=("Total impervious counts overlaps once.",) if any(
+            row[0].startswith("Total impervious") for row in rows) else ())]
     setbacks = setback_rows(model, site)
     if setbacks:
         tables.append(ScheduleTable("SETBACKS", ("Lot line", "Required", "Provided"), setbacks,
-                                    notes=("Provided: lot line to the nearest wall.",)))
+                                    notes=(_kept_note(model, site),)))
     levels = _elevations(model, site)
     if levels is not None:
         tables.append(levels)
@@ -178,7 +209,7 @@ def site_open_items(model: ResolvedModel) -> list[OpenItem]:
     if lacking := [words for words, value in (
             ("address", house_address(model)),
             ("parcel number", site.pin), ("legal description", site.legal_description),
-            ("zoning district", site.zoning_district),
+            ("lot area", lot_area_ft2(site)), ("zoning district", site.zoning_district),
             ("owner", getattr(project, "owner", None)),
             ("who prepared the drawings", getattr(project, "preparer", None))) if not value]:
         items.append(OpenItem(f"Project data not stated: {', '.join(lacking)}.", "Owner",

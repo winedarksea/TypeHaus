@@ -22,6 +22,7 @@ from typehaus.emit.draw.floorplan import build_floorplan
 from typehaus.emit.draw.house_layout import (
     checked_overrides,
     distinct,
+    drawn_ids,
     index_of,
     kept,
     lay_out,
@@ -90,7 +91,7 @@ from typehaus.emit.draw.sheets_architectural import (
 )
 from typehaus.emit.draw.sheets_structural import structural_sheets
 from typehaus.emit.draw.sheets_trades import trade_sheets
-from typehaus.emit.draw.siteplan_sheet import site_sheet
+from typehaus.emit.draw.siteplan_layout import site_sheet
 from typehaus.emit.draw.title_block import seal_block_for, set_issue_id
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS, ViewIndex, set_view_index
 from typehaus.resolve.model import ResolvedModel
@@ -158,6 +159,7 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
            report: CheckReport | None) -> list[SheetSpec]:
     """Every view on its default sheet, then the house's layout, then the set's filter. Only
     once the references are settled is anything paged or drawn."""
+    preferences = drawn_ids(model, preferences)
     cover_profile, report = cover_inputs(model, profile, preferences, house_dir, report)
     every = _every(model, preferences, profile, paper, house_dir, report,
                    _has_engineered_items(model, house_dir, report), cover_profile)
@@ -226,6 +228,7 @@ def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
         preferences = None
     known = has_items(model.plan, model, preferences)
     profile = resolve_profile(preferences) if preferences is not None else None
+    preferences = drawn_ids(model, preferences)
     with set_review_stamp(review_stamp_for(preferences)):
         try:
             return _every(model, preferences, profile, ARCH_D, None, None, known)
@@ -355,7 +358,7 @@ def write_permit_set(model: ResolvedModel, output: Path,
         output.write_bytes(target.getvalue())
     return output, {"index": [index_entry(sheet, scales) for sheet in sheets],
                     "route": route_of(sheets),
-                    "left_out": left_out(sheets, preferences), "issue_id": set_id,
+                    "left_out": left_out(sheets, drawn_ids(model, preferences)), "issue_id": set_id,
                     "issues": worst_first(issues)}
 
 

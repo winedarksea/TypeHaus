@@ -76,7 +76,7 @@ def _said(scene: Any) -> dict[str, Any]:
 
 
 def _cover(model: ResolvedModel, _scene: Any) -> list[OpenItem]:
-    from typehaus.emit.draw.schedules.cover import project_rows
+    from typehaus.emit.draw.schedules.cover_data import project_rows
 
     project_rows(model)
     return []
