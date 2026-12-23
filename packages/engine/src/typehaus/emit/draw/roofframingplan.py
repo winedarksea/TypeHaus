@@ -29,7 +29,7 @@ from typehaus.emit.draw.framing_labels import (
     mark_label,
     middle,
 )
-from typehaus.emit.draw.framing_layout import emit_layouts, layout_notes, layouts, roof_fields
+from typehaus.emit.draw.framing_layout import emit_layouts, layout_notes, roof_fields, set_out
 from typehaus.emit.draw.framing_schedule import (
     beam_post_schedule,
     hardware_schedule,
@@ -134,7 +134,7 @@ def build_roof_framing_plan(model: ResolvedModel, roof_tag: str | Sequence[str],
     labels += [mark_label(f"framing:typical-{mark}", f"{mark} TYP", point, 0.03, scale, within, 45)
                for mark, point in samples]
     emit_plan_details(b, roof_details(model, frame), scale, [label.target for label in labels])
-    found = layouts(model, roof_fields(model, frame), frame.walls)
+    found = set_out(model, roof_fields(model, frame), frame.walls)
     inner = emit_layouts(b, found, scale, work_box(b, scale), within)
     emit_structural_tiers(b, _roof_tiers(model, frame), scale, inner=inner)
     for label in labels:

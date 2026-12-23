@@ -31,6 +31,7 @@ from typehaus.resolve.model import ResolvedModel, ResolvedWall
 _LOG = logging.getLogger(__name__)
 _JOINT_M = 2.2        #: an authored detail no wider than this draws one joint
 _LONG_M = 3.0         #: a wall this long has room for its mark and a detail callout
+_SEAT_M = 0.08        #: a wall stops this near the joists or the deck it carries
 _STRIP = 2.0          #: or it is a wall section: this many times as tall as it is wide
 _SHARES = (0.72, 0.28, 0.5, 0.86, 0.14)
 _OFFS_PT = (10.0, 20.0, 32.0, 46.0, 64.0)
@@ -56,8 +57,19 @@ def floor_details(model: ResolvedModel, levels: Sequence,
     """``levels`` and the ``walls`` under them; a deck edge is a wall below its joists."""
     tops = [level.floor.deck_z0_m for level in levels if level.floor.deck_outline]
     band = (min(tops) - 0.1, max(tops)) if tops else None
+    decks = [(min(m.z0_m for m in level.floor.members) - _SEAT_M, level.floor.deck_z0_m + _SEAT_M)
+             for level in levels if level.floor.members]
     return _found(model, (ConditionKind.STOREY_STACK, ConditionKind.STACK_WIDTH_CHANGE),
-                  walls, band)
+                  walls, band, decks=decks)
+
+
+def _under(model: ResolvedModel, tags: Iterable[str],
+           decks: Sequence[tuple[float, float]]) -> list[str]:
+    """The lower wall of a joint, where its top is at one of ``decks``: height ranges."""
+    lower = min((w for tag in tags if (w := model.wall(tag)) is not None),
+                key=lambda w: w.z0_m, default=None)
+    return [lower.tag] if lower is not None and any(
+        lo <= lower.z1_m <= hi for lo, hi in decks) else []
 
 
 def roof_details(model: ResolvedModel, frame) -> list[PlanDetail]:
@@ -78,7 +90,9 @@ def roof_details(model: ResolvedModel, frame) -> list[PlanDetail]:
 
 def _found(model: ResolvedModel, kinds: Collection[ConditionKind],
            walls: Sequence[ResolvedWall], band: tuple[float, float] | None,
-           roofs: Collection[str] = (), ridges: Sequence[tuple[Pt, Pt]] = ()) -> list[PlanDetail]:
+           roofs: Collection[str] = (), ridges: Sequence[tuple[Pt, Pt]] = (),
+           decks: Sequence[tuple[float, float]] | None = None) -> list[PlanDetail]:
+    """``decks``: the heights a joint of two walls must be at to be called."""
     from typehaus.emit.draw.details import derive_detail_slices
     from typehaus.emit.draw.model_memo import memo
     from typehaus.resolve.detail_keys import detail_keys
@@ -100,7 +114,8 @@ def _found(model: ResolvedModel, kinds: Collection[ConditionKind],
         ref = index.ref(view_id)
         if ref is None or ref.sheet not in pages or not tags:
             continue
-        found = [by_tag[tag] for some in tags for tag in some if tag in by_tag]
+        found = [by_tag[tag] for some in tags for tag in (
+            some if decks is None else _under(model, some, decks)) if tag in by_tag]
         wall = max(found, key=lambda w: round(math.dist(*w.axis), 3), default=None)
         if wall is not None and not is_starred(derived) and math.dist(*wall.axis) < _LONG_M:
             continue

@@ -21,7 +21,8 @@ from typehaus.emit.draw.foundation_marks import (
 )
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import feet_inches
-from typehaus.resolve.model import ResolvedModel
+from typehaus.emit.draw.structural_dimensions import core_words
+from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
 _FLUSH_M = 0.02   #: collinear walls, and a change of wall where two meet
 Span = tuple[float, float]  #: both the same where a center is given
@@ -42,21 +43,22 @@ def locations_schedule(model: ResolvedModel, marks: FoundationMarks) -> Schedule
     rows: list = []
     for box in sorted(found, key=lambda b: ((b[0] - b[2]) * (b[3] - b[1]), b)):
         if len(found) > 1:
-            rows.append(f"From the corner of {_corner_wall(model, marks, box)}")
+            rows.append(f"From the corner of {marks.wall[_corner_wall(model, box).tag]}")
         rows += found[box]
+    cores = " or ".join(sorted({core_words(model, _corner_wall(model, box)).lower()
+                                for box in found})) or "concrete"
     return ScheduleTable(
         title="FOUNDATION LOCATIONS", columns=("MARK", "WHAT", "EAST", "NORTH"),
         rows=tuple(rows),
-        notes=("From the outside southwest corner of the foundation's concrete. One figure is to "
+        notes=(f"From the outside southwest corner of the foundation's {cores}. One figure is to "
                "the center; two are to the ends or edges.",))
 
 
-def _corner_wall(model: ResolvedModel, marks: FoundationMarks, box) -> str:
-    """The mark of the wall at a structure's southwest corner."""
-    near = min(foundation_walls(model), key=lambda w: (
+def _corner_wall(model: ResolvedModel, box) -> ResolvedWall:
+    """The wall at a structure's southwest corner."""
+    return min(foundation_walls(model), key=lambda w: (
         round(abs(concrete_polygon(w).bounds[0] - box[0])
               + abs(concrete_polygon(w).bounds[1] - box[1]), 3), w.tag))
-    return marks.wall[near.tag]
 
 
 def _items(model: ResolvedModel, marks: FoundationMarks, boxes: list[Polygon]) -> list[Item]:

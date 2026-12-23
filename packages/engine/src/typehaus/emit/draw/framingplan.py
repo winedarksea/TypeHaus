@@ -33,11 +33,11 @@ from typehaus.emit.draw.framing_labels import (
     span_labels,
 )
 from typehaus.emit.draw.framing_layout import (
-    Layout,
+    SetOut,
     emit_layouts,
     floor_fields,
     layout_notes,
-    layouts,
+    set_out,
 )
 from typehaus.emit.draw.framing_levels import FramedLevel, framed_levels
 from typehaus.emit.draw.framing_openings import (
@@ -138,7 +138,7 @@ def build_framing_plan(model: ResolvedModel, storey: str,
     labels += hardware_labels(hardware_callouts(places), scale, within)
     emit_plan_details(b, floor_details(model, levels, below), scale,
                       [label.target for label in labels])
-    found = layouts(model, floor_fields(levels), below)
+    found = set_out(model, floor_fields(levels), below)
     inner = emit_layouts(b, found, scale, work_box(b, scale), within)
     emit_structural_tiers(b, _framing_tiers(model, levels, below), scale, inner=inner)
     for label in labels:
@@ -316,10 +316,11 @@ def _key_rows(b: SceneBuilder, model: ResolvedModel, levels: Sequence[FramedLeve
 
 
 def _blocks(model: ResolvedModel, levels: tuple[FramedLevel, ...], places,
-            found: Sequence[Layout]) -> list[ScheduleBlock]:
+            found: SetOut) -> list[ScheduleBlock]:
     blocks: list[ScheduleBlock] = list(build_storey_framing_schedules(model, levels, places))
-    blocks = [with_truss_lines(block, model, levels, found) if isinstance(block, ScheduleTable)
-              and block.title.startswith("JOIST") else block for block in blocks]
+    blocks = [with_truss_lines(block, model, levels, found.strings)
+              if isinstance(block, ScheduleTable) and block.title.startswith("JOIST") else block
+              for block in blocks]
     below = walls_below(model, levels)
     round_it = {opening.tag: _opening_member_marks(level, opening.tag) for level in levels
                 for opening in floor_openings(model, (level,))}

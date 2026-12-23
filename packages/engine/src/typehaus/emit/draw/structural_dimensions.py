@@ -65,6 +65,7 @@ LOCATING = "LOCATING"
 BEARING = "BRG LINES C/C"
 OVERALL = "O/A FACE WALL"
 _LEGEND_GAP_PT = 8.0
+_TICK_CLEAR_PT = 6.0          #: from a tick's station to a figure clear of it
 _TOLD_M = 0.75 * M_PER_IN   #: a point no nearer than this to any tick is not on its string
 LAYOUT_LAYER = "A-ANNO-DIMS"
 
@@ -287,6 +288,38 @@ def _laid_out(stations: Sequence[float], offset: float, scale: float,
     return None if best is None else best[1:]
 
 
+def _off_ticks(chain: Sequence[float], offsets: Sequence[tuple[float, float]],
+               scale: float) -> list[tuple[float, float]]:
+    """``offsets`` with each figure much wider than its own span moved off its ticks, over the
+    longer of the spans beside it, where that has room for both."""
+    per_pt = model_in_per_pt(scale)
+    at = [s / M_PER_IN for s in chain]
+    out = list(offsets)
+
+    def half(i: int) -> float:
+        width = text_extent(_dimension_label(at[i + 1] - at[i]), DIM_STRING_PT)[0]
+        return (width / 2.0 + _TICK_CLEAR_PT) * per_pt
+
+    def middle(i: int) -> float:
+        return (at[i] + at[i + 1]) / 2.0 + out[i][1]
+
+    for i in range(len(out)):
+        span, mine = at[i + 1] - at[i], half(i)
+        if out[i][1] or span >= mine:  # its ticks stand clear of its middle
+            continue
+        beside = sorted((j for j in (i - 1, i + 1) if 0 <= j < len(out)),
+                        key=lambda j: at[j] - at[j + 1])
+        for j in beside:
+            shift = (span / 2.0 + mine) * (1.0 if j > i else -1.0)
+            spot = middle(i) + shift
+            if at[j + 1] - at[j] > 2.0 * mine and all(
+                    abs(middle(k) - spot) >= half(k) + mine for k in range(len(out))
+                    if k != i and out[k][0] == out[i][0]):
+                out[i] = (out[i][0], shift)
+                break
+    return out
+
+
 def _emit_chain(b: SceneBuilder, tier: Tier, axis: int, edge_in: float, offset: float,
                 scale: float, pinned: Sequence[float], pad_pt: float,
                 kind: DimensionKind) -> int:
@@ -294,7 +327,8 @@ def _emit_chain(b: SceneBuilder, tier: Tier, axis: int, edge_in: float, offset: 
     laid = _laid_out(tier.xs if axis == 0 else tier.ys, offset, scale, pinned)
     if laid is None:
         return 0
-    chain, offsets = laid
+    chain = laid[0]
+    offsets = _off_ticks(chain, laid[1], scale)
     edge_m = edge_in * M_PER_IN
     left = [at for at in (tier.xs, tier.ys)[axis]
             if min(abs(at - kept) for kept in chain) >= _TOLD_M]
