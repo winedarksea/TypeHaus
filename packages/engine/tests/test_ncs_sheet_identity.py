@@ -52,7 +52,7 @@ def test_the_type_digit_agrees_with_the_content(catlin_sheet_index):
         "A-201": "2", "A-202": "2", "A-203": "2", "A-204": "2",
         "A-301": "3",
         "A-601": "6", "A-602": "6", "A-603": "6",
-        "S-601": "6", "S-602": "6", "S-603": "6",
+        "S-601": "6", "S-602": "6",
         "E-601": "6", "E-602": "6",
     }
     numbers = set(_numbers(catlin_sheet_index()))

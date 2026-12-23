@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.callouts import detail_pages
-from typehaus.emit.draw.cover_sheets import COVER_TITLE, add_cover, cover_inputs
+from typehaus.emit.draw.cover_sheets import COVER_TITLE, add_cover, cover_inputs, route_of
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floorplan import build_floorplan
 from typehaus.emit.draw.house_layout import (
@@ -327,6 +327,7 @@ def write_permit_set(model: ResolvedModel, output: Path,
     else:
         output.write_bytes(target.getvalue())
     return output, {"index": [index_entry(sheet, scales) for sheet in sheets],
+                    "route": route_of(sheets),
                     "left_out": left_out(sheets, preferences), "issue_id": set_id,
                     "issues": worst_first(issues)}
 

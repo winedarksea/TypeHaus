@@ -309,3 +309,42 @@ def _printed(index, model):
             pages.savefig(fig)
             plt.close(fig)
         yield from ((sheet.number, text) for text in pages.text)
+
+
+def test_views_read_together_share_a_sheet_where_they_fit(laid_out):
+    """With no layout: the certificate joins the energy sheet, four elevations too large for
+    two sheets stay apart, and a view the house lists is left where it puts it."""
+    from typehaus.emit.draw.house_layout import index_of
+
+    def cites(*rows):
+        found, every = laid_out(_prefs(*rows))
+        refs = index_of(found, every)
+        return [refs.cite(view) for view in (
+            "general.energy", "general.ventilation", "elevation.north", "elevation.south",
+            "schedule.hardware", "schedule.engineering")]
+
+    assert cites() == ["G-004", "G-004", "A-201", "A-202", "S-602", "S-602"]
+    alone = {"number": "G-005", "title": "Certificate", "views": ["general.ventilation"]}
+    assert cites(alone) == ["G-004", "G-005", "A-201", "A-202", "S-602", "S-602"]
+
+
+def test_the_reading_route_goes_site_main_floor_then_the_rest(laid_out, catlin_model_ro):
+    from typehaus.emit.draw.house_layout import index_of
+    from typehaus.emit.draw.reading_route import MAX_STOPS, reading_route
+
+    found, every = laid_out(_prefs(NORTH_SOUTH), "permit")
+    refs = index_of(found, every)
+    stops = [stop.number for stop in reading_route(catlin_model_ro, refs)]
+    assert stops[:2] == [refs.cite("site.plan"), refs.cite("plan.main")]
+    assert len(stops) == len(set(stops)) == MAX_STOPS
+    assert stops.index(refs.cite("roof.plan")) < stops.index("A-201") < stops.index("A-301")
+
+
+def test_a_boxed_table_is_never_split():
+    from typehaus.emit.draw.schedule_block import ScheduleTable
+    from typehaus.emit.draw.schedules.paged_tables import paginate
+
+    rows = tuple((f"Item {n}", "value") for n in range(40))
+    blocks = [ScheduleTable(f"T{n}", ("ITEM", "VALUE"), rows, boxed=n == 3) for n in range(8)]
+    boxed = [piece for page in paginate(blocks, ARCH_D) for piece in page if piece.block.boxed]
+    assert [(piece.start, piece.stop) for piece in boxed] == [(0, 40)]
