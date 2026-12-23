@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import re
 from typing import TYPE_CHECKING
 
@@ -119,7 +120,7 @@ def _ft_label(feet: float) -> str:
 # --- north arrow --------------------------------------------------------------
 
 
-def _draw_north_arrow(fig, model: ResolvedModel, view, size) -> None:
+def _draw_north_arrow(fig, model: ResolvedModel, view, size, turn: float = 0.0) -> None:
     """A circled north arrow, top-right inside the viewport, rotated by true north.
 
     Direction comes from ``compass.plan_vector_for_true_bearing(0, site)``, so every plan
@@ -138,12 +139,15 @@ def _draw_north_arrow(fig, model: ResolvedModel, view, size) -> None:
     ax.axis("off")
     ax.patch.set_visible(False)
     dx, dy = plan_vector_for_true_bearing(0.0, model.plan.project.site)
+    cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    dx, dy = dx * cos - dy * sin, dx * sin + dy * cos
     from matplotlib.patches import Circle
 
     ax.add_patch(Circle((0.0, 0.0), 1.0, fill=False, edgecolor=INK, linewidth=0.8))
     ax.annotate("", xy=(dx * 0.82, dy * 0.82), xytext=(-dx * 0.55, -dy * 0.55),
                 arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.2))
-    ax.text(dx * 1.30, dy * 1.30, "N", ha="center", va="center", **text_kw(HEADING))
+    ax.text(dx * (1.30 + 0.25 * abs(dx)), dy * 1.30, "N", ha="center", va="center",
+            **text_kw(HEADING))
 
 
 def _scene_note_lines(scene: Scene) -> list[str]:

@@ -230,7 +230,7 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
         artist.set_clip_on(True)
 
     if getattr(spec, "north_arrow", False):
-        _draw_north_arrow(fig, model, view, size)
+        _draw_north_arrow(fig, model, view, size, scene.plan_turn)
     if notes:
         _draw_notes_panel(fig, notes, view, size)
     if scene.paper_schedules:

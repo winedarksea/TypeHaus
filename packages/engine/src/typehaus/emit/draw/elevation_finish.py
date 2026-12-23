@@ -28,12 +28,13 @@ that still identifies the material:
   than counted.
 * **Board finishes** — one line per board, in the direction ``ResolvedLayer.board_run``
   derived from the furring behind it.
+* **Lap siding** — its real exposure, off the finish.
+* **Shingles** — broken courses at the maker's exposure, foreshortened by the slope.
 * **Everything else** — nothing. Stucco, parge, concrete and a protection panel have no module
   to draw, and inventing one for them would say something about the wall that is not true.
 
-Only the facade plane is textured. On a receding plane the lines would be the same weight as
-the receding outline they sit inside and the drawing would go to mush; depth reads through
-``A-WALL-BEYD`` instead.
+A surface behind the facade takes the same lines with the lightest pen. How close two courses may
+print is the sheet's scale's business, so the texture is made when that scale is known.
 
 **The roof is skin too, and only sometimes.** A roof plane is textured when its ridge runs
 *across* the view — ``ridge_direction == view.u_axis`` — because that is the case where the
@@ -48,12 +49,18 @@ slope. The garage's ridge runs the other way and takes the opposite pair.
 
 from __future__ import annotations
 
-from shapely.geometry import LineString
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+from random import Random
+
+from shapely.geometry import LineString, MultiLineString
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.elevation_project import ElevationView, VisiblePiece
+from typehaus.emit.draw.lineweights import FAINT
 from typehaus.emit.draw.palette import family_of
-from typehaus.emit.draw.scene import Polyline, SceneBuilder
+from typehaus.emit.draw.scene import Polyline, Pt, SceneBuilder
 from typehaus.model.materials import Material
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import overlay
@@ -85,6 +92,18 @@ _MASONRY_BAND_M = 0.2032  # 8"
 #: Board exposure for a lap or T&G board finish with no product dimension to read.
 _BOARD_EXPOSURE_M = 0.2032  # 8"
 
+#: What a named finish shows between butts. Double 4" is two 4" laps to a panel.
+_LAP_EXPOSURE_M = {"vinyl-lap-d4": 0.1016}
+
+#: A laminated shingle's course, where its maker's exposure is not stated, and the stretch of a
+#: course drawn as one dash and one gap.
+_SHINGLE_EXPOSURE_M = 0.1429  # 5 5/8"
+_SHINGLE_DASH_M, _SHINGLE_GAP_M = (0.5, 2.6), (0.15, 0.7)
+
+#: Paper inches between two courses: nearer than the first they are drawn every other one,
+#: nearer than the second with the lightest pen.
+_CLOSEST_IN, _CLOSE_IN = 0.055, 0.12
+
 #: Weight, mm: under every outline, and no finer than the set prints a hatch.
 _TEXTURE_WEIGHT = 0.18
 
@@ -92,54 +111,82 @@ _TEXTURE_WEIGHT = 0.18
 _MIN_RUN_M = 0.0762  # 3"
 
 
+@dataclass(frozen=True)
+class Module:
+    """The lines a cladding is told by: which way they run and how far apart they are."""
+
+    direction: str
+    pitch: float
+    broken: bool = False   #: laid in short pieces, so a course is a run of dashes
+
+
 def emit_cladding_texture(b: SceneBuilder, model: ResolvedModel,
-                          facade_pieces: list[VisiblePiece],
-                          view: ElevationView) -> None:
-    """Draw each facade-plane body element's outermost material as a light texture.
+                          surfaces: Sequence[tuple[VisiblePiece, bool]], view: ElevationView,
+                          scale: float) -> None:
+    """Draw each surface's outermost material as a light texture at ``scale``.
 
-    ``facade_pieces`` is already banded by the caller — only the dominant plane is textured
-    (see the module docstring), and which plane that is is :mod:`elevation`'s decision. The
-    roof rides the same list and is admitted only when ``view`` sees its slope face-on.
-
-    They come clipped to what stands above the ground, as their outlines are.
+    ``surfaces`` pairs a piece, clipped to what stands above the ground, with whether it stands
+    behind the facade: there the lines are fainter still. A roof is drawn only when ``view``
+    sees its slope face-on.
     """
     board_runs = _board_run_index(model)
     catalog = {material.tag: material for material in model.plan.library.materials}
-    face_on = _face_on_roof_uids(model, view)
-    for piece in facade_pieces:
+    slopes = _face_on_roofs(model, view)
+    for piece, beyond in surfaces:
         candidate = piece.candidate
+        material = catalog.get(candidate.material_ref or "")
         if candidate.family == "roof":
-            if candidate.uid.split("-", 1)[0] not in face_on:
+            climb = slopes.get(candidate.uid.split("-", 1)[0])
+            if climb is None:
                 continue
-            # Seams run down-slope, and down-slope has no component along ``u`` on the view
-            # that sees the slope face-on — so they project to vertical lines whatever the
-            # pitch is. The material still decides *whether* there is a module to draw.
-            recipe = _recipe_for(catalog.get(candidate.material_ref or ""),
-                                 candidate.material_ref, None)
-            recipe = None if recipe is None else ("vertical", recipe[1])
+            module = _roof_module(material, candidate.material_ref, climb)
         elif candidate.family == "body":
-            recipe = _recipe_for(catalog.get(candidate.material_ref or ""),
-                                 candidate.material_ref, board_runs.get(candidate.uid))
+            module = _wall_module(material, candidate.material_ref, board_runs.get(candidate.uid))
         else:
             continue
-        if recipe is None:
+        if module is None:
             continue
-        direction, pitch = recipe
-        for line in _module_lines(piece.geometry, direction, pitch):
-            b.add(Polyline(points=line, layer="A-WALL-FINI", lineweight=_TEXTURE_WEIGHT,
+        pitch = module.pitch
+        while module.direction == "horizontal" and pitch * scale / 12.0 / M_PER_IN < _CLOSEST_IN:
+            pitch *= 2.0   # nearer than this the courses print as a grey
+        light = beyond or module.broken or pitch * scale / 12.0 / M_PER_IN < _CLOSE_IN
+        for line in _module_lines(piece.geometry, replace(module, pitch=pitch)):
+            b.add(Polyline(points=line, layer="A-ROOF-PATT" if module.broken else "A-WALL-FINI",
+                           lineweight=FAINT if light else _TEXTURE_WEIGHT,
                            uid=candidate.uid, tag=candidate.tag))
 
 
-def _face_on_roof_uids(model: ResolvedModel, view: ElevationView) -> frozenset[str]:
-    """Uids of the roofs whose slope this view sees as a surface rather than as a line.
+def _face_on_roofs(model: ResolvedModel, view: ElevationView) -> dict[str, float]:
+    """Each roof whose slope this view sees as a surface, and how much of a length up that slope
+    shows as height.
 
     A gable's ridge and the view's in-plane axis are the whole test. Ridge along ``y`` and a
     view whose ``u`` is ``y`` (east/west): the slope falls in ``x``, which is the view's depth
     axis, so the surface projects to its full rise and is seen face-on. The same roof from
     north or south projects to the rake line and has no surface to texture.
     """
-    return frozenset(roof.uid for roof in model.roofs
-                     if roof.ridge_direction == view.u_axis)
+    out = {}
+    for roof in model.roofs:
+        if roof.ridge_direction == view.u_axis:
+            rise = max((math.hypot(*plane.equation[:2]) for plane in roof.planes), default=0.0)
+            out[roof.uid] = rise / math.hypot(1.0, rise)
+    return out
+
+
+def _roof_module(material: Material | None, ref: str | None, climb: float) -> Module | None:
+    """Seams run down the slope, so upright on the paper; shingle courses lie across it."""
+    if material is not None and material.shingle is not None:
+        exposure = material.shingle.exposure
+        laid = exposure.meters if exposure is not None else _SHINGLE_EXPOSURE_M
+        return Module("horizontal", laid * climb, broken=True) if climb > 0.05 else None
+    found = _recipe_for(material, ref, None)
+    return None if found is None else Module("vertical", found[1])
+
+
+def _wall_module(material: Material | None, ref: str | None,
+                 board_run: str | None) -> Module | None:
+    found = _recipe_for(material, ref, board_run)
+    return None if found is None else Module(*found)
 
 
 def _recipe_for(material: Material | None, material_ref: str | None,
@@ -160,6 +207,8 @@ def _recipe_for(material: Material | None, material_ref: str | None,
         # roof edge's sake, so on the flags alone it falls to ``_SEAM_PITCH_M`` and draws a
         # 16" seam rhythm on a panel whose battens stand at 20". Same failure the corrugated
         # branch below fixes for the garage, one gate earlier.
+        if (lap := _LAP_EXPOSURE_M.get(material.finish or "")) is not None:
+            return ("horizontal", lap)
         if getattr(material, "finish", None) == "board-and-batten":
             return ("vertical", _BATTEN_PITCH_M)
         if getattr(material, "exposed_fastener", False):
@@ -193,30 +242,42 @@ def _board_run_index(model: ResolvedModel) -> dict[str, str | None]:
     return out
 
 
-def _module_lines(geometry: BaseGeometry, direction: str,
-                  pitch: float) -> list[tuple[tuple[float, float], ...]]:
+def _module_lines(geometry: BaseGeometry, module: Module) -> list[tuple[Pt, ...]]:
     """Evenly pitched lines across ``geometry``'s bounds, clipped to it, in drawing inches.
 
     Phased off zero rather than off the element's own edge: two collinear wall segments are an
     authoring convention, not a break in the cladding, and a texture that restarts at each
     segment draws a false joint at every partition inside the house.
     """
-    minimum_u, minimum_z, maximum_u, maximum_z = geometry.bounds
-    out: list[tuple[tuple[float, float], ...]] = []
-    if direction == "vertical":
-        start, stop, fixed_lo, fixed_hi = minimum_u, maximum_u, minimum_z, maximum_z
-    else:
-        start, stop, fixed_lo, fixed_hi = minimum_z, maximum_z, minimum_u, maximum_u
-    station = (start // pitch + 1) * pitch
-    while station < stop:
-        if direction == "vertical":
-            cut = LineString([(station, fixed_lo - pitch), (station, fixed_hi + pitch)])
+    u0, z0, u1, z1 = geometry.bounds
+    upright, pitch = module.direction == "vertical", module.pitch
+    low, high = (u0, u1) if upright else (z0, z1)
+    cuts = []
+    course = math.floor(low / pitch) + 1
+    while course * pitch < high:
+        at = course * pitch
+        if upright:
+            cuts.append(LineString([(at, z0 - pitch), (at, z1 + pitch)]))
+        elif module.broken:
+            cuts += [LineString([(a, at), (b, at)]) for a, b in _pieces(course, u0, u1)]
         else:
-            cut = LineString([(fixed_lo - pitch, station), (fixed_hi + pitch, station)])
-        clipped = overlay.intersection(cut, geometry)
-        for segment in getattr(clipped, "geoms", (clipped,)):
-            coords = list(getattr(segment, "coords", ()))
-            if len(coords) >= 2 and LineString(coords).length >= _MIN_RUN_M:
-                out.append(tuple((u / M_PER_IN, z / M_PER_IN) for u, z in coords))
-        station += pitch
-    return out
+            cuts.append(LineString([(u0 - pitch, at), (u1 + pitch, at)]))
+        course += 1
+    if not cuts:
+        return []
+    clipped = overlay.intersection(MultiLineString(cuts), geometry)
+    return [tuple((u / M_PER_IN, z / M_PER_IN) for u, z in part.coords)
+            for part in getattr(clipped, "geoms", (clipped,))
+            if part.geom_type == "LineString" and part.length >= _MIN_RUN_M]
+
+
+def _pieces(course: int, low: float, high: float) -> list[tuple[float, float]]:
+    """The stretches of one shingle course that print: the same every run, no two rows alike."""
+    roll = Random(course)
+    at = low - roll.uniform(0.0, _SHINGLE_DASH_M[1])
+    out = []
+    while at < high:
+        end = at + roll.uniform(*_SHINGLE_DASH_M)
+        out.append((max(at, low), end))
+        at = end + roll.uniform(*_SHINGLE_GAP_M)
+    return [(a, b) for a, b in out if b > a]

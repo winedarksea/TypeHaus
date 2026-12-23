@@ -164,6 +164,7 @@ _LAYER_STYLE = {
     "A-WALL-BEYD": (8, 13),
     "A-DOOR-ELEV": (7, 25),
     "A-FNDN-ELEV": (8, 18),
+    "A-ROOF-PATT": (9, 13),
     "A-ROOF-TRIM": (9, 18),
     "A-ROOF-DRAN": (5, 18),
     "A-ROOF-SNOW": (4, 18),
