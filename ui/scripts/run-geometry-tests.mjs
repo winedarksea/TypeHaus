@@ -82,6 +82,7 @@ try {
   const { runInspectionTests } = await server.ssrLoadModule("/src/model/inspections.test.ts");
   const { runSiteStoreTests } = await server.ssrLoadModule("/src/state/site.test.ts");
   const { runRouteTests } = await server.ssrLoadModule("/src/state/route.test.ts");
+  const { runHouseUrlTests } = await server.ssrLoadModule("/src/state/houseUrl.test.ts");
   const { runViewUrlTests } = await server.ssrLoadModule("/src/state/viewUrl.test.ts");
   const { runTradeVisibilityFacetTests } = await server.ssrLoadModule("/src/model/tradeVisibility.test.ts");
   const { runCalculationNavigationTests } = await server.ssrLoadModule("/src/model/calculationNavigation.test.ts");
@@ -93,6 +94,7 @@ try {
   await runSiteStoreTests();
   runRouteTests();
   runViewUrlTests();
+  runHouseUrlTests();
   const { runDoorwayTests } = await server.ssrLoadModule("/src/three/builders/doorway.test.ts");
   runDoorwayTests();
   const { runFloorCoverTests } = await server.ssrLoadModule("/src/three/builders/floorCover.test.ts");

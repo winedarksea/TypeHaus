@@ -7,6 +7,7 @@
 // Deployment (host, DNS, CI) is documented in landing/DEPLOY.md.
 
 import { validateSiteAssets } from "./validate-site-assets.mjs";
+import { BUNDLED_HOUSES, houseAssetDir } from "../ui/src/engine/bundledHouses.mjs";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, readdirSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -25,17 +26,17 @@ const SITE_ORIGIN = process.env.SITE_ORIGIN ?? "https://type-haus.com";
 const NOT_SHIPPED = new Set(["build-site.mjs", "DEPLOY.md", "node_modules", "validate-site-assets.mjs"]);
 
 // The offline PWA is worthless without these: the engine sources it unpacks into Pyodide and
-// the bundled house a first-time visitor lands in. A missing one only fails in the browser, so
+// the houses its menu offers. A missing one only fails in the browser, so
 // assert here instead of shipping a deploy that boots to "Cannot reach engine".
 const REQUIRED_APP_FILES = ["index.html", "sw.js", "manifest.webmanifest", "typehaus-engine.tar.gz",
-  "catlin-house.json", "catlin-model.json", "sheets/permit_set.json"];
+  ...BUNDLED_HOUSES.flatMap(({ id }) => ["house.json", "model.json", "sheets/permit_set.json",
+    "sheets/permit_set.pdf"].map((name) => `${houseAssetDir(id)}/${name}`))];
 
-// The permit set the app's Drawings tab reads. Composed by `haus print` (in CI, before this
+// The permit set each house's Drawings tab reads. Composed by `haus print` (in CI, before this
 // script runs — see landing/DEPLOY.md), never here: matplotlib cannot run in Pyodide, so the
 // published app ships a pre-rendered PDF rather than drawing one. Copied out of the house's
-// `out/` into `app/sheets/` rather than into `ui/public/`, or every local `haus serve` build
+// `out/` into its `app/houses/<id>/sheets/` rather than into `ui/public/`, or every local `haus serve` build
 // would carry a 24 MB drawing set too.
-const houseOut = resolve(repoRoot, "houses", "catlin", "out");
 const SHEET_FILES = ["permit_set.pdf", "permit_set.json"];
 
 console.log("[site] building standalone PWA...");
@@ -63,19 +64,22 @@ for (const name of readdirSync(here)) {
 cpSync(resolve(uiDir, "dist"), join(siteDir, "app"), { recursive: true });
 
 // The drawings, beside the app.
-const sheetsDir = join(siteDir, "app", "sheets");
-mkdirSync(sheetsDir, { recursive: true });
-for (const name of SHEET_FILES) {
-  const src = join(houseOut, name);
-  if (!existsSync(src)) continue; // REQUIRED_APP_FILES below is what actually fails the build
-  cpSync(src, join(sheetsDir, name));
+for (const { id } of BUNDLED_HOUSES) {
+  const sheetsDir = join(siteDir, "app", houseAssetDir(id), "sheets");
+  mkdirSync(sheetsDir, { recursive: true });
+  for (const name of SHEET_FILES) {
+    const src = resolve(repoRoot, "houses", id, "out", name);
+    if (!existsSync(src)) continue; // REQUIRED_APP_FILES below is what actually fails the build
+    cpSync(src, join(sheetsDir, name));
+  }
 }
 
 const missing = REQUIRED_APP_FILES.filter((f) => !existsSync(join(siteDir, "app", f)));
 if (missing.length > 0) {
   console.error(`[site] /app is missing required files: ${missing.join(", ")}`);
-  if (missing.some((f) => f.startsWith("sheets/"))) {
-    console.error("[site] run `haus print houses/catlin --fmt pdf` first — it writes "
+  for (const { id } of BUNDLED_HOUSES) {
+    if (!missing.some((f) => f.startsWith(`${houseAssetDir(id)}/sheets/`))) continue;
+    console.error(`[site] run \`haus print houses/${id} --fmt pdf\` first — it writes `
       + "out/permit_set.{pdf,json}, and it refuses while the permit checklist does not pass.");
   }
   process.exit(1);

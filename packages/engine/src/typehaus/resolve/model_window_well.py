@@ -36,7 +36,8 @@ class ResolvedWindowWell:
     face_gap_m: float
     #: The rough opening's width inside the well's net clear width.
     covers_opening: bool
-    #: The casement sash's 90-degree sweep and whether the net clear holds it (None: no casement).
+    #: The casement sash's 90-degree sweep and whether it clears the well
+    #: and its ladder (None: no casement).
     swing_ring: Ring | None = None
     swing_clear: bool | None = None
     sash_m: float = 0.0
@@ -66,6 +67,10 @@ class ResolvedWindowWell:
     ladder_rung_width_m: float = 0.0
     ladder_spacing_m: float = 0.0
     ladder_projection_m: float = 0.0
+    #: Plan hull, and the house wall's finish face to the ladder's near face (None: no ladder).
+    ladder_ring: Ring | None = None
+    ladder_clear_m: float | None = None
+    #: Net projection less that clear distance.
     ladder_encroachment_m: float = 0.0
 
     @property

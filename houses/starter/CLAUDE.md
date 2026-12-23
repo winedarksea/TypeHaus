@@ -95,10 +95,12 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
 ## The kitchen
 
 `plan/kitchen.py` (placements) and `plan/kitchen_types.py` (types, products): a U of IKEA SEKTION
-complete sets with laminate tops, a 16 ga drop-in sink and no island (decision 181,
+complete sets with laminate tops, a 16 ga drop-in sink and no island (decisions 181 and 185,
 `notes/starter_basis.md` §20). A cabinet set omits its rail, legs, toe kick and pulls, so
 `_parts` adds them. The range hood goes straight out W-103K's x=358-374 bay; WIN-108 and that
-cap must stay 3' apart. The dead corners stay empty; `KIT-FILLER-*` carry the tops there.
+cap must stay 3' apart. A carousel base and a diagonal upper fill each corner; L-shaped tops are
+hosted on the carousels. The sink states its own mount (26", borne by the top): a type's wall
+height is never inherited, and `integrity.placeable_mount` FAILs a body that leaves it out.
 
 ## The garage is a storey beside main
 
@@ -134,6 +136,10 @@ a 3-1/2" lineal frames every window and door (starter strip under it, undersill 
 6" SuperCorners, metal starter, roof-line J; soffit and coil match the siding. Change the
 siding and the trim follows. A device on the siding stands on the `PenetrationStandard`'s
 `lap_mount_block`, clear of the lineals (`integrity.wall_penetration_closure`).
+
+The child closets' `D-209`/`D-210` are 60" bypass pairs on the library's Johnson 138F set
+(138F602D): RO 61" (2W - 1" plus jambs), offsets 17 1/2" so they stay centred. `swing` names the
+bedroom side, which the front leaf and the pulls face (south at `D-209`, north at `D-210`).
 
 ## Command crib
 `haus new <dir>` · `haus serve` (UI + PATCH/undo) · `haus build` · `haus check` ·

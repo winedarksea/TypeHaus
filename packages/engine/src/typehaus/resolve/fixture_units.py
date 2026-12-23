@@ -35,9 +35,11 @@ WSFU_BY_SYMBOL: dict[str, tuple[float, float, float]] = {
     "shower-neo-angle": (2.0, 1.5, 1.5),
     "kitchen-sink": (1.5, 1.0, 1.0),
     "kitchen-sink-undermount-single": (1.5, 1.0, 1.0),
+    "kitchen-sink-drop-in-single": (1.5, 1.0, 1.0),
     "washer": (4.0, 3.0, 3.0),
     "washer-dryer-stacked": (4.0, 3.0, 3.0),  # the dryer half takes no water
     "dishwasher": (1.5, 1.5, 0.0),
+    "dishwasher-bar-handle": (1.5, 1.5, 0.0),
     "laundry-sink": (1.5, 1.0, 1.0),
     "hydrant": (2.5, 0.0, 2.5),
     "woodford-y34ss": (2.5, 0.0, 2.5),  # hose bibb

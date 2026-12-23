@@ -11,6 +11,7 @@ from shapely.geometry import Polygon
 from typehaus.resolve.model import ResolvedSolid
 from typehaus.resolve.sheet_geometry import extruded_quad
 from typehaus.resolve.wall_column import footing_top
+from typehaus.resolve.window_well_ladder import well_ladder
 
 _LADDER_DEPTH_M = 44 * 0.0254  # R310.2.3.1
 _PAD_MARGIN_M = 3 * 0.0254
@@ -33,6 +34,8 @@ class Built:
     ladder_rungs: int = 0
     cover: Any = None
     ladder: Any = None
+    ladder_ring: list | None = None
+    ladder_clear_m: float | None = None
 
 
 def _u(frame, centre, width, projection, thickness, grow=0.0) -> Polygon:
@@ -129,10 +132,10 @@ def well_solids(model, frame, storey, well, standard, row, *, centre, width, pro
         out.cover_area_m2 = (hi - lo) * math.hypot(run, z_top - rim_z)
     if depth > _LADDER_DEPTH_M + 1e-9 and standard.ladder is not None:
         ladder = out.ladder = standard.ladder
-        rung = ladder.rung_width.meters
-        d = frame.face + ladder.projection.meters
-        box = Polygon(frame.rect(centre - rung / 2, centre + rung / 2, d - 0.02, d + 0.02))
-        add("ladder", "window_well_ladder", box, floor_z, rim_z, ladder.material_ref,
-            ladder.product_ref)
-        out.ladder_rungs = max(1, math.floor(depth / ladder.rung_spacing.meters + 1e-6))
+        built = well_ladder(frame, ladder, row, centre=centre, projection=projection,
+                            courses=courses, bottom_z=bottom_z, floor_z=floor_z, depth=depth)
+        add("ladder", "window_well_ladder", built.ring, built.z0_m, built.z1_m,
+            ladder.material_ref, ladder.product_ref, built.mesh)
+        out.ladder_rungs, out.ladder_ring = built.rungs, built.ring
+        out.ladder_clear_m = built.clear_m
     return out

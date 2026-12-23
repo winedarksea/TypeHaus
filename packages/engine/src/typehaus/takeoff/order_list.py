@@ -24,13 +24,17 @@ ORDER_COLUMNS = ("brand", "article", "name", "roles", "units", "pack_quantity", 
                  "length_ft", "unit_price", "used_by", "cuts", "note")
 _FAMILY_WORDS = ("sektion", "förbättra")
 
+#: Panels cut to fit, not frames.
+_PANEL_SYMBOLS = frozenset({"sektion-cover-panel", "sektion-vallstena-kitchen-filler",
+                            "sektion-vallstena-kitchen-side-panel"})
+
 
 def _sektion_family(entry: object) -> bool:
     """A SEKTION-line type: by glyph, or by name. A cover-panel glyph alone is not enough —
     a site-cut scribe draws as one and is shop stock."""
     symbol = str(getattr(entry, "plan_symbol", "") or "")
     name = str(getattr(entry, "name", "") or "").lower()
-    return ((symbol.startswith("sektion") and symbol != "sektion-cover-panel")
+    return ((symbol.startswith("sektion") and symbol not in _PANEL_SYMBOLS)
             or any(word in name for word in _FAMILY_WORDS))
 
 
@@ -62,7 +66,7 @@ def order_list(model: ResolvedModel,
                                        "used_by": ", ".join(row["tags"])})
                 continue
             symbol = str(getattr(entry, "plan_symbol", "") or "")
-            roles = ["cover_panel" if symbol == "sektion-cover-panel" else "frame"]
+            roles = ["cover_panel" if symbol in _PANEL_SYMBOLS else "frame"]
             price_keys = [str(row["type"])]
         product = library.product(product_tag)
         if product is None or product.brand.lower() not in wanted:

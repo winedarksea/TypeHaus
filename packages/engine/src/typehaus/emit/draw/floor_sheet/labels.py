@@ -277,8 +277,10 @@ def escape_openings(model: ResolvedModel) -> set[str]:
 
 
 #: Appliances whose symbol alone does not say what they are.
-_APPLIANCES = {"refrigerator": "REF", "washer": "W", "dryer": "D",
-               "washer-dryer-stacked": "W/D", "dishwasher": "DW"}
+_APPLIANCES = {"refrigerator": "REF", "top-freezer-refrigerator": "REF",
+               "washer": "W", "dryer": "D",
+               "washer-dryer-stacked": "W/D", "dishwasher": "DW",
+               "dishwasher-bar-handle": "DW"}
 
 
 def emit_appliance_names(c: Canvas, model: ResolvedModel, storey: str) -> None:

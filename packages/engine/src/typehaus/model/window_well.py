@@ -51,16 +51,18 @@ class WellCoverRow(HausModel):
 
 
 class WellLadderRow(HausModel):
-    """A bolt-on ladder, derived only for a well deeper than 44" (R310.2.3.1)."""
+    """A bolt-on ladder on the well's front wall, derived only for a well deeper than 44"
+    (R310.2.3.1). Bar sizes are representative."""
 
     product_ref: str | None = None
     material_ref: str = "galvanized-steel"
-    rung_width: Length = inch(12)
+    rung_width: Length = inch(12)  # clear between the rails
     rung_spacing: Length = inch(12)
-    #: Rung centre off the wall it is fixed to.
+    rung_diameter: Length = inch(0.75)
+    rail_width: Length = inch(1.5)
+    rail_thickness: Length = inch(0.25)
+    #: Rung centre off the well wall.
     projection: Length = inch(3.5)
-    #: How far it eats into the required 36" projection (R310.2.3.1 allows 6").
-    encroachment: Length = inch(5)
     source: str | None = None
 
 

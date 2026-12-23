@@ -17,8 +17,6 @@ import pytest
 
 from typehaus.emit.draw import write_dxf, write_raster
 from typehaus.emit.draw.door_symbols import (
-    BYPASS_OVERLAP_IN,
-    BYPASS_TRACK_SPACING_IN,
     DOOR_BIFOLD,
     DOOR_OVERHEAD,
     DOOR_PASSAGE,
@@ -26,7 +24,6 @@ from typehaus.emit.draw.door_symbols import (
     DOOR_SLIDING,
     DOOR_SWING,
     DOOR_SWING_DOUBLE,
-    SLIDING_PANEL_CLEARANCE_IN,
     SymbolArc,
     door_symbol_geometry,
     door_symbol_params,
@@ -163,12 +160,17 @@ TEST_WALL_THICKNESS_IN = 6.5
 
 def _symbol(name: str, width_in: float, height_in: float = 84.0, swing_sign: float = 1.0,
             rotation: float = 0.0, hinge_jamb_sign: float = 1.0) -> Symbol:
+    params = door_symbol_params(name, width_in, height_in, swing_sign,
+                                hinge_jamb_sign=hinge_jamb_sign,
+                                host_wall_thickness_in=TEST_WALL_THICKNESS_IN)
+    if name == DOOR_SLIDING:  # what the plan builder adds from ``SlidingDoorDimensions``
+        half = TEST_WALL_THICKNESS_IN / 2
+        params.update(finished_width_in=width_in - 2, leaf_width_in=(width_in - 1) / 2,
+                      leaf_thickness_in=1.375, lane_pitch_in=1.6875, overlap_in=1.0,
+                      jamb_thickness_in=1.0, centre_normal_in=0.0,
+                      frame_normal_low_in=-half, frame_normal_high_in=half)
     return Symbol(name=name, insert=(0.0, 0.0), rotation=rotation, scale=width_in,
-                  layer="A-DOOR",
-                  params=door_symbol_params(
-                      name, width_in, height_in, swing_sign,
-                      hinge_jamb_sign=hinge_jamb_sign,
-                      host_wall_thickness_in=TEST_WALL_THICKNESS_IN))
+                  layer="A-DOOR", params=params)
 
 
 def _along(rotation_deg: float, distance_in: float) -> tuple[float, float]:
@@ -230,40 +232,23 @@ def test_bifold_symbol_folds_real_length_leaves_without_an_arc():
         assert knuckle[1] > 0, "the knuckle folds toward the operating side"
 
 
-def test_sliding_symbol_draws_two_overlapping_leaves_within_the_opening():
+def test_sliding_symbol_draws_two_lapping_leaves_inside_the_frame():
     width_in = 60.0
     geometry = door_symbol_geometry(_symbol(DOOR_SLIDING, width_in))
     assert not geometry.arcs, "a bypass pair rides a track, it does not swing"
-    assert len(geometry.strokes) == 2, "a bypass pair is two leaves, not a leaf plus its travel"
-    near, far = geometry.strokes
-    assert not near.dashed and not far.dashed, \
-        "both bypass leaves stand in the opening; neither is concealed"
-    near_standoff = TEST_WALL_THICKNESS_IN / 2 + SLIDING_PANEL_CLEARANCE_IN
-    far_standoff = near_standoff + BYPASS_TRACK_SPACING_IN
-    assert all(point[1] == pytest.approx(near_standoff) for point in near.points), \
-        "the near leaf rides clear of the wall face, not inside the wall depth"
-    assert all(point[1] == pytest.approx(far_standoff) for point in far.points), \
-        "the far leaf rides its own track, deeper than the near leaf's"
-    half = width_in / 2
-    half_overlap = min(BYPASS_OVERLAP_IN, half) / 2
-    assert near.points[0][0] == pytest.approx(-half)
-    assert near.points[1][0] == pytest.approx(half_overlap)
-    assert far.points[0][0] == pytest.approx(-half_overlap)
-    assert far.points[1][0] == pytest.approx(half)
-    # Neither leaf ever travels past a jamb, unlike a pocket door's dashed run into the wall.
-    points = [point for stroke in geometry.strokes for point in stroke.points]
-    assert max(point[0] for point in points) == pytest.approx(half)
-    assert min(point[0] for point in points) == pytest.approx(-half)
-
-
-def test_sliding_symbol_is_unaffected_by_handing():
-    """Unlike a pocket door, a bypass pair has no hinge jamb: both leaves sit symmetric
-    about the opening centre, so authoring the wall's handing the other way must not
-    change the glyph."""
-    width_in = 60.0
-    geometry = door_symbol_geometry(_symbol(DOOR_SLIDING, width_in))
-    flipped = door_symbol_geometry(_symbol(DOOR_SLIDING, width_in, hinge_jamb_sign=-1.0))
-    assert flipped.strokes == geometry.strokes
+    near, far, *jambs = geometry.strokes
+    assert len(jambs) == 2
+    assert not any(stroke.dashed for stroke in geometry.strokes)
+    finished = width_in / 2 - 1
+    # The operating side's leaf runs from the -along jamb; they lap 1" at the centre.
+    assert min(x for x, _y in near.points) == pytest.approx(-finished)
+    assert max(x for x, _y in near.points) == pytest.approx(0.5)
+    assert min(x for x, _y in far.points) == pytest.approx(-0.5)
+    assert max(x for x, _y in far.points) == pytest.approx(finished)
+    assert min(y for _x, y in near.points) > max(y for _x, y in far.points)
+    assert all(abs(y) < TEST_WALL_THICKNESS_IN / 2 for leaf in (near, far) for _x, y in leaf.points)
+    flipped = door_symbol_geometry(_symbol(DOOR_SLIDING, width_in, swing_sign=-1.0))
+    assert max(y for _x, y in flipped.strokes[0].points) < 0
 
 
 def test_pocket_symbol_recedes_into_the_wall_without_standing_off_it():
@@ -422,7 +407,7 @@ def test_synthetic_slide_door_emits_the_sliding_symbol():
     assert symbol_name_for_operation(DoorOperation.SLIDE) == DOOR_SLIDING
     geometry = door_symbol_geometry(_symbol(DOOR_SLIDING, width_in))
     assert not geometry.arcs
-    assert len(geometry.strokes) == 2
+    assert len(geometry.strokes) == 4  # two leaves, two jambs
 
 
 @pytest.mark.slow

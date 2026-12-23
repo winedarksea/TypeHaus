@@ -45,6 +45,8 @@ export interface StoreState
   client: EngineClient;
   offline: boolean; // true once running against the in-browser pyodide engine
   offlineHouse: string | null;
+  // The bundled house that is open (→ engine/bundledHouses.mjs); null when served or a picked folder.
+  bundledHouse: string | null;
   connected: boolean;
   loading: boolean;
   engineReady: boolean;
@@ -189,6 +191,7 @@ export const useStore = create<StoreState>((set, get, store) => ({
   client: new HttpEngineClient(),
   offline: false,
   offlineHouse: null,
+  bundledHouse: null,
   connected: false,
   loading: true,
   engineReady: false,

@@ -1,5 +1,6 @@
 """Resolved opening parts for the live viewer, which extrudes these rings and derives none."""
 from typehaus.resolve.door_plan_dimensions import door_plan_dimensions
+from typehaus.resolve.geometry_bypass_doors import sliding_door_dimensions
 from typehaus.resolve.geometry_ir import GPrism, GSweep
 from typehaus.resolve.geometry_slice import sweep_mesh
 from typehaus.server.model_json_mesh import mesh_json
@@ -51,6 +52,12 @@ def sizing_json(sizing):
     return out
 
 
+def door_dimensions_json(model, opening):
+    """The plan glyph's dimensions: a hinged leaf's, and a sliding pair's."""
+    return {"door_plan_dimensions": door_plan_dimensions_json(model, opening),
+            "sliding_door_dimensions": sliding_door_dimensions_json(model, opening)}
+
+
 def door_plan_dimensions_json(model, opening):
     """Physical glyph dimensions; the canvas only projects these resolved measurements."""
     from dataclasses import asdict
@@ -59,3 +66,18 @@ def door_plan_dimensions_json(model, opening):
     if not opening.is_door or wall is None:
         return None
     return asdict(door_plan_dimensions(opening, wall))
+
+
+def sliding_door_dimensions_json(model, opening):
+    """A sliding pair's leaves and jambs in plan, or None for any other operation."""
+    from dataclasses import asdict
+
+    from typehaus.model.enums import DoorOperation
+
+    wall = model.wall(opening.host_wall)
+    if not opening.is_door or wall is None:
+        return None
+    door_type = next((t for t in model.plan.library.door_types if t.tag == opening.type_ref), None)
+    if door_type is None or door_type.operation is not DoorOperation.SLIDE:
+        return None
+    return asdict(sliding_door_dimensions(opening, wall))

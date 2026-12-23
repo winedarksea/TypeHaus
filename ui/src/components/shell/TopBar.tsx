@@ -3,11 +3,15 @@ import { useIsCompact } from "../../hooks/useBreakpoint";
 import { useCanEdit } from "../../hooks/useCanEdit";
 import { Icon } from "../../icons/Icon";
 import { OverflowMenu } from "./OverflowMenu";
+import { HouseMenu } from "./HouseMenu";
 import { EditToggle } from "./EditToggle";
 import { IssuesStatusButton } from "./IssuesStatusButton";
 import { REPORTS, VIEW_MODES } from "./navigationConfig";
 import type { PwaState } from "../../pwa/register";
 import type { ViewMode } from "../../state/vocabulary";
+import { fsAccessSupported } from "../../engine/openHouse";
+import { BUNDLED_HOUSES } from "../../engine/bundledHouses.mjs";
+import { PWA_STANDALONE } from "../../state/houseUrl";
 
 /**
  * The top app bar: identity and location on the left, a visible Find in the middle, the view
@@ -18,6 +22,9 @@ export function TopBar({ pwa }: { pwa: PwaState }) {
   const model = useStore((s) => s.model);
   const offline = useStore((s) => s.offline);
   const offlineHouse = useStore((s) => s.offlineHouse);
+  const bundledHouse = useStore((s) => s.bundledHouse);
+  const switchHouse = useStore((s) => s.switchHouse);
+  const openOfflineHouse = useStore((s) => s.openOfflineHouse);
   const setCommandPaletteOpen = useStore((s) => s.setCommandPaletteOpen);
   const detailView = useStore((s) => s.detailView);
   const setDetailView = useStore((s) => s.setDetailView);
@@ -38,12 +45,23 @@ export function TopBar({ pwa }: { pwa: PwaState }) {
 
       {/* Project name only. The active storey is already stated on the canvas and in Views. */}
       <nav className="breadcrumb" aria-label="Project">
-        <span className="crumb-current">{model?.project.name ?? "—"}</span>
+        {PWA_STANDALONE ? (
+          <HouseMenu
+            name={model?.project.name ?? offlineHouse ?? "—"}
+            houses={BUNDLED_HOUSES}
+            current={bundledHouse}
+            onSwitch={switchHouse}
+            onOpenFolder={fsAccessSupported() ? () => void openOfflineHouse() : undefined}
+          />
+        ) : (
+          <span className="crumb-current">{model?.project.name ?? "—"}</span>
+        )}
       </nav>
 
-      {offline && (
+      {/* The standalone app is always offline, so on a phone the house name takes the room. */}
+      {offline && !(PWA_STANDALONE && isCompact) && (
         <span className="badge-offline" title={`offline — ${offlineHouse ?? "in-browser engine"}`}>
-          OFFLINE{offlineHouse ? ` · ${offlineHouse}` : ""}
+          OFFLINE
         </span>
       )}
 

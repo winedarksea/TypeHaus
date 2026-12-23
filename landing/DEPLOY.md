@@ -11,36 +11,51 @@ site/
   app/                                              ->  https://type-haus.com/app/
 ```
 
+The app ships the houses listed in `ui/src/engine/bundledHouses.mjs`, each in its own folder;
+the first is the default and `?house=<id>` opens another. A house is downloaded only when it is
+opened:
+
+```
+site/app/houses/<id>/house.json                  the plan source the in-browser engine resolves
+site/app/houses/<id>/model.json, model/<sha>.bin the snapshot that paints before the engine is up
+site/app/houses/<id>/sheets/permit_set.{pdf,json}
+```
+
+`/catlin-house` and `/starter-house` redirect to them. A new house needs a registry row, its
+print step and path filters in `deploy-site.yml`, and a redirect.
+
 ## Build
 
 ```bash
 npm ci --prefix scripts/pyodide             # pinned build-time Pyodide for the model snapshot
 .venv/bin/haus print houses/catlin --fmt pdf   # -> houses/catlin/out/permit_set.{pdf,json}
+.venv/bin/haus print houses/starter --fmt pdf  # -> houses/starter/out/permit_set.{pdf,json}
 node landing/build-site.mjs                    # -> ./site
 ```
 
-The print comes first and is not optional: the app's **Documents → Drawings** tab reads a
+The prints come first and are not optional: the app's **Documents → Drawings** tab reads a
 pre-rendered permit set, because matplotlib cannot run in Pyodide and the browser therefore
-cannot compose one. `build-site.mjs` copies `permit_set.pdf` and `permit_set.json` into
-`site/app/sheets/` and fails if the manifest is not there.
+cannot compose one. `build-site.mjs` copies each house's `permit_set.pdf` and `permit_set.json`
+into its `sheets/` folder and fails if either is not there.
 
 `haus print` is itself gated on the permit checklist and exits 1 when it has a failure or an
 unknown. That refusal failing the deploy is the intended behaviour, not an inconvenience: a
 set that does not pass should not be published.
 
-`build-site.mjs` runs the ui build with three env vars — `VITE_PWA_STANDALONE=1` (boot the
+`build-site.mjs` runs the ui build with three env vars — `VITE_PWA_STANDALONE=1` (boot a
 bundled house in the in-browser engine), `VITE_PUBLIC_SITE=1` (hide the Estimate reader and
 the BOM's cost columns) and `HAUS_PUBLIC=1` (keep `prices.toml`, `costs.toml` and `tasks.toml`
-out of the bundled house entirely). The last two are a pair: the first hides the pages, the
+out of the bundled houses entirely). The last two are a pair: the first hides the pages, the
 second means the numbers are not in the download at all.
-The build resolves that filtered bundle under pinned Pyodide and writes `catlin-model.json`;
-the build fails if it cannot resolve the house.
+The build resolves each filtered bundle under pinned Pyodide, one process per house, and writes
+its `model.json`; the build fails if it cannot resolve a house.
 
 `site/` is gitignored. The script fails loudly if `site/app/` is missing the engine tarball,
-the bundled Catlin house or the sheet manifest, because those only break in the browser, never
+any house's bundle, snapshot or permit set, because those only break in the browser, never
 at build time.
 
-To look at the result before shipping:
+To check the result in a real browser (broken snapshots, the house menu, a picked folder,
+offline): `node ui/scripts/test-first-house-fallback.mjs`. To look at it before shipping:
 
 ```bash
 python3 -m http.server 8127 --directory site
@@ -84,8 +99,8 @@ either. The CI workflow (`.github/workflows/deploy-site.yml`) is written for **C
 One-time, by hand in the dashboard:
 
 1. **Pages → Create a project → Direct Upload**, name it `type-haus`. Direct Upload (rather than
-   the Git integration) is deliberate: the build needs the Python engine sources and the Catlin
-   house from this repo, and CI already has them.
+   the Git integration) is deliberate: the build needs the Python engine sources and the
+   houses from this repo, and CI already has them.
 2. **Workers & Pages → account ID** — copy it.
 3. **My Profile → API Tokens → Create Token**, template *Edit Cloudflare Workers*, or a custom
    token with `Account → Cloudflare Pages → Edit`.
@@ -126,7 +141,7 @@ directory `site`. `_headers` and `_redirects` are read from the publish director
 Worth knowing before you debug a "why am I still seeing the old build" report:
 
 - `/app/assets/*` is content-hashed by Vite and served `immutable` for a year.
-- `/app/typehaus-engine.tar.gz`, `/app/catlin-house.json`, and `/app/catlin-model.json` are **not** hashed — the same URL
+- `/app/typehaus-engine.tar.gz`, and each `/app/houses/<id>/{house,model}.json` are **not** hashed — the same URL
   gets new bytes on every deploy. They are served `max-age=0, must-revalidate`, and the service
   worker fetches them **network-first**, falling back to the cache only when the network is
   unreachable. They used to be stale-while-revalidate, which meant a returning visitor ran the
@@ -150,13 +165,13 @@ the landing page itself has none.
 
 ### Public model snapshot
 
-`catlin-model.json` is a versioned manifest, referencing SHA-256-named binary chunks
-under `catlin-model/`. Each chunk is at most 8 MiB. The packed JSON stores identical
+Each house's `model.json` is a versioned manifest, referencing SHA-256-named binary chunks
+under `model/`, relative to the manifest. Each chunk is at most 8 MiB. The packed JSON stores identical
 catalog meshes once; the loader restores the original model without rounding or
 removing geometry. The live engine API and worker format are unchanged.
 
 The manifest revalidates on each visit; hashed chunks are immutable and cached for
 offline startup. A missing or corrupt chunk rejects the snapshot and lets the engine
-resolve the house. Public and non-public builds remove old snapshot artifacts first.
+resolve the house. Every build clears `ui/public/houses/` first.
 Site assembly checks every file against Pages' 25 MiB limit and verifies every
 manifest chunk's size and SHA-256 before deployment.

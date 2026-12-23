@@ -1,9 +1,12 @@
-"""Configured SEKTION casework: nominal frame envelopes, AXSTAD faces outside them.
+"""Configured SEKTION casework: nominal frame envelopes, door faces outside them.
 
 The existing catalog depth is a frame/rail datum. Doors project 3/4 inch beyond it;
 BAGGANÄS projects beyond the doors. Neither changes a cabinet's installation footprint.
+A ``FrontStyle`` names the door line; ``_sektion_vallstena`` holds the slab-front one.
 """
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from math import atan2, cos, degrees, radians, sin
 
 from typehaus.model.placeable_symbols._families import Builder, Geometry
@@ -26,9 +29,9 @@ from typehaus.model.placeable_symbols._sektion_fronts import (
 )
 from typehaus.model.placeable_symbols._sektion_layout import (
     DRAWER_STACK_COUNT,
+    SINGLE_DOOR_MAX_WIDTH_IN,
     SektionCabinetConfiguration,
     front_layout,
-    fronts_across,
 )
 from typehaus.quantities import inch
 
@@ -42,28 +45,47 @@ SINK_OPENING_WIDTH_RATIO = 0.83
 SINK_OPENING_DEPTH_RATIO = 0.78
 
 
+@dataclass(frozen=True)
+class FrontStyle:
+    """One door line and how its kitchen is set out."""
+
+    face: Callable = axstad_front
+    door_hardware: Callable = bagganas_knob
+    # Half the hardware's height, and the least door height that takes it full size.
+    door_hardware_half_m: float = 0.0
+    door_hardware_span_m: float = inch(6).meters
+    drawer_hardware: Callable = bagganas_pull
+    single_door_max_in: float = SINGLE_DOOR_MAX_WIDTH_IN
+    # The leg a 36" installed base stands on.
+    base_support_m: float = BASE_SUPPORT_M
+    # False: the counter fills from frame top to 36", so a hosted slab replaces all of it.
+    substrate: bool = True
+    shelves: bool = True
+    # True: a corner base's leaves stand proud of the frame, in line with the run beside it.
+    corner_leaves_proud: bool = False
+
+
+AXSTAD = FrontStyle()
+
+
 def _doors(
-    width, front, thickness, bottom, top, *, hinge_right=False, lift=False, knob_at_bottom=True
+    width, front, thickness, bottom, top, *, hinge_right=False, lift=False, knob_at_bottom=True,
+    style=AXSTAD,
 ):
-    count = fronts_across(width / INCH_M)
+    count = 1 if width / INCH_M <= style.single_door_max_in + 1e-6 else 2
     parts = []
     for index in range(count):
         nominal_width = width / count
         face_width = nominal_width - min(REVEAL_M, nominal_width / 20)
         x = -width / 2 + nominal_width * (index + 0.5)
-        parts.extend(axstad_front(face_width, front, thickness, bottom, top, center_x=x))
+        parts.extend(style.face(face_width, front, thickness, bottom, top, center_x=x))
         offset = min(HARDWARE_EDGE_OFFSET_M, face_width / 4, (top - bottom) / 4)
         opening_sign = (-1 if hinge_right else 1) if count == 1 else (1 if index == 0 else -1)
         knob_x = x if lift else x + opening_sign * (face_width / 2 - offset / 2)
-        knob_z = bottom + offset if lift or knob_at_bottom else top - offset
-        parts.extend(
-            bagganas_knob(
-                knob_x,
-                front,
-                knob_z,
-                min(1.0, face_width / inch(6).meters, (top - bottom) / inch(6).meters),
-            )
-        )
+        scale = min(1.0, face_width / inch(6).meters, (top - bottom) / style.door_hardware_span_m)
+        inset = offset + style.door_hardware_half_m * scale
+        knob_z = bottom + inset if lift or knob_at_bottom else top - inset
+        parts.extend(style.door_hardware(knob_x, front, knob_z, scale))
     return parts
 
 
@@ -85,46 +107,62 @@ def _counter(width, depth, bottom, top, sink=False):
     ]
 
 
-def sektion_axstad_cabinet(configuration: SektionCabinetConfiguration) -> Builder:
+def _counter_bottom(top, height, style):
+    return height - min(COUNTER_M, (height - top) / 2) if style.substrate else top
+
+
+def sektion_kitchen_cabinet(
+    configuration: SektionCabinetConfiguration,
+    style: FrontStyle = AXSTAD,
+    *,
+    fronts_inside: bool = False,
+) -> Builder:
+    """``fronts_inside``: the type's depth is over its doors, not to the frame front."""
+
     def build(width: float, depth: float, height: float) -> Geometry:
         installed_base = configuration.installation == "base"
         installed_tall = configuration.installation == "tall"
         support_height = inch(configuration.support_height_in).meters
-        nominal = inch(36 if installed_base else 83.5).meters + support_height - BASE_SUPPORT_M
+        datum = style.base_support_m if installed_base else BASE_SUPPORT_M
+        nominal = inch(36 if installed_base else 83.5).meters + support_height - datum
         scale = min(1.0, height / nominal) if installed_base or installed_tall else 1.0
         base = support_height * scale if installed_base or installed_tall else 0.0
         top = base + BASE_FRAME_M * scale if installed_base else height
         thickness = min(DOOR_THICKNESS_M, depth / 8)
-        front = -depth / 2 - thickness
+        frame_front = -depth / 2 + thickness if fronts_inside else -depth / 2
+        front = frame_front - thickness
         reveal = min(REVEAL_M, width / 20, (top - base) / 20)
         sink = configuration.fronts == "sink"
         garage = configuration.fronts == "garage"
         shelves = (
-            () if sink or garage or configuration.fronts in ("drawers", "waste")
+            ()
+            if not style.shelves or configuration.fronts in ("sink", "garage", "drawers", "waste")
             else (base + (top - base) / 2,)
         )
         parts = sektion_carcass(
-            width, depth, base, top, -depth / 2, shelves, include_top=not installed_base,
+            width, depth, base, top, frame_front, shelves, include_top=not installed_base,
             include_bottom=not garage,
         )
         if base:
             support_builder = (
                 sektion_leveling_legs if configuration.leveling_legs else sektion_plinth
             )
-            parts.extend(support_builder(width, depth, base, recess=min(TOE_RECESS_M, depth / 4)))
+            recess = min(TOE_RECESS_M, depth / 4) + (thickness if fronts_inside else 0.0)
+            parts.extend(support_builder(width, depth, base, recess=recess))
         if installed_base:
-            counter_bottom = height - min(COUNTER_M, (height - top) / 2)
-            # Substrate and frame-top rails leave the sink opening clear as well.
-            substrate = _counter(width, depth, top, counter_bottom, sink)
-            parts.extend({**part, "color": "appliance-white"} for part in substrate)
+            counter_bottom = _counter_bottom(top, height, style)
+            if style.substrate:
+                # Substrate and frame-top rails leave the sink opening clear as well.
+                substrate = _counter(width, depth, top, counter_bottom, sink)
+                parts.extend({**part, "color": "appliance-white"} for part in substrate)
             parts.extend(_counter(width, depth, counter_bottom, height, sink))
         if configuration.fronts == "drawers":
             for index in range(DRAWER_STACK_COUNT):
                 bottom = base + (top - base) * index / DRAWER_STACK_COUNT + reveal / 2
                 upper = base + (top - base) * (index + 1) / DRAWER_STACK_COUNT - reveal / 2
-                parts.extend(axstad_front(width - reveal, front, thickness, bottom, upper))
+                parts.extend(style.face(width - reveal, front, thickness, bottom, upper))
                 parts.extend(
-                    bagganas_pull(
+                    style.drawer_hardware(
                         0,
                         front,
                         (bottom + upper) / 2,
@@ -133,16 +171,16 @@ def sektion_axstad_cabinet(configuration: SektionCabinetConfiguration) -> Builde
                 )
         elif configuration.fronts == "waste":
             bottom, upper = base + reveal / 2, top - reveal / 2
-            parts.extend(axstad_front(width - reveal, front, thickness, bottom, upper))
+            parts.extend(style.face(width - reveal, front, thickness, bottom, upper))
             pull_scale = min(1.0, width / inch(8).meters, (upper - bottom) / inch(3).meters)
             pull_drop = min(HARDWARE_EDGE_OFFSET_M, (upper - bottom) / 4)
-            parts.extend(bagganas_pull(0, front, upper - pull_drop, pull_scale))
+            parts.extend(style.drawer_hardware(0, front, upper - pull_drop, pull_scale))
         elif configuration.fronts == "garage":
             # A lift-up front preserves headroom without an internal tambour coil.
             parts.extend(
                 _doors(
                     width, front, thickness, base + reveal / 2, top - reveal / 2,
-                    lift=True,
+                    lift=True, style=style,
                 )
             )
         else:
@@ -169,6 +207,7 @@ def sektion_axstad_cabinet(configuration: SektionCabinetConfiguration) -> Builde
                         hinge_right=configuration.hinge_right,
                         lift=configuration.fronts == "lift",
                         knob_at_bottom=not installed_base and (not installed_tall or bottom > base),
+                        style=style,
                     )
                 )
         strokes = (
@@ -193,40 +232,49 @@ def _place_front_parts(parts, x, y, angle):
     return result
 
 
-def sektion_axstad_corner_base(width: float, depth: float, height: float) -> Geometry:
+def sektion_kitchen_corner_base(
+    width: float, depth: float, height: float, *, style: FrontStyle = AXSTAD
+) -> Geometry:
     scale = min(1.0, height / inch(36).meters)
-    base, top = BASE_SUPPORT_M * scale, (BASE_SUPPORT_M + BASE_FRAME_M) * scale
+    base, top = style.base_support_m * scale, (style.base_support_m + BASE_FRAME_M) * scale
     leg = min(CORNER_LEG_M, width * 0.8, depth * 0.8)
     ring = sektion_corner_points(width, depth, leg)
     nx, ny = width / 2 - leg, depth / 2 - leg
     thickness = min(DOOR_THICKNESS_M, depth / 8, width / 8)
     reveal = min(REVEAL_M, height / 40)
+    counter_bottom = _counter_bottom(top, height, style)
+    proud = thickness if style.corner_leaves_proud else 0.0
     parts = [
-        prism(_inset_l(width, depth, leg, thickness), base, top, "appliance-white"),
+        prism(_inset_l(width, depth, leg, thickness - proud), base, top, "appliance-white"),
         prism(_inset_l(width, depth, leg, min(TOE_RECESS_M, leg / 4)), 0, base, "appliance-white"),
-        prism(ring, top, height - min(COUNTER_M, (height - top) / 2), "appliance-white"),
-        prism(ring, height - min(COUNTER_M, (height - top) / 2), height, "counter"),
+        *((prism(ring, top, counter_bottom, "appliance-white"),) if style.substrate else ()),
+        prism(ring, counter_bottom, height, "counter"),
     ]
     # Bifold leaves occupy each notch face; one knob opens the coupled pair.
     for leaf_width, x, y, angle, knob in (
-        (nx + width / 2, (-width / 2 + nx) / 2, ny, 0, True),
-        (ny + depth / 2, nx, (-depth / 2 + ny) / 2, 90, False),
+        (nx + width / 2 - proud, (-width / 2 + nx - proud) / 2, ny - proud, 0, True),
+        # Turned 90 degrees, the leaf's thickness already runs outward from x.
+        (ny + depth / 2 - proud, nx, (-depth / 2 + ny - proud) / 2, 90, False),
     ):
-        face = axstad_front(leaf_width - reveal, 0, thickness, base + reveal / 2, top - reveal / 2)
+        face = style.face(leaf_width - reveal, 0, thickness, base + reveal / 2, top - reveal / 2)
         if knob:
+            knob_scale = min(1.0, height / inch(12).meters, leaf_width / inch(6).meters)
             face.extend(
-                bagganas_knob(
+                style.door_hardware(
                     -leaf_width / 2 + min(HARDWARE_EDGE_OFFSET_M, leaf_width / 4),
                     0,
-                    top - min(HARDWARE_EDGE_OFFSET_M, (top - base) / 4),
-                    min(1.0, height / inch(12).meters, leaf_width / inch(6).meters),
+                    top - min(HARDWARE_EDGE_OFFSET_M, (top - base) / 4)
+                    - style.door_hardware_half_m * knob_scale,
+                    knob_scale,
                 )
             )
         parts.extend(_place_front_parts(face, x, y, angle))
     return (polygon(ring, fill="appliance-white"),), tuple(parts)
 
 
-def sektion_axstad_corner_wall(width: float, depth: float, height: float) -> Geometry:
+def sektion_kitchen_corner_wall(
+    width: float, depth: float, height: float, *, style: FrontStyle = AXSTAD
+) -> Geometry:
     ring = sektion_corner_wall_points(width, depth)
     first, second = ring[:2]
     span = sum((second[i] - first[i]) ** 2 for i in (0, 1)) ** 0.5
@@ -243,7 +291,9 @@ def sektion_axstad_corner_wall(width: float, depth: float, height: float) -> Geo
         *ring[2:],
     )
     parts = [prism(carcass_ring, 0, height, "appliance-white")]
-    face = _doors(door_width + reveal, -thickness, thickness, reveal / 2, height - reveal / 2)
+    face = _doors(
+        door_width + reveal, -thickness, thickness, reveal / 2, height - reveal / 2, style=style
+    )
     parts.extend(
         _place_front_parts(
             face,
@@ -275,8 +325,8 @@ KITCHEN_SEKTION_CONFIGURATIONS = {
 }
 
 KITCHEN_SEKTION_SYMBOLS = {
-    **{name: sektion_axstad_cabinet(config)
+    **{name: sektion_kitchen_cabinet(config)
        for name, config in KITCHEN_SEKTION_CONFIGURATIONS.items()},
-    "sektion-axstad-kitchen-corner-base": sektion_axstad_corner_base,
-    "sektion-axstad-kitchen-corner-wall": sektion_axstad_corner_wall,
+    "sektion-axstad-kitchen-corner-base": sektion_kitchen_corner_base,
+    "sektion-axstad-kitchen-corner-wall": sektion_kitchen_corner_wall,
 }

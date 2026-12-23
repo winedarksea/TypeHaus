@@ -243,7 +243,8 @@ _KINDS = (("toilet", "Water closet"), ("tub-shower", "Tub and shower"), ("shower
           ("tub-filler", "Tub filler"), ("tub", "Bathtub"), ("laundry-sink", "Utility sink"),
           ("kitchen-sink", "Kitchen sink"), ("vanity", "Lavatory"), ("lavatory", "Lavatory"),
           ("washer-dryer", "Washer and dryer"), ("dishwasher", "Dishwasher"),
-          ("washer", "Washer"), ("floor-drain", "Floor drain"))
+          ("washer", "Washer"), ("floor-drain", "Floor drain"),
+          ("top-freezer-refrigerator", "Refrigerator"))
 _NAMED = (("yard hydrant", "Yard hydrant"), ("wall hydrant", "Wall hydrant"),
           ("hydrant", "Hydrant"), ("disposer", "Disposer"), ("dishwasher", "Dishwasher"),
           ("drop-in bath", "Bathtub"), ("bathtub", "Bathtub"), ("freezer", "Freezer"),

@@ -4,18 +4,14 @@
 import type { StateCreator } from "zustand";
 import type { EngineEvent } from "../engine/EngineClient";
 import { PyodideEngineClient } from "../engine/PyodideEngineClient";
-import { pickHouseDirectory } from "../engine/openHouse";
+import { pickHouseDirectory, type OpenedHouse } from "../engine/openHouse";
 import { createBundledClient } from "../engine/bundledClient";
 import { normalizeFindings, withNormalizedFindings } from "../model/findings";
 import type { StoreState } from "./store";
 import { markSavedIfDrained } from "./mutations";
 import { resetReview } from "./review";
-import { emptySessionEdits } from "./sessionEdits";
-
-// The standalone PWA (built for type-house.com/app) has no local server: it boots the bundled
-// Catlin house in the in-browser pyodide engine by default. `haus serve` builds leave this unset
-// and keep the HttpEngineClient default.
-const PWA_STANDALONE = import.meta.env.VITE_PWA_STANDALONE === "1";
+import { emptySessionEdits, hasSessionEdits } from "./sessionEdits";
+import { houseFromSearch, houseHref, PWA_STANDALONE } from "./houseUrl";
 
 export interface EngineSessionActions {
   init: () => Promise<void>;
@@ -25,9 +21,28 @@ export interface EngineSessionActions {
   // and coalesces the mutation-action reload with the WS-echo reload into one GET /model.
   reloadIfStale: (revision?: string) => Promise<void>;
   openOfflineHouse: () => Promise<void>;
+  /** Standalone PWA: reopen the page on another bundled house (→ houseUrl.ts). */
+  switchHouse: (id: string) => void;
 }
 
 let unsubscribeEvents: (() => void) | null = null;
+
+// The folder the user picked, kept so a retry reopens it. Null while a bundled house is open.
+let pickedHouse: OpenedHouse | null = null;
+
+/** In-browser edits live only in this tab: leaving the house drops them, so ask first. */
+function confirmDropEdits(get: () => StoreState): boolean {
+  return !get().offline || !hasSessionEdits(get().sessionEdits) || window.confirm(
+    "Your edits to this house are only in this tab and will be lost. Open the other house?");
+}
+
+/** Stop the in-browser engine a new house is about to replace. */
+function closeOfflineClient(get: () => StoreState): void {
+  unsubscribeEvents?.();
+  unsubscribeEvents = null;
+  const { client } = get();
+  if (client instanceof PyodideEngineClient) client.dispose();
+}
 
 // One in-flight GET /model at a time, tagged with the revision it targets. A second caller
 // asking for the same (or an already-loaded) revision rides the existing promise instead of
@@ -39,12 +54,13 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
 ) => ({
   init: async () => {
     // Standalone PWA first boot: replace the default HttpEngineClient with the offline pyodide
-    // engine seeded with the bundled Catlin house, so new visitors get a working editor with no
+    // engine seeded with the bundled house the URL names, so new visitors get a working editor with no
     // server and no folder pick.
     if (PWA_STANDALONE && !get().offline) {
       // Both fetches begin before the worker starts loading Pyodide. A late snapshot cannot
       // replace an engine model; this also lets a failed snapshot fall through silently.
-      const previewClient = createBundledClient((model, client) => {
+      const house = houseFromSearch(window.location.search);
+      const previewClient = createBundledClient(house.id, (model, client) => {
         if (!get().engineReady && get().client === client) {
           set((state) => ({ model: withNormalizedFindings(model), loading: false, activeStorey: state.activeStorey ??
             model.storeys.find((storey) => storey.tag === "main")?.tag ??
@@ -54,7 +70,8 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
       set({
         client: previewClient,
         offline: true,
-        offlineHouse: "Catlin house (demo)",
+        offlineHouse: house.label,
+        bundledHouse: house.id,
         loading: true,
         engineReady: false,
       });
@@ -77,7 +94,11 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
 
   retryEngine: async () => {
     if (!PWA_STANDALONE) return get().reload();
-    set({ client: createBundledClient(), engineReady: false, error: null, loading: true });
+    closeOfflineClient(get);
+    const client = pickedHouse
+      ? new PyodideEngineClient(pickedHouse.files, null)
+      : createBundledClient(houseFromSearch(window.location.search).id);
+    set({ client, engineReady: false, error: null, loading: true });
     await get().init();
   },
 
@@ -87,21 +108,41 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
     try {
       const opened = await pickHouseDirectory();
       if (!opened) return; // user cancelled
-      const client = new PyodideEngineClient(opened.files);
+      // After the picker: it needs the click's activation, which a dialog would outlast.
+      if (!confirmDropEdits(get)) return;
+      closeOfflineClient(get);
+      pickedHouse = opened;
+      const client = new PyodideEngineClient(opened.files, null);
+      window.history.replaceState(
+        window.history.state, "", houseHref(window.location.href, null));
       set({
         client,
         offline: true,
         offlineHouse: opened.name,
+        bundledHouse: null,
         connected: false,
         loading: true,
         engineReady: false,
         error: null,
         model: null,
+        // Everything that names something inside the house just closed.
+        activeStorey: null,
+        selection: { kind: null, uid: null },
+        hoverUid: null,
+        hiddenLevels: [],
+        rebarSets: null,
+        documentsSelection: { sheet: null, note: null },
+        sheetLevelHint: null,
+        conflict: null,
       });
       await get().init();
     } catch (err) {
       get().toast((err as Error).message, "error");
     }
+  },
+
+  switchHouse: (id) => {
+    if (confirmDropEdits(get)) window.location.assign(houseHref(window.location.href, id));
   },
 
   reload: async () => {

@@ -51,8 +51,6 @@ _CURTAIN = {
     "FX-SHOWER-36": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(33)),
     "FX-SHOWER-60X32": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57)),
 }
-# The sink and dishwasher are the kitchen's hot outlets (2012 IECC R403.4.2 item 3).
-_KITCHEN = {"APPL-DISHWASHER", kitchen_types.KITCHEN_SINK.tag}
 # All three tops are drilled 8 in. widespread: a placeholder row so the BOM carries a
 # faucet. Brand and model are unselected.
 FAUCET_8WS = Product(
@@ -95,7 +93,7 @@ VANITY_PRODUCTS = (HAVBACK_30_CABINET, ORRSJON_31, RANNILEN, BAGGANAS_PULL_BLACK
 VANITY_MATERIALS = (FAUCET_CHROME,)
 FIXTURE_TYPES = tuple(
     t.model_copy(update={"shower_enclosure": _CURTAIN[t.tag]}) if t.tag in _CURTAIN
-    else t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
+    else t
     for t in (*STARTER_FIXTURE_TYPES, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY,
               *kitchen_types.KITCHEN_FIXTURE_TYPES))
 
@@ -103,7 +101,7 @@ FIXTURE_TYPES = tuple(
 # round at 1.5 / 5.0 sones; 250 is under Table 501.4.1's 517 cfm makeup threshold.
 BROAN_BKSH130 = ApplianceType(
     tag="APPL-BROAN-BKSH130", name='Broan BKSH130 30" under-cabinet hood, 250 cfm, ducted',
-    footprint=(inch(30), inch(19.875)), height=inch(5), plan_symbol="hood", exhaust_cfm=250,
+    footprint=(inch(30), inch(19.875)), height=inch(5), plan_symbol="under-cabinet-hood", exhaust_cfm=250,
     needs=frozenset({Service.POWER_120, Service.EXHAUST_AIR}),
     ports=(ServicePort(tag="power", service=Service.POWER_120, position=(ft(0), ft(0), inch(5))),
            ServicePort(tag="exhaust", service=Service.EXHAUST_AIR,
@@ -129,7 +127,12 @@ HEAT_PUMP_DRYER = ApplianceType(
     source="House standard: any 27 in. 240 V heat-pump dryer on a 14-30R; no product read.",
 )
 
-APPLIANCE_TYPES = (*(t.model_copy(update={"kitchen_outlet": True}) if t.tag in _KITCHEN else t
+# The dishwasher, with the sink, is a kitchen hot outlet (2012 IECC R403.4.2 item 3).
+_STARTER_ROWS = {
+    "APPL-DISHWASHER": {"kitchen_outlet": True, "plan_symbol": "dishwasher-bar-handle"},
+    "APPL-ELECTRIC-RANGE": {"plan_symbol": "front-control-range"},
+}
+APPLIANCE_TYPES = (*(t.model_copy(update=_STARTER_ROWS.get(t.tag, {}))
                      for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130, HEAT_PUMP_DRYER,
                    *kitchen_types.KITCHEN_APPLIANCE_TYPES)
 

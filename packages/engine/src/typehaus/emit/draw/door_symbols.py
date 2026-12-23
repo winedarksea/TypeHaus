@@ -16,12 +16,13 @@ The TypeScript canvas mirrors this file in ``ui/src/model/doorSymbols.ts`` and
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 from typehaus.emit.draw.scene import Symbol
 from typehaus.model.enums import DoorOperation
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.door_sizing import CASED_DOOR_DEFAULTS
+from typehaus.resolve.geometry_bypass_doors import SlidingDoorDimensions
 
 Pt = tuple[float, float]
 
@@ -48,21 +49,6 @@ OVERHEAD_TRACK_DEPTH_PER_DOOR_HEIGHT = 1.0
 # knuckle offset exact rather than a drawn approximation (see ``_bifold_fold_offset``).
 BIFOLD_LEADING_EDGE_FRACTION = 0.6
 
-# A surface-mounted bypass leaf hangs clear of the wall face on rollers instead of filling
-# the opening, so its panel is drawn *outside* the wall depth — half the host thickness plus
-# this hardware clearance. Drawn any nearer the axis it would land inside the wall and
-# read as a fixed panel rather than a bypassing leaf.
-SLIDING_PANEL_CLEARANCE_IN = 1.5
-
-# The far leaf of a bypass pair rides its own roller track, set slightly deeper off the
-# wall than the near leaf's — that depth split is what lets the plan read as two distinct
-# panels instead of one line traced twice.
-BYPASS_TRACK_SPACING_IN = 1.5
-
-# Real bypass leaves lap each other past centre rather than meeting edge to edge, or the
-# drawn panels would leave a sliver at the middle with no leaf covering it.
-BYPASS_OVERLAP_IN = 2.0
-
 # Every operation now has a dedicated glyph; a door authored with none falls back to the
 # hinged leaf, which is the only operation a bare ``DoorType`` can mean.
 _SYMBOL_BY_OPERATION = {
@@ -73,7 +59,7 @@ _SYMBOL_BY_OPERATION = {
     DoorOperation.POCKET: DOOR_POCKET,
 }
 
-# Symbols anchored at the opening centre rather than at the hinge jamb. A sliding or
+# Symbols anchored at the opening centre rather than at the hinge jamb. A sliding pair or
 # pocket panel spans the whole opening and only its travel is handed, so it anchors at the
 # centre like the other non-hinged glyphs.
 _CENTRE_ANCHORED = frozenset({DOOR_SWING_DOUBLE, DOOR_OVERHEAD, DOOR_BIFOLD, DOOR_SLIDING,
@@ -142,10 +128,10 @@ def door_symbol_params(name: str, width_in: float, height_in: float, swing_sign:
     ``swing_sign`` is the handed operating side (+1/-1 along the wall normal) — the side a
     leaf swings toward, or for an overhead door the side the track runs into.
     ``hinge_jamb_sign`` is the handed jamb (+1/-1 along the wall) the leaf is fixed at:
-    the hinge for a swinging leaf, and the jamb a sliding or pocket panel parks against.
-    ``host_wall_thickness_in`` places the panels that live with the wall depth rather than
-    with the opening — a slider hangs outside it, a pocket panel disappears into it — and
-    the symbol is inserted on the wall axis, so both are measured from its half depth.
+    the hinge for a swinging leaf, and the jamb a pocket panel parks against.
+    ``host_wall_thickness_in`` places what lives with the wall depth rather than with the
+    opening (a pocket's stop). A slider's params are ``SlidingDoorDimensions``, which the
+    caller adds: its leaves run inside the frame, wherever the wall's finish faces are.
     """
     params: dict[str, float] = {"width_in": width_in, "swing_sign": swing_sign}
     if name in (DOOR_SWING, DOOR_SWING_DOUBLE):
@@ -168,13 +154,6 @@ def door_symbol_params(name: str, width_in: float, height_in: float, swing_sign:
         leaf_run_in = (width_in / 2.0) * BIFOLD_LEADING_EDGE_FRACTION
         params["leaf_run_in"] = leaf_run_in
         params["fold_offset_in"] = _bifold_fold_offset(width_in, leaf_run_in)
-    elif name == DOOR_SLIDING:
-        # A bypass pair has no hinge jamb — both leaves are symmetric about the opening
-        # centre, so hinge_jamb_sign plays no part here.
-        near_standoff_in = host_wall_thickness_in / 2.0 + SLIDING_PANEL_CLEARANCE_IN
-        params["near_standoff_in"] = near_standoff_in
-        params["far_standoff_in"] = near_standoff_in + BYPASS_TRACK_SPACING_IN
-        params["overlap_in"] = min(BYPASS_OVERLAP_IN, width_in / 2.0)
     elif name == DOOR_POCKET:
         params["park_jamb_sign"] = hinge_jamb_sign
         params["pocket_run_in"] = width_in
@@ -221,9 +200,7 @@ def door_symbol_geometry(node: Symbol) -> DoorSymbolGeometry:
         return _bifold(frame, width_in, float(node.params["leaf_run_in"]),
                        float(node.params["fold_offset_in"]))
     if node.name == DOOR_SLIDING:
-        return _sliding(frame, width_in, float(node.params["near_standoff_in"]),
-                        float(node.params["far_standoff_in"]),
-                        float(node.params["overlap_in"]))
+        return _sliding(node, swing_sign)
     if node.name == DOOR_POCKET:
         return _pocket(frame, width_in, float(node.params["park_jamb_sign"]),
                        float(node.params["pocket_run_in"]),
@@ -297,10 +274,19 @@ def _swing_jambs(node: Symbol) -> tuple[SymbolStroke, ...]:
     frame = _SymbolFrame(center, node.rotation, 1.0)
     low = float(node.params["frame_normal_low_in"])
     high = float(node.params["frame_normal_high_in"])
-    return tuple(SymbolStroke(points=tuple(frame.at(u, v) for u, v in (
-        (side * half, low), (side * (half + thickness), low),
-        (side * (half + thickness), high), (side * half, high), (side * half, low),
-    ))) for side in (-1.0, 1.0))
+    return _jambs(frame, half, thickness, low, high)
+
+
+def _jambs(frame: _SymbolFrame, half: float, thickness: float, low: float,
+           high: float) -> tuple[SymbolStroke, ...]:
+    """The two jamb sections either side of an opening ``2 * half`` wide."""
+    return tuple(_rectangle(frame, side * half, side * (half + thickness), low, high)
+                 for side in (-1.0, 1.0))
+
+
+def _rectangle(frame: _SymbolFrame, u0: float, u1: float, v0: float, v1: float) -> SymbolStroke:
+    return SymbolStroke(points=tuple(frame.at(u, v) for u, v in (
+        (u0, v0), (u1, v0), (u1, v1), (u0, v1), (u0, v0))))
 
 
 def _quarter_swing_arc(hinge: Pt, radius_in: float, closed_angle_deg: float,
@@ -360,25 +346,22 @@ def _overhead(frame: _SymbolFrame, width_in: float, track_depth_in: float) -> Do
     ))
 
 
-def _sliding(frame: _SymbolFrame, width_in: float, near_standoff_in: float,
-             far_standoff_in: float, overlap_in: float) -> DoorSymbolGeometry:
-    """A bypass pair: two overlapping leaves on parallel tracks, both solid — no arc.
+def _sliding(node: Symbol, swing_sign: float) -> DoorSymbolGeometry:
+    """A bypass pair: two lapping leaves in their lanes inside the frame, and the jambs.
 
-    Each leaf runs from its own jamb to just past centre, so the two panels lap each other
-    where they cross rather than meeting edge to edge with a gap. The far leaf sits at a
-    slightly greater standoff than the near one — the two rollers' actual track depths —
-    which is what reads as two independent panels instead of one line traced twice. Unlike
-    a pocket door (or a single barn-door slider), neither leaf ever travels past a jamb, so
-    there is nothing to draw dashed.
+    Params are ``SlidingDoorDimensions``, the dimensions the 3D leaves are built from.
+    Neither leaf travels past a jamb, so nothing is dashed.
     """
-    half = width_in / 2.0
-    half_overlap = overlap_in / 2.0
-    return DoorSymbolGeometry(strokes=(
-        SymbolStroke(points=(frame.at(-half, near_standoff_in),
-                             frame.at(half_overlap, near_standoff_in))),
-        SymbolStroke(points=(frame.at(-half_overlap, far_standoff_in),
-                             frame.at(half, far_standoff_in))),
-    ))
+    # Unit-blind: the ``_m`` fields hold the params' inches here.
+    plan = SlidingDoorDimensions(**{f.name: float(node.params[f.name.removesuffix("_m") + "_in"])
+                                    for f in fields(SlidingDoorDimensions)})
+    frame = _SymbolFrame(node.insert, node.rotation, 1.0)
+    half_w, half_t = plan.leaf_width_m / 2.0, plan.leaf_thickness_m / 2.0
+    leaves = tuple(_rectangle(frame, along - half_w, along + half_w, lane - half_t, lane + half_t)
+                   for along, lane in plan.leaves(swing_sign))
+    return DoorSymbolGeometry(strokes=leaves + _jambs(
+        frame, plan.finished_width_m / 2.0, plan.jamb_thickness_m,
+        plan.frame_normal_low_m, plan.frame_normal_high_m))
 
 
 def _pocket(frame: _SymbolFrame, width_in: float, park_jamb_sign: float,
@@ -387,7 +370,7 @@ def _pocket(frame: _SymbolFrame, width_in: float, park_jamb_sign: float,
 
     The concealed run and the stud that stops it are dashed (they are inside the wall);
     only the panel standing in the opening is drawn solid. Nothing stands off the wall,
-    which is exactly what distinguishes this glyph from the surface slider.
+    and there are no jambs, which distinguishes this glyph from a bypass pair.
     """
     half = width_in / 2.0
     pocket_end = park_jamb_sign * (half + pocket_run_in)

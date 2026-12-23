@@ -71,10 +71,17 @@ Unknown values are ignored; defaults are omitted. Code: `src/state/viewUrl.ts`.
 | `lens` | `air`, `water`, `thermal`, `vapor` |
 | `ws` | `design`, `analyze`, `document` |
 | `reader` | `bom`, `estimate`, `documents`, `circuits`, `lighting`, `hvac`, `plumbing`, `data`, `assembly` |
+| `house` | standalone PWA only: a bundled house id (`catlin`, `starter`); anything else is the default |
 
 The 3D camera and 2D pan/zoom are not in the link.
 
 ## Offline PWA (M4)
+
+The standalone build (type-haus.com/app) ships the houses in `src/engine/bundledHouses.mjs`. The
+menu at the top left (`components/shell/HouseMenu.tsx`) switches between them by navigating to
+`?house=<id>`, so nothing of the old house survives and the URL is the only state
+(`state/houseUrl.ts`). It also opens a house folder in place. Edits there live only in the tab,
+so leaving a house with edits asks first. `haus serve` keeps the plain house name.
 
 The built app is an installable PWA. When the engine is unreachable, on a File System
 Access-capable browser the engine-error screen offers **Open house folder (offline)**: pick any

@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from typehaus.findings import Result
 from typehaus.library.placeables.fixtures import TOILET, TOILET_WALL_HUNG
 
 from typehaus.resolve.room_floor import (
@@ -18,6 +19,8 @@ from typehaus.model import (
     ClearanceZone,
     Door,
     DoorType,
+    Fixture,
+    FixtureType,
     Footprint2D,
     Furniture,
     FurnitureType,
@@ -346,6 +349,27 @@ def test_mount_resolution_uses_floor_wall_and_ceiling_reference_frames() -> None
     heights = {item.tag: item.z_m for item in model.canvas_objects}
     assert heights == {"FLOOR": 10.0, "WALL": 11.2, "CEILING": 12.7,
                        "CEILING_AT_HEIGHT": 12.4}
+
+
+def test_a_wall_mounted_type_left_on_the_floor_is_reported() -> None:
+    """A sink whose type states 26" and whose instance states nothing is a FAIL, not inherited."""
+    wall = Mount(kind=MountKind.WALL, elevation=inch(26))
+    sink = FixtureType(tag="SINK", name="Sink", footprint=(ft(2), ft(2)), height=ft(1), mount=wall)
+    plan = PlanModel(
+        project=Project(name="test", project_uuid="00000000-0000-0000-0000-000000000001",
+                        building=Building(name="test"), site=Site(lat=0, lon=0, elevation=m(0))),
+        storeys=(Storey(tag="main", elevation=m(0), default_ceiling_height=m(3)),),
+        library=Library(fixture_types=(sink,)),
+        elements={"main": (
+            Fixture(tag="DROPPED", type_ref="SINK", position=pt(m(0), m(0))),
+            Fixture(tag="HUNG", type_ref="SINK", position=pt(m(2), m(0)), mount=wall),
+        )},
+    )
+    model, findings = resolve(plan)
+    mounts = [item for item in findings if item.check_id == "integrity.placeable_mount"]
+    assert [(item.element_tags, item.result) for item in mounts] == [(("DROPPED",), Result.FAIL)]
+    assert {obj.tag: round(obj.z_m, 4) for obj in model.canvas_objects} == {
+        "DROPPED": 0.0, "HUNG": 0.6604}
 
 
 def test_catlin_ceiling_lights_resolve_to_their_authored_mount_height() -> None:

@@ -237,11 +237,12 @@ MAIN_PLACEABLES = [
     Furniture(uid="CMB701AAAA", tag="FURN-M-BED", type_ref="FURN-BED-JAPANESE-KING", room="RM-M-BED",
               position=pt(inch(113.9175), m(2.80531))),
     # Matching 16" tables are the largest whole-inch width that fits: flush with the bed.
-    # All three sit 0.6" east of centre since D-M-BATH2's RO grew (2026-10-29). Their 16" depth backs onto the bedroom face at y=153.625".
+    # All three sit 0.6" east of centre since D-M-BATH2's RO grew (2026-10-29). Their 16" depth backs
+    # to y=152.875", 3/4" off the bedroom face: 3/16" clear of D-M-BATH2's and D-M-BED's casings.
     Furniture(uid="SM4T9MMNVP", tag="FURN-M-BED-NIGHTSTAND-W", type_ref="FURN-NIGHTSTAND-16", room="RM-M-BED",
-              position=pt(inch(65.9175), inch(145.625))),
+              position=pt(inch(65.9175), inch(144.875))),
     Furniture(uid="CMN702AAAA", tag="FURN-M-BED-NIGHTSTAND-E", type_ref="FURN-NIGHTSTAND-16", room="RM-M-BED",
-              position=pt(inch(161.9175), inch(145.625))),
+              position=pt(inch(161.9175), inch(144.875))),
 
     # The desk and its chair are in plan/bed_desk.py.
 
@@ -259,11 +260,12 @@ MAIN_PLACEABLES = [
 
     # --- mudroom (RM-M-MUDROOM) --------------------------------------------------------
     # Both mudroom closets are framed rooms, not furniture (RM-M-MECH, RM-M-MUD-CLOSET,
-    # storeys/main.py). Bench: back to the west wall, centred
-    # on WIN-M-MUD at y=31'-4"; south end (29'-10") clears RM-M-MUD-CLOSET's north face
-    # (29'-9 7/8") by 1/8".
+    # storeys/main.py). Bench: back to the west wall, 3/4"
+    # north of WIN-M-MUD's centre (y=31'-4"); its south end (29'-10 3/4") clears D-M-MUDC's
+    # casing by 5/16" and covers 7" of that closet's opening, accepted by the owner
+    # (2026-12-22, advisory.closet_door_access).
     Furniture(uid="CMF803AAAA", tag="FURN-M-MUD-BENCH", type_ref="FURN-M-MUD-BENCH",
-              room="RM-M-MUDROOM", position=pt(ft(1, 3.125), ft(31, 4)),
+              room="RM-M-MUDROOM", position=pt(ft(1, 3.125), ft(31, 4.75)),
               rotation=deg(90)),
     # The notched oak bench in W-M-STRW's bays, from stud-006's centre (y=27'-4") to
     # stud-000's south face (y=35'-3 7/8"), short of D-M-MUD's and D-M-ENTRY's casings; the

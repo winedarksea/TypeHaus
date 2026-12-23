@@ -15,6 +15,10 @@ export function emptySessionEdits(): SessionEdits {
   return { created: [], changed: [], deleted: [], impacts: {} };
 }
 
+export function hasSessionEdits(edits: SessionEdits): boolean {
+  return edits.created.length + edits.changed.length + edits.deleted.length > 0;
+}
+
 function addUnique(list: string[], tags: Iterable<string>): string[] {
   const next = [...list];
   for (const tag of tags) if (!next.includes(tag)) next.push(tag);

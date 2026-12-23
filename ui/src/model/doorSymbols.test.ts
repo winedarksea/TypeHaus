@@ -1,8 +1,5 @@
 import {
   BIFOLD_LEADING_EDGE_FRACTION,
-  BYPASS_OVERLAP_M,
-  BYPASS_TRACK_SPACING_M,
-  SLIDING_PANEL_CLEARANCE_M,
   bifoldDoorStrokes,
   bifoldFoldOffset,
   doorStrokeGlyph,
@@ -17,7 +14,7 @@ import {
 } from "./doorSymbols";
 import { WINDOW_OPERATION_LABELS } from "../components/WindowSettingsPopover";
 import { doorTypeLabel } from "../components/DoorSettingsPopover";
-import type { DoorOperation, Vec2, WindowOperation } from "./types";
+import type { DoorOperation, SlidingDoorDimensions, Vec2, WindowOperation } from "./types";
 
 const CENTER: Vec2 = [100, 50];
 const TOLERANCE = 1e-9;
@@ -69,51 +66,46 @@ export function runDoorSymbolTests() {
     throw new Error("A bifold pair draws one folded run per half of the opening");
   }
 
-  checkBypassLeavesOverlapWithinTheOpening(width);
+  checkBypassLeavesRunInsideTheFrame();
   checkPocketPanelRecedesIntoTheWall(width);
   checkPassageDrawsItsJambsOnly(width);
   checkStrokeGlyphDispatch();
   checkHostWallThickness();
 }
 
-/**
- * A bypass pair is two overlapping leaves on parallel tracks, both solid and both entirely
- * within the opening. Unlike a pocket door (or a single barn-door slider), neither leaf
- * ever travels past a jamb, and the far leaf must ride a deeper track than the near one so
- * the two panels read as distinct rather than as one line traced twice.
- */
-function checkBypassLeavesOverlapWithinTheOpening(width: number) {
-  const nearStandoff = 8;
-  const farStandoff = 11;
-  const overlap = 4;
-  const strokes = slidingDoorStrokes(CENTER, 0, 1, width, nearStandoff, farStandoff, overlap);
-  const [near, far] = strokes;
-  if (strokes.length !== 2 || near.dashed || far.dashed) {
-    throw new Error("A bypass pair draws two solid leaves, neither concealed");
+// A 60" set in a 4 3/4" wall whose centre stands off the axis, as the engine serves it.
+const SLIDING: SlidingDoorDimensions = {
+  finished_width_m: 1.4986, leaf_width_m: 0.762, leaf_thickness_m: 0.034925,
+  lane_pitch_m: 0.0428625, overlap_m: 0.0254, jamb_thickness_m: 0.0254,
+  centre_normal_m: 0.01, frame_normal_low_m: -0.0503, frame_normal_high_m: 0.0703,
+};
+
+/** Two lapping leaves inside the wall depth, the operating side's at the -along jamb. */
+function checkBypassLeavesRunInsideTheFrame() {
+  const scale = 100;
+  const spans = (operatingSign: number) =>
+    slidingDoorStrokes([0, 0], 0, operatingSign, SLIDING, scale).map(({ points }) => {
+      const xs = points.map(([x]) => x / scale);
+      const normals = points.map(([, y]) => -y / scale); // screen y is inverted
+      return { x0: Math.min(...xs), x1: Math.max(...xs), n0: Math.min(...normals), n1: Math.max(...normals) };
+    });
+  const [room, back, ...jambs] = spans(1);
+  const close = (a: number, b: number) => Math.abs(a - b) < TOLERANCE;
+  if (jambs.length !== 2) throw new Error("A bypass pair draws its two jambs");
+  if (!close(room.x0, -SLIDING.finished_width_m / 2) || !close(back.x1, SLIDING.finished_width_m / 2)
+    || !close(room.x1 - back.x0, SLIDING.overlap_m)) {
+    throw new Error("Each leaf runs from its own jamb and laps the other by the served overlap");
   }
-  if (near.points.some(([, y]) => Math.abs(y - (CENTER[1] - nearStandoff)) > TOLERANCE)) {
-    throw new Error("The near leaf must ride at its own standoff off the wall face");
+  if (!close(room.n0 - back.n0, SLIDING.lane_pitch_m)
+    || !close((room.n0 + back.n1) / 2, SLIDING.centre_normal_m)) {
+    throw new Error("The leaves ride lanes either side of the served track centre");
   }
-  if (far.points.some(([, y]) => Math.abs(y - (CENTER[1] - farStandoff)) > TOLERANCE)) {
-    throw new Error("The far leaf must ride its own, deeper track");
+  if (room.n1 > SLIDING.frame_normal_high_m || back.n0 < SLIDING.frame_normal_low_m) {
+    throw new Error("Neither leaf may leave the wall depth");
   }
-  const halfOverlap = overlap / 2;
-  if (Math.abs(near.points[0][0] - (CENTER[0] - width / 2)) > TOLERANCE
-    || Math.abs(near.points[1][0] - (CENTER[0] + halfOverlap)) > TOLERANCE) {
-    throw new Error("The near leaf must run from its own jamb to just past centre");
-  }
-  if (Math.abs(far.points[0][0] - (CENTER[0] - halfOverlap)) > TOLERANCE
-    || Math.abs(far.points[1][0] - (CENTER[0] + width / 2)) > TOLERANCE) {
-    throw new Error("The far leaf must run from just before centre to its own jamb");
-  }
-  // Neither leaf ever travels past a jamb, unlike a pocket door's dashed run into the wall.
-  const xs = strokes.flatMap((stroke) => stroke.points.map(([x]) => x));
-  if (Math.max(...xs) - CENTER[0] > width / 2 + TOLERANCE
-    || CENTER[0] - Math.min(...xs) > width / 2 + TOLERANCE) {
-    throw new Error("A bypass leaf must never travel past a jamb");
-  }
-  if (strokes.some((stroke) => stroke.points.some(([, y]) => y > CENTER[1] + TOLERANCE))) {
-    throw new Error("A bypass pair must stay on its handed operating side of the wall");
+  const [flipped] = spans(-1);
+  if (!close(flipped.x0, room.x0) || !close(flipped.n0, back.n0)) {
+    throw new Error("Flipping the side swaps the lanes, not the jambs");
   }
 }
 
@@ -162,36 +154,20 @@ function checkStrokeGlyphDispatch() {
   const pixelsPerMeter = 40;
   const glyph = (operation: DoorOperation) => doorStrokeGlyph({
     operation, center: CENTER, angleRadians: 0, operatingSign: 1, parkJambSign: 1,
-    widthM: 1.5, heightM: 2.03, hostWallThicknessM, pixelsPerMeter,
+    widthM: 1.5, heightM: 2.03, hostWallThicknessM, sliding: SLIDING, pixelsPerMeter,
   });
   if (glyph("swing") !== null || glyph("double_swing") !== null) {
     throw new Error("Hinged operations draw a leaf and an arc, not a stroke glyph");
   }
   const counts: [DoorOperation, number][] =
-    [["overhead", 4], ["bifold", 2], ["slide", 2], ["pocket", 3]];
+    [["overhead", 4], ["bifold", 2], ["slide", 4], ["pocket", 3]];
   for (const [operation, expected] of counts) {
     if (glyph(operation)?.length !== expected) {
       throw new Error(`${operation} must resolve to ${expected} strokes`);
     }
   }
-  // Both absolute sizes come from the wall, not the opening: a bypass leaf hangs clear of
-  // the wall face, and the pocket stop spans the cavity the panel hides in.
+  // The pocket stop's length comes from the wall, not the opening: it spans the cavity.
   const halfWallPx = (hostWallThicknessM / 2) * pixelsPerMeter;
-  const [nearLeaf, farLeaf] = glyph("slide")!;
-  const nearStandoffPx = CENTER[1] - nearLeaf.points[0][1];
-  const expectedNearStandoffPx = halfWallPx + SLIDING_PANEL_CLEARANCE_M * pixelsPerMeter;
-  if (Math.abs(nearStandoffPx - expectedNearStandoffPx) > TOLERANCE) {
-    throw new Error("The near bypass leaf must stand clear of the wall face, not inside it");
-  }
-  const farStandoffPx = CENTER[1] - farLeaf.points[0][1];
-  const expectedFarStandoffPx = expectedNearStandoffPx + BYPASS_TRACK_SPACING_M * pixelsPerMeter;
-  if (Math.abs(farStandoffPx - expectedFarStandoffPx) > TOLERANCE) {
-    throw new Error("The far bypass leaf must ride a deeper track than the near leaf");
-  }
-  const overlapPx = Math.min(BYPASS_OVERLAP_M * pixelsPerMeter, (1.5 * pixelsPerMeter) / 2);
-  if (Math.abs(nearLeaf.points[1][0] - (CENTER[0] + overlapPx / 2)) > TOLERANCE) {
-    throw new Error("The near bypass leaf must overlap the far leaf by the published amount");
-  }
   const stop = glyph("pocket")![2];
   if (Math.abs(distance(stop.points[0], stop.points[1]) - 2 * halfWallPx) > TOLERANCE) {
     throw new Error("The pocket stop must span the wall the panel hides in");

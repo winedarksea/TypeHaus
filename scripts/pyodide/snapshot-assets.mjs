@@ -14,7 +14,7 @@ export function encodeSnapshot(model, chunkBytes = SNAPSHOT_CHUNK_BYTES) {
   for (let offset = 0; offset < bytes.length; offset += chunkBytes) {
     const body = bytes.subarray(offset, offset + chunkBytes);
     const sha256 = createHash("sha256").update(body).digest("hex");
-    const file = `catlin-model/${sha256}.bin`;
+    const file = `model/${sha256}.bin`;
     chunks.push({ file, byteLength: body.length, sha256 });
     files.set(file, body);
   }
@@ -22,17 +22,18 @@ export function encodeSnapshot(model, chunkBytes = SNAPSHOT_CHUNK_BYTES) {
     byteLength: bytes.length, chunks }, files };
 }
 
+// `directory` is one house's asset folder (→ bundledHouses.mjs houseAssetDir).
 export function clearSnapshotAssets(directory) {
-  rmSync(join(directory, "catlin-model.json"), { force: true });
-  rmSync(join(directory, "catlin-model"), { recursive: true, force: true });
+  rmSync(join(directory, "model.json"), { force: true });
+  rmSync(join(directory, "model"), { recursive: true, force: true });
 }
 
 export function writeSnapshotAssets(directory, model) {
   clearSnapshotAssets(directory);
   const { manifest, files } = encodeSnapshot(model);
-  mkdirSync(join(directory, "catlin-model"), { recursive: true });
+  mkdirSync(join(directory, "model"), { recursive: true });
   for (const [file, bytes] of files) writeFileSync(join(directory, file), bytes);
-  writeFileSync(join(directory, "catlin-model.json"), JSON.stringify(manifest));
+  writeFileSync(join(directory, "model.json"), JSON.stringify(manifest));
   console.log(`[pwa] snapshot: ${Buffer.byteLength(JSON.stringify(model))} original bytes → `
     + `${manifest.byteLength} packed bytes; chunks: ${manifest.chunks.map(c => c.byteLength).join(", ")}`);
   return manifest;

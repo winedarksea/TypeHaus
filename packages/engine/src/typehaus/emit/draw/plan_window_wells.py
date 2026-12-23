@@ -1,7 +1,7 @@
 """An escape well on the plan sheets (decision #172): its rings off the derived record.
 
-The host storey's plan draws the liner's inner and outer rings below the cut (hidden, on
-``A-WALL-BELW``) with a label; the site plan draws the rim outline.
+The host storey's plan draws the liner's inner and outer rings and the ladder below the cut
+(hidden, on ``A-WALL-BELW``) with a label; the site plan draws the rim outline.
 """
 
 from __future__ import annotations
@@ -19,7 +19,10 @@ def emit_window_wells(b: SceneBuilder, model: ResolvedModel, storey: str) -> Non
     for well in sorted(getattr(model, "window_wells", ()), key=lambda w: w.uid):
         if well.storey != storey:
             continue
-        for ring, key in ((well.inner_ring, "inner"), (well.outer_ring, "outer")):
+        for ring, key in ((well.inner_ring, "inner"), (well.outer_ring, "outer"),
+                          (well.ladder_ring, "ladder")):
+            if not ring:
+                continue
             b.add(Polyline(points=tuple(_in(p) for p in ring), layer=_LAYER, closed=True,
                            lineweight=LIGHT, linetype="HIDDEN2", uid=f"{well.uid}-{key}",
                            tag=well.tag))

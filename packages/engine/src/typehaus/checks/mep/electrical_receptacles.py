@@ -49,7 +49,7 @@ _NOT_BASIN_SYMBOLS = {"toilet", "toilet-wall-hung", "toto-ap-duofit", "bidet", "
                       "kohler-underscore-6036", "kohler-underscore-6032",
                       "shower", "floor-drain", "kitchen-sink", "laundry-sink",
                       "hydrant", "woodford-y34ss",
-                      "kitchen-sink-undermount-single",
+                      "kitchen-sink-undermount-single", "kitchen-sink-drop-in-single",
                       "sauna-heater", "water-heater"}
 
 

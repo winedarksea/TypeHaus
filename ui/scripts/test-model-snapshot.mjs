@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "vite";
 import { encodeSnapshot, writeSnapshotAssets, clearSnapshotAssets } from "../../scripts/pyodide/snapshot-assets.mjs";
+import { BUNDLED_HOUSES, houseAssetDir } from "../src/engine/bundledHouses.mjs";
 import { packSnapshot, unpackSnapshot, validateSnapshotManifest, SNAPSHOT_CHUNK_BYTES } from "../src/engine/snapshotFormat.mjs";
 import { MAX_ASSET_BYTES, validateSiteAssets } from "../../landing/validate-site-assets.mjs";
 
@@ -51,37 +52,48 @@ try {
   globalThis.fetch = async (url) => {
     const path = new URL(url).pathname;
     assert(path.startsWith("/nested/app/"), "assets resolve relative to the app");
-    if (path.endsWith("catlin-model.json")) return Response.json(encoded.manifest);
-    const bytes = encoded.files.get(path.replace("/nested/app/", ""));
+    if (path.endsWith("/houses/starter/model.json")) return Response.json(encoded.manifest);
+    assert(path.startsWith("/nested/app/houses/starter/"), "chunks resolve beside their manifest");
+    const bytes = encoded.files.get(path.replace("/nested/app/houses/starter/", ""));
     if (!bytes || failure === "missing") return new Response("missing", { status: 404 });
     if (failure === "html") return new Response("<!doctype html>");
     if (failure === "length") return new Response(new Uint8Array());
     if (failure === "hash") return new Response(Buffer.from([bytes[0] ^ 1]));
     return new Response(bytes);
   };
-  assert.deepEqual(await loadModelSnapshot(), model);
-  for (failure of ["missing", "html", "length", "hash"]) await assert.rejects(loadModelSnapshot());
+  assert.deepEqual(await loadModelSnapshot("starter"), model);
+  for (failure of ["missing", "html", "length", "hash"]) await assert.rejects(loadModelSnapshot("starter"));
 
-  const app = join(temporary, "app");
-  mkdirSync(app);
-  writeSnapshotAssets(app, model);
+  const folders = BUNDLED_HOUSES.map(({ id }) => join(temporary, "app", houseAssetDir(id)));
+  for (const [index, folder] of folders.entries()) {
+    mkdirSync(join(folder, "sheets"), { recursive: true });
+    writeSnapshotAssets(folder, { ...model, revision: `house-${index}` });
+    writeFileSync(join(folder, "sheets", "permit_set.json"), JSON.stringify({ sheets: [{ number: "G-001" }] }));
+    writeFileSync(join(folder, "sheets", "permit_set.pdf"), "%PDF-1.4\n");
+  }
   validateSiteAssets(temporary);
+  // The checks below break the last house: every house is validated, not just the default.
+  const app = folders[folders.length - 1];
+  writeFileSync(join(app, "sheets", "permit_set.pdf"), "<!doctype html>");
+  assert.throws(() => validateSiteAssets(temporary), /invalid permit set/);
+  writeFileSync(join(app, "sheets", "permit_set.pdf"), "%PDF-1.4\n");
   const oversized = join(temporary, "oversized.bin");
   writeFileSync(oversized, "");
   truncateSync(oversized, MAX_ASSET_BYTES + 1);
   assert.throws(() => validateSiteAssets(temporary), /oversized.bin.*25 MiB/);
   rmSync(oversized);
-  const { manifest } = encodeSnapshot(model);
+  const manifest = writeSnapshotAssets(app, model);
   writeFileSync(join(app, manifest.chunks[0].file), "corrupt");
   assert.throws(() => validateSiteAssets(temporary), /invalid snapshot chunk/);
   rmSync(join(app, manifest.chunks[0].file));
   assert.throws(() => validateSiteAssets(temporary), /ENOENT/);
   writeSnapshotAssets(app, model);
-  writeFileSync(join(app, "catlin-model", "stale.bin"), "stale");
+  writeFileSync(join(app, "model", "stale.bin"), "stale");
   writeSnapshotAssets(app, model);
-  assert(!existsSync(join(app, "catlin-model", "stale.bin")));
+  assert(!existsSync(join(app, "model", "stale.bin")));
   clearSnapshotAssets(app);
-  assert(!existsSync(join(app, "catlin-model.json")) && !existsSync(join(app, "catlin-model")));
+  assert(!existsSync(join(app, "model.json")) && !existsSync(join(app, "model")));
+  assert(existsSync(join(folders[0], "model.json")), "clearing one house leaves the others");
   console.log("Snapshot round-trip, corruption, chunking, and site asset checks passed.");
 } finally {
   globalThis.fetch = oldFetch;

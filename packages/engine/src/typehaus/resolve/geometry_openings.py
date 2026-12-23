@@ -15,7 +15,7 @@ from dataclasses import replace
 from typehaus.model.enums import DoorOperation
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.geometry_bookcase_door import bookcase_door_parts
-from typehaus.resolve.geometry_bypass_doors import bypass_door_parts
+from typehaus.resolve.geometry_bypass_doors import bypass_door_parts, sliding_door_dimensions
 from typehaus.resolve.geometry_cased_doors import cased_door_parts
 from typehaus.resolve.geometry_door_products import (
     _GLAZED_LEAF_FRAME_WIDTH_M,
@@ -242,7 +242,8 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
                                    available_height - (floor - z0 - sill), floor, mount)
     bypass = getattr(opening, "bypass_door", None) if opening.kind == "door" else None
     if bypass is not None and operation is DoorOperation.SLIDE:
-        return bypass_door_parts(box, (posx, posy, ux, uy, nx, ny), bypass, faces, swing_sign,
+        return bypass_door_parts(box, (posx, posy, ux, uy, nx, ny), bypass,
+                                 sliding_door_dimensions(opening, wall), swing_sign,
                                  min(bypass.head_z_m, z0 + sill + available_height),
                                  frame_key, solid_leaf_key)
     if not is_trimless:

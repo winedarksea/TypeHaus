@@ -6,8 +6,8 @@ answers `/` with the "UI not built" 404 and the only way to get the editor is a 
 plus node. Run it after `cd ui && npm run build` and before `python -m build packages/engine`
 — the wheel's `artifacts` entry picks up whatever this leaves behind.
 
-`catlin-house.json` (3.8 MB of the 15 MB dist) is a demo payload the reference house
-regenerates, so it is excluded and the wheel grows by roughly 11 MB instead.
+`houses/` holds the standalone PWA's bundled demo houses. `haus serve` never reads them, and a
+local build's copy carries the houses' own prices, so the wheel leaves the folder out.
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "ui" / "dist"
 TARGET = ROOT / "packages" / "engine" / "src" / "typehaus" / "server" / "static"
 
-# Demo payloads that belong to the reference house, not to the engine.
-EXCLUDE = {"catlin-house.json"}
+# The PWA's demo houses, not part of the engine.
+EXCLUDE = {"houses"}
 
 
 def main() -> int:

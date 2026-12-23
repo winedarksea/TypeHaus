@@ -133,8 +133,8 @@ ENTRY_LIGHTING = [
     # The bench's wall light remains as layered light beside the new can. The can's ceiling
     # location needs duct coordination (above), and the sconce avoids putting all bench light
     # on the top of a bowed head. This is mark H, the up/down already bought 15 times in this
-    # house — no new type, no new prices.toml row. Centred y=31'-4" on the bench and WIN-M-MUD,
-    # which the bench centreline fixes; at 6'-8" it clears the window's 5'-6" head by 8"
+    # house — no new type, no new prices.toml row. Centred y=31'-4" on WIN-M-MUD and the
+    # aisle (the bench sits 3/4" north); at 6'-8" it clears the window's 5'-6" head by 8"
     # and the 106 1/4" ceiling by 20". x=8 11/16" is the face convention: W-M-W1's paint
     # plane is 6.635" and the 4"-deep body is centred on its own position.
     ElectricalDevice(uid="FPDTQVFPTK", tag="ED-M-MUDROOM-SCONCE", kind=DeviceKind.LIGHT,

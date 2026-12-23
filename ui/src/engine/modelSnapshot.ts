@@ -1,11 +1,12 @@
 import type { Model } from "../model/types";
 import { bootMark } from "./bootMarks";
+import { houseAssetDir } from "./bundledHouses.mjs";
 import { decodeJson } from "./decodeModel";
 import { unpackSnapshot, validateSnapshotManifest } from "./snapshotFormat.mjs";
 
 // A missing, stale HTML fallback, or truncated asset must leave boot on the engine path.
-export async function loadModelSnapshot(file = "catlin-model.json"): Promise<Model> {
-  const url = new URL(file, document.baseURI).href;
+export async function loadModelSnapshot(houseId: string): Promise<Model> {
+  const url = new URL(`${houseAssetDir(houseId)}/model.json`, document.baseURI).href;
   const t0 = performance.now();
   const response = await fetch(url);
   if (!response.ok) throw new Error(`model snapshot ${response.status} @ ${url}`);

@@ -91,8 +91,11 @@ export const OpeningShape = memo(function OpeningShape({ o, host, project, scale
     operation: operation as DoorOperation | undefined,
     center: [cx, cy], angleRadians: ang, operatingSign: swingSign,
     parkJambSign: hingeDirection, widthM: o.width_m, heightM: o.height_m,
-    hostWallThicknessM: hostWallThicknessM(host.layers), pixelsPerMeter: scale,
+    hostWallThicknessM: hostWallThicknessM(host.layers),
+    sliding: o.sliding_door_dimensions, pixelsPerMeter: scale,
   }) : null;
+  // A sliding pair draws its own frame and leaves, so no opening line runs through them.
+  const framedSlider = operation === "slide" && !!strokeGlyph?.length;
   const swingGlyph = o.is_door && !strokeGlyph ? swingDoorGeometry({
     center: [cx, cy], angleRadians: ang, operatingSign: swingSign,
     hingeSign: hingeDirection, doubleSwing: operation === "double_swing",
@@ -100,7 +103,7 @@ export const OpeningShape = memo(function OpeningShape({ o, host, project, scale
     dimensions: swingDoorDimensions(o, hostWallThicknessM(host.layers)), pixelsPerMeter: scale,
   }) : null;
   const hitHalfDepth = hostWallThicknessM(host.layers) * scale / 2;
-  const swingHitPoints = swingGlyph ? [
+  const frameHitPoints = swingGlyph || framedSlider ? [
     [-halfPx, -hitHalfDepth], [halfPx, -hitHalfDepth],
     [halfPx, hitHalfDepth], [-halfPx, hitHalfDepth],
   ].map(([along, normal]) => doorSymbolPoint([cx, cy], ang, 1, along, normal)) : [];
@@ -161,9 +164,9 @@ export const OpeningShape = memo(function OpeningShape({ o, host, project, scale
       pointerEvents={preview ? "none" : undefined}
       opacity={preview ? .65 : 1}
       style={{ cursor: preview ? undefined : "pointer" }}>
-      {swingGlyph && <polygon points={swingHitPoints.map(point => point.join(",")).join(" ")}
+      {frameHitPoints.length > 0 && <polygon points={frameHitPoints.map(point => point.join(",")).join(" ")}
         fill="transparent" pointerEvents={preview ? "none" : "all"} />}
-      {!swingGlyph && <>
+      {!swingGlyph && !framedSlider && <>
         <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy}
           stroke={selected ? NORDIC_ACCENT : "var(--canvas-white)"} strokeWidth={selected ? 6 : 5} />
         {!passageGlyph && <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy}
@@ -175,7 +178,8 @@ export const OpeningShape = memo(function OpeningShape({ o, host, project, scale
             stroke glyphs resolved by the shared symbol module, arc-free by construction. */}
         {strokeGlyph.map((stroke, index) => (
           <polyline key={index} points={stroke.points.map((point) => point.join(",")).join(" ")}
-            fill="none" stroke="var(--canvas-wood)" strokeWidth={stroke.dashed ? 1 : 1.5}
+            fill="none" stroke={selected && framedSlider ? NORDIC_ACCENT : "var(--canvas-wood)"}
+            strokeWidth={stroke.dashed ? 1 : 1.5}
             strokeDasharray={stroke.dashed ? "4 3" : undefined} />
         ))}
       </> : <>

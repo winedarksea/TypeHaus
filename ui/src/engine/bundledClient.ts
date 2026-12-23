@@ -1,16 +1,18 @@
 import type { Model } from "../model/types";
+import { houseAssetDir } from "./bundledHouses.mjs";
 import { loadModelSnapshot } from "./modelSnapshot";
 import { loadBundledHouse } from "./openHouse";
 import { PyodideEngineClient } from "./PyodideEngineClient";
 
 // Constructing the client starts Pyodide immediately; its house promise resolves in parallel.
 export function createBundledClient(
+  houseId: string,
   onSnapshot?: (model: Model, client: PyodideEngineClient) => void,
 ): PyodideEngineClient {
-  const house = loadBundledHouse();
-  const client = new PyodideEngineClient(house.then((opened) => opened.files));
+  const sheets = new URL(`${houseAssetDir(houseId)}/sheets/`, document.baseURI).href;
+  const client = new PyodideEngineClient(loadBundledHouse(houseId), sheets);
   if (onSnapshot) {
-    void loadModelSnapshot().then((model) => onSnapshot(model, client)).catch(() => undefined);
+    void loadModelSnapshot(houseId).then((model) => onSnapshot(model, client)).catch(() => undefined);
   }
   return client;
 }

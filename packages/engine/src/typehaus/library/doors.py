@@ -24,7 +24,7 @@ height the standard series is built for, and a taller pocket is a made-to-order 
 
 from __future__ import annotations
 
-from typehaus import DoorType, u_us
+from typehaus import BypassDoorSpec, DoorType, u_us
 from typehaus.quantities import ft, inch
 
 # The slab as sold: 1 3/8" commodity hollow core, 1 3/4" solid core. A house stating its own
@@ -109,6 +109,19 @@ _STANDARD_SOURCE = (
     "and performance."
 )
 
+# One set for every two-door width: only the track length and the leaves change. Sized on
+# IN183834: opening 2W - 1", door + 2 3/8", 3/8" at the floor, 1 3/8" doors.
+JOHNSON_138F_BYPASS = BypassDoorSpec(
+    track_width=inch(3.459), track_height=inch(2.187), lane_pitch=inch(1.6875),
+    floor_clearance=inch(0.375), head_over_leaf=inch(2.375), overlap=inch(1),
+    door_thickness=inch(1.375), guide_width=inch(1.25), guide_depth=inch(4.5),
+    guide_height=inch(0.75), pull_diameter=inch(2.125), pull_height=inch(36),
+    source="Johnson Hardware 138F (page, catalog CA138FSD Rev 03/16, install sheet "
+           "IN183834 Rev 9/23): track 3.459 x 2.187in (138F600x600.jpg); lanes "
+           "~1 11/16in c-c MEASURED off that drawing; 2135 guide size estimated off "
+           "the catalog image; pull centred 36in up.",
+)
+
 STANDARD_DOOR_TYPES = (
     DoorType(
         tag="DT-EXT-SWING36",
@@ -179,7 +192,8 @@ STANDARD_DOOR_TYPES = (
         operation="slide",
         function="closet",
         leaf_thickness=_HC,
-        source=_STANDARD_SOURCE,
+        bypass_door=JOHNSON_138F_BYPASS,
+        source=_STANDARD_SOURCE + " On a Johnson 138F482D, two 24in leaves.",
     ),
     DoorType(
         tag="DT-INT-BYPASS60",
@@ -188,7 +202,8 @@ STANDARD_DOOR_TYPES = (
         operation="slide",
         function="closet",
         leaf_thickness=_HC,
-        source=_STANDARD_SOURCE,
+        bypass_door=JOHNSON_138F_BYPASS,
+        source=_STANDARD_SOURCE + " On a Johnson 138F602D, two 30in leaves.",
     ),
     DoorType(
         tag="DT-INT-DOUBLE60",

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typehaus.checks.integrity import (  # noqa: F401 - registers checks
+    bypass_door_fit,
     catalog_tags,
     checks,
     cladding_trim,

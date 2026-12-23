@@ -253,6 +253,34 @@ def test_a_cabinet_beside_the_door_scribes_the_leg_and_says_so(starter) -> None:
                for r in model.base_runs if r.storey == "upper")
 
 
+def test_freestanding_furniture_clashes_with_a_casing_but_not_a_base_board(starter) -> None:
+    from _helpers import check_context
+
+    from typehaus.checks.advisory.interior_trim import trim_device_clash
+
+    model, _ = _resolved(starter)
+    casing = next(c for c in model.door_casings
+                  if c.opening_ref == "D-202" and c.room == "RM-Child-N")
+    leg = max((p for p in casing.pieces if p.name.startswith("leg")),
+              key=lambda p: min(y for _x, y in p.outline))
+    face_x = max(x for x, _y in leg.outline)  # RM-Child-N lies to -x
+    outer_y = max(y for _x, y in leg.outline)
+    chair = FurnitureType(tag="FT-T-CHAIR", name="chair", footprint=(inch(12), inch(12)),
+                          height=inch(30))
+
+    def hits(y: float) -> list[str]:
+        """The chair hard against the wall, its near end at ``y``."""
+        item = Furniture(uid="FUTESTAAAB", tag="FURN-T-CHAIR", type_ref="FT-T-CHAIR",
+                         room="RM-Child-N", position=pt(m(face_x - 6 * IN), m(y + 6 * IN)))
+        plan = _add(_library(starter, furniture_types=(*starter.library.furniture_types, chair)),
+                    "upper", item)
+        found = trim_device_clash(check_context(plan))
+        return [f.message for f in found if "FURN-T-CHAIR" in f.element_tags]
+
+    assert "door casing at D-202" in hits(outer_y - 1 * IN)[0]
+    assert not hits(outer_y + 1 * IN)
+
+
 def test_procurement_is_the_material(starter) -> None:
     """Bought stock bills by the LF and is not the sawyer's; milled stock is both."""
     from typehaus.takeoff.hardwood import hardwood_takeoff

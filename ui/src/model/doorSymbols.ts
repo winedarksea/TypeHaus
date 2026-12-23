@@ -6,7 +6,7 @@
 // everywhere in the UI, nothing here re-measures the design — it only lays out a symbol
 // around an opening the engine already placed.
 
-import type { DoorOperation, Vec2, WindowOperation } from "./types";
+import type { DoorOperation, SlidingDoorDimensions, Vec2, WindowOperation } from "./types";
 
 // A sectional door parks its panels on horizontal track running back into the garage by
 // roughly the door height; drawing that band dashed says the swept volume is ceiling
@@ -17,21 +17,6 @@ export const OVERHEAD_TRACK_DEPTH_PER_DOOR_HEIGHT = 1;
 // line. Fixing the leading edge at this fraction of the half-opening makes the folded
 // knuckle offset exact rather than an eyeballed chevron depth.
 export const BIFOLD_LEADING_EDGE_FRACTION = 0.6;
-
-// A surface-mounted bypass leaf hangs clear of the wall face on rollers instead of filling
-// the opening, so its panel draws *outside* the wall depth — half the host thickness plus
-// this hardware clearance (1.5", mirroring `SLIDING_PANEL_CLEARANCE_IN` on the engine side).
-export const SLIDING_PANEL_CLEARANCE_M = 0.0381;
-
-// The far leaf of a bypass pair rides its own roller track, set slightly deeper off the
-// wall than the near leaf's (1.5", mirroring `BYPASS_TRACK_SPACING_IN`) — that depth split
-// is what lets the plan read as two distinct panels instead of one line traced twice.
-export const BYPASS_TRACK_SPACING_M = 0.0381;
-
-// Real bypass leaves lap each other past centre rather than meeting edge to edge (2",
-// mirroring `BYPASS_OVERLAP_IN`), or the drawn panels would leave a sliver at the middle
-// with no leaf covering it.
-export const BYPASS_OVERLAP_M = 0.0508;
 
 export interface DoorSymbolStroke {
   points: Vec2[];
@@ -113,36 +98,36 @@ export function bifoldDoorStrokes(
 }
 
 /**
- * Bypass pair: two overlapping leaves on parallel tracks, both solid. Each leaf runs from
- * its own jamb to just past centre, lapping the other where they cross rather than meeting
- * edge to edge with a gap. The far leaf sits at a slightly greater standoff than the near
- * one — the two rollers' actual track depths — which is what reads as two independent
- * panels instead of one line traced twice. Unlike a pocket door (or a single barn-door
- * slider), neither leaf ever travels past a jamb, so there is nothing to draw dashed.
+ * Bypass pair: two lapping leaves in their lanes inside the frame, then the two jambs, at the
+ * served dimensions the 3D leaves are built from. The room-side leaf sits at the -along jamb.
  */
 export function slidingDoorStrokes(
   center: Vec2,
   angleRadians: number,
   operatingSign: number,
-  widthPx: number,
-  nearStandoffPx: number,
-  farStandoffPx: number,
-  overlapPx: number,
+  d: SlidingDoorDimensions,
+  pixelsPerMeter: number,
 ): DoorSymbolStroke[] {
-  const at = (along: number, across: number) =>
-    doorSymbolPoint(center, angleRadians, operatingSign, along, across);
-  const half = widthPx / 2;
-  const halfOverlap = overlapPx / 2;
-  return [
-    { points: [at(-half, nearStandoffPx), at(halfOverlap, nearStandoffPx)], dashed: false },
-    { points: [at(-halfOverlap, farStandoffPx), at(half, farStandoffPx)], dashed: false },
-  ];
+  const rectangle = (u0: number, u1: number, v0: number, v1: number): DoorSymbolStroke => ({
+    points: [[u0, v0], [u1, v0], [u1, v1], [u0, v1], [u0, v0]].map(([along, normal]) =>
+      doorSymbolPoint(center, angleRadians, 1, along * pixelsPerMeter, normal * pixelsPerMeter)),
+    dashed: false,
+  });
+  const half = d.finished_width_m / 2;
+  const leaves = [-1, 1].map((side) => {
+    const lane = d.centre_normal_m - side * operatingSign * d.lane_pitch_m / 2;
+    return rectangle(side * half, side * (half - d.leaf_width_m),
+      lane - d.leaf_thickness_m / 2, lane + d.leaf_thickness_m / 2);
+  });
+  const jambs = [-1, 1].map((side) => rectangle(side * half, side * (half + d.jamb_thickness_m),
+    d.frame_normal_low_m, d.frame_normal_high_m));
+  return [...leaves, ...jambs];
 }
 
 /**
  * Pocket door: the panel receding along the wall axis into its cavity, dashed because it
  * is concealed inside the wall, stopped by the dashed stud at the back of the pocket.
- * Nothing stands off the wall — that is what distinguishes it from the surface slider.
+ * It draws no jambs, which distinguishes it from a bypass pair.
  */
 export function pocketDoorStrokes(
   center: Vec2,
@@ -189,18 +174,20 @@ export interface DoorGlyphInput {
   angleRadians: number;
   /** Handed operating side: which face of the wall the door works toward. */
   operatingSign: number;
-  /** Handed jamb: the hinge, or the jamb a sliding/pocket panel parks against. */
+  /** Handed jamb: the hinge, or the jamb a pocket panel parks against. */
   parkJambSign: number;
   widthM: number;
   heightM: number;
   hostWallThicknessM: number;
+  /** Served for a sliding pair; without it (an older snapshot) the pair draws no glyph. */
+  sliding?: SlidingDoorDimensions | null;
   pixelsPerMeter: number;
 }
 
 /**
  * Total depth of the wall a door sits in, mirroring `ResolvedWall.thickness_m`: cavity
- * layers share their host's slice and add nothing. A slider stands off this, and a pocket
- * panel hides inside it, so the glyph cannot be placed from the opening alone.
+ * layers share their host's slice and add nothing. A pocket panel hides inside
+ * it, so its glyph cannot be placed from the opening alone.
  */
 export function hostWallThicknessM(layers: readonly { thickness_m: number; is_cavity?: boolean }[]): number {
   return layers.reduce((sum, layer) => sum + (layer.is_cavity ? 0 : layer.thickness_m), 0);
@@ -212,7 +199,7 @@ export function hostWallThicknessM(layers: readonly { thickness_m: number; is_ca
  * the arc handedness the engine's `_quarter_swing_arc` mirrors).
  *
  * Dimensions arrive in model metres and are scaled here, so a caller never converts: the
- * sliding standoff and the pocket stop come from the wall, not from the opening width.
+ * pocket stop comes from the wall, not from the opening width.
  */
 export function doorStrokeGlyph(input: DoorGlyphInput): DoorSymbolStroke[] | null {
   const { operation, center, angleRadians, operatingSign, parkJambSign } = input;
@@ -224,13 +211,10 @@ export function doorStrokeGlyph(input: DoorGlyphInput): DoorSymbolStroke[] | nul
         input.heightM * OVERHEAD_TRACK_DEPTH_PER_DOOR_HEIGHT * input.pixelsPerMeter);
     case "bifold":
       return bifoldDoorStrokes(center, angleRadians, operatingSign, widthPx);
-    case "slide": {
-      const nearStandoffPx = halfWallPx + SLIDING_PANEL_CLEARANCE_M * input.pixelsPerMeter;
-      const farStandoffPx = nearStandoffPx + BYPASS_TRACK_SPACING_M * input.pixelsPerMeter;
-      const overlapPx = Math.min(BYPASS_OVERLAP_M * input.pixelsPerMeter, widthPx / 2);
-      return slidingDoorStrokes(center, angleRadians, operatingSign, widthPx, nearStandoffPx,
-        farStandoffPx, overlapPx);
-    }
+    case "slide":
+      return input.sliding
+        ? slidingDoorStrokes(center, angleRadians, operatingSign, input.sliding, input.pixelsPerMeter)
+        : [];
     case "pocket":
       return pocketDoorStrokes(center, angleRadians, operatingSign, parkJambSign, widthPx,
         halfWallPx);

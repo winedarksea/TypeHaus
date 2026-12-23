@@ -36,7 +36,7 @@ from typehaus.resolve.roof_intersection import deck_walls
 from typehaus.resolve.slab_fall import solid_mesh
 from typehaus.server.model_json_mesh import mesh_json
 from typehaus.server.model_json_opening_parts import (
-    door_plan_dimensions_json,
+    door_dimensions_json,
     opening_parts_json,
     sizing_json,
 )
@@ -184,7 +184,7 @@ def wall_graph_json(
              "opening_parts": opening_parts_json(model, o),
              "cased_product": asdict(o.cased_product) if o.cased_product else None,
              "sizing": sizing_json(o.sizing),
-             "door_plan_dimensions": door_plan_dimensions_json(model, o),
+             **door_dimensions_json(model, o),
              "doorway": doorway_json(o.doorway),
              "frame_material_ref": o.frame_material_ref,
              "leaf_material_ref": o.leaf_material_ref,

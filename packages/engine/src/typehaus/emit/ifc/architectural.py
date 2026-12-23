@@ -63,7 +63,7 @@ def is_parts_fixture(model_symbol: str | None) -> bool:
         "solid-surface-vanity", "sektion-vanity", "sektion-vanity-indy",
         "drawer-vanity", "drawer-vanity-indy", "door-drawer-vanity",
         "havback-vanity", "havback-vanity-indy",
-        "sunnersta-sink", "swanstone-flex-3636", "toto-ap-duofit"}
+        "kitchen-sink-drop-in-single", "sunnersta-sink", "swanstone-flex-3636", "toto-ap-duofit"}
 
 
 def _full_height_layers(wall: ResolvedWall) -> tuple[ResolvedLayer, ...]:
