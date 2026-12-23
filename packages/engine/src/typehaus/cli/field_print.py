@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from typehaus.cli._shared import console
+from typehaus.cli.print_summary import print_issues
 from typehaus.emit.draw.sheet_spec import SheetSpec
 
 FIELD_SUFFIX = "_field"
@@ -23,6 +24,7 @@ def write_field_print(model, house: Path, preferences, profile, report, checklis
     from typehaus.emit.draw.field.write import write_field_set
     from typehaus.emit.draw.issue_status import engineering_line
     from typehaus.emit.draw.paper import ARCH_D
+    from typehaus.emit.draw.print_report import collect_issues, worst_first
     from typehaus.emit.draw.sheet_manifest import sheet_manifest, write_sheet_manifest
     from typehaus.emit.draw.sheets import build_sheet_index
     from typehaus.emit.draw.title_block import set_issue_status
@@ -33,14 +35,18 @@ def write_field_print(model, house: Path, preferences, profile, report, checklis
     output = output or house / "out" / f"{stem}{FIELD_SUFFIX}.pdf"
     with set_issue_status(issue, engineering_line(checklist, sealed_print=sealed)):
         if sheets is None:
-            sheets = build_sheet_index(model, preferences, profile, paper=ARCH_D,
-                                       house_dir=house, sets=sets, report=report)
-        path, index = write_field_set(
-            model, output, sheets, preferences,
-            title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}, field pages")
+            with collect_issues():   # the 24x36 sheets': these pages find their own
+                sheets = build_sheet_index(model, preferences, profile, paper=ARCH_D,
+                                           house_dir=house, sets=sets, report=report)
+        with collect_issues() as issues:
+            path, index = write_field_set(
+                model, output, sheets, preferences,
+                title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}, field pages")
     console.print(f"wrote {path} ({len(index)} pages)")
     manifest = sheet_manifest(index, pdf_name=path.name, paper="ledger", issue=issue,
                               printed_at=date.today().isoformat(),
-                              engine_version=engine_version(), content_hash=content_hash)
+                              engine_version=engine_version(), content_hash=content_hash,
+                              issues=worst_first(issues))
     console.print(f"wrote {write_sheet_manifest(path.with_suffix('.json'), manifest)}")
+    print_issues(issues)
     return path

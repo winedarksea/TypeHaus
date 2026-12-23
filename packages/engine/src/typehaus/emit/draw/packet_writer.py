@@ -26,6 +26,7 @@ from typehaus.emit.draw.packet_front import _INDEXES, FrontPage, write_front
 from typehaus.emit.draw.paper import composed_paper
 from typehaus.emit.draw.pdf_navigation import SheetLink, add_navigation, collect_links
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
+from typehaus.emit.draw.save_sheet import read_sheets, sheet_texts
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
 from typehaus.emit.draw.sheet_manifest import IndexEntry, index_entry
@@ -104,21 +105,17 @@ def draw_pages(model: ResolvedModel, sheets: Sequence[SheetSpec],
 
     named: set[str] = set()
 
-    class Reading(PdfPages):
-        def savefig(self, figure=None, **kwargs):
-            from matplotlib.text import Text
-
-            for text in figure.findobj(Text):
-                named.update(sheets_named(text.get_text(), numbers))
-            super().savefig(figure, **kwargs)
+    def read(_number: str, fig: Any) -> None:
+        for text in sheet_texts(fig):
+            named.update(sheets_named(text, numbers))
 
     pages: dict[str, bytes] = {}
     cites: dict[str, frozenset[str]] = {}
-    with collect_links() as links, recorded_scales() as scales:
+    with collect_links() as links, recorded_scales() as scales, read_sheets(read):
         for sheet in sheets:
             named.clear()
             target = BytesIO()
-            with Reading(target, metadata=_META) as pdf:
+            with PdfPages(target, metadata=_META) as pdf:
                 draw_sheet(pdf, sheet, model)
             pages[sheet.number] = target.getvalue()
             citing = not any(view.id in _NOT_CITING for view in sheet.views)

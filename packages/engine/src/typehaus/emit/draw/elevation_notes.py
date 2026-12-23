@@ -12,6 +12,7 @@ from shapely.geometry.base import BaseGeometry
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.elevation_project import ElevationView, VisiblePiece
 from typehaus.emit.draw.key_marks import pitch_marks
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import SceneBuilder, Text
 from typehaus.emit.draw.section_place import ClearPaper
 from typehaus.emit.draw.typography import TAG_PT
@@ -130,4 +131,5 @@ def emit_footing_labels(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel
                 paper.take(spot)
                 break
         else:
-            _LOG.warning("no clear paper for %r", text)
+            report(_LOG, "lost", text, "no clear paper", "no clear paper for %r", text,
+                   dimension_kind="foundation")

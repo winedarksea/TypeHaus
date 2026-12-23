@@ -11,6 +11,7 @@ from typing import Any
 import typer
 
 from typehaus.cli._shared import console
+from typehaus.cli.print_summary import print_issues
 
 ALL = "all"
 FOLDER = "packets"
@@ -46,6 +47,7 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
     from typehaus.emit.draw.issue_status import engineering_line
     from typehaus.emit.draw.packet_writer import write_packets
     from typehaus.emit.draw.paper import PAPER_SUFFIX
+    from typehaus.emit.draw.print_report import collect_issues, worst_first
     from typehaus.emit.draw.sheet_manifest import sheet_manifest
     from typehaus.emit.draw.sheets import build_sheet_index
     from typehaus.emit.draw.title_block import set_issue_status
@@ -55,7 +57,8 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
     from typehaus.takeoff.task_state import load_tasks
 
     # The status first: the index lays the cover out, and the cover states it.
-    with set_issue_status(issue, engineering_line(checklist, sealed_print=sealed)):
+    with (set_issue_status(issue, engineering_line(checklist, sealed_print=sealed)),
+          collect_issues() as found):
         index = build_sheet_index(model, preferences, profile, paper=size,
                                   house_dir=directory, report=report)
         packages = build_bid_packages(model, bill_of_materials(model),
@@ -71,14 +74,22 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
                                 suffix=PAPER_SUFFIX[paper], preferences=preferences,
                                 profile=profile, checklist=checklist, paper=size,
                                 house_dir=directory)
+    issues = worst_first(found)
     rows = [{**sheet_manifest(packet.index, pdf_name=packet.path.name, paper=paper, issue=issue,
                               printed_at=date.today().isoformat(),
-                              engine_version=engine_version(), content_hash=content_hash),
+                              engine_version=engine_version(), content_hash=content_hash,
+                              issues=[i for i in issues if i.sheet in _numbers(packet)]),
              "crew": packet.crew.key, "title": packet.crew.title} for packet in written]
     path = enter(folder / MANIFEST, rows, replacing=paper if name == ALL else None)
     for packet in written:
         console.print(f"wrote {packet.path} ({len(packet.index)} sheets)", soft_wrap=True)
     console.print(f"wrote {path}", soft_wrap=True)
+    drawn = set().union(*map(_numbers, written))
+    print_issues([found for found in issues if found.sheet in drawn])
+
+
+def _numbers(packet: Any) -> set[str]:
+    return {number for number, _title in packet.index}
 
 
 def enter(path: Path, rows: list[dict[str, Any]], *, replacing: str | None) -> Path:

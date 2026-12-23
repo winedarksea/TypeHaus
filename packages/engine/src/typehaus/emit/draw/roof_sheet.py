@@ -21,6 +21,7 @@ from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.floor_sheet.walls import wall_shape
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.roof_dimensions import RIDGE_FORMS, footprint_box, ridge_line
 from typehaus.emit.draw.roof_tables import roof_blocks, roof_pitch
 from typehaus.emit.draw.scene import Frame, Scene
@@ -94,7 +95,9 @@ def _tables(model: ResolvedModel, paper, rect, key) -> tuple:
         pages = paginate(blocks, paper, (area,))
         if len(pages) == 1:
             return tuple(pages[0])
-        _LOG.warning("roof plan: no room for %s", blocks.pop(-2 if len(blocks) > 1 else -1).title)
+        dropped = blocks.pop(-2 if len(blocks) > 1 else -1).title
+        report(_LOG, "lost", dropped, "no room beside the plan", "roof plan: no room for %s",
+               dropped)
     return ()
 
 

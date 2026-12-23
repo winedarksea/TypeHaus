@@ -18,6 +18,7 @@ from typehaus.emit.draw.detail_components.stack_dimensions import (
     wall_stack_strings,
 )
 from typehaus.emit.draw.dimension_rows import dimension_offsets
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import IRNode, Scene
 from typehaus.model.views import Slice, SliceDimension
 from typehaus.quantities import M_PER_IN
@@ -45,8 +46,9 @@ def authored_dimension_nodes(model: ResolvedModel, view: Slice, scene: Scene,
     for spec in view.dimensions:
         node = _authored(model, view, scene, spec)
         if node is None:
-            _LOG.warning("%s: dimension %s -> %s does not resolve at the cut",
-                         view.tag, spec.start, spec.end)
+            report(_LOG, "lost", f"{spec.start} to {spec.end}", "does not resolve at the cut",
+                   "%s: dimension %s -> %s does not resolve at the cut",
+                   view.tag, spec.start, spec.end, dimension_kind="other")
             continue
         resolved.append(node)
     return nodes + _staggered(resolved, scale)

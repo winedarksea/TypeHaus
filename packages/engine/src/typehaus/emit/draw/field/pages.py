@@ -16,6 +16,8 @@ from typehaus.emit.draw.field.strip import Strip, draw_match_lines, draw_strip
 from typehaus.emit.draw.field.tiles import LANE_IN, OVERLAP_IN, Tile, inside, tile
 from typehaus.emit.draw.paper import LEDGER, NTS_LABEL
 from typehaus.emit.draw.pdf_navigation import add_link
+from typehaus.emit.draw.print_report import on_sheet, on_view, report, report_scene
+from typehaus.emit.draw.save_sheet import save_sheet
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import Area, Piece, draw_pieces, paginate
 from typehaus.emit.draw.schedules.tables import head_height
@@ -175,8 +177,10 @@ class _Plan:
                 and not any(inside(letters, one.window) for one in kept)]
         for i in torn:
             node = drawing.scene.nodes[i]
-            _LOG.warning("%s: a match line cuts %r on every page", drawing.id,
-                         getattr(node, "content", None) or getattr(node, "text", ""))
+            words = getattr(node, "content", None) or getattr(node, "text", "")
+            with on_view(drawing.id):
+                report(_LOG, "lost", str(words), "a match line cuts it on every page",
+                       "%s: a match line cuts %r on every page", drawing.id, words)
 
     # -------------------------------------------------------------------- keys and tables
     def _keys_beside(self) -> bool:
@@ -290,6 +294,10 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, cover: str = "") -> Non
     fig = plt.figure(figsize=LEDGER)
     strip = {"key": None, "scale_label": "", "bar_scale": None, "north": False}
     under: list[str] = []
+    for drawing in ([d for d, _rect in page.drawings]
+                    or ([page.part[0]] if page.part and page.part[2] == 0 else [])):
+        with on_sheet(label, drawing.id):
+            report_scene(_LOG, label, drawing.scene, drawing.frame, placed=False)
     for drawing, rect in page.drawings:
         at = _under(drawing, rect)
         _place(fig, drawing, drawing.ink, at, label)
@@ -344,8 +352,7 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, cover: str = "") -> Non
         at=f"PAGE {index + 1} OF {len(sheet.pages)}", title=sheet.title, under=tuple(under),
         scale_note=f"Sheet {sheet.number} is at {page.scaled}" if page.scaled else "",
         **strip), LEDGER, cover)   # type: ignore[arg-type]
-    pdf.savefig(fig)
-    plt.close(fig)
+    save_sheet(pdf, fig, label)
 
 
 def _names(caption: Caption, title: str) -> list[str]:

@@ -17,6 +17,8 @@ import typer
 from rich.table import Table
 
 from typehaus.cli._shared import _detail, _print_findings, _resolve_house, app, console
+from typehaus.cli.print_summary import print_issues
+from typehaus.cli.write_set import write_issued_set, write_split
 from typehaus.findings import GATE_OK
 
 
@@ -284,12 +286,12 @@ def print_sheets(
         stem = "permit_set_full" if chosen == "full" else "permit_set"
         name = f"{stem}{PAPER_SUFFIX[paper]}.pdf"
         with _layout_errors():
-            path, index, left_out = _write_issued_set(
+            path, index, left_out, issues = write_issued_set(
                 model, out / name, preferences, jurisdiction, size, report, checklist,
                 house_dir=d, sets=chosen, issue=issue, sealed=sealed)
         console.print(f"wrote {path}")
         if split:
-            _write_split(path, index)
+            write_split(path, index)
         for line in left_out if chosen == "permit" else ():
             console.print("[yellow]not in the permit set:[/yellow] ", end="")
             console.print(line, markup=False, soft_wrap=True)
@@ -299,8 +301,9 @@ def print_sheets(
         manifest = sheet_manifest(
             index, pdf_name=name, paper=paper, issue=issue,
             printed_at=date.today().isoformat(), engine_version=engine_version(),
-            content_hash=result.content_hash)
+            content_hash=result.content_hash, issues=issues)
         console.print(f"wrote {write_sheet_manifest(path.with_suffix('.json'), manifest)}")
+        print_issues(issues)
     if handoff:
         with _layout_errors():
             _write_handoff_bundle(d, model, preferences, jurisdiction, size, report, checklist,
@@ -337,43 +340,6 @@ def issue_status(preferences, size: tuple[float, float], *, sealed: bool) -> str
     return issue + " · REDUCED · DO NOT SCALE" if size == LEDGER else issue
 
 
-def _write_issued_set(model, output: Path, preferences, profile, size, report, checklist, *,
-                      house_dir: Path, sets: str, issue: str, sealed: bool,
-                      ) -> tuple[Path, list[tuple[str, str]], list[str]]:
-    """Compose one set under its issue and engineering status, then bookmark and link it."""
-    from typehaus.emit.draw import write_permit_set
-    from typehaus.emit.draw.issue_status import engineering_line
-    from typehaus.emit.draw.paper import composed_paper
-    from typehaus.emit.draw.pdf_navigation import add_navigation, collect_links
-    from typehaus.emit.draw.sheet_writer import set_issue_status
-
-    with (collect_links() as links,
-          set_issue_status(issue, engineering_line(checklist, sealed_print=sealed))):
-        path, composed = write_permit_set(model, output, preferences, profile=profile,
-                                          sets=sets, paper=size, house_dir=house_dir,
-                                          report=report)
-    index: list[tuple[str, str]] = composed["index"]  # type: ignore[assignment]
-    add_navigation(path, index, links, composed_paper(size),
-                   title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}")
-    return path, index, composed["left_out"]  # type: ignore[return-value]
-
-
-def _write_split(path: Path, index: list[tuple[str, str]]) -> None:
-    from typehaus.emit.draw.pdf_split import SPLIT_DIR, split_set
-
-    result = split_set(path, index, path.parent / SPLIT_DIR / path.stem)
-    console.print(f"wrote {len(result.names)} sheet files to {result.folder}")
-    for old, new in result.renamed:
-        console.print(f"[yellow]file name changed since the last export:[/yellow] "
-                      f"{old} -> {new}", soft_wrap=True)
-    for name in result.gone:
-        console.print(f"[yellow]no longer in the set, file removed:[/yellow] {name}",
-                      soft_wrap=True)
-    if result.unlisted:
-        console.print(f"[yellow]in the folder but not from this export; do not submit unless "
-                      f"meant:[/yellow] {', '.join(result.unlisted)}", soft_wrap=True)
-
-
 def _write_handoff_bundle(house: Path, model, preferences, profile, paper, report,
                           checklist, *, issue: str, sealed: bool) -> None:
     """Copy only generated/project-owned artifacts into the architect handoff."""
@@ -393,8 +359,8 @@ def _write_handoff_bundle(house: Path, model, preferences, profile, paper, repor
     # The bundle carries one set, under one name: whoever opens it wants *the* drawings,
     # not a choice between two papers. It is the paper the command was asked for, under the
     # same issue and engineering status as the set ``haus print`` writes.
-    _write_issued_set(model, handoff / "permit_set.pdf", preferences, profile, paper, report,
-                      checklist, house_dir=house, sets=FULL_SET, issue=issue, sealed=sealed)
+    write_issued_set(model, handoff / "permit_set.pdf", preferences, profile, paper, report,
+                     checklist, house_dir=house, sets=FULL_SET, issue=issue, sealed=sealed)
     write_plan_dxfs(model, handoff / "dxfs")
     write_model_json(model, handoff / "model.json")
     for source, destination in ((house / "brief.md", handoff / "brief.md"),

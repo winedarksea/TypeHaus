@@ -64,7 +64,7 @@ def emit_room_names(c: Canvas, model: ResolvedModel, storey: str, enlarged: dict
         if found is not None:
             _stack(c, found[1], found[2])
         elif not (building is not None and _outside(c, shape, facts.name, building)):
-            c.lost.append(facts.name)
+            c.lose(facts.name, shape.bounds, kind="overlap")   # lettered all the same, below
             at = shape.representative_point()
             _stack(c, (at.x, at.y), [(word, NOTE) for word in facts.name.split()])
         if found is None or not found[3]:

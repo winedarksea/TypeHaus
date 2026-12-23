@@ -14,7 +14,10 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from typehaus.emit.draw.print_report import PrintIssue
 
 
 class IndexEntry(tuple):
@@ -38,16 +41,16 @@ def index_entry(sheet: Any, scales: Mapping[tuple[str, str], str]) -> IndexEntry
 
 def sheet_manifest(index: Iterable[tuple[str, str]], *, pdf_name: str, paper: str,
                    issue: str, printed_at: str, engine_version: str,
-                   content_hash: str) -> dict[str, Any]:
-    """``{sheets, pdf, paper, issue, printed_at, engine_version, content_hash}``.
+                   content_hash: str, issues: Iterable[PrintIssue] = ()) -> dict[str, Any]:
+    """``{sheets, pdf, paper, issue, printed_at, engine_version, content_hash, issues}``.
 
     ``index`` is ``write_permit_set``'s ``(number, title)`` sequence, in composed order.
-    Page numbers are that order, 1-based: every sheet spec produces exactly one
-    ``pdf.savefig`` (the cover through ``_write_cover``, table pages through
-    ``sheet_writer.table_page``, scene sheets inline), so position *is* the page.
+    Page numbers are that order, 1-based: every sheet spec ends in exactly one
+    ``save_sheet``, so position *is* the page.
 
     Each sheet lists its ``views`` as ``{id, title, bubble, scale}``: the id is the one that
-    survives a sheet being renumbered.
+    survives a sheet being renumbered. ``issues`` is what the print could not show as wanted
+    (``print_report``), worst first; ``issue`` is the set's stamp.
     """
     sheets = [{"number": entry[0], "title": entry[1], "page": page,
                "views": [dict(view) for view in getattr(entry, "views", ())]}
@@ -56,6 +59,7 @@ def sheet_manifest(index: Iterable[tuple[str, str]], *, pdf_name: str, paper: st
         "content_hash": content_hash,
         "engine_version": engine_version,
         "issue": issue,
+        "issues": [found.as_row() for found in issues],
         "paper": paper,
         "pdf": pdf_name,
         "printed_at": printed_at,

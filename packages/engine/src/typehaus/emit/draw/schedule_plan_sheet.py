@@ -18,6 +18,7 @@ from typehaus.emit.draw.dimension_rows import dimension_reserve
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
 from typehaus.emit.draw.plan_schedules import together
+from typehaus.emit.draw.print_report import built_scene
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import ScheduleBlock, metrics_at_scale
 from typehaus.emit.draw.schedules.paged_tables import (
@@ -227,8 +228,9 @@ def _builder(model: ResolvedModel, build: Any, level: str | None, kwargs: Mappin
     def built(scale: float) -> tuple[Scene, list[ScheduleBlock]]:
         blocks: list[ScheduleBlock] = []
         sized = {"metrics": metrics_at_scale(scale, MARK.pt), "dimension_scale": scale}
-        scene = build(here, collect=blocks, **{k: v for k, v in sized.items() if k in takes},
-                      **({} if level is None else {"storey": level}), **kwargs)
+        scene = built_scene(build, here, collect=blocks,
+                            **{k: v for k, v in sized.items() if k in takes},
+                            **({} if level is None else {"storey": level}), **kwargs)
         return scene, blocks
 
     built.together = getattr(build, "together", False)  # type: ignore[attr-defined]

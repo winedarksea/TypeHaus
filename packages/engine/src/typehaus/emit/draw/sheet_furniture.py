@@ -6,6 +6,7 @@ import logging
 import re
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Scene
 from typehaus.emit.draw.sheet_geometry import (
     BAR_LANE_IN,
@@ -177,7 +178,9 @@ def _draw_notes_panel(fig, lines: list[str], view, size) -> None:
     floor = column_floor(size, left, left + NOTES_W_IN) + NOTE_STEP_IN
     for index, line in enumerate(lines):
         if y <= floor:
-            _LOG.warning("notes column: %d line(s) did not fit", len(lines) - index)
+            report(_LOG, "lost", f"{len(lines) - index} line(s) of notes",
+                   "past the foot of the notes column",
+                   "notes column: %d line(s) did not fit", len(lines) - index)
             fig.text(x, y / size[1], "…", va="top", **text_kw(BODY))
             break
         fig.text(x, y / size[1], line, va="top", **text_kw(BODY))

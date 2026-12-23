@@ -251,7 +251,7 @@ def _mark(c: Canvas, line: LineString, thick: float, text: str) -> None:
                               0.5 * step + abs(t - 0.5) * 0.8))
     found = c.best((w, h), [s for s in spots if c.holds(s[0])])
     if found is None or found[1] >= HARD:
-        c.lost.append(text)
+        c.lose(text, line.bounds, detail="no clear paper for this wall type mark")
         return
     x, y = found[0]
     ring = box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)

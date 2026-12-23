@@ -234,6 +234,8 @@ class Scene(_IRBase):
     # They exist only between scene construction and the scale-aware sheet layout pass.
     annotation_requests: tuple[object, ...] = Field(default=(), exclude=True)
     annotation_diagnostics: tuple[object, ...] = Field(default=(), exclude=True)
+    # What could not be drawn as wanted (``print_report.Finding``), recorded when it is printed.
+    print_issues: tuple[object, ...] = Field(default=(), exclude=True)
     # Schedules laid out in paper space beside the drawing (``schedule_plan_sheet``). Print
     # only: a scene for the viewer carries its schedules as nodes.
     paper_schedules: tuple[object, ...] = Field(default=(), exclude=True)

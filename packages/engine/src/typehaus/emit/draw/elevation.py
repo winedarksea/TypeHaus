@@ -41,6 +41,7 @@ from typehaus.emit.draw.elevation_project import (
 )
 from typehaus.emit.draw.elevation_tags import OpeningMarks, emit_opening_tags, opening_marks
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import IRNode, Polyline, Scene, SceneBuilder, Text
 from typehaus.emit.draw.section_levels import elevation_rungs, emit_ladder
 from typehaus.emit.draw.section_place import ClearPaper
@@ -231,8 +232,9 @@ def annotate_elevation(model: ResolvedModel, drawn: ProjectedElevation,
     emit_slopes(b, paper, model, drawn.view.u_axis, roofs, busy)
     missed = emit_keys(b, paper, model, drawn, keys, busy)
     if missed:
-        _LOG.warning("no clear paper for %s on the %s elevation", ", ".join(missed),
-                     drawn.view.facing)
+        report(_LOG, "lost", f"key {', '.join(missed)}", "no clear paper",
+               "no clear paper for %s on the %s elevation", ", ".join(missed),
+               drawn.view.facing)
     emit_footing_labels(b, paper, model, drawn.hidden, drawn.grade_z)
 
     ridge = max((roof.ridge_z_m for roof in model.roofs), default=0.0)

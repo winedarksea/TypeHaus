@@ -28,7 +28,8 @@ from typehaus.emit.draw.house_layout import (
 )
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
-from typehaus.emit.draw.pdf_writer import _close
+from typehaus.emit.draw.print_report import built_scene, collect_issues, on_sheet, worst_first
+from typehaus.emit.draw.save_sheet import save_sheet
 from typehaus.emit.draw.schedules import (  # noqa: F401 — _write_hardware_schedule re-exported
     _write_energy_sheet,
     _write_general_notes,
@@ -297,34 +298,36 @@ def write_permit_set(model: ResolvedModel, output: Path,
     if profile is None:
         profile = resolve_profile(preferences or Preferences())
     output.parent.mkdir(parents=True, exist_ok=True)
-    sheets = build_sheet_index(model, preferences, profile, details=details,
-                               paper=paper, house_dir=house_dir, sets=sets, report=report)
     # ``set_paper`` is how the table pages learn the paper: they compose their own figures
     # inside ``schedules/`` against a preset name, and this is the only place that knows
     # which paper the *set* is on (→ sheet_writer.schedule_sheet).
     seal = seal_block_for(profile, house_dir)
     composed = composed_paper(paper)
     target = BytesIO()  # written once whole: a sheet that cannot be laid out leaves no file
-    with (PdfPages(target) as pdf, set_paper(composed), set_seal_block(seal),
-          set_review_stamp(review_stamp_for(preferences)), recorded_scales() as scales):
-        for sheet in sheets:
-            draw_sheet(pdf, sheet, model)
+    with collect_issues() as issues:   # the index too: laying it out measures every drawing
+        sheets = build_sheet_index(model, preferences, profile, details=details,
+                                   paper=paper, house_dir=house_dir, sets=sets, report=report)
+        with (PdfPages(target) as pdf, set_paper(composed), set_seal_block(seal),
+              set_review_stamp(review_stamp_for(preferences)), recorded_scales() as scales):
+            for sheet in sheets:
+                draw_sheet(pdf, sheet, model)
     if composed != paper:
         reduce_pdf(target.getvalue(), paper, output)
     else:
         output.write_bytes(target.getvalue())
     return output, {"index": [index_entry(sheet, scales) for sheet in sheets],
-                    "left_out": left_out(sheets, preferences)}
+                    "left_out": left_out(sheets, preferences),
+                    "issues": worst_first(issues)}
 
 
 def draw_sheet(pdf, sheet: SheetSpec, model: ResolvedModel) -> None:
     """One page of ``pdf``, under whatever paper, seal and issue the caller has set."""
-    if sheet.page is not None:
-        sheet.page(pdf, model, sheet.number, sheet.title)
-    elif sheet.scene is not None:
-        fig = compose_sheet(sheet.scene(model), sheet, model, size=sheet.size)
-        pdf.savefig(fig)
-        _close(fig)
+    with on_sheet(sheet.number, sheet.views[0].id if len(sheet.views) == 1 else ""):
+        if sheet.page is not None:
+            sheet.page(pdf, model, sheet.number, sheet.title)
+        elif sheet.scene is not None:
+            fig = compose_sheet(built_scene(sheet.scene, model), sheet, model, size=sheet.size)
+            save_sheet(pdf, fig, sheet.number)
 
 
 def write_plan_dxfs(model: ResolvedModel, output_dir: Path) -> list[Path]:

@@ -16,7 +16,8 @@ from types import SimpleNamespace
 from typehaus.emit.draw.callouts import DetailPage
 from typehaus.emit.draw.keyed_notes import one_numbering
 from typehaus.emit.draw.paper import NTS_LABEL
-from typehaus.emit.draw.pdf_writer import _close
+from typehaus.emit.draw.print_report import hold_issues, on_view, with_issues
+from typehaus.emit.draw.save_sheet import save_sheet
 from typehaus.emit.draw.sheet_frame import current_paper
 from typehaus.emit.draw.sheet_furniture import NOTE_STEP_IN
 from typehaus.emit.draw.sheet_geometry import keep_out, overlaps, viewport_box
@@ -104,8 +105,9 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, views) -> None:
     for item, scene, (_scene, clear) in zip(views, scenes, built, strict=True):
         rect = rects[int(item.bubble) - 1]
         frame = scene.frame
-        draw_cell(fig, without_titles(scene, item.scene_titles), frame, clear, size,
-                  number)
+        with on_view(item.id):
+            draw_cell(fig, without_titles(scene, item.scene_titles), frame, clear, size,
+                      number)
         drawn.append((item, rect, scene, Caption(
             item.bubble, item.title, frame.scale_label if frame is not None else NTS_LABEL,
             frame.scale if frame is not None else None, calls.get(item.id, ""))))
@@ -119,8 +121,7 @@ def write_detail_sheet(pdf, model, number: str, title: str, *, views) -> None:
     if over:
         draw_notes_band(fig, over, view[0], view[1] + band - 0.05, size)
     _draw_chrome(fig, model, number, title, sheet_scale(c for *_rest, c in drawn), size)
-    pdf.savefig(fig)
-    _close(fig)
+    save_sheet(pdf, fig, number)
 
 
 def _blocks(views, built) -> list:
@@ -140,7 +141,9 @@ def _build(model, views, rects, size) -> list[tuple]:
     for item in views:
         tried = []
         for rect in _clear_rects(rects[int(item.bubble) - 1], keep_out(size)):
-            scene, _findings = build_detail(model, item.detail, cell=(rect[2], rect[3]))
+            with hold_issues() as held:
+                scene, _findings = build_detail(model, item.detail, cell=(rect[2], rect[3]))
+            scene = with_issues(scene, held)
             if scene.frame is not None and scene.annotation_requests:
                 scene = resolve_scene_annotations(scene, scene.frame)
             tried.append((scene, rect))

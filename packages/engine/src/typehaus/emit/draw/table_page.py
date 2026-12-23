@@ -11,6 +11,8 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.paper import LEDGER, NTS_LABEL, paper_for
+from typehaus.emit.draw.print_report import report
+from typehaus.emit.draw.save_sheet import save_sheet
 from typehaus.emit.draw.sheet_frame import current_paper
 from typehaus.emit.draw.sheet_geometry import content_box, overlaps, stamp_box
 from typehaus.emit.draw.sheet_style import HEADING, SHEET_TITLE, text_kw
@@ -58,8 +60,7 @@ def schedule_sheet(pdf, model: ResolvedModel, number: str, name: str, *,
         raise
     _warn_stamp(fig, number, size)
     sheet_chrome(fig, model, number, name, scale_label, size=size)
-    pdf.savefig(fig)
-    plt.close(fig)
+    save_sheet(pdf, fig, number)
 
 
 def _warn_stamp(fig, number: str, size: tuple[float, float]) -> None:
@@ -75,7 +76,9 @@ def _warn_stamp(fig, number: str, size: tuple[float, float]) -> None:
               for text in (*fig.texts, *(text for ax in page for text in ax.texts))]
     hits = sum(overlaps(tuple(v / fig.dpi for v in item.extents), box) for item in items)
     if hits:
-        _LOG.warning("%s: %d table or text block(s) in the review-stamp space", number, hits)
+        report(_LOG, "note", f"{hits} table or text block(s)", "in the review-stamp space",
+               "%s: %d table or text block(s) in the review-stamp space", number, hits,
+               crop=box, sheet=number)
 
 
 def section(fig, x: float, y: float, title: str, *, fontsize: float = 10, **kwargs):

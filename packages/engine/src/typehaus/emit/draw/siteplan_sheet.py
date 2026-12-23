@@ -14,6 +14,7 @@ from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Scene
 from typehaus.emit.draw.sheet_frame import current_paper
 from typehaus.emit.draw.sheet_geometry import viewport_box
@@ -82,8 +83,9 @@ def site_sheet(model: ResolvedModel) -> Scene:
     from typehaus.emit.draw.siteplan import build_site_plan
 
     lost = ", ".join(t.title for t in site_tables(model, model.plan.project.site))
-    _LOG.warning("site plan: the lot fits no standard scale on this paper, so the sheet prints "
-                 "without its notes and these tables: %s", lost)
+    report(_LOG, "lost", f"the notes, {lost}", "the lot fits no standard scale",
+           "site plan: the lot fits no standard scale on this paper, so the sheet prints "
+           "without its notes and these tables: %s", lost)
     return build_site_plan(model)
 
 
