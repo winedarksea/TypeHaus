@@ -2539,6 +2539,22 @@
     },
     {
       "space": "model",
+      "node": "text",
+      "anchor": [
+        -11.530019685039372,
+        4.283464566929133
+      ],
+      "content": "Covers W4, W5, W7. W4 is drawn, as the example.",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-DIMS",
+      "align": "left",
+      "uid": "layout-caption:2"
+    },
+    {
+      "space": "model",
       "node": "leader",
       "anchor": {
         "kind": "point",

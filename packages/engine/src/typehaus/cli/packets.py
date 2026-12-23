@@ -48,9 +48,9 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
     from typehaus.emit.draw.packet_writer import write_packets
     from typehaus.emit.draw.paper import PAPER_SUFFIX
     from typehaus.emit.draw.print_report import collect_issues, worst_first
-    from typehaus.emit.draw.sheet_manifest import sheet_manifest
+    from typehaus.emit.draw.sheet_manifest import issue_id, sheet_manifest
     from typehaus.emit.draw.sheets import build_sheet_index
-    from typehaus.emit.draw.title_block import set_issue_status
+    from typehaus.emit.draw.title_block import set_issue_id, set_issue_status
     from typehaus.takeoff.bid_package import build_bid_packages
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.crews import crews_for
@@ -70,14 +70,17 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
             raise typer.Exit(2)
         chosen = list(crews.values()) if name == ALL else [crews[name]]
         folder = directory / "out" / FOLDER
-        written = write_packets(model, index, chosen, packages, folder,
-                                suffix=PAPER_SUFFIX[paper], preferences=preferences,
-                                profile=profile, checklist=checklist, paper=size,
-                                house_dir=directory)
+        set_id = issue_id(content_hash, index)
+        with set_issue_id(set_id):
+            written = write_packets(model, index, chosen, packages, folder,
+                                    suffix=PAPER_SUFFIX[paper], preferences=preferences,
+                                    profile=profile, checklist=checklist, paper=size,
+                                    house_dir=directory)
     issues = worst_first(found)
     rows = [{**sheet_manifest(packet.index, pdf_name=packet.path.name, paper=paper, issue=issue,
                               printed_at=date.today().isoformat(),
                               engine_version=engine_version(), content_hash=content_hash,
+                              issue_id=set_id,
                               issues=[i for i in issues if i.sheet in _numbers(packet)]),
              "crew": packet.crew.key, "title": packet.crew.title} for packet in written]
     path = enter(folder / MANIFEST, rows, replacing=paper if name == ALL else None)

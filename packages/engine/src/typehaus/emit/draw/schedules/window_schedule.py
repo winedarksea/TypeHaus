@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.opening_facts import (
+    FULL_SET,
+    IN_SECTION,
     NONE,
     DetailRefs,
     area_sf,
@@ -15,10 +17,12 @@ from typehaus.emit.draw.schedules.opening_facts import (
     hinge_side,
     join_marks,
     level_name,
+    located,
     product_name,
     room_of,
     side_names,
     wall_place,
+    with_content,
 )
 from typehaus.model.enums import WindowOperation
 from typehaus.quantities import M_PER_IN
@@ -31,8 +35,8 @@ TYPE_COLUMNS = ("MARK", "QTY", "PRODUCT", "FRAME SIZE", "FRAME DEPTH", "U-FACTOR
                 "GLASS")
 ROUGH_COLUMNS = ("WHERE", "LEVEL", "WHAT IT IS", "OPENING", "BOTTOM", "DEPTH")
 NOT_STATED = "Not stated"
-
-ESTIMATED = "Yes, estimated"
+BY_CHOICE = "Yes, by choice"
+_SIZE_OPEN = "the maker's clear size is not stated."
 
 _WORDS = {WindowOperation.FIXED: "Fixed", WindowOperation.CASEMENT: "Casement",
           WindowOperation.DOUBLE_HUNG: "Double hung", WindowOperation.SLIDER: "Sliding",
@@ -65,38 +69,59 @@ def _unit_tables(model, units, windows, marks) -> list[ScheduleBlock]:
 
     facts, refs = code_facts(model), detail_refs(model)
     spec_of = {o.tag: windows.get(o.type_ref or "") for o in units}
-    rows = counted(_unit_row(model, o, spec_of[o.tag], marks, facts, refs) for o in units)
+    items = _open_items(model, units, spec_of, marks, facts.escape)
+    size_open = next((n for n, item in enumerate(items, 1) if item[0].endswith(_SIZE_OPEN)), 0)
+    rows = located(model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs, size_open))
+                           for o in units), alike=4, column=1, noun="unit")
     kinds: dict[str, list] = {}
     for opening in units:
         kinds.setdefault(marks.get(opening.tag, NONE), []).append(opening)
-    notes = [
-        "Rough opening: width × height. RO sill and RO head are measured from the level: "
-        + level_datums(model, units) + ".",
-        "Hinge: the side the sash hangs on, seen from outside.",
-        "Net clear: the open area the window maker publishes, width × height. A dash is a "
-        "fixed window.",
-        "Escape: an emergency escape and rescue opening (IRC R310): at least 20\" wide, 24\" "
-        "high and 5.7 SF clear (5.0 SF at grade), sill no more than 44\" above the floor.",
-        "Tempered: safety glass, with the IRC R308.4 paragraph that calls for it here.",
-        "Section, head, sill: detail number over sheet. The section cuts the whole opening. "
-        "No jamb section is drawn."]
-    if any(not refs.get(o.tag, DetailRefs()).section for o in units):
-        notes[-1] += " A blank is a detail this set does not include."
-    if any(ESTIMATED in row for _n, row in rows):
-        notes[3] += (f" \"{ESTIMATED}\" is read off the frame size of a window with no product "
-                     "chosen, not off a published opening.")
+    unread = (IN_SECTION, FULL_SET)
+    columns, body = with_content(
+        UNIT_COLUMNS, ((row[0], str(n), *row[1:]) for n, row in counted(rows)),
+        {"HEAD": unread, "SILL": unread})
+    types, type_rows = with_content(TYPE_COLUMNS, (
+        _type_row(model, mark, group, spec_of[group[0].tag]) for mark, group in kinds.items()))
+    notes = _notes(columns, body, level_datums(model, units))
+    if "PRODUCT" not in types:
+        notes = (*notes, "No window here has a product chosen.")
     tables: list[ScheduleBlock] = [
-        ScheduleTable("WINDOW SCHEDULE", UNIT_COLUMNS,
-                      tuple((row[0], str(n), *row[1:]) for n, row in rows)),
-        ScheduleTable("WINDOW TYPES", TYPE_COLUMNS,
-                      tuple(_type_row(model, mark, group, spec_of[group[0].tag])
-                            for mark, group in kinds.items())),
-        NoteBlock("WINDOW NOTES", tuple(notes))]
-    items = _open_items(model, units, spec_of, marks, facts.escape)
+        ScheduleTable("WINDOW SCHEDULE", columns, body),
+        ScheduleTable("WINDOW TYPES", types, type_rows),
+        NoteBlock("WINDOW NOTES", notes)]
     if items:
         tables.append(open_items(items))
     elevations = _elevations(model, kinds, spec_of)
     return [*tables, elevations] if elevations else tables
+
+
+def _notes(columns, rows, datums: str) -> tuple[str, ...]:
+    """What the printed columns mean, and a line for each code column with nothing in it."""
+    said = {cell for row in rows for cell in row}
+    notes = ["Rough opening: width × height. RO sill and RO head are measured from the level: "
+             + datums + "."]
+    if "HINGE" in columns:
+        notes.append("Hinge: the side the sash hangs on, seen from outside.")
+    if "NET CLEAR" in columns:
+        notes.append("Net clear: the open area the window maker publishes, width × height. A "
+                     "dash is a fixed window, or one no escape depends on.")
+    notes.append(
+        "Escape: an emergency escape and rescue opening (IRC R310): at least 20\" wide, 24\" "
+        "high and 5.7 SF clear (5.0 SF at grade), sill no more than 44\" above the floor."
+        if "ESCAPE" in columns else "No window here is counted as an escape opening (IRC R310).")
+    tempered = ("Tempered: safety glass, with the IRC R308.4 paragraph that calls for it."
+                if "TEMPERED" in columns else "No window here needs safety glass (IRC R308.4).")
+    if BY_CHOICE in said:
+        tempered += " \"By choice\": no paragraph calls for it here."
+    notes.append(tempered)
+    where = "Section, head, sill" if "HEAD" in columns else "Section"
+    detail = (f"{where}: detail number over sheet. The section cuts the whole opening, head and "
+              "sill. No jamb section is drawn.")
+    if FULL_SET in said:
+        detail += " \"Full set\": drawn in the full set, not in this one."
+    if "HEAD" in columns:
+        detail += " Find the frame depth by mark at the head and sill."
+    return (*notes, detail)
 
 
 def open_items(items) -> ScheduleTable:
@@ -108,21 +133,22 @@ def _operation(spec) -> WindowOperation | None:
     return getattr(spec, "operation", None)
 
 
-def _unit_row(model, opening, spec, marks, facts, refs) -> tuple[str, ...]:
+def _unit_row(model, opening, spec, marks, facts, refs, size_open: int = 0) -> tuple[str, ...]:
     from typehaus.emit.draw.schedules.openings import _fi, ro_sill_m, size_pair
 
     sill = ro_sill_m(model, opening)
     clear = net_clear_m(opening, spec)
     detail = refs.get(opening.tag, DetailRefs())
     fixed = _operation(spec) in (None, WindowOperation.FIXED)
-    missing = NONE if fixed else NOT_STATED
+    escape = opening.tag in facts.escape
+    missing = NOT_STATED if escape and not fixed else NONE
     return (marks.get(opening.tag, NONE), room_of(model, opening), level_name(model, opening),
             facade(model, opening), _WORDS.get(_operation(spec), NONE),
             hinge_text(model, opening),
             size_pair(opening.width_m, opening.height_m, 16), _fi(sill, 16),
             _fi(None if sill is None else sill + opening.height_m, 16),
             size_pair(*clear) if clear else missing, area_sf(*clear) if clear else NONE,
-            NONE if opening.tag not in facts.escape else "Yes" if clear else ESTIMATED,
+            NONE if not escape else "Yes" if clear else f"Yes, size is open item {size_open}",
             tempered_text(spec, facts.glazing.get(opening.tag)),
             detail.section, detail.head, detail.sill)
 
@@ -130,7 +156,7 @@ def _unit_row(model, opening, spec, marks, facts, refs) -> tuple[str, ...]:
 def tempered_text(spec, clause: str | None) -> str:
     """The glass as ordered, and the clause that asks for it."""
     if getattr(spec, "tempered", False):
-        return f"Yes, {clause}" if clause else "Yes"
+        return f"Yes, {clause}" if clause else BY_CHOICE
     return f"REQUIRED by {clause}, not ordered" if clause else NONE
 
 
@@ -189,31 +215,22 @@ def _open_items(model, units, spec_of, marks, escape) -> list[tuple[str, str]]:
     if found := those(lambda o, s: s is None):
         items.append((f"{found}: no window type is chosen.", "Owner, before the window order"))
     if found := those(lambda o, _s: o.hand.hinge is not None and not o.hand.hinge_stated):
-        items.append((f"{found}: the hinge side is not chosen; the default is printed.",
+        items.append((f"{found}: hinge side is not chosen; the default is printed.",
                       "Owner, before the window order"))
-    def unread(opening, spec) -> bool:
-        return (_operation(spec) not in (None, WindowOperation.FIXED)
-                and net_clear_m(opening, spec) is None)
-
-    if found := those(lambda o, s: unread(o, s) and o.tag in escape):
-        items.append((f"{found}: escape openings with no published net clear opening. The window "
-                      "ordered must meet the sizes in the escape note.",
+    if found := those(lambda o, s: o.tag in escape and net_clear_m(o, s) is None):
+        items.append((f"{found}: escape windows; {_SIZE_OPEN}",
                       "Window supplier, with the quote"))
-    if found := those(lambda o, s: unread(o, s) and o.tag not in escape):
-        items.append((f"{found}: the maker's net clear opening is not stated for windows not "
-                      "counted as escape openings.", "Window supplier, with the quote"))
     if found := those(lambda o, _s: window_frame_dimensions(o) is None):
-        items.append((f"{found}: the frame size inside the rough opening is not resolved.",
-                      "Window supplier, with the quote"))
+        items.append((f"{found}: frame size is not resolved.", "Window supplier, with the quote"))
     if found := those(lambda o, s: s is not None and s.u_factor is None):
-        items.append((f"{found}: the U-factor is not stated.", "Window supplier, with the quote"))
+        items.append((f"{found}: U-factor is not stated.", "Window supplier, with the quote"))
     proud: dict[str, set] = {}
     for opening in units:
         depth = getattr(opening.window_seat, "proud_m", 0.0)
         if depth > 1e-4:
             proud.setdefault(_inches(depth), set()).add(marks.get(opening.tag))
-    items += [(f"{join_marks(found)}: the frame stands {depth} proud of its mounting plane. "
-               "Confirm that the trim takes it.", "Window supplier, before the order")
+    items += [(f"{join_marks(found)}: the frame stands {depth} proud of its mounting plane; "
+               "trim not confirmed.", "Window supplier, before the order")
               for depth, found in proud.items()]
     return items
 

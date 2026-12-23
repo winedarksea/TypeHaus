@@ -24,7 +24,12 @@ from typehaus.emit.draw.packet import (
 )
 from typehaus.emit.draw.packet_front import _INDEXES, FrontPage, write_front
 from typehaus.emit.draw.paper import composed_paper
-from typehaus.emit.draw.pdf_navigation import SheetLink, add_navigation, collect_links
+from typehaus.emit.draw.pdf_navigation import (
+    Mark,
+    add_navigation,
+    collect_links,
+    report_dead_references,
+)
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
 from typehaus.emit.draw.save_sheet import read_sheets, sheet_texts
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
@@ -54,7 +59,7 @@ class Drawn:
 
     pages: Mapping[str, bytes]
     cites: Mapping[str, frozenset[str]]
-    links: tuple[SheetLink, ...]
+    links: tuple[Mark, ...]
     entries: Mapping[str, IndexEntry]
 
 
@@ -120,6 +125,7 @@ def draw_pages(model: ResolvedModel, sheets: Sequence[SheetSpec],
             pages[sheet.number] = target.getvalue()
             citing = not any(view.id in _NOT_CITING for view in sheet.views)
             cites[sheet.number] = frozenset(named) - {sheet.number} if citing else frozenset()
+        report_dead_references(numbers)   # of the whole set: the front page lists the rest
     return Drawn(pages, cites, tuple(links),
                  {sheet.number: index_entry(sheet, scales) for sheet in sheets})
 

@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from _helpers import CATLIN, copy_house
 
-from typehaus.emit.draw.sheet_manifest import sheet_manifest, write_sheet_manifest
+from typehaus.emit.draw.sheet_manifest import (
+    IndexEntry,
+    issue_id,
+    sheet_manifest,
+    write_sheet_manifest,
+)
 
 INDEX = [("G-001", "Cover"), ("S-101", "Foundation plan"), ("A-101", "Floor plan")]
 
@@ -33,6 +39,26 @@ def test_the_stamp_and_provenance_ride_along():
     assert manifest["paper"] == "ledger"
     assert manifest["content_hash"] == "abc123"
     assert manifest["engine_version"] == "0.0.0+dev"
+
+
+def test_the_id_moves_with_the_model_or_the_layout_and_nothing_else():
+    def spec(number="A-101", scale=None):
+        return SimpleNamespace(number=number, title="Floor plan", views=(
+            SimpleNamespace(id="plan.main", title="Main", bubble="1", scale=scale),))
+
+    first = issue_id("abc123", [spec()])
+    assert first == issue_id("abc123", [spec()]) and first.startswith("ABC1-")
+    moved = {issue_id("abd123", [spec()]), issue_id("abc123", [spec("A-102")]),
+             issue_id("abc123", [spec(scale="1/4")])}
+    assert first not in moved and len(moved) == 3
+
+    def layout(scale: str, printed_at: str = "2026-09-07") -> str:
+        entry = IndexEntry("A-101", "Floor plan", ({"id": "plan.main", "scale": scale},))
+        return sheet_manifest([entry], pdf_name="p.pdf", paper="ledger", issue="",
+                              printed_at=printed_at, engine_version="0", content_hash="a",
+                              )["layout_hash"]
+
+    assert layout("1/4") == layout("1/4", "2027-01-01") != layout("3/8")
 
 
 def test_the_file_is_byte_deterministic(tmp_path: Path):

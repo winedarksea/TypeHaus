@@ -15,7 +15,7 @@ from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.strip import Strip, draw_match_lines, draw_strip
 from typehaus.emit.draw.field.tiles import LANE_IN, OVERLAP_IN, Tile, inside, tile
 from typehaus.emit.draw.paper import LEDGER, NTS_LABEL
-from typehaus.emit.draw.pdf_navigation import add_link
+from typehaus.emit.draw.pdf_navigation import add_link, add_place
 from typehaus.emit.draw.print_report import on_sheet, on_view, report, report_scene
 from typehaus.emit.draw.save_sheet import save_sheet
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
@@ -304,12 +304,14 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, cover: str = "") -> Non
         if drawing.caption is not None:
             draw_caption(fig, drawing.caption, rect[0], at[1] - PAD_IN, rect[2] - rect[0],
                          LEDGER, label)
+            add_place(label, drawing.caption.bubble, rect, sheet.number)
         strip["north"] = strip["north"] or drawing.north
     if page.drawings:
         captions = [d.caption for d, _r in page.drawings if d.caption is not None]
         if page.named is not None:
             captions = [page.named]
             under += _names(page.named, sheet.title)
+            add_place(label, page.named.bubble, content_box(LEDGER), sheet.number)
         scales = {d.frame.scale for d, _r in page.drawings}
         strip["scale_label"] = sheet_scale(captions) if captions else NTS_LABEL
         strip["bar_scale"] = scales.pop() if len(scales) == 1 else None
@@ -325,6 +327,7 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, cover: str = "") -> Non
                      north=drawing.north)
         if drawing.caption is not None:
             under += _names(drawing.caption, sheet.title)
+            add_place(label, drawing.caption.bubble, content_box(LEDGER), sheet.number)
     for drawing, rect in page.keys:
         _place(fig, drawing, drawing.ink, (rect[0], rect[1]), label)
     if page.legend:

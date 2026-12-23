@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typehaus.emit.draw.elevation_project import ElevationView
 from typehaus.emit.draw.lineweights import LIGHT
 from typehaus.emit.draw.scene import Polyline, SceneBuilder
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.typography import level_feet_inches
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_finished import finished_roof_elevations
@@ -183,4 +183,4 @@ def merged_levels(model: ResolvedModel) -> list[Level]:
 
 def feet_inches_signed(z_m: float) -> str:
     """A level to 1/16" (F3-106): the 108 1/8" plate prints 9'-0 1/8", the slab -9'-1 7/16"."""
-    return feet_inches_8th(z_m / M_PER_IN, 16)
+    return level_feet_inches(z_m / M_PER_IN)

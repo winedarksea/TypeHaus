@@ -106,8 +106,8 @@ def energy_blocks(model: ResolvedModel,
     leakage = air_leakage_summary(prefs)
     index = view_index(model)
     schedules = index.cite("schedule.doors", "schedule.windows")
-    marks = [(f"FW and S marks: {index.cite('foundation.plan')}.",
-              index.cite("foundation.plan")),
+    foundation = index.series("foundation.plan")
+    marks = [(f"FW and S marks: {foundation}.", foundation),
              (f"W and D marks: {schedules}.", schedules)]
     blocks: list[ScheduleBlock] = [
         ScheduleTable("PRESCRIPTIVE ENVELOPE — MN 1322, CLIMATE ZONE 6", ENVELOPE_COLUMNS, rows,

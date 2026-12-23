@@ -27,12 +27,13 @@ if TYPE_CHECKING:
     from typehaus.emit.draw.scene import Frame, Scene
 
 Rect = tuple[float, float, float, float]
-#: ``lost``: the reader does not get it. ``overlap``: printed across something else. ``moved``:
+#: ``lost``: the reader does not get it. ``reference``: it names no sheet, or no drawing, of
+#: this set. ``overlap``: printed across something else. ``moved``:
 #: not where it was wanted. ``note``: nothing is missing, but the house may want to know.
-Kind = Literal["lost", "overlap", "moved", "note"]
+Kind = Literal["lost", "reference", "overlap", "moved", "note"]
 DimensionKind = Literal["overall", "opening", "setout", "foundation", "framing_layout", "other"]
 
-KINDS: tuple[Kind, ...] = ("lost", "overlap", "moved", "note")   #: worst first
+KINDS: tuple[Kind, ...] = ("lost", "reference", "overlap", "moved", "note")   #: worst first
 #: The dimensions a crew sets out from. A later gate may refuse to issue a set that lost one.
 CONTROLLING: frozenset[DimensionKind] = frozenset(
     {"overall", "opening", "setout", "foundation", "framing_layout"})
