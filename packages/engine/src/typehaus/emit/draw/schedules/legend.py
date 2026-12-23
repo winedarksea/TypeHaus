@@ -76,6 +76,8 @@ class Mark:
 
 
 def _marks(model: ResolvedModel) -> list[tuple[str, list[Mark]]]:
+    from typehaus.emit.draw.floor_sheet.wall_types import planned_marks
+
     views = view_index(model)
     elevation = next((r for v, r in views.refs.items() if v.startswith("elevation.")), None)
     section = views.ref("section.center") or next(
@@ -101,7 +103,7 @@ def _marks(model: ResolvedModel) -> list[tuple[str, list[Mark]]]:
     marks += [
         Mark("Keyed note", "a keyed note, listed on the same sheet", _keyed),
         Mark("Build-up mark", "on a section: the wall type, roof, floor or slab it points at, "
-             "listed on the same sheet", _assembly),
+             "listed on the same sheet", _assembly(next(iter(planned_marks(model)), "EW1"))),
         *finish,
         Mark("Level", "the height of a floor, plate or ridge", _level),
         Mark("Dimension", "between the arrows or ticks, feet and inches", _dimension),
@@ -185,8 +187,10 @@ def _keyed(c: Canvas, scene: list, x: float, y: float) -> None:
     scene += bubble_nodes("K1", (x, y), _SCALE)
 
 
-def _assembly(c: Canvas, scene: list, x: float, y: float) -> None:
-    _boxed(scene, x, y, "EW1", 0.16)
+def _assembly(mark: str) -> Callable:
+    def draw(c: Canvas, scene: list, x: float, y: float) -> None:
+        _boxed(scene, x, y, mark, 0.16)
+    return draw
 
 
 def _finish(c: Canvas, scene: list, x: float, y: float) -> None:
@@ -386,14 +390,15 @@ class _Page:
     def plan_key(self, x: float, top: float) -> float:
         from typehaus.emit.draw.floor_sheet.labels import ALARMS
         from typehaus.emit.draw.floor_sheet.part import _wall_kinds
-        from typehaus.emit.draw.floor_sheet.tables import draw_key
+        from typehaus.emit.draw.floor_sheet.tables import draw_key, sample_marks
+        from typehaus.emit.draw.floor_sheet.wall_types import planned_marks
         from typehaus.emit.draw.plan_alarms import _placed_alarms
 
         storeys = [s.tag for s in self.model.plan.storeys]
         alarms = {alarm.kind.value for s in storeys
                   for alarm, _at in _placed_alarms(self.model, s)} & set(ALARMS)
         walls = {kind for s in storeys for kind in _wall_kinds(self.model, s)}
-        marks = {"D" if o.is_door else "W" for o in self.model.openings}
+        marks = sample_marks(self.model, self.model.openings, planned_marks(self.model))
         _w, high = draw_key(self.canvas, (x, top), alarms, marks, walls, True)
         name, meaning = _opening_row(self.model)
         self._say(x + 0.68, top - high, f"{name}: {meaning}.", LABEL)
