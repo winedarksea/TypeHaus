@@ -129,8 +129,8 @@ def test_authored_drain_position_outranks_the_routed_run():
 
 
 def test_lav_expected_drain_point_projects_onto_wet_wall(catlin_model):
-    """A hot-water fixture with no authored override drains back to its wet wall, so the
-    expectation is its footprint centre *projected onto that wall's axis*.
+    """A hot-water fixture with no authored override and no drain port drains back to its wet
+    wall, so the expectation is its footprint centre *projected onto that wall's axis*.
 
     Built from the real house's own library rather than read off a sleeve: catlin has no
     unoverridden lavatory left over concrete, and RM-B-BATH's lav authors a
@@ -144,8 +144,11 @@ def test_lav_expected_drain_point_projects_onto_wet_wall(catlin_model):
     stand_off = Fixture(uid="FXTESTLAV1", tag="FX-T-LAV", type_ref="FX-LAV-24",
                         room=lav.room, position=pt(ft(15), ft(19)),
                         wall_ref="W-B-BA-N")
+    lib = catlin_model.plan.library
     class _Plan:
-        library = catlin_model.plan.library
+        library = lib.model_copy(update={"fixture_types": tuple(
+            t.model_copy(update={"ports": ()}) if t.tag == "FX-LAV-24" else t
+            for t in lib.fixture_types)})
 
         def by_tag(self, tag):
             return stand_off if tag == stand_off.tag else catlin_model.plan.by_tag(tag)
