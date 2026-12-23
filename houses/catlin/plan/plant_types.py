@@ -3,12 +3,30 @@
 Mature sizes are the published ones where a source is named; the rest are typical and
 marked so. The owner swaps entries here; a swap moves no geometry but a plant's spread.
 Foliage, bloom, bark and fruit materials carry the render colours (``Material.color``) of
-the procedural 3D models, which are built per ``form``: a form swap changes the model.
+the procedural 3D models, which are built per ``habit``, else ``form``: a swap changes the
+model. Five types and their colours are the shared library's (``typehaus.library.plants``).
 """
 
 from __future__ import annotations
 
 from typehaus import Material, PlantType, ft, inch
+from typehaus.library.plants import (
+    BLUESTEM_JAZZ_FOLIAGE,
+    BLUESTEM_JAZZ_SEED,
+    COREOPSIS_MOONBEAM_BLOOM,
+    COREOPSIS_MOONBEAM_FOLIAGE,
+    IRIS_BLOOM,
+    IRIS_FOLIAGE,
+    MILKWEED_BLOOM,
+    MILKWEED_FOLIAGE,
+    PT_ASC_INCA,
+    PT_COR_MOONBEAM,
+    PT_IRI_VERS,
+    PT_PAN_NORTHWIND,
+    PT_SCH_JAZZ,
+    SWITCHGRASS_NORTHWIND_FOLIAGE,
+    SWITCHGRASS_NORTHWIND_SEED,
+)
 
 _TYPICAL = "typical nursery size; confirm with the supplier"
 
@@ -19,29 +37,27 @@ def _foliage(tag: str, name: str, color: str) -> Material:
 
 
 FOLIAGE_MATERIALS = (
-    _foliage("bluestem-jazz-foliage", "Little bluestem 'Jazz' foliage, blue-green", "#7d9a8c"),
+    BLUESTEM_JAZZ_FOLIAGE,
     _foliage("dropseed-tara-foliage", "Prairie dropseed 'Tara' foliage, fine green", "#7d9a8c"),
-    _foliage("coreopsis-moonbeam-foliage", "Coreopsis foliage with pale-yellow bloom", "#c9c96a"),
+    COREOPSIS_MOONBEAM_FOLIAGE,
     _foliage("sedum-angelina-foliage", "Sedum 'Angelina' foliage, chartreuse", "#b8c93c"),
     _foliage("switchgrass-october-sky-foliage", "Switchgrass 'October Sky' foliage, blue-green",
              "#6f9486"),
-    _foliage("switchgrass-northwind-foliage",
-             "Switchgrass 'Northwind' foliage, olive to blue-green", "#62805a"),
-    _foliage("iris-foliage", "Blue flag iris foliage, grey-green", "#6f8f78"),
-    _foliage("milkweed-foliage", "Swamp milkweed, dark green with pink bloom", "#6d7f4a"),
+    SWITCHGRASS_NORTHWIND_FOLIAGE,
+    IRIS_FOLIAGE,
+    MILKWEED_FOLIAGE,
     _foliage("perennial-foliage", "Mixed perennial foliage", "#6f8c4a"),
     _foliage("apple-foliage", "Apple foliage, deep green", "#4f7a3a"),
     # Bloom, bark and fruit: the models' other parts (a type without one uses its foliage).
-    _foliage("coreopsis-moonbeam-bloom", "Coreopsis 'Moonbeam' bloom, pale yellow", "#efe08a"),
+    COREOPSIS_MOONBEAM_BLOOM,
     _foliage("allium-millenium-bloom", "Allium 'Millenium' bloom, rose-purple", "#b0609e"),
     _foliage("calamint-bloom", "Calamint bloom, white", "#eeeef0"),
-    _foliage("iris-bloom", "Blue flag iris bloom, blue-violet", "#6c5fb0"),
-    _foliage("milkweed-bloom", "Swamp milkweed bloom, pink", "#d77fa0"),
-    _foliage("bluestem-jazz-seed", "Little bluestem 'Jazz' seed heads, bronze", "#a8744a"),
+    IRIS_BLOOM,
+    MILKWEED_BLOOM,
+    BLUESTEM_JAZZ_SEED,
     _foliage("switchgrass-october-sky-seed", "Switchgrass 'October Sky' seed heads, rosy purple",
              "#a0668a"),
-    _foliage("switchgrass-northwind-seed", "Switchgrass 'Northwind' seed heads, golden beige",
-             "#c4a878"),
+    SWITCHGRASS_NORTHWIND_SEED,
     _foliage("apple-bark", "Apple bark, grey-brown", "#6b5a4a"),
     _foliage("apple-fruit", "Apple fruit, red", "#b3262a"),
     _foliage("tomato-foliage", "Tomato foliage, mid green", "#4f7a32"),
@@ -50,23 +66,8 @@ FOLIAGE_MATERIALS = (
 
 PLANT_TYPES = (
     # --- the grid field and its accents (params/landscape_gardens.py) ----------------------
-    PlantType(tag="PT-SCH-JAZZ", botanical_name="Schizachyrium scoparium", cultivar="Jazz",
-              common_name="little bluestem", form="grass", mature_height=inch(30),
-              mature_spread=inch(18), foliage_material="bluestem-jazz-foliage",
-              bloom_material="bluestem-jazz-seed",
-              bloom="blue-green summer, burgundy-bronze autumn",
-              source=("https://www.missouribotanicalgarden.org/PlantFinder/"
-                      "PlantFinderDetails.aspx?taxonid=299967&isprofile=0&pt=11 "
-                      "(24-30 in x 12-18 in, upright, does not flop)")),
-    PlantType(tag="PT-COR-MOONBEAM", botanical_name="Coreopsis verticillata",
-              cultivar="Moonbeam", common_name="threadleaf coreopsis", form="perennial",
-              mature_height=inch(18), mature_spread=inch(24),
-              foliage_material="coreopsis-moonbeam-foliage",
-              bloom_material="coreopsis-moonbeam-bloom",
-              bloom="pale yellow, June-September",
-              source=("https://www.northcreeknurseries.com/plant-name/"
-                      "Coreopsis-verticillata-Moonbeam (18 in mound, rhizomatous to ~24 in: "
-                      "divide every 3-4 years to hold the grid)")),
+    PT_SCH_JAZZ,
+    PT_COR_MOONBEAM,
     PlantType(tag="PT-SED-ANGELINA", botanical_name="Sedum rupestre", cultivar="Angelina",
               common_name="stonecrop", form="groundcover", mature_height=inch(6),
               mature_spread=inch(18), foliage_material="sedum-angelina-foliage",
@@ -84,23 +85,9 @@ PLANT_TYPES = (
               bloom="rosy-purple seed heads, late summer-fall; blue-green, gold in fall",
               source=("https://www.waltersgardens.com/variety.php?ID=PANOS "
                       "(4.5-5 ft x 2-2.5 ft, upright; withstands periodic flooding)")),
-    PlantType(tag="PT-PAN-NORTHWIND", botanical_name="Panicum virgatum", cultivar="Northwind",
-              common_name="switchgrass", form="grass", mature_height=inch(60),
-              mature_spread=inch(36), foliage_material="switchgrass-northwind-foliage",
-              bloom_material="switchgrass-northwind-seed",
-              bloom="golden seed heads, late summer; yellow-beige in fall, holds in winter",
-              source=("http://pw.waltersgardens.com/variety.php?ID=PANNO "
-                      "(4-6 ft x 2-3 ft, rigidly upright clump)")),
-    PlantType(tag="PT-IRI-VERS", botanical_name="Iris versicolor",
-              common_name="blue flag iris", form="perennial", mature_height=inch(30),
-              mature_spread=inch(18), foliage_material="iris-foliage",
-              bloom_material="iris-bloom",
-              bloom="blue-violet, May-June", source=_TYPICAL),
-    PlantType(tag="PT-ASC-INCA", botanical_name="Asclepias incarnata",
-              common_name="swamp milkweed", form="perennial", mature_height=inch(48),
-              mature_spread=inch(24), foliage_material="milkweed-foliage",
-              bloom_material="milkweed-bloom",
-              bloom="pink, July-August", source=_TYPICAL),
+    PT_PAN_NORTHWIND,
+    PT_IRI_VERS,
+    PT_ASC_INCA,
     # --- the walk pockets (a cycled palette, 16 in sonotube voids) -------------------------
     PlantType(tag="PT-ALL-MILLENIUM", botanical_name="Allium", cultivar="Millenium",
               common_name="ornamental onion", form="perennial", mature_height=inch(18),

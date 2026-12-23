@@ -78,18 +78,25 @@ SITE = Site(
         SpotElevation(position=pt(ft(-4), ft(8)), elevation=ft(-2, -3)),
         SpotElevation(position=pt(ft(-9), ft(18)), elevation=ft(-2, -6)),
     ),
-    # Every service comes in from the street. Gas ends at the meter on the south wall,
-    # east of the front door; power is an underground lateral to the 200 A meter-main beside
-    # it, feeding the panel in the basement behind that wall. Sewer and water
-    # enter through the south foundation wall under the mudroom/laundry wet wall.
+    # Every service comes in from the street and ends where the house takes it, 2' and more
+    # clear of RG-FRONT. Sewer: PR-B-MAIN-DRAIN's exit under FT-B-S, two 45s, then straight
+    # beside the walk. Water: PR-B-WATER-SVC, straight. Gas ends at the meter on the south wall
+    # between WIN-105 and the electric meter (plan/gas.py). Power is an underground lateral up the
+    # drive's edge to the 200 A meter-main. The pipes to the rain gardens cross over the power.
     utilities=(
-        UtilityLine(kind=UtilityKind.SEWER, path=(pt(ft(21), ft(-30)), pt(ft(21), ft(0))),
-                    entry=pt(ft(21), ft(0)), depth=ft(7)),
-        UtilityLine(kind=UtilityKind.WATER, path=(pt(ft(23), ft(-30)), pt(ft(23), ft(0))),
-                    entry=pt(ft(23), ft(0)), depth=ft(7)),
-        UtilityLine(kind=UtilityKind.GAS, path=(pt(ft(28), ft(-30)), pt(ft(28), ft(0))),
-                    entry=pt(ft(28), ft(0)), depth=ft(3)),
-        UtilityLine(kind=UtilityKind.POWER, path=(pt(ft(33), ft(-30)), pt(ft(33), ft(0))),
-                    entry=pt(ft(33), ft(0)), depth=ft(3)),
+        UtilityLine(kind=UtilityKind.SEWER,
+                    path=(pt(ft(22, 3), ft(-30)), pt(ft(22, 3), ft(-6, -1)),
+                          pt(ft(26, 10), ft(-1, -6)), pt(ft(26, 10), ft(0))),
+                    entry=pt(ft(26, 10), ft(0)), depth=ft(8)),
+        UtilityLine(kind=UtilityKind.WATER, path=(pt(ft(10), ft(-30)), pt(ft(10), ft(0))),
+                    entry=pt(ft(10), ft(0)), depth=ft(7)),
+        UtilityLine(kind=UtilityKind.GAS,
+                    path=(pt(ft(21, 3), ft(-30)), pt(ft(21, 3), ft(-8)),
+                          pt(ft(24, 9.75), ft(-8)), pt(ft(24, 9.75), ft(0))),
+                    entry=pt(ft(24, 9.75), ft(0)), depth=ft(3)),
+        UtilityLine(kind=UtilityKind.POWER,
+                    path=(pt(ft(36, 7), ft(-30)), pt(ft(36, 7), ft(-6)),
+                          pt(ft(28, 6), ft(-6)), pt(ft(28, 6), ft(0))),
+                    entry=pt(ft(28, 6), ft(0)), depth=ft(3)),
     ),
 )

@@ -8,6 +8,7 @@ This directory **is the state**: the house is defined by the editable plan sourc
 - `plan/manifest.py` — plain-Python assembler (NOT editable); wires the modules into `PLAN`.
 - `plan/storeys/*.py` — `# haus: editable` element files (Nodes, Walls, Openings, Rooms, Floor).
 - `plan/assemblies.py`, `plan/site.py` — editable library + site.
+- `plan/landscape.py` — the two rain gardens, their planting beds and the front-door shrubs.
 - `brief.md` / `preferences.toml` — intent / machine-read thresholds.
 - `out/` — generated (model.json, IFC, sheets, render snapshots). **Never hand-edit.**
 
@@ -116,6 +117,16 @@ R315.2.1 alarm. Where the garage meets the house (decision 174) is derived: the 
 over the garage roofing, flashing and the snow drift follow, and the 9' door headers read a
 published row (`notes/garage_reads.md`). Open: the stone under SL-G-FLOOR is deeper than
 R506.2.1's 24", so it waits on the building official (`BackfillZone.approval`).
+
+## Two rain gardens take the roof
+
+`RG-FRONT` (between the walk and the drive) and `RG-BACK` each hold 1" of rain off one house and
+one garage leader, 9" deep, in the native soil (decision 189, `notes/rain_gardens.md`: sizing,
+planting plan, swaps, care). The house's leaders are `DS-SE` and `DS-NW`; both of the garage's
+stand at its house end. Neither basin can shrink at 1". Before moving one, re-read the service lines in
+`plan/site.py`: they end where the house takes them. Plant types come from `library/plants.py`; a
+bed's tag must not extend another's. Move a bed and the note's table moves with it. Open UNKNOWNs:
+the soil test for both, and the front's 4' to the street line.
 
 ## Windows are drywall-wrapped
 

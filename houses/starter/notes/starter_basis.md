@@ -589,13 +589,13 @@ it; the trusses and the attic are unaffected.
   swings in, over the entry, so IRC R311.7.6 (stairs in an enclosed garage) and MN R311.3.2
   (stair < 30" high) both except it. 3 risers x 7.27" off the slab to the sill crest (+2 1/4"),
   2 treads x 11", 42 1/4" wide, 22" into the bay (x 37'-11 3/4").
-- **Gutters.** 5" K-style aluminium, both 38' eaves of RF-MAIN, 1/16"/ft one way west (2.4"
-  over the run). The dormer sheds onto RF-MAIN's south slope, so it needs no gutter.
+- **Gutters.** 5" K-style aluminium, both 38' eaves of RF-MAIN, 1/16"/ft one way (2.4"
+  over the run): the south falls east, the north falls west. The dormer sheds onto RF-MAIN's south slope, so it needs no gutter.
 - **Leaders.** Catchment 15' x 38' = 570 sf plan per eave. A 3x4 leader (12 in2) clears
   ~720 sf at 8 in/hr, pro rata from catlin's 3" round (7.07 in2, ~425 sf). So **2 leaders**:
-  DS-SW and DS-NW at x = 6" on the south and north faces. DS-SW stands 15'-0" west of D-101's stoop and
-  far from D-108's; the NE corner is kept clear of the HP pad and WW-B-EGRESS. Each lets go
-  on a 6' extension, -24" to -27.5" (4.9% fall), outlet 6' clear of the foundation (>= 5').
+  DS-SE at x = 35'-0" and DS-NW at x = 6". With the garage's DS-G-SW and DS-G-NW they feed two
+  rain gardens through buried 4" pipe, 1" of rain off 870 sf each (decision 189,
+  `notes/rain_gardens.md`). The garage's north pipe runs round the HP pad and WW-B-EGRESS.
 - **Ice barrier** passes: 24" inside the wall line. Baffle read for 24" o.c.: AccuVent
   ACBP11739, 25.7 in2.
 

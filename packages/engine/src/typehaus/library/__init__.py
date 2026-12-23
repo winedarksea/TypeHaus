@@ -118,6 +118,7 @@ from typehaus.library.placeables import (
     STARTER_FURNITURE_PRODUCTS,
     STARTER_FURNITURE_TYPES,
 )
+from typehaus.library.plants import PLANT_MATERIALS, PLANT_TYPES
 from typehaus.library.railings import ALL_RAILING_TYPES, RAILING_PRODUCTS
 from typehaus.library.stair_kits import (
     MYLEN_CONDOR_60,
@@ -240,6 +241,7 @@ __all__ = [
     "MYLEN_CONDOR_60", "MYLEN_CONDOR_60_CLEAR_WIDTH", "MYLEN_CONDOR_60_DETAIL",
     "MYLEN_CONDOR_60_RISE", "MYLEN_CONDOR_60_TREAD_THICKNESS", "STAIR_KIT_PRODUCTS",
     "mylen_condor_60",
+    "PLANT_MATERIALS", "PLANT_TYPES",
     "WINDOW_WELL_ROWS", "WINDOW_WELL_COVER", "WINDOW_WELL_LADDER", "WINDOW_WELL_PRODUCTS",
     "ALL_ELECTRICAL_DEVICE_TYPES",
     "ALL_REGISTER_TYPES",

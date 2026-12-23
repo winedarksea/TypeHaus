@@ -359,11 +359,16 @@ def test_every_primitive_ships_explicit_unit_normals(plan):
 
     model, _ = resolve(plan)
     gltf, blob = emit_gltf_dict(model)
-    for mesh in gltf["meshes"]:
+    # Plants are instanced off shared, indexed, smooth-shaded meshes (emit/gltf/plants.py).
+    uids = {p.uid for p in model.plants}
+    planted = {n["mesh"] for n in gltf["nodes"]
+               if "mesh" in n and n.get("extras", {}).get("uid") in uids}
+    for index, mesh in enumerate(gltf["meshes"]):
+        plant = index in planted
         for prim in mesh["primitives"]:
             attrs = prim["attributes"]
             assert "POSITION" in attrs and "NORMAL" in attrs
-            assert "indices" not in prim, "primitives are non-indexed triangle soup"
+            assert plant or "indices" not in prim, "primitives are non-indexed triangle soup"
             normal = gltf["accessors"][attrs["NORMAL"]]
             position = gltf["accessors"][attrs["POSITION"]]
             assert normal["type"] == "VEC3" and normal["count"] == position["count"]

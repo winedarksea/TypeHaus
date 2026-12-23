@@ -2,14 +2,22 @@
 
 from __future__ import annotations
 
+from collections import Counter
+from itertools import pairwise
+
+import numpy as np
 import pytest
 from _helpers import check_context
+from shapely.geometry import Point, Polygon
 
 from typehaus.checks.code.mn_residential import attic_ventilation
 from typehaus.checks.code.mn_residential import roofing as roofing_checks
 from typehaus.checks.registry import run_checks
 from typehaus.findings import Result
 from typehaus.quantities import inch
+from typehaus.resolve.rain_garden import ponding_volume_m3
+from typehaus.resolve.roof_catchment import roof_catchments
+from typehaus.resolve.site_surface import ground_surface
 from typehaus.source.loader import load_plan
 from typehaus.takeoff.roofing import roofing_rows
 
@@ -77,11 +85,11 @@ def test_low_slope_without_a_standard_is_unknown(ctx, monkeypatch) -> None:
     assert findings and {f.result for f in findings} == {Result.UNKNOWN}
 
 
-def test_every_leader_hangs_from_its_trough_and_lets_go_on_grade(ctx) -> None:
+def test_every_leader_hangs_from_its_trough_and_lets_go_in_its_garden(ctx) -> None:
     """The tops are authored numbers; the troughs move with the roof."""
-    grade = ctx.plan.project.site.grade.meters
+    ground = ground_surface(ctx.model)
     leaders = [s for s in ctx.model.solids if s.category == "downspout"]
-    assert {s.tag for s in leaders} == {"DS-SW", "DS-NW", "DS-G-SE", "DS-G-NE"}
+    assert {s.tag for s in leaders} == {"DS-SE", "DS-NW", "DS-G-SW", "DS-G-NW"}
     for leader in leaders:
         x, y, top = leader.sweep.path[0]
         roof = next(r for r in ctx.model.roofs
@@ -91,8 +99,29 @@ def test_every_leader_hangs_from_its_trough_and_lets_go_on_grade(ctx) -> None:
         assert floor.z0_m - 0.002 <= top <= floor.z1_m, leader.tag
         assert abs(floor.p0[1] - y) < 0.02 and floor.p0[0] < x < floor.p1[0], leader.tag
         foot = next(s for s in ctx.model.solids if s.tag == f"{leader.tag}-EXT")
-        assert foot.sweep.path[0] == pytest.approx(leader.sweep.path[-1]), leader.tag
-        assert foot.z0_m >= grade - 0.001, leader.tag
+        assert foot.sweep.path[0][:2] == pytest.approx(leader.sweep.path[-1][:2]), leader.tag
+        garden = ctx.plan.by_tag("RG-FRONT" if y < 3.0 else "RG-BACK")
+        assert leader.tag in garden.inlet_refs
+        bed = Polygon([p.xy_m for p in garden.outline])
+        assert bed.contains(
+            Point(foot.sweep.path[-1][:2])), leader.tag
+        run = [np.array(p) for p in foot.sweep.path]  # centreline, under the lawn to the rim
+        for a, b in pairwise(run):
+            for x, y, z in np.linspace(a, b, 20):
+                if not bed.contains(Point(x, y)):
+                    assert ground.z_at(x, y) - (z + inch(2).meters) > inch(2.5).meters, leader.tag
+
+
+def test_rain_gardens_match_their_note(ctx) -> None:
+    """Oracle: houses/starter/notes/rain_gardens.md §1-§3 and §5."""
+    areas = roof_catchments(ctx.model).by_leader
+    for tag, held in (("RG-FRONT", 87.2), ("RG-BACK", 87.75)):
+        garden = ctx.plan.by_tag(tag)
+        roof = sum(areas[ref] for ref in garden.inlet_refs) * 10.7639
+        assert roof == pytest.approx(870.0, abs=0.5)
+        assert ponding_volume_m3(garden) * 35.3147 == pytest.approx(held, abs=0.1)
+    counts = Counter(p.source_ref.split("-")[1] for p in ctx.model.plants)
+    assert counts == {"RF": 97, "RB": 130, "DOOR": 2}
 
 
 def test_dormer_front_is_closed_from_siding_to_shingles(ctx) -> None:

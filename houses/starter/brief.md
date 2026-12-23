@@ -36,6 +36,10 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
   ducted ERV on its own fan, and local exhaust to outdoors.
   - exhaust and vent terminals go out a sidewall or gable end where feasible and the code
     allows, before a roof penetration (a preference only; the plan is not changed for it).
+- **Yard:** two small native rain gardens take all four downspouts, a sunny one by the front walk
+  and one behind that takes sun or part shade. They should please people who do not know prairie
+  plants: low care, dense enough to shade out weeds, flowers early and late, seed heads in fall and
+  red stems in winter (decision 189, `notes/rain_gardens.md`).
 - **Budget:** lowest first cost that still lasts. Prefer retail parts, prescriptive table rows
   and plain details over engineered or custom work. The trusses are a supplier order: their
   criteria and reactions are on the drawings, not engineered here.

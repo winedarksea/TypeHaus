@@ -44,8 +44,8 @@ def _with_sheets(model, length):
     out = copy(model)
     out.plan = model.plan.model_copy(
         update={"library": library.model_copy(update={"assemblies": assemblies})})
-    out.sheet_layouts = []  # the layout is laid from the sheet (decision #146)
-    out.skin_sheet_layouts = []  # filled in place: never the shared model's own list
+    # Laid from the sheet (decision #146), in place: a fresh list each, or the shared model's go.
+    out.sheet_layouts, out.skin_sheet_layouts = [], []
     resolve_sheet_layouts(out.plan, out)
     return out
 

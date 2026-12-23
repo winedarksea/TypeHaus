@@ -143,8 +143,8 @@ ROOFS = [
              soffit_vented=True,
              gutter=EaveGutter(material="aluminum-coil-prefinished", depth=inch(5),
                                thickness=inch(5), top_drop=inch(0.5), edges=("south", "north"),
-                               slope="1/16 in/ft east on both eaves, to DS-G-SE and DS-G-NE",
-                               downspout_ref=("DS-G-SE", "DS-G-NE")),
+                               slope="1/16 in/ft west on both eaves, to DS-G-SW and DS-G-NW",
+                               downspout_ref=("DS-G-SW", "DS-G-NW")),
              drip_edge=EaveDripEdge(material="aluminum-coil-prefinished")),
          # RF-MAIN's heel tie and order, read the same way (the 28 ft row covers this 22' span).
          published_uplift=(
@@ -161,26 +161,29 @@ ROOFS = [
          )),
 ]
 
-# Each eave falls east to a 3x4 leader at its corner, 6" in from the gable; each turns
-# out into a 6' extension of the same 3x4 along grade, away from the frost wall. Tops are the
-# trough floor (+6'-2 3/4"), read off the build.
+# Each eave falls west to a 3x4 leader by the house, on the pier west of D-G1 and 21" east of
+# the heat pump's pad line, then a buried 4" SDR 35 pipe to its rain garden: the front one
+# keeps 8" off GE-ROD-1 and over the power lateral, the back one rounds the pad and
+# WW-B-EGRESS. Tops are the trough floor (+6'-2 3/4"), read off the build.
 DOWNSPOUTS = [
-    Downspout(uid="RQW8EN72GG", tag="DS-G-SE", position=pt(inch(714), inch(44.7)), outlet=pt(inch(714), inch(33.5)),
+    Downspout(uid="RQW8EN72GG", tag="DS-G-SW", position=pt(inch(440), inch(44.7)), outlet=pt(inch(440), inch(33.5)),
               top_elevation=inch(74.725), bottom_elevation=inch(-14),
               section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
-              gutter_ref="RF-GARAGE", discharge_ref="daylight",
+              gutter_ref="RF-GARAGE", discharge_ref="RG-FRONT",
               extension=DischargeExtension(
-                  path=(pt(inch(714), inch(44.7)), pt(inch(786), inch(44.7))),
-                  material="aluminum-coil-prefinished",
-                  inlet_invert=inch(-21), outlet_invert=inch(-24))),
-    Downspout(uid="1GH6RAJS8X", tag="DS-G-NE", position=pt(inch(714), inch(315.3)), outlet=pt(inch(714), inch(326.5)),
+                  path=(pt(inch(440), inch(44.7)), pt(inch(440), inch(-52)),
+                        pt(inch(360), inch(-144))),
+                  diameter=inch(4), material="pvc-sdr35",
+                  inlet_invert=inch(-35.5), outlet_invert=inch(-39))),
+    Downspout(uid="1GH6RAJS8X", tag="DS-G-NW", position=pt(inch(446), inch(315.3)), outlet=pt(inch(446), inch(326.5)),
               top_elevation=inch(74.725), bottom_elevation=inch(-14),
               section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
-              gutter_ref="RF-GARAGE", discharge_ref="daylight",
+              gutter_ref="RF-GARAGE", discharge_ref="RG-BACK",
               extension=DischargeExtension(
-                  path=(pt(inch(714), inch(315.3)), pt(inch(714), inch(387.3))),
-                  material="aluminum-coil-prefinished",
-                  inlet_invert=inch(-21), outlet_invert=inch(-24))),
+                  path=(pt(inch(446), inch(315.3)), pt(inch(446), inch(372)),
+                        pt(inch(270), inch(501))),
+                  diameter=inch(4), material="pvc-sdr35",
+                  inlet_invert=inch(-35.5), outlet_invert=inch(-39))),
 ]
 
 # Not asked by R314/R315 (an attached garage takes no smoke alarm); the template's standard

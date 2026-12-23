@@ -11,7 +11,9 @@ import sys
 import pytest
 
 from typehaus import PlantType, inch
+from typehaus.library import PLANT_MATERIALS, PLANT_TYPES
 from typehaus.resolve.plant_forms import TRIANGLE_BUDGET
+from typehaus.resolve.plant_habits import HABIT_BUILDERS, HABIT_TRIANGLE_BUDGET
 from typehaus.resolve.plant_models import (
     ROLES,
     build_espalier,
@@ -71,6 +73,30 @@ def test_unit_bounds_and_triangle_budget(form: str, bloom: bool) -> None:
         assert {part.role for part in proto.parts} <= set(ROLES)
 
 
+@pytest.mark.parametrize("ptype", [t for t in PLANT_TYPES if t.habit], ids=lambda t: t.tag)
+def test_every_catalog_habit_holds_the_same_bounds(ptype: PlantType) -> None:
+    assert ptype.habit in HABIT_BUILDERS
+    materials = {m.tag for m in PLANT_MATERIALS}
+    assert {getattr(ptype, f"{role}_material") for role in ROLES} - {""} <= materials
+    digests = set()
+    for k in range(3):
+        proto = build_prototype(ptype, k)
+        points = [p for part in proto.parts for p in part.positions]
+        assert all(x * x + y * y <= 0.25 + 1e-3 for x, y, _ in points)
+        assert all(-1e-9 <= z <= 1.0 + 1e-9 for _, _, z in points)
+        assert 100 <= proto.triangle_count <= HABIT_TRIANGLE_BUDGET[ptype.habit]
+        assert _digest(build_prototype(ptype, k)) == _digest(proto)
+        digests.add(_digest(proto))
+    assert len(digests) == 3  # three variants, not one drawn thrice
+
+
+def test_no_habit_draws_the_form_and_no_shape_is_orphaned() -> None:
+    form = build_prototype(_ptype("grass", bloom_material="b"), 0)
+    assert _digest(form) != _digest(build_prototype(
+        _ptype("grass", bloom_material="b", habit="oval-sedge"), 0))
+    assert set(HABIT_BUILDERS) == {t.habit for t in PLANT_TYPES if t.habit}
+
+
 def test_normals_are_unit() -> None:
     for part in build_prototype(_ptype("shrub"), 0).parts:
         for n in part.normals:
@@ -100,7 +126,9 @@ def test_catlin_prototypes_and_colours(catlin_model_ro) -> None:
     types = {t.tag: t for t in model.plan.library.plant_types}
     materials = {m.tag: m for m in model.plan.library.materials}
     for proto in model.plant_models.values():
-        assert proto.triangle_count <= TRIANGLE_BUDGET[proto.form]
+        habit = types[proto.type_ref].habit
+        assert proto.triangle_count <= (HABIT_TRIANGLE_BUDGET[habit] if habit
+                                        else TRIANGLE_BUDGET[proto.form])
         colors = role_colors(types[proto.type_ref], materials)
         for part in proto.parts:
             assert colors[part.role].startswith("#") and len(colors[part.role]) == 7

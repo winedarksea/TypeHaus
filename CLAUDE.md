@@ -304,6 +304,9 @@ before a release, so after changing what one covers, name its file.
   `site.earth_mesh`), plants and trellises stand on it, a window well's rim clears its highest
   point. Frost cover, burial and exposure keep `site_earth.local_grade_elevation_m` (lowest
   ground nearby); never size something that must stand proud of the soil off that one.
+- **A plant's 3D shape is `PlantType.habit`, else its `form`** (decision #189): builders in
+  `resolve/plant_habits`, each under a triangle budget; shared types in `library/plants.py`. Draw
+  them with `scripts/plant_contact_sheet.py`.
 - **Compass direction goes through `resolve/compass.py`** (decision #153): plan coordinates are
   project north; `Site.true_north` is read nowhere else (a lint), and a facade's name is
   `compass.facade_name`. Plan-frame words (`SlabFall.toward`, eave `edges`) mean project north.

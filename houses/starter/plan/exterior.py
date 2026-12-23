@@ -128,27 +128,27 @@ STAIRS_GARAGE = [
           tread_depth=inch(11), nosing_depth=inch(0), material="concrete", carriage="cast"),
 ]
 
-# RF-MAIN's two 38' eaves fall one way, west, to a 3x4 leader at each west corner: 570 sf of
+# RF-MAIN's south eave falls east and its north eave west, to a 3x4 leader each: 570 sf of
 # plan per eave against ~720 sf a 12 in2 leader clears at 8 in/hr (§15). The leaders stand
-# 10'-8" and more from either stoop, and the dormer's valleys shed onto the main slope, so
-# nothing pours onto a landing. Each turns out into a 6' extension of the same 3x4,
-# falling 1/2"/ft along grade, its outlet 6' clear of the foundation. Tops are the
-# trough floor (+16'-9.6"), read off the build.
+# well clear of either stoop, and the dormer's valleys shed onto the main slope, so nothing
+# pours onto a landing. Each drops into a buried 4" SDR 35 pipe to its rain garden
+# (plan/landscape.py, notes/rain_gardens.md); a frozen pipe spills at the leader's foot.
+# Tops are the trough floor (+16'-9.6"), read off the build.
 DOWNSPOUTS = [
-    Downspout(uid="WFS8GSSCXZ", tag="DS-SW", position=pt(inch(6), inch(-3.3)), outlet=pt(inch(6), inch(-26.8)),
+    Downspout(uid="WFS8GSSCXZ", tag="DS-SE", position=pt(inch(420), inch(-3.3)), outlet=pt(inch(420), inch(-26.8)),
               top_elevation=inch(201.6), bottom_elevation=inch(-14),
               section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
-              gutter_ref="RF-MAIN", discharge_ref="daylight",
+              gutter_ref="RF-MAIN", discharge_ref="RG-FRONT",
               extension=DischargeExtension(
-                  path=(pt(inch(6), inch(-3.3)), pt(inch(6), inch(-75.3))),
-                  material="aluminum-coil-prefinished",
-                  inlet_invert=inch(-21), outlet_invert=inch(-24))),
+                  path=(pt(inch(420), inch(-3.3)), pt(inch(348), inch(-144))),
+                  diameter=inch(4), material="pvc-sdr35",
+                  inlet_invert=inch(-35.5), outlet_invert=inch(-39))),
     Downspout(uid="P20CB96D10", tag="DS-NW", position=pt(inch(6), inch(315.3)), outlet=pt(inch(6), inch(338.8)),
               top_elevation=inch(201.6), bottom_elevation=inch(-14),
               section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
-              gutter_ref="RF-MAIN", discharge_ref="daylight",
+              gutter_ref="RF-MAIN", discharge_ref="RG-BACK",
               extension=DischargeExtension(
-                  path=(pt(inch(6), inch(315.3)), pt(inch(6), inch(387.3))),
-                  material="aluminum-coil-prefinished",
-                  inlet_invert=inch(-21), outlet_invert=inch(-24))),
+                  path=(pt(inch(6), inch(315.3)), pt(inch(126), inch(501))),
+                  diameter=inch(4), material="pvc-sdr35",
+                  inlet_invert=inch(-35.5), outlet_invert=inch(-39))),
 ]
