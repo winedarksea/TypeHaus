@@ -132,6 +132,7 @@ def test_billed_solid_volume_is_the_exact_solid(house_model):
     assert not wrong, "\n".join(wrong)
 
 
+@pytest.mark.slow
 def test_overlap_ratchet(catlin_model_ro, request):
     live = {f"{a}|{b}": [count, round(volume, 6)]
             for (a, b), (count, volume) in sorted(overlaps(catlin_model_ro.geometry).items())}

@@ -190,3 +190,6 @@ def _assert_digests_moved(name: str, baseline, after) -> None:
     assert not same_digest, (
         f"perturbing {name} moved these records' capacities and NOT their fingerprints, so "
         f"a seal pinned over them would still read FRESH: {sorted(same_digest)}")
+
+
+pytestmark = pytest.mark.slow

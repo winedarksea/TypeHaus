@@ -101,6 +101,7 @@ def test_tables_share_a_sheet_and_are_cited_by_its_number(laid_out):
         laid_out(_prefs({**row, "number": "G-001", "views": ["general.cover", "schedule.data"]}))
 
 
+@pytest.mark.slow
 def test_a_number_a_schedule_continues_on_to_is_taken(
         catlin_model_ro, catlin_model_report, monkeypatch):
     """The bid packages and the check read every page of a view; its reference is the first."""
@@ -225,6 +226,7 @@ def test_a_bad_layout_stops_the_print_with_its_message(tmp_path):
     assert "print blocked: preferences.toml [[print.sheets]] A201" in result.output
 
 
+@pytest.mark.slow
 def test_a_section_bubble_and_its_detail_link_to_each_other(catlin_model_ro, catlin_sheet_index):
     pytest.importorskip("matplotlib")
     from matplotlib import pyplot as plt

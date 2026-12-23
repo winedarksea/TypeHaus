@@ -15,6 +15,7 @@ Three things this pins, in the order they matter:
 
 from __future__ import annotations
 
+import pytest
 from _helpers import CATLIN as CATLIN_DIR
 
 from typehaus.checks import build_context
@@ -122,6 +123,7 @@ def test_continuous_foundation_work_is_never_the_SUBJECT_of_a_finding(catlin_pla
             f"{sorted(pads)}: {finding.message}")
 
 
+@pytest.mark.slow
 def test_a_pad_moved_back_onto_the_frame_line_is_caught():
     """The 2026-09-02 geometry, re-created: PD-BW-1 back on the south frame line.
 
@@ -148,6 +150,7 @@ def test_a_pad_moved_back_onto_the_frame_line_is_caught():
     assert all("PD-TEST" in f.element_tags for f in fails)
 
 
+@pytest.mark.slow
 def test_a_declared_pour_against_a_CONCRETE_footing_still_reports_by_name(
         catlin_plan, catlin_ctx):
     """The ``cast_with`` branch, exercised on a fixture now that catlin declares nothing.
@@ -195,6 +198,7 @@ def test_a_declared_pour_against_a_CONCRETE_footing_still_reports_by_name(
     assert all(solid.tag in f.element_tags for f in declared)
 
 
+@pytest.mark.slow
 def test_cast_with_a_stone_footing_is_a_FAIL(catlin_plan) -> None:
     """A ``cast_with`` naming a non-concrete footing is stale: nothing is cast with stone."""
     stone = next(el.tag for el in catlin_plan.all_elements()

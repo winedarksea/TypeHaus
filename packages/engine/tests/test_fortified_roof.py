@@ -21,8 +21,9 @@ from typehaus.quantities import inch
 
 
 @pytest.fixture(scope="module")
-def ctx(catlin_plan):
-    return check_context(catlin_plan, profile=None)
+def ctx(catlin_model, catlin_resolve_findings):
+    return check_context(model=catlin_model, profile=None,
+                         resolve_findings=catlin_resolve_findings)
 
 
 @pytest.fixture(scope="module")

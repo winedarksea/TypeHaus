@@ -204,6 +204,7 @@ def test_the_rebar_layout_is_a_leaf_of_resolve() -> None:
     assert not reachers, reachers
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("leaf", sorted(_UPSTREAM))
 def test_nothing_upstream_reaches_for_the_leaf(leaf: str) -> None:
     """The other direction, and the more important one.

@@ -147,6 +147,7 @@ def test_model_json_plants_block_budget(catlin_model_ro) -> None:
     assert size(block["plants"]) / len(block["plants"]) < 300
 
 
+@pytest.mark.slow
 def test_glb_instances_share_meshes(catlin_model_ro) -> None:
     from typehaus.emit.gltf.emitter import emit_gltf_dict
 

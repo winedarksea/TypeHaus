@@ -105,6 +105,7 @@ def test_no_finding_claims_a_review_it_did_not_do(catlin_plan, catlin_model):
 
 # --- each check fails when its accessory is gone -------------------------------------
 
+@pytest.mark.slow
 def test_a_missing_main_shutoff_fails(stripped):
     findings = main_shutoff(stripped)
     assert len(_fails(findings)) == 1
@@ -141,6 +142,7 @@ def test_two_main_shutoffs_fail_because_the_main_is_singular(catlin_plan, catlin
     assert "singular" in _fails(findings)[0].message
 
 
+@pytest.mark.slow
 def test_a_hydrant_without_its_vacuum_breaker_fails(stripped):
     """Per hydrant, not per house: one breaker protects one hydrant.
 
@@ -198,6 +200,7 @@ def test_a_branch_device_is_part_of_the_hydrant_it_protects(catlin_plan, catlin_
     assert "branch" not in porch.message
 
 
+@pytest.mark.slow
 def test_a_backflow_preventer_that_protects_nothing_in_the_model_fails(stripped):
     """``pipe_ref`` is the resolver's business — an accessory with no host run is an
     integrity error and never reaches a check. ``serves`` was nobody's: a tag naming no
@@ -209,6 +212,7 @@ def test_a_backflow_preventer_that_protects_nothing_in_the_model_fails(stripped)
     assert "FX-B-SAUNA-NOPE" in failed[0].message
 
 
+@pytest.mark.slow
 def test_an_arrestor_is_required_per_supply_not_per_appliance(stripped):
     """The washer slams both solenoids shut; arresting only the cold leaves the hot to
     hammer, and a check that counted devices against appliances would call that done."""
@@ -218,11 +222,13 @@ def test_an_arrestor_is_required_per_supply_not_per_appliance(stripped):
     assert "hot supply" in failed[0].message
 
 
+@pytest.mark.slow
 def test_the_dishwasher_is_a_quick_closing_valve_too(stripped):
     failed = [f.element_tags[0] for f in _fails(water_hammer_arrestor(stripped))]
     assert sorted(failed) == ["APPL-M-DW", "FX-M-LAUNDRY"]  # each once, and nothing else
 
 
+@pytest.mark.slow
 def test_the_checks_are_unknown_on_a_plan_with_no_supply_runs(catlin_plan, catlin_model):
     """A house whose plumbing has not been drawn yet is not a house missing a shutoff (no
     FAIL), nor one without water (no N/A): its fixtures still need supply, so UNKNOWN."""
@@ -261,6 +267,7 @@ def test_a_wall_hydrant_is_exempt_from_bury_depth_and_a_yard_hydrant_is_not(
         assert "below grade" not in message
 
 
+@pytest.mark.slow
 def test_removing_the_seal_drops_a_wall_hydrant_back_onto_the_bury_rule(stripped):
     """The PENETRATION_SEAL is the *declaration* that a hydrant is envelope-protected.
     Without it the check has no way to know, and correctly falls back to asking for 72"."""
@@ -271,6 +278,7 @@ def test_removing_the_seal_drops_a_wall_hydrant_back_onto_the_bury_rule(stripped
     assert {f.element_tags[0] for f in failed} == {"FX-M-PORCH-HYD", "FX-G-HYDRANT"}
 
 
+@pytest.mark.slow
 def test_an_uninsulated_barrel_is_an_advisory_failure(stripped):
     """An advisory, not an ERROR: a bare barrel is a bad detail, not an illegal one."""
     from typehaus.findings import Severity

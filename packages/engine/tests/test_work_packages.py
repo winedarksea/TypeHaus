@@ -56,6 +56,7 @@ def test_the_three_rough_ins_run_in_parallel() -> None:
 
 # --- stable ids ----------------------------------------------------------------------------
 
+@pytest.mark.slow
 def test_ids_are_byte_identical_across_a_rebuild(catlin_model, catlin_plan) -> None:
     """The property the whole export depends on. Re-resolving the same plan must not mint
     new ids, or a second export duplicates every task in the receiving tool."""

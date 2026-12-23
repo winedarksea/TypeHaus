@@ -318,6 +318,7 @@ def test_the_bands_still_bill_what_they_billed(bands):
 # --- a band stops at the ceiling, not at the platform lift --------------------------------
 
 
+@pytest.mark.slow
 def test_a_full_height_band_on_a_lifted_wall_stops_at_the_top_plate(catlin_plan):
     """``height=None`` means "run it to the wall's top", and since ``resolve/platform.py``
     grows a stacked wall floor-to-floor that top is the underside of the floor ABOVE.
@@ -351,6 +352,7 @@ def test_a_full_height_band_on_a_lifted_wall_stops_at_the_top_plate(catlin_plan)
         assert wall.plate_top_z_m < wall.z1_m - _IN
 
 
+@pytest.mark.slow
 def test_a_span_on_a_wall_inside_its_room_needs_a_face(catlin_plan):
     """Both faces of a knee wall are the room's, so no side can be derived: without
     ``face`` the span is an unbounded-wall ERROR, never a band on a guessed side."""

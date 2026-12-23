@@ -47,6 +47,7 @@ def test_the_strips_reach_past_the_jamb_packs_and_leave_the_opening_bare(catlin_
     assert round(max(p[1] for p in bed.outline) / _IN, 4) == 171.0
 
 
+@pytest.mark.slow
 def test_without_the_extension_it_fails_on_every_bearing_member(catlin_plan) -> None:
     from _helpers import CATLIN
 

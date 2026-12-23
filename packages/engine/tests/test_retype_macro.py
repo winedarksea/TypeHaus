@@ -38,6 +38,7 @@ def test_retype_holds_the_mounted_back_face(catlin_plan):
     assert any("re-anchored" in w for w in result.warnings)
 
 
+@pytest.mark.slow
 def test_retype_round_trips_through_source_and_reseats_the_back_face(tmp_path):
     house = tmp_path / "catlin"
     copy_house(CATLIN_DIR, house)

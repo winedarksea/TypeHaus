@@ -18,6 +18,7 @@ from functools import cache
 from itertools import pairwise
 from pathlib import Path
 
+import pytest
 from shapely.geometry import Polygon, box
 
 from typehaus.resolve import resolve
@@ -116,6 +117,7 @@ def test_the_counter_lands_at_thirty_six_inches():
     assert deck_height(vanity.height.meters) / M_PER_IN == pytest.approx(36)
 
 
+@pytest.mark.slow
 def test_the_vanity_fits_the_west_wall_without_entering_the_toilets_clearance():
     """The cabinet's length is set by this, and the number it is set against was WRONG until 2026-09-06.
 

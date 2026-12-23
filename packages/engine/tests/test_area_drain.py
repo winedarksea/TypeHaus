@@ -200,3 +200,6 @@ def test_basin_and_riser_are_hollow_and_grate_has_real_openings(drained):
     radii = [((x - centre[0]) ** 2 + (y - centre[1]) ** 2) ** .5
              for x, y in riser.outline]
     assert radii == pytest.approx([2 * _IN] * len(radii))
+
+
+pytestmark = pytest.mark.slow

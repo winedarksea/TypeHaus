@@ -191,6 +191,7 @@ def test_only_the_stair_openings_southern_support_gap_is_headed(catlin_model_ro)
     assert header.p1[1] == pytest.approx(inch(321.0).meters)
 
 
+@pytest.mark.slow
 def test_beyond_prescriptive_header_is_reported(catlin_plan):
     """A full stair-opening header is an engineered beam; the drawing set has to say
     so, which ``structural.header_prescriptive`` only ever did for *wall* openings."""

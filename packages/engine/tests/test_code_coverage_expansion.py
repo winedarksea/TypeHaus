@@ -441,6 +441,7 @@ NEW_CHECKS = (
 )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("check_fn", NEW_CHECKS, ids=lambda fn: fn.__name__)
 def test_every_new_rule_actually_evaluates_something_on_the_reference_house(
         check_fn, catlin_ctx):
@@ -454,6 +455,7 @@ def test_every_new_rule_actually_evaluates_something_on_the_reference_house(
     assert findings, f"{check_fn.__name__} emitted no finding on the reference house"
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("check_fn", NEW_CHECKS, ids=lambda fn: fn.__name__)
 def test_every_new_rule_cites_its_section(check_fn, catlin_ctx):
     for finding in check_fn(catlin_ctx):

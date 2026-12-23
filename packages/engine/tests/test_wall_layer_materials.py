@@ -58,6 +58,7 @@ def test_the_green_coil_is_kept_and_stays_revert_ready(catlin_model) -> None:
     assert green.finish == "classic-green-seam"
 
 
+@pytest.mark.slow
 def test_an_override_substitutes_the_material_and_nothing_else(tmp_path) -> None:
     """Appearance only: the override changes a ``material_ref`` and leaves thickness,
     function and banding to the assembly.

@@ -55,6 +55,7 @@ def _face_distance(model, device_tag: str, wall_tag: str) -> tuple[float, float]
     return face, edge
 
 
+@pytest.mark.slow
 def test_a_wall_retype_carries_its_hosted_device(catlin_model_ro, catlin_plan) -> None:
     """The regression Phase 8 exists for: a thinner wall must not leave a switch floating."""
     tag, wall_tag = "ED-B-WORKSHOP-SW", "W-B-HALL-W"
@@ -205,6 +206,7 @@ def test_a_return_grille_hangs_on_its_own_duct_stub(catlin_model_ro):
     assert not [f for f in wall_mount_on_face(ctx) if "REG-A-HP-EAST-RET" in f.element_tags]
 
 
+@pytest.mark.slow
 def test_equipment_body_hosts_a_wall_mount_within_its_standoff(catlin_model_ro):
     """With no stub, EQ-S-ERV-MIX hosts the grille 1/2" off its face; 2" off it floats."""
     from typehaus.checks.integrity.wall_mounts import best_host

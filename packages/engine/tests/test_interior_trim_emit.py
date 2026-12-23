@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 from collections import Counter
 
+import pytest
 from typehaus.emit.gltf.emitter import emit_gltf_dict
 from typehaus.resolve.geometry_millwork import (
     base_run_prisms,
@@ -41,6 +42,7 @@ def test_trim_reaches_the_viewer_as_drawable_boards(catlin_model_ro):
         assert row["opening_uid"] == casing.opening_uid
 
 
+@pytest.mark.slow
 def test_glb_draws_the_same_boards_selecting_as_room_and_door(catlin_model_ro):
     gltf, _blob = emit_gltf_dict(catlin_model_ro)
     millwork = [node for node in gltf["nodes"] if node["extras"].get("trade") == "millwork"]

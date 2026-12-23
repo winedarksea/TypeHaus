@@ -70,6 +70,7 @@ def test_a_section_cuts_the_falling_pour_as_a_parallelogram() -> None:
     assert (zs[-1] - zs[0]) / _IN == pytest.approx(2.5 + 3.5, abs=1e-6)
 
 
+@pytest.mark.slow
 def test_catlin_garage_slab_reaches_gltf_and_ifc_on_its_plane(catlin_model_ro,
                                                                catlin_ifc_path) -> None:
     import ifcopenshell

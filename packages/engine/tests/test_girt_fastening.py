@@ -308,6 +308,7 @@ def test_a_girt_band_with_no_screw_authored_is_unknown_and_names_every_field(cat
     assert "standoff_fastener_withdrawal_lb_per_in" in out[0].message
 
 
+@pytest.mark.slow
 def test_a_wider_course_fails_from_the_source(tmp_path):
     """Demand is computed each run: widen the course to 48" and pull-through is past 200 lb."""
     def edit(text: str) -> str:

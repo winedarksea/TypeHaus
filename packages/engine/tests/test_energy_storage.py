@@ -254,6 +254,7 @@ def unprotected(catlin_plan):
     return _context(plan)
 
 
+@pytest.mark.slow
 def test_a_plain_gypsum_wall_and_lid_both_fail_the_enclosure_standard(unprotected):
     """Same assembly, same thickness, same studs: the advisory has to notice, because it
     reads the RESOLVED layers' declared gypsum grade. The owner's box includes the lid."""
@@ -296,6 +297,7 @@ def test_a_battery_with_no_circuit_exempts_nothing(catlin_plan, catlin_model):
     assert len(fails) == 1 and "EQ-B-ESS-INV" in fails[0].message
 
 
+@pytest.mark.slow
 def test_a_battery_with_no_required_zone_is_reported(unprotected):
     fails = _fails(ess_clearance(unprotected))
     assert len(fails) == 1 and "declares no REQUIRED clearance zone" in fails[0].message
@@ -303,6 +305,7 @@ def test_a_battery_with_no_required_zone_is_reported(unprotected):
 
 # --- the guard ------------------------------------------------------------------------
 
+@pytest.mark.slow
 def test_every_ess_rule_answers_not_applicable_on_a_house_with_no_battery(catlin_plan):
     """A house with no ESS is not a house failing the ESS rules — and it is not a house
     that *could not be evaluated* for them either.

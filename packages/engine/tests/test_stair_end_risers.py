@@ -54,6 +54,7 @@ def _with_element_replaced(plan, tag, **updates):
 
 
 # ------------------------------------------------------------------ 1. the regression
+@pytest.mark.slow
 def test_a_flight_stopping_at_the_joist_tops_fails(catlin_plan):
     """ST-B2M, rewound to the datum-derived rise that shipped until 2026-09-11.
 
@@ -127,6 +128,7 @@ def test_a_coating_is_a_sourced_zero_not_a_missing_number(catlin_model):
     assert depth == 0.0
 
 
+@pytest.mark.slow
 def test_an_unstated_finish_depth_is_unknown_not_zero(catlin_model):
     """Strip the plank's thickness and the flight must refuse to answer.
 

@@ -331,6 +331,7 @@ def test_an_item_may_not_be_both_pinned_and_externally_accepted(tmp_path) -> Non
 
 # --- the gates --------------------------------------------------------------------------
 
+@pytest.mark.slow
 def test_draft_passes_on_the_local_calc_and_sealed_does_not(catlin_plan, tmp_path) -> None:
     """The requirement the whole two-gate split exists for: draft approval is what permits a
     permit-ready printoff, and it must not wait on a professional signature."""

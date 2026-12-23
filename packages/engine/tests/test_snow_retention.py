@@ -213,6 +213,7 @@ def test_snow_clamps_are_priced_separately_from_pv_allowance():
     assert estimate["total"]["high"] == 60
 
 
+@pytest.mark.slow
 def test_catlin_components_export_in_glb(catlin_model_ro):
     from typehaus.emit.gltf.emitter import emit_gltf_dict
 

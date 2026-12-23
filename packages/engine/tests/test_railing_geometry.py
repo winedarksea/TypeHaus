@@ -239,6 +239,7 @@ def handrail_findings(catlin_plan):
     return _handrail_findings(catlin_plan)
 
 
+@pytest.mark.slow
 def test_the_house_passes_on_measured_geometry_not_on_authored_claims(handrail_findings):
     assert handrail_findings
     left = [f for f in handrail_findings if f.result is not Result.PASS]
@@ -247,6 +248,7 @@ def test_the_house_passes_on_measured_geometry_not_on_authored_claims(handrail_f
     assert any("as drawn" in f.message for f in handrail_findings)
 
 
+@pytest.mark.slow
 def test_a_handrail_that_stops_short_of_its_flight_now_fails(catlin_plan):
     """The defect the rule shipped with: ``continuous=True`` is a default, not evidence."""
     from typehaus.model.structure import Railing
@@ -272,6 +274,7 @@ def test_a_handrail_that_stops_short_of_its_flight_now_fails(catlin_plan):
     assert any("R311.7.8.2" in (f.code_ref or "") for f in failures)
 
 
+@pytest.mark.slow
 def test_a_stated_diameter_outside_type_i_fails(catlin_plan):
     """R311.7.8.3 Type I circular is 1-1/4" to 2"; a 3" bar is not graspable."""
     from typehaus.model.structure import Railing

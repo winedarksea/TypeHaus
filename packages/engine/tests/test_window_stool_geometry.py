@@ -72,6 +72,7 @@ def test_stools_fit_their_windows_and_reverse_with_the_wall(catlin_model_ro):
     assert window_stool_prism(wall, opening, replace(stool, depth_m=None)) is None
 
 
+@pytest.mark.slow
 def test_stool_shape_reaches_the_viewer_and_glb(catlin_model_ro):
     payload = model_to_dict(catlin_model_ro)
     rows = payload["window_stools"]
@@ -112,6 +113,7 @@ def test_stool_shape_reaches_the_viewer_and_glb(catlin_model_ro):
             assert color == pytest.approx(_authored_material_color(authored))
 
 
+@pytest.mark.slow
 def test_stools_export_as_ifc_moldings(catlin_model_ro, catlin_ifc_path):
     import ifcopenshell
     import ifcopenshell.util.element

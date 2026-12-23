@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 
+import pytest
 from typehaus.emit.draw.callouts import (
     CALLOUT_LAYER,
     DERIVED_SERIES,
@@ -22,6 +23,7 @@ from typehaus.emit.draw.scene import Polyline, Text
 from typehaus.emit.draw.section import build_center_section
 
 
+@pytest.mark.slow
 def test_the_two_numberings_agree(catlin_model_ro, catlin_sheet_index):
     """The load-bearing assertion in this module.
 
@@ -52,6 +54,7 @@ def test_details_number_by_family_with_headroom(catlin_model_ro):
     assert numbers == sorted(numbers, key=sheet_sort_key)
 
 
+@pytest.mark.slow
 def test_a_detail_keeps_its_number_in_both_sets(catlin_sheet_index):
     """Every detail is numbered before the set filter, so the permit set drops sheets
     without renumbering the ones it keeps. A callout pointing at A-541.4 must not move
