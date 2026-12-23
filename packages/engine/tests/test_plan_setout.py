@@ -24,7 +24,7 @@ def test_a_drain_is_the_authored_point_then_the_port_then_an_open_item(catlin_mo
     from types import SimpleNamespace
 
     from typehaus.emit.draw.plan_setout import drains, open_setouts, setout_nodes
-    from typehaus.library.placeables import TOILET
+    from typehaus.library.placeables import LAVATORY, TOILET, TUB
 
     room = SimpleNamespace(tag="R", storey="S", clear_face=((0, 0), (3, 0), (3, 3), (0, 3)))
     half = [v.meters / 2 for v in TOILET.footprint]
@@ -36,11 +36,12 @@ def test_a_drain_is_the_authored_point_then_the_port_then_an_open_item(catlin_mo
 
     def house(kind, authored=None):
         element = SimpleNamespace(tag="W", type_ref=kind.tag, drain_position=authored)
+        placed = SimpleNamespace(**{**vars(item), "type_ref": kind.tag})
         library = SimpleNamespace(fixture_types=(kind,))
         plan = SimpleNamespace(
             library=library, by_tag=lambda _tag: element, storeys=(),
             elements_of_kind=lambda _kind: (SimpleNamespace(tag="R", name="Bath 1"),))
-        return SimpleNamespace(plan=plan, rooms=(room,), walls=(), canvas_objects=(item,))
+        return SimpleNamespace(plan=plan, rooms=(room,), walls=(), canvas_objects=(placed,))
 
     bare = house(TOILET.model_copy(update={"ports": ()}))
     assert open_setouts(bare, ("R",)) == ["Bath 1 toilet: flange location not set."]
@@ -48,6 +49,14 @@ def test_a_drain_is_the_authored_point_then_the_port_then_an_open_item(catlin_mo
     authored = house(TOILET, SimpleNamespace(xy_m=(1.0, 2.6)))
     assert drains(authored, ("R",))[0].at == (1.0, 2.6)
     assert not open_setouts(authored, ("R",))
+    # An approximate port is one to confirm, whatever product is chosen; a lav's is in the wall.
+    tub = drains(house(TUB.model_copy(update={"product_ref": "P"}),
+                       SimpleNamespace(xy_m=(1.0, 2.6))), ("R",))[0]
+    assert tub.nominal and tub.in_floor and not drains(authored, ("R",))[0].nominal
+    assert all(n.text.endswith("*") for n in setout_nodes(
+        house(TUB, SimpleNamespace(xy_m=(1.0, 2.6))), ("R",)))
+    lav = drains(house(LAVATORY, SimpleNamespace(xy_m=(1.0, 2.6))), ("R",))[0]
+    assert lav.nominal and not lav.in_floor
 
 
 def test_casework_schedule_has_every_top_and_its_hosts(catlin_model_ro):

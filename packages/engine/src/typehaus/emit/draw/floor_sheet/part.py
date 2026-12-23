@@ -195,7 +195,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
         _emit_whole_length(c, model, storey, frame, y, half)
     # No mark stands past the match line: that ground is on the other sheet.
     emit_references(c, house, storey, frame, {"S": "SWE", "N": "NWE"}.get(half, "SWEN"))
-    jambs = emit_jambs(c, model, storey, frame.located)
+    jambs = emit_jambs(c, model, storey, frame.located, poche)
     if y is not None:
         emit_match_line(c, y, frame, half == "S", (
             "MATCH LINE", f"{view.beyond}, {'NORTH' if half == 'S' else 'SOUTH'}"

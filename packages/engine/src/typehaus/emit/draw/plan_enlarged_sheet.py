@@ -29,9 +29,15 @@ from typehaus.emit.draw.floor_sheet.walls import (
 )
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.open_items import OpenItem, open_items_table
-from typehaus.emit.draw.plan_enlarged_items import NOMINAL, Item, group_items
-from typehaus.emit.draw.plan_enlarged_strings import bodies, drain_marks, room_size, setouts
-from typehaus.emit.draw.plan_setout import drains, open_setouts
+from typehaus.emit.draw.plan_enlarged_items import Item, group_items
+from typehaus.emit.draw.plan_enlarged_strings import (
+    bodies,
+    centerlines,
+    drain_marks,
+    room_size,
+    setouts,
+)
+from typehaus.emit.draw.plan_setout import NOMINAL, drains, open_setouts
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.sheet_frame import view_scale
@@ -120,13 +126,17 @@ def _drawn(house: ResolvedModel, group, scale: float) -> Canvas:
     features.emit_columns(c, model, group.level)
     features.emit_placeables(c, model, group.level, {}, rooms=rooms)
     _items(c, items)
-    drain_marks(c, drains(model, rooms))
+    found = drains(model, rooms)
+    drain_marks(c, found)
     labels.emit_opening_marks(c, model, group.level, set(), poche)
     emit_room_names(c, model, group.level, {}, only=rooms)
     standing = bodies(model, group.level, rooms)
-    taken = union_all([*standing.values(), *setouts(c, model, group.rooms, standing)])
+    strings = setouts(c, model, group.rooms, standing)
+    taken = union_all([*standing.values(), *strings])
     for face in faces.values():
         room_size(c, face, taken, region)
+    for shape in (*strings, *centerlines(found)):   # no number stands on one
+        c.keep_clear(shape, HARD)
     _numbers(c, items)
     apart = _APART.get()
     if apart is not None and view_scale() is not None:
@@ -290,9 +300,9 @@ def _notes(model, rooms) -> list[str]:
     out = ["Dimensions run to finished wall faces, and from the center of each drain or basin. "
            "CLR is clear floor, to the 1/2\" below. Heights are above the finished floor; "
            "blocking heights are to its lower edge."]
-    if any(drain.nominal and drain.in_floor for drain in drains(model, rooms)):
-        out.append(f"{NOMINAL} The usual place for this fixture's drain. Confirm it on the "
-                   "fixture bought before cutting the floor.")
+    if any(drain.nominal for drain in drains(model, rooms)):
+        out.append(f"{NOMINAL} A usual place for this drain, not a measured one. Confirm it on "
+                   "the fixture bought before setting the pipe.")
     return out + [f"Dashed outline: {text}." for text in zones]
 
 

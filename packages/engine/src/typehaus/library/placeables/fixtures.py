@@ -87,10 +87,10 @@ def _drain(x: float, y: float, z: float, size: float, down: bool, notes: str,
                         notes=notes),)
 
 
-#: No maker: the trap's wall outlet height is the house's own usual figure.
+#: No source: a common height for a lavatory's wall outlet, a placeholder until one is bought.
 LAV_OUTLET_AFF_IN = 20.0
-_LAV_OUTLET = ('Nominal: 1 1/2" wall outlet on the basin centerline, 20" above the floor. '
-               "Confirm on the vanity and trap bought.")
+_LAV_OUTLET = ('Nominal, no source: 1 1/2" wall outlet on the basin centerline, 20" '
+               "above the floor. Confirm on the vanity and trap bought.")
 
 
 def lav_drain(depth: float, mount: float = 0.0) -> tuple[ServicePort, ...]:
@@ -98,11 +98,13 @@ def lav_drain(depth: float, mount: float = 0.0) -> tuple[ServicePort, ...]:
     return _drain(0.0, depth / 2.0, LAV_OUTLET_AFF_IN - mount, 1.5, False, _LAV_OUTLET)
 
 
-#: 8 1/4" off the end and 14 5/8" off the back of a 60 x 30 alcove tub.
+#: 8 1/4" off the end framing and 14 5/8" off the back framing of a 60 x 30 alcove.
 def _tub_drain(right: bool = False) -> tuple[ServicePort, ...]:
     return _drain(21.75 if right else -21.75, 0.375, 0.0, 1.5, True,
-                  "Nominal: Sterling 71370116 / 71370126 spec sheet, drain 8 1/4\" from the end "
-                  "and 14 5/8\" from the back wall. Confirm on the tub bought.")
+                  "Nominal: Sterling 71370116 (left) / 71370126 (right) spec sheets, 5-6-2020, "
+                  "p.2, drain 8 1/4\" from the end studs and 14 5/8\" from the back studs, "
+                  "https://resources.kohler.com/plumbing/sterling/pdf/71370126_spec.pdf. "
+                  "Confirm on the tub bought.")
 
 
 # The tank stands against the finished wall, so 12" rough is 12" from the back of the footprint.

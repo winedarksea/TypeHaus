@@ -77,8 +77,11 @@ def test_an_inside_door_is_set_out_from_the_studs_beside_it(catlin_model_ro) -> 
     with set_paper(ARCH_D):
         scene = floorplan_sheet("main", view)(catlin_model_ro)
     at = jamb.point((jamb.edge + jamb.face) / 2.0)
-    near = [n for n in scene.nodes if isinstance(n, Text) and n.content == '2 1/4"'
-            and abs(n.anchor[0] - at[0]) + abs(n.anchor[1] - at[1]) < 24.0]
+    # D22a's string is at the same corner, so each says which door it is.
+    texts = {n.content for n in scene.nodes if isinstance(n, Text)}
+    assert 'D22a: 4"' in texts
+    near = [n for n in scene.nodes if isinstance(n, Text) and n.content == 'D24: 2 1/4"'
+            and abs(n.anchor[0] - at[0]) + abs(n.anchor[1] - at[1]) < 36.0]
     assert near
 
 

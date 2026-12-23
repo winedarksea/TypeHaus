@@ -33,6 +33,7 @@ _FRONT_M = 48 * M_PER_IN
 #: How far past its own body a drain's back wall may stand and still be its rough-in wall.
 _BACK_SLACK_M = 3.0 * M_PER_IN
 _CLEAR_STEP_IN = 0.5
+NOMINAL = "*"                #: marks a drain to confirm on the fixture bought
 _WING_M = 2.5 * M_PER_IN      #: a wall thinner than this in a room is its finish, not a wing
 
 
@@ -43,7 +44,7 @@ class Drain:
     item: object                     #: the canvas object
     kind: object                     #: its type
     at: tuple[float, float] | None
-    in_floor: bool = False           #: under the body: a flange, a tub or a shower drain
+    in_floor: bool = False           #: down through the floor under the body, not into a wall
 
     @property
     def water_closet(self) -> bool:
@@ -54,9 +55,13 @@ class Drain:
 
     @property
     def nominal(self) -> bool:
-        """Off a usual rough-in, with no product chosen to read it from."""
+        """Its type gives it as approximate, whatever product is chosen."""
         port = drain_port(self.kind)
-        return port is not None and not port.is_exact() and self.kind.product_ref is None
+        return port is not None and not port.is_exact()
+
+    @property
+    def star(self) -> str:
+        return NOMINAL if self.nominal else ""
 
 
 def drain_port(kind):
@@ -83,8 +88,11 @@ def drains(model: ResolvedModel, rooms) -> list[Drain]:
             at = authored.xy_m
         elif port is not None and (point := placed_port_point(model, item.tag, port)):
             at = point[:2]
-        # Under the body, not on its face: a wall-drained lav's drain sits on its back edge.
-        in_floor = at is not None and not kind.basin and Polygon(item.footprint).buffer(
+        # Under the body, not on its face or in the wall behind it (a carrier's waste), and
+        # down: a basin's only where its port says so.
+        way = port.direction if port is not None else None
+        down = not kind.basin if way is None else way[2] < -0.5
+        in_floor = at is not None and down and Polygon(item.footprint).buffer(
             -M_PER_IN).contains(Point(at))
         out.append(Drain(item, kind, at, in_floor))
     return out
@@ -122,7 +130,7 @@ def setout_nodes(model: ResolvedModel, rooms: tuple[str, ...]) -> list[ArchDimen
         if abs(math.sin(2 * theta)) > 1e-3:   # turned off square: its drain, off the walls
             if drain.in_floor:
                 for name, way in (("x", (1.0, 0.0)), ("y", (0.0, 1.0))):
-                    out += _nearer(drain.at, way, walls, f"{fixture.tag}-{name}")
+                    out += _nearer(drain.at, way, walls, f"{fixture.tag}-{name}", drain.star)
             continue
         back = (-math.sin(theta), math.cos(theta))
         side = (math.cos(theta), math.sin(theta))
@@ -138,12 +146,12 @@ def setout_nodes(model: ResolvedModel, rooms: tuple[str, ...]) -> list[ArchDimen
         if drain.in_floor:
             aft = ((origin[0] - fixture.position[0]) * back[0]
                    + (origin[1] - fixture.position[1]) * back[1])
-            out += (_string(origin, back, walls, [], f"{fixture.tag}-back",
-                            limit=reach - aft + _BACK_SLACK_M)   # a wall it stands against
-                    or _nearer(origin, back, walls, f"{fixture.tag}-back"))
+            out += (_string(origin, back, walls, [], f"{fixture.tag}-back",   # a wall it is against
+                            limit=reach - aft + _BACK_SLACK_M, star=drain.star)
+                    or _nearer(origin, back, walls, f"{fixture.tag}-back", drain.star))
         elif not (drain.kind.basin or drain.at is not None):
             continue   # nothing to measure from: an open item
-        out += _nearer(origin, side, walls, f"{fixture.tag}-side")
+        out += _nearer(origin, side, walls, f"{fixture.tag}-side", drain.star)
         obstacles = [Polygon(obj.footprint) for obj in placed
                      if obj.room == fixture.room and obj.tag != fixture.tag
                      and not Polygon(obj.footprint).intersection(body).area > 1e-6  # its filler
@@ -156,7 +164,8 @@ def setout_nodes(model: ResolvedModel, rooms: tuple[str, ...]) -> list[ArchDimen
             beside = [_string(start, (sign * side[0], sign * side[1]), walls, obstacles,
                               f"{fixture.tag}-beside{int(sign)}", limit=_SIDE_M)
                       for sign in (1.0, -1.0)]
-            seen = {d.text for d in out if d.ends[0].name.startswith(f"{fixture.tag}-side")}
+            seen = {d.text.rstrip(NOMINAL) for d in out
+                    if d.ends[0].name.startswith(f"{fixture.tag}-side")}
             nearest = min((d for found in beside for d in found), key=_length, default=None)
             out += [nearest] if nearest is not None and nearest.text not in seen else []
         elif Service.WATER_HOT in drain.kind.needs and not drain.kind.basin:
@@ -182,9 +191,9 @@ def _finished(model: ResolvedModel, tag: str, face: Polygon):
     return (face.difference(union_all(inside)) if inside else face).boundary
 
 
-def _nearer(start, way, walls, key: str) -> list[ArchDimension]:
+def _nearer(start, way, walls, key: str, star: str = "") -> list[ArchDimension]:
     """The string to the nearer finished wall, fore or aft of ``start`` along ``way``."""
-    found = [_string(start, (sign * way[0], sign * way[1]), walls, [], key)
+    found = [_string(start, (sign * way[0], sign * way[1]), walls, [], key, star=star)
              for sign in (1.0, -1.0)]
     return min((f for f in found if f), key=lambda f: _length(f[0]), default=[])
 
@@ -200,7 +209,7 @@ def _same_band(obj, fixture) -> bool:
 
 
 def _string(start, direction, walls, obstacles, key: str, clear: bool = False,
-            limit: float = _RAY_M) -> list[ArchDimension]:
+            limit: float = _RAY_M, star: str = "") -> list[ArchDimension]:
     """One string from ``start`` to the first face along ``direction``; none if it is
     shorter than an inch (the fixture is against that face)."""
     ray = LineString([start, (start[0] + direction[0] * _RAY_M,
@@ -218,7 +227,7 @@ def _string(start, direction, walls, obstacles, key: str, clear: bool = False,
     # floor is stated as no more than there is.
     inches = distance / M_PER_IN
     text = (inches_text(math.floor(inches / _CLEAR_STEP_IN + 0.02) * _CLEAR_STEP_IN) + " CLR"
-            if clear else inches_text(round(inches * 8) / 8))
+            if clear else inches_text(round(inches * 8) / 8) + star)
     return [ArchDimension(ends=(NamedPoint(xy=p0, name=f"{key}-0"),
                                 NamedPoint(xy=p1, name=f"{key}-1")),
                           p0=p0, p1=p1, offset=0.0, text=text)]

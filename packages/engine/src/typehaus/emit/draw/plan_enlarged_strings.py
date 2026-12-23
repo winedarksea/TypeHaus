@@ -40,6 +40,20 @@ def drain_marks(c: Canvas, found: list[Drain]) -> None:
         c.keep_clear(Point(x, y).buffer(1.6 * _DRAIN_IN), HARD)
 
 
+def centerlines(found: list[Drain]) -> list[Polygon]:
+    """Each basin's own, front to back."""
+    out = []
+    for drain in found:
+        if drain.kind.basin:
+            (x, y), turn = to_in(drain.item.position), math.radians(
+                drain.item.rotation_degrees or 0.0)
+            dx, dy = -100.0 * math.sin(turn), 100.0 * math.cos(turn)
+            body = Polygon([to_in(p) for p in drain.item.footprint]).buffer(0)
+            out.append(LineString([(x - dx, y - dy), (x + dx, y + dy)]).intersection(
+                body).buffer(0.5))
+    return out
+
+
 def bodies(model, storey: str, rooms) -> dict[str, Polygon]:
     """What stands on the floor below the plan's cut, by tag."""
     cut = floor_z(model, storey) + PLAN_CUT_HEIGHT_M
