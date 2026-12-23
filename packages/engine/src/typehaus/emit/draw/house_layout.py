@@ -13,7 +13,8 @@ from difflib import get_close_matches
 from typing import TYPE_CHECKING
 
 from typehaus.checks.print_layout import PrintLayoutError, SheetLayout
-from typehaus.emit.draw.callouts import sheet_sort_key
+from typehaus.emit.draw.callouts import detail_view_id, sheet_sort_key
+from typehaus.emit.draw.detail_derive import derive_detail_slices
 from typehaus.emit.draw.paper import scale_for_label
 from typehaus.emit.draw.pdf_navigation import DISCIPLINES
 from typehaus.emit.draw.sheet_sets import in_set, is_number_prefix, named
@@ -51,6 +52,38 @@ def lay_out(base: list[SheetSpec], layout: Iterable[SheetLayout],
                                    f"{sheet.number}; give it another number or list its view")
         out.append(_sheet(sheet, views, home))
     return in_order(out)
+
+
+def drawn_ids(model, preferences: Preferences | None) -> Preferences | None:
+    """``preferences`` with each detail that repeats another's drawing named as that other.
+
+    Which of two alike is drawn follows the geometry, so a house may list either.
+    """
+    options = preferences.print_options if preferences is not None else None
+    if options is None:
+        return preferences
+    asked = {*(view_id for sheet in options.sheets for view_id, _scale in sheet.views),
+             *options.permit_add, *options.permit_drop}
+    if not any(name.startswith("detail.") for name in asked):
+        return preferences
+    drawn = {f"detail.{d.key}": detail_view_id(d) for d in derive_detail_slices(model)
+             if d.twin_of}
+    if not asked & set(drawn):
+        return preferences
+    sheets, placed = [], set()
+    for sheet in options.sheets:   # both of a pair listed: the first keeps the drawing
+        views = []
+        for view_id, scale in sheet.views:
+            view_id = drawn.get(view_id, view_id)
+            if view_id not in placed:
+                placed.add(view_id)
+                views.append((view_id, scale))
+        if views:
+            sheets.append(replace(sheet, views=tuple(views)))
+    return replace(preferences, print_options=replace(
+        options, sheets=tuple(sheets),
+        permit_add=tuple(drawn.get(name, name) for name in options.permit_add),
+        permit_drop=tuple(drawn.get(name, name) for name in options.permit_drop)))
 
 
 def in_order(sheets: Iterable[SheetSpec]) -> list[SheetSpec]:
