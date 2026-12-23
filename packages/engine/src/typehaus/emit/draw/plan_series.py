@@ -23,7 +23,15 @@ from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
 from typehaus.emit.draw.paper import ARCH_SCALES, scale_for_label
 from typehaus.emit.draw.print_report import collect_issues, emit, graded_labels, hold_issues
 from typehaus.emit.draw.sheet_frame import set_paper
-from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, Size, keep_out, overlaps, viewport_box
+from typehaus.emit.draw.sheet_geometry import (
+    PAD_IN,
+    STROKE_IN,
+    Rect,
+    Size,
+    keep_out,
+    overlaps,
+    viewport_box,
+)
 from typehaus.emit.draw.sheet_writer import without_titles
 from typehaus.emit.draw.stamp_clear import clear_with_one_of
 from typehaus.emit.draw.view_caption import Caption, caption_places
@@ -342,8 +350,8 @@ class _Room:
         vx, vy, vw, vh = viewport_box(paper)
         self._ink = x0, y0, x1, y1 = laid.reach.on(laid.scale)
         self._stamp = keep_out(paper)
-        self.x = (vx - x0, vx + vw - x1)
-        self.y = (vy - y0, vy + vh - y1)
+        self.x = (vx + STROKE_IN - x0, vx + vw - STROKE_IN - x1)
+        self.y = (vy + STROKE_IN - y0, vy + vh - STROKE_IN - y1)
         self._arrow = (vx + vw - _ARROW_IN, vy + vh - _ARROW_IN, vx + vw, vy + vh + PAD_IN)
 
     def holds(self, at: Size) -> bool:

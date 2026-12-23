@@ -41,7 +41,7 @@ from typehaus.emit.draw.foundation_schedule import (
     under_slab_text,
 )
 from typehaus.emit.draw.open_items import open_cell
-from typehaus.emit.draw.structural_common import elevation_feet, feet_inches
+from typehaus.emit.draw.structural_common import elevation_text, feet_inches
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:
@@ -94,8 +94,8 @@ def _datum_note(model: ResolvedModel) -> str:
     zero = next((s.tag for s in model.plan.storeys if abs(s.elevation.meters) < 1e-6), None)
     base = (f"the {zero.replace('-', ' ')} floor level" if zero is not None
             else "the project datum")
-    return (f"Elevations (EL.) are in decimal feet from {base}, 0.00'. Design finished grade is "
-            f"{elevation_feet(grade_datum(model))}.")
+    return (f"Elevations (EL.) are in feet and inches from {base}, 0'-0\". Design finished "
+            f"grade is {elevation_text(grade_datum(model))}.")
 
 
 def _narrow_joint_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
@@ -237,7 +237,6 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
         FAN_SPACE_LENGTH,
         fan_space,
     )
-    from typehaus.emit.draw.elevation_annotate import feet_inches_signed
     from typehaus.emit.draw.roof_sheet import vent_ends
 
     if not risers:
@@ -251,14 +250,14 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
     for riser in sorted(risers, key=lambda r: r.tag):
         top = tops.get(riser.tag)
         lines.append(f"Run a {riser.diameter_of('radon').inches:.0f}\" radon vent to "
-                     + (f"EL. {elevation_feet(top)} ({feet_inches_signed(top)}), "
+                     + (f"EL. {elevation_text(top)}, "
                         if top is not None else "") + "12\" above the roof.")
         window = fan_space(model, riser)
         if window is not None:
             lines.append(f"Keep a {FAN_SPACE_DIAMETER.inches:.0f}\" diameter × "
                          f"{FAN_SPACE_LENGTH.inches / 12:.0f} ft space clear on the vent for a "
-                         f"future fan, EL. {elevation_feet(window[0])} to "
-                         f"{elevation_feet(window[1])} (subpart 5).")
+                         f"future fan, EL. {elevation_text(window[0])} to "
+                         f"{elevation_text(window[1])} (subpart 5).")
         box = model.plan.by_tag(riser.fan_power_ref) if riser.fan_power_ref else None
         circuit = circuits.get(getattr(box, "circuit", None) or "")
         if box is None or circuit is None:

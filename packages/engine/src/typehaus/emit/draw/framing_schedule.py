@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections import Counter
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
@@ -14,6 +15,7 @@ from typehaus.emit.draw.framing_levels import (
     FramedLevel,
     jamb_studs,
     joist_spacing_in,
+    opening_for_header,
     scheduled_members,
 )
 from typehaus.emit.draw.open_item_checks import size_item
@@ -177,17 +179,28 @@ def header_schedule(model: ResolvedModel, headers: Sequence[tuple], over: str,
 def _unmarked_headers(model: ResolvedModel, walls: Sequence[ResolvedWall],
                       marked: set[tuple[str, str]]) -> list[tuple]:
     """One row a size, ``No mark``: what the framer builds over a door in a light partition."""
-    alike: dict[tuple[str, str], list[float]] = {}
+    alike: dict[tuple[str, str], list[tuple[float, str]]] = {}
     for wall in walls:
         for member in wall.members:
             if member.category != "header" or (wall.tag, member.child_key) in marked:
                 continue
             key = header_size(member), end_words(model, wall, member)
-            alike.setdefault(key, []).append(member.length_m)
+            opening = member.opening_tag or opening_for_header(model, wall, member)
+            alike.setdefault(key, []).append((member.length_m, opening))
     return [("No mark", size, " to ".join(dict.fromkeys(
-                (feet_inches(min(lengths)), feet_inches(max(lengths))))),
-             jambs, str(len(lengths)), "Walls with no load")
-            for (size, jambs), lengths in sorted(alike.items())]
+                (feet_inches(min(found)[0]), feet_inches(max(found)[0])))),
+             jambs, str(len(found)), _marks_over(model, [tag for _length, tag in found]))
+            for (size, jambs), found in sorted(alike.items())]
+
+
+def _marks_over(model: ResolvedModel, tags: Sequence[str]) -> str:
+    """``D4 × 3, D24``: the openings' plan marks alone, which are many over light walls."""
+    from typehaus.emit.draw.plan_marks import opening_type_marks
+
+    marks = opening_type_marks(model)
+    count = Counter(marks.get(tag, "Wall opening") for tag in tags)
+    return ", ".join(f"{mark} × {n}" if n > 1 else mark for mark, n in sorted(
+        count.items(), key=lambda item: (item[0][:1], int(re.sub(r"\D", "", item[0]) or 999))))
 
 
 def header_size(member) -> str:

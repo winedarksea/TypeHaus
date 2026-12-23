@@ -42,7 +42,7 @@ from typehaus.emit.draw.schedules.unheated_heat import (
     unheated_heat_items,
     unheated_rooms,
 )
-from typehaus.emit.draw.structural_common import elevation_feet, feet_inches
+from typehaus.emit.draw.structural_common import elevation_text, feet_inches
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence
 from typehaus.model.enums import PipeSystem
@@ -314,7 +314,7 @@ def _radon_row(model: ResolvedModel, gaps: list[OpenItem]) -> Line:
     where = "outside, on the wall" if riser.wall_ref else "in the attic"
     cited = view_index(model).cite("foundation.plan")
     return ("RADON FAN", f"Passive vent, no fan now. Place for a future fan: on the vent pipe "
-            f"{where}, EL. {elevation_feet(low)} to {elevation_feet(high)}"
+            f"{where}, EL. {elevation_text(low)} to {elevation_text(high)}"
             + (f" (see {cited})" if cited else ""), _DESIGN)
 
 

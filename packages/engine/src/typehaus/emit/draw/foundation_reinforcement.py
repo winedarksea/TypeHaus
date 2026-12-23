@@ -23,7 +23,7 @@ from typehaus.emit.draw.foundation_marks import (
 )
 from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import elevation_feet, feet_inches, inches_text
+from typehaus.emit.draw.structural_common import elevation_text, feet_inches, inches_text
 from typehaus.model.rebar import is_reinforced
 from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.concrete import concrete_spec_of
@@ -245,7 +245,7 @@ def column_reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
         span = column_span(model, posts[0])
         rows.append((mark, column_size_text(posts[0]),
                      feet_inches(span[1] - span[0]) if span else "—",
-                     elevation_feet(span[1]) if span else "—", mark_list(on) or "—",
+                     elevation_text(span[1]) if span else "—", mark_list(on) or "—",
                      f"{concrete.fc_psi:,.0f} psi" if concrete is not None else open_cell(CONCRETE),
                      cells["vertical"], cells["ties"], cells["dowels"],
                      _cover_text(spec, concrete) or open_cell(COVER),

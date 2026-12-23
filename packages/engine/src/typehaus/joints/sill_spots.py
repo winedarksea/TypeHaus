@@ -11,13 +11,15 @@ from typehaus.resolve.sill_solids import framed_on_the_pour
 
 #: An anchor's least distance from a plate's end: 7 bolt diameters is 3 1/2" (R403.1.6), and
 #: the MASA's own is 4" (ESR-2555).
-_LEAST_END_M = 4.0 * M_PER_IN
+LEAST_END_M = 4.0 * M_PER_IN
+#: R403.1.6's most.
+MOST_END_M = 12.0 * M_PER_IN
 #: Two anchors in one plate stand at least a 3" washer apart.
 _LEAST_APART_M = 3.0 * M_PER_IN
 #: Two run ends this close are one corner.
 _CORNER_M = 6.0 * M_PER_IN
 #: The shortest plate piece that holds two anchors.
-LEAST_TWO_ANCHOR_M = 2.0 * _LEAST_END_M + _LEAST_APART_M
+LEAST_TWO_ANCHOR_M = 2.0 * LEAST_END_M + _LEAST_APART_M
 
 
 def anchor_spots(length_m: float, rules: SillPlateAnchorRules) -> list[float]:
@@ -29,7 +31,7 @@ def anchor_spots(length_m: float, rules: SillPlateAnchorRules) -> list[float]:
     """
     if length_m < LEAST_TWO_ANCHOR_M:
         return [length_m / 2.0]
-    end = min(rules.end_distance_in * M_PER_IN, max(length_m / 4.0, _LEAST_END_M))
+    end = min(rules.end_distance_in * M_PER_IN, max(length_m / 4.0, LEAST_END_M))
     between, pitch = length_m - 2.0 * end, rules.mudsill_anchor_pitch_ft * FT_TO_M
     count = max(rules.minimum_anchors_per_run, math.ceil(between / pitch - 1e-9) + 1)
     return [end + between * index / (count - 1) for index in range(count)]

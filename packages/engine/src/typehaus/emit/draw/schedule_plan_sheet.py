@@ -42,6 +42,7 @@ from typehaus.emit.draw.schedules.paged_tables import (
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, view_scale
 from typehaus.emit.draw.sheet_geometry import (
     PAD_IN,
+    STROKE_IN,
     Rect,
     Size,
     content_box,
@@ -60,7 +61,6 @@ _ROOMY = 0.5             #: a plan at 1/2" or more gives up a scale step before 
 _GAP_IN = 0.40           #: between the plan and its schedules
 _MIN_BESIDE_IN = 5.0     #: a narrower strip beside the plan holds no schedule
 _MIN_UNDER_IN = 3.0
-_STROKE_IN = 0.02        #: half the heaviest pen, kept off the viewport's clip
 _ARROW_IN = 0.80         #: the north arrow's corner of the viewport
 _CAPTION_W_IN = 6.2     #: the lower left corner the plan's own caption takes
 _LABEL_ROOM_IN = 3.0     #: paper the labels of a held plan may use past the drawing
@@ -187,8 +187,8 @@ def _round(scene: Scene, frame: Frame) -> Frame:
     """``frame`` grown to hold the lettering too, which a small scale prints past the work."""
     x, y, w, h = frame.viewport
     ink = _inked(scene, frame)
-    x0, y0 = min(x, ink[0] - _STROKE_IN), min(y, ink[1] - _STROKE_IN)
-    x1, y1 = max(x + w, ink[2] + _STROKE_IN), max(y + h, ink[3] + _STROKE_IN)
+    x0, y0 = min(x, ink[0] - STROKE_IN), min(y, ink[1] - STROKE_IN)
+    x1, y1 = max(x + w, ink[2] + STROKE_IN), max(y + h, ink[3] + STROKE_IN)
     per = 12.0 / frame.scale
     return frame.model_copy(update={
         "viewport": (x, y, x1 - x0, y1 - y0),
@@ -222,7 +222,7 @@ def _place(scene: Scene, frame: Frame, paper: tuple[float, float], key: KeyPlan 
 
     vx, vy, vw, vh = viewport_box(paper)
     ink = _inked(scene, frame)
-    ink = (ink[0] - _STROKE_IN, *ink[1:])
+    ink = (ink[0] - STROKE_IN, *ink[1:])
     stamp = keep_out(paper)
     arrow = (vx + vw - _ARROW_IN, vy + vh - _ARROW_IN, vx + vw, vy + vh + PAD_IN)
     avoid = (arrow, *((stamp,) if stamp else ()), *((key.rect(paper),) if key else ()))
@@ -238,7 +238,7 @@ def _place(scene: Scene, frame: Frame, paper: tuple[float, float], key: KeyPlan 
     elif beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
         frame = _shifted(frame, vx - ink[0])
     elif under >= _MIN_UNDER_IN:
-        frame = _shifted(frame, max(0.0, vx - ink[0]), vy + vh - ink[3])
+        frame = _shifted(frame, max(0.0, vx - ink[0]), vy + vh - STROKE_IN - ink[3])
     else:
         return frame, None
     if stamp is not None and origin is None:

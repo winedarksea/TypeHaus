@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.braced_wall_nailing import nailing_items
 from typehaus.emit.draw.braced_wall_portal_bolts import bolt_items
 from typehaus.emit.draw.braced_wall_portals import portal_items
 from typehaus.emit.draw.issue_status import BRACING
@@ -40,4 +41,5 @@ def braced_wall_open_items(model: ResolvedModel, storey: str,
         for panel in resolved_braced_wall_panels(model, tag)[1]:
             items.append(OpenItem(f"Braced wall panel {panel.tag} {panel.reason}.",
                                   "Designer, before framing", key=f"panel:{panel.tag}"))
-    return items + bolt_items(model, graded) + portal_items(model, graded)
+    return (items + nailing_items(model, graded) + bolt_items(model, graded)
+            + portal_items(model, graded))

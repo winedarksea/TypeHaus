@@ -34,6 +34,7 @@ from typehaus.emit.draw.foundation_reinforcement import (
     plain_concrete_walls,
     stated_walls,
 )
+from typehaus.emit.draw.foundation_stone import stone_items
 from typehaus.emit.draw.open_items import OpenItem
 from typehaus.findings import GATE_OK, Finding, Result, Severity
 from typehaus.model.enums import ControlLayer, LayerFunction
@@ -103,7 +104,8 @@ def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
     from typehaus.emit.draw.foundation_frost_notes import frost_notes
 
     marks = foundation_marks(model)
-    depth = (profile or get_profile(DEFAULT_PROFILE_NAME)).frost_depth_in
+    used = profile or get_profile(DEFAULT_PROFILE_NAME)
+    depth = used.frost_depth_in
     replaced = frost_notes(model, depth, marks)[1] if depth is not None else []
     raised = {finding.check_id.rsplit(".", 1)[-1]: finding
               for finding in foundation_sheet_findings(model)}
@@ -141,7 +143,7 @@ def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
         items.append(OpenItem(f"Footings {mark_list(replaced)}: frost protection by soil "
                               "replacement needs acceptance.",
                               "Building official and engineer"))
-    return items
+    return items + stone_items(model, used.irc_base)
 
 
 def bare_slabs(model: ResolvedModel) -> list[str]:

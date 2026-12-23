@@ -8,21 +8,23 @@ from typehaus.emit.draw.braced_wall_portal_bolts import house_bolt_items
 from typehaus.emit.draw.foundation_marks import foundation_marks, foundation_walls, mark_list
 from typehaus.emit.draw.open_items import cited
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import M_TO_FT, feet_inches
+from typehaus.emit.draw.structural_common import M_TO_FT, feet_inches, inches
+from typehaus.joints.sill_ends import PlateAnchors, plate_anchors
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 
 def anchorage_schedule(model: ResolvedModel) -> ScheduleTable:
-    """Each anchor by what it sits on: part, pitch, count, and the marks that carry it.
+    """Each anchor by what it sits on: part, pitch, end distance, count and marks.
 
     Authored cast-in bolts when the house has them; otherwise the anchors
     ``takeoff/anchors`` derives along the sill-plate returns.
     """
     return ScheduleTable(
         title="SILL ANCHOR SCHEDULE",
-        columns=("CAST INTO", "ANCHOR", "MAX SPACING", "QTY"),
+        columns=("CAST INTO", "ANCHOR", "MAX SPACING", "FROM PLATE ENDS", "QTY"),
         rows=tuple(_anchor_bolt_rows(model) or _mudsill_anchor_schedule_rows(model)),
-        notes=(_least_note(model),
+        notes=(_least_note(model), *_end_notes(model),
                *(f"Portal frame panels also need anchor bolts{cited(item.key)}."
                  for item in house_bolt_items(model))),
     )
@@ -37,6 +39,31 @@ def _least_note(model: ResolvedModel) -> str:
     if one_anchor_pieces(model, anchored_sill_returns(model, config.sill_plate_takeoff_category)):
         note += f"; 1 at the middle of a plate under {feet_inches(LEAST_TWO_ANCHOR_M)} long"
     return note + "."
+
+
+def _plates(model: ResolvedModel) -> list[PlateAnchors]:
+    from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as config
+
+    return plate_anchors(model, config.sill_plate_anchors, config.sill_plate_takeoff_category)
+
+
+def _end_notes(model: ResolvedModel) -> list[str]:
+    from typehaus.joints.sill_spots import LEAST_END_M, MOST_END_M
+
+    if _anchor_bolt_rows(model) or not _plates(model):
+        return []
+    return [f"From plate ends: as drawn, from each end of every plate piece. Keep an end anchor "
+            f"{inches(LEAST_END_M)} to {inches(MOST_END_M)} from the end (IRC "
+            "R403.1.6: at most 12\", at least 7 bolt diameters)."]
+
+
+def _end_text(plates: list[PlateAnchors]) -> str:
+    """The end anchors' distances as laid: one figure, or the least to the most."""
+    ends = [round(end / M_PER_IN * 8.0) / 8.0 for p in plates if not p.single for end in p.ends_m]
+    if not ends:
+        return "Middle of the plate"
+    least, most = (feet_inches(v * M_PER_IN) for v in (min(ends), max(ends)))
+    return least if least == most else f"{least} to {most}"
 
 
 def _part_text(part: str) -> str:
@@ -74,7 +101,7 @@ def _anchor_bolt_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
         hosts = {marks[tag] for bolt in items for tag in getattr(bolt, "connects", ())
                  if tag in marks}
         rows.append((mark_list(hosts) or "Concrete", _part_text(size) if size else "—",
-                     "As placed on plan", str(len(items))))
+                     "As placed on plan", "As placed on plan", str(len(items))))
     return rows
 
 
@@ -89,14 +116,22 @@ def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]
     rules = config.sill_plate_anchors
     foundation_tags = {wall.tag for wall in foundation_walls(model)}
     solid_tags = {solid.tag for solid in model.solids}
+
+    def place(pour: str) -> str:
+        return ("Top of wall" if pour in foundation_tags
+                else "Slab" if pour in solid_tags else "Concrete")
+
     grouped: dict[tuple[str, str, str], list[str]] = {}
     for spot in mudsill_anchor_stations(model, rules, config.sill_plate_takeoff_category):
-        where = ("Top of wall" if spot.pour_tag in foundation_tags
-                 else "Slab" if spot.pour_tag in solid_tags else "Concrete")
-        grouped.setdefault((spot.storey, where, hardware_for_role(spot.role).model),
-                           []).append(spot.pour_tag)
+        grouped.setdefault((spot.storey, place(spot.pour_tag),
+                            hardware_for_role(spot.role).model), []).append(spot.pour_tag)
+    plates: dict[tuple[str, str, str], list[PlateAnchors]] = {}
+    for plate in _plates(model):
+        part = hardware_for_role(plate.role).model
+        plates.setdefault((plate.storey, place(plate.pour_tag), part), []).append(plate)
     marks = foundation_marks(model).concrete
     pitch = f"{feet_inches(rules.mudsill_anchor_pitch_ft / M_TO_FT)} O.C."
     return [(f"{where} {mark_list({marks[tag] for tag in pours if tag in marks})}".strip(),
-             _part_text(part), pitch, str(len(pours)))
-            for (_storey, where, part), pours in sorted(grouped.items())]
+             _part_text(part), pitch, _end_text(plates.get((storey, where, part), [])),
+             str(len(pours)))
+            for (storey, where, part), pours in sorted(grouped.items())]

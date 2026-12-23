@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.model_memo import memo
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.typography import feet_inches_8th, level_feet_inches
 from typehaus.model.assembly import FramingSpec
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
@@ -52,9 +52,14 @@ def inches_text(total_inches: float) -> str:
         f"{sign}{numerator}/{denominator}\""
 
 
+def elevation_text(meters: float) -> str:
+    """Elevation off the project datum in feet and inches, as the sections print a level."""
+    return level_feet_inches(meters / M_PER_IN)
+
+
 def elevation_feet(meters: float) -> str:
     """Elevation in decimal feet off the project datum (the zero floor level, not grade):
-    the surveying convention a footing schedule and a site plan share."""
+    the site plan's surveying convention."""
     return f"{meters * M_TO_FT:+.2f}'"
 
 

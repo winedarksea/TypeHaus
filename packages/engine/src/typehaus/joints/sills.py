@@ -27,7 +27,7 @@ from typehaus.hardware.config import FT_TO_M, SillPlateAnchorRules, UpliftTieRul
 from typehaus.hardware.connector_dimensions import LATERAL_TIE_PLATE_DIMENSIONS
 from typehaus.hardware.plan_geometry import centerline_endpoints
 from typehaus.joints.model import axis_of
-from typehaus.joints.sill_spots import anchor_spots, board_span, pin_spots
+from typehaus.joints.sill_spots import MOST_END_M, anchor_spots, board_span, pin_spots
 from typehaus.joints.strap_corners import placed as _placed
 from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.model.enums import ConnectorKind
@@ -153,8 +153,6 @@ _ANCHOR_HALF_WIDTH_M = 1.5 * M_PER_IN
 _LEAF_M = 0.125 * M_PER_IN
 #: An anchor this close across a strap's run stands on the same sill.
 _SAME_SILL_M = 6.0 * M_PER_IN
-#: R403.1.6: an anchor within 12" of each plate end. A move past it is not made; the clash shows.
-_CODE_END_M = 12.0 * M_PER_IN
 
 
 def _authored_strap_frames(model: ResolvedModel) -> list:
@@ -212,7 +210,7 @@ def _clear_of_straps(model: ResolvedModel, rules: SillPlateAnchorRules, sill_cat
                     else -1.0
                 step, axis = inward * clear - along, d
                 at = (station.point_m[0] - end[0]) * d[0] + (station.point_m[1] - end[1]) * d[1]
-                if abs(at + step) > _CODE_END_M:
+                if abs(at + step) > MOST_END_M:  # not made past it; the clash shows
                     continue
             elif (station.axis != strap_axis and station.role == ROLE_SILL_ANCHOR_BOLT
                   and abs(across) < off_leaf):

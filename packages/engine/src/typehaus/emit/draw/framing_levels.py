@@ -218,7 +218,7 @@ def _wall_headers(model: ResolvedModel, walls: tuple) -> tuple:
             if member.category != "header":
                 continue
             out.append((wall, member, member.opening_tag
-                        or _opening_for_header(model, wall, member)))
+                        or opening_for_header(model, wall, member)))
     return tuple(out)
 
 
@@ -248,7 +248,7 @@ def _band_headers(model: ResolvedModel, floor: ResolvedFloor) -> tuple[tuple, fr
     return tuple(out), frozenset(plies)
 
 
-def _opening_for_header(model: ResolvedModel, wall: ResolvedWall, member) -> str:
+def opening_for_header(model: ResolvedModel, wall: ResolvedWall, member) -> str:
     """Name the opening a header spans by matching midpoints along the wall axis."""
     midpoint = ((member.p0[0] + member.p1[0]) / 2.0, (member.p0[1] + member.p1[1]) / 2.0)
     for opening in model.openings:

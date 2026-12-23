@@ -72,7 +72,7 @@ from typehaus.emit.draw.schedule_block import (
     emit_block_columns,
     metrics_for,
 )
-from typehaus.emit.draw.structural_common import elevation_feet, inches
+from typehaus.emit.draw.structural_common import elevation_text, inches
 from typehaus.emit.draw.structural_dimensions import drawn_box, emit_structural_tiers
 from typehaus.emit.draw.typography import DIM_STRING_PT, model_in_per_pt
 from typehaus.emit.draw.view_index import view_index
@@ -200,7 +200,7 @@ def _labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: flo
                 f"foundation:step-{index}",
                 "\n".join(filter(None, (
                     f"STEP {inches(upper.z0_m - lower.z0_m)}", step_station(model, lower, upper),
-                    f"{elevation_feet(lower.z0_m)} TO {elevation_feet(upper.z0_m)}"))), at,
+                    f"{elevation_text(lower.z0_m)} TO", elevation_text(upper.z0_m)))), at,
                 0.2, scale, within, 47, _STEP_ANGLES))
     for hold in cast_holds(model):
         if part.holds(hold.at[1]):
@@ -264,7 +264,7 @@ def _slab_labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale
             continue
         mark = marks.slab[slab.tag]
         long = (f"{mark} {slab_use(model, slab).upper()}\n{inches(slab.z1_m - slab.z0_m)} "
-                f"CONCRETE\nTOP EL. {elevation_feet(slab.z1_m)}")
+                f"CONCRETE\nTOP EL. {elevation_text(slab.z1_m)}")
         taken = [Polygon(f.outline) for f in bearing_solids(model)
                  if Polygon(f.outline).intersects(visible)]
         taken += [LineString(pair).buffer(0.02) for line in tile_lines(model)
