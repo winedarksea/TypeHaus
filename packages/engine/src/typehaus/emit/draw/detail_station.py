@@ -114,7 +114,9 @@ def _flatwork_beside(model, cond, walls):
     if base is None or cond.kind.value not in _AT_GRADE:
         return
     (x0, y0), (x1, y1) = base.axis
-    out = wall_outward_normal(base, model)
+    # The clad wall over it knows its outside; a bare one-layer foundation wall does not.
+    clad = next((w for w in walls if not w.is_foundation), base)
+    out = wall_outward_normal(clad, model)
     reach = base.thickness_m + _BESIDE_M
     strip = LineString(base.axis).buffer(reach, cap_style="flat")
     for solid in model.solids:

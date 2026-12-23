@@ -21,12 +21,14 @@ from typehaus.hardware.esr2920 import STANDARD_CLEAR_SPAN_IN
 from typehaus.quantities import M_PER_IN, m, pt
 from typehaus.resolve.compass import wall_outward_normal
 from typehaus.resolve.connector_geometry.embedded_straps import EmbeddedStrap, first_stud_z_m
+from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.model import ResolvedModel
 
 KEY = "strap_at_floor"           #: the detail's key: its view id is ``detail.strap_at_floor``
 TITLE = "Hold-down strap past a floor, typical"
 _TOL_IN = 1.0 / 16.0
 _PEN = LADDER[-1]                #: over the cut outline it stands against
+_WIDE_M = 3.0 * M_PER_IN         #: an STHD's width on the stud
 _MARGIN_M = 0.10                 #: paper past either end of the strap
 _IN_M, _OUT_M = 0.42, 0.30       #: the floor shown inside the wall, the ground outside
 
@@ -76,17 +78,29 @@ def strap_detail(model: ResolvedModel):
     (x0, y0), (x1, y1) = wall.axis
     direction = "y" if abs(x1 - x0) >= abs(y1 - y0) else "x"
     station, across = strap.leaf_xy if direction == "y" else strap.leaf_xy[::-1]
+    station = _on_a_stud(wall, 0 if direction == "y" else 1, station)
     low, high = wall_u_extent(wall, direction, station, across)
     outward = wall_outward_normal(wall, model)[1 if direction == "y" else 0]
     west, east = (_IN_M, _OUT_M) if outward > 0 else (_OUT_M, _IN_M)
     foot, top = ends_m(model, strap)
     view = Slice(uid="", tag="D-strap-at-floor", kind=SliceKind.DETAIL, title=TITLE,
-                 cut_origin=pt(m(strap.leaf_xy[0]), m(strap.leaf_xy[1])),
+                 cut_origin=pt(m(station), m(across)) if direction == "y" else pt(
+                     m(across), m(station)),
                  cut_direction=direction,
                  crop=(pt(m(low - west), m(foot - _MARGIN_M)),
                        pt(m(high + east), m(top + _MARGIN_M))))
     return DerivedDetail(key=KEY, condition=joint, transition=None, view=view,
                          direction=direction, station=station)
+
+
+def _on_a_stud(wall, axis: int, at: float) -> float:
+    """``at`` moved within the strap's own width onto a stud it is nailed to."""
+    half = _WIDE_M / 2.0
+    laps = [(max(min(spans), at - half), min(max(spans), at + half)) for member in wall.members
+            if member.category in ("stud", "king", "corner", "jack")
+            for spans in ([p[axis] for p in member_footprint(member)[0]],)]
+    laps = [(a, b) for a, b in laps if b - a > 0.2 * M_PER_IN]
+    return min(((a + b) / 2.0 for a, b in laps), key=lambda u: abs(u - at), default=at)
 
 
 def shown(model: ResolvedModel, derived) -> list[EmbeddedStrap]:
@@ -95,7 +109,7 @@ def shown(model: ResolvedModel, derived) -> list[EmbeddedStrap]:
     (a, b) = (corner.xy_m for corner in derived.view.crop)
     span = sorted((a[0], b[0]))
     return [s for s in model.embedded_straps
-            if abs(s.leaf_xy[at] - derived.station) < 1.5 * M_PER_IN
+            if abs(s.leaf_xy[at] - derived.station) < _WIDE_M / 2.0
             and span[0] <= s.leaf_xy[1 - at] <= span[1]]
 
 
