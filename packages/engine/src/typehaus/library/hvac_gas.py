@@ -104,6 +104,7 @@ def _furnace(tag: str, model: str, input_btuh: int, output_btuh: int,
         tag=tag, name=f"Goodman {model} gas furnace, {input_btuh // 1000}k, 96% AFUE, 2-pipe",
         # SS-GM9S96 p.5: 28 3/4 in. deep over the doors (23 in. is the side panel).
         footprint=(inch(width_in), inch(28.75)), height=inch(height_in),
+        min_circuit_ampacity_a=10.3, max_overcurrent_a=15,  # p.3, both sizes
         plan_symbol="goodman-gm9s96-upflow", fuel="natural_gas", afue=0.96, venting="direct_vent",
         input_btuh=input_btuh, heating_output_btuh=output_btuh,
         utilization_connection="fastened",

@@ -7,6 +7,8 @@ gutter solids. A label for a piece the cut does not pass through is dropped, nev
 
 from __future__ import annotations
 
+import math
+
 from typehaus.emit.draw.annotate import LabelSpec, dodge, place_column, wrap_label
 from typehaus.emit.draw.scene import IRNode, Leader, NamedPoint
 from typehaus.emit.draw.typography import TEXT_PT
@@ -93,23 +95,26 @@ def solid_anchor(model, direction: str, station: float, clad_out: float,
 
 
 def roof_labels(model, roof, clad_out: float, junction_z: float, out_sign: float,
-                slope: float, roofing: bool = True) -> list[tuple[Anchor, str]]:
-    """The roofing and vent-mat leaders, only for layers the roof actually has."""
+                slope: float, roofing: bool = True, climbs: bool = True,
+                ) -> list[tuple[Anchor, str]]:
+    """The roofing and vent-mat leaders, only for layers the roof actually has. At a rake
+    the roof does not climb along the cut."""
     bands = {layer.function.value: (lo, hi)
              for (layer, lo, hi) in above_structure_bands(model, roof)}
 
-    def mid(function: str) -> float:
-        lo, hi = bands[function]
-        return junction_z + (lo + hi) / 2.0 * slope
+    def mid(function: str, inboard: float) -> float:
+        lo, hi = bands[function]   # and the roof has climbed since the face it is read at
+        rise = math.sqrt(max(0.0, slope * slope - 1.0)) if climbs else 0.0
+        return junction_z + (lo + hi) / 2.0 * slope + inboard * rise
 
     entries: list[tuple[Anchor, str]] = []
     if roofing and "cladding" in bands:
         roofing = next(layer for layer, _, _ in above_structure_bands(model, roof)
                        if layer.function.value == "cladding")
         material = model.plan.library.material(roofing.material_ref)
-        entries.append(((clad_out - out_sign * 6.0, mid("cladding")), material.name))
+        entries.append(((clad_out - out_sign * 6.0, mid("cladding", 6.0)), material.name))
     if "airgap" in bands:
-        entries.append(((clad_out - out_sign * 3.0, mid("airgap")),
+        entries.append(((clad_out - out_sign * 3.0, mid("airgap", 3.0)),
                         "vent mat intake, insect screened — the roof's only outward "
                         "drying path"))
     return entries

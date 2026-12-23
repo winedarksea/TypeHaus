@@ -124,7 +124,10 @@ Vented soffit (Vinyl Carpentry / CertainTeed, spec sheets c 01/21, distributor c
   values; the configured unit's are in the order tool.
   https://edge.sitecorecloud.io/andersencor0d3d-andersencorae0f-prod102c-dc69/media/Project/AndersenCorporation/AndersenWindows/AndersenWindows/files/product-info-sheets/100s-dual-triple-pane-glass-ss.pdf
 - Product guide 9045491 (c 2022), casement 2640: clear opening 6.30 sf, 21 11/16 in. wide,
-  41 13/16 in. high, marked as meeting 5.7 sf / 20 in. / 24 in.
+  41 13/16 in. high, marked as meeting 5.7 sf / 20 in. / 24 in. (p.21, read 2026-12-23).
+  Not meeting it: 2636 (4.33 sf) and 2630 (17 3/8 x 29 13/16 in., 3.60 sf). 3036 does: 23 3/8 x
+  35 13/16 in., 5.82 sf. Custom single casement, p.88: clear width = window - 12.103 in. (wash hinge) or
+  - 7.790 in. (widest-clear hinge); clear height = window - 5.694 in.; window = rough opening - 1/2 in.
   https://detroitmi.gov/sites/detroitmi.localhost/files/hdc-submitted-materials/2024-10/product-guide-100-series-window-door-9045491.pdf
 - "AND-N-84" was not found, so **UNVERIFIED**.
 - New-construction flanged install guide: **not retrieved**. The guide read is the
@@ -198,6 +201,8 @@ https://cdn.shopify.com/s/files/1/0794/3104/1346/files/GM9S96_GC9S96_Spec_Sheet.
     out, intake 6 in. max; Figs. 18-19 flue turned up, 3-24 in. between pipes, 12 in. min
     intake to vent.
 
+- Electrical (spec p.3): 0403AN and 0603BN, minimum circuit ampacity 10.3 A, largest breaker 15 A.
+
 **Goodman GLZS5BA2410A** (R-32 heat pump). Sources:
 
 - [S] SS-GLZS5B-R32 (2024): https://cdn.shopify.com/s/files/1/0785/1494/6352/files/GLZS5B_specs.pdf
@@ -213,6 +218,7 @@ https://cdn.shopify.com/s/files/1/0794/3104/1346/files/GM9S96_GC9S96_Spec_Sheet.
 | Long lineset | ≤ 250 ft equivalent, ≤ 200 ft linear; outdoor below indoor ≤ 80 ft rise; 0.55 oz/ft past 15 ft | T |
 | Size / clearance | 29 x 29 x 39½ in.; airflow clearance 10/10/18/20 in. (letters A/B/C/AA; mapping **UNVERIFIED**); 60 in. overhead | S, I |
 | Electrical | MCA 13.8 A, MOCP 20 A | S |
+| Cooling capacity on the CAPTA coil | **UNREAD**: the sheet's tables are for the AMST24BU1300A air handler | S |
 
 > ⚠ **AMST24BU1300A is an air handler, not a cased coil.** Its manual (AMST***U1400**, ships
 > R-410A) does not print the 1300A model:
@@ -243,6 +249,18 @@ https://www.hvacquick.com/catalog_files/Broan_B130E65RT_B130E65RS_Specs.pdf
 | Size | 5 in. ports (RT top, RS side); 16⅛ in. wide x 21 in. deep; height 21½ or 21 9/16 in. (**UNVERIFIED** which); 37 lb |
 | Recovery | recirculation defrost; SRE 67% at 32°F, 56% at −13°F (66 cfm); MERV 8 |
 | HVI 920 −13°F listing | **UNVERIFIED** (needed by 1322.0403 R403.5.5) |
+
+**Broan B160E75RT ERV** (the one used; spec sheet, Feb 2025):
+https://www.broan-nutone.com/getmedia/514709ca-fbe8-40d1-9f2b-546bbd33b698/Spec_Sheet_B160E75RT_B160E75RS_1.pdf
+
+- 120 V, 60 Hz, 2.4 A, 163 W; about 37 lb.
+
+**EZ Handrail round wall rail** (Madden Mfg. manual, Home Depot copy):
+https://images.homedepot-static.com/catalog/pdfImages/09/09daeb7d-0204-4503-b348-8a0d887be0ec.pdf
+
+- p.4-5: 1.9 in. OD Schedule 40 rail; wall bracket EZA200, end bracket EZA400, wall return EZA575,
+  5 in. splice EZA650. p.8 step 15: brackets every 4 to 6 ft into solid studs.
+- Load rating and bracket projection: **not printed**.
 
 **Broan Sahale BKSH130SS** (spec sheet, AJ Madison copy):
 https://assets.ajmadison.com/ajmadison/itemdocs/BKSH130-spec_sheet.pdf

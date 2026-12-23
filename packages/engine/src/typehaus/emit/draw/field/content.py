@@ -193,6 +193,8 @@ def _keys(own, drawing: Drawing) -> tuple[Drawing, ...]:
     said, found = set(drawing.words()), []
     for island in getattr(joined, "geoms", (joined,)):
         nodes = tuple(own.nodes[i] for i in sorted(outside) if island.intersects(outside[i]))
+        if any(getattr(node, "name", "") == "level-marker" for node in nodes):
+            continue   # the levels beside a section: its own scene labels its floors
         key = Drawing("key", own.model_copy(update={"nodes": nodes, "notes": ()}), own.frame)
         words = set(key.words())
         if words - said:
