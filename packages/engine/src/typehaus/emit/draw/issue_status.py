@@ -62,6 +62,8 @@ _PLAIN = {
 SURVEY = _PLAIN[SURVEY_LABEL]
 HEADERS = _PLAIN["Headers up to 8' (IRC R602.7 tables) and wall roles"]
 SHEATHING = _PLAIN["Wall sheathing joints on framing"]
+#: The roof-deck-and-shear-wall calculation, by one name on every sheet.
+LATERAL = _PLAIN["Roof diaphragm and shear panel load path"]
 BRACING = _PLAIN["Wall bracing — braced wall lines, panels and end conditions"]
 TRUSS_DESIGN = _PLAIN["Roof framing outside the rafter span table"]
 

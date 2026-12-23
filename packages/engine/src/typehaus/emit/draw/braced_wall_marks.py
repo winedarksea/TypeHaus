@@ -7,6 +7,7 @@ here is graded: a line carries the evaluation and end conditions the checks made
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from typehaus.checks.structural.braced_wall_panels import (
@@ -31,6 +32,7 @@ from typehaus.resolve.braced_walls import (
     KIND_INTERIOR,
     BracedWallLine,
     braced_wall_lines,
+    diaphragm_roof_over,
     line_openings,
     resolved_braced_wall_panels,
 )
@@ -132,6 +134,18 @@ def line_marks(model: ResolvedModel) -> dict[Key, str]:
             mark = str(index + 1) if direction == "y" else _letter(index)
             marks.update(dict.fromkeys(keys, mark))
     return marks
+
+
+def shear_wall_words(model: ResolvedModel, roofs: Sequence[str]) -> str:
+    """``SW1 on S-103.2``: the engineered walls that take ``roofs``' wind load."""
+    index, found = view_index(model), {}
+    level = {s.tag: primary.tag for primary, here in model.plan.levels() for s in here}
+    for (storey, tag), mark in line_marks(model).items():
+        line = next(x for x in drawn_lines(model, storey) if x.tag == tag)
+        if (line.kind == KIND_ENGINEERED and diaphragm_roof_over(model, line.wall_tags) in roofs
+                and (sheet := index.cite(f"bracing.{level.get(storey, storey)}"))):
+            found.setdefault(sheet, []).append(mark)
+    return "; ".join(f"{', '.join(marks)} on {sheet}" for sheet, marks in found.items())
 
 
 def _letter(index: int) -> str:

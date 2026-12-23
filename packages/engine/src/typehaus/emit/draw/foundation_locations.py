@@ -22,9 +22,10 @@ from typehaus.emit.draw.foundation_marks import (
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import core_words
-from typehaus.resolve.model import ResolvedModel, ResolvedWall
+from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 
 _FLUSH_M = 0.02   #: collinear walls, and a change of wall where two meet
+Box = tuple[float, float, float, float]
 Span = tuple[float, float]  #: both the same where a center is given
 Item = tuple[str, str, Span, Span]  #: mark, what, east, north
 
@@ -119,6 +120,35 @@ def _changes(model: ResolvedModel, marks: FoundationMarks) -> list[Item]:
                 out.append((run[2], "Wall", *((span, run[3]) if along == 0
                                               else (run[3], span))))
     return out
+
+
+def step_station(model: ResolvedModel, lower: ResolvedSolid, upper: ResolvedSolid) -> str:
+    """``40'-10" EAST``: where the deeper footing ends, from the corner this table measures from."""
+    deep, high = (Polygon(solid.outline).bounds for solid in (lower, upper))
+    along = _step_axis(deep, high)
+    if along is None:
+        return ""
+    at = min((deep[along], deep[2 + along]),
+             key=lambda end: abs(end - (high[along] + high[2 + along]) / 2.0))
+    box = structure_box(structures(model), ((deep[0] + deep[2]) / 2.0, (deep[1] + deep[3]) / 2.0))
+    if box is None:
+        return ""
+    away = at - box[along]
+    ahead, behind = (("EAST", "WEST"), ("NORTH", "SOUTH"))[along]
+    return f"{feet_inches(abs(away))} {ahead if away > -1e-3 else behind}"
+
+
+def _step_axis(deep: Box, high: Box) -> int | None:
+    """Which way the step runs: 0 east-west, 1 north-south."""
+    for axis in (0, 1):  # end to end, or a gap apart
+        if min(deep[2 + axis], high[2 + axis]) - max(deep[axis], high[axis]) < _FLUSH_M:
+            return axis
+    # At a corner the strips overlap, and only one of their centerlines crosses the step.
+    for strip, other in ((high, deep), (deep, high)):
+        axis = 0 if strip[2] - strip[0] >= strip[3] - strip[1] else 1
+        if other[1 - axis] <= (strip[1 - axis] + strip[3 - axis]) / 2.0 <= other[3 - axis]:
+            return axis
+    return None
 
 
 def _run_spans(run: Run) -> tuple[Span, Span]:

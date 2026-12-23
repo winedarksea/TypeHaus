@@ -9,7 +9,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from typehaus.emit.draw.braced_wall_marks import shear_wall_words
 from typehaus.emit.draw.element_places import element_places, where_words
+from typehaus.emit.draw.issue_status import LATERAL
 from typehaus.emit.draw.roof_framing_level import roof_sheet
 from typehaus.emit.draw.roof_framing_notes import submittal_rule
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
@@ -28,7 +30,7 @@ _KINDS = {
     "deck_tie": "Deck tied to the building beside it",
     "girder_footing": "Footing under a wall that carries a beam",
     "glulam_beam": "Glulam deck beam",
-    "lateral_system": "Wind path through the roof deck to the walls",
+    "lateral_system": LATERAL,
     "post_bearing": "Post bearing on framing",
     SUPPLIER_KIND: "Roof trusses",
     "retaining_system": "Retaining walls acting together: sliding and tipping",
@@ -130,7 +132,8 @@ def _where(model: ResolvedModel, places: dict, records: list) -> str:
         names = " and ".join(roof_name(model, k) if i == 0 else roof_name(model, k).lower()
                              for i, k in enumerate(keys))
         on = ", ".join(s for s in sheets if s)
-        return names + (f", {on}" if on else "")
+        walls = shear_wall_words(model, keys) if records[0].kind == "lateral_system" else ""
+        return names + (f", {on}" if on else "") + (f"; {walls}" if walls else "")
     if records[0].kind in _SEVERAL:
         keys = [t for r in records for t in (r.key, *r.element_tags)]
     return (where_words(places, keys)

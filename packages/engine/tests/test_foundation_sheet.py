@@ -65,7 +65,8 @@ def test_s100_has_a_keyed_foundation_schedule(catlin_model):
     assert titles == ["FOOTING AND PAD SCHEDULE", "FOUNDATION LOCATIONS",
                       "FOUNDATION WALL SCHEDULE", "FOOTING BED SCHEDULE", "SLAB-ON-GRADE SCHEDULE",
                       "FOUNDATION REINFORCEMENT SCHEDULE", "CAST COLUMN SCHEDULE",
-                      "SILL ANCHOR SCHEDULE", "CAST-IN SLEEVE SCHEDULE"]
+                      "SILL ANCHOR SCHEDULE", "HOLD-DOWNS CAST IN THE CONCRETE",
+                      "CAST-IN SLEEVE SCHEDULE"]
 
 
 @pytest.mark.parametrize("house", ["catlin_model", "starter_model"])
@@ -76,7 +77,7 @@ def test_s100_marks_on_the_plan_and_schedule_rows_are_the_same_set(house, reques
     called = {(kind, mark) for item in scene.annotation_requests
               for kind in ["sleeve" if ":sleeve-" in item.key else "mark"]
               for mark in re.findall(r"\b\d+\b" if kind == "sleeve" else
-                                     r"\b(?:FW|GB|F|B|P|C|S)\d+\b", item.text)}
+                                     r"\b(?:FW|GB|HD|F|B|P|C|S)\d+\b", item.text)}
     keyed = {("sleeve" if table.columns[0] == "NO." else "mark", row[0])
              for table in build_foundation_schedules(model)
              if table.columns[0] in ("MARK", "NO.") for row in table.rows
@@ -171,7 +172,8 @@ def test_s100_prints_no_reinforcement_schedule_for_a_plain_pour(catlin_model, mo
     monkeypatch.setattr(schedule, "_reinforced_elements", lambda model: [])
     monkeypatch.setattr(schedule, "stated_walls", lambda model: [])
     assert {row[1:] for row in reinforcement_schedule(catlin_model).rows} == {
-        ("None", "—", "—"), ("Not stated", "—", "—"), ("None; fiber only", "—", "—")}
+        ("None", "—", "—"), ("Not stated", "—", "—"), ("None; fiber only", "—", "—"),
+        ("None; #4 grounding electrode bar where shown", "—", "—")}
     monkeypatch.setattr(schedule, "unreinforced", lambda model: [])
     titles = [table.title for table in build_foundation_schedules(catlin_model)]
     assert "FOUNDATION REINFORCEMENT SCHEDULE" not in titles
@@ -232,9 +234,9 @@ def test_s100_a_stone_footing_has_no_mix_and_no_steel_to_state(catlin_model):
     mark = foundation_marks(catlin_model).footing["FT-GF-E"]
     table = next(t for t in build_foundation_schedules(catlin_model) if "FOOTING" in t.title)
     assert next(row for row in table.rows if row[0] == mark)[4] == "None; crushed stone"
-    plain = next(row[0] for row in reinforcement_schedule(catlin_model).rows
-                 if row[1] == "None")
-    assert plain.startswith("F1, F2, FW6")
+    steel = {row[1]: row[0] for row in reinforcement_schedule(catlin_model).rows}
+    assert steel["None"].startswith("F2, FW6")
+    assert steel["None; #4 grounding electrode bar where shown"] == "F1"
 
 
 def test_s100_leaves_joints_to_the_crew_but_guards_the_slab_that_is_a_strut(

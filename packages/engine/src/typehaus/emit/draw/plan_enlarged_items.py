@@ -10,7 +10,7 @@ from shapely.geometry import Point, Polygon
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.features import built_in
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, wall_shape
-from typehaus.emit.draw.plan_setout import Drain, drains
+from typehaus.emit.draw.plan_setout import Drain, drains, stud_setouts
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
@@ -25,7 +25,7 @@ _SERVICES = {"water_hot": "Supplies", "water_cold": "Supplies"}
 
 @dataclass
 class Item:
-    row: tuple[str, str, str, str, str]      #: item, size, height, rough-in, blocking
+    row: tuple[str, ...]     #: item, size, height, rough-in, drain to studs, blocking
     shapes: list[Polygon] = field(default_factory=list)
     drawn: bool = False                      #: the floor plan's own ink leaves it out
     panel: bool = False
@@ -41,6 +41,7 @@ def group_items(model: ResolvedModel, storey: str, faces: Mapping[str, Polygon])
               if r.tag in faces}
     rank = {"Fixture": 0, "Appliance": 1, "Equipment": 2, "Furniture": 3}
     drained = {d.item.tag: d for d in drains(model, faces)}
+    to_studs = stud_setouts(model, faces)
     found: dict[tuple, Item] = {}
     objects = [o for o in model.canvas_objects if o.room in faces and o.kind in rank
                and len(o.footprint) >= 3 and o.type_ref in types]
@@ -57,6 +58,7 @@ def group_items(model: ResolvedModel, storey: str, faces: Mapping[str, Polygon])
         floor = floors[obj.room]
         row = (kind.name, _size(model, obj, kind, w, d), _height(obj, kind, floor),
                _rough_in(model, obj, kind, floor, drained.get(obj.tag)),
+               to_studs.get(obj.tag, ""),
                _blocking(model, storey, obj, shape, floor, pads))
         item = found.setdefault((rank[obj.kind], row), Item(row))
         item.shapes.append(shape)
@@ -75,10 +77,10 @@ def _panels(model, faces) -> list[Item]:
             continue
         name = getattr(model.plan.library.material(panel.material_ref), "name", "") or "Wall panel"
         band = f"{_in(panel.band_z0_m)} to {_in(panel.band_z1_m)}"
-        item = out.setdefault((name,), Item((f"Wall panel: {name}", "", band, "", ""),
+        item = out.setdefault((name,), Item((f"Wall panel: {name}", "", band, "", "", ""),
                                             drawn=True, panel=True))
         if band not in item.row[2]:
-            item.row = (*item.row[:2], f"{item.row[2]}; {band}", "", "")
+            item.row = (*item.row[:2], f"{item.row[2]}; {band}", "", "", "")
         item.shapes.append(Polygon([to_in(p) for p in panel.outline]).buffer(0.3))
     return list(out.values())
 

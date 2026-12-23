@@ -15,7 +15,7 @@ from typehaus.checks._authoring import engineered as _engineered
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.structural.published import graded_against_published
+from typehaus.checks.structural.published import drift_reason, graded_against_published
 from typehaus.engineering import item_id
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import ConnectorKind
@@ -230,8 +230,7 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                 (roof.tag,), code="IRC R802.4"))
             continue
         profile = rafters[0].profile
-        spacings = {round(_spacing_in(roof, rafters), 1)}
-        spacing_in = spacings.pop()
+        spacing_in = round(_spacing_in(roof, rafters), 1)
         allowable = _RAFTER_SPAN_FT.get((profile, spacing_in))
         if allowable is None:
             # An engineered profile: no sawn-lumber row reaches it. Its maker publishes a
@@ -262,6 +261,26 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
     if not out:
         out.append(_unknown(cid, "the model resolves no roofs"))
     return out
+
+
+def rafter_table_read(plan, roof) -> tuple[float, str] | None:
+    """(longest horizontal span ft, the table row in its words) of a roof whose rafters
+    ``rafter_span`` passes, for a sheet to print."""
+    rafters = [member for member in roof.members if member.category == "rafter"]
+    if not rafters or plan.project.site.ground_snow_load_psf != 50.0:
+        return None
+    profile, spacing = rafters[0].profile, round(_spacing_in(roof, rafters), 1)
+    span, limit = _horizontal_run_ft(roof, rafters), _RAFTER_SPAN_FT.get((profile, spacing))
+    words = (f"IRC Table R802.4.1, {profile} SPF No. 2 at {spacing:.0f}\" o.c., 50 psf ground "
+             f"snow: {limit or 0.0:.1f} ft")
+    if limit is None:
+        row = getattr(plan.by_tag(roof.tag), "published_span", None)
+        if row is None or drift_reason(
+                row, profile, spacing_in=spacing, demand_psf=_ROOF_SNOW_PSF + _ROOF_DEAD_PSF,
+                high_end=_high_end(roof, rafters)) is not None:
+            return None
+        limit, words = row.span.meters / _M_PER_FT, f"{row.table}. {row.source}"
+    return (span, words) if span <= limit + 1e-6 else None
 
 
 def _high_end(roof, rafters) -> str | None:

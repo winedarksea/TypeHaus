@@ -13,6 +13,7 @@ from typehaus.resolve.model import ResolvedModel
 
 def differing_block(model: ResolvedModel, shown: Iterable) -> list[ScheduleBlock]:
     """The odd ones of each mark by place, then what all the others are."""
+    from typehaus.emit.draw.opening_level import basis_words
     from typehaus.emit.draw.schedules.opening_facts import hinge_side, located, room_of
     from typehaus.emit.draw.schedules.openings import _fi, mark_key, ro_sill_m
 
@@ -42,7 +43,8 @@ def differing_block(model: ResolvedModel, shown: Iterable) -> list[ScheduleBlock
     rows = [(mark, place_words(where), *rest) for mark, where, *rest in rows]
     if all(row[3] == "—" for row in rows):
         heads, rows = heads[:-1], [row[:-1] for row in rows]
-    note = "Sill is the bottom of the rough opening, above the floor level."
+    note = ("Sill is the bottom of the rough opening, above the "
+            f"{basis_words(model, [o for found in groups.values() for o in found])}.")
     if len(heads) == 4:
         note += " Hinge is the side the sash hangs on, seen from outside."
     return [ScheduleTable("SAME MARK, DIFFERENT SILL OR HINGE" if len(heads) == 4

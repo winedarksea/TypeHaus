@@ -226,14 +226,16 @@ def name_radon(c: Canvas, found: list[tuple[float, float]]) -> None:
 
 
 def leader(c: Canvas, at: tuple[float, float], lines,
-           kind: DimensionKind | None = None, room: Polygon | None = None) -> bool:
+           kind: DimensionKind | None = None, room: Polygon | None = None,
+           cross: float = 1.5) -> bool:
     """``lines`` in the clear paper nearest ``at``, a line back to it; else they are lost.
-    Words about a thing in ``room`` stay in it where they can."""
+    Words about a thing in ``room`` stay in it where they can; ``cross`` is what running the
+    line through a mark costs, in paper inches."""
     from typehaus.emit.draw.floor_sheet.labels import _stack, _stack_size
 
     w, h = _stack_size(c, lines)
     p = c.per
-    spots = [(spot, 1.2 * (i * i + j * j) ** 0.5 * 0.12 + 1.5 * c.crosses(at, spot)
+    spots = [(spot, 1.2 * (i * i + j * j) ** 0.5 * 0.12 + cross * c.crosses(at, spot)
               + 0.8 * c.through(at, spot) + (2.0 if room is not None and not room.contains(
                   box(spot[0] - w / 2, spot[1] - h / 2, spot[0] + w / 2, spot[1] + h / 2))
                   else 0.0))

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 from typehaus.emit.draw.elevation_annotate import grade_datum
 from typehaus.emit.draw.foundation_frost_notes import frost_notes
 from typehaus.emit.draw.foundation_geometry import narrow_joints
+from typehaus.emit.draw.foundation_holds import cast_holds
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     drain_kind,
@@ -65,16 +66,20 @@ def foundation_general_notes(model: ResolvedModel,
                      f"adjacent finished grade (IRC R403.1.4.1, {profile.edition}).")
         notes.extend(frost_notes(model, profile.frost_depth_in, marks)[0])
     if footing_steps(model):
-        notes.append("Step footings where the plan shows a step; both bottom elevations are given "
-                     "there.")
+        notes.append("Step footings where the plan shows a step, at the distance given there from "
+                     "the outside southwest corner of the foundation. Both elevations are footing "
+                     "bottoms.")
     notes.extend(_narrow_joint_notes(model, marks))
     notes.extend(_fiber_notes(model, marks))
     notes.extend(_joint_notes(model, marks))
     notes.extend(_drainage_notes(model))
     notes.extend(_waterproofing_notes(model, marks))
-    if model.embedded_straps:
-        notes.append("Set the cast-in hold-down straps shown on the plan before the wall is "
-                     "poured. Hold-down schedule: braced wall plans.")
+    if holds := cast_holds(model):
+        what = " and ".join(word for word, found in (
+            ("straps", any(not h.carries for h in holds)),
+            ("anchor bolts", any(h.carries for h in holds))) if found)
+        notes.append(f"Set the hold-down {what} marked HD before the wall is poured, where HOLD-"
+                     "DOWNS CAST IN THE CONCRETE gives them.")
     electrodes = electrode_footings(model)
     if electrodes:
         on = mark_list({marks.footing[tag] for tag, _bar in electrodes if tag in marks.footing})
@@ -231,7 +236,8 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
         FAN_SPACE_LENGTH,
         fan_space,
     )
-    from typehaus.resolve.vent_termination import derived_termination_elevation
+    from typehaus.emit.draw.elevation_annotate import feet_inches_signed
+    from typehaus.emit.draw.roof_sheet import vent_ends
 
     if not risers:
         from typehaus.emit.draw.schedules.energy_items import RADON
@@ -239,11 +245,13 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
         return [f"{open_cell(RADON, 'Open')}: no radon vent is specified."]
     circuits = {c.tag: c for c in model.plan.library.circuits}
     lines = []
+    # The pipe's own top, as the roof plan prints it: a bundle's center clears the roof lower.
+    tops = {run: top for _at, system, top, run in vent_ends(model) if system == "radon"}
     for riser in sorted(risers, key=lambda r: r.tag):
-        top = derived_termination_elevation(model, riser)
+        top = tops.get(riser.tag)
         lines.append(f"Run a {riser.diameter_of('radon').inches:.0f}\" radon vent to "
-                     + (f"EL. {elevation_feet(top)}, 12\" above the roof." if top is not None
-                        else "12\" above the roof."))
+                     + (f"EL. {elevation_feet(top)} ({feet_inches_signed(top)}), "
+                        if top is not None else "") + "12\" above the roof.")
         window = fan_space(model, riser)
         if window is not None:
             lines.append(f"Keep a {FAN_SPACE_DIAMETER.inches:.0f}\" diameter × "

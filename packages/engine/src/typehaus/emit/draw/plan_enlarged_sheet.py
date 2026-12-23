@@ -37,7 +37,7 @@ from typehaus.emit.draw.plan_enlarged_strings import (
     room_size,
     setouts,
 )
-from typehaus.emit.draw.plan_setout import NOMINAL, drains, open_setouts
+from typehaus.emit.draw.plan_setout import NOMINAL, drains, open_setouts, stud_setouts
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.sheet_frame import view_scale
@@ -52,8 +52,8 @@ _SCALES = ((1.0, "1\" = 1'-0\""), (0.75, "3/4\" = 1'-0\""), (0.5, "1/2\" = 1'-0\
 _WALL_IN = 16.0          #: a wall beside a room is drawn whole up to this thick
 _RING_IN = 0.115
 SYMBOL, CLEAR = "A-ANNO-SYMB", "A-ANNO-CLEAR"
-_HEADS = (("NO.", 0.45), ("ITEM", 3.3), ("SIZE", 2.0), ("ABOVE FLOOR", 1.6),
-          ("ROUGH-IN", 2.5), ("BLOCKING", 2.3))
+_HEADS = (("NO.", 0.45), ("ITEM", 3.3), ("SIZE", 2.0), ("ABOVE FLOOR", 1.3),
+          ("ROUGH-IN", 2.2), ("DRAIN TO STUDS", 1.6), ("BLOCKING", 2.0))
 
 
 #: Room group -> its table and notes, where a sheet lays them out itself.
@@ -301,6 +301,9 @@ def _notes(model, rooms) -> list[str]:
     out = ["Dimensions run to finished wall faces, and from the center of each drain or basin. "
            "CLR is clear floor, to the 1/2\" below. Heights are above the finished floor; "
            "blocking heights are to its lower edge."]
+    if stud_setouts(model, rooms):
+        out.append("Drain to studs: from the same center to the face of the studs or concrete of "
+                   "the wall on that side (N, E, S or W), before its finish.")
     if any(drain.nominal for drain in drains(model, rooms)):
         out.append(f"{NOMINAL} A usual place for this drain, not a measured one. Confirm it on "
                    "the fixture bought before setting the pipe.")

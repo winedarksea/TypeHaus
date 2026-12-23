@@ -16,6 +16,7 @@ from typehaus.emit.draw.foundation_anchorage import (
     anchorage_schedule,
 )
 from typehaus.emit.draw.foundation_geometry import structure_box, structures
+from typehaus.emit.draw.foundation_holds import holds_schedule
 from typehaus.emit.draw.foundation_locations import locations_schedule
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
@@ -81,7 +82,7 @@ def build_foundation_schedules(model: ResolvedModel) -> list[ScheduleTable]:
               _wall_schedule(model, marks), _bed_schedule(model, marks),
               _slab_schedule(model, marks), reinforcement_schedule(model),
               column_reinforcement_schedule(model), anchorage_schedule(model),
-              _sleeve_schedule(model, marks)]
+              holds_schedule(model, marks), _sleeve_schedule(model, marks)]
     return [table for table in tables if table.rows]
 
 

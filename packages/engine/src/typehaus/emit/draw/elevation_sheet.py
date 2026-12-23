@@ -236,7 +236,8 @@ def _notes(model: ResolvedModel, drawn: Sequence[ProjectedElevation], index) -> 
         doors, windows = index.cite("schedule.doors"), index.cite("schedule.windows")
         sizes = [doors] if doors and doors == windows else [
             f"{what} {sheet}" for what, sheet in (("doors", doors), ("windows", windows)) if sheet]
-        out.append("Rough opening heights are above the floor elevation given."
+        out.append("Rough opening heights are above the subfloor or slab named, at the elevation "
+                   "given."
                    + (f" Sizes and types: {', '.join(sizes)}." if sizes else ""))
     if any(item.hidden for item in drawn):
         sheet = index.series("foundation.plan")

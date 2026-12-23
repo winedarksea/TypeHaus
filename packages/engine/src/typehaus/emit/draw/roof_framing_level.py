@@ -43,7 +43,12 @@ ROOF_MEMBER_CATEGORIES = (
     ("barge_rafter", "BR", "Barge rafter"),
     ("stud", "GS", "Gable-end stud"),
     ("blocking", "BK", "Eave blocking"),
+    ("ridge:board", "RD", "Ridge board"),
+    ("valley-set:plate", "VP", "Valley plate"),
+    ("dormer:ceiling-tie", "CJ", "Ceiling tie"),
 )
+RIDGE_BOARD, VALLEY_PLATE = "ridge:board", "valley-set:plate"
+_KINDS = frozenset(kind for kind, _prefix, _title in ROOF_MEMBER_CATEGORIES)
 _BLOCKING_TITLES = {
     DIAPHRAGM_BLOCK_CONNECTION: "Collector block",
     JOINT_NAILER_CONNECTION: "Joint nailer",
@@ -74,9 +79,14 @@ class RoofFrame:
                 for m in drawn_members(roof)]
 
 
+def member_kind(member) -> str:
+    """The row of ``ROOF_MEMBER_CATEGORIES`` a member files under: by its joint where a plate or
+    a joist is one of a roof's own, else by category."""
+    return member.connection if member.connection in _KINDS else member.category
+
+
 def drawn_members(roof: ResolvedRoof) -> list:
-    categories = {category for category, _prefix, _title in ROOF_MEMBER_CATEGORIES}
-    return [m for m in roof.members if m.category in categories]
+    return [m for m in roof.members if member_kind(m) in _KINDS]
 
 
 def is_ridge_plate(member) -> bool:
@@ -92,7 +102,7 @@ def member_title(member) -> str:
     if member.category == TRUSS:
         return "Gable truss" if "gable" in member.profile else "Truss"
     return next(title for category, _p, title in ROOF_MEMBER_CATEGORIES
-                if category == member.category)
+                if category == member_kind(member))
 
 
 def _ordered(model: ResolvedModel) -> list[ResolvedRoof]:
@@ -147,7 +157,7 @@ def _marks(model: ResolvedModel, preferences: object) -> tuple[dict, dict]:
     for category, prefix, _title in ROOF_MEMBER_CATEGORIES:
         known: dict[tuple, str] = {}
         for roof in roofs:
-            members = [m for m in roof.members if m.category == category]
+            members = [m for m in roof.members if member_kind(m) == category]
             if category == TRUSS:
                 along = 0 if roof.ridge_direction == "x" else 1
                 members.sort(key=lambda m: m.p0[along])
@@ -241,6 +251,6 @@ def spacing_words(model: ResolvedModel, roof: ResolvedRoof) -> str:
 
 def member_spacing(model: ResolvedModel, roof: ResolvedRoof, member) -> str:
     """The spacing a roof member's schedule row prints."""
-    if member.category in (RIDGE, "barge_rafter"):
+    if member_kind(member) in (RIDGE, "barge_rafter", RIDGE_BOARD, VALLEY_PLATE):
         return "—"
     return "As drawn" if member_title(member) in AS_DRAWN else spacing_words(model, roof)
