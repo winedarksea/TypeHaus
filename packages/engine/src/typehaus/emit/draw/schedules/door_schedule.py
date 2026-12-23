@@ -34,8 +34,8 @@ from typehaus.emit.draw.schedules.opening_facts import (
 from typehaus.model.enums import DoorOperation
 
 DOOR_COLUMNS = ("MARK", "QTY", "FROM", "TO", "LEVEL", "OPERATION", "HAND", "DOOR SIZE",
-                "ROUGH OPENING", "RO SILL", "JAMB", "UNDERCUT", "NET CLEAR", "SILL OR FLOOR EDGE",
-                "CODE", "DETAIL")
+                "ROUGH OPENING", "SILL ABOVE {floor}", "JAMB", "UNDERCUT", "NET CLEAR",
+                "SILL OR FLOOR EDGE", "CODE", "DETAIL")
 TYPE_COLUMNS = ("MARK", "QTY", "PRODUCT", "UNIT SIZE", "CORE", "THICK", "GLASS", "U-FACTOR",
                 "SHGC", "VT", "FIRE RATING", "SELF-CLOSING", "LOCK", "HW SET")
 
@@ -50,6 +50,7 @@ _UNHEATED = frozenset({"garage", "unconditioned"})
 
 def door_tables(model, openings, doors, marks) -> list[ScheduleBlock]:
     from typehaus.emit.draw.schedules.door_hardware import hardware_set_marks, hardware_tables
+    from typehaus.emit.draw.schedules.openings import measured
 
     facts, refs = code_facts(model), detail_refs(model)
     spec_of = {o.tag: doors.get(o.type_ref or "") for o in openings}
@@ -61,7 +62,8 @@ def door_tables(model, openings, doors, marks) -> list[ScheduleBlock]:
     kinds: dict[str, list] = {}
     for opening in openings:
         kinds.setdefault(opening.type_ref or NONE, []).append(opening)
-    columns, body = with_content(DOOR_COLUMNS, ((row[0], str(n), *row[1:]) for n, row in rows))
+    columns, body = with_content(measured(model, openings, DOOR_COLUMNS),
+                                 ((row[0], str(n), *row[1:]) for n, row in rows))
     types, type_rows = with_content(TYPE_COLUMNS, (
         _type_row(model, group, spec_of[group[0].tag], marks, sets) for group in kinds.values()))
     tables: list[ScheduleBlock] = [
@@ -159,6 +161,8 @@ def _code_text(opening, spec, facts: CodeFacts) -> str:
         said.append("Basement escape, R310")
     if opening.tag in facts.garage:
         said.append(f"Garage to house, R302.5.1: {_fire_text(spec) or fire_item()}")
+    if landing := facts.no_landing.get(opening.tag):
+        said.append(landing)
     if clause := facts.glazing.get(opening.tag):
         said.append(f"Tempered, {clause}" if getattr(spec, "tempered", False)
                     else f"TEMPERED REQUIRED, {clause}, not ordered")
@@ -202,8 +206,8 @@ def _notes(model, openings, spec_of, marks, facts, estimates, columns: set[str],
         "swing toward you.",
         ("Unit size: the door with its frame. " if "UNIT SIZE" in columns else "")
         + "Door size: the leaf opening it is sold by.",
-        "RO sill is measured from the level: " + level_datums(model, openings) + ". A door on "
-        "a framed floor stands on the subfloor.",
+        "Sill: the bottom of the rough opening, measured from: "
+        + level_datums(model, openings) + ".",
         "Undercut: the gap under the leaf over the higher finished floor. \"Cut\" is what comes "
         "off a stock door on site; trim the jamb legs to suit. \"Sealed\" has a sweep or an "
         "automatic bottom.",

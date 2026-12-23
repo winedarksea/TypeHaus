@@ -19,6 +19,7 @@ STHDs land only at exterior foundation corners; every other holdown is authored.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from typehaus.hardware.catalog import ROLE_MUDSILL_ANCHOR, ROLE_SILL_ANCHOR_BOLT
@@ -26,6 +27,7 @@ from typehaus.hardware.config import FT_TO_M, SillPlateAnchorRules, UpliftTieRul
 from typehaus.hardware.connector_dimensions import LATERAL_TIE_PLATE_DIMENSIONS
 from typehaus.hardware.plan_geometry import centerline_endpoints
 from typehaus.joints.model import axis_of
+from typehaus.joints.sill_spots import anchor_spots, board_span, pin_spots
 from typehaus.joints.strap_corners import placed as _placed
 from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.model.enums import ConnectorKind
@@ -51,6 +53,7 @@ class Station:
     role: str = ROLE_MUDSILL_ANCHOR
     outward_xy: tuple | None = None
     framed_tag: str | None = None
+    pour_tag: str = ""        #: the wall or slab it is cast in
 
 
 def sill_plate_returns(model: ResolvedModel, category: str) -> list:
@@ -102,16 +105,6 @@ def pinned_partition_returns(model: ResolvedModel, category: str) -> list:
     return _split_returns(model, category)[1]
 
 
-def _anchors_on_run(length_m: float, pitch_m: float, minimum: int) -> int:
-    """The count on one plate run: pitch, fencepost, never below the code minimum.
-
-    Stated once because :func:`mudsill_anchor_stations` and ``takeoff/anchors.py``'s row
-    must agree exactly — a station list one part longer than the order is a drawing that
-    shows hardware nobody bought.
-    """
-    return max(minimum, int(math.floor(length_m / pitch_m + 1e-9)) + 1)
-
-
 #: MASAZ (ESR-2555) is published for 2x4 and 2x6 sills; a wider plate takes cast-in bolts.
 _MASA_MAX_SILL_M = 5.625 * M_PER_IN
 
@@ -120,32 +113,27 @@ def sill_anchor_role(ret) -> str:
     return ROLE_MUDSILL_ANCHOR if ret.thickness_m <= _MASA_MAX_SILL_M else ROLE_SILL_ANCHOR_BOLT
 
 
-def _stations_on(returns: list, pitch_m: float, minimum: int, end_m: float,
-                 model=None) -> list:
-    """Parts spread evenly between ``end_m`` in from each end of every run.
-
-    A one-part run takes it at the midpoint. The inset shrinks on a run too short for it,
-    so two parts never cross.
-    """
+def _stations_on(returns: list, spots: Callable[[float], list[float]], model=None) -> list:
+    """One part at each of ``spots`` along every run's board."""
     found: list[Station] = []
     for ret in returns:
         start, end = centerline_endpoints(list(ret.outline))
-        count = _anchors_on_run(ret.length_m, pitch_m, minimum)
-        inset = min(end_m, ret.length_m / 4.0) / ret.length_m if ret.length_m > 0 else 0.0
         axis = axis_of(start, end)
         role = sill_anchor_role(ret) if model is not None else ROLE_MUDSILL_ANCHOR
         # A bolt sits in the plate's middle third and the core, not on its centreline.
         off = bolt_offset_m(model, ret) if role == ROLE_SILL_ANCHOR_BOLT else 0.0
         nx, ny = (-(end[1] - start[1]) / ret.length_m * off,
                   (end[0] - start[0]) / ret.length_m * off) if off else (0.0, 0.0)
-        for index in range(count):
-            fraction = 0.5 if count == 1 else inset + (1 - 2 * inset) * index / (count - 1)
+        lo, hi = board_span(model, ret, returns) if model is not None else (0.0, ret.length_m)
+        for spot in spots(hi - lo):
+            fraction = (lo + spot) / ret.length_m
             found.append(Station(
                 run_tag=ret.tag, storey=ret.storey,
                 point_m=(start[0] + (end[0] - start[0]) * fraction + nx,
                          start[1] + (end[1] - start[1]) * fraction + ny),
                 # The pour top: the underside of the plate the part comes up through.
-                z_m=ret.z0_m, axis=axis, role=role))
+                z_m=ret.z0_m, axis=axis, role=role,
+                pour_tag=ret.element_tags[0] if ret.element_tags else ""))
     return found
 
 
@@ -153,9 +141,7 @@ def mudsill_anchor_stations(model: ResolvedModel, rules: SillPlateAnchorRules,
                             sill_category: str) -> list:
     """Every MASA along every cast-in-anchored sill plate."""
     returns = anchored_sill_returns(model, sill_category)
-    found = _stations_on(returns, rules.mudsill_anchor_pitch_ft * FT_TO_M,
-                         rules.minimum_anchors_per_run, rules.end_distance_in * M_PER_IN,
-                         model=model)
+    found = _stations_on(returns, lambda length: anchor_spots(length, rules), model)
     if model.plan is None:
         return found
     return _snap_to_blocking(model, _clear_of_straps(model, rules, sill_category, found))
@@ -259,24 +245,23 @@ def _snap_to_blocking(model: ResolvedModel, found: list) -> list:
         # Return tags are a construction KIND, shared by every sill, so an anchor is placed
         # on this wall by where it stands: on its axis band, inside its length.
         length = math.hypot(wall.axis[1][0] - wall.axis[0][0], wall.axis[1][1] - wall.axis[0][1])
-        mine = []
-        for s in found:
-            along, offset = along_wall(wall, s.point_m)
-            if offset <= wall.thickness_m / 2.0 and 0 <= along <= length:
-                mine.append((along, s))
+        in_line = [(along, s) for s in found for along, offset in
+                   (along_wall(wall, s.point_m),) if offset <= wall.thickness_m / 2.0]
+        mine = [(along, s) for along, s in in_line if 0 <= along <= length]
         if not mine:
             continue
         for block in run.stations:
-            along, near = min(mine, key=lambda m: abs(m[0] - block.along_m))
-            if abs(along - block.along_m) <= _BLOCK_TO_ANCHOR_M:
+            # An anchor just past this wall's end, in the next one, serves the block too.
+            if min(abs(along - block.along_m) for along, _ in in_line) <= _BLOCK_TO_ANCHOR_M:
                 continue
+            along, near = min(mine, key=lambda m: abs(m[0] - block.along_m))
             shift = block.along_m - along
             (ax, ay), (bx, by) = wall.axis[0][:2], wall.axis[1][:2]
             found.append(Station(
                 run_tag=near.run_tag, storey=near.storey,
                 point_m=(near.point_m[0] + (bx - ax) / (length or 1.0) * shift,
                          near.point_m[1] + (by - ay) / (length or 1.0) * shift),
-                z_m=near.z_m, axis=near.axis, role=near.role))
+                z_m=near.z_m, axis=near.axis, role=near.role, pour_tag=near.pour_tag))
     return found
 
 
@@ -284,8 +269,7 @@ def partition_pin_stations(model: ResolvedModel, rules: SillPlateAnchorRules,
                            sill_category: str) -> list:
     """Powder-actuated pins along every non-bearing partition plate on the slab."""
     return _stations_on(pinned_partition_returns(model, sill_category),
-                        rules.partition_pin_pitch_in * M_PER_IN,
-                        rules.minimum_anchors_per_run, rules.end_distance_in * M_PER_IN)
+                        lambda length: pin_spots(length, rules))
 
 
 def _exterior_corner_runs(model: ResolvedModel, sill_category: str) -> list:

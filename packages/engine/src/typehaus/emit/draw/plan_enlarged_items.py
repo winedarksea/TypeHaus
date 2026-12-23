@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
@@ -10,7 +11,8 @@ from shapely.geometry import Point, Polygon
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.features import built_in
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, wall_shape
-from typehaus.emit.draw.plan_setout import Drain, drains
+from typehaus.emit.draw.plan_setout import Drain, drains, stud_setouts
+from typehaus.model.enums import DeviceKind
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
@@ -20,12 +22,13 @@ _THIN_IN = 6.0           #: the floor plan draws nothing thinner
 _BAR_IN = 4.0            #: a body this low is given by its center
 _LEAST_IN = 1.0          #: thinner is a scribe or a cover, not an accessory
 _PADS = ("backing pad", "plywood pad")
+_OUTLINED = ("Equipment", "ElectricalDevice")
 _SERVICES = {"water_hot": "Supplies", "water_cold": "Supplies"}
 
 
 @dataclass
 class Item:
-    row: tuple[str, str, str, str, str]      #: item, size, height, rough-in, blocking
+    row: tuple[str, ...]     #: item, size, height, rough-in, drain to studs, blocking
     shapes: list[Polygon] = field(default_factory=list)
     drawn: bool = False                      #: the floor plan's own ink leaves it out
     panel: bool = False
@@ -36,14 +39,17 @@ def group_items(model: ResolvedModel, storey: str, faces: Mapping[str, Polygon])
     """Fixtures first, then accessories, equipment and wall panels; like items share a number."""
     library = model.plan.library
     types = {t.tag: t for t in (*library.fixture_types, *library.furniture_types,
-                                *library.equipment_types, *library.appliance_types)}
+                                *library.equipment_types, *library.appliance_types,
+                                *library.electrical_device_types)}
     floors = {r.tag: room_finished_floor_elevation(model, r) for r in model.rooms
               if r.tag in faces}
-    rank = {"Fixture": 0, "Appliance": 1, "Equipment": 2, "Furniture": 3}
+    rank = {"Fixture": 0, "Appliance": 1, "Equipment": 2, "ElectricalDevice": 2, "Furniture": 3}
     drained = {d.item.tag: d for d in drains(model, faces)}
+    to_studs = stud_setouts(model, faces)
     found: dict[tuple, Item] = {}
     objects = [o for o in model.canvas_objects if o.room in faces and o.kind in rank
-               and len(o.footprint) >= 3 and o.type_ref in types]
+               and len(o.footprint) >= 3 and o.type_ref in types
+               and (o.kind != "ElectricalDevice" or _is_panel(model, o))]
     pads = [o for o in objects if any(w in types[o.type_ref].name.lower() for w in _PADS)]
     for obj in sorted(objects, key=lambda o: (list(faces).index(o.room), rank[o.kind], o.tag)):
         kind = types[obj.type_ref]
@@ -55,17 +61,24 @@ def group_items(model: ResolvedModel, storey: str, faces: Mapping[str, Polygon])
         if obj in pads or min(w, d) < _LEAST_IN or obj.body_z0_m is None:
             continue
         floor = floors[obj.room]
-        row = (kind.name, _size(model, obj, kind, w, d), _height(obj, kind, floor),
+        name = kind.name if obj.kind != "ElectricalDevice" else (
+            "Electrical panel: " + re.sub(r"\s*\([^)]*\)", "", kind.name))
+        row = (name, _size(model, obj, kind, w, d), _height(obj, kind, floor),
                _rough_in(model, obj, kind, floor, drained.get(obj.tag)),
+               to_studs.get(obj.tag, ""),
                _blocking(model, storey, obj, shape, floor, pads))
         item = found.setdefault((rank[obj.kind], row), Item(row))
         item.shapes.append(shape)
-        item.drawn |= min(w, d) < _THIN_IN or obj.kind == "Equipment"
+        item.drawn |= min(w, d) < _THIN_IN or obj.kind in _OUTLINED
     out = [item for _key, item in sorted(found.items(), key=lambda kv: kv[0][0])]
     out += _panels(model, faces)
     for number, item in enumerate(out, start=1):
         item.number = number
     return out
+
+
+def _is_panel(model: ResolvedModel, obj) -> bool:
+    return getattr(model.plan.by_tag(obj.tag), "kind", None) is DeviceKind.PANEL
 
 
 def _panels(model, faces) -> list[Item]:
@@ -75,10 +88,10 @@ def _panels(model, faces) -> list[Item]:
             continue
         name = getattr(model.plan.library.material(panel.material_ref), "name", "") or "Wall panel"
         band = f"{_in(panel.band_z0_m)} to {_in(panel.band_z1_m)}"
-        item = out.setdefault((name,), Item((f"Wall panel: {name}", "", band, "", ""),
+        item = out.setdefault((name,), Item((f"Wall panel: {name}", "", band, "", "", ""),
                                             drawn=True, panel=True))
         if band not in item.row[2]:
-            item.row = (*item.row[:2], f"{item.row[2]}; {band}", "", "")
+            item.row = (*item.row[:2], f"{item.row[2]}; {band}", "", "", "")
         item.shapes.append(Polygon([to_in(p) for p in panel.outline]).buffer(0.3))
     return list(out.values())
 

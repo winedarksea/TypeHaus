@@ -50,10 +50,14 @@ def reinforcement_schedule(model: ResolvedModel,
     mark_of = foundation_marks(model).concrete
     everywhere = Counter(mark_of.values())
     grouped: dict[tuple[str, str, str], Counter] = defaultdict(Counter)
+    electrodes = {mark_of.get(tag): f"#{bar.bar} grounding electrode bar where shown"
+                  for tag, bar in electrode_footings(model)}
     for element in _reinforced_elements(model):
         spec = element.reinforcement
         key = ("\n".join(_bar_text(bar, element.element_kind) for bar in spec.bars
-                         if bar.role != "electrode"),
+                         if bar.role != "electrode")
+               + "".join(f"\n{words}" for mark, words in electrodes.items()
+                         if mark == mark_of.get(element.tag)),
                _cover_text(spec, concrete_spec_of(model.plan,
                                                   getattr(element, "assembly", None)))
                or open_cell(COVER),
@@ -65,6 +69,8 @@ def reinforcement_schedule(model: ResolvedModel,
     for tag in unreinforced(model):
         steel = (FIBER_ONLY if tag in curbs else open_cell(WALL_STEEL) if tag in plain
                  else "None")
+        if mark_of[tag] in electrodes:
+            steel += f"; {electrodes[mark_of[tag]]}"
         grouped[steel, "—", "—"][mark_of[tag]] += 1
     rows = []
     for (bars, cover, lap), every in grouped.items():

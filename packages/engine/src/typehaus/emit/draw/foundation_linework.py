@@ -10,6 +10,7 @@ from typehaus.emit.draw.foundation_geometry import (
     merged,
     polygons,
 )
+from typehaus.emit.draw.foundation_holds import cast_holds
 from typehaus.emit.draw.foundation_legend import (
     CONCRETE_FILL,
     TILE_LINE,
@@ -72,8 +73,8 @@ def plan_geometry(model: ResolvedModel, marks: FoundationMarks, scale: float) ->
         x0, y0, x1, y1 = Polygon(wall_anchor.outline).bounds
         if not any(strap.tag == wall_anchor.tag for strap in model.embedded_straps):
             b.add(dot(_in(((x0 + x1) / 2, (y0 + y1) / 2)), 1.3 * per_pt, "S-FNDN-ANCH"))
-    for strap in model.embedded_straps:
-        b.add(triangle(_in(strap.leaf_xy), 4.5 * per_pt, "S-FNDN-ANCH"))
+    for hold in cast_holds(model):
+        b.add(triangle(_in(hold.at), 4.5 * per_pt, "S-FNDN-ANCH"))
     for sleeve in cast_sleeves(model):
         b.add(Symbol(name="sleeve", insert=_in(sleeve.center), layer="P-SANR-PIPE",
                      params={"width_in": 5.0, "avoid_pt": 7.0}))

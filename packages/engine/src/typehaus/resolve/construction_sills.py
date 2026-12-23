@@ -12,7 +12,6 @@ not the run.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import replace
 
 from typehaus.model.assembly import ConstructionRule
 from typehaus.model.floors import FloorSystem
@@ -35,6 +34,7 @@ from typehaus.resolve.model import (
     ResolvedWall,
 )
 from typehaus.resolve.sill_alignment import sill_shift_m
+from typehaus.resolve.sill_door_cuts import LEAST_PLATE_M, cut_at_doors
 from typehaus.resolve.solid_categories import in_slab_family
 
 #: The compressed, in-place sill-seal thickness used when an assembly's ``FramingSpec``
@@ -158,7 +158,7 @@ def _unsplit_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule) \
                     continue
                 if _is_concrete(upper_asm):  # a concrete tier on concrete is not framed
                     continue
-                segment = _stack_overlap(lower, upper)
+                segment = _stack_overlap(lower, upper, LEAST_PLATE_M)
                 if segment is not None and _bears_on(lower, upper, segment):
                     hits.append((upper, upper_asm, segment))
             if not hits:
@@ -199,7 +199,7 @@ def _unsplit_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule) \
 
         for t0, t1, owners in merged:
             run = t1 - t0
-            if run < _MIN_STACK_OVERLAP_M:
+            if run < LEAST_PLATE_M:
                 continue
             p0 = add(a0, scale(direction, t0))
             framed = next((o for o in owners if isinstance(o[0], ResolvedWall)), None)
@@ -269,41 +269,8 @@ def _unsplit_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule) \
 
 
 def _find_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule):
-    """Cut plates at doors reaching their top; anchors consume these same pieces."""
-    from typehaus.joints.sills import split_segments
-
-    for plate in _unsplit_framed_on_concrete(model, rule):
-        wall = next((model.wall(tag) for tag in plate.element_tags[1:]
-                     if model.wall(tag) is not None), None)
-        if wall is None:
-            yield plate
-            continue
-        direction = unit(sub(wall.axis[1], wall.axis[0]))
-        points = plate.outline
-        projections = [sum((p[i] - wall.axis[0][i]) * direction[i] for i in (0, 1))
-                       for p in points]
-        lo, hi = min(projections), max(projections)
-        segments = [(lo, hi)]
-        for opening in model.openings:
-            # Runs before rooms, so not is_passage: the z tests below say if it crosses the plate.
-            if (opening.host_wall == wall.tag
-                    and (opening.is_door or opening.is_leafless_through)
-                    and opening.depth_m is None
-                    and wall.base_ref_z_m + opening.sill_m <= plate.z1_m + _EPS
-                    and wall.base_ref_z_m + opening.sill_m + opening.height_m > plate.z0_m):
-                segments = split_segments(segments, opening.center_along_m - opening.width_m / 2,
-                                          opening.center_along_m + opening.width_m / 2)
-        if segments == [(lo, hi)]:
-            yield plate
-            continue
-        for index, (start, end) in enumerate(segments):
-            # Translate the two ends of the existing rectangular strip along its axis.
-            outline = []
-            for point, projection in zip(points, projections, strict=True):
-                shift = start - lo if abs(projection - lo) < abs(projection - hi) else end - hi
-                outline.append(tuple(point[i] + direction[i] * shift for i in (0, 1)))
-            outline = tuple(outline)
-            yield replace(plate, uid=f"{plate.uid}-{index}", outline=outline, length_m=end-start)
+    """The plates cut at their doors; anchors consume these same pieces."""
+    return cut_at_doors(model, _unsplit_framed_on_concrete(model, rule))
 
 
 def _framed_on_slab(model: ResolvedModel, rule: ConstructionRule,

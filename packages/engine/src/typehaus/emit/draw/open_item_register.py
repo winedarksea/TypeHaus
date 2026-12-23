@@ -129,6 +129,9 @@ def register_blocks(model: ResolvedModel, held: Register | None = None) -> list[
                                               "SHEET"), tuple(rows),
         notes=("An item is something a person still has to decide, supply or confirm. "
                "\"Open item 5\" anywhere in this set is number 5 here.",
+               *(("\"Not yet shown to meet the code\": show how the design meets it, or that this "
+                  "house has none.",) if any("Not yet shown to meet the code" in h.item.text
+                                             for h in held.holds) else ()),
                "The numbers are for this issue of the drawings: a later issue counts again.",
                *((f"The full set has {held.elsewhere} more, on sheets that are not in this "
                   "one.",) if held.elsewhere else ())))]

@@ -80,9 +80,10 @@ def test_an_inside_door_is_set_out_from_the_studs_beside_it(catlin_model_ro) -> 
     # D22a's string is at the same corner, so each says which door it is.
     texts = {n.content for n in scene.nodes if isinstance(n, Text)}
     assert 'D22a: 4"' in texts
-    near = [n for n in scene.nodes if isinstance(n, Text) and n.content == 'D24: 2 1/4"'
-            and abs(n.anchor[0] - at[0]) + abs(n.anchor[1] - at[1]) < 36.0]
-    assert near
+    # Too short for a string beside that one: words on a line, which name what it is off.
+    near = [n for n in scene.nodes if isinstance(n, Text) and n.content == 'D24: RO 2 1/4"'
+            and abs(n.anchor[0] - at[0]) + abs(n.anchor[1] - at[1]) < 96.0]
+    assert near and "OFF THE STUDS" in texts
 
 
 def test_a_no_break_space_holds_a_size_together() -> None:

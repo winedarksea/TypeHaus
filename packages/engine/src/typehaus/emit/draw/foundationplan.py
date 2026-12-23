@@ -19,6 +19,7 @@ from typehaus.emit.draw.foundation_geometry import (
     foundation_runs,
     polygons,
 )
+from typehaus.emit.draw.foundation_holds import cast_holds
 from typehaus.emit.draw.foundation_labels import (
     LANE_PT,
     Label,
@@ -40,6 +41,7 @@ from typehaus.emit.draw.foundation_linework import (
     sumps,
     tile_lines,
 )
+from typehaus.emit.draw.foundation_locations import step_station
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     bearing_solids,
@@ -83,8 +85,8 @@ if TYPE_CHECKING:
     from typehaus.checks.jurisdiction import JurisdictionProfile
 
 _ABREAST_M = 6.0 * M_PER_IN
-_BLOCK_ORDER = ("FOOTING AND PAD", "LOCATIONS", "WALL SCHEDULE", "REINFORCEMENT", "COLUMN", "NOTES",
-                "OPEN ITEMS", "SLEEVE", "BED", "ANCHOR", "RADON", "SLAB")
+_BLOCK_ORDER = ("FOOTING AND PAD", "LOCATIONS", "WALL SCHEDULE", "REINFORCEMENT", "HOLD-DOWNS",
+                "COLUMN", "NOTES", "OPEN ITEMS", "SLEEVE", "BED", "ANCHOR", "RADON", "SLAB")
 #: A leader runs up or down off a step, not along the wall it is in.
 _STEP_ANGLES = (*range(30, 121, 15), *range(240, 331, 15))
 TIE_TEXT = "TIE POINT T"  #: the corner that registers the two sheets
@@ -117,7 +119,7 @@ def build_foundation_plan(model: ResolvedModel,
     _emit_key(b, model, marks, part, scale)
     points = [p for n in clipped(geometry.nodes, part) if isinstance(n, Polyline)
               for p in n.points]
-    emit_block_columns(b, _schedule_blocks(model, marks, profile), points,
+    emit_block_columns(b, _schedule_blocks(model, marks, profile, part), points,
                        metrics or metrics_for(points), collect=collect)
     return b.build()
 
@@ -196,9 +198,14 @@ def _labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: flo
         if part.holds(at[1]):
             out.append(point_label(
                 f"foundation:step-{index}",
-                f"STEP {inches(upper.z0_m - lower.z0_m)}\n{elevation_feet(lower.z0_m)} TO "
-                f"{elevation_feet(upper.z0_m)}", at, 0.2, scale, within, 47,
-                _STEP_ANGLES))
+                "\n".join(filter(None, (
+                    f"STEP {inches(upper.z0_m - lower.z0_m)}", step_station(model, lower, upper),
+                    f"{elevation_feet(lower.z0_m)} TO {elevation_feet(upper.z0_m)}"))), at,
+                0.2, scale, within, 47, _STEP_ANGLES))
+    for hold in cast_holds(model):
+        if part.holds(hold.at[1]):
+            out.append(point_label(f"foundation:hold-{hold.tag}", hold.mark, hold.at, 0.05, scale,
+                                   outer, 90, bare=True, first=45))
     groups = _sleeve_groups(model)
     spots = [Point([s.center for s in group][0]) if len(group) == 1
              else LineString([s.center for s in group]).centroid for group in groups]
@@ -282,7 +289,7 @@ def _key(model: ResolvedModel, prefixes: set[str], *, sleeves: bool, tile: bool 
         prefixes, sleeves=sleeves,
         tile=(f"{size} at the footing edge, drawn off it"
               if tile and any(bed.drain_tile for bed in model.footing_beddings) else ""),
-        straps=straps and bool(model.embedded_straps),
+        straps=straps and bool(cast_holds(model)),
         anchors=anchors and cast > len(model.embedded_straps),
         electrode=electrode and bool(electrode_footings(model)))
 
@@ -320,10 +327,11 @@ def _prefixes(marks: FoundationMarks) -> set[str]:
 
 
 def _schedule_blocks(model: ResolvedModel, marks: FoundationMarks,
-                     profile: JurisdictionProfile | None = None) -> list[ScheduleBlock]:
+                     profile: JurisdictionProfile | None = None,
+                     part: Part = WHOLE) -> list[ScheduleBlock]:
     """What the plan is read with first; what overflows is what can be read apart from it."""
     blocks: list[ScheduleBlock] = [
-        *build_foundation_schedules(model),
+        *build_foundation_schedules(model, part),
         NoteBlock(title="FOUNDATION NOTES", notes=tuple(foundation_general_notes(model, profile))),
         *([table] if (table := open_items_table(
             model, foundation_open_items(model, profile))) else []),

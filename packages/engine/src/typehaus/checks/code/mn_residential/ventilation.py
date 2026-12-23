@@ -298,6 +298,25 @@ def habitable_light_and_ventilation(ctx: CheckContext) -> list[Finding]:
     return out
 
 
+def _terminal_rate(terminal, registers, ducts) -> float | None:
+    """A grille's own airflow; its run's only where the run ends in this one grille."""
+    if terminal.design_cfm is not None:
+        return terminal.design_cfm
+    duct = ducts.get(terminal.duct_ref) if terminal.duct_ref else None
+    sole = duct is not None and sum(1 for r in registers if r.duct_ref == duct.tag) == 1
+    return duct.design_cfm if sole else None
+
+
+def room_exhaust_cfm(plan, room: str) -> float | None:
+    """What a room's exhaust grilles carry; ``None`` with none, or one that states no rate."""
+    elements = list(plan.all_elements())
+    registers = [e for e in elements if e.element_kind == "Register"]
+    ducts = {e.tag: e for e in elements if e.element_kind == "DuctRun"}
+    rates = [_terminal_rate(r, registers, ducts) for r in registers
+             if r.room == room and r.kind is DuctSystem.EXHAUST and r.duct_ref in ducts]
+    return sum(rates) if rates and None not in rates else None
+
+
 @check(Tier.CODE, "code.R303_3_local_exhaust")
 def bathroom_exhaust(ctx: CheckContext) -> list[Finding]:
     """R303.3 / M1507.3 — a bathroom needs an operable window or mechanical exhaust.
@@ -349,19 +368,8 @@ def bathroom_exhaust(ctx: CheckContext) -> list[Finding]:
                                 "duct run carries it, so its discharge outdoors (M1501.1) "
                                 "is not shown", (bath.tag, *unrun), code))
             continue
-        rates = []
-        for terminal in terminals:
-            rate = terminal.design_cfm
-            if rate is None:
-                # Fallback, and only where it means anything: a run that terminates in this
-                # one grille and nothing else. Its whole airflow does leave through it.
-                duct = ducts.get(terminal.duct_ref) if terminal.duct_ref else None
-                sole = duct is not None and sum(
-                    1 for r in registers if r.duct_ref == duct.tag) == 1
-                rate = duct.design_cfm if sole else None
-            rates.append(rate)
+        rates = [_terminal_rate(terminal, registers, ducts) for terminal in terminals]
         if any(rate is None for rate in rates):
-            # ``rates`` gets exactly one append per terminal in the loop above.
             unrated = [t.tag for t, rate in zip(terminals, rates, strict=True) if rate is None]
             out.append(_unknown(cid, f"{bath.tag} exhausts through {', '.join(sorted(unrated))} "
                                 "but neither the grille nor a run dedicated to it states a "

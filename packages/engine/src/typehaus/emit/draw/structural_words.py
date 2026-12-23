@@ -80,3 +80,9 @@ def counted(words: Iterable[str]) -> str:
             seen[word] = seen.get(word, 0) + 1
     return ", ".join(f"{word}s" if n > 1 and word.endswith("wall") else word
                      for word, n in seen.items())
+
+
+def fastener_words(text: str) -> str:
+    """The schedule out of a catalog's fastener note: its first clause, asides left out."""
+    said = re.sub(r"\s*\((?!\d+\))[^)]*\)", "", text.split(";")[0])
+    return re.sub(r"(\d) in\b", r'\1"', said)

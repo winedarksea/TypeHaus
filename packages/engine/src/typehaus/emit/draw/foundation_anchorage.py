@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import math
-from collections import Counter
 from typing import Any
 
+from typehaus.emit.draw.braced_wall_portal_bolts import house_bolt_items
 from typehaus.emit.draw.foundation_marks import foundation_marks, foundation_walls, mark_list
+from typehaus.emit.draw.open_items import cited
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import M_TO_FT, feet_inches
-from typehaus.hardware.config import FT_TO_M
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -23,8 +22,21 @@ def anchorage_schedule(model: ResolvedModel) -> ScheduleTable:
         title="SILL ANCHOR SCHEDULE",
         columns=("CAST INTO", "ANCHOR", "MAX SPACING", "QTY"),
         rows=tuple(_anchor_bolt_rows(model) or _mudsill_anchor_schedule_rows(model)),
-        notes=("At least 2 anchors in every plate (IRC R403.1.6).",),
+        notes=(_least_note(model),
+               *(f"Portal frame panels also need anchor bolts{cited(item.key)}."
+                 for item in house_bolt_items(model))),
     )
+
+
+def _least_note(model: ResolvedModel) -> str:
+    from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as config
+    from typehaus.joints.sill_spots import LEAST_TWO_ANCHOR_M, one_anchor_pieces
+    from typehaus.joints.sills import anchored_sill_returns
+
+    note = "At least 2 anchors in every plate (IRC R403.1.6)"
+    if one_anchor_pieces(model, anchored_sill_returns(model, config.sill_plate_takeoff_category)):
+        note += f"; 1 at the middle of a plate under {feet_inches(LEAST_TWO_ANCHOR_M)} long"
+    return note + "."
 
 
 def _part_text(part: str) -> str:
@@ -67,55 +79,24 @@ def _anchor_bolt_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
 
 
 def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
-    """Strap anchors along the sill-plate construction returns.
-
-    The per-run count repeats ``takeoff/anchors.mudsill_anchor_rows``'s rule rather than
-    calling it: that function answers for the whole house, this table per condition.
-    ``takeoff`` is the authority and the two must agree — asserted in
-    ``test_foundation_sheet``.
-    """
+    """Strap anchors along the sill plates, each counted under the concrete it is cast in, so
+    the table, the drawing and the take-off are one count."""
+    from typehaus.hardware.catalog import hardware_for_role
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    from typehaus.joints.sills import anchored_sill_returns, mudsill_anchor_stations
-    from typehaus.takeoff.anchors import mudsill_anchor_rows
+    from typehaus.joints.sills import mudsill_anchor_stations
 
     config = DEFAULT_HARDWARE_TAKEOFF_CONFIG
     rules = config.sill_plate_anchors
-    returns = anchored_sill_returns(model, config.sill_plate_takeoff_category)
-    if not returns:
-        return []
-    takeoff = mudsill_anchor_rows(model, rules, config.sill_plate_takeoff_category)
-    from typehaus.hardware.catalog import hardware_for_role
-    from typehaus.joints.sills import sill_anchor_role
-
-    def part_of(ret) -> str:
-        return hardware_for_role(sill_anchor_role(ret)).model if takeoff else ""
     foundation_tags = {wall.tag for wall in foundation_walls(model)}
-    grouped: dict[tuple[str, str], list[Any]] = {}
-    for ret in returns:
-        host = ret.element_tags[0] if ret.element_tags else ""
-        kind = ("FDN WALL" if host in foundation_tags
-                else "SLAB" if host in {solid.tag for solid in model.solids}
-                else "CONCRETE")
-        grouped.setdefault((ret.storey, kind, part_of(ret)), []).append(ret)
-    pitch_m = rules.mudsill_anchor_pitch_ft * FT_TO_M
-    counts = {key: sum(max(rules.minimum_anchors_per_run,
-                           int(math.floor(ret.length_m / pitch_m + 1e-9)) + 1) for ret in runs)
-              for key, runs in grouped.items()}
-    # The anchors ``joints/sills`` adds at wall-top block stations are on foundation walls.
-    located = Counter((st.storey, hardware_for_role(st.role).model) for st in
-                      mudsill_anchor_stations(model, rules, config.sill_plate_takeoff_category))
-    for (storey, part), n in located.items():
-        if (storey, "FDN WALL", part) in counts:
-            counts[(storey, "FDN WALL", part)] += n - sum(
-                c for (s, _k, q), c in counts.items() if (s, q) == (storey, part))
+    solid_tags = {solid.tag for solid in model.solids}
+    grouped: dict[tuple[str, str, str], list[str]] = {}
+    for spot in mudsill_anchor_stations(model, rules, config.sill_plate_takeoff_category):
+        where = ("Top of wall" if spot.pour_tag in foundation_tags
+                 else "Slab" if spot.pour_tag in solid_tags else "Concrete")
+        grouped.setdefault((spot.storey, where, hardware_for_role(spot.role).model),
+                           []).append(spot.pour_tag)
     marks = foundation_marks(model).concrete
     pitch = f"{feet_inches(rules.mudsill_anchor_pitch_ft / M_TO_FT)} O.C."
-    rows: list[tuple[str, ...]] = []
-    for key, runs in sorted(grouped.items()):
-        _storey, kind, part = key
-        hosts = mark_list({marks[ret.element_tags[0]] for ret in runs
-                           if ret.element_tags and ret.element_tags[0] in marks})
-        where = {"FDN WALL": "Top of wall", "SLAB": "Slab"}.get(kind, "Concrete")
-        rows.append((f"{where} {hosts}".strip(), _part_text(part) if part else "—",
-                     pitch, str(counts[key])))
-    return rows
+    return [(f"{where} {mark_list({marks[tag] for tag in pours if tag in marks})}".strip(),
+             _part_text(part), pitch, str(len(pours)))
+            for (_storey, where, part), pours in sorted(grouped.items())]

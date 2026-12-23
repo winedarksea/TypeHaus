@@ -20,7 +20,9 @@ the foam and the room.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import re
+from collections.abc import Iterator, Sequence
+from typing import NamedTuple
 
 from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -28,7 +30,7 @@ from typehaus.findings import Finding
 from typehaus.model.assembly import Assembly, Layer
 from typehaus.model.enums import LayerFunction
 from typehaus.model.materials import Material
-from typehaus.quantities import inch
+from typehaus.quantities import Length, inch
 
 _CID = "code.R316_4"
 _CODE = "R316.4"
@@ -176,11 +178,18 @@ def _barrier_finding(ctx: CheckContext, tag: str, material: Material, label: str
     return _unknown(_CID, f"{tag}: {phrase}", (tag,), _CODE)
 
 
-@check(Tier.CODE, _CID)
-def foam_plastic_thermal_barrier(ctx: CheckContext) -> list[Finding]:
-    """Every authored assembly whose interior-most substance is foam plastic needs a
-    barrier in front of it."""
-    out: list[Finding] = []
+class _Foam(NamedTuple):
+    """The foam nearest the room in one assembly, and what stands between them."""
+
+    tag: str
+    material: Material
+    label: str
+    thickness: Length
+    inboard: Sequence[Layer]
+    limit: str | None       #: why its listing does not reach here
+
+
+def _first_foams(ctx: CheckContext) -> Iterator[_Foam]:
     # An assembly used by nothing but footings and pads has no interior face for a barrier to
     # be on. R316.4 separates foam from *the interior of a building*; a strip footing is
     # buried on all six sides, and an insulated footing form's whole point is that the foam
@@ -236,26 +245,37 @@ def foam_plastic_thermal_barrier(ctx: CheckContext) -> list[Finding]:
             if foam is None:
                 continue
             material, label, thickness = foam
-            limit = _listing_limit(material, used[tag], thickness)
-            if limit and not layers[:index]:
-                out.append(_fail(_CID, f"{tag}: {thickness.fmt()} of {material.tag} "
-                                       f"('{label}') is outside its listing ({limit}) and "
-                                       "nothing covers it; R316.4 requires 1/2\" gypsum or "
-                                       "another barrier", (tag,), _CODE))
-                break
-            if limit:
-                out.append(_barrier_finding(ctx, tag, material, label, thickness,
-                                            layers[:index]))
-                break
-            if material.thermal_barrier_listing:
-                out.append(_pass(_CID, f"{tag}: {thickness.fmt()} of {material.tag} "
-                                       f"('{label}') needs no thermal barrier under its "
-                                       f"R316.6 approval: {material.thermal_barrier_listing}",
-                                 _CODE))
-                break
-            out.append(_barrier_finding(ctx, tag, material, label, thickness,
-                                        layers[:index]))
+            yield _Foam(tag, material, label, thickness, layers[:index],
+                        _listing_limit(material, used[tag], thickness))
             break
+
+
+def exposed_foam_reports(ctx: CheckContext) -> dict[str, str]:
+    """Assembly -> the report that lets its foam face the room, where nothing covers it."""
+    return {foam.tag: re.split(r"\s*[(;:§]", foam.material.thermal_barrier_listing)[0]
+            for foam in _first_foams(ctx)
+            if foam.material.thermal_barrier_listing and foam.limit is None
+            and _barrier_verdict(ctx, list(reversed(foam.inboard)))[0] != "pass"}
+
+
+@check(Tier.CODE, _CID)
+def foam_plastic_thermal_barrier(ctx: CheckContext) -> list[Finding]:
+    """Every authored assembly whose interior-most substance is foam plastic needs a
+    barrier in front of it."""
+    out: list[Finding] = []
+    for tag, material, label, thickness, inboard, limit in _first_foams(ctx):
+        if limit and not inboard:
+            out.append(_fail(_CID, f"{tag}: {thickness.fmt()} of {material.tag} "
+                                   f"('{label}') is outside its listing ({limit}) and "
+                                   "nothing covers it; R316.4 requires 1/2\" gypsum or "
+                                   "another barrier", (tag,), _CODE))
+        elif material.thermal_barrier_listing and not limit:
+            out.append(_pass(_CID, f"{tag}: {thickness.fmt()} of {material.tag} "
+                                   f"('{label}') needs no thermal barrier under its "
+                                   f"R316.6 approval: {material.thermal_barrier_listing}",
+                             _CODE))
+        else:
+            out.append(_barrier_finding(ctx, tag, material, label, thickness, inboard))
     if not out:
         return [_pass(_CID, "no authored assembly puts foam plastic toward an interior "
                             "face — R316.4 has nothing to protect", _CODE)]

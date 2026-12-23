@@ -53,7 +53,7 @@ def test_a_mark_names_one_schedule_row(house):
                     height[row[0]] = row[table.columns.index("HEIGHT")]
     for table in _tables(house):
         for row in table.rows:
-            if isinstance(row, str):
+            if isinstance(row, str) or row[0] == "No mark":   # what the plan leaves unmarked
                 continue
             if (mark := row[0]) in height:   # its length is the foundation plan's, and one
                 assert row[table.columns.index("LENGTH")] == height[mark], mark

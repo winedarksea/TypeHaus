@@ -10,9 +10,10 @@ from __future__ import annotations
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import LIGHT
-from typehaus.emit.draw.plan_labels import _block_box, line_pitch_m
+from typehaus.emit.draw.plan_labels import _block_box, inches_fraction, line_pitch_m
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
 from typehaus.emit.draw.typography import TAG_PT
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 _LAYER = "A-CLNG-OPEN"
@@ -41,3 +42,29 @@ def emit_attic_accesses(b: SceneBuilder, model: ResolvedModel, storey: str, *,
                        height_pt=height_pt, layer=_LAYER, align="center", uid=record.uid))
         boxes.append(_block_box(anchor, lines, scale))
     return boxes
+
+
+def hatch_note(model: ResolvedModel, records) -> str:
+    """The size, lid and dam of the hatches ``records``, once for hatches alike."""
+    from typehaus.emit.draw.schedules.component_words import join_words, material_name
+
+    said: dict[str, int] = {}
+    energy = False   # the lid, its seal and the dam are the energy code's
+    for record in records:
+        hatch = model.plan.by_tag(record.tag)
+        lid = [f"R-{hatch.r_value:g}" if hatch.r_value else "",
+               f"faced with {material_name(model, hatch.lid_material_ref)}"
+               if hatch.lid_material_ref else "",
+               "weatherstripped" if hatch.weatherstripped else ""]
+        text = (f"rough opening {inches_fraction(record.short_m / M_PER_IN)} x "
+                f"{inches_fraction(record.long_m / M_PER_IN)}")
+        if any(lid):
+            text += f", lid {join_words([part for part in lid if part])}"
+        energy |= bool(hatch.r_value or hatch.weatherstripped or hatch.dam_height)
+        if hatch.dam_height is not None:
+            text += f", {inches_fraction(hatch.dam_height.inches)} dam around it to hold the fill"
+        said[text] = said.get(text, 0) + 1
+    if not said:
+        return ""
+    return (f"Attic hatch{'es' if sum(said.values()) > 1 else ''}: {'; '.join(said)} "
+            f"(IRC R807.1{'; MN 1322 R402.2.4' if energy else ''}).")

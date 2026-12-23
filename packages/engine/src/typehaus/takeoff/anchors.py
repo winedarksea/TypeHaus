@@ -34,6 +34,7 @@ from typehaus.hardware.config import (
     SillPlateAnchorRules,
     WallTieRules,
 )
+from typehaus.joints.sill_spots import one_anchor_pieces
 from typehaus.joints.sills import (
     anchored_sill_returns,
     mudsill_anchor_stations,
@@ -85,6 +86,7 @@ def mudsill_anchor_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
         if not runs or not by_storey:
             continue
         total_length_m = sum(ret.length_m for ret in runs)
+        short = one_anchor_pieces(model, runs)
         item = hardware_for_role(role)
         why = ("" if role == ROLE_MUDSILL_ANCHOR else
                "; the plate is wider than ESR-2555's 2x4/2x6 sills, so cast-in bolts with "
@@ -95,7 +97,8 @@ def mudsill_anchor_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
             tags=_pours(runs),
             basis=(f"{rules.mudsill_anchor_pitch_ft:g} ft o.c. (min "
                    f"{rules.minimum_anchors_per_run} per plate run) over "
-                   f"{len(runs)} sill runs totalling {total_length_m * _M_TO_FT:.1f} LF{why}")))
+                   f"{len(runs)} sill runs totalling {total_length_m * _M_TO_FT:.1f} LF"
+                   + (f"; {short} run(s) too short for two take one" if short else "") + why)))
     return rows
 
 

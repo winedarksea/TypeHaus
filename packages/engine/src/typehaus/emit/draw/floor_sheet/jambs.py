@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Collection
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from shapely.geometry import LineString, Polygon, box
 
@@ -29,6 +29,9 @@ _LEAST_IN = 0.25      #: a rough opening this near the studs beside it starts at
 _LANES = 12           #: how far off its wall a string may stand, and its step on paper
 _LANE_IN = 0.05
 _TICK_IN = 0.04
+_TIGHT_IN = 0.2       #: a string shorter than this on paper takes outside arrows, with room
+_TAIL_IN = 0.12
+_TICKS_IN = 0.08      #: a string shorter than this has no room for its two ticks
 _CLOSE_IN = 0.55      #: two strings nearer than this on paper say which door each is
 _CROWDED = 0.8        #: what a figure hard against a mark or another figure costs
 _BESIDE_IN = 0.16     #: where a wall's length is lettered, off its face
@@ -43,6 +46,7 @@ class Jamb:
     face: float                       #: stations along the wall from its start, inches
     edge: float
     ends_wall: bool = False           #: no wall beside: ``face`` is the end of its own framing
+    arrows: bool = False              #: too short for ticks: its arrows stand outside, pointing in
 
     @property
     def distance(self) -> float:
@@ -132,7 +136,9 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
     found = [j for j in jambs(model, storey, located) if c.holds(j.point(j.edge))]
     found += [j for j in lengths(model, storey, inside)
               if c.holds(j.point(j.edge)) and c.holds(j.point(j.face))]
-    found = [j for j in found if j.distance >= _LEAST_IN]
+    # The shortest go last: they alone have another way to be said.
+    found = sorted((j for j in found if j.distance >= _LEAST_IN),
+                   key=lambda j: j.opening is not None and _is_tight(c, j, _TICKS_IN))
     flights = union_all([Polygon([to_in(p) for p in s.outline]).buffer(0) for s in model.stairs
                          if storey in (s.storey, s.to_storey) and len(s.outline) >= 3])
     runs = [LineString([j.point(j.face), j.point(j.edge)]) for j in found]
@@ -145,7 +151,21 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
             text = f"{mark}: {text}"
         # In a flight a wall's length reads as the flight's: beside it, or saying what it is.
         length = jamb.opening is None and not flights.is_empty
-        spot = _spot(c, jamb, text, walls, flights if length else None)
+        spot = None
+        # An arrow's tail takes the paper of a string at the same corner.
+        alone = not any(run is not other and run.distance(other) < _TIGHT_IN * c.per
+                        and not _is_tight(c, it, _TICKS_IN)
+                        for it, other in zip(found, runs, strict=True))
+        if _is_tight(c, jamb) and (alone or _is_tight(c, jamb, _TICKS_IN)):
+            tight = replace(jamb, arrows=True)
+            if (spot := _spot(c, tight, text, walls, flights if length else None)) is not None:
+                jamb = tight
+            elif mark and _is_tight(c, jamb, _TICKS_IN) and leader(c, jamb.point(jamb.edge), [
+                    (f"{mark}: RO {_text(jamb.distance)}", TAG),
+                    ("OFF THE STUDS", TAG)], "opening", cross=8.0, also=_into(c, jamb)):
+                drawn = True
+                continue
+        spot = spot or _spot(c, jamb, text, walls, flights if length else None)
         if length and spot is None and flights.distance(run) < 1.0 * c.per:
             text = f"WALL {text}"
             spot = _spot(c, jamb, text, walls)
@@ -168,6 +188,14 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
                        kind="overlap", detail="its line runs through a mark or another dimension",
                        dimension_kind="opening")
     return drawn
+
+
+def _into(c: Canvas, jamb: Jamb) -> list[tuple[float, float]]:
+    """Ends for a leader farther into the opening, where its jamb is under other strings."""
+    assert jamb.opening is not None
+    way = math.copysign(0.1 * c.per, jamb.edge - jamb.face)
+    half = jamb.opening.width_m / M_PER_IN / 2.0
+    return [jamb.point(jamb.edge + way * n) for n in range(1, 8) if abs(way * n) <= half]
 
 
 def _text(distance: float) -> str:
@@ -208,7 +236,7 @@ def _spot(c: Canvas, jamb: Jamb, text: str, walls, off_limits=None):
                      for slide in (0.0, *(k * 0.08 * p * s for k in range(1, 7)
                                           for s in (1, -1)))
                      if abs(slide) < (span + along) / 2.0]   # still beside its line
-            spots += [(end + s * (along / 2.0 + 0.11 * p), off, 0.3)
+            spots += [(end + s * (along / 2.0 + 0.07 * p + _past(c, jamb)), off, 0.3)
                       for end, s in ((high, 1.0), (low, -1.0))]
             for station, out, own in spots:
                 x, y = jamb.point(station, out)
@@ -244,13 +272,22 @@ def _lanes(c: Canvas, jamb: Jamb) -> list[tuple[float, int, float]]:
     return [lane for lane in lanes if c.holds(jamb.point(middle, lane[2]))] or lanes[:1]
 
 
+def _past(c: Canvas, jamb: Jamb) -> float:
+    """How far the line runs on past its two ends: a tick's reach, or an outside arrow's."""
+    return (_TAIL_IN if jamb.arrows else _TICK_IN) * c.per
+
+
+def _is_tight(c: Canvas, jamb: Jamb, limit: float = _TIGHT_IN) -> bool:
+    return abs(jamb.edge - jamb.face) < limit * c.per
+
+
 def _strokes(c: Canvas, jamb: Jamb, off: float) -> list[tuple]:
     """Its line, past its ticks, and its two witness lines from the wall's face."""
-    k = _TICK_IN * c.per
+    k, past = _TICK_IN * c.per, _past(c, jamb)
     low, high = sorted((jamb.face, jamb.edge))
     side = math.copysign(1.0, off - sum(_wall_faces(jamb).values()) / 2.0)
     face = _wall_faces(jamb)[side] + side * 0.2
-    return [(jamb.point(low - k, off), jamb.point(high + k, off)),
+    return [(jamb.point(low - past, off), jamb.point(high + past, off)),
             *((jamb.point(at, face), jamb.point(at, off + side * k)) for at in (low, high))]
 
 
@@ -274,13 +311,29 @@ def _reserve(c: Canvas, jamb: Jamb, off: float) -> None:
 
 def _draw(c: Canvas, jamb: Jamb, off: float) -> None:
     a, b = jamb.point(jamb.face, off), jamb.point(jamb.edge, off)
-    c.line([a, b], LAYER, REFERENCE, fixed=True, soft=8.0)
     k = _TICK_IN * c.per
+    if jamb.arrows:
+        _arrows(c, jamb, off)
+        for station in (jamb.face, jamb.edge):
+            c.line([jamb.point(station, off / 3.0), jamb.point(station, off + math.copysign(
+                k, off))], LAYER, REFERENCE, fixed=True)
+        return
+    c.line([a, b], LAYER, REFERENCE, fixed=True, soft=8.0)
     past = off + math.copysign(k, off)
     for station, (x, y) in ((jamb.face, a), (jamb.edge, b)):
         c.line([(x - k, y - k), (x + k, y + k)], LAYER, LIGHT * 1.4, fixed=True)
         c.line([jamb.point(station, off / 3.0), jamb.point(station, past)], LAYER, REFERENCE,
                fixed=True)
+
+
+def _arrows(c: Canvas, jamb: Jamb, off: float) -> None:
+    low, high = sorted((jamb.face, jamb.edge))
+    for tip, way in ((low, -1.0), (high, 1.0)):
+        tail, back = tip + way * _TAIL_IN * c.per, tip + way * 0.065 * c.per
+        c.line([jamb.point(tip, off), jamb.point(tail, off)], LAYER, REFERENCE, fixed=True,
+               soft=8.0)
+        c.line([jamb.point(back, off + 0.025 * c.per), jamb.point(tip, off),
+                jamb.point(back, off - 0.025 * c.per)], LAYER, LIGHT * 1.4, fixed=True)
 
 
 def _grown(at: Box, by: float) -> Box:

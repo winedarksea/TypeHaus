@@ -10,14 +10,12 @@ from shapely.geometry import LineString, Point, Polygon
 from typehaus.emit.draw.issue_status import SURVEY
 from typehaus.emit.draw.open_items import (
     PROJECT_DATA,
-    OpenItem,
-    house_address,
     open_cell,
     open_items_table,
 )
 from typehaus.emit.draw.opening_level import COMPASS_WORDS, garage_floor
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.site_metrics import FT_PER_M, buildings, coverage_table, lot_area_ft2
+from typehaus.emit.draw.site_metrics import FT_PER_M, buildings, coverage_table
 from typehaus.emit.draw.siteplan import _primary_footprint
 from typehaus.emit.draw.siteplan_annotate import _nearest_point_to_edge, _project_onto_segment
 from typehaus.emit.draw.siteplan_topo import contours_shown
@@ -71,7 +69,7 @@ def _hundredths(metres: float) -> str:
     return "0.00'" if abs(metres) < 0.0015 else elevation_feet(metres)
 
 
-def _lot_edge(site: Site, edge: int) -> tuple[tuple[float, float], tuple[float, float], str]:
+def lot_edge(site: Site, edge: int) -> tuple[tuple[float, float], tuple[float, float], str]:
     """A lot line's ends, and the side of the lot it bounds."""
     parcel = [p.xy_m for p in site.parcel]
     a, b = parcel[edge % len(parcel)], parcel[(edge + 1) % len(parcel)]
@@ -106,7 +104,7 @@ def kept_m(model: ResolvedModel, a, b) -> float | None:
 def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
     rows = []
     for spec in site.setbacks if len(site.parcel) >= 3 else ():
-        a, b, side = _lot_edge(site, spec.edge)
+        a, b, side = lot_edge(site, spec.edge)
         kept = kept_m(model, a, b)
         rows.append((f"{(spec.label or 'Yard').capitalize()}, {side}",
                      feet_inches(spec.distance.meters),
@@ -118,7 +116,7 @@ def _kept_note(model: ResolvedModel, site: Site) -> str:
     """What the setbacks provided are measured to, and any yard wall that stands nearer."""
     out = "Provided: lot line to the nearest building."
     for spec in site.setbacks:
-        a, b, side = _lot_edge(site, spec.edge)
+        a, b, side = lot_edge(site, spec.edge)
         if (found := nearest_yard_wall(model, a, b)) is not None:
             line = f"{spec.label.lower()} line" if spec.label else f"{side} lot line"
             out += f" Yard walls stand {feet_inches(found[1])} from the {line}."
@@ -174,6 +172,8 @@ def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:
     if site.erosion_controls:
         tables.append(ScheduleTable("EROSION CONTROL", ("Measure", "Requirement"), [
             (EROSION_WORDS.get(e.kind, e.kind), _requirement(e)) for e in site.erosion_controls]))
+    from typehaus.emit.draw.siteplan_open_items import site_open_items
+
     if (gaps := open_items_table(model, site_open_items(model))) is not None:
         tables.append(gaps)
     return tables
@@ -198,27 +198,6 @@ def _requirement(control) -> str:
     text = re.sub(r"(\d) ft\b", r"\1'", text)
     text = re.sub(r"(\d) in\b\.?", r'\1"', text)
     return text[:1].upper() + text[1:] or _DASH
-
-
-def site_open_items(model: ResolvedModel) -> list[OpenItem]:
-    project, items = model.plan.project, []
-    site = project.site
-    if site.parcel_basis != "survey":
-        items.append(OpenItem("Certified survey of the lot: lot lines, existing grades, trees and "
-                              "top of block elevation.", "Land surveyor", key=SURVEY))
-    if lacking := [words for words, value in (
-            ("address", house_address(model)),
-            ("parcel number", site.pin), ("legal description", site.legal_description),
-            ("lot area", lot_area_ft2(site)), ("zoning district", site.zoning_district),
-            ("owner", getattr(project, "owner", None)),
-            ("who prepared the drawings", getattr(project, "preparer", None))) if not value]:
-        items.append(OpenItem(f"Project data not stated: {', '.join(lacking)}.", "Owner",
-                              key=PROJECT_DATA))
-    if not site.streets or any(unnamed(s.name) for s in site.streets):
-        items.append(OpenItem("Street: its name is not stated.", "Owner"))
-    if any(s.kind == "driveway" for s in site.impervious_surfaces):
-        items.append(OpenItem("Curb cut: width and location.", "City public works"))
-    return items
 
 
 def site_notes(model: ResolvedModel, site: Site) -> list[str]:

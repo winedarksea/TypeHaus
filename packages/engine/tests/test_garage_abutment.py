@@ -73,3 +73,29 @@ def test_slab_fill_reads_the_zone_and_fails_on_native(ctx, monkeypatch):
     monkeypatch.setattr(f"{module}.zone_plans", lambda dig: [
         (row.model_copy(update={"granular": False}), area) for row, area in zone_plans(dig)])
     assert result("SL-G-FLOOR") is Result.FAIL
+
+
+def test_sill_anchors_stand_in_a_plate_and_never_in_a_garage_door(ctx):
+    """R403.1.6: two in every plate piece, 3 1/2" to 12" from its ends; none on a door's curb."""
+    from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as config
+    from typehaus.joints.sills import mudsill_anchor_stations
+
+    category, inch = config.sill_plate_takeoff_category, 0.0254
+    front = ctx.model.wall("W-1G-S")
+    spots = [s.point_m[0] for s in mudsill_anchor_stations(
+        ctx.model, config.sill_plate_anchors, category)
+        if s.storey == front.storey and abs(s.point_m[1] - front.axis[0][1]) < front.thickness_m
+        and min(front.axis[0][0], front.axis[1][0]) <= s.point_m[0]
+        <= max(front.axis[0][0], front.axis[1][0])]
+    way = 1 if front.axis[1][0] > front.axis[0][0] else -1
+    doors = [(front.axis[0][0] + way * o.center_along_m, o.width_m / 2)
+             for o in ctx.model.openings if o.host_wall == front.tag and o.is_door]
+    assert len(doors) == 2
+    assert not [x for x in spots for centre, half in doors if abs(x - centre) < half]
+    pieces = [sorted((m.p0[0], m.p1[0])) for m in front.members
+              if m.child_key.startswith("plate-bottom")]
+    assert len(pieces) == 3  # one each side of the doors, one between
+    for lo, hi in pieces:
+        mine = sorted(x for x in spots if lo <= x <= hi)
+        assert len(mine) >= 2
+        assert all(3.5 * inch <= gap <= 12 * inch for gap in (mine[0] - lo, hi - mine[-1]))

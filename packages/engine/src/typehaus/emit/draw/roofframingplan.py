@@ -41,9 +41,12 @@ from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.plan_details import emit_plan_details, roof_details
 from typehaus.emit.draw.roof_framing_level import (
     RIDGE,
+    RIDGE_BOARD,
     TRUSS,
+    VALLEY_PLATE,
     RoofFrame,
     drawn_members,
+    member_kind,
     roof_frame,
     roof_sheet,
     spacing_words,
@@ -81,13 +84,17 @@ from typehaus.emit.draw.structural_words import member_words
 from typehaus.emit.draw.typography import model_in_per_pt
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.quantities import M_PER_FT
+from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.roof_intersection import dormers
+from typehaus.resolve.roof_planes import plan_shape
 
 _DOT_PT = 2.2
 _KEY_LAYER = "A-ANNO-SYMB"
 _DRIFT_LAYER = "S-LOAD-SNOW"
+_UNDER_LAYER = "S-FRAM-BELW"
+_PAST_VALLEY_M = 0.45
 
 
 def build_roof_framing_plan(model: ResolvedModel, roof_tag: str | Sequence[str],
@@ -103,11 +110,20 @@ def build_roof_framing_plan(model: ResolvedModel, roof_tag: str | Sequence[str],
         return b.build()
     scale = dimension_scale
     bearing = emit_walls(b, model, frame.walls, frame.bearing)
+    _host_framing(b, model, frame)
     for roof in frame.roofs:
-        b.add(Polyline(points=tuple(_in(p) for p in roof.footprint), layer="A-ROOF",
+        edge = (ring(plan_shape(roof)) if roof.host_roof and roof.planes
+                else tuple(_in(p) for p in roof.footprint))
+        b.add(Polyline(points=edge, layer="A-ROOF",
                        closed=True, lineweight=PROFILE, uid=roof.uid, tag=roof.tag))
         for member in drawn_members(roof):
-            ridge = member.category == RIDGE
+            if member_kind(member) == VALLEY_PLATE:
+                flat = LineString([member.p0, member.p1]).buffer(
+                    cross_section(member.profile).depth_m / 2.0, cap_style=2)
+                b.add(Polyline(points=ring(flat), layer="S-FRAM", closed=True, lineweight=PROFILE,
+                               uid=roof.uid, tag=member.child_key))
+                continue
+            ridge = member_kind(member) in (RIDGE, RIDGE_BOARD)
             b.add(Polyline(points=(_in(member.p0), _in(member.p1)),
                            layer="S-BEAM" if ridge else "S-FRAM",
                            lineweight=CUT if ridge else
@@ -152,6 +168,36 @@ build_roof_framing_plan.largest = 0.75  # type: ignore[attr-defined]
 build_roof_framing_plan.together = True  # type: ignore[attr-defined]
 
 
+def _host_framing(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame) -> None:
+    """The trusses or rafters under a dormer's valleys, where it lands on another roof's deck.
+    That roof's own plan shows them under the walls."""
+    for found, roof, host in _overframed(model, frame):
+        plates = [LineString([m.p0, m.p1]) for m in roof.members if member_kind(m) == VALLEY_PLATE]
+        if not plates:
+            continue
+        over = intersection(plan_shape(roof), box(*union_all(plates).bounds).buffer(
+            _PAST_VALLEY_M, join_style=2))
+        for member in host.members:
+            if member.child_key not in found.members:
+                continue
+            under = intersection(LineString([member.p0, member.p1]), over)
+            for line in getattr(under, "geoms", (under,)):
+                if line.length > 0.0:
+                    b.add(Polyline(points=tuple(_in(p) for p in line.coords), layer=_UNDER_LAYER,
+                                   lineweight=LIGHT, linetype="DASHED", uid=host.uid,
+                                   tag=member.child_key))
+
+
+def _overframed(model: ResolvedModel, frame: RoofFrame) -> list[tuple]:
+    """``(record, dormer roof, host roof)`` of every overframed dormer this plan frames."""
+    roofs = {roof.tag: roof for roof in model.roofs}
+    mine = {roof.tag for roof in frame.roofs}
+    of = {dormer.tag: dormer.roof for dormer in dormers(model.plan)}
+    return [(found, roofs[of[found.dormer]], roofs[found.host_roof])
+            for found in model.overframed_dormers
+            if of.get(found.dormer) in mine and found.host_roof in roofs]
+
+
 def _dormer_outline(b: SceneBuilder, frame: RoofFrame) -> None:
     for piece in polygons(union_all([Polygon(la.polygon) for w in frame.on_deck
                                      for la in w.layers if len(la.polygon) > 2])):
@@ -179,8 +225,6 @@ def _dormer_labels(model: ResolvedModel, frame: RoofFrame, scale: float,
 
 def _beams(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scale: float):
     """Draw the beams and posts at their size; returns their labels, given the bounds."""
-    from typehaus.resolve.framing.profiles import cross_section
-
     spots = []
     for beam, _span in frame.beams:
         ends = [model.plan.by_tag(t).position.xy_m for t in (beam.start_node, beam.end_node)]
@@ -213,7 +257,7 @@ def _member_labels(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scal
         fields: dict[tuple, list] = {}
         for m in drawn_members(roof):
             side = middle(m)[across] > ridge if m.category == "rafter" else False
-            fields.setdefault((frame.marks[roof.tag, m.child_key], m.category, side), []
+            fields.setdefault((frame.marks[roof.tag, m.child_key], member_kind(m), side), []
                               ).append(m)
         for (mark, category, side), members in fields.items():
             key = f"framing:roof-{roof.tag}-{mark}-{int(side)}"
@@ -233,7 +277,8 @@ def _member_labels(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scal
             member = max(members, key=lambda m: m.length_m)
             out.append(mark_label(key, mark if len(members) == 1 else f"{mark} TYP",
                                   middle(member), 0.0, scale, within,
-                                  80 if category in (TRUSS, RIDGE) else 40))
+                                  80 if category in (TRUSS, RIDGE, RIDGE_BOARD, VALLEY_PLATE)
+                                  else 40))
     seen: set[str] = set()
     kept = []
     for label in out:  # two roofs that share a mark say it once
@@ -311,7 +356,8 @@ def _roof_tiers(model: ResolvedModel, frame: RoofFrame) -> list[Tier | None]:
     refs = [*frame.bearing, *(beam.tag for beam, _s in frame.beams)]
     bearing_xs, bearing_ys = bearing_stations(model, sorted(refs))
     ridge_xs, ridge_ys = line_stations((m.p0, m.p1) for roof in frame.roofs
-                                       for m in roof.members if m.category == RIDGE)
+                                       for m in roof.members
+                                       if member_kind(m) in (RIDGE, RIDGE_BOARD))
     on_deck = bearing_stations(model, [w.tag for w in frame.on_deck])
     posts = [post.position.xy_m for post in frame.posts]
     others = [{"RIDGE": ridge, "POST": [at[axis] for at in posts], "DORMER WALL": on_deck[axis]}
@@ -321,15 +367,29 @@ def _roof_tiers(model: ResolvedModel, frame: RoofFrame) -> list[Tier | None]:
             overall_tier(model, frame.walls)]
 
 
+def _plank(at: tuple[float, float], pt: float) -> list:
+    x, y = at
+    return [Polyline(points=((x, y - 2.5 * pt), (x + 30.0 * pt, y - 2.5 * pt),
+                             (x + 30.0 * pt, y + 2.5 * pt), (x, y + 2.5 * pt)),
+                     layer="S-FRAM", closed=True, lineweight=PROFILE)]
+
+
 def _key_rows(b: SceneBuilder, frame: RoofFrame, hardware: bool) -> list[KeyRow]:
-    kinds = {m.category for roof in frame.roofs for m in drawn_members(roof)}
+    kinds = {member_kind(m) for roof in frame.roofs for m in drawn_members(roof)}
     rows = []
     if TRUSS in kinds:
         rows.append(KeyRow("Truss", _line("S-FRAM", PROFILE, "CONTINUOUS")))
     rows.append(KeyRow("Rafter or blocking" if "rafter" in kinds else "Blocking or outlooker",
                        _line("S-FRAM", LIGHT, "CONTINUOUS")))
     rows += wall_rows(bool(frame.bearing), len(frame.walls) > len(frame.bearing), "below")
-    rows.append(KeyRow("Beam, ridge, or header in a wall below" if RIDGE in kinds else
+    if VALLEY_PLATE in kinds:
+        rows.append(KeyRow("Roof edge, and valley at the deck below",
+                           _line("A-ROOF", PROFILE, "CONTINUOUS")))
+        rows.append(KeyRow("Valley plate, flat on the deck below", _plank))
+    if any(getattr(n, "layer", "") == _UNDER_LAYER for n in b.build().nodes):
+        rows.append(KeyRow("Roof framing under the deck", _line(_UNDER_LAYER, LIGHT, "DASHED")))
+    ridge = kinds & {RIDGE, RIDGE_BOARD}
+    rows.append(KeyRow("Beam, ridge, or header in a wall below" if ridge else
                        "Beam, or header in a wall below", _line("S-BEAM", CUT, "CONTINUOUS")))
     if frame.on_deck:
         rows.append(KeyRow("Dormer wall on the roof deck", _line("A-ROOF", LIGHT, "DASHED")))
@@ -347,7 +407,7 @@ def _blocks(model: ResolvedModel, frame: RoofFrame, places: Sequence[Place],
               beam_post_schedule(model, frame.marks, {bm.tag: (bm, s) for bm, s in frame.beams},
                                  {post.tag: post for post in frame.posts}),
               header_schedule(model, [(frame.marks, *row) for row in frame.headers],
-                              "WALLS BELOW THIS ROOF"),
+                              "WALLS BELOW THIS ROOF", frame.walls),
               hardware_schedule(model, places)]
     blocks: list[ScheduleBlock] = [table for table in tables if table.rows]
     names = " AND ".join(roof_name(model, roof.tag).upper() for roof in frame.roofs)

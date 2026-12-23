@@ -155,11 +155,13 @@ def test_the_unfooted_basement_verticals_say_why_there_is_no_dowel(catlin_model_
 
 
 def test_the_framing_table_states_lumber_and_the_spacing_it_was_framed_at(catlin_model_ro):
-    rows = wood_table(catlin_model_ro).rows
-    assert ("Exterior bearing walls", "Everywhere else", "2x6", '16" o.c.', "Double top",
+    table = wood_table(catlin_model_ro)
+    assert all(row[1][:2] in ("EW", "IW") for row in table.rows if "walls" in row[0])
+    rows = [(row[0], *row[2:]) for row in table.rows]
+    assert ("Exterior bearing walls", "2x6", '16" o.c.', "Double top",
             "SPF No. 2 or better") in rows
-    assert all('" o.c.' in row[3] or row[3] == "—" for row in rows)
-    assert ("Freestanding walls", "Entry low", "2x4", '16" o.c.', "Double top",
+    assert all('" o.c.' in row[2] or row[2] == "—" for row in rows)
+    assert ("Freestanding walls", "2x4", '16" o.c.', "Double top",
             "Treated southern yellow pine No. 2") in rows
 
 
