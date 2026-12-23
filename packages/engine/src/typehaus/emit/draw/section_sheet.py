@@ -9,10 +9,11 @@ from typing import Any
 
 from typehaus.emit.draw.dimension_rows import dimension_reserve
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.print_report import built_scene
 from typehaus.emit.draw.scene import Scene
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedule_plan_sheet import lay_out
-from typehaus.emit.draw.section_keys import ASSEMBLIES
+from typehaus.emit.draw.section_keys import ASSEMBLIES, key_order
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, view_scale
 from typehaus.resolve.model import ResolvedModel
 
@@ -28,8 +29,9 @@ class SectionSheet:
         self.func, self.keywords = build, kwargs
 
     def _at(self, model: ResolvedModel, scale: float) -> tuple[Scene, list]:
-        blocks: list = []
-        return self.func(model, collect=blocks, dimension_scale=scale, **self.keywords), blocks
+        blocks: list = []   # a scale tried and dropped takes its issues with it
+        return built_scene(self.func, model, collect=blocks, dimension_scale=scale,
+                           **self.keywords), blocks
 
     def __call__(self, model: ResolvedModel) -> Scene:
         held = view_scale()
@@ -62,10 +64,10 @@ class SectionSheet:
                     rest[block] = None
         out: list[ScheduleBlock] = []
         for first, rows in tables.values():
-            if first.title == ASSEMBLIES:   # lettered once for the sheet
+            if first.title == ASSEMBLIES:   # marked once for the set
                 merged = {row: None for own in rows.values() for row in own}
                 out.append(replace(first, rows=tuple(
-                    sorted(merged, key=lambda row: (len(row[0]), row[0])))))
+                    sorted(merged, key=lambda row: key_order(row[0])))))
             elif len(set(rows.values())) > 1:
                 merged = tuple(row for bubble, own in rows.items()
                                for row in (f"View {bubble}", *own))

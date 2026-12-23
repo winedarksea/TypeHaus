@@ -40,11 +40,10 @@ def _places(model: ResolvedModel) -> dict[str, tuple[str, str]]:
         family, _, tag = view_id.partition(".")
         if family == "framing":
             for level in framed_levels(model_at_level(model, tag), tag):
-                for key, mark in level.marks.items():
-                    if "/" not in key:
-                        out.setdefault(key, (str(ref), mark))
-                    elif key.endswith("/category:joist"):
-                        out.setdefault(key.partition("/")[0], (str(ref), f"{mark} joists"))
+                for element in (*(b for b, _s in level.beams), *level.posts):
+                    out.setdefault(element.tag, (str(ref), level.marks[element.tag]))
+                if mark := level.marks.get(f"{level.floor.tag}/category:joist"):
+                    out.setdefault(level.floor.tag, (str(ref), f"{mark} joists"))
         elif family == "roof_framing" and (frame := roof_frame(model, tag.split("+"))) is not None:
             for element in (*(b for b, _s in frame.beams), *frame.posts):
                 out.setdefault(element.tag, (str(ref), frame.marks[element.tag]))

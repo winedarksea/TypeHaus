@@ -35,6 +35,7 @@ from typehaus.library.placeables import (
                       ORRSJON_31,
                       RANNILEN,
                       SHOWER_60X32,
+                      TUB_SHOWER_RIGHT,
                       VANITY_60_SINGLE,
                       front_zone,
 )
@@ -48,6 +49,8 @@ from typehaus.library.hvac_gas import (
 # Every shower takes a curtain: no swing, so MN 4714.0408's door rule is N/A, not graded.
 _CURTAIN = {
     "FX-TUBSHOWER-60": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57)),
+    "FX-TUBSHOWER-60-RIGHT": ShowerEnclosure(kind="curtain", entry_edge="-y",
+                                             clear_opening=inch(57)),
     "FX-SHOWER-36": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(33)),
     "FX-SHOWER-60X32": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57)),
 }
@@ -87,6 +90,12 @@ VANITY_PRIMARY = VANITY_60_SINGLE.model_copy(update={
     "height": inch(34.25 + 5.5), "product_ref": CANFIELD_60.tag,
     "parts": (ProductPart(role="top", product_ref=CALANOVA_61.tag), _FAUCET),
     "clearances": (front_zone(inch(61), inch(22), inch(21), "lavatory front clearance"),),
+    # The trap drops in the base and leaves through its floor: no wall outlet.
+    "ports": (ServicePort(tag="DRAIN", service=Service.DRAIN,
+                          position=(inch(-0.5), inch(3.375), inch(17.25)),
+                          connection_size=inch(1.5), direction=(0, 0, -1),
+                          notes="Nominal: the tailpiece under a centered bowl. Confirm on the "
+                                "top bought."),),
 })
 VANITY_PRODUCTS = (HAVBACK_30_CABINET, ORRSJON_31, RANNILEN, BAGGANAS_PULL_BLACK, CANFIELD_60,
                    CALANOVA_61, FAUCET_8WS)
@@ -94,7 +103,7 @@ VANITY_MATERIALS = (FAUCET_CHROME,)
 FIXTURE_TYPES = tuple(
     t.model_copy(update={"shower_enclosure": _CURTAIN[t.tag]}) if t.tag in _CURTAIN
     else t
-    for t in (*STARTER_FIXTURE_TYPES, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY,
+    for t in (*STARTER_FIXTURE_TYPES, TUB_SHOWER_RIGHT, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY,
               *kitchen_types.KITCHEN_FIXTURE_TYPES))
 
 # Broan Sahale BKSH130 (notes/starter_basis.md §8): HVI 250 cfm high / 150 normal on 7 in.

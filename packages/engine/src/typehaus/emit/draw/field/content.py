@@ -22,7 +22,6 @@ from typehaus.emit.draw.plan_enlarged_sheet import tables_apart
 from typehaus.emit.draw.print_report import built_scene, emit, on_view
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.schedule_plan_sheet import SchedulePlan, shared_blocks
-from typehaus.emit.draw.section_keys import one_lettering
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
 from typehaus.emit.draw.sheet_style import BODY_FLOOR
@@ -50,7 +49,7 @@ class Content:
 
 
 def sheet_content(spec: SheetSpec, model: ResolvedModel) -> Content:
-    with one_lettering(), tables_apart() as apart:
+    with tables_apart() as apart:
         found = _content(spec, model)
     blocks = [block for each in apart.values() for block in each]
     notes = dict.fromkeys(line for b in blocks if isinstance(b, NoteBlock) for line in b.notes)

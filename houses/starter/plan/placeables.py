@@ -14,7 +14,7 @@ MAIN_PLACEABLES = [
             position=pt(inch(224.75), inch(288)), rotation=deg(0), wall_ref="W-131",
             drain_position=pt(inch(224.75), inch(288))),
     Fixture(uid="5B9JDHV3YZ", tag="FX-Bath1-WC", type_ref="FX-TOILET-STD", room="RM-Bath1",
-            position=pt(inch(229), inch(250)), rotation=deg(-90), wall_ref="W-131"),
+            position=pt(inch(228.625), inch(250)), rotation=deg(-90), wall_ref="W-131"),
     Fixture(uid="5E66SN14HZ", tag="FX-Bath1-LAV", type_ref="FX-HAVBACK-30", room="RM-Bath1",
             position=pt(inch(231.75), inch(217)), rotation=deg(-90), wall_ref="W-131",
             mount=Mount(kind=MountKind.WALL, elevation=inch(8.375))),
@@ -59,11 +59,11 @@ MAIN_PLACEABLES = [
 
 UPPER_PLACEABLES = [
     # Bath 2 (shared), over Bath 1: the tub across the north end, drain at its east end.
-    Fixture(uid="CM5F32609H", tag="FX-Bath2-TUB", type_ref="FX-TUBSHOWER-60", room="RM-Bath2",
+    Fixture(uid="CM5F32609H", tag="FX-Bath2-TUB", type_ref="FX-TUBSHOWER-60-RIGHT", room="RM-Bath2",
             position=pt(inch(212.5), inch(291)), rotation=deg(0), wall_ref="W-255",
-            drain_position=pt(inch(238), inch(291))),
+            drain_position=pt(inch(234.25), inch(291.375))),
     Fixture(uid="W27P340626", tag="FX-Bath2-WC", type_ref="FX-TOILET-STD", room="RM-Bath2",
-            position=pt(inch(229), inch(250)), rotation=deg(-90), wall_ref="W-255"),
+            position=pt(inch(228.625), inch(250)), rotation=deg(-90), wall_ref="W-255"),
     Fixture(uid="F3YZ2Q0AE0", tag="FX-Bath2-LAV", type_ref="FX-HAVBACK-30", room="RM-Bath2",
             position=pt(inch(231.75), inch(217)), rotation=deg(-90), wall_ref="W-255",
             mount=Mount(kind=MountKind.WALL, elevation=inch(8.375))),
@@ -90,9 +90,9 @@ UPPER_PLACEABLES = [
     # VR-STACK. The shower's valve is in the divider W-256 beside the linen shelves.
     Fixture(uid="CHXBAYH36N", tag="FX-Bath3-SHOWER", type_ref="FX-SHOWER-60X32", room="RM-Bath3",
             position=pt(inch(309.75), inch(290)), rotation=deg(0), wall_ref="W-255",
-            drain_position=pt(inch(292.5), inch(290))),
+            drain_position=pt(inch(291), inch(290.75))),
     Fixture(uid="YVDQCS5HTS", tag="FX-Bath3-WC", type_ref="FX-TOILET-STD", room="RM-Bath3",
-            position=pt(inch(263), inch(255)), rotation=deg(90), wall_ref="W-255"),
+            position=pt(inch(263.375), inch(255)), rotation=deg(90), wall_ref="W-255"),
     Fixture(uid="XFK3F59R1E", tag="FX-Bath3-LAV", type_ref="FX-VANITY-60-SINGLE", room="RM-Bath3",
             position=pt(inch(279.5), inch(211.375)), rotation=deg(180), wall_ref="W-255",
             drain_position=pt(inch(280), inch(208))),

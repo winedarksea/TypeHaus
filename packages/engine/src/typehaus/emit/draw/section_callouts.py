@@ -103,7 +103,8 @@ def callout_anchors(model: ResolvedModel, plane: CutPlane, crop=None) -> list:
 
 
 def called_from(model: ResolvedModel) -> dict[str, str]:
-    """``detail view id -> every printed foundation plan and section with a bubble to it``."""
+    """``detail view id -> every printed foundation plan and section with a bubble to it, and
+    the schedule whose rows cite it``."""
     from typehaus.emit.draw.callouts import detail_view_id
     from typehaus.emit.draw.foundation_labels import cut_wall, foundation_detail_refs
     from typehaus.emit.draw.foundation_views import view_at
@@ -128,9 +129,32 @@ def called_from(model: ResolvedModel) -> dict[str, str]:
             y = (wall.axis[0][1] + wall.axis[1][1]) / 2.0
             if sheet := index.cite(view_at(model, y)):
                 found.setdefault(view_id, {})[sheet] = None
+    for view_id, sheet in _cited_by_schedules(model, index):
+        found.setdefault(view_id, {})[sheet] = None
     order = [str(ref) for ref in index.refs.values()]
     return {view_id: ", ".join(sorted(sheets, key=order.index))
             for view_id, sheets in found.items()}
+
+
+def _cited_by_schedules(model: ResolvedModel, index) -> set[tuple[str, str]]:
+    """``(detail view id, sheet)`` for the door and window rows: a door's cites its section,
+    a window's the head and sill too."""
+    from typehaus.emit.draw.plan_marks import opening_type_marks
+    from typehaus.emit.draw.schedules.opening_facts import detail_refs
+
+    refs, marks = detail_refs(model), opening_type_marks(model)
+    views = {str(ref): view_id for view_id, ref in index.refs.items()}
+    out = set()
+    for opening in model.openings:
+        cited = refs.get(opening.tag)
+        door = opening.is_door
+        sheet = index.cite("schedule.doors" if door else "schedule.windows")
+        if cited is None or not sheet or not marks.get(opening.tag):
+            continue
+        for text in (cited.section,) if door else (cited.section, cited.head, cited.sill):
+            if text in views:
+                out.add((views[text], sheet))
+    return out
 
 
 def _condition_point(model: ResolvedModel, derived, plane: CutPlane):

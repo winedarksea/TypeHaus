@@ -79,7 +79,13 @@ def model_at_level(model: ResolvedModel, primary: str) -> ResolvedModel:
     # it would hand ``by_tag`` the original, so a drawing would read one storey off the
     # element it filtered and another off the element it looked up.
     out.index_by_tag()
+    out._drawn_from = drawn_from(model)
     return out
+
+
+def drawn_from(model: ResolvedModel) -> ResolvedModel:
+    """The whole house a level's model was cut from, for what is numbered once for the set."""
+    return getattr(model, "_drawn_from", model)
 
 
 def _plan_at_level(plan: Any, primary: str) -> Any:

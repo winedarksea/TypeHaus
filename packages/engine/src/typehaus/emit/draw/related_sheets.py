@@ -106,7 +106,7 @@ _LEADS_TO: dict[str, tuple[str, ...]] = {
     "detail.storey_stack:": ("callers", "framing", "sections", "foundation details",
                              "roof details"),
     "detail.stack_width_change:": ("callers", "framing", "sections"),
-    "detail.opening_perimeter:": ("callers", "openings", "opening details", "elevations",
+    "detail.opening_perimeter:": ("openings", "callers", "opening details", "elevations",
                                   "floors"),
     "detail.wall_roof:": ("callers", "roof framing", "roof", "sections", "floor details"),
     "detail.roof_ridge:": ("callers", "roof framing", "roof", "sections"),

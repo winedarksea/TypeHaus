@@ -9,6 +9,7 @@ from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, Schedule
 from typehaus.emit.draw.schedules.component_words import material_name, us_spelling
 from typehaus.emit.draw.schedules.door_open_items import door_open_items
 from typehaus.emit.draw.schedules.opening_facts import (
+    FULL_SET,
     NONE,
     CodeFacts,
     DetailRefs,
@@ -17,9 +18,11 @@ from typehaus.emit.draw.schedules.opening_facts import (
     detail_refs,
     join_marks,
     level_name,
+    located,
     product_name,
     short_name,
     side_names,
+    with_content,
 )
 from typehaus.model.enums import DoorOperation
 
@@ -45,18 +48,20 @@ def door_tables(model, openings, doors, marks) -> list[ScheduleBlock]:
     spec_of = {o.tag: doors.get(o.type_ref or "") for o in openings}
     estimates = clear_estimates(openings)
     sets = hardware_set_marks(model)
-    rows = counted(_unit_row(model, o, spec_of[o.tag], marks, facts, refs, estimates)
-                   for o in openings)
+    rows = counted(located(
+        model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs, estimates))
+                for o in openings), alike=4, column=2, noun="door"))
     kinds: dict[str, list] = {}
     for opening in openings:
         kinds.setdefault(opening.type_ref or NONE, []).append(opening)
+    columns, body = with_content(DOOR_COLUMNS, ((row[0], str(n), *row[1:]) for n, row in rows))
+    types, type_rows = with_content(TYPE_COLUMNS, (
+        _type_row(model, group, spec_of[group[0].tag], marks, sets) for group in kinds.values()))
     tables: list[ScheduleBlock] = [
-        ScheduleTable("DOOR SCHEDULE", DOOR_COLUMNS,
-                      tuple((row[0], str(n), *row[1:]) for n, row in rows)),
-        ScheduleTable("DOOR TYPES", TYPE_COLUMNS, tuple(
-            _type_row(model, group, spec_of[group[0].tag], marks, sets)
-            for group in kinds.values())),
-        NoteBlock("DOOR NOTES", _notes(model, openings, spec_of, marks, facts, refs, estimates))]
+        ScheduleTable("DOOR SCHEDULE", columns, body),
+        ScheduleTable("DOOR TYPES", types, type_rows),
+        NoteBlock("DOOR NOTES", _notes(model, openings, spec_of, marks, facts, estimates,
+                                       {*columns, *types}, {row[-1] for row in body}))]
     items = door_open_items(
         model, openings, spec_of, marks, facts, _fire_text,
         lambda o: _lacks_u(spec_of[o.tag]) and not _unheated(model, o))
@@ -79,6 +84,7 @@ def clear_estimates(openings) -> dict[str, str]:
 
 
 def _unit_row(model, opening, spec, marks, facts, refs, estimates) -> tuple[str, ...]:
+    from typehaus.emit.draw.detail_components.opening_cover import frame_depth_text
     from typehaus.emit.draw.schedules.openings import (
         _fi,
         door_hand,
@@ -102,6 +108,8 @@ def _unit_row(model, opening, spec, marks, facts, refs, estimates) -> tuple[str,
         clear = " ".join(filter(None, (size_pair(sizing.clear_w_m, sizing.clear_h_m, 16),
                                        estimates.get(sizing.basis_of("clear_w"), ""))))
     jamb = in_inches(jamb_text(sizing, spec))
+    if jamb == NONE and (factory := frame_depth_text(model, opening)):
+        jamb = f"{factory} factory"
     if sizing is not None and sizing.jamb_material_ref:
         jamb = jamb.replace(sizing.jamb_material_ref,
                             material_name(model, sizing.jamb_material_ref))
@@ -179,14 +187,16 @@ def _type_row(model, group, spec, marks, sets) -> tuple[str, ...]:
             sets.get(getattr(spec, "tag", ""), NONE))
 
 
-def _notes(model, openings, spec_of, marks, facts, refs, estimates) -> tuple[str, ...]:
+def _notes(model, openings, spec_of, marks, facts, estimates, columns: set[str],
+           details: set[str]) -> tuple[str, ...]:
     from typehaus.emit.draw.schedules.openings import level_datums
 
     notes = [
         "Hand: seen from the FROM side. FROM is outdoors, else a garage or unheated space, else "
         "a hall or stair, else the larger room. LH and RH swing away from you, LHR and RHR "
         "swing toward you.",
-        "Unit size: the door with its frame. Door size: the leaf opening it is sold by.",
+        ("Unit size: the door with its frame. " if "UNIT SIZE" in columns else "")
+        + "Door size: the leaf opening it is sold by.",
         "RO sill is measured from the level: " + level_datums(model, openings) + ". A door on "
         "a framed floor stands on the subfloor.",
         "Undercut: the gap under the leaf over the higher finished floor. \"Cut\" is what comes "
@@ -200,15 +210,22 @@ def _notes(model, openings, spec_of, marks, facts, refs, estimates) -> tuple[str
     elif facts.has_garage:
         notes.append("No door here opens between a garage and the house, so IRC R302.5.1 asks "
                      "no fire rating or solid core of any of them.")
-    notes.append("Fire rating, self-closing, core: a dash is a door whose type states none.")
+    stated = [name for name in ("FIRE RATING", "SELF-CLOSING", "CORE") if name in columns]
+    if stated:
+        notes.append(f"{', '.join(stated).capitalize()}: a dash is a door whose type states none.")
+    if "PRODUCT" not in columns:
+        notes.append("No door here has a product chosen.")
+    if "FIRE RATING" not in columns:
+        notes.append("No door here states a fire rating.")
     cold = join_marks(marks.get(o.tag) for o in openings
                       if _lacks_u(spec_of[o.tag]) and _unheated(model, o))
     if cold:
         notes.append(f"{cold}: no U-factor is given. The space inside is unheated and outside "
                      "the insulated envelope.")
-    notes.append("Detail: detail number over sheet."
-                 + ("" if all(refs.get(o.tag, DetailRefs()).section for o in openings)
-                    else " A blank is a detail this set does not include."))
+    if "DETAIL" in columns:
+        notes.append("Detail: detail number over sheet."
+                     + (" \"Full set\": drawn in the full set, not in this one."
+                        if FULL_SET in details else ""))
     return tuple(notes)
 
 

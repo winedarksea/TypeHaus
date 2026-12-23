@@ -1240,7 +1240,7 @@
       "offset": 0.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "6'-9 1/2\" R.O.",
+      "text": "6'-9 1/2\" R.O. (D15 example)",
       "text_along": 0.0,
       "uid": null
     },
@@ -1251,7 +1251,7 @@
         106.90748031496064,
         -137.15403543307087
       ],
-      "content": "R.O. HEIGHTS IN THIS ASSEMBLY 6'-9 1/2\" – 6'-9 5/8\": SEE A-601",
+      "content": "Covers D15, D16 (D15 drawn).",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -1267,7 +1267,7 @@
         106.90748031496064,
         -141.15403543307087
       ],
-      "content": "CASING 11/16\" x 3 1/2\" mdf-casing, 3/16\" REVEAL TO JAMB",
+      "content": "R.O. HEIGHTS IN THIS ASSEMBLY 6'-9 1/2\" – 6'-9 5/8\": SEE A-601",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -1275,6 +1275,22 @@
       "layer": "A-ANNO-DIMS",
       "align": "left",
       "uid": "layout-caption:2"
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        106.90748031496064,
+        -145.15403543307087
+      ],
+      "content": "CASING 11/16\" x 3 1/2\" mdf-casing, 3/16\" REVEAL TO JAMB",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-DIMS",
+      "align": "left",
+      "uid": "layout-caption:3"
     },
     {
       "space": "model",

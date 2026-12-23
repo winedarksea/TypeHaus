@@ -112,10 +112,12 @@ def _section_end(c: Canvas, frame: Frame, side: str, station: float, edge: float
             (x, y), (lx, ly) = at(edge), look
             c.line([(x, y), (x + lx * tail * 0.5, y + ly * tail * 0.5)], CALLOUT_LAYER, CUT)
             wide = tail * 0.22
-            c.nodes += _solid(Polygon([
+            point = Polygon([
                 (x + lx * tail, y + ly * tail),
                 (x + lx * tail * 0.5 - ly * wide, y + ly * tail * 0.5 + lx * wide),
-                (x + lx * tail * 0.5 + ly * wide, y + ly * tail * 0.5 - lx * wide)]))
+                (x + lx * tail * 0.5 + ly * wide, y + ly * tail * 0.5 - lx * wide)])
+            c.nodes += _solid(point)
+            c.keep_clear(point, HARD)
         return
     level = _level(c, frame, side)
     _bubble(c, at(level), ref, look)

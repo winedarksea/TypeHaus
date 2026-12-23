@@ -21541,20 +21541,20 @@
       "node": "polyline",
       "points": [
         [
-          317.0809252472464,
-          316.9219642355742
+          316.9447815460371,
+          319.5717391086092
         ],
         [
-          331.8009252472464,
-          316.9219642355742
+          335.4781148793704,
+          319.5717391086092
         ],
         [
-          331.8009252472464,
-          331.6419642355742
+          335.4781148793704,
+          334.29173910860925
         ],
         [
-          317.0809252472464,
-          331.6419642355742
+          316.9447815460371,
+          334.29173910860925
         ]
       ],
       "layer": "A-ANNO-KEYN",
@@ -21568,10 +21568,10 @@
       "space": "model",
       "node": "text",
       "anchor": [
-        324.4409252472464,
-        324.2819642355742
+        326.2114482127038,
+        326.93173910860924
       ],
-      "content": "A",
+      "content": "RF3",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -21585,8 +21585,8 @@
       "node": "polyline",
       "points": [
         [
-          320.35192833222214,
-          318.16234788902744
+          321.0631640533888,
+          319.226787367939
         ],
         [
           313.79683452,
@@ -21649,19 +21649,19 @@
       "node": "polyline",
       "points": [
         [
-          -26.893857142857144,
+          -31.987380952380953,
           59.265
         ],
         [
-          -12.173857142857145,
+          -13.454047619047621,
           59.265
         ],
         [
-          -12.173857142857145,
+          -13.454047619047621,
           73.985
         ],
         [
-          -26.893857142857144,
+          -31.987380952380953,
           73.985
         ]
       ],
@@ -21676,10 +21676,10 @@
       "space": "model",
       "node": "text",
       "anchor": [
-        -19.533857142857144,
+        -22.720714285714287,
         66.625
       ],
-      "content": "B",
+      "content": "EW3",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -21693,7 +21693,7 @@
       "node": "polyline",
       "points": [
         [
-          -12.173857142857145,
+          -13.454047619047621,
           66.625
         ],
         [
@@ -21757,19 +21757,127 @@
       "node": "polyline",
       "points": [
         [
-          444.1738571428571,
+          448.1137558497842,
+          45.2570094360057
+        ],
+        [
+          466.6470891831175,
+          45.2570094360057
+        ],
+        [
+          466.6470891831175,
+          59.9770094360057
+        ],
+        [
+          448.1137558497842,
+          59.9770094360057
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        457.38042251645084,
+        52.6170094360057
+      ],
+      "content": "EW3",
+      "height": 8.444444444444445,
+      "height_pt": 9.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-KEYN",
+      "align": "center",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          452.23213835713585,
+          44.91205769533545
+        ],
+        [
+          432.375,
+          15.193749999999998
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          433.783,
+          15.193749999999998
+        ],
+        [
+          433.37060634791067,
+          16.189356347910657
+        ],
+        [
+          432.375,
+          16.60175
+        ],
+        [
+          431.37939365208933,
+          16.189356347910657
+        ],
+        [
+          430.967,
+          15.193749999999998
+        ],
+        [
+          431.37939365208933,
+          14.198143652089339
+        ],
+        [
+          432.375,
+          13.785749999999998
+        ],
+        [
+          433.37060634791067,
+          14.198143652089339
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.5,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -31.987380952380953,
           193.8434924
         ],
         [
-          458.89385714285714,
+          -13.454047619047621,
           193.8434924
         ],
         [
-          458.89385714285714,
+          -13.454047619047621,
           208.56349240000003
         ],
         [
-          444.1738571428571,
+          -31.987380952380953,
           208.56349240000003
         ]
       ],
@@ -21784,10 +21892,10 @@
       "space": "model",
       "node": "text",
       "anchor": [
-        451.53385714285713,
+        -22.720714285714287,
         201.20349240000002
       ],
-      "content": "B",
+      "content": "EW6",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -21801,7 +21909,115 @@
       "node": "polyline",
       "points": [
         [
-          444.1738571428571,
+          -13.454047619047621,
+          201.20349240000002
+        ],
+        [
+          -0.375,
+          201.20349240000002
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          1.0329999999999997,
+          201.20349240000002
+        ],
+        [
+          0.6206063479106587,
+          202.19909874791068
+        ],
+        [
+          -0.3749999999999999,
+          202.6114924
+        ],
+        [
+          -1.3706063479106585,
+          202.19909874791068
+        ],
+        [
+          -1.7829999999999997,
+          201.20349240000002
+        ],
+        [
+          -1.370606347910659,
+          200.20788605208935
+        ],
+        [
+          -0.3750000000000003,
+          199.79549240000003
+        ],
+        [
+          0.6206063479106585,
+          200.20788605208935
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.5,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          445.4540476190476,
+          193.8434924
+        ],
+        [
+          463.98738095238093,
+          193.8434924
+        ],
+        [
+          463.98738095238093,
+          208.56349240000003
+        ],
+        [
+          445.4540476190476,
+          208.56349240000003
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        454.7207142857143,
+        201.20349240000002
+      ],
+      "content": "EW6",
+      "height": 8.444444444444445,
+      "height_pt": 9.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-KEYN",
+      "align": "center",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          445.4540476190476,
           201.20349240000002
         ],
         [
@@ -21865,127 +22081,19 @@
       "node": "polyline",
       "points": [
         [
-          15.454705617678435,
-          -62.54951299255087
-        ],
-        [
-          30.174705617678434,
-          -62.54951299255087
-        ],
-        [
-          30.174705617678434,
-          -47.829512992550875
-        ],
-        [
-          15.454705617678435,
-          -47.829512992550875
-        ]
-      ],
-      "layer": "A-ANNO-KEYN",
-      "lineweight": 0.25,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": null,
-      "tag": null
-    },
-    {
-      "space": "model",
-      "node": "text",
-      "anchor": [
-        22.814705617678435,
-        -55.189512992550874
-      ],
-      "content": "C",
-      "height": 8.444444444444445,
-      "height_pt": 9.5,
-      "rotation": 0.0,
-      "style": "ARCH",
-      "layer": "A-ANNO-KEYN",
-      "align": "center",
-      "uid": null
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          16.6950892711317,
-          -59.27850990757515
-        ],
-        [
-          1.9699999999999998,
-          -69.1175
-        ]
-      ],
-      "layer": "A-ANNO-KEYN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": null,
-      "tag": null
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          3.3779999999999992,
-          -69.1175
-        ],
-        [
-          2.9656063479106587,
-          -68.12189365208935
-        ],
-        [
-          1.9699999999999998,
-          -67.7095
-        ],
-        [
-          0.9743936520893411,
-          -68.12189365208935
-        ],
-        [
-          0.562,
-          -69.1175
-        ],
-        [
-          0.9743936520893408,
-          -70.11310634791066
-        ],
-        [
-          1.9699999999999995,
-          -70.52550000000001
-        ],
-        [
-          2.9656063479106582,
-          -70.11310634791067
-        ]
-      ],
-      "layer": "A-ANNO-KEYN",
-      "lineweight": 0.5,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": null,
-      "tag": null
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          402.51114285714283,
+          397.41761904761904,
           -76.4775
         ],
         [
-          417.23114285714286,
+          415.95095238095234,
           -76.4775
         ],
         [
-          417.23114285714286,
+          415.95095238095234,
           -61.75750000000001
         ],
         [
-          402.51114285714283,
+          397.41761904761904,
           -61.75750000000001
         ]
       ],
@@ -22000,10 +22108,10 @@
       "space": "model",
       "node": "text",
       "anchor": [
-        409.87114285714284,
+        406.6842857142857,
         -69.1175
       ],
-      "content": "D",
+      "content": "CW1",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -22017,7 +22125,7 @@
       "node": "polyline",
       "points": [
         [
-          417.23114285714286,
+          415.95095238095234,
           -69.1175
         ],
         [
@@ -22081,20 +22189,20 @@
       "node": "polyline",
       "points": [
         [
-          122.43999999999998,
-          207.94528571428572
+          12.510404426913084,
+          -56.670428906420256
         ],
         [
-          137.16,
-          207.94528571428572
+          31.043737760246415,
+          -56.670428906420256
         ],
         [
-          137.16,
-          222.66528571428574
+          31.043737760246415,
+          -41.95042890642026
         ],
         [
-          122.43999999999998,
-          222.66528571428574
+          12.510404426913084,
+          -41.95042890642026
         ]
       ],
       "layer": "A-ANNO-KEYN",
@@ -22108,10 +22216,10 @@
       "space": "model",
       "node": "text",
       "anchor": [
-        129.79999999999998,
-        215.30528571428573
+        21.77707109357975,
+        -49.310428906420256
       ],
-      "content": "E",
+      "content": "CW5",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -22125,8 +22233,116 @@
       "node": "polyline",
       "points": [
         [
-          129.79999999999998,
-          222.66528571428574
+          15.224548254584409,
+          -55.86295174541559
+        ],
+        [
+          1.9699999999999998,
+          -69.1175
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          3.3779999999999992,
+          -69.1175
+        ],
+        [
+          2.9656063479106587,
+          -68.12189365208935
+        ],
+        [
+          1.9699999999999998,
+          -67.7095
+        ],
+        [
+          0.9743936520893411,
+          -68.12189365208935
+        ],
+        [
+          0.562,
+          -69.1175
+        ],
+        [
+          0.9743936520893408,
+          -70.11310634791066
+        ],
+        [
+          1.9699999999999995,
+          -70.52550000000001
+        ],
+        [
+          2.9656063479106582,
+          -70.11310634791067
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.5,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          125.9980919534651,
+          205.54180317407636
+        ],
+        [
+          144.53142528679842,
+          205.54180317407636
+        ],
+        [
+          144.53142528679842,
+          220.2618031740764
+        ],
+        [
+          125.9980919534651,
+          220.2618031740764
+        ]
+      ],
+      "layer": "A-ANNO-KEYN",
+      "lineweight": 0.25,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        135.26475862013177,
+        212.90180317407638
+      ],
+      "content": "FL2",
+      "height": 8.444444444444445,
+      "height_pt": 9.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-KEYN",
+      "align": "center",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          133.45692163611565,
+          221.99041343914632
         ],
         [
           129.79999999999998,
@@ -22189,20 +22405,20 @@
       "node": "polyline",
       "points": [
         [
-          273.28999999999996,
-          -32.05471428571428
+          271.3833333333333,
+          -34.996428571428574
         ],
         [
-          288.01,
-          -32.05471428571428
+          289.91666666666663,
+          -34.996428571428574
         ],
         [
-          288.01,
-          -17.334714285714284
+          289.91666666666663,
+          -20.27642857142857
         ],
         [
-          273.28999999999996,
-          -17.334714285714284
+          271.3833333333333,
+          -20.27642857142857
         ]
       ],
       "layer": "A-ANNO-KEYN",
@@ -22217,9 +22433,9 @@
       "node": "text",
       "anchor": [
         280.65,
-        -24.694714285714284
+        -27.63642857142857
       ],
-      "content": "F",
+      "content": "FL3",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -22234,7 +22450,7 @@
       "points": [
         [
           280.65,
-          -17.334714285714284
+          -18.369761904761905
         ],
         [
           280.65,
@@ -22327,7 +22543,7 @@
         82.296138,
         -97.9395
       ],
-      "content": "G",
+      "content": "S1",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -22403,13 +22619,14 @@
   ],
   "notes": [
     "ASSEMBLIES:",
-    "A: Roof, 6:12: 5/8\" standard-weight gypsum board, 11 7/8\" TJI 230 rafters at 24\" with 6 7/8\" fiberglass cathedral batt and 5\" closed-cell spray polyurethane foam, 19/32\" CDX sheathing plywood, high-temp self-adhered butyl roof membrane, Metal Sales Image II Striated 16 in standing seam roofing, R-value R-53.1, required R-49",
-    "B: 2x6 exterior wall: 1/2\" standard-weight gypsum board, 2x6 studs at 16\" with fiberglass batt, 1/2\" CDX sheathing plywood, 4\" closed-cell spray polyurethane foam, 1/2\" air space, 2x4 horizontal furring at 24\", 1 1/4\" PBR exposed-fastener steel panel, R-value R-20+26 nominal U-0.023, required R-20 or 13+5 (U-0.057)",
-    "C: 8\" concrete foundation wall: 8\" cast-in-place concrete, below-grade waterproofing, 4\" XPS rigid insulation, 1/8\" Styro Industries Tuff II Concrete Grey acrylic foundation coating over mesh, R-value R-21.5, required R-15",
-    "D: 10\" concrete foundation wall: 10\" cast-in-place concrete, below-grade waterproofing, 4\" XPS rigid insulation, 1/8\" Styro Industries Tuff II Concrete Grey acrylic foundation coating over mesh, R-value R-21.7, required R-15",
-    "E: Floor: 3/4\" plywood subfloor, 11 7/8\" TJI 230 joists at 16\", 5/8\" standard-weight gypsum board ceiling",
-    "F: Floor: 3/4\" plywood subfloor, 11 7/8\" floor trusses at 16\", 5/8\" standard-weight gypsum board ceiling",
-    "G: Concrete slab: 3 1/2\" cast-in-place concrete, 2\" XPS rigid insulation, under-slab vapour retarder, 4\" consolidated open-graded stone, R-value R-11.1, required R-10",
+    "RF3: House roof, 6:12: 5/8\" standard-weight gypsum board, 11 7/8\" TJI 230 rafters at 24\" with 6 7/8\" fiberglass cathedral batt and 5\" closed-cell spray polyurethane foam, 19/32\" CDX sheathing plywood, high-temp self-adhered butyl roof membrane, Metal Sales Image II Striated 16 in standing seam roofing, R-value R-53.1, required R-49",
+    "EW3: 2x6 exterior wall: 1/2\" standard-weight gypsum board, 2x6 LSL studs at 16\" with fiberglass batt, 1/2\" CDX sheathing plywood, 4\" closed-cell spray polyurethane foam, 1/2\" air space, 2x4 horizontal furring at 24\", 1 1/4\" PBR exposed-fastener steel panel, R-value R-20+26 nominal U-0.023, required R-20 or 13+5 (U-0.057)",
+    "EW6: 2x6 exterior wall: 1/2\" standard-weight gypsum board, 2x6 studs at 16\" with fiberglass batt, 1/2\" CDX sheathing plywood, 4\" closed-cell spray polyurethane foam, 1/2\" air space, 2x4 horizontal furring at 24\", 1 1/4\" PBR exposed-fastener steel panel, R-value R-20+26 nominal U-0.023, required R-20 or 13+5 (U-0.057)",
+    "CW1: 10\" concrete foundation wall: 10\" cast-in-place concrete, below-grade waterproofing, 4\" XPS rigid insulation, 1/8\" Styro Industries Tuff II Concrete Grey acrylic foundation coating over mesh, R-value R-21.7, required R-15",
+    "CW5: 8\" concrete foundation wall: 8\" cast-in-place concrete, below-grade waterproofing, 4\" XPS rigid insulation, 1/8\" Styro Industries Tuff II Concrete Grey acrylic foundation coating over mesh, R-value R-21.5, required R-15",
+    "FL2: Floor: 3/4\" plywood subfloor, 11 7/8\" TJI 230 joists at 16\", 5/8\" standard-weight gypsum board ceiling",
+    "FL3: Floor: 3/4\" plywood subfloor, 11 7/8\" floor trusses at 16\", 5/8\" standard-weight gypsum board ceiling",
+    "S1: Concrete slab: 3 1/2\" cast-in-place concrete, 2\" XPS rigid insulation, under-slab vapour retarder, 4\" consolidated open-graded stone, R-value R-11.1, required R-10",
     "Walls and roof are listed from the inside out, floors from the top down.",
     "WALL FRAMING HEIGHTS:",
     "Main floor: bearing studs 102 7/8\", partition studs 102 1/8\", subfloor to joists above 107 3/8\"",
@@ -22419,7 +22636,7 @@
     "Elevation 0'-0\" is the main floor top of joists. Heights between floors are structure to structure.",
     "CLG is the clear height, finished floor to finished ceiling.",
     "FOUNDATION:",
-    "Footing reinforcement, bearing and drainage: see S-100."
+    "Footing reinforcement, bearing and drainage: see S-100 and S-100.1."
   ],
   "frame": null
 }

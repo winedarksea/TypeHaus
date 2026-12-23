@@ -5531,7 +5531,7 @@
         415.65748031496065,
         -38.96653543307087
       ],
-      "content": "CASING 11/16\" x 3 1/2\" mdf-casing, 3/16\" REVEAL TO JAMB",
+      "content": "Covers D1, D2, D5 (D5 drawn).",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -5539,6 +5539,22 @@
       "layer": "A-ANNO-DIMS",
       "align": "left",
       "uid": "layout-caption:1"
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        415.65748031496065,
+        -42.96653543307087
+      ],
+      "content": "CASING 11/16\" x 3 1/2\" mdf-casing, 3/16\" REVEAL TO JAMB",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-DIMS",
+      "align": "left",
+      "uid": "layout-caption:2"
     },
     {
       "space": "model",

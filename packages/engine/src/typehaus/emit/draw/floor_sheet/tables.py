@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -117,9 +117,14 @@ def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
 
     own, over = f"framing.{storey}", _framed_over(house, part.openings, storey)
     notes = [
-        "Dimensions run from the outside face of wall sheathing or concrete to the faces of "
-        "studs, and to the centers of openings. Openings in concrete and overhead doors are "
-        "dimensioned to both edges.",
+        "Dimensions round the plan run from the outside face of wall sheathing or concrete to "
+        "the centers of openings, and to the south or west face of the studs or concrete of "
+        "inside walls" + (", the longer run where a wall changes thickness"
+                          if part.stepped else "")
+        + ". Openings in concrete and overhead doors are dimensioned to both edges.",
+        ("Dimensions at an inside opening run from the nearest face of the studs beside it to "
+         "the edge of its rough opening. An inside opening with none starts at those studs."
+         if part.jambs else ""),
         ("Outdoor floors are dimensioned inside their edges; a deck against the house, from the "
          "sheathing." if part.decks else ""),
         "Room areas are inside finished walls. CLG is finished floor to finished ceiling.",
@@ -147,9 +152,25 @@ def _radon(model: ResolvedModel) -> bool:
     return any(PipeSystem.RADON in run.systems for run in model.plan.elements_of_kind("VentRun"))
 
 
-def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str], marks: set[str],
-             walls: set[str], chases: bool) -> tuple[float, float]:
-    """The key to this plan's own marks, top left at ``at``; returns its size, paper inches."""
+def sample_marks(model: ResolvedModel, openings: Iterable, walls: Iterable[str]) -> dict[str, str]:
+    """The first door, window and wall mark on a plan, for its key."""
+    from typehaus.emit.draw.schedules.openings import mark_key
+
+    marks = opening_type_marks(model)
+    found: dict[str, list[str]] = {"door": [], "window": []}
+    for opening in openings:
+        if opening.tag in marks:   # a bare cased opening has none
+            found["door" if opening.is_door else "window"].append(marks[opening.tag])
+    out = {kind: min(named, key=mark_key) for kind, named in found.items() if named}
+    if wall := next(iter(walls), ""):
+        out["wall"] = wall
+    return out
+
+
+def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str],
+             marks: Mapping[str, str], walls: set[str], chases: bool) -> tuple[float, float]:
+    """The key to this plan's own marks, top left at ``at``; returns its size, paper inches.
+    ``marks`` holds one door, window and wall mark to show, each one the plan has."""
     from shapely.geometry import box
 
     x, y = at
@@ -190,15 +211,17 @@ def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str], marks: set[st
         c.line([(x0, y1), (x1, y0)], "A-FLOR-PLAN", LIGHT)
         row("Floor opening for ducts or pipes")
     for door, text in ((True, "Door mark"), (False, "Window mark")):
-        if ("D" if door else "W") in marks:
+        if sample := marks.get("door" if door else "window"):
             c.line(pill((middle, y), 0.34 * p, PILL_H_IN * p, door), SYMBOL, LIGHT, closed=True,
                    fixed=True)
-            c.text((middle, y), "D1" if door else "W1", TAG, hard=False)
+            c.text((middle, y), sample, TAG, hard=False)
             row(text)
-    c.line(list(box(middle - 0.15 * p, y - 0.085 * p, middle + 0.15 * p,
-                    y + 0.085 * p).exterior.coords), SYMBOL, LIGHT, fixed=True)
-    c.text((middle, y), "P1", TAG, hard=False)
-    row("Wall type mark")
+    if sample := marks.get("wall"):
+        half = max(0.17 * p, c.size(sample, TAG)[0] / 2.0 + 0.04 * p)
+        c.line(list(box(middle - half, y - 0.085 * p, middle + half,
+                        y + 0.085 * p).exterior.coords), SYMBOL, LIGHT, fixed=True)
+        c.text((middle, y), sample, TAG, hard=False)
+        row("Wall type mark")
     for kind, (letter, text) in ALARMS.items():
         if kind in alarms:
             alarm_glyph(c, (middle, y), letter)
@@ -208,7 +231,7 @@ def draw_key(c: Canvas, at: tuple[float, float], alarms: set[str], marks: set[st
     y -= 0.40 * p
     k = 0.045 * p
     for ticks, text in (((-0.22, 0.0, 0.22), "Openings: string nearest the plan"),
-                        ((-0.22, -0.02, 0.05, 0.22), "Walls: next string out"),
+                        ((-0.22, -0.06, 0.10, 0.22), "Inside walls: next string out"),
                         ((-0.22, 0.22), "Overall: outermost string")):
         c.line([(middle - 0.22 * p, y), (middle + 0.22 * p, y)], "A-ANNO-DIMS", LIGHT)
         for t in ticks:

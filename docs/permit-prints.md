@@ -75,6 +75,14 @@ An unknown id, a view listed twice or a number already taken stops the print and
   It is not guessed and not left out silently.
 - `[print.review_stamp]` keeps the plan reviewer's stamp space blank on every 24x36 sheet.
 
+## Marks
+
+A mark means one thing across the whole set, and one schedule row. Framing is numbered once in
+`emit/draw/framing_marks.py` (floors bottom up, then roofs), foundations in `foundation_marks.py`,
+hardware in `hardware_marks.py`, wall types in `floor_sheet/wall_types.py`; sections key walls and
+slabs by those same marks. `mark_key.py` lists every prefix, and G-003 prints the ones a set uses.
+A new kind of mark takes a free prefix and a row there. `tests/test_set_marks.py` holds it.
+
 ## Trade packets
 
 `takeoff/trade_sheets.py` says which views each trade works from. A detail the house authored goes

@@ -1066,7 +1066,7 @@
       "offset": 4.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "7'-0\" R.O.",
+      "text": "7'-0\" R.O. (D3 example)",
       "text_along": 0.0,
       "uid": null
     },
@@ -1077,7 +1077,7 @@
         790.2199803149608,
         -61.716535433070874
       ],
-      "content": "R.O. HEIGHTS IN THIS ASSEMBLY 6'-9 1/2\" – 7'-0\": SEE A-601",
+      "content": "Covers D3, D4 (D3 drawn). Frame depth: 6 9/16\" at D4.",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -1085,6 +1085,22 @@
       "layer": "A-ANNO-DIMS",
       "align": "left",
       "uid": "layout-caption:1"
+    },
+    {
+      "space": "model",
+      "node": "text",
+      "anchor": [
+        790.2199803149608,
+        -65.71653543307087
+      ],
+      "content": "R.O. HEIGHTS IN THIS ASSEMBLY 6'-9 1/2\" – 7'-0\": SEE A-601",
+      "height": 3.0,
+      "height_pt": 6.5,
+      "rotation": 0.0,
+      "style": "ARCH",
+      "layer": "A-ANNO-DIMS",
+      "align": "left",
+      "uid": "layout-caption:2"
     },
     {
       "space": "model",

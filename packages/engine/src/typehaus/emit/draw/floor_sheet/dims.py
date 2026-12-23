@@ -1,8 +1,8 @@
-"""Dimension strings round the plan: openings, then partitions, then the overall.
+"""Dimension strings round the plan: openings, then inside walls, then the overall.
 
 Every string stands past what is drawn on its side (a porch, a pad, the marks), 3/8" of paper
-apart. A partition's own thickness is lettered inside the line and the rooms outside it, so the
-two never share a row.
+apart. An inside wall is one station, its studs' south or west face: its thickness is its wall
+type's to say, not a sliver in every string.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from typehaus.emit.draw.dimension_rows import snap_chain
 from typehaus.emit.draw.floor_sheet.canvas import TAG, Canvas
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
-from typehaus.emit.draw.plan_dimensions import _face_stations, _merged
+from typehaus.emit.draw.print_report import DimensionKind
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center
@@ -29,10 +29,12 @@ _THIN_ROW_IN = 0.48     #: where a row's under-line lettering faces its neighbou
 FIRST_IN = 0.36         #: off the outermost thing drawn on that side
 _WIDE_M = 96.0 * M_PER_IN  #: a door this wide is set out by its jambs
 _THIN_M = 12.0 * M_PER_IN
-_MIN_CLEAR_M = 8.0 * M_PER_IN
+_MIN_CLEAR_M = 8.0 * M_PER_IN     #: a lining this near the outside wall is not a room's
+_ONE_LINE_M = 2.1 * M_PER_IN      #: 2x4 and 2x6 runs of one wall, not two walls
 _TICK_IN = 0.05
 _GAP_IN = 0.06
 _TOL_M = 0.02
+_EIGHTH_M = M_PER_IN / 8.0
 _SHORT_WALL_M = 24.0 * M_PER_IN
 
 #: side -> (axis measured along, outward sign)
@@ -46,6 +48,8 @@ class Frame:
     faces: tuple[float, float, float, float]          #: minx, maxx, miny, maxy
     out: dict[str, float] = field(default_factory=dict)
     rows: dict[str, int] = field(default_factory=dict)
+    located: set[str] = field(default_factory=set)    #: openings a string gives, by tag
+    stepped: bool = False       #: a string runs to the longer run of a wall that changes size
 
     def ends(self, side: str) -> tuple[float, float]:
         return self.faces[:2] if side in "SN" else self.faces[2:]
@@ -74,21 +78,24 @@ def emit_dimensions(c: Canvas, model: ResolvedModel, storey: str, sides: str,
     partitions = _partitions(house, frame)
     for side in sides:
         lo, hi = frame.ends(side)
-        inside = _faces(partitions[side], lo, hi)
-        more = SIDES[side][1] * (_THIN_ROW_IN - ROW_IN) * c.per
+        inside, stepped = _faces(partitions[side], lo, hi)
+        frame.stepped |= stepped
+        thin = any(b - a < _THIN_M for a, b in zip(inside, inside[1:], strict=False))
+        more = SIDES[side][1] * (_THIN_ROW_IN - ROW_IN) * c.per * thin
         # Lettering reads from the bottom or the right, so an under-line figure faces the
         # building on the north and west and the next string on the south and east.
-        if _row(c, frame, side, _openings(model, house, frame, side)) and inside and side in "NW":
+        if _row(c, frame, side, _openings(model, house, frame, side), "opening") \
+                and side in "NW":
             frame.out[side] += more
-        if _row(c, frame, side, inside) and side in "SE":
+        if _row(c, frame, side, inside, "setout") and side in "SE":
             frame.out[side] += more
         if not frame.rows[side] and side in "NE":
             frame.out[side] -= SIDES[side][1] * (FIRST_IN - 0.1) * c.per
         stations = _posts(frame, side, posts)
         if stations:
-            _row(c, frame, side, stations)
+            _row(c, frame, side, stations, "setout")
         if side in "SW":  # the far sides would only say it again
-            _row(c, frame, side, [lo, hi])
+            _row(c, frame, side, [lo, hi], "overall")
     return frame
 
 
@@ -132,47 +139,85 @@ def _on_side(wall, frame: Frame, side: str) -> bool:
     return all(abs(p[perp] - frame.face(side)) <= reach for p in wall.axis)
 
 
+def _looks_out(model: ResolvedModel, wall, side: str) -> bool:
+    """An outside wall set back from ``side`` that faces it: a garage's front beside the house."""
+    from shapely.geometry import Point, Polygon
+
+    along, sign = SIDES[side]
+    if not any(layer.function == "cladding" for layer in wall.layers):
+        return False
+    (ax, ay), (bx, by) = wall.axis
+    if abs((bx - ax, by - ay)[1 - along]) > _TOL_M:
+        return False
+    rooms = [Polygon(r.clear_face).buffer(0) for r in model.rooms
+             if r.storey == wall.storey and len(r.clear_face) >= 3]
+
+    def room(way: float) -> bool:
+        at = [(ax + bx) / 2, (ay + by) / 2]
+        at[1 - along] += way * (wall.thickness_m + 0.1)
+        return any(r.contains(Point(at)) for r in rooms)
+
+    return room(-sign) and not room(sign)
+
+
 def _openings(model: ResolvedModel, walls, frame: Frame, side: str) -> list[float]:
     """Centres of a framed wall's openings, both edges of a concrete one's or a wide door's."""
     along, (lo, hi) = SIDES[side][0], frame.ends(side)
-    hosts = {w.tag: w for w in walls if _on_side(w, frame, side)}
+    hosts = {w.tag: w for w in walls if _on_side(w, frame, side) or _looks_out(model, w, side)}
     stations = []
     for opening in model.openings:
         wall = hosts.get(opening.host_wall)
         at = opening_center(wall, opening) if wall is not None and cuts_through(opening) else None
         if at is None:
             continue
+        frame.located.add(opening.tag)
         wide = opening.is_door and opening.width_m >= _WIDE_M
         half = opening.width_m / 2 if wide or is_masonry_host(wall) else 0.0
         stations += [at[along] - half, at[along] + half] if half else [at[along]]
     return snap_chain([lo, *sorted(s for s in stations if lo < s < hi), hi]) if stations else []
 
 
-def _partitions(walls, frame: Frame) -> dict[str, list]:
-    """Each inside wall's stud faces, on the side of the plan it is nearer."""
+def _partitions(walls, frame: Frame) -> dict[str, list[tuple[float, float]]]:
+    """Each inside wall's ``(south or west stud face, length)``, on the side it is nearer."""
     out: dict[str, list] = {side: [] for side in SIDES}
     for wall in walls:
         (ax, ay), (bx, by) = wall.axis
-        if abs(bx - ax) + abs(by - ay) < _SHORT_WALL_M or any(
-                _on_side(wall, frame, s) for s in SIDES):
+        length = abs(bx - ax) + abs(by - ay)
+        if length < _SHORT_WALL_M or any(_on_side(wall, frame, s) for s in SIDES):
             continue
         axis = 0 if abs(by - ay) > abs(bx - ax) else 1
         near = "SN" if axis == 0 else "WE"
         middle = ((ay + by) if axis == 0 else (ax + bx)) / 2
         lo, hi = frame.faces[2:] if axis == 0 else frame.faces[:2]
-        out[near[middle > (lo + hi) / 2]] += _face_stations([wall], axis)
+        face = min((p[axis] for layer in wall.layers if layer.function == "structure"
+                    for p in layer.polygon), default=None)
+        if face is not None:
+            out[near[middle > (lo + hi) / 2]].append((face, length))
     return out
 
 
-def _faces(pairs, lo: float, hi: float) -> list[float]:
-    kept = [lo]
-    for near, far in _merged(pairs):
-        if near - kept[-1] >= _MIN_CLEAR_M and hi - far >= _MIN_CLEAR_M:
-            kept += [near, far]
-    return snap_chain([*kept, hi]) if len(kept) > 1 else []
+def _faces(faces: list[tuple[float, float]], lo: float, hi: float) -> tuple[list[float], bool]:
+    """The chain through them, and whether one is only the longer run of a wall of two sizes."""
+    lines: list[list[tuple[float, float]]] = []
+    for face, length in sorted(faces):
+        if face - lo < _MIN_CLEAR_M or hi - face < _MIN_CLEAR_M:
+            continue
+        if lines and face - lines[-1][0][0] <= _ONE_LINE_M:
+            lines[-1].append((face, length))
+        else:
+            lines.append([(face, length)])
+    kept, stepped = [], False
+    for line in lines:
+        runs: dict[float, float] = {}
+        for face, length in line:
+            runs[round(face, 3)] = runs.get(round(face, 3), 0.0) + length
+        kept.append(max(runs, key=lambda face: (runs[face], -face)))
+        stepped |= max(runs) - min(runs) > _EIGHTH_M
+    return (snap_chain([lo, *kept, hi]) if kept else []), stepped
 
 
-def _row(c: Canvas, frame: Frame, side: str, stations: list[float]) -> bool:
+def _row(c: Canvas, frame: Frame, side: str, stations: list[float],
+         kind: DimensionKind = "other") -> bool:
     if len(stations) < 2:
         return False
     along, sign = SIDES[side]
@@ -200,14 +245,14 @@ def _row(c: Canvas, frame: Frame, side: str, stations: list[float]) -> bool:
         thin = (b - a) * M_PER_IN < _THIN_M
         text = feet_inches_8th(b - a)
         text = text.removeprefix("0'-") if thin else text
-        _letter(c, at, along, (a + b) / 2, b - a, text, thin, taken)
+        _letter(c, at, along, (a + b) / 2, b - a, text, thin, taken, kind)
     frame.out[side] = level + sign * ROW_IN * c.per
     return True
 
 
 def _letter(c: Canvas, at, along: int, middle: float, span: float, text: str, thin: bool,
-            taken: list) -> None:
-    """``text`` over the line, or under it when its span is a wall's thickness."""
+            taken: list, kind: DimensionKind) -> None:
+    """``text`` over the line, or under it when its span is too short for it."""
     w, _h = c.size(text, TAG)
     # Read from the bottom or the right of the sheet: over a level line, left of an upright one.
     up = 1.0 if along == 0 else -1.0
@@ -226,6 +271,9 @@ def _letter(c: Canvas, at, along: int, middle: float, span: float, text: str, th
                     best = (cost, spot)
     assert best is not None
     bounds = c.text(best[1], text, TAG, rotation=0.0 if along == 0 else 90.0, layer=LAYER)
+    if best[0] >= 100.0:
+        c.lose(text, bounds, kind="overlap", detail="printed across another figure",
+               dimension_kind=kind)
     taken.append(box(*bounds))
 
 

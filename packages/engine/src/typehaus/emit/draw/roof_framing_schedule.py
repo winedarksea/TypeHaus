@@ -14,12 +14,12 @@ from typehaus.emit.draw.framing_hardware import (
 )
 from typehaus.emit.draw.hardware_marks import drawn_joints, hardware_items
 from typehaus.emit.draw.roof_framing_level import (
-    AS_DRAWN,
     RIDGE,
     ROOF_MEMBER_CATEGORIES,
     TRUSS,
     RoofFrame,
     drawn_members,
+    member_spacing,
     member_title,
     roof_framing_spec,
     spacing_words,
@@ -108,9 +108,8 @@ def build_roof_framing_schedule(model: ResolvedModel, frame: RoofFrame) -> Sched
     for mark, found in _grouped(frame, trusses=False):
         tag, member = found[0]
         title = member_title(member)
-        spacing = ("—" if member.category in (RIDGE, "barge_rafter") else
-                   "As drawn" if title in AS_DRAWN else spacing_words(model, roofs[tag]))
-        rows.append((mark, title, member_words(member.profile), spacing, str(len(found)),
+        rows.append((mark, title, member_words(member.profile),
+                     member_spacing(model, roofs[tag], member), str(len(found)),
                      feet_inches(max(m.length_m for _t, m in found))))
     return ScheduleTable("ROOF MEMBER SCHEDULE",
                          ("MARK", "MEMBER", "SIZE", "SPACING", "QTY", "LONGEST"), tuple(rows))

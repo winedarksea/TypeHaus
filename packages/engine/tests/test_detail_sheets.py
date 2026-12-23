@@ -33,8 +33,9 @@ def test_catlin_emits_authored_then_derived_detail_sheets(catlin_sheet_index):
     assert titles["A-501"] == "Basement wall on its footing"
     assert titles["A-502"] == "Floor truss bearing detail"
     # Derived details follow, six to a shared sheet, each kind on its own base.
-    assert titles["A-540"] == "Floor line details"
-    assert titles["A-541"] == "Floor line details (cont.)"
+    assert titles["A-540"].startswith("Floor line details: ")
+    # Every page says what is on it, so none is a "(cont.)" of another.
+    assert len(set(titles.values())) == len(titles) and "(cont.)" not in " ".join(titles.values())
     assert titles["A-580"] == "Wall to roof details"
 
 
