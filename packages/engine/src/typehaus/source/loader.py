@@ -538,24 +538,22 @@ _UI_EDITABLE_KINDS = frozenset({
 })
 
 
-def _noneditable_authored(house_dir: Path, kind: str, tag: str) -> bool:
-    """True if a `kind`/`tag` constructor is written literally in a non-editable plan
-    module (excluding manifest.py). Distinguishes an element *authored* in a file that
-    forgot the `# haus: editable` header (the writeback-breaking bug) from one *generated*
-    by a params/ math module (legitimately sourceless — no constructor to write back to)."""
-    from typehaus.source.writeback import read_element_fields
-    plan_dir = house_dir / "plan"
-    if not plan_dir.is_dir():
-        return False
-    for p in plan_dir.rglob("*.py"):
-        if p.name == "manifest.py":
+def _noneditable_authored(house_dir: Path) -> set[tuple[str, str]]:
+    """Every (kind, tag) constructor written literally in a non-editable plan module
+    (excluding manifest.py). Distinguishes an element *authored* in a file that forgot the
+    `# haus: editable` header (the writeback-breaking bug) from one *generated* by a params/
+    math module (legitimately sourceless — no constructor to write back to)."""
+    authored: set[tuple[str, str]] = set()
+    for p in (house_dir / "plan").rglob("*.py"):
+        if p.name == "manifest.py" or is_editable(src := p.read_text()):
             continue
-        src = p.read_text()
-        if is_editable(src):
-            continue
-        if read_element_fields(src, kind, tag) is not None:
-            return True
-    return False
+        for call in ast.walk(ast.parse(src)):
+            if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)):
+                continue
+            tag = next((k.value for k in call.keywords if k.arg == "tag"), None)
+            if isinstance(tag, ast.Constant) and isinstance(tag.value, str):
+                authored.add((call.func.id, tag.value))
+    return authored
 
 
 def _identity_check(authored: list, findings: list[Finding]) -> None:
@@ -682,6 +680,7 @@ def _consistency_check(
     # elements the libcst path never saw. Runtime capture (add_generated) supplies a
     # read-only location for params-generated ones — those are fine, not findings.
     missing = set(elements) - prov.editable_tags()
+    noneditable: set[tuple[str, str]] | None = None  # one parse per file, only if asked
     for tag in sorted(missing):
         el = elements[tag]
         # MRO walk: a FoundationWall(Wall) is as UI-movable as its base kind — and really
@@ -695,8 +694,10 @@ def _consistency_check(
         # its drag/edit POSTs a writeback op the coordinator can't apply, so the move
         # silently fails to persist. Gate the rglob walk on the capture pointing under
         # plan/ (or being absent — e.g. a model_copy that bypassed capture).
-        if (movable and (under_plan or gen_loc is None)
-                and _noneditable_authored(house_dir, el.element_kind, tag)):
+        suspect = movable and (under_plan or gen_loc is None)
+        if suspect and noneditable is None:
+            noneditable = _noneditable_authored(house_dir)
+        if suspect and (el.element_kind, tag) in (noneditable or ()):
             findings.append(
                 Finding(
                     severity=Severity.ERROR,
