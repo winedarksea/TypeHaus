@@ -43,7 +43,7 @@ from _helpers import CATLIN, REPO_ROOT
 
 # ``slow`` (→ pyproject.toml, AGENTS.md §3): subprocesses bench_rebuild.py in a cold
 # interpreter; a tripwire for an order-of-magnitude regression, not a correctness test.
-# `scripts/verify.sh --fast` deselects it; the full gate still runs it.
+# The default gate deselects it; `scripts/verify.sh --full` runs it, then again serially.
 pytestmark = pytest.mark.slow
 
 BENCH = REPO_ROOT / "packages" / "engine" / "scripts" / "bench_rebuild.py"
@@ -59,8 +59,8 @@ BENCH = REPO_ROOT / "packages" / "engine" / "scripts" / "bench_rebuild.py"
 # detail walk the full geometry could otherwise slow every drawing without a tripwire.
 #
 # The test reports rather than gates when it runs under xdist or CI: parallel worker load makes
-# the wall clock untrustworthy. `scripts/verify.sh` reruns it serially on this machine, which is
-# where the budget is enforced. Re-measure with `scripts/verify.sh` before moving thresholds.
+# the wall clock untrustworthy. `scripts/verify.sh --full` reruns it serially on this machine,
+# which is where the budget is enforced. Re-measure on a quiet machine before moving thresholds.
 REBUILD_BUDGET_MS = 6500
 STAGE_BUDGETS_MS = {"resolve": 5500, "resolve.junctions": 900, "draw.details": 6000,
                     # The derived connector markers get a tripwire of their own rather than
