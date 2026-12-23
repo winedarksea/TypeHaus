@@ -58,9 +58,11 @@ def window(drawing: Drawing, rect: Rect) -> Window:
     """``rect`` (paper inches of the drawing's plane) of ``drawing``, in a thin frame."""
     part = drawing.part(rect, (_everywhere(drawing, rect),), AIR_IN)
     per = drawing.per
+    here = {id(node) for node in part.nodes}
     words = [node for node in drawing.scene.nodes if isinstance(node, Text)]
+    lost = [word for word in words if id(word) not in here]
     cut = {id(node): found for node in part.nodes
-           if (found := _cut_mark(node, rect, per, words)) is not None}
+           if (found := _cut_mark(node, rect, per, words, lost)) is not None}
     drawn = {id(node) for node in drawing.scene.nodes}   # not a leader that lost its words
     nodes = [node for node in part.nodes if id(node) in drawn and id(node) not in cut
              and not (isinstance(node, Text) and any(
@@ -107,7 +109,8 @@ def _everywhere(drawing: Drawing, rect: Rect) -> Rect:
             max(x1, rect[2]) + 99.0, max(y1, rect[3]) + 99.0)
 
 
-def _cut_mark(node, rect: Rect, per: float, words: Sequence[Text]) -> Rect | None:
+def _cut_mark(node, rect: Rect, per: float, words: Sequence[Text],
+              lost: Sequence[Text]) -> Rect | None:
     """The bounds of ``node`` where it is the ring round a mark that ``rect`` does not hold
     whole."""
     if not isinstance(node, Polyline) or not (
@@ -115,7 +118,8 @@ def _cut_mark(node, rect: Rect, per: float, words: Sequence[Text]) -> Rect | Non
         return None
     us, vs = zip(*((x * per, y * per) for x, y in node.points), strict=True)
     bounds = (min(us), min(vs), max(us), max(vs))
-    if max(bounds[2] - bounds[0], bounds[3] - bounds[1]) >= _SMALL_IN or shows(rect, bounds):
+    if max(bounds[2] - bounds[0], bounds[3] - bounds[1]) >= _SMALL_IN or (
+            inside(bounds, rect) and not any(_holds(bounds, word, per) for word in lost)):
         return None
     ring = "-ANNO" in node.layer or any(_holds(bounds, word, per) for word in words)
     return bounds if ring else None
