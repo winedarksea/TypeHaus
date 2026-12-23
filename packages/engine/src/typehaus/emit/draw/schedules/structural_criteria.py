@@ -10,7 +10,7 @@ from typehaus.checks.soil import (
     site_soil_class,
     soil_bearing_basis,
 )
-from typehaus.emit.draw.open_items import OpenItem
+from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import (
     drifted_design_snow_psf,
@@ -27,8 +27,9 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.checks.registry import Preferences
 
-#: What an unstated value prints as.
-NOT_STATED = "Not stated"
+#: The items the cells cite.
+CRITERIA, SITE_TABLE = "structure.criteria", "structure.r301_2"
+SURCHARGES = "structure.snow"
 #: IRC Table R301.2(1) columns nothing in the model or the profile carries.
 _UNREAD = "termite risk, flood hazard, air-freezing index and mean annual temperature"
 _GUARD_LB = 200.0
@@ -39,7 +40,7 @@ def _site(model: ResolvedModel) -> Any:
 
 
 def _value(value: float | None, words: str) -> str:
-    return NOT_STATED if value is None else words.format(value)
+    return open_cell(CRITERIA) if value is None else words.format(value)
 
 
 def _temp_f(temperature: Any) -> float | None:
@@ -60,15 +61,15 @@ def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | N
     rows = [("Building code", ", ".join(
         t for t in (getattr(profile, "edition", ""),
                     (getattr(profile, "irc_base", "") or "").replace("+", "with")) if t)
-             or NOT_STATED),
+             or open_cell(CRITERIA)),
             *_snow_rows(model, site, preferences),
-            ("Wind", NOT_STATED if basis is None else
+            ("Wind", open_cell(CRITERIA) if basis is None else
              f"{basis.speed_mph:.0f} mph ultimate, 3-second gust; Exposure {basis.exposure}; Risk "
              f"Category {basis.risk_category}; topographic factor 1.0"),
             ("Seismic design category",
-             getattr(profile, "seismic_design_category", None) or NOT_STATED),
+             getattr(profile, "seismic_design_category", None) or open_cell(CRITERIA)),
             ("Frost depth", _value(getattr(profile, "frost_depth_in", None), '{:.0f}"')),
-            ("Soil bearing", NOT_STATED if bearing is None else
+            ("Soil bearing", open_cell(CRITERIA) if bearing is None else
              f"{bearing:,.0f} psf, {soil_bearing_basis(model.plan, profile)}"),
             ("Soil class", _soil_class(model, profile)),
             ("Outdoor design temperature",
@@ -85,7 +86,7 @@ def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | N
 def _soil_class(model: ResolvedModel, profile: JurisdictionProfile | None) -> str:
     name = site_soil_class(model.plan, profile)
     if not name:
-        return NOT_STATED
+        return open_cell(CRITERIA)
     basis = site_soil_basis(model.plan, profile)
     surveyed = basis is not None and basis.basis == "geotechnical"
     return name if surveyed else f"{name}, assumed; no soils report"
@@ -170,14 +171,20 @@ def criteria_open_items(model: ResolvedModel, profile: JurisdictionProfile | Non
     lacking = [words for words, value in (
         ("ground snow load", getattr(site, "ground_snow_load_psf", None)),
         ("design wind", wind_basis(site) if site is not None else None),
+        ("seismic design category", getattr(profile, "seismic_design_category", None)),
         ("frost depth", getattr(profile, "frost_depth_in", None)),
-        ("soil bearing value", site_soil_bearing_psf(model.plan, profile))) if value is None]
+        ("soil bearing value", site_soil_bearing_psf(model.plan, profile)),
+        ("soil class", site_soil_class(model.plan, profile) or None),
+        ("winter design temperature", _temp_f(getattr(site, "design_temp_heating", None))),
+        ("summer design temperature", _temp_f(getattr(site, "design_temp_cooling", None))))
+        if value is None]
     if lacking:
-        items.append(OpenItem(f"Not stated: {', '.join(lacking)}.", "Designer"))
+        items.append(OpenItem(f"Design criteria not stated: {', '.join(lacking)}.", "Designer",
+                              key=CRITERIA))
     items.append(OpenItem(f"IRC Table R301.2(1) also asks for {_UNREAD}. They are not stated in "
-                          "this set.", "Designer, with the building department"))
+                          "this set.", "Designer and building department", key=SITE_TABLE))
     if model.roofs:
         items.append(OpenItem(
             "Unbalanced and sliding snow are not worked out in this set (ASCE 7-16 Sections 7.6 "
-            "and 7.9).", "Truss supplier for trusses, engineer for the rest"))
+            "and 7.9).", "Truss supplier for trusses, engineer for the rest", key=SURCHARGES))
     return items

@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.cover_elevation import draw_elevation
 from typehaus.emit.draw.issue_status import OpenItems
+from typehaus.emit.draw.open_item_register import count_line
+from typehaus.emit.draw.open_items import item_number, register
 from typehaus.emit.draw.pdf_navigation import add_link
 from typehaus.emit.draw.reading_route import START_HERE
 from typehaus.emit.draw.schedules.cover_data import UNDER_NAME, Row
@@ -89,17 +91,24 @@ def _letter_rows(ax, box: Rect, rows: list[Row], scale: float = 1.0) -> float:
 
 
 def _letter_items(ax, column: Stack, names: tuple[str, ...], first: int | None) -> None:
-    for offset, name in enumerate(names):
+    """The names under their numbers; those of one number run on in one entry."""
+    listed: dict[str, list[str]] = {}
+    for offset, name in enumerate(sorted(names, key=lambda name: item_number(name) or 0)):
+        number = item_number(name) or (first and first + offset)
+        listed.setdefault(f"{number}." if number else f"–{offset}", []).append(name)
+    for mark, said in listed.items():
         if ax is not None:
-            mark = "–" if first is None else f"{first + offset}."
-            ax.text(column.x, column.y, mark, va="top", **text_kw(BODY))
-        column.put(BODY, name, hanging=MARK_IN if first is not None else 0.16, gap=0.2)
+            ax.text(column.x, column.y, mark if mark[0] != "–" else "–", va="top",
+                    **text_kw(BODY))
+        column.put(BODY, "; ".join(said), hanging=MARK_IN if first or register() else 0.16, gap=0.2)
 
 
 def _seal_lines(plan: CoverPlan) -> list[str]:
     """The title block's engineering line, said in full where there is room for it."""
     waiting = len(plan.items.to_seal) + len(plan.items.maker)
-    others = len(plan.items.unresolved) + len(plan.items.other)
+    held = register()
+    others = (len(held.holds) - waiting if held is not None
+              else len(plan.items.unresolved) + len(plan.items.other))
     if not plan.engineering.startswith("ENGINEERING NOT SEALED"):
         return [plan.engineering.removesuffix("SEE G-001").rstrip(" ,-")]
     count = f"{waiting} ENGINEERING ITEM{'' if waiting == 1 else 'S'} OPEN"
@@ -168,9 +177,14 @@ def _other_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:
     if items.unresolved:
         column.put(BODY_HEAD, "Code items with no passing answer", ink=WARNING)
         _letter_items(ax, column, items.unresolved, None)
+        if items.other:
+            column.put(BODY_HEAD, "Also open")
     _letter_items(ax, column, items.other, None)
     if not (items.unresolved or items.other):
         column.put(BODY, "None.")
+    if line := count_line():
+        column.y -= 0.04
+        column.put(BODY_HEAD, line)
     return column.y
 
 

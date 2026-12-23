@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.elevation import FACE_NAMES
+from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import storey_name, tag_words
@@ -247,6 +248,14 @@ def product_name(model: ResolvedModel, ref: str | None) -> str:
     if product.brand and not product.model:  # a maker alone names no door
         return f"{product.brand} {short_name(product.name)}"
     return product_label(product)
+
+
+def unchosen_cells(columns: tuple[str, ...], rows: Iterable[tuple[str, ...]], key: str,
+                   ) -> tuple[tuple[str, ...], ...]:
+    """The type rows, a dash under PRODUCT as the open item of ``key``."""
+    at = columns.index("PRODUCT") if "PRODUCT" in columns else -1
+    return tuple(tuple(open_cell(key, NONE) if i == at and cell == NONE else cell
+                       for i, cell in enumerate(row)) for row in rows)
 
 
 def short_name(text: str) -> str:

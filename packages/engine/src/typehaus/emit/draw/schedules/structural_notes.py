@@ -1,7 +1,7 @@
 """S-001 — general structural notes: criteria, materials, truss orders, open items.
 
 Printed for every house. Everything is read off the resolved model, the jurisdiction profile or
-the calculations' own wind basis; a value nothing states prints "Not stated" (decision #32).
+the calculations' own wind basis; a value nothing states cites its open item (decision #32).
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.diaphragm_notes import recipe_words
+from typehaus.emit.draw.issue_status import truss_design_item
 from typehaus.emit.draw.open_items import OpenItem, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import page_count, write_tables
@@ -20,12 +21,13 @@ from typehaus.emit.draw.schedules.structural_criteria import (
     live_load_table,
 )
 from typehaus.emit.draw.schedules.structural_materials import (
+    concrete_open_items,
     concrete_table,
     footing_dowel_notes,
     spacing_table,
-    wood_table,
 )
 from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_tables, trussed_roofs
+from typehaus.emit.draw.schedules.wood_framing import wood_table
 from typehaus.emit.draw.view_index import view_index
 from typehaus.resolve.model import ResolvedModel
 
@@ -93,13 +95,8 @@ def structural_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
     unsupplied = [r for r in trussed_roofs(model)
                   if not getattr(model.plan.by_tag(r.tag), "published_reactions", ())]
     if unsupplied or floors:
-        what = " and ".join(w for w, some in (("roof", unsupplied), ("floor", floors)) if some)
-        rule = getattr(profile, "deferral_rule", "")
-        items.insert(0, OpenItem(
-            f"The supplier's sealed {what} truss drawings are not in this set. Sending them after "
-            "the permit needs the building official's approval first"
-            + (f" ({rule})." if rule else "."),
-            "Truss supplier, with the building official's approval"))
+        items.insert(0, truss_design_item())
+    items += concrete_open_items(model)
     return items
 
 

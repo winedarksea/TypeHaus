@@ -108,7 +108,7 @@ def test_a_number_a_schedule_continues_on_to_is_taken(
     from typehaus.emit.draw import sheet_bind
     from typehaus.emit.draw.house_layout import index_of
 
-    monkeypatch.setattr(sheet_bind, "page_count", lambda *_a, **_k: 2)
+    monkeypatch.setattr(sheet_bind, "paginate", lambda *_a, **_k: [(), ()])
     full = _index(catlin_model_ro, catlin_model_report)
     refs = index_of(full, full)
     assert refs.cite("schedule.hardware") == "S-602"
@@ -387,17 +387,26 @@ def test_a_boxed_table_is_never_split():
     assert [(piece.start, piece.stop) for piece in boxed] == [(0, 40)]
 
 
-def test_open_items_of_a_shared_sheet_are_one_list_and_citations_follow():
-    from typehaus.emit.draw.open_items import TITLE, one_list
+def test_open_items_of_a_shared_sheet_are_one_list():
+    """Outside a set they are counted through; in one they keep the register's numbers."""
+    from dataclasses import replace
+
+    from typehaus.emit.draw.open_item_register import numbered
+    from typehaus.emit.draw.open_items import TITLE, OpenItem, one_list, open_items_table
     from typehaus.emit.draw.schedule_block import ScheduleTable
+    from typehaus.emit.draw.view_index import ViewIndex, set_view_index
 
-    def items(*names):
-        return ScheduleTable(TITLE, ("NO.", "ITEM"),
-                             [(str(n), name) for n, name in enumerate(names, 1)])
+    a, b, c = (OpenItem(name, "Owner") for name in "abc")
+    windows = ScheduleTable("WINDOWS", ("MARK",), [("W1",)])
+    doors = ScheduleTable("DOORS", ("MARK",), [("D1",)])
 
-    windows = ScheduleTable("WINDOWS", ("MARK", "ESCAPE"), [("W1", "Yes, size is open item 2")])
-    doors = ScheduleTable("DOORS", ("MARK", "SILL"), [("D1", "See open item 1")])
-    out = one_list([[doors, items("a", "b", "c")], [windows, items("d", "e")]])
-    assert [block.title for block in out] == ["DOORS", "WINDOWS", TITLE]
-    assert out[0].rows == doors.rows and out[1].rows[0][1] == "Yes, size is open item 5"
-    assert out[2].rows == tuple((str(n), name) for n, name in enumerate("abcde", 1))
+    def shared():
+        out = one_list([[doors, open_items_table(None, [a, c])],
+                        [windows, open_items_table(None, [b, a])]])
+        assert [block.title for block in out] == ["DOORS", "WINDOWS", TITLE]
+        return [row[:2] for row in out[2].rows]
+
+    assert shared() == [("1", "a"), ("2", "c"), ("3", "b")]
+    index = ViewIndex({}, frozenset({"general.open_items"}))
+    with set_view_index(replace(index, holds=numbered([("x", b), ("y", a), ("z", c)]))):
+        assert shared() == [("1", "b"), ("2", "a"), ("3", "c")]

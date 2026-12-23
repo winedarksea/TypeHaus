@@ -13,14 +13,20 @@ import re
 from collections import defaultdict
 
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
+from typehaus.emit.draw.open_items import OpenItem, item_ref
 from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, Scene, SceneBuilder, Text
-from typehaus.emit.draw.schedules.stairs import _rail_faces
+from typehaus.emit.draw.schedules.guard_schedule import (
+    HANDRAIL,
+    POST_MOUNT,
+    _rail_faces,
+    rail_place,
+)
 from typehaus.emit.draw.sheet_frame import view_scale
 from typehaus.emit.draw.view_index import view_index
-from typehaus.emit.draw.view_titles import storey_name
+from typehaus.emit.draw.view_titles import sentence
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
-from typehaus.takeoff.railing_hardware import inch_text, railing_hardware_rows
+from typehaus.takeoff.railing_hardware import UNTYPED, inch_text, railing_hardware_rows
 
 _RAIL = "A-RAIL"
 _STRUCT = "S-FRAM"
@@ -73,8 +79,11 @@ def _text(b: SceneBuilder, x, y, content, pt=_TEXT_PT):
 
 
 def _groups(model: ResolvedModel):
-    """``{(type or tag, mount, height, raked): [railings]}`` — guards with posts, then
-    handrails. One panel states one height, so a type at two heights takes two."""
+    """``{(type, mount, height, raked, rail): [railings]}`` — guards with posts, then
+    handrails. One panel states one height, so a type at two heights takes two; rails with no
+    type share one where they are alike."""
+    from typehaus.resolve.railings.parts import resolve_parts
+
     posts: dict[str, list] = defaultdict(list)
     for solid in model.solids:
         if solid.category == "railing" and solid.host_ref and "-POST" in solid.tag:
@@ -82,9 +91,11 @@ def _groups(model: ResolvedModel):
     guards: dict[tuple, list] = defaultdict(list)
     rails: dict[tuple, list] = defaultdict(list)
     for railing in sorted(model.plan.elements_of_kind("Railing"), key=lambda r: r.tag):
-        key = (railing.type_ref or railing.tag, railing.mount,
+        key = (railing.type_ref or UNTYPED, railing.mount,
                round(_rail_faces(model, railing)[2] / M_PER_IN * 16),
-               bool(railing.serves_stair))
+               bool(railing.serves_stair),
+               "" if railing.type_ref else (railing.role, railing.infill, str(
+                   resolve_parts(model, railing))))
         (guards if posts.get(railing.tag) else rails)[key].append(railing)
     return guards, rails, posts
 
@@ -97,6 +108,14 @@ def _pitch(model, railing) -> float:
                default=0.0)
 
 
+def _counted(count: int, part: str) -> str:
+    """``4 rail returns to wall``, ``28 base anchors, concrete``: the noun comes first."""
+    noun, to, rest = re.match(r"(.*?)((?:,| to| on)(?= |$)|$)(.*)", part).groups()
+    if count != 1 and not noun.endswith("s"):
+        noun += "es" if noun.endswith(("sh", "ch", "x")) else "s"
+    return f"{count} {noun}{to}{rest}"
+
+
 def _hardware(model, type_ref: str, railings) -> list[str]:
     tags = {r.tag for r in railings}
     out = []
@@ -104,7 +123,7 @@ def _hardware(model, type_ref: str, railings) -> list[str]:
         if row["type"] != type_ref or not tags & set(row["railings"]):
             continue
         product = model.plan.library.product(row["product"]) if row["product"] != "—" else None
-        words = [f"{row['count']} {row['part'].replace('kdat', 'KDAT')}"]
+        words = [_counted(row["count"], row["part"].replace("kdat", "treated"))]
         if product is not None:
             words.append(f"{product.brand} {product.model}")
         elif row["product"] != "—":
@@ -118,7 +137,9 @@ def _hardware(model, type_ref: str, railings) -> list[str]:
 def _name(model, key) -> str:
     """What the guard is, as its type's own name says it."""
     found = next((t for t in model.plan.library.railing_types if t.tag == key[0]), None)
-    return found.name if found is not None else "Guard, built on site"
+    if found is not None:
+        return found.name
+    return "Handrail" if key[-1][:1] == ("handrail",) else "Guard, built on site"
 
 
 def _titled(name: str, mount: str, said: str) -> str:
@@ -127,24 +148,36 @@ def _titled(name: str, mount: str, said: str) -> str:
 
 
 def _where(model, railings) -> str:
-    """The stairs and floors these railings stand at, in words."""
-    stairs = {stair.tag: stair for stair in model.stairs}
-    places: dict[str, None] = {}
-    for railing in railings:
-        stair = stairs.get(railing.serves_stair)
-        if stair is not None:
-            a, b = storey_name(stair.storey), storey_name(stair.to_storey)
-            places[f"stair at {a.lower()}" if a == b
-                   else f"stair from {a.lower()} to {b.lower()}"] = None
-            continue
-        home = next((s for s in model.plan.storeys
-                     if any(e.tag == railing.tag for e in model.plan.storey_elements(s.tag))),
-                    None)
-        if home is not None:
-            places[storey_name(home.tag).lower()] = None
-    count = f"{len(railings)} runs: " if len(railings) > 1 else ""
-    text = ", ".join(places)
-    return count + text if count else text[:1].upper() + text[1:]
+    """The stairs and floors these railings stand at, named as A-605 names them."""
+    text = "; ".join(_places(model, railings))
+    return f"{len(railings)} runs: {text}" if len(railings) > 1 else sentence(text)
+
+
+def _places(model, railings) -> list[str]:
+    return list(dict.fromkeys(
+        (place[:1].lower() + place[1:]) for r in railings if (place := rail_place(model, r))))
+
+
+def _mounts(product, railing) -> tuple:
+    """``(surface mount, fascia mount)`` of a guard's posts; the one it does not have ``None``."""
+    return (product.surface_mount if product and railing.surface_post_mounts else None,
+            product.fascia_mount if product and railing.mount == "fascia" else None)
+
+
+def guard_open_items(model: ResolvedModel) -> list[OpenItem]:
+    """The guards whose posts nothing says how to fasten, and handrails with no product."""
+    from typehaus.resolve.railings.parts import railing_type
+
+    guards, rails, _posts = _groups(model)
+    bare = [r for railings in guards.values() for r in railings
+            if not any(_mounts(railing_type(model.plan.library, r), r))]
+    unchosen = [r for railings in rails.values() for r in railings
+                if r.type_ref is None and r.mount != "panel"]
+    return [OpenItem(f"{what} ({'; '.join(_places(model, found))}): {gap} not chosen.",
+                     "Designer, before ordering", key=key)
+            for found, what, gap, key in (
+                (bare, "Guards", "the post mount is", POST_MOUNT),
+                (unchosen, "Handrails", "the rail and its brackets are", HANDRAIL)) if found]
 
 
 def _guard_panel(b: SceneBuilder, model, key, railings, posts, ox: float) -> None:
@@ -161,8 +194,7 @@ def _guard_panel(b: SceneBuilder, model, key, railings, posts, ox: float) -> Non
     rs = parts.rail_section_m / M_PER_IN
     top, bottom, rail_h = (v / M_PER_IN if v is not None else None
                            for v in _rail_faces(model, rep))
-    fascia = product.fascia_mount if product and rep.mount == "fascia" else None
-    surface = product.surface_mount if product and rep.surface_post_mounts else None
+    surface, fascia = _mounts(product, rep)
     clearance = (surface.stair_bottom_clearance if surface and rep.serves_stair
                  else (fascia or surface).bottom_clearance if (fascia or surface) else None)
     rises = [r / M_PER_IN for r in rail_rises(
@@ -216,7 +248,7 @@ def _guard_panel(b: SceneBuilder, model, key, railings, posts, ox: float) -> Non
         if drop > 0.05:
             fits.append(f"Post brackets start {inch_text(drop)} below the walking surface")
     else:
-        _text(b, ox - 6, post_bottom - 4, "Post mount: open item")
+        _text(b, ox - 6, post_bottom - 4, f"Post mount: {item_ref(POST_MOUNT)}")
     lines = [_titled(_name(model, key), rep.mount, f"{rep.mount} mounted"), _where(model, railings),
              f"Guard {inch_text(round(top * 16) / 16)} above the "
              + ("nosings" if rep.serves_stair else "walking surface")
@@ -317,6 +349,10 @@ def _notes(b, x: float, y: float, lines: list[str]) -> None:
             row += 1
 
 
+def guard_detail_title(model: ResolvedModel) -> str:
+    return "Guard and handrail details" if _groups(model)[0] else "Handrail details"
+
+
 def has_guard_detail(model: ResolvedModel) -> bool:
     return any(True for _ in model.plan.elements_of_kind("Railing"))
 
@@ -332,17 +368,30 @@ def build_guard_detail(model: ResolvedModel) -> Scene:
         draw = _board_panel if railings[0].mount == "panel" else _handrail_panel
         draw(_Row(b, y), model, key, railings, index * _COL_IN + 8.0)
     scene = b.build()
+    return scene.model_copy(update={"notes": tuple(_sheet_notes(model, guards, rails))})
+
+
+def _sheet_notes(model: ResolvedModel, guards, rails) -> list[str]:
+    """Only what the panels above it need."""
     index = view_index(model)
     hardware = index.cite("schedule.hardware")
     schedule = index.elsewhere("schedule.stairs", "detail.guards")
-    return scene.model_copy(update={"notes": (
-        "Heights: guards above the walking surface they stand on (R312.1.2); handrails "
-        "above the nosing line (R311.7.8.1).",
-        "Each bay is drawn at the widest post spacing its type has in this house.",
-        *(("Handrail brackets are shown for position only; their shape is the maker's.",)
-          if rails else ()),
-        "Balusters are spaced so a 4\" sphere cannot pass (R312.1.3).",
-        "Hardware counts are for all the runs listed"
-        + (f"; every mount and fastener: {hardware}." if hardware else "."),
-        *((f"Schedule of every guard and handrail: {schedule}.",) if schedule else ()),
-    )})
+    boards = [r for runs in rails.values() for r in runs if r.mount == "panel"]
+    handrails = [r for runs in rails.values() for r in runs if r.mount != "panel"]
+    heights = [text for shown, text in (
+        (guards or boards, "guards above the walking surface they stand on (R312.1.2)"),
+        (handrails, "handrails above the nosing line (R311.7.8.1)")) if shown]
+    notes = [f"Heights: {'; '.join(heights)}."]
+    if guards:
+        notes.append("Each bay is drawn at the widest post spacing its type has in this house.")
+    if handrails:
+        notes.append("Handrail brackets are shown for position only; their shape is the maker's.")
+    if any(r.type_ref is None for r in handrails):
+        notes.append(f"Handrail and brackets not chosen: {item_ref(HANDRAIL)}.")
+    if any(r.infill == "balusters" for runs in guards.values() for r in runs):
+        notes.append('Balusters are spaced so a 4" sphere cannot pass (R312.1.3).')
+    notes.append("Hardware counts are for all the runs listed"
+                 + (f"; every mount and fastener: {hardware}." if hardware else "."))
+    if schedule:
+        notes.append(f"Schedule of every guard and handrail: {schedule}.")
+    return notes

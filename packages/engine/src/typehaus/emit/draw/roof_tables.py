@@ -5,6 +5,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
+from typehaus.emit.draw.open_items import OpenItem, open_cell, open_items_table
 from typehaus.emit.draw.roof_dimensions import footprint_box
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.typography import feet_inches_8th
@@ -16,6 +17,7 @@ from typehaus.resolve.roof_finished import finished_roof_elevations
 from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
 
 _SF_PER_M2 = 1.0 / 0.09290304
+ATTIC_VENTS = "roof.attic_vents"
 _LEAST_IN = 1.0      #: a shorter overhang is a lap
 _ALIKE_IN = 1.0 / 16.0   #: overhangs this near are one length
 
@@ -53,7 +55,19 @@ def roof_length(metres: float) -> str:
 
 
 def roof_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
-    return [b for b in (_roofs(model), _ventilation(model), _notes(model)) if b is not None]
+    return [b for b in (_roofs(model), _ventilation(model), _notes(model),
+                        open_items_table(model, roof_plan_open_items(model))) if b is not None]
+
+
+def roof_plan_open_items(model: ResolvedModel) -> list[OpenItem]:
+    from typehaus.checks.code.mn_residential.attic_ventilation import _vent_areas, _vented_roofs
+
+    by_tag = {roof.tag: roof for roof in model.roofs}
+    bare = [roof_name(model, tag).lower() for tag, trim in _vented_roofs(
+        SimpleNamespace(model=model, plan=model.plan))  # type: ignore[arg-type]
+        if tag in by_tag and _vent_areas(model, [(by_tag[tag], trim)], [])[2]]
+    return [OpenItem(f"Attic vents, {', '.join(bare)}: the net free area of the vents is not "
+                     "stated.", "Roofer, before ordering", key=ATTIC_VENTS)] if bare else []
 
 
 def _roofs(model: ResolvedModel) -> ScheduleTable:
@@ -106,7 +120,7 @@ def _ventilation(model: ResolvedModel) -> ScheduleTable | None:
             continue
         intake, exhaust, unrated = _vent_areas(model, [(roof, trim)], [])
         floor = area * _SF_PER_M2
-        known = "Not stated" if unrated else ""
+        known = open_cell(ATTIC_VENTS) if unrated else ""
         rows.append((roof_name(model, tag), f"{floor:,.0f} SF", f"{floor * 144 / 150:,.0f} sq in",
                      f"{floor * 144 / 300:,.0f} sq in", known or f"{intake:,.0f} sq in",
                      known or f"{exhaust:,.0f} sq in"))

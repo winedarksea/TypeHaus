@@ -46,7 +46,8 @@ def assembly_name(model: ResolvedModel, ref: str) -> str:
     core = next((la for la in assembly.layers if la.function.value == "structure"), None) \
         if assembly is not None else None
     if core is not None and core.name in ("rafter", "truss", "joist"):
-        return f"{inches_fraction(core.thickness.inches)} {core.name}s"
+        return (f"{inches_fraction(core.thickness.inches)} "
+                f"{'trusses' if core.name == 'truss' else f'{core.name}s'}")
     named, clad = sentence(_assembly_words(model, ref)), cladding_name(model, ref)
     return (f"{named.split(' with ')[0]} with {clad}" if " with " in named and clad
             else named) or NONE
@@ -87,16 +88,28 @@ def wall_marks(model: ResolvedModel, ref: str) -> str:
 
 def walls_where(model: ResolvedModel, ref: str) -> str:
     """The rooms the walls of ``ref`` enclose where they are few, else the levels."""
+    return wall_places(model, {w.tag for w in model.walls if w.assembly == ref})
+
+
+def wall_places(model: ResolvedModel, tags: set[str], few: int = _FEW_ROOMS) -> str:
+    """The rooms these walls bound, up to ``few`` of them, else their levels."""
     from typehaus.resolve.room_walls import bounding_walls
 
-    tags = {w.tag for w in model.walls if w.assembly == ref}
     levels = [s.tag for s in sorted(model.plan.storeys, key=lambda s: s.elevation.meters)
               if any(w.tag in tags and w.storey == s.tag for w in model.walls)]
     rooms = [r.tag for r in model.rooms if r.storey in levels and len(r.clear_face) >= 3
              and any(w.tag in tags for w, _span in bounding_walls(model, r))]
-    if 0 < len(rooms) <= _FEW_ROOMS:
-        return sentence(join_words(room_name(model, r).lower() for r in rooms))
+    if 0 < len(rooms) <= few:
+        return sentence(join_words(dict.fromkeys(room_name(model, r).lower() for r in rooms)))
     return sentence(join_words(storey_name(s).lower() for s in levels)) or NONE
+
+
+def level_words(model: ResolvedModel, tags: set[str]) -> str:
+    """The levels these elements are drawn on."""
+    return sentence(join_words(
+        storey_name(s.tag).lower()
+        for s in sorted(model.plan.storeys, key=lambda s: s.elevation.meters)
+        if any(e.tag in tags for e in model.plan.storey_elements(s.tag)))) or NONE
 
 
 def roofs_where(model: ResolvedModel, ref: str) -> str:

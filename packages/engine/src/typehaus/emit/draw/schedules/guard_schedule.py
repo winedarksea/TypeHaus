@@ -21,6 +21,9 @@ from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve import compass
 from typehaus.resolve.model import ResolvedModel
 
+#: The open items of rails nobody has chosen a product for.
+POST_MOUNT, HANDRAIL = "guard.post_mount", "guard.handrail"
+
 _AT_STAIR_M = 0.6    #: a guard this near a stair's outline guards its well
 _ON_DECK_M = 0.6
 _MOUNTS = {"surface": "Post on the floor", "fascia": "Post on the fascia",
@@ -61,6 +64,11 @@ def _floor_z(model, railing) -> float:
 def _storey(model, railing) -> str:
     return next((s.tag for s in model.plan.storeys
                  if any(e.tag == railing.tag for e in model.plan.storey_elements(s.tag))), "")
+
+
+def rail_place(model: ResolvedModel, railing) -> str:
+    """Where a rail stands, in the words of A-605."""
+    return _place(model, railing)[0]
 
 
 def _place(model, railing) -> tuple[str, Polygon | None]:

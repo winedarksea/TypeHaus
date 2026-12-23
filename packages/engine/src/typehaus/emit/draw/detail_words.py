@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from typehaus.emit.draw.detail_holds import with_numbers
+
 _COLOR = "[color]: the maker's two-digit code for the selected finish."
 _COLOR_CODE = re.compile(r"\b(\d{5})XX\b")
 _MARKS = re.compile(r"(\S+) \((HEAD|SILL)\)")
@@ -34,7 +36,6 @@ _ANY = (
     (re.compile(r"\s*->\s*"), ", then "),
     (re.compile(r"\bN outlet\b"), "north outlet"),
     (re.compile(r"(\w)- (?=in\b)"), r"\1-"),
-    (re.compile(r"\bPROVISIONAL \(width: (.+?)\)"), r"PROVISIONAL, width to be confirmed with \1"),
 )
 
 _DIMS = ((" thr. above fin. floor", " threshold above floor"),
@@ -53,7 +54,7 @@ def plain_text(text: str) -> str:
             return words(match)
     for pattern, new in _ANY:
         text = pattern.sub(new, text)
-    return text
+    return with_numbers(text)
 
 
 def plain(lines: Iterable[str], labels: Iterable[str] = ()) -> list[str]:

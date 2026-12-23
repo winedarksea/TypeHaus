@@ -185,7 +185,11 @@ def _derived_scene(model: ResolvedModel, derived) -> Scene:
 
 def _schedules(model: ResolvedModel) -> list[SheetSpec]:
     """A-601..A-607, one schedule to a reader, each continuing past its page (C7-E3)."""
-    from typehaus.emit.draw.guard_detail import build_guard_detail, has_guard_detail
+    from typehaus.emit.draw.guard_detail import (
+        build_guard_detail,
+        guard_detail_title,
+        has_guard_detail,
+    )
     from typehaus.emit.draw.schedules.stairs import (
         has_stair_schedule,
         stair_schedule_tables,
@@ -212,7 +216,7 @@ def _schedules(model: ResolvedModel) -> list[SheetSpec]:
                                   stair_schedule_tables))
     if has_guard_detail(model):
         sheets.append(drawing_sheet(DEFAULT_SHEETS["detail.guards"],
-                                    "Guard and handrail details", "detail.guards",
+                                    guard_detail_title(model), "detail.guards",
                                     build_guard_detail))
     if has_casework_schedule(model):
         sheets.append(table_sheet("schedule.casework", "Casework and countertop schedule",

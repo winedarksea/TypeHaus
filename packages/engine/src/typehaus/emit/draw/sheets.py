@@ -28,6 +28,11 @@ from typehaus.emit.draw.house_layout import (
     lay_out,
     left_out,
 )
+from typehaus.emit.draw.open_item_places import place_items
+from typehaus.emit.draw.open_item_register import TITLE as REGISTER_TITLE
+from typehaus.emit.draw.open_item_register import VIEW as OPEN_ITEMS
+from typehaus.emit.draw.open_item_register import register_blocks, write_register
+from typehaus.emit.draw.open_item_sources import open_item_register, register_sized
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_navigation import report_dead_references
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
@@ -88,7 +93,7 @@ from typehaus.emit.draw.sheets_structural import structural_sheets
 from typehaus.emit.draw.sheets_trades import trade_sheets
 from typehaus.emit.draw.siteplan_layout import site_sheet
 from typehaus.emit.draw.title_block import seal_block_for, set_issue_id
-from typehaus.emit.draw.view_index import DEFAULT_SHEETS, set_view_index
+from typehaus.emit.draw.view_index import DEFAULT_SHEETS, ViewIndex, set_view_index
 from typehaus.resolve.model import ResolvedModel
 
 # The schedule writers live in ``schedules/`` but are re-exported here: this module is
@@ -157,15 +162,20 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     preferences = drawn_ids(model, preferences)
     cover_profile, report = cover_inputs(model, profile, preferences, house_dir, report)
     every = _every(model, preferences, profile, paper, house_dir, report,
-                   _has_engineered_items(model, house_dir, report))
+                   _has_engineered_items(model, house_dir, report), cover_profile)
     checked_overrides(every, preferences)
     chosen = resolve_set_name(sets, details)
     printed = [spec for sheet in every
                if (spec := kept(sheet, chosen, preferences)) is not None]
     index = index_of(printed, every)
     with set_view_index(index), set_paper(paper):
-        final = [replace(page, paper=paper) for sheet in run_on(printed)
-                 for page in paged(sheet, model, paper)]
+        permit = {view.id for sheet in every
+                  if (spec := kept(sheet, PERMIT_SET, preferences)) is not None
+                  for view in spec.views}
+        index = replace(index, holds=open_item_register(
+            model, every, report, cover_profile, permit, full=chosen == FULL_SET))
+    with set_view_index(index), set_paper(paper):
+        final = _paged(run_on(printed), model, paper, index)
         final = add_cover(final, model, cover_profile, report, paper)
     cover = next(iter(printed[0].views)) if printed else None
     final = [sheet if sheet.views or cover is None else replace(sheet, views=(cover,))
@@ -173,18 +183,34 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     return [bound(sheet, index) for sheet in distinct(final)]
 
 
+def _paged(sheets: list[SheetSpec], model: ResolvedModel, paper: tuple[float, float],
+           index: ViewIndex) -> list[SheetSpec]:
+    """Every page of ``sheets``. The open item register names the others' pages, so it is last."""
+    pages: dict[int, list[SheetSpec]] = {}
+    late = [any(view.id == OPEN_ITEMS for view in sheet.views) for sheet in sheets]
+    for last in (False, True):
+        for at, sheet in enumerate(sheets):
+            if late[at] is last:
+                pages[at] = paged(sheet, model, paper)
+        if not last:
+            place_items(index, [page for found in pages.values() for page in found])
+    return [replace(page, paper=paper) for at in sorted(pages) for page in pages[at]]
+
+
 def _every(model: ResolvedModel, preferences: Preferences | None,
            profile: JurisdictionProfile | None, paper: tuple[float, float],
            house_dir: Path | None, report: CheckReport | None,
-           engineered: bool) -> list[SheetSpec]:
+           engineered: bool, checked: JurisdictionProfile | None = None) -> list[SheetSpec]:
     """Every sheet of the house as it lays them out, then as the engine groups the rest, before
-    continuations."""
+    continuations. ``checked`` is the profile ``report`` was run with."""
     layout = preferences.print_options.sheets if preferences is not None else ()
     listed = frozenset(view_id for sheet in layout for view_id, _scale in sheet.views)
     base = [*_general_sheets(model, profile, preferences, paper, house_dir),
             *_level_sheets(model, preferences, profile, paper, house_dir, report, engineered,
                            listed)]
     laid = lay_out(base, layout, _listed_details(model, listed))
+    if report is not None and checked is not None:
+        laid = register_sized(laid, report, checked)
     return share_sheets(laid, model, preferences, paper, listed)
 
 
@@ -213,7 +239,7 @@ def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
 def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
                     preferences: Preferences | None, paper: tuple[float, float],
                     house_dir: Path | None) -> list[SheetSpec]:
-    """G-001..G-005, C-101 and S-001.
+    """G-001..G-006, C-101 and S-001.
 
     The set is bound G, C, A, S, P, M, E (``pdf_navigation.DISCIPLINES``); the second digit is
     the SHEET TYPE: 0 general, 1 plans, 2 elevations, 3 sections, 4 large-scale views, 5 details,
@@ -238,6 +264,7 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
         table_sheet("general.ventilation", "Ventilation and energy certificate",
                     partial(_write_ventilation_sheet, preferences=preferences),
                     partial(ventilation_blocks, preferences=preferences)),
+        table_sheet(OPEN_ITEMS, REGISTER_TITLE, write_register, register_blocks),
         drawing_sheet(DEFAULT_SHEETS["site.plan"], "Site plan", "site.plan",
                       site_sheet, north_arrow=True),
         # Unconditional: a house with nothing authored most needs a sheet saying what is and

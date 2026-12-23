@@ -111,7 +111,7 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
     held = [held_name(packet.path) for packet, issued in graded if not issued]
     if held:
         stop(held, issues)
-    print_issues(issues)
+    print_issues(issues, (entry for packet in written for entry in packet.index), set_id)
 
 
 def _of(packet: Any, issues: Iterable[Any]) -> list[Any]:

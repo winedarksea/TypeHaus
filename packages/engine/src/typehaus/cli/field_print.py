@@ -55,5 +55,5 @@ def write_field_print(model, house: Path, preferences, profile, report, checklis
                               engine_version=engine_version(), content_hash=content_hash,
                               issues=worst_first(issues), issue_id=set_id)
     console.print(f"wrote {write_sheet_manifest(path.with_suffix('.json'), manifest)}")
-    print_issues(issues)
+    print_issues(issues, index, set_id)
     return path

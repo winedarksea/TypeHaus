@@ -231,13 +231,13 @@ def _blocks(model, items: list[Item], rooms) -> list[ScheduleBlock]:
     rows = tuple(tuple((str(item.number), *item.row)[i] for i in keep) for item in items)
     table = ScheduleTable(f"Fixtures and accessories: {of}",
                           tuple(_HEADS[i][0].capitalize() for i in keep), rows)
-    gaps = open_items_table(model, _open_items(model, rooms))
+    gaps = open_items_table(model, setout_open_items(model, rooms))
     return [*([table] if items else []), *([gaps] if gaps is not None else []),
             NoteBlock("Enlarged plan notes", tuple(_notes(model, frozenset(rooms))))]
 
 
-def _open_items(model, rooms) -> list[OpenItem]:
-    return [OpenItem(text, "Designer, before the plumbing rough-in")
+def setout_open_items(model, rooms) -> list[OpenItem]:
+    return [OpenItem(text, "Designer, before rough-in")
             for text in open_setouts(model, rooms)]
 
 
@@ -279,11 +279,12 @@ def _table(c: Canvas, model, items: list[Item], rooms) -> None:
         y -= (max(len(cell) for cell in lines) - 1) * pitch + 0.10 * p
         rule(y, REFERENCE)
     y -= 0.25 * p
-    gaps = open_items_table(model, _open_items(model, rooms))
+    gaps = open_items_table(model, setout_open_items(model, rooms))
     if gaps is not None:
         c.text((x0, y), gaps.title.upper(), NAME, align="left")
         y -= 0.24 * p
-    for text in (*(f"{row[0]}. {row[1]} {row[2]}." for row in (gaps.rows if gaps else ())),
+    for text in (*(f"{row[0]}. {row[1]} {row[2]}, {row[3].lower()}."
+                   for row in (gaps.rows if gaps else ())),
                  *(gaps.notes if gaps else ()), *_notes(model, rooms)):
         for line in wrap_text(text, max(wide, 6.0), NOTE[0], NOTE[2]):
             c.text((x0, y), line, NOTE, align="left")

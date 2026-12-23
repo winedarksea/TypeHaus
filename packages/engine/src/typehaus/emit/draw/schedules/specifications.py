@@ -1,4 +1,5 @@
-"""A-002: the written specifications, by MasterFormat section, and the interior trim."""
+"""A-002: the written specifications, by MasterFormat section. The interior trim prints with
+the room finishes, A-603."""
 
 from __future__ import annotations
 
@@ -91,7 +92,6 @@ _SECTION_TITLES = {
     "09 65 16": "RESILIENT SHEET FLOORING",
 }
 _PROFILES = {"S4S": "square-edged, smooth on four sides (S4S)"}
-_TRIM_SECTION = "06 22 00"
 
 
 def specification_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
@@ -102,7 +102,6 @@ def specification_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
                            tuple(us_spelling(line).replace(" degF", " °F") for line in lines)))
         for number, division, lines in specification_sections(model)
         if number[:2] not in {"03", "05"}]
-    blocks += [(_TRIM_SECTION, block) for block in interior_trim_blocks(model)]
     blocks.sort(key=lambda item: item[0])
     return [block for _number, block in blocks] or [
         NoteBlock("SPECIFICATIONS", ("The drawings and schedules carry the requirements.",),
@@ -139,7 +138,8 @@ def interior_trim_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
 
     casing_w, base_h = std.casing_width.inches, std.base_height.inches
     base = std.base_material_ref or std.material_ref
-    rows = [("Everywhere else", stock(base, base_h), stock(std.material_ref, casing_w),
+    rows = [("Everywhere else" if std.room_trims else "Every room",
+             stock(base, base_h), stock(std.material_ref, casing_w),
              step(base, std.material_ref))]
     for override in std.room_trims:
         casing = override.casing_material_ref or override.material_ref
@@ -153,7 +153,7 @@ def interior_trim_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
         face = f", {room_name(model, accent.room).lower()} side" if accent.room else ""
         rows.append((f"{_doors(model, accent.doors)}{face}", "As the room",
                      stock(accent.material_ref, width), "—"))
-    return [ScheduleTable(f"{_TRIM_SECTION}  INTERIOR TRIM",
+    return [ScheduleTable("INTERIOR TRIM",
                           ("WHERE", "BASE", "DOOR CASING", "BASE TO CASING"), tuple(rows)),
             NoteBlock("INTERIOR TRIM NOTES", tuple(_trim_notes(model, std)))]
 

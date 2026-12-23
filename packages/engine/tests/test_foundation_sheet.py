@@ -11,8 +11,8 @@ from typehaus.emit.draw.foundation_anchorage import anchorage_schedule
 from typehaus.emit.draw.foundation_marks import footing_steps, foundation_marks, slabs_on_grade
 from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
 from typehaus.emit.draw.foundation_open_items import (
+    foundation_open_items,
     foundation_sheet_findings,
-    open_items_schedule,
 )
 from typehaus.emit.draw.foundation_reinforcement import reinforcement_schedule
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules
@@ -171,7 +171,7 @@ def test_s100_prints_no_reinforcement_schedule_for_a_plain_pour(catlin_model, mo
     monkeypatch.setattr(schedule, "_reinforced_elements", lambda model: [])
     monkeypatch.setattr(schedule, "stated_walls", lambda model: [])
     assert {row[1:] for row in reinforcement_schedule(catlin_model).rows} == {
-        ("None specified", "—", "—"), ("None; fiber only", "—", "—")}
+        ("None", "—", "—"), ("Not stated", "—", "—"), ("None; fiber only", "—", "—")}
     monkeypatch.setattr(schedule, "unreinforced", lambda model: [])
     titles = [table.title for table in build_foundation_schedules(catlin_model)]
     assert "FOUNDATION REINFORCEMENT SCHEDULE" not in titles
@@ -187,10 +187,11 @@ def test_s100_says_which_walls_have_no_steel_and_prints_steel_stated_in_words(
     basement, garage = marks.wall["W-B-N"], marks.wall["W-GF-N"]
     assert (basement, 'Vertical: #6 @ 43", interior face\nHorizontal: 2 rows of #4, interior face',
             '1-1/4"', "Not stated") in rows
-    plain = next(row for row in rows if row[1] == "None specified")
+    # A plain footing is allowed and says so; a plain wall is somebody's question.
+    plain = next(row for row in rows if row[1] == "Not stated")
     assert basement not in plain[0].replace(",", " ").split() and garage in plain[0]
-    items = open_items_schedule(starter_model, []).rows
-    assert any("steel is specified. Confirm plain concrete" in row[1] for row in items)
+    items = foundation_open_items(starter_model)
+    assert any("steel is specified. Confirm plain concrete" in item.text for item in items)
     # A wall with the string alone prints the string.
     wall = starter_model.plan.by_tag("W-B-N")
     monkeypatch.setattr(schedule, "_reinforced_elements", lambda model: [])
@@ -206,29 +207,25 @@ def test_s100_waterproofing_follows_the_checks_verdict(catlin_model, monkeypatch
     marks = foundation_marks(catlin_model)
     notes = " | ".join(foundation_general_notes(catlin_model))
     assert "No waterproofing is needed on walls FW5 to FW9" in notes
-    table = open_items_schedule(catlin_model, [])
-    assert not any("aterproof" in row[1] for row in table.rows)
-    assert table.notes == ("These items are not part of the open-item count on G-001.",)
+    assert not any("aterproof" in item.text for item in foundation_open_items(catlin_model))
     monkeypatch.setattr(items, "waterproofing_verdict",
                         lambda model: ({"W-SG-S"}, {"W-SG-S"}))
-    table = open_items_schedule(catlin_model, [])
-    failed = next(row for row in table.rows if "aterproof" in row[1])
-    assert failed[1].startswith(f"Wall {marks.wall['W-SG-S']}:")
-    assert table.notes[0].startswith(f"Item {failed[0]} is part of the open-item count")
+    failed, = [item for item in foundation_open_items(catlin_model) if "aterproof" in item.text]
+    assert failed.text.startswith(f"Wall {marks.wall['W-SG-S']}:")
 
 
 def test_s100_fiber_answers_for_the_steel(catlin_model, starter_model):
     """Macro fiber at a stated dose closes the slab and curb items; a mix without it does not."""
     marks = foundation_marks(catlin_model)
-    items = " | ".join(row[1] for row in open_items_schedule(catlin_model, []).rows)
+    items = " | ".join(item.text for item in foundation_open_items(catlin_model))
     assert "no reinforcing steel is specified" not in items and "joint" not in items
     slabs = next(t for t in build_foundation_schedules(catlin_model) if "SLAB" in t.title)
     assert {row[6] for row in slabs.rows} == {"None; fiber only"}
     steel = {row[0]: row[1] for row in reinforcement_schedule(catlin_model).rows}
     curbs = f"{marks.wall['W-B-S2']}, {marks.wall['W-B-S3']}"
     assert steel[curbs] == "None; fiber only"
-    assert any(row[1].startswith("Slabs") and "no reinforcing steel" in row[1]
-               for row in open_items_schedule(starter_model, []).rows)
+    assert any(item.text.startswith("Slabs") and "no reinforcing steel" in item.text
+               for item in foundation_open_items(starter_model))
 
 
 def test_s100_a_stone_footing_has_no_mix_and_no_steel_to_state(catlin_model):
@@ -236,7 +233,7 @@ def test_s100_a_stone_footing_has_no_mix_and_no_steel_to_state(catlin_model):
     table = next(t for t in build_foundation_schedules(catlin_model) if "FOOTING" in t.title)
     assert next(row for row in table.rows if row[0] == mark)[4] == "None; crushed stone"
     plain = next(row[0] for row in reinforcement_schedule(catlin_model).rows
-                 if row[1] == "None specified")
+                 if row[1] == "None")
     assert plain.startswith("F1, F2, FW6")
 
 

@@ -14,7 +14,6 @@ from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.foundation_dimensions import foundation_tiers
-from typehaus.emit.draw.foundation_frost_notes import frost_notes
 from typehaus.emit.draw.foundation_geometry import (
     foundation_runs,
     polygons,
@@ -49,7 +48,7 @@ from typehaus.emit.draw.foundation_marks import (
     slabs_on_grade,
 )
 from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
-from typehaus.emit.draw.foundation_open_items import open_items_schedule
+from typehaus.emit.draw.foundation_open_items import foundation_open_items
 from typehaus.emit.draw.foundation_reinforcement import column_size_text, electrode_footings
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules, slab_use
 from typehaus.emit.draw.foundation_views import (
@@ -60,6 +59,7 @@ from typehaus.emit.draw.foundation_views import (
     emit_match_line,
     match_line,
 )
+from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.plan_details import emit_plan_details, foundation_details
 from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder
 from typehaus.emit.draw.schedule_block import (
@@ -320,14 +320,11 @@ def _prefixes(marks: FoundationMarks) -> set[str]:
 def _schedule_blocks(model: ResolvedModel, marks: FoundationMarks,
                      profile: JurisdictionProfile | None = None) -> list[ScheduleBlock]:
     """What the plan is read with first; what overflows is what can be read apart from it."""
-    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
-
-    depth = (profile or get_profile(DEFAULT_PROFILE_NAME)).frost_depth_in
-    replaced = frost_notes(model, depth, marks)[1] if depth is not None else []
     blocks: list[ScheduleBlock] = [
         *build_foundation_schedules(model),
         NoteBlock(title="FOUNDATION NOTES", notes=tuple(foundation_general_notes(model, profile))),
-        *([table] if (table := open_items_schedule(model, replaced)) else []),
+        *([table] if (table := open_items_table(
+            model, foundation_open_items(model, profile))) else []),
         NoteBlock(title="RADON CONTROL (MINN. R. 1303.2400 TO .2402)",
                   notes=tuple(radon_control_notes(model)))]
     return sorted(blocks, key=lambda block: next(

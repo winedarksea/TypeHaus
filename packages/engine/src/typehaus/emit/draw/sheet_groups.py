@@ -61,6 +61,8 @@ class SheetGroup:
 
 
 GROUPS: tuple[SheetGroup, ...] = (
+    SheetGroup((Shared("General notes and open items",
+                       ("general.notes", "general.open_items")),)),
     SheetGroup((Shared("Energy compliance and ventilation certificate",
                        ("general.energy", "general.ventilation")),)),
     SheetGroup((Shared("North and south elevations", ("elevation.north", "elevation.south")),

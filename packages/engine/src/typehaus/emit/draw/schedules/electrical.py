@@ -6,6 +6,7 @@ and a mark only becomes a product here.
 
 from __future__ import annotations
 
+from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.panels import panel_tables
@@ -25,6 +26,9 @@ from typehaus.emit.draw.trade_sheet.marks import (
 )
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.model import ResolvedModel
+
+#: The open items of LED drivers, luminaires and network devices with a fact missing.
+DRIVER, LUMINAIRE, POE = "led.driver_rating", "luminaire.product", "data.poe_draw"
 
 
 def _write_panel_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
@@ -54,13 +58,15 @@ def lighting_tables(model: ResolvedModel) -> list[ScheduleTable]:
                       f"{load['conditioned_area_ft2']:,.0f} sf", "",
                       f"{load['allowance_va']:,.0f}"))
     types = {t.tag: t for t in model.plan.library.electrical_device_types}
+    gaps = open_items_table(model, _lighting_open_items(model, runs["supplies"]))
     return [
         ScheduleTable(
             "LUMINAIRE SCHEDULE",
             ("Mark", "Description", "Brand / Model", "Lamp", "Base", "W", "Lumens", "K", "V",
              "Mount", "Dims", "Listing", "Qty", "Rooms"),
             [(lights.get(row["type"], DASH), plain(str(row["description"]), names),
-              " ".join(str(part) for part in (row["brand"], row["model"]) if part) or DASH,
+              " ".join(str(part) for part in (row["brand"], row["model"]) if part)
+              or open_cell(LUMINAIRE, DASH),
               row["lamp"] or DASH, _lamp_base(row),
               _number(row["watts"], "{:.0f}") or _number(row["watts_per_ft"], "{:.1f}/ft")
               or DASH,
@@ -82,12 +88,27 @@ def lighting_tables(model: ResolvedModel) -> list[ScheduleTable]:
               plain(getattr(types.get(row["type"] or ""), "name", None) or DASH, names),
               f"{row['connected_watts']:.0f}", f"{row['required_watts']:.0f}",
               DASH if row["rated_watts"] is None else f"{row['rated_watts']:.0f}",
-              "OK" if row["adequate"] else ("rating not stated" if row["adequate"] is None
+              "OK" if row["adequate"] else (open_cell(DRIVER) if row["adequate"] is None
                                             else "UNDERSIZED"))
              for row in runs["supplies"]]),
         ScheduleTable("CONNECTED LIGHTING LOAD", ("Circuit", "Fixtures", "Connected VA"),
                       load_rows),
+        *([gaps] if gaps is not None else []),
     ]
+
+
+def _lighting_open_items(model: ResolvedModel, supplies) -> list[OpenItem]:
+    from typehaus.takeoff import luminaire_schedule
+
+    gear, lights = led_gear_marks(model), luminaire_marks(model)
+    bare = sorted({lights.get(row["type"], DASH) for row in luminaire_schedule(model)
+                   if not (row["brand"] or row["model"])}, key=mark_key)
+    unrated = sorted({gear.get(row["psu"], DASH) for row in supplies if row["adequate"] is None},
+                     key=mark_key)
+    return [OpenItem(f"{', '.join(marks)}: {gap}", who, key=key) for marks, gap, who, key in (
+        (bare, "no light fixture product is chosen.", "Owner, before ordering", LUMINAIRE),
+        (unrated, "the LED driver's rated output is not stated.", "Lighting supplier, before "
+         "ordering", DRIVER)) if marks]
 
 
 def _room(model: ResolvedModel, tag: str) -> str:
@@ -208,7 +229,11 @@ def data_tables(model: ResolvedModel) -> list[ScheduleBlock]:
     ]
     unknown = int(budget.get("unknown_devices", 0) or 0)
     if unknown:
-        budget_rows.append(("Devices with no PoE draw stated", str(unknown)))
+        budget_rows.append((f"Of these, draw not counted, {item_ref(POE)}", str(unknown)))
+    gaps = open_items_table(model, [OpenItem(
+        f"Network power: {unknown} device{'s' if unknown > 1 else ''} with no stated draw. The "
+        "connected load leaves them out.", "Low-voltage installer, before ordering",
+        key=POE)] if unknown else [])
     return [
         ScheduleTable(
             "LOW-VOLTAGE DEVICE SCHEDULE",
@@ -232,6 +257,7 @@ def data_tables(model: ResolvedModel) -> list[ScheduleBlock]:
                    "Low-voltage cable shares no raceway with power "
                    f"({cite(NEC.LIMITED_ENERGY_SEPARATION)}); shared penetrations are "
                    "permitted.")),
+        *([gaps] if gaps is not None else []),
     ]
 
 

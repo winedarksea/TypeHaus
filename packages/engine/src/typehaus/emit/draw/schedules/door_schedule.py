@@ -5,9 +5,15 @@ from __future__ import annotations
 
 from collections import Counter
 
+from typehaus.emit.draw.open_items import item_ref, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.component_words import material_name, us_spelling
-from typehaus.emit.draw.schedules.door_open_items import door_open_items
+from typehaus.emit.draw.schedules.door_open_items import (
+    PRODUCT,
+    door_open_items,
+    edge_items,
+    fire_item,
+)
 from typehaus.emit.draw.schedules.opening_facts import (
     FULL_SET,
     NONE,
@@ -22,6 +28,7 @@ from typehaus.emit.draw.schedules.opening_facts import (
     product_name,
     short_name,
     side_names,
+    unchosen_cells,
     with_content,
 )
 from typehaus.model.enums import DoorOperation
@@ -59,16 +66,14 @@ def door_tables(model, openings, doors, marks) -> list[ScheduleBlock]:
         _type_row(model, group, spec_of[group[0].tag], marks, sets) for group in kinds.values()))
     tables: list[ScheduleBlock] = [
         ScheduleTable("DOOR SCHEDULE", columns, body),
-        ScheduleTable("DOOR TYPES", types, type_rows),
+        ScheduleTable("DOOR TYPES", types, unchosen_cells(types, type_rows, PRODUCT)),
         NoteBlock("DOOR NOTES", _notes(model, openings, spec_of, marks, facts, estimates,
                                        {*columns, *types}, {row[-1] for row in body}))]
     items = door_open_items(
         model, openings, spec_of, marks, facts, _fire_text,
         lambda o: _lacks_u(spec_of[o.tag]) and not _unheated(model, o))
-    if items:
-        from typehaus.emit.draw.schedules.window_schedule import open_items
-
-        tables.append(open_items(items))
+    if (gaps := open_items_table(model, items)) is not None:
+        tables.append(gaps)
     return [*tables, *hardware_tables(model, marks), _elevations(model, kinds, spec_of, marks)]
 
 
@@ -130,7 +135,7 @@ def floor_edge(model, opening) -> str:
     """What finishes the floor under the leaf; an unsettled one says so."""
     assembly = opening.doorway
     if assembly is None:
-        return "Not resolved, open item"
+        return f"Not resolved, {edge_items(model, None)}"
     names = []
     for item in assembly.selected_products:
         product = model.plan.library.product(item.product_ref)
@@ -143,7 +148,7 @@ def floor_edge(model, opening) -> str:
                                 else "Not selected")
     if assembly.conflicts:
         return f"{text}, CONFLICT"
-    return f"{text}, open item" if assembly.unknown else text
+    return f"{text}, {edge_items(model, assembly)}" if assembly.unknown else text
 
 
 def _code_text(opening, spec, facts: CodeFacts) -> str:
@@ -153,7 +158,7 @@ def _code_text(opening, spec, facts: CodeFacts) -> str:
     if opening.tag in facts.escape:
         said.append("Basement escape, R310")
     if opening.tag in facts.garage:
-        said.append(f"Garage to house, R302.5.1: {_fire_text(spec) or 'NOT STATED'}")
+        said.append(f"Garage to house, R302.5.1: {_fire_text(spec) or fire_item()}")
     if clause := facts.glazing.get(opening.tag):
         said.append(f"Tempered, {clause}" if getattr(spec, "tempered", False)
                     else f"TEMPERED REQUIRED, {clause}, not ordered")
@@ -214,7 +219,7 @@ def _notes(model, openings, spec_of, marks, facts, estimates, columns: set[str],
     if stated:
         notes.append(f"{', '.join(stated).capitalize()}: a dash is a door whose type states none.")
     if "PRODUCT" not in columns:
-        notes.append("No door here has a product chosen.")
+        notes.append(f"No door here has a product chosen: {item_ref(PRODUCT)}.")
     if "FIRE RATING" not in columns:
         notes.append("No door here states a fire rating.")
     cold = join_marks(marks.get(o.tag) for o in openings
