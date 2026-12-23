@@ -36,9 +36,9 @@ if TYPE_CHECKING:  # pragma: no cover — annotations only
 
 _SF_PER_M2 = 10.763910416709722
 
-_PATH = ("PRESCRIPTIVE. Each part of the envelope meets its own line of the Minnesota energy "
-         "code table (MN 1322, IRC N1102.1.2) for climate zone 6. No trade-off between parts "
-         "and no energy model is claimed.")
+_PATH = ("PRESCRIPTIVE. Each part of the envelope is checked against its own line of the "
+         "Minnesota energy code table (MN 1322, IRC N1102.1.2) for climate zone 6. No trade-off "
+         "between parts and no energy model is claimed.")
 _RESULTS = {"pass": "Meets", "fail": "DOES NOT MEET", "unknown": "Open",
             "n/a": "Not required"}
 _LEAKAGE = {"pass": "Meets the limit", "fail": "DOES NOT MEET"}
