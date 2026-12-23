@@ -354,7 +354,7 @@ def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
                      "Heights between floors are structure to structure.")
     notes.append("CLG is the clear height, finished floor to finished ceiling.")
     blocks.append(NoteBlock("Levels", tuple(notes), numbered=False))
-    if footings and (sheet := index.cite("foundation.plan")):
+    if footings and (sheet := index.series("foundation.plan")):
         blocks.append(NoteBlock("Foundation", (
             f"Footing reinforcement, bearing and drainage: see {sheet}.",), numbered=False))
     return blocks

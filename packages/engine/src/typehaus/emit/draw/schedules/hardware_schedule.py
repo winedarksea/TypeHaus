@@ -249,7 +249,7 @@ def _sheets(model: ResolvedModel, item: HardwareItem, shown: dict[str, dict[str,
     if item_roles & _HOLD_DOWNS:
         found = index.series("bracing")
     elif item.family == ANCHOR and not found:
-        found = index.cite("foundation.plan")
+        found = index.series("foundation.plan")
     return found or ("Typical" if item_roles & _EVERYWHERE else "—")
 
 

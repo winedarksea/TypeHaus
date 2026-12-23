@@ -96,9 +96,10 @@ class ViewIndex:
         return self.cite(view_id) or ("the full set" if view_id in self.known else "")
 
     def series(self, *families: str) -> str:
-        """The sheets a family of views is on: ``S-101.1 to S-101.4``."""
+        """The sheets a family of views is on: ``S-101.1 to S-101.4``. A view drawn in parts is
+        a family with its own id: ``series("foundation.plan")`` takes in the garage's."""
         return self.span(view_id for view_id in self.refs if any(
-            view_id.startswith(f"{family}.") for family in families))
+            view_id == family or view_id.startswith(f"{family}.") for family in families))
 
     def span(self, view_ids: Iterable[str]) -> str:
         """The sheets of several views, every one that exists and no other: ``A-101``,

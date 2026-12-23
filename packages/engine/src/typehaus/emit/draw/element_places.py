@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
+from shapely.geometry import Polygon
+
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.view_index import view_index
 
@@ -21,14 +23,19 @@ def element_places(model: ResolvedModel) -> dict[str, tuple[str, str]]:
 def _places(model: ResolvedModel) -> dict[str, tuple[str, str]]:
     from typehaus.emit.draw.datum import model_at_level
     from typehaus.emit.draw.foundation_marks import foundation_marks
+    from typehaus.emit.draw.foundation_views import view_at
     from typehaus.emit.draw.framing_levels import framed_levels
     from typehaus.emit.draw.roof_framing_level import roof_frame
 
     index = view_index(model)
     out: dict[str, tuple[str, str]] = {}
-    if sheet := index.cite("foundation.plan"):
+    if index.cite("foundation.plan"):
         marks = foundation_marks(model)
-        out |= {tag: (sheet, mark) for tag, mark in {**marks.concrete, **marks.column}.items()}
+        north = {s.tag: Polygon(s.outline).centroid.y for s in model.solids}
+        north |= {w.tag: (w.axis[0][1] + w.axis[1][1]) / 2.0 for w in model.walls}
+        for tag, mark in {**marks.concrete, **marks.column}.items():
+            view = view_at(model, north[tag]) if tag in north else "foundation.plan"
+            out[tag] = (index.cite(view), mark)
     for view_id, ref in index.refs.items():
         family, _, tag = view_id.partition(".")
         if family == "framing":

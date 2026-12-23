@@ -53,7 +53,7 @@ def concrete_table(model: ResolvedModel) -> ScheduleTable | None:
             other.add(_flatwork_words(model, ref, element))
     if not grouped:
         return None
-    where = view_index(model).cite("foundation.plan")
+    where = view_index(model).series("foundation.plan")
     rows = []
     for n, (key, (drawn, other)) in enumerate(
             sorted(grouped.items(), key=lambda item: item[0], reverse=True), 1):

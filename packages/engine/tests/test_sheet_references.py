@@ -56,6 +56,8 @@ def test_words_link_to_the_drawing_they_name_and_a_dead_one_is_reported(tmp_path
             fig = plt.figure(figsize=(36.0, 24.0))
             fig.text(1 / 36, 0.5, "Eave: 3/A-501, and S-101. Head as 9/A-501.", fontsize=12)
             fig.text(0.5, 0.5, "A-501", fontsize=12, rotation=90)
+            for y, words in ((0.804, "3"), (0.796, "A-501")):   # a mark: number over sheet
+                fig.text(0.8, y, words, fontsize=9, ha="center", va="center")
             add_link("A-101", (17.0, 11.0, 19.0, 14.0), "A-501")   # the drawing's own
             save_sheet(pdf, fig, "A-101")
             fig = plt.figure(figsize=(36.0, 24.0))
@@ -68,8 +70,8 @@ def test_words_link_to_the_drawing_they_name_and_a_dead_one_is_reported(tmp_path
     path.write_bytes(out.getvalue())
     add_navigation(path, index, links, (36.0, 24.0))
     notes = [ref.get_object() for ref in PdfReader(path).pages[0]["/Annots"]]
-    by_fit = {note["/Dest"][1]: note for note in notes}
-    assert len(notes) == 3 and set(by_fit) == {"/Fit", "/FitR"}
-    assert [float(v) / 72 for v in by_fit["/FitR"]["/Dest"][2:]] == [9.75, 9.75, 15.25, 15.25]
-    x0, _y0, x1, _y1 = (float(v) / 72 for v in by_fit["/FitR"]["/Rect"])
+    assert [note["/Dest"][1] for note in notes] == ["/Fit", "/FitR", "/Fit", "/FitR"]
+    for note in (notes[1], notes[3]):
+        assert [float(v) / 72 for v in note["/Dest"][2:]] == [9.75, 9.75, 15.25, 15.25]
+    x0, _y0, x1, _y1 = (float(v) / 72 for v in notes[1]["/Rect"])
     assert 1.3 < x0 < 1.6 and 0.5 < x1 - x0 < 0.75   # over "3/A-501" alone
