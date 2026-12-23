@@ -127,14 +127,18 @@ def ridge_slot_planes(model: ResolvedModel, roof: ResolvedRoof):
     return tuple(planes)
 
 
-def _chevron(half_u: float, slope: float, thick_z: float, lift: float, z0: float):
-    """A band over the ridge following the pitch: ring in the run's (left-normal, up) frame,
-    zero-based at its low edge; returns (ring, bottom_z, top_z). ``lift`` raises its underside
-    at the apex over the shingles' top ``z0``."""
-    edge = z0 + lift - slope * half_u
-    ring = ((-half_u, 0.0), (0.0, slope * half_u), (half_u, 0.0),
+def ridge_chevron(half_u: float, slope: float, thick_z: float):
+    """A band over the ridge following the pitch: a ring in the run's (left-normal, up) frame,
+    zero-based at its low edge."""
+    return ((-half_u, 0.0), (0.0, slope * half_u), (half_u, 0.0),
             (half_u, thick_z), (0.0, slope * half_u + thick_z), (-half_u, thick_z))
-    return ring, edge, edge + slope * half_u + thick_z
+
+
+def _chevron(half_u: float, slope: float, thick_z: float, lift: float, z0: float):
+    """``(ring, bottom_z, top_z)``; ``lift`` raises its underside at the apex over the
+    shingles' top ``z0``."""
+    edge = z0 + lift - slope * half_u
+    return ridge_chevron(half_u, slope, thick_z), edge, edge + slope * half_u + thick_z
 
 
 def shingle_ridge_members(model: ResolvedModel, roof: ResolvedRoof,

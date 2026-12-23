@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
+from typehaus.emit.draw.foundation_cuts import emit_wall_cuts
 from typehaus.emit.draw.foundation_dimensions import foundation_tiers
 from typehaus.emit.draw.foundation_geometry import (
     foundation_runs,
@@ -137,6 +138,7 @@ def _emit_part(b: SceneBuilder, model: ResolvedModel, marks: FoundationMarks, ge
     if part is not WHOLE:
         emit_match_line(match, part, within[0] - 20.0 * per_pt, within[2] + 30.0 * per_pt,
                         _past_the_line(model, part), DIM_STRING_PT, 8.0 * per_pt)
+    emit_wall_cuts(b, model, part, scale)
     emit_plan_details(b, [found for found in foundation_details(model)
                           if part.holds(found.run.at(0.5)[1])], scale,
                       [at for _lower, _upper, at in footing_steps(model)], match.build().nodes)

@@ -274,17 +274,8 @@ def _bed_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable
     for mark, beds in sorted(grouped.items(), key=lambda item: mark_order(item[0])):
         bed = beds[0]
         under = {marks.concrete[b.host] for b in beds if b.host in marks.concrete}
-        extra = []
-        if bed.geotextile:
-            extra.append("nonwoven geotextile liner")
-        if bed.stone_z0_m < bed.z0_m:
-            extra.append(f"{inches(bed.z0_m - bed.stone_z0_m)} soakaway course below, "
-                         "not counted for frost")
-        if bed.perimeter_insulation_m is not None:
-            extra.append(f"{inches(bed.perimeter_insulation_m)} rigid foam at the perimeter")
-        if bed.cast_foam_in_aggregate:
-            extra.append("foam cast in the stone")
-        text = ", ".join(extra)
+        course, liner, *rest = bed_extras(bed)
+        text = ", ".join(filter(None, (liner, course, *rest)))
         rows.append((mark, inches(bed.z1_m - bed.z0_m), bed.aggregate, mark_list(under),
                      _bed_drain(model, marks, beds), (text[:1].upper() + text[1:]) or "—"))
     return ScheduleTable(
@@ -292,6 +283,18 @@ def _bed_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable
         columns=("MARK", "DEPTH", "COMPACTED FILL", "UNDER", "DRAIN", "ALSO"),
         rows=tuple(rows),
     )
+
+
+def bed_extras(bed: Any) -> tuple[str, str, str, str]:
+    """What a bed has besides its drained stone, ``""`` for each it has not: the soakaway
+    course under it, the liner, the edge foam, foam cast in."""
+    return (
+        f"{inches(bed.z0_m - bed.stone_z0_m)} soakaway course below, not counted for frost"
+        if bed.stone_z0_m < bed.z0_m else "",
+        "nonwoven geotextile liner" if bed.geotextile else "",
+        f"{inches(bed.perimeter_insulation_m)} rigid foam at the perimeter"
+        if bed.perimeter_insulation_m is not None else "",
+        "foam cast in the stone" if bed.cast_foam_in_aggregate else "")
 
 
 def _bed_drain(model: ResolvedModel, marks: FoundationMarks, beds: list[Any]) -> str:

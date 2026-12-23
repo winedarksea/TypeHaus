@@ -342,4 +342,12 @@ def split_at_grade(geometry: BaseGeometry,
     if maximum_z <= grade_z:
         return Polygon(), geometry
     span = box(minimum_u - 1.0, grade_z, maximum_u + 1.0, maximum_z + 1.0)
-    return overlay.intersection(geometry, span), overlay.difference(geometry, span)
+    return (_areas(overlay.intersection(geometry, span)),
+            _areas(overlay.difference(geometry, span)))
+
+
+def _areas(shape: BaseGeometry) -> BaseGeometry:
+    """``shape`` without the line a cut along its own edge leaves in it."""
+    if shape.geom_type != "GeometryCollection":
+        return shape
+    return overlay.union_all([part for part in shape.geoms if part.area > 0.0])

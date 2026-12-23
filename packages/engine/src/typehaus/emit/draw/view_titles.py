@@ -29,6 +29,7 @@ _SIDES = {"N": "north", "E": "east", "S": "south", "W": "west"}
 _NOMINAL = {1.5: "2x2", 2.5: "2x3", 3.5: "2x4", 5.5: "2x6", 7.25: "2x8", 9.25: "2x10",
             11.25: "2x12"}
 _POURED = ("concrete", "cmu", "block", "masonry")
+_UNIT_WALLS = (("cmu", "block"), ("block", "block"), ("masonry", "masonry"))
 _MAX_MATERIAL_CHARS = 36
 _COATING_IN = 0.02
 
@@ -224,7 +225,9 @@ def _assembly_words(model, ref: str) -> str:
     inches = core.thickness.inches
     depth = f'{round(inches, 1):g}"'
     if any(word in core.material_ref for word in _POURED):
-        form = "ICF" if any("icf" in la.material_ref for la in layers) else "concrete"
+        form = ("ICF" if any("icf" in la.material_ref for la in layers) else
+                next((name for word, name in _UNIT_WALLS if word in core.material_ref),
+                     "concrete"))
         return f"{depth} {form} wall"
     name = f"{_NOMINAL.get(round(inches, 2), depth)} wall"
     cladding = next((la for la in reversed(layers) if la.function.value == "cladding"), None)

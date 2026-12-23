@@ -54,7 +54,7 @@ def test_authored_detail_slices_are_not_annotated(catlin_model_ro):
 def test_every_level_line_is_words_then_one_elevation(section):
     lines = [line for n in section.nodes if isinstance(n, Text) and n.layer == LEVEL_LAYER
              for line in n.content.split("\n")]
-    for expected in ("MAIN FLOOR", "Top of joists 0'-0\"", "Top of slab -9'-1 7/16\"",
+    for expected in ("MAIN FLOOR", "Top of joists 0'-0\"", "Top of slab -9'-1 1/2\"",
                      "FINISHED GRADE -2'-10\""):
         assert expected in lines
     assert any(line.startswith("ROOF RIDGE") for line in lines)

@@ -1695,19 +1695,19 @@
       "node": "hatch",
       "boundary": [
         [
-          310.0,
+          308.75,
           -11.875
         ],
         [
-          312.0,
+          310.75,
           -11.875
         ],
         [
-          312.0,
+          310.75,
           0.0
         ],
         [
-          310.0,
+          308.75,
           0.0
         ]
       ],
@@ -1715,7 +1715,7 @@
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-DETL-CMPT",
-      "uid": null,
+      "uid": "CR-CA3Z12CH34-FS-MAIN-rimfoam",
       "material": "spray-foam"
     },
     {
@@ -1723,19 +1723,19 @@
       "node": "polyline",
       "points": [
         [
-          310.0,
+          308.75,
           -11.875
         ],
         [
-          312.0,
+          310.75,
           -11.875
         ],
         [
-          312.0,
+          310.75,
           0.0
         ],
         [
-          310.0,
+          308.75,
           0.0
         ]
       ],
@@ -1743,7 +1743,7 @@
       "lineweight": 0.35,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": null,
+      "uid": "CR-CA3Z12CH34-FS-MAIN-rimfoam",
       "tag": "detail-component:rim-cavity-foam"
     },
     {

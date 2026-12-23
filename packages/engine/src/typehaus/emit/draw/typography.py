@@ -93,9 +93,11 @@ def wrap_columns_for(band_in: float, size_pt: float) -> int:
     return max(1, int(band_in * 72.0 / (size_pt * CHAR_ASPECT)))
 
 
-#: Dimension strings round to this fraction of an inch (C7-E2): fine enough that a chain on
-#: a 1 1/2" stud module sums to its overall, coarse enough to pull with a tape.
+#: Dimension strings, levels and ceiling heights round to this fraction of an inch (C7-E2):
+#: fine enough that a chain on a 1 1/2" stud module sums to its overall, coarse enough to pull
+#: with a tape. G-002 states it; a detail's own strings are to 1/16" (``dim_text``).
 DIMENSION_DENOMINATOR = 8
+_HAIR_TICKS = 0.08   #: a clear height this near the next eighth (0.01") is that eighth
 
 
 def round_to_fraction(value_in: float, denominator: int = DIMENSION_DENOMINATOR) -> int:
@@ -120,7 +122,21 @@ def feet_inches_m(metres: float, denominator: int = DIMENSION_DENOMINATOR) -> st
     return feet_inches_8th(metres / M_PER_IN, denominator)
 
 
-def level_feet_inches(total_in: float, denominator: int = 16) -> str:
+def level_difference(low_in: float, high_in: float) -> str:
+    """The height between two levels as their printed figures give it, so a reader who takes one
+    from the other gets the string beside them."""
+    ticks = round_to_fraction(high_in) - round_to_fraction(low_in)
+    return feet_inches_8th(ticks / DIMENSION_DENOMINATOR)
+
+
+def clear_height(total_in: float) -> str:
+    """A ceiling's height or a stair's headroom, on every sheet: to the eighth and never up, so
+    ``7'-0 1/16"`` over a floor is not printed as more room than there is."""
+    ticks = floor(total_in * DIMENSION_DENOMINATOR + _HAIR_TICKS)
+    return feet_inches_8th(ticks / DIMENSION_DENOMINATOR)
+
+
+def level_feet_inches(total_in: float, denominator: int = DIMENSION_DENOMINATOR) -> str:
     """A height above or below the datum, its feet always said: ``-0'-7 5/8"``."""
     return _feet_inches(total_in, denominator, zero_feet=True)
 

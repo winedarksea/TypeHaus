@@ -186,6 +186,8 @@ def test_authored_sections_join_the_a301_series(catlin_model_ro, catlin_model_re
         return items
 
     monkeypatch.setattr(PlanModel, "elements_of_kind", patched)
+    # An earlier test's kept section cuts would answer from before the patch.
+    monkeypatch.setattr("typehaus.emit.draw.model_memo._KEPT", {})
     # Composed directly, not through ``catlin_sheet_index``: this test patches the model
     # under the composer, and a memoised index would answer from before the patch (or cache
     # the patched answer for everyone after it). ``catlin_model_report`` is a parameter so

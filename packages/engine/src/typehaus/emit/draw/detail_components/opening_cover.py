@@ -153,9 +153,15 @@ def cover_lines(model, derived) -> list[str]:
         return []
     mark = opening_type_marks(model).get(opening.tag)
     what = "jamb" if opening.is_door else "frame"
-    return [f"{_HEAD} {what} depth" + (f" ({mark} is drawn):" if mark else ":"),
+    seats = {round(abs(o.window_seat.outer_m), 3) if o.window_seat is not None
+             and o.window_seat.outer_m is not None else None for o in covered(model, derived)}
+    depths = by_depth(model, covered(model, derived))
+    # What changes from one to the next: the frame reaches further in, off one outer face.
+    same = ", all from one outer face" if len(depths) > 1 and len(seats) == 1 and None not in \
+        seats else ""
+    return [f"{_HEAD} {what} depth{same}" + (f" ({mark} is drawn):" if mark else ":"),
             *(f"{depth}: {marks}" for depth, marks in
-              by_depth(model, covered(model, derived)).items())]
+              depths.items())]
 
 
 def with_cover_key(model, derived, scene: Scene) -> Scene:

@@ -13,7 +13,7 @@ from typehaus.resolve.sheet_geometry import combine_sheets
 
 def sill_pan_across_ro(frame, outlet: float, lo: float, width: float, seat: float, cfg,
                        profile, end_dam_stop: float | None, outlet_lip: float, drip):
-    """The ``_sill_pan`` meshes for a ``pan_rise_profile`` with an RO-face breakpoint."""
+    """The ``sill_pan`` meshes for a ``pan_rise_profile`` with an RO-face breakpoint."""
     (dam, fall), (ro_face, _), _ = profile
     shim = ((dam, seat), (ro_face, seat), (dam, seat + fall))
     support_meshes = [

@@ -98,7 +98,11 @@ def section_cuts(model: ResolvedModel, storey: str, faces, sides: str) -> list[S
             continue
         lo, hi = (faces[0], faces[1]) if plane.axis == "x" else faces[2:]
         cross = faces[2:] if plane.axis == "x" else faces[:2]
-        if not cross[0] < plane.station_m < cross[1]:
+        if not cross[0] < plane.station_m < cross[1]:   # walls in the yard, on their own floor
+            if item.walls and crop and z < (crop[0][1] + crop[1][1]) / 2.0:
+                out.append(SectionCut(ends, plane.station_m / M_PER_IN, tuple(sorted(  # type: ignore[arg-type]
+                    (crop[0][0] / M_PER_IN, crop[1][0] / M_PER_IN))), (False, False),
+                    _looks(plane), ref))
             continue
         reach = (max(lo, min(crop[0][0], crop[1][0])), min(hi, max(crop[0][0], crop[1][0]))) \
             if crop else (lo, hi)
@@ -106,12 +110,16 @@ def section_cuts(model: ResolvedModel, storey: str, faces, sides: str) -> list[S
             continue
         outside = tuple(abs(edge - limit) < 0.05 and side in sides
                         for side, edge, limit in zip(ends, reach, (lo, hi), strict=True))
-        # u runs to the right of the section, so an ``x`` cut looks up the sheet, ``y`` left.
         out.append(SectionCut(ends, plane.station_m / M_PER_IN,
                               (reach[0] / M_PER_IN, reach[1] / M_PER_IN),
                               outside,  # type: ignore[arg-type]
-                              (0.0, 1.0) if plane.axis == "x" else (-1.0, 0.0), ref))
+                              _looks(plane), ref))
     return out
+
+
+def _looks(plane) -> tuple[float, float]:
+    """u runs to the right of the section, so an ``x`` cut looks up the sheet, ``y`` left."""
+    return (0.0, 1.0) if plane.axis == "x" else (-1.0, 0.0)
 
 
 def reserve_cuts(c: Canvas, cuts: list[SectionCut]) -> dict[str, list[float]]:
@@ -212,7 +220,8 @@ def _stop_strokes(c: Canvas, cut: SectionCut, edge: float, sign: int) -> tuple:
 
 
 def _stop(c: Canvas, cut: SectionCut, edge: float, sign: int) -> None:
-    """The cut stops inside: a short tail turned the way it looks."""
+    """The cut stops inside: a short tail turned the way it looks, with its section's number
+    so that the arrow is not taken for a leader."""
     tail = _STOP_IN * c.per
     (x, y), (lx, ly) = _on(cut, edge), cut.look
     line, _arrow = _stop_strokes(c, cut, edge, sign)
@@ -224,6 +233,17 @@ def _stop(c: Canvas, cut: SectionCut, edge: float, sign: int) -> None:
                      (x + lx * tail * 0.5 + ly * wide, y + ly * tail * 0.5 - lx * wide)])
     c.nodes += _solid(point)
     c.keep_clear(point, HARD)
+    words = f"{cut.ref.bubble}/{cut.ref.sheet}"
+    w, h = c.size(words, NOTE)
+    out, by = (((h if vertical else w) / 2.0 + 0.1 * c.per) for vertical in (
+        cut.ends == "SN", cut.ends != "SN"))   # past the end, and along the arrow
+    px, py = (0.0, sign) if cut.ends == "SN" else (sign, 0.0)
+    spots = [((x + a * px * out + b * lx * by, y + a * py * out + b * ly * by), cost)
+             for a, b, cost in ((1.0, 0.8, 0.0), (1.0, 0.0, 0.3), (1.0, -1.0, 0.6),
+                                (-1.0, -1.0, 0.9), (1.8, 0.0, 2.0), (-1.8, -1.0, 2.0))]
+    found = c.best((w, h), [spot for spot in spots if c.holds(spot[0])])
+    if found is not None and found[1] < HARD:
+        c.text(found[0], words, NOTE, layer=CALLOUT_LAYER)
 
 
 def _bubble(c: Canvas, at, ref: ViewRef, look) -> None:

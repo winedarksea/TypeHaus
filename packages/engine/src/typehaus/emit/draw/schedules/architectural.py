@@ -58,7 +58,9 @@ def general_notes_blocks(model: ResolvedModel, profile: JurisdictionProfile | No
             *_see("Ventilation requirements", views.cite("general.ventilation")))),
         NoteBlock("DIMENSIONS", (
             "Written dimensions govern. Do not scale the drawings.",
-            "Dimensions are to the nearest 1/8 inch.",
+            "Dimensions and levels are to the nearest 1/8 inch. Ceiling heights and headroom are "
+            "rounded down to 1/8 inch. Stair rises, details, and the thickness of a material, are "
+            "to the nearest 1/16 inch.",
             "Floor plans: from the outside face of wall sheathing or concrete to the faces of "
             "studs, and to the centers of openings. Openings in concrete are dimensioned to both "
             "edges.",

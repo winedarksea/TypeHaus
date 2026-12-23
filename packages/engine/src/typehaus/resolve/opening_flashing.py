@@ -25,6 +25,7 @@ from typehaus.resolve.geometry_openings import (
 )
 from typehaus.resolve.model import ResolvedModel, ResolvedOpening, ResolvedWall
 from typehaus.resolve.model_window_seat import WindowSeat, frame_mount, mount_seat, orderable_size
+from typehaus.resolve.opening_sill_pan import sill_pan
 from typehaus.resolve.rainscreen_closures import rainscreen_band
 from typehaus.resolve.sheet_geometry import combine_sheets, extruded_quad, sheet_between
 
@@ -144,9 +145,11 @@ def resolve_window_seats(model: ResolvedModel, cfg: FlashingConfig = FLASHING) -
                         if t.tag == opening.type_ref), None) if frame is not None else None
         seat = window_seat(opening, frame, cfg, product, metal_trim=mount == "metal_trim") \
             if frame else None
-        if seat is not None and mount is not None:
+        if seat is not None:
             depth = getattr(product, "frame_depth", None)
-            seat = mount_seat(seat, frame, depth.meters if depth is not None else None, mount)
+            depth_m = depth.meters if depth is not None else None
+            seat = (mount_seat(seat, frame, depth_m, mount) if mount is not None
+                    else replace(seat, frame_depth_m=depth_m))
         seated.append(opening if frame is None else replace(opening, window_seat=seat))
     model.openings = seated
 
@@ -379,11 +382,11 @@ def opening_flashing_meshes(wall: ResolvedWall, opening: ResolvedOpening,
         from typehaus.resolve.exterior_door_sill import door_pan_ro_face
 
         trimmed = bool(opening.window_seat and opening.window_seat.metal_trim)
-        result += _sill_pan(frame, _pan_outlet(opening, frame, cfg, trimmed), lo + buck,
-                            hi - lo - 2 * buck, sill + buck, cfg,
-                            end_dam_stop=frame.clad if design else None,
-                            outlet_lip=design.drainage_clearance.meters if design else 0.0,
-                            drip=drip, ro_face=door_pan_ro_face(placement))
+        result += sill_pan(frame, _pan_outlet(opening, frame, cfg, trimmed), lo + buck,
+                           hi - lo - 2 * buck, sill + buck, cfg,
+                           end_dam_stop=frame.clad if design else None,
+                           outlet_lip=design.drainage_clearance.meters if design else 0.0,
+                           drip=drip, ro_face=door_pan_ro_face(placement))
     return result
 
 
@@ -439,60 +442,3 @@ def window_seat(opening: ResolvedOpening, frame: OpeningFlashingFrame,
     sign = frame.outward[0] * -frame.along[1] + frame.outward[1] * frame.along[0]
     return WindowSeat(jamb_inset_m=side, sill_rise_m=sill_rise, head_drop_m=head,
                       inner_m=(dam + cfg.sill_membrane_m) * sign)
-
-
-def _sill_pan(frame: OpeningFlashingFrame, outlet: float, lo: float, width: float,
-              seat: float, cfg: FlashingConfig, *, end_dam_stop: float | None = None,
-              outlet_lip: float = 0.0, drip=None,
-              ro_face: float | None = None) -> list[tuple[str, str, str, GMesh]]:
-    """A sloped pan on a tapered shim, its back dam turned up a rigid strip.
-
-    A window pan behind metal trim discharges at the mount plane, behind the cladding; a
-    door's, and a cased or trimless window's, runs past the cladding to a drip. ``drip`` is an
-    outie window's ``(bottom z, extra legs)``: the down leg coats the sill course to its bottom.
-    ``ro_face`` (a ``pan_across_ro`` door) stops the slope there; the pan runs level beyond.
-    """
-    from typehaus.resolve.door_sill_pan import sill_pan_across_ro
-    from typehaus.resolve.exterior_door_sill import pan_rise_profile
-
-    dam = frame.back + cfg.back_dam_strip_m
-    profile = pan_rise_profile(dam, outlet, ro_face, cfg.drainage_slope)
-    if len(profile) == 3:
-        return sill_pan_across_ro(frame, outlet, lo, width, seat, cfg, profile,
-                                  end_dam_stop, outlet_lip, drip)
-    fall = (outlet - dam) * cfg.drainage_slope
-    # The shim stands on what is there: the buck's front edge, or the sheathing face.
-    support = min(outlet, frame.mount)
-    rise = (outlet - support) * cfg.drainage_slope
-    shim = ((dam, seat), (support, seat),
-            *(((support, seat + rise),) if rise > 1e-9 else ()), (dam, seat + fall))
-    support_meshes = [
-        frame.section(lo, ((frame.back, seat), (dam, seat), (dam, seat + cfg.back_dam_m),
-                           (frame.back, seat + cfg.back_dam_m)), width, 1.0),
-        frame.section(lo, shim, width, 1.0),
-    ]
-    pan_meshes = [frame.leg(lo, width, a, b, cfg.sill_membrane_m)
-                  for a, b in (
-                      ((dam, seat + cfg.back_dam_m), (dam, seat + fall)),
-                      ((dam, seat + fall), (outlet, seat)),
-                      ((outlet, seat), (outlet, drip[0] if drip else seat - cfg.pan_drop_m)))]
-    pan_meshes += drip[1] if drip else []
-    for station, sign in ((lo, 1.0), (lo + width, -1.0)):
-        if end_dam_stop is None:
-            profile = ((dam, seat + fall), (outlet, seat),
-                       (outlet, seat + cfg.end_dam_m), (dam, seat + cfg.end_dam_m))
-        else:
-            # Full-height upstands are buried behind the returns. Beyond them a low
-            # edge lip stays below the walking plate; a six-inch fin at the drip is exposed.
-            lip_top = seat + (outlet - end_dam_stop) * cfg.drainage_slope + outlet_lip
-            stop_bottom = seat + (outlet - end_dam_stop) * cfg.drainage_slope
-            pan_meshes.append(frame.section(station, (
-                (end_dam_stop, stop_bottom), (outlet, seat),
-                (outlet, seat + outlet_lip), (end_dam_stop, lip_top)),
-                cfg.sill_membrane_m, sign))
-            profile = ((dam, seat + fall), (end_dam_stop, stop_bottom),
-                       (end_dam_stop, seat + cfg.end_dam_m), (dam, seat + cfg.end_dam_m))
-        pan_meshes.append(frame.section(station, profile, cfg.sill_membrane_m, sign))
-    return [("sill", "opening_sill_pan", cfg.membrane_material, combine_sheets(pan_meshes)),
-            ("sill-support", "opening_sill_pan", cfg.sill_shim_material,
-             combine_sheets(support_meshes))]

@@ -157,30 +157,44 @@ def build_center_section(model: ResolvedModel, collect: list | None = None,
                          dimension_scale: float | None = None) -> Scene:
     """The section through the middle of the dwelling, for A-301 and headless rendering."""
     from typehaus.emit.draw.section_marks import report_uncut_stairs
+    from typehaus.emit.draw.section_walls import report_uncut_walls
 
     report_uncut_stairs(model)
+    report_uncut_walls(model)
     return build_annotated_section(model, center_section_view(model), collect=collect,
                                    dimension_scale=dimension_scale, stacks=True)
 
 
 def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | None = None,
                             collect: list | None = None, dimension_scale: float | None = None,
-                            stacks: bool = False, keyed: bool = True) -> Scene:
+                            stacks: bool = False, keyed: bool = True,
+                            free_walls: tuple[str, ...] = ()) -> Scene:
     """One SECTION cut as a *sheet*: the cut in a building section's pens, with its levels,
     ground, room names, assembly keys and detail bubbles.
 
     ``collect`` takes the tables that go beside it (``section_sheet``); without it they are
     the scene's notes; ``keyed`` false is a cut beside tables of its own, with no keys, no
-    tables and no footing strings. A DETAIL stays out of this: it has no storey ladder to hang off.
+    tables and no footing strings. ``free_walls`` are the retaining walls a cut was made for:
+    their heights are dimensioned. A DETAIL stays out of this: it has no storey ladder to hang
+    off.
     """
     from typehaus.emit.draw.detail_dimensions import authored_dimension_nodes
+    from typehaus.emit.draw.detail_site import beds, over_earth, round_drains
+    from typehaus.emit.draw.detail_textures import stone_marks
     from typehaus.emit.draw.section_annotate import (
         SECTION_RESERVATION_SCALE,
         annotate_building_section,
     )
     from typehaus.emit.draw.section_keys import block_lines, section_blocks, section_keys
     from typehaus.emit.draw.section_poche import present
+    from typehaus.emit.draw.section_stone import (
+        bed_depths,
+        course_lines,
+        drain_stone,
+        to_the_stone,
+    )
 
+    view = to_the_stone(model, view)
     plane = section_plane(view)
     crop = (view.crop[0].xy_m, view.crop[1].xy_m) if view.crop is not None else None
     scale = dimension_scale or (frame.scale if frame is not None else SECTION_RESERVATION_SCALE)
@@ -188,14 +202,27 @@ def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | No
     nodes, cut = present(bare, model, plane, crop)
     if cut is None:
         return bare
+    stone = [*beds(model, plane, crop, cut)[0], *drain_stone(cut)]
+    nodes = stone_marks(over_earth(round_drains(model, nodes)[0], stone), model.plan.library,
+                        12.0 / scale)
     keys = section_keys(model, cut, crop is not None) if keyed else []
     dimensions = authored_dimension_nodes(model, view, bare, scale) if keyed else []
+    steel = None
+    if free_walls and crop is not None:
+        from typehaus.emit.draw.section_bars import cut_bars, cut_steel
+        from typehaus.emit.draw.section_walls import wall_heights
+
+        dimensions = [*dimensions, *wall_heights(model, free_walls),
+                      *bed_depths(model, plane, crop, scale)]
+        nodes = [*nodes, *course_lines(model, plane, crop), *cut_bars(model, plane, cut, scale)]
+        steel = cut_steel(model, cut)
     nodes = annotate_building_section(nodes, cut, model, plane, scale, keys=keys,
-                                      dimensions=dimensions, crop=crop)
+                                      dimensions=dimensions, crop=crop,
+                                      met_only=bool(free_walls))
     if not keyed:
         return bare.model_copy(update={"nodes": tuple(nodes)})
     blocks = section_blocks(model, keys, stacks=stacks, footings=any(
-        s.category == "footing" and s.uid in cut.by_uid for s in model.solids))
+        s.category == "footing" and s.uid in cut.by_uid for s in model.solids), steel=steel)
     notes = bare.notes
     if collect is None:
         notes += block_lines(blocks)

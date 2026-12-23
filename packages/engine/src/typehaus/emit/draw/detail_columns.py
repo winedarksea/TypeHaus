@@ -119,6 +119,15 @@ def lies(item: Callout) -> bool:
     return u1 - u0 > z1 - z0
 
 
+def tallest(item: Callout) -> tuple[float, float]:
+    """The heights of the piece its label points at."""
+    if item.shape is None:
+        z = centre(item)[1]
+        return z, z
+    _u0, low, _u1, high = max(_parts(item.shape), key=lambda g: g.area).bounds
+    return low, high
+
+
 def _parts(shape: BaseGeometry) -> list:
     return list(getattr(shape, "geoms", [shape]))
 

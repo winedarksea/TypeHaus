@@ -12,8 +12,10 @@ from dataclasses import dataclass, replace
 from shapely.geometry import LineString, box
 from shapely.geometry.base import BaseGeometry
 
+from typehaus.emit.draw.detail_components.below_grade import footing_under
 from typehaus.emit.draw.detail_dims import text_box
 from typehaus.emit.draw.elevation_annotate import Level, feet_inches_signed, merged_levels
+from typehaus.emit.draw.foundation_marks import foundation_marks, mark_list
 from typehaus.emit.draw.lineweights import FAINT, REFERENCE
 from typehaus.emit.draw.scene import (
     ArchDimension,
@@ -25,7 +27,7 @@ from typehaus.emit.draw.scene import (
 )
 from typehaus.emit.draw.section_place import LEVEL_LINE, ClearPaper, broken_round, spread
 from typehaus.emit.draw.section_poche import Cut
-from typehaus.emit.draw.typography import DIM_STRING_PT, feet_inches_8th
+from typehaus.emit.draw.typography import DIM_STRING_PT, level_difference, round_to_fraction
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -39,7 +41,8 @@ _LINE = 1.35              #: line pitch over the lettering size
 _BLOCK_AIR_PT = 5.0
 _CHAIN_AT_IN, _OVERALL_AT_IN, _TEXT_AT_IN = 0.30, 0.62, 0.95   #: from the ladder's edge, paper
 _MARK_AT_IN = 0.45
-_MET_IN, _GRADE_NEAR_IN = 1.0, 12.0   #: how near a datum the drawn thing stands, model inches
+#: How near a datum the drawn thing stands, model inches.
+_MET_IN, _GRADE_NEAR_IN, _GRADE_MET_IN = 1.0, 12.0, 3.0
 
 
 @dataclass(frozen=True)
@@ -62,6 +65,9 @@ def rungs(model: ResolvedModel, plane: CutPlane, cut: Cut, crop=None) -> list[Ru
     out = []
     for level in merged_levels(model):
         z = level.z_m / M_PER_IN
+        if crop is not None and "GRADE" in level.labels and not any(
+                abs(at - z) < _GRADE_MET_IN for run in cut.ground for _u, at in run):
+            continue   # indoors, or where the ground stands at another height
         # A cut beside the ridge still says how high the ridge is.
         if z0 - 1.0 <= z <= z1 + 1.0 or (crop is None and "RIDGE" in level.labels):
             out.append(_rung(level, model, stories, finishes, top))
@@ -85,6 +91,32 @@ def rungs_met(model: ResolvedModel, plane: CutPlane, cut: Cut, crop) -> list[Run
                 out.append(replace(rung, met_u=max(met)))
                 break
     return out
+
+
+def foundation_rungs(model: ResolvedModel, cut: Cut) -> list[Rung]:
+    """Where each footing drawn bears, and each foundation wall that stands on none, by its
+    mark on the foundation plan."""
+    marks = foundation_marks(model)
+    found: dict[tuple[str, float], set[str]] = {}
+    tops = []
+    for solid in model.solids:
+        shape = cut.by_uid.get(solid.uid) if solid.tag in marks.footing else None
+        if shape is None or abs(shape.bounds[1] - solid.z0_m / M_PER_IN) > _MET_IN:
+            continue   # the crop stops above its foot
+        found.setdefault(("footing", solid.z0_m), set()).add(marks.footing[solid.tag])
+        tops.append(shape.bounds[3])
+    for wall in model.walls:
+        shape = cut.by_uid.get(wall.uid) if wall.tag in marks.wall else None
+        if shape is not None and abs(shape.bounds[1] - wall.z0_m / M_PER_IN) < _MET_IN \
+                and footing_under(model, wall) is None \
+                and not any(abs(top - shape.bounds[1]) < _MET_IN for top in tops):
+            found.setdefault(("wall", wall.z0_m), set()).add(marks.wall[wall.tag])
+    lines: dict[int, list[tuple[float, str]]] = {}
+    for (what, z), names in found.items():   # one figure, one line
+        lines.setdefault(round_to_fraction(z / M_PER_IN), []).append((
+            z, f"Bottom of {what} {mark_list(names)} {feet_inches_signed(z)}"))
+    return [Rung(at[0][0] / M_PER_IN, tuple(dict.fromkeys(text for _z, text in at)))
+            for at in lines.values()]
 
 
 def _ends(cut: Cut, uids: set[str]) -> list[tuple[float, float]]:
@@ -244,4 +276,4 @@ def _dimension(u: float, lower: Rung, upper: Rung) -> ArchDimension:
     p0, p1 = (u, lower.z_in), (u, upper.z_in)
     return ArchDimension(ends=(NamedPoint(xy=p0, name=lower.lines[0]),
                                NamedPoint(xy=p1, name=upper.lines[0])), p0=p0, p1=p1,
-                         offset=0.0, text=feet_inches_8th(p1[1] - p0[1]))
+                         offset=0.0, text=level_difference(p0[1], p1[1]))

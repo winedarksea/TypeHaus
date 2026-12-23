@@ -174,8 +174,6 @@ class RimBandConfig:
     air_barrier_lap_in: float = 3.0
     #: Sealant bead at each plate line, inboard face of the rim.
     sealant_bead_in: float = 0.6
-    #: Spray-foam insulation in the rim cavity, applied to the inboard face of the rim.
-    cavity_foam_in: float = 2.0
     #: Below this band depth there is no rim to draw — the stack is plate-on-plate.
     min_band_depth_in: float = 3.0
 

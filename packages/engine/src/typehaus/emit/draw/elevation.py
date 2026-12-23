@@ -37,6 +37,7 @@ from typehaus.emit.draw.elevation_linework import (
     lines,
     masses,
     merge_wall_runs,
+    stands_under,
 )
 from typehaus.emit.draw.elevation_notes import emit_footing_labels, emit_slopes, roofs_shown
 from typehaus.emit.draw.elevation_openings import emit_opening_glyphs
@@ -136,7 +137,9 @@ def project_elevation(model: ResolvedModel, facing: str,
     view = view_for(facing)
     b = SceneBuilder(name=f"elevation-{view.facing}", units="in")
     grade_z = grade_datum(model)
-    found = [c for c in collect_candidates(model, view) if not is_flatwork(c, grade_z)]
+    found = collect_candidates(model, view)
+    units = [c for c in found if c.kind == "equipment"]
+    found = [c for c in found if not is_flatwork(c, grade_z) or stands_under(c, units)]
     gone = [c for c in found if c.kind in without]
     seen = occlude([c for c in found if c.kind not in without and not _holds_up(c, gone)], view)
     pieces = merge_wall_runs(seen)

@@ -19,6 +19,7 @@ _CHAR = 0.58
 _SCRAP_IN = 1.0      #: a piece of a line this short between two labels is a speck, model inches
 
 LEVEL_LINE = "level-line"   #: the tag of a level's own light line, broken like a line beyond
+TEXTURE = "texture"         #: a material's own marks: lettering stands on them, and opens them
 
 
 class ClearPaper:
@@ -152,10 +153,12 @@ def spread(targets: list[float], heights: list[float]) -> list[float]:
 
 
 def broken_round(nodes: Iterable[IRNode], layer: str, lettering: BaseGeometry) -> list[IRNode]:
-    """``nodes`` with ``layer``'s lines, and the level lines, opened where ``lettering`` stands."""
+    """``nodes`` with ``layer``'s lines, the level lines and the textures opened where ``lettering``
+    stands."""
     out: list[IRNode] = []
     for node in nodes:
-        if not isinstance(node, Polyline) or (node.layer != layer and node.tag != LEVEL_LINE):
+        if not isinstance(node, Polyline) or (
+                node.layer != layer and node.tag not in (LEVEL_LINE, TEXTURE)):
             out.append(node)
             continue
         line = LineString([*node.points, node.points[0]] if node.closed else node.points)

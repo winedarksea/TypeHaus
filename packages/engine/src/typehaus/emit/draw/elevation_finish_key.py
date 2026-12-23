@@ -16,6 +16,7 @@ from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.elevation_project import VisiblePiece, split_at_grade
 from typehaus.emit.draw.key_marks import KEY_HALF_IN, draw_key, lead_key
+from typehaus.emit.draw.open_items import BEFORE_ORDER, OpenItem
 from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.scene import Pt, SceneBuilder
 from typehaus.emit.draw.section_place import ClearPaper
@@ -24,6 +25,7 @@ from typehaus.model.enums import EquipmentKind, PipeSystem
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import overlay
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.site_earth import site_grade_elevation_m
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.elevation import ProjectedElevation
@@ -37,6 +39,7 @@ _CLEAR_IN = 0.03          #: paper between a leader's dot and the nearest line
 _LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"  #: then AA, AB
 _KINDS = ("wall", "roof", "roof_edge", "downspout", "gutter")
 _BURIED = ("drainage", "membrane")
+BARE_WOOD, BARE_FOAM = "finish.fascia", "finish.foundation foam"
 _SYSTEM = {PipeSystem.RADON: "radon", PipeSystem.VENT: "plumbing"}
 
 
@@ -46,6 +49,7 @@ class Finish:
 
     where: str
     name: str
+    bare: str = ""   #: the open item, where nothing says what covers it
 
 
 @dataclass(frozen=True)
@@ -107,7 +111,7 @@ def _finish(model: ResolvedModel, piece: VisiblePiece) -> tuple[Finish, str]:
         where = ("gutters and downspouts" if candidate.kind != "roof_edge"
                  or "gutter" in candidate.tag else
                  "ridge" if candidate.tag.startswith("ridge") else "fascia and drip edge")
-        return Finish(f"Trim: {where}", _material(model, ref)), ""
+        return _bared(model, f"Trim: {where}", _material(model, ref), ref), ""
     wall = next((w for w in model.walls if w.uid == candidate.uid), None)
     if wall is None:
         return Finish("Walls", _material(model, ref)), ""
@@ -117,7 +121,57 @@ def _finish(model: ResolvedModel, piece: VisiblePiece) -> tuple[Finish, str]:
     framed = any(not w.is_foundation and model.plan.building_of(w.storey) == tag
                  for w in model.walls)
     part = "foundation" if wall.is_foundation and framed else "walls"
-    return Finish(f"{name} {part}", _coated(model, wall, ref)), name
+    return _bared(model, f"{name} {part}", _coated(model, wall, ref), ref), name
+
+
+def _bared(model: ResolvedModel, where: str, name: str, ref: str) -> Finish:
+    """Framing lumber and foam are not finishes: what covers them is still to be said."""
+    key = _uncovered(model, ref) if name == _material(model, ref) else ""
+    return Finish(where, f"{sentence(_plain(model, ref))}; its covering is not stated", key) \
+        if key else Finish(where, name)
+
+
+def _uncovered(model: ResolvedModel, ref: str) -> str:
+    found = model.plan.library.material(ref)
+    if found is None:
+        return ""
+    return BARE_FOAM if found.foam_plastic else BARE_WOOD \
+        if found.hatch == "lumber" and "framing" in found.name.lower() else ""
+
+
+def _plain(model: ResolvedModel, ref: str) -> str:
+    from typehaus.emit.draw.layer_words import _words
+
+    return "framing lumber" if _uncovered(model, ref) == BARE_WOOD else _words(model, ref)
+
+
+def bare_finish_items(model: ResolvedModel) -> list[OpenItem]:
+    """The outside faces nothing covers: raw fascia boards, foundation foam above grade."""
+    wood = any(m.category == "fascia" and _uncovered(model, m.material or "") == BARE_WOOD
+               and not _wrapped(model, roof) for roof in model.roofs for m in roof.members)
+    grade = site_grade_elevation_m(model)
+    foam = [w for w in model.walls if w.is_foundation and w.z1_m > grade + M_PER_IN
+            and any(_uncovered(model, side) == BARE_FOAM for side in _faces(w))]
+    said = ((wood, "Fascia and rake boards: the paint or metal covering is not stated.", BARE_WOOD),
+            (foam, "Foundation insulation above grade: the protective covering is not stated.",
+             BARE_FOAM))
+    return [OpenItem(text, "Designer", BEFORE_ORDER, key=key) for found, text, key in said if found]
+
+
+def _wrapped(model: ResolvedModel, roof) -> bool:
+    return any(m.category == "fascia" and not _uncovered(model, m.material or "")
+               for m in roof.members)
+
+
+def _faces(wall) -> list[str]:
+    """The outside face of a foundation wall: past its core, whichever way that lies."""
+    layers = [la for la in wall.layers if not la.is_cavity]
+    core = next((i for i, la in enumerate(layers) if la.function == "structure"), 0)
+    drains = [i for i, la in enumerate(layers) if la.function in _BURIED]
+    if not layers or layers[-1].thickness_m <= 1e-9:
+        return []
+    outward = layers[-1] if not drains or max(drains) > core else layers[0]
+    return [outward.material_ref]
 
 
 def _coated(model: ResolvedModel, wall, ref: str) -> str:

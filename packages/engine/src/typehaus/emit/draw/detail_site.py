@@ -13,6 +13,8 @@ from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.lineweights import FAINT, LIGHT
 from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
+from typehaus.emit.draw.schedules.component_words import material_name
+from typehaus.emit.draw.section_ceilings import dropped_ceilings
 from typehaus.emit.draw.section_keys import _layer_words, _words
 from typehaus.emit.draw.section_poche import _EARTH, _PATT, _STONE, Cut, _cropped, _polygon
 from typehaus.emit.draw.structural_words import member_words, structure_words
@@ -22,7 +24,6 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, union_all
 
 _MIN_BED_IN = 1.0
-_DEEP_IN = 4.0           #: a finished ceiling thinner than this needs no words of its own
 _SIDES = 24
 #: What a framed roof's odd pieces are, off the resolver's own connection words.
 _PIECES = {"diaphragm:panel-edge-block": "{} blocking at the roof sheathing joints",
@@ -84,16 +85,26 @@ def beds(model: ResolvedModel, plane: CutPlane, crop, cut: Cut | None,
                            shape=max(parts, key=lambda g: g.area))]
 
 
-def rim_seal(parts: Iterable[IRNode]) -> list[Callout]:
-    """The sealant bands at a floor band's two plate lines, named once."""
+def rim_seal(model: ResolvedModel, parts: Iterable[IRNode]) -> list[Callout]:
+    """The sealant bands at a floor band's two plate lines, named once, and the rim's foam."""
+    parts = list(parts)
     beads = [n for n in parts if isinstance(n, Polyline) and n.points
              and n.tag == "detail-component:rim-sealant-bead"]
     if not beads:
         return []
     ring = max((n.points for n in beads), key=lambda ring: ring[0][1])
+    returns = {r.uid: r for r in model.construction_returns}
+    foam = {n.uid: n.points for n in parts if isinstance(n, Polyline) and n.points
+            and n.tag == "detail-component:rim-cavity-foam" and n.uid in returns}
+    return [Callout(text="Sealant at both plate lines", label=True, at=_middle(ring)),
+            *(Callout(text=f"{inches_fraction(returns[uid].thickness_m / M_PER_IN)} "
+                           f"{material_name(model, returns[uid].material_ref)} in the rim",
+                      label=True, at=_middle(points)) for uid, points in foam.items())]
+
+
+def _middle(ring) -> tuple[float, float]:
     us, zs = [u for u, _z in ring], [z for _u, z in ring]
-    return [Callout(text="Sealant at both plate lines", label=True,
-                    at=((min(us) + max(us)) / 2.0, (min(zs) + max(zs)) / 2.0))]
+    return (min(us) + max(us)) / 2.0, (min(zs) + max(zs)) / 2.0
 
 
 def over_earth(nodes: list[IRNode], stone: list[IRNode]) -> list[IRNode]:
@@ -156,9 +167,8 @@ def _members(model: ResolvedModel) -> dict[str, str]:
 def _ceilings(model: ResolvedModel, drawn: dict[str, list]) -> list[Callout]:
     """A ceiling framed down from the floor over it, from the room up."""
     out = []
-    for ceiling in model.ceilings:
-        if ceiling.uid not in drawn or \
-                sum(layer.thickness.inches for layer in ceiling.layers) < _DEEP_IN:
+    for uid, ceiling in dropped_ceilings(model).items():
+        if uid not in drawn:
             continue
         words = []
         for layer in ceiling.layers:

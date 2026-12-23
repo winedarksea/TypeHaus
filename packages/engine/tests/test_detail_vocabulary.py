@@ -252,12 +252,22 @@ def test_component_is_drawn_as_a_closed_outline_with_a_fill(catlin_model, key_pr
 def test_rim_band_air_seal_draws_the_air_control_vocabulary(catlin_model):
     """The floor band interrupts the sheathing, so the drawing has to close it.
 
-    Reference: the basement→framed notes' "prioritize air sealing at sill plate (sealant +
-    spray foam)", applied at every floor line rather than only the first.
+    Reference: the basement→framed notes' "prioritize air sealing at sill plate", applied at
+    every floor line rather than only the first.
     """
     _derived, scene = _exact_detail_scene(catlin_model, "storey_stack:rim:EXT_2X6")
-    tags = _component_tags(scene)
-    assert {"rim-air-barrier", "rim-cavity-foam", "rim-sealant-bead"} <= tags
+    assert {"rim-air-barrier", "rim-sealant-bead"} <= _component_tags(scene)
+
+
+def test_rim_foam_is_drawn_where_the_house_specifies_it_at_its_depth(catlin_model):
+    """Only the rule-scoped plant room's band is foamed, 3" deep; an ordinary band is not."""
+    plain = _exact_detail_scene(catlin_model, "storey_stack:rim:EXT_2X6")[1]
+    assert not _component_nodes(plain, "rim-cavity-foam")
+    _derived, scene = _exact_detail_scene(
+        catlin_model, "storey_stack:rim:EXT_2X6|PLANT_EXT_2X6_HUMID")
+    (foam,) = _component_nodes(scene, "rim-cavity-foam")
+    us = [u for u, _z in foam.points]
+    assert max(us) - min(us) == pytest.approx(3.0, abs=0.01)
 
 
 def test_rim_band_seals_at_both_plate_lines(catlin_model):

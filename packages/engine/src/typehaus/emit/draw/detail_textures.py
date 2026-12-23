@@ -18,6 +18,7 @@ from shapely.geometry.base import BaseGeometry
 from typehaus.emit.draw.lineweights import FAINT, REFERENCE
 from typehaus.emit.draw.palette import library_hatch
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt
+from typehaus.emit.draw.section_place import TEXTURE
 from typehaus.emit.draw.section_poche import (
     _BATT,
     _EARTH,
@@ -40,9 +41,20 @@ _ACROSS_IN = 13.0         #: a stick no longer than this on the cut is cut acros
 _UPRIGHT = ("stud", "king", "jack", "cripple", "post", "sister")
 
 
+def stone_marks(nodes: Sequence[IRNode], library, per: float) -> list[IRNode]:
+    """``nodes`` with the pebbles of its washed stone, which in gray is else the soil's tone.
+    Tagged so lettering stands on them, and they stop round it."""
+    marked = _marked(list(nodes), library, per, ("stone",))
+    return [*nodes, *(n.model_copy(update={"tag": TEXTURE}) for n in marked)]
+
+
 def textured(nodes: Sequence[IRNode], library, per: float) -> list[IRNode]:
     """``nodes`` with each cut material's marks; ``per`` is model inches a paper inch."""
     nodes = _webbed([n for n in nodes if not _zigzag(n)])
+    return [*nodes, *_marked(nodes, library, per, tuple(_DRAW) + ("wood",))]
+
+
+def _marked(nodes: list[IRNode], library, per: float, kinds: tuple[str, ...]) -> list[IRNode]:
     fills = [(i, n, shape) for i, n in enumerate(nodes) if isinstance(n, Hatch)
              and (shape := _shape(n.boundary)) is not None]
     names = {n.points: n.tag or "" for n in nodes
@@ -50,7 +62,7 @@ def textured(nodes: Sequence[IRNode], library, per: float) -> list[IRNode]:
     marks: list[IRNode] = []
     for k, (_i, node, shape) in enumerate(fills):
         kind = _kind(node, library)
-        if kind is None:
+        if kind not in kinds:
             continue
         over = [s for _j, _n, s in fills[k + 1:] if s.intersects(shape)]
         left = difference(shape, union_all(over)) if over else shape
@@ -59,7 +71,7 @@ def textured(nodes: Sequence[IRNode], library, per: float) -> list[IRNode]:
             continue
         lines = _crossed(node, shape, left, names) if kind == "wood" else _DRAW[kind](left, per)
         marks += _strokes(lines, REFERENCE if kind in ("foam", "batt", "wood") else FAINT)
-    return [*nodes, *marks]
+    return marks
 
 
 def _zigzag(node: IRNode) -> bool:

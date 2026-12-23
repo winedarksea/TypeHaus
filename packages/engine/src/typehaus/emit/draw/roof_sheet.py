@@ -138,7 +138,8 @@ def _drawn(model: ResolvedModel, scale: float) -> tuple[Canvas, set[str]]:
         if _walls_below(c, model, roof):
             marks.add("below")
     for roof in roofs:
-        _outline(c, roof)
+        if _outline(c, roof, _hidden(roof, roofs)):
+            marks.add("under")
     for gutter in union_parts([s for s in solids if s[0] == "gutter"]):
         c.fill(gutter, GUTTER_FILL)
         c.line(list(gutter.exterior.coords), DRAIN, LIGHT, soft=2.0)
@@ -198,17 +199,20 @@ def _drainage(model: ResolvedModel, roofs) -> list[tuple[str, Polygon]]:
     gutters: list[Polygon] = []
     for roof in roofs:
         ring = LineString([to_in(p) for p in (*roof.footprint, roof.footprint[0])])
+        over = union_all([Polygon([to_in(p) for p in r.footprint]).buffer(0) for r in roofs
+                          if r.host_roof is None and r.eave_z_m > roof.eave_z_m + 0.3])
         for member in roof.members:
             if member.category == "gutter":
                 a, b = to_in(member.p0[:2]), to_in(member.p1[:2])
-                gutters.append(LineString([a, b]).buffer(1.5, cap_style=2))
+                gutters.append(LineString([a, b]).buffer(1.5, cap_style=2).difference(over))
         for solid in model.solids:
             if solid.category != "gutter" or len(solid.outline) < 3 \
                     or abs(solid.z1_m - roof.eave_z_m) > _NEAR_IN * M_PER_IN:
                 continue
             shape = Polygon([to_in(p) for p in solid.outline]).buffer(0)
             if shape.distance(ring) < _NEAR_IN / 2:
-                gutters.append(shape)
+                gutters.append(shape.difference(over))
+    gutters = [g for g in gutters if g.area > 1.0]
     spouts = [Polygon([to_in(p) for p in s.outline]).buffer(0) for s in model.solids
               if s.category == "downspout" and len(s.outline) >= 3]
     return [*(("gutter", g) for g in gutters),
@@ -231,19 +235,66 @@ def _walls_below(c: Canvas, model: ResolvedModel, roof: ResolvedRoof) -> bool:
     return True
 
 
-def _outline(c: Canvas, roof: ResolvedRoof) -> None:
+def _hidden(roof: ResolvedRoof, roofs: list[ResolvedRoof]):
+    """Where another roof passes over this one, plan inches."""
+    found = []
+    for over in roofs:
+        if over is roof or roof.tag == over.host_roof or over.tag == roof.host_roof:
+            continue
+        for low in roof.planes:
+            for high in over.planes:
+                both = Polygon([to_in(p) for p in low.outline]).buffer(0).intersection(
+                    Polygon([to_in(p) for p in high.outline]).buffer(0))
+                if both.area < 1.0:
+                    continue
+                a, b, k = (h - lo for h, lo in zip(high.equation, low.equation, strict=True))
+                run = math.hypot(a, b)
+                if run < 1e-9:
+                    found += [both] if k > 0.0 else []
+                    continue
+                # The half of the plan where the other plane is the higher: a wide box off the
+                # line the two planes meet on.
+                x, y = to_in((-a * k / run**2, -b * k / run**2))
+                u, v, far = a / run, b / run, 1e5
+                found.append(both.intersection(Polygon([
+                    (x - v * far, y + u * far), (x + v * far, y - u * far),
+                    (x + (u + v) * far, y + (v - u) * far),
+                    (x + (u - v) * far, y + (v + u) * far)])))
+    return union_all([shape.buffer(0.5) for shape in found if shape.area > 1.0])
+
+
+def _edge(c: Canvas, points, weight: float, hidden) -> bool:
+    """A roof edge or ridge, dashed where another roof covers it. Whether any of it is."""
+    line = LineString(points)
+    parts = [(line, False)] if hidden.is_empty else [
+        (line.difference(hidden), False), (line.intersection(hidden), True)]
+    covered = False
+    for shape, under in parts:
+        for run in getattr(shape, "geoms", [shape]):
+            if run.length < 1.0:
+                continue
+            covered |= under
+            c.line(list(run.coords), ROOF, LIGHT if under else weight,
+                   linetype="DASHED" if under else "CONTINUOUS", soft=2.0 if under else 20.0)
+    return covered
+
+
+def _outline(c: Canvas, roof: ResolvedRoof, hidden) -> bool:
+    """The roof's edges and ridge; whether another roof covers part of them."""
+    covered = False
     if roof.host_roof is None:
-        c.line([to_in(p) for p in roof.footprint], ROOF, CUT, closed=True, soft=20.0)
         edge = [to_in(p) for p in (*roof.footprint, roof.footprint[0])]
+        covered = _edge(c, edge, CUT, hidden)
         c.keep_clear(LineString(edge).buffer(0.05 * c.per), 40.0)
         if roof.form in RIDGE_FORMS:
-            c.line([to_in(p) for p in ridge_line(roof)], ROOF, CUT_HEAVY, soft=20.0)
+            covered |= _edge(c, [to_in(p) for p in ridge_line(roof)], CUT_HEAVY, hidden)
     else:
         for plane in roof.planes:
             c.line([to_in(p) for p in plane.outline], ROOF, CUT, closed=True, soft=3.0)
     for junction in roof.junctions:
         if junction.kind == "valley":
             c.line([to_in(junction.p0[:2]), to_in(junction.p1[:2])], ROOF, CUT_HEAVY, soft=6.0)
+    return covered
 
 
 def _dormers_on(model: ResolvedModel, roof: ResolvedRoof):
@@ -367,8 +418,8 @@ def _key(c: Canvas, at: tuple[float, float], marks: set[str]) -> tuple[float, fl
 
     rows: list[tuple[str, str, Any]] = [
         ("", "Ridge or valley", lambda: c.line([(a, y), (b, y)], ROOF, CUT_HEAVY)),
-        ("below", "Wall below", lambda: c.line([(a, y), (b, y)], BELOW, LIGHT,
-                                               linetype="DASHED")),
+        ("below", "Wall or roof edge below" if "under" in marks else "Wall below",
+         lambda: c.line([(a, y), (b, y)], BELOW, LIGHT, linetype="DASHED")),
         ("gutter", "Gutter", lambda: swatch(GUTTER_FILL, DRAIN)),
         ("downspout", "DS: downspout", lambda: c.fill(box(
             middle - 0.06 * p, y - 0.06 * p, middle + 0.06 * p, y + 0.06 * p), "#111111")),

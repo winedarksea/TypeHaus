@@ -26,6 +26,7 @@ from typehaus.emit.draw.elevation_inset import (
     place_insets,
 )
 from typehaus.emit.draw.elevation_tags import height_rows
+from typehaus.emit.draw.open_items import cited
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.print_report import built_scene, report
 from typehaus.emit.draw.scene import Scene
@@ -198,8 +199,8 @@ def elevation_blocks(model: ResolvedModel, drawn: Sequence[ProjectedElevation],
     finishes, noted_here = shown(model, drawn)
     index = view_index(model)
     blocks: list[ScheduleBlock] = []
-    rows = tuple((letter, row.where, row.name) for row, letter in keys.finishes.items()
-                 if row in finishes)
+    rows = tuple((letter, row.where, row.name + (cited(row.bare) if row.bare else ""))
+                 for row, letter in keys.finishes.items() if row in finishes)
     if rows:
         blocks.append(ScheduleTable("Exterior finishes", ("Key", "Where", "Finish"), rows))
     noted = tuple((number, text) for text, number in keys.notes.items()

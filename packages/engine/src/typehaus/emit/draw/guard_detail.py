@@ -37,8 +37,6 @@ _SCALE = 0.75    #: the scale it is laid out for where no sheet holds it to one
 _COL_IN = 104.0  #: panel pitch: room for its notes at 3/4" = 1'-0"
 _ROW_IN = 110.0  #: row pitch
 _WRAP = 66       #: note characters per line
-_WALL_IN = 5.5   #: how much wall stands behind a handrail
-_NEAR_IN = 6.0   #: a wall further from the rail than this is not the one it hangs on
 
 
 def _in(m: float) -> str:
@@ -262,65 +260,6 @@ def _guard_panel(b: SceneBuilder, model, key, railings, posts, ox: float) -> Non
     _notes(b, ox - 12, low - 8, lines)
 
 
-def _handrail_panel(b: SceneBuilder, model, key, railings, ox: float) -> None:
-    from typehaus.resolve.railings.parts import railing_type, resolve_parts
-
-    rep = railings[0]
-    parts = resolve_parts(model, rep)
-    product = railing_type(model.plan.library, rep)
-    top = _rail_faces(model, rep)[0] / M_PER_IN
-    radius = parts.rail_section_m / M_PER_IN / 2
-    face = _wall_gap(model, railings) if rep.mount == "wall" else None
-    under = top - 2 * radius
-    if rep.mount == "wall":
-        wall = ox + (face or _NEAR_IN / 2)
-        _box(b, wall, -8, wall + _WALL_IN, top + 10, layer=_STRUCT, weight=PROFILE)
-        b.add(Polyline(points=((ox, under), (ox, under - 1.5), (wall, under - 2.5)),
-                       layer=_RAIL, lineweight=PROFILE))
-        _box(b, wall - 0.25, under - 4, wall, under - 1, weight=PROFILE)
-    else:
-        wall, half = ox + 14, parts.post_section_m / M_PER_IN / 2
-        _box(b, ox - half, 0, ox + half, under, dashed=True)
-    _box(b, ox - 20, -1.25, wall, 0, layer=_STRUCT, weight=CUT)
-    _text(b, ox - 20, -5, "Tread nosing" if rep.serves_stair else "Walking surface")
-    circle = tuple((ox + radius * math.cos(a / 16 * math.pi),
-                    top - radius + radius * math.sin(a / 16 * math.pi)) for a in range(32))
-    b.add(Polyline(points=circle, closed=True, layer=_RAIL, lineweight=PROFILE))
-    _dim(b, (ox - radius, 0), (ox - radius, top), -8, inch_text(round(top * 16) / 16))
-    pitch = max(_pitch(model, r) for r in railings)
-    ends = sorted({str(getattr(t, "value", t)).replace("_", " ")
-                   for t in (rep.start_termination, rep.end_termination) if t})
-    lines = [_titled(_name(model, key), rep.mount,
-                     "on a wall" if rep.mount == "wall" else "on posts"),
-             _where(model, railings),
-             f"{_in(parts.rail_section_m)} diameter; top of rail "
-             f"{inch_text(round(top * 16) / 16)} above the "
-             + ("nosings" if rep.serves_stair else "walking surface"),
-             *([f"{inch_text(round((face - radius) * 16) / 16)} clear to the wall"]
-               if face else []),
-             f"Supports {_in(pitch)} apart at most"
-             + (f" ({_in(product.bracket_spacing_max.meters)} allowed)"
-                if product and product.bracket_spacing_max else ""),
-             *([f"Ends: {' and '.join(ends)}"] if ends else []),
-             *_hardware(model, key[0], railings)]
-    _notes(b, ox - 20, -13, lines)
-
-
-def _wall_gap(model, railings) -> float | None:
-    """Rail centre to the face of the wall it hangs on, inches: the least of the runs'."""
-    from shapely.geometry import LineString, Polygon
-
-    gaps = []
-    for railing in railings:
-        middle = LineString([p.xy_m for p in railing.path]).interpolate(0.5, normalized=True)
-        z = railing.base_elevation.meters + _rail_faces(model, railing)[0]
-        near = [Polygon(layer.polygon).distance(middle) / M_PER_IN for wall in model.walls
-                if wall.z0_m <= z <= (wall.top_z1_m or wall.z1_m)
-                for layer in wall.layers if len(layer.polygon) > 3]
-        gaps += [gap for gap in near if 1.0 < gap < _NEAR_IN]
-    return min(gaps, default=None)
-
-
 def _board_panel(b: SceneBuilder, model, key, railings, ox: float) -> None:
     """A ``mount="panel"`` board: its section and height, no posts, no rail."""
     from typehaus.resolve.railings.parts import resolve_parts
@@ -358,6 +297,8 @@ def has_guard_detail(model: ResolvedModel) -> bool:
 
 
 def build_guard_detail(model: ResolvedModel) -> Scene:
+    from typehaus.emit.draw.handrail_detail import handrail_panel
+
     b = SceneBuilder(name="guard-detail", units="in")
     guards, rails, posts = _groups(model)
     for index, (key, railings) in enumerate(guards.items()):
@@ -365,7 +306,7 @@ def build_guard_detail(model: ResolvedModel) -> Scene:
                      (index % 3) * _COL_IN)
     y = -((len(guards) + 2) // 3) * _ROW_IN
     for index, (key, railings) in enumerate(rails.items()):
-        draw = _board_panel if railings[0].mount == "panel" else _handrail_panel
+        draw = _board_panel if railings[0].mount == "panel" else handrail_panel
         draw(_Row(b, y), model, key, railings, index * _COL_IN + 8.0)
     scene = b.build()
     return scene.model_copy(update={"notes": tuple(_sheet_notes(model, guards, rails))})

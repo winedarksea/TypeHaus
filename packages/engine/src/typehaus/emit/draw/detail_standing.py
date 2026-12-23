@@ -45,6 +45,7 @@ _SIDES_IN = 4.4          #: the two label columns and the dimensions
 _UNDER_IN = 0.9          #: the dimensions under a footing
 _PLAIN_IN = 36.0         #: a wall layer longer than this can be broken
 _CELL_CLEAR_IN = 6.0   #: plain wall kept each side of a cell's break
+_INDOORS_IN = 36.0       #: more drawn than this past the ground is the inside
 _CELL_AIR_IN = 0.15      #: paper over and under a cell's drawing
 
 
@@ -70,6 +71,7 @@ def stand(model: ResolvedModel, plane: CutPlane, crop, frame: Frame, notes: bool
     largest scale the house allows."""
     out = Standing(drawn, dimensions, [*callouts, *_exposed(cut)], cut.solid, cut.earth, crop,
                    frame, rungs_met(model, plane, cut, crop))
+    _outdoors(out)
     larger = _shortened(pieces, cut, crop, frame, notes, min(most or TALL_SCALE, TALL_SCALE))
     if larger is None:
         breaks = crop_breaks(model, plane, cut, crop, 12.0 / frame.scale)
@@ -94,6 +96,16 @@ def stand(model: ResolvedModel, plane: CutPlane, crop, frame: Frame, notes: bool
                                  at=(out.solid.bounds[2], r.z_in), side=1, label=True)
                          for r in out.levels]
     return out
+
+
+def _outdoors(out: Standing) -> None:
+    """A grade line left of the building is named at the ground: its level line would run
+    through the rooms to reach the ladder."""
+    for rung in [r for r in out.levels if r.grade and r.met_u is not None
+                 and r.met_u < out.solid.bounds[2] - _INDOORS_IN]:
+        out.levels.remove(rung)
+        out.callouts.append(Callout(text=rung.lines[0].capitalize(), at=(rung.met_u, rung.z_in),
+                                    side=-1, label=True))
 
 
 def fit_cell(pieces, cut: Cut | None, crop, frame: Frame, most: float,
@@ -126,11 +138,10 @@ def _heights(pieces, cut: Cut) -> list[tuple[float, float]]:
 
 
 def _exposed(cut) -> list[Callout]:
-    if not cut.exposed:
-        return []
-    ring = max(cut.exposed, key=lambda r: r.area)
-    return [Callout(text="Exposed ducts" if len(cut.exposed) > 1 else "Exposed duct",
-                    at=(ring.centroid.x, ring.centroid.y))]
+    from typehaus.emit.draw.section_runs import named_runs
+
+    return [Callout(text=name, at=(ring.centroid.x, ring.centroid.y))
+            for name, ring in named_runs(cut)]
 
 
 def _ladder_fits(crop, frame: Frame, notes: bool) -> bool:

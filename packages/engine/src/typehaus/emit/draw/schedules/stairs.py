@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable
 
+from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.open_items import OpenItem, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.guard_schedule import (  # noqa: F401 — _rail_faces is A-606's
@@ -23,8 +24,10 @@ from typehaus.emit.draw.schedules.guard_schedule import (  # noqa: F401 — _rai
 )
 from typehaus.emit.draw.schedules.opening_facts import NONE, counted
 from typehaus.emit.draw.schedules.paged_tables import write_tables
+from typehaus.emit.draw.typography import clear_height
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import tag_words
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
 
@@ -147,11 +150,12 @@ def stair_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
         nosing = stair.nosing_depth_m
         rows.append((
             stair_name(model, stair), _SHAPES.get(stair.layout, stair.layout.replace("_", " ")),
-            str(stair.riser_count), in_text(stair.riser_height_m), ft_text(top - base),
+            str(stair.riser_count), in_text(stair.riser_height_m),
+            dim_text((top - base) / M_PER_IN),
             ft_text(base), ft_text(top), treads, going, in_text(stair.tread_depth_m),
             in_text(nosing) if nosing > 1e-4 else "None", run, ft_text(width),
             str(levels) if levels else NONE,
-            ft_text(headroom[0]) if headroom else "Open above",
+            clear_height(headroom[0] / M_PER_IN) if headroom else "Open above",
             _overhead_words(model, headroom[1]) if headroom else NONE,
             _handrails(model, stair)))
     return tuple(rows)
@@ -184,7 +188,8 @@ def _notes(model: ResolvedModel) -> tuple[str, ...]:
     return (
         "Elevations are finished surfaces, measured from the main floor level, 0'-0\".",
         "Total rise is finished floor to finished floor. All risers of a stair are equal "
-        "(IRC R311.7.5.1).",
+        "(IRC R311.7.5.1): divide the total rise by the number of risers. The riser listed is "
+        "that figure to the nearest 1/16 inch.",
         "Going: nosing to nosing. Tread: the depth of the board. Run: the goings of each flight. "
         "Width: the length of the tread.",
         "Headroom: the least height straight up from the line of the nosings or a landing "

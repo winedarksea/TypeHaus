@@ -39,11 +39,12 @@ from typehaus.emit.draw.scene import (
 from typehaus.emit.draw.section import section_plane
 from typehaus.emit.draw.section_beyond import reach_of
 from typehaus.emit.draw.section_breaks import crop_breaks
+from typehaus.emit.draw.section_ceilings import without_lids
+from typehaus.emit.draw.section_ground import ground_nodes
 from typehaus.emit.draw.section_poche import (
     _RUNS,
     _material,
     _thickness,
-    ground_nodes,
     present,
 )
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
@@ -71,7 +72,8 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     to fill, the frame grows to hold its columns. A cell is of a ``derived`` detail and
     prints no larger than ``most``."""
     crop, plane, library = _crop(view), section_plane(view), model.plan.library
-    parts = [n for n in bare.nodes if getattr(n, "layer", "") == _COMPONENT]
+    parts = without_lids([n for n in bare.nodes if getattr(n, "layer", "") == _COMPONENT])
+    overlay = without_lids(overlay)
     cut_nodes = [n for n in bare.nodes if getattr(n, "layer", "") != _COMPONENT
                  and not isinstance(n, (Leader, Text, ArchDimension))]
     if cell:
@@ -85,8 +87,8 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     nodes = _glass(nodes, has_unit=any("frame" in (getattr(n, "tag", None) or "")
                                        for n in (*parts, *overlay)))
     ground = grade_line(list(ground_nodes(cut))) if cut is not None else []
-    in_well = bool(wells(model, plane, crop))
-    behind = without_soil(context) if ground or in_well else list(context)
+    soiled = ground or wells(model, plane, crop) or (cut is not None and not cut.earth.is_empty)
+    behind = without_soil(context) if soiled else list(context)
     callouts = layer_callouts(model, cut_nodes, cut, along)
     nodes, drains = round_drains(model, nodes)
     stone, bedded = beds(model, plane, crop, cut)
@@ -116,7 +118,7 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     nodes = control_lines(model, nodes, per, crop)
     if frame.scale >= _HARDWARE_SCALE:
         callouts += hardware_callouts(model, [*cut_nodes, *overlay])
-    callouts += rim_seal([*parts, *overlay])
+    callouts += rim_seal(model, [*parts, *overlay])
     said = {c.key for c in callouts if c.key}
     callouts += [c for c in keyed if c.key not in said]
     callouts, notes = _keyed(_unrepeated(callouts), list(notes))

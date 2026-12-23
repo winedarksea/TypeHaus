@@ -34,6 +34,8 @@ _TAIL_IN = 0.12
 _TICKS_IN = 0.08      #: a string shorter than this has no room for its two ticks
 _CLOSE_IN = 0.55      #: two strings nearer than this on paper say which door each is
 _CROWDED = 0.8        #: what a figure hard against a mark or another figure costs
+_BESIDE_IN = 0.16     #: where a wall's length is lettered, off its face
+_HOLD = 2.0           #: what an inch of that place costs a name
 LAYER = "A-ANNO-DIMS"
 
 
@@ -78,6 +80,15 @@ def lengths(model: ResolvedModel, storey: str, inside: Collection[ResolvedWall])
         found.setdefault((free.wall.tag, *sorted((free.start, free.end))),
                          Jamb(None, free.wall, free.start, free.end))
     return list(found.values())
+
+
+def reserve_lengths(c: Canvas, model: ResolvedModel, storey: str) -> None:
+    """Hold names a little off the walls that stop on their own: their length goes beside them."""
+    for wall in lengths(model, storey, cut_walls(model, storey)):
+        off = wall.wall.thickness_m / M_PER_IN / 2.0 + _BESIDE_IN * c.per
+        for side in (-off, off):
+            c.keep_clear(LineString([wall.point(wall.face, side), wall.point(wall.edge, side)]),
+                         _HOLD)
 
 
 def _nearer(opening, wall, walls, studs) -> Jamb | None:

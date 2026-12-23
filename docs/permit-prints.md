@@ -32,11 +32,17 @@
    where the house draws no such cut itself, `section.cross` on a truss across the main roof's ridge
    (the centre cut itself where it already crosses the ridge)
    and `section.stair.<stair>` down each main stair no full cut runs down. A stair's cut goes beside
-   the stair schedule when it fits at 3/8" or larger, else on A-320. Its headroom, risers, landings
+   the stair schedule when it fits at 3/8" or larger, else on A-320. `section.walls.<wall>`
+   (A-330) is a cut across the retaining and court walls no other section goes through
+   (`section_walls.py`), marked on the foundation plan too (`foundation_cuts.py`): its stone, beds
+   and fills are named by `section_stone.py`, its bars drawn by `section_bars.py`. Every section
+   gives a foundation wall and footing their foundation plan marks. A stair cut's headroom, risers, landings
    and rails, and a truss roof's heel and overhang, are lettered by `section_marks.py`.
    Plans of one series print at one scale, the largest they all take, and plans at one scale put
    the same corner of the house at the same point of the paper, so sheets overlay
    (`emit/draw/plan_series.py`, the one place that decides either; a builder asks it `spot_of`).
+   Heights print one way (`typography.py`): levels through `level_difference`, to 1/8"; a ceiling,
+   beam or headroom height through `clear_height`, rounded down to 1/8"; stair rises to 1/16".
 3. **Links.** Every sheet number printed on a page is a link, found as the page is saved
    (`emit/draw/sheet_references.py`); `7/A-501` opens that drawing. A number the set does not have
    is listed when the print ends. Never add a link by hand.

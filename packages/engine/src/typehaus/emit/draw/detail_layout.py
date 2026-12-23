@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import replace
 
-from shapely.geometry import LineString, box
+from shapely.geometry import LineString, Point, box
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.detail_columns import (
@@ -15,8 +15,9 @@ from typehaus.emit.draw.detail_columns import (
     column_nodes,
     column_width_in,
     lies,
+    tallest,
 )
-from typehaus.emit.draw.detail_dims import settle
+from typehaus.emit.draw.detail_dims import settle, text_box
 from typehaus.emit.draw.detail_standing import LEVELS_IN, lettering
 from typehaus.emit.draw.keyed_notes import PRINT_RADIUS_IN
 from typehaus.emit.draw.scene import (
@@ -41,6 +42,11 @@ _FAR_IN = 4.0            #: a wall further than this from a column is labelled w
 _SHORT_IN = 6.0          #: a drawing shorter than this lends its columns paper past it
 _OVER_IN = 0.6
 _OVER_LINE = 0.5         #: how far labels move from their wall to clear an inch of line beyond
+_OVER_MOST_IN = 0.5      #: and past this much line they go to the outside column
+_OVER_STRINGS_IN = 2.0   #: but where leaders to that column would cross a string, past this
+_OFF_WALL_IN = 3.0       #: how far past a wall's ends its labels may stand
+_ACROSS_IN = 1.0         #: what the wall's other side costs them
+_STEPS = 48
 _EDGE_IN = 0.08          #: paper kept at a cell's edge
 _FLOOR_IN = 1.1          #: a column is never squeezed under this
 
@@ -73,8 +79,10 @@ def with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
     window = (max(z0, middle - tall / 2.0) + pad, min(z1, middle + tall / 2.0) - pad)
     beyond = [LineString([*n.points, n.points[0]] if n.closed else n.points)
               for n in scene.nodes if getattr(n, "layer", "") == BEYOND_LAYER]
+    strings = [box(*text_box(n, n.offset, n.text_along, frame.scale)).union(
+        LineString([n.p0, n.p1])).envelope for n in scene.nodes if isinstance(n, ArchDimension)]
     near, nodes = _beside(callouts, (u0, z0, u1, z1), (left, right), window,
-                          union_all([solid, earth]), union_all(beyond), frame.scale)
+                          solid, earth, union_all(beyond), strings, frame.scale)
     if not solid.is_empty:   # sides are taken from what is cut, not from the air beside it
         low, _a, high, _b = solid.bounds
         u0, u1 = max(u0, low), min(u1, high)
@@ -141,29 +149,35 @@ def _reach(node: ArchDimension, per: float) -> tuple[float, float]:
     return min(middle - half, *us), max(middle + half, *us)
 
 
-def _beside(callouts: list[Callout], drawing, outer, window, solid, beyond, scale: float):
-    """Labels of a wall standing far inside the drawing go in the clear space next to it,
-    over the lines ``beyond`` where there is none."""
+def _beside(callouts: list[Callout], drawing, outer, window, solid, earth, beyond, strings,
+            scale: float):
+    """Labels of a wall standing far inside the drawing go in the clear space next to it, the
+    soil or the air, off the dimension ``strings``; where the lines ``beyond`` fill that, to
+    the outside column."""
     per = 12.0 / scale
     near, groups = [], {-1: [], 1: []}
     for item in callouts:
         u = centre(item)[0]
         side = item.side or (-1 if u < (drawing[0] + drawing[2]) / 2.0 else 1)
         reach = abs((outer[0] if side < 0 else outer[1]) - u) / per
-        far = item.shape is not None and not lies(item) and reach > _FAR_IN
+        far = item.shape is not None and not lies(item) and reach > _FAR_IN \
+            or _in_the_open(item, solid, earth) and _led_across([item], outer[side > 0], strings)
         (groups[side] if far else near).append(item)
     out: list[IRNode] = []
     for side, items in groups.items():
-        for wall in _walls(items):
-            group = [replace(i, side=side) for i in wall]
-            spot = _clear_spot(group, side, window, solid, beyond, per)
+        for wall, face in ((part, face) for every in _walls(items) for lift in _lifts(every)
+                           for face, part in _faces(lift, side)):
+            most = _OVER_STRINGS_IN if _led_across(wall, outer[side > 0], strings) \
+                else _OVER_MOST_IN
+            spot = _clear_spot(wall, face, window, solid, earth, beyond, strings, per, most)
             if spot is None:
-                near += group
+                near += [replace(i, side=side) for i in wall]
                 continue
-            x, low, high, width = spot
-            solid = solid.union(box(min(x, x + side * width * per), low,
-                                    max(x, x + side * width * per), high))
-            out += column_nodes(group, drawing, (x, x), (low, high), width, scale)
+            way, x, low, high, width = spot
+            solid = solid.union(box(min(x, x + way * width * per), low,
+                                    max(x, x + way * width * per), high))
+            out += column_nodes([replace(i, side=way) for i in wall], drawing, (x, x),
+                                (low, high), width, scale)
     return near, out
 
 
@@ -178,24 +192,78 @@ def _walls(items: list[Callout]) -> list[list[Callout]]:
     return out
 
 
-def _clear_spot(group: list[Callout], side: int, window, solid, beyond, per: float):
-    """``(x, low, high, line width)`` of a clear block of paper beside the group's wall."""
+def _lifts(wall: list[Callout]) -> list[list[Callout]]:
+    """A wall's labels, the framing apart from the stem it stands on: no layer spans the two."""
+    out: list[list[Callout]] = []
+    top = 0.0
+    for item in sorted(wall, key=lambda i: tallest(i)[0]):
+        low, high = tallest(item)
+        if out and low < top - 1.0:
+            out[-1].append(item)
+            top = max(top, high)
+        else:
+            out.append([item])
+            top = high
+    return out
+
+
+def _faces(lift: list[Callout], side: int) -> list[tuple[int, list[Callout]]]:
+    """``(side, labels)``: the layers on the far face of the thickest one lead off that face."""
+    def thick(item: Callout) -> float:
+        return item.shape.bounds[2] - item.shape.bounds[0] if item.shape is not None else 0.0
+
+    core = centre(max(lift, key=thick))[0]
+    far = [i for i in lift if side * (centre(i)[0] - core) < -0.01]
+    near = [i for i in lift if i not in far]
+    return [(way, part) for way, part in ((side, near), (-side, far)) if part]
+
+
+def _in_the_open(item: Callout, solid, earth) -> bool:
+    """A part named at a point that nothing cut covers: something seen past the cut."""
+    return item.at is not None and bool(item.text) and not item.key \
+        and not any(s.buffer(0.5).intersects(Point(item.at)) for s in (solid, earth))
+
+
+def _led_across(group: list[Callout], x: float, strings) -> bool:
+    """Whether leaders level with these to the outside column at ``x`` cross a string."""
+    heights = [tallest(i) for i in group]
+    us = [centre(i)[0] for i in group]
+    path = box(min(*us, x), min(low for low, _high in heights), max(*us, x),
+               max(high for _low, high in heights))
+    return any(path.intersects(string) for string in strings)
+
+
+def _clear_spot(group: list[Callout], side: int, window, solid, earth, beyond, strings,
+                per: float, most: float):
+    """``(way, x, low, high, line width)`` of a clear block of paper beside the group's wall:
+    ``side`` for choice, level with it for choice, and with no string to lead across."""
     width = column_width_in(group, COLUMN_IN)
     tall = column_height_in(group, width) * per
-    shapes = [i.shape.bounds for i in group if i.shape is not None]
-    edge = max(b[2] for b in shapes) if side > 0 else min(b[0] for b in shapes)
-    x = edge + side * 0.45 * per
-    low0 = max(window[0], min(b[1] for b in shapes))
-    high0 = min(window[1], max(b[3] for b in shapes))
-    steps = 24
+    shapes = [i.shape.bounds if i.shape is not None else (*centre(i), *centre(i)) for i in group]
+    heights = [tallest(i) for i in group]
+    low0 = max(window[0], min(low for low, _high in heights))
+    high0 = max(low0, min(window[1], max(high for _low, high in heights)) - tall)
+    first, last = max(window[0], low0 - _OFF_WALL_IN * per), high0 + _OFF_WALL_IN * per
     best = None
-    for i in range(steps + 1):
-        low = low0 + (max(low0, high0 - tall) - low0) * i / steps
-        block = box(min(x, x + side * width * per), low, max(x, x + side * width * per),
-                    low + tall)
-        if low + tall > window[1] or block.intersects(solid):
-            continue
-        cost = _OVER_LINE * block.intersection(beyond).length + low - low0
-        if best is None or cost < best[0]:
-            best = (cost, (x, low, low + tall, width))
+    for way in (side, -side):
+        edge = max(b[2] for b in shapes) if way > 0 else min(b[0] for b in shapes)
+        x = edge + way * 0.45 * per
+        for i in range(_STEPS + 1):
+            low = first + (last - first) * i / _STEPS
+            ends = (x, x + way * width * per)
+            block = box(min(ends), low, max(ends), low + tall)
+            if low + tall > window[1] or block.intersects(solid) \
+                    or block.intersects(earth) and not earth.contains(block) \
+                    or any(block.intersects(string) for string in strings):
+                continue
+            over = block.intersection(beyond).length
+            if over > most * per:
+                continue
+            between = box(min(edge, x), min(low, high0 + tall), max(edge, x),
+                          max(low + tall, low0))
+            cost = (_OVER_LINE * over + abs(low - low0) + (way != side) * _ACROSS_IN * per
+                    + 1.5 * max(0.0, low0 - low, low - high0)
+                    + 9.0 * per * sum(between.intersects(string) for string in strings))
+            if best is None or cost < best[0]:
+                best = (cost, (way, x, low, low + tall, width))
     return best[1] if best is not None else None
