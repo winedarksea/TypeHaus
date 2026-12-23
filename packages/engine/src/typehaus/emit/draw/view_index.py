@@ -115,17 +115,9 @@ class ViewIndex:
     def span(self, view_ids: Iterable[str]) -> str:
         """The sheets of several views, every one that exists and no other: ``A-101``,
         ``S-101.1 and S-101.2``, ``S-101.1 to S-101.3, S-102.2``."""
-        order = sorted({ref.sheet for ref in self.refs.values()}, key=sheet_sort_key)
-        wanted = {ref.sheet for view_id in view_ids if (ref := self.ref(view_id)) is not None}
-        runs: list[list[str]] = [[]]
-        for number in order:
-            if number in wanted:
-                runs[-1].append(number)
-            elif runs[-1]:
-                runs.append([])
-        said = [text for run in runs
-                for text in ([f"{run[0]} to {run[-1]}"] if len(run) > 2 else run)]
-        return " and ".join(said) if len(wanted) == 2 else ", ".join(said)
+        return sheet_runs(
+            {ref.sheet for view_id in view_ids if (ref := self.ref(view_id)) is not None},
+            {ref.sheet for ref in self.refs.values()})
 
     def sheets(self, *selectors: str) -> tuple[str, ...]:
         """Every sheet ``selectors`` (view ids, or a prefix ending ``*``) print on."""
@@ -133,6 +125,20 @@ class ViewIndex:
             number for view_id, ref in self.refs.items()
             if any(selects(selector, view_id) for selector in selectors)
             for number in self.pages.get(view_id, (ref.sheet,))))
+
+
+def sheet_runs(wanted: Iterable[str], every: Iterable[str]) -> str:
+    """``wanted`` out of ``every`` sheet of the set, three in a row as ``S-101.1 to S-101.3``."""
+    wanted = set(wanted)
+    runs: list[list[str]] = [[]]
+    for number in sorted(every, key=sheet_sort_key):
+        if number in wanted:
+            runs[-1].append(number)
+        elif runs[-1]:
+            runs.append([])
+    said = [text for run in runs
+            for text in ([f"{run[0]} to {run[-1]}"] if len(run) > 2 else run)]
+    return " and ".join(said) if len(wanted) == 2 else ", ".join(said)
 
 
 def selects(selector: str, view_id: str) -> bool:

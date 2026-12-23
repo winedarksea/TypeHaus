@@ -80,7 +80,8 @@ An unknown id, a view listed twice or a number already taken stops the print and
   `open_item_register.py` numbers every item of the house once, those only on full-set sheets
   last, so the permit set lists 1 to N. The sheet's list, the cover, the register sheet (`general.open_items`) and the
   empty cell (`open_cell(key)`, "Open item 14") all print that number. Nothing is guessed, and
-  nothing is left out silently.
+  nothing is left out silently. Items of one `row` print as one that names each subject, and the
+  register's SHEET column (`open_item_places.py`) has every sheet that prints the number.
 - A column or row with nothing in it is not printed (`schedules/table_facts.py`); a dash is for
   "does not apply here". Counts and lists for buying go on full-set sheets, not permit ones.
 - `[print.review_stamp]` keeps the plan reviewer's stamp space blank on every 24x36 sheet.

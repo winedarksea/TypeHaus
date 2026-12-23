@@ -108,7 +108,7 @@ def test_a_number_a_schedule_continues_on_to_is_taken(
     from typehaus.emit.draw import sheet_bind
     from typehaus.emit.draw.house_layout import index_of
 
-    monkeypatch.setattr(sheet_bind, "page_count", lambda *_a, **_k: 2)
+    monkeypatch.setattr(sheet_bind, "paginate", lambda *_a, **_k: [(), ()])
     full = _index(catlin_model_ro, catlin_model_report)
     refs = index_of(full, full)
     assert refs.cite("schedule.hardware") == "S-602"

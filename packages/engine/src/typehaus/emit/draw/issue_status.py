@@ -5,7 +5,8 @@ One reading for the title block's second line and the cover's lists, so they can
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.open_items import OpenItem
@@ -48,7 +49,7 @@ _PLAIN = {
     "Concrete materials for the exposure class":
         "Concrete mix: supplier's aggregate and chloride records",
     "Headers up to 8' (IRC R602.7 tables) and wall roles":
-        "Headers and beams: a published span table row to confirm",
+        "Headers and beams: a published span table row for each size",
     "Wall sheathing joints on framing": "Wall sheathing: backing at some panel joints",
     "Stair handrails": "Handrail: bracket spacing from the maker",
     "Resolved-model and transition integrity":
@@ -57,8 +58,10 @@ _PLAIN = {
 }
 
 
-#: The two a drawing also lists, under the cover's own names.
+#: Those a drawing also lists, or ``open_item_checks`` says in full, under the cover's own names.
 SURVEY = _PLAIN[SURVEY_LABEL]
+HEADERS = _PLAIN["Headers up to 8' (IRC R602.7 tables) and wall roles"]
+SHEATHING = _PLAIN["Wall sheathing joints on framing"]
 TRUSS_DESIGN = _PLAIN["Roof framing outside the rafter span table"]
 
 
@@ -73,6 +76,11 @@ def truss_design_item() -> OpenItem:
         + (f" ({rule})." if rule else "."), "Truss supplier", key=TRUSS_DESIGN)
 
 
+BUILDING = "Building"
+TRADES = {"Electrical": ("electrical.", ".NEC_", ".E3"),
+          "Plumbing, heating and venting": ("mep.", ".MN_4714", ".M1", ".N1103", ".P2")}
+
+
 @dataclass(frozen=True)
 class OpenItems:
     """What is unresolved, sorted by who closes it. Names are plain words, in print order."""
@@ -82,6 +90,8 @@ class OpenItems:
     unresolved: tuple[str, ...] = ()    #: a gating code item with no passing answer
     other: tuple[str, ...] = ()         #: open, and not holding the set
     seal_note: str = ""                 #: how the seals behind ``to_seal`` stand
+    #: The part of the work each name belongs to, one of ``TRADES``.
+    trades: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
 
 
 def _plain(item: PermitChecklistItem) -> str:
@@ -108,6 +118,13 @@ def _seal_note(items: list[PermitChecklistItem]) -> str:
     return " ".join(said)
 
 
+def _trade(item: PermitChecklistItem) -> str:
+    """The first of ``TRADES`` whose rules the line's first check reads."""
+    first = item.check_ids[0] if item.check_ids else ""
+    return next((trade for trade, marks in TRADES.items() if any(m in first for m in marks)),
+                BUILDING)
+
+
 def _by_maker(item: PermitChecklistItem) -> bool:
     kinds = {key.split("/")[0] for key in item.engineering_items}
     return bool(kinds) and kinds <= _MAKER_KINDS
@@ -130,7 +147,7 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True) -> OpenItem
         maker=tuple(_plain(i) for i in unsealed if _by_maker(i)),
         unresolved=tuple(_plain(i) for i in checklist.items
                          if i.blocking and i.result not in GATE_OK),
-        other=tuple(other))
+        other=tuple(other), trades={_plain(i): _trade(i) for i in checklist.items})
 
 
 def engineering_line(checklist: PermitChecklist, *, sealed_print: bool = False) -> str:
@@ -144,7 +161,7 @@ def engineering_line(checklist: PermitChecklist, *, sealed_print: bool = False) 
 
     if not checklist.ok:
         n = len(open_items(checklist).unresolved)
-        return f"CODE REVIEW NOT COMPLETE - {count(n, 'ITEM')} UNRESOLVED, SEE {COVER}"
+        return f"CODE REVIEW NOT COMPLETE - {count(n, 'CODE ITEM')} UNRESOLVED, SEE {COVER}"
     if not checklist.engineered:
         return "NO ENGINEERED ITEMS IN THIS SET"
     if not checklist.sealed:

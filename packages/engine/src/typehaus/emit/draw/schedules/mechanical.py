@@ -217,8 +217,7 @@ def _open_items(model: ResolvedModel) -> list[OpenItem]:
     items = []
     if standard is None:
         items.append(OpenItem("Duct construction: no gauge, sealing or support standard is "
-                              "chosen.", "Mechanical contractor, before rough-in",
-                              key=STANDARD))
+                              "chosen.", "Mechanical contractor", key=STANDARD))
     elif any(size is None for size in (
             *(g.max_diameter for g in standard.round_gauges), *(s.max_size
               for s in standard.supports), *(e.diameter for e in standard.elbows))):

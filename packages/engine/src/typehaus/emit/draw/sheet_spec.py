@@ -76,6 +76,8 @@ class SheetSpec:
     steps_down: str = ""
     #: How many pages ``page`` runs to where no ``blocks`` say; asked once its number is settled.
     pages: Callable[[], int] | None = None
+    #: The tables of this page, or its parts of them, once the sheet is paged (``sheet_bind``).
+    prints: tuple[Any, ...] = field(default=(), compare=False, repr=False)
 
     @property
     def primary(self) -> bool:

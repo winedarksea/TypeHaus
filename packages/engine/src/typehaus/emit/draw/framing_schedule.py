@@ -14,6 +14,7 @@ from typehaus.emit.draw.framing_levels import (
     joist_spacing_in,
     scheduled_members,
 )
+from typehaus.emit.draw.open_item_checks import size_item
 from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import feet_inches
@@ -271,14 +272,9 @@ def framing_open_items(model: ResolvedModel, levels: Sequence[FramedLevel]) -> l
     items += [OpenItem(f"{mark}: what it bears on is not stated.", "Designer", key=_bears(mark))
               for mark in bare]
     unborne = [mark for mark in unborne if mark not in bare]
-    if ungraded:
-        items.append(OpenItem(f"{', '.join(ungraded)}: no published load table entry is on file "
-                              "for this size and span. Confirm the size.",
-                              "Beam supplier or engineer, before ordering"))
-    if unborne:
-        items.append(OpenItem(f"{', '.join(unborne)}: no size check is on file, because a "
-                              "bearing at each end is not recorded. Confirm supports and size.",
-                              "Beam supplier or engineer, before ordering"))
+    if ungraded or unborne:
+        items.append(size_item([*ungraded, *(f"{mark} (no bearing recorded at each end)"
+                                             for mark in unborne)]))
     return items
 
 

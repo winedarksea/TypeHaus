@@ -12,11 +12,11 @@ from collections.abc import Container, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.open_items import DUE, STAGES, OpenItem, register
+from typehaus.emit.draw.open_items import DUE, STAGES, OpenItem, one_row, register
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
-from typehaus.emit.draw.view_index import ViewIndex, printed_index, view_index
+from typehaus.emit.draw.view_index import ViewIndex, printed_index, sheet_runs, view_index
 
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
@@ -36,6 +36,8 @@ class Hold:
     views: tuple[str, ...] = ()
     #: Whether it is on a sheet of the permit set.
     permit: bool = True
+    #: Every name it answers to: the keys and texts of the items it was made from.
+    also: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -44,11 +46,13 @@ class Register:
     holds: tuple[Hold, ...] = ()
     #: How many more the full set has.
     elsewhere: int = 0
+    #: The sheets each number prints on, once the set is laid out (``open_item_places``).
+    places: dict[int, tuple[str, ...]] = field(default_factory=dict, compare=False, repr=False)
     _by: dict[str, Hold] = field(default_factory=dict, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         for hold in self.holds:
-            for name in (hold.item.key, hold.item.text):
+            for name in (hold.item.key, hold.item.text, *hold.also):
                 if name:
                     self._by.setdefault(name, hold)
 
@@ -73,11 +77,12 @@ class Register:
 
 def numbered(found: Iterable[tuple[str, OpenItem]], permit: Container[str] | None = None,
              cited: Mapping[str, Sequence[str]] | None = None, *, full: bool = True) -> Register:
-    """``(view, item)`` pairs as one register: an item on two sheets once, those on a view of
-    the ``permit`` set first, then the first due first, then in the order found.
+    """``(view, item)`` pairs as one register: an item on two sheets once, items of one ``row``
+    together, those on a view of the ``permit`` set first, then the first due first, then in the
+    order found.
 
-    ``cited`` is the views whose cells name an item's key: one of the permit set's brings the
-    item into it. ``full`` keeps the items the permit set does not have."""
+    ``cited`` is the views whose cells name an item's key: they are its views too. ``full``
+    keeps the items the permit set does not have."""
     items: dict[str, tuple[OpenItem, dict[str, None]]] = {}
     for view, item in found:
         kept, views = items.setdefault(item.same, (item, {}))
@@ -85,17 +90,20 @@ def numbered(found: Iterable[tuple[str, OpenItem]], permit: Container[str] | Non
         if kept.broad and not item.broad:
             items[item.same] = (item, views)
 
-    def on_permit(views: Iterable[str]) -> list[str]:
-        return [v for v in views if permit is None or v in permit]
-
-    rows = []
+    parts: dict[str, list[tuple[OpenItem, dict[str, None]]]] = {}
     for item, views in items.values():
-        here = tuple(views)
-        if not on_permit(here):
-            here += tuple(on_permit((cited or {}).get(item.key, ())))
-        rows.append((bool(on_permit(here)), item, here))
+        parts.setdefault(item.row or item.same, []).append((item, views))
+    rows = []
+    for made in parts.values():
+        names = tuple(dict.fromkeys(name for item, _views in made
+                                    for name in (item.key, item.text) if name))
+        here = tuple(dict.fromkeys([v for _item, views in made for v in views]
+                                   + [v for name in names for v in (cited or {}).get(name, ())]))
+        rows.append((permit is None or any(v in permit for v in here),
+                     one_row([item for item, _views in made]), here, names))
     rows.sort(key=lambda row: (not row[0], _DUE_ORDER.index(row[1].due)))
-    holds = tuple(Hold(n, item, views, ours) for n, (ours, item, views) in enumerate(rows, 1))
+    holds = tuple(Hold(n, item, views, ours, names)
+                  for n, (ours, item, views, names) in enumerate(rows, 1))
     shown = holds if full else tuple(hold for hold in holds if hold.permit)
     return Register(shown, len(holds) - len(shown))
 
@@ -114,7 +122,7 @@ def register_blocks(model: ResolvedModel, held: Register | None = None) -> list[
         if due:
             rows.append(f"{title}: {len(due)}")
             rows += [(str(hold.number), hold.item.text, hold.item.who, hold.item.due,
-                      _sheets(index, hold)) for hold in due]
+                      _sheets(index, held, hold)) for hold in due]
     total = len(held.holds)
     return [ScheduleTable(
         f"OPEN ITEM REGISTER: {total} OPEN", ("NO.", "ITEM", "WHO CLOSES IT (PROPOSED)", "DUE",
@@ -126,7 +134,9 @@ def register_blocks(model: ResolvedModel, held: Register | None = None) -> list[
                   "one.",) if held.elsewhere else ())))]
 
 
-def _sheets(index: ViewIndex, hold: Hold) -> str:
+def _sheets(index: ViewIndex, held: Register, hold: Hold) -> str:
+    if (placed := held.places.get(hold.number)) is not None:
+        return sheet_runs(placed, {*index.titles, *(n for on in held.places.values() for n in on)})
     return index.span(v for v in hold.views if v in index.refs) or "—"
 
 

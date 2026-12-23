@@ -1105,3 +1105,31 @@ def test_a_cabinet_behind_the_wall_does_not_break_this_rooms_wall_space(catlin_p
     assert _fixed_cabinet_intervals(closet_ctx, closet_ring, "main")
 
 pytestmark = pytest.mark.slow
+
+
+def test_an_unstated_load_says_so_beside_every_total():
+    """A dedicated outlet with no product is a gap; general outlets are counted by area."""
+    from typehaus.emit.draw.schedules.panels import panel_tables
+
+    def outlet(tag, at, circuit):
+        return ElectricalDevice(tag=tag, kind=DeviceKind.RECEPTACLE, position=pt(m(at), m(0)),
+                                circuit=circuit)
+
+    def circuit(tag, slot, words, load_va=None):
+        return Circuit(tag=tag, panel_ref="ED-M-PANEL", breaker_amps=20, slot=slot,
+                       description=words, load_va=load_va)
+
+    model, _ = resolve(_plan(
+        circuits=(circuit("C1", 1, "Dishwasher"), circuit("C3", 3, "Bedroom receptacles"),
+                  circuit("C5", 5, "Disposer", 900)),
+        devices=(_PANEL, outlet("R1", 1, "C1"), outlet("R2", 2, "C3"), outlet("R3", 3, "C3"))))
+    panel, load, gaps = panel_tables(model)
+    assert [row[-1] for row in panel.rows] == ["Not stated", "General", "900", "900"]
+    assert "MAIN BREAKER NOT STATED" in panel.title and "Dishwasher" in panel.notes[0]
+    said = dict(load.rows)
+    assert said["Fixed appliances"] == "900 VA + 1 not stated"
+    assert said["SERVICE DEMAND"].endswith("stated loads only")
+    assert not any(value.startswith("0 VA") for value in said.values())
+    items = [row[1] for row in gaps.rows]
+    assert items[0] == "Load not stated: A-1 Dishwasher. The service demand leaves it out."
+    assert items[1] == "Panel A: the main breaker and the feeder size are not stated."

@@ -60,7 +60,7 @@ def _open_items(model: ResolvedModel, vent, prefs: Preferences,
     items = [OpenItem("Room-by-room heating and cooling loads, equipment selection and duct design "
               "(ACCA Manuals J, S and D) are not in this set. The block load here does not "
               "replace them. The mechanical permit needs them.",
-                      "Mechanical contractor, before rough-in", key=MANUAL_J), *gaps]
+                      "Mechanical contractor", key=MANUAL_J), *gaps]
     if vent is None:
         items.append(OpenItem("Whole-house ventilation: no heated floor area is stated, so no "
                               "rate is given.", "Designer", key=VENTILATION))

@@ -97,10 +97,13 @@ def test_what_nobody_has_given_is_a_numbered_open_item(house):
     assert not loose
     numbers = [hold.number for hold in register.holds]
     assert numbers == list(range(1, len(numbers) + 1))
-    cited = {int(n) for _view, text in house.words()
+    cited = {(view, int(n)) for view, text in house.words() if view != REGISTER
              for found in re.findall(r"\bopen items? ([\d, and]+)", text, re.I)
              for n in re.findall(r"\d+", found)}
-    assert cited and cited <= set(numbers)
+    assert cited and {n for _view, n in cited} <= set(numbers)
+    # The SHEET column takes in every sheet that prints the number.
+    assert not [(view, n) for view, n in cited if view not in register.holds[n - 1].views]
+    assert all(register.places[n] for n in numbers)
     for view, blocks in house.tables.items():
         for table in (b for b in blocks if b.title == OPEN_ITEMS and view != REGISTER):
             for number, text, *_ in table.rows:
@@ -118,6 +121,21 @@ def test_the_permit_set_lists_its_own_items_first():
     assert [(h.number, h.item.text) for h in full.holds] == [
         (1, "feeder"), (2, "survey"), (3, "wire"), (4, "color")]
     assert ours.holds == full.holds[:3] and ours.elsewhere == 1
+
+
+def test_items_of_one_row_print_as_one_under_all_their_names():
+    def line(name, **said):
+        return OpenItem(f"{name}. No answer yet.", "Designer", key=name, broad=True, row="code",
+                        names=(name,), whole="No answer yet: {}.", **said)
+
+    held = numbered([("general.cover", line("stairs")), ("general.cover", line("radon")),
+                     ("general.cover", line("guards")),
+                     ("foundation.plan", OpenItem("Radon: no vent.", "Designer", key="radon"))],
+                    cited={"guards": ["plan.main"]})
+    assert [h.item.text for h in held.holds] == ["No answer yet: stairs, guards.",
+                                                 "Radon: no vent."]
+    assert held.find("guards") is held.find("stairs")
+    assert held.find("guards").views == ("general.cover", "plan.main")
 
 
 def test_due_says_one_of_five_things():

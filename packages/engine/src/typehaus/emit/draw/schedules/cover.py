@@ -106,11 +106,13 @@ def project_rows(model: ResolvedModel) -> list[Row]:
     site = project.site
 
     def stated(holder: Any, field: str) -> str:
-        return " ".join(str(getattr(holder, field, None) or missing).split())
+        return " ".join(str(getattr(holder, field, None) or missing()).split())
 
-    missing = open_cell(PROJECT_DATA, NOT_STATED)
+    def missing() -> str:
+        return open_cell(PROJECT_DATA, NOT_STATED)
+
     lot = lot_area_ft2(site)
-    return [Row("Address", house_address(model) or missing),
+    return [Row("Address", house_address(model) or missing()),
             Row("Parcel ID", stated(site, "pin")),
             Row("Legal description", stated(site, "legal_description")),
             Row("Zoning district", stated(site, "zoning_district")),
@@ -235,13 +237,16 @@ def _letter_rows(ax, box: Rect, rows: list[Row]) -> float:
 
 
 def _letter_items(ax, column: Stack, names: tuple[str, ...], first: int | None) -> None:
-    names = tuple(sorted(names, key=lambda name: item_number(name) or 0))
-    for offset, name in enumerate(names):
+    """The names under their numbers; those of one number run on in one entry."""
+    listed: dict[str, list[str]] = {}
+    for offset, name in enumerate(sorted(names, key=lambda name: item_number(name) or 0)):
+        number = item_number(name) or (first and first + offset)
+        listed.setdefault(f"{number}." if number else f"–{offset}", []).append(name)
+    for mark, said in listed.items():
         if ax is not None:
-            number = item_number(name) or (first and first + offset)
-            mark = f"{number}." if number else "–"
-            ax.text(column.x, column.y, mark, va="top", **text_kw(BODY))
-        column.put(BODY, name, hanging=MARK_IN if first or register() else 0.16, gap=0.2)
+            ax.text(column.x, column.y, mark if mark[0] != "–" else "–", va="top",
+                    **text_kw(BODY))
+        column.put(BODY, "; ".join(said), hanging=MARK_IN if first or register() else 0.16, gap=0.2)
 
 
 def truss_buildings(model: ResolvedModel) -> str:

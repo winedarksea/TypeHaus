@@ -37,7 +37,7 @@ def test_the_engineering_line_claims_a_seal_only_past_both_gates():
     assert "OUT OF DATE" in engineering_line(stale, sealed_print=True)
     failing = PermitChecklist("p", (_item("w", "retaining_wall/W-1", Freshness.FRESH,
                                           Result.FAIL),))
-    assert "NOT COMPLETE - 1 ITEM " in engineering_line(failing, sealed_print=True)
+    assert "NOT COMPLETE - 1 CODE ITEM " in engineering_line(failing, sealed_print=True)
 
 
 def test_a_stale_seal_shows_beside_an_unsealed_item():

@@ -107,7 +107,8 @@ def _house_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
         gaps.append(OpenItem("Project data not stated: address.", "Owner", key=PROJECT_DATA,
                              broad=True))
     return [("HOUSE", project.name, _DESIGN),
-            ("ADDRESS", address or _LONG, _DESIGN if address else "Owner"),
+            ("ADDRESS", address or f"{open_cell(PROJECT_DATA)}: {_LONG}",
+             _DESIGN if address else "Owner"),
             ("DATE POSTED", _BLANK, _BUILDER),
             ("CONTRACTOR / INSTALLER", f"{_LONG}  License no. {_BLANK} "
              "(the homeowner's name, if acting as the general contractor)", _BUILDER)]

@@ -124,8 +124,12 @@ def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
 
 
 def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:
-    cited = {"Not stated": open_cell(PROJECT_DATA), "Not surveyed": open_cell(SURVEY)}
-    rows = [(_words(row[0]), cited.get(value := _words(row[1]), value), _words(row[2]))
+    keys = {"Not stated": PROJECT_DATA, "Not surveyed": SURVEY}
+
+    def cell(value: str) -> str:
+        return open_cell(keys[value]) if value in keys else value
+
+    rows = [(_words(row[0]), cell(_words(row[1])), _words(row[2]))
             for row in coverage_table(model, site)]
     tables: list[ScheduleBlock] = [ScheduleTable(
         "LOT AND ZONING", ("Item", "This plan", "Allowed"), rows)]

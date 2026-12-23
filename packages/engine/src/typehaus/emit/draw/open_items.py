@@ -46,6 +46,10 @@ class OpenItem:
     key: str = ""
     #: The permit checklist's bare line: a drawing's own words for the same item replace it.
     broad: bool = False
+    #: Items of one ``row`` print as one: ``whole`` with every ``names`` where it says ``{}``.
+    row: str = ""
+    names: tuple[str, ...] = ()
+    whole: str = ""
 
     def __post_init__(self) -> None:
         if not self.due:
@@ -63,6 +67,17 @@ class OpenItem:
     @property
     def stage(self) -> int:
         return DUE[self.due]
+
+
+def one_row(items: Sequence[OpenItem]) -> OpenItem:
+    """The items of one ``row`` as it prints them, due when the first of them is."""
+    said = [item for item in items if not item.broad] or list(items)
+    names = tuple(dict.fromkeys(name for item in said for name in item.names))
+    if len({item.text for item in said}) == 1:
+        return said[0]
+    listed = ("; " if any("," in name or " and " in name for name in names) else ", ").join(names)
+    return replace(said[0], text=said[0].whole.format(listed), names=names,
+                   due=min((item.due for item in items), key=list(DUE).index))
 
 
 @dataclass
@@ -116,6 +131,11 @@ def item_ref(*keys: str) -> str:
         return "open item"
     said = " and ".join(filter(None, (", ".join(map(str, numbers[:-1])), str(numbers[-1]))))
     return f"open item{'s' if len(numbers) > 1 else ''} {said}"
+
+
+def cited(*keys: str) -> str:
+    """``, open item 14`` after words that already say what is missing; ``""`` outside a set."""
+    return f", {item_ref(*keys)}" if any([item_number(key) for key in keys]) else ""
 
 
 def house_address(model: ResolvedModel) -> str:

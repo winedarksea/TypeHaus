@@ -27,6 +27,7 @@ from typehaus.emit.draw.house_layout import (
     lay_out,
     left_out,
 )
+from typehaus.emit.draw.open_item_places import place_items
 from typehaus.emit.draw.open_item_register import TITLE as REGISTER_TITLE
 from typehaus.emit.draw.open_item_register import VIEW as OPEN_ITEMS
 from typehaus.emit.draw.open_item_register import register_blocks, write_register
@@ -91,7 +92,7 @@ from typehaus.emit.draw.sheets_structural import structural_sheets
 from typehaus.emit.draw.sheets_trades import trade_sheets
 from typehaus.emit.draw.siteplan_sheet import site_sheet
 from typehaus.emit.draw.title_block import seal_block_for, set_issue_id
-from typehaus.emit.draw.view_index import DEFAULT_SHEETS, set_view_index
+from typehaus.emit.draw.view_index import DEFAULT_SHEETS, ViewIndex, set_view_index
 from typehaus.resolve.model import ResolvedModel
 
 # The schedule writers live in ``schedules/`` but are re-exported here: this module is
@@ -172,13 +173,26 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
         index = replace(index, holds=open_item_register(
             model, every, report, cover_profile, permit, full=chosen == FULL_SET))
     with set_view_index(index), set_paper(paper):
-        final = [replace(page, paper=paper) for sheet in run_on(printed)
-                 for page in paged(sheet, model, paper)]
+        final = _paged(run_on(printed), model, paper, index)
         final = add_cover(final, model, cover_profile, report, paper)
     cover = next(iter(printed[0].views)) if printed else None
     final = [sheet if sheet.views or cover is None else replace(sheet, views=(cover,))
              for sheet in final]
     return [bound(sheet, index) for sheet in distinct(final)]
+
+
+def _paged(sheets: list[SheetSpec], model: ResolvedModel, paper: tuple[float, float],
+           index: ViewIndex) -> list[SheetSpec]:
+    """Every page of ``sheets``. The open item register names the others' pages, so it is last."""
+    pages: dict[int, list[SheetSpec]] = {}
+    late = [any(view.id == OPEN_ITEMS for view in sheet.views) for sheet in sheets]
+    for last in (False, True):
+        for at, sheet in enumerate(sheets):
+            if late[at] is last:
+                pages[at] = paged(sheet, model, paper)
+        if not last:
+            place_items(index, [page for found in pages.values() for page in found])
+    return [replace(page, paper=paper) for at in sorted(pages) for page in pages[at]]
 
 
 def _every(model: ResolvedModel, preferences: Preferences | None,
