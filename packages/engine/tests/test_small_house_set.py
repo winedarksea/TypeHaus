@@ -58,3 +58,30 @@ def test_a_series_takes_the_scale_all_its_plans_can_unless_one_would_drag_it_dow
 
     assert common_scale([0.5, 0.375]) == 0.375
     assert common_scale([0.375, 0.375, 0.25]) == 0.375
+
+
+def test_a_series_is_not_split_to_put_one_of_its_plans_with_another_series():
+    from typehaus.emit.draw.paper import ARCH_D
+    from typehaus.emit.draw.plan_series import PlanSet, Reach, _Laid
+
+    def laid(low, high):
+        """A plan at 3/8", whose origin may stand from about ``low`` to ``high`` on the paper."""
+        box = tuple(v * 32.0 for v in (-2.0, 0.82 - low, 12.0, 23.4 - high))
+        return _Laid(0.375, "3/8\" = 1'-0\"", Reach(box, 31.4, 0.82), 0)
+
+    plans = {"plan.a": laid(7.0, 7.5), "plan.b": laid(7.0, 7.5), "hvac.a": laid(1.0, 9.0),
+             "framing.a": laid(1.0, 6.0), "framing.b": laid(1.0, 9.0)}
+
+    class Plans(PlanSet):
+        def __init__(self):
+            self._paper, self._views = ARCH_D, dict.fromkeys(plans)
+
+        def _at_scale(self, series):
+            return {v: found for v, found in plans.items() if v.startswith(f"{series}.")}
+
+        def _try(self, view_id, spots):
+            return plans[view_id]
+
+    at = {view_id: spot.origin for view_id, spot in Plans()._settled().items()}
+    assert at["framing.a"] == at["framing.b"] != at["plan.a"]
+    assert at["plan.a"] == at["plan.b"] == at["hvac.a"]

@@ -19,7 +19,15 @@ from typehaus.emit.draw.dimension_rows import dimension_reserve
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
 from typehaus.emit.draw.plan_schedules import together
-from typehaus.emit.draw.plan_series import NO_SPOT, Reach, Spot, drawn_once, reach_of, spot_of
+from typehaus.emit.draw.plan_series import (
+    NO_SPOT,
+    Reach,
+    Spot,
+    drawn_once,
+    labelled,
+    reach_of,
+    spot_of,
+)
 from typehaus.emit.draw.print_report import built_scene
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import ScheduleBlock, metrics_at_scale
@@ -140,7 +148,7 @@ def _reach(scene: Scene, frame: Frame, pages: list[list[Piece]], index: int) -> 
     at = (x + w / 2.0, y + h / 2.0)
     box = tuple(frame.center[i % 2] + (v - at[i % 2]) * per for i, v in enumerate(ink))
     return reach_of(box, frame, ink[2], pages[index],  # type: ignore[arg-type]
-                    tuple(map(tuple, map(_rows, pages))) if len(pages) > 1 else ())
+                    tuple(frozenset(piece.laid.title for piece in page) for page in pages))
 
 
 def _keyed(key: KeyPlan, frame: Frame, paper: tuple[float, float]) -> list:
@@ -162,7 +170,7 @@ def _inked(scene: Scene, frame: Frame) -> Rect:
     """What the plan covers on the sheet, its leaders and dimensions included."""
     from typehaus.emit.draw.stamp_clear import _shapes
 
-    return _around([shape.bounds for node in _drawn(scene, frame).nodes
+    return _around([shape.bounds for node in labelled(scene, frame).nodes
                     for shape in _shapes(node, frame, True)])
 
 

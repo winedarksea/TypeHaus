@@ -178,7 +178,8 @@ def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, 
                 fitted[each.id] = (c, drawn)
             if len(fitted) == len(views):
                 key = storey_key(house, storey, view) if view.beyond_view else None
-                insets = _insets(trade, house, level, storey, rung, paper)
+                insets = drawn_once((trade.family, storey, rung, "insets"), partial(
+                    _insets, trade, house, level, storey, rung, paper))
                 scene = compose(f"{trade.family}-{storey}", rung, paper, *fitted[view.id], key,
                                 insets, spot)
                 if scene is not None:

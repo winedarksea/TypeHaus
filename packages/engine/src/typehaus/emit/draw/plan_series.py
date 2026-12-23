@@ -19,10 +19,14 @@ from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
+from typehaus.emit.draw.annotation_scene import resolve_scene_annotations
 from typehaus.emit.draw.paper import ARCH_SCALES, scale_for_label
 from typehaus.emit.draw.print_report import collect_issues, emit, graded_labels, hold_issues
 from typehaus.emit.draw.sheet_frame import set_paper
 from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, Size, keep_out, overlaps, viewport_box
+from typehaus.emit.draw.sheet_writer import without_titles
+from typehaus.emit.draw.stamp_clear import clear_with_one_of
+from typehaus.emit.draw.view_caption import Caption, caption_places
 from typehaus.emit.draw.view_index import printed_index, set_view_index
 
 if TYPE_CHECKING:
@@ -64,7 +68,7 @@ class Reach:
     box: Rect
     right: float
     foot: float
-    #: Rows of its schedules on each sheet they run over, where they run over any.
+    #: The schedules on each sheet they run over.
     pages: tuple[Any, ...] = ()
 
     def on(self, scale: float) -> Rect:
@@ -132,16 +136,39 @@ def drawn_once(key: tuple, make: Callable[[], Any]) -> Any:
     return found
 
 
+def labelled(scene: Scene, frame: Frame) -> Scene:
+    """``scene`` with its labels where ``frame`` puts them. A trial asks this of one frame
+    several times over, and the plan drawn at last asks it again."""
+    if not scene.annotation_requests:
+        return scene
+    asked = scene.nodes, scene.annotation_requests
+    _asked, nodes, said = drawn_once(
+        ("labels", *map(id, asked), frame.scale, frame.center, frame.viewport),
+        lambda: (asked, (done := resolve_scene_annotations(scene, frame)).nodes,
+                 done.annotation_diagnostics))      # ``asked`` is kept so its ids stay its own
+    return scene.model_copy(update={"nodes": nodes, "annotation_diagnostics": said})
+
+
+def _origin(frame: Frame) -> Size:
+    """Where the model's origin lands on paper."""
+    x, y, w, h = frame.viewport
+    per = frame.scale / 12.0
+    return x + w / 2.0 - frame.center[0] * per, y + h / 2.0 - frame.center[1] * per
+
+
 @dataclass(frozen=True)
 class _Laid:
     scale: float
     label: str
     reach: Reach
     lost: int       #: things lost or overprinted
+    captioned: bool = True     #: whether its caption has the sheet's lower left
 
     def no_worse(self, own: _Laid) -> bool:
-        """Nothing more is lost or overprinted, and the schedules run over the same sheets."""
-        return self.lost <= own.lost and self.reach.pages == own.reach.pages
+        """Nothing more is lost or overprinted, each schedule is on the sheet it was, and the
+        caption is where it was."""
+        return (self.lost <= own.lost and self.reach.pages == own.reach.pages
+                and self.captioned >= own.captioned)
 
 
 class PlanSet:
@@ -219,58 +246,81 @@ class PlanSet:
         if scene.frame is None or scene.plan_reach is None:
             return None
         found = [f.kind for f in (*held, *scene.print_issues)]
+        scene = labelled(scene, scene.frame)
         found += graded_labels(scene)
         return _Laid(scene.frame.scale, scene.frame.scale_label, scene.plan_reach,
-                     sum(kind in ("lost", "overlap") for kind in found))
+                     sum(kind in ("lost", "overlap") for kind in found),
+                     self._captioned(scene, self._views[view_id]))
+
+    def _captioned(self, scene: Scene, view: SheetView) -> bool:
+        frame, reach = scene.frame, scene.plan_reach
+        if reach.on(frame.scale)[1] + _origin(frame)[1] >= (
+                viewport_box(self._paper)[1] + _CAPTION_IN):
+            return True
+        caption = Caption(view.bubble, view.title, frame.scale_label, frame.scale)
+        x, _y, w, _h = frame.viewport
+        return clear_with_one_of(without_titles(scene, view.scene_titles), frame, None,
+                                 caption_places(caption, self._paper, x + w)[:1],
+                                 still=True) is not None
 
     # ------------------------------------------------------------------------------- place
     def _settled(self) -> dict[str, Spot]:
+        """A series settles whole: whole series then share a place, and none is split for it."""
         plans: dict[str, _Laid] = {}
         for series in dict.fromkeys(_series(view_id) for view_id in self._views):
             plans |= self._at_scale(series)
         spots = {view_id: Spot((laid.scale, laid.label)) for view_id, laid in plans.items()}
+        room = {view_id: _Room(laid, self._paper) for view_id, laid in plans.items()}
         for scale in sorted({laid.scale for laid in plans.values()}, reverse=True):
-            left = {view_id: laid for view_id, laid in plans.items() if laid.scale == scale}
-            while left:
-                together = self._together(left, spots)
-                spots |= together
-                # One that goes nowhere but where it was stays there.
-                gone = together or dict.fromkeys(list(left)[:1])
-                left = {view_id: laid for view_id, laid in left.items() if view_id not in gone}
+            here = [view_id for view_id, laid in plans.items() if laid.scale == scale]
+            crowds = [crowd for series in dict.fromkeys(map(_series, here))
+                      for crowd in _crowds([v for v in here if _series(v) == series], room)]
+            while crowds:
+                found = self._together(crowds, room, plans, spots) or next(
+                    (one for crowd in crowds if len(crowds) > 1
+                     and (one := self._together([crowd], room, plans, spots))), {})
+                spots |= found
+                left = [crowd for crowd in crowds if crowd[0] not in found]
+                if not found:   # one that goes nowhere but where it was stays there
+                    first, *left = crowds
+                    left = [*left, *([[first[0]], first[1:]] if len(first) > 1 else [])]
+                crowds = left
         return spots
 
-    def _together(self, plans: dict[str, _Laid], spots: dict[str, Spot]) -> dict[str, Spot]:
-        """The most of ``plans`` that can share a place, there; moved in from the corner by what
-        paper every one of them has to spare."""
-        room = {view_id: _Room(laid, self._paper) for view_id, laid in plans.items()}
-        corner, fits = _shared(room)
-        found = self._landed(fits, corner, plans, spots)
+    def _together(self, crowds: Sequence[list[str]], room: Mapping[str, _Room],
+                  plans: Mapping[str, _Laid], spots: dict[str, Spot]) -> dict[str, Spot]:
+        """The most plans whole ``crowds`` of which can share a place, there; moved in from the
+        corner by what paper every one of them has to spare."""
+        corner, fits = _shared(crowds, room)
+        found: dict[str, _Laid] = {}
+        for crowd in fits:
+            found |= self._landed(crowd, corner, plans, spots)
         if not found:
             return {}
         vx, vy, vw, _vh = viewport_box(self._paper)
         spare_x = min(vx + vw - laid.reach.right for laid in found.values())
         spare_y = min(laid.reach.foot - vy - _CAPTION_IN for laid in found.values())
         at = corner
-        for share in _SHARES:
+        for share in _SHARES[:-1]:
             moved = (corner[0] + min(_MOST_IN, max(0.0, spare_x) * share),
                      corner[1] - min(_MOST_IN, max(0.0, spare_y) * share))
-            if all(room[view_id].holds(moved) for view_id in found) and len(
-                    self._landed(found, moved, plans, spots)) == len(found):
+            if moved != corner and all(room[view_id].holds(moved) for view_id in found) and (
+                    self._landed(list(found), moved, plans, spots)):
                 at = moved
                 break
         return {view_id: Spot(spots[view_id].scale, at) for view_id in found}
 
-    def _landed(self, names: Iterable[str], at: Size, plans: Mapping[str, _Laid],
+    def _landed(self, names: Sequence[str], at: Size, plans: Mapping[str, _Laid],
                 spots: Mapping[str, Spot]) -> dict[str, _Laid]:
-        """Those of ``names`` that lay out at ``at`` with nothing lost."""
-        names = list(names)
+        """``names`` laid out at ``at``; none of them where one does not go there."""
         trial = {**spots, **{view_id: Spot(spots[view_id].scale, at) for view_id in names}}
         out = {}
         for view_id in names:
             laid = self._try(view_id, trial)
-            if laid is not None and laid.scale == plans[view_id].scale and laid.no_worse(
+            if laid is None or laid.scale != plans[view_id].scale or not laid.no_worse(
                     plans[view_id]):
-                out[view_id] = laid
+                return {}
+            out[view_id] = laid
         return out
 
 
@@ -292,10 +342,8 @@ class _Room:
         vx, vy, vw, vh = viewport_box(paper)
         self._ink = x0, y0, x1, y1 = laid.reach.on(laid.scale)
         self._stamp = keep_out(paper)
-        # A plan as tall as the sheet leaves its caption the lane at the foot.
-        foot = vy + (_CAPTION_IN if y1 - y0 <= vh - _CAPTION_IN else 0.0)
         self.x = (vx - x0, vx + vw - x1)
-        self.y = (foot - y0, vy + vh - y1)
+        self.y = (vy - y0, vy + vh - y1)
         self._arrow = (vx + vw - _ARROW_IN, vy + vh - _ARROW_IN, vx + vw, vy + vh + PAD_IN)
 
     def holds(self, at: Size) -> bool:
@@ -312,14 +360,27 @@ class _Room:
         return [self.x[0]], [self.y[1], self.y[1] - _ARROW_IN + PAD_IN]
 
 
-def _shared(room: Mapping[str, _Room]) -> tuple[Size, list[str]]:
-    """The upper left place the most plans can take, and which do."""
-    xs = sorted({x for r in room.values() for x in r.corners()[0]})
-    ys = sorted({y for r in room.values() for y in r.corners()[1]}, reverse=True)
-    best: tuple[Size, list[str]] = ((xs[0], ys[0]), [])
+def _shared(crowds: Sequence[list[str]], room: Mapping[str, _Room],
+            ) -> tuple[Size, list[list[str]]]:
+    """The upper left place that the most plans can take, by whole ``crowds``, and which do."""
+    rooms = [room[view_id] for crowd in crowds for view_id in crowd]
+    xs = sorted({x for r in rooms for x in r.corners()[0]})
+    ys = sorted({y for r in rooms for y in r.corners()[1]}, reverse=True)
+    best: tuple[Size, list[list[str]]] = ((xs[0], ys[0]), [])
     for y in ys:
         for x in xs:
-            fits = [view_id for view_id, r in room.items() if r.holds((x, y))]
-            if len(fits) > len(best[1]):
+            fits = [crowd for crowd in crowds if all(room[v].holds((x, y)) for v in crowd)]
+            if sum(map(len, fits)) > sum(map(len, best[1])):
                 best = (x, y), fits
     return best
+
+
+def _crowds(series: list[str], room: Mapping[str, _Room]) -> list[list[str]]:
+    """``series`` whole, or where its plans have no place in common, the most that do, and so
+    on: a plan cut at a match line is seldom where the other half is."""
+    out = []
+    while series:
+        fits = [crowd[0] for crowd in _shared([[v] for v in series], room)[1]] or series[:1]
+        out.append(fits)
+        series = [v for v in series if v not in fits]
+    return out
