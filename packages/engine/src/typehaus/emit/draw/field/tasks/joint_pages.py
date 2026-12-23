@@ -121,20 +121,29 @@ class _Joints:
                marked: bool = False) -> tuple[tuple[FieldPage, ...], set[str]] | None:
         """The pages with ``size`` of the plan; ``None`` where they do not hold it, or for no
         mark on it when it is to be ``marked``."""
-        rect = max((rect for box, other in self.plan.bubbles if other == ref
-                    for rect in self._round(box, size)), key=lambda r: len(self.plan.marks(r)))
-        marks = self.plan.marks(rect)
-        if marked and not marks:
-            return None
+        ways = [(self.plan.by(box), rect) for box, other in self.plan.bubbles if other == ref
+                for rect in self._round(box, size)]
         frame = self.plan.drawing.frame
         caption = TaskCaption("A", f"{self.spec.title}, part", frame.scale_label, frame.scale,
                               source=self.spec.number)
-        first, second = self._apart(ref, marks) if apart else (self._choices(ref, marks), None)
-        page = compose([[(FixedCrop(rect), self.plan.drawing, caption)]], [(drawn,)], first)
-        if page is None or second is None:
-            return None if page is None else ((page,), marks)
-        rows = compose([[]], [], second)
-        return None if rows is None else ((page, rows), marks)
+        # The part with the mark next to the bubble and the most others, or where their rows
+        # are too many the bubble's middle.
+        fullest = max(ways, key=lambda way: (way[0] <= self.plan.marks(way[1]),
+                                             len(self.plan.marks(way[1]))))
+        for _by, rect in (fullest, ways[0]):
+            marks = self.plan.marks(rect)
+            if marked and not marks:
+                continue
+            for first, second in (self._apart(ref, marks) if apart
+                                  else [(self._choices(ref, marks), None)]):
+                rows = compose([[]], [], second) if second else None
+                if second and rows is None:
+                    continue
+                page = compose([[(FixedCrop(rect), self.plan.drawing, caption)]], [(drawn,)],
+                               first)
+                if page is not None:
+                    return (page,) if rows is None else (page, rows), marks
+        return None
 
     def _round(self, box: Rect, size: tuple[float, float]) -> Iterator[Rect]:
         """``size`` of the plan with the bubble at ``box`` in it, the nearest to its middle
@@ -153,17 +162,20 @@ class _Joints:
         for (a, c), (b, d) in product(*spans):
             yield a, b, c, d
 
-    def _apart(self, ref: str, marks: set[str],
-               ) -> tuple[list[list[ScheduleBlock]], list[list[ScheduleBlock]]]:
-        """What stands by the drawings, and what on the page after them."""
-        def rows(block: ScheduleBlock) -> bool:
-            return isinstance(block, ScheduleTable) or block.title == "NOTES"
+    def _apart(self, ref: str, marks: set[str]) -> list[tuple[list[list[ScheduleBlock]],
+                                                              list[list[ScheduleBlock]]]]:
+        """What stands by the drawings and what on the page after them: the notes with the
+        rows, else by the drawings."""
+        blocks, out = self._choices(ref, marks)[0], []
+        for said, there in (("The rows and notes for", ("NOTES",)), ("The rows for", ())):
+            def rows(block: ScheduleBlock, there: tuple[str, ...] = there) -> bool:
+                return isinstance(block, ScheduleTable) or block.title in there
 
-        first = NoteBlock("NOTES", ("The rows and notes for the marks on this part are on "
-                                    "page 2.",), numbered=False)
-        choices = self._choices(ref, marks)
-        return ([[*(b for b in blocks if not rows(b)), first] for blocks in choices],
-                [[b for b in choices[0] if rows(b)]])
+            first = NoteBlock("ROWS", (f"{said} the marks on this part are on page 2.",),
+                              numbered=False)
+            out.append(([[*(b for b in blocks if not rows(b)), first]],
+                        [[b for b in blocks if rows(b)]]))
+        return out
 
     def _choices(self, ref: str, marks: set[str]) -> list[list[ScheduleBlock]]:
         ends = [(ref, "")]

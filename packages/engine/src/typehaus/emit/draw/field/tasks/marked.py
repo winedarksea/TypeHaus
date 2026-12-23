@@ -98,6 +98,14 @@ class MarkedPlan:
                  f"{number}/{sheet}")
                 for (a, number), (b, sheet) in zip(found[::2], found[1::2], strict=False)]
 
+    def by(self, at: Rect) -> set[str]:
+        """The marks of the lettering nearest to ``at``."""
+        def away(box: Rect) -> float:
+            return max(at[0] - box[2], box[0] - at[2], 0.0) + max(
+                at[1] - box[3], box[1] - at[3], 0.0)
+
+        return min(self.lettered, key=lambda one: away(one[0]), default=(at, set()))[1]
+
     def marks(self, *rects: Rect) -> set[str]:
         """The marks lettered whole in ``rects``."""
         return {mark for box, found in self.lettered for mark in found
