@@ -6,7 +6,8 @@ tables beside them. Elevations that share a sheet share its tables (``view_table
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import logging
+from collections.abc import Mapping, Sequence
 from functools import partial
 from itertools import groupby
 
@@ -26,7 +27,7 @@ from typehaus.emit.draw.elevation_inset import (
 )
 from typehaus.emit.draw.elevation_tags import height_rows
 from typehaus.emit.draw.paper import ARCH_SCALES
-from typehaus.emit.draw.print_report import built_scene
+from typehaus.emit.draw.print_report import built_scene, report
 from typehaus.emit.draw.scene import Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedule_plan_sheet import lay_out
@@ -36,6 +37,8 @@ from typehaus.emit.draw.sheet_geometry import viewport_box
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+
+_LOG = logging.getLogger(__name__)
 
 
 class ElevationSet:
@@ -47,10 +50,12 @@ class ElevationSet:
         self._insets: dict[str, list[Inset]] = {}
         self._keys: Keys | None = None
         self._alone: dict[tuple[float, float], dict[str, Scene]] = {}
+        self._unseen: list[str] | None = None
+        self._scenes: dict[tuple[str, float], Scene] = {}
 
     def drawn(self, model: ResolvedModel) -> dict[str, ProjectedElevation]:
         if self._model is not model:
-            self._model, self._alone = model, {}
+            self._model, self._alone, self._unseen, self._scenes = model, {}, None, {}
             self._drawn = {facing: project_elevation(model, facing) for facing in FACINGS}
             self._insets = inset_elevations(model, list(self._drawn.values()))
             self._keys = set_keys(model, self._all(FACINGS))
@@ -58,6 +63,12 @@ class ElevationSet:
 
     def scene(self, model: ResolvedModel, facing: str, scale: float) -> Scene:
         drawn = self.drawn(model)[facing]
+        if (facing, scale) not in self._scenes:
+            self._scenes[facing, scale] = self._annotated(model, drawn, facing, scale)
+        return self._scenes[facing, scale]
+
+    def _annotated(self, model: ResolvedModel, drawn: ProjectedElevation, facing: str,
+                   scale: float) -> Scene:
         assert self._keys is not None
         scene = built_scene(annotate_elevation, model, drawn, scale, self._keys)
         if not (insets := self._insets.get(facing)):
@@ -73,8 +84,9 @@ class ElevationSet:
     def blocks(self, model: ResolvedModel, facings: Sequence[str]) -> list[ScheduleBlock]:
         self.drawn(model)
         assert self._keys is not None
-        return elevation_blocks(model, self._all(facings), self._keys,
-                                unseen_openings(model, self._all(FACINGS)))
+        if self._unseen is None:
+            self._unseen = unseen_openings(model, self._all(FACINGS))
+        return elevation_blocks(model, self._all(facings), self._keys, self._unseen)
 
     def alone(self, model: ResolvedModel, paper: tuple[float, float]) -> dict[str, Scene]:
         """Each elevation on a sheet of its own, all at the largest scale that suits them all."""
@@ -87,13 +99,17 @@ class ElevationSet:
                      if widest * entry[0] < view[2] and tallest * entry[0] < view[3]]
             self._alone[paper] = next(
                 (scenes for rung in rungs if (scenes := self._at(model, paper, rung))),
-                None) or self._noted(model, paper)
+                None) or self._noted(model, paper, rungs)
         return self._alone[paper]
+
+    def _widest_first(self) -> list[str]:
+        """The likeliest not to fit is tried first."""
+        return sorted(FACINGS, key=lambda f: self._drawn[f].bounds[0] - self._drawn[f].bounds[2])
 
     def _at(self, model: ResolvedModel, paper: tuple[float, float],
             rung: tuple[float, str]) -> dict[str, Scene] | None:
         scenes = {}
-        for facing in FACINGS:
+        for facing in self._widest_first():
             scene, pages = lay_out(partial(self._built, model, facing), paper, scales=(rung,))
             if scene.frame is None or scene.frame.scale_label != rung[1] or len(pages) > 1:
                 return None
@@ -104,19 +120,30 @@ class ElevationSet:
                scale: float) -> tuple[Scene, list[ScheduleBlock]]:
         return self.scene(model, facing, scale), self.blocks(model, [facing])
 
-    def _noted(self, model: ResolvedModel, paper: tuple[float, float]) -> dict[str, Scene]:
-        """Paper too small for the tables: they are the sheet's notes."""
-        scenes: dict[str, Scene] = {}
-        for scale, label in ARCH_SCALES:
-            scenes = {facing: self.scene(model, facing, scale).model_copy(update={
-                "notes": block_lines(self.blocks(model, [facing]))}) for facing in FACINGS}
-            reserve = {f: dimension_reserve(s, scale) for f, s in scenes.items()}
-            frames = {f: frame_for_scene(s, paper, reserve=reserve[f]) for f, s in scenes.items()}
-            if any(frame is None for frame in frames.values()):
-                break
-            if all(frame.scale >= scale - 1e-9 for frame in frames.values() if frame):
-                return {f: s.model_copy(update={"frame": frame_for_scene(
-                    s, paper, scale_label=label, reserve=reserve[f])}) for f, s in scenes.items()}
+    def _noted(self, model: ResolvedModel, paper: tuple[float, float],
+               rungs: Sequence[tuple[float, str]]) -> dict[str, Scene]:
+        """Paper too small for the tables: they are the sheet's notes, or are left off it."""
+        notes = {facing: block_lines(self.blocks(model, [facing])) for facing in FACINGS}
+        for said, rung in ((said, rung) for said in (notes, {}) for rung in rungs):
+            if scenes := self._framed(model, paper, rung, said):
+                if not said:
+                    report(_LOG, "lost", "the elevations' tables", "no room on this paper")
+                return scenes
+        return {facing: self.scene(model, facing, ARCH_SCALES[-1][0]) for facing in FACINGS}
+
+    def _framed(self, model: ResolvedModel, paper: tuple[float, float], rung: tuple[float, str],
+                notes: Mapping[str, tuple[str, ...]]) -> dict[str, Scene] | None:
+        scale, label = rung
+        scenes = {}
+        for facing in self._widest_first():
+            scene = self.scene(model, facing, scale).model_copy(
+                update={"notes": notes.get(facing, ())})
+            reserve = dimension_reserve(scene, scale)
+            frame = frame_for_scene(scene, paper, reserve=reserve)
+            if frame is None or frame.scale < scale - 1e-9:
+                return None
+            scenes[facing] = scene.model_copy(update={"frame": frame_for_scene(
+                scene, paper, scale_label=label, reserve=reserve)})
         return scenes
 
 
