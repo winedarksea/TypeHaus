@@ -19,7 +19,9 @@ from typehaus.resolve.landscape import _dressed_m, trellis_post_stations
 _CITE = "Minn. Stat. ch. 216D"
 #: Locate marks are good to plus or minus two feet.
 TOLERANCE_ZONE_M = 24 * 0.0254
-#: An assumed 36-in planting hole for a tree or shrub (1.5x a 24-in dwarf root ball).
+#: An assumed 36-in planting hole for a tree (1.5x a 24-in dwarf root ball). A shrub is not a
+#: digger: a container hole is ~10 in deep, and Minn. Stat. 216D.01 subd. 5(4) leaves planting
+#: shrubs under 18 in out of "excavation".
 PLANTING_HOLE_RADIUS_M = 18 * 0.0254
 
 
@@ -33,7 +35,7 @@ def _diggers(ctx: CheckContext):
                 yield f"{element.tag}-P{k + 1}", box(x - half, y - half, x + half, y + half)
         elif isinstance(element, Plant):
             ptype = types.get(element.type_ref)
-            if ptype is not None and ptype.form in ("tree", "shrub"):
+            if ptype is not None and ptype.form == "tree":
                 yield element.tag, Point(element.position.xy_m).buffer(PLANTING_HOLE_RADIUS_M)
         elif isinstance(element, RainGarden):
             yield element.tag, Polygon([p.xy_m for p in element.outline])

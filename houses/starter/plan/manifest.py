@@ -16,6 +16,8 @@ from typehaus.library import (
     TREX_ENHANCE_BASICS_PRODUCT,
     ALL_DUCT_PRODUCT_TYPES,
     ALL_ELECTRICAL_DEVICE_TYPES,
+    PLANT_MATERIALS,
+    PLANT_TYPES,
     STANDARD_DOOR_TYPES,
     STARTER_FURNITURE_PRODUCTS,
     STARTER_FURNITURE_TYPES,
@@ -28,7 +30,7 @@ from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts
                   electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
                   furnace_vent, kitchen, kitchen_types, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
-from plan import earthwork, window_wells
+from plan import earthwork, landscape, window_wells
 from plan.storeys import basement, garage, garage_foundation, main, upper
 
 format_version = 1
@@ -45,7 +47,8 @@ _WINDOW_TYPES = tuple(
 
 _library = Library(
     materials=(*siding_selection.with_selected_siding(assemblies.MATERIALS),
-               *mep_types.VANITY_MATERIALS, *kitchen_types.KITCHEN_MATERIALS),
+               *mep_types.VANITY_MATERIALS, *kitchen_types.KITCHEN_MATERIALS,
+               *PLANT_MATERIALS),
     assemblies=(*assemblies.ASSEMBLIES, mep_types.HP_PAD, mep_types.HP_STAND,
                 *exterior.ASSEMBLIES, *GARAGE_ASSEMBLIES),
     construction_rules=tuple(assemblies.CONSTRUCTION_RULES),
@@ -73,6 +76,8 @@ _library = Library(
     equipment_types=mep_types.EQUIPMENT_TYPES,
     register_types=mep_types.REGISTER_TYPES,
     duct_product_types=(*ALL_DUCT_PRODUCT_TYPES, *ducts.DUCT_PRODUCT_TYPES),
+    # Illustrative planting: counted in the takeoff, never priced (plan/landscape.py).
+    plant_types=PLANT_TYPES,
     circuits=tuple(circuits.CIRCUITS),
     # Opt-in: every junction between library assemblies, starred where a permit set needs it.
     transitions=GENERIC_TRANSITIONS,
@@ -137,6 +142,8 @@ PLAN = (
         [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *main.FLOOR,
          *main.FLOOR_OPENINGS, *main.BEAMS, *main.STAIRS, *main.RAILINGS,
          *main.ALARMS, *placeables.MAIN_PLACEABLES, *kitchen.KITCHEN, *exterior.SLABS, *exterior.STAIRS,
+         *landscape.RAIN_GARDENS, *landscape.FRONT_PLANTS, *landscape.BACK_PLANTS,
+         *landscape.DOOR_SHRUBS,
          *_on(PLUMBING_ON, mep.DECK_HOLES_MAIN, plumbing.DRAINS_MAIN, plumbing.VENTS_MAIN,
               plumbing.CLEANOUTS_MAIN, mep.LAUNDRY_MAIN, mep.CLEANOUTS_LAUNDRY, mep.VENT_LAUNDRY,
               supply.HOSE_BIBS_MAIN, supply.HOSE_BIB_SEALS_MAIN, supply.HOSE_BIB_BACKING_MAIN),

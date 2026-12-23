@@ -28,6 +28,8 @@ class PlantType(HausModel):
     common_name: str = ""
     form: Literal["grass", "perennial", "groundcover", "shrub", "tree",
                   "vegetable"] = "perennial"
+    # A species shape in ``resolve/plant_habits`` (3D only); empty draws the form's own.
+    habit: str = ""
     mature_height: Length
     mature_spread: Length
     # A ``Material`` tag carrying the render colour (``Material.color``).

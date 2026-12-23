@@ -2,7 +2,7 @@
 # Natural gas (P6b): the furnace only; the water heater is a heat pump and the range and
 # dryer are electric.
 #
-# The meter stands on the south wall at x=20'-10", between D-101's stoop and WIN-105,
+# The meter stands on the south wall at x=24'-9 3/4", between WIN-105 and the electric meter,
 # clear of the furnace's vent pair and the range hood. Schedule 40 black steel (NFPA 54
 # 5.6.2) enters the rim band 18" over grade, drops into the basement and runs to the furnace
 # through its shutoff and sediment trap (NFPA 54 9.6.4, 9.6.8). 40 CFH at 0.5 in. w.c.: 3/4"
@@ -13,7 +13,7 @@ from typehaus import PipeAccessory, PipeAccessoryKind, PipeRun, PipeSystem, inch
 
 GAS_BASEMENT = [
     PipeRun(uid="Z7JMP7ZH1W", tag="PR-B-GAS-MAIN", system=PipeSystem.GAS,
-            path=(pt(inch(250), inch(-12)), pt(inch(250), inch(14)), pt(inch(250), inch(14)),
+            path=(pt(inch(297.75), inch(-12)), pt(inch(297.75), inch(14)), pt(inch(297.75), inch(14)),
                   pt(inch(200), inch(14))),
             diameter=inch(0.75), material="steel",
             elevations=(inch(99.375), inch(99.375), inch(89), inch(89)),

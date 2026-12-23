@@ -24,7 +24,7 @@ from typehaus import (
 from typehaus.model import Location, WallAttachment
 
 SERVICE_DEVICES = [
-    # Glass about 5' above grade; east of WIN-105, over the lateral at x=33'.
+    # Glass about 5' above grade; east of WIN-105, over the lateral at x=28'-6".
     ElectricalDevice(uid="WK79DWKCXF", tag="ED-M-METER", kind=DeviceKind.METER, type_ref="ED-T-METER-200",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(24)),
                      location=Location(attachment=WallAttachment(
@@ -58,7 +58,7 @@ GROUNDING = [
     GroundingElectrode(uid="9C6YH4Z5ZX", tag="GE-CEE", kind="concrete_encased", position=pt(inch(345), inch(11)),
                        top_elevation=inch(-96), host_ref="FT-B-S",
                        description="Concrete-encased electrode stub, inside face of W-B-S"),
-    # 3' off the south wall, east of the power lateral, 6' apart; tops 6" below grade.
+    # 3' off the south wall, 6' apart, between the house and the power lateral; tops 6" below grade.
     GroundingElectrode(uid="8HN3NQ18BX", tag="GE-ROD-1", kind="rod", position=pt(ft(36), ft(-3)),
                        top_elevation=inch(-30)),
     GroundingElectrode(uid="QMHVFNET2V", tag="GE-ROD-2", kind="rod", position=pt(ft(42), ft(-3)),

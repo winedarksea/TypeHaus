@@ -1,9 +1,10 @@
 """Procedural low-poly plant models: prototypes the viewer and the GLB both instance.
 
-Each :class:`PlantType` gets ``VARIANTS`` seeded prototypes built by its ``form``
-(``resolve/plant_forms.py``) in UNIT space — spread 1 (a circle of radius 0.5), height 1,
-root at the origin, z up — which a plant scales to its own spread and height. An espaliered
-plant is not a shared prototype: its model is built from its trellis, in metres.
+Each :class:`PlantType` gets ``VARIANTS`` seeded prototypes built by its ``habit`` (a species
+shape, ``resolve/plant_habits``) or else its ``form`` (``resolve/plant_forms.py``), in UNIT
+space — spread 1 (a circle of radius 0.5), height 1, root at the origin, z up — which a plant
+scales to its own spread and height. An espaliered plant is not a shared prototype: its model
+is built from its trellis, in metres.
 
 Deterministic by construction: every random draw comes from ``random.Random(seed string)``,
 which hashes a string the same way on every run (``hash()`` is salted and never used).
@@ -285,8 +286,16 @@ def prototype_ref(type_tag: str, k: int) -> str:
 
 def build_prototype(ptype, k: int) -> PlantPrototype:
     from typehaus.resolve.plant_forms import FORM_BUILDERS
+    from typehaus.resolve.plant_habits import HABIT_BUILDERS
 
     mesh = MeshBuilder(rng=random.Random(f"{ptype.tag}#{k}"))
+    # A species' own shape first; an unknown habit draws its form (integrity.plant_type_ref).
+    habit = HABIT_BUILDERS.get(ptype.habit)
+    if habit is not None:
+        habit(mesh)
+        mesh.normalise_unit()
+        return PlantPrototype(ref=prototype_ref(ptype.tag, k), parts=mesh.parts(),
+                              form=ptype.form, type_ref=ptype.tag)
     # A tree's or a vegetable's "bloom" worth drawing is its fruit.
     flag = (ptype.fruit_material if ptype.form in ("tree", "vegetable")
             else ptype.bloom_material)

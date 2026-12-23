@@ -1,4 +1,4 @@
-"""Every plant, bed, accent and pocket names something that exists."""
+"""Every plant, bed, accent, pocket and habit names something that exists."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.floors import Slab
 from typehaus.model.landscape import Plant, PlantingBed, Trellis
+from typehaus.resolve.plant_habits import HABIT_BUILDERS
 
 
 def _error(msg: str, tag: str) -> Finding:
@@ -20,6 +21,9 @@ def plant_type_ref(ctx: CheckContext) -> list[Finding]:
     materials = {m.tag for m in plan.library.materials}
     out: list[Finding] = []
     for ptype in plan.library.plant_types:
+        if ptype.habit and ptype.habit not in HABIT_BUILDERS:
+            out.append(_error(f"plant type {ptype.tag} names habit {ptype.habit!r}, which "
+                              f"resolve/plant_habits does not draw", ptype.tag))
         for role in ("foliage", "bloom", "stem", "fruit"):
             ref = getattr(ptype, f"{role}_material")
             if ref and ref not in materials:
