@@ -52,6 +52,7 @@ from typehaus.emit.draw.schedules.structural_notes import (
 )
 from typehaus.emit.draw.sheet_bind import bound, index_bound, paged, run_on
 from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
+from typehaus.emit.draw.sheet_groups import share_sheets
 from typehaus.emit.draw.sheet_manifest import index_entry, issue_id
 from typehaus.emit.draw.sheet_sets import (
     BOTH_SETS,
@@ -174,13 +175,15 @@ def _every(model: ResolvedModel, preferences: Preferences | None,
            profile: JurisdictionProfile | None, paper: tuple[float, float],
            house_dir: Path | None, report: CheckReport | None,
            engineered: bool) -> list[SheetSpec]:
-    """Every sheet of the house as it lays them out, before continuations."""
+    """Every sheet of the house as it lays them out, then as the engine groups the rest, before
+    continuations."""
     layout = preferences.print_options.sheets if preferences is not None else ()
     listed = frozenset(view_id for sheet in layout for view_id, _scale in sheet.views)
     base = [*_general_sheets(model, profile, preferences, paper, house_dir),
             *_level_sheets(model, preferences, profile, paper, house_dir, report, engineered,
                            listed)]
-    return lay_out(base, layout, _listed_details(model, listed))
+    laid = lay_out(base, layout, _listed_details(model, listed))
+    return share_sheets(laid, model, preferences, paper, listed)
 
 
 def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
@@ -197,10 +200,11 @@ def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
         preferences = None
     known = has_items(model.plan, model, preferences)
     profile = resolve_profile(preferences) if preferences is not None else None
-    try:
-        return _every(model, preferences, profile, ARCH_D, None, None, known)
-    except PrintLayoutError:
-        return _every(model, None, profile, ARCH_D, None, None, known)
+    with set_review_stamp(review_stamp_for(preferences)):
+        try:
+            return _every(model, preferences, profile, ARCH_D, None, None, known)
+        except PrintLayoutError:
+            return _every(model, None, profile, ARCH_D, None, None, known)
 
 
 def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,

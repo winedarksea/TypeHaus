@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.view_index import view_index
 
 if TYPE_CHECKING:
@@ -33,6 +33,19 @@ def open_items_table(model: ResolvedModel, items: Sequence[OpenItem]) -> Schedul
                                for n, item in enumerate(items, 1)),
                          notes=(count_note(model, [n for n, item in enumerate(items, 1)
                                                    if item.counted], len(items)),))
+
+
+def one_list(blocks: Sequence[ScheduleBlock]) -> list[ScheduleBlock]:
+    """``blocks`` of one sheet with the open items of its several views in one numbered table,
+    where the last of them stood. A table whose note cites its numbers stays as it is."""
+    lists = [block for block in blocks if isinstance(block, ScheduleTable)
+             and block.title == TITLE and not block.notes]
+    if len(lists) < 2 or len({block.columns for block in lists}) > 1:
+        return list(blocks)
+    rows = [row[1:] for block in lists for row in block.rows]
+    whole = replace(lists[-1], rows=tuple((str(n), *row) for n, row in enumerate(rows, 1)))
+    dropped = {id(block) for block in lists[:-1]}
+    return [whole if block is lists[-1] else block for block in blocks if id(block) not in dropped]
 
 
 def count_note(model: ResolvedModel, counted: Sequence[int], total: int) -> str:

@@ -36,6 +36,8 @@ class SheetView:
     #: A table view's tables, in order. With neither these nor a ``scene`` (the cover) a view
     #: is a page of its own and shares it with nothing.
     blocks: BlocksFn | None = None
+    #: Tables of about that size, to measure with where making ``blocks`` runs the checks.
+    sized: BlocksFn | None = None
     #: Whether its tables spread across the page rather than stack down each column.
     level: bool = True
     #: The number in its caption, kept when a set leaves out a neighbour.
@@ -69,6 +71,9 @@ class SheetSpec:
     # title — ``{"storey": "main"}`` on the plan sheets.
     keywords: Mapping[str, str] = field(default_factory=dict)
     views: tuple[SheetView, ...] = ()
+    #: The engine's own grouping (``sheet_groups``): its drawings may take a smaller scale than
+    #: their views say where they turn out not to fit.
+    steps_down: bool = False
     #: How many pages ``page`` runs to where no ``blocks`` say; asked once its number is settled.
     pages: Callable[[], int] | None = None
 
@@ -94,9 +99,9 @@ def drawing_sheet(number: str, title: str, view_id: str, scene: SceneFn, *,
 
 def table_sheet(view_id: str, title: str, page: PageFn, blocks: BlocksFn | None = None, *,
                 pages: Callable[[], int] | None = None, level: bool = True,
-                **spec: Any) -> SheetSpec:
+                sized: BlocksFn | None = None, **spec: Any) -> SheetSpec:
     """A table page and its continuation sheets. ``page`` writes ``blocks``."""
-    view = SheetView(view_id, title, blocks=blocks, level=level,
+    view = SheetView(view_id, title, blocks=blocks, level=level, sized=sized,
                      sets=spec.get("sets", BOTH_SETS))
     return SheetSpec(DEFAULT_SHEETS[view_id], title, page=page, pages=pages, views=(view,),
                      **spec)

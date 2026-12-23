@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.callouts import link_callouts
 from typehaus.emit.draw.keyed_notes import one_numbering
-from typehaus.emit.draw.paper import NTS_LABEL
+from typehaus.emit.draw.paper import ARCH_SCALES, NTS_LABEL
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _render_nodes
 from typehaus.emit.draw.print_report import built_scene, on_view, report, report_scene
 from typehaus.emit.draw.save_sheet import save_sheet
@@ -80,10 +80,11 @@ class PlacedView:
 def write_view_sheet(pdf, model, number: str, title: str, *,
                      views: Sequence[SheetView], continues: str = "",
                      blocks: Sequence[ScheduleBlock] = (),
-                     tables: Sequence[ScheduleBlock] = ()) -> None:
+                     tables: Sequence[ScheduleBlock] = (), steps_down: bool = False) -> None:
     """Compose ``views`` onto one sheet (a ``SheetSpec.page``) with their schedules, the
     ``blocks`` that fit; ``continues`` is the sheet they are on instead. ``tables`` are ones the
-    house put on the sheet: as much as fits prints here, the rest on ``continues``."""
+    house put on the sheet: as much as fits prints here, the rest on ``continues``.
+    ``steps_down``: the engine grouped them, so they take a smaller scale rather than not fit."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -91,6 +92,8 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
 
     size = current_paper()
     placed = _placed(views, model, size, number)
+    while steps_down and not _all_in(placed, model, size) and (fewer := smaller(views)):
+        views, placed = fewer, _placed(fewer, model, size, number)
     scenes, keyed = one_numbering([item.scene for item in placed])
     placed = [replace(item, scene=scene) for item, scene in zip(placed, scenes, strict=True)]
     own = () if blocks or tables else _own_blocks(placed, model)
@@ -188,6 +191,29 @@ def schedules_fit(views: Sequence[SheetView], model, number: str,
         placed, blocks, content_box(size), size) is not None
 
 
+def views_fit(views: Sequence[SheetView], model, number: str, size: Size) -> bool:
+    """Whether ``views`` fit their sheet with the tables that go with them, if any, as tables."""
+    return _all_in(_placed(views, model, size, number), model, size)
+
+
+def smaller(views: Sequence[SheetView]) -> tuple[SheetView, ...] | None:
+    """``views`` with each one held to a scale a step down; ``None`` at the end of the ladder."""
+    labels = [label for _scale, label in ARCH_SCALES]
+    if any(view.scale == labels[-1] for view in views):
+        return None
+    return tuple(replace(view, scale=labels[labels.index(view.scale) + 1])
+                 if view.scale in labels else view for view in views)
+
+
+def _all_in(placed: list[PlacedView], model, size: Size) -> bool:
+    scenes, keyed = one_numbering([item.scene for item in placed])
+    area = _area(size, bool(keyed) or any(scene.notes for scene in scenes), False)
+    own = _own_blocks(placed, model)
+    if own:
+        return _with_tables(placed, own, area, size) is not None
+    return pack([item.cell for item in placed], area, keep_out(size)) is not None
+
+
 def _deepest(placed: Sequence[PlacedView]) -> float:
     return max(item.caption.size(item.cell[0])[1] for item in placed)
 
@@ -208,9 +234,11 @@ def _cells(placed: Sequence[PlacedView]) -> list[tuple[float, float]]:
 
 
 def _levelled(placed: list[PlacedView]) -> list[PlacedView]:
-    """Plans at one scale stand at one height, so their walls and captions line up."""
+    """Plans at one scale stand at one height, so their walls and captions line up. Enlarged
+    ones are cut from different parts of the house and have no wall in common."""
     if len({item.frame.scale for item in placed}) > 1 or not all(
-            item.view.north_arrow for item in placed):
+            item.view.north_arrow and not item.view.id.startswith("enlarged.")
+            for item in placed):
         return placed
     per = 12.0 / placed[0].frame.scale
     spans = [(f.center[1] - f.viewport[3] * per / 2.0, f.center[1] + f.viewport[3] * per / 2.0)

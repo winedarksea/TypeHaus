@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import re
 
-
 #: Every sheet number in a conforming set. ``A-301.1`` is the authored-section variant and
 #: is deliberately admitted — a decimal suffix is how NCS numbers a sheet inserted into an
 #: existing sequence. A derived detail series nests one more (``A-560.1.1``, its head).
