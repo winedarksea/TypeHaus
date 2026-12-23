@@ -16,6 +16,8 @@ from typehaus.checks.structural.braced_wall_panels import (
 )
 from typehaus.checks.structural.bracing_eval import LineEvaluation, PanelGrade, evaluate_storey
 from typehaus.checks.structural.bracing_tables import MIN_END_HOLDOWN_LB
+from typehaus.emit.draw.model_memo import memo
+from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.findings import Finding
 from typehaus.hardware.catalog import AllowableLoads, allowable_for_model
@@ -91,6 +93,12 @@ class HoldDown:
     allowable: AllowableLoads | None
 
 
+def drawn_lines(model: ResolvedModel, storey: str) -> list[BracedWallLine]:
+    """``braced_wall_lines``, once a model: for drawing only, which never mutates it."""
+    return list(memo(model, ("braced_lines", storey),
+                     lambda: braced_wall_lines(model, storey)))
+
+
 def line_marks(model: ResolvedModel) -> dict[Key, str]:
     """``(storey, tag) -> mark``: numbers west to east, letters south to north, ``SW`` for an
     engineered wall. House-wide."""
@@ -100,7 +108,7 @@ def line_marks(model: ResolvedModel) -> dict[Key, str]:
     marks: dict[Key, str] = {}
     engineered = 0
     for storey in model.plan.storeys:
-        for line in braced_wall_lines(model, storey.tag):
+        for line in drawn_lines(model, storey.tag):
             key = (storey.tag, line.tag)
             if line.kind == KIND_ENGINEERED:
                 engineered += 1
@@ -133,10 +141,16 @@ def _letter(index: int) -> str:
 
 def sheet_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
     """Every marked line on ``storey``'s level, each graded on its own storey."""
+    # Keyed on the set too: a finding's words may cite its sheets.
+    return list(memo(model, ("sheet_lines", storey, id(view_index(model))),
+                     lambda: _sheet_lines(model, storey)))
+
+
+def _sheet_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
     marks = line_marks(model)
     out = []
     for tag in model.plan.level_of(storey):
-        lines = braced_wall_lines(model, tag)
+        lines = drawn_lines(model, tag)
         graded = {e.line.tag: e for e in evaluate_storey(model, tag)}
         panels = resolved_braced_wall_panels(model, tag, lines)[0]
         for line in lines:
@@ -182,7 +196,7 @@ def place_names(model: ResolvedModel, storey: str) -> dict[str, str]:
     """``storey tag -> "House"``, empty where the level's lines are all in one place."""
     here = [tag for tag in model.plan.level_of(storey)
             if any(line.kind not in (KIND_FOUNDATION, KIND_INTERIOR)
-                   for line in braced_wall_lines(model, tag))]
+                   for line in drawn_lines(model, tag))]
     if len(here) < 2:
         return {}
     names = {}
