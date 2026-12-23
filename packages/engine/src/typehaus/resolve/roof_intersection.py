@@ -28,7 +28,7 @@ _EPS = 1e-6
 
 
 def dormers(plan) -> list[Dormer]:
-    return [e for e in plan.all_elements() if isinstance(e, Dormer)]
+    return list(plan.instances_of(Dormer))
 
 
 def deck_walls(plan) -> frozenset[str]:

@@ -81,6 +81,7 @@ def test_a_lateral_surcharge_enters_thrust_and_overturning_exactly() -> None:
     assert loaded.resisting_moment == bare.resisting_moment
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("pcf", [110.0, 130.0])
 def test_each_court_wall_carries_its_own_apron(catlin_plan, pcf) -> None:
     """§4c: one parallel apron per court wall, NET of displaced soil, both band ends."""
@@ -110,6 +111,7 @@ def test_each_court_wall_carries_its_own_apron(catlin_plan, pcf) -> None:
             assert any("relief and is not credited" in n for n in load.notes)
 
 
+@pytest.mark.slow
 def test_the_wall_records_carry_the_apron_surcharge(catlin_plan) -> None:
     """Each court wall's record quotes its apron by name, with the gross sensitivity and the
     capped section's moved rows (re-pinned 2026-11-23 from the engine: overturning, e, q,

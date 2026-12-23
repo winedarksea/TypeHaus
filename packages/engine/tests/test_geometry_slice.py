@@ -248,6 +248,7 @@ def test_the_dropped_span_the_old_rule_lost():
 
 # --- the sweep ------------------------------------------------------------------------
 
+@pytest.mark.slow
 @pytest.mark.parametrize("house", [
     pytest.param(CATLIN, id="catlin"),
     pytest.param(STARTER, id="starter", marks=pytest.mark.starter)])

@@ -68,6 +68,7 @@ def test_no_approval_means_no_reduction() -> None:
         assert reduced_slope_approval_is_valid(inch(4).meters, approval)
 
 
+@pytest.mark.slow
 def test_an_approval_on_small_pipe_is_a_drain_slope_fail(catlin_plan) -> None:
     """A FAIL, not an advisory: no official could have approved what the run claims."""
     from typehaus.checks.mep.plumbing_dwv import drain_slope
@@ -83,6 +84,7 @@ def test_an_approval_on_small_pipe_is_a_drain_slope_fail(catlin_plan) -> None:
     assert "reaches" in bad[0].message and "4" in bad[0].message
 
 
+@pytest.mark.slow
 def test_drain_slope_emits_a_code_ref(catlin_plan) -> None:
     """``mep.drain_slope`` is ``Tier.CODE`` and carried no ``code_ref`` at all — a latent
     ``test_permit_coverage.py`` failure waiting for a house with drains to reach the

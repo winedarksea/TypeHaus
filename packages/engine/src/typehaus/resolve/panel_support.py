@@ -19,7 +19,10 @@ def panel_support_clearance_m(
     """
     flashed = {solid.host_ref for solid in model.solids
                if solid.category == "opening_flashing_membrane"}
-    return max(_wall_clearance_m(model, w, ly, flashed, cfg)
+    from typehaus.resolve.cladding_trim.base import base_faces
+
+    faces = base_faces(model)
+    return max(_wall_clearance_m(model, w, ly, flashed, cfg, faces)
                for w, ly in _one_skin(model, wall, layer))
 
 
@@ -49,7 +52,7 @@ def _one_skin(model, wall, layer) -> list[tuple[ResolvedWall, ResolvedLayer]]:
     return skin
 
 
-def _wall_clearance_m(model, wall, layer, flashed, cfg) -> float:
+def _wall_clearance_m(model, wall, layer, flashed, cfg, faces) -> float:
     """Reserve the head metal and strip-in at the opening's resolved support plane.
 
     Direct-applied panels must seat over these laps at their valleys. Rainscreen
@@ -74,4 +77,4 @@ def _wall_clearance_m(model, wall, layer, flashed, cfg) -> float:
         panel_sheet = SHEET_24_GA_M if metal_trim else 0.0
         clearance = max(clearance, head_plane + cfg.sheet_m + cfg.perimeter_membrane_m
                         + panel_sheet - support)
-    return max(clearance, base_leg_depth_m(model, wall, layer))
+    return max(clearance, base_leg_depth_m(model, wall, layer, faces))

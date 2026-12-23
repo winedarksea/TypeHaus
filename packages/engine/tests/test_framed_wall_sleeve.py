@@ -54,6 +54,7 @@ def test_hydrant_protection_names_the_sleeve(catlin_plan, catlin_model_ro):
     assert f"sleeved by {_TAG}" in balcony[0].message
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("field", ["seal", "insulation"])
 def test_a_sleeve_that_states_no_seal_or_insulation_fails(catlin_plan, field):
     sleeve = catlin_plan.by_tag(_TAG)

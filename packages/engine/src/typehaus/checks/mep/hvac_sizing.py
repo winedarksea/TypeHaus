@@ -26,7 +26,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding
 
 # Manual S §2: the minimum-compressor heating sizing factor. A modulating heat pump's
@@ -113,7 +113,8 @@ def heat_pump_turndown(ctx: CheckContext) -> list[Finding]:
     from typehaus.takeoff.hvac import heating_zones
 
     cid = "mep.heat_pump_turndown"
-    zones, _ = heating_zones(ctx.model, ctx.preferences)
+    zones, _ = shared(ctx, "mep.heating_zones",
+                      lambda: heating_zones(ctx.model, ctx.preferences))
     out: list[Finding] = []
     if not zones:
         return [_unknown(cid, "no Equipment carries a heating_ratings table")]

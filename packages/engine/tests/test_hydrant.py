@@ -359,6 +359,7 @@ def test_the_freeze_depth_rule_passes_on_the_house_as_built(catlin_model):
     assert "PA-G-HYD-SEAT" in messages and "PA-G-HYD-VB" in messages
 
 
+@pytest.mark.slow
 def test_a_sleeve_the_run_misses_does_not_protect_it(catlin_model):
     """The defect this fixture's move came out of, pinned as a rule rather than as geometry.
 
@@ -424,6 +425,7 @@ def test_the_yard_hydrant_and_the_wall_hydrants_are_graded_differently(catlin_mo
         assert "below grade" not in message
 
 
+@pytest.mark.slow
 def test_a_shallow_supply_run_fails_the_freeze_depth_rule(catlin_model):
     """A rule that only ever passes proves nothing. Raise the run to 3' below grade and it
     must fail. *Below grade* — the depth the rule grades is bury, and grade is 2'-6" under
@@ -449,6 +451,7 @@ def test_a_shallow_supply_run_fails_the_freeze_depth_rule(catlin_model):
     assert "36\"" in failures[0].message and "72\"" in failures[0].message
 
 
+@pytest.mark.slow
 def test_a_run_that_surfaces_mid_way_fails_even_with_deep_ends(catlin_model):
     """The failure people actually get: a supply routed up into the building and back down
     freezes at the high point, not at its ends."""

@@ -43,6 +43,23 @@ def _index(model, report, preferences=None, sets="full", paper=ARCH_D):
     return build_sheet_index(model, preferences, paper=paper, report=report, sets=sets)
 
 
+@pytest.fixture(scope="module")
+def laid_out(catlin_model_ro, catlin_model_report):
+    """``(printed, every)`` for a layout, as ``build_sheet_index`` settles them before it
+    draws every table to count its pages: that count is nine tenths of a build."""
+    from typehaus.emit.draw import sheets
+    from typehaus.emit.draw.house_layout import checked_overrides, kept
+
+    def arrange(preferences=None, sets="full"):
+        every = sheets._every(catlin_model_ro, preferences, None, ARCH_D, None,
+                              catlin_model_report, True)
+        checked_overrides(every, preferences)
+        return [spec for sheet in every
+                if (spec := kept(sheet, sets, preferences)) is not None], every
+
+    return arrange
+
+
 @pytest.mark.parametrize(("prefs", "said"), [
     (lambda: _prefs({**NORTH_SOUTH, "views": ["elevation.nort"]}), "did you mean elevation.north"),
     (lambda: _prefs({**NORTH_SOUTH, "number": "A-203", "views": ["elevation.north"]}),
@@ -55,37 +72,36 @@ def test_a_layout_naming_nothing_stops_before_drawing(catlin_model_ro, catlin_mo
         _index(catlin_model_ro, catlin_model_report, prefs())
 
 
-def test_merged_views_move_their_references(catlin_model_ro, catlin_model_report):
+def test_merged_views_move_their_references(laid_out):
     """Two elevations on one sheet; the permit set drops one by id."""
     from typehaus.emit.draw.house_layout import index_of
 
-    merged = _index(catlin_model_ro, catlin_model_report, _prefs(NORTH_SOUTH))
+    merged, every = laid_out(_prefs(NORTH_SOUTH))
     numbers = [sheet.number for sheet in merged]
     assert "A-202" not in numbers and numbers.count("A-201") == 1
-    refs = index_of(merged, merged)
+    refs = index_of(merged, every)
     assert refs.cite("elevation.south") == "2/A-201"
     assert refs.cite("elevation.east") == "A-203"
-    permit = _index(catlin_model_ro, catlin_model_report,
-                    _prefs(NORTH_SOUTH, permit_drop=("elevation.south",)), sets="permit")
+    permit, _every = laid_out(_prefs(NORTH_SOUTH, permit_drop=("elevation.south",)), "permit")
     sheet = next(s for s in permit if s.number == "A-201")
     assert [view.id for view in sheet.views] == ["elevation.north"]
 
 
-def test_tables_share_a_sheet_and_are_cited_by_its_number(catlin_model_ro, catlin_model_report):
+def test_tables_share_a_sheet_and_are_cited_by_its_number(laid_out):
     """Tables beside a drawing go by the sheet; the cover still stands alone."""
     from typehaus.emit.draw.house_layout import index_of
 
     row = {"number": "E-603", "title": "Elevation and low voltage",
            "views": ["schedule.data", "elevation.north", "schedule.labels"]}
-    merged = _index(catlin_model_ro, catlin_model_report, _prefs(row))
-    refs = index_of(merged, merged)
+    merged, every = laid_out(_prefs(row))
+    refs = index_of(merged, every)
     assert [refs.cite(view) for view in row["views"]] == ["E-603"] * 3
     assert not {"E-605", "A-201"} & {sheet.number for sheet in merged}
     with pytest.raises(PrintLayoutError, match="general.cover is a page of its own"):
-        _index(catlin_model_ro, catlin_model_report,
-               _prefs({**row, "number": "G-001", "views": ["general.cover", "schedule.data"]}))
+        laid_out(_prefs({**row, "number": "G-001", "views": ["general.cover", "schedule.data"]}))
 
 
+@pytest.mark.slow
 def test_a_number_a_schedule_continues_on_to_is_taken(
         catlin_model_ro, catlin_model_report, monkeypatch):
     """The bid packages and the check read every page of a view; its reference is the first."""
@@ -102,8 +118,7 @@ def test_a_number_a_schedule_continues_on_to_is_taken(
                _prefs({**NORTH_SOUTH, "number": "S-602.1"}))
 
 
-def test_a_listed_detail_takes_nothing_else_out_of_the_permit_set(catlin_model_ro,
-                                                                  catlin_model_report):
+def test_a_listed_detail_takes_nothing_else_out_of_the_permit_set(catlin_model_ro, laid_out):
     """A page is in the permit set for its starred details: list them all elsewhere and the
     rest still print, and a full-set view listed beside a permit one prints with it."""
     from typehaus.emit.draw.callouts import detail_pages, detail_view_id, is_starred
@@ -111,7 +126,7 @@ def test_a_listed_detail_takes_nothing_else_out_of_the_permit_set(catlin_model_r
 
     def permit(*rows):
         prefs = _prefs(*rows)
-        found = _index(catlin_model_ro, catlin_model_report, prefs, sets="permit")
+        found, _every = laid_out(prefs, "permit")
         return {v.id for s in found for v in s.views}, left_out(found, prefs)
 
     page = next(p for p in detail_pages(catlin_model_ro)
@@ -126,17 +141,15 @@ def test_a_listed_detail_takes_nothing_else_out_of_the_permit_set(catlin_model_r
     assert len(said) == 1 and said[0].startswith("A-650 Details") and "permit_add" in said[0]
 
 
-def test_the_permit_legend_and_notes_cite_only_what_it_prints(catlin_model_ro,
-                                                              catlin_model_report):
+def test_the_permit_legend_and_notes_cite_only_what_it_prints(catlin_model_ro, laid_out):
     from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.schedules.architectural import symbol_rows
     from typehaus.emit.draw.schedules.structural_notes import where_to_find
     from typehaus.emit.draw.view_index import set_view_index
 
-    full = _index(catlin_model_ro, catlin_model_report)
-    permit = _index(catlin_model_ro, catlin_model_report, sets="permit",
-                    preferences=_prefs(permit_drop=("schedule.engineering", "schedule.windows")))
-    with set_view_index(index_of(permit, full)):
+    permit, every = laid_out(
+        _prefs(permit_drop=("schedule.engineering", "schedule.windows")), "permit")
+    with set_view_index(index_of(permit, every)):
         legend = " ".join(" ".join(row) for row in symbol_rows(catlin_model_ro))
         limits = " ".join(where_to_find(catlin_model_ro, None))
     cited = set(_CITED.findall(legend))
@@ -213,7 +226,8 @@ def test_a_bad_layout_stops_the_print_with_its_message(tmp_path):
     assert "print blocked: preferences.toml [[print.sheets]] A201" in result.output
 
 
-def test_a_section_bubble_and_its_detail_link_to_each_other(catlin_model_ro, catlin_model_report):
+@pytest.mark.slow
+def test_a_section_bubble_and_its_detail_link_to_each_other(catlin_model_ro, catlin_sheet_index):
     pytest.importorskip("matplotlib")
     from matplotlib import pyplot as plt
 
@@ -221,7 +235,7 @@ def test_a_section_bubble_and_its_detail_link_to_each_other(catlin_model_ro, cat
     from typehaus.emit.draw.sheet_geometry import border_box
     from typehaus.emit.draw.sheet_writer import compose_sheet, set_paper
 
-    sheets = {s.number: s for s in _index(catlin_model_ro, catlin_model_report)}
+    sheets = {s.number: s for s in catlin_sheet_index(paper=ARCH_D)}
     section, detail = sheets["A-301"], sheets["A-580"]
     with collect_links() as links, set_paper(ARCH_D):
         plt.close(compose_sheet(section.scene(catlin_model_ro), section, catlin_model_ro,

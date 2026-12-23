@@ -8,6 +8,7 @@ page).
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import replace
 from functools import partial
 from io import BytesIO
@@ -48,7 +49,7 @@ from typehaus.emit.draw.schedules.structural_notes import (
     _write_structural_notes,
     structural_note_blocks,
 )
-from typehaus.emit.draw.sheet_bind import bound, paged, run_on
+from typehaus.emit.draw.sheet_bind import bound, index_bound, paged, run_on
 from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
 from typehaus.emit.draw.sheet_manifest import index_entry
 from typehaus.emit.draw.sheet_sets import (
@@ -326,7 +327,9 @@ def draw_sheet(pdf, sheet: SheetSpec, model: ResolvedModel) -> None:
         if sheet.page is not None:
             sheet.page(pdf, model, sheet.number, sheet.title)
         elif sheet.scene is not None:
-            fig = compose_sheet(built_scene(sheet.scene, model), sheet, model, size=sheet.size)
+            scene, index = built_scene(sheet.scene, model), index_bound(sheet)
+            with set_view_index(index) if index is not None else nullcontext():
+                fig = compose_sheet(scene, sheet, model, size=sheet.size)
             save_sheet(pdf, fig, sheet.number)
 
 

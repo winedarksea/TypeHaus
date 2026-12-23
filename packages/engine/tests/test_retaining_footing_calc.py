@@ -61,15 +61,14 @@ _WALLS = ("W-SG-W2", "W-SG-E2", "W-SG-S")
 
 
 @pytest.fixture(scope="module")
-def geometry_and_case(catlin_plan):
+def geometry_and_case(catlin_plan, catlin_model_ro):
     """``W-SG-W2``'s geometry and the governing case, straight out of the module."""
     from typehaus.engineering import retaining_basis as rb
     from typehaus.engineering.registry import EngineeringContext
     from typehaus.engineering.soil import presumptive
     from typehaus.model.structure import FoundationWall
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
     wall = next(e for e in catlin_plan.all_elements()
                 if isinstance(e, FoundationWall) and e.tag == "W-SG-W2")

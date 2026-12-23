@@ -105,6 +105,7 @@ def test_every_ir_solid_is_a_closed_outward_manifold(house_model):
     assert not defects, "\n".join(defects[:40])
 
 
+@pytest.mark.slow
 def test_every_drawn_placeable_is_a_closed_outward_manifold(house_model):
     defects = [f"{item.tag} ({item.type_ref}) {type(primitive.solid).__name__}: {problem}"
                for item, primitives in drawn_placeables(house_model)
@@ -132,6 +133,7 @@ def test_billed_solid_volume_is_the_exact_solid(house_model):
     assert not wrong, "\n".join(wrong)
 
 
+@pytest.mark.slow
 def test_overlap_ratchet(catlin_model_ro, request):
     live = {f"{a}|{b}": [count, round(volume, 6)]
             for (a, b), (count, volume) in sorted(overlaps(catlin_model_ro.geometry).items())}

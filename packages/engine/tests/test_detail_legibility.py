@@ -16,6 +16,7 @@ import math
 
 import re
 
+import pytest
 from typehaus.emit.draw.detail_components.geometry import flashing_nodes
 from typehaus.emit.draw.details import build_detail, derive_detail_slices
 from typehaus.emit.draw.palette import detail_fill, detail_hatch
@@ -257,6 +258,7 @@ def test_the_roof_ladder_steps_the_same_way_the_roof_stacks(catlin_model):
         f"{targets}")
 
 
+@pytest.mark.slow
 def test_every_roof_label_lands_inside_the_band_it_names(catlin_model):
     """The arrow end is *measured* off the band, so this is exact, not approximate.
 

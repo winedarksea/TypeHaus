@@ -211,6 +211,7 @@ def test_coupled_model_refuses_missing_site_and_column_inputs() -> None:
     assert "soil-support modulus" in result.unresolved[0]
 
 
+@pytest.mark.slow
 def test_coupled_plate_model_equilibrates_and_converges() -> None:
     """Convergence asserted where it exists, and the coarse mesh labelled for what it is.
 
@@ -289,6 +290,7 @@ def _catlin_context():
     return EngineeringContext(plan=result.plan, model=model)
 
 
+@pytest.mark.slow
 def test_the_study_reads_the_authored_court_and_not_a_literal() -> None:
     """**The lint that stops the two bodies of code drifting apart again.**
 
@@ -337,6 +339,7 @@ def test_the_study_reads_the_authored_court_and_not_a_literal() -> None:
     assert walls.tie == CourtWallTags().tie
 
 
+@pytest.mark.slow
 def test_the_literal_basis_agrees_with_the_model_it_stands_in_for() -> None:
     """``default_design_input()`` is the no-plan fallback; a fallback that lies is worse.
 

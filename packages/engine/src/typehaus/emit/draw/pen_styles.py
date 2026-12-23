@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from typehaus.emit.draw.door_symbols import DOOR_SYMBOL_NAMES
-from typehaus.emit.draw.lineweights import PT_PER_MM
+from typehaus.emit.draw.lineweights import PT_PER_MM, printed_pt
 from typehaus.emit.draw.scene import Polyline, Pt
 from typehaus.emit.draw.typography import paper_in_per_model_in
 
@@ -302,10 +302,12 @@ def _stroke_pt(node: Polyline) -> tuple[str, float]:
     A layer whose default weight is ``0.0`` is a layer that is **not stroked** — ``A-AREA-IDEN``
     carries room identification, not linework — and stays unstroked whatever a node asks for.
     That entry is a suppression, not a thin pen.
+
+    Either weight prints through ``lineweights.PRINTED``.
     """
     color, layer_pt = _LAYER_STYLE.get(node.layer, ("#333", 0.6))
     if layer_pt <= 0.0:
         return color, 0.0
     if "lineweight" not in node.model_fields_set:
-        return color, layer_pt
-    return color, node.lineweight * _PT_PER_MM
+        return color, printed_pt(layer_pt / _PT_PER_MM)
+    return color, printed_pt(node.lineweight)

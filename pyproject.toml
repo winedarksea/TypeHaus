@@ -50,8 +50,9 @@ python_version = "3.11"
 strict = true
 mypy_path = "packages/engine/src"
 
-# Bare `pytest` runs the complete suite. xdist with per-file distribution keeps each module
-# on one worker, so module-scoped house fixtures are built once rather than per test.
+# Bare `pytest` runs the default tier; `--all-tests` adds `slow` and `starter`. xdist with
+# per-file distribution keeps each module on one worker, so module-scoped house fixtures are
+# built once rather than per test.
 #
 # This is the *only* pytest config in the repo. packages/engine/pytest.ini used to shadow
 # it — pytest picks the rootdir by walking up from the arguments, so `pytest
@@ -59,21 +60,20 @@ mypy_path = "packages/engine/src"
 # from the repo root ran parallel. One file, one rootdir, one set of addopts.
 [tool.pytest.ini_options]
 testpaths = ["packages/engine/tests"]
-addopts = "-q -n 6 --dist loadfile -p no:cacheprovider"
-# Standard verification deselects `slow` and `starter`; `scripts/verify.sh --full` and bare
-# pytest run everything, so neither is a quarantine. Mark a MODULE (module-level
-# `pytestmark = pytest.mark.slow`) rather than scattering per-test marks: the unit that costs
-# real time here is a module's shared fixture, and `--dist loadfile` schedules by module too.
+addopts = "-q -n 6 --dist loadfile --no-loadscope-reorder -p no:cacheprovider"
+# --no-loadscope-reorder: xdist would start the modules with the MOST tests first and leave the
+# heavy ones until last; tests/_suite_selection.py orders them by recorded CPU instead.
 #
-# Earn `slow` — measure with `--durations` first. A module marked `slow` that is no longer
-# slow is just a test nobody runs. Keep focused unit tests in the standard tier.
+# `slow` and `starter` run when a file is named, with `--all-tests`, and in
+# `scripts/verify.sh --full`. Mark a test `slow` when one of its phases passes 5 CPU-seconds
+# (`--record-costs` lists them): the module when its shared fixture is the cost, else the test.
 #
 # `starter` is applied for you to any test whose fixtures reach `starter_dir` (conftest.py);
 # mark by hand only a test that reads `_helpers.STARTER` or a "starter" param directly.
 # A test that needs a red or empty house builds one from `houses/empty`, not the starter.
 markers = [
   "slow: whole-house exports and comparisons, permit rendering, end-to-end CLI and server flows",
-  "starter: builds, checks or edits houses/starter (the full Cape template); deselected by the standard gate",
+  "starter: builds, checks or edits houses/starter (the full Cape template); left out of the default run",
   "autorouter: real route searches on catlin; skipped unless --autorouter (run by hand after changing typehaus/routing/)",
 ]
 # Third-party noise only, not ours: FastAPI 0.141's own Body() on pydantic 2.13, and

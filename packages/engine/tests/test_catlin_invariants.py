@@ -141,6 +141,7 @@ def test_the_flood_threshold_stays_under_one_riser_of_step_down(catlin_model):
     )
 
 
+@pytest.mark.slow
 def test_the_landing_check_measures_the_step_the_curb_actually_makes(catlin_plan):
     """`code.R311_3_exterior_landing` must SEE the curb the test above measures.
 

@@ -203,6 +203,7 @@ def test_the_travel_line_is_clipped_at_the_break(catlin_floorplan, catlin_model)
 
 
 # ----------------------------------------------------------------- 5. the ledger
+@pytest.mark.slow
 def test_no_stair_line_is_doubled_on_a_landing_edge(catlin_floorplan, catlin_model):
     """One line per riser face, and each face drawn by exactly ONE owner.
 

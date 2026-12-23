@@ -168,14 +168,13 @@ def test_product_labels_key_on_the_section_and_the_price_key(catlin_plan) -> Non
 
 
 def test_the_estimate_row_carries_the_specified_product_and_no_price_moves(
-        catlin_plan, catlin_areas) -> None:
+        catlin_plan, catlin_areas, catlin_model_ro) -> None:
     """The label rides along and changes nothing: same totals, same rows, one more field."""
     from typehaus.cli.prices import estimate_costs, load_prices
-    from typehaus.resolve import resolve
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.product_labels import product_labels
 
-    model, _findings = resolve(catlin_plan)
+    model = catlin_model_ro
     bom = bill_of_materials(model)
     prices = load_prices(CATLIN)
     assert prices is not None, "catlin ships a prices.toml"
@@ -196,14 +195,15 @@ def test_the_estimate_row_carries_the_specified_product_and_no_price_moves(
                for r in body["rows"])
 
 
-def test_hardware_reads_its_product_off_the_bom_row(catlin_plan, catlin_areas) -> None:
+def test_hardware_reads_its_product_off_the_bom_row(
+        catlin_plan, catlin_areas,
+        catlin_model_ro) -> None:
     """``StructuralHardware`` already carries manufacturer + model, so the hardware section
     answers "which product is this line?" with no ``Product`` record and no map."""
     from typehaus.cli.prices import estimate_costs, load_prices
-    from typehaus.resolve import resolve
     from typehaus.takeoff import bill_of_materials
 
-    model, _findings = resolve(catlin_plan)
+    model = catlin_model_ro
     prices = load_prices(CATLIN)
     assert prices is not None
     estimate = estimate_costs(bill_of_materials(model), prices, catlin_areas)

@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from dataclasses import replace as _replace
 
+from typehaus.engineering import memo
 from typehaus.engineering.item import EngineeringRecord, Oracle, Status, item_id, no_calc
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.model import ResolvedModel
@@ -189,10 +190,11 @@ class EngineeringResults(Mapping[str, EngineeringRecord]):
         for key in _KEYS.get(kind, lambda _ctx: [])(self.context):
             self._records.setdefault(item_id(kind, key), _no_calc(kind, key))
         stamp = _ORACLES.get(kind, ())
-        for record in _CALCS.get(kind, lambda _ctx: [])(self.context):
-            if stamp and not record.oracle:
-                record = _replace(record, oracle=stamp)
-            self._records[record.item_id] = record
+        with memo.scope():
+            for record in _CALCS.get(kind, lambda _ctx: [])(self.context):
+                if stamp and not record.oracle:
+                    record = _replace(record, oracle=stamp)
+                self._records[record.item_id] = record
 
     def _resolve_all(self) -> None:
         for kind in registered_kinds():

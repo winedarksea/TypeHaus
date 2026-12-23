@@ -25,6 +25,7 @@ def test_all_five_have_axial_connections_without_promoting_certainty(catlin_ctx)
     assert all(f.result is Result.PASS and "approximate" in f.message for f in connections)
 
 
+@pytest.mark.slow
 def test_controls_heads_and_handhelds_reach_viewer_and_ifc(catlin_model_ro, catlin_ifc_path):
     model = catlin_model_ro
     types = {t.tag: t for t in model.plan.library.fixture_types}

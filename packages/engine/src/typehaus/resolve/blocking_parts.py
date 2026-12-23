@@ -338,26 +338,23 @@ def crossing_runs(
     for tag, path, z, half_w, half_h in runs:
         a0_run, a1_run = base_a0 - half_w, base_a1 + half_w
         if along_x:
-            run_bounds = a0_run, a1_run, gap[0], gap[1]
-            block = blocks_by_half_w.get(half_w)
-            if block is None:
-                block = box(a0_run, gap[0], a1_run, gap[1])
-                blocks_by_half_w[half_w] = block
+            x_lo, x_hi, y_lo, y_hi = a0_run, a1_run, gap[0], gap[1]
         else:
-            run_bounds = gap[0], gap[1], a0_run, a1_run
-            block = blocks_by_half_w.get(half_w)
-            if block is None:
-                block = box(gap[0], a0_run, gap[1], a1_run)
-                blocks_by_half_w[half_w] = block
+            x_lo, x_hi, y_lo, y_hi = gap[0], gap[1], a0_run, a1_run
+        block = None
         for i in range(len(path) - 1):
             pa, pb = path[i], path[i + 1]
-            if abs(pa[0] - pb[0]) < 1e-9 and abs(pa[1] - pb[1]) < 1e-9:
-                continue  # a riser passes through the plate, not between joists
-            segment_bounds = (min(pa[0], pb[0]), max(pa[0], pb[0]),
-                              min(pa[1], pb[1]), max(pa[1], pb[1]))
-            if (segment_bounds[1] < run_bounds[0] or segment_bounds[0] > run_bounds[1]
-                    or segment_bounds[3] < run_bounds[2] or segment_bounds[2] > run_bounds[3]):
+            ax, ay, bx, by = pa[0], pa[1], pb[0], pb[1]
+            # Bounds reject first: nearly every leg of every run is nowhere near this block.
+            if ((ax < x_lo and bx < x_lo) or (ax > x_hi and bx > x_hi)
+                    or (ay < y_lo and by < y_lo) or (ay > y_hi and by > y_hi)):
                 continue
+            if abs(ax - bx) < 1e-9 and abs(ay - by) < 1e-9:
+                continue  # a riser passes through the plate, not between joists
+            if block is None:
+                block = blocks_by_half_w.get(half_w)
+                if block is None:
+                    block = blocks_by_half_w[half_w] = box(x_lo, y_lo, x_hi, y_hi)
             leg = LineString([pa, pb])
             piece = leg.intersection(block)
             if piece.is_empty or piece.length <= 0:

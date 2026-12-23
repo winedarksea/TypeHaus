@@ -26,6 +26,8 @@ from __future__ import annotations
 
 from math import floor, gcd
 
+from typehaus.quantities import M_PER_IN
+
 #: Monospace advance width as a fraction of cap height. Only ever used to *reserve* room —
 #: matplotlib measures the real thing at draw time, and DXF has its own font metrics.
 CHAR_ASPECT = 0.62
@@ -105,15 +107,31 @@ def round_to_fraction(value_in: float, denominator: int = DIMENSION_DENOMINATOR)
 def feet_inches_8th(total_in: float, denominator: int = DIMENSION_DENOMINATOR) -> str:
     """``106.56`` -> ``8'-10 1/2"``: THE feet-inches formatter for every drawn length.
 
-    Reduced fraction, no bare zero inches, sign kept. Dependency-free so ``_shared``, the
-    writers and ``plan_labels`` can all import it.
+    Reduced fraction, no bare zero inches, sign kept, and no zero feet: ``3 1/4"``, ``-7 5/8"``.
+    Nothing at all is ``0'-0"``. ``denominator`` 1 is whole inches, 2 halves. A level is
+    :func:`level_feet_inches`. Dependency-free so ``_shared``, the writers and ``plan_labels``
+    can all import it.
     """
+    return _feet_inches(total_in, denominator, zero_feet=False)
+
+
+def feet_inches_m(metres: float, denominator: int = DIMENSION_DENOMINATOR) -> str:
+    """:func:`feet_inches_8th` of a model length."""
+    return feet_inches_8th(metres / M_PER_IN, denominator)
+
+
+def level_feet_inches(total_in: float, denominator: int = 16) -> str:
+    """A height above or below the datum, its feet always said: ``-0'-7 5/8"``."""
+    return _feet_inches(total_in, denominator, zero_feet=True)
+
+
+def _feet_inches(total_in: float, denominator: int, *, zero_feet: bool) -> str:
     ticks = round_to_fraction(total_in, denominator)
     sign = "-" if ticks < 0 else ""
     whole, fraction = divmod(abs(ticks), denominator)
     feet, inches = divmod(whole, 12)
-    text = f"{sign}{feet}'-{inches}"
-    if fraction:
-        common = gcd(fraction, denominator)
-        text += f" {fraction // common}/{denominator // common}"
-    return text + '"'
+    common = gcd(fraction, denominator) or 1
+    part = f"{fraction // common}/{denominator // common}" if fraction else ""
+    if feet or zero_feet or not ticks:
+        return f"{sign}{feet}'-{inches}{f' {part}' if part else ''}\""
+    return f"{sign}{' '.join(p for p in (str(inches) if inches else '', part) if p)}\""

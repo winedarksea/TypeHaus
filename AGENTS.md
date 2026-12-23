@@ -49,16 +49,23 @@ This document provides guidelines for agents working on the TypeHaus codebase.
   answers rather than more expensive ones: a call with an explicit `profile=`, a call with
   **no** `house_dir` (empty `Preferences`, so a different suppression set), and anything
   that mutates the context or the model.
-- **The `slow` marker:** one marker, registered in the root `pyproject.toml`, applied at
-  module level (`pytestmark = pytest.mark.slow`). Standard `scripts/verify.sh` deselects it;
-  `scripts/verify.sh --full` and bare pytest run everything, so `slow` is a fast-loop
-  convenience and never a quarantine. Earn it by measuring — `pytest --durations=40` — and
-  un-mark a module that stops being slow, or it becomes a test nobody runs.
+- **Tiers:** a run with no `-m` leaves out `slow` and `starter`; `--all-tests` (what
+  `scripts/verify.sh --full` passes) runs them, before a release. Naming a file runs all of
+  it, so a targeted run never skips silently (`tests/_suite_selection.py`).
+- **The `slow` marker** goes on any test with a phase over 5 CPU-seconds: on the test when
+  the rest of its module is fast, on the module (`pytestmark = pytest.mark.slow`) when its
+  shared fixture is the cost. Because `slow` waits for a release, first make the test cheap,
+  and keep a focused test of the same rule in the default tier. `test_export_canary.py` is
+  the default tier's one whole-house export. Un-mark what stops being slow.
+- **`--record-costs`** lists every phase over 5 CPU-seconds and writes CPU per module to
+  `tests/data/module_costs.json`, which schedules heavy modules first and puts the light
+  users of a dear session fixture on one worker. It never fails a run. Re-record on a quiet
+  machine after adding or removing heavy tests.
 - **The `starter` marker:** the starter is a full two-storey template, so a test that builds,
-  checks or edits it is deselected by the standard gate like `slow` and run by `--full`.
-  `conftest.py` marks any test whose fixtures reach `starter_dir`; take that fixture rather
-  than `_helpers.STARTER`, or mark by hand (`pytest.param(..., marks=pytest.mark.starter)`).
-  A test needing a red or empty house builds one from `houses/empty` in a `tmp_path`.
+  checks or edits it is left out like `slow`. `conftest.py` marks any test whose fixtures
+  reach `starter_dir`; take that fixture rather than `_helpers.STARTER`, or mark by hand
+  (`pytest.param(..., marks=pytest.mark.starter)`). A test needing a red or empty house
+  builds one from `houses/empty` in a `tmp_path`.
 - **Refactor When Useful:** Code base is not deployed in production. Breaking changes are fine when they add clear value.
 
 ## 4. House Design Guidelines

@@ -121,6 +121,7 @@ def test_hydrant_backflow_preventer_is_on_the_hydrant_branch_only(catlin_model_r
 
 # --- wet-wall occupancy ---------------------------------------------------------------
 
+@pytest.mark.slow
 def test_wet_wall_occupancy_passes_for_the_bath1_risers(code_report):
     """Both BATH1 risers stand inside ``D-M-BATH1``'s rough opening; ``mep.wet_wall_
     occupancy`` passes them because a riser inside a wall's footprint is inside the wall
@@ -157,6 +158,7 @@ def test_every_concrete_crossing_is_sleeved(catlin_model):
     assert not unsleeved, unsleeved
 
 
+@pytest.mark.slow
 def test_a_duct_through_concrete_is_walked_and_sleeved(catlin_plan):
     """B5: ducts are walked too, and an air sleeve is claimed only by air. Catlin has no duct
     through a pour since the framed x=18' wall (decision #112), so the witness is a 4" supply
@@ -183,6 +185,7 @@ def test_a_duct_through_concrete_is_walked_and_sleeved(catlin_plan):
     assert rows == [("W-B-S1", "supply_air", "SP-TEST-AIR")]
 
 
+@pytest.mark.slow
 def test_sleeve_coverage_and_alignment_are_clean(code_report):
     for check_id in ("mep.sleeve_coverage", "mep.sleeve_alignment",
                      "mep.drain_slope", "mep.footing_clearance",
@@ -199,6 +202,7 @@ def test_sleeve_coverage_and_alignment_are_clean(code_report):
         assert not fails, (check_id, fails)
 
 
+@pytest.mark.slow
 def test_sewer_exit_matches_its_cast_sleeve(code_report):
     rows = [f for f in code_report.findings
             if f.check_id == "mep.sewer_exit_invert" and "SP-B-SEWER-EXIT" in f.message]
@@ -393,6 +397,7 @@ def test_staggered_wet_wall_frames_2x4_on_2x6_plates(catlin_model):
     assert len(offsets) == 2 and all(abs(abs(o) - 0.0254) < 1e-3 for o in offsets)
 
 
+@pytest.mark.slow
 def test_bearing_walls_stay_continuous_2x6(code_report):
     rows = [f for f in code_report.findings
             if f.check_id == "structural.wet_wall_bearing"]

@@ -252,3 +252,6 @@ def test_a_bearing_node_splits_the_member_it_sits_on(analytical) -> None:
             if sum((on[i] - node.xyz[i]) ** 2 for i in range(3)) ** 0.5 <= NODE_SNAP_M:
                 inside.append(f"{node.id} lies inside {member.id}")
     assert not inside, "\n".join(inside)
+
+
+pytestmark = pytest.mark.slow

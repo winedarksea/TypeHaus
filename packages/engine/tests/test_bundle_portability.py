@@ -150,6 +150,7 @@ def test_import_refuses_nonempty_destination_without_force(tmp_path: Path) -> No
     assert result.house_dir == dest.resolve()
 
 
+@pytest.mark.slow
 def test_catlin_round_trip_builds_identically(tmp_path: Path) -> None:
     """Export the real house, import to a fresh dir, and confirm it resolves the same."""
     from typehaus.resolve import resolve

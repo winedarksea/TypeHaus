@@ -127,7 +127,7 @@ def wall_backing_present(ctx: CheckContext) -> list[Finding]:
             from typehaus.checks.integrity.wall_mounts import best_host
 
             placed = next((obj for obj in ctx.model.canvas_objects if obj.uid == body.uid), None)
-            host = best_host(ctx.model, placed) if placed is not None else None
+            host = best_host(ctx.model, placed, ctx) if placed is not None else None
             if host is not None and host.gap_m <= 1e-6:
                 out.append(not_applicable(
                     "advisory.wall_backing_present",

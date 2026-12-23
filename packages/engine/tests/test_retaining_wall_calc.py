@@ -124,7 +124,7 @@ def test_a_wall_with_no_declared_soil_class_is_incomplete_not_guessed() -> None:
 
 
 def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
-        catlin_plan) -> None:
+        catlin_plan, catlin_model_ro) -> None:
     """End to end, through the registry, on the landed house.
 
     Graded as three ISOLATED free cantilevers, each resisting by its own base friction,
@@ -144,9 +144,8 @@ def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
     ``tests/test_retaining_court.py`` holds the oracle and the free-pass battery.
     """
     from typehaus.engineering import EngineeringContext, EngineeringResults
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     results = EngineeringResults(EngineeringContext(
         plan=catlin_plan, model=model, soil_class="GM"))
 
@@ -194,7 +193,7 @@ def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
         "retaining_wall/W-SG-E2"]
 
 
-def test_the_bearing_interface_is_the_stone_not_the_backfill(catlin_plan) -> None:
+def test_the_bearing_interface_is_the_stone_not_the_backfill(catlin_plan, catlin_model_ro) -> None:
     """Sliding happens at the base, so mu describes what the footing sits on.
 
     These footings bear on 42" of ASTM C33 #57 washed crushed stone — a replacement section
@@ -208,9 +207,8 @@ def test_the_bearing_interface_is_the_stone_not_the_backfill(catlin_plan) -> Non
     from typehaus.engineering import EngineeringContext
     from typehaus.engineering.retaining_wall import _base_interface, _retaining_walls
     from typehaus.engineering.soil import presumptive
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
     wall = next(w for w in _retaining_walls(ctx) if w.tag == "W-SG-E2")
 
@@ -226,7 +224,7 @@ def test_the_bearing_interface_is_the_stone_not_the_backfill(catlin_plan) -> Non
     assert on_stone.fs_sliding < 1.5
 
 
-def test_the_braced_basement_walls_are_not_in_this_suite(catlin_plan) -> None:
+def test_the_braced_basement_walls_are_not_in_this_suite(catlin_plan, catlin_model_ro) -> None:
     """Scope: a wall braced top and bottom is a basement wall and the IRC table answers it.
 
     Pulling those into an engineered design would be the opposite error to the one this
@@ -234,9 +232,8 @@ def test_the_braced_basement_walls_are_not_in_this_suite(catlin_plan) -> None:
     """
     from typehaus.engineering import EngineeringContext
     from typehaus.engineering.retaining_wall import enumerate_walls
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     tags = set(enumerate_walls(EngineeringContext(plan=catlin_plan, model=model)))
     assert tags == {"W-SG-E2", "W-SG-S", "W-SG-W2"}
     assert not any(tag.startswith("W-B-") for tag in tags)
@@ -312,7 +309,7 @@ def test_the_moment_is_taken_as_overturning_whichever_way_it_points() -> None:
 
 
 def test_catlins_own_columns_stand_on_walls_this_module_does_not_enumerate(
-        catlin_plan) -> None:
+        catlin_plan, catlin_model_ro) -> None:
     """The machinery above fires on nothing in catlin, and that is a REAL GAP rather than
     a quiet pass — which is why it is asserted rather than left to be discovered.
 
@@ -327,9 +324,8 @@ def test_catlins_own_columns_stand_on_walls_this_module_does_not_enumerate(
     """
     from typehaus.engineering import EngineeringContext
     from typehaus.engineering.retaining_wall import _column_surcharges
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
     assert _column_surcharges(ctx) == {}
 

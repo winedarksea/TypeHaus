@@ -50,6 +50,8 @@ def _boxable_members(model) -> list:
 @pytest.fixture(scope="module",
                 params=[pytest.param("starter", marks=pytest.mark.starter), "catlin"])
 def model(request):
+    if request.param == "catlin":
+        return request.getfixturevalue("catlin_model")
     result = load_plan(HOUSES / request.param)
     assert result.plan is not None
     resolved, _findings = resolve(result.plan)
@@ -597,6 +599,7 @@ def test_the_glb_opening_product_is_the_ir_product(model, geometry) -> None:
     assert checked, "house has no hosted openings"
 
 
+@pytest.mark.slow
 def test_the_glb_ships_the_subfloor_deck_and_the_site_earth(model) -> None:
     """Blessed diffs 3 and 4, at the export boundary: a floor node whose deck is drawn, and
     a non-empty `earth` node."""

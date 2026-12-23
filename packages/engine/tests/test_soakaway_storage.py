@@ -63,3 +63,6 @@ def test_a_lip_inside_the_drained_section_is_named(graded, catlin_plan):
     assert "18\" above" in lip.message and "floods before relief" in lip.message
     low = _findings(catlin_plan, overflow_invert=ft(PAD_BOTTOM_FT) - inch(30))[1]
     assert low.result is Result.PASS
+
+
+pytestmark = pytest.mark.slow

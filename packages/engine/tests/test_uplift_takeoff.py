@@ -418,6 +418,7 @@ def test_every_post_base_on_concrete_is_bought_its_anchor(catlin_model_ro) -> No
     assert row["count"] == derived - 1  # P-S-NOOK stands on wood: no anchor bolt
 
 
+@pytest.mark.slow
 def test_a_bearing_only_base_on_a_slab_is_not_bought_a_bolt(catlin_plan) -> None:
     """An authored base that says ``anchored=False`` must never silently re-acquire a bolt.
 
@@ -489,6 +490,7 @@ def test_an_authored_column_cap_stands_down_the_derived_strap(catlin_model_ro):
     assert row["count"] == 1 and "BM-S-NOOK-E" in row["basis"]
 
 
+@pytest.mark.slow
 def test_a_bare_beam_on_a_wood_post_is_strapped(catlin_plan) -> None:
     """The bare half catlin lost with BM-BW-LAND-HDR, put back: a beam on a 4x4 with nothing
     authored at the joint derives a strap, and the derived joint and its row agree (it is

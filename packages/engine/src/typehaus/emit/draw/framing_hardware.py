@@ -9,7 +9,13 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.framing_levels import FramedLevel
-from typehaus.emit.draw.hardware_marks import ANCHOR, hardware_items, mark_key, part_marks
+from typehaus.emit.draw.hardware_marks import (
+    ANCHOR,
+    drawn_joints,
+    hardware_items,
+    mark_key,
+    part_marks,
+)
 from typehaus.emit.draw.structural_words import support_words
 from typehaus.hardware import roles
 
@@ -48,8 +54,6 @@ class Place:
 
 def level_hardware(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[Place]:
     """The parts that hang, seat and tie this level's decks."""
-    from typehaus.joints.derive import derived_joints
-
     items = hardware_items(model)
     marks = part_marks(items)
     families = {item.part: item.family for item in items}
@@ -58,7 +62,7 @@ def level_hardware(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[
     storeys = {level.floor.storey for level in levels}
     roofs = {roof.tag for roof in model.roofs}
     top = max(m.z1_m for level in levels for m in level.floor.members)
-    for joint in derived_joints(model):
+    for joint in drawn_joints(model):
         mark = marks.get(joint.part)
         if mark is None or families[joint.part] == ANCHOR or roofs & set(joint.members):
             continue  # cast in the pour or tying a roof: another plan has it

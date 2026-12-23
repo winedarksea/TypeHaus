@@ -27,11 +27,10 @@ STEP_LIGHT = "ED-M-STAIR-LT"
 
 
 @pytest.fixture(scope="module")
-def ctx(catlin_plan):
-    from typehaus.checks import build_context
+def ctx(catlin_model, catlin_resolve_findings):
+    from typehaus.checks.run import build_context_from_model
 
-    context, _findings = build_context(catlin_plan)
-    return context
+    return build_context_from_model(catlin_model, list(catlin_resolve_findings))
 
 
 @contextlib.contextmanager

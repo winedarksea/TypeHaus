@@ -15,13 +15,14 @@ from typehaus.emit.draw.roof_framing_schedule import (
 from typehaus.emit.draw.site_metrics import SF_PER_M2
 from typehaus.emit.draw.structural_common import (
     drifted_design_snow_psf,
-    feet_inches,
     roof_snow_drift,
     truss_heel_note,
 )
+from typehaus.emit.draw.typography import level_feet_inches
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name, storey_name
 from typehaus.findings import Finding, Result, Severity
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_snow import SNOW_CT_HEATED, flat_roof_snow_psf, roof_snow_thermal_factor
 from typehaus.wind import wind_basis
@@ -72,7 +73,8 @@ def _roof_note(model: ResolvedModel, frame: RoofFrame, roof: ResolvedRoof) -> st
     text = ", ".join(words) + "."
     if roof.bearing_z_m is not None:
         text += (f" {'Trusses' if trussed else 'Rafters'} bear"
-                 + (f" on {on}" if on else "") + f" at elevation {feet_inches(roof.bearing_z_m)}"
+                 + (f" on {on}" if on else "")
+                 + f" at elevation {level_feet_inches(roof.bearing_z_m / M_PER_IN)}"
                  f", measured from {_datum(model)}.")
     return text + f" Roof deck area {roof.surface_area_m2 * SF_PER_M2:,.0f} sq ft."
 

@@ -20,15 +20,15 @@ def surplus_reader(model) -> Callable[[str], tuple[str, float, float] | None]:  
     cache: dict[str, dict[str, tuple[str, float, float]]] = {}
 
     def read(wall_tag: str) -> tuple[str, float, float] | None:
-        from typehaus.checks.structural.bracing_eval import evaluate_line
-        from typehaus.resolve.braced_walls import braced_wall_lines, resolved_braced_wall_panels
+        from typehaus.checks.structural.bracing_eval import braced_lines, evaluate_line
+        from typehaus.resolve.braced_walls import resolved_braced_wall_panels
 
         wall = model.wall(wall_tag)
         if wall is None:
             return None
         storey = wall.storey
         if storey not in cache:
-            lines = braced_wall_lines(model, storey)
+            lines = braced_lines(model, storey)
             panels, _ = resolved_braced_wall_panels(model, storey, lines)
             here: dict[str, tuple[str, float, float]] = {}
             for line in lines:

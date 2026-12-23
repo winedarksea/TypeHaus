@@ -131,7 +131,7 @@ def test_hall_bath_chase_is_the_source_two_foot_shaft(catlin_plan):
     assert north - south == pytest.approx(ft(2).meters, abs=3 * 0.0254)
 
 
-def test_openings_land_on_the_source_gaps(catlin_plan):
+def test_openings_land_on_the_source_gaps(catlin_plan, catlin_model_ro, catlin_resolve_findings):
     """Doors and windows sit on the gaps measured in the source wall polygon.
 
     `from_node` offsets are to the opening's near *edge*, so what is asserted here is the
@@ -139,9 +139,9 @@ def test_openings_land_on_the_source_gaps(catlin_plan):
     outranks the survey — which is why each pair below is a target and a tolerance rather
     than an equality.
     """
-    from typehaus.resolve import resolve
 
-    model, findings = resolve(catlin_plan)
+    model = catlin_model_ro
+    findings = catlin_resolve_findings
     bedroom_tags = {"D-S-BED1", "D-S-BED2", "D-S-BED3",
                     "FURN-S-BED1", "FURN-S-BED2", "FURN-S-BED3",
                     "FURN-S-BED1-WARD", "FURN-S-BED2-WARD", "FURN-S-BED3-WARD",
@@ -248,10 +248,9 @@ def test_openings_land_on_the_source_gaps(catlin_plan):
         "the plant room's balcony door is back — see notes/plant_room.md"
 
 
-def test_balcony_french_door_uses_the_standard_60_inch_type(catlin_plan):
-    from typehaus.resolve import resolve
+def test_balcony_french_door_uses_the_standard_60_inch_type(catlin_plan, catlin_model_ro):
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     opening = next(opening for opening in model.openings if opening.tag == "D-S-BALCONY")
     door_type = next(door_type for door_type in model.plan.library.door_types
                      if door_type.tag == opening.type_ref)
@@ -262,11 +261,10 @@ def test_balcony_french_door_uses_the_standard_60_inch_type(catlin_plan):
     assert door_type.glazed
 
 
-def test_the_survey_rooms_all_exist(catlin_plan):
+def test_the_survey_rooms_all_exist(catlin_plan, catlin_model_ro):
     """The rooms the source draws that the port was missing, and the one it does not have."""
-    from typehaus.resolve import resolve
 
-    model, _ = resolve(catlin_plan)
+    model = catlin_model_ro
     tags = {room.tag for room in model.rooms if room.storey == "second"}
     # The source's single 181.02 sf "Hallway" reads as one room, the centre line being
     # open under BM-S-HALL — there is no separate RM-S-LANDING claim.

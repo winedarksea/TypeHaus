@@ -110,12 +110,11 @@ def test_a_roof_with_no_ladder_framing_is_not_applicable_not_silent():
 
 
 @pytest.fixture(scope="module")
-def catlin_ctx_for_rake(catlin_plan):
+def catlin_ctx_for_rake(catlin_model, catlin_resolve_findings):
     from pathlib import Path
 
     from _helpers import CATLIN
-    from typehaus.checks.run import build_context
+    from typehaus.checks.run import build_context_from_model
 
     assert Path(CATLIN).exists()
-    ctx, _ = build_context(catlin_plan, CATLIN)
-    return ctx
+    return build_context_from_model(catlin_model, list(catlin_resolve_findings), CATLIN)

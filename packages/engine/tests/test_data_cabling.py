@@ -87,6 +87,7 @@ def test_ceiling_access_points_hang_below_their_mounting_planes(catlin_model_ro)
     assert porch.body_z1_m == pytest.approx(ft(8, 6).meters)
 
 
+@pytest.mark.slow
 def test_data_reachability_passes_and_catches_an_orphaned_access_point(catlin_model):
     results = {f.result.value for f in _findings(catlin_model, "electrical.data_reachability")}
     assert results == {"pass"}

@@ -38,7 +38,7 @@ echo "== ruff =="
 "$ENVDIR/venv/bin/ruff" check packages/engine/src
 
 echo "== pytest =="
-"$VPY" -m pytest packages/engine/tests -q
+"$VPY" -m pytest packages/engine/tests --all-tests -q
 
 echo "== checks-as-tests on the starter house =="
 TYPEHAUS_HOUSE=houses/starter "$VPY" -m pytest -p no:typehaus_checks \

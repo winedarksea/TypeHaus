@@ -16,7 +16,7 @@ from typehaus.emit.draw.detail_components.geometry import (
 )
 from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.scene import ArchDimension, IRNode, NamedPoint, Text
-from typehaus.emit.draw.typography import DIM_STRING_PT, model_in_per_pt
+from typehaus.emit.draw.typography import DIM_STRING_PT, level_feet_inches, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.solid_categories import is_pour_category
@@ -96,7 +96,7 @@ def footing_strings(model, wall, crop, direction: str, station: float,
     toe_text = " / ".join(dim_text(t) for t in toes if t > 0.5)
     text = (f'FTG {dim_text(f_hi - f_lo)} x {dim_text(top - bottom)}'
             + (f' · TOES {toe_text}' if toe_text else '')
-            + f' · BRG EL. {feet_inches(bottom, denominator=16)}')
+            + f' · BRG EL. {level_feet_inches(bottom)}')
     # Under the drawing, beside its caption: the wall stops above the footing in this view.
     return [Text(anchor=(min(cu0, cu1) / M_PER_IN, lo_z / M_PER_IN - 10.0), content=text,
                  height_pt=6.5, layer="A-ANNO-DIMS")]
