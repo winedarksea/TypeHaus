@@ -115,6 +115,12 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                     "integrity.unknown_placeable_type", item.tag,
                     f"placeable {item.tag} references missing type {type_ref!r}"))
                 continue
+            if _drops_type_wall_mount(product_type, item):
+                height = product_type.mount.elevation.inches
+                findings.append(_finding(
+                    "integrity.placeable_mount", item.tag,
+                    f"placeable {item.tag} stands on the floor, but its type {type_ref} mounts "
+                    f'on a wall {height:g}" up: author that mount on the instance'))
             local_footprint = _local_footprint(product_type, item)
             center, rotation, attachment, attachment_face = resolve_location(
                 item, model, findings, local_footprint)
@@ -277,6 +283,17 @@ def _set_into_room_wall(item: object, room_tag: str, center: tuple[float, float]
     shape = next((s for tag, s, _bounds in room_shapes if tag == room_tag), None)
     return shape is not None and any(shape.distance(ring) <= _WALL_BOUNDS_ROOM_M
                                      for ring in rings)
+
+
+def _drops_type_wall_mount(product_type: object | None, item: object) -> bool:
+    """The type states a wall height the instance never repeats, so the body falls to the floor.
+
+    Only the instance's ``mount`` places a body; reported rather than inherited.
+    """
+    declared, placed = getattr(product_type, "mount", None), getattr(item, "mount", None)
+    return (declared is not None and declared.kind.value == "wall"
+            and declared.elevation is not None
+            and (placed is None or (placed.kind.value == "floor" and placed.elevation is None)))
 
 
 def _containing_room(room_shapes: list[tuple[str, Polygon, _Bounds]],

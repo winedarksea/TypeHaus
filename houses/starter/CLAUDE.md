@@ -95,10 +95,12 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
 ## The kitchen
 
 `plan/kitchen.py` (placements) and `plan/kitchen_types.py` (types, products): a U of IKEA SEKTION
-complete sets with laminate tops, a 16 ga drop-in sink and no island (decision 181,
+complete sets with laminate tops, a 16 ga drop-in sink and no island (decisions 181 and 185,
 `notes/starter_basis.md` §20). A cabinet set omits its rail, legs, toe kick and pulls, so
 `_parts` adds them. The range hood goes straight out W-103K's x=358-374 bay; WIN-108 and that
-cap must stay 3' apart. The dead corners stay empty; `KIT-FILLER-*` carry the tops there.
+cap must stay 3' apart. A carousel base and a diagonal upper fill each corner; L-shaped tops are
+hosted on the carousels. The sink states its own mount (26", borne by the top): a type's wall
+height is never inherited, and `integrity.placeable_mount` FAILs a body that leaves it out.
 
 ## The garage is a storey beside main
 

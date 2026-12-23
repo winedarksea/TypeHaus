@@ -187,14 +187,21 @@ TS_30_20 = FurnitureType(
             "https://www.ikea.com/us/en/p/sektion-top-cabinet-with-ventilation-white-40265512/"),
 )
 
-CORNER_WALL_26_30 = FurnitureType(
-    tag="SEKT-CORNER-W26-30", name='SEKTION 26x26x30" diagonal corner wall cabinet',
-    footprint=(inch(26), inch(26)), height=inch(30),
-    plan_symbol="corner-wall-cabinet", storage=True,
-    source='IKEA 102.655.04; 26-inch nominal legs, 15-inch door; rail sold separately.',
-    footprint_shape=Footprint2D(points=tuple(
-        pt(m(x), m(y)) for x, y in sektion_corner_wall_points(inch(26).meters, inch(26).meters))),
-)
+def _corner_wall(height, article: str) -> FurnitureType:
+    return FurnitureType(
+        tag=f"SEKT-CORNER-W26-{height.inches:.0f}",
+        name=f'SEKTION 26x26x{height.inches:.0f}" diagonal corner wall cabinet',
+        footprint=(inch(26), inch(26)), height=height,
+        plan_symbol="corner-wall-cabinet", storage=True,
+        source=f'IKEA {article}; 26-inch nominal legs, 15-inch door; rail sold separately.',
+        footprint_shape=Footprint2D(points=tuple(
+            pt(m(x), m(y)) for x, y in sektion_corner_wall_points(inch(26).meters,
+                                                                  inch(26).meters))),
+    )
+
+
+CORNER_WALL_26_30 = _corner_wall(inch(30), "102.655.04")
+CORNER_WALL_26_40 = _corner_wall(inch(40), "302.655.03")
 
 SEKTION_CASEWORK_TYPES = (
     BASE_12, BASE_15, BASE_18, BASE_24, BASE_30, BASE_36, SINK_BASE_36,
@@ -204,5 +211,5 @@ SEKTION_CASEWORK_TYPES = (
     WALL_15_20, WALL_24_20, WALL_30_20, WALL_36_20,
     WALL_12_15, WALL_15_15, WALL_18_15, WALL_24_15, WALL_30_15, WALL_36_15,
     HIGH_18_90, HIGH_24_90, HIGH_30_90, HIGH_18_80, HIGH_24_80,
-    TS_24_15, TS_30_15, TS_30_20, WALL_12_30, CORNER_WALL_26_30,
+    TS_24_15, TS_30_15, TS_30_20, WALL_12_30, CORNER_WALL_26_30, CORNER_WALL_26_40,
 )

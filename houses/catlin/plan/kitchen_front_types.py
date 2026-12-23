@@ -16,7 +16,7 @@ PREFIX = "sektion-axstad-kitchen-"
 def _kitchen_symbol(cabinet):
     if cabinet.tag == "SEKT-CORNER-B38":
         return PREFIX + "corner-base"
-    if cabinet.tag == "SEKT-CORNER-W26-30":
+    if cabinet.plan_symbol == "corner-wall-cabinet":
         return PREFIX + "corner-wall"
     if cabinet.tag == "SEKT-SINK-B36":
         return PREFIX + "sink"

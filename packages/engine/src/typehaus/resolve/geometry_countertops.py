@@ -26,12 +26,14 @@ from typehaus.resolve.geometry_ir import GPrism
 from typehaus.resolve.model import ResolvedCountertop, ResolvedModel
 from typehaus.resolve.overlay import union_all
 
+_SINK_BASES = frozenset({"sink-base", "sektion-axstad-kitchen-sink",
+                         "sektion-vallstena-kitchen-sink"})
 #: Plan symbols whose own counter is cut round a bowl; the slab leaves their footprint alone.
-SINK_SYMBOLS = frozenset({"sink-base", "sektion-axstad-kitchen-sink", "vanity"})
+SINK_SYMBOLS = _SINK_BASES | {"vanity"}
 #: Plan or model symbols whose counter a declared cutout over them hands to the slab: a sink
 #: base's centred schematic, a seam-bonded vanity's deck (its bowl mouth is the cutout).
 _BONDED_VANITIES = frozenset({"solid-surface-vanity", "sektion-vanity", "sektion-vanity-indy"})
-_CUTOUT_REPLACES = _BONDED_VANITIES | {"sink-base", "sektion-axstad-kitchen-sink"}
+_CUTOUT_REPLACES = _BONDED_VANITIES | _SINK_BASES
 
 _PLACEABLE_TYPE_COLLECTIONS = ("furniture_types", "fixture_types", "appliance_types",
                                "equipment_types")

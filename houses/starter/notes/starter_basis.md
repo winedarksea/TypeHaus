@@ -695,37 +695,49 @@ front (side views), flue 1 7/8" in from the right side, intake C = 10 1/2" to it
   return ducts (top 88"); they rise into FS-MAIN's 96-112 bay and
   bore the rim band at z 99.6, inside its middle third.
 
-## 20. Kitchen (decision 181, 2026-12-22)
+## 20. Kitchen (decisions 181 and 185, 2026-12-22)
 Files: `plan/kitchen.py` (placements), `plan/kitchen_types.py` (types, products). Inches; finish
 faces west 249 3/8, north 305.99, east 425.99, stair wall 200 3/8.
 
 - **Layout.** A U round an open floor, no island: 72 x 36 table, D-108 and the stair keep the
-  centre. No corner carousels: both corners are empty under a top on cleats.
+  centre. A 38" carousel base turns each corner, its bifold door on the 14" notch.
 
   | Wall | Run | Sum |
   |---|---|---|
-  | West, y | panel 1.5, DW 24, sink 36, waste 15, filler 3.5 | 200.375 + 80 = 280.375 |
-  | North, x | filler 4.875 from 274.125, drawers 36 + 36, range 30, trays 15, filler 4.875 | 400.875 |
-  | East, y | filler 4.875 down from 280.375, landing 18, fridge bay 36.25, chase 12.25 | 209 |
+  | West, y | panel 1.5, DW 24, sink 36, filler 6 1/8, NW corner 38 | 200.375 + 105.615 = 305.99 |
+  | North, x | NW corner 38 from 249.375, waste 15, drawers 36, base 12, panel 5/8, range 30 (351-381), filler 7, NE corner 38 | 249.375 + 176.615 = 425.99 |
+  | East, y | NE corner 38 down from 305.99, base 12, fridge bay 34.74, chase 12.25 | 209 |
 
-  The fillers hold the crossing doors and pulls clear: the west fronts stand at 274 1/8 with their
-  doors, the first north drawer opens at 279.
-- **Tops.** 24" + 1 5/8" = 25 5/8" deep, 1 1/2" square-edge laminate: 101 5/8" (north, wall to
-  range), 80" (sink), 45" (range to east wall), 22 7/8" (landing). One 12' x 5' sheet covers them. The
-  sink's rim covers its cut edge. Seal cuts; put a foil or steel guard over the dishwasher.
-- **Uppers.** 40" frames at 54": top 94" under a 96 1/2" ceiling, 18" over the counter. Their
-  rail screws to the studs; the lone 18" one on W-102 crosses one stud, so it takes a 2x6 (`BK-Kit-E-1`).
+  The corner cabinets push the waste and drawers 14" off the west fronts, so crossing doors and
+  pulls clear. The bay leaves 7/8" a side for a 33" class refrigerator (1" for the 32 3/4" reference).
+- **Tops.** 24" + 1 5/8" = 25 5/8" deep, 1 1/2" square-edge laminate: an L of 101 5/8" x 38" (NW
+  corner to range), an L of 45" x 50" (range to fridge) and a straight 67 5/8" (sink) that butts the
+  NW one. They nest on one 12' x 5' sheet: both L's interlock, and the tight line is 25 5/8 + 67 5/8 + 50 =
+  143 1/4" of 144, 3/4" for two cuts. The sink's rim covers its cut edge. Seal cuts; put a foil or steel guard
+  over the dishwasher. The drop-in bears on the top: 26" + 10" rim = 36".
+- **Uppers.** All top out at 94" under a 96 1/2" ceiling: 40" frames at 54", 18" over the counter,
+  and a 36 x 20" at 74" over the sink, 38" clear. West W24, W36x20, W18; north W15, WIN-108, W24,
+  hood, W18, 1" filler; east W18; a 26 x 26 x 40" diagonal cabinet in each corner. Their rail screws
+  to the studs; the W15 on W-103K and the W18 on W-102 cross one stud each, so each takes a 2x6
+  (`BK-Kit-N-1`, `BK-Kit-E-1`). Tile runs to each cabinet's underside, 74" over the sink, and to the hood's at 59". One
+  light bar under each cabinet, none in the open space. The north cans sit at y 277 1/4, 12"
+  off the corner cabinets' faces.
 - **Hood and window.** Hood bottom 59" - counter 36" = 23" (sheet: 18" min electric, 24" max). Rear duct on x=366,
   in W-103K's 358-374 bay (14 1/2" clear for 10" + 2 x 1 1/8" wrap). Cap (366) to WIN-108's RO: at
   its old place (312.5-339.5) 21" to the cap's edge, under 3 ft; one module west (296.5-323.5) it is
   42.5" off the duct's centre and 37.5" off its edge. Bracing: panels 50.5" and 50.5" replace 34.5" and
   66.5", each over R602.10.5's 48", same 101" total.
 - **Counter receptacles (210.52(C)).** Every point within 24": W-131 at y 212 and 275, W-103K at x 266,
-  288 and 328.5, W-103E at 403.5, W-102 at y 281 (22.5 + 25 = 47.5" round the corner).
-- **Pantry.** Two 18 x 15 x 80" cabinets (food, brooms) on W-102 south of D-108, y 113-149. The
+  288 and 328.5, W-103E at 404.75, W-102 at y 279.5 (21 1/4 + 26 1/2 = 47 3/4" round the corner;
+  23 3/4" to the range and 23 1/2" to the refrigerator, so neither can move 1/4").
+- **Pantry.** Four 18 x 15 x 80" cabinets (food, brooms) on W-102 south of D-108, y 77-149. Their
+  fronts at x 410 1/2 clear the table's 36" chair zone (408). ED-Kitchen-RC11 stands south of them, y 71. The
   stair wall's dining side was tried first: 15 1/2" of cabinet leaves about 27" behind the
   chairs and narrows O-104, so it is not there.
 - **AL-Main** is 17.5 ft from the range: buy a photoelectric head (R314.3.3 wants 20 ft of an
   ionization one). The hall is too small to move it further.
+- **Drawn as.** VALLSTENA slab fronts, the drop-in and the four appliances have their own glyphs
+  (`KIT-*` types, `plan/mep_types.py`). The dishwasher's 24" box holds its handle, so its door draws
+  about 2 1/2" behind the cabinet doors; set it flush on site.
 - **Open:** the sink's cutout comes from its template; the refrigerator, under-cabinet bar and tile
   are classes, not picks; the microwave sits on the north-east counter.

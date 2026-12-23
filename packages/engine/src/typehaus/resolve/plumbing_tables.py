@@ -38,11 +38,13 @@ DFU_BY_SYMBOL: dict[str, float] = {
     "shower-neo-angle": 2.0,
     "kitchen-sink": 2.0,    # incl. food-waste grinder / dishwasher branch
     "kitchen-sink-undermount-single": 2.0,
+    "kitchen-sink-drop-in-single": 2.0,
     "washer": 3.0,          # clothes washer, 2" standpipe
     # A stacked pair is one washer for fixture-unit purposes: the heat-pump dryer above it
     # discharges condensate to an indirect waste, which is not a drainage fixture.
     "washer-dryer-stacked": 3.0,
     "dishwasher": 2.0,
+    "dishwasher-bar-handle": 2.0,
     "laundry-sink": 2.0,
     "floor-drain": 2.0,
 }
@@ -61,8 +63,10 @@ FIXTURE_CLASS_BY_SYMBOL: dict[str, str] = {
     "tub-shower": "tub/shower",
     "shower": "shower", "shower-neo-angle": "shower",
     "kitchen-sink": "kitchen sink", "kitchen-sink-undermount-single": "kitchen sink",
+    "kitchen-sink-drop-in-single": "kitchen sink",
     "washer": "clothes washer", "washer-dryer-stacked": "clothes washer",
-    "dishwasher": "dishwasher", "laundry-sink": "laundry sink",
+    "dishwasher": "dishwasher", "dishwasher-bar-handle": "dishwasher",
+    "laundry-sink": "laundry sink",
     "floor-drain": "floor drain", "hydrant": "hose bibb / wall hydrant",
     "woodford-y34ss": "yard hydrant",
     "roman-tub-filler": "tub filler (trim on its bath)",
@@ -78,7 +82,9 @@ MINIMUM_DRAIN_IN_BY_SYMBOL: dict[str, float] = {
     "toto-ap-duofit": 3.0,  # concealed-tank wall-hung WC
     "kitchen-sink": 2.0,
     "kitchen-sink-undermount-single": 2.0,
+    "kitchen-sink-drop-in-single": 2.0,
     "dishwasher": 2.0,
+    "dishwasher-bar-handle": 2.0,
     "laundry-sink": 2.0,
 }
 
@@ -122,7 +128,7 @@ WET_VENT_MIN_IN = 2.0
 #: Horizontal wet venting admits no other fixture (908.2.1).
 BATHROOM_GROUP_SYMBOLS: frozenset[str] = frozenset(
     k for k in DFU_BY_SYMBOL
-    if not k.startswith(("kitchen-sink", "washer")) and k not in {"dishwasher", "laundry-sink"})
+    if not k.startswith(("kitchen-sink", "washer", "dishwasher")) and k != "laundry-sink")
 
 
 def required_drain_diameter_in(dfu: float, symbols: Iterable[str] = ()) -> float | None:

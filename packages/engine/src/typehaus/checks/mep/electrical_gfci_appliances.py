@@ -62,7 +62,7 @@ def _items(ctx: CheckContext) -> list[_Item]:
         if Service.POWER_240.value in needs and getattr(product, "cooking", False):
             # (8) range, (9) wall-mounted oven, (10) counter-mounted cooking unit.
             symbol = getattr(product, "plan_symbol", "") or ""
-            item = (NEC.GFCI_RANGE if symbol == "range"
+            item = (NEC.GFCI_RANGE if symbol in {"range", "front-control-range"}
                     else NEC.GFCI_WALL_OVEN if "oven" in symbol or "oven" in words
                     else NEC.GFCI_COOKTOP if "cooktop" in symbol or "cooktop" in words
                     else NEC.GFCI_APPLIANCES)

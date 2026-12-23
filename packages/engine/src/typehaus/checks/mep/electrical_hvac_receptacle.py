@@ -35,7 +35,7 @@ from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 _CID = "electrical.hvac_service_receptacle"
 HVAC_RECEPTACLE_REACH_M = 25 * 0.3048
 _KINDS = frozenset({"heat_pump", "ducted_air_handler", "indoor_head"})
-_REFRIGERATION_SYMBOLS = frozenset({"refrigerator"})
+_REFRIGERATION_SYMBOLS = frozenset({"refrigerator", "top-freezer-refrigerator"})
 _OWN_OUTLET_M = 24 * 0.0254  # the outlet behind a refrigerator is the one it plugs into
 
 

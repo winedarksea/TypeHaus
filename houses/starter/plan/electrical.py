@@ -191,7 +191,7 @@ MAIN_DEVICES = [
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # Kitchen + dining. Lights switched at D-108 (kitchen, side-door light) and O-104
     # (dining); the stair foot's three-way on W-113; the basement stair's head on W-121.
-    ElectricalDevice(uid="5XDG0HACMP", tag="ED-Kitchen-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.75), inch(278.5)),
+    ElectricalDevice(uid="5XDG0HACMP", tag="ED-Kitchen-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.75), inch(277.25)),
                      room="RM-Kitchen", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="J3RFYGQ0C3", tag="ED-Kitchen-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.75), inch(31)),
@@ -236,10 +236,10 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="682XW0CXDB", tag="ED-Kitchen-LT14", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(337.75), inch(231)),
                      room="RM-Kitchen", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
-    ElectricalDevice(uid="AAHZNWM9V7", tag="ED-Kitchen-LT15", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(279), inch(278.5)),
+    ElectricalDevice(uid="AAHZNWM9V7", tag="ED-Kitchen-LT15", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(279), inch(277.25)),
                      room="RM-Kitchen", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
-    ElectricalDevice(uid="7JHQHX3T34", tag="ED-Kitchen-LT16", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(396.5), inch(278.5)),
+    ElectricalDevice(uid="7JHQHX3T34", tag="ED-Kitchen-LT16", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-CAN6", position=pt(inch(396.5), inch(277.25)),
                      room="RM-Kitchen", circuit="CKT-LIGHTS", controlled_by=("ED-Kitchen-SW1",),
                      mount=Mount(kind=MountKind.CEILING)),
     ElectricalDevice(uid="SQMD9GMP38", tag="ED-Kitchen-SW1", kind=DeviceKind.SWITCH, type_ref="ED-T-SWITCH", room="RM-Kitchen", circuit="CKT-LIGHTS",
@@ -313,12 +313,12 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="WWSVKMHJSN", tag="ED-Kitchen-RC5", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-103E", face="left", distance_from_start=inch(28.5),
+                         wall_ref="W-103E", face="left", distance_from_start=inch(27.25),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="9G5905GTQF", tag="ED-Kitchen-RC6", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="left", distance_from_start=inch(281),
+                         wall_ref="W-102", face="left", distance_from_start=inch(279.5),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # The refrigerator's, behind it (210.52(B)(1) Ex. 2 lets it share a small-appliance circuit).
     ElectricalDevice(uid="5QKTV7ZXVE", tag="ED-Kitchen-RC7", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
@@ -351,7 +351,7 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="AH2NHP23TM", tag="ED-Kitchen-RC11", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-1",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-102", face="left", distance_from_start=inch(104),
+                         wall_ref="W-102", face="left", distance_from_start=inch(71),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="9TKTK3ESRT", tag="ED-Kitchen-RC12", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE", room="RM-Kitchen", circuit="CKT-KITCHEN-2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),

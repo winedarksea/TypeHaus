@@ -15,6 +15,7 @@ import math
 
 from typehaus.model.placeable_symbols._basin import rectangular_basin
 from typehaus.model.placeable_symbols._drawer_vanity import drawer_vanity
+from typehaus.model.placeable_symbols._drop_in_sink import single_bowl_drop_in
 from typehaus.model.placeable_symbols._families import Builder, Geometry
 from typehaus.model.placeable_symbols._frame import (
     DETAIL_WEIGHT,
@@ -445,5 +446,6 @@ PLUMBING_SYMBOLS: dict[str, Builder] = {
     "floor-drain": floor_drain(),
     "kitchen-sink": kitchen_sink(bowls=2),
     "kitchen-sink-undermount-single": single_bowl_undermount,
+    "kitchen-sink-drop-in-single": single_bowl_drop_in,
     "roman-tub-filler": roman_tub_filler,
 }

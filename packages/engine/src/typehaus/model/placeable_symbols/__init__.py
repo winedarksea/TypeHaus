@@ -65,6 +65,7 @@ from typehaus.model.placeable_symbols._gree_flexx_outdoor import gree_flexx_outd
 from typehaus.model.placeable_symbols._ibtb_bar import ibtb_bar
 from typehaus.model.placeable_symbols._imo_rsd_initiator import imo_ess_rsd01
 from typehaus.model.placeable_symbols._infrared_heater import infrared_heater
+from typehaus.model.placeable_symbols._kitchen_appliances import KITCHEN_APPLIANCE_SYMBOLS
 from typehaus.model.placeable_symbols._led_controller import (
     gledopto_gl_c_001p,
     ikea_tradfri_driver,
@@ -78,6 +79,7 @@ from typehaus.model.placeable_symbols._nema_3r_boxes import comms_entrance_box, 
 from typehaus.model.placeable_symbols._pan_tilt_camera import reolink_omvi_3i_ceiling
 from typehaus.model.placeable_symbols._reolink_doorbell import reolink_doorbell_d340p
 from typehaus.model.placeable_symbols._sektion_kitchen import KITCHEN_SEKTION_SYMBOLS
+from typehaus.model.placeable_symbols._sektion_vallstena import VALLSTENA_SEKTION_SYMBOLS
 from typehaus.model.placeable_symbols._sheet_metal_plenum import plenum_parts, sheet_metal_plenum
 from typehaus.model.placeable_symbols._siemens_fs140 import siemens_fs140
 from typehaus.model.placeable_symbols._sunnersta import sunnersta_frame
@@ -110,6 +112,7 @@ Builder = Callable[[float, float, float], tuple[tuple[Stroke, ...], tuple[Part, 
 _GENERIC_SHOWERS = {"shower": None, "shower-neo-angle": NEO_ANGLE_CUT_FRACTION}
 _REGISTRY: dict[str, Builder] = {**FURNITURE_SYMBOLS, **APPLIANCE_SYMBOLS, **PLUMBING_SYMBOLS,
                                  **LIGHTING_SYMBOLS, **KITCHEN_SEKTION_SYMBOLS,
+                                 **VALLSTENA_SEKTION_SYMBOLS, **KITCHEN_APPLIANCE_SYMBOLS,
                                  **RECEPTACLE_SYMBOLS, **SWITCH_SYMBOLS,
                                  "receptacle-gfci-in-use-cover": gfci_in_use_cover,
                                  "receptacle-gfci-in-use-cover-15a": gfci_in_use_cover_15a,
@@ -155,7 +158,8 @@ _REGISTRY: dict[str, Builder] = {**FURNITURE_SYMBOLS, **APPLIANCE_SYMBOLS, **PLU
 # The frozen vocabulary. A catalog entry may only name a symbol listed here; the contract test
 # holds the registry to it in both directions.
 SYMBOL_NAMES = (UNIFI_ACCESS_POINT_SYMBOLS
-                | frozenset(KITCHEN_SEKTION_SYMBOLS) | frozenset(RECEPTACLE_SYMBOLS)
+                | frozenset(KITCHEN_SEKTION_SYMBOLS) | frozenset(VALLSTENA_SEKTION_SYMBOLS)
+                | frozenset(KITCHEN_APPLIANCE_SYMBOLS) | frozenset(RECEPTACLE_SYMBOLS)
                 | frozenset(SWITCH_SYMBOLS)) | frozenset({
     "receptacle-gfci-in-use-cover", "receptacle-gfci-in-use-cover-15a",
     "plant-reservoir", "plant-irrigation-rack", "plant-leak-sensors",
@@ -245,7 +249,7 @@ SYMBOL_NAMES = (UNIFI_ACCESS_POINT_SYMBOLS
     # all come off ``plumbing.neo_angle_points`` so they cannot disagree.
     "shower-neo-angle",
     "kitchen-sink",
-    "kitchen-sink-undermount-single",
+    "kitchen-sink-undermount-single", "kitchen-sink-drop-in-single",
     "hydrant", "woodford-y34ss", "floor-drain", "laundry-sink",
     # luminaires — one name per LuminaireForm that has a point instance. STRIP has none:
     # a cove strip is a LightRun polyline, drawn by the lighting plan, not a placeable.
