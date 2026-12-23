@@ -1,8 +1,10 @@
 """E-601: one breaker schedule per panel, the service load, the backup system and its runtime.
-Views of ``Library.circuits`` and ``takeoff.electrical``; nothing is summed here."""
+Views of ``Library.circuits`` and ``takeoff.electrical``. A load the house does not state prints
+as "Not stated" and stands beside every total it is missing from, never as 0 VA."""
 
 from __future__ import annotations
 
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.trade_sheet.marks import (
     DASH,
@@ -16,6 +18,10 @@ from typehaus.model.nec import NEC
 from typehaus.resolve.model import ResolvedModel
 
 _RECEPTACLES = frozenset({"receptacle", "gfci", "receptacle_240"})
+_OUTLETS = _RECEPTACLES - {"receptacle_240"}
+GENERAL, NOT_STATED = "General", "Not stated"
+_GENERAL_BUCKETS = frozenset({"general", "small_appliance", "laundry"})
+_HEATING = frozenset({"heat_pump", "resistance_heat"})
 _TIER = {"always_on": "ON BACKUP", "surplus": "ON BACKUP, SHEDS FIRST"}
 
 
@@ -28,7 +34,9 @@ def panel_tables(model: ResolvedModel) -> list[ScheduleTable]:
     tables = [table for table in tables if table.rows]
     if tables:
         last = tables[-1]
-        tables[-1] = ScheduleTable(last.title, last.columns, last.rows, (*last.notes, *_NOTES))
+        cells = {row[-1] for table in tables for row in table.rows}
+        tables[-1] = ScheduleTable(last.title, last.columns, last.rows, (
+            *last.notes, *_NOTES[:3], *([_GENERAL_NOTE] if GENERAL in cells else []), _NOTES[3]))
     tables.append(_service_load(model, names))
     backup = backup_component_rows(model)
     if backup:
@@ -43,8 +51,10 @@ _NOTES = (
     "Circuit A-14 is panel A, space 14. The plans carry the same marks.",
     "Wire sizes are proposed; the licensed electrician confirms them before rough-in.",
     "GFCI, AFCI: at the breaker unless noted. GFCI-C is a listed Class C device for equipment.",
-    f"{DASH}: no breaker protection beyond overcurrent is specified, or the fact does not apply.",
+    f"{DASH}: under VA, not a load; under Protection, none beyond overcurrent is specified.",
 )
+_GENERAL_NOTE = (f"{GENERAL}: general outlets, counted by floor area or by circuit in the "
+                 "service load.")
 
 
 def _panel(model: ResolvedModel, tag: str, letter: str, names) -> ScheduleTable:
@@ -55,6 +65,14 @@ def _panel(model: ResolvedModel, tag: str, letter: str, names) -> ScheduleTable:
     rows = [row for row in panel_schedule(model) if row["panel"] == tag]
     rows.sort(key=lambda row: (circuits[row["circuit"]].slot is None,
                                circuits[row["circuit"]].slot or 0, str(row["circuit"])))
+    loads = {row["circuit"]: load_words(model, circuits[row["circuit"]], row["connected_va"])
+             for row in rows}
+    fed = sorted({words for words in loads.values() if words.startswith("Panel ")})
+    without = f"; {' and '.join(fed)} not included" if fed else ""
+    total = [("TOTAL", f"Loads stated above{without}", "", "", "", "", "",
+              f"{sum(float(row['connected_va']) for row in rows):,.0f}")] if rows else []
+    missing = [f"{marks[tag]} {circuits[tag].description}"
+               for tag, words in loads.items() if words == NOT_STATED]
     return ScheduleTable(
         f"PANEL {letter}{_panel_words(model, tag)}",
         ("Circuit", "Serves", "Breaker", "Volts", "Wire", "Outlet", "Protection", "VA"),
@@ -62,11 +80,35 @@ def _panel(model: ResolvedModel, tag: str, letter: str, names) -> ScheduleTable:
           f"{row['breaker_amps']} A, {row['poles']}-pole", f"{row['volts']}",
           wire_words(circuits[row["circuit"]]), str(row["nema"] or DASH),
           protection(model, row),
-          f"{row['connected_va']:,.0f}" if row["connected_va"] else DASH) for row in rows])
+          loads[row["circuit"]]) for row in rows] + total,
+        notes=(plain(f"Load not stated, not in the total: {'; '.join(missing)}.", names),)
+        if missing else ())
+
+
+def load_words(model: ResolvedModel, circuit, connected_va) -> str:
+    """The VA cell: the load; else why there is none, or that the house does not state it."""
+    from typehaus.takeoff.service_load import _bucket, _circuit_consumers
+
+    if connected_va:
+        return f"{connected_va:,.0f}"
+    served = memo(model, "circuit consumers", lambda: _circuit_consumers(model)).get(
+        circuit.tag, [])
+    fed = [panel_letters(model)[e.tag] for e in served if e.tag in panel_letters(model)]
+    if fed:
+        return f"Panel {fed[0]}"
+    if circuit.source or circuit.spd or circuit.load_va is not None:
+        return DASH
+    if _bucket(model, circuit, served) in _GENERAL_BUCKETS:
+        return GENERAL
+    kinds = [getattr(getattr(e, "kind", None), "value", "") for e in served]
+    outlets = kinds and all(kind in _OUTLETS for kind in kinds) and (
+        len(kinds) > 1 or "receptacle" in circuit.description.lower())
+    alarms = served and all(e.element_kind == "Alarm" for e in served)
+    return GENERAL if outlets or alarms else NOT_STATED
 
 
 def _panel_words(model: ResolvedModel, tag: str) -> str:
-    """``: 200 A MAIN, 60 SPACES, WORKSHOP``."""
+    """``: 200 A MAIN BREAKER, 225 A BUS, 60 SPACES, WORKSHOP``."""
     from typehaus.resolve.placeables import placed_xy
     from typehaus.resolve.room_lookup import room_owning
 
@@ -81,11 +123,23 @@ def _panel_words(model: ResolvedModel, tag: str) -> str:
                        if any(e.tag == tag for e in model.plan.storey_elements(s.tag))), "")
         found = room_owning(model, storey, placed_xy(model, element)) if storey else None
         room = found.tag if found is not None else None
-    parts = [f"{product.bus_amps} A bus" if product is not None and product.bus_amps else "",
+    parts = [_main_words(model, element, product),
+             f"{product.bus_amps} A bus" if product is not None and product.bus_amps else "",
              f"{product.spaces} spaces" if product is not None and product.spaces else "",
              room_words(model, room) if room else ""]
     text = ", ".join(p for p in parts if p).upper()
     return f": {text}" if text else ""
+
+
+def _main_words(model: ResolvedModel, element, product) -> str:
+    """The breaker over the whole panel: its own main, else the one its feeder leaves from."""
+    main = getattr(product, "service_amps", None)
+    if main:
+        return f"{main:g} A main breaker"
+    feeder = next((c for c in model.plan.library.circuits if c.tag == element.circuit), None)
+    if feeder is None:
+        return "main breaker not stated"
+    return f"no main, fed by {feeder.breaker_amps:g} A breaker {circuit_marks(model)[feeder.tag]}"
 
 
 def wire_words(circuit) -> str:
@@ -113,32 +167,86 @@ def protection(model: ResolvedModel, row) -> str:
 
 
 def _service_load(model: ResolvedModel, names) -> ScheduleTable:
-    from typehaus.takeoff import panel_feeders, service_load_summary
-    from typehaus.takeoff.electrical import (
+    from typehaus.takeoff import panel_feeders, panel_schedule, service_load_summary
+    from typehaus.takeoff.service_load import (
         FIRST_8KVA,
         GENERAL_LIGHTING_VA_PER_FT2,
         REMAINDER_DEMAND_FACTOR,
+        general_demand_va,
     )
 
     load = service_load_summary(model)
+    heating, unstated = _unstated(model)
+    general = float(load["general_lighting_va"])
+    fixed = float(load["fixed_appliance_va"])
+    credit = float(load["load_management_credit_va"])
+    short = bool(heating or unstated)
+    circuits = {c.tag: c for c in model.plan.library.circuits}
+    lacking = {row["panel"] for row in panel_schedule(model) if load_words(
+        model, circuits[row["circuit"]], row["connected_va"]) == NOT_STATED}
     rows = [
         ("Conditioned floor area", f"{load['floor_area_ft2']:,.0f} sf"),
         (f"General lighting ({GENERAL_LIGHTING_VA_PER_FT2:g} VA/sf) + small "
-         "appliance and laundry", f"{load['general_lighting_va']:,.0f} VA"),
-        ("Fixed appliances", f"{load['fixed_appliance_va']:,.0f} VA"),
-        (f"Demand on the two above, NEC {NEC.OPTIONAL_GENERAL_LOADS}",
-         f"first {FIRST_8KVA:,.0f} VA at 100%, rest at {REMAINDER_DEMAND_FACTOR:.0%}"),
-        (f"Heating and cooling, largest selection, NEC {load['hvac_selection']}",
-         f"{load['hvac_va']:,.0f} VA"),
-        ("EV charging (continuous)", f"{load['ev_va']:,.0f} VA"),
-        ("SERVICE DEMAND", f"{load['demand_va']:,.0f} VA = {load['demand_amps']:.0f} A"),
-        ("Service rating", f"{load['service_amps']:.0f} A: demand "
-                           + ("fits" if load["within_service"] else "EXCEEDS IT")),
+         "appliance and laundry", f"{general:,.0f} VA"),
+        ("Fixed appliances", _known(fixed, unstated)),
+        (f"Demand on the two above: first {FIRST_8KVA:,.0f} VA at 100%, rest at "
+         f"{REMAINDER_DEMAND_FACTOR:.0%}, NEC {NEC.OPTIONAL_GENERAL_LOADS}",
+         f"{general_demand_va(general + fixed):,.0f} VA"),
+        ("Heating and cooling, largest selection"
+         + (f", NEC {load['hvac_selection']}" if load["hvac_va"] else ""),
+         _known(float(load["hvac_va"]), heating)),
+        ("EV charging (continuous)", _known(float(load["ev_va"]), [])),
+        *([("Less loads held off by controls", f"-{credit:,.0f} VA")] if credit else []),
+        ("SERVICE DEMAND", f"{load['demand_va']:,.0f} VA = {load['demand_amps']:.0f} A"
+                           + (", stated loads only" if short else "")),
+        ("Service rating", f"{load['service_amps']:.0f} A: "
+                           + ("the loads stated " if short else "demand ")
+                           + (("fit" if short else "fits") if load["within_service"]
+                              else ("EXCEED IT" if short else "EXCEEDS IT"))),
     ]
     # One row per panel stating a main: the service total cannot say whether a feeder fits.
-    rows.extend((f"{names.get(row.panel, row.panel)} feeder demand (estimate)",
-                 _feeder_words(row)) for row in panel_feeders(model))
-    return ScheduleTable("SERVICE LOAD: " + str(load["method"]).upper(), ("Line", "Value"), rows)
+    rows.extend((f"{names.get(row.panel, row.panel)} demand, its own circuits (estimate)",
+                 _feeder_words(row) + (", stated loads only" if row.panel in lacking else ""))
+                for row in panel_feeders(model))
+    missing = [*unstated, *heating]
+    return ScheduleTable(
+        "SERVICE LOAD: " + str(load["method"]).upper(), ("Line", "Value"), rows,
+        notes=(plain(f"Not stated, so not in the demand: {'; '.join(missing)}.", names),)
+        if missing else ())
+
+
+def _known(va: float, missing: list[str]) -> str:
+    """A line's total, saying what it lacks; "None" only where nothing is missing."""
+    if not va:
+        return NOT_STATED if missing else "None on a circuit"
+    return f"{va:,.0f} VA" + (f" + {len(missing)} not stated" if missing else "")
+
+
+def _unstated(model: ResolvedModel) -> tuple[list[str], list[str]]:
+    """The heating and cooling machines, then the other circuits, whose load no one states."""
+    from typehaus.emit.draw.trade_sheet.marks import equipment_marks, equipment_name
+    from typehaus.takeoff import panel_schedule
+    from typehaus.takeoff.service_load import (
+        _bucket,
+        _circuit_consumers,
+        _is_heat_pump,
+    )
+
+    served, marks = _circuit_consumers(model), circuit_marks(model)
+    circuits = {c.tag: c for c in model.plan.library.circuits}
+    heating: list[str] = []
+    other: list[str] = []
+    for row in panel_schedule(model):
+        circuit = circuits[row["circuit"]]
+        if load_words(model, circuit, row["connected_va"]) == NOT_STATED:
+            heats = _bucket(model, circuit, served.get(circuit.tag, [])) in _HEATING
+            (heating if heats else other).append(f"{marks[circuit.tag]} {circuit.description}")
+    machine = equipment_marks(model)
+    if not any(_is_heat_pump(c, served.get(c.tag, [])) for c in circuits.values()):
+        heating += [f"{machine[e.tag]} {equipment_name(model, e)}, on no circuit here"
+                    for e in model.plan.elements_of_kind("Equipment")
+                    if e.kind.value == "heat_pump" and e.tag in machine]
+    return heating, other
 
 
 def _feeder_words(row) -> str:

@@ -1,23 +1,22 @@
 """HVAC plan → drawing IR (→ 20 §Drawing IR, Permit-ready plan set Phase 3).
 
-One sheet per storey owning duct or floor-heat content. Ducts draw as a double-line plan
-rectangle (``rect_between`` — the same wall-band helper the resolver's geometry module
-uses); bearing-line crossings are marked and explained once in the sheet notes.
+One sheet per storey owning a duct, a register, an air machine or floor heat. Ducts draw as a
+double-line plan rectangle (``rect_between``, the resolver's own wall-band helper);
+bearing-line crossings are marked and explained once in the sheet notes.
 
 Electric floor heat lives here rather than on the architectural plan. It is mechanical, and
 a serpentine sweeping a whole bathroom floor buries the room it is drawn over — see
 ``_shared.emit_floor_heat``, which this sheet is the intended home for. A storey can own
-floor heat and no duct at all, so ``has_hvac_content`` tests both, or the sheet that would
-have carried the mat never gets composed.
+registers and no duct at all (its stacks are filed on the floor below), so
+``has_hvac_content`` tests each kind.
 """
 
 from __future__ import annotations
 
-import math
-
 from typehaus.emit.draw._shared import emit_floor_heat, emit_ghost_walls
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.annotation_requests import add_point_label
+from typehaus.emit.draw.duct_stretches import duct_level, floors
 from typehaus.emit.draw.lineweights import FAINT, PROFILE
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder, Symbol
 from typehaus.emit.draw.typography import TEXT_PT
@@ -29,7 +28,10 @@ from typehaus.resolve.placeables import placed_xy
 _SUPPLY_LAYER = "M-HVAC-SDFF"
 _RETURN_LAYER = "M-HVAC-RDFF"
 _EXHAUST_LAYER = "M-HVAC-EXHS"
-_SYSTEM_LAYERS = {"supply": _SUPPLY_LAYER, "return": _RETURN_LAYER, "exhaust": _EXHAUST_LAYER}
+_SYSTEM_LAYERS = {"supply": _SUPPLY_LAYER, "return": _RETURN_LAYER, "exhaust": _EXHAUST_LAYER,
+                  "outdoor_air": "M-HVAC-OADF"}
+#: Machines another trade's plan marks.
+NOT_AIR = frozenset({"battery", "inverter", "water_manifold", "water_heater"})
 
 
 def _system_layer(system: str) -> str:
@@ -39,27 +41,19 @@ def _system_layer(system: str) -> str:
 def duct_storeys(model: ResolvedModel) -> dict[str, str]:
     """duct uid -> the plan it prints on, where that is not its filing storey (M1-108).
 
-    A duct prints on the storey whose band (its datum up to the next) holds most of its
-    horizontal run: the ERV's OA/EA legs and risers are filed on ``main`` and lie in the
-    basement ceiling, where they meet the ERV. Vertical legs carry no plan length.
+    A duct prints on the storey that holds most of its level run (``duct_stretches``): the
+    ERV's OA/EA legs and risers are filed on ``main`` and lie in the basement ceiling, where
+    they meet the ERV. Vertical legs carry no plan length.
     """
-    ladder = sorted(((primary.elevation.meters, primary.tag)
-                     for primary, _here in model.plan.levels()))
+    ladder = floors(model)
+    tags = [primary.tag for primary, _here in model.plan.levels()]
     out: dict[str, str] = {}
     for duct in model.ducts:
         if len(duct.z_m) != len(duct.path):
             continue
-        run: dict[str, float] = {}
-        for (a, c), (za, zc) in zip(zip(duct.path, duct.path[1:], strict=False),
-                                    zip(duct.z_m, duct.z_m[1:], strict=False), strict=False):
-            z = (za + zc) / 2.0
-            band = next((tag for elevation, tag in reversed(ladder) if z >= elevation - 1e-6),
-                        ladder[0][1] if ladder else duct.storey)
-            run[band] = run.get(band, 0.0) + math.dist(a, c)
-        if run:
-            band = max(run, key=lambda tag: run[tag])
-            if band != duct.storey and run[band] > 1e-6:
-                out[duct.uid] = band
+        level = duct_level(ladder, duct)
+        if level is not None and tags[level] != duct.storey:
+            out[duct.uid] = tags[level]
     return out
 
 
@@ -70,7 +64,14 @@ def _ducts_on(model: ResolvedModel, storey: str) -> list:
 
 def has_hvac_content(model: ResolvedModel, storey_tag: str) -> bool:
     return (bool(_ducts_on(model, storey_tag))
-            or any(zone.storey == storey_tag for zone in model.floor_heat))
+            or any(zone.storey == storey_tag for zone in model.floor_heat)
+            or any(is_hvac(e) for e in model.plan.storey_elements(storey_tag)))
+
+
+def is_hvac(element) -> bool:
+    """A register, or a machine the HVAC plan marks."""
+    return element.element_kind == "Register" or (
+        element.element_kind == "Equipment" and element.kind.value not in NOT_AIR)
 
 
 def duct_label(duct) -> str:
