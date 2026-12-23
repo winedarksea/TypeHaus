@@ -173,6 +173,7 @@ def _compare(house: str, scenes: dict[str, str], bless: bool) -> None:
         + (f"\n  ... and {len(differences) - 40} more" if len(differences) > 40 else ""))
 
 
+@pytest.mark.slow
 def test_catlin_section_goldens(catlin_goldens, request):
     _compare("catlin", catlin_goldens, request.config.getoption("--bless"))
 

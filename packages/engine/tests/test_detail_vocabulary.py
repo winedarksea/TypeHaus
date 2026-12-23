@@ -195,6 +195,7 @@ def test_suppressed_transitions_scaffold_no_detail_sheets(catlin_model):
 
 # --- the polyline/hatch invariant --------------------------------------------
 
+@pytest.mark.slow
 def test_no_detail_component_is_ever_a_symbol(catlin_model):
     """Across *every* derived detail: components are polylines and hatches only.
 
@@ -935,6 +936,7 @@ def test_thermal_break_prefers_the_authored_slab_spec():
 
 # --- opening voids at detail scale (task 7) -----------------------------------
 
+@pytest.mark.slow
 def test_no_glazing_line_spans_a_whole_detail_crop(catlin_model):
     """A void line running the full crop height reads as an error, not as a window.
 

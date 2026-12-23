@@ -410,6 +410,7 @@ def test_synthetic_slide_door_emits_the_sliding_symbol():
     assert len(geometry.strokes) == 4  # two leaves, two jambs
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("storey", ["garage", "main"])
 def test_new_symbols_survive_both_writers(catlin_floorplan, tmp_path, storey):
     """Garage carries the sectional; main carries the bifolds and the alarms."""
@@ -426,6 +427,7 @@ def test_new_symbols_survive_both_writers(catlin_floorplan, tmp_path, storey):
 WINDOW_MARK_SYMBOL = "window-mark"
 
 
+@pytest.mark.slow
 def test_every_floorplan_symbol_is_drawn_by_both_writers(catlin_floorplan, catlin_model):
     from typehaus.emit.draw.dxf_writer import SYMBOL_NAMES_WITH_DEDICATED_GLYPH as DXF_GLYPHS
     from typehaus.emit.draw.pdf_writer import SYMBOL_NAMES_WITH_DEDICATED_GLYPH as PDF_GLYPHS

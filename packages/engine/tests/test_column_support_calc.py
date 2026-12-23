@@ -47,6 +47,7 @@ def _state(record, column, key):
     return next(s for s in record.limit_states if s.name == f"{column}: {_LABELS[key]}")
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("column", sorted(_ORACLE))
 @pytest.mark.parametrize("key", sorted(_LABELS))
 def test_the_joint_reproduces_the_note(results, column, key) -> None:
@@ -57,6 +58,7 @@ def test_the_joint_reproduces_the_note(results, column, key) -> None:
     assert state.capacity == pytest.approx(capacity, rel=0.003)
 
 
+@pytest.mark.slow
 def test_both_walls_are_computed_and_pass(results) -> None:
     for wall in ("W-SG-W1", "W-SG-E1"):
         record = results[f"column_support/{wall}"]
@@ -69,6 +71,7 @@ def test_both_walls_are_computed_and_pass(results) -> None:
         assert not any("engineer of record" in note for note in record.notes)
 
 
+@pytest.mark.slow
 def test_a_flush_round_takes_no_confinement_credit(results) -> None:
     """§11a: the 12" round on a 12" stem — √(A2/A1) is 1.0, read off the wall, not assumed."""
     record = results["column_support/W-SG-W1"]
@@ -82,6 +85,7 @@ def _state_named(record, name):
     return next(s for s in record.limit_states if s.name == name)
 
 
+@pytest.mark.slow
 def test_the_development_is_graded_once_here_and_deck_post_points_to_it(results) -> None:
     """B-08: one limit state, one row. `column_support` carries the dowel development (the
     general equation, 12.73" of 48"); `deck_post` no longer prints it for a wall base."""
@@ -94,6 +98,7 @@ def test_the_development_is_graded_once_here_and_deck_post_points_to_it(results)
     assert any("graded once" in n for n in record.notes)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("column,stem,capacity,footing", [
     ("PT-SG-BR1", 10_541.5, 32_802.0, 46.11), ("PT-SG-BF1", 10_427.5, 45_820.5, 23.69)])
 def test_the_stem_and_the_footing_are_rows_with_the_spread_stopped_at_the_pour(
@@ -112,6 +117,7 @@ def test_the_stem_and_the_footing_are_rows_with_the_spread_stopped_at_the_pour(
     assert not any("strut" in s.name for s in record.limit_states)   # no prop to receive
 
 
+@pytest.mark.slow
 def test_each_stem_is_a_cantilever_under_e_w_wind_plus_the_retained_soil(results) -> None:
     """§27 (verifier 2026-11-23): all four columns push both stems the same way, so the
     porch cannot prop one against the other; the SOIL pushes inward on both, so the porch DOES
@@ -133,6 +139,7 @@ def test_each_stem_is_a_cantilever_under_e_w_wind_plus_the_retained_soil(results
         assert any("0.92" in basis.statement for basis in record.bases)  # owner acceptance
 
 
+@pytest.mark.slow
 def test_the_soil_prop_is_compression_through_the_joists_not_the_anchors(results) -> None:
     """§30: 237 lb/ft service (60 x 6.29'^2 / 10) x 1.0' o.c. on a 1.5" x 11.25" joist end
     bearing on the ledger face: 14.0 psi against Fc-perp 565 x 0.67 = 378.6 (0.04)."""
@@ -163,6 +170,7 @@ def _mutated(tmp_path, old, new):
 _DOWEL = 'embedment=inch(48.0), projection=inch(30.0),\n                joint_surface="roughened"'
 
 
+@pytest.mark.slow
 def test_an_embedment_past_the_stem_is_refused(tmp_path) -> None:
     plan = _mutated(tmp_path, _DOWEL, _DOWEL.replace("48.0", "200.0"))
     state = _state(_results(plan)["column_support/W-SG-W1"], "PT-SG-BR1", "development")
@@ -170,6 +178,7 @@ def test_an_embedment_past_the_stem_is_refused(tmp_path) -> None:
     assert "REFUSED" in state.citation
 
 
+@pytest.mark.slow
 def test_no_roughening_is_graded_at_0_6(tmp_path) -> None:
     plan = _mutated(tmp_path, _DOWEL, "embedment=inch(48.0), projection=inch(30.0)")
     record = _results(plan)["column_support/W-SG-W1"]
@@ -180,6 +189,7 @@ def test_no_roughening_is_graded_at_0_6(tmp_path) -> None:
     assert state.capacity == pytest.approx(0.6 * 45_635, rel=0.003)
 
 
+@pytest.mark.slow
 def test_no_embedment_is_incomplete_naming_the_field(tmp_path) -> None:
     plan = _mutated(tmp_path, _DOWEL, 'projection=inch(30.0), joint_surface="roughened"')
     record = _results(plan)["column_support/W-SG-W1"]

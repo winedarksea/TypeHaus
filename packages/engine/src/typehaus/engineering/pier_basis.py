@@ -22,6 +22,7 @@ from typing import Any
 
 from typehaus.engineering.deck_tributary import deck_post_tributaries
 from typehaus.engineering.deck_tributary import delivered_to_posts as _delivered_to_posts
+from typehaus.engineering.memo import once
 from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
 
@@ -1162,6 +1163,15 @@ def _wind_parts(case: tuple | None) -> dict[str, float]:
 
 
 def cast_piers(ctx: EngineeringContext) -> list[_Pier]:
+    """:func:`_cast_piers`, once per memo scope: a dozen kinds ask for it.
+
+    Safe past ``roof_moment``'s side channels: the walk ends in ``roof_base_moments``, which
+    rebuilds them whole, so a repeat would leave them as it found them.
+    """
+    return list(once(ctx, "cast_piers", lambda: _cast_piers(ctx)))
+
+
+def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
     """Every CAST-CONCRETE post standing on its own ``Footing`` or ``Pad``.
 
     Two gates, and both are load-bearing:

@@ -23,6 +23,7 @@ unreachable and say nothing about the thing this test is for.
 
 from __future__ import annotations
 
+import pytest
 from typehaus.server.model_json import model_to_dict
 
 # Payload keys that host framing. Each is a list of objects carrying `uid` and `members`.
@@ -115,6 +116,7 @@ def test_soffit_ladder_framing_is_in_the_payload(catlin_model_ro):
     assert rails == {"2x2"} and rungs == {"2x2"}
 
 
+@pytest.mark.slow
 def test_every_rebar_piece_reaches_both_emitters(catlin_model_ro):
     """Bars are not framing (decision #75), so they get their own parity: every piece is in
     ``/model/rebar`` under its host, the model.json summary counts the same pieces, and the

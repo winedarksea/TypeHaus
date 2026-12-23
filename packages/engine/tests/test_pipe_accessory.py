@@ -40,6 +40,7 @@ def _errors(findings):
     return [f for f in findings if f.severity.value == "error"]
 
 
+@pytest.mark.slow
 def test_an_accessory_takes_its_elevation_from_the_run_it_sits_on(catlin_plan):
     """The whole point of the fallback: a shutoff on the cold trunk is at the trunk's
     invert, and nobody should have to re-type ``ft(8, 1.2)`` to say so."""
@@ -58,6 +59,7 @@ def test_an_accessory_takes_its_elevation_from_the_run_it_sits_on(catlin_plan):
     assert resolved.diameter_m == pytest.approx(trunk.diameter_m)
 
 
+@pytest.mark.slow
 def test_an_authored_elevation_is_storey_relative_like_every_other_authored_z(catlin_plan):
     valve = PipeAccessory(
         uid="TSTPA00002", tag="PA-TEST-HIGH", kind=PipeAccessoryKind.SHUTOFF,
@@ -69,6 +71,7 @@ def test_an_authored_elevation_is_storey_relative_like_every_other_authored_z(ca
     assert resolved.z_m == pytest.approx(basement.elevation.meters + ft(6).meters)
 
 
+@pytest.mark.slow
 def test_an_accessory_with_no_host_run_is_a_hard_error(catlin_plan):
     """A valve floating in space bills, schedules and exports as real while protecting
     nothing — which is worse than a missing one, because it reads as done."""
@@ -80,6 +83,7 @@ def test_an_accessory_with_no_host_run_is_a_hard_error(catlin_plan):
     assert [f.check_id for f in errors] == ["integrity.pipe_accessory_host"]
 
 
+@pytest.mark.slow
 def test_an_accessory_draws_a_solid_named_for_the_device_not_the_family(catlin_plan):
     """A solid's category is what every consumer *labels* it with — the 3D inspector's
     heading, the ``structural_solids`` rollup, the palette. One "pipe_accessory" for the lot
@@ -102,6 +106,7 @@ def test_an_accessory_draws_a_solid_named_for_the_device_not_the_family(catlin_p
     assert len(solid.body_mesh.triangles) > 12
 
 
+@pytest.mark.slow
 def test_the_install_kit_rides_the_accessory_not_the_catalog(catlin_plan):
     """A gasket, a bracket and a can of foam are properties of *this* penetration, not of
     the hydrant type — the same hydrant through a different wall takes a different kit."""
@@ -146,6 +151,7 @@ def test_an_appliances_install_kit_bills_in_the_same_section(catlin_model_ro):
     assert "APPL-M-DISP" not in hydrant_kit["tags"]
 
 
+@pytest.mark.slow
 def test_pipe_runs_carry_a_finish_and_an_insulation_spec(catlin_plan):
     """Two fields, not one: copper is the pipe and lacquer is a coating on it, and a run
     can have either without the other."""

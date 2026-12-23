@@ -443,6 +443,7 @@ def test_the_system_1_trunks_are_not_pulled_into_the_ventilators_budget(
         assert tag not in messages
 
 
+@pytest.mark.slow
 def test_an_unauthored_duct_product_is_named_by_its_pair_not_defaulted(
         catlin_plan) -> None:
     """A run whose (material, nominal diameter) pair names no ``DuctProductType`` is UNKNOWN
@@ -457,6 +458,7 @@ def test_an_unauthored_duct_product_is_named_by_its_pair_not_defaulted(
     assert any("galvanized, 4.0\"" in f.message for f in gaps)
 
 
+@pytest.mark.slow
 def test_a_plan_with_no_ventilator_earns_not_applicable(catlin_plan) -> None:
     """N/A is earned from positive evidence of absence — every canvas object inspected and
     none a balanced ventilator — never returned as an empty list."""

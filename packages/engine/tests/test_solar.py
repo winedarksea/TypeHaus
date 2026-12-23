@@ -83,6 +83,7 @@ def test_panels_stay_clear_of_ridge_and_eaves(catlin_model):
             assert abs(x - 18 * 0.3048) >= 18 * 0.0254 - 1e-4
 
 
+@pytest.mark.slow
 def test_x_ridge_roof_branch(catlin_model):
     """The resolver's ridge_direction="x" arm: width runs along x, the slope runs in y, and
     the corners ride the plane with the same standoff contract.
@@ -134,6 +135,7 @@ def test_x_ridge_roof_branch(catlin_model):
         assert 0.05 < standoff < 0.36, standoff
 
 
+@pytest.mark.slow
 def test_missing_roof_ref_is_an_error(catlin_model):
     from typehaus.model import SolarPanel, ft, inch, pt
 
@@ -168,6 +170,7 @@ def test_ifc_solar_devices(catlin_model_ro, catlin_ifc_path: Path):
     assert props["watts"] == 410.0 and props["roof_ref"] == "RF-HOUSE"
 
 
+@pytest.mark.slow
 def test_gltf_carries_the_array(catlin_model):
     from typehaus.emit.gltf.emitter import emit_gltf_dict
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+import pytest
 from typehaus.hardware.catalog import hardware_by_model
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
 from typehaus.joints import derived_joints
@@ -29,6 +30,7 @@ def _takes_the_spec(connection) -> bool:
                             is hardware_by_model(spec))
 
 
+@pytest.mark.slow
 def test_every_hung_end_of_a_spec_joint_takes_the_authored_part(catlin_model_ro) -> None:
     """Every end the part fits; a line built up past it (the daybed's 3-ply porch lines)
     takes the part catalogued for its ply count, and is counted in the next test."""

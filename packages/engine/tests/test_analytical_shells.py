@@ -159,3 +159,6 @@ def test_an_item_that_names_no_combination_is_a_declared_gap_not_a_silence(load)
     lines = [gap for gap in model.gaps if "name no load combination" in gap]
     assert len(lines) == 1, model.gaps
     assert "forms no ASD or LRFD envelope" in lines[0]
+
+
+pytestmark = pytest.mark.slow

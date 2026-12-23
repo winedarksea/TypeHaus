@@ -30,6 +30,12 @@ def _context(plan, model=None) -> CheckContext:
     return check_context(plan, model)
 
 
+def _unmoved(plan, model) -> CheckContext:
+    """An edited plan over the unedited model: only for an edit the rule reads off the plan
+    (a product type, a circuit, an alarm) and no resolve stage turns into geometry."""
+    return check_context(plan, model)
+
+
 def _fails(findings) -> list:
     return [f for f in findings if f.result is Result.FAIL]
 
@@ -84,11 +90,11 @@ def test_battery_declares_its_ul_9540_listing(catlin_plan, catlin_model):
     assert all(f.code_ref == "R327.2" for f in findings)
 
 
-def test_an_undeclared_listing_fails(catlin_plan):
+def test_an_undeclared_listing_fails(catlin_plan, catlin_model):
     """False means "this model does not state that the unit is listed" — which is exactly
     the finding a plan reviewer needs, not a gap the check papers over."""
     plan = _retype_battery(catlin_plan, ul_9540_listed=False)
-    fails = _fails(ess_listing(_context(plan)))
+    fails = _fails(ess_listing(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and "EQ-B-ESS-BATT" in fails[0].message
 
 
@@ -109,17 +115,17 @@ def test_capacity_is_within_both_the_unit_and_the_aggregate_limit(catlin_plan, c
     assert all(f.code_ref == "2021 IRC R328.5" for f in findings)
 
 
-def test_an_oversized_unit_fails_the_per_unit_limit(catlin_plan):
+def test_an_oversized_unit_fails_the_per_unit_limit(catlin_plan, catlin_model):
     plan = _retype_battery(catlin_plan, storage_kwh=25.0)
-    fails = _fails(ess_capacity(_context(plan)))
+    fails = _fails(ess_capacity(_unmoved(plan, catlin_model)))
     assert any("R328.5 limits one unit to 20 kWh" in f.message for f in fails)
 
 
-def test_an_undeclared_capacity_is_unknown_not_zero(catlin_plan):
+def test_an_undeclared_capacity_is_unknown_not_zero(catlin_plan, catlin_model):
     """A battery with no ``storage_kwh`` must not silently contribute 0 to the aggregate:
     that would make an unmodeled bank look like compliance."""
     plan = _retype_battery(catlin_plan, storage_kwh=None)
-    findings = ess_capacity(_context(plan))
+    findings = ess_capacity(_unmoved(plan, catlin_model))
     assert [f.result for f in findings] == [Result.UNKNOWN]
 
 
@@ -133,11 +139,11 @@ def test_the_ess_room_has_both_smoke_and_heat_coverage(catlin_plan, catlin_model
 
 @pytest.mark.parametrize("tag,missing", [("AL-B-ESS-SMOKE", "smoke"),
                                          ("AL-B-ESS-HEAT", "heat")])
-def test_removing_either_alarm_fails(catlin_plan, tag, missing):
+def test_removing_either_alarm_fails(catlin_plan, catlin_model, tag, missing):
     """Both, not either: smoke is 2021 R328.7's line, heat the owner's closet standard
     (R328.7 asks heat only where a smoke alarm's listing bars one)."""
     plan = _without_alarm(catlin_plan, tag)
-    fails = _fails(ess_detection(_context(plan)))
+    fails = _fails(ess_detection(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and f"no {missing} alarm" in fails[0].message
 
 
@@ -156,7 +162,7 @@ def test_the_backfeed_fits_the_120_percent_allowance(catlin_plan, catlin_model):
     assert "met by 705.12(B)(2)(a)" in findings[0].message  # slots 51/53: the last row
 
 
-def test_an_oversized_source_fails(catlin_plan):
+def test_an_oversized_source_fails(catlin_plan, catlin_model):
     """The ceiling on this bus is 70A of source. An 18 kW inverter puts 125% of 75A = 93.75A
     on it, and the check says by how much rather than only that it is over."""
     types = tuple(t.model_copy(update={"inverter_kw_continuous": 18.0})
@@ -164,18 +170,18 @@ def test_an_oversized_source_fails(catlin_plan):
                   for t in catlin_plan.library.equipment_types)
     library = catlin_plan.library.model_copy(update={"equipment_types": types})
     plan = catlin_plan.model_copy(update={"library": library})
-    fails = _fails(interconnection_busbar(_context(plan)))
+    fails = _fails(interconnection_busbar(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and "293.75A over 1.2 x 225A" in fails[0].message
 
 
-def test_a_panel_without_a_bus_rating_is_unknown(catlin_plan):
+def test_a_panel_without_a_bus_rating_is_unknown(catlin_plan, catlin_model):
     """Not a pass. "We do not know the bus" and "the bus is big enough" are different
     answers, and only one of them is safe to print under a code citation."""
     types = tuple(t.model_copy(update={"bus_amps": None}) if t.tag == "ED-T-PANEL" else t
                   for t in catlin_plan.library.electrical_device_types)
     library = catlin_plan.library.model_copy(update={"electrical_device_types": types})
     plan = catlin_plan.model_copy(update={"library": library})
-    findings = interconnection_busbar(_context(plan))
+    findings = interconnection_busbar(_unmoved(plan, catlin_model))
     assert [f.result for f in findings if f.result is not Result.NOT_APPLICABLE] == [
         Result.UNKNOWN]
 
@@ -231,31 +237,30 @@ def test_the_closet_meets_the_owners_type_x_standard(catlin_plan, catlin_model):
     assert len(findings) == 1 and findings[0].result is Result.PASS
 
 
-def test_a_plain_gypsum_partition_fails_the_enclosure_standard(catlin_plan):
-    """Take W-B-ESS-S's Type X swap off and change nothing else — same assembly, same
-    thickness, same studs. The advisory has to notice, because it reads the RESOLVED layers'
-    declared gypsum grade, not the assembly name or a layer's thickness."""
-    for storey in catlin_plan.storeys:
-        elements = catlin_plan.storey_elements(storey.tag)
-        if any(e.tag == "W-B-ESS-S" for e in elements):
-            plan = catlin_plan.with_elements(storey.tag, [
-                e.model_copy(update={"layer_materials": ()}) if e.tag == "W-B-ESS-S" else e
-                for e in elements])
-    fails = _fails(ess_enclosure(_context(plan)))
+@pytest.fixture(scope="module")
+def unprotected(catlin_plan):
+    """Catlin resolved once with three unrelated breaks: W-B-ESS-S's Type X swap off, the
+    closet's Type X lid off, and the battery's clearance zone gone. Each lands in resolved
+    geometry, so each needs a real resolve; no rule reads more than its own."""
+    edits = {"W-B-ESS-S": {"layer_materials": ()}, "RM-B-ESS": {"ceiling_lining": ()}}
+    plan, found = _retype_battery(catlin_plan, clearances=()), set()
+    for storey in plan.storeys:
+        elements = plan.storey_elements(storey.tag)
+        if tags := edits.keys() & {e.tag for e in elements}:
+            found |= tags
+            plan = plan.with_elements(storey.tag, [
+                e.model_copy(update=edits.get(e.tag, {})) for e in elements])
+    assert found == set(edits), "fixture regression: the ESS closet lost an element"
+    return _context(plan)
+
+
+@pytest.mark.slow
+def test_a_plain_gypsum_wall_and_lid_both_fail_the_enclosure_standard(unprotected):
+    """Same assembly, same thickness, same studs: the advisory has to notice, because it
+    reads the RESOLVED layers' declared gypsum grade. The owner's box includes the lid."""
+    fails = _fails(ess_enclosure(unprotected))
     assert len(fails) == 1 and "W-B-ESS-S (0.00\" Type X)" in fails[0].message
-
-
-def test_the_lid_is_graded_too(catlin_plan):
-    """The owner's box includes the lid: RM-B-ESS without its Type X ceiling_lining falls
-    back to the deck's plain gypsum and fails."""
-    for storey in catlin_plan.storeys:
-        elements = catlin_plan.storey_elements(storey.tag)
-        if any(e.tag == "RM-B-ESS" for e in elements):
-            plan = catlin_plan.with_elements(storey.tag, [
-                e.model_copy(update={"ceiling_lining": ()}) if e.tag == "RM-B-ESS" else e
-                for e in elements])
-    fails = _fails(ess_enclosure(_context(plan)))
-    assert len(fails) == 1 and "CEIL-RM-B-ESS" in fails[0].message
+    assert "CEIL-RM-B-ESS" in fails[0].message
 
 
 def test_nothing_stands_in_the_batterys_separation_zone(catlin_plan, catlin_model):
@@ -274,32 +279,33 @@ def test_the_batterys_own_inverter_is_not_an_other_device(catlin_plan, catlin_mo
     assert "EQ-B-ESS-INV" in findings[0].element_tags
 
 
-def test_an_inverter_on_a_foreign_circuit_is_an_other_device(catlin_plan):
+def test_an_inverter_on_a_foreign_circuit_is_an_other_device(catlin_plan, catlin_model):
     """The smallest edit that makes the model wrong: move EQ-B-ESS-INV onto some other
     circuit and it stops being the battery's own power-conversion equipment. Nothing about
     the geometry changes, so this proves the exemption reads the authored link and not the
     inverter's kind, its tag or its distance."""
     plan = _recircuit(catlin_plan, "EQ-B-ESS-INV", "CKT-RC-BASEMENT")
-    fails = _fails(ess_clearance(_context(plan)))
+    fails = _fails(ess_clearance(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and "EQ-B-ESS-INV" in fails[0].message
 
 
-def test_a_battery_with_no_circuit_exempts_nothing(catlin_plan):
+def test_a_battery_with_no_circuit_exempts_nothing(catlin_plan, catlin_model):
     """A battery that names no circuit has no declared pairing, so the exemption cannot
     fire — an unauthored link must never be inferred from the inverter alone."""
     plan = _recircuit(catlin_plan, "EQ-B-ESS-BATT", None)
-    fails = _fails(ess_clearance(_context(plan)))
+    fails = _fails(ess_clearance(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and "EQ-B-ESS-INV" in fails[0].message
 
 
-def test_a_battery_with_no_required_zone_is_reported(catlin_plan):
-    plan = _retype_battery(catlin_plan, clearances=())
-    fails = _fails(ess_clearance(_context(plan)))
+@pytest.mark.slow
+def test_a_battery_with_no_required_zone_is_reported(unprotected):
+    fails = _fails(ess_clearance(unprotected))
     assert len(fails) == 1 and "declares no REQUIRED clearance zone" in fails[0].message
 
 
 # --- the guard ------------------------------------------------------------------------
 
+@pytest.mark.slow
 def test_every_ess_rule_answers_not_applicable_on_a_house_with_no_battery(catlin_plan):
     """A house with no ESS is not a house failing the ESS rules — and it is not a house
     that *could not be evaluated* for them either.

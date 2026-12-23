@@ -12,6 +12,7 @@ from typehaus.emit.draw.model_memo import memo
 from typehaus.hardware import roles
 
 if TYPE_CHECKING:
+    from typehaus.joints import Joint
     from typehaus.resolve.model import ResolvedModel
 
 HANGER, BASE, ANCHOR, TIE, FASTENER = "HG", "BC", "AN", "TS", "FS"
@@ -99,6 +100,13 @@ def _natural(text: str) -> list:
 def hardware_items(model: ResolvedModel) -> list[HardwareItem]:
     """Every structural product, marked, in schedule order."""
     return memo(model, "hardware_items", lambda: _items(model))
+
+
+def drawn_joints(model: ResolvedModel) -> list[Joint]:
+    """``derived_joints``, once a model: for drawing only, which never mutates it."""
+    from typehaus.joints.derive import derived_joints
+
+    return list(memo(model, "derived_joints", lambda: derived_joints(model)))
 
 
 def _items(model: ResolvedModel) -> list[HardwareItem]:

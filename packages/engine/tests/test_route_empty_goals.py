@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import pathlib
 
+import pytest
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app
@@ -39,6 +40,7 @@ def test_the_searches_refuse_an_empty_goal_set() -> None:
     assert report.sentence() == "no route falls: no goal left to route to"
 
 
+@pytest.mark.slow
 def test_a_fully_spaced_out_stack_exits_1_with_a_refusal_naming_the_fixture(
         monkeypatch) -> None:
     import typehaus.cli.route_roots as roots

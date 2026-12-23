@@ -62,6 +62,7 @@ def test_plant_windows_take_the_stools_corian_frame(catlin_model_ro):
     assert row['returns'] == sorted(r.tag for r in framed)
 
 
+@pytest.mark.slow
 def test_returns_reach_viewer_and_glb_with_material_and_trade(catlin_model_ro):
     model = catlin_model_ro
     solids = {s.uid: s for s in model.solids if s.category == 'window_return'}

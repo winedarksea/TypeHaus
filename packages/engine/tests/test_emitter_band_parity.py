@@ -339,6 +339,7 @@ def test_the_banded_walls_glb_node_carries_one_bucket_per_region(banded_model):
     assert len(gltf["meshes"][node["mesh"]]["primitives"]) == len(expected)
 
 
+@pytest.mark.slow
 def test_the_glb_draws_every_body_layer_of_every_wall(catlin_model_ro):
     """glTF buckets its primitives by colour, so the count a wall's node carries is the
     number of *distinct* colours among the layers drawn — which is exactly what a dropped

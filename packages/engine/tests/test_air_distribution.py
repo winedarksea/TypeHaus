@@ -106,6 +106,7 @@ def test_a_ceiling_collar_takes_its_run_on_a_derived_drop(catlin_model_ro) -> No
     assert failed and "below REG-M-SUP1's collar top" in failed[0].message
 
 
+@pytest.mark.slow
 def test_a_rectangular_return_neck_takes_a_drop_and_guards_its_section(
         catlin_model_ro) -> None:
     """REG-S-HP-SUITE-RET's 12x12 neck: a rectangular run drawn onto its top is graded

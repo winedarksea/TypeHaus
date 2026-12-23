@@ -99,42 +99,76 @@ def staged(body: Body, members, footing_top_ft: float, stem_ft: float,  # type: 
     column = next((p for p in body.prisms if p.label == "heel soil:drain column"), None)
     col_h = column.z1_ft - column.z0_ft if column else 0.0
 
-    def stage(fills: tuple[float, ...], credit: float) -> Stage:
-        rx = ry = 0.0
-        thrusts = []
-        for p, f, h in zip(pushes, fills, heights, strict=True):
-            t = 0.5 * p.efp * (h * f) ** 2 * p.width_ft
-            thrusts.append((p.tag, p.direction, h * f, t))
-            rx += t * p.direction[0]
-            ry += t * p.direction[1]
-        demand = (rx * rx + ry * ry) ** 0.5
-        soil = 0.0
-        parts = []
-        for area, col, keys in regions:
-            rise = max(0.0, min(heights[k] * fills[k] for k in keys) - depth)
-            col_rise = min(rise, col_h)
-            soil += area * body.soil_pcf * rise + col * (STONE_PCF - body.soil_pcf) * col_rise
-            parts.append((" + ".join(pushes[k].tag for k in keys), area, col, rise, col_rise))
-        weight = rest - credit + soil
-        friction = body.friction * weight
-        if demand < 1.0:
-            fs = float("inf")
-        elif key is not None:
-            fs = directional_fs((rx, ry), friction, *key)
-        else:
-            fs = friction / demand
-        return Stage(fills, tuple(thrusts), rx, ry, demand, rest, credit, tuple(parts),
-                     soil, weight, friction, fs)
-
+    # The grid is every combination of fills, so each term a fill decides is taken once.
     spliced = sum(p.weight() for p in body.prisms
                   if p.label.partition(":")[2] in body.spliced)
     rule, steps = _rule_and_grid(max(heights))
-    grid = list(itertools.product(steps, repeat=len(pushes)))
-    ruled = [c for c in grid if max(c) - min(c) <= rule + 1e-9 and max(c) > 0]
-    governing = min((stage(c, 0.0) for c in ruled), key=lambda s: s.fs)
-    empty = min(stage(c, 0.0).fs for c in grid if max(c) > 0)
-    loop_only = min(stage(c, spliced).fs for c in ruled)
-    return governing.fs, empty, loop_only, governing
+    loads = []  # per push: fill -> (fill height, thrust, its x and y)
+    for p, h in zip(pushes, heights, strict=True):
+        terms = {}
+        for f in steps:
+            t = 0.5 * p.efp * (h * f) ** 2 * p.width_ft
+            terms[f] = (h * f, t, t * p.direction[0], t * p.direction[1])
+        loads.append(terms)
+    weighed = [(area, col, keys, area * body.soil_pcf, col * (STONE_PCF - body.soil_pcf))
+               for area, col, keys in regions]
+
+    def state(fills: tuple[float, ...]) -> tuple[list, float, float, float, float]:
+        rx = ry = 0.0
+        terms = [load[f] for load, f in zip(loads, fills, strict=True)]
+        for _high, _t, tx, ty in terms:
+            rx += tx
+            ry += ty
+        soil = 0.0
+        for _area, _col, keys, per_rise, per_col_rise in weighed:
+            low = terms[keys[0]][0]
+            for k in keys:
+                if terms[k][0] < low:
+                    low = terms[k][0]
+            rise = low - depth
+            if not rise > 0.0:
+                rise = 0.0
+            soil += per_rise * rise + per_col_rise * (col_h if col_h < rise else rise)
+        return terms, rx, ry, (rx * rx + ry * ry) ** 0.5, soil
+
+    def factor(rx: float, ry: float, demand: float, friction: float) -> float:
+        if demand < 1.0:
+            return float("inf")
+        if key is not None:
+            return directional_fs((rx, ry), friction, *key)
+        return friction / demand
+
+    worst = empty = loop_only = None
+    governing_fills: tuple[float, ...] = ()
+    for fills in itertools.product(steps, repeat=len(pushes)):
+        high = max(fills)
+        if not high > 0:
+            continue
+        _terms, rx, ry, demand, soil = state(fills)
+        fs = factor(rx, ry, demand, body.friction * (rest - 0.0 + soil))
+        if empty is None or fs < empty:
+            empty = fs
+        if high - min(fills) <= rule + 1e-9:
+            if worst is None or fs < worst:
+                worst, governing_fills = fs, fills
+            bare = factor(rx, ry, demand, body.friction * (rest - spliced + soil))
+            if loop_only is None or bare < loop_only:
+                loop_only = bare
+
+    terms, rx, ry, demand, soil = state(governing_fills)
+    parts = []
+    for area, col, keys in regions:
+        rise = max(0.0, min(heights[k] * governing_fills[k] for k in keys) - depth)
+        parts.append((" + ".join(pushes[k].tag for k in keys), area, col, rise,
+                      min(rise, col_h)))
+    weight = rest - 0.0 + soil
+    governing = Stage(
+        governing_fills,
+        tuple((p.tag, p.direction, high, t)
+              for p, (high, t, _tx, _ty) in zip(pushes, terms, strict=True)),
+        rx, ry, demand, rest, 0.0, tuple(parts), soil, weight, body.friction * weight,
+        worst)
+    return worst, empty, loop_only, governing
 
 
 

@@ -249,6 +249,7 @@ def test_authored_paint_colours_round_trip_to_base_color_factor(project) -> None
     assert rounded("#f0ede6") in factors
 
 
+@pytest.mark.slow
 def test_catlin_accent_and_latex_paint_reach_the_glb(catlin_model) -> None:
     """The real house: RM-S-BED1's feature wall (W-S-E2, storeys/second.py) ships the
     spruce accent, and every other painted wall ships PT-1's white (decision #113)."""

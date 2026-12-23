@@ -784,6 +784,7 @@ def _span(outline, axis: int) -> float:
     return max(values) - min(values)
 
 
+@pytest.mark.slow
 def test_gltf_emits_with_accessories(catlin_model) -> None:
     from typehaus.emit.gltf.emitter import emit_gltf_dict
 

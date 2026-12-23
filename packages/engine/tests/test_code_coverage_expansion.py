@@ -294,6 +294,7 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
                                 electrical_device_types=device_types,
                                 equipment_types=equipment_types),
         all_elements=lambda: elements, storey_elements=lambda tag: [],
+        instances_of=lambda cls: tuple(e for e in elements if isinstance(e, cls)),
         storeys=[SimpleNamespace(tag="main", elevation=ft(0), default_ceiling_height=ft(9))])
     # No walls: the CFA is the room itself, and no duct means the rating is graded.
     model = SimpleNamespace(rooms=[room], roofs=(), openings=[opening], walls=[], ducts=[],
@@ -440,6 +441,7 @@ NEW_CHECKS = (
 )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("check_fn", NEW_CHECKS, ids=lambda fn: fn.__name__)
 def test_every_new_rule_actually_evaluates_something_on_the_reference_house(
         check_fn, catlin_ctx):
@@ -453,6 +455,7 @@ def test_every_new_rule_actually_evaluates_something_on_the_reference_house(
     assert findings, f"{check_fn.__name__} emitted no finding on the reference house"
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("check_fn", NEW_CHECKS, ids=lambda fn: fn.__name__)
 def test_every_new_rule_cites_its_section(check_fn, catlin_ctx):
     for finding in check_fn(catlin_ctx):

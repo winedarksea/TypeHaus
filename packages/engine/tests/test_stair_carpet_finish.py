@@ -68,6 +68,7 @@ def test_carpet_surfaces_reach_model_json_and_geometry_ir(catlin_model_ro):
     assert {part.catalog.material_ref for part in element.parts} == {_CARPET, "lvp"}
 
 
+@pytest.mark.slow
 def test_carpet_is_in_gltf_stair_mesh(catlin_model_ro):
     stair = _basement_stair(catlin_model_ro)
     gltf, _ = emit_gltf_dict(catlin_model_ro)

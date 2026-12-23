@@ -34,6 +34,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.engineering.item import Quantity
+from typehaus.engineering.memo import once
 from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.retaining_basis import Surcharge, _geometry
 from typehaus.engineering.segmental_wall import lower_tiers, reading, segmental_walls
@@ -175,6 +176,13 @@ def court_surcharges(ctx: EngineeringContext, soil_pcf: float
     """``({lower wall tag: TierLoad}, {lower wall tag: [what could not be read]})`` for every
     parallel tier ``segmental_wall.lower_tiers`` finds. A perpendicular return meets the lower
     wall end-on and loads no length of it, so it carries nothing here."""
+    loads, missing = once(ctx, ("court_surcharges", soil_pcf),
+                          lambda: _court_surcharges(ctx, soil_pcf))
+    return dict(loads), {tag: list(gaps) for tag, gaps in missing.items()}
+
+
+def _court_surcharges(ctx: EngineeringContext, soil_pcf: float
+                      ) -> tuple[dict[str, TierLoad], dict[str, list[str]]]:
     loads: dict[str, TierLoad] = {}
     missing: dict[str, list[str]] = {}
     for apron in segmental_walls(ctx):

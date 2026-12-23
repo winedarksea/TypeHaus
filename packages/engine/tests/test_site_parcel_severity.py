@@ -10,6 +10,7 @@ an item the profile had deliberately opened.
 
 from __future__ import annotations
 
+import pytest
 from test_site_checks import _model_with_site
 
 from typehaus.checks import run_from_model
@@ -40,6 +41,7 @@ def test_catlin_carries_no_error_severity_parcel_finding(catlin_model) -> None:
     assert matched and all(f.severity is Severity.WARN for f in matched)
 
 
+@pytest.mark.slow
 def test_the_permit_line_is_non_blocking_and_the_integrity_line_is_not_holding_it(
         catlin_model) -> None:
     """The two halves of "red but not a blocker", asserted where the gate reads them."""

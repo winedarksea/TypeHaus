@@ -593,6 +593,7 @@ def test_slenderness_is_carried_and_the_minimum_eccentricity_is_covered(tag,
     assert expected in slender
 
 
+@pytest.mark.slow
 def test_a_column_with_no_cage_is_incomplete_and_names_the_field(tmp_path) -> None:
     """**The free pass this whole field exists to refuse.**
 
@@ -616,6 +617,7 @@ def test_a_column_with_no_cage_is_incomplete_and_names_the_field(tmp_path) -> No
     assert "deck_post/PT-BW-W" not in set(results)
 
 
+@pytest.mark.slow
 def test_a_cage_that_does_not_parse_reads_as_no_steel(tmp_path) -> None:
     """Same contract as `retaining_basis.parse_reinforcement`: unreadable is NOT a pass."""
     from typehaus.engineering import EngineeringContext, EngineeringResults
@@ -628,6 +630,7 @@ def test_a_cage_that_does_not_parse_reads_as_no_steel(tmp_path) -> None:
         assert results[f"deck_post/{tag}"].status is Status.INCOMPLETE, tag
 
 
+@pytest.mark.slow
 def test_an_under_minimum_cage_is_over_not_ok(tmp_path) -> None:
     """(3) #4 in a 12" column: 0.60 in2 against a 1.131 in2 floor — under on BOTH counts.
 

@@ -172,6 +172,7 @@ def test_tudor_posts_within_their_wall_are_not_a_clash(catlin_ctx):
 _OPENING_FRAMING_KEYS = ("king-", "jack-", "header-", "sill-")
 
 
+@pytest.mark.slow
 def test_catlin_window_member_overlaps_pinned_at_zero():
     """The residual window/member overlaps, pinned (plans/TODO.md "Windows: 8 residual").
 

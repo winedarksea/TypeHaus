@@ -125,6 +125,7 @@ def test_get_project_reports_the_house(project_client) -> None:
         body["capabilities"])
 
 
+@pytest.mark.slow
 def test_post_project_new_scaffolds_a_loadable_house(project_client, tmp_path: Path) -> None:
     c, house = project_client
     target = tmp_path / "fresh"

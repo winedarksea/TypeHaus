@@ -42,6 +42,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
+from typehaus.engineering.memo import once
 from typehaus.engineering.registry import (
     EngineeringContext,
     calc,
@@ -219,12 +220,25 @@ def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
 
 
 def _built(ctx: EngineeringContext, members: list, soil) -> tuple[dict, list[str]]:
-    by_pcf, missing = {}, []
-    for pcf in SOIL_UNIT_WEIGHT_BAND_PCF:
-        built, gap = _members(ctx, members, soil=soil, soil_pcf=pcf)
-        missing.extend(gap)
-        by_pcf[pcf] = built
-    return by_pcf, missing
+    def build() -> tuple[dict, list[str]]:
+        by_pcf, missing = {}, []
+        for pcf in SOIL_UNIT_WEIGHT_BAND_PCF:
+            built, gap = _members(ctx, members, soil=soil, soil_pcf=pcf)
+            missing.extend(gap)
+            by_pcf[pcf] = built
+        return by_pcf, missing
+
+    by_pcf, missing = once(ctx, ("built", tuple(w.tag for w in members), soil), build)
+    return dict(by_pcf), list(missing)
+
+
+def _grade(ctx: EngineeringContext, ref: str, members: list, built: dict, soil
+           ) -> tuple[cases.Graded | None, list[str]]:
+    """``cases.grade``, shared: this record, each wall's and the break all read one."""
+    key = ("graded", ref, tuple(w.tag for w in members), soil,
+           tuple((pcf, tuple(m)) for pcf, m in built.items()))
+    graded, gap = once(ctx, key, lambda: cases.grade(ctx, ref, members, built, soil))
+    return graded, list(gap)
 
 
 def system_factors(ctx: EngineeringContext, ref: str, members: list
@@ -242,7 +256,7 @@ def system_factors(ctx: EngineeringContext, ref: str, members: list
     built, missing = _built(ctx, members, soil)
     if missing:
         return None
-    graded, gap = cases.grade(ctx, ref, members, built, soil)
+    graded, gap = _grade(ctx, ref, members, built, soil)
     if graded is None or gap:
         return None
     return {f"{pcf:.0f}": value for pcf, value in graded.dry.items()}
@@ -255,7 +269,7 @@ def _graded_loops(ctx: EngineeringContext) -> dict:
         if soil is None or _verify(ctx, ref, members):
             continue
         built, missing = _built(ctx, members, soil)
-        graded, gap = (None, True) if missing else cases.grade(ctx, ref, members, built, soil)
+        graded, gap = (None, True) if missing else _grade(ctx, ref, members, built, soil)
         if graded is not None and not gap:
             out[ref] = graded
     return out
@@ -332,7 +346,7 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
         missing.extend(gap)
     graded = None
     if not missing:
-        graded, gap = cases.grade(ctx, ref, members, built_by_pcf, soil)
+        graded, gap = _grade(ctx, ref, members, built_by_pcf, soil)
         missing.extend(gap)
     if missing or graded is None:
         return _incomplete(ref, tags, f"{ref}: the court's base restraint could not be "
