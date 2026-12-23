@@ -141,8 +141,15 @@ def escape_openings(ctx: CheckContext) -> dict[str, EscapeOpening]:
     return out
 
 
+def shown_to_pass(ctx: CheckContext, opening) -> bool:
+    """Its own published size, or a bare opening's, meets a sleeping room's sizes."""
+    return _read(ctx, {}, opening, "", _MIN_EGRESS_AREA_SF).good
+
+
 def too_small(ctx: CheckContext, tags: Iterable[str]) -> list[EscapeOpening]:
     """Those of ``tags`` an estimate shows short, where no published size carries the place."""
+    if not _likeness(ctx):   # no published size to estimate by
+        return []
     readings = escape_openings(ctx)
     found = [readings[tag] for tag in tags if tag in readings]
     return found if found and all(r.basis == ESTIMATED and r.short for r in found) else []

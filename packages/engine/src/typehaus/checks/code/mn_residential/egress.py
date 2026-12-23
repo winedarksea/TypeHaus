@@ -107,13 +107,13 @@ def egress_window_rooms(ctx: CheckContext) -> dict[str, str]:
 def egress_windows(ctx: CheckContext) -> list[Finding]:
     """Every sleeping room needs a compliant emergency escape opening (R310)."""
     from typehaus.checks.code.mn_residential.egress_openings import (
-        escape_openings,
         shortfall_words,
+        shown_to_pass,
         too_small,
     )
 
     out: list[Finding] = []
-    escapes, relied = egress_window_rooms(ctx), escape_openings(ctx)
+    escapes = egress_window_rooms(ctx)
     for room in ctx.plan.all_elements():
         if room.element_kind != "Room" or room.occupancy not in SLEEPING_OCCUPANCIES:
             continue
@@ -123,7 +123,7 @@ def egress_windows(ctx: CheckContext) -> list[Finding]:
         # selector, which bands on proximity to the room boundary alone, would credit one as
         # this bedroom's way out of a fire. See `_room_windows`.
         wins = _room_windows(ctx, resolved_room, Point, Polygon, exterior_only=True)
-        best = next((op for op in sorted(wins, key=lambda op: op.tag not in relied)
+        best = next((op for op in sorted(wins, key=lambda op: not shown_to_pass(ctx, op))
                      if _meets_r310_2_1(op, grade_floor=False,
                                         window_type=_window_type(ctx, op))), None)
         small = too_small(ctx, [tag for tag, owner in escapes.items() if owner == room.tag])
