@@ -4,12 +4,16 @@
 //
 // Build (does NOT deploy):  node landing/build-site.mjs
 // Then serve ./site with any static server; the landing links to /app and /install.sh.
+// Page only (no app build; keeps an existing site/app):  node landing/build-site.mjs --landing-only
 // Deployment (host, DNS, CI) is documented in landing/DEPLOY.md.
 
+import { fillTokens } from "./permit-sets.mjs";
+import { renderSheetPreviews, requireTools } from "./sheet-previews.mjs";
+import { validateLanding } from "./validate-landing.mjs";
 import { validateSiteAssets } from "./validate-site-assets.mjs";
 import { BUNDLED_HOUSES, houseAssetDir } from "../ui/src/engine/bundledHouses.mjs";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, rmSync, readdirSync, statSync, writeFileSync, existsSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,8 +26,9 @@ const siteDir = resolve(repoRoot, "site");
 // same artifact serves correctly from a preview deployment on a different hostname.
 const SITE_ORIGIN = process.env.SITE_ORIGIN ?? "https://type-haus.com";
 
-// Landing sources that are build machinery or docs, not shipped files.
-const NOT_SHIPPED = new Set(["build-site.mjs", "DEPLOY.md", "node_modules", "validate-site-assets.mjs"]);
+// Landing sources that are build machinery or docs, not shipped files (nor is any *.mjs).
+const NOT_SHIPPED = new Set(["DEPLOY.md", "node_modules", ".DS_Store"]);
+const landingOnly = process.argv.includes("--landing-only");
 
 // The offline PWA is worthless without these: the engine sources it unpacks into Pyodide and
 // the houses its menu offers. A missing one only fails in the browser, so
@@ -39,51 +44,68 @@ const REQUIRED_APP_FILES = ["index.html", "sw.js", "manifest.webmanifest", "type
 // would carry a 24 MB drawing set too.
 const SHEET_FILES = ["permit_set.pdf", "permit_set.json"];
 
-console.log("[site] building standalone PWA...");
-execFileSync("npm", ["run", "build"], {
-  cwd: uiDir,
-  stdio: "inherit",
-  // VITE_PUBLIC_SITE gates the pages (the Estimate reader, the BOM's cost columns);
-  // HAUS_PUBLIC keeps prices.toml / costs.toml / tasks.toml out of the bundled house
-  // entirely, so the numbers are not merely hidden but absent (→ ui/src/state/public.ts).
-  env: { ...process.env, VITE_PWA_STANDALONE: "1", VITE_PUBLIC_SITE: "1", HAUS_PUBLIC: "1" },
-});
+await requireTools();
+
+if (!landingOnly) {
+  console.log("[site] building standalone PWA...");
+  execFileSync("npm", ["run", "build"], {
+    cwd: uiDir,
+    stdio: "inherit",
+    // VITE_PUBLIC_SITE gates the pages (the Estimate reader, the BOM's cost columns);
+    // HAUS_PUBLIC keeps prices.toml / costs.toml / tasks.toml out of the bundled house
+    // entirely, so the numbers are not merely hidden but absent (→ ui/src/state/public.ts).
+    env: { ...process.env, VITE_PWA_STANDALONE: "1", VITE_PUBLIC_SITE: "1", HAUS_PUBLIC: "1" },
+  });
+}
 
 console.log(`[site] assembling ${siteDir}`);
-rmSync(siteDir, { recursive: true, force: true });
 mkdirSync(siteDir, { recursive: true });
+for (const name of readdirSync(siteDir)) {
+  if (landingOnly && name === "app") continue;
+  rmSync(join(siteDir, name), { recursive: true, force: true });
+}
 
 // Landing files at the root.
 for (const name of readdirSync(here)) {
-  if (NOT_SHIPPED.has(name)) continue;
+  if (NOT_SHIPPED.has(name) || name.endsWith(".mjs")) continue;
   const src = join(here, name);
   cpSync(src, join(siteDir, name), { recursive: statSync(src).isDirectory() });
 }
 
-// PWA under /app.
-cpSync(resolve(uiDir, "dist"), join(siteDir, "app"), { recursive: true });
+function assembleApp() {
+  // PWA under /app.
+  cpSync(resolve(uiDir, "dist"), join(siteDir, "app"), { recursive: true });
 
-// The drawings, beside the app.
-for (const { id } of BUNDLED_HOUSES) {
-  const sheetsDir = join(siteDir, "app", houseAssetDir(id), "sheets");
-  mkdirSync(sheetsDir, { recursive: true });
-  for (const name of SHEET_FILES) {
-    const src = resolve(repoRoot, "houses", id, "out", name);
-    if (!existsSync(src)) continue; // REQUIRED_APP_FILES below is what actually fails the build
-    cpSync(src, join(sheetsDir, name));
-  }
-}
-
-const missing = REQUIRED_APP_FILES.filter((f) => !existsSync(join(siteDir, "app", f)));
-if (missing.length > 0) {
-  console.error(`[site] /app is missing required files: ${missing.join(", ")}`);
+  // The drawings, beside the app.
   for (const { id } of BUNDLED_HOUSES) {
-    if (!missing.some((f) => f.startsWith(`${houseAssetDir(id)}/sheets/`))) continue;
-    console.error(`[site] run \`haus print houses/${id} --fmt pdf\` first — it writes `
-      + "out/permit_set.{pdf,json}, and it refuses while the permit checklist does not pass.");
+    const sheetsDir = join(siteDir, "app", houseAssetDir(id), "sheets");
+    mkdirSync(sheetsDir, { recursive: true });
+    for (const name of SHEET_FILES) {
+      const src = resolve(repoRoot, "houses", id, "out", name);
+      if (!existsSync(src)) continue; // REQUIRED_APP_FILES below is what actually fails the build
+      cpSync(src, join(sheetsDir, name));
+    }
   }
-  process.exit(1);
+
+  const missing = REQUIRED_APP_FILES.filter((f) => !existsSync(join(siteDir, "app", f)));
+  if (missing.length > 0) {
+    console.error(`[site] /app is missing required files: ${missing.join(", ")}`);
+    for (const { id } of BUNDLED_HOUSES) {
+      if (!missing.some((f) => f.startsWith(`${houseAssetDir(id)}/sheets/`))) continue;
+      console.error(`[site] run \`haus print houses/${id} --fmt pdf\` first — it writes `
+        + "out/permit_set.{pdf,json}, and it refuses while the permit checklist does not pass.");
+    }
+    process.exit(1);
+  }
 }
+
+if (!landingOnly) assembleApp();
+
+// Fill the sheet counts and numbers. A token it cannot fill stays, and validateLanding names it.
+const indexPath = join(siteDir, "index.html");
+writeFileSync(indexPath, fillTokens(readFileSync(indexPath, "utf8"), repoRoot).html);
+
+await renderSheetPreviews(siteDir, repoRoot);
 
 // Sitemap is generated rather than committed so lastmod reflects the deploy, not a stale edit.
 // Only the landing page is listed — /app is a client-side SPA with nothing to crawl.
@@ -96,6 +118,14 @@ writeFileSync(
     `</urlset>\n`,
 );
 
-validateSiteAssets(siteDir);
+try {
+  validateLanding(siteDir, { appBuilt: !landingOnly, origin: SITE_ORIGIN });
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+if (!landingOnly) validateSiteAssets(siteDir);
 
-console.log("[site] done. Serve ./site (root = landing, /app = PWA).");
+console.log(landingOnly
+  ? "[site] landing only. Preview: python3 -m http.server 8127 --directory site"
+  : "[site] done. Serve ./site (root = landing, /app = PWA).");

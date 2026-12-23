@@ -27,7 +27,7 @@ export function ReportsTab() {
         <button
           key={report.id}
           disabled={!engineReady}
-          title={!engineReady ? "Preparing engine" : report.hint}
+          title={!engineReady ? "The engine is still starting" : report.hint}
           className="doc-card"
           onClick={() => { setReaderOrigin("documents"); setDetailView(report.id); }}
         >

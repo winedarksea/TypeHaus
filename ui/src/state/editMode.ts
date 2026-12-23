@@ -19,6 +19,9 @@ export interface EditModeSlice {
 
 type EditInputs = Pick<StoreState, "editing" | "offline" | "engineReady">;
 
+/** The one wording for "you cannot edit here" (no local engine behind the page). */
+export const EDIT_NEEDS_LOCAL = "Editing needs the local install: type-haus.com/#install";
+
 /** Writes need the server: the in-browser engine journals nothing back to source. */
 export function canEnterEdit(state: Pick<StoreState, "offline" | "engineReady">): boolean {
   return !state.offline && state.engineReady;
@@ -35,8 +38,8 @@ export const createEditModeSlice: StateCreator<StoreState, [], [], EditModeSlice
     const state = get();
     if (editing) {
       if (!canEnterEdit(state)) {
-        state.toast(state.offline ? "Editing needs `haus serve` — unavailable offline"
-          : "The engine is still starting", "error");
+        if (state.offline) state.toast(EDIT_NEEDS_LOCAL, "info");
+        else state.toast("The engine is still starting", "error");
         return;
       }
       set({ editing: true });

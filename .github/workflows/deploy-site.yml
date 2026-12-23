@@ -86,6 +86,10 @@ jobs:
       - name: Print the starter's permit set
         run: haus print houses/starter --fmt pdf
 
+      # pdftoppm / pdftotext / cwebp, for the landing page's drawing previews.
+      - name: Install drawing preview tools
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils webp
+
       # Builds the standalone PWA and assembles ./site. Fails if the bundled engine, a house or
       # its permit set is missing, so a broken /app can never reach the CDN.
       - name: Build site

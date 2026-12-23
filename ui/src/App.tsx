@@ -24,7 +24,7 @@ import { ReviewNotice } from "./components/review/ReviewNotice";
 import { ExtentsHUD } from "./components/ExtentsHUD";
 import { Toasts } from "./components/Toasts";
 import { canEditNow, useEditToolGuard } from "./hooks/useCanEdit";
-import { canEnterEdit } from "./state/editMode";
+import { canEnterEdit, EDIT_NEEDS_LOCAL } from "./state/editMode";
 import { ReaderErrorBoundary } from "./components/ReaderErrorBoundary";
 
 // The readers are full-screen, opened one at a time from a menu, and none of them is on the
@@ -162,7 +162,9 @@ export function App() {
           && !e.altKey && !(target?.isContentEditable)) {
         // Held keys and keys meant for Find's results never flip the mode.
         const s = useStore.getState();
-        if (s.surface !== "site" && !s.commandPaletteOpen && (s.editing || canEnterEdit(s))) {
+        // Offline passes through so setEditing can say why it will not.
+        if (s.surface !== "site" && !s.commandPaletteOpen
+            && (s.editing || s.offline || canEnterEdit(s))) {
           s.setEditing(!s.editing);
         }
       } else if (e.key === "Escape" && !typing) {
@@ -204,12 +206,14 @@ export function App() {
     );
   }
 
-  const engineBanner = model && !engineReady && (
-    <div className="banner" role="status">
-      {error ? <>Engine startup failed: {error} <button className="btn" onClick={() => void retryEngine()}>Retry engine</button></>
-        : "Preparing engine… Viewing and navigation are available."}
-    </div>
-  );
+  // Waiting is information; only a real failure is red. Keyed so the alert is announced.
+  const engineNotice = (waiting: string) => error
+    ? <div key="failed" className="banner" role="alert">
+        Engine startup failed: {error} <button className="btn" onClick={() => void retryEngine()}>Retry engine</button>
+      </div>
+    : <div key="waiting" className="banner banner-info" role="status">{waiting}</div>;
+  const engineBanner = model && !engineReady && engineNotice(
+    "Starting the engine. You can already look around; checks and reports follow in a moment.");
 
   return (
     <div className="app">
@@ -222,7 +226,7 @@ export function App() {
                   Loading model…
                 </div>
               ) : error && !model ? (
-                <div style={{ padding: 24, color: "var(--error)" }}>
+                <div role="alert" style={{ padding: 24, color: "var(--error)" }}>
                   Cannot reach engine: {error}
                   <button className="btn" onClick={() => void retryEngine()}>Retry engine</button>
                   <br />
@@ -230,11 +234,11 @@ export function App() {
                   {fsAccessSupported() && (
                     <div style={{ marginTop: 16 }}>
                       <button className="btn" onClick={() => void openOfflineHouse()}>
-                        Open house folder (offline)
+                        Open house folder
                       </button>
                       <div className="muted" style={{ marginTop: 6, fontSize: 12 }}>
-                        Runs the engine in your browser — view, checks, and 3D. Editing needs
-                        `haus serve`.
+                        Runs the engine in your browser: view, checks, and 3D.
+                        {" "}{EDIT_NEEDS_LOCAL}
                       </div>
                     </div>
                   )}
@@ -249,7 +253,7 @@ export function App() {
             <div className="pane">
               {/* The snapshot builds the scene; the engine's first model carries the same revision,
                   so its arrival does not rebuild it. */}
-              {model ? <Panel3D /> : error ? <div className="muted" style={{ padding: 24 }}>
+              {model ? <Panel3D /> : error ? <div role="alert" className="muted" style={{ padding: 24 }}>
                 Engine startup failed: {error} <button className="btn" onClick={() => void retryEngine()}>Retry engine</button>
               </div> : <Loading3D label="Loading model…" />}
             </div>
@@ -280,7 +284,7 @@ export function App() {
       <ReaderErrorBoundary key={detailView} onClose={() => setDetailView("none")}>
         <Suspense fallback={null}>
           {!engineReady && detailView !== "none" && detailView !== "documents" &&
-            <div className="banner" role="status">Preparing engine for this report…</div>}
+            engineNotice("Starting the engine for this report…")}
           {engineReady && detailView === "assembly" && <AssemblyDetailsView />}
           {engineReady && detailView === "bom" && <BomView />}
           {engineReady && detailView === "circuits" && <CircuitsView />}

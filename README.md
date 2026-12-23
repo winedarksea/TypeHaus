@@ -17,7 +17,7 @@ One design goal is also to capture the home accurately enough in detail and in 3
 
 Note that we don't intend to make this "visually stunning". The idea here is users can pass an elevation/screenshot to an AI process to get a "photorealistic render" as needed. We do aim for quality, realistic portrayals of surface where feasible without great complexity.
 
-Try it out at: [https://type-haus.com/app/](https://type-haus.com/app/). Note that the browser version allows edits, but they won't be saved and are lost on refresh, so a local server instance is needed for actual use. The 3d model also takes 10 seconds or so to load in most browsers.
+Try it out at: [https://type-haus.com/app/](https://type-haus.com/app/). The browser version is for looking around and running the checks; editing needs a local server instance. The 3d model also takes 10 seconds or so to load in most browsers.
 
 ## How
 
@@ -41,7 +41,7 @@ pip install -e packages/engine           # once, into a 3.11+ venv (.venv here)
 .venv/bin/haus permit-check houses/catlin           # declared MN permit-submittal subset
 .venv/bin/haus print houses/catlin --handoff        # gate + permit PDF, DXFs, architect bundle
 .venv/bin/haus import furniture chair.glb houses/catlin --room RM-M-LIVING --at-m 7.0,4.0
-.venv/bin/haus explain HOUSE_WALL_2X6_WITH_ZIPR houses/starter --card   # assembly section card SVG
+.venv/bin/haus explain HOUSE_WALL_2X6_ISS_VINYL houses/starter --card   # assembly section card SVG
 .venv/bin/haus explain transitions houses/starter   # derived boundary conditions
 ```
 
