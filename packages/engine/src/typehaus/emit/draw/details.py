@@ -62,6 +62,7 @@ __all__ = [
     "resolve_anchor",
 ]
 
+
 def _annotation_specs(model: ResolvedModel, derived: DerivedDetail) -> list[dict]:
     authored = [a for a in model.plan.elements_of_kind("DetailAnnotation")
                 if getattr(a, "condition_key", None) == derived.key]
@@ -83,6 +84,10 @@ def build_detail(model: ResolvedModel, derived: DerivedDetail,
     ``cell`` frames it for one cell of a shared sheet (``detail_card.card_for_crop``).
     Returns the scene and any anchor-resolution findings.
     """
+    if cell is not None and derived.view.crop is not None:
+        from typehaus.emit.draw.detail_window import print_view
+
+        derived = print_view(model, derived)
     joints = build_joint_plan(model, derived.condition, derived.transition,
                               derived.direction, derived.station)
     joints.stand_in_beyond = _interior_under_roof(model, derived)
@@ -139,9 +144,11 @@ def _printed_detail(model: ResolvedModel, derived: DerivedDetail, scene: Scene, 
     """The detail as a shared sheet prints it (→ ``detail_print``)."""
     from typehaus.emit.draw.detail_annotations import keyed_callouts
     from typehaus.emit.draw.detail_components.geometry import condition_walls
+    from typehaus.emit.draw.detail_grid import cell_scale
     from typehaus.emit.draw.detail_layers import continuity_note
     from typehaus.emit.draw.detail_print import drawn_key_set, print_frame, printed
 
+    most = cell_scale(model, derived, frame.viewport[2])
     overlay = _overlay_components(model, derived, frame)
     dims = _dimension_nodes(model, derived)
     under = [n for n in dims if isinstance(n, Text)] + [
@@ -152,11 +159,11 @@ def _printed_detail(model: ResolvedModel, derived: DerivedDetail, scene: Scene, 
     held = continuity_note(model, derived.transition, walls)
     notes = [*_notes_lines(model, derived, shown), *(n.content for n in under),
              *([held] if held else [])]
-    return printed(model, derived.view, scene, print_frame(derived.view, frame),
+    return printed(model, derived.view, scene, print_frame(derived.view, frame, largest=most),
                    context=_detail_components(model, derived),
                    overlay=[n for n in overlay if n not in under],
                    dimensions=[n for n in dims if not isinstance(n, Text)],
-                   keyed=keyed, notes=notes)
+                   keyed=keyed, notes=notes, derived=derived, most=most)
 
 
 def _interior_under_roof(model: ResolvedModel, derived: DerivedDetail) -> bool:
