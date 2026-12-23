@@ -5,7 +5,6 @@ from __future__ import annotations
 
 from typehaus.checks.code.mn_residential.egress_openings import (
     ESTIMATED,
-    NOT_STATED,
     published_clear_m,
 )
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
@@ -251,7 +250,7 @@ def _escape_gap(model, units, marks, escape) -> OpenItem | None:
 
     small: dict[tuple, set[str]] = {}
     unsized = join_marks(marks.get(o.tag) for o in units
-                         if o.tag in escape and escape[o.tag].basis == NOT_STATED)
+                         if o.tag in escape and not (escape[o.tag].good or escape[o.tag].short))
     for opening in units:
         found = escape.get(opening.tag)
         if found is not None and found.short:

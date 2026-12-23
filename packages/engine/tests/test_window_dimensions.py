@@ -108,7 +108,7 @@ def test_schedule_gives_rough_and_frame_sizes_and_the_openings_with_no_unit(catl
     assert frame[by_room["SAUNA"][0]] == "1'-0 11/16\" × 1'-10 13/16\""
 
 
-def test_an_escape_window_with_no_published_opening_points_at_its_open_item(starter_dir):
+def test_an_escape_window_shown_too_small_points_at_its_open_item(starter_dir):
     from typehaus.emit.draw.schedules.openings import opening_tables
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
@@ -117,10 +117,10 @@ def test_an_escape_window_with_no_published_opening_points_at_its_open_item(star
     tables = {t.title: t for t in opening_tables(model, "window")}
     units = tables["WINDOW SCHEDULE"]
     escape, clear = units.columns.index("ESCAPE"), units.columns.index("NET CLEAR")
-    said = {(row[escape], row[clear] == "Not stated") for row in units.rows if row[escape] != "—"}
+    said = {(row[escape], row[clear].startswith("About ")) for row in units.rows if row[escape] != "—"}
     items = {row[0]: row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows}
-    open_item, = [no for no, text in items.items() if "clear size is not stated" in text]
-    assert open_item and said == {("Needed; size not confirmed, open item", True), ("Yes", False)}
+    open_item, = [no for no, text in items.items() if "Escape windows too small" in text]
+    assert open_item and said == {("Too small, open item", True), ("Yes", False)}
     # A column with nothing in it, and a dormer over a ceiling named for the room under it.
     assert not {"HEAD", "SILL"} & set(units.columns)
     assert "Attic above STUDY" in {row[units.columns.index("ROOM")] for row in units.rows}
