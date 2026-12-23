@@ -293,7 +293,7 @@ def _with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
     _x, _y, w, h = frame.viewport
     room = max(_FLOOR_IN, (w - (right - left) / per) / 2.0) if cell else _COLUMN_IN
     width = max(column_width_in(callouts, room), 2.0 * PRINT_RADIUS_IN)
-    if not cell:
+    if not cell and reach_of(crop) is not None:   # a joint keeps its crop: strings slide in it
         z0, z1 = _drawn_heights(scene.nodes, (z0, z1), per)
         h = (z1 - z0) / per
     if not cell and h < _SHORT_IN:
@@ -333,12 +333,22 @@ def _with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
 
 
 def _drawn_heights(nodes, crop: tuple[float, float], per: float) -> tuple[float, float]:
-    """From the lowest thing drawn to the highest."""
+    """From the lowest thing drawn to the highest, a string slid past its line included."""
     zs = [z for n in nodes for _u, z in (
-        n.points if isinstance(n, Polyline) else n.boundary if isinstance(n, Hatch)
-        else (n.p0, n.p1) if isinstance(n, ArchDimension) else ())]
+        n.points if isinstance(n, Polyline) else n.boundary if isinstance(n, Hatch) else ())]
+    zs += [z for n in nodes if isinstance(n, ArchDimension) for z in _rise(n, per)]
     pad = 0.2 * per
     return (min(zs) - pad, max(zs) + pad) if zs else crop
+
+
+def _rise(node: ArchDimension, per: float) -> tuple[float, float]:
+    """The heights a dimension's line and lettering take up."""
+    zs = (node.p0[1], node.p1[1])
+    if abs(zs[0] - zs[1]) <= abs(node.p0[0] - node.p1[0]):
+        return min(zs), max(*zs, zs[0] + node.offset)
+    half = text_width(node.text or "", DIMENSION) / 2.0 * per
+    middle = sum(zs) / 2.0 + node.text_along
+    return min(middle - half, *zs), max(middle + half, *zs)
 
 
 def _reach(node: ArchDimension, per: float) -> tuple[float, float]:
