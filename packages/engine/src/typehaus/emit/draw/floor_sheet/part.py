@@ -14,16 +14,39 @@ from typehaus.emit.draw._shared import to_in, wall_face_bounds
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floor_sheet import features, labels
 from typehaus.emit.draw.floor_sheet.canvas import TAG, Box, Canvas
-from typehaus.emit.draw.floor_sheet.dims import LAYER, Frame, emit_dimensions, emit_overall
+from typehaus.emit.draw.floor_sheet.ceiling_lines import (
+    emit_ceiling_lines,
+    letter_ceiling_lines,
+)
+from typehaus.emit.draw.floor_sheet.dims import (
+    LAYER,
+    Frame,
+    emit_dimensions,
+    emit_overall,
+    plan_faces,
+)
+from typehaus.emit.draw.floor_sheet.equipment import (
+    emit_equipment,
+    emit_wall_pipes,
+    name_equipment,
+)
 from typehaus.emit.draw.floor_sheet.jambs import emit_jambs
 from typehaus.emit.draw.floor_sheet.outdoor import (
     emit_outdoor_sizes,
     emit_radon,
+    name_radon,
     outside_posts,
     string,
 )
-from typehaus.emit.draw.floor_sheet.refs import emit_match_line, emit_references, enlarged_refs
+from typehaus.emit.draw.floor_sheet.refs import (
+    emit_match_line,
+    emit_references,
+    enlarged_refs,
+    reserve_cuts,
+    section_cuts,
+)
 from typehaus.emit.draw.floor_sheet.room_names import emit_room_names, room_rows
+from typehaus.emit.draw.floor_sheet.wall_steps import emit_steps
 from typehaus.emit.draw.floor_sheet.wall_types import SheetWalls, emit_wall_marks
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, emit_walls, wall_shape
 from typehaus.emit.draw.foundation_views import view_at
@@ -69,10 +92,13 @@ class Part:
     alarms: set[str] = field(default_factory=set)
     walls: set[str] = field(default_factory=set)
     chases: bool = False
+    pipes: bool = False                       #: a drain or vent shows in a wall
+    slopes: bool = False                      #: ceiling height lines show
+    faces: tuple[float, float, float, float] | None = None   #: outside faces, metres
     types: SheetWalls | None = None
     decks: bool = False
     jambs: bool = False                       #: an opening is set out where it stands
-    stepped: bool = False                     #: a string runs to one size of a wall of two
+    steps: bool = False                       #: a wall's studs step, by a figure there
     rooms: tuple = ()                         #: rows of what small rooms could not letter
     foundation: str = "foundation.plan"       #: the view that draws what it stands on
 
@@ -160,11 +186,19 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     c = Canvas(scale, window)
     c.name = view.id
     poche = emit_walls(c, model, storey)
+    faces, sides = plan_faces(c, model, storey)[1], {"S": "SWE", "N": "NWE"}.get(half, "SWEN")
+    if faces is None:
+        return None
+    cuts = section_cuts(house, storey, faces, sides)
+    crossed = reserve_cuts(c, cuts)
+    pipes = emit_wall_pipes(c, model, storey)
     features.emit_columns(c, model, storey)
     decks = features.emit_decks(c, model, storey)
     features.emit_guards(c, model, storey)
     features.emit_placeables(c, model, storey, decks)
     features.emit_wells(c, model, storey)
+    machines = emit_equipment(c, model, storey)
+    slopes = emit_ceiling_lines(c, model, storey)
     rings, chases = labels.emit_voids(c, model, storey, poche)
     labels.emit_overhead_hatches(c, model, storey)
     features.emit_stair_plan(c, model, storey, rings)
@@ -173,9 +207,12 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     cut = emit_room_names(c, model, storey, enlarged, small=True, building=poche)
     shown = labels.emit_opening_marks(c, model, storey, labels.escape_openings(model), poche)
     labels.emit_appliance_names(c, model, storey)
+    radon = emit_radon(c, model, storey)
+    name_equipment(c, machines, model, storey)
+    name_radon(c, radon)
     labels.emit_passage_widths(c, model, storey)
     cut += emit_room_names(c, model, storey, enlarged, small=False, building=poche)
-    emit_radon(c, model, storey)
+    letter_ceiling_lines(c, slopes)
     if not half and "masonry" in _wall_kinds(model, storey):
         labels.emit_garage_below(c, model, storey, poche.convex_hull)
     labels.emit_open_wells(c, model, storey)
@@ -186,16 +223,17 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     far, main = {"S": "N", "N": "S"}.get(half, ""), view.id == f"plan.{storey}"
     posts = _posts(c, model, storey) if main and not half or not main else ()
     frame = emit_dimensions(c, model, storey, "SWEN", past=None if y is None else (far, y),
-                            posts=posts)
+                            posts=posts, cuts=crossed)
     if frame is None:
         return None
     if y is not None and not main:
         _emit_gap(c, model, storey, frame, posts, half, view.beyond)
     if y is not None and main:
-        _emit_whole_length(c, model, storey, frame, y, half)
+        _emit_whole_length(c, model, storey, frame, y, half, crossed.get("W", ()))
     # No mark stands past the match line: that ground is on the other sheet.
-    emit_references(c, house, storey, frame, {"S": "SWE", "N": "NWE"}.get(half, "SWEN"))
-    jambs = emit_jambs(c, model, storey, frame.located, poche)
+    emit_references(c, house, storey, frame, sides, cuts)
+    jambs = emit_jambs(c, model, storey, frame.located, poche, frame.inside)
+    steps = emit_steps(c, frame.steps, poche)
     if y is not None:
         emit_match_line(c, y, frame, half == "S", (
             "MATCH LINE", f"{view.beyond}, {'NORTH' if half == 'S' else 'SOUTH'}"
@@ -203,8 +241,9 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     bounds = c.bounds()
     assert bounds is not None
     under = {"foundation": view_at(house, (bounds[1] + bounds[3]) / 2.0 * M_PER_IN)} if half else {}
-    return Part(c, bounds, shown, alarms, _wall_kinds(model, storey), chases, types, bool(decks),
-                jambs, frame.stepped, rooms=room_rows(cut), **under)
+    return Part(c, bounds, shown, alarms, _wall_kinds(model, storey), chases, types=types,
+                decks=bool(decks), jambs=jambs, steps=steps, rooms=room_rows(cut),
+                pipes=pipes, slopes=bool(slopes), faces=faces, **under)
 
 
 def _beyond_sheet(house: ResolvedModel, view: StoreyView, strip) -> str:
@@ -246,12 +285,13 @@ def _broad(wall) -> bool:
 
 
 def _emit_whole_length(c: Canvas, model: ResolvedModel, storey: str, frame: Frame,
-                       y: float, half: str) -> None:
+                       y: float, half: str, crossed) -> None:
     whole = wall_face_bounds(cut_walls(model, storey))
     if whole is not None:
         start = frame.faces[2 if half == "S" else 3]
         length = abs(whole[3 if half == "S" else 2] - start) / M_PER_IN
-        emit_overall(c, frame, start / M_PER_IN, y, f"{feet_inches_8th(length)} OVERALL")
+        emit_overall(c, frame, start / M_PER_IN, y, f"{feet_inches_8th(length)} OVERALL",
+                     crossed)
 
 
 def _posts(c: Canvas, model: ResolvedModel, storey: str) -> list[tuple[float, float]]:
@@ -276,7 +316,7 @@ def _emit_gap(c: Canvas, model: ResolvedModel, storey: str, frame: Frame, posts,
     lo, hi = sorted((near, far))
     ys = [y for y in sorted({round(y, 3) for _x, y in posts}) if lo < y < hi]
     face, stations = frame.faces[0] / M_PER_IN, [v / M_PER_IN for v in (lo, *ys, hi)]
-    level = face - 0.6 * c.per
+    level = frame.first["W"]   # one string with the garage's own openings, or the house's
     for y in stations:
         c.line([(level - 0.05 * c.per, y), (face - 0.06 * c.per, y)], LAYER, REFERENCE,
                anywhere=True)

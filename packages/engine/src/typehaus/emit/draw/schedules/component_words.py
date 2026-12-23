@@ -15,6 +15,7 @@ from typehaus.resolve.model import ResolvedModel
 
 _FEW_ROOMS = 2
 _QUALIFIER = re.compile(r"[,(;:]| / | - ")
+_ASIDE = re.compile(r"^(\S+)\s*\([^)]*\)(?=\s+\w)")   #: "Blown (loose-fill) fiberglass"
 
 
 def join_words(names: Iterable[str]) -> str:
@@ -26,7 +27,7 @@ def material_name(model: ResolvedModel, ref: str | None) -> str:
     """A material's catalog name up to its first qualifier; never its key."""
     found = model.plan.library.material(ref or "")
     name = found.name if found is not None else (ref or "").replace("-", " ")
-    name = us_spelling(_QUALIFIER.split(name)[0].strip())
+    name = us_spelling(_QUALIFIER.split(_ASIDE.sub(r"\1", name))[0].strip())
     first, _, rest = name.partition(" ")  # a common noun takes no capital, a maker keeps its own
     common = first[1:].islower() and not any(c.isupper() for c in rest)
     return (name[:1].lower() + name[1:] if common else name) or NONE
@@ -59,7 +60,12 @@ def insulation_words(model: ResolvedModel, ref: str) -> str:
     said: dict[tuple[str, str, str], int] = {}
 
     def add(material: str, thick: str, where: str) -> None:
-        key = (thick, material_name(model, material), where)
+        name, found = material_name(model, material), model.plan.library.material(material)
+        if found is not None and not any(word.islower() for word in name.split()):
+            # A product's name alone does not say what it is: take its next words too.
+            more = _QUALIFIER.split(us_spelling(found.name))[1:2]
+            name = ", ".join([name, *(word.strip() for word in more if word.strip())])
+        key = (thick, name, where)
         said[key] = said.get(key, 0) + 1
 
     for layer in assembly.layers:

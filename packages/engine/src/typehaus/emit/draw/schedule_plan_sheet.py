@@ -39,6 +39,7 @@ from typehaus.resolve.model import ResolvedModel
 #: ``build(scale)``: the bare plan with dimension tiers and marks for that rung, and its blocks.
 Build = Callable[[float], tuple[Scene, list[ScheduleBlock]]]
 
+_ROOMY = 0.5             #: a plan at 1/2" or more gives up a scale step before a sheet
 _GAP_IN = 0.40           #: between the plan and its schedules
 _MIN_BESIDE_IN = 5.0     #: a narrower strip beside the plan holds no schedule
 _MIN_UNDER_IN = 3.0
@@ -53,17 +54,19 @@ def lay_out(build: Build, paper: tuple[float, float],
             ) -> tuple[Scene, list[list[Piece]]]:
     """The plan framed at its own best scale, and its schedules paged from that sheet on.
 
-    The first page is what stands beside the plan; it may be empty. A builder that sets
-    ``together`` takes the largest scale that keeps every schedule on the plan's own sheet.
+    The first page is what stands beside the plan; it may be empty. A plan drawn larger than
+    1/2" comes down as far as that to keep every schedule on its own sheet; a builder that sets
+    ``together``, as far as it takes.
     """
     spread = None
     while scales:
         placed = _scaled(build, paper, scales)
         scenes, pages = _paged([placed], paper)
-        if len(pages) == 1 or placed.frame is None or not getattr(build, "together", False):
+        if len(pages) == 1 or placed.frame is None:
             return (scenes[0], pages) if len(pages) == 1 or spread is None else spread
         spread = spread or (scenes[0], pages)
-        scales = [s for s in scales if s[0] < placed.frame.scale - 1e-9]
+        least = 0.0 if getattr(build, "together", False) else _ROOMY
+        scales = [s for s in scales if least <= s[0] < placed.frame.scale - 1e-9]
     assert spread is not None
     return spread
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import math
+from functools import partial
 
 from shapely.geometry import Point
 
@@ -46,9 +47,7 @@ def _detail_callouts(model: ResolvedModel, paper: ClearPaper, plane: CutPlane, s
         assert ref is not None  # callout_anchors placed it
         radius = bubble_radius_in(scale, ref.sheet)
         side = -1.0 if anchor[0] < middle_u else 1.0
-        at = next((spot for reach in (1.0, 2.0) if (spot := paper.beside(
-            anchor, radius + paper.inches(0.05), paper.inches(reach * _REACH_IN),
-            prefer=(side, 0.0), near=ring_r + radius + paper.inches(0.12))) is not None), None)
+        at = paper.either(partial(_bubble_spot, paper, anchor, side, radius, ring_r))
         if at is None:
             report(_LOG, "lost", f"detail callout {ref}", "no clear paper",
                    "no clear paper for the %s callout", ref, box=(*anchor, *anchor))
@@ -64,6 +63,12 @@ def _detail_callouts(model: ResolvedModel, paper: ClearPaper, plane: CutPlane, s
                             lineweight=REFERENCE))
         out.extend(callout_nodes(at, ref.bubble, ref.sheet, scale))
     return out
+
+
+def _bubble_spot(paper: ClearPaper, anchor, side: float, radius: float, ring_r: float):
+    return next((spot for reach in (1.0, 2.0) if (spot := paper.beside(
+        anchor, radius + paper.inches(0.05), paper.inches(reach * _REACH_IN),
+        prefer=(side, 0.0), near=ring_r + radius + paper.inches(0.12))) is not None), None)
 
 
 def _circle(at: tuple[float, float], radius: float, sides: int = 24) -> tuple:
@@ -177,6 +182,10 @@ def _condition_point(model: ResolvedModel, derived, plane: CutPlane):
         walls = [w for w in model.walls
                  if (w.storey, w.assembly) in kinds and _crosses(w, plane)
                  and abs(w.axis[0][plane.u_index] - w.axis[1][plane.u_index]) < 0.05]
+        if derived.condition.kind.value == "wall_roof":
+            # An eave and a gable end share an assembly pair but not a joint: a stand-in
+            # must meet the roof as the detail's own wall does.
+            walls = [w for w in walls if any(_parallel(w, other) for other in named)]
         # Every wall of the condition must stand on one line of the cut, or it is another one.
         lines: dict[float, set] = {}
         for w in walls:
@@ -190,6 +199,14 @@ def _condition_point(model: ResolvedModel, derived, plane: CutPlane):
     # A stacked junction is at the LOWER wall's top; an eave at the wall's own top.
     pick = max if derived.condition.kind.value in ("wall_roof", "opening_perimeter") else min
     return (u / M_PER_IN, pick(tops) / M_PER_IN)
+
+
+def _parallel(wall, other) -> bool:
+    (ax, ay), (bx, by) = wall.axis
+    (cx, cy), (dx, dy) = other.axis
+    run, across = (bx - ax, by - ay), (dx - cx, dy - cy)
+    return abs(run[0] * across[1] - run[1] * across[0]) < \
+        0.1 * math.hypot(*run) * math.hypot(*across)
 
 
 def _crosses(wall, plane: CutPlane) -> bool:

@@ -149,6 +149,18 @@ def _required(duct: Any, steps: list) -> dict[str, float]:
     return need
 
 
+def outside_heated_space(model: Any) -> list[tuple[Any, dict[str, float]]]:
+    """Each run with a stretch outside conditioned space, and ``{row class: length m}`` of it."""
+    cells, out = _Cells(model), []
+    for duct in model.ducts:
+        if len(duct.path) >= 2 and len(duct.z_m) == len(duct.path):
+            need = _required(duct, _steps(duct, cells))
+            need.pop("cold_conditioned", None)
+            if need:
+                out.append((duct, need))
+    return out
+
+
 @check(Tier.CODE, CID)
 def duct_insulation(ctx: CheckContext) -> list[Finding]:
     """Table R403.2.1 — each run's insulation spec against the rows its stretches fall in."""

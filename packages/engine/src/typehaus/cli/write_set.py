@@ -30,7 +30,8 @@ def write_issued_set(model, output: Path, preferences, profile, size, report, ch
                                           report=report, content_hash=content_hash)
     index: list[tuple[str, str]] = composed["index"]  # type: ignore[assignment]
     add_navigation(path, index, links, composed_paper(size),
-                   title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}")
+                   title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}",
+                   route=composed["route"])  # type: ignore[arg-type]
     return (path, index, composed["left_out"], composed["issues"],  # type: ignore[return-value]
             composed["issue_id"])
 

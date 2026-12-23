@@ -22,14 +22,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from typehaus.emit.draw.print_report import report
+from typehaus.emit.draw.reading_route import FIRST_LOOK, Stop
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS, SERIES_SHEETS
 
 _LOG = logging.getLogger(__name__)
 
 Rect = tuple[float, float, float, float]
 
-#: NCS discipline letters, as the cover's index and the PDF outline group them.
-DISCIPLINES = {"G": "General", "C": "Site", "S": "Structural", "A": "Architectural",
+#: Discipline letters in the order the set is bound: what the house is, then how it stands up.
+#: The cover's index and the PDF outline group by them.
+DISCIPLINES = {"G": "General", "C": "Site", "A": "Architectural", "S": "Structural",
                "P": "Plumbing", "M": "Mechanical", "E": "Electrical",
                "PKT": "Trade packet"}
 
@@ -136,8 +138,10 @@ def report_dead_references(numbers: Collection[str]) -> None:
 
 def add_navigation(path: Path, index: Sequence[tuple[str, str]], links: Sequence[Mark],
                    composed: tuple[float, float], title: str = "",
-                   opens: Mapping[str, str] | None = None) -> Path:
+                   opens: Mapping[str, str] | None = None,
+                   route: Sequence[Stop] = ()) -> Path:
     """Outline, page labels and links for the set at ``path``, one page per ``index`` row.
+    ``route`` is the sheets to read first, a bookmark group ahead of the disciplines.
 
     ``composed`` is the paper the sheets were laid out on; each page's own size gives the
     reduction ``pdf_reduce`` applied (uniform, centred). ``opens`` gives the page of a sheet
@@ -159,6 +163,16 @@ def add_navigation(path: Path, index: Sequence[tuple[str, str]], links: Sequence
         raise ValueError(f"{path.name}: {len(writer.pages)} pages for {len(index)} sheets")
     page_of = {number: page for page, (number, _) in enumerate(index)}
 
+    opens, places = opens or {}, _places(links)
+
+    parent = None
+    for ordinal, stop in enumerate(route, start=1):
+        place = places.get((stop.number, stop.bubble)) if stop.bubble else None
+        page = page_of.get(place.sheet if place else opens.get(stop.number, stop.number))
+        if page is not None:
+            parent = parent or writer.add_outline_item(FIRST_LOOK, page)
+            writer.add_outline_item(f"{ordinal}  {stop.number}  {stop.title}", page,
+                                    parent=parent)
     parent = None
     group = ""
     for page, (number, name) in enumerate(index):
@@ -175,8 +189,6 @@ def add_navigation(path: Path, index: Sequence[tuple[str, str]], links: Sequence
         ranges.append(DictionaryObject({NameObject("/P"): TextStringObject(number)}))
     writer.root_object[NameObject("/PageLabels")] = DictionaryObject(
         {NameObject("/Nums"): ranges})
-
-    opens, places = opens or {}, _places(links)
 
     def on_page(page: int, rect: Rect) -> Rect:
         box = writer.pages[page].mediabox

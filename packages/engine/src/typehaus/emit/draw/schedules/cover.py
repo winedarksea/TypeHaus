@@ -1,10 +1,10 @@
 """G-001, the cover: whose house, what it looks like, where to look, what is still open.
 
-The elevation fills the left half under the project name, over the sheets to open first. The
-right half is the sheet index, then project data, code and design criteria, then the open
-items in three lists by who closes them, then the issue status beside the review-stamp
-space. ``cover_sheets`` plans the page while the sheet list is built; this module says what
-the blocks contain and letters them.
+The elevation fills the left half under the project name. The right half is the sheets to open
+first beside the sheet index, then project data, code and design criteria, then the open items
+in three lists by who closes them, then the issue status beside the review-stamp space.
+``cover_sheets`` plans the page while the sheet list is built; this module says what the blocks
+contain and letters them.
 
 Decision #32 governs the data: a field the model does not carry prints :data:`NOT_STATED`,
 never a plausible placeholder, and lot lines nobody surveyed say so.
@@ -21,7 +21,8 @@ from typehaus.checks.soil import site_soil_bearing_psf, site_soil_class
 from typehaus.emit.draw.cover_elevation import draw_elevation
 from typehaus.emit.draw.issue_status import OpenItems
 from typehaus.emit.draw.pdf_navigation import add_link
-from typehaus.emit.draw.schedules.cover_index import draw_index
+from typehaus.emit.draw.reading_route import START_HERE
+from typehaus.emit.draw.schedules.cover_index import draw_index, draw_route
 from typehaus.emit.draw.sheet_furniture import draw_foot_bar
 from typehaus.emit.draw.sheet_geometry import Rect, content_box, keep_out
 from typehaus.emit.draw.sheet_style import (
@@ -55,7 +56,8 @@ LEFT_SHARE = 0.57       #: the elevation's half
 GUTTER_IN = 0.60
 BLOCK_AIR_IN = 0.40     #: least air between stacked blocks
 HEADING_IN = 0.38       #: a block's rule and heading, to its first line
-START_IN = 1.00         #: the START HERE row
+ROUTE_IN = 3.50         #: the START HERE column
+ROUTE_GAP_IN = 0.45
 LABEL_IN = 1.25         #: label column of a data block
 MARK_IN = 0.30          #: a numbered item's hanging indent
 
@@ -73,7 +75,7 @@ class CoverLayout:
     """The cover's blocks, paper inches."""
 
     elevation: Rect
-    start: Rect
+    route: Rect
     index: Rect               #: all the index may use; the blocks under it rise to meet it
     data: tuple[Rect, ...]
     lists: tuple[Rect, ...]
@@ -350,11 +352,12 @@ def lay_out(size: tuple[float, float], blocks, plan: CoverPlan) -> CoverLayout:
     data = row(lists[0][3] + BLOCK_AIR_IN, [
         -_letter_rows(None, (a, 0.0, b, 0.0), rows)
         for (a, b), (_heading, rows) in zip(columns, blocks, strict=True)])
-    start = (x0, y0, split, y0 + START_IN)
+    floor = data[0][3] + BLOCK_AIR_IN
+    middle = right + (ROUTE_IN if plan.route else -ROUTE_GAP_IN)
     return CoverLayout(
-        elevation=(x0, start[3] + BLOCK_AIR_IN + CAPTION_IN, split, y1 - HEADER_IN),
-        start=start, index=(right, data[0][3] + BLOCK_AIR_IN, x1, y1), data=data,
-        lists=lists, status=status)
+        elevation=(x0, y0 + CAPTION_IN, split, y1 - HEADER_IN),
+        route=(right, floor, middle, y1), index=(middle + ROUTE_GAP_IN, floor, x1, y1),
+        data=data, lists=lists, status=status)
 
 
 def _open_block(ax, box: Rect, heading: str) -> Rect:
@@ -363,17 +366,6 @@ def _open_block(ax, box: Rect, heading: str) -> Rect:
     ax.plot([x0, x1], [y1, y1], color=INK, linewidth=OBJECT_PEN)
     ax.text(x0, y1 - 0.09, heading, va="top", **text_kw(HEADING))
     return x0, y0, x1, y1 - HEADING_IN
-
-
-def _start_here(ax, sheet: str, box: Rect, cards: tuple[tuple[str, str, str], ...]) -> None:
-    """The sheets to open first: number over what it answers, each one a link."""
-    x0, y0, x1, y1 = _open_block(ax, box, "START HERE")
-    step = (x1 - x0) / max(len(cards), 1)
-    for index, (number, shown, answers) in enumerate(cards):
-        x = x0 + index * step
-        ax.text(x, y1, shown, va="top", **text_kw(VIEW_TITLE))
-        ax.text(x, y1 - 0.27, answers, va="top", **text_kw(BODY))
-        add_link(sheet, (x, y0, x + step - 0.1, y1), number)
 
 
 def _write_cover(pdf, model: ResolvedModel, number: str, title: str, *,
@@ -400,7 +392,10 @@ def _write_cover(pdf, model: ResolvedModel, number: str, title: str, *,
         _header(ax, model, box, at)
         if plan.facing:
             _elevation(fig, ax, model, number, at.elevation, plan)
-        _start_here(ax, number, at.start, plan.cards)
+        if plan.route:
+            inner = _open_block(ax, at.route, START_HERE)
+            draw_route(ax, number, plan.route, plan.pages[0], x0=inner[0], x1=inner[2],
+                       top=inner[3])
         inner = _open_block(ax, at.index, "SHEET INDEX")
         draw_index(ax, number, plan.pages[0], x0=inner[0], x1=inner[2], top=inner[3])
         for rect, (heading, rows) in zip(at.data, plan.blocks, strict=True):

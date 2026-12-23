@@ -218,7 +218,7 @@ OPENINGS = [
 ]
 
 ROOMS = [
-    Room(uid="RMMNAAAAAA", tag="RM-Main", seed=pt(ft(5), ft(6)),
+    Room(uid="RMMNAAAAAA", tag="RM-Main", name="Living", seed=pt(ft(5), ft(6)),
          occupancy=Occupancy.LIVING, floor_finish="oak"),
     Room(uid="3YBACT29X3", tag="RM-Entry", seed=pt(ft(15), ft(4)), occupancy=Occupancy.LAUNDRY,
          floor_finish="vinyl-sheet"),
@@ -340,11 +340,11 @@ ALARMS = [
 ]
 
 RAILINGS = [
-    # R311.7.8: one wall rail, 1 1/2" clear of the north wall's finish face.
-    Railing(uid="A2ARYSPB3Y", tag="RL-MAIN", path=(pt(inch(314.375), inch(193.375)), pt(inch(174.375), inch(193.375))),
+    # R311.7.8: one wall rail, 1.55" clear of the north wall's finish face.
+    Railing(uid="A2ARYSPB3Y", tag="RL-MAIN", path=(pt(inch(314.375), inch(193.125)), pt(inch(174.375), inch(193.125))),
             kind=RailingKind.METAL_SURFACE_MOUNT, height=inch(36), base_elevation=inch(0),
             post_spacing=inch(48), post_size="2x2", rail_count=1, mount="wall",
             role="handrail", serves_stair="ST-MAIN", top_height=inch(36),
-            graspable_profile="1.5in round — Type I",
+            graspable_profile="1.9in round — Type I", type_ref="RAILING-WALL-HANDRAIL",
             start_termination="wall_return", end_termination="wall_return"),
 ]

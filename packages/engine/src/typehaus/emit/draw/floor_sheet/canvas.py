@@ -137,16 +137,25 @@ class Canvas:
                 total += weight * self._things[index].intersection(shape).length / self.per
         return total
 
-    def crosses(self, a: Pt, b: Pt, walls=None) -> int:
+    def crosses(self, a: Pt, b: Pt, walls=None, least: float = HARD) -> int:
         """How many small hard things, marks and lettering, a line would run through; the
-        pieces of ``walls`` are not counted."""
+        pieces of ``walls`` are not counted. ``least`` counts softer shapes too."""
         if self._tree is None:
             self._tree = STRtree(self._things)
         line, small = LineString([a, b]), (0.6 * self.per) ** 2
-        return sum(self._weights[i] >= HARD and 0.0 < self._things[i].area < small
+        return sum(self._weights[i] >= least and 0.0 < self._things[i].area < small
                    and not (walls is not None
                             and walls.contains(self._things[i].representative_point()))
                    for i in self._tree.query(line, predicate="intersects"))
+
+    def through(self, a: Pt, b: Pt) -> float:
+        """How much of a line, paper inches, runs through walls and other large hard things."""
+        if self._tree is None:
+            self._tree = STRtree(self._things)
+        line, small = LineString([a, b]), (0.6 * self.per) ** 2
+        return sum(self._things[i].intersection(line).length
+                   for i in self._tree.query(line, predicate="intersects")
+                   if self._weights[i] >= HARD and self._things[i].area >= small) / self.per
 
     def best(self, size: tuple[float, float], spots: Iterable[tuple[Pt, float]],
              ) -> tuple[Pt, float] | None:
