@@ -141,7 +141,9 @@ def test_items_of_one_row_print_as_one_under_all_their_names():
 def test_due_says_one_of_five_things():
     source = Path(open_items.__file__).parent
     said = {f"Before {due}" for path in source.rglob("*.py")
-            for due in re.findall(r'[A-Za-z], before ([a-z -]+)"[,)}]', path.read_text())}
+            # A task page's "Phase: ..., before siding" says when its job is, not who closes what.
+            for due in re.findall(r'"(?!Phase: )[^"\n]*[A-Za-z], before ([a-z -]+)"[,)}]',
+                                  path.read_text())}
     assert said and said <= set(DUE) and len(DUE) == 5
 
 
