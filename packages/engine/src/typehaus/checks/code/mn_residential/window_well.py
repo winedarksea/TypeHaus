@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import advisory, not_applicable, passed
 from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
-from typehaus.checks.code.mn_residential.egress import _required_escape_openings
+from typehaus.checks.code.mn_residential.egress_storey import _required_escape_openings
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.quantities import inch

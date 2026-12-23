@@ -159,6 +159,8 @@ def _code_text(opening, spec, facts: CodeFacts) -> str:
         said.append("Basement escape, R310")
     if opening.tag in facts.garage:
         said.append(f"Garage to house, R302.5.1: {_fire_text(spec) or fire_item()}")
+    if landing := facts.no_landing.get(opening.tag):
+        said.append(landing)
     if clause := facts.glazing.get(opening.tag):
         said.append(f"Tempered, {clause}" if getattr(spec, "tempered", False)
                     else f"TEMPERED REQUIRED, {clause}, not ordered")
