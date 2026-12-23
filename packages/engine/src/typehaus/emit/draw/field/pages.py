@@ -10,7 +10,7 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
-from typehaus.emit.draw.field.clear import clear_rooms, corner, under_cell
+from typehaus.emit.draw.field.clear import clear_rooms, corner, in_room, under_cell
 from typehaus.emit.draw.field.content import Content
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.tiles import (
@@ -145,12 +145,21 @@ class _Plan:
 
     # ------------------------------------------------------------------ drawings in parts
     def parts(self, drawing: Drawing) -> None:
-        kept, scaled = self._tiles(drawing), ""
+        kept, scaled, apart = self._tiles(drawing), "", False
         if len(kept) > 1:
             smaller = self.content.smaller(drawing)
             if smaller is not None and len(tried := self._tiles(smaller)) < len(kept):
                 kept, scaled = tried, drawing.frame.scale_label
                 drawing = smaller
+            elif drawing.marks():
+                # Its few keyed notes on a page of their own, not a column off every page.
+                for item in filter(None, (drawing, smaller)):
+                    tried = self._tiles(item, keyed=False)
+                    if len(tried) + 1 < len(kept):
+                        kept, apart = tried, True
+                        scaled = drawing.frame.scale_label if item is smaller else ""
+                        drawing = item
+                        break
         if len(kept) == 1 and kept[0].core == drawing.ink and (
                 self.whole([drawing]) or self.whole([drawing], titled=False)):
             if scaled:
@@ -159,7 +168,12 @@ class _Plan:
         for i, one in enumerate(kept):
             keys = drawing.marks(one.window)
             self.pages.append(FieldPage(part=(drawing, tuple(kept), i), scaled=scaled,
-                                        notes=self._column(self._keyed(keys))))
+                                        notes=() if apart else self._column(
+                                            self._keyed(keys))))
+        if apart:
+            self.spilled.append(NoteBlock("Keyed notes", tuple(
+                line for line in self.content.keyed if line.split()[0] in drawing.marks()),
+                numbered=False))
         self._check(drawing, kept)
         general = [line for _cells, lines in dedupe_notes([("", tuple(self._general(drawing)))])
                    for line in lines]
@@ -169,10 +183,10 @@ class _Plan:
                 f"Notes, drawing {drawing.caption.bubble}" if many else "Notes",
                 tuple(general), numbered=False))
 
-    def _tiles(self, drawing: Drawing) -> list[Tile]:
+    def _tiles(self, drawing: Drawing, keyed: bool = True) -> list[Tile]:
         """The pages it takes: the fewest that print every word, a plain grid if it is one of
         them. A page that says nothing the others do not is left out."""
-        room = self.room(bool(self.content.keyed and drawing.marks()))
+        room = self.room(bool(keyed and self.content.keyed and drawing.marks()))
         best: tuple[tuple[int, int], list[Tile]] | None = None
         lettering = list(drawing.letters.values())
         choices = tilings(drawing.ink, room, lettering, drawing.within)
@@ -226,9 +240,8 @@ class _Plan:
         """All of ``blocks`` in the clear paper round one page's drawing, if any page has it."""
         for i, page in enumerate(self.pages):
             for room in clear_rooms(page, self.area):
-                laid = paginate(blocks, LEDGER, (Area(*room),))
-                if len(laid) == 1 and laid[0]:
-                    self.pages[i] = replace(page, pieces=tuple(laid[0]))
+                if pieces := in_room(blocks, room):
+                    self.pages[i] = replace(page, pieces=pieces)
                     return True
         return False
 

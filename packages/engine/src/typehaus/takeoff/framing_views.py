@@ -69,7 +69,7 @@ def _repeats(model: ResolvedModel, ids: set[str]) -> list[str]:
 
 def _build(model: ResolvedModel, wall: ResolvedWall) -> tuple:
     """What a framer builds of ``wall``: its studs and whether it is sheathed."""
-    assembly = model.plan.library.assembly(wall.assembly)
+    assembly = model.plan.library.resolve_assembly(wall.assembly)
     layers = assembly.layers if assembly is not None else ()
     framed = tuple(
         (spec.member, spec.layout, spec.plate_member, spec.wall_frame,

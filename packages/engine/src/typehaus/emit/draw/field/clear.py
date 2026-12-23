@@ -2,18 +2,21 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.tiles import LANE_IN, OVERLAP_IN, Tile
 from typehaus.emit.draw.paper import LEDGER
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
+from typehaus.emit.draw.schedules.paged_tables import BLOCK_GAP_IN, Area, Piece, paginate
+from typehaus.emit.draw.schedules.tables import NOTE_IN, head_height, lay
 from typehaus.emit.draw.sheet_geometry import NOTES_W_IN, PAD_IN, Rect, content_box, overlaps
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.field.pages import FieldPage
 
-_WIDTHS_IN = (8.0, 6.2, 4.6, 3.4)          #: rooms tried in each corner, after the full width
+_WIDTHS_IN = (8.0, 6.2, 4.6, 3.4, 2.8)          #: rooms tried in each corner, after the full width
 _DEPTHS_IN = (8.0, 6.5, 5.0, 4.0, 3.0, 2.4, 2.0, 1.7, 1.4, 1.1, 0.8)
 _AIR_IN = 0.2                              #: between a room and the drawing
 
@@ -41,6 +44,21 @@ def clear_rooms(page: FieldPage, area: Rect) -> Iterator[Rect]:
                 if _is_clear(page, room):
                     yield room
                     break
+
+
+def in_room(blocks: Sequence[ScheduleBlock], room: Rect) -> tuple[Piece, ...]:
+    """All of ``blocks`` in ``room``, or nothing. Notes alone go as narrow as a notes column."""
+    if not all(isinstance(block, NoteBlock) for block in blocks):
+        laid = paginate(blocks, LEDGER, (Area(*room),))
+        return tuple(laid[0]) if len(laid) == 1 else ()
+    x0, y0, x1, y = room
+    out = []
+    for block in blocks:
+        found = lay(block, min(x1 - x0, NOTE_IN))
+        foot = y - head_height(found) - sum(row.height for row in found.rows)
+        out.append(Piece(0, len(found.rows), x0, y, foot, found, block))
+        y = foot - BLOCK_GAP_IN
+    return tuple(out) if out[-1].bottom >= y0 else ()
 
 
 def _is_clear(page: FieldPage, room: Rect) -> bool:

@@ -6,7 +6,8 @@ and its reference index); only the framing is the field pages' own.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import suppress
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import Any
@@ -23,7 +24,7 @@ from typehaus.emit.draw.plan_enlarged_sheet import tables_apart
 from typehaus.emit.draw.print_report import built_scene, emit, on_view
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.schedule_plan_sheet import SchedulePlan, shared_blocks
-from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene
+from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, set_paper
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
 from typehaus.emit.draw.sheet_style import BODY_FLOOR
 from typehaus.emit.draw.sheet_writer import without_titles
@@ -34,6 +35,7 @@ from typehaus.resolve.model import ResolvedModel
 
 _ISLAND_IN = 0.30     #: air that parts one key from another
 _LEAST_PT = BODY_FLOOR.pt - 0.01
+_LESS_PAPER = (0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6)
 
 
 @dataclass(frozen=True)
@@ -94,11 +96,7 @@ def _alone(spec: SheetSpec, view: SheetView, model: ResolvedModel) -> Content:
     after, keys = "", ()
     if frame.scale_label == NTS_LABEL or view.id.startswith("detail."):
         # As that sheet drew it: a wall section broken to fit, its levels beside it.
-        from typehaus.emit.draw.section_callouts import called_from
-
-        drawing = _drawing(PlacedView(view, own, frame, Caption(
-            view.bubble, view.title, frame.scale_label, frame.scale,
-            called_from(model).get(view.id, ""))))
+        drawing = _as_drawn(view, own, frame, model)
     else:
         drawing = _drawing(_measured(replace(view, scale=frame.scale_label), model, paper,
                                      spec.number))
@@ -123,6 +121,14 @@ def _rest_of(own, drawn, view_id: str) -> None:
         for found in own.print_issues:
             if (found.kind, found.what) not in said:
                 emit(found)
+
+
+def _as_drawn(view: SheetView, scene, frame, model: ResolvedModel) -> Drawing:
+    from typehaus.emit.draw.section_callouts import called_from
+
+    return _drawing(PlacedView(view, scene, frame, Caption(
+        view.bubble, view.title, frame.scale_label, frame.scale,
+        called_from(model).get(view.id, ""))))
 
 
 def _details(spec: SheetSpec, model: ResolvedModel) -> Content:
@@ -169,14 +175,27 @@ def _smaller(views: Sequence[SheetView], model: ResolvedModel, number: str,
     view = next(v for v in views if v.id == old.id)
     if step is None:
         return None
-    try:
-        with tables_apart():
-            new = _drawing(_measured(replace(view, scale=step[1]), model, current_paper(),
-                                     number))
-    except PrintLayoutError:
-        return None
-    whole = new.words() == old.words() and new.crowded() <= old.crowded()
-    return new if whole and new.smallest_pt() >= _LEAST_PT else None
+    for new in _redrawn(view, model, step, number):
+        if (new.words() == old.words() and new.crowded() <= old.crowded()
+                and new.smallest_pt() >= _LEAST_PT):
+            return new
+    return None
+
+
+def _redrawn(view: SheetView, model: ResolvedModel, step: tuple[float, str],
+             number: str) -> Iterator[Drawing]:
+    """``view`` at ``step``; a detail then on less and less paper, which it fills at that scale
+    with room or none for the levels beside it."""
+    paper = current_paper()
+    with suppress(PrintLayoutError), tables_apart():
+        yield _drawing(_measured(replace(view, scale=step[1]), model, paper, number))
+    if not view.id.startswith("detail.") or view.scene is None:
+        return
+    for share in _LESS_PAPER:
+        with set_paper((paper[0] * share, paper[1] * share)):
+            scene = without_titles(built_scene(view.scene, model), view.scene_titles)
+        if scene.frame is not None and scene.frame.scale_label == step[1]:
+            yield _as_drawn(view, scene, scene.frame, model)
 
 
 def _keys(own, drawing: Drawing) -> tuple[Drawing, ...]:

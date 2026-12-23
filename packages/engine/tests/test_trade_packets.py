@@ -89,6 +89,7 @@ def test_a_framer_gets_one_floor_line_detail_a_build_and_only_marked_sections(
     # The commonest finish stands for the build; its siblings are out.
     assert "detail.storey_stack:rim:EXT_2X6_BOARD_BATTEN" in framer
     assert "detail.storey_stack:rim:EXT_2X6" in out
+    assert "detail.storey_stack:rim:INT_2X6_BRG_HALF|INT_2X6_BRG_RC_HALF" in out
     assert "section.center" in framer
     assert not any(v.startswith("section.SL-") for v in framer)
     assert floors <= packet_views(index, ("spray_foam",), (), named, out)   # framing's rule only
