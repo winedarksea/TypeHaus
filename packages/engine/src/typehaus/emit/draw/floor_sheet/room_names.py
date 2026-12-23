@@ -8,7 +8,9 @@ from shapely.geometry import LineString, Polygon, box
 
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, Canvas
+from typehaus.emit.draw.floor_sheet.ceiling_lines import HEADS_IN, headroom_area
 from typehaus.emit.draw.floor_sheet.labels import _grid, _largest, _stack, _stack_size
+from typehaus.emit.draw.floor_sheet.names import place_words
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.plan_labels import (
     LOW_HEAD_NOTE_SF,
@@ -18,7 +20,6 @@ from typehaus.emit.draw.plan_labels import (
     _short_label,
     room_name,
 )
-from typehaus.emit.draw.view_titles import sentence
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 
@@ -94,7 +95,7 @@ def _outside(c: Canvas, shape: Polygon, name: str, building: Polygon) -> bool:
     (x, y), (w, h) = found[0], size
     _stack(c, (x, y), [(name, NOTE)])
     lead = LineString([at, (x, y)]).difference(box(x - w / 2, y - h / 2, x + w / 2, y + h / 2))
-    c.line(list(lead.coords), "A-ANNO-TEXT", REFERENCE, fixed=True, soft=20.0)
+    c.line(list(lead.coords), "A-ANNO-TEXT", REFERENCE, fixed=True, soft=60.0)
     c.fill(box(at[0] - dot, at[1] - dot, at[0] + dot, at[1] + dot), "#111111")
     return True
 
@@ -105,9 +106,11 @@ def _facts(model: ResolvedModel, room, enlarged: dict[str, str]) -> RoomFacts:
     heights = [p[0].replace(" FOLLOWS ROOF", " AT ROOF") for p in noted[:2]]
     if len(noted) > 1:
         heights = [f"{h}, {p[1]:.0f} SF" for h, p in zip(heights, noted, strict=False)]
-    low = room.head_limited_area_m2
+    under = headroom_area(model, room, HEADS_IN[0])
+    low = under.area if under is not None else room.head_limited_area_m2
     if low is not None and (room.area_m2 - low) * SF_PER_M2 > LOW_HEAD_NOTE_SF:
-        heights.append(f"{low * SF_PER_M2:.0f} SF OVER 5'-0\"")
+        much = f"{low * SF_PER_M2:.0f} SF" if low * SF_PER_M2 >= 0.5 else "NONE"
+        heights.append(f"{much} OVER 5'-0\"")
     return RoomFacts(room_name(model, room.tag), f"{room.area_m2 * SF_PER_M2:.0f} SF",
                      tuple(heights), enlarged.get(room.tag, ""))
 
@@ -134,6 +137,6 @@ def _forms(facts: RoomFacts, short: str | None):
 
 
 def room_rows(cut: list[RoomFacts]) -> tuple[tuple[str, ...], ...]:
-    return tuple((sentence(f.name.lower()), f.area,
+    return tuple((place_words(f.name), f.area,
                   "; ".join(h.removeprefix("CLG ") for h in f.ceiling) or "-", f.see or "-")
                  for f in sorted(cut, key=lambda f: f.name))

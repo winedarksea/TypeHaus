@@ -1,10 +1,12 @@
 """Wall types: a mark for each way a wall is built, where it stands, and its table.
 
 A type is what a framer and an insulator read: the studs, the insulation, the board on each
-face, whatever else hangs on the studs, whether it carries a drain. The siding, or any other
-layer, is said where walls alike but for it need telling apart, so one mark is built one way.
+face, whatever else hangs on the studs. The siding, or any other layer, is said where walls alike
+but for it need telling apart, so one mark is built one way. A pipe in a wall is no type of wall:
+the plan draws it where it stands (``equipment.emit_wall_pipes``).
 Marks run over the whole house, so IW3 is IW3 on every plan and section.
-The commonest type of a class on a sheet is given once, in the table's note; the rest are marked.
+The type of a class that stands in most places on a sheet is given once, in the table's note;
+the rest are marked.
 """
 
 from __future__ import annotations
@@ -16,13 +18,12 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
 
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import LineString, Point, box
 
 from typehaus.checks.code.mn_energy_walls import nominal_r
 from typehaus.emit.draw._shared import is_masonry_host, to_in
 from typehaus.emit.draw.datum import drawn_from, model_at_level
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Canvas
-from typehaus.emit.draw.floor_sheet.outdoor import risers
 from typehaus.emit.draw.floor_sheet.wall_layers import (
     in_foam_forms,
     layer_words,
@@ -30,12 +31,11 @@ from typehaus.emit.draw.floor_sheet.wall_layers import (
     room_sides,
     stud_word,
 )
-from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z
+from typehaus.emit.draw.floor_sheet.walls import cut_walls
 from typehaus.emit.draw.foundation_marks import mark_order
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
@@ -47,7 +47,6 @@ WALL_CLASSES = {"CW": "Concrete or masonry", "EW": "Exterior", "IW": "Interior"}
 _BOX_H_IN = 0.17
 _SHORT_IN = 20.0          #: a shorter piece of wall takes no mark of its own
 _PLAIN = "regular"        #: board of no fire grade
-_CARRIES = ("drain", "vent")
 
 
 @dataclass(frozen=True)
@@ -73,7 +72,7 @@ class SheetWalls:
 
 
 def _kind(model: ResolvedModel, wall: ResolvedWall, parting: frozenset[str],
-          pipes: list) -> WallType | None:
+          ) -> WallType | None:
     library = model.plan.library
     assembly = library.resolve_assembly(wall.assembly) if wall.assembly else None
     if assembly is None or getattr(assembly, "role", None) == "lining":
@@ -104,17 +103,13 @@ def _kind(model: ResolvedModel, wall: ResolvedWall, parting: frozenset[str],
             build = f"{sized} staggered on {framing.plate_member}, {gap:g}\" o.c."
     outside = masonry and wall.is_foundation or any(
         layer.function == "cladding" for layer in wall.layers)
-    remarks = []
-    if wall.tag in parting:
-        remarks.append("Garage to house")
-    if not masonry and not outside and _carries(wall, pipes):
-        remarks.append("Pipe inside")
     faces = "" if masonry else _faces(library, wall, outside)
     if wall.tag in parting and (board := _lining(model, wall)):
         faces = "Both faces" if (faces, board) == ("Room face", _PLAIN) else \
             f"{faces}; " * bool(faces) + f"{board} on garage face"
     return WallType("CW" if masonry else "EW" if outside else "IW", build, _insulation(nominal),
-                    faces, "; ".join(remarks), "" if masonry else _siding(library, wall),
+                    faces, "Garage to house" if wall.tag in parting else "",
+                    "" if masonry else _siding(library, wall),
                     lining_words(model, wall, outside), stud)
 
 
@@ -171,12 +166,6 @@ def _lining(model: ResolvedModel, wall: ResolvedWall) -> str:
     return ""
 
 
-def _carries(wall: ResolvedWall, pipes: list[Point]) -> bool:
-    core = [Polygon(layer.polygon).buffer(0) for layer in wall.layers
-            if layer.function == "structure" and len(layer.polygon) >= 3]
-    return any(shape.contains(at) for shape in core for at in pipes)
-
-
 def parting_walls(model: ResolvedModel) -> frozenset[str]:
     """Walls with a garage on one side and the dwelling on the other (IRC R302.6)."""
     from typehaus.checks.code.mn_residential.fire_separation import (
@@ -224,15 +213,13 @@ def _typed(house: ResolvedModel) -> tuple[dict[str, WallType], dict[WallType, st
     parting, kinds = parting_walls(house), {}
     for primary, _here in house.plan.levels():
         model = model_at_level(house, primary.tag)
-        at_z = floor_z(model, primary.tag) + PLAN_CUT_HEIGHT_M
-        pipes = [Point(at) for system in _CARRIES for at in risers(house, system, at_z)]
         for wall in cut_walls(model, primary.tag):
-            kinds[wall.tag] = _kind(model, wall, parting, pipes)
+            kinds[wall.tag] = _kind(model, wall, parting)
     on_plan = set(kinds)
     # Curbs, frost walls and knee walls only a section shows are numbered after the plans'.
     for wall in house.walls:
         if wall.tag not in kinds:
-            kinds[wall.tag] = _kind(house, wall, parting, [])
+            kinds[wall.tag] = _kind(house, wall, parting)
     sidings: dict[WallType, set[str]] = {}
     for kind in filter(None, kinds.values()):
         sidings.setdefault(replace(kind, siding=""), set()).add(kind.siding)
@@ -267,20 +254,20 @@ def emit_wall_marks(c: Canvas, house: ResolvedModel, storey: str) -> SheetWalls:
     kinds, marks = plan_types(house, storey), _marks(house)
     model = model_at_level(house, storey)
     walls = [w for w in cut_walls(model, storey) if w.tag in kinds and c.holds(_middle(w))]
-    lengths: dict[str, Counter] = {}
-    for wall in walls:
-        kind = kinds[wall.tag]
-        lengths.setdefault(kind.letter, Counter())[kind] += LineString(wall.axis).length
-    typical = {counts.most_common(1)[0][0] for letter, counts in lengths.items()
-               if letter != "CW"}
+    runs = _runs(walls, kinds)
+    shown = {marks[kind]: kind for kind in runs}
+    # The type that would take the most marks takes none.
+    typical = {max((kind for kind in runs if kind.letter == letter), key=lambda kind: (
+        sum(line.length >= _SHORT_IN for line, _thick in runs[kind]),
+        sum(line.length for line, _thick in runs[kind])))
+        for letter in {kind.letter for kind in runs} - {"CW"}}
     drawn = set()
-    for kind, lines in _runs(walls, kinds).items():
+    for kind, lines in runs.items():
         if kind in typical:
             continue
         for line, thick in lines:
             if line.length >= _SHORT_IN and _mark(c, line, thick, marks[kind]):
                 drawn.add(marks[kind])
-    shown = {marks[kind]: kind for counts in lengths.values() for kind in counts}
     return SheetWalls(dict(sorted(shown.items(), key=lambda kv: mark_order(kv[0]))),
                       tuple(sorted(marks[k] for k in typical)),
                       tuple(sorted(drawn, key=mark_order)),
@@ -322,8 +309,9 @@ def _mark(c: Canvas, line: LineString, thick: float, text: str) -> bool:
             for step in range(20):
                 off = side * (thick / 2.0 + half + (0.10 + 0.07 * step) * c.per)
                 at = line.interpolate(t, normalized=True)
-                spots.append(((at.x - ty * off, at.y + tx * off),
-                              0.5 * step + abs(t - 0.5) * 0.8))
+                spot = (at.x - ty * off, at.y + tx * off)
+                past = 1.5 * c.crosses(spot, (at.x, at.y)) if step else 0.0
+                spots.append((spot, 0.5 * step + abs(t - 0.5) * 0.8 + past))
     found = c.best((w, h), [s for s in spots if c.holds(s[0])])
     if found is None or found[1] >= HARD:
         c.lose(text, line.bounds, detail="no clear paper for this wall type mark")
@@ -354,7 +342,7 @@ def wall_table(sheet: SheetWalls) -> ScheduleTable | None:
     names = [f"{WALL_CLASSES[mark_order(m)[0]].lower()} walls are {m}" for m in sheet.typical]
     note = (f"Unless marked, {' and '.join(names)}. " if names else "") + \
         "Insulation is the labeled R-value in the studs, then continuous (cont.). " \
-        "A pipe is a drain or vent. Marks run through the whole house, sections too."
+        "Marks run through the whole house, sections too."
     if sheet.foundation and any(mark.startswith("CW") for mark in sheet.types):
         note += f" {sheet.foundation} marks concrete walls FW, by height and reinforcement."
     return ScheduleTable("WALL TYPES ON THIS SHEET", tuple(heads), tuple(rows), notes=(note,))

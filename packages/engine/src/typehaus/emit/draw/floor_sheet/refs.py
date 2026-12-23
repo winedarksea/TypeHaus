@@ -4,15 +4,16 @@ from __future__ import annotations
 
 import logging
 import math
+from dataclasses import dataclass
 
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.callouts import CALLOUT_LAYER
 from typehaus.emit.draw.elevation import keys_by_display
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.dims import SIDES, Frame
 from typehaus.emit.draw.floor_sheet.walls import floor_z
-from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE
+from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_enlarged import enlarged_groups
 from typehaus.emit.draw.print_report import Finding
 from typehaus.emit.draw.section import center_section_view, section_plane
@@ -27,12 +28,16 @@ MATCH = "A-ANNO-MTCH"
 RADIUS_IN = 0.27
 _CLEAR_IN = 0.10     #: of the paper the last string leaves, what a bubble may take
 _STOREY_M = 48.0 * M_PER_IN   #: a cut shows this floor when it covers this much height over it
+_TAIL_IN = 0.45      #: how far in from the building's face a section line shows
+_PAST_IN = 3.0       #: how far out from it one may run, through the strings to its bubble
+_LINE_COST = 10.0    #: what an inch of a section line costs a mark or a name over it
+_STOP_IN = 0.26      #: the tail and the turn of a cut that stops inside
 _FACING = {"S": "south", "N": "north", "W": "west", "E": "east"}
 
 
 def emit_references(c: Canvas, model: ResolvedModel, storey: str, frame: Frame,
-                    sides: str) -> None:
-    _emit_sections(c, model, storey, frame, sides)
+                    sides: str, cuts: list[SectionCut]) -> None:
+    _emit_sections(c, frame, cuts)
     index = view_index(model)
     names = {key: name for name, key in keys_by_display(model).items()}
     for side in sides:
@@ -65,12 +70,24 @@ def _level(c: Canvas, frame: Frame, side: str) -> float:
     return frame.out[side] + SIDES[side][1] * (RADIUS_IN - clear) * c.per
 
 
-def _emit_sections(c: Canvas, model: ResolvedModel, storey: str, frame: Frame,
-                   sides: str) -> None:
+@dataclass(frozen=True)
+class SectionCut:
+    """Where a building section cuts this floor, model inches along ``ends``' axis."""
+
+    ends: str                           #: the sides its line runs between, "WE" or "SN"
+    station: float
+    edges: tuple[float, float]
+    outside: tuple[bool, bool]          #: that end is at the building's face: a bubble there
+    look: tuple[float, float]
+    ref: ViewRef
+
+
+def section_cuts(model: ResolvedModel, storey: str, faces, sides: str) -> list[SectionCut]:
     index, z = view_index(model), floor_z(model, storey)
     views = [("section.center", center_section_view(model))]
     views += [(f"section.{item.tag}", item) for item in model.plan.elements_of_kind("Slice")
               if item.kind.value == "section"]
+    out = []
     for view_id, view in views:
         ref = index.ref(view_id)
         if ref is None:
@@ -83,47 +100,98 @@ def _emit_sections(c: Canvas, model: ResolvedModel, storey: str, frame: Frame,
         ends = "WE" if plane.axis == "x" else "SN"
         if not set(ends) & set(sides):
             continue
-        lo, hi = (frame.faces[0], frame.faces[1]) if plane.axis == "x" else frame.faces[2:]
-        cross = frame.faces[2:] if plane.axis == "x" else frame.faces[:2]
+        lo, hi = (faces[0], faces[1]) if plane.axis == "x" else faces[2:]
+        cross = faces[2:] if plane.axis == "x" else faces[:2]
         if not cross[0] < plane.station_m < cross[1]:
             continue
         reach = (max(lo, min(crop[0][0], crop[1][0])), min(hi, max(crop[0][0], crop[1][0]))) \
             if crop else (lo, hi)
         if reach[0] >= reach[1]:
             continue
+        outside = tuple(abs(edge - limit) < 0.05 and side in sides
+                        for side, edge, limit in zip(ends, reach, (lo, hi), strict=True))
         # u runs to the right of the section, so an ``x`` cut looks up the sheet, ``y`` left.
-        look = (0.0, 1.0) if plane.axis == "x" else (-1.0, 0.0)
-        for side, edge, limit in ((ends[0], reach[0], lo), (ends[1], reach[1], hi)):
-            _section_end(c, frame, side, plane.station_m / M_PER_IN, edge / M_PER_IN,
-                         abs(edge - limit) < 0.05 and side in sides, look, ref)
+        out.append(SectionCut(ends, plane.station_m / M_PER_IN,
+                              (reach[0] / M_PER_IN, reach[1] / M_PER_IN),
+                              outside,  # type: ignore[arg-type]
+                              (0.0, 1.0) if plane.axis == "x" else (-1.0, 0.0), ref))
+    return out
 
 
-def _section_end(c: Canvas, frame: Frame, side: str, station: float, edge: float,
-                 outside: bool, look, ref: ViewRef) -> None:
-    along, sign = SIDES[side]
+def reserve_cuts(c: Canvas, cuts: list[SectionCut]) -> dict[str, list[float]]:
+    """Keep marks and names off the lines to come; returns where they cross each side."""
+    crossed: dict[str, list[float]] = {}
+    for cut in cuts:
+        for line in _strokes(c, cut):
+            _keep_off(c, line)
+        for side, edge, outside in zip(cut.ends, cut.edges, cut.outside, strict=True):
+            if outside:
+                crossed.setdefault(side, []).append(cut.station)
+                out = edge + SIDES[side][1] * _PAST_IN * c.per
+                _keep_off(c, (_on(cut, edge), _on(cut, out)))
+            elif c.holds(_on(cut, edge)):
+                line, arrow = _stop_strokes(c, cut, edge, SIDES[side][1])
+                c.keep_clear(LineString([*line, *arrow]).buffer(0.04 * c.per), HARD)
+    return crossed
 
-    def at(q: float) -> tuple[float, float]:
-        return (station, q) if along == 0 else (q, station)
 
-    if not outside:  # the cut stops inside: a short tail turned the way it looks
-        if c.holds(at(edge)):
-            tail = 0.26 * c.per
-            c.line([at(edge - sign * tail), at(edge)], CALLOUT_LAYER, CUT)
-            (x, y), (lx, ly) = at(edge), look
-            c.line([(x, y), (x + lx * tail * 0.5, y + ly * tail * 0.5)], CALLOUT_LAYER, CUT)
-            wide = tail * 0.22
-            point = Polygon([
-                (x + lx * tail, y + ly * tail),
-                (x + lx * tail * 0.5 - ly * wide, y + ly * tail * 0.5 + lx * wide),
-                (x + lx * tail * 0.5 + ly * wide, y + ly * tail * 0.5 - lx * wide)])
-            c.nodes += _solid(point)
-            c.keep_clear(point, HARD)
-        return
-    level = _level(c, frame, side)
-    _bubble(c, at(level), ref, look)
-    near = level - sign * RADIUS_IN * c.per
-    c.line([at(near), at(edge - sign * 0.45 * c.per)], CALLOUT_LAYER, CUT, linetype="PHANTOM",
-           anywhere=True)
+def _keep_off(c: Canvas, line) -> None:
+    """The line and a little air each side of it."""
+    for off in (0.0, 0.05 * c.per, -0.05 * c.per):
+        c.keep_clear(LineString(line).parallel_offset(off) if off else LineString(line),
+                     _LINE_COST)
+
+
+def _on(cut: SectionCut, q: float) -> tuple[float, float]:
+    return (cut.station, q) if cut.ends == "SN" else (q, cut.station)
+
+
+def _strokes(c: Canvas, cut: SectionCut) -> list[tuple]:
+    """What of the line stands inside: a tail in from each face, or the whole of a cut that
+    stops in a room, so its arrow is not left alone there."""
+    tail = _TAIL_IN * c.per
+    low, high = cut.edges
+    if not all(cut.outside):
+        return [(_on(cut, low), _on(cut, high))]
+    return [(_on(cut, low), _on(cut, low + tail)), (_on(cut, high - tail), _on(cut, high))]
+
+
+def _emit_sections(c: Canvas, frame: Frame, cuts: list[SectionCut]) -> None:
+    for cut in cuts:
+        if not all(cut.outside):
+            (a, b), = _strokes(c, cut)
+            c.line([a, b], CALLOUT_LAYER, REFERENCE, linetype="PHANTOM")
+        for side, edge, outside in zip(cut.ends, cut.edges, cut.outside, strict=True):
+            if outside:
+                sign, level = SIDES[side][1], _level(c, frame, side)
+                _bubble(c, _on(cut, level), cut.ref, cut.look)
+                c.line([_on(cut, level - sign * RADIUS_IN * c.per),
+                        _on(cut, edge - sign * _TAIL_IN * c.per)], CALLOUT_LAYER, CUT,
+                       linetype="PHANTOM", anywhere=True)
+            elif c.holds(_on(cut, edge)):
+                _stop(c, cut, edge, SIDES[side][1])
+
+
+def _stop_strokes(c: Canvas, cut: SectionCut, edge: float, sign: int) -> tuple:
+    """The last of a cut's line, and its turn to the arrow's point."""
+    tail, (x, y) = _STOP_IN * c.per, _on(cut, edge)
+    return ([_on(cut, edge - sign * tail), (x, y)],
+            [(x + cut.look[0] * tail, y + cut.look[1] * tail)])
+
+
+def _stop(c: Canvas, cut: SectionCut, edge: float, sign: int) -> None:
+    """The cut stops inside: a short tail turned the way it looks."""
+    tail = _STOP_IN * c.per
+    (x, y), (lx, ly) = _on(cut, edge), cut.look
+    line, _arrow = _stop_strokes(c, cut, edge, sign)
+    c.line(line, CALLOUT_LAYER, CUT)
+    c.line([(x, y), (x + lx * tail * 0.5, y + ly * tail * 0.5)], CALLOUT_LAYER, CUT)
+    wide = tail * 0.22
+    point = Polygon([(x + lx * tail, y + ly * tail),
+                     (x + lx * tail * 0.5 - ly * wide, y + ly * tail * 0.5 + lx * wide),
+                     (x + lx * tail * 0.5 + ly * wide, y + ly * tail * 0.5 - lx * wide)])
+    c.nodes += _solid(point)
+    c.keep_clear(point, HARD)
 
 
 def _bubble(c: Canvas, at, ref: ViewRef, look) -> None:

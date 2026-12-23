@@ -1,5 +1,6 @@
 """Where an opening no string outside the plan locates stands: its nearer rough jamb, off the
-face of the studs (or the concrete) of the wall beside it."""
+face of the studs (or the concrete) of the wall beside it. A wall that stops on its own is as long
+as from the studs of the last wall it meets."""
 
 from __future__ import annotations
 
@@ -9,9 +10,9 @@ from dataclasses import dataclass
 
 from shapely.geometry import LineString, Polygon, box
 
-from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Box, Canvas, polygons
 from typehaus.emit.draw.floor_sheet.outdoor import leader
+from typehaus.emit.draw.floor_sheet.wall_stations import framing, free_ends
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, wall_shape
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.plan_marks import opening_type_marks
@@ -27,12 +28,13 @@ _LANES = 12           #: how far off its wall a string may stand, and its step o
 _LANE_IN = 0.05
 _TICK_IN = 0.04
 _CLOSE_IN = 0.55      #: two strings nearer than this on paper say which door each is
+_CROWDED = 0.8        #: what a figure hard against a mark or another figure costs
 LAYER = "A-ANNO-DIMS"
 
 
 @dataclass(frozen=True)
 class Jamb:
-    opening: ResolvedOpening
+    opening: ResolvedOpening | None   #: ``None``: the string is a wall's length
     wall: ResolvedWall
     face: float                       #: stations along the wall from its start, inches
     edge: float
@@ -50,28 +52,32 @@ class Jamb:
 def jambs(model: ResolvedModel, storey: str, located: Collection[str]) -> list[Jamb]:
     """One a cut opening not in ``located`` (tags)."""
     walls = cut_walls(model, storey)
-    framing = {w.tag: _framing(w) for w in walls}
+    studs = {w.tag: framing(w) for w in walls}
     hosts = {w.tag: w for w in walls}
     out = []
     for opening in model.openings:
         wall = hosts.get(opening.host_wall)
         if wall is None or opening.tag in located or not cuts_through(opening):
             continue
-        found = _nearer(opening, wall, walls, framing)
+        found = _nearer(opening, wall, walls, studs)
         if found is not None:
             out.append(found)
     return out
 
 
-def _framing(wall: ResolvedWall) -> list[Polygon]:
-    return [Polygon([to_in(p) for p in layer.polygon]).buffer(0) for layer in wall.layers
-            if layer.function == "structure" and len(layer.polygon) >= 3]
+def lengths(model: ResolvedModel, storey: str, inside: Collection[ResolvedWall]) -> list[Jamb]:
+    """Each wall of ``inside`` that stops on its own, once."""
+    found = {}
+    for free in free_ends(cut_walls(model, storey), inside):
+        found.setdefault((free.wall.tag, *sorted((free.start, free.end))),
+                         Jamb(None, free.wall, free.start, free.end))
+    return list(found.values())
 
 
-def _nearer(opening, wall, walls, framing) -> Jamb | None:
+def _nearer(opening, wall, walls, studs) -> Jamb | None:
     (ox, oy), (tx, ty), _n, _length = wall_frame(wall)
     at = opening_center(wall, opening)
-    own = framing[wall.tag]
+    own = studs[wall.tag]
     if at is None or not own:
         return None
 
@@ -89,7 +95,7 @@ def _nearer(opening, wall, walls, framing) -> Jamb | None:
         _o, (ux, uy), _m, _l = wall_frame(other)
         if other is wall or abs(tx * ux + ty * uy) > _SQUARE:
             continue
-        for shape in framing[other.tag]:
+        for shape in studs[other.tag]:
             if min(shape.distance(mine) for mine in own) > _MEET_IN:
                 continue
             stations = along(shape)
@@ -106,17 +112,19 @@ def _nearer(opening, wall, walls, framing) -> Jamb | None:
 
 
 def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection[str],
-               walls) -> bool:
+               walls, inside: Collection[ResolvedWall] = ()) -> bool:
     """A short string beside each, clear of every mark and of the others; whether there was
-    one. ``walls`` is their cut poche."""
+    one. ``walls`` is their cut poche, ``inside`` the walls to give a length to."""
     marks = opening_type_marks(model)
-    found = [j for j in jambs(model, storey, located)
-             if c.holds(j.point(j.edge)) and j.distance >= _LEAST_IN]
+    found = [j for j in jambs(model, storey, located) if c.holds(j.point(j.edge))]
+    found += [j for j in lengths(model, storey, inside)
+              if c.holds(j.point(j.edge)) and c.holds(j.point(j.face))]
+    found = [j for j in found if j.distance >= _LEAST_IN]
     runs = [LineString([j.point(j.face), j.point(j.edge)]) for j in found]
     drawn = False
     for jamb, run in zip(found, runs, strict=True):
         text = _text(jamb.distance)
-        mark = marks.get(jamb.opening.tag)
+        mark = marks.get(jamb.opening.tag) if jamb.opening is not None else None
         if mark and any(run is not other and run.distance(other) < _CLOSE_IN * c.per
                         for other in runs):
             text = f"{mark}: {text}"
@@ -184,8 +192,12 @@ def _spot(c: Canvas, jamb: Jamb, text: str, walls):
                 if not c.holds((x, y)):
                     continue
                 at = (x - size[0] / 2, y - size[1] / 2, x + size[0] / 2, y + size[1] / 2)
-                cost = line + own + c.cost(at) + 3.0 * sum(
+                cost = line + own + 3.0 * sum(
                     box(*at).intersects(stroke) for stroke in own_ink)
+                if best is not None and cost >= best[0]:
+                    continue
+                under = c.cost(at)
+                cost += under + _CROWDED * (under < HARD <= c.cost(_grown(at, 0.05 * p)))
                 if best is None or cost < best[0]:
                     best = (cost, off, (x, y), turn)
     return None if best is None or best[0] >= HARD else best[1:]
@@ -245,6 +257,10 @@ def _draw(c: Canvas, jamb: Jamb, off: float) -> None:
         c.line([(x - k, y - k), (x + k, y + k)], LAYER, LIGHT * 1.4, fixed=True)
         c.line([jamb.point(station, off / 3.0), jamb.point(station, past)], LAYER, REFERENCE,
                fixed=True)
+
+
+def _grown(at: Box, by: float) -> Box:
+    return at[0] - by, at[1] - by, at[2] + by, at[3] + by
 
 
 def _around(a, b, air: float = 0.0) -> Box:
