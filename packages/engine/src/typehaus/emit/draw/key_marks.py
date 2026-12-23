@@ -47,14 +47,15 @@ def _half_width(paper: ClearPaper, text: str) -> float:
 
 
 def lead_key(b: SceneBuilder, paper: ClearPaper, text: str, target: Pt,
-             prefer: Pt = (0.0, 0.0), *, round_: bool = False, boxed: bool = True) -> bool:
+             prefer: Pt = (0.0, 0.0), *, round_: bool = False, boxed: bool = True,
+             reaches: tuple[float, ...] = (1.0, 2.5)) -> bool:
     """The key (or a bare name) on clear paper near ``target``, led to a dot on it; ``False``
     finds no room."""
     half, dot = paper.inches(KEY_HALF_IN), paper.inches(0.022)
     wide = half if round_ else _half_width(paper, text)
     tall = None if boxed else half
     room = wide * 1.2 if boxed else wide
-    at = paper.either(lambda: next((spot for reach in (1.0, 2.5) if (spot := paper.beside(
+    at = paper.either(lambda: next((spot for reach in reaches if (spot := paper.beside(
         target, room, paper.inches(reach * _KEY_REACH_IN), prefer=prefer,
         near=wide * 1.8 if boxed else 0.0, tall=tall)) is not None), None))
     if at is None:

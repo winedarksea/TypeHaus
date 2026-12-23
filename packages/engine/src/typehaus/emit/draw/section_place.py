@@ -62,6 +62,11 @@ class ClearPaper:
         return not (len(self._tree.query(shape, predicate="intersects")) or not self._over_faint
                     and len(self._faint.query(shape, predicate="intersects")))
 
+    def faint_run(self, shape: BaseGeometry) -> float:
+        """How much faint line runs through ``shape``, model inches."""
+        return sum(self._faint.geometries[i].intersection(shape).length
+                   for i in self._faint.query(shape, predicate="intersects"))
+
     @contextmanager
     def over_faint(self) -> Iterator[None]:
         """Lettering may stand on faint lines inside this block."""

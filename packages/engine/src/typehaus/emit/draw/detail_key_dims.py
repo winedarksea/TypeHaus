@@ -20,11 +20,11 @@ from typehaus.emit.draw.detail_components.geometry import (
 from typehaus.emit.draw.detail_components.stack_dimensions import dim, dim_text
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.roof_dimensions import footprint_box
+from typehaus.emit.draw.roof_tables import roof_length, roof_overhangs
 from typehaus.emit.draw.scene import IRNode
 from typehaus.emit.draw.section_levels import rungs_met
 from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.sheet_style import DIMENSION, text_width
-from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_members import member_solid
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
@@ -141,9 +141,12 @@ def _eave(model, derived, walls, crop, per: float) -> list[IRNode]:
         low = min(z for _u, z in ends)
         if out * (edge - clad) > 2.0:
             z = low - _AT_IN * per
-            over = feet_inches_8th(abs(edge - clad)).removeprefix("0'-")
+            side = {("x", True): "east", ("x", False): "west", ("y", True): "north",
+                    ("y", False): "south"}[derived.direction, out > 0]
+            wide, own = roof_overhangs(model, roof).get(side), abs(edge - clad) * M_PER_IN
+            over = wide if wide is not None and abs(wide - own) < 0.1 * M_PER_IN else own
             nodes.append(dim((min(clad, edge), z), (max(clad, edge), z), 0.0,
-                             f"{over} overhang"))
+                             f"{roof_length(over)} overhang"))
     heel = max((m.truss.heel_m for m in roof.members if getattr(m, "truss", None) is not None),
                default=0.0)
     stud = outermost_with_function(layer_intervals(wall, derived.direction, derived.station),
@@ -153,7 +156,7 @@ def _eave(model, derived, walls, crop, per: float) -> list[IRNode]:
         inner = min(stud[:2]) if out > 0 else max(stud[:2])
         u = inner - out * _AT_IN * per * 0.8
         nodes.append(dim((u, top), (u, top + heel / M_PER_IN), 0.0,
-                         f"{dim_text(heel / M_PER_IN)} heel"))
+                         f"{roof_length(heel)} heel"))
     return nodes
 
 

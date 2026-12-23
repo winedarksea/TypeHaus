@@ -2,7 +2,8 @@
 
 The centre cut always prints. A house that drew no such section itself also gets one across the
 main roof's ridge, for the trusses, the eaves and the floors at once, and one down each main
-stair no full cut already runs down. Ids and numbers are the cut's own: a section the house
+stair no full cut already runs down. Where the centre cut itself crosses the ridge it is that
+section, and stands on a truss. Ids and numbers are the cut's own: a section the house
 draws later renumbers none of these.
 """
 
@@ -102,14 +103,18 @@ def _building_cuts(model: ResolvedModel) -> tuple[BuildingCut, ...]:
              if item.kind.value in ("section", "detail") and item.cut_origin is not None]
     lanes = [lane for lane in stair_lanes(model) if not any(_shows(item, lane) for item in drawn)]
     roof = _main_roof(model)
-    along = _slice(1, "HOUSE-CENTER", "x", _center_station(model))
+    across = None
+    if roof is not None and not any(_crosses_ridge(item, roof) for item in drawn):
+        across = "y" if roof.ridge_direction == "x" else "x"
+    if roof is not None and across == "x" and _frames(roof, "x", ("roof_truss",)):
+        middle = _across_station(model, roof, lanes, "x")
+    else:
+        middle = _center_station(model)
+    along = _slice(1, "HOUSE-CENTER", "x", middle)
     left = [lane for lane in lanes if not _shows(along, lane)]
     crossed = None
-    if roof is not None and roof.ridge_direction == "x" \
-            and not any(_crosses_ridge(item, roof) for item in drawn):
-        station = _down_a_stair(model, left, roof)
-        crossed = _slice(2, "HOUSE-CROSS", "y",
-                         station if station is not None else _cross_station(model, roof))
+    if roof is not None and across == "y":
+        crossed = _slice(2, "HOUSE-CROSS", "y", _across_station(model, roof, left, "y"))
         left = [lane for lane in left if not _shows(crossed, lane)]
     name = "Long section" if crossed is not None else "Building section"
     out = [_cut(model, CENTER, along, name, lanes)]
@@ -177,6 +182,11 @@ def _crosses_ridge(view: Slice, roof: ResolvedRoof) -> bool:
             and max(z0, z1) > roof.ridge_z_m - 0.3)
 
 
+def _perp(axis: str) -> int:
+    """The coordinate a cut along ``axis`` stands at."""
+    return 1 if axis == "x" else 0
+
+
 def _between(value: float, span: tuple[float, float]) -> bool:
     return span[0] < value < span[1]
 
@@ -232,20 +242,23 @@ def _best_lane(lanes: Sequence[Lane], axis: str) -> tuple[float, list[Lane]] | N
                                         round(near * item[0], 3)), default=None)
 
 
-def _down_a_stair(model: ResolvedModel, lanes: Sequence[Lane],
-                  roof: ResolvedRoof) -> float | None:
-    """A station for the cross cut that runs down a stair near the house's middle."""
-    best = _best_lane(lanes, "y")
+def _down_a_stair(model: ResolvedModel, lanes: Sequence[Lane], roof: ResolvedRoof,
+                  axis: str) -> float | None:
+    """A station for the cut across the ridge that runs down a stair near the house's middle,
+    on a truss where one stands over the flight."""
+    best = _best_lane(lanes, axis)
     if best is None:
         return None
     middle, cut = best
-    low, high = _spans(roof.footprint, 0)
+    low, high = _spans(roof.footprint, _perp(axis))
     if not _between((middle - low) / (high - low), _MIDDLE):
         return None
-    along = _Along(model, "y")
+    along = _Along(model, axis)
     spare = _LANE_SHARE * min(lane.across[1] - lane.across[0] for lane in cut)
-    steps = [middle + spare * k / 4.0 for k in range(-4, 5)]
-    return min(steps, key=lambda at: (along.sliced(at), round(abs(at - middle), 6), at))
+    trusses = [at for at in _frames(roof, axis, ("roof_truss",)) if abs(at - middle) <= spare]
+    steps = trusses + [middle + spare * k / 4.0 for k in range(-4, 5)]
+    return min(steps, key=lambda at: (along.sliced(at), at not in trusses,
+                                      round(abs(at - middle), 6), at))
 
 
 def _stair_cuts(model: ResolvedModel, lanes: list[Lane]) -> Iterator[BuildingCut]:
@@ -266,8 +279,12 @@ def _stair_cuts(model: ResolvedModel, lanes: list[Lane]) -> Iterator[BuildingCut
         above = min((s.elevation.meters for s in model.plan.storeys if s.tag in _dwelling(model)
                      and top + 0.5 * _OVER_M < s.elevation.meters < top + 1.5 * _OVER_M),
                     default=top + _OVER_M)
-        crop = ((min(low for low, _high in ends) - _STAIR_PAST_M, base - _UNDER_M),
-                (max(high for _low, high in ends) + _STAIR_PAST_M, above + 0.5 * M_PER_FT))
+        low, high = min(low for low, _high in ends), max(high for _low, high in ends)
+        house = _siding(model, {s for stair in stairs.values()
+                                for s in (stair.storey, stair.to_storey)},
+                        CutPlane(axis=axis, station_m=station), (low, high))
+        crop = ((max(low - _STAIR_PAST_M, house[0]), base - _UNDER_M),
+                (min(high + _STAIR_PAST_M, house[1]), above + 0.5 * M_PER_FT))
         lowest = min(stairs.values(), key=lambda s: (model.plan.storey(
             s.storey).elevation.meters, s.tag))
         last = max(cut, key=lambda lane: lane.climb[1]).stair
@@ -279,6 +296,35 @@ def _stair_cuts(model: ResolvedModel, lanes: list[Lane]) -> Iterator[BuildingCut
             stairs=tuple(stairs))
         number += 1
         lanes = [lane for lane in lanes if lane.stair.tag not in stairs]
+
+
+def _siding(model: ResolvedModel, storeys: set[str], plane: CutPlane,
+            stair: tuple[float, float]) -> tuple[float, float]:
+    """The faces of the outside walls the cut goes through past either end of a stair: what
+    stands outdoors is no part of its section."""
+    found = [span for wall in model.walls if wall.storey in storeys
+             and (skin := wall.depth_layers()[-1:]) and skin[0].function == "cladding"
+             for span in ring_intervals(tuple(skin[0].polygon), plane)]
+    return (min((a for a, _b in found if a < stair[0]), default=-1e6),
+            max((b for _a, b in found if b > stair[1]), default=1e6))
+
+
+def uncut_stairs(model: ResolvedModel) -> list[ResolvedStair]:
+    """The dwelling's stairs from storey to storey that no section of the set goes through: a
+    spiral, or one with no straight flight to run down."""
+    here, cuts = _dwelling(model), building_cuts(model)
+    shown = {tag for cut in cuts for tag in cut.stairs}
+
+    def through(cut: BuildingCut, stair: ResolvedStair) -> bool:
+        low, high = _spans(stair.outline, cut.plane.perp_index)
+        along = _spans(stair.outline, cut.plane.u_index)
+        return low < cut.plane.station_m < high and (
+            cut.crop is None or cut.crop[0][0] < sum(along) / 2.0 < cut.crop[1][0])
+
+    laned = {lane.stair.tag for lane in stair_lanes(model)}
+    return [stair for stair in model.stairs if stair.storey != stair.to_storey
+            and {stair.storey, stair.to_storey} <= here and stair.tag not in shown | laned
+            and not any(through(cut, stair) for cut in cuts)]
 
 
 # --- clear of the walls -------------------------------------------------------------------
@@ -297,7 +343,7 @@ class _Along:
     """What lies lengthwise along a cut: walls, and unless ``walls_only`` posts and beams."""
 
     def __init__(self, model: ResolvedModel, axis: str, walls_only: bool = False) -> None:
-        here, perp, u = _dwelling(model), 1 if axis == "x" else 0, 0 if axis == "x" else 1
+        here, perp, u = _dwelling(model), _perp(axis), 1 - _perp(axis)
         self._rows = [(wall.axis[0][perp], wall.thickness_m / 2.0 + _WALL_CLEAR_M,
                        abs(wall.axis[1][u] - wall.axis[0][u])) for wall in model.walls
                       if wall.storey in here
@@ -316,25 +362,36 @@ class _Along:
 
 
 # --- across the ridge ---------------------------------------------------------------------
-def _cross_station(model: ResolvedModel, roof: ResolvedRoof) -> float:
-    """The truss or rafter of ``roof`` that a cut shows most from: clear of walls and posts,
-    through the rooms people live in, with a window's head and sill in it."""
-    low, high = _spans(roof.footprint, 0)
+def _frames(roof: ResolvedRoof, axis: str,
+            kinds: tuple[str, ...] = ("roof_truss", "rafter")) -> list[float]:
+    """Where a cut along ``axis`` runs down a truss or rafter, clear of the gable ends."""
+    at = _perp(axis)
+    low, high = _spans(roof.footprint, at)
     ends = (low + _GABLE_CLEAR_M, high - _GABLE_CLEAR_M)
-    steps = sorted({round((member.p0[0] + member.p1[0]) / 2.0, 4) for member in roof.members
-                    if member.category in ("roof_truss", "rafter")
-                    and abs(member.p0[0] - member.p1[0]) < 0.05
-                    and _between(member.p0[0], ends)})
+    return sorted({round((member.p0[at] + member.p1[at]) / 2.0, 4) for member in roof.members
+                   if member.category in kinds and abs(member.p0[at] - member.p1[at]) < 0.05
+                   and _between(member.p0[at], ends)})
+
+
+def _across_station(model: ResolvedModel, roof: ResolvedRoof, lanes: Sequence[Lane],
+                    axis: str) -> float:
+    """The cut across the ridge: down a stair near the middle, else the truss or rafter of
+    ``roof`` it shows most from, clear of walls and posts, through the rooms people live in,
+    with a window's head and sill in it."""
+    if (down := _down_a_stair(model, lanes, roof, axis)) is not None:
+        return down
+    low, high = _spans(roof.footprint, _perp(axis))
+    steps = _frames(roof, axis)
     if not steps:
         count = max(2, int((high - low) / _STATION_STEP_M))
         steps = [low + (high - low) * k / count for k in range(1, count)]
-    along, middle = _Along(model, "y"), (low + high) / 2.0
-    return min(steps, key=lambda at: (along.sliced(at), -_worth(model, roof, at),
+    along, middle = _Along(model, axis), (low + high) / 2.0
+    return min(steps, key=lambda at: (along.sliced(at), -_worth(model, roof, at, axis),
                                       round(abs(at - middle), 6), at))
 
 
-def _worth(model: ResolvedModel, roof: ResolvedRoof, station: float) -> float:
-    here, plane = _dwelling(model), CutPlane(axis="y", station_m=station)
+def _worth(model: ResolvedModel, roof: ResolvedRoof, station: float, axis: str) -> float:
+    here, plane, perp = _dwelling(model), CutPlane(axis=axis, station_m=station), _perp(axis)
     total = 0.0
     for room in model.rooms:
         use = str(getattr(room.occupancy, "value", room.occupancy))
@@ -344,13 +401,13 @@ def _worth(model: ResolvedModel, roof: ResolvedRoof, station: float) -> float:
     walls = {wall.tag: wall for wall in model.walls if wall.storey in here}
     for opening in model.openings:
         wall = walls.get(opening.host_wall)
-        if wall is None or abs(wall.axis[1][1] - wall.axis[0][1]) > 0.01:
+        if wall is None or abs(wall.axis[1][1 - perp] - wall.axis[0][1 - perp]) > 0.01:
             continue
-        way = 1.0 if wall.axis[1][0] > wall.axis[0][0] else -1.0
-        at = wall.axis[0][0] + way * opening.center_along_m
+        way = 1.0 if wall.axis[1][perp] > wall.axis[0][perp] else -1.0
+        at = wall.axis[0][perp] + way * opening.center_along_m
         if abs(at - station) < opening.width_m / 2.0 - _STATION_STEP_M:
             total += _WINDOW if opening.kind == "window" else _DOOR
     aside = [stair.outline for stair in model.stairs if stair.storey in here]
     aside += [other.footprint for other in model.roofs if other.host_roof == roof.tag]
     return round(total + sum(_ASIDE for ring in aside if ring
-                             and _between(station, _spans(ring, 0))), 3)
+                             and _between(station, _spans(ring, perp))), 3)

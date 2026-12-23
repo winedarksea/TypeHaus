@@ -27,6 +27,7 @@
    (`view_index(model).cite("schedule.doors")`). The set is bound G, C, A, S, P, M, E.
    Building sections are placed by rule (`emit/draw/section_cuts.py`): `section.center` always, and
    where the house draws no such cut itself, `section.cross` on a truss across the main roof's ridge
+   (the centre cut itself where it already crosses the ridge)
    and `section.stair.<stair>` down each main stair no full cut runs down. A stair's cut goes beside
    the stair schedule when it fits at 3/8" or larger, else on A-320. Its headroom, risers, landings
    and rails, and a truss roof's heel and overhang, are lettered by `section_marks.py`.

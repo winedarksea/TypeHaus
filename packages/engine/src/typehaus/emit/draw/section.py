@@ -156,6 +156,9 @@ def build_section(model: ResolvedModel, view: Slice, joints=None,
 def build_center_section(model: ResolvedModel, collect: list | None = None,
                          dimension_scale: float | None = None) -> Scene:
     """The section through the middle of the dwelling, for A-301 and headless rendering."""
+    from typehaus.emit.draw.section_marks import report_uncut_stairs
+
+    report_uncut_stairs(model)
     return build_annotated_section(model, center_section_view(model), collect=collect,
                                    dimension_scale=dimension_scale, stacks=True)
 
@@ -167,8 +170,8 @@ def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | No
     ground, room names, assembly keys and detail bubbles.
 
     ``collect`` takes the tables that go beside it (``section_sheet``); without it they are
-    the scene's notes; ``keyed`` false is a cut beside tables of its own, with neither keys nor
-    theirs. A DETAIL stays out of this: it has no storey ladder to hang off.
+    the scene's notes; ``keyed`` false is a cut beside tables of its own, with no keys, no
+    tables and no footing strings. A DETAIL stays out of this: it has no storey ladder to hang off.
     """
     from typehaus.emit.draw.detail_dimensions import authored_dimension_nodes
     from typehaus.emit.draw.section_annotate import (
@@ -176,7 +179,6 @@ def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | No
         annotate_building_section,
     )
     from typehaus.emit.draw.section_keys import block_lines, section_blocks, section_keys
-    from typehaus.emit.draw.section_marks import headroom_dimensions
     from typehaus.emit.draw.section_poche import present
 
     plane = section_plane(view)
@@ -187,8 +189,7 @@ def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | No
     if cut is None:
         return bare
     keys = section_keys(model, cut, crop is not None) if keyed else []
-    dimensions = [*authored_dimension_nodes(model, view, bare, scale),
-                  *headroom_dimensions(model, plane, crop)]
+    dimensions = authored_dimension_nodes(model, view, bare, scale) if keyed else []
     nodes = annotate_building_section(nodes, cut, model, plane, scale, keys=keys,
                                       dimensions=dimensions, crop=crop)
     if not keyed:
