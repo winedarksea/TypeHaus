@@ -233,3 +233,17 @@ def test_tilt_turn_coerces_from_authored_source():
     unit = WindowType(tag="WT-TEST", width=ft(2, 8), height=ft(6, 4), operation="tilt_turn")
     assert unit.operation is WindowOperation.TILT_TURN
     assert unit.operation == "tilt_turn"
+
+
+def test_an_estimated_clear_opening_can_fail_an_escape_window_and_never_passes_one():
+    from typehaus.checks.code.mn_residential.egress_openings import (
+        ESTIMATED,
+        EscapeOpening,
+        shortfalls,
+    )
+
+    inch = 0.0254
+    assert shortfalls(20 * inch, 41.1 * inch, 5.7) == ()
+    assert shortfalls(19.5 * inch, 41 * inch, 5.7) == ('20" wide', "5.7 SF")
+    assert not EscapeOpening("W1", "BED", (1.0, 1.0), ESTIMATED).good
+    assert EscapeOpening("W1", "BED", (1.0, 1.0)).good

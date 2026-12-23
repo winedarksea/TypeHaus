@@ -36,9 +36,9 @@ if TYPE_CHECKING:  # pragma: no cover — annotations only
 
 _SF_PER_M2 = 10.763910416709722
 
-_PATH = ("PRESCRIPTIVE. Each part of the envelope meets its own line of the Minnesota energy "
-         "code table (MN 1322, IRC N1102.1.2) for climate zone 6. No trade-off between parts "
-         "and no energy model is claimed.")
+_PATH = ("PRESCRIPTIVE. Each part of the envelope is checked against its own line of the "
+         "Minnesota energy code table (MN 1322, IRC N1102.1.2) for climate zone 6. No trade-off "
+         "between parts and no energy model is claimed.")
 _RESULTS = {"pass": "Meets", "fail": "DOES NOT MEET", "unknown": "Open",
             "n/a": "Not required"}
 _LEAKAGE = {"pass": "Meets the limit", "fail": "DOES NOT MEET"}
@@ -90,7 +90,7 @@ def _table_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
             units.items(), key=lambda item: (item[0][0] != "window", item[0][2])):
         rows.append((f"{role.capitalize()}s", join_marks(found) or NONE, NONE, required,
                      provided, result))
-    return rows
+    return list(dict.fromkeys(rows))   # two assemblies may read alike
 
 
 def energy_blocks(model: ResolvedModel,
@@ -110,8 +110,9 @@ def energy_blocks(model: ResolvedModel,
              (f"W and D marks: {schedules}.", schedules)]
     blocks: list[ScheduleBlock] = [
         ScheduleTable("PRESCRIPTIVE ENVELOPE — MN 1322, CLIMATE ZONE 6", ENVELOPE_COLUMNS, rows,
-                      notes=("R is the whole assembly's value, framing included, unless it is "
-                             "marked nominal.",
+                      notes=("R is the insulation alone, as the code table counts it: R-20+3 "
+                             "is R-20 between the studs and R-3 over them. The heat loss table "
+                             "counts the framing, concrete and air films as well.",
                              *(text for text, cited in marks if cited))),
         NoteBlock("COMPLIANCE PATH", (_PATH,), numbered=False),
         ScheduleTable("GLAZING RATIO — ABOVE-GRADE THERMAL ENVELOPE",

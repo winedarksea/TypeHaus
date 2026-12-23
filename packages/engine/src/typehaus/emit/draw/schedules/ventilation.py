@@ -201,10 +201,16 @@ def _whole_house_rows(model: ResolvedModel, vent) -> list[tuple[str, str, str]]:
     return rows
 
 
+_WINDOW = "Window that opens"
+
+
 def _local_exhaust_rows(model: ResolvedModel, prefs: Preferences) -> list[tuple[str, ...]]:
     """One row per bathroom, from ``code.R303_3_local_exhaust`` itself: the rule is run, so the
     numbers here are the numbers graded."""
-    from typehaus.checks.code.mn_residential.ventilation import bathroom_exhaust
+    from typehaus.checks.code.mn_residential.ventilation import (
+        bathroom_exhaust,
+        room_exhaust_cfm,
+    )
     from typehaus.checks.registry import CheckContext
     from typehaus.checks.run import resolve_profile
     from typehaus.emit.draw.plan_labels import room_name
@@ -222,7 +228,10 @@ def _local_exhaust_rows(model: ResolvedModel, prefs: Preferences) -> list[tuple[
             rows.append((room_name(model, tag), NONE,
                          "Not required: " + re.split(r"[:(]", why)[0].strip()))
         else:
-            rows.append((room_name(model, tag), _rate_from(model, finding.message), result))
+            said = _rate_from(model, finding.message)
+            if said == _WINDOW and (cfm := room_exhaust_cfm(model.plan, tag)):
+                said = f"{cfm:.0f} cfm, and a window that opens"
+            rows.append((room_name(model, tag), said, result))
     return rows or [("None", NONE, "No bathroom in this plan")]
 
 
@@ -231,5 +240,5 @@ def _rate_from(model: ResolvedModel, message: str) -> str:
     found = re.search(r"([\d.]+)\s*cfm", message)
     if found:
         return f"{found.group(1)} cfm"
-    return "Window that opens" if "operable window" in message else sentence(
+    return _WINDOW if "operable window" in message else sentence(
         plain(model, message))

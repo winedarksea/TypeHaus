@@ -346,11 +346,21 @@ def _notes(plan: Plan, blocked: bool, heat: bool, words: set[str], ducts: bool) 
         "At each X a duct passes through a bearing wall. Fire block around the duct there."
         if blocked else "",
         f"Electric floor heat: {heated}." if heat and heated else "",
+        "The dryer is a condensing (ductless) type. It has no duct and no outside vent "
+        "(MN 1346, IMC 504.1)." if _ductless_dryer(plan) else "",
         f"Duct gauge, sealing and supports: {construction}." if construction else "",
         f"Mechanical rooms at larger scale: {enlarged}." if enlarged else "",
         f"Ventilation rates: {ventilation}." if ventilation else "",
         f"Power to equipment: {plans}." if plans else "",
     ]
+
+
+def _ductless_dryer(plan: Plan) -> bool:
+    ductless = {t.tag for t in plan.house.plan.library.appliance_types if t.ductless}
+    return any(e.element_kind == "Appliance" and e.type_ref in ductless
+               for _primary, here in plan.house.plan.levels() if plan.storey in {
+                   s.tag for s in here}
+               for s in here for e in plan.house.plan.storey_elements(s.tag))
 
 
 def _elsewhere(plan: Plan, words: set[str]) -> str:

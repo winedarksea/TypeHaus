@@ -219,7 +219,7 @@ def _paving(c: Canvas, model: ResolvedModel, site: Site, covered) -> list[tuple[
         for part in polygons(union_all([shape for shape, _z in found])) if found else ():
             if part.area >= _PAVED_IN2:
                 levels = {round(z, 2) for shape, z in found if shape.intersects(part)}
-                out.append((_paved_word(part, site, flat, len(levels)), part))
+                out.append((paved_word(part, site, flat, len(levels)), part))
     for _words, shape in surfaces:
         draw_shape(c, difference(shape, covered), PAVING, LIGHT, PAVED_TINT)
     return [*((DRIVE if s.kind == "driveway" else words, shape) for s, (words, shape) in zip(
@@ -227,7 +227,7 @@ def _paving(c: Canvas, model: ResolvedModel, site: Site, covered) -> list[tuple[
             *out]
 
 
-def _paved_word(shape, site: Site, flat: bool, levels: int) -> str:
+def paved_word(shape, site: Site, flat: bool, levels: int) -> str:
     """What to call concrete the site names no surface for, by where it lies and its shape."""
     if not flat:
         return "STEPS" if levels > 1 else "PAD"

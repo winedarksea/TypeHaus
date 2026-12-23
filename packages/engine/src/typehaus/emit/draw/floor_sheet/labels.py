@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from types import SimpleNamespace
 
 from shapely import prepare
 from shapely.geometry import LineString, Point, Polygon, box
@@ -70,6 +69,11 @@ def emit_voids(c: Canvas, model: ResolvedModel, storey: str, poche: Polygon) -> 
     return segments, bool(chases)
 
 
+def hatches_on(model: ResolvedModel, storey: str, c: Canvas) -> list:
+    return [record for record in model.attic_accesses if record.storey == storey
+            and c.holds(Polygon([to_in(p) for p in record.ring]).centroid.coords[0])]
+
+
 def emit_overhead_hatches(c: Canvas, model: ResolvedModel, storey: str) -> None:
     b = SceneBuilder(name="hatches")
     emit_attic_accesses(b, model, storey, scale=c.scale)
@@ -77,18 +81,17 @@ def emit_overhead_hatches(c: Canvas, model: ResolvedModel, storey: str) -> None:
         if not isinstance(node, Polyline) or not c.holds(node.points[0]):
             continue
         c.line(node.points, "A-OVHD-PLAN", LIGHT, closed=node.closed, linetype="DASHED", soft=2.0)
-    for record in model.attic_accesses:
+    for record in hatches_on(model, storey, c):
         shape = Polygon([to_in(p) for p in record.ring])
-        if record.storey == storey and c.holds((shape.centroid.x, shape.centroid.y)):
-            for words in (("ATTIC HATCH", "ABOVE"), ("ATTIC", "HATCH", "ABOVE")):
-                block = [(t, NOTE) for t in words]   # in the hatch, or it names another room
-                size = _stack_size(c, block)
-                found = c.best(size, _grid(c, shape, *size))
-                if found is not None and found[1] < HARD:
-                    _stack(c, found[0], block)
-                    break
-            else:
-                _beside(c, shape, ("ATTIC HATCH", "ABOVE"))
+        for words in (("ATTIC HATCH", "ABOVE"), ("ATTIC", "HATCH", "ABOVE")):
+            block = [(t, NOTE) for t in words]   # in the hatch, or it names another room
+            size = _stack_size(c, block)
+            found = c.best(size, _grid(c, shape, *size))
+            if found is not None and found[1] < HARD:
+                _stack(c, found[0], block)
+                break
+        else:
+            _beside(c, shape, ("ATTIC HATCH", "ABOVE"))
 
 
 def emit_open_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
@@ -270,20 +273,16 @@ def _outside(model, storey, wall, at, normal, across) -> int:
 
 
 def escape_openings(model: ResolvedModel) -> set[str]:
-    """The windows the R310 check counts as a sleeping room's way out, that open, and the
-    outside doors on a floor with a fixed ladder out."""
-    from typehaus.checks.code.mn_residential.egress import egress_window_rooms
+    """The openings R310 relies on, as the schedules read them, and the outside doors on a floor
+    with a fixed ladder out."""
+    from typehaus.emit.draw.schedules.opening_facts import code_facts
 
-    fixed = {t.tag for t in model.plan.library.window_types
-             if str(getattr(t.operation, "value", t.operation)).lower() == "fixed"}
-    found = egress_window_rooms(SimpleNamespace(plan=model.plan, model=model))  # type: ignore[arg-type]
     ladders = {t.tag for t in model.plan.library.furniture_types if t.ladder is not None}
     sunken = {o.storey for o in model.canvas_objects if o.type_ref in ladders and not o.room}
     outside = {w.tag for w in model.walls if w.storey in sunken
                and any(layer.function == "cladding" for layer in w.layers)}
-    return {o.tag for o in model.openings
-            if (o.tag in found and o.type_ref not in fixed)
-            or (o.is_door and o.host_wall in outside)}
+    return set(code_facts(model).escape) | {
+        o.tag for o in model.openings if o.is_door and o.host_wall in outside}
 
 
 #: Appliances whose symbol alone does not say what they are.

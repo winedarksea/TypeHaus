@@ -166,6 +166,15 @@ def circuit_marks(model: ResolvedModel) -> dict[str, str]:
     return out
 
 
+def circuit_example(found: Iterable[str], lead: str = "Circuit ") -> str:
+    """How a circuit mark reads, said of the first one that has a space."""
+    spaced = [m.split("-") for m in found if m.count("-") == 1 and m.split("-")[1].isdigit()]
+    if not spaced:
+        return ""
+    letter, space = min(spaced, key=lambda m: (m[0], int(m[1])))
+    return f"{lead}{letter}-{space} is panel {letter}, space {space}."
+
+
 def _letters(n: int) -> str:
     out = ""
     while n:

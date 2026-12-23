@@ -11,7 +11,13 @@ from shapely.geometry import box
 from typehaus.emit.draw.floor_sheet.canvas import NAME, TAG, Canvas, pill
 from typehaus.emit.draw.floor_sheet.equipment import pipe_ring
 from typehaus.emit.draw.floor_sheet.features import CASEWORK, FURNITURE, OVERHEAD
-from typehaus.emit.draw.floor_sheet.labels import ALARMS, PILL_H_IN, SYMBOL, alarm_glyph
+from typehaus.emit.draw.floor_sheet.labels import (
+    ALARMS,
+    PILL_H_IN,
+    SYMBOL,
+    alarm_glyph,
+    hatches_on,
+)
 from typehaus.emit.draw.floor_sheet.walls import (
     BEARING_FILL,
     CONCRETE_FILL,
@@ -21,6 +27,7 @@ from typehaus.emit.draw.floor_sheet.walls import (
 )
 from typehaus.emit.draw.lineweights import CUT, LIGHT
 from typehaus.emit.draw.model_memo import memo
+from typehaus.emit.draw.plan_attic_access import hatch_note
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M
@@ -141,10 +148,12 @@ def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
          "sheathing." if part.decks else ""),
         "Room areas are inside finished walls. CLG is finished floor to finished ceiling.",
         f"The plan is cut {feet_inches_8th(PLAN_CUT_HEIGHT_M / M_PER_IN)} above the floor.",
-        ("Smoke alarms and carbon monoxide alarms are interconnected (IRC R314.4, R315.5)."
+        ("Smoke and carbon monoxide alarms are hard-wired with battery backup, and "
+         "interconnected (IRC R314.4, R314.6, R315.5, R315.6)."
          if alarms & {"smoke", "co", "combo"} else ""),
         ("Smoke alarms are photoelectric." if alarms & {"smoke", "combo"}
          and _photoelectric(model) else ""),
+        hatch_note(house, hatches_on(model, storey, part.canvas)),
         see("Concrete walls, footings and slabs", part.foundation) if "masonry" in walls else "",
         see("Passive radon vent", "foundation.plan") if _radon(model) and not garage else "",
         see("Stairs and guards", "schedule.stairs"),

@@ -28,7 +28,6 @@ from typehaus.checks.code.mn_residential.attic import attic_access
 from typehaus.checks.code.mn_residential.attic_ventilation import attic_ventilation
 from typehaus.checks.code.mn_residential.circulation import hallway_width
 from typehaus.checks.code.mn_residential.egress import (
-    basement_storey_egress,
     egress_windows,
     exterior_door_landing,
     landing_step_verdict,
@@ -38,6 +37,7 @@ from typehaus.checks.code.mn_residential.egress_door import (
     egress_door_height,
     egress_door_width,
 )
+from typehaus.checks.code.mn_residential.egress_storey import basement_storey_egress
 from typehaus.checks.code.mn_residential.fall_protection import (
     guard_opening_limit,
     raised_surface_guard_height,
@@ -1121,3 +1121,45 @@ def test_sleeping_room_egress_does_not_credit_a_window_in_an_interior_partition(
     findings = egress_windows(_sleeping_room_egress_ctx(room_on_the_far_side=True))
     assert _results(findings) == [Result.FAIL]
     assert "exterior wall" in findings[0].message
+
+
+def _attic_ctx(monkeypatch, window_height_m: float, *, door: bool = False):
+    """An attic with one casement whose size nobody publishes, beside a sister window whose
+    maker's figure takes 0.1 m x 0.2 m off the frame; or with a door alone."""
+    from typehaus.checks.code.mn_residential import egress_openings
+    from typehaus.model.enums import WindowOperation
+    from typehaus.quantities import m
+
+    monkeypatch.setattr(egress_openings, "habitable_attics", lambda _ctx: ["main"])
+    ctx = _sleeping_room_egress_ctx(room_on_the_far_side=False)
+    seat = SimpleNamespace(jamb_inset_m=0.0, sill_rise_m=0.0, head_drop_m=0.0)
+    opening, = ctx.model.openings
+    vars(opening).update(height_m=window_height_m, window_seat=seat, is_door=door,
+                         kind="door" if door else "window",
+                         type_ref="DT" if door else "WT")
+    sister = SimpleNamespace(**{**vars(opening), "tag": "WIN-LOW", "type_ref": "WT-LOW",
+                                "host_wall": "W-GONE", "is_door": False, "kind": "window",
+                                "width_m": 1.0, "height_m": 1.0})
+    ctx.model.openings.append(sister)
+    casement = {"operation": WindowOperation.CASEMENT, "product_ref": None}
+    ctx.plan.library = SimpleNamespace(window_types=[
+        SimpleNamespace(tag="WT", net_clear_width=None, net_clear_height=None, **casement),
+        SimpleNamespace(tag="WT-LOW", net_clear_width=m(0.9), net_clear_height=m(0.8),
+                        **casement)])
+    ctx.plan.storeys = []
+    return ctx
+
+
+def test_attic_escape_reads_the_schedules_own_verdict(monkeypatch):
+    from typehaus.checks.code.mn_residential.egress_openings import attic_egress, escape_openings
+
+    large, small = _attic_ctx(monkeypatch, 1.2), _attic_ctx(monkeypatch, 0.762)
+    assert _results(attic_egress(large)) == [Result.PASS]
+    assert escape_openings(small)["WIN-BED"].short   # A-602 calls it too small
+    assert _results(attic_egress(small)) == [Result.UNKNOWN]
+
+
+def test_an_outside_door_is_an_attics_way_out(monkeypatch):
+    from typehaus.checks.code.mn_residential.egress_openings import attic_egress
+
+    assert _results(attic_egress(_attic_ctx(monkeypatch, 2.0, door=True))) == [Result.PASS]

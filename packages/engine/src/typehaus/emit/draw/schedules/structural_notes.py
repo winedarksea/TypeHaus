@@ -81,8 +81,9 @@ def certification_notes(profile: JurisdictionProfile | None, model: ResolvedMode
         return []
     register = register_place(model)
     return [text,
-            "The signature, name, date and license number lines are in the title block of each "
-            "sheet. This statement applies only to a sheet a licensee has signed there.",
+            "The title blocks of the cover and the S sheets have lines for a signature, name, "
+            "date and license number; other sheets have none. This statement applies only to a "
+            "sheet a licensee has signed there.",
             *([f"{register[:1].upper()}{register[1:]} lists the parts that need an engineer and "
                "the status of each."] if register else [])]
 

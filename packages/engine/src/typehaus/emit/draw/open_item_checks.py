@@ -1,7 +1,7 @@
 """The permit checklist's open lines as items of the register: what to do, where, and who.
 
-Lines nobody has said more about go one row to a part of the work, so a design at its start
-reads as a few rows and not as the whole checklist.
+Lines nobody has said more about go one row to a subject: short enough to tick, and few enough
+that a design at its start does not read as the whole checklist.
 """
 
 from __future__ import annotations
@@ -10,7 +10,6 @@ from collections.abc import Iterator, Sequence
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.issue_status import (
-    BUILDING,
     HEADERS,
     SHEATHING,
     SURVEY,
@@ -18,6 +17,7 @@ from typehaus.emit.draw.issue_status import (
     open_items,
     truss_design_item,
 )
+from typehaus.emit.draw.open_item_subjects import OTHER
 from typehaus.emit.draw.open_items import OpenItem
 
 if TYPE_CHECKING:
@@ -45,9 +45,7 @@ _CLOSED_BY = {
 }
 _SIZES = ("Headers and beams with no published span table row on file: {}. State what each one "
           "carries, and the table row or the engineer's size that covers it.")
-_NO_ANSWER = ("{trade} code items with no passing answer yet: {{}}. Show how each one meets the "
-              "code, or that this house has none.")
-_TO_CONFIRM = "{trade} items to confirm: {{}}."
+_NOT_SHOWN = "{subject}. Not yet shown to meet the code: {{}}."
 
 
 def size_item(names: Sequence[str]) -> OpenItem:
@@ -74,17 +72,17 @@ def checklist_items(model: ResolvedModel, report: CheckReport,
             f"{name}. Needs the maker's design and seal.", "Truss supplier", key=name)
     for name in (*lists.unresolved, *lists.other):
         yield COVER, (_said_in_full(model, report, name)
-                      or _line(name, lists.trades.get(name, BUILDING), name in lists.unresolved))
+                      or _line(name, lists.subjects.get(name, OTHER), name in lists.unresolved))
 
 
-def _line(name: str, trade: str, blocking: bool) -> OpenItem:
+def _line(name: str, subject: str, blocking: bool) -> OpenItem:
     who = _CLOSED_BY.get(name, "Designer")
-    rest = "No passing answer to this code item yet." if blocking else (
-        "" if ":" in name else "To be confirmed.")
+    rest = "Not yet shown to meet the code." if ":" not in name and name not in _CLOSED_BY else (
+        "Not settled yet." if blocking else "" if ":" in name else "To be confirmed.")
     text = f"{name}. {rest}".rstrip()
     if name in _CLOSED_BY or ":" in name or name == HEADERS:
         return OpenItem(text, who, key=name, broad=True, row=name)
-    whole = (_NO_ANSWER if blocking else _TO_CONFIRM).format(trade=trade)
+    whole = _NOT_SHOWN.format(subject=subject)
     return OpenItem(text, who, key=name, broad=True, row=whole, names=(_lower(name),),
                     whole=whole)
 

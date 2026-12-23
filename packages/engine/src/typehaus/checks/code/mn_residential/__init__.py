@@ -17,6 +17,8 @@ from typehaus.checks.code.mn_residential import (  # noqa: F401 - registers chec
     crushed_stone_footings,
     egress,
     egress_door,
+    egress_openings,
+    egress_storey,
     energy_storage,
     fall_protection,
     fire_separation,
