@@ -13,7 +13,9 @@ class SheetPiece:
     """One piece of sheathing as hung: ``kind`` is ``full`` (a whole sheet), ``rip`` (full
     length, narrower), ``short`` (a course remainder) or ``cut`` (an opening or a rake
     trims it). ``z1_far`` is the top at ``s1`` where a rake slopes it; ``apex_z`` the top of a
-    gable peak falling inside the piece (None where its top is the straight ``z1``-``z1_far``)."""
+    gable peak falling inside the piece (None where its top is the straight ``z1``-``z1_far``).
+    ``remnants`` are the heights left above and below openings that take the piece's whole
+    width (None where none does): all that is cut from a sheet."""
 
     s0: float
     s1: float
@@ -23,6 +25,7 @@ class SheetPiece:
     kind: str
     opening_cuts: tuple[str, ...] = ()
     apex_z: float | None = None
+    remnants: tuple[float, ...] | None = None
 
     @property
     def width_m(self) -> float:

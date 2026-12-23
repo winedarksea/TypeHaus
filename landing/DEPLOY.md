@@ -6,7 +6,9 @@ The whole site is static. One build produces one directory; a static host serves
 site/
   index.html  styles.css  404.html  favicon.svg     ->  https://type-haus.com/
   install.sh  install.ps1                           ->  curl -LsSf https://type-haus.com/install.sh | sh
-  assets/*.png  robots.txt  sitemap.xml  apple-touch-icon.png
+  assets/*.{webp,png}                               screenshots and og.png
+  assets/sheets/*.webp                              drawing previews, rendered at build
+  robots.txt  sitemap.xml  apple-touch-icon.png
   _headers  _redirects                              ->  host config, not served
   app/                                              ->  https://type-haus.com/app/
 ```
@@ -30,6 +32,7 @@ print step and path filters in `deploy-site.yml`, and a redirect.
 npm ci --prefix scripts/pyodide             # pinned build-time Pyodide for the model snapshot
 .venv/bin/haus print houses/catlin --fmt pdf   # -> houses/catlin/out/permit_set.{pdf,json}
 .venv/bin/haus print houses/starter --fmt pdf  # -> houses/starter/out/permit_set.{pdf,json}
+# also on PATH: pdftoppm, pdftotext (poppler-utils) and cwebp (webp)
 node landing/build-site.mjs                    # -> ./site
 ```
 
@@ -65,29 +68,45 @@ open http://127.0.0.1:8127/
 Note that a plain static server ignores `_headers` and `_redirects`; `/app/` still works because
 the directory has an `index.html`.
 
-### The editor screenshots
+### Landing page images
 
-`assets/editor-plan-basement.png`, `assets/editor-split.png` and `assets/editor-3d.png` are
-committed, not built by `build-site.mjs` — capturing them needs a running engine and a
-headless browser, which is too much to ask of a deploy. They are the hero and the two feature
-shots, and `editor-split.png` is also the `og:image`, so they are the first thing anyone sees.
-Regenerate them whenever the editor chrome changes:
+Two sets, both under `/assets/`.
+
+**Screenshots** (committed; capturing needs a running engine and a headless browser):
+`hero-{light,dark}.webp` and `@2x`, `catlin-3d`, `catlin-framing`, `starter-3d`, `step-editor`,
+`step-framing`, `finding` (`.webp`) and `og.png` (the `og:image`). Regenerate them when the
+editor chrome or a house changes:
 
 ```bash
-cd ui && npm run build                       # `haus serve` serves ui/dist, so build first
-.venv/bin/haus serve houses/catlin           # in another shell, on 8765
-cd ui && node scripts/shoot-landing.mjs      # -> landing/assets/*.png
+(cd ui && npm run build)                                # `haus serve` serves ui/dist
+.venv/bin/haus serve houses/catlin --port 8791          # each in its own shell
+.venv/bin/haus serve houses/starter --port 8792
+node ui/scripts/shoot-landing.mjs                       # -> landing/assets/
 ```
 
-`npm run shots:landing` does the build and the capture in one go, but still needs the server
-already up. The shots are dark-theme at 1600x879 — the size `index.html` lays out, captured
-at the viewport rather than cropped, so the app lays itself out for the frame that ships. The
-filenames are the contract and are overwritten in place.
+**Drawing previews** (not committed): every build renders `site/assets/sheets/` from each
+house's `out/permit_set.pdf` (`sheet-previews.mjs`): whole sheets as
+`<house>-<view-id>.webp`, plus `step-drawing.webp`, cropped around the starter's left-most south
+window mark. Pages are found by view id, so renumbering sheets is harmless. This needs
+`pdftoppm` and `pdftotext` (**poppler-utils**; `brew install poppler`) and `cwebp` (**webp**).
 
-This is **not** `npm run shots`, which photographs 42 states to judge the chrome against
-committed baselines and assertions. `shoot-landing.mjs` shares that harness's `lib/` so the
-posing and settling logic has one implementation, but it captures three chosen frames and
-judges nothing.
+### Tokens and checks
+
+In `index.html`, `{{catlin.sheets}}`, `{{catlin.number:plan.main}}` and
+`{{catlin.title:plan.main}}` (or `starter`) are filled from `permit_set.json`.
+A `<pre data-source="houses/…">` excerpt must match that file: each chunk, split at lines holding
+only `…`, has to occur in it (whitespace aside).
+
+`validate-landing.mjs` then fails the build, listing every problem: dead `#` links, missing
+files, unknown tokens, stale excerpts, an `img` without `alt`/`width`/`height`, duplicate ids,
+and `/app/` links naming an unknown house or sheet.
+
+To work on the page without building the app (the permit sets are still needed):
+
+```bash
+node landing/build-site.mjs --landing-only     # keeps an existing site/app
+python3 -m http.server 8127 --directory site
+```
 
 ## Host
 

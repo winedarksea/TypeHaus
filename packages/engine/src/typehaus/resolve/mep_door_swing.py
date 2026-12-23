@@ -7,6 +7,7 @@ side and radius already resolved for the plan sheets and ``integrity.door_swing_
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -26,20 +27,40 @@ def _mirrored(ring, wall, center_along_m: float) -> list[tuple[float, float]]:
     return out
 
 
-def door_sweep(opening: Any, wall: Any, door_types: Any) -> Any:
-    """The plan sweep of every leaf of ``opening``, which has a ``swing_clearance``.
+def door_leaves(opening: Any, wall: Any, door_types: Any) -> list[Any]:
+    """The swept ring of each leaf of ``opening`` (hinge, closed tip, then the arc).
 
     A French pair's ``swing_clearance`` is its hinge leaf only; the other leaf sweeps the
     mirror quadrant.
     """
-    from shapely.geometry import Polygon
-
-    sector = Polygon(opening.swing_clearance)
     kind = next((t for t in door_types if t.tag == opening.type_ref), None)
     if str(getattr(kind.operation, "value", kind.operation) if kind else "") != "double_swing":
-        return sector
-    return sector.union(Polygon(_mirrored(opening.swing_clearance, wall,
-                                          opening.center_along_m)))
+        return [opening.swing_clearance]
+    return [opening.swing_clearance,
+            _mirrored(opening.swing_clearance, wall, opening.center_along_m)]
+
+
+def door_sweep(opening: Any, wall: Any, door_types: Any) -> Any:
+    """The plan sweep of every leaf of ``opening``, which has a ``swing_clearance``."""
+    from shapely.geometry import Polygon
+
+    first, *rest = (Polygon(ring) for ring in door_leaves(opening, wall, door_types))
+    return first.union(rest[0]) if rest else first
+
+
+def leaf_stop_degrees(leaf: Any, body: Any) -> float | None:
+    """How far a leaf (one ``door_leaves`` ring) opens before ``body`` stops it; None where
+    the body is clear of the sweep. The leaf is its hinge line, without thickness."""
+    from shapely.geometry import Polygon
+
+    hit = Polygon(leaf).intersection(body)
+    if hit.area <= 1e-8:
+        return None
+    (hx, hy), (tx, ty) = leaf[0], leaf[1]
+    ax, ay = tx - hx, ty - hy
+    return min(math.degrees(math.atan2(abs(ax * (y - hy) - ay * (x - hx)),
+                                       ax * (x - hx) + ay * (y - hy)))
+               for x, y in hit.convex_hull.exterior.coords)
 
 
 def door_swing_prisms(

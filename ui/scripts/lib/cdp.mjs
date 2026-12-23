@@ -22,6 +22,13 @@ const CHROMIUM_FLAGS = [
   "--no-default-browser-check",
 ];
 
+// Opt-in GPU (swiftshader speckles surfaces): ANGLE/Metal on macOS, platform default elsewhere.
+const SOFTWARE_GL = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
+const GPU_GL = process.platform === "darwin" ? ["--use-gl=angle", "--use-angle=metal"] : [];
+const flagsFor = (gpu) => (gpu
+  ? [...CHROMIUM_FLAGS.filter((flag) => !SOFTWARE_GL.includes(flag)), ...GPU_GL]
+  : CHROMIUM_FLAGS);
+
 const CHROMIUM_CANDIDATES = [
   "/Applications/Chromium.app/Contents/MacOS/Chromium",
   `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/`
@@ -66,7 +73,7 @@ async function waitForDevToolsEndpoint(port, timeoutMs = 20_000) {
  * rather than a poisoned browser profile. Combined with Network.setBypassServiceWorker
  * below, every run now sees exactly what the server is serving.
  */
-export async function launchChromium({ port = 9222, userDataDir = null } = {}) {
+export async function launchChromium({ port = 9222, userDataDir = null, gpu = false } = {}) {
   // Only a dir *we* mkdtemp'd is ours to delete. A caller-supplied --user-data-dir is theirs —
   // removing it out from under them would be a much worse bug than the leak this fixes.
   const ownsProfileDir = userDataDir == null;
@@ -96,7 +103,7 @@ export async function launchChromium({ port = 9222, userDataDir = null } = {}) {
   const binary = findChromiumBinary();
   const child = spawn(
     binary,
-    [...CHROMIUM_FLAGS, `--remote-debugging-port=${port}`, `--user-data-dir=${profileDir}`, "about:blank"],
+    [...flagsFor(gpu), `--remote-debugging-port=${port}`, `--user-data-dir=${profileDir}`, "about:blank"],
     { stdio: "ignore", detached: false },
   );
   const version = await waitForDevToolsEndpoint(port);
@@ -258,6 +265,13 @@ export async function click(session, [x, y], { modifiers = [] } = {}) {
       modifiers: mask, pointerType: "mouse",
     });
   }
+}
+
+/** One wheel notch at `at`; positive `deltaY` dollies out. */
+export async function wheel(session, [x, y], deltaY) {
+  await session.send("Input.dispatchMouseEvent", {
+    type: "mouseWheel", x, y, deltaX: 0, deltaY, pointerType: "mouse",
+  });
 }
 
 const KEY_CODES = {

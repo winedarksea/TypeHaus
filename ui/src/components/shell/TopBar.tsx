@@ -58,10 +58,12 @@ export function TopBar({ pwa }: { pwa: PwaState }) {
         )}
       </nav>
 
-      {/* The standalone app is always offline, so on a phone the house name takes the room. */}
+      {/* The standalone app always runs here, so on a phone the house name takes the room. */}
       {offline && !(PWA_STANDALONE && isCompact) && (
-        <span className="badge-offline" title={`offline — ${offlineHouse ?? "in-browser engine"}`}>
-          OFFLINE
+        <span className="badge-local" title={bundledHouse
+          ? "Running in this browser tab. Nothing is uploaded. Editing needs the local install."
+          : "Running in this browser tab. Your folder is read from your computer and is not changed or uploaded. Editing needs the local install."}>
+          In your browser
         </span>
       )}
 

@@ -1,5 +1,5 @@
 import type { StoreState } from "../../state/store";
-import { canEdit, canEnterEdit } from "../../state/editMode";
+import { canEdit, canEnterEdit, EDIT_NEEDS_LOCAL } from "../../state/editMode";
 import type { IconName } from "../../icons/names";
 import type { MenuSection } from "../ui/Menu";
 import { EDIT_TOOL_GROUPS } from "./navigationConfig";
@@ -37,8 +37,9 @@ export function compactMoreSections(s: StoreState): MenuSection[] {
       items: [
         {
           id: "edit-toggle", label: editable ? "Done editing" : "Edit the model",
-          icon: "edit" as IconName, selected: editable, disabled: !canEnterEdit(s),
-          hint: canEnterEdit(s) ? undefined : "Editing needs `haus serve`",
+          icon: "edit" as IconName, selected: editable, // Offline stays tappable: setEditing explains.
+          disabled: !canEnterEdit(s) && !s.offline,
+          hint: canEnterEdit(s) ? undefined : s.offline ? EDIT_NEEDS_LOCAL : "The engine is still starting",
           onSelect: () => s.setEditing(!s.editing),
         },
         ...(editable ? [

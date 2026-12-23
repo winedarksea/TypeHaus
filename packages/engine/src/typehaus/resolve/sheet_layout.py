@@ -362,4 +362,18 @@ def _piece(ctx, c0: float, c1: float, za: float, zb: float, coursed: bool
         kind = "rip"
     else:
         kind = "full"
-    return SheetPiece(c0, c1, za, t0, t1, kind, cuts, apex)
+    return SheetPiece(c0, c1, za, t0, t1, kind, cuts, apex, _remnants(ctx, c0, c1, za, peak))
+
+
+def _remnants(ctx, c0: float, c1: float, za: float, zb: float) -> tuple[float, ...] | None:
+    """Heights left of ``za``-``zb`` where openings span the whole column; None if none does."""
+    through = sorted((h[3], h[4]) for h in ctx.holes if h[1] <= c0 + _PIECE_TOL_M
+                     and h[2] >= c1 - _PIECE_TOL_M and h[3] < zb and h[4] > za)
+    if not through:
+        return None
+    left, reach = [], za
+    for lo, hi in [*through, (zb, zb)]:
+        if lo - reach > _PIECE_TOL_M:
+            left.append(lo - reach)
+        reach = max(reach, hi)
+    return tuple(left)

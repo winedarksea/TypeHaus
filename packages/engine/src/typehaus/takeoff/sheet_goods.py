@@ -230,7 +230,7 @@ def layout_standard(plan) -> SheetLayoutStandard:
 def pack_layouts(layouts, standard: SheetLayoutStandard):
     """All the layouts of one row packed together: their sheets share offcuts."""
     first = layouts[0]
-    return pack_pieces([p for lay in layouts for p in lay.pieces], first.sheet_w_m,
+    return pack_pieces([lay.pieces for lay in layouts], first.sheet_w_m,
                        first.sheet_l_m, standard.kerf.meters, first.vertical,
                        offcut_min=standard.min_rip_width.meters)
 

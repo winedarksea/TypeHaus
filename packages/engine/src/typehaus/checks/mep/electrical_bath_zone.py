@@ -77,13 +77,16 @@ _VERTICAL_M = 2.5
 @check(Tier.ADVISORY, _AC_CID)
 def bath_hvac_zone(ctx: CheckContext) -> list[Finding]:
     """440.8: no air-conditioning equipment within 3 ft (plan) and 8 ft (above the rim) of a tub
-    or shower. The zone is all-encompassing: a wall does not end it, unlike 406.9(C). The rim is
+    or shower. The zone is the tub's own room, as 410.10(D)'s is in ``bath_luminaire_zone``: a
+    unit in another room (``room_owning``) is behind its wall and outside it (owner,
+    2026-12-23; the text does not say). One whose room is unresolved is still graded. The rim is
     read as the top of the fixture body, which over-states a stall's threshold (conservative).
     """
     from shapely.geometry import Polygon
 
     from typehaus.checks._authoring import advisory
     from typehaus.findings import Result
+    from typehaus.resolve.room_lookup import room_owning
 
     code = cite(NEC.HVAC_BATH_ZONE)
     objects = {o.tag: o for o in ctx.model.canvas_objects}
@@ -99,12 +102,16 @@ def bath_hvac_zone(ctx: CheckContext) -> list[Finding]:
         fobj = objects[fixture.tag]
         body = Polygon(fobj.footprint)
         top = fobj.body_z1_m + _VERTICAL_M
+        room = room_owning(ctx.model, fobj.storey, tuple(body.centroid.coords)[0])
         for unit in sorted(units, key=lambda e: e.tag):
             uobj = objects[unit.tag]
             if uobj.storey != fobj.storey:
                 continue
             gap = body.distance(Polygon(uobj.footprint))
-            if gap <= _ZONE_M and uobj.body_z0_m < top:
+            if gap > _ZONE_M or uobj.body_z0_m >= top:
+                continue
+            here = room_owning(ctx.model, uobj.storey, uobj.position)
+            if room is None or here is None or here.tag == room.tag:
                 out.append(advisory(
                     _AC_CID, f"{unit.tag} is {gap / 0.3048:.1f} ft from {fixture.tag} in plan and "
                              "starts below 8 ft over its rim: inside the 440.8 zone",
@@ -112,7 +119,7 @@ def bath_hvac_zone(ctx: CheckContext) -> list[Finding]:
                     fix="move the unit out of the 3 ft by 8 ft zone"))
     if not out:
         out.append(passed(_AC_CID, f"none of {len(units)} heat-pump units stands within 3 ft of "
-                                   f"any of {len(wet)} tubs or showers",
+                                   f"any of {len(wet)} tubs or showers in its own room",
                           tuple(e.tag for e in units), code=code))
     return out
 

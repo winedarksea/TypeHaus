@@ -1,4 +1,5 @@
 import { useStore } from "../state/store";
+import { EDIT_NEEDS_LOCAL } from "../state/editMode";
 import { PlaceableCatalog } from "./PlaceableCatalog";
 import { defaultWallAssembly } from "../model/geometry";
 
@@ -125,7 +126,7 @@ export function ContextBar() {
       )}
 
       {offline && (
-        <span className="ctx-static ctx-warn">Editing needs `haus serve`</span>
+        <span className="ctx-static ctx-warn">{EDIT_NEEDS_LOCAL}</span>
       )}
     </div>
     {/* A sibling, not a child: the bar scrolls horizontally, which would clip a dropdown. */}
