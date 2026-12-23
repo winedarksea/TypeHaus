@@ -143,6 +143,7 @@ def foundation_anchorage(ctx: CheckContext) -> list[Finding]:
     "no anchors are needed".
     """
     from typehaus.hardware.config import HardwareTakeoffConfig
+    from typehaus.joints.sill_spots import one_anchor_pieces
     from typehaus.joints.sills import anchored_sill_returns, pinned_partition_returns
 
     cid, code = "code.R403_1_6_foundation_anchorage", "R403.1.6"
@@ -168,10 +169,13 @@ def foundation_anchorage(ctx: CheckContext) -> list[Finding]:
         return out
     if not out:
         length_ft = sum(r.length_m for r in returns) * 3.280839895013123
+        short = one_anchor_pieces(ctx.model, returns)
         out.append(_pass(cid, f"{len(returns)} sill-plate run(s) totalling {length_ft:.0f} LF "
                               f"are anchored at {rules.mudsill_anchor_pitch_ft:g} ft o.c. "
                               f"(min {rules.minimum_anchors_per_run} per run) with an approved "
                               "cast-in anchor — inside R403.1.6's 6 ft maximum"
+                              + (f"; {short} piece(s) too short for two take one at "
+                                 "mid-length" if short else "")
                               + (f"; {pinned} non-bearing slab partition run(s) are pinned, "
                                  "outside its scope" if pinned else ""), code))
     return out
