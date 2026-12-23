@@ -53,7 +53,11 @@ def test_an_eave_detail_does_not_point_at_a_rake():
     assert not _parallel(eave, Wall((0.0, 0.0), (0.0, 5.0)))
 
 
-def test_a_level_line_opens_round_the_figure_it_would_strike() -> None:
+@pytest.mark.parametrize(("plates", "lines"), [
+    ((100.0,), {1}),                                  # the figure slides clear of the one line
+    (tuple(float(z) for z in range(5, 200, 5)), {1, 2}),    # nowhere clear: the lines open
+])
+def test_no_level_line_strikes_a_height_figure(plates, lines) -> None:
     """An eave plate halfway up a one-storey house stands at its height figure's middle."""
     from typehaus.emit.draw.detail_dims import text_box
     from typehaus.emit.draw.scene import ArchDimension, Polyline, SceneBuilder
@@ -62,13 +66,15 @@ def test_a_level_line_opens_round_the_figure_it_would_strike() -> None:
     from typehaus.emit.draw.typography import feet_inches_8th
 
     b = SceneBuilder(name="ladder", units="in")
-    ladder = [Rung(0.0, ("MAIN FLOOR",), chained=True), Rung(100.0, ("Top of eave plate",)),
+    ladder = [Rung(0.0, ("MAIN FLOOR",), chained=True),
+              *(Rung(z, ("Top of eave plate",)) for z in plates),
               Rung(200.0, ("ROOF RIDGE",), chained=True)]
     emit_ladder(b, ClearPaper(0.5, ()), ladder, 0.0, lambda _z: -10.0)
     nodes = b.build().nodes
     figure = next(n for n in nodes if isinstance(n, ArchDimension))
-    u0, _z0, u1, _z1 = text_box(figure.model_copy(update={"text": feet_inches_8th(200.0)}),
-                                0.0, 0.0, 0.5)
-    eave = [n.points for n in nodes if isinstance(n, Polyline) and n.points[0][1] == 100.0]
-    assert len(eave) == 2
-    assert not any(p[0][0] < u1 - 1e-6 and p[-1][0] > u0 + 1e-6 for p in eave)
+    u0, z0, u1, z1 = text_box(figure.model_copy(update={"text": feet_inches_8th(200.0)}),
+                              0.0, figure.text_along, 0.5)
+    drawn = [n.points for n in nodes if isinstance(n, Polyline) and n.points[0][1] in plates]
+    assert {sum(p[0][1] == z for p in drawn) for z in plates} == lines
+    assert not [p for p in drawn if z0 < p[0][1] < z1
+                and p[0][0] < u1 - 1e-6 and p[-1][0] > u0 + 1e-6]
