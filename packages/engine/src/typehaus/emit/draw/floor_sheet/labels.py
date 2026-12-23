@@ -254,7 +254,9 @@ def _mark(c: Canvas, at, size, text: str, door: bool, target, poche: Polygon) ->
 def _escape(c: Canvas, at, size, along, out, said: str) -> None:
     w, h = c.size(said, NOTE)
     w += 0.12 * c.per
-    spots = [((at[0] + along[0] * s * ((size[0] + w) / 2) + out[0] * o * (size[1] + h) / 2,
+    # Over or under a mark on a side wall, it starts at the mark's edge and runs away from it.
+    past = max(w - size[0], 0.0) / 2 * abs(along[1])
+    spots = [((at[0] + along[0] * s * ((size[0] + w) / 2) + out[0] * (o * (size[1] + h) / 2 + past),
                at[1] + along[1] * s * ((size[1] + h) / 2 if abs(along[1]) > 0.5 else 0)
                + out[1] * o * (size[1] + h) / 2), abs(o))
              for s, o in ((1, 0), (-1, 0), (0, 1))]

@@ -11,6 +11,7 @@ from shapely.geometry import box
 from typehaus.emit.draw.floor_sheet.canvas import NAME, TAG, Canvas, pill
 from typehaus.emit.draw.floor_sheet.equipment import pipe_ring
 from typehaus.emit.draw.floor_sheet.features import CASEWORK, FURNITURE, OVERHEAD
+from typehaus.emit.draw.floor_sheet.garage_board import garage_board_note
 from typehaus.emit.draw.floor_sheet.labels import (
     ALARMS,
     PILL_H_IN,
@@ -165,6 +166,7 @@ def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
          if alarms & {"smoke", "co", "combo"} else ""),
         ("Smoke alarms are photoelectric." if alarms & {"smoke", "combo"}
          and _photoelectric(model) else ""),
+        garage_board_note(house, model, storey),
         hatch_note(house, hatches_on(model, storey, part.canvas)),
         see("Concrete walls, footings and slabs", part.foundation) if "masonry" in walls else "",
         see("Passive radon vent", "foundation.plan") if _radon(model) and not garage else "",
