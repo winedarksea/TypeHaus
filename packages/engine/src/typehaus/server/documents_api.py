@@ -44,6 +44,15 @@ def find_manifest(house_dir: Path) -> tuple[Path, dict[str, Any]] | None:
     return None
 
 
+#: A packet's ``edition``: the set's own sheets, or (``field``) their site pages. A manifest
+#: from before site pages has no such key.
+SHEET = "sheet"
+
+
+def with_edition(row: dict[str, Any]) -> dict[str, Any]:
+    return {"edition": SHEET, **row}
+
+
 def list_packets(house_dir: Path) -> list[dict[str, Any]]:
     """The trade packets ``haus print --packet`` left, by its manifest, still on disk."""
     folder = house_dir / "out" / "packets"
@@ -51,7 +60,7 @@ def list_packets(house_dir: Path) -> list[dict[str, Any]]:
         rows = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))["packets"]
     except (OSError, ValueError, KeyError, TypeError):
         return []
-    return [row for row in rows if Path(row["pdf"]).name == row["pdf"]
+    return [with_edition(row) for row in rows if Path(row["pdf"]).name == row["pdf"]
             and (folder / row["pdf"]).is_file()]
 
 

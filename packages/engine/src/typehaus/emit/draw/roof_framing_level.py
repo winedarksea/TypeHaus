@@ -29,6 +29,7 @@ from typehaus.resolve.framing.roof_diaphragm import (
 )
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.roof_intersection import deck_walls, dormers
 from typehaus.resolve.room_openings import exterior_side
 
 RIDGE, TRUSS = "ridge_beam", "roof_truss"
@@ -60,11 +61,12 @@ class RoofFrame:
     roofs: tuple[ResolvedRoof, ...]
     marks: dict  #: roof members by ``MarkKey``; beams, posts and headers by tag
     snow: dict[MarkKey, TrussSnow] = field(default_factory=dict)
-    walls: tuple = ()       #: every wall of the roofs' storeys
+    walls: tuple = ()       #: the walls under them; a dormer's own under a dormer
     bearing: frozenset = frozenset()  #: tags of the ones the roofs seat on
     beams: tuple = ()       #: (authored Beam, span_m)
     posts: tuple = ()
     headers: tuple = ()     #: (wall, member, opening tag)
+    on_deck: tuple = ()     #: the walls of a dormer that stands on these roofs
 
     def members(self) -> list[tuple[str, str, object]]:
         """``(mark, roof tag, member)`` in schedule order."""
@@ -167,11 +169,12 @@ def _marks(model: ResolvedModel, preferences: object) -> tuple[dict, dict]:
 class CarriedBy:
     """What stands under a plan's roofs."""
 
-    walls: tuple = ()       #: every wall of the roofs' storeys
+    walls: tuple = ()       #: the walls under them; a dormer's own under a dormer
     bearing: frozenset = frozenset()  #: tags of the ones the roofs seat on
     beams: tuple = ()       #: (authored Beam, span_m)
     posts: tuple = ()
     headers: tuple = ()     #: (wall, member, opening tag)
+    on_deck: tuple = ()     #: the walls of a dormer that stands on these roofs
 
     def items(self) -> Iterator[MarkItem]:
         yield from beam_post_items(self.beams, self.posts)
@@ -186,13 +189,21 @@ def carried_by(model: ResolvedModel, roofs: Sequence[ResolvedRoof]) -> CarriedBy
     refs = dict.fromkeys(ref for roof in roofs for ref in
                          getattr(model.plan.by_tag(roof.tag), "bearing_refs", None) or ())
     storeys = {roof.storey for roof in roofs}
-    walls = tuple(w for w in model.walls if w.storey in storeys)
+    mine = [d for d in dormers(model.plan) if d.roof in {roof.tag for roof in roofs}]
+    own = {tag for d in mine for tag in (*d.front_wall, *d.cheek_walls)}
+    if len(mine) == len(roofs):
+        walls = tuple(w for w in model.walls if w.tag in own)
+    else:
+        walls = tuple(w for w in model.walls if w.storey in storeys)
+    stands = deck_walls(model.plan) - own
+    on_deck = tuple(w for w in walls if w.tag in stands)
+    walls = tuple(w for w in walls if w.tag not in stands)
     bearing = frozenset(w.tag for w in walls if w.tag in refs or _is_bearing_role(model, w))
     beams = tuple((beam, _beam_span_m(model, beam)) for tag in refs
                   if (beam := model.plan.by_tag(tag)) is not None and beam.element_kind == "Beam")
     headers = _wall_headers(model, tuple(w for w in walls if w.tag in bearing
                                          or exterior_side(model, w) is not None))
-    return CarriedBy(walls, bearing, beams, _load_path_posts(model, beams), headers)
+    return CarriedBy(walls, bearing, beams, _load_path_posts(model, beams), headers, on_deck)
 
 
 def roof_frame(model: ResolvedModel, tags: Sequence[str],
@@ -207,7 +218,7 @@ def roof_frame(model: ResolvedModel, tags: Sequence[str],
     under, house = carried_by(model, roofs), framing_marks(model)
     own = {key: house[key] for key, _prefix, _spec in under.items()}
     return RoofFrame(roofs, {**marks, **own}, snow, under.walls, under.bearing,
-                     under.beams, under.posts, under.headers)
+                     under.beams, under.posts, under.headers, under.on_deck)
 
 
 def roof_framing_spec(model: ResolvedModel, roof: ResolvedRoof):

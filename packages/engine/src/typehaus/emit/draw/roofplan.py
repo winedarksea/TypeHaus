@@ -79,7 +79,7 @@ def build_roof_plan(model: ResolvedModel,
         b.add(Text(anchor=(label_x, label_y), content=f"{roof.tag}  {pitch_label}",
                    height=3.5, align="center"))
     emit_structural_tiers(b, roof_tiers(model), dimension_scale,
-                          legend_pad_pt=_LEGEND_PAD_PT)
+                          legend_pad_pt=_LEGEND_PAD_PT, kind="other")
     return b.build()
 
 

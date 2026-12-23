@@ -43,11 +43,13 @@ BLOCK_GAP_IN = 0.30
 BOX_AIR_IN = 0.12          #: inside the border of a ``boxed`` table
 CONTINUES_LANE_IN = 0.25   #: at a page's foot, for "Continues on S-602.1"
 _SPANS = (1 / 5, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1.0)
-_SQUEEZES = (0.92, 0.86, 0.8, 0.74, 0.68)  #: share of the width it asks for that a block accepts; a
-#:                               tighter one, which only wraps more, where it saves a sheet
+#: Share of the width it asks for that a block accepts; a tighter one, which only wraps more,
+#: where it saves a sheet.
+_SQUEEZES = (0.92, 0.86, 0.8, 0.74, 0.7, 0.68)
 _WHOLE = 0.25              #: a block shorter than this much of the page is not split
 _MAX_ROW_IN = 4.0          #: a taller row may break between its lines
 _MIN_ROWS = 4              #: fewest rows a split leaves on either side
+_TAIL_ROWS = 3             #: fewest rows of a table that go on without the rest
 _LEVEL_STEP_IN = 0.4
 _MIN_BAND_IN = 1.5         #: least depth worth a second band under a page's columns
 
@@ -213,7 +215,7 @@ class _Flow:
         if stop < len(rows):
             if not force and not at.row and (_air(block) or self.height(at, width) <= whole_in):
                 return None, at
-            stop = min(stop, max(at.row + 1, len(rows) - 2))
+            stop = min(stop, max(at.row + 1, _tail(laid)))
             while stop > at.row + 1 and rows[stop - 1].keep:
                 stop -= 1
             least = 1 if rows[at.row].strokes else _MIN_ROWS  # a row of drawings stands alone
@@ -284,6 +286,15 @@ def _pages(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
             pieces, at = flow.force(at, area)
         pages.append(pieces)
     return pages
+
+
+def _tail(laid: Laid) -> int:
+    """The last row a split may fall on: enough of a table goes on to be worth its heading, and
+    never its notes alone."""
+    if laid.head is None or any(row.strokes for row in laid.rows):
+        return len(laid.rows) - 2
+    ruled = [i for i, row in enumerate(laid.rows) if row.rule_pt]
+    return ruled[-_TAIL_ROWS] if len(ruled) >= _TAIL_ROWS else 0
 
 
 def _air(block: ScheduleBlock | None) -> float:

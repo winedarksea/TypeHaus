@@ -42,12 +42,14 @@ def resolve_connector_markers(model: ResolvedModel) -> list[Finding]:
     """
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
     from typehaus.joints import derived_joints
+    from typehaus.resolve.roof_level import roof_of_member_key
 
     findings: list[Finding] = []
     joints_by_uid = {}
     authored_uids = {solid.uid for solid in model.solids}
     seen: dict[str, str] = {}
     ordinals: dict[str, int] = {}
+    roof_of = {roof.tag: roof.tag for roof in model.roofs} | roof_of_member_key(model)
 
     for joint in derived_joints(model, DEFAULT_HARDWARE_TAKEOFF_CONFIG):
         rule = MARKER_RULES.get(joint.role)
@@ -99,6 +101,8 @@ def resolve_connector_markers(model: ResolvedModel) -> list[Finding]:
             # CN~H2.5A~W-A-E2~07" says where; the Part row says what.
             product=joint.part,
             derived=True,
+            # A tie or strap at a roof lifts with that roof (resolve/roof_level.py).
+            host_ref=next((roof_of[name] for name in joint.members if name in roof_of), None),
         ))
     from typehaus.resolve.connector_geometry.placement import resolve_connector_bodies
 

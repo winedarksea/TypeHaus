@@ -10,7 +10,7 @@
 // view in 3D. Split out of builders/walls.ts, which is about the layer stack.
 import type * as THREE from "three";
 import type { MaterialSpec, Member, Wall } from "../../model/types";
-import { memberTrades, type VisibilityKey } from "../../model/tradeVisibility";
+import { memberTrades, primaryTrade, type VisibilityKey, wallTrades } from "../../model/tradeVisibility";
 import type { ResolvedNordicPalette } from "../../nordic/palette";
 import { buildMembers, isSkinMember, type SkinLine } from "../members";
 import type { PlanCenter } from "../planGeometry";
@@ -59,13 +59,15 @@ export function buildWallSkinMembers(
 }
 
 /** The wall's skin above its plate, phased to this facade so the ribs cross the joint unbroken.
- *  Registered as the wall, so selecting the wall lights its gable too. */
+ *  Registered as the wall, so selecting the wall lights its gable too; built apart from it, so
+ *  the scene can file it under the 3D Roof level (decision #188). */
 export function buildSkinAbovePlate(
-  tradeGroups: Record<Trade, THREE.Group>, body: THREE.Group, w: Wall, center: PlanCenter,
+  tradeGroups: Record<Trade, THREE.Group>, w: Wall, center: PlanCenter,
   mode: "nordic" | "schematic", palette: ResolvedNordicPalette, picks: THREE.Mesh[],
   byUid: Map<string, THREE.Material[]>, materials?: MaterialSpec[],
 ) {
   if (!w.skin?.length) return;
+  const body = tradeGroups[primaryTrade(wallTrades(w))];
   const firsts = [body, tradeGroups.framing].map((group) => [group, group.children.length] as const);
   buildWallSkinMembers(tradeGroups, body, w.uid, w.skin, center, mode, palette, materials,
     [{ axis: w.axis, datum: w.layout_axis ?? w.axis }]);

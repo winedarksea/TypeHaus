@@ -62,7 +62,7 @@ _LAYER_STYLE = {
     "A-SLAB": ("#777777", 0.5),
     "S-COLS": ("#8a5a20", 0.9),
     "S-BEAM": ("#8a5a20", 0.9),
-    "S-WALL": ("#1a1a1a", 1.4),
+    "S-WALL": ("#707070", 0.9),
     "S-WALL-BELW": ("#aaaaaa", 0.3),
     "S-FRAM-OPEN": ("#a05a20", 0.5),
     # The architectural ring around the same hole — see the DXF table. Heavier than the

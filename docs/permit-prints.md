@@ -11,6 +11,7 @@
 | `--split` | also one PDF per sheet |
 | `--packet <crew>` | the sheets one crew works from, with their original numbers ([mn-permit-guide.md](mn-permit-guide.md)) |
 | `--paper ledger --field` | 11x17 pages at the sheet's own scale, to read and scale from on site |
+| `--packet <crew> --field` | one crew's sheets as those 11x17 pages, behind a front page of their own |
 
 ## How a set is put together
 
@@ -104,7 +105,8 @@ A new kind of mark takes a free prefix and a row there. `tests/test_set_marks.py
 
 `takeoff/trade_sheets.py` says which views each trade works from. A detail the house authored goes
 to the trades its `Slice.trades` names, or without any to every trade that takes the house's own
-details.
+details. Framing is the exception: it takes a section or detail only when `Slice.trades` says so
+(`takeoff/framing_views.py`), so mark the wall section a framer needs.
 
 ## Checking a change
 

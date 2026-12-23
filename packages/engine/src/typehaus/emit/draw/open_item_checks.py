@@ -66,7 +66,7 @@ def checklist_items(model: ResolvedModel, report: CheckReport,
     lists = open_items(evaluate_permit_checklist(report, profile), surveyed=surveyed)
     for name in lists.to_seal:
         item = OpenItem(f"{name}. Needs an engineer's review and seal.", "Engineer of record",
-                        key=name)
+                        key=name, row=f"{name}, to seal")   # never one with a drawing's gaps
         yield COVER, item
         yield ENGINEERING, item
     for name in lists.maker:

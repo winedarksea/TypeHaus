@@ -62,6 +62,7 @@ _PLAIN = {
 SURVEY = _PLAIN[SURVEY_LABEL]
 HEADERS = _PLAIN["Headers up to 8' (IRC R602.7 tables) and wall roles"]
 SHEATHING = _PLAIN["Wall sheathing joints on framing"]
+BRACING = _PLAIN["Wall bracing — braced wall lines, panels and end conditions"]
 TRUSS_DESIGN = _PLAIN["Roof framing outside the rafter span table"]
 
 

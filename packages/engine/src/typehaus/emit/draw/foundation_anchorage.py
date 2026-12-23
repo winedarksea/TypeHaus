@@ -72,7 +72,7 @@ def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]
     The per-run count repeats ``takeoff/anchors.mudsill_anchor_rows``'s rule rather than
     calling it: that function answers for the whole house, this table per condition.
     ``takeoff`` is the authority and the two must agree — asserted in
-    ``test_structural_sheets``.
+    ``test_foundation_sheet``.
     """
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
     from typehaus.joints.sills import anchored_sill_returns, mudsill_anchor_stations

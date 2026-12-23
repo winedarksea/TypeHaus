@@ -149,6 +149,8 @@ export interface SheetManifest {
 export interface TradePacket extends SheetManifest {
   crew: string;
   title: string;
+  /** The set's own sheets, or (`field`) their 11x17 site pages. */
+  edition: "sheet" | "field";
   href: string;
 }
 

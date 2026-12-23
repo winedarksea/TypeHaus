@@ -11,12 +11,14 @@ from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.cover_sheets import route_of
 from typehaus.emit.draw.field.content import Content, sheet_content
+from typehaus.emit.draw.field.draw import draw_page
 from typehaus.emit.draw.field.front import (
     cover_blocks,
     index_block,
     legend_columns,
 )
-from typehaus.emit.draw.field.pages import FieldPage, FieldSheet, draw_page, plan_sheet
+from typehaus.emit.draw.field.pages import FieldPage, FieldSheet, plan_sheet
+from typehaus.emit.draw.field.signs import SignRoom
 from typehaus.emit.draw.field.strip import STRIP_IN
 from typehaus.emit.draw.issue_status import COVER
 from typehaus.emit.draw.paper import ARCH_D, LEDGER
@@ -80,30 +82,39 @@ def folded(sheets: Sequence[SheetSpec]) -> list[tuple[SheetSpec, tuple[str, ...]
 def plan_set(sheets: Sequence[SheetSpec], model: ResolvedModel,
              stamp: ReviewStamp | None = None) -> list[FieldSheet]:
     """Every sheet laid out; the cover last, for its index gives their pages."""
-    planned: list[FieldSheet | None] = []
+    planned, cover = plan_sheets(sheets, model, stamp)
+    planned = [sheet for sheet in planned if sheet.pages]
+    if cover is not None:
+        at, spec, also = cover
+        planned.insert(at, plan_cover(spec, also, [
+            (", ".join((s.number, *s.also)), s.title, len(s.pages)) for s in planned]))
+    return planned
+
+
+def plan_sheets(sheets: Sequence[SheetSpec], model: ResolvedModel, stamp: ReviewStamp | None,
+                ) -> tuple[list[FieldSheet], tuple[int, SheetSpec, tuple[str, ...]] | None]:
+    """Every sheet but the cover laid out, and the cover's place among them."""
+    planned: list[FieldSheet] = []
     cover: tuple[int, SheetSpec, tuple[str, ...]] | None = None
     for spec, also in folded(sheets):
         first = spec.views[0].id if spec.views else ""
         if first == _COVER_VIEW:
             cover = (len(planned), spec, also)
-            planned.append(None)
             continue
-        with on_sheet(spec.number), _as_parent(_index_of(spec), stamp):
-            content = _redrawn(sheet_content(spec, model), _index_of(spec), stamp)
+        with on_sheet(spec.number), _as_parent(index_of(spec), stamp):
+            content = _redrawn(sheet_content(spec, model), index_of(spec), stamp)
             if first == _LEGEND:
+                from typehaus.emit.draw.mark_key import mark_tables
                 from typehaus.emit.draw.schedules.legend import symbols_legend_tables
 
-                content = Content(blocks=tuple(symbols_legend_tables(model)))
+                content = Content(blocks=(*symbols_legend_tables(model), *mark_tables(model)))
         with on_sheet(spec.number), set_title_strip(STRIP_IN), set_review_stamp(None):
             sheet = plan_sheet(spec.number, spec.title, content, also)
             if first == _LEGEND:
-                with _as_parent(_index_of(spec), None):
+                with _as_parent(index_of(spec), None):
                     sheet = _with_legend(sheet, model)
         planned.append(sheet)
-    if cover is not None:
-        at, spec, also = cover
-        planned[at] = _cover(spec, also, [s for s in planned if s is not None and s.pages])
-    return [sheet for sheet in planned if sheet is not None and sheet.pages]
+    return planned, cover
 
 
 def _with_legend(sheet: FieldSheet, model: ResolvedModel) -> FieldSheet:
@@ -112,26 +123,44 @@ def _with_legend(sheet: FieldSheet, model: ResolvedModel) -> FieldSheet:
     return replace(sheet, pages=(*drawn, *sheet.pages))
 
 
-def _cover(spec: SheetSpec, also: tuple[str, ...], rest: Sequence[FieldSheet]) -> FieldSheet:
+def plan_cover(spec: SheetSpec, also: tuple[str, ...], rest: Sequence[tuple[str, str, int]],
+               *, first: int = 1, column: str = "PDF page", absent: str = "") -> FieldSheet:
+    """The cover, on page ``first``, with an index of ``rest``: the sheets after it as
+    ``(numbers, title, how many pages)``, ``absent`` said of one with none here."""
     plan = spec.page.keywords["plan"]   # type: ignore[union-attr]
     data = cover_blocks(plan)
 
     def laid(before: int) -> FieldSheet:
-        rows, at = [(COVER, spec.title, "1")], before + 1
-        for sheet in rest:
-            rows.append((", ".join((sheet.number, *sheet.also)), sheet.title, str(at)))
-            at += len(sheet.pages)
+        rows, at = [(COVER, spec.title, str(first))], first + before
+        for number, title, pages in rest:
+            rows.append((number, title, str(at) if pages else absent))
+            at += pages
         with set_title_strip(STRIP_IN), set_review_stamp(None):
             return plan_sheet(spec.number, spec.title, Content(
-                blocks=(index_block(rows), *data)))
+                blocks=(index_block(rows, pages=column), *data)))
 
     return laid(len(laid(9).pages))   # the index's page numbers move no line of it
 
 
-def _index_of(spec: SheetSpec) -> ViewIndex | None:
+def index_of(spec: SheetSpec) -> ViewIndex | None:
     from typehaus.emit.draw.sheet_bind import index_bound
 
     return index_bound(spec)
+
+
+@contextmanager
+def on_page(index: ViewIndex | None) -> Iterator[None]:
+    """A field page's paper and strip, and the references its sheet is composed under."""
+    with _as_parent(index, None), set_paper(LEDGER), set_title_strip(STRIP_IN):
+        yield
+
+
+def draw_sheet_pages(pdf, model: ResolvedModel, sheet: FieldSheet, index: ViewIndex | None,
+                     home: str, *, signs: bool = True) -> list[SignRoom]:
+    """Every page of ``sheet``; the room each page's signs have."""
+    with on_page(index):
+        return [draw_page(pdf, model, sheet, page, home, signs=signs)
+                for page in range(len(sheet.pages))]
 
 
 def write_field_set(model: ResolvedModel, output: Path, sheets: Sequence[SheetSpec],
@@ -141,20 +170,14 @@ def write_field_set(model: ResolvedModel, output: Path, sheets: Sequence[SheetSp
     from matplotlib.backends.backend_pdf import PdfPages
 
     planned = plan_set(sheets, model, review_stamp_for(preferences))
-    index_of = {spec.number: _index_of(spec) for spec in sheets}
-    rows: list[tuple[str, str]] = []
-    opens = {}
-    for sheet in planned:
-        for number in (sheet.number, *sheet.also):
-            opens[number] = sheet.label(0)
+    bound = {spec.number: index_of(spec) for spec in sheets}
+    rows = [(sheet.label(page), sheet.title) for sheet in planned
+            for page in range(len(sheet.pages))]
+    opens = {number: sheet.label(0) for sheet in planned for number in (sheet.number, *sheet.also)}
     target = BytesIO()
     with collect_links() as links, PdfPages(target) as pdf:
         for sheet in planned:
-            with (_as_parent(index_of[sheet.number], None), set_paper(LEDGER),
-                  set_title_strip(STRIP_IN)):
-                for page in range(len(sheet.pages)):
-                    draw_page(pdf, model, sheet, page, COVER)
-                    rows.append((sheet.label(page), sheet.title))
+            draw_sheet_pages(pdf, model, sheet, bound[sheet.number], COVER)
         report_dead_references({*opens, *(label for label, _title in rows)})
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(target.getvalue())

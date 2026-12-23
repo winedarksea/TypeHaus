@@ -16,7 +16,9 @@ def write_issued_set(model, output: Path, preferences, profile, size, report, ch
                      content_hash: str = "",
                      ) -> tuple[Path, list[tuple[str, str]], list[str], list[PrintIssue], str]:
     """Compose one set under its issue and engineering status, then bookmark and link it.
-    Returns its path, index, what it leaves out, its issues and its id."""
+    Returns its path, index, what it leaves out, its issues and its id. A set that lost a
+    controlling dimension stops the print and leaves ``output`` as it was."""
+    from typehaus.cli.issue_gate import held_name, issue_or_stop
     from typehaus.emit.draw import write_permit_set
     from typehaus.emit.draw.issue_status import engineering_line
     from typehaus.emit.draw.paper import composed_paper
@@ -25,13 +27,14 @@ def write_issued_set(model, output: Path, preferences, profile, size, report, ch
 
     with (collect_links() as links,
           set_issue_status(issue, engineering_line(checklist, sealed_print=sealed))):
-        path, composed = write_permit_set(model, output, preferences, profile=profile,
+        path, composed = write_permit_set(model, held_name(output), preferences, profile=profile,
                                           sets=sets, paper=size, house_dir=house_dir,
                                           report=report, content_hash=content_hash)
     index: list[tuple[str, str]] = composed["index"]  # type: ignore[assignment]
     add_navigation(path, index, links, composed_paper(size),
                    title=f"{model.plan.project.name}, {issue.split(' · ')[0].lower()}",
                    route=composed["route"])  # type: ignore[arg-type]
+    path = issue_or_stop(path, output, composed["issues"])  # type: ignore[arg-type]
     return (path, index, composed["left_out"], composed["issues"],  # type: ignore[return-value]
             composed["issue_id"])
 

@@ -2211,6 +2211,8 @@ export interface Model {
   underlays?: Underlay[];
   buildings?: Building[];
   levels?: Level[];
+  // Uids the 3D "Roof" level hides (resolve/roof_level.py); absent on older model.json.
+  roof_level?: string[];
   storeys: Storey[];
   walls: Wall[];
   junctions?: Junction[];

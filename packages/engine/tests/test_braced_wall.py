@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from copy import copy
+from dataclasses import replace
 
 import pytest
 
@@ -40,6 +41,7 @@ from typehaus.resolve.braced_walls import (
     KIND_BRACED,
     KIND_ENGINEERED,
     KIND_GABLE_END,
+    KIND_INFILL,
     KIND_INTERIOR,
     KIND_PLATE,
     METHOD_UNRATED,
@@ -122,6 +124,17 @@ def test_a_line_is_classified_by_what_it_is_measured_to_be(catlin_model_ro):
     assert kinds[("basement", "BWL-W-B-SA-N")] == KIND_INTERIOR
     assert kinds[("entry-low", "BWL-W-BW-SCREEN")] == KIND_ENGINEERED
     assert kinds[("main", "BWL-W-A-E1")] == KIND_BRACED
+
+
+def test_a_line_is_infill_only_between_walls_as_high_as_it_is(catlin_model_ro):
+    """A framed line on stem walls is braced by nothing but its own panels."""
+    model = catlin_model_ro
+    foot = model.wall("W-B-S2-FR").z0_m
+    stems = [replace(w, z1_m=min(w.z1_m, foot)) if w.is_foundation else w for w in model.walls]
+    for walls, kind in ((model.walls, KIND_INFILL), (type(model.walls)(stems), KIND_BRACED)):
+        line = next(line for line in braced_wall_lines(replace(model, walls=walls), "basement")
+                    if "W-B-S2-FR" in line.wall_tags)
+        assert line.kind == kind
 
 
 def test_the_engineered_screen_flips_back_if_its_shear_panel_goes(catlin_model):
@@ -390,8 +403,6 @@ def _rows(model, storey, title):
 
 def test_enough_length_without_an_end_condition_does_not_meet(catlin_model_ro):
     """The result is the checks' whole verdict, not R602.10.3's length alone."""
-    from dataclasses import replace
-
     from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
     from typehaus.emit.draw.braced_wall_schedule import _feet, _places, line_result
 

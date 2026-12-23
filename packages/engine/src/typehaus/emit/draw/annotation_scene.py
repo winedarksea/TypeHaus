@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
-from typehaus.emit.draw.annotate import model_in_per_pt
+import math
+
+from typehaus.emit.draw._shared import _dimension_label
+from typehaus.emit.draw.annotate import DODGE_GAP_PT, model_in_per_pt, text_extent
 from typehaus.emit.draw.annotation_ladders import resolve_ladders
 from typehaus.emit.draw.annotation_layout import (
     AnnotationRequest,
+    Bounds,
     BoxObstacle,
     Candidate,
     SegmentObstacle,
@@ -55,6 +59,9 @@ def _obstacles(scene: Scene, request_uids: set[str], frame: Frame,
             out.append(BoxObstacle((x - half, y - half, x + half, y + half), True))
         elif isinstance(node, ArchDimension):
             out.append(SegmentObstacle(node.p0, node.p1, HARD_OBSTACLE_CLEARANCE_PT, True))
+            line, figure = _dimension_ink(node, frame.scale)
+            out += [SegmentObstacle(*line, HARD_OBSTACLE_CLEARANCE_PT, True),
+                    BoxObstacle(figure, True)]
         elif isinstance(node, Text) and node.space == "model":
             height_pt = node.height_pt or node.height / (12.0 / frame.scale / 72.0)
             bounds = annotation_polygon(Candidate(node.anchor, node.align, node.rotation),
@@ -69,6 +76,21 @@ def _obstacles(scene: Scene, request_uids: set[str], frame: Frame,
                                 max(item[2] for item in table_bounds),
                                 max(item[3] for item in table_bounds)), True))
     return tuple(out)
+
+
+def _dimension_ink(node: ArchDimension, scale: float,
+                   ) -> tuple[tuple[tuple[float, float], tuple[float, float]], Bounds]:
+    """The dimension line where it prints, and the box of its figure above or left of it."""
+    per_pt = model_in_per_pt(scale)
+    (x0, y0), (x1, y1) = node.p0, node.p1
+    label = node.text or _dimension_label(math.hypot(x1 - x0, y1 - y0))
+    width, height = (v * per_pt for v in text_extent(label, node.height_pt))
+    gap = DODGE_GAP_PT * per_pt
+    if abs(x1 - x0) >= abs(y1 - y0):
+        y, middle = y0 + node.offset, (x0 + x1) / 2.0 + node.text_along
+        return ((x0, y), (x1, y)), (middle - width / 2, y, middle + width / 2, y + gap + height)
+    x, middle = x0 + node.offset, (y0 + y1) / 2.0 + node.text_along
+    return ((x, y0), (x, y1)), (x - gap - height, middle - width / 2, x, middle + width / 2)
 
 
 def resolve_scene_annotations(scene: Scene, frame: Frame) -> Scene:

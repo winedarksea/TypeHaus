@@ -28,6 +28,7 @@ from typehaus.emit.draw.structural_common import (
     truss_snow,
 )
 from typehaus.emit.draw.structural_words import member_words, support_words
+from typehaus.emit.draw.truss_lines import line_key, truss_line_marks
 from typehaus.emit.draw.view_titles import roof_name, sentence
 from typehaus.resolve.framing.truss_sticks import GABLE_STUD_SPACING_M
 from typehaus.resolve.model import ResolvedModel
@@ -298,12 +299,22 @@ def _floor_table(model: ResolvedModel, floor: Any) -> ScheduleTable:
     peak = uniform
     by_line: dict[float, list[Any]] = {}
     for load in order.loads:
-        by_line.setdefault(load.line.inches, []).append(load)
+        by_line.setdefault(line_key(load), []).append(load)
+    marks = truss_line_marks(model).get(floor.tag, {})
+    alike: dict[str, int] = {}
+    for line in by_line:
+        alike[marks.get(line, "")] = alike.get(marks.get(line, ""), 0) + 1
+    said: set[str] = set()
     for line, loads in sorted(by_line.items()):
+        if (name := marks.get(line, "")) and name in said:
+            continue
+        said.add(name)
         at_low, at_high, parts = _line_reactions(loads, low, high)
         peak = max(peak, uniform + max(at_low, at_high))
         plies = max(load.plies for load in loads)
-        rows.append((f"{_nth(line, lines)} from the {side}" + (", doubled" if plies > 1 else ""),
+        rows.append(((name or f"{_nth(line, lines)} from the {side}")
+                     + (f", {alike[name]} lines" if name and alike[name] > 1 else "")
+                     + (", doubled" if plies > 1 else ""),
                      "; ".join(parts) + f" from the {near} bearing. Adds {at_low:,.0f} lb {near} "
                      f"and {at_high:,.0f} lb {far}" + (" to each ply" if plies > 1 else "")
                      + (f"; most {uniform + at_low:,.0f} lb {near}, {uniform + at_high:,.0f} lb "

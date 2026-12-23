@@ -25,6 +25,7 @@ from typehaus.resolve.solid_categories import categories_where, is_pour_category
 from typehaus.takeoff.bid_recipes import Recipe, recipe_for, shape_for
 from typehaus.takeoff.bom_walk import BomRow, walk_bom
 from typehaus.takeoff.cost_codes import cost_code
+from typehaus.takeoff.framing_views import framing_left_out
 from typehaus.takeoff.labels import EMPTY_LABELS, LabelIndex, describe, lumber_label
 from typehaus.takeoff.lumber_order import stock_lines
 from typehaus.takeoff.solid_sections import SOLID_SECTIONS
@@ -308,6 +309,7 @@ def build_bid_packages(model: Any, bom: Mapping[str, Any], *,
 
     estimate_order = {plan[0]: i for i, plan in enumerate(ESTIMATE_PLANS)}
     named = detail_trades(model)
+    unframed = framing_left_out(model, views.refs, named)
     packages: dict[str, BidPackage] = {}
     for trade in sorted(by_trade, key=sequence_rank):
         recipe = recipe_for(trade)
@@ -328,5 +330,5 @@ def build_bid_packages(model: Any, bom: Mapping[str, Any], *,
         packages[trade] = BidPackage(
             trade=trade, label=TRADE_LABELS.get(trade, trade), recipe=recipe,
             groups=tuple(groups), allowances=_allowance_lines(trade, estimate, priced),
-            sheets=views.sheets(*views_for((trade,), views.refs, named)), priced=priced)
+            sheets=views.sheets(*views_for((trade,), views.refs, named, unframed)), priced=priced)
     return packages

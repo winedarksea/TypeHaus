@@ -32,6 +32,7 @@ from typehaus.emit.draw.schedules.paged_tables import (
 from typehaus.emit.draw.sheet_frame import current_paper, frame_for_scene, view_scale
 from typehaus.emit.draw.sheet_geometry import PAD_IN, Rect, content_box, keep_out, viewport_box
 from typehaus.emit.draw.sheet_style import MARK
+from typehaus.emit.draw.view_caption import CAPTION_IN
 from typehaus.emit.draw.view_index import printed_index
 from typehaus.resolve.model import ResolvedModel
 
@@ -44,6 +45,7 @@ _MIN_BESIDE_IN = 5.0     #: a narrower strip beside the plan holds no schedule
 _MIN_UNDER_IN = 3.0
 _STROKE_IN = 0.02        #: half the heaviest pen, kept off the viewport's clip
 _ARROW_IN = 0.80         #: the north arrow's corner of the viewport
+_CAPTION_W_IN = 6.2     #: the lower left corner the plan's own caption takes
 _LABEL_ROOM_IN = 3.0     #: paper the labels of a held plan may use past the drawing
 
 
@@ -197,7 +199,9 @@ def _place(scene: Scene, frame: Frame, paper: tuple[float, float], key: KeyPlan 
     ink = _inked(scene, frame)
     if beside >= _MIN_BESIDE_IN and beside * vh >= under * vw:
         return frame, Area(ink[2] + _GAP_IN, vy, vx + vw, content_box(paper)[3], avoid)
-    return frame, Area(vx, vy, vx + vw, ink[1] - _GAP_IN, avoid)
+    corner = content_box(paper)[:2]
+    caption = (*corner, corner[0] + _CAPTION_W_IN, corner[1] + CAPTION_IN + 2 * PAD_IN)
+    return frame, Area(vx, vy, vx + vw, ink[1] - _GAP_IN, (*avoid, caption))
 
 
 def _centred(sheet: _Placed, paper: tuple[float, float], blocks: list[ScheduleBlock],

@@ -32,6 +32,7 @@ haus print houses/catlin --handoff
 ```bash
 haus print houses/catlin --packet envelope --paper arch-d   # one crew
 haus print houses/catlin --packet all                       # one file per crew, 11x17
+haus print houses/catlin --packet all --field               # the same as site pages
 ```
 
 A packet is one crew's sheets out of the full set, with their own numbers, marks and title
@@ -41,9 +42,23 @@ and the open items that concern the crew. It carries no prices. The crew is a ke
 set. `takeoff/trade_sheets.py` says which views, and which permit items, belong to which trade;
 `haus bids` reads the same table for the drawings its request lists. Every packet also has the
 cover, the general notes, the symbols and the plan of each floor the crew's bid lines stand on.
+A house with no `[crews]` gets one packet per trade, and the command says so.
 
-Files go to `out/packets/<crew>.pdf` (`<crew>_24x36.pdf` for `--paper arch-d`), each with an
-entry in `out/packets/manifest.json`, which is what the Drawings tab lists.
+A crew that frames gets one floor-line detail per framing build, the commonest finish standing
+for the rest, and only the sections whose `Slice.trades` names framing (or the set's one wall
+section, when none does). "Referred to, not in this packet" on the front page lists what was left
+out and where it is. `takeoff/framing_views.py` holds both rules. Whole sheets come out of a
+24x36 packet; `--field` also drops the pages of a shared sheet that show only left-out details.
+
+`--field` prints **site pages**: 11x17 at each sheet's own scale, so a drawing bigger than the
+page is cut at match lines. Every page carries its sheet number, which part of the sheet it is and
+its page in the packet. All the lettering of the 24x36 sheet is on its site pages, marks tables
+and levels included (`tests/test_field_lettering.py`). The front page and the cover's index give packet pages, and a sheet the
+crew does not have is named under "Not in this packet" instead of being linked.
+
+Files go to `out/packets/<crew>.pdf` (`<crew>_24x36.pdf` for `--paper arch-d`, `<crew>_field.pdf`
+for `--field`), each with an entry in `out/packets/manifest.json`, which is what the Drawings tab
+lists. An entry's `edition` is `sheet` or `field`; printing one leaves the other in place.
 
 ## Checking the IFC
 

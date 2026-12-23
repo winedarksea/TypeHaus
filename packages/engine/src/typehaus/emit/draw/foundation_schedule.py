@@ -16,6 +16,7 @@ from typehaus.emit.draw.foundation_anchorage import (
     anchorage_schedule,
 )
 from typehaus.emit.draw.foundation_geometry import structure_box, structures
+from typehaus.emit.draw.foundation_locations import locations_schedule
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     bearing_solids,
@@ -76,10 +77,11 @@ SQ_M_TO_SQ_FT = 10.763910416709722
 def build_foundation_schedules(model: ResolvedModel) -> list[ScheduleTable]:
     """Footings, walls, beds, slabs, steel, columns, anchors, sleeves; empty ones dropped."""
     marks = foundation_marks(model)
-    tables = [_bearing_schedule(model, marks), _wall_schedule(model, marks),
-              _bed_schedule(model, marks), _slab_schedule(model, marks),
-              reinforcement_schedule(model), column_reinforcement_schedule(model),
-              anchorage_schedule(model), _sleeve_schedule(model, marks)]
+    tables = [_bearing_schedule(model, marks), locations_schedule(model, marks),
+              _wall_schedule(model, marks), _bed_schedule(model, marks),
+              _slab_schedule(model, marks), reinforcement_schedule(model),
+              column_reinforcement_schedule(model), anchorage_schedule(model),
+              _sleeve_schedule(model, marks)]
     return [table for table in tables if table.rows]
 
 

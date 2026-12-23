@@ -66,12 +66,14 @@ _FAILS = {
 
 
 def bracing_blocks(model: ResolvedModel, storey: str, lines: Sequence[SheetLine],
-                   holds: Sequence[HoldDown]) -> list[ScheduleBlock]:
+                   holds: Sequence[HoldDown], strings: str = "",
+                   grid: bool = False) -> list[ScheduleBlock]:
+    """``strings`` says what the plan's dimensions run to; ``grid``: it borrows other lines."""
     blocks: list[ScheduleBlock | None] = [
         _line_table(lines), _end_condition_table(lines), _factor_table(lines),
         _other_table(model, lines),
-        _panel_table(lines, holds), _hold_down_table(model, holds), _key(lines, holds),
-        _notes(model, storey, lines),
+        _panel_table(lines, holds), _hold_down_table(model, holds),
+        _key(lines, holds, grid), _notes(model, storey, lines, strings),
         open_items_table(model, braced_wall_open_items(model, storey, lines))]
     return [block for block in blocks if block is not None]
 
@@ -175,11 +177,13 @@ def _factor_table(lines: Sequence[SheetLine]) -> ScheduleTable | None:
     methods = sorted({g.panel.method for s in graded for g in s.evaluation.panels})
     notes = ["Base length: IRC Table R602.10.3(1), at the wind speed, story and line spacing "
              "shown. Items 1 to 8: Table R602.10.3(2). Required = base × every item."]
-    if not set(methods) & set(HOLD_DOWN_FACTOR_METHODS):
+    if not methods:
+        notes.append("Items 5, 6 and 8 depend on the panels, and none is shown.")
+    elif not set(methods) & set(HOLD_DOWN_FACTOR_METHODS):
         notes.append(f"Item 5 (end hold-downs) is not for method {', '.join(methods)}.")
     else:
         notes.append("Item 5 (end hold-downs) is not claimed.")
-    notes += _item_notes(graded)
+    notes += _item_notes(graded) if methods else []
     if any(text.startswith(_NOT_COUNTED) for s in graded for text in s.evaluation.not_taken):
         notes.append("The attic is not counted as a story (IRC R325.6). Its gable walls are in "
                      "item 2.")
@@ -340,9 +344,11 @@ def _other_table(model: ResolvedModel, lines: Sequence[SheetLine]) -> ScheduleTa
                          ("LINE", "WALL", "LENGTH", "WHY"), tuple(rows))
 
 
-def _key(lines: Sequence[SheetLine], holds: Sequence[HoldDown]) -> NoteBlock:
+def _key(lines: Sequence[SheetLine], holds: Sequence[HoldDown], grid: bool) -> NoteBlock:
     grades = [grade for s in lines for _mark, grade in s.panels]
     rows = [("○", "Braced wall line. Lines that stack from floor to floor share one mark.")]
+    if grid:
+        rows.append(("○", "Drawn thin: a line on another floor, to measure from."))
     if any(g.contributes_in > 0.0 for g in grades):
         rows.append(("■", "Braced wall panel: 1.2 is panel 2 on line 1."))
     if any(g.contributes_in <= 0.0 for g in grades):
@@ -355,9 +361,10 @@ def _key(lines: Sequence[SheetLine], holds: Sequence[HoldDown]) -> NoteBlock:
                      numbered=False)
 
 
-def _notes(model: ResolvedModel, storey: str, lines: Sequence[SheetLine]) -> NoteBlock:
+def _notes(model: ResolvedModel, storey: str, lines: Sequence[SheetLine],
+           strings: str) -> NoteBlock:
     """Sentences, numbered: what to build, what to check on site."""
-    notes: list[str] = []
+    notes = [strings] if strings else []
     methods = {g.panel.method for s in lines for _mark, g in s.panels}
     storeys = model.plan.level_of(storey)
     if methods:

@@ -6,8 +6,10 @@ By view id, never by sheet number: a house moves its views between sheets.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from typing import TYPE_CHECKING
+
+from typehaus.model.enums import SliceKind
 
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
@@ -176,23 +178,28 @@ def selects(selector: str, view_id: str) -> bool:
 
 
 def detail_trades(model: ResolvedModel) -> dict[str, tuple[str, ...]]:
-    """View id -> ``Slice.trades``, for the authored details that name theirs."""
-    found = {f"detail.{s.tag}": s.trades for s in model.plan.elements_of_kind("Slice")
-             if s.trades}
+    """View id -> ``Slice.trades``, for the authored details and sections that name theirs."""
+    found = {f"{'section' if s.kind is SliceKind.SECTION else 'detail'}.{s.tag}": s.trades
+             for s in model.plan.elements_of_kind("Slice") if s.trades}
     if unknown := {t for trades in found.values() for t in trades} - set(TRADE_VIEWS):
         raise ValueError(f"Slice.trades names no trade: {', '.join(sorted(unknown))}")
     return found
 
 
 def views_for(trades: Iterable[str], view_ids: Iterable[str],
-              named: Mapping[str, tuple[str, ...]]) -> tuple[str, ...]:
+              named: Mapping[str, tuple[str, ...]],
+              unframed: Collection[str] = ()) -> tuple[str, ...]:
     """The ``view_ids`` any of ``trades`` works from, in the order given; ``named`` is
-    :func:`detail_trades`."""
+    :func:`detail_trades`, ``unframed`` what ``framing_views.framing_left_out`` takes from the
+    framing trade alone."""
+    def works_from(trade: str, view_id: str) -> bool:
+        if view_id in named:
+            return trade in named[view_id]
+        return not (trade == "framing" and view_id in unframed) and any(
+            selects(selector, view_id) for selector in TRADE_VIEWS.get(trade, ()))
+
     trades = tuple(trades)
-    selectors = [selector for trade in trades for selector in TRADE_VIEWS.get(trade, ())]
-    return tuple(view_id for view_id in view_ids
-                 if (any(t in named[view_id] for t in trades) if view_id in named else
-                     any(selects(selector, view_id) for selector in selectors)))
+    return tuple(v for v in view_ids if any(works_from(trade, v) for trade in trades))
 
 
 def item_trades(check_ids: Iterable[str]) -> frozenset[str] | None:

@@ -9,7 +9,7 @@ import type { PanelId } from "./panels";
 import { locateUid } from "./locate";
 import { hidingKey } from "./locatorVisibility";
 import { planBoundsOf, type PlanBounds } from "../model/elementBounds";
-import { levelsOf } from "../model/levels";
+import { level3dKey, levels3dOf, levelsOf, ROOF_LEVEL_KEY } from "../model/levels";
 import { visibilityKeyLabel, type VisibilityKey } from "../model/tradeVisibility";
 import { breakpointForWidth } from "../theme/breakpoints";
 
@@ -65,12 +65,14 @@ export const createLocatorSlice: StateCreator<StoreState, [], [], LocatorSlice> 
       return false;
     }
     const placed = located.map((entry) => entry.uid);
-    const storey = located.find((entry) => entry.hit.storey)?.hit.storey ?? state.activeStorey;
+    const filed = located.find((entry) => entry.hit.storey);
+    const storey = filed?.hit.storey ?? state.activeStorey;
 
     // Reveal what a chip or a hidden 3D level would otherwise keep off screen, and say so.
     const revealed = [...new Set(placed.map((uid) => hidingKey(model, uid, state.visibleTrades))
       .filter((key): key is NonNullable<typeof key> => key !== null))];
-    const level = storey ? levelsOf(model).find((l) => l.storeys.includes(storey))?.key : undefined;
+    const shownOn = filed && storey ? level3dKey(model, filed.uid, storey) : storey;
+    const level = shownOn ? levels3dOf(model).find((l) => l.storeys.includes(shownOn))?.key : undefined;
     const unhideLevel = state.viewMode !== "2d" && level && state.hiddenLevels.includes(level);
 
     const bounds = planBoundsOf(model, placed);
@@ -104,7 +106,7 @@ export const createLocatorSlice: StateCreator<StoreState, [], [], LocatorSlice> 
     if (revealed.length) {
       state.toast(`Showing ${revealed.map(visibilityKeyLabel).join(", ")} — Back hides ${revealed.length === 1 ? "it" : "them"} again`);
     }
-    if (unhideLevel) state.toast(`Showing level ${level} in 3D`);
+    if (unhideLevel) state.toast(`Showing ${level === ROOF_LEVEL_KEY ? "the roof" : `level ${level}`} in 3D`);
     if (located.length < uids.length) {
       state.toast(`${uids.length - located.length} of ${uids.length} elements have no geometry to show`);
     }

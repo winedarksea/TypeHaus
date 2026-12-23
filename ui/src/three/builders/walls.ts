@@ -28,7 +28,7 @@ import {
 } from "../planGeometry";
 import { makeSurfaceMesh, standardMaterial } from "../surfaces";
 import { registerMemberPicks, tagTrades } from "./registry";
-import { buildSkinAbovePlate, buildWallSkinMembers } from "./wallSkin";
+import { buildWallSkinMembers } from "./wallSkin";
 import type { Trade } from "../../state/vocabulary";
 import { createArchRingGeometry } from "./archRing";
 import { wallBandShapes, type ArchSoffitCylinder } from "./wallBandShape";
@@ -79,6 +79,7 @@ export function layerDrawsBandSolid(
 // members (→ "framing" trade, WP8). World plan (x,y) maps to three (x, z); height runs
 // along +Y. Centered on (cx,cz). Raked (ToRoof) walls extrude to their actual sloped top,
 // not the flat bounding height, so the roof they carry stays visible from outside.
+// Skin above the plate is a separate call (`buildSkinAbovePlate`): it lifts with the roof.
 export function buildWall(
   tradeGroups: Record<Trade, THREE.Group>,
   w: Wall,
@@ -266,7 +267,6 @@ export function buildWall(
   registerMemberPicks(tradeGroups.framing, framingFirstIndex, picks);
   registerMemberPicks(body, skinFirstIndex, picks);
   byUid.set(w.uid, mats);
-  buildSkinAbovePlate(tradeGroups, body, w, center, mode, palette, picks, byUid, materials);
 }
 
 /** The metal-panel profile a wall layer renders with, or null for an untextured one.

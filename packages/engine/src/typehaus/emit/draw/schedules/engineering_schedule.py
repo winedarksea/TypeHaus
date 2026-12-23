@@ -26,7 +26,7 @@ _KINDS = {
     "column_support": "Columns standing on a foundation wall",
     "deck_post": "Concrete deck column and its footing",
     "deck_tie": "Deck tied to the building beside it",
-    "girder_footing": "Footing under a girder post",
+    "girder_footing": "Footing under a wall that carries a beam",
     "glulam_beam": "Glulam deck beam",
     "lateral_system": "Wind path through the roof deck to the walls",
     "post_bearing": "Post bearing on framing",
