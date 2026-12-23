@@ -316,7 +316,7 @@ def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> Schedul
     if any(hold.at is not None and hold.line is not None for hold in holds):
         cast_on = hold_sheets(model, (hold.tag for hold in holds))
         notes.append("A line ends at the outside corner of the sheathing."
-                     + (f" To set one in the forms, use {cast_on}: it measures from concrete."
+                     + (f" To set one in the forms, use {cast_on}, measured from concrete."
                         if cast_on else ""))
     notes += [f"A panel end hold-down needs {MIN_END_HOLDOWN_LB:.0f} lb or more (IRC Figure "
              "R602.10.7)."]
