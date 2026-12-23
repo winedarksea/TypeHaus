@@ -64,7 +64,7 @@ def notes_band(blocks, left: float, top: float, size, width: float) -> list[list
     if not rest:
         return []
     count = max(1, int((width + BAND_GAP_IN) / (NOTES_W_IN + BAND_GAP_IN)))
-    rows = max(len(p) for p in rest)
+    rows = max(len(p) - (p[0] == "") for p in rest)   # a column starts with no blank line
     while True:
         columns, left_over = [], rest
         while left_over and len(columns) < count:

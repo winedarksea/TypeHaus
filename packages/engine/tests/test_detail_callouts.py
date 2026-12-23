@@ -85,6 +85,9 @@ def test_a_detail_names_every_drawing_that_calls_it(catlin_model_ro, catlin_shee
     calls = called_from(catlin_model_ro)
     assert any(k.startswith("detail.wall_foundation:") and "S-100" in v for k, v in calls.items())
     assert any(v.count("A-30") > 1 for v in calls.values())
+    heads = [v for k, v in calls.items() if k.endswith(".head")]
+    assert any("A-602" in v for v in heads)  # a window row cites its head, a door's does not
+    assert any("A-601" in v for v in calls.values()) and not any("A-601" in v for v in heads)
 
 
 def test_a_callout_is_a_polyline_and_never_a_symbol(catlin_model_ro):
