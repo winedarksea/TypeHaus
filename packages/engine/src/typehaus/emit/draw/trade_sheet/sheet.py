@@ -5,11 +5,9 @@ scale that leaves room for its key, notes and tables. Nothing is shown out of it
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
-
-from shapely.geometry import Polygon
 
 from typehaus.emit.draw._shared import wall_face_bounds
 from typehaus.emit.draw.datum import model_at_level
@@ -21,7 +19,6 @@ from typehaus.emit.draw.floor_sheet.part import (
     StoreyView,
     match_height,
     storey_key,
-    storey_views,
 )
 from typehaus.emit.draw.floor_sheet.refs import emit_match_line
 from typehaus.emit.draw.floor_sheet.walls import cut_walls
@@ -31,7 +28,20 @@ from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_geometry import PAD_IN, content_box, keep_out, viewport_box
-from typehaus.emit.draw.trade_sheet.context import emit_context, emit_room_names
+from typehaus.emit.draw.trade_sheet import inset
+from typehaus.emit.draw.trade_sheet.context import (
+    emit_context,
+    emit_room_names,
+    house_walls,
+)
+from typehaus.emit.draw.trade_sheet.sides import (
+    cut_height,
+    lone_side,
+    on_side,
+    sides_of,
+    trade_views,
+    way,
+)
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -42,8 +52,6 @@ _GAP_IN, _ARROW_IN, _ROW_IN = 0.35, 0.80, 0.24
 _TABLES_IN = 8.0       #: what the scale leaves beside the plan where it can
 _LEAST_TABLES_IN = 3.5
 _ROOMY_IN, _INSET_IN = 11.0, 0.4
-_STRIP_IN = 0.40       #: paper between a wall and the match line past it
-_PAD_M2 = 4.0          #: a slab this small is a machine's pad, not a floor
 _NOTES_IN = 4.2        #: the measure the notes are set to, under the key
 _FAR = 1e6
 _CROP_AIR_IN = 12.0    #: model inches round an enlarged plan's rooms
@@ -85,50 +93,6 @@ class Trade:
     build: Any = None       #: the bare plan the DXF set and the viewer draw
 
 
-def trade_views(model: ResolvedModel, storey: str, paper: tuple[float, float], trade: Trade,
-                ) -> tuple[StoreyView, ...]:
-    """The sheets ``storey`` takes for ``trade``, cut where the floor plan is. ``model`` is the
-    level's."""
-    base, own = f"{trade.family}.{storey}", storey_views(model, storey, paper)
-    strip = match_height(model, storey) if own[0].half else None
-    if strip is None:
-        return (StoreyView(base),)
-    at = [p[1] / M_PER_IN for p in trade.points(model, storey)]
-    cut = cut_height(model, storey, strip)
-    has = {"S": any(y < cut for y in at), "N": any(y >= cut for y in at)}
-    first = own[0]
-    sides = [(first.half, first.name, first.beyond.split(" F")[0])]
-    sides.append(("N" if first.half == "S" else "S", sides[0][2], first.name))
-    shown = [side for side in sides if has[side[0]]] or sides[:1]
-    ids = {half: base if i == 0 else f"{base}.{name.split()[0].lower()}"
-           for i, (half, name, _b) in enumerate(shown)}
-    out = []
-    for half, name, beyond in shown:
-        far = "N" if half == "S" else "S"
-        # No sheet of this trade past the line: the cut stands, with nothing to point at.
-        out.append(StoreyView(ids[half], half, name, *(
-            (beyond, ids[far]) if far in ids else ("", ""))))
-    return tuple(out)
-
-
-def cut_height(model: ResolvedModel, storey: str, strip: tuple[float, float]) -> float:
-    """The match line's own y (model inches): in the open strip, across no machine or its pad."""
-    machines = [Polygon(o.footprint) for o in model.canvas_objects
-                if o.storey == storey and o.domain == "mechanical" and len(o.footprint) >= 3]
-    pads = [Polygon(s.outline) for s in model.solids if s.storey == storey
-            and s.category == "slab" and len(s.outline) >= 3]
-    stood = [shape.bounds for shape in
-             (*machines, *(p for p in pads if p.area < _PAD_M2
-                           and any(p.intersects(m) for m in machines)))]
-    low = min(strip[0] + _STRIP_IN * 12.0 / LARGEST, (strip[0] + strip[1]) / 2.0)
-    y = low
-    while y < strip[1] - 6.0:
-        if not any(b[1] / M_PER_IN - 2.0 < y < b[3] / M_PER_IN + 2.0 for b in stood):
-            return y
-        y += 2.0
-    return low
-
-
 def trade_sheet(trade: Trade, storey: str, view: StoreyView | None = None) -> Any:
     """The ``SceneFn`` of one trade plan."""
 
@@ -142,7 +106,11 @@ def trade_sheet(trade: Trade, storey: str, view: StoreyView | None = None) -> An
     def beside(house: ResolvedModel, members) -> list[ScheduleBlock]:
         level = model_at_level(house, storey)
         here = view or trade_views(level, storey, current_paper(), trade)[0]
-        return _blocks(_drawn(trade, house, level, storey, members[0][2], here)[1])
+        scale = members[0][2]
+        drawn = _drawn(trade, house, level, storey, scale, here)[1]
+        for _c, extra in _insets(trade, house, level, storey, (scale, ""), current_paper())[:1]:
+            drawn = inset.joined(drawn, extra)
+        return _blocks(drawn)
 
     scene.sheet_blocks = beside           # type: ignore[attr-defined]
     scene.func = trade.build              # type: ignore[attr-defined]
@@ -185,10 +153,12 @@ def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, 
     held = view_scale()
     if held is not None:
         c, drawn = _drawn(trade, house, level, storey, held[0], view)
-        return _alone(trade, storey, held, paper, c, drawn)
+        return _alone(trade, storey, held, paper, c, drawn,
+                      _insets(trade, house, level, storey, held, paper))
     _vx, _vy, vw, vh = viewport_box(paper)
     vh -= CAPTION_IN
     rungs = [rung for rung in ARCH_SCALES if rung[0] <= LARGEST]
+    bare = None
     for beside in (_TABLES_IN, _LEAST_TABLES_IN, 0.0):
         for rung in rungs:
             if not all(_could_fit(level, storey, rung[0], v, vw - beside, vh) for v in views):
@@ -203,26 +173,45 @@ def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, 
                 fitted[each.id] = (c, drawn)
             if len(fitted) == len(views):
                 key = storey_key(house, storey, view) if view.beyond_view else None
-                return compose(f"{trade.family}-{storey}", rung, paper, *fitted[view.id], key)
+                insets = _insets(trade, house, level, storey, rung, paper)
+                scene = compose(f"{trade.family}-{storey}", rung, paper, *fitted[view.id], key,
+                                insets)
+                if scene is not None:
+                    return scene
+                bare = bare or (rung, *fitted[view.id], key)
+    if bare is not None:
+        name = f"{trade.family}-{storey}"
+        report(_LOG, "lost", "the inset past the match line", "no room beside the plan",
+               "%s: no room for its inset", name)
+        return compose(name, bare[0], paper, *bare[1:])
     raise ValueError(f"no scale holds the {trade.family} plan of {storey!r}")
+
+
+def _insets(trade: Trade, house, level, storey: str, rung, paper) -> list[tuple[Canvas, Drawn]]:
+    """The lone side's plan at ``rung``, whole and then cropped closer; none for no lone side."""
+    lone = lone_side(level, storey, paper, trade)
+    if lone is None:
+        return []
+    whole, _all = _drawn(trade, house, level, storey, rung[0], lone)
+    side = whole.bounds()
+    at = next(at[0] for (half, *_n), at in sides_of(level, storey, paper, trade)
+              if half == lone.half)
+    out = []
+    for window in inset.windows(side or (*at, *at), at):
+        c, drawn = _drawn(trade, house, level, storey, rung[0], None, window)
+        inset.captioned(c, f"{lone.name}, {way(lone)} OF THE MATCH LINE", f"SCALE {rung[1]}")
+        out.append((c, drawn))
+    return out
 
 
 def _could_fit(level, storey: str, scale: float, view: StoreyView, vw: float, vh: float) -> bool:
     """Whether the walls alone would: a cheap no."""
-    walls = [w for w in cut_walls(level, storey) if _on_side(level, storey, view, w)]
+    walls = [w for w in house_walls(level, storey) if on_side(level, storey, view, w)]
     faces = wall_face_bounds(walls)
     if faces is None:
         return True
     x0, x1, y0, y1 = (v / M_PER_IN * scale / 12.0 for v in faces)
     return x1 - x0 <= vw and y1 - y0 <= vh
-
-
-def _on_side(level, storey: str, view: StoreyView, wall) -> bool:
-    strip = match_height(level, storey) if view.half else None
-    if strip is None:
-        return True
-    north = sum(p[1] for p in wall.axis) / 2.0 / M_PER_IN > strip[0]
-    return north is (view.half == "N")
 
 
 def _size(c: Canvas) -> tuple[float, float]:
@@ -242,8 +231,9 @@ def _drawn(trade: Trade, house, level, storey: str, scale: float, view: StoreyVi
     window = crop if y is None else (
         (-_FAR, -_FAR, _FAR, y) if half == "S" else (-_FAR, y, _FAR, _FAR))
     c = Canvas(scale, window)
-    emit_context(c, level, storey)
-    if y is not None and view is not None and view.beyond_view:
+    emit_context(c, level, storey, list(trade.points(level, storey)))
+    if y is not None and view is not None and (view.beyond_view or lone_side(
+            level, storey, current_paper(), trade) not in (None, view)):
         _match(c, house, level, storey, view, y)
     drawn = trade.draw(Plan(c, house, level, storey,
                             lambda: emit_room_names(c, level, storey), crop is not None))
@@ -251,31 +241,42 @@ def _drawn(trade: Trade, house, level, storey: str, scale: float, view: StoreyVi
 
 
 def _match(c: Canvas, house, level, storey: str, view: StoreyView, y: float) -> None:
-    walls = [w for w in cut_walls(level, storey) if _on_side(level, storey, view, w)]
+    walls = [w for w in cut_walls(level, storey) if on_side(level, storey, view, w)]
     faces = wall_face_bounds(walls) or (0.0, 0.0, 0.0, 0.0)
-    where = view_index(house).where(view.beyond_view)
+    where = view_index(house).where(view.beyond_view) if view.beyond_view else "INSET"
     side = "NORTH" if view.half == "S" else "SOUTH"
     out = {"W": faces[0] / M_PER_IN - 0.2 * c.per, "E": faces[1] / M_PER_IN + 0.2 * c.per}
     emit_match_line(c, y, Faces(faces, out=out), view.half == "S", (
         "MATCH LINE", f"{view.beyond}, {side}" + (f": SEE {where}" if where else "")))
 
 
-def _alone(trade: Trade, storey: str, held, paper, c: Canvas, drawn: Drawn) -> Scene:
+def _alone(trade: Trade, storey: str, held, paper, c: Canvas, drawn: Drawn,
+           insets: Sequence[tuple[Canvas, Drawn]] = ()) -> Scene:
     """A view placed among others, its key beside it: no more paper than it needs. Its tables
     and notes are the sheet's (``sheet_blocks``)."""
     b = c.bounds() or (0.0, 0.0, 1.0, 1.0)
+    nodes = c.finished()
+    if insets:      # beside the plan's foot
+        extra, more = insets[0]
+        drawn = inset.joined(drawn, more)
+        nodes += inset.set_down(extra, (0.0, 0.0),
+                                lambda _x, _y: (b[2] + _GAP_IN * c.per, b[1]))
+        wide, high = (v * c.per for v in inset.size(extra))
+        b = (b[0], b[1], b[2] + _GAP_IN * c.per + wide, max(b[3], b[1] + high))
     key, size = _key(held[0], (b[2] + _GAP_IN * c.per, b[3]), drawn.key)
     if drawn.key:
         b = (b[0], min(b[1], b[3] - size[1] * c.per), b[2] + (_GAP_IN + size[0]) * c.per, b[3])
     w, h = (b[2] - b[0]) / c.per, (b[3] - b[1]) / c.per
     frame = Frame(paper=paper, viewport=(0.0, 0.0, w, h), scale=held[0], scale_label=held[1],
                   center=((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0))
-    return Scene(name=f"{trade.family}-{storey}", nodes=(*c.finished(), *key.finished()),
+    return Scene(name=f"{trade.family}-{storey}", nodes=(*nodes, *key.finished()),
                  frame=frame)
 
 
-def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan) -> Scene:
-    """The plan at the top left; key, notes and tables in the paper beside it."""
+def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan,
+            insets: Sequence[tuple[Canvas, Drawn]] = ()) -> Scene | None:
+    """The plan at the top left; key, notes and tables in the paper beside it, and the first of
+    ``insets`` that fits in what is left. ``None`` where none of them does."""
     vx, vy, vw, vh = viewport_box(paper)
     top, right, per = vy + vh, vx + vw, 12.0 / rung[0]
     arrow = (right - _ARROW_IN, top - _ARROW_IN, right, top + PAD_IN)
@@ -299,6 +300,9 @@ def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan) -> Scene:
         corner = key_plan.rect(paper)
         nodes += key_plan.nodes(model_at(corner[0], corner[3]), per)
     pieces: tuple = ()
+    taken: list = []
+    if insets:
+        drawn = inset.joined(drawn, insets[0][1])
     if beside:
         x0 = left + w + _GAP_IN
         key, size = _key(rung[0], model_at(x0, vy + vh), drawn.key)
@@ -306,6 +310,17 @@ def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan) -> Scene:
         avoid = tuple(r for r in (arrow, keep_out(paper), corner) if r is not None)
         pieces = _tables(name, drawn, paper,
                          (x0, content_box(paper)[1] + 0.1, right, vy + vh), size, avoid)
+        taken = [(x0, vy + vh - size[1], x0 + size[0], vy + vh)]
+    if insets:
+        taken = [(left, top - h, left + w, top), *taken, *(
+            r for r in (arrow, keep_out(paper), corner) if r is not None), *(
+            (p.x, p.bottom, p.x + p.laid.width, p.top) for p in pieces)]
+        spots = ((i, inset.free_spot(inset.size(i), (vx, vy + CAPTION_IN, right, vy + vh), taken))
+                 for i, _drawn_there in insets)
+        found = next(((i, spot) for i, spot in spots if spot is not None), None)
+        if found is None:
+            return None
+        nodes += inset.set_down(*found, model_at)
     cx, cy = model_at(vx + vw / 2.0, vy + vh / 2.0)
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), center=(cx, cy), scale=rung[0],
                   scale_label=rung[1])

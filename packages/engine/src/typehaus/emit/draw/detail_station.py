@@ -59,6 +59,10 @@ def _clear_limits(model, cond, wall):
             lo -= opening.pocket_run_m
         ends = [along(hx0 + hux * a, hy0 + huy * a) for a in (lo, hi)]
         blocked.append((min(ends) - _OPENING_CLEAR_M, max(ends) + _OPENING_CLEAR_M))
+    for well in model.window_wells:   # its courses would stand in for the soil
+        if well.wall_tag in tags:
+            ends = [along(*point) for point in well.outer_ring]
+            blocked.append((min(ends) - _OPENING_CLEAR_M, max(ends) + _OPENING_CLEAR_M))
     return length, span_lo + _OPENING_CLEAR_M, span_hi - _OPENING_CLEAR_M, blocked
 
 

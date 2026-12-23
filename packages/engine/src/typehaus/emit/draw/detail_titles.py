@@ -7,27 +7,32 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 
 from typehaus.emit.draw.callouts import DetailPage
+from typehaus.emit.draw.detail_names import place
 from typehaus.model.enums import ConditionKind
 
 SERIES_TITLES = {
     ConditionKind.WALL_FOUNDATION: "Wall to foundation details",
     ConditionKind.WALL_SLAB: "Wall at slab details",
     ConditionKind.STOREY_STACK: "Floor line details",
-    ConditionKind.STACK_WIDTH_CHANGE: "Stack width change details",
-    ConditionKind.ASSEMBLY_CHANGE: "Assembly jog details",
+    ConditionKind.STACK_WIDTH_CHANGE: "Wall step details",
+    ConditionKind.ASSEMBLY_CHANGE: "Wall change details",
     ConditionKind.OPENING_PERIMETER: "Opening details",
     ConditionKind.WALL_ROOF: "Wall to roof details",
     ConditionKind.ROOF_RIDGE: "Roof ridge details",
 }
 #: Caption words that say no more than the series does.
 _GENERIC = frozenset({"framed", "wall", ""})
+#: Library titles as the page title says them.
+_PLAIN = {"rim band": "exterior wall", "interior rim": "interior wall",
+          "stack shelf": "exterior wall", "interior stack shelf": "interior wall",
+          "wall on foundation": "exterior wall"}
 _OPENING_WORDS = (" opening", " window", " door")
 _METALS = ("steel", "aluminum")
 
 
 def page_titles(model, pages: Sequence[DetailPage],
                 captions: Mapping[tuple[str, None], str]) -> dict[str, str]:
-    """``sheet -> title``, no two alike. ``captions`` are ``view_titles.detail_titles``."""
+    """``sheet -> title``, no two alike. ``captions`` are ``view_titles.assembly_titles``."""
     many = {kind for kind, n in Counter(page.kind for page in pages).items() if n > 1}
     sidings = {kind: {_siding(captions[(item.key, None)]) for page in pages
                       if page.kind is kind for _cell, item in page.cells} for kind in many}
@@ -49,8 +54,10 @@ def _title(model, page: DetailPage, captions, sidings: set[str] | None) -> str:
     by_unit: dict[str, dict[str, None]] = {}
     for _cell, item in page.cells:
         unit = _unit(model, item) if opening else ""
-        by_unit.setdefault(unit, {})[_place(captions[(item.key, None)], opening,
-                                            sidings or set())] = None
+        where = _place(captions[(item.key, None)], opening, sidings or set())
+        if where.startswith("unheated wall"):
+            where = place(model, item).lower() or where
+        by_unit.setdefault(unit, {})[where] = None
     if len(by_unit) == 1 and (unit := next(iter(by_unit))):
         series = f"{unit.capitalize()} details"
     if sidings is None:
@@ -73,6 +80,7 @@ def _head(caption: str, opening: bool) -> str:
     word = caption.partition(":")[0].partition(",")[0]
     for tail in _OPENING_WORDS if opening else ():
         word = word.removesuffix(tail)
+    word = _PLAIN.get(word.lower(), word)
     return "" if word.lower() in _GENERIC else word[:1].lower() + word[1:]
 
 
