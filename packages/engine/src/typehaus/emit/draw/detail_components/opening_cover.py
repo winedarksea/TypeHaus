@@ -176,6 +176,15 @@ def with_cover_key(model, derived, scene: Scene) -> Scene:
     return scene.model_copy(update={"nodes": (*scene.nodes, *key)})
 
 
+def scheduled_depth_only(model, opening, scene: Scene) -> Scene:
+    """``scene`` without a frame string that measures other than the schedule prints."""
+    want = frame_depth_text(model, opening)
+    return scene.model_copy(update={"nodes": tuple(
+        node for node in scene.nodes if not (
+            isinstance(node, ArchDimension) and (found := _LETTERED.match(node.text or ""))
+            and found["depth"] != want))})
+
+
 def cover_faults(model, derived, scene: Scene) -> list[tuple[str, str]]:
     """``(mark, what disagrees)``: every row the schedule sends to this enlarged detail must
     find its own depth lettered here, and the drawn unit must measure what its row says."""

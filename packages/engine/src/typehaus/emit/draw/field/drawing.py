@@ -74,6 +74,13 @@ class Drawing:
         return out
 
     @cached_property
+    def measured(self) -> dict[int, tuple[tuple[float, float], tuple[float, float]]]:
+        """Dimension figure -> the two ends it measures between, paper inches."""
+        from typehaus.emit.draw.field.figures import measured
+
+        return measured(self)
+
+    @cached_property
     def inked(self) -> list[tuple[int, Rect]]:
         """Node index and bounds of everything drawn; lettering as the print measures it."""
         from typehaus.emit.draw.stamp_clear import _shapes
@@ -209,17 +216,19 @@ class Drawing:
                 said[node.text or feet_inches_8th(math.dist(node.p0, node.p1))] += 1
         return said
 
-    def part(self, window: Rect, others: Sequence[Rect] = ()) -> Scene:
-        """The nodes that show in ``window``. Lettering its edge would cut is left to the one of
-        ``others`` that shows it whole: half a dimension reads as another dimension."""
+    def part(self, window: Rect, others: Sequence[Rect] = (), air: float = 0.0) -> Scene:
+        """The nodes that show in ``window``. Lettering its edge would cut, or that stands
+        nearer than ``air`` to it, is left to the one of ``others`` that shows it whole: half a
+        dimension reads as another dimension."""
         from typehaus.emit.draw.field.tiles import inside
 
         shown = {i for i, bounds in self.inked if overlaps(bounds, window)}
+        clear = window[0] + air, window[1] + air, window[2] - air, window[3] - air
         nodes: list[IRNode] = []
         for i in sorted(shown):
             node = self.scene.nodes[i]
             letter = self.letters.get(i)
-            if letter is not None and not inside(letter[0], window) and any(
+            if letter is not None and not inside(letter[0], clear) and any(
                     inside(letter[0], other) for other in others):
                 node = _unlettered(node)
             if node is not None:

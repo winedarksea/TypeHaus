@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from typehaus.emit.draw.open_items import item_ref, open_items_table
+from typehaus.emit.draw.open_items import OpenItem, item_ref, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.component_words import material_name, us_spelling
 from typehaus.emit.draw.schedules.door_open_items import (
@@ -48,17 +48,28 @@ _LOCKS = {"entry": "Keyed entry", "passage": "Passage, no lock", "privacy": "Pri
 _UNHEATED = frozenset({"garage", "unconditioned"})
 
 
+def unit_rows(model, openings, spec_of, marks, facts, estimates) -> list[tuple]:
+    """``(opening, its row)`` in the schedule's order."""
+    refs = detail_refs(model)
+    return located(model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs, estimates))
+                           for o in openings), alike=4, column=2, noun="door")
+
+
+def open_item_rows(model, openings, spec_of, marks, facts) -> list[OpenItem]:
+    return door_open_items(
+        model, openings, spec_of, marks, facts, _fire_text,
+        lambda o: _lacks_u(spec_of[o.tag]) and not _unheated(model, o))
+
+
 def door_tables(model, openings, doors, marks) -> list[ScheduleBlock]:
     from typehaus.emit.draw.schedules.door_hardware import hardware_set_marks, hardware_tables
     from typehaus.emit.draw.schedules.openings import measured
 
-    facts, refs = code_facts(model), detail_refs(model)
+    facts = code_facts(model)
     spec_of = {o.tag: doors.get(o.type_ref or "") for o in openings}
     estimates = clear_estimates(openings)
     sets = hardware_set_marks(model)
-    rows = counted(located(
-        model, ((o, _unit_row(model, o, spec_of[o.tag], marks, facts, refs, estimates))
-                for o in openings), alike=4, column=2, noun="door"))
+    rows = counted(row for _o, row in unit_rows(model, openings, spec_of, marks, facts, estimates))
     kinds: dict[str, list] = {}
     for opening in openings:
         kinds.setdefault(opening.type_ref or NONE, []).append(opening)
@@ -71,9 +82,7 @@ def door_tables(model, openings, doors, marks) -> list[ScheduleBlock]:
         ScheduleTable("DOOR TYPES", types, unchosen_cells(types, type_rows, PRODUCT)),
         NoteBlock("DOOR NOTES", _notes(model, openings, spec_of, marks, facts, estimates,
                                        {*columns, *types}, {row[-1] for row in body}))]
-    items = door_open_items(
-        model, openings, spec_of, marks, facts, _fire_text,
-        lambda o: _lacks_u(spec_of[o.tag]) and not _unheated(model, o))
+    items = open_item_rows(model, openings, spec_of, marks, facts)
     if (gaps := open_items_table(model, items)) is not None:
         tables.append(gaps)
     return [*tables, *hardware_tables(model, marks), _elevations(model, kinds, spec_of, marks)]

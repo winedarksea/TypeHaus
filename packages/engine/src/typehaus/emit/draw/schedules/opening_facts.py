@@ -291,20 +291,20 @@ def plain(model: ResolvedModel, text: str) -> str:
 
 def located(model: ResolvedModel, pairs: Iterable[tuple], alike: int, column: int,
             noun: str) -> list[tuple]:
-    """The rows of ``(opening, row)`` pairs. Rows with the same first ``alike`` cells that then
-    differ take a place in ``column``: ``BED, north unit``."""
+    """``(opening, row)`` pairs. Rows with the same first ``alike`` cells that then differ take
+    a place in ``column``: ``BED, north unit``."""
     groups: dict[tuple, list[tuple]] = {}
     for opening, row in pairs:
         groups.setdefault(row[:alike], []).append((opening, row))
     out = []
     for group in groups.values():
         if len({row for _opening, row in group}) == 1:
-            out += [row for _opening, row in group]
+            out += group
             continue
-        rows = {opening.tag: row for opening, row in group}
+        pairs_of = {opening.tag: (opening, row) for opening, row in group}
         for tag, place in _ranked(model, [opening for opening, _row in group], noun):
-            row = rows[tag]
-            out.append((*row[:column], f"{row[column]}, {place}", *row[column + 1:]))
+            opening, row = pairs_of[tag]
+            out.append((opening, (*row[:column], f"{row[column]}, {place}", *row[column + 1:])))
     return out
 
 

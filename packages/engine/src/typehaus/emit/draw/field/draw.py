@@ -12,6 +12,7 @@ from typehaus.emit.draw.field.overview import draw_tags, link_zones, whole_plan
 from typehaus.emit.draw.field.pages import COLUMN_ROWS, FieldPage, FieldSheet
 from typehaus.emit.draw.field.signs import SignRoom
 from typehaus.emit.draw.field.strip import Strip, draw_match_lines, draw_strip
+from typehaus.emit.draw.field.tiles import Tile
 from typehaus.emit.draw.paper import LEDGER, NTS_LABEL
 from typehaus.emit.draw.pdf_navigation import add_link, add_place
 from typehaus.emit.draw.print_report import on_sheet, report_scene
@@ -80,6 +81,12 @@ def draw_page(pdf, model, sheet: FieldSheet, index: int, home: str = "", *,
         if drawing.caption is not None:
             under += _names(drawing.caption, sheet.title)
             add_place(label, drawing.caption.bubble, content_box(LEDGER), sheet.number)
+    if page.key is not None:
+        drawing, rects = page.key
+        strip["key"] = (drawing, [Tile(r, r) for r in rects], "ABCDEFGH", None)
+    if sheet.parents:
+        under += [sheet.phase, "Site page. The numbered sheets govern: "
+                  + ", ".join(sheet.parents)]
     for drawing, rect in page.keys:
         _place(fig, drawing, drawing.ink, (rect[0], rect[1]), label)
     if page.legend:

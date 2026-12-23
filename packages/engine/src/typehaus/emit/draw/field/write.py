@@ -16,6 +16,7 @@ from typehaus.emit.draw.field.front import (
     cover_blocks,
     index_block,
     legend_columns,
+    task_block,
 )
 from typehaus.emit.draw.field.overview import with_overviews
 from typehaus.emit.draw.field.pages import FieldPage, FieldSheet, plan_sheet
@@ -83,18 +84,38 @@ def folded(sheets: Sequence[SheetSpec]) -> list[tuple[SheetSpec, tuple[str, ...]
 def plan_set(sheets: Sequence[SheetSpec], model: ResolvedModel,
              stamp: ReviewStamp | None = None) -> list[FieldSheet]:
     """Every sheet laid out; the cover last, for its index gives their pages."""
-    planned, cover = plan_sheets(sheets, model, stamp)
+    contents: dict[str, Content] = {}
+    planned, cover = plan_sheets(sheets, model, stamp, contents)
     planned = [sheet for sheet in planned if sheet.pages]
     if cover is not None:
         at, spec, also = cover
-        planned.insert(at, plan_cover(spec, also, [
-            (", ".join((s.number, *s.also)), s.title, len(s.pages)) for s in planned]))
+        tasks = plan_task_pages(sheets, model, stamp, contents)
+        planned[at:at] = [plan_cover(spec, also, [
+            (", ".join((s.number, *s.also)), s.title, len(s.pages)) for s in planned],
+            tasks=tasks), *tasks]
     return planned
 
 
+def plan_task_pages(sheets: Sequence[SheetSpec], model: ResolvedModel, stamp: ReviewStamp | None,
+                    contents: dict[str, Content]) -> list[FieldSheet]:
+    """The task pages (``tasks``) of the whole set ``sheets``; what they are cut from is taken
+    from ``contents``, else built."""
+    from typehaus.emit.draw.field.tasks import is_source, plan_tasks
+
+    for spec in sheets:
+        if spec.number not in contents and is_source(spec):
+            with on_sheet(spec.number), _as_parent(index_of(spec), stamp):
+                contents[spec.number] = _redrawn(sheet_content(spec, model), index_of(spec),
+                                                 stamp)
+    with on_page(index_of(sheets[0])), set_review_stamp(None):
+        return plan_tasks(model, sheets, contents)
+
+
 def plan_sheets(sheets: Sequence[SheetSpec], model: ResolvedModel, stamp: ReviewStamp | None,
+                contents: dict[str, Content] | None = None,
                 ) -> tuple[list[FieldSheet], tuple[int, SheetSpec, tuple[str, ...]] | None]:
-    """Every sheet but the cover laid out, and the cover's place among them."""
+    """Every sheet but the cover laid out, and the cover's place among them. ``contents`` is
+    given what each says."""
     planned: list[FieldSheet] = []
     cover: tuple[int, SheetSpec, tuple[str, ...]] | None = None
     for spec, also in folded(sheets):
@@ -111,6 +132,8 @@ def plan_sheets(sheets: Sequence[SheetSpec], model: ResolvedModel, stamp: Review
                 content = Content(blocks=(*symbols_legend_tables(model), *mark_tables(model)))
         with on_sheet(spec.number), set_title_strip(STRIP_IN), set_review_stamp(None):
             sheet = plan_sheet(spec.number, spec.title, content, also)
+            if contents is not None:
+                contents[spec.number] = content
             if first == _LEGEND:
                 with _as_parent(index_of(spec), None):
                     sheet = _with_legend(sheet, model)
@@ -126,20 +149,24 @@ def _with_legend(sheet: FieldSheet, model: ResolvedModel) -> FieldSheet:
 
 
 def plan_cover(spec: SheetSpec, also: tuple[str, ...], rest: Sequence[tuple[str, str, int]],
-               *, first: int = 1, column: str = "PDF page", absent: str = "") -> FieldSheet:
-    """The cover, on page ``first``, with an index of ``rest``: the sheets after it as
-    ``(numbers, title, how many pages)``, ``absent`` said of one with none here."""
+               *, first: int = 1, column: str = "PDF page", absent: str = "",
+               tasks: Sequence[FieldSheet] = (), listed: bool = True) -> FieldSheet:
+    """The cover, on page ``first``, with an index of ``tasks``, which follow it, where they are
+    ``listed``, and ``rest``: the sheets after them as ``(numbers, title, how many pages)``,
+    ``absent`` said of one with none here."""
     plan = spec.page.keywords["plan"]   # type: ignore[union-attr]
     data = cover_blocks(plan)
 
     def laid(before: int) -> FieldSheet:
-        rows, at = [(COVER, spec.title, str(first))], first + before
+        by_task = task_block(tasks, first + before, column) if listed else ()
+        rows, at = [(COVER, spec.title, str(first))], first + before + sum(
+            len(task.pages) for task in tasks)
         for number, title, pages in rest:
             rows.append((number, title, str(at) if pages else absent))
             at += pages
         with set_title_strip(STRIP_IN), set_review_stamp(None):
             return plan_sheet(spec.number, spec.title, Content(
-                blocks=(index_block(rows, pages=column), *data)))
+                blocks=(*by_task, index_block(rows, pages=column), *data)))
 
     return laid(len(laid(9).pages))   # the index's page numbers move no line of it
 
@@ -179,7 +206,8 @@ def write_field_set(model: ResolvedModel, output: Path, sheets: Sequence[SheetSp
     target = BytesIO()
     with collect_links() as links, PdfPages(target) as pdf:
         for sheet in planned:
-            draw_sheet_pages(pdf, model, sheet, bound[sheet.number], COVER)
+            draw_sheet_pages(pdf, model, sheet, bound.get(
+                sheet.number, index_of(sheets[0])), COVER)
         report_dead_references({*opens, *(label for label, _title in rows)})
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(target.getvalue())

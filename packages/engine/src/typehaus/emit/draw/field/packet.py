@@ -13,7 +13,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from typehaus.emit.draw.field.front import PACKET_TITLE, head_lines, index_block
+from typehaus.emit.draw.field.front import PACKET_TITLE, head_lines, index_block, task_block
 from typehaus.emit.draw.field.overview import draw_tags
 from typehaus.emit.draw.field.pages import FieldPage, FieldSheet
 from typehaus.emit.draw.field.signs import InPacket, SignRoom, sign_page
@@ -25,6 +25,7 @@ from typehaus.emit.draw.field.write import (
     on_page,
     plan_cover,
     plan_sheets,
+    plan_task_pages,
 )
 from typehaus.emit.draw.packet import (
     FRONT,
@@ -87,20 +88,28 @@ def write_field_packets(model: ResolvedModel, index: Sequence[SheetSpec],
     it, ``views`` its drawings by crew key: a page of other sections and details stays out."""
     wanted = {sheet.number for _crew, sheets in chosen for sheet in sheets}
     specs = [spec for spec in index if spec.number in wanted]
-    planned, cover = plan_sheets(specs, model, review_stamp_for(preferences))
+    stamp, contents = review_stamp_for(preferences), {}
+    planned, cover = plan_sheets(specs, model, stamp, contents)
     planned = [sheet for sheet in planned if sheet.pages]
+    called = {trade for crew, _sheets in chosen for trade in crew.trades}
+    tasks = [task for task in plan_task_pages(index, model, stamp, contents)
+             if called & task.trades]
     numbers = frozenset(spec.number for spec in index)
-    drawn = _draw(model, planned, {spec.number: spec for spec in specs}, numbers)
+    drawn = _draw(model, [*tasks, *planned], {spec.number: spec for spec in specs}
+                  | {task.number: index[0] for task in tasks}, numbers)
     out = []
     for crew, sheets in chosen:
         numbered = {sheet.number for sheet in sheets}
         mine = {sheet.number: _pages(sheet, views[crew.key]) for sheet in planned
                 if sheet.number in numbered}
+        ours = [task for task in tasks if task.trades & set(crew.trades)]
+        mine |= {task.number: tuple(range(len(task.pages))) for task in ours}
         cites = {sheet.number: frozenset().union(*(
             drawn.names[sheet.label(page)] for page in mine[sheet.number]))
-            for sheet in planned if sheet.number in mine}
+            for sheet in (*ours, *planned) if sheet.number in mine}
         packet = _Packet(model, make(crew, cites, drawn.open_on),
-                         [s for s in planned if mine.get(s.number)], mine, index, cover)
+                         [s for s in (*ours, *planned) if mine.get(s.number)], mine, index,
+                         cover)
         path = folder / f"{crew.key}_field.pdf"
         out.append(Bound(crew, path, packet.bind(drawn, path, numbers)))
     return out
@@ -174,11 +183,20 @@ class _Packet:
         here = {sheet.number: len(self._of(sheet)) for sheet in self.sheets}
         rest = [(", ".join((s.number, *more)), s.title, here.get(s.number, 0))
                 for s, more in folded(self.index) if s.number != spec.number]
-        return plan_cover(spec, also, rest, first=first, column="Packet page", absent=_ABSENT)
+        return plan_cover(spec, also, rest, first=first, column="Packet page", absent=_ABSENT,
+                          tasks=[sheet for sheet in self.sheets if sheet.parents],
+                          listed=False)   # the front page lists them
 
     def _front(self, sheets: Sequence[FieldSheet], ahead: int) -> FieldSheet:
         rows, at = [], ahead + 1
+        tasks = [sheet for sheet in sheets if sheet.parents]
+        by_task = task_block(tasks, ahead + 1 + sum(
+            len(self._of(sheet)) for sheet in sheets[:1] if tasks and not sheet.parents),
+            "Packet page")
         for sheet in sheets:
+            if sheet.parents:
+                at += len(sheet.pages)
+                continue
             last = at + len(self._of(sheet)) - 1
             rows.append((", ".join((sheet.number, *sheet.also)), sheet.title,
                          f"{at} to {last}" if last > at else str(at)))
@@ -187,7 +205,7 @@ class _Packet:
         if self.front.scope and " + ".join(self.front.scope) != crew.title:
             said.append(f"Trades: {', '.join(self.front.scope)}")
         heading = (crew.title, *said, *([crew.note] if crew.note else []), _NOTE)
-        blocks = [index_block(rows, PACKET_TITLE, "Packet page"), items_block(self.front),
+        blocks = [*by_task, index_block(rows, PACKET_TITLE, "Packet page"), items_block(self.front),
                   cited_block(self.front)]
         with set_title_strip(STRIP_IN), set_review_stamp(None):
             x0, y0, x1, y1 = content_box(LEDGER)

@@ -58,6 +58,7 @@ class FieldPage:
     heading: tuple[str, ...] = ()                          #: a packet front's name and its lines
     zones: tuple[Zone, ...] = ()                           #: an overview's, each another page
     back: int = 0                                          #: pages back to its overview
+    key: tuple[Drawing, tuple[Rect, ...]] | None = None    #: a task page's parts of a drawing
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,11 @@ class FieldSheet:
     pages: tuple[FieldPage, ...]
     also: tuple[str, ...] = ()      #: continuation sheets these pages take in
     tables_on: str = ""
+    # A task page's (``tasks``): the sheets it is off, the marks it covers, when, and for whom.
+    parents: tuple[str, ...] = ()
+    covers: str = ""
+    phase: str = ""
+    trades: frozenset[str] = frozenset()
 
     @property
     def table_pages(self) -> tuple[int, ...]:

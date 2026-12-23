@@ -11,6 +11,7 @@ from shapely.geometry.base import BaseGeometry
 from typehaus.emit.draw.annotate import DODGE_GAP_PT, leader_box
 from typehaus.emit.draw.keyed_notes import KEY_LAYER
 from typehaus.emit.draw.scene import ArchDimension, IRNode, Leader, Polyline
+from typehaus.emit.draw.sheet_frame import view_scale
 from typehaus.emit.draw.sheet_style import DIMENSION, text_width
 from typehaus.emit.draw.typography import model_in_per_pt
 
@@ -85,6 +86,8 @@ def _tries(node: ArchDimension, scale: float) -> list[tuple[float, float, float]
     past = (length + width) / 2.0
     cost = _PAST if alongs else _FORCED
     alongs += [(past, cost), (-past, cost)]
+    if view_scale() is not None and abs(node.text_along) > past:   # where its author slid it
+        alongs.append((node.text_along, cost - 1.0))
     pitch = _LINE_PT * 1.5 * model_in_per_pt(scale)
     return [(node.offset + step * pitch, along, cost + abs(step) * _STEP)
             for step in (0, 1, -1, 2, -2) for along, cost in alongs]

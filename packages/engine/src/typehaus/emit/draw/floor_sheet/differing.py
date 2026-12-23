@@ -34,7 +34,7 @@ def differing_block(model: ResolvedModel, shown: Iterable) -> list[ScheduleBlock
         # Placed among all of its mark in the room, then the usual ones dropped.
         placed = located(model, [(o, (mark, room_of(model, o), *built[o.tag]))
                                  for o in groups[mark]], alike=2, column=1, noun="unit")
-        rows += dict.fromkeys(row for row in placed if row[2:] != usual)
+        rows += dict.fromkeys(row for _opening, row in placed if row[2:] != usual)
         if usual is not None:
             rows.append((mark, "All others", *usual))
     if not rows:

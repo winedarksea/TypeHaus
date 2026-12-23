@@ -13,6 +13,8 @@
 | `--paper ledger --field` | 11x17 pages at the sheet's own scale, to read and scale from on site |
 | `--packet <crew> --field` | one crew's sheets as those 11x17 pages, behind a front page of their own |
 
+`--field` also prints task pages, `TASK-n` (`emit/draw/field/tasks/`): the plan part, schedule rows and details for one job, each taken from the numbered sheets, which govern; a job that fits no page is listed as lost when the print ends.
+
 ## How a set is put together
 
 1. **Views.** Everything drawn has a stable id: `plan.main`, `elevation.north`, `detail.<slice>`,
