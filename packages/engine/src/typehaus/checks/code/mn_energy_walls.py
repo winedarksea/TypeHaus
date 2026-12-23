@@ -14,7 +14,27 @@ from typehaus.model.enums import LayerFunction
 CZ6_WOOD_WALL_OPTIONS = ((20.0, 0.0), (13.0, 5.0))
 #: Table R402.1.3, CZ 6 frame wall.
 CZ6_WOOD_WALL_U_MAX = 0.057
-REQUIRED = "R-20 or 13+5 (U-0.057)"
+REQUIRED_R, REQUIRED_U = "R-20 or 13+5", f"U-{CZ6_WOOD_WALL_U_MAX:g}"
+
+
+def r_text(value: float) -> str:
+    return f"R-{value:.1f}".removesuffix(".0")
+
+
+def insulation_r(assembly, library) -> float | None:
+    """The labelled R of every insulating layer, the lining's board included; None when a
+    material has no R per inch."""
+    core = nominal_r(assembly, library)
+    if core is None:
+        return None
+    total = core[0] + core[1]
+    for layer in assembly.default_lining:
+        if layer.function is LayerFunction.INSULATION:
+            material = library.material(layer.material_ref)
+            if material is None or material.r_per_inch is None:
+                return None
+            total += material.r_per_inch * layer.thickness.inches
+    return total
 
 
 def nominal_r(assembly, library) -> tuple[float, float] | None:
@@ -34,17 +54,23 @@ def nominal_r(assembly, library) -> tuple[float, float] | None:
     return cavity, continuous
 
 
-def wood_wall_verdict(plan, tag: str) -> tuple[str, str]:
-    """(provided, verdict) for one above-grade wall assembly."""
+def wood_wall_verdict(plan, tag: str) -> tuple[str, str, str]:
+    """(required, provided, verdict) for one above-grade wall assembly: both figures on the
+    basis it passes by, the insulation's R or the whole wall's U."""
+    either = f"{REQUIRED_R} ({REQUIRED_U})"
     assembly = plan.library.resolve_assembly(tag)
     if assembly is None:
-        return f"UNKNOWN (assembly {tag} not found)", "unknown"
+        return either, f"UNKNOWN (assembly {tag} not found)", "unknown"
     nominal = nominal_r(assembly, plan.library)
     whole = assembly_r_value(assembly, plan.library)
     if nominal is None or whole.value is None:
-        return whole.fmt() if whole.value is None else "UNKNOWN (no R per inch)", "unknown"
+        return (either, whole.fmt() if whole.value is None else "UNKNOWN (no R per inch)",
+                "unknown")
     cavity, ci = nominal
     u = 1.0 / whole.value.r_us
-    provided = f"R-{cavity:.0f}+{ci:.0f} nominal, U-{u:.3f}"
-    ok = any(cavity + 1e-6 >= c and ci + 1e-6 >= e for c, e in CZ6_WOOD_WALL_OPTIONS)
-    return provided, "pass" if ok or u <= CZ6_WOOD_WALL_U_MAX + 1e-9 else "fail"
+    provided = f"R-{cavity:.0f}" + (f"+{ci:.0f}" if round(ci) else "")
+    if any(cavity + 1e-6 >= c and ci + 1e-6 >= e for c, e in CZ6_WOOD_WALL_OPTIONS):
+        return REQUIRED_R, provided, "pass"
+    if u <= CZ6_WOOD_WALL_U_MAX + 1e-9:
+        return REQUIRED_U, f"U-{u:.3f}", "pass"
+    return either, f"{provided}, U-{u:.3f}", "fail"

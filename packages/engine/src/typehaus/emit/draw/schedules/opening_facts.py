@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.elevation import FACE_NAMES
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.view_index import view_index
@@ -18,6 +19,7 @@ from typehaus.resolve import compass
 from typehaus.resolve.geometry import opening_center, wall_frame
 
 if TYPE_CHECKING:
+    from typehaus.checks.code.mn_residential.egress_openings import EscapeOpening
     from typehaus.resolve.model import ResolvedModel, ResolvedOpening
 
 NONE = "—"
@@ -31,22 +33,27 @@ _TAG = re.compile(r"\b[A-Z]{1,4}(?:-[A-Z0-9]+)+\b")
 class CodeFacts:
     """What the checks decided, by opening tag. Nothing here is judged again."""
 
-    escape: Mapping[str, str] = field(default_factory=dict)   #: R310 escape opening of a place
+    #: The openings R310 relies on, each with its clear size and whose figure that is.
+    escape: Mapping[str, EscapeOpening] = field(default_factory=dict)
     glazing: Mapping[str, str] = field(default_factory=dict)  #: R308.4 clause it falls under
     garage: Mapping[str, str] = field(default_factory=dict)   #: garage it joins to the house
     exits: frozenset[str] = frozenset()                       #: designated R311 egress door
     has_garage: bool = False
+    #: The rule that lets a door stand without a landing on one side, in the schedule's words.
+    no_landing: Mapping[str, str] = field(default_factory=dict)
+    #: Assembly -> the report that lets its foam face the room.
+    exposed_foam: Mapping[str, str] = field(default_factory=dict)
 
 
 def code_facts(model: ResolvedModel) -> CodeFacts:
-    from typehaus.checks.code.mn_residential._common import (
-        _rooms_by_storey,
-        _storey_is_below_grade,
-        basement_rooms_needing_escape,
-    )
-    from typehaus.checks.code.mn_residential.egress import egress_window_rooms, storey_escape
+    return memo(model, "code facts", lambda: _code_facts(model))
+
+
+def _code_facts(model: ResolvedModel) -> CodeFacts:
     from typehaus.checks.code.mn_residential.egress_door import designated_egress_doors
+    from typehaus.checks.code.mn_residential.egress_openings import escape_openings
     from typehaus.checks.code.mn_residential.fire_separation import garage_dwelling_doors
+    from typehaus.checks.code.mn_residential.foam_plastic import exposed_foam_reports
     from typehaus.checks.code.mn_residential.glazing import safety_glazing_clauses
     from typehaus.checks.print_layout import PrintLayoutError
     from typehaus.checks.registry import CheckContext, Preferences
@@ -59,16 +66,24 @@ def code_facts(model: ResolvedModel) -> CodeFacts:
     except PrintLayoutError:
         preferences = Preferences()
     ctx = CheckContext(model.plan, model, preferences, resolve_profile(preferences))
-    escape = dict(egress_window_rooms(ctx))
-    rooms = _rooms_by_storey(ctx)
-    for storey in ctx.plan.storeys:
-        if basement_rooms_needing_escape(ctx, storey) and _storey_is_below_grade(ctx, storey):
-            found, _notes = storey_escape(ctx, storey, rooms)
-            if found is not None:
-                escape[found.tag] = storey.tag
-    return CodeFacts(escape, safety_glazing_clauses(ctx), garage_dwelling_doors(ctx),
+    return CodeFacts(escape_openings(ctx), safety_glazing_clauses(ctx), garage_dwelling_doors(ctx),
                      frozenset(door.tag for door in designated_egress_doors(ctx)),
-                     any(r.occupancy == Occupancy.GARAGE.value for r in model.rooms))
+                     any(r.occupancy == Occupancy.GARAGE.value for r in model.rooms),
+                     _no_landing(ctx), exposed_foam_reports(ctx))
+
+
+def _no_landing(ctx) -> dict[str, str]:
+    """Read off ``code.R311_3_exterior_landing``'s own passes."""
+    from typehaus.checks.code.mn_residential.egress import exterior_door_landing
+
+    said = {}
+    for finding in exterior_door_landing(ctx):
+        tag = finding.message.split()[0]
+        if "needs no exterior landing" in finding.message:
+            said[tag] = "No landing outside: steps under 30\" high, MN R311.3.2"
+        elif "with no top landing" in finding.message:
+            said[tag] = "No landing at the head of the inside steps, R311.7.6"
+    return said
 
 
 # --- where ----------------------------------------------------------------------------

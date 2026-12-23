@@ -18,38 +18,36 @@ from typing import NamedTuple
 
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import PROJECT_DATA, OpenItem, house_address, open_cell
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedules.certificate_envelope import (
+    NOT_MODELLED,
+    Line,
+    glass_rows,
+    insulation_rows,
+)
 from typehaus.emit.draw.schedules.component_words import (
     equipment_name,
-    insulation_words,
-    join_words,
-    material_name,
     place_of,
-    slab_words,
-    walls_where,
 )
-from typehaus.emit.draw.schedules.door_open_items import U_FACTOR
 from typehaus.emit.draw.schedules.energy_items import (
     AIR_LEAKAGE,
-    DUCT_WRAP,
     EQUIPMENT,
-    INSULATION,
     RADON,
+    RADON_CLEAR,
     RADON_FAN,
-    RIM_JOIST,
-    WINDOW_U,
 )
-from typehaus.emit.draw.schedules.opening_facts import NONE, counted
-from typehaus.emit.draw.structural_common import elevation_feet
+from typehaus.emit.draw.schedules.opening_facts import counted
+from typehaus.emit.draw.schedules.unheated_heat import (
+    SPOT,
+    unheated_heat_items,
+    unheated_rooms,
+)
+from typehaus.emit.draw.structural_common import elevation_feet, feet_inches
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence
 from typehaus.model.enums import PipeSystem
-from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
-#: What a value the model does not carry prints as.
-NOT_MODELLED = "Not stated"
 TITLE = "ENERGY CODE COMPLIANCE CERTIFICATE — TO BE POSTED AT THE PANEL"
 RESISTANCE = "Electric resistance"
 WITH_OUTDOOR = "Rated with its outdoor unit"
@@ -63,15 +61,13 @@ _MECHANICAL = "Mechanical contractor"
 _SUPPLIER = "Equipment supplier"
 _W_PER_BTUH = 1.0 / 3.412142
 
-Line = tuple[str, str, str]
-
 
 def certificate(model: ResolvedModel, vent, leakage) -> tuple[ScheduleTable, list[OpenItem]]:
     """The certificate whole, and the open items its blanks wait on."""
     gaps: list[OpenItem] = []
     rows = [*_house_rows(model, gaps),
-            "INSULATION, WINDOWS AND DOORS", *_insulation_rows(model, gaps),
-            *_glass_rows(model, gaps),
+            "INSULATION, WINDOWS AND DOORS", *insulation_rows(model, gaps),
+            *glass_rows(model, gaps),
             "HEATING, COOLING AND HOT WATER", *_machine_rows(model, gaps),
             ("CALCULATED HEAT LOSS", f"{_BLANK} Btu/h (Manual J)", _MECHANICAL),
             ("CALCULATED COOLING LOAD", f"{_BLANK} Btu/h (Manual J)", _MECHANICAL),
@@ -114,159 +110,6 @@ def _house_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
              "(the homeowner's name, if acting as the general contractor)", _BUILDER)]
 
 
-# --- the envelope -----------------------------------------------------------------------
-
-
-def _no_r(key: str = INSULATION) -> str:
-    return f"{open_cell(key)}: R-{_BLANK}, type {_BLANK}"
-
-
-def _insulation_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
-    rows = [_part(model, "CEILING / ROOF", "roof", _no_r()),
-            _part(model, "WALLS ABOVE GRADE", "above-grade wall", _no_r())]
-    rim = _rim(model)
-    if not rim:
-        gaps.append(OpenItem("Rim joist: the insulation is not stated.", "Designer",
-                             key=RIM_JOIST))
-    if NOT_MODELLED in (ducts := _ducts(model)):
-        gaps.append(OpenItem("Ducts outside heated space: the insulation is not stated.",
-                             f"{_MECHANICAL}, before ordering", key=DUCT_WRAP))
-    return [*rows, ("RIM JOIST", rim or _no_r(RIM_JOIST), _DESIGN if rim else "Designer"),
-            _part(model, "FOUNDATION / BASEMENT WALL", "foundation wall",
-                  "None around heated space"),
-            _part(model, "SLAB", "slab", "None under heated space"),
-            ("DUCTS OUTSIDE HEATED SPACE", ducts.replace(NOT_MODELLED, open_cell(DUCT_WRAP)),
-             _DESIGN)]
-
-
-def _part(model: ResolvedModel, label: str, role: str, none: str) -> Line:
-    """The R-value over the most of one part of the envelope, its insulation and its place."""
-    from typehaus.emit.draw.schedules.energy import envelope_rows
-
-    rows = [row for row in envelope_rows(model) if row.role == role]
-    if not rows:
-        return label, none, "Designer" if none == _no_r() else _DESIGN
-    areas = {row.component: _area(model, role, row.component) for row in rows}
-    by_value: dict[str, float] = {}
-    for row in rows:
-        by_value[row.provided] = by_value.get(row.provided, 0.0) + areas[row.component]
-    # The widest value, then the widest part built to it.
-    row = max(rows, key=lambda r: (by_value[r.provided], areas[r.component]))
-    if row.verdict == "unknown":
-        return label, _no_r(), "Designer"
-    assembly = slab_words(model, row.component)[2] if role == "slab" else row.component
-    made = insulation_words(model, assembly)
-    if row.verdict == "n/a":
-        from typehaus.analysis import assembly_r_value
-
-        found = model.plan.library.resolve_assembly(assembly)
-        r = assembly_r_value(found, model.plan.library).value if found is not None else None
-        value = ("No insulation" if made in ("None", NONE) else
-                 f"R-{r.r_us:.1f}: {made}" if r is not None else f"{_no_r()}, {made}")
-        return label, f"{value}. None is required this far below grade", _DESIGN
-    where = f". {walls_where(model, assembly)}" if role.endswith("wall") else ""
-    return label, f"{row.provided}: {made}{where}", _DESIGN
-
-
-def _area(model: ResolvedModel, role: str, ref: str) -> float:
-    from shapely.geometry import Polygon
-
-    from typehaus.checks.building_science.wwr import _wall_length
-    from typehaus.resolve.envelope_geometry import envelope_geometry
-
-    if role == "roof":
-        flat = {room.tag for room in model.plan.all_elements()
-                if getattr(getattr(room, "ceiling", None), "flat_assembly", None) == ref}
-        return (sum(roof.deck_area_m2 or roof.surface_area_m2 for roof in model.roofs
-                    if roof.assembly == ref)
-                + sum(room.area_m2 for room in model.rooms if room.tag in flat))
-    if role == "slab":
-        return sum(Polygon(s.outline).area for s in model.solids
-                   if s.tag == ref and len(s.outline) >= 3)
-    envelope = envelope_geometry(model)
-    return sum(_wall_length(wall) * (wall.z1_m - wall.z0_m) for wall in model.walls
-               if wall.assembly == ref and envelope.is_envelope_wall(wall))
-
-
-def _rim(model: ResolvedModel) -> str:
-    """Foam sprayed in the rim, where it fills most of one floor's; ``""`` where none says so."""
-    from typehaus.checks.building_science.wwr import _wall_length
-    from typehaus.resolve.envelope_geometry import envelope_geometry
-
-    foam = [ret for ret in model.construction_returns
-            if ret.applies_to == "wall:rim_cavity_foam"]
-    for ret in foam:
-        around = sum(_wall_length(wall) for wall in model.walls if wall.storey == ret.storey
-                     and not wall.is_foundation and envelope_geometry(model).is_envelope_wall(wall))
-        runs = {tuple(other.outline): other.length_m for other in foam   # one per band
-                if other.storey == ret.storey and other.tag == ret.tag}
-        filled = sum(runs.values())
-        found = model.plan.library.material(ret.material_ref)
-        if filled >= around / 2.0 and found is not None and found.r_per_inch is not None:
-            inches = ret.thickness_m / M_PER_IN
-            return (f"R-{found.r_per_inch * inches:.1f}: {inches_fraction(inches)} "
-                    f"{material_name(model, ret.material_ref)} in the rim")
-    return ""
-
-
-_DUCT_PLACES = {"exterior": "outside", "unconditioned": "unheated rooms",
-                "over_ceiling": "the attic", "ground": "the ground"}
-
-
-def _ducts(model: ResolvedModel) -> str:
-    from typehaus.checks.mep.duct_insulation import outside_heated_space
-    from typehaus.resolve.duct_standard import duct_standard
-
-    if not model.ducts:
-        return "No ducts in this house"
-    runs = memo(model, "ducts outside heated space", lambda: outside_heated_space(model))
-    if not runs:
-        return "None: every duct is inside heated space"
-    standard = duct_standard(model.plan)[0]
-    by_value: dict[str, float] = {}
-    places: dict[str, None] = {}
-    for duct, need in runs:
-        row = standard.insulation(duct.insulation) if standard and duct.insulation else None
-        value = (NOT_MODELLED if duct.insulation and row is None else "No insulation"
-                 if row is None else f"R-{row.r_value:g}, {inches_fraction(row.thickness.inches)}"
-                 + (f" {material_name(model, row.material_ref)}" if row.material_ref else ""))
-        by_value[value] = by_value.get(value, 0.0) + sum(need.values())
-        places |= dict.fromkeys(_DUCT_PLACES[where] for where in need)
-    return f"{max(by_value, key=lambda v: by_value[v])}. In {join_words(places)}"
-
-
-def _glass_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
-    from typehaus.emit.draw.schedules.energy import envelope_rows
-
-    graded = {row.component for row in envelope_rows(model) if row.role in ("window", "door")}
-    library, rows = model.plan.library, []
-    for label, name, types, own in (
-            ("WINDOWS", "Windows", library.window_types, WINDOW_U),
-            ("EXTERIOR DOORS", "Exterior doors", library.door_types, U_FACTOR)):
-        by_value: dict[tuple[str, str], float] = {}
-        for spec in types:
-            if spec.tag not in graded:
-                continue
-            area = sum(o.width_m * o.height_m for o in model.openings if o.type_ref == spec.tag)
-            u = f"U-{spec.u_factor.u_us:.2f}" if spec.u_factor is not None else ""
-            glass = label == "WINDOWS" or spec.glazed
-            heat = ("no glass" if not glass else "" if spec.shgc is None
-                    else f"SHGC {spec.shgc:.2f}")
-            by_value[u, heat] = by_value.get((u, heat), 0.0) + area
-        if not by_value:
-            rows.append((label, "None in the heated envelope", _DESIGN))
-            continue
-        u, heat = max(by_value, key=lambda value: by_value[value])
-        missing = [what for what, value in (("U-factor", u), ("SHGC", heat)) if not value]
-        if missing:
-            gaps += [OpenItem(f"{name}: the {what} is not stated.", "Window supplier, before "
-                              "ordering", key=own if what == "U-factor" else "",
-                              broad=True) for what in missing]
-        rows.append((label, f"{u or f'U-{_BLANK}'}, {heat or f'SHGC {_BLANK}'}",
-                     "Window supplier" if missing else _DESIGN))
-    return rows
-
-
 # --- machines ---------------------------------------------------------------------------
 
 #: The kinds listed; a manifold, a battery or an air box heats and moves nothing.
@@ -296,6 +139,7 @@ class Machine(NamedTuple):
 def _equipment_rows(model: ResolvedModel) -> list[Machine]:
     types = {item.tag: item for item in model.plan.library.equipment_types}
     found: dict[tuple, list[str]] = {}
+    cold = unheated_rooms(model)
     for storey in model.plan.storeys:
         for element in model.plan.storey_elements(storey.tag):
             kind = str(getattr(getattr(element, "kind", None), "value", ""))
@@ -305,7 +149,10 @@ def _equipment_rows(model: ResolvedModel) -> list[Machine]:
             key = (_make(model, spec), kind if kind == "erv" else _kind(kind, spec),
                    _input(kind, spec), _heating_rating(spec),
                    _btuh(getattr(spec, "cooling_capacity_btuh", None)), _efficiency(spec, kind))
-            found.setdefault(key, []).append(place_of(model, element))
+            place = place_of(model, element)
+            if kind == "space_heater" and element.room in cold:
+                place += f", {SPOT}"
+            found.setdefault(key, []).append(place)
     return sorted(Machine(name, kind, _rooms(where), *ratings)
                   for (name, kind, *ratings), where in found.items())
 
@@ -401,6 +248,7 @@ def _machine_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
                      + ". ".join(text for text in ratings if text),
                      _SUPPLIER if missing else _DESIGN))
     rows += _floor_heat(model, wants)
+    gaps += unheated_heat_items(model)
     gaps += [OpenItem(f"{sentence(what)} not stated: {'; '.join(dict.fromkeys(names))}.",
                       f"{_SUPPLIER}, before ordering") for what, names in wants.items()]
     if not rows:
@@ -462,8 +310,33 @@ def _radon_row(model: ResolvedModel, gaps: list[OpenItem]) -> Line:
                              key=RADON))
         return "RADON FAN", f"Place, now or later: {_LONG}", _BUILDER
     riser, (low, high) = spaces[0]
+    gaps += _radon_distance(model, risers)
     where = "outside, on the wall" if riser.wall_ref else "in the attic"
     cited = view_index(model).cite("foundation.plan")
     return ("RADON FAN", f"Passive vent, no fan now. Place for a future fan: on the vent pipe "
             f"{where}, EL. {elevation_feet(low)} to {elevation_feet(high)}"
             + (f" (see {cited})" if cited else ""), _DESIGN)
+
+
+def _radon_distance(model: ResolvedModel, risers) -> list[OpenItem]:
+    """A vent end nearer a window than the rule's own 10 feet, however far it stands above."""
+    from typehaus.checks.code.mn_residential.radon import (
+        MIN_OPENING_SEPARATION,
+        nearest_opening_to_exhaust,
+    )
+    from typehaus.emit.draw.plan_marks import opening_type_marks
+    from typehaus.emit.draw.schedules.opening_facts import room_of
+
+    items = []
+    for riser in risers:
+        near = nearest_opening_to_exhaust(model, riser)
+        if near is None or near[1] >= MIN_OPENING_SEPARATION.meters:
+            continue
+        opening = next(o for o in model.openings if o.tag == near[0])
+        items.append(OpenItem(
+            f"Radon vent: it ends {feet_inches(near[1])} from {opening_type_marks(model)[near[0]]} "
+            f"({room_of(model, opening).lower()}). Minn. R. 1303.2402 subp. 5 asks for 10 feet "
+            "from any window. IRC AF103 allows less where the pipe ends 2 feet or more above the "
+            "window. Get that accepted, or move the vent.",
+            "Building official", key=RADON_CLEAR))
+    return items

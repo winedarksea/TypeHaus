@@ -106,7 +106,14 @@ def egress_window_rooms(ctx: CheckContext) -> dict[str, str]:
 @check(Tier.CODE, "code.R310_egress")
 def egress_windows(ctx: CheckContext) -> list[Finding]:
     """Every sleeping room needs a compliant emergency escape opening (R310)."""
+    from typehaus.checks.code.mn_residential.egress_openings import (
+        escape_openings,
+        shortfall_words,
+        too_small,
+    )
+
     out: list[Finding] = []
+    escapes, relied = egress_window_rooms(ctx), escape_openings(ctx)
     for room in ctx.plan.all_elements():
         if room.element_kind != "Room" or room.occupancy not in SLEEPING_OCCUPANCIES:
             continue
@@ -116,9 +123,15 @@ def egress_windows(ctx: CheckContext) -> list[Finding]:
         # selector, which bands on proximity to the room boundary alone, would credit one as
         # this bedroom's way out of a fire. See `_room_windows`.
         wins = _room_windows(ctx, resolved_room, Point, Polygon, exterior_only=True)
-        best = next((op for op in wins if _meets_r310_2_1(op, grade_floor=False,
-                                                      window_type=_window_type(ctx, op))), None)
-        if best is not None:
+        best = next((op for op in sorted(wins, key=lambda op: op.tag not in relied)
+                     if _meets_r310_2_1(op, grade_floor=False,
+                                        window_type=_window_type(ctx, op))), None)
+        small = too_small(ctx, [tag for tag, owner in escapes.items() if owner == room.tag])
+        if small:   # no size of its own stated, and a sister window's shows it short
+            out.append(_unknown("code.R310_egress", f"{room.tag}: no window's clear opening is "
+                                "stated, and " + "; ".join(map(shortfall_words, small)),
+                                (room.tag, *(r.tag for r in small)), "R310.2.1"))
+        elif best is not None:
             out.append(_pass("code.R310_egress",
                              f"{room.tag} has egress window {best.tag}", "R310.1"))
         elif not wins:
@@ -186,6 +199,8 @@ def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
     elements with ``type_ref=None`` — 64 sf of unobstructed opening each — and a
     type-ref filter would have reported a false FAIL against them.
     """
+    from typehaus.checks.code.mn_residential.egress_openings import shortfall_words, too_small
+
     cid, code = "code.R310_1_storey_egress", "R310.1"
     out: list[Finding] = []
     rooms_by_storey = _rooms_by_storey(ctx)
@@ -208,7 +223,11 @@ def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
             continue
         room_tags = {room.tag for room in rooms}
         found, door_notes = storey_escape(ctx, storey, rooms_by_storey)
-        if found is not None:
+        small = too_small(ctx, [found.tag]) if found is not None else []
+        if small:
+            out.append(_unknown(cid, f"basement storey {storey.tag}: {shortfall_words(small[0])}",
+                                (storey.tag, found.tag), "R310.2.1"))
+        elif found is not None:
             kind = "door" if found.is_door else "opening"
             extra = f"; {door_notes[0][1]}" if door_notes and found.is_door else ""
             out.append(_pass(cid, f"basement storey {storey.tag} escapes through exterior "

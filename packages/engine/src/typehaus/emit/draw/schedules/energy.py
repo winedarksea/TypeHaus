@@ -110,8 +110,9 @@ def energy_blocks(model: ResolvedModel,
              (f"W and D marks: {schedules}.", schedules)]
     blocks: list[ScheduleBlock] = [
         ScheduleTable("PRESCRIPTIVE ENVELOPE — MN 1322, CLIMATE ZONE 6", ENVELOPE_COLUMNS, rows,
-                      notes=("R is the whole assembly's value, framing included, unless it is "
-                             "marked nominal.",
+                      notes=("R is the insulation alone, as the code table counts it: R-20+3 "
+                             "is R-20 between the studs and R-3 over them. The heat loss table "
+                             "counts the framing, concrete and air films as well.",
                              *(text for text, cited in marks if cited))),
         NoteBlock("COMPLIANCE PATH", (_PATH,), numbered=False),
         ScheduleTable("GLAZING RATIO — ABOVE-GRADE THERMAL ENVELOPE",
