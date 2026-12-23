@@ -115,7 +115,11 @@ def draw_strip(fig, model, strip: Strip, size: Size, home: str = "") -> None:
                                            _NORTH_IN - 0.02, _NORTH_IN + 0.02), size)
     x, measure = left + _PAD_IN, right - left - 2 * _PAD_IN
     y = _lines(ax, x, top - 0.09, measure, [(BODY, line) for line in (*strip.under, strip.also)])
-    _related(ax, x, measure, y, foot, strip.label, related_rows(model, strip.number))
+    # Four lines fit, so this sheet's own other parts give way to the sheets that explain it.
+    base = strip.number.partition(".")[0]
+    rows = sorted(related_rows(model, strip.number), key=lambda row: all(
+        number.partition(".")[0] == base for number in row.sheets))
+    _related(ax, x, measure, y, foot, strip.label, rows)
     ax.set_xlim(0.0, size[0])
     ax.set_ylim(0.0, size[1])
 

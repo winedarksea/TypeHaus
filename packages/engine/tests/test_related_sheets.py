@@ -14,11 +14,15 @@ from typehaus.emit.draw.view_index import ViewIndex, ViewRef, set_view_index
 SHEETS = {
     "G-001": ("Cover sheet", ["general.cover"]), "G-002": ("Notes", ["general.notes"]),
     "S-100": ("Foundation plan", ["foundation.plan"]),
+    "S-100.1": ("Garage foundation plan", ["foundation.plan.garage"]),
     "S-101": ("Upper floor framing plan", ["framing.upper"]),
+    "S-102": ("Roof framing plan", ["roof_framing.main"]),
+    "S-103": ("Braced wall plans", ["bracing.main", "bracing.upper"]),
     "A-101": ("Main floor plan", ["plan.main"]), "A-102": ("Upper floor plan", ["plan.upper"]),
     "A-201": ("North and south elevations", ["elevation.north", "elevation.south"]),
     "A-301": ("Building section", ["section.center"]),
     "A-401": ("Enlarged bath plan", ["enlarged.bath.BATH"]),
+    "A-501": ("Ridge detail", ["detail.D-RIDGE"]), "A-502": ("Bench detail", ["detail.D-BENCH"]),
     "A-520": ("Wall to foundation details", ["detail.wall_foundation:A|B"]),
     "A-601": ("Door schedule", ["schedule.doors"]),
     "A-602": ("Window schedule", ["schedule.windows"]),
@@ -36,8 +40,11 @@ def model(monkeypatch):
     with set_view_index(index):
         yield SimpleNamespace(
             rooms=[SimpleNamespace(tag="BATH", storey="upper")],
-            plan=SimpleNamespace(levels=lambda: [(storey, (storey,))], project=SimpleNamespace(
-                name="A house", number="7")))
+            plan=SimpleNamespace(
+                levels=lambda: [(storey, (storey,))], elements_of_kind=lambda _kind: [
+                    SimpleNamespace(tag="D-RIDGE", condition_key=None, notes_key="roof_ridge:R"),
+                    SimpleNamespace(tag="D-BENCH", condition_key=None, notes_key=None)],
+                project=SimpleNamespace(name="A house", number="7")))
 
 
 def _rows(model, number):
@@ -57,6 +64,18 @@ def test_a_detail_leads_to_its_caller_and_a_schedule_to_the_plans(model):
     assert _rows(model, "A-520")["Building section"] == ("A-301",)
     assert _rows(model, "A-301")["Wall to foundation details"] == ("A-520",)
     assert _rows(model, "A-602")["Floor plans"] == ("A-101", "A-102")
+
+
+def test_a_detail_the_house_drew_leads_only_where_its_condition_says(model):
+    assert set(_rows(model, "A-502")) == {"Building section", "Sheet index, general notes"}
+    ridge = _rows(model, "A-501")
+    assert ridge["Roof framing plan"] == ("S-102",) and "Foundation plan" not in ridge
+
+
+def test_each_floor_on_a_bracing_sheet_leads_to_what_holds_it_up(model):
+    rows = _rows(model, "S-103")
+    assert rows["Upper floor framing plan"] == ("S-101",)
+    assert rows["Foundation plan"] == ("S-100",), "not the garage's"
 
 
 def test_every_sheet_lists_others_once_and_a_continuation_its_first_page(model):

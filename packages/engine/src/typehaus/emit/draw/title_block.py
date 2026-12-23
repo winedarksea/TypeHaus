@@ -47,7 +47,7 @@ from typehaus.emit.draw.title_cells import (  # noqa: F401 — Stack re-exported
     revisions_height,
 )
 
-REV_ROWS = 20
+REV_ROWS = 8
 REV_ROWS_LEAST = 4
 
 #: What the set currently being written may be used for. Every sheet carries it, and the
@@ -205,8 +205,8 @@ def _draw_chrome(fig, model, number: str, title: str,
                  scale_label: str, size: tuple[float, float]) -> None:
     """Border and title strip, in paper inches.
 
-    Whose house, the related sheets and the revisions hang from the head; which sheet, its
-    facts, the issue and the seal stand on the foot. What is spare lies between them.
+    Whose house and the related sheets hang from the head; which sheet, its facts, the issue,
+    the seal and the revisions stand on the foot. What is spare lies between them.
     """
     from matplotlib.patches import Rectangle
 
@@ -265,8 +265,8 @@ def _draw_chrome(fig, model, number: str, title: str,
     if rows:
         head = rule(draw_related(ax, (left, right, head), number, rows, small))
     spare = head - foot - revisions_height(0, small)
-    draw_revisions(ax, (left, right, head),
-                   max(0, min(REV_ROWS, int(spare / (REV_ROW_IN * small)))), small)
+    ruled = max(0, min(REV_ROWS, int(spare / (REV_ROW_IN * small))))
+    draw_revisions(ax, (left, right, rule(foot + revisions_height(ruled, small))), ruled, small)
 
 
 def _project_address(project, site) -> str:

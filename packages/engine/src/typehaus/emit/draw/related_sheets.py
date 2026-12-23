@@ -22,7 +22,7 @@ MAX_ROWS = 6
 _HOME = {"general.cover": "sheet index", "general.notes": "general notes",
          "general.symbols": "symbols"}
 _SHEET = re.compile(r"[A-Z]+-\d+(?:\.\d+)*")
-_CALLERS, _CALLED, _ROOMS = "callers", "called", "rooms"
+_CALLERS, _CALLED, _ROOMS, _UNDER = "callers", "called", "rooms", "under"
 
 #: relation -> (what several such sheets are called, the views it takes). ``{floor}`` is the
 #: storey of the view being read; the names above are worked out from the model.
@@ -35,6 +35,7 @@ _RELATIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "bracing here": ("Braced wall plans", ("bracing.{floor}",)),
     "bracing": ("Braced wall plans", ("bracing.*",)),
     "foundation": ("Foundation plans", ("foundation.plan", "foundation.plan.*")),
+    "foundation here": ("Foundation plans", (_UNDER,)),
     "roof": ("Roof plan", ("roof.plan",)),
     "rooms": ("Enlarged plans", (_ROOMS,)),
     "elevations": ("Exterior elevations", ("elevation.*",)),
@@ -72,8 +73,8 @@ _RELATIONS: dict[str, tuple[str, tuple[str, ...]]] = {
         "schedule.luminaires", "schedule.data", "schedule.grounding", "schedule.labels")),
 }
 
-#: What a view leads to, nearest first; the longest key that starts its id. ``a|b`` is the first
-#: of the two this set prints.
+#: What a view leads to, nearest first; the longest key that starts its id. ``a|b`` is, for each
+#: view, the first of the two this set prints.
 _LEADS_TO: dict[str, tuple[str, ...]] = {
     "general.notes": ("structural notes", "notes", "symbols", "energy", "openings"),
     "general.symbols": ("notes", "structural notes", "floors", "openings", "bracing"),
@@ -88,17 +89,17 @@ _LEADS_TO: dict[str, tuple[str, ...]] = {
     "framing": ("floor", "framing", "foundation", "bracing here", "floor details", "hardware"),
     "roof_framing": ("roof framing", "roof", "roof details", "sections", "hardware",
                      "engineering"),
-    "bracing": ("floor", "bracing", "framing here|foundation", "hardware", "structural notes",
+    "bracing": ("floor", "bracing", "framing here|foundation here", "hardware", "structural notes",
                 "engineering"),
     "winder": ("stairs", "floors", "sections", "framing"),
-    "plan": ("floor", "framing here|foundation", "rooms", "openings", "sections", "elevations",
+    "plan": ("floor", "framing here|foundation here", "rooms", "openings", "sections", "elevations",
              "ducts here"),
-    "enlarged": ("floor", "framing here|foundation", "openings", "ducts here", "pipes here",
+    "enlarged": ("floor", "framing here|foundation here", "openings", "ducts here", "pipes here",
                  "pipe schedule", "finishes"),
     "roof.plan": ("roof framing", "roof details", "elevations", "sections", "site"),
     "elevation": ("elevations", "openings", "floors", "roof", "sections", "opening details"),
     "section": ("called", "sections", "floors", "foundation", "framing", "elevations"),
-    "detail": ("callers", "sections", "floors", "foundation", "framing"),
+    "detail": ("callers", "sections"),
     "detail.wall_foundation:": ("callers", "foundation", "sections", "structural notes",
                                 "floor details"),
     "detail.wall_slab:": ("callers", "foundation", "sections", "structural notes"),
@@ -125,11 +126,17 @@ _LEADS_TO: dict[str, tuple[str, ...]] = {
     "schedule.ducts": ("ducts", "energy", "panel"),
     "schedule.panel": ("power", "electrical schedules", "ducts", "floors", "energy"),
     "schedule": ("power", "electrical schedules", "panel", "floors"),
-    "hvac": ("ducts", "duct schedule", "floor", "framing here|foundation", "energy", "panel"),
+    "hvac": ("ducts", "duct schedule", "floor", "framing here|foundation here", "energy", "panel"),
     "electrical": ("power here", "panel", "floor", "electrical schedules", "ducts here"),
     "lighting": ("power here", "panel", "floor", "electrical schedules"),
-    "plumbing": ("pipes", "pipe schedule", "floor", "framing here|foundation", "rooms"),
+    "plumbing": ("pipes", "pipe schedule", "floor", "framing here|foundation here", "rooms"),
     "drainage": ("pipes", "pipe schedule", "site", "foundation", "floor"),
+}
+
+#: What a detail the house drew itself leads to besides, by the condition it says it shows.
+_DRAWN_AT: dict[str, tuple[str, ...]] = {
+    "wall_foundation": ("foundation",), "wall_slab": ("foundation",),
+    "wall_roof": ("roof framing", "roof"), "roof_ridge": ("roof framing", "roof"),
 }
 
 
@@ -154,18 +161,21 @@ def related_rows(model: ResolvedModel, number: str,
     reads = [_Reader(model, index, base, view) for view in views]
     listed = {base}
     rows = [RelatedRow((base,), index.titles.get(base, ""))] if base != number else []
-    leads = [_leads(view) for view in views]
+    leads = [_leads(model, view) for view in views]
     for at in range(max(map(len, leads), default=0)):
         for name in dict.fromkeys(lead[at] for lead in leads if at < len(lead)):
-            found = next((got for one in name.split("|") if (got := (one, tuple(
-                dict.fromkeys(s for read in reads for s in read.sheets(one)))))[1]), None)
-            if found is None:
-                continue
-            sheets = tuple(s for s in found[1] if s not in listed)
-            if sheets and len(rows) < most:
-                listed.update(sheets)
-                rows.append(RelatedRow(sheets, index.titles.get(sheets[0], "")
-                                       if len(sheets) == 1 else _RELATIONS[found[0]][0]))
+            found: dict[str, dict[str, None]] = {}
+            for read in reads:
+                for one in name.split("|"):
+                    if got := read.sheets(one):
+                        found.setdefault(one, {}).update(dict.fromkeys(got))
+                        break
+            for one, numbers in found.items():
+                sheets = tuple(s for s in numbers if s not in listed)
+                if sheets and len(rows) < most:
+                    listed.update(sheets)
+                    rows.append(RelatedRow(sheets, index.titles.get(sheets[0], "")
+                                           if len(sheets) == 1 else _RELATIONS[one][0]))
     home = {ref.sheet: words for view, words in _HOME.items()
             if (ref := index.refs.get(view)) and ref.sheet not in listed}
     if rows and home:
@@ -174,10 +184,22 @@ def related_rows(model: ResolvedModel, number: str,
     return tuple(rows)
 
 
-def _leads(view_id: str) -> tuple[str, ...]:
+def _leads(model: ResolvedModel, view_id: str) -> tuple[str, ...]:
     keys = [key for key in _LEADS_TO if view_id == key or view_id.startswith(
         key if key.endswith(":") else f"{key}.")]
-    return _LEADS_TO[max(keys, key=len)] if keys else ()
+    if not keys:
+        return ()
+    key = max(keys, key=len)
+    return _LEADS_TO[key] + (_DRAWN_AT.get(_drawn_condition(model, view_id), ())
+                             if key == "detail" else ())
+
+
+def _drawn_condition(model: ResolvedModel, view_id: str) -> str:
+    """The kind of condition an authored detail claims, or takes its notes from."""
+    tag = view_id.partition(".")[2]
+    drawn = next((s for s in model.plan.elements_of_kind("Slice") if s.tag == tag), None)
+    key = (drawn.condition_key or drawn.notes_key or "") if drawn is not None else ""
+    return key.partition(":")[0]
 
 
 class _Reader:
@@ -204,6 +226,11 @@ class _Reader:
                 out += [ref.sheet for view, ref in self.index.refs.items()
                         if view.startswith("enlarged.")
                         and _room_floor(self.model, view.split(".", 2)[2]) == self.floor]
+            elif wanted == _UNDER:   # the part of the foundation this part of the floor stands on
+                part = ".".join(self.view.split(".")[2:])
+                ref = (self.index.refs.get(f"foundation.plan.{part}")
+                       or self.index.refs.get("foundation.plan"))
+                out += [ref.sheet] if ref else []
             else:
                 selector = wanted.replace("{floor}", self.floor)
                 out += [ref.sheet for view, ref in self.index.refs.items()
