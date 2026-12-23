@@ -30,7 +30,7 @@ from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_geometry import PAD_IN, content_box, keep_out, viewport_box
-from typehaus.emit.draw.trade_sheet import inset
+from typehaus.emit.draw.trade_sheet import closeup, inset
 from typehaus.emit.draw.trade_sheet.context import (
     emit_context,
     emit_room_names,
@@ -94,6 +94,8 @@ class Trade:
     #: Where the trade has work on a storey, metres; which side of a match line needs a sheet.
     points: Callable[[ResolvedModel, str], Iterable[tuple[float, float]]]
     build: Any = None       #: the bare plan the DXF set and the viewer draw
+    #: The ground of ``(house, level, storey)`` to draw again larger, model inches.
+    crowded: Callable[[ResolvedModel, ResolvedModel, str], list[Box]] | None = None
 
 
 def trade_sheet(trade: Trade, storey: str, view: StoreyView | None = None) -> Any:
@@ -181,7 +183,7 @@ def _composed(trade: Trade, house, level, storey: str, view: StoreyView, views, 
                 insets = drawn_once((trade.family, storey, rung, "insets"), partial(
                     _insets, trade, house, level, storey, rung, paper))
                 scene = compose(f"{trade.family}-{storey}", rung, paper, *fitted[view.id], key,
-                                insets, spot)
+                                insets, spot, _enlarge(trade, house, level, storey))
                 if scene is not None:
                     return scene
                 bare = bare or (rung, *fitted[view.id], key)
@@ -208,6 +210,15 @@ def _insets(trade: Trade, house, level, storey: str, rung, paper) -> list[tuple[
         inset.captioned(c, f"{lone.name}, {way(lone)} OF THE MATCH LINE", f"SCALE {rung[1]}")
         out.append((c, drawn))
     return out
+
+
+def _enlarge(trade: Trade, house, level, storey: str):
+    """The crowded ground of a storey, and how to draw it at a scale."""
+    if trade.crowded is None or not (grounds := trade.crowded(house, level, storey)):
+        return None
+    return grounds, lambda ground, scale: drawn_once(
+        (trade.family, storey, scale, ground), lambda: _drawn(
+            trade, house, level, storey, scale, None, ground)[0])
 
 
 def _could_fit(level, storey: str, scale: float, view: StoreyView, vw: float, vh: float) -> bool:
@@ -280,7 +291,8 @@ def _alone(trade: Trade, storey: str, held, paper, c: Canvas, drawn: Drawn,
 
 
 def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan,
-            insets: Sequence[tuple[Canvas, Drawn]] = (), spot: Spot = NO_SPOT) -> Scene | None:
+            insets: Sequence[tuple[Canvas, Drawn]] = (), spot: Spot = NO_SPOT,
+            enlarge=None) -> Scene | None:
     """The plan at its spot, or the top left; key, notes and tables in the paper beside it, and
     the first of ``insets`` that fits in what is left. ``None`` where none of them does."""
     vx, vy, vw, vh = viewport_box(paper)
@@ -302,7 +314,7 @@ def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan,
     def model_at(x: float, y: float) -> tuple[float, float]:
         return bounds[0] + (x - origin[0]) * per, bounds[1] + (y - origin[1]) * per
 
-    nodes: list[Any] = c.finished()
+    nodes: list[Any] = []
     corner = None
     if key_plan is not None:
         corner = key_plan.rect(paper)
@@ -321,20 +333,27 @@ def compose(name: str, rung, paper, c: Canvas, drawn: Drawn, key_plan,
                          (x0, content_box(paper)[1] + 0.1, right, vy + vh), size, avoid,
                          (vx + 0.1, vy + CAPTION_IN + 0.1, left + w, top - h - 0.3))
         taken = [(x0, vy + vh - size[1], x0 + size[0], vy + vh)]
-    if insets:
+    if insets or enlarge:
         taken = [(left, top - h, left + w, top), *taken, *(
             r for r in (arrow, keep_out(paper), corner) if r is not None), *(
             (p.x, p.bottom, p.x + p.laid.width, p.top) for p in pieces)]
+    if insets:
         spots = ((i, inset.free_spot(inset.size(i), (vx, vy + CAPTION_IN, right, vy + vh), taken))
                  for i, _drawn_there in insets)
         found = next(((i, spot) for i, spot in spots if spot is not None), None)
         if found is None:
             return None
         nodes += inset.set_down(*found, model_at)
+        taken.append((*found[1], *(a + b for a, b in zip(found[1], inset.size(found[0]),
+                                                         strict=True))))
+    if enlarge:
+        c, larger = closeup.beside_plan(c, *enlarge, rung[0], (vx, vy + CAPTION_IN, right,
+                                                               vy + vh), taken, model_at)
+        nodes += larger
     cx, cy = model_at(vx + vw / 2.0, vy + vh / 2.0)
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), center=(cx, cy), scale=rung[0],
                   scale_label=rung[1])
-    return Scene(name=name, nodes=tuple(nodes), frame=frame, paper_schedules=pieces,
+    return Scene(name=name, nodes=(*c.finished(), *nodes), frame=frame, paper_schedules=pieces,
                  plan_reach=reach_of(bounds, frame, key_right, pieces),
                  plan_stays=spot.origin is not None)
 

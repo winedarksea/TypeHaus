@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.braced_wall_portal_bolts import house_bolt_items
+from typehaus.emit.draw.foundation_dig_order import dig_order_items
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     bearing_solids,
@@ -143,7 +144,7 @@ def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
         items.append(OpenItem(f"Footings {mark_list(replaced)}: frost protection by soil "
                               "replacement needs acceptance.",
                               "Building official and engineer"))
-    return items + stone_items(model, used.irc_base)
+    return items + dig_order_items(model) + stone_items(model, used.irc_base)
 
 
 def bare_slabs(model: ResolvedModel) -> list[str]:
