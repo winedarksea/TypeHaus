@@ -265,8 +265,10 @@ def test_removing_the_seal_drops_a_wall_hydrant_back_onto_the_bury_rule(stripped
     """The PENETRATION_SEAL is the *declaration* that a hydrant is envelope-protected.
     Without it the check has no way to know, and correctly falls back to asking for 72"."""
     failed = _fails(hydrant_freeze_depth(stripped))
-    assert failed, "a wall hydrant with no seal must not silently keep its exemption"
-    assert all("FX-M-PORCH-HYD" in f.element_tags for f in failed), [f.message for f in failed]
+    porch = [f.message for f in failed if "FX-M-PORCH-HYD" in f.element_tags]
+    assert any('under the 72"' in message for message in porch), porch
+    # The yard hydrant fails for its own missing vacuum breaker; the sealed one still passes.
+    assert {f.element_tags[0] for f in failed} == {"FX-M-PORCH-HYD", "FX-G-HYDRANT"}
 
 
 def test_an_uninsulated_barrel_is_an_advisory_failure(stripped):
