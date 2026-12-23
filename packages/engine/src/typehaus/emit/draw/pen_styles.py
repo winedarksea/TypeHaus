@@ -82,13 +82,14 @@ _LAYER_STYLE = {
     "C-STRM-BIOR": ("#3a6a5a", 0.5),
     "L-PLNT": ("#4a7a3a", 0.35),
     "L-PLNT-SYMB": ("#5a8a3a", 0.25),
-    "M-HVAC-SDFF": ("#2a6a4a", 0.6),
-    "M-HVAC-RDFF": ("#4a8a6a", 0.6),
-    "M-HVAC-EXHS": ("#6a8a2a", 0.6),
+    "M-HVAC-SDFF": ("#1f5f99", 0.6),
+    "M-HVAC-RDFF": ("#a8501f", 0.6),
+    "M-HVAC-EXHS": ("#5f661f", 0.6),
+    "M-HVAC-OADF": ("#2a7a4a", 0.6),
     "M-HVAC-RFRG": ("#6a2a6a", 0.6),
     "M-EXHS-FLUE": ("#b04a1a", 0.6),
     "M-HVAC-CMBA": ("#1a8a8a", 0.6),
-    "M-HVAC-EQPM": ("#2a6a4a", 0.8),
+    "M-HVAC-EQPM": ("#1a1a1a", 0.8),
     "E-POWR-DEVC": ("#8a2a2a", 0.5),
     "E-POWR-CNDT": ("#b05050", 0.4),
     "E-GRND": ("#4a7a2a", 0.4),
@@ -160,7 +161,7 @@ _HATCH_MPL = {
 # another discipline. A smoke/CO alarm is an annotation symbol (A-ANNO-SYMB) drawn as a
 # hexagonal head — distinct from the round receptacle, and captioned SD/CO by the builder.
 _MARKER_STYLE = {
-    "register-supply": ("^", "#2a6a4a"), "register-return": ("v", "#4a8a6a"),
+    "register-supply": ("^", "#1f5f99"), "register-return": ("v", "#a8501f"),
     "receptacle": ("o", "#8a2a2a"), "gfci": ("D", "#8a2a2a"),
     "receptacle_240": ("s", "#8a2a2a"), "switch": ("$S$", "#c08a00"),
     "light": ("*", "#c08a00"), "panel": ("P", "#8a2a2a"),

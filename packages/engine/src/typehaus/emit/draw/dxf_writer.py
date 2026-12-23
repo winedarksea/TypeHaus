@@ -107,6 +107,7 @@ _LAYER_STYLE = {
     "M-HVAC-SDFF": (92, 30),
     "M-HVAC-RDFF": (94, 30),
     "M-HVAC-EXHS": (72, 30),
+    "M-HVAC-OADF": (112, 30),
     "M-HVAC-RFRG": (200, 30),
     "M-EXHS-FLUE": (20, 30),
     "M-HVAC-CMBA": (4, 30),

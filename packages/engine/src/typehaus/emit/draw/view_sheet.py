@@ -15,8 +15,10 @@ from typing import TYPE_CHECKING
 
 from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.callouts import link_callouts
+from typehaus.emit.draw.detail_clipped import report_clipped
+from typehaus.emit.draw.dimension_rows import dimension_reserve
 from typehaus.emit.draw.keyed_notes import one_numbering
-from typehaus.emit.draw.paper import ARCH_SCALES, NTS_LABEL
+from typehaus.emit.draw.paper import ARCH_SCALES, NTS_LABEL, scale_for_label
 from typehaus.emit.draw.pdf_writer import _apply_text_scale, _render_nodes
 from typehaus.emit.draw.print_report import built_scene, on_view, report, report_scene
 from typehaus.emit.draw.save_sheet import save_sheet
@@ -132,6 +134,7 @@ def write_view_sheet(pdf, model, number: str, title: str, *,
         window = (rect[0] + inset, rect[3] - h, w, h)
         with on_view(item.view.id):
             draw_cell(fig, item.scene, item.frame, window, size, number)
+            report_clipped(fig, item.scene)
         draw_caption(fig, item.caption, rect[0],
                      rect[1] + (deepest if pieces else item.caption.size(rect[2] - rect[0])[1]),
                      rect[2] - rect[0], size, number, over=rect[3])
@@ -291,7 +294,9 @@ def _measured(view: SheetView, model, size: Size, number: str) -> PlacedView:
         scene = without_titles(built, view.scene_titles)
         frame = scene.frame if len(scene.nodes) == len(built.nodes) else None
         if frame is None:
-            frame = frame_for_scene(scene, size)
+            scale = scale_for_label(label)
+            frame = frame_for_scene(scene, size, reserve=dimension_reserve(
+                scene, scale[0]) if scale else None)
     if frame is None:
         raise PrintLayoutError(f"{number}: {view.id} draws nothing in this house")
     if frame.scale_label != label:

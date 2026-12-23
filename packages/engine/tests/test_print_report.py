@@ -7,6 +7,7 @@ import logging
 import matplotlib
 
 from typehaus.emit.draw.annotation_layout import LayoutDiagnostic
+from typehaus.emit.draw.detail_clipped import report_clipped
 from typehaus.emit.draw.floor_sheet.canvas import Canvas
 from typehaus.emit.draw.print_report import (
     built_scene,
@@ -58,3 +59,22 @@ def test_outside_a_print_an_issue_is_a_log_warning(caplog):
     report(LOG, "lost", "K1", "no clear paper", "no clear paper for %s", "K1")
     assert [record.getMessage() for record in caplog.records] == [
         "plan: no clear paper for '3\\'-6\"'", "no clear paper for K1"]
+
+
+def test_lettering_the_views_own_frame_cuts_is_lost():
+    canvas = Canvas(0.25)
+    canvas.text((48.0, 48.0), "WHOLE")
+    canvas.text((94.0, 20.0), "CUT AT THE EDGE")
+    canvas.text((400.0, 20.0), "ANOTHER VIEW'S")
+    scene = Scene(name="plan", nodes=tuple(canvas.finished()))
+    frame = Frame(paper=SIZE, viewport=(0.0, 0.0, 2.0, 2.0), center=(48.0, 48.0), scale=0.25,
+                  scale_label="1/4\" = 1'-0\"")
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig = plt.figure(figsize=SIZE)
+    with collect_issues() as issues, on_sheet("A-101"):
+        draw_cell(fig, scene, frame, (10.0, 5.0, 2.0, 2.0), SIZE, "A-101")
+        report_clipped(fig, scene)
+    plt.close(fig)
+    assert [(i.kind, i.what) for i in issues] == [("lost", "CUT AT THE EDGE")]

@@ -99,11 +99,12 @@ def is_starred(derived) -> bool:
 
 
 def detail_view_id(item) -> str:
-    """A detail's stable view id: an authored Slice's tag, a derived detail's key, with
-    ``.head`` / ``.sill`` for an enlarged child."""
+    """A detail's stable view id: an authored Slice's tag, a derived detail's key (the one
+    it repeats, where it has no drawing of its own), with ``.head`` / ``.sill`` for an
+    enlarged child."""
     if not hasattr(item, "condition"):
         return f"detail.{item.tag}"
-    return f"detail.{item.key}" + (f".{item.part}" if item.part else "")
+    return f"detail.{item.twin_of or item.key}" + (f".{item.part}" if item.part else "")
 
 
 def detail_pages(model, listed: frozenset[str] = frozenset()) -> list[DetailPage]:
@@ -120,7 +121,8 @@ def detail_pages(model, listed: frozenset[str] = frozenset()) -> list[DetailPage
 
     families: dict[ConditionKind, list] = {}
     for derived in derive_detail_slices(model):
-        families.setdefault(derived.condition.kind, []).append(derived)
+        if derived.twin_of is None:
+            families.setdefault(derived.condition.kind, []).append(derived)
     pages: list[DetailPage] = []
     ordered = sorted(DERIVED_SERIES.items(), key=lambda row: row[1])
     for index, (kind, base) in enumerate(ordered):
@@ -163,7 +165,7 @@ def detail_sheets(model) -> list[tuple[str, object]]:
 def detail_sheet_numbers(model) -> dict[str, str]:
     """``detail key -> number``: an authored Slice's tag, a derived detail's key (its
     whole-opening cell, never an enlarged child's)."""
-    from typehaus.emit.draw.detail_derive import DerivedDetail
+    from typehaus.emit.draw.detail_derive import DerivedDetail, derive_detail_slices
 
     out: dict[str, str] = {}
     for number, item in detail_sheets(model):
@@ -171,7 +173,8 @@ def detail_sheet_numbers(model) -> dict[str, str]:
             out[item.tag] = number
         elif item.part is None:
             out[item.key] = number
-    return out
+    twins = {d.key: d.twin_of for d in derive_detail_slices(model) if d.twin_of}
+    return out | {key: out[drawn] for key, drawn in twins.items()}
 
 
 def sheet_of(number: str) -> str:
