@@ -16,7 +16,7 @@ from typehaus.resolve.model import (
     SoffitFinishPanel,
     SoffitWallContact,
 )
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.shape_cache import rings_union
 
 SOFFIT_LINING_THICKNESS = inch(0.625)
 CONTACT_TOLERANCE_M = 1e-6
@@ -50,8 +50,8 @@ def fit_soffit_outline(model: ResolvedModel, element) -> list[tuple[float, float
 
 
 def wall_footprint(wall) -> Polygon:
-    return union_all([Polygon(layer.polygon) for layer in wall.body_layers()
-                        if len(layer.polygon) >= 3])
+    return rings_union(tuple(tuple(layer.polygon) for layer in wall.body_layers()
+                             if len(layer.polygon) >= 3))
 
 
 def resolve_soffit_contacts(model: ResolvedModel) -> None:

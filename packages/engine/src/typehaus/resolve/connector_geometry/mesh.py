@@ -114,16 +114,22 @@ def transform_mesh(mesh: GMesh, origin_m: Vec3 = (0.0, 0.0, 0.0),
                    x_axis: Vec3 = (1.0, 0.0, 0.0), y_axis: Vec3 = (0.0, 1.0, 0.0),
                    z_axis: Vec3 = (0.0, 0.0, 1.0)) -> GMesh:
     """Place a catalog mesh in a joint frame, preserving outward winding when mirrored."""
-    axes = (x_axis, y_axis, z_axis)
     determinant = _dot(_cross(x_axis, y_axis), z_axis)
     if abs(determinant) < GEOMETRY_TOLERANCE:
         raise ValueError("connector placement frame must be invertible")
 
-    def vector(point: Vec3) -> Vec3:
-        return cast(Vec3, tuple(sum(point[j] * axes[j][i] for j in range(3)) for i in range(3)))
+    (xx, xy, xz), (yx, yy, yz), (zx, zy, zz) = x_axis, y_axis, z_axis
+    ox, oy, oz = origin_m
 
-    positions = tuple(cast(Vec3, tuple(a + b for a, b in zip(origin_m, vector(point), strict=True)))
-                      for point in mesh.positions)
+    # ``0 + ...`` and left-to-right: bit-for-bit what ``sum`` over the three terms gave.
+    def vector(point: Vec3) -> Vec3:
+        px, py, pz = point
+        return (0 + px * xx + py * yx + pz * zx,
+                0 + px * xy + py * yy + pz * zy,
+                0 + px * xz + py * yz + pz * zz)
+
+    positions = tuple((ox + x, oy + y, oz + z)
+                      for x, y, z in map(vector, mesh.positions))
     triangles = (tuple((a, c, b) for a, b, c in mesh.triangles)
                  if determinant < 0.0 else mesh.triangles)
     normals = tuple(vector(normal) for normal in mesh.normals) if mesh.normals else None

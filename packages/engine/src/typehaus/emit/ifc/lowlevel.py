@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from typehaus.emit.ifc.lowlevel_pset import ensure_pset  # noqa: F401 - re-exported
 from typehaus.resolve.geometry_prims import arch_soffit_circle
 
 if TYPE_CHECKING:
@@ -346,14 +347,6 @@ def assign_representations(f: Any, element: Any, representations: list[Any]) -> 
     ensure_local_placement(f, element)
 
 
-def ensure_pset(f: Any, element: Any, name: str, props: dict[str, Any]) -> None:
-    """Attach a property set to an element (ported ensure_pset)."""
-    import ifcopenshell.api
-
-    pset = ifcopenshell.api.run("pset.add_pset", f, product=element, name=name)
-    ifcopenshell.api.run("pset.edit_pset", f, pset=pset, properties=props)
-
-
 # Deferred containment, keyed by ``id(file)`` → ``id(container)`` → (container, elements).
 #
 # Every one of the 25 ``assign_container`` call sites passes a single element, and IFC
@@ -554,8 +547,8 @@ def assign_material_layer_usage(f: Any, element: Any, layer_set: Any,
     # IfcOpenShell's type assignment creates a default occurrence usage when the wall
     # type already owns a layer set. Update that relationship instead of creating an
     # EXPRESS-invalid second material association.
-    for relation in f.by_type("IfcRelAssociatesMaterial"):
-        if element not in relation.RelatedObjects:
+    for relation in element.HasAssociations:
+        if not relation.is_a("IfcRelAssociatesMaterial"):
             continue
         related_material = relation.RelatingMaterial
         if related_material.is_a("IfcMaterialLayerSetUsage"):
