@@ -643,6 +643,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 - A-590
 - A-601
 - A-602
+- A-605
 - S-001
 - S-100
 - S-100.1
