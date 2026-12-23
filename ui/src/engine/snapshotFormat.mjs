@@ -23,10 +23,11 @@ export function validateSnapshotManifest(manifest) {
       !Array.isArray(manifest.chunks) || manifest.chunks.length === 0) {
     throw new Error("invalid snapshot manifest");
   }
+  // Chunk paths are relative to the manifest, so a house's folder can sit anywhere.
   let totalBytes = 0;
   for (const chunk of manifest.chunks) {
     if (!chunk || typeof chunk.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(chunk.sha256) ||
-        chunk.file !== `catlin-model/${chunk.sha256}.bin` ||
+        chunk.file !== `model/${chunk.sha256}.bin` ||
         !Number.isSafeInteger(chunk.byteLength) || chunk.byteLength <= 0 ||
         chunk.byteLength > SNAPSHOT_CHUNK_BYTES) throw new Error("invalid snapshot chunk manifest");
     totalBytes += chunk.byteLength;

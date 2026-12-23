@@ -3,6 +3,7 @@
 // into its virtual FS. Read-only: we never write back offline (mutation is the local-serve
 // path). Location-independent by construction (→ 02 §Git topology) — any folder with a plan/.
 
+import { houseAssetDir } from "./bundledHouses.mjs";
 import type { HouseFiles } from "./PyodideEngineClient";
 
 export function fsAccessSupported(): boolean {
@@ -49,21 +50,18 @@ export interface OpenedHouse {
   files: HouseFiles;
 }
 
-// The Catlin house bundled into the app (built by scripts/build-house-asset.mjs). Loaded by
-// default when the PWA runs standalone (no local `haus serve`), so a first-time visitor lands
-// in a real house with no folder pick (U9).
-export async function loadBundledHouse(
-  file = "catlin-house.json",
-  name = "Catlin house (demo)",
-): Promise<OpenedHouse> {
-  const url = new URL(file, document.baseURI).href;
+// A house bundled into the app (built by scripts/build-house-asset.mjs; → bundledHouses.mjs).
+// The standalone PWA opens one, so a first-time visitor lands in a real house with no folder
+// pick (U9).
+export async function loadBundledHouse(houseId: string): Promise<HouseFiles> {
+  const url = new URL(`${houseAssetDir(houseId)}/house.json`, document.baseURI).href;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`bundled house ${res.status} @ ${url}`);
   const files = (await res.json()) as HouseFiles;
   if (!Object.keys(files).some((p) => p.includes("plan"))) {
     throw new Error("bundled house asset has no plan/ files");
   }
-  return { name, files };
+  return files;
 }
 
 export async function pickHouseDirectory(): Promise<OpenedHouse | null> {

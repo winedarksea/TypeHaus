@@ -105,6 +105,11 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
   R324 text is read off [MN DLI's sheet](https://www.dli.mn.gov/sites/default/files/pdf/fs_res_solar.pdf); confirm with St Paul DSI.
   `plans/cost-options.md` lines 94 and 402 still say 5.28 kW.
 
+### House menu on `haus serve`
+
+- [ ] The PWA's house drop-down takes a plain list (`ui/src/components/shell/HouseMenu.tsx`).
+  Preferred local shape: `haus serve A B`, one URL per house, each with its own state.
+
 ### Someday (low value)
 
 - **Pipe support spacing is ungraded** (UPC Table 313.3 via Minn. R. 4714.0313, plus MN Table

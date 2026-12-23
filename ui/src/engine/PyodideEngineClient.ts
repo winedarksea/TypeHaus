@@ -89,7 +89,14 @@ export class PyodideEngineClient implements EngineClient {
   private firstModel: Promise<Model> | null = null;
   private statusListeners = new Set<(up: boolean) => void>();
 
-  constructor(private files: HouseFiles | Promise<HouseFiles>, private readonly root = "/house") {
+  private disposed = false;
+
+  /** `sheetsBase` is the folder holding this house's printed set, null when it ships none. */
+  constructor(
+    private files: HouseFiles | Promise<HouseFiles>,
+    private readonly sheetsBase: string | null,
+    private readonly root = "/house",
+  ) {
     this.worker = new PyodideWorker();
     this.worker.onmessage = (e: MessageEvent) => this.onMessage(e.data);
     this.worker.onerror = (e) => this.failAll(new Error(e.message || "worker error"));
@@ -112,6 +119,7 @@ export class PyodideEngineClient implements EngineClient {
   }
 
   private call<T>(type: string, extra: Record<string, unknown> = {}): Promise<T> {
+    if (this.disposed) return Promise.reject(new EngineError("this house was closed", 499));
     const id = this.seq++;
     return new Promise<T>((resolve, reject) => {
       this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject });
@@ -262,7 +270,7 @@ export class PyodideEngineClient implements EngineClient {
   // The notes come out of the worker's own virtual FS — the bundled house ships every .md
   // under it — so they are the same list the server would serve. The drawings cannot be:
   // matplotlib does not run in pyodide, so the deploy bundles a set `haus print` composed
-  // in CI, beside the app under `sheets/`.
+  // in CI, in the house's own `sheets/` folder.
 
   /** The set `haus print` composed in CI, copied beside the app at deploy time.
    *
@@ -272,20 +280,11 @@ export class PyodideEngineClient implements EngineClient {
   private async bundledPermitPdf(): Promise<Blob> {
     const manifest = await this.getSheets().catch(() => null);
     const suffix = manifest ? `?v=${encodeURIComponent(manifest.content_hash)}` : "";
-    const res = await fetch(this.sheetsUrl(`permit_set.pdf${suffix}`));
-    if (!res.ok) throw new EngineError("no permit set bundled with this build", res.status);
-    return await res.blob();
+    return (await this.fetchSheets(`permit_set.pdf${suffix}`)).blob();
   }
 
   async getSheets(): Promise<SheetManifest> {
-    const res = await fetch(this.sheetsUrl("permit_set.json"));
-    if (!res.ok) {
-      // A 404 here is "this build shipped no drawings", not "the offline engine cannot do
-      // this" — the Documents tab says so and stays usable, so it must not be an
-      // OfflineUnsupported.
-      throw new EngineError("no permit set bundled with this build", res.status);
-    }
-    return (await res.json()) as SheetManifest;
+    return (await this.fetchSheets("permit_set.json")).json() as Promise<SheetManifest>;
   }
 
   async getRenders(): Promise<RenderImage[]> {
@@ -308,9 +307,17 @@ export class PyodideEngineClient implements EngineClient {
     return text;
   }
 
-  /** The deploy-time copy beside the app (landing/build-site.mjs writes `app/sheets/`). */
-  private sheetsUrl(name: string): string {
-    return new URL(`sheets/${name}`, document.baseURI).href;
+  /** The deploy-time copy (landing/build-site.mjs writes `app/houses/<id>/sheets/`).
+   *
+   *  A 404 is "no drawings shipped", not "the offline engine cannot do this": the Documents
+   *  tab says so and stays usable, so it must not be an OfflineUnsupported. */
+  private async fetchSheets(name: string): Promise<Response> {
+    if (this.sheetsBase === null) {
+      throw new EngineError("a house opened from a folder has no printed set here", 404);
+    }
+    const res = await fetch(new URL(name, this.sheetsBase));
+    if (!res.ok) throw new EngineError("no permit set bundled with this build", res.status);
+    return res;
   }
 
   calibrateUnderlay(_calibration: UnderlayCalibration): Promise<void> {
@@ -370,14 +377,19 @@ export class PyodideEngineClient implements EngineClient {
   events(_onEvent: (e: EngineEvent) => void, onStatus?: (up: boolean) => void): () => void {
     if (onStatus) {
       this.statusListeners.add(onStatus);
-      this.initialized.then(() => onStatus(true)).catch(() => onStatus(false));
+      const report = (up: boolean) => { if (this.statusListeners.has(onStatus)) onStatus(up); };
+      this.initialized.then(() => report(true), () => report(false));
     }
     return () => {
       if (onStatus) this.statusListeners.delete(onStatus);
     };
   }
 
+  /** Terminating the worker answers nothing, so anything still waiting is rejected here. */
   dispose(): void {
+    this.disposed = true;
+    this.statusListeners.clear();
     this.worker.terminate();
+    this.failAll(new EngineError("this house was closed", 499));
   }
 }

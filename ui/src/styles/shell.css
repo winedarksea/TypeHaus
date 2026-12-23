@@ -112,6 +112,16 @@
   font-weight: 600;
 }
 
+/* The PWA's house name, as the menu that switches it (→ shell/HouseMenu.tsx). */
+.breadcrumb .menu-root,
+.house-menu-trigger {
+  min-width: 0;
+  max-width: 100%;
+}
+.house-menu-trigger .menu-trigger-caret {
+  flex: 0 0 auto;
+  margin-inline-start: var(--space-1);
+}
 
 .topbar .spacer {
   flex: 1;

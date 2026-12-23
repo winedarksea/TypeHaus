@@ -5,7 +5,7 @@
  *  - hashed build assets    → cache-first (Vite content-hashes /assets/*, so a URL's bytes
  *                              never change; a new deploy simply asks for new URLs)
  *  - runtime bundles        → network-first, falling back to cache. The engine tarball and the
- *                              bundled house keep STABLE urls across deploys while the app JS is
+ *                              bundled houses keep STABLE urls across deploys while the app JS is
  *                              content-hashed and therefore always the new deploy's. Under
  *                              stale-while-revalidate that pairing was a bug, not an
  *                              optimisation: a returning visitor ran the NEW ui against the
@@ -30,7 +30,8 @@
  */
 // v5: evicts index.html cached under a stale chunk's URL (the old SPA fallback answered a
 // missing /assets/*.js with 200 + HTML, and cacheFirst stored it).
-const CACHE_VERSION = "typehaus-v5";
+// v6: evicts the single-house `catlin-*` assets, now under houses/<id>/.
+const CACHE_VERSION = "typehaus-v6";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -47,7 +48,7 @@ const SHELL_ASSETS = [
 
 // Engine API surface (server/app.py) — never cached; these belong to `haus serve`.
 // `/sheets` and `/notes` are the served (documents_api.py) reads. The PWA's own bundled copy
-// lives at `<base>sheets/…` — a different path — so it falls through to stale-while-revalidate,
+// lives at `<base>houses/<id>/sheets/…` — a different path — so it falls through to stale-while-revalidate,
 // which is what the manifest's content hash on the PDF's query string is there to make visible.
 const API_PREFIXES = [
   "/model", "/checks", "/details", "/detail", "/plan", "/preview", "/macro",
@@ -117,7 +118,7 @@ async function staleWhileRevalidate(request, cacheName) {
 
 // Vite writes content-hashed filenames into this directory, so these URLs are immutable.
 function isImmutableBuildAsset(url) {
-  return url.pathname.includes("/assets/") || /\/catlin-model\/[a-f0-9]{64}\.bin$/.test(url.pathname);
+  return url.pathname.includes("/assets/") || /\/houses\/[^/]+\/model\/[a-f0-9]{64}\.bin$/.test(url.pathname);
 }
 
 // The assets that keep a stable URL across deploys and must match the app build that asks for
@@ -125,10 +126,11 @@ function isImmutableBuildAsset(url) {
 // and the published site. In steady state these cost two conditional requests, not their bulk:
 // both are `max-age=0, must-revalidate` with a stable ETag, so an unchanged deploy answers 304
 // and `fetch` resolves out of the browser's own HTTP cache.
-const RUNTIME_BUNDLES = ["typehaus-engine.tar.gz", "typehaus-ifc-ext.tar", "catlin-house.json", "catlin-model.json"];
+const RUNTIME_BUNDLES = ["typehaus-engine.tar.gz", "typehaus-ifc-ext.tar"];
 
 function isRuntimeBundle(url) {
-  return RUNTIME_BUNDLES.some((name) => url.pathname.endsWith("/" + name));
+  return RUNTIME_BUNDLES.some((name) => url.pathname.endsWith("/" + name)) ||
+    /\/houses\/[^/]+\/(house|model)\.json$/.test(url.pathname);
 }
 
 // Network-first: the deploy wins whenever we can reach it, the cache answers when we cannot.

@@ -14,8 +14,8 @@ declare module "*.mjs?raw" {
 }
 
 interface ImportMetaEnv {
-  // "1" in the standalone PWA build (type-house.com/app): boot the bundled Catlin house in the
-  // offline pyodide engine by default. Unset for local `haus serve` builds.
+  // "1" in the standalone PWA build (type-haus.com/app): boot a bundled house (→ state/houseUrl.ts) in
+  // the offline pyodide engine. Unset for local `haus serve` builds.
   readonly VITE_PWA_STANDALONE?: string;
   // URL of an ifcopenshell wheel built for pyodide/wasm. When set (or when the build vendors a
   // wheel into public/, served same-origin), the client-side IFC export path activates via

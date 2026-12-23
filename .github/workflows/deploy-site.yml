@@ -6,14 +6,15 @@ on:
   push:
     branches: [main]
     paths:
-      # The PWA bakes the engine sources and the Catlin house into its bundle, so a change to
-      # either has to redeploy even though nothing under landing/ or ui/ was touched.
+      # The PWA bakes the engine sources and both houses into its bundle, so a change to
+      # any of them has to redeploy even though nothing under landing/ or ui/ was touched.
       - "landing/**"
       - "ui/**"
       - "scripts/pyodide/**"
       - "packages/engine/src/**"
       - "packages/engine/src/typehaus/library/**"
       - "houses/catlin/**"
+      - "houses/starter/**"
       - ".github/workflows/deploy-site.yml"
   pull_request:
     paths:
@@ -26,6 +27,7 @@ on:
       - "packages/engine/src/**"
       - "packages/engine/src/typehaus/library/**"
       - "houses/catlin/**"
+      - "houses/starter/**"
       - ".github/workflows/deploy-site.yml"
   workflow_dispatch:
 
@@ -78,11 +80,14 @@ jobs:
       # `haus print` exits 1 when the permit checklist has a failure or an unknown, which
       # fails this job — deliberately. A set that does not pass should not be published, and
       # the deploy is the last place that can say so.
-      - name: Print permit set
+      - name: Print Catlin's permit set
         run: haus print houses/catlin --fmt pdf
 
-      # Builds the standalone PWA and assembles ./site. Fails if the bundled engine, house or
-      # permit set is missing, so a broken /app can never reach the CDN.
+      - name: Print the starter's permit set
+        run: haus print houses/starter --fmt pdf
+
+      # Builds the standalone PWA and assembles ./site. Fails if the bundled engine, a house or
+      # its permit set is missing, so a broken /app can never reach the CDN.
       - name: Build site
         run: node landing/build-site.mjs
 

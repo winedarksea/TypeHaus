@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { validateSnapshotManifest } from "../ui/src/engine/snapshotFormat.mjs";
+import { BUNDLED_HOUSES, houseAssetDir } from "../ui/src/engine/bundledHouses.mjs";
 
 export const MAX_ASSET_BYTES = 25 * 1024 * 1024;
 
@@ -20,15 +21,24 @@ export function validateSiteAssets(siteDirectory) {
     }
   }
   inspect(siteDirectory);
-  const appDirectory = join(siteDirectory, "app");
-  const manifest = validateSnapshotManifest(JSON.parse(readFileSync(join(appDirectory, "catlin-model.json"), "utf8")));
-  for (const chunk of manifest.chunks) {
-    const bytes = readFileSync(join(appDirectory, chunk.file));
-    if (bytes.length !== chunk.byteLength ||
-        createHash("sha256").update(bytes).digest("hex") !== chunk.sha256) {
-      throw new Error(`[site] invalid snapshot chunk: ${chunk.file}`);
-    }
-  }
+  for (const { id } of BUNDLED_HOUSES) validateHouse(join(siteDirectory, "app", houseAssetDir(id)), id);
   console.log(`[site] largest asset: ${largest.file} (${largest.byteLength} bytes)`);
   return largest;
+}
+
+function validateHouse(directory, id) {
+  const json = (name) => JSON.parse(readFileSync(join(directory, name), "utf8"));
+  const manifest = validateSnapshotManifest(json("model.json"));
+  for (const chunk of manifest.chunks) {
+    const bytes = readFileSync(join(directory, chunk.file));
+    if (bytes.length !== chunk.byteLength ||
+        createHash("sha256").update(bytes).digest("hex") !== chunk.sha256) {
+      throw new Error(`[site] ${id}: invalid snapshot chunk: ${chunk.file}`);
+    }
+  }
+  // The sheet index carries no hash of its PDF, so check that there is an index and a PDF.
+  if (!json("sheets/permit_set.json").sheets?.length ||
+      readFileSync(join(directory, "sheets/permit_set.pdf")).subarray(0, 5).toString("latin1") !== "%PDF-") {
+    throw new Error(`[site] ${id}: invalid permit set`);
+  }
 }
