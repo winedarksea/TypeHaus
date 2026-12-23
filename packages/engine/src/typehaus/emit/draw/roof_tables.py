@@ -62,10 +62,10 @@ def _roofs(model: ResolvedModel) -> ScheduleTable:
         rows.append((roof_name(model, roof.tag), roof_pitch(model, roof),
                      f"{roof.surface_area_m2 * _SF_PER_M2:,.0f} SF", feet_inches_signed(eave),
                      feet_inches_signed(ridge), _over(over, across), _over(over, along),
-                     named("cladding"), named("membrane")))
+                     _vented(model, roof), named("cladding"), named("membrane")))
     return ScheduleTable(
         "ROOFS", ("Roof", "Slope", "Area", "Eave EL.", "Ridge EL.", "Eave overhang",
-                  "Gable overhang", "Roofing", "Underlayment"), tuple(rows),
+                  "Gable overhang", "Ventilation", "Roofing", "Underlayment"), tuple(rows),
         notes=("Area is measured on the slope, roof edge to roof edge. Elevations are to the top "
                "of the roofing. Overhangs run from the face of the siding to the roof edge.",))
 
@@ -116,19 +116,33 @@ def _notes(model: ResolvedModel) -> NoteBlock:
         return f"{text}: {', '.join(dict.fromkeys(found))}." if found else ""
 
     framing = index.series("roof_framing")
-    trims = [getattr(model.plan.by_tag(r.tag), "eave_trim", None) for r in model.roofs]
-    sealed = [roof_name(model, r.tag) for r, trim in zip(model.roofs, trims, strict=True)
-              if not (trim is not None and trim.soffit_vented) and _insulated(model, r)]
+    said = {_vented(model, roof) for roof in model.roofs}
     notes = [
         "Dimensions run between roof edges and ridges.",
         "Arrows point down the slope.",
-        f"Unvented, insulated in the roof (IRC R806.5): {', '.join(sealed).lower()}."
-        if sealed else "",
+        "An unvented roof carries its insulation against the deck, with no air space "
+        "over it (IRC R806.5)." if _UNVENTED in said else "",
+        "Solar panel distances to the ridge, eave and roof ends are measured in plan "
+        "(IRC R324.6)." if model.solar_panels else "",
         f"Roof framing: {framing}." if framing else "",
         see("Insulation values and energy data", "general.energy"),
     ]
     return NoteBlock("ROOF NOTES", tuple(n for n in notes if n))
 
 
-def _insulated(model: ResolvedModel, roof: ResolvedRoof) -> bool:
-    return any(member.category == "insulation" for member in roof.members)
+_UNVENTED = "Unvented, insulated"
+
+
+def _vented(model: ResolvedModel, roof: ResolvedRoof) -> str:
+    from typehaus.checks.code.mn_residential.attic_ventilation import _vent_areas
+
+    trim = getattr(model.plan.by_tag(roof.tag), "eave_trim", None)
+    if trim is not None and trim.soffit_vented:
+        _intake, ridge, unrated = _vent_areas(model, [(roof, trim)], [])
+        return "Vented" if unrated else "Vented, soffit and ridge" if ridge else "Vented, soffit"
+    assembly = model.plan.library.resolve_assembly(roof.assembly)
+    layers = assembly.layers if assembly is not None else ()
+    filled = any(layer.cavity_fills or layer.function.value == "insulation" for layer in layers)
+    if filled or any(member.category == "insulation" for member in roof.members):
+        return _UNVENTED
+    return "Not vented or insulated" if layers else "Not stated"
