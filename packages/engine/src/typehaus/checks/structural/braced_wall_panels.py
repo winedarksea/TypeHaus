@@ -29,7 +29,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.structural.bracing_eval import evaluate_line
+from typehaus.checks.structural.bracing_eval import braced_lines, evaluate_line
 from typehaus.checks.structural.bracing_tables import (
     END_CONDITIONS,
     END_PANEL_ALONE_IN,
@@ -45,7 +45,6 @@ from typehaus.model.enums import ConnectorKind
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.braced_walls import (
     KIND_BRACED,
-    braced_wall_lines,
     line_openings,
     resolved_braced_wall_panels,
 )
@@ -87,7 +86,7 @@ def braced_wall_panel_rules(ctx: CheckContext) -> list[Finding]:
     findings: list[Finding] = []
     graded = 0
     for storey in [s.tag for s in ctx.model.plan.storeys]:
-        lines = braced_wall_lines(ctx.model, storey)
+        lines = braced_lines(ctx.model, storey)
         if not lines:
             continue
         panels, unplaced = resolved_braced_wall_panels(ctx.model, storey, lines)
@@ -302,7 +301,7 @@ def _tee_return(model, storey, line, corner) -> tuple[float, str]:
                 and (s.tag == here.level or s.level == here.level)}
     best, tag = 0.0, "no partner-storey braced wall line at this end"
     for other_storey in sorted(partners):
-        for other in braced_wall_lines(model, other_storey):
+        for other in braced_lines(model, other_storey):
             if other.direction == line.direction or \
                     abs(_across(other, corner)) > 2.0 * MIN_RETURN_CORNER_IN * M_PER_IN / 8:
                 continue
