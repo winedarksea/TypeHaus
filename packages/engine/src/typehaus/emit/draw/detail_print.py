@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 
 from shapely.geometry import Polygon
 
@@ -190,18 +191,36 @@ def _part(node: Leader) -> Callout:
 
 def _unrepeated(callouts: list[Callout]) -> list[Callout]:
     """One label a thing: a part whose name opens as a layer's does ("Laminated asphalt
-    shingle, ...") is that layer, and the same words are said once."""
-    heads = [c.text for c in callouts if c.shape is not None]
+    shingle, ...") is that layer, whose label takes on what else the part's says; and the
+    same words are said once."""
+    heads = {i: c.text for i, c in enumerate(callouts) if c.shape is not None}
+    same = {i: at for i, c in enumerate(callouts) if c.shape is None and not c.label and (
+        at := next((h for h, head in heads.items() if _same_thing(c.text, head)), None))
+        is not None}
+    for i, at in same.items():
+        heads[at] = _with_facts(heads[at], callouts[i].text)
     out: list[Callout] = []
     said: set[str] = set()
-    for item in callouts:
+    for i, item in enumerate(callouts):
+        item = replace(item, text=heads[i]) if i in heads else item
         words = item.text.lower()
-        if words and (words in said or (item.shape is None and not item.label and any(
-                _same_thing(item.text, head) for head in heads))):
+        if words and (words in said or i in same):
             continue
         said.add(words)
         out.append(item)
     return out
+
+
+def _with_facts(layer: str, part: str) -> str:
+    """``layer`` and each fact after ``part``'s own name that it does not already state."""
+    for fact in (f.strip() for f in re.split(r"[,:;]\s", part)[1:]):
+        if not _words_of(fact) <= _words_of(layer):
+            layer += f", {fact}"
+    return layer
+
+
+def _words_of(text: str) -> set[str]:
+    return set(re.sub(r"[^a-z0-9%/. ]", " ", text.lower()).split())
 
 
 def _same_thing(part: str, layer: str) -> bool:

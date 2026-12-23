@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import re
 
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
 
 from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_components.ridge import ridge_beam_member
 from typehaus.emit.draw.hardware_marks import hardware_items
 from typehaus.emit.draw.scene import IRNode, Polyline, Pt
 from typehaus.emit.draw.view_index import view_index
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.roof_ridge_closure import RIDGE_PLATE_CONNECTION
 from typehaus.resolve.model import ResolvedModel
 
@@ -28,7 +29,8 @@ def hardware_callouts(model: ResolvedModel, nodes: list[IRNode]) -> list[Callout
     for node in nodes:
         if isinstance(node, Polyline) and node.tag:
             drawn.setdefault(node.tag.removeprefix("detail-component:"), []).append(node.points)
-    if not any(tag in drawn for tag, *_rest in _DRAWN):
+    straps = [s for s in model.embedded_straps if s.tag in drawn]
+    if not straps and not any(tag in drawn for tag, *_rest in _DRAWN):
         return []
     marks = {row["role"]: (item.mark, item.part)
              for item in hardware_items(model) for row in item.rows}
@@ -41,7 +43,25 @@ def hardware_callouts(model: ResolvedModel, nodes: list[IRNode]) -> list[Callout
         ring = max(drawn[tag], key=lambda ring: ring[0][0])
         cited = f" ({mark} on {sheet})" if sheet else ""
         out.append(Callout(text=f"{part} {where}{cited}", at=_on(ring), label=True))
+    of_part = {item.part: item.mark for item in hardware_items(model)}
+    for part in dict.fromkeys(s.part for s in straps):
+        strap = next(s for s in straps if s.part == part)
+        ring = min(drawn[strap.tag], key=lambda r: min(z for _u, z in r))
+        cited = f" ({of_part[part]} on {sheet})" if sheet and part in of_part else ""
+        out.append(Callout(text=f"{part} hold-down strap, cast in the wall{cited}",
+                           at=_cast(ring, strap.line_z_m / M_PER_IN), label=True))
     return [*out, *_ridge_members(model, drawn)]
+
+
+def _cast(ring: tuple[Pt, ...], line: float) -> Pt:
+    """Half way down the leg in the concrete, below its embedment ``line``."""
+    shape = Polygon(ring).buffer(0)
+    u0, low, u1, _top = shape.bounds
+    leg = shape.intersection(box(u0, (low + line) / 2.0 - 0.5, u1, (low + line) / 2.0 + 0.5))
+    if leg.is_empty:
+        return _on(ring)
+    at = leg.representative_point()
+    return (at.x, at.y)
 
 
 def _ridge_members(model: ResolvedModel, drawn) -> list[Callout]:

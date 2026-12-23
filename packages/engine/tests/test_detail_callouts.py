@@ -144,3 +144,48 @@ def test_a_repeated_detail_is_drawn_once_and_still_cited(starter_dir):
     drawn = [item.key for page in detail_pages(model) for _number, item in page.cells]
     assert twins and not set(twins) & set(drawn)
     assert all(numbers[key] == numbers[other] and other in drawn for key, other in twins.items())
+
+    # A house may list either id of a pair, and which one is drawn is geometry's.
+    from typehaus.checks.print_layout import SheetLayout
+    from typehaus.checks.registry import Preferences, PrintPreferences
+    from typehaus.emit.draw.house_layout import drawn_ids, lay_out
+    from typehaus.emit.draw.sheets import _listed_details
+
+    key, other = next(iter(twins.items()))
+    pair = tuple(SheetLayout(number, "Joints", ((f"detail.{name}", None),))
+                 for number, name in (("A-590", key), ("A-591", other)))
+    options = drawn_ids(model, Preferences(print_options=PrintPreferences(
+        sheets=pair, permit_add=(f"detail.{key}",)))).print_options
+    assert options.permit_add == (f"detail.{other}",)
+    listed = frozenset(name for sheet in options.sheets for name, _scale in sheet.views)
+    laid = lay_out([], options.sheets, _listed_details(model, listed))
+    assert [(s.number, [v.id for v in s.views]) for s in laid] == [
+        ("A-590", [f"detail.{other}"])]
+
+
+def test_an_eave_detail_says_the_roof_plans_overhang_and_only_its_eaves(starter_dir):
+    from typehaus.emit.draw.detail_derive import derive_detail_slices
+    from typehaus.emit.draw.detail_names import detail_titles
+    from typehaus.emit.draw.details import build_detail
+    from typehaus.emit.draw.roof_tables import roof_overhangs
+    from typehaus.emit.draw.typography import feet_inches_8th
+    from typehaus.quantities import M_PER_IN
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    model, _findings = resolve(load_plan(starter_dir).plan)
+    details = derive_detail_slices(model)
+    titles = detail_titles(model, details)
+    said = 0
+    for item in (d for d in details if d.condition.kind.value == "wall_roof" and not d.twin_of):
+        roof = next(r for r in model.roofs if r.tag in item.condition.element_tags)
+        over = roof_overhangs(model, roof)
+        if not over:   # a gable dormer: its front wall is a rake
+            assert "south" not in titles[(item.key, None)]
+            continue
+        side = "north" if roof.ridge_direction == "x" else "east"
+        scene, _ = build_detail(model, item, cell=(7.0, 9.0))
+        text = next(n.text for n in scene.nodes if "overhang" in (getattr(n, "text", "") or ""))
+        assert text == f"{feet_inches_8th(over[side] / M_PER_IN)} overhang"
+        said += 1
+    assert said == 2

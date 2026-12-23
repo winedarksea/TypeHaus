@@ -24,6 +24,7 @@ from typehaus.resolve.overlay import union_all
 from typehaus.resolve.solid_categories import is_pour_slab
 
 _MIN_IN2 = 1.0          #: a sliver at the crop's edge is not named
+SLIVER_IN = 1.0         #: nor a wall layer only this much of which enters the window
 _STUDS_IN2 = 20.0       #: enough stud to point at
 _STICK_IN = 18.0        #: a chord or rafter shorter than this is seen end on
 
@@ -105,7 +106,8 @@ def _named(model, host, framing: str, rings: dict[str, list], floors=()):
         shape = union_all(shapes)
         if layer.framing is not None:
             shape = _clear_of(shape, floors)
-        if words and shape.area > 0.0:
+        if words and shape.area > 0.0 and (
+                framing == "rafters" or shape.bounds[3] - shape.bounds[1] > SLIVER_IN):
             yield _tidy(words), shape
 
 

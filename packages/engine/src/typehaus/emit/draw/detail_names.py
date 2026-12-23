@@ -93,6 +93,8 @@ def _head(model, derived, plain: str) -> str:
         if derived.condition.kind.value == "roof_ridge":
             return plain
         return base
+    if _roof_edge(model, derived.condition, derived.direction) == "rake":
+        said = said.replace("eave", "rake")
     words = said.format(place=place(model, derived).lower(),
                         unit=unit_word(model, derived)).strip()
     if derived.condition.kind.value == "storey_stack":
@@ -102,15 +104,26 @@ def _head(model, derived, plain: str) -> str:
     return sentence(words)
 
 
+def _roof_edge(model, condition, across: str) -> str:
+    """``eave`` or ``rake`` where a wall that runs square to ``across`` meets the roof."""
+    roof = next((r for r in model.roofs if r.tag in condition.element_tags), None)
+    if condition.kind.value != "wall_roof" or roof is None:
+        return ""
+    return "rake" if roof.ridge_direction == across and roof.form != "hip" else "eave"
+
+
 def _faces(model, details) -> dict[str, set[str]]:
-    """``drawn key -> compass names`` of every outside wall it stands for, twins included."""
+    """``drawn key -> compass names`` of every outside wall it stands for, twins included. A
+    gable's end wall is not one of an eave's, whatever the two are built of."""
     from typehaus.emit.draw.detail_components.geometry import condition_walls
     from typehaus.emit.draw.elevation import FACE_NAMES
     from typehaus.emit.draw.view_titles import _layers
     from typehaus.resolve import compass
     from typehaus.resolve.detail_keys import detail_keys
 
+    details = list(details)
     drawn = {d.key: d.twin_of or d.key for d in details}
+    edge = {d.key: _roof_edge(model, d.condition, d.direction) for d in details}
     found: dict[str, set[str]] = {}
     for condition, key, _kind in detail_keys(model):
         walls = condition_walls(model, condition) if key in drawn else None
@@ -120,8 +133,10 @@ def _faces(model, details) -> dict[str, set[str]]:
                 la.function.value == "cladding"
                 for w in walls for la in _layers(model, w.assembly))):
             continue
-        name = compass.facade_name(compass.wall_outward_normal(wall, model),
-                                   model.plan.project.site)
+        out = compass.wall_outward_normal(wall, model)
+        if _roof_edge(model, condition, "y" if abs(out[1]) > abs(out[0]) else "x") != edge[key]:
+            continue
+        name = compass.facade_name(out, model.plan.project.site)
         found.setdefault(drawn[key], set()).add(FACE_NAMES[name])
     return found
 

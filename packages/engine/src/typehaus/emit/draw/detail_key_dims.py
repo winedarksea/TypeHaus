@@ -19,10 +19,12 @@ from typehaus.emit.draw.detail_components.geometry import (
 )
 from typehaus.emit.draw.detail_components.stack_dimensions import dim, dim_text
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
+from typehaus.emit.draw.roof_dimensions import footprint_box
 from typehaus.emit.draw.scene import IRNode
 from typehaus.emit.draw.section_levels import rungs_met
 from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.sheet_style import DIMENSION, text_width
+from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_members import member_solid
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
@@ -132,13 +134,16 @@ def _eave(model, derived, walls, crop, per: float) -> list[IRNode]:
             for profile in slice_solid(solid, plane) for u, z in profile.outline
             if abs(u - clad * M_PER_IN) < _NEAR_M]
     nodes: list[IRNode] = []
-    if ends:
-        edge = max(out * u for u, _z in ends) * out
+    if ends:   # to the roof edge the roof plan and its table measure to, not the trim's
+        x0, x1, y0, y1 = footprint_box(roof)
+        low_edge, high_edge = (y0, y1) if derived.direction == "y" else (x0, x1)
+        edge = (high_edge if out > 0 else low_edge) / M_PER_IN
         low = min(z for _u, z in ends)
         if out * (edge - clad) > 2.0:
             z = low - _AT_IN * per
+            over = feet_inches_8th(abs(edge - clad)).removeprefix("0'-")
             nodes.append(dim((min(clad, edge), z), (max(clad, edge), z), 0.0,
-                             f"{dim_text(abs(edge - clad))} overhang"))
+                             f"{over} overhang"))
     heel = max((m.truss.heel_m for m in roof.members if getattr(m, "truss", None) is not None),
                default=0.0)
     stud = outermost_with_function(layer_intervals(wall, derived.direction, derived.station),

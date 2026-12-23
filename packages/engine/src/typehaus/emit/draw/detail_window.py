@@ -21,6 +21,7 @@ from typehaus.emit.draw.detail_derive import (
 from typehaus.emit.draw.scene import Polyline
 from typehaus.quantities import M_PER_IN, m, pt
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
+from typehaus.resolve.solid_categories import is_pour_slab
 
 #: A printed cell's own (below, above) and (inboard, outboard) margins, metres: a foundation
 #: shows a foot or so of ground and floor, so that its layers print half as large again.
@@ -28,6 +29,7 @@ _PRINT_HEIGHTS = {"wall_foundation": (1.25, 0.70), "storey_stack": (0.50, 0.50)}
 _PRINT_MARGINS = {"wall_foundation": (0.32, 0.46)}
 _FOOTING_MORE_M = 0.20   #: and this much more to reach a footing's edge
 _EDGE_M = 0.03
+_SLAB_MORE_M = 0.20      #: a slab further through the window's edge than this is left out
 _SAME_IN = 0.1        #: outlines this near are the same outline
 #: An opening's marks say which units it covers, so each keeps a cell of its own.
 _ALONE = frozenset({"opening_perimeter", "roof_ridge"})
@@ -63,8 +65,31 @@ def print_view(model, derived: DerivedDetail) -> DerivedDetail:
     else:   # trim that reached past a margin keeps its whole reach
         west = max(outboard, low - u0) if low - u0 > inboard + 1e-6 else outboard
         east = max(inboard, u1 - high) if u1 - high > outboard + 1e-6 else inboard
+    z0, z1 = _whole_slabs(model, derived, (low - west, high + east), (z0, z1))
     crop = (pt(m(low - west), m(z0)), pt(m(high + east), m(z1)))
     return replace(derived, view=derived.view.model_copy(update={"crop": crop}))
+
+
+def _whole_slabs(model, derived: DerivedDetail, us, zs) -> tuple[float, float]:
+    """``zs`` moved off any slab it would cut through: the slab shows whole or not at all."""
+    plane = CutPlane(axis=derived.direction, station_m=derived.station)
+    low, high = zs
+    for solid in model.solids:
+        if not is_pour_slab(solid.category):
+            continue
+        for span in ring_intervals(solid.outline, plane):
+            a, b = max(min(span), us[0]), min(max(span), us[1])
+            if b - a < _EDGE_M:
+                continue
+            u = (a + b) / 2.0
+            lift = solid.lift_at(*((derived.station, u) if derived.direction == "y"
+                                   else (u, derived.station)))
+            under, top = solid.z0_m + lift - _EDGE_M, solid.z1_m + lift + _EDGE_M
+            if under < low < top:
+                low = under if low - under <= _SLAB_MORE_M else top
+            if under < high < top:
+                high = top if top - high <= _SLAB_MORE_M else under
+    return low, high
 
 
 def _footings(model, derived: DerivedDetail, bottom: float):
