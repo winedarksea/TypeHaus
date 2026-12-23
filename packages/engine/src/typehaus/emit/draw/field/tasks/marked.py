@@ -82,8 +82,8 @@ class MarkedPlan:
             if isinstance(node, (Text, Leader, ArchDimension)) and node.layer != BUBBLES:
                 words = (node.content if isinstance(node, Text) else node.text) or ""
                 found = named(words, self.known)
-                if not found and words.strip() in self._numbers:
-                    found = {f"No. {words.strip()}"}
+                if not found and marks_in(words) <= self._numbers:   # "4", or "8, 9"
+                    found = {f"No. {number}" for number in marks_in(words)}
                 if found:
                     out.append((box, found))
         return out
