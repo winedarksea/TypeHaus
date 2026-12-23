@@ -28693,26 +28693,6 @@
           207.62499999999997
         ],
         [
-          790.339889,
-          207.62499999999997
-        ]
-      ],
-      "layer": "A-ANNO-DIMS",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": null,
-      "tag": null
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          801.006556,
-          207.62499999999997
-        ],
-        [
           830.471,
           207.62499999999997
         ],
@@ -28936,7 +28916,7 @@
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
       "text": null,
-      "text_along": 0.0,
+      "text_along": 17.713086473135252,
       "uid": null
     },
     {
