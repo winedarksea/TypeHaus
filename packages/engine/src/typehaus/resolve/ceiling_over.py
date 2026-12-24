@@ -201,6 +201,20 @@ def ceiling_underside_m(storey: Any, deck: Any, library: Any,
             - sum(layer_depth_m(library, layer) for layer in deck.ceiling_below))
 
 
+#: A soffit box closer to the floor than this hides a riser, floor to deck: nobody passes
+#: under it, so it stands in the room like a wall and is no part of its ceiling.
+CHASE_HEAD_M = 0.3048  # 1'-0"
+
+
+def ceiling_soffits(model: ResolvedModel, storey_tag: str,
+                    floor_m: float) -> list[tuple[Any, Polygon]]:
+    """``(soffit, plan cover)`` for each soffit box hung over the floor at ``floor_m``."""
+    covers = [(soffit, Polygon(soffit.outline)) for soffit in getattr(model, "soffits", ())
+              if soffit.storey == storey_tag and len(soffit.outline) >= 3
+              and soffit.z0_m - floor_m >= CHASE_HEAD_M]
+    return [(soffit, cover) for soffit, cover in covers if cover.is_valid]
+
+
 def room_roof_over(model: ResolvedModel, storey_tag: str, room: Any,
                    face: Polygon) -> Roof | None:
     """The ``Roof`` directly overhead a room with no deck above it, or None.

@@ -12,6 +12,7 @@ from typehaus.model import (
     Node,
     Roof,
     Room,
+    Soffit,
     Wall,
     ft,
     inch,
@@ -21,7 +22,14 @@ from typehaus.model.enums import Occupancy
 from typehaus.resolve import resolve
 
 
-def _ranch(*, porch: bool = False, frame: str = "truss", **room):
+def _soffit(underside, *corner):
+    """A 2' x 2' box whose underside is ``underside`` over the floor, its near corner in feet."""
+    x, y = corner
+    return Soffit(uid="SF00000001", tag="SF", underside_elevation=underside, outline=(
+        pt(ft(x), ft(y)), pt(ft(x + 2), ft(y)), pt(ft(x + 2), ft(y + 2)), pt(ft(x), ft(y + 2))))
+
+
+def _ranch(*more, porch: bool = False, frame: str = "truss", **room):
     """The 20'x14' box, its roof lined with 5/8" board, one bedroom in it; ``porch`` lists an
     unlined roof over two posts' walls to the south before it."""
     plan = _plan(eave_blocking=None, frame=frame)
@@ -33,7 +41,7 @@ def _ranch(*, porch: bool = False, frame: str = "truss", **room):
         walls, lined, Assembly(tag="PORCH", layers=roof.layers))})
     bedroom = Room(uid="RM00000001", tag="RM-BED", seed=pt(ft(10), ft(7)),
                    occupancy=Occupancy.BEDROOM, floor_finish="wood", **room)
-    elements = [*plan.storey_elements("main"), bedroom]
+    elements = [*plan.storey_elements("main"), bedroom, *more]
     if porch:
         nodes = [Node(uid=f"N00000001{i}", tag=f"N-P{i}", position=pt(ft(x), ft(y)))
                  for i, (x, y) in enumerate(((0, -8), (20, -8), (0, 1), (20, 1)))]
@@ -60,3 +68,14 @@ def test_a_room_under_flat_trusses_has_a_clear_height_with_none_authored():
     # 9'-0" plate, less the 5/8" board: the slabless box's floor is its storey datum.
     assert room.clear_height_m == pytest.approx(ft(PLATE_TOP_FT).meters - inch(0.625).meters)
     assert room.clear_height_m == pytest.approx(model.ceilings[0].z0_m)
+
+
+@pytest.mark.parametrize(("underside", "head_ft", "boxed_sf"), [
+    (inch(0), None, 0.0),  # floor to ceiling: a chase stands in the room, it is not its ceiling
+    (ft(7), 7.0, 4.0),
+])
+def test_only_a_soffit_with_head_under_it_lowers_the_room(underside, head_ft, boxed_sf):
+    (room,) = resolve(_ranch(_soffit(underside, 4, 4)))[0].rooms
+    full = ft(PLATE_TOP_FT).meters - inch(0.625).meters
+    assert room.clear_height_m == pytest.approx(full if head_ft is None else ft(head_ft).meters)
+    assert room.soffit_area_m2 / 0.09290304 == pytest.approx(boxed_sf)

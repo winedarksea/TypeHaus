@@ -241,7 +241,7 @@ def _clear_head(plan: PlanModel, model, storey, clear: Polygon,
     invisible to every question about head height in this engine: R305 measured the deck two
     feet above the box and passed a room you cannot stand up in half of. ``ResolvedSoffit``
     has carried ``z0_m`` — the finished underside — all along, so nothing had to be derived,
-    only looked at.
+    only looked at. A box that runs to the floor is a chase, not a ceiling (``CHASE_HEAD_M``).
 
     The height returned is the LOWEST underside over any part of the room, so it is the
     number a "can you stand here" question wants at its worst point. ``soffit_area_m2`` is
@@ -257,7 +257,11 @@ def _clear_head(plan: PlanModel, model, storey, clear: Polygon,
     of the measurement stays structural on purpose — a thicker carpet eats the clear height
     rather than lifting the deck (``resolve/room_floor.py``).
     """
-    from typehaus.resolve.ceiling_over import ceiling_decks_over, ceiling_underside_m
+    from typehaus.resolve.ceiling_over import (
+        ceiling_decks_over,
+        ceiling_soffits,
+        ceiling_underside_m,
+    )
     from typehaus.resolve.ceilings import truss_ceiling_z_m
 
     undersides = [value for value in
@@ -270,12 +274,7 @@ def _clear_head(plan: PlanModel, model, storey, clear: Polygon,
         board = truss_ceiling_z_m(model, storey.tag, room, clear)
         undersides = [] if board is None else [board]
     soffit_m2 = 0.0
-    for soffit in getattr(model, "soffits", ()):
-        if soffit.storey != storey.tag or len(soffit.outline) < 3:
-            continue
-        box = Polygon(soffit.outline)
-        if not box.is_valid:
-            continue
+    for soffit, box in ceiling_soffits(model, storey.tag, datum):
         covered = box.intersection(clear).area
         if covered <= 1e-9:
             continue
