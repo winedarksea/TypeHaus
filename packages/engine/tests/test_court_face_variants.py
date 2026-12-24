@@ -37,10 +37,10 @@ FINGERPRINTS = {
     "base_rotation/PT-SG-BF3": '9d79ac4ce308d1f6',
     "base_rotation/PT-SG-BR1": 'ecbb9867ffdb1999',
     "base_rotation/PT-SG-BR3": '1cc218f5c2c08560',
-    "column_head_joint/PT-SG-BF1": '061406486e8154d5',
-    "column_head_joint/PT-SG-BF3": '2bfd06b9ba160283',
-    "column_head_joint/PT-SG-BR1": '95cb5fe026d2805f',
-    "column_head_joint/PT-SG-BR3": 'f7ded399caeb3338',
+    "column_head_joint/PT-SG-BF1": 'f59322876c782a76',
+    "column_head_joint/PT-SG-BF3": '79c79965f2f064ef',
+    "column_head_joint/PT-SG-BR1": 'e31f842cb1cf887d',
+    "column_head_joint/PT-SG-BR3": '547b1698556663fe',
     # re-derived by the structure lane (§15n)
     "column_support/W-SG-E1": 'a32add969c8b8d0f',
     # re-derived by the structure lane (§15n)
@@ -49,7 +49,7 @@ FINGERPRINTS = {
     "deck_post/PT-SG-BF3": '5dcf0d6d47af6532',
     "deck_post/PT-SG-BR1": '9767965b372c08f1',
     "deck_post/PT-SG-BR3": '6db0eece883ffa04',
-    "deck_tie/FS-BW-FLOOR": '57b32bc2cdf9bcb8',
+    "deck_tie/FS-BW-FLOOR": '3c2ae81f75ac363c',
     "glulam_beam/BM-SG-BLE": '2efbf1aac75fd818',
     "glulam_beam/BM-SG-BLW": '4f944054628be019',
     "lateral_system/RF-BW-CANOPY": '1ddd91e69ab938c9',

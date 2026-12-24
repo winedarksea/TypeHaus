@@ -365,6 +365,7 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
         inputs.extend(_deliveries(joints, good, wind_cases))
     groups: list[anchor.Group] = []
     states += _concrete_states(ctx, joints, good, demands, missing, groups)
+    inputs.extend(W.capacity_inputs(joints, good, groups))
     inputs.extend(Quantity(f"anchor_fc_{state.name.split()[0]}", state.capacity, "psi", 1.0)
                   for state in states if "f'c for the tie's concrete anchors" in state.name)
 

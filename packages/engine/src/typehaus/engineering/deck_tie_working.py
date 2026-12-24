@@ -10,7 +10,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.engineering.deck_tie_basis import Load, TieJoint
-from typehaus.engineering.item import EngineeringRecord, Figure, NotCovered, Step, num
+from typehaus.engineering.item import (
+    EngineeringRecord,
+    Figure,
+    NotCovered,
+    Quantity,
+    Step,
+    num,
+)
 from typehaus.engineering.registry import EngineeringContext
 
 #: The combination each row carries: wind at the published value (ASD, the 0.6 in it), a
@@ -183,6 +190,31 @@ NOT_COVERED = (
 )
 
 LABELS: dict[str, str] = {}
+
+
+def capacity_inputs(joints: list[TieJoint], caps: list, groups: list) -> list[Quantity]:
+    """Each joint's allowables as graded (C_M in them) and each concrete anchor group's layout:
+    a part swapped for one whose rows do not govern has to stale the seal."""
+    out = []
+    for joint, cap in zip(joints, caps, strict=True):
+        at = f"{joint.member}/{joint.wall}:{joint.model}"
+        out += [Quantity(f"allow_{side}_{at}", value, "lb", 0.1,
+                         label=f"{joint.model} allowable {side} {joint.wall}, C_M in it "
+                               f"(0: not carried)")
+                for side, value in (("along", cap.along_lb), ("across", cap.across_lb))]
+        out.append(Quantity(f"c_d_{at}", cap.duration, "", 0.01,
+                            label=f"C_D in {joint.model}'s published value"))
+    for g in groups:
+        out += [Quantity(f"anchor_{name}_{g.joint}", value, unit, quantum, label=label)
+                for name, value, unit, quantum, label in (
+                    ("count", float(g.anchors), "", None, "concrete anchors at the joint"),
+                    ("spacing", g.spacing_in, "in", 0.01, "anchor spacing along the wall"),
+                    ("edge_near", g.edge_near_in, "in", 0.01, "anchor to the near face"),
+                    ("edge_far", g.edge_far_in, "in", 0.01, "anchor to the far face"),
+                    ("bolt_height", g.bolt_height_in, "in", 0.01, "anchor above the heel"),
+                    ("heel_arm", g.heel_arm_in, "in", 0.01, "pry arm along the heel"),
+                    ("toe_arm", g.toe_arm_in, "in", 0.01, "pry arm to the toe"))]
+    return out
 
 
 def figure(record: EngineeringRecord) -> Figure | None:

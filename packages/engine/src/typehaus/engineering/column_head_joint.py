@@ -162,12 +162,14 @@ def _one(ctx: EngineeringContext, pier: Any, frame_forces: dict[str, float] | No
                                               rel_tol=1e-9):
         bands = None
     inputs += [Quantity("head_lateral_wind", wind, "lb", 1.0),
-               Quantity("head_lateral_guard", guard, "lb", 1.0)]
+               Quantity("head_lateral_guard", guard, "lb", 1.0),
+               Quantity("column_diameter", pier.diameter_in, "in", 0.5)]
 
     if connector is None:
         missing.append(f"Post.head_connector on {pier.tag}: the published allowables of the "
                        "part tying the head to its beam")
     else:
+        inputs += W.connector_inputs(connector)
         _connector_states(ctx, pier, connector, wind, wind_how, guard, states, missing,
                           notes, inputs, bands)
 
@@ -360,6 +362,8 @@ def _shear_state(pier: Any, fc: float, wind: float, guard: float, states: list[L
     if cage is None:
         missing.append(f"a tied cage on {pier.tag} (Post.reinforcement) for A_v,min")
         return
+    inputs += [Quantity("tie_number", float(cage.tie_bar), "bar no.", None),
+               Quantity("tie_spacing", cage.tie_spacing_in, "in", 0.25)]
     a_v = 2.0 * _BAR[cage.tie_bar][0]
     a_v_min = max(0.75 * root, 50.0) * b_w * cage.tie_spacing_in / REINFORCEMENT_FY_PSI
     states.append(LimitState(
@@ -456,6 +460,9 @@ def _seat_states(ctx: EngineeringContext, pier: Any, frames: list[BeamFrame], co
     capacity = PHI_BEARING * 0.85 * fc * a_1 * min(k, BEARING_CONFINEMENT_CAP)
     ecc = math.hypot(*seat)
     inputs += [Quantity("seat_pu", p_u, "lb", 1.0),
+               Quantity("seat_width", width, "in", 0.0625),
+               Quantity("seat_length", length, "in", 0.0625),
+               Quantity("seat_confinement", min(k, BEARING_CONFINEMENT_CAP), "", 0.01),
                Quantity("seat_eccentricity", ecc, "in", 0.01),
                Quantity("seat_bending", p_u * ecc / 12.0, "lb-ft", 0.1)]
     states.append(LimitState(
